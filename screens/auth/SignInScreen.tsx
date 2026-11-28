@@ -16,6 +16,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { ChainId } from "../../config/constants";
 import { SignInWaitVeil } from "../../components/auth/SignInHandoff";
 import SocialLoginIcons from "../../components/auth/SocialLoginIcons";
+import { TwoFactorSignIn, useScreenTwoFactorPrompt } from "../../components/auth/TwoFactorPromptHost";
 import { ScreenWalletPicker } from "../../components/auth/WalletRuntimeHost";
 import SignInSavedProfiles from "../../components/auth/SignInSavedProfiles";
 import EmailCodeEntry from "../../components/auth/EmailCodeEntry";
@@ -145,7 +146,6 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   const { signInWithWallet, signInWithSupabaseSession, completeUsername, signOut } = useAuthActions();
   const { isWalletLoading, isWalletSheetOpen, isSignupBlocked, handleWalletConnect } = useWalletAuth(isSignedIn);
   const isLoading = authLoading || isLocalLoading || isWalletLoading;
-  const dismissible = !isLoading && !needsUsername && !isWalletSheetOpen;
   const dismiss = useCallback(() => {
     if (onClose) onClose();
     else if (navigation?.canGoBack()) navigation.goBack();
@@ -166,6 +166,8 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   // must not close the page underneath.
   // Only while on top: a page left mounted under another must not hold it.
   const ownsWalletPicker = Platform.OS === "ios" && asSheet && isFocused;
+  const twoFactor = useScreenTwoFactorPrompt(ownsWalletPicker);
+  const dismissible = !isLoading && !needsUsername && !isWalletSheetOpen && !twoFactor;
   useEffect(() => {
     if (!ownsWalletPicker || !navigation) return;
     navigation.setOptions?.({ gestureEnabled: dismissible });
@@ -958,7 +960,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     </View>
   ) : (
     <View style={{ flex: 1 }}>
-      {content}
+      {twoFactor ? <TwoFactorSignIn prompt={twoFactor} /> : content}
       {ownsWalletPicker ? <ScreenWalletPicker /> : null}
     </View>
   );

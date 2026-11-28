@@ -19,6 +19,7 @@ const NEW_KEY = '0xnewkey';
 const mockAuthMeta = { verifier: 'dehub-supabase', verifierId: 'new-uid', email: 'new@example.com' };
 const mockInvokeFunction = jest.fn();
 
+jest.mock('../../components/auth/TwoFactorPromptHost', () => ({ useScreenTwoFactorPrompt: () => null }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', Modal: 'NativeSheet', KeyboardAvoidingView: 'KeyboardAvoidingView', Platform: { OS: 'android' },

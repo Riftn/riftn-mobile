@@ -8,7 +8,7 @@
  * covers whatever started it. It is the login look: the clip wall with the
  * Riftn logo over it, the headline swapped for "One more step".
  */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import {
   Image,
   KeyboardAvoidingView,
@@ -30,11 +30,48 @@ import { useTwoFactorPrompt, type TwoFactorPrompt } from "../../libs/two-factor-
 import { getAvatarUrl } from "../../libs/misc";
 import { openInApp } from "../../libs/links.utils";
 
+const screenHosts: symbol[] = [];
+const hostListeners = new Set<() => void>();
+
+function notifyHosts() {
+  hostListeners.forEach((listener) => listener());
+}
+
+function subscribeToHosts(listener: () => void) {
+  hostListeners.add(listener);
+  return () => { hostListeners.delete(listener); };
+}
+
+function useScreenHost() {
+  return useSyncExternalStore(subscribeToHosts, () => screenHosts[screenHosts.length - 1]);
+}
+
+// UIKit puts the sign-in sheet above the root presenter. Keep its code step
+// in that same sheet so the pending exchange can be completed there.
+export function useScreenTwoFactorPrompt(enabled: boolean) {
+  const [host] = useState(() => Symbol());
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    screenHosts.push(host);
+    notifyHosts();
+    return () => {
+      screenHosts.splice(screenHosts.indexOf(host), 1);
+      notifyHosts();
+    };
+  }, [enabled, host]);
+  const activeHost = useScreenHost();
+  const prompt = useTwoFactorPrompt();
+  return enabled && activeHost === host ? prompt : null;
+}
+
 export default function TwoFactorPromptHost() {
+  const screenHost = useScreenHost();
   const prompt = useTwoFactorPrompt();
   // Keep the last prompt drawn while the sheet slides away.
   const [shown, setShown] = useState<TwoFactorPrompt | null>(prompt);
   useEffect(() => { if (prompt) setShown(prompt); }, [prompt]);
+
+  if (screenHost) return null;
 
   return (
     <Modal
@@ -49,7 +86,7 @@ export default function TwoFactorPromptHost() {
   );
 }
 
-function TwoFactorSignIn({ prompt }: { prompt: TwoFactorPrompt }) {
+export function TwoFactorSignIn({ prompt }: { prompt: TwoFactorPrompt }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<"app" | "backup">("app");
   const [code, setCode] = useState("");
