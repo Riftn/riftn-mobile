@@ -48,12 +48,20 @@ export async function configureRiftTipPack({ get, appId, mode, say }) {
   }
   const id = product.id;
   const productRelation = relation('inAppPurchases', id);
-  const localizations = await call(`/v2/inAppPurchases/${id}/inAppPurchaseLocalizations`);
+  const versions = await call(`/v2/inAppPurchases/${id}/versions`);
+  let draft = versions.find(item => item.attributes.state === 'PREPARE_FOR_SUBMISSION');
+  if (!draft) {
+    if (versions.length) throw new Error('The existing tip pack already has a version outside the editable draft state');
+    draft = await call('/v1/inAppPurchaseVersions', 'POST', { data: {
+      type: 'inAppPurchaseVersions', relationships: { inAppPurchase: productRelation },
+    } });
+  }
+  const localizations = await call(`/v1/inAppPurchaseVersions/${draft.id}/localizations`);
   if (!localizations.some(item => item.attributes.locale === 'en-US')) {
     await call('/v2/inAppPurchaseLocalizations', 'POST', { data: {
       type: 'inAppPurchaseLocalizations',
       attributes: { locale: 'en-US', name: NAME, description: 'Use 1,000 credits to tip creators in Riftn.' },
-      relationships: { inAppPurchaseV2: productRelation },
+      relationships: { version: relation('inAppPurchaseVersions', draft.id) },
     } });
     say('- English product metadata saved');
   }
@@ -74,7 +82,10 @@ export async function configureRiftTipPack({ get, appId, mode, say }) {
       },
       included: [{
         type: 'inAppPurchasePrices', id: inlineId, attributes: { startDate: null },
-        relationships: { inAppPurchasePricePoint: relation('inAppPurchasePricePoints', pricePoint.id) },
+        relationships: {
+          inAppPurchaseV2: productRelation,
+          inAppPurchasePricePoint: relation('inAppPurchasePricePoints', pricePoint.id),
+        },
       }],
     });
     say('- Base price US $0.99 saved');
