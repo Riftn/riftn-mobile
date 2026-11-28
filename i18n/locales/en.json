@@ -16912,6 +16912,22 @@
     "cardHint": "This is how people will see you",
     "followFailed": "Could not follow. Try again."
   },
+  "riftTipCredits": {
+    "amount": "Tip amount",
+    "balance": "{{amount}} credits available",
+    "buy": "Buy {{amount}} credits · {{price}}",
+    "pending": "Apple is awaiting approval for this purchase.",
+    "received": "{{amount}} credits received as tips",
+    "retry": "Couldn’t complete this. Try again.",
+    "retryPack": "Reload Apple purchase options",
+    "send": "Send tip",
+    "sent": "Tip sent.",
+    "signIn": "Sign in to use RIFT tip credits.",
+    "terms": "Tip credits stay in Riftn. Purchased credits do not expire and cannot be withdrawn or converted into tokens.",
+    "tipTo": "Tip {{name}}",
+    "title": "RIFT tip credits",
+    "unavailable": "RIFT tip credits are currently unavailable."
+  },
   "appTokens": {
     "previewTitle": "$RIFT off-chain preview",
     "previewReadOnly": "Read only",

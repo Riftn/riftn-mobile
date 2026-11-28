@@ -18071,6 +18071,22 @@
     "cardHint": "İnsanlar seni böyle görecek",
     "followFailed": "Takip edilemedi. Tekrar dene."
   },
+  "riftTipCredits": {
+    "amount": "Bahşiş tutarı",
+    "balance": "{{amount}} kredi kullanılabilir",
+    "buy": "{{amount}} kredi satın al · {{price}}",
+    "pending": "Apple bu satın alma işlemi için onay bekliyor.",
+    "received": "Bahşiş olarak {{amount}} kredi alındı",
+    "retry": "İşlem tamamlanamadı. Tekrar deneyin.",
+    "retryPack": "Apple satın alma seçeneklerini yeniden yükle",
+    "send": "Bahşiş gönder",
+    "sent": "Bahşiş gönderildi.",
+    "signIn": "RIFT bahşiş kredilerini kullanmak için giriş yapın.",
+    "terms": "Bahşiş kredileri Riftn içinde kullanılır. Satın alınan kredilerin süresi dolmaz ve krediler çekilemez veya tokena dönüştürülemez.",
+    "tipTo": "{{name}} adlı kullanıcıya bahşiş ver",
+    "title": "RIFT bahşiş kredileri",
+    "unavailable": "RIFT bahşiş kredileri şu anda kullanılamıyor."
+  },
   "appTokens": {
     "previewTitle": "$RIFT zincir dışı önizlemesi",
     "previewReadOnly": "Salt okunur",

@@ -17230,6 +17230,22 @@
     "cardHint": "Voici comment les gens te verront",
     "followFailed": "Impossible de suivre. Réessaie."
   },
+  "riftTipCredits": {
+    "amount": "Montant du pourboire",
+    "balance": "{{amount}} crédits disponibles",
+    "buy": "Acheter {{amount}} crédits · {{price}}",
+    "pending": "Apple attend l’approbation de cet achat.",
+    "received": "{{amount}} crédits reçus en pourboires",
+    "retry": "Impossible de terminer. Réessayez.",
+    "retryPack": "Actualiser les options d’achat Apple",
+    "send": "Envoyer un pourboire",
+    "sent": "Pourboire envoyé.",
+    "signIn": "Connectez-vous pour utiliser les crédits de pourboire RIFT.",
+    "terms": "Les crédits de pourboire restent dans Riftn. Les crédits achetés n’expirent pas et ne peuvent être retirés ni convertis en jetons.",
+    "tipTo": "Donner un pourboire à {{name}}",
+    "title": "Crédits de pourboire RIFT",
+    "unavailable": "Les crédits de pourboire RIFT sont actuellement indisponibles."
+  },
   "appTokens": {
     "previewTitle": "Aperçu de $RIFT hors chaîne",
     "previewReadOnly": "Lecture seule",
