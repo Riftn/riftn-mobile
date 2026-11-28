@@ -2985,6 +2985,11 @@
     }
   },
   "notifications": {
+    "threadSettings": "Meldingen voor dit gesprek",
+    "threadSettingsDescription": "Demp meldingen over nieuwe reacties in dit gesprek.",
+    "threadSettingsError": "De meldingen voor dit gesprek konden niet worden bijgewerkt. Probeer het opnieuw.",
+    "unmuteThread": "Reactiemeldingen hervatten",
+    "muteThread": "Reactiemeldingen dempen",
     "catchUp": {
       "title": "Praat me bij",
       "close": "Sluiten",

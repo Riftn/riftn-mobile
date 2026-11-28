@@ -2797,6 +2797,11 @@
     }
   },
   "notifications": {
+    "threadSettings": "Notifications du fil",
+    "threadSettingsDescription": "Désactivez les notifications de nouvelles réponses dans ce fil de commentaires.",
+    "threadSettingsError": "Impossible de mettre à jour les notifications du fil. Réessayez.",
+    "unmuteThread": "Réactiver les notifications de réponse",
+    "muteThread": "Désactiver les notifications de réponse",
     "catchUp": {
       "title": "Fais-moi le point",
       "close": "Fermer",

@@ -2797,6 +2797,11 @@
     }
   },
   "notifications": {
+    "threadSettings": "إشعارات سلسلة الردود",
+    "threadSettingsDescription": "اكتم إشعارات الردود الجديدة في سلسلة التعليقات هذه.",
+    "threadSettingsError": "تعذر تحديث إشعارات سلسلة الردود. حاول مرة أخرى.",
+    "unmuteThread": "إلغاء كتم الردود",
+    "muteThread": "كتم الردود",
     "catchUp": {
       "title": "أطلعني على المستجدات",
       "close": "إغلاق",

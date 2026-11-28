@@ -3643,6 +3643,11 @@
     }
   },
   "notifications": {
+    "threadSettings": "Yorum dizisi bildirimleri",
+    "threadSettingsDescription": "Bu yorum dizisindeki yeni yanıtların bildirimlerini sessize alın.",
+    "threadSettingsError": "Yorum dizisi bildirimleri güncellenemedi. Tekrar deneyin.",
+    "unmuteThread": "Yanıt bildirimlerini aç",
+    "muteThread": "Yanıt bildirimlerini sessize al",
     "catchUp": {
       "title": "Beni haberdar et",
       "close": "Kapat",
