@@ -53,6 +53,7 @@ jest.mock('../../hooks/useRiftTipCredits', () => ({
   RIFT_TIP_PURCHASES_AVAILABLE: false,
   useRiftTipCreditSummary: () => ({}),
 }));
+jest.mock('../../components/Tip/RiftTipCreditSheet', () => 'RiftTipCreditSheet');
 import WalletOverview from '../../components/Wallet/WalletOverview';
 import { ScreenNames } from '../../navigation/ScreenNames';
 
