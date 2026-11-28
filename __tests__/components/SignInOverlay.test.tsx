@@ -6,6 +6,8 @@ import { awaitTwoFactorCode } from '../../libs/two-factor-login';
 import { SignInOverlay } from '../../screens/auth/SignInScreen';
 import { useAuthActions, useAuthState } from '../../context/AuthContext';
 
+jest.mock('@expo/vector-icons/Ionicons', () => 'Icon');
+jest.mock('../../libs/misc', () => ({ getAvatarUrl: jest.fn() }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', Modal: 'NativeSheet', KeyboardAvoidingView: 'KeyboardAvoidingView', Platform: { OS: 'android' },
