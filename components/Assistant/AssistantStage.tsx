@@ -6,6 +6,7 @@ import LiquidOrb, { type LiquidOrbMode } from './LiquidOrb';
 import { ThemeIcon } from '../page/PageKit';
 import type { QuickAction } from './QuickActionChips';
 import type { VoiceStatus } from '../../hooks/useVoiceChat';
+import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
 
 interface AssistantStageProps {
   voiceMode: boolean;
@@ -54,7 +55,9 @@ function AssistantStage({ voiceMode, status, level, exchangesLeft, lastReply, ac
     { icon: 'audio', label: t('feed.music'), action: { kind: 'song' } },
     { icon: 'paint', label: t('copy.1ba76ea7e3d9', { defaultValue: 'Poster' }), action: { kind: 'poster' } },
     { icon: 'wand', label: t('assistant.editImage'), action: { kind: 'edit-image' } },
-    { icon: 'command', label: t('affiliateLanding.presets.build'), action: { kind: 'builder' } },
+    ...(DIGITAL_PURCHASES_ENABLED
+      ? [{ icon: 'command', label: t('affiliateLanding.presets.build'), action: { kind: 'builder' as const } }]
+      : []),
   ];
 
   return (
