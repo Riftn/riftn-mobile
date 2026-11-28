@@ -1824,13 +1824,11 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           setTemplatesVisible(true);
           break;
         case 'builder':
-          // Web links to dehub.io/builder. There is no builder screen in this app
-          // yet, so the composer seeds the request instead of dead-ending.
-          setInput(_copy("copy.a0bea2908910", { defaultValue: "Build me a mini app that " }));
+          navigation.navigate(ScreenNames.Builder);
           break;
       }
     },
-    [handleAttach, setInput, _copy],
+    [handleAttach, navigation, setInput],
   );
 
   /* ── Voice chat ──────────────────────────────────────────────────────── */
