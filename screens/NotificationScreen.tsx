@@ -998,9 +998,6 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               onPress={() => setThreadSettingsId(item._id)}
             />
           )}
-          {threadSettingsId === item._id && threadTarget && (
-            <ReplyThreadSettings target={threadTarget} onClose={() => setThreadSettingsId(undefined)} />
-          )}
 
           {/* The comment itself, whole, with Reply / Like / Tip right here. */}
           {notificationHasComment(item) && (
@@ -1244,6 +1241,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           </View>
         )}
       </TouchableOpacity>
+
+      {threadSettingsId === item._id && threadTarget && (
+        <ReplyThreadSettings target={threadTarget} onClose={() => setThreadSettingsId(undefined)} />
+      )}
 
       {isModerationDecision && (
         <AppealSheet
