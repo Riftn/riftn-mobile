@@ -10,7 +10,7 @@ jest.mock('@expo/vector-icons/Ionicons', () => 'Icon');
 jest.mock('../../libs/misc', () => ({ getAvatarUrl: jest.fn() }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
-  View: 'View', Text: 'Text', Modal: 'NativeSheet', KeyboardAvoidingView: 'KeyboardAvoidingView', Platform: { OS: 'android' },
+  View: 'View', Text: 'Text', ScrollView: 'NativeScrollView', Pressable: 'Pressable', Modal: 'NativeSheet', KeyboardAvoidingView: 'KeyboardAvoidingView', Platform: { OS: 'android' },
   StyleSheet: { create: (styles: unknown) => styles },
 }));
 jest.mock('../../context/AuthContext', () => ({ useAuthActions: jest.fn(), useAuthState: jest.fn() }));
