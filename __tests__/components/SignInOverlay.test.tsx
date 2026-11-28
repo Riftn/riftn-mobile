@@ -1,5 +1,8 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { act, render, fireEvent } from '@testing-library/react-native';
+import { Platform } from 'react-native';
+import TwoFactorPromptHost from '../../components/auth/TwoFactorPromptHost';
+import { awaitTwoFactorCode } from '../../libs/two-factor-login';
 import { SignInOverlay } from '../../screens/auth/SignInScreen';
 import { useAuthActions, useAuthState } from '../../context/AuthContext';
 
@@ -20,10 +23,11 @@ jest.mock('../../hooks/useKeyboardLayout', () => ({ useKeyboardOffset: () => 0 }
 jest.mock('../../components/auth/WalletRuntimeHost', () => ({ ScreenWalletPicker: 'WalletPicker' }));
 jest.mock('../../libs/oauth-cold-start', () => ({ takeHeldCallback: () => null }));
 jest.mock('../../components/auth/UsernameRequiredForm', () => ({ UsernameRequiredForm: 'ProfileForm' }));
-jest.mock('../../components/auth/AuthControls', () => ({ AuthButton: 'Button', AuthErrorNotice: 'Error', authColors: {}, authText: {} }));
+jest.mock('../../components/auth/AuthControls', () => ({ AuthButton: 'Button', AuthErrorNotice: 'Error', AuthTextButton: 'TextButton', authColors: {}, authText: {} }));
 jest.mock('../../components/auth/SocialLoginIcons', () => 'SocialLogin');
 jest.mock('../../components/auth/EmailCodeEntry', () => 'EmailCode');
 jest.mock('../../components/auth/SignInSavedProfiles', () => 'SavedProfiles');
+jest.mock('../../components/auth/TwoFactorCodeBoxes', () => 'AuthenticatorCode');
 jest.mock('../../components/auth/LoginShortsStack', () => 'LoginShortsStack');
 jest.mock('../../components/auth/WalletSetupScreen', () => 'WalletSetup');
 jest.mock('../../components/auth/SignInHandoff', () => ({ SignInWaitVeil: 'Loader' }));
@@ -79,4 +83,40 @@ it('keeps the same native sheet open through signup and locks backdrop dismissal
   fireEvent(form, 'signOut');
   expect(signOut).toHaveBeenCalledTimes(1);
   expect(onClose).not.toHaveBeenCalled();
+});
+
+
+it('renders the authenticator challenge inside the active iOS sheet and resumes after verification', async () => {
+  const previousOS = Platform.OS;
+  Object.assign(Platform, { OS: 'ios' });
+  try {
+    (useAuthActions as jest.Mock).mockReturnValue({});
+    (useAuthState as jest.Mock).mockReturnValue({ needsUsername: false, isLoading: true });
+    const screen = render(
+      <>
+        <SignInOverlay onClose={jest.fn()} />
+        <TwoFactorPromptHost />
+      </>,
+    );
+    const response = { token: 'verified-session' };
+    const verify = jest.fn().mockResolvedValue(response);
+    let session!: Promise<typeof response>;
+    act(() => {
+      session = awaitTwoFactorCode({ challenge: 'challenge' }, verify);
+    });
+
+    expect(screen.UNSAFE_getAllByType('NativeSheet' as any)).toHaveLength(1);
+    expect(screen.UNSAFE_queryAllByType('SocialLogin' as any)).toHaveLength(0);
+    expect(verify).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent(screen.UNSAFE_getByType('AuthenticatorCode' as any), 'complete', '123456');
+      await expect(session).resolves.toEqual(response);
+    });
+    expect(verify).toHaveBeenCalledWith({ challenge: 'challenge', code: '123456', trustDevice: true });
+    expect(screen.UNSAFE_queryAllByType('AuthenticatorCode' as any)).toHaveLength(0);
+    expect(screen.UNSAFE_getAllByType('SocialLogin' as any)).toHaveLength(1);
+  } finally {
+    Object.assign(Platform, { OS: previousOS });
+  }
 });
