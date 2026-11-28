@@ -1,5 +1,5 @@
 import { Connection, PublicKey, TransactionMessage } from '@solana/web3.js';
-import type { TransactionInstruction, VersionedTransaction } from '@solana/web3.js';
+import type { AccountInfo, SimulatedTransactionAccountInfo, TransactionInstruction, VersionedTransaction } from '@solana/web3.js';
 import { Buffer } from 'buffer';
 
 const AGGREGATOR = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
@@ -36,7 +36,8 @@ function walletAccount(key: string, owner: string, mint: string) {
 }
 
 // Borsh Swap variant payload sizes from the Jupiter v6 on-chain Anchor IDL.
-// -1 denotes remaining-account slices; -2 rejects other variable layouts. Walk the route before reading amounts; a suffix alone is ambiguous.
+// Negative lengths require parsing a variable-size payload. Walk the complete
+// route to locate its amounts and reject trailing or unrecognized fields.
 const variantSizes = [
   0, 0, 0, 0, 0, 0, 0, 0, 1, 0, // 0-9
   0, 0, 1, 0, 0, 1, 1, 1, 1, 0, // 10-19
@@ -63,6 +64,42 @@ const variantSizes = [
   0, // 220-220
 ];
 
+function afterOptionalByte(data: Buffer, offset: number) {
+  const option = data.readUInt8(offset);
+  requireMatch(option <= 1);
+  return offset + 1 + option;
+}
+
+function afterSlices(data: Buffer, offset: number, optional: boolean) {
+  if (optional) {
+    offset++; // swap direction
+    const option = data.readUInt8(offset++);
+    requireMatch(option <= 1);
+    if (!option) return offset;
+  }
+  return offset + 4 + 2 * data.readUInt32LE(offset);
+}
+
+function afterVariableSwap(data: Buffer, offset: number, variant: number) {
+  if (variant === 47 || variant === 103) return afterSlices(data, offset, true);
+  if (variant === 75 || variant === 210) return afterSlices(data, offset, false);
+  if (variant === 120) return offset + 5 + data.readUInt32LE(offset + 1); // RFQ side and fill data
+  if (variant === 183) return afterOptionalByte(data, offset + 1); // tranche and liquidity source
+  requireMatch(variant === 111 || variant === 146);
+  const count = data.readUInt32LE(offset);
+  offset += 4;
+  requireMatch(count <= data.length);
+  // CandidateSwap, in the order defined by the aggregator IDL.
+  const sizes = [9, 1, 9, 0, 0, 1, 0, 1, 1, 1, -1, 0, 1, 0, 1, 57, 65, 81, 0, 1, 1, 1, 1];
+  for (let i = 0; i < count; i++) {
+    const size = sizes[data.readUInt8(offset++)];
+    requireMatch(size !== undefined);
+    offset = size < 0 ? afterSlices(data, offset, true) : offset + size;
+    if (variant === 146) offset += 4; // candidate bps
+  }
+  return variant === 111 ? afterOptionalByte(data, offset) : offset + 2;
+}
+
 function routeAmountsOffset(data: Buffer, shared: boolean) {
   let cursor = shared ? 9 : 8;
   const count = data.readUInt32LE(cursor);
@@ -71,18 +108,8 @@ function routeAmountsOffset(data: Buffer, shared: boolean) {
   for (let step = 0; step < count; step++) {
     const variant = data[cursor++];
     const size = variantSizes[variant];
-    requireMatch(size !== undefined && size !== -2);
-    if (size >= 0) cursor += size;
-    else {
-      let hasSlices = true;
-      if (variant === 47 || variant === 103) {
-        cursor++; // a_to_b
-        const option = data[cursor++];
-        requireMatch(option === 0 || option === 1);
-        hasSlices = option === 1;
-      }
-      if (hasSlices) cursor += 4 + 2 * data.readUInt32LE(cursor);
-    }
+    requireMatch(size !== undefined);
+    cursor = size < 0 ? afterVariableSwap(data, cursor, variant) : cursor + size;
     cursor += 3; // percent, input_index, output_index
   }
   requireMatch(cursor + 19 === data.length);
@@ -205,16 +232,25 @@ export async function validateTrade(tx: VersionedTransaction, intent: TradeInten
   });
   const after = simulation.value.accounts;
   requireMatch(simulation.value.err === null && after && after.length === writable.length);
+  validateSwapBalances(intent, fee, writable, before.value, after);
+}
+
+function lamports(amount: number) {
+  requireMatch(Number.isSafeInteger(amount) && amount >= 0);
+  return BigInt(amount);
+}
+
+export function validateSwapBalances(
+  intent: Extract<TradeIntent, { kind: 'swap' }>, fee: number, writable: PublicKey[],
+  before: (AccountInfo<Buffer> | null)[], after: (SimulatedTransactionAccountInfo | null)[],
+) {
+  requireMatch(before.length === writable.length && after.length === writable.length);
   let solChange = 0n;
   const tokenChanges = new Map<string, bigint>();
   for (let i = 0; i < writable.length; i++) {
-    const pre = before.value[i];
+    const pre = before[i];
     const post = after[i];
     const address = writable[i].toBase58();
-    const lamports = (amount: number) => {
-      requireMatch(Number.isSafeInteger(amount));
-      return BigInt(amount);
-    };
     if (address === intent.trader) {
       requireMatch(pre?.owner.toBase58() === SYSTEM && post?.owner === SYSTEM && post.data[0] === '');
       solChange += lamports(post.lamports) - lamports(pre.lamports);

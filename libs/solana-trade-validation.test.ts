@@ -1,6 +1,6 @@
 import { PublicKey, TransactionInstruction } from '@solana/web3.js';
 import { Buffer } from 'buffer';
-import { validateInstructions } from './solana-trade-validation';
+import { validateInstructions, validateSwapBalances } from './solana-trade-validation';
 
 const trader = 'BYsBPuvponWdkbg2dDU3hV7DgGJwmxQZ6vrucRLhN6mG';
 const sol = 'So11111111111111111111111111111111111111112';
@@ -54,4 +54,27 @@ test('cancellation is bound to the selected order and refund account', () => {
   expect(() => validateInstructions([revoke, initialize], cancel)).toThrow();
   const differentRefund = instruction(trigger, '5f81edf00831df84', [trader, trader, order, reserve, walletSol, usdc, token, triggerEvent, trigger]);
   expect(() => validateInstructions([differentRefund], cancel)).toThrow();
+});
+
+test('checks simulated wallet effects including new account rent and network fees', () => {
+  const fee = 5000;
+  const rent = 2039280;
+  const lamports = 20000000;
+  const credited = Buffer.alloc(165);
+  new PublicKey(usdc).toBuffer().copy(credited, 0);
+  new PublicKey(trader).toBuffer().copy(credited, 32);
+  credited.writeUInt32LE(Number(swap.outAmount), 64);
+  const keys = [new PublicKey(trader), new PublicKey(walletUsdc)];
+  const before = [{ executable: false, owner: new PublicKey(system), lamports, data: Buffer.alloc(0) }, null];
+  const after = [
+    { owner: system, executable: false, lamports: lamports - fee - rent - Number(swap.inAmount), data: ['', 'base64'] },
+    { owner: token, executable: false, lamports: rent, data: [credited.toString('base64'), 'base64'] },
+  ];
+  expect(() => validateSwapBalances(swap, fee, keys, before, after)).not.toThrow();
+  after[0].lamports--;
+  expect(() => validateSwapBalances(swap, fee, keys, before, after)).toThrow();
+  after[0].lamports++;
+  credited.writeUInt32LE(1, 64);
+  after[1].data[0] = credited.toString('base64');
+  expect(() => validateSwapBalances(swap, fee, keys, before, after)).toThrow();
 });
