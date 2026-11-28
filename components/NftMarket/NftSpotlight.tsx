@@ -19,6 +19,7 @@ export interface SpotlightItem {
   key: string;
   name: string;
   image: string | null;
+  postTokenId?: string;
   chainId: number;
   price?: { amount: string; decimals: number; symbol: string } | null;
   onOpen: () => void;
@@ -51,7 +52,7 @@ const NftSpotlight: React.FC<{ items: SpotlightItem[] }> = ({ items }) => {
     <KeepDarkScope>
     <View style={styles.wrap}>
       <Pressable onPress={item.onOpen} accessibilityRole="button" accessibilityLabel={item.name}>
-        <NftArt uri={item.image} style={styles.art} width={width - 32} />
+        <NftArt uri={item.image} postTokenId={item.postTokenId} style={styles.art} width={width - 32} />
         <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.88)"]} style={styles.shade} pointerEvents="none" />
       </Pressable>
       <View style={styles.copy} pointerEvents="box-none">

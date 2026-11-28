@@ -36,7 +36,7 @@ import { shareWithRef } from "../libs/shareRef";
 import { theme } from "../theme";
 import { useWeb3Provider } from "../hooks/use-web3";
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../config/storefront";
-import { CHAIN_LABEL, MARKET_CHAINS, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings, formatVolume, nftMarket, type MarketCollection, type OpenSeaListing, type MarketOrder, type ShowcaseNft, type NftTarget, type Signer } from "../services/nft-market.service";
+import { CHAIN_LABEL, MARKET_CHAINS, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings, formatVolume, listingPostTokenId, nftMarket, type MarketCollection, type OpenSeaListing, type MarketOrder, type ShowcaseNft, type NftTarget, type Signer } from "../services/nft-market.service";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 
 type Tab = "browse" | "create" | "mine" | "activity";
@@ -78,6 +78,7 @@ const fromOrder = (o: MarketOrder): NftTarget => ({
   standard: o.standard,
   name: o.nftName,
   image: o.nftImage,
+  postTokenId: listingPostTokenId(o),
   collectionName: o.collectionName,
 });
 
@@ -229,6 +230,7 @@ export function NftMarketView({ embedded = false }: { embedded?: boolean }) {
         key: o.orderHash,
         name: titleOf(o.nftName, o.tokenId),
         image: o.nftImage,
+        postTokenId: listingPostTokenId(o),
         chainId: o.chainId,
         price: { amount: priceNow(o), decimals: o.currencyDecimals, symbol: o.currencySymbol },
         onOpen: () => setOpen(fromOrder(o)),
@@ -560,6 +562,7 @@ export function NftMarketView({ embedded = false }: { embedded?: boolean }) {
             name={titleOf(item.nftName, item.tokenId)}
             collection={item.collectionName}
             image={item.nftImage}
+            postTokenId={listingPostTokenId(item)}
             chainId={item.chainId}
             price={{ amount: sold ? item.price : priceNow(item), decimals: item.currencyDecimals, symbol: item.currencySymbol }}
             priceLabel={sold ? t("nftMarket.soldFor", { defaultValue: "Sold" }) : undefined}
@@ -614,7 +617,7 @@ export function NftMarketView({ embedded = false }: { embedded?: boolean }) {
       refreshControl={<DeHubRefreshControl refreshing={activity.isRefetching} onRefresh={activity.refetch} tintColor="#fff" />}
       renderItem={({ item: { type, at, o } }) => (
         <Pressable onPress={() => setOpen(fromOrder(o))} style={({ pressed }) => [styles.actRow, pressed && { opacity: 0.8 }]} accessibilityRole="button">
-          <NftArt uri={o.nftImage} style={styles.actArt} width={44} />
+          <NftArt uri={o.nftImage} postTokenId={listingPostTokenId(o)} style={styles.actArt} width={44} />
           <View style={styles.actMid}>
             <Text numberOfLines={1} style={styles.actName}>{o.isCollection ? o.collectionName || t("nftMarket.anyInCollection", { defaultValue: "Any in collection" }) : titleOf(o.nftName, o.tokenId)}</Text>
             <Text numberOfLines={1} style={styles.actMeta}>
@@ -741,7 +744,7 @@ export function NftMarketView({ embedded = false }: { embedded?: boolean }) {
           <View style={styles.cartBar}>
             <View style={styles.cartThumbs}>
               {cart.slice(0, 3).map((o, i) => (
-                <NftArt key={o.orderHash} uri={o.nftImage} width={32} style={[styles.cartThumb, i > 0 && { marginLeft: -10 }]} />
+                <NftArt key={o.orderHash} uri={o.nftImage} postTokenId={listingPostTokenId(o)} width={32} style={[styles.cartThumb, i > 0 && { marginLeft: -10 }]} />
               ))}
             </View>
             <View style={styles.actMid}>

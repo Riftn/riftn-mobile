@@ -90,6 +90,13 @@ export interface MarketOrder {
   makerProfile?: { username: string | null; displayName: string | null; avatarImageUrl: string | null } | null;
 }
 
+/** Only single Riftn post listings share token IDs with the post API. */
+export function listingPostTokenId(order: MarketOrder): string | undefined {
+  if (order.kind === "listing" && order.isDehub && (order.items?.length ?? 1) === 1) {
+    return order.tokenId;
+  }
+}
+
 export interface WalletNft {
   contract: string;
   tokenId: string;
@@ -117,6 +124,7 @@ export interface NftTarget {
   standard?: "erc721" | "erc1155";
   name?: string | null;
   image?: string | null;
+  postTokenId?: string;
   collectionName?: string | null;
 }
 
