@@ -1401,7 +1401,7 @@
     "newFollowersDesc": "Quand quelqu'un vous suit",
     "directMessages": "Messages directs",
     "privateMessagePushOnly": "Messages privés par notification push uniquement",
-    "privateMessagePushOnlyDesc": "Recevez les alertes de nouveaux messages privés uniquement par notification push. Les alertes déjà dans votre boîte de notifications y restent.",
+    "privateMessagePushOnlyDesc": "Recevez les alertes de messages privés uniquement par notification push. Les anciennes alertes de messages privés sont masquées dans Notifications tant que cette option est activée.",
     "directMessagesDesc": "Quand vous recevez de nouveaux messages",
     "quietHours": "Heures de silence",
     "enableQuietHours": "Activer les heures de silence",

@@ -1,3 +1,4 @@
+import { invalidateNotificationSnapshot } from '../libs/notifications-cache';
 import { appLocale } from '../libs/date.util';
 import React, { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -304,6 +305,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
     setSavingPrivateMessagePreference(true);
     try {
       if (await updateNotificationPreferences({ privateMessagePushOnly: enabled })) {
+        if (userAddress) invalidateNotificationSnapshot(userAddress);
         setPrivateMessagePreference(current => current?.address === userAddress ? { ...current, enabled } : current);
       } else {
         toastError(null, t('toasts.failed_to_save_settings'));
@@ -658,7 +660,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                           {t('settings.privateMessagePushOnly', 'Private messages: push only')}
                         </Text>
                         <Text className="text-xs text-theme-neutrals-500">
-                          {t('settings.privateMessagePushOnlyDesc', 'Send new one-to-one message alerts as push only. Alerts already in your inbox stay there.')}
+                          {t('settings.privateMessagePushOnlyDesc', 'Get one-to-one message alerts by push only. Existing private message alerts are hidden in Notifications while this is on.')}
                         </Text>
                       </View>
                       <CustomSwitch
