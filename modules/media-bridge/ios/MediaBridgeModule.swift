@@ -19,13 +19,62 @@ import UIKit
  */
 public class MediaBridgeModule: Module {
   private var storefrontUpdates: Task<Void, Never>?
+  private var riftPurchaseUpdates: Task<Void, Never>?
   private var observation: NSKeyValueObservation?
   private var activeObserver: NSObjectProtocol?
   private var sharedVideoObserver: NSObjectProtocol?
 
   public func definition() -> ModuleDefinition {
     Name("RiftnMediaBridge")
-    Events("onVolumeKey", "onStorefrontChange", "onSharedVideo")
+    Events("onVolumeKey", "onStorefrontChange", "onSharedVideo", "onRiftPurchase")
+
+    AsyncFunction("riftPurchaseEnvironment") { () async throws -> String in
+      guard #available(iOS 16.0, *), case .verified(let app) = try await AppTransaction.shared else {
+        throw RiftPurchaseError.unverified
+      }
+      switch app.environment {
+      case .production: return "Production"
+      case .sandbox: return "Sandbox"
+      default: throw RiftPurchaseError.unverified
+      }
+    }
+
+    AsyncFunction("riftPackPrice") { (productID: String) async throws -> String? in
+      try await Product.products(for: [productID]).first?.displayPrice
+    }
+
+    AsyncFunction("purchaseRiftPack") { (productID: String, token: String) async throws -> [String: String] in
+      guard let account = UUID(uuidString: token),
+        let product = try await Product.products(for: [productID]).first else {
+        throw RiftPurchaseError.unavailable
+      }
+      switch try await product.purchase(options: [.appAccountToken(account)]) {
+      case .success(let verification):
+        guard let purchase = Self.riftPurchase(verification) else { throw RiftPurchaseError.unverified }
+        return purchase.merging(["status": "purchased"]) { _, new in new }
+      case .pending: return ["status": "pending"]
+      case .userCancelled: return ["status": "cancelled"]
+      @unknown default: throw RiftPurchaseError.unavailable
+      }
+    }.runOnQueue(.main)
+
+    AsyncFunction("unfinishedRiftPurchases") { () async -> [[String: String]] in
+      var transactions: [[String: String]] = []
+      for await result in StoreKit.Transaction.unfinished {
+        if let purchase = Self.riftPurchase(result) { transactions.append(purchase) }
+      }
+      return transactions
+    }
+
+    AsyncFunction("finishRiftPurchase") { (id: String) async in
+      for await result in StoreKit.Transaction.unfinished {
+        if case .verified(let transaction) = result,
+           transaction.productID == Self.riftPackID, String(transaction.id) == id {
+          await transaction.finish()
+          return
+        }
+      }
+    }
 
     Function("takeSharedPhoto") { SharedPhotoImport.take() }
 
@@ -112,6 +161,12 @@ public class MediaBridgeModule: Module {
           self?.sendEvent("onStorefrontChange")
         }
       }
+      self.riftPurchaseUpdates = Task { [weak self] in
+        for await result in StoreKit.Transaction.updates {
+          if Task.isCancelled { return }
+          if let purchase = Self.riftPurchase(result) { self?.sendEvent("onRiftPurchase", purchase) }
+        }
+      }
       self.startObserving()
     }
 
@@ -122,8 +177,25 @@ public class MediaBridgeModule: Module {
     OnDestroy {
       if let observer = self.sharedVideoObserver { NotificationCenter.default.removeObserver(observer) }
       self.storefrontUpdates?.cancel()
+      self.riftPurchaseUpdates?.cancel()
       self.stopObserving()
     }
+  }
+
+  private static let riftPackID = "io.dehub.mobile.rift.tips1000"
+
+  private static func riftPurchase(_ result: VerificationResult<StoreKit.Transaction>) -> [String: String]? {
+    guard case .verified(let transaction) = result, transaction.productID == riftPackID,
+      let token = transaction.appAccountToken else { return nil }
+    return [
+      "id": String(transaction.id),
+      "token": token.uuidString.lowercased(),
+      "signedTransaction": result.jwsRepresentation,
+    ]
+  }
+
+  private enum RiftPurchaseError: Error {
+    case unavailable, unverified
   }
 
   private func startObserving() {

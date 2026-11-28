@@ -1,3 +1,4 @@
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { openWebPurchase } from "../common/WebPurchaseLink";
 import type { useProfileCollapse } from '../Profile/useProfileCollapse';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -561,7 +562,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
 
             <View className="mx-5 my-1 h-px bg-white/10" />
 
-            {showPurchaseOffer && (
+            {(showPurchaseOffer || RIFT_TIP_PURCHASES_AVAILABLE) && (
             <TouchableOpacity
               onPress={handleMenuTip}
               disabled={paymentsHidden}
@@ -582,7 +583,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
 
             {/* Lending a badge is not offered in the App Store build: its slots
                 come from staking. Its divider goes with it unless a tip row sits above. */}
-            {(!IS_APP_STORE_BUILD || showPurchaseOffer) && <View className="mx-5 my-1 h-px bg-white/10" />}
+            {(!IS_APP_STORE_BUILD || showPurchaseOffer || RIFT_TIP_PURCHASES_AVAILABLE) && <View className="mx-5 my-1 h-px bg-white/10" />}
 
             {!IS_APP_STORE_BUILD && (
             <>

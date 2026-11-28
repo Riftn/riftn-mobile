@@ -21,6 +21,7 @@ import { createToastTheme } from "./theme/toastTheme";
 import { LIGHT_PAGE_FILL } from "./theme/colors";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { RiftPurchaseRecovery } from "./hooks/useRiftTipCredits";
 import {
   queryClient,
   queryCachePersister,
@@ -371,6 +372,7 @@ export default function App() {
             <ThemeVarsLayer>
             <MaintenanceGate>
             <AuthProvider hasInternet={hasInternet}>
+              <RiftPurchaseRecovery />
               <FeedSuperpowersProvider>
               <WebSocketProvider>
                 {/* Someone going live (or ending) shows on every live surface at once. */}
