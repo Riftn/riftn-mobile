@@ -1,3 +1,4 @@
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
 import { tokenLabel } from '../libs/token-label';
 import { usePurchaseOfferVisible } from "../config/storefront";
 import { useCommentCount } from '../libs/comment-count-store';
@@ -2908,7 +2909,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                 </Text>
               </View>
 
-              {showPurchaseOffer && (
+              {(showPurchaseOffer || RIFT_TIP_PURCHASES_AVAILABLE) && (
               <ActionButton
                 icon="Gem"
                 label={formatCompactNumber(tipCount)}

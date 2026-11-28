@@ -9,6 +9,7 @@
  * comment's author, and the arrow opens the post at that comment. A clip or
  * voice note shows as a tile that opens the post, where it plays.
  */
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useOnDemandTranslate } from "../../hooks/useOnDemandTranslate";
 import { Pressable, Text, TextInput, View, ActivityIndicator } from "react-native";
@@ -264,7 +265,7 @@ function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, t
         </View>
       )}
 
-      {DIGITAL_PURCHASES_ENABLED && actionable && tipOpen && (
+      {(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && actionable && tipOpen && (
         <GlassTipSheet
           visible={tipOpen}
           onClose={() => setTipOpen(false)}

@@ -30,6 +30,8 @@ import TradeSheet from './TradeSheet';
 import ArcSendSheet from './ArcSendSheet';
 import { AppTokenHistorySheet, AppTokenSendSheet } from './AppTokenSheets';
 import { AppTokenPreview } from './AppTokenPreview';
+import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
+import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
 import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
 import AddressInputTools from '../common/AddressInputTools';
 import { tokenLabel } from '../../libs/token-label';
@@ -72,6 +74,8 @@ function AddressQr({ address }: { address: string }) {
 }
 
 export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; onStake: () => void }) {
+  const [riftCreditsOpen, setRiftCreditsOpen] = useState(false);
+  const riftCredits = useRiftTipCreditSummary(DIGITAL_PURCHASES_ENABLED).data;
   const webCheckoutAllowed = useWebPurchaseLinkAllowed();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -154,7 +158,10 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <Action label={t('wallet.send')} icon="Send" onPress={() => (appTokensOn ? setAppSend(true) : openSend(funded))} />
           {/* Buying, staking, bridging and trading are not offered in the App
               Store build (config/storefront, guideline 3.1.1). */}
-          {!DIGITAL_PURCHASES_ENABLED && webCheckoutAllowed && (
+          {RIFT_TIP_PURCHASES_AVAILABLE && (
+            <Action label={t('riftTipCredits.title', { defaultValue: 'RIFT tip credits' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
+          )}
+          {!DIGITAL_PURCHASES_ENABLED && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => { openWebPurchase('/app/buy'); }} />
           )}
           {DIGITAL_PURCHASES_ENABLED && <>
@@ -165,6 +172,13 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           </>}
         </View>
         {showAppTokens && <AppTokenPreview key={user?.walletAddress || user?.address} />}
+        {DIGITAL_PURCHASES_ENABLED && !!riftCredits && (riftCredits.balance > 0 || riftCredits.received > 0) && (
+          <View style={s.sectionGap}>
+            <Text style={s.label}>{t('riftTipCredits.title', { defaultValue: 'RIFT tip credits' })}</Text>
+            <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: format(riftCredits.balance) })}</Text>
+            <Text style={s.muted}>{t('riftTipCredits.received', { defaultValue: '{{amount}} credits received as tips', amount: format(riftCredits.received) })}</Text>
+          </View>
+        )}
         <View style={s.search}>
           <Icon name="Search" size={18} color="#999" />
           <TextInput accessibilityLabel={t('wallet.searchTokens')} placeholder={t('wallet.searchTokens')} placeholderTextColor="#999" value={search} onChangeText={setSearch} autoCapitalize="none" autoCorrect={false} style={[s.searchInput, FIELD_TEXT]} />
@@ -224,6 +238,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
     <TradeSheet visible={trade} onClose={() => setTrade(false)} address={wallet.address} />
     <ArcSendSheet open={!!arc} onClose={() => setArc(null)} address={wallet.address} balance={Number(arc?.balance || 0)} onSent={() => { void wallet.refresh(); }} />
     {appTokensOn && <AppTokenSendSheet open={appSend} onClose={() => setAppSend(false)} />}
+    {RIFT_TIP_PURCHASES_AVAILABLE && riftCreditsOpen && <RiftTipCreditSheet visible onClose={() => setRiftCreditsOpen(false)} />}
     {showAppTokens && <AppTokenHistorySheet
       open={appHistory}
       onClose={() => setAppHistory(false)}

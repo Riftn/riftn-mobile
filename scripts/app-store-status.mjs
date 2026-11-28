@@ -14,6 +14,7 @@ import { createSign } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
+import { configureRiftTipPack } from './app-store-rift-tip-pack.mjs';
 
 const APP_ID = '6770382811';
 const PROJECT = '@dehubapp/dehubmobile';
@@ -77,6 +78,13 @@ async function get(path, method = 'GET', body) {
 
 const lines = [];
 const say = (s = '') => { lines.push(s); console.log(s); };
+
+const riftTipPackMode = process.env.RIFT_TIP_PACK;
+if (['inspect', 'prepare', 'notifications'].includes(riftTipPackMode)) {
+  await configureRiftTipPack({ get, appId: APP_ID, mode: riftTipPackMode, say });
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+  process.exit(0);
+}
 
 say('## App Store versions (newest first)');
 const versions = await get(`/v1/apps/${APP_ID}/appStoreVersions?filter[platform]=IOS&limit=5&include=build`);

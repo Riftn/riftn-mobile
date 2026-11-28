@@ -95,6 +95,8 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { storefrontSheet } from "../common/StorefrontGate";
+import RiftTipCreditSheet from "./RiftTipCreditSheet";
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 
 // ── Assets ───────────────────────────────────────────────────────────────────
 const DEHUB_COIN = require("../../assets/web-icons/dehub-coin.png");
@@ -1372,4 +1374,18 @@ const styles = StyleSheet.create({
   },
 });
 
-export default storefrontSheet(memo(GlassTipSheetComponent), (p) => ({ visible: p.visible, onClose: p.onClose, path: p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" }));
+const StandardTipSheet = storefrontSheet(memo(GlassTipSheetComponent), (p) => ({ visible: p.visible, onClose: p.onClose, path: p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" }));
+
+export default function GlassTipSheet(props: GlassTipSheetProps) {
+  if (!RIFT_TIP_PURCHASES_AVAILABLE || props.lockedAmount !== undefined) return <StandardTipSheet {...props} />;
+  return <RiftTipCreditSheet
+    visible={props.visible}
+    onClose={props.onClose}
+    target={{
+      to: props.toAddress,
+      tokenId: props.tipContext === "user" ? undefined : props.tokenId,
+      commentId: props.commentId === undefined ? undefined : String(props.commentId),
+      name: props.recipientName,
+    }}
+  />;
+}

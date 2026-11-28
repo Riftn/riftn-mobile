@@ -17226,6 +17226,22 @@
     "cardHint": "Así te verá la gente",
     "followFailed": "No se pudo seguir. Inténtalo de nuevo."
   },
+  "riftTipCredits": {
+    "amount": "Importe de la propina",
+    "balance": "{{amount}} créditos disponibles",
+    "buy": "Comprar {{amount}} créditos · {{price}}",
+    "pending": "Apple está esperando la aprobación de esta compra.",
+    "received": "{{amount}} créditos recibidos en propinas",
+    "retry": "No se pudo completar. Inténtalo de nuevo.",
+    "retryPack": "Recargar las opciones de compra de Apple",
+    "send": "Enviar propina",
+    "sent": "Propina enviada.",
+    "signIn": "Inicia sesión para usar los créditos de propinas RIFT.",
+    "terms": "Los créditos de propinas se usan dentro de Riftn. Los créditos comprados no caducan ni se pueden retirar o convertir en tokens.",
+    "tipTo": "Dar propina a {{name}}",
+    "title": "Créditos de propinas RIFT",
+    "unavailable": "Por el momento, los créditos de propinas RIFT no están disponibles."
+  },
   "appTokens": {
     "previewTitle": "Vista previa de $RIFT fuera de la cadena",
     "previewReadOnly": "Solo lectura",

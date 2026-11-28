@@ -17477,6 +17477,22 @@
     "cardHint": "Zo zien mensen jou",
     "followFailed": "Volgen mislukt. Probeer het opnieuw."
   },
+  "riftTipCredits": {
+    "amount": "Fooibedrag",
+    "balance": "{{amount}} credits beschikbaar",
+    "buy": "{{amount}} credits kopen · {{price}}",
+    "pending": "Apple wacht op goedkeuring voor deze aankoop.",
+    "received": "{{amount}} credits ontvangen als fooi",
+    "retry": "Dit is niet gelukt. Probeer het opnieuw.",
+    "retryPack": "Apple-aankoopopties opnieuw laden",
+    "send": "Fooi versturen",
+    "sent": "Fooi verstuurd.",
+    "signIn": "Log in om RIFT-fooicredits te gebruiken.",
+    "terms": "Fooicredits blijven binnen Riftn. Gekochte credits verlopen nooit en kunnen niet worden opgenomen of omgezet in tokens.",
+    "tipTo": "Geef {{name}} een fooi",
+    "title": "RIFT-fooicredits",
+    "unavailable": "RIFT-fooicredits zijn momenteel niet beschikbaar."
+  },
   "appTokens": {
     "previewTitle": "Off-chain voorbeeld van $RIFT",
     "previewReadOnly": "Alleen-lezen",

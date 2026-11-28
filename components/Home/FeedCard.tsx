@@ -1,3 +1,4 @@
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { tokenLabel } from '../../libs/token-label';
 import { useIsNotInterested } from "../../libs/not-interested-store";
 import { usePerfProbe, perfMark, perfPropsEqual } from "../../libs/perfTrace";
@@ -2445,7 +2446,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onInfo: handleInfoPress,
           onComment: handleCommentPress,
           onShare: handleOpenShare,
-          onTip: DIGITAL_PURCHASES_ENABLED && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
+          onTip: (DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
           onShowReactionInfo: isOwnerPost ? handleShowReactionInfo : undefined,
           onUserPress: handleUserPress,
         };
@@ -2469,7 +2470,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       onComment={handleCommentPress}
       onCommentPressIn={handleCommentPressIn}
       onShare={handleOpenShare}
-      onTip={DIGITAL_PURCHASES_ENABLED && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
+      onTip={(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
       tokenId={tokenId}
       viewerAddress={userAddress}
       onSave={handleSavePress}
@@ -2522,7 +2523,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       )}
 
-      {DIGITAL_PURCHASES_ENABLED && showTipModal && minterAddress && !minterUser?.hideBadgeAndBalance ? (
+      {(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && showTipModal && minterAddress && !minterUser?.hideBadgeAndBalance ? (
         <GlassTipSheet
           visible={showTipModal}
           onClose={() => setShowTipModal(false)}
@@ -2637,7 +2638,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             onRepost: isPublicPost ? handleConfirmRepost : undefined,
             onUndoRepost: handleUndoRepost,
             onQuote: isPublicPost && ((edits.quotePolicy ?? item.quotePolicy) !== "nobody" || !!isOwnerPost) ? handleQuotePress : undefined,
-            onTip: !isOwnerPost && DIGITAL_PURCHASES_ENABLED && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
+            onTip: !isOwnerPost && (DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
             text: [localTitle, captionText].filter(Boolean).join("\n\n"),
             look: menuHost?.look,
           } : undefined}
@@ -2988,7 +2989,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             reactionCounts={reactionCounts}
             onComment={handleCommentPress}
             onShare={handleOpenRepostSheet}
-            onTip={DIGITAL_PURCHASES_ENABLED && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
+            onTip={(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
             tokenId={tokenId}
             viewerAddress={userAddress}
             onSave={handleSavePress}

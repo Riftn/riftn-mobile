@@ -49,6 +49,11 @@ jest.mock('../../config/storefront', () => ({ get DIGITAL_PURCHASES_ENABLED() { 
 const mockRefresh = jest.fn();
 const mockWallet = { address: '0x1111111111111111111111111111111111111111', solanaAddress: null, prices: {}, tokens: [], loading: false, refreshing: false, failedChains: [] as Array<{ id: number; name: string }>, refresh: mockRefresh };
 jest.mock('../../hooks/useWalletTokens', () => ({ useWalletTokens: () => mockWallet }));
+jest.mock('../../hooks/useRiftTipCredits', () => ({
+  RIFT_TIP_PURCHASES_AVAILABLE: false,
+  useRiftTipCreditSummary: () => ({}),
+}));
+jest.mock('../../components/Tip/RiftTipCreditSheet', () => 'RiftTipCreditSheet');
 import WalletOverview from '../../components/Wallet/WalletOverview';
 import { ScreenNames } from '../../navigation/ScreenNames';
 

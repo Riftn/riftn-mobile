@@ -3,6 +3,15 @@ name: App Store status
 on:
   workflow_dispatch:
     inputs:
+      rift_tip_pack:
+        description: Inspect or prepare the RIFT tip pack in App Store Connect
+        type: choice
+        default: 'skip'
+        options:
+          - skip
+          - inspect
+          - prepare
+          - notifications
       release_if_approved:
         description: Release the version if Apple approved it and it waits on us
         type: boolean
@@ -80,6 +89,7 @@ jobs:
           SCREENSHOTS_VERSION: ${{ inputs.screenshots_version }}
           SAVE_SCREENSHOTS_DIR: ${{ inputs.save_screenshots && format('{0}/listing-shots', runner.temp) || '' }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          RIFT_TIP_PACK: ${{ inputs.rift_tip_pack }}
           RELEASE_IF_APPROVED: ${{ inputs.release_if_approved }}
           PROMOTIONAL_TEXT: ${{ inputs.promotional_text }}
           SUBMIT_VERSION: ${{ inputs.submit_version }}
