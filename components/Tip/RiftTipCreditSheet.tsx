@@ -23,7 +23,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target }: {
   const inFlight = useRef(false);
   const attempt = useRef<{ detail: string; key: string } | null>(null);
   const credits = Number(amount);
-  const canTip = !!target && Number.isSafeInteger(credits) && credits > 0 && credits <= (data?.balance ?? 0);
+  const canTip = !!target && Number.isSafeInteger(credits) && credits > 0 && credits <= Math.min(data?.balance ?? 0, 100_000);
 
   async function perform(action: () => Promise<void>) {
     if (inFlight.current) return;
@@ -105,6 +105,11 @@ export default function RiftTipCreditSheet({ visible, onClose, target }: {
               defaultValue: "Buy {{amount}} credits · {{price}}",
               amount: data.pack.credits.toLocaleString(), price: price.data,
             })} />}
+            {!price.data && (price.isError || price.isSuccess) && (
+              <KitButton variant="quiet" onPress={() => { void price.refetch(); }} label={t("riftTipCredits.retryPack", {
+                defaultValue: "Reload Apple purchase options",
+              })} />
+            )}
           </>
         ) : (
           <Text className="text-white/70">

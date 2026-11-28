@@ -79,6 +79,11 @@ async function finishPurchase(purchase: Purchase) {
 }
 
 export async function buyRiftTipPack(productId: string, accountToken: string) {
+  const outstanding = (await bridge!.unfinishedRiftPurchases()).filter(purchase => purchase.token === accountToken);
+  if (outstanding.length) {
+    for (const purchase of outstanding) await finishPurchase(purchase);
+    return "purchased";
+  }
   const result = await bridge!.purchaseRiftPack(productId, accountToken);
   if (result.status === "purchased") await finishPurchase(result);
   return result.status;

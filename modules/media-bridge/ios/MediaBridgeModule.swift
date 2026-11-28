@@ -44,19 +44,8 @@ public class MediaBridgeModule: Module {
     }
 
     AsyncFunction("purchaseRiftPack") { (productID: String, token: String) async throws -> [String: String] in
-      guard let account = UUID(uuidString: token),
-        let product = try await Product.products(for: [productID]).first else {
-        throw RiftPurchaseError.unavailable
-      }
-      switch try await product.purchase(options: [.appAccountToken(account)]) {
-      case .success(let verification):
-        guard let purchase = Self.riftPurchase(verification) else { throw RiftPurchaseError.unverified }
-        return purchase.merging(["status": "purchased"]) { _, new in new }
-      case .pending: return ["status": "pending"]
-      case .userCancelled: return ["status": "cancelled"]
-      @unknown default: throw RiftPurchaseError.unavailable
-      }
-    }.runOnQueue(.main)
+      try await Self.buyRiftPack(productID, token: token)
+    }
 
     AsyncFunction("unfinishedRiftPurchases") { () async -> [[String: String]] in
       var transactions: [[String: String]] = []
@@ -183,6 +172,23 @@ public class MediaBridgeModule: Module {
   }
 
   private static let riftPackID = "io.dehub.mobile.rift.tips1000"
+
+  @MainActor
+  private static func buyRiftPack(_ productID: String, token: String) async throws -> [String: String] {
+    guard productID == riftPackID, let account = UUID(uuidString: token),
+      let product = try await Product.products(for: [productID]).first else {
+      throw RiftPurchaseError.unavailable
+    }
+    switch try await product.purchase(options: [.appAccountToken(account)]) {
+    case .success(let verification):
+      guard var purchase = riftPurchase(verification) else { throw RiftPurchaseError.unverified }
+      purchase["status"] = "purchased"
+      return purchase
+    case .pending: return ["status": "pending"]
+    case .userCancelled: return ["status": "cancelled"]
+    @unknown default: throw RiftPurchaseError.unavailable
+    }
+  }
 
   private static func riftPurchase(_ result: VerificationResult<StoreKit.Transaction>) -> [String: String]? {
     guard case .verified(let transaction) = result, transaction.productID == riftPackID,
