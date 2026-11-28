@@ -244,7 +244,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   return (
     <Sheet visible={visible} onClose={onClose} busy={!!busy} title={name}>
       <View style={styles.artWrap}>
-        <NftArt uri={image} style={styles.art} />
+        <NftArt uri={image} postTokenId={target?.postTokenId} style={styles.art} />
       </View>
       <Text style={styles.sub}>
         {[collection, CHAIN_LABEL[chainId], standard === "erc1155" ? "ERC-1155" : "ERC-721"].filter(Boolean).join(" · ")}

@@ -3,14 +3,17 @@
  * listed. Badges sit on the art, so their colours are fixed, not themed.
  */
 import React, { memo, useState } from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { Image } from "expo-image";
+import { View, Text, Pressable, StyleSheet, type StyleProp, type ImageStyle } from "react-native";
+import { useQuery } from "@tanstack/react-query";
+import { SmartImage } from "../common/SmartImage";
 import { LinearGradient } from "expo-linear-gradient";
 import { ethers } from "ethers";
 import { ThemeIcon } from "../page/PageKit";
 import { cdnImage } from "../../libs/cdnImage";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { CHAIN_LABEL } from "../../services/nft-market.service";
+import { getNFT } from "../../services/nft.service";
+import { fractionImageFor } from "../../libs/fractionThumb";
 
 export function formatPrice(amount: string, decimals: number): string {
   let n = 0;
@@ -33,9 +36,31 @@ const CHAIN_DOT: Record<number, string> = { 56: "#F0B90B", 8453: "#0052FF", 1: "
  * then fetched at that size instead of the full upload (a 1080x1920 post
  * photo for a 148pt card took ages on a phone connection).
  */
-export const NftArt: React.FC<{ uri: string | null | undefined; style?: object; width?: number }> = ({ uri, style, width }) => {
-  const [broken, setBroken] = useState(false);
-  if (!uri || broken) {
+export const NftArt: React.FC<{
+  uri: string | null | undefined;
+  postTokenId?: string;
+  style?: StyleProp<ImageStyle>;
+  width?: number;
+}> = ({ uri, postTokenId, style, width }) => {
+  const [failedPrimary, setFailedPrimary] = useState<string>();
+  const [failedFallback, setFailedFallback] = useState<string>();
+  // Older listings can contain the literal URL generated for an undefined cover.
+  const primary = uri?.trim();
+  const needsPost = !primary || primary === failedPrimary
+    || (!!postTokenId && /^https?:\/\/api\.dehub\.io\/undefined$/i.test(primary));
+  const { data: fallback } = useQuery({
+    queryKey: ["nft-listing-post-art", postTokenId],
+    enabled: !!postTokenId && needsPost,
+    staleTime: 60 * 60_000,
+    retry: false,
+    queryFn: async () => {
+      const { result: post } = await getNFT(postTokenId!, { allowAnonymous: true });
+      return post.isHidden || String(post.tokenId) !== postTokenId ? "" : fractionImageFor(post, 0);
+    },
+  });
+  const usableFallback = fallback !== primary && fallback !== failedFallback ? fallback : undefined;
+  const source = needsPost ? usableFallback : primary;
+  if (!source) {
     return (
       <View style={[styles.fallback, style]}>
         <ThemeIcon icon="nfts" size={44} style={{ opacity: 0.6 }} />
@@ -43,14 +68,15 @@ export const NftArt: React.FC<{ uri: string | null | undefined; style?: object; 
     );
   }
   return (
-    <Image
-      source={{ uri: width ? cdnImage(uri, { width }) : uri }}
+    <SmartImage
+      key={source}
+      source={{ uri: width ? cdnImage(source, { width }) : source }}
       style={style}
       contentFit="cover"
       cachePolicy="disk"
-      recyclingKey={uri}
+      recyclingKey={source}
       transition={150}
-      onError={() => setBroken(true)}
+      onError={() => (needsPost ? setFailedFallback : setFailedPrimary)(source)}
     />
   );
 };
@@ -59,6 +85,7 @@ interface Props {
   name: string;
   collection?: string | null;
   image: string | null;
+  postTokenId?: string;
   chainId: number;
   price?: { amount: string; decimals: number; symbol: string } | null;
   priceLabel?: string;
@@ -74,7 +101,7 @@ interface Props {
   onPress: () => void;
 }
 
-const NftTile: React.FC<Props> = ({ name, collection, image, chainId, price, priceLabel, badge, compact, artWidth, selected, dimmed, onPress }) => (
+const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainId, price, priceLabel, badge, compact, artWidth, selected, dimmed, onPress }) => (
   <Pressable
     onPress={onPress}
     style={({ pressed }) => [styles.tile, selected && styles.tileSelected, dimmed && { opacity: 0.4 }, pressed && { opacity: 0.85 }]}
@@ -85,7 +112,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, chainId, price, pri
     {/* Badges and the name strip sit on the art, so System Light leaves them dark. */}
     <KeepDarkScope>
     <View style={styles.artWrap}>
-      <NftArt uri={image} style={styles.art} width={artWidth} />
+      <NftArt uri={image} postTokenId={postTokenId} style={styles.art} width={artWidth} />
       {compact ? (
         <View style={[styles.dot, { backgroundColor: CHAIN_DOT[chainId] ?? "#FFFFFF" }]} accessibilityLabel={CHAIN_LABEL[chainId] ?? String(chainId)} />
       ) : <Text style={[styles.badge, styles.badgeLeft]}>{CHAIN_LABEL[chainId] ?? chainId}</Text>}
