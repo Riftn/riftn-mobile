@@ -664,9 +664,13 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   // Translate shows the row and its comment or request in the reader's
   // language until Show original.
   const [threadSettingsId, setThreadSettingsId] = useState<string>();
-  const threadTarget = item.tokenId != null && (item.parentCommentId || item.commentId) &&
-    (item.type === NotificationType.COMMENT_REPLY || item.type === NotificationType.CREATOR_COMMENT_REPLY)
-    ? { tokenId: item.tokenId, commentId: (item.parentCommentId || item.commentId)! }
+  const threadPostId = item.tokenId ?? item.comment?.tokenId;
+  const threadCommentId = item.parentCommentId ?? item.commentId ?? item.comment?.id;
+  const isThreadReply = item.type === NotificationType.COMMENT_REPLY ||
+    item.type === NotificationType.CREATOR_COMMENT_REPLY ||
+    (item.type === NotificationType.COMMENT && item.parentCommentId != null);
+  const threadTarget = isThreadReply && threadPostId != null && threadCommentId != null
+    ? { tokenId: threadPostId, commentId: threadCommentId }
     : null;
   const [translateOffer, setTranslateOffer] = useState(false);
   const [translateOn, setTranslateOn] = useState(false);
