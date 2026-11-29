@@ -297,7 +297,10 @@ const NavButton = memo<{
   }, [scale]);
 
   const animatedStyle = useMemo(() => {
-    const staggerDelay = index * 0.07;
+    // Only the first screenful staggers in. A main tab dragged further along
+    // the bar (Assistant beside Saved, say) kept a delay past the end of the
+    // entrance and stayed half size, low and nearly see-through (Requests 79624da9).
+    const staggerDelay = Math.min(index, TABS.length - 1) * 0.07;
     const itemProgress = animProgress.interpolate({ inputRange: [staggerDelay, staggerDelay + 0.6], outputRange: [0, 1], extrapolate: 'clamp' });
     return {
       transform: [
