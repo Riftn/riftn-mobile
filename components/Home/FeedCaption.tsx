@@ -23,6 +23,10 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { getThemeSkin, MONO_TEXT } from "../../theme/skins";
 import { useRecyclingState } from "../../hooks/useCellState";
 import { tabletPortraitTitleSize } from "../../libs/tablet-portrait-feed";
+import { splitAcronyms } from "../../libs/acronyms";
+import { toastInfo } from "../../libs/toast";
+
+const ACRONYM_STYLE = { textDecorationLine: "underline", textDecorationStyle: "dotted" } as const;
 
 type Segment =
   | { type: "text"; value: string }
@@ -259,7 +263,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
     (segments: Segment[], keyPrefix: string, fontSize: number) =>
       // Plain runs stay strings until one emoji + **bold** pass over the
       // whole caption, so a bold run can hold a link, @mention or #tag.
-      expandEmojiTokens(segments.map((seg, idx) => {
+      expandEmojiTokens(segments.flatMap<React.ReactNode>((seg, idx) => {
         if (seg.type === "link") {
           return (
             <Text
@@ -315,7 +319,21 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
             </Text>
           );
         }
-        return seg.value;
+        // Popular abbreviations (ICYMI, DYOR...): dotted underline, tap for
+        // the meaning — same list as riftn.com.
+        return splitAcronyms(seg.value).map((piece, i) =>
+          typeof piece === "string" ? piece : (
+            <Text
+              key={`${keyPrefix}-a-${idx}-${i}`}
+              style={ACRONYM_STYLE}
+              onPress={() => toastInfo(`${piece.acronym} · ${piece.meaning}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`${piece.acronym}: ${piece.meaning}`}
+              suppressHighlighting
+            >
+              {piece.acronym}
+            </Text>
+          ));
       }), { fontSize, keyPrefix: `${keyPrefix}-e`, heavy: keyPrefix === "t" }),
     [handleOpenLink, handleMentionPress, handleCashtagPress, handleHashtagPress, flagged, lightInk],
   );
