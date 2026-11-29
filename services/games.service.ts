@@ -66,7 +66,7 @@ export interface ChessGame {
   legal?: Array<{ from: string; to: string; promotion?: string }>;
   /** "Pick your move": the side to move chooses from the engine's top moves. */
   choiceMode?: boolean;
-  /** A game against the built-in engine (the other player is "Computer"). */
+  /** A game against the built-in engine (the other player is the computer). */
   vsComputer?: boolean;
   level?: ChessLevel | null;
   /** The moves on offer, shuffled, scores hidden (only for the player on move). */
