@@ -17299,6 +17299,8 @@
   },
   "ownKeys": {
     "title": "Your own AI keys",
+    "showProviders": "Show AI providers ({{count}})",
+    "hideProviders": "Hide AI providers",
     "description": "Add a key from an AI provider and Creator tools run on your account instead. Riftn charges nothing for those jobs. Keys are encrypted and never shown again.",
     "working": "Working",
     "invalid": "Rejected, replace it",
