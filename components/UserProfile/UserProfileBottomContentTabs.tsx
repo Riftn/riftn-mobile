@@ -106,6 +106,11 @@ interface UserProfileBottomContentTabsProps {
   showDislikesTab?: boolean;
   /** Someone else's profile whose owner made their Likes tab public (private by default). */
   showLikesTab?: boolean;
+  /**
+   * Likes this account's posts got from other people (the leaderboard number,
+   * updated daily). The Likes tab shows it as its count.
+   */
+  likesReceived?: number;
   /** The creator arranged their posts in their own order; the profile opens in it. */
   hasCustomOrder?: boolean;
 }
@@ -181,6 +186,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   defaultTab = DEFAULT_PROFILE_TAB,
   showDislikesTab = false,
   showLikesTab = false,
+  likesReceived,
   hasCustomOrder = false,
 }) => {
   // The App Store build lists nobody else's paid plans (3.1.1), so another
@@ -279,10 +285,10 @@ const UserProfileBottomContentTabsInner: React.FC<
       ? [{ key: "dislikes", label: t("profile.tabDislikes"), icon: "ThumbsDown", count: dislikesCount }]
       : [];
     const likes: ProfileTabItem<ContentTab>[] = isOwnProfile || showLikesTab
-      ? [{ key: "likes", label: t("profile.tabLikes"), icon: "ThumbsUp", count: likesCount }]
+      ? [{ key: "likes", label: t("profile.tabLikes"), icon: "ThumbsUp", count: likesReceived ?? likesCount }]
       : [];
     return [home, ...rest, ...likes, ...dislikes];
-  }, [counts, t, isOwnProfile, showDislikesTab, dislikesCount, showLikesTab, likesCount, subsHidden]);
+  }, [counts, t, isOwnProfile, showDislikesTab, dislikesCount, showLikesTab, likesCount, likesReceived, subsHidden]);
 
   // Once the profile has settled, build its busiest other tabs in the
   // background (hidden, like a kept tab), so the first tap on one shows a

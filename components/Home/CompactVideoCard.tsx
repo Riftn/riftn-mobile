@@ -32,12 +32,32 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_INSET, minimalRow } from "../../theme/minimal";
 
 import { formatCount } from '../../libs/format-count';
+import { LinearGradient } from "expo-linear-gradient";
+
+const tallStyles = StyleSheet.create({
+  tile: { width: "100%", aspectRatio: 9 / 16, borderRadius: 14, overflow: "hidden", backgroundColor: "hsla(240,6%,14%,1)" },
+  shadeTop: { position: "absolute", left: 0, right: 0, top: 0, height: 56 },
+  shadeBottom: { position: "absolute", left: 0, right: 0, bottom: 0, height: 72 },
+  foot: { position: "absolute", left: 10, right: 10, bottom: 9, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  views: { flexDirection: "row", alignItems: "center", gap: 4 },
+  mark: { color: "hsla(0,0%,100%,1)", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"], textShadowColor: "hsla(0,0%,0%,0.45)", textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
+  menu: { position: "absolute", top: 10, right: 8, width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+});
 /** Matches the thumbnail's own box below (`width: 150`). */
 const COMPACT_THUMB_PT = 150;
+
+/** A tall tile is about half the screen wide; ask for a sharp picture at that size. */
+const TALL_THUMB_PT = 220;
 
 interface CompactVideoCardProps {
   nft: any;
   grid?: boolean;
+  /**
+   * Profile Videos gallery: tall 9:16 tiles, two across, views bottom-left,
+   * length bottom-right and a ⋮ top-right that calls `onMenu`.
+   */
+  tall?: boolean;
+  onMenu?: (nft: any) => void;
   enablePreview?: boolean;
   showCreator?: boolean;
   onBeforeNavigate?: () => void;
@@ -46,6 +66,8 @@ interface CompactVideoCardProps {
 const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
   nft,
   grid = false,
+  tall = false,
+  onMenu,
   enablePreview,
   showCreator = true,
   onBeforeNavigate,
@@ -73,9 +95,10 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
   // Sized to the 150pt box it renders into. This asked for 640 before, and
   // because getImageUrl discarded the size it was served the full-resolution
   // original either way.
+  const thumbPt = tall ? TALL_THUMB_PT : COMPACT_THUMB_PT;
   const thumbUrl = isLive
-    ? resolveThumbnail(nft as any, COMPACT_THUMB_PT)
-    : getImageUrl(rawThumb, COMPACT_THUMB_PT);
+    ? resolveThumbnail(nft as any, thumbPt)
+    : getImageUrl(rawThumb, thumbPt);
   // A live row usually has no cover at all, and resolveThumbnail answers that
   // with the "default-banner" sentinel rather than an empty string. Kept as a
   // thumbnail it becomes an <Image> with no URL scheme — nothing painted, and
@@ -245,6 +268,52 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
       )}
     </View>
   );
+  if (tall) {
+    return (
+      <View style={{ width: "50%", padding: 4 }}>
+        <TouchableOpacity
+          testID="profile-video-tile"
+          accessibilityRole="button"
+          accessibilityLabel={title || _copy("copy.c9a9639463c2", { defaultValue: "Videos" })}
+          activeOpacity={0.88}
+          onPress={handlePressVideo}
+        >
+          <View style={tallStyles.tile}>
+            {hasThumbnail ? (
+              <SmartImage source={{ uri: thumbnail }} recyclingKey={thumbnail} style={StyleSheet.absoluteFill} contentFit="cover" />
+            ) : (
+              <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
+                <Ionicons name="videocam-off" size={28} color="hsla(0,0%,100%,0.45)" />
+              </View>
+            )}
+            {/* Soft shade top and bottom so the white marks read on any picture. */}
+            <LinearGradient pointerEvents="none" colors={["hsla(0,0%,0%,0.38)", "hsla(0,0%,0%,0)"]} style={tallStyles.shadeTop} />
+            <LinearGradient pointerEvents="none" colors={["hsla(0,0%,0%,0)", "hsla(0,0%,0%,0.62)"]} style={tallStyles.shadeBottom} />
+            {isLive && status && <StatusBadge status={status as any} />}
+            <View style={tallStyles.foot} pointerEvents="none">
+              <View style={tallStyles.views}>
+                <Ionicons name="play-outline" size={14} color="hsla(0,0%,100%,1)" />
+                <Text style={tallStyles.mark}>{formatCount(views)}</Text>
+              </View>
+              {duration ? <Text style={tallStyles.mark}>{duration}</Text> : null}
+            </View>
+          </View>
+        </TouchableOpacity>
+        {onMenu ? (
+          <TouchableOpacity
+            testID="profile-video-tile-menu"
+            accessibilityRole="button"
+            accessibilityLabel={_copy("profile.videoOptions", { defaultValue: "Video options" })}
+            hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
+            onPress={() => onMenu(nft)}
+            style={tallStyles.menu}
+          >
+            <Ionicons name="ellipsis-vertical" size={16} color="hsla(0,0%,100%,1)" />
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    );
+  }
   if (grid) {
     return (
       <TouchableOpacity

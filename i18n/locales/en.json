@@ -66,7 +66,7 @@
   },
   "postSpacing": {"minutes": "{{n}} min", "oneDay": "1 day", "days": "{{n}} days", "oneHour": "1 hour", "hours": "{{n}} hours", "todayAt": "today at {{time}}", "tomorrowAt": "tomorrow at {{time}}", "saveFailed": "Could not save that. Try again.", "title": "Space my posts", "offHint": "Each post waits its turn after your last one.", "hintNext": "Each post goes out {{gap}} after your last one. Your next post goes out {{when}}.", "hintNow": "Your next post goes out straight away, then each one waits {{gap}} after the last.", "waiting": "{{count}} waiting in Planned.", "dripTitle": "{{count}} photos", "dripOne": "One post with all {{count}}", "dripEach": "One post each, spaced out", "onceADay": "Once a day", "everyHour": "Every hour", "every": "Every {{gap}}", "dripHint": "First one {{first}}, last one {{last}}. Each lands in Planned, where you can move or cancel it.", "now": "now", "planFrom": "Plan {{count}} posts from {{when}}", "startNow": "Start now", "dripDone": "{{count}} posts planned. Last one {{when}}", "dripChip": "{{count}} posts, {{gap}} apart", "chipAt": "Spaced · {{time}}", "chipNow": "Spaced · now"},
   "freeImages": {"title": "Free images", "search": "Search free photos", "note": "Free to use photos. A credit is added when the owner asks for one.", "empty": "No photos found. Try another word.", "failed": "Couldn't add that photo. Try another one.", "credit": "Photo: {{creator}} ({{license}})"},
-  "profileSong": {"title": "Profile song", "hint": "A song under your bio. People tap it to listen.", "part": "Plays {{part}}", "change": "Change song", "remove": "Remove", "removed": "Profile song removed", "saved": "Profile song saved", "saveFailed": "Could not save your profile song. Try again.", "autoplay": "Play when people visit", "autoplayHint": "Fades in softly when someone opens your profile. They can stop it with one tap.", "add": "Add a song", "cantUse": "That song can't be used on a profile. Try another one.", "play": "Play {{title}}", "pause": "Pause {{title}}"},
+  "profileSong": {"title": "Profile song", "hint": "A song under your bio. People tap it to listen.", "part": "Plays {{part}}", "change": "Change song", "remove": "Remove", "removed": "Profile song removed", "saved": "Profile song saved", "saveFailed": "Could not save your profile song. Try again.", "autoplay": "Play when people visit", "autoplayHint": "Fades in softly when someone opens your profile. They can stop it with one tap.", "add": "Add a song", "cantUse": "That song can't be used on a profile. Try another one.", "play": "Play {{title}}", "pause": "Pause {{title}}", "partRange": "Part of the song", "partHint": "Drag the ends to pick 5 to 60 seconds", "seek": "Song position"},
   "painting": {
     "title": "Painting",
     "close": "Close",
@@ -3268,6 +3268,7 @@
     "returnHome": "Return Home"
   },
   "profile": {
+    "videoOptions": "Video options",
     "localTime": "Local time {{time}}",
     "lastSeen": "Last seen {{when}}",
     "lastSeenJustNow": "Last seen just now",
