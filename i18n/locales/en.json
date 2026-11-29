@@ -1301,7 +1301,7 @@
     "newFollowersDesc": "When someone follows you",
     "directMessages": "Direct Messages",
     "privateMessagePushOnly": "Private messages: push only",
-    "privateMessagePushOnlyDesc": "Send new one-to-one message alerts as push only. Alerts already in your inbox stay there.",
+    "privateMessagePushOnlyDesc": "Get one-to-one message alerts by push only. Existing private message alerts are hidden in Notifications while this is on.",
     "directMessagesDesc": "When you receive new messages",
     "quietHours": "Quiet Hours",
     "enableQuietHours": "Enable Quiet Hours",

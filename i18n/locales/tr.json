@@ -2247,7 +2247,7 @@
     "newFollowersDesc": "Birisi sizi takip ettiğinde",
     "directMessages": "Direkt Mesajlar",
     "privateMessagePushOnly": "Özel mesajlar için yalnızca anlık bildirim",
-    "privateMessagePushOnlyDesc": "Yeni bire bir mesajların bildirimlerini yalnızca anlık bildirim olarak al. Bildirim kutundaki mevcut bildirimler orada kalır.",
+    "privateMessagePushOnlyDesc": "Bire bir mesaj uyarılarını yalnızca anlık bildirim olarak al. Bu seçenek açıkken önceki özel mesaj uyarıları Bildirimler bölümünde gizlenir.",
     "directMessagesDesc": "Yeni mesaj aldığınızda",
     "quietHours": "Sessiz Saatler",
     "enableQuietHours": "Sessiz Saatleri Etkinleştir",
