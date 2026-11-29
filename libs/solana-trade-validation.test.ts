@@ -1,3 +1,8 @@
+/** @jest-environment node */
+// Node resolution gives web3.js's CommonJS build (the react-native one is ESM
+// jest won't parse). Its websocket client is never used here, and pulls in an
+// ESM-only uuid, so it is stubbed.
+jest.mock('rpc-websockets', () => ({ CommonClient: class {}, WebSocket: class {} }));
 import { PublicKey, TransactionInstruction } from '@solana/web3.js';
 import { Buffer } from 'buffer';
 import { validateInstructions, validateSwapBalances } from './solana-trade-validation';
