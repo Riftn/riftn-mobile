@@ -12,6 +12,7 @@ import { saveAccountPrefs } from "../libs/feed-interests";
 import { setAppPref } from "./useAppPrefs";
 import { MENU_LAYOUT_PREF_KEY, isMenuLayout } from "../libs/menuLayout";
 import { MENU_GROUP_MOVES_PREF_KEY, getMenuGroupMoves, sanitiseMenuGroupMoves, writeMenuGroupMoves } from "../libs/menuGroupMoves";
+import { MENU_FAVORITES_PREF_KEY, getMenuFavorites, sanitiseMenuFavorites, writeMenuFavorites } from "../libs/menuFavorites";
 import { NAV_ORDER_PREF_KEYS, getNavOrder, sanitiseNavOrder, writeNavOrder, type NavOrderSurface } from "../libs/navOrder";
 
 const SURFACES: NavOrderSurface[] = ["menu", "bar", "home"];
@@ -43,6 +44,10 @@ export function useNavOrderServerSync(): void {
         const moves = prefs[MENU_GROUP_MOVES_PREF_KEY];
         if (moves && typeof moves === "object") writeMenuGroupMoves(sanitiseMenuGroupMoves(moves));
         else if (Object.keys(getMenuGroupMoves()).length) (adopt as Record<string, unknown>)[MENU_GROUP_MOVES_PREF_KEY] = getMenuGroupMoves();
+        // The menu's Favorites tab, set on the phone browser or another phone.
+        const favorites = prefs[MENU_FAVORITES_PREF_KEY];
+        if (Array.isArray(favorites)) writeMenuFavorites(sanitiseMenuFavorites(favorites));
+        else if (getMenuFavorites().length) (adopt as Record<string, unknown>)[MENU_FAVORITES_PREF_KEY] = [...getMenuFavorites()];
         if (Object.keys(adopt).length) await saveAccountPrefs(wallet, adopt);
       } catch {
         /* the device copy stands */

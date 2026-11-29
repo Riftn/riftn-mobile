@@ -95,7 +95,7 @@
   },
   "postSpacing": {"minutes": "{{n}} min", "oneDay": "1 jour", "days": "{{n}} jours", "oneHour": "1 heure", "hours": "{{n}} heures", "todayAt": "aujourd’hui à {{time}}", "tomorrowAt": "demain à {{time}}", "saveFailed": "Impossible d’enregistrer. Réessayez.", "title": "Espacer mes publications", "offHint": "Chaque publication attend son tour après la précédente.", "hintNext": "Chaque publication est publiée {{gap}} après la précédente. La prochaine sera publiée {{when}}.", "hintNow": "La prochaine publication est publiée tout de suite, puis chacune attend {{gap}} après la précédente.", "waiting": "{{count}} en attente dans Planifié.", "dripTitle": "{{count}} photos", "dripOne": "Une publication avec les {{count}}", "dripEach": "Une publication par photo, espacées", "onceADay": "Une fois par jour", "everyHour": "Toutes les heures", "every": "Toutes les {{gap}}", "dripHint": "La première à {{first}}, la dernière à {{last}}. Chacune est ajoutée à Planifié, où vous pouvez la déplacer ou l’annuler.", "now": "maintenant", "planFrom": "Planifier {{count}} publications à partir de {{when}}", "startNow": "Commencer maintenant", "dripDone": "{{count}} publications planifiées. La dernière à {{when}}", "dripChip": "{{count}} publications, espacées de {{gap}}", "chipAt": "Espacées · {{time}}", "chipNow": "Espacées · maintenant"},
   "freeImages": {"title": "Images gratuites", "search": "Chercher des photos gratuites", "note": "Photos libres d'utilisation. Le crédit est ajouté quand l'auteur le demande.", "empty": "Aucune photo trouvée. Essaie un autre mot.", "failed": "Impossible d'ajouter cette photo. Essaie-en une autre.", "credit": "Photo : {{creator}} ({{license}})"},
-  "profileSong": {"partRange": "Partie de la chanson", "partHint": "Fais glisser les bords pour choisir de 5 à 60 secondes", "seek": "Position dans la chanson", "title": "Chanson du profil", "hint": "Une chanson sous ta bio. On la touche pour l'écouter.", "part": "Joue {{part}}", "change": "Changer de chanson", "remove": "Retirer", "removed": "Chanson du profil retirée", "saved": "Chanson du profil enregistrée", "saveFailed": "Impossible d'enregistrer la chanson du profil. Réessaie.", "autoplay": "Jouer quand on visite mon profil", "autoplayHint": "Démarre en douceur quand quelqu'un ouvre ton profil. Un seul appui suffit pour l'arrêter.", "add": "Ajouter une chanson", "cantUse": "Cette chanson ne peut pas être utilisée sur un profil. Essaie-en une autre.", "play": "Lire {{title}}", "pause": "Mettre {{title}} en pause"},
+  "profileSong": {"title": "Chanson du profil", "hint": "Une chanson sous ta bio. On la touche pour l'écouter.", "part": "Joue {{part}}", "change": "Changer de chanson", "remove": "Retirer", "removed": "Chanson du profil retirée", "saved": "Chanson du profil enregistrée", "saveFailed": "Impossible d'enregistrer la chanson du profil. Réessaie.", "autoplay": "Jouer quand on visite mon profil", "autoplayHint": "Démarre en douceur quand quelqu'un ouvre ton profil. Un seul appui suffit pour l'arrêter.", "add": "Ajouter une chanson", "cantUse": "Cette chanson ne peut pas être utilisée sur un profil. Essaie-en une autre.", "play": "Lire {{title}}", "pause": "Mettre {{title}} en pause", "partRange": "Partie de la chanson", "partHint": "Fais glisser les extrémités pour choisir 5 à 60 secondes", "seek": "Position dans la chanson"},
   "painting": {
     "title": "Peinture",
     "close": "Fermer",
@@ -1193,7 +1193,13 @@
       "destination": "Déplacer {{name}} vers"
     },
     "reorderReset": "Réinitialiser",
+    "favorites": {
+      "emptyTitle": "Ajoute tes favoris",
+      "emptyHint": "Touche Modifier et appuie sur + sur les pages que tu utilises le plus, ou maintiens une icône et dépose-la sur l’étoile.",
+      "edit": "Modifier les favoris"
+    },
     "groups": {
+      "favorites": "Favoris",
       "main": "Principal",
       "create": "Créer",
       "discover": "Découvrir",
@@ -2827,6 +2833,29 @@
     }
   },
   "notifications": {
+    "moreOptions": "Options de notification",
+    "muteThisAccount": "ce compte",
+    "muteTypeAction": "Couper les notifications de {{type}}",
+    "muteActorAction": "Couper les notifications de {{name}}",
+    "mutedTypeToast": "Notifications de {{type}} coupées",
+    "mutedActorToast": "Notifications de {{name}} coupées",
+    "muteFailed": "Impossible d’enregistrer. Réessaie.",
+    "mutedAccounts": "Comptes en sourdine",
+    "mutedAccountsHint": "Aucune notification de ces comptes. Leurs posts restent visibles. Mets quelqu’un en sourdine via le ⋯ d’une notification.",
+    "mutedAccountsEmpty": "Personne en sourdine.",
+    "unmute": "Réactiver",
+    "muteType": {
+      "likes": "réactions",
+      "comments": "commentaires",
+      "commentReplies": "réponses",
+      "mentions": "mentions",
+      "newFollowers": "abonnés",
+      "tips": "pourboires",
+      "subscriptions": "abonnements",
+      "ppvPurchases": "achats",
+      "milestones": "paliers",
+      "livestreamStart": "lives"
+    },
     "threadSettings": "Notifications du fil",
     "threadSettingsDescription": "Désactivez les notifications de nouvelles réponses dans ce fil de commentaires.",
     "threadSettingsError": "Impossible de mettre à jour les notifications du fil. Réessayez.",
@@ -3166,6 +3195,10 @@
     "bugFix": "Correction",
     "integration": "Intégration",
     "other": "Autre",
+    "byPerson": "Par personne",
+    "clearPerson": "Voir tout le monde",
+    "findPerson": "Trouver quelqu’un…",
+    "noPeople": "Personne trouvé",
     "mostVoted": "Plus votées",
     "newest": "Plus récentes",
     "noRequestsYet": "Pas encore de demandes",
@@ -3433,7 +3466,7 @@
     "returnHome": "Retour à l'accueil"
   },
   "profile": {
-    "videoOptions": "Options de la vidéo",
+    "videoOptions": "Options vidéo",
     "localTime": "Heure locale {{time}}",
     "lastSeen": "Vu {{when}}",
     "lastSeenJustNow": "Vu à l'instant",

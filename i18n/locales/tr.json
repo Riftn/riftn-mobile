@@ -950,7 +950,7 @@
   },
   "postSpacing": {"minutes": "{{n}} dk", "oneDay": "1 gün", "days": "{{n}} gün", "oneHour": "1 saat", "hours": "{{n}} saat", "todayAt": "bugün saat {{time}}", "tomorrowAt": "yarın saat {{time}}", "saveFailed": "Kaydedilemedi. Tekrar deneyin.", "title": "Gönderilerimi aralıklı paylaş", "offHint": "Her gönderi bir öncekinden sonra sırasını bekler.", "hintNext": "Her gönderi bir öncekinden {{gap}} sonra yayımlanır. Sıradaki gönderiniz {{when}} yayımlanacak.", "hintNow": "Sıradaki gönderiniz hemen yayımlanır. Sonraki gönderiler bir öncekinin ardından {{gap}} bekler.", "waiting": "Planlananlar bölümünde {{count}} gönderi bekliyor.", "dripTitle": "{{count}} fotoğraf", "dripOne": "{{count}} fotoğrafın tümü tek gönderide", "dripEach": "Her fotoğraf ayrı gönderide, aralıklı", "onceADay": "Günde bir kez", "everyHour": "Her saat", "every": "{{gap}} arayla", "dripHint": "İlki {{first}}, sonuncusu {{last}}. Her birini Planlananlar bölümünden taşıyabilir veya iptal edebilirsiniz.", "now": "şimdi", "planFrom": "{{when}} başlayacak şekilde {{count}} gönderi planla", "startNow": "Şimdi başla", "dripDone": "{{count}} gönderi planlandı. Sonuncusu {{when}}", "dripChip": "{{count}} gönderi, {{gap}} arayla", "chipAt": "Aralıklı · {{time}}", "chipNow": "Aralıklı · şimdi"},
   "freeImages": {"title": "Ücretsiz görseller", "search": "Ücretsiz fotoğraf ara", "note": "Kullanımı serbest fotoğraflar. Sahibi isterse kaynak eklenir.", "empty": "Fotoğraf bulunamadı. Başka bir kelime dene.", "failed": "Bu fotoğraf eklenemedi. Başka birini dene.", "credit": "Fotoğraf: {{creator}} ({{license}})"},
-  "profileSong": {"partRange": "Şarkının bölümü", "partHint": "5 ile 60 saniye arasını seçmek için uçları sürükle", "seek": "Şarkı konumu", "title": "Profil şarkısı", "hint": "Biyografinin altında bir şarkı. Dinlemek için dokunurlar.", "part": "Çalan kısım {{part}}", "change": "Şarkıyı değiştir", "remove": "Kaldır", "removed": "Profil şarkısı kaldırıldı", "saved": "Profil şarkısı kaydedildi", "saveFailed": "Profil şarkısı kaydedilemedi. Tekrar dene.", "autoplay": "Profilime girenlere çal", "autoplayHint": "Biri profilini açınca yavaşça başlar. Tek dokunuşla durdurabilirler.", "add": "Şarkı ekle", "cantUse": "Bu şarkı profilde kullanılamaz. Başka birini dene.", "play": "{{title}} çal", "pause": "{{title}} duraklat"},
+  "profileSong": {"title": "Profil şarkısı", "hint": "Biyografinin altında bir şarkı. Dinlemek için dokunurlar.", "part": "Çalan kısım {{part}}", "change": "Şarkıyı değiştir", "remove": "Kaldır", "removed": "Profil şarkısı kaldırıldı", "saved": "Profil şarkısı kaydedildi", "saveFailed": "Profil şarkısı kaydedilemedi. Tekrar dene.", "autoplay": "Profilime girenlere çal", "autoplayHint": "Biri profilini açınca yavaşça başlar. Tek dokunuşla durdurabilirler.", "add": "Şarkı ekle", "cantUse": "Bu şarkı profilde kullanılamaz. Başka birini dene.", "play": "{{title}} çal", "pause": "{{title}} duraklat", "partRange": "Şarkının bölümü", "partHint": "5 ile 60 saniye seçmek için uçları sürükle", "seek": "Şarkı konumu"},
   "painting": {
     "title": "Resim",
     "close": "Kapat",
@@ -2039,7 +2039,13 @@
       "destination": "{{name}} şuraya taşınsın"
     },
     "reorderReset": "Sıfırla",
+    "favorites": {
+      "emptyTitle": "Favorilerini ekle",
+      "emptyHint": "Düzenle'ye dokun ve en çok kullandığın sayfalarda + simgesine bas ya da bir simgeyi basılı tutup yıldızın üstüne bırak.",
+      "edit": "Favorileri düzenle"
+    },
     "groups": {
+      "favorites": "Favoriler",
       "main": "Ana",
       "create": "Oluştur",
       "discover": "Keşfet",
@@ -3673,6 +3679,29 @@
     }
   },
   "notifications": {
+    "moreOptions": "Bildirim seçenekleri",
+    "muteThisAccount": "bu hesap",
+    "muteTypeAction": "{{type}} bildirimlerini sessize al",
+    "muteActorAction": "{{name}} bildirimlerini sessize al",
+    "mutedTypeToast": "{{type}} bildirimleri sessize alındı",
+    "mutedActorToast": "{{name}} bildirimleri sessize alındı",
+    "muteFailed": "Kaydedilemedi. Tekrar dene.",
+    "mutedAccounts": "Sessize alınan hesaplar",
+    "mutedAccountsHint": "Bu hesaplardan bildirim gelmez. Gönderileri görünmeye devam eder. Herhangi bir bildirimdeki ⋯ ile birini sessize al.",
+    "mutedAccountsEmpty": "Kimse sessize alınmadı.",
+    "unmute": "Sesi aç",
+    "muteType": {
+      "likes": "Tepki",
+      "comments": "Yorum",
+      "commentReplies": "Yanıt",
+      "mentions": "Bahsetme",
+      "newFollowers": "Takipçi",
+      "tips": "Bahşiş",
+      "subscriptions": "Abonelik",
+      "ppvPurchases": "Satın alma",
+      "milestones": "Başarı",
+      "livestreamStart": "Canlı yayın"
+    },
     "threadSettings": "Yorum dizisi bildirimleri",
     "threadSettingsDescription": "Bu yorum dizisindeki yeni yanıtların bildirimlerini sessize alın.",
     "threadSettingsError": "Yorum dizisi bildirimleri güncellenemedi. Tekrar deneyin.",
@@ -4012,6 +4041,10 @@
     "bugFix": "Hata Düzeltme",
     "integration": "Entegrasyon",
     "other": "Diğer",
+    "byPerson": "Kişiye göre",
+    "clearPerson": "Herkesi göster",
+    "findPerson": "Birini bul…",
+    "noPeople": "Kimse bulunamadı",
     "mostVoted": "En Çok Oylanan",
     "newest": "En Yeni",
     "noRequestsYet": "Henüz özellik isteği yok",

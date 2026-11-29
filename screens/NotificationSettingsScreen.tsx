@@ -34,6 +34,7 @@ import {
   type SmsNotificationStatus,
 } from '../services/sms-notifications.service';
 import SmsNotificationsSheet from '../components/Settings/SmsNotificationsSheet';
+import MutedNotificationAccounts from '../components/Settings/MutedNotificationAccounts';
 import { IS_APP_STORE_BUILD } from '../config/storefront';
 import { useGateToHome } from '../hooks/useGateToHome';
 import { toastError } from '../libs';
@@ -676,6 +677,10 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
             </View>
           </SettingsAnchor>
         ))}
+
+        <SettingsAnchor id="muted-notification-accounts">
+          <MutedNotificationAccounts />
+        </SettingsAnchor>
 
         <SettingsAnchor id="chat">
           <View className="mt-6">

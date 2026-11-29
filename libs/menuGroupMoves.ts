@@ -11,7 +11,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 import { saveAccountPrefs } from "./feed-interests";
-import type { MenuGroupId } from "./menuGroups";
+import type { HomeMenuGroupId as MenuGroupId } from "./menuGroups";
 
 export type MenuGroupMoves = Readonly<Record<string, MenuGroupId>>;
 

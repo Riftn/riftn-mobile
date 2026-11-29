@@ -95,7 +95,7 @@
   },
   "postSpacing": {"minutes": "{{n}} min", "oneDay": "1 dag", "days": "{{n}} dagen", "oneHour": "1 uur", "hours": "{{n}} uur", "todayAt": "vandaag om {{time}}", "tomorrowAt": "morgen om {{time}}", "saveFailed": "Opslaan is mislukt. Probeer het opnieuw.", "title": "Mijn posts spreiden", "offHint": "Elke post wacht op zijn beurt na je vorige post.", "hintNext": "Elke post verschijnt {{gap}} na je vorige post. Je volgende post verschijnt {{when}}.", "hintNow": "Je volgende post verschijnt meteen. Daarna wacht elke post {{gap}} na de vorige.", "waiting": "{{count}} in de wachtrij bij Gepland.", "dripTitle": "{{count}} foto's", "dripOne": "Eén post met alle {{count}} foto's", "dripEach": "Eén post per foto, gespreid", "onceADay": "Eén keer per dag", "everyHour": "Elk uur", "every": "Elke {{gap}}", "dripHint": "De eerste {{first}}, de laatste {{last}}. Je kunt ze verplaatsen of annuleren bij Gepland.", "now": "nu", "planFrom": "Plan {{count}} posts vanaf {{when}}", "startNow": "Begin nu", "dripDone": "{{count}} posts gepland. De laatste {{when}}", "dripChip": "{{count}} posts, met {{gap}} ertussen", "chipAt": "Gespreid · {{time}}", "chipNow": "Gespreid · nu"},
   "freeImages": {"title": "Gratis afbeeldingen", "search": "Zoek gratis foto's", "note": "Foto's die je vrij mag gebruiken. Een vermelding wordt toegevoegd als de maker dat vraagt.", "empty": "Geen foto's gevonden. Probeer een ander woord.", "failed": "Kon die foto niet toevoegen. Probeer een andere.", "credit": "Foto: {{creator}} ({{license}})"},
-  "profileSong": {"partRange": "Deel van het nummer", "partHint": "Sleep de uiteinden om 5 tot 60 seconden te kiezen", "seek": "Positie in het nummer", "title": "Profielnummer", "hint": "Een nummer onder je bio. Mensen tikken erop om te luisteren.", "part": "Speelt {{part}}", "change": "Ander nummer", "remove": "Verwijderen", "removed": "Profielnummer verwijderd", "saved": "Profielnummer opgeslagen", "saveFailed": "Je profielnummer kon niet worden opgeslagen. Probeer het opnieuw.", "autoplay": "Afspelen als mensen je profiel bezoeken", "autoplayHint": "Begint zacht als iemand je profiel opent. Met één tik zetten ze het uit.", "add": "Nummer toevoegen", "cantUse": "Dat nummer kan niet op een profiel. Probeer een ander.", "play": "{{title}} afspelen", "pause": "{{title}} pauzeren"},
+  "profileSong": {"title": "Profielnummer", "hint": "Een nummer onder je bio. Mensen tikken erop om te luisteren.", "part": "Speelt {{part}}", "change": "Ander nummer", "remove": "Verwijderen", "removed": "Profielnummer verwijderd", "saved": "Profielnummer opgeslagen", "saveFailed": "Je profielnummer kon niet worden opgeslagen. Probeer het opnieuw.", "autoplay": "Afspelen als mensen je profiel bezoeken", "autoplayHint": "Begint zacht als iemand je profiel opent. Met één tik zetten ze het uit.", "add": "Nummer toevoegen", "cantUse": "Dat nummer kan niet op een profiel. Probeer een ander.", "play": "{{title}} afspelen", "pause": "{{title}} pauzeren", "partRange": "Deel van het nummer", "partHint": "Sleep de uiteinden om 5 tot 60 seconden te kiezen", "seek": "Positie in het nummer"},
   "painting": {
     "title": "Schilderen",
     "close": "Sluiten",
@@ -1193,7 +1193,13 @@
       "destination": "{{name}} verplaatsen naar"
     },
     "reorderReset": "Resetten",
+    "favorites": {
+      "emptyTitle": "Voeg je favorieten toe",
+      "emptyHint": "Tik op Bewerken en druk op + bij de pagina’s die je het meest gebruikt, of houd een icoon vast en zet het op de ster.",
+      "edit": "Favorieten bewerken"
+    },
     "groups": {
+      "favorites": "Favorieten",
       "main": "Hoofd",
       "create": "Maken",
       "discover": "Ontdekken",
@@ -3015,6 +3021,29 @@
     }
   },
   "notifications": {
+    "moreOptions": "Meldingsopties",
+    "muteThisAccount": "dit account",
+    "muteTypeAction": "Meldingen over {{type}} dempen",
+    "muteActorAction": "Meldingen van {{name}} dempen",
+    "mutedTypeToast": "Meldingen over {{type}} gedempt",
+    "mutedActorToast": "Meldingen van {{name}} gedempt",
+    "muteFailed": "Opslaan mislukt. Probeer het opnieuw.",
+    "mutedAccounts": "Gedempte accounts",
+    "mutedAccountsHint": "Geen meldingen van deze accounts. Hun posts blijven zichtbaar. Demp iemand via de ⋯ bij een melding.",
+    "mutedAccountsEmpty": "Niemand gedempt.",
+    "unmute": "Dempen opheffen",
+    "muteType": {
+      "likes": "reacties",
+      "comments": "opmerkingen",
+      "commentReplies": "antwoorden",
+      "mentions": "vermeldingen",
+      "newFollowers": "volgers",
+      "tips": "fooien",
+      "subscriptions": "abonnementen",
+      "ppvPurchases": "aankopen",
+      "milestones": "mijlpalen",
+      "livestreamStart": "lives"
+    },
     "threadSettings": "Meldingen voor dit gesprek",
     "threadSettingsDescription": "Demp meldingen over nieuwe reacties in dit gesprek.",
     "threadSettingsError": "De meldingen voor dit gesprek konden niet worden bijgewerkt. Probeer het opnieuw.",
@@ -3354,6 +3383,10 @@
     "bugFix": "Bugfix",
     "integration": "Integratie",
     "other": "Overig",
+    "byPerson": "Per persoon",
+    "clearPerson": "Iedereen tonen",
+    "findPerson": "Zoek iemand…",
+    "noPeople": "Niemand gevonden",
     "mostVoted": "Meest gestemd",
     "newest": "Nieuwste",
     "noRequestsYet": "Nog geen functieverzoeken",

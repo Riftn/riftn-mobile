@@ -1025,7 +1025,13 @@
       "launchpad": "launch a token, create a coin, make a coin, meme coin, bonding curve, tokenise"
     },
     "nfts": "NFTs",
+    "favorites": {
+      "emptyTitle": "Add your favorites",
+      "emptyHint": "Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.",
+      "edit": "Edit favorites"
+    },
     "groups": {
+      "favorites": "Favorites",
       "main": "Main",
       "create": "Create",
       "discover": "Discover",
@@ -2695,6 +2701,29 @@
     }
   },
   "notifications": {
+    "moreOptions": "Notification options",
+    "muteThisAccount": "this account",
+    "muteTypeAction": "Mute {{type}} notifications",
+    "muteActorAction": "Mute notifications from {{name}}",
+    "mutedTypeToast": "Muted {{type}} notifications",
+    "mutedActorToast": "Muted notifications from {{name}}",
+    "muteFailed": "Couldn’t save that. Try again.",
+    "mutedAccounts": "Muted accounts",
+    "mutedAccountsHint": "No notifications from these accounts. Their posts still show. Mute someone from the ⋯ on any notification.",
+    "mutedAccountsEmpty": "Nobody muted.",
+    "unmute": "Unmute",
+    "muteType": {
+      "likes": "reaction",
+      "comments": "comment",
+      "commentReplies": "reply",
+      "mentions": "mention",
+      "newFollowers": "follower",
+      "tips": "tip",
+      "subscriptions": "subscription",
+      "ppvPurchases": "purchase",
+      "milestones": "milestone",
+      "livestreamStart": "live"
+    },
     "threadSettings": "Thread notifications",
     "threadSettingsDescription": "Mute new reply notifications from this comment thread.",
     "threadSettingsError": "Couldn’t update thread notifications. Try again.",
@@ -3061,6 +3090,10 @@
     "bugFix": "Bug Fix",
     "integration": "Integration",
     "other": "Other",
+    "byPerson": "By person",
+    "clearPerson": "Show everyone",
+    "findPerson": "Find a person…",
+    "noPeople": "Nobody found",
     "mostVoted": "Most Voted",
     "newest": "Newest",
     "noRequestsYet": "No feature requests yet",
