@@ -6,6 +6,7 @@ import { useKeyboardSwap } from "../../hooks/useKeyboardSwap";
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
 import { useDraftState } from '../../hooks/useDraftState';
 import BadgeArtwork from "../common/BadgeArtwork";
+import ChatPetBadge from "../Pet/ChatPetBadge";
 import SwipeToReply from "../Chat/SwipeToReply";
 /**
  * CommunityChatPanel
@@ -248,6 +249,7 @@ const ChatRow: React.FC<{
           {!!badgeImg && (
             <BadgeArtwork source={badgeImg} style={[getBadgeOpticalStyle(badgeImg, 13), { marginLeft: 0 }]} contentFit="contain" />
           )}
+          <ChatPetBadge address={message.wallet_address} size={Math.round(15 * textScale)} />
           {!!message.pinned_at && <Icon name="Pin" size={10} color="#A1A1AA" />}
           <Text className="text-zinc-400 text-xs ml-auto">
             {formatClock(new Date(message.created_at))}

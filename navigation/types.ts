@@ -273,6 +273,7 @@ export type AppStackParamList = {
   /** `table` opens one Okey table; without it, the room list. */
   [ScreenNames.Okey]: { table?: string } | undefined;
   [ScreenNames.SillyCoin]: undefined;
+  [ScreenNames.StreamWich]: undefined;
   [ScreenNames.Gratitude]: { game?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;
   [ScreenNames.Chestard]: undefined;

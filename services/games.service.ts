@@ -489,3 +489,71 @@ export const getSplurgeHistory = (owner: string, before: string | null) =>
   get<SplurgeHistory>(`${splurgePath(owner)}${before ? `&before=${encodeURIComponent(before)}` : ''}`);
 export const saveSplurgeEntry = (owner: string, entry: SplurgeEntry) =>
   post<{ entry: SplurgeEntry }>(splurgePath(owner), { ...entry });
+
+// ------------------------------------------------------------ StreamWich
+// Coins earned only by streaming on Riftn: the server pays every live minute
+// (1 a second times your boosts) while someone else watches, or during a new
+// streamer's first 10 hours live. No value, no wallet (riftn-backend src/streamwich).
+
+export type StreamWichUpgradeKind = 'mic' | 'light' | 'cam' | 'crew' | 'studio';
+export type StreamWichSkin = 'classic' | 'paper' | 'neon' | 'synthwave';
+export type StreamWichReason = 'viewers' | 'grace' | 'no-viewers' | 'paused';
+
+export interface StreamWichLive {
+  streamId: string;
+  viewers: number;
+  earning: boolean;
+  reason: StreamWichReason;
+  coins: number;
+  nextPayAt: string;
+}
+
+export interface StreamWichMe {
+  balance: number;
+  totalEarned: number;
+  totalSent: number;
+  totalReceived: number;
+  multiplier: number;
+  perSecond: number;
+  perMinute: number;
+  streamedSeconds: number;
+  graceSecondsLeft: number;
+  upgrades: Array<{ kind: StreamWichUpgradeKind; level: number; boost: number; cost: number | null; maxed: boolean }>;
+  skin: StreamWichSkin;
+  skins: Array<{ id: StreamWichSkin; cost: number; owned: boolean }>;
+  pet: { has: boolean; cost: number; perDay: number; today: number };
+  live: StreamWichLive | null;
+  lastPaidAt: string | null;
+  lastPaidCoins: number;
+  serverTime: string;
+}
+
+export interface StreamWichState {
+  rules: { basePerSecond: number; graceHours: number; maxLevel: number; petSnackCost: number; petSnacksPerDay: number };
+  me: StreamWichMe | null;
+  transferNotificationsEnabled: boolean;
+  transfers: SillyTransfer[];
+  leaderboard: Array<{ rank: number; player: GamePlayer; totalEarned: number }>;
+}
+
+export interface StreamWichMeter {
+  balance: number;
+  perSecond: number;
+  perMinute: number;
+  graceSecondsLeft: number;
+  lastPaidAt: string | null;
+  lastPaidCoins: number;
+  skin: StreamWichSkin;
+  live: StreamWichLive | null;
+  serverTime: string;
+}
+
+export const streamWichState = (signedIn: boolean) => get<StreamWichState>('/games/streamwich', signedIn);
+export const streamWichMeter = () => get<StreamWichMeter>('/games/streamwich/meter');
+export const streamWichSetTransferNotifications = (enabled: boolean) =>
+  post<{ enabled: boolean }>('/games/streamwich/transfer-notifications', { enabled });
+export const streamWichUpgrade = (kind: StreamWichUpgradeKind) => post<{ me: StreamWichMe }>('/games/streamwich/upgrade', { kind });
+export const streamWichSkin = (skin: StreamWichSkin) => post<{ me: StreamWichMe }>('/games/streamwich/skin', { skin });
+export const streamWichFeedPet = () => post<{ me: StreamWichMe }>('/games/streamwich/pet-food');
+export const streamWichSend = (body: { to: string; amount: number; note?: string }) =>
+  post<{ me: StreamWichMe; transfer: SillyTransfer }>('/games/streamwich/send', body);

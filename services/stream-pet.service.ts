@@ -41,6 +41,13 @@ export interface StreamPet {
   /** Snacks from the owner's waiting Requests board requests, all time and today (UTC). */
   requestFood: number;
   requestFoodToday: number;
+  /** Snacks from the owner's Public Chat and group messages: all time, today (UTC) and the daily cap. */
+  chatFood: number;
+  chatFoodToday: number;
+  chatSnacksPerDay: number;
+  /** Treats other people gave it from chat, and snacks bought with StreamWich coins. */
+  treatFood: number;
+  coinFood: number;
   /** The owner's waiting requests that can still feed it. */
   requestsWaiting: number;
   stageFood: number;
@@ -84,6 +91,11 @@ export function parsePet(raw: any): StreamPet | null {
     viewerFood: num(raw.viewerFood),
     requestFood: num(raw.requestFood),
     requestFoodToday: num(raw.requestFoodToday),
+    chatFood: num(raw.chatFood),
+    chatFoodToday: num(raw.chatFoodToday),
+    chatSnacksPerDay: num(raw.chatSnacksPerDay, 10),
+    treatFood: num(raw.treatFood),
+    coinFood: num(raw.coinFood),
     requestsWaiting: num(raw.requestsWaiting),
     stageFood: num(raw.stageFood),
     nextStageFood: raw.nextStageFood == null ? null : num(raw.nextStageFood),
@@ -175,4 +187,115 @@ export function petRequestKey(pet: StreamPet, own: boolean): { key: string; coun
   if (pet.requestFoodToday > 0) return { key: "streamPet.requestsToday", count: pet.requestFoodToday };
   if (own && pet.mood !== "egg" && pet.requestsWaiting > 0) return { key: "streamPet.requestsTomorrow" };
   return null;
+}
+
+// ─── Pets by names in chat ────────────────────────────────────────────────────
+
+/** What a pet drawn by someone's name in Public Chat or a group needs. */
+export interface ChatPet {
+  owner: string;
+  name: string;
+  color: PetColor;
+  stage: PetStage;
+  mood: PetMood;
+  food: number;
+  progress: number;
+  nextStageFood: number | null;
+  /** You already gave it today's treat (always true on your own pet). */
+  treatedToday: boolean;
+  mine: boolean;
+}
+
+function parseChatPet(raw: any): ChatPet | null {
+  if (!raw || typeof raw !== "object" || !raw.owner) return null;
+  const stage = (PET_STAGES as readonly string[]).includes(raw.stage) ? (raw.stage as PetStage) : "baby";
+  const mood = (["egg", "happy", "hungry", "asleep"] as const).includes(raw.mood) ? (raw.mood as PetMood) : "happy";
+  return {
+    owner: String(raw.owner).toLowerCase(),
+    name: String(raw.name || ""),
+    color: (PET_COLORS as readonly string[]).includes(raw.color) ? (raw.color as PetColor) : "violet",
+    stage,
+    mood,
+    food: num(raw.food),
+    progress: Math.min(1, Math.max(0, num(raw.progress))),
+    nextStageFood: raw.nextStageFood == null ? null : num(raw.nextStageFood),
+    treatedToday: !!raw.treatedToday,
+    mine: !!raw.mine,
+  };
+}
+
+/**
+ * One shared store for every pet drawn by a name in chat. Names ask for their
+ * pet as they render; asks made within a moment go out as one request, and
+ * answers (including "no pet") are kept for two minutes.
+ */
+const CHAT_PET_TTL = 2 * 60 * 1000;
+const chatPetCache = new Map<string, { at: number; pet: ChatPet | null }>();
+const chatPetWanted = new Set<string>();
+const chatPetListeners = new Set<() => void>();
+let chatPetTimer: ReturnType<typeof setTimeout> | null = null;
+let chatPetSignedIn = false;
+
+function emitChatPets() {
+  for (const listener of chatPetListeners) listener();
+}
+
+async function flushChatPets() {
+  chatPetTimer = null;
+  const batch = [...chatPetWanted].slice(0, 60);
+  for (const a of batch) chatPetWanted.delete(a);
+  if (!batch.length) return;
+  try {
+    const res = body(
+      await apiClient.get<any>(`/live-overlay/pets?addresses=${encodeURIComponent(batch.join(","))}`, { isAuthRequired: chatPetSignedIn }),
+    );
+    const now = Date.now();
+    const pets = res?.pets && typeof res.pets === "object" ? res.pets : {};
+    for (const a of batch) chatPetCache.set(a, { at: now, pet: parseChatPet(pets[a]) });
+  } catch {
+    for (const a of batch) chatPetCache.set(a, { at: Date.now() - CHAT_PET_TTL + 30_000, pet: chatPetCache.get(a)?.pet ?? null });
+  }
+  emitChatPets();
+  if (chatPetWanted.size) chatPetTimer = setTimeout(() => void flushChatPets(), 80);
+}
+
+/** Ask for an address's pet; drawn when the batch answers. */
+export function requestChatPet(address: string, signedIn: boolean) {
+  const a = String(address || "").toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(a)) return;
+  const hit = chatPetCache.get(a);
+  if (hit && Date.now() - hit.at < CHAT_PET_TTL) return;
+  if (chatPetWanted.has(a)) return;
+  if (signedIn) chatPetSignedIn = true;
+  chatPetWanted.add(a);
+  if (!chatPetTimer) chatPetTimer = setTimeout(() => void flushChatPets(), 80);
+}
+
+export const readChatPet = (address: string): ChatPet | null => chatPetCache.get(String(address || "").toLowerCase())?.pet ?? null;
+
+export function subscribeChatPets(listener: () => void) {
+  chatPetListeners.add(listener);
+  return () => {
+    chatPetListeners.delete(listener);
+  };
+}
+
+/** Give a pet its treat for today (once a day each, never your own). */
+export async function treatChatPet(owner: string): Promise<ChatPet | null> {
+  const res = body(await apiClient.post<any>(`/live-overlay/creator/${encodeURIComponent(owner)}/pet/treat`, {}, { isAuthRequired: true }));
+  const pet = parseChatPet(res?.pet);
+  if (pet) {
+    chatPetCache.set(pet.owner, { at: Date.now(), pet });
+    emitChatPets();
+  }
+  return pet;
+}
+
+/**
+ * You sent a message in a community group chat: a snack for your pet (one a
+ * minute, 10 a day, counted by the server). Public Chat and DM groups are
+ * counted on the server already. Never throws.
+ */
+export function chatPetSnackPing(): void {
+  apiClient.post<any>("/live-overlay/pet/chat-snack", {}, { isAuthRequired: true }).catch(() => undefined);
 }

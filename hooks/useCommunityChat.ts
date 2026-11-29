@@ -16,6 +16,7 @@
  *   evaluates the same SELECT policy but has no way to send a request header,
  *   so a private community receives no live events at all.
  */
+import { chatPetSnackPing } from "../services/stream-pet.service";
 import { useCallback, useEffect, useMemo } from "react";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -206,6 +207,8 @@ export function useCommunityChat(
         toastError(communityErrorMessage(error, _copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" })));
         throw error;
       }
+      // Chatting feeds your stream pet (the server caps it).
+      chatPetSnackPing();
       if (inserted && !history.isHistoryWindow) {
         updateCommunityChatCache<CommunityChatMessage>(queryClient, key,
           old => old.some(row => row.id === (inserted as CommunityChatMessage).id)
