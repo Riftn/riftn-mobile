@@ -77,6 +77,7 @@ export type NotificationType =
   | 'like' 
   | 'comment' 
   | 'comment_reply' 
+  | 'creator_comment_reply'
   | 'comment_like'
   | 'repost'
   | 'quote'

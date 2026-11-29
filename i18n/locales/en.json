@@ -2662,6 +2662,11 @@
     }
   },
   "notifications": {
+    "threadSettings": "Thread notifications",
+    "threadSettingsDescription": "Mute new reply notifications from this comment thread.",
+    "threadSettingsError": "Couldn’t update thread notifications. Try again.",
+    "unmuteThread": "Unmute replies",
+    "muteThread": "Mute replies",
     "catchUp": {
       "title": "Catch me up",
       "close": "Close",

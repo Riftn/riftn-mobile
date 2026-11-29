@@ -2797,6 +2797,11 @@
     }
   },
   "notifications": {
+    "threadSettings": "Notificaciones del hilo",
+    "threadSettingsDescription": "Silencia las notificaciones de nuevas respuestas de este hilo de comentarios.",
+    "threadSettingsError": "No se pudieron actualizar las notificaciones del hilo. Inténtalo de nuevo.",
+    "unmuteThread": "Reactivar avisos de respuestas",
+    "muteThread": "Silenciar avisos de respuestas",
     "catchUp": {
       "title": "Ponme al día",
       "close": "Cerrar",
