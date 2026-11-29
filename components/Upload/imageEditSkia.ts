@@ -13,6 +13,7 @@ import {
   PaintStyle,
   StrokeCap,
   StrokeJoin,
+  BlendMode,
   FontSlant,
   FontWeight,
   matchFont,
@@ -36,6 +37,8 @@ export interface StrokeItem {
   color: string;
   /** Line width as a fraction of the image's shorter side. */
   width: number;
+  /** The eraser: rubs out the marks drawn before it, never the photo. */
+  erase?: boolean;
 }
 
 export type StudioFont = "clean" | "bold" | "serif" | "mono";
@@ -189,13 +192,22 @@ export function paintAnnotationsOnly(canvas: SkCanvas, items: Annotation[], w: n
 
 function paintAnnotations(canvas: SkCanvas, items: Annotation[], w: number, h: number) {
   const unit = Math.min(w, h);
+  // Marks go on their own layer when there is an eraser stroke, so clearing
+  // takes away earlier marks and leaves the photo under them.
+  const erases = items.some((item) => item.kind === "stroke" && item.erase);
+  if (erases) canvas.saveLayer();
+  try { paintMarks(canvas, items, w, h, unit); } finally { if (erases) canvas.restore(); }
+}
+
+function paintMarks(canvas: SkCanvas, items: Annotation[], w: number, h: number, unit: number) {
   for (const item of items) {
     if (item.kind === "stroke") {
       if (item.points.length === 0) continue;
       const width = Math.max(1, item.width * unit);
       const paint = Skia.Paint();
       paint.setAntiAlias(true);
-      paint.setColor(Skia.Color(item.color));
+      paint.setColor(Skia.Color(item.erase ? "#000000" : item.color));
+      if (item.erase) paint.setBlendMode(BlendMode.Clear);
       // A single tap is a dot, not a zero-length line.
       if (item.points.length === 1) {
         const p = item.points[0];

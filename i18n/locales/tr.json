@@ -2940,6 +2940,7 @@
     "noInternetBody": "Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin. Riftn'ı kullanmak için internete bağlı olmanız gerekir.",
     "noInternetStatus": "Çevrimdışı - Ağ bağlantısı yok",
     "noInternetHint": "Wi-Fi veya mobil verinin açık olduğundan emin olun, ardından \"{{action}}\" seçeneğine dokunun",
+    "offlinePill": "Çevrimdışı",
     "saving": "Kaydediliyor…",
     "offlineStatus": "Çevrimdışı - Ağ bağlantısı yok",
     "postNotFound": "Bu gönderiyi bulamadık",

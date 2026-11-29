@@ -2094,6 +2094,7 @@
     "noInternetBody": "Veuillez vérifier votre connexion Internet et réessayer. Vous devez être connecté à Internet pour utiliser Riftn.",
     "noInternetStatus": "Hors ligne - Aucune connexion réseau",
     "noInternetHint": "Assurez-vous que le Wi-Fi ou les données mobiles sont activés, puis appuyez sur \"{{action}}\"",
+    "offlinePill": "Hors ligne",
     "saving": "Enregistrement…",
     "offlineStatus": "Hors ligne - Pas de connexion réseau",
     "postNotFound": "Nous n'avons pas trouvé cet article",
