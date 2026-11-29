@@ -2094,6 +2094,7 @@
     "noInternetBody": "Comprueba tu conexión a Internet e inténtalo de nuevo. Necesitas estar conectado a Internet para usar Riftn.",
     "noInternetStatus": "Sin conexión - Sin conexión de red",
     "noInternetHint": "Asegúrate de que Wi-Fi o datos móviles estén activados, luego toca \"{{action}}\"",
+    "offlinePill": "Sin conexión",
     "saving": "Guardando…",
     "offlineStatus": "Sin conexión - Sin conexión de red",
     "postNotFound": "No hemos podido encontrar esa publicación",

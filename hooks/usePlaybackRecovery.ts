@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { VideoPlayer } from 'expo-video';
 import { createPlaybackRecovery, playbackSourceIdentity, type PlaybackPhase } from '../libs/playback-recovery';
+import { isOfflineNow, onBackOnline } from '../libs/network-online';
 import { replaceVideoSource } from '../libs/video-source';
 import { rewindFinishedVideo } from '../libs/video-start';
 import { keepLiveOffsetAfterReload, startReloadedLiveBehindEdge } from '../libs/videoBuffering';
@@ -125,6 +126,8 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
   const recovery = useMemo(() => createPlaybackRecovery({
     allowed: () => !!source && latest.current.allowed(),
     maxRetries: live ? LIVE_MAX_RETRIES : 1,
+    // Offline: keep the loaded part and a spinner, wait for the network.
+    offline: isOfflineNow,
     resetRetriesOnProgress: live,
     play: async (reload, allowed) => {
       const position = player.currentTime;
@@ -333,7 +336,17 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
       }),
     ];
     if (read(() => player.playing, false)) { recovery.watch(); recovery.progress(); }
+    // Back online: a play that waited on the network carries on from where it
+    // stopped; one that only stalled is nudged to play again.
+    const offOnline = onBackOnline(() => {
+      if (recovery.online()) return;
+      if (recovery.wanted && latest.current.allowed() && !read(() => player.playing, false) && !playedOut(player)) {
+        try { player.play(); } catch {}
+        recovery.waiting();
+      }
+    });
     return () => {
+      offOnline();
       clearInterval(handover);
       endStartWatch();
       watchStart.current = null;

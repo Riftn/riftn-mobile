@@ -28,6 +28,7 @@ import Slider from "@react-native-community/slider";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import * as ImagePicker from "expo-image-picker";
+import { pickWithVideoExport } from "../../libs/video-pick-export";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { LinearGradient } from "expo-linear-gradient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -124,7 +125,9 @@ export default function StoryCreator({ onClose, remixSource, postTokenId }: { on
             return;
           }
         }
-        const res = from !== "library" ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+        const res = await pickWithVideoExport((extra) =>
+          from !== "library" ? ImagePicker.launchCameraAsync({ ...opts, ...extra }) : ImagePicker.launchImageLibraryAsync({ ...opts, ...extra }),
+        );
         const a = res.assets?.[0];
         if (res.canceled || !a) return;
         const video = a.type === "video";

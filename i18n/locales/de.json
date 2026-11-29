@@ -3944,6 +3944,7 @@
     "noInternetBody": "Bitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Sie müssen mit dem Internet verbunden sein, um Riftn nutzen zu können.",
     "noInternetStatus": "Offline - Keine Netzwerkverbindung",
     "noInternetHint": "Stellen Sie sicher, dass WLAN oder mobile Daten eingeschaltet sind, und tippen Sie dann auf \"{{action}}\"",
+    "offlinePill": "Offline",
     "saving": "Speichere…",
     "offlineStatus": "Offline – Keine Netzwerkverbindung",
     "postNotFound": "Wir konnten diesen Beitrag nicht finden",

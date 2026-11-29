@@ -94,3 +94,46 @@ it('keeps the fallback warm until this attempt renders a picture', async () => {
   expect(hook.result.current).toMatchObject({ stream: next.stream, hasPicture: false });
   hook.unmount();
 });
+
+it('gives a connected session time for its first keyframe, and only remembers a second miss', async () => {
+  jest.useFakeTimers();
+  const { rememberWhepSilent } = jest.requireMock('../../libs/whep-memory') as { rememberWhepSilent: jest.Mock };
+  rememberWhepSilent.mockClear();
+  const run = async () => {
+    const session = fakeSession();
+    let changeState: SubscribeOptions['onStateChange'];
+    subscribe.mockImplementationOnce(async ({ onStateChange }) => {
+      changeState = onStateChange;
+      return session;
+    });
+    const hook = renderHook(() => useWhepStream({ enabled: true, stream: { playbackId: 'slow-keyframe' } }));
+    await act(async () => {});
+    act(() => jest.advanceTimersByTime(1500));
+    act(() => changeState?.('playing'));
+    // The old single 3.5 s clock gave up here, just after connecting.
+    act(() => jest.advanceTimersByTime(3000));
+    expect(hook.result.current).toMatchObject({ failed: false, stream: session.stream });
+    act(() => jest.advanceTimersByTime(1500));
+    expect(hook.result.current).toMatchObject({ failed: true, stream: null });
+    hook.unmount();
+  };
+  await run();
+  expect(rememberWhepSilent).not.toHaveBeenCalled();
+  await run();
+  expect(rememberWhepSilent).toHaveBeenCalledWith('slow-keyframe');
+});
+
+it('gives up on an answer that never comes without remembering the stream', async () => {
+  jest.useFakeTimers();
+  const { rememberWhepSilent } = jest.requireMock('../../libs/whep-memory') as { rememberWhepSilent: jest.Mock };
+  rememberWhepSilent.mockClear();
+  subscribe.mockImplementationOnce(() => new Promise(() => {}));
+  const hook = renderHook(() => useWhepStream({ enabled: true, stream: { playbackId: 'no-answer' } }));
+  await act(async () => {});
+  act(() => jest.advanceTimersByTime(5000));
+  expect(hook.result.current.pending).toBe(true);
+  act(() => jest.advanceTimersByTime(1500));
+  expect(hook.result.current).toMatchObject({ failed: true, pending: false });
+  expect(rememberWhepSilent).not.toHaveBeenCalled();
+  hook.unmount();
+});

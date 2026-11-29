@@ -2803,6 +2803,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             : undefined}
           onShareToMoment={streamMoment}
           onShareLink={() => { void handleNativeShare(); }}
+          shareUrl={withLiveShareRef(ShareLinks.post(sharePostId), sharePublic)}
           embedTokenId={sharePublic ? sharePostId : undefined}
         />
       )}

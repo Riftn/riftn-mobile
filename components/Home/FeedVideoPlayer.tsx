@@ -19,6 +19,7 @@ import { peekFeedVideoPlace, rememberFeedVideoPlace, usedFeedVideoPlace } from "
 import { hasPostVideoSession, postMediaIsTransferring, preparePostMediaNavigation } from "../../libs/post-media-session";
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import PostTapSurface from "./PostTapSurface";
+import HoldSpeedPill, { useHoldToSpeed, HOLD_SPEED_DELAY_MS } from "../common/HoldSpeedPill";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -262,7 +263,10 @@ const formatTime = (seconds: number) => {
  * guard even though Pressable normally cancels under a scroll: Android can
  * still deliver `onPress` when the native list intercepts a short, fast flick.
  */
-const useTapOnlyPress = (onPress: (event: GestureResponderEvent) => void) => {
+const useTapOnlyPress = (
+  onPress: (event: GestureResponderEvent) => void,
+  hold?: { start: () => boolean; end: () => void },
+) => {
   const originRef = useRef<{ x: number; y: number } | null>(null);
   const movedRef = useRef(false);
 
@@ -289,9 +293,20 @@ const useTapOnlyPress = (onPress: (event: GestureResponderEvent) => void) => {
   const onTouchCancel = useCallback(() => {
     movedRef.current = true;
     originRef.current = null;
-  }, []);
+    hold?.end();
+  }, [hold]);
 
-  return { onPress: handlePress, onTouchStart, onTouchMove, onTouchCancel };
+  // Press and hold a playing video: 2x until the finger lifts. A held press
+  // never also counts as a tap (Pressable skips onPress after onLongPress).
+  const onLongPress = useCallback(() => {
+    if (movedRef.current) return;
+    hold?.start();
+  }, [hold]);
+  const onPressOut = useCallback(() => { hold?.end(); }, [hold]);
+
+  return hold
+    ? { onPress: handlePress, onTouchStart, onTouchMove, onTouchCancel, onLongPress, onPressOut, delayLongPress: HOLD_SPEED_DELAY_MS }
+    : { onPress: handlePress, onTouchStart, onTouchMove, onTouchCancel };
 };
 
 const LOVE_BLOOM = [
@@ -1219,7 +1234,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     onTapReaction("love");
   }, [onOpenViewer, videoUrl, isContentGated, stopPlayback, handleVideoPress, onTapReaction, resetSurfaceTapSequence, showTapReactionAnimation]);
 
-  const mediaTap = useTapOnlyPress(handleMediaSurfacePress);
+  const holdSpeed = useHoldToSpeed(() => (ownsPlayerRef.current() ? playerRef.current : null));
+  const holdHandlers = useMemo(() => ({ start: holdSpeed.start, end: holdSpeed.end }), [holdSpeed.start, holdSpeed.end]);
+  const mediaTap = useTapOnlyPress(handleMediaSurfacePress, holdHandlers);
 
   // This card was a poster until a tap asked for it; the tap is honoured here,
   // now that the player exists to honour it.
@@ -1688,12 +1705,14 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           {feedPreview && onTapReaction ? (
             <PostTapSurface resetKey={String(tokenId ?? videoUrl)} immediatePress style={StyleSheet.absoluteFill}
               onPress={() => { preparePostMediaNavigation(videoUrl); onOpenViewer?.(); }}
+              onHold={holdSpeed.start} onHoldEnd={holdSpeed.end} holdDelayMs={HOLD_SPEED_DELAY_MS}
               onReaction={onTapReaction} accessibilityLabel={t("audioPost.play")}>
               {null}
             </PostTapSurface>
           ) : (
             <Pressable {...mediaTap} style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={t(isPlaying ? "audioPost.pause" : "audioPost.play")} />
           )}
+          <HoldSpeedPill visible={holdSpeed.held} style={{ top: bareTop + 6 }} />
           {feedPreview && (
             // Tap mutes; press and hold, then drag up or down, sets the level,
             // the same gesture as the speaker on the post page's control row.
