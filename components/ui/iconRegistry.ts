@@ -280,6 +280,7 @@ import SmileIcon from "lucide-react-native/dist/esm/icons/smile";
 import SnowflakeIcon from "lucide-react-native/dist/esm/icons/snowflake";
 import SparklesIcon from "lucide-react-native/dist/esm/icons/sparkles";
 import SpellCheckIcon from "lucide-react-native/dist/esm/icons/spell-check";
+import SplitIcon from "lucide-react-native/dist/esm/icons/split";
 import SquareIcon from "lucide-react-native/dist/esm/icons/square";
 import SquarePenIcon from "lucide-react-native/dist/esm/icons/square-pen";
 import SquareRoundCornerIcon from "lucide-react-native/dist/esm/icons/square-round-corner";
@@ -619,6 +620,7 @@ export const iconRegistry = {
   Snowflake: SnowflakeIcon,
   Sparkles: SparklesIcon,
   SpellCheck: SpellCheckIcon,
+  Split: SplitIcon,
   Square: SquareIcon,
   SquarePen: SquarePenIcon,
   SquareRoundCorner: SquareRoundCornerIcon,
