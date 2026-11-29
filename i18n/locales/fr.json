@@ -7808,6 +7808,8 @@
       "ticker": "Ticker",
       "textBg": "Fond",
       "layerHint": "Faites glisser textes et stickers pour les déplacer. Touchez deux fois pour changer le texte.",
+      "eraser": "Gomme",
+      "eraserHint": "Frottez votre dessin pour l'effacer. La photo reste intacte.",
       "looksAdjust": "Styles et réglages",
       "font": {
         "clean": "Sobre",
@@ -17666,6 +17668,8 @@
   },
   "ownKeys": {
     "title": "Vos propres clés IA",
+    "showProviders": "Afficher les fournisseurs d'IA ({{count}})",
+    "hideProviders": "Masquer les fournisseurs d'IA",
     "description": "Ajoutez une clé d'un fournisseur d'IA et les outils Creator utiliseront votre compte. Riftn ne facture rien pour ces tâches. Les clés sont chiffrées et ne sont plus jamais affichées.",
     "working": "Fonctionne",
     "invalid": "Refusée, remplacez-la",

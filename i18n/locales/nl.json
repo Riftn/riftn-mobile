@@ -7942,6 +7942,8 @@
       "ticker": "Ticker",
       "textBg": "Achtergrond",
       "layerHint": "Sleep tekst en stickers om ze te verplaatsen. Tik twee keer om de tekst te wijzigen.",
+      "eraser": "Gum",
+      "eraserHint": "Wrijf over je tekening om die weg te halen. De foto blijft zoals hij is.",
       "looksAdjust": "Stijlen en aanpassen",
       "font": {
         "clean": "Strak",
@@ -17913,6 +17915,8 @@
   },
   "ownKeys": {
     "title": "Je eigen AI-sleutels",
+    "showProviders": "AI-aanbieders tonen ({{count}})",
+    "hideProviders": "AI-aanbieders verbergen",
     "description": "Voeg een sleutel van een AI-aanbieder toe en Creator-tools draaien op jouw account. Riftn rekent niets voor die taken. Sleutels worden versleuteld en nooit meer getoond.",
     "working": "Werkt",
     "invalid": "Geweigerd, vervang hem",

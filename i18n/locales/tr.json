@@ -8647,6 +8647,8 @@
       "ticker": "Sembol",
       "textBg": "Arka plan",
       "layerHint": "Taşımak için yazıları ve çıkartmaları sürükle. Yazıyı değiştirmek için iki kez dokun.",
+      "eraser": "Silgi",
+      "eraserHint": "Silmek için çiziminin üzerinden geç. Fotoğraf olduğu gibi kalır.",
       "looksAdjust": "Görünüm ve ayarlar",
       "font": {
         "clean": "Sade",
@@ -18507,6 +18509,8 @@
   },
   "ownKeys": {
     "title": "Kendi yapay zeka anahtarların",
+    "showProviders": "Yapay zeka sağlayıcılarını göster ({{count}})",
+    "hideProviders": "Yapay zeka sağlayıcılarını gizle",
     "description": "Bir yapay zeka sağlayıcısından anahtar ekle, Creator araçları senin hesabınla çalışsın. Riftn bu işler için ücret almaz. Anahtarlar şifrelenir ve bir daha gösterilmez.",
     "working": "Çalışıyor",
     "invalid": "Reddedildi, değiştir",
