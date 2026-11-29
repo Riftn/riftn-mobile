@@ -173,6 +173,10 @@ function rebuildFormData(
         fd.append("trimEnd", String(payload.videoTrim.end));
       }
       if (payload.videoEdits) fd.append("videoEdits", JSON.stringify(payload.videoEdits));
+      if (payload.videoOverlayUri) {
+        // @ts-ignore RN FormData file shape
+        fd.append("videoOverlay", { uri: payload.videoOverlayUri, name: "video-text.png", type: "image/png" } as any);
+      }
     } else if (payload.video) {
       // @ts-ignore RN FormData file shape
       fd.append("files", {
@@ -359,7 +363,7 @@ async function processJob(job: UploadJob): Promise<void> {
     // from the draft, and a file over the buffered cap can only go that way.
     // Sending a big video as one request failed every retry with a size error
     // (e.g. when the composer's own draft upload died while the server was down).
-    const edited = !!(job.payload.videoTrim || job.payload.videoEdits)
+    const edited = !!(job.payload.videoTrim || job.payload.videoEdits || job.payload.videoOverlayUri)
       || (isVideoPost(job) && !!job.payload.video && await needsResumableUpload(job.payload.video.uri));
     let draftVideoId = await resolveDraftVideo(job, abortRef);
     if (!draftVideoId && edited) draftVideoId = await uploadEditedDraft();

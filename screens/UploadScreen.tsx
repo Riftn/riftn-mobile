@@ -121,7 +121,9 @@ import EnhanceSheet from "../components/Upload/EnhanceSheet";
 import { type VideoTrim } from "../components/Upload/VideoTrimSheet";
 import { MediaControlIcon } from "../components/common/MediaControlGlyph";
 import DmVideoStudio, { type StudioColour, type VideoCrop } from "../components/DM/DmVideoStudio";
-import { videoEditsPayload, postDestructShort, type PostVideoEdits } from "../libs/post-video-edits";
+import { videoEditsPayload, hasVideoEdits, postDestructShort, type PostVideoEdits } from "../libs/post-video-edits";
+import { keepPlan } from "../libs/video-pieces";
+import { cleanVideoTexts, finishedAspect, type VideoTextItem } from "../libs/video-text";
 import type { DmVideoOptions } from "../libs/dm-video-options";
 import { useVideoPreviewBox } from "../components/Upload/VideoCoverBox";
 import VideoEditButton from "../components/Upload/VideoEditButton";
@@ -307,6 +309,7 @@ const isGifAsset = (a: PickedAsset) =>
 
 /** The photo studio is drawn with Skia, which older installs lack. */
 const studioPaintLib = optionalSkia(() => require("../components/Upload/studioPaint") as typeof import("../components/Upload/studioPaint"));
+const videoTextLib = optionalSkia(() => require("../components/Upload/videoTextSkia") as typeof import("../components/Upload/videoTextSkia"));
 const PhotoStudio = optionalSkia(
   () => require("../components/Upload/PhotoStudio").default as typeof import("../components/Upload/PhotoStudio").default,
 );
@@ -573,6 +576,8 @@ export default function UploadScreen() {
   // While the edit screen is open.
   const [videoColourDraft, setVideoColourDraft] = useState<StudioColour>({});
   const [videoCropDraft, setVideoCropDraft] = useState<VideoCrop>({});
+  const [videoPiecesDraft, setVideoPiecesDraft] = useState<{ splits?: number[]; dropped?: number[] }>({});
+  const [videoTextsDraft, setVideoTextsDraft] = useState<VideoTextItem[]>([]);
   const [videoDestructDraft, setVideoDestructDraft] = useState<number | null>(null);
   const [videoAltDraft, setVideoAltDraft] = useState("");
   const [coverPictureDraft, setCoverPictureDraft] = useState<string | null>(null);
@@ -1500,6 +1505,7 @@ export default function UploadScreen() {
       pickedVideo,
       videoTrim,
       videoEdits: videoEditsPayload(videoEdits),
+      videoOverlayUri: videoEdits?.overlayUri ?? null,
       destruct: videoDestruct,
       pickedAudio,
       thumbnailUri,
@@ -2774,6 +2780,8 @@ export default function UploadScreen() {
     setVideoEditOpts({ trimStart: videoTrim?.start, trimEnd: videoTrim?.end, coverAt: videoCoverAt, mirror: videoEdits?.mirror, rotate: videoEdits?.rotate || undefined, speed: videoEdits?.speed });
     setVideoColourDraft({ look: videoEdits?.look, strength: videoEdits?.strength, adjust: videoEdits?.adjust });
     setVideoCropDraft({ rect: videoEdits?.crop, ratio: videoEdits?.cropRatio });
+    setVideoPiecesDraft({ splits: videoEdits?.splits, dropped: videoEdits?.dropped });
+    setVideoTextsDraft(videoEdits?.texts ?? []);
     setVideoDestructDraft(videoDestruct);
     setVideoAltDraft(pickedVideo.description ?? "");
     setCoverPictureDraft(null);
@@ -4685,7 +4693,7 @@ export default function UploadScreen() {
             destruct={null}
             onDestructChange={() => undefined}
             allowTimer={false}
-            onlyTabs={["cover", "trim", "crop", "speed", "looks", "adjust", "expire", "alt", "sound"]}
+            onlyTabs={["cover", "trim", "text", "crop", "speed", "looks", "adjust", "expire", "alt", "sound"]}
             onRemove={() => { setShowVideoTrim(false); handleRemoveVideo(); }}
             onReplace={() => {
               setShowVideoTrim(false);
@@ -4702,6 +4710,8 @@ export default function UploadScreen() {
             }}
             crop={videoCropDraft}
             onCropChange={setVideoCropDraft}
+            pieces={{ ...videoPiecesDraft, onChange: setVideoPiecesDraft }}
+            texts={videoTextLib ? { value: videoTextsDraft, onChange: setVideoTextsDraft } : undefined}
             initialTab="cover"
             colour={videoColourDraft}
             onColourChange={setVideoColourDraft}
@@ -4725,9 +4735,12 @@ export default function UploadScreen() {
             }}
             onClose={() => setShowVideoTrim(false)}
             onConfirm={() => {
-              const start = videoEditOpts.trimStart ?? 0;
-              const end = videoEditOpts.trimEnd ?? dur;
+              // Split / Delete: the kept pieces, and the trim that holds them.
+              const plan = keepPlan(videoEditOpts.trimStart ?? 0, videoEditOpts.trimEnd ?? dur, videoPiecesDraft.splits, videoPiecesDraft.dropped);
+              const start = plan.trimStart;
+              const end = plan.trimEnd;
               const whole = start < 0.05 && dur - end < 0.05;
+              const texts = cleanVideoTexts(videoTextsDraft);
               setVideoTrim(whole ? null : { start, end });
               setVideoCoverAt(videoEditOpts.coverAt);
               const edits: PostVideoEdits = {
@@ -4739,9 +4752,20 @@ export default function UploadScreen() {
                 crop: videoCropDraft.rect,
                 cropRatio: videoCropDraft.rect ? videoCropDraft.ratio : undefined,
                 speed: videoEditOpts.speed && videoEditOpts.speed !== 1 ? videoEditOpts.speed : undefined,
+                splits: videoPiecesDraft.splits?.length ? videoPiecesDraft.splits : undefined,
+                dropped: videoPiecesDraft.splits?.length ? videoPiecesDraft.dropped : undefined,
+                keep: plan.keep,
+                texts,
+                textAspect: texts ? finishedAspect(pickedVideo.width || 9, pickedVideo.height || 16, videoEditOpts.rotate, videoCropDraft.rect) : undefined,
               };
               const keep = videoEditsPayload(edits) ? edits : null;
-              setVideoEdits(keep);
+              setVideoEdits(hasVideoEdits(edits) ? edits : null);
+              // The words go up as a see-through picture the server lays over the video.
+              if (texts && videoTextLib) {
+                void videoTextLib.renderVideoTextOverlay(texts, edits.textAspect ?? 9 / 16)
+                  .then((file) => { if (file) setVideoEdits((cur) => (cur && cur.texts === texts ? { ...cur, overlayUri: file.uri } : cur)); })
+                  .catch(() => undefined);
+              }
               setVideoDestruct(videoDestructDraft);
               const description = videoAltDraft.trim() || undefined;
               setPickedVideo((prev) => (prev ? { ...prev, description } : prev));

@@ -46,7 +46,9 @@ export interface SerializedUploadPayload {
   video: SerializedMedia | null;
   /** The part of the video the creator kept (seconds); cut by the server from the draft. */
   videoTrim?: { start: number; end: number };
-  videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number };
+  videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number; keep?: Array<[number, number]> };
+  /** A see-through PNG of the creator's words, laid over the whole video by the server. */
+  videoOverlayUri?: string;
   destruct?: number;
   audio: SerializedMedia | null;
   thumbnailUri: string | null;

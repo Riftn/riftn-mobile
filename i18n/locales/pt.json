@@ -1,5 +1,5 @@
 {
-  "dmVideo": {
+  "dmVideo": {"text": "Texto", "textPlaceholder": "Escreve aqui", "split": "Dividir", "pieceDelete": "Apagar", "pieceRestore": "Repor", "splitReset": "Juntar tudo", "splitHint": "Divide na linha amarela e toca numa parte para a apagar", "textBox": "Fundo", "textRemove": "Remover texto", "textClean": "Simples", "textBold": "Negrito", "textSerif": "Serif", "textMono": "Mono", "textSize": "Tamanho do texto", "textHint": "Adiciona palavras que ficam no vídeo todo. Arrasta para mover, belisca para o tamanho.", "textAdd": "Adicionar texto", 
     "cover": "Capa",
     "trim": "Cortar",
     "mirror": "Espelhar",

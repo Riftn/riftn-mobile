@@ -263,7 +263,7 @@
     "momentEnded": "انتهت تلك اللحظة",
     "momentOpenFailed": "تعذّر فتح تلك اللحظة"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "نص", "textPlaceholder": "اكتب هنا", "split": "تقسيم", "pieceDelete": "حذف", "pieceRestore": "إرجاع", "splitReset": "دمج الكل", "splitHint": "قسّم عند الخط الأصفر، ثم اضغط على جزء لحذفه", "textBox": "خلفية", "textRemove": "إزالة النص", "textClean": "بسيط", "textBold": "عريض", "textSerif": "سيريف", "textMono": "أحادي", "textSize": "حجم النص", "textHint": "أضف كلمات تبقى على الفيديو كله. اسحب للتحريك، واقرص لتغيير الحجم.", "textAdd": "إضافة نص", 
     "cover": "الغطاء",
     "trim": "قص",
     "mirror": "انعكاس",
