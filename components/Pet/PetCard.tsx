@@ -45,6 +45,11 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
                 : t(requests.key)}
             </Text>
           ) : null}
+          {(own || pet.chatFoodToday > 0) && pet.mood !== "egg" ? (
+            <Text testID="stream-pet-chat" className="text-white/45 text-[11px] mt-0.5">
+              {t("streamPet.chatToday", { done: formatCount(pet.chatFoodToday), cap: formatCount(pet.chatSnacksPerDay) })}
+            </Text>
+          ) : null}
         </View>
       </View>
       {nextStage ? (

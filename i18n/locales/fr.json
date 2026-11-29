@@ -18542,6 +18542,7 @@
       "howTitle": "Comment jouer",
       "how": "Lance le dé et un jeton tombe dans cette colonne. Remplis la rangée du bas pour la vider : tout ce qui est au-dessus descend d'une rangée et tu gagnes un bonus de ligne. Chaque ligne augmente aussi tes points par jeton. Si une colonne atteint le haut, la partie est finie."
     },
+    "streamwich": {"title": "StreamWich", "cardBlurb": "Gagnez une pièce par seconde de live. Boosts, skins, snacks pour votre animal, envois aux amis. Sans valeur.", "intro": "Streamez pour gagner des pièces, boostez, envoyez à vos amis.", "balanceLabel": "Vos pièces StreamWich", "rate": "{{n}} par minute en live · boost x{{m}}", "statusSignedOut": "Connectez-vous, puis lancez un live pour commencer à gagner.", "statusOffline": "Lancez un live sur Riftn pour gagner {{n}} pièces par minute.", "statusPaused": "Votre live est en pause. Les pièces reprennent quand il redémarre.", "statusWaiting": "En live, en attente d’un spectateur. Les pièces commencent dès que quelqu’un regarde.", "statusEarning": "En live : +{{n}} cette minute, versé dans {{s}} s", "thisStream": "Ce live : {{coins}} pièces · {{viewers}} spectateurs", "goLive": "Lancer un live", "grace": "Nouveau streamer : encore {{time}} pour gagner même sans spectateur.", "boostsTitle": "Boosts", "level": "Niv {{level}}", "boostEach": "+{{n}} % de pièces par niveau", "bought": "{{name}} acheté", "maxed": "Max", "onlyStreaming": "Les pièces ne viennent que des lives. Les boosts augmentent ce que rapporte chaque seconde.", "upgrade": {"mic": "Meilleur micro", "light": "Ring light", "cam": "Caméra 4K", "crew": "Équipe snacks", "studio": "Studio"}, "skinsTitle": "Skins", "skin": {"classic": "Classique", "paper": "Papier", "neon": "Néon", "synthwave": "Synthwave"}, "wearing": "Porté", "wear": "Porter", "cost": "{{n}} pièces", "skinBought": "Skin {{name}} acheté", "petTitle": "Nourrissez votre animal", "petToday": "{{done}} snacks sur {{cap}} aujourd’hui", "petButton": "Snack · {{n}}", "petFed": "{{pet}} a mangé un snack", "petNone": "Faites éclore un animal dans Live Studio, puis achetez-lui des snacks ici quand vous voulez.", "petHatch": "Ouvrir Live Studio", "sendTitle": "Envoyer des pièces", "toPlaceholder": "@pseudo", "amountPlaceholder": "Combien", "notePlaceholder": "Note (facultatif)", "sendButton": "Envoyer", "sendMissing": "Choisissez à qui envoyer et combien.", "sent": "{{coins}} pièces envoyées à {{name}}", "transferNotifications": "Notifications d’envoi", "fromLine": "De {{name}}", "toLine": "À {{name}}", "boardTitle": "Meilleurs streamers", "boardEmpty": "Personne n’a encore gagné. Lancez un live et soyez le premier.", "disclaimer": "Les pièces StreamWich sont juste pour le fun et n’ont aucune valeur. Ce n’est pas une cryptomonnaie, elles ne touchent jamais votre portefeuille et ne peuvent être ni achetées, ni vendues, ni encaissées. Elles ne viennent que des lives sur Riftn : une pièce par seconde quand quelqu’un regarde (les nouveaux streamers gagnent pendant leurs 10 premières heures de live même sans spectateur).", "chipEarning": "+{{n}} cette minute", "chipPaused": "En pause", "chipWaiting": "En attente d’un spectateur", "chipLabel": "StreamWich : {{coins}} pièces. {{line}}"},
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "Touchez pour miner, achetez des améliorations, envoyez des pièces à vos amis. Juste pour le fun, sans valeur.",
@@ -18757,6 +18758,8 @@
     "dailyHint": "Un quiz par jour. Ceux qui jouent à tes quiz plusieurs jours d’affilée font une série et gagnent des points bonus."
   },
   "streamPet": {
+    "chat": {"open": "{{pet}}, animal {{stage}}", "happy": "Content", "hungry": "Affamé", "asleep": "Endormi", "treat": "Donner une friandise", "treated": "{{pet}} a adoré la friandise", "treatedToday": "Friandise donnée aujourd’hui", "alreadyToday": "Vous avez déjà donné une friandise à {{pet}} aujourd’hui. Revenez demain.", "signIn": "Connectez-vous pour donner une friandise", "ownHint": "Vos messages ici le nourrissent : un snack par minute, jusqu’à 10 par jour. Les autres peuvent le toucher pour lui donner une friandise."},
+    "chatToday": "Snacks du chat aujourd’hui : {{done}} sur {{cap}}",
     "stage": {
       "egg": "Œuf",
       "baby": "Bébé",
@@ -18807,6 +18810,7 @@
       "failed": "Un problème est survenu. Réessaie."
     },
     "studio": {
+      "chat": "Chatter le nourrit aussi : chaque message envoyé dans le Chat public ou un groupe est un snack (un par minute, jusqu’à 10 par jour). Tout le monde peut le toucher à côté de votre nom dans le chat pour lui donner une friandise une fois par jour, et vous pouvez lui acheter des snacks avec des pièces StreamWich dans l’Arcade.",
       "title": "Animal du live",
       "intro": "Un petit animal qui mange pendant que tu diffuses : un en-cas toutes les 5 minutes en live. Il grandit en mangeant, s'endort après une journée sans nourriture et ne meurt jamais.",
       "name": "Nom",

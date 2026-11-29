@@ -4,6 +4,7 @@ import { useAppPrefs, useChatTextScale } from "../../hooks/useAppPrefs";
 import * as Haptics from "expo-haptics";
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
+import ChatPetBadge from "../Pet/ChatPetBadge";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, Pressable } from "react-native";
 import SmartImage from "../common/SmartImage";
@@ -284,6 +285,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
             {!!badgeImg && (
               <BadgeArtwork source={badgeImg} style={badgeStyle} contentFit="contain" />
             )}
+            {!isAssistant ? <ChatPetBadge address={message.senderAddress} size={Math.round(16 * textScale)} /> : null}
           </View>
           {message.isPinned && (
             <View className="flex-row items-center bg-white/10 rounded px-1.5 py-0.5 gap-0.5">

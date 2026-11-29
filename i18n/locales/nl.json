@@ -18789,6 +18789,7 @@
       "howTitle": "Zo speel je",
       "how": "Gooi de dobbelsteen en er valt een schijf in die kolom. Maak de onderste rij vol om hem weg te spelen: alles erboven zakt een rij en je krijgt een rijbonus. Elke rij verhoogt ook je punten per worp. Komt een kolom tot boven, dan is het spel voorbij."
     },
+    "streamwich": {"title": "StreamWich", "cardBlurb": "Verdien een munt voor elke seconde dat je streamt. Boosts, skins, snacks voor je huisdier, sturen naar vrienden. Geen waarde.", "intro": "Stream om munten te verdienen, boost en stuur naar vrienden.", "balanceLabel": "Je StreamWich-munten", "rate": "{{n}} per minuut live · x{{m}} boost", "statusSignedOut": "Log in en ga live om te beginnen met verdienen.", "statusOffline": "Ga live op Riftn om {{n}} munten per minuut te verdienen.", "statusPaused": "Je stream is gepauzeerd. Munten gaan verder als hij hervat.", "statusWaiting": "Live, wachten op een kijker. Munten beginnen zodra iemand kijkt.", "statusEarning": "Live: +{{n}} deze minuut, uitbetaald over {{s}} s", "thisStream": "Deze stream: {{coins}} munten · {{viewers}} kijken", "goLive": "Ga live", "grace": "Nieuwe streamer: nog {{time}} verdienen, ook als niemand kijkt.", "boostsTitle": "Boosts", "level": "Lv {{level}}", "boostEach": "+{{n}}% munten per level", "bought": "{{name}} gekocht", "maxed": "Max", "onlyStreaming": "Munten komen alleen van streamen. Boosts verhogen wat elke live seconde oplevert.", "upgrade": {"mic": "Betere microfoon", "light": "Ringlamp", "cam": "4K-camera", "crew": "Snackcrew", "studio": "Studio"}, "skinsTitle": "Skins", "skin": {"classic": "Klassiek", "paper": "Papier", "neon": "Neon", "synthwave": "Synthwave"}, "wearing": "Aan", "wear": "Gebruiken", "cost": "{{n}} munten", "skinBought": "Skin {{name}} gekocht", "petTitle": "Voer je huisdier", "petToday": "{{done}} van {{cap}} snacks vandaag", "petButton": "Snack · {{n}}", "petFed": "{{pet}} at een snack", "petNone": "Laat een streamhuisdier uitkomen in Live Studio en koop hier wanneer je wilt snacks.", "petHatch": "Live Studio openen", "sendTitle": "Munten sturen", "toPlaceholder": "@gebruikersnaam", "amountPlaceholder": "Hoeveel", "notePlaceholder": "Notitie (optioneel)", "sendButton": "Sturen", "sendMissing": "Kies naar wie en hoeveel.", "sent": "{{coins}} munten gestuurd naar {{name}}", "transferNotifications": "Meldingen voor overboekingen", "fromLine": "Van {{name}}", "toLine": "Aan {{name}}", "boardTitle": "Topstreamers", "boardEmpty": "Nog niemand heeft verdiend. Ga live en wees de eerste.", "disclaimer": "StreamWich-munten zijn gewoon voor de lol en hebben geen waarde. Het is geen cryptomunt, ze raken je wallet nooit en je kunt ze niet kopen, verkopen of uitbetalen. Ze komen alleen van streamen op Riftn: een munt per seconde zolang iemand kijkt (nieuwe streamers verdienen in hun eerste 10 uur live ook zonder kijkers).", "chipEarning": "+{{n}} deze minuut", "chipPaused": "Gepauzeerd", "chipWaiting": "Wachten op een kijker", "chipLabel": "StreamWich: {{coins}} munten. {{line}}"},
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "Tik om te minen, koop upgrades en stuur munten naar vrienden. Gewoon voor de lol, zonder waarde.",
@@ -19004,6 +19005,8 @@
     "dailyHint": "Eén quiz per dag. Wie je quizzen dagen achter elkaar speelt, bouwt een reeks op en verdient bonuspunten."
   },
   "streamPet": {
+    "chat": {"open": "{{pet}}, huisdier {{stage}}", "happy": "Blij", "hungry": "Hongerig", "asleep": "Slaapt", "treat": "Geef een traktatie", "treated": "{{pet}} vond de traktatie heerlijk", "treatedToday": "Traktatie vandaag gegeven", "alreadyToday": "Je gaf {{pet}} vandaag al een traktatie. Kom morgen terug.", "signIn": "Log in om een traktatie te geven", "ownHint": "Je berichten hier voeren het: één snack per minuut, tot 10 per dag. Anderen kunnen erop tikken om het een traktatie te geven."},
+    "chatToday": "Chatsnacks vandaag: {{done}} van {{cap}}",
     "stage": {
       "egg": "Ei",
       "baby": "Baby",
@@ -19054,6 +19057,7 @@
       "failed": "Er ging iets mis. Probeer het opnieuw."
     },
     "studio": {
+      "chat": "Chatten voert het ook: elk bericht dat je in de Openbare chat of een groep stuurt is een snack (één per minuut, tot 10 per dag). Iedereen kan erop tikken naast je naam in de chat om het één keer per dag een traktatie te geven, en je kunt snacks kopen met StreamWich-munten in de Arcade.",
       "title": "Streamhuisdier",
       "intro": "Een klein huisdier dat eet terwijl je streamt: één snack per 5 minuten live. Het groeit door te eten, valt in slaap na een dag zonder eten en gaat nooit dood.",
       "name": "Naam",
