@@ -173,10 +173,6 @@ function rebuildFormData(
         fd.append("trimEnd", String(payload.videoTrim.end));
       }
       if (payload.videoEdits) fd.append("videoEdits", JSON.stringify(payload.videoEdits));
-      if (payload.videoOverlayUri) {
-        // @ts-ignore RN FormData file shape
-        fd.append("videoOverlay", { uri: payload.videoOverlayUri, name: "video-text.png", type: "image/png" } as any);
-      }
     } else if (payload.video) {
       // @ts-ignore RN FormData file shape
       fd.append("files", {
@@ -192,6 +188,12 @@ function rebuildFormData(
         name: "thumbnail.jpg",
         type: "image/jpeg",
       } as any);
+    }
+    // After the thumbnail: a server that does not know the text layer yet
+    // keeps reading the thumbnail where it always has.
+    if (draftVideoId && payload.videoOverlayUri) {
+      // @ts-ignore RN FormData file shape
+      fd.append("videoOverlay", { uri: payload.videoOverlayUri, name: "video-text.png", type: "image/png" } as any);
     }
   } else if (payload.postType === "feed-audio") {
     if (payload.audio) {
