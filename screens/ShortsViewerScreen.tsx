@@ -2999,6 +2999,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
           // As on a feed post: send this short straight into a conversation.
           onSendToDm={viewerSignedIn && isPublicShort ? () => setShowShareToDm(true) : undefined}
           embedTokenId={isPublicShort ? tokenId : undefined}
+          shareUrl={tokenId != null ? ShareLinks.post((typeof (item as any)?.articleSlug === "string" && (item as any).articleSlug) || String(tokenId)) : undefined}
         />
       )}
 
