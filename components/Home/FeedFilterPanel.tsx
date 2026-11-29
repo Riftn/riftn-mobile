@@ -399,6 +399,9 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
       {/* System Light: the pale frost alone let dark feed tiles show through
           behind the labels. Paper under it, the frost on top. */}
       {!embedded && isLight ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: LIGHT_PAGE_FILL, borderRadius: navOverlap != null ? 12 : 15, opacity: 0.94 }]} /> : null}
+      {/* Dark themes: the glass alone let feed text and pictures show through
+          the labels. A near-solid dark sheet under the glass keeps them readable. */}
+      {!embedded && !isLight ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "hsla(240,6%,6%,0.93)", borderRadius: navOverlap != null ? 12 : 15 }]} /> : null}
       {!embedded && <ChromeSurface radius={navOverlap != null ? 12 : 15} />}
       <ScrollView
         showsVerticalScrollIndicator={false}

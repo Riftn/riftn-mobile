@@ -12,7 +12,7 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } 
 import { AppState, Animated, Easing, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
-import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import SmartImage from "../common/SmartImage";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -36,6 +36,41 @@ function useSongInk() {
   return isLight
     ? { ink: "hsla(240,8%,4%,1)", ink2: "hsla(240,8%,4%,0.62)", field: "hsla(0,0%,0%,0.05)", hairline: "hsla(0,0%,0%,0.08)", square: "hsla(0,0%,0%,0.06)", activeBg: "hsla(240,8%,7%,1)", activeInk: "hsla(0,0%,100%,1)" }
     : { ink: "#fff", ink2: "hsla(240, 5%, 65%, 1)", field: "hsla(240, 5%, 96%, 0.08)", hairline: "hsla(0, 0%, 100%, 0.10)", square: "hsla(240, 5%, 96%, 0.10)", activeBg: kit.activeBg, activeInk: kit.activeInk };
+}
+
+/**
+ * The song's player, owned by this row.
+ *
+ * expo-audio's useAudioPlayer keeps its player in a memo and releases it in
+ * an effect cleanup. Profile tabs keep the header mounted while hidden, which
+ * runs that cleanup but keeps the memo, so on coming back the row read a
+ * released player (useAudioPlayerStatus) and the whole profile tab crashed.
+ * Here the player lives in state: made when the row shows, released when it
+ * hides, and every read of it is guarded.
+ */
+function useSongPlayer(url: string) {
+  const [player, setPlayer] = useState<AudioPlayer | null>(null);
+  const [status, setStatus] = useState<{ currentTime: number; didJustFinish: boolean }>({ currentTime: 0, didJustFinish: false });
+  useEffect(() => {
+    let p: AudioPlayer | null = null;
+    let sub: { remove: () => void } | null = null;
+    try {
+      p = createAudioPlayer({ uri: url }, { updateInterval: 250 });
+      sub = p.addListener("playbackStatusUpdate", (s) => {
+        setStatus((prev) => (prev.currentTime === (s.currentTime || 0) && prev.didJustFinish === !!s.didJustFinish
+          ? prev
+          : { currentTime: s.currentTime || 0, didJustFinish: !!s.didJustFinish }));
+      });
+    } catch { p = null; }
+    setPlayer(p);
+    return () => {
+      try { sub?.remove(); } catch { /* released */ }
+      try { p?.pause(); } catch { /* released */ }
+      try { p?.release(); } catch { /* released */ }
+      setPlayer(null);
+    };
+  }, [url]);
+  return { player, status };
 }
 
 export default function ProfileSongRow({ customs, isOwn }: { customs?: Record<string, unknown> | null; isOwn?: boolean }) {
@@ -68,8 +103,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
   const { t } = useTranslation();
   const c = useSongInk();
   const navigation = useContext(NavigationContext);
-  const player = useAudioPlayer({ uri: song.url }, { updateInterval: 250 });
-  const status = useAudioPlayerStatus(player);
+  const { player, status } = useSongPlayer(song.url);
   const [playing, setPlaying] = useState(false);
   const auto = useRef(false);
   const startedAt = useRef(0);
@@ -87,7 +121,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
 
   const pause = useCallback((byPerson: boolean) => {
     stopFade();
-    try { player.pause(); player.volume = 1; } catch { /* released */ }
+    try { player?.pause(); if (player) player.volume = 1; } catch { /* released */ }
     if (byPerson && auto.current) setProfileSongAutoplayAllowed(false);
     auto.current = false;
     releaseAudioFocus(onFocusLost);
@@ -104,6 +138,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
     startedAt.current = Date.now();
     auto.current = byItself;
     stopFade();
+    if (!player) return;
     try {
       const at = player.currentTime || 0;
       if (at < song.start || at >= song.end - 0.25) void player.seekTo(song.start);
@@ -145,7 +180,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
       offBlur?.();
       stopFade();
       releaseAudioFocus(onFocusLost);
-      try { player.pause(); } catch { /* released */ }
+      try { player?.pause(); } catch { /* released */ }
     };
   }, [navigation, player, onFocusLost]);
 
@@ -159,12 +194,12 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
     Animated.timing(progress, { toValue: k, duration: 250, easing: Easing.linear, useNativeDriver: false }).start();
     const left = song.end - at;
     if (left < FADE_OUT_S && left > 0 && !fade.current) {
-      try { player.volume = Math.max(0, left / FADE_OUT_S); } catch { /* released */ }
+      try { if (player) player.volume = Math.max(0, left / FADE_OUT_S); } catch { /* released */ }
     }
     if (at >= song.end || status.didJustFinish) {
       pause(false);
       progress.setValue(0);
-      try { void player.seekTo(song.start); } catch { /* released */ }
+      try { void player?.seekTo(song.start); } catch { /* released */ }
     }
   }, [status.currentTime, status.didJustFinish, playing, song.start, song.end, player, pause, progress]);
 

@@ -486,7 +486,12 @@ fillMissingPluralForms(i18n, 'en');
     const saved = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
     const preferred = normalizeLanguageCode(saved || detectLanguage());
     const target = SUPPORTED_LANGUAGES.some(({ code }) => code === preferred) ? preferred : 'en';
-    if (target !== 'en') await restorePack(target, 'core');
+    // No saved copy of the pack (first launch, cleared storage, or an update
+    // that moved packs): wait a moment for the download, so the first screen
+    // opens in the reader's language instead of English then switching.
+    if (target !== 'en' && !(await restorePack(target, 'core'))) {
+      await Promise.race([loadPack(target, 'core').catch(() => false), new Promise((r) => setTimeout(r, 2500))]);
+    }
     if (languageSettled) return; // An explicit choice made during startup wins.
     await i18n.changeLanguage(target);
     // No reload here: at boot that could loop. The next launch picks it up,
