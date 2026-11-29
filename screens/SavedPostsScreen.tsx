@@ -2,7 +2,7 @@ import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { GetNFTsResult } from "../services/nft.service";
 import { useTranslation } from "react-i18next";
 import {
@@ -20,8 +20,19 @@ import {
   Platform,
   BackHandler,
   ScrollView,
+  I18nManager,
+  useWindowDimensions,
+  type GestureResponderEvent,
 } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useRoute, type RouteProp } from "@react-navigation/native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { runOnJS, useSharedValue } from "react-native-reanimated";
+import { SwipeBackPan } from "../hooks/useSwipeBack";
+import { pageSwipeAllowed, SWIPE_BACK_EDGE } from "../libs/swipe-back";
+import { clearWatchHistory } from "../services/user.service";
+import type { AppStackParamList } from "../navigation/types";
+import type { ScreenNames } from "../navigation/ScreenNames";
+import type { IconName } from "../components/ui/Icon";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import ScreenHeader from "../components/ScreenHeader";
@@ -47,7 +58,23 @@ import {
 } from "../theme/minimal";
 
 import { formatCount } from '../libs/format-count';
-type ActiveTab = "all" | "folders";
+
+// One screen for everything you keep: the bar's Bookmarks, the menu and
+// Settings > Saved posts all land here (they used to open two different
+// screens). Same tabs as web's Bookmarks page plus the app's own extras.
+export type LibraryTab = "myPosts" | "liked" | "saved" | "folders" | "unlocked" | "watched";
+
+const LIBRARY_TABS: { key: LibraryTab; labelKey: string; icon: IconName }[] = [
+  { key: "saved", labelKey: "savedPosts.allSaved", icon: "Bookmark" },
+  { key: "folders", labelKey: "savedPosts.collections", icon: "Folder" },
+  { key: "liked", labelKey: "bookmarks.liked", icon: "Heart" },
+  { key: "myPosts", labelKey: "library.myPosts", icon: "LayoutGrid" },
+  { key: "unlocked", labelKey: "library.unlocked", icon: "LockOpen" },
+  { key: "watched", labelKey: "bookmarks.history", icon: "History" },
+];
+
+const SWIPE_DISTANCE = 50;
+const SWIPE_RATIO = 1.5;
 
 // Web's bookmark filters (BookmarksPage): search plus Recent / Images /
 // Videos / Text, applied to what has loaded, as web does.
@@ -85,7 +112,9 @@ const SavedPostsScreen: React.FC = () => {
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>("all");
+  const route = useRoute<RouteProp<AppStackParamList, ScreenNames.MyLibrary>>();
+  const [activeTab, setActiveTab] = useState<LibraryTab>(route?.params?.initialTab ?? "saved");
+  const [historyKey, setHistoryKey] = useState(0);
   const [savedKind, setSavedKind] = useState<SavedKind>("all");
   const [savedSearch, setSavedSearch] = useState("");
   const savedFilter = useMemo(() => {
@@ -162,6 +191,88 @@ const SavedPostsScreen: React.FC = () => {
       return () => sub.remove();
     }, [selectedFolder])
   );
+
+  // Arriving again while the screen is still mounted (React Navigation reuses
+  // it) moves to the requested tab. Keyed on the params object, so a repeat
+  // tap still lands after the reader switched tabs by hand.
+  const routeParams = route?.params;
+  useEffect(() => {
+    if (routeParams?.initialTab) {
+      setSelectedFolder(null);
+      setActiveTab(routeParams.initialTab);
+    }
+  }, [routeParams]);
+
+  const handleClearHistory = useCallback(() => {
+    Alert.alert(
+      t("library.clearHistoryTitle"),
+      t("library.clearHistoryBody"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("library.clear"),
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await clearWatchHistory();
+              setHistoryKey((k) => k + 1);
+            } catch {
+              Alert.alert(t("toasts.error"), t("library.clearFailed"));
+            }
+          },
+        },
+      ],
+    );
+  }, [t]);
+
+  // Swipe sideways on the list to step between tabs.
+  const backPan = useContext(SwipeBackPan);
+  const { width } = useWindowDimensions();
+  const listSurface = useRef<View>(null);
+  const swipeAllowed = useSharedValue(false);
+  const swipeStart = useSharedValue({ x: 0, y: 0, decided: false });
+  const stepTab = useCallback((step: number) => {
+    setActiveTab((current) => LIBRARY_TABS[LIBRARY_TABS.findIndex((tab) => tab.key === current) + step]?.key ?? current);
+  }, []);
+  const markSwipeTarget = useCallback((event: GestureResponderEvent) => {
+    swipeAllowed.value = pageSwipeAllowed(event.target, listSurface.current);
+  }, [swipeAllowed]);
+  const rtl = I18nManager.isRTL;
+  const tabSwipe = useMemo(() => {
+    const pan = Gesture.Pan()
+      .enabled(allow)
+      .manualActivation(true)
+      .maxPointers(1)
+      .onTouchesDown((event, state) => {
+        const touch = event.allTouches[0];
+        if (!touch || event.numberOfTouches !== 1 ||
+            (rtl ? width - touch.absoluteX : touch.absoluteX) <= SWIPE_BACK_EDGE) {
+          state.fail();
+          return;
+        }
+        swipeStart.value = { x: touch.absoluteX, y: touch.absoluteY, decided: false };
+      })
+      .onTouchesMove((event, state) => {
+        const touch = event.allTouches[0];
+        if (!touch || event.numberOfTouches !== 1) { state.fail(); return; }
+        const origin = swipeStart.value;
+        if (origin.decided) return;
+        const dx = Math.abs(touch.absoluteX - origin.x);
+        const dy = Math.abs(touch.absoluteY - origin.y);
+        if (Math.max(dx, dy) < 14) return;
+        swipeStart.value = { ...origin, decided: true };
+        if (swipeAllowed.value && dx >= dy * SWIPE_RATIO) state.activate();
+        else state.fail();
+      })
+      .onEnd((event, success) => {
+        const { translationX: dx, translationY: dy } = event;
+        if (!success || Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy) * SWIPE_RATIO) return;
+        runOnJS(stepTab)((rtl ? dx > 0 : dx < 0) ? 1 : -1);
+      });
+    // Inside the content, decide the tab swipe before the screen-wide back pan.
+    if (backPan) pan.blocksExternalGesture(backPan);
+    return pan;
+  }, [allow, backPan, rtl, stepTab, swipeAllowed, swipeStart, width]);
 
   const handleCreateFolder = async () => {
     if (!folderName.trim() || submitting) return;
@@ -449,21 +560,38 @@ const SavedPostsScreen: React.FC = () => {
 
   return (
     <View className="flex-1 bg-theme-neutrals-900">
-      <ScreenHeader icon="bookmarks" title={t("screens.savedPosts")} canGoBack
+      <ScreenHeader
+        icon="bookmarks"
+        title={t("nav.bookmarks")}
+        rightContent={
+          activeTab === "watched" ? (
+            <Pressable
+              onPress={handleClearHistory}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("library.clearHistoryTitle")}
+              className="bg-theme-neutrals-800"
+              style={styles.headerBtn}
+            >
+              <Icon name="Trash2" size={18} color="#F4F4F5" />
+            </Pressable>
+          ) : undefined
+        }
         tabs={
           <PageTabs
             value={activeTab}
             onChange={setActiveTab}
-            tabs={[
-              { id: "all", label: t("savedPosts.allSaved") },
-              { id: "folders", label: t("savedPosts.collections") },
-            ]}
+            tabs={LIBRARY_TABS.map((tab) => ({
+              id: tab.key,
+              label: t(tab.labelKey),
+              icon: (ink: string) => <Icon name={tab.icon} size={14} color={ink} />,
+            }))}
             style={{ paddingBottom: 10 }}
           />
         }
       />
 
-      {activeTab === "all" ? (
+      {activeTab === "saved" ? (
         <View style={{ flex: 1 }}>
           <View style={[styles.savedSearchWrap, searchMaterial.surface]}>
             <Icon name="Search" size={15} color="#808089" />
@@ -508,20 +636,35 @@ const SavedPostsScreen: React.FC = () => {
               </Pressable>
             ))}
           </ScrollView>
-          <PostsInfiniteList
-            variant="saved"
-            bottomPadding={80}
-            filter={savedFilter}
-            sort={savedKind === "recent" ? byNewest : undefined}
-            filteredEmptyMessage={
-              savedSearch.trim()
-                ? t("bookmarks.noMatchSearch", { query: savedSearch.trim() })
-                : t("bookmarks.noMatchingBookmarks")
-            }
-          />
+          <GestureDetector gesture={tabSwipe}>
+            <View ref={listSurface} collapsable={false} style={styles.list} onTouchStart={markSwipeTarget}>
+              <PostsInfiniteList
+                variant="saved"
+                bottomPadding={80}
+                filter={savedFilter}
+                sort={savedKind === "recent" ? byNewest : undefined}
+                filteredEmptyMessage={
+                  savedSearch.trim()
+                    ? t("bookmarks.noMatchSearch", { query: savedSearch.trim() })
+                    : t("bookmarks.noMatchingBookmarks")
+                }
+              />
+            </View>
+          </GestureDetector>
         </View>
+      ) : activeTab !== "folders" ? (
+        <GestureDetector gesture={tabSwipe}>
+          <View ref={listSurface} collapsable={false} style={styles.list} onTouchStart={markSwipeTarget}>
+            <PostsInfiniteList
+              key={activeTab === "watched" ? `watched-${historyKey}` : activeTab}
+              variant={activeTab}
+              bottomPadding={80}
+            />
+          </View>
+        </GestureDetector>
       ) : (
-        <View style={{ flex: 1 }}>
+        <GestureDetector gesture={tabSwipe}>
+        <View ref={listSurface} collapsable={false} style={{ flex: 1 }} onTouchStart={markSwipeTarget}>
           {loadingFolders ? (
             <View style={styles.centerSpinner}>
               <DeHubLoader size={56} />
@@ -567,6 +710,7 @@ const SavedPostsScreen: React.FC = () => {
           )}
           <DeHubRefreshMark refreshing={refreshingFolders} />
         </View>
+        </GestureDetector>
       )}
 
       {/* Options Menu Modal for Folder Card */}
@@ -758,6 +902,14 @@ const SavedPostsScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  list: { flex: 1 },
+  headerBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   savedSearchWrap: {
     flexDirection: "row",
     alignItems: "center",

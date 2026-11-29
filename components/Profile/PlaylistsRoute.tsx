@@ -324,7 +324,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
             <Pressable
               onPress={() => {
                 onBeforeNavigate?.();
-                navigation.navigate(ScreenNames.SavedPosts);
+                navigation.navigate(ScreenNames.MyLibrary, { initialTab: "folders" });
               }}
               hitSlop={8}
               style={styles.retryBtn}
