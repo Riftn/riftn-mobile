@@ -26,6 +26,7 @@ import Slider from "@react-native-community/slider";
 import { Image } from "expo-image";
 import { apiClient } from "../../libs/api.client";
 import { outsideImage } from "../../libs/outside-image";
+import PartRange, { PART_MIN, fitPart } from "./PartRange";
 import { clock, playableSoundUrl, soundWindow, soundWindowCorrection, suggestedSoundStart, withSoundWindow, SOUND_SOURCE_NAMES } from "../../libs/soundWindow";
 import { useAudioPlayer } from "expo-audio";
 import { getUnifiedFeed, type UnifiedFeedItem } from "../../services/feed.unified.service";
@@ -51,6 +52,11 @@ interface Props {
    * see-through card) let the editor and its video show through.
    */
   opaque?: boolean;
+  /**
+   * Profile song: pick any part with a start and an end handle (5 to 60 s)
+   * instead of a set length.
+   */
+  freePart?: boolean;
   /** Open straight on this song's part step (screenshot harness). */
   initialPicked?: SoundCandidate;
   initialLibrary?: Library;
@@ -156,7 +162,7 @@ async function fetchRiftn(q: string, page: number) {
   return { items: (res.result || []).map(toRiftnCandidate), next: res.pagination?.hasMore ? page + 1 : undefined };
 }
 
-const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, currentSound, clipSeconds, initialPicked, initialLibrary, opaque, profileSongUploadWallet }) => {
+const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, currentSound, clipSeconds, initialPicked, initialLibrary, opaque, profileSongUploadWallet, freePart = false }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const glassPanel = useDrawerGlass() && !opaque;
@@ -176,6 +182,8 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   const [picked, setPicked] = useState<PickedSound | null>(initialPicked ?? null);
   const [start, setStart] = useState(initialPicked ? 42 : 0);
   const [length, setLength] = useState<number>(30);
+  /** Where a free part ends (profile song); fitted to the song when drawn. */
+  const [freeEnd, setFreeEnd] = useState(initialPicked ? 59 : 30);
   const pendingUpload = useRef<AbortController | null>(null);
   const [readingFile, setReadingFile] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -338,10 +346,13 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   // The part's length: the video's, or a chosen length for photos.
   const fixedLength = clipSeconds && clipSeconds > 0 ? Math.max(3, Math.round(clipSeconds)) : undefined;
   const duration = picked?.duration && picked.duration > 0 ? picked.duration : undefined;
-  const partLength = Math.min(fixedLength ?? length, duration ?? Infinity);
-  const wholeSong = !duration || duration <= partLength + 0.5;
+  // Profile song: any part from 5 to 60 s, picked with two handles.
+  const freeRange = freePart && !fixedLength && !!duration && duration >= PART_MIN + 0.5;
+  const free = freeRange ? fitPart(start, freeEnd, duration!) : null;
+  const partLength = free ? free.end - free.start : Math.min(fixedLength ?? length, duration ?? Infinity);
+  const wholeSong = free ? false : !duration || duration <= partLength + 0.5;
   const maxStart = duration && !wholeSong ? Math.max(0, duration - partLength) : 0;
-  const clampedStart = Math.min(start, maxStart);
+  const clampedStart = free ? free.start : Math.min(start, maxStart);
 
   const partUrl = useCallback((track: SoundCandidate) => withSoundWindow(
     track.url,
@@ -354,7 +365,10 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
     const same = currentSound && playableSoundUrl(currentSound.url) === track.url;
     // A new song opens on its likely chorus; re-opening the current one keeps its part.
     const fresh = suggestedSoundStart(track.duration, fixedLength ?? length);
-    setStart(same ? soundWindow(currentSound!.url)?.start ?? 0 : fresh);
+    const kept = same ? soundWindow(currentSound!.url) : null;
+    const from = same ? kept?.start ?? 0 : fresh;
+    setStart(from);
+    setFreeEnd(kept?.end ?? from + 30);
     setPicked(track);
   }, [currentSound, stopPreview, fixedLength, length]);
 
@@ -583,6 +597,18 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
               </TouchableOpacity>
             </View>
 
+            {free ? (
+              <View style={styles.waveBox}>
+                <PartRange
+                  seed={picked.key}
+                  duration={duration!}
+                  start={free.start}
+                  end={free.end}
+                  onChange={(s, e) => { setStart(s); setFreeEnd(e); }}
+                />
+              </View>
+            ) : (
+            <>
             {/* The song as a wave; the lit stretch is the part the post plays. */}
             <View style={styles.waveBox}>
               <View style={styles.waveRow}>
@@ -629,6 +655,8 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
                   </TouchableOpacity>
                 ))}
               </View>
+            )}
+            </>
             )}
 
             <TouchableOpacity style={styles.useBtn} onPress={confirm} disabled={uploading} activeOpacity={0.85} accessibilityRole="button" accessibilityState={{ busy: uploading, disabled: uploading }}>
