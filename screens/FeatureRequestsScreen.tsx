@@ -353,6 +353,30 @@ const FeatureCard: React.FC<{
   // A saved request may also include the optional Device & OS line.
   const editDescriptionLimit = Math.max(DESC_MAX, feature.description.length);
   const [editCategory, setEditCategory] = useState<FeatureCategory>(feature.category);
+  // Photos and videos while editing: the saved ones still kept, plus new picks.
+  const [editKeepUrls, setEditKeepUrls] = useState<string[]>([]);
+  const [editNewFiles, setEditNewFiles] = useState<FeatureAttachment[]>([]);
+  const editMediaCount = editKeepUrls.length + editNewFiles.length;
+  const pickEditMedia = useCallback(async () => {
+    if (editMediaCount >= MAX_FEATURE_ATTACHMENTS) return;
+    await runWithPermissions(["photos"], async () => {
+      const pick = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images", "videos"], quality: 0.85,
+        allowsMultipleSelection: true, selectionLimit: MAX_FEATURE_ATTACHMENTS - editMediaCount,
+      });
+      if (pick.canceled) return;
+      const assets = pick.assets ?? [];
+      const accepted: FeatureAttachment[] = [];
+      for (const asset of assets) {
+        if (!asset.uri) continue;
+        const size = typeof asset.fileSize === "number" ? asset.fileSize : await localFileSize(asset.uri);
+        if (size !== null && size > MAX_FEATURE_ATTACHMENT_BYTES) continue;
+        accepted.push({ uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName });
+      }
+      if (accepted.length < assets.length) toastWarning(t("features.attachmentTooLarge", "Each file must be under 200MB"));
+      setEditNewFiles(prev => [...prev, ...accepted].slice(0, Math.max(0, MAX_FEATURE_ATTACHMENTS - editKeepUrls.length)));
+    });
+  }, [editMediaCount, editKeepUrls.length, t]);
 
   // Same auto-translate as posts: a request in another language reads in the
   // reader's own, with the usual "Translated from ... / Show original" line.
@@ -438,6 +462,8 @@ const FeatureCard: React.FC<{
           setEditTitle(feature.title);
           setEditDescription(feature.description);
           setEditCategory(feature.category);
+          setEditKeepUrls(featureAttachments(feature));
+          setEditNewFiles([]);
           setEditing(true);
         },
       },
@@ -575,6 +601,32 @@ const FeatureCard: React.FC<{
               })}
             </View>
           </View>
+          <View>
+            {editMediaCount > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.promptPreviews}>
+              {[...editKeepUrls.map(url => ({ uri: url, video: isVideoAttachment(url), kept: true })),
+                ...editNewFiles.map(file => ({ uri: file.uri, video: !!file.mimeType?.startsWith("video/"), kept: false }))].map((item, index) =>
+                <View key={`${item.uri}-${index}`} style={styles.promptAttachment}>
+                  <ThemePanel style={styles.promptThumbnail}>
+                    {item.video
+                      ? <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}><Icon name="Video" size={22} color="#A1A1AA" /></View>
+                      : <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="cover" />}
+                    <Pressable className="dark-surface" style={styles.pickRemove} disabled={editMutation.isPending} hitSlop={8}
+                      onPress={() => item.kept
+                        ? setEditKeepUrls(prev => prev.filter(u => u !== item.uri))
+                        : setEditNewFiles(prev => prev.filter(f => f.uri !== item.uri))}
+                      accessibilityRole="button" accessibilityLabel={t("features.removePromptAttachment", "Remove {{name}}", { name: String(index + 1) })}>
+                      <View style={styles.pickChip}><Icon name="X" size={13} color="#FFFFFF" strokeWidth={2.4} /></View>
+                    </Pressable>
+                  </ThemePanel>
+                </View>)}
+            </ScrollView>}
+            <Pressable onPress={pickEditMedia} disabled={editMutation.isPending || editMediaCount >= MAX_FEATURE_ATTACHMENTS}
+              accessibilityRole="button" testID="request-edit-attach"
+              style={[styles.promptAttach, (editMutation.isPending || editMediaCount >= MAX_FEATURE_ATTACHMENTS) && styles.disabled]}>
+              <Icon name="ImagePlus" size={16} color="#A1A1AA" />
+              <Text style={styles.promptAttachText}>{t("features.promptAttach", "Attach images")}</Text>
+            </Pressable>
+          </View>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <PrimaryButton
               size="sm"
@@ -586,6 +638,8 @@ const FeatureCard: React.FC<{
                     title: editTitle,
                     description: editDescription,
                     category: editCategory,
+                    keepUrls: editKeepUrls,
+                    newFiles: editNewFiles,
                   },
                   { onSuccess: () => setEditing(false) },
                 )

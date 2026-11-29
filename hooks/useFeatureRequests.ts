@@ -849,18 +849,38 @@ export function useEditFeatureRequest() {
       title,
       description,
       category,
+      keepUrls,
+      newFiles,
     }: {
       id: string;
       title: string;
       description: string;
       category: FeatureCategory;
+      /** The attachments to keep, in order. Leave out to keep them untouched. */
+      keepUrls?: string[];
+      /** New photos or videos added while editing. */
+      newFiles?: FeatureAttachment[];
     }) => {
       if (!wallet) throw new Error("Not authenticated");
       const addr = wallet.toLowerCase();
+      const patch: { title: string; description: string; category: FeatureCategory; image_url?: string | null; image_urls?: string[] | null } = {
+        title: title.trim(), description: description.trim(), category,
+      };
+      if (keepUrls || newFiles?.length) {
+        const room = Math.max(0, MAX_FEATURE_ATTACHMENTS - (keepUrls?.length ?? 0));
+        const added: string[] = [];
+        // Sequential, as on submit: see the filename note in uploadFeatureMedia.
+        for (const [index, file] of (newFiles ?? []).slice(0, room).entries()) {
+          added.push(await uploadFeatureMedia(file, addr, index));
+        }
+        const urls = [...(keepUrls ?? []), ...added].slice(0, MAX_FEATURE_ATTACHMENTS);
+        patch.image_url = urls[0] ?? null;
+        patch.image_urls = urls.length ? urls : null;
+      }
       const { data, error } = await withWalletHeader(
         supabase
           .from("feature_requests")
-          .update({ title: title.trim(), description: description.trim(), category })
+          .update(patch as never)
           .eq("id", id)
           .select()
           .single(),
