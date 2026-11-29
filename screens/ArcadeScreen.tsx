@@ -38,6 +38,8 @@ const GameCard = ({
   playOnlineLabel,
   onSlow,
   slowLabel,
+  onPick,
+  pickLabel,
 }: {
   game: ArcadeGame;
   onPress: (slug: string) => void;
@@ -46,6 +48,9 @@ const GameCard = ({
   /** Correspondence play of the same game: days per move against a friend. */
   onSlow?: () => void;
   slowLabel?: string;
+  /** Pick-your-move chess against the computer. */
+  onPick?: () => void;
+  pickLabel?: string;
 }) => {
   const { theme } = useAppTheme();
   const glass = theme === 'glass';
@@ -102,6 +107,18 @@ const GameCard = ({
           <View style={styles.onlineButton}>
             <Icon name="Hourglass" size={13} color="#FFFFFF" />
             <Text style={styles.onlineLabel}>{slowLabel}</Text>
+          </View>
+        </Pressable>
+      ) : null}
+      {onPick ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onPick}
+          style={({ pressed }) => [pressed && styles.cardPressed]}
+        >
+          <View style={styles.onlineButton}>
+            <Icon name="Target" size={13} color="#FFFFFF" />
+            <Text style={styles.onlineLabel}>{pickLabel}</Text>
           </View>
         </Pressable>
       ) : null}
@@ -172,6 +189,10 @@ const ArcadeScreen = () => {
   );
   const openSlowChess = useCallback(
     () => navigation.navigate(ScreenNames.CorrespondenceChess),
+    [navigation],
+  );
+  const openPickChess = useCallback(
+    () => navigation.navigate(ScreenNames.CorrespondenceChess, { play: 'computer' }),
     [navigation],
   );
   const openChessOnline = useCallback(
@@ -274,6 +295,8 @@ const ArcadeScreen = () => {
                           playOnlineLabel={t("arcade.chessOnline.playOnline")}
                           onSlow={game.slug === "kings-gambit" ? openSlowChess : undefined}
                           slowLabel={t("games.chess.slowButton")}
+                          onPick={game.slug === "kings-gambit" ? openPickChess : undefined}
+                          pickLabel={t("games.chess.pickButton")}
                         />
                       ) : (
                         <Pressable

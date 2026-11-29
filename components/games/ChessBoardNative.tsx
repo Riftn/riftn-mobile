@@ -6,6 +6,7 @@
  */
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Line, Polygon } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { fenBoard } from '../../services/games.service';
 
@@ -27,6 +28,7 @@ export default function ChessBoardNative({
   checkSquare,
   disabled,
   size,
+  preview,
   onMove,
 }: {
   fen: string;
@@ -36,6 +38,8 @@ export default function ChessBoardNative({
   checkSquare?: string | null;
   disabled?: boolean;
   size: number;
+  /** A move to show with an arrow before it is played (pick your move). */
+  preview?: { from: string; to: string } | null;
   onMove: (move: BoardMove) => void;
 }) {
   const { t } = useTranslation();
@@ -63,6 +67,30 @@ export default function ChessBoardNative({
   };
 
   const whiteToMove = fen.split(' ')[1] === 'w';
+  // Square centre in pixels, for the preview arrow.
+  const centre = (sq: string) => {
+    const f = sq.charCodeAt(0) - 97;
+    const r = Number(sq[1]);
+    const col = flipped ? 7 - f : f;
+    const row = flipped ? r - 1 : 8 - r;
+    return { x: col * cell + cell / 2, y: row * cell + cell / 2 };
+  };
+  let arrow: { x1: number; y1: number; x2: number; y2: number; head: string } | null = null;
+  if (preview) {
+    const a = centre(preview.from);
+    const b = centre(preview.to);
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const ux = (b.x - a.x) / len;
+    const uy = (b.y - a.y) / len;
+    const hl = cell * 0.42;
+    const hw = cell * 0.26;
+    const bx = b.x - ux * hl;
+    const by = b.y - uy * hl;
+    arrow = {
+      x1: a.x, y1: a.y, x2: bx, y2: by,
+      head: `${b.x},${b.y} ${bx - uy * hw},${by + ux * hw} ${bx + uy * hw},${by - ux * hw}`,
+    };
+  }
   return (
     <View style={{ width: board, height: board, alignSelf: 'center' }} accessibilityLabel={t('games.chess.boardLabel')}>
       <View style={[styles.grid, { width: board, height: board }]}>
@@ -75,7 +103,7 @@ export default function ChessBoardNative({
           const white = piece ? piece === piece.toUpperCase() : false;
           const showFile = flipped ? rank === 8 : rank === 1;
           const showRank = flipped ? file === 7 : file === 0;
-          const bg = selected === square ? SELECTED : isLast ? (dark ? LAST_DARK : LAST_LIGHT) : dark ? DARK : LIGHT;
+          const bg = selected === square || preview?.from === square || preview?.to === square ? SELECTED : isLast ? (dark ? LAST_DARK : LAST_LIGHT) : dark ? DARK : LIGHT;
           return (
             <Pressable
               key={square}
@@ -113,6 +141,12 @@ export default function ChessBoardNative({
           );
         })}
       </View>
+      {arrow ? (
+        <Svg pointerEvents="none" width={board} height={board} style={StyleSheet.absoluteFill}>
+          <Line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} stroke="hsla(160, 84%, 39%, 0.9)" strokeWidth={cell * 0.18} strokeLinecap="round" />
+          <Polygon points={arrow.head} fill="hsla(160, 84%, 39%, 0.9)" />
+        </Svg>
+      ) : null}
       {promo ? (
         <View style={styles.promoBackdrop}>
           <View style={styles.promoCard}>
