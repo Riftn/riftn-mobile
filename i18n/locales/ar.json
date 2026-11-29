@@ -207,7 +207,7 @@
     "moreActions": "خيارات القصة",
     "remixing": "إعادة مزج قصة {{name}}",
     "watchOriginal": "مشاهدة القصة الأصلية", "hiddenCount": "مخفي ({{count}})", "showHidden": "إظهار المخفي ({{count}})", "mentionedYou": "ذكرك في لحظته",
-    "shareToMoment": "مشاركة في لحظة",
+    "shareToMoment": "مشاركة في لحظة", "openPostBy": "فتح منشور {{name}}", "fillPost": "عرض المنشور بملء الشاشة", "shrinkPost": "عرض المنشور كبطاقة",
     "goToPost": "الانتقال إلى المنشور",
     "fromYourPost": "من منشورك", "fromAPost": "من منشور",
     "showPostDetails": "عرض تفاصيل المنشور",

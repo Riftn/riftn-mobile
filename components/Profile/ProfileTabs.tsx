@@ -40,7 +40,7 @@ import {
 } from "./useProfileContentFilters";
 import { useUser } from "../../context/AuthContext";
 import { useProfileContentCounts } from "./useProfileContentCounts";
-import { useProfileDislikesCount, useProfileLikesCount } from "./useProfileDislikesCount";
+import { likesReceivedOf, useProfileDislikesCount, useProfileLikesCount } from "./useProfileDislikesCount";
 import { useTabBarScrollHide } from "../../hooks/useTabBarScrollHide";
 import { getDefaultProfileTab } from "../../libs/profile-default-tab";
 import { ProfileViewModeContext, getProfileViewDefault, useProfileViewState } from "../../libs/profileViewMode";
@@ -197,9 +197,9 @@ const ProfileTabs = ({ canGoBack, onBackPress }: { canGoBack: boolean; onBackPre
         key: route.key,
         label: route.title,
         icon: route.icon,
-        count: route.key === "dislikes" ? dislikesCount : route.key === "likes" ? likesCount : (counts as Record<string, number | undefined>)[route.key] ?? (route.key === "fractions" || !counts.loaded ? undefined : 0),
+        count: route.key === "dislikes" ? dislikesCount : route.key === "likes" ? likesReceivedOf(user) ?? likesCount : (counts as Record<string, number | undefined>)[route.key] ?? (route.key === "fractions" || !counts.loaded ? undefined : 0),
       })),
-    [counts, routes, dislikesCount, likesCount],
+    [counts, routes, dislikesCount, likesCount, user],
   );
 
   // Once the profile has settled, build its busiest other tabs in the

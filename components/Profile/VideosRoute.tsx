@@ -62,6 +62,7 @@ const VideosRoute: React.FC<VideosRouteProps> = ({
     <ProfileFeedOriginContext.Provider value={feedSource}>
     <CompactVideoInfiniteList
       grid={viewMode === "grid"}
+      tall
       cinematic={cinematicPhone && !!listHeader}
       listRef={listRef}
       address={address || FALLBACK_ADDRESS}

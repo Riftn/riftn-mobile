@@ -8,6 +8,8 @@ import { getNFT } from "../../services/nft.service";
 import { buildCdnPath, storedAvatarSources } from "../../libs/misc";
 import { hasStreamEnded, isStreamLive } from "../../libs/live-status";
 import { WEBSITE_LINK } from "../../config/links";
+import { resolveViewCount } from "../../libs/numbers.util";
+import { resolveLikeCount } from "../../libs/reactions";
 
 export interface PostMomentMedia {
   kind: "photo" | "video";
@@ -20,11 +22,34 @@ export interface PostMomentMedia {
   details: PostMomentDetails;
 }
 
+export type PostMomentKind = "photo" | "video" | "text" | "live";
+
 export interface PostMomentDetails {
   authorName?: string;
+  /** The @handle, when the post has one. */
+  authorHandle?: string;
+  authorAddress?: string;
   avatarUrl?: string;
   title?: string;
   description?: string;
+  kind?: PostMomentKind;
+  /** The creator's account is private: open their profile, not the post. */
+  authorPrivate?: boolean;
+  views?: number;
+  likes?: number;
+}
+
+/** Background picture a text post's Moment is drawn on; the card shows the words. */
+const TEXT_MOMENT_BACKDROP = `${WEBSITE_LINK}/moment-text.jpg`;
+const TEXT_TYPES = new Set(["feed-simple", "article"]);
+
+export function postMomentKind(postType: unknown): PostMomentKind | undefined {
+  const type = String(postType || "");
+  if (type === "live") return "live";
+  if (VIDEO_TYPES.has(type)) return "video";
+  if (PHOTO_TYPES.has(type)) return "photo";
+  if (TEXT_TYPES.has(type)) return "text";
+  return undefined;
 }
 
 function firstText(...values: unknown[]): string | undefined {
@@ -39,9 +64,15 @@ function postDetails(post: Record<string, any>): PostMomentDetails {
   const description = firstText(stream?.description, post.description);
   return {
     authorName: firstText(user?.displayName, post.minterDisplayName, post.minterUsername, user?.username, post.mintername),
+    authorHandle: firstText(user?.username, post.minterUsername, post.mintername),
+    authorAddress: firstText(post.minter, user?.address)?.toLowerCase(),
     avatarUrl: uri ?? undefined,
     title,
     description: description === title ? undefined : description,
+    kind: postMomentKind(post.postType),
+    authorPrivate: user?.isPrivate === true || post.minterIsPrivate === true,
+    views: resolveViewCount(post),
+    likes: resolveLikeCount(post),
   };
 }
 
@@ -79,7 +110,7 @@ export function canShareToMoment(post: any): boolean {
     return !post.isHidden && !post.justMe && !post.mediaPrivate && !isGatedPost(stream)
       && (isStreamLive(stream) || hasStreamEnded(stream));
   }
-  return VIDEO_TYPES.has(type) || (PHOTO_TYPES.has(type) && (post.imageUrls?.length > 0 || !!post.imageUrl));
+  return VIDEO_TYPES.has(type) || TEXT_TYPES.has(type) || (PHOTO_TYPES.has(type) && (post.imageUrls?.length > 0 || !!post.imageUrl));
 }
 
 const mediaUrl = (path: string) => (/^https?:\/\//i.test(path) ? path : buildCdnPath(
@@ -110,6 +141,12 @@ export async function loadPostMoment(tokenId: number): Promise<PostMomentMedia> 
     if (!uri) throw new PostMomentError("load");
     const duration = Number(post.videoDuration);
     return { kind: "video", uri, mimeType: "video/mp4", width: w, height: h, duration: Number.isFinite(duration) && duration > 0 ? duration : 0, postTokenId: tokenId, details };
+  }
+  // Text posts: the Moment is a plain background; the card draws the words.
+  if (TEXT_TYPES.has(type)) {
+    const result = await downloadMomentPhoto(TEXT_MOMENT_BACKDROP, tokenId);
+    if (!result) throw new PostMomentError("load");
+    return { ...result.media, ...(result.size ?? { width: 1080, height: 1920 }), details };
   }
   // Photo posts' files live under feed-images/{filename}; the API's nfts/images/... path 403s.
   const listed = Array.isArray(post.imageUrls) && typeof post.imageUrls[0] === "string" ? String(post.imageUrls[0]) : "";

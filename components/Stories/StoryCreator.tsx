@@ -49,7 +49,7 @@ import type { StoryRemixSource } from "../../store/stories.store";
 import { CAPTION_FONTS, captionFonts, captionFontStyle } from "./caption-fonts";
 import { shareMoment } from "./story-upload";
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from "./post-moment";
-import { SharedMomentCard, SHARED_MOMENT_CARD_FRACTION } from "./SharedMomentCard";
+import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from "./SharedMomentCard";
 import type { TextLayer } from "./story-compose";
 import { PHOTO_BACKDROPS, PHOTO_LOOKS, type PhotoBackdrop, type PhotoLook } from "./story-effects";
 
@@ -299,12 +299,16 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
   // The 9:16 stage, as large as fits between the top and bottom bars.
   const stageH = Math.min(winH - insets.top - insets.bottom - 96, (winW * 16) / 9);
   const stageW = (stageH * 9) / 16;
-  const sharedPhoto = !!picked.details && picked.kind === "photo";
-  const cardSide = stageW * SHARED_MOMENT_CARD_FRACTION;
-  const editorW = sharedPhoto ? cardSide : stageW;
-  const editorH = sharedPhoto ? cardSide : stageH;
-  const outputHeight = sharedPhoto ? compose?.OUT_W : undefined;
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  // A shared post shows as a card. One tap on it makes it fill the Moment; another shrinks it back.
+  const postKind = picked.details?.kind ?? (picked.kind === "video" ? "video" : "photo");
+  const [postFill, setPostFill] = useState(false);
+  const cardRatio = clampMomentRatio(picked.width && picked.height ? picked.width / picked.height : undefined, postKind);
+  const sharedPhoto = !!picked.details && picked.kind === "photo" && postKind !== "text" && !postFill;
+  const cardW = sharedCardWidth(stageW, stageH, cardRatio);
+  const editorW = sharedPhoto ? cardW : stageW;
+  const editorH = sharedPhoto ? cardW / cardRatio : stageH;
+  const outputHeight = sharedPhoto && compose ? Math.round(compose.OUT_W / cardRatio) : undefined;
+  const [mediaFrame, setMediaFrame] = useState<{ x: number; y: number } | null>(null);
 
   const [layers, setLayers] = useState<TextLayer[]>([]);
   const [editing, setEditing] = useState<TextLayer | null>(null);
@@ -472,6 +476,7 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
             caption,
             remixSourceId,
             postTokenId: picked.postTokenId,
+            postFill: picked.postTokenId != null ? postFill : undefined,
             mentions: picked.kind === "photo" || overlayUri ? compose?.mentionBoxes(written, outputHeight) : undefined,
             ...(isPhoto ? { photoDurationSeconds: customPhotoDuration ? playbackSeconds : undefined } : { trimStart: 0, trimEnd: Math.min(playbackSeconds, maxSeconds) }),
           },
@@ -490,7 +495,7 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
   const { theme, isLight } = useAppTheme();
   const shareColors = isLight ? undefined : SHARE_COLORS[theme];
   const preview = picked.kind === "video" ? (
-    <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={picked.details ? "contain" : fit} nativeControls={false} surfaceType={picked.details ? "textureView" : undefined} />
+    <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={picked.details && !postFill ? "cover" : fit} nativeControls={false} surfaceType={picked.details ? "textureView" : undefined} />
   ) : (
     <>
       <Image source={{ uri: picked.uri }} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={24} />
@@ -505,12 +510,22 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
     <View style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 10 }}>
       <View style={[styles.stage, { width: stageW, height: stageH }]}>
         {picked.details ? (
-          <SharedMomentCard side={cardSide} details={picked.details} expanded={detailsOpen} onToggle={() => setDetailsOpen(open => !open)}>
-            {preview}
-          </SharedMomentCard>
+          <>
+            {postKind === "text" ? preview : null}
+            <SharedMomentCard stageW={stageW} stageH={stageH} kind={postKind} ratio={cardRatio} fill={postFill}
+              chipBottom={96} details={picked.details} onPress={() => setPostFill(fill => !fill)}
+              onMediaFrame={(frame) => setMediaFrame(previous => previous && Math.abs(previous.x - frame.x) < 0.5 && Math.abs(previous.y - frame.y) < 0.5 ? previous : { x: frame.x, y: frame.y })}
+              accessibilityLabel={postFill
+                ? t("stories.shrinkPost", { defaultValue: "Show the post as a card" })
+                : t("stories.fillPost", { defaultValue: "Make the post fill the screen" })}>
+              {postKind !== "text" ? (sharedPhoto ? <View style={{ width: editorW, height: editorH }}>{preview}</View> : preview) : null}
+            </SharedMomentCard>
+          </>
         ) : preview}
         <View pointerEvents="box-none" style={{
-          position: "absolute", left: (stageW - editorW) / 2, top: (stageH - editorH) / 2,
+          position: "absolute",
+          left: sharedPhoto && mediaFrame ? mediaFrame.x : (stageW - editorW) / 2,
+          top: sharedPhoto && mediaFrame ? mediaFrame.y : (stageH - editorH) / 2,
           width: editorW, height: editorH,
         }}>
           {layers
