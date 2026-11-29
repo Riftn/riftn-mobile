@@ -72,6 +72,14 @@ import { useScrollFieldIntoView } from "../../hooks/useScrollFieldIntoView";
 import { steadyHeight } from "../../libs/steady-height";
 import { noteSignInPageClosed } from "../../libs/signInPage";
 
+
+/**
+ * The last email code sent from this app session. Kept outside the screen so
+ * Back and leaving the screen cannot quietly send a second code: every new
+ * code replaces the previous one.
+ */
+let lastEmailCode: { email: string; resendAt: number } | null = null;
+
 const log = createLogger("SignInScreen");
 
 // Target chain for wallet sign-in (Base Mainnet)
@@ -121,6 +129,8 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   // keyboard opens over the field that was just revealed.
   const { scrollViewProps, scrollIntoView } = useScrollFieldIntoView();
   const [pendingEmail, setPendingEmail] = useState("");
+  const [emailResendAt, setEmailResendAt] = useState(() => lastEmailCode?.resendAt ?? 0);
+  const [emailNotice, setEmailNotice] = useState<string | null>(null);
   const [pendingPhone, setPendingPhone] = useState("");
   // Set when resolveEvmWalletForIdentity finds a Supabase-backed wallet that
   // needs unlocking (password or biometric), or no wallet at all (needs setup
@@ -717,12 +727,26 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     }
   }, [runProvisionAndSignIn, t]);
 
-  const handleEmailSubmit = useCallback(async (email: string) => {
+  const handleEmailSubmit = useCallback(async (email: string, resend = false) => {
     setInlineError(null);
+    const address = email.trim().toLowerCase();
+    if (!resend && lastEmailCode && lastEmailCode.email === address && Date.now() < lastEmailCode.resendAt) {
+      // A code to this address is already on its way and is the live one;
+      // sending another would make it stop working.
+      setPendingEmail(email);
+      setEmailResendAt(lastEmailCode.resendAt);
+      setEmailNotice(t("auth.codeAlreadySent"));
+      setAuthStep("email-code");
+      return;
+    }
     setIsLocalLoading(true);
     setCurrentProvider("email");
     try {
-      await sendEmailOtp(email);
+      const sent = await sendEmailOtp(email);
+      const resendAt = Date.now() + sent.retryInSeconds * 1000;
+      lastEmailCode = { email: address, resendAt };
+      setEmailResendAt(resendAt);
+      setEmailNotice(sent.alreadySent ? t("auth.codeAlreadySent") : resend ? t("auth.newCodeSent") : null);
       setPendingEmail(email);
       setAuthStep("email-code");
     } catch (e: any) {
@@ -746,7 +770,10 @@ function SignInFlow({ navigation, isFocused, onClose }: {
         await runProvisionAndSignIn(supabaseUserId);
       } catch (e: any) {
         log.error("Email code verify error", e);
-        setInlineError(serverAuthText(e?.message, t("auth.invalidCodeRetry")));
+        // "Token has expired or is invalid" is mostly a code a newer email replaced.
+        setInlineError(/expired or is invalid/i.test(String(e?.message ?? ""))
+          ? t("auth.codeExpiredOrReplaced")
+          : serverAuthText(e?.message, t("auth.invalidCodeRetry")));
         hasNavigatedRef.current = false;
       } finally {
         if (isMountedRef.current) setIsLocalLoading(false);
@@ -756,7 +783,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   );
 
   const handleResendEmailCode = useCallback(() => {
-    handleEmailSubmit(pendingEmail);
+    handleEmailSubmit(pendingEmail, true);
   }, [pendingEmail, handleEmailSubmit]);
 
   const handlePhoneSubmit = useCallback(async (phone: string) => {
@@ -889,6 +916,8 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                   onSubmit={handleEmailCodeSubmit}
                   onBack={() => { setInlineError(null); setAuthStep("main"); }}
                   onResend={handleResendEmailCode}
+                  resendAt={emailResendAt}
+                  notice={inlineError ? null : emailNotice}
                   loading={isLocalLoading}
                   disabled={authLoading}
                   onFieldExpand={scrollIntoView}
