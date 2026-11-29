@@ -849,18 +849,36 @@ export function useEditFeatureRequest() {
       title,
       description,
       category,
+      keepUrls,
+      newFiles,
     }: {
       id: string;
       title: string;
       description: string;
       category: FeatureCategory;
+      /** The attachments to keep, in order. Leave out to keep them untouched. */
+      keepUrls?: string[];
+      /** New photos or videos added while editing. */
+      newFiles?: FeatureAttachment[];
     }) => {
       if (!wallet) throw new Error("Not authenticated");
       const addr = wallet.toLowerCase();
+      const patch: Record<string, unknown> = { title: title.trim(), description: description.trim(), category };
+      if (keepUrls || newFiles?.length) {
+        const room = Math.max(0, MAX_FEATURE_ATTACHMENTS - (keepUrls?.length ?? 0));
+        const added: string[] = [];
+        // Sequential, not parallel — see the filename note in uploadFeatureMedia.
+        for (const [index, file] of (newFiles ?? []).slice(0, room).entries()) {
+          added.push(await uploadFeatureMedia(file, addr, index));
+        }
+        const urls = [...(keepUrls ?? []), ...added].slice(0, MAX_FEATURE_ATTACHMENTS);
+        patch.image_url = urls[0] ?? null;
+        patch.image_urls = urls.length ? urls : null;
+      }
       const { data, error } = await withWalletHeader(
         supabase
           .from("feature_requests")
-          .update({ title: title.trim(), description: description.trim(), category })
+          .update(patch as any)
           .eq("id", id)
           .select()
           .single(),
@@ -885,7 +903,8 @@ export function useEditFeatureRequest() {
  * Only decides who sees the controls: the database's
  * feature_request_status_editor_wallets() is the real check. Same list as web.
  */
-const FEATURE_STATUS_EDITOR_WALLETS = ["0x9324840523a5d17dd12a2f11a9472e5a199c1937"]; // maldoteth
+// maldoteth's wallet since the 2026-11-09 move, same as web.
+const FEATURE_STATUS_EDITOR_WALLETS = ["0xec4e2c7417f781b35d830671f013b3b91f29ba64"]; // maldoteth
 
 export function isFeatureStatusEditor(wallet: string | null | undefined): boolean {
   return !!wallet && FEATURE_STATUS_EDITOR_WALLETS.includes(wallet.toLowerCase());

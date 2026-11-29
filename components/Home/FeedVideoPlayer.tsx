@@ -1748,7 +1748,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
                         <View style={styles.volumeTrackInner}><View style={[styles.volumeFill, { height: `${Math.round((isMuted ? 0 : volume) * 100)}%` }]} /></View>
                       </View>}
                     </View>
-                    {frameWidth >= 360 && <MediaControlLabel style={[styles.timeText, styles.bareTime]}>{formatTime(Math.max(0, Math.ceil(videoDuration - currentTime)))}</MediaControlLabel>}
+                    {frameWidth >= 300 && <MediaControlLabel style={[styles.timeText, styles.bareTime]}>{formatTime(Math.max(0, Math.ceil(videoDuration - currentTime)))}</MediaControlLabel>}
                   </View>
                   {!compactStrip && <View pointerEvents="none" style={{ flex: 1 }} />}
                 {tokenId != null && (
@@ -1952,9 +1952,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         </View>
       )}
 
-      {/* The length before playback, on the post page only: in the feed the
-          scrubber shows it once the video plays. */}
-      {postPage && !bareControls && !hideControls && !isContentGated && duration && !isPlaying && (
+      {/* The length before playback, in the feed and on the post page; once
+          the video plays the control strip shows the time left. */}
+      {!bareControls && !hideControls && !chromeAtBottom && !isContentGated && duration && !isPlaying && (
         <View style={[styles.durationBadge, edgeToEdge && { right: MINIMAL_EDGE }]}>
           <Text style={styles.durationText}>{duration}</Text>
         </View>
@@ -2488,7 +2488,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAs
             <View style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}><BareIcon name="ArrowLeft" /></View>
           </Pressable>
         )}
-        {!active && postPage && !hideControls && duration ? (
+        {!active && !hideControls && duration ? (
           <View style={[styles.durationBadge, edgeToEdge && { right: MINIMAL_EDGE }]}>
             <Text style={styles.durationText}>{duration}</Text>
           </View>

@@ -1159,6 +1159,10 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             <View className="flex-1 flex-row items-end" style={FIELD_BOX}>
               <View className="flex-1" style={{ paddingVertical: 9 }}>
                 <TextInput
+                  // A fresh field per edit: iOS keeps the old content height
+                  // when a long message is dropped into a field it has already
+                  // sized, so a second edit opened one line tall.
+                  key={editingMessage ? `edit:${editingMessage._id}` : "compose"}
                   ref={inputRef}
                   value={text}
                   onChangeText={mentions.handleChangeText}
