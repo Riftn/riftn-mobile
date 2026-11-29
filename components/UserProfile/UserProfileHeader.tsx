@@ -26,7 +26,7 @@ import StreamerBadge from "../Live/StreamerBadge";
 import BadgePatronChip from "../common/BadgePatronChip";
 import EarlySupporterChip from "../common/EarlySupporterChip";
 import { BadgeMuseumPanel } from "../Profile/BadgeMuseum";
-import { CategoryBadge, NameMilestoneMedals } from "../Profile/ProfileNameBadges";
+import { CategoryBadge } from "../Profile/ProfileNameBadges";
 import { useMilestones } from "../../hooks/useMilestones";
 import { useTranslation as useI18n } from "react-i18next";
 import { formatCount } from "../../libs/format-count";
@@ -398,11 +398,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               </Pressable>
             )}
             <StreamerBadge address={address} canSelect={isOwnProfile} fontSize={24} lineHeight={30} />
-            {/* Colourful badges: the creator/business category (it used to be
-                a grey line of text under the bio), then the rarest museum
-                medals while the Badge Museum is switched on. */}
+            {/* Beside the name's badge: one special badge for an early
+                supporter, then the creator/business category (it used to be
+                a grey line of text under the bio). Milestone medals stay in
+                the Badge Museum. */}
+            {showBadgeChips && <EarlySupporterChip address={address} username={username} />}
             <CategoryBadge customs={customs} />
-            {showBadgeChips && <NameMilestoneMedals address={address || username} />}
           </View>
 
           {/* Wraps, so a long handle plus the .eth / follows-you / patron
@@ -438,9 +439,6 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             {/* A lent badge draws like any other badge everywhere else; this is
                 the one place that says whose it is. */}
             <BadgePatronChip lookupId={address || username} />
-            {showBadgeChips && (
-              <EarlySupporterChip address={address} username={username} />
-            )}
           </View>
 
           {!!displayBio && (
