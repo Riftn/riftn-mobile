@@ -1135,8 +1135,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       accessInfo,
       streamId,
       tokenId,
+      ...(thumbnail ? { poster: thumbnail } : {}),
     } as never);
-  }, [isOwnerPost, stream, item, navigation, isCurrentlyLive, accessInfo, tokenId]);
+  }, [isOwnerPost, stream, item, navigation, isCurrentlyLive, accessInfo, tokenId, thumbnail]);
 
   // `toViewer`: a tap on the picture of a video goes straight to the player;
   // a tap on its caption opens the post page, like every other kind of post.

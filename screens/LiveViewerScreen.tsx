@@ -14,6 +14,8 @@ type RouteParams = {
   playbackId?: string;
   nft?: any;
   accessInfo?: any;
+  /** The picture the tapped card showed, drawn while the live connects. */
+  poster?: string;
 };
 
 // Stream ids are Mongo ObjectIds. A post's tokenId is a small number, and

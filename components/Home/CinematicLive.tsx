@@ -339,6 +339,7 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
         streamId: stream.id,
         isLive: stream.isLive,
         ...(stream.tokenId != null ? { tokenId: stream.tokenId } : {}),
+        ...(stream.thumbnail ? { poster: stream.thumbnail } : {}),
       }),
     [navigation],
   );
