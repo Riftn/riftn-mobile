@@ -72,7 +72,7 @@ export const FEED_BUFFER_OPTIONS: BufferOptions = {
  * network but the preview always starts. Android keeps the early start; the
  * Shorts viewer keeps its own options and start watch.
  */
-const IOS_FEED_START: Partial<BufferOptions> = Platform.OS === "ios" ? { waitsToMinimizeStalling: true } : {};
+const IOS_FEED_START: Partial<BufferOptions> = Platform?.OS === "ios" ? { waitsToMinimizeStalling: true } : {};
 
 /**
  * The feed card's own player once it is actually playing.
