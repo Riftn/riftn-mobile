@@ -153,7 +153,9 @@ function validateCore(ix: TransactionInstruction, intent: TradeIntent) {
   requireMatch(u64(data, 16) === intent.making && u64(data, 24) === intent.taking);
   requireMatch(data[32] === 0); // no expiry requested
   let cursor = 33;
-  for (let i = 0; i < 2; i++) { // optional referral fee and slippage
+  // Optional referral fee, slippage and the newer third option slot the
+  // builder emits. Each must be absent or zero.
+  for (let i = 0; i < 3; i++) {
     const option = data[cursor++];
     if (option === 0) continue;
     requireMatch(option === 1 && data.readUInt16LE(cursor) === 0);
