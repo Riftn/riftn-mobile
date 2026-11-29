@@ -19,6 +19,7 @@ import {
   Divider,
 } from './SettingsPrimitives';
 import { setAppPref, useAppPrefs } from '../../hooks/useAppPrefs';
+import { setActivityBarHidden, useActivityShelfPreferences } from '../../libs/activity-shelf-preferences';
 import { ensureAiConsent } from '../../libs/ai-consent';
 
 const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
@@ -27,6 +28,7 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
   const { t } = useTranslation();
   // The x on the suggestion tray switches this off, which is the only way
   // most people will ever meet this row - so it has to be findable after.
+  const { statusesHidden } = useActivityShelfPreferences();
   const smartReplies = useAppPrefs().smartReplies;
 
   return (
@@ -52,6 +54,13 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
       </SettingsSection>
 
       <SettingsSection label={t('settings.preferences')} icon="Settings" anchor="message-preferences">
+        <SettingsToggleRow
+          icon="Eye"
+          label={t('notes.showStatusBar', 'Show status bar')}
+          value={!statusesHidden}
+          onValueChange={show => setActivityBarHidden(!show, 'status')}
+        />
+        <Divider />
         <SettingsToggleRow
           icon="WandSparkles"
           label={t('settings.smartReplies', 'Suggested replies')}
