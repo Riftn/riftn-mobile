@@ -48,12 +48,15 @@ import { POST_DESTRUCT_CHOICES, postDestructLabel } from "../../libs/post-video-
 import { SOUND_MIX_PRESETS, type SoundMix } from "../../libs/soundWindow";
 import { useAppTheme } from "../../context/ThemeContext";
 import { optionalSkia } from "../../libs/skia";
+import VideoTextLayer from "./VideoTextLayer";
+import { VIDEO_TEXT_COLORS, VIDEO_TEXT_STYLES, MAX_VIDEO_TEXTS, clampTextSize, newVideoText, type VideoTextItem } from "../../libs/video-text";
+import { isDropped, keptPieces, keptSeconds, nextKeptTime, pieceIndexAt, splitAt, toggleDropped, videoPieces, type VideoPiece } from "../../libs/video-pieces";
 import { VIDEO_CROP_RATIOS, cropRatioValue, dragCropRect, fitCropRect, isFullCrop, type CropHandle, type CropRatioId, type VideoCropRect } from "../../libs/video-crop";
 
 // The player cannot be colour filtered, so Looks and Adjust paint a still with Skia.
 const VideoLookFrame = optionalSkia(() => require("./VideoLookFrame").default as typeof import("./VideoLookFrame").default);
 
-export type Tab = "cover" | "trim" | "crop" | "speed" | "mirror" | "rotate" | "looks" | "adjust" | "hide" | "timer" | "expire" | "alt" | "sound";
+export type Tab = "cover" | "trim" | "text" | "crop" | "speed" | "mirror" | "rotate" | "looks" | "adjust" | "hide" | "timer" | "expire" | "alt" | "sound";
 const ADJUST_ORDER: StudioAdjustKey[] = ["light", "contrast", "warmth", "tint", "colour", "fade", "vignette"];
 
 /** Post videos: look, strength and adjust dials. */
@@ -146,6 +149,10 @@ interface Props {
     mix?: SoundMix;
     onMixChange?: (mix: SoundMix) => void;
   };
+  /** Posts: Split at the playhead and Delete pieces on the Trim strip. */
+  pieces?: { splits?: number[]; dropped?: number[]; onChange: (p: { splits?: number[]; dropped?: number[] }) => void };
+  /** Posts: words over the whole video (needs Skia to bake them). */
+  texts?: { value: VideoTextItem[]; onChange: (t: VideoTextItem[]) => void };
   /** Sheets that open over this screen (an iPhone modal can only stack on the one it is inside). */
   children?: React.ReactNode;
 }
@@ -190,7 +197,7 @@ export default function DmVideoStudio({
   lockPrice = null, onLockPriceChange, onEditPhoto,
   kind = "video", strip, active = 0, onSelect, onAddMore, onRemove, allowTimer = true,
   colour, onColourChange, postTimer, alt, onUploadCover, coverPictureUri,
-  crop, onCropChange, onReplace, sound, children,
+  crop, onCropChange, onReplace, sound, children, pieces: piecesProp, texts: textsProp,
 }: Props) {
   const isVideo = kind === "video";
   const { t: _copy } = _useCopy();
@@ -224,9 +231,27 @@ export default function DmVideoStudio({
 
   const start = options.trimStart ?? 0;
   const end = options.trimEnd ?? duration;
-  const kept = keptDuration(options, duration);
-  const range = useRef({ start, end, options });
-  range.current = { start, end, options };
+  const splits = piecesProp?.splits;
+  const dropped = piecesProp?.dropped;
+  const pieceList: VideoPiece[] = piecesProp ? videoPieces(start, end, splits) : [];
+  const playPieces = piecesProp && dropped?.length ? keptPieces(start, end, splits, dropped) : null;
+  const kept = piecesProp && duration ? keptSeconds(keptPieces(start, end, splits, dropped)) : keptDuration(options, duration);
+  const [pickedPiece, setPickedPiece] = useState<number | null>(null);
+  const piece = pickedPiece != null && pickedPiece < pieceList.length ? pickedPiece : null;
+  const range = useRef<{ start: number; end: number; options: DmVideoOptions; play: VideoPiece[] | null }>({ start, end, options, play: playPieces });
+  range.current = { start, end, options, play: playPieces };
+  // Words over the video.
+  const texts = textsProp?.value ?? [];
+  const [textId, setTextId] = useState<string | null>(null);
+  const pickedText = texts.find((x) => x.id === textId) ?? null;
+  const patchText = (id: string, patch: Partial<VideoTextItem>) => textsProp?.onChange(texts.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  const addText = () => {
+    const x = newVideoText(texts);
+    if (!x || !textsProp) return;
+    textsProp.onChange([...texts, x]);
+    setTextId(x.id);
+  };
+  const removeText = (id: string) => { textsProp?.onChange(texts.filter((x) => x.id !== id)); setTextId(null); };
   const set = (patch: Partial<DmVideoOptions>) => onOptionsChange({ ...range.current.options, ...patch });
 
   const player = useVideoPlayer(visible && isVideo ? uri : null, (p) => {
@@ -254,7 +279,12 @@ export default function DmVideoStudio({
       player.addListener("timeUpdate", ({ currentTime }: { currentTime: number }) => {
         setNow(currentTime);
         if (currentTime >= range.current.end - 0.05 || currentTime < range.current.start - 0.2) {
-          player.currentTime = range.current.start;
+          player.currentTime = range.current.play?.[0]?.[0] ?? range.current.start;
+        } else if (range.current.play && player.playing) {
+          // Taken-out pieces are skipped while the preview plays.
+          const next = nextKeptTime(range.current.play, currentTime);
+          if (next == null) player.currentTime = range.current.play[0][0];
+          else if (next - currentTime > 0.05) player.currentTime = next;
         }
       }),
       player.addListener("playToEnd", () => { player.currentTime = range.current.start; player.play(); }),
@@ -325,6 +355,26 @@ export default function DmVideoStudio({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const endPan = useMemo(() => responder("end"), [stripW, duration]);
 
+  const splitHere = () => {
+    if (!piecesProp) return;
+    let at = now;
+    try { at = player.currentTime; } catch { /* use the last time seen */ }
+    const next = splitAt(start, end, splits, at);
+    if (!next) return;
+    piecesProp.onChange({ splits: next, dropped });
+    setPickedPiece(pieceIndexAt(videoPieces(start, end, next), at));
+  };
+  const dropPiece = () => {
+    if (!piecesProp || piece == null) return;
+    piecesProp.onChange({ splits, dropped: toggleDropped(pieceList, dropped, piece) });
+  };
+  const pickPieceAt = (sec: number) => {
+    const i = pieceIndexAt(pieceList, sec);
+    setPickedPiece(i);
+    const p = pieceList[i];
+    if (p) seek(p[0] + 0.01);
+  };
+
   const pickCover = async (i: number) => {
     const at = Math.round(((duration * (i + 0.5)) / FRAMES) * 10) / 10;
     set({ coverAt: at });
@@ -376,6 +426,7 @@ export default function DmVideoStudio({
   const allTabs: { key: Tab; label: string; icon: IconName }[] = [
     { key: "cover", label: _copy("dmVideo.cover", { defaultValue: "Cover" }), icon: "Image" },
     { key: "trim", label: _copy("dmVideo.trim", { defaultValue: "Trim" }), icon: "Scissors" },
+    { key: "text", label: _copy("dmVideo.text", { defaultValue: "Text" }), icon: "Type" },
     { key: "speed", label: _copy("editor.video.speed", { defaultValue: "Speed" }), icon: "Gauge" },
     { key: "crop", label: _copy("upload.studio.crop", { defaultValue: "Crop" }), icon: "Crop" },
     { key: "mirror", label: _copy("dmVideo.mirror", { defaultValue: "Mirror" }), icon: "FlipHorizontal2" },
@@ -392,7 +443,7 @@ export default function DmVideoStudio({
   const tabs = allTabs.filter((t) => (!onlyTabs || onlyTabs.includes(t.key)) &&
     (t.key !== "timer" || allowTimer) && (t.key !== "crop" || !!onCropChange)
     && ((t.key !== "looks" && t.key !== "adjust") || (!!onColourChange && !!VideoLookFrame))
-    && (t.key !== "expire" || !!postTimer) && (t.key !== "alt" || !!alt) && (t.key !== "sound" || !!sound)
+    && (t.key !== "expire" || !!postTimer) && (t.key !== "text" || !!textsProp) && (t.key !== "alt" || !!alt) && (t.key !== "sound" || !!sound)
     && (isVideo || (t.key === "hide" && !!onLockPriceChange) || t.key === "timer"));
 
   const pill = (active: boolean) => ({
@@ -487,6 +538,18 @@ export default function DmVideoStudio({
                   style={{ position: "absolute", top: 8, right: 8, padding: 2 }}>
                   <MediaControlIcon name={soundOn ? "Volume2" : "VolumeX"} size={20} />
                 </Pressable>
+              )}
+              {isVideo && textsProp && tab !== "crop" && (
+                <VideoTextLayer
+                  texts={texts}
+                  width={boxW}
+                  height={boxH}
+                  editing={tab === "text"}
+                  selectedId={textId}
+                  onSelect={setTextId}
+                  onChange={patchText}
+                  placeholder={_copy("dmVideo.textPlaceholder", { defaultValue: "Type here" })}
+                />
               )}
               {lockPrice != null && (
                 <View pointerEvents="none" style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "flex-end", paddingBottom: 12 }}>
@@ -601,7 +664,12 @@ export default function DmVideoStudio({
                     <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator size="small" color="rgba(255,255,255,0.6)" /></View>
                   ) : (
                     Array.from({ length: FRAMES }).map((_, i) => (
-                      <Pressable key={i} style={{ flex: 1, height: "100%" }} disabled={tab !== "cover"} onPress={() => { void pickCover(i); }}
+                      <Pressable key={i} style={{ flex: 1, height: "100%" }} disabled={tab !== "cover" && !(tab === "trim" && pieceList.length > 1)}
+                        onPress={(e) => {
+                          if (tab === "cover") { void pickCover(i); return; }
+                          const fw = stripW / FRAMES;
+                          pickPieceAt(((i + Math.min(1, Math.max(0, e.nativeEvent.locationX / Math.max(1, fw)))) / FRAMES) * duration);
+                        }}
                         accessibilityLabel={_copy("dmVideo.coverAria", { defaultValue: "Tap a frame to set the cover" })}>
                         {frames[i] ? <SmartImage source={{ uri: frames[i] }} recyclingKey={frames[i]} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : null}
                       </Pressable>
@@ -612,7 +680,14 @@ export default function DmVideoStudio({
                       <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: toX(start), backgroundColor: "rgba(0,0,0,0.7)" }} />
                       <View pointerEvents="none" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: stripW - toX(end), backgroundColor: "rgba(0,0,0,0.7)" }} />
                       <View pointerEvents="none" style={{ position: "absolute", left: toX(start), width: toX(end) - toX(start), top: 0, bottom: 0, borderTopWidth: 2, borderBottomWidth: 2, borderColor: WHITE }} />
-                      <View pointerEvents="none" style={{ position: "absolute", left: toX(now) - 1, width: 2, top: 0, bottom: 0, backgroundColor: "rgba(255,255,255,0.9)" }} />
+                      {piecesProp && pieceList.map((p, i) => (
+                        <View key={`${p[0]}-${p[1]}`} pointerEvents="none" style={{ position: "absolute", left: toX(p[0]), width: toX(p[1]) - toX(p[0]), top: 0, bottom: 0 }}>
+                          {isDropped(p, dropped) && <View style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.78)" }} />}
+                          {i > 0 && <View style={{ position: "absolute", left: -1.5, width: 3, top: 0, bottom: 0, backgroundColor: WHITE }} />}
+                          {piece === i && pieceList.length > 1 && <View style={{ position: "absolute", inset: 0, borderWidth: 2, borderColor: "#FFD60A", borderRadius: 3 }} />}
+                        </View>
+                      ))}
+                      <View pointerEvents="none" style={{ position: "absolute", left: toX(now) - 1, width: 2, top: 0, bottom: 0, backgroundColor: piecesProp ? "#FFD60A" : "rgba(255,255,255,0.9)" }} />
                       {(["start", "end"] as const).map((which) => (
                         <View key={which} {...(which === "start" ? startPan : endPan).panHandlers}
                           hitSlop={{ left: 12, right: 12, top: 8, bottom: 8 }}
@@ -643,6 +718,35 @@ export default function DmVideoStudio({
                     </Text>
                   )}
                 </View>
+                {tab === "trim" && piecesProp && (
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
+                    <Pressable onPress={splitHere} accessibilityRole="button" testID="studio-split"
+                      style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
+                      <Icon name="Scissors" size={14} color={WHITE} />
+                      <Text style={{ color: WHITE, fontSize: 12, fontWeight: "600" }}>{_copy("dmVideo.split", { defaultValue: "Split" })}</Text>
+                    </Pressable>
+                    {piece != null && pieceList.length > 1 && (
+                      <Pressable onPress={dropPiece} accessibilityRole="button" testID="studio-piece-delete"
+                        style={{ flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
+                        <Icon name={isDropped(pieceList[piece], dropped) ? "Undo2" : "Trash2"} size={14} color={WHITE} />
+                        <Text style={{ color: WHITE, fontSize: 12, fontWeight: "600" }}>
+                          {isDropped(pieceList[piece], dropped)
+                            ? _copy("dmVideo.pieceRestore", { defaultValue: "Put back" })
+                            : _copy("dmVideo.pieceDelete", { defaultValue: "Delete" })}
+                        </Text>
+                      </Pressable>
+                    )}
+                    {pieceList.length > 1 ? (
+                      <Pressable onPress={() => { piecesProp.onChange({}); setPickedPiece(null); }} accessibilityRole="button" hitSlop={6}
+                        style={{ marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 4, paddingVertical: 7 }}>
+                        <Icon name="RotateCcw" size={13} color={MUTED} />
+                        <Text style={{ color: MUTED, fontSize: 12 }}>{_copy("dmVideo.splitReset", { defaultValue: "Join all" })}</Text>
+                      </Pressable>
+                    ) : (
+                      <Text style={{ flex: 1, color: MUTED, fontSize: 11 }}>{_copy("dmVideo.splitHint", { defaultValue: "Split at the yellow line, then tap a piece to delete it" })}</Text>
+                    )}
+                  </View>
+                )}
                 {tab === "cover" && onUploadCover && (
                   <Pressable onPress={onUploadCover} accessibilityRole="button"
                     style={{ alignSelf: "flex-start", marginTop: 8, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7 }}>
@@ -652,6 +756,71 @@ export default function DmVideoStudio({
                     <Text style={{ color: WHITE, fontSize: 12, fontWeight: "600" }}>{_copy("dmVideo.uploadCover", { defaultValue: "Upload a cover picture" })}</Text>
                   </Pressable>
                 )}
+              </View>
+            )}
+            {tab === "text" && textsProp && (
+              <View style={{ gap: 8 }}>
+                {pickedText ? (
+                  <>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <TextInput
+                        testID="studio-text-input"
+                        value={pickedText.text}
+                        onChangeText={(v) => patchText(pickedText.id, { text: v })}
+                        placeholder={_copy("dmVideo.textPlaceholder", { defaultValue: "Type here" })}
+                        placeholderTextColor="#71717A"
+                        maxLength={140}
+                        multiline
+                        autoFocus={!pickedText.text}
+                        style={{ flex: 1, minHeight: 38, maxHeight: 76, borderRadius: 12, borderWidth: 1, borderColor: LINE, backgroundColor: "rgba(255,255,255,0.05)", color: WHITE, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14 }}
+                      />
+                      <Pressable onPress={() => patchText(pickedText.id, { box: !pickedText.box })} accessibilityRole="button" accessibilityState={{ selected: !!pickedText.box }}
+                        accessibilityLabel={_copy("dmVideo.textBox", { defaultValue: "Background" })}
+                        style={{ width: 38, height: 38, borderRadius: 12, borderWidth: 1, borderColor: pickedText.box ? WHITE : LINE, backgroundColor: pickedText.box ? WHITE : "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" }}>
+                        <Text style={{ color: pickedText.box ? "#000" : WHITE, fontSize: 15, fontWeight: "800" }}>A</Text>
+                      </Pressable>
+                      <Pressable onPress={() => removeText(pickedText.id)} accessibilityRole="button" accessibilityLabel={_copy("dmVideo.textRemove", { defaultValue: "Remove text" })}
+                        style={{ width: 38, height: 38, borderRadius: 12, borderWidth: 1, borderColor: LINE, backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" }}>
+                        <Icon name="Trash2" size={16} color={WHITE} />
+                      </Pressable>
+                    </View>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }} keyboardShouldPersistTaps="handled">
+                      {VIDEO_TEXT_STYLES.map((st) => {
+                        const on = pickedText.style === st;
+                        return (
+                          <Pressable key={st} onPress={() => patchText(pickedText.id, { style: st })} accessibilityRole="button" accessibilityState={{ selected: on }} style={pill(on)}>
+                            <Text style={[pillText(on), st === "serif" ? { fontFamily: Platform.select({ ios: "Georgia", default: "serif" }), fontStyle: "italic" } : st === "mono" ? { fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }) } : st === "bold" ? { fontWeight: "800" } : null]}>
+                              {{ clean: _copy("dmVideo.textClean", { defaultValue: "Clean" }), bold: _copy("dmVideo.textBold", { defaultValue: "Bold" }), serif: _copy("dmVideo.textSerif", { defaultValue: "Serif" }), mono: _copy("dmVideo.textMono", { defaultValue: "Mono" }) }[st]}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </ScrollView>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                      {VIDEO_TEXT_COLORS.map((c) => (
+                        <Pressable key={c} onPress={() => patchText(pickedText.id, { color: c })} accessibilityRole="button" accessibilityLabel={c} accessibilityState={{ selected: pickedText.color === c }}
+                          hitSlop={3} style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: pickedText.color === c ? WHITE : "rgba(255,255,255,0.2)" }}>
+                          <View style={{ flex: 1, borderRadius: 10, backgroundColor: c }} />
+                        </Pressable>
+                      ))}
+                      <View style={{ flex: 1 }} />
+                      {([-1, 1] as const).map((d) => (
+                        <Pressable key={d} onPress={() => patchText(pickedText.id, { size: clampTextSize(pickedText.size * (d > 0 ? 1.15 : 0.87)) })} accessibilityRole="button"
+                          accessibilityLabel={_copy("dmVideo.textSize", { defaultValue: "Text size" })}
+                          style={{ width: 32, height: 32, borderRadius: 10, borderWidth: 1, borderColor: LINE, alignItems: "center", justifyContent: "center" }}>
+                          <Icon name={d > 0 ? "Plus" : "Minus"} size={14} color={WHITE} />
+                        </Pressable>
+                      ))}
+                    </View>
+                  </>
+                ) : (
+                  <Text style={{ color: MUTED, fontSize: 11 }}>{_copy("dmVideo.textHint", { defaultValue: "Add words that stay on the whole video. Drag to move, pinch to size." })}</Text>
+                )}
+                <Pressable onPress={addText} disabled={texts.length >= MAX_VIDEO_TEXTS} accessibilityRole="button" testID="studio-text-add"
+                  style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: LINE, paddingHorizontal: 12, paddingVertical: 7, opacity: texts.length >= MAX_VIDEO_TEXTS ? 0.4 : 1 }}>
+                  <Icon name="Plus" size={14} color={WHITE} />
+                  <Text style={{ color: WHITE, fontSize: 12, fontWeight: "600" }}>{_copy("dmVideo.textAdd", { defaultValue: "Add text" })}</Text>
+                </Pressable>
               </View>
             )}
             {tab === "crop" && (

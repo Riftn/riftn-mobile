@@ -263,7 +263,7 @@
     "momentEnded": "Dat Moment is voorbij",
     "momentOpenFailed": "Kon dat Moment niet openen"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Tekst", "textPlaceholder": "Typ hier", "split": "Splitsen", "pieceDelete": "Verwijderen", "pieceRestore": "Terugzetten", "splitReset": "Alles samenvoegen", "splitHint": "Splits bij de gele lijn en tik op een stuk om het te verwijderen", "textBox": "Achtergrond", "textRemove": "Tekst verwijderen", "textClean": "Strak", "textBold": "Vet", "textSerif": "Serif", "textMono": "Mono", "textSize": "Tekstgrootte", "textHint": "Voeg woorden toe die de hele video blijven staan. Sleep om te verplaatsen, knijp voor de grootte.", "textAdd": "Tekst toevoegen", 
     "cover": "Omslag",
     "trim": "Bijsnijden",
     "mirror": "Spiegelen",

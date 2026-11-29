@@ -67,7 +67,9 @@ export type UploadPayload = {
   /** Trim on the picked video, seconds. */
   videoTrim?: { start: number; end: number } | null;
   /** Mirror, turn, colour and vignette the server bakes into the video. */
-  videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number; crop?: { x: number; y: number; w: number; h: number } } | null;
+  videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number; crop?: { x: number; y: number; w: number; h: number }; keep?: Array<[number, number]> } | null;
+  /** A see-through PNG of the creator's words, laid over the whole video. */
+  videoOverlayUri?: string | null;
   /** Seconds until the post deletes itself. */
   destruct?: number | null;
   pickedAudio: PickedAudio | null;
@@ -345,6 +347,7 @@ export function useUploadPost() {
         video,
         videoTrim: video && p.videoTrim ? p.videoTrim : undefined,
         videoEdits: video && p.videoEdits ? p.videoEdits : undefined,
+        videoOverlayUri: video && p.videoOverlayUri ? p.videoOverlayUri : undefined,
         destruct: video && p.destruct ? p.destruct : undefined,
         audio,
         thumbnailUri: thumb,

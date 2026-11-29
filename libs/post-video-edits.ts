@@ -5,6 +5,8 @@
  */
 import { DEFAULT_ADJUST, studioColorMatrix, type StudioAdjust } from "./imageFilters";
 import { cropPayload, type CropRatioId, type VideoCropRect } from "./video-crop";
+import type { VideoPiece } from "./video-pieces";
+import { cleanVideoTexts, type VideoTextItem } from "./video-text";
 
 export interface PostVideoEdits {
   mirror?: boolean;
@@ -19,6 +21,14 @@ export interface PostVideoEdits {
   cropRatio?: CropRatioId;
   /** Playback speed baked into the posted file (1 = as filmed). */
   speed?: number;
+  /** Split / Delete: where it was split, a time inside each piece taken out, and what is left. */
+  splits?: number[];
+  dropped?: number[];
+  keep?: VideoPiece[];
+  /** Words over the whole video, the finished frame's shape, and their baked PNG. */
+  texts?: VideoTextItem[];
+  textAspect?: number;
+  overlayUri?: string;
 }
 
 /** The speeds the video editor offers. Same list as the backend (job/video-edits). */
@@ -31,6 +41,8 @@ export interface VideoEditsPayload {
   vignette?: number;
   crop?: VideoCropRect;
   speed?: number;
+  /** Source seconds to keep, in order; the gaps are cut out. */
+  keep?: VideoPiece[];
 }
 
 export function videoEditsMatrix(e?: PostVideoEdits | null): number[] | null {
@@ -51,7 +63,13 @@ export function videoEditsPayload(e?: PostVideoEdits | null): VideoEditsPayload 
   const crop = cropPayload(e.crop);
   if (crop) out.crop = crop;
   if (e.speed && e.speed !== 1 && (VIDEO_SPEEDS as readonly number[]).includes(e.speed)) out.speed = e.speed;
+  if (e.keep && e.keep.length >= 2) out.keep = e.keep;
   return Object.keys(out).length ? out : null;
+}
+
+/** Anything to keep on the post: picture edits, pieces or words. */
+export function hasVideoEdits(e?: PostVideoEdits | null): boolean {
+  return videoEditsPayload(e) != null || !!e?.splits?.length || !!cleanVideoTexts(e?.texts);
 }
 
 /** Self-destructing posts: how long the post stays up. Same list as the backend. */

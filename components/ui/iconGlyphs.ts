@@ -280,6 +280,7 @@ export const iconGlyphs: Partial<Record<string, string>> = {
   Snowflake: "\ue169",
   Sparkles: "\ue417",
   SpellCheck: "\ue49f",
+  Split: "\ue445",
   Square: "\ue16b",
   SquarePen: "\ue176",
   SquareRoundCorner: "\ue64d",

@@ -1,5 +1,5 @@
 {
-  "dmVideo": {
+  "dmVideo": {"text": "Text", "textPlaceholder": "Hier tippen", "split": "Teilen", "pieceDelete": "Löschen", "pieceRestore": "Zurückholen", "splitReset": "Alles verbinden", "splitHint": "An der gelben Linie teilen, dann ein Stück antippen, um es zu löschen", "textBox": "Hintergrund", "textRemove": "Text entfernen", "textClean": "Schlicht", "textBold": "Fett", "textSerif": "Serif", "textMono": "Mono", "textSize": "Textgröße", "textHint": "Füge Wörter hinzu, die das ganze Video bleiben. Ziehen zum Verschieben, Zusammenziehen für die Größe.", "textAdd": "Text hinzufügen", 
     "cover": "Titelbild",
     "trim": "Zuschneiden",
     "mirror": "Spiegeln",

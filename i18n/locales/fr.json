@@ -263,7 +263,7 @@
     "momentEnded": "Ce Moment est terminé",
     "momentOpenFailed": "Impossible d'ouvrir ce Moment"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Texte", "textPlaceholder": "Écris ici", "split": "Couper", "pieceDelete": "Supprimer", "pieceRestore": "Remettre", "splitReset": "Tout rejoindre", "splitHint": "Coupe à la ligne jaune, puis touche un morceau pour le supprimer", "textBox": "Fond", "textRemove": "Retirer le texte", "textClean": "Simple", "textBold": "Gras", "textSerif": "Serif", "textMono": "Mono", "textSize": "Taille du texte", "textHint": "Ajoute des mots qui restent sur toute la vidéo. Fais glisser pour déplacer, pince pour la taille.", "textAdd": "Ajouter du texte", 
     "cover": "Couverture",
     "trim": "Découper",
     "mirror": "Miroir",

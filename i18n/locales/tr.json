@@ -1109,7 +1109,7 @@
     "momentEnded": "O An sona erdi",
     "momentOpenFailed": "O An açılamadı"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Metin", "textPlaceholder": "Buraya yaz", "split": "Böl", "pieceDelete": "Sil", "pieceRestore": "Geri koy", "splitReset": "Hepsini birleştir", "splitHint": "Sarı çizgiden böl, sonra silmek için bir parçaya dokun", "textBox": "Arka plan", "textRemove": "Metni kaldır", "textClean": "Sade", "textBold": "Kalın", "textSerif": "Serif", "textMono": "Mono", "textSize": "Metin boyutu", "textHint": "Videonun tamamında kalacak yazı ekle. Taşımak için sürükle, boyut için iki parmakla sıkıştır.", "textAdd": "Metin ekle", 
     "cover": "Kapak",
     "trim": "Kırp",
     "mirror": "Yansıt",

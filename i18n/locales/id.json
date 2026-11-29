@@ -1,5 +1,5 @@
 {
-  "dmVideo": {
+  "dmVideo": {"text": "Teks", "textPlaceholder": "Ketik di sini", "split": "Bagi", "pieceDelete": "Hapus", "pieceRestore": "Kembalikan", "splitReset": "Gabung semua", "splitHint": "Bagi di garis kuning, lalu ketuk bagian untuk menghapusnya", "textBox": "Latar", "textRemove": "Hapus teks", "textClean": "Polos", "textBold": "Tebal", "textSerif": "Serif", "textMono": "Mono", "textSize": "Ukuran teks", "textHint": "Tambahkan kata yang tetap ada di seluruh video. Seret untuk memindah, cubit untuk ukuran.", "textAdd": "Tambah teks", 
     "cover": "Cover",
     "trim": "Potong",
     "mirror": "Cermin",
