@@ -71,7 +71,7 @@ import CommunityDescription from "../components/Communities/CommunityDescription
 import { TopHolders } from "../components/Communities/TopHolders";
 import { formatHolderAmount, holderGateMessage, holderGateOf, isDehubToken, runHolderCheck } from "../libs/holder-gate";
 import GroupCallButtons from "../components/Call/GroupCallButtons";
-import CatchUpSheet, { runCatchUp } from "../components/Communities/CatchUpSheet";
+import CatchUpSheet, { CATCH_UP_ICON, runCatchUp } from "../components/Communities/CatchUpSheet";
 import LiveChatSearch, { rememberChatSearch, useChatSearch, type ChatSearchPerson, type ChatSearchSource } from "../components/LiveChat/LiveChatSearch";
 import { searchCommunityChat } from "../services/community-chat-search";
 import { communityKindOf, confirmEntry, entryPriceOf, entryStatus, isPublicChatCommunity } from "../libs/community-kinds";
@@ -826,7 +826,7 @@ const CommunityDetailScreen: React.FC = () => {
                 accessibilityLabel={t("communities.catchUp.button", { defaultValue: "Catch me up" })}
                 testID="community-catch-up"
               >
-                <Icon name="History" size={18} color="#FFFFFF" />
+                <Icon name={CATCH_UP_ICON} size={18} color="#FFFFFF" />
               </TouchableOpacity>
             ) : null}
             {isMember && kind === "group" ? (

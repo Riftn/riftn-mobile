@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
+import { CATCH_UP_ICON } from "../Communities/CatchUpSheet";
 import MessageSurface from "../DM/MessageSurface";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useCall } from "../../context/CallContext";
@@ -63,7 +64,7 @@ export default function PublicChatHeaderMenu({ onInfo, canCall, onCatchUp }: { o
             ) : null}
             {onCatchUp && (
               <>
-                <Row color={colors.foreground} icon="History" label={t("communities.catchUp.button", "Catch me up")} onPress={() => { close(); onCatchUp(); }} />
+                <Row color={colors.foreground} icon={CATCH_UP_ICON} label={t("communities.catchUp.button", "Catch me up")} onPress={() => { close(); onCatchUp(); }} />
                 {line}
               </>
             )}

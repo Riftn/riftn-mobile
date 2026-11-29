@@ -17,6 +17,8 @@ import { formatCount } from "../../libs/format-count";
 import { ASSISTANT_ADDRESS, ASSISTANT_USERNAME } from "../../libs/assistant";
 import { ScreenNames } from "../../navigation/ScreenNames";
 
+export const CATCH_UP_ICON = "History";
+
 // Inline greys, not text-white classes: the sheet renders in its own root,
 // and System Light's tone pass flips inline greys to ink there.
 
