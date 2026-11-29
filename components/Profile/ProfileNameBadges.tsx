@@ -4,9 +4,8 @@
  * - The creator/business category ("Video creator", "Shop") used to be a
  *   grey line of text under the bio. It is now a glossy badge in the
  *   category's own colour beside the name; tapping it slides its name out.
- * - When the Badge Museum is switched on, the three rarest earned milestone
- *   medals sit beside the name too, in their own colours. Tapping them opens
- *   the museum.
+ * - Milestone medals stay in the Badge Museum: the poster asked for the
+ *   name to keep just one special badge (common/EarlySupporterChip) beside it.
  *
  * Twin of web's components/app/profile/ProfileNameBadges.tsx.
  */
@@ -18,8 +17,6 @@ import Icon, { type IconName } from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { readAccountCategory, readAccountType } from "../../libs/account-type";
 import { BLACK, WHITE, categoryColour, faceStops, glyphOn, hsla, mixRgb } from "../../libs/badgeColours";
-import { earnedByRarity, useMilestones } from "../../hooks/useMilestones";
-import { BadgeMuseumSheet, Medal, useMedalInk } from "./BadgeMuseum";
 
 /** One glyph per category; the same names as web. */
 const CATEGORY_ICONS: Record<string, IconName> = {
@@ -144,36 +141,5 @@ export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undef
         </Animated.View>
       ) : null}
     </Pressable>
-  );
-};
-
-/**
- * The three rarest earned milestone medals beside the name, only while the
- * Badge Museum is switched on. Tapping them opens the museum.
- */
-export const NameMilestoneMedals: FC<{ address?: string | null }> = ({ address }) => {
-  const { t } = useTranslation();
-  const ink = useMedalInk();
-  const [open, setOpen] = useState(false);
-  const { data } = useMilestones(address);
-  if (!data || data.hidden) return null;
-  const top = earnedByRarity(data.milestones).slice(0, 3);
-  if (!top.length) return null;
-
-  return (
-    <>
-      <Pressable
-        onPress={() => setOpen(true)}
-        hitSlop={8}
-        accessibilityRole="button"
-        accessibilityLabel={t("badgeMuseum.open")}
-        style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 4, height: 30, opacity: pressed ? 0.85 : 1 })}
-      >
-        {top.map((m) => (
-          <Medal key={m.id} m={m} size={DISC} ink={ink} />
-        ))}
-      </Pressable>
-      {open && <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} />}
-    </>
   );
 };

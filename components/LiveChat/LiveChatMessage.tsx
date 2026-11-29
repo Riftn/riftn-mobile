@@ -135,13 +135,10 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
 
   useEffect(() => {
     if (highlighted) {
+      // One soft glow that holds, then fades: no blinking.
       highlightOpacity.value = withSequence(
-        withTiming(1, { duration: 300 }),
-        withTiming(0.4, { duration: 350 }),
-        withTiming(1, { duration: 350 }),
-        withTiming(0.4, { duration: 350 }),
-        withTiming(1, { duration: 350 }),
-        withDelay(600, withTiming(0, { duration: 500 })),
+        withTiming(1, { duration: 220 }),
+        withDelay(1500, withTiming(0, { duration: 700 })),
       );
     } else {
       highlightOpacity.value = 0;

@@ -35,7 +35,7 @@ import { useNoteWords } from "./note-translate";
 import { formatCount } from "../../libs/format-count";
 import { useUser } from "../../context/AuthContext";
 import { BoldText, stripBold } from "../../libs/bold-markup";
-import { getActivityShelfPreferences, setActivityBarHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
+import { getActivityShelfPreferences, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "../Stories/ActivityShelfMenu";
 
 export const NOTES_QUERY_KEY = ["dm-notes"] as const;
@@ -799,7 +799,6 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
 /** The Status row at the top of Chat, for signed-in people. */
 export function StatusRow({ me, onOpen }: { me: StoryAuthor | null; onOpen: (entry: NoteEntry | null) => void }) {
   const { t } = useTranslation();
-  const c = useNoteInk();
   const queryClient = useQueryClient();
   const { statusesHidden } = useActivityShelfPreferences();
   const [menu, setMenu] = useState<{ target?: ActivityTarget } | null>();
@@ -808,22 +807,21 @@ export function StatusRow({ me, onOpen }: { me: StoryAuthor | null; onOpen: (ent
   const notes = data?.notes ?? [];
   const self = mine?.author ?? me;
   if (!self) return null;
-  if (statusesHidden) {
-    return <Pressable accessibilityRole="button" onPress={() => { setMenu(null); setActivityBarHidden(false, "status"); }}
-      style={{ alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, marginHorizontal: 14, minHeight: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: c.bubble }}>
-      <Ionicons name="eye-outline" size={16} color={c.ink} />
-      <Text style={{ color: c.ink, fontSize: 13, fontWeight: "600" }}>{t("notes.showStatusBar", { defaultValue: "Show status bar" })}</Text>
-    </Pressable>;
-  }
   return (
     <>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 14, paddingBottom: 4 }} keyboardShouldPersistTaps="handled">
-        <StatusTile own author={self} note={mine?.note ?? null} label={t("notes.yourStatus", { defaultValue: "Your status" })} onPress={() => onOpen(null)} onMenu={() => setMenu({})} />
-        {notes.map((entry) => (
-          <StatusTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} onPress={() => onOpen(entry)}
-            onMenu={() => setMenu({ target: { kind: "status", ids: [statusKey(entry)], creator: entry.author.address, open: () => onOpen(entry) } })} />
-        ))}
-      </ScrollView>
+      {statusesHidden ? (
+        <Pressable accessible={false} style={{ height: 16, alignSelf: "stretch" }}
+          onLongPress={() => setMenu({})}
+          onPointerDown={event => { if (event.nativeEvent.button === 2) setMenu({}); }} />
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 14, paddingBottom: 4 }} keyboardShouldPersistTaps="handled">
+          <StatusTile own author={self} note={mine?.note ?? null} label={t("notes.yourStatus", { defaultValue: "Your status" })} onPress={() => onOpen(null)} onMenu={() => setMenu({})} />
+          {notes.map((entry) => (
+            <StatusTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} onPress={() => onOpen(entry)}
+              onMenu={() => setMenu({ target: { kind: "status", ids: [statusKey(entry)], creator: entry.author.address, open: () => onOpen(entry) } })} />
+          ))}
+        </ScrollView>
+      )}
       {menu !== undefined && <ActivityShelfMenu target={menu?.target} visible={!!menu} onClose={() => setMenu(null)} bar="status"
         onModerated={() => { void queryClient.invalidateQueries({ queryKey: NOTES_QUERY_KEY }); }} />}
     </>

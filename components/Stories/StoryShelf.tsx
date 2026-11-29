@@ -253,17 +253,16 @@ function usePillColors() {
 
 const PILL_H = 52;
 const FACE_SIZE = 36;
-const PILL_RADIUS = 17;
-const RING_SIZE = FACE_SIZE + 7;
-const FACE_INSET = (PILL_H - RING_SIZE) / 2;
-const FACE_RADIUS = PILL_RADIUS - (PILL_H - FACE_SIZE) / 2;
+const FACE_RADIUS = 12;
+const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
+const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
 
 function CreateTile({ onActivityOptions }: { onActivityOptions: () => void }) {
-  const { ink } = usePillColors();
+  const { ink, ring } = usePillColors();
   return (
     <StoryCreateTile height={PILL_H} onActivityOptions={onActivityOptions}>
-      <View style={[styles.createFace, { borderColor: ink }]}>
-        <Icon name="Plus" size={18} color={ink} strokeWidth={2} />
+      <View style={[styles.createKey, { borderColor: ring }]}>
+        <Icon name="Plus" size={24} color={ink} strokeWidth={2} />
       </View>
     </StoryCreateTile>
   );
@@ -473,9 +472,9 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
 const styles = StyleSheet.create({
   restore: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, marginVertical: 6, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1 },
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
-  row: { flexGrow: 1, gap: 8, paddingVertical: 2, alignItems: "center" },
+  createKey: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
   singleRow: { width: "100%" },
-  createFace: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   pill: {
     flexGrow: 1,
     // Audience updates must not change the width of a pill during a swipe.
@@ -486,12 +485,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    paddingHorizontal: FACE_INSET - 1,
+    gap: 6,
+    paddingHorizontal: FACE_INSET - 3.5 - 1,
     overflow: "hidden",
   },
   pillSingle: { flex: 1, minWidth: 0 },
-  ring: { width: RING_SIZE, height: RING_SIZE, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
+  ring: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, padding: 2, alignItems: "center", justifyContent: "center" },
   faceSeen: { opacity: 0.8 },
   text: { flexShrink: 1, minWidth: 0, gap: 1 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 5, minWidth: 0 },

@@ -220,7 +220,7 @@ export type AppStackParamList = {
   [ScreenNames.Profile]: undefined;
   [ScreenNames.Earnings]: undefined;
   /** Menu entries deep-link to a tab: Bookmarks opens "saved". */
-  [ScreenNames.MyLibrary]: { initialTab?: "myPosts" | "liked" | "saved" | "unlocked" | "watched" } | undefined;
+  [ScreenNames.MyLibrary]: { initialTab?: "myPosts" | "liked" | "saved" | "folders" | "unlocked" | "watched" } | undefined;
   [ScreenNames.FullscreenVideo]: {
     /** The source the feed card was playing: the HLS ladder when the post has one. */
     videoUrl: string;

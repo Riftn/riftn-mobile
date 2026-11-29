@@ -56,7 +56,7 @@ import ImageViewerModal from "../common/ImageViewerModal";
 import BadgePatronChip from "../common/BadgePatronChip";
 import EarlySupporterChip from "../common/EarlySupporterChip";
 import { BadgeMuseumPanel } from "./BadgeMuseum";
-import { CategoryBadge, NameMilestoneMedals } from "./ProfileNameBadges";
+import { CategoryBadge } from "./ProfileNameBadges";
 import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
@@ -485,11 +485,12 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               </Pressable>
             )}
             <StreamerBadge address={address} canSelect fontSize={24} lineHeight={30} />
-            {/* Colourful badges: the creator/business category (it used to be
-                a grey line of text under the bio), then the rarest museum
-                medals while the Badge Museum is switched on. */}
+            {/* Beside the name's badge: one special badge for an early
+                supporter, then the creator/business category (it used to be
+                a grey line of text under the bio). Milestone medals stay in
+                the Badge Museum. */}
+            {showBadgeChips && <EarlySupporterChip address={address} username={user?.username} />}
             <CategoryBadge customs={user?.customs as Record<string, unknown> | undefined} />
-            {showBadgeChips && <NameMilestoneMedals address={address} />}
           </View>
 
           {/* Username + wallet address */}
@@ -528,9 +529,6 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             {/* A lent badge draws like any other badge everywhere else; this
                 is the one place that says whose it is. */}
             <BadgePatronChip lookupId={address} />
-            {showBadgeChips && (
-              <EarlySupporterChip address={address} username={user?.username} />
-            )}
             {!!address && (
               <View className="flex-row items-center">
                 <Ionicons

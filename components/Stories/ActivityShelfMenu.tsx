@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuthActions, useUser } from "../../context/AuthContext";
-import { setActivityBarHidden, setActivityItemsHidden } from "../../libs/activity-shelf-preferences";
+import { setActivityBarHidden, setActivityItemsHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { blockUser } from "../../services/block.service";
 import { muteUser } from "../../services/mute.service";
@@ -23,6 +23,8 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
   onModerated?: () => void;
 }) {
   const { t } = useTranslation();
+  const { statusesHidden } = useActivityShelfPreferences();
+  const restoring = bar === "status" && statusesHidden;
   const { requireAuth } = useAuthActions();
   const user = useUser();
   const queryClient = useQueryClient();
@@ -39,9 +41,9 @@ export function ActivityShelfMenu({ visible, target, onClose, bar = "activity", 
     action?.();
   }, []);
   const tiles: HoldTile[] = [{
-    key: "hide-bar", icon: "EyeOff",
-    label: bar === "status" ? t("notes.hideStatusBar", { defaultValue: "Hide status bar" }) : t("stories.activity.hideBar", { defaultValue: "Hide activity bar" }),
-    onPress: run(() => setActivityBarHidden(true, bar)), secondary: true,
+    key: "hide-bar", icon: restoring ? "Eye" : "EyeOff",
+    label: restoring ? t("notes.showStatusBar", { defaultValue: "Show status bar" }) : bar === "status" ? t("notes.hideStatusBar", { defaultValue: "Hide status bar" }) : t("stories.activity.hideBar", { defaultValue: "Hide activity bar" }),
+    onPress: run(() => setActivityBarHidden(!restoring, bar)), secondary: true,
   }];
 
   if (target) {

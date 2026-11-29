@@ -32,7 +32,7 @@ export const PAGE_IDENTITY_ICONS: Partial<Record<ScreenNames, ThemeIconKey>> = {
   [ScreenNames.YourVideos]: 'videos',
   [ScreenNames.LikedVideos]: 'videos',
   [ScreenNames.SavedPosts]: 'bookmarks',
-  [ScreenNames.MyLibrary]: 'posts',
+  [ScreenNames.MyLibrary]: 'bookmarks',
   [ScreenNames.Dpay]: 'buy',
   [ScreenNames.Dex]: 'buy',
   [ScreenNames.DexPool]: 'buy',

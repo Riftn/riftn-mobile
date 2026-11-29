@@ -18,6 +18,8 @@ import { getSolanaAddress, getSolanaKeypair } from '../services/solana.service';
 import { readWithTimeout } from './dex-read-timeout';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 
+import type { TradeIntent } from './solana-trade-validation';
+
 const JUP = 'https://lite-api.jup.ag';
 export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const SOL_MINT = 'So11111111111111111111111111111111111111112';
@@ -62,8 +64,10 @@ async function jup<T>(path: string, init?: RequestInit): Promise<T> {
   return json;
 }
 
-async function sign(base64: string): Promise<{ signature: string; serialized: string }> {
+async function sign(base64: string, intent: TradeIntent): Promise<{ signature: string; serialized: string }> {
   const tx = VersionedTransaction.deserialize(Buffer.from(base64, 'base64'));
+  const { validateTrade } = await import('./solana-trade-validation');
+  await readWithTimeout(validateTrade(tx, intent, getSolanaRpcUrl()), 'Trade validation', 25000);
   tx.sign([await getSolanaKeypair()]);
   return { signature: ethers.utils.base58.encode(tx.signatures[0]), serialized: Buffer.from(tx.serialize()).toString('base64') };
 }
@@ -87,6 +91,7 @@ export interface SolanaQuote {
   inAmount: bigint;
   outAmount: bigint;
   minOut: bigint;
+  slippageBps: number;
   priceImpactPct: number;
   usdValue: number | null;
   raw: Record<string, unknown>;
@@ -94,10 +99,18 @@ export interface SolanaQuote {
 
 export async function quoteSolanaSwap(inputMint: string, outputMint: string, amount: bigint, slippageBps = 100): Promise<SolanaQuote> {
   if (amount <= 0n) throw new Error(_translateCopy('copy.d8a7700e1f88', { defaultValue: 'Enter an amount' }));
-  const params = `inputMint=${inputMint}&outputMint=${outputMint}&amount=${amount.toString()}&slippageBps=${slippageBps}`;
+  const params = `inputMint=${inputMint}&outputMint=${outputMint}&amount=${amount.toString()}&slippageBps=${slippageBps}&instructionVersion=V1`;
   const raw = await jup<Record<string, unknown> & { inAmount: string; outAmount: string; otherAmountThreshold: string; priceImpactPct?: string; swapUsdValue?: string }>(`/swap/v1/quote?${params}`);
+  const outAmount = BigInt(raw.outAmount);
+  const minOut = BigInt(raw.otherAmountThreshold);
+  if (raw.inputMint !== inputMint || raw.outputMint !== outputMint || inputMint === outputMint ||
+      raw.swapMode !== 'ExactIn' || raw.slippageBps !== slippageBps || BigInt(raw.inAmount) !== amount ||
+      !Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps >= 10000 || minOut <= 0n ||
+      minOut > outAmount || minOut < outAmount * BigInt(10000 - slippageBps) / 10000n) {
+    throw new Error('The quote does not match the requested swap.');
+  }
   return {
-    inputMint, outputMint, inAmount: BigInt(raw.inAmount), outAmount: BigInt(raw.outAmount), minOut: BigInt(raw.otherAmountThreshold),
+    inputMint, outputMint, inAmount: amount, outAmount, minOut, slippageBps,
     priceImpactPct: Number(raw.priceImpactPct ?? 0) * 100, usdValue: Number(raw.swapUsdValue) || null, raw,
   };
 }
@@ -105,11 +118,11 @@ export async function quoteSolanaSwap(inputMint: string, outputMint: string, amo
 export async function runSolanaSwap(quote: SolanaQuote, trader: string): Promise<string> {
   const built = await jup<{ swapTransaction: string; simulationError?: unknown }>('/swap/v1/swap', {
     method: 'POST',
-    body: JSON.stringify({ quoteResponse: quote.raw, userPublicKey: trader, dynamicComputeUnitLimit: true, prioritizationFeeLamports: 'auto', wrapAndUnwrapSol: true }),
+    body: JSON.stringify({ quoteResponse: quote.raw, userPublicKey: trader, dynamicComputeUnitLimit: true, prioritizationFeeLamports: { priorityLevelWithMaxLamports: { priorityLevel: 'high', maxLamports: 995000 } }, wrapAndUnwrapSol: true }),
   });
   if (built.simulationError) throw new Error(_translateCopy('copy.737ab9187095', { defaultValue: 'This swap would fail right now. Try a smaller amount.' }));
-  const { signature, serialized } = await sign(built.swapTransaction);
-  await rpc<string>('sendTransaction', [serialized, { encoding: 'base64', skipPreflight: true, maxRetries: 3 }]);
+  const { signature, serialized } = await sign(built.swapTransaction, { ...quote, kind: 'swap', trader });
+  await rpc<string>('sendTransaction', [serialized, { encoding: 'base64', skipPreflight: false, maxRetries: 3 }]);
   await confirm(signature);
   return signature;
 }
@@ -133,7 +146,7 @@ export async function placeSolanaOrder(input: SolanaOrderInput): Promise<{ order
     body: JSON.stringify({ inputMint, outputMint, maker: input.trader, payer: input.trader, computeUnitPrice: 'auto', wrapAndUnwrapSol: true,
       params: { makingAmount: making.toString(), takingAmount: taking.toString() } }),
   });
-  const { signature, serialized } = await sign(created.transaction);
+  const { signature, serialized } = await sign(created.transaction, { kind: 'create', trader: input.trader, order: created.order, inputMint, outputMint, making, taking });
   await jup('/trigger/v1/execute', { method: 'POST', body: JSON.stringify({ signedTransaction: serialized, requestId: created.requestId }) });
   await confirm(signature);
   return { order: created.order, signature };
@@ -143,7 +156,7 @@ export async function cancelSolanaOrder(trader: string, order: string): Promise<
   const built = await jup<{ transaction: string; requestId: string }>('/trigger/v1/cancelOrder', {
     method: 'POST', body: JSON.stringify({ maker: trader, order, computeUnitPrice: 'auto' }),
   });
-  const { signature, serialized } = await sign(built.transaction);
+  const { signature, serialized } = await sign(built.transaction, { kind: 'cancel', trader, order });
   await jup('/trigger/v1/execute', { method: 'POST', body: JSON.stringify({ signedTransaction: serialized, requestId: built.requestId }) });
   await confirm(signature);
   return signature;

@@ -6,7 +6,9 @@
  * sheet carries the reactions and the actions. Same sheet as live chat
  * (HoldSheet); mirrors dehubweb ChatHoldSheet on comments.
  */
-import React, { memo, useCallback } from "react";
+import React, { memo, useCallback, useState } from "react";
+import { useAuthState } from "../../context/AuthContext";
+import ReplyThreadSettings, { type ReplyThreadTarget } from "../Notifications/ReplyThreadSettings";
 import { shareWithRef } from "../../libs/shareRef";
 import { useTranslation } from "react-i18next";
 import { copyToClipboard } from "../../libs/clipboard.utils";
@@ -129,6 +131,9 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   liftTop,
 }) => {
   const { t } = useTranslation();
+  const { isSignedIn } = useAuthState();
+  const [threadTarget, setThreadTarget] = useState<ReplyThreadTarget | null>(null);
+  const threadSettings = threadTarget && <ReplyThreadSettings target={threadTarget} onClose={() => setThreadTarget(null)} />;
 
   /** Close first, then act, so a keyboard or a second sheet opens on a settled screen. */
   const run = useCallback((fn?: () => void, delay = 150) => {
@@ -149,7 +154,12 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
     }
   }, [onClose, tokenId, comment, t]);
 
-  if (!comment) return <HoldSheet visible={false} layout={null} onClose={onClose} reactions={null} tiles={[]} onLift={onLift} />;
+  if (!comment) return (
+    <>
+      <HoldSheet visible={false} layout={null} onClose={onClose} reactions={null} tiles={[]} onLift={onLift} />
+      {threadSettings}
+    </>
+  );
 
   // Reactions: somebody else's comment only (the server refuses a self-like).
   const current = myReaction ?? (liked ? "like" : disliked ? "dislike" : null);
@@ -192,22 +202,31 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
     label: comment.hiddenByCreator ? t("hideReply.unhide") : t("hideReply.hide"),
     onPress: () => run(onHide),
   });
+  if (isSignedIn && tokenId != null && Number.isSafeInteger(Number(tokenId))) tiles.push({
+    key: "thread-notifications",
+    icon: "Bell",
+    label: t("notifications.threadSettings", "Thread notifications"),
+    onPress: () => run(() => setThreadTarget({ tokenId, commentId: comment.id })),
+  });
   // Report: somebody else's comment only, the server refuses a self-report.
   if (!isOwnComment && onReport) tiles.push({ key: "report", icon: "Flag", label: t("postOptions.report"), onPress: () => run(onReport) });
   if (isOwnComment && onEdit && !isMediaComment(comment)) tiles.push({ key: "edit", icon: "Pencil", label: t("common.edit"), onPress: () => run(onEdit) });
   if (canDelete && onDelete) tiles.push({ key: "delete", icon: "Trash2", label: t("common.delete"), destructive: true, onPress: () => run(onDelete, 100) });
 
   return (
-    <HoldSheet
-      visible={visible}
-      layout={layout}
-      onClose={onClose}
-      reactions={reactions}
-      onReaction={(key) => run(() => react?.(key as PostReaction), 100)}
-      tiles={tiles}
-      onLift={onLift}
-      liftTop={liftTop}
-    />
+    <>
+      <HoldSheet
+        visible={visible}
+        layout={layout}
+        onClose={onClose}
+        reactions={reactions}
+        onReaction={(key) => run(() => react?.(key as PostReaction), 100)}
+        tiles={tiles}
+        onLift={onLift}
+        liftTop={liftTop}
+      />
+      {threadSettings}
+    </>
   );
 };
 

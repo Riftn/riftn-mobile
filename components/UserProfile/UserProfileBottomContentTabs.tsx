@@ -623,22 +623,36 @@ const UserProfileBottomContentTabsInner: React.FC<
    * and a 420pt filter panel inside it would be taller than the sheet. The
    * state survives the collapse, so expanding again brings it back.
    */
+  // The toolbar row belongs to the tabs it serves, in each of those tabs' own
+  // header, built once. It used to follow the active tab in a header every
+  // tab shared, so switching between a content tab and Posts, Fractions,
+  // Subs or Audio added or removed the row in every mounted tab at the tap:
+  // the list under the tab bar jumped by a row and each header laid out again.
   const ContentToolbar = useMemo(() => {
-    if (!isFullScreen || !CONTENT_BACKED_TABS.includes(activeTab)) return null;
-    return (
-      <>
-        <ProfileContentToolbar {...toolbar} showViewToggle onArrange={isOwnProfile && address ? openArrange : undefined} />
-        <ProfileFilterDrawer {...panel} onClose={toolbar.onFiltersClose} />
-        {arrangeOpen && !!address && (
-          <ProfileArrangeSheet visible onClose={closeArrange} address={address} hasCustomOrder={customOrder} onSaved={handleOrderSaved} />
-        )}
-      </>
-    );
-  }, [isFullScreen, activeTab, toolbar, panel, isOwnProfile, address, arrangeOpen, openArrange, closeArrange, customOrder, handleOrderSaved]);
+    if (!isFullScreen) return null;
+    return <ProfileContentToolbar {...toolbar} showViewToggle onArrange={isOwnProfile && address ? openArrange : undefined} />;
+  }, [isFullScreen, toolbar, isOwnProfile, address, openArrange]);
+  const ContentToolbarSheets = isFullScreen && CONTENT_BACKED_TABS.includes(activeTab) ? (
+    <>
+      <ProfileFilterDrawer {...panel} onClose={toolbar.onFiltersClose} />
+      {arrangeOpen && !!address && (
+        <ProfileArrangeSheet visible onClose={closeArrange} address={address} hasCustomOrder={customOrder} onSaved={handleOrderSaved} />
+      )}
+    </>
+  ) : null;
 
   // Simple white activity indicator for loading state (preserves header visibility)
   // Fullscreen list header: profile header + optional Edit Profile + tab bar inside FlatList
-  const fullScreenListHeader = useMemo(() => {
+  const plainListHeader = useMemo(() => {
+    if (!profileHeader) return undefined;
+    return (
+      <View>
+        <Animated.View style={expandedHeaderStyle} onLayout={handleHeaderLayout}>{profileHeader}</Animated.View>
+        {TabBar}
+      </View>
+    );
+  }, [profileHeader, handleHeaderLayout, TabBar, expandedHeaderStyle]);
+  const contentListHeader = useMemo(() => {
     if (!profileHeader) return undefined;
     return (
       <View>
@@ -689,6 +703,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   // effects (players, viewability, view tracking) stopped, state kept.
   const renderTabContent = (tab: ContentTab, { onAnimatedScroll: scrollHandler }: ProfilePaneScrollHandlers) => {
     const mt = isFullScreen ? 0 : 4;
+    const fullScreenListHeader = CONTENT_BACKED_TABS.includes(tab) ? contentListHeader : plainListHeader;
     switch (tab) {
       case "home":
         return (
@@ -871,6 +886,7 @@ const UserProfileBottomContentTabsInner: React.FC<
           {(handlers) => renderTabContent(tab, handlers)}
         </ProfilePane>
       )))}
+      {ContentToolbarSheets}
 
       {isFullScreen && (
         <Animated.View

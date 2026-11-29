@@ -1,4 +1,5 @@
 import i18n, { type TFunction } from 'i18next';
+import { formatCount } from '../libs/format-count';
 
 const STAGE_ROOM_COPY = {
   "en": {
@@ -206,11 +207,23 @@ export function stageTopicLabel(t: TFunction, topic: string) {
   });
 }
 
+function pluralForm(locale: string, count: number): string {
+  // Some Android builds ship Hermes without Intl.PluralRules; `new undefined`
+  // there crashed the whole live stage card.
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.PluralRules === 'function') {
+      return new Intl.PluralRules(locale).select(count);
+    }
+  } catch {
+    // fall through to the simple rule below
+  }
+  return count === 1 ? 'one' : 'other';
+}
+
 export function stageHeadcount(count: number) {
   const locale = stageRoomLocale();
   const copy = STAGE_ROOM_COPY[locale];
-  const form = new Intl.PluralRules(locale).select(count);
-  const variant = Reflect.get(copy, 'stageHeadcount_' + form);
+  const variant = Reflect.get(copy, 'stageHeadcount_' + pluralForm(locale, count));
   const template = typeof variant === 'string' ? variant : copy.stageHeadcount_other;
-  return template.replace('{{count}}', new Intl.NumberFormat(locale).format(count));
+  return template.replace('{{count}}', formatCount(count));
 }

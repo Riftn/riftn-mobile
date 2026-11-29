@@ -1,3 +1,4 @@
+import ReplyThreadSettings from "../components/Notifications/ReplyThreadSettings";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import { deleteNotificationIds } from "../libs/delete-notifications";
 import { formatCount } from "../libs/format-count";
@@ -662,6 +663,15 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const sentence = localizedNotificationContent(item, t, i18n.language) ?? item.content;
   // Translate shows the row and its comment or request in the reader's
   // language until Show original.
+  const [threadSettingsId, setThreadSettingsId] = useState<string>();
+  const threadPostId = item.tokenId ?? item.comment?.tokenId;
+  const threadCommentId = item.parentCommentId ?? item.commentId ?? item.comment?.id;
+  const isThreadReply = item.type === NotificationType.COMMENT_REPLY ||
+    item.type === NotificationType.CREATOR_COMMENT_REPLY ||
+    (item.type === NotificationType.COMMENT && item.parentCommentId != null);
+  const threadTarget = isThreadReply && threadPostId != null && threadCommentId != null
+    ? { tokenId: threadPostId, commentId: threadCommentId }
+    : null;
   const [translateOffer, setTranslateOffer] = useState(false);
   const [translateOn, setTranslateOn] = useState(false);
   useEffect(() => {
@@ -978,6 +988,17 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             </TouchableOpacity>
           )}
 
+          {!selecting && threadTarget && (
+            <PrimaryButton
+              neutral
+              size="icon"
+              icon="Bell"
+              title={t("notifications.threadSettings", "Thread notifications")}
+              style={{ alignSelf: "flex-start", marginTop: 6 }}
+              onPress={() => setThreadSettingsId(item._id)}
+            />
+          )}
+
           {/* The comment itself, whole, with Reply / Like / Tip right here. */}
           {notificationHasComment(item) && (
             <NotificationCommentCard
@@ -1220,6 +1241,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           </View>
         )}
       </TouchableOpacity>
+
+      {threadSettingsId === item._id && threadTarget && (
+        <ReplyThreadSettings target={threadTarget} onClose={() => setThreadSettingsId(undefined)} />
+      )}
 
       {isModerationDecision && (
         <AppealSheet

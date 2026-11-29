@@ -1,3 +1,4 @@
+import { FLICK_MIN, FLICK_SPEED } from "../Chat/SwipeToReply";
 import { usePerfProbe } from "../../libs/perfTrace";
 import { outsideImage } from "../../libs/outside-image";
 import { ReactionChips } from "./MessageReactions";
@@ -422,8 +423,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         .onUpdate((e) => {
           translateX.value = Math.min(Math.max(e.translationX, -80), 80);
         })
-        .onEnd((_event, success) => {
-          if (success && Math.abs(translateX.value) >= REPLY_THRESHOLD) {
+        .onEnd((e, success) => {
+          // A quick flick counts too, as in group chats (Chat/SwipeToReply).
+          const flick = Math.abs(e.velocityX) > FLICK_SPEED && Math.sign(e.velocityX) === Math.sign(translateX.value)
+            && Math.abs(translateX.value) >= FLICK_MIN;
+          if (success && (Math.abs(translateX.value) >= REPLY_THRESHOLD || flick)) {
             runOnJS(fireSwipeReply)();
           }
         })

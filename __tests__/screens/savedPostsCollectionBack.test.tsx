@@ -20,6 +20,8 @@ jest.mock('react-native', () => {
     TextInput: 'TextInput',
     KeyboardAvoidingView: 'KeyboardAvoidingView',
     ScrollView: 'ScrollView',
+    I18nManager: { isRTL: false },
+    useWindowDimensions: () => ({ width: 390, height: 844 }),
     StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s },
     Platform: { OS: 'android', select: (o: Record<string, unknown>) => o.android },
     Alert: { alert: jest.fn() },
@@ -46,8 +48,10 @@ jest.mock('react-native', () => {
 // Runs the effect only while the screen is focused, and cleans it up on blur,
 // like the real hook does when a post is pushed on top.
 let mockSetFocused: (focused: boolean) => void = () => {};
+let mockRouteParams: Record<string, unknown> | undefined;
 jest.mock('@react-navigation/native', () => ({
   NavigationRouteContext: require('react').createContext(undefined),
+  useRoute: () => ({ params: mockRouteParams }),
   useFocusEffect: (effect: () => void | (() => void)) => {
     const R = require('react');
     const [focused, setFocused] = R.useState(true);
@@ -91,6 +95,17 @@ jest.mock('../../components/page/PageKit', () => ({
   KitButton: () => null,
 }));
 jest.mock('../../components/Profile/PostsInfiniteList', () => 'PostsInfiniteList');
+jest.mock('react-native-gesture-handler', () => {
+  const pan: any = new Proxy({}, { get: () => () => pan });
+  return { Gesture: { Pan: () => pan }, GestureDetector: ({ children }: any) => children };
+});
+jest.mock('react-native-reanimated', () => ({
+  runOnJS: (fn: any) => fn,
+  useSharedValue: (value: unknown) => ({ value }),
+}));
+jest.mock('../../hooks/useSwipeBack', () => ({ SwipeBackPan: require('react').createContext(null) }));
+jest.mock('../../libs/swipe-back', () => ({ pageSwipeAllowed: () => true, SWIPE_BACK_EDGE: 24 }));
+jest.mock('../../services/user.service', () => ({ clearWatchHistory: jest.fn() }));
 jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('../../components/ui/CustomSwitch', () => () => null);
 jest.mock('../../libs', () => ({ toastError: jest.fn(), toastSuccess: jest.fn() }));
@@ -124,6 +139,7 @@ const pressBack = () => {
 let tree: ReactTestRenderer;
 
 beforeEach(() => {
+  mockRouteParams = undefined;
   mockBackHandlers.clear();
   fetchFolders.mockReset();
   fetchFolders.mockResolvedValue({ result: [{ _id: 'f1', name: 'Road trip', itemCount: 3 }] });
@@ -150,6 +166,40 @@ it('leaves an open collection on Android back and refetches the list once', asyn
   expect(tree.root.findAll((n) => n.type === 'Text' && n.props.children === 'Road trip')).toHaveLength(1);
   expect(mockBackHandlers.size).toBe(0);
   expect(fetchFolders).toHaveBeenCalledTimes(2);
+});
+
+const lists = (tree: ReactTestRenderer) =>
+  tree.root.findAll((n) => n.type === 'PostsInfiniteList').map((n) => n.props.variant);
+
+it('opens on saved posts with search and filters, wherever it is opened from', async () => {
+  act(() => { tree = create(<SavedPostsScreen />); });
+  expect(lists(tree)).toEqual(['saved']);
+  expect(tree.root.findAll((n) => n.type === 'TextInput' && n.props.placeholder === 'bookmarks.searchPlaceholder')).toHaveLength(1);
+  act(() => tree.unmount());
+
+  // The bar and menu ask for the saved tab by name: same screen, same tab.
+  mockRouteParams = { initialTab: 'saved' };
+  act(() => { tree = create(<SavedPostsScreen />); });
+  expect(lists(tree)).toEqual(['saved']);
+  expect(tree.root.findAll((n) => n.type === 'TextInput' && n.props.placeholder === 'bookmarks.searchPlaceholder')).toHaveLength(1);
+});
+
+it('keeps the library tabs: liked, my posts, unlocked and history', async () => {
+  act(() => { tree = create(<SavedPostsScreen />); });
+  pressText(tree, 'bookmarks.liked');
+  expect(lists(tree)).toEqual(['liked']);
+  pressText(tree, 'library.myPosts');
+  expect(lists(tree)).toEqual(['myPosts']);
+  pressText(tree, 'bookmarks.history');
+  expect(lists(tree)).toEqual(['watched']);
+});
+
+it('opens straight on collections when asked', async () => {
+  mockRouteParams = { initialTab: 'folders' };
+  act(() => { tree = create(<SavedPostsScreen />); });
+  await flush();
+  expect(fetchFolders).toHaveBeenCalledTimes(1);
+  expect(tree.root.findAll((n) => n.type === 'Text' && n.props.children === 'Road trip')).toHaveLength(1);
 });
 
 it('does not catch back on a post opened from the collection', async () => {

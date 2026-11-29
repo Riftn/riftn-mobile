@@ -544,6 +544,7 @@ const LiveChatScreen: React.FC = () => {
   }, [unreadAnchor, listItems]);
 
   const visibleRangeRef = useRef<{ min: number; max: number } | null>(null);
+  const scrollRetryRef = useRef(0);
   const reportReadSpotRef = useRef(() => {});
   reportReadSpotRef.current = () => {
     const range = visibleRangeRef.current;
@@ -1025,6 +1026,7 @@ const LiveChatScreen: React.FC = () => {
     [showConfirm, dismissConfirm]
   );
 
+  const highlightTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const highlightAndScroll = useCallback(
     (messageId: string) => {
       const idx = listItems.findIndex(
@@ -1032,20 +1034,41 @@ const LiveChatScreen: React.FC = () => {
       );
       if (idx < 0) return;
 
+      highlightTimersRef.current.forEach(clearTimeout);
+      highlightTimersRef.current = [];
       setHighlightedId(null);
-      // Jump to an estimated offset first so scrollToIndex has the item rendered
-      const estimatedOffset = Math.max(0, idx * 80 - layoutHeightRef.current * 0.3);
-      flatListRef.current?.scrollToOffset({ offset: estimatedOffset, animated: false });
-      setTimeout(() => {
-        flatListRef.current?.scrollToIndex({ index: idx, animated: true, viewPosition: 0.3 });
-      }, 100);
-      setTimeout(() => {
+      scrollRetryRef.current = 0;
+      const range = visibleRangeRef.current;
+      // Rows near the screen are already measured: one smooth glide.
+      const near = !!range && idx >= range.min - 25 && idx <= range.max + 25;
+      let delay = 0;
+      if (!near && listItems.length > 0 && contentHeightRef.current > 0) {
+        // Far away: hop (unseen) to about one screen short of the line, on
+        // the side we come from, using the list's real average row height,
+        // then glide the last stretch so it reads as one scroll.
+        const avg = contentHeightRef.current / listItems.length;
+        const target = idx * avg - layoutHeightRef.current * 0.3;
+        const fromBelow = scrollOffsetRef.current > target;
+        const lead = layoutHeightRef.current * 0.9 * (fromBelow ? 1 : -1);
+        const maxOffset = Math.max(0, contentHeightRef.current - layoutHeightRef.current);
+        const hop = Math.min(maxOffset, Math.max(0, target + lead));
+        flatListRef.current?.scrollToOffset({ offset: hop, animated: false });
+        delay = 60;
+      }
+      highlightTimersRef.current.push(setTimeout(() => {
+        try {
+          flatListRef.current?.scrollToIndex({ index: idx, animated: true, viewPosition: 0.3 });
+        } catch { /* onScrollToIndexFailed */ }
+      }, delay));
+      // Light the line as the glide settles, then let it fade.
+      highlightTimersRef.current.push(setTimeout(() => {
         setHighlightedId(messageId);
-        setTimeout(() => setHighlightedId(null), 4000);
-      }, 350);
+        highlightTimersRef.current.push(setTimeout(() => setHighlightedId(null), 2600));
+      }, delay + 320));
     },
     [listItems],
   );
+  useEffect(() => () => highlightTimersRef.current.forEach(clearTimeout), []);
 
   highlightAndScrollRef.current = highlightAndScroll;
 
@@ -1387,18 +1410,23 @@ const LiveChatScreen: React.FC = () => {
           onTouchStart={onListTouchStart}
           onTouchEnd={onListTouchEnd}
           onScrollToIndexFailed={(info) => {
-            // Item not yet rendered — scroll to approximate offset then retry
+            // Row not drawn yet: hop near it without animating, then glide
+            // the rest once it is measured. Two tries at most, no loops.
+            if (scrollRetryRef.current >= 2) return;
+            scrollRetryRef.current += 1;
             flatListRef.current?.scrollToOffset({
-              offset: info.averageItemLength * info.index,
-              animated: true,
+              offset: Math.max(0, info.averageItemLength * info.index - layoutHeightRef.current * 0.6),
+              animated: false,
             });
             setTimeout(() => {
-              flatListRef.current?.scrollToIndex({
-                index: info.index,
-                animated: true,
-                viewPosition: 0.3,
-              });
-            }, 300);
+              try {
+                flatListRef.current?.scrollToIndex({
+                  index: info.index,
+                  animated: true,
+                  viewPosition: 0.3,
+                });
+              } catch { /* retried above */ }
+            }, 80);
           }}
         />
         </ReactionArrivalScope>
