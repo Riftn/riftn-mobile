@@ -4,7 +4,9 @@
  * label keys. A row no group names still shows, at the end of the last group,
  * so a new page can never fall out of the menu (__tests__/libs/menuGroups.test.ts).
  */
-export type MenuGroupId = "main" | "create" | "discover" | "money" | "riftn";
+export type MenuGroupId = "favorites" | "main" | "create" | "discover" | "money" | "riftn";
+/** A group pages can live in by default or be moved to (not Favorites, which only copies). */
+export type HomeMenuGroupId = Exclude<MenuGroupId, "favorites">;
 
 export interface MenuGroupDef {
   id: MenuGroupId;
@@ -13,7 +15,7 @@ export interface MenuGroupDef {
   keys: readonly string[];
 }
 
-export const MENU_GROUPS: readonly MenuGroupDef[] = [
+export const MENU_GROUPS: readonly (MenuGroupDef & { id: HomeMenuGroupId })[] = [
   { id: "main", labelKey: "nav.groups.main", fallback: "Main", keys: ["nav.profile", "nav.explore", "nav.notifications", "nav.messages", "nav.communities", "nav.bookmarks", "nav.assistant", "nav.wallet", "nav.settings"] },
   { id: "create", labelKey: "nav.groups.create", fallback: "Create", keys: ["commandCentre.creator", "creator.editor", "nav.stages", "nav.tv", "nav.prompt", "nav.command", "nav.converter", "nav.migrate", "creatorPacks.title"] },
   { id: "discover", labelKey: "nav.groups.discover", fallback: "Discover", keys: ["nav.events", "nav.arcade", "miniApps.store.title", "nav.leaderboard", "nav.stats", "nav.agents", "nav.creators"] },
@@ -29,8 +31,27 @@ export interface MenuGroup<T> extends MenuGroupDef {
 }
 
 /** The group a row sits in by default, if any. */
-export function defaultMenuGroupOf(labelKey: string): MenuGroupId | null {
+export function defaultMenuGroupOf(labelKey: string): HomeMenuGroupId | null {
   return MENU_GROUPS.find((def) => def.keys.includes(labelKey))?.id ?? null;
+}
+
+/**
+ * The Favorites tab (libs/menuFavorites), first in the Tabs layout: the
+ * starred rows in the person's own order. Shown even when empty, with a hint.
+ */
+export function favoritesGroup<T extends { labelKey: string }>(
+  items: readonly T[],
+  favoriteIds: readonly string[],
+  idOf: (labelKey: string) => string = (k) => k,
+): MenuGroup<T> {
+  const byId = new Map(items.map((item) => [idOf(item.labelKey), item]));
+  return {
+    id: "favorites",
+    labelKey: "nav.groups.favorites",
+    fallback: "Favorites",
+    keys: [],
+    items: favoriteIds.map((id) => byId.get(id)).filter((item): item is T => !!item),
+  };
 }
 
 /**

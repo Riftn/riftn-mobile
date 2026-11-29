@@ -2010,7 +2010,13 @@
       "destination": "{{name}} şuraya taşınsın"
     },
     "reorderReset": "Sıfırla",
+    "favorites": {
+      "emptyTitle": "Favorilerini ekle",
+      "emptyHint": "Düzenle'ye dokun ve en çok kullandığın sayfalarda + simgesine bas ya da bir simgeyi basılı tutup yıldızın üstüne bırak.",
+      "edit": "Favorileri düzenle"
+    },
     "groups": {
+      "favorites": "Favoriler",
       "main": "Ana",
       "create": "Oluştur",
       "discover": "Keşfet",
@@ -3644,6 +3650,29 @@
     }
   },
   "notifications": {
+    "moreOptions": "Bildirim seçenekleri",
+    "muteThisAccount": "bu hesap",
+    "muteTypeAction": "{{type}} bildirimlerini sessize al",
+    "muteActorAction": "{{name}} bildirimlerini sessize al",
+    "mutedTypeToast": "{{type}} bildirimleri sessize alındı",
+    "mutedActorToast": "{{name}} bildirimleri sessize alındı",
+    "muteFailed": "Kaydedilemedi. Tekrar dene.",
+    "mutedAccounts": "Sessize alınan hesaplar",
+    "mutedAccountsHint": "Bu hesaplardan bildirim gelmez. Gönderileri görünmeye devam eder. Herhangi bir bildirimdeki ⋯ ile birini sessize al.",
+    "mutedAccountsEmpty": "Kimse sessize alınmadı.",
+    "unmute": "Sesi aç",
+    "muteType": {
+      "likes": "Tepki",
+      "comments": "Yorum",
+      "commentReplies": "Yanıt",
+      "mentions": "Bahsetme",
+      "newFollowers": "Takipçi",
+      "tips": "Bahşiş",
+      "subscriptions": "Abonelik",
+      "ppvPurchases": "Satın alma",
+      "milestones": "Başarı",
+      "livestreamStart": "Canlı yayın"
+    },
     "threadSettings": "Yorum dizisi bildirimleri",
     "threadSettingsDescription": "Bu yorum dizisindeki yeni yanıtların bildirimlerini sessize alın.",
     "threadSettingsError": "Yorum dizisi bildirimleri güncellenemedi. Tekrar deneyin.",
@@ -3983,6 +4012,10 @@
     "bugFix": "Hata Düzeltme",
     "integration": "Entegrasyon",
     "other": "Diğer",
+    "byPerson": "Kişiye göre",
+    "clearPerson": "Herkesi göster",
+    "findPerson": "Birini bul…",
+    "noPeople": "Kimse bulunamadı",
     "mostVoted": "En Çok Oylanan",
     "newest": "En Yeni",
     "noRequestsYet": "Henüz özellik isteği yok",

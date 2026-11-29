@@ -1164,7 +1164,13 @@
       "destination": "Déplacer {{name}} vers"
     },
     "reorderReset": "Réinitialiser",
+    "favorites": {
+      "emptyTitle": "Ajoute tes favoris",
+      "emptyHint": "Touche Modifier et appuie sur + sur les pages que tu utilises le plus, ou maintiens une icône et dépose-la sur l’étoile.",
+      "edit": "Modifier les favoris"
+    },
     "groups": {
+      "favorites": "Favoris",
       "main": "Principal",
       "create": "Créer",
       "discover": "Découvrir",
@@ -2798,6 +2804,29 @@
     }
   },
   "notifications": {
+    "moreOptions": "Options de notification",
+    "muteThisAccount": "ce compte",
+    "muteTypeAction": "Couper les notifications de {{type}}",
+    "muteActorAction": "Couper les notifications de {{name}}",
+    "mutedTypeToast": "Notifications de {{type}} coupées",
+    "mutedActorToast": "Notifications de {{name}} coupées",
+    "muteFailed": "Impossible d’enregistrer. Réessaie.",
+    "mutedAccounts": "Comptes en sourdine",
+    "mutedAccountsHint": "Aucune notification de ces comptes. Leurs posts restent visibles. Mets quelqu’un en sourdine via le ⋯ d’une notification.",
+    "mutedAccountsEmpty": "Personne en sourdine.",
+    "unmute": "Réactiver",
+    "muteType": {
+      "likes": "réactions",
+      "comments": "commentaires",
+      "commentReplies": "réponses",
+      "mentions": "mentions",
+      "newFollowers": "abonnés",
+      "tips": "pourboires",
+      "subscriptions": "abonnements",
+      "ppvPurchases": "achats",
+      "milestones": "paliers",
+      "livestreamStart": "lives"
+    },
     "threadSettings": "Notifications du fil",
     "threadSettingsDescription": "Désactivez les notifications de nouvelles réponses dans ce fil de commentaires.",
     "threadSettingsError": "Impossible de mettre à jour les notifications du fil. Réessayez.",
@@ -3137,6 +3166,10 @@
     "bugFix": "Correction",
     "integration": "Intégration",
     "other": "Autre",
+    "byPerson": "Par personne",
+    "clearPerson": "Voir tout le monde",
+    "findPerson": "Trouver quelqu’un…",
+    "noPeople": "Personne trouvé",
     "mostVoted": "Plus votées",
     "newest": "Plus récentes",
     "noRequestsYet": "Pas encore de demandes",

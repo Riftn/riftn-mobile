@@ -1164,7 +1164,13 @@
       "destination": "{{name}} verplaatsen naar"
     },
     "reorderReset": "Resetten",
+    "favorites": {
+      "emptyTitle": "Voeg je favorieten toe",
+      "emptyHint": "Tik op Bewerken en druk op + bij de pagina’s die je het meest gebruikt, of houd een icoon vast en zet het op de ster.",
+      "edit": "Favorieten bewerken"
+    },
     "groups": {
+      "favorites": "Favorieten",
       "main": "Hoofd",
       "create": "Maken",
       "discover": "Ontdekken",
@@ -2986,6 +2992,29 @@
     }
   },
   "notifications": {
+    "moreOptions": "Meldingsopties",
+    "muteThisAccount": "dit account",
+    "muteTypeAction": "Meldingen over {{type}} dempen",
+    "muteActorAction": "Meldingen van {{name}} dempen",
+    "mutedTypeToast": "Meldingen over {{type}} gedempt",
+    "mutedActorToast": "Meldingen van {{name}} gedempt",
+    "muteFailed": "Opslaan mislukt. Probeer het opnieuw.",
+    "mutedAccounts": "Gedempte accounts",
+    "mutedAccountsHint": "Geen meldingen van deze accounts. Hun posts blijven zichtbaar. Demp iemand via de ⋯ bij een melding.",
+    "mutedAccountsEmpty": "Niemand gedempt.",
+    "unmute": "Dempen opheffen",
+    "muteType": {
+      "likes": "reacties",
+      "comments": "opmerkingen",
+      "commentReplies": "antwoorden",
+      "mentions": "vermeldingen",
+      "newFollowers": "volgers",
+      "tips": "fooien",
+      "subscriptions": "abonnementen",
+      "ppvPurchases": "aankopen",
+      "milestones": "mijlpalen",
+      "livestreamStart": "lives"
+    },
     "threadSettings": "Meldingen voor dit gesprek",
     "threadSettingsDescription": "Demp meldingen over nieuwe reacties in dit gesprek.",
     "threadSettingsError": "De meldingen voor dit gesprek konden niet worden bijgewerkt. Probeer het opnieuw.",
@@ -3325,6 +3354,10 @@
     "bugFix": "Bugfix",
     "integration": "Integratie",
     "other": "Overig",
+    "byPerson": "Per persoon",
+    "clearPerson": "Iedereen tonen",
+    "findPerson": "Zoek iemand…",
+    "noPeople": "Niemand gevonden",
     "mostVoted": "Meest gestemd",
     "newest": "Nieuwste",
     "noRequestsYet": "Nog geen functieverzoeken",

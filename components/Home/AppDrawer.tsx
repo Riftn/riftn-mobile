@@ -64,7 +64,8 @@ import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
 import { applyNavOrder, navOrderId, resetNavOrder, saveNavOrder, useNavOrder, toggleHomeShortcut } from "../../libs/navOrder";
 import SearchRequestPrompt from "../Search/SearchRequestPrompt";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
-import { defaultMenuGroupOf, groupMenuItems, MENU_GROUPS, type MenuGroup } from "../../libs/menuGroups";
+import { defaultMenuGroupOf, favoritesGroup, groupMenuItems, MENU_GROUPS, type MenuGroup } from "../../libs/menuGroups";
+import { saveMenuFavorites, toggleMenuFavorite, useMenuFavorites } from "../../libs/menuFavorites";
 import { moveMenuTile, saveMenuGroupMoves, useMenuGroupMoves } from "../../libs/menuGroupMoves";
 
 // The menu is a bottom sheet: grab handle, who is signed in, the search field,
@@ -421,8 +422,10 @@ const MenuSlot = memo(function MenuSlot({
  * The group words beside the search button (Tabs layout). Same 12px corners
  * as the search field; a glass pill slides under the lit word.
  */
-function MenuTabs({ labels, pos, onChange, square, surface, tabRefs }: {
+function MenuTabs({ labels, pos, onChange, square, surface, tabRefs, starFirst = false }: {
   labels: string[];
+  /** The first tab is Favorites: a star, so six tabs still fit beside search. */
+  starFirst?: boolean;
   /** Each tab's view, so a dragged tile can be dropped on it. */
   tabRefs?: React.MutableRefObject<Array<View | null>>;
   /** The tab on show; fractional while a finger drags the pages. */
@@ -459,6 +462,7 @@ function MenuTabs({ labels, pos, onChange, square, surface, tabRefs }: {
           key={i}
           ref={(el) => { if (tabRefs) tabRefs.current[i] = el as unknown as View | null; }}
           accessibilityRole="tab"
+          accessibilityLabel={starFirst && i === 0 ? label : undefined}
           accessibilityState={{ selected: i === index }}
           activeOpacity={0.7}
           onPress={() => onChange(i)}
@@ -471,9 +475,11 @@ function MenuTabs({ labels, pos, onChange, square, surface, tabRefs }: {
               return next;
             });
           }}
-          style={styles.tabButton}
+          style={[styles.tabButton, starFirst && i === 0 && styles.tabButtonStar]}
         >
-          <Text style={[styles.tabText, i === index && styles.tabTextActive]} numberOfLines={1}>{label}</Text>
+          {starFirst && i === 0
+            ? <Icon name="Star" size={16} color={i === index ? "#FFFFFF" : "#A1A1AA"} fill={i === index ? "#FFFFFF" : "none"} />
+            : <Text style={[styles.tabText, i === index && styles.tabTextActive]} numberOfLines={1}>{label}</Text>}
         </TouchableOpacity>
       ))}
     </View>
@@ -713,9 +719,19 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     [allowedItems, t],
   );
   const groupMoves = useMenuGroupMoves();
-  const menuGroups = useMemo(() => groupMenuItems(restingItems, groupMoves, navOrderId), [restingItems, groupMoves]);
+  const favoriteIds = useMenuFavorites();
+  const homeGroups = useMemo(() => groupMenuItems(restingItems, groupMoves, navOrderId), [restingItems, groupMoves]);
+  // Tabs layout: Favorites first, before Main (libs/menuFavorites).
+  const withFavorites = homeGroups.length > 1 && menuLayout === "tabs";
+  const menuGroups = useMemo(
+    () => (withFavorites ? [favoritesGroup(restingItems, favoriteIds, navOrderId), ...homeGroups] : homeGroups),
+    [withFavorites, restingItems, favoriteIds, homeGroups],
+  );
   const grouped = menuGroups.length > 1;
-  const [menuTab, setMenuTab] = useState(0);
+  // Opens on Favorites once it has something in it, otherwise on Main.
+  const firstTab = withFavorites && menuGroups[0]?.items.length === 0 ? 1 : 0;
+  const [menuTab, setMenuTab] = useState(firstTab);
+  const [favoritesEditOpen, setFavoritesEditOpen] = useState(false);
   const tabIndex = Math.min(menuTab, Math.max(0, menuGroups.length - 1));
   const [openFolder, setOpenFolder] = useState<string | null>(null);
   // Tabs: search is a button beside the group words until tapped, then that
@@ -751,15 +767,19 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // ordered by match, not by the person's order.
   const savedMenuOrder = useNavOrder("menu");
   const menuWallet = ((user as any)?.walletAddress || (user as any)?.address || "").toLowerCase() || null;
+  // On Favorites the tiles keep their own order and a drag saves that order.
+  const onFavorites = !searching && tabsHeader && menuGroups[tabIndex]?.id === "favorites";
   const orderedItems = useMemo(
-    () => (searching ? reorderPool : applyNavOrder(reorderPool, savedMenuOrder, (item) => navOrderId(item.labelKey))),
-    [searching, reorderPool, savedMenuOrder],
+    () => (searching || onFavorites ? reorderPool : applyNavOrder(reorderPool, savedMenuOrder, (item) => navOrderId(item.labelKey))),
+    [searching, onFavorites, reorderPool, savedMenuOrder],
   );
   const itemsById = useMemo(() => new Map(orderedItems.map((item) => [navOrderId(item.labelKey), item])), [orderedItems]);
   const orderedIds = useMemo(() => orderedItems.map((item) => navOrderId(item.labelKey)), [orderedItems]);
   const commitMenuOrder = useCallback(
-    (next: string[]) => saveNavOrder("menu", next, DEFAULT_MENU_IDS, isSignedIn ? menuWallet : null),
-    [isSignedIn, menuWallet],
+    (next: string[]) => (onFavorites
+      ? saveMenuFavorites(next, isSignedIn ? menuWallet : null)
+      : saveNavOrder("menu", next, DEFAULT_MENU_IDS, isSignedIn ? menuWallet : null)),
+    [isSignedIn, menuWallet, onFavorites],
   );
   const reorderOff = searching || (grouped && menuLayout === "sections");
   const pins = useNavOrder("home");
@@ -774,6 +794,11 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       const hit = tabBounds.current.findIndex((b) => !!b && x >= b.x && x <= b.x + b.w && y >= b.y - 8 && y <= b.y + b.h + 8);
       const group = hit >= 0 ? menuGroups[hit] : undefined;
       const item = itemsById.get(id);
+      // Dropped on the star: a copy goes to Favorites, the tile stays put.
+      if (group?.id === "favorites") {
+        return !onFavorites && !!item && toggleMenuFavorite(id, isSignedIn ? menuWallet : null, true);
+      }
+      if (group && onFavorites) return false;
       if (group && item) {
         return moveMenuTile(id, group.id, defaultMenuGroupOf(item.labelKey), isSignedIn ? menuWallet : null);
       }
@@ -800,12 +825,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     if (!visible) {
       setMenuQuery("");
       setSearchOpen(false);
-      setMenuTab(0);
+      setMenuTab(firstTab);
       setOpenFolder(null);
+      setFavoritesEditOpen(false);
       setMovePickerOpen(false);
       setMoveItemId(null);
     }
-  }, [visible]);
+  }, [visible, firstTab]);
   const closeSearch = useCallback(() => {
     Keyboard.dismiss();
     setMenuQuery("");
@@ -1239,6 +1265,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             <MenuTabs
               tabRefs={tabRefs}
               labels={menuGroups.map((group) => t(group.labelKey, group.fallback))}
+              starFirst={withFavorites}
               pos={tabPos}
               onChange={setMenuTab}
               square={square}
@@ -1373,7 +1400,32 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           importantForAccessibility={current ? "auto" : "no-hide-descendants"}
                           pointerEvents={current ? "auto" : "none"}
                         >
-                          {current
+                          {group.id === "favorites"
+                            ? (
+                              <View>
+                                {group.items.length === 0 ? (
+                                  <View testID="menu-favorites-empty" style={[styles.favoritesEmpty, { borderColor: hairline }]}>
+                                    <Icon name="Star" size={34} color="#A1A1AA" />
+                                    <Text style={[styles.favoritesEmptyTitle, { color: appTheme.colors.foreground }]}>
+                                      {t("nav.favorites.emptyTitle", "Add your favorites")}
+                                    </Text>
+                                    <Text style={styles.favoritesEmptyHint}>
+                                      {t("nav.favorites.emptyHint", "Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.")}
+                                    </Text>
+                                  </View>
+                                ) : current ? dragGrid(true) : (
+                                  <View style={styles.grid}>{group.items.map((item) => renderPlain(item, bigTileWidth, true))}</View>
+                                )}
+                                <PrimaryButton
+                                  neutral={group.items.length > 0}
+                                  size="sm"
+                                  title={t("nav.favorites.edit", "Edit favorites")}
+                                  onPress={() => setFavoritesEditOpen(true)}
+                                  style={{ alignSelf: "center", marginTop: 12 }}
+                                />
+                              </View>
+                            )
+                            : current
                             ? dragGrid(true)
                             // Every group stays drawn (a handful of tiles each), so a
                             // tab change never builds a page or reloads its art mid-swipe.
@@ -1452,6 +1504,40 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </View>
         )}
       </Animated.View>
+      <GlassModal visible={visible && favoritesEditOpen} onClose={() => setFavoritesEditOpen(false)} scrollable>
+        <View className="gap-1 px-2 py-3">
+          <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="mb-1 text-lg font-semibold">
+            {t("nav.favorites.edit", "Edit favorites")}
+          </Text>
+          {homeGroups.map((group) => (
+            <View key={group.id}>
+              <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="my-2 text-sm font-semibold">
+                {t(group.labelKey, group.fallback)}
+              </Text>
+              {group.items.map((item) => {
+                const id = navOrderId(item.labelKey);
+                const on = favoriteIds.includes(id);
+                return (
+                  <TouchableOpacity
+                    key={item.labelKey}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    testID={`menu-favorite-toggle-${id}`}
+                    onPress={() => toggleMenuFavorite(id, isSignedIn ? menuWallet : null)}
+                    style={styles.favoriteRow}
+                  >
+                    <Text style={{ color: appTheme.colors.foreground, flex: 1 }} numberOfLines={1}>{t(item.labelKey)}</Text>
+                    <View style={[styles.favoriteMark, on ? { backgroundColor: appTheme.colors.foreground } : { borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }]}>
+                      <Icon name={on ? "Check" : "Plus"} size={15} color={on ? appTheme.colors.background : appTheme.colors.foreground} />
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ))}
+          <PrimaryButton title={t("common.done", "Done")} onPress={() => setFavoritesEditOpen(false)} style={{ marginTop: 8 }} />
+        </View>
+      </GlassModal>
       <GlassModal visible={visible && movePickerOpen} onClose={closeMovePicker} scrollable>
         <View className="gap-2 px-2 py-3">
           <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="text-lg font-semibold">
@@ -1469,7 +1555,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   }}
                 />
               ))
-            : menuGroups.map((group) => (
+            : homeGroups.map((group) => (
                 <View key={group.id}>
                   <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="my-2 text-sm font-semibold">
                     {t(group.labelKey, group.fallback)}
@@ -1720,6 +1806,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.28)",
   },
+  tabButtonStar: { flexGrow: 0, paddingHorizontal: 10 },
+  favoritesEmpty: {
+    minHeight: 200,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    paddingHorizontal: 24,
+    paddingVertical: 28,
+  },
+  favoritesEmptyTitle: { fontSize: 15, fontWeight: "700", textAlign: "center" },
+  favoritesEmptyHint: { fontSize: 13, lineHeight: 18, color: "#A1A1AA", textAlign: "center" },
+  favoriteRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, paddingHorizontal: 8 },
+  favoriteMark: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   tabButton: {
     flexGrow: 1,
     alignItems: "center",

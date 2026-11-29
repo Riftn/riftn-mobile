@@ -1164,7 +1164,13 @@
       "destination": "Mover {{name}} a"
     },
     "reorderReset": "Restablecer",
+    "favorites": {
+      "emptyTitle": "Añade tus favoritos",
+      "emptyHint": "Toca Editar y pulsa + en las páginas que más usas, o mantén pulsado un icono y suéltalo en la estrella.",
+      "edit": "Editar favoritos"
+    },
     "groups": {
+      "favorites": "Favoritos",
       "main": "Principal",
       "create": "Crear",
       "discover": "Descubrir",
@@ -2798,6 +2804,29 @@
     }
   },
   "notifications": {
+    "moreOptions": "Opciones de notificación",
+    "muteThisAccount": "esta cuenta",
+    "muteTypeAction": "Silenciar notificaciones de {{type}}",
+    "muteActorAction": "Silenciar notificaciones de {{name}}",
+    "mutedTypeToast": "Notificaciones de {{type}} silenciadas",
+    "mutedActorToast": "Notificaciones de {{name}} silenciadas",
+    "muteFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "mutedAccounts": "Cuentas silenciadas",
+    "mutedAccountsHint": "Sin notificaciones de estas cuentas. Sus publicaciones se siguen viendo. Silencia a alguien desde el ⋯ de cualquier notificación.",
+    "mutedAccountsEmpty": "Nadie silenciado.",
+    "unmute": "Activar",
+    "muteType": {
+      "likes": "reacciones",
+      "comments": "comentarios",
+      "commentReplies": "respuestas",
+      "mentions": "menciones",
+      "newFollowers": "seguidores",
+      "tips": "propinas",
+      "subscriptions": "suscripciones",
+      "ppvPurchases": "compras",
+      "milestones": "logros",
+      "livestreamStart": "directos"
+    },
     "threadSettings": "Notificaciones del hilo",
     "threadSettingsDescription": "Silencia las notificaciones de nuevas respuestas de este hilo de comentarios.",
     "threadSettingsError": "No se pudieron actualizar las notificaciones del hilo. Inténtalo de nuevo.",
@@ -3137,6 +3166,10 @@
     "bugFix": "Corrección",
     "integration": "Integración",
     "other": "Otro",
+    "byPerson": "Por persona",
+    "clearPerson": "Ver a todos",
+    "findPerson": "Buscar a alguien…",
+    "noPeople": "No se encontró a nadie",
     "mostVoted": "Más votadas",
     "newest": "Más recientes",
     "noRequestsYet": "Aún no hay solicitudes",

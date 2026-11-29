@@ -1,4 +1,5 @@
 import ReplyThreadSettings from "../components/Notifications/ReplyThreadSettings";
+import NotificationMuteSheet, { canOpenNotificationMute } from "../components/Notifications/NotificationMuteSheet";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import { deleteNotificationIds } from "../libs/delete-notifications";
 import { formatCount } from "../libs/format-count";
@@ -672,6 +673,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const threadTarget = isThreadReply && threadPostId != null && threadCommentId != null
     ? { tokenId: threadPostId, commentId: threadCommentId }
     : null;
+  const [muteSheetOpen, setMuteSheetOpen] = useState(false);
+  const muteUser = useUser();
+  const showMuteMenu = !!threadTarget ||
+    canOpenNotificationMute(item.type, item.actorAddress, muteUser?.walletAddress || muteUser?.address);
   const [translateOffer, setTranslateOffer] = useState(false);
   const [translateOn, setTranslateOn] = useState(false);
   useEffect(() => {
@@ -949,9 +954,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
 
         {/* Content */}
         <View style={{ flex: 1, marginLeft: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
           <Text
             className={!item.read ? 'text-theme-neutrals-100' : 'text-theme-neutrals-300'}
-            style={{ fontSize: 14.5, lineHeight: 20 }}
+            style={{ flex: 1, fontSize: 14.5, lineHeight: 20 }}
             numberOfLines={3}
           >
             {translateOn && sentenceShown.text !== sentence ? sentenceShown.text : showActorBadge ? <>{sentence.slice(0, actorNameAt)}{actorName}<SmartImage source={actorBadge!} style={getInlineBadgeOpticalStyle(actorBadge!, 14.5, false)} />{sentence.slice(actorNameAt + actorName!.length)}</> : sentence}
@@ -959,6 +965,20 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               {' · '}{formatShortAgo(item.updatedAt || item.createdAt)}
             </Text>
           </Text>
+          {!selecting && showMuteMenu && (
+            <TouchableOpacity
+              onPress={() => setMuteSheetOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t("notifications.moreOptions", "Notification options")}
+              testID="notification-mute-menu"
+              hitSlop={10}
+              activeOpacity={0.6}
+              style={{ marginLeft: 6, paddingTop: 2 }}
+            >
+              <Icon name="Ellipsis" size={18} color="#8B8D90" />
+            </TouchableOpacity>
+          )}
+          </View>
 
           {(translateOffer || translateOn) && (
             <TouchableOpacity
@@ -988,16 +1008,6 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             </TouchableOpacity>
           )}
 
-          {!selecting && threadTarget && (
-            <PrimaryButton
-              neutral
-              size="icon"
-              icon="Bell"
-              title={t("notifications.threadSettings", "Thread notifications")}
-              style={{ alignSelf: "flex-start", marginTop: 6 }}
-              onPress={() => setThreadSettingsId(item._id)}
-            />
-          )}
 
           {/* The comment itself, whole, with Reply / Like / Tip right here. */}
           {notificationHasComment(item) && (
@@ -1242,6 +1252,16 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
         )}
       </TouchableOpacity>
 
+      {muteSheetOpen && (
+        <NotificationMuteSheet
+          visible
+          type={item.type}
+          actorAddress={(item.aggregatedCount ?? 1) <= 1 ? item.actorAddress : null}
+          actorName={item.actorUsername}
+          onThread={threadTarget ? () => setThreadSettingsId(item._id) : undefined}
+          onClose={() => setMuteSheetOpen(false)}
+        />
+      )}
       {threadSettingsId === item._id && threadTarget && (
         <ReplyThreadSettings target={threadTarget} onClose={() => setThreadSettingsId(undefined)} />
       )}
