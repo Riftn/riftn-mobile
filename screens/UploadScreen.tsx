@@ -43,6 +43,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import * as ImagePicker from "expo-image-picker";
+import { pickWithVideoExport } from "../libs/video-pick-export";
 import * as DocumentPicker from "expo-document-picker";
 import { useAudioRecorder, RecordingPresets, createAudioPlayer, type AudioRecorder, type AudioPlayer } from "expo-audio";
 import { configureForRecording, releaseRecording, configureForDuckedPlayback } from "../libs/audioSession";
@@ -2099,11 +2100,12 @@ export default function UploadScreen() {
   const handleChangeVideo = useCallback(async () => {
     try {
       await runWithPermissions(["photos"], async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({
+        const result = await pickWithVideoExport((extra) => ImagePicker.launchImageLibraryAsync({
           mediaTypes: ["videos"],
           allowsMultipleSelection: false,
           quality: 0.8,
-        });
+          ...extra,
+        }));
 
         if (!result.canceled && result.assets?.[0]) {
           const asset = result.assets[0];
@@ -2299,7 +2301,7 @@ export default function UploadScreen() {
     try {
       await runWithPermissions(["photos"], async () => {
         const remaining = imageLimit - pickedImages.length;
-        const result = await ImagePicker.launchImageLibraryAsync({
+        const result = await pickWithVideoExport((extra) => ImagePicker.launchImageLibraryAsync({
           // A draft that already holds a clip is replacing it, so the picker
           // opens on videos alone rather than offering images it would have to
           // refuse.
@@ -2307,7 +2309,8 @@ export default function UploadScreen() {
           allowsMultipleSelection: !pickedVideo,
           selectionLimit: pickedVideo ? 1 : remaining,
           quality: 1,
-        });
+          ...extra,
+        }));
 
         if (result.canceled || !result.assets?.length) return;
 
@@ -2408,10 +2411,11 @@ export default function UploadScreen() {
         mediaTypes = [kind];
       }
       await runWithPermissions(["camera", "microphone"], async () => {
-        const result = await ImagePicker.launchCameraAsync({
+        const result = await pickWithVideoExport((extra) => ImagePicker.launchCameraAsync({
           mediaTypes,
           quality: 1,
-        });
+          ...extra,
+        }));
 
         if (result.canceled || !result.assets?.[0]) return;
         const asset = result.assets[0];

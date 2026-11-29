@@ -1958,6 +1958,7 @@
     "noInternetBody": "Please check your internet connection and try again. You need to be connected to the internet to use Riftn.",
     "noInternetStatus": "Offline - No network connection",
     "noInternetHint": "Make sure Wi-Fi or mobile data is turned on, then tap \"{{action}}\"",
+    "offlinePill": "Offline",
     "saving": "Saving…",
     "offlineStatus": "Offline - No network connection",
     "postNotFound": "We couldn't find that post",
@@ -3453,7 +3454,7 @@
     "pairCodeExpired": "That code has expired. Ask the TV for a new one.",
     "signedInOnTv": "Signed in on your TV",
     "pairRefused": "Refused",
-    "pairIntro": "Open Riftn on your television and type the code it shows here.",
+    "pairIntro": "Open riftn.com/tv in your TV's browser, or the Riftn TV app, and type the code it shows here.",
     "pairNotFound": "No television is waiting on that code. It may have expired — ask the TV for a new one.",
     "wantsToSignIn": "wants to sign in as you",
     "pairWarning": "Only approve this if it is a television you are looking at right now. Approving signs whoever is holding that code into your account. It will be able to watch, like and follow — it cannot spend, and you can sign it out any time from Active sessions.",
@@ -3481,7 +3482,13 @@
     "dismissReply": "Dismiss reply",
     "typeHere": "Type here...",
     "send": "Send",
-    "signInToChat": "Sign in to chat"
+    "signInToChat": "Sign in to chat",
+    "filterAll": "All",
+    "filterYourChannels": "Your channels",
+    "filterMovies": "Movies",
+    "filterSports": "Sports",
+    "starChannel": "Add {{name}} to Your channels",
+    "unstarChannel": "Remove {{name}} from Your channels"
   },
   "cinema": {
     "title": "Cinema",
@@ -7544,6 +7551,8 @@
       "ticker": "Ticker",
       "textBg": "Background",
       "layerHint": "Drag words and stickers to move them. Tap twice to change the words.",
+      "eraser": "Eraser",
+      "eraserHint": "Rub over your drawing to take it away. The photo stays as it is.",
       "looksAdjust": "Looks and adjust",
       "font": {
         "clean": "Clean",
@@ -17297,6 +17306,8 @@
   },
   "ownKeys": {
     "title": "Your own AI keys",
+    "showProviders": "Show AI providers ({{count}})",
+    "hideProviders": "Hide AI providers",
     "description": "Add a key from an AI provider and Creator tools run on your account instead. Riftn charges nothing for those jobs. Keys are encrypted and never shown again.",
     "working": "Working",
     "invalid": "Rejected, replace it",

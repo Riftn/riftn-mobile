@@ -2094,6 +2094,7 @@
     "noInternetBody": "Comprueba tu conexión a Internet e inténtalo de nuevo. Necesitas estar conectado a Internet para usar Riftn.",
     "noInternetStatus": "Sin conexión - Sin conexión de red",
     "noInternetHint": "Asegúrate de que Wi-Fi o datos móviles estén activados, luego toca \"{{action}}\"",
+    "offlinePill": "Sin conexión",
     "saving": "Guardando…",
     "offlineStatus": "Sin conexión - Sin conexión de red",
     "postNotFound": "No hemos podido encontrar esa publicación",
@@ -3587,7 +3588,7 @@
     "pairCodeExpired": "Ese código ha caducado. Pídele al televisor uno nuevo.",
     "signedInOnTv": "Inició sesión en su televisor",
     "pairRefused": "Rehusado",
-    "pairIntro": "Abre Riftn en tu televisor y escribe el código que se muestra aquí.",
+    "pairIntro": "Abre riftn.com/tv en el navegador de tu TV, o la app Riftn TV, y escribe aquí el código que muestra.",
     "pairNotFound": "Ningún televisor está esperando ese código. Es posible que haya caducado. Pídele al televisor uno nuevo.",
     "wantsToSignIn": "quiere iniciar sesión como tú",
     "pairWarning": "Solo aprueba esto si es un televisor lo que estás viendo ahora mismo. Al aprobar, quien tenga ese código iniciará sesión en tu cuenta. Podrá ver, dar \"me gusta\" y seguir; no podrá gastar dinero y puedes cerrar su sesión en cualquier momento desde Sesiones activas.",
@@ -3615,7 +3616,13 @@
     "typeHere": "Escribe aquí...",
     "send": "Enviar",
     "signInToChat": "Iniciar sesión para chatear",
-    "sentAmount": "Enviados {{amount}} tokens"
+    "sentAmount": "Enviados {{amount}} tokens",
+    "filterAll": "Todos",
+    "filterYourChannels": "Tus canales",
+    "filterMovies": "Películas",
+    "filterSports": "Deportes",
+    "starChannel": "Añadir {{name}} a Tus canales",
+    "unstarChannel": "Quitar {{name}} de Tus canales"
   },
   "cinema": {
     "title": "Cine",

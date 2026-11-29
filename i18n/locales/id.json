@@ -4028,6 +4028,7 @@
     "noInternetBody": "Periksa koneksi internet Anda dan coba lagi. Anda perlu terhubung ke internet untuk menggunakan Riftn.",
     "noInternetStatus": "Offline - Tidak ada koneksi jaringan",
     "noInternetHint": "Pastikan Wi-Fi atau data seluler aktif, lalu ketuk \"{{action}}\"",
+    "offlinePill": "Offline",
     "saving": "Menyimpan…",
     "offlineStatus": "Offline - Tidak ada koneksi jaringan",
     "postNotFound": "Kami tidak dapat menemukan postingan itu",

@@ -7,7 +7,9 @@
  */
 import React, { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, ActivityIndicator, Platform } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator, Platform, Linking, Share } from "react-native";
+import { shareTargetUrl } from "./RepostShareSheet";
+
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
@@ -15,6 +17,9 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { postEmbedCode } from "../../libs/embed-code";
 import { MomentAdd } from "../Stories/MomentIcons";
+
+// Brand name, the same in every language.
+const BRAND_WHATSAPP = "WhatsApp";
 
 interface ShareRowProps {
   /** An Icon, or `glyph` for a mark the bundled set has no icon for. */
@@ -77,6 +82,9 @@ interface ShareSheetProps {
   embedTokenId?: string | number;
   /** The phone's own share sheet, as a "Share link" row; omit to leave it out. */
   onShareLink?: () => void;
+  /** The link being shared. Adds a WhatsApp row, and the phone's own sheet
+   *  ("Share link") when the caller has no onShareLink of its own. */
+  shareUrl?: string;
 }
 
 const ShareSheetComponent: React.FC<ShareSheetProps> = ({
@@ -95,6 +103,7 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
   onShareToMoment,
   embedTokenId,
   onShareLink,
+  shareUrl,
 }) => {
   const { t } = useTranslation();
   const [sharingImage, setSharingImage] = useState(false);
@@ -234,14 +243,33 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
           }}
         />
 
-        {!!onShareLink && (
+        {!!shareUrl && (
+          <ShareRow
+            icon="MessageCircle"
+            label={BRAND_WHATSAPP}
+            onPress={() => {
+              onClose();
+              // whatsapp:// opens the app straight on its contact picker; wa.me
+              // is the fallback when it isn't installed.
+              const text = encodeURIComponent(shareUrl);
+              Linking.openURL(`whatsapp://send?text=${text}`)
+                .catch(() => Linking.openURL(shareTargetUrl("whatsapp", shareUrl)))
+                .catch(() => {});
+            }}
+          />
+        )}
+
+        {(!!onShareLink || !!shareUrl) && (
           <ShareRow
             icon="Share2"
             label={t("communities.shareLink")}
             onPress={() => {
               onClose();
               // The system sheet needs this one gone first.
-              setTimeout(() => onShareLink(), 300);
+              setTimeout(() => {
+                if (onShareLink) onShareLink();
+                else if (shareUrl) Share.share({ message: shareUrl, url: shareUrl }).catch(() => {});
+              }, 300);
             }}
           />
         )}
