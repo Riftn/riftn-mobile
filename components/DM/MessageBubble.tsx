@@ -676,6 +676,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         isLoading={translation.status === "loading"}
         onTranslate={() => void toggleDmTranslation(message._id, message.content)}
         onShowOriginal={() => void toggleDmTranslation(message._id, message.content)}
+        textLang={translation.status === "loading" ? null : translation.lang}
       />
     </View>
   ) : null;

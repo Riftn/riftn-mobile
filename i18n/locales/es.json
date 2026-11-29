@@ -1,4 +1,33 @@
 {
+  "readLanguages": {
+    "title": "Idiomas que leo",
+    "desc": "Las publicaciones, comentarios y chats en estos idiomas se quedan como se escribieron. Hasta 5.",
+    "add": "Añadir",
+    "addTitle": "Añade un idioma que lees",
+    "remove": "Quitar {{name}}",
+    "full": "Puedes elegir hasta 5 idiomas. Quita uno en Ajustes > Idioma.",
+    "dontTranslate": "No traducir {{name}}",
+    "added": "{{name}} se queda como se escribió. Cámbialo en Ajustes > Idioma.",
+    "undo": "Deshacer"
+  },
+  "chatBackground": {
+    "menu": "Fondo",
+    "title": "Fondo del chat",
+    "onlyYou": "Solo tú lo ves. Cada chat tiene el suyo.",
+    "pick": "Elegir una foto",
+    "change": "Cambiar foto",
+    "save": "Guardar",
+    "reset": "Volver al tema",
+    "hint": "Pellizca o arrastra para ajustar",
+    "zoom": "Zoom",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "wrongType": "Elige una foto JPG, PNG, WebP o GIF",
+    "tooBig": "Esa foto pesa más de 10 MB",
+    "saveFailed": "No se pudo guardar el fondo, inténtalo de nuevo",
+    "sampleThem": "¡Se ve bien!",
+    "sampleYou": "Gracias 🙌"
+  },
   "comparison": {
     "title": "Comparar Riftn",
     "search": "Buscar funciones",

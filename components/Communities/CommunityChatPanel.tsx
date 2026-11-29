@@ -326,6 +326,7 @@ const ChatRow: React.FC<{
               isLoading={translation.status === "loading"}
               onTranslate={() => void toggleDmTranslation(message.id, bodyText)}
               onShowOriginal={() => void toggleDmTranslation(message.id, bodyText)}
+              textLang={translation.status === "loading" ? null : translation.lang}
             />
           </View>
         )}

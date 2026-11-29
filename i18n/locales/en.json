@@ -1,4 +1,33 @@
 {
+  "readLanguages": {
+    "title": "Languages I read",
+    "desc": "Posts, comments and chats in these stay as written. Up to 5.",
+    "add": "Add",
+    "addTitle": "Add a language you read",
+    "remove": "Remove {{name}}",
+    "full": "You can pick up to 5 languages. Remove one in Settings > Language.",
+    "dontTranslate": "Don't translate {{name}}",
+    "added": "{{name}} stays as written now. Change it in Settings > Language.",
+    "undo": "Undo"
+  },
+  "chatBackground": {
+    "menu": "Background",
+    "title": "Chat background",
+    "onlyYou": "Only you see it. Each chat keeps its own.",
+    "pick": "Choose a photo",
+    "change": "Change photo",
+    "save": "Save",
+    "reset": "Reset to theme",
+    "hint": "Pinch or drag to fit",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "wrongType": "Pick a JPG, PNG, WebP or GIF photo",
+    "tooBig": "That photo is over 10 MB",
+    "saveFailed": "Couldn't save the background, try again",
+    "sampleThem": "Looks good!",
+    "sampleYou": "Thanks 🙌"
+  },
   "comparison": {
     "title": "Compare Riftn",
     "search": "Search features",

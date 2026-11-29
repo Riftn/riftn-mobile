@@ -4,6 +4,7 @@ import { useTranslation as useI18n } from 'react-i18next';
 import Icon from './Icon';
 import { SUPPORTED_LANGUAGES } from '../../i18n';
 import { useMetaGrey } from '../../theme/metaGrey';
+import DontTranslateLink from './DontTranslateLink';
 
 interface TranslateButtonProps {
   isTranslated: boolean;
@@ -20,6 +21,13 @@ interface TranslateButtonProps {
    * while it runs, Show original once it has.
    */
   statusOnly?: boolean;
+  /**
+   * With statusOnly: the text is in another language than the reader's, so a
+   * small "Translate" sits under it anyway (comment replies).
+   */
+  offer?: boolean;
+  /** The language as far as it is known, for "Don't translate <language>". */
+  textLang?: string | null;
 }
 
 /** What a long-press menu needs to offer Translate / Show original for one row. */
@@ -45,6 +53,8 @@ const TranslateButtonComponent: React.FC<TranslateButtonProps> = ({
   inline = false,
   showTranslateLabel = false,
   statusOnly = false,
+  offer = false,
+  textLang,
 }) => {
   const { t } = useI18n();
   // Same grey as the time and view count it sits beside.
@@ -68,6 +78,7 @@ const TranslateButtonComponent: React.FC<TranslateButtonProps> = ({
 
   if (isTranslated) {
     return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 12 }}>
       <TouchableOpacity
         onPress={onShowOriginal}
         accessibilityRole="button"
@@ -78,10 +89,12 @@ const TranslateButtonComponent: React.FC<TranslateButtonProps> = ({
         <Icon name="RotateCcw" size={12} color={grey} />
         <Text style={{ fontSize: 12, color: grey }}>{t('common.showOriginal')}</Text>
       </TouchableOpacity>
+      <DontTranslateLink lang={textLang ?? detectedLanguage} color={grey} style={inline ? undefined : { paddingVertical: 6 }} />
+      </View>
     );
   }
 
-  if (statusOnly) return null;
+  if (statusOnly && !offer) return null;
 
   return (
     <TouchableOpacity
@@ -92,11 +105,11 @@ const TranslateButtonComponent: React.FC<TranslateButtonProps> = ({
       accessibilityRole="button"
       accessibilityLabel={t('common.translate')}
     >
-      <Icon name="Languages" size={16} color={grey} />
+      <Icon name="Languages" size={offer ? 12 : 16} color={grey} />
       {/* Back on the original after "show original": name the language it is
           in, so the control reads as an offer rather than a mystery. */}
-      {showTranslateLabel || sourceLangName ? (
-        <Text style={{ fontSize: 12, color: grey }}>{showTranslateLabel ? t('common.translate') : sourceLangName}</Text>
+      {showTranslateLabel || offer || sourceLangName ? (
+        <Text style={{ fontSize: 12, color: grey }}>{showTranslateLabel || offer ? t('common.translate') : sourceLangName}</Text>
       ) : null}
     </TouchableOpacity>
   );

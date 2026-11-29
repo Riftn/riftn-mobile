@@ -8,6 +8,7 @@ jest.mock('../../libs/toast', () => ({ toastError: jest.fn(), toastSuccess: jest
 
 import { translateText } from '../../services/translation.service';
 import { __resetAutoTranslateBudget } from '../../libs/auto-translate-budget';
+import { addReadLanguage, removeReadLanguage } from '../../libs/read-languages';
 import {
   __resetDmTranslations,
   canTranslateDm,
@@ -34,9 +35,9 @@ it('translates a held message privately, then flips back to the original and aga
   const { result } = renderHook(() => useDmTranslation('m1'));
   await act(() => toggleDmTranslation('m1', original));
   expect(mockTranslate).toHaveBeenCalledWith(original, 'en', 'auto', { isChat: true, manualChat: true });
-  expect(result.current).toEqual({ status: 'shown', text: translated });
+  expect(result.current).toMatchObject({ status: 'shown', text: translated });
   await act(() => toggleDmTranslation('m1', original));
-  expect(result.current).toEqual({ status: 'hidden', text: translated });
+  expect(result.current).toMatchObject({ status: 'hidden', text: translated });
   await act(() => toggleDmTranslation('m1', original));
   expect(result.current?.status).toBe('shown');
   expect(mockTranslate).toHaveBeenCalledTimes(1);
@@ -68,7 +69,7 @@ describe('auto-translate for received messages', () => {
     jest.spyOn(consent, 'hasAiConsent').mockReturnValue(true);
     mockTranslate.mockResolvedValueOnce({ translatedText: 'Hi, how are you?', sourceLang: 'ru', sameLanguage: false });
     await autoTranslateDm('a1', 'Привет, как дела?');
-    expect(getDmTranslation('a1')).toEqual({ status: 'shown', text: 'Hi, how are you?' });
+    expect(getDmTranslation('a1')).toEqual({ status: 'shown', text: 'Hi, how are you?', lang: 'ru' });
     await toggleDmTranslation('a1', 'Привет, как дела?');
     await autoTranslateDm('a1', 'Привет, как дела?');
     expect(getDmTranslation('a1')?.status).toBe('hidden');
@@ -77,6 +78,18 @@ describe('auto-translate for received messages', () => {
     mockTranslate.mockResolvedValueOnce({ translatedText: 'hello', sourceLang: 'en', sameLanguage: true });
     await autoTranslateDm('a2', 'hello there');
     expect(getDmTranslation('a2')).toBeUndefined();
+  });
+
+  it('leaves lines in a language you read as written, and hides shown ones when you add it', async () => {
+    jest.spyOn(consent, 'hasAiConsent').mockReturnValue(true);
+    mockTranslate.mockResolvedValueOnce({ translatedText: 'Hi, how are you?', sourceLang: 'ru', sameLanguage: false });
+    await autoTranslateDm('r1', 'Привет, как дела?');
+    expect(getDmTranslation('r1')?.status).toBe('shown');
+    addReadLanguage('ru');
+    expect(getDmTranslation('r1')?.status).toBe('hidden');
+    await autoTranslateDm('r2', 'Привет, как дела?');
+    expect(mockTranslate).toHaveBeenCalledTimes(1);
+    removeReadLanguage('ru');
   });
 
   it('does nothing without AI permission', async () => {

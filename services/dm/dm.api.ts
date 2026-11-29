@@ -382,6 +382,19 @@ export interface ChatPref {
   translateOutAt?: string | null;
   /** Reactions to your messages you haven't seen; cleared when you open the chat. */
   reactions?: ChatReactionSummary | null;
+  /** Your own photo behind this chat (only you see it). Null = the theme. */
+  background?: ChatBackground | null;
+}
+
+/**
+ * A chat background: the photo, how far it is zoomed (1 to 4) and how far it
+ * is moved (percent of the frame, each way). Mirrors web chat-prefs.ts.
+ */
+export interface ChatBackground {
+  url: string;
+  scale: number;
+  x: number;
+  y: number;
 }
 
 /** Reactions other people left on your messages in a chat, not seen yet. */
@@ -411,7 +424,7 @@ export async function getChatPrefs(): Promise<ChatPref[]> {
 
 export async function setChatPref(
   conversationId: string,
-  patch: { pinned?: boolean; archived?: boolean; unread?: boolean; listed?: boolean; encrypted?: boolean; translateOut?: boolean; seenReactions?: true; mutedUntil?: string | null },
+  patch: { pinned?: boolean; archived?: boolean; unread?: boolean; listed?: boolean; encrypted?: boolean; translateOut?: boolean; seenReactions?: true; mutedUntil?: string | null; background?: ChatBackground | null },
 ): Promise<void> {
   await apiClient.post(`/dm/chat-prefs/${encodeURIComponent(conversationId)}`, patch, { isAuthRequired: true });
 }

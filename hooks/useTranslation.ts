@@ -8,6 +8,7 @@ import { ensureAiConsent, hasAiConsent } from '../libs/ai-consent';
 import { queueAutoTranslate } from '../libs/auto-translate-queue';
 import { takeAutoTranslateSlot } from '../libs/auto-translate-budget';
 import { chatLineIsForeign } from '../libs/chat-language-hint';
+import { getReadLanguages, guessTextLanguage, isReadLanguage, subscribeReadLanguages } from '../libs/read-languages';
 import { toastLoading, toastSuccess, toastError, dismissToast } from '../libs';
 import { useRecyclingState } from './useCellState';
 
@@ -19,6 +20,8 @@ interface UseTranslationResult {
   handleShowOriginal: () => void;
   shouldShow: boolean;
   sourceLang: string | null;
+  /** The language the text is in as far as it is known, also on short text (Translate offer, "Don't translate"). */
+  textLang: string | null;
 }
 
 // Matches web (MIN_TEXT_LENGTH_FOR_TRANSLATION), so the same post offers the
@@ -89,6 +92,7 @@ export function useTranslation(
   const { i18n } = useI18n();
   const targetLang = useMemo(() => getUserLanguage(), [i18n.language]);
   const autoEnabled = useSyncExternalStore(subscribeAutoTranslate, autoTranslateEnabled);
+  const readLanguages = useSyncExternalStore(subscribeReadLanguages, getReadLanguages);
   const combinedText = useMemo(() => JSON.stringify(texts), [texts]);
   const translationKey = `${combinedText}::${targetLang}`;
   // Whether a request is out, tracked in a ref rather than read off `isLoading`.
@@ -137,6 +141,11 @@ export function useTranslation(
   );
   const reliableBackendLang = combinedProse.length >= 60 && detectedLanguage !== 'und' ? detectedLanguage : null;
   const knownLang = resolvedLang || reliableBackendLang;
+  const guessedLang = useMemo(() => guessTextLanguage(Object.values(texts).join(' ')), [texts]);
+  const textLang = resolvedLang || reliableBackendLang || guessedLang || null;
+  // Auto-translate leaves "Languages I read" as written. The backend's label
+  // counts here even on short text: a wrong skip only leaves Translate to tap.
+  const skipLang = textLang || (detectedLanguage && detectedLanguage !== 'und' ? detectedLanguage : null);
 
   // Shown once there is a translation to toggle, or once we know the post is in
   // a language the reader did not pick. `isTranslated` is checked first because
@@ -202,6 +211,8 @@ export function useTranslation(
         // request is out would otherwise be left with a "Translating…" toast
         // that never clears.
         if (detected && current()) setResolvedLang(detected);
+        // A language on "Languages I read" stays as written unless asked.
+        if (silent && isReadLanguage(detected || skipLang)) return;
 
         if (!changedSomething) {
           // A settled answer, not a failure. Nothing to show and nothing to
@@ -240,7 +251,7 @@ export function useTranslation(
         }
       }
     },
-    [texts, reliableBackendLang, targetLang, isPublic, isChat, showSuccessToast, _copy],
+    [texts, reliableBackendLang, targetLang, isPublic, isChat, showSuccessToast, _copy, skipLang],
   );
 
   const handleTranslate = useCallback(() => {
@@ -296,6 +307,9 @@ export function useTranslation(
 
     const key = translationKey;
     if (autoDoneRef.current === key) return;
+    // Written in a language the reader reads: leave it. Not marked done, so
+    // taking the language off the list translates it.
+    if (readLanguages.length && isReadLanguage(skipLang)) return;
 
     return queueAutoTranslate(() => {
       if (autoDoneRef.current === key || !autoTranslateEnabled()) return Promise.resolve();
@@ -304,7 +318,15 @@ export function useTranslation(
       autoDoneRef.current = key;
       return runRef.current(true);
     });
-  }, [translationKey, targetLang, hasEnoughText, auto, autoEnabled, reliableBackendLang, combinedProse, resetKey]);
+  }, [translationKey, targetLang, hasEnoughText, auto, autoEnabled, reliableBackendLang, combinedProse, resetKey, readLanguages, skipLang]);
 
-  return { isTranslated, translatedTexts, isLoading, handleTranslate, handleShowOriginal, shouldShow, sourceLang: combinedProse.length >= 60 ? knownLang || null : null };
+  // "Don't translate <language>" (or the settings list) took this text's
+  // language: lines on screen in it go back to the original at once.
+  useEffect(() => {
+    if (isTranslatedRef.current && isReadLanguage(textLang)) handleShowOriginal();
+    // Only a change to the list should undo a translation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readLanguages]);
+
+  return { isTranslated, translatedTexts, isLoading, handleTranslate, handleShowOriginal, shouldShow, sourceLang: combinedProse.length >= 60 ? knownLang || null : null, textLang };
 }
