@@ -239,9 +239,13 @@ export function useFeatureRequests(
       if (category !== "all") query = query.eq("category", category);
 
       const term = search.trim();
-      if (term) {
+      if (term.startsWith("@")) {
+        // "@usd" lists that person's prompts.
+        const handle = term.slice(1).replace(/[%_\\]/g, "");
+        if (handle) query = query.ilike("author_username", `${handle}%`);
+      } else if (term) {
         const pattern = escapeFilterValue(`%${term}%`);
-        query = query.or(`title.ilike.${pattern},description.ilike.${pattern}`);
+        query = query.or(`title.ilike.${pattern},description.ilike.${pattern},author_username.ilike.${pattern}`);
       }
 
       if (sort === "most_voted") {

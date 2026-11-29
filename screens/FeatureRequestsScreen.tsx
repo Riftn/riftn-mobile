@@ -64,6 +64,7 @@ import PrimaryButton from "../components/ui/PrimaryButton";
 import Avatar from "../components/common/Avatar";
 import { TopBuildersCard, TopBuildersProvider } from "../components/FeatureRequests/TopBuilders";
 import GlassModal from "../components/ui/GlassModal";
+import BuildPersonPicker from "../components/FeatureRequests/BuildPersonPicker";
 import { runWithPermissions } from "../libs/permissions.util";
 import { toastWarning } from "../libs/toast";
 import { useComposeTranslate, languageLabel } from "../hooks/useComposeTranslate";
@@ -962,7 +963,10 @@ function FeatureRequestsBoard() {
   const user = useUser();
   const wallet = isAuthed ? (user?.walletAddress || user?.address)?.toLowerCase() : undefined;
   const [mineOnly, setMineOnly] = useState(false);
-  const authorWallet = mineOnly ? wallet : undefined;
+  // "By person": one poster's prompts on every tab. Wins over My prompts.
+  const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
+  const [personPickerOpen, setPersonPickerOpen] = useState(false);
+  const authorWallet = person?.wallet ?? (mineOnly ? wallet : undefined);
 
   const [tab, setTab] = useState<PageTab>("requests");
   const [sort, setSort] = useState<FeatureSort>("newest");
@@ -1059,9 +1063,20 @@ function FeatureRequestsBoard() {
       if (listCategory !== "all" && row.category !== listCategory) return false;
       const q = debouncedSearch.trim().toLowerCase();
       if (!q) return true;
-      return row.title.toLowerCase().includes(q) || row.description.toLowerCase().includes(q);
+      const handle = (row.author_username || "").toLowerCase();
+      // "@usd" finds that person's prompts; plain words also match a handle.
+      if (q.startsWith("@")) return q.length > 1 && handle.startsWith(q.slice(1));
+      return row.title.toLowerCase().includes(q) || row.description.toLowerCase().includes(q) || (!!handle && handle.includes(q));
     },
     [listCategory, debouncedSearch],
+  );
+  // Queued and Shipped keep their ship-date order on Newest; Most liked
+  // re-sorts the rows already loaded.
+  const sortRows = useCallback(
+    (rows: FeatureRequest[]) => sort === "most_voted"
+      ? [...rows].sort((a, b) => (b.vote_count ?? 0) - (a.vote_count ?? 0))
+      : rows,
+    [sort],
   );
   const isFiltering = !!authorWallet || debouncedSearch.trim().length > 0 || listCategory !== "all";
   const rawItems = useMemo(
@@ -1069,11 +1084,11 @@ function FeatureRequestsBoard() {
       showNotFeasible
         ? (notFeasible.data ?? []).filter(matchesFilters)
         : tab === "shipped"
-          ? (shipped.data ?? []).filter(matchesFilters)
+          ? sortRows((shipped.data ?? []).filter(matchesFilters))
           : tab === "shipping"
-            ? (inProgress.data ?? []).filter(matchesFilters)
+            ? sortRows((inProgress.data ?? []).filter(matchesFilters))
             : requestItems,
-    [showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters],
+    [showNotFeasible, notFeasible.data, tab, shipped.data, inProgress.data, requestItems, matchesFilters, sortRows],
   );
   const items = useMemo(
     () => (focusedRequest ? rawItems.filter((f) => f.id !== focusedRequest.id) : rawItems),
@@ -1280,7 +1295,7 @@ function FeatureRequestsBoard() {
             <Pressable
               accessibilityRole="togglebutton"
               accessibilityState={{ checked: mineOnly }}
-              onPress={() => setMineOnly(previous => !previous)}
+              onPress={() => { setPerson(null); setMineOnly(previous => !previous); }}
               style={[styles.chip, styles.mineFilter, mineOnly && styles.chipActive]}
             >
               <Text numberOfLines={1} style={[styles.chipText, mineOnly && styles.chipTextActive]}>
@@ -1344,7 +1359,7 @@ function FeatureRequestsBoard() {
           style={[styles.strip, styles.bentoFooterSorts]}
           contentContainerStyle={styles.stripContent}
         >
-          {tab === "requests" && <>
+          {!showNotFeasible && <>
             {SORTS.map((s) => (
               <Pressable
                 key={s.key}
@@ -1358,6 +1373,19 @@ function FeatureRequestsBoard() {
                 </Text>
               </Pressable>
             ))}
+            <Pressable
+              onPress={() => (person ? setPerson(null) : setPersonPickerOpen(true))}
+              accessibilityRole="button"
+              accessibilityLabel={person ? t("features.clearPerson", "Show everyone") : undefined}
+              accessibilityState={{ selected: !!person }}
+              testID="build-by-person"
+              style={[styles.chip, !!person && styles.chipActive, { flexDirection: "row", alignItems: "center", gap: 4 }]}
+            >
+              <Icon name={person ? "X" : "User"} size={13} color={person ? "#FFFFFF" : "#A1A1AA"} />
+              <Text style={[styles.chipText, !!person && styles.chipTextActive]}>
+                {person ? (person.username ? `@${person.username}` : `${person.wallet.slice(0, 6)}…`) : t("features.byPerson", "By person")}
+              </Text>
+            </Pressable>
             <View style={styles.filterDivider} />
           </>}
           <Pressable
@@ -1485,6 +1513,14 @@ function FeatureRequestsBoard() {
         />
       </KeyboardAvoidingView>
       <DeHubRefreshMark refreshing={refreshing} />
+      {personPickerOpen && (
+        <BuildPersonPicker
+          visible
+          rows={[...(shipped.data ?? []), ...(inProgress.data ?? []), ...requestItems]}
+          onPick={(next) => { setPerson(next); setMineOnly(false); }}
+          onClose={() => setPersonPickerOpen(false)}
+        />
+      )}
     </View>
   );
 }
