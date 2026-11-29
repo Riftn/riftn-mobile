@@ -29,7 +29,11 @@ export function usePostVideoPlayer(url: string | null | undefined, setup: (playe
   useEffect(() => {
     if (deferSource || !ownsPlayer() || session.loadedSource === (url || null)) return;
     session.loadedSource = url || null;
-    void replaceVideoSource(session.value!, url || null).catch(() => { session.loadedSource = null; });
+    // iPhone: hand AVPlayer the item at once. replaceAsync first loads the
+    // asset's duration and track info over its own connection and only then
+    // builds the item, which loads it all again: seconds on 4G before a feed
+    // preview could even start buffering (the Shorts viewer measured 4.5 s).
+    void replaceVideoSource(session.value!, url || null, { immediate: true }).catch(() => { session.loadedSource = null; });
   }, [deferSource, url, session, ownsPlayer, active]);
   return { player: session.value, session, ownsPlayer, active };
 }

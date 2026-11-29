@@ -59,6 +59,22 @@ export const FEED_BUFFER_OPTIONS: BufferOptions = {
 };
 
 /**
+ * iPhone feed previews start the way AVPlayer does by default: play() waits
+ * until enough is in to keep going and then starts on its own.
+ *
+ * With the wait off, AVPlayer tries to start once, at play(). A feed preview
+ * is asked to play moments after its source is attached, so on 4G and on
+ * plenty of Wi-Fi there is nothing buffered yet: the start fails, the player
+ * still reports itself playing, and the card sits on its poster with the
+ * clock at 0 until someone taps it (the same thing the Shorts viewer's start
+ * watch was built for). Feed cards have no such watch, so most previews never
+ * started. With the wait on, the first frame comes a little later on a slow
+ * network but the preview always starts. Android keeps the early start; the
+ * Shorts viewer keeps its own options and start watch.
+ */
+const IOS_FEED_START: Partial<BufferOptions> = Platform?.OS === "ios" ? { waitsToMinimizeStalling: true } : {};
+
+/**
  * The feed card's own player once it is actually playing.
  *
  * FEED_BUFFER_OPTIONS was sized when every windowed card held a player. Since
@@ -89,6 +105,7 @@ export const ACTIVE_FEED_BUFFER_OPTIONS: BufferOptions = {
   ...FEED_BUFFER_OPTIONS,
   preferredForwardBufferDuration: 15,
   maxBufferBytes: 24 * 1024 * 1024,
+  ...IOS_FEED_START,
 };
 
 /**
@@ -99,6 +116,7 @@ export const GRID_PREVIEW_BUFFER_OPTIONS: BufferOptions = {
   ...FEED_BUFFER_OPTIONS,
   preferredForwardBufferDuration: 5,
   maxBufferBytes: 4 * 1024 * 1024,
+  ...IOS_FEED_START,
 };
 
 /**

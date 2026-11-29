@@ -265,8 +265,17 @@ const ProfileTabs = ({ canGoBack, onBackPress }: { canGoBack: boolean; onBackPre
 
   // Memoised: a new header element made the list re-render the whole profile
   // header every time this screen rendered, mid-fling included.
-  const listHeader = useMemo(() => (
-    <View>
+  //
+  // Two headers, one per kind of tab: the sort / view / filter row belongs
+  // only to the tabs served by this creator's content query (subscriptions,
+  // live, fractions and pinned come from their own endpoints, where sorting
+  // by "most viewed" would do nothing). It used to follow the ACTIVE tab in a
+  // header every tab shared, so switching between Home, Images or Videos and
+  // Posts, Fractions, Subs or Audio added or removed the row in every mounted
+  // tab at the tap: the list under the tab bar jumped by a row and every
+  // header laid out again, while Home / Images / Videos switched cleanly.
+  const headerTop = useMemo(() => (
+    <>
       {/* A kept tab's copy of the header measures 0 while that tab is hidden. */}
       <Animated.View style={expandedHeaderStyle} onLayout={(event) => { const height = event.nativeEvent.layout.height; if (height > 0) { headerHeight.value = height; setHeaderH(Math.round(height)); } }}><PinnedCommunities
         walletAddress={address || ""}
@@ -278,22 +287,18 @@ const ProfileTabs = ({ canGoBack, onBackPress }: { canGoBack: boolean; onBackPre
         activeKey={activeKey}
         onChange={handleTabChange}
       />
-      {/* Only on the tabs actually served by this creator's content query.
-          Subscriptions, live, fractions and pinned come from their own
-          endpoints, where sorting by "most viewed" would do nothing. */}
-      {CONTENT_BACKED_TABS.includes(activeKey) && (
-        <>
-          <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} />
-          <ProfileFilterDrawer {...panel} onClose={toolbar.onFiltersClose} />
-          {arrangeOpen && !!address && (
-            <ProfileArrangeSheet visible onClose={closeArrange} address={address} hasCustomOrder={hasCustomOrder} onSaved={handleOrderSaved} />
-          )}
-        </>
-      )}
+    </>
+  ), [expandedHeaderStyle, headerHeight, address, collapse.onIdentityBottom, collapse.onActionsBottom, tabItems, activeKey, handleTabChange]);
+  const plainListHeader = useMemo(() => <View>{headerTop}</View>, [headerTop]);
+  const contentListHeader = useMemo(() => (
+    <View>
+      {headerTop}
+      <ProfileContentToolbar {...toolbar} showViewToggle onArrange={address ? openArrange : undefined} />
     </View>
-  ), [expandedHeaderStyle, headerHeight, address, collapse.onIdentityBottom, collapse.onActionsBottom, tabItems, activeKey, handleTabChange, toolbar, panel, arrangeOpen, openArrange, closeArrange, hasCustomOrder, handleOrderSaved]);
+  ), [headerTop, toolbar, address, openArrange]);
 
   const renderScene = (key: string, { onAnimatedScroll: workletScroll, onScroll }: ProfilePaneScrollHandlers) => {
+    const listHeader = CONTENT_BACKED_TABS.includes(key) ? contentListHeader : plainListHeader;
     switch (key) {
       case "home":
         return <FeedRoute address={address} listHeader={listHeader} onScroll={workletScroll} postType={homePostType} hasCustomOrder={hasCustomOrder} onOrderSaved={handleOrderSaved} {...contentQuery} />;
@@ -335,6 +340,14 @@ const ProfileTabs = ({ canGoBack, onBackPress }: { canGoBack: boolean; onBackPre
         </ProfilePane>
       ))}
     </ProfileScrollViewport>
+    {CONTENT_BACKED_TABS.includes(activeKey) && (
+      <>
+        <ProfileFilterDrawer {...panel} onClose={toolbar.onFiltersClose} />
+        {arrangeOpen && !!address && (
+          <ProfileArrangeSheet visible onClose={closeArrange} address={address} hasCustomOrder={hasCustomOrder} onSaved={handleOrderSaved} />
+        )}
+      </>
+    )}
     </ProfilePullFrame>
     <Animated.View pointerEvents={stickyVisible ? 'auto' : 'none'} accessibilityElementsHidden={!stickyVisible} importantForAccessibility={stickyVisible ? 'auto' : 'no-hide-descendants'} style={[{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40, elevation: 40 }, stickyStyle]}>
       <ProfilePinnedBar showIdentity={false} canGoBack={canGoBack} onBackPress={onBackPress}>

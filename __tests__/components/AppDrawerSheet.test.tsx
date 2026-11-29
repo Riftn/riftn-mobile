@@ -144,6 +144,12 @@ it('does not keep a backdrop blur alive behind the closed menu', () => {
   expect(mockBackdropActive.every(active => !active)).toBe(true);
 });
 
+it('blurs the backdrop from the first frame of an open, not a render later', () => {
+  Platform.OS = 'ios';
+  render(<AppDrawer visible onClose={jest.fn()} />);
+  expect(mockBackdropActive[0]).toBe(true);
+});
+
 it('preserves the iOS menu surface', () => {
   Platform.OS = 'ios';
   const view = render(<AppDrawer visible onClose={jest.fn()} />);

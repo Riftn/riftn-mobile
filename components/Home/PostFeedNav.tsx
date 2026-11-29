@@ -8,7 +8,7 @@ import type { PostTypeOption } from "./FeedFilterPanel";
 import { homeTabEvents } from "../../libs/eventBus";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import HomeHeader from "../HomeHeader";
-import { useDrawer } from "../../context/DrawerContext";
+import { useDrawerActions } from "../../context/DrawerContext";
 
 /**
  * Ordinary post pages retain the feed's pill, with Back in its filter slot.
@@ -17,7 +17,7 @@ import { useDrawer } from "../../context/DrawerContext";
  */
 export default function PostFeedNav({ onBack, withLogo = false }: { onBack: () => void; withLogo?: boolean }) {
   const navigation = useNavigation<any>();
-  const { openDrawer } = useDrawer();
+  const { openDrawer } = useDrawerActions();
   const { t } = useTranslation();
   const items = useFeedNavItems();
   const [sourceTab] = useState(() => homeTabEvents.visibleTab());
