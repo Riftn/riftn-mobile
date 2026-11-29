@@ -85,7 +85,17 @@ async function openSignInPageOnce(url: string, redirectTo: string, label: string
   return retry;
 }
 
-export async function sendEmailOtp(email: string): Promise<void> {
+/** Supabase lets one email code go to an address per minute. */
+export const EMAIL_CODE_RESEND_SECONDS = 60;
+
+/**
+ * Sends the 6-digit email code. `alreadySent` means one went to this address
+ * under a minute ago and is still the live one: Supabase answers "you can only
+ * request this after N seconds". That used to show as an error and leave
+ * people tapping again until a NEW code went out, which silently killed the
+ * code already on its way, so the code "only arrived on the third try".
+ */
+export async function sendEmailOtp(email: string): Promise<{ alreadySent: boolean; retryInSeconds: number }> {
   beginAuthTrace('email');
   log.trace?.('identity-start');
   const { error } = await supabase.auth.signInWithOtp({
@@ -93,10 +103,16 @@ export async function sendEmailOtp(email: string): Promise<void> {
     options: { shouldCreateUser: true },
   });
   if (error) {
+    const wait = String(error.message ?? "").match(/request this after (\d+) seconds?/i);
+    if ((error as { code?: string }).code === "over_email_send_rate_limit" || wait) {
+      log.trace?.('otp-already-sent');
+      return { alreadySent: true, retryInSeconds: wait ? Math.max(1, Number(wait[1])) : EMAIL_CODE_RESEND_SECONDS };
+    }
     log.warn("sendEmailOtp:error", error.message);
     throw new Error(serverAuthText(error.message, _translateCopy("copy.b5b241f9894b", { defaultValue: "Failed to send code" })));
   }
   log.trace?.('otp-sent');
+  return { alreadySent: false, retryInSeconds: EMAIL_CODE_RESEND_SECONDS };
 }
 
 /**

@@ -61,7 +61,7 @@ jest.mock('../../libs/auth.utils', () => ({
   getStoredSupabaseUserId: jest.fn().mockResolvedValue(null),
 }));
 jest.mock('../../services/auth/supabaseAuth.service', () => ({
-  sendEmailOtp: jest.fn().mockResolvedValue(undefined),
+  sendEmailOtp: jest.fn().mockResolvedValue({ alreadySent: false, retryInSeconds: 60 }),
   verifyEmailOtp: jest.fn().mockResolvedValue('new-uid'),
   getSupabaseUserId: jest.fn().mockResolvedValue('new-uid'),
   getSupabaseAccessToken: jest.fn().mockResolvedValue('access-token'),

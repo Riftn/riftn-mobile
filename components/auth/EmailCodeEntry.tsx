@@ -9,6 +9,10 @@ interface EmailCodeEntryProps {
   onSubmit: (code: string) => void;
   onBack: () => void;
   onResend: () => void;
+  /** When a new code may be sent (ms). Until then Resend counts down. */
+  resendAt?: number;
+  /** A plain note under the field, e.g. "we already sent a code". */
+  notice?: string | null;
   loading?: boolean;
   disabled?: boolean;
   onFieldExpand?: (node: View | null) => void;
@@ -19,6 +23,8 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
   onSubmit,
   onBack,
   onResend,
+  resendAt = 0,
+  notice,
   loading,
   disabled,
   onFieldExpand,
@@ -31,6 +37,18 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  const [now, setNow] = useState(() => Date.now());
+  const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const counting = resendIn > 0;
+  useEffect(() => {
+    setNow(Date.now());
+  }, [resendAt]);
+  useEffect(() => {
+    if (!counting) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [counting]);
 
   const canSubmit = code.trim().length >= 6 && !loading && !disabled;
 
@@ -69,6 +87,10 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
         />
       </View>
 
+      {notice ? (
+        <Text style={[authText.body, { textAlign: "center" }]}>{notice}</Text>
+      ) : null}
+
       <AuthButton
         variant="primary"
         label={t("auth.verify")}
@@ -80,13 +102,17 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
         <AuthTextButton label={t("profile.back")} onPress={onBack} disabled={loading} align="start" />
         <AuthTextButton
-          label={t("auth.resendCode")}
+          label={counting ? t("auth.resendCodeIn", { seconds: resendIn }) : t("auth.resendCode")}
           onPress={onResend}
-          disabled={loading}
+          disabled={loading || counting}
           tone="default"
           align="end"
         />
       </View>
+
+      <Text style={[authText.body, { textAlign: "center", opacity: 0.7, fontSize: 13 }]}>
+        {t("auth.codeCanTakeAMinute")}
+      </Text>
     </View>
   );
 };
