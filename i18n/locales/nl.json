@@ -18790,12 +18790,34 @@
       "upgrade": {
         "pick": "Grotere houweel",
         "miner": "Automatische miner",
-        "rig": "Boorinstallatie"
+        "rig": "Boorinstallatie",
+        "gpu": "GPU-rek",
+        "excavator": "Graafmachine",
+        "farm": "Serverfarm",
+        "quantum": "Kwantumminer",
+        "lava": "Lavaboor",
+        "moon": "Maanbasis",
+        "asteroid": "Asteroïdevanger",
+        "dyson": "Dysonzwerm",
+        "portal": "Neonportaal",
+        "timeloop": "Tijdlus",
+        "multiverse": "Multiversummijn"
       },
       "bought": {
         "pick": "Grotere houweel gekocht",
         "miner": "Automatische miner gekocht",
-        "rig": "Boorinstallatie gekocht"
+        "rig": "Boorinstallatie gekocht",
+        "gpu": "GPU-rek gekocht",
+        "excavator": "Graafmachine gekocht",
+        "farm": "Serverfarm gekocht",
+        "quantum": "Kwantumminer gekocht",
+        "lava": "Lavaboor gekocht",
+        "moon": "Maanbasis gekocht",
+        "asteroid": "Asteroïdevanger gekocht",
+        "dyson": "Dysonzwerm gekocht",
+        "portal": "Neonportaal gekocht",
+        "timeloop": "Tijdlus gekocht",
+        "multiverse": "Multiversummijn gekocht"
       },
       "level": "Lv {{level}}",
       "effectTap": "+{{n}} per tik",
@@ -18816,7 +18838,10 @@
       "toLine": "Aan {{name}}",
       "boardTitle": "Beste miners",
       "boardEmpty": "Nog niemand heeft gemined. Wees de eerste.",
-      "disclaimer": "SillyCoins zijn gewoon voor de lol en hebben geen waarde. Het is geen cryptomunt, ze komen nooit aan je wallet en je kunt ze niet kopen, verkopen of uitbetalen."
+      "disclaimer": "SillyCoins zijn gewoon voor de lol en hebben geen waarde. Het is geen cryptomunt, ze komen nooit aan je wallet en je kunt ze niet kopen, verkopen of uitbetalen.",
+      "numberStyle": "Getalnotatie",
+      "numbersShort": "Korte getallen",
+      "numbersFull": "Volledige getallen"
     }
   },
   "notes": {
