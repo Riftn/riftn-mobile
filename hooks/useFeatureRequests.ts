@@ -571,6 +571,25 @@ const ASSISTANT_MENTION_RE = /(^|[^a-zA-Z0-9_])@assistant(?![a-zA-Z0-9_])/i;
  * These threads have no realtime channel, which is why this waits on the call
  * rather than hoping an invalidation catches it.
  */
+/**
+ * "@assistant add this to requests" (in any wording) is filed by the API,
+ * which also writes the reply. True when it did; anything else gets the
+ * normal answer.
+ */
+export async function fileBoardRequest(commentId: string): Promise<boolean> {
+  // Loaded on use: the API client pulls in app config this hook's tests stub out.
+  const { apiClient } = await import("../libs/api.client");
+  const res = await apiClient
+    .fetch<{ handled?: boolean }>("/assistant-requests/board-mention", {
+      method: "POST",
+      body: { commentId },
+      timeoutMs: 60_000,
+      quiet: true,
+    })
+    .catch(() => null);
+  return !!res?.handled;
+}
+
 async function requestAssistantReply(
   commentId: string,
   walletAddress: string,
@@ -579,6 +598,7 @@ async function requestAssistantReply(
   if (!hasAiConsent() && !(await ensureAiConsent())) return;
   const headers = await dehubAuthHeaders(walletAddress);
   if (!headers["x-dehub-token"]) return;
+  if (await fileBoardRequest(commentId)) return;
   const { error } = await supabase.functions.invoke("feature-request-assistant", {
     body: { commentId },
     headers,
