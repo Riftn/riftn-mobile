@@ -269,7 +269,7 @@ export type AppStackParamList = {
   [ScreenNames.ArcadeGame]: { slug: string; room?: string; symbol?: string; view?: string };
   [ScreenNames.ArcadeChessOnline]: undefined;
   /** `game` opens one board; without it, the lobby. */
-  [ScreenNames.CorrespondenceChess]: { game?: string } | undefined;
+  [ScreenNames.CorrespondenceChess]: { game?: string; play?: 'computer' } | undefined;
   /** `table` opens one Okey table; without it, the room list. */
   [ScreenNames.Okey]: { table?: string } | undefined;
   [ScreenNames.SillyCoin]: undefined;

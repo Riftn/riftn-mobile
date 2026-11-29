@@ -19,18 +19,23 @@ import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';
 import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
 import ChessBoardNative, { type BoardMove } from '../components/games/ChessBoardNative';
+import CustomSwitch from '../components/ui/CustomSwitch';
+import { useAppTheme } from '../context/ThemeContext';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuth } from '../context/AuthContext';
 import { toastError, toastSuccess } from '../libs/toast';
 import { shareWithRef } from '../libs/shareRef';
 import { WEBSITE_LINK } from '../config/links';
 import {
-  chessAction, chessCreate, chessDraw, chessGet, chessList, chessMove, fenBoard,
-  type ChessGame, type GamePlayer,
+  chessAction, chessComputer, chessCreate, chessDraw, chessGet, chessList, chessMove, fenBoard,
+  type ChessGame, type ChessLevel, type ChessPickReveal, type GamePlayer,
 } from '../services/games.service';
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/correspondence-chess`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
+const LEVELS: ChessLevel[] = ['easy', 'normal', 'strong'];
+const COMPUTER = 'computer';
+const PICKED = 'hsla(160, 84%, 30%, 1)';
 const MUTED = 'hsla(240, 4%, 46%, 1)';
 const SOFT = 'hsla(240, 5%, 65%, 1)';
 
@@ -51,10 +56,15 @@ function timeLeft(deadline: string | null, now: number): string {
 
 function PlayerChip({ player, active, clock }: { player: GamePlayer | null; active?: boolean; clock?: string }) {
   const name = nameOf(player);
+  const { colors } = useAppTheme();
   return (
     <View style={[styles.chip, active && styles.chipActive]}>
-      <Avatar uri={player?.avatarImageUrl} size={30} name={name.replace('@', '')} />
-      <Text style={styles.chipName} numberOfLines={1}>{name || '…'}</Text>
+      {player?.address === COMPUTER ? (
+        <View style={[styles.cpu, { width: 30, height: 30 }]}><Icon name="Cpu" size={16} color="hsla(0, 0%, 100%, 1)" /></View>
+      ) : (
+        <Avatar uri={player?.avatarImageUrl} size={30} name={name.replace('@', '')} />
+      )}
+      <Text style={[styles.chipName, { color: colors.foreground }]} numberOfLines={1}>{name || '…'}</Text>
       {clock ? <Text style={[styles.clock, { color: active ? 'hsla(0, 0%, 100%, 1)' : MUTED }]}>{clock}</Text> : null}
     </View>
   );
@@ -72,6 +82,82 @@ function ActionButton({ label, onPress, disabled, icon, tone = 'quiet' }: { labe
   );
 }
 
+// --------------------------------------------------------------- pick your move
+
+/** The offered moves as big buttons. Tap one to see it on the board, tap Play. */
+function ChoicePanel({
+  choices, selected, busy, onSelect, onPlay,
+}: {
+  choices: NonNullable<ChessGame['choices']>;
+  selected: number | null;
+  busy: boolean;
+  onSelect: (index: number) => void;
+  onPlay: () => void;
+}) {
+  const { t } = useTranslation();
+  const pick = selected != null ? choices[selected] : null;
+  const { colors } = useAppTheme();
+  return (
+    <PageSection>
+      <View style={styles.pickHead}>
+        <Icon name="Target" size={15} color={colors.foreground} />
+        <Text className="text-theme-neutrals-100" style={styles.status}>{t('games.chess.pickTitle')}</Text>
+      </View>
+      <View style={styles.pickGrid}>
+        {choices.map((c, i) => (
+          <Pressable
+            key={`${c.from}${c.to}${c.promotion ?? ''}`}
+            onPress={() => onSelect(i)}
+            disabled={busy}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selected === i }}
+            style={({ pressed }) => [styles.pickCell, { opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}
+          >
+            <View style={[styles.pickButton, { backgroundColor: selected === i ? PICKED : 'hsla(240, 4%, 16%, 1)' }]}>
+              <Text style={styles.pickSan}>{c.san}</Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+      <KitButton
+        style={{ marginTop: 10 }}
+        disabled={busy || !pick}
+        onPress={onPlay}
+        label={pick ? t('games.chess.playMove', { san: pick.san }) : t('games.chess.pickHint')}
+      />
+    </PageSection>
+  );
+}
+
+/** After a pick: was it the best, what every option was worth, the engine's line. */
+function PickReveal({ pick, title }: { pick: ChessPickReveal; title: string }) {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
+  return (
+    <PageSection>
+      <Text style={styles.sub}>{title}</Text>
+      <View style={styles.revealHead}>
+        <Text className="text-theme-neutrals-100" style={[styles.status, { flexShrink: 1 }]}>
+          {pick.best ? t('games.chess.pickBest', { san: pick.san }) : t('games.chess.pickNotBest', { best: pick.bestSan, san: pick.san })}
+        </Text>
+        <View style={[styles.pill, { backgroundColor: 'hsla(240, 4%, 16%, 1)' }]}>
+          <Text style={[styles.pillText, { color: 'hsla(240, 5%, 84%, 1)' }]}>{t('games.chess.pickPoints', { n: pick.points })}</Text>
+        </View>
+      </View>
+      <View style={{ gap: 2, marginTop: 6 }}>
+        {pick.options.map((o, i) => (
+          <View key={o.san} style={[styles.revealRow, o.picked && { backgroundColor: 'hsla(0, 0%, 100%, 0.1)' }]}>
+            <Text style={[styles.moveText, { width: 56, color: colors.foreground, fontWeight: '700' }]}>{o.san}</Text>
+            <Text style={[styles.moveText, { width: 48, color: i === 0 ? 'hsla(158, 64%, 42%, 1)' : colors.foreground }]}>{o.eval}</Text>
+            <Text style={[styles.moveText, { flex: 1, color: MUTED }]} numberOfLines={1}>{o.line.slice(1).join(' ')}</Text>
+            {o.picked ? <Icon name="Check" size={14} color={colors.foreground} /> : null}
+          </View>
+        ))}
+      </View>
+    </PageSection>
+  );
+}
+
 // --------------------------------------------------------------- one game
 
 function GameView({ id, wallet }: { id: string; wallet: string | null }) {
@@ -80,6 +166,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   const { width } = useWindowDimensions();
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [chosen, setChosen] = useState<number | null>(null);
+  const { colors } = useAppTheme();
   const key = useMemo(() => ['corr-chess', id, wallet], [id, wallet]);
   const { data, error, refetch } = useQuery({
     queryKey: key,
@@ -92,6 +180,9 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     return () => clearInterval(timer);
   }, []);
   const game = data?.game;
+  // A new position clears the picked choice.
+  const ply = game?.moves.length ?? 0;
+  useEffect(() => setChosen(null), [ply]);
 
   const run = useCallback(async (work: () => Promise<{ game: ChessGame }>) => {
     setBusy(true);
@@ -120,7 +211,12 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   const top = flipped ? game.white : game.black;
   const bottom = flipped ? game.black : game.white;
   const topSide = flipped ? 'w' : 'b';
-  const clock = game.status === 'active' ? timeLeft(game.moveDeadline, now) : '';
+  const computer = !!game.vsComputer;
+  const clock = game.status === 'active' && !computer ? timeLeft(game.moveDeadline, now) : '';
+  const choices = game.yourTurn && game.choices?.length ? game.choices : null;
+  const preview = choices && chosen != null ? choices[chosen] ?? null : null;
+  const tally = game.pickScore && game.you ? game.pickScore[game.you] : null;
+  const theirTally = game.pickScore && game.you && !computer ? game.pickScore[game.you === 'w' ? 'b' : 'w'] : null;
   const opponentOffered = !!game.drawOfferBy && !!wallet && game.drawOfferBy !== wallet;
   const iOffered = !!game.drawOfferBy && !!wallet && game.drawOfferBy === wallet;
 
@@ -129,6 +225,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     status = game.invitee && wallet === game.invitee.address
       ? t('games.chess.statusInvited', { name: nameOf(game.createdBy), days: game.daysPerMove })
       : t('games.chess.statusWaiting');
+  } else if (game.status === 'active' && computer) {
+    status = game.yourTurn ? t('games.chess.statusYourMoveNoClock') : t('games.chess.statusComputerThinking');
   } else if (game.status === 'active') {
     status = game.yourTurn
       ? t('games.chess.statusYourMove', { time: clock })
@@ -158,6 +256,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
           checkSquare={checkSquare}
           disabled={busy || !game.yourTurn}
           size={boardSize}
+          preview={preview}
           onMove={(move: BoardMove) => void run(() => chessMove(id, move))}
         />
         <PlayerChip player={bottom} active={game.status === 'active' && game.turn !== topSide} clock={game.status === 'active' && game.turn !== topSide ? clock : undefined} />
@@ -165,7 +264,18 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
 
       <PageSection>
         <Text className="text-theme-neutrals-100" style={styles.status}>{status}</Text>
-        <Text style={styles.sub}>{t('games.chess.daysEach', { days: game.daysPerMove })}</Text>
+        <Text style={styles.sub}>
+          {computer
+            ? t('games.chess.vsComputerLevel', { level: t(`games.chess.level.${game.level ?? 'normal'}`) })
+            : t('games.chess.daysEach', { days: game.daysPerMove })}
+          {game.choiceMode ? ` · ${t('games.chess.pickTitle')}` : ''}
+        </Text>
+        {tally && tally.picks ? (
+          <Text style={[styles.sub, { color: SOFT }]}>
+            {t('games.chess.pickScore', { points: tally.points, best: tally.best, picks: tally.picks })}
+            {theirTally && theirTally.picks ? ` · ${t('games.chess.pickScoreThem', { points: theirTally.points })}` : ''}
+          </Text>
+        ) : null}
         <View style={styles.actions}>
           {game.status === 'pending' && wallet && wallet !== game.createdBy?.address && (!game.invitee || game.invitee.address === wallet) ? (
             <>
@@ -180,7 +290,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
           ) : null}
           {game.status === 'active' && game.you ? (
             <>
-              {opponentOffered ? (
+              {computer ? null : opponentOffered ? (
                 <>
                   <ActionButton tone="primary" icon="Handshake" label={t('games.chess.acceptDraw')} disabled={busy} onPress={() => void run(() => chessDraw(id, 'accept'))} />
                   <ActionButton label={t('games.chess.declineDraw')} disabled={busy} onPress={() => void run(() => chessDraw(id, 'decline'))} />
@@ -213,13 +323,28 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
         </View>
       </PageSection>
 
+      {choices ? (
+        <ChoicePanel
+          choices={choices}
+          selected={chosen}
+          busy={busy}
+          onSelect={(i) => setChosen((cur) => (cur === i ? null : i))}
+          onPlay={() => {
+            if (!preview) return;
+            void run(() => chessMove(id, { from: preview.from, to: preview.to, ...(preview.promotion ? { promotion: preview.promotion } : {}) }));
+          }}
+        />
+      ) : null}
+      {game.yourLastPick ? <PickReveal pick={game.yourLastPick} title={t('games.chess.yourLastPick')} /> : null}
+      {game.opponentLastPick ? <PickReveal pick={game.opponentLastPick} title={t('games.chess.theirLastPick')} /> : null}
+
       {pairs.length ? (
         <PageSection>
           {pairs.map(([n, w, b]) => (
             <View key={n} style={styles.moveRow}>
               <Text style={[styles.moveText, { width: 36, color: MUTED }]}>{n}.</Text>
-              <Text style={[styles.moveText, { flex: 1 }]}>{w}</Text>
-              <Text style={[styles.moveText, { flex: 1 }]}>{b ?? ''}</Text>
+              <Text style={[styles.moveText, { flex: 1, color: colors.foreground }]}>{w}</Text>
+              <Text style={[styles.moveText, { flex: 1, color: colors.foreground }]}>{b ?? ''}</Text>
             </View>
           ))}
         </PageSection>
@@ -244,11 +369,16 @@ function GameRow({ game, wallet, onOpen }: { game: ChessGame; wallet: string | n
   return (
     <Pressable onPress={() => onOpen(game.id)} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <View style={styles.row}>
-        <Avatar uri={opponent?.avatarImageUrl} size={36} name={nameOf(opponent).replace('@', '')} />
+        {opponent?.address === COMPUTER ? (
+          <View style={[styles.cpu, { width: 36, height: 36 }]}><Icon name="Cpu" size={18} color="hsla(0, 0%, 100%, 1)" /></View>
+        ) : (
+          <Avatar uri={opponent?.avatarImageUrl} size={36} name={nameOf(opponent).replace('@', '')} />
+        )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text className="text-theme-neutrals-100" style={styles.rowTitle} numberOfLines={1}>{opponent ? nameOf(opponent) : t('games.chess.anyone')}</Text>
           <Text style={styles.sub}>
-            {t('games.chess.daysEach', { days: game.daysPerMove })}
+            {game.vsComputer ? t('games.chess.vsComputer') : t('games.chess.daysEach', { days: game.daysPerMove })}
+            {game.choiceMode ? ` · ${t('games.chess.pickTitle')}` : ''}
             {game.status === 'active' ? ` · ${t('games.chess.moveNumber', { n: Math.floor(game.moves.length / 2) + 1 })}` : ''}
           </Text>
         </View>
@@ -270,19 +400,28 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
   );
 }
 
-function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => void }) {
+function Lobby({ wallet, onOpen, startComputer }: { wallet: string; onOpen: (id: string) => void; startComputer?: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [opponent, setOpponent] = useState('');
   const [days, setDays] = useState(3);
-  const [color, setColor] = useState<'white' | 'black' | 'random'>('random');
+  const [color, setColor] = useState<'white' | 'black' | 'random'>(startComputer ? 'white' : 'random');
+  const [against, setAgainst] = useState<'friend' | 'computer'>(startComputer ? 'computer' : 'friend');
+  const [level, setLevel] = useState<ChessLevel>('normal');
+  const [pickMode, setPickMode] = useState(!!startComputer);
   const [busy, setBusy] = useState(false);
   const { data, isLoading } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: 30_000 });
 
   const send = async () => {
     setBusy(true);
     try {
-      const { game } = await chessCreate({ opponent: opponent.trim() || undefined, days, color });
+      if (against === 'computer') {
+        const { game } = await chessComputer({ level, color, choiceMode: pickMode });
+        void queryClient.invalidateQueries({ queryKey: ['corr-chess-list'] });
+        onOpen(game.id);
+        return;
+      }
+      const { game } = await chessCreate({ opponent: opponent.trim() || undefined, days, color, choiceMode: pickMode });
       toastSuccess(opponent.trim() ? t('games.chess.sent') : t('games.chess.openPosted'));
       setOpponent('');
       void queryClient.invalidateQueries({ queryKey: ['corr-chess-list'] });
@@ -306,28 +445,66 @@ function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => voi
   return (
     <View>
       <PageSection title={t('games.chess.newGame')}>
-        <TextInput
-          value={opponent}
-          onChangeText={setOpponent}
-          placeholder={t('games.chess.opponentPlaceholder')}
-          placeholderTextColor={MUTED}
-          autoCapitalize="none"
-          autoCorrect={false}
-          style={styles.input}
-        />
-        <Text style={styles.label}>{t('games.chess.daysLabel')}</Text>
-        <View style={styles.chips}>
-          {DAY_CHOICES.map((d) => <Chip key={d} label={t('games.chess.dayChip', { days: d })} active={days === d} onPress={() => setDays(d)} />)}
+        <View style={styles.segment} accessibilityRole="tablist">
+          {(['friend', 'computer'] as const).map((a) => (
+            <Pressable
+              key={a}
+              onPress={() => setAgainst(a)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: against === a }}
+              style={{ flex: 1 }}
+            >
+              <View style={[styles.segmentItem, { backgroundColor: against === a ? 'hsla(0, 0%, 100%, 1)' : 'transparent' }]}>
+                <Icon name={a === 'computer' ? 'Cpu' : 'Users'} size={13} color={against === a ? 'hsla(240, 6%, 5%, 1)' : 'hsla(240, 5%, 84%, 1)'} />
+                <Text style={[styles.choiceText, { color: against === a ? 'hsla(240, 6%, 5%, 1)' : 'hsla(240, 5%, 84%, 1)' }]}>
+                  {a === 'computer' ? t('games.chess.againstComputer') : t('games.chess.againstFriend')}
+                </Text>
+              </View>
+            </Pressable>
+          ))}
         </View>
+        {against === 'friend' ? (
+          <>
+            <TextInput
+              value={opponent}
+              onChangeText={setOpponent}
+              placeholder={t('games.chess.opponentPlaceholder')}
+              placeholderTextColor={MUTED}
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={styles.input}
+            />
+            <Text style={styles.label}>{t('games.chess.daysLabel')}</Text>
+            <View style={styles.chips}>
+              {DAY_CHOICES.map((d) => <Chip key={d} label={t('games.chess.dayChip', { days: d })} active={days === d} onPress={() => setDays(d)} />)}
+            </View>
+          </>
+        ) : (
+          <>
+            <Text style={[styles.label, { marginTop: 0 }]}>{t('games.chess.levelLabel')}</Text>
+            <View style={styles.chips}>
+              {LEVELS.map((l) => <Chip key={l} label={t(`games.chess.level.${l}`)} active={level === l} onPress={() => setLevel(l)} />)}
+            </View>
+          </>
+        )}
         <Text style={styles.label}>{t('games.chess.colorLabel')}</Text>
         <View style={styles.chips}>
           {(['random', 'white', 'black'] as const).map((c) => <Chip key={c} label={t(`games.chess.color.${c}`)} active={color === c} onPress={() => setColor(c)} />)}
+        </View>
+        <View style={styles.pickRow}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text className="text-theme-neutrals-100" style={styles.rowTitle}>{t('games.chess.pickTitle')}</Text>
+            <Text style={styles.sub}>{against === 'friend' ? t('games.chess.pickHelpFriend') : t('games.chess.pickHelp')}</Text>
+          </View>
+          <CustomSwitch value={pickMode} onValueChange={setPickMode} accessibilityLabel={t('games.chess.pickTitle')} />
         </View>
         <KitButton
           style={{ marginTop: 14 }}
           disabled={busy}
           onPress={() => void send()}
-          label={opponent.trim() ? t('games.chess.sendChallenge') : t('games.chess.postOpen')}
+          label={against === 'computer'
+            ? t('games.chess.startComputer')
+            : opponent.trim() ? t('games.chess.sendChallenge') : t('games.chess.postOpen')}
         />
       </PageSection>
 
@@ -339,7 +516,7 @@ function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => voi
           </View>
         </PageSection>
       ) : null))}
-      {!isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty title={t('games.chess.empty')} /> : null}
+      {!isLoading && !games.length && !(data?.open ?? []).length ? <PageEmpty title={t('games.chess.emptyComputer')} /> : null}
     </View>
   );
 }
@@ -362,7 +539,7 @@ const CorrespondenceChessScreen = () => {
         {gameId ? (
           <GameView id={gameId} wallet={wallet} />
         ) : wallet ? (
-          <Lobby wallet={wallet} onOpen={open} />
+          <Lobby wallet={wallet} onOpen={open} startComputer={route.params?.play === 'computer'} />
         ) : (
           <PageEmpty
             icon={<Icon name="Crown" size={40} color={SOFT} />}
@@ -397,6 +574,17 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   choice: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   choiceText: { fontSize: 12, fontWeight: '600' },
+  cpu: { borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' },
+  segment: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, backgroundColor: 'hsla(240, 4%, 16%, 1)', marginBottom: 12 },
+  segmentItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 999, paddingVertical: 7 },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, padding: 12, borderRadius: 10, backgroundColor: 'hsla(240, 4%, 16%, 0.6)' },
+  pickHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  pickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  pickCell: { width: '48%', flexGrow: 1 },
+  pickButton: { borderRadius: 10, paddingVertical: 14, alignItems: 'center' },
+  pickSan: { color: 'hsla(0, 0%, 100%, 1)', fontSize: 17, fontWeight: '700', fontFamily: 'monospace' },
+  revealHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+  revealRow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 5 },
 });
 
 export default CorrespondenceChessScreen;

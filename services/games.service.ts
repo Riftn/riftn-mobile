@@ -64,8 +64,33 @@ export interface ChessGame {
   you: 'w' | 'b' | null;
   yourTurn: boolean;
   legal?: Array<{ from: string; to: string; promotion?: string }>;
+  /** "Pick your move": the side to move chooses from the engine's top moves. */
+  choiceMode?: boolean;
+  /** A game against the built-in engine (the other player is the computer). */
+  vsComputer?: boolean;
+  level?: ChessLevel | null;
+  /** The moves on offer, shuffled, scores hidden (only for the player on move). */
+  choices?: Array<{ from: string; to: string; promotion?: string; san: string }>;
+  pickScore?: { w: ChessPickTally; b: ChessPickTally } | null;
+  yourLastPick?: ChessPickReveal | null;
+  opponentLastPick?: ChessPickReveal | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export type ChessLevel = 'easy' | 'normal' | 'strong';
+
+export interface ChessPickTally { points: number; best: number; picks: number }
+
+/** One pick after it was made: every option with its eval and engine line, best first. */
+export interface ChessPickReveal {
+  ply: number;
+  side: 'w' | 'b';
+  san: string;
+  points: number;
+  best: boolean;
+  bestSan: string;
+  options: Array<{ san: string; eval: string; line: string[]; picked: boolean }>;
 }
 
 export interface ChessList {
@@ -77,8 +102,10 @@ export interface ChessList {
 
 export const chessList = () => get<ChessList>('/games/chess');
 export const chessGet = (id: string, signedIn: boolean) => get<{ game: ChessGame }>(`/games/chess/${encodeURIComponent(id)}`, signedIn);
-export const chessCreate = (body: { opponent?: string; days: number; color: 'white' | 'black' | 'random' }) =>
+export const chessCreate = (body: { opponent?: string; days: number; color: 'white' | 'black' | 'random'; choiceMode?: boolean }) =>
   post<{ game: ChessGame }>('/games/chess', body);
+export const chessComputer = (body: { level: ChessLevel; color: 'white' | 'black' | 'random'; choiceMode: boolean }) =>
+  post<{ game: ChessGame }>('/games/chess/computer', body);
 export const chessAction = (id: string, action: 'accept' | 'decline' | 'resign') =>
   post<{ game: ChessGame }>(`/games/chess/${encodeURIComponent(id)}/${action}`);
 export const chessMove = (id: string, move: { from: string; to: string; promotion?: string }) =>
