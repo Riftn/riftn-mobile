@@ -10,7 +10,9 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: async (k: string) => { delete mockSecure[k]; },
 }));
 
-import { keyMessage, proofMessage, signFollow } from '../../libs/follow-graph';
+import { __setFollowSignDelayForTests, keyMessage, proofMessage, signFollow } from '../../libs/follow-graph';
+
+__setFollowSignDelayForTests(0);
 import { setEoaSigningProvider, setSigningProvider } from '../../libs/provider.registry';
 
 const owner = Wallet.createRandom();
@@ -33,7 +35,7 @@ it('built-in wallet: OKs a key silently, then signs the follow and the backlog w
   setSigningProvider(provider);
   setEoaSigningProvider(provider);
   signFollow('follow', W, A);
-  await new Promise((r) => setTimeout(r, 300));
+  await new Promise((r) => setTimeout(r, 1_500));
   const keyCall = mockPost.mock.calls.find((c: any[]) => c[0] === '/follow_graph/keys') as any[];
   const body = keyCall[1];
   expect(utils.verifyMessage(keyMessage(W, body.key.toLowerCase(), new Date(body.issuedAt)), body.signature).toLowerCase()).toBe(W);
@@ -42,3 +44,25 @@ it('built-in wallet: OKs a key silently, then signs the follow and the backlog w
   expect(utils.verifyMessage(proofMessage('follow', W, A, proofs[0].at), proofs[0].signature).toLowerCase()).toBe(body.key.toLowerCase());
   expect(proofs[1].target).toBe('0x' + 'b'.repeat(40));
 });
+
+it('signs a big backlog a few at a time, never hundreds in one go', async () => {
+  // A new day: the backlog is due again, with 60 follows never signed.
+  const now = Date.now;
+  Date.now = () => now() + 2 * 24 * 60 * 60_000;
+  try {
+    const backlog = Array.from({ length: 60 }, (_, i) => '0x' + i.toString(16).padStart(40, 'c'));
+    mockGet.mockImplementationOnce(async () => ({ data: { result: backlog } }));
+    mockPost.mockClear();
+    signFollow('follow', W, '0x' + 'd'.repeat(40));
+    await new Promise((r) => setTimeout(r, 2_500));
+    const posts = mockPost.mock.calls.filter((c: any[]) => c[0] === '/follow_graph/proofs').map((c: any[]) => c[1].proofs);
+    const signed = posts.flat();
+    // The follow just made goes first, and one run stops well short of 60.
+    expect(signed[0].target).toBe('0x' + 'd'.repeat(40));
+    expect(signed.length).toBeLessThanOrEqual(24);
+    expect(signed.length).toBeGreaterThan(1);
+    expect(Math.max(...posts.map((p: any[]) => p.length))).toBeLessThanOrEqual(8);
+  } finally {
+    Date.now = now;
+  }
+}, 10_000);

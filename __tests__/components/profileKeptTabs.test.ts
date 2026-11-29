@@ -20,6 +20,15 @@ describe("profile tabs switch without rebuilding", () => {
     }
   });
 
+  it("gives the sort and filter row to its own tabs, not to whichever tab is active", () => {
+    // A header shared by every tab that grew or lost the row with the active
+    // tab made every switch between Home / Images / Videos and the other tabs
+    // jump the list under the tab bar.
+    expect(own).toContain("CONTENT_BACKED_TABS.includes(key) ? contentListHeader : plainListHeader");
+    expect(visitor).toContain("CONTENT_BACKED_TABS.includes(tab) ? contentListHeader : plainListHeader");
+    expect(own).not.toMatch(/CONTENT_BACKED_TABS\.includes\(activeKey\) && \(\s*<>\s*<ProfileContentToolbar/);
+  });
+
   it("keeps a hidden tab's native views so its lists keep their spot", () => {
     expect(pane).toContain('nativeID="keep-mounted"');
     expect(rnPatch).toContain('"keep-mounted" === hiddenProps.nativeID');

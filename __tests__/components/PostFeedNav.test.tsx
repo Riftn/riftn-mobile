@@ -23,7 +23,7 @@ jest.mock("../../components/Home/FeedNavBar", () => ({
 }));
 const mockOpenDrawer = jest.fn();
 jest.mock("../../components/HomeHeader", () => ({ __esModule: true, default: "HomeHeader" }));
-jest.mock("../../context/DrawerContext", () => ({ useDrawer: () => ({ openDrawer: mockOpenDrawer }) }));
+jest.mock("../../context/DrawerContext", () => ({ useDrawerActions: () => ({ openDrawer: mockOpenDrawer }) }));
 import PostFeedNav from "../../components/Home/PostFeedNav";
 
 const render = () => {

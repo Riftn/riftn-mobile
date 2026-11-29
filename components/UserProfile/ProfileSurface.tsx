@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Platform, StyleSheet } from "react-native";
 import { useBackPress } from "../../hooks/useBackPress";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -45,6 +45,11 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
 }) {
   const [mounted, setMounted] = useState(visible);
   const progress = useSharedValue(0);
+  // Which try at putting the window up this is (see the open watch below).
+  const [attempt, setAttempt] = useState(0);
+  const shown = useRef(false);
+  const latest = useRef({ onClose, onCloseComplete });
+  latest.current = { onClose, onCloseComplete };
 
   useEffect(() => {
     if (visible) {
@@ -61,6 +66,44 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
     });
   }, [visible, progress, onOpenComplete, onCloseComplete]);
 
+  // The window has to go once the page has faded, even if the fade's own
+  // "done" never comes back (cut short by another animation, the app set
+  // aside mid-fade). A see-through window left up takes every tap on the
+  // screen: the app looks fine and answers nothing until it is quit.
+  useEffect(() => {
+    if (visible || !mounted) return;
+    const timer = setTimeout(() => {
+      setMounted(false);
+      latest.current.onCloseComplete?.();
+    }, PROFILE_CLOSE_MS + CLOSE_BACKSTOP_MS);
+    return () => clearTimeout(timer);
+  }, [visible, mounted]);
+
+  // The window going up is UIKit's call. When the screen underneath is busy
+  // presenting or dismissing something else, UIKit turns it down without a
+  // word, and React Native never asks again: the profile never shows, while
+  // the page under it stays locked for it, so the app froze until it was
+  // quit (opening a profile from Search, a follow). The window says when it
+  // is up (onShow); without that it is put up once more, and if that fails
+  // too the profile is closed so the page answers again.
+  const windowUp = visible || mounted;
+  useEffect(() => {
+    if (!windowUp) {
+      shown.current = false;
+      setAttempt(0);
+      return;
+    }
+    if (shown.current) return;
+    const timer = setTimeout(() => {
+      if (shown.current) return;
+      reportWindowNotShown(attempt);
+      if (attempt < 1) setAttempt(attempt + 1);
+      else latest.current.onClose();
+    }, OPEN_WATCH_MS);
+    return () => clearTimeout(timer);
+  }, [windowUp, attempt]);
+  const handleShow = useCallback(() => { shown.current = true; }, []);
+
   const motion = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ translateY: (1 - progress.value) * 16 }, { scale: 0.94 + progress.value * 0.06 }],
@@ -69,13 +112,30 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
   // The window goes only once the page has faded out, or Back would cut it off.
   if (!visible && !mounted) return null;
   return (
-    <Modal visible transparent animationType="none" presentationStyle="overFullScreen"
-      onRequestClose={onClose} statusBarTranslucent>
+    <Modal key={attempt} visible transparent animationType="none" presentationStyle="overFullScreen"
+      onRequestClose={onClose} onShow={handleShow} statusBarTranslucent>
       <Animated.View pointerEvents={visible ? "auto" : "none"} style={[StyleSheet.absoluteFill, motion]}>
         {children}
       </Animated.View>
     </Modal>
   );
+}
+
+/** Past the fade's own length, the window is taken down anyway. */
+const CLOSE_BACKSTOP_MS = 600;
+/**
+ * How long the window has to come up. It is up within a frame or two when it
+ * works; this leaves room for a slow phone and a busy moment.
+ */
+const OPEN_WATCH_MS = 2_500;
+
+function reportWindowNotShown(attempt: number) {
+  try {
+    require("../../libs/errorReporter").reportError("ProfileSurface", ["profile window never showed"], {
+      level: "info",
+      metadata: { attempt, then: attempt < 1 ? "put up again" : "closed" },
+    });
+  } catch {}
 }
 
 /**

@@ -1,7 +1,7 @@
 /** The key useSurfaceDraft gave this field on the App screen, so a saved query survives the switch. */
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
-import React, { useCallback, useEffect, useMemo, useRef, useState, memo } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, memo } from "react";
 import {
   View,
   Text,
@@ -584,22 +584,30 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // The menu stays mounted while closed. Its backdrop blur lives only from
   // opening until the close slide has finished, so nothing samples the feed
   // behind a menu nobody can see.
-  const [backdropLive, setBackdropLive] = useState(visible);
+  //
+  // It turns on in the same render as the open, not an effect later: on
+  // iPhone the first frames of every open showed the plain dark scrim, then
+  // the blur popped in a render later with a lighter scrim, a visible
+  // flicker half way into the slide.
+  const [closingLive, setClosingLive] = useState(visible);
   useEffect(() => {
     if (visible) {
-      setBackdropLive(true);
+      setClosingLive(true);
       return;
     }
-    const timer = setTimeout(() => setBackdropLive(false), CLOSE_TIMING.duration + 40);
+    const timer = setTimeout(() => setClosingLive(false), CLOSE_TIMING.duration + 40);
     return () => clearTimeout(timer);
   }, [visible]);
+  const backdropLive = visible || closingLive;
   const backdrop = useSheetBackdrop(backdropLive);
   // Where the backdrop already blurs the feed on Android, the panel takes the
   // drawers' glass wash over it instead of sampling the feed a second time
   // through its own pill material.
   const panelOverBlur = androidGlass && backdrop.blur === "android";
 
-  useEffect(() => {
+  // Layout effect: the slide starts before this render is painted, so the
+  // first frame of an open is already moving instead of a still sheet.
+  useLayoutEffect(() => {
     if (!dragging.value) {
       progress.value = withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
     }
