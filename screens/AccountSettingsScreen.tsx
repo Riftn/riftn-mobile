@@ -350,7 +350,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         <SettingsLinkRow
           icon="Bookmark"
           label={t("settings.savedPosts")}
-          onPress={() => navigation.navigate(ScreenNames.SavedPosts)}
+          onPress={() => navigation.navigate(ScreenNames.MyLibrary, { initialTab: "saved" })}
         />
         <Divider />
         <SettingsLinkRow
