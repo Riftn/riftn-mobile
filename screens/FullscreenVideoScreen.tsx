@@ -1,4 +1,5 @@
-import { MediaControlIcon } from '../components/common/MediaControlGlyph';
+import { MediaControlIcon, MediaControlLabel } from '../components/common/MediaControlGlyph';
+import HoldSpeedPill, { useHoldToSpeed, HOLD_SPEED_DELAY_MS } from '../components/common/HoldSpeedPill';
 import { VIDEO_CONTROL_STRIP_HEIGHT } from '../components/Home/VideoScrubZone';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "../context/VideoDownloadContext";
@@ -82,6 +83,8 @@ const formatTime = (seconds: number) => {
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 };
+
+const FULLSCREEN_SPEEDS = [1, 1.5, 2] as const;
 
 const FullscreenVideoScreen = () => {
   const { t: _copy } = _useCopy();
@@ -359,6 +362,21 @@ const FullscreenVideoScreen = () => {
     return () => { if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current); };
   }, [resetControlsTimer]);
 
+  // Speed chip on the control strip (1x, 1.5x, 2x) and press-and-hold 2x on
+  // the picture. Both last for this viewing only.
+  const [speed, setSpeed] = useState(1);
+  useLayoutEffect(() => {
+    if (ownsVideo && player) setSpeed(FULLSCREEN_SPEEDS.includes(player.playbackRate as any) ? player.playbackRate : 1);
+  }, [ownsVideo, player]);
+  const handleCycleSpeed = useCallback(() => {
+    if (!player) return;
+    const next = FULLSCREEN_SPEEDS[(FULLSCREEN_SPEEDS.indexOf(speed as any) + 1) % FULLSCREEN_SPEEDS.length];
+    try { player.playbackRate = next; } catch {}
+    setSpeed(next);
+    resetControlsTimer();
+  }, [player, speed, resetControlsTimer]);
+  const holdSpeed = useHoldToSpeed(() => (ownsVideo ? player : null));
+
   const handleScreenTap = useCallback(() => {
     setShowControls((prev) => {
       const next = !prev;
@@ -561,7 +579,8 @@ const FullscreenVideoScreen = () => {
 
       <GestureDetector gesture={panGesture}>
         <Animated.View style={[{ flex: 1 }, animContainer]}>
-          <Pressable onPress={handleScreenTap} style={StyleSheet.absoluteFill} />
+          <Pressable onPress={handleScreenTap} style={StyleSheet.absoluteFill}
+            onLongPress={() => { holdSpeed.start(); }} onPressOut={holdSpeed.end} delayLongPress={HOLD_SPEED_DELAY_MS} />
           <Animated.View style={[styles.videoWrap, animVideo]} pointerEvents="none">
             {player && (
               <PersistentVideoView
@@ -630,6 +649,10 @@ const FullscreenVideoScreen = () => {
             <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
           </View>
           <View style={styles.splitGroup}>
+            <Pressable onPress={handleCycleSpeed} style={styles.speedChip} hitSlop={4}
+              accessibilityRole="button" accessibilityLabel={t('player.playbackSpeed')} accessibilityValue={{ text: `${speed}x` }}>
+              <MediaControlLabel style={styles.speedText}>{speed}x</MediaControlLabel>
+            </Pressable>
             <PictureInPictureButton videoRef={videoViewRef} plain />
             {!!(downloadUrl ?? videoUrl) && <Pressable style={styles.plainButton} accessibilityRole="button"
               accessibilityLabel={t('postOptions.download')}
@@ -654,6 +677,8 @@ const FullscreenVideoScreen = () => {
         visible={isScrubbing}
         bottom={VIDEO_CONTROL_STRIP_HEIGHT + 8}
       />
+
+      <HoldSpeedPill visible={holdSpeed.held} style={{ top: 16 }} />
 
       {isBuffering && (
         <View style={styles.bufferingOverlay} pointerEvents="none">
@@ -680,6 +705,8 @@ const styles = StyleSheet.create({
   splitRow: { height: 44, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   splitGroup: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   plainButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  speedChip: { minWidth: 44, height: 36, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
+  speedText: { color: '#FFFFFF', fontFamily: 'Manrope_700Bold', fontSize: 14, lineHeight: 18, fontVariant: ['tabular-nums'] },
   // Rises above the speaker: row padding 8, Play 36, gap 2, then centred on the 36pt speaker.
   volumeTrack: { left: 8 + 36 + 2 + 2, bottom: VIDEO_CONTROL_STRIP_HEIGHT + 6 },
   topClose: { position: 'absolute', left: 12, top: 12 },

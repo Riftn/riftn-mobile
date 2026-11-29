@@ -2727,6 +2727,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             ? () => requireAuth(() => openPostMoment(Number(tokenId)))
             : undefined}
           embedTokenId={isPublicPost ? tokenId : undefined}
+          shareUrl={tokenId != null ? (isLive ? withLiveShareRef(shareUrl, isPublicPost) : shareUrl) : undefined}
         />
       )}
 

@@ -78,6 +78,8 @@ const DIM = "rgba(255,255,255,0.55)";
 const LINE = "rgba(255,255,255,0.16)";
 const COLORS = ["#ffffff", "#000000", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#0a84ff", "#bf5af2"];
 const BRUSH_SIZES = [0.006, 0.014, 0.028];
+/** The eraser runs wider than the pen at the same size step. */
+const ERASER_SCALE = 2.5;
 const TEXT_SIZES = [0.05, 0.08, 0.13];
 const FONTS: { id: StudioFont; label: string; style: { fontWeight: "600" | "700" | "900"; fontStyle?: "italic"; fontFamily?: string } }[] = [
   { id: "clean", label: "Clean", style: { fontWeight: "600" } },
@@ -181,7 +183,9 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
   const [alts, setAlts] = useState<string[]>(() => photos.map((_, i) => descriptions?.[i] ?? ""));
 
   // Draw state
-  const [tool, setTool] = useState<"draw" | "text" | "sticker">("draw");
+  const [tool, setTool] = useState<"draw" | "erase" | "text" | "sticker">("draw");
+  /** Pen and eraser share the brush sizes and a finger that paints. */
+  const brushTool = tool === "draw" || tool === "erase";
   const [font, setFont] = useState<StudioFont>("clean");
   const [textBg, setTextBg] = useState(false);
   /** The text or sticker layer picked to move or restyle. */
@@ -404,7 +408,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
     if (!p) return;
     commitText();
     // Text and stickers can be picked up and moved; a second tap edits the words.
-    const hit = tool === "draw" ? null : hitText(p);
+    const hit = brushTool ? null : hitText(p);
     if (hit !== null) {
       const it = edits.items[hit] as TextItem;
       layerDrag.current = { index: hit, from: { ...it.at }, start: { x: ev.nativeEvent.pageX, y: ev.nativeEvent.pageY }, moved: false, wasSelected: selected === hit };
@@ -421,7 +425,13 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
       return;
     }
     drawing.current = true;
-    setEdits((e) => ({ ...e, items: [...e.items, { kind: "stroke", points: [p], color, width: BRUSH_SIZES[sizeStep] }] }));
+    setEdits((e) => ({
+      ...e,
+      items: [...e.items, tool === "erase"
+        // Wider than the pen, so rubbing a mark out takes one pass.
+        ? { kind: "stroke", points: [p], color: "#000000", width: BRUSH_SIZES[sizeStep] * ERASER_SCALE, erase: true }
+        : { kind: "stroke", points: [p], color, width: BRUSH_SIZES[sizeStep] }],
+    }));
   };
   const onTouchMove = (ev: GestureResponderEvent) => {
     const d = layerDrag.current;
@@ -797,18 +807,19 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                   <View style={{ flexDirection: "row", gap: 6 }}>
                     <ToolButton icon="Pencil" on={tool === "draw"} onPress={() => { commitText(); setSelected(null); setTool("draw"); }} label={t("editor.draw.heading")} />
+                    <ToolButton icon="Eraser" on={tool === "erase"} disabled={!hasItems && tool !== "erase"} onPress={() => { commitText(); setSelected(null); setTool("erase"); }} label={t("upload.studio.eraser", { defaultValue: "Eraser" })} />
                     <ToolButton icon="Type" on={tool === "text"} onPress={() => setTool("text")} label={t("editor.menu.addText")} />
                     <ToolButton icon="Smile" on={tool === "sticker"} onPress={() => { commitText(); setTool("sticker"); }} label={t("upload.studio.stickers", { defaultValue: "Stickers" })} />
                   </View>
                   <View style={{ flexDirection: "row", gap: 6 }}>
-                    {(tool !== "draw" ? [10, 14, 18] : [4, 8, 14]).map((dot, i) => (
+                    {(!brushTool ? [10, 14, 18] : tool === "erase" ? [8, 14, 22] : [4, 8, 14]).map((dot, i) => (
                       <Pressable className="dark-surface"
                         key={i}
-                        onPress={() => { setSizeStep(i); if (tool !== "draw") styleSelected({ size: TEXT_SIZES[i] }); }}
+                        onPress={() => { setSizeStep(i); if (!brushTool) styleSelected({ size: TEXT_SIZES[i] }); }}
                         style={{ width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: sizeStep === i ? "rgba(255,255,255,0.5)" : LINE, backgroundColor: sizeStep === i ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.05)" }}
                         accessibilityRole="button"
                         accessibilityState={{ selected: sizeStep === i }}
-                        accessibilityLabel={tool !== "draw" ? t("upload.textSize", { value: i + 1 }) : t("editor.draw.width", { value: i + 1 })}
+                        accessibilityLabel={!brushTool ? t("upload.textSize", { value: i + 1 }) : t("editor.draw.width", { value: i + 1 })}
                       >
                         <View style={{ width: dot, height: dot, borderRadius: dot, backgroundColor: WHITE }} />
                       </Pressable>
@@ -848,7 +859,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
                   </ScrollView>
                 )}
 
-                {tool !== "draw" && (
+                {!brushTool && (
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={{ gap: 6 }}>
                     {FONTS.map((f) => {
                       const on = font === f.id;
@@ -868,11 +879,16 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
                   </ScrollView>
                 )}
 
+                {tool === "erase" ? (
+                  <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 12, marginTop: 12 }}>
+                    {t("upload.studio.eraserHint", { defaultValue: "Rub over your drawing to take it away. The photo stays as it is." })}
+                  </Text>
+                ) : (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={{ paddingVertical: 4 }}>
                   {COLORS.map((c) => (
                     <Pressable className="dark-surface"
                       key={c}
-                      onPress={() => { setColor(c); if (tool !== "draw") styleSelected({ color: c }); }}
+                      onPress={() => { setColor(c); if (!brushTool) styleSelected({ color: c }); }}
                       style={{ width: 28, height: 28, borderRadius: 14, marginRight: 8, backgroundColor: c, borderWidth: 2, borderColor: color === c ? WHITE : "rgba(255,255,255,0.2)", transform: [{ scale: color === c ? 1.1 : 1 }] }}
                       accessibilityRole="button"
                       accessibilityState={{ selected: color === c }}
@@ -880,7 +896,8 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
                     />
                   ))}
                 </ScrollView>
-                {tool !== "draw" && (
+                )}
+                {!brushTool && (
                   <Text style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, marginTop: 6 }}>
                     {t("upload.studio.layerHint", { defaultValue: "Drag words and stickers to move them. Tap twice to change the words." })}
                   </Text>
