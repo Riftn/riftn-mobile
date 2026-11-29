@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Divider, SettingsSection } from './SettingsPrimitives';
+import Icon from '../ui/Icon';
 import { toastError, toastSuccess } from '../../libs/toast';
 import {
   listProviderKeys,
@@ -30,6 +31,9 @@ export default function OwnAiKeysSection() {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  // Folded by default so the provider list doesn't fill Settings; opens on tap.
+  // Someone with a saved key sees their keys straight away.
+  const [open, setOpen] = useState<boolean | null>(null);
 
   const load = useCallback(() => {
     listProviderKeys().then(setRows).catch(() => setRows([]));
@@ -89,6 +93,7 @@ export default function OwnAiKeysSection() {
 
   const saved = rows.filter((row) => row.saved);
   const visible = showAll || saved.length === 0 ? rows : saved;
+  const expanded = open ?? saved.length > 0;
 
   const action = (label: string, onPress: () => void) => (
     <TouchableOpacity onPress={onPress} disabled={!!busy} activeOpacity={0.7} accessibilityRole="button" className={BUTTON}>
@@ -106,7 +111,23 @@ export default function OwnAiKeysSection() {
         'Add a key from an AI provider and Creator tools run on your account instead. Riftn charges nothing for those jobs. Keys are encrypted and never shown again.',
       )}
     >
-      {visible.map((row, index) => (
+      <TouchableOpacity
+        onPress={() => setOpen(!expanded)}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        testID="own-keys-toggle"
+        className="px-4 py-3 flex-row items-center justify-between"
+      >
+        <Text className="text-white text-sm font-medium">
+          {expanded ? t('ownKeys.hideProviders', 'Hide AI providers') : t('ownKeys.showProviders', 'Show AI providers ({{count}})', { count: rows.length })}
+        </Text>
+        <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+          <Icon name="ChevronDown" size={18} color="#A6A9AC" />
+        </View>
+      </TouchableOpacity>
+      {expanded ? <Divider /> : null}
+      {expanded && visible.map((row, index) => (
         <React.Fragment key={row.id}>
           {index > 0 ? <Divider /> : null}
           <View className="px-4 py-3" testID="own-key-row">
@@ -177,7 +198,7 @@ export default function OwnAiKeysSection() {
           </View>
         </React.Fragment>
       ))}
-      {saved.length > 0 && saved.length < rows.length ? (
+      {expanded && saved.length > 0 && saved.length < rows.length ? (
         <>
           <Divider />
           <TouchableOpacity onPress={() => setShowAll((v) => !v)} className="px-4 py-3" accessibilityRole="button">

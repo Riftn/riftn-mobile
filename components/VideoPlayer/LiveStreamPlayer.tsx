@@ -112,6 +112,7 @@ import { tierFromAmount } from "../../config/gift-tiers";
 import ViewerScrubBar from "../common/ViewerScrubBar";
 import LiveClipSheet from "../LiveViewer/LiveClipSheet";
 import StreamPetCorner from "../Pet/StreamPetCorner";
+import StreamWichMeterChip from "../games/StreamWichMeterChip";
 import HypeTrainBar from "../LiveViewer/HypeTrainBar";
 import GiftSubsSheet from "../LiveViewer/GiftSubsSheet";
 import RewardsSheet from "../LiveViewer/RewardsSheet";
@@ -2543,7 +2544,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               {/* Middle area - transparent, shows video. The creator's stream
                   pet sits at its foot on the right, above the room, for
                   everyone watching; a tap opens its card and the snack button. */}
-              <View className="flex-1" pointerEvents="box-none" style={{ justifyContent: "flex-end", alignItems: "flex-end", paddingHorizontal: EDGE, paddingBottom: 8 }}>
+              <View className="flex-1" pointerEvents="box-none" style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", paddingHorizontal: EDGE, paddingBottom: 8 }}>
+                {/* Your StreamWich meter: only on your own live, bottom-left. */}
+                {isStreamOwner && isSignedIn && isLiveEffective && !isEndedEffective ? (
+                  <StreamWichMeterChip onPress={() => navigation.navigate(ScreenNames.StreamWich)} />
+                ) : <View />}
                 {streamId && isLiveEffective && !isEndedEffective ? (
                   <StreamPetCorner
                     streamId={streamId}
@@ -2798,6 +2803,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             : undefined}
           onShareToMoment={streamMoment}
           onShareLink={() => { void handleNativeShare(); }}
+          shareUrl={withLiveShareRef(ShareLinks.post(sharePostId), sharePublic)}
           embedTokenId={sharePublic ? sharePostId : undefined}
         />
       )}

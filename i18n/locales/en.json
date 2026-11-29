@@ -135,6 +135,8 @@
     "brightness": "Brightness"
   },
   "streamPet": {
+    "chat": {"open": "{{pet}}, {{stage}} pet", "happy": "Happy", "hungry": "Hungry", "asleep": "Asleep", "treat": "Give a treat", "treated": "{{pet}} loved the treat", "treatedToday": "Treat given today", "alreadyToday": "You gave {{pet}} a treat today. Come back tomorrow.", "signIn": "Sign in to give a treat", "ownHint": "Your messages here feed it: one snack a minute, up to 10 a day. Others can tap it to give it a treat."},
+    "chatToday": "Chat snacks today: {{done}} of {{cap}}",
     "stage": {
       "egg": "Egg",
       "baby": "Baby",
@@ -185,6 +187,7 @@
       "failed": "Something went wrong. Try again."
     },
     "studio": {
+      "chat": "Chatting feeds it too: each message you send in Public Chat or a group is a snack (one a minute, up to 10 a day). Anyone can tap it by your name in chat to give it a treat once a day, and you can buy it snacks with StreamWich coins in the Arcade.",
       "title": "Stream pet",
       "intro": "A little pet that eats while you stream: one snack for every 5 minutes live. It grows as it eats, falls asleep after a day without food, and never dies.",
       "name": "Name",
@@ -1987,6 +1990,7 @@
     "noInternetBody": "Please check your internet connection and try again. You need to be connected to the internet to use Riftn.",
     "noInternetStatus": "Offline - No network connection",
     "noInternetHint": "Make sure Wi-Fi or mobile data is turned on, then tap \"{{action}}\"",
+    "offlinePill": "Offline",
     "saving": "Saving…",
     "offlineStatus": "Offline - No network connection",
     "postNotFound": "We couldn't find that post",
@@ -3481,7 +3485,7 @@
     "pairCodeExpired": "That code has expired. Ask the TV for a new one.",
     "signedInOnTv": "Signed in on your TV",
     "pairRefused": "Refused",
-    "pairIntro": "Open Riftn on your television and type the code it shows here.",
+    "pairIntro": "Open riftn.com/tv in your TV's browser, or the Riftn TV app, and type the code it shows here.",
     "pairNotFound": "No television is waiting on that code. It may have expired — ask the TV for a new one.",
     "wantsToSignIn": "wants to sign in as you",
     "pairWarning": "Only approve this if it is a television you are looking at right now. Approving signs whoever is holding that code into your account. It will be able to watch, like and follow — it cannot spend, and you can sign it out any time from Active sessions.",
@@ -3509,7 +3513,13 @@
     "dismissReply": "Dismiss reply",
     "typeHere": "Type here...",
     "send": "Send",
-    "signInToChat": "Sign in to chat"
+    "signInToChat": "Sign in to chat",
+    "filterAll": "All",
+    "filterYourChannels": "Your channels",
+    "filterMovies": "Movies",
+    "filterSports": "Sports",
+    "starChannel": "Add {{name}} to Your channels",
+    "unstarChannel": "Remove {{name}} from Your channels"
   },
   "cinema": {
     "title": "Cinema",
@@ -7572,6 +7582,8 @@
       "ticker": "Ticker",
       "textBg": "Background",
       "layerHint": "Drag words and stickers to move them. Tap twice to change the words.",
+      "eraser": "Eraser",
+      "eraserHint": "Rub over your drawing to take it away. The photo stays as it is.",
       "looksAdjust": "Looks and adjust",
       "font": {
         "clean": "Clean",
@@ -17325,6 +17337,8 @@
   },
   "ownKeys": {
     "title": "Your own AI keys",
+    "showProviders": "Show AI providers ({{count}})",
+    "hideProviders": "Hide AI providers",
     "description": "Add a key from an AI provider and Creator tools run on your account instead. Riftn charges nothing for those jobs. Keys are encrypted and never shown again.",
     "working": "Working",
     "invalid": "Rejected, replace it",
@@ -18057,6 +18071,7 @@
       "howTitle": "How to play",
       "how": "Roll the die and a checker drops into that column. Fill the bottom row to clear it: everything above falls one row and you get a line bonus. Every line also raises your points per drop. If any column fills to the top, the game is over."
     },
+    "streamwich": {"title": "StreamWich", "cardBlurb": "Earn a coin every second you stream. Boost, buy skins, feed your pet, send to friends. No value.", "intro": "Stream to earn coins, boost, send to friends.", "balanceLabel": "Your StreamWich coins", "rate": "{{n}} a minute while live · x{{m}} boost", "statusSignedOut": "Sign in, then go live to start earning.", "statusOffline": "Go live on Riftn to earn {{n}} coins a minute.", "statusPaused": "Your stream is paused. Coins start again when it resumes.", "statusWaiting": "Live, waiting for a viewer. Coins start when someone is watching.", "statusEarning": "Live: +{{n}} so far this minute, paid in {{s}}s", "thisStream": "This stream: {{coins}} coins · {{viewers}} watching", "goLive": "Go live", "grace": "New streamer: {{time}} left to earn even with nobody watching.", "boostsTitle": "Boosts", "level": "Lv {{level}}", "boostEach": "+{{n}}% coins a level", "bought": "{{name}} bought", "maxed": "Max", "onlyStreaming": "Coins only come from streaming. Boosts raise what each live second pays.", "upgrade": {"mic": "Better mic", "light": "Ring light", "cam": "4K camera", "crew": "Snack crew", "studio": "Studio"}, "skinsTitle": "Skins", "skin": {"classic": "Classic", "paper": "Paper", "neon": "Neon", "synthwave": "Synthwave"}, "wearing": "Wearing", "wear": "Wear", "cost": "{{n}} coins", "skinBought": "{{name}} skin bought", "petTitle": "Feed your pet", "petToday": "{{done}} of {{cap}} snacks today", "petButton": "Snack · {{n}}", "petFed": "{{pet}} ate a snack", "petNone": "Hatch a stream pet in Live Studio, then buy it snacks here any time.", "petHatch": "Open Live Studio", "sendTitle": "Send coins", "toPlaceholder": "@username", "amountPlaceholder": "How many", "notePlaceholder": "Note (optional)", "sendButton": "Send", "sendMissing": "Pick who to send to and how many.", "sent": "Sent {{coins}} coins to {{name}}", "transferNotifications": "Transfer notifications", "fromLine": "From {{name}}", "toLine": "To {{name}}", "boardTitle": "Top streamers", "boardEmpty": "Nobody has earned yet. Go live and be the first.", "disclaimer": "StreamWich coins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out. They only come from streaming on Riftn: a coin a second while someone is watching (new streamers get their first 10 hours live even with nobody there).", "chipEarning": "+{{n}} this minute", "chipPaused": "Paused", "chipWaiting": "Waiting for a viewer", "chipLabel": "StreamWich: {{coins}} coins. {{line}}"},
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "Tap to mine, buy upgrades, send coins to friends. Just for fun, no value.",

@@ -33,7 +33,7 @@ import {
 import "./global.css";
 import MagneticDockCover from "./components/common/MagneticDockCover";
 import { planEarlyDock, rememberHomeReadyAfter, type EarlyDock } from "./libs/earlyDock";
-import NoInternetScreen from "./screens/NoInternetScreen";
+import OfflinePill from "./components/common/OfflinePill";
 import { useNetworkStatus } from "./hooks/useNetworkStatus";
 import { PictureInPictureHost } from './components/common/PersistentVideoView';
 import InAppVideoMiniPlayerHost from './components/common/InAppVideoMiniPlayer';
@@ -253,7 +253,7 @@ const iconFontLoad = loadIconFont();
 
 export default function App() {
   useEffect(startQueryCachePersistence, []);
-  const { hasInternet, checkConnection } = useNetworkStatus();
+  const { hasInternet } = useNetworkStatus();
   const [languageSettled, setLanguageSettled] = useState(isLanguageReady);
   useEffect(() => {
     let mounted = true;
@@ -448,15 +448,12 @@ export default function App() {
                 for a second, so a lift or a Wi-Fi handoff cost the user their
                 scroll position, any open sheet, and any upload in flight, and
                 then paid the full boot cost again on the way back.
-                useNetworkStatus debounces the drop; this covers the app while
-                it lasts and gets out of the way the moment it is over.
+                useNetworkStatus debounces the drop. Now only a slim pill
+                at the top: the app stays usable, loaded videos keep playing
+                and pick up again by themselves when the network is back.
                 Strictly `false`, never falsy: `null` is "NetInfo has not
                 answered yet", and the preloader is covering that window. */}
-            {languageSettled && hasInternet === false && (
-              <View style={StyleSheet.absoluteFill} pointerEvents="auto">
-                <NoInternetScreen onRetry={checkConnection} />
-              </View>
-            )}
+            <OfflinePill visible={languageSettled && hasInternet === false} />
             </MaintenanceGate>
             </ThemeVarsLayer>
           </SafeAreaProvider>

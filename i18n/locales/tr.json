@@ -2969,6 +2969,7 @@
     "noInternetBody": "Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin. Riftn'ı kullanmak için internete bağlı olmanız gerekir.",
     "noInternetStatus": "Çevrimdışı - Ağ bağlantısı yok",
     "noInternetHint": "Wi-Fi veya mobil verinin açık olduğundan emin olun, ardından \"{{action}}\" seçeneğine dokunun",
+    "offlinePill": "Çevrimdışı",
     "saving": "Kaydediliyor…",
     "offlineStatus": "Çevrimdışı - Ağ bağlantısı yok",
     "postNotFound": "Bu gönderiyi bulamadık",
@@ -4462,7 +4463,7 @@
     "pairCodeExpired": "Bu kodun süresi doldu. Televizyondan yenisini isteyin.",
     "signedInOnTv": "TV'nizde oturum açıldı",
     "pairRefused": "reddedildi",
-    "pairIntro": "Televizyonunuzda Riftn'ı açın ve gösterdiği kodu buraya yazın.",
+    "pairIntro": "TV'nin tarayıcısında riftn.com/tv adresini ya da Riftn TV uygulamasını aç ve gösterdiği kodu buraya yaz.",
     "pairNotFound": "O kodu bekleyen bir televizyon yok. Süresi dolmuş olabilir - TV'den yeni bir tane isteyin.",
     "wantsToSignIn": "siz olarak oturum açmak istiyor",
     "pairWarning": "Bunu yalnızca şu anda bir televizyon izliyorsanız onaylayın. Onaylamak, bu kodu elinde tutan kişiyi hesabınıza giriş yapmış sayar. İzleyebilir, beğenebilir ve takip edebilir — harcama yapamaz ve Aktif oturumlardan istediğiniz zaman çıkış yapabilirsiniz.",
@@ -4490,7 +4491,13 @@
     "typeHere": "Buraya yazın...",
     "send": "Gönder",
     "signInToChat": "Sohbet etmek için giriş yapın",
-    "sentAmount": "{{amount}} token gönderildi"
+    "sentAmount": "{{amount}} token gönderildi",
+    "filterAll": "Tümü",
+    "filterYourChannels": "Kanallarım",
+    "filterMovies": "Filmler",
+    "filterSports": "Spor",
+    "starChannel": "{{name}} kanalını Kanallarım'a ekle",
+    "unstarChannel": "{{name}} kanalını Kanallarım'dan çıkar"
   },
   "cinema": {
     "title": "Sinema",
@@ -19405,6 +19412,7 @@
       "howTitle": "Nasıl oynanır",
       "how": "Zarı at, pul o sütuna düşer. Alt sırayı doldurunca temizlenir: üstteki her şey bir sıra iner ve sıra bonusu kazanırsın. Her sıra pul başına puanını da artırır. Bir sütun tepeye ulaşırsa oyun biter."
     },
+    "streamwich": {"title": "StreamWich", "cardBlurb": "Yayında geçen her saniye için bir jeton kazan. Güçlendir, görünüm al, evcil hayvanını besle, arkadaşlarına gönder. Değeri yok.", "intro": "Yayın yap, jeton kazan, güçlendir, arkadaşlarına gönder.", "balanceLabel": "StreamWich jetonların", "rate": "Yayındayken dakikada {{n}} · x{{m}} güç", "statusSignedOut": "Giriş yap, sonra kazanmaya başlamak için yayına geç.", "statusOffline": "Dakikada {{n}} jeton kazanmak için Riftn’de yayına geç.", "statusPaused": "Yayının duraklatıldı. Devam edince jetonlar yeniden başlar.", "statusWaiting": "Yayındasın, izleyici bekleniyor. Biri izleyince jetonlar başlar.", "statusEarning": "Yayında: bu dakika +{{n}}, {{s}} sn sonra ödenir", "thisStream": "Bu yayın: {{coins}} jeton · {{viewers}} izliyor", "goLive": "Yayına geç", "grace": "Yeni yayıncı: kimse izlemese de kazanmak için {{time}} kaldı.", "boostsTitle": "Güçlendirmeler", "level": "Sv {{level}}", "boostEach": "Seviye başına +%{{n}} jeton", "bought": "{{name}} alındı", "maxed": "Maks", "onlyStreaming": "Jetonlar sadece yayından gelir. Güçlendirmeler her canlı saniyenin getirisini artırır.", "upgrade": {"mic": "Daha iyi mikrofon", "light": "Halka ışık", "cam": "4K kamera", "crew": "Atıştırmalık ekibi", "studio": "Stüdyo"}, "skinsTitle": "Görünümler", "skin": {"classic": "Klasik", "paper": "Kâğıt", "neon": "Neon", "synthwave": "Synthwave"}, "wearing": "Kullanılıyor", "wear": "Kullan", "cost": "{{n}} jeton", "skinBought": "{{name}} görünümü alındı", "petTitle": "Evcil hayvanını besle", "petToday": "Bugün {{cap}} atıştırmalıktan {{done}}", "petButton": "Atıştırmalık · {{n}}", "petFed": "{{pet}} bir atıştırmalık yedi", "petNone": "Live Studio’da bir yayın evcil hayvanı çıkar, sonra ona burada istediğin zaman atıştırmalık al.", "petHatch": "Live Studio’yu aç", "sendTitle": "Jeton gönder", "toPlaceholder": "@kullanıcıadı", "amountPlaceholder": "Kaç tane", "notePlaceholder": "Not (isteğe bağlı)", "sendButton": "Gönder", "sendMissing": "Kime ve kaç tane göndereceğini seç.", "sent": "{{name}} kişisine {{coins}} jeton gönderildi", "transferNotifications": "Transfer bildirimleri", "fromLine": "{{name}} kişisinden", "toLine": "{{name}} kişisine", "boardTitle": "En iyi yayıncılar", "boardEmpty": "Henüz kimse kazanmadı. Yayına geç ve ilk sen ol.", "disclaimer": "StreamWich jetonları sadece eğlence içindir ve değeri yoktur. Kripto para değildir, cüzdanına asla dokunmaz; satın alınamaz, satılamaz veya bozdurulamaz. Sadece Riftn’de yayından gelir: biri izlerken saniyede bir jeton (yeni yayıncılar ilk 10 saatlik yayınlarında kimse izlemese de kazanır).", "chipEarning": "Bu dakika +{{n}}", "chipPaused": "Duraklatıldı", "chipWaiting": "İzleyici bekleniyor", "chipLabel": "StreamWich: {{coins}} jeton. {{line}}"},
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "Kazmak için dokun, yükseltme al, arkadaşlarına coin gönder. Sadece eğlence için, değeri yok.",
@@ -19620,6 +19628,8 @@
     "dailyHint": "Günde bir bilgi yarışması. Yarışmalarına art arda günlerde katılanlar seri yapar ve bonus puan kazanır."
   },
   "streamPet": {
+    "chat": {"open": "{{pet}}, {{stage}} evcil hayvan", "happy": "Mutlu", "hungry": "Aç", "asleep": "Uyuyor", "treat": "Ödül ver", "treated": "{{pet}} ödülü çok sevdi", "treatedToday": "Bugün ödül verildi", "alreadyToday": "Bugün {{pet}} için ödül verdin. Yarın tekrar gel.", "signIn": "Ödül vermek için giriş yap", "ownHint": "Buradaki mesajların onu besler: dakikada bir atıştırmalık, günde en fazla 10. Diğerleri dokunarak ödül verebilir."},
+    "chatToday": "Bugünkü sohbet atıştırmalıkları: {{cap}} içinde {{done}}",
     "stage": {
       "egg": "Yumurta",
       "baby": "Bebek",
@@ -19670,6 +19680,7 @@
       "failed": "Bir sorun oluştu. Tekrar dene."
     },
     "studio": {
+      "chat": "Sohbet etmek de onu besler: Genel Sohbet’te veya bir grupta gönderdiğin her mesaj bir atıştırmalıktır (dakikada bir, günde en fazla 10). Herkes sohbette adının yanındaki ona dokunarak günde bir kez ödül verebilir; Arcade’de StreamWich jetonlarıyla ona atıştırmalık da alabilirsin.",
       "title": "Yayın evcil hayvanı",
       "intro": "Sen yayın yaparken yemek yiyen küçük bir evcil hayvan: canlı geçen her 5 dakika için bir atıştırmalık. Yedikçe büyür, bir gün aç kalınca uyur ve asla ölmez.",
       "name": "Ad",
