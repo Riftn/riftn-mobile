@@ -2285,6 +2285,7 @@
     "noInternetBody": "Controleer uw internetverbinding en probeer het opnieuw. U moet verbonden zijn met internet om Riftn te gebruiken.",
     "noInternetStatus": "Offline - Geen netwerkverbinding",
     "noInternetHint": "Zorg ervoor dat Wi-Fi of mobiele data is ingeschakeld en tik vervolgens op \"{{action}}\"",
+    "offlinePill": "Offline",
     "saving": "Opslaan…",
     "offlineStatus": "Offline - Geen netwerkverbinding",
     "postNotFound": "We konden dat bericht niet vinden",

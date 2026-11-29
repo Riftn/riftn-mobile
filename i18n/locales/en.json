@@ -1958,6 +1958,7 @@
     "noInternetBody": "Please check your internet connection and try again. You need to be connected to the internet to use Riftn.",
     "noInternetStatus": "Offline - No network connection",
     "noInternetHint": "Make sure Wi-Fi or mobile data is turned on, then tap \"{{action}}\"",
+    "offlinePill": "Offline",
     "saving": "Saving…",
     "offlineStatus": "Offline - No network connection",
     "postNotFound": "We couldn't find that post",
@@ -7543,6 +7544,8 @@
       "ticker": "Ticker",
       "textBg": "Background",
       "layerHint": "Drag words and stickers to move them. Tap twice to change the words.",
+      "eraser": "Eraser",
+      "eraserHint": "Rub over your drawing to take it away. The photo stays as it is.",
       "looksAdjust": "Looks and adjust",
       "font": {
         "clean": "Clean",

@@ -4,11 +4,14 @@ import { showTapBurst } from "../../libs/tap-reaction-layer";
 import { TAP_GESTURE_WINDOW_MS, TAP_REACTION_RESOLUTION_MS } from "../../libs/tap-gesture";
 
 /** A tap anywhere on the media waits a moment for a second one: two taps like, three love. */
-function PostTapSurface({ children, onPress, onHold, onReaction, style, resetKey, onPressIntent, accessibilityLabel, immediatePress = false }: {
+function PostTapSurface({ children, onPress, onHold, onHoldEnd, holdDelayMs = 450, onReaction, style, resetKey, onPressIntent, accessibilityLabel, immediatePress = false }: {
   children: React.ReactNode;
   onPress?: () => void;
   /** A held press (450 ms), e.g. the owner picking a text-post background. */
   onHold?: () => void;
+  /** The finger lifted (or the press was cancelled) after a hold. */
+  onHoldEnd?: () => void;
+  holdDelayMs?: number;
   onPressIntent?: () => void;
   accessibilityLabel?: string;
   /** Navigating captions open on the first tap; media retain multi-tap reactions. */
@@ -67,8 +70,9 @@ function PostTapSurface({ children, onPress, onHold, onReaction, style, resetKey
         if (moved.current) reset();
       }}
       onTouchMove={checkTravel}
-      onTouchCancel={() => { generation.current += 1; moved.current = true; reset(); }}
-      delayLongPress={onHold ? 450 : undefined}
+      onTouchCancel={() => { generation.current += 1; moved.current = true; reset(); onHoldEnd?.(); }}
+      onPressOut={onHoldEnd}
+      delayLongPress={onHold ? holdDelayMs : undefined}
       onLongPress={() => {
         const held = !moved.current;
         moved.current = true;

@@ -108,9 +108,19 @@ describe('video gesture wiring', () => {
   it('guards both loaded videos and posters against scroll travel', () => {
     const player = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
 
-    expect(player).toContain('const mediaTap = useTapOnlyPress(handleMediaSurfacePress);');
+    expect(player).toContain('const mediaTap = useTapOnlyPress(handleMediaSurfacePress, holdHandlers);');
     expect(player).toContain('const mediaTap = useTapOnlyPress(() => onPress());');
     expect(player.match(/<Pressable \{\.\.\.mediaTap\}/g)).toHaveLength(2);
+  });
+
+  it('plays 2x while a playing video is held, with the pill, in feed, post page and full screen', () => {
+    const player = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
+    const fullscreen = readSource('screens', 'FullscreenVideoScreen.tsx');
+
+    expect(player).toContain('onHold={holdSpeed.start} onHoldEnd={holdSpeed.end}');
+    expect(player).toContain('<HoldSpeedPill visible={holdSpeed.held}');
+    expect(fullscreen).toContain('onLongPress={() => { holdSpeed.start(); }} onPressOut={holdSpeed.end}');
+    expect(fullscreen).toContain('onPress={handleCycleSpeed}');
   });
 
   it('wires double Like and triple Love through the feed video player', () => {
