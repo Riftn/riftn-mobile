@@ -18543,12 +18543,34 @@
       "upgrade": {
         "pick": "Plus grosse pioche",
         "miner": "Mineur automatique",
-        "rig": "Foreuse"
+        "rig": "Foreuse",
+        "gpu": "Baie de GPU",
+        "excavator": "Pelleteuse",
+        "farm": "Ferme de serveurs",
+        "quantum": "Mineur quantique",
+        "lava": "Foreuse à lave",
+        "moon": "Base lunaire",
+        "asteroid": "Attrape-astéroïdes",
+        "dyson": "Essaim de Dyson",
+        "portal": "Portail néon",
+        "timeloop": "Boucle temporelle",
+        "multiverse": "Mine du multivers"
       },
       "bought": {
         "pick": "Plus grosse pioche achetée",
         "miner": "Mineur automatique acheté",
-        "rig": "Foreuse achetée"
+        "rig": "Foreuse achetée",
+        "gpu": "Baie de GPU acheté",
+        "excavator": "Pelleteuse acheté",
+        "farm": "Ferme de serveurs acheté",
+        "quantum": "Mineur quantique acheté",
+        "lava": "Foreuse à lave acheté",
+        "moon": "Base lunaire acheté",
+        "asteroid": "Attrape-astéroïdes acheté",
+        "dyson": "Essaim de Dyson acheté",
+        "portal": "Portail néon acheté",
+        "timeloop": "Boucle temporelle acheté",
+        "multiverse": "Mine du multivers acheté"
       },
       "level": "Niv {{level}}",
       "effectTap": "+{{n}} par touche",
@@ -18569,7 +18591,10 @@
       "toLine": "À {{name}}",
       "boardTitle": "Meilleurs mineurs",
       "boardEmpty": "Personne n’a encore miné. Soyez le premier.",
-      "disclaimer": "Les SillyCoins sont juste pour le fun et n’ont aucune valeur. Ce n’est pas une cryptomonnaie, elles ne touchent jamais votre portefeuille et ne peuvent être ni achetées, ni vendues, ni encaissées."
+      "disclaimer": "Les SillyCoins sont juste pour le fun et n’ont aucune valeur. Ce n’est pas une cryptomonnaie, elles ne touchent jamais votre portefeuille et ne peuvent être ni achetées, ni vendues, ni encaissées.",
+      "numberStyle": "Format des nombres",
+      "numbersShort": "Nombres courts",
+      "numbersFull": "Nombres complets"
     }
   },
   "notes": {

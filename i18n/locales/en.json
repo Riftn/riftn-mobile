@@ -18036,12 +18036,34 @@
       "upgrade": {
         "pick": "Bigger pick",
         "miner": "Auto-miner",
-        "rig": "Drill rig"
+        "rig": "Drill rig",
+        "gpu": "GPU rack",
+        "excavator": "Excavator",
+        "farm": "Server farm",
+        "quantum": "Quantum miner",
+        "lava": "Lava drill",
+        "moon": "Moon base",
+        "asteroid": "Asteroid catcher",
+        "dyson": "Dyson swarm",
+        "portal": "Neon portal",
+        "timeloop": "Time loop",
+        "multiverse": "Multiverse mine"
       },
       "bought": {
         "pick": "Bigger pick bought",
         "miner": "Auto-miner bought",
-        "rig": "Drill rig bought"
+        "rig": "Drill rig bought",
+        "gpu": "GPU rack bought",
+        "excavator": "Excavator bought",
+        "farm": "Server farm bought",
+        "quantum": "Quantum miner bought",
+        "lava": "Lava drill bought",
+        "moon": "Moon base bought",
+        "asteroid": "Asteroid catcher bought",
+        "dyson": "Dyson swarm bought",
+        "portal": "Neon portal bought",
+        "timeloop": "Time loop bought",
+        "multiverse": "Multiverse mine bought"
       },
       "level": "Lv {{level}}",
       "effectTap": "+{{n}} per tap",
@@ -18062,7 +18084,10 @@
       "toLine": "To {{name}}",
       "boardTitle": "Top miners",
       "boardEmpty": "Nobody has mined yet. Be the first.",
-      "disclaimer": "SillyCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out."
+      "disclaimer": "SillyCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.",
+      "numberStyle": "Number style",
+      "numbersShort": "Short numbers",
+      "numbersFull": "Full numbers"
     }
   },
   "notes": {

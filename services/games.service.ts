@@ -274,7 +274,9 @@ export function isPairTiles(tiles: number[], indicator: number): boolean {
 // token, never connected to a wallet. The server caps taps at 15 a second and
 // idle pay at 8 hours (riftn-backend src/games/sillycoin.service.ts).
 
-export type SillyUpgradeKind = 'pick' | 'miner' | 'rig';
+export type SillyUpgradeKind =
+  | 'pick' | 'miner' | 'rig'
+  | 'gpu' | 'excavator' | 'farm' | 'quantum' | 'lava' | 'moon' | 'asteroid' | 'dyson' | 'portal' | 'timeloop' | 'multiverse';
 
 export interface SillyUpgrade {
   kind: SillyUpgradeKind;
@@ -292,7 +294,10 @@ export interface SillyMe {
   totalReceived: number;
   perTap: number;
   perSecond: number;
+  /** The first three upgrades only (what older builds draw). */
   upgrades: SillyUpgrade[];
+  /** Every upgrade, including the auto-miner pack. Missing on an older server. */
+  allUpgrades?: SillyUpgrade[];
   awayEarned: number;
   awaySeconds: number;
   serverTime: string;
@@ -334,6 +339,17 @@ export const SILLY_UPGRADES: Record<SillyUpgradeKind, { base: number; perTap: nu
   pick: { base: 20, perTap: 1, perSecond: 0 },
   miner: { base: 50, perTap: 0, perSecond: 1 },
   rig: { base: 1500, perTap: 0, perSecond: 10 },
+  gpu: { base: 12_000, perTap: 0, perSecond: 50 },
+  excavator: { base: 75_000, perTap: 0, perSecond: 200 },
+  farm: { base: 400_000, perTap: 0, perSecond: 800 },
+  quantum: { base: 2_200_000, perTap: 0, perSecond: 3_200 },
+  lava: { base: 12_000_000, perTap: 0, perSecond: 13_000 },
+  moon: { base: 70_000_000, perTap: 0, perSecond: 50_000 },
+  asteroid: { base: 400_000_000, perTap: 0, perSecond: 200_000 },
+  dyson: { base: 2_400_000_000, perTap: 0, perSecond: 800_000 },
+  portal: { base: 15_000_000_000, perTap: 0, perSecond: 3_200_000 },
+  timeloop: { base: 100_000_000_000, perTap: 0, perSecond: 13_000_000 },
+  multiverse: { base: 700_000_000_000, perTap: 0, perSecond: 50_000_000 },
 };
 
 // ------------------------------------------------------------ Gratitude pen pals

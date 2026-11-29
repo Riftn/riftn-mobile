@@ -19384,12 +19384,34 @@
       "upgrade": {
         "pick": "Daha büyük kazma",
         "miner": "Otomatik madenci",
-        "rig": "Sondaj makinesi"
+        "rig": "Sondaj makinesi",
+        "gpu": "GPU rafı",
+        "excavator": "Ekskavatör",
+        "farm": "Sunucu çiftliği",
+        "quantum": "Kuantum madenci",
+        "lava": "Lav matkabı",
+        "moon": "Ay üssü",
+        "asteroid": "Asteroit yakalayıcı",
+        "dyson": "Dyson sürüsü",
+        "portal": "Neon geçit",
+        "timeloop": "Zaman döngüsü",
+        "multiverse": "Çoklu evren madeni"
       },
       "bought": {
         "pick": "Daha büyük kazma alındı",
         "miner": "Otomatik madenci alındı",
-        "rig": "Sondaj makinesi alındı"
+        "rig": "Sondaj makinesi alındı",
+        "gpu": "GPU rafı alındı",
+        "excavator": "Ekskavatör alındı",
+        "farm": "Sunucu çiftliği alındı",
+        "quantum": "Kuantum madenci alındı",
+        "lava": "Lav matkabı alındı",
+        "moon": "Ay üssü alındı",
+        "asteroid": "Asteroit yakalayıcı alındı",
+        "dyson": "Dyson sürüsü alındı",
+        "portal": "Neon geçit alındı",
+        "timeloop": "Zaman döngüsü alındı",
+        "multiverse": "Çoklu evren madeni alındı"
       },
       "level": "Sv {{level}}",
       "effectTap": "dokunuş başına +{{n}}",
@@ -19410,7 +19432,10 @@
       "toLine": "{{name}} kişisine",
       "boardTitle": "En iyi madenciler",
       "boardEmpty": "Henüz kimse kazmadı. İlk sen ol.",
-      "disclaimer": "SillyCoin’ler sadece eğlence içindir ve değeri yoktur. Kripto para değildir, cüzdanına asla dokunmaz; satın alınamaz, satılamaz veya nakde çevrilemez."
+      "disclaimer": "SillyCoin’ler sadece eğlence içindir ve değeri yoktur. Kripto para değildir, cüzdanına asla dokunmaz; satın alınamaz, satılamaz veya nakde çevrilemez.",
+      "numberStyle": "Sayı biçimi",
+      "numbersShort": "Kısa sayılar",
+      "numbersFull": "Tam sayılar"
     }
   },
   "notes": {

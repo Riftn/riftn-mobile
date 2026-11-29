@@ -18539,12 +18539,34 @@
       "upgrade": {
         "pick": "Pico más grande",
         "miner": "Minero automático",
-        "rig": "Taladro"
+        "rig": "Taladro",
+        "gpu": "Rack de GPU",
+        "excavator": "Excavadora",
+        "farm": "Granja de servidores",
+        "quantum": "Minero cuántico",
+        "lava": "Taladro de lava",
+        "moon": "Base lunar",
+        "asteroid": "Atrapa asteroides",
+        "dyson": "Enjambre Dyson",
+        "portal": "Portal de neón",
+        "timeloop": "Bucle temporal",
+        "multiverse": "Mina del multiverso"
       },
       "bought": {
         "pick": "Pico más grande comprado",
         "miner": "Minero automático comprado",
-        "rig": "Taladro comprado"
+        "rig": "Taladro comprado",
+        "gpu": "Rack de GPU comprado",
+        "excavator": "Excavadora comprado",
+        "farm": "Granja de servidores comprado",
+        "quantum": "Minero cuántico comprado",
+        "lava": "Taladro de lava comprado",
+        "moon": "Base lunar comprado",
+        "asteroid": "Atrapa asteroides comprado",
+        "dyson": "Enjambre Dyson comprado",
+        "portal": "Portal de neón comprado",
+        "timeloop": "Bucle temporal comprado",
+        "multiverse": "Mina del multiverso comprado"
       },
       "level": "Nv {{level}}",
       "effectTap": "+{{n}} por toque",
@@ -18565,7 +18587,10 @@
       "toLine": "Para {{name}}",
       "boardTitle": "Mejores mineros",
       "boardEmpty": "Nadie ha minado todavía. Sé el primero.",
-      "disclaimer": "Las SillyCoins son solo por diversión y no tienen valor. No son una criptomoneda, nunca tocan tu billetera y no se pueden comprar, vender ni cobrar."
+      "disclaimer": "Las SillyCoins son solo por diversión y no tienen valor. No son una criptomoneda, nunca tocan tu billetera y no se pueden comprar, vender ni cobrar.",
+      "numberStyle": "Estilo de números",
+      "numbersShort": "Números cortos",
+      "numbersFull": "Números completos"
     }
   },
   "notes": {
