@@ -52,8 +52,12 @@ import {
   searchTVChannels,
   getAvailableCountries,
   reportBrokenChannel,
+  TV_FILTER_MOVIES,
+  TV_FILTER_SPORTS,
+  TV_FILTER_STARRED,
   type TVChannel,
 } from "../services/liveTv.service";
+import { toggleChannelStar, useStarredChannelIds } from "../libs/tvStarred";
 
 const PAGE_LIMIT = 200;
 const GRID_GAP = 10;
@@ -143,6 +147,7 @@ const ChannelPlayer: React.FC<{ channel: TVChannel | null; onClose: () => void }
               {channel?.country}
             </Text>
           </View>
+          {!!channel && <StarButton channelId={channel.id} name={channel.name} size={22} />}
           <PictureInPictureButton videoRef={videoRef} />
         </View>
 
@@ -188,6 +193,33 @@ const ChannelPlayer: React.FC<{ channel: TVChannel | null; onClose: () => void }
   );
 };
 
+// ── Star ("Your channels") ─────────────────────────────────────────────────
+
+const StarButton: React.FC<{ channelId: string; name: string; size: number }> = ({ channelId, name, size }) => {
+  const { t } = useTranslation();
+  const starred = useStarredChannelIds().ids.includes(channelId);
+  const label = t(starred ? "tv.unstarChannel" : "tv.starChannel", { name });
+  return (
+    <Pressable
+      onPress={() => toggleChannelStar(channelId)}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityState={{ selected: starred }}
+      accessibilityLabel={label}
+      style={styles.starBtn}
+    >
+      <View style={styles.starInner}>
+        <Icon
+          name="Star"
+          size={size}
+          color={starred ? "#FFFFFF" : "rgba(255,255,255,0.7)"}
+          fill={starred ? "#FFFFFF" : "none"}
+        />
+      </View>
+    </Pressable>
+  );
+};
+
 // ── Channel card ────────────────────────────────────────────────────────────
 
 const ChannelCard: React.FC<{ channel: TVChannel; width: number; onPress: () => void }> = ({
@@ -217,6 +249,9 @@ const ChannelCard: React.FC<{ channel: TVChannel; width: number; onPress: () => 
         <View style={styles.liveDot} />
         <Text style={styles.liveText}>{t("tv.live")}</Text>
       </View>
+      <View style={styles.cardStar}>
+        <StarButton channelId={channel.id} name={channel.name} size={18} />
+      </View>
     </View>
     <View style={{ padding: 8 }}>
       <Text style={styles.channelName} numberOfLines={1}>
@@ -238,7 +273,14 @@ export default function TVScreen() {
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
 
-  const [country, setCountry] = useState("all");
+  const [picked, setCountry] = useState<string | null>(null);
+  const starred = useStarredChannelIds();
+  // Opens on "Your channels" for anyone who has starred some; falls back to
+  // All once the last star is gone.
+  const country =
+    picked === null
+      ? starred.ids.length ? TV_FILTER_STARRED : "all"
+      : picked === TV_FILTER_STARRED && !starred.ids.length ? "all" : picked;
   const [search, setSearch] = useSurfaceDraft("screens/TVScreen.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial();
   const [debounced, setDebounced] = useState("");
@@ -258,12 +300,15 @@ export default function TVScreen() {
   });
 
   const channels = useQuery({
-    queryKey: ["tv-channels", country, debounced],
+    queryKey: ["tv-channels", country, debounced, country === TV_FILTER_STARRED ? starred.ids.join(",") : ""],
     queryFn: () =>
       debounced.trim()
         ? searchTVChannels(debounced, PAGE_LIMIT)
-        : getTVChannelsByCountry(country, PAGE_LIMIT),
+        : getTVChannelsByCountry(country, PAGE_LIMIT, starred.ids),
     staleTime: 5 * 60_000,
+    // Wait for the stars to load so the first list is the right one.
+    enabled: starred.loaded,
+    placeholderData: (prev) => prev,
   });
 
   const cardWidth = (screenW - H_PADDING * 2 - GRID_GAP) / 2;
@@ -273,7 +318,21 @@ export default function TVScreen() {
     void channels.refetch();
   }, [countries, channels]);
 
-  const countryPills = useMemo(() => (countries.data ?? []).slice(0, 40), [countries.data]);
+  // All, then Your channels (once anything is starred), Movies, Sports, then
+  // the countries. Country names come from the data; the pinned ones are ours.
+  const countryPills = useMemo(() => {
+    const base = (countries.data ?? []).slice(0, 40).map((c) => ({
+      ...c,
+      label:
+        c.id === "all" ? t("tv.filterAll")
+          : c.id === TV_FILTER_MOVIES ? t("tv.filterMovies")
+            : c.id === TV_FILTER_SPORTS ? t("tv.filterSports")
+              : c.label,
+    }));
+    if (!starred.ids.length || !base.length) return base;
+    const [all, ...rest] = base;
+    return [all, { id: TV_FILTER_STARRED, label: t("tv.filterYourChannels"), count: starred.ids.length }, ...rest];
+  }, [countries.data, starred.ids.length, t]);
 
   return (
     <View className="bg-theme-neutrals-900" style={styles.root}>
@@ -325,7 +384,7 @@ export default function TVScreen() {
         </View>
       )}
 
-      {channels.isLoading ? (
+      {channels.isPending ? (
         <View style={styles.center}>
           <DeHubLoader size={56} />
         </View>
@@ -389,6 +448,16 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
 
 
+  cardStar: { position: "absolute", top: 4, right: 4 },
+  starBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  starInner: {
+    width: 28,
+    height: 28,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.45)",
+  },
   card: {
     borderRadius: 14,
     backgroundColor: "rgba(255,255,255,0.04)",

@@ -3776,7 +3776,7 @@
     "pairCodeExpired": "Die code is verlopen. Vraag de tv om een ​​nieuwe.",
     "signedInOnTv": "Aangemeld op je tv",
     "pairRefused": "Geweigerd",
-    "pairIntro": "Open Riftn op uw televisie en typ de code die hier wordt weergegeven.",
+    "pairIntro": "Open riftn.com/tv in de browser van je tv, of de Riftn TV-app, en typ hier de code die hij toont.",
     "pairNotFound": "Er wacht geen televisie op die code. Het kan zijn verlopen — vraag de tv om een nieuwe.",
     "wantsToSignIn": "wil zich aanmelden als jij",
     "pairWarning": "Keur dit alleen goed als het een televisie is waar je nu naar kijkt. Goedkeuring ondertekent wie die code in je account heeft. Het kan kijken, liken en volgen — het kan niet uitgeven en u kunt het op elk gewenst moment uitloggen uit Actieve sessies.",
@@ -3804,7 +3804,13 @@
     "typeHere": "Schrijf hier…",
     "send": "Verzenden",
     "signInToChat": "Meld je aan bij",
-    "sentAmount": "{{amount}} tokens verzonden"
+    "sentAmount": "{{amount}} tokens verzonden",
+    "filterAll": "Alle",
+    "filterYourChannels": "Jouw zenders",
+    "filterMovies": "Films",
+    "filterSports": "Sport",
+    "starChannel": "{{name}} toevoegen aan Jouw zenders",
+    "unstarChannel": "{{name}} verwijderen uit Jouw zenders"
   },
   "cinema": {
     "title": "Bioscoop",

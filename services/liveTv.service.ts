@@ -19,6 +19,33 @@ export interface TVChannel {
   streamUrl: string;
   country: string;
   languages: string[];
+  /** Movies or Sports when the channel is one; null for everything else. */
+  genre: TVGenre | null;
+}
+
+export type TVGenre = "movies" | "sports";
+
+/** Pinned filters that lead the strip, ahead of the countries. */
+export const TV_FILTER_STARRED = "@starred";
+export const TV_FILTER_MOVIES = "@movies";
+export const TV_FILTER_SPORTS = "@sports";
+const GENRE_FILTERS: Record<string, TVGenre> = {
+  [TV_FILTER_MOVIES]: "movies",
+  [TV_FILTER_SPORTS]: "sports",
+};
+
+// Same words as web (src/lib/api/live-tv.ts) and the TV-browser screen, so a
+// channel sits in the same row everywhere. A row whose `category` is 'movies'
+// or 'sports' was tagged by hand and always wins.
+const SPORTS_NAME = /sport|calcio|football|soccer|racing|motori|motor ?trend|motor1|golf|tennis|fight|wrestl|kickbox|boxing|olymp|fishing|outdoor|fuel tv|futbol|fútbol|deport|esport|athlet|cricket|rugby|stadium|poker|billiard|спорт/i;
+const MOVIES_NAME = /movie|cinema|ciné|\bcine\b|film|kino|кино|filmes|pel[ií]culas|western|hollywood|bollywood|horror|thriller|comedy|drama/i;
+
+export function channelGenre(name: string, category?: string | null): TVGenre | null {
+  const tagged = (category || "").toLowerCase();
+  if (tagged === "movies" || tagged === "sports") return tagged;
+  if (SPORTS_NAME.test(name)) return "sports";
+  if (MOVIES_NAME.test(name)) return "movies";
+  return null;
 }
 
 export interface TVCategory {
@@ -63,15 +90,19 @@ async function fetchVerifiedChannels(): Promise<TVChannel[]> {
   }
   if (!data || data.length === 0) return [];
 
-  return (data as any[]).map((row) => ({
-    id: row.id,
-    name: cleanChannelName(row.name),
-    logo: row.logo,
-    category: row.category,
-    streamUrl: row.stream_url,
-    country: row.country,
-    languages: [],
-  }));
+  return (data as any[]).map((row) => {
+    const name = cleanChannelName(row.name);
+    return {
+      id: row.id,
+      name,
+      logo: row.logo,
+      category: row.category,
+      streamUrl: row.stream_url,
+      country: row.country,
+      languages: [],
+      genre: channelGenre(name, row.category),
+    };
+  });
 }
 
 function generateIdFromUrl(url: string): string {
@@ -136,6 +167,7 @@ function parseM3U8Playlist(content: string): TVChannel[] {
       streamUrl,
       country: groupTitle,
       languages: [],
+      genre: channelGenre(name),
     });
   }
 
@@ -165,13 +197,27 @@ async function fetchAllChannels(): Promise<TVChannel[]> {
   return channelsCache;
 }
 
-/** Channels for a country ('all' for everything). Logos first, then by name. */
+/**
+ * Channels for a filter: 'all', a country, Movies, Sports, or "Your channels"
+ * (starred, in the order they were starred). Logos first, then by name.
+ */
 export async function getTVChannelsByCountry(
   country: string,
   limit = 50,
+  starredIds: string[] = [],
 ): Promise<TVChannel[]> {
   const all = await fetchAllChannels();
-  const filtered = country === "all" ? [...all] : all.filter((c) => c.country === country);
+  if (country === TV_FILTER_STARRED) {
+    const byId = new Map(all.map((c) => [c.id, c]));
+    return starredIds.map((id) => byId.get(id)).filter((c): c is TVChannel => !!c).slice(0, limit);
+  }
+  const genre = GENRE_FILTERS[country];
+  const filtered =
+    country === "all"
+      ? [...all]
+      : genre
+        ? all.filter((c) => c.genre === genre)
+        : all.filter((c) => c.country === country);
 
   filtered.sort((a, b) => {
     if (a.logo && !b.logo) return -1;
@@ -216,6 +262,11 @@ export async function getAvailableCountries(): Promise<TVCategory[]> {
   for (const c of all) counts.set(c.country, (counts.get(c.country) || 0) + 1);
 
   const out: TVCategory[] = [{ id: "all", label: "All", count: all.length }];
+  // Movies and Sports lead the strip, right after All.
+  const movies = all.filter((c) => c.genre === "movies").length;
+  const sports = all.filter((c) => c.genre === "sports").length;
+  if (movies) out.push({ id: TV_FILTER_MOVIES, label: "Movies", count: movies });
+  if (sports) out.push({ id: TV_FILTER_SPORTS, label: "Sports", count: sports });
   for (const [country, count] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
     out.push({ id: country, label: COUNTRY_DISPLAY_OVERRIDES[country] || country, count });
   }
