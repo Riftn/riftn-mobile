@@ -115,6 +115,7 @@ export default function ProfileSongSection() {
         <SoundPickerSheet
           visible={pickerOpen}
           profileSongUploadWallet={user?.address}
+          freePart
           onClose={() => setPickerOpen(false)}
           onSelect={(sound) => {
             setPickerOpen(false);

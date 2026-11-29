@@ -752,6 +752,7 @@ const FeatureRequestCardEmbed: React.FC<{ id: string; onOpen: () => void; fallba
 const ARCADE_TITLES: Record<string, [string, string]> = {
   chestard: ['games.chestard.title', 'Chestard'],
   sillycoin: ['games.sillycoin.title', 'SillyCoin'],
+  streamwich: ['games.streamwich.title', 'StreamWich'],
   okey: ['games.okey.title', 'Okey 101'],
   gratitude: ['games.gratitude.title', 'Gratitude pen pals'],
   'correspondence-chess': ['games.chess.title', 'Correspondence chess'],

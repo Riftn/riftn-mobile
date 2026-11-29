@@ -1,4 +1,5 @@
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
+import { likesReceivedOf } from "../Profile/useProfileDislikesCount";
 import { openWebPurchase } from "../common/WebPurchaseLink";
 import type { useProfileCollapse } from '../Profile/useProfileCollapse';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -515,6 +516,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         defaultView={getProfileViewDefault(data)}
         showDislikesTab={dislikesArePublic((data as any)?.customs)}
         showLikesTab={likesArePublic((data as any)?.customs)}
+        likesReceived={likesReceivedOf(data)}
         hasCustomOrder={!!(data as any)?.profileOrderAt}
         onPendingTabConsumed={handlePendingTabConsumed}
       />

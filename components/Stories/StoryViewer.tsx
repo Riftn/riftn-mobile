@@ -21,6 +21,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  type GestureResponderEvent,
 } from "react-native";
 import { Image } from "expo-image";
 import * as Clipboard from "expo-clipboard";
@@ -34,7 +35,7 @@ import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQu
 
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
-import { SharedMomentCard, SHARED_MOMENT_CARD_FRACTION } from "./SharedMomentCard";
+import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from "./SharedMomentCard";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import { DarkRoomProvider, useAppTheme } from "../../context/ThemeContext";
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -93,6 +94,8 @@ function ShadowedIcon({ name, size }: { name: React.ComponentProps<typeof Icon>[
 
 const DEFAULT_PHOTO_MS = 5000;
 const TICK_MS = 50;
+/** Taps this close to the left or right edge skip Moments, even on a shared post. */
+const POST_EDGE = 0.18;
 
 type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "share" | "share-dm";
 
@@ -158,7 +161,6 @@ export default function StoryViewer({
   // A Moment made from a post keeps "Go to post" out of the way until the
   // viewer taps the post in the middle of the screen; that tap also holds
   // the Moment so there is time to press it.
-  const [postPeekId, setPostPeekId] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(openComments ? "comments" : null);
   const [muted, setMuted] = useState(false);
@@ -194,9 +196,8 @@ export default function StoryViewer({
     staleTime: 60_000,
     retry: false,
   });
-  const postPeek = item?.postTokenId != null && postPeekId === item.id;
   const appForeground = useSyncExternalStore(visualActivity.subscribe, visualActivity.isAppForeground, () => true);
-  const paused = !appForeground || held || postPeek || typing || sending || sheet !== null || openingOriginal || !loaded;
+  const paused = !appForeground || held || typing || sending || sheet !== null || openingOriginal || !loaded;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
 
@@ -490,16 +491,35 @@ export default function StoryViewer({
   const screenRatio = viewport.width && viewport.height ? viewport.width / viewport.height : ratio;
   const fit = ratio <= 1 && Math.abs(ratio - screenRatio) / screenRatio <= 0.1 ? "cover" : "contain";
   // Mentions follow the same 9:16 crop as the picture.
-  const cardSide = Math.min(viewport.width, viewport.height) * SHARED_MOMENT_CARD_FRACTION;
-  const boxedPhoto = linkedPostId != null && item.type === "photo";
+  const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === "video" ? "video" : "photo");
+  const cardRatio = clampMomentRatio(ratio, linkedKind);
+  const cardSide = viewport.width > 0 ? sharedCardWidth(viewport.width, viewport.height, cardRatio) : 0;
+  const boxedPhoto = linkedPostId != null && item.type === "photo" && linkedKind !== "text" && !item.postFill;
   const mentionFrameWidth = boxedPhoto
-    ? Math.min(cardSide, cardSide * ratio)
+    ? cardSide
     : fit === "contain"
       ? Math.min(viewport.width, viewport.height * 9 / 16)
       : Math.max(viewport.width, viewport.height * 9 / 16);
-  const mentionFrameHeight = boxedPhoto ? mentionFrameWidth / ratio : mentionFrameWidth * 16 / 9;
+  const mentionFrameHeight = boxedPhoto ? mentionFrameWidth / cardRatio : mentionFrameWidth * 16 / 9;
 
-  const mediaFit = linkedPostId != null ? "contain" : fit;
+  const mediaFit = linkedPostId != null && !item.postFill && linkedKind !== "text" ? "cover" : fit;
+
+  /** One tap on a shared post opens it (a private creator: their profile); the outer edges still skip. */
+  const onCardPress = (event: GestureResponderEvent) => {
+    const rel = viewport.width ? event.nativeEvent.pageX / viewport.width : 0.5;
+    if (rel <= POST_EDGE) return goItem(-1);
+    if (rel >= 1 - POST_EDGE) return goItem(1);
+    if (item.postTokenId == null) return;
+    const details = linkedPost.data;
+    const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry.author.address);
+    if ((details?.authorPrivate || (!details && !linkedPost.isPending)) && author) {
+      onOpenProfile(author);
+      return;
+    }
+    const tokenId = String(item.postTokenId);
+    onClose();
+    navigation.navigate(ScreenNames.PostResolver as never, { tokenId } as never);
+  };
   const media = item.type === "video" && videoUri ? (
     <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={mediaFit} nativeControls={false} surfaceType="textureView" />
   ) : (
@@ -521,7 +541,7 @@ export default function StoryViewer({
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
-          {linkedPostId == null && <>{media}{overlay}</>}
+          {(linkedPostId == null || linkedKind === "text") && <>{media}{linkedPostId == null ? overlay : null}</>}
           <LinearGradient colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]} style={[styles.topShade, { height: insets.top + 128 }]} pointerEvents="none" />
           <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.35)", "rgba(0,0,0,0.72)"]} style={styles.bottomShade} pointerEvents="none" />
           {!loaded ? (
@@ -538,19 +558,24 @@ export default function StoryViewer({
 
           {linkedPostId != null && cardSide > 0 && (
             <SharedMomentCard
-              side={cardSide}
+              stageW={viewport.width}
+              stageH={viewport.height}
+              kind={linkedKind}
+              ratio={ratio}
+              fill={item.postFill === true}
+              chipBottom={insets.bottom + 132}
               details={linkedPost.data}
               fallback={{
                 authorName: item.postAuthorName || nameOf(entry.author),
-                avatarUrl: item.postAuthorName ? undefined : avatarOf(entry.author, 28) ?? undefined,
+                authorHandle: item.postAuthorName || entry.author.username || undefined,
+                avatarUrl: item.postAuthorName ? undefined : avatarOf(entry.author, 32) ?? undefined,
               }}
               pending={linkedPost.isPending}
-              expanded={postPeek}
-              onToggle={() => setPostPeekId(previous => previous === item.id ? null : item.id)}
+              onPress={onCardPress}
               onHold={() => setHeld(true)}
               onRelease={() => setHeld(false)}
             >
-              {media}
+              {linkedKind !== "text" ? media : null}
             </SharedMomentCard>
           )}
           {linkedPostId != null && overlay}
@@ -687,29 +712,12 @@ export default function StoryViewer({
           importantForAccessibility={sheet ? "no-hide-descendants" : "auto"}
         >
           <View style={[styles.bottomInner, { paddingBottom: typing ? 10 : insets.bottom + 20 }]} pointerEvents="box-none">
-          {item.caption || item.remixSourceId || postPeek ? (
+          {item.caption || item.remixSourceId ? (
             <View style={styles.captionWrap} pointerEvents="box-none">
               {item.remixSourceId ? (
                 <TouchableOpacity style={[styles.original, styles.darkGlass]} onPress={() => void openOriginal()} disabled={openingOriginal} accessibilityRole="button">
                   <Icon name="Repeat2" size={16} color="#fff" />
                   <Text style={styles.originalText} numberOfLines={1}>{t("stories.watchOriginal", { defaultValue: "Watch original moment" })}</Text>
-                </TouchableOpacity>
-              ) : null}
-              {postPeek ? (
-                <TouchableOpacity
-                  style={[styles.original, styles.darkGlass]}
-                  onPress={() => {
-                    const tokenId = String(item.postTokenId);
-                    onClose();
-                    navigation.navigate(ScreenNames.PostResolver as never, { tokenId } as never);
-                  }}
-                  accessibilityRole="link"
-                >
-                  <Text style={styles.originalText} numberOfLines={1}>
-                    {t("stories.goToPost", { defaultValue: "Go to post" })}
-                    {item.postAuthorName ? <Text style={styles.postAuthor}>{`  @${item.postAuthorName}`}</Text> : null}
-                  </Text>
-                  <Icon name="ArrowUpRight" size={16} color="#fff" />
                 </TouchableOpacity>
               ) : null}
               {item.caption ? (

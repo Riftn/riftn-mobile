@@ -40,6 +40,11 @@ interface CompactVideoInfiniteListProps {
   showCreator?: boolean; // forward to CompactVideoCard
   cinematic?: boolean;
   grid?: boolean;
+  /**
+   * With `grid`: the profile Videos gallery, tall 9:16 tiles two across, each
+   * with a ⋮ that opens the post's full menu.
+   */
+  tall?: boolean;
   onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
   onBeforeNavigate?: () => void;
   /** Ordering, threaded from the profile toolbar. Presets cannot express "oldest". */
@@ -71,6 +76,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   showCreator = true,
   cinematic = false,
   grid = false,
+  tall = false,
   onScroll,
   sortBy,
   sortOrder,
@@ -191,6 +197,13 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
     visibilityExtraData,
   } = useFeedCardVisibility(keyExtractor as (item: unknown, index: number) => string);
 
+  const tallGrid = grid && tall;
+  // ⋮ on a tall tile opens that post's full menu. A card for it is mounted
+  // out of sight and shows only the menu and its sheets (as on the All tab).
+  const [held, setHeld] = useState<VideoItem | null>(null);
+  const openMenu = useCallback((nft: VideoItem) => setHeld(nft), []);
+  const heldMenu = useMemo(() => ({ onDone: () => setHeld(null) }), []);
+
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<VideoItem>) => {
       if (cinematic && !grid) {
@@ -211,13 +224,15 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
         <CompactVideoCard
           nft={item as any}
           grid={grid}
+          tall={tallGrid}
+          onMenu={tallGrid ? openMenu : undefined}
           enablePreview={resolvedEnablePreview}
           showCreator={showCreator}
           onBeforeNavigate={onBeforeNavigate}
         />
       );
     },
-    [cinematic, grid, keyExtractor, isItemVisible, isItemAutoplayActive, resolvedEnablePreview, showCreator, onBeforeNavigate]
+    [cinematic, grid, tallGrid, openMenu, keyExtractor, isItemVisible, isItemAutoplayActive, resolvedEnablePreview, showCreator, onBeforeNavigate]
   );
 
   const ListFooter = useMemo(() => {
@@ -240,8 +255,9 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   return (
     <View className="flex-1">
       <PaneAnimatedFlatList
-        key={grid ? "grid" : "list"}
-        numColumns={grid ? 3 : 1}
+        key={tallGrid ? "tall" : grid ? "grid" : "list"}
+        numColumns={tallGrid ? 2 : grid ? 3 : 1}
+        columnWrapperStyle={tallGrid ? { paddingHorizontal: 4 } : undefined}
         ref={listRef}
       className="flex-1 bg-theme-background"
       data={items}
@@ -281,6 +297,14 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
                 : _copy("copy.e4cea00e921f", { defaultValue: "Video posts will appear here" })
             }
           />
+        ) : tallGrid ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 4 }}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <View key={`tall-sk-${i}`} style={{ width: "50%", padding: 4 }}>
+                <View style={{ width: "100%", aspectRatio: 9 / 16, borderRadius: 14, backgroundColor: "hsla(240,5%,50%,0.14)" }} />
+              </View>
+            ))}
+          </View>
         ) : cinematic ? (
           <View className="px-2"><FeedCardSkeleton count={6} cinematic edgeInset={8} /></View>
         ) : (
@@ -294,6 +318,11 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       showsVerticalScrollIndicator={false}
       />
       <DeHubRefreshMark refreshing={refreshing} />
+      {held ? (
+        <View key={String(held.tokenId ?? (held as any).id)} pointerEvents="none" style={{ position: "absolute", left: -10000, top: 0, width: 360, opacity: 0 }}>
+          <FeedCard item={held as unknown as UnifiedFeedItem} isVisible={false} isAutoplayActive={false} menuHost={heldMenu} />
+        </View>
+      ) : null}
     </View>
   );
 };

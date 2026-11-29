@@ -178,7 +178,7 @@
     "moreActions": "Opciones de la historia",
     "remixing": "Remix de la historia de {{name}}",
     "watchOriginal": "Ver la historia original", "hiddenCount": "Ocultos ({{count}})", "showHidden": "Mostrar ocultos ({{count}})", "mentionedYou": "Te mencionó en su momento",
-    "shareToMoment": "Compartir en Momento",
+    "shareToMoment": "Compartir en Momento", "openPostBy": "Abrir la publicación de {{name}}", "fillPost": "Mostrar la publicación a pantalla completa", "shrinkPost": "Mostrar la publicación como tarjeta",
     "goToPost": "Ir a la publicación",
     "fromYourPost": "De tu publicación", "fromAPost": "De una publicación",
     "showPostDetails": "Mostrar detalles de la publicación",
@@ -18538,6 +18538,7 @@
       "howTitle": "Cómo se juega",
       "how": "Tira el dado y una ficha cae en esa columna. Llena la fila de abajo para limpiarla: todo lo de arriba baja una fila y ganas un bonus de línea. Cada línea también sube tus puntos por ficha. Si una columna llega arriba, se acaba el juego."
     },
+    "streamwich": {"title": "StreamWich", "cardBlurb": "Gana una moneda por cada segundo que transmites. Mejoras, skins, comida para tu mascota y envíos a amigos. Sin valor.", "intro": "Transmite para ganar monedas, mejora y envía a amigos.", "balanceLabel": "Tus monedas StreamWich", "rate": "{{n}} por minuto en directo · x{{m}} de mejora", "statusSignedOut": "Inicia sesión y transmite en directo para empezar a ganar.", "statusOffline": "Transmite en Riftn para ganar {{n}} monedas por minuto.", "statusPaused": "Tu directo está en pausa. Las monedas vuelven cuando se reanude.", "statusWaiting": "En directo, esperando a un espectador. Las monedas empiezan cuando alguien mira.", "statusEarning": "En directo: +{{n}} este minuto, se paga en {{s}} s", "thisStream": "Este directo: {{coins}} monedas · {{viewers}} mirando", "goLive": "Transmitir", "grace": "Nuevo streamer: te quedan {{time}} para ganar aunque nadie mire.", "boostsTitle": "Mejoras", "level": "Nv {{level}}", "boostEach": "+{{n}}% monedas por nivel", "bought": "{{name}} comprado", "maxed": "Máx", "onlyStreaming": "Las monedas solo vienen de transmitir. Las mejoras suben lo que paga cada segundo en directo.", "upgrade": {"mic": "Mejor micro", "light": "Aro de luz", "cam": "Cámara 4K", "crew": "Equipo de snacks", "studio": "Estudio"}, "skinsTitle": "Skins", "skin": {"classic": "Clásico", "paper": "Papel", "neon": "Neón", "synthwave": "Synthwave"}, "wearing": "Puesto", "wear": "Usar", "cost": "{{n}} monedas", "skinBought": "Skin {{name}} comprado", "petTitle": "Alimenta a tu mascota", "petToday": "{{done}} de {{cap}} snacks hoy", "petButton": "Snack · {{n}}", "petFed": "{{pet}} se comió un snack", "petNone": "Haz eclosionar una mascota en Live Studio y cómprale snacks aquí cuando quieras.", "petHatch": "Abrir Live Studio", "sendTitle": "Enviar monedas", "toPlaceholder": "@usuario", "amountPlaceholder": "Cuántas", "notePlaceholder": "Nota (opcional)", "sendButton": "Enviar", "sendMissing": "Elige a quién enviar y cuántas.", "sent": "Enviaste {{coins}} monedas a {{name}}", "transferNotifications": "Notificaciones de envíos", "fromLine": "De {{name}}", "toLine": "Para {{name}}", "boardTitle": "Mejores streamers", "boardEmpty": "Nadie ha ganado todavía. Transmite y sé el primero.", "disclaimer": "Las monedas StreamWich son solo por diversión y no tienen valor. No son una criptomoneda, nunca tocan tu billetera y no se pueden comprar, vender ni cobrar. Solo vienen de transmitir en Riftn: una moneda por segundo mientras alguien mira (los nuevos streamers ganan en sus primeras 10 horas en directo aunque nadie mire).", "chipEarning": "+{{n}} este minuto", "chipPaused": "En pausa", "chipWaiting": "Esperando a un espectador", "chipLabel": "StreamWich: {{coins}} monedas. {{line}}"},
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "Toca para minar, compra mejoras y envía monedas a tus amigos. Solo por diversión, sin valor.",
@@ -18753,6 +18754,8 @@
     "dailyHint": "Un quiz al día. Quien juegue tus quizzes varios días seguidos hace una racha y gana puntos extra."
   },
   "streamPet": {
+    "chat": {"open": "{{pet}}, mascota {{stage}}", "happy": "Feliz", "hungry": "Con hambre", "asleep": "Dormido", "treat": "Dar un premio", "treated": "A {{pet}} le encantó el premio", "treatedToday": "Premio dado hoy", "alreadyToday": "Ya le diste un premio a {{pet}} hoy. Vuelve mañana.", "signIn": "Inicia sesión para dar un premio", "ownHint": "Tus mensajes aquí lo alimentan: un snack por minuto, hasta 10 al día. Otros pueden tocarlo para darle un premio."},
+    "chatToday": "Snacks del chat hoy: {{done}} de {{cap}}",
     "stage": {
       "egg": "Huevo",
       "baby": "Bebé",
@@ -18803,6 +18806,7 @@
       "failed": "Algo salió mal. Inténtalo de nuevo."
     },
     "studio": {
+      "chat": "Chatear también lo alimenta: cada mensaje que envías en el Chat público o en un grupo es un snack (uno por minuto, hasta 10 al día). Cualquiera puede tocarlo junto a tu nombre en el chat para darle un premio una vez al día, y puedes comprarle snacks con monedas StreamWich en el Arcade.",
       "title": "Mascota del directo",
       "intro": "Una pequeña mascota que come mientras transmites: un bocado por cada 5 minutos en directo. Crece al comer, se duerme tras un día sin comida y nunca muere.",
       "name": "Nombre",

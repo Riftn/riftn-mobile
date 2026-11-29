@@ -328,6 +328,7 @@ export const DeepLinkPaths = {
   ARCADE_CORRESPONDENCE_CHESS: 'arcade/correspondence-chess',
   ARCADE_OKEY: 'arcade/okey',
   ARCADE_SILLYCOIN: 'arcade/sillycoin',
+  ARCADE_STREAMWICH: 'arcade/streamwich',
   ARCADE_GRATITUDE: 'arcade/gratitude',
   ARCADE_SPEND: 'arcade/spend',
   ARCADE_CHESTARD: 'arcade/chestard',
@@ -566,6 +567,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           },
 
           [ScreenNames.SillyCoin]: DeepLinkPaths.ARCADE_SILLYCOIN,
+          [ScreenNames.StreamWich]: DeepLinkPaths.ARCADE_STREAMWICH,
 
           [ScreenNames.Chestard]: DeepLinkPaths.ARCADE_CHESTARD,
           [ScreenNames.Splurge]: DeepLinkPaths.ARCADE_SPLURGE,

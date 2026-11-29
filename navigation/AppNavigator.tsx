@@ -356,6 +356,11 @@ function AppNavigatorContent() {
           name={ScreenNames.SillyCoin}
           getComponent={() => deferredScreen('../screens/SillyCoinScreen#default', () => require("../screens/SillyCoinScreen").default)}
         />
+        {/* StreamWich: coins earned only by streaming, boosts, skins, pet snacks. */}
+        <Stack.Screen
+          name={ScreenNames.StreamWich}
+          getComponent={() => deferredScreen('../screens/StreamWichScreen#default', () => require("../screens/StreamWichScreen").default)}
+        />
         {/* Chestard: dice-drop arcade game, server-rolled dice and a top 10. */}
         <Stack.Screen
           name={ScreenNames.Chestard}

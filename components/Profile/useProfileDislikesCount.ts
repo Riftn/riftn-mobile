@@ -45,3 +45,13 @@ export function useProfileDislikesCount(address: string | undefined, enabled: bo
 export function useProfileLikesCount(address: string | undefined, enabled: boolean): number {
   return useProfileDislikesCount(address, enabled, "likes");
 }
+
+/**
+ * Likes this account's posts got from other people: the account's `likes`
+ * (updated daily, the same number the leaderboard shows). undefined when the
+ * profile didn't come with one, so the tab falls back to the liked-posts count.
+ */
+export function likesReceivedOf(account: unknown): number | undefined {
+  const likes = (account as { likes?: unknown } | null | undefined)?.likes;
+  return typeof likes === "number" && Number.isFinite(likes) && likes >= 0 ? likes : undefined;
+}

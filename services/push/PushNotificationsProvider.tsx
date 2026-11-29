@@ -132,7 +132,7 @@ export interface NotificationData {
   // Quote post reference
   quoteTokenId?: number;
   // Games with friends (game_turn)
-  game?: 'chess' | 'okey' | 'sillycoin' | 'gratitude' | 'spend';
+  game?: 'chess' | 'okey' | 'sillycoin' | 'streamwich' | 'gratitude' | 'spend';
   gameId?: string;
 }
 
@@ -678,6 +678,10 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
         // Gratitude pen pals, or SillyCoins someone sent you.
         case 'game_turn' as NotificationType: {
           const link = typeof data.deepLink === 'string' ? data.deepLink : '';
+          if (data.game === 'streamwich' || link.includes('/arcade/streamwich')) {
+            navigation.navigate(ScreenNames.StreamWich);
+            break;
+          }
           if (data.game === 'sillycoin' || link.includes('/arcade/sillycoin')) {
             navigation.navigate(ScreenNames.SillyCoin);
             break;
