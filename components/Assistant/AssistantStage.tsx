@@ -166,16 +166,19 @@ const s = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
+  // Three to a row; a short last row sits in the middle instead of leaving a
+  // hole between its tiles (five tiles on iPhone, Requests 79624da9).
   tiles: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     rowGap: 8,
     alignSelf: 'stretch',
     marginTop: 22,
   },
   tile: {
     width: '32%',
+    marginHorizontal: '0.66%',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,

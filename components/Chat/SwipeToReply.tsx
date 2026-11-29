@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo, useState } from "react";
+import React, { memo, useCallback, useMemo, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -12,6 +12,9 @@ import { haptic } from "../../libs/haptics";
 
 const THRESHOLD = 60;
 const MAX = 80;
+/** A flick this fast (pt/s) past FLICK_MIN replies without reaching THRESHOLD. */
+export const FLICK_SPEED = 500;
+export const FLICK_MIN = 30;
 
 /**
  * Swipe a chat line to reply, like the DM bubbles. iOS reserves rightward
@@ -36,25 +39,34 @@ function SwipeToReply<T>({
   // The arrows are built on the first swipe, not for every row on screen.
   const [armed, setArmed] = useState(false);
 
+  // Read through a ref, so the gesture is built once per row. It used to be
+  // rebuilt whenever the line's message object changed (a reaction, an edit,
+  // a list refresh in a busy group), and a swipe in progress while it was
+  // swapped simply did nothing (Requests 5a70689a).
+  const target = useRef({ onReply, payload });
+  target.current = { onReply, payload };
   const fire = useCallback(() => {
     haptic.select();
-    onReply(payload);
-  }, [onReply, payload]);
+    target.current.onReply(target.current.payload);
+  }, []);
 
   const pan = useMemo(
     () =>
       Gesture.Pan()
         .enabled(enabled)
-        .activeOffsetX(Platform.OS === "ios" ? -14 : [-14, 14])
-        .failOffsetY([-15, 15])
+        .maxPointers(1)
+        .activeOffsetX(Platform.OS === "ios" ? -12 : [-12, 12])
+        .failOffsetY([-18, 18])
         .onStart(() => {
           runOnJS(setArmed)(true);
         })
         .onUpdate((e) => {
           x.value = Math.min(Math.max(e.translationX, -MAX), MAX);
         })
-        .onEnd((_event, success) => {
-          if (success && Math.abs(x.value) >= THRESHOLD) runOnJS(fire)();
+        .onEnd((e, success) => {
+          // A quick flick counts too, not only a slow drag past the line.
+          const flick = Math.abs(e.velocityX) > FLICK_SPEED && Math.sign(e.velocityX) === Math.sign(x.value) && Math.abs(x.value) >= FLICK_MIN;
+          if (success && (Math.abs(x.value) >= THRESHOLD || flick)) runOnJS(fire)();
         })
         .onFinalize(() => {
           x.value = withSpring(0, { damping: 20, stiffness: 200 });

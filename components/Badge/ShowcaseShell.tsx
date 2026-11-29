@@ -148,6 +148,8 @@ const CLOSE_BUTTON_DELAY_MS = 2000;
  * ignored), not a request to close it.
  */
 const TAP_GRACE_MS = 700;
+/** How long a world scene's stand-in stays after the scene is told to open. */
+const WORLD_STAND_IN_MS = 180;
 /** Still opening after this long: drop the sticker and show the flat art and details. */
 const ENTER_TIMEOUT_MS = 9000;
 
@@ -341,7 +343,10 @@ export default function ShowcaseShell({
     measureOnScreen(anchor, H).then(async (from) => {
       if (!mounted.current || closing.current) return;
       if (cinematic) {
-        if (metallic && from && !intro) setStandIn(from);
+        // Every 3D theme, not only metal: on Hazy, Osaka and the other world
+        // themes the page used to sit dimmed and empty until the stage booted,
+        // so people tapped again and again (Requests d2f728cd).
+        if (from && !intro) setStandIn(from);
         let fromArt: string | null = null;
         try {
           const previous = intro?.fromArt;
@@ -377,7 +382,13 @@ export default function ShowcaseShell({
     metalStarted.current = true;
     setStickerOn(true);
     stageRef.current?.open(metalOpening.from, metalOpening.fromArt, !!intro);
-  }, [cinematic, stickerReady, metalOpening, intro, glFailed]);
+    // Metal says when its first frame is up ("started"); a world scene does
+    // not, so its stand-in steps aside once the scene has had a moment to draw.
+    if (!metallic) {
+      const id = setTimeout(() => { if (mounted.current) setStandIn(null); }, WORLD_STAND_IN_MS);
+      return () => clearTimeout(id);
+    }
+  }, [cinematic, stickerReady, metalOpening, intro, glFailed, metallic]);
 
   useEffect(() => {
     if (!cinematic || !glFailed || !hero || closing.current) return;
@@ -568,6 +579,10 @@ export default function ShowcaseShell({
   // A tap on the empty stage or the backdrop closes, except straight after
   // the tap that opened it.
   const tapAway = useCallback(() => {
+    // Still opening: the badge is on its way. A second tap used to close it
+    // before it ever showed, so it took five or six taps to see a badge
+    // (Requests d2f728cd). The X and the back gesture still close it.
+    if (phaseRef.current === "enter") return;
     if (phaseRef.current !== "exit" && Date.now() - openedAt.current < TAP_GRACE_MS) return;
     requestClose();
   }, [requestClose]);
@@ -703,7 +718,7 @@ export default function ShowcaseShell({
                 ref={stageRef} items={items} origin={originIndex} metallic={metallic} world={world} look={look} hero={hero} reducedMotion={reduceMotion}
                 onReady={(ok) => { if (closing.current) { if (!ok) finish(); return; } if (ok) setStickerReady(true); else { setGlFailed(true); setStickerOn(false); } }}
                 onStarted={() => { if (!closing.current) { setShown(true); setStandIn(null); } }}
-                onLanded={() => { if (!closing.current) setLanded(true); }}
+                onLanded={() => { if (!closing.current) { setStandIn(null); setLanded(true); } }}
                 onClosed={finish} onTap={() => goTo(index + 1)} onMiss={tapAway} onInteract={pause}
               />
             </View>

@@ -205,6 +205,12 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
       <Icon name="Pin" size={9} color={solidInk} />
       <Text style={[styles.chipText, { color: solidInk }]}>{t("profile.pinnedShort", "Pinned")}</Text>
     </View>
+  ) : (item as any).isRepost ? (
+    // Somebody else's post this person reposted, as on web's grid.
+    <View style={[styles.chip, { backgroundColor: solid }]}>
+      <Icon name="Repeat2" size={9} color={solidInk} />
+      <Text style={[styles.chipText, { color: solidInk }]}>{t("feedCard.reposted", "Reposted")}</Text>
+    </View>
   ) : null;
 
   const label = (isTranslated ? words : plainText(item.name || item.title || item.description)) || t("profile.post", "Post");

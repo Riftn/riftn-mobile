@@ -9,6 +9,7 @@ import { getNFT, type GetNFTsResponse, type GetNFTsResult } from '../../services
 import { useAuthState } from '../../context/AuthContext';
 import { useUser } from '../../context/AuthContext';
 import { getMyPosts } from '../../services/user.service';
+import { getUserReposts } from '../../services/repost.service';
 import ProfileEmptyState from './ProfileEmptyState';
 import ProfileGridTile, { gridTileKind } from './ProfileGridTile';
 import { useNavigation } from '@react-navigation/native';
@@ -31,6 +32,12 @@ import { toastError, toastSuccess } from '../../libs/toast';
 
 const PAGE_SIZE = 10;
 const tokenOf = (item: UnifiedFeedItem | undefined) => Number(item?.tokenId ?? item?.id);
+/** How many of a person's latest reposts join their All tab, as on web. */
+const REPOST_LIMIT = 50;
+const timeOf = (value: unknown) => {
+  const ms = new Date(String(value ?? '')).getTime();
+  return Number.isFinite(ms) ? ms : NaN;
+};
 
 // One recycle pool per tile kind: photo, video, text and song tiles draw different trees.
 const gridItemTypeOf = (item: any) => gridTileKind(item as UnifiedFeedItem);
@@ -149,7 +156,9 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
     const origin = noteProfileFeedOpen(feedSource, tokenId);
     // A live stream, or a post with nothing the reel can draw, opens its own
     // page: the reel would show a black slide that looks like a dead tap.
-    if (!origin || !isReelSlide(item as any)) {
+    // A repost is somebody else's post: it opens on its own page, not inside
+    // this creator's reel.
+    if (!origin || !isReelSlide(item as any) || (item as any).isRepost) {
       navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
       return;
     }
@@ -268,6 +277,26 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
     </>
   ) : listHeader;
 
+  // Reposts join the All tab the way they do on web (Requests df517431): the
+  // latest 50, each placed by when it was reposted, wearing a Repost chip.
+  // Each page of the person's own posts takes the reposts that fall between
+  // its oldest post and the page before it; the last page takes the rest.
+  const repostFloors = useRef(new Map<number, number>());
+  const repostsPlaced = useRef(new Set<number>());
+  const loadReposts = useCallback(async (): Promise<UnifiedFeedItem[]> => {
+    if (!address) return [];
+    try {
+      return await queryClient.fetchQuery({
+        queryKey: ['profile-reposts', address.toLowerCase()],
+        queryFn: async () => (await getUserReposts({ address, page: 1, limit: REPOST_LIMIT })).result as UnifiedFeedItem[],
+        staleTime: 60 * 1000,
+      });
+    } catch {
+      // A private account, or a blip: the person's own posts still show.
+      return [];
+    }
+  }, [address, queryClient]);
+
   const fetchPage = useCallback(
     async (page: number, limit: number): Promise<GetNFTsResponse> => {
       if (!address) return { result: [] };
@@ -276,11 +305,39 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         (sortOrder ?? 'desc') === 'desc' &&
         !search && !category && !range && !postType &&
         !isPPV && !hasBounty && !isLocked;
+      const withReposts = async (own: GetNFTsResponse): Promise<GetNFTsResponse> => {
+        if (!isDefaultView) return own;
+        if (page === 0) {
+          repostFloors.current.clear();
+          repostsPlaced.current.clear();
+        }
+        const rows = (own.result || []) as unknown as UnifiedFeedItem[];
+        const hasMore = typeof own.hasMore === 'boolean' ? own.hasMore : rows.length >= limit;
+        const times = rows.map((row) => timeOf(row.createdAt)).filter(Number.isFinite);
+        const floor = hasMore && times.length ? Math.min(...times) : -Infinity;
+        const ceiling = page === 0 ? Infinity : repostFloors.current.get(page - 1) ?? -Infinity;
+        repostFloors.current.set(page, floor);
+        if (ceiling === -Infinity) return { ...own, hasMore };
+        const ownIds = new Set(rows.map(tokenOf));
+        const reposts = (await loadReposts()).filter((item) => {
+          const id = tokenOf(item);
+          const at = timeOf((item as any).repostedAt ?? item.createdAt);
+          if (!Number.isFinite(id) || ownIds.has(id) || repostsPlaced.current.has(id)) return false;
+          return Number.isFinite(at) ? at > floor && at <= ceiling : !hasMore;
+        });
+        if (!reposts.length) return { ...own, hasMore };
+        reposts.forEach((item) => repostsPlaced.current.add(tokenOf(item)));
+        const merged = [...rows, ...reposts.map((item) => ({ ...item, isRepost: true }))];
+        const sortTime = (row: any) => timeOf(row.isRepost ? row.repostedAt ?? row.createdAt : row.createdAt);
+        // A saved custom order keeps the person's own posts where they put them.
+        if (!hasCustomOrder) merged.sort((a, b) => (sortTime(b) || 0) - (sortTime(a) || 0));
+        return { ...own, result: merged as unknown as GetNFTsResult[], hasMore };
+      };
       // The public feed correctly withholds future posts. On the creator's
       // own unfiltered profile use the authenticated list, which includes
       // scheduled posts so a successful schedule never appears to vanish.
       if (isOwnProfile && isDefaultView) {
-        return getMyPosts({ page, unit: limit });
+        return withReposts(await getMyPosts({ page, unit: limit }));
       }
       const res = await getUnifiedFeed({
         minter: address,
@@ -302,9 +359,9 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         page: page + 1, // /feed uses 1-indexed pages
         limit,
       });
-      return { result: res.result as unknown as GetNFTsResult[] };
+      return withReposts({ result: res.result as unknown as GetNFTsResult[] });
     },
-    [address, sortBy, sortOrder, search, category, range, postType, isPPV, hasBounty, isLocked, isOwnProfile],
+    [address, sortBy, sortOrder, search, category, range, postType, isPPV, hasBounty, isLocked, isOwnProfile, hasCustomOrder, loadReposts],
   );
 
   // Stable identity: InfiniteFeed's own renderItem useCallback lists this in
@@ -322,6 +379,12 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   const renderListItem = useCallback(
     ({ item, isVisible, isAutoplayActive }: InfiniteFeedRenderItemInfo) => (
       <View className="px-2">
+        {(item as any).isRepost ? (
+          <View className="flex-row items-center gap-1.5 px-2 pt-2 pb-1">
+            <Icon name="Repeat2" size={14} color="#9CA3AF" />
+            <Text className="text-xs text-theme-neutrals-400">{t("feedCard.reposted", "Reposted")}</Text>
+          </View>
+        ) : null}
         <FeedCard
           item={item as UnifiedFeedItem}
           isVisible={isVisible}
@@ -330,7 +393,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         />
       </View>
     ),
-    [onBeforeNavigate],
+    [onBeforeNavigate, t],
   );
 
   return (
