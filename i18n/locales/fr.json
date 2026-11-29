@@ -178,7 +178,7 @@
     "moreActions": "Options de la story",
     "remixing": "Remix de la story de {{name}}",
     "watchOriginal": "Voir la story originale", "hiddenCount": "Masqués ({{count}})", "showHidden": "Afficher les masqués ({{count}})", "mentionedYou": "Vous a mentionné dans son moment",
-    "shareToMoment": "Partager en Moment",
+    "shareToMoment": "Partager en Moment", "openPostBy": "Ouvrir la publication de {{name}}", "fillPost": "Afficher la publication en plein écran", "shrinkPost": "Afficher la publication en carte",
     "goToPost": "Voir la publication",
     "fromYourPost": "De ta publication", "fromAPost": "D'une publication",
     "showPostDetails": "Afficher les détails de la publication",

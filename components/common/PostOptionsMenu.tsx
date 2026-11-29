@@ -843,6 +843,20 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
 
         {/* Options list */}
         <View className="pb-6">
+          {/* First row: any public post can go on a Moment straight from its card; the server refuses private accounts' posts. */}
+          {numericTokenId != null && !Number.isNaN(numericTokenId) && canShareToMoment(post) && (
+            <OptionRow
+              icon="moment-add"
+              label={t("stories.shareToMoment", "Share to Moment")}
+              onPress={() => openSubModal(() => {
+                onClose();
+                const open = () => openPostMoment(numericTokenId);
+                if (requireAuth) requireAuth(open);
+                else open();
+              })}
+            />
+          )}
+
           {chatOverlay ? (
             <OptionSwitchRow
               icon="MessageSquare"
@@ -924,20 +938,6 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                 if (togglePinMutation.isPending) return;
                 togglePinMutation.mutate({ tokenId: numericTokenId, post });
               }}
-            />
-          )}
-
-          {/* Any public post can go on a Moment; the server refuses private accounts' posts. */}
-          {numericTokenId != null && !Number.isNaN(numericTokenId) && canShareToMoment(post) && (
-            <OptionRow
-              icon="moment-add"
-              label={t("stories.shareToMoment", "Share to Moment")}
-              onPress={() => openSubModal(() => {
-                onClose();
-                const open = () => openPostMoment(numericTokenId);
-                if (requireAuth) requireAuth(open);
-                else open();
-              })}
             />
           )}
 
