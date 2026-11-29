@@ -141,6 +141,36 @@ function resolveSessionResource(response: Response, endpoint: string): string | 
   }
 }
 
+/**
+ * Ask for the broadcast's Opus audio in stereo, at full rate.
+ *
+ * WebRTC decodes Opus as MONO unless the SDP says `stereo=1`, whatever the
+ * broadcaster sends. Desktop lives publish stereo at 256k (music, game sound),
+ * so every phone on WebRTC heard them folded down to one channel. Set on the
+ * offer (what this side wants to receive) and on the answer (what it reads
+ * back); a mono broadcast is unaffected.
+ */
+export function withStereoOpus(sdp: string): string {
+  const pts = new Set<string>();
+  for (const line of sdp.split(/\r?\n/)) {
+    const m = /^a=rtpmap:(\d+) opus\/48000/i.exec(line);
+    if (m) pts.add(m[1]);
+  }
+  if (!pts.size) return sdp;
+  const wanted = ['stereo=1', 'sprop-stereo=1', 'maxplaybackrate=48000'];
+  return sdp
+    .split(/(\r?\n)/)
+    .map((line) => {
+      const m = /^a=fmtp:(\d+) (.*)$/.exec(line);
+      if (!m || !pts.has(m[1])) return line;
+      const params = m[2].split(';').map((p) => p.trim()).filter(Boolean);
+      const keys = new Set(params.map((p) => p.split('=')[0]));
+      for (const w of wanted) if (!keys.has(w.split('=')[0])) params.push(w);
+      return `a=fmtp:${m[1]} ${params.join(';')}`;
+    })
+    .join('');
+}
+
 export async function subscribeToWhep({
   endpoint,
   signal,
@@ -215,7 +245,7 @@ export async function subscribeToWhep({
 
     const offer = await pc.createOffer({});
     checkOpen();
-    await pc.setLocalDescription(offer);
+    await pc.setLocalDescription({ type: offer.type, sdp: withStereoOpus(offer.sdp ?? '') });
     await waitForIceGathering(pc, signal);
     checkOpen();
 
@@ -237,7 +267,7 @@ export async function subscribeToWhep({
     checkOpen();
     if (!answer.trim()) throw new Error('empty answer');
 
-    await pc.setRemoteDescription({ type: 'answer', sdp: answer });
+    await pc.setRemoteDescription({ type: 'answer', sdp: withStereoOpus(answer) });
     checkOpen();
 
     const framesDecoded = async (): Promise<number | null> => {
