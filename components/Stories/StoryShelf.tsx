@@ -254,14 +254,16 @@ function usePillColors() {
 const PILL_H = 52;
 const FACE_SIZE = 36;
 const FACE_RADIUS = 12;
+const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
+const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
 
 function CreateTile({ onActivityOptions }: { onActivityOptions: () => void }) {
-  const { ink } = usePillColors();
+  const { ink, ring } = usePillColors();
   return (
     <StoryCreateTile height={PILL_H} onActivityOptions={onActivityOptions}>
-      <PillFace>
-        <Icon name="Plus" size={16} color={ink} strokeWidth={2} />
-      </PillFace>
+      <View style={[styles.createKey, { borderColor: ring }]}>
+        <Icon name="Plus" size={24} color={ink} strokeWidth={2} />
+      </View>
     </StoryCreateTile>
   );
 }
@@ -470,19 +472,20 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
 const styles = StyleSheet.create({
   restore: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, marginVertical: 6, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1 },
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
-  row: { flexGrow: 1, gap: 8, paddingVertical: 2, alignItems: "center" },
+  createKey: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
   pill: {
     flexGrow: 1,
     // Audience updates must not change the width of a pill during a swipe.
     flexBasis: 150,
     minWidth: 0,
     height: PILL_H,
-    borderRadius: 17,
+    borderRadius: PILL_RADIUS,
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    paddingLeft: 6,
+    gap: 6,
+    paddingLeft: FACE_INSET - 3.5 - 1,
     paddingRight: 12,
     overflow: "hidden",
   },
