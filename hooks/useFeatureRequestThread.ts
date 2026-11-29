@@ -25,7 +25,7 @@ import { contentTypeForExtension, fileExtension, uploadLocalFileToBucket } from 
 import { isPositiveReaction, type PostReaction } from "../libs/reactions";
 import type { Comment } from "../services/nft.service";
 import type { MediaAttachment } from "../components/Comments/CommentMediaPreview";
-import { patchFeatureRow } from "./useFeatureRequests";
+import { fileBoardRequest, patchFeatureRow } from "./useFeatureRequests";
 import { pingFeatureComments, watchFeatureComments } from "../libs/feature-comment-live";
 
 const log = createLogger("useFeatureRequestThread");
@@ -353,6 +353,10 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
           if (!hasAiConsent() && !(await ensureAiConsent())) return;
           const headers = await dehubAuthHeaders(wallet);
           if (!headers["x-dehub-token"]) return;
+          if (await fileBoardRequest(row.id)) {
+            void changed();
+            return;
+          }
           const { error } = await supabase.functions.invoke("feature-request-assistant", {
             body: { commentId: row.id },
             headers,
