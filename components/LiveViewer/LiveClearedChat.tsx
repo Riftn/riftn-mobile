@@ -1,15 +1,16 @@
 /**
  * The chat for a cleared (expanded) live screen, like YouTube's: a round chat
- * button above the rotate button opens the room as a column, down the right
- * in landscape and along the bottom in portrait. "Say something" brings the
- * full screen back with its message box.
+ * button in the bottom corner (the rotate button sits in the top one) opens
+ * the room as a column, down the right in landscape and along the bottom in
+ * portrait. "Say something" brings the full screen back with its message box.
  */
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import LiveViewerChat, { type ChatActivity } from "./LiveViewerChat";
+import { ROTATE_ARM_MS } from "./LiveRotateButton";
 
 export default function LiveClearedChat({
   activities,
@@ -25,6 +26,8 @@ export default function LiveClearedChat({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
+  // Same spot as the like button: a tap right after clearing was meant for it.
+  const shownAt = useRef(Date.now());
   const right = Math.max(insets.right, 12) + 4;
   const bottom = Math.max(insets.bottom, 12) + 4;
   return (
@@ -51,9 +54,12 @@ export default function LiveClearedChat({
         accessibilityRole="button"
         accessibilityState={{ selected: open }}
         accessibilityLabel={open ? t("liveViewer.hideChat") : t("liveViewer.showChat")}
-        onPress={() => setOpen((v) => !v)}
+        onPress={() => {
+          if (Date.now() - shownAt.current < ROTATE_ARM_MS) return;
+          setOpen((v) => !v);
+        }}
         hitSlop={10}
-        style={[styles.button, open && styles.buttonOn, { right, bottom: bottom + 52 }]}
+        style={[styles.button, open && styles.buttonOn, { right, bottom }]}
       >
         <Icon name="MessageSquare" size={18} color="#fff" />
       </Pressable>

@@ -23,19 +23,29 @@ import {
 } from '../libs/whep-memory';
 
 /**
- * A session that negotiates but never delivers is the worst case: no error to
- * catch and nothing on screen. Give it this long to show a real picture, then
- * hand over to HLS. A connected session does not count: some broadcasts
- * connect fine and never send a frame, which used to leave the viewer on a
- * spinner for good.
+ * Each stage of the start has its own clock, like the web viewer. One clock
+ * from the very start (3.5 s) ran through the offer's own wait and the POST:
+ * on 4G the session was often given up on just as it connected, the stream
+ * was remembered as "silent" for half an hour, and every reopen went to HLS,
+ * which an iPhone plays far less reliably. That was "it took 4 tries to open
+ * a live" on the iPhone app.
+ *
+ * - Answer: offer built and the server's answer back.
+ * - Connect: once answered, a media route is up in well under a second where
+ *   one exists (CONNECT_TIMEOUT_MS below).
+ * - Picture: connected, the first frame waits on the broadcaster's next
+ *   keyframe. A desktop screen share that sits still sends them slowly, so it
+ *   gets a few seconds. A session that connects and never sends a frame still
+ *   moves to HLS after this.
  */
-const START_TIMEOUT_MS = 3500;
+const ANSWER_TIMEOUT_MS = 6000;
+const PICTURE_TIMEOUT_MS = 4500;
 
 /**
  * How long the connection itself gets once the server has answered. On a
  * network that carries WebRTC it is up in about half a second. One still not
- * up after this is a network that drops the media, and waiting out the rest
- * of the start timeout only keeps the viewer on a spinner.
+ * up after this is a network that drops the media, and waiting longer only
+ * keeps the viewer on a spinner.
  */
 const CONNECT_TIMEOUT_MS = 2000;
 
@@ -84,6 +94,9 @@ interface Result {
   /** Report the picture size the WebRTC surface rendered. */
   onPicture: (size: { width: number; height: number }) => void;
 }
+
+/** Streams that connected and showed no picture once already in this app session. */
+const noPictureBefore = new Set<string>();
 
 export function useWhepStream({ enabled, focused = true, stream, muted = false, paused = false }: Options): Result {
   const pausedRef = useRef(paused);
@@ -178,6 +191,7 @@ export function useWhepStream({ enabled, focused = true, stream, muted = false, 
             if (state === 'playing') {
               connected = true;
               clearTimeout(connectTimer);
+              if (session) waitForPicture();
             }
             if (state === 'failed') giveUp('connection lost');
             // ICE can sit in "disconnected" for half a minute before it calls
@@ -190,9 +204,12 @@ export function useWhepStream({ enabled, focused = true, stream, muted = false, 
           return;
         }
         session = opened;
+        // Answered: the answer clock is done, the connect or picture one starts.
+        clearTimeout(timer);
         setResult({ attempt, media: opened.stream });
         watchForFreeze(opened);
-        if (!connected) {
+        if (connected) waitForPicture();
+        else {
           connectTimer = setTimeout(() => {
             if (cancelled || connected || pictured) return;
             // The server answered and the media never arrived: this network
@@ -243,13 +260,27 @@ export function useWhepStream({ enabled, focused = true, stream, muted = false, 
       }, WHEP_FROZEN_CHECK_MS);
     };
 
-    timer = setTimeout(() => {
-      // No picture by now: the negotiation never finished or the media leg
-      // never arrived. Remember it so the next open goes straight to HLS.
+    // Connected: the first frame waits on the broadcaster's next keyframe.
+    // A stream that connects and still shows nothing twice in one app session
+    // is remembered, so the next open goes straight to HLS. Once is often a
+    // slow keyframe, and HLS is the weaker route on an iPhone.
+    const waitForPicture = () => {
       if (cancelled || pictured) return;
-      rememberWhepSilent(playbackId);
-      giveUp('no picture');
-    }, START_TIMEOUT_MS);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (cancelled || pictured) return;
+        if (noPictureBefore.has(playbackId ?? '')) rememberWhepSilent(playbackId);
+        else if (playbackId) noPictureBefore.add(playbackId);
+        giveUp('no picture');
+      }, PICTURE_TIMEOUT_MS);
+    };
+
+    // Building the offer and getting the server's answer. Past this the ingest
+    // is not reachable from here right now; nothing is remembered.
+    timer = setTimeout(() => {
+      if (cancelled || pictured || session) return;
+      giveUp('no answer');
+    }, ANSWER_TIMEOUT_MS);
 
     void start();
 
