@@ -157,6 +157,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void) {
           streamId: item.id,
           isLive: true,
           ...(item.tokenId != null ? { tokenId: item.tokenId } : {}),
+          ...(item.cover ? { poster: item.cover } : {}),
         });
       }
     },

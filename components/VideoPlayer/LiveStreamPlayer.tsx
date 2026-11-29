@@ -63,7 +63,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { createViewCountUpdater, seedViewerStats } from "../../libs/viewers.util";
 import { likeLiveStream } from "../../services/live.service";
-import { getAvatarUrl, shareProfile } from "../../libs/misc";
+import { buildCdnPath, getAvatarUrl, shareProfile } from "../../libs/misc";
 import { withLiveShareRef } from "../../libs/shareRef";
 import LiveViewerHeader from "../LiveViewer/LiveViewerHeader";
 import type { TranslateToggle } from "../ui/TranslateButton";
@@ -76,16 +76,16 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
+import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
-import { hlsUrlFor, isBigEvent } from "../../libs/live-ingest";
+import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
 import { isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
 import LiveWebRtcView from "../LiveViewer/LiveWebRtcView";
 import { LiveTimeshiftBar, LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift";
 import { behindForRatio, behindFromOffset, snapFor, type LiveControl, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
-import { DeHubLoader } from "../DeHubLoader";
 import { extractReplayUrl } from "../../libs/live-replay";
 import PostOptionsMenu from "../common/PostOptionsMenu";
 import { canShareToMoment } from "../Stories/post-moment";
@@ -143,6 +143,8 @@ type LiveStreamPlayerProps = {
   description?: string;
   minter?: string;
   createdAt?: string | number | Date;
+  /** The tapped card's picture, shown dimmed while the live connects. */
+  poster?: string;
 };
 
 // Resolved from the stream, not hardcoded: a broadcast may be on Livepeer or
@@ -177,6 +179,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     description: descProp,
     minter: minterProp,
     createdAt: createdAtProp,
+    poster: posterProp,
   } = props;
   const [restoredFromMini] = useState(() => {
     const mini = getLiveMini();
@@ -2353,6 +2356,16 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [lineMenu, postTokenId, t]);
 
 
+  // The picture behind the loader while the live connects: the card the
+  // viewer tapped, else the stream's own cover, else the provider's latest
+  // frame for a running broadcast.
+  const loadingPoster = useMemo(() => {
+    if (posterProp) return posterProp;
+    const raw: string | undefined = (streamEntity as any)?.thumbnail || (streamEntity as any)?.thumbnailUrl;
+    if (raw) return raw.startsWith("http") ? raw : buildCdnPath(raw) ?? null;
+    return streamEntity ? liveThumbnailFor(streamEntity as any) : null;
+  }, [posterProp, streamEntity]);
+
   // Determine status overlay type
   const overlayStatus = useMemo(() => {
     // No answer yet, or every read so far failed: still connecting, never Offline.
@@ -2365,6 +2378,15 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (isOfflineEffective) return offlineConfirmed ? ("offline" as const) : ("loading" as const);
     return null;
   }, [streamEntity, isPausedEffective, isLiveEffective, isEndedEffective, isPlayingReplay, isScheduledEffective, isOfflineEffective, offlineConfirmed]);
+
+  // The poster branch below draws its own loader; the status card's would sit
+  // on top of it as a second one.
+  const posterShowsLoader =
+    overlayStatus === "loading" &&
+    !whepLive.stream &&
+    !whepLive.suspended &&
+    !(whepLive.pending && !isPausedEffective) &&
+    !((isLiveEffective || isEndedEffective) && effectiveVideoUrl);
 
   return (
     <View className="flex-1 dark-surface bg-black"
@@ -2382,9 +2404,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         ) : whepLive.pending && !isPausedEffective ? (
           /* The shared HLS player is loading while WebRTC tries. Only the
              winning transport plays, so the picture cannot start over. */
-          <View className="flex-1 dark-surface bg-black items-center justify-center" pointerEvents="none">
-            <DeHubLoader size={40} />
-          </View>
+          <LiveLoadingPoster uri={loadingPoster} />
         ) : whepLive.suspended ? null : (isLiveEffective || isEndedEffective) && effectiveVideoUrl ? (
           <VideoArea
             isTranscoding={false}
@@ -2423,6 +2443,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             pictureFit={coverPortrait ? "cover" : "contain"}
             onVideoSize={onVideoSize}
           />
+        ) : overlayStatus === "loading" ? (
+          <LiveLoadingPoster uri={loadingPoster} />
         ) : (
           <View className="flex-1 dark-surface bg-black" />
         )}
@@ -2724,7 +2746,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
         {/* Status overlays: paused/ended/scheduled/offline/loading */}
         <LiveViewerStatusOverlay
-          status={overlayStatus}
+          status={posterShowsLoader ? null : overlayStatus}
           graceCountdown={graceCountdown}
           scheduledForDate={scheduledForDate}
           endedAtDate={endedAtDate}
