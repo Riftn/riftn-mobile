@@ -3,7 +3,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
 import React, { useCallback, useMemo, useRef } from "react";
 import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions, Linking } from "react-native";
-import { readAccountCategory, readContactEmail } from "../../libs/account-type";
+import { readContactEmail } from "../../libs/account-type";
 import Animated from "react-native-reanimated";
 import { openBadgeShowcase } from "../../libs/badgeShowcase";
 import SmartImage from "../common/SmartImage";
@@ -26,6 +26,7 @@ import StreamerBadge from "../Live/StreamerBadge";
 import BadgePatronChip from "../common/BadgePatronChip";
 import EarlySupporterChip from "../common/EarlySupporterChip";
 import { BadgeMuseumPanel } from "../Profile/BadgeMuseum";
+import { CategoryBadge, NameMilestoneMedals } from "../Profile/ProfileNameBadges";
 import { useMilestones } from "../../hooks/useMilestones";
 import { useTranslation as useI18n } from "react-i18next";
 import { formatCount } from "../../libs/format-count";
@@ -397,6 +398,11 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               </Pressable>
             )}
             <StreamerBadge address={address} canSelect={isOwnProfile} fontSize={24} lineHeight={30} />
+            {/* Colourful badges: the creator/business category (it used to be
+                a grey line of text under the bio), then the rarest museum
+                medals while the Badge Museum is switched on. */}
+            <CategoryBadge customs={customs} />
+            {showBadgeChips && <NameMilestoneMedals address={address || username} />}
           </View>
 
           {/* Wraps, so a long handle plus the .eth / follows-you / patron
@@ -446,10 +452,6 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           {/* The song under the bio: tap to play; may start by itself for visitors. */}
           <ProfileSongRow customs={customs} isOwn={!!isOwnProfile} />
 
-          {/* Creator or Business category, Instagram style. */}
-          {!!readAccountCategory(customs) && (
-            <Text className="mt-2 text-sm text-zinc-400">{t(`accountType.cat.${readAccountCategory(customs)}`)}</Text>
-          )}
           <ProfileFieldsList fields={profileFields} />
           {localTime ? (
             <Text className="mt-1 text-sm text-zinc-400">

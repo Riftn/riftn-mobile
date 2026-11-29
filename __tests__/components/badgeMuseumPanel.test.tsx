@@ -13,8 +13,10 @@ jest.mock('react-native', () => {
       View: 'Animated.View',
       Value: jest.fn().mockImplementation(value),
       timing: () => ({ start: () => {} }),
+      loop: () => ({ start: () => {}, stop: () => {} }),
+      sequence: () => ({}),
     },
-    Easing: { bezier: () => () => 0 },
+    Easing: { bezier: () => () => 0, inOut: () => () => 0, quad: () => 0 },
     useWindowDimensions: () => ({ width: 390, height: 844 }),
     StyleSheet: {
       create: (styles: unknown) => styles,
@@ -31,7 +33,7 @@ jest.mock('../../components/ui/GlassModal', () => 'GlassModal');
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('react-native-svg', () => ({
   __esModule: true,
-  default: 'Svg', Circle: 'Circle', Defs: 'Defs', RadialGradient: 'RadialGradient', Stop: 'Stop',
+  default: 'Svg', Circle: 'Circle', Defs: 'Defs', RadialGradient: 'RadialGradient', LinearGradient: 'LinearGradient', Path: 'Path', Stop: 'Stop',
 }));
 jest.mock('../../libs/api.client', () => ({ apiClient: { get: jest.fn() } }));
 

@@ -56,6 +56,7 @@ import ImageViewerModal from "../common/ImageViewerModal";
 import BadgePatronChip from "../common/BadgePatronChip";
 import EarlySupporterChip from "../common/EarlySupporterChip";
 import { BadgeMuseumPanel } from "./BadgeMuseum";
+import { CategoryBadge, NameMilestoneMedals } from "./ProfileNameBadges";
 import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
@@ -72,7 +73,6 @@ import type { Community } from "../../types/community";
 import { PinnedCommunityWash } from "../Communities/PinnedCommunityStage";
 import ProfileFieldsList from "./ProfileFieldsList";
 import { localTimeLine, useProfileLocalTime } from "../../hooks/useProfileLocalTime";
-import { readAccountCategory } from "../../libs/account-type";
 
 // Minimal header buttons: no glass slab, just a 1px outline, and a 44pt box so
 // losing the padded pill does not shrink the tap target.
@@ -485,6 +485,11 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               </Pressable>
             )}
             <StreamerBadge address={address} canSelect fontSize={24} lineHeight={30} />
+            {/* Colourful badges: the creator/business category (it used to be
+                a grey line of text under the bio), then the rarest museum
+                medals while the Badge Museum is switched on. */}
+            <CategoryBadge customs={user?.customs as Record<string, unknown> | undefined} />
+            {showBadgeChips && <NameMilestoneMedals address={address} />}
           </View>
 
           {/* Username + wallet address */}
@@ -559,10 +564,6 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           {/* The song under the bio: tap to play. */}
           <ProfileSongRow customs={user?.customs as Record<string, unknown> | undefined} isOwn />
 
-          {/* Creator or Business category, Instagram style. */}
-          {!!readAccountCategory(user?.customs as Record<string, unknown> | undefined) && (
-            <Text className="mt-2 text-sm text-zinc-400">{t(`accountType.cat.${readAccountCategory(user?.customs as Record<string, unknown> | undefined)}`)}</Text>
-          )}
           <ProfileFieldsList fields={(user as any)?.profileFields} />
           {localTime ? (
             <Text className="mt-1 text-sm text-zinc-400">

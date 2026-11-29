@@ -17,19 +17,22 @@
  * - `BadgeMuseumSheet` is the museum: the podium, then every other badge as a
  *   medal; locked ones are outlines with a progress ring.
  *
- * Medals take the theme's one accent (white on System, ink on System Light).
- * Greys are written as hsla() so the System Light pass leaves them alone.
+ * Every badge has its own colour (libs/badgeColours, Requests 9659bb18):
+ * earned ones are glossy rosettes with a soft glow, locked ones an outline
+ * with a progress ring and bar in that colour. Colours are written as hsla()
+ * so the System Light pass leaves them alone.
  */
 import React, { FC, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import GlassModal from "../ui/GlassModal";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import { earnedByRarity, useMilestones, type Milestone } from "../../hooks/useMilestones";
 import { formatCount } from "../../libs/format-count";
+import { faceStops, glyphOn, hsla as rgbHsla, milestoneColour, mixRgb, rosettePath } from "../../libs/badgeColours";
 
 /** One glyph per step, so each medal reads apart from its neighbours. */
 const ICONS: Record<string, IconName> = {
@@ -100,7 +103,7 @@ interface MedalInk {
 }
 
 /** The theme's one accent as medal metal: white on System, ink on light. */
-function useMedalInk(): MedalInk {
+export function useMedalInk(): MedalInk {
   const { accent, isLight, theme } = useAppTheme();
   return useMemo(() => {
     if (isLight) {
@@ -146,75 +149,127 @@ function useRise(index: number | undefined) {
   };
 }
 
-export const Medal: FC<{ m: Milestone; size: number; ring?: boolean; index?: number; ink: MedalInk }> = ({ m, size, ring, index, ink }) => {
+/** The glow behind an earned medal breathes slowly (the museum's podium). */
+function useBreathe(on: boolean | undefined) {
+  const v = useRef(new Animated.Value(on ? 0 : 1)).current;
+  useEffect(() => {
+    if (!on) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [on, v]);
+  return on
+    ? {
+        opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }),
+        transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.06] }) }],
+      }
+    : null;
+}
+
+/**
+ * A medal in the badge's own colour. Earned: a glossy rosette with a soft
+ * glow. Locked: an outline with a progress ring in that colour.
+ */
+export const Medal: FC<{ m: Milestone; size: number; ring?: boolean; index?: number; ink: MedalInk; breathe?: boolean }> = ({
+  m,
+  size,
+  ring,
+  index,
+  ink,
+  breathe,
+}) => {
   const rise = useRise(index);
+  const glowMotion = useBreathe(m.earned && breathe);
+  const { isLight } = useAppTheme();
   const id = `bm-${m.id}-${size}`;
   const r = size / 2 - 1.5;
   const c = 2 * Math.PI * r;
   const pct = progressPct(m);
   const glyph = Math.round(size * 0.42);
+  const colour = milestoneColour(m.id);
+  const [hi, mid, lo] = faceStops(colour);
+  const lock = rgbHsla(isLight ? mixRgb(colour, BLACK, 0.22) : mixRgb(colour, WHITE, 0.28));
+  const glow = Math.round(size * 1.5);
   return (
-    <Animated.View
-      style={[
-        { width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center" },
-        m.earned
-          ? { shadowColor: hsla(ink.metal), shadowOpacity: 0.55, shadowRadius: size / 6, shadowOffset: { width: 0, height: 0 } }
-          : null,
-        rise,
-      ]}
-    >
-      <Svg width={size} height={size} style={{ position: "absolute" }}>
-        {m.earned ? (
-          <>
+    <Animated.View style={[{ width: size, height: size, alignItems: "center", justifyContent: "center" }, rise]}>
+      {m.earned ? (
+        <>
+          {/* The soft light behind it, in its colour. */}
+          <Animated.View
+            pointerEvents="none"
+            style={[{ position: "absolute", width: glow, height: glow, left: (size - glow) / 2, top: (size - glow) / 2 }, glowMotion]}
+          >
+            <Svg width={glow} height={glow}>
+              <Defs>
+                <RadialGradient id={`${id}g`} cx="50%" cy="50%" r="50%">
+                  <Stop offset="0.3" stopColor={rgbHsla(colour)} stopOpacity={isLight ? 0.32 : 0.5} />
+                  <Stop offset="1" stopColor={rgbHsla(colour)} stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Circle cx={glow / 2} cy={glow / 2} r={glow / 2} fill={`url(#${id}g)`} />
+            </Svg>
+          </Animated.View>
+          <Svg width={size} height={size} style={{ position: "absolute" }}>
             <Defs>
-              <RadialGradient id={id} cx="35%" cy="28%" r="80%">
-                <Stop offset="0" stopColor={hsla(mix(ink.metal, WHITE, 0.45))} />
-                <Stop offset="0.46" stopColor={hsla(ink.metal)} />
-                <Stop offset="1" stopColor={hsla(mix(ink.metal, BLACK, 0.38))} />
+              <RadialGradient id={`${id}f`} cx="35%" cy="28%" r="80%">
+                <Stop offset="0" stopColor={hi} />
+                <Stop offset="0.48" stopColor={mid} />
+                <Stop offset="1" stopColor={lo} />
               </RadialGradient>
+              <LinearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="hsla(0, 0%, 100%, 1)" stopOpacity={0.38} />
+                <Stop offset="0.5" stopColor="hsla(0, 0%, 100%, 1)" stopOpacity={0} />
+              </LinearGradient>
             </Defs>
-            <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${id})`} />
-            <Circle cx={size / 2} cy={size / 2} r={size * 0.38} fill="none" stroke="hsla(0, 0%, 100%, 0.42)" strokeWidth={1.5} />
-          </>
-        ) : (
-          <>
-            <Circle cx={size / 2} cy={size / 2} r={size / 2 - 0.75} fill={ink.empty} stroke={ink.line} strokeWidth={1.5} />
-            {ring ? (
-              <>
-                <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ink.line} strokeWidth={2.5} />
-                {pct > 0 ? (
-                  <Circle
-                    cx={size / 2}
-                    cy={size / 2}
-                    r={r}
-                    fill="none"
-                    stroke={hsla(ink.metal)}
-                    strokeWidth={2.5}
-                    strokeLinecap="round"
-                    strokeDasharray={`${c} ${c}`}
-                    strokeDashoffset={c * (1 - pct / 100)}
-                    transform={`rotate(-90 ${size / 2} ${size / 2})`}
-                  />
-                ) : null}
-              </>
-            ) : null}
-          </>
-        )}
-      </Svg>
+            <Path d={rosettePath(size)} fill={`url(#${id}f)`} />
+            <Path d={rosettePath(size)} fill={`url(#${id}s)`} />
+            <Circle cx={size / 2} cy={size / 2} r={size * 0.35} fill="none" stroke="hsla(0, 0%, 100%, 0.5)" strokeWidth={1.25} />
+          </Svg>
+        </>
+      ) : (
+        <Svg width={size} height={size} style={{ position: "absolute" }}>
+          <Circle cx={size / 2} cy={size / 2} r={size / 2 - 0.75} fill={ink.empty} stroke={ink.line} strokeWidth={1.5} />
+          {ring ? (
+            <>
+              <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ink.line} strokeWidth={2.5} />
+              {pct > 0 ? (
+                <Circle
+                  cx={size / 2}
+                  cy={size / 2}
+                  r={r}
+                  fill="none"
+                  stroke={rgbHsla(colour)}
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeDasharray={`${c} ${c}`}
+                  strokeDashoffset={c * (1 - pct / 100)}
+                  transform={`rotate(-90 ${size / 2} ${size / 2})`}
+                />
+              ) : null}
+            </>
+          ) : null}
+        </Svg>
+      )}
       {/* Its own view, so the glyph stacks above the absolutely placed face. */}
-      <View>
-        <Icon name={iconFor(m.id)} size={glyph} color={m.earned ? ink.on : ink.dim} />
+      <View style={{ opacity: m.earned ? 1 : 0.85 }}>
+        <Icon name={iconFor(m.id)} size={glyph} color={m.earned ? glyphOn(colour) : lock} />
       </View>
     </Animated.View>
   );
 };
 
 /** The three rarest earned medals, the rarest raised in the middle. */
-export const MedalPodium: FC<{ medals: Milestone[]; sizes: [number, number]; labels?: boolean; stagger?: boolean }> = ({
+export const MedalPodium: FC<{ medals: Milestone[]; sizes: [number, number]; labels?: boolean; stagger?: boolean; breathe?: boolean }> = ({
   medals,
   sizes,
   labels,
   stagger,
+  breathe,
 }) => {
   const { t } = useTranslation();
   const ink = useMedalInk();
@@ -230,7 +285,7 @@ export const MedalPodium: FC<{ medals: Milestone[]; sizes: [number, number]; lab
         const size = place === 1 ? sizes[1] : sizes[0];
         return (
           <View key={m.id} style={{ alignItems: "center", gap: labels ? 8 : 4 }}>
-            <Medal m={m} size={size} ink={ink} index={stagger ? place : undefined} />
+            <Medal m={m} size={size} ink={ink} index={stagger ? place : undefined} breathe={breathe} />
             {labels ? (
               <Text className="text-white" numberOfLines={2} style={{ maxWidth: 96, fontSize: 12, lineHeight: 15, fontWeight: "600", textAlign: "center" }}>
                 {nameFor(t, m)}
@@ -299,7 +354,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
         <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 16 }}>
           {podium.length ? (
             <View style={{ paddingTop: 8 }}>
-              <MedalPodium medals={podium} sizes={[64, 80]} labels stagger />
+              <MedalPodium medals={podium} sizes={[64, 80]} labels stagger breathe />
             </View>
           ) : null}
           {wall.length ? (
@@ -324,9 +379,15 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
                     {nameFor(t, m)}
                   </Text>
                   {!m.earned ? (
-                    <Text className="text-white/45" style={{ marginTop: -4, fontSize: 10, fontVariant: ["tabular-nums"], textAlign: "center" }}>
-                      {t("badgeMuseum.progress", { value: formatCount(m.value), goal: formatCount(m.goal) })}
-                    </Text>
+                    <>
+                      {/* How far along, as a bar in the badge's colour. */}
+                      <View style={{ width: 52, height: 4, borderRadius: 2, overflow: "hidden", backgroundColor: isLight ? "hsla(240, 8%, 5%, 0.1)" : "hsla(0, 0%, 100%, 0.1)" }}>
+                        <View style={{ width: `${progressPct(m)}%`, height: 4, borderRadius: 2, backgroundColor: rgbHsla(milestoneColour(m.id)) }} />
+                      </View>
+                      <Text className="text-white/45" style={{ marginTop: -2, fontSize: 10, fontVariant: ["tabular-nums"], textAlign: "center" }}>
+                        {t("badgeMuseum.progress", { value: formatCount(m.value), goal: formatCount(m.goal) })}
+                      </Text>
+                    </>
                   ) : null}
                 </View>
               ))}
