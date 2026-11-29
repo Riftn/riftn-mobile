@@ -80,6 +80,14 @@ import { TipAmountChip } from "./TipWall";
 import { subscribePostTipped, commentTipKey } from "../../libs/tip-events";
 
 import { formatCount } from '../../libs/format-count';
+import { getUserLanguage } from '../../services/translation.service';
+import { baseLanguage } from '../../libs/read-languages';
+
+/** A comment's language is known and is not the reader's: offer Translate under it. */
+function isOtherLanguage(lang: string | null | undefined, readerLang: string): boolean {
+  if (!lang || ['auto', 'und', 'unknown'].includes(lang)) return false;
+  return baseLanguage(lang) !== baseLanguage(readerLang);
+}
 const ICON_MUTED = "#6F7174";
 const ICON_ACTIVE = "#F9FBFF";
 
@@ -340,7 +348,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   const timeAgo = formatCommentTime(comment.createdAt, t);
 
   const translationTexts = useMemo(() => ({ content: comment.content || '' }), [comment.content]);
-  const { isTranslated, translatedTexts, isLoading: translating, handleTranslate, handleShowOriginal, shouldShow: showTranslate, sourceLang: translationSourceLang } =
+  const { isTranslated, translatedTexts, isLoading: translating, handleTranslate, handleShowOriginal, shouldShow: showTranslate, sourceLang: translationSourceLang, textLang: commentLang } =
     useTranslation(translationTexts, (comment as any).detectedLanguage, true, true);
 
   const displayContent = isTranslated ? (translatedTexts.content || comment.content) : comment.content;
@@ -837,6 +845,9 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
               onTranslate={handleTranslate}
               onShowOriginal={handleShowOriginal}
               statusOnly
+              // A comment or reply in another language offers Translate under it.
+              offer={!isOwnComment && !isPending && isOtherLanguage(commentLang, getUserLanguage())}
+              textLang={commentLang}
             />
           )}
 

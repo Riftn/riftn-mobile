@@ -24,6 +24,8 @@ export type ChatMenuProps = {
   onToggleTranslateOut?: () => void;
   /** Whether "Send in their language" is on for this chat. */
   translateOut?: boolean;
+  /** Your own photo behind this chat. */
+  onBackground?: () => void;
   /** Toggle free access for the peer (creator only). */
   onToggleFreeAccess?: () => void;
   /** Report the person in this chat (App Review 1.2). */
@@ -64,6 +66,7 @@ const ChatMenu: React.FC<ChatMenuProps> = ({
   encrypted,
   onToggleTranslateOut,
   translateOut,
+  onBackground,
   onToggleFreeAccess,
   peerHasFreeAccess,
   isCreator,
@@ -122,6 +125,18 @@ const ChatMenu: React.FC<ChatMenuProps> = ({
                     ? t('dm.translateOutOff', { defaultValue: 'Send as I type' })
                     : t('dm.translateOut', { defaultValue: 'Send in their language' })}
                   onPress={() => { onClose(); onToggleTranslateOut(); }}
+                />
+                <View className="h-[1px]" style={{ backgroundColor: colors.border }} />
+              </>
+            )}
+
+            {onBackground && (
+              <>
+                <MenuRow
+                  foreground={colors.foreground}
+                  icon="Image"
+                  label={t('chatBackground.menu', { defaultValue: 'Background' })}
+                  onPress={() => { onClose(); onBackground(); }}
                 />
                 <View className="h-[1px]" style={{ backgroundColor: colors.border }} />
               </>

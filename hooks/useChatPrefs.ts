@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getChatPrefs, setChatPref, type ChatPref } from "../services/dm/dm.api";
+import { getChatPrefs, setChatPref, type ChatBackground, type ChatPref } from "../services/dm/dm.api";
 import { toastError } from "../libs/toast";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { setEncryptedChats } from "../libs/dm-e2ee/encrypt-choice";
@@ -14,6 +14,8 @@ type Patch = {
   translateOut?: boolean;
   /** ISO time, 'forever', or null to unmute. */
   mutedUntil?: string | null;
+  /** Your own photo behind the chat; null goes back to the theme. */
+  background?: ChatBackground | null;
 };
 
 const FOREVER = "2999-12-31T00:00:00.000Z";
@@ -60,6 +62,7 @@ export function useChatPrefs(enabled = true) {
       ...(patch.listed !== undefined ? { listedAt: patch.listed ? now : null } : {}),
       ...(patch.encrypted !== undefined ? { encryptedAt: patch.encrypted ? now : null } : {}),
       ...(patch.translateOut !== undefined ? { translateOutAt: patch.translateOut ? now : null } : {}),
+      ...(patch.background !== undefined ? { background: patch.background } : {}),
       ...(patch.mutedUntil !== undefined ? { mutedUntil: patch.mutedUntil === "forever" ? FOREVER : patch.mutedUntil } : {}),
     };
     const after = [...before.filter((p) => p.conversationId !== id), next];

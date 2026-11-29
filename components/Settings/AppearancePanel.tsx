@@ -16,6 +16,7 @@ import { View, Text, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Slider from '@react-native-community/slider';
 import LanguageSelectModal from './LanguageSelectModal';
+import ReadLanguagesRows from './ReadLanguagesRows';
 import { SettingsAnchor, SettingsScrollView } from './SettingsAnchor';
 import {
   SectionLabel,
@@ -246,6 +247,9 @@ const AppearancePanel: React.FC = () => {
             setLanguageModalVisible(true);
           }}
         />
+        <SettingsAnchor id="read-languages">
+          <ReadLanguagesRows />
+        </SettingsAnchor>
       </SettingsSection>
 
       {/* Web's Layout rows: which feed a launch opens on, and a way back

@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { guessTextLanguage, isReadLanguage, subscribeReadLanguages } from './read-languages';
 import i18n from 'i18next';
 import { translateText, getUserLanguage } from '../services/translation.service';
 import { parseMomentReply } from './moment-reply';
@@ -19,10 +20,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  */
 export type DmTranslation =
   | { status: 'loading' }
-  | { status: 'shown'; text: string }
-  | { status: 'hidden'; text: string };
+  | { status: 'shown'; text: string; lang?: string }
+  | { status: 'hidden'; text: string; lang?: string };
 
 const entries = new Map<string, DmTranslation>();
+const knownLang = (lang?: string | null): lang is string => !!lang && !['auto', 'und', 'unknown'].includes(lang);
 // Messages auto-translate has already looked at, so it asks once per message.
 const autoTried = new Set<string>();
 const listeners = new Map<string, Set<() => void>>();
@@ -78,8 +80,8 @@ export function primeDmPair(id: string, other: string): void {
 export async function toggleDmTranslation(id: string, content?: string | null): Promise<void> {
   const current = entries.get(id);
   if (current?.status === 'loading') return;
-  if (current?.status === 'shown') return set(id, { status: 'hidden', text: current.text });
-  if (current?.status === 'hidden') return set(id, { status: 'shown', text: current.text });
+  if (current?.status === 'shown') return set(id, { ...current, status: 'hidden' });
+  if (current?.status === 'hidden') return set(id, { ...current, status: 'shown' });
 
   const text = dmTranslatableText(content);
   if (!dmTranslationProse(text).trim()) return;
@@ -93,7 +95,7 @@ export async function toggleDmTranslation(id: string, content?: string | null): 
       else toastSuccess(i18n.t('copy.caac88c81c38', { defaultValue: 'Already in your language' }));
       return;
     }
-    set(id, { status: 'shown', text: result.translatedText });
+    set(id, { status: 'shown', text: result.translatedText, ...(knownLang(result.sourceLang) && { lang: result.sourceLang }) });
   } catch {
     set(id, undefined);
     toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Please try again.' }));
@@ -119,8 +121,8 @@ async function composeLanguage(): Promise<string> {
 export async function translateOwnDm(id: string, content?: string | null): Promise<void> {
   const current = entries.get(id);
   if (current?.status === 'loading') return;
-  if (current?.status === 'shown') return set(id, { status: 'hidden', text: current.text });
-  if (current?.status === 'hidden') return set(id, { status: 'shown', text: current.text });
+  if (current?.status === 'shown') return set(id, { ...current, status: 'hidden' });
+  if (current?.status === 'hidden') return set(id, { ...current, status: 'shown' });
 
   const text = dmTranslatableText(content);
   if (!dmTranslationProse(text).trim()) return;
@@ -174,6 +176,8 @@ export async function autoTranslateDm(id: string, content?: string | null): Prom
   if (!hasAiConsent()) return;
   const text = dmTranslatableText(content);
   if (!dmTranslationProse(text).trim()) return;
+  // "Languages I read": stays as written, Translate still works on demand.
+  if (isReadLanguage(guessTextLanguage(text))) return;
   // Over this hour's budget: leave it untried so it can translate later.
   if (!takeAutoTranslateSlot()) return;
   autoTried.add(id);
@@ -183,7 +187,9 @@ export async function autoTranslateDm(id: string, content?: string | null): Prom
     if (result.sameLanguage || !result.translatedText?.trim() || result.translatedText.trim() === text) return;
     // The reader may have pressed Translate meanwhile; their answer stands.
     if (entries.has(id)) return;
-    set(id, { status: 'shown', text: result.translatedText });
+    const lang = knownLang(result.sourceLang) ? result.sourceLang : undefined;
+    // A language on "Languages I read" is kept ready but not shown.
+    set(id, { status: isReadLanguage(lang) ? 'hidden' : 'shown', text: result.translatedText, ...(lang && { lang }) });
   } catch {
     // Quiet: the Translate option in the hold menu is still there.
   }
@@ -242,3 +248,11 @@ export function __resetDmTranslations() {
   entries.clear();
   listeners.clear();
 }
+
+// "Don't translate <language>" (or the settings list) took a language: chat
+// lines on screen in it go back to the original at once.
+subscribeReadLanguages(() => {
+  for (const [id, entry] of entries) {
+    if (entry.status === 'shown' && isReadLanguage(entry.lang)) set(id, { ...entry, status: 'hidden' });
+  }
+});

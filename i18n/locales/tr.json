@@ -1,4 +1,33 @@
 {
+  "readLanguages": {
+    "title": "Okuduğum diller",
+    "desc": "Bu dillerdeki gönderiler, yorumlar ve sohbetler yazıldığı gibi kalır. En fazla 5.",
+    "add": "Ekle",
+    "addTitle": "Okuduğun bir dil ekle",
+    "remove": "{{name}} dilini kaldır",
+    "full": "En fazla 5 dil seçebilirsin. Ayarlar > Dil bölümünden birini kaldır.",
+    "dontTranslate": "{{name}} çevirme",
+    "added": "{{name}} artık yazıldığı gibi kalacak. Ayarlar > Dil bölümünden değiştirebilirsin.",
+    "undo": "Geri al"
+  },
+  "chatBackground": {
+    "menu": "Arka plan",
+    "title": "Sohbet arka planı",
+    "onlyYou": "Sadece sen görürsün. Her sohbet kendi arka planını tutar.",
+    "pick": "Fotoğraf seç",
+    "change": "Fotoğrafı değiştir",
+    "save": "Kaydet",
+    "reset": "Temaya dön",
+    "hint": "Sığdırmak için yakınlaştır veya sürükle",
+    "zoom": "Yakınlaştır",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "wrongType": "JPG, PNG, WebP veya GIF fotoğraf seç",
+    "tooBig": "Bu fotoğraf 10 MB'tan büyük",
+    "saveFailed": "Arka plan kaydedilemedi, tekrar dene",
+    "sampleThem": "Güzel görünüyor!",
+    "sampleYou": "Teşekkürler 🙌"
+  },
   "comparison": {
     "title": "Riftn’i karşılaştır",
     "search": "Özellikleri ara",

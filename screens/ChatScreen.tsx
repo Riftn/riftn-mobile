@@ -81,6 +81,7 @@ import ChatHeaderMenuButton from "../components/Chat/ChatHeaderMenuButton";
 import AssistantDmButtons from "../components/DM/AssistantDmButtons";
 import { isAssistantAddress } from "../libs/assistant";
 import ChatMenu from "../components/Chat/ChatMenu";
+import { ChatBackgroundEditor, ChatBackgroundLayer } from "../components/DM/ChatBackground";
 import WhenOpened from "../components/ui/WhenOpened";
 import { translateDmAndAbove } from "../libs/dm-translation-store";
 import ConfirmBlockModal from "../components/common/ConfirmBlockModal";
@@ -368,6 +369,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   // Menu / block
   const [menuVisible, setMenuVisible] = useState(false);
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
   const [searchVisible, setSearchVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [confirmMode, setConfirmMode] = useState<"block" | "unblock">("block");
@@ -1010,6 +1012,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     if (openChatHasReactions && currentConvId) seeReactions(String(currentConvId));
   }, [openChatHasReactions, currentConvId, seeReactions]);
   const canToggleEncryption = !!currentConvId && /^[0-9a-f]{24}$/i.test(String(currentConvId));
+  // Your own photo behind this chat (only you see it).
+  const chatBackground = currentConvId ? chatPrefsById.get(String(currentConvId))?.background ?? null : null;
   const chatEncrypted = canToggleEncryption && !!chatPrefsById.get(String(currentConvId))?.encryptedAt;
   // "Send in their language": your lines go out translated into the language
   // they read Riftn in. Not offered while the chat is encrypted.
@@ -2555,6 +2559,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               encrypted={chatEncrypted}
               onToggleTranslateOut={canTranslateOut ? () => void onToggleTranslateOut() : undefined}
               translateOut={translateOutOn}
+              onBackground={currentConvId && address ? () => setBackgroundOpen(true) : undefined}
               onSearchChat={onSearchChat}
               onToggleFreeAccess={myDmStatus?.perMessageFee && myDmStatus.perMessageFee > 0 ? onToggleFreeAccess : undefined}
               peerHasFreeAccess={
@@ -2570,6 +2575,18 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 messageId: currentConvId ? `conversation ${currentConvId}` : undefined,
               }) : undefined}
             />
+        )}
+      </WhenOpened>
+
+      <WhenOpened open={backgroundOpen}>
+        {() => (
+          <ChatBackgroundEditor
+            visible={backgroundOpen}
+            onClose={() => setBackgroundOpen(false)}
+            current={chatBackground}
+            walletAddress={address}
+            onSave={(background) => (currentConvId ? updateChatPref(String(currentConvId), { background }) : undefined)}
+          />
         )}
       </WhenOpened>
 
@@ -2609,6 +2626,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         )}
 
         <View className="flex-1">
+          <ChatBackgroundLayer background={chatBackground} />
           {/* New chat intro — shown before first message */}
           {/* A brand-new chat has no message list yet, so nothing on the
               screen took a tap away from the composer: the keyboard stayed

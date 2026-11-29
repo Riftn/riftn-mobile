@@ -67,6 +67,8 @@ import LoadErrorState from "../components/ui/LoadErrorState";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useChatPrefs } from "../hooks/useChatPrefs";
 import { roomChatId } from "../services/dm/dm.api";
+import { ChatBackgroundEditor, ChatBackgroundLayer } from "../components/DM/ChatBackground";
+import WhenOpened from "../components/ui/WhenOpened";
 import CommunityDescription from "../components/Communities/CommunityDescription";
 import { TopHolders } from "../components/Communities/TopHolders";
 import { formatHolderAmount, holderGateMessage, holderGateOf, isDehubToken, runHolderCheck } from "../libs/holder-gate";
@@ -105,6 +107,7 @@ const CommunityDetailScreen: React.FC = () => {
   const { isBootLoading } = useAuthState();
   // A community's chat joins the Messages list only when the member adds it.
   const { byId: chatPrefs, update: updateChatPref } = useChatPrefs(!!walletAddress);
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
 
   const [community, setCommunity] = useState<Community | null>(null);
   const [members, setMembers] = useState<CommunityMember[]>([]);
@@ -749,6 +752,13 @@ const CommunityDetailScreen: React.FC = () => {
               </TouchableOpacity>
             );
           })()}
+          {isMember && !!walletAddress && (
+            // Your own photo behind this chat; only you see it.
+            <TouchableOpacity style={styles.secondaryBtn} testID="community-chat-background" onPress={() => setBackgroundOpen(true)}>
+              <Icon name="Image" size={16} color="#fff" />
+              <Text style={styles.secondaryBtnText}>{t("chatBackground.menu", { defaultValue: "Background" })}</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity style={styles.secondaryBtn} onPress={() => setShareOpen(true)}>
             <Icon name="Share2" size={16} color="#fff" />
             <Text style={styles.secondaryBtnText}>{t("communities.share")}</Text>
@@ -850,14 +860,17 @@ const CommunityDetailScreen: React.FC = () => {
       ) : tab === "chat" ? (
         <View className="flex-1">
           {TabBar}
-          <CommunityChatPanel
-            community={community}
-            membership={membership}
-            isMember={isMember}
-            onJoin={handleJoinLeave}
-            joining={actionLoading}
-            jumpTo={chatJump}
-          />
+          <View className="flex-1">
+            <ChatBackgroundLayer background={chatPrefs.get(roomChatId(community.id))?.background} />
+            <CommunityChatPanel
+              community={community}
+              membership={membership}
+              isMember={isMember}
+              onJoin={handleJoinLeave}
+              joining={actionLoading}
+              jumpTo={chatJump}
+            />
+          </View>
         </View>
       ) : tab === "events" ? (
         <CommunityEventsTab
@@ -1037,6 +1050,17 @@ const CommunityDetailScreen: React.FC = () => {
         />
       ) : null}
       <DeHubRefreshMark refreshing={refreshing} />
+      <WhenOpened open={backgroundOpen}>
+        {() => (
+        <ChatBackgroundEditor
+          visible={backgroundOpen}
+          onClose={() => setBackgroundOpen(false)}
+          current={chatPrefs.get(roomChatId(community.id))?.background}
+          walletAddress={walletAddress}
+          onSave={(background) => updateChatPref(roomChatId(community.id), { background })}
+        />
+        )}
+      </WhenOpened>
       <CommunityShareMenu open={shareOpen} onClose={() => setShareOpen(false)} community={community} wallet={walletAddress} canInvite={abilities.can('add_members')} isMember={isMember} />
     </View>
   );

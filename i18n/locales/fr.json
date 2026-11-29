@@ -1,4 +1,33 @@
 {
+  "readLanguages": {
+    "title": "Langues que je lis",
+    "desc": "Les publications, commentaires et discussions dans ces langues restent tels quels. Jusqu'à 5.",
+    "add": "Ajouter",
+    "addTitle": "Ajouter une langue que vous lisez",
+    "remove": "Retirer {{name}}",
+    "full": "Vous pouvez choisir jusqu'à 5 langues. Retirez-en une dans Paramètres > Langue.",
+    "dontTranslate": "Ne pas traduire : {{name}}",
+    "added": "{{name}} reste tel quel désormais. Modifiez-le dans Paramètres > Langue.",
+    "undo": "Annuler"
+  },
+  "chatBackground": {
+    "menu": "Fond",
+    "title": "Fond de la discussion",
+    "onlyYou": "Vous seul le voyez. Chaque discussion garde le sien.",
+    "pick": "Choisir une photo",
+    "change": "Changer de photo",
+    "save": "Enregistrer",
+    "reset": "Revenir au thème",
+    "hint": "Pincez ou faites glisser pour ajuster",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "wrongType": "Choisissez une photo JPG, PNG, WebP ou GIF",
+    "tooBig": "Cette photo dépasse 10 Mo",
+    "saveFailed": "Impossible d'enregistrer le fond, réessayez",
+    "sampleThem": "Ça rend bien !",
+    "sampleYou": "Merci 🙌"
+  },
   "comparison": {
     "title": "Comparer Riftn",
     "search": "Fonctionnalités de recherche",

@@ -1,4 +1,33 @@
 {
+  "readLanguages": {
+    "title": "Talen die ik lees",
+    "desc": "Berichten, reacties en chats in deze talen blijven zoals ze geschreven zijn. Maximaal 5.",
+    "add": "Toevoegen",
+    "addTitle": "Voeg een taal toe die je leest",
+    "remove": "{{name}} verwijderen",
+    "full": "Je kunt maximaal 5 talen kiezen. Verwijder er een in Instellingen > Taal.",
+    "dontTranslate": "{{name}} niet vertalen",
+    "added": "{{name}} blijft nu zoals het geschreven is. Wijzig dit in Instellingen > Taal.",
+    "undo": "Ongedaan maken"
+  },
+  "chatBackground": {
+    "menu": "Achtergrond",
+    "title": "Chatachtergrond",
+    "onlyYou": "Alleen jij ziet hem. Elke chat houdt zijn eigen.",
+    "pick": "Kies een foto",
+    "change": "Foto wijzigen",
+    "save": "Opslaan",
+    "reset": "Terug naar thema",
+    "hint": "Knijp of sleep om te passen",
+    "zoom": "Zoom",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "wrongType": "Kies een JPG-, PNG-, WebP- of GIF-foto",
+    "tooBig": "Die foto is groter dan 10 MB",
+    "saveFailed": "Achtergrond niet opgeslagen, probeer het opnieuw",
+    "sampleThem": "Ziet er goed uit!",
+    "sampleYou": "Bedankt 🙌"
+  },
   "comparison": {
     "title": "Vergelijk Riftn",
     "search": "Zoek functies",
