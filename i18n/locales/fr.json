@@ -3587,7 +3587,7 @@
     "pairCodeExpired": "Ce code a expiré. Demandez-en un nouveau à la télévision.",
     "signedInOnTv": "Connecté sur votre téléviseur",
     "pairRefused": "Refusé",
-    "pairIntro": "Ouvrez Riftn sur votre téléviseur et tapez le code qu'il affiche ici.",
+    "pairIntro": "Ouvrez riftn.com/tv dans le navigateur de votre TV, ou l'app Riftn TV, et saisissez ici le code affiché.",
     "pairNotFound": "Aucune télévision n'attend ce code. Il a peut-être expiré — demandez-en un nouveau au téléviseur.",
     "wantsToSignIn": "veut se connecter en tant que vous",
     "pairWarning": "N'approuvez ceci que s'il s'agit d'une télévision que vous regardez en ce moment. Approuver les signes de quiconque détient ce code sur votre compte. Il pourra regarder, aimer et suivre — il ne peut pas dépenser, et vous pouvez le déconnecter à tout moment des sessions actives.",
@@ -3615,7 +3615,13 @@
     "typeHere": "Écrivez ici...",
     "send": "Envoyer",
     "signInToChat": "Connectez-vous au chat",
-    "sentAmount": "Envoyé {{amount}} tokens"
+    "sentAmount": "Envoyé {{amount}} tokens",
+    "filterAll": "Tous",
+    "filterYourChannels": "Vos chaînes",
+    "filterMovies": "Films",
+    "filterSports": "Sports",
+    "starChannel": "Ajouter {{name}} à Vos chaînes",
+    "unstarChannel": "Retirer {{name}} de Vos chaînes"
   },
   "cinema": {
     "title": "Cinéma",

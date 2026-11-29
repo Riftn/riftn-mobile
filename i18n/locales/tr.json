@@ -4433,7 +4433,7 @@
     "pairCodeExpired": "Bu kodun süresi doldu. Televizyondan yenisini isteyin.",
     "signedInOnTv": "TV'nizde oturum açıldı",
     "pairRefused": "reddedildi",
-    "pairIntro": "Televizyonunuzda Riftn'ı açın ve gösterdiği kodu buraya yazın.",
+    "pairIntro": "TV'nin tarayıcısında riftn.com/tv adresini ya da Riftn TV uygulamasını aç ve gösterdiği kodu buraya yaz.",
     "pairNotFound": "O kodu bekleyen bir televizyon yok. Süresi dolmuş olabilir - TV'den yeni bir tane isteyin.",
     "wantsToSignIn": "siz olarak oturum açmak istiyor",
     "pairWarning": "Bunu yalnızca şu anda bir televizyon izliyorsanız onaylayın. Onaylamak, bu kodu elinde tutan kişiyi hesabınıza giriş yapmış sayar. İzleyebilir, beğenebilir ve takip edebilir — harcama yapamaz ve Aktif oturumlardan istediğiniz zaman çıkış yapabilirsiniz.",
@@ -4461,7 +4461,13 @@
     "typeHere": "Buraya yazın...",
     "send": "Gönder",
     "signInToChat": "Sohbet etmek için giriş yapın",
-    "sentAmount": "{{amount}} token gönderildi"
+    "sentAmount": "{{amount}} token gönderildi",
+    "filterAll": "Tümü",
+    "filterYourChannels": "Kanallarım",
+    "filterMovies": "Filmler",
+    "filterSports": "Spor",
+    "starChannel": "{{name}} kanalını Kanallarım'a ekle",
+    "unstarChannel": "{{name}} kanalını Kanallarım'dan çıkar"
   },
   "cinema": {
     "title": "Sinema",
