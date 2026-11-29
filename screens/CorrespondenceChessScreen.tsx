@@ -20,6 +20,7 @@ import ScreenHeader from '../components/ScreenHeader';
 import { KitButton, PageEmpty, PageSection } from '../components/page/PageKit';
 import ChessBoardNative, { type BoardMove } from '../components/games/ChessBoardNative';
 import CustomSwitch from '../components/ui/CustomSwitch';
+import { useAppTheme } from '../context/ThemeContext';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { useAuth } from '../context/AuthContext';
 import { toastError, toastSuccess } from '../libs/toast';
@@ -55,6 +56,7 @@ function timeLeft(deadline: string | null, now: number): string {
 
 function PlayerChip({ player, active, clock }: { player: GamePlayer | null; active?: boolean; clock?: string }) {
   const name = nameOf(player);
+  const { colors } = useAppTheme();
   return (
     <View style={[styles.chip, active && styles.chipActive]}>
       {player?.address === COMPUTER ? (
@@ -62,7 +64,7 @@ function PlayerChip({ player, active, clock }: { player: GamePlayer | null; acti
       ) : (
         <Avatar uri={player?.avatarImageUrl} size={30} name={name.replace('@', '')} />
       )}
-      <Text style={styles.chipName} numberOfLines={1}>{name || '…'}</Text>
+      <Text style={[styles.chipName, { color: colors.foreground }]} numberOfLines={1}>{name || '…'}</Text>
       {clock ? <Text style={[styles.clock, { color: active ? 'hsla(0, 0%, 100%, 1)' : MUTED }]}>{clock}</Text> : null}
     </View>
   );
@@ -94,10 +96,11 @@ function ChoicePanel({
 }) {
   const { t } = useTranslation();
   const pick = selected != null ? choices[selected] : null;
+  const { colors } = useAppTheme();
   return (
     <PageSection>
       <View style={styles.pickHead}>
-        <Icon name="Target" size={15} color="hsla(0, 0%, 100%, 1)" />
+        <Icon name="Target" size={15} color={colors.foreground} />
         <Text className="text-theme-neutrals-100" style={styles.status}>{t('games.chess.pickTitle')}</Text>
       </View>
       <View style={styles.pickGrid}>
@@ -129,6 +132,7 @@ function ChoicePanel({
 /** After a pick: was it the best, what every option was worth, the engine's line. */
 function PickReveal({ pick, title }: { pick: ChessPickReveal; title: string }) {
   const { t } = useTranslation();
+  const { colors } = useAppTheme();
   return (
     <PageSection>
       <Text style={styles.sub}>{title}</Text>
@@ -143,10 +147,10 @@ function PickReveal({ pick, title }: { pick: ChessPickReveal; title: string }) {
       <View style={{ gap: 2, marginTop: 6 }}>
         {pick.options.map((o, i) => (
           <View key={o.san} style={[styles.revealRow, o.picked && { backgroundColor: 'hsla(0, 0%, 100%, 0.1)' }]}>
-            <Text style={[styles.moveText, { width: 56, color: 'hsla(0, 0%, 100%, 1)', fontWeight: '700' }]}>{o.san}</Text>
-            <Text style={[styles.moveText, { width: 48, color: i === 0 ? 'hsla(158, 64%, 52%, 1)' : SOFT }]}>{o.eval}</Text>
+            <Text style={[styles.moveText, { width: 56, color: colors.foreground, fontWeight: '700' }]}>{o.san}</Text>
+            <Text style={[styles.moveText, { width: 48, color: i === 0 ? 'hsla(158, 64%, 42%, 1)' : colors.foreground }]}>{o.eval}</Text>
             <Text style={[styles.moveText, { flex: 1, color: MUTED }]} numberOfLines={1}>{o.line.slice(1).join(' ')}</Text>
-            {o.picked ? <Icon name="Check" size={14} color="hsla(0, 0%, 100%, 1)" /> : null}
+            {o.picked ? <Icon name="Check" size={14} color={colors.foreground} /> : null}
           </View>
         ))}
       </View>
@@ -163,6 +167,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
   const [chosen, setChosen] = useState<number | null>(null);
+  const { colors } = useAppTheme();
   const key = useMemo(() => ['corr-chess', id, wallet], [id, wallet]);
   const { data, error, refetch } = useQuery({
     queryKey: key,
@@ -338,8 +343,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
           {pairs.map(([n, w, b]) => (
             <View key={n} style={styles.moveRow}>
               <Text style={[styles.moveText, { width: 36, color: MUTED }]}>{n}.</Text>
-              <Text style={[styles.moveText, { flex: 1 }]}>{w}</Text>
-              <Text style={[styles.moveText, { flex: 1 }]}>{b ?? ''}</Text>
+              <Text style={[styles.moveText, { flex: 1, color: colors.foreground }]}>{w}</Text>
+              <Text style={[styles.moveText, { flex: 1, color: colors.foreground }]}>{b ?? ''}</Text>
             </View>
           ))}
         </PageSection>
