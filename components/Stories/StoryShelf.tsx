@@ -204,7 +204,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       bounces={false}
       overScrollMode="never"
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
+      contentContainerStyle={[styles.row, single && styles.singleRow]}
       style={styles.wrap}
     >
       {(storiesEnabled || holding) && me ? <CreateTile onActivityOptions={openBarMenu} /> : null}
@@ -474,6 +474,7 @@ const styles = StyleSheet.create({
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
   createKey: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
+  singleRow: { width: "100%" },
   pill: {
     flexGrow: 1,
     // Audience updates must not change the width of a pill during a swipe.
@@ -485,8 +486,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingLeft: FACE_INSET - 3.5 - 1,
-    paddingRight: 12,
+    paddingHorizontal: FACE_INSET - 3.5 - 1,
     overflow: "hidden",
   },
   pillSingle: { flex: 1, minWidth: 0 },
