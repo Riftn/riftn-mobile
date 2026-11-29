@@ -25,7 +25,6 @@ import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { toastError, toastSuccess, toastWarning } from "../libs/toast";
 import { createLogger } from "../libs/logger";
 import { dehubAuthHeaders } from "../services/ai.service";
-import { apiClient } from "../libs/api.client";
 import { collectAppDeviceInfo } from "../libs/deviceInfo";
 import { useOptionalThemeName } from "../context/ThemeContext";
 import i18n from "../i18n";
@@ -578,6 +577,8 @@ const ASSISTANT_MENTION_RE = /(^|[^a-zA-Z0-9_])@assistant(?![a-zA-Z0-9_])/i;
  * normal answer.
  */
 export async function fileBoardRequest(commentId: string): Promise<boolean> {
+  // Loaded on use: the API client pulls in app config this hook's tests stub out.
+  const { apiClient } = await import("../libs/api.client");
   const res = await apiClient
     .fetch<{ handled?: boolean }>("/assistant-requests/board-mention", {
       method: "POST",
