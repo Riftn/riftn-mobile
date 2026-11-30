@@ -136,10 +136,12 @@ export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
   if (skin.material === 'glass') {
     const base = mix([3, 11, 17], accent, .08);
     const fill = mix([4, 24, 28], accent, .18);
+    // Cards are thin dark glass so the pool light behind them reads through.
+    const pane = mix([1, 25, 30], accent, .06);
     const page = `#${base.map(c => c.toString(16).padStart(2, '0')).join('')}`;
     return {
       ...skin, page,
-      card: { ...skin.card, backgroundColor: rgba(fill, .38) },
+      card: { ...skin.card, backgroundColor: rgba(pane, .42) },
       strip: { ...skin.strip, backgroundColor: rgba(fill, .46) },
       barFill: { ...skin.barFill, backgroundColor: rgba(fill, .46) },
       centre: { ...skin.centre, backgroundColor: rgba(mix(fill, WHITE, .1), .5) },
