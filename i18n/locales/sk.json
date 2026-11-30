@@ -8929,6 +8929,12 @@
     "loadFailed": "Podujatia sa nepodarilo načítať"
   },
   "stats": {
+    "agents": {
+      "title": "Agenti MCP",
+      "total": "Celkom",
+      "totalHint": "zatiaľ vyrobené",
+      "activeHint": "aktívny"
+    },
     "money": {
       "chartDaily": "Príjmy a náklady denne",
       "chartMonthly": "Príjmy a náklady denne, priemerná mesačná hodnota",

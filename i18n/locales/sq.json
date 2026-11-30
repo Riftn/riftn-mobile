@@ -8849,6 +8849,12 @@
     "loadFailed": "Ngjarjet nuk u ngarkuan dot"
   },
   "stats": {
+    "agents": {
+      "title": "Agjentë MCP",
+      "total": "Totali",
+      "totalHint": "e bërë deri tani",
+      "activeHint": "aktiv"
+    },
     "money": {
       "chartDaily": "Të ardhurat dhe kostot në ditë",
       "chartMonthly": "Të ardhurat dhe kostot në ditë, mesatarja mujore",

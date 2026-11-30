@@ -7168,6 +7168,12 @@
     "loadFailed": "تعذّر تحميل الفعاليات"
   },
   "stats": {
+    "agents": {
+      "title": "وكلاء MCP",
+      "total": "الإجمالي",
+      "totalHint": "تم إنجازه حتى الآن",
+      "activeHint": "نشط"
+    },
     "chart": {
       "daily": "الزوار يوميًا",
       "dailyHint": "زوار فريدون يوميًا",

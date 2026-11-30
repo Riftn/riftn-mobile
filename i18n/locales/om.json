@@ -8836,6 +8836,12 @@
     "loadFailed": "Taateewwan fe'uun hin dandaʼamne"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agents",
+      "total": "Waliigala",
+      "totalHint": "hanga ammaatti hojjetame",
+      "activeHint": "hojii irra jiru"
+    },
     "money": {
       "chartDaily": "Galii fi baasii guyyaatti",
       "chartMonthly": "Galii fi baasii guyyaatti, giddu-galeessa ji'aan",

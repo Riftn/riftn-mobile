@@ -8344,6 +8344,12 @@
     "addCoverPhoto": "कवर फोटो जोड़ा"
   },
   "stats": {
+    "agents": {
+      "title": "MCP एजेंटमन",
+      "total": "कुल",
+      "totalHint": "अब तक बनाल गेल",
+      "activeHint": "सक्रिय"
+    },
     "money": {
       "sourceUnavailable": "Erişim Yok",
       "coveredHint": "राजस्व द्वारा भुगतान किए गए लागतों का",

@@ -8919,6 +8919,12 @@
     "loadFailed": "Impossibile caricare gli eventi"
   },
   "stats": {
+    "agents": {
+      "title": "Agenti MCP",
+      "total": "Totale",
+      "totalHint": "realizzato finora",
+      "activeHint": "attivo"
+    },
     "money": {
       "chartDaily": "Ricavi e costi al giorno",
       "chartMonthly": "Ricavi e costi al giorno, media mensile",
