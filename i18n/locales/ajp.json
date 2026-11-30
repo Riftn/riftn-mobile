@@ -3008,6 +3008,7 @@
     "webOnlyHint": "خلّص هاد على riftn.com. بينفتح بـ Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "لانش باد",
     "nfts": "NFT",
     "fractions": "الأجزاء",
@@ -8823,6 +8824,12 @@
     "loadFailed": "ما قدرنا نحمّل الفعاليات"
   },
   "stats": {
+    "agents": {
+      "title": "وكلاء MCP",
+      "total": "المجموع",
+      "totalHint": "تم إنجازه لحد هسا",
+      "activeHint": "نشط"
+    },
     "money": {
       "costs": "التكاليف",
       "since": "منذ {{date}}",

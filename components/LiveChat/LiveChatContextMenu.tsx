@@ -49,6 +49,8 @@ interface LiveChatContextMenuProps {
   onLift?: (px: number) => void;
   /** Open the list of who reacted to this line. */
   onShowReactors?: (messageId: string) => void;
+  /** Public Chat: downvote someone else's line, or take it back. */
+  onDownvote?: (msg: LiveChatMessageData) => void;
 }
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
@@ -83,6 +85,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   translate,
   onLift,
   onShowReactors,
+  onDownvote,
 }) => {
   const { t } = useTranslation();
   const authorAddress = message?.senderAddress;
@@ -192,6 +195,15 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
     destructive: !isSenderBanned,
     secondary: true,
     onPress: () => run(() => (isSenderBanned ? onUnban : onBan)?.(message), 100),
+  });
+  if (!isMe && onDownvote && message.messageType !== "system") tiles.push({
+    key: "downvote",
+    icon: "ThumbsDown",
+    label: message.downvoted
+      ? t("publicChat.removeDownvote", { defaultValue: "Remove downvote" })
+      : t("publicChat.downvote", { defaultValue: "Downvote" }),
+    secondary: true,
+    onPress: () => { onClose(); onDownvote(message); },
   });
   if (canDelete && onDelete) tiles.push({ key: "delete", icon: "Trash2", label: t("common.delete"), destructive: true, secondary: true, onPress: () => run(() => onDelete(message), 100) });
   // Every viewer can report a message (App Review 1.2), not only moderators.

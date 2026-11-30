@@ -3034,6 +3034,7 @@
     "webOnlyHint": "Selesaikan ini di riftn.com. Halaman akan terbuka di Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "beranda, linimasa, postingan terbaru, untukmu, mengikuti, halaman depan",
@@ -8919,6 +8920,12 @@
     "loadFailed": "Tidak dapat memuat acara"
   },
   "stats": {
+    "agents": {
+      "title": "agen MCP",
+      "total": "Total",
+      "totalHint": "yang telah dibuat sejauh ini",
+      "activeHint": "aktif"
+    },
     "money": {
       "chartDaily": "Pendapatan dan biaya per hari",
       "chartMonthly": "Pendapatan dan biaya per hari, rata-rata bulanan",

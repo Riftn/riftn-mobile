@@ -3008,6 +3008,7 @@
     "webOnlyHint": "ทำให้เสร็จบน riftn.com มันจะเปิดใน Safari"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "ส่วนแบ่ง",
@@ -8823,6 +8824,12 @@
     "loadFailed": "โหลดกิจกรรมบ่สำเร็จ"
   },
   "stats": {
+    "agents": {
+      "title": "เอเจนต์ MCP",
+      "total": "ทั้งหมด",
+      "totalHint": "เฮ็ดมาแล้วจนฮอดตอนนี้",
+      "activeHint": "กำลังใช้งาน"
+    },
     "money": {
       "covered": "ครอบคลุมค่าใช้จ่าย",
       "coveredHint": "ค่าใช้จ่ายที่จ่ายโดยรายได้",

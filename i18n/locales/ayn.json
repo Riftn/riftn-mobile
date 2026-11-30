@@ -3008,6 +3008,7 @@
     "webOnlyHint": "كمّل هذا في riftn.com. بينفتح في Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "منصة الإطلاق",
     "nfts": "NFT",
     "fractions": "الأجزاء",
@@ -8823,6 +8824,12 @@
     "loadFailed": "ما قدرنا نحمّل الفعاليات"
   },
   "stats": {
+    "agents": {
+      "title": "وكلاء MCP",
+      "total": "الإجمالي",
+      "totalHint": "اللي اتسوّى لحد الحين",
+      "activeHint": "نشط"
+    },
     "money": {
       "net": "الصافي",
       "since": "منذ {{date}}",

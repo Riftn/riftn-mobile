@@ -3008,6 +3008,7 @@
     "webOnlyHint": "ଏହାକୁ riftn.com ରେ ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ। ଏହା Safari ରେ ଖୋଲିବ।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "ଲଞ୍ଚପ୍ୟାଡ",
     "nfts": "NFT",
     "fractions": "ଅଂଶ",
@@ -8823,6 +8824,12 @@
     "loadFailed": "କାର୍ଯ୍ୟକ୍ରମ ଲୋଡ୍ କରିହେଲା ନାହିଁ"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ଏଜେଣ୍ଟମାନେ",
+      "total": "ମୋଟ",
+      "totalHint": "ଏପର୍ଯ୍ୟନ୍ତ ତିଆରି ହୋଇଛି",
+      "activeHint": "ସକ୍ରିୟ"
+    },
     "money": {
       "definitionsSubtitle": "ପ୍ରତ୍ୟେକ ଧାଡ଼ି, ଏହା କେଉଁଠାରୁ ପଢ଼ାଯାଏ, ଏବଂ କ'ଣ ବାଦ୍ ଦିଆଯାଇଛି",
       "profitSharedHint": "ହୋଲ୍ଡର ଓ ଷ୍ଟେକରମାନଙ୍କୁ {{usd}} ଦିଆଗଲା · {{from}}–{{to}}",

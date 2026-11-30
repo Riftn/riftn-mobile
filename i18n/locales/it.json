@@ -3034,6 +3034,7 @@
     "webOnlyHint": "Completa l'operazione su riftn.com. Si apre in Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "home, feed, post recenti, per te, seguiti, prima pagina",
@@ -8919,6 +8920,12 @@
     "loadFailed": "Impossibile caricare gli eventi"
   },
   "stats": {
+    "agents": {
+      "title": "Agenti MCP",
+      "total": "Totale",
+      "totalHint": "realizzato finora",
+      "activeHint": "attivo"
+    },
     "money": {
       "chartDaily": "Ricavi e costi al giorno",
       "chartMonthly": "Ricavi e costi al giorno, media mensile",

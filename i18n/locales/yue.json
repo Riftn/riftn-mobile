@@ -3008,6 +3008,7 @@
     "webOnlyHint": "喺 riftn.com 完成。會喺 Safari 打開。"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "啟動板",
     "nfts": "NFT",
     "fractions": "碎片",
@@ -8843,6 +8844,12 @@
     "loadFailed": "無法載入活動"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 代理人",
+      "total": "總計",
+      "totalHint": "目前為止製作咗嘅嘢",
+      "activeHint": "啟用中"
+    },
     "money": {
       "chartDaily": "每日嘅收入同成本",
       "chartMonthly": "每日嘅收入同成本，每月平均值",

@@ -3002,6 +3002,7 @@
     "webOnlyHint": "এটা riftn.com-ত শেষ করেন। এটা Safari-ত খুলবে।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "লঞ্চপ্যাড",
     "nfts": "NFT",
     "fractions": "ফ্র্যাকশন",
@@ -8973,6 +8974,12 @@
     "loadFailed": "ইভেন্ট লোড করা গেইল না"
   },
   "stats": {
+    "agents": {
+      "title": "MCP এজেন্টরা",
+      "total": "মোট",
+      "totalHint": "এতদিন বানাইছে",
+      "activeHint": "সক্ৰিয়"
+    },
     "money": {
       "since": "থেকে {{date}}",
       "chartDaily": "দৈনিক আয় ও খরচ",

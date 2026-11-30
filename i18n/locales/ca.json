@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Acaba-ho a riftn.com. S'obre a Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Fraccions",
@@ -8823,6 +8824,12 @@
     "loadFailed": "No s'han pogut carregar els esdeveniments"
   },
   "stats": {
+    "agents": {
+      "title": "Agents MCP",
+      "total": "Total",
+      "totalHint": "fet fins ara",
+      "activeHint": "actiu"
+    },
     "money": {
       "profitSharedHint": "{{usd}} pagat als titulars i *stakers* · {{from}}–{{to}}",
       "chartDaily": "Ingressos i despeses per dia",

@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Завяршыце гэта на riftn.com. Адкрыецца ў Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Пускавая пляцоўка",
     "nfts": "NFT",
     "fractions": "Фракцыі",
@@ -8836,6 +8837,12 @@
     "loadFailed": "Не ўдалося загрузіць падзеі"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-агенты",
+      "total": "Усяго",
+      "totalHint": "зроблена дагэтуль",
+      "activeHint": "актыўны"
+    },
     "money": {
       "chartDaily": "Даход і выдаткі на дзень",
       "chartMonthly": "Даход і выдаткі на дзень, сярэднемесячны прамежок",

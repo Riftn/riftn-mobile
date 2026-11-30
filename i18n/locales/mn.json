@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Үүнийг riftn.com дээр дуусгана уу. Safari-д нээгдэнэ."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Эхлүүлэх талбар",
     "nfts": "NFT",
     "fractions": "Хувьцаа",
@@ -8823,6 +8824,12 @@
     "loadFailed": "Арга хэмжээг ачаалж чадсангүй"
   },
   "stats": {
+    "agents": {
+      "title": "MCP агентууд",
+      "total": "Нийт",
+      "totalHint": "Одоогоор хийсэн",
+      "activeHint": "идэвхтэй"
+    },
     "money": {
       "sourceUnavailable": "Боломжгүй",
       "chartDaily": "Өдөрт орлого ба зардал",

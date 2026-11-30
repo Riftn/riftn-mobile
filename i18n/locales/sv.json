@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Slutför detta på riftn.com. Det öppnas i Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Fraktioner",
@@ -8847,6 +8848,12 @@
     "loadFailed": "Det gick inte att läsa in evenemang"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agenter",
+      "total": "Totalt",
+      "totalHint": "hittills gjort",
+      "activeHint": "aktiv"
+    },
     "money": {
       "chartDaily": "Intäkter och kostnader per dag",
       "chartMonthly": "Intäkter och kostnader per dag, månadsmedelvärde",

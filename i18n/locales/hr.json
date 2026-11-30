@@ -3034,6 +3034,7 @@
     "webOnlyHint": "Dovršite ovo na riftn.com. Otvara se u Safariju."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Frakcije",
@@ -8849,6 +8850,12 @@
     "loadFailed": "Učitavanje događaja nije uspjelo"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agenti",
+      "total": "Ukupno",
+      "totalHint": "dosad izrađeno",
+      "activeHint": "aktivan"
+    },
     "money": {
       "chartDaily": "Prihod i izdanci po danu",
       "chartMonthly": "Prihod i izdanci po danu, mjesecni prosjek",

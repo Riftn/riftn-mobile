@@ -1154,8 +1154,10 @@
     "webOnlyHint": "Terminez ceci sur riftn.com. Le site s'ouvre dans Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "playcoins": "pièces de jeu, créer une pièce, sillycoin, streamwich, portefeuille de jeu, clicker",
       "home": "accueil, fil, publications récentes, pour toi, abonnements, une",
       "profile": "mon profil, mon compte, ma page, mes publications, photo de profil, bio, abonnés",
       "explore": "rechercher, découvrir, trouver, tendances, populaire, hashtags, personnes, créateurs",
@@ -2604,7 +2606,14 @@
     "endsIn": "Se termine {{time}}",
     "multipleChoice": "Autoriser plusieurs réponses",
     "online": "{{count}} en ligne",
-    "onlineHint": "{{count}} personnes sont dans ce chat en ce moment"
+    "onlineHint": "{{count}} personnes sont dans ce chat en ce moment",
+    "downvote": "Voter contre",
+    "removeDownvote": "Retirer le vote contre",
+    "communityMuted": "Rendu muet par la modération décentralisée. La communauté n'a pas aimé ton message ! Réessaie dans {{wait}}.",
+    "muteHour": "1 heure",
+    "muteHours": "{{count}} heures",
+    "muteDay": "1 jour",
+    "muteDays": "{{count}} jours"
   },
   "aiChat": {
     "title": "Assistante",
@@ -3992,7 +4001,7 @@
     "sharePostTemplate": "Je viens d'ajouter {{amount}} jetons à ma pile sur Riftn. Construire avec la communauté. #Riftn",
     "minDhbPurchase": "L'achat minimum de tokens est de 0,50 $"
   },
-  "agents": {
+  "agents": {"fee":{"noBadge":"Sans badge","paid":"@{{name}} tourne jusqu'au {{date}}","failed":"Le paiement n'a pas abouti.","renewSaveFailed":"Impossible d'enregistrer. Réessayez.","includedWrites":"Jusqu'à {{amount}} publications rédigées par jour","includedActions":"Likes, abonnements, réponses et votre connecteur","renewTitle":"Garder @{{name}} actif","title":"Activer @{{name}}","paidUntil":"Payé jusqu'au {{date}}. Un autre paiement ajoute {{days}} jours.","subtitle":"Un paiement le garde actif pendant {{days}} jours.","perMonth":"tokens · ≈ ${{usd}} par mois","tierPrice":"Prix {{tier}} · les gros badges paient moins","autoRenew":"Renouveler chaque mois automatiquement","balance":"Vous avez {{amount}} tokens","payTokens":"Payer {{amount}} tokens","otherCurrencies":"Payer avec d'autres devises","payStudio":"Payer ${{usd}} avec le solde Studio","notEnough":"Pas assez de tokens. N'importe quelle crypto fonctionne.","coinSubtitle":"{{amount}} tokens ≈ ${{usd}}. Payez la même somme avec n'importe quelle crypto.","coinAction":"Payer avec {{symbol}} et activer","running":"Actif · payé jusqu'au {{date}}","renewFailed":"En pause · il manque des tokens pour renouveler","paused":"En pause · {{amount}} tokens par mois","renew":"Renouveler","start":"Activer","capacityPrice":"Chaque agent coûte {{amount}} tokens par mois."},
     "life": {
       "title": "Vivant",
       "help": "Laisse cet agent vivre de lui-même. Il a ses propres horaires, publie, aime et répond avec sa propre voix, et dort la nuit.",
@@ -7236,6 +7245,12 @@
     "loadFailed": "Impossible de charger les événements"
   },
   "stats": {
+    "agents": {
+      "title": "Agents MCP",
+      "total": "Totalement",
+      "totalHint": "réalisé jusqu’à présent",
+      "activeHint": "actif"
+    },
     "chart": {
       "daily": "Visiteurs par jour",
       "dailyHint": "visiteurs uniques par jour",
@@ -18801,6 +18816,48 @@
       "numberStyle": "Format des nombres",
       "numbersShort": "Nombres courts",
       "numbersFull": "Nombres complets"
+    },
+    "playcoins": {
+      "title": "PlayCoins",
+      "subtitle": "Pièces de jeu seulement. Aucune valeur.",
+      "cardTitle": "Créer un PlayCoin",
+      "cardBlurb": "Nommez votre pièce de jeu, obtenez une image de pièce, minez-la comme SillyCoin et envoyez-la à vos amis. Aucune valeur.",
+      "balanceLabel": "Vos {{symbol}}",
+      "awayToast": "Vos mineurs ont extrait {{coins}} {{symbol}} pendant votre absence ({{hours}} h).",
+      "sent": "{{coins}} {{symbol}} envoyés à {{name}}",
+      "signInPrompt": "Connectez-vous pour garder vos {{symbol}}, acheter des améliorations et envoyer des pièces à vos amis.",
+      "sendTitle": "Envoyer des {{symbol}}",
+      "sendNote": "Ils reçoivent les pièces tout de suite. Les PlayCoins restent dans le jeu : pas de portefeuille, pas de jeton.",
+      "holdersTitle": "Plus gros détenteurs",
+      "holdersEmpty": "Personne n'en a encore. Soyez le premier.",
+      "holders_one": "{{formattedCount}} détenteur",
+      "holders_other": "{{formattedCount}} détenteurs",
+      "holdersShort": "détenteurs",
+      "madeBy": "Créé par {{name}}",
+      "notFound": "Aucun PlayCoin nommé {{symbol}}",
+      "seeAll": "Voir tous les PlayCoins",
+      "disclaimer": "Les PlayCoins sont juste pour le plaisir et n'ont aucune valeur. Ce n'est pas une cryptomonnaie, ils ne touchent jamais votre portefeuille et ne peuvent être ni achetés, ni vendus, ni encaissés.",
+      "made": "{{name}} est prêt. Commencez à miner !",
+      "pictureAlt": "L'image de votre pièce",
+      "shuffle": "Nouvelle image",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Caillou Lunaire",
+      "symbolLabel": "Symbole",
+      "symbolPlaceholder": "CAIL",
+      "makeRules": "Une pièce par personne. 2 à 6 lettres pour le symbole. Les noms de vraies cryptos et de Riftn sont pris.",
+      "makeButton": "Créer mon PlayCoin",
+      "play": "La miner",
+      "signedOutTitle": "Vos pièces de jeu sont ici",
+      "signedOutBody": "Connectez-vous pour voir vos SillyCoins, pièces StreamWich et PlayCoins, et pour créer votre propre pièce.",
+      "walletTitle": "Vos pièces de jeu",
+      "sillySub": "La première pièce de jeu",
+      "wichSub": "Gagnées en streamant",
+      "yourCoin": "Votre pièce",
+      "yourCoinTitle": "Votre PlayCoin",
+      "makeTitle": "Créez votre PlayCoin",
+      "boardTitle": "PlayCoins les plus détenus",
+      "boardEmpty": "Aucun PlayCoin pour l'instant. Créez le premier.",
+      "perSecond": "+{{n}} par seconde"
     }
   },
   "notes": {

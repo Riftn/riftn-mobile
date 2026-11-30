@@ -3008,6 +3008,7 @@
     "webOnlyHint": "ነዚ ኣብ riftn.com ወድኦ። ኣብ Safari ይኽፈት።"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "መእተዊ",
     "nfts": "NFT",
     "fractions": "ክፍልታት",
@@ -8823,6 +8824,12 @@
     "loadFailed": "ዝግጅታት ክጽዓኑ ኣይከኣሉን"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ወከልቲ",
+      "total": "ጠቕላላ",
+      "totalHint": "ክሳብ ሕጂ ዝተሰርሐ",
+      "activeHint": "ንጡፍ"
+    },
     "money": {
       "since": "ካብ {{date}} ጀሚሩ",
       "chartDaily": "ገቢን ወጻኢታትን ኣብ መዓልቲ",

@@ -56,6 +56,9 @@ import { AgentWelcomePanel } from './AgentWelcomePanel';
 import { AgentWorkspacePanel } from './AgentWorkspacePanel';
 import LiquidGlass from '../components/ui/LiquidGlass';
 import { useUserProfileSheet } from '../context/UserProfileSheetContext';
+import AgentFeeRow from '../components/Agents/AgentFeeRow';
+import AgentFeeSheet from '../components/Agents/AgentFeeSheet';
+import { agentFeesQueryKey, feeTokens, fetchAgentFees } from '../libs/agentFees';
 
 const maskApiKey = (key: string) =>
   key.substring(0, 10) + "•".repeat(20) + key.substring(key.length - 4);
@@ -130,6 +133,13 @@ export default function AgentsScreen() {
     queryKey: ["agent-allowance", walletAddress], queryFn: fetchAgentAllowance, enabled: allowed,
   });
   const atCapacity = agentAllowance && (agents?.length ?? 0) >= agentAllowance.limit;
+  // Monthly running fee. Team agents and a switched-off fee show nothing.
+  const { data: fees } = useQuery({
+    queryKey: agentFeesQueryKey(walletAddress), queryFn: fetchAgentFees, enabled: allowed,
+  });
+  const feesOn = !!fees?.enabled && !fees.exempt;
+  const [feeAgent, setFeeAgent] = useState<{ id: string; name: string } | null>(null);
+  const feeState = (id: string) => fees?.agents.find((row) => row.id === id) ?? null;
 
   const createAgent = useMutation({
     mutationFn: () => registerAgent({ name: name.trim(), displayName: displayName.trim(), description: description.trim(), walletAddress: walletAddress as string }),
@@ -146,6 +156,10 @@ export default function AgentsScreen() {
       if (id) setVisibleKeys((prev) => new Set([...prev, id]));
       if (id) setOpenConnections((prev) => new Set([...prev, id]));
       if (id && key) setCreatedKeys((prev) => ({ ...prev, [id]: key }));
+      if (id) {
+        queryClient.invalidateQueries({ queryKey: agentFeesQueryKey(walletAddress) });
+        if (feesOn && DIGITAL_PURCHASES_ENABLED) setFeeAgent({ id, name: name.trim() });
+      }
     },
     onError: (error: Error) => {
       if (error?.message === AGENT_SIGN_IN_REQUIRED) {
@@ -258,6 +272,9 @@ export default function AgentsScreen() {
             </View>
           </Pressable>
 
+          {feesOn && fees && feeState(agent.id) ? (
+            <AgentFeeRow agent={feeState(agent.id)!} overview={fees} onOpen={() => setFeeAgent({ id: agent.id, name: agent.name })} />
+          ) : null}
           <AgentProfilePanel wallet={walletAddress} agentId={agent.id} agentName={agent.name} />
           {team && <AgentLifePanel wallet={walletAddress} agentId={agent.id} />}
           <AgentWelcomePanel agentName={agent.name} />
@@ -376,7 +393,7 @@ export default function AgentsScreen() {
 
         <AgentWorkspacePanel wallet={walletAddress} />
         <AgentTasksPanel wallet={walletAddress} agents={agents ?? []} team={team} />
-        {agentAllowance && <Text style={styles.agentDesc}>{t("agents.capacity", { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t("agents.noBadge") })}</Text>}
+        {agentAllowance && <Text style={styles.agentDesc}>{t("agents.capacity", { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t("agents.noBadge") })}{feesOn && fees ? ` ${t("agents.fee.capacityPrice", { defaultValue: "Each agent runs for {{amount}} tokens a month.", amount: feeTokens(fees.price.tokens) })}` : ""}</Text>}
         {isCreating ? (
           <PageSection>
             <View style={styles.cardInner}>
@@ -454,6 +471,20 @@ export default function AgentsScreen() {
           agents.map(renderAgent)
         )}
       </ScrollView>
+      {feesOn && fees && feeAgent ? (() => {
+        // A brand-new agent shows up in the fee list a moment after it is made.
+        const state = feeState(feeAgent.id) ?? { id: feeAgent.id, paidUntil: null, active: false, autoRenew: true, renewError: null };
+        return (
+          <AgentFeeSheet
+            visible
+            onClose={() => setFeeAgent(null)}
+            agentName={feeAgent.name}
+            agent={state}
+            overview={fees}
+            wallet={walletAddress}
+          />
+        );
+      })() : null}
     </View>
   );
 }

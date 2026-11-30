@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Voltooi dit op riftn.com. Dit maak in Safari oop."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "voer, tydlyn, nuutste poste, vir jou, volgende, voorblad",
@@ -8856,6 +8857,12 @@
     "loadFailed": "Kon nie geleenthede laai nie"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agente",
+      "total": "Totaal",
+      "totalHint": "tot dusver gemaak",
+      "activeHint": "aktief"
+    },
     "money": {
       "chartDaily": "Inkomste en koste per dag",
       "chartMonthly": "Inkomste en koste per dag, maandelikse gemiddelde",

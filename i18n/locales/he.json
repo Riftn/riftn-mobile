@@ -3034,6 +3034,7 @@
     "webOnlyHint": "סיים את זה ב-riftn.com. זה ייפתח ב-Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "משטח שיגור",
     "nfts": "NFT",
     "fractions": "חלקים",
@@ -8873,6 +8874,12 @@
     "loadFailed": "טעינת האירועים נכשלה"
   },
   "stats": {
+    "agents": {
+      "title": "סוכני MCP",
+      "total": "סך הכול",
+      "totalHint": "נעשה עד כה",
+      "activeHint": "פעיל"
+    },
     "money": {
       "chartDaily": "הכנסות והוצאות ביום",
       "chartMonthly": "הכנסות והוצאות בממוצע יומי/חודשי",

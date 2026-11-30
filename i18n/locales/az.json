@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Bunu riftn.com-da tamamlayın. Safari-də açılır."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "İşəsalma paneli",
     "nfts": "NFT",
     "fractions": "Fraksiyalar",
@@ -8823,6 +8824,12 @@
     "loadFailed": "Tədbirlər yüklənmədi"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agentləri",
+      "total": "Cəmi",
+      "totalHint": "indiyədək hazırlanıb",
+      "activeHint": "aktiv"
+    },
     "money": {
       "chartDaily": "Gündəlik gəlir və xərclər",
       "chartMonthly": "Gündəlik gəlir və xərclər, aylıq orta göstərici",

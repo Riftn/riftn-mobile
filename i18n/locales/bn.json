@@ -3008,6 +3008,7 @@
     "webOnlyHint": "riftn.com-এ এটি শেষ করুন। এটি Safari-তে খোলে।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "লঞ্চপ্যাড",
     "fractions": "ফ্র্যাকশন",
     "home": "হোম",
@@ -8843,6 +8844,12 @@
     "loadFailed": "ইভেন্ট লোড করা যায়নি"
   },
   "stats": {
+    "agents": {
+      "title": "MCP এজেন্টরা",
+      "total": "মোট",
+      "totalHint": "এখন পর্যন্ত তৈরি হয়েছে",
+      "activeHint": "সক্রিয়"
+    },
     "money": {
       "chartDaily": "প্রতিদিন উপার্জন এবং খরচ",
       "chartMonthly": "রাজস্ব এবং খরচ প্রতিদিন, মাসিক গড়",

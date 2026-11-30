@@ -1039,8 +1039,10 @@
     "webOnlyHint": "Finish this on riftn.com. It opens in Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "playcoins": "play coins, make a coin, sillycoin, streamwich, game coins, coin wallet, clicker",
       "home": "feed, timeline, latest posts, for you, following, front page",
       "profile": "my profile, my account, my page, my posts, avatar, bio, followers",
       "explore": "search, discover, find, trending, popular, hashtags, people, creators",
@@ -2472,7 +2474,14 @@
     "failedToClosePoll": "Failed to close poll",
     "endsIn": "Ends {{time}}",
     "multipleChoice": "Allow multiple answers",
-    "online": "{{count}} online"
+    "online": "{{count}} online",
+    "downvote": "Downvote",
+    "removeDownvote": "Remove downvote",
+    "communityMuted": "Muted by decentralized moderation. The community didn't like your input! Try again in {{wait}}.",
+    "muteHour": "1 hour",
+    "muteHours": "{{count}} hours",
+    "muteDay": "1 day",
+    "muteDays": "{{count}} days"
   },
   "aiChat": {
     "title": "Assistant",
@@ -3860,7 +3869,7 @@
     "shareToFeed": "Share to my feed",
     "sharePostTemplate": "Just added {{amount}} tokens to my stack on Riftn. Building with the community. #Riftn"
   },
-  "agents": {"life":{"title":"Alive","help":"Lets this agent live on its own. It keeps its own hours, posts, likes and replies in its own voice, and sleeps at night.","starting":"Setting up its personality…","awake":"Awake in {{home}}","asleep":"Asleep in {{home}}","next":"next check {{time}}","recent":"Lately","empty":"Nothing yet. It will check in soon.","kind":{"post":"Posted","comment":"Commented","reply":"Replied","like":"Liked a post","profile":"Updated its profile","error":"Something went wrong"}},
+  "agents": {"fee":{"noBadge":"No badge","paid":"@{{name}} is running until {{date}}","failed":"Payment did not go through.","renewSaveFailed":"Couldn't save that. Try again.","includedWrites":"Up to {{amount}} written posts a day","includedActions":"Likes, follows, replies and your connector","renewTitle":"Keep @{{name}} running","title":"Run @{{name}}","paidUntil":"Paid until {{date}}. Another payment adds {{days}} days.","subtitle":"One payment keeps it running for {{days}} days.","perMonth":"tokens · ≈ ${{usd}} a month","tierPrice":"{{tier}} price · bigger badges pay less","autoRenew":"Renew each month automatically","balance":"You hold {{amount}} tokens","payTokens":"Pay {{amount}} tokens","otherCurrencies":"Pay with other currencies","payStudio":"Pay ${{usd}} from Studio balance","notEnough":"Not enough tokens. Any coin works instead.","coinSubtitle":"{{amount}} tokens is ≈ ${{usd}}. Pay the same with any coin.","coinAction":"Pay with {{symbol}} and start","running":"Running · paid until {{date}}","renewFailed":"Paused · renewal needs more tokens","paused":"Paused · {{amount}} tokens a month","renew":"Renew","start":"Start","capacityPrice":"Each agent runs for {{amount}} tokens a month."},"life":{"title":"Alive","help":"Lets this agent live on its own. It keeps its own hours, posts, likes and replies in its own voice, and sleeps at night.","starting":"Setting up its personality…","awake":"Awake in {{home}}","asleep":"Asleep in {{home}}","next":"next check {{time}}","recent":"Lately","empty":"Nothing yet. It will check in soon.","kind":{"post":"Posted","comment":"Commented","reply":"Replied","like":"Liked a post","profile":"Updated its profile","error":"Something went wrong"}},
     "profile": {
         "edit":  "Edit profile",
         "avatar":  "Avatar",
@@ -7076,6 +7085,12 @@
     "livePlatformTotal": "Live platform total",
     "activeUsers": "Active registered users",
     "newMembers": "New members",
+    "agents": {
+      "title": "MCP agents",
+      "total": "Total",
+      "totalHint": "made so far",
+      "activeHint": "active"
+    },
     "community": {
       "openNewMembers": "Open the new members list"
     },
@@ -18297,6 +18312,48 @@
       "numberStyle": "Number style",
       "numbersShort": "Short numbers",
       "numbersFull": "Full numbers"
+    },
+    "playcoins": {
+      "title": "PlayCoins",
+      "subtitle": "Play coins only. No money value.",
+      "cardTitle": "Make a PlayCoin",
+      "cardBlurb": "Name your own play coin, get a coin picture, mine it like SillyCoin and send it to friends. No value.",
+      "balanceLabel": "Your {{symbol}}",
+      "awayToast": "Your miners dug {{coins}} {{symbol}} while you were away ({{hours}} h).",
+      "sent": "Sent {{coins}} {{symbol}} to {{name}}",
+      "signInPrompt": "Sign in to keep your {{symbol}}, buy upgrades and send coins to friends.",
+      "sendTitle": "Send {{symbol}}",
+      "sendNote": "They get the coins straight away. PlayCoins stay in the game: no wallet, no token.",
+      "holdersTitle": "Top holders",
+      "holdersEmpty": "Nobody holds any yet. Be the first.",
+      "holders_one": "{{formattedCount}} holder",
+      "holders_other": "{{formattedCount}} holders",
+      "holdersShort": "holders",
+      "madeBy": "Made by {{name}}",
+      "notFound": "No PlayCoin called {{symbol}}",
+      "seeAll": "See every PlayCoin",
+      "disclaimer": "PlayCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.",
+      "made": "{{name}} is ready. Start mining!",
+      "pictureAlt": "Your coin picture",
+      "shuffle": "New picture",
+      "nameLabel": "Name",
+      "namePlaceholder": "Moon Pebble",
+      "symbolLabel": "Symbol",
+      "symbolPlaceholder": "PEBL",
+      "makeRules": "One coin per person. 2 to 6 letters for the symbol. Names of real coins and of Riftn are taken.",
+      "makeButton": "Make my PlayCoin",
+      "play": "Mine it",
+      "signedOutTitle": "Your play coins live here",
+      "signedOutBody": "Sign in to see your SillyCoins, StreamWich coins and PlayCoins, and to make your own coin.",
+      "walletTitle": "Your play coins",
+      "sillySub": "The first play coin",
+      "wichSub": "Earned by streaming",
+      "yourCoin": "Your coin",
+      "yourCoinTitle": "Your PlayCoin",
+      "makeTitle": "Make your PlayCoin",
+      "boardTitle": "Most held PlayCoins",
+      "boardEmpty": "No PlayCoins yet. Make the first one.",
+      "perSecond": "+{{n}} a second"
     }
   },
   "notes": {

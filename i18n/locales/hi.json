@@ -3034,6 +3034,7 @@
     "webOnlyHint": "इसे riftn.com पर पूरा करें। यह सफारी में खुलता है।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "लॉन्चपैड",
     "findWords": {
       "home": "होम, फ़ीड, ताज़ा पोस्ट, आपके लिए, फ़ॉलो किए गए, मुख्य पेज",
@@ -8924,6 +8925,12 @@
     "loadFailed": "कार्यक्रम लोड नहीं हो सके"
   },
   "stats": {
+    "agents": {
+      "title": "MCP एजेंट्स",
+      "total": "कुल",
+      "totalHint": "अब तक बनाया गया",
+      "activeHint": "सक्रिय"
+    },
     "money": {
       "chartDaily": "प्रति दिन आय और लागत",
       "chartMonthly": "प्रति दिन आय और लागत, मासिक औसत",

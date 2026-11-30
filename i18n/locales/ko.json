@@ -3034,6 +3034,7 @@
     "webOnlyHint": "riftn.com에서 완료하세요. Safari에서 열립니다."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "런치패드",
     "findWords": {
       "home": "홈, 피드, 타임라인, 최신 게시물, 추천, 팔로잉",
@@ -8922,6 +8923,12 @@
     "loadFailed": "행사를 불러오지 못했습니다"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 에이전트들",
+      "total": "총계",
+      "totalHint": "지금까지 만든 것",
+      "activeHint": "활성 상태"
+    },
     "money": {
       "estimatedOperationsNote": "운영 비용은 모델링된 월별 추세를 따르며, 2021년 11월 $100,000로 정점을 찍은 뒤 감소합니다. 기록된 청구서는 중복 계산 없이 포함됩니다. 이는 추정치이며 청구서 원장이 아닙니다.",
       "chartDaily": "일별 수익 및 비용",

@@ -79,6 +79,9 @@ export interface LiveChatMessageData {
   replyToSenderAddress?: string;
   mentions?: { address: string; username?: string }[];
   reactions?: LiveChatMessageReaction;
+  /** Public Chat: how many people downvoted the line, and whether you did. */
+  downvotes?: number;
+  downvoted?: boolean;
   isPinned?: boolean;
   pinnedBy?: string;
   pinnedAt?: string;
@@ -141,6 +144,11 @@ export interface LiveChatRoomJoinedPayload {
   isBanned: boolean;
   canSendMessages: boolean;
   onlineCount?: number;
+  /** Public Chat: downvotes that hide a line. */
+  downvotesToHide?: number;
+  /** Public Chat: the community voted one of your lines out; you can't post until then. */
+  communityMutedUntil?: string;
+  communityMuteMessage?: string;
 }
 
 export interface SendMessagePayload {

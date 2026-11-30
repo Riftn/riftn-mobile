@@ -2869,6 +2869,7 @@
     "webOnlyHint": "ई काम riftn.com में पूरा करा। ई Safari में खुली।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "nfts": "NFT",
     "fractions": "फ़्रैक्शन",
     "migrate": "सब माइग्रेट करो",
@@ -8344,6 +8345,12 @@
     "addCoverPhoto": "कवर फोटो जोड़ा"
   },
   "stats": {
+    "agents": {
+      "title": "MCP एजेंटमन",
+      "total": "कुल",
+      "totalHint": "अब तक बनाल गेल",
+      "activeHint": "सक्रिय"
+    },
     "money": {
       "sourceUnavailable": "Erişim Yok",
       "coveredHint": "राजस्व द्वारा भुगतान किए गए लागतों का",

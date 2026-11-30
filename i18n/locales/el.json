@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Ολοκληρώστε το στο riftn.com. Ανοίγει στο Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Πλαίσιο εκτόξευσης",
     "nfts": "NFT",
     "fractions": "Μερίδια",
@@ -8873,6 +8874,12 @@
     "loadFailed": "Δεν ήταν δυνατή η φόρτωση εκδηλώσεων"
   },
   "stats": {
+    "agents": {
+      "title": "Πράκτορες MCP",
+      "total": "Σύνολο",
+      "totalHint": "έγινε μέχρι στιγμής",
+      "activeHint": "ενεργό"
+    },
     "money": {
       "chartDaily": "Εισοδήματα και έξοδα ανά ημέρα",
       "chartMonthly": "Εισοδήματα και έξοδα ανά ημέρα, μηνιαίο μέσο όρο",

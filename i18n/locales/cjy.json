@@ -3008,6 +3008,7 @@
     "webOnlyHint": "请在 riftn.com 上完成，它会在 Safari 中打开。"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "发射台",
     "nfts": "NFT",
     "dao": "DAO",
@@ -8823,6 +8824,11 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 代理",
+      "total": "总共",
+      "totalHint": "到目前为止做的"
+    },
     "money": {
       "sourceUnavailable": "不可用",
       "chartDaily": "每日收入与成本",

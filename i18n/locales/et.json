@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Lõpeta see saidil riftn.com. See avaneb Safaris."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Fraktsioonid",
@@ -8823,6 +8824,12 @@
     "loadFailed": "Üritusi ei õnnestunud laadida"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agendid",
+      "total": "Kokku",
+      "totalHint": "seni tehtud",
+      "activeHint": "aktiivne"
+    },
     "money": {
       "chartDaily": "Tulemüük ja kulud päevas",
       "chartMonthly": "Tulemüük ja kulud päevas, kuu keskmiselt",

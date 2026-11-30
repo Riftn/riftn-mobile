@@ -3002,6 +3002,7 @@
     "webOnlyHint": "एला riftn.com म पूरा करव। ए Safari म खुलही।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "लांचपैड",
     "nfts": "NFT",
     "fractions": "फ़्रैक्शन",
@@ -8817,6 +8818,12 @@
     "loadFailed": "कारजकरम लोड नइ होइस"
   },
   "stats": {
+    "agents": {
+      "title": "MCP एजेंटमन",
+      "total": "कुल",
+      "totalHint": "अब तक बनाय गे",
+      "activeHint": "सक्रिय"
+    },
     "money": {
       "estimatedOperations": "अनुमानित ऑपरेशन्स",
       "profitSharedHint": "{{usd}} धारकों और स्टेकर्स को भुगतान किया गया · {{from}}–{{to}}",

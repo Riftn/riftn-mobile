@@ -3008,6 +3008,7 @@
     "webOnlyHint": "این را در riftn.com تمام کنید. در Safari باز می‌شود."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "لانچ‌پد",
     "nfts": "NFT",
     "fractions": "کسری‌ها",
@@ -8873,6 +8874,12 @@
     "loadFailed": "بارگذاری رویدادها ممکن نشد"
   },
   "stats": {
+    "agents": {
+      "title": "عامل‌های MCP",
+      "total": "مجموع",
+      "totalHint": "تا الان ساخته‌شده",
+      "activeHint": "فعال"
+    },
     "money": {
       "chartDaily": "درآمد و هزینه‌ها در روز",
       "chartMonthly": "درآمد و هزینه‌ها در روز، میانگین ماهانه",

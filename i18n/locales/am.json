@@ -3006,6 +3006,7 @@
     "webOnlyHint": "ይህን በriftn.com ላይ ይጨርሱ። በSafari ውስጥ ይከፈታል።"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "ላውንችፓድ",
     "nfts": "NFT",
     "fractions": "ክፍልፋዮች",
@@ -8851,6 +8852,12 @@
     "loadFailed": "ዝግጅቶችን መጫን አልተቻለም"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ወኪሎች",
+      "total": "ጠቅላላ",
+      "totalHint": "እስካሁን የተሠራው",
+      "activeHint": "ንቁ"
+    },
     "money": {
       "title": "ገቢ እና ወጪዎች",
       "tooltipPerDay": "በቀን {{revenue}} / {{costs}}",

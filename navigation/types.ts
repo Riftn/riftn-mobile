@@ -273,6 +273,10 @@ export type AppStackParamList = {
   /** `table` opens one Okey table; without it, the room list. */
   [ScreenNames.Okey]: { table?: string } | undefined;
   [ScreenNames.SillyCoin]: undefined;
+  /** The PlayCoins wallet: your play coins, make your own, the most held. */
+  [ScreenNames.PlayCoins]: undefined;
+  /** One PlayCoin's game, by symbol. */
+  [ScreenNames.PlayCoin]: { symbol: string };
   [ScreenNames.StreamWich]: undefined;
   [ScreenNames.Gratitude]: { game?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;

@@ -2905,6 +2905,7 @@
     "webOnlyHint": "在 riftn.com 上完成此操作。它会在 Safari 中打开。"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "发射台",
     "findWords": {
       "home": "首页、动态、最新帖子、为你推荐、关注、头版",
@@ -8793,6 +8794,12 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 智能体",
+      "total": "总计",
+      "totalHint": "迄今为止做出的",
+      "activeHint": "活跃的"
+    },
     "chart": {
       "daily": "每日访客",
       "dailyHint": "每日独立访客",

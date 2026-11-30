@@ -3008,6 +3008,7 @@
     "webOnlyHint": "हे riftn.com वर पूर्ण करा. ते Safari मध्ये उघडेल."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "लॉन्चपॅड",
     "nfts": "NFT",
     "fractions": "हिस्से",
@@ -8827,6 +8828,12 @@
     "loadFailed": "कार्यक्रम लोड करता आले नाहीत"
   },
   "stats": {
+    "agents": {
+      "title": "एमसीपी एजंट्स",
+      "total": "एकूण",
+      "totalHint": "आतापर्यंत बनवले आहे",
+      "activeHint": "सक्रिय"
+    },
     "money": {
       "chartDaily": "दैनिक आय आणि खर्च",
       "chartMonthly": "दैनिक आणि महिन्याला सरासरी आय आणि खर्च",

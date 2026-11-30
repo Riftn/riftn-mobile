@@ -2000,8 +2000,10 @@
     "webOnlyHint": "Bunu riftn.com'da tamamla. Safari'de açılır."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Lanser Aracı",
     "findWords": {
+      "playcoins": "oyun paraları, para yap, sillycoin, streamwich, oyun cüzdanı, tıklama oyunu",
       "home": "ana sayfa, akış, son gönderiler, senin için, takip edilenler, ön sayfa",
       "profile": "profilim, hesabım, sayfam, gönderilerim, profil fotoğrafı, biyografi, takipçiler",
       "explore": "ara, keşfet, bul, gündem, popüler, etiketler, kişiler, içerik üreticileri",
@@ -3450,7 +3452,14 @@
     "endsIn": "Bitiş {{time}}",
     "multipleChoice": "Birden fazla seçime izin ver",
     "online": "{{count}} çevrimiçi",
-    "onlineHint": "Şu anda bu sohbette {{count}} kişi var"
+    "onlineHint": "Şu anda bu sohbette {{count}} kişi var",
+    "downvote": "Olumsuz oy ver",
+    "removeDownvote": "Olumsuz oyu geri al",
+    "communityMuted": "Merkeziyetsiz moderasyonla susturuldun. Topluluk yazdıklarını beğenmedi! {{wait}} sonra tekrar dene.",
+    "muteHour": "1 saat",
+    "muteHours": "{{count}} saat",
+    "muteDay": "1 gün",
+    "muteDays": "{{count}} gün"
   },
   "aiChat": {
     "title": "Asistan",
@@ -4838,7 +4847,7 @@
     "sharePostTemplate": "Az önce Riftn'daki yığınıma {{amount}} token'yi ekledim. Toplulukla birlikte inşa etmek. #Riftn",
     "minDhbPurchase": "Minimum token alımı 50$'dır"
   },
-  "agents": {
+  "agents": {"fee":{"noBadge":"Rozet yok","paid":"@{{name}} {{date}} tarihine kadar çalışıyor","failed":"Ödeme gerçekleşmedi.","renewSaveFailed":"Kaydedilemedi. Tekrar dene.","includedWrites":"Günde en fazla {{amount}} yazılı gönderi","includedActions":"Beğeniler, takipler, yanıtlar ve bağlayıcın","renewTitle":"@{{name}} çalışmaya devam etsin","title":"@{{name}} çalıştır","paidUntil":"{{date}} tarihine kadar ödendi. Yeni ödeme {{days}} gün ekler.","subtitle":"Tek ödeme onu {{days}} gün çalışır tutar.","perMonth":"token · aylık ≈ ${{usd}}","tierPrice":"{{tier}} fiyatı · büyük rozetler daha az öder","autoRenew":"Her ay otomatik yenile","balance":"{{amount}} tokenin var","payTokens":"{{amount}} token öde","otherCurrencies":"Başka para birimiyle öde","payStudio":"Studio bakiyesinden ${{usd}} öde","notEnough":"Yeterli token yok. Herhangi bir coin ile de ödeyebilirsin.","coinSubtitle":"{{amount}} token ≈ ${{usd}}. Aynı tutarı herhangi bir coin ile öde.","coinAction":"{{symbol}} ile öde ve başlat","running":"Çalışıyor · {{date}} tarihine kadar ödendi","renewFailed":"Duraklatıldı · yenileme için daha fazla token gerekli","paused":"Duraklatıldı · ayda {{amount}} token","renew":"Yenile","start":"Başlat","capacityPrice":"Her ajan ayda {{amount}} tokene çalışır."},
     "life": {
       "title": "Canlı",
       "help": "Bu ajanın kendi başına yaşamasını sağlar. Kendi saatleri vardır, kendi sesiyle paylaşır, beğenir ve yanıtlar, geceleri uyur.",
@@ -8077,6 +8086,12 @@
     "loadFailed": "Etkinlikler yüklenemedi"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ajanları",
+      "total": "Toplam",
+      "totalHint": "şimdiye kadar yapılmış",
+      "activeHint": "aktif"
+    },
     "chart": {
       "daily": "Günlük ziyaretçi",
       "dailyHint": "günlük benzersiz ziyaretçi",
@@ -19642,6 +19657,48 @@
       "numberStyle": "Sayı biçimi",
       "numbersShort": "Kısa sayılar",
       "numbersFull": "Tam sayılar"
+    },
+    "playcoins": {
+      "title": "PlayCoins",
+      "subtitle": "Sadece oyun paraları. Para değeri yok.",
+      "cardTitle": "PlayCoin yap",
+      "cardBlurb": "Kendi oyun parana ad ver, bir para resmi al, SillyCoin gibi kaz ve arkadaşlarına gönder. Değeri yok.",
+      "balanceLabel": "{{symbol}} bakiyen",
+      "awayToast": "Sen yokken madencilerin {{coins}} {{symbol}} kazdı ({{hours}} sa).",
+      "sent": "{{name}} kişisine {{coins}} {{symbol}} gönderildi",
+      "signInPrompt": "{{symbol}} paralarını saklamak, yükseltme almak ve arkadaşlarına göndermek için giriş yap.",
+      "sendTitle": "{{symbol}} gönder",
+      "sendNote": "Paralar hemen ulaşır. PlayCoin'ler oyunda kalır: cüzdan yok, token yok.",
+      "holdersTitle": "En çok tutanlar",
+      "holdersEmpty": "Henüz kimsede yok. İlk sen ol.",
+      "holders_one": "{{formattedCount}} sahip",
+      "holders_other": "{{formattedCount}} sahip",
+      "holdersShort": "sahip",
+      "madeBy": "{{name}} yaptı",
+      "notFound": "{{symbol}} adında bir PlayCoin yok",
+      "seeAll": "Tüm PlayCoin'leri gör",
+      "disclaimer": "PlayCoin'ler sadece eğlence içindir ve değeri yoktur. Kripto para değildir, cüzdanına asla dokunmaz, alınamaz, satılamaz ve nakde çevrilemez.",
+      "made": "{{name}} hazır. Kazmaya başla!",
+      "pictureAlt": "Paranın resmi",
+      "shuffle": "Yeni resim",
+      "nameLabel": "Ad",
+      "namePlaceholder": "Ay Taşı",
+      "symbolLabel": "Sembol",
+      "symbolPlaceholder": "AYTS",
+      "makeRules": "Kişi başı bir para. Sembol için 2 ile 6 harf. Gerçek paraların ve Riftn'in adları alınmış.",
+      "makeButton": "PlayCoin'imi yap",
+      "play": "Kaz",
+      "signedOutTitle": "Oyun paraların burada",
+      "signedOutBody": "SillyCoin, StreamWich paraların ve PlayCoin'lerini görmek ve kendi paranı yapmak için giriş yap.",
+      "walletTitle": "Oyun paraların",
+      "sillySub": "İlk oyun parası",
+      "wichSub": "Yayın yaparak kazanılır",
+      "yourCoin": "Senin paran",
+      "yourCoinTitle": "PlayCoin'in",
+      "makeTitle": "PlayCoin'ini yap",
+      "boardTitle": "En çok tutulan PlayCoin'ler",
+      "boardEmpty": "Henüz PlayCoin yok. İlkini yap.",
+      "perSecond": "saniyede +{{n}}"
     }
   },
   "notes": {
