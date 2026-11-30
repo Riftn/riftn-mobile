@@ -54,6 +54,7 @@ import { watchingNow } from "../../libs/viewers.util";
 import type { InfiniteVideoFeedHandle } from "./InfiniteVideoFeed";
 
 import { formatCount } from '../../libs/format-count';
+import { avatarRadius } from "../../libs/avatar-shape";
 const AnimatedFlatList = Animated.FlatList as unknown as typeof FlatList;
 
 /** Same request, and so the same cache entry, as useLiveStreams. */
@@ -562,7 +563,7 @@ const styles = StyleSheet.create({
   },
   viewersText: { color: "#FFFFFF", fontSize: 10 },
   tileInfo: { marginTop: 6, flexDirection: "row", gap: 6 },
-  tileSmallAvatar: { width: 22, height: 22, borderRadius: 6 },
+  tileSmallAvatar: { width: 22, height: 22, borderRadius: avatarRadius(22)},
   tileTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   tileMeta: { color: MUTED, fontSize: 11 },
   stages: {

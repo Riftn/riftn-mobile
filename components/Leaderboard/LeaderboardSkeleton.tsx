@@ -2,6 +2,7 @@ import SkeletonBlock from '../Feed/SkeletonBlock';
 import React from 'react';
 import { View } from 'react-native';
 import { RouteBusyMark } from '../../context/RouteBusyContext';
+import { avatarRadius } from "../../libs/avatar-shape";
 
 const ROWS = 10;
 
@@ -16,9 +17,9 @@ const LeaderboardSkeleton: React.FC = () => (
         </View>
         {/* Avatar + Name. The rank medallion above stays round — that is a
             badge, not an avatar — but this one stands in for Avatar, whose
-            radius is size * 0.16, i.e. 6px at 40. */}
+            corner is the shared avatar corner at 40px. */}
         <View className="flex-1 flex-row items-center ml-2">
-          <SkeletonBlock className="w-10 h-10 rounded-md mr-3 animate-pulse" />
+          <SkeletonBlock className="w-10 h-10 mr-3 animate-pulse" style={{ borderRadius: avatarRadius(40) }} />
           <View className="flex-1">
             <SkeletonBlock className="h-3.5 w-24 rounded animate-pulse" />
             <SkeletonBlock className="h-3 w-16 rounded mt-1.5 animate-pulse" />

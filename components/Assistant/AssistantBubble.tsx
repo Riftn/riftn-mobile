@@ -29,6 +29,7 @@ import { openInApp } from '../../libs/links.utils';
 import { AiToolProcessingSkeleton, VideoGenerationSkeleton } from './GenerationSkeleton';
 import type { AIChatMessage } from '../../services/ai.service';
 import { useTranslation } from 'react-i18next';
+import { avatarRadius } from "../../libs/avatar-shape";
 
 const AI_AVATAR = require('../../assets/web-icons/ai-assistant-avatar.png');
 // One object for every bubble: MarkdownText is memoised, and a fresh style
@@ -359,7 +360,7 @@ const s = StyleSheet.create({
   avatar: {
     width: 28,
     height: 28,
-    borderRadius: 4,
+    borderRadius: avatarRadius(28),
     marginRight: 8,
     marginTop: 2,
   },

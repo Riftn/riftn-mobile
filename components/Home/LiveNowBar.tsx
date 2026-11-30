@@ -352,9 +352,9 @@ function fanStyle(i: number, count: number) {
   return steps[count === 2 ? i + 1 : i];
 }
 
-/** The 56x34 still with the face's corner cut out: the face's own shape (20px, radius 6) grown by a 1.5px gap. */
+/** The 56x34 still with the face's corner cut out: the face's own shape (20px, radius 4) grown by a 1.5px gap. */
 const NOTCH_PATH =
-  "M0 0H56V34H0Z M47 16.5H55A7.5 7.5 0 0 1 62.5 24V32A7.5 7.5 0 0 1 55 39.5H47A7.5 7.5 0 0 1 39.5 32V24A7.5 7.5 0 0 1 47 16.5Z";
+  "M0 0H56V34H0Z M45 16.5H57A5.5 5.5 0 0 1 62.5 22V34A5.5 5.5 0 0 1 57 39.5H45A5.5 5.5 0 0 1 39.5 34V22A5.5 5.5 0 0 1 45 16.5Z";
 function CornerNotch() {
   return (
     <Svg width={56} height={34} viewBox="0 0 56 34">
@@ -380,7 +380,7 @@ function LiveStill({ item, small = false }: { item: LiveNowItem; small?: boolean
           {picture}
         </MaskedView>
         <View style={styles.corner}>
-          <LiveFace item={item} size={20} radius={6} live={false} />
+          <LiveFace item={item} size={20} live={false} />
         </View>
       </View>
     );

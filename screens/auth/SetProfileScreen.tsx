@@ -64,6 +64,7 @@ import { useKeyboardOffset } from "../../hooks/useKeyboardLayout";
 import { isLightToneOn } from "../../libs/jsx/tone";
 
 import { formatCount } from '../../libs/format-count';
+import { avatarRadius } from "../../libs/avatar-shape";
 const log = createLogger("SetProfileScreen");
 
 type Step = "about" | "name" | "username" | "photo" | "interests" | "people" | "done";
@@ -780,7 +781,7 @@ const WelcomeCard: React.FC<{
 const cardStyles = StyleSheet.create({
   card: { borderRadius: 28, borderWidth: 1, overflow: "hidden" },
   banner: { height: 92, flexDirection: "row", overflow: "hidden" },
-  avatar: { width: 76, height: 76, borderRadius: 38, borderWidth: 4 },
+  avatar: { width: 76, height: 76, borderRadius: avatarRadius(76), borderWidth: 4 },
   pill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, marginBottom: 4 },
   tag: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
 });
@@ -804,7 +805,7 @@ function makeStyles(ink: string, muted: string, line: string, field: string) {
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, borderColor: line, backgroundColor: field, paddingHorizontal: 14, paddingVertical: 9 },
     chipText: { color: ink, fontSize: 14, fontWeight: "500" },
-    row: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: field, padding: 12 },
+    row: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: avatarRadius(44), borderWidth: 1, borderColor: line, backgroundColor: field, padding: 12 },
     rowAvatar: { width: 44, height: 44, borderRadius: 22 },
     initial: { alignItems: "center", justifyContent: "center", backgroundColor: field },
     follow: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 7 },

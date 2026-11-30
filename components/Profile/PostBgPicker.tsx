@@ -289,7 +289,7 @@ function PostBgPicker({ sampleText, post }: { sampleText?: string; post?: PostBg
           <View style={[styles.preview, !shown && styles.previewPlain]}>
             <PostBgLayer bg={shown} />
             <View style={styles.who}>
-              <Avatar uri={avatar} name={user?.displayName || user?.username} size={36} radius={18} />
+              <Avatar uri={avatar} name={user?.displayName || user?.username} size={36} />
               <View>
                 <Text style={[styles.name, { color: ink.ink }]}>{user?.displayName || user?.username || ""}</Text>
                 {!!user?.username && <Text style={[styles.handle, { color: ink.sub }]}>@{user.username}</Text>}

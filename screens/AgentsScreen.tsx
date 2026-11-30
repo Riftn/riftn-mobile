@@ -60,6 +60,7 @@ import AgentFeeRow from '../components/Agents/AgentFeeRow';
 import AgentFeeSheet from '../components/Agents/AgentFeeSheet';
 import { agentFeesQueryKey, feeTokens, fetchAgentFees } from '../libs/agentFees';
 import PageSpinner from "../components/common/PageSpinner";
+import { avatarRadius } from "../libs/avatar-shape";
 
 const maskApiKey = (key: string) =>
   key.substring(0, 10) + "•".repeat(20) + key.substring(key.length - 4);
@@ -505,7 +506,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: avatarRadius(40),
     backgroundColor: "rgba(255,255,255,0.1)",
     alignItems: "center",
     justifyContent: "center",

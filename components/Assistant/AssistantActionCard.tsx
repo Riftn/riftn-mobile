@@ -22,6 +22,7 @@ import {
   type AssistantAction,
   type AssistantActionPerson,
 } from '../../services/assistantActions.service';
+import { avatarRadius } from "../../libs/avatar-shape";
 
 type Choice = PostReaction | 'fitting';
 
@@ -348,7 +349,7 @@ const s = StyleSheet.create({
   link: { color: '#FFFFFF', fontSize: 12, textDecorationLine: 'underline' },
   muted: { color: 'rgba(255,255,255,0.55)', fontSize: 12 },
   person: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  avatar: { width: 28, height: 28, borderRadius: 14 },
+  avatar: { width: 28, height: 28, borderRadius: avatarRadius(28)},
   avatarEmpty: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: 'rgba(255,255,255,0.7)', fontSize: 10 },
   name: { color: 'rgba(255,255,255,0.92)', fontSize: 14, flexShrink: 1 },

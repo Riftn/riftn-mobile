@@ -8,6 +8,7 @@ import Icon, { type IconName } from "../ui/Icon";
 import { getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
 import { openBadgeShowcase, tierForBadgeImage } from "../../libs/badgeShowcase";
 import type { MediaTool } from "./feedBleed";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 /** Inset of the chip and buttons from the media's edges. */
 export const CINEMATIC_EDGE = 12;
@@ -32,7 +33,7 @@ const AVATAR = 30;
 // Riftn's soft corners (the badge plate, the tab pill) rather than circles.
 const MENU_RADIUS = 12;
 const BUTTON_RADIUS = 10;
-const AVATAR_RADIUS = 8;
+const AVATAR_RADIUS = avatarRadius(AVATAR);
 const HIT = { top: 6, bottom: 6, left: 6, right: 6 };
 const BARE_ICON = 22;
 

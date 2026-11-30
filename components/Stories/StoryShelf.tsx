@@ -28,6 +28,7 @@ import { formatShortAgo } from "../../libs/date.util";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { setActivityBarHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "./ActivityShelfMenu";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 /** What Home's Moments seat held last time, read before the first frame. */
 type ShelfSeat = "row" | "ask" | "none";
@@ -253,7 +254,7 @@ function usePillColors() {
 
 const PILL_H = 52;
 const FACE_SIZE = 36;
-const FACE_RADIUS = 12;
+const FACE_RADIUS = avatarRadius(FACE_SIZE);
 const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
 const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
 
@@ -349,7 +350,7 @@ function LiveWatchers({ streamId }: { streamId: string }) {
     <View style={styles.stack}>
       {here.map((a, i) => (
         <View key={a.address} style={[styles.watcher, { borderColor: c.gap }, i > 0 && styles.stackOverlap]}>
-          <Avatar uri={a.avatarImageUrl ? getAvatarUrl(a.avatarImageUrl, 48) ?? null : null} size={22} radius={7} name={a.displayName || a.username || a.address} />
+          <Avatar uri={a.avatarImageUrl ? getAvatarUrl(a.avatarImageUrl, 48) ?? null : null} size={22} name={a.displayName || a.username || a.address} />
         </View>
       ))}
       {more > 0 ? <Text style={[styles.more, { color: c.sub }]}>+{formatCount(more)}</Text> : null}

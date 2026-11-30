@@ -102,7 +102,7 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
   const line = (c: StoryComment, reply: boolean) => (
     <View key={c.id} style={[styles.row, reply && styles.replyRow]}>
       <TouchableOpacity onPress={() => onOpenProfile(c.author.address)} accessibilityRole="link" accessibilityLabel={nameOf(c.author)}>
-        <Avatar uri={avatarOf(c.author, reply ? 24 : 32)} size={reply ? 24 : 32} radius={reply ? 12 : 16} name={c.author.username || c.author.address} />
+        <Avatar uri={avatarOf(c.author, reply ? 24 : 32)} size={reply ? 24 : 32} name={c.author.username || c.author.address} />
       </TouchableOpacity>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.name} numberOfLines={1} onPress={() => onOpenProfile(c.author.address)}>

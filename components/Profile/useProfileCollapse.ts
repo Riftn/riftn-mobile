@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
+import { avatarRadius } from "../../libs/avatar-shape";
 
 export const PROFILE_BAR_HEIGHT = 60;
 export const PROFILE_TABS_TOP_GAP = 16;
@@ -8,7 +9,7 @@ export const PROFILE_TABS_TOP_GAP = 16;
 export const PINNED_PROFILE_TABS_HEIGHT = 53.5;
 export const PROFILE_COVER_HEIGHT = 140;
 export const PROFILE_AVATAR_SIZE = 96;
-export const PROFILE_AVATAR_RADIUS = PROFILE_AVATAR_SIZE / 3;
+export const PROFILE_AVATAR_RADIUS = avatarRadius(PROFILE_AVATAR_SIZE);
 
 export function useProfileCollapse(profileKey?: string | null) {
   const scrollY = useSharedValue(0);

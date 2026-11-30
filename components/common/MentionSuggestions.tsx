@@ -108,7 +108,6 @@ const MentionSuggestions: React.FC<MentionSuggestionsProps> = ({
                   <Avatar
                     uri={storageImageSource(item.avatarImageUrl, 28)?.uri}
                     size={28}
-                    radius={8}
                     name={item.displayName || item.username}
                   />
                 ) : (

@@ -44,7 +44,7 @@ const CallMiniPlayer: React.FC = () => {
         accessibilityRole="button"
         accessibilityLabel={t("calls.expand")}
       >
-        <Avatar uri={isGroup ? null : peer.avatarUrl} size={36} radius={10} name={name} />
+        <Avatar uri={isGroup ? null : peer.avatarUrl} size={36} name={name} />
         <View style={styles.text}>
           <Text style={styles.name} numberOfLines={1}>{name}</Text>
           <Text style={styles.time} numberOfLines={1}><CallDuration fallback={fallback} /></Text>

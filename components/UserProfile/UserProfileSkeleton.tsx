@@ -3,6 +3,7 @@ import { useRouteBusy } from '../../context/RouteBusyContext';
 import React, { useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Avatar from '../common/Avatar';
+import { PROFILE_AVATAR_RADIUS, PROFILE_AVATAR_SIZE } from '../Profile/useProfileCollapse';
 import BadgeArtwork from '../common/BadgeArtwork';
 import { getBadgeHoverOpticalStyle } from '../../libs/misc';
 import { openBadgeShowcase, tierForBadgeImage } from '../../libs/badgeShowcase';
@@ -35,18 +36,21 @@ const UserProfileSkeleton: React.FC<{ seed?: ProfileIdentitySeed | null }> = ({ 
 
       <View className={cinematicPhone ? 'px-4' : 'px-5'}>
         {/* Avatar + follow button row */}
-        <View className="flex-row items-start justify-between" style={{ marginTop: -44 }}>
+        {/* Same seat, size and corner as the real header photo, so the
+            hand-over from placeholder to profile moves and reshapes nothing. */}
+        <View className="flex-row items-start justify-between" style={{ marginTop: -48 }}>
           {hasIdentity ? (
             <Avatar
               uri={seedAvatar}
               name={seed?.displayName}
-              size={96}
+              size={PROFILE_AVATAR_SIZE}
+              radius={PROFILE_AVATAR_RADIUS}
               style={{ borderWidth: 1.5, borderColor: '#18181b', backgroundColor: '#18181b' }}
             />
           ) : (
             <SkeletonBlock
               className="animate-pulse"
-              style={{ width: 96, height: 96, borderRadius: 12, borderWidth: 3, borderColor: colors.background }}
+              style={{ width: PROFILE_AVATAR_SIZE, height: PROFILE_AVATAR_SIZE, borderRadius: PROFILE_AVATAR_RADIUS, borderWidth: 1.5, borderColor: '#18181b' }}
             />
           )}
           {/* Minimal's header button is a 44pt hairline outline, not a slab. */}

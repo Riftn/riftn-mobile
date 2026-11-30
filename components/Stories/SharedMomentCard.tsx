@@ -79,7 +79,7 @@ export function SharedMomentCard({
   ) : null;
   const head = (chip: boolean) => (
     <View style={chip ? [styles.head, styles.chip] : styles.head} pointerEvents="none">
-      <Avatar uri={avatar} size={32} radius={16} name={name} />
+      <Avatar uri={avatar} size={32} name={name} />
       <View style={styles.who}>
         <Text style={styles.name} numberOfLines={1}>{name || t("stories.fromAPost", { defaultValue: "From a post" })}</Text>
         {handle && handle !== name ? <Text style={styles.handle} numberOfLines={1}>@{handle}</Text> : null}
