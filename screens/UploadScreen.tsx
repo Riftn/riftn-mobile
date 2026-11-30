@@ -716,6 +716,8 @@ export default function UploadScreen() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      // Opened from Fractions > Create > Fraction: the post is minted.
+      if (route.params?.mint) { setShouldMint(true); return; }
       const stored = await AsyncStorage.getItem(SHOULD_MINT_KEY).catch(() => null);
       if (cancelled) return;
       if (stored === "true" || stored === "false") {

@@ -12518,6 +12518,11 @@
     }
   },
   "fractions": {
+    "create": "Crear",
+    "createFraction": "Fracción",
+    "createFractionHint": "Publícalo y divídelo en 1000 partes",
+    "createNft": "NFT",
+    "createNftHint": "Crea un NFT único o con varias copias",
     "title": "Fracciones",
     "perUpload": "1000 por subida",
     "nftsSubtitle": "Cualquier NFT, intercambio en un paso",

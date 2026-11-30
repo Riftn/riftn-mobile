@@ -12545,6 +12545,11 @@
     }
   },
   "fractions": {
+    "create": "إنشاء",
+    "createFraction": "جزء",
+    "createFractionHint": "انشره وقسّمه إلى 1000 جزء",
+    "createNft": "NFT",
+    "createNftHint": "اصنع NFT فريدًا أو بعدة نسخ",
     "title": "الأجزاء",
     "perUpload": "1000 لكل رفع",
     "nftsSubtitle": "أي NFT، مبادلة بخطوة واحدة",
