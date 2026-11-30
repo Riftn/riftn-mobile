@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { StatusRow } from '../../components/DM/NotesSheet';
+import { NOTES_QUERY_KEY, StatusRow } from '../../components/DM/NotesSheet';
 import { getNotes, type NoteEntry } from '../../services/notes.service';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
@@ -61,8 +61,21 @@ it('opens a followed account’s status without a matching conversation', async 
 
   fireEvent.press(await screen.findByRole('button', { name: 'Araf: hello' }));
   expect(onOpen).toHaveBeenCalledWith(entry);
+  expect(screen.queryByRole('button', { name: /Your status/ })).toBeNull();
   fireEvent.press(screen.getByRole('button', { name: 'gif-user' }));
   expect(onOpen).toHaveBeenLastCalledWith(gifEntry);
   expect(screen.getByTestId('status-image').props.source).toEqual({ uri: gifUrl });
   expect(screen.queryByText('GIF caption')).toBeNull();
+});
+
+it('leaves the inbox empty above the chats when nobody has a status', () => {
+  jest.mocked(getNotes).mockResolvedValue({ mine: null, notes: [] });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  client.setQueryData(NOTES_QUERY_KEY, { mine: null, notes: [] });
+  const { toJSON } = render(
+    <QueryClientProvider client={client}>
+      <StatusRow me={{ address: '0xdef', username: 'viewer', displayName: 'Viewer', avatarImageUrl: null }} onOpen={jest.fn()} />
+    </QueryClientProvider>,
+  );
+  expect(toJSON()).toBeNull();
 });
