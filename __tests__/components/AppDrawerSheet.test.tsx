@@ -63,7 +63,7 @@ jest.mock('react-native-gesture-handler', () => ({
 }));
 jest.mock('../../components/common/Reorder', () => ({
   ReorderItem: ({ children }: { children: React.ReactNode }) => children,
-  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: {} }),
+  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} } } }),
   justDropped: () => false,
 }));
 jest.mock('react-native-reanimated', () => ({
@@ -73,6 +73,8 @@ jest.mock('react-native-reanimated', () => ({
   useAnimatedReaction: () => undefined,
   withTiming: (value: unknown) => value, runOnJS: (fn: unknown) => fn,
   Easing: { bezier: jest.fn() }, interpolate: jest.fn(() => 0),
+  useDerivedValue: (fn: () => unknown) => ({ value: fn() }),
+  LinearTransition: { duration: () => ({ easing: () => undefined }) },
 }));
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('expo-image', () => ({ Image: 'Image' }));

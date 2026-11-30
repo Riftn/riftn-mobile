@@ -20,6 +20,13 @@
  * on a layout that is still catching up with the last move. The other items
  * glide to their new places with a layout transition.
  *
+ * Carrying to another page (the menu drawer's tabs): with `edge`, a lifted
+ * item resting at the side of the screen calls `edge.onFlip` after a moment,
+ * and keeps calling it while it rests there. The owner slides its pages and
+ * moves `followX` along with them so the item stays under the finger, sets
+ * `frozen` while the item is over another page (no slot changes here), and
+ * puts the gap it should land in on `carryDrop`, which a release glides into.
+ *
  * Usage: `const reorder = useReorder({ ids, onCommit, scrollRef })`, render
  * `reorder.order`, wrap each item in `<ReorderItem id reorder>`, and give the
  * scroller `ref={reorder.scrollRef}` as a Reanimated ScrollView.
@@ -61,6 +68,12 @@ const LIFT_MS = 250;
 const SLIDE_MS = 320;
 const DROP_MS = 280;
 const STAGGER_MS = 40;
+/** How long a lifted item rests at the side of the screen before the page turns. */
+export const EDGE_HOLD_MS = 650;
+/** Width of the strip at each side that counts as "at the edge". */
+const EDGE_ZONE = 34;
+/** After a turn, no new wait at the side until the page has landed. */
+const EDGE_GUARD_MS = 360;
 const SLIDE = LinearTransition.duration(SLIDE_MS).easing(EASE);
 const RESET_SLIDES = Array.from({ length: 11 }, (_, i) =>
   LinearTransition.duration(SLIDE_MS).easing(EASE).delay(i * STAGGER_MS));
@@ -77,12 +90,36 @@ interface Options {
   horizontal?: boolean;
   /** Scale while lifted: 1.06 for tiles, 1.08 for small icons. */
   liftScale?: number;
+  /**
+   * A single row of items of different widths sitting side by side with even
+   * gaps (the menu's tab words): slots are worked out from each item's width.
+   */
+  packed?: boolean;
+  /** Turning pages while lifted (see the header). */
+  edge?: {
+    screenWidth: number;
+    /** 1: may turn left, 2: may turn right (bits). */
+    allowed: SharedValue<number>;
+    /** -1..1 while resting at a side: how close the page is to turning. */
+    progress: SharedValue<number>;
+    onFlip: (dir: number) => void;
+  };
+  /** Extra x for the lifted item: how far its page slid away under the finger. */
+  followX?: Readonly<SharedValue<number>>;
+  /** True while the lifted item is over another page: its own list holds still. */
+  frozen?: SharedValue<boolean>;
+  /** Where a carried item lands, in its own grid's coordinates. */
+  carryDrop?: SharedValue<Rect | null>;
 }
 
 export interface ReorderCtx {
   disabled: boolean;
   horizontal: boolean;
+  packed: boolean;
   liftScale: number;
+  followX: Readonly<SharedValue<number>>;
+  frozen: SharedValue<boolean>;
+  carryDrop: SharedValue<Rect | null>;
   draggingId: string | null;
   /** Set while a reset glides everything back: each item's stagger slot. */
   resetIndex: Map<string, number> | null;
@@ -111,7 +148,48 @@ export interface ReorderCtx {
   end: (next: string[], committed: boolean, id: string, x: number, y: number) => void;
 }
 
-export function useReorder({ ids, onCommit, onDropOutside, disabled = false, horizontal = false, liftScale = 1.06 }: Options) {
+/**
+ * A packed row's slot for `id` in `ord`: the first slot's x plus the widths of
+ * the items before it, so words of different widths line up exactly.
+ */
+function packedSlot(ord: string[], id: string, all: Record<string, Rect>, s: Rect[]): Rect | null {
+  "worklet";
+  const first = s[0];
+  if (!first) return null;
+  const gap = s.length > 1 ? s[1].x - (first.x + first.w) : 0;
+  let x = first.x;
+  for (let i = 0; i < ord.length; i += 1) {
+    const r = all[ord[i]];
+    if (!r) return null;
+    if (ord[i] === id) return { x, y: first.y, w: r.w, h: r.h };
+    x += r.w + gap;
+  }
+  return null;
+}
+
+export function useReorder({
+  ids, onCommit, onDropOutside, disabled = false, horizontal = false, liftScale = 1.06, packed = false,
+  edge, followX: followXIn, frozen: frozenIn, carryDrop: carryDropIn,
+}: Options) {
+  const followXOwn = useSharedValue(0);
+  const frozenOwn = useSharedValue(false);
+  const carryDropOwn = useSharedValue<Rect | null>(null);
+  const followX = followXIn ?? followXOwn;
+  const frozen = frozenIn ?? frozenOwn;
+  const carryDrop = carryDropIn ?? carryDropOwn;
+  const edgeDir = useSharedValue(0);
+  const edgeSince = useSharedValue(0);
+  const edgeAllowedFallback = useSharedValue(0);
+  const edgeProgressFallback = useSharedValue(0);
+  const edgeAllowed = edge?.allowed ?? edgeAllowedFallback;
+  const edgeProgress = edge?.progress ?? edgeProgressFallback;
+  const edgeWidth = edge?.screenWidth ?? 0;
+  const edgeFlipRef = useRef(edge?.onFlip);
+  edgeFlipRef.current = edge?.onFlip;
+  const edgeFlip = useCallback((dir: number) => edgeFlipRef.current?.(dir), []);
+  const edgeEnter = useCallback(() => {
+    Haptics.selectionAsync().catch(() => { /* no haptics */ });
+  }, []);
   const [liveOrder, setLiveOrder] = useState<string[] | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [resetIndex, setResetIndex] = useState<Map<string, number> | null>(null);
@@ -201,6 +279,11 @@ export function useReorder({ ids, onCommit, onDropOutside, disabled = false, hor
     "worklet";
     const id = active.value;
     if (!id) return;
+    // Over another page: nothing here moves.
+    if (frozen.value) {
+      pending.value = -1;
+      return;
+    }
     const s = slots.value;
     const from = s[startIndex.value];
     if (!from) return;
@@ -226,7 +309,7 @@ export function useReorder({ ids, onCommit, onDropOutside, disabled = false, hor
       pending.value = hit;
       pendingSince.value = Date.now();
     }
-  }, [active, slots, startIndex, scroll, scrollStart, tx, ty, horizontal, orderSV, pending, pendingSince]);
+  }, [active, slots, startIndex, scroll, scrollStart, tx, ty, horizontal, orderSV, pending, pendingSince, frozen]);
 
   // Edge scrolling while lifted. Worked out in the scroller's own content
   // coordinates (the slots' space), against the visible window: no screen
@@ -236,7 +319,31 @@ export function useReorder({ ids, onCommit, onDropOutside, disabled = false, hor
     const id = active.value;
     if (!id) return;
     // A finger resting over a slot sends no move events: check the dwell here.
-    settle(false);
+    if (!frozen.value) settle(false);
+    // Resting at the side of the screen turns the page (with `edge`).
+    if (edgeWidth > 0) {
+      const now = Date.now();
+      const ax = absX.value;
+      const want = ax < EDGE_ZONE ? -1 : ax > edgeWidth - EDGE_ZONE ? 1 : 0;
+      const dir = (want === -1 && (edgeAllowed.value & 1)) || (want === 1 && (edgeAllowed.value & 2)) ? want : 0;
+      if (dir !== edgeDir.value) {
+        edgeDir.value = dir;
+        edgeSince.value = Math.max(now, edgeSince.value);
+        if (dir) runOnJS(edgeEnter)();
+      }
+      if (!dir) {
+        if (edgeProgress.value !== 0) edgeProgress.value = withTiming(0, { duration: 160 });
+      } else if (now >= edgeSince.value) {
+        const p = Math.min(1, (now - edgeSince.value) / EDGE_HOLD_MS);
+        edgeProgress.value = dir * p;
+        if (p >= 1) {
+          // Turn, then wait for the page to land before counting again.
+          edgeSince.value = now + EDGE_GUARD_MS;
+          edgeProgress.value = 0;
+          runOnJS(edgeFlip)(dir);
+        }
+      }
+    }
     const v = viewport.value;
     const s = slots.value;
     const from = s[startIndex.value];
@@ -265,7 +372,12 @@ export function useReorder({ ids, onCommit, onDropOutside, disabled = false, hor
 
   useEffect(() => {
     autoScroll.setActive(!!draggingId);
-  }, [draggingId, autoScroll]);
+    if (!draggingId) {
+      edgeDir.value = 0;
+      edgeSince.value = 0;
+      edgeProgress.value = 0;
+    }
+  }, [draggingId, autoScroll, edgeDir, edgeSince, edgeProgress]);
 
   /**
    * Run `change` (a reset) with every item gliding to its new slot, staggered
@@ -282,7 +394,11 @@ export function useReorder({ ids, onCommit, onDropOutside, disabled = false, hor
   const ctx: ReorderCtx = useMemo(() => ({
     disabled,
     horizontal,
+    packed,
     liftScale,
+    followX,
+    frozen,
+    carryDrop,
     draggingId,
     resetIndex,
     layouts,
@@ -307,7 +423,7 @@ export function useReorder({ ids, onCommit, onDropOutside, disabled = false, hor
     settle,
     pending,
     end,
-  }), [disabled, horizontal, liftScale, draggingId, resetIndex, layouts, orderSV, rendered, slots, active, startIndex, tx, ty, absX, absY, scroll, scrollStart, viewport, dropX, dropY, dropping, scrollRef, begin, hitTest, settle, pending, end]);
+  }), [disabled, horizontal, packed, liftScale, followX, frozen, carryDrop, draggingId, resetIndex, layouts, orderSV, rendered, slots, active, startIndex, tx, ty, absX, absY, scroll, scrollStart, viewport, dropX, dropY, dropping, scrollRef, begin, hitTest, settle, pending, end]);
 
   return { order, draggingId, scrollRef, onViewportLayout, animateChange, ctx };
 }
@@ -321,12 +437,14 @@ interface ItemProps {
 
 export function ReorderItem({ id, ctx, children, style }: ItemProps) {
   const {
-    disabled, horizontal, liftScale, draggingId, resetIndex, layouts, order, rendered, slots, active, startIndex, tx, ty, absX, absY,
+    disabled, horizontal, packed, liftScale, followX, frozen, carryDrop, draggingId, resetIndex, layouts, order, rendered, slots, active, startIndex, tx, ty, absX, absY,
     scroll, scrollStart, dropX, dropY, dropping, begin, hitTest, settle, pending, end,
   } = ctx;
 
   // This item's own scale: the press while it holds, the lift, the landing.
   const scale = useSharedValue(1);
+  // Let go over another page: it glides into the gap waiting there.
+  const carried = useSharedValue(false);
 
   const gesture = useMemo(() => Gesture.Pan()
     .enabled(!disabled)
@@ -357,6 +475,7 @@ export function ReorderItem({ id, ctx, children, style }: ItemProps) {
       absY.value = e.absoluteY;
       dropping.value = "";
       pending.value = -1;
+      carried.value = false;
       active.value = id;
       // The lift grows out of the press: scale eases, position never does.
       scale.value = withTiming(liftScale, { duration: LIFT_MS, easing: EASE });
@@ -379,15 +498,28 @@ export function ReorderItem({ id, ctx, children, style }: ItemProps) {
         return;
       }
       scale.value = withTiming(1, { duration: DROP_MS, easing: EASE });
+      const s = slots.value;
+      const from = s[startIndex.value];
+      const ds = scroll.value - scrollStart.value;
+      const target = carryDrop.value;
+      if (frozen.value && from && target) {
+        // Over another page: glide into the gap there; the owner moves it in.
+        carried.value = true;
+        dropX.value = tx.value;
+        dropY.value = ty.value + (horizontal ? 0 : ds);
+        dropping.value = id;
+        dropX.value = withTiming(target.x - from.x, { duration: DROP_MS, easing: EASE });
+        dropY.value = withTiming(target.y - from.y, { duration: DROP_MS, easing: EASE });
+        active.value = "";
+        runOnJS(end)(order.value, success, id, e.absoluteX, e.absoluteY);
+        return;
+      }
       // Let go over another slot: it goes there, rested on or not.
       settle(true);
       // Glide from where the finger left it into the slot it now owns.
-      const s = slots.value;
       const ord = order.value;
       const cur = ord.indexOf(id);
-      const from = s[startIndex.value];
-      const to = s[cur];
-      const ds = scroll.value - scrollStart.value;
+      const to = packed ? packedSlot(ord, id, layouts.value, s) : s[cur];
       if (from && to) {
         dropX.value = tx.value + (horizontal ? ds : 0) - (to.x - from.x);
         dropY.value = ty.value + (horizontal ? 0 : ds) - (to.y - from.y);
@@ -397,16 +529,21 @@ export function ReorderItem({ id, ctx, children, style }: ItemProps) {
       }
       active.value = "";
       runOnJS(end)(ord, success, id, e.absoluteX, e.absoluteY);
-    }), [disabled, horizontal, liftScale, id, scale, active, order, layouts, slots, startIndex, scroll, scrollStart, tx, ty, absX, absY, dropX, dropY, dropping, begin, hitTest, settle, pending, end]);
+    }), [disabled, horizontal, packed, liftScale, id, scale, carried, frozen, carryDrop, active, order, layouts, slots, startIndex, scroll, scrollStart, tx, ty, absX, absY, dropX, dropY, dropping, begin, hitTest, settle, pending, end]);
 
   const lifted = useAnimatedStyle(() => {
     if (active.value !== id) {
+      if (dropping.value === id && carried.value) {
+        // Gliding into a gap on the page that slid in: its own page is still
+        // offset by followX.
+        return { zIndex: 50, transform: [{ translateX: dropX.value + followX.value }, { translateY: dropY.value }, { scale: scale.value }] };
+      }
       if (dropping.value === id) {
         // dropX/Y are measured from the slot it lands in; until that layout
         // arrives the item still sits in the slot it was last drawn in.
         const s = slots.value;
-        const target = s[order.value.indexOf(id)];
-        const laid = s[rendered.value.indexOf(id)] ?? target;
+        const target = packed ? packedSlot(order.value, id, layouts.value, s) : s[order.value.indexOf(id)];
+        const laid = (packed ? packedSlot(rendered.value, id, layouts.value, s) : s[rendered.value.indexOf(id)]) ?? target;
         const ox = target && laid ? target.x - laid.x : 0;
         const oy = target && laid ? target.y - laid.y : 0;
         return { zIndex: 50, transform: [{ translateX: dropX.value + ox }, { translateY: dropY.value + oy }, { scale: scale.value }] };
@@ -416,13 +553,13 @@ export function ReorderItem({ id, ctx, children, style }: ItemProps) {
     const s = slots.value;
     const from = s[startIndex.value];
     const ds = scroll.value - scrollStart.value;
-    if (!from) return { zIndex: 50, transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: scale.value }] };
+    if (!from) return { zIndex: 50, transform: [{ translateX: tx.value + followX.value }, { translateY: ty.value }, { scale: scale.value }] };
     // Follow the finger, measured from the slot the item is laid out in now.
-    const to = s[rendered.value.indexOf(id)] ?? from;
+    const to = (packed ? packedSlot(rendered.value, id, layouts.value, s) : s[rendered.value.indexOf(id)]) ?? from;
     return {
       zIndex: 50,
       transform: [
-        { translateX: tx.value + (horizontal ? ds : 0) - (to.x - from.x) },
+        { translateX: tx.value + followX.value + (horizontal ? ds : 0) - (to.x - from.x) },
         { translateY: ty.value + (horizontal ? 0 : ds) - (to.y - from.y) },
         { scale: scale.value },
       ],
@@ -438,8 +575,10 @@ export function ReorderItem({ id, ctx, children, style }: ItemProps) {
       "worklet";
       (all as Record<string, Rect>)[id] = { x, y, w: width, h: height };
       return all;
-    }, false);
-  }, [id, layouts]);
+    // A packed row (the menu's tabs) tells its readers, so the tab pill moves
+    // when a word changes width or place; a grid stays quiet on purpose.
+    }, packed);
+  }, [id, layouts, packed]);
 
   return (
     <GestureDetector gesture={gesture}>

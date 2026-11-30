@@ -28,7 +28,11 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { Image } from "expo-image";
 import { CommonActions, useNavigation, useNavigationState } from "@react-navigation/native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
+  LinearTransition,
+  useDerivedValue,
   useSharedValue,
   useAnimatedReaction,
   type SharedValue,
@@ -68,6 +72,7 @@ import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { defaultMenuGroupOf, favoritesGroup, groupMenuItems, MENU_GROUPS, type MenuGroup } from "../../libs/menuGroups";
 import { saveMenuFavorites, toggleMenuFavorite, useMenuFavorites } from "../../libs/menuFavorites";
 import { moveMenuTile, saveMenuGroupMoves, useMenuGroupMoves } from "../../libs/menuGroupMoves";
+import { applyMenuGroupOrder, saveMenuGroupOrder, useMenuGroupOrder } from "../../libs/menuGroupOrder";
 
 // The menu is a bottom sheet: grab handle, who is signed in, the search field,
 // then a four-column grid of the same glossy 3D icons the web menu uses. It
@@ -94,6 +99,12 @@ const ICON_SIZE = 44;
 const BIG_COLUMNS = 3;
 const BIG_ICON_SIZE = 58;
 const BIG_TILE_HEIGHT = 104;
+// While a held tile waits at the side, the next tab peeks in by this much of a page.
+const EDGE_PEEK = 0.05;
+// The tiles of the tab a held tile was carried to glide aside for it.
+const CARRY_SLIDE = LinearTransition.duration(320).easing(Easing.bezier(0.22, 1, 0.36, 1));
+// The carried tile's glide into its gap, before it joins that tab.
+const CARRY_DROP_MS = 280;
 
 // Per-theme 3D artwork is served by the website (public/theme-icons/<theme>/),
 // the same files the web menu draws, so both stay on one set. expo-image keeps
@@ -423,9 +434,13 @@ const MenuSlot = memo(function MenuSlot({
 
 /**
  * The group words beside the search button (Tabs layout). Same 12px corners
- * as the search field; a glass pill slides under the lit word.
+ * as the search field; a glass pill slides under the lit word. Hold a word and
+ * drag it along the bar to rearrange the tabs, with the same drag as the tiles
+ * (components/common/Reorder). Favorites (the star) stays first.
  */
-function MenuTabs({ labels, pos, onChange, square, surface, tabRefs, starFirst = false }: {
+function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabRefs, starFirst = false }: {
+  /** Each tab's group id, in order. */
+  ids: string[];
   labels: string[];
   /** The first tab is Favorites: a star, so six tabs still fit beside search. */
   starFirst?: boolean;
@@ -434,57 +449,96 @@ function MenuTabs({ labels, pos, onChange, square, surface, tabRefs, starFirst =
   /** The tab on show; fractional while a finger drags the pages. */
   pos: SharedValue<number>;
   onChange: (index: number) => void;
+  /** The new order of the movable tabs (not Favorites). */
+  onReorder?: (ids: string[]) => void;
   square: boolean;
   surface: any;
 }) {
-  const [slots, setSlots] = useState<Array<{ x: number; w: number }>>([]);
+  const [starSlot, setStarSlot] = useState<{ x: number; w: number } | null>(null);
   const [index, setIndex] = useState(0);
   useAnimatedReaction(() => Math.round(pos.value), (next, prev) => {
     if (next !== prev) runOnJS(setIndex)(next);
   });
+  const movableKey = ids.slice(starFirst ? 1 : 0).join(",");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const movable = useMemo(() => ids.slice(starFirst ? 1 : 0), [movableKey]);
+  const reorder = useReorder({
+    ids: movable,
+    onCommit: (next) => onReorder?.(next),
+    disabled: !onReorder || movable.length < 2,
+    horizontal: true,
+    packed: true,
+    liftScale: 1.05,
+  });
+  const { layouts } = reorder.ctx;
+  const rearranging = !!reorder.draggingId;
+  // The pill reads each word's place from the drag's own layout record, so it
+  // lands on the right word however the tabs were arranged.
   const pillStyle = useAnimatedStyle(() => {
-    const n = slots.length;
-    if (n === 0 || n < labels.length) return { opacity: 0 };
+    const n = ids.length;
+    if (n === 0 || rearranging) return { opacity: 0 };
+    const all = layouts.value;
+    // The words sit right after the star; measure from there so the pill
+    // never lands one tab over if a platform reports a different origin.
+    let first = Infinity;
+    for (const k of ids) { const q = all[k]; if (q && q.x < first) first = q.x; }
+    const off = starFirst && starSlot && Number.isFinite(first) ? first - (starSlot.x + starSlot.w) : 0;
+    const slotOf = (i: number) => {
+      "worklet";
+      if (starFirst && i === 0) return starSlot;
+      const r = all[ids[i]];
+      return r ? { x: r.x - off, w: r.w } : null;
+    };
     const p = Math.max(0, Math.min(n - 1, pos.value));
     const i = Math.floor(p);
-    const a = slots[i];
-    const b = slots[Math.min(n - 1, i + 1)] ?? a;
+    const a = slotOf(i);
+    const b = slotOf(Math.min(n - 1, i + 1)) ?? a;
     if (!a || !b) return { opacity: 0 };
     const f = p - i;
     return {
-      opacity: 1,
+      opacity: withTiming(1, { duration: 160 }),
       width: a.w + (b.w - a.w) * f,
       transform: [{ translateX: a.x + (b.x - a.x) * f }],
     };
-  }, [slots, labels.length]);
+  }, [ids, starFirst, starSlot, rearranging]);
+  const tab = (id: string, i: number, lifted: boolean) => (
+    <TouchableOpacity
+      ref={(el) => { if (tabRefs) tabRefs.current[i] = el as unknown as View | null; }}
+      accessibilityRole="tab"
+      accessibilityLabel={starFirst && i === 0 ? labels[i] : undefined}
+      accessibilityState={{ selected: i === index }}
+      activeOpacity={0.7}
+      onPress={() => { if (!justDropped()) onChange(i); }}
+      onLayout={starFirst && i === 0 ? (e) => {
+        const { x: left, width } = e.nativeEvent.layout;
+        setStarSlot((prev) => (prev?.x === left && prev?.w === width ? prev : { x: left, w: width }));
+      } : undefined}
+      style={[
+        styles.tabButton,
+        starFirst && i === 0 && styles.tabButtonStar,
+        rearranging && i === index && !lifted && styles.tabButtonHeld,
+        lifted && styles.tabButtonLifted,
+        square && styles.square,
+      ]}
+    >
+      {starFirst && i === 0
+        ? <Icon name="Star" size={16} color={i === index ? "#FFFFFF" : "#A1A1AA"} fill={i === index ? "#FFFFFF" : "none"} />
+        : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1}>{labels[i]}</Text>}
+    </TouchableOpacity>
+  );
   return (
     <View accessibilityRole="tablist" style={[styles.tabsBar, surface, square && styles.square]}>
       <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillStyle]} />
-      {labels.map((label, i) => (
-        <TouchableOpacity
-          key={i}
-          ref={(el) => { if (tabRefs) tabRefs.current[i] = el as unknown as View | null; }}
-          accessibilityRole="tab"
-          accessibilityLabel={starFirst && i === 0 ? label : undefined}
-          accessibilityState={{ selected: i === index }}
-          activeOpacity={0.7}
-          onPress={() => onChange(i)}
-          onLayout={(e) => {
-            const { x: left, width } = e.nativeEvent.layout;
-            setSlots((prev) => {
-              if (prev[i]?.x === left && prev[i]?.w === width) return prev;
-              const next = [...prev];
-              next[i] = { x: left, w: width };
-              return next;
-            });
-          }}
-          style={[styles.tabButton, starFirst && i === 0 && styles.tabButtonStar]}
-        >
-          {starFirst && i === 0
-            ? <Icon name="Star" size={16} color={i === index ? "#FFFFFF" : "#A1A1AA"} fill={i === index ? "#FFFFFF" : "none"} />
-            : <Text style={[styles.tabText, i === index && styles.tabTextActive]} numberOfLines={1}>{label}</Text>}
-        </TouchableOpacity>
-      ))}
+      {starFirst && tab(ids[0], 0, false)}
+      {reorder.order.map((id) => {
+        const i = ids.indexOf(id);
+        if (i < 0) return null;
+        return (
+          <ReorderItem key={id} id={id} ctx={reorder.ctx} style={styles.tabSlot}>
+            {tab(id, i, reorder.draggingId === id)}
+          </ReorderItem>
+        );
+      })}
     </View>
   );
 }
@@ -725,7 +779,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   );
   const groupMoves = useMenuGroupMoves();
   const favoriteIds = useMenuFavorites();
-  const homeGroups = useMemo(() => groupMenuItems(restingItems, groupMoves, navOrderId), [restingItems, groupMoves]);
+  const groupOrder = useMenuGroupOrder();
+  // In the order the tabs were dragged into (libs/menuGroupOrder).
+  const homeGroups = useMemo(
+    () => applyMenuGroupOrder(groupMenuItems(restingItems, groupMoves, navOrderId), groupOrder),
+    [restingItems, groupMoves, groupOrder],
+  );
   // Tabs layout: Favorites first, before Main (libs/menuFavorites).
   const withFavorites = homeGroups.length > 1 && menuLayout === "tabs";
   const menuGroups = useMemo(
@@ -738,6 +797,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const [menuTab, setMenuTab] = useState(firstTab);
   const [favoritesEditOpen, setFavoritesEditOpen] = useState(false);
   const tabIndex = Math.min(menuTab, Math.max(0, menuGroups.length - 1));
+  // The tab a held tile was lifted on. Its grid keeps the drag while the tile
+  // is carried to another tab, so the finger never loses it.
+  const [heldTab, setHeldTab] = useState<number | null>(null);
+  const gridTab = heldTab != null && heldTab < menuGroups.length ? heldTab : tabIndex;
   const [openFolder, setOpenFolder] = useState<string | null>(null);
   // Tabs: search is a button beside the group words until tapped, then that
   // row is the search field (X turns it back).
@@ -759,10 +822,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // Sections layout is several grids, so it holds still.
   const reorderPool = useMemo(() => {
     if (searching || !grouped) return visibleItems;
-    if (menuLayout === "tabs") return menuGroups[tabIndex]?.items ?? [];
+    if (menuLayout === "tabs") return menuGroups[gridTab]?.items ?? [];
     if (menuLayout === "folders") return menuGroups[0]?.items ?? [];
     return [];
-  }, [searching, grouped, visibleItems, menuLayout, menuGroups, tabIndex]);
+  }, [searching, grouped, visibleItems, menuLayout, menuGroups, gridTab]);
   // Sized from the resting grid's names, so a search does not resize the tiles.
   const gridLabels = useMemo(() => NAV_ITEMS.filter((item) => !item.searchOnly).map((item) => t(item.labelKey)), [t]);
   const tileLabel = useTileLabelSize(gridLabels, tileWidth);
@@ -773,7 +836,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const savedMenuOrder = useNavOrder("menu");
   const menuWallet = ((user as any)?.walletAddress || (user as any)?.address || "").toLowerCase() || null;
   // On Favorites the tiles keep their own order and a drag saves that order.
-  const onFavorites = !searching && tabsHeader && menuGroups[tabIndex]?.id === "favorites";
+  const onFavorites = !searching && tabsHeader && menuGroups[gridTab]?.id === "favorites";
   const orderedItems = useMemo(
     () => (searching || onFavorites ? reorderPool : applyNavOrder(reorderPool, savedMenuOrder, (item) => navOrderId(item.labelKey))),
     [searching, onFavorites, reorderPool, savedMenuOrder],
@@ -794,6 +857,65 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // tile on another tab moves it to that group (libs/menuGroupMoves).
   const tabBounds = useRef<Array<{ x: number; y: number; w: number; h: number } | null>>([]);
   const tabRefs = useRef<Array<View | null>>([]);
+  // Carrying a held tile to another tab (Tabs layout): rest it at the side of
+  // the screen and the next tab slides in under it, its tiles open a gap where
+  // the finger is, and letting go drops it there. The tile never leaves the
+  // finger: it stays in its own tab's drag and rides along as the pages move.
+  // A light tick on reaching the side, a firmer one as the page turns.
+  const tabPos = useSharedValue(0);
+  const tabPageWidth = screenWidth - SHEET_BORDER_X;
+  const edgeProgress = useSharedValue(0);
+  const edgeAllowed = useSharedValue(0);
+  const heldTabSV = useSharedValue(-1);
+  const stripPos = useDerivedValue(() => tabPos.value + edgeProgress.value * EDGE_PEEK);
+  const followX = useDerivedValue(() => (heldTabSV.value < 0 ? 0 : (stripPos.value - heldTabSV.value) * tabPageWidth));
+  const carryFrozen = useSharedValue(false);
+  const carryDrop = useSharedValue<{ x: number; y: number; w: number; h: number } | null>(null);
+  const carryCount = useSharedValue(0);
+  const gridOrigin = useSharedValue<{ x: number; y: number; scroll: number } | null>(null);
+  const [carry, setCarry] = useState<{ id: string; to: number } | null>(null);
+  const [carrySlot, setCarrySlot] = useState(0);
+  const carryRef = useRef(carry);
+  carryRef.current = carry;
+  const carrySlotRef = useRef(carrySlot);
+  carrySlotRef.current = carrySlot;
+  const carryCommitting = useRef(false);
+  const draggingRef = useRef<string | null>(null);
+  const tabsAreaRef = useRef<View>(null);
+  const scrollOffsetRef = useRef<SharedValue<number> | null>(null);
+  const flipLive = useRef({ tabIndex, heldTab, menuGroups });
+  flipLive.current = { tabIndex, heldTab, menuGroups };
+  const slotRect = useCallback((i: number) => ({
+    x: (i % BIG_COLUMNS) * (bigTileWidth + GRID_GAP),
+    y: Math.floor(i / BIG_COLUMNS) * (BIG_TILE_HEIGHT + GRID_GAP),
+    w: bigTileWidth,
+    h: BIG_TILE_HEIGHT,
+  }), [bigTileWidth]);
+  const onEdgeFlip = useCallback((dir: number) => {
+    const { tabIndex: at, heldTab: home, menuGroups: groups } = flipLive.current;
+    const id = draggingRef.current;
+    const to = at + dir;
+    const target = groups[to];
+    if (!id || home == null || !target || target.id === "favorites") return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => { /* no haptics */ });
+    setMenuTab(to);
+    if (to === home) {
+      // Back on its own tab: the usual rearranging takes over again.
+      carryFrozen.value = false;
+      carryDrop.value = null;
+      setCarry(null);
+      return;
+    }
+    const n = target.items.length;
+    carryCount.value = n;
+    carryDrop.value = slotRect(n);
+    carryFrozen.value = true;
+    setCarrySlot(n);
+    setCarry({ id, to });
+    tabsAreaRef.current?.measureInWindow((x, y) => {
+      gridOrigin.value = { x: x + GRID_PADDING, y, scroll: scrollOffsetRef.current?.value ?? 0 };
+    });
+  }, [carryCount, carryDrop, carryFrozen, gridOrigin, slotRect]);
   const onDropOutside = (id: string, x: number, y: number) => {
     if (tabsHeader && !searching) {
       const hit = tabBounds.current.findIndex((b) => !!b && x >= b.x && x <= b.x + b.w && y >= b.y - 8 && y <= b.y + b.h + 8);
@@ -808,12 +930,93 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         return moveMenuTile(id, group.id, defaultMenuGroupOf(item.labelKey), isSignedIn ? menuWallet : null);
       }
     }
+    // Let go over the tab it was carried to: it glides into the gap, then
+    // joins that tab in that spot.
+    const carried = carryRef.current;
+    if (carried && carryFrozen.value) {
+      const target = menuGroups[carried.to];
+      const targetId = target?.id;
+      const item = itemsById.get(id);
+      if (target && targetId && targetId !== "favorites" && item) {
+        carryCommitting.current = true;
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { /* no haptics */ });
+        const slot = carrySlotRef.current;
+        const wallet = isSignedIn ? menuWallet : null;
+        setTimeout(() => {
+          moveMenuTile(id, targetId, defaultMenuGroupOf(item.labelKey), wallet);
+          const ids = sortGroup(target).map((i) => navOrderId(i.labelKey)).filter((other) => other !== id);
+          ids.splice(Math.min(slot, ids.length), 0, id);
+          saveNavOrder("menu", ids, DEFAULT_MENU_IDS, wallet);
+          carryCommitting.current = false;
+          heldTabSV.value = -1;
+          carryFrozen.value = false;
+          carryDrop.value = null;
+          setHeldTab(null);
+          setCarry(null);
+        }, CARRY_DROP_MS);
+        return true;
+      }
+    }
     const r = targetBounds.current;
     if (!r || x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) return false;
     toggleHomeShortcut(id, menuWallet);
     return true;
   };
-  const menuReorder = useReorder({ ids: orderedIds, onCommit: commitMenuOrder, disabled: reorderOff, onDropOutside });
+  const menuReorder = useReorder({
+    ids: orderedIds,
+    onCommit: commitMenuOrder,
+    disabled: reorderOff,
+    onDropOutside,
+    edge: { screenWidth, allowed: edgeAllowed, progress: edgeProgress, onFlip: onEdgeFlip },
+    followX,
+    frozen: carryFrozen,
+    carryDrop,
+  });
+  scrollOffsetRef.current = menuReorder.ctx.scroll;
+  // Which tabs a held tile may be carried to: the neighbours, never Favorites.
+  useEffect(() => {
+    const home = heldTab ?? tabIndex;
+    const ok = (i: number) => tabsHeader && !searching && !!menuGroups[i] && menuGroups[i].id !== "favorites" && menuGroups[home]?.id !== "favorites";
+    edgeAllowed.value = (ok(tabIndex - 1) ? 1 : 0) | (ok(tabIndex + 1) ? 2 : 0);
+  }, [tabIndex, heldTab, menuGroups, tabsHeader, searching, edgeAllowed]);
+  // A lift remembers its tab; a drop (once any carry has landed) forgets it.
+  useEffect(() => {
+    draggingRef.current = menuReorder.draggingId;
+    if (menuReorder.draggingId) {
+      setHeldTab((prev) => {
+        const next = prev ?? flipLive.current.tabIndex;
+        heldTabSV.value = next;
+        return next;
+      });
+      return;
+    }
+    if (carryCommitting.current) return;
+    heldTabSV.value = -1;
+    carryFrozen.value = false;
+    carryDrop.value = null;
+    setHeldTab(null);
+    setCarry(null);
+  }, [menuReorder.draggingId, heldTabSV, carryFrozen, carryDrop]);
+  // Over the tab it was carried to: the gap follows the finger.
+  const { absX: dragX, absY: dragY, scroll: dragScroll } = menuReorder.ctx;
+  useAnimatedReaction(() => {
+    if (!carryFrozen.value) return -1;
+    const o = gridOrigin.value;
+    if (!o) return -1;
+    const top = o.y - (dragScroll.value - o.scroll);
+    const col = Math.max(0, Math.min(BIG_COLUMNS - 1, Math.floor((dragX.value - o.x + GRID_GAP / 2) / (bigTileWidth + GRID_GAP))));
+    const row = Math.max(0, Math.floor((dragY.value - top + GRID_GAP / 2) / (BIG_TILE_HEIGHT + GRID_GAP)));
+    return Math.min(row * BIG_COLUMNS + col, carryCount.value);
+  }, (slot, prev) => {
+    if (slot < 0 || slot === prev) return;
+    carryDrop.value = {
+      x: (slot % BIG_COLUMNS) * (bigTileWidth + GRID_GAP),
+      y: Math.floor(slot / BIG_COLUMNS) * (BIG_TILE_HEIGHT + GRID_GAP),
+      w: bigTileWidth,
+      h: BIG_TILE_HEIGHT,
+    };
+    runOnJS(setCarrySlot)(slot);
+  }, [bigTileWidth]);
   useEffect(() => {
     if (!menuReorder.draggingId) return;
     tabRefs.current.forEach((ref, i) => {
@@ -846,12 +1049,24 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // finger; tabPos is the group on show, fractional mid-drag, and the tab
   // pill reads it too.
   const tabCount = menuGroups.length;
-  const tabPos = useSharedValue(0);
   const swipeFrom = useSharedValue(0);
-  const tabPageWidth = screenWidth - SHEET_BORDER_X;
+  // Rearranging the tabs keeps the same group on show at its new place: no slide.
+  const jumpTab = useRef(false);
   useEffect(() => {
-    tabPos.value = visible ? withTiming(tabIndex, TAB_TIMING) : tabIndex;
+    const jump = jumpTab.current;
+    jumpTab.current = false;
+    tabPos.value = visible && !jump ? withTiming(tabIndex, TAB_TIMING) : tabIndex;
   }, [tabIndex, visible, tabPos]);
+  const reorderTabs = useCallback((ids: string[]) => {
+    const groups = flipLive.current.menuGroups;
+    const activeId = groups[flipLive.current.tabIndex]?.id;
+    saveMenuGroupOrder(ids, isSignedIn ? menuWallet : null);
+    const at = applyMenuGroupOrder(groups, ids).findIndex((group) => group.id === activeId);
+    if (at >= 0 && at !== flipLive.current.tabIndex) {
+      jumpTab.current = true;
+      setMenuTab(at);
+    }
+  }, [isSignedIn, menuWallet]);
   const tabSwipe = Gesture.Pan()
     .enabled(tabsHeader && !searching && !menuReorder.draggingId && tabCount > 1)
     .activeOffsetX([-12, 12])
@@ -878,8 +1093,16 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       if (next !== from) runOnJS(setMenuTab)(next);
     });
   const tabStripStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: -tabPos.value * tabPageWidth }],
+    transform: [{ translateX: -stripPos.value * tabPageWidth }],
   }), [tabPageWidth]);
+  // The side a held tile waits at: a soft glow and an arrow, filling while
+  // the next tab gets ready to slide in.
+  const edgeLeftStyle = useAnimatedStyle(() => ({
+    opacity: edgeProgress.value < 0 ? 0.45 + 0.55 * -edgeProgress.value : 0,
+  }));
+  const edgeRightStyle = useAnimatedStyle(() => ({
+    opacity: edgeProgress.value > 0 ? 0.45 + 0.55 * edgeProgress.value : 0,
+  }));
   // An opened folder's panel lands under the folders, often below the fold.
   useEffect(() => {
     if (!openFolder) return;
@@ -1053,32 +1276,55 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   };
 
   const hairline = skin?.card?.borderColor ?? "rgba(255, 255, 255, 0.10)";
+  // The tab a held tile was carried to: its tiles, with a gap where the finger
+  // is; the tiles glide aside as the gap moves.
+  const carryPage = (group: MenuGroup<DrawerItem>) => {
+    const tiles = sortGroup(group).map((item) => (
+      <Animated.View key={item.labelKey} layout={CARRY_SLIDE}>{renderPlain(item, bigTileWidth, true)}</Animated.View>
+    ));
+    tiles.splice(Math.min(carrySlot, tiles.length), 0, (
+      <Animated.View
+        key="carry-gap"
+        layout={CARRY_SLIDE}
+        testID="menu-carry-gap"
+        style={[styles.carryGap, { width: bigTileWidth, height: BIG_TILE_HEIGHT, borderColor: hairline }, square && styles.square]}
+      />
+    ));
+    return <View style={styles.grid}>{tiles}</View>;
+  };
   const dragGrid = (big: boolean) => (
     <View style={styles.grid}>
       {menuReorder.order.map((id) => itemsById.get(id)).filter((item): item is DrawerItem => !!item).map((item) => renderItem(item, big))}
     </View>
   );
-  const reorderHint = (
-    <View style={styles.reorderHint}>
-      <Text style={styles.reorderHintText}>
-        {tabsHeader
-          ? t("nav.reorderHintGroups", { defaultValue: "Hold and drag any icon to rearrange, or onto another tab to move it" })
-          : t("nav.reorderHint", { defaultValue: "Hold and drag any icon to rearrange" })}
-      </Text>
-      {(savedMenuOrder.length > 0 || Object.keys(groupMoves).length > 0) && (
-        <TouchableOpacity
-          accessibilityRole="button"
-          onPress={() => menuReorder.animateChange(
-            () => {
-              resetNavOrder("menu", isSignedIn ? menuWallet : null);
-              // Reset also puts every tile back in its own group.
-              if (Object.keys(groupMoves).length) saveMenuGroupMoves({}, isSignedIn ? menuWallet : null);
-            },
-            reorderPool.map((item) => navOrderId(item.labelKey)),
-          )}
-          hitSlop={{ top: 14, bottom: 14, left: 10, right: 10 }}
-        >
-          <Text style={styles.reorderReset}>{t("nav.reorderReset", { defaultValue: "Reset" })}</Text>
+  // Under the tiles: Move a shortcut and, once anything was rearranged, Reset
+  // (every tile and tab back in place). Two quiet chips side by side.
+  const menuCustomised = savedMenuOrder.length > 0 || Object.keys(groupMoves).length > 0 || groupOrder.length > 0;
+  const resetMenu = () => menuReorder.animateChange(
+    () => {
+      resetNavOrder("menu", isSignedIn ? menuWallet : null);
+      if (Object.keys(groupMoves).length) saveMenuGroupMoves({}, isSignedIn ? menuWallet : null);
+      if (groupOrder.length) {
+        jumpTab.current = true;
+        saveMenuGroupOrder([], isSignedIn ? menuWallet : null);
+      }
+    },
+    reorderPool.map((item) => navOrderId(item.labelKey)),
+  );
+  // The page kit's quiet chip: a faint wash and the sheet's hairline.
+  const chip = [styles.menuChip, { backgroundColor: appTheme.isMinimal ? "transparent" : "rgba(255, 255, 255, 0.07)", borderColor: hairline }, square && styles.square];
+  const editActions = (withMove: boolean) => (withMove || menuCustomised) && (
+    <View style={styles.menuActions}>
+      {withMove && (
+        <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => setMovePickerOpen(true)} style={chip} testID="menu-move-shortcut">
+          <Icon name="ArrowLeftRight" size={16} color="#E4E4E7" strokeWidth={2} />
+          <Text style={styles.menuChipText}>{t("nav.shortcutPicker.title")}</Text>
+        </TouchableOpacity>
+      )}
+      {menuCustomised && (
+        <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={resetMenu} style={chip} testID="menu-reset">
+          <Icon name="RotateCcw" size={16} color="#E4E4E7" strokeWidth={2} />
+          <Text style={styles.menuChipText}>{t("nav.reorderReset", { defaultValue: "Reset" })}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -1110,11 +1356,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         {menuReorder.draggingId && (
           <Text style={{ color: appTheme.colors.foreground, backgroundColor: appTheme.colors.background, borderRadius: 18, overflow: "hidden", paddingHorizontal: 16, paddingVertical: 8, fontWeight: "600" }}>
             {t(pins.includes(menuReorder.draggingId) ? "communities.unpin" : "communities.pin")} · {t("nav.home")}
-          </Text>
-        )}
-        {menuReorder.draggingId && tabsHeader && (
-          <Text style={{ marginTop: 8, color: appTheme.colors.foreground, backgroundColor: appTheme.colors.background, borderRadius: 18, overflow: "hidden", paddingHorizontal: 14, paddingVertical: 6, fontSize: 13, fontWeight: "600" }}>
-            {t("nav.moveGroupHint", { defaultValue: "Drop on another tab to move it there" })}
           </Text>
         )}
       </View>
@@ -1203,32 +1444,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                     ) : handle ? <Text style={styles.headerHandle} numberOfLines={1}>{handle}</Text> : null}
                   </View>
                 </TouchableOpacity>
-                {DIGITAL_PURCHASES_ENABLED && Number.isFinite(walletBalance) && (walletBalance > 0 || legacyBalance > 0) && (
-                  <View style={styles.balanceControls}>
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      accessibilityLabel={balanceHidden ? t("wallet.showBalance", { defaultValue: "Show balance" }) : t("wallet.hideBalance", { defaultValue: "Hide balance" })}
-                      accessibilityState={{ selected: balanceHidden }}
-                      onPress={() => setBalanceHidden(!balanceHidden)}
-                      activeOpacity={0.6}
-                      style={styles.balanceEye}
-                      testID="drawer-balance-eye"
-                    >
-                      <Icon name={balanceHidden ? "EyeOff" : "Eye"} size={20} color={appTheme.colors.foreground} />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      accessibilityLabel={balanceHidden ? t("nav.wallet") : `${t("nav.wallet")} ${walletBalance.toLocaleString()}`}
-                      onPress={() => navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
-                      activeOpacity={0.7}
-                      style={[styles.balanceChip, square && styles.square]}
-                    >
-                      <DhbCoin size={16} />
-                      {/* Compact from 10k up, so the chip never squeezes the counts line (Requests eaf824e2). */}
-                      <Text style={styles.balanceText}>{balanceHidden ? HIDDEN_BALANCE : walletBalance >= 10_000 ? formatCompactNumber(walletBalance) : walletBalance.toLocaleString()}</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
                 <MenuAccountSwitcher
                   avatarUrl={avatarUrl}
                   name={displayName || handle}
@@ -1269,6 +1484,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             </TouchableOpacity>
             <MenuTabs
               tabRefs={tabRefs}
+              ids={menuGroups.map((group) => group.id)}
+              onReorder={reorderTabs}
               labels={menuGroups.map((group) => t(group.labelKey, group.fallback))}
               starFirst={withFavorites}
               pos={tabPos}
@@ -1327,7 +1544,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             <>
               {/* Search results, ranked: one grid whatever the layout. */}
               {orderedItems.length > 0 && dragGrid(bigTiles)}
-              {!searching && reorderHint}
+              {!searching && editActions(menuGroups.length > 0)}
             </>
           ) : menuLayout === "sections" ? (
             menuGroups.map((group, i) => (
@@ -1387,16 +1604,18 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   </View>
                 );
               })()}
-              {reorderHint}
+              {editActions(true)}
             </>
           ) : (
             <>
               {/* Tabs: the groups side by side; a sideways drag moves them. */}
               <GestureDetector gesture={tabSwipe}>
-                <View style={{ minHeight: tabsMinHeight, marginHorizontal: -GRID_PADDING, overflow: "hidden" }}>
+                <View ref={tabsAreaRef} collapsable={false} style={{ minHeight: tabsMinHeight, marginHorizontal: -GRID_PADDING, overflow: "hidden" }}>
                   <Animated.View style={[{ flexDirection: "row", width: tabPageWidth * tabCount }, tabStripStyle]}>
                     {menuGroups.map((group, i) => {
                       const current = i === tabIndex;
+                      // The held tile's own tab keeps its drag grid while the tile is carried away.
+                      const dragHere = i === gridTab;
                       return (
                         <View
                           key={group.id}
@@ -1418,7 +1637,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                                       {t("nav.favorites.emptyHint", "Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.")}
                                     </Text>
                                   </View>
-                                ) : current ? dragGrid(true) : (
+                                ) : dragHere ? dragGrid(true) : (
                                   <View style={styles.grid}>{group.items.map((item) => renderPlain(item, bigTileWidth, true))}</View>
                                 )}
                                 <PrimaryButton
@@ -1430,8 +1649,11 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                                 />
                               </View>
                             )
-                            : current
+                            : dragHere
                             ? dragGrid(true)
+                            // The tab a held tile was carried to: a gap opens where it will land.
+                            : carry && carry.to === i
+                            ? carryPage(group)
                             // Every group stays drawn (a handful of tiles each), so a
                             // tab change never builds a page or reloads its art mid-swipe.
                             : (
@@ -1441,6 +1663,15 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                       );
                     })}
                   </Animated.View>
+                  {/* The side a held tile waits at. */}
+                  <Animated.View pointerEvents="none" style={[styles.edgeGlow, { left: 0 }, edgeLeftStyle]}>
+                    <LinearGradient colors={["rgba(255,255,255,0.18)", "rgba(255,255,255,0)"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+                    <Icon name="ChevronLeft" size={20} color="#FFFFFF" strokeWidth={2.2} />
+                  </Animated.View>
+                  <Animated.View pointerEvents="none" style={[styles.edgeGlow, { right: 0 }, edgeRightStyle]}>
+                    <LinearGradient colors={["rgba(255,255,255,0)", "rgba(255,255,255,0.18)"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+                    <Icon name="ChevronRight" size={20} color="#FFFFFF" strokeWidth={2.2} />
+                  </Animated.View>
                 </View>
               </GestureDetector>
               <View style={styles.dots}>
@@ -1448,15 +1679,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <View key={group.id} style={[styles.dot, i === tabIndex && styles.dotOn]} />
                 ))}
               </View>
-              {reorderHint}
+              {editActions(true)}
             </>
           )}
 
-          {!searching && menuGroups.length > 0 && (
-            <TouchableOpacity accessibilityRole="button" onPress={() => setMovePickerOpen(true)} className="items-center p-3">
-              <Text style={{ color: appTheme.colors.foreground }} className="text-sm font-semibold">{t("nav.shortcutPicker.title")}</Text>
-            </TouchableOpacity>
-          )}
           {searching && (
             <>
               {visibleItems.length === 0 && (
@@ -1486,6 +1712,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
         {isSignedIn && (
           <View style={[styles.footer, { borderTopColor: hairline }]}>
+            <View style={[styles.footerSide, { alignItems: "flex-start" }]}>
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel={t("sidebar.logOut")}
@@ -1495,17 +1722,49 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
               style={[styles.logoutButton, isSigningOut && styles.logoutButtonDisabled]}
             >
               <Icon name="LogOut" size={20} color="#A1A1AA" strokeWidth={1.8} />
-              <Text style={styles.logoutLabel}>{t("sidebar.logOut")}</Text>
+              <Text style={styles.logoutLabel} numberOfLines={1}>{t("sidebar.logOut")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={t("sidebar.post")}
-              activeOpacity={0.7}
-              onPress={handlePost}
-              style={styles.postButton}
-            >
-              <Icon name="SquarePen" size={20} color="#FFFFFF" strokeWidth={2} />
-            </TouchableOpacity>
+            </View>
+            {/* Your balance, in the middle between Log out and Post. */}
+            <View style={styles.footerMiddle} pointerEvents="box-none">
+            {DIGITAL_PURCHASES_ENABLED && Number.isFinite(walletBalance) && (walletBalance > 0 || legacyBalance > 0) && (
+              <View style={styles.balanceControls}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={balanceHidden ? t("wallet.showBalance", { defaultValue: "Show balance" }) : t("wallet.hideBalance", { defaultValue: "Hide balance" })}
+                  accessibilityState={{ selected: balanceHidden }}
+                  onPress={() => setBalanceHidden(!balanceHidden)}
+                  activeOpacity={0.6}
+                  style={styles.balanceEye}
+                  testID="drawer-balance-eye"
+                >
+                  <Icon name={balanceHidden ? "EyeOff" : "Eye"} size={20} color={appTheme.colors.foreground} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={balanceHidden ? t("nav.wallet") : `${t("nav.wallet")} ${walletBalance.toLocaleString()}`}
+                  onPress={() => navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
+                  activeOpacity={0.7}
+                  style={[styles.balanceChip, square && styles.square]}
+                >
+                  <DhbCoin size={16} />
+                  {/* Compact from 10k up, so it always fits between Log out and Post. */}
+                  <Text style={styles.balanceText}>{balanceHidden ? HIDDEN_BALANCE : walletBalance >= 10_000 ? formatCompactNumber(walletBalance) : walletBalance.toLocaleString()}</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            </View>
+            <View style={styles.footerSide}>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={t("sidebar.post")}
+                activeOpacity={0.7}
+                onPress={handlePost}
+                style={styles.postButton}
+              >
+                <Icon name="SquarePen" size={20} color="#FFFFFF" strokeWidth={2} />
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       </Animated.View>
@@ -1723,7 +1982,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   balanceEye: {
-    width: 44,
+    width: 36,
     height: 44,
     alignItems: "center",
     justifyContent: "center",
@@ -1812,6 +2071,18 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.28)",
   },
   tabButtonStar: { flexGrow: 0, paddingHorizontal: 10 },
+  // A movable tab's wrapper (the drag handle): grows like the words did.
+  tabSlot: { flexGrow: 1 },
+  // While tabs are rearranged the pill waits; the lit word keeps a faint fill.
+  tabButtonHeld: { backgroundColor: "rgba(255, 255, 255, 0.08)", borderRadius: 9 },
+  tabButtonLifted: {
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
+    borderRadius: 9,
+    shadowColor: "#000",
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+  },
   favoritesEmpty: {
     minHeight: 200,
     alignItems: "center",
@@ -1935,25 +2206,39 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 10,
   },
-  reorderHint: {
+  menuActions: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     marginTop: 14,
-    paddingHorizontal: 8,
   },
-  reorderHintText: {
-    color: "#71717A",
-    fontSize: 13,
-    lineHeight: 17,
-    textAlign: "center",
+  menuChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 13,
+    borderRadius: 10,
+    borderWidth: 1,
   },
-  reorderReset: {
-    color: "#D4D4D8",
+  menuChipText: {
+    color: "#E4E4E7",
     fontSize: 13,
-    lineHeight: 17,
     fontWeight: "600",
+  },
+  edgeGlow: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: 30,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  carryGap: {
+    borderRadius: 14,
+    borderWidth: 1,
+    borderStyle: "dashed",
   },
   tile: {
     alignItems: "center",
@@ -2049,12 +2334,15 @@ const styles = StyleSheet.create({
   },
   logoutButton: {
     height: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     borderRadius: 12,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
   },
+  // Log out and Post take equal sides so the balance sits in the true middle.
+  footerSide: { flexBasis: 0, flexGrow: 1, alignItems: "flex-end" },
+  footerMiddle: { flexShrink: 0, alignItems: "center", justifyContent: "center" },
   postButton: {
     width: 48,
     height: 48,
