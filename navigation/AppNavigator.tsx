@@ -397,6 +397,11 @@ function AppNavigatorContent() {
           name={ScreenNames.Gratitude}
           getComponent={() => deferredScreen('../screens/GratitudeScreen#default', () => require("../screens/GratitudeScreen").default)}
         />
+        {/* Debates board: take a side, challenge someone, debate on a Stage. */}
+        <Stack.Screen
+          name={ScreenNames.Debates}
+          getComponent={() => deferredScreen('../screens/DebatesScreen#default', () => require("../screens/DebatesScreen").default)}
+        />
         <Stack.Screen
           name={ScreenNames.Spend}
           getComponent={() => deferredScreen('../screens/SpendScreen#default', () => require("../screens/SpendScreen").default)}

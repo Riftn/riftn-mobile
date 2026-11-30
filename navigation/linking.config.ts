@@ -335,6 +335,7 @@ export const DeepLinkPaths = {
   MY_WEEK: 'app/week',
   ARCADE_STREAMWICH: 'arcade/streamwich',
   ARCADE_GRATITUDE: 'arcade/gratitude',
+  DEBATES: 'debates',
   ARCADE_SPEND: 'arcade/spend',
   ARCADE_CHESTARD: 'arcade/chestard',
   ARCADE_SPLURGE: 'arcade/splurge',
@@ -587,6 +588,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Gratitude]: {
             path: DeepLinkPaths.ARCADE_GRATITUDE,
             parse: { game: (game: string) => game },
+          },
+          [ScreenNames.Debates]: {
+            path: DeepLinkPaths.DEBATES,
+            parse: { debate: (debate: string) => debate },
           },
           [ScreenNames.Spend]: {
             path: DeepLinkPaths.ARCADE_SPEND,
