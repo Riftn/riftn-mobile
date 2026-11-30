@@ -7854,6 +7854,12 @@
     }
   },
   "upload": {
+    "liveTiming": {
+      "later": "Plannen voor later",
+      "laterHint": "Volgers krijgen een herinnering voordat je begint.",
+      "nowHint": "Je camera gaat aan zodra je op Go Live tikt.",
+      "nowHintStage": "Je stage opent zodra je op Start tikt."
+    },
     "translate": "Vertaal",
     "translateTo": "Vertaal naar",
     "searchLanguages": "Talen zoeken",

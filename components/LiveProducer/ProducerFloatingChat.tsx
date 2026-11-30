@@ -18,6 +18,7 @@ import {
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import ArrowUpCircle from "lucide-react-native/dist/esm/icons/circle-arrow-up";
+import MessageCircle from "lucide-react-native/dist/esm/icons/message-circle";
 import MessageCircleOff from "lucide-react-native/dist/esm/icons/message-circle-off";
 import { StreamActivityType } from "../../services/enums/livestream.enum";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -217,10 +218,13 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
               chatEnabled ? "bg-zinc-900/60" : "bg-white/20"
             }`}
           >
-            <MessageCircleOff
-              color={chatEnabled ? "#fff" : "rgba(255,255,255,0.5)"}
-              size={12}
-            />
+            {/* The icon says what the chat IS: open bubble when on, crossed
+                out only when it's off. */}
+            {chatEnabled ? (
+              <MessageCircle color="#fff" size={12} />
+            ) : (
+              <MessageCircleOff color="rgba(255,255,255,0.5)" size={12} />
+            )}
             <Text className="text-white/70 text-[10px] ml-1 font-medium">
               {chatEnabled ? t("live.chatOn") : t("live.chatOff")}
             </Text>

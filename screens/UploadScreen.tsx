@@ -3178,7 +3178,7 @@ export default function UploadScreen() {
             />
 
             <View className="flex-row items-center gap-2">
-              {!isQuoteMode && (
+              {!isQuoteMode && !isLiveMode && !isStageMode && (
                 <TouchableOpacity
                   onPress={() => setShowScheduleSheet(true)}
                   activeOpacity={0.7}
@@ -3221,18 +3221,54 @@ export default function UploadScreen() {
           </View>
 
           {(isLiveMode || isStageMode) && (
-            <View className="flex-row flex-wrap mt-3" style={{ gap: 8 }}>
-              <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: !composerSchedule }} onPress={() => { if (isLiveMode) setLiveSettings(prev => ({ ...prev, scheduleEnabled: false, scheduledDate: null })); else setScheduledDate(null); }} className="px-3 py-2 rounded-xl border border-white/20" style={{ backgroundColor: !composerSchedule ? "rgba(255,255,255,0.15)" : "transparent" }}>
-                <Text className="text-white text-xs">{t("stages.goLiveNow")}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: !!composerSchedule }} onPress={() => setShowScheduleSheet(true)} className="flex-row items-center px-3 py-2 rounded-xl border border-white/20" style={{ gap: 6, backgroundColor: composerSchedule ? "rgba(245,158,11,0.2)" : "transparent" }}>
-                <Icon name="Calendar" size={14} color="#fff" />
-                <Text className="text-white text-xs">{scheduleTitle}</Text>
-              </TouchableOpacity>
+            // One two-part switch, both halves the same size, so picking a
+            // time never moves or resizes anything. The chosen time shows in
+            // the "later" half instead of in a chip that popped in under it.
+            <View className="mt-3">
+              <View
+                accessibilityRole="radiogroup"
+                className="flex-row rounded-2xl border border-white/15 p-1"
+                style={{ height: 46, gap: 4, backgroundColor: "rgba(255,255,255,0.04)" }}
+              >
+                <TouchableOpacity
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: !composerSchedule }}
+                  onPress={() => { if (isLiveMode) setLiveSettings(prev => ({ ...prev, scheduleEnabled: false, scheduledDate: null })); else setScheduledDate(null); }}
+                  activeOpacity={0.8}
+                  className="flex-1 flex-row items-center justify-center rounded-xl"
+                  style={{ gap: 6, backgroundColor: !composerSchedule ? "rgba(255,255,255,0.14)" : "transparent" }}
+                >
+                  <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#ef4444" }} />
+                  <Text className={`text-xs font-medium ${!composerSchedule ? "text-white" : "text-white/60"}`} numberOfLines={1}>{t("stages.goLiveNow")}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: !!composerSchedule }}
+                  accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
+                  onPress={() => setShowScheduleSheet(true)}
+                  activeOpacity={0.8}
+                  className="flex-1 flex-row items-center justify-center rounded-xl"
+                  style={{ gap: 6, backgroundColor: composerSchedule ? "rgba(245,158,11,0.18)" : "transparent" }}
+                >
+                  <Icon name="Calendar" size={14} color={composerSchedule ? "#FBBF24" : "rgba(255,255,255,0.6)"} />
+                  <Text className={`text-xs font-medium ${composerSchedule ? "text-amber-400" : "text-white/60"}`} numberOfLines={1}>
+                    {composerSchedule
+                      ? composerSchedule.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+                      : t("upload.liveTiming.later", { defaultValue: "Schedule for later" })}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <Text className="text-white/50 text-[11px] mt-1.5" numberOfLines={1} style={{ height: 15 }}>
+                {composerSchedule
+                  ? t("upload.liveTiming.laterHint", { defaultValue: "Followers get a reminder before you start." })
+                  : isStageMode
+                    ? t("upload.liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
+                    : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
+              </Text>
             </View>
           )}
 
-          {composerSchedule && (
+          {composerSchedule && !isLiveMode && !isStageMode && (
             <TouchableOpacity
               onPress={() => setShowScheduleSheet(true)}
               activeOpacity={0.7}
@@ -4154,15 +4190,36 @@ export default function UploadScreen() {
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
             accessibilityLabel={composerSchedule ? t("upload.schedule") : (isLiveMode || isStageMode) ? t("upload.goLive") : t("aiChat.post")}
-            style={{
-              backgroundColor: (isLiveMode ? canGoLive : canPost)
-                ? (!isLiveMode && scheduledDate ? '#D4D4D8' : '#fff')
+            style={(isLiveMode || isStageMode) ? {
+              // Live/Stage: the red "Go Live" (amber "Schedule") with its words,
+              // a fixed width so the spinner never collapses it, and dimmed
+              // rather than grey until the form is ready.
+              minWidth: 112,
+              borderRadius: 12,
+              flexDirection: "row",
+              gap: 6,
+              backgroundColor: composerSchedule ? '#F59E0B' : '#DC2626',
+              opacity: (isLiveMode ? canGoLive : canPost) ? 1 : 0.7,
+            } : {
+              backgroundColor: canPost
+                ? (scheduledDate ? '#D4D4D8' : '#fff')
                 : 'rgba(255,255,255,0.1)',
             }}
           >
             {/* Spins from the tap, not from the queue: the wait that invited a
                 second tap happens entirely before there is a job to report on. */}
-            {postInFlight ? (
+            {(isLiveMode || isStageMode) ? (
+              <>
+                {postInFlight ? (
+                  <ActivityIndicator size="small" color={composerSchedule ? '#000' : '#fff'} />
+                ) : (
+                  <Icon name={composerSchedule ? "Calendar" : "Radio"} size={16} color={composerSchedule ? '#000' : '#fff'} />
+                )}
+                <Text className="font-semibold text-sm" style={{ color: composerSchedule ? '#000' : '#fff' }} numberOfLines={1}>
+                  {composerSchedule ? t("upload.schedule") : t("upload.goLive")}
+                </Text>
+              </>
+            ) : postInFlight ? (
               <ActivityIndicator size="small" color={(isLiveMode ? canGoLive : canPost) ? '#000' : '#6F7174'} />
             ) : (
               <Icon
