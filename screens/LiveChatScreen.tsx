@@ -1368,7 +1368,7 @@ const LiveChatScreen: React.FC = () => {
         appearance={Platform.OS === "android" ? undefined : "flat"}
         title={whalesOn && whale.community ? whale.community.name : t("publicChat.title")}
         subtitle={whalesOn && whale.community
-          ? t("communities.chat.paneMembers", { defaultValue: "{{formattedCount}} members", count: whale.community.member_count ?? 0, formattedCount: formatCount(whale.community.member_count ?? 0) })
+          ? t("communities.memberCount", { count: formatCount(whale.community.member_count ?? 0) as unknown as number })
           : subtitle}
         subtitleLead={!whalesOn && connected && !joining ? <LiveChatLens /> : undefined}
         rightContent={RightHeader}

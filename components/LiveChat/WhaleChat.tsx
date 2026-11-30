@@ -85,7 +85,7 @@ export function WhaleChatButton({ whale }: { whale: WhaleChat }) {
       onPress={whale.toggleFromButton}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      accessibilityLabel={t("whaleChat.openCount", { count, defaultValue: "Riftn Whales chat, {{count}} members" })}
+      accessibilityLabel={`${whale.community?.name ?? ""}, ${t("communities.memberCount", { count: formatCount(count) as unknown as number })}`}
       style={{ minWidth: 32, height: 36, paddingHorizontal: 4, flexDirection: "row", gap: 5, alignItems: "center", justifyContent: "center" }}
     >
       <FlukeIcon size={19} color={on ? "#FFFFFF" : "#A1A1AA"} />
@@ -101,7 +101,7 @@ export function WhaleChatTabs({ whale }: { whale: WhaleChat }) {
   if (!whale.show) return null;
   const tabs: { id: WhaleTab; label: string }[] = [
     { id: "public", label: t("publicChat.title") },
-    { id: "whales", label: whale.community?.name ?? t("whaleChat.name", { defaultValue: "Riftn Whales" }) },
+    { id: "whales", label: whale.community?.name ?? "" },
   ];
   return (
     <View testID="whale-chat-tabs" style={{ flexDirection: "row", alignItems: "center", height: 44, paddingHorizontal: 12, gap: 4, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.07)" }}>
@@ -116,7 +116,7 @@ export function WhaleChatTabs({ whale }: { whale: WhaleChat }) {
             <Text style={{ color: on ? "#fff" : "#A1A1AA", fontSize: 13, fontWeight: "600" }} numberOfLines={1}>{label}</Text>
             {id === "whales" && (
               <TouchableOpacity testID="whale-chat-close" onPress={whale.close} hitSlop={10}
-                accessibilityRole="button" accessibilityLabel={t("whaleChat.close", { defaultValue: "Close whale chat tab" })}
+                accessibilityRole="button" accessibilityLabel={t("common.close")}
                 style={{ marginLeft: 2, opacity: 0.6 }}>
                 <Icon name="X" size={14} color="#FFFFFF" />
               </TouchableOpacity>
