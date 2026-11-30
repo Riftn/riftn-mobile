@@ -165,6 +165,9 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   const canPop = state.type === 'stack' && state.index > 0;
   // The photo drawer owns its exit, and the profile tab has no stack gesture.
   const photoSurface = route.name === ScreenNames.ImageFeed || route.name === ScreenNames.ProfileTab;
+  // The Editor turns the iPhone stack swipe off (it would drop unsaved work);
+  // its own guarded close takes the edge swipe instead, as on Android.
+  const editorSurface = route.name === ScreenNames.MediaEditor;
   const body = Platform.OS === "ios" && !Platform.isPad && IOS_SHEETS.has((options as any)?.presentation)
     ? <SheetFrame><ScreenErrorBoundary name={String(route.name)}>{children}</ScreenErrorBoundary></SheetFrame>
     : <ScreenErrorBoundary name={String(route.name)}>{children}</ScreenErrorBoundary>;
@@ -176,8 +179,8 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
     onBack={!guarded && canPop ? () => navigation.goBack() : undefined}
-    allowIOS={photoSurface}
-    protectSideways={photoSurface}
+    allowIOS={photoSurface || editorSurface}
+    protectSideways={photoSurface || editorSurface}
 >{body}</SwipeBackBoundary>;
 }
 
