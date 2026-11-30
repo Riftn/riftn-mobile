@@ -940,6 +940,8 @@ const PromptComposer: React.FC<{
         <Text style={styles.promptCount}>{description.length}/{DESC_MAX}</Text>
       </View>
       <View style={styles.privateRow}>
+        <CustomSwitch value={isPrivate} onValueChange={setIsPrivate} disabled={submitting}
+          accessibilityLabel={t("features.private.switchLabel", "Private: only you and the team see it")} />
         <Icon name="Lock" size={16} color="#A1A1AA" />
         <View style={{ flex: 1 }}>
           <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
@@ -947,8 +949,6 @@ const PromptComposer: React.FC<{
             ? t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")
             : t("features.private.switchLabel", "Private: only you and the team see it")}</Text>
         </View>
-        <CustomSwitch value={isPrivate} onValueChange={setIsPrivate} disabled={submitting}
-          accessibilityLabel={t("features.private.switchLabel", "Private: only you and the team see it")} />
       </View>
       <Text style={[styles.promptCount, { marginBottom: 8 }]}>{t("features.deviceInfoNote", "Device info is attached to help us fix bugs.")}</Text>
       <PrimaryButton title={t("features.promptPost", "Post prompt")} icon="ArrowUp"
@@ -1610,7 +1610,7 @@ const styles = StyleSheet.create({
   promptToolbar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", marginVertical: 12, gap: 8 },
   promptAttach: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, borderRadius: 12 },
   promptAttachText: { color: "#A1A1AA", fontSize: 14, fontWeight: "500" },
-  privateRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, marginBottom: 4 },
+  privateRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingVertical: 4, marginBottom: 4 },
   privateTitle: { color: "#E4E4E7", fontSize: 14, fontWeight: "600" },
   privateBanner: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.14)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 8, marginTop: 8 },
   privateBannerText: { flex: 1, color: "#D4D4D8", fontSize: 13, lineHeight: 18 },
