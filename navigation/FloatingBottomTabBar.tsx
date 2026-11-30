@@ -102,7 +102,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   // The public chat room itself, first past the main five: one swipe and a tap.
   { icon: "MessagesSquare", labelKey: "publicChat.title", screen: ScreenNames.LiveChat },
   { icon: "SettingsCog", labelKey: "nav.settings", screen: ScreenNames.AccountSettings },
-  { icon: "Film", labelKey: "creator.editor", screen: ScreenNames.MediaEditor },
+  { icon: "Scissors", labelKey: "creator.editor", screen: ScreenNames.MediaEditor },
   { icon: "Creator", labelKey: "commandCentre.creator", screen: ScreenNames.Creator },
   { icon: "User", labelKey: "nav.profile", screen: ScreenNames.Profile },
   { icon: "Bell", labelKey: "nav.notifications", screen: ScreenNames.Notifications },

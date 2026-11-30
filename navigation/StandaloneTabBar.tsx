@@ -3,6 +3,7 @@ import { CommonActions } from "@react-navigation/native";
 import FloatingBottomTabBar from "./FloatingBottomTabBar";
 import { ScreenNames } from "./ScreenNames";
 import { navigationRef } from "../App";
+import { armReturnTrip } from "../libs/returnTrip";
 import { useAuthActions, useAuthState } from "../context/AuthContext";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
 
@@ -28,6 +29,18 @@ const TAB_ROUTES = [
  * Hide-on-scroll comes from the nearest TabBarHideProvider, the same as on
  * home; wrap the screen in one and drive it with useTabBarScrollHide.
  */
+const TAB_NAMES = new Set<string>([...TAB_ROUTES.map((r) => r.name), ScreenNames.ProfileTab, ScreenNames.Root]);
+
+/**
+ * A tab opened from a pushed page (Settings) pops that page away, so Back from
+ * the tab used to land on Home. Remember the page so Back brings it back.
+ */
+function armReturnFromPage() {
+  const route = navigationRef.getCurrentRoute();
+  if (!route || TAB_NAMES.has(route.name)) return;
+  armReturnTrip({ kind: "route", name: route.name, params: route.params as Record<string, unknown> | undefined }, route.key);
+}
+
 const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: boolean }> = ({ onBeforeNavigate, appWide = false }) => {
   const { isSignedIn, needsUsername } = useAuthState();
   const { requireAuth } = useAuthActions();
@@ -51,10 +64,12 @@ const StandaloneTabBar: React.FC<{ onBeforeNavigate?: () => void; appWide?: bool
         if (!creatingBounty && !isAuthed) requireAuth(() => {});
         else navigationRef.navigate(target);
       } else if (name === ScreenNames.Profile && isAuthed) {
+        armReturnFromPage();
         // Your profile is a kept-loaded tab; pop back to it rather than
         // pushing a fresh copy that loads from scratch.
         navigationRef.navigate({ name: ScreenNames.Root, params: { screen: ScreenNames.ProfileTab }, pop: true } as never);
       } else if (TAB_ROUTES.some((r) => r.name === name)) {
+        if (name !== ScreenNames.Home) armReturnFromPage();
         navigationRef.navigate({ name: ScreenNames.Root, params: { screen: name }, pop: true } as never);
       } else {
         (navigationRef.navigate as (screen: string, params?: Record<string, unknown>) => void)(name, params);
