@@ -20065,10 +20065,15 @@
     "dropsTab": "Drop’lar",
     "shelfAll": "Tümü",
     "shelfCreated": "Oluşturulan",
-    "shelfCollected": "Toplanan"
+    "shelfCollected": "Toplanan",
+    "yourRoyaltyShort": "Yeniden satışlardan kazanırsın"
   },
   "nftCreate": {
+    "addDescription": "Açıklama ekle",
+    "changeArt": "Değiştir",
+    "copiesRow": "Kopyalar",
     "newNft": "Yeni NFT",
+    "showsSoon": "Basımdan yaklaşık bir dakika sonra pazarda görünür.",
     "untitled": "Adsız",
     "addArt": "Bir resim veya GIF ekle",
     "tileEarn": "Yeniden satışlarda sana {{pct}}",

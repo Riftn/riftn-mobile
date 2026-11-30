@@ -19220,10 +19220,15 @@
     "dropsTab": "Drops",
     "shelfAll": "Todo",
     "shelfCreated": "Creados",
-    "shelfCollected": "Coleccionados"
+    "shelfCollected": "Coleccionados",
+    "yourRoyaltyShort": "Ganas en las reventas"
   },
   "nftCreate": {
+    "addDescription": "Añade una descripción",
+    "changeArt": "Cambiar",
+    "copiesRow": "Copias",
     "newNft": "Nuevo NFT",
+    "showsSoon": "Aparece en el mercado un minuto después de acuñarlo.",
     "untitled": "Sin título",
     "addArt": "Añade una imagen o un GIF",
     "tileEarn": "{{pct}} para ti en reventas",
