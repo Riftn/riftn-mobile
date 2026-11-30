@@ -26,6 +26,7 @@ it("shares history across cards without carrying markers to another account or s
   const { result, rerender, unmount } = renderHook(() => [useIsWatchedVideo(39), useIsWatchedVideo(40)], { wrapper });
   await waitFor(() => expect(result.current).toEqual([true, false]));
   expect(mockGetHistory).toHaveBeenCalledTimes(1);
+  expect(mockGetHistory).toHaveBeenCalledWith({ page: 0, unit: 300, postType: "video", fields: "ids" });
   mockAddress = "bob";
   rerender({});
   expect(result.current).toEqual([false, false]);

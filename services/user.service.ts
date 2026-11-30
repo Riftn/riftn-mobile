@@ -586,13 +586,18 @@ export async function getUnlockedPosts(params?: PostsParams): Promise<GetNFTsRes
 }
 
 
-export async function getWatchHistory(params?: PostsParams): Promise<GetNFTsResponse> {
+/**
+ * `fields: 'ids'` asks for post numbers only (`{ tokenId, lastWatchedAt }`
+ * rows): the API skips building the posts, and one call may carry up to 500.
+ */
+export async function getWatchHistory(params?: PostsParams & { fields?: 'ids' }): Promise<GetNFTsResponse> {
   const page1 = (params?.page ?? 0) + 1;
   const limit = params?.unit ?? 20;
   const query = new URLSearchParams({
     page: String(page1),
     limit: String(limit),
     ...(params?.postType ? { postType: params.postType } : {}),
+    ...(params?.fields ? { fields: params.fields } : {}),
   }).toString();
   const url = `/my_watched_nfts?${query}`;
   try {
