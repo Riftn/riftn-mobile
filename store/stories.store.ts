@@ -6,6 +6,7 @@
 import { proxy, ref } from "valtio";
 import { visualActivity } from "../libs/visualActivity";
 import type { ShelfEntry } from "../services/stories.service";
+import type { MadeFilter } from "../services/made-filters.service";
 
 export interface PendingMoment {
   key: string;
@@ -24,7 +25,7 @@ export interface StoryRemixSource {
 
 interface StoriesState {
   viewer: { entries: ShelfEntry[]; index: number; standalone: boolean; openComments: boolean } | null;
-  creator: { remixSource?: StoryRemixSource; postTokenId?: number } | null;
+  creator: { remixSource?: StoryRemixSource; postTokenId?: number; filter?: MadeFilter } | null;
   pending: PendingMoment | null;
 }
 
@@ -42,6 +43,12 @@ export function closeStoryViewer() {
 
 export function openStoryCreator(remixSource?: StoryRemixSource) {
   storiesState.creator = { remixSource };
+}
+
+/** "Use this filter": the creator opens with someone's filter already picked. */
+export function openFilterInCreator(filter: MadeFilter) {
+  closeStoryViewer();
+  storiesState.creator = { filter: ref(filter) };
 }
 
 /** "Share to Moment": the creator opens on one of your own posts. */

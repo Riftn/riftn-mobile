@@ -329,6 +329,11 @@ export function ProfileOpenOverride({
   return <UserProfileSheetContext.Provider value={value}>{children}</UserProfileSheetContext.Provider>;
 }
 
+/** The same, or undefined outside the provider (screenshot harness, previews). */
+export function useMaybeUserProfileSheet() {
+  return useContext(UserProfileSheetContext);
+}
+
 export function useUserProfileSheet() {
   const ctx = useContext(UserProfileSheetContext);
   if (!ctx) throw new Error('useUserProfileSheet must be used within UserProfileSheetProvider');

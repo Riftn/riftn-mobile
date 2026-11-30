@@ -36,6 +36,9 @@ import { LiveChatLens } from "../components/LiveChat/LiveChatLens";
 import { formatCount } from "../libs/format-count";
 import ChatTextSizeButton from "../components/LiveChat/ChatTextSizeButton";
 import PublicChatHeaderMenu from "../components/LiveChat/PublicChatHeaderMenu";
+import { useWhaleChat, WhaleChatButton, WhaleChatTabs } from "../components/LiveChat/WhaleChat";
+import { CommunityChatPanel } from "../components/Communities/CommunityChatPanel";
+import { whaleSwipe } from "../libs/whale-chat";
 import CatchUpSheet, { runCatchUp } from "../components/Communities/CatchUpSheet";
 import { isCatchUpCommand, type CatchUpPeriod } from "../libs/community-recap";
 import LiveChatInput from "../components/LiveChat/LiveChatInput";
@@ -139,6 +142,22 @@ const LiveChatScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const user = useUser();
   const account = user?.walletAddress || user?.address || "";
+  const whale = useWhaleChat(account);
+  const whalesOn = whale.tab === "whales";
+  const [whalesSeen, setWhalesSeen] = useState(false);
+  useEffect(() => { if (whalesOn) setWhalesSeen(true); }, [whalesOn]);
+  // A sideways flick on either chat switches tabs while both are open.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const onSwipeStart = useCallback((e: { nativeEvent: { pageX: number; pageY: number; touches?: unknown[] } }) => {
+    swipeStart.current = whale.show && (e.nativeEvent.touches?.length ?? 1) === 1 ? { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY } : null;
+  }, [whale.show]);
+  const onSwipeEnd = useCallback((e: { nativeEvent: { pageX: number; pageY: number } }) => {
+    const s0 = swipeStart.current;
+    swipeStart.current = null;
+    if (!s0 || !whale.show) return;
+    const next = whaleSwipe(e.nativeEvent.pageX - s0.x, e.nativeEvent.pageY - s0.y);
+    if (next) whale.setTab(next);
+  }, [whale]);
   const { showUserProfile } = useUserProfileSheet();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.LiveChat>>();
@@ -1101,6 +1120,8 @@ const LiveChatScreen: React.FC = () => {
     setPendingFocus(null);
     if (hasNewer) void goToLatest();
   }, [hasNewer, goToLatest]);
+  // Search belongs to Public Chat: leave it when the Whales tab comes up.
+  useEffect(() => { if (whalesOn && searchOpen) closeSearch(); }, [whalesOn, searchOpen, closeSearch]);
 
   // Android back: out of the opened result to the list, then out of search.
   useEffect(() => {
@@ -1276,6 +1297,8 @@ const LiveChatScreen: React.FC = () => {
   const RightHeader = useMemo(
     () => (
       <View className="flex-row items-center gap-1">
+        <WhaleChatButton whale={whale} />
+        {whalesOn ? null : (<>
         {account && !isBanned ? (
           <GroupCallButtons groupId={PUBLIC_CHAT_CALL_ID} groupName={t("publicChat.title")} joinOnly />
         ) : null}
@@ -1285,9 +1308,10 @@ const LiveChatScreen: React.FC = () => {
         <ChatTextSizeButton />
         <PublicChatHeaderMenu onInfo={handleInfoPress} canCall={!!account && !isBanned}
           onCatchUp={account && !isBanned ? () => setShowCatchUp(true) : undefined} />
+        </>)}
       </View>
     ),
-    [handleInfoPress, t, openSearch, account, isBanned]
+    [handleInfoPress, t, openSearch, account, isBanned, whale, whalesOn]
   );
 
   // Header subtitle
@@ -1342,11 +1366,23 @@ const LiveChatScreen: React.FC = () => {
     <View className="flex-1 bg-theme-background">
       <ScreenHeader
         appearance={Platform.OS === "android" ? undefined : "flat"}
-        title={t("publicChat.title")}
-        subtitle={subtitle}
-        subtitleLead={connected && !joining ? <LiveChatLens /> : undefined}
+        title={whalesOn && whale.community ? whale.community.name : t("publicChat.title")}
+        subtitle={whalesOn && whale.community
+          ? t("communities.memberCount", { count: formatCount(whale.community.member_count ?? 0) as unknown as number })
+          : subtitle}
+        subtitleLead={!whalesOn && connected && !joining ? <LiveChatLens /> : undefined}
         rightContent={RightHeader}
       />
+      <WhaleChatTabs whale={whale} />
+
+      {whale.show && whale.community && (whalesSeen || whalesOn) ? (
+        <View testID="whale-chat-pane" style={{ flex: 1, display: whalesOn ? "flex" : "none" }}
+          onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
+          <CommunityChatPanel community={whale.community} membership={whale.membership} isMember={whale.isMember} />
+        </View>
+      ) : null}
+
+      <View style={{ flex: 1, display: whalesOn ? "none" : "flex" }} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
 
       {room?.pinnedMessages && room.pinnedMessages.length > 0 && (
         <PinnedMessagesBar
@@ -1521,6 +1557,7 @@ const LiveChatScreen: React.FC = () => {
             attachmentBusy={attachmentBusy}
           />
         </Animated.View>
+      </View>
       </View>
 
       <WhenOpened open={showGifPicker}>
