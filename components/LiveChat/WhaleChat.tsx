@@ -6,7 +6,6 @@
  */
 import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { BlurView } from "expo-blur";
 import Svg, { Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -145,16 +144,17 @@ function WhaleDecoyChat() {
       style={[StyleSheet.absoluteFill, { paddingHorizontal: 16, paddingTop: 12, overflow: "hidden" }]}>
       {DECOY_ROWS.map((row, i) => (
         <View key={i} style={{ flexDirection: "row", gap: 12, marginBottom: 16 }}>
-          <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.14)" }} />
+          <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.1)" }} />
           <View style={{ flex: 1, gap: 6 }}>
-            <View style={{ height: 12, width: row[0], borderRadius: 6, backgroundColor: "rgba(255,255,255,0.3)" }} />
+            <View style={{ height: 14, width: row[0], borderRadius: 7, backgroundColor: "rgba(255,255,255,0.18)" }} />
             {row.slice(1).map((w, j) => (
-              <View key={j} style={{ height: 12, width: `${w}%`, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.16)" }} />
+              <View key={j} style={{ height: 14, width: `${w}%`, borderRadius: 7, backgroundColor: "rgba(255,255,255,0.1)" }} />
             ))}
           </View>
         </View>
       ))}
-      <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
+      {/* Soft dark veil instead of a live blur (app surfaces stay opaque). */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.45)" }]} />
     </View>
   );
 }
