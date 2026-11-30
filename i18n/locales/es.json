@@ -6911,6 +6911,29 @@
       "doneAll": "Dejaste de seguir {{done}} cuentas que no te seguían.",
       "doneSome": "Dejaste de seguir {{done}} cuentas. {{failed}} no se pudieron dejar de seguir.",
       "doneToast": "Dejaste de seguir {{done}} cuentas que no te seguían"
+    },
+    "followAll": {
+      "button": "Seguir a todos",
+      "title": "¿Seguir a más gente?",
+      "body": "Elige un grupo y sigue a todos de una vez.",
+      "optActive": "Todos los activos este mes",
+      "optAvatar": "Todos con foto de perfil",
+      "optBadge": "Todos los que tienen insignia",
+      "optEveryone": "Todos",
+      "nobody": "Ya sigues a todos aquí.",
+      "notNow": "Ahora no",
+      "confirmTitle": "¿Seguir a {{n}} personas?",
+      "confirmBody": "Las cuentas privadas se omiten y nadie recibe una notificación por cada seguimiento. Puedes dejar de seguir a cualquiera después.",
+      "confirm": "Sí, seguir a {{n}}",
+      "cancel": "Cancelar",
+      "working": "Siguiendo {{done}} de {{total}}...",
+      "background": "Seguir en segundo plano",
+      "failed": "No se pudo iniciar. Inténtalo en un minuto.",
+      "close": "Cerrar",
+      "doneTitle": "Listo",
+      "doneAll": "Ahora sigues a {{done}} personas más.",
+      "doneSome": "Seguiste a {{done}}. {{failed}} no se pudieron seguir.",
+      "doneToast": "Seguiste a {{done}} personas"
     }
   },
   "reactionInfo": {

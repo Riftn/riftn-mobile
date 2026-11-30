@@ -7049,6 +7049,29 @@
       "doneAll": "{{done}} accounts ontvolgd die jou niet terugvolgden.",
       "doneSome": "{{done}} accounts ontvolgd. {{failed}} konden niet worden ontvolgd.",
       "doneToast": "{{done}} accounts ontvolgd die jou niet terugvolgden"
+    },
+    "followAll": {
+      "button": "Iedereen volgen",
+      "title": "Meer mensen volgen?",
+      "body": "Kies een groep en volg iedereen erin in één keer.",
+      "optActive": "Iedereen die deze maand actief was",
+      "optAvatar": "Iedereen met een profielfoto",
+      "optBadge": "Elke badgehouder",
+      "optEveryone": "Iedereen",
+      "nobody": "Je volgt hier al iedereen.",
+      "notNow": "Niet nu",
+      "confirmTitle": "{{n}} mensen volgen?",
+      "confirmBody": "Privé-accounts worden overgeslagen en niemand krijgt een melding per volg. Je kunt iedereen later ontvolgen.",
+      "confirm": "Ja, volg {{n}}",
+      "cancel": "Annuleren",
+      "working": "{{done}} van {{total}} gevolgd...",
+      "background": "Ga door op de achtergrond",
+      "failed": "Kon niet starten. Probeer het over een minuut opnieuw.",
+      "close": "Sluiten",
+      "doneTitle": "Klaar",
+      "doneAll": "Je volgt nu {{done}} mensen meer.",
+      "doneSome": "{{done}} gevolgd. {{failed}} konden niet gevolgd worden.",
+      "doneToast": "{{done}} mensen gevolgd"
     }
   },
   "reactionInfo": {

@@ -6706,6 +6706,29 @@
       "doneAll": "Unfollowed {{done}} accounts that were not following you back.",
       "doneSome": "Unfollowed {{done}} accounts. {{failed}} could not be unfollowed.",
       "doneToast": "Unfollowed {{done}} accounts not following you back"
+    },
+    "followAll": {
+      "button": "Follow all",
+      "title": "Follow more people?",
+      "body": "Pick a group and follow everyone in it at once.",
+      "optActive": "Everyone active this month",
+      "optAvatar": "Everyone with a profile photo",
+      "optBadge": "Every badge holder",
+      "optEveryone": "Everyone",
+      "nobody": "You already follow everyone here.",
+      "notNow": "Not now",
+      "confirmTitle": "Follow {{n}} people?",
+      "confirmBody": "Private accounts are skipped and nobody gets a notification for each follow. You can unfollow anyone later.",
+      "confirm": "Yes, follow {{n}}",
+      "cancel": "Cancel",
+      "working": "Following {{done}} of {{total}}...",
+      "background": "Keep going in the background",
+      "failed": "Could not start. Try again in a minute.",
+      "close": "Close",
+      "doneTitle": "Done",
+      "doneAll": "You now follow {{done}} more people.",
+      "doneSome": "Followed {{done}}. {{failed}} could not be followed.",
+      "doneToast": "Followed {{done}} people"
     }
   },
   "reactionInfo": {

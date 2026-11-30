@@ -6915,6 +6915,29 @@
       "doneAll": "Vous ne suivez plus {{done}} comptes qui ne vous suivaient pas.",
       "doneSome": "Vous ne suivez plus {{done}} comptes. {{failed}} n'ont pas pu être retirés.",
       "doneToast": "Vous ne suivez plus {{done}} comptes qui ne vous suivaient pas"
+    },
+    "followAll": {
+      "button": "Tout suivre",
+      "title": "Suivre plus de monde ?",
+      "body": "Choisis un groupe et suis tout le monde d'un coup.",
+      "optActive": "Tous les actifs ce mois-ci",
+      "optAvatar": "Tous ceux avec une photo de profil",
+      "optBadge": "Tous les détenteurs de badge",
+      "optEveryone": "Tout le monde",
+      "nobody": "Tu suis déjà tout le monde ici.",
+      "notNow": "Pas maintenant",
+      "confirmTitle": "Suivre {{n}} personnes ?",
+      "confirmBody": "Les comptes privés sont ignorés et personne ne reçoit de notification pour chaque abonnement. Tu peux te désabonner à tout moment.",
+      "confirm": "Oui, suivre {{n}}",
+      "cancel": "Annuler",
+      "working": "Abonnement {{done}} sur {{total}}...",
+      "background": "Continuer en arrière-plan",
+      "failed": "Impossible de démarrer. Réessaie dans une minute.",
+      "close": "Fermer",
+      "doneTitle": "Terminé",
+      "doneAll": "Tu suis maintenant {{done}} personnes de plus.",
+      "doneSome": "{{done}} suivis. {{failed}} n'ont pas pu être suivis.",
+      "doneToast": "{{done}} personnes suivies"
     }
   },
   "reactionInfo": {

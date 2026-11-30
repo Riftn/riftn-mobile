@@ -128,6 +128,7 @@ import ThemeBackdrop from "./components/theme/ThemeBackdrop";
 import OnboardingChoicesApplier from "./components/Onboarding/OnboardingChoicesApplier";
 import AvatarPromptHost from "./components/Onboarding/AvatarPromptHost";
 import NonFollowerOfferHost from "./components/Follow/NonFollowerOfferHost";
+import FollowAllOfferHost from "./components/Follow/FollowAllOfferHost";
 import PostBgPickerHost from "./components/Profile/PostBgPicker";
 import CoAuthorSheetHost from "./components/common/CoAuthorSheet";
 import ArticleTilePickerHost from "./components/Profile/ArticleTile";
@@ -405,6 +406,7 @@ export default function App() {
               <AvatarPromptHost />
               {/* After two unfollows of non-followers in a row, offers to clear the rest. */}
               <NonFollowerOfferHost />
+              <FollowAllOfferHost />
               {/* Your profile's text-post background, opened by holding your profile. */}
               <PostBgPickerHost />
               <CoAuthorSheetHost />

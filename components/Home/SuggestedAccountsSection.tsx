@@ -43,6 +43,7 @@ import { MINIMAL_HAIRLINE, MINIMAL_INSET } from "../../theme/minimal";
 import { followUser } from "../../services/user.service";
 import { isRateLimitError, notifyRateLimited } from "../../libs/error-feedback";
 import { toastError } from "../../libs/toast";
+import { openFollowAllOffer } from "../../libs/follow-all-streak";
 
 /**
  * The feed list's side padding (InfiniteVideoFeed's contentContainerStyle).
@@ -303,6 +304,17 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
         {shown.map((account) => (
           <SuggestedAccountRow key={account.address} account={account} onFollowChange={handleFollowChange} />
         ))}
+        <TouchableOpacity
+          testID="suggestions-follow-all"
+          accessibilityRole="button"
+          onPress={() => openFollowAllOffer()}
+          activeOpacity={0.85}
+          style={styles.rowsFollowAll}
+        >
+          <Text style={[styles.followAllText, { color: skin?.material === 'glass' ? '#B8D5D8' : '#A1A1AA' }]}>
+            {t("follow.followAll.button", "Follow all")}
+          </Text>
+        </TouchableOpacity>
       </ExploreSection>
     );
   }
@@ -353,6 +365,18 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
         <Text className="text-white font-bold" style={{ fontSize: 16, letterSpacing: -0.2 }}>
           {t("copy.a94bfc8a15e8", { defaultValue: "Follow suggestions" })}
         </Text>
+        <View style={styles.headActions}>
+        <TouchableOpacity
+          testID="suggestions-follow-all"
+          accessibilityRole="button"
+          onPress={() => openFollowAllOffer()}
+          activeOpacity={0.85}
+          hitSlop={{ top: 12, right: 6, bottom: 12, left: 12 }}
+        >
+          <Text style={[styles.followAllText, { color: skin?.material === 'glass' ? '#B8D5D8' : '#A1A1AA' }]}>
+            {t("follow.followAll.button", "Follow all")}
+          </Text>
+        </TouchableOpacity>
         <TouchableOpacity
           onPress={handleDismissAll}
           activeOpacity={0.7}
@@ -360,6 +384,7 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
         >
           <Icon name="X" size={18} color={skin?.material === 'glass' ? '#B8D5D8' : '#6F7174'} />
         </TouchableOpacity>
+        </View>
       </View>
 
       {/* Horizontal scroll */}
@@ -373,6 +398,9 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
 export default React.memo(SuggestedAccountsSection, perfPropsEqual("SuggestedAccounts"));
 
 const styles = StyleSheet.create({
+  headActions: { flexDirection: "row", alignItems: "center", gap: 16 },
+  followAllText: { fontSize: 13, fontWeight: "600" },
+  rowsFollowAll: { height: 44, alignItems: "center", justifyContent: "center", marginTop: 4 },
   lineOnly: {
     marginHorizontal: -MINIMAL_LIST_GUTTER,
     borderBottomWidth: StyleSheet.hairlineWidth,
