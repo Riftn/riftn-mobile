@@ -36,7 +36,7 @@ export function postTextRuns(text: string): { text: string; styles: PostTextStyl
 
 /** Plain text: style markers dropped and `[label](url)` read as its label. */
 export function stripPostTextStyles(text: string): string {
-  return stripPostLinks(postTextRuns(text).map(run => run.text).join(''));
+  return stripPostAcronyms(stripPostLinks(postTextRuns(text).map(run => run.text).join('')));
 }
 
 export function encodePostText(text: string, styles: readonly PostTextStyle[]): string {
@@ -141,4 +141,66 @@ export function applyPostLink(
   if (next.length > limit) return null;
   const caret = start + lead + link.length;
   return { text: next, selection: { start: caret, end: caret } };
+}
+
+/**
+ * Your own acronym: `[GM]{Good morning}` shows GM with a dotted underline and
+ * the meaning on hover or tap, the same as the built-in ones (ICYMI, DYOR...).
+ * Text only: the meaning is never a link and never markup.
+ */
+const POST_ACRONYM_SOURCE = String.raw`\[([^\[\]{}\n]{1,60})\]\{([^{}\n]{1,200})\}`;
+
+/** A fresh `[term]{meaning}` matcher: group 1 is the term, group 2 the meaning. */
+export function createPostAcronymRegex(): RegExp {
+  return new RegExp(POST_ACRONYM_SOURCE, 'g');
+}
+
+export function cleanAcronymMeaning(meaning: string): string {
+  return meaning.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+export function encodePostAcronym(term: string, meaning: string): string {
+  return '[' + term.replace(/[[\]{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60) + ']{' + cleanAcronymMeaning(meaning) + '}';
+}
+
+/** `[term]{meaning}` → `term`, for titles, previews and share text. */
+export function stripPostAcronyms(text: string): string {
+  if (!text || !text.includes(']{')) return text;
+  return text.replace(createPostAcronymRegex(), (_, term: string) => term);
+}
+
+/** Turn the selected words of a plain text field into an acronym with a meaning. */
+export function applyPostAcronym(
+  text: string, selection: PostTextSelection, meaning: string, limit: number,
+): { text: string; selection: PostTextSelection } | null {
+  const { start, end } = selection;
+  if (start === end || start < 0 || end > text.length) return null;
+  const clean = cleanAcronymMeaning(meaning);
+  if (!clean) return null;
+  const selected = text.slice(start, end);
+  const lead = selected.length - selected.trimStart().length;
+  const trail = selected.length - selected.trimEnd().length;
+  const term = stripPostTextStyles(selected).replace(/[[\]{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!term) return null;
+  const piece = encodePostAcronym(term, clean);
+  const next = text.slice(0, start + lead) + piece + text.slice(end - trail);
+  if (next.length > limit) return null;
+  const caret = start + lead + piece.length;
+  return { text: next, selection: { start: caret, end: caret } };
+}
+
+/**
+ * The post text with the first acronym `term` reading `oldMeaning` given a new meaning; null
+ * when it is not there. Used by the author editing it from the post.
+ */
+export function replaceAcronymMeaning(text: string, term: string, oldMeaning: string, meaning: string): string | null {
+  const clean = cleanAcronymMeaning(meaning);
+  if (!clean) return null;
+  let done = false;
+  const next = text.replace(createPostAcronymRegex(), (whole, t: string, m: string) => {
+    if (done || t !== term || m !== oldMeaning) return whole;
+    done = true;
+    return encodePostAcronym(t, clean);
+  });
+  return done ? next : null;
 }

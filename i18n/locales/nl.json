@@ -1091,6 +1091,8 @@
     "failed": "Er ging iets mis. Je bericht is opgeslagen; probeer het opnieuw."
   },
   "postComposer": {
+    "addAcronym": "Afkorting",
+    "acronymMeaning": "Wat het betekent",
     "addLink": "Link toevoegen",
     "linkAddress": "Plak een link",
     "formatSelection": "Selectie opmaken"

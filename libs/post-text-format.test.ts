@@ -38,3 +38,13 @@ describe('linked words', () => {
     expect(stripPostTextStyles('[b][hi](https://a.com/)[/b] there')).toBe('hi there');
   });
 });
+
+describe('own acronyms', () => {
+  it('wraps, strips and edits a meaning', () => {
+    const { applyPostAcronym, stripPostTextStyles, replaceAcronymMeaning } = require('./post-text-format');
+    const out = applyPostAcronym('gm all ', { start: 0, end: 2 }, 'good {morning}', 500);
+    expect(out?.text).toBe('[gm]{good morning} all ');
+    expect(stripPostTextStyles(out.text)).toBe('gm all ');
+    expect(replaceAcronymMeaning(out.text, 'gm', 'good morning', 'Good morning!')).toBe('[gm]{Good morning!} all ');
+  });
+});

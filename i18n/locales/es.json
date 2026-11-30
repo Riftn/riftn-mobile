@@ -1091,6 +1091,8 @@
     "failed": "Algo salió mal. Tu mensaje está guardado; inténtalo de nuevo."
   },
   "postComposer": {
+    "addAcronym": "Acrónimo",
+    "acronymMeaning": "Qué significa",
     "addLink": "Añadir enlace",
     "linkAddress": "Pega un enlace",
     "formatSelection": "Dar formato a la selección"

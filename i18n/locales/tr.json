@@ -1937,6 +1937,8 @@
     "failed": "Bir sorun oluştu. Mesajınız kaydedildi; lütfen tekrar deneyin."
   },
   "postComposer": {
+    "addAcronym": "Kısaltma",
+    "acronymMeaning": "Ne anlama geliyor",
     "addLink": "Bağlantı ekle",
     "linkAddress": "Bir bağlantı yapıştır",
     "formatSelection": "Seçimi biçimlendir"
