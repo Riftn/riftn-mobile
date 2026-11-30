@@ -5,7 +5,7 @@
  * navigation, both chats stay mounted, flick sideways between them.
  */
 import React, { useCallback, useEffect, useState } from "react";
-import { Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -128,18 +128,52 @@ export function WhaleChatTabs({ whale }: { whale: WhaleChat }) {
 }
 
 /** What someone under 10M sees on the Whales tab: who it is for and how big it is. */
+/**
+ * Stand-in rows drawn behind the lock. Shapes, not text: no whale message is
+ * ever fetched for a non-member (the database refuses it), so there is
+ * nothing on the device to un-blur.
+ */
+const DECOY_ROWS = [
+  [76, 72], [44, 54, 30], [92, 64], [60, 80, 42], [52, 48], [80, 70, 56],
+  [68, 60], [40, 76], [88, 52, 36], [56, 66], [72, 58], [48, 74, 40],
+] as const;
+
+function WhaleDecoyChat() {
+  return (
+    <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+      style={[StyleSheet.absoluteFill, { paddingHorizontal: 16, paddingTop: 12, overflow: "hidden" }]}>
+      {DECOY_ROWS.map((row, i) => (
+        <View key={i} style={{ flexDirection: "row", gap: 12, marginBottom: 16 }}>
+          <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.1)" }} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <View style={{ height: 14, width: row[0], borderRadius: 7, backgroundColor: "rgba(255,255,255,0.18)" }} />
+            {row.slice(1).map((w, j) => (
+              <View key={j} style={{ height: 14, width: `${w}%`, borderRadius: 7, backgroundColor: "rgba(255,255,255,0.1)" }} />
+            ))}
+          </View>
+        </View>
+      ))}
+      {/* Soft dark veil instead of a live blur (app surfaces stay opaque). */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.45)" }]} />
+    </View>
+  );
+}
+
 export function WhaleLocked({ whale }: { whale: WhaleChat }) {
   const { t } = useTranslation();
   const count = whale.community?.member_count ?? 0;
   return (
-    <View testID="whale-locked" style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 24 }}>
-      <FlukeIcon size={56} color="#FFFFFF" />
-      <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{whale.community?.name}</Text>
-      <Text style={{ color: "#A1A1AA", fontSize: 14, fontVariant: ["tabular-nums"] }}>
-        {t("communities.memberCount", { count: formatCount(count) as unknown as number })}
-      </Text>
-      <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 4 }}>
-        <Text style={{ color: "#D4D4D8", fontSize: 12 }}>{t("communities.holderGate.chip", { amount: "10M" })}</Text>
+    <View testID="whale-locked" style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, overflow: "hidden" }}>
+      <WhaleDecoyChat />
+      <View style={{ alignItems: "center", gap: 12, borderRadius: 24, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 32, paddingVertical: 28 }}>
+        <FlukeIcon size={56} color="#FFFFFF" />
+        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{whale.community?.name}</Text>
+        <Text style={{ color: "#A1A1AA", fontSize: 14, fontVariant: ["tabular-nums"] }}>
+          {t("communities.memberCount", { count: formatCount(count) as unknown as number })}
+        </Text>
+        <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 4 }}>
+          <Text style={{ color: "#D4D4D8", fontSize: 12 }}>{t("communities.holderGate.chip", { amount: "10M" })}</Text>
+        </View>
       </View>
     </View>
   );
