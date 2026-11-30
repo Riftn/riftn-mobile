@@ -5057,7 +5057,7 @@
     "appUnstake": "Retirar",
     "availableTokens": "Tokens disponibles",
     "stakedTokens": "Tokens depositados",
-    "legacyDhb": "Staking anterior de DHB",
+    "legacyDhb": "Staking anterior de RIFT",
     "inAppDescription": "Deposita tokens desde tu cartera de Riftn. Puedes retirarlos en cualquier momento para volver a usarlos.",
     "pendingAppStake": "Vuelve a intentar esta solicitud para confirmar el resultado.",
     "retryAction": "Reintentar: {{action}}",

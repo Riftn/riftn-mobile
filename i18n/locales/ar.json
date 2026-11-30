@@ -5081,7 +5081,7 @@
     "appUnstake": "سحب من التخزين",
     "availableTokens": "الرموز المتاحة",
     "stakedTokens": "الرموز المخزنة",
-    "legacyDhb": "تخزين DHB السابق",
+    "legacyDhb": "تخزين RIFT السابق",
     "inAppDescription": "أودع الرموز من محفظة Riftn. يمكنك سحبها في أي وقت لتصبح متاحة مجددًا.",
     "pendingAppStake": "أعد محاولة الطلب للتأكد من النتيجة.",
     "retryAction": "إعادة المحاولة: {{action}}",

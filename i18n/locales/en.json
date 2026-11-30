@@ -4923,7 +4923,7 @@
     "appUnstake": "Unstake",
     "availableTokens": "Available tokens",
     "stakedTokens": "Staked tokens",
-    "legacyDhb": "Legacy DHB staking",
+    "legacyDhb": "Legacy RIFT staking",
     "inAppDescription": "Stake from your Riftn wallet. Unstake at any time to make your tokens available again.",
     "pendingAppStake": "Confirm the result by retrying this request.",
     "retryAction": "Retry {{action}}",

@@ -5903,7 +5903,7 @@
     "appUnstake": "Stake’i çöz",
     "availableTokens": "Kullanılabilir tokenlar",
     "stakedTokens": "Stake edilen tokenlar",
-    "legacyDhb": "Eski DHB staking sistemi",
+    "legacyDhb": "Eski RIFT staking sistemi",
     "inAppDescription": "Riftn cüzdanından stake et. Tokenlarını yeniden kullanabilmek için stake’i istediğin zaman çözebilirsin.",
     "pendingAppStake": "Sonucu doğrulamak için bu isteği yeniden dene.",
     "retryAction": "Yeniden dene: {{action}}",
