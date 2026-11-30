@@ -125,8 +125,9 @@ const DirectMessagesInner: React.FC = () => {
   const clearSearch = useCallback(() => { setQuery(""); searchInputRef.current?.blur(); }, [setQuery]);
   const [newChatKind, setNewChatKind] = useState<"group" | "channel" | null>(null);
   const [notesVisible, setNotesVisible] = useState(false);
+  const [startWritingStatus, setStartWritingStatus] = useState(false);
   const [notesView, setNotesView] = useState<NoteEntry | null>(null);
-  const openNotes = useCallback((entry: NoteEntry | null) => { setNotesView(entry); setNotesVisible(true); }, []);
+  const openNotes = useCallback((entry: NoteEntry | null, write = false) => { setStartWritingStatus(write); setNotesView(entry); setNotesVisible(true); }, []);
   // You, for the Status row's first tile before you have posted one.
   const statusMe = useMemo<StoryAuthor | null>(() => {
     const u = user as any;
@@ -837,10 +838,7 @@ const DirectMessagesInner: React.FC = () => {
       <>
       {/* Statuses from people you follow, Instagram style, above the chat cards. */}
       {!!myAddress && !showingArchive && !query.trim() && (
-        <>
-          <StatusRow me={statusMe} onOpen={openNotes} />
-          <View style={SEPARATOR} />
-        </>
+        <StatusRow me={statusMe} onOpen={openNotes} bottomSpacing={SEPARATOR.height} />
       )}
       {(tabFilter === "all" || (tabFilter === "unread" && (publicUnread > 0 || !!publicReactions))) && publicInTab && (
       <>
@@ -1108,7 +1106,7 @@ const DirectMessagesInner: React.FC = () => {
           open={newDmVisible}
           onOpenChange={setNewDmVisible}
           onSelect={(u) => startDMWith(u)}
-          onNote={() => openNotes(null)}
+          onNote={() => openNotes(null, true)}
           onGroup={() => setNewChatKind("group")}
           onChannel={() => setNewChatKind("channel")}
         />
@@ -1116,6 +1114,7 @@ const DirectMessagesInner: React.FC = () => {
         <NotesSheet
           visible={notesVisible}
           initialView={notesView}
+          startWriting={startWritingStatus}
           onClose={() => setNotesVisible(false)}
           onMessage={(a, reply) => startDMWith({ ...a, walletAddress: a.address } as unknown as User, reply)}
         />

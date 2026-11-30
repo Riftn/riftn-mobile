@@ -797,16 +797,16 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
 }
 
 /** The Status row at the top of Chat, for signed-in people. */
-export function StatusRow({ me, onOpen }: { me: StoryAuthor | null; onOpen: (entry: NoteEntry | null) => void }) {
+export function StatusRow({ me, onOpen, bottomSpacing = 0 }: { bottomSpacing?: number; me: StoryAuthor | null; onOpen: (entry: NoteEntry | null) => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { statusesHidden } = useActivityShelfPreferences();
   const [menu, setMenu] = useState<{ target?: ActivityTarget } | null>();
-  const data = useVisibleNotes(!statusesHidden);
+  const data = useVisibleNotes();
   const mine = data?.mine ?? null;
   const notes = data?.notes ?? [];
   const self = mine?.author ?? me;
-  if (!self) return null;
+  if (!self || (!mine && notes.length === 0)) return null;
   return (
     <>
       {statusesHidden ? (
@@ -814,8 +814,8 @@ export function StatusRow({ me, onOpen }: { me: StoryAuthor | null; onOpen: (ent
           onLongPress={() => setMenu({})}
           onPointerDown={event => { if (event.nativeEvent.button === 2) setMenu({}); }} />
       ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 14, paddingBottom: 4 }} keyboardShouldPersistTaps="handled">
-          <StatusTile own author={self} note={mine?.note ?? null} label={t("notes.yourStatus", { defaultValue: "Your status" })} onPress={() => onOpen(null)} onMenu={() => setMenu({})} />
+        <ScrollView horizontal style={{ marginBottom: bottomSpacing }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 14, paddingBottom: 4 }} keyboardShouldPersistTaps="handled">
+          {mine && <StatusTile own author={self} note={mine.note} label={t("notes.yourStatus", { defaultValue: "Your status" })} onPress={() => onOpen(null)} onMenu={() => setMenu({})} />}
           {notes.map((entry) => (
             <StatusTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} onPress={() => onOpen(entry)}
               onMenu={() => setMenu({ target: { kind: "status", ids: [statusKey(entry)], creator: entry.author.address, open: () => onOpen(entry) } })} />
@@ -969,7 +969,7 @@ export function GroupChatNotesRow({ groupId, me, onOpen }: { groupId: string; me
   );
 }
 
-export default function NotesSheet({ visible, onClose, onMessage, initialView = null }: { visible: boolean; onClose: () => void; onMessage: (a: StoryAuthor, reply?: string) => void; initialView?: NoteEntry | null }) {
+export default function NotesSheet({ visible, onClose, onMessage, initialView = null, startWriting = false }: { startWriting?: boolean; visible: boolean; onClose: () => void; onMessage: (a: StoryAuthor, reply?: string) => void; initialView?: NoteEntry | null }) {
   const user = useUser() as any;
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: NOTES_QUERY_KEY, queryFn: getNotes, staleTime: 60_000, enabled: visible });
@@ -988,7 +988,7 @@ export default function NotesSheet({ visible, onClose, onMessage, initialView = 
   const address = (user?.address || user?.walletAddress || "") as string;
   const self: StoryAuthor | null = mineEntry?.author
     ?? (address ? { address, username: user?.username ?? null, displayName: user?.displayName ?? null, avatarImageUrl: user?.avatarImageUrl || user?.avatarUrl || null } as StoryAuthor : null);
-  const showMine = !viewing && !writing && !!mineEntry;
+  const showMine = !viewing && !writing && !startWriting && !!mineEntry;
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View className="dark-surface" style={{ flex: 1, backgroundColor: "#000" }}>
@@ -999,7 +999,7 @@ export default function NotesSheet({ visible, onClose, onMessage, initialView = 
             ) : showMine ? (
               <MyNoteStage entry={mineEntry!} onEdit={() => setWriting(true)} onClose={onClose} />
             ) : visible && self ? (
-              <NoteWriter key={mineEntry?.note.id ?? "new"} me={self} mine={writing ? mineEntry?.note ?? null : null} onClose={onClose} />
+              <NoteWriter key={mineEntry?.note.id ?? "new"} me={self} mine={writing || startWriting ? mineEntry?.note ?? null : null} onClose={onClose} />
             ) : (
               <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color="#fff" /></View>
             )}

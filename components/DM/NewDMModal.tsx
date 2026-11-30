@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   FlatList,
+  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -207,6 +208,12 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
     return out.slice(0, 20);
   }, [q, recents, following, results, me]);
 
+  const pendingStatus = useRef<(() => void) | null>(null);
+  const finishStatusOpen = () => {
+    const openStatus = pendingStatus.current;
+    pendingStatus.current = null;
+    openStatus?.();
+  };
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
   const pick = useCallback((u: Person) => {
     const a = addrOf(u);
@@ -228,7 +235,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
   };
 
   return (
-    <GlassModal surface="theme" visible={open} onClose={close} presentation="bottom" panelHeight="86%">
+    <GlassModal surface="theme" visible={open} onClose={close} onDismiss={finishStatusOpen} presentation="bottom" panelHeight="86%">
       <View style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-2 pb-2">
           <View className="w-8" />
@@ -268,10 +275,14 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
         {!q && (onNote || onGroup || onChannel) ? (
           <View className="flex-row px-4 pt-3" style={{ gap: 8 }}>
             {onNote ? (
-              <TouchableOpacity onPress={() => { close(); onNote(); }} accessibilityRole="button" testID="new-chat-note"
+              <TouchableOpacity onPress={() => {
+                pendingStatus.current = onNote;
+                close();
+                if (Platform.OS !== "ios") finishStatusOpen();
+              }} accessibilityRole="button" testID="new-chat-note"
                 className="flex-row items-center rounded-full px-3 py-1.5 border border-theme-neutrals-700 bg-theme-neutrals-800/60" style={{ gap: 6 }}>
                 <Icon name="Quote" size={14} color="#E4E4E7" />
-                <Text className="text-white text-[12px] font-semibold">{t("notes.yourNote", { defaultValue: "Your note" })}</Text>
+                <Text className="text-white text-[12px] font-semibold">{t("notes.addStatus", { defaultValue: "Add status" })}</Text>
               </TouchableOpacity>
             ) : null}
             {onGroup ? (
