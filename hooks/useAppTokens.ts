@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { IS_APP_STORE_BUILD } from "../config/storefront";
 import { useAuthState, useUser } from "../context/AuthContext";
-import { getAppTokenPreview, getAppTokensConfig, getMyAppTokens } from "../services/app-tokens.service";
+import { getAppTokenPreview, getAppTokensConfig, getAppTokenStakingStats, getMyAppTokens } from "../services/app-tokens.service";
 
 export const APP_TOKENS_QUERY_KEY = "app-tokens-me";
+export const APP_TOKEN_STAKING_STATS_KEY = "app-token-staking-stats";
 
 /**
  * Whether app tokens are switched on. The server decides, for web and the app
@@ -49,5 +50,16 @@ export function useAppTokenPreview(open: boolean) {
     enabled: open && isSignedIn && !!address,
     staleTime: 15_000,
     retry: false,
+  });
+}
+
+/** Everyone's staked tokens and how many people stake, for the staking tab. */
+export function useAppTokenStakingStats(enabled = true) {
+  return useQuery({
+    queryKey: [APP_TOKEN_STAKING_STATS_KEY],
+    queryFn: getAppTokenStakingStats,
+    enabled: enabled && !IS_APP_STORE_BUILD,
+    staleTime: 60_000,
+    retry: 1,
   });
 }
