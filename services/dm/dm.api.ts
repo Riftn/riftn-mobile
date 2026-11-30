@@ -197,6 +197,13 @@ export async function forwardDmMessage(params: {
   return res?.result ?? null;
 }
 
+/** Forward a Public Chat line into a DM: it lands there as a quote card. */
+export async function forwardPublicChatLine(params: { conversationId: ID; liveMessageId: string }): Promise<void> {
+  const res = await apiClient.post<{ status?: boolean; message?: string; result?: unknown }>("/dm/forward", params, {
+    isAuthRequired: true,
+  });
+  if (res?.status === false || !res?.result) throw new Error(res?.message || "Could not forward the message.");
+}
 
 export interface VerifyDmFeeResult {
   verified: boolean;
@@ -348,6 +355,16 @@ export async function deleteConversation(
   } as any);
 }
 
+/**
+ * "Mark unread from here" on one message (with `unread: true`): the chat shows
+ * `count` in the list and its next open lands on that message.
+ */
+export interface UnreadFrom {
+  messageId: string;
+  at: string;
+  count: number;
+}
+
 /** One person's own settings for one chat (only they see them). */
 export interface ChatPref {
   conversationId: string;
@@ -355,6 +372,8 @@ export interface ChatPref {
   archivedAt: string | null;
   mutedUntil: string | null;
   markedUnread: boolean;
+  /** "Mark unread from here": lines from that message on (0 or missing = a plain dot). */
+  markedUnreadCount?: number;
   /** Group/community chats: shown in the Chat list since then. */
   listedAt?: string | null;
   /** DMs: your messages in this chat are end-to-end encrypted since then. */
@@ -405,7 +424,7 @@ export async function getChatPrefs(): Promise<ChatPref[]> {
 
 export async function setChatPref(
   conversationId: string,
-  patch: { pinned?: boolean; archived?: boolean; unread?: boolean; listed?: boolean; encrypted?: boolean; translateOut?: boolean; seenReactions?: true; mutedUntil?: string | null; background?: ChatBackground | null },
+  patch: { pinned?: boolean; archived?: boolean; unread?: boolean; unreadFrom?: UnreadFrom; listed?: boolean; encrypted?: boolean; translateOut?: boolean; seenReactions?: true; mutedUntil?: string | null; background?: ChatBackground | null },
 ): Promise<void> {
   await apiClient.post(`/dm/chat-prefs/${encodeURIComponent(conversationId)}`, patch, { isAuthRequired: true });
 }

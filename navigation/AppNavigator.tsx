@@ -844,6 +844,10 @@ function AppNavigatorContent() {
               getComponent={() => deferredScreen('../screens/SavedPostsScreen#default', () => require("../screens/SavedPostsScreen").default)}
             />
             <Stack.Screen
+              name={ScreenNames.ChatMedia}
+              getComponent={() => deferredScreen('../screens/ChatMediaScreen#default', () => require("../screens/ChatMediaScreen").default)}
+            />
+            <Stack.Screen
               name={ScreenNames.Earnings}
               getComponent={() => storefrontRoute(deferredScreen('../screens/EarningsScreen#default', () => require("../screens/EarningsScreen").default), "/app/command-centre")}
             />

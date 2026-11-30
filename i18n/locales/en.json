@@ -18528,7 +18528,15 @@
       "makeTitle": "Make your PlayCoin",
       "boardTitle": "Most held PlayCoins",
       "boardEmpty": "No PlayCoins yet. Make the first one.",
-      "perSecond": "+{{n}} a second"
+      "perSecond": "+{{n}} a second",
+      "drawOpen": "Draw it for me",
+      "drawHint": "We draw 4 pictures from \"{{name}}\". Add a style if you like, then tap the one you want.",
+      "drawNeedName": "Type your coin name first, we draw from it.",
+      "drawStyle": "Style, like gold dragon, neon (optional)",
+      "drawButton": "Draw",
+      "drawAgain": "Draw again",
+      "drawPick": "Use picture {{n}}",
+      "drawSaved": "New picture saved"
     }
   },
   "notes": {
@@ -19105,5 +19113,27 @@
     "notifyDeclined": "{{name}} declined your card trade",
     "notifySet": "You completed {{name}}'s card set",
     "notifySetSized": "You completed {{name}}'s card set ({{size}} cards)"
+  },
+  "msgMenu": {
+    "markUnreadFromHere": "Mark unread from here",
+    "markedUnread": "Marked unread from here"
+  },
+  "chatMedia": {
+    "title": "Chat media",
+    "media": "Media",
+    "all": "All",
+    "photos": "Photos",
+    "gifs": "GIFs",
+    "voice": "Voice",
+    "allChats": "All chats",
+    "empty": "No media here yet",
+    "noChats": "Join a group or community to see its media here",
+    "goToMessage": "Go to message",
+    "settingDesc": "Photos, GIFs and voice notes from your group and community chats"
+  },
+  "publicQuote": {
+    "from": "From Public Chat",
+    "sent": "Forwarded",
+    "failed": "Could not forward that message"
   }
 }

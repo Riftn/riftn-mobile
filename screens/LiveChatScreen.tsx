@@ -62,7 +62,10 @@ import {
 } from "../services/livechat.service";
 import { openCroppedImagePicker } from "../libs/assets.util";
 import { runWithPermissions } from "../libs/permissions.util";
-import { toastError } from "../libs/toast";
+import { toastError, toastSuccess } from "../libs/toast";
+import ForwardPickerModal from "../components/DM/ForwardPickerModal";
+import { forwardPublicChatLine } from "../services/dm/dm.api";
+import { useDmContacts } from "../store/dm.store";
 import type { LiveChatMessageData, LiveChatUser, SendMessagePayload } from "../services/livechat.service";
 import { UnreadMarker, UnreadJumpButton, MentionJumpButton } from "../components/DM/UnreadJump";
 import type { UnreadAnchor } from "../libs/chatUnreadAnchor";
@@ -1185,6 +1188,19 @@ const LiveChatScreen: React.FC = () => {
     copyChatMessageLink({ kind: "public", roomId }, msg._id);
   }, [roomId]);
 
+  // Forward a line to someone's DM: it lands there as a quote card.
+  const dmContacts = useDmContacts();
+  const [forwardLine, setForwardLine] = useState<LiveChatMessageData | null>(null);
+  const handleForwardTo = useCallback((conversationId: string) => {
+    const line = forwardLine;
+    setForwardLine(null);
+    if (!line) return;
+    forwardPublicChatLine({ conversationId, liveMessageId: String(line._id) }).then(
+      () => toastSuccess(t("publicQuote.sent", { defaultValue: "Forwarded" })),
+      (e: unknown) => toastError(e instanceof Error && e.message ? e.message : t("publicQuote.failed", { defaultValue: "Could not forward that message" })),
+    );
+  }, [forwardLine, t]);
+
   const openOlderHit = useCallback(async () => {
     const next = activeHit + 1;
     if (next < search.results.length) return openHit(next);
@@ -1598,6 +1614,18 @@ const LiveChatScreen: React.FC = () => {
         }}
       </WhenOpened>
 
+      <WhenOpened open={!!forwardLine}>
+        {() => (
+          <ForwardPickerModal
+            visible={!!forwardLine}
+            onClose={() => setForwardLine(null)}
+            onSelect={(id) => handleForwardTo(String(id))}
+            conversations={dmContacts}
+            myUserId={((user as any)?._id || (user as any)?.id) as string | undefined}
+            myAddress={myAddress}
+          />
+        )}
+      </WhenOpened>
       <WhenOpened open={!!reactorsFor}>
         {() => {
           const CommentLikersSheet = require("../components/Comments/CommentLikersSheet").default as typeof import("../components/Comments/CommentLikersSheet").default;
@@ -1625,6 +1653,7 @@ const LiveChatScreen: React.FC = () => {
             onPin={handleContextPin}
             onSeeMessages={handleContextSeeMessages}
             onCopyLink={handleContextCopyLink}
+            onForward={myAddress ? setForwardLine : undefined}
             isSenderBanned={
               !!contextMenuMessage?.senderAddress &&
               (room?.bannedUsers || []).some(

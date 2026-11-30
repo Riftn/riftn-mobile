@@ -52,6 +52,8 @@ interface ConversationItemProps {
   checked?: boolean;
   /** You marked this chat unread yourself. */
   markedUnread?: boolean;
+  /** "Mark unread from here": the count from that message (0 = a plain dot). */
+  markedUnreadCount?: number;
   /** Reactions to your messages here that you haven't seen yet. */
   reactions?: ChatReactionSummary | null;
   /** Notes up now, by author wallet: theirs shows on the preview line with a ring on the face. */
@@ -72,6 +74,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
   selecting = false,
   checked = false,
   markedUnread = false,
+  markedUnreadCount = 0,
   reactions = null,
   notesByAuthor,
   onNotePress,
@@ -322,7 +325,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
             >
               {timeStr}
             </Text>
-            {markedUnread && !(unreadCount > 0) && !reactions && <MarkedUnreadDot />}
+            {markedUnread && !(unreadCount > 0) && !reactions && (markedUnreadCount > 0 ? <UnreadCountChip count={markedUnreadCount} /> : <MarkedUnreadDot />)}
             <ReactionAlertBadge reactions={reactions} rowKey={`dm:${conversation._id}`} />
             <UnreadCountChip count={unreadCount} />
           </View>

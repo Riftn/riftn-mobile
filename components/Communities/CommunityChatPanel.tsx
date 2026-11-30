@@ -108,7 +108,8 @@ import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { UnreadMarker, UnreadJumpButton } from "../DM/UnreadJump";
 import { useAppTheme } from "../../context/ThemeContext";
 import type { UnreadAnchor } from "../../libs/chatUnreadAnchor";
-import { anchorFromReadSpot } from "../../libs/chatReadPosition";
+import { anchorFromReadSpot, countFromLine, spotBefore } from "../../libs/chatReadPosition";
+import { useChatPrefs } from "../../hooks/useChatPrefs";
 import { useChatReadPosition } from "../../hooks/useChatReadPosition";
 import { roomChatId } from "../../services/dm/dm.api";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
@@ -424,9 +425,11 @@ interface CommunityChatPanelProps {
   joining?: boolean;
   /** A search result to open the chat on; `n` changes on every pick. */
   jumpTo?: { id: string; n: number } | null;
+  /** Back to where the chat was opened from. "Mark unread from here" goes back too. */
+  onLeave?: () => void;
 }
 
-export function CommunityChatPanel({ community, membership, isMember, onJoin, joining, jumpTo }: CommunityChatPanelProps) {
+export function CommunityChatPanel({ community, membership, isMember, onJoin, joining, jumpTo, onLeave }: CommunityChatPanelProps) {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
   const user = useUser() as any;
@@ -723,6 +726,26 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
   // on the first line you haven't seen, under an "Unread messages" line.
   const readSpot = useChatReadPosition(myAddress ? roomChatId(community.id) : null);
   const openedAtRef = useRef(Date.now());
+  // "Mark unread from here": the chat goes bold in the list with the count
+  // from this line, and the next open lands on it.
+  const { update: updateChatPref } = useChatPrefs(!!myAddress);
+  const markUnreadFrom = useCallback((msg: CommunityChatMessage) => {
+    const spot = spotBefore({ id: msg.id, at: msg.created_at });
+    if (!spot) return;
+    const lines = messages.map((m) => ({
+      id: m.id,
+      mine: false,
+      at: m.created_at,
+      skip: !!(m as { send_state?: string }).send_state || m.message_type === "buy_alert" || m.message_type === "admin_response",
+    }));
+    readSpot.hold(spot);
+    void updateChatPref(roomChatId(community.id), {
+      unread: true,
+      unreadFrom: { messageId: msg.id, at: new Date(msg.created_at).toISOString(), count: countFromLine(lines, msg.id) },
+    });
+    toastSuccess(t("msgMenu.markedUnread", { defaultValue: "Marked unread from here" }));
+    onLeave?.();
+  }, [messages, readSpot.hold, updateChatPref, community.id, t, onLeave]);
   const [unreadAnchor, setUnreadAnchor] = useState<UnreadAnchor | null>(null);
   const [readDecided, setReadDecided] = useState(false);
   const readSpotPagesRef = useRef(0);
@@ -1676,6 +1699,22 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
                   >
                     <Icon name="Link" size={16} color="#FFFFFF" />
                     <Text style={styles.sheetRowText}>{copyLinkLabel()}</Text>
+                  </Pressable>
+                )}
+
+                {!!myAddress && !(sheetFor as { send_state?: string }).send_state && (
+                  <Pressable
+                    style={styles.sheetRow}
+                    onPress={() => {
+                      const msg = sheetFor;
+                      setSheetFor(null);
+                      markUnreadFrom(msg);
+                    }}
+                  >
+                    <Icon name="Mail" size={16} color="#FFFFFF" />
+                    <Text style={styles.sheetRowText}>
+                      {t("msgMenu.markUnreadFromHere", { defaultValue: "Mark unread from here" })}
+                    </Text>
                   </Pressable>
                 )}
 

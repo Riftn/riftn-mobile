@@ -47,6 +47,7 @@ import { getSenderUser } from "../../services/dm/dm.types";
 import type { MessageLayout } from "./MessageContextMenu";
 import DehubLinkCard from "../common/DehubLinkCard";
 import LinkedText from "../common/LinkedText";
+import PublicChatQuoteCard, { readPublicQuote } from "./PublicChatQuoteCard";
 import { useChatTextScale } from "../../hooks/useAppPrefs";
 import MomentReplyPreview from "./MomentReplyPreview";
 import { parseMomentReply, parseSharedMoment } from "../../libs/moment-reply";
@@ -571,6 +572,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
       ? withoutAssistantActionLinks(message.content ?? "")
       : message.content;
 
+  const publicQuote = useMemo(() => readPublicQuote(message.forwardedFrom), [message.forwardedFrom]);
   const momentReply = useMemo(() => msgType === "msg" && !encMedia && !mediaItems.length
     ? parseMomentReply(bodyContent) ?? parseSharedMoment(bodyContent) : null, [msgType, encMedia, mediaItems.length, bodyContent]);
   const sharedLink = useMemo(() => {
@@ -997,7 +999,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             style={mineFill}
           >
             {/* Forwarded tag */}
-            {message.isForwarded && (
+            {message.isForwarded && !publicQuote && (
               <View className="flex-row items-center gap-1 px-3 pt-1.5">
                 <Icon name="Forward" size={10} color={isMine ? "rgba(255,255,255,0.5)" : "#A6A9AC"} />
                 <Text className={`text-[11px] italic ${isMine ? "text-white/50" : "text-theme-neutrals-400"}`}>
@@ -1376,7 +1378,12 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             })()}
 
             {/* Shared Riftn link — rich preview card that opens it on tap */}
-            {momentReply ? (
+            {publicQuote ? (
+              <View>
+                <PublicChatQuoteCard quote={publicQuote} text={translated ?? (bodyContent ?? "")} isMine={isMine} onLongPress={handleLongPress} fontSize={15 * textScale} />
+                {translationStatus}
+              </View>
+            ) : momentReply ? (
               <View style={{ maxWidth: MAX_IMAGE_WIDTH }}>
                 <MomentReplyPreview shared={"shared" in momentReply} mention={"mention" in momentReply} id={momentReply.id} onLongPress={handleLongPress} />
                 {!!momentReply.text && <LinkedText text={translated ?? momentReply.text} onLongPress={handleLongPress}

@@ -19873,7 +19873,15 @@
       "makeTitle": "PlayCoin'ini yap",
       "boardTitle": "En çok tutulan PlayCoin'ler",
       "boardEmpty": "Henüz PlayCoin yok. İlkini yap.",
-      "perSecond": "saniyede +{{n}}"
+      "perSecond": "saniyede +{{n}}",
+      "drawOpen": "Benim için çiz",
+      "drawHint": "\"{{name}}\" adından 4 resim çiziyoruz. İstersen bir stil ekle, sonra beğendiğine dokun.",
+      "drawNeedName": "Önce coin adını yaz, ondan çiziyoruz.",
+      "drawStyle": "Stil, örneğin altın ejderha, neon (isteğe bağlı)",
+      "drawButton": "Çiz",
+      "drawAgain": "Yeniden çiz",
+      "drawPick": "{{n}}. resmi kullan",
+      "drawSaved": "Yeni resim kaydedildi"
     }
   },
   "notes": {
@@ -20522,5 +20530,27 @@
     "notifyDeclined": "{{name}} kart takasını reddetti",
     "notifySet": "{{name}} setini tamamladın",
     "notifySetSized": "{{name}} setini tamamladın ({{size}} kart)"
+  },
+  "msgMenu": {
+    "markUnreadFromHere": "Buradan itibaren okunmadı yap",
+    "markedUnread": "Buradan itibaren okunmadı yapıldı"
+  },
+  "chatMedia": {
+    "title": "Sohbet medyası",
+    "media": "Medya",
+    "all": "Tümü",
+    "photos": "Fotoğraflar",
+    "gifs": "GIF'ler",
+    "voice": "Ses",
+    "allChats": "Tüm sohbetler",
+    "empty": "Burada henüz medya yok",
+    "noChats": "Medyasını burada görmek için bir gruba veya topluluğa katıl",
+    "goToMessage": "Mesaja git",
+    "settingDesc": "Grup ve topluluk sohbetlerindeki fotoğraflar, GIF'ler ve sesli notlar"
+  },
+  "publicQuote": {
+    "from": "Genel Sohbet'ten",
+    "sent": "İletildi",
+    "failed": "Bu mesaj iletilemedi"
   }
 }

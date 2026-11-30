@@ -131,8 +131,24 @@ export interface DmMediaUrl {
 }
 
 export interface DmForwardedFrom {
-  conversationId: ID;
-  messageId: ID;
+  conversationId?: ID;
+  messageId?: ID;
+  /** A Public Chat line forwarded as a quote card (see DmPublicQuote). */
+  source?: "public-chat";
+  liveMessageId?: string;
+}
+
+/** A Public Chat line forwarded into a DM (the server's forwardedFrom). */
+export interface DmPublicQuote {
+  source: "public-chat";
+  liveMessageId: string;
+  room: string;
+  authorAddress: string;
+  authorName: string | null;
+  authorUsername: string | null;
+  authorAvatar: string | null;
+  mediaUrl: string | null;
+  at: string | null;
 }
 
 /**
