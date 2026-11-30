@@ -13367,6 +13367,7 @@
     }
   },
   "fractions": {
+    "seeAll": "Tümünü gör",
     "create": "Oluştur",
     "createFraction": "Pay",
     "createFractionHint": "Paylaş ve 1000 paya böl",

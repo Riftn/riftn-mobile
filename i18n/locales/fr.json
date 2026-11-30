@@ -12526,6 +12526,7 @@
     }
   },
   "fractions": {
+    "seeAll": "Tout voir",
     "create": "Créer",
     "createFraction": "Fraction",
     "createFractionHint": "Publie-le et divise-le en 1000 parts",

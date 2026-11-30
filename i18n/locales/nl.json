@@ -12724,6 +12724,7 @@
     }
   },
   "fractions": {
+    "seeAll": "Alles bekijken",
     "create": "Maken",
     "createFraction": "Fractie",
     "createFractionHint": "Plaats het en verdeel het in 1000 stukken",
