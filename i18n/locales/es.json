@@ -1,4 +1,11 @@
 {
+  "chat": {
+    "groupTyping": {
+      "many": "{{name}} y {{others}} más están escribiendo…",
+      "one": "{{name}} está escribiendo…",
+      "two": "{{first}} y {{second}} están escribiendo…"
+    }
+  },
   "autoSave": {
     "saving": "Guardando…",
     "saved": "Guardado",
@@ -2622,6 +2629,7 @@
     "downvote": "Votar en contra",
     "removeDownvote": "Quitar voto en contra",
     "communityMuted": "Silenciado por moderación descentralizada. ¡A la comunidad no le gustó lo que escribiste! Inténtalo de nuevo en {{wait}}.",
+    "linksForMods": "Los enlaces en el Chat público son solo para moderadores. Quita el enlace para enviar.",
     "muteHour": "1 hora",
     "muteHours": "{{count}} horas",
     "muteDay": "1 día",
