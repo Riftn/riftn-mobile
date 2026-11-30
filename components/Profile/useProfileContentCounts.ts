@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiClient } from "../../libs";
 import { useProfilePins } from "../../hooks/usePinnedPosts";
-import { useFractionPortfolio, livePositions } from "../../hooks/useFractionPortfolio";
+import { useCardBinder, useCardCount } from "../../hooks/useCards";
 
 export interface ProfileContentCounts {
   home?: number;
@@ -53,11 +53,11 @@ export function useProfileContentCounts(address?: string): ProfileContentCounts 
   // rather than the count read when the profile opened.
   const { data: pins } = useProfilePins(address);
   const pinned = pins?.length;
-  // Fractions are on-chain, not in /profile_counts: the same portfolio read
-  // the tab lists (shared cache). Left out until it answers, so the badge is
-  // blank while loading instead of a false 0. The read is heavy (their last 50
-  // posts, three market tables, chain balances, a check per position), so it
-  // waits until the first rows and their pictures are in.
+  // Cards (key `fractions`): a light count asked for as the profile opens,
+  // so the badge lands with the other tabs. The binder the tab lists (shared
+  // cache) wins once it is in; it is heavy (sets, badges, chain reads), so
+  // it waits until the first rows and their pictures are in. Left out until
+  // one answers, so the badge is blank while loading, never a false 0.
   const [fractionsEnabled, setFractionsEnabled] = useState(false);
   useEffect(() => {
     setFractionsEnabled(false);
@@ -65,8 +65,11 @@ export function useProfileContentCounts(address?: string): ProfileContentCounts 
     const timer = setTimeout(() => setFractionsEnabled(true), 4000);
     return () => clearTimeout(timer);
   }, [address]);
-  const { data: fractionPositions } = useFractionPortfolio(address, { enabled: fractionsEnabled });
-  const fractions = fractionPositions ? livePositions(fractionPositions).length : undefined;
+  const { data: binder } = useCardBinder(address, { enabled: fractionsEnabled });
+  const { data: quickCount } = useCardCount(address);
+  const fractions = binder
+    ? binder.cards.length
+    : typeof quickCount?.count === "number" ? quickCount.count : undefined;
   return useMemo(() => {
     let out = counts;
     if (pinned !== undefined) out = { ...out, pinned };

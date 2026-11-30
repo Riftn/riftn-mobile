@@ -25,6 +25,8 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshContr
 import Icon from "../ui/Icon";
 import ProfileEmptyState from "./ProfileEmptyState";
 import SellFractionsSheet, { type SellTarget } from "../Fractions/SellFractionsSheet";
+import SendFractionsSheet, { type SendTarget } from "../Fractions/SendFractionsSheet";
+import FractionActionsSheet from "../Fractions/FractionActionsSheet";
 import { padGrid } from "../Fractions/fractionFormat";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -95,6 +97,9 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
   const me = useFractionWallet();
   const [selling, setSelling] = useState<SellTarget | null>(null);
   const [trading, setTrading] = useState<TradingCardData | null>(null);
+  const [sending, setSending] = useState<SendTarget | null>(null);
+  // Your own card tapped: List / Transfer sheet.
+  const [acting, setActing] = useState<TradingCardData | null>(null);
   const [shelf, setShelf] = useState<"all" | "created" | "collected">("all");
   const [setFilter, setSetFilter] = useState<string | null>(null);
 
@@ -137,6 +142,14 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
     hideUserProfile();
     navigation.navigate(ScreenNames.Fractions as never);
   }, [navigation, hideUserProfile]);
+
+  const send = useCallback((c: TradingCardData) => {
+    setSending({
+      tokenId: c.tokenId,
+      chainId: c.chainId,
+      post: { title: c.title || undefined, imageUrl: c.imageUrl || undefined, type: c.postType || undefined },
+    });
+  }, []);
 
   const sell = useCallback((c: TradingCardData) => {
     setSelling({
@@ -272,14 +285,22 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
     const card = item.card;
     return (
       <View style={styles.cell}>
-        <Pressable onPress={() => openPost(card.tokenId)} accessibilityRole="button">
+        <Pressable onPress={() => (isOwnProfile ? setActing(card) : openPost(card.tokenId))} accessibilityRole="button" testID={isOwnProfile ? "own-card" : undefined}>
           <TradingCard {...card} count={card.balance} />
         </Pressable>
-        {isOwnProfile && canWallet ? (
-          <Pressable onPress={() => sell(card)} style={styles.action} accessibilityRole="button" accessibilityLabel={t("fractions.sell")}>
-            <Icon name="Tag" size={13} color="#FFFFFF" />
-            <Text style={styles.actionText}>{t("fractions.sell")}</Text>
-          </Pressable>
+        {isOwnProfile ? (
+          <View style={styles.actions}>
+            {canWallet && (
+              <Pressable onPress={() => sell(card)} style={[styles.action, styles.actionHalf]} accessibilityRole="button" accessibilityLabel={t("nftMarket.list", "List it")}>
+                <Icon name="Tag" size={13} color="#FFFFFF" />
+                <Text style={styles.actionText} numberOfLines={1}>{t("nftMarket.list", "List it")}</Text>
+              </Pressable>
+            )}
+            <Pressable onPress={() => send(card)} style={[styles.action, styles.actionHalf]} accessibilityRole="button" accessibilityLabel={t("commandCentre.transfer", "Transfer")} testID="card-transfer-button">
+              <Icon name="Send" size={13} color="#FFFFFF" />
+              <Text style={styles.actionText} numberOfLines={1}>{t("commandCentre.transfer", "Transfer")}</Text>
+            </Pressable>
+          </View>
         ) : canTrade ? (
           <Pressable onPress={() => setTrading(card)} style={styles.action} accessibilityRole="button" testID="card-trade-button">
             <Icon name="ArrowLeftRight" size={13} color="#FFFFFF" />
@@ -310,6 +331,16 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
       />
       {!preview && <DeHubRefreshMark refreshing={live.isRefetching} />}
       {isOwnProfile && <SellFractionsSheet target={selling} onClose={() => setSelling(null)} />}
+      {isOwnProfile && <SendFractionsSheet target={sending} onClose={() => setSending(null)} />}
+      {isOwnProfile && (
+        <FractionActionsSheet
+          card={acting}
+          onClose={() => setActing(null)}
+          onList={canWallet ? (c) => { setActing(null); sell(c); } : undefined}
+          onTransfer={(c) => { setActing(null); send(c); }}
+          onOpenPost={(id) => { setActing(null); openPost(id); }}
+        />
+      )}
       {!isOwnProfile && (
         <CardTradeSheet want={trading} owner={address} ownerName={profileName} onClose={() => setTrading(null)} />
       )}
@@ -368,7 +399,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.14)",
   },
-  actionText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
+  actionText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 1 },
+  actions: { flexDirection: "row", gap: 6 },
+  actionHalf: { flex: 1, minWidth: 0, paddingHorizontal: 6 },
   errorText: { color: "#8B8D90", fontSize: 14, textAlign: "center" },
   retryBtn: { backgroundColor: "rgba(255,255,255,0.10)", borderRadius: 10, paddingHorizontal: 20, paddingVertical: 10 },
   marketBtn: {
