@@ -9403,6 +9403,7 @@
     "translateOutOff": "Yazdığım gibi gönder"
   },
   "editPost": {
+    "loadFailed": "Bu gönderi düzenleme için açılamadı.",
     "mediaPermission": "Medya kitaplığı izni gerekiyor",
     "fileSwapping": "Yeni dosya yüklendi — işlem bitince yerine geçecek",
     "titleTooShort": "Başlık en az 3 karakter olmalı",

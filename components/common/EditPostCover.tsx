@@ -38,9 +38,11 @@ export default function EditPostCover({ tokenId, disabled, onBusyChange }: {
       const grabbed: string[] = [];
       for (let i = 0; i < FRAME_COUNT && active; i++) {
         const time = Math.round((duration / FRAME_COUNT) * (i + 0.5) * 1000);
-        const shot = await VideoThumbnails.getThumbnailAsync(src, { time, quality: 0.9 }).catch(() => null);
+        // Lighter stills: they are shown as 80x48 tiles.
+        const shot = await VideoThumbnails.getThumbnailAsync(src, { time, quality: 0.5 }).catch(() => null);
         if (shot?.uri) grabbed.push(shot.uri);
-        if (active) setFrames([...grabbed]);
+        // Every second frame lands together, so the strip redraws four times, not eight.
+        if (active && (grabbed.length % 2 === 0 || i === FRAME_COUNT - 1)) setFrames([...grabbed]);
       }
     }).catch(() => { /* Upload still works without a frame strip. */ })
       .finally(() => { if (active) setLoadingFrames(false); });

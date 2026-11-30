@@ -138,7 +138,9 @@ export default function EditPostImages({ tokenId, disabled, onBusyChange }: {
     }
   };
 
-  if (loading) return <Text className="text-zinc-400 text-sm mb-4">{t('editPost.loadingImages')}</Text>;
+  // Nothing while the post loads: most posts have no images, and a loading
+  // line that showed and then vanished shoved every field under it up a row.
+  if (loading) return null;
   if (failed) return <TouchableOpacity onPress={() => setAttempt(value => value + 1)}><Text className="text-zinc-300 mb-4">{t('editPost.loadImagesFailed')}</Text></TouchableOpacity>;
   if (!images.length) return null;
   const previews = buildFeedImageUrls(images, 320);

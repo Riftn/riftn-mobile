@@ -8562,6 +8562,7 @@
     "translateOutOff": "Envoyer tel que j'écris"
   },
   "editPost": {
+    "loadFailed": "Impossible d'ouvrir cette publication pour la modifier.",
     "mediaPermission": "L'autorisation d'accès à la médiathèque est requise",
     "fileSwapping": "Nouveau fichier envoyé — il remplacera l'ancien une fois le traitement terminé",
     "titleTooShort": "Le titre doit contenir au moins 3 caractères",

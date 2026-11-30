@@ -8321,6 +8321,7 @@
     }
   },
   "editPost": {
+    "loadFailed": "This post could not be opened for editing.",
     "mediaPermission": "Media library permission is required",
     "fileSwapping": "New file uploaded — it will swap in once it finishes processing",
     "titleTooShort": "Title must be at least 3 characters",
