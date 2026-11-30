@@ -16,8 +16,8 @@ import { stripSoundtrackTag } from "../../libs/parseSoundtrack";
 import { openCategoryFeed } from "../../libs/openCategoryFeed";
 import { expandEmojiTokens } from "../common/EmojiText";
 import { postRunStyle } from "../common/PostTextFormatting";
-import { postTextRuns } from "../../libs/post-text-format";
-import { LINK_EMOJI } from "../common/LinkEmoji";
+import { createPostLinkRegex, postTextRuns, stripPostLinks } from "../../libs/post-text-format";
+import { LINK_EMOJI, LinkGlyph } from "../common/LinkEmoji";
 import { getActiveTheme, LIGHT_INK } from "../../theme/colors";
 import { useAppTheme } from "../../context/ThemeContext";
 import { getThemeSkin, MONO_TEXT } from "../../theme/skins";
@@ -30,7 +30,7 @@ const ACRONYM_STYLE = { textDecorationLine: "underline", textDecorationStyle: "d
 
 type Segment =
   | { type: "text"; value: string }
-  | { type: "link"; value: string; url: string }
+  | { type: "link"; value: string; url: string; named?: boolean }
   | { type: "mention"; value: string; username: string }
   | { type: "cashtag"; value: string; symbol: string }
   | { type: "hashtag"; value: string; tag: string };
@@ -50,7 +50,26 @@ const abbreviateUrl = (url: string, max = 36): string => {
   return `${bare.slice(0, head)}…${bare.slice(bare.length - (max - 1 - head))}`;
 };
 
+/**
+ * Linked words, `[words](https://…)`, read as the words, underlined and
+ * tappable (web renderTextWithLinks). Only http(s) addresses match.
+ */
 export const parseTextToSegments = (input: string): Segment[] => {
+  if (!input) return [];
+  if (!input.includes("](")) return parsePlainSegments(input);
+  const out: Segment[] = [];
+  let cursor = 0;
+  for (const m of input.matchAll(createPostLinkRegex())) {
+    const index = m.index ?? 0;
+    if (index > cursor) out.push(...parsePlainSegments(input.slice(cursor, index)));
+    out.push({ type: "link", value: m[1], url: m[2], named: true });
+    cursor = index + m[0].length;
+  }
+  if (cursor < input.length) out.push(...parsePlainSegments(input.slice(cursor)));
+  return out;
+};
+
+const parsePlainSegments = (input: string): Segment[] => {
   if (!input) return [];
   // Group 1: @mention, Group 2: URL, Group 3: $cashtag, Group 4: #hashtag.
   // The hashtag pattern matches web's (TranslatableText) exactly, so the same
@@ -244,7 +263,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   // (\r\n, from text pasted on a PC) become plain ones; nothing else changes.
   const cleanDescription = useMemo(() => stripSoundtrackTag(description).replace(/\r\n?/g, "\n"), [description]);
   const descriptionRuns = useMemo(() => postTextRuns(cleanDescription), [cleanDescription]);
-  const plainDescription = descriptionRuns.map(run => run.text).join("");
+  const plainDescription = stripPostLinks(descriptionRuns.map(run => run.text).join(""));
   const displayTitle = title?.trim() && plainDescription.trim().startsWith(title.trim()) ? "" : title;
 
   // Parse links in title & description
@@ -265,20 +284,35 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
       // whole caption, so a bold run can hold a link, @mention or #tag.
       expandEmojiTokens(segments.flatMap<React.ReactNode>((seg, idx) => {
         if (seg.type === "link") {
+          if (seg.named) {
+            return (
+              <Text
+                key={`${keyPrefix}-${idx}`}
+                style={{ textDecorationLine: "underline" }}
+                onPress={() => handleOpenLink(seg.url)}
+                accessibilityRole="link"
+                accessibilityHint={seg.url}
+                suppressHighlighting
+              >
+                {seg.value}
+              </Text>
+            );
+          }
+          const icon = seg.value === LINK_EMOJI;
           return (
             <Text
               key={`${keyPrefix}-${idx}`}
               className={
                 flagged
                   ? "text-blue-400 border-2 border-white/20 rounded-md px-1"
-                  : "text-blue-400"
+                  : icon ? undefined : "text-blue-400"
               }
               onPress={() => handleOpenLink(seg.url)}
               accessibilityRole="link"
               accessibilityLabel={seg.url}
               suppressHighlighting
             >
-              {seg.value}
+              {icon ? <LinkGlyph size={Math.round(fontSize * 1.05)} /> : seg.value}
             </Text>
           );
         }

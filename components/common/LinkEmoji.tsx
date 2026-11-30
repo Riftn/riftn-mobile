@@ -17,8 +17,27 @@ import React from "react";
 import { Text, type StyleProp, type TextStyle } from "react-native";
 import { tokenizeChatText } from "../../libs/chat-links";
 import { openInApp } from "../../libs/links.utils";
+import { Link as CutLinkIcon } from "../ui/cut-icons";
+import { useOptionalIsLight } from "../../context/ThemeContext";
 
 export const LINK_EMOJI = "🔗";
+
+/**
+ * The link mark in posts: the house link icon (white on dark, black on light)
+ * in place of the 🔗 emoji. Sits inline in a line of text.
+ */
+export function LinkGlyph({ size = 15, inline = true }: { size?: number; inline?: boolean }) {
+  const isLight = useOptionalIsLight();
+  return (
+    <CutLinkIcon
+      size={size}
+      color={isLight ? "hsla(0, 0%, 0%, 1)" : "hsla(0, 0%, 100%, 1)"}
+      style={inline ? { transform: [{ translateY: Math.round(size * 0.18) }] } : undefined}
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+    />
+  );
+}
 
 /** Web's abbreviateUrl: no protocol or www, long ones cut in the middle. */
 export function abbreviateUrl(url: string, max = 36): string {
@@ -57,7 +76,7 @@ export function renderLinkEmojis(text: string | null | undefined, options: LinkE
         suppressHighlighting
         style={token.asText ? [{ textDecorationLine: "underline" }, textLinkStyle] : undefined}
       >
-        {token.asText ? abbreviateUrl(token.value) : LINK_EMOJI}
+        {token.asText ? abbreviateUrl(token.value) : <LinkGlyph />}
       </Text>
     );
   });
