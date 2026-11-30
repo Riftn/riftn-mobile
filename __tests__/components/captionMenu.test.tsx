@@ -90,15 +90,16 @@ describe('subtitle settings menu', () => {
     render(<CaptionOverlay tokenId={123} positionMs={0} player={player as any} />);
     await act(async () => {});
     expect(useVoiceDub).toHaveBeenLastCalledWith(expect.objectContaining({ lang: 'es', enabled: true }));
+    expect(useCachedVideoDub).toHaveBeenLastCalledWith('transcript', 'es', true, true);
   });
 
-  it('prepares foreign-language audio without starting either playback engine', async () => {
+  it('looks for a made dub but orders none while the dub is off', async () => {
     mockAppLang = 'es'; mockSourceLang = 'en';
     const player = { playing: true, muted: false, volume: 0.8, addListener: () => ({ remove: jest.fn() }) };
     render(<CaptionOverlay tokenId={123} positionMs={0} player={player as any} />);
     await act(async () => {});
     expect(useTranscript).toHaveBeenCalledWith('video', '123', true);
-    expect(useCachedVideoDub).toHaveBeenLastCalledWith('transcript', 'es', true);
+    expect(useCachedVideoDub).toHaveBeenLastCalledWith('transcript', 'es', true, false);
     expect(useVoiceDub).toHaveBeenLastCalledWith(expect.objectContaining({ enabled: false }));
     expect(useCachedDubAudio).toHaveBeenLastCalledWith(player, null, expect.any(Function));
   });

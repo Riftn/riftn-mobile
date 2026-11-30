@@ -7743,6 +7743,12 @@
     }
   },
   "upload": {
+    "liveTiming": {
+      "later": "جدولة لوقت لاحق",
+      "laterHint": "يتلقى متابعوك تذكيرًا قبل أن تبدأ.",
+      "nowHint": "تعمل الكاميرا فور النقر على Go Live.",
+      "nowHintStage": "يُفتح مسرحك فور النقر على ابدأ."
+    },
     "translate": "ترجمة",
     "translateTo": "ترجمة إلى",
     "searchLanguages": "البحث عن لغات",

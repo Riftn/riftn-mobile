@@ -3,7 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TEAM, BUNDLES, PROJECT } from './inspect-screen-capture-signing-portal.mjs';
+import { TEAM, BUNDLES as RECORDING_BUNDLES, PROJECT } from './inspect-screen-capture-signing-portal.mjs';
+
+// Every signed target in the app: main app, both recording extensions and the photo share extension.
+export const BUNDLES = [...RECORDING_BUNDLES, 'io.dehub.mobile.photo-share'];
 
 const projectQuery = `query RecordingProfileAdoption($fullName: String!) {
   app { byFullName(fullName: $fullName) {
@@ -46,7 +49,7 @@ const setProfile = `mutation RecordingBuildProfileSet($id: ID!, $profileId: ID!)
 
 function requireValue(condition, code) { if (!condition) { const error = new Error(code); error.adoptionCode = code; throw error; } }
 export function validateProfileIds(ids) {
-  requireValue(Array.isArray(ids) && ids.length === 3 && ids.every(id => typeof id === 'string' && /^[A-Z0-9]{10}$/.test(id)) && new Set(ids).size === 3, 'invalid_profile_ids');
+  requireValue(Array.isArray(ids) && ids.length === BUNDLES.length && ids.every(id => typeof id === 'string' && /^[A-Z0-9]{10}$/.test(id)) && new Set(ids).size === BUNDLES.length, 'invalid_profile_ids');
 }
 export function verifyProfile(encoded, bundle, requireGroup = true) {
   const script = fileURLToPath(new URL('./validate-screen-capture-profile-adoption.py', import.meta.url));
@@ -165,7 +168,7 @@ async function main() {
     requireValue(process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.GITHUB_REF === 'refs/heads/main' && process.env.RECORDING_SIGNING_TOOLS, 'not_main_dispatch');
     const require = createRequire(import.meta.url);
     const apple = require(resolve(process.env.RECORDING_SIGNING_TOOLS, 'node_modules/@expo/apple-utils'));
-    await adoptProfiles({ graphql, apple, ids: [process.env.RECORDING_MAIN_PROFILE, process.env.RECORDING_SETUP_PROFILE, process.env.RECORDING_UPLOAD_PROFILE], mode: report.mode, report });
+    await adoptProfiles({ graphql, apple, ids: [process.env.RECORDING_MAIN_PROFILE, process.env.RECORDING_SETUP_PROFILE, process.env.RECORDING_UPLOAD_PROFILE, process.env.RECORDING_PHOTO_PROFILE], mode: report.mode, report });
   } catch (error) {
     report.findings.push(error?.adoptionCode ?? 'profile_adoption_failed');
     process.exitCode = 1;

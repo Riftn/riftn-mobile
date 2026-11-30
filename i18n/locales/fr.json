@@ -7720,6 +7720,12 @@
     }
   },
   "upload": {
+    "liveTiming": {
+      "later": "Programmer pour plus tard",
+      "laterHint": "Vos abonnés reçoivent un rappel avant le début.",
+      "nowHint": "Votre caméra s'allume dès que vous touchez Go Live.",
+      "nowHintStage": "Votre scène s'ouvre dès que vous touchez Commencer."
+    },
     "translate": "Traduire",
     "translateTo": "Traduire en",
     "searchLanguages": "Rechercher des langues",

@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { adoptProfiles, validateProfileIds, verifyProfile } from './adopt-screen-capture-profiles.mjs';
-import { BUNDLES, PROJECT, TEAM } from './inspect-screen-capture-signing-portal.mjs';
+import { adoptProfiles, BUNDLES, validateProfileIds, verifyProfile } from './adopt-screen-capture-profiles.mjs';
+import { PROJECT, TEAM } from './inspect-screen-capture-signing-portal.mjs';
 
-const ids = ['B8Z6S6X232', 'BKLUV7Q8Y4', '3MV2M8C58Z'];
+const ids = ['B8Z6S6X232', 'BKLUV7Q8Y4', '3MV2M8C58Z', 'Q7PH0T05HR'];
 function setup() {
   const cert = { id: 'existing-cert', developerPortalIdentifier: 'existing-portal-cert', appleTeam: { id: 'existing-team', appleTeamIdentifier: TEAM } };
   const key = { id: 'existing-key', issuerIdentifier: 'existing-issuer', keyIdentifier: 'existing-key-id' };
@@ -66,7 +66,7 @@ test('adopt reuses the existing certificate, updates the main profile and create
   const fixture = setup(); await adoptProfiles({ ...fixture, mode: 'adopt' });
   assert.equal(fixture.report.managedProfilesVerified, true); assert.ok(fixture.report.profiles.every(profile => profile.updated));
   const buildWrites = fixture.saved.filter(call => call.query.includes('RecordingBuildCredentialsCreate('));
-  assert.equal(buildWrites.length, 2); assert.ok(buildWrites.every(call => call.variables.input.distributionCertificateId === fixture.cert.id));
+  assert.equal(buildWrites.length, 3); assert.ok(buildWrites.every(call => call.variables.input.distributionCertificateId === fixture.cert.id));
   assert.ok(fixture.saved.every(call => !/create.*Certificate|create.*ApiKey|setDistributionCertificate/.test(call.query)));
   assert.equal(fixture.report.buildDispatched, false);
 });
@@ -74,10 +74,10 @@ test('repeating adoption uses existing identifiers, credentials and profiles', a
   const fixture = setup(); await adoptProfiles({ ...fixture, mode: 'adopt' }); fixture.saved.length = 0;
   await adoptProfiles({ ...fixture, mode: 'adopt' });
   assert.ok(fixture.saved.every(call => /RecordingManagedProfileUpdate|RecordingBuildProfileSet/.test(call.query)));
-  assert.equal(fixture.app.iosAppCredentials.length, 3);
+  assert.equal(fixture.app.iosAppCredentials.length, 4);
 });
 test('validates profile IDs and mode before accessing managed credentials', async () => {
-  for (const value of [[], [ids[0], ids[0], ids[2]], [ids[0], '../wrong-id', ids[2]]]) assert.throws(() => validateProfileIds(value));
+  for (const value of [[], ids.slice(0, 3), [ids[0], ids[0], ids[2], ids[3]], [ids[0], '../wrong-id', ids[2], ids[3]]]) assert.throws(() => validateProfileIds(value));
   const fixture = setup(); await assert.rejects(adoptProfiles({ ...fixture, mode: 'build' }), /invalid_mode/); assert.equal(fixture.calls.length, 0);
 });
 test('rejects a different project before private key lookup or mutation', async () => {
@@ -93,7 +93,7 @@ test('rejects a different managed signing team before using its private key', as
   await assert.rejects(adoptProfiles({ ...fixture, mode: 'adopt' }), /managed_certificate_or_profile_missing/); assert.equal(fixture.calls.length, 1);
 });
 test('validates the last target before making any write', async () => {
-  const fixture = setup(); fixture.portal[2].attributes.profileState = 'INVALID';
+  const fixture = setup(); fixture.portal[3].attributes.profileState = 'INVALID';
   await assert.rejects(adoptProfiles({ ...fixture, mode: 'adopt' }), /portal_profile_invalid/); assert.equal(fixture.saved.length, 0);
 });
 test('rejects a portal profile for another bundle before writes', async () => {

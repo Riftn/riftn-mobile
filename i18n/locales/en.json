@@ -7506,6 +7506,12 @@
     }
   },
   "upload": {
+    "liveTiming": {
+      "later": "Schedule for later",
+      "laterHint": "Followers get a reminder before you start.",
+      "nowHint": "Your camera comes on as soon as you tap Go Live.",
+      "nowHintStage": "Your stage opens as soon as you tap Start."
+    },
     "translate": "Translate",
     "translateTo": "Translate to",
     "searchLanguages": "Search languages",
