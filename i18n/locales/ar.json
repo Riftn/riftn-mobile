@@ -1091,6 +1091,8 @@
     "failed": "حدث خطأ. رسالتك محفوظة؛ حاول مرة أخرى."
   },
   "postComposer": {
+    "addLink": "إضافة رابط",
+    "linkAddress": "الصق رابطًا",
     "formatSelection": "تنسيق النص المحدد"
   },
   "articles": {
