@@ -8696,6 +8696,7 @@
     "translateOutOff": "Versturen zoals ik typ"
   },
   "editPost": {
+    "loadFailed": "Dit bericht kon niet worden geopend om te bewerken.",
     "mediaPermission": "Toestemming voor de mediabibliotheek is vereist",
     "fileSwapping": "Nieuw bestand geüpload — het wordt vervangen zodra de verwerking klaar is",
     "titleTooShort": "De titel moet minstens 3 tekens bevatten",

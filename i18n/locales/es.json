@@ -8558,6 +8558,7 @@
     "translateOutOff": "Enviar tal como escribo"
   },
   "editPost": {
+    "loadFailed": "No se pudo abrir esta publicación para editarla.",
     "mediaPermission": "Se necesita permiso para la biblioteca multimedia",
     "fileSwapping": "Archivo nuevo subido: se cambiará cuando termine el procesamiento",
     "titleTooShort": "El título debe tener al menos 3 caracteres",
