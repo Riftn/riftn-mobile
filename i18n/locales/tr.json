@@ -1,4 +1,31 @@
 {
+  "builderSpace": {
+    "open": "Builder",
+    "title": "Builder",
+    "intro": "Bu sohbette @assistant'a ne yapacağını söyle. Yeni yapımlar sen yayınlayana kadar gizli kalır.",
+    "signIn": "Yapımlarını görmek için giriş yap.",
+    "loading": "Yapımların yükleniyor…",
+    "loadError": "Yapımların yüklenemedi.",
+    "emptyTitle": "Henüz yapım yok",
+    "emptyHint": "Bu sohbette \"bana bir yılan oyunu yap\" yazmayı dene.",
+    "state": {
+      "building": "Yapılıyor…",
+      "failed": "Yapılamadı",
+      "private": "Gizli · yalnızca sen",
+      "public": "Herkese açık bağlantı",
+      "store": "Uygulama mağazasında",
+      "arcade": "Arcade'de"
+    },
+    "removed": "Arcade'den kaldırıldı",
+    "published": "Artık Arcade'de",
+    "remove": "Kaldır",
+    "publish": "Arcade'de yayınla",
+    "viewArcade": "Arcade'i gör",
+    "arcadeTitle": "Arcade",
+    "arcadeOn": "Herkes onu Arcade'de bulup oynayabilir.",
+    "arcadeHint": "Memnun musun? Herkes oynayabilsin diye Arcade'e koy. Bu onu herkese açar.",
+    "shelfTitle": "Builder ile yapıldı"
+  },
   "readLanguages": {
     "title": "Okuduğum diller",
     "desc": "Bu dillerdeki gönderiler, yorumlar ve sohbetler yazıldığı gibi kalır. En fazla 5.",
@@ -4005,6 +4032,19 @@
     "global": "Küresel"
   },
   "features": {
+    "private": {
+      "posted": "Gizli olarak paylaşıldı. Yalnızca sen ve ekip görebilir.",
+      "madePrivate": "Gizli. Yalnızca sen ve ekip görebilir.",
+      "madePublic": "Build'de herkese açık",
+      "changeFailed": "Kimin göreceği değiştirilemedi",
+      "bannerMine": "Gizli. Bunu yalnızca sen ve ekip görebilir.",
+      "bannerTeam": "Gizli. Bunu yalnızca paylaşan kişi ve ekip görebilir.",
+      "makePublic": "Herkese aç",
+      "switch": "Gizli",
+      "switchLabel": "Gizli: yalnızca sen ve ekip görür",
+      "hint": "Yalnızca sen ve ekip göreceksiniz. İstediğin zaman Build'de herkese açabilirsin.",
+      "sectionTitle": "Gizli"
+    },
     "myRequests": "İstemlerim",
     "prompts": "İstemler",
     "queued": "Sırada",

@@ -60,14 +60,16 @@ interface Props {
   highlightCommentId?: string | null;
   /** Where that comment landed on screen, so the list can scroll it into view. */
   onHighlightMeasured?: (windowY: number, height: number) => void;
+  /** Private request: only its poster and the team can read the thread. */
+  isPrivate?: boolean;
 }
 
-const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddress, isAuthed, highlightCommentId, onHighlightMeasured }) => {
+const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddress, isAuthed, highlightCommentId, onHighlightMeasured, isPrivate = false }) => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
   const { showUserProfile } = useUserProfileSheet();
-  const { data, isLoading, isError, isFetching, refetch } = useFeatureRequestThread(featureId);
+  const { data, isLoading, isError, isFetching, refetch } = useFeatureRequestThread(featureId, isPrivate);
   const { submit, edit, remove, react } = useFeatureThreadActions(featureId, { title: featureTitle, authorAddress });
 
   const [text, setText] = useSurfaceDraft(`request-comments:${featureId}:text`, "");

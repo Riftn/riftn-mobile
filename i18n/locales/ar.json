@@ -1,4 +1,31 @@
 {
+  "builderSpace": {
+    "open": "Builder",
+    "title": "Builder",
+    "intro": "أخبر @assistant بما يبنيه في هذه الدردشة. تبقى الأعمال الجديدة خاصة حتى تنشرها.",
+    "signIn": "سجّل الدخول لرؤية أعمالك.",
+    "loading": "جارٍ تحميل أعمالك…",
+    "loadError": "تعذّر تحميل أعمالك.",
+    "emptyTitle": "لا توجد أعمال بعد",
+    "emptyHint": "جرّب «اصنع لي لعبة الثعبان» في هذه الدردشة.",
+    "state": {
+      "building": "جارٍ البناء…",
+      "failed": "لم يكتمل البناء",
+      "private": "خاص · أنت فقط",
+      "public": "رابط عام",
+      "store": "في متجر التطبيقات",
+      "arcade": "على Arcade"
+    },
+    "removed": "أُزيل من Arcade",
+    "published": "أصبح على Arcade الآن",
+    "remove": "إزالة",
+    "publish": "انشر على Arcade",
+    "viewArcade": "عرض Arcade",
+    "arcadeTitle": "Arcade",
+    "arcadeOn": "يمكن لأي شخص إيجادها ولعبها على Arcade.",
+    "arcadeHint": "راضٍ عنها؟ ضعها على Arcade ليلعبها الجميع. هذا يجعلها عامة.",
+    "shelfTitle": "صُنع باستخدام Builder"
+  },
   "readLanguages": {
     "title": "اللغات التي أقرأها",
     "desc": "تبقى المنشورات والتعليقات والمحادثات بهذه اللغات كما كُتبت. حتى 5 لغات.",
@@ -3163,6 +3190,19 @@
     "global": "عالمي"
   },
   "features": {
+    "private": {
+      "posted": "نُشر بشكل خاص. لا يراه إلا أنت والفريق.",
+      "madePrivate": "خاص. لا يراه إلا أنت والفريق.",
+      "madePublic": "أصبح عامًا في Build",
+      "changeFailed": "تعذّر تغيير من يمكنه رؤيته",
+      "bannerMine": "خاص. لا يرى هذا إلا أنت والفريق.",
+      "bannerTeam": "خاص. لا يرى هذا إلا الناشر والفريق.",
+      "makePublic": "اجعله عامًا",
+      "switch": "خاص",
+      "switchLabel": "خاص: لا يراه إلا أنت والفريق",
+      "hint": "لن يراه إلا أنت والفريق. اجعله عامًا في Build متى شئت.",
+      "sectionTitle": "خاص"
+    },
     "myRequests": "طلباتي النصية",
     "prompts": "المقترحات",
     "queued": "في الانتظار",

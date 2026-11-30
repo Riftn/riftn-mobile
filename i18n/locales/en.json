@@ -1,4 +1,31 @@
 {
+  "builderSpace": {
+    "open": "Builder",
+    "title": "Builder",
+    "intro": "Tell @assistant what to build in this chat. New builds stay private until you publish them.",
+    "signIn": "Sign in to see your builds.",
+    "loading": "Loading your builds…",
+    "loadError": "Couldn't load your builds.",
+    "emptyTitle": "No builds yet",
+    "emptyHint": "Try \"build me a snake game\" in this chat.",
+    "state": {
+      "building": "Building…",
+      "failed": "Didn't build",
+      "private": "Private · only you",
+      "public": "Public link",
+      "store": "In the app store",
+      "arcade": "On the Arcade"
+    },
+    "removed": "Taken off the Arcade",
+    "published": "On the Arcade now",
+    "remove": "Remove",
+    "publish": "Publish to Arcade",
+    "viewArcade": "View the Arcade",
+    "arcadeTitle": "Arcade",
+    "arcadeOn": "Anyone can find and play it on the Arcade.",
+    "arcadeHint": "Happy with it? Put it on the Arcade so anyone can play. This makes it public.",
+    "shelfTitle": "Made with Builder"
+  },
   "readLanguages": {
     "title": "Languages I read",
     "desc": "Posts, comments and chats in these stay as written. Up to 5.",
@@ -3027,6 +3054,19 @@
     "global": "Global"
   },
   "features": {
+    "private": {
+      "posted": "Posted privately. Only you and the team can see it.",
+      "madePrivate": "Private. Only you and the team can see it.",
+      "madePublic": "Public on Build",
+      "changeFailed": "Couldn't change who sees it",
+      "bannerMine": "Private. Only you and the team can see this.",
+      "bannerTeam": "Private. Only the poster and the team can see this.",
+      "makePublic": "Make public",
+      "switch": "Private",
+      "switchLabel": "Private: only you and the team see it",
+      "hint": "Only you and the team will see it. Make it public on Build whenever you want.",
+      "sectionTitle": "Private"
+    },
     "track": {
       "label": "Progress",
       "asked": "Asked",

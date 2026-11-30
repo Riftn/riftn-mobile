@@ -75,6 +75,8 @@ export interface FeatureRequest {
   status_note?: string | null;
   /** Shipped with a head start for its poster until this time (libs/early-access). */
   early_access_until?: string | null;
+  /** Seen only by its poster and the team until the poster makes it public. */
+  is_private?: boolean | null;
   vote_count: number;
   like_count: number;
   dislike_count: number;
@@ -126,6 +128,7 @@ const FEATURE_ROW_KEYS = [
   ["feature-requests-shipped"],
   ["feature-requests-in-progress"],
   ["feature-requests-not-feasible"],
+  ["feature-requests-private"],
   ["feature-request"],
 ] as const;
 
@@ -282,16 +285,23 @@ export function useFeatureRequests(
  * that has since been deleted comes back null and the board renders normally.
  */
 export function useFeatureRequest(id: string | null | undefined) {
+  const wallet = useWallet()?.toLowerCase() ?? null;
   return useQuery({
-    queryKey: ["feature-request", id],
+    queryKey: ["feature-request", id, wallet],
     queryFn: async () => {
       if (!id) return null;
-      const { data, error } = await supabase
+      const read = () => supabase
         .from("feature_requests")
         .select("*")
         .eq("id", id)
         .maybeSingle();
+      let { data, error } = await read();
       if (error) throw error;
+      // A private request is only readable as its poster or the team.
+      if (!data && wallet) {
+        const signed = await withWalletHeader(read(), wallet);
+        if (!signed.error) data = signed.data;
+      }
       return (data as FeatureRequest | null) ?? null;
     },
     enabled: !!id,
@@ -524,16 +534,22 @@ export interface FeatureRequestComment {
   created_at: string;
 }
 
-export function useFeatureRequestComments(featureRequestId: string | null) {
+/**
+ * A private request's thread is readable only by its poster and the team, so
+ * that read names the signed-in wallet. Public threads stay anonymous reads.
+ */
+export function useFeatureRequestComments(featureRequestId: string | null, privateRequest = false) {
+  const wallet = useWallet()?.toLowerCase() ?? null;
   return useQuery({
-    queryKey: ["feature-request-comments", featureRequestId],
+    queryKey: ["feature-request-comments", featureRequestId, privateRequest],
     queryFn: async () => {
       if (!featureRequestId) return [] as FeatureRequestComment[];
-      const { data, error } = await supabase
+      const read = supabase
         .from("feature_request_comments")
         .select("*")
         .eq("feature_request_id", featureRequestId)
         .order("created_at", { ascending: true });
+      const { data, error } = privateRequest && wallet ? await withWalletHeader(read, wallet) : await read;
       if (error) throw error;
       return (data || []) as FeatureRequestComment[];
     },
@@ -784,6 +800,7 @@ export function useSubmitFeatureRequest() {
       category,
       attachments,
       screen,
+      isPrivate = false,
     }: {
       title: string;
       description: string;
@@ -792,6 +809,8 @@ export function useSubmitFeatureRequest() {
       attachments?: FeatureAttachment[] | null;
       /** Where it was sent from, for the owners' device info. */
       screen?: string;
+      /** Only the poster and the team see it until the poster makes it public. */
+      isPrivate?: boolean;
     }) => {
       if (!wallet) throw new Error("Not authenticated");
       const addr = wallet.toLowerCase();
@@ -811,6 +830,7 @@ export function useSubmitFeatureRequest() {
         author_wallet_address: addr,
         author_username: user?.username || null,
         author_avatar: user?.avatarImageUrl || null,
+        ...(isPrivate ? { is_private: true } : {}),
       };
 
       const deviceInput = { username: user?.username || null, theme: themeName, screen: screen || "FeatureRequests" };
@@ -844,13 +864,19 @@ export function useSubmitFeatureRequest() {
       attachDeviceInfo((data as any)?.id, addr, deviceInput);
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["feature-requests"] });
       queryClient.invalidateQueries({ queryKey: ["feature-requests-total-count"] });
+      queryClient.invalidateQueries({ queryKey: ["feature-requests-private"] });
+      const listKey = variables.isPrivate ? "feature-requests-private" : "feature-requests";
       // A request posted without a title is named on the server a moment
       // later; look again so the new heading replaces the repeated first line.
       for (const ms of TITLE_REFRESH_DELAYS_MS) {
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ["feature-requests"] }), ms);
+        setTimeout(() => queryClient.invalidateQueries({ queryKey: [listKey] }), ms);
+      }
+      if (variables.isPrivate) {
+        toastSuccess(_copy("features.private.posted", { defaultValue: "Posted privately. Only you and the team can see it." }));
+        return;
       }
       toastSuccess(_copy("copy.27873a08f25d", { defaultValue: "Feature request submitted!" }));
     },
@@ -938,6 +964,63 @@ export function isFeatureStatusEditor(wallet: string | null | undefined): boolea
 export type EditableFeatureStatus = "open" | "in_progress" | "shipped" | "declined";
 
 /** Owner-only status change. Mirrors web's useSetFeatureStatus. */
+/**
+ * Private requests the signed-in wallet may see: its own, or every private
+ * one for the team. Public lists never carry them (row-level security).
+ */
+export function usePrivateFeatureRequests() {
+  const wallet = useWallet()?.toLowerCase() ?? null;
+  return useQuery({
+    queryKey: ["feature-requests-private", wallet],
+    queryFn: async () => {
+      if (!wallet) return [] as FeatureRequest[];
+      // is_private is newer than the generated types.
+      const { data, error } = await withWalletHeader(
+        (supabase as any)
+          .from("feature_requests")
+          .select("*")
+          .eq("is_private", true)
+          .order("created_at", { ascending: false })
+          .limit(100),
+        wallet,
+      );
+      if (error) throw error;
+      return (data || []) as FeatureRequest[];
+    },
+    enabled: !!wallet,
+    staleTime: 30_000,
+  });
+}
+
+/** The poster (or the team) makes a private request public. Mirrors web. */
+export function useSetFeaturePrivate() {
+  const { t: _copy } = _useCopy();
+  const queryClient = useQueryClient();
+  const wallet = useWallet();
+
+  return useMutation({
+    mutationFn: async ({ id, isPrivate }: { id: string; isPrivate: boolean }) => {
+      if (!wallet) throw new Error("Not authenticated");
+      const { error } = await withWalletHeader(
+        (supabase as any).rpc("set_feature_request_private", { p_id: id, p_private: isPrivate }),
+        wallet.toLowerCase(),
+      );
+      if (error) throw error;
+      return isPrivate;
+    },
+    onSuccess: (isPrivate) => {
+      invalidateFeatureRows(queryClient);
+      toastSuccess(isPrivate
+        ? _copy("features.private.madePrivate", { defaultValue: "Private. Only you and the team can see it." })
+        : _copy("features.private.madePublic", { defaultValue: "Public on Build" }));
+    },
+    onError: (error) => {
+      log.error("Set feature privacy failed:", error);
+      toastError(error, _copy("features.private.changeFailed", { defaultValue: "Couldn't change who sees it" }));
+    },
+  });
+}
+
 export function useSetFeatureStatus() {
   const { t: _copy } = _useCopy();
   const queryClient = useQueryClient();
