@@ -2474,7 +2474,14 @@
     "failedToClosePoll": "Failed to close poll",
     "endsIn": "Ends {{time}}",
     "multipleChoice": "Allow multiple answers",
-    "online": "{{count}} online"
+    "online": "{{count}} online",
+    "downvote": "Downvote",
+    "removeDownvote": "Remove downvote",
+    "communityMuted": "Muted by decentralized moderation. The community didn't like your input! Try again in {{wait}}.",
+    "muteHour": "1 hour",
+    "muteHours": "{{count}} hours",
+    "muteDay": "1 day",
+    "muteDays": "{{count}} days"
   },
   "aiChat": {
     "title": "Assistant",

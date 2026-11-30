@@ -31,6 +31,8 @@ import MessageSurface from "../components/DM/MessageSurface";
 import ScreenHeader from "../components/ScreenHeader";
 import ConfirmModal from "../components/common/ConfirmModal";
 import LiveChatMessage from "../components/LiveChat/LiveChatMessage";
+import { isAssistantAddress } from "../libs/assistant";
+import CommunityMuteNotice from "../components/LiveChat/CommunityMuteNotice";
 import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArrival";
 import { LiveChatLens } from "../components/LiveChat/LiveChatLens";
 import { formatCount } from "../libs/format-count";
@@ -246,7 +248,22 @@ const LiveChatScreen: React.FC = () => {
     backToLatest,
     reconnect,
     updateBannedList,
+    communityMute,
+    staff,
+    toggleDownvote,
   } = useLiveChat(roomId === 'global' ? undefined : roomId);
+  // Community moderation (downvotes) is Public Chat's only, never a topic room.
+  const isPublicRoom = roomId === 'global';
+  const communityMuted = isPublicRoom && !!communityMute && communityMute.until > Date.now();
+  const handleDownvote = useCallback((messageId: string) => toggleDownvote(messageId), [toggleDownvote]);
+  // Signed out, a line has no downvote button (the server would refuse it).
+  const downvoteFor = useCallback(
+    (msg: LiveChatMessageData) =>
+      account && isPublicRoom && !isAssistantAddress(msg.senderAddress) && !staff.includes((msg.senderAddress || "").toLowerCase())
+        ? handleDownvote
+        : undefined,
+    [account, isPublicRoom, staff, handleDownvote],
+  );
 
   const [replyingTo, setReplyingTo] = useDraftState<LiveChatMessageData | null>("public:reply", null);
   const [showReactionPicker, setShowReactionPicker] = useState<string | null>(null);
@@ -1227,6 +1244,7 @@ const LiveChatScreen: React.FC = () => {
           onReplyPress={handleReplyPress}
           highlighted={highlightedId === msg._id}
           replying={replyingId === msg._id}
+          onDownvote={downvoteFor(msg)}
         />
         </SwipeToReply>
       );
@@ -1249,6 +1267,7 @@ const LiveChatScreen: React.FC = () => {
       handleReplyPress,
       highlightedId,
       replyingId,
+      downvoteFor,
     ]
   );
 
@@ -1537,6 +1556,9 @@ const LiveChatScreen: React.FC = () => {
             </View>
           )}
 
+          {communityMuted && communityMute ? (
+            <CommunityMuteNotice until={communityMute.until} />
+          ) : (
           <LiveChatInput
             onSend={handleSend}
             incomingLink={sharedLiveUrl}
@@ -1556,6 +1578,7 @@ const LiveChatScreen: React.FC = () => {
             onRemoveAttachment={handleRemoveAttachment}
             attachmentBusy={attachmentBusy}
           />
+          )}
         </Animated.View>
       </View>
       </View>
@@ -1611,6 +1634,7 @@ const LiveChatScreen: React.FC = () => {
             translate={contextMenuTranslate}
             onShowReactors={setReactorsFor}
             onLift={handleHoldLift}
+            onDownvote={contextMenuMessage && downvoteFor(contextMenuMessage) ? (msg) => handleDownvote(msg._id) : undefined}
           />
         )}
       </WhenOpened>

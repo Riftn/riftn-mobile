@@ -2606,7 +2606,14 @@
     "endsIn": "Se termine {{time}}",
     "multipleChoice": "Autoriser plusieurs réponses",
     "online": "{{count}} en ligne",
-    "onlineHint": "{{count}} personnes sont dans ce chat en ce moment"
+    "onlineHint": "{{count}} personnes sont dans ce chat en ce moment",
+    "downvote": "Voter contre",
+    "removeDownvote": "Retirer le vote contre",
+    "communityMuted": "Rendu muet par la modération décentralisée. La communauté n'a pas aimé ton message ! Réessaie dans {{wait}}.",
+    "muteHour": "1 heure",
+    "muteHours": "{{count}} heures",
+    "muteDay": "1 jour",
+    "muteDays": "{{count}} jours"
   },
   "aiChat": {
     "title": "Assistante",

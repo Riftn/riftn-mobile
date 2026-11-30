@@ -2606,7 +2606,14 @@
     "endsIn": "ينتهي {{time}}",
     "multipleChoice": "السماح بإجابات متعددة",
     "online": "{{count}} متصل",
-    "onlineHint": "{{count}} أشخاص في هذه الدردشة الآن"
+    "onlineHint": "{{count}} أشخاص في هذه الدردشة الآن",
+    "downvote": "تصويت سلبي",
+    "removeDownvote": "إلغاء التصويت السلبي",
+    "communityMuted": "تم كتمك بواسطة الإشراف اللامركزي. لم يعجب المجتمع ما كتبته! حاول مرة أخرى بعد {{wait}}.",
+    "muteHour": "ساعة واحدة",
+    "muteHours": "{{count}} ساعات",
+    "muteDay": "يوم واحد",
+    "muteDays": "{{count}} أيام"
   },
   "aiChat": {
     "title": "المساعد",
