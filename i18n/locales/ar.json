@@ -12549,6 +12549,7 @@
     }
   },
   "fractions": {
+    "seeAll": "عرض الكل",
     "create": "إنشاء",
     "createFraction": "جزء",
     "createFractionHint": "انشره وقسّمه إلى 1000 جزء",

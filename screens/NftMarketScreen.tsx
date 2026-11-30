@@ -99,7 +99,7 @@ export default function NftMarketScreen() {
   return <View style={styles.root} />;
 }
 
-export function NftMarketView({ embedded = false }: { embedded?: boolean }) {
+export function NftMarketView({ embedded = false, initialOpen }: { embedded?: boolean; /** An NFT to open on arrival (a tile on the Fractions main view). */ initialOpen?: NftTarget }) {
   const linkOut = useWebPurchaseLinkAllowed();
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -127,6 +127,7 @@ export function NftMarketView({ embedded = false }: { embedded?: boolean }) {
   const [showFilters, setShowFilters] = useState(false);
   const [dehubOnly, setDehubOnly] = useState(false);
   const [open, setOpen] = useState<NftTarget | null>(() => {
+    if (initialOpen) return initialOpen;
     const p = route.params ?? {};
     return p.chain && p.contract && p.token ? { chainId: Number(p.chain), contract: String(p.contract), tokenId: String(p.token) } : null;
   });

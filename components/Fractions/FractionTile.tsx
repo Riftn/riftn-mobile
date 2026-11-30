@@ -60,6 +60,45 @@ interface Props {
   footer?: React.ReactNode;
 }
 
+/**
+ * Just the picture part of a tile: the post's image, or for picture-less
+ * posts (text, audio) a small text card. Fills its parent.
+ */
+export const FractionArt = memo(function FractionArt({ tokenId, title, imageUrl, postType }: {
+  tokenId: string;
+  title?: string | null;
+  imageUrl?: string | null;
+  postType?: string | null;
+}) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const needsPost = !imageUrl || failed === imageUrl;
+  const { data: post } = useFractionPostPreview(tokenId, postType, needsPost);
+  const fallback = post?.imageUrl && failed !== post.imageUrl ? post.imageUrl : null;
+  const src = needsPost ? fallback : imageUrl;
+  const heading = (title || "").trim() || post?.title || "";
+  const body = post?.text || "";
+  const isAudio = /audio/.test(postType || post?.postType || "");
+  return src ? (
+    <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} onError={() => setFailed(src)} />
+  ) : (
+    // Text card: poems and other picture-less posts read as themselves.
+    <View style={styles.textCard}>
+      {isAudio && <Icon name="Music" size={22} color="rgba(255,255,255,0.3)" />}
+      {!!heading && (
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {heading}
+        </Text>
+      )}
+      {!!body && (
+        <Text style={styles.cardBody} numberOfLines={4}>
+          {body}
+        </Text>
+      )}
+      {!heading && !body && <Text style={styles.cardBody}>#{tokenId}</Text>}
+    </View>
+  );
+});
+
 const FractionTile: React.FC<Props> = ({
   tokenId,
   title,

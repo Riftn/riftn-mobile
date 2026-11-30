@@ -12683,6 +12683,7 @@
     "referenceComposeHint": "Bring characters, objects and settings from multiple images into one composition."
   },
   "fractions": {
+    "seeAll": "See all",
     "create": "Create",
     "createFraction": "Fraction",
     "createFractionHint": "Post it and split it into 1000 pieces",

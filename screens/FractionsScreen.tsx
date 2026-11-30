@@ -12,8 +12,13 @@
  * The NFT market is the NFTs tab here (route param `tab: "nfts"`). iOS keeps
  * only that tab: fraction trading is left out of the App Store build, and the
  * market is view only there.
+ *
+ * With no `tab` param the screen opens on the main view: every part on one
+ * scrolling page in tab order, each in a fixed row with "See all". The tab
+ * bar follows the scroll and a tab tap scrolls to its part; "See all" opens
+ * the part's full view, and back (or any tab) returns to the main view.
  */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, StyleSheet, Pressable, Text } from "react-native";
 import GlassModal from "../components/ui/GlassModal";
 import { shareWithRef } from "../libs/shareRef";
@@ -25,6 +30,8 @@ import BrowseFractionsTab from "../components/Fractions/BrowseFractionsTab";
 import PortfolioTab from "../components/Fractions/PortfolioTab";
 import ActivityTab from "../components/Fractions/ActivityTab";
 import DropsTab from "../components/Collect/DropsTab";
+import FractionsOverview, { type FractionsOverviewHandle } from "../components/Fractions/FractionsOverview";
+import type { NftTarget } from "../services/nft-market.service";
 import BuyFractionSheet from "../components/Fractions/BuyFractionSheet";
 import SellFractionsSheet, { type SellTarget } from "../components/Fractions/SellFractionsSheet";
 import SendFractionsSheet, { type SendTarget } from "../components/Fractions/SendFractionsSheet";
@@ -53,22 +60,63 @@ const ALL_TABS: { key: Tab; icon: string; labelKey: string; fallback?: string }[
   { key: "activity", icon: "stats", labelKey: "fractions.tabActivity" },
 ];
 const TABS = DIGITAL_PURCHASES_ENABLED ? ALL_TABS : ALL_TABS.filter((x) => x.key === "nfts");
+const SECTIONS = TABS.map((x) => x.key);
+/** The main view, every part on one page, or one part in full. */
+type View_ = "overview" | Tab;
+const NFT_PARAMS = { view: undefined, chain: undefined, contract: undefined, token: undefined };
 
 export default function FractionsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const wallet = useFractionWallet();
   const route = useRoute<any>();
-  const [tab, setTab] = useState<Tab>(() => {
+  const nftsOnly = TABS.length === 1;
+  const [view, setView] = useState<View_>(() => {
     const asked = route.params?.tab as Tab | undefined;
-    return asked && TABS.some((x) => x.key === asked) ? asked : TABS[0].key;
+    if (asked && TABS.some((x) => x.key === asked)) return asked;
+    // The App Store build has the NFT market only, so no main view there.
+    return nftsOnly ? "nfts" : "overview";
   });
+  const tab: Tab | null = view === "overview" ? null : view;
   // A second link into an already open screen (a notification, the menu row).
   useEffect(() => {
     const asked = route.params?.tab as Tab | undefined;
-    if (asked && TABS.some((x) => x.key === asked)) setTab(asked);
+    if (asked && TABS.some((x) => x.key === asked)) setView(asked);
   }, [route.params?.tab]);
-  const nftsOnly = TABS.length === 1;
+  // The part the tab bar shows on the main view (follows the scroll).
+  const [spy, setSpy] = useState<Tab>(TABS[0].key);
+  const overviewRef = useRef<FractionsOverviewHandle>(null);
+  const pendingSection = useRef<Tab | null>(null);
+  const [nftOpen, setNftOpen] = useState<NftTarget | undefined>(undefined);
+  const openFull = (next: Tab) => {
+    setNftOpen(undefined);
+    setView(next);
+  };
+  const backToOverview = (at: Tab) => {
+    navigation.setParams({ tab: undefined, ...NFT_PARAMS });
+    setNftOpen(undefined);
+    pendingSection.current = at;
+    setSpy(at);
+    setView("overview");
+  };
+  useEffect(() => {
+    if (view !== "overview" || !pendingSection.current) return;
+    const at = pendingSection.current;
+    pendingSection.current = null;
+    overviewRef.current?.scrollTo(at, false);
+  }, [view]);
+  // A tab tap on the main view scrolls to its part; from a full view it goes
+  // back to the main view, at that part.
+  const onTab = (next: Tab) => {
+    if (nftsOnly) return setView(next);
+    if (view === "overview") overviewRef.current?.scrollTo(next, true);
+    else backToOverview(next);
+  };
+  const openNft = (n: NftTarget) => {
+    setNftOpen(n);
+    setNftKey((k) => k + 1);
+    setView("nfts");
+  };
   // Create (top right): a fraction is a minted post, so it opens the composer
   // with Mint on; an NFT opens the market's own create flow.
   const [createOpen, setCreateOpen] = useState(false);
@@ -80,7 +128,8 @@ export default function FractionsScreen() {
   const startNft = () => {
     setCreateOpen(false);
     navigation.setParams({ tab: "nfts", view: "create" });
-    setTab("nfts");
+    setNftOpen(undefined);
+    setView("nfts");
     setNftKey((k) => k + 1);
   };
   const [buying, setBuying] = useState<FractionListing | null>(null);
@@ -118,6 +167,7 @@ export default function FractionsScreen() {
               : undefined
         }
         icon={nftsOnly ? "nfts" : "fractions"}
+        onBackPress={tab && !nftsOnly ? () => backToOverview(tab) : undefined}
         rightContent={
           <View style={styles.actions}>
           {DIGITAL_PURCHASES_ENABLED ? (
@@ -137,8 +187,8 @@ export default function FractionsScreen() {
         tabs={
           /* Anything with a clock on it gets a count on the tab. */
           nftsOnly ? undefined : <PageTabs
-            value={tab}
-            onChange={setTab}
+            value={tab ?? spy}
+            onChange={onTab}
             tabs={TABS.map(({ key, icon, labelKey, fallback }) => ({
               id: key,
               icon,
@@ -152,8 +202,26 @@ export default function FractionsScreen() {
       />
 
       <View style={styles.body}>
-        {tab === "nfts" ? (
-          <NftMarketView key={nftKey} embedded />
+        {view === "overview" ? (
+          <FractionsOverview
+            ref={overviewRef}
+            sections={SECTIONS}
+            titles={{
+              browse: t("fractions.title"),
+              nfts: t("nftMarket.shortTitle", { defaultValue: "NFTs" }),
+              drops: t("collect.dropsTab", { defaultValue: "Drops" }),
+              portfolio: needsAction > 0 ? t("fractions.tabPortfolioCount", { count: needsAction }) : t("fractions.tabPortfolio"),
+              activity: t("fractions.tabActivity"),
+            }}
+            onSeeAll={openFull}
+            onActiveChange={setSpy}
+            onOpenListing={setBuying}
+            onOpenNft={openNft}
+            onOpenPost={openPost}
+            onSignIn={signIn}
+          />
+        ) : tab === "nfts" ? (
+          <NftMarketView key={nftKey} embedded initialOpen={nftOpen} />
         ) : tab === "drops" ? (
           <DropsTab signedIn={!!wallet} onOpenPost={openPost} />
         ) : tab === "browse" ? (

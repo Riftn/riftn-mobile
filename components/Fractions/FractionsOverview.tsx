@@ -1,0 +1,486 @@
+/**
+ * The main view of the Fractions screen: every part of the market on one
+ * scrolling page, in tab order (Fractions, NFTs, Drops, Portfolio, Activity).
+ *
+ * Each part gets the same fixed space, one sideways row of square tiles, so a
+ * busy market never pushes the next part down and nothing moves when the data
+ * lands: the loading tiles, the real tiles and the empty message all take
+ * exactly that space. "See all" opens the part's full view. The header's tab
+ * bar follows the scroll, and a tab tap scrolls to its part (`scrollTo`).
+ */
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Animated,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useQuery } from "@tanstack/react-query";
+import Icon, { type IconName } from "../ui/Icon";
+import { PageSection, useKitColors } from "../page/PageKit";
+import { KeepDarkScope } from "../../libs/jsx/tone";
+import { cdnImage } from "../../libs/cdnImage";
+import { tokenLabel } from "../../libs/token-label";
+import { FractionArt } from "./FractionTile";
+import { NftArt, formatPrice } from "../NftMarket/NftTile";
+import { nftMarket, listingPostTokenId, type NftTarget } from "../../services/nft-market.service";
+import { collect } from "../../services/collect.service";
+import {
+  TOTAL_FRACTIONS,
+  useFractionWallet,
+  useMarketListings,
+  useRecentTrades,
+  type FractionListing,
+} from "../../hooks/useFractionMarket";
+import { useFractionPortfolio, livePositions } from "../../hooks/useFractionPortfolio";
+
+export type OverviewSection = "browse" | "nfts" | "drops" | "portfolio" | "activity";
+
+export interface FractionsOverviewHandle {
+  scrollTo: (id: OverviewSection, animated: boolean) => void;
+}
+
+/** Tiles per row. */
+const ROW_MAX = 10;
+const TILE = 136;
+const GAP = 8;
+
+const money = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: n >= 100 ? 0 : 2 });
+
+function ago(iso: string, t: TFunction): string {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (mins < 1) return t("fractions.justNow");
+  if (mins < 60) return t("fractions.minutesAgo", { count: mins });
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return t("fractions.hoursAgo", { count: hours });
+  return t("fractions.daysAgo", { count: Math.floor(hours / 24) });
+}
+
+/**
+ * Which part is current at scroll position `y`. Parts too near the bottom to
+ * ever reach the top share the last stretch of the page evenly, so each still
+ * gets its turn before the end.
+ */
+export function activeAt(y: number, starts: number[], max: number): number {
+  const at = starts.map((v, i) => (i === 0 ? 0 : Math.max(0, v)));
+  let stuck = at.findIndex((v) => v > max - 1);
+  if (stuck > 0) {
+    // Start sharing earlier when the stretch left is too short to notice each turn.
+    while (stuck > 1 && (max - at[stuck - 1]) / (at.length - stuck) < 72) stuck--;
+    const from = at[stuck - 1];
+    const share = (Math.max(max, from) - from) / (at.length - stuck);
+    for (let i = stuck; i < at.length; i++) at[i] = from + (i - stuck + 1) * share;
+  }
+  let current = 0;
+  for (let i = 0; i < at.length; i++) if (at[i] <= y + 1) current = i;
+  return current;
+}
+
+function Tile({ art, chip, title, sub, onPress }: { art: React.ReactNode; chip?: string; title: string; sub?: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      style={({ pressed }) => [styles.tile, pressed && { opacity: 0.85 }]}
+    >
+      {/* Chips and the name strip sit on the art, so System Light leaves them dark. */}
+      <KeepDarkScope>
+        <View style={styles.tileInner}>
+          {art}
+          {chip ? (
+            <View style={styles.chip}>
+              <Text numberOfLines={1} style={styles.chipText}>{chip}</Text>
+            </View>
+          ) : null}
+          <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.85)"]} style={styles.strip} pointerEvents="none">
+            <Text numberOfLines={1} style={styles.stripTitle}>{title.trim() || "—"}</Text>
+            {sub ? <Text numberOfLines={1} style={styles.stripSub}>{sub}</Text> : null}
+          </LinearGradient>
+        </View>
+      </KeepDarkScope>
+    </Pressable>
+  );
+}
+
+function Row({ children }: { children: React.ReactNode }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.row}
+      contentContainerStyle={styles.rowContent}
+      snapToInterval={TILE + GAP}
+      decelerationRate="fast"
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
+function SkeletonTile({ index }: { index: number }) {
+  const fade = useRef(new Animated.Value(0.5)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(fade, { toValue: 1, duration: 650, delay: index * 60, useNativeDriver: true }),
+        Animated.timing(fade, { toValue: 0.5, duration: 650, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [fade, index]);
+  return <Animated.View style={[styles.tile, styles.skeleton, { opacity: fade }]} />;
+}
+
+/** Same footprint as a row of tiles: the loading row and the empty message. */
+function RowFrame({ loading, icon, text, action }: { loading?: boolean; icon?: IconName; text?: string; action?: React.ReactNode }) {
+  if (loading) {
+    return (
+      <View style={[styles.row, styles.rowContent, styles.frameRow]} testID="overview-row-loading">
+        {Array.from({ length: 5 }, (_, i) => <SkeletonTile key={i} index={i} />)}
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.row, styles.empty]}>
+      {icon ? <Icon name={icon} size={28} color="#71717A" /> : null}
+      {text ? <Text className="text-theme-neutrals-400" style={styles.emptyText}>{text}</Text> : null}
+      {action}
+    </View>
+  );
+}
+
+function SmallChip({ label, onPress }: { label: string; onPress: () => void }) {
+  const c = useKitColors();
+  return (
+    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
+      <View style={[styles.seeAll, { backgroundColor: c.chipBg, borderWidth: c.isMinimal ? 1 : 0, borderColor: c.hairline }]}>
+        <Text style={[styles.seeAllText, { color: c.chipInk }]}>{label}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+function FractionsRow({ onOpenListing }: { onOpenListing: (l: FractionListing) => void }) {
+  const { t } = useTranslation();
+  const wallet = useFractionWallet();
+  // Same query as the full Fractions view's default sort, so both share it.
+  const { data: listings = [], isLoading } = useMarketListings("newest", "");
+  if (isLoading) return <RowFrame loading />;
+  if (!listings.length) return <RowFrame icon="Tag" text={t("fractions.noneForSale")} />;
+  return (
+    <Row>
+      {listings.slice(0, ROW_MAX).map((l) => {
+        const left = l.quantity - l.filled_quantity;
+        const free = Number(l.price_per_fraction) === 0;
+        return (
+          <Tile
+            key={l.id}
+            onPress={() => onOpenListing(l)}
+            art={<FractionArt tokenId={l.token_id} title={l.post_title} imageUrl={l.post_image_url ? cdnImage(l.post_image_url, { width: 300 }) : null} postType={l.post_type} />}
+            chip={l.seller_address.toLowerCase() === wallet ? t("fractions.yours") : `${left} / ${TOTAL_FRACTIONS}`}
+            title={l.post_title || t("fractions.postNumber", { id: l.token_id })}
+            sub={free ? t("fractions.claim") : `${l.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${t("fractions.perFractionShort")}`}
+          />
+        );
+      })}
+    </Row>
+  );
+}
+
+function NftsRow({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
+  const { t } = useTranslation();
+  const listings = useQuery({
+    queryKey: ["nft-market", "overview-listings"],
+    queryFn: () => nftMarket.orders({ kind: "listing", status: "active", sort: "newest", limit: ROW_MAX }),
+    staleTime: 20_000,
+  });
+  // Minted Riftn posts fill the row when little is listed (same query as the market's).
+  const showcase = useQuery({
+    queryKey: ["nft-market", "showcase", "all"],
+    queryFn: () => nftMarket.showcase({ chainId: undefined, limit: 30 }),
+    staleTime: 60_000,
+  });
+  const items = useMemo(() => {
+    const out: { key: string; target: NftTarget; name: string; image: string | null; postTokenId?: string; sub: string }[] = [];
+    const seen = new Set<string>();
+    for (const o of listings.data?.items ?? []) {
+      const key = `${o.chainId}:${o.contract}:${o.tokenId}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        key,
+        target: { chainId: o.chainId, contract: o.contract, tokenId: o.tokenId },
+        name: o.nftName?.trim() || `#${o.tokenId}`,
+        image: o.nftImage,
+        postTokenId: listingPostTokenId(o),
+        sub: `${formatPrice(o.price, o.currencyDecimals)} ${o.currencySymbol}`,
+      });
+    }
+    for (const n of showcase.data?.items ?? []) {
+      if (out.length >= ROW_MAX) break;
+      const key = `${n.chainId}:${n.contract}:${n.tokenId}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        key,
+        target: { chainId: n.chainId, contract: n.contract, tokenId: n.tokenId },
+        name: n.name?.trim() || `#${n.tokenId}`,
+        image: n.image,
+        sub: t("nftMarket.openToOffers", { defaultValue: "Open to offers" }),
+      });
+    }
+    return out.slice(0, ROW_MAX);
+  }, [listings.data, showcase.data, t]);
+  // Wait for both, so listings never land in front of mints already on screen.
+  if (listings.isLoading || showcase.isLoading) return <RowFrame loading />;
+  if (!items.length) return <RowFrame icon="Gem" text={t("fractions.noneForSale")} />;
+  return (
+    <Row>
+      {items.map((n) => (
+        <Tile
+          key={n.key}
+          onPress={() => onOpenNft(n.target)}
+          art={<NftArt uri={n.image} postTokenId={n.postTokenId} style={StyleSheet.absoluteFill} width={300} />}
+          title={n.name}
+          sub={n.sub}
+        />
+      ))}
+    </Row>
+  );
+}
+
+function DropsRow({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => void; onOpenNft: (n: NftTarget) => void }) {
+  const { t } = useTranslation();
+  const drop = useQuery({ queryKey: ["drops", "current"], queryFn: collect.currentDrop, staleTime: 60_000 });
+  const auctions = useQuery({ queryKey: ["nft-market", "auctions", "live"], queryFn: () => collect.auctions({ limit: 20 }), staleTime: 30_000 });
+  const items = drop.data?.items ?? [];
+  const live = auctions.data?.items ?? [];
+  if (drop.isLoading || (!items.length && auctions.isLoading)) return <RowFrame loading />;
+  if (items.length) {
+    return (
+      <Row>
+        {items.slice(0, ROW_MAX).map((item) => (
+          <Tile
+            key={item.tokenId}
+            onPress={() => onOpenPost(String(item.tokenId))}
+            art={<FractionArt tokenId={String(item.tokenId)} title={item.name} imageUrl={item.image} />}
+            chip={item.auctionId ? t("collect.auctionChip", { defaultValue: "Auction" }) : undefined}
+            title={item.name}
+            sub={item.floor
+              ? t("collect.floor", { defaultValue: "From {{price}}", price: `${formatPrice(item.floor.price, item.floor.currencyDecimals)} ${item.floor.currencySymbol}` })
+              : item.creatorProfile?.username ? `@${item.creatorProfile.username}` : undefined}
+          />
+        ))}
+      </Row>
+    );
+  }
+  // An empty drop still shows what is being bid on right now.
+  if (live.length) {
+    return (
+      <Row>
+        {live.slice(0, ROW_MAX).map((a) => (
+          <Tile
+            key={a.id}
+            onPress={() => onOpenNft({ chainId: a.chainId, contract: a.contract, tokenId: a.tokenId })}
+            art={<NftArt uri={a.nftImage} style={StyleSheet.absoluteFill} width={300} />}
+            chip={t("collect.auctionChip", { defaultValue: "Auction" })}
+            title={a.nftName || `#${a.tokenId}`}
+            sub={`${formatPrice(a.topBid ?? a.startPrice, a.currencyDecimals)} ${a.currencySymbol}`}
+          />
+        ))}
+      </Row>
+    );
+  }
+  return <RowFrame icon="Sparkles" text={t("collect.emptyDrop", { defaultValue: "Nothing in this drop yet" })} />;
+}
+
+function PortfolioRow({ onOpenPost, onSignIn }: { onOpenPost: (id: string) => void; onSignIn: () => void }) {
+  const { t } = useTranslation();
+  const wallet = useFractionWallet();
+  const { data: all = [], isLoading } = useFractionPortfolio(wallet, { enabled: !!wallet });
+  if (!wallet) {
+    return (
+      <RowFrame
+        icon="Wallet"
+        text={t("fractions.signInToSee")}
+        action={<SmallChip label={t("common.signIn")} onPress={onSignIn} />}
+      />
+    );
+  }
+  const positions = livePositions(all);
+  if (isLoading) return <RowFrame loading />;
+  if (!positions.length) return <RowFrame icon="Wallet" text={t("fractions.noneHeldYet")} />;
+  return (
+    <Row>
+      {positions.slice(0, ROW_MAX).map((p) => (
+        <Tile
+          key={`${p.chainId}:${p.tokenId}`}
+          onPress={() => onOpenPost(p.tokenId)}
+          art={<FractionArt tokenId={p.tokenId} title={p.title} imageUrl={p.imageUrl ? cdnImage(p.imageUrl, { width: 300 }) : null} postType={p.postType} />}
+          chip={p.isCreator ? t("fractions.yours") : `${p.balance} / ${TOTAL_FRACTIONS}`}
+          title={p.title || t("fractions.postNumber", { id: p.tokenId })}
+          sub={t("fractions.pctOfPost", { pct: p.percentage.toFixed(1) })}
+        />
+      ))}
+    </Row>
+  );
+}
+
+function ActivityRow({ onOpenPost }: { onOpenPost: (id: string) => void }) {
+  const { t } = useTranslation();
+  // Same query (and cache) as the full Activity view.
+  const { data: trades = [], isLoading } = useRecentTrades(40);
+  if (isLoading) return <RowFrame loading />;
+  if (!trades.length) return <RowFrame icon="Activity" text={t("fractions.nothingTradedYet")} />;
+  return (
+    <Row>
+      {trades.slice(0, ROW_MAX).map((trade) => {
+        const total = trade.quantity * trade.price_per_fraction;
+        return (
+          <Tile
+            key={trade.id}
+            onPress={() => onOpenPost(trade.token_id)}
+            art={<FractionArt tokenId={trade.token_id} />}
+            chip={ago(trade.created_at, t)}
+            title={t("fractions.fractionCount", { count: trade.quantity })}
+            sub={total > 0 ? `${money(total)} ${tokenLabel()}` : t("fractions.freeBadge")}
+          />
+        );
+      })}
+    </Row>
+  );
+}
+
+interface Props {
+  sections: OverviewSection[];
+  titles: Record<OverviewSection, string>;
+  onSeeAll: (id: OverviewSection) => void;
+  /** The part the tab bar should show, as the person scrolls. */
+  onActiveChange: (id: OverviewSection) => void;
+  onOpenListing: (l: FractionListing) => void;
+  onOpenNft: (n: NftTarget) => void;
+  onOpenPost: (id: string) => void;
+  onSignIn: () => void;
+}
+
+const FractionsOverview = forwardRef<FractionsOverviewHandle, Props>(function FractionsOverview(
+  { sections, titles, onSeeAll, onActiveChange, onOpenListing, onOpenNft, onOpenPost, onSignIn },
+  ref,
+) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+  const tops = useRef<Partial<Record<OverviewSection, number>>>({});
+  // A tab tap holds the bar on that tab until the person scrolls themselves.
+  const locked = useRef<OverviewSection | null>(null);
+  const pending = useRef<{ id: OverviewSection; animated: boolean } | null>(null);
+  const lastActive = useRef<OverviewSection>(sections[0]);
+
+  const setActive = useCallback((id: OverviewSection) => {
+    if (lastActive.current === id) return;
+    lastActive.current = id;
+    onActiveChange(id);
+  }, [onActiveChange]);
+
+  const scrollTo = useCallback((id: OverviewSection, animated: boolean) => {
+    const y = tops.current[id];
+    locked.current = id;
+    setActive(id);
+    if (y === undefined) {
+      pending.current = { id, animated };
+      return;
+    }
+    scrollRef.current?.scrollTo({ y: id === sections[0] ? 0 : Math.max(0, y - 8), animated });
+  }, [sections, setActive]);
+  useImperativeHandle(ref, () => ({ scrollTo }), [scrollTo]);
+
+  const onLayoutSection = (id: OverviewSection) => (e: LayoutChangeEvent) => {
+    tops.current[id] = e.nativeEvent.layout.y;
+    if (pending.current?.id === id) {
+      const p = pending.current;
+      pending.current = null;
+      requestAnimationFrame(() => scrollTo(p.id, p.animated));
+    }
+  };
+
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (locked.current) return;
+    const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
+    const y = contentOffset.y;
+    const max = contentSize.height - layoutMeasurement.height;
+    // Where each part would start being current: as it passes near the top.
+    const starts = sections.map((id) => (tops.current[id] ?? Number.MAX_SAFE_INTEGER) - 48);
+    setActive(sections[activeAt(y, starts, max)]);
+  };
+  const release = () => { locked.current = null; };
+
+  const body: Record<OverviewSection, React.ReactNode> = {
+    browse: <FractionsRow onOpenListing={onOpenListing} />,
+    nfts: <NftsRow onOpenNft={onOpenNft} />,
+    drops: <DropsRow onOpenPost={onOpenPost} onOpenNft={onOpenNft} />,
+    portfolio: <PortfolioRow onOpenPost={onOpenPost} onSignIn={onSignIn} />,
+    activity: <ActivityRow onOpenPost={onOpenPost} />,
+  };
+
+  return (
+    <ScrollView
+      ref={scrollRef}
+      testID="fractions-overview"
+      onScroll={onScroll}
+      scrollEventThrottle={32}
+      onScrollBeginDrag={release}
+      contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 96 }}
+    >
+      {sections.map((id) => (
+        <View key={id} onLayout={onLayoutSection(id)}>
+          <PageSection
+            title={titles[id]}
+            action={<SmallChip label={t("fractions.seeAll", { defaultValue: "See all" })} onPress={() => onSeeAll(id)} />}
+          >
+            {body[id]}
+          </PageSection>
+        </View>
+      ))}
+    </ScrollView>
+  );
+});
+
+export default FractionsOverview;
+
+const styles = StyleSheet.create({
+  row: { marginHorizontal: -16, height: TILE },
+  rowContent: { paddingHorizontal: 16, gap: GAP },
+  frameRow: { flexDirection: "row", overflow: "hidden" },
+  tile: { width: TILE, height: TILE, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
+  tileInner: { flex: 1 },
+  skeleton: { backgroundColor: "rgba(255,255,255,0.08)" },
+  chip: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    maxWidth: TILE - 16,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 5,
+    backgroundColor: "rgba(0,0,0,0.7)",
+  },
+  chipText: { color: "rgba(255,255,255,0.92)", fontSize: 10, fontWeight: "700" },
+  strip: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 8, paddingTop: 24, paddingBottom: 7, gap: 1 },
+  stripTitle: { color: "#FFFFFF", fontSize: 12.5, fontWeight: "700" },
+  stripSub: { color: "rgba(255,255,255,0.72)", fontSize: 11.5 },
+  empty: { marginHorizontal: 0, alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 16 },
+  emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center" },
+  seeAll: { height: 30, paddingHorizontal: 10, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  seeAllText: { fontSize: 12, fontWeight: "600" },
+});
