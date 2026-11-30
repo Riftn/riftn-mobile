@@ -400,7 +400,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
                     {q?.isLoading && !preview ? (
                       <View style={styles.costSkeleton} />
                     ) : (
-                      <Text style={styles.costSecondary}>{rowCost ? rowCost.secondary : t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>
+                      <Text style={styles.chainCost} numberOfLines={1}>{rowCost ? rowCost.secondary : t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>
                     )}
                     <View style={{ width: 20, alignItems: "center" }}>{on ? <Icon name="Check" size={16} color="#FFFFFF" /> : null}</View>
                   </Pressable>
@@ -459,8 +459,8 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: "600" },
   chainRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 12 },
   chainIcon: { width: 24, height: 24, borderRadius: 6 },
-  chainName: { flex: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
+  chainName: { flexShrink: 0, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
+  chainCost: { flex: 1, minWidth: 0, textAlign: "right", color: "rgba(255,255,255,0.55)", fontSize: 12 },
   costPrimary: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  costSecondary: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
   costSkeleton: { height: 14, width: 64, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.1)" },
 });

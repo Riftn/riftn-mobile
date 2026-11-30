@@ -976,6 +976,8 @@
     "failed": "Something went wrong. Your message is saved; please try again."
   },
   "postComposer": {
+    "addLink": "Add link",
+    "linkAddress": "Paste a link",
     "formatSelection": "Format selection"
   },
   "articles": {

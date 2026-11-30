@@ -381,6 +381,14 @@ export function useOptionalThemeName(): string | null {
   return useContext(AppThemeContext)?.theme ?? null;
 }
 
+/** Whether the screen is light, where a provider exists; dark otherwise (non-throwing). */
+export function useOptionalIsLight(): boolean {
+  const value = useContext(AppThemeContext);
+  const room = useContext(DarkRoom);
+  if (!value) return false;
+  return (room ? value.darkRoom : value).isLight;
+}
+
 export function useAppTheme(): AppThemeContextValue {
   const value = useContext(AppThemeContext);
   const room = useContext(DarkRoom);
