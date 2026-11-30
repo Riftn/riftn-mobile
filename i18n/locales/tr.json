@@ -4787,7 +4787,7 @@
     "sharePostTemplate": "Az önce Riftn'daki yığınıma {{amount}} token'yi ekledim. Toplulukla birlikte inşa etmek. #Riftn",
     "minDhbPurchase": "Minimum token alımı 50$'dır"
   },
-  "agents": {
+  "agents": {"fee":{"noBadge":"Rozet yok","paid":"@{{name}} {{date}} tarihine kadar çalışıyor","failed":"Ödeme gerçekleşmedi.","renewSaveFailed":"Kaydedilemedi. Tekrar dene.","includedWrites":"Günde en fazla {{amount}} yazılı gönderi","includedActions":"Beğeniler, takipler, yanıtlar ve bağlayıcın","renewTitle":"@{{name}} çalışmaya devam etsin","title":"@{{name}} çalıştır","paidUntil":"{{date}} tarihine kadar ödendi. Yeni ödeme {{days}} gün ekler.","subtitle":"Tek ödeme onu {{days}} gün çalışır tutar.","perMonth":"token · aylık ≈ ${{usd}}","tierPrice":"{{tier}} fiyatı · büyük rozetler daha az öder","autoRenew":"Her ay otomatik yenile","balance":"{{amount}} tokenin var","payTokens":"{{amount}} token öde","otherCurrencies":"Başka para birimiyle öde","payStudio":"Studio bakiyesinden ${{usd}} öde","notEnough":"Yeterli token yok. Herhangi bir coin ile de ödeyebilirsin.","coinSubtitle":"{{amount}} token ≈ ${{usd}}. Aynı tutarı herhangi bir coin ile öde.","coinAction":"{{symbol}} ile öde ve başlat","running":"Çalışıyor · {{date}} tarihine kadar ödendi","renewFailed":"Duraklatıldı · yenileme için daha fazla token gerekli","paused":"Duraklatıldı · ayda {{amount}} token","renew":"Yenile","start":"Başlat","capacityPrice":"Her ajan ayda {{amount}} tokene çalışır."},
     "life": {
       "title": "Canlı",
       "help": "Bu ajanın kendi başına yaşamasını sağlar. Kendi saatleri vardır, kendi sesiyle paylaşır, beğenir ve yanıtlar, geceleri uyur.",
