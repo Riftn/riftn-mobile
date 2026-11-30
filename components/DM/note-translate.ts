@@ -24,9 +24,7 @@ type Answer = { state: "loading" } | { state: "done"; text: string | null } | { 
 
 const answers = new Map<string, Answer>();
 const listeners = new Set<() => void>();
-let version = 0;
 const emit = () => {
-  version += 1;
   listeners.forEach((l) => l());
 };
 const subscribe = (l: () => void) => {
@@ -70,9 +68,10 @@ export function useNoteWords(text: string | null | undefined, own = false) {
   const { i18n } = useTranslation();
   const lang = useMemo(() => getUserLanguage(), [i18n.language]);
   const auto = useSyncExternalStore(subscribeAuto, autoTranslateEnabled);
-  useSyncExternalStore(subscribe, () => version);
   const foreign = useMemo(() => !own && !!words.trim() && momentTextLooksForeign(words, lang), [own, words, lang]);
-  const answer = foreign ? answers.get(keyOf(words, lang)) : undefined;
+  // Read this note's own answer (a stable object per key) so one note's
+  // translation landing doesn't re-render every chat row that shows a note.
+  const answer = useSyncExternalStore(subscribe, () => (foreign ? answers.get(keyOf(words, lang)) : undefined));
   const [original, setOriginal] = useState(false);
 
   useEffect(() => {

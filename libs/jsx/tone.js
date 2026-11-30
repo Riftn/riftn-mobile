@@ -53,18 +53,37 @@ function isLightToneOn() {
 
 const NAMED = { white: [255, 255, 255, 1], black: [0, 0, 0, 1] };
 
+const HEX = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/;
+const RGB = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+%?)\s*)?\)$/;
+
+// A colour's channels only depend on its string, and the same few strings
+// come through for every element on every render (inline styles are new
+// objects each time, so the per-style cache misses them). The arrays are
+// shared and only ever read. Bounded, for colours built at run time.
+const parsed = new Map();
+
 function parse(color) {
   if (typeof color !== "string") return null;
+  let rgba = parsed.get(color);
+  if (rgba === undefined) {
+    rgba = parseColor(color);
+    if (parsed.size >= 2000) parsed.clear();
+    parsed.set(color, rgba);
+  }
+  return rgba;
+}
+
+function parseColor(color) {
   const value = color.trim().toLowerCase();
   if (NAMED[value]) return NAMED[value];
-  let m = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.exec(value);
+  let m = HEX.exec(value);
   if (m) {
     let h = m[1];
     if (h.length <= 4) h = h.split("").map((c) => c + c).join("");
     const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), a];
   }
-  m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+%?)\s*)?\)$/.exec(value);
+  m = RGB.exec(value);
   if (m) {
     let a = m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : Number(m[4]);
     if (!Number.isFinite(a)) a = 1;
@@ -146,7 +165,9 @@ const BORDER_KEYS = [
 ];
 
 function toneObject(style) {
-  if (cache.has(style)) return cache.get(style);
+  // Never stored as undefined, so one lookup answers both "seen?" and "what?".
+  const hit = cache.get(style);
+  if (hit !== undefined) return hit;
   let out = null;
   if (style.textShadowColor === undefined || style.textShadowRadius === 0) {
     for (let i = 0; i < TEXT_KEYS.length; i++) {
@@ -177,13 +198,17 @@ function toneStyle(style) {
   if (typeof style === "function") return (state) => toneStyle(style(state));
   if (!style || typeof style !== "object") return style;
   if (!Array.isArray(style)) return toneObject(style);
-  let changed = false;
-  const next = style.map((part) => {
+  // Copied only once a part changes: most arrays come back as they are.
+  let next = null;
+  for (let i = 0; i < style.length; i++) {
+    const part = style[i];
     const t = toneStyle(part);
-    if (t !== part) changed = true;
-    return t;
-  });
-  return changed ? next : style;
+    if (t !== part) {
+      if (next === null) next = style.slice();
+      next[i] = t;
+    }
+  }
+  return next || style;
 }
 
 const STYLE_PROPS = ["contentContainerStyle", "imageStyle", "containerStyle", "textStyle", "columnWrapperStyle", "selectedStyle"];
@@ -333,7 +358,7 @@ function tone(type, props) {
   // `__keepType` with itself, the inner one then had no type to draw, and the
   // whole screen fell to the error page (the side menu's rows in System Light).
   if (!on || !props || typeof props !== "object" || type === ToneFill || type === KeepDarkHost) return [type, props];
-  if (typeof props.className === "string" && DARK_SURFACE.test(props.className)) {
+  if (typeof props.className === "string" && props.className.indexOf("dark-surface") !== -1 && DARK_SURFACE.test(props.className)) {
     // The whole element goes inside the provider, not just its children: a
     // View draws through React Native's own JSX (View -> its native view),
     // and that inner element also passes through here. Outside the provider
@@ -358,8 +383,9 @@ function tone(type, props) {
   }
   const toned = toneProps(props);
   if (toned === props) return [type, props];
-  const { children, ...rest } = toned;
-  return [ToneFill, { ...props, __toneType: type, __toned: rest }];
+  // ToneFill tones again from the props it is handed, so nothing of `toned`
+  // has to travel with the element.
+  return [ToneFill, { ...props, __toneType: type }];
 }
 
 /** Puts a subtree back on the dark colours, for media drawn without `dark-surface`. */

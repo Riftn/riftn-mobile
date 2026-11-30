@@ -47,8 +47,19 @@ function object(value: unknown): value is Record<string, unknown> { return !!val
 function positive(value: unknown, limit: number): boolean { return typeof value === "number" && Number.isFinite(value) && value > 0 && value <= limit; }
 function utf8Length(value: string): number {
   let bytes = 0;
-  for (const char of value) { const point = char.codePointAt(0)!; bytes += point < 128 ? 1 : point < 2048 ? 2 : point < 65536 ? 3 : 4; }
+  for (let index = 0; index < value.length; index++) {
+    const unit = value.charCodeAt(index);
+    if (unit < 0x80) bytes += 1;
+    else if (unit < 0x800) bytes += 2;
+    else if (unit >= 0xd800 && unit <= 0xdbff && index + 1 < value.length && (value.charCodeAt(index + 1) & 0xfc00) === 0xdc00) { bytes += 4; index++; }
+    else bytes += 3;
+  }
   return bytes;
+}
+// A UTF-16 unit is one to three UTF-8 bytes, so the length alone settles almost every document.
+// Stepping through a multi-megabyte document character by character stalled each cloud save and live sync.
+function utf8Exceeds(value: string, limit: number): boolean {
+  return value.length > limit || (value.length * 3 > limit && utf8Length(value) > limit);
 }
 function compatible(clip: string, source: string): boolean { return clip === source || (clip === "audio" && source === "video"); }
 function finiteTree(value: unknown, depth = 0): void {
@@ -61,7 +72,7 @@ function finiteTree(value: unknown, depth = 0): void {
 export function parseCloudProjectDocument(value: unknown, wallet: string): CloudProjectDocument {
   if (!WALLET.test(wallet) || !object(value) || value.version !== 1 || !object(value.snapshot) || !Array.isArray(value.media)) fail();
   finiteTree(value);
-  if (utf8Length(JSON.stringify(value)) > CLOUD_PROJECT_MAX_BYTES) fail();
+  if (utf8Exceeds(JSON.stringify(value), CLOUD_PROJECT_MAX_BYTES)) fail();
   const s = value.snapshot;
   if (typeof s.id !== "string" || !UUID.test(s.id) || typeof s.title !== "string" || s.title.length > 200 || !object(s.settings)
     || !positive(s.settings.width, 16384) || !positive(s.settings.height, 16384) || !positive(s.settings.fps, 16384)

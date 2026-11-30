@@ -9,7 +9,7 @@
 import Icon from "../ui/Icon";
 import BadgeArtwork from "../common/BadgeArtwork";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -42,13 +42,17 @@ const addrOf = (u: Person | undefined | null) =>
 const nameOf = (u: Person) =>
   (u as any).displayName || (u as any).username || truncateAddress(addrOf(u));
 
+const MATCH_LIST_CONTENT = { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 24 } as const;
+
 function dmOff(u: Person) {
   const raw = (u as any).dmSettings || (u as any).dmSetting;
   const s = Array.isArray(raw) ? raw[0] : raw;
   return !!(s?.disables?.includes("NEW_DM") || s?.disables?.includes("all"));
 }
 
-const PersonRow: React.FC<{ item: Person; sub: string; onPress: (u: Person) => void }> = ({ item, sub, onPress }) => {
+// Memoised: each letter typed into "To" redraws the drawer, and the people who
+// are still in the list have nothing new to show.
+const PersonRow = memo(function PersonRow({ item, sub, onPress }: { item: Person; sub: string; onPress: (u: Person) => void }) {
   const badgeImg = getBadgeUrlFor(item as any);
   const off = dmOff(item);
   return (
@@ -77,7 +81,7 @@ const PersonRow: React.FC<{ item: Person; sub: string; onPress: (u: Person) => v
       </View>
     </TouchableOpacity>
   );
-};
+});
 
 export type NewDMModalProps = {
   open: boolean;
@@ -225,14 +229,18 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
     setTimeout(() => onOpenChange(false), 60);
   }, [me, onSelect, onOpenChange, t]);
 
-  const sub = (u: Person) => {
+  const sub = useCallback((u: Person) => {
     const parts: string[] = [];
     if ((u as any).username) parts.push(`@${(u as any).username}`);
     if (recentSet.has(addrOf(u))) parts.push(t("dm.newDrawer.chattedBefore", { defaultValue: "You talk" }));
     else if (u.followsYou) parts.push(t("dm.newDrawer.mutual", { defaultValue: "Mutual" }));
     if (dmOff(u)) parts.push(t("dm.newDrawer.dmsOff", { defaultValue: "DMs off" }));
     return parts.join(" · ");
-  };
+  }, [recentSet, t]);
+  const renderPerson = useCallback(
+    ({ item }: { item: Person }) => <PersonRow item={item} sub={sub(item)} onPress={pick} />,
+    [sub, pick],
+  );
 
   return (
     <GlassModal surface="theme" visible={open} onClose={close} onDismiss={finishStatusOpen} presentation="bottom" panelHeight="86%">
@@ -306,10 +314,10 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           matches.length > 0 ? (
             <FlatList
               data={matches}
-              keyExtractor={(u) => addrOf(u)}
-              renderItem={({ item }) => <PersonRow item={item} sub={sub(item)} onPress={pick} />}
+              keyExtractor={addrOf}
+              renderItem={renderPerson}
               keyboardShouldPersistTaps="always"
-              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 24 }}
+              contentContainerStyle={MATCH_LIST_CONTENT}
               showsVerticalScrollIndicator={false}
             />
           ) : loading || q.length < 2 ? (

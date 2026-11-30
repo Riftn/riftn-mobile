@@ -1,9 +1,10 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
+import { useOpenedOnce } from '../ui/WhenOpened';
 import { toastError, toastSuccess } from '../../libs';
 import { KEYWORD_FILTERS_QUERY_KEY, useKeywordFilters } from '../../hooks/useKeywordFilters';
 import {
@@ -93,20 +94,37 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
     }
   };
 
-  const summary = (filter: KeywordFilter) =>
-    [
-      t(filter.action === 'hide' ? 'keywordFilters.hide' : 'keywordFilters.warn'),
-      filter.contexts.length === FILTER_CONTEXTS.length ? null : filter.contexts.map((c) => t(`keywordFilters.${c}`)).join(', '),
-      filter.expiresAt
-        ? t('keywordFilters.until', {
-            date: new Date(filter.expiresAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language),
-          })
-        : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
+  // The line under each filter, built when the list or the language changes.
+  // It used to be rebuilt for every filter on each keystroke in the phrase
+  // box above, and formatting a date is slow on Hermes. Nothing is built
+  // while the sheet has never been opened.
+  const openedOnce = useOpenedOnce(visible);
+  const dateLocale = i18n.resolvedLanguage ?? i18n.language;
+  const summaries = useMemo(() => {
+    const lines = new Map<string, string>();
+    if (!openedOnce) return lines;
+    for (const filter of filters) {
+      lines.set(
+        filter.id,
+        [
+          t(filter.action === 'hide' ? 'keywordFilters.hide' : 'keywordFilters.warn'),
+          filter.contexts.length === FILTER_CONTEXTS.length ? null : filter.contexts.map((c) => t(`keywordFilters.${c}`)).join(', '),
+          filter.expiresAt
+            ? t('keywordFilters.until', {
+                date: new Date(filter.expiresAt).toLocaleString(dateLocale),
+              })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      );
+    }
+    return lines;
+  }, [openedOnce, filters, t, dateLocale]);
 
   const canAdd = !!phrase.trim() && contexts.length > 0 && !saving;
+
+  if (!openedOnce) return null;
 
   return (
     <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="85%" blurIntensity={30}>
@@ -183,7 +201,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
               <View key={filter.id} className="px-4 py-3 border-b border-theme-neutrals-800 flex-row items-center">
                 <View className="flex-1 min-w-0 mr-3">
                   <Text className="text-white text-sm font-medium" numberOfLines={1}>{filter.phrase}</Text>
-                  <Text className="text-theme-neutrals-400 text-[11px] mt-0.5" numberOfLines={1}>{summary(filter)}</Text>
+                  <Text className="text-theme-neutrals-400 text-[11px] mt-0.5" numberOfLines={1}>{summaries.get(filter.id)}</Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => void handleRemove(filter)}

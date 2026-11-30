@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -30,25 +30,52 @@ interface BuyAlertData {
 
 const COIN = require("../../assets/web-icons/dehub-coin.png");
 
+// toLocaleString builds a number formatter on every call, which is slow on
+// Hermes, and a busy token chat draws up to four of these per card. One
+// formatter, made on first use; the digits come out the same either way.
+let grouper: Intl.NumberFormat | null | undefined;
+function grouped(n: number): string {
+  if (grouper === undefined) {
+    try {
+      grouper = new Intl.NumberFormat("en-US");
+    } catch {
+      grouper = null;
+    }
+  }
+  return grouper ? grouper.format(n) : n.toLocaleString("en-US");
+}
+
 function usd(n: number, decimals = 2): string {
   if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return `$${Math.round(n).toLocaleString("en-US")}`;
+  if (n >= 1_000) return `$${grouped(Math.round(n))}`;
   return `$${n.toFixed(decimals)}`;
 }
 function tokens(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return Math.round(n).toLocaleString("en-US");
+  if (n >= 1_000) return grouped(Math.round(n));
   return n.toFixed(2);
 }
 
+// The chat list parses a card's body each time it draws the row. Keeping the
+// last results means the same body hands back the same object, so the
+// memoised card below can skip a row whose trade has not changed.
+const PARSED_MAX = 300;
+const parsed = new Map<string, BuyAlertData | null>();
+
 export function parseBuyAlert(content: string | null | undefined): BuyAlertData | null {
   if (!content) return null;
+  const known = parsed.get(content);
+  if (known !== undefined) return known;
+  let result: BuyAlertData | null;
   try {
     const d = JSON.parse(content);
-    return d && typeof d === "object" && typeof d.dhbAmount === "number" ? (d as BuyAlertData) : null;
+    result = d && typeof d === "object" && typeof d.dhbAmount === "number" ? (d as BuyAlertData) : null;
   } catch {
-    return null;
+    result = null;
   }
+  if (parsed.size >= PARSED_MAX) parsed.clear();
+  parsed.set(content, result);
+  return result;
 }
 
 function Row({ icon, label, children }: { icon: string; label: string; children: React.ReactNode }) {
@@ -61,7 +88,7 @@ function Row({ icon, label, children }: { icon: string; label: string; children:
   );
 }
 
-export function BuyAlertCard({ data, time }: { data: BuyAlertData; time: string }) {
+export const BuyAlertCard = memo(function BuyAlertCard({ data, time }: { data: BuyAlertData; time: string }) {
   const { t } = useTranslation();
   const open = (url: string) => { void Linking.openURL(url); };
   const explorer = buyAlertExplorer(data.chainId);
@@ -121,4 +148,4 @@ export function BuyAlertCard({ data, time }: { data: BuyAlertData; time: string 
       </View>
     </View>
   );
-}
+});

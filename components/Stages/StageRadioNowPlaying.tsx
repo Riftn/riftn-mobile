@@ -107,4 +107,5 @@ const StageRadioNowPlaying: React.FC<{ spaceId?: string }> = ({ spaceId }) => {
   );
 };
 
-export default StageRadioNowPlaying;
+// The room re-renders on every reaction and voice level; this only follows its own station.
+export default React.memo(StageRadioNowPlaying);

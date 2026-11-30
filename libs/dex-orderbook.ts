@@ -80,15 +80,33 @@ export function formatBookPrice(value: number | null | undefined, increment: num
 export function formatIncrement(increment: number) {
   return increment.toFixed(incrementDecimals(increment));
 }
+// toLocaleString builds a new number formatter on every call, which is slow on Hermes, and a
+// DEX screen prints dozens of these on each render (every book row, every keystroke in the
+// ticket). The formatter for each precision is built once; the text it prints is the same.
+const numberFormats = new Map<number, Intl.NumberFormat | null>();
+function formatEnUs(value: number, minimumFractionDigits: number | undefined, maximumFractionDigits: number) {
+  const key = (minimumFractionDigits ?? -1) * 100 + maximumFractionDigits;
+  let format = numberFormats.get(key);
+  if (format === undefined) {
+    try {
+      format = new Intl.NumberFormat('en-US', minimumFractionDigits === undefined
+        ? { maximumFractionDigits } : { minimumFractionDigits, maximumFractionDigits });
+    } catch { format = null; }
+    numberFormats.set(key, format);
+  }
+  if (format && typeof value === 'number') return format.format(value);
+  return value.toLocaleString('en-US', minimumFractionDigits === undefined
+    ? { maximumFractionDigits } : { minimumFractionDigits, maximumFractionDigits });
+}
 /** Five significant digits below 1 keep sub-cent prices apart; whole-number prices keep 2–5 decimals. */
 export function formatPrice(value: number | null | undefined) {
   if (value == null || !Number.isFinite(value)) return '—';
   const magnitude = Math.abs(value);
   const digits = magnitude > 0 && magnitude < 1 ? Math.min(12, Math.max(2, 4 - Math.floor(Math.log10(magnitude)))) : 5;
-  return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: digits });
+  return formatEnUs(value, 2, digits);
 }
 export function formatSize(value: number) {
-  return value.toLocaleString('en-US', { maximumFractionDigits: value < 1 ? 6 : 2 });
+  return formatEnUs(value, undefined, value < 1 ? 6 : 2);
 }
 /** Spread as a share of the mid price, in percent. */
 export function spreadPercent(bid: number, ask: number) {

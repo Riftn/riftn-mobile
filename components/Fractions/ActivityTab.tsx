@@ -2,7 +2,7 @@
  * Everything happening on the market as a social feed (see ActivityFeed),
  * under the settled-trade totals: what people actually paid, not what they ask.
  */
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +22,9 @@ interface Props {
   onOpenNft?: (n: NftTarget) => void;
 }
 
+const NO_EVENTS: MarketActivityEvent[] = [];
+const eventKey = (e: MarketActivityEvent) => e.id;
+
 /** Hairline between rows, in the theme's own line colour. */
 function Separator() {
   const c = useKitColors();
@@ -33,7 +36,7 @@ const ActivityTab: React.FC<Props> = ({ onOpenPost, onOpenNft }) => {
   const insets = useSafeAreaInsets();
   const { data: trades = [], refetch: refetchTrades } = useRecentTrades(40);
   const feed = useMarketActivity();
-  const events = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? [], [feed.data]);
+  const events = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? NO_EVENTS, [feed.data]);
   const [pulling, setPulling] = useState(false);
   const onRefresh = async () => {
     setPulling(true);
@@ -54,11 +57,13 @@ const ActivityTab: React.FC<Props> = ({ onOpenPost, onOpenNft }) => {
     return { count: settled.length, volume, avgPrice: fractions > 0 ? volume / fractions : 0 };
   }, [trades]);
 
-  const renderItem = ({ item }: { item: MarketActivityEvent }) => (
+  // Kept between renders so a refresh spinner or a price tick does not
+  // re-render every row.
+  const renderItem = useCallback(({ item }: { item: MarketActivityEvent }) => (
     <View style={styles.rowWrap}>
       <ActivityRow event={item} onOpenPost={onOpenPost} onOpenNft={onOpenNft} />
     </View>
-  );
+  ), [onOpenPost, onOpenNft]);
 
   const header = summary ? (
     <View style={styles.stats}>
@@ -85,8 +90,8 @@ const ActivityTab: React.FC<Props> = ({ onOpenPost, onOpenNft }) => {
 
   return (
     <FlatList
-      data={feed.isLoading ? [] : events}
-      keyExtractor={(e) => e.id}
+      data={feed.isLoading ? NO_EVENTS : events}
+      keyExtractor={eventKey}
       renderItem={renderItem}
       ItemSeparatorComponent={Separator}
       ListHeaderComponent={header}

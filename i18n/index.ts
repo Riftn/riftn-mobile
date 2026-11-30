@@ -217,6 +217,14 @@ const writePackCache = async (key: string, value: string) => {
 };
 
 const loadedPacks = new Set<string>();
+// The same fact as loadedPacks, by language then group, for the check that
+// runs on every t() call below (no key string to build there).
+const loadedGroups = new Map<string, Set<string>>();
+const markGroupLoaded = (lang: string, group: string) => {
+  const groups = loadedGroups.get(lang);
+  if (groups) groups.add(group);
+  else loadedGroups.set(lang, new Set([group]));
+};
 const offlinePacks = new Set<string>();
 const retryAfter = new Map<string, number>();
 const pendingPacks = new Map<string, Promise<boolean>>();
@@ -251,10 +259,11 @@ async function loadSourceLanguage(lang: string): Promise<Record<string, unknown>
   return pending;
 }
 
-function applyPack(lang: string, key: string, bundle: Record<string, unknown>, current: boolean) {
+function applyPack(lang: string, group: string, key: string, bundle: Record<string, unknown>, current: boolean) {
   // Mark before emitting resource events, which can render consumers again.
   if (current) {
     loadedPacks.add(key);
+    markGroupLoaded(lang, group);
     offlinePacks.delete(key);
   } else {
     offlinePacks.add(key);
@@ -269,7 +278,7 @@ async function restorePack(lang: string, group: string): Promise<boolean> {
   const sourceKey = `${manifest.version}:${lang}:source`;
   const cached = parseBundle(await readPackCache(key)) || parseBundle(await readPackCache(sourceKey));
   if (cached) {
-    if (!loadedPacks.has(key)) applyPack(lang, key, cached, true);
+    if (!loadedPacks.has(key)) applyPack(lang, group, key, cached, true);
     return true;
   }
   try {
@@ -278,7 +287,7 @@ async function restorePack(lang: string, group: string): Promise<boolean> {
     for (const previous of [...previousPackKeys(key), ...previousPackKeys(sourceKey)]) {
       const bundle = parseBundle(packStore.getString(previous));
       if (!bundle) continue;
-      applyPack(lang, key, bundle, false);
+      applyPack(lang, group, key, bundle, false);
       return true;
     }
   } catch { /* Locale storage is unavailable. */ }
@@ -312,7 +321,7 @@ async function loadPack(lang: string, group: string): Promise<boolean> {
       } catch {
         data = await loadSourceLanguage(lang);
       }
-      applyPack(lang, key, data, true);
+      applyPack(lang, group, key, data, true);
       return true;
     } catch {
       retryAfter.set(key, Date.now() + 30_000);
@@ -326,19 +335,21 @@ async function loadPack(lang: string, group: string): Promise<boolean> {
   return cached || pending;
 }
 const requestedGroups = new Set<string>(['core']);
-const groupForKey = (key: string) => (manifest.groups as Record<string, string>)[key.split('.')[0]];
+const groupForKey = (key: string) => {
+  const dot = key.indexOf('.');
+  return (manifest.groups as Record<string, string>)[dot < 0 ? key : key.slice(0, dot)];
+};
 i18n.use({
   type: 'postProcessor', name: 'featurePacks',
+  // Runs after every t() call in the app, so it stays a couple of lookups.
   process(value: string, keys: string[], options: { defaultValue?: unknown; lng?: unknown }) {
     const group = groupForKey(keys[0] || '');
     if (group) {
       requestedGroups.add(group);
       const lang = typeof options.lng === 'string' ? options.lng : i18n.language || 'en';
-      const inlineEnglish = typeof options.defaultValue === 'string' && options.defaultValue.length > 0;
-      // Native already ships English. Reuse that resource before reaching for
-      // a remote pack, including labels that have no inline fallback.
-      const bundledEnglish = i18n.getResource('en', 'translation', keys[0] || '') !== undefined;
-      if (lang !== 'en' || (!inlineEnglish && !bundledEnglish)) void loadPack(lang, group);
+      // Native already ships English and loadPack does nothing for it. Any
+      // other language asks for its pack until that pack is in.
+      if (lang !== 'en' && !loadedGroups.get(lang)?.has(group)) void loadPack(lang, group);
     }
     return value;
   },

@@ -53,6 +53,35 @@ function communityChatSentence(item: NotificationContent, t: (key: string, optio
   return t('notifications.communityChatMany', { name, others: count - 1, community, defaultValue: '{{name}} + {{others}} others sent messages in {{community}}' });
 }
 
+/** Plain "{{name}} did X" rows: type to its sentence key. */
+const SENTENCE_KEYS: Record<string, string> = {
+  like: 'reactionInfo.reactedPost',
+  comment: 'notifications.commentedPost',
+  comment_reply: 'notifications.repliedComment',
+  creator_comment_reply: 'notifications.repliedComment',
+  new_message: 'reactionInfo.newMessage',
+  fraction_offer: 'notifications.custom.fractionOffer',
+  fraction_offer_accepted: 'notifications.custom.fractionOfferAccepted',
+  fraction_offer_rejected: 'notifications.custom.fractionOfferRejected',
+  fraction_purchased: 'notifications.custom.fractionPurchased',
+  fraction_gift: 'notifications.custom.fractionGift',
+  story_like: 'notifications.custom.storyLiked',
+  story_mention: 'notifications.custom.storyMention',
+  comment_like: 'notifications.likedComment',
+  following: 'notifications.startedFollowing',
+  subscription: 'notifications.subscribedPlan',
+  ppv_purchase: 'notifications.purchasedContent',
+  livestream_start: 'notifications.startedStreaming',
+  repost: 'reactionInfo.repostedPost',
+  quote: 'reactionInfo.quotedPost',
+  mention: 'reactionInfo.mentionedYou',
+  follow_request: 'reactionInfo.followRequest',
+  follow_request_accepted: 'reactionInfo.followAccepted',
+  signal_flare: 'reactionInfo.signalFlare',
+  coauthor_invite: 'notifications.coAuthorInvite',
+  coauthor_accepted: 'notifications.coAuthorAccepted',
+};
+
 /** Translate event wording at render time; leave names and custom messages intact. */
 export function localizedNotificationContent(
   item: NotificationContent,
@@ -118,33 +147,6 @@ export function localizedNotificationContent(
       ? t('cards.notifySetSized', { name: actor, size: formatCount(size), defaultValue: "You completed {{name}}'s card set ({{size}} cards)" })
       : t('cards.notifySet', { name: actor, defaultValue: "You completed {{name}}'s card set" });
   }
-  const keys: Record<string, string> = {
-    like: 'reactionInfo.reactedPost',
-    comment: 'notifications.commentedPost',
-    comment_reply: 'notifications.repliedComment',
-    creator_comment_reply: 'notifications.repliedComment',
-    new_message: 'reactionInfo.newMessage',
-    fraction_offer: 'notifications.custom.fractionOffer',
-    fraction_offer_accepted: 'notifications.custom.fractionOfferAccepted',
-    fraction_offer_rejected: 'notifications.custom.fractionOfferRejected',
-    fraction_purchased: 'notifications.custom.fractionPurchased',
-    fraction_gift: 'notifications.custom.fractionGift',
-    story_like: 'notifications.custom.storyLiked',
-    story_mention: 'notifications.custom.storyMention',
-    comment_like: 'notifications.likedComment',
-    following: 'notifications.startedFollowing',
-    subscription: 'notifications.subscribedPlan',
-    ppv_purchase: 'notifications.purchasedContent',
-    livestream_start: 'notifications.startedStreaming',
-    repost: 'reactionInfo.repostedPost',
-    quote: 'reactionInfo.quotedPost',
-    mention: 'reactionInfo.mentionedYou',
-    follow_request: 'reactionInfo.followRequest',
-    follow_request_accepted: 'reactionInfo.followAccepted',
-    signal_flare: 'reactionInfo.signalFlare',
-    coauthor_invite: 'notifications.coAuthorInvite',
-    coauthor_accepted: 'notifications.coAuthorAccepted',
-  };
   // Badge lending. Four sentences from three types, because one of them — a
   // loan ending — is the same event read from opposite ends, and a loan that
   // lapsed on a sell-down was nobody's decision to explain.
@@ -183,6 +185,6 @@ export function localizedNotificationContent(
           : 'reactionInfo.mentionedYouPost';
     return t(mentionKey, { name: actor });
   }
-  const key = keys[item.type];
+  const key = SENTENCE_KEYS[item.type];
   return key ? t(key, { name: actor }) : null;
 }

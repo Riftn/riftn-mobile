@@ -17,7 +17,7 @@
  *   so a private community receives no live events at all.
  */
 import { chatPetSnackPing } from "../services/stream-pet.service";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -283,10 +283,15 @@ export function useCommunityChat(
     [walletAddress, queryClient, key, communityId],
   );
 
+  // Read through a ref so the two reaction callbacks keep their identity when
+  // a message arrives; they are handed down to every row of the chat.
+  const rawMessagesRef = useRef(rawMessages);
+  rawMessagesRef.current = rawMessages;
+
   const addReaction = useCallback(
     async (messageId: string, emoji: string) => {
       if (!walletAddress) return;
-      const msg = rawMessages.find((m) => m.id === messageId);
+      const msg = rawMessagesRef.current.find((m) => m.id === messageId);
       if (!msg) return;
       const reactions = { ...(msg.reactions || {}) };
       const addresses = reactions[emoji] || [];
@@ -294,13 +299,13 @@ export function useCommunityChat(
       reactions[emoji] = [...addresses, walletAddress.toLowerCase()];
       await reactionWrite(messageId, reactions, _copy("copy.13931898084d", { defaultValue: "Failed to react" }), { emoji, removed: false, author: msg.wallet_address });
     },
-    [rawMessages, walletAddress, reactionWrite, _copy],
+    [walletAddress, reactionWrite, _copy],
   );
 
   const removeReaction = useCallback(
     async (messageId: string, emoji: string) => {
       if (!walletAddress) return;
-      const msg = rawMessages.find((m) => m.id === messageId);
+      const msg = rawMessagesRef.current.find((m) => m.id === messageId);
       if (!msg) return;
       const reactions = { ...(msg.reactions || {}) };
       const addresses = reactions[emoji] || [];
@@ -308,7 +313,7 @@ export function useCommunityChat(
       if (reactions[emoji].length === 0) delete reactions[emoji];
       await reactionWrite(messageId, reactions, _copy("copy.bf206a215a1f", { defaultValue: "Failed to remove reaction" }), { emoji, removed: true, author: msg.wallet_address });
     },
-    [rawMessages, walletAddress, reactionWrite, _copy],
+    [walletAddress, reactionWrite, _copy],
   );
 
   /** Own message, or a moderator deleting anyone's. Raises on refusal. */

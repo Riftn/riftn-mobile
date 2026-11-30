@@ -15,7 +15,7 @@ const SWATCH_H = 52;
  * the presets. The cover is shown as a live card above the swatches, so the
  * creator sees the border on their own art before posting.
  */
-export default function ComicBorderPicker({ value, onChange, cover, title, width, disabled }: {
+function ComicBorderPicker({ value, onChange, cover, title, width, disabled }: {
   value: ComicBorder | null;
   onChange: (border: ComicBorder | null) => void;
   /** The first page, for the live preview. Left out, only the swatches show. */
@@ -68,6 +68,10 @@ export default function ComicBorderPicker({ value, onChange, cover, title, width
     </View>
   );
 }
+
+// The composer re-renders on every key typed into the post; the preview card
+// and its foil swatches only need to when the border, cover or title changes.
+export default React.memo(ComicBorderPicker);
 
 const styles = StyleSheet.create({
   heading: { color: "rgba(255,255,255,0.7)", fontSize: 12, fontWeight: "500" },

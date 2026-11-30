@@ -94,6 +94,7 @@ import { DIRECT_QUICK_AMOUNTS, MIN_DIRECT_TIP, directTipToken } from "../../libs
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import { useOpenedOnce } from "../ui/WhenOpened";
 import { storefrontSheet } from "../common/StorefrontGate";
 import RiftTipCreditSheet from "./RiftTipCreditSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
@@ -106,9 +107,17 @@ const USDT_COIN = require("../../assets/tokens/USDT.png");
 // ── Quick-amount presets ─────────────────────────────────────────────────────
 const QUICK_AMOUNTS = [500, 1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 1_000_000] as const;
 
+// The chips are redrawn on every keystroke in the sheet, and each
+// toLocaleString builds a number formatter (slow on Hermes), so each preset's
+// label is worked out once.
+const presetLabels = new Map<number, string>();
 const formatPreset = (n: number): string => {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString()}`;
-  return n.toLocaleString();
+  let label = presetLabels.get(n);
+  if (label === undefined) {
+    label = n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString()}` : n.toLocaleString();
+    presetLabels.set(n, label);
+  }
+  return label;
 };
 
 // ── Monochrome accent gradient (matches AccentButtonGradient) ────────────────
@@ -236,7 +245,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, SHEET_MAX_HEIGHT]);
 
-  const panGesture = Gesture.Pan()
+  // Built once per closeSheet: a new gesture on every render (every keystroke
+  // in the sheet) made the handle's detector re-attach each time.
+  const panGesture = useMemo(() => Gesture.Pan()
     .onUpdate((e) => {
       if (e.translationY > 0) translateY.value = e.translationY;
     })
@@ -249,7 +260,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           easing: Easing.out(Easing.cubic),
         });
       }
-    });
+    }), [closeSheet, translateY]);
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
@@ -1377,6 +1388,12 @@ const styles = StyleSheet.create({
 const StandardTipSheet = storefrontSheet(memo(GlassTipSheetComponent), (p) => ({ visible: p.visible, onClose: p.onClose, path: p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" }));
 
 export default function GlassTipSheet(props: GlassTipSheetProps) {
+  // Held back until it is first opened. Post detail, Shorts and the profile
+  // sheet keep one mounted closed, where it still built the token and tip
+  // contracts (signer checks and two ABI parses) while that page was opening,
+  // and ran all its hooks on every render of the page.
+  const opened = useOpenedOnce(props.visible);
+  if (!opened) return null;
   if (!RIFT_TIP_PURCHASES_AVAILABLE || props.lockedAmount !== undefined) return <StandardTipSheet {...props} />;
   return <RiftTipCreditSheet
     visible={props.visible}

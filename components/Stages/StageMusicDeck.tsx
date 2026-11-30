@@ -291,4 +291,5 @@ const StageMusicDeck: React.FC = () => {
   );
 };
 
-export default StageMusicDeck;
+// Typing in the room's speech box re-renders the room on every key; skip the deck then.
+export default React.memo(StageMusicDeck);

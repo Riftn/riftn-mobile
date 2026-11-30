@@ -11,7 +11,9 @@ const CHIP = {
   borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: "hsla(0, 0%, 100%, 0.15)",
 };
 
-export function StreamChatRewards({ summary }: { summary: Awaited<ReturnType<typeof getStreamRewards>> }) {
+// Memoised: the player above re-renders on every chat line, and this strip only
+// changes when the rewards query hands it new data.
+export const StreamChatRewards = React.memo(function StreamChatRewards({ summary }: { summary: Awaited<ReturnType<typeof getStreamRewards>> }) {
   const { t } = useTranslation();
   const recent = summary.recentRedemptions ?? [];
   if (!summary.rewards.length && !recent.length) return null;
@@ -51,4 +53,4 @@ export function StreamChatRewards({ summary }: { summary: Awaited<ReturnType<typ
       )}
     </View>
   );
-}
+});

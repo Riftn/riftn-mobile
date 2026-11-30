@@ -28,6 +28,9 @@ import { StageCard, styles } from "./StagesCarousel";
 
 type StagesChartSort = "live" | "upcoming" | "listened" | "recent";
 
+const NO_STAGES: RankedStage[] = [];
+const noop = () => {};
+
 /** Ended stages with the most listens. StageProvider only keeps the newest. */
 function useMostListenedStages(enabled: boolean) {
   return useQuery({
@@ -124,54 +127,84 @@ const StagesChart: React.FC = () => {
   const [search, setSearch] = useState("");
   const found = useChartSearch("stages", search, searchStageRecordings);
   const term = search.trim().toLocaleLowerCase();
-  const otherMatches: RankedStage[] = term.length >= 2
-    ? [...liveSpaces, ...scheduledSpaces, ...found.items].filter(space => `${space.title} ${space.description ?? ""} ${space.host_username ?? ""}`.toLocaleLowerCase().includes(term))
-    : [];
+  // The hook hands back a fresh [] while it has nothing; keep one identity.
+  const foundItems = found.items.length ? found.items : NO_STAGES;
+  const otherMatches: RankedStage[] = useMemo(
+    () => term.length >= 2
+      ? [...liveSpaces, ...scheduledSpaces, ...foundItems].filter(space => `${space.title} ${space.description ?? ""} ${space.host_username ?? ""}`.toLocaleLowerCase().includes(term))
+      : NO_STAGES,
+    [term, liveSpaces, scheduledSpaces, foundItems],
+  );
 
-  const subtitle = (space: RankedStage) => {
-    const host = space.host_username ? `@${space.host_username}` : String(space.host_wallet_address || "").slice(0, 6);
-    if (space.status === "live") return [host, t("music.listeningCount", { count: Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0)) })].join(" · ");
-    if (space.status === "scheduled") return [host, formatStageDate(space.scheduled_at)].filter(Boolean).join(" · ");
-    if ((sort === "listened" || !spaces.includes(space)) && space.total_listens) return [host, t("audioPost.listens", { count: space.total_listens })].join(" · ");
-    return [host, formatStageDate(space.ended_at)].filter(Boolean).join(" · ");
-  };
+  // Rows are built once per list, not once per render: each subtitle formats a
+  // date, and the stage context re-renders this on every reaction in a room.
+  const { rows, moreRows } = useMemo(() => {
+    const subtitle = (space: RankedStage) => {
+      const host = space.host_username ? `@${space.host_username}` : String(space.host_wallet_address || "").slice(0, 6);
+      if (space.status === "live") return [host, t("music.listeningCount", { count: Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0)) })].join(" · ");
+      if (space.status === "scheduled") return [host, formatStageDate(space.scheduled_at)].filter(Boolean).join(" · ");
+      if ((sort === "listened" || !spaces.includes(space)) && space.total_listens) return [host, t("audioPost.listens", { count: space.total_listens })].join(" · ");
+      return [host, formatStageDate(space.ended_at)].filter(Boolean).join(" · ");
+    };
 
-  const stageRow = (space: RankedStage) => ({
-    id: space.id,
-    title: space.title,
-    subtitle: subtitle(space),
-    thumb: space.cover_image_url || space.host_avatar || undefined,
-  });
+    const stageRow = (space: RankedStage) => ({
+      id: space.id,
+      title: space.title,
+      subtitle: subtitle(space),
+      thumb: space.cover_image_url || space.host_avatar || undefined,
+    });
 
-  return (
-    <ChartShelf
-      icon="Mic"
-      title={t("nav.stages")}
-      count={liveSpaces.length || undefined}
-      sorts={[
-        { value: "live", label: t("music.stagesLive", { defaultValue: "Live now" }) },
-        { value: "upcoming", label: t("music.upcoming", { defaultValue: "Upcoming" }) },
-        { value: "listened", label: t("music.mostListened", { defaultValue: "Most listened" }) },
-        { value: "recent", label: t("music.recentStages", { defaultValue: "Recent" }) },
-      ]}
-      sort={sort}
-      onSort={setPicked}
-      rows={spaces.map(stageRow)}
-      search={search}
-      onSearchChange={setSearch}
-      moreRows={otherMatches.map(stageRow)}
-      searchingMore={found.isSearching}
-      loading={sort === "listened" && mostListened.isLoading}
-      emptyText={t("music.noStages", { defaultValue: "No stages here yet" })}
-      thumbs="square"
-      renderSelected={id => {
-        const space = spaces.find(item => item.id === id) || otherMatches.find(item => item.id === id);
-        if (!space) return null;
-        if (space.status === "live") return <StageCard space={space} wide onPress={() => { void openStage(space.id); }} />;
-        if (space.status === "scheduled") return <ScheduledStageCard space={space} isMine={false} onStart={() => {}} onCancel={() => {}} />;
-        return <RecordedPanel space={space} />;
-      }}
-    />
+    return { rows: spaces.map(stageRow), moreRows: otherMatches.map(stageRow) };
+  }, [spaces, otherMatches, sort, t]);
+
+  const sorts = useMemo<{ value: StagesChartSort; label: string }[]>(
+    () => [
+      { value: "live", label: t("music.stagesLive", { defaultValue: "Live now" }) },
+      { value: "upcoming", label: t("music.upcoming", { defaultValue: "Upcoming" }) },
+      { value: "listened", label: t("music.mostListened", { defaultValue: "Most listened" }) },
+      { value: "recent", label: t("music.recentStages", { defaultValue: "Recent" }) },
+    ],
+    [t],
+  );
+
+  const renderSelected = useCallback(
+    (id: string) => {
+      const space = spaces.find(item => item.id === id) || otherMatches.find(item => item.id === id);
+      if (!space) return null;
+      if (space.status === "live") return <StageCard space={space} wide onPress={() => { void openStage(space.id); }} />;
+      if (space.status === "scheduled") return <ScheduledStageCard space={space} isMine={false} onStart={noop} onCancel={noop} />;
+      return <RecordedPanel space={space} />;
+    },
+    [spaces, otherMatches, openStage],
+  );
+
+  const liveCount = liveSpaces.length || undefined;
+  const searchingMore = found.isSearching;
+  const loading = sort === "listened" && mostListened.isLoading;
+
+  // One element until something the chart shows changes, so a reaction or a
+  // speaker update in the room you are in does not rebuild the whole chart.
+  return useMemo(
+    () => (
+      <ChartShelf
+        icon="Mic"
+        title={t("nav.stages")}
+        count={liveCount}
+        sorts={sorts}
+        sort={sort}
+        onSort={setPicked}
+        rows={rows}
+        search={search}
+        onSearchChange={setSearch}
+        moreRows={moreRows}
+        searchingMore={searchingMore}
+        loading={loading}
+        emptyText={t("music.noStages", { defaultValue: "No stages here yet" })}
+        thumbs="square"
+        renderSelected={renderSelected}
+      />
+    ),
+    [t, liveCount, sorts, sort, rows, search, moreRows, searchingMore, loading, renderSelected],
   );
 };
 

@@ -36,8 +36,16 @@ export function insertReusableElement(project: ProjectSnapshot, source: DesignCl
   if (safe.layers.some(layer => !layer.fillPage && layer.offset + layer.clip.duration > duration + 1e-6)) throw new Error("Extend this page so all of the saved element's timing fits");
   const result = pasteDesignSelection(project, time, safe, makeId, { preserveProportions: options.preserveProportions ?? false });
   if (!result || result.skipped) throw new Error("This saved element does not fit the current page");
-  if (JSON.stringify(result.project).length > 2 * 1024 * 1024) {
-    let bytes = 0; for (const char of JSON.stringify(result.project)) { const value = char.codePointAt(0)!; bytes += value < 128 ? 1 : value < 2048 ? 2 : value < 65536 ? 3 : 4; }
+  // Serialise once and count UTF-8 bytes by char code (code-point iteration is slow on Hermes).
+  const json = JSON.stringify(result.project);
+  if (json.length > 2 * 1024 * 1024) {
+    let bytes = 0;
+    for (let i = 0; i < json.length; i++) {
+      const code = json.charCodeAt(i);
+      if (code < 128) bytes += 1; else if (code < 2048) bytes += 2;
+      else if (code >= 0xd800 && code < 0xdc00 && (json.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { bytes += 4; i++; }
+      else bytes += 3;
+    }
     if (bytes > 6 * 1024 * 1024) throw new Error("This design is too large to add the saved element");
   }
   return result;

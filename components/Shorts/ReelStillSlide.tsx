@@ -162,12 +162,16 @@ function ChromePill({ label, onPress }: { label: string; onPress: () => void }) 
 
 function ArticleSlide({ still, width, onOpenPost }: Props) {
   const { t } = useTranslation();
+  // Cleaned once per article: the body can be long, and the slide re-renders
+  // each time it becomes or stops being the one on screen.
+  const title = useMemo(() => readable(still.title || ""), [still.title]);
+  const text = useMemo(() => readable(still.text || ""), [still.text]);
   return (
     <View style={[StyleSheet.absoluteFill, styles.article]}>
       {still.cover ? <Image source={{ uri: still.cover }} style={{ width: width - EDGE * 2, aspectRatio: 16 / 9, borderRadius: 16, marginBottom: 20 }} contentFit="cover" /> : null}
       <Text style={styles.kicker}>{t("profile.articleShort", "Article")}</Text>
-      <Text style={styles.articleTitle}>{readable(still.title || "")}</Text>
-      <Text numberOfLines={4} style={styles.articleText}>{readable(still.text || "")}</Text>
+      <Text style={styles.articleTitle}>{title}</Text>
+      <Text numberOfLines={4} style={styles.articleText}>{text}</Text>
       <View style={{ marginTop: 20, alignSelf: "flex-start" }}>
         <ChromePill label={t("reel.readArticle", "Read article")} onPress={onOpenPost} />
       </View>

@@ -338,6 +338,9 @@ const PETALS = ["🌸", "🌹", "💐", "🌷"];
 const Petal = memo(({ index }: { index: number }) => {
   const angle = Math.PI + (Math.PI / 2) * (index / 9); // up-and-left quarter
   const reach = 110 + jitter(index + 1, 5) * 120;
+  // Worked out here, not in the style below: that runs on the UI thread every
+  // frame, and jitter() is a plain JS function it cannot call from there.
+  const spin = (jitter(index + 1, 13) - 0.5) * 360;
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withDelay(index * 45, withTiming(1, { duration: 1400 + jitter(index + 1, 11) * 800, easing: Easing.out(Easing.quad) }));
@@ -348,7 +351,7 @@ const Petal = memo(({ index }: { index: number }) => {
       { translateX: Math.cos(angle) * reach * p.value },
       { translateY: Math.sin(angle) * reach * p.value },
       { scale: 0.2 + p.value },
-      { rotate: `${(jitter(index + 1, 13) - 0.5) * 360 * p.value}deg` },
+      { rotate: `${spin * p.value}deg` },
     ],
   }));
   return (

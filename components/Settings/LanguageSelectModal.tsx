@@ -4,6 +4,7 @@ import { View, Text, TouchableOpacity, TextInput, ScrollView, DevSettings } from
 import * as Updates from "expo-updates";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { useOpenedOnce } from "../ui/WhenOpened";
 import Icon from "../ui/Icon";
 import { SUPPORTED_LANGUAGES, chooseLanguage } from "../../i18n";
 import { toastError } from "../../libs/toast";
@@ -71,6 +72,12 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
     },
     [currentLang, onClose, onSelect, t]
   );
+
+  // There are over a hundred languages, and the screens that own this sheet
+  // render often (a chat composer on every keystroke). Build nothing until
+  // it has been opened once.
+  const openedOnce = useOpenedOnce(visible);
+  if (!openedOnce) return null;
 
   return (
     <GlassModal

@@ -394,7 +394,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                     )
               }
             />
-            <MomentAvatarOutline peek={moment} radius={PROFILE_AVATAR_RADIUS} />
+            <MomentAvatarOutline peek={live ? null : moment} radius={PROFILE_AVATAR_RADIUS} orbit={{ size: PROFILE_AVATAR_SIZE }} />
             </View>
             <TouchableOpacity
               onPress={startChangeAvatar}

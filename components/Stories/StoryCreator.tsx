@@ -358,7 +358,8 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
   const [makerOpen, setMakerOpen] = useState(false);
   const [draft, setDraft] = useState<MakerDraft>(emptyDraft);
   const activeFilter = makerOpen ? draft : madeFilter;
-  const filterMatrix = activeFilter ? madeFilterMatrix(activeFilter.look) : null;
+  const activeLook = activeFilter?.look;
+  const filterMatrix = useMemo(() => madeFilterMatrix(activeLook), [activeLook]);
   const canFilter = !!compose && !!PhotoPreview && !!FilterLayer && (picked.kind === "photo" || !picked.details);
   React.useEffect(() => {
     if (!customAudience) return;
@@ -507,7 +508,9 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
   const hiddenCount = layers.filter((l) => l.hidden && l.text.trim()).length;
   const { theme, isLight } = useAppTheme();
   const shareColors = isLight ? undefined : SHARE_COLORS[theme];
-  const preview = picked.kind === "video" ? (
+  // Kept between renders: dragging a text layer or typing re-renders this editor
+  // on every move, and the video, the photos and the drawn look do not change then.
+  const preview = useMemo(() => picked.kind === "video" ? (
     <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={picked.details && !postFill ? "cover" : fit} nativeControls={false} surfaceType={picked.details ? "textureView" : undefined} />
   ) : (
     <>
@@ -517,7 +520,7 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
         <PhotoPreview uri={picked.uri} width={editorW} height={editorH} look={look} backdrop={backdrop} filterMatrix={canFilter ? filterMatrix : null} />
       ) : null}
     </>
-  );
+  ), [picked.kind, picked.uri, picked.details, player, postFill, fit, look, backdrop, canFilter, filterMatrix, editorW, editorH]);
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 10 }}>

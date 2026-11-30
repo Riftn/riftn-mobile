@@ -125,7 +125,9 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   // Pinned posts sit at the top of All, newest pin first, like a pinned post
   // anywhere else. A sorted or filtered view is a search, so they stay out.
   const { data: pins } = useProfilePins(address);
-  const pinnedPosts = isDefaultView ? (pins || []) : [];
+  // Memoised with the header below: a new header element re-renders the whole
+  // profile header and the list under it.
+  const pinnedPosts = useMemo(() => (isDefaultView ? (pins || []) : []), [isDefaultView, pins]);
   const navigation = useNavigation<any>();
   // A post opened here continues into the rest of this list on its page.
   const feedSource = useProvidedProfileFeed(address ? {
@@ -248,7 +250,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
 
   // Pinned posts lead the grid as their own row of tiles, wearing a Pinned chip.
   // In the list they lead as full cards under a small Pinned line.
-  const header = pinnedPosts.length && isList ? (
+  const header = useMemo(() => pinnedPosts.length && isList ? (
     <>
       {listHeader}
       {pinnedPosts.map((item) => (
@@ -277,7 +279,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         ))}
       </View>
     </>
-  ) : listHeader;
+  ) : listHeader, [pinnedPosts, isList, listHeader, t, onBeforeNavigate, openTile, isOwnProfile, holdTile]);
 
   // Reposts join the All tab the way they do on web (Requests df517431): the
   // latest 50, each placed by when it was reposted, wearing a Repost chip.
@@ -398,6 +400,24 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
     [onBeforeNavigate, t],
   );
 
+  // Held between renders: the list folds these into its header, and a new
+  // element there rebuilt that header on every render of this tab (a tile
+  // held, a drag saving, any change to the signed-in account).
+  const loadingComponent = useMemo(
+    () => (isList ? <View className="px-2"><FeedCardSkeleton count={3} /></View> : <GridSkeleton />),
+    [isList],
+  );
+  const emptyComponent = useMemo(
+    () => (
+      <ProfileEmptyState
+        kind="home"
+        title={t("profile.noPostsYet")}
+        subtitle={t("profile.noPostsYetSub")}
+      />
+    ),
+    [t],
+  );
+
   return (
     <GridDragHost enabled={canArrange && !saving} getCount={getCount} onDrop={dropTile} onHoldChange={setHolding}>
       <InfiniteFeed
@@ -422,16 +442,10 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         gridItemType={isList ? undefined : gridItemTypeOf}
         enableBackToTop={false}
         headerComponent={header}
-        loadingComponent={isList ? <View className="px-2"><FeedCardSkeleton count={3} /></View> : <GridSkeleton />}
+        loadingComponent={loadingComponent}
         onScroll={onScroll}
         scrollEnabled={scrollEnabled && !holding}
-        emptyComponent={(
-          <ProfileEmptyState
-            kind="home"
-            title={t("profile.noPostsYet")}
-            subtitle={t("profile.noPostsYetSub")}
-          />
-        )}
+        emptyComponent={emptyComponent}
         renderItem={isList ? renderListItem : renderItem}
       />
       {heldHost}
@@ -439,4 +453,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   );
 };
 
-export default FeedRoute;
+// Memoised: the tabs component re-renders while you scroll (its tab bar pins
+// and unpins) and when it builds other tabs in the background. None of that
+// changes this tab's props, so it should not rebuild this tab and its list.
+export default React.memo(FeedRoute);

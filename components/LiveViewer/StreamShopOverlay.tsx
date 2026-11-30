@@ -53,6 +53,7 @@ import { writeContractAA } from "../../libs/aa.write";
 import { DHB_ADDRESSESS, ChainId } from "../../config/constants";
 import { useUser } from "../../context/AuthContext";
 import { storefrontSheet } from "../common/StorefrontGate";
+import WhenOpened from "../ui/WhenOpened";
 
 /** Below this, say how many are left — urgency is only fair when it's true. */
 const LOW_STOCK_THRESHOLD = 10;
@@ -436,7 +437,9 @@ interface Props {
   tokenId: string | number | null | undefined;
 }
 
-export default function StreamShopOverlay({ tokenId }: Props) {
+// Memoised: the player re-renders on every chat line and this only takes the
+// stream's id, so it has no reason to go round with it.
+const StreamShopOverlay = memo(function StreamShopOverlay({ tokenId }: Props) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { sellable, pinned } = useStreamProducts(tokenId);
@@ -474,6 +477,8 @@ export default function StreamShopOverlay({ tokenId }: Props) {
           </View>
           <TouchableOpacity
             onPress={() => setCheckoutFor(activePinned)}
+            // About 32pt tall. Up and down only: the dismiss X sits 6pt to the right.
+            hitSlop={{ top: 6, bottom: 6 }}
             className="bg-white rounded-xl px-3.5 py-2"
           >
             <Text className="text-[#09090B] text-xs font-semibold">{t("commandCentre.buy")}</Text>
@@ -490,6 +495,7 @@ export default function StreamShopOverlay({ tokenId }: Props) {
         <View className="flex-row justify-end mx-3 mb-2">
           <TouchableOpacity
             onPress={() => setListOpen(true)}
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             className="flex-row items-center rounded-xl dark-surface bg-black/70 border border-white/15 px-3 py-2"
           >
             <ShoppingBag size={14} color="#ffffff" />
@@ -499,25 +505,37 @@ export default function StreamShopOverlay({ tokenId }: Props) {
         </View>
       )}
 
-      <ProductSheet
-        products={sellable}
-        visible={listOpen}
-        onClose={() => setListOpen(false)}
-        onSelect={(p) => {
-          setListOpen(false);
-          setCheckoutFor(p);
-        }}
-      />
+      {/* Neither sheet is built until it is first opened: the checkout sets up
+          the wallet contract, drafts and a keyboard listener as it mounts. */}
+      <WhenOpened open={listOpen}>
+        {() => (
+          <ProductSheet
+            products={sellable}
+            visible={listOpen}
+            onClose={() => setListOpen(false)}
+            onSelect={(p) => {
+              setListOpen(false);
+              setCheckoutFor(p);
+            }}
+          />
+        )}
+      </WhenOpened>
 
-      <CheckoutSheet
-        tokenId={tokenId}
-        listing={checkoutFor?.store_listings ?? null}
-        visible={!!checkoutFor}
-        onClose={() => setCheckoutFor(null)}
-      />
+      <WhenOpened open={!!checkoutFor}>
+        {() => (
+          <CheckoutSheet
+            tokenId={tokenId}
+            listing={checkoutFor?.store_listings ?? null}
+            visible={!!checkoutFor}
+            onClose={() => setCheckoutFor(null)}
+          />
+        )}
+      </WhenOpened>
     </View>
   );
-}
+});
+
+export default StreamShopOverlay;
 
 /** Checkout for a stream or post shop item. The App Store build finishes on the web. */
 export const CheckoutSheet = storefrontSheet(CheckoutSheetInner, (p) => ({ visible: p.visible, onClose: p.onClose, path: p.tokenId != null ? `/app/post/${p.tokenId}` : "/stores" }));

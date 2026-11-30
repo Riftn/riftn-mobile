@@ -147,6 +147,8 @@ export function searchSettings(query: string, t: TFunction, limit = 8): Settings
   const trimmed = query.trim().toLowerCase();
   if (!trimmed) return [];
   const terms = trimmed.split(/\s+/).filter(Boolean);
+  // Built once per search, not once per label of every row.
+  const wordStart = new RegExp(`\\b${escapeRegExp(trimmed)}`);
 
   const scored: { hit: SettingsSearchHit; score: number; order: number }[] = [];
 
@@ -163,7 +165,7 @@ export function searchSettings(query: string, t: TFunction, limit = 8): Settings
     for (const label of labels) {
       if (label === trimmed) score = Math.min(score, 0);
       else if (label.startsWith(trimmed)) score = Math.min(score, 1);
-      else if (new RegExp(`\\b${escapeRegExp(trimmed)}`).test(label)) score = Math.min(score, 2);
+      else if (wordStart.test(label)) score = Math.min(score, 2);
       else if (label.includes(trimmed)) score = Math.min(score, 3);
     }
 

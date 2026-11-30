@@ -7,6 +7,7 @@ import { toastError } from '../../libs/toast';
 import { useUser } from '../../context/AuthContext';
 import { listCustomVoices, type CustomVoice } from '../../services/voiceClone.service';
 import { VoiceCloneSheet } from './VoiceCloneSheet';
+import WhenOpened from '../ui/WhenOpened';
 import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
 
 interface Props { value?: CreatorAudioSettings; onChange: (value: CreatorAudioSettings | undefined) => void; text: string; disabled: boolean; scopeKey?: string }
@@ -55,13 +56,15 @@ export function CreatorAudioControls({ value, onChange, text, disabled, scopeKey
         {/* Voice cloning is paid and not in the App Store build (config/storefront). */}
         {!!owner && DIGITAL_PURCHASES_ENABLED && chip(`+ ${t('editor.voiceClone.pickerLabel')}`, () => setCloneOpen(true))}
       </ScrollView>}
-      <VoiceCloneSheet visible={cloneOpen} wallet={owner} onClose={() => setCloneOpen(false)} onCloned={(voiceId) => {
+      {/* Not built until first opened: closed, it still set up a native audio
+          recorder and a token contract each time an audio task was picked. */}
+      <WhenOpened open={cloneOpen}>{() => <VoiceCloneSheet visible={cloneOpen} wallet={owner} onClose={() => setCloneOpen(false)} onCloned={(voiceId) => {
         const original = active.current;
         void loadMine().then(voices => {
           const id = voiceId || voices[0]?.elevenlabs_voice_id;
           if (id && original.value && active.current.value === original.value) onChange({ ...original.value, voiceId: id });
         });
-      }} />
+      }} />}</WhenOpened>
       {value.task === 'speech' && <View className="gap-1">
         <Text className="text-xs text-theme-neutrals-400">{t('creator.audioExportFormat')}</Text>
         <View className="flex-row gap-2">

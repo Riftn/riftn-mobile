@@ -71,7 +71,7 @@ function SupportVideo({ ad, wallet, onMessage }: { ad: SupportAd; wallet: string
   </View>;
 }
 
-export default function CreatorSupportAd({ postId, wallet }: { postId: number; wallet: string }) {
+function CreatorSupportAd({ postId, wallet }: { postId: number; wallet: string }) {
   const { t } = useTranslation();
   const [ad, setAd] = useState<SupportAd | null>(null);
   const [message, setMessage] = useState('');
@@ -100,3 +100,7 @@ export default function CreatorSupportAd({ postId, wallet }: { postId: number; w
     {message ? <Text accessibilityRole="alert" style={{ color: '#fff', fontSize: 13 }}>{message}</Text> : null}
   </View>;
 }
+
+// The tip sheet re-renders on every key typed into the amount or message;
+// nothing here depends on that, so the ad (and its video) sits those out.
+export default React.memo(CreatorSupportAd);

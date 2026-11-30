@@ -22,26 +22,65 @@ export const SUPABASE_UID_KEY = 'auth_supabase_uid';
 /** Set only while a team member is helping run someone else's account (libs/team-session). */
 export const TEAM_SESSION_KEY = 'dehub_team_session';
 
+// The access token and its expiry are read before every signed request and
+// before every sign-in-gated tap (like, follow, comment). Each read was a
+// keychain round trip, two in a row per request, queued natively behind every
+// other request's pair. Both are kept in memory after the first read.
+//
+// Anything that writes these two keys without going through the setters below
+// (the account switcher restores a whole session at once) must call
+// forgetAuthTokenCopy() afterwards, or the previous account's token is sent.
+let tokenCopy: { value: string | null } | null = null;
+let expiresAtCopy: { value: number | null } | null = null;
+// Bumped on every write and forget, so a read that was already on its way to
+// the keychain cannot put an older value back.
+let copyEpoch = 0;
+
+/** Drop the in-memory token and expiry; the next read goes to the keychain. */
+export function forgetAuthTokenCopy(): void {
+  tokenCopy = null;
+  expiresAtCopy = null;
+  copyEpoch += 1;
+}
+
 /**
  * Gets the authentication token from SecureStore
  */
 export async function getAuthToken(): Promise<string | null> {
-  return SecureStore.getItemAsync(AUTH_TOKEN_KEY);
+  if (tokenCopy) return tokenCopy.value;
+  const epoch = copyEpoch;
+  const value = await SecureStore.getItemAsync(AUTH_TOKEN_KEY);
+  if (epoch === copyEpoch) tokenCopy = { value };
+  return value;
 }
 
 /**
  * Sets the authentication token in SecureStore
  */
 export async function setAuthToken(token: string): Promise<void> {
-  return SecureStore.setItemAsync(AUTH_TOKEN_KEY, token);
+  copyEpoch += 1;
+  tokenCopy = { value: token };
+  try {
+    await SecureStore.setItemAsync(AUTH_TOKEN_KEY, token);
+  } catch (error) {
+    forgetAuthTokenCopy();
+    throw error;
+  }
 }
 
 /**
  * Removes the authentication token from SecureStore
  */
 export async function removeAuthToken(): Promise<void> {
-  await SecureStore.deleteItemAsync('auth_verified_profile_v1');
-  return SecureStore.deleteItemAsync(AUTH_TOKEN_KEY);
+  copyEpoch += 1;
+  tokenCopy = { value: null };
+  try {
+    await SecureStore.deleteItemAsync('auth_verified_profile_v1');
+    await SecureStore.deleteItemAsync(AUTH_TOKEN_KEY);
+  } catch (error) {
+    forgetAuthTokenCopy();
+    throw error;
+  }
 }
 
 /**
@@ -69,22 +108,42 @@ export async function removeRefreshToken(): Promise<void> {
  * Gets the token expiration timestamp (epoch ms) from SecureStore
  */
 export async function getTokenExpiresAt(): Promise<number | null> {
-  const value = await SecureStore.getItemAsync(TOKEN_EXPIRES_AT_KEY);
-  return value ? Number(value) : null;
+  if (expiresAtCopy) return expiresAtCopy.value;
+  const epoch = copyEpoch;
+  const stored = await SecureStore.getItemAsync(TOKEN_EXPIRES_AT_KEY);
+  const value = stored ? Number(stored) : null;
+  if (epoch === copyEpoch) expiresAtCopy = { value };
+  return value;
 }
 
 /**
  * Sets the token expiration timestamp (epoch ms) in SecureStore
  */
 export async function setTokenExpiresAt(expiresAt: number): Promise<void> {
-  return SecureStore.setItemAsync(TOKEN_EXPIRES_AT_KEY, String(expiresAt));
+  const stored = String(expiresAt);
+  copyEpoch += 1;
+  // What a read of the stored string gives back.
+  expiresAtCopy = { value: stored ? Number(stored) : null };
+  try {
+    await SecureStore.setItemAsync(TOKEN_EXPIRES_AT_KEY, stored);
+  } catch (error) {
+    forgetAuthTokenCopy();
+    throw error;
+  }
 }
 
 /**
  * Removes the token expiration timestamp from SecureStore
  */
 export async function removeTokenExpiresAt(): Promise<void> {
-  return SecureStore.deleteItemAsync(TOKEN_EXPIRES_AT_KEY);
+  copyEpoch += 1;
+  expiresAtCopy = { value: null };
+  try {
+    await SecureStore.deleteItemAsync(TOKEN_EXPIRES_AT_KEY);
+  } catch (error) {
+    forgetAuthTokenCopy();
+    throw error;
+  }
 }
 
 export async function getStoredSupabaseUserId(): Promise<string | null> {

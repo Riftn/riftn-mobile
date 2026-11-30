@@ -42,17 +42,25 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     };
   }, []);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // Read when the swipe ends. The navigators hand this boundary new `onBack`
+  // and `isFocused` functions on every render of every mounted screen (each
+  // navigation), and with them as dependencies the pan below was rebuilt and
+  // pushed to its native handler each time, for nothing a swipe would notice.
+  const onBackRef = useRef(onBack);
+  onBackRef.current = onBack;
+  const isFocusedRef = useRef(isFocused);
+  isFocusedRef.current = isFocused;
   const back = useCallback(() => {
-    if (locked.current || isFocused?.() === false) return;
+    if (locked.current || isFocusedRef.current?.() === false) return;
     const entries = Array.from(actions.current.values());
     const local = entries[entries.length - 1];
-    const action = local ?? onBack;
+    const action = local ?? onBackRef.current;
     if (!action) return;
     locked.current = true;
     Keyboard.dismiss();
     timer.current = setTimeout(() => { locked.current = false; }, 600);
     action();
-  }, [onBack, isFocused]);
+  }, []);
   const direction = I18nManager.isRTL ? -1 : 1;
   const screenWidth = Dimensions.get('window').width;
   const active = enabled && edgeOwners === 0 && (hasAction || !!onBack) && (Platform.OS !== 'ios' || allowIOS);

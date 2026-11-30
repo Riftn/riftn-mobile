@@ -40,6 +40,10 @@ import {
 import type { StreamProduct } from "../../hooks/useStreamShopping";
 import { useMyListings } from "../../hooks/useStores";
 
+// The sheet's small pill buttons are about 25pt tall. No slop to the right:
+// each has another control beside it there.
+const ROW_BUTTON_SLOP = { top: 10, bottom: 10, left: 8 } as const;
+
 const Thumb = memo(function Thumb({ uri, size }: { uri?: string; size: number }) {
   return (
     <View
@@ -106,6 +110,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
         <TouchableOpacity
           onPress={() => (isPinned ? unpin.mutate() : pin.mutate(product.listing_id))}
           disabled={soldOut || pin.isPending || unpin.isPending}
+          hitSlop={ROW_BUTTON_SLOP}
           className={`flex-row items-center px-2.5 py-1.5 rounded-lg ${
             isPinned ? "bg-white" : "bg-white/10"
           } ${soldOut ? "opacity-40" : ""}`}
@@ -137,6 +142,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
       <TouchableOpacity
         onPress={() => setOpen(true)}
         activeOpacity={0.85}
+        hitSlop={8}
         className="flex-row items-center rounded-xl bg-zinc-900/60 px-3 py-2"
       >
         <ShoppingBag size={14} color="#ffffff" />
@@ -155,6 +161,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
               <View className="flex-row items-center">
                 <TouchableOpacity
                   onPress={() => setAdding((v) => !v)}
+                  hitSlop={ROW_BUTTON_SLOP}
                   className="bg-white/10 rounded-lg px-3 py-1.5 mr-3"
                 >
                   <Text className="text-white text-xs font-semibold">
@@ -193,6 +200,7 @@ export default function ProducerShopButton({ tokenId, visible = true }: Props) {
                       <TouchableOpacity
                         onPress={() => attach.mutate({ listingId: listing.id })}
                         disabled={attach.isPending}
+                        hitSlop={ROW_BUTTON_SLOP}
                         className="bg-white rounded-lg px-3 py-1.5"
                       >
                         <Text className="text-[#09090B] text-[11px] font-semibold">{t("live.shopAdd")}</Text>

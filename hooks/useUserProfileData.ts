@@ -426,6 +426,9 @@ export const useUserProfileData = (
     };
   }, [data]);
 
+  // Keyed on the viewer's address, not the whole user object, which is replaced
+  // on every balance or profile patch and would rebuild the stats row each time.
+  const viewerAddress = authUser?.walletAddress || authUser?.address;
   const stats = useMemo(() => {
     if (!data) return [] as { label: string; value: number; key: string }[];
     const socialStats = [
@@ -441,7 +444,6 @@ export const useUserProfileData = (
         value: resolveCount(data.followings, (data as any).following_count),
       },
     ];
-    const viewerAddress = authUser?.walletAddress || authUser?.address;
     const viewingSelf = !!viewerAddress && viewerAddress.toLowerCase() === data.address?.toLowerCase();
     if (data.hideBadgeAndBalance && !viewingSelf) return socialStats;
     // No tipping in the iPhone app (App Store 3.1.1), so no tip totals either.
@@ -459,7 +461,7 @@ export const useUserProfileData = (
         value: (data as any).sentTips || 0,
       },
     ];
-  }, [data, authUser, _copy]);
+  }, [data, viewerAddress, _copy]);
 
   const handleFollow = useCallback(() => {
     if (followInFlight.current || isFollowing || isFollowRequestPending || !profileData) return;
@@ -687,7 +689,7 @@ export const useUserProfileData = (
       requireAuth,
       profileData,
       data,
-      authUser,
+      authUser?.address,
       conversations,
       navigation,
       _copy,

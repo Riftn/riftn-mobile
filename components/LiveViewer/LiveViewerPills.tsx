@@ -10,7 +10,7 @@
  * opacity and the word, never by a hue.
  */
 import { LiveDot } from "../common/LiveDot";
-import React, { memo, useEffect, useState } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Avatar from "../common/Avatar";
@@ -266,4 +266,19 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(LiveViewerPills);
+const MemoPills = memo(LiveViewerPills);
+
+/**
+ * The player re-renders on every chat line and like, and hands `onOpenAudience`
+ * a new function each time, which redrew the strip (faces and all) with it.
+ * The strip gets one function that never changes and calls whichever is newest.
+ */
+const LiveViewerPillsShell: React.FC<Props> = (props) => {
+  const { onOpenAudience } = props;
+  const latest = useRef(onOpenAudience);
+  latest.current = onOpenAudience;
+  const openAudience = useCallback(() => latest.current?.(), []);
+  return <MemoPills {...props} onOpenAudience={onOpenAudience ? openAudience : undefined} />;
+};
+
+export default LiveViewerPillsShell;

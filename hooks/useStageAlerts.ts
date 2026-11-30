@@ -39,7 +39,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { AppState } from "react-native";
 import { supabase } from "../services/supabase";
-import { useAuth } from "../context/AuthContext";
+import { useUser } from "../context/AuthContext";
 import { emitStageDeepLink, type StageDeepLink } from "../libs/deeplink.events";
 import { toastInfo, toastSuccess } from "../libs/toast";
 import { stageLiveSentence, stageReminderSentence } from "../libs/stage-notifications";
@@ -71,7 +71,7 @@ const SWEEP_MS = 60_000;
 
 export function useStageAlerts() {
   const { t: _copy } = _useCopy();
-  const { user } = useAuth();
+  const user = useUser();
   const walletAddress = (user?.walletAddress || user?.address || "").toLowerCase();
 
   /**

@@ -209,17 +209,24 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   const openMenu = useCallback((nft: VideoItem) => setHeld(nft), []);
   const heldMenu = useMemo(() => ({ onDone: () => setHeld(null) }), []);
 
+  // Only the cinematic cards read visibility. The compact rows and tiles must
+  // not make renderItem depend on it, or every viewability tick while
+  // scrolling hands the list a new renderItem and re-renders every cell.
+  const feedCards = cinematic && !grid;
+  const cardVisible = feedCards ? isItemVisible : undefined;
+  const cardAutoplayActive = feedCards ? isItemAutoplayActive : undefined;
+
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<VideoItem>) => {
-      if (cinematic && !grid) {
+      if (cardVisible && cardAutoplayActive) {
         const key = keyExtractor(item, index);
         return (
           <View className="px-2">
             <FeedCard
               item={item as unknown as UnifiedFeedItem}
               cinematic
-              isVisible={isItemVisible(key)}
-              isAutoplayActive={isItemAutoplayActive(key)}
+              isVisible={cardVisible(key)}
+              isAutoplayActive={cardAutoplayActive(key)}
               onBeforeNavigate={onBeforeNavigate}
             />
           </View>
@@ -238,7 +245,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
         />
       );
     },
-    [cinematic, grid, tallGrid, tallColumns, openMenu, keyExtractor, isItemVisible, isItemAutoplayActive, resolvedEnablePreview, showCreator, onBeforeNavigate]
+    [grid, tallGrid, tallColumns, openMenu, keyExtractor, cardVisible, cardAutoplayActive, resolvedEnablePreview, showCreator, onBeforeNavigate]
   );
 
   const ListFooter = useMemo(() => {
@@ -257,13 +264,24 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
     () => (ListHeaderComponent ? <>{ListHeaderComponent}<View style={{ height: topGap }} /></> : undefined),
     [ListHeaderComponent, topGap],
   );
+  // Stable style objects: a new columnWrapperStyle makes FlatList rebuild its
+  // row renderer, which re-renders every cell on each render of this list.
+  const columnWrapperStyle = useMemo(
+    () => (tallGrid ? { paddingHorizontal: tallColumns === 3 ? 2 : 4 } : undefined),
+    [tallGrid, tallColumns],
+  );
+  const hasHeader = !!ListHeaderComponent;
+  const contentContainerStyle = useMemo(
+    () => ({ paddingTop: hasHeader ? 0 : topGap, paddingBottom: bottomPadding }),
+    [hasHeader, topGap, bottomPadding],
+  );
 
   return (
     <View className="flex-1">
       <PaneAnimatedFlatList
         key={tallGrid ? `tall-${tallColumns}` : grid ? "grid" : "list"}
         numColumns={tallGrid ? tallColumns : grid ? 3 : 1}
-        columnWrapperStyle={tallGrid ? { paddingHorizontal: tallColumns === 3 ? 2 : 4 } : undefined}
+        columnWrapperStyle={columnWrapperStyle}
         ref={listRef}
       className="flex-1 bg-theme-background"
       data={items}
@@ -271,7 +289,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       renderItem={renderItem}
       viewabilityConfig={viewabilityConfig}
       onViewableItemsChanged={onViewableItemsChanged}
-      extraData={cinematic ? visibilityExtraData : undefined}
+      extraData={feedCards ? visibilityExtraData : undefined}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       onScroll={onScroll}
@@ -288,10 +306,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
           tintColor="#fff"
         />
       }
-      contentContainerStyle={{
-        paddingTop: ListHeaderComponent ? 0 : topGap,
-        paddingBottom: bottomPadding,
-      }}
+      contentContainerStyle={contentContainerStyle}
       ListEmptyComponent={
         !loading ? (
           <ProfileEmptyState

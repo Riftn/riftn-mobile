@@ -54,7 +54,7 @@ import ChartShelf, { type ChartShelfRow } from "./ChartShelf";
 import { useChartSearch } from "../../hooks/useChartSearch";
 import RadioStage from "./RadioStage";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
-import { useAuth } from "../../context/AuthContext";
+import { useUser } from "../../context/AuthContext";
 import { getNFTs, type GetNFTsResult } from "../../services/nft.service";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { MUSIC_SEARCH_SIZE, searchRadio } from "../../libs/music-search";
@@ -90,6 +90,9 @@ const SUB_TABS: { value: MusicSubTab; label: string; icon: IconName }[] = [
 /** Shelves rendered under All, in web's order. */
 type Shelf = "videos" | "radio" | "audio" | "stages";
 const ALL_SHELVES: Shelf[] = ["audio", "videos", "radio", "stages"];
+
+/** The list keys of the shelves whose picked post plays in place (see renderShelf). */
+const PLAYING_SHELF_KEYS: ReadonlySet<string> = new Set(["shelf-audio", "shelf-videos"]);
 
 const CAROUSEL_PAGE_SIZE = 12;
 // How many matches a chart search pulls from its whole zone.
@@ -155,13 +158,24 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   const [visibleIds, setVisibleIds] = useState<ReadonlySet<string>>(() => new Set());
   const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 10, minimumViewTime: 150 }).current;
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ key: string }> }) => {
-    setVisibleIds(new Set(viewableItems.map(item => item.key)));
+    // Only the two chart shelves read this, to play their picked post while it
+    // is on screen. Everything else is left out and an unchanged answer keeps
+    // the same set, so a row scrolling past on Videos or Radio no longer
+    // re-renders the whole page and every row on it.
+    setVisibleIds(previous => {
+      const next = new Set<string>();
+      for (const item of viewableItems) if (PLAYING_SHELF_KEYS.has(item.key)) next.add(item.key);
+      if (next.size !== previous.size) return next;
+      for (const key of next) if (!previous.has(key)) return next;
+      return previous;
+    });
   }).current;
   const [genre, setGenre] = useState<RadioGenreId>("top");
   const [search, setSearch] = useSurfaceDraft("components/Music/MusicFeed.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial();
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { user } = useAuth();
+  // Just the account: the full auth context changes for much more than that.
+  const user = useUser();
   const address = user?.walletAddress || user?.address || undefined;
 
   const isSearchingRadio = debouncedSearch.trim().length > 0;

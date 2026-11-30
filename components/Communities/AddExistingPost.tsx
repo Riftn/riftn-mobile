@@ -18,7 +18,9 @@ export default function AddExistingPost({communityId,wallet}:{communityId:string
     try {
       await addCommunityPost(communityId,wallet,input);
       setInput('');
-      await qc.invalidateQueries({queryKey:['infinite-feed','community-feed',communityId]});
+      // The post is in once the call above returns: say so now and let the
+      // feed reload behind it, instead of holding the spinner for the reload.
+      void qc.invalidateQueries({queryKey:['infinite-feed','community-feed',communityId]});
       toastSuccess(t('communities.existingPost.added'));
     } catch(error) {
       const key=error instanceof Error && ['invalidLink','unavailable','signIn'].includes(error.message)?error.message:'failed';

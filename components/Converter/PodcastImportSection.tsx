@@ -8,7 +8,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * audio post through the same quota/link-scan/mint pipeline every other
  * import uses.
  */
-import React, { useCallback, useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TextInput, Pressable, ActivityIndicator, ScrollView } from 'react-native';
 import SmartImage from '../common/SmartImage';
@@ -47,11 +47,14 @@ const Checkbox: React.FC<{ checked: boolean }> = ({ checked }) => (
   </View>
 );
 
-const EpisodeRow: React.FC<{
+// Memoised, and handed the one shared toggle rather than a closure per row: a
+// feed can list hundreds of episodes, and ticking one (or typing in the URL
+// box) used to redraw them all, each formatting its date again.
+const EpisodeRow = memo(function EpisodeRow({ episode, checked, onToggle }: {
   episode: PodcastEpisode;
   checked: boolean;
-  onToggle: () => void;
-}> = ({ episode, checked, onToggle }) => {
+  onToggle: (guid: string) => void;
+}) {
   const { t } = useTranslation();
   const meta = [
     episode.publishedAt ? new Date(episode.publishedAt).toLocaleDateString() : null,
@@ -61,7 +64,7 @@ const EpisodeRow: React.FC<{
     .join(' · ');
   return (
     <Pressable
-      onPress={() => !episode.alreadyImported && onToggle()}
+      onPress={() => !episode.alreadyImported && onToggle(episode.guid)}
       disabled={episode.alreadyImported}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: checked || episode.alreadyImported, disabled: episode.alreadyImported }}
@@ -90,7 +93,7 @@ const EpisodeRow: React.FC<{
       )}
     </Pressable>
   );
-};
+});
 
 const PodcastImportSection: React.FC = () => {
   const { t } = useTranslation();
@@ -253,7 +256,7 @@ const PodcastImportSection: React.FC = () => {
                       key={ep.guid}
                       episode={ep}
                       checked={selected.has(ep.guid)}
-                      onToggle={() => toggleEpisode(ep.guid)}
+                      onToggle={toggleEpisode}
                     />
                   ))}
                 </View>

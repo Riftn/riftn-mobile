@@ -20,6 +20,8 @@
  * @module libs/draft-cache
  */
 
+import { AppState } from "react-native";
+
 import { storage } from "./storage";
 
 const STORAGE_KEY = "dehub-drafts-v1";
@@ -30,6 +32,14 @@ const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const MAX_ENTRIES = 300;
 /** Combined character budget. Entries are evicted whole, never truncated. */
 const MAX_CHARS = 1_000_000;
+/**
+ * Up to this many characters the whole store is rewritten on every change, so
+ * a message draft is on disk the moment it is typed. Past it (an open editor
+ * project is hundreds of KB) a rewrite per keystroke or per drag frame costs
+ * real frames, so those writes are gathered and land shortly after.
+ */
+const SYNC_WRITE_CHARS = 32_000;
+const GATHERED_WRITE_MS = 250;
 
 interface DraftEntry {
   /** The text itself. */
@@ -90,20 +100,21 @@ function load(): DraftStore {
   return store;
 }
 
-function persist(): void {
+let pendingWrite: ReturnType<typeof setTimeout> | null = null;
+let watchingAppState = false;
+
+function writeNow(): void {
+  if (pendingWrite) {
+    clearTimeout(pendingWrite);
+    pendingWrite = null;
+  }
   if (!store) return;
   try {
-    const snapshot = store;
-    const kept: DraftStore = {};
-    let chars = 0;
-    for (const key of Object.keys(snapshot).sort((a, b) => snapshot[b].u - snapshot[a].u)) {
-      if (Object.keys(kept).length >= MAX_ENTRIES) break;
-      if (chars && chars + snapshot[key].t.length > MAX_CHARS) continue;
-      kept[key] = snapshot[key];
-      chars += snapshot[key].t.length;
+    let empty = true;
+    for (const key in store) {
+      if (Object.prototype.hasOwnProperty.call(store, key)) { empty = false; break; }
     }
-    store = kept;
-    if (Object.keys(store).length === 0) {
+    if (empty) {
       storage.delete(STORAGE_KEY);
       return;
     }
@@ -111,6 +122,41 @@ function persist(): void {
   } catch {
     // MMKV is synchronous and local; a failure here is not worth breaking a
     // keystroke over. The in-memory mirror still holds the draft.
+  }
+}
+
+function persist(): void {
+  if (!store) return;
+  let chars = 0;
+  try {
+    const snapshot = store;
+    const kept: DraftStore = {};
+    // Counted here: this runs on every keystroke, and listing the keys again
+    // on each pass made it quadratic in the number of drafts.
+    let count = 0;
+    for (const key of Object.keys(snapshot).sort((a, b) => snapshot[b].u - snapshot[a].u)) {
+      if (count >= MAX_ENTRIES) break;
+      if (chars && chars + snapshot[key].t.length > MAX_CHARS) continue;
+      kept[key] = snapshot[key];
+      chars += snapshot[key].t.length;
+      count += 1;
+    }
+    store = kept;
+  } catch {
+    // Nothing trimmed; write what is held.
+  }
+  if (chars <= SYNC_WRITE_CHARS) {
+    writeNow();
+    return;
+  }
+  if (pendingWrite) return;
+  pendingWrite = setTimeout(writeNow, GATHERED_WRITE_MS);
+  if (!watchingAppState) {
+    watchingAppState = true;
+    // Leaving the app is the last moment a gathered write can still land.
+    AppState.addEventListener("change", (state) => {
+      if (state !== "active") flushDrafts();
+    });
   }
 }
 
@@ -181,10 +227,14 @@ export function dmDraftKey(
 
 /** Test seam — drops the in-memory mirror so the next read re-parses storage. */
 export function __resetDraftCacheForTests(): void {
+  if (pendingWrite) clearTimeout(pendingWrite);
+  pendingWrite = null;
   store = null;
   lastStamp = 0;
   listeners.clear();
 }
 
-/** MMKV writes are synchronous; retained for parity with browser lifecycle hooks. */
-export function flushDrafts(): void {}
+/** Lands a gathered write now: on unmount, on leaving the app, after a clear. */
+export function flushDrafts(): void {
+  if (pendingWrite) writeNow();
+}

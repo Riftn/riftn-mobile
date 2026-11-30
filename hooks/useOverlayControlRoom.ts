@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useWebSocket } from "../context/WebSocketContext";
+import { useWebSocketApi } from "../context/WebSocketContext";
 import { roomUser, type LiveRoomEvent } from "../components/LiveOverlay/overlayEvents";
 import { parseRuleFired, type RuleFired } from "../libs/live-overlay/rules";
 import { parsePoll, type LivePoll } from "../libs/live-overlay/polls";
@@ -26,7 +26,9 @@ export function useOverlayControlRoom(
   /** The creator's subathon started, moved or stopped. */
   onSubathon?: (update: SubathonUpdate) => void,
 ) {
-  const { emit, on } = useWebSocket();
+  // The api half only: it never changes, so a connect or disconnect does not
+  // re-render Live Studio through this hook.
+  const { emit, on } = useWebSocketApi();
   const handler = useRef(onTest);
   handler.current = onTest;
   const ruleHandler = useRef(onRule);

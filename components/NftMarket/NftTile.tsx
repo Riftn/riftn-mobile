@@ -15,6 +15,29 @@ import { CHAIN_LABEL } from "../../services/nft-market.service";
 import { getNFT } from "../../services/nft.service";
 import { fractionImageFor } from "../../libs/fractionThumb";
 
+const PRICE_WHOLE: Intl.NumberFormatOptions = { maximumFractionDigits: 0 };
+const PRICE_UNITS: Intl.NumberFormatOptions = { maximumFractionDigits: 3 };
+const PRICE_SMALL: Intl.NumberFormatOptions = { maximumSignificantDigits: 3 };
+
+// toLocaleString builds a new number formatter on every call, which is slow on
+// Hermes, and every tile in the grid asks for a price on every render. These
+// are the same three formatters, built once. `null` when Intl is not there.
+let priceFormats: [Intl.NumberFormat, Intl.NumberFormat, Intl.NumberFormat] | null | undefined;
+function getPriceFormats() {
+  if (priceFormats === undefined) {
+    try {
+      priceFormats = [
+        new Intl.NumberFormat(undefined, PRICE_WHOLE),
+        new Intl.NumberFormat(undefined, PRICE_UNITS),
+        new Intl.NumberFormat(undefined, PRICE_SMALL),
+      ];
+    } catch {
+      priceFormats = null;
+    }
+  }
+  return priceFormats;
+}
+
 export function formatPrice(amount: string, decimals: number): string {
   let n = 0;
   try {
@@ -23,9 +46,10 @@ export function formatPrice(amount: string, decimals: number): string {
     return "0";
   }
   if (n === 0) return "0";
-  if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 0 });
-  if (n >= 1) return n.toLocaleString(undefined, { maximumFractionDigits: 3 });
-  return n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
+  const formats = getPriceFormats();
+  if (n >= 1000) return formats ? formats[0].format(n) : n.toLocaleString(undefined, PRICE_WHOLE);
+  if (n >= 1) return formats ? formats[1].format(n) : n.toLocaleString(undefined, PRICE_UNITS);
+  return formats ? formats[2].format(n) : n.toLocaleString(undefined, PRICE_SMALL);
 }
 
 // One dot per chain so a mixed grid reads at a glance without a label on every tile.

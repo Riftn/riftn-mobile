@@ -36,7 +36,9 @@ export const myRulesKey = ["my-overlay-rules"] as const;
 
 const numberIn = (raw: string, min: number, max: number) => Math.min(max, Math.max(min, Number(raw.replace(/[^0-9]/g, "")) || 0));
 
-export function RulesEditor({ hasAlertWidget }: { hasAlertWidget: boolean }) {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const RulesEditor = React.memo(function RulesEditor({ hasAlertWidget }: { hasAlertWidget: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
@@ -121,7 +123,7 @@ export function RulesEditor({ hasAlertWidget }: { hasAlertWidget: boolean }) {
               <Text className="text-white text-xs font-medium">{t("liveStudio.rules.test")}</Text>
             </TouchableOpacity>
             <Switch value={rule.enabled} onValueChange={(v) => update(rule.id, { enabled: v })} accessibilityLabel={t("liveStudio.rules.enabled")} />
-            <TouchableOpacity onPress={() => edit(rules.filter((r) => r.id !== rule.id))} accessibilityLabel={t("liveStudio.rules.remove")} className="p-1">
+            <TouchableOpacity onPress={() => edit(rules.filter((r) => r.id !== rule.id))} accessibilityLabel={t("liveStudio.rules.remove")} className="p-1" hitSlop={8}>
               <Icon name="Trash2" size={16} color="#a1a1aa" />
             </TouchableOpacity>
           </View>
@@ -163,7 +165,7 @@ export function RulesEditor({ hasAlertWidget }: { hasAlertWidget: boolean }) {
       </View>
     </View>
   );
-}
+});
 
 function RuleForm({ rule, onChange }: { rule: LiveRule; onChange: (change: Partial<LiveRule>) => void }) {
   const { t } = useTranslation();
@@ -277,6 +279,7 @@ function RuleForm({ rule, onChange }: { rule: LiveRule; onChange: (change: Parti
                 onPress={() => onChange({ actions: rule.actions.filter((_, j) => j !== i) })}
                 accessibilityLabel={t("liveStudio.rules.removeAction")}
                 className="p-1"
+                hitSlop={10}
               >
                 <Icon name="Trash2" size={14} color="#a1a1aa" />
               </TouchableOpacity>

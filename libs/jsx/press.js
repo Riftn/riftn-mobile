@@ -13,14 +13,16 @@
  * its activeOpacity).
  */
 const ACTIVE = /(?:^|\s)active:(\S+)/g;
+const OPACITY = /^opacity-(\d+)$/;
+const FILL = /^bg-(white|black)\/(\d+)$/;
 let pressable;
 
 function pressedStyle(tokens) {
   const style = {};
   for (const token of tokens) {
-    const opacity = /^opacity-(\d+)$/.exec(token);
+    const opacity = OPACITY.exec(token);
     if (opacity) style.opacity = Number(opacity[1]) / 100;
-    const fill = /^bg-(white|black)\/(\d+)$/.exec(token);
+    const fill = FILL.exec(token);
     if (fill) {
       const channel = fill[1] === "white" ? 255 : 0;
       style.backgroundColor = `rgba(${channel},${channel},${channel},${Number(fill[2]) / 100})`;
@@ -29,15 +31,30 @@ function pressedStyle(tokens) {
   return Object.keys(style).length ? style : null;
 }
 
+// What a class name is without its `active:` tokens, and the pressed style
+// those tokens stand for. It only depends on the string, so each distinct
+// class name is taken apart once, not on every render of every such button.
+const parsed = new Map();
+
+function parse(source) {
+  let hit = parsed.get(source);
+  if (!hit) {
+    const tokens = [];
+    const className = source.replace(ACTIVE, (_, token) => {
+      tokens.push(token);
+      return "";
+    }).trim();
+    hit = { className, pressed: pressedStyle(tokens) };
+    if (parsed.size >= 1000) parsed.clear();
+    parsed.set(source, hit);
+  }
+  return hit;
+}
+
 function pressProps(type, props) {
   if (!props || typeof props.className !== "string" || !props.className.includes("active:")) return props;
   if (typeof props.onPress !== "function" && typeof props.onPressIn !== "function") return props;
-  const tokens = [];
-  const className = props.className.replace(ACTIVE, (_, token) => {
-    tokens.push(token);
-    return "";
-  }).trim();
-  const pressed = pressedStyle(tokens);
+  const { className, pressed } = parse(props.className);
   const next = { ...props, className };
   if (!pressed) return next;
   pressable ??= require("react-native").Pressable;

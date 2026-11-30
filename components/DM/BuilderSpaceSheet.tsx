@@ -60,8 +60,12 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
     try {
       await fn();
       toastSuccess(done);
-      await queryClient.invalidateQueries({ queryKey: ["builder-space"] });
-      await queryClient.invalidateQueries({ queryKey: ["arcade-builds"] });
+      // The two lists do not depend on each other: refresh them side by side,
+      // so the button stops spinning after one round trip, not two.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["builder-space"] }),
+        queryClient.invalidateQueries({ queryKey: ["arcade-builds"] }),
+      ]);
     } catch (e) {
       toastError(e instanceof Error ? e.message : String(e));
     } finally {

@@ -139,16 +139,28 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
   // The one cell that autoplays. Every visible cell playing its full video
   // meant four to six concurrent streams per screen of grid; the rest show
   // their poster, and the viewer opens on tap anyway.
-  const [playIndex, setPlayIndex] = useState<number | null>(null);
-  const [scrolling, setScrolling] = useState(false);
+  //
+  // Which cell and whether the list is moving live in refs and go straight to
+  // the play store. As state they re-rendered the whole grid and its FlatList
+  // on the frame the finger started moving and on every row change in a fling,
+  // only for an effect to copy them into the store.
+  const [playStore] = useState(createPlayStore);
+  const playIndexRef = useRef<number | null>(null);
+  const scrollingRef = useRef(false);
+  const liveRef = useRef(active && focused);
+  const syncPlay = useCallback(() => {
+    playStore.set(liveRef.current && !scrollingRef.current ? playIndexRef.current : null);
+  }, [playStore]);
   const beginScroll = useCallback(() => {
-    setScrolling(true);
+    scrollingRef.current = true;
+    syncPlay();
     onScrollBegin?.();
-  }, [onScrollBegin]);
+  }, [onScrollBegin, syncPlay]);
   const endScroll = useCallback(() => {
-    setScrolling(false);
+    scrollingRef.current = false;
+    syncPlay();
     onScrollEnd?.();
-  }, [onScrollEnd]);
+  }, [onScrollEnd, syncPlay]);
 
   useScrollToTop(listRef);
 
@@ -319,16 +331,18 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
       if (v.isViewable && v.index != null && (first === null || v.index < (first.index ?? Infinity))) first = v;
     }
     const lead = first ? rowLead(first.item as BrickRow<UnifiedFeedItem>) : null;
-    // Same index bails out of the re-render on its own.
-    setPlayIndex(lead ? indexByIdRef.current.get(itemKey(lead)) ?? null : null);
+    // The store ignores a value it already holds.
+    playIndexRef.current = lead ? indexByIdRef.current.get(itemKey(lead)) ?? null : null;
+    syncPlay();
   }).current;
 
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 80, minimumViewTime: 150 }).current;
 
-  const [playStore] = useState(createPlayStore);
+  // Losing or taking focus, or the tab going hidden, pauses or resumes.
   useEffect(() => {
-    playStore.set(active && focused && !scrolling ? playIndex : null);
-  }, [playStore, active, focused, scrolling, playIndex]);
+    liveRef.current = active && focused;
+    syncPlay();
+  }, [syncPlay, active, focused]);
 
   // Fetch each new page's posters as soon as it arrives, so a tile is not
   // still downloading when it scrolls in (late tiles popped in, or sat black).

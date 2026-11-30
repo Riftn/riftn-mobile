@@ -41,7 +41,8 @@ export function useStoredTextDraft(key: string | null, fallback = ''): [string, 
       current.current = value;
       synced.current = { key, stored: value, typedHere: !!value };
     }
-    if (key) { writeDraft(key, value); flushDrafts(); }
+    // No flush per keystroke: the cache writes small stores at once and gathers large ones.
+    if (key) writeDraft(key, value);
     if (activeKey.current === key) setState({ key, text: value });
   }, [key]) as Setter;
   set.complete = (submitted, replacement) => {

@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import { useTranslation } from 'react-i18next';
 import {
@@ -54,15 +54,17 @@ interface ChatHistorySheetProps {
 const HistoryItem = memo<{
   item: ConversationEntry;
   isActive: boolean;
-  onPress: () => void;
-  onDelete: () => void;
-}>(({ item, isActive, onPress, onDelete }) => {
+  // Both take the row's item so the same two functions serve every row and
+  // memo can skip rows that did not change.
+  onSelect: (item: ConversationEntry) => void;
+  onDelete: (item: ConversationEntry) => void;
+}>(({ item, isActive, onSelect, onDelete }) => {
   const { t } = useTranslation();
   const isPostChat = !!item.postId;
   return (
     <TouchableOpacity
       style={[s.item, isActive && s.itemActive]}
-      onPress={onPress}
+      onPress={() => onSelect(item)}
       activeOpacity={0.7}
     >
       <View style={s.itemLeft}>
@@ -84,7 +86,7 @@ const HistoryItem = memo<{
         </View>
       </View>
       <TouchableOpacity
-        onPress={onDelete}
+        onPress={() => onDelete(item)}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         style={s.deleteBtn}
       >
@@ -93,6 +95,33 @@ const HistoryItem = memo<{
     </TouchableOpacity>
   );
 });
+
+const mediaKeyExtractor = (item: AssistantMediaItem) => item.id;
+
+const MediaTile = memo<{
+  item: AssistantMediaItem;
+  size: number;
+  onPress: (item: AssistantMediaItem) => void;
+}>(({ item, size, onPress }) => (
+  <TouchableOpacity
+    style={[s.mediaTile, { width: size, height: size }]}
+    activeOpacity={0.8}
+    disabled={item.type !== 'image'}
+    onPress={() => onPress(item)}
+  >
+    {item.type === 'image' ? (
+      <SmartImage source={{ uri: item.url }} recyclingKey={item.url} style={s.mediaImage} />
+    ) : (
+      <View style={[s.mediaImage, s.mediaPlaceholder]}>
+        <Icon
+          name={item.type === 'video' ? 'Video' : 'Music'}
+          size={20}
+          color="#6F7174"
+        />
+      </View>
+    )}
+  </TouchableOpacity>
+));
 
 const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
   visible,
@@ -199,16 +228,44 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
     [onSelect, closeSheet],
   );
 
+  // The screen hands this sheet new handler functions on each of its renders.
+  // Rows get fixed ones that read the latest, so an unrelated screen render
+  // does not rebuild every row.
+  const handleSelectRef = useRef(handleSelect);
+  handleSelectRef.current = handleSelect;
+  const onDeleteRef = useRef(onDelete);
+  onDeleteRef.current = onDelete;
+  const selectRow = useCallback((entry: ConversationEntry) => handleSelectRef.current(entry), []);
+  const deleteRow = useCallback((entry: ConversationEntry) => onDeleteRef.current(entry), []);
+
   const renderItem = useCallback(
     ({ item }: { item: ConversationEntry }) => (
       <HistoryItem
         item={item}
         isActive={activeConversationId === item.id}
-        onPress={() => handleSelect(item)}
-        onDelete={() => onDelete(item)}
+        onSelect={selectRow}
+        onDelete={deleteRow}
       />
     ),
-    [handleSelect, onDelete, activeConversationId],
+    [selectRow, deleteRow, activeConversationId],
+  );
+
+  const mediaImageUrls = useMemo(
+    () => media.filter((m) => m.type === 'image').map((m) => m.url),
+    [media],
+  );
+  const onMediaPressRef = useRef(onMediaPress);
+  onMediaPressRef.current = onMediaPress;
+  const mediaImageUrlsRef = useRef(mediaImageUrls);
+  mediaImageUrlsRef.current = mediaImageUrls;
+  const pressMedia = useCallback((item: AssistantMediaItem) => {
+    onMediaPressRef.current?.(item.url, mediaImageUrlsRef.current);
+  }, []);
+  const renderMedia = useCallback(
+    ({ item }: { item: AssistantMediaItem }) => (
+      <MediaTile item={item} size={mediaTile} onPress={pressMedia} />
+    ),
+    [mediaTile, pressMedia],
   );
 
   const keyExtractor = useCallback((item: ConversationEntry) => item.id, []);
@@ -284,33 +341,11 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
                 key="media"
                 data={media}
                 numColumns={MEDIA_COLUMNS}
-                keyExtractor={(item) => item.id}
+                keyExtractor={mediaKeyExtractor}
                 contentContainerStyle={s.mediaList}
                 columnWrapperStyle={s.mediaRow}
                 showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    style={[s.mediaTile, { width: mediaTile, height: mediaTile }]}
-                    activeOpacity={0.8}
-                    disabled={item.type !== 'image'}
-                    onPress={() => {
-                      const images = media.filter((m) => m.type === 'image').map((m) => m.url);
-                      onMediaPress?.(item.url, images);
-                    }}
-                  >
-                    {item.type === 'image' ? (
-                      <SmartImage source={{ uri: item.url }} recyclingKey={item.url} style={s.mediaImage} />
-                    ) : (
-                      <View style={[s.mediaImage, s.mediaPlaceholder]}>
-                        <Icon
-                          name={item.type === 'video' ? 'Video' : 'Music'}
-                          size={20}
-                          color="#6F7174"
-                        />
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                )}
+                renderItem={renderMedia}
               />
             )
           ) : conversations.length === 0 ? (

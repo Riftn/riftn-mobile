@@ -72,11 +72,20 @@ function probability(value: unknown): number | null {
   return Number.isFinite(number) && number >= 0 && number <= 1 ? number : null;
 }
 
+// One formatter per language: building an Intl formatter is slow on Hermes and
+// a prediction card formats every outcome on every render.
+const percentFormats = new Map<string | undefined, Intl.NumberFormat>();
+
 export function formatPredictionProbability(value: number, locale?: string): string {
   // A rounded 100% would imply certainty for an unresolved 99.99% market.
   if (value > 0 && value < 0.001) return '<0.1%';
   if (value < 1 && value > 0.999) return '>99.9%';
-  return new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(value);
+  let format = percentFormats.get(locale);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
+    percentFormats.set(locale, format);
+  }
+  return format.format(value);
 }
 
 function polyMarket(value: unknown): PredictionMarket | null {

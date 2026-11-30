@@ -1,5 +1,6 @@
 import { apiClient, RequestTimeoutError } from '../../libs/api.client';
 import * as SecureStore from 'expo-secure-store';
+import { forgetAuthTokenCopy } from '../../libs/auth.utils';
 
 const mockStore = SecureStore as jest.Mocked<typeof SecureStore> & {
   __store: Record<string, string>;
@@ -17,6 +18,7 @@ jest.mock('../../libs/token-refresh', () => ({
       const store = require('expo-secure-store');
       if (await store.getItemAsync('auth_token') === token) {
         await store.deleteItemAsync('auth_token');
+        require('../../libs/auth.utils').forgetAuthTokenCopy();
       }
     }),
   },
@@ -25,6 +27,8 @@ jest.mock('../../libs/token-refresh', () => ({
 describe('libs/api.client', () => {
   beforeEach(() => {
     mockStore.__clear();
+    // These tests write the token straight into the store.
+    forgetAuthTokenCopy();
     mockFetch.mockReset();
     jest.clearAllMocks();
   });
@@ -224,6 +228,7 @@ describe('libs/api.client', () => {
       const { tokenRefreshManager } = require('../../libs/token-refresh');
       tokenRefreshManager.attemptRefresh.mockImplementationOnce(async () => {
         mockStore.__store.auth_token = 'new-token';
+        forgetAuthTokenCopy();
         return 'new-token';
       });
       mockStore.__store.auth_token = 'old-token';

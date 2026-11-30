@@ -28,7 +28,7 @@ const SIGN_W = 360;
 const SIGN_H = 240;
 const CARD_PAD = 6;
 
-export default function LoginLookPicker() {
+function LoginLookPicker() {
   const { t } = useTranslation();
   const { theme, isLight } = useAppTheme();
   const still = !!useReducedMotion();
@@ -92,3 +92,7 @@ export default function LoginLookPicker() {
     </View>
   );
 }
+
+// No props, so Appearance rendering (a sheet opening, a slider tick) need not
+// redraw the previews.
+export default React.memo(LoginLookPicker);

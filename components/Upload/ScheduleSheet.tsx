@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { glowLine } from "../ui/glow";
 import { NavigationContext } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
@@ -6,6 +6,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import GlassModal from "../ui/GlassModal";
+import { useOpenedOnce } from "../ui/WhenOpened";
 import Icon from "../ui/Icon";
 import { appLocale } from "../../libs/date.util";
 import { parseWhen } from "../../libs/parseWhen";
@@ -45,6 +46,16 @@ const STEP = 15;
 const DAYS_SHOWN = 14;
 const DAY_WIDTH = 48;
 
+/** Every way this sheet writes a date or a time. */
+type DateShape = "time" | "weekdayLong" | "weekdayShort" | "dayMonth" | "weekdayDayMonth";
+const DATE_SHAPES: Record<DateShape, Intl.DateTimeFormatOptions> = {
+  time: { hour: "numeric", minute: "2-digit" },
+  weekdayLong: { weekday: "long" },
+  weekdayShort: { weekday: "short" },
+  dayMonth: { day: "numeric", month: "short" },
+  weekdayDayMonth: { weekday: "short", day: "numeric", month: "short" },
+};
+
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const atMinutes = (day: Date, minutes: number) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(minutes / 60), minutes % 60);
@@ -62,13 +73,27 @@ const firstSlot = (minAhead: number) => {
  * pick, or choose a day from the strip and step the time. Page-kit chips and
  * buttons so every theme draws it like the rest of the app.
  */
-export default function ScheduleSheet({ visible, onClose, scheduledDate, onSchedule, title, minimumMinutes = 0, kind = "post", moving = false, onWhenOnline, dripCount = 0, dripGap = null, onDripChange }: ScheduleSheetProps) {
+function ScheduleSheetBody({ visible, onClose, scheduledDate, onSchedule, title, minimumMinutes = 0, kind = "post", moving = false, onWhenOnline, dripCount = 0, dripGap = null, onDripChange }: ScheduleSheetProps) {
   const { t } = useTranslation();
   // Optional: the sheet also opens from modals that sit outside a navigator.
   const navigation = useContext(NavigationContext);
   const c = useKitColors();
   const field = useSearchFieldMaterial();
   const locale = appLocale();
+  // toLocaleDateString / toLocaleTimeString build a new formatter on every
+  // call, which is slow on Hermes (worst on Android), and one render of this
+  // sheet writes twenty or so dates, plus 168 labels with the fans grid open.
+  // One formatter per shape instead, made on first use. A new set each time
+  // the sheet opens or closes, so a time zone change is picked up.
+  const formatters = useMemo(() => new Map<DateShape, Intl.DateTimeFormat>(), [locale, visible]);
+  const formatDate = useCallback((d: Date, shape: DateShape) => {
+    let formatter = formatters.get(shape);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale, DATE_SHAPES[shape]);
+      formatters.set(shape, formatter);
+    }
+    return formatter.format(d);
+  }, [formatters, locale]);
   const [day, setDay] = useState<Date>(() => startOfDay(new Date()));
   const [minutes, setMinutes] = useState(19 * 60 + 30);
   const [typed, setTyped] = useState("");
@@ -131,26 +156,27 @@ export default function ScheduleSheet({ visible, onClose, scheduledDate, onSched
         ? { id: "tonight", label: t("whenSheet.tonight", { defaultValue: "Tonight" }), at: tonight }
         : { id: "soon", label: t("whenSheet.inAnHour", { defaultValue: "In an hour" }), at: firstSlot(Math.max(minimumMinutes, 60)) },
       { id: "tomorrow", label: t("whenSheet.tomorrow", { defaultValue: "Tomorrow" }), at: atMinutes(addDays(today, 1), 9 * 60) },
-      { id: "weekend", label: friday.toLocaleDateString(locale, { weekday: "long" }), at: friday },
+      { id: "weekend", label: formatDate(friday, "weekdayLong"), at: friday },
       kind === "message"
-        ? { id: "monday", label: nextWeekday(1).toLocaleDateString(locale, { weekday: "long" }), at: atMinutes(nextWeekday(1), 9 * 60), prime: false }
+        ? { id: "monday", label: formatDate(nextWeekday(1), "weekdayLong"), at: atMinutes(nextWeekday(1), 9 * 60), prime: false }
         : best
         ? { id: "prime", label: t("whenSheet.bestTime", { defaultValue: "Best time" }), at: prime, prime: true }
         : { id: "prime", label: t("whenSheet.primeTime", { defaultValue: "Prime time" }), at: prime, prime: true },
     ];
-  }, [today.getTime(), earliest, locale, minimumMinutes, t, fansGrid, kind]);
+  }, [today.getTime(), earliest, locale, minimumMinutes, t, fansGrid, kind, formatDate]);
 
-  const timeLabel = (d: Date) => d.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+  const timeLabel = (d: Date) => formatDate(d, "time");
   const dayLabel = (d: Date) => (sameDay(d, today)
     ? t("whenSheet.today", { defaultValue: "Today" })
     : sameDay(d, addDays(today, 1))
       ? t("whenSheet.tomorrow", { defaultValue: "Tomorrow" })
-      : d.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }));
-  const zone = (() => {
+      : formatDate(d, "weekdayDayMonth"));
+  // Worked out once per open rather than on every render (a formatter build each time).
+  const zone = useMemo(() => {
     try {
       return new Intl.DateTimeFormat(locale, { timeZoneName: "short" }).formatToParts(new Date()).find(p => p.type === "timeZoneName")?.value ?? "";
     } catch { return ""; }
-  })();
+  }, [locale, visible]);
 
   const choose = (at: Date) => {
     setDay(startOfDay(at));
@@ -246,7 +272,7 @@ export default function ScheduleSheet({ visible, onClose, scheduledDate, onSched
             const tooSoon = pick.at.getTime() <= earliest;
             const active = sameDay(pick.at, day) && pick.at.getHours() * 60 + pick.at.getMinutes() === minutes;
             const sub = pick.id === "weekend" || pick.id === "monday"
-              ? `${pick.at.toLocaleDateString(locale, { day: "numeric", month: "short" })} · ${timeLabel(pick.at)}`
+              ? `${formatDate(pick.at, "dayMonth")} · ${timeLabel(pick.at)}`
               : pick.id === "prime" ? `${dayLabel(pick.at)} · ${timeLabel(pick.at)}` : timeLabel(pick.at);
             return (
               <Pressable
@@ -289,7 +315,7 @@ export default function ScheduleSheet({ visible, onClose, scheduledDate, onSched
                 <View style={styles.fansGrid}>
                   {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map(d => (
                     <View key={d.getTime()} style={styles.fansRow}>
-                      <Text style={styles.fansDay}>{sameDay(d, today) ? t("whenSheet.today", { defaultValue: "Today" }) : d.toLocaleDateString(locale, { weekday: "short" })}</Text>
+                      <Text style={styles.fansDay}>{sameDay(d, today) ? t("whenSheet.today", { defaultValue: "Today" }) : formatDate(d, "weekdayShort")}</Text>
                       <View style={styles.fansCells}>
                         {fansGrid[d.getDay()].map((count, hour) => {
                           const at = atMinutes(d, hour * 60);
@@ -342,7 +368,7 @@ export default function ScheduleSheet({ visible, onClose, scheduledDate, onSched
                 accessibilityState={{ selected: active }}
                 style={[styles.day, { opacity: active ? 1 : 0.55 }]}
               >
-                <Text style={styles.dayName}>{i === 0 ? t("whenSheet.today", { defaultValue: "Today" }) : d.toLocaleDateString(locale, { weekday: "short" })}</Text>
+                <Text style={styles.dayName}>{i === 0 ? t("whenSheet.today", { defaultValue: "Today" }) : formatDate(d, "weekdayShort")}</Text>
                 <Text style={[styles.dayNum, active && styles.dayNumActive]}>{d.getDate()}</Text>
                 {/* "Beam", as on profile tabs: a short glowing line under the pick. */}
                 {active ? <View pointerEvents="none" style={[styles.beam, glowLine("#fff")]} /> : null}
@@ -391,6 +417,22 @@ export default function ScheduleSheet({ visible, onClose, scheduledDate, onSched
       </ScrollView>
     </GlassModal>
   );
+}
+
+/**
+ * Closed and staying closed: nothing in the sheet is on screen, and every prop
+ * is read afresh on the render that opens it, so those renders are skipped.
+ * Most callers keep the sheet mounted and hand it new callbacks whenever they
+ * render (a letter typed in a stage title, a planned list refreshing).
+ */
+const MemoScheduleSheetBody = React.memo(ScheduleSheetBody, (prev, next) => !prev.visible && !next.visible);
+
+/**
+ * Nothing is built until the first open: the page behind it was paying for the
+ * sheet's dates, picks and day strip on each of its own renders.
+ */
+export default function ScheduleSheet(props: ScheduleSheetProps) {
+  return useOpenedOnce(props.visible) ? <MemoScheduleSheetBody {...props} /> : null;
 }
 
 const styles = StyleSheet.create({

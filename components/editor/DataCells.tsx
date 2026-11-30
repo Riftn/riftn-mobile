@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { DesignDraftInput as TextInput } from "./DesignDraftInput";
 import { formatDelimitedData, parseDelimitedData } from "../../libs/editor/delimitedData";
 
-export default function DataCells({ value, onChange, chart, multiSeries = false, onCellFocus, onStructure, pageSize = 5 }: { value: string; onChange: (value: string) => void; chart: boolean; multiSeries?: boolean; onCellFocus?: (address: string) => void; onStructure?: (axis: TableAxis, index: number, action: TableStructureAction) => void; pageSize?: 5 | 10 | 20 }) {
+function DataCells({ value, onChange, chart, multiSeries = false, onCellFocus, onStructure, pageSize = 5 }: { value: string; onChange: (value: string) => void; chart: boolean; multiSeries?: boolean; onCellFocus?: (address: string) => void; onStructure?: (axis: TableAxis, index: number, action: TableStructureAction) => void; pageSize?: 5 | 10 | 20 }) {
   const { t } = useTranslation();
   const [offset, setOffset] = useState(0), [address, setAddress] = useState("A1");
   const inputRefs = useRef(new Map<string, NativeTextInput>()), pendingFocus = useRef<{ row: number; column: number } | null>(null), horizontal = useRef<ScrollView>(null);
@@ -62,3 +62,5 @@ export default function DataCells({ value, onChange, chart, multiSeries = false,
     <DataPastePanel source={value} onChange={onChange} address={address} onAddress={setAddress} maxRows={chart ? multiSeries ? 51 : 50 : 20} maxColumns={chart ? multiSeries ? 7 : 2 : 12} />
   </View>;
 }
+// Skip the draft panel's re-renders (canvas drag frames, playback ticks, design edits) that do not touch the data.
+export default React.memo(DataCells);

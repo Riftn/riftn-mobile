@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { listPools, POOL_CHAIN_INFO, type DexPool } from '../libs/dex-pools';
 import DexAddPoolSheet from './DexAddPoolSheet';
+import WhenOpened from './ui/WhenOpened';
 
 const DEHUB_COIN = require('../assets/web-icons/dehub-coin.png');
 // Ticker and venue names, not prose: the same in every language.
@@ -73,7 +74,10 @@ export default function DexPoolPicker({ current, rightContent }: { current: DexP
         </Pressable>
       </Pressable>
     </Modal>
-    <DexAddPoolSheet visible={adding} onClose={() => setAdding(false)} onCreated={goPool} />
+    {/* Held back until first opened: closed, it still ran its wallet hooks and effects in every DEX header. */}
+    <WhenOpened open={adding}>
+      {() => <DexAddPoolSheet visible={adding} onClose={() => setAdding(false)} onCreated={goPool} />}
+    </WhenOpened>
   </View>;
 }
 

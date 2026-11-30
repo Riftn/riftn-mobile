@@ -14,13 +14,21 @@ import { useSubscriptionCredits } from "../../hooks/useSubscriptionCredits";
 import SubscriptionCreditsTopUpSheet from "../SubscriptionCreditsTopUpSheet";
 import { builderApi, type BuilderPricing } from "../../services/builder.service";
 
-const usd = (value: number) =>
-  value.toLocaleString(undefined, {
+// Building a number formatter is slow on Hermes and toLocaleString builds one
+// per call. The card needs only these two, so each is made once and kept.
+let usdTwoDigits: Intl.NumberFormat | undefined;
+let usdThreeDigits: Intl.NumberFormat | undefined;
+const usdFormat = (maximumFractionDigits: number) =>
+  new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
-    maximumFractionDigits: value > 0 && value < 0.1 ? 3 : 2,
+    maximumFractionDigits,
   });
+const usd = (value: number) =>
+  value > 0 && value < 0.1
+    ? (usdThreeDigits ??= usdFormat(3)).format(value)
+    : (usdTwoDigits ??= usdFormat(2)).format(value);
 
 const PRICING_KEY = ["builder-pricing"];
 

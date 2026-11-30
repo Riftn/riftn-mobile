@@ -105,7 +105,9 @@ function Hatch({ onHatched }: { onHatched: (pet: StreamPet) => void }) {
   );
 }
 
-export function PetSection() {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const PetSection = React.memo(function PetSection() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: KEY, queryFn: getMyPet, staleTime: 30_000, refetchInterval: 60_000 });
@@ -212,4 +214,4 @@ export function PetSection() {
       )}
     </View>
   );
-}
+});

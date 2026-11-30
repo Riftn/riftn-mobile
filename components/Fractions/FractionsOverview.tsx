@@ -8,7 +8,7 @@
  * exactly that space. "See all" opens the part's full view. The header's tab
  * bar follows the scroll, and a tab tap scrolls to its part (`scrollTo`).
  */
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import React, { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import {
   View,
   Text,
@@ -158,7 +158,9 @@ function SmallChip({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-function FractionsRow({ onOpenListing }: { onOpenListing: (l: FractionListing) => void }) {
+// The five rows are memoised: the page re-renders each time the tab bar moves
+// to the next part mid-scroll, and that used to re-render every tile on it.
+const FractionsRow = memo(function FractionsRow({ onOpenListing }: { onOpenListing: (l: FractionListing) => void }) {
   const { t } = useTranslation();
   const wallet = useFractionWallet();
   // Same query as the full Fractions view's default sort, so both share it.
@@ -183,9 +185,9 @@ function FractionsRow({ onOpenListing }: { onOpenListing: (l: FractionListing) =
       })}
     </Row>
   );
-}
+});
 
-function NftsRow({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
+const NftsRow = memo(function NftsRow({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
   const { t } = useTranslation();
   const listings = useQuery({
     queryKey: ["nft-market", "overview-listings"],
@@ -245,9 +247,9 @@ function NftsRow({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
       ))}
     </Row>
   );
-}
+});
 
-function DropsRow({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => void; onOpenNft: (n: NftTarget) => void }) {
+const DropsRow = memo(function DropsRow({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => void; onOpenNft: (n: NftTarget) => void }) {
   const { t } = useTranslation();
   const drop = useQuery({ queryKey: ["drops", "current"], queryFn: collect.currentDrop, staleTime: 60_000 });
   const auctions = useQuery({ queryKey: ["nft-market", "auctions", "live"], queryFn: () => collect.auctions({ limit: 20 }), staleTime: 30_000 });
@@ -290,9 +292,9 @@ function DropsRow({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => void;
     );
   }
   return <RowFrame icon="Sparkles" text={t("collect.emptyDrop", { defaultValue: "Nothing in this drop yet" })} />;
-}
+});
 
-function PortfolioRow({ onOpenPost, onSignIn }: { onOpenPost: (id: string) => void; onSignIn: () => void }) {
+const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOpenPost: (id: string) => void; onSignIn: () => void }) {
   const { t } = useTranslation();
   const wallet = useFractionWallet();
   const { data: all = [], isLoading } = useFractionPortfolio(wallet, { enabled: !!wallet });
@@ -322,12 +324,12 @@ function PortfolioRow({ onOpenPost, onSignIn }: { onOpenPost: (id: string) => vo
       ))}
     </Row>
   );
-}
+});
 
 /** Rows the main view shows; the frame never changes height. */
 const FEED_ROWS = 3;
 
-function ActivityPart({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => void; onOpenNft: (n: NftTarget) => void }) {
+const ActivityPart = memo(function ActivityPart({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => void; onOpenNft: (n: NftTarget) => void }) {
   const { t } = useTranslation();
   // Same query (and cache) as the full Activity view.
   const { data, isLoading } = useMarketActivity();
@@ -353,7 +355,7 @@ function ActivityPart({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => v
       {Array.from({ length: Math.max(0, FEED_ROWS - events.length) }, (_, i) => <ActivityRowSkeleton key={`pad${i}`} invisible />)}
     </View>
   );
-}
+});
 
 interface Props {
   sections: OverviewSection[];
@@ -418,12 +420,21 @@ const FractionsOverview = forwardRef<FractionsOverviewHandle, Props>(function Fr
   };
   const release = () => { locked.current = null; };
 
+  // The screen hands these down as new functions on every render. The rows get
+  // fixed ones that call whatever is current, so their memo holds.
+  const latest = useRef({ onOpenListing, onOpenNft, onOpenPost, onSignIn });
+  latest.current = { onOpenListing, onOpenNft, onOpenPost, onSignIn };
+  const openListing = useCallback((l: FractionListing) => latest.current.onOpenListing(l), []);
+  const openNft = useCallback((n: NftTarget) => latest.current.onOpenNft(n), []);
+  const openPost = useCallback((id: string) => latest.current.onOpenPost(id), []);
+  const signIn = useCallback(() => latest.current.onSignIn(), []);
+
   const body: Record<OverviewSection, React.ReactNode> = {
-    browse: <FractionsRow onOpenListing={onOpenListing} />,
-    nfts: <NftsRow onOpenNft={onOpenNft} />,
-    drops: <DropsRow onOpenPost={onOpenPost} onOpenNft={onOpenNft} />,
-    portfolio: <PortfolioRow onOpenPost={onOpenPost} onSignIn={onSignIn} />,
-    activity: <ActivityPart onOpenPost={onOpenPost} onOpenNft={onOpenNft} />,
+    browse: <FractionsRow onOpenListing={openListing} />,
+    nfts: <NftsRow onOpenNft={openNft} />,
+    drops: <DropsRow onOpenPost={openPost} onOpenNft={openNft} />,
+    portfolio: <PortfolioRow onOpenPost={openPost} onSignIn={signIn} />,
+    activity: <ActivityPart onOpenPost={openPost} onOpenNft={openNft} />,
   };
 
   return (

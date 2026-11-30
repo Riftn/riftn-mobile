@@ -58,9 +58,18 @@ import {
 import { optionalSkia } from '../../libs/skia';
 
 // Skia is only in the newer binaries; on older ones the concepts play as the Rift.
-const ConceptArrival = optionalSkia(
-  () => (require('./ArrivalConcepts') as typeof import('./ArrivalConcepts')).ConceptArrival,
-);
+// Loaded on first ask: this file is part of the app root, and ArrivalConcepts
+// compiles a shader when it loads, which the default Rift look never needs.
+type ConceptArrivalComponent = typeof import('./ArrivalConcepts').ConceptArrival;
+let conceptArrival: ConceptArrivalComponent | null | undefined;
+function getConceptArrival(): ConceptArrivalComponent | null {
+  if (conceptArrival === undefined) {
+    conceptArrival = optionalSkia(
+      () => (require('./ArrivalConcepts') as typeof import('./ArrivalConcepts')).ConceptArrival,
+    );
+  }
+  return conceptArrival;
+}
 
 const FRAME = 120;
 /** The profile picture's curve (96pt with a 12pt corner), scaled to the frame. */
@@ -433,12 +442,14 @@ type MarkProps = { picture: string | null; name: string; opened: boolean; instan
 /** Trace, Tune in, Deck and Glass drop (ArrivalConcepts), in the theme's colours. */
 const Concept: React.FC<MarkProps & { look: ConceptLook }> = (props) => {
   const colors = useRiftColors();
+  const ConceptArrival = getConceptArrival();
   if (!ConceptArrival) return <Rift {...props} />;
   const { introElapsed: _introElapsed, ...rest } = props;
   return <ConceptArrival {...rest} colors={colors} />;
 };
 
-export const isConceptLook = (look: ArrivalLook): look is ConceptLook => !!ConceptArrival && isConceptName(look);
+// Name first, so the Rift never loads the Skia concepts.
+export const isConceptLook = (look: ArrivalLook): look is ConceptLook => isConceptName(look) && !!getConceptArrival();
 
 /**
  * The name under the picture, as on the profile: bold 24pt with the badge

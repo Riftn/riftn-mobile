@@ -43,8 +43,24 @@ let loaded = false;
 let pending: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
+// One collator for every comparison. localeCompare builds a new one per call,
+// which is slow on Hermes, and this sorts up to 10,000 rows on the JS thread.
+// Same order: localeCompare with no arguments is this collator's compare.
+let shortcodeOrder: ((a: string, b: string) => number) | undefined;
+function compareShortcodes(a: string, b: string): number {
+  if (!shortcodeOrder) {
+    try {
+      const collator = new Intl.Collator();
+      shortcodeOrder = (x, y) => collator.compare(x, y);
+    } catch {
+      shortcodeOrder = (x, y) => x.localeCompare(y);
+    }
+  }
+  return shortcodeOrder(a, b);
+}
+
 function publish(next: CustomEmoji[]) {
-  emojis = next.slice().sort((a, b) => a.shortcode.localeCompare(b.shortcode));
+  emojis = next.slice().sort((a, b) => compareShortcodes(a.shortcode, b.shortcode));
   byCode = new Map(emojis.map((e) => [e.shortcode, e]));
   loaded = true;
   listeners.forEach((l) => l());

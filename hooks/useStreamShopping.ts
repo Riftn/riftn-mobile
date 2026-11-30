@@ -31,6 +31,9 @@ import { createLogger } from "../libs/logger";
 
 const log = createLogger("useStreamShopping");
 
+// One shared empty list, so the memos below hold while nothing has loaded.
+const NO_PRODUCTS: StreamProduct[] = [];
+
 export interface StreamProductListing {
   id: string;
   title: string;
@@ -194,7 +197,7 @@ export function useStreamProducts(
     };
   }, [key, enabled, queryClient]);
 
-  const products = query.data || [];
+  const products = query.data || NO_PRODUCTS;
   // A rail that offers something unbuyable is worse than a shorter rail.
   const sellable = useMemo(
     () =>

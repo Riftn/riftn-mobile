@@ -171,9 +171,24 @@ function reportSaveFailure(message: string): void {
   }
 }
 
+// Trimming walks every cached query, so it runs here, inside the persister's
+// throttled write, and not in persistClient: that is called on every query
+// cache event (each fetch start, each result), which made a busy screen pay
+// for a full walk of the cache dozens of times per write.
+function serializeTrimmedClient(client: PersistedClient): string {
+  let trimmed: PersistedClient;
+  try {
+    trimmed = trimPersistedClient(client);
+  } catch (error) {
+    reportSaveFailure(`save threw: ${String((error as Error)?.message).slice(0, 160)}`);
+    throw error;
+  }
+  return serializePersistedClient(trimmed);
+}
+
 // The file is read synchronously, so the restore completes before the first frame.
 const baseCachePersister = createSyncStoragePersister({
-  serialize: serializePersistedClient,
+  serialize: serializeTrimmedClient,
   storage: {
     getItem: () => {
       const saved = readSavedQueryCache();
@@ -211,7 +226,7 @@ export const queryCachePersister: typeof baseCachePersister = {
   ...baseCachePersister,
   persistClient: (client) => {
     try {
-      return baseCachePersister.persistClient(trimPersistedClient(client));
+      return baseCachePersister.persistClient(client);
     } catch (error) {
       reportSaveFailure(`save threw: ${String((error as Error)?.message).slice(0, 160)}`);
     }
