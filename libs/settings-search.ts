@@ -119,6 +119,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'messages', anchor: 'message-preferences', label: 'Show status bar', labelKey: 'notes.showStatusBar', keywords: 'restore hidden statuses' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Suggested replies', labelKey: 'settings.smartReplies', keywords: 'ai smart reply drafts orb suggestions' },
   { tab: 'messages', anchor: 'message-preferences', label: 'Preferences', labelKey: 'settings.preferences', keywords: 'encryption' },
+  { tab: 'team', anchor: 'team', label: 'Team', labelKey: 'teamAccess.title', keywords: 'team members helpers manager assistant staff admin editor contributor roles permissions share account delegate access invite agency social media manager' },
 
   // Assets
   { tab: 'assets', anchor: 'assets', label: 'Assets', labelKey: 'settings.assets', keywords: 'wallet address balance dhb gas earnings export private key back up backup recovery phrase seed words' },

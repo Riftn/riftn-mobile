@@ -19,6 +19,8 @@ export const REFRESH_TOKEN_KEY = 'auth_refresh_token';
 export const TOKEN_EXPIRES_AT_KEY = 'auth_token_expires_at';
 /** Tags which Supabase identity produced the current Riftn session (dehubweb: dehub_supabase_uid). */
 export const SUPABASE_UID_KEY = 'auth_supabase_uid';
+/** Set only while a team member is helping run someone else's account (libs/team-session). */
+export const TEAM_SESSION_KEY = 'dehub_team_session';
 
 /**
  * Gets the authentication token from SecureStore
@@ -237,6 +239,7 @@ export async function clearAuthData(): Promise<void> {
   try { await SecureStore.deleteItemAsync(AUTH_METHOD_ADDR_KEY); } catch {}
   try { await SecureStore.deleteItemAsync(PREFERRED_CHAIN_ID_KEY); } catch {}
   try { await SecureStore.deleteItemAsync(PENDING_CHAIN_SWITCH_KEY); } catch {}
+  try { await SecureStore.deleteItemAsync(TEAM_SESSION_KEY); } catch {}
   try { await clearStoredSupabaseUserId(); } catch {}
 }
 
