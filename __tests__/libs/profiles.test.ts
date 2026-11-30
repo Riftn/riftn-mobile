@@ -36,6 +36,9 @@ import {
   mergeTokensIntoStoredProfile,
   preserveOutgoingProfile,
   consumeAddProfileAttempt,
+  stageTeamProfile,
+  readLiveTeamSession,
+  teamProfileId,
 } from '../../libs/profiles';
 import {
   setAuthToken,
@@ -372,6 +375,62 @@ describe('libs/profiles', () => {
 
       const profiles = await listProfiles();
       expect(profiles.map((p) => p.id)).toEqual(['uid-a']);
+    });
+  });
+
+  describe('team sessions', () => {
+    const team = () => ({
+      owner: ADDR_B,
+      actor: ADDR_A,
+      actorUsername: 'alice',
+      accessToken: 'team-tok',
+      refreshToken: 'team-rtok',
+      expiresIn: 900,
+      perms: { post: true, money: false },
+      account: { username: 'brand', displayName: 'Brand', avatarImageUrl: null },
+    });
+
+    it("opens as its own row and switches back to the member's own account", async () => {
+      await seedAccountA();
+      const id = await stageTeamProfile(team());
+      expect(id).toBe(teamProfileId(ADDR_B, ADDR_A));
+
+      const rows = await listProfiles();
+      expect(rows.map((p) => p.id).sort()).toEqual([id, 'uid-a'].sort());
+      expect(rows.find((p) => p.id === id)?.team).toEqual({ owner: ADDR_B, actor: ADDR_A, actorUsername: 'alice' });
+
+      const plan = await beginProfileSwitch(id);
+      expect(plan?.address).toBe(ADDR_B);
+      await completeProfileSwitch(id);
+      expect(await currentProfileId()).toBe(id);
+      expect(await SecureStore.getItemAsync('auth_token')).toBe('team-tok');
+      expect((await readLiveTeamSession())?.ownerUsername).toBe('brand');
+
+      // A refresh inside the team session stays on the team row.
+      await setAuthToken('team-tok-2');
+      await snapshotCurrentSession();
+      const stored = await getProfile(id);
+      expect(stored?.session?.tokens.auth_token).toBe('team-tok-2');
+      expect(stored?.team?.owner).toBe(ADDR_B);
+      expect((await getProfile('uid-a'))?.session?.tokens.auth_token).toBe('tok-a');
+
+      await beginProfileSwitch('uid-a');
+      await completeProfileSwitch('uid-a');
+      expect(await currentProfileId()).toBe('uid-a');
+      expect(await readLiveTeamSession()).toBeNull();
+      expect(await SecureStore.getItemAsync('auth_token')).toBe('tok-a');
+    });
+
+    it('never takes a slot from the device profile allowance', async () => {
+      await seedAccountA();
+      await adoptCurrentProfile();
+      await stageTeamProfile(team());
+      await stageTeamProfile({ ...team(), owner: '0xcccccccccccccccccccccccccccccccccccccccc' });
+      // A second own account still fits on a device with two slots.
+      await stageIncomingIdentity();
+      await seedAccountB();
+      await expect(adoptCurrentProfile()).resolves.toBeUndefined();
+      expect((await listProfiles()).filter((p) => !p.team)).toHaveLength(2);
     });
   });
 });

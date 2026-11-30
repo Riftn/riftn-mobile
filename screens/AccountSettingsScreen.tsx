@@ -58,6 +58,7 @@ import AppearancePanel from "../components/Settings/AppearancePanel";
 import ContentPanel from "../components/Settings/ContentPanel";
 import AssetsPanel from "../components/Settings/AssetsPanel";
 import MessagesPanel from "../components/Settings/MessagesPanel";
+import TeamPanel from "../components/Settings/TeamPanel";
 import ProfilesSection from "../components/Settings/ProfilesSection";
 import BadgeMuseumSection from "../components/Settings/BadgeMuseumSection";
 import EnsHandleSection from "../components/Settings/EnsHandleSection";
@@ -97,6 +98,7 @@ type TabKey =
   | "privacy"
   | "content"
   | "messages"
+  | "team"
   | "assets"
   | "multipost"
   | "support";
@@ -150,6 +152,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
       { key: "privacy", icon: "Shield", label: t("settings.privacy") },
       { key: "content", icon: "Eye", label: t("settings.content") },
       { key: "messages", icon: "MessageEnvelope", label: t("settings.messages") },
+      { key: "team", icon: "Users", label: t("teamAccess.title") },
       { key: "assets", icon: "Wallet", label: t("settings.assets") },
       { key: "multipost", icon: "Share2", label: t("multiPost.tab") },
       { key: "support", icon: "LifeBuoy", label: t("settings.support") },
@@ -509,6 +512,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         {activeTab === "messages" && (
           <MessagesPanel onOpenFreeAccessList={() => setFreeDmModalVisible(true)} />
         )}
+        {activeTab === "team" && <TeamPanel />}
         {activeTab === "assets" && <AssetsPanel navigation={navigation} />}
         {activeTab === "multipost" && <MultiPostPanel />}
         {activeTab === "support" && supportPanel}
