@@ -33,6 +33,7 @@ import {
   sortTiles, type OkeyAction, type OkeyLobbyRow, type OkeySeatView, type OkeyTable,
 } from '../services/games.service';
 import PageSpinner from '../components/common/PageSpinner';
+import { avatarRadius } from "../libs/avatar-shape";
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/okey`;
 const OPEN_POINTS = 101;
@@ -442,7 +443,7 @@ function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyR
           {row.seats.map((s, i) => (
             <View key={s.seat} style={[styles.miniSeat, i > 0 && { marginLeft: -6 }, s.empty && styles.miniSeatEmpty]}>
               {s.avatarImageUrl ? (
-                <Avatar uri={s.avatarImageUrl} size={24} radius={12} />
+                <Avatar uri={s.avatarImageUrl} size={24} />
               ) : s.bot ? (
                 <Icon name="Bot" size={12} color="hsla(240, 5%, 84%, 1)" />
               ) : s.empty ? null : (
@@ -560,7 +561,7 @@ const styles = StyleSheet.create({
   indicator: { flexDirection: 'row', gap: 5, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 5, backgroundColor: 'hsla(0, 0%, 0%, 0.25)' },
   seat: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 7, paddingVertical: 5, backgroundColor: 'hsla(0, 0%, 0%, 0.25)', maxWidth: 170 },
   seatActive: { backgroundColor: 'hsla(43, 96%, 56%, 0.15)', borderWidth: 1, borderColor: 'hsla(43, 96%, 56%, 0.6)' },
-  botAvatar: { width: 26, height: 26, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' },
+  botAvatar: { width: 26, height: 26, borderRadius: avatarRadius(26), alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' },
   seatName: { color: WHITE, fontSize: 11, fontWeight: '600' },
   seatBot: { color: SOFT, fontSize: 9, fontWeight: '400' },
   seatMeta: { color: 'hsla(240, 5%, 84%, 1)', fontSize: 9.5 },

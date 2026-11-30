@@ -82,6 +82,7 @@ import { useStageBack } from "../components/Home/PostStage";
 import FrostedPill from "../components/ui/FrostedPill";
 import { FrostedContent } from "../components/ui/FrostedBackdrop";
 import { peekProfileFeedOrigin } from "../libs/profileFeedOrigin";
+import { avatarRadius } from "../libs/avatar-shape";
 
 /** The post page's phone layout ("Stage") applies below web's sm breakpoint. */
 export const POST_STAGE_MAX_WIDTH = 640;
@@ -1785,7 +1786,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
           <RouteBusyMark />
           {/* Minimal inline skeleton — just header + content placeholder */}
           <View className="flex-row items-center">
-            <SkeletonBlock className="w-9 h-9 rounded-md " />
+            <SkeletonBlock className="w-9 h-9" style={{ borderRadius: avatarRadius(36) }} />
             <View className="ml-3 flex-1">
               <SkeletonBlock className="w-24 h-3.5 rounded" />
               <SkeletonBlock className="w-16 h-2.5 rounded mt-1.5" />

@@ -151,6 +151,7 @@ import { saveCreatorAsset, type CreatorAssetToSave } from '../services/creator.s
 import { runCreatorAudio } from '../services/creator-audio.service';
 import { creatorAudioIssue, CREATOR_AUDIO_TASKS } from '../libs/creatorAudio';
 import { useQueryClient } from '@tanstack/react-query';
+import { avatarRadius } from "../libs/avatar-shape";
 
 const log = createLogger('AIChatScreen');
 const errorCodeOf = (err: unknown) => (err instanceof AIServiceError ? err.errorCode : undefined);
@@ -2487,7 +2488,7 @@ const s = StyleSheet.create({
   typingAvatar: {
     width: 28,
     height: 28,
-    borderRadius: 4,
+    borderRadius: avatarRadius(28),
     marginRight: 8,
   },
   typingBubble: {

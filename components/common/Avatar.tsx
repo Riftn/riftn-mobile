@@ -10,6 +10,7 @@ import SmartImage from "./SmartImage";
 import LiveRipple from "./LiveRipple";
 import { LiveAvatarOrbit } from "./LiveAvatarOrbit";
 import { isLightToneOn, KeepDark } from "../../libs/jsx/tone";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 interface AvatarProps {
   uri?: string | null;
@@ -19,7 +20,7 @@ interface AvatarProps {
    */
   fallbackUri?: string | null;
   size?: number;
-  /** Corner radius; defaults to 16% of the size. */
+  /** Corner radius; defaults to the shared avatar corner (20% of the size). */
   radius?: number;
   onPress?: () => void;
   /** Hold (450 ms). Only used where onPress is set too. */
@@ -98,7 +99,7 @@ const Avatar: React.FC<AvatarProps> = ({
   if (load.key !== key) setLoad({ key, step: 0 });
   const current = load.key === key ? sources[load.step] : sources[0];
 
-  const radius = radiusProp ?? Math.round(size * 0.16);
+  const radius = radiusProp ?? avatarRadius(size);
   const showImage = !!current;
   // Media and live surfaces stay dark under System Light; keep the dark chip there.
   const keepDark = React.useContext(KeepDark);

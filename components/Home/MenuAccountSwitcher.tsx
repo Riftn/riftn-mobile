@@ -158,7 +158,7 @@ export default function MenuAccountSwitcher({
                   square && styles.faceSquare,
                 ]}
               >
-                <Avatar uri={face.uri} size={FACE} radius={square ? 4 : FACE / 2} name={face.name} />
+                <Avatar uri={face.uri} size={FACE} name={face.name} />
               </View>
             ))}
           </View>
@@ -185,7 +185,6 @@ export default function MenuAccountSwitcher({
                   <Avatar
                     uri={profile.avatarUrl ? getAvatarUrl(profile.avatarUrl) : isActive ? avatarUrl : undefined}
                     size={40}
-                    radius={square ? 6 : 20}
                     name={label}
                   />
                   <View style={styles.rowText}>
@@ -227,7 +226,6 @@ export default function MenuAccountSwitcher({
                 <Avatar
                   uri={team.owner.avatarImageUrl ? getAvatarUrl(team.owner.avatarImageUrl) : undefined}
                   size={40}
-                  radius={square ? 6 : 20}
                   name={label}
                 />
                 <View style={styles.rowText}>

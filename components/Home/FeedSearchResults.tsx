@@ -18,6 +18,7 @@ import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import MusicSearchShelves, { useMusicSearchShelves, type MusicSearchExtras } from "./MusicSearchShelves";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 /**
  * The grid the feed turns into while its pill is a search box, as on web:
@@ -444,7 +445,7 @@ const styles = StyleSheet.create({
   section: { fontSize: 11, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase", paddingHorizontal: 2, paddingTop: 4, paddingBottom: 8 },
   people: { gap: 12, paddingHorizontal: 2, paddingBottom: 10 },
   person: { width: 56, alignItems: "center", gap: 4 },
-  avatar: { width: 48, height: 48, borderRadius: 24, overflow: "hidden", borderWidth: 1, backgroundColor: "rgba(255,255,255,0.08)" },
+  avatar: { width: 48, height: 48, borderRadius: avatarRadius(48), overflow: "hidden", borderWidth: 1, backgroundColor: "rgba(255,255,255,0.08)" },
   personName: { fontSize: 10, width: 56, textAlign: "center" },
   square: { borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)" },
   textTile: { flex: 1, padding: 7, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.14)", borderRadius: 8 },

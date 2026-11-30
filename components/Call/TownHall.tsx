@@ -153,7 +153,7 @@ function StageShot({ name, avatarUrl, level, children }: { name: string; avatarU
       {avatarUrl ? <Image source={{ uri: avatarUrl }} blurRadius={40} style={[StyleSheet.absoluteFill, styles.wash]} /> : null}
       <View style={styles.face} pointerEvents="none">
         <Animated.View style={{ transform: [{ scale }] }}>
-          <Avatar uri={avatarUrl} size={148} radius={38} name={name.replace(/^@/, "")} />
+          <Avatar uri={avatarUrl} size={148} name={name.replace(/^@/, "")} />
         </Animated.View>
       </View>
       {children}
@@ -223,7 +223,7 @@ function StripTile({ name, avatarUrl, muted, talking, onStage, pinned, onPress, 
       ]}
     >
       <View style={styles.tileFace} pointerEvents="none">
-        <Avatar uri={avatarUrl} size={44} radius={12} name={name.replace(/^@/, "")} />
+        <Avatar uri={avatarUrl} size={44} name={name.replace(/^@/, "")} />
       </View>
       {children}
       <View style={styles.tileName} pointerEvents="none">

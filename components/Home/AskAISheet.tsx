@@ -65,6 +65,7 @@ import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 
 import { formatCount } from '../../libs/format-count';
+import { avatarRadius } from "../../libs/avatar-shape";
 const AI_AVATAR = require("../../assets/web-icons/profile-icon.png");
 
 const STORAGE_PREFIX = "ai_chat_";
@@ -677,7 +678,7 @@ const styles = StyleSheet.create({
   headerAvatar: {
     width: 28,
     height: 28,
-    borderRadius: 4,
+    borderRadius: avatarRadius(28),
   },
   headerTitle: {
     color: "#F9FBFF",
@@ -721,7 +722,7 @@ const styles = StyleSheet.create({
   bubbleAvatar: {
     width: 24,
     height: 24,
-    borderRadius: 4,
+    borderRadius: avatarRadius(24),
     marginRight: 8,
     marginTop: 2,
   },
@@ -761,7 +762,7 @@ const styles = StyleSheet.create({
   typingAvatar: {
     width: 24,
     height: 24,
-    borderRadius: 4,
+    borderRadius: avatarRadius(24),
     marginRight: 8,
   },
   typingBubble: {

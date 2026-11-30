@@ -18,6 +18,7 @@ import { prefetchUserProfile } from "../../hooks/useUserProfileData";
 import { CoAuthorAvatarBadge, CoAuthorNames } from "../common/CoAuthorBits";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
 import type { CoAuthorUser } from "../../libs/coAuthors";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 const ICON_MUTED = "#6F7174";
 // Cancel the buttons' padding so their artwork starts at the card's inset.
@@ -138,7 +139,7 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
   // A Moment uses the avatar ring. Live and co-author badges take precedence.
   const moment = useFaceMoment(postPage || coAuthors?.length ? null : address);
   const openMoments = useOpenMoments(address);
-  const avatarRadius = Math.round(avatarSize * 0.16);
+  const avatarCorner = avatarRadius(avatarSize);
   // Start fetching the profile as the finger lands, so it is usually in hand
   // by the time the tap is released and the page slides in.
   // What this card shows goes along too, so the profile draws the name and a
@@ -160,13 +161,13 @@ const FeedCardHeaderComponent: React.FC<FeedCardHeaderProps> = ({
         <Avatar
           uri={avatarUrl && avatarUrl !== "default-avatar" ? avatarUrl : undefined}
           size={avatarSize}
-          radius={avatarRadius}
+          radius={avatarCorner}
           name={displayName || username}
           live={live}
           liveOrbit
         />
         {coAuthors?.length ? <CoAuthorAvatarBadge users={coAuthors} size={avatarSize} /> : null}
-        <MomentAvatarOutline peek={live ? null : moment} radius={avatarRadius} />
+        <MomentAvatarOutline peek={live ? null : moment} radius={avatarCorner} />
       </Pressable>
 
       {/* Only the name row and the @handle open the profile, each sized to

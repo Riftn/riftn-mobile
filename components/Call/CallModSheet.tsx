@@ -43,7 +43,7 @@ export function CallModSheet({ participant, top, bottom, onPick, onClose }: {
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.cancel", { defaultValue: "Cancel" })} />
       <View style={[styles.card, top != null ? { top } : { bottom: bottom ?? 16 }]}>
         <View style={styles.head}>
-          <Avatar uri={peer.avatarUrl} size={36} radius={10} name={name.replace(/^@/, "")} />
+          <Avatar uri={peer.avatarUrl} size={36} name={name.replace(/^@/, "")} />
           <Text style={[styles.headName, { color: "#FFFFFF" }]} numberOfLines={1}>{name}</Text>
         </View>
         <Pressable style={styles.row} onPress={() => onPick(muted ? "unmute" : "mute")} accessibilityRole="button">

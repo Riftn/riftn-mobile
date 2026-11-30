@@ -1,14 +1,14 @@
 import SkeletonBlock from './SkeletonBlock';
 import React from "react";
 import { View } from "react-native";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 const CommentsSkeleton: React.FC = () => (
   <View className="px-4 pt-4">
     {Array.from({ length: 5 }).map((_, i) => (
       <View key={i} className="flex-row items-start gap-3 mb-5">
-        {/* Matches Avatar's own radius (size * 0.16) at 28px, so the skeleton
-            does not draw a circle where the real row draws a rounded square. */}
-        <SkeletonBlock className="w-7 h-7 rounded " />
+        {/* Same corner as the real 28px avatar, so nothing reshapes on load. */}
+        <SkeletonBlock className="w-7 h-7" style={{ borderRadius: avatarRadius(28) }} />
         <View className="flex-1">
           <SkeletonBlock className="h-4 rounded w-1/3 mb-1" />
           <SkeletonBlock className="h-3 rounded w-2/3 mb-2" />

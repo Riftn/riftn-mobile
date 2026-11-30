@@ -35,6 +35,7 @@ import { useUser } from "../../context/AuthContext";
 import { BoldText, stripBold } from "../../libs/bold-markup";
 import { getActivityShelfPreferences, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "../Stories/ActivityShelfMenu";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 export const NOTES_QUERY_KEY = ["dm-notes"] as const;
 
@@ -127,7 +128,7 @@ const AnimatedRect = Animated.createAnimatedComponent(Rect);
 const FACE = 56;
 const RING = 64;
 const RING_STROKE = 2.5;
-const RING_R = 14;
+const RING_R = avatarRadius(FACE) + (RING - FACE) / 2;
 
 /**
  * Countdown ring around a note's face: a rounded-square line that drains as
@@ -172,7 +173,7 @@ export function NoteTile({ author, note, label, onPress, placeholder, own }: { a
       <View style={{ width: RING, height: RING, alignItems: "center", justifyContent: "center" }}>
         {gif
           ? <SmartImage source={{ uri: gif }} style={{ width: FACE, height: FACE, borderRadius: 12 }} contentFit="cover" />
-          : <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={FACE} radius={12} name={nameOf(author)} />}
+          : <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={FACE} name={nameOf(author)} />}
         {note ? <NoteRing left={left} /> : null}
       </View>
       <Text className="text-theme-neutrals-400 text-[11px]" numberOfLines={1} style={{ maxWidth: 80 }}>{label}</Text>
@@ -267,7 +268,7 @@ function StageHead({ author, title, sub, onClose }: { author: StoryAuthor; title
   const avatar = getAvatarUrl(author.avatarImageUrl, 36);
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12 }}>
-      <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={36} radius={11} name={nameOf(author)} />
+      <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={36} name={nameOf(author)} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ color: WHITE, fontSize: 15, fontWeight: "700" }}>{title}</Text>
         <Text numberOfLines={1} style={{ color: WHITE_DIM, fontSize: 12.5 }}>{sub}</Text>
@@ -515,7 +516,7 @@ function MyNoteStage({ entry, onEdit, onClose }: { entry: NoteEntry; onEdit: () 
                 const uri = getAvatarUrl(a.avatarImageUrl, 26);
                 return (
                   <View key={a.address} style={{ marginLeft: i ? -8 : 0, borderRadius: 9, borderWidth: 2, borderColor: "rgba(0,0,0,0.55)" }}>
-                    <Avatar uri={uri && uri !== "default-avatar" ? uri : undefined} size={26} radius={8} name={nameOf(a)} />
+                    <Avatar uri={uri && uri !== "default-avatar" ? uri : undefined} size={26} name={nameOf(a)} />
                   </View>
                 );
               })}
@@ -759,7 +760,7 @@ function StatusTile({ author, note, own, label, onPress, onMenu }: {
       <View style={{ marginTop: 2, width: 66, height: 66, alignItems: "center", justifyContent: "center" }}>
         {gif
           ? <SmartImage source={{ uri: gif }} style={{ width: 58, height: 58, borderRadius: 11 }} contentFit="cover" />
-          : <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={58} radius={11} name={nameOf(author)} />}
+          : <Avatar uri={avatar && avatar !== "default-avatar" ? avatar : undefined} size={58} name={nameOf(author)} />}
         {note ? <NoteRing left={left} size={66} /> : null}
         {own && !gif ? (
           <View style={{ position: "absolute", right: -4, bottom: -4, width: 22, height: 22, borderRadius: 6, backgroundColor: isLight ? "#111114" : "#fff", alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: isLight ? "#fff" : "#000" }}>
@@ -833,7 +834,7 @@ export function NoteTag({ entry, onPress }: { entry: NoteEntry; onPress: () => v
 }
 
 /** The 24h ring around a chat card's face (a 44px rounded square). */
-export function NoteFaceRing({ note, size = 44, radius = 10 }: { note: Note; size?: number; radius?: number }) {
+export function NoteFaceRing({ note, size = 44, radius = avatarRadius(size) }: { note: Note; size?: number; radius?: number }) {
   const left = useNoteLeft(note);
   const ring = size + 10;
   return (
@@ -861,7 +862,7 @@ export function GroupCardNotes({ notes, onOpen }: { notes: NoteEntry[]; onOpen: 
           <Text style={{ color: c.ink2, fontSize: 12, flex: 1 }} numberOfLines={1}>{t("notes.inGroup", { defaultValue: "Notes from this group" })}</Text>
         ) : (
           <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 }}>
-            <Avatar uri={(() => { const u = getAvatarUrl(first.author.avatarImageUrl, 40); return u && u !== "default-avatar" ? u : undefined; })()} size={20} radius={6} name={nameOf(first.author)} />
+            <Avatar uri={(() => { const u = getAvatarUrl(first.author.avatarImageUrl, 40); return u && u !== "default-avatar" ? u : undefined; })()} size={20} name={nameOf(first.author)} />
             <NoteTag entry={first} onPress={() => onOpen(first)} />
           </View>
         )}

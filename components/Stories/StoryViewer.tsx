@@ -624,7 +624,7 @@ export default function StoryViewer({
             face with Follow as a small glass +, name and age, then bare icons. */}
         <View style={[styles.head, { top: insets.top + 14 }]} pointerEvents="box-none">
           <View style={styles.faceSlot}>
-            <Avatar uri={avatarOf(entry.author, 36)} size={36} radius={8} name={entry.author.username || entry.author.address} onPress={() => onOpenProfile(entry.author.address)} />
+            <Avatar uri={avatarOf(entry.author, 36)} size={36} name={entry.author.username || entry.author.address} onPress={() => onOpenProfile(entry.author.address)} />
             {!own && !entry.following ? (
               <Pressable
                 onPress={followAuthor}
@@ -1013,7 +1013,7 @@ function ViewerSheet({
               <ScrollView style={{ maxHeight: 360 }}>
                 {viewers.map((v) => (
                   <TouchableOpacity key={v.address} style={styles.viewerRow} accessibilityRole="link" accessibilityLabel={nameOf(v)} onPress={() => onViewProfile(v.address)}>
-                    <Avatar uri={avatarOf(v, 36)} size={34} radius={17} name={v.username || v.address} />
+                    <Avatar uri={avatarOf(v, 36)} size={34} name={v.username || v.address} />
                     <Text style={styles.viewerName} numberOfLines={1}>
                       {nameOf(v)}
                     </Text>

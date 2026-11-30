@@ -13,6 +13,7 @@ import CallRings from "./CallRings";
 import { stagePalette, withAlpha, type StagePalette } from "./callStage";
 import type { PeerIdentity } from "./usePeerIdentity";
 import type { AppThemeName } from "../../theme/colors";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 /**
  * The call stage: one full-screen surface for ringing, incoming, connecting,
@@ -161,7 +162,7 @@ export const CallIdentity: React.FC<{
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const size = direct ? Math.max(96, Math.min(180, Math.round(height * 0.23), Math.round(width * 0.48))) : AVATAR;
-  const corner = theme === "minimal" ? 0 : theme === "hacker" ? 4 : Math.round(size * 0.26);
+  const corner = theme === "minimal" ? 0 : theme === "hacker" ? 4 : avatarRadius(size);
   const detailColor = direct ? palette.fg : palette.muted;
   const headingOffset = direct && height >= 680 ? Math.round(height * 0.12) : 68;
   return (

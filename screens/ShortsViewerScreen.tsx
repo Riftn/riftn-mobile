@@ -2834,7 +2834,6 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                   // short; only the one being watched plays it.
                   animate={isActive}
                   size={48}
-                  style={styles.avatar}
                 />
                 <View style={styles.creatorText}>
                   <View style={styles.creatorNameRow}>
@@ -4545,11 +4544,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "500",
     ...TEXT_SHADOW,
-  },
-  // Web's `w-12 h-12 rounded-xl`. Avatar derives its own radius from the size
-  // (16% → 8), so the 12 web draws is set here.
-  avatar: {
-    borderRadius: 12,
   },
   pauseOverlay: {
     ...StyleSheet.absoluteFillObject,

@@ -61,7 +61,7 @@ it('uses the full avatar outline to open an active Moment from a feed card', () 
   jest.mocked(useOpenMoments).mockReturnValueOnce(openMoment);
   const view = render(<FeedCardHeader displayName="Araf" username="araf" address="author" avatarSize={36} />);
 
-  expect(jest.mocked(MomentAvatarOutline).mock.lastCall?.[0]).toEqual({ peek: moment, radius: 6 });
+  expect(jest.mocked(MomentAvatarOutline).mock.lastCall?.[0]).toEqual({ peek: moment, radius: 7 });
   fireEvent.press(view.UNSAFE_getAllByType(Pressable)[0]);
   expect(openMoment).toHaveBeenCalledTimes(1);
 });

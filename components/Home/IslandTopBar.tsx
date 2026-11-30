@@ -18,6 +18,7 @@ import { useFeedNavItems } from "./FeedNavBar";
 import FeedPillPullEffect from './FeedPillPullEffect';
 import type { HomePullMotion } from '../../context/HomePullRefreshContext';
 import { HeaderAccountButton } from "./HeaderAccountButton";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 // Use the same padded artwork and image box as the web capsule.
 const MARK = require("../../assets/web-icons/dehub-island-logo.png");
@@ -48,8 +49,8 @@ const CAPSULE_RADIUS = NAV_PILL_RADIUS;
 /** Riftn's soft corner (the badge plate, the tab pill): not a full circle. */
 const RADIUS = 15;
 /** The avatar, and the rows of the feed menu. */
-const AVATAR_RADIUS = 8;
 const AVATAR_SIZE = 28;
+const AVATAR_RADIUS = avatarRadius(AVATAR_SIZE);
 
 /**
  * The system theme's home top bar: one centred capsule floating over the feed

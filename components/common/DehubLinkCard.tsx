@@ -58,6 +58,7 @@ import { KeepDarkScope } from '../../libs/jsx/tone';
 import { arcadeCard } from '../../services/games.service';
 import { arcadeArt, arcadeSlugOf, sharedLink } from '../../libs/arcadeCard';
 import { formatCount } from '../../libs/format-count';
+import { avatarRadius } from "../../libs/avatar-shape";
 
 /** How many cards one message or caption may draw before the rest stay as text. */
 export const MAX_CARDS_PER_MESSAGE = 2;
@@ -1242,7 +1243,7 @@ const styles = StyleSheet.create({
   ctaText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   arcadeArt: { width: '100%', aspectRatio: 1200 / 630, backgroundColor: '#000', justifyContent: 'flex-end' },
   arcadeScrim: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 12, paddingBottom: 12, paddingTop: 40 },
-  arcadeAvatar: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
+  arcadeAvatar: { width: 36, height: 36, borderRadius: avatarRadius(36), borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
   arcadeAvatarEmpty: { backgroundColor: '#27272a', alignItems: 'center', justifyContent: 'center' },
   arcadeAvatarLetter: { color: '#fff', fontSize: 14, fontWeight: '600' },
   arcadeName: { color: '#fff', fontSize: 14, fontWeight: '600' },

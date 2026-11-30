@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/colors";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 /*
  * Messages: the clean list (picked 2026-11-24, replaces the glass cards).
@@ -17,7 +18,7 @@ import { useAppPrefs } from "../../hooks/useAppPrefs";
 export const CHAT_ROW_INSET = 16;
 export const CHAT_ROW_PHOTO = 52;
 /** Photo corners: squared off like the buttons, not round. */
-export const CHAT_ROW_RADIUS = 10;
+export const CHAT_ROW_RADIUS = avatarRadius(CHAT_ROW_PHOTO);
 export const CHAT_ROW_TEXT_LEFT = CHAT_ROW_INSET + CHAT_ROW_PHOTO + 12;
 export const CHAT_ROW_MIN_HEIGHT = 76;
 

@@ -5,6 +5,7 @@ import { MINIMAL_HAIRLINE, MINIMAL_INSET } from "../../theme/minimal";
 import { FEED_BENTO_RADIUS } from "../../libs/feed-image-layout";
 import SkeletonBlock from "./SkeletonBlock";
 import { useRouteBusy } from '../../context/RouteBusyContext';
+import { avatarRadius } from "../../libs/avatar-shape";
 
 interface FeedCardSkeletonProps {
   count?: number;
@@ -28,7 +29,7 @@ const FeedCardSkeleton: React.FC<FeedCardSkeletonProps> = ({ count = 3, cinemati
         const firstMedia = edge && idx === 0 && topChromeInset > 0;
         const header = (
           <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, marginBottom: 12 }}>
-            <SkeletonBlock style={{ width: 36, height: 36, borderRadius: shape ? 6 : 0 }} />
+            <SkeletonBlock style={{ width: 36, height: 36, borderRadius: shape ? avatarRadius(36) : 0 }} />
             <View style={{ flex: 1, gap: 6, paddingTop: 2 }}>
               <SkeletonBlock style={{ width: "65%", maxWidth: 128, height: 14 }} />
               <SkeletonBlock style={{ width: "45%", maxWidth: 80, height: 12 }} />

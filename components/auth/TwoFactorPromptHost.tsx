@@ -29,6 +29,7 @@ import { AuthButton, AuthErrorNotice, AuthTextButton, authColors, authText } fro
 import { useTwoFactorPrompt, type TwoFactorPrompt } from "../../libs/two-factor-login";
 import { getAvatarUrl } from "../../libs/misc";
 import { openInApp } from "../../libs/links.utils";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 const screenHosts: symbol[] = [];
 const hostListeners = new Set<() => void>();
@@ -229,7 +230,7 @@ export function TwoFactorSignIn({ prompt }: { prompt: TwoFactorPrompt }) {
 
 const styles = StyleSheet.create({
   who: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  avatar: { width: 24, height: 24, borderRadius: 12 },
+  avatar: { width: 24, height: 24, borderRadius: avatarRadius(24)},
   initial: { backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center" },
   initialText: { color: authColors.label, fontSize: 12, fontWeight: "700" },
   backup: {

@@ -83,6 +83,7 @@ import AssistantActionCard from "../Assistant/AssistantActionCard";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
 import { stripBold } from "../../libs/bold-markup";
 import { isDmCallNotice, localizeDmCallPreview } from "../../libs/callNote";
+import { avatarRadius } from "../../libs/avatar-shape";
 
 /**
  * A line of yours that did not go out: it stays where it was sent, with
@@ -966,7 +967,6 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                   : undefined
               }
               size={28}
-              radius={5}
               name={senderUser?.displayName || senderUser?.username}
             />
           )}
@@ -979,10 +979,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     : undefined
                 }
                 size={28}
-                radius={5}
                 name={senderUser?.displayName || senderUser?.username}
               />
-              <MomentAvatarOutline peek={senderMoment} radius={5} />
+              <MomentAvatarOutline peek={senderMoment} radius={avatarRadius(28)} />
             </TouchableOpacity>
           )}
 

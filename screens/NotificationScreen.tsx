@@ -121,6 +121,7 @@ import {
 } from "../theme/minimal";
 import { Collapsible, CollapsibleChevron } from "../components/ui/Collapsible";
 import { openMomentById } from '../libs/open-moment';
+import { avatarRadius } from "../libs/avatar-shape";
 
 type NotificationTypeFilter = 'all' | 'likes' | 'follows' | 'comments' | 'reposts' | 'features' | 'communities' | 'stores' | 'subscriptions' | 'tips' | 'payments' | 'livestreams';
 
@@ -2601,7 +2602,7 @@ const NotificationScreen = () => {
         <RouteBusyMark />
         {/* Avatar with badge overlay */}
         <View className="relative">
-          <SkeletonBlock className="w-11 h-11 rounded-md " />
+          <SkeletonBlock className="w-11 h-11" style={{ borderRadius: avatarRadius(44) }} />
           {/* Type badge */}
           <SkeletonBlock
             className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full "

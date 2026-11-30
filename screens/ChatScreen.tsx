@@ -168,6 +168,7 @@ import { dismissReadMessageNotifications } from "../services/push/push.service";
 import { clearPendingChatLink, copyChatMessageLink, peekPendingChatLink, toastNotInLinkedChat, useLinkedMessage } from "../libs/chatMessageLink";
 import EmojiSheet from "../components/Upload/EmojiSheet";
 import CommentLikersSheet from "../components/Comments/CommentLikersSheet";
+import { avatarRadius } from "../libs/avatar-shape";
 
 /** Safely extract a plain string ID from either a raw string or a populated Mongoose document. */
 function resolveConvId(...vals: unknown[]): string {
@@ -2338,8 +2339,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
           if (id) showUserProfile(id, { source: "chat-header" });
         }}
       >
-        <Avatar uri={peerAvatarUri} size={40} radius={9} name={peer.displayName || peer.username} />
-        <MomentAvatarOutline peek={peerMoment} radius={9} />
+        <Avatar uri={peerAvatarUri} size={40} name={peer.displayName || peer.username} />
+        <MomentAvatarOutline peek={peerMoment} radius={avatarRadius(40)} />
       </TouchableOpacity>
     ),
     [peerAvatarUri, peer.username, peer.address, showUserProfile, peer.displayName, peerMoment, openPeerMoments],

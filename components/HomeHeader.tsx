@@ -16,13 +16,14 @@ import { useOwnAvatarTarget } from "../libs/signInHandoff";
 import { useAppTheme } from "../context/ThemeContext";
 import { NAV_PILL_SIDE_INSET } from "./Home/FeedNavBar";
 import { HeaderAccountButton } from "./Home/HeaderAccountButton";
+import { avatarRadius } from "../libs/avatar-shape";
 
 /** Drawn size of the avatar: the bell's size, so it is easy to see and hit. */
 const ICON = 30;
 /** How far the avatar and bell sit inside the feed pill's side edges. */
 const PILL_INSET = 4;
 /** Web's avatar corner (rounded-lg), so the two match. */
-const AVATAR_RADIUS = 8;
+const AVATAR_RADIUS = avatarRadius(ICON);
 
 interface HomeHeaderProps {
   pullDistance?: SharedValue<number>;
