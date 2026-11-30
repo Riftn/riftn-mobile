@@ -43,6 +43,7 @@ import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import type { Community } from "../../types/community";
 import { PinnedCommunityWash } from "../Communities/PinnedCommunityStage";
 import ProfileFieldsList, { type ProfileField } from "../Profile/ProfileFieldsList";
+import ProfileExperience from "../Profile/ProfileExperience";
 import { localTimeLine, useProfileLocalTime } from "../../hooks/useProfileLocalTime";
 
 const GLASS_GRADIENT: [string, string, string] = [
@@ -80,6 +81,8 @@ export interface UserProfileHeaderProps {
   bioLanguage?: string | null;
   /** Label/value lines under the bio — see ProfileFieldsList. */
   profileFields?: ProfileField[] | null;
+  /** Jobs and company logos — see ProfileExperience. */
+  experience?: unknown;
   publicTimeZone?: string;
   /** The profile's `customs`: account type, category and business contact email. */
   customs?: Record<string, unknown>;
@@ -133,6 +136,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   bio,
   bioLanguage,
   profileFields,
+  experience,
   publicTimeZone,
   customs,
   isFollowing = false,
@@ -451,6 +455,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           <ProfileSongRow customs={customs} isOwn={!!isOwnProfile} />
 
           <ProfileFieldsList fields={profileFields} />
+          <ProfileExperience experience={experience} />
           {localTime ? (
             <Text className="mt-1 text-sm text-zinc-400">
               {localTimeLine(t as never, localTime, publicTimeZone)}

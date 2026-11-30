@@ -27,6 +27,7 @@ import Avatar from "../components/common/Avatar";
 import Icon from "../components/ui/Icon";
 import AccountTypeSection from "../components/Profile/AccountTypeSection";
 import ProfileSongSection from "../components/Profile/ProfileSongSection";
+import ProfileExperienceSection from "../components/Profile/ProfileExperienceSection";
 import { openCroppedImagePicker, resizeAndCompress, createRNImageFile, AVATAR_UPLOAD_SIDE } from "../libs/assets.util";
 import { runWithPermissions } from "../libs/permissions.util";
 import { AuthService } from "../services/auth.service";
@@ -669,6 +670,9 @@ const EditProfileScreen = () => {
                 </Text>
               ) : null}
             </View>
+
+            {/* Experience — jobs with company logos, shown as a strip under the bio; saves on its own. */}
+            <ProfileExperienceSection />
 
             <View className="flex-row items-center gap-4 py-2">
               <View className="flex-1">
