@@ -19265,7 +19265,15 @@
       "makeTitle": "Maak je PlayCoin",
       "boardTitle": "Meest gehouden PlayCoins",
       "boardEmpty": "Nog geen PlayCoins. Maak de eerste.",
-      "perSecond": "+{{n}} per seconde"
+      "perSecond": "+{{n}} per seconde",
+      "drawOpen": "Teken het voor me",
+      "drawHint": "We tekenen 4 plaatjes op basis van \"{{name}}\". Voeg een stijl toe als je wilt en tik op de mooiste.",
+      "drawNeedName": "Typ eerst de naam van je munt, daar tekenen we vanuit.",
+      "drawStyle": "Stijl, zoals gouden draak, neon (optioneel)",
+      "drawButton": "Tekenen",
+      "drawAgain": "Opnieuw tekenen",
+      "drawPick": "Plaatje {{n}} gebruiken",
+      "drawSaved": "Nieuw plaatje opgeslagen"
     }
   },
   "notes": {

@@ -19049,7 +19049,15 @@
       "makeTitle": "اصنع عملتك PlayCoin",
       "boardTitle": "أكثر PlayCoins حيازة",
       "boardEmpty": "لا توجد PlayCoins بعد. اصنع الأولى.",
-      "perSecond": "+{{n}} في الثانية"
+      "perSecond": "+{{n}} في الثانية",
+      "drawOpen": "ارسمها لي",
+      "drawHint": "نرسم 4 صور من \"{{name}}\". أضف أسلوبًا إن أردت، ثم اضغط على الصورة التي تريدها.",
+      "drawNeedName": "اكتب اسم عملتك أولًا، فنحن نرسم منه.",
+      "drawStyle": "الأسلوب، مثل تنين ذهبي، نيون (اختياري)",
+      "drawButton": "ارسم",
+      "drawAgain": "ارسم مرة أخرى",
+      "drawPick": "استخدم الصورة {{n}}",
+      "drawSaved": "تم حفظ الصورة الجديدة"
     }
   },
   "notes": {

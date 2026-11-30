@@ -18514,7 +18514,15 @@
       "makeTitle": "Make your PlayCoin",
       "boardTitle": "Most held PlayCoins",
       "boardEmpty": "No PlayCoins yet. Make the first one.",
-      "perSecond": "+{{n}} a second"
+      "perSecond": "+{{n}} a second",
+      "drawOpen": "Draw it for me",
+      "drawHint": "We draw 4 pictures from \"{{name}}\". Add a style if you like, then tap the one you want.",
+      "drawNeedName": "Type your coin name first, we draw from it.",
+      "drawStyle": "Style, like gold dragon, neon (optional)",
+      "drawButton": "Draw",
+      "drawAgain": "Draw again",
+      "drawPick": "Use picture {{n}}",
+      "drawSaved": "New picture saved"
     }
   },
   "notes": {
