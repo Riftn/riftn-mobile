@@ -34,8 +34,9 @@ export function postTextRuns(text: string): { text: string; styles: PostTextStyl
   return runs;
 }
 
+/** Plain text: style markers dropped and `[label](url)` read as its label. */
 export function stripPostTextStyles(text: string): string {
-  return postTextRuns(text).map(run => run.text).join('');
+  return stripPostLinks(postTextRuns(text).map(run => run.text).join(''));
 }
 
 export function encodePostText(text: string, styles: readonly PostTextStyle[]): string {
@@ -70,4 +71,74 @@ export function togglePostTextStyle(
   const next = before + encodePostText(selected, [style]) + after;
   if (next.length > limit) return null;
   return { text: next, selection: { start: start + opening.length, end: end + opening.length } };
+}
+
+/**
+ * Linked words: `[label](https://…)` shows as the label, underlined, opening
+ * the address. Only http and https addresses count; anything else (a
+ * `javascript:` address, a space, a bracket) is left as the literal text it
+ * was typed as, so nothing here can make a link out of something unsafe.
+ */
+const POST_LINK_SOURCE = String.raw`\[([^\[\]\n]{1,200})\]\((https?:\/\/[^\s()<>\[\]"'\x60\\]{1,2000})\)`;
+
+/** A fresh `[label](url)` matcher: group 1 is the label, group 2 the address. */
+export function createPostLinkRegex(): RegExp {
+  return new RegExp(POST_LINK_SOURCE, 'gi');
+}
+
+/**
+ * The address a typed link points at, or null when it is not a web address.
+ * A bare `riftn.com` gets https://. Characters that would end the link early
+ * are percent-encoded.
+ */
+export function safePostLinkUrl(raw: string): string | null {
+  let value = (raw || '').trim();
+  if (!value || /\s/.test(value)) return null;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) value = 'https://' + value.replace(/^\/+/, '');
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+  if (!parsed.hostname || !parsed.hostname.includes('.')) return null;
+  const href = parsed.href.replace(/[()<>[\]"'\x60\\]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase());
+  return href.length <= 2000 ? href : null;
+}
+
+/** Link words as stored: brackets and line breaks in the words are dropped. */
+export function cleanPostLinkLabel(label: string): string {
+  return label.replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+export function encodePostLink(label: string, url: string): string {
+  return '[' + cleanPostLinkLabel(label) + '](' + url + ')';
+}
+
+/** `[label](url)` → `label`, for titles, previews and share text. */
+export function stripPostLinks(text: string): string {
+  if (!text || !text.includes('](')) return text;
+  return text.replace(createPostLinkRegex(), (_, label: string) => label);
+}
+
+/** Turn the selected words of a plain text field into a link. */
+export function applyPostLink(
+  text: string, selection: PostTextSelection, rawUrl: string, limit: number,
+): { text: string; selection: PostTextSelection } | null {
+  const { start, end } = selection;
+  if (start === end || start < 0 || end > text.length) return null;
+  const url = safePostLinkUrl(rawUrl);
+  if (!url) return null;
+  const selected = text.slice(start, end);
+  // Keep the spaces around the words outside the link.
+  const lead = selected.length - selected.trimStart().length;
+  const trail = selected.length - selected.trimEnd().length;
+  const label = cleanPostLinkLabel(stripPostTextStyles(stripPostLinks(selected)));
+  if (!label) return null;
+  const link = encodePostLink(label, url);
+  const next = text.slice(0, start + lead) + link + text.slice(end - trail);
+  if (next.length > limit) return null;
+  const caret = start + lead + link.length;
+  return { text: next, selection: { start: caret, end: caret } };
 }
