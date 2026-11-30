@@ -57,6 +57,21 @@ export function lastSeenWhen(at: string | number | Date, language: string | unde
   if (!Number.isFinite(ms)) return null;
   const diff = Math.max(0, now - ms);
   if (diff < 60_000) return null;
+  // The chat screen asks on every render with a `now` that only moves every
+  // 30 seconds, and building an Intl formatter is slow on Hermes. Same
+  // moment, same language, same clock reading: same words.
+  const key = `${ms}|${language ?? ""}|${now}`;
+  const known = recentWhen.get(key);
+  if (known !== undefined) return known;
+  const when = formatLastSeen(ms, diff, language, now);
+  if (recentWhen.size >= 16) recentWhen.clear();
+  recentWhen.set(key, when);
+  return when;
+}
+
+const recentWhen = new Map<string, string>();
+
+function formatLastSeen(ms: number, diff: number, language: string | undefined, now: number): string {
   try {
     if (diff < 24 * 3600_000) {
       const rtf = new Intl.RelativeTimeFormat(language || undefined, { numeric: "always", style: "short" });

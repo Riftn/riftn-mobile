@@ -46,7 +46,7 @@ function SponsoredAdVideo({ uri }: { uri: string }) {
 }
 
 /** Native presentation and viewability tracking for a served POVR creative. */
-export default function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
+function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const containerRef = useRef<View | null>(null);
@@ -210,3 +210,7 @@ export default function SponsoredAdCard({ ad }: SponsoredAdCardProps) {
     </Pressable>
   );
 }
+
+// Memoised: the list of posts under it draws one card at a time, and each of
+// those renders of the parent would otherwise redraw the ad too.
+export default React.memo(SponsoredAdCard);

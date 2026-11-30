@@ -6,6 +6,11 @@ import { listCreatorAssets, updateCreatorSelection, type CreatorAsset, type Libr
 import { libraryRequest } from '../../libs/libraryRequest';
 import { ImageLayersPanel } from './ImageLayersPanel';
 
+// Declared out here, not inside the component: a component created during a
+// render is a new type each time, so every button was torn down and rebuilt
+// on each tick of a checkbox.
+const Button = ({ text, onPress, disabled = false, selected: pressed = false }: { text: string; onPress(): void; disabled?: boolean; selected?: boolean }) => <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected: pressed }} disabled={disabled} onPress={onPress} className="min-h-11 justify-center rounded-lg border border-theme-neutrals-600 px-3 py-2" style={{ opacity: disabled ? 0.4 : 1 }}><Text className="text-theme-neutrals-100">{text}</Text></Pressable>;
+
 export default function CreatorLibraryManager({ wallet }: { wallet?: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -55,7 +60,6 @@ export default function CreatorLibraryManager({ wallet }: { wallet?: string }) {
     finally { if (request === version.current) { inFlight.current = false; setBusy(false); } }
   };
   if (!wallet) return null;
-  const Button = ({ text, onPress, disabled = false, selected: pressed = false }: { text: string; onPress(): void; disabled?: boolean; selected?: boolean }) => <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected: pressed }} disabled={disabled} onPress={onPress} className="min-h-11 justify-center rounded-lg border border-theme-neutrals-600 px-3 py-2" style={{ opacity: disabled ? 0.4 : 1 }}><Text className="text-theme-neutrals-100">{text}</Text></Pressable>;
   return <>
     <View className="px-4 py-2"><Button text={t('multiPost.manage')} onPress={() => setOpen(true)} /></View>
     <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>

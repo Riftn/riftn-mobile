@@ -502,36 +502,43 @@ export function useStages(): UseStagesReturn {
 
   const refreshSpaces = useCallback(async () => {
     try {
-      const { data, error } = await supabase
-        .from("audio_spaces")
-        .select(SPACE_COLUMNS)
-        .eq("status", "live")
-        .order("started_at", { ascending: false });
-      if (error) throw error;
-      setLiveSpaces((data as unknown as AudioSpace[]) || []);
-
-      const { data: endedData, error: endedError } = await supabase
-        .from("audio_spaces")
-        .select(SPACE_COLUMNS)
-        .eq("status", "ended")
-        .order("ended_at", { ascending: false })
-        .limit(20);
-      if (endedError) throw endedError;
-      setPastSpaces((endedData as unknown as AudioSpace[]) || []);
-
       // Upcoming, soonest first. Stages whose time came and went without the
       // host starting them drop off the shelf after a grace period rather than
       // being deleted — the row stays reachable by link so a shared card still
       // resolves, it just stops sitting in the upcoming list forever.
       const cutoff = new Date(Date.now() - SCHEDULED_GRACE_MS).toISOString();
-      const { data: scheduledData, error: scheduledError } = await supabase
-        .from("audio_spaces")
-        .select(SPACE_COLUMNS)
-        .eq("status", "scheduled")
-        .gte("scheduled_at", cutoff)
-        .order("scheduled_at", { ascending: true });
-      if (scheduledError) throw scheduledError;
-      setScheduledSpaces((scheduledData as unknown as AudioSpace[]) || []);
+      // The three lists are asked for together. One after the other, the
+      // shelves filled in one network round trip apart and everything reading
+      // the stage context re-rendered three times; this is one wait and one
+      // render. Results are still applied in the old order, stopping at the
+      // first that failed.
+      const [live, ended, scheduled] = await Promise.all([
+        supabase
+          .from("audio_spaces")
+          .select(SPACE_COLUMNS)
+          .eq("status", "live")
+          .order("started_at", { ascending: false }),
+        supabase
+          .from("audio_spaces")
+          .select(SPACE_COLUMNS)
+          .eq("status", "ended")
+          .order("ended_at", { ascending: false })
+          .limit(20),
+        supabase
+          .from("audio_spaces")
+          .select(SPACE_COLUMNS)
+          .eq("status", "scheduled")
+          .gte("scheduled_at", cutoff)
+          .order("scheduled_at", { ascending: true }),
+      ]);
+      if (live.error) throw live.error;
+      setLiveSpaces((live.data as unknown as AudioSpace[]) || []);
+
+      if (ended.error) throw ended.error;
+      setPastSpaces((ended.data as unknown as AudioSpace[]) || []);
+
+      if (scheduled.error) throw scheduled.error;
+      setScheduledSpaces((scheduled.data as unknown as AudioSpace[]) || []);
     } catch (err) {
       log.error("Error fetching stages:", err);
     }
@@ -588,7 +595,7 @@ export function useStages(): UseStagesReturn {
     },
     onUserOffline: (_connection: RtcConnection, remoteUid: number, _reason: UserOfflineReasonType) => {
       log.info("Stage user left:", remoteUid);
-      setActiveSpeakerUids(prev => prev.filter(u => u !== remoteUid));
+      setActiveSpeakerUids(prev => (prev.includes(remoteUid) ? prev.filter(u => u !== remoteUid) : prev));
       // A sharer who force-quits never gets to stop their video cleanly.
       setScreenShareUid(prev => (prev === remoteUid ? null : prev));
     },
@@ -626,7 +633,13 @@ export function useStages(): UseStagesReturn {
       const active = speakers
         .filter((s: any) => (s.volume || 0) > 10)
         .map((s: any) => s.uid as number);
-      setActiveSpeakerUids(active);
+      // This report lands twice a second for as long as the room is open. The
+      // list sits in the stage context, so a new array each time re-rendered
+      // every reader of it (mini players, link cards, the rails) at that rate
+      // even with nobody talking. Keep the old one while the speakers are the same.
+      setActiveSpeakerUids(prev => (
+        prev.length === active.length && prev.every((uid, i) => uid === active[i]) ? prev : active
+      ));
       // uid 0 is the local user in Agora's volume report.
       if (active.includes(0)) touchStageSpeech();
     },
@@ -1457,10 +1470,14 @@ export function useStages(): UseStagesReturn {
       );
 
       if (seatError) throw seatError;
-      await recountSpace(spaceId);
+      // The headcount is settled while the audio connects, not before it: the
+      // join needs the seat, not the count, and waiting on the recount held
+      // the room's sound back by a round trip on every join. It never throws.
+      const recounted = recountSpace(spaceId);
 
       const success = await joinStageChannel(space, rejoiningRole);
       if (!success) {
+        await recounted;
         // The seat was taken above; give it back or the room keeps a ghost.
         await signed(
           supabase.from("space_participants")

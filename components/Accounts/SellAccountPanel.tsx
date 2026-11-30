@@ -167,18 +167,12 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
               placeholderTextColor="#8B8D90"
               style={styles.input}
             />
-            <Text style={styles.hint}>
-              {priceValid && config
-                ? t("accounts.priceOk", {
-                    usd: (priceNumber * config.dhbUsdPeg).toLocaleString(appLocale(), {
-                      maximumFractionDigits: 2,
-                    }),
-                  })
-                : t("accounts.priceRange", {
-                    min: minPrice.toLocaleString(appLocale()),
-                    max: maxPrice.toLocaleString(appLocale()),
-                  })}
-            </Text>
+            <PriceHint
+              priceNumber={priceNumber}
+              usdPeg={priceValid && config ? config.dhbUsdPeg : null}
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+            />
           </View>
 
           <View style={styles.field}>
@@ -252,7 +246,41 @@ const SellAccountPanel: React.FC<Props> = ({ isAuthed, onSignIn }) => {
   );
 };
 
-const SaleRow: React.FC<{ sale: AccountSale; label: string }> = ({ sale, label }) => (
+// The line under the price field. Its own memoised component so typing in the
+// pitch field does not format these numbers again on every keystroke.
+// `usdPeg` is null while the price is not a valid one to list at.
+const PriceHint = React.memo(function PriceHint({
+  priceNumber,
+  usdPeg,
+  minPrice,
+  maxPrice,
+}: {
+  priceNumber: number;
+  usdPeg: number | null;
+  minPrice: number;
+  maxPrice: number;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Text style={styles.hint}>
+      {usdPeg !== null
+        ? t("accounts.priceOk", {
+            usd: (priceNumber * usdPeg).toLocaleString(appLocale(), {
+              maximumFractionDigits: 2,
+            }),
+          })
+        : t("accounts.priceRange", {
+            min: minPrice.toLocaleString(appLocale()),
+            max: maxPrice.toLocaleString(appLocale()),
+          })}
+    </Text>
+  );
+});
+
+// History rows are memoised for the same reason: each formats a number, and
+// nothing about them changes while the form above is being typed in.
+const SaleRow = React.memo(function SaleRow({ sale, label }: { sale: AccountSale; label: string }) {
+  return (
   <View style={styles.row}>
     <View style={styles.rowMain}>
       <Text style={styles.rowHandle} numberOfLines={1}>
@@ -263,13 +291,19 @@ const SaleRow: React.FC<{ sale: AccountSale; label: string }> = ({ sale, label }
     </View>
     <Text style={styles.rowPrice}>{sale.paidDhb.toLocaleString(appLocale())} <DhbCoin /></Text>
   </View>
-);
+  );
+});
 
-const HistoryRow: React.FC<{ listing: MyAccountListing; soldLabel: string; withdrawnLabel: string }> = ({
+const HistoryRow = React.memo(function HistoryRow({
   listing,
   soldLabel,
   withdrawnLabel,
-}) => (
+}: {
+  listing: MyAccountListing;
+  soldLabel: string;
+  withdrawnLabel: string;
+}) {
+  return (
   <View style={styles.row}>
     <View style={styles.rowMain}>
       <Text style={styles.rowHandleMuted} numberOfLines={1}>
@@ -282,7 +316,8 @@ const HistoryRow: React.FC<{ listing: MyAccountListing; soldLabel: string; withd
     </View>
     <Text style={styles.rowPriceMuted}>{listing.priceDhb.toLocaleString(appLocale())} <DhbCoin /></Text>
   </View>
-);
+  );
+});
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },

@@ -196,12 +196,16 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
   }, [username, creator, address, showUserProfile]);
   const handlePressAvatar = handlePressCreator;
   let relativeTime = createdAt as string;
-  try {
-    const dateObj = new Date(createdAt);
-    if (!isNaN(dateObj.getTime())) {
-      relativeTime = formatDistance(dateObj, new Date(), { addSuffix: true });
-    }
-  } catch {}
+  // Only the row layout prints the age; the tall and grid tiles skip the
+  // date-fns work, which otherwise runs for every tile on every render.
+  if (!tall && !grid) {
+    try {
+      const dateObj = new Date(createdAt);
+      if (!isNaN(dateObj.getTime())) {
+        relativeTime = formatDistance(dateObj, new Date(), { addSuffix: true });
+      }
+    } catch {}
+  }
 
   const hasThumbnail =
     typeof thumbnail === "string" && thumbnail.trim().length > 0;

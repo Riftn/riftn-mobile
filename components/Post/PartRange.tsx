@@ -49,6 +49,21 @@ export function partLengthLabel(seconds: number): string {
   return s >= 60 ? clock(s) : `${s} s`;
 }
 
+/**
+ * One bar of the wave. Memoised: the wave holds still while a handle is
+ * dragged, so each move only redraws the bars the handle crosses.
+ */
+const Bar = React.memo(function Bar({ left, width, height, lit, ink }: {
+  left: number; width: number; height: number; lit: boolean; ink: string;
+}) {
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.bar, { left, width, height: `${height}%`, opacity: lit ? 1 : 0.28, backgroundColor: ink }]}
+    />
+  );
+});
+
 interface Props {
   seed: string;
   duration: number;
@@ -157,16 +172,13 @@ export default function PartRange({ seed, duration, start, end, onChange }: Prop
           const mid = at + bucket / 2;
           const lit = mid >= start && mid <= end;
           return (
-            <View
+            <Bar
               key={k}
-              pointerEvents="none"
-              style={[styles.bar, {
-                left: x + 1,
-                width: Math.max(1.5, width / BARS - 2.5),
-                height: `${Math.round(barHeight(seedHash, k) * 100)}%`,
-                opacity: lit ? 1 : 0.28,
-                backgroundColor: ink,
-              }]}
+              left={x + 1}
+              width={Math.max(1.5, width / BARS - 2.5)}
+              height={Math.round(barHeight(seedHash, k) * 100)}
+              lit={lit}
+              ink={ink}
             />
           );
         })}

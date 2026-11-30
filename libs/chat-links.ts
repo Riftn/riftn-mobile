@@ -60,10 +60,17 @@ export type ChatTextToken =
  */
 const MAX_LINKABLE_WORD_LENGTH = 512;
 
+// Built once, on first use. The pattern carries every TLD above, and compiling
+// it again for each word of each message was most of the cost of this pass.
+let urlWithBoundaryRegex: RegExp | null = null;
+
 /** Split a single word into its text and link runs. */
 function tokenizeWord(word: string): ChatTextToken[] {
   const tokens: ChatTextToken[] = [];
-  const regex = new RegExp(URL_WITH_BOUNDARY_SRC, 'gi');
+  const regex = urlWithBoundaryRegex ?? (urlWithBoundaryRegex = new RegExp(URL_WITH_BOUNDARY_SRC, 'gi'));
+  // Shared and stateful: start every word from the top, including after a
+  // word that threw part-way through.
+  regex.lastIndex = 0;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
@@ -127,7 +134,9 @@ export function tokenizeChatText(text?: string | null): ChatTextToken[] {
   for (const chunk of source.split(/(\s+)/)) {
     if (!chunk) continue;
 
-    if (chunk.length > MAX_LINKABLE_WORD_LENGTH || /^\s/.test(chunk)) {
+    // Every link pattern needs a dot (`www.` or `.tld`), so a word without one
+    // is plain text and skips the matcher altogether.
+    if (chunk.length > MAX_LINKABLE_WORD_LENGTH || /^\s/.test(chunk) || !chunk.includes('.')) {
       pushText(chunk);
       continue;
     }

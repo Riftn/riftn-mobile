@@ -61,10 +61,19 @@ const monthDate = (ym: string) => {
   return new Date(Date.UTC(y, (m || 1) - 1, 1));
 };
 
+// One formatter per language: building an Intl formatter is slow on Hermes and
+// the details sheet formats two dates per job.
+const monthFormats = new Map<string | undefined, Intl.DateTimeFormat>();
+
 /** "Mar 2023" in the reader's language. */
 export function formatMonth(ym: string, locale?: string): string {
   try {
-    return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(monthDate(ym));
+    let format = monthFormats.get(locale);
+    if (!format) {
+      format = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+      monthFormats.set(locale, format);
+    }
+    return format.format(monthDate(ym));
   } catch {
     const [y, m] = ym.split('-').map(Number);
     return `${SHORT_MONTHS[(m || 1) - 1]} ${y}`;

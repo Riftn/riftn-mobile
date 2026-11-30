@@ -5,7 +5,7 @@
  * A chapter or a line's timestamp opens the post at that moment (onSeek).
  * Viewer corrections stay web-only for now.
  */
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { View, Text, Pressable, TextInput, StyleSheet, ActivityIndicator, Share } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -26,30 +26,56 @@ function plainText(segments: TranscriptSegment[]) {
   return segments.map((s) => `[${formatTimestamp(s.start)}] ${s.text.trim()}`).join("\n");
 }
 
+const NO_SEGMENTS: TranscriptSegment[] = [];
+
+/**
+ * One line of the transcript. Memoised: a long video has hundreds of them and
+ * every key typed into the search box re-renders the section.
+ */
+const TranscriptLine = React.memo(function TranscriptLine({ segment, onSeek, onCopy }: {
+  segment: TranscriptSegment;
+  onSeek?: (seconds: number) => void;
+  onCopy: (segment: TranscriptSegment) => void;
+}) {
+  return (
+    <Pressable style={styles.line} onPress={onSeek ? () => onSeek(segment.start) : undefined} onLongPress={() => onCopy(segment)}>
+      <Text style={styles.stamp}>{formatTimestamp(segment.start)}</Text>
+      <Text style={styles.lineText}>{segment.text.trim()}</Text>
+    </Pressable>
+  );
+});
+
 export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number | string; onSeek?: (seconds: number) => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { transcript, status, inFlight, canRetry, isLoading, start } = useTranscript("video", String(tokenId), open);
 
-  const segments = transcript?.segments ?? [];
+  const segments = transcript?.segments ?? NO_SEGMENTS;
   const chapters = transcript?.chapters ?? [];
   const overview = transcript?.summary ?? null;
   const q = query.trim().toLowerCase();
 
-  const filtered = useMemo(() => {
-    const indexed = segments.map((segment, index) => ({ segment, index }));
-    return q ? indexed.filter(({ segment }) => segment.text.toLowerCase().includes(q)) : indexed;
-  }, [segments, q]);
+  // Lower-cased once per transcript, not once per line per key typed.
+  const indexed = useMemo(
+    () => segments.map((segment, index) => ({ segment, index, lower: segment.text.toLowerCase() })),
+    [segments],
+  );
+  const filtered = useMemo(() => (q ? indexed.filter(({ lower }) => lower.includes(q)) : indexed), [indexed, q]);
+
+  // The caller passes a new onSeek each render; the lines get one that holds still.
+  const onSeekRef = useRef(onSeek);
+  onSeekRef.current = onSeek;
+  const seekLine = useCallback((seconds: number) => { onSeekRef.current?.(seconds); }, []);
 
   const copyAll = () => copyToClipboard(plainText(segments));
   const shareAll = () => {
     Share.share({ message: plainText(segments) }).catch(() => {});
   };
-  const copyLine = (s: TranscriptSegment) => {
+  const copyLine = useCallback((s: TranscriptSegment) => {
     copyToClipboard(`[${formatTimestamp(s.start)}] ${s.text.trim()}`);
     toastSuccess(t("copy.dea0ff385abf", { defaultValue: " Copy" }).trim());
-  };
+  }, [t]);
 
   return (
     <View style={styles.wrap}>
@@ -193,10 +219,7 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
               ) : (
                 <View style={{ gap: 8 }}>
                   {filtered.slice(0, 400).map(({ segment: s, index }) => (
-                    <Pressable key={index} style={styles.line} onPress={onSeek ? () => onSeek(s.start) : undefined} onLongPress={() => copyLine(s)}>
-                      <Text style={styles.stamp}>{formatTimestamp(s.start)}</Text>
-                      <Text style={styles.lineText}>{s.text.trim()}</Text>
-                    </Pressable>
+                    <TranscriptLine key={index} segment={s} onSeek={onSeek ? seekLine : undefined} onCopy={copyLine} />
                   ))}
                 </View>
               )}

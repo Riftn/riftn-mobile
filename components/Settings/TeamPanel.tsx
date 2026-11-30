@@ -491,11 +491,29 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
   );
 }
 
+const ACTIVITY_DATE = { dateStyle: 'short', timeStyle: 'short' } as const;
+
 function ActivitySection() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const activity = useQuery({ queryKey: ['team-activity'], queryFn: getTeamActivity, enabled: open, staleTime: 30_000 });
   const items = activity.data?.items ?? [];
+  // toLocaleString with options builds a date formatter per call, which is
+  // slow on Hermes and ran once per row. One per loaded list, with the same
+  // options; toLocaleString stays as the fallback.
+  const loaded = activity.data;
+  const formatAt = useMemo(() => {
+    let format: Intl.DateTimeFormat | null = null;
+    if (loaded) {
+      try { format = new Intl.DateTimeFormat(undefined, ACTIVITY_DATE as any); } catch { /* fall back below */ }
+    }
+    return (at: string | number | Date) => {
+      const date = new Date(at);
+      return format && !Number.isNaN(date.getTime())
+        ? format.format(date)
+        : date.toLocaleString(undefined, ACTIVITY_DATE as any);
+    };
+  }, [loaded]);
   return (
     <SettingsSection label={t('teamAccess.activityHeading', 'What your team did')} icon="Activity" anchor="team-activity">
       <TouchableOpacity onPress={() => setOpen((v) => !v)} activeOpacity={0.7} accessibilityState={{ expanded: open }}>
@@ -522,7 +540,7 @@ function ActivitySection() {
                   {teamPermCopy(t, item.perm).title}
                 </Text>
                 <Text className="text-theme-neutrals-500 text-[12px]">
-                  {new Date(item.at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' } as any)}
+                  {formatAt(item.at)}
                 </Text>
               </View>
             ))

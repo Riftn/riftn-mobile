@@ -30,6 +30,8 @@ interface ExternalStreamingOverlayProps {
   provider?: string | null;
 }
 
+const COPY_HIT_SLOP = { top: 12, bottom: 12 } as const;
+
 const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
   streamKeyValue,
   streamKeyLoading,
@@ -120,6 +122,8 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
           <TouchableOpacity
             onPress={encoderKey ? onCopy(encoderKey) : undefined}
             className="flex-1 flex-row items-center"
+            // One line of 11pt text is a thin target; reach to the row's edges.
+            hitSlop={COPY_HIT_SLOP}
             disabled={!encoderKey}
           >
             <Text className="text-white/80 text-[11px] flex-1" numberOfLines={1}>
@@ -135,6 +139,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
           <TouchableOpacity
             onPress={serverUrl ? onCopy(serverUrl) : undefined}
             className="flex-1 flex-row items-center"
+            hitSlop={COPY_HIT_SLOP}
             disabled={!serverUrl}
           >
             <Text className="text-white/80 text-[11px] flex-1" numberOfLines={1}>

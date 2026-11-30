@@ -317,4 +317,5 @@ const StageSoundboard: React.FC = () => {
   );
 };
 
-export default StageSoundboard;
+// Typing in the room's speech box re-renders the room on every key; skip the pads then.
+export default React.memo(StageSoundboard);

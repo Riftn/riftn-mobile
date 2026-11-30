@@ -15,13 +15,20 @@ export function validVisualWindows(value: unknown, duration: number): value is V
       && (!index || window.id === value[index - 1].id + 1 && Math.abs(window.start - value[index - 1].end) <= 0.001));
 }
 
+// Character code to 6-bit value. A batch checks 60 pictures of up to 40,000
+// characters each, so the decode is a table lookup in an indexed loop: walking
+// the string with an iterator and indexOf held the JS thread for the whole batch.
+const BASE64_VALUE = new Uint8Array(128);
+for (let i = 0, alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"; i < 64; i++) BASE64_VALUE[alphabet.charCodeAt(i)] = i;
+
 /** Read dimensions from bounded JPEG bytes without a browser or native dependency. */
 export function validVisualJpeg(value: unknown): value is string {
   if (typeof value !== "string" || value.length > 40_000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) return false;
-  const encoded = value.slice(23), alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const encoded = value.slice(23);
   if (encoded.length % 4) return false;
-  const bytes: number[] = []; let buffer = 0, bits = 0;
-  for (const char of encoded.replace(/=+$/, "")) { buffer = (buffer << 6) | alphabet.indexOf(char); bits += 6; if (bits >= 8) { bits -= 8; bytes.push((buffer >> bits) & 255); } }
+  // The pattern above has already limited the text to the base64 alphabet.
+  const text = encoded.replace(/=+$/, ""), bytes = new Uint8Array((text.length * 6) >> 3); let buffer = 0, bits = 0, count = 0;
+  for (let i = 0; i < text.length; i++) { buffer = (buffer << 6) | BASE64_VALUE[text.charCodeAt(i)]; bits += 6; if (bits >= 8) { bits -= 8; bytes[count++] = (buffer >> bits) & 255; } }
   if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[bytes.length - 2] !== 255 || bytes[bytes.length - 1] !== 217) return false;
   for (let offset = 2; offset + 8 < bytes.length;) {
     if (bytes[offset++] !== 255) return false;
@@ -30,7 +37,7 @@ export function validVisualJpeg(value: unknown): value is string {
     if (marker === 218 || marker === 217 || offset + 2 > bytes.length) return false;
     const length = (bytes[offset] << 8) | bytes[offset + 1];
     if (length < 2 || offset + length > bytes.length) return false;
-    if ([192, 193, 194].includes(marker)) {
+    if (marker === 192 || marker === 193 || marker === 194) {
       const height = (bytes[offset + 3] << 8) | bytes[offset + 4], width = (bytes[offset + 5] << 8) | bytes[offset + 6];
       return length >= 8 && width > 0 && height > 0 && width <= 320 && height <= 320;
     }

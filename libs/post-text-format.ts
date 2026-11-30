@@ -86,6 +86,11 @@ export function createPostLinkRegex(): RegExp {
   return new RegExp(POST_LINK_SOURCE, 'gi');
 }
 
+// Compiled once: captions strip links on every render, and Hermes compiles a
+// `new RegExp` each time it runs. Safe to share because replace() starts a
+// global pattern from the beginning of the text every call.
+const STRIP_LINK_RE = new RegExp(POST_LINK_SOURCE, 'gi');
+
 /**
  * The address a typed link points at, or null when it is not a web address.
  * A bare `riftn.com` gets https://. Characters that would end the link early
@@ -119,7 +124,7 @@ export function encodePostLink(label: string, url: string): string {
 /** `[label](url)` → `label`, for titles, previews and share text. */
 export function stripPostLinks(text: string): string {
   if (!text || !text.includes('](')) return text;
-  return text.replace(createPostLinkRegex(), (_, label: string) => label);
+  return text.replace(STRIP_LINK_RE, (_, label: string) => label);
 }
 
 /** Turn the selected words of a plain text field into a link. */
@@ -155,6 +160,9 @@ export function createPostAcronymRegex(): RegExp {
   return new RegExp(POST_ACRONYM_SOURCE, 'g');
 }
 
+// Compiled once, for the same reason as STRIP_LINK_RE.
+const STRIP_ACRONYM_RE = new RegExp(POST_ACRONYM_SOURCE, 'g');
+
 export function cleanAcronymMeaning(meaning: string): string {
   return meaning.replace(/[{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
 }
@@ -166,7 +174,7 @@ export function encodePostAcronym(term: string, meaning: string): string {
 /** `[term]{meaning}` → `term`, for titles, previews and share text. */
 export function stripPostAcronyms(text: string): string {
   if (!text || !text.includes(']{')) return text;
-  return text.replace(createPostAcronymRegex(), (_, term: string) => term);
+  return text.replace(STRIP_ACRONYM_RE, (_, term: string) => term);
 }
 
 /** Turn the selected words of a plain text field into an acronym with a meaning. */

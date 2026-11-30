@@ -113,12 +113,19 @@ export function parseRichLink(input: string): RichLink | null {
   return null;
 }
 
+// Every link form below needs a dot or a scheme colon. Percent signs and
+// non-ASCII stay in because URL parsing can turn either into a dot.
+const MAYBE_LINK = /[.:%\u0080-\uFFFF]/;
+
 /** Preserve text order and match whole tokens, never an email or a suffix of a spoofed URL. */
 export function extractShareUrls(text: string): string[] {
   const found: string[] = [];
   for (const token of stripPostTextStyles(text).split(/[\s<>]+/)) {
     const value = token.replace(/^[("'\[]+/, '').replace(/[.,;:!?)}\]"']+$/, '');
     if (!value || value.includes('@')) continue;
+    // A plain word can never be a link, and parsing each one as a URL is the
+    // slow part of reading a caption.
+    if (!MAYBE_LINK.test(value)) continue;
     const rich = parseRichLink(value);
     if (rich) { found.push(rich.url); continue; }
     const explicitRoot = /^https?:\/\/(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?::\d+)?(?:[?#][^\s<>\u0080-\uFFFF]*)?$/i.test(value);

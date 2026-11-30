@@ -218,21 +218,28 @@ export function useJobPayment(enabled = true): JobPaymentState {
     }
     setIsLoading(true);
     try {
-      let onChain = 0;
-      if (tokenContract && supported) {
+      const readOnChain = async (): Promise<number> => {
+        if (!tokenContract || !supported) return 0;
         try {
           const raw = await tokenContract.balanceOf(account);
           const ethers = (ethersImport as any).ethers || ethersImport;
-          onChain = Number(ethers.utils.formatUnits(raw, 18));
+          return Number(ethers.utils.formatUnits(raw, 18));
         } catch (err) {
           // A flaky RPC reads as "no balance" rather than aborting the paywall.
           log.error('wallet DHB lookup failed:', err);
+          return 0;
         }
-      }
+      };
+      // Three separate reads (chain, tokens, receipts) that do not depend on
+      // each other: asked together, so the paywall waits for the slowest one
+      // and not for all three in a row.
       // Subscription tokens pay a job on their own too, so the paywall may go
       // ahead when they cover it. Still one source per job: the larger.
-      const credits = await getSubscriptionCredits(account).catch(() => null);
-      const receipts = await listUnspentAiPayments(account).catch(() => []);
+      const [onChain, credits, receipts] = await Promise.all([
+        readOnChain(),
+        getSubscriptionCredits(account).catch(() => null),
+        listUnspentAiPayments(account).catch(() => []),
+      ]);
       if (liveAccount.current !== account) return;
       const usd = credits?.usd ?? 0;
       const banked = largestJobReceipt(account, account, receipts);

@@ -179,7 +179,9 @@ export function useBrowseJobs(filters?: {
 }) {
   return useQuery({
     queryKey: ["work-jobs-browse", filters],
-    queryFn: async () => {
+    // The search box sends a query per key typed. Passing the signal lets the
+    // query client drop the ones already overtaken instead of parsing them.
+    queryFn: async ({ signal }) => {
       let q = supabase.from(TBL_JOBS).select("*").in("status", ["open", "in_progress"]).or("deadline.is.null,deadline.gt." + new Date().toISOString());
       if (filters?.job_type && filters.job_type !== "all") q = q.eq("job_type", filters.job_type);
       if (filters?.currency && filters.currency !== "all") q = q.eq("currency", filters.currency);
@@ -191,7 +193,7 @@ export function useBrowseJobs(filters?: {
         q = q.order("deadline", { ascending: true, nullsFirst: false });
       else q = q.order("created_at", { ascending: false });
 
-      const { data, error } = await q.limit(100);
+      const { data, error } = await q.limit(100).abortSignal(signal);
       if (error) throw error;
       return (data || []) as WorkJob[];
     },

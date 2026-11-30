@@ -281,4 +281,6 @@ const ThemePicker: React.FC = () => {
   );
 };
 
-export default ThemePicker;
+// No props: it only needs to render again when the theme or language does,
+// not each time Appearance does (a sheet opening, a slider tick).
+export default React.memo(ThemePicker);

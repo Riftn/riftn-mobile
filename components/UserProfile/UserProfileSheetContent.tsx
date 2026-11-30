@@ -401,6 +401,31 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
     handleSubscribePress,
   ]);
 
+  // Who the pinned bar shows. Kept between renders so the memoised tabs below
+  // (every kept tab's list and header) are not redrawn when only a menu or a
+  // sheet on this page opens or closes.
+  const hideBadge = !!data?.hideBadgeAndBalance;
+  const pinnedIdentity = useMemo(() => {
+    if (!profileData) return undefined;
+    return {
+      showIdentity: !isOwnProfile,
+      badges: <>
+        {profileData.badge && profileData.badgeImage && !hideBadge && <BadgeArtwork source={profileData.badgeImage} style={getBadgeHoverOpticalStyle(profileData.badgeImage, 14)} />}
+        <StreamerBadge address={profileData.address} fontSize={14} />
+      </>,
+      name: profileData.displayName,
+      handle: profileData.username,
+      avatarUrl,
+      showFollow: !isOwnProfile && !isBlocked,
+      isFollowing,
+      isPending: isFollowRequestPending,
+      followLoading,
+      disableFollow: profileData.disableActions,
+      onFollow,
+      onOpenUnfollow,
+    };
+  }, [profileData, hideBadge, isOwnProfile, avatarUrl, isBlocked, isFollowing, isFollowRequestPending, followLoading, onFollow, onOpenUnfollow]);
+
   // Without this a failed or empty lookup left the skeleton up for good.
   // A free name opened by somebody signed out: offer "Reserve now".
   const reserveName = (lookupName || "").trim().replace(/^@+/, "");
@@ -476,23 +501,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
       )}
       {!isFullScreen && ProfileHeader}
       <UserProfileBottomContentTabs
-        pinnedIdentity={{
-          showIdentity: !isOwnProfile,
-          badges: <>
-            {profileData.badge && profileData.badgeImage && !data?.hideBadgeAndBalance && <BadgeArtwork source={profileData.badgeImage} style={getBadgeHoverOpticalStyle(profileData.badgeImage, 14)} />}
-            <StreamerBadge address={profileData.address} fontSize={14} />
-          </>,
-          name: profileData.displayName,
-          handle: profileData.username,
-          avatarUrl,
-          showFollow: !isOwnProfile && !isBlocked,
-          isFollowing,
-          isPending: isFollowRequestPending,
-          followLoading,
-          disableFollow: profileData.disableActions,
-          onFollow,
-          onOpenUnfollow,
-        }}
+        pinnedIdentity={pinnedIdentity}
         profileScrollY={collapse?.scrollY}
         profileActionsBottom={collapse?.actionsBottom}
         profileTabsPinned={collapse?.tabsPinned}
@@ -823,13 +832,19 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         />
       )}
 
-      <GlassTipSheet
-        visible={showTip && !paymentsHidden}
-        onClose={() => setShowTip(false)}
-        toAddress={profileData?.address || ""}
-        recipientName={profileData?.displayName}
-        tipContext="user"
-      />
+      {/* Built on the first Send tip, like the other sheets here: closed, it
+          still ran its hooks and set up its payment contract on every profile. */}
+      <WhenOpened open={showTip && !paymentsHidden}>
+        {() => (
+          <GlassTipSheet
+            visible={showTip && !paymentsHidden}
+            onClose={() => setShowTip(false)}
+            toAddress={profileData?.address || ""}
+            recipientName={profileData?.displayName}
+            tipContext="user"
+          />
+        )}
+      </WhenOpened>
     </View>
     </ProfileArticleTileContext.Provider>
     </ProfilePostBgArtContext.Provider>

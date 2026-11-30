@@ -65,12 +65,33 @@ export function chainLabel(chainId: number): string {
   return HOLDER_GATE_CHAINS.find(c => c.id === chainId)?.label ?? `Chain ${chainId}`;
 }
 
+// toLocaleString builds a new number formatter on every call, which is slow on
+// Hermes, and the holders list prints one amount per row on each render. Each
+// shape's formatter is built once; the text it prints is the same.
+const amountFormats = new Map<number, Intl.NumberFormat | null>();
+function formatEnUs(value: number, maximumFractionDigits?: number): string {
+  const key = maximumFractionDigits ?? -1;
+  let format = amountFormats.get(key);
+  if (format === undefined) {
+    try {
+      format = maximumFractionDigits === undefined
+        ? new Intl.NumberFormat('en-US')
+        : new Intl.NumberFormat('en-US', { maximumFractionDigits });
+    } catch { format = null; }
+    amountFormats.set(key, format);
+  }
+  if (format) return format.format(value);
+  return maximumFractionDigits === undefined
+    ? value.toLocaleString('en-US')
+    : value.toLocaleString('en-US', { maximumFractionDigits });
+}
+
 /** "1,000 DHB" — trims dust, keeps big numbers readable. */
 export function formatHolderAmount(amount: number, symbol?: string | null): string {
   const n = Number.isFinite(amount) ? amount : 0;
   const text = n >= 1000
-    ? Math.round(n).toLocaleString('en-US')
-    : n.toLocaleString('en-US', { maximumFractionDigits: n < 1 ? 6 : 2 });
+    ? formatEnUs(Math.round(n))
+    : formatEnUs(n, n < 1 ? 6 : 2);
   // Riftn's own token reads as "tokens" everywhere, never "DHB".
   const isDhb = !symbol || /^(?:\$?DHB|DEHUB)$/i.test(symbol.trim());
   return `${text} ${tokenLabel(symbol) || (isDhb ? 'tokens' : symbol)}`;

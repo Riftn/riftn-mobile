@@ -180,21 +180,67 @@ async function fetchFallbackChannels(): Promise<TVChannel[]> {
   return parseM3U8Playlist(await res.text());
 }
 
+/** The load in flight, shared so the screen's two first reads make one request. */
+let channelsLoad: Promise<TVChannel[]> | null = null;
+
 async function fetchAllChannels(): Promise<TVChannel[]> {
   const now = Date.now();
   if (channelsCache && channelsCache.length > 0 && now - cacheTimestamp < CACHE_TTL) {
     return channelsCache;
   }
+  if (channelsLoad) return channelsLoad;
 
-  let channels = await fetchVerifiedChannels();
-  if (channels.length === 0) {
-    log.info("falling back to raw playlist parsing");
-    channels = await fetchFallbackChannels();
+  const load = (async () => {
+    let channels = await fetchVerifiedChannels();
+    if (channels.length === 0) {
+      log.info("falling back to raw playlist parsing");
+      channels = await fetchFallbackChannels();
+    }
+
+    channelsCache = channels;
+    cacheTimestamp = now;
+    return channels;
+  })();
+  channelsLoad = load;
+  try {
+    return await load;
+  } finally {
+    if (channelsLoad === load) channelsLoad = null;
   }
+}
 
-  channelsCache = channels;
-  cacheTimestamp = now;
-  return channelsCache;
+// String.localeCompare sets up a new collator on every call on Hermes; one
+// kept collator gives the same order for a fraction of the cost.
+let nameCollator: Intl.Collator | null | undefined;
+function compareNames(a: string, b: string): number {
+  if (nameCollator === undefined) {
+    try {
+      nameCollator = new Intl.Collator();
+    } catch {
+      nameCollator = null;
+    }
+  }
+  return nameCollator ? nameCollator.compare(a, b) : a.localeCompare(b);
+}
+
+/**
+ * Every channel in display order (logos first, then by name), sorted once per
+ * loaded list. The sort keeps equal rows in place, so filtering this gives the
+ * same rows in the same order as sorting a filtered list, without sorting
+ * again on every filter tap and keystroke.
+ */
+let sortedSource: TVChannel[] | null = null;
+let sortedChannels: TVChannel[] = [];
+function inDisplayOrder(all: TVChannel[]): TVChannel[] {
+  if (sortedSource !== all) {
+    sortedChannels = [...all].sort((a, b) => {
+      if (a.logo && !b.logo) return -1;
+      if (!a.logo && b.logo) return 1;
+      return compareNames(a.name, b.name);
+    });
+    sortedSource = all;
+  }
+  return sortedChannels;
 }
 
 /**
@@ -212,18 +258,13 @@ export async function getTVChannelsByCountry(
     return starredIds.map((id) => byId.get(id)).filter((c): c is TVChannel => !!c).slice(0, limit);
   }
   const genre = GENRE_FILTERS[country];
+  const ordered = inDisplayOrder(all);
   const filtered =
     country === "all"
-      ? [...all]
+      ? ordered
       : genre
-        ? all.filter((c) => c.genre === genre)
-        : all.filter((c) => c.country === country);
-
-  filtered.sort((a, b) => {
-    if (a.logo && !b.logo) return -1;
-    if (!a.logo && b.logo) return 1;
-    return a.name.localeCompare(b.name);
-  });
+        ? ordered.filter((c) => c.genre === genre)
+        : ordered.filter((c) => c.country === country);
 
   return filtered.slice(0, limit);
 }
@@ -235,24 +276,20 @@ export async function searchTVChannels(query: string, limit = 50): Promise<TVCha
   const all = await fetchAllChannels();
   const q = query.toLowerCase();
 
-  const results = all.filter(
-    (c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q),
-  );
+  // The list is already logos-first then by name, so ranking is one pass into
+  // three groups: exact name, name starting with the query, everything else.
+  const exact: TVChannel[] = [];
+  const starts: TVChannel[] = [];
+  const rest: TVChannel[] = [];
+  for (const c of inDisplayOrder(all)) {
+    const name = c.name.toLowerCase();
+    if (!name.includes(q) && !c.country.toLowerCase().includes(q)) continue;
+    if (name === q) exact.push(c);
+    else if (name.startsWith(q)) starts.push(c);
+    else rest.push(c);
+  }
 
-  results.sort((a, b) => {
-    const aExact = a.name.toLowerCase() === q;
-    const bExact = b.name.toLowerCase() === q;
-    if (aExact !== bExact) return aExact ? -1 : 1;
-
-    const aStarts = a.name.toLowerCase().startsWith(q);
-    const bStarts = b.name.toLowerCase().startsWith(q);
-    if (aStarts !== bStarts) return aStarts ? -1 : 1;
-
-    if (!!a.logo !== !!b.logo) return a.logo ? -1 : 1;
-    return a.name.localeCompare(b.name);
-  });
-
-  return results.slice(0, limit);
+  return [...exact, ...starts, ...rest].slice(0, limit);
 }
 
 /** Countries with channel counts, 'All' first, rest by count descending. */

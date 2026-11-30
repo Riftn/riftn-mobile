@@ -5,7 +5,7 @@
  * number that is wrong when nothing is selling. Settled trades are the only
  * prices here somebody actually paid, so a first-time seller prices off this.
  */
-import React, { useMemo } from "react";
+import React, { useCallback, useMemo } from "react";
 import { View, Text, StyleSheet, Pressable, FlatList } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,10 +29,13 @@ interface Props {
   onOpenPost: (tokenId: string) => void;
 }
 
+const NO_TRADES: FractionTrade[] = [];
+const tradeKey = (trade: FractionTrade) => trade.id;
+
 const ActivityTab: React.FC<Props> = ({ onOpenPost }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { data: trades = [], isLoading, isError, isFetching, refetch, isRefetching } = useRecentTrades(40);
+  const { data: trades = NO_TRADES, isLoading, isError, isFetching, refetch, isRefetching } = useRecentTrades(40);
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
@@ -47,7 +50,9 @@ const ActivityTab: React.FC<Props> = ({ onOpenPost }) => {
     return { count: settled.length, volume, avgPrice: fractions > 0 ? volume / fractions : 0 };
   }, [trades]);
 
-  const renderItem = ({ item }: { item: FractionTrade }) => {
+  // Kept between renders so a refresh spinner or a price tick does not
+  // re-render every row of the tape.
+  const renderItem = useCallback(({ item }: { item: FractionTrade }) => {
     const status = STATUS[item.status] || STATUS.settled;
     return (
       <PageSection flush>
@@ -88,7 +93,7 @@ const ActivityTab: React.FC<Props> = ({ onOpenPost }) => {
       </Pressable>
       </PageSection>
     );
-  };
+  }, [onOpenPost, t]);
 
   const header = summary ? (
     <View style={styles.stats}>
@@ -115,8 +120,8 @@ const ActivityTab: React.FC<Props> = ({ onOpenPost }) => {
 
   return (
     <FlatList
-      data={isLoading ? [] : trades}
-      keyExtractor={(trade) => trade.id}
+      data={isLoading ? NO_TRADES : trades}
+      keyExtractor={tradeKey}
       renderItem={renderItem}
       ListHeaderComponent={header}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}

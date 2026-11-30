@@ -13,8 +13,8 @@
  * @module components/Music/StagesCarousel
  */
 
-import React, { useCallback, useRef } from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useMemo, useRef } from "react";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View, type ListRenderItem } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useTranslation } from "react-i18next";
 
@@ -79,6 +79,16 @@ export const StageCard: React.FC<{ space: AudioSpace; onPress: () => void; wide?
   );
 };
 
+// One card of the rail. Memoised with a stable press handler so the rail's
+// cards (cover art, avatar) are not rebuilt each time the stage context moves.
+const CarouselCard = React.memo(function CarouselCard({ space, onOpen }: { space: AudioSpace; onOpen: (id: string) => Promise<void> }) {
+  const id = space.id;
+  const onPress = useCallback(() => { void onOpen(id); }, [onOpen, id]);
+  return <StageCard space={space} onPress={onPress} />;
+});
+
+const stageKey = (item: AudioSpace) => item.id;
+
 const StagesCarousel: React.FC = () => {
   const { t } = useTranslation();
   const { liveSpaces, openModal, joinSpace, guestListenSpace, currentSpace } = useStages();
@@ -110,16 +120,26 @@ const StagesCarousel: React.FC = () => {
     [currentId, joinSpace, guestListenSpace, openModal],
   );
 
-  const list = (
-    <FlatList
-      data={liveSpaces}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <StageCard space={item} onPress={() => { void openStage(item.id); }} />}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      nestedScrollEnabled
-      contentContainerStyle={styles.listContent}
-    />
+  const renderItem = useCallback<ListRenderItem<AudioSpace>>(
+    ({ item }) => <CarouselCard space={item} onOpen={openStage} />,
+    [openStage],
+  );
+
+  // The stage context changes on every floating reaction and speaker update
+  // while you are in a room; the same element lets React skip the whole rail.
+  const list = useMemo(
+    () => (
+      <FlatList
+        data={liveSpaces}
+        keyExtractor={stageKey}
+        renderItem={renderItem}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        nestedScrollEnabled
+        contentContainerStyle={styles.listContent}
+      />
+    ),
+    [liveSpaces, renderItem],
   );
 
   return (

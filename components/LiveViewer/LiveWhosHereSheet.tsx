@@ -73,13 +73,139 @@ const Row: React.FC<{
   );
 };
 
-function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience, loading }: Props) {
+/**
+ * Everything inside the sheet. A component of its own so the lists (up to 41
+ * rows, most with a "5 minutes ago" worked out) are only built while the sheet
+ * is on screen: the player re-renders on every chat line, and with this inline
+ * the closed sheet rebuilt all of it each time.
+ */
+function WhosHereBody({ audience, loading, onOpen }: {
+  audience: LiveAudience | undefined;
+  loading: boolean;
+  onOpen: (identifier: string) => void;
+}) {
   const { t } = useTranslation();
   const { skin, theme, accent } = useAppTheme();
   const boxed = !!skin;
   const radius = skin?.square ? 0 : 14;
   const tint = liveAccent(theme, accent);
 
+  const section = (label: string, children: React.ReactNode) => (
+    <View style={[boxed ? [styles.bento, { borderRadius: radius }] : styles.flat]}>
+      <Text style={styles.label}>{label}</Text>
+      {children}
+    </View>
+  );
+
+  const host = audience?.host;
+  const startedAt = host?.startedAt ? new Date(host.startedAt) : null;
+  const tippers = audience?.topTippers ?? [];
+  const active = audience?.mostActive ?? [];
+  const here = audience?.here ?? [];
+
+  return (
+    <>
+      <View style={styles.grabWrap}>
+        <View style={styles.grab} />
+      </View>
+      <View style={styles.body} testID="live-whos-here-sheet">
+        <View style={styles.head}>
+          <Text style={styles.title}>{t("liveViewer.whosHere")}</Text>
+          <View style={styles.watching}>
+            <Icon name="Eye" size={14} color={MUTED} />
+            <Text style={styles.watchingText}>
+              {t("liveViewer.watchingCount", { count: audience?.watching ?? 0, formatted: formatCompactNumber(audience?.watching ?? 0) })}
+            </Text>
+          </View>
+        </View>
+
+        {host
+          ? section(
+              t("liveViewer.host"),
+              <Row
+                account={host}
+                large
+                onOpen={onOpen}
+                divider={false}
+                meta={
+                  startedAt ? (
+                    <Text style={styles.meta}>
+                      {t("liveViewer.startedAgo", { time: formatDistance(startedAt, new Date(), { addSuffix: true }) })}
+                    </Text>
+                  ) : null
+                }
+              />,
+            )
+          : null}
+
+        {tippers.length
+          ? section(
+              t("liveViewer.topTippers"),
+              tippers.slice(0, 5).map((p, i) => (
+                <Row
+                  key={p.address}
+                  account={p}
+                  onOpen={onOpen}
+                  divider={!boxed && i > 0}
+                  meta={
+                    <>
+                      <DhbCoin size={11} />
+                      <Text style={styles.meta}>{formatCompactNumber(p.total)}</Text>
+                    </>
+                  }
+                  right={i === 0 ? <Icon name="Crown" size={16} color={tint} /> : <Text style={styles.rank}>{i + 1}</Text>}
+                />
+              )),
+            )
+          : null}
+
+        {active.length
+          ? section(
+              t("liveViewer.mostActive"),
+              active.slice(0, 5).map((p, i) => (
+                <Row
+                  key={p.address}
+                  account={p}
+                  onOpen={onOpen}
+                  divider={!boxed && i > 0}
+                  meta={
+                    <>
+                      <Icon name="MessageCircle" size={11} color={MUTED} />
+                      <Text style={styles.meta}>{formatCompactNumber(p.messages)}</Text>
+                    </>
+                  }
+                  right={<Text style={styles.rank}>{i + 1}</Text>}
+                />
+              )),
+            )
+          : null}
+
+        {section(
+          t("liveViewer.hereNow"),
+          here.length ? (
+            here.slice(0, 30).map((p, i) => (
+              <Row
+                key={p.address}
+                account={p}
+                onOpen={onOpen}
+                divider={!boxed && i > 0}
+                meta={
+                  <Text style={styles.meta}>
+                    {t("liveViewer.joined")} {formatDistance(new Date(p.joinedAt), new Date(), { addSuffix: true })}
+                  </Text>
+                }
+              />
+            ))
+          ) : (
+            <Text style={styles.empty}>{loading ? "…" : t("liveViewer.nobodyYet")}</Text>
+          ),
+        )}
+      </View>
+    </>
+  );
+}
+
+function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience, loading }: Props) {
   const pendingProfile = useRef<string | null>(null);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishDismiss = useCallback(() => {
@@ -103,117 +229,9 @@ function LiveWhosHereSheetComponent({ visible, onClose, onOpenProfile, audience,
     dismissTimer.current = setTimeout(finishDismiss, Platform.OS === "ios" ? 800 : 250);
   }, [onClose, finishDismiss]);
 
-  const section = (label: string, children: React.ReactNode) => (
-    <View style={[boxed ? [styles.bento, { borderRadius: radius }] : styles.flat]}>
-      <Text style={styles.label}>{label}</Text>
-      {children}
-    </View>
-  );
-
-  const host = audience?.host;
-  const startedAt = host?.startedAt ? new Date(host.startedAt) : null;
-  const tippers = audience?.topTippers ?? [];
-  const active = audience?.mostActive ?? [];
-  const here = audience?.here ?? [];
-
   return (
     <GlassModal visible={visible} onClose={onClose} onDismiss={finishDismiss} presentation="bottom" scrollable dragFromContent maxHeight="82%" blurIntensity={50}>
-      <View style={styles.grabWrap}>
-        <View style={styles.grab} />
-      </View>
-      <View style={styles.body} testID="live-whos-here-sheet">
-        <View style={styles.head}>
-          <Text style={styles.title}>{t("liveViewer.whosHere")}</Text>
-          <View style={styles.watching}>
-            <Icon name="Eye" size={14} color={MUTED} />
-            <Text style={styles.watchingText}>
-              {t("liveViewer.watchingCount", { count: audience?.watching ?? 0, formatted: formatCompactNumber(audience?.watching ?? 0) })}
-            </Text>
-          </View>
-        </View>
-
-        {host
-          ? section(
-              t("liveViewer.host"),
-              <Row
-                account={host}
-                large
-                onOpen={open}
-                divider={false}
-                meta={
-                  startedAt ? (
-                    <Text style={styles.meta}>
-                      {t("liveViewer.startedAgo", { time: formatDistance(startedAt, new Date(), { addSuffix: true }) })}
-                    </Text>
-                  ) : null
-                }
-              />,
-            )
-          : null}
-
-        {tippers.length
-          ? section(
-              t("liveViewer.topTippers"),
-              tippers.slice(0, 5).map((p, i) => (
-                <Row
-                  key={p.address}
-                  account={p}
-                  onOpen={open}
-                  divider={!boxed && i > 0}
-                  meta={
-                    <>
-                      <DhbCoin size={11} />
-                      <Text style={styles.meta}>{formatCompactNumber(p.total)}</Text>
-                    </>
-                  }
-                  right={i === 0 ? <Icon name="Crown" size={16} color={tint} /> : <Text style={styles.rank}>{i + 1}</Text>}
-                />
-              )),
-            )
-          : null}
-
-        {active.length
-          ? section(
-              t("liveViewer.mostActive"),
-              active.slice(0, 5).map((p, i) => (
-                <Row
-                  key={p.address}
-                  account={p}
-                  onOpen={open}
-                  divider={!boxed && i > 0}
-                  meta={
-                    <>
-                      <Icon name="MessageCircle" size={11} color={MUTED} />
-                      <Text style={styles.meta}>{formatCompactNumber(p.messages)}</Text>
-                    </>
-                  }
-                  right={<Text style={styles.rank}>{i + 1}</Text>}
-                />
-              )),
-            )
-          : null}
-
-        {section(
-          t("liveViewer.hereNow"),
-          here.length ? (
-            here.slice(0, 30).map((p, i) => (
-              <Row
-                key={p.address}
-                account={p}
-                onOpen={open}
-                divider={!boxed && i > 0}
-                meta={
-                  <Text style={styles.meta}>
-                    {t("liveViewer.joined")} {formatDistance(new Date(p.joinedAt), new Date(), { addSuffix: true })}
-                  </Text>
-                }
-              />
-            ))
-          ) : (
-            <Text style={styles.empty}>{loading ? "…" : t("liveViewer.nobodyYet")}</Text>
-          ),
-        )}
-      </View>
+      <WhosHereBody audience={audience} loading={loading} onOpen={open} />
     </GlassModal>
   );
 }

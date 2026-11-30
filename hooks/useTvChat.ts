@@ -50,6 +50,8 @@ export interface TvChatMessage {
 }
 
 const PAGE_LIMIT = 200;
+// One shared empty list, so "no data yet" is the same array on every render.
+const NO_MESSAGES: TvChatMessage[] = [];
 
 /**
  * A chat room table. TV channels and stages store the same message shape in
@@ -79,7 +81,7 @@ export function useRoomChat(room: ChatRoom, enabled = true) {
   const isHost =
     !!walletAddress && !!hostWallet && walletAddress.toLowerCase() === hostWallet.toLowerCase();
 
-  const { data: rawMessages = [], isLoading } = useQuery({
+  const { data: rawMessages = NO_MESSAGES, isLoading } = useQuery({
     queryKey: [QUERY_KEY, channelId],
     queryFn: async () => {
       if (!channelId) return [] as TvChatMessage[];
@@ -98,20 +100,29 @@ export function useRoomChat(room: ChatRoom, enabled = true) {
     staleTime: 30_000,
   });
 
-  // Resolve reply_to
-  const messages: TvChatMessage[] = rawMessages.map((msg) => {
-    if (!msg.reply_to_id) return msg;
-    const parent = rawMessages.find((m) => m.id === msg.reply_to_id);
-    if (!parent) return msg;
-    return {
-      ...msg,
-      reply_to: {
-        id: parent.id,
-        content: parent.content || (parent.message_type === "gif" ? "GIF" : _copy("copy.d357175cfe89", { defaultValue: "Media" })),
-        sender_name: parent.display_name || parent.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" }),
-      },
-    };
-  });
+  // Resolve reply_to. Memoised: the panel re-renders on every keystroke in its
+  // input, and a fresh array each time re-rendered every row of the list.
+  const messages: TvChatMessage[] = useMemo(() => {
+    let byId: Map<string, TvChatMessage> | null = null;
+    return rawMessages.map((msg) => {
+      if (!msg.reply_to_id) return msg;
+      if (!byId) {
+        byId = new Map();
+        // First one wins, as a find() from the top would.
+        for (const m of rawMessages) if (!byId.has(m.id)) byId.set(m.id, m);
+      }
+      const parent = byId.get(msg.reply_to_id);
+      if (!parent) return msg;
+      return {
+        ...msg,
+        reply_to: {
+          id: parent.id,
+          content: parent.content || (parent.message_type === "gif" ? "GIF" : _copy("copy.d357175cfe89", { defaultValue: "Media" })),
+          sender_name: parent.display_name || parent.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" }),
+        },
+      };
+    });
+  }, [rawMessages, _copy]);
 
   // Realtime. Gated on `enabled` so the subscription only exists while the
   // player modal is actually open.

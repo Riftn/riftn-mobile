@@ -35,7 +35,9 @@ function Row({ label, hint, value, onChange, disabled }: { label: string; hint?:
   );
 }
 
-export function StreamBotEditor() {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const StreamBotEditor = React.memo(function StreamBotEditor() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data, isLoading, isError } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
@@ -147,4 +149,4 @@ export function StreamBotEditor() {
       </View>
     </View>
   );
-}
+});

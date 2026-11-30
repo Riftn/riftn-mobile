@@ -162,16 +162,38 @@ export function postBgImageUrl(key: unknown, cdnBase = CDN_BASE): string | null 
   return typeof key === "string" && IMAGE_KEY.test(key) ? cdnBase + key : null;
 }
 
+/**
+ * The same stored look gives back the same object. A profile reads its look on
+ * every render and hands it to a context every text tile listens to, and to
+ * memoised layers; a new object each time would redraw all of them for nothing.
+ * Nothing changes these objects after they are built.
+ */
+const LOOKS_KEPT = 200;
+const looks = new Map<string, PostBg | null>();
+function sameLook(key: string, make: () => PostBg | null): PostBg | null {
+  const kept = looks.get(key);
+  if (kept !== undefined) return kept;
+  const made = make();
+  if (looks.size >= LOOKS_KEPT) looks.delete(looks.keys().next().value!);
+  looks.set(key, made);
+  return made;
+}
+
 /** The backdrop a customs blob asks for, or null for none / unknown. */
 export function parsePostBg(customs: Record<string, unknown> | null | undefined, cdnBase = CDN_BASE): PostBg | null {
   const raw = customs?.[POST_BG_CUSTOMS_KEY];
   const bg = typeof raw === "string" ? BY_ID.get(raw) ?? null : null;
   if (!bg) return null;
-  if (bg.kind === "photo") {
-    const image = postBgImageUrl(customs?.[POST_BG_IMAGE_KEY], cdnBase);
-    return image ? { ...bg, image } : null;
-  }
-  return withPostBgColors(bg, parsePostBgColors(customs?.[POST_BG_COLORS_KEY]));
+  const photo = bg.kind === "photo";
+  // The only other value the look depends on: the picture key, or the colours.
+  const detail = customs?.[photo ? POST_BG_IMAGE_KEY : POST_BG_COLORS_KEY];
+  return sameLook(`c\u0000${bg.id}\u0000${typeof detail === "string" ? detail : ""}\u0000${cdnBase}`, () => {
+    if (photo) {
+      const image = postBgImageUrl(detail, cdnBase);
+      return image ? { ...bg, image } : null;
+    }
+    return withPostBgColors(bg, parsePostBgColors(detail));
+  });
 }
 
 /** Which of `count` looks a post gets on a backdrop that varies per post. Stable for the same post. */
@@ -197,13 +219,15 @@ export function postBgToken(bg: PostBg | null): string | null {
 
 export function postBgFromToken(token: string | null | undefined): PostBg | null {
   if (!token) return null;
-  const [id, colors, image] = token.split("|");
-  const bg = postBgById(id);
-  if (!bg) return null;
-  if (bg.kind === "photo") {
-    return image && (image.startsWith(CDN_BASE) || image.startsWith("blob:") || /^https:\/\/[^/]+\/postbgs\//.test(image)) ? { ...bg, image } : null;
-  }
-  return withPostBgColors(bg, parsePostBgColors(colors));
+  return sameLook(`t\u0000${token}`, () => {
+    const [id, colors, image] = token.split("|");
+    const bg = postBgById(id);
+    if (!bg) return null;
+    if (bg.kind === "photo") {
+      return image && (image.startsWith(CDN_BASE) || image.startsWith("blob:") || /^https:\/\/[^/]+\/postbgs\//.test(image)) ? { ...bg, image } : null;
+    }
+    return withPostBgColors(bg, parsePostBgColors(colors));
+  });
 }
 
 /**
@@ -212,13 +236,15 @@ export function postBgFromToken(token: string | null | undefined): PostBg | null
  */
 export function postBgFromStored(raw: unknown, cdnBase = CDN_BASE): PostBg | null {
   if (typeof raw !== "string" || !raw) return null;
-  const [id, colors, key] = raw.split("|");
-  const bg = postBgById(id);
-  if (!bg) return null;
-  if (bg.kind === "photo") {
-    return key && STORED_PHOTO_KEY.test(key) ? { ...bg, image: cdnBase + key } : null;
-  }
-  return withPostBgColors(bg, parsePostBgColors(colors));
+  return sameLook(`s\u0000${raw}\u0000${cdnBase}`, () => {
+    const [id, colors, key] = raw.split("|");
+    const bg = postBgById(id);
+    if (!bg) return null;
+    if (bg.kind === "photo") {
+      return key && STORED_PHOTO_KEY.test(key) ? { ...bg, image: cdnBase + key } : null;
+    }
+    return withPostBgColors(bg, parsePostBgColors(colors));
+  });
 }
 
 /** Reuse the exact stored photo shown in the picker without uploading it again. */

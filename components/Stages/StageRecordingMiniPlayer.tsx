@@ -21,7 +21,7 @@ import { useAppTheme } from '../../context/ThemeContext';
  * @module components/Stages/StageRecordingMiniPlayer
  */
 
-import React from "react";
+import React, { useMemo } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -47,6 +47,9 @@ const StageRecordingMiniPlayer: React.FC = () => {
   const { currentSpace, isConnected } = useStages();
 
   const liveBarShowing = !!currentSpace && isConnected;
+  // One object per recording: this bar re-renders about twice a second while
+  // playing, and a new object each time redrew the language picker with it.
+  const playable = useMemo(() => (spaceId ? { id: spaceId } : null), [spaceId]);
 
   return (
     <><StageRecordingDubEngine />
@@ -101,7 +104,7 @@ const StageRecordingMiniPlayer: React.FC = () => {
         {!!timeLeft && <Text style={styles.time}>{timeLeft}</Text>}
         <StageRateButton />
       </View>
-      <View style={{ marginTop: 8 }}><StageRecordingLanguage space={{ id: spaceId }} /></View>
+      <View style={{ marginTop: 8 }}>{playable ? <StageRecordingLanguage space={playable} /> : null}</View>
     </View>)}</>
   );
 };

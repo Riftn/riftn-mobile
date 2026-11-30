@@ -25,8 +25,15 @@ export const DESIGN_COMMANDS: DesignCommand[] = [
   { id: "guides", category: "document", detail: "Create rulers, guides, margins, and layout grids", keywords: "ruler grid guide margin columns gutter snapping" },
 ];
 const normalized = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// The command list is fixed, so its searchable text is folded once instead of per word on every keystroke.
+const folded = new WeakMap<DesignCommand, { name: string; text: string }>();
+function foldedCommand(command: DesignCommand) {
+  let entry = folded.get(command);
+  if (!entry) { entry = { name: normalized(DESIGN_PANEL_NAMES[command.id]), text: normalized(`${DESIGN_PANEL_NAMES[command.id]} ${command.detail} ${command.keywords}`) }; folded.set(command, entry); }
+  return entry;
+}
 export function searchDesignCommands(query: string, recent: readonly DesignToolPanelId[] = []): DesignCommand[] {
-  const words = normalized(query).trim().split(/\s+/).filter(Boolean);
-  return DESIGN_COMMANDS.filter(command => words.every(word => normalized(`${DESIGN_PANEL_NAMES[command.id]} ${command.detail} ${command.keywords}`).includes(word)))
-    .sort((a, b) => { const score = (command: DesignCommand) => !words.length ? recent.includes(command.id) ? recent.indexOf(command.id) - 10 : 0 : normalized(DESIGN_PANEL_NAMES[command.id]).startsWith(words.join(" ")) ? -1 : 0; return score(a) - score(b); });
+  const words = normalized(query).trim().split(/\s+/).filter(Boolean), prefix = words.join(" ");
+  return DESIGN_COMMANDS.filter(command => words.every(word => foldedCommand(command).text.includes(word)))
+    .sort((a, b) => { const score = (command: DesignCommand) => !words.length ? recent.includes(command.id) ? recent.indexOf(command.id) - 10 : 0 : foldedCommand(command).name.startsWith(prefix) ? -1 : 0; return score(a) - score(b); });
 }

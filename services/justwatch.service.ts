@@ -122,10 +122,20 @@ export function justwatchUrl(fullPath: string | null): string {
   return fullPath ? `https://www.justwatch.com${fullPath}` : 'https://www.justwatch.com';
 }
 
+// Building an Intl.NumberFormat is slow on Hermes and this runs once per offer
+// row on every render, so each locale + currency pair is built once.
+const priceFormatters = new Map<string, Intl.NumberFormat>();
+
 export function formatPrice(amount: number | null, currency: string | null, locale: string): string | null {
   if (amount == null || !currency) return null;
   try {
-    return new Intl.NumberFormat(locale.replace('_', '-'), { style: 'currency', currency }).format(amount);
+    const key = `${locale}|${currency}`;
+    let formatter = priceFormatters.get(key);
+    if (!formatter) {
+      formatter = new Intl.NumberFormat(locale.replace('_', '-'), { style: 'currency', currency });
+      priceFormatters.set(key, formatter);
+    }
+    return formatter.format(amount);
   } catch {
     return `${amount} ${currency}`;
   }

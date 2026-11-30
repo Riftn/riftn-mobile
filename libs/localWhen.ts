@@ -16,7 +16,8 @@ const UNITS = ['minute', 'hour', 'day', 'week'] as const;
 const SAMPLES = [1, 2, 3, 5, 7, 11, 21, 22, 25];
 
 interface Table {
-  words: Array<[string, string]>;
+  /** A local word as the pattern that finds it between spaces, and its English. */
+  words: Array<[RegExp, string]>;
   relative: Array<[RegExp, string]>;
 }
 
@@ -52,18 +53,30 @@ function table(locale: string): Table {
     const w = clean(word, locale);
     if (w && !/\d/.test(w) && !words.has(w)) words.set(w, en);
   };
+  // Building an Intl formatter is the slow part (several ms each on Hermes),
+  // so each of the six kinds is built once, where it is first needed, and
+  // used for every day and month: 6 formatters instead of 62.
+  const formats = new Map<string, Intl.DateTimeFormat>();
+  const format = (name: string, options: Intl.DateTimeFormatOptions) => {
+    let f = formats.get(name);
+    if (!f) {
+      f = new Intl.DateTimeFormat(locale, options);
+      formats.set(name, f);
+    }
+    return f;
+  };
   try {
     // 7 Jan 2024 is a Sunday.
     for (let i = 0; i < 7; i += 1) {
       const d = new Date(2024, 0, 7 + i, 12);
-      for (const weekday of ['long', 'short'] as const) add(new Intl.DateTimeFormat(locale, { weekday }).format(d), EN_WEEKDAYS[i]);
+      for (const weekday of ['long', 'short'] as const) add(format(`weekday ${weekday}`, { weekday }).format(d), EN_WEEKDAYS[i]);
     }
     for (let m = 0; m < 12; m += 1) {
       const d = new Date(2024, m, 15, 12);
       for (const month of ['long', 'short'] as const) {
-        add(new Intl.DateTimeFormat(locale, { month }).format(d), EN_MONTHS[m]);
+        add(format(`month ${month}`, { month }).format(d), EN_MONTHS[m]);
         // The form used inside a date ("15 ноября") can differ from the bare one.
-        const part = new Intl.DateTimeFormat(locale, { day: 'numeric', month }).formatToParts(d).find(p => p.type === 'month');
+        const part = format(`day month ${month}`, { day: 'numeric', month }).formatToParts(d).find(p => p.type === 'month');
         if (part) add(part.value, EN_MONTHS[m]);
       }
     }
@@ -97,7 +110,10 @@ function table(locale: string): Table {
     } catch { /* keep what we have */ }
   }
   const out: Table = {
-    words: [...words.entries()].sort((a, b) => b[0].length - a[0].length),
+    // Compiled here, once per language, not for every word on every keystroke.
+    words: [...words.entries()]
+      .sort((a, b) => b[0].length - a[0].length)
+      .map(([word, en]): [RegExp, string] => [new RegExp(`(\\s)${escape(word)}(?=\\s)`, "gu"), en]),
     relative,
   };
   tables.set(locale, out);
@@ -115,7 +131,7 @@ export function toEnglishWhen(input: string, locale: string): string {
   }
   let out = ` ${text} `;
   for (const [word, en] of t.words) {
-    out = out.replace(new RegExp(`(\\s)${escape(word)}(?=\\s)`, "gu"), `$1${en}`);
+    out = out.replace(word, `$1${en}`);
   }
   return out.trim();
 }
@@ -126,14 +142,22 @@ export function localWhenExamples(locale: string, now: Date = new Date()): { day
   try {
     const ahead = (5 - now.getDay() + 7) % 7 || 7;
     const friday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead, 20, 0);
+    // The sheet asks for its placeholder on every render (every keystroke in
+    // the box), and the answer only changes with the language or the Friday
+    // it names, so the three Intl formatters are built once for those.
+    const key = `${locale}|${friday.getTime()}`;
+    if (lastExamples && lastExamples.key === key) return { day: lastExamples.day, relative: lastExamples.relative };
     const day = `${lower(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(friday), locale).replace(/\.$/, '')} ${new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(friday)}`;
     const RTF = relativeFormat();
     const relative = RTF ? new RTF(locale, { numeric: 'always' }).format(2, 'hour') : null;
+    lastExamples = { key, day, relative };
     return { day, relative };
   } catch {
     return null;
   }
 }
+
+let lastExamples: { key: string; day: string; relative: string | null } | null = null;
 
 /** The placeholder with its English examples swapped for the reader's own. */
 export function localWhenPlaceholder(text: string, locale: string): string {

@@ -191,7 +191,7 @@ function useFilmstrip(uri: string, duration: number, enabled: boolean) {
   return frames;
 }
 
-export default function DmVideoStudio({
+function DmVideoStudio({
   visible, onClose, uri, duration = 0, width, height, size, options, onOptionsChange,
   destruct, onDestructChange, destructReplay = false, onDestructReplayChange, onCoverFrame, onConfirm, confirmLabel, initialTab = "trim", onlyTabs,
   lockPrice = null, onLockPriceChange, onEditPhoto,
@@ -1111,6 +1111,10 @@ export default function DmVideoStudio({
     </Modal>
   );
 }
+
+// Memoised: the chat box keeps this screen mounted (closed) while picked
+// photos sit above the field, and it redrew in full on every key typed there.
+export default React.memo(DmVideoStudio);
 
 /**
  * The photo editor's crop box over the playing video: shade outside, thirds,

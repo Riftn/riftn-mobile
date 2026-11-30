@@ -2,7 +2,7 @@
  * The weekly drop: picked minted posts, this week's market numbers, live
  * auctions, and a way to put your own post forward. Port of web's DropsTab.
  */
-import React, { useEffect, useState } from "react";
+import React, { memo, useCallback, useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,19 +14,22 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { getMyPosts } from "../../services/user.service";
 import { formatPrice } from "../NftMarket/NftTile";
 import { collect, timeLeft, type Auction, type DropItem, type MarketStats } from "../../services/collect.service";
+import { useFocusedInterval } from "../../hooks/useFocusedInterval";
 
 const money = (amount: number) => amount.toLocaleString(undefined, { maximumFractionDigits: amount >= 100 ? 0 : 2 });
 
 function useNow() {
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
+  // The countdowns only move while they can be seen. This tab stays mounted
+  // under a pushed post and in the background, and used to tick there too.
+  useFocusedInterval(() => setNow(Date.now()), 1000, { catchUp: true });
   return now;
 }
 
-function Stats({ stats }: { stats: MarketStats }) {
+// The tab renders once a second for its countdowns. Everything that does not
+// show a countdown is memoised, so a tick redraws the two clocks and not every
+// card, price and picture on the page.
+const Stats = memo(function Stats({ stats }: { stats: MarketStats }) {
   const { t } = useTranslation();
   const cells = [
     [t("collect.statSales", { defaultValue: "Sales this week" }), formatCount(stats.sales)],
@@ -44,10 +47,11 @@ function Stats({ stats }: { stats: MarketStats }) {
       ))}
     </View>
   );
-}
+});
 
-function DropCard({ item, onPress }: { item: DropItem; onPress: () => void }) {
+const DropCard = memo(function DropCard({ item, onOpenPost }: { item: DropItem; onOpenPost: (tokenId: string) => void }) {
   const { t } = useTranslation();
+  const onPress = useCallback(() => onOpenPost(String(item.tokenId)), [onOpenPost, item.tokenId]);
   const creator = item.creatorProfile?.username ? `@${item.creatorProfile.username}` : item.creatorProfile?.displayName ?? null;
   return (
     <Pressable onPress={onPress} style={styles.card} accessibilityRole="button">
@@ -68,11 +72,12 @@ function DropCard({ item, onPress }: { item: DropItem; onPress: () => void }) {
       </View>
     </Pressable>
   );
-}
+});
 
-function AuctionCard({ auction, now, onPress }: { auction: Auction; now: number; onPress: () => void }) {
+/** `timeLabel` is the time left as it reads on the card, or null once the auction is over. */
+const AuctionCard = memo(function AuctionCard({ auction, timeLabel, onOpen }: { auction: Auction; timeLabel: string | null; onOpen: (auction: Auction) => void }) {
   const { t } = useTranslation();
-  const left = Date.parse(auction.endsAt) - now;
+  const onPress = useCallback(() => onOpen(auction), [onOpen, auction]);
   return (
     <Pressable onPress={onPress} style={[styles.card, { width: 150 }]} accessibilityRole="button">
       <View style={styles.art}>
@@ -82,14 +87,14 @@ function AuctionCard({ auction, now, onPress }: { auction: Auction; now: number;
         <Text style={styles.name} numberOfLines={1}>{auction.nftName || `#${auction.tokenId}`}</Text>
         <Text style={styles.muted} numberOfLines={1}>{formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} {auction.currencySymbol}</Text>
         <Text style={styles.faint}>
-          {left > 0 ? t("collect.endsInShort", { time: timeLeft(left), defaultValue: "{{time}} left" }) : t("collect.auctionEnded", { defaultValue: "Ended" })}
+          {timeLabel != null ? t("collect.endsInShort", { time: timeLabel, defaultValue: "{{time}} left" }) : t("collect.auctionEnded", { defaultValue: "Ended" })}
         </Text>
       </View>
     </Pressable>
   );
-}
+});
 
-function PutForward() {
+const PutForward = memo(function PutForward() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -150,12 +155,16 @@ function PutForward() {
       )}
     </View>
   );
-}
+});
 
 export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; onOpenPost: (tokenId: string) => void }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const now = useNow();
+  const openAuction = useCallback(
+    (a: Auction) => navigation.navigate(ScreenNames.NftMarket, { chain: a.chainId, contract: a.contract, token: a.tokenId }),
+    [navigation],
+  );
   const drop = useQuery({ queryKey: ["drops", "current"], queryFn: collect.currentDrop, staleTime: 60_000 });
   const stats = useQuery({ queryKey: ["market-stats"], queryFn: collect.stats, staleTime: 120_000 });
   const auctions = useQuery({ queryKey: ["nft-market", "auctions", "live"], queryFn: () => collect.auctions({ limit: 20 }), staleTime: 30_000 });
@@ -181,7 +190,7 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
           <View style={styles.grid}>
             {d.items.map((item) => (
               <View key={item.tokenId} style={styles.gridCell}>
-                <DropCard item={item} onPress={() => onOpenPost(String(item.tokenId))} />
+                <DropCard item={item} onOpenPost={onOpenPost} />
               </View>
             ))}
           </View>
@@ -197,14 +206,10 @@ export default function DropsTab({ signedIn, onOpenPost }: { signedIn: boolean; 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t("collect.statAuctions", { defaultValue: "Live auctions" })}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {live.map((a) => (
-              <AuctionCard
-                key={a.id}
-                auction={a}
-                now={now}
-                onPress={() => navigation.navigate(ScreenNames.NftMarket, { chain: a.chainId, contract: a.contract, token: a.tokenId })}
-              />
-            ))}
+            {live.map((a) => {
+              const left = Date.parse(a.endsAt) - now;
+              return <AuctionCard key={a.id} auction={a} timeLabel={left > 0 ? timeLeft(left) : null} onOpen={openAuction} />;
+            })}
           </ScrollView>
         </View>
       ) : null}

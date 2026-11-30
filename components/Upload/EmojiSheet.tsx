@@ -95,6 +95,8 @@ function toRows(section: SectionKey, items: EmojiEntry[], withHeader: boolean): 
   return rows;
 }
 
+const rowKey = (r: Row) => r.key;
+
 /** Custom emoji rows; the section's own grid leads with a "+" tile that opens the add form. */
 function toCustomRows(prefix: string, items: CustomEmoji[], withAdd: boolean): Row[] {
   const rows: Row[] = [];
@@ -112,7 +114,7 @@ function toCustomRows(prefix: string, items: CustomEmoji[], withAdd: boolean): R
  * viewer's language, a Riftn picks row, recents, a remembered skin tone and,
  * on long-press, Google's animated version of the emoji with its name.
  */
-export default function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiSheetProps) {
+function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiSheetProps) {
   const { t, i18n } = useTranslation();
   const { isLight } = useAppTheme();
   const maxV = useMemo(() => maxEmojiVersion(), []);
@@ -242,7 +244,16 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
     [rows, offsets],
   );
 
-  const selectedSet = useMemo(() => new Set(selected ?? []), [selected]);
+  // Keyed on what is in the list: callers hand over a new array each render,
+  // and a new set would redraw every emoji on screen.
+  const selectedKey = selected ? selected.join("\u0001") : "";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const selectedSet = useMemo(() => new Set(selected ?? []), [selectedKey]);
+
+  // The caller's handlers are usually written inline. Read through a ref, they
+  // no longer give every emoji a new press handler each time the caller renders.
+  const handlers = useRef({ onSelect, onClose });
+  handlers.current = { onSelect, onClose };
 
   const labelFor = useCallback(
     (e: EmojiEntry) => local?.labels[e.i] || english?.labels[e.i] || "",
@@ -255,20 +266,20 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
       // taps land on the same emoji; it re-reads on the next open.
       const nextRecents = pushRecent(e.char);
       if (!keepOpen) setRecents(nextRecents);
-      onSelect(withTone(e, tone, maxV));
-      if (!keepOpen) onClose();
+      handlers.current.onSelect(withTone(e, tone, maxV));
+      if (!keepOpen) handlers.current.onClose();
     },
-    [onSelect, onClose, tone, maxV, keepOpen],
+    [tone, maxV, keepOpen],
   );
 
   // A custom emoji is inserted as `:shortcode:`, which every text surface
   // renders back as the image (see EmojiText).
   const chooseCustom = useCallback(
     (c: CustomEmoji) => {
-      onSelect(`:${c.shortcode}:`);
-      if (!keepOpen) onClose();
+      handlers.current.onSelect(`:${c.shortcode}:`);
+      if (!keepOpen) handlers.current.onClose();
     },
-    [onSelect, onClose, keepOpen],
+    [keepOpen],
   );
 
   const jumpTo = (key: SectionKey) => {
@@ -296,7 +307,11 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
   // The tab bar follows the row at the top of the list, read straight from the
   // scroll offset so it can't bounce the way viewability callbacks do.
   const jumpLock = useRef<{ offset: number; until: number } | null>(null);
-  const onListScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+  // One handler for the life of the list; it reads what it needs as of now.
+  const scrollState = useRef({ results, offsets, rows, active });
+  scrollState.current = { results, offsets, rows, active };
+  const onListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { results, offsets, rows, active } = scrollState.current;
     if (results) return;
     const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
     const y = contentOffset.y;
@@ -315,7 +330,10 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
     }
     const row = rows[lo];
     if (row && row.section !== active) setActive(row.section);
-  };
+  }, []);
+  const onListDragStart = useCallback(() => {
+    jumpLock.current = null;
+  }, []);
 
   // One underline that slides to the active tab rather than each tab
   // switching its own border on and off.
@@ -335,7 +353,10 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
     Animated.timing(lineX, { toValue: to, duration: 180, useNativeDriver: true }).start();
   }, [activeIndex, catW, lineX]);
 
-  const renderRow: ListRenderItem<Row> = ({ item }) => {
+  // Stable while nothing a cell shows has changed, so a long-press preview,
+  // the tab highlight moving mid-scroll or the caller re-rendering leaves the
+  // emoji on screen alone.
+  const renderRow = useCallback<ListRenderItem<Row>>(({ item }) => {
     if (item.kind === "header") {
       return (
         <View style={styles.header}>
@@ -400,7 +421,7 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
         })}
       </View>
     );
-  };
+  }, [t, chooseCustom, choose, selectedSet, tone, maxV, labelFor]);
 
   const previewChar = preview ? withTone(preview, tone, maxV) : null;
   const previewAnimated = !!preview?.anim && (!tone || !preview.skins);
@@ -501,7 +522,7 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
           <FlatList
             ref={listRef}
             data={rows}
-            keyExtractor={(r) => r.key}
+            keyExtractor={rowKey}
             renderItem={renderRow}
             getItemLayout={getItemLayout}
             initialNumToRender={12}
@@ -511,9 +532,7 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
             showsVerticalScrollIndicator={false}
             onScroll={onListScroll}
             scrollEventThrottle={32}
-            onScrollBeginDrag={() => {
-              jumpLock.current = null;
-            }}
+            onScrollBeginDrag={onListDragStart}
             contentContainerStyle={styles.listContent}
           />
         )}
@@ -536,6 +555,9 @@ export default function EmojiSheet({ visible, onClose, onSelect, selected, keepO
     </GlassModal>
   );
 }
+
+// Skips a closed (or open) picker when its screen re-renders with the same props.
+export default React.memo(EmojiSheet);
 
 const styles = StyleSheet.create({
   wrap: { paddingTop: 12 },

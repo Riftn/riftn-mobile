@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { KitButton } from "../page/PageKit";
@@ -23,8 +23,13 @@ export default function AgentFeeRow({
 }) {
   const { t, i18n } = useTranslation();
   const running = agent.active;
+  const language = i18n.language;
+  const paidUntil = running && agent.paidUntil ? agent.paidUntil : null;
+  // Date formatting is slow on Hermes; one row per agent redid it on every
+  // render of the agents screen.
+  const paidDate = useMemo(() => (paidUntil ? paidUntilText(paidUntil, language) : ""), [paidUntil, language]);
   const label = running && agent.paidUntil
-    ? t("agents.fee.running", { defaultValue: "Running · paid until {{date}}", date: paidUntilText(agent.paidUntil, i18n.language) })
+    ? t("agents.fee.running", { defaultValue: "Running · paid until {{date}}", date: paidDate })
     : agent.renewError
       ? t("agents.fee.renewFailed", { defaultValue: "Paused · renewal needs more tokens" })
       : t("agents.fee.paused", { defaultValue: "Paused · {{amount}} tokens a month", amount: feeTokens(overview.price.tokens) });

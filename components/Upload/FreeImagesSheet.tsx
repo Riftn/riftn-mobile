@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import * as FileSystem from "expo-file-system/legacy";
@@ -33,6 +33,36 @@ const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "
 const SEARCH_INSET = 12;
 const SEARCH_ICON_SIZE = 16;
 const SEARCH_GAP = 8;
+
+const assetKey = (a: FreeAsset) => a.id;
+const GRID_CONTENT = { padding: 12 } as const;
+
+// Memoised: typing in the search box re-renders the sheet, and should not
+// re-render every thumbnail under it.
+const FreeImageTile = React.memo(function FreeImageTile({ item, picking, onPick }: {
+  item: FreeAsset;
+  picking: string | null;
+  onPick: (asset: FreeAsset) => void;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={() => onPick(item)}
+      disabled={!!picking}
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
+      style={{ flex: 1 / 3, aspectRatio: 1, padding: 4, opacity: picking && picking !== item.id ? 0.5 : 1 }}
+    >
+      <View style={{ flex: 1, borderRadius: 12, overflow: "hidden", backgroundColor: "hsla(0,0%,50%,0.12)" }}>
+        <Image source={{ uri: item.thumbnailUrl }} style={{ flex: 1 }} contentFit="cover" />
+        {picking === item.id && (
+          <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", backgroundColor: "hsla(0,0%,0%,0.5)" }}>
+            <ActivityIndicator color="#fff" />
+          </View>
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+});
 
 /**
  * Free photo search for a post: the same open library the editor uses, so a
@@ -113,6 +143,15 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
     }
   };
 
+  // `pick` is new each render; the tiles get one handler that calls the latest.
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
+  const handlePick = useCallback((asset: FreeAsset) => { void pickRef.current(asset); }, []);
+  const renderTile = useCallback(
+    ({ item }: { item: FreeAsset }) => <FreeImageTile item={item} picking={picking} onPick={handlePick} />,
+    [picking, handlePick],
+  );
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end" }}>
@@ -147,29 +186,12 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
           ) : (
             <FlatList
               data={items}
-              keyExtractor={(a) => a.id}
+              keyExtractor={assetKey}
               numColumns={3}
-              contentContainerStyle={{ padding: 12 }}
+              contentContainerStyle={GRID_CONTENT}
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={<Text style={{ textAlign: "center", marginTop: 40, color: themeColors.mutedForeground }}>{t("freeImages.empty")}</Text>}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  onPress={() => pick(item)}
-                  disabled={!!picking}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.title}
-                  style={{ flex: 1 / 3, aspectRatio: 1, padding: 4, opacity: picking && picking !== item.id ? 0.5 : 1 }}
-                >
-                  <View style={{ flex: 1, borderRadius: 12, overflow: "hidden", backgroundColor: "hsla(0,0%,50%,0.12)" }}>
-                    <Image source={{ uri: item.thumbnailUrl }} style={{ flex: 1 }} contentFit="cover" />
-                    {picking === item.id && (
-                      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", backgroundColor: "hsla(0,0%,0%,0.5)" }}>
-                        <ActivityIndicator color="#fff" />
-                      </View>
-                    )}
-                  </View>
-                </TouchableOpacity>
-              )}
+              renderItem={renderTile}
             />
           )}
         </View>

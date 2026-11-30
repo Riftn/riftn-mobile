@@ -11,6 +11,7 @@ import { copyMessageMedia } from "../../libs/copyMessageMedia";
 import { buildCdnPath } from "../../libs/misc";
 import type { LiveChatMessageData } from "../../services/livechat.service";
 import EmojiSheet from "../Upload/EmojiSheet";
+import WhenOpened from "../ui/WhenOpened";
 
 import type { TranslateToggle } from "../ui/TranslateButton";
 
@@ -119,21 +120,27 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   );
 
   const viewer = viewerAddress?.toLowerCase();
+  // Held back until "more" is first tapped, so holding a line does not also
+  // build the full emoji picker.
   const moreSheet = (
-    <EmojiSheet
-      visible={!!moreFor}
-      onClose={() => setMoreFor(null)}
-      selected={
-        moreFor && viewer
-          ? Object.entries(moreFor.reactions ?? {})
-              .filter(([, addresses]) => addresses?.some((a) => a.toLowerCase() === viewer))
-              .map(([emoji]) => emoji)
-          : undefined
-      }
-      onSelect={(emoji) => {
-        if (moreFor) onReact?.(moreFor._id, emoji);
-      }}
-    />
+    <WhenOpened open={!!moreFor}>
+      {() => (
+        <EmojiSheet
+          visible={!!moreFor}
+          onClose={() => setMoreFor(null)}
+          selected={
+            moreFor && viewer
+              ? Object.entries(moreFor.reactions ?? {})
+                  .filter(([, addresses]) => addresses?.some((a) => a.toLowerCase() === viewer))
+                  .map(([emoji]) => emoji)
+              : undefined
+          }
+          onSelect={(emoji) => {
+            if (moreFor) onReact?.(moreFor._id, emoji);
+          }}
+        />
+      )}
+    </WhenOpened>
   );
 
   // Stays mounted while closed so the sheet can play its way out.

@@ -60,16 +60,17 @@ const MIC_RATIO = 720 / 590;
 const WORDMARK = require("../../assets/stage-cover/wordmark-black-web.webp");
 const WORDMARK_RATIO = 1752 / 417;
 
-/** A thin four-point twinkle, like the ones on the banners. */
-function Sparkle({ x, y, size }: { x: number; y: number; size: number }) {
-  const line = ["rgba(255,255,255,0)", "rgba(255,255,255,0.9)", "rgba(255,255,255,0)"] as const;
+const SPARKLE_LINE = ["rgba(255,255,255,0)", "rgba(255,255,255,0.9)", "rgba(255,255,255,0)"] as const;
+
+/** A thin four-point twinkle, like the ones on the banners. Memoised: every stage card draws several. */
+const Sparkle = React.memo(function Sparkle({ x, y, size }: { x: number; y: number; size: number }) {
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size }}>
-      <LinearGradient colors={line} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", left: 0, right: 0, top: size / 2 - 0.5, height: 1 }} />
-      <LinearGradient colors={line} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: "absolute", top: 0, bottom: 0, left: size / 2 - 0.5, width: 1 }} />
+      <LinearGradient colors={SPARKLE_LINE} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", left: 0, right: 0, top: size / 2 - 0.5, height: 1 }} />
+      <LinearGradient colors={SPARKLE_LINE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: "absolute", top: 0, bottom: 0, left: size / 2 - 0.5, width: 1 }} />
     </View>
   );
-}
+});
 
 const GeneratedStageCover: React.FC<GeneratedStageCoverProps> = ({ stage, style }) => {
   const { t } = useTranslation();

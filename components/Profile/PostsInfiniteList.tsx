@@ -42,6 +42,9 @@ interface PostItem extends GetNFTsResult {}
 
 const DEFAULT_PAGE_SIZE = 20;
 const FOOTER_HEIGHT = 56;
+// One function for every card: a new one per row render broke the card's
+// memo, so each row coming into view redrew every card in the window.
+const ignoreCategory = () => {};
 
 const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
   variant,
@@ -167,7 +170,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
           // of the eleven windowed rows attaches its own native player.
           isVisible={isItemVisible(keyExtractor(item, index))}
           isAutoplayActive={isItemAutoplayActive(keyExtractor(item, index))}
-          onCategorySelect={() => {}}
+          onCategorySelect={ignoreCategory}
         />
       );
     },

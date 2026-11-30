@@ -30,6 +30,7 @@ import {
   AUTH_METHOD_ADDR_KEY,
   SUPABASE_UID_KEY,
   TEAM_SESSION_KEY,
+  forgetAuthTokenCopy,
 } from './auth.utils';
 import { clearAllEngagement } from './engagementCache';
 import { clearLinkCopyFloors } from './link-copy-floors';
@@ -219,16 +220,22 @@ async function sealedFields(profile: { id: string; session: unknown }): Promise<
 async function unseal(raw: any): Promise<StoredProfile> {
   if (!isSealed(raw?.session)) return raw as StoredProfile;
   const sealed = raw.session as SealedSession;
+  // Ask for every sealed value at once. One keychain round trip after another
+  // made the account list wait about ten turns of the JS thread per profile.
+  const read = (field: string) => SecureStore.getItemAsync(sealedKey(raw.id, field)).catch(() => null);
+  const [values, access, refresh] = await Promise.all([
+    Promise.all(sealed.sealed.map(read)),
+    sealed.supabaseKey ? read('sb_access') : null,
+    sealed.supabaseKey ? read('sb_refresh') : null,
+  ]);
   const tokens: Record<string, string> = {};
-  for (const field of sealed.sealed) {
-    const value = await SecureStore.getItemAsync(sealedKey(raw.id, field)).catch(() => null);
+  sealed.sealed.forEach((field, index) => {
+    const value = values[index];
     if (value !== null) tokens[field] = value;
-  }
+  });
   let supabase: StoredProfileSession['supabase'];
-  if (sealed.supabaseKey) {
-    const access = await SecureStore.getItemAsync(sealedKey(raw.id, 'sb_access')).catch(() => null);
-    const refresh = await SecureStore.getItemAsync(sealedKey(raw.id, 'sb_refresh')).catch(() => null);
-    if (access && refresh) supabase = { storageKey: sealed.supabaseKey, access_token: access, refresh_token: refresh };
+  if (sealed.supabaseKey && access && refresh) {
+    supabase = { storageKey: sealed.supabaseKey, access_token: access, refresh_token: refresh };
   }
   const session = Object.keys(tokens).length || supabase ? { tokens, ...(supabase ? { supabase } : {}) } : null;
   return { ...raw, session } as StoredProfile;
@@ -465,12 +472,20 @@ async function saveSessionSnapshot(adopt: boolean): Promise<void> {
 
   let user: CachedUser | null = null;
   const tokens: Record<string, string> = {};
+  // Read the live keys together rather than one keychain round trip after
+  // another. A failed read still ends the snapshot at that key, exactly as
+  // reading them in order did.
+  const [userRead, ...keyReads] = await Promise.allSettled([
+    SecureStore.getItemAsync('auth_user'),
+    ...SESSION_KEYS.map((key) => SecureStore.getItemAsync(key)),
+  ]);
   try {
-    const rawUser = await SecureStore.getItemAsync('auth_user');
-    if (rawUser) user = JSON.parse(rawUser) as CachedUser;
-    for (const key of SESSION_KEYS) {
-      const value = await SecureStore.getItemAsync(key);
-      if (value !== null) tokens[key] = value;
+    if (userRead.status === 'rejected') throw userRead.reason;
+    if (userRead.value) user = JSON.parse(userRead.value) as CachedUser;
+    for (let i = 0; i < SESSION_KEYS.length; i++) {
+      const keyRead = keyReads[i];
+      if (keyRead.status === 'rejected') throw keyRead.reason;
+      if (keyRead.value !== null) tokens[SESSION_KEYS[i]] = keyRead.value;
     }
   } catch {}
 
@@ -648,6 +663,8 @@ export async function stageIncomingIdentity(preserveSupabaseUserId?: string): Pr
         await SecureStore.deleteItemAsync(key);
       } catch {}
     }
+    // The keys were cleared directly: requests must not keep the old token.
+    forgetAuthTokenCopy();
     try {
       const keys = await AsyncStorage.getAllKeys();
       const doomed: string[] = [];
@@ -772,6 +789,9 @@ async function applyStash(session: StoredProfileSession | null): Promise<void> {
       await SecureStore.deleteItemAsync(key);
     } catch {}
   }
+  // The token keys are written directly here, so the in-memory token is
+  // dropped once the old ones are gone and again once the new ones are in.
+  forgetAuthTokenCopy();
   try {
     const keys = await AsyncStorage.getAllKeys();
     const doomed = keys.filter((k) => SB_KEY_PATTERN.test(k));
@@ -799,6 +819,7 @@ async function applyStash(session: StoredProfileSession | null): Promise<void> {
         await SecureStore.setItemAsync(key, value);
       } catch {}
     }
+    forgetAuthTokenCopy();
     if (session.supabase) {
       try {
         await resilientAsyncStorage.setItem(

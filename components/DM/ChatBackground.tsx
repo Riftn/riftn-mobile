@@ -9,7 +9,7 @@
  * size and never far enough to show an edge. Drawn the same way as the web
  * (riftn-web src/components/app/chat/ChatBackground.tsx).
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
@@ -66,14 +66,16 @@ function Photo({ uri, bg }: { uri: string; bg: Pick<ChatBackground, "scale" | "x
  * The photo behind a chat's messages. Put it first inside the view that holds
  * the message list, so the list draws over it.
  */
-export function ChatBackgroundLayer({ background }: { background: ChatBackground | null | undefined }) {
+// Memoised: it sits inside the chat screens, which render again on every
+// keystroke and incoming line, and the photo only changes when it is saved.
+export const ChatBackgroundLayer = memo(function ChatBackgroundLayer({ background }: { background: ChatBackground | null | undefined }) {
   if (!background?.url) return null;
   return (
     <View testID="chat-background" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]} pointerEvents="none">
       <Photo uri={background.url} bg={background} />
     </View>
   );
-}
+});
 
 type Picked = { uri: string; mimeType: string; fileName: string };
 
@@ -105,7 +107,7 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
   }, [visible, current]);
 
   const shownUrl = picked?.uri ?? draft?.url ?? null;
-  const move = (next: Partial<ChatBackground>) => setDraft((d) => (d ? clampBackground({ ...d, ...next }) : d));
+  const move = useCallback((next: Partial<ChatBackground>) => setDraft((d) => (d ? clampBackground({ ...d, ...next }) : d)), []);
 
   const pick = () => runWithPermissions(["photos"], async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -133,24 +135,32 @@ export function ChatBackgroundEditor({ visible, onClose, current, walletAddress,
   const start = useRef<ChatBackground | null>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
-  const pan = Gesture.Pan()
-    .runOnJS(true)
-    .maxPointers(1)
-    .onStart(() => { start.current = draftRef.current; })
-    .onUpdate((e) => {
-      const s = start.current;
-      if (!s || !frame.w) return;
-      // translate runs inside the zoom, so a finger move of d px is d / scale.
-      move({ x: s.x + (e.translationX / frame.w) * 100 / s.scale, y: s.y + (e.translationY / frame.h) * 100 / s.scale });
-    });
-  const pinch = Gesture.Pinch()
-    .runOnJS(true)
-    .onStart(() => { start.current = draftRef.current; })
-    .onUpdate((e) => {
-      const s = start.current;
-      if (s) move({ scale: s.scale * e.scale });
-    });
-  const gestures = Gesture.Simultaneous(pan, pinch);
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
+  // Built once and read through refs. Every move of the finger saves a new
+  // draft and renders this sheet, and a new gesture each time had the
+  // detector swap its handlers mid-drag, once per frame.
+  const gestures = useMemo(() => {
+    const pan = Gesture.Pan()
+      .runOnJS(true)
+      .maxPointers(1)
+      .onStart(() => { start.current = draftRef.current; })
+      .onUpdate((e) => {
+        const s = start.current;
+        const box = frameRef.current;
+        if (!s || !box.w) return;
+        // translate runs inside the zoom, so a finger move of d px is d / scale.
+        move({ x: s.x + (e.translationX / box.w) * 100 / s.scale, y: s.y + (e.translationY / box.h) * 100 / s.scale });
+      });
+    const pinch = Gesture.Pinch()
+      .runOnJS(true)
+      .onStart(() => { start.current = draftRef.current; })
+      .onUpdate((e) => {
+        const s = start.current;
+        if (s) move({ scale: s.scale * e.scale });
+      });
+    return Gesture.Simultaneous(pan, pinch);
+  }, [move]);
 
   const save = async () => {
     if (!draft) return;

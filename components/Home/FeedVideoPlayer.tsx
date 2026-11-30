@@ -392,6 +392,8 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // Caption playhead. Same rule as `currentTime`: only committed while
   // subtitles are switched on, so a card with CC off never re-renders on tick.
   const [captionPosMs, setCaptionPosMs] = useState(0);
+  /** True while the caption overlay is mounted: the only reader of `captionPosMs`. */
+  const captionsShownRef = useRef(false);
   const [videoDuration, setVideoDuration] = useState(0);
   const [hasStartedAutoplay, setHasStartedAutoplay] = useState(false);
   // True when the card started itself rather than from a tap. With
@@ -692,14 +694,26 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
 
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Mirrors showControls for the timeUpdate listener (which is subscribed once
-  // per player and must not re-subscribe when the controls toggle). Revealing
+  // Tells the timeUpdate listener whether the scrubber is drawn (it is
+  // subscribed once per player and must not re-subscribe when the controls toggle). Revealing
   // the controls seeds the scrubber from the ref so it starts at the real
   // position rather than at whatever it held when it was last hidden.
+  //
+  // The scrubber, the time label and the captions are drawn only with the
+  // split strip. The feed preview draws none of them, so its ticks commit
+  // nothing: with `showControls` or the subtitles setting on, a playing feed
+  // card used to re-render twice a second with no reader for the value.
   useEffect(() => {
-    showControlsRef.current = splitControls || showControls;
-    if (splitControls || showControls) setCurrentTime(currentTimeRef.current);
+    showControlsRef.current = splitControls;
+    if (splitControls) setCurrentTime(currentTimeRef.current);
   }, [showControls, splitControls]);
+  useEffect(() => {
+    const shown = splitControls && tokenId != null;
+    // Captions that just appeared start at the real position, not at the
+    // last one committed.
+    if (shown && !captionsShownRef.current && getSubtitlesEnabled()) setCaptionPosMs(currentTimeRef.current * 1000);
+    captionsShownRef.current = shown;
+  }, [splitControls, tokenId]);
 
   const controlsOpacity = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -957,7 +971,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             currentTimeRef.current = ct ?? 0;
             if (showControlsRef.current) setCurrentTime(ct ?? 0);
           }
-          if (ct != null && getSubtitlesEnabled()) setCaptionPosMs(ct * 1000);
+          if (ct != null && captionsShownRef.current && getSubtitlesEnabled()) setCaptionPosMs(ct * 1000);
           if (ct != null && postPageRef.current && player.duration > 0) {
             patchPostStage(tokenIdRef.current, { progress: Math.min(1, Math.max(0, ct / player.duration)) });
           }

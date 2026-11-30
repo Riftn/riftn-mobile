@@ -1,5 +1,5 @@
 import Animated from "react-native-reanimated";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, ScrollView, FlatList, ActivityIndicator, Pressable, Text, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -23,6 +23,7 @@ interface DislikesRouteProps {
 }
 
 const PAGE_SIZE = 20;
+const CINEMATIC_ROW = { paddingHorizontal: 8 };
 
 /**
  * The profile Dislikes tab: posts this account disliked, newest first. They are
@@ -100,6 +101,24 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
     visibilityExtraData,
   } = useFeedCardVisibility(keyExtractor as (item: unknown, index: number) => string);
 
+  // Held still between renders, so the rows are only redrawn when what they
+  // show changes, not each time the profile around the list re-renders.
+  const renderItem = useCallback(({ item, index }: { item: UnifiedFeedItem; index: number }) => (
+    <View style={cinematic ? CINEMATIC_ROW : undefined}>
+      <FeedCard
+        cinematic={cinematic}
+        item={item}
+        isVisible={isItemVisible(keyExtractor(item, index))}
+        isAutoplayActive={isItemAutoplayActive(keyExtractor(item, index))}
+        onBeforeNavigate={onBeforeNavigate}
+      />
+    </View>
+  ), [cinematic, isItemVisible, isItemAutoplayActive, keyExtractor, onBeforeNavigate]);
+  const contentContainerStyle = useMemo(
+    () => ({ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8, paddingBottom: 80 }),
+    [cinematic],
+  );
+
   if (loading) {
     return (
       <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
@@ -152,19 +171,9 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
       ref={listRef}
       data={items}
       keyExtractor={keyExtractor}
-      renderItem={({ item, index }) => (
-        <View style={cinematic ? { paddingHorizontal: 8 } : undefined}>
-          <FeedCard
-            cinematic={cinematic}
-            item={item}
-            isVisible={isItemVisible(keyExtractor(item, index))}
-            isAutoplayActive={isItemAutoplayActive(keyExtractor(item, index))}
-            onBeforeNavigate={onBeforeNavigate}
-          />
-        </View>
-      )}
+      renderItem={renderItem}
       ListHeaderComponent={listHeader}
-      contentContainerStyle={{ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8, paddingBottom: 80 }}
+      contentContainerStyle={contentContainerStyle}
       windowSize={7}
       maxToRenderPerBatch={4}
       initialNumToRender={4}

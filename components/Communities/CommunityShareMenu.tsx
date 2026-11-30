@@ -4,6 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
+import WhenOpened from '../ui/WhenOpened';
 import ShareToDmSheet from '../DM/ShareToDmSheet';
 import InviteFollowers from './InviteFollowers';
 import { shareWithRef } from '../../libs/shareRef';
@@ -75,8 +76,15 @@ export default function CommunityShareMenu({ open, onClose, community, wallet, c
           }))}
         </View>
       </GlassModal>
-      <ShareToDmSheet visible={dmOpen} onClose={() => setDmOpen(false)} url={url} postTitle={community.name} />
-      {isMember && canInvite && !!wallet && <InviteFollowers open={followersOpen} onClose={() => setFollowersOpen(false)} communityId={community.id} slug={community.slug} wallet={wallet} />}
+      {/* Both sheets sit closed on the community page until picked here. Held
+          back until then: the DM sheet alone follows the whole inbox store and
+          filters it on every render of the page. */}
+      <WhenOpened open={dmOpen}>
+        {() => <ShareToDmSheet visible={dmOpen} onClose={() => setDmOpen(false)} url={url} postTitle={community.name} />}
+      </WhenOpened>
+      <WhenOpened open={followersOpen}>
+        {() => (isMember && canInvite && !!wallet ? <InviteFollowers open={followersOpen} onClose={() => setFollowersOpen(false)} communityId={community.id} slug={community.slug} wallet={wallet} /> : null)}
+      </WhenOpened>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useRef, useState } from "react";
+import React, { memo, useEffect, useReducer, useRef, useState } from "react";
 import { glowLine } from "../ui/glow";
 import { I18nManager, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Icon, { type IconName } from "../ui/Icon";
@@ -61,7 +61,13 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   const compact = pinned || embedded;
   const scrollRef = useRef<ScrollView>(null);
   const [railWidth, setRailWidth] = useState(0);
-  const [offset, setOffset] = useState(0);
+  // Where the rail is scrolled to. Only the two edge fades are drawn from it,
+  // so it lives in a ref and the bar re-renders when a fade flips, not on
+  // every scroll event (that rebuilt every tab about 30 times a second while
+  // the rail moved).
+  const offsetRef = useRef(0);
+  const [, redraw] = useReducer((tick: number) => tick + 1, 0);
+  const offset = offsetRef.current;
   // Both bars use the same tab size: the in-profile pill used to squeeze every
   // tab into the screen width, so with a dozen tabs each one shrank to a sliver
   // while the pinned bar kept full-size tabs. Now the open pill scrolls like
@@ -83,8 +89,9 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
     const index = Math.max(0, items.findIndex(item => item.key === activeKey));
     const left = index * tabWidth;
     const right = left + tabWidth;
-    const next = left < offset ? left : right > offset + railWidth ? right - railWidth : offset;
-    if (next !== offset) scrollRef.current?.scrollTo({ x: next, animated: false });
+    const at = offsetRef.current;
+    const next = left < at ? left : right > at + railWidth ? right - railWidth : at;
+    if (next !== at) scrollRef.current?.scrollTo({ x: next, animated: false });
     // Re-seat the selection when the row changes width or tab, without
     // pulling it back while the user browses the rail.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -141,7 +148,12 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.row}
             onLayout={event => setRailWidth(event.nativeEvent.layout.width)}
-            onScroll={event => setOffset(Math.max(0, Math.min(maxOffset, Math.abs(event.nativeEvent.contentOffset.x))))}
+            onScroll={event => {
+              const next = Math.max(0, Math.min(maxOffset, Math.abs(event.nativeEvent.contentOffset.x)));
+              const last = offsetRef.current;
+              offsetRef.current = next;
+              if ((next > 1) !== (last > 1) || (maxOffset - next > 1) !== (maxOffset - last > 1)) redraw();
+            }}
             scrollEventThrottle={32}
           >
             {tabButtons}

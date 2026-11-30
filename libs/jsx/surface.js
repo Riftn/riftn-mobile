@@ -59,4 +59,4 @@ function prepare(type, props) {
   return [type, routeProps(squareProps(props))];
 }
 
-module.exports = { SolidSurface, SolidSurfaceScope, PageFill, prepare };
+module.exports = { SolidSurface, SolidSurfaceScope, PageFill, prepare, isModal };

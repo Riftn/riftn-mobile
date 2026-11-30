@@ -17,7 +17,7 @@ import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '../../i18n/stag
  */
 
 import { countdownParts, useMinuteTick } from "../../libs/countdown";
-import React, { useCallback } from "react";
+import React, { useCallback, useMemo } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -337,7 +337,11 @@ export const ScheduledStageCard: React.FC<{
   const now = useMinuteTick();
   const isOverdue = !!startsAt && startsAt.getTime() < now;
   const countdown = countdownParts(startsAt, now);
-  const when = formatScheduledFor(space.scheduled_at);
+  // The device date formatter is slow, and this card re-renders on every
+  // countdown tick: format once per date and language.
+  const locale = appLocale();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const when = useMemo(() => formatScheduledFor(space.scheduled_at), [space.scheduled_at, locale]);
 
   const confirmCancel = useCallback(() => {
     Alert.alert(t("common.cancel"), t("stages.cancelConfirm", { title: space.title }), [
@@ -450,7 +454,12 @@ export const RecordedStageCard: React.FC<{
   const heads = Math.max(1, (space.speaker_count || 0) + (space.listener_count || 0));
   const duration = stageDuration(space);
   const hasRecording = !!space.recording_url;
-  const meta = [formatStageDate(space.ended_at), duration].filter(Boolean).join(" · ");
+  // Formatted once per date and language: the device formatter is slow, and
+  // the Recorded list re-renders its rows as playback and the list move.
+  const locale = appLocale();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const endedOn = useMemo(() => formatStageDate(space.ended_at), [space.ended_at, locale]);
+  const meta = [endedOn, duration].filter(Boolean).join(" · ");
   const navigation = useNavigation<any>();
 
   const confirmDelete = useCallback(() => {

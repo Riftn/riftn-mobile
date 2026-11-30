@@ -206,7 +206,13 @@ function pollCreated(tokenId: number) {
 export function usePoll(tokenId: number | null) {
   const user = useUser();
   const viewer = (user?.walletAddress || user?.address || "").toLowerCase();
-  const [response, setResponse] = useState<{ tokenId: number; viewer: string; data: DmPoll | null }>();
+  // Seeded from the cache: a card that mounts on an answer we already hold
+  // starts with it, and the effect below has nothing left to set.
+  const [response, setResponse] = useState<{ tokenId: number; viewer: string; data: DmPoll | null } | undefined>(() => {
+    if (tokenId == null) return undefined;
+    const hit = pollCache.get(viewer)?.get(tokenId);
+    return hit && isCacheFresh(hit) ? { tokenId, viewer, data: hit.data } : undefined;
+  });
   const current = response?.tokenId === tokenId && response.viewer === viewer;
   const cached = tokenId == null ? undefined : pollCache.get(viewer)?.get(tokenId);
   const poll = current ? response.data : cached && isCacheFresh(cached) ? cached.data : null;
@@ -225,7 +231,13 @@ export function usePoll(tokenId: number | null) {
     }
     const cached = pollCache.get(viewer)?.get(tokenId);
     if (cached && isCacheFresh(cached)) {
-      setResponse({ tokenId, viewer, data: cached.data });
+      // Same answer as already held: keep the object, so a card mounting on a
+      // cached poll (most of a feed on the way back up) does not render twice.
+      setResponse((prev) => (
+        prev && prev.tokenId === tokenId && prev.viewer === viewer && prev.data === cached.data
+          ? prev
+          : { tokenId, viewer, data: cached.data }
+      ));
       setLoading(false);
       return;
     }

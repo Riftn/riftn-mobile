@@ -9,12 +9,19 @@ export interface AudioExportSegment {
   when: number; offset: number; sourceSeconds: number; speed: number;
   envelope: { time: number; gain: number }[];
 }
-const runtime = new Function(EXPORT_RANGES_RUNTIME + "; return { exportTimeRange, exportAudioSegment };")() as {
+interface ExportRangesRuntime {
   exportTimeRange: (fullDuration: number, range?: ExportRange) => ExportRange & { duration: number };
   exportAudioSegment: (clip: MediaClip, sourceDuration: number, range: ExportRange) => AudioExportSegment | null;
-};
-export const exportTimeRange = runtime.exportTimeRange;
-export const exportAudioSegment = runtime.exportAudioSegment;
+}
+// Compiled on first use: the editor screen only needs clipExportRanges from this file, and
+// compiling the canvas runtime source while the module loads held up the editor's first render.
+let runtime: ExportRangesRuntime | null = null;
+function loadRuntime(): ExportRangesRuntime {
+  if (!runtime) runtime = new Function(EXPORT_RANGES_RUNTIME + "; return { exportTimeRange, exportAudioSegment };")() as ExportRangesRuntime;
+  return runtime;
+}
+export const exportTimeRange: ExportRangesRuntime["exportTimeRange"] = (fullDuration, range) => loadRuntime().exportTimeRange(fullDuration, range);
+export const exportAudioSegment: ExportRangesRuntime["exportAudioSegment"] = (clip, sourceDuration, range) => loadRuntime().exportAudioSegment(clip, sourceDuration, range);
 
 /** Range exports retain every visible overlay and soundtrack at its original time. */
 export function clipExportRanges(snapshot: ProjectSnapshot, selectedIds?: string[]): ClipExportRange[] {

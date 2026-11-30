@@ -5,7 +5,7 @@
  * or charge an entry fee in DHB; like web, those two are fixed once created.
  */
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -45,6 +45,11 @@ function defaultStart() {
   return d;
 }
 
+const whenLabels = (d: Date, lang: string | undefined) => ({
+  date: d.toLocaleDateString(lang, { weekday: "short", month: "short", day: "numeric" }),
+  time: d.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }),
+});
+
 type Picker = { which: "start" | "end"; mode: "date" | "time" } | null;
 
 export default function EventFormSheet({ visible, onClose, event, communityId, onCreated }: Props) {
@@ -70,8 +75,10 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
   const [uploading, setUploading] = useState(false);
 
   const lang = appLocale();
-  const dateLabel = (d: Date) => d.toLocaleDateString(lang, { weekday: "short", month: "short", day: "numeric" });
-  const timeLabel = (d: Date) => d.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
+  // Date formatting with options is slow on Hermes; without this every typed
+  // letter in the name or details formatted both rows again.
+  const startLabel = useMemo(() => whenLabels(start, lang), [start, lang]);
+  const endLabel = useMemo(() => (end ? whenLabels(end, lang) : null), [end, lang]);
 
   const pickCover = () =>
     runWithPermissions(["photos"], async () => {
@@ -190,15 +197,15 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
   };
 
   const label = (text: string) => <Text style={styles.label}>{text}</Text>;
-  const whenRow = (which: "start" | "end", value: Date | null) => (
+  const whenRow = (which: "start" | "end", value: { date: string; time: string } | null) => (
     <View style={styles.row}>
       <Pressable style={styles.pickerBtn} onPress={() => setPicker({ which, mode: "date" })}>
         <Icon name="Calendar" size={15} color="#fff" />
-        <Text style={[styles.pickerText, !value && styles.placeholder]}>{value ? dateLabel(value) : t("events.pickDate")}</Text>
+        <Text style={[styles.pickerText, !value && styles.placeholder]}>{value ? value.date : t("events.pickDate")}</Text>
       </Pressable>
       <Pressable style={styles.pickerBtn} onPress={() => setPicker({ which, mode: "time" })}>
         <Icon name="Clock" size={15} color="#fff" />
-        <Text style={[styles.pickerText, !value && styles.placeholder]}>{value ? timeLabel(value) : "--:--"}</Text>
+        <Text style={[styles.pickerText, !value && styles.placeholder]}>{value ? value.time : "--:--"}</Text>
       </Pressable>
       {which === "end" && !!value && (
         <Pressable hitSlop={8} onPress={() => setEnd(null)} accessibilityLabel={t("events.cancel")}>
@@ -247,11 +254,11 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
 
           <View>
             {label(`${t("events.startDate")} · ${t("events.startTime")}`)}
-            {whenRow("start", start)}
+            {whenRow("start", startLabel)}
           </View>
           <View>
             {label(`${t("events.endDate")} · ${t("events.endTime")} (${t("events.optional")})`)}
-            {whenRow("end", end)}
+            {whenRow("end", endLabel)}
           </View>
 
           {!!picker && (

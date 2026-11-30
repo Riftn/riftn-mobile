@@ -100,8 +100,23 @@ export function glyphOn(c: Rgb): string {
   return luminance(c) > 0.45 ? "hsla(36, 33%, 6%, 1)" : "hsla(0, 0%, 100%, 1)";
 }
 
+// Every earned medal asks for its outline twice on every render, and a wall of
+// them shares a few sizes, so the finished path is kept per shape.
+const rosettePaths = new Map<string, string>();
+
 /** A circle with soft scalloped edges, for earned badges. */
 export function rosettePath(size: number, bumps = 12, depth = 0.07): string {
+  const key = `${size}|${bumps}|${depth}`;
+  const known = rosettePaths.get(key);
+  if (known !== undefined) return known;
+  const path = buildRosettePath(size, bumps, depth);
+  // Sizes come from a handful of layouts; the cap only guards an odd caller.
+  if (rosettePaths.size >= 32) rosettePaths.clear();
+  rosettePaths.set(key, path);
+  return path;
+}
+
+function buildRosettePath(size: number, bumps: number, depth: number): string {
   const c = size / 2;
   const R = size / 2;
   const steps = bumps * 12;

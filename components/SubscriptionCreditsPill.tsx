@@ -11,8 +11,11 @@ import { useSubscriptionCredits } from "../hooks/useSubscriptionCredits";
 import { useUsableWalletUsd } from "../hooks/useUsableUsd";
 import SubscriptionCreditsTopUpSheet from "./SubscriptionCreditsTopUpSheet";
 
+// One formatter for every amount on the pill and its card: building one per
+// call (what toLocaleString does) is slow on Hermes.
+let usdFormat: Intl.NumberFormat | null = null;
 const usd = (value: number) =>
-  value.toLocaleString(undefined, { style: "currency", currency: "USD" });
+  (usdFormat ??= new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" })).format(value);
 
 /**
  * Subscription-token balance, the balance AI generation is paid
@@ -140,4 +143,5 @@ const SubscriptionCreditsPill: React.FC = () => {
   );
 };
 
-export default SubscriptionCreditsPill;
+// No props, so a header re-render never needs to reach it.
+export default React.memo(SubscriptionCreditsPill);

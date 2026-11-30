@@ -25,9 +25,20 @@ export function fontFamilyCss(font: EditorFont): string {
   return `'${font.family}', ${fallback}`;
 }
 
+// Lower-cased family -> font, built on the first lookup. The catalogue never changes at runtime,
+// and this runs for every text family on each project change, so it should not scan the list.
+let fontsByFamily: Map<string, EditorFont> | null = null;
+
 export function findFont(css: string): EditorFont | null {
   const name = primaryFamily(css).toLowerCase();
-  return EDITOR_FONTS.find((f) => f.family.toLowerCase() === name) ?? null;
+  if (!fontsByFamily) {
+    fontsByFamily = new Map();
+    for (const font of EDITOR_FONTS) {
+      const key = font.family.toLowerCase();
+      if (!fontsByFamily.has(key)) fontsByFamily.set(key, font);
+    }
+  }
+  return fontsByFamily.get(name) ?? null;
 }
 
 const GENERIC = new Set([

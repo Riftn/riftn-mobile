@@ -11,6 +11,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleShee
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import GlassModal from "../ui/GlassModal";
+import WhenOpened from "../ui/WhenOpened";
 import { KitButton, PageSection } from "../page/PageKit";
 import { DhbCoin } from "../common/DhbCoin";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
@@ -30,8 +31,23 @@ import {
 } from "../../hooks/useDaoProposals";
 import PageSpinner from "../common/PageSpinner";
 
-const num = (v: number) => new Intl.NumberFormat(appLocale(), { maximumFractionDigits: 4 }).format(v);
-const usd = (v: number) => new Intl.NumberFormat(appLocale(), { style: "currency", currency: "USD" }).format(v);
+// Intl constructors are slow on Hermes and every card formats several
+// numbers, so each formatter is built once per locale.
+const numFormats = new Map<string | undefined, Intl.NumberFormat>();
+const usdFormats = new Map<string | undefined, Intl.NumberFormat>();
+const relFormats = new Map<string | undefined, Intl.RelativeTimeFormat>();
+const num = (v: number) => {
+  const locale = appLocale();
+  let f = numFormats.get(locale);
+  if (!f) numFormats.set(locale, (f = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 })));
+  return f.format(v);
+};
+const usd = (v: number) => {
+  const locale = appLocale();
+  let f = usdFormats.get(locale);
+  if (!f) usdFormats.set(locale, (f = new Intl.NumberFormat(locale, { style: "currency", currency: "USD" })));
+  return f.format(v);
+};
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
 
 function deadline(iso: string, closed: string): string {
@@ -41,7 +57,10 @@ function deadline(iso: string, closed: string): string {
   const unit = hours < 48 ? "hour" : "day";
   const count = unit === "hour" ? hours : Math.ceil(hours / 24);
   try {
-    return new Intl.RelativeTimeFormat(appLocale(), { numeric: "always", style: "short" }).format(count, unit);
+    const locale = appLocale();
+    let f = relFormats.get(locale);
+    if (!f) relFormats.set(locale, (f = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "short" })));
+    return f.format(count, unit);
   } catch {
     return `${count}${unit === "hour" ? "h" : "d"}`; // exact-number
   }
@@ -61,7 +80,7 @@ const STATUS_TONE: Record<string, { fg: string; bg: string }> = {
   open: { fg: "#FDE68A", bg: "rgba(251,191,36,0.12)" },
 };
 
-function ProposalCard({ proposal, ownVote, ownWeight, focused }: { proposal: DaoProposal; ownVote?: 1 | -1; ownWeight: number; focused?: boolean }) {
+const ProposalCard = React.memo(function ProposalCard({ proposal, ownVote, ownWeight, focused }: { proposal: DaoProposal; ownVote?: 1 | -1; ownWeight: number; focused?: boolean }) {
   const showPurchaseOffer = usePurchaseOfferVisible();
   const { t } = useTranslation();
   const user = useUser() as any;
@@ -235,7 +254,7 @@ function ProposalCard({ proposal, ownVote, ownWeight, focused }: { proposal: Dao
       )}
     </View>
   );
-}
+});
 
 export function ProposeSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation();
@@ -431,7 +450,9 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
           </View>
         )}
       </PageSection>
-      <ProposeSheet visible={proposeOpen} onClose={() => setProposeOpen(false)} />
+      <WhenOpened open={proposeOpen}>
+        {() => <ProposeSheet visible={proposeOpen} onClose={() => setProposeOpen(false)} />}
+      </WhenOpened>
     </>
   );
 }

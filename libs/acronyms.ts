@@ -52,12 +52,17 @@ const escaped = Object.keys(ACRONYMS)
 const BEFORE_BLOCK = /[A-Za-z0-9_@#$/:À-￿]/;
 const AFTER_BLOCK = /[A-Za-z0-9_À-￿]/;
 
+// Compiled once: this runs for every run of text in every caption on screen.
+const ACRONYM_RE = new RegExp(`(?:${escaped.join("|")})`, "g");
+
 export type AcronymPiece = string | { acronym: string; meaning: string };
 
 /** Splits plain text into text and acronym pieces. */
 export function splitAcronyms(text: string): AcronymPiece[] {
   if (!text || !/[A-Z]{2}/.test(text)) return [text];
-  const re = new RegExp(`(?:${escaped.join("|")})`, "g");
+  const re = ACRONYM_RE;
+  // A shared global regex keeps its place between calls; start from the top.
+  re.lastIndex = 0;
   const out: AcronymPiece[] = [];
   let last = 0;
   let m: RegExpExecArray | null;

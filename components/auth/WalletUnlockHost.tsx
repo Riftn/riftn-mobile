@@ -28,6 +28,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import i18n from "i18next";
 import WalletSetupScreen, { type WalletSetupRequest, type CreateProtection, type CreateResult } from "./WalletSetupScreen";
+import WhenOpened from "../ui/WhenOpened";
 import {
   registerWalletUnlockHandler,
   registerWalletSecureHandler,
@@ -166,8 +167,9 @@ const WalletUnlockHost: React.FC = () => {
 
   useEffect(() => {
     const unregister = registerWalletUnlockHandler(async () => {
-      const supabaseUserId = await getSupabaseUserId();
-      const sessionAddress = await sessionAddressOf();
+      // Two independent reads (Supabase session, SecureStore): neither throws,
+      // so they run together instead of one after the other on a tap path.
+      const [supabaseUserId, sessionAddress] = await Promise.all([getSupabaseUserId(), sessionAddressOf()]);
 
       const ask = async (request: WalletSetupRequest) => {
         // The sheet that asked (tip, gift, checkout) is its own modal window;
@@ -515,19 +517,26 @@ const WalletUnlockHost: React.FC = () => {
     settle(false);
   }, [settle]);
 
+  // Not built until the first unlock is asked for. This host sits at the app
+  // root, and the closed sheet used to render (and probe biometrics) during
+  // boot for every launch. Once opened it stays mounted, as before.
   return (
-    <WalletSetupScreen
-      visible={!!pending}
-      request={pending?.request ?? null}
-      onClose={handleClose}
-      onUnlock={handleUnlock}
-      onBiometricUnlock={handleBiometricUnlock}
-      onSwitchAccount={handleSwitchAccount}
-      onResetWallet={handleResetWallet}
-      onConnectWallet={handleConnectWallet}
-      onCreate={handleCreate}
-      onCreateConfirmed={handleCreateConfirmed}
-    />
+    <WhenOpened open={!!pending}>
+      {() => (
+        <WalletSetupScreen
+          visible={!!pending}
+          request={pending?.request ?? null}
+          onClose={handleClose}
+          onUnlock={handleUnlock}
+          onBiometricUnlock={handleBiometricUnlock}
+          onSwitchAccount={handleSwitchAccount}
+          onResetWallet={handleResetWallet}
+          onConnectWallet={handleConnectWallet}
+          onCreate={handleCreate}
+          onCreateConfirmed={handleCreateConfirmed}
+        />
+      )}
+    </WhenOpened>
   );
 };
 

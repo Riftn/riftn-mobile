@@ -20,6 +20,9 @@ import { connectPurchaseSolanaWallet, unlinkSolanaWallet } from '../../services/
 
 const SOL_ICON = require('../../assets/tokens/SOL.png');
 
+// The copy-address line is 16pt tall.
+const COPY_HIT_SLOP = { top: 8, bottom: 10, left: 8, right: 8 } as const;
+
 const SolanaWalletRow: React.FC = () => {
   const { t } = useTranslation();
   const user = useUser();
@@ -73,6 +76,7 @@ const SolanaWalletRow: React.FC = () => {
             accessibilityLabel={t('solana.copyAddressA11y')}
             activeOpacity={0.7}
             className="flex-row items-center mt-0.5"
+            hitSlop={COPY_HIT_SLOP}
           >
             <Text className="text-theme-neutrals-500 text-xs font-mono mr-1">
               {truncateAddress(linked, 4, 4)}
@@ -87,6 +91,7 @@ const SolanaWalletRow: React.FC = () => {
         onPress={linked ? handleDisconnect : handleConnect}
         disabled={busy || (!linked && !evmAddress)}
         activeOpacity={0.7}
+        hitSlop={6}
         className={`px-3 h-8 rounded-lg items-center justify-center ${linked ? 'border border-white/20' : 'bg-white'} ${busy ? 'opacity-60' : ''}`}
       >
         {busy ? (

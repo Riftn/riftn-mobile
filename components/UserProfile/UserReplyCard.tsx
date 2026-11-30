@@ -216,8 +216,12 @@ const ThreadNoteRow: React.FC<{ text: string }> = ({ text }) => (
   </View>
 );
 
-/** The post a comment sits under: its author, its text and its media. */
-const ThreadPostRow: React.FC<{ post: UserReplyPost; tokenId: number; onUserPress: (id?: string) => void }> = ({
+/**
+ * The post a comment sits under: its author, its text and its media.
+ * Memoised (as is the parent comment row below): a like on the reply sets
+ * state on the card three times, and neither of these rows shows any of it.
+ */
+const ThreadPostRow: React.FC<{ post: UserReplyPost; tokenId: number; onUserPress: (id?: string) => void }> = memo(({
   post,
   tokenId,
   onUserPress,
@@ -282,10 +286,11 @@ const ThreadPostRow: React.FC<{ post: UserReplyPost; tokenId: number; onUserPres
       </View>
     </>
   );
-};
+});
+ThreadPostRow.displayName = "ThreadPostRow";
 
 /** The comment this reply answers. */
-const ThreadParentCommentRow: React.FC<{ parent: UserReplyParentComment; onUserPress: (id?: string) => void }> = ({
+const ThreadParentCommentRow: React.FC<{ parent: UserReplyParentComment; onUserPress: (id?: string) => void }> = memo(({
   parent,
   onUserPress,
 }) => {
@@ -323,7 +328,14 @@ const ThreadParentCommentRow: React.FC<{ parent: UserReplyParentComment; onUserP
       </View>
     </>
   );
-};
+});
+ThreadParentCommentRow.displayName = "ThreadParentCommentRow";
+
+/**
+ * The like / reply / share buttons are about 27pt tall. Reach a little above
+ * and below them, so a near miss does not land on the card and open the post.
+ */
+const ACTION_HIT_SLOP = { top: 8, bottom: 8 } as const;
 
 interface UserReplyCardProps {
   item: UserReplyItem;
@@ -536,6 +548,7 @@ const UserReplyCardComponent: React.FC<UserReplyCardProps> = ({
               onPress={handleLike}
               disabled={isLiking}
               activeOpacity={0.7}
+              hitSlop={ACTION_HIT_SLOP}
               className="flex-row items-center gap-1.5 px-2 py-1.5"
             >
               <Animated.View style={{ transform: [{ scale: likeScale }] }}>
@@ -558,6 +571,7 @@ const UserReplyCardComponent: React.FC<UserReplyCardProps> = ({
               <TouchableOpacity
                 onPress={handlePress}
                 activeOpacity={0.7}
+                hitSlop={ACTION_HIT_SLOP}
                 className="flex-row items-center gap-1.5 px-2 py-1.5"
               >
                 <Icon name="MessageSquare" size={15} color="#6F7174" />
@@ -572,6 +586,7 @@ const UserReplyCardComponent: React.FC<UserReplyCardProps> = ({
             <TouchableOpacity
               onPress={handleShare}
               activeOpacity={0.7}
+              hitSlop={ACTION_HIT_SLOP}
               className="flex-row items-center gap-1.5 px-2 py-1.5"
             >
               <Icon name="Share2" size={15} color="#6F7174" />

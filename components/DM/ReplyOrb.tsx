@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
+import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
 
 /**
  * The reply orb — a ball of cosmic dust turning on its own axis, sitting under
@@ -137,7 +138,12 @@ const ReplyOrb: React.FC<ReplyOrbProps> = ({ state = "idle", size = 44 }) => {
   const spin = useSharedValue(0);
   const haze = useSharedValue(0);
 
+  // A page pushed over the chat leaves this mounted underneath; 31 animated
+  // views turning every frame there is work nobody can see.
+  const focused = useIsFocusedLazy();
+
   useEffect(() => {
+    if (!focused) return;
     // Restart from zero on a state change so a slow idle cycle can't stall
     // halfway into the fast one.
     spin.value = 0;
@@ -156,7 +162,7 @@ const ReplyOrb: React.FC<ReplyOrbProps> = ({ state = "idle", size = 44 }) => {
       cancelAnimation(spin);
       cancelAnimation(haze);
     };
-  }, [d.spin, d.haze, spin, haze]);
+  }, [focused, d.spin, d.haze, spin, haze]);
 
   const hazeStyle = useAnimatedStyle(() => ({
     opacity: 0.5 + haze.value * 0.4,

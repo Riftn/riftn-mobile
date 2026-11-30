@@ -10,7 +10,7 @@ import type { ProjectEditLease } from "../../libs/editor/projectEditGate";
  * It only reports what the finger did; the screen turns that into project
  * changes with libs/editor/timeline.ts, as live changes until the finger lifts.
  */
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
 import { Gesture, GestureDetector, type GestureType } from "react-native-gesture-handler";
@@ -29,6 +29,8 @@ const AUDIO_ROW_H = 34;
 const HANDLE_W = 18;
 const MIN_PPS = 8;
 const MAX_PPS = 320;
+/** Given to a block the playhead is nowhere near, so the playhead moving does not re-render it. */
+const OFF_PLAYHEAD = Number.NEGATIVE_INFINITY;
 
 const COLOURS: Record<Clip["kind"], string> = {
   video: "#2563eb",
@@ -76,13 +78,42 @@ export default function Timeline(props: Props) {
   const { project, time, selectedId } = props;
   const [width, setWidth] = useState(0);
   const [pps, setPps] = useState(40);
-  const duration = projectDuration(project);
+  const duration = useMemo(() => projectDuration(project), [project]);
   const rows = useMemo(() => timelineRows(project), [project]);
 
   const beats = useMemo(() => timelineBeatTimes(project.clips, project.tracks), [project.clips, project.tracks]);
 
   const live = useRef({ props, pps, time, duration });
   live.current = { props, pps, time, duration };
+
+  // The playhead moves every frame while playing or scrubbing, and that re-renders this
+  // strip. These read the latest props through the ref so the ones handed to the blocks
+  // never change, and a block only re-renders when its own clip does.
+  const hasGestureStart = !!props.onGestureStart;
+  const stable = useMemo(() => ({
+    onSelect: (id: string | null) => live.current.props.onSelect(id),
+    onGestureStart: (() => live.current.props.onGestureStart?.() ?? null) as NonNullable<Props["onGestureStart"]>,
+    onGestureEnd: () => live.current.props.onGestureEnd?.(),
+    onTrim: ((id, edge, delta, phase) => live.current.props.onTrim(id, edge, delta, phase)) as Props["onTrim"],
+    onMove: ((id, start, phase) => {
+      const { props: p, pps: k } = live.current;
+      p.onMove(id, snapToBeat(start, timelineBeatTimes(p.project.clips.filter(c => c.id !== id), p.project.tracks), 8 / k), phase);
+    }) as Props["onMove"],
+    onTransition: (clipId: string) => live.current.props.onTransition(clipId),
+    onToggleMute: (trackId: string) => live.current.props.onToggleMute(trackId),
+    onScrub: (at: number) => live.current.props.onScrub(at),
+    onKeyRetime: (clipId: string, from: number, to: number) => live.current.props.onKeyRetime(clipId, from, to),
+    onKeyDelete: (clipId: string, at: number) => live.current.props.onKeyDelete(clipId, at),
+    onKeyOpen: (clipId: string) => live.current.props.onKeyOpen?.(clipId),
+  }), []);
+  // No start callback means "no edit lease needed", which the blocks tell apart from one that refuses.
+  const onGestureStart = hasGestureStart ? stable.onGestureStart : undefined;
+  const keyLabel = t("editor.motion.timelineKey");
+  const keys = useMemo<KeyHandlers>(() => ({
+    onGestureStart, onGestureEnd: stable.onGestureEnd, onScrub: stable.onScrub, onRetime: stable.onKeyRetime,
+    onDelete: stable.onKeyDelete, onOpen: stable.onKeyOpen, label: keyLabel,
+  }), [stable, onGestureStart, keyLabel]);
+  const label = useCallback((c: Clip) => clipLabel(c, t), [t]);
 
   // Drag the strip to scrub; pinch to zoom.
   const scrubFrom = useRef(0);
@@ -107,6 +138,12 @@ export default function Timeline(props: Props) {
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const offset = width / 2 - time * pps;
   const contentW = Math.max(duration * pps, 1);
+  // The ruler only changes with length or zoom, so it is not rebuilt on every playhead tick.
+  const tickMarks = useMemo(() => ticks(duration, pps).map((s) => (
+    <Text key={s} className="text-theme-neutrals-500" style={[styles.tick, { left: s * pps }]}>
+      {Math.floor(s / 60)}:{String(Math.floor(s % 60)).padStart(2, "0")}
+    </Text>
+  )), [duration, pps]);
 
   return (
     <View onTouchStart={blockQuickActions} className="bg-theme-neutrals-900 border-t border-white/10">
@@ -146,11 +183,7 @@ export default function Timeline(props: Props) {
           {/* Ruler */}
           <View style={{ height: 16, marginLeft: offset, width: contentW }}>
             {beats.filter(s => s * pps + offset >= 0 && s * pps + offset <= width).map(s => <View key={s} pointerEvents="none" style={{ position: "absolute", left: s * pps, bottom: 0, width: 1, height: 7, backgroundColor: "#fcd34d" }} />)}
-            {ticks(duration, pps).map((s) => (
-              <Text key={s} className="text-theme-neutrals-500" style={[styles.tick, { left: s * pps }]}>
-                {Math.floor(s / 60)}:{String(Math.floor(s % 60)).padStart(2, "0")}
-              </Text>
-            ))}
+            {tickMarks}
           </View>
           {rows.length === 0 && (
             <Text className="text-theme-neutrals-400 text-xs px-4 py-3">{t("editor.video.emptyTimeline")}</Text>
@@ -165,16 +198,16 @@ export default function Timeline(props: Props) {
               selectedId={selectedId}
               thumbs={props.thumbs}
               strip={strip.pan}
-              label={(c) => clipLabel(c, t)}
-              onSelect={props.onSelect}
+              label={label}
+              onSelect={stable.onSelect}
               beats={beats}
-              onGestureStart={props.onGestureStart}
-              onGestureEnd={props.onGestureEnd}
-              onTrim={props.onTrim}
-              onMove={(id,start,phase) => props.onMove(id,snapToBeat(start,timelineBeatTimes(project.clips.filter(c => c.id !== id),project.tracks),8/pps),phase)}
-              onTransition={props.onTransition}
-              onToggleMute={props.onToggleMute}
-              keys={{ onGestureStart: props.onGestureStart, onGestureEnd: props.onGestureEnd, onScrub: props.onScrub, onRetime: props.onKeyRetime, onDelete: props.onKeyDelete, onOpen: props.onKeyOpen, label: t("editor.motion.timelineKey") }}
+              onGestureStart={onGestureStart}
+              onGestureEnd={stable.onGestureEnd}
+              onTrim={stable.onTrim}
+              onMove={stable.onMove}
+              onTransition={stable.onTransition}
+              onToggleMute={stable.onToggleMute}
+              keys={keys}
               time={props.time}
               muteLabel={track.muted ? t("editor.video.unmute") : t("editor.video.mute")}
             />
@@ -215,14 +248,33 @@ function Row(props: {
   muteLabel: string;
   beats: number[];
 }) {
-  const { track, project, pps, offset } = props;
+  const { track, project, pps, offset, label, onTransition } = props;
   const h = track.kind === "audio" ? AUDIO_ROW_H : ROW_H;
-  const clips = project.clips.filter((c) => c.trackId === track.id);
+  // This row re-renders on every playhead tick (its offset moves), so what only depends on
+  // the project is worked out once per edit instead of once per frame.
+  const clips = useMemo(() => project.clips.filter((c) => c.trackId === track.id), [project.clips, track.id]);
+  const labels = useMemo(() => clips.map(label), [clips, label]);
   const hasSound = clips.some((c) => c.kind === "video" || c.kind === "audio");
+  const joins = useMemo(() => track.kind !== "audio" && clips.map((c) => {
+    const next = findAdjacentNext(project, c.id);
+    if (!next) return null;
+    return (
+      <Pressable
+        key={`tr-${c.id}`}
+        onPress={() => onTransition(c.id)}
+        hitSlop={8}
+        accessibilityRole="button"
+        style={[styles.join, { left: (c.start + c.duration) * pps - 11, top: h / 2 - 11, backgroundColor: c.transitionOut ? "#fff" : "#1f2937" }]}
+      >
+        <Icon name="ArrowLeftRight" size={12} color={c.transitionOut ? "#000" : "#fff"} />
+      </Pressable>
+    );
+  }), [track.kind, clips, project, pps, h, onTransition]);
   return (
     <View style={{ height: h + 6, justifyContent: "center" }}>
       <View style={{ position: "absolute", left: offset, top: 3, height: h, width: 1 }}>
-        {clips.map((c) => (
+        {/* The time only lights the keyframe under the playhead, so a block the playhead is not on gets a constant and skips the tick. */}
+        {clips.map((c, i) => (
           <ClipBlock
             key={c.id}
             scopeId={project.id}
@@ -233,31 +285,17 @@ function Row(props: {
             beats={props.beats}
             thumb={"mediaId" in c ? props.thumbs[c.mediaId] : undefined}
             strip={props.strip}
-            label={props.label(c)}
+            label={labels[i]}
             onSelect={props.onSelect}
             onGestureStart={props.onGestureStart}
             onGestureEnd={props.onGestureEnd}
             onTrim={props.onTrim}
             onMove={props.onMove}
             keys={props.keys}
-            time={props.time}
+            time={props.time - c.start > -0.05 && props.time - c.start < c.duration + 0.05 ? props.time : OFF_PLAYHEAD}
           />
         ))}
-        {track.kind !== "audio" && clips.map((c) => {
-          const next = findAdjacentNext(project, c.id);
-          if (!next) return null;
-          return (
-            <Pressable
-              key={`tr-${c.id}`}
-              onPress={() => props.onTransition(c.id)}
-              hitSlop={8}
-              accessibilityRole="button"
-              style={[styles.join, { left: (c.start + c.duration) * pps - 11, top: h / 2 - 11, backgroundColor: c.transitionOut ? "#fff" : "#1f2937" }]}
-            >
-              <Icon name="ArrowLeftRight" size={12} color={c.transitionOut ? "#000" : "#fff"} />
-            </Pressable>
-          );
-        })}
+        {joins}
       </View>
       {hasSound && (
         <Pressable
@@ -274,7 +312,7 @@ function Row(props: {
   );
 }
 
-function ClipBlock(props: {
+const ClipBlock = memo(function ClipBlock(props: {
   scopeId: string;
   beats: number[];
   clip: Clip;
@@ -294,7 +332,7 @@ function ClipBlock(props: {
   time: number;
 }) {
   const { clip, pps, height, selected } = props;
-  const times = keyTimes(clip).filter((k) => k >= 0 && k <= clip.duration + 0.001);
+  const times = useMemo(() => keyTimes(clip).filter((k) => k >= 0 && k <= clip.duration + 0.001), [clip]);
   const hereIdx = times.findIndex((k) => Math.abs(props.time - clip.start - k) < 1 / 60);
   const live = useRef(props);
   live.current = props;
@@ -405,7 +443,7 @@ function ClipBlock(props: {
       )}
     </View>
   );
-}
+});
 
 interface KeyHandlers {
   onGestureStart: Props["onGestureStart"];
@@ -426,7 +464,7 @@ const KEY_EDGE = 8;
  * the playhead on it, drag moves it (all properties keyed at that moment move
  * together), double-tap deletes it.
  */
-function KeyMark(props: {
+const KeyMark = memo(function KeyMark(props: {
   scopeId: string;
   clip: Clip;
   at: number;
@@ -507,7 +545,7 @@ function KeyMark(props: {
       </View>
     </GestureDetector>
   );
-}
+});
 
 const styles = StyleSheet.create({
   tick: { position: "absolute", top: 0, fontSize: 9 },
