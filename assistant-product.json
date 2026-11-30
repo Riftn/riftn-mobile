@@ -1,0 +1,13 @@
+{
+  "screens": [
+    "screens/",
+    "components/",
+    "hooks/",
+    "services/"
+  ],
+  "navigation": [
+    "navigation/AppNavigator.tsx",
+    "navigation/linking.config.ts"
+  ],
+  "labels": "i18n/locales/en.json"
+}
