@@ -4,7 +4,7 @@ import { warmBrainrotFeed, warmedBrainrotPage, warmedWatchedIds } from '../libs/
 
 /** Already-watched video ids, which the shorts mix plays last. */
 async function loadWatchedVideoIds(): Promise<ReadonlySet<string>> {
-  const res = await getWatchHistory({ page: 0, unit: 100, postType: 'video' });
+  const res = await getWatchHistory({ page: 0, unit: 100, postType: 'video', fields: 'ids' });
   return new Set((res?.result ?? []).map((item: any) => String(item?.tokenId)));
 }
 

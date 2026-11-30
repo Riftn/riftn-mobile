@@ -22,9 +22,8 @@ import { getWatchHistory } from "../services/user.service";
 import { useAppPrefs } from "./useAppPrefs";
 import { useAuthState, useUser } from "../context/AuthContext";
 
-/** 3 × 100 = the last 300 videos played. Deeper than a reader scrolls in a sitting. */
-const HISTORY_PAGES = 3;
-const HISTORY_PAGE_SIZE = 100;
+/** The last 300 videos played. Deeper than a reader scrolls in a sitting. */
+const HISTORY_DEPTH = 300;
 
 /** How long the set stays good before another open refetches it. */
 const STALE_MS = 5 * 60 * 1000;
@@ -47,15 +46,12 @@ export function useWatchedVideoIds(showMarker = false): { watchedIds: ReadonlySe
     queryKey: ["watched-video-ids", address, 2],
     enabled: isSignedIn && !!address && (hideWatched || showMarker),
     queryFn: async () => {
+      // Post numbers only, in one call: the markers need nothing else.
+      const res = await getWatchHistory({ page: 0, unit: HISTORY_DEPTH, postType: "video", fields: "ids" });
       const ids = new Set<string>();
-      for (let page = 0; page < HISTORY_PAGES; page++) {
-        const res = await getWatchHistory({ page, unit: HISTORY_PAGE_SIZE, postType: "video" });
-        const items = res?.result ?? [];
-        items.forEach((item: any) => {
-          if (item?.tokenId !== undefined && item?.tokenId !== null) ids.add(String(item.tokenId));
-        });
-        if (items.length < HISTORY_PAGE_SIZE) break;
-      }
+      (res?.result ?? []).forEach((item: any) => {
+        if (item?.tokenId !== undefined && item?.tokenId !== null) ids.add(String(item.tokenId));
+      });
       return Array.from(ids);
     },
     select: selectWatchedIds,
