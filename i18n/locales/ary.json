@@ -8852,6 +8852,12 @@
     "loadFailed": "ما قدرناش نحملو الأنشطة"
   },
   "stats": {
+    "agents": {
+      "title": "وكلاء MCP",
+      "total": "المجموع",
+      "totalHint": "تصاوبو حتى لدابا",
+      "activeHint": "نشط"
+    },
     "money": {
       "chartDaily": "الربح والإنفاق يوميا",
       "chartMonthly": "الربح والإنفاق يوميا، المتوسط الشهري",

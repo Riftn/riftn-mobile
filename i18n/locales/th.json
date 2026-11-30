@@ -8892,6 +8892,12 @@
     "loadFailed": "โหลดกิจกรรมไม่สำเร็จ"
   },
   "stats": {
+    "agents": {
+      "title": "ตัวแทน MCP",
+      "total": "ทั้งหมด",
+      "totalHint": "ทำมาแล้วจนถึงตอนนี้",
+      "activeHint": "เปิดใช้งานแล้ว"
+    },
     "money": {
       "sourceUnavailable": "ไม่สามารถเข้าถึงได้",
       "chartDaily": "รายได้และต้นทุนต่อวัน",

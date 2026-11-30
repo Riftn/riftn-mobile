@@ -8823,6 +8823,12 @@
     "loadFailed": "Enweghị ike ibubata mmemme"
   },
   "stats": {
+    "agents": {
+      "title": "Ndị ọrụ MCP",
+      "total": "Ngụkọtaahịa",
+      "totalHint": "E mere ruo ugbu a",
+      "activeHint": "na-arụ ọrụ ugbu a"
+    },
     "money": {
       "profitSharedHint": "{{usd}} akwụrụ ndị nwe ya na ndị na-etinye ego · {{from}}–{{to}}",
       "revenue": "Ego a na-enweta",

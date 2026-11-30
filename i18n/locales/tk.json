@@ -8820,6 +8820,12 @@
     "loadFailed": "Çäreler ýüklenip bilmedi"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agentleri",
+      "total": "Jemi",
+      "totalHint": "Şu wagta çenli ýasaldy",
+      "activeHint": "işjeň"
+    },
     "money": {
       "net": "Net",
       "profitSharedHint": "{{usd}} saklawçylara we stake edijilere tölenildi · {{from}}–{{to}}",

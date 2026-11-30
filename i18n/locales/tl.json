@@ -8889,6 +8889,12 @@
     "loadFailed": "Hindi ma-load ang mga event"
   },
   "stats": {
+    "agents": {
+      "title": "Mga ahente ng MCP",
+      "total": "Kabuuan",
+      "totalHint": "nagawa na sa ngayon",
+      "activeHint": "aktibo"
+    },
     "money": {
       "chartDaily": "Kita at mga gastos bawat araw",
       "chartMonthly": "Kita at mga gastos bawat araw, buwanang average",

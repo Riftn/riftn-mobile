@@ -8857,6 +8857,12 @@
     "loadFailed": "Bûyer nehatin barkirin"
   },
   "stats": {
+    "agents": {
+      "title": "Ajantên MCP",
+      "total": "Hemû",
+      "totalHint": "heta niha hatiye çêkirin",
+      "activeHint": "çalakkirî"
+    },
     "money": {
       "chartDaily": "Dahat û lêçûnên rojane",
       "chartMonthly": "Dahat û lêçûnên rojane, navîniya mehane",
