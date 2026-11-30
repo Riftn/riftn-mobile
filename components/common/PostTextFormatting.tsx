@@ -3,10 +3,11 @@ import { Pressable, Text, TextInput, View, type TextStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import { BoldText } from "../../libs/bold-markup";
 import {
-  applyPostLink, createPostLinkRegex, postTextRuns, safePostLinkUrl, togglePostTextStyle,
+  applyPostAcronym, applyPostLink, createPostAcronymRegex, createPostLinkRegex, postTextRuns, safePostLinkUrl, togglePostTextStyle,
   type PostTextSelection, type PostTextStyle,
 } from "../../libs/post-text-format";
 import { openInApp } from "../../libs/links.utils";
+import { toastInfo } from "../../libs/toast";
 import { LinkGlyph } from "./LinkEmoji";
 
 export function postRunStyle(styles: readonly PostTextStyle[]): TextStyle {
@@ -19,19 +20,29 @@ export function postRunStyle(styles: readonly PostTextStyle[]): TextStyle {
 
 /** A run of post text with its linked words (`[words](https://…)`) tappable. */
 function RunWithLinks({ text }: { text: string }) {
-  if (!text.includes("](")) return <BoldText text={text} />;
+  if (!text.includes("](") && !text.includes("]{")) return <BoldText text={text} />;
+  const found = [
+    ...Array.from(text.matchAll(createPostLinkRegex()), m => ({ m, acronym: false })),
+    ...Array.from(text.matchAll(createPostAcronymRegex()), m => ({ m, acronym: true })),
+  ].sort((a, b) => (a.m.index ?? 0) - (b.m.index ?? 0));
   const parts: ReactNode[] = [];
   let cursor = 0;
-  for (const m of text.matchAll(createPostLinkRegex())) {
+  for (const { m, acronym } of found) {
     const index = m.index ?? 0;
+    if (index < cursor) continue;
     if (index > cursor) parts.push(<BoldText key={`t${cursor}`} text={text.slice(cursor, index)} />);
-    const url = m[2];
-    parts.push(
-      <Text key={`l${index}`} accessibilityRole="link" accessibilityHint={url} suppressHighlighting
-        style={{ textDecorationLine: "underline" }} onPress={() => openInApp(url)}>
-        {m[1]}
-      </Text>,
-    );
+    const [, word, target] = m;
+    parts.push(acronym ? (
+      <Text key={`a${index}`} accessibilityRole="button" accessibilityLabel={`${word}: ${target}`} suppressHighlighting
+        style={{ textDecorationLine: "underline", textDecorationStyle: "dotted" }} onPress={() => toastInfo(`${word} · ${target}`)}>
+        {word}
+      </Text>
+    ) : (
+      <Text key={`l${index}`} accessibilityRole="link" accessibilityHint={target} suppressHighlighting
+        style={{ textDecorationLine: "underline" }} onPress={() => openInApp(target)}>
+        {word}
+      </Text>
+    ));
     cursor = index + m[0].length;
   }
   if (cursor < text.length) parts.push(<BoldText key={`t${cursor}`} text={text.slice(cursor)} />);
@@ -78,9 +89,12 @@ export function PostFormatControls({ value, inputRef, selectionRef, hasSelection
   const [preview, setPreview] = useState(false);
   // The words being linked, kept while the address box has the keyboard.
   const [linkTarget, setLinkTarget] = useState<PostTextSelection | null>(null);
+  // "link" asks for an address, "acronym" for what the words mean.
+  const [asking, setAsking] = useState<"link" | "acronym">("link");
   const [address, setAddress] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const hasFormatting = postTextRuns(value).some(run => run.styles.length > 0) || createPostLinkRegex().test(value);
+  const hasFormatting = postTextRuns(value).some(run => run.styles.length > 0) ||
+    createPostLinkRegex().test(value) || createPostAcronymRegex().test(value);
   const buttons = [
     { style: "b", label: t("editor.layer.bold") },
     { style: "i", label: t("editor.layer.italic") },
@@ -96,9 +110,10 @@ export function PostFormatControls({ value, inputRef, selectionRef, hasSelection
     onChangeText(next.text);
     refocus(next.selection);
   };
-  const startLink = () => {
+  const startLink = (kind: "link" | "acronym" = "link") => {
     const { start, end } = selectionRef.current;
     if (start === end) return;
+    setAsking(kind);
     setLinkTarget({ start, end });
     setAddress("");
     setInvalid(false);
@@ -110,11 +125,13 @@ export function PostFormatControls({ value, inputRef, selectionRef, hasSelection
   };
   const addLink = () => {
     if (!linkTarget) return;
-    if (!safePostLinkUrl(address)) {
+    if (asking === "link" && !safePostLinkUrl(address)) {
       setInvalid(true);
       return;
     }
-    const next = applyPostLink(value, linkTarget, address, maxLength);
+    const next = asking === "acronym"
+      ? applyPostAcronym(value, linkTarget, address, maxLength)
+      : applyPostLink(value, linkTarget, address, maxLength);
     if (!next) {
       setInvalid(true);
       return;
@@ -132,17 +149,24 @@ export function PostFormatControls({ value, inputRef, selectionRef, hasSelection
           value={address}
           onChangeText={(text) => { setAddress(text); setInvalid(false); }}
           onSubmitEditing={addLink}
-          placeholder={t("postComposer.linkAddress", { defaultValue: "Paste a link" })}
+          placeholder={asking === "acronym"
+            ? t("postComposer.acronymMeaning", { defaultValue: "What it means" })
+            : t("postComposer.linkAddress", { defaultValue: "Paste a link" })}
           placeholderTextColor="#6F7174"
-          keyboardType="url"
-          autoCapitalize="none"
-          autoCorrect={false}
+          keyboardType={asking === "acronym" ? "default" : "url"}
+          autoCapitalize={asking === "acronym" ? "sentences" : "none"}
+          autoCorrect={asking === "acronym"}
+          maxLength={asking === "acronym" ? 200 : undefined}
           returnKeyType="done"
-          accessibilityLabel={t("postComposer.linkAddress", { defaultValue: "Paste a link" })}
+          accessibilityLabel={asking === "acronym"
+            ? t("postComposer.acronymMeaning", { defaultValue: "What it means" })
+            : t("postComposer.linkAddress", { defaultValue: "Paste a link" })}
           className={`flex-1 h-11 rounded-lg px-3 text-theme-neutrals-100 bg-white/10 ${invalid ? "border border-red-500" : ""}`}
         />
         <Pressable accessibilityRole="button" className="h-11 justify-center rounded-lg px-3" onPress={addLink}>
-          <Text className="text-theme-neutrals-100 text-sm font-bold">{t("postComposer.addLink", { defaultValue: "Add link" })}</Text>
+          <Text className="text-theme-neutrals-100 text-sm font-bold">
+            {asking === "acronym" ? t("common.save", { defaultValue: "Save" }) : t("postComposer.addLink", { defaultValue: "Add link" })}
+          </Text>
         </Pressable>
         <Pressable accessibilityRole="button" className="h-11 justify-center rounded-lg px-2" onPress={cancelLink}>
           <Text className="text-theme-neutrals-300 text-sm">{t("common.cancel", { defaultValue: "Cancel" })}</Text>
@@ -162,9 +186,17 @@ export function PostFormatControls({ value, inputRef, selectionRef, hasSelection
         ))}
         {hasSelection && (
           <Pressable accessibilityRole="button" accessibilityLabel={t("postComposer.addLink", { defaultValue: "Add link" })}
-            className="h-11 flex-row items-center justify-center gap-1.5 rounded-lg px-3" onPress={startLink}>
+            className="h-11 flex-row items-center justify-center gap-1.5 rounded-lg px-3" onPress={() => startLink("link")}>
             <LinkGlyph size={16} inline={false} />
             <Text className="text-theme-neutrals-100 text-sm">{t("postComposer.addLink", { defaultValue: "Add link" })}</Text>
+          </Pressable>
+        )}
+        {hasSelection && (
+          <Pressable accessibilityRole="button" accessibilityLabel={t("postComposer.addAcronym", { defaultValue: "Acronym" })}
+            className="h-11 justify-center rounded-lg px-3" onPress={() => startLink("acronym")}>
+            <Text className="text-theme-neutrals-100 text-sm" style={{ textDecorationLine: "underline", textDecorationStyle: "dotted" }}>
+              {t("postComposer.addAcronym", { defaultValue: "Acronym" })}
+            </Text>
           </Pressable>
         )}
         {hasFormatting && (

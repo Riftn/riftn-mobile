@@ -1091,6 +1091,8 @@
     "failed": "Une erreur est survenue. Votre message est enregistré ; réessayez."
   },
   "postComposer": {
+    "addAcronym": "Acronyme",
+    "acronymMeaning": "Ce que ça veut dire",
     "addLink": "Ajouter un lien",
     "linkAddress": "Colle un lien",
     "formatSelection": "Mettre en forme la sélection"

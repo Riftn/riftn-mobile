@@ -16,7 +16,7 @@ import { stripSoundtrackTag } from "../../libs/parseSoundtrack";
 import { openCategoryFeed } from "../../libs/openCategoryFeed";
 import { expandEmojiTokens } from "../common/EmojiText";
 import { postRunStyle } from "../common/PostTextFormatting";
-import { createPostLinkRegex, postTextRuns, stripPostLinks } from "../../libs/post-text-format";
+import { createPostAcronymRegex, createPostLinkRegex, postTextRuns, stripPostAcronyms, stripPostLinks } from "../../libs/post-text-format";
 import { LINK_EMOJI, LinkGlyph } from "../common/LinkEmoji";
 import { getActiveTheme, LIGHT_INK } from "../../theme/colors";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -33,7 +33,8 @@ type Segment =
   | { type: "link"; value: string; url: string; named?: boolean }
   | { type: "mention"; value: string; username: string }
   | { type: "cashtag"; value: string; symbol: string }
-  | { type: "hashtag"; value: string; tag: string };
+  | { type: "hashtag"; value: string; tag: string }
+  | { type: "acronym"; value: string; meaning: string };
 
 const ensureUrl = (raw: string): string => {
   const trimmed = (raw || "").trim();
@@ -56,13 +57,21 @@ const abbreviateUrl = (url: string, max = 36): string => {
  */
 export const parseTextToSegments = (input: string): Segment[] => {
   if (!input) return [];
-  if (!input.includes("](")) return parsePlainSegments(input);
+  if (!input.includes("](") && !input.includes("]{")) return parsePlainSegments(input);
+  // Linked words and the author's own acronyms (`[GM]{Good morning}`), in order.
+  const found = [
+    ...Array.from(input.matchAll(createPostLinkRegex()), m => ({ m, acronym: false })),
+    ...Array.from(input.matchAll(createPostAcronymRegex()), m => ({ m, acronym: true })),
+  ].sort((a, b) => (a.m.index ?? 0) - (b.m.index ?? 0));
   const out: Segment[] = [];
   let cursor = 0;
-  for (const m of input.matchAll(createPostLinkRegex())) {
+  for (const { m, acronym } of found) {
     const index = m.index ?? 0;
+    if (index < cursor) continue;
     if (index > cursor) out.push(...parsePlainSegments(input.slice(cursor, index)));
-    out.push({ type: "link", value: m[1], url: m[2], named: true });
+    out.push(acronym
+      ? { type: "acronym", value: m[1], meaning: m[2] }
+      : { type: "link", value: m[1], url: m[2], named: true });
     cursor = index + m[0].length;
   }
   if (cursor < input.length) out.push(...parsePlainSegments(input.slice(cursor)));
@@ -263,7 +272,7 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   // (\r\n, from text pasted on a PC) become plain ones; nothing else changes.
   const cleanDescription = useMemo(() => stripSoundtrackTag(description).replace(/\r\n?/g, "\n"), [description]);
   const descriptionRuns = useMemo(() => postTextRuns(cleanDescription), [cleanDescription]);
-  const plainDescription = stripPostLinks(descriptionRuns.map(run => run.text).join(""));
+  const plainDescription = stripPostAcronyms(stripPostLinks(descriptionRuns.map(run => run.text).join("")));
   const displayTitle = title?.trim() && plainDescription.trim().startsWith(title.trim()) ? "" : title;
 
   // Parse links in title & description
@@ -347,6 +356,20 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
               className="font-bold text-theme-neutrals-100"
               style={lightInk}
               onPress={() => handleHashtagPress(seg.tag)}
+              suppressHighlighting
+            >
+              {seg.value}
+            </Text>
+          );
+        }
+        if (seg.type === "acronym") {
+          return (
+            <Text
+              key={`${keyPrefix}-o-${idx}`}
+              style={ACRONYM_STYLE}
+              onPress={() => toastInfo(`${seg.value} · ${seg.meaning}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`${seg.value}: ${seg.meaning}`}
               suppressHighlighting
             >
               {seg.value}
