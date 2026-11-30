@@ -18,7 +18,8 @@ export function readEditorRecovery(scope: string, id: string): ProjectSnapshot |
 export function writeEditorRecovery(scope: string, snapshot: ProjectSnapshot): void {
   writeDraft(`${scope}:${snapshot.id}`, JSON.stringify(snapshot));
   writeDraft(`${scope}:last`, snapshot.id);
-  flushDrafts();
+  // Not flushed here: this runs on every drag frame, and the cache lands a
+  // large store a moment later (and at once when the app is left).
 }
 
 export function completeEditorRecovery(scope: string, snapshot: ProjectSnapshot): void {

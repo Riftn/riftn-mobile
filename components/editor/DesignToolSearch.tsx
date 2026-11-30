@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { DESIGN_PANEL_NAMES } from "../../libs/editor/designPanels";
 import { searchDesignCommands, type DesignToolPanelId } from "../../libs/editor/designCommands";
 
-export default function DesignToolSearch({ onChoose }: { onChoose: (id: DesignToolPanelId) => void }) {
+function DesignToolSearch({ onChoose }: { onChoose: (id: DesignToolPanelId) => void }) {
   const { t } = useTranslation(), [open, setOpen] = useState(false), [query, setQuery] = useState(""), [recent, setRecent] = useState<DesignToolPanelId[]>([]);
   const matches = searchDesignCommands(query, recent), close = () => { Keyboard.dismiss(); setOpen(false); };
   return <><Pressable accessibilityRole="button" accessibilityHint={t("editor.tools.searchHint", { defaultValue: "Find an editing tool by name or purpose" })} onPress={() => { Keyboard.dismiss(); setQuery(""); setOpen(true); }} className="min-h-[40px] justify-center rounded-lg border border-white/15 px-3"><Text className="text-xs text-white/75">{t("editor.tools.search", { defaultValue: "Search tools" })}</Text></Pressable>
@@ -15,3 +15,5 @@ export default function DesignToolSearch({ onChoose }: { onChoose: (id: DesignTo
     </SafeAreaView></Modal>
   </>;
 }
+// The tool strip re-renders on every canvas drag frame and playback tick; the search sheet does not depend on any of that.
+export default React.memo(DesignToolSearch);

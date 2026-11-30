@@ -117,6 +117,81 @@ const Wave = () => (
   </View>
 );
 
+// Stable list props: a new function or style object on each render makes
+// FlatList draw every row again.
+const mosaicKey = (row: MosaicRow) => row.key;
+const tileKey = (item: UnifiedFeedItem) => String(item.tokenId);
+const COLUMN_WRAPPER = { gap: GAP };
+
+type EnterFor = (id: string, index: number) => ReturnType<typeof tileEntering> | undefined;
+
+interface GridTileProps {
+  item: UnifiedFeedItem;
+  index: number;
+  layout: FeedSearchTab;
+  tile: number;
+  fg: string;
+  dim: string;
+  border: string;
+  onOpen: (item: UnifiedFeedItem) => void;
+  onOpenShort: (index: number) => void;
+  enterFor: EnterFor;
+}
+
+/**
+ * One tile of the shorts, videos or music grid. Memoised because a FlatList
+ * with columns hands each row a new array on every list render, so nothing
+ * above the tile can stop it drawing again on each keystroke.
+ */
+const GridTile = memo(function GridTile({ item, index, layout, tile, fg, dim, border, onOpen, onOpenShort, enterFor }: GridTileProps) {
+  if (layout === "shorts") {
+    const thumb = imageOf(item, Math.round(tile * 2));
+    return (
+      <Animated.View entering={enterFor(String(item.tokenId), index)}>
+        <Pressable onPress={() => onOpenShort(index)} style={[styles.short, { width: tile, height: tile * 16 / 9 }]}>
+          {thumb ? <Pic uri={thumb} /> : null}
+          <LinearGradient colors={["transparent", "rgba(0,0,0,0.7)"]} style={styles.shortShade} pointerEvents="none" />
+          <Text numberOfLines={1} style={styles.shortBy}>@{handleOf(item)}</Text>
+        </Pressable>
+      </Animated.View>
+    );
+  }
+  if (layout === "videos") {
+    const thumb = imageOf(item, Math.round(tile));
+    const duration = item.videoDuration ? secondsToHMMSS(item.videoDuration) : undefined;
+    return (
+      <Animated.View entering={enterFor(String(item.tokenId), index)}>
+        <Pressable onPress={() => onOpen(item)} style={{ width: tile }}>
+          <View style={[styles.videoThumb, { height: tile * 0.625 }]}>
+            {thumb ? <Pic uri={thumb} /> : null}
+            {duration ? <Text style={styles.duration}>{duration}</Text> : null}
+          </View>
+          <Text numberOfLines={1} style={[styles.title, { color: fg }]}>{titleOf(item)}</Text>
+          <Text numberOfLines={1} style={[styles.by, { color: dim }]}>@{handleOf(item)}</Text>
+        </Pressable>
+      </Animated.View>
+    );
+  }
+  if (layout === "music") {
+    const cover = audioCover(item, Math.round(tile));
+    return (
+      <Animated.View entering={enterFor(String(item.tokenId), index)}>
+      <Pressable onPress={() => onOpen(item)} style={[styles.audioCard, { width: tile, borderColor: border }]}>
+        <View style={{ width: tile, height: tile, backgroundColor: cover.tint }}>
+          {cover.uri ? <Pic uri={cover.uri} /> : null}
+          <View style={styles.coverShade} />
+          <Wave />
+          <View style={styles.play}><Icon name="Play" size={11} color="#000000" /></View>
+        </View>
+        <Text numberOfLines={1} style={[styles.title, styles.audioText, { color: fg }]}>{titleOf(item)}</Text>
+        <Text numberOfLines={1} style={[styles.by, styles.audioText, { color: dim, paddingBottom: 6 }]}>@{handleOf(item)}</Text>
+      </Pressable>
+      </Animated.View>
+    );
+  }
+  return null;
+});
+
 interface Props {
   tab: FeedSearchTab;
   query: string;
@@ -186,25 +261,89 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
     seenFor.current = `${tab}|${q}`;
     seen.current = new Set();
   }
-  const enterFor = (id: string, index: number) => {
+  const enterFor = useCallback<EnterFor>((id, index) => {
     if (seen.current.has(id)) return undefined;
     seen.current.add(id);
     return tileEntering(index % PAGE_SIZE, lens);
-  };
+  }, [lens]);
   const open = useCallback((item: UnifiedFeedItem) => navigation.navigate(ScreenNames.FeedDetail, { tokenId: item.tokenId }), [navigation]);
   // A short opens the swipe viewer on the matches, which keeps paging through them.
+  // Reads the matches at tap time, so a new page does not hand every tile a new handler.
+  const viewerData = useRef({ items, searchParams });
+  viewerData.current = { items, searchParams };
   const openShort = useCallback((index: number) => {
+    const current = viewerData.current;
     navigation.navigate(ScreenNames.ShortsViewer, {
       initialIndex: index,
-      initialItems: items,
-      initialPage: Math.max(1, Math.floor(items.length / 20)),
-      feedParams: searchParams,
+      initialItems: current.items,
+      initialPage: Math.max(1, Math.floor(current.items.length / 20)),
+      feedParams: current.searchParams,
     });
-  }, [navigation, items, searchParams]);
+  }, [navigation]);
 
   const fg = colors.foreground;
   const dim = colors.mutedForeground;
-  const content = { paddingTop: topInset + 4, paddingHorizontal: SIDE, paddingBottom: TAB_BAR_CONTENT_INSET + 24 };
+  const border = colors.border;
+  const content = useMemo(
+    () => ({ paddingTop: topInset + 4, paddingHorizontal: SIDE, paddingBottom: TAB_BAR_CONTENT_INSET + 24 }),
+    [topInset],
+  );
+  const rowGap = layout === "videos" ? 10 : GAP;
+  const mosaicContent = useMemo(() => [content, { gap: GAP }], [content]);
+  const gridContent = useMemo(() => [content, { gap: rowGap }], [content, rowGap]);
+  // Intl grouping is slow on Hermes; the count only changes with the results.
+  const totalLabel = useMemo(() => total.toLocaleString(), [total]);
+
+  // The list's render functions keep their identity while the box is typed
+  // in, so the tiles on screen are not drawn again for every letter.
+  const renderItem = useCallback(
+    ({ item, index }: { item: UnifiedFeedItem; index: number }) => (
+      <GridTile item={item} index={index} layout={layout} tile={tile} fg={fg} dim={dim} border={border}
+        onOpen={open} onOpenShort={openShort} enterFor={enterFor} />
+    ),
+    [layout, tile, fg, dim, border, open, openShort, enterFor],
+  );
+
+  const renderSquare = useCallback((item: UnifiedFeedItem, index: number, w: number, h: number) => {
+    const uri = imageOf(item, Math.round(Math.max(w, h)));
+    const audio = (item.postType === "feed-audio" || (item.postType as string) === "audio") && !uri;
+    const kind = tab === "home" ? KIND_ICON[item.postType] : undefined;
+    return (
+      <Animated.View key={String(item.tokenId)} entering={enterFor(String(item.tokenId), index)}>
+      <Pressable onPress={() => open(item)} style={[styles.square, { width: w, height: h, borderColor: border }]}>
+        {audio ? (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: audioCover(item, Math.round(tile)).tint }]}><Wave /></View>
+        ) : uri ? (
+          <Pic uri={uri} />
+        ) : (
+          <View style={styles.textTile}>
+            <Text numberOfLines={1} style={[styles.by, { color: dim }]}>@{handleOf(item)}</Text>
+            <Text numberOfLines={5} style={[styles.textBody, { color: fg }]}>{titleOf(item)}</Text>
+          </View>
+        )}
+        {kind && (uri || audio) ? <View style={styles.kind}><Icon name={kind} size={10} color="#FFFFFF" /></View> : null}
+      </Pressable>
+      </Animated.View>
+    );
+  }, [tab, tile, fg, dim, border, open, enterFor]);
+
+  const renderRow = useCallback(({ item: row }: { item: MosaicRow }) => {
+    const big = tile * 2 + GAP;
+    const [lead, ...rest] = row.items;
+    const at = (k: number) => row.start + k;
+    const leadTile = renderSquare(lead, at(0), row.kind === "big" ? big : tile, big);
+    const side = row.kind === "big" ? (
+      <View style={{ gap: GAP }}>{rest.map((it, k) => renderSquare(it, at(k + 1), tile, tile))}</View>
+    ) : (
+      <View style={[styles.wrap, { width: big }]}>{rest.map((it, k) => renderSquare(it, at(k + 1), tile, tile))}</View>
+    );
+    return <View style={[styles.row, row.flip && styles.rowFlip]}>{leadTile}{side}</View>;
+  }, [tile, renderSquare]);
+
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = feed;
+  const onEnd = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) fetchNextPage().catch(() => {});
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const extraCount = (extras?.stages.length ?? 0) + (extras?.stations.length ?? 0);
   const loading = extraCount === 0 && (feed.isLoading || (typing && items.length === 0) || (!!extras?.isLoading && items.length === 0));
@@ -279,7 +418,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
     <View style={styles.statusRow}>
       {stale ? <ActivityIndicator size="small" color={spinColor} style={styles.spin} /> : null}
       <Text numberOfLines={1} style={[styles.status, { color: dim, flexShrink: 1 }]}>
-        <Text style={{ color: fg, fontWeight: "700" }}>{_copy("copy.3f9b2c71d0a4", { defaultValue: "{{n}} results", n: total.toLocaleString() })}</Text>
+        <Text style={{ color: fg, fontWeight: "700" }}>{_copy("copy.3f9b2c71d0a4", { defaultValue: "{{n}} results", n: totalLabel })}</Text>
         {" "}{_copy("copy.8c4e1a6b2f57", { defaultValue: "for “{{query}}”", query: q })}
       </Text>
     </View>
@@ -311,100 +450,14 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
   ) : null;
   const header = <View>{sections}{meta}</View>;
 
-  const renderItem = ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
-    if (layout === "shorts") {
-      const thumb = imageOf(item, Math.round(tile * 2));
-      return (
-        <Animated.View entering={enterFor(String(item.tokenId), index)}>
-          <Pressable onPress={() => openShort(index)} style={[styles.short, { width: tile, height: tile * 16 / 9 }]}>
-            {thumb ? <Pic uri={thumb} /> : null}
-            <LinearGradient colors={["transparent", "rgba(0,0,0,0.7)"]} style={styles.shortShade} pointerEvents="none" />
-            <Text numberOfLines={1} style={styles.shortBy}>@{handleOf(item)}</Text>
-          </Pressable>
-        </Animated.View>
-      );
-    }
-    if (layout === "videos") {
-      const thumb = imageOf(item, Math.round(tile));
-      const duration = item.videoDuration ? secondsToHMMSS(item.videoDuration) : undefined;
-      return (
-        <Animated.View entering={enterFor(String(item.tokenId), index)}>
-          <Pressable onPress={() => open(item)} style={{ width: tile }}>
-            <View style={[styles.videoThumb, { height: tile * 0.625 }]}>
-              {thumb ? <Pic uri={thumb} /> : null}
-              {duration ? <Text style={styles.duration}>{duration}</Text> : null}
-            </View>
-            <Text numberOfLines={1} style={[styles.title, { color: fg }]}>{titleOf(item)}</Text>
-            <Text numberOfLines={1} style={[styles.by, { color: dim }]}>@{handleOf(item)}</Text>
-          </Pressable>
-        </Animated.View>
-      );
-    }
-    if (layout === "music") {
-      const cover = audioCover(item, Math.round(tile));
-      return (
-        <Animated.View entering={enterFor(String(item.tokenId), index)}>
-        <Pressable onPress={() => open(item)} style={[styles.audioCard, { width: tile, borderColor: colors.border }]}>
-          <View style={{ width: tile, height: tile, backgroundColor: cover.tint }}>
-            {cover.uri ? <Pic uri={cover.uri} /> : null}
-            <View style={styles.coverShade} />
-            <Wave />
-            <View style={styles.play}><Icon name="Play" size={11} color="#000000" /></View>
-          </View>
-          <Text numberOfLines={1} style={[styles.title, styles.audioText, { color: fg }]}>{titleOf(item)}</Text>
-          <Text numberOfLines={1} style={[styles.by, styles.audioText, { color: dim, paddingBottom: 6 }]}>@{handleOf(item)}</Text>
-        </Pressable>
-        </Animated.View>
-      );
-    }
-    return null;
-  };
-
-  const renderSquare = (item: UnifiedFeedItem, index: number, w: number, h: number) => {
-    const uri = imageOf(item, Math.round(Math.max(w, h)));
-    const audio = (item.postType === "feed-audio" || (item.postType as string) === "audio") && !uri;
-    const kind = tab === "home" ? KIND_ICON[item.postType] : undefined;
-    return (
-      <Animated.View key={String(item.tokenId)} entering={enterFor(String(item.tokenId), index)}>
-      <Pressable onPress={() => open(item)} style={[styles.square, { width: w, height: h, borderColor: colors.border }]}>
-        {audio ? (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: audioCover(item, Math.round(tile)).tint }]}><Wave /></View>
-        ) : uri ? (
-          <Pic uri={uri} />
-        ) : (
-          <View style={styles.textTile}>
-            <Text numberOfLines={1} style={[styles.by, { color: dim }]}>@{handleOf(item)}</Text>
-            <Text numberOfLines={5} style={[styles.textBody, { color: fg }]}>{titleOf(item)}</Text>
-          </View>
-        )}
-        {kind && (uri || audio) ? <View style={styles.kind}><Icon name={kind} size={10} color="#FFFFFF" /></View> : null}
-      </Pressable>
-      </Animated.View>
-    );
-  };
-
-  const renderRow = ({ item: row }: { item: MosaicRow }) => {
-    const big = tile * 2 + GAP;
-    const [lead, ...rest] = row.items;
-    const at = (k: number) => row.start + k;
-    const leadTile = renderSquare(lead, at(0), row.kind === "big" ? big : tile, big);
-    const side = row.kind === "big" ? (
-      <View style={{ gap: GAP }}>{rest.map((it, k) => renderSquare(it, at(k + 1), tile, tile))}</View>
-    ) : (
-      <View style={[styles.wrap, { width: big }]}>{rest.map((it, k) => renderSquare(it, at(k + 1), tile, tile))}</View>
-    );
-    return <View style={[styles.row, row.flip && styles.rowFlip]}>{leadTile}{side}</View>;
-  };
-
-  const onEnd = () => { if (feed.hasNextPage && !feed.isFetchingNextPage) feed.fetchNextPage().catch(() => {}); };
   if (mosaic) {
     return (
       <FlatList
         key="mosaic"
         style={[StyleSheet.absoluteFill, { opacity: stale ? 0.6 : 1 }]}
         data={rows}
-        keyExtractor={(row) => row.key}
-        contentContainerStyle={[content, { gap: GAP }]}
+        keyExtractor={mosaicKey}
+        contentContainerStyle={mosaicContent}
         ListHeaderComponent={header}
         renderItem={renderRow}
         keyboardShouldPersistTaps="handled"
@@ -420,10 +473,10 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
       key={`${layout}-${cols}`}
       style={[StyleSheet.absoluteFill, { opacity: stale ? 0.6 : 1 }]}
       data={items}
-      keyExtractor={(item) => String(item.tokenId)}
+      keyExtractor={tileKey}
       numColumns={cols}
-      columnWrapperStyle={{ gap: GAP }}
-      contentContainerStyle={[content, { gap: layout === "videos" ? 10 : GAP }]}
+      columnWrapperStyle={COLUMN_WRAPPER}
+      contentContainerStyle={gridContent}
       ListHeaderComponent={header}
       renderItem={renderItem}
       keyboardShouldPersistTaps="handled"

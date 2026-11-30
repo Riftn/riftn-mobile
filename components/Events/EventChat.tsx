@@ -3,7 +3,7 @@
  * with replies and emoji reactions, edit your own, and a composer pinned under
  * the list. Hold a message for its actions.
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -20,6 +20,118 @@ import { BoldText, stripBold } from "../../libs/bold-markup";
 
 const QUICK_REACTIONS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
+
+interface EventChatRowProps {
+  m: EventChatMessage;
+  me: string | undefined;
+  /** "5 mins ago", worked out by the list so it refreshes as it always did. */
+  ago: string;
+  open: boolean;
+  isSignedIn: boolean;
+  reportLabel: string;
+  onSelect: (id: string | null) => void;
+  onReact: (m: EventChatMessage, emoji: string) => void;
+  onReply: (m: EventChatMessage) => void;
+  onEdit: (m: EventChatMessage) => void;
+  onReport: (m: EventChatMessage) => void;
+  onProfile: (m: EventChatMessage) => void;
+}
+
+/**
+ * One message. Memoised: the composer lives in the same component as the list,
+ * so without this every typed letter rebuilt up to 80 of these.
+ */
+const EventChatRow = memo(function EventChatRow({ m, me, ago, open, isSignedIn, reportLabel, onSelect, onReact, onReply, onEdit, onReport, onProfile }: EventChatRowProps) {
+  const name = m.display_name || m.username || `${m.wallet_address.slice(0, 6)}…`;
+  const mine = !!me && m.wallet_address.toLowerCase() === me;
+  const reactions = Object.entries(m.reactions || {}).filter(([, a]) => a.length > 0);
+  return (
+    <View>
+      <Pressable
+        onLongPress={() => onSelect(open ? null : m.id)}
+        onPress={() => open && onSelect(null)}
+        style={[styles.row, open && styles.rowOpen]}
+      >
+        <Avatar
+          uri={m.avatar_url ? getAvatarUrl(m.avatar_url, 28) : undefined}
+          name={name}
+          size={28}
+          onPress={() => onProfile(m)}
+        />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={styles.nameRow}>
+            <Text style={styles.name} numberOfLines={1}>{name}</Text>
+            <Text style={styles.faint}>{ago}</Text>
+          </View>
+          {!!m.reply_to && (
+            <View style={styles.quote}>
+              <Icon name="CornerDownLeft" size={11} color="rgba(255,255,255,0.4)" />
+              <Text style={styles.quoteText} numberOfLines={1}>
+                <Text style={{ fontWeight: "600" }}>{m.reply_to.sender_name}: </Text>
+                {stripBold(m.reply_to.content)}
+              </Text>
+            </View>
+          )}
+          <Text style={styles.body}><BoldText text={m.content} /></Text>
+          {reactions.length > 0 && (
+            <View style={styles.reactions}>
+              {reactions.map(([emoji, addrs]) => {
+                const reacted = !!me && addrs.some((a) => a.toLowerCase() === me);
+                return (
+                  <Pressable
+                    key={emoji}
+                    onPress={() => onReact(m, emoji)}
+                    style={[styles.chip, reacted && styles.chipMine]}
+                  >
+                    <ReactionGlyph messageId={m.id} emoji={emoji} addresses={addrs} me={me} size={13} still={<InlineEmoji value={emoji} size={13} />} />
+                    <RollingCount value={addrs.length} style={[styles.chipText, reacted && { color: "#fff" }]} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+        </View>
+      </Pressable>
+
+      {open && (
+        <View style={styles.actions}>
+          {QUICK_REACTIONS.map((emoji) => (
+            <Pressable
+              key={emoji}
+              hitSlop={4}
+              onPress={() => {
+                onReact(m, emoji);
+                onSelect(null);
+              }}
+            >
+              <Text style={{ fontSize: 18 }}>{emoji}</Text>
+            </Pressable>
+          ))}
+          <View style={{ flex: 1 }} />
+          <Pressable hitSlop={6} onPress={() => onReply(m)}>
+            <Icon name="Reply" size={16} color="#fff" />
+          </Pressable>
+          {mine && (
+            <Pressable hitSlop={6} onPress={() => onEdit(m)}>
+              <Icon name="Pencil" size={15} color="#fff" />
+            </Pressable>
+          )}
+          {/* Anyone signed in can report someone else's message (App Review 1.2). */}
+          {!mine && isSignedIn && (
+            <Pressable
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={reportLabel}
+              onPress={() => onReport(m)}
+            >
+              <Icon name="Flag" size={15} color="#fff" />
+            </Pressable>
+          )}
+        </View>
+      )}
+    </View>
+  );
+});
 
 export default function EventChat({ eventId, restricted }: { eventId: string; restricted?: boolean }) {
   const { t } = useTranslation();
@@ -78,14 +190,43 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
     }
   };
 
-  const toggleReaction = (m: EventChatMessage, emoji: string) => {
+  // Stable, so a typed letter in the composer re-renders none of the rows.
+  const toggleReaction = useCallback((m: EventChatMessage, emoji: string) => {
     if (!isSignedIn || !me) {
       requireAuth(() => {});
       return;
     }
     const mine = (m.reactions?.[emoji] || []).some((a) => a.toLowerCase() === me);
     void (mine ? removeReaction(m.id, emoji) : addReaction(m.id, emoji));
-  };
+  }, [isSignedIn, me, requireAuth, removeReaction, addReaction]);
+  const startReply = useCallback((m: EventChatMessage) => {
+    setEditingId(null);
+    setReplyTo(m);
+    setSelected(null);
+    inputRef.current?.focus();
+  }, []);
+  const startEdit = useCallback((m: EventChatMessage) => {
+    setReplyTo(null);
+    setEditingId(m.id);
+    setText(m.content);
+    setSelected(null);
+    inputRef.current?.focus();
+  }, []);
+  const startReport = useCallback((m: EventChatMessage) => {
+    setSelected(null);
+    setReportFor({
+      userId: m.wallet_address,
+      userName: m.display_name || m.username || undefined,
+      where: `Event chat ${eventId}`,
+      messageId: m.id,
+      text: m.content,
+    });
+  }, [eventId]);
+  const openProfile = useCallback(
+    (m: EventChatMessage) => showUserProfile(m.username || m.wallet_address, { source: "event-chat" }),
+    [showUserProfile],
+  );
+  const reportLabel = t("dm.reportMessage");
 
   const visible = messages.slice(-80);
 
@@ -106,122 +247,23 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
           </Text>
         ) : (
           visible.map((m) => {
-            const name = m.display_name || m.username || `${m.wallet_address.slice(0, 6)}…`;
-            const mine = !!me && m.wallet_address.toLowerCase() === me;
-            const reactions = Object.entries(m.reactions || {}).filter(([, a]) => a.length > 0);
             markReactionHost(m.id);
-            const open = selected === m.id;
             return (
-              <View key={m.id}>
-                <Pressable
-                  onLongPress={() => setSelected(open ? null : m.id)}
-                  onPress={() => open && setSelected(null)}
-                  style={[styles.row, open && styles.rowOpen]}
-                >
-                  <Avatar
-                    uri={m.avatar_url ? getAvatarUrl(m.avatar_url, 28) : undefined}
-                    name={name}
-                    size={28}
-                    onPress={() => showUserProfile(m.username || m.wallet_address, { source: "event-chat" })}
-                  />
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <View style={styles.nameRow}>
-                      <Text style={styles.name} numberOfLines={1}>{name}</Text>
-                      <Text style={styles.faint}>{formatRelativeFromNow(m.created_at)}</Text>
-                    </View>
-                    {!!m.reply_to && (
-                      <View style={styles.quote}>
-                        <Icon name="CornerDownLeft" size={11} color="rgba(255,255,255,0.4)" />
-                        <Text style={styles.quoteText} numberOfLines={1}>
-                          <Text style={{ fontWeight: "600" }}>{m.reply_to.sender_name}: </Text>
-                          {stripBold(m.reply_to.content)}
-                        </Text>
-                      </View>
-                    )}
-                    <Text style={styles.body}><BoldText text={m.content} /></Text>
-                    {reactions.length > 0 && (
-                      <View style={styles.reactions}>
-                        {reactions.map(([emoji, addrs]) => {
-                          const reacted = !!me && addrs.some((a) => a.toLowerCase() === me);
-                          return (
-                            <Pressable
-                              key={emoji}
-                              onPress={() => toggleReaction(m, emoji)}
-                              style={[styles.chip, reacted && styles.chipMine]}
-                            >
-                              <ReactionGlyph messageId={m.id} emoji={emoji} addresses={addrs} me={me} size={13} still={<InlineEmoji value={emoji} size={13} />} />
-                              <RollingCount value={addrs.length} style={[styles.chipText, reacted && { color: "#fff" }]} />
-                            </Pressable>
-                          );
-                        })}
-                      </View>
-                    )}
-                  </View>
-                </Pressable>
-
-                {open && (
-                  <View style={styles.actions}>
-                    {QUICK_REACTIONS.map((emoji) => (
-                      <Pressable
-                        key={emoji}
-                        hitSlop={4}
-                        onPress={() => {
-                          toggleReaction(m, emoji);
-                          setSelected(null);
-                        }}
-                      >
-                        <Text style={{ fontSize: 18 }}>{emoji}</Text>
-                      </Pressable>
-                    ))}
-                    <View style={{ flex: 1 }} />
-                    <Pressable
-                      hitSlop={6}
-                      onPress={() => {
-                        setEditingId(null);
-                        setReplyTo(m);
-                        setSelected(null);
-                        inputRef.current?.focus();
-                      }}
-                    >
-                      <Icon name="Reply" size={16} color="#fff" />
-                    </Pressable>
-                    {mine && (
-                      <Pressable
-                        hitSlop={6}
-                        onPress={() => {
-                          setReplyTo(null);
-                          setEditingId(m.id);
-                          setText(m.content);
-                          setSelected(null);
-                          inputRef.current?.focus();
-                        }}
-                      >
-                        <Icon name="Pencil" size={15} color="#fff" />
-                      </Pressable>
-                    )}
-                    {/* Anyone signed in can report someone else's message (App Review 1.2). */}
-                    {!mine && isSignedIn && (
-                      <Pressable
-                        hitSlop={6}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("dm.reportMessage")}
-                        onPress={() => {
-                          setSelected(null);
-                          setReportFor({
-                            userId: m.wallet_address,
-                            userName: m.display_name || m.username || undefined,
-                            where: `Event chat ${eventId}`,
-                            messageId: m.id,
-                            text: m.content,
-                          });
-                        }}
-                      >
-                        <Icon name="Flag" size={15} color="#fff" />
-                      </Pressable>
-                    )}
-                  </View>
-                )}
-              </View>
+              <EventChatRow
+                key={m.id}
+                m={m}
+                me={me}
+                ago={formatRelativeFromNow(m.created_at)}
+                open={selected === m.id}
+                isSignedIn={isSignedIn}
+                reportLabel={reportLabel}
+                onSelect={setSelected}
+                onReact={toggleReaction}
+                onReply={startReply}
+                onEdit={startEdit}
+                onReport={startReport}
+                onProfile={openProfile}
+              />
             );
           })
         )}

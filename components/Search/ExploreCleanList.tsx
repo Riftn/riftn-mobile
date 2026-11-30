@@ -93,7 +93,7 @@ const CategoryWord = memo(function CategoryWord({ id, name, active, onChange }: 
   onChange: (category: string | null) => void;
 }) {
   return (
-    <Pressable onPress={() => onChange(id)} style={styles.word} accessibilityRole="tab" accessibilityState={{ selected: active }}>
+    <Pressable onPress={() => onChange(id)} style={styles.word} hitSlop={WORD_HIT_SLOP} accessibilityRole="tab" accessibilityState={{ selected: active }}>
       <Text
         className={active ? "text-white" : "text-theme-neutrals-500"}
         style={active ? styles.wordTextOn : styles.wordText}
@@ -106,6 +106,9 @@ const CategoryWord = memo(function CategoryWord({ id, name, active, onChange }: 
 });
 
 const categoryWordKey = (item: CategoryWordItem) => item.id ?? "for-you";
+// The words are 36pt tall and 20pt apart: reach a little past the text
+// without two neighbours overlapping.
+const WORD_HIT_SLOP = { top: 4, bottom: 4, left: 8, right: 8 } as const;
 
 /**
  * Category words under the pill. Null is "For you" (no category).

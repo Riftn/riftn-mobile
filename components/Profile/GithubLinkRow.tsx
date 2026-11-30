@@ -16,6 +16,9 @@ import { GITHUB_REDIRECT, githubLink, githubProfileUrl, githubResultFrom } from 
  * account is proven by signing in to GitHub in the in-app browser, so a
  * profile can only ever show a GitHub its owner controls.
  */
+// Tinted once, not on every render.
+const GITHUB_ICON_XML = GITHUB_SVG_XML.replace(/currentColor/g, "#9ca3af");
+
 const GithubLinkRow: React.FC = () => {
   const { t } = useTranslation();
   const { user, refreshUser } = useAuth() as any;
@@ -24,9 +27,10 @@ const GithubLinkRow: React.FC = () => {
   const status = useQuery({ queryKey: ["github-link", wallet], queryFn: githubLink.status, enabled: !!wallet, staleTime: 30_000 });
   const data = status.data;
 
+  // The two reloads don't depend on each other: together, the button comes
+  // back one round trip sooner.
   const done = async () => {
-    await status.refetch();
-    await refreshUser?.().catch(() => undefined);
+    await Promise.all([status.refetch(), refreshUser?.().catch(() => undefined)]);
   };
 
   const connect = async () => {
@@ -65,7 +69,7 @@ const GithubLinkRow: React.FC = () => {
     <View>
       <View className="flex-row items-center bg-theme-neutrals-900 rounded-xl border border-theme-neutrals-700 overflow-hidden">
         <View className="pl-3.5 pr-2.5 py-3">
-          <SvgXml xml={GITHUB_SVG_XML.replace(/currentColor/g, "#9ca3af")} width={18} height={18} />
+          <SvgXml xml={GITHUB_ICON_XML} width={18} height={18} />
         </View>
         {status.isPending ? (
           <View className="flex-1 py-3 pr-4"><ActivityIndicator size="small" color="#9ca3af" /></View>
@@ -88,6 +92,8 @@ const GithubLinkRow: React.FC = () => {
             accessibilityRole="button"
             disabled={busy || (!connected && (unavailable || status.isError))}
             onPress={() => void (connected ? disconnect() : connect())}
+            // The button is 32pt tall: reach the full height of the row.
+            hitSlop={{ top: 6, bottom: 6 }}
             className="mr-2 rounded-lg border border-theme-neutrals-700 px-3 py-1.5"
             style={{ opacity: busy || (!connected && (unavailable || status.isError)) ? 0.5 : 1 }}
           >

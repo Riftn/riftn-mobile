@@ -19,7 +19,7 @@ import { useDraftState } from '../../hooks/useDraftState';
  * icons, no hue. The like fills white when it is on, exactly as the shorts
  * action row does.
  */
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   View,
@@ -732,4 +732,43 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(LiveViewerActionBar);
+const MemoActionBar = memo(LiveViewerActionBar);
+
+/**
+ * The player re-renders on every chat line and like. From it the two cancel
+ * handlers arrive as new functions each time, the co-stream button as a new
+ * object, and the like tally (which this bar no longer draws) moves with every
+ * like, so the whole bar, text box included, was redrawn along with the chat.
+ * Each is held steady here and changes only when what it shows does; the
+ * handlers always call the newest function they were given.
+ */
+const LiveViewerActionBarShell: React.FC<Props> = (props) => {
+  const { onCancelReply, onCancelEdit, coStreamAction } = props;
+  const latest = useRef({ onCancelReply, onCancelEdit, coStreamPress: coStreamAction?.onPress });
+  latest.current = { onCancelReply, onCancelEdit, coStreamPress: coStreamAction?.onPress };
+  const cancelReply = useCallback(() => latest.current.onCancelReply?.(), []);
+  const cancelEdit = useCallback(() => latest.current.onCancelEdit?.(), []);
+  const coStreamPress = useCallback(() => latest.current.coStreamPress?.(), []);
+  const hasCoStream = !!coStreamAction;
+  const coStreamLabel = coStreamAction?.label;
+  const coStreamIcon = coStreamAction?.icon;
+  const coStreamBusy = !!coStreamAction?.busy;
+  const steadyCoStream = useMemo(
+    () =>
+      hasCoStream && coStreamLabel != null && coStreamIcon
+        ? { label: coStreamLabel, icon: coStreamIcon, busy: coStreamBusy, onPress: coStreamPress }
+        : null,
+    [hasCoStream, coStreamLabel, coStreamIcon, coStreamBusy, coStreamPress],
+  );
+  return (
+    <MemoActionBar
+      {...props}
+      onCancelReply={onCancelReply ? cancelReply : undefined}
+      onCancelEdit={onCancelEdit ? cancelEdit : undefined}
+      coStreamAction={steadyCoStream}
+      likeCount={0}
+    />
+  );
+};
+
+export default LiveViewerActionBarShell;

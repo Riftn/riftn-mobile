@@ -67,7 +67,8 @@ export function useStoredDraftState<T>(key: string | null, initial: T | (() => T
       current.current = value;
       synced.current = { key, stored: key ? JSON.stringify({ value }) : '', typedHere: true };
     }
-    if (key) { writeDraft(key, JSON.stringify({ value })); flushDrafts(); }
+    // No flush per change: the cache writes small stores at once and gathers large ones.
+    if (key) writeDraft(key, JSON.stringify({ value }));
     // A request finishing in a different item/account may clear its own saved
     // draft, but must never replace the currently visible field.
     if (liveKey.current === key) setState({ key, value });

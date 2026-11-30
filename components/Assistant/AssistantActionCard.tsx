@@ -3,7 +3,7 @@
  * acts on its own: for "react ❤️ to every post by @jules", "follow @x" or
  * reading your chats it offers this card, and one tap does it as you.
  */
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -50,17 +50,24 @@ function Person({ person }: { person: AssistantActionPerson }) {
   );
 }
 
+const PLAN_DATE_OPTIONS = { weekday: 'short', day: 'numeric', month: 'short' } as const;
+const PLAN_TIME_OPTIONS = { hour: 'numeric', minute: '2-digit' } as const;
+const PLAN_TEXT_STYLE = { flex: 1, minWidth: 0 } as const;
+
 /** "Wed, Nov 26, 3:00 PM" in the phone's own time zone, or "Straight away". */
 function planTime(at: string | null, t: (k: string, o?: Record<string, unknown>) => string): string {
   if (!at) return t('assistantCards.straightAway', { defaultValue: 'Straight away' });
   const d = new Date(at);
   const locale = appLocale() ?? undefined;
-  return `${d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}, ${d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}`;
+  return `${d.toLocaleDateString(locale, PLAN_DATE_OPTIONS)}, ${d.toLocaleTimeString(locale, PLAN_TIME_OPTIONS)}`;
 }
 
 /** The posts a schedule card will make, in order, each with its time. */
-function PlanList({ items }: { items: NonNullable<AssistantAction['preview']['items']> }) {
+const PlanList = React.memo(function PlanList({ items }: { items: NonNullable<AssistantAction['preview']['items']> }) {
   const { t } = useTranslation();
+  // Date formatting is slow on Hermes and a card can list dozens of posts, so
+  // the labels are worked out once per plan, not on every render of the card.
+  const times = useMemo(() => items.map((item) => planTime(item.at, t)), [items, t]);
   return (
     <View style={s.plan}>
       {items.map((item, i) => {
@@ -70,8 +77,8 @@ function PlanList({ items }: { items: NonNullable<AssistantAction['preview']['it
             {uri ? <Image source={{ uri }} style={s.planThumb} /> : (
               <View style={[s.planThumb, s.planNum]}><Text style={s.avatarText}>{i + 1}</Text></View>
             )}
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.planWhen}>{planTime(item.at, t)}</Text>
+            <View style={PLAN_TEXT_STYLE}>
+              <Text style={s.planWhen}>{times[i]}</Text>
               <Text style={s.muted} numberOfLines={1}>{item.text || t('assistantCards.photoOnly', { defaultValue: 'Photo, no text' })}</Text>
             </View>
           </View>
@@ -79,7 +86,7 @@ function PlanList({ items }: { items: NonNullable<AssistantAction['preview']['it
       })}
     </View>
   );
-}
+});
 
 export default function AssistantActionCard({ actionId, initial }: { actionId: string; initial?: AssistantAction }) {
   const { t } = useTranslation();
@@ -90,21 +97,28 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
   const navigation = useContext(NavigationContext);
   const openPlanned = () => navigation?.navigate(ScreenNames.Planned as never);
   const poll = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A request that lands after the card is gone must not start the next poll:
+  // the cleanup below has already run, so nothing would ever stop that chain.
+  const alive = useRef(true);
 
   const load = useCallback(async () => {
     try {
       const next = await getAssistantAction(actionId);
+      if (!alive.current) return;
       setAction(next);
       setError(null);
       if (next?.status === 'running') poll.current = setTimeout(load, 1200);
     } catch {
+      if (!alive.current) return;
       setError(t('assistantCards.loadFailed', { defaultValue: 'This card could not be loaded. Sign in, or ask again.' }));
     }
   }, [actionId, t]);
 
   useEffect(() => {
+    alive.current = true;
     if (!initial) load();
     return () => {
+      alive.current = false;
       if (poll.current) clearTimeout(poll.current);
     };
   }, [load, initial]);
@@ -127,7 +141,7 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
         kind === 'request_post' ? { requestPost: true } : kind === 'react' ? { reaction: picked } : {},
       );
       setAction(next);
-      if (next?.status === 'running') poll.current = setTimeout(load, 1200);
+      if (next?.status === 'running' && alive.current) poll.current = setTimeout(load, 1200);
     } catch (e: any) {
       setError(e?.message || t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' }));
     } finally {

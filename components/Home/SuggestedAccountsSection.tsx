@@ -213,6 +213,11 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
   }, []);
 
   const retryFollowRef = useRef<(address: string, name: string) => void>(() => {});
+  // The list is only read for the failure notice. Through a ref, so a new page
+  // of suggestions does not hand every card a new callback and redraw them all
+  // while the row is being scrolled.
+  const accountsRef = useRef(accounts);
+  accountsRef.current = accounts;
 
   const handleFollowChange = useCallback(
     (address: string, newState: FollowState, failed?: unknown) => {
@@ -231,7 +236,7 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
       } else {
         unhide(address);
         if (failed !== undefined) {
-          const account = accounts.find((a) => a.address?.toLowerCase() === key);
+          const account = accountsRef.current.find((a) => a.address?.toLowerCase() === key);
           const name = account?.displayName || account?.username || "";
           if (isRateLimitError(failed)) notifyRateLimited();
           toastError(null, t("copy.71d4aa07bfe1", { defaultValue: "Couldn't follow this account" }), {
@@ -242,7 +247,7 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
         }
       }
     },
-    [hide, unhide, accounts, t],
+    [hide, unhide, t],
   );
 
   // Retry from the notice: the card leaves again straight away and the call
@@ -282,6 +287,13 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
     void loadNextPage();
   }, [loadNextPage]);
 
+  // Room under the cards: Android clips a horizontal list at its edge, and
+  // the flat themes' buttons sit flush with the bottom of the card.
+  const listContentStyle = useMemo(
+    () => ({ paddingHorizontal: isMinimal ? MINIMAL_INSET : cinematic ? 14 : surface === "explore" ? 16 : 8, paddingTop: 2, paddingBottom: 8 }),
+    [isMinimal, cinematic, surface],
+  );
+
   // With nothing to show, the cinematic feed still needs the line the post
   // above left out for this row.
   if (dismissed || visibleAccounts.length === 0) {
@@ -317,9 +329,7 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
       nestedScrollEnabled
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.6}
-      // Room under the cards: Android clips a horizontal list at its edge, and
-      // the flat themes' buttons sit flush with the bottom of the card.
-      contentContainerStyle={{ paddingHorizontal: isMinimal ? MINIMAL_INSET : cinematic ? 14 : surface === "explore" ? 16 : 8, paddingTop: 2, paddingBottom: 8 }}
+      contentContainerStyle={listContentStyle}
     />
   );
 

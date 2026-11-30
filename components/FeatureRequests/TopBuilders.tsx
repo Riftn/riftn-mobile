@@ -4,7 +4,7 @@
  * Comments. Tap a row for the breakdown and their profile. Signed-in people
  * outside the top rows get "You" pinned above the bottom bar (TopBuildersPin).
  */
-import React, { useMemo, useState } from "react";
+import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Platform, Modal } from "react-native";
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -157,15 +157,17 @@ export function TopBuildersProvider({ children }: { children: React.ReactNode })
   return <PeriodContext.Provider value={state}>{children}</PeriodContext.Provider>;
 }
 
-function Row({ b, rank, max, open, onToggle }: { b: TopBuilder; rank: number; max: number; open: boolean; onToggle: () => void }) {
+// Memoised, with one shared toggle: a tap on one row used to rebuild every row
+// on the board, each formatting its exact score whether it showed it or not.
+const Row = memo(function Row({ b, rank, max, open, onToggle }: { b: TopBuilder; rank: number; max: number; open: boolean; onToggle: (wallet: string) => void }) {
   const { t } = useTranslation();
   // exact-number: the expanded leaderboard row shows the full score.
-  const exactScore = b.points.toLocaleString();
+  const exactScore = open ? b.points.toLocaleString() : "";
   const shippedColor = useShippedColor();
   const { showUserProfile } = useUserProfileSheet();
   const pct = (n: number) => `${(n / b.points) * 100}%` as const;
   return (
-    <Pressable onPress={onToggle} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+    <Pressable onPress={() => onToggle(b.wallet)} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
       <Text style={styles.rank}>{rank}</Text>
       <Avatar uri={b.avatar ? getAvatarUrl(b.avatar) : undefined} size={30} name={name(b)} />
       <View style={styles.mid}>
@@ -196,7 +198,7 @@ function Row({ b, rank, max, open, onToggle }: { b: TopBuilder; rank: number; ma
       </View>
     </Pressable>
   );
-}
+});
 
 /** compact: the Prompts tab version, top 3 with a "Show all N builders" button (20 more per tap). */
 export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
@@ -208,6 +210,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const [period, setPeriod] = React.useContext(PeriodContext);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const { builders, isLoading } = useTopBuilders(period);
+  const toggleRow = useCallback((wallet: string) => setOpenKey((k) => (k === wallet ? null : wallet)), []);
   if (!isLoading && builders.length === 0) return null;
   const max = builders[0]?.points ?? 1;
   const limit = Math.max(base, visible);
@@ -240,7 +243,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
       {isLoading
         ? [0, 1, 2, 3].map((i) => <View key={i} style={styles.skeleton} />)
         : builders.slice(0, limit).map((b, i) => (
-          <Row key={b.wallet} b={b} rank={i + 1} max={max} open={openKey === b.wallet} onToggle={() => setOpenKey((k) => (k === b.wallet ? null : b.wallet))} />
+          <Row key={b.wallet} b={b} rank={i + 1} max={max} open={openKey === b.wallet} onToggle={toggleRow} />
         ))}
       {!isLoading && builders.length > base && (
         <View style={styles.moreRow}>

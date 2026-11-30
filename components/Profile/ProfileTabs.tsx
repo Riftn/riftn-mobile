@@ -104,7 +104,9 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   }, [openTab, address]);
   // Opened tabs stay mounted but hidden (most recent last), so going back to
   // one is instant and lands where it was left. tabOffsets remembers where.
-  const [keptKeys, setKeptKeys] = useState<{ address?: string; keys: string[] }>({ address, keys: [] });
+  // Starts with the opening tab already kept, so the effect below has nothing
+  // to change on mount and the profile is not rendered a second time for it.
+  const [keptKeys, setKeptKeys] = useState<{ address?: string; keys: string[] }>(() => ({ address, keys: [activeKey] }));
   useEffect(() => {
     setKeptKeys((kept) => {
       const keys = kept.address === address ? kept.keys : [];
@@ -231,7 +233,8 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   // The spot is set before the tab shows, in the same update (profilePaneScroll).
   const [headerH, setHeaderH] = useState(0);
   const [restores, setRestores] = useState<Record<string, { y: number; seq: number }>>({});
-  useEffect(() => { setRestores({}); }, [address]);
+  // Nothing to clear on mount: a new empty object there re-rendered the profile.
+  useEffect(() => { setRestores((prev) => (Object.keys(prev).length ? {} : prev)); }, [address]);
   const handleTabChange = useCallback((key: string) => {
     if (key === activeKey) return;
     // Read and written on the UI thread in one go, so the new tab's lists see

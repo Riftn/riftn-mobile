@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { Animated, Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useKitColors } from "../page/PageKit";
@@ -15,12 +15,50 @@ interface WheelProps {
 }
 
 /**
+ * One row of a wheel. Memoised with its interpolations kept: built inline,
+ * every render of the sheet (a typed letter, a day tap, a wheel settling) made
+ * three new animated nodes for each of the ~40 rows and re-attached them all.
+ */
+const WheelRow = memo(function WheelRow({ text, index, y, onPick }: {
+  text: string;
+  index: number;
+  y: Animated.Value;
+  onPick: (index: number) => void;
+}) {
+  const style = useMemo<React.ComponentProps<typeof Animated.Text>["style"]>(() => {
+    const i = index;
+    const range = [(i - 2) * ITEM, (i - 1) * ITEM, i * ITEM, (i + 1) * ITEM, (i + 2) * ITEM];
+    return [
+      styles.text,
+      {
+        opacity: y.interpolate({ inputRange: range, outputRange: [0.25, 0.5, 1, 0.5, 0.25], extrapolate: "clamp" }),
+        transform: [
+          { scale: y.interpolate({ inputRange: range, outputRange: [0.82, 0.9, 1, 0.9, 0.82], extrapolate: "clamp" }) },
+          { perspective: 300 },
+          { rotateX: y.interpolate({ inputRange: [(i - 2) * ITEM, i * ITEM, (i + 2) * ITEM], outputRange: ["40deg", "0deg", "-40deg"], extrapolate: "clamp" }) },
+        ],
+      },
+    ];
+  }, [index, y]);
+  const press = useCallback(() => onPick(index), [onPick, index]);
+  return (
+    <Pressable onPress={press} style={styles.row} accessibilityElementsHidden importantForAccessibility="no">
+      <Animated.Text style={style}>{text}</Animated.Text>
+    </Pressable>
+  );
+});
+
+/**
  * One spinning column, like the iPhone clock: flick it and it settles on the
  * row in the middle band, with a light tick per row. Tapping a row picks it.
  */
-function Wheel({ items, value, onChange, label }: WheelProps) {
+const Wheel = memo(function Wheel({ items, value, onChange, label }: WheelProps) {
   const ref = useRef<ScrollView>(null);
   const y = useRef(new Animated.Value(value * ITEM)).current;
+  // Rows call the newest onChange through this, so they never need a new handler.
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const pick = useCallback((i: number) => onChangeRef.current(i), []);
   const moving = useRef(false);
   const ticked = useRef(value);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -88,32 +126,13 @@ function Wheel({ items, value, onChange, label }: WheelProps) {
           if (next !== value) onChange(next);
         }}
       >
-        {items.map((text, i) => {
-          const range = [(i - 2) * ITEM, (i - 1) * ITEM, i * ITEM, (i + 1) * ITEM, (i + 2) * ITEM];
-          return (
-            <Pressable key={i} onPress={() => onChange(i)} style={styles.row} accessibilityElementsHidden importantForAccessibility="no">
-              <Animated.Text
-                style={[
-                  styles.text,
-                  {
-                    opacity: y.interpolate({ inputRange: range, outputRange: [0.25, 0.5, 1, 0.5, 0.25], extrapolate: "clamp" }),
-                    transform: [
-                      { scale: y.interpolate({ inputRange: range, outputRange: [0.82, 0.9, 1, 0.9, 0.82], extrapolate: "clamp" }) },
-                      { perspective: 300 },
-                      { rotateX: y.interpolate({ inputRange: [(i - 2) * ITEM, i * ITEM, (i + 2) * ITEM], outputRange: ["40deg", "0deg", "-40deg"], extrapolate: "clamp" }) },
-                    ],
-                  },
-                ]}
-              >
-                {text}
-              </Animated.Text>
-            </Pressable>
-          );
-        })}
+        {items.map((text, i) => (
+          <WheelRow key={i} text={text} index={i} y={y} onPick={pick} />
+        ))}
       </Animated.ScrollView>
     </View>
   );
-}
+});
 
 interface TimeWheelProps {
   /** Minutes after midnight. */
@@ -129,16 +148,26 @@ export default function TimeWheel({ minutes, onChange, locale }: TimeWheelProps)
   const twelve = useMemo(() => uses12Hour(locale), [locale]);
   const labels = useMemo(() => wheelLabels(locale), [locale]);
   const idx = wheelIndexes(minutes, twelve);
-  const set = (patch: Partial<typeof idx>) => onChange(wheelMinutes({ ...idx, ...patch }, twelve));
+  // One handler per wheel for the life of the sheet, reading the newest time
+  // through a ref: a wheel whose own value has not moved is then skipped.
+  const latest = useRef({ idx, twelve, onChange });
+  latest.current = { idx, twelve, onChange };
+  const set = useCallback((patch: Partial<typeof idx>) => {
+    const now = latest.current;
+    now.onChange(wheelMinutes({ ...now.idx, ...patch }, now.twelve));
+  }, []);
+  const setHour = useCallback((hour: number) => set({ hour }), [set]);
+  const setMinute = useCallback((minute: number) => set({ minute }), [set]);
+  const setPeriod = useCallback((period: number) => set({ period }), [set]);
 
   return (
     <View style={styles.wrap}>
       {/* The band the picked row sits in; the fill is on its own View so the control pass leaves it alone. */}
       <View pointerEvents="none" style={[styles.band, { backgroundColor: c.chipBg, borderColor: c.hairline, borderWidth: c.isMinimal ? 1 : 0 }]} />
-      <Wheel items={cols.hours} value={idx.hour} onChange={hour => set({ hour })} label={labels.hour} />
+      <Wheel items={cols.hours} value={idx.hour} onChange={setHour} label={labels.hour} />
       <View pointerEvents="none" style={styles.colon}><Animated.Text style={styles.text}>:</Animated.Text></View>
-      <Wheel items={cols.minutes} value={idx.minute} onChange={minute => set({ minute })} label={labels.minute} />
-      {cols.periods ? <Wheel items={cols.periods} value={idx.period} onChange={period => set({ period })} label={labels.period} /> : null}
+      <Wheel items={cols.minutes} value={idx.minute} onChange={setMinute} label={labels.minute} />
+      {cols.periods ? <Wheel items={cols.periods} value={idx.period} onChange={setPeriod} label={labels.period} /> : null}
     </View>
   );
 }

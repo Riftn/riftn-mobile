@@ -31,6 +31,9 @@ import type { AIChatMessage } from '../../services/ai.service';
 import { useTranslation } from 'react-i18next';
 
 const AI_AVATAR = require('../../assets/web-icons/ai-assistant-avatar.png');
+// One object for every bubble: MarkdownText is memoised, and a fresh style
+// each render made it parse the whole reply again for nothing.
+const MARKDOWN_STYLE = { fontSize: 14 };
 // Screen width minus padding + avatar gutter. Read per render so it follows
 // split-screen and fold changes.
 const useMediaWidth = () => useWindowDimensions().width - 32 - 36;
@@ -225,7 +228,7 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
       <View style={hasMedia ? s.wideColumn : s.column}>
         {displayText.length > 0 && (
           <View style={[s.content, s.aiContent]}>
-            <MarkdownText content={message.isError ? displayText.replace(/\bDHB\b/g, t('tip.tokensUnit')) : displayText} style={{ fontSize: 14 }} />
+            <MarkdownText content={message.isError ? displayText.replace(/\bDHB\b/g, t('tip.tokensUnit')) : displayText} style={MARKDOWN_STYLE} />
           </View>
         )}
 

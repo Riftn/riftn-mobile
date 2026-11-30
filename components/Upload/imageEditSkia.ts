@@ -20,6 +20,7 @@ import {
   type SkCanvas,
   type SkFont,
   type SkImage,
+  type SkPath,
 } from "@shopify/react-native-skia";
 import { Platform } from "react-native";
 import { filterColorMatrix, hasFilterApplied, type FilterSettings } from "../../libs/imageFilters";
@@ -197,6 +198,30 @@ function paintAnnotations(canvas: SkCanvas, items: Annotation[], w: number, h: n
   try { paintMarks(canvas, items, w, h, unit); } finally { if (erases) canvas.restore(); }
 }
 
+/**
+ * The path of each stroke already drawn, at the size it was last painted.
+ * While someone draws, every finger move repaints all the marks, and building
+ * a path costs one native call per point: with a few dozen strokes down that
+ * was thousands of calls per move, so the pen fell further behind the more
+ * was on the picture. A finished stroke keeps its object (edits replace items,
+ * they never change one in place), so its path is built once; only the stroke
+ * under the finger, a new object each move, is built again. Weak, so a path
+ * goes when its stroke is undone or the editor closes.
+ */
+const strokePaths = new WeakMap<StrokeItem, { w: number; h: number; count: number; path: SkPath }>();
+
+function strokePath(item: StrokeItem, w: number, h: number): SkPath {
+  const held = strokePaths.get(item);
+  if (held && held.w === w && held.h === h && held.count === item.points.length) return held.path;
+  const path = Skia.Path.Make();
+  path.moveTo(item.points[0].x * w, item.points[0].y * h);
+  for (let i = 1; i < item.points.length; i++) {
+    path.lineTo(item.points[i].x * w, item.points[i].y * h);
+  }
+  strokePaths.set(item, { w, h, count: item.points.length, path });
+  return path;
+}
+
 function paintMarks(canvas: SkCanvas, items: Annotation[], w: number, h: number, unit: number) {
   for (const item of items) {
     if (item.kind === "stroke") {
@@ -216,12 +241,7 @@ function paintMarks(canvas: SkCanvas, items: Annotation[], w: number, h: number,
       paint.setStrokeWidth(width);
       paint.setStrokeCap(StrokeCap.Round);
       paint.setStrokeJoin(StrokeJoin.Round);
-      const path = Skia.Path.Make();
-      path.moveTo(item.points[0].x * w, item.points[0].y * h);
-      for (let i = 1; i < item.points.length; i++) {
-        path.lineTo(item.points[i].x * w, item.points[i].y * h);
-      }
-      canvas.drawPath(path, paint);
+      canvas.drawPath(strokePath(item, w, h), paint);
     } else {
       if (paintTextItem(canvas, item, w, h)) continue;
       const fontSize = Math.max(8, item.size * unit);

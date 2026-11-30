@@ -30,6 +30,8 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
   usePerfProbe("ProfilePage");
   const [showUnfollowSheet, setShowUnfollowSheet] = useState(false);
   const openUnfollowSheet = useCallback(() => setShowUnfollowSheet(true), []);
+  // Stable, so the memoised UnfollowSheet is skipped while it stays closed.
+  const closeUnfollowSheet = useCallback(() => setShowUnfollowSheet(false), []);
 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -37,7 +39,15 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
   // once the close has finished, so the page keeps its content (and scroll)
   // on the way out instead of swapping to a skeleton mid-slide.
   const showing = visible || !!usernameOrAddress;
-  const collapse = useProfileCollapse(showing ? usernameOrAddress : null);
+  // The hook hands back a new object each render around the same six stable
+  // values. Passed on as it was, it undid the memo on UserProfileSheetContent:
+  // opening the unfollow sheet or the picture viewer redrew the whole profile.
+  const { scrollY, tabsPinned, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom } =
+    useProfileCollapse(showing ? usernameOrAddress : null);
+  const collapse = useMemo(
+    () => ({ scrollY, tabsPinned, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom }),
+    [scrollY, tabsPinned, identityBottom, actionsBottom, onIdentityBottom, onActionsBottom],
+  );
 
   // Shared profile data and actions for both embedded and standalone pages.
   const {
@@ -200,7 +210,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
           visible={showUnfollowSheet && (isFollowing || isFollowRequestPending)}
           username={profileData?.username || usernameOrAddress || ""}
           followLoading={followLoading}
-          onClose={() => setShowUnfollowSheet(false)}
+          onClose={closeUnfollowSheet}
           onUnfollow={handleUnfollow}
           isCancelRequest={isFollowRequestPending}
         />

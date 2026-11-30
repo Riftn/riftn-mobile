@@ -2,15 +2,26 @@ import type { ShelfEntry, StoryAuthor, StoryItem } from "../../services/stories.
 import { getAvatarUrl } from "../../libs/misc";
 import i18n from "i18next";
 
+// One answer per language: building an Intl formatter is slow on Hermes, and
+// the viewer asks for this word on every tick of a fresh moment. null = the
+// phone has no word for it (or no RelativeTimeFormat), so the app's copy is used.
+const nowWords = new Map<string, string | null>();
+
 /** The reader's word for "now" (şimdi, ahora...), straight from the phone's locale data. */
 function nowWord(): string {
   const lang = (i18n.language || "en").replace("_", "-");
   if (lang !== "en") {
-    try {
-      return new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(0, "second");
-    } catch {
-      // Hermes builds can omit RelativeTimeFormat; use the app's own copy.
+    let word = nowWords.get(lang);
+    if (word === undefined) {
+      try {
+        word = new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(0, "second");
+      } catch {
+        // Hermes builds can omit RelativeTimeFormat; use the app's own copy.
+        word = null;
+      }
+      nowWords.set(lang, word);
     }
+    if (word !== null) return word;
   }
   return i18n.t("stories.now", { defaultValue: "now" });
 }

@@ -53,7 +53,7 @@ export function straightenCover(w: number, h: number, deg: number) {
 }
 
 /** Pixel size of the edited picture. */
-export function outputSize(image: { width(): number; height(): number }, crop: StudioCrop) {
+export function outputSize(image: { width(): number; height(): number }, crop: Pick<StudioCrop, "quarter" | "rect">) {
   const t = turnedSize(image.width(), image.height(), crop.quarter);
   return { w: Math.max(1, Math.round(t.w * crop.rect.w)), h: Math.max(1, Math.round(t.h * crop.rect.h)) };
 }

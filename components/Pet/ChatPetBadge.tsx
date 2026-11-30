@@ -20,7 +20,7 @@ import { useAuthState } from "../../context/AuthContext";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { formatCount } from "../../libs/format-count";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import { PET_STAGES, readChatPet, requestChatPet, subscribeChatPets, treatChatPet } from "../../services/stream-pet.service";
+import { PET_STAGES, readChatPet, requestChatPet, subscribeChatPets, treatChatPet, type ChatPet } from "../../services/stream-pet.service";
 import PetSprite from "./PetSprite";
 
 
@@ -34,15 +34,21 @@ export function useChatPet(address: string | null | undefined) {
 }
 
 export default function ChatPetBadge({ address, size = 16 }: { address: string | null | undefined; size?: number }) {
+  // This sits by every name in a chat and most people have no pet: those rows
+  // stop here, before the sheet's hooks and state are set up for nothing.
+  const pet = useChatPet(address);
+  if (!pet) return null;
+  return <ChatPetBadgeBody pet={pet} size={size} />;
+}
+
+function ChatPetBadgeBody({ pet, size }: { pet: ChatPet; size: number }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
-  const pet = useChatPet(address);
   const rootStyle = useThemeRootStyle();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [chomp, setChomp] = useState(0);
-  if (!pet) return null;
 
   const stage = t(`streamPet.stage.${pet.stage}`);
   const toNext = pet.nextStageFood == null ? null : Math.max(0, pet.nextStageFood - pet.food);

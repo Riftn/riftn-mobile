@@ -43,6 +43,10 @@ type SwitchAccountModalProps = {
   currentAddress?: string | null;
 };
 
+// The eye is an 18pt icon in a 26pt box; reach out to the edges of the field
+// it sits in (a little less on the side that faces the text).
+const EYE_HIT_SLOP = { top: 10, bottom: 10, left: 4, right: 12 } as const;
+
 const inputWrapClass =
   "flex-row items-center rounded-xl border border-theme-neutrals-700 bg-theme-neutrals-900 px-3 py-2";
 
@@ -207,7 +211,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
               autoComplete="off"
               className="flex-1 text-white text-sm"
             />
-            <TouchableOpacity onPress={() => setShowPk((s) => !s)} className="pl-2 py-1">
+            <TouchableOpacity onPress={() => setShowPk((s) => !s)} className="pl-2 py-1" hitSlop={EYE_HIT_SLOP}>
               <Ionicons name={showPk ? "eye-off-outline" : "eye-outline"} size={18} color="#9CA3AF" />
             </TouchableOpacity>
           </View>
@@ -235,7 +239,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
             secureTextEntry={!showPw}
             className="flex-1 text-white text-sm"
           />
-          <TouchableOpacity onPress={() => setShowPw((s) => !s)} className="pl-2 py-1">
+          <TouchableOpacity onPress={() => setShowPw((s) => !s)} className="pl-2 py-1" hitSlop={EYE_HIT_SLOP}>
             <Ionicons name={showPw ? "eye-off-outline" : "eye-outline"} size={18} color="#9CA3AF" />
           </TouchableOpacity>
         </View>

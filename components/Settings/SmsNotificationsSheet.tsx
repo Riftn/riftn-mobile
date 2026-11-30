@@ -31,6 +31,7 @@ import { ethers } from 'ethers';
 
 import GlassModal from '../ui/GlassModal';
 import Icon from '../ui/Icon';
+import { useOpenedOnce } from '../ui/WhenOpened';
 import { useERC20Contract, useWeb3Provider } from '../../hooks/use-web3';
 import { writeContractAA } from '../../libs/aa.write';
 import { toastError, toastSuccess } from '../../libs/toast';
@@ -57,7 +58,18 @@ const PAYABLE_CHAIN_IDS: number[] = [ChainId.BASE_MAINNET, ChainId.BSC_MAINNET];
 const CLAIM_ATTEMPTS = 12;
 const CLAIM_GAP_MS = 5_000;
 
-const nf = (value: number) => value.toLocaleString(appLocale());
+// toLocaleString builds a new Intl.NumberFormat on every call, and this runs
+// for every price on the sheet on each render (closed or open). One per language.
+let nfCache: { locale: string | undefined; format: Intl.NumberFormat | null } | undefined;
+const nf = (value: number) => {
+  const locale = appLocale();
+  if (!nfCache || nfCache.locale !== locale) {
+    let format: Intl.NumberFormat | null = null;
+    try { format = new Intl.NumberFormat(locale); } catch { /* fall back below */ }
+    nfCache = { locale, format };
+  }
+  return typeof value === 'number' && nfCache.format ? nfCache.format.format(value) : value.toLocaleString(locale);
+};
 
 function SmsNotificationsSheet({
   visible,
@@ -70,7 +82,11 @@ function SmsNotificationsSheet({
 
   const activeChainId = Number(chainId) || ChainId.BASE_MAINNET;
   const canPayHere = PAYABLE_CHAIN_IDS.includes(activeChainId);
-  const tokenContract = useERC20Contract(canPayHere ? DHB_ADDRESSESS[activeChainId] : undefined);
+  // The token contract is only for the deposit button. Notification settings
+  // keeps this sheet mounted closed, so wait for the first open before building
+  // it (an ethers contract and two wallet reads); it is kept from then on.
+  const opened = useOpenedOnce(visible);
+  const tokenContract = useERC20Contract(opened && canPayHere ? DHB_ADDRESSESS[activeChainId] : undefined);
 
   const [phone, setPhone] = useSurfaceDraft("components/Settings/SmsNotificationsSheet.tsx:phone", '');
   const [code, setCode] = useState('');
@@ -124,19 +140,24 @@ function SmsNotificationsSheet({
     const amount = status.minDepositDhb;
     const amountWei = ethers.utils.parseUnits(String(amount), 18);
 
+    // Busy from the tap, not from after the balance read below: that read is a
+    // network call, and until it came back the button showed nothing and a
+    // second tap started a second transfer.
+    setBusy('deposit');
+
     // Fail before signing if the balance cannot cover it — the same preflight
     // the transfer sheet runs. An opaque on-chain revert is a bad payment UX.
     try {
       const signerAddr = await tokenContract.signer?.getAddress?.();
       const balance = await tokenContract.balanceOf(signerAddr);
       if (balance && balance.lt(amountWei)) {
+        setBusy(null);
         return toastError(t('settings.smsNeedDhb', { dhb: nf(amount) }));
       }
     } catch {
       // Only a real shortfall stops the flow; an unreadable balance is advisory.
     }
 
-    setBusy('deposit');
     setStage('paying');
     try {
       const res = await writeContractAA(
@@ -308,7 +329,7 @@ function SmsNotificationsSheet({
                   </Text>
                   <Text className="text-white text-sm mt-0.5">{status.phone}</Text>
                 </View>
-                <TouchableOpacity disabled={working} onPress={removeNumber}>
+                <TouchableOpacity disabled={working} onPress={removeNumber} hitSlop={10}>
                   <Text className="text-theme-neutrals-400 text-sm">
                     {t('settings.smsRemoveNumber')}
                   </Text>

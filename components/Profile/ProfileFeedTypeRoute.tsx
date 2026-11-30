@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useMemo } from "react";
 import { useTranslation as _useCopy } from "react-i18next";
 import { View, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import InfiniteFeed, { type InfiniteFeedRenderItemInfo } from "../Feed/InfiniteFeed";
@@ -87,13 +87,32 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
     [cinematic, listHeader, onBeforeNavigate],
   );
 
+  // Held between renders. The list builds its query key from cacheKey and
+  // folds the loading and empty elements into its header: new ones on every
+  // render re-subscribed its listeners and rebuilt the header each time.
+  const cacheKey = useMemo(() => ["profile-feed-type", address ?? "", postType], [address, postType]);
+  const loadingComponent = useMemo(
+    () => (cinematic ? <View className="px-2"><FeedCardSkeleton count={4} cinematic edgeInset={8} /></View> : undefined),
+    [cinematic],
+  );
+  const emptyComponent = useMemo(
+    () => (
+      <ProfileEmptyState
+        kind={emptyKind}
+        title={emptyTitle ?? _copy("copy.f9a83d6ac749", { defaultValue: "No audio yet" })}
+        subtitle={emptySubtitle ?? _copy("copy.0ff0f3e32eca", { defaultValue: "Audio tracks will appear here" })}
+      />
+    ),
+    [emptyKind, emptyTitle, emptySubtitle, _copy],
+  );
+
   return (
     <ProfileFeedOriginContext.Provider value={feedSource}>
     <View className={`flex-1 ${listHeader ? '' : 'px-2'}`}>
       <InfiniteFeed
         listRef={listRef}
         insideNavigatorScreen={false}
-        cacheKey={["profile-feed-type", address ?? "", postType]}
+        cacheKey={cacheKey}
         fetchPage={fetchPage}
         // 10 fill the first screen; the next page waits until the visitor
         // scrolls within about half a screen of the end.
@@ -104,14 +123,8 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
         enableBackToTop={false}
         onScroll={onScroll}
         headerComponent={listHeader}
-        loadingComponent={cinematic ? <View className="px-2"><FeedCardSkeleton count={4} cinematic edgeInset={8} /></View> : undefined}
-        emptyComponent={(
-          <ProfileEmptyState
-            kind={emptyKind}
-            title={emptyTitle ?? _copy("copy.f9a83d6ac749", { defaultValue: "No audio yet" })}
-            subtitle={emptySubtitle ?? _copy("copy.0ff0f3e32eca", { defaultValue: "Audio tracks will appear here" })}
-          />
-        )}
+        loadingComponent={loadingComponent}
+        emptyComponent={emptyComponent}
         // isVisible must be forwarded or FeedCard falls back to its own
         // `true` default and every windowed row attaches a video player.
         renderItem={renderItem}
@@ -121,4 +134,6 @@ const ProfileFeedTypeRoute: React.FC<ProfileFeedTypeRouteProps> = ({
   );
 };
 
-export default ProfileFeedTypeRoute;
+// Memoised: the tabs component re-renders while you scroll (its tab bar pins
+// and unpins); that should not rebuild this tab and its list.
+export default React.memo(ProfileFeedTypeRoute);

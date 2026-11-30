@@ -122,6 +122,10 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   const inputRef = useRef<TextInput>(null);
   const keyboardSwap = useKeyboardSwap(inputRef);
   const cooldownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Leaving the chat mid slow-mode: drop the timer with the box.
+  useEffect(() => () => {
+    if (cooldownTimerRef.current) clearTimeout(cooldownTimerRef.current);
+  }, []);
 
   const handleVoiceRecordingComplete = useCallback(
     async (result: VoiceNoteResult) => {

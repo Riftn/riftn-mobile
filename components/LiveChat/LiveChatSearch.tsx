@@ -169,10 +169,21 @@ const Face = ({ person, size = 36 }: { person: ChatSearchPerson; size?: number }
   <Avatar uri={getAvatarUrl(person.avatarUrl || "")} size={size} name={person.name} />
 );
 
+// Every visible result row asks for its date again on each keystroke, and
+// locale date formatting is slow on Hermes. Kept per message time, language
+// and current year (the year decides whether the year is shown).
+const shortDateCache = new Map<string, string>();
 const shortDate = (iso: string, lang?: string) => {
+  const thisYear = new Date().getFullYear();
+  const key = `${lang || ""}|${thisYear}|${iso}`;
+  const hit = shortDateCache.get(key);
+  if (hit !== undefined) return hit;
   const d = new Date(iso);
-  const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString(lang || undefined, sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+  const sameYear = d.getFullYear() === thisYear;
+  const out = d.toLocaleDateString(lang || undefined, sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+  if (shortDateCache.size >= 500) shortDateCache.clear();
+  shortDateCache.set(key, out);
+  return out;
 };
 
 const SectionLabel = ({ children, count }: { children: React.ReactNode; count?: React.ReactNode }) => (

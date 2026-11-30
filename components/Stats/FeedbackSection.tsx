@@ -129,6 +129,41 @@ export default function FeedbackSection({ source }: { source?: 'converter' | 'mi
     }
   }, [allowName, allowPromo, canSubmit, t, timeUsing, trimmed, user?.username, walletAddress, setBody, setTimeUsing, body, prefix]);
 
+  // Kept between renders: typing in the box above re-renders this section on
+  // every key, and the quotes below it do not change then.
+  const wall = useMemo(
+    () =>
+      approved.map((item) => {
+        const account = item.username ? accounts?.[item.username.toLowerCase()] : undefined;
+        const handle = account?.username ?? item.username;
+        const name = account?.displayName || handle || t("stats.feedback.anonymous", "A Riftn member");
+        const sub = [handle ? `@${handle}` : "", item.time_using ?? ""].filter(Boolean).join(" · ");
+        const target = account?.address || handle;
+        return (
+          <View key={item.id} style={styles.quote}>
+            <Pressable
+              accessibilityRole={target ? "link" : undefined}
+              disabled={!target}
+              onPress={() => { if (target) showUserProfile(target, { source: "feedback" }); }}
+              style={({ pressed }) => [styles.quoteHead, pressed && { opacity: 0.7 }]}
+            >
+              <Avatar
+                uri={account?.avatarImageUrl ? getAvatarUrl(account.avatarImageUrl, 32) : undefined}
+                name={handle ? name : "“"}
+                size={32}
+              />
+              <View style={styles.quoteWho}>
+                <Text style={styles.quoteName} numberOfLines={1}>{name}</Text>
+                {sub ? <Text style={styles.quoteBy} numberOfLines={1}>{sub}</Text> : null}
+              </View>
+            </Pressable>
+            <Text style={styles.quoteBody}>“{item.body}”</Text>
+          </View>
+        );
+      }),
+    [approved, accounts, t, showUserProfile],
+  );
+
   return (
     <>
       <PageSection title={t("stats.feedback.title", "Feedback")} style={styles.card}>
@@ -226,34 +261,7 @@ export default function FeedbackSection({ source }: { source?: 'converter' | 'mi
             {!feedback.isPending && !feedback.isError && approved.length === 0 ? t('common.noResults') : null}
             {feedback.isError ? t('common.failedToLoad') : null}
           </Text>
-          {approved.map((item) => {
-            const account = item.username ? accounts?.[item.username.toLowerCase()] : undefined;
-            const handle = account?.username ?? item.username;
-            const name = account?.displayName || handle || t("stats.feedback.anonymous", "A Riftn member");
-            const sub = [handle ? `@${handle}` : "", item.time_using ?? ""].filter(Boolean).join(" · ");
-            const target = account?.address || handle;
-            return (
-              <View key={item.id} style={styles.quote}>
-                <Pressable
-                  accessibilityRole={target ? "link" : undefined}
-                  disabled={!target}
-                  onPress={() => { if (target) showUserProfile(target, { source: "feedback" }); }}
-                  style={({ pressed }) => [styles.quoteHead, pressed && { opacity: 0.7 }]}
-                >
-                  <Avatar
-                    uri={account?.avatarImageUrl ? getAvatarUrl(account.avatarImageUrl, 32) : undefined}
-                    name={handle ? name : "“"}
-                    size={32}
-                  />
-                  <View style={styles.quoteWho}>
-                    <Text style={styles.quoteName} numberOfLines={1}>{name}</Text>
-                    {sub ? <Text style={styles.quoteBy} numberOfLines={1}>{sub}</Text> : null}
-                  </View>
-                </Pressable>
-                <Text style={styles.quoteBody}>“{item.body}”</Text>
-              </View>
-            );
-          })}
+          {wall}
           {(feedback.isError || feedback.hasNextPage) ? (
             <KitButton variant="quiet" disabled={feedback.isFetching}
               label={t(feedback.isFetching ? 'common.loading' : feedback.isError ? 'common.retry' : 'common.loadMore')}

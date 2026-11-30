@@ -9,10 +9,11 @@
  * (`WalletRecoveryTools`); on mobile both are wallet concerns and this is the
  * wallet tab.
  */
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
+import WhenOpened from '../ui/WhenOpened';
 import ChainSwitchModal from './ChainSwitchModal';
 import BackupWalletModal from './BackupWalletModal';
 import ResetWalletModal from './ResetWalletModal';
@@ -82,13 +83,21 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   const address = (user?.walletAddress || user?.address || '') as string;
   const isImported = authMethod === 'local';
   const backup = useWalletBackupStatus(authMethod === 'local');
-  const backedUpDate = backup.status?.backedUpAt
-    ? new Date(backup.status.backedUpAt).toLocaleDateString(appLocale(), {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
-    : null;
+  // Formatting a date with options is slow on Hermes; do it when the date or
+  // the app language changes, not on every render.
+  const backedUpAt = backup.status?.backedUpAt;
+  const dateLocale = appLocale();
+  const backedUpDate = useMemo(
+    () =>
+      backedUpAt
+        ? new Date(backedUpAt).toLocaleDateString(dateLocale, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          })
+        : null,
+    [backedUpAt, dateLocale],
+  );
   // Gas is sponsored for any local wallet on a chain with Safe/Pimlico support (Base, BNB) --
   // "local" alone (used for the "Imported" label) no longer implies self-paid gas.
   const gasSponsored = authMethod === 'local' && isChainAASupported(chainId ?? ChainId.BASE_MAINNET);
@@ -294,31 +303,53 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
         </>
       )}
 
-      <ChainSwitchModal
-        visible={chainModalVisible}
-        onClose={() => setChainModalVisible(false)}
-      />
-      <BackupWalletModal
-        visible={exportPkVisible}
-        onClose={() => setExportPkVisible(false)}
-        onBackedUp={backup.markLocal}
-      />
-      <ResetWalletModal
-        visible={resetWalletVisible}
-        onClose={() => setResetWalletVisible(false)}
-        // The account's own address: the API refuses to move any other one.
-        currentAddress={(user?.address || address) as string}
-      />
-      <SwitchAccountModal
-        visible={switchAccountVisible}
-        onClose={() => setSwitchAccountVisible(false)}
-        currentAddress={address}
-      />
-      <CopyAddressSheet
-        visible={copyAddressVisible}
-        onClose={() => setCopyAddressVisible(false)}
-        evmAddress={address}
-      />
+      {/* Five sheets that are nearly always closed: none is mounted until the
+          first time it is opened. */}
+      <WhenOpened open={chainModalVisible}>
+        {() => (
+          <ChainSwitchModal
+            visible={chainModalVisible}
+            onClose={() => setChainModalVisible(false)}
+          />
+        )}
+      </WhenOpened>
+      <WhenOpened open={exportPkVisible}>
+        {() => (
+          <BackupWalletModal
+            visible={exportPkVisible}
+            onClose={() => setExportPkVisible(false)}
+            onBackedUp={backup.markLocal}
+          />
+        )}
+      </WhenOpened>
+      <WhenOpened open={resetWalletVisible}>
+        {() => (
+          <ResetWalletModal
+            visible={resetWalletVisible}
+            onClose={() => setResetWalletVisible(false)}
+            // The account's own address: the API refuses to move any other one.
+            currentAddress={(user?.address || address) as string}
+          />
+        )}
+      </WhenOpened>
+      <WhenOpened open={switchAccountVisible}>
+        {() => (
+          <SwitchAccountModal
+            visible={switchAccountVisible}
+            onClose={() => setSwitchAccountVisible(false)}
+            currentAddress={address}
+          />
+        )}
+      </WhenOpened>
+      <WhenOpened open={copyAddressVisible}>
+        {() => (
+          <CopyAddressSheet
+            visible={copyAddressVisible}
+            onClose={() => setCopyAddressVisible(false)}
+            evmAddress={address}
+          />
+        )}
+      </WhenOpened>
     </SettingsScrollView>
   );
 };

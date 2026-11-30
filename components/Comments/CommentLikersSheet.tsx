@@ -17,7 +17,7 @@ import { useSheetClosed } from '../../hooks/useSheetClosed';
  * Same glass chrome as ReactionInfoSheet so the two read as one family.
  */
 
-import React, { memo, useCallback, useEffect, useState } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -45,7 +45,7 @@ import Avatar from "../common/Avatar";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getCommentLikers, type CommentLiker } from "../../services/nft.service";
 import { getChatReactors } from "../../services/livechat.service";
-import { getAccountSummaries } from "../../services/user.service";
+import { getAccountSummaries, type AccountSummary } from "../../services/user.service";
 import { InlineEmoji } from "../common/EmojiText";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
 import { truncate } from "../../libs/strings.util";
@@ -74,6 +74,9 @@ interface CommentLikersSheetProps {
 }
 
 type Person = CommentLiker & { emojis?: string[] };
+
+const personKey = (item: Person, index: number) => `${item.address}-${index}`;
+const LIST_CONTENT = { paddingBottom: 24 };
 
 const PersonRow: React.FC<{ item: Person; onPress: (address: string) => void }> = memo(
   ({ item, onPress }) => {
@@ -153,12 +156,19 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
+  // DMs: the names looked up for this line. A filter tap shows a subset of the
+  // same people, so it reads them from here instead of asking the server again
+  // behind a spinner.
+  const localNames = useRef<{ source: Record<string, string[]>; names: Map<string, AccountSummary> } | null>(null);
 
   const fetchPage = useCallback(
     async (pageNum: number) => {
       if (commentId == null && chatMessageId == null && !localReactions) return;
-      if (pageNum === 0) setLoading(true);
-      else setLoadingMore(true);
+      const knownNames = localReactions && localNames.current?.source === localReactions ? localNames.current.names : null;
+      if (!knownNames) {
+        if (pageNum === 0) setLoading(true);
+        else setLoadingMore(true);
+      }
       try {
         if (localReactions) {
           const entries = Object.entries(localReactions).filter(([, who]) => (who?.length ?? 0) > 0);
@@ -173,7 +183,9 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
           }
           const counts: Record<string, number> = {};
           entries.forEach(([key, who]) => { counts[key] = who.length; });
-          const names = new Map((await getAccountSummaries([...byAddress.keys()])).map((a) => [a.address.toLowerCase(), a]));
+          const names = knownNames
+            ?? new Map((await getAccountSummaries([...byAddress.keys()])).map((a) => [a.address.toLowerCase(), a]));
+          localNames.current = { source: localReactions, names };
           const rows = [...byAddress.entries()]
             .filter(([, emojis]) => !emoji || emojis.includes(emoji))
             .map(([address, emojis]) => {
@@ -283,6 +295,11 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
     [closeSheet, showUserProfile],
   );
 
+  const renderPerson = useCallback(
+    ({ item }: { item: Person }) => <PersonRow item={item} onPress={handlePersonPress} />,
+    [handlePersonPress],
+  );
+
   const filterKeys = Object.keys(reactionCounts).filter((key) => reactionCounts[key] > 0);
 
   if (!visible && isFullyClosed) return null;
@@ -340,8 +357,8 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
           ) : (
             <FlatList
               data={people}
-              keyExtractor={(item, index) => `${item.address}-${index}`}
-              renderItem={({ item }) => <PersonRow item={item} onPress={handlePersonPress} />}
+              keyExtractor={personKey}
+              renderItem={renderPerson}
               ListHeaderComponent={anonymousCount > 0 ? (
                 <View style={glassStyles.anonymousRow}>
                   <Icon name="EyeOff" size={16} color="#A1A1AA" />
@@ -361,7 +378,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
                   </View>
                 ) : null
               }
-              contentContainerStyle={{ paddingBottom: 24 }}
+              contentContainerStyle={LIST_CONTENT}
             />
           )}
         </Animated.View>

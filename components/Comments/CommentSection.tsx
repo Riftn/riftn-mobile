@@ -378,6 +378,10 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     retry: false,
   });
   const threadAuthor = ((threadPost as any)?.result?.minter ?? "").toLowerCase();
+  // The threading below reads the author through this ref, so the post read
+  // landing does not hand the first-page load a new identity (see `rethread`).
+  const threadAuthorRef = useRef(threadAuthor);
+  threadAuthorRef.current = threadAuthor;
 
   // Messages that came with a tip lead the thread on a strip of cards; their
   // comments leave the list until a card is opened, which lifts it to the top.
@@ -512,7 +516,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
 
     // Emit remaining roots: the author's own thread first, oldest first, then
     // the rest in original order.
-    authorThreadFirst(rawComments.filter((c) => !parentOf.has(Number(c.id))), threadAuthor).forEach((c) => {
+    authorThreadFirst(rawComments.filter((c) => !parentOf.has(Number(c.id))), threadAuthorRef.current).forEach((c) => {
       emitRecursive(c, 0, Number(c.id));
     });
 
@@ -522,7 +526,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     rawComments.forEach((c) => emitRecursive(c, 0, Number(c.id)));
 
     return flat;
-  }, [highlightCommentId, threadAuthor]);
+  }, [highlightCommentId]);
 
   /**
    * Put a set of rows back into reading order, each comment once.
@@ -542,6 +546,20 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
       return true;
     }));
   }, [buildFlatComments]);
+
+  // The post's author comes from the post read, which often lands a beat after
+  // this mounts. Only the order of the rows depends on it, so the rows already
+  // here are put back in order. As a dependency of the load it started the
+  // first page again: a second request for the same page, and when it landed
+  // mid-load the first answer was dropped and the list said "no comments yet"
+  // until the second one arrived.
+  useEffect(() => {
+    if (!threadAuthor) return;
+    setFlatComments((prev) =>
+      // No straight comment by the author: the order cannot change.
+      prev.some((c) => isAuthorThreadRoot(c, threadAuthor)) ? rethread(prev) : prev,
+    );
+  }, [threadAuthor, rethread]);
 
   // The next page to ask for, or null when the server says there are no more.
   const [nextPage, setNextPage] = useState<number | null>(null);
@@ -1486,10 +1504,16 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     }
   }, [contextComment]);
 
+  // Read through a ref so delete stays one stable handler. With the list as a
+  // dependency every vote, reply and page rebuilt it, and each row takes it as
+  // a prop, so every comment on screen rendered again for one like.
+  const flatCommentsRef = useRef(flatComments);
+  flatCommentsRef.current = flatComments;
   const deleteNow = useCallback(async (commentId: number) => {
-    const index = flatComments.findIndex(c => c.id === commentId);
+    const list = flatCommentsRef.current;
+    const index = list.findIndex(c => c.id === commentId);
     let end = index + 1;
-    while (index >= 0 && end < flatComments.length && flatComments[end].depth > flatComments[index].depth) end++;
+    while (index >= 0 && end < list.length && list[end].depth > list[index].depth) end++;
     const removed = index >= 0 ? end - index : 1;
     updateCommentCount(String(tokenId), -removed);
     // Optimistic removal: remove the comment and all its descendants (depth > comment's depth)
@@ -1512,7 +1536,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
       // Revert by reloading
       await loadComments(true);
     }
-  }, [loadComments, flatComments, tokenId]);
+  }, [loadComments, tokenId]);
 
   // Context menu action: delete. Asks first — it is permanent, and the server
   // takes every reply under the comment with it, other people's included, so
@@ -2368,20 +2392,24 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
 
       {/* Tip a comment's author. Always the EVM DHB flow — comment authors
           are tipped as people, whatever chain the post lives on. */}
-      <GlassTipSheet
-        visible={tipComment !== null}
-        onClose={() => setTipComment(null)}
-        toAddress={tipComment?.user?.address || tipComment?.address || ""}
-        tokenId={Number(tokenId) || 0}
-        recipientName={
-          tipComment?.user?.displayName || tipComment?.user?.username
-        }
-        tipContext="user"
-        commentId={tipComment ? Number(tipComment.id) : undefined}
-        onSuccess={(amount) => {
-          if (tipComment) bumpTipTotal(Number(tipComment.id), amount);
-        }}
-      />
+      <WhenOpened open={tipComment !== null}>
+        {() => (
+          <GlassTipSheet
+            visible={tipComment !== null}
+            onClose={() => setTipComment(null)}
+            toAddress={tipComment?.user?.address || tipComment?.address || ""}
+            tokenId={Number(tokenId) || 0}
+            recipientName={
+              tipComment?.user?.displayName || tipComment?.user?.username
+            }
+            tipContext="user"
+            commentId={tipComment ? Number(tipComment.id) : undefined}
+            onSuccess={(amount) => {
+              if (tipComment) bumpTipTotal(Number(tipComment.id), amount);
+            }}
+          />
+        )}
+      </WhenOpened>
 
       <WhenOpened open={likersCommentId !== null}>
         {() => (

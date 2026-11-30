@@ -270,25 +270,52 @@ function HolderDetails({
     standing && standing.balance > 0 ? Math.min(100, (toPos(standing.balance) / SLIDER_STEPS) * 100) : null;
   const [markRowW, setMarkRowW] = useState(0);
 
-  // Nine tiles, so the three-column grid never ends on a ragged row.
-  const perkRows: { key: string; icon: IconName; label: string; value: string; up: boolean; coin?: boolean }[] = [
-    { key: "fee", icon: "Percent", label: t("badgeShowcase.perks.fee"), value: `${perks.platformFee}%`, up: perks.platformFee < below.platformFee },
-    { key: "votes", icon: "Landmark", label: t("badgeShowcase.perks.votes"), value: `×${perks.voteWeight}`, up: perks.voteWeight > below.voteWeight },
-    { key: "reach", icon: "Eye", label: t("badgeShowcase.perks.reach"), value: `×${perks.reach}`, up: perks.reach > below.reach },
-    { key: "feedPosts", icon: "Newspaper", label: t("badgeShowcase.perks.feedPosts"), value: nf.format(perks.feedPostsPerDay), up: perks.feedPostsPerDay > below.feedPostsPerDay },
-    { key: "images", icon: "Images", label: t("badgeShowcase.perks.images"), value: nf.format(perks.imagesPerPost), up: perks.imagesPerPost > below.imagesPerPost },
-    { key: "uploads", icon: "Upload", label: t("badgeShowcase.perks.uploads"), value: formatBytes(perks.uploadBytesPerDay), up: perks.uploadBytesPerDay > below.uploadBytesPerDay },
-    { key: "storage", icon: "HardDrive", label: t("badgeShowcase.perks.storage"), value: formatBytes(perks.editorStorageBytes), up: perks.editorStorageBytes > below.editorStorageBytes },
-    { key: "lending", icon: "Share2", label: t("badgeShowcase.perks.lending"), value: nf.format(perks.lendingSlots), up: perks.lendingSlots > below.lendingSlots },
-    {
-      key: "voice",
-      icon: "Mic",
-      label: t("badgeShowcase.perks.voice"),
-      value: perks.freeVoiceCloning ? t("badgeShowcase.perks.voiceFree") : clonePrice ? shortDhb(clonePrice) : "—",
-      up: perks.freeVoiceCloning && !below.freeVoiceCloning,
-      coin: !perks.freeVoiceCloning && !!clonePrice,
-    },
-  ];
+  // Built once per tier, not on each step of the slider: a drag re-renders
+  // this column for every amount it passes and the tiles do not depend on it.
+  const perkGrid = useMemo(() => {
+    // Nine tiles, so the three-column grid never ends on a ragged row.
+    const perkRows: { key: string; icon: IconName; label: string; value: string; up: boolean; coin?: boolean }[] = [
+      { key: "fee", icon: "Percent", label: t("badgeShowcase.perks.fee"), value: `${perks.platformFee}%`, up: perks.platformFee < below.platformFee },
+      { key: "votes", icon: "Landmark", label: t("badgeShowcase.perks.votes"), value: `×${perks.voteWeight}`, up: perks.voteWeight > below.voteWeight },
+      { key: "reach", icon: "Eye", label: t("badgeShowcase.perks.reach"), value: `×${perks.reach}`, up: perks.reach > below.reach },
+      { key: "feedPosts", icon: "Newspaper", label: t("badgeShowcase.perks.feedPosts"), value: nf.format(perks.feedPostsPerDay), up: perks.feedPostsPerDay > below.feedPostsPerDay },
+      { key: "images", icon: "Images", label: t("badgeShowcase.perks.images"), value: nf.format(perks.imagesPerPost), up: perks.imagesPerPost > below.imagesPerPost },
+      { key: "uploads", icon: "Upload", label: t("badgeShowcase.perks.uploads"), value: formatBytes(perks.uploadBytesPerDay), up: perks.uploadBytesPerDay > below.uploadBytesPerDay },
+      { key: "storage", icon: "HardDrive", label: t("badgeShowcase.perks.storage"), value: formatBytes(perks.editorStorageBytes), up: perks.editorStorageBytes > below.editorStorageBytes },
+      { key: "lending", icon: "Share2", label: t("badgeShowcase.perks.lending"), value: nf.format(perks.lendingSlots), up: perks.lendingSlots > below.lendingSlots },
+      {
+        key: "voice",
+        icon: "Mic",
+        label: t("badgeShowcase.perks.voice"),
+        value: perks.freeVoiceCloning ? t("badgeShowcase.perks.voiceFree") : clonePrice ? shortDhb(clonePrice) : "—",
+        up: perks.freeVoiceCloning && !below.freeVoiceCloning,
+        coin: !perks.freeVoiceCloning && !!clonePrice,
+      },
+    ];
+    return (
+      <View style={ui.grid}>
+        {perkRows.map((row) => (
+          // Fixed geometry: the label always gets two lines and the value
+          // one, so no tile drifts out of line with the next.
+          <View key={row.key} style={[ui.tile, { width: tileWidth }, row.up && ui.tileLit]}>
+            <View style={ui.tileHead}>
+              <View style={ui.tileIcon}>
+                <Icon name={row.icon} size={12} color="rgba(255,255,255,0.5)" />
+              </View>
+              <Text style={ui.tileLabel} numberOfLines={2}>
+                {row.label}
+              </Text>
+            </View>
+            <View style={[ui.tileFoot, { justifyContent: "flex-end" }]}>
+              <SwapText text={row.value} distance={8} duration={250} align="right" style={ui.tileValue} />
+              {row.coin ? <DhbCoin size={14} /> : null}
+              {row.up ? <Text style={ui.up}>▲</Text> : null}
+            </View>
+          </View>
+        ))}
+      </View>
+    );
+  }, [perks, below, clonePrice, nf, t, tileWidth]);
 
   // Every build shows what a tier grants. The App Store build only leaves
   // out the Buy button outside the US storefront (HolderActions).
@@ -369,27 +396,7 @@ function HolderDetails({
       </View>
 
       {/* What it grants */}
-      <View style={ui.grid}>
-        {perkRows.map((row) => (
-          // Fixed geometry: the label always gets two lines and the value
-          // one, so no tile drifts out of line with the next.
-          <View key={row.key} style={[ui.tile, { width: tileWidth }, row.up && ui.tileLit]}>
-            <View style={ui.tileHead}>
-              <View style={ui.tileIcon}>
-                <Icon name={row.icon} size={12} color="rgba(255,255,255,0.5)" />
-              </View>
-              <Text style={ui.tileLabel} numberOfLines={2}>
-                {row.label}
-              </Text>
-            </View>
-            <View style={[ui.tileFoot, { justifyContent: "flex-end" }]}>
-              <SwapText text={row.value} distance={8} duration={250} align="right" style={ui.tileValue} />
-              {row.coin ? <DhbCoin size={14} /> : null}
-              {row.up ? <Text style={ui.up}>▲</Text> : null}
-            </View>
-          </View>
-        ))}
-      </View>
+      {perkGrid}
     </>
   );
 }

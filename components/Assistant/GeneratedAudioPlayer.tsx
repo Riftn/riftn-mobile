@@ -51,6 +51,26 @@ const seededBars = (seed: string, count: number): number[] => {
   });
 };
 
+// The position ticks four times a second but the lit bar count only moves
+// about once a second on a typical track, so the 48 bars are rebuilt only then.
+const Waveform = memo<{ bars: number[]; playedBars: number }>(({ bars, playedBars }) => (
+  <View style={s.waveform}>
+    {bars.map((height, index) => (
+      <View
+        key={index}
+        style={[
+          s.bar,
+          {
+            height: Math.max(3, height * 28),
+            backgroundColor:
+              index < playedBars ? 'rgba(249,251,255,0.85)' : 'rgba(255,255,255,0.22)',
+          },
+        ]}
+      />
+    ))}
+  </View>
+));
+
 interface GeneratedAudioPlayerProps {
   audioUrl: string;
   onSave?: (url: string) => void;
@@ -172,21 +192,7 @@ const GeneratedAudioPlayer: React.FC<GeneratedAudioPlayerProps> = ({
           )}
         </TouchableOpacity>
 
-        <View style={s.waveform}>
-          {bars.map((height, index) => (
-            <View
-              key={index}
-              style={[
-                s.bar,
-                {
-                  height: Math.max(3, height * 28),
-                  backgroundColor:
-                    index < playedBars ? 'rgba(249,251,255,0.85)' : 'rgba(255,255,255,0.22)',
-                },
-              ]}
-            />
-          ))}
-        </View>
+        <Waveform bars={bars} playedBars={playedBars} />
       </View>
 
       <View style={s.footer}>

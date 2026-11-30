@@ -115,7 +115,12 @@ export function useNoteLeft(note: Note | null): number {
   };
   const [left, setLeft] = useState(calc);
   useEffect(() => {
-    setLeft(calc());
+    // The value from first render is milliseconds old here; keeping it saves a
+    // second render of every tile and a restart of the ring sweep on mount.
+    setLeft((prev) => {
+      const next = calc();
+      return Math.abs(next - prev) < 1e-4 ? prev : next;
+    });
     const id = setInterval(() => setLeft(calc()), 60_000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps

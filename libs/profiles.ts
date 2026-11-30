@@ -30,6 +30,7 @@ import {
   AUTH_METHOD_ADDR_KEY,
   SUPABASE_UID_KEY,
   TEAM_SESSION_KEY,
+  forgetAuthTokenCopy,
 } from './auth.utils';
 import { clearAllEngagement } from './engagementCache';
 import { clearLinkCopyFloors } from './link-copy-floors';
@@ -662,6 +663,8 @@ export async function stageIncomingIdentity(preserveSupabaseUserId?: string): Pr
         await SecureStore.deleteItemAsync(key);
       } catch {}
     }
+    // The keys were cleared directly: requests must not keep the old token.
+    forgetAuthTokenCopy();
     try {
       const keys = await AsyncStorage.getAllKeys();
       const doomed: string[] = [];
@@ -786,6 +789,9 @@ async function applyStash(session: StoredProfileSession | null): Promise<void> {
       await SecureStore.deleteItemAsync(key);
     } catch {}
   }
+  // The token keys are written directly here, so the in-memory token is
+  // dropped once the old ones are gone and again once the new ones are in.
+  forgetAuthTokenCopy();
   try {
     const keys = await AsyncStorage.getAllKeys();
     const doomed = keys.filter((k) => SB_KEY_PATTERN.test(k));
@@ -813,6 +819,7 @@ async function applyStash(session: StoredProfileSession | null): Promise<void> {
         await SecureStore.setItemAsync(key, value);
       } catch {}
     }
+    forgetAuthTokenCopy();
     if (session.supabase) {
       try {
         await resilientAsyncStorage.setItem(

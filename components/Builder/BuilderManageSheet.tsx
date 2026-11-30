@@ -4,7 +4,7 @@
  * (<slug>.dhb.gg), public/private, publishing to the Riftn app store, and
  * every saved version with one-tap restore.
  */
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
@@ -93,6 +93,13 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
       setBusy(false);
     }
   };
+
+  // Formatting a date is slow on Hermes, and this sheet renders on every
+  // character typed into the address field. Format each version's date once.
+  const versionDates = useMemo(
+    () => (versions ?? []).map((v) => new Date(v.created_at).toLocaleString()),
+    [versions],
+  );
 
   const url = project.slug ? builderAppUrl(project.slug) : null;
   const published = !!listing?.published;
@@ -213,11 +220,11 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
           ) : versions.length === 0 ? (
             <Text style={dim}>{t("builder.manage.noVersions")}</Text>
           ) : (
-            versions.map((v) => (
+            versions.map((v, i) => (
               <View key={v.version} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 }}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: "#fff", fontSize: 13, fontWeight: "600" }}>
-                    v{v.version} · {new Date(v.created_at).toLocaleString()}
+                    v{v.version} · {versionDates[i]}
                   </Text>
                   {!!v.summary && (
                     <Text style={dim} numberOfLines={2}>

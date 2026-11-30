@@ -18,7 +18,7 @@
  * out, bursts into glitter and comes back together as the new one before the
  * sticker takes over (see `Ascension`).
  */
-import React, { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Modal,
   Platform,
@@ -688,6 +688,11 @@ export default function ShowcaseShell({
     dismiss: requestClose,
   };
 
+  // The shell renders a dozen times while it opens. Art built once per badge
+  // is skipped by React on those renders rather than diffed again each time.
+  const originArt = useMemo(() => entries[originIndex].renderArt(), [entries, originIndex]);
+  const fallbackArt = useMemo(() => (glFailed ? entries[index].renderArt() : null), [glFailed, entries, index]);
+
   const railMask =
     railWidth > 0 ? (
       <LinearGradient
@@ -795,10 +800,11 @@ export default function ShowcaseShell({
                       <DockThumb
                         key={entry.key}
                         entry={entry}
+                        index={i}
                         active={i === index}
                         owned={owned(i)}
                         progress={progress}
-                        onPress={() => goTo(i)}
+                        onSelect={goTo}
                       />
                     ))}
                   </ScrollView>
@@ -850,13 +856,13 @@ export default function ShowcaseShell({
               testID="badge-stand-in"
               style={{ position: "absolute", left: standIn.x, top: standIn.y, width: standIn.size, height: standIn.size }}
             >
-              {entries[originIndex].renderArt()}
+              {originArt}
             </View>
           ) : null}
 
           {/* The badge in flight, and the stand-in if WebGL is unavailable. */}
           <Animated.View pointerEvents="none" style={[styles.flyer, { width: frameSize, height: frameSize }, flyerStyle]}>
-            {(glFailed ? entries[index] : entries[originIndex]).renderArt()}
+            {glFailed ? fallbackArt : originArt}
           </Animated.View>
 
           {/* The promotion. Catches taps while it plays, so a tap skips to the
@@ -883,18 +889,22 @@ export default function ShowcaseShell({
 
 const LOADER = 56;
 
-function DockThumb({
+// Memoised, and told its own index, so the twenty-odd thumbnails are left
+// alone on every shell render that does not change which one is active.
+const DockThumb = memo(function DockThumb({
   entry,
+  index,
   active,
   owned,
   progress,
-  onPress,
+  onSelect,
 }: {
   entry: ShowcaseEntry;
+  index: number;
   active: boolean;
   owned: boolean;
   progress: SharedValue<number>;
-  onPress: () => void;
+  onSelect: (index: number) => void;
 }) {
   const scale = useSharedValue(active ? 1.08 : 0.84);
   const opacity = useSharedValue(active ? 1 : 0.5);
@@ -914,7 +924,7 @@ function DockThumb({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => onSelect(index)}
       accessibilityRole="tab"
       accessibilityLabel={entry.label}
       accessibilityState={{ selected: active }}
@@ -927,7 +937,7 @@ function DockThumb({
       </Animated.View>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   backdrop: { backgroundColor: "#000" },

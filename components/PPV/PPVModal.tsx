@@ -114,36 +114,6 @@ const PPVModal: React.FC<PPVModalProps> = ({
   const controllerContract = useStreamControllerContract();
 
 
-  // Fetch native ETH for gas awareness
-  const [ethBalance, setEthBalance] = useState<string>("");
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      if (!actualOpen || !provider || !account) {
-        setEthBalance("");
-        return;
-      }
-      try {
-        const ethers = (ethersImport as any).ethers || ethersImport;
-        const ethersProvider = new (ethers.providers.Web3Provider as any)(
-          provider
-        );
-        const bal = await ethersProvider.getBalance(account);
-        if (cancelled) return;
-        const formatted = Number(ethers.utils.formatEther(bal));
-        setEthBalance(formatted.toFixed(formatted >= 1 ? 4 : 6));
-      } catch {
-        if (!cancelled) setEthBalance("");
-      }
-    };
-    load();
-    const id = setInterval(load, 30_000);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, [actualOpen, provider, account]);
-
   const close = useCallback(() => {
     if (canClose && !isBusy) setOpen(false);
   }, [canClose, isBusy, setOpen]);
@@ -234,6 +204,16 @@ const PPVModal: React.FC<PPVModalProps> = ({
         );
 
 
+        const controllerAddress = (
+          require("../../config/web3.constants") as any
+        ).STREAM_CONTROLLER_CONTRACT_ADDRESSES?.[chainId];
+        // The allowance does not depend on the balance, so both reads go out
+        // together and the approve/send step starts one round trip sooner. The
+        // balance is still judged first; an allowance error surfaces where it
+        // always did.
+        const allowanceRequest: Promise<any> = Promise.resolve().then(() => tokenContract.allowance(account, controllerAddress));
+        allowanceRequest.catch(() => undefined);
+
         // Short of DHB: hand the gap to the top-up step.
         const dhbBalance = await tokenContract.balanceOf(account);
         if (ethers.BigNumber.from(dhbBalance).lt(amountBN)) {
@@ -273,13 +253,11 @@ const PPVModal: React.FC<PPVModalProps> = ({
 
         setPhase("approving");
         // Check allowance and approve if needed
-        const controllerAddress = (
-          require("../../config/web3.constants") as any
-        ).STREAM_CONTROLLER_CONTRACT_ADDRESSES?.[chainId];
-        const curr = await tokenContract.allowance(account, controllerAddress);
+        const curr = await allowanceRequest;
         if (ethers.BigNumber.from(curr).lt(amountBN)) {
           try {
-            const bal = await tokenContract.balanceOf(account);
+            // The balance read a moment ago, not a second trip for it.
+            const bal = ethers.BigNumber.from(dhbBalance);
             const approveAmt = bal.gte(amountBN) ? bal : amountBN;
             await writeContractAA(
               tokenContract,
@@ -421,7 +399,10 @@ const PPVModal: React.FC<PPVModalProps> = ({
                       components={{ accent: <Text className="text-theme-accent font-semibold" /> }}
                     />
                   </Text>
-                  {/* <View className="flex-row justify-between mt-1">
+                  {/* Not shown. The ETH balance read that fed this row (one
+                      on open, then every 30 s) went with it; bring it back
+                      together with the row.
+                  <View className="flex-row justify-between mt-1">
                     <Text className="text-[11px] text-white/50">
                       ETH: {ethBalance !== "" ? ethBalance : "..."}
                     </Text>

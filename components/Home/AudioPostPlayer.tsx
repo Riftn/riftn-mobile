@@ -28,6 +28,7 @@ import { VolumeTrack } from "./VolumeSoundCue";
 import { useTranslation } from "react-i18next";
 import { useAppTheme, useThemeRootStyle } from '../../context/ThemeContext';
 import GlassModal from "../ui/GlassModal";
+import WhenOpened, { useOpenedOnce } from "../ui/WhenOpened";
 import { storage } from '../../libs/storage';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getCachedHue, setHueState } from "../../libs/audioHueState";
@@ -61,7 +62,7 @@ import {
   setAudioPostVolume,
   takeBackAudioPost,
   toggleAudioPost,
-  useAudioPostPlayback,
+  useAudioPostPlaybackFor,
 } from "../../libs/audio-post-playback";
 import { patchPostStage } from "../../libs/postStage";
 import {
@@ -458,6 +459,8 @@ const StylePreviewTile = memo(({ style, label, active, onPick }: { style: Visual
 });
 
 const STYLE_COLUMNS = 3;
+// The studio card's option buttons are 26x28; the row's 12pt gaps leave room for this.
+const STUDIO_OPTION_SLOP = { top: 8, bottom: 4, left: 6, right: 6 };
 
 const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boolean }> = memo(({ style: activeStyle, onStyleChange, ink, light }) => {
   const { t } = useTranslation();
@@ -473,27 +476,32 @@ const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boole
         <Text numberOfLines={1} style={[pickerStyles.studioLabel, { color: ink }]}>{label(activeStyle)}</Text>
         <Icon name="ChevronDown" size={13} color={ink} />
       </Pressable>
-      <GlassModal surface="theme" visible={open} onClose={() => setOpen(false)} presentation="bottom" maxHeight="70%" blurIntensity={30}>
-        <KeepDark.Provider value={false}>
-        <View style={[{ paddingHorizontal: 12, paddingTop: 12 }, rootStyle]}>
-          <Text style={[pickerStyles.studioLabel, { fontSize: 14, fontWeight: "600", paddingHorizontal: 8, paddingBottom: 8 }]}>{t("poster.style")}</Text>
-          <FlatList
-            data={VISUALIZER_STYLES}
-            keyExtractor={(item) => item.value}
-            numColumns={STYLE_COLUMNS}
-            style={{ maxHeight: screenHeight * .55 }}
-            contentContainerStyle={{ paddingBottom: 16 }}
-            initialNumToRender={18}
-            maxToRenderPerBatch={18}
-            windowSize={5}
-            extraData={activeStyle}
-            renderItem={({ item }) => (
-              <StylePreviewTile style={item.value} label={item.label} active={item.value === activeStyle} onPick={pick} />
-            )}
-          />
-        </View>
-        </KeepDark.Provider>
-      </GlassModal>
+      {/* One of these per studio card in the feed: not built until opened. */}
+      <WhenOpened open={open}>
+        {() => (
+          <GlassModal surface="theme" visible={open} onClose={() => setOpen(false)} presentation="bottom" maxHeight="70%" blurIntensity={30}>
+            <KeepDark.Provider value={false}>
+            <View style={[{ paddingHorizontal: 12, paddingTop: 12 }, rootStyle]}>
+              <Text style={[pickerStyles.studioLabel, { fontSize: 14, fontWeight: "600", paddingHorizontal: 8, paddingBottom: 8 }]}>{t("poster.style")}</Text>
+              <FlatList
+                data={VISUALIZER_STYLES}
+                keyExtractor={(item) => item.value}
+                numColumns={STYLE_COLUMNS}
+                style={{ maxHeight: screenHeight * .55 }}
+                contentContainerStyle={{ paddingBottom: 16 }}
+                initialNumToRender={18}
+                maxToRenderPerBatch={18}
+                windowSize={5}
+                extraData={activeStyle}
+                renderItem={({ item }) => (
+                  <StylePreviewTile style={item.value} label={item.label} active={item.value === activeStyle} onPick={pick} />
+                )}
+              />
+            </View>
+            </KeepDark.Provider>
+          </GlassModal>
+        )}
+      </WhenOpened>
     </View>
   );
 });
@@ -646,6 +654,9 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   const volume = useMediaVolume();
   const selfMuted = useMediaMuted();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // The fullscreen window is not built until the first time it is opened: a
+  // playing card renders ten times a second, and nobody sees a closed Modal.
+  const fullscreenOpened = useOpenedOnce(isFullscreen);
   // The media window is measured, not fixed: the visualizer needs a height to
   // draw into, and the inline card and the fullscreen modal have different ones.
   const [inlineHeight, setInlineHeight] = useState(0);
@@ -677,7 +688,9 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
      and this card is a view onto it: every number below comes from there, and
      play, seek and volume are forwarded rather than applied to a player of
      its own. The card owns nothing until it takes the player back. */
-  const shared = useAudioPostPlayback();
+  // Only this card's own track: the playhead is published ten times a second,
+  // and every other audio card on screen used to re-render with each tick.
+  const shared = useAudioPostPlaybackFor(seed);
   const isPoppedOut = shared.tokenId === seed;
   const isPoppedOutRef = useRef(isPoppedOut);
   isPoppedOutRef.current = isPoppedOut;
@@ -1478,10 +1491,10 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
             below to land where web's does (measured side by side). */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 0, paddingTop: 14, paddingHorizontal: 4, marginBottom: -11 }}>
           <StudioStylePicker style={vizStyle} onStyleChange={handleStyleChange} ink={ink} light={material === 'light'} />
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('audioPost.lyrics')} accessibilityState={{ selected: showLyrics }} onPress={() => setShowLyrics(v => !v)} style={[styles.studioOption, { marginLeft: 'auto', opacity: showLyrics ? 1 : .7 }, showLyrics && { backgroundColor: 'rgba(255,255,255,.14)' }]}>{optionGlyph('MicVocal')}</TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('audioPost.popOut')} onPress={handlePopOut} style={styles.studioOption}>{optionGlyph('PictureInPicture2')}</TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={isEffectivelyMuted ? t('common.unmute') : t('common.mute')} onPress={handleToggleMute} style={styles.studioOption}>{optionGlyph(isEffectivelyMuted ? 'VolumeX' : 'Volume2')}</TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.fullscreen')} onPress={() => setIsFullscreen(v => !v)} style={styles.studioOption}>{optionGlyph(isFullscreen ? 'Minimize' : 'Maximize')}</TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('audioPost.lyrics')} accessibilityState={{ selected: showLyrics }} onPress={() => setShowLyrics(v => !v)} style={[styles.studioOption, { marginLeft: 'auto', opacity: showLyrics ? 1 : .7 }, showLyrics && { backgroundColor: 'rgba(255,255,255,.14)' }]} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph('MicVocal')}</TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('audioPost.popOut')} onPress={handlePopOut} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph('PictureInPicture2')}</TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={isEffectivelyMuted ? t('common.unmute') : t('common.mute')} onPress={handleToggleMute} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph(isEffectivelyMuted ? 'VolumeX' : 'Volume2')}</TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.fullscreen')} onPress={() => setIsFullscreen(v => !v)} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph(isFullscreen ? 'Minimize' : 'Maximize')}</TouchableOpacity>
           <View style={{ flexBasis: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: -5 }}>
             <StudioHueSlider hue={hue} onHueChange={handleHueChange} />
             <GlassHold style={{ flex: 1, height: 36, justifyContent: 'center' }}>{held => <VolumeTrack value={isEffectivelyMuted ? 0 : volume} active={shownPlaying && !isEffectivelyMuted} fillColor={material === 'light' ? '#394955' : '#dce4e7'} trackColor={material === 'light' ? 'rgba(20,30,40,.15)' : 'rgba(255,255,255,.2)'} held={held}><PagerSafe><Slider minimumValue={0} maximumValue={1} value={isEffectivelyMuted ? 0 : volume} accessibilityLabel={t('player.volume', { defaultValue: 'Volume level' })} onValueChange={handleVolumeChange} minimumTrackTintColor="transparent" maximumTrackTintColor="transparent" thumbTintColor={held ? 'transparent' : material === 'light' ? '#394955' : '#efffff'} style={{ width: '100%', height: 36 }} /></PagerSafe></VolumeTrack>}</GlassHold>
@@ -1530,7 +1543,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
             },
           ]}
         >
-          {renderWindow("fullscreen")}
+          {fullscreenOpened ? renderWindow("fullscreen") : null}
         </View>
       </Modal>
     </View>

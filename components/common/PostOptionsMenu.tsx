@@ -12,7 +12,7 @@ import { canShareToMoment } from "../Stories/post-moment";
 import { openPostMoment } from "../../store/stories.store";
 import { usePerfProbe } from "../../libs/perfTrace";
 import SegmentMarkerSheet from "./SegmentMarkerSheet";
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -489,7 +489,9 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   const showCoAuthors = tokenId != null && (isOwner || isCoAuthor || !!coAuthors.invited);
   const { requireAuth } = useAuthActions();
   const { t, i18n } = useTranslation();
-  const linkUrl = firstExternalUrl(linkText);
+  // The URL scan is a wide unicode pattern over the whole caption: once per
+  // caption, not on each render of the open menu.
+  const linkUrl = useMemo(() => firstExternalUrl(linkText), [linkText]);
   const [showRemix, setShowRemix] = useState(false);
   const { mint: mintExisting, isMinting } = useMintExistingPost();
   const { on: dubOn } = useDubSettings();

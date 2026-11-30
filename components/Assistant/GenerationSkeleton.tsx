@@ -25,6 +25,11 @@ import Animated, {
 import MarkdownText from '../ui/MarkdownText';
 import { useTranslation } from 'react-i18next';
 
+// One object for the whole file: these placeholders re-render four times a
+// second for the progress bar, and a new style each time made the memoised
+// markdown bubble parse its text again on every tick.
+const STATUS_TEXT = { fontSize: 14 };
+
 /** Shared travelling sheen. */
 function useShimmer(enabled = true) {
   const progress = useSharedValue(0);
@@ -127,7 +132,7 @@ export const VideoGenerationSkeleton: React.FC<{ content: string }> = memo(({ co
     <View style={s.block}>
       {!!content && (
         <View style={s.statusBubble}>
-          <MarkdownText content={content} style={{ fontSize: 14 }} />
+          <MarkdownText content={content} style={STATUS_TEXT} />
         </View>
       )}
       <View style={s.videoSkeleton}>
@@ -152,7 +157,7 @@ export const AiToolProcessingSkeleton: React.FC<{
     <View style={s.block}>
       {!!content && (
         <View style={s.statusBubble}>
-          <MarkdownText content={content} style={{ fontSize: 14 }} />
+          <MarkdownText content={content} style={STATUS_TEXT} />
         </View>
       )}
       <View style={s.toolCard}>

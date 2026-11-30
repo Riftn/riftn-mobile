@@ -87,4 +87,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default StageScreenShare;
+// Typing in the room's speech box re-renders the room on every key; skip the share then.
+export default React.memo(StageScreenShare);

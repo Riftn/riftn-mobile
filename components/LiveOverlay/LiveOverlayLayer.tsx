@@ -11,7 +11,7 @@
  * reconnect); this only listens.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWebSocket } from "../../context/WebSocketContext";
 import { streamOverlayKey } from "../../hooks/useStreamOverlay";
@@ -40,6 +40,17 @@ interface Props {
   /** The stream chat the player already holds, for a chat box widget. */
   chatMessages?: LiveChatMessageData[];
   showChatOverlay?: boolean;
+}
+
+// One shared object, so a widget with no settings keeps the same prop between renders.
+const EMPTY_SETTINGS: Record<string, unknown> = {};
+
+/** Where a widget sits in the picture, as the style of its wrapper and the size handed to it. */
+function placed(left: number, top: number, width: number, height: number): { frameStyle: ViewStyle; box: { width: number; height: number } } {
+  return {
+    frameStyle: { position: "absolute", left, top, width, height, overflow: "hidden" },
+    box: { width, height },
+  };
 }
 
 /** Text messages only, newest last, as the chat box shows them. */
@@ -126,6 +137,29 @@ export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover =
 
   const picture = containedPicture(frame.width, frame.height, videoSize.width, videoSize.height, cover);
   const portrait = isPortraitPicture(videoSize.width, videoSize.height);
+  const { left: picLeft, top: picTop, width: picWidth, height: picHeight } = picture;
+
+  // This layer re-renders on every chat message and viewer count the player
+  // gets. Keeping each widget's box and settings the same objects between those
+  // renders lets the memoised widgets sit them out.
+  const placedWidgets = useMemo(() => {
+    const pic = { left: picLeft, top: picTop, width: picWidth, height: picHeight };
+    return visible.map((widget) => {
+      const box = placeWidget(rectFor(widget, portrait), pic);
+      return { widget, ...placed(box.left, box.top, box.width, box.height) };
+    });
+  }, [visible, portrait, picLeft, picTop, picWidth, picHeight]);
+
+  const placedPoll = useMemo(() => {
+    const box = placeWidget(rectFor(pollWidget, portrait), { left: picLeft, top: picTop, width: picWidth, height: picHeight });
+    return placed(box.left, box.top, box.width, box.height);
+  }, [pollWidget, portrait, picLeft, picTop, picWidth, picHeight]);
+
+  const { poll, myVote, vote, voting, problem } = polls;
+  const pollState = useMemo(
+    () => ({ poll, myVote, vote, voting, problem, interactive: true }),
+    [poll, myVote, vote, voting, problem],
+  );
 
   return (
     <OverlayEventContext.Provider value={bus}>
@@ -136,37 +170,26 @@ export default function LiveOverlayLayer({ streamId, overlay, videoSize, cover =
           {overlay.renderIn === "app" ? <RuleAudio playLive /> : null}
           <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
             {picture.width > 0 &&
-              visible.map((widget) => {
-                const box = placeWidget(rectFor(widget, portrait), picture);
-                return (
-                  <View
-                    key={widget.id}
-                    style={{ position: "absolute", left: box.left, top: box.top, width: box.width, height: box.height, overflow: "hidden" }}
-                  >
-                    <OverlayWidgetView
-                      kind={widget.kind as OverlayKind}
-                      settings={widget.settings || {}}
-                      streamId={streamId}
-                      stats={overlay.stats}
-                      initialViewers={initialViewers}
-                      box={{ width: box.width, height: box.height }}
-                    />
-                  </View>
-                );
-              })}
+              placedWidgets.map(({ widget, frameStyle, box }) => (
+                <View key={widget.id} style={frameStyle}>
+                  <OverlayWidgetView
+                    kind={widget.kind as OverlayKind}
+                    settings={widget.settings || EMPTY_SETTINGS}
+                    streamId={streamId}
+                    stats={overlay.stats}
+                    initialViewers={initialViewers}
+                    box={box}
+                  />
+                </View>
+              ))}
           </View>
           {picture.width > 0 && polls.poll ? (
             <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-              {(() => {
-                const box = placeWidget(rectFor(pollWidget, portrait), picture);
-                return (
-                  <View style={{ position: "absolute", left: box.left, top: box.top, width: box.width, height: box.height, overflow: "hidden" }}>
-                    <PollContext.Provider value={{ ...polls, interactive: true }}>
-                      <PollWidget settings={pollWidget.settings || {}} box={{ width: box.width, height: box.height }} />
-                    </PollContext.Provider>
-                  </View>
-                );
-              })()}
+              <View style={placedPoll.frameStyle}>
+                <PollContext.Provider value={pollState}>
+                  <PollWidget settings={pollWidget.settings || EMPTY_SETTINGS} box={placedPoll.box} />
+                </PollContext.Provider>
+              </View>
             </View>
           ) : null}
         </RuleBusContext.Provider>

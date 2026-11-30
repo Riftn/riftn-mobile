@@ -28,6 +28,8 @@ import {
   Platform,
   ActivityIndicator,
   StyleSheet,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
@@ -37,6 +39,7 @@ import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useRoomChat, type ChatRoom, type TvChatMessage } from "../../hooks/useTvChat";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import EmojiSheet from "../Upload/EmojiSheet";
+import WhenOpened from "../ui/WhenOpened";
 import { InlineEmoji, expandEmojiTokens } from "../common/EmojiText";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { useTranslation as useTextTranslation } from "../../hooks/useTranslation";
@@ -49,7 +52,14 @@ const MAX_LEN = 500;
 
 const formatTime = (iso: string): string => formatClockTime(new Date(iso));
 
-const ChatRow: React.FC<{
+const messageKey = (m: TvChatMessage) => m.id;
+const LIST_STYLE = { flex: 1, minHeight: 0 } as const;
+const LIST_EMPTY_CONTENT = { flex: 1 } as const;
+const LIST_CONTENT = { paddingVertical: 6 } as const;
+
+// Memoised: a row only changes with its own message, so the list can skip the
+// rest when one arrives or the row order shifts.
+const ChatRow = React.memo<{
   message: TvChatMessage;
   myAddress: string;
   onReply: (m: TvChatMessage) => void;
@@ -61,7 +71,7 @@ const ChatRow: React.FC<{
   onOpenProfile: (identifier: string) => void;
   /** Signed-in viewers only; never offered on your own message. */
   onReport?: (m: TvChatMessage) => void;
-}> = ({ message, myAddress, onReply, onDelete, canModerate, onToggleReaction, onMoreReactions, onOpenProfile, onReport }) => {
+}>(({ message, myAddress, onReply, onDelete, canModerate, onToggleReaction, onMoreReactions, onOpenProfile, onReport }) => {
   const { t } = useTranslation();
   const [showPicker, setShowPicker] = useState(false);
   const translation = useTextTranslation({ content: message.content || "" }, null, "chat", true, message.id);
@@ -224,7 +234,8 @@ const ChatRow: React.FC<{
       </View>
     </Pressable>
   );
-};
+});
+ChatRow.displayName = "ChatRow";
 
 interface TVChatPanelProps {
   channelId: string;
@@ -302,17 +313,24 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
     });
   }, [text, sending, requireAuth, sendMessage, replyTo, scrollToBottom, setText, setReplyTo]);
 
+  // Read through a ref: these three change with every message that arrives,
+  // and a new handler each time would re-render every row in the list.
+  const reactionRef = useRef({ messages, addReaction, removeReaction });
+  reactionRef.current = { messages, addReaction, removeReaction };
   const handleToggleReaction = useCallback(
     (id: string, emoji: string) => {
       requireAuth(() => {
-        const msg = messages.find((m) => m.id === id);
+        const now = reactionRef.current;
+        const msg = now.messages.find((m) => m.id === id);
         const mine = msg?.reactions?.[emoji]?.some((a) => a.toLowerCase() === myAddress);
-        if (mine) void removeReaction(id, emoji);
-        else void addReaction(id, emoji);
+        if (mine) void now.removeReaction(id, emoji);
+        else void now.addReaction(id, emoji);
       });
     },
-    [requireAuth, messages, myAddress, addReaction, removeReaction]
+    [requireAuth, myAddress]
   );
+
+  const handleDelete = useCallback((id: string) => void deleteMessage(id), [deleteMessage]);
 
   const handleOpenProfile = useCallback(
     (identifier: string) => {
@@ -347,7 +365,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
         message={item}
         myAddress={myAddress}
         onReply={setReplyTo}
-        onDelete={(id) => void deleteMessage(id)}
+        onDelete={handleDelete}
         canModerate={isHost}
         onToggleReaction={handleToggleReaction}
         onMoreReactions={setMoreFor}
@@ -355,7 +373,46 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
         onReport={isSignedIn ? handleReport : undefined}
       />
     ),
-    [myAddress, deleteMessage, isHost, handleToggleReaction, handleOpenProfile, setReplyTo, isSignedIn, handleReport]
+    [myAddress, handleDelete, isHost, handleToggleReaction, handleOpenProfile, setReplyTo, isSignedIn, handleReport]
+  );
+
+  // Stable list props, so typing in the composer does not re-render the list.
+  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    atBottomRef.current =
+      contentSize.height - contentOffset.y - layoutMeasurement.height < 80;
+  }, []);
+  const handleContentSizeChange = useCallback(() => {
+    if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
+  }, []);
+  const emptyLabel = labels?.empty ?? t("tv.noMessages");
+  const listEmpty = useMemo(
+    () => (
+      <View style={styles.center}>
+        <Icon name="MessageEnvelope" size={26} color="#3F3F46" />
+        <Text style={styles.dim}>{emptyLabel}</Text>
+      </View>
+    ),
+    [emptyLabel]
+  );
+
+  // Same props between renders, so an open picker sits out the panel's
+  // re-renders (every message that arrives behind it).
+  const closeMore = useCallback(() => setMoreFor(null), []);
+  const moreSelected = useMemo(
+    () =>
+      moreFor && myAddress
+        ? Object.entries(moreFor.reactions ?? {})
+            .filter(([, addresses]) => addresses?.some((a) => a.toLowerCase() === myAddress))
+            .map(([emoji]) => emoji)
+        : undefined,
+    [moreFor, myAddress]
+  );
+  const handleMoreSelect = useCallback(
+    (emoji: string) => {
+      if (moreFor) handleToggleReaction(moreFor.id, emoji);
+    },
+    [moreFor, handleToggleReaction]
   );
 
   return (
@@ -372,13 +429,13 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
       ) : (
         <ReactionArrivalScope style={{ flex: 1, minHeight: 0 }}>
         <FlatList
-          style={{ flex: 1, minHeight: 0 }}
+          style={LIST_STYLE}
           ref={listRef}
           data={messages}
-          keyExtractor={(m) => m.id}
+          keyExtractor={messageKey}
           renderItem={renderItem}
           contentContainerStyle={
-            messages.length === 0 ? { flex: 1 } : { paddingVertical: 6 }
+            messages.length === 0 ? LIST_EMPTY_CONTENT : LIST_CONTENT
           }
           showsVerticalScrollIndicator={false}
           nestedScrollEnabled
@@ -386,21 +443,10 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
           keyboardDismissMode="interactive"
           initialNumToRender={20}
           maxToRenderPerBatch={20}
-          onScroll={(e) => {
-            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-            atBottomRef.current =
-              contentSize.height - contentOffset.y - layoutMeasurement.height < 80;
-          }}
+          onScroll={handleScroll}
           scrollEventThrottle={100}
-          onContentSizeChange={() => {
-            if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
-          }}
-          ListEmptyComponent={
-            <View style={styles.center}>
-              <Icon name="MessageEnvelope" size={26} color="#3F3F46" />
-              <Text style={styles.dim}>{labels?.empty ?? t("tv.noMessages")}</Text>
-            </View>
-          }
+          onContentSizeChange={handleContentSizeChange}
+          ListEmptyComponent={listEmpty}
         />
         </ReactionArrivalScope>
       )}
@@ -462,20 +508,16 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
         )}
       </View>
 
-      <EmojiSheet
-        visible={!!moreFor}
-        onClose={() => setMoreFor(null)}
-        selected={
-          moreFor && myAddress
-            ? Object.entries(moreFor.reactions ?? {})
-                .filter(([, addresses]) => addresses?.some((a) => a.toLowerCase() === myAddress))
-                .map(([emoji]) => emoji)
-            : undefined
-        }
-        onSelect={(emoji) => {
-          if (moreFor) handleToggleReaction(moreFor.id, emoji);
-        }}
-      />
+      <WhenOpened open={!!moreFor}>
+        {() => (
+          <EmojiSheet
+            visible={!!moreFor}
+            onClose={closeMore}
+            selected={moreSelected}
+            onSelect={handleMoreSelect}
+          />
+        )}
+      </WhenOpened>
       <MessageReportModal report={reportFor} onClose={() => setReportFor(null)} />
     </View>
   );

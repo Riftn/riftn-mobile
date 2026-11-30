@@ -30,7 +30,11 @@ interface FinanceStats {
 }
 
 const endpoint = "https://riftn.com/api/finance-stats";
-const usd = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+// One formatter, built on first use: toLocaleString builds a new one on every
+// call, which is slow on Hermes, and every source row calls this.
+let usdFormat: Intl.NumberFormat | null = null;
+const usd = (value: number) =>
+  (usdFormat ??= new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })).format(value);
 const sum = (values: Record<string, number>) => Object.values(values).reduce((total, value) => total + value, 0);
 
 export default function FinanceSection({ days }: { days: number | null }) {

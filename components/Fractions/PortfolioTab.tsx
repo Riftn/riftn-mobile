@@ -39,6 +39,8 @@ interface Props {
   onOpenPost: (tokenId: string) => void;
 }
 
+const ORDER_BTN_SLOP = { top: 8, bottom: 8 };
+
 /** One line of a listing or a bid: what, how many, at what price, and a button. */
 const OrderRow: React.FC<{
   title: string;
@@ -65,6 +67,8 @@ const OrderRow: React.FC<{
           onPress={a.onPress}
           disabled={a.pending}
           style={[styles.orderBtn, a.primary && styles.orderBtnPrimary]}
+          // The button is about 30pt tall; this takes it to a full-size target.
+          hitSlop={ORDER_BTN_SLOP}
           accessibilityRole="button"
           accessibilityLabel={a.label}
         >

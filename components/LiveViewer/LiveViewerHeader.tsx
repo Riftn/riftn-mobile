@@ -17,7 +17,7 @@ import { getBadgeHoverOpticalStyle } from "../../libs/misc";
  * Android and both apps look identical. White only, no hue anywhere. Stream state moved out to the pill row
  * underneath (LiveViewerPills) where it sits beside the title.
  */
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Pressable, Image, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
@@ -362,4 +362,19 @@ const styles = StyleSheet.create({
   },
 });
 
-export default memo(LiveViewerHeader);
+const MemoHeader = memo(LiveViewerHeader);
+
+/**
+ * The player re-renders on every chat line and like, and hands `onOptionsPress`
+ * a new function each time, which redrew the whole bar with it. The bar gets
+ * one function that never changes and calls whichever is newest.
+ */
+const LiveViewerHeaderShell: React.FC<LiveViewerHeaderProps> = (props) => {
+  const { onOptionsPress } = props;
+  const latest = useRef(onOptionsPress);
+  latest.current = onOptionsPress;
+  const openOptions = useCallback(() => latest.current?.(), []);
+  return <MemoHeader {...props} onOptionsPress={onOptionsPress ? openOptions : undefined} />;
+};
+
+export default LiveViewerHeaderShell;

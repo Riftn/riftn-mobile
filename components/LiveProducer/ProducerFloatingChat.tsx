@@ -131,6 +131,50 @@ const VISIBLE_TYPES = new Set<string>([
   StreamActivityType.END,
 ]);
 
+const hasOwn = Object.prototype.hasOwnProperty;
+
+const shallowSame = (a: Record<string, any> | undefined, b: Record<string, any> | undefined): boolean => {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  for (const k of keys) {
+    if (!hasOwn.call(b, k) || a[k] !== b[k]) return false;
+  }
+  return true;
+};
+
+/**
+ * Same line, field for field. The screen rebuilds every room line as a new
+ * object each time a message arrives, so comparing by reference would redraw
+ * the whole list for one new line.
+ */
+const sameActivity = (a: ProducerChatActivity, b: ProducerChatActivity): boolean => {
+  if (a === b) return true;
+  const x = a as Record<string, any>;
+  const y = b as Record<string, any>;
+  const keys = Object.keys(x);
+  if (keys.length !== Object.keys(y).length) return false;
+  for (const k of keys) {
+    if (!hasOwn.call(y, k)) return false;
+    if (x[k] === y[k]) continue;
+    if ((k === "user" || k === "meta") && shallowSame(x[k], y[k])) continue;
+    return false;
+  }
+  return true;
+};
+
+/** What makes a line itself, without its place in the list. */
+const activityKey = (a: ProducerChatActivity): string => {
+  const t = a.createdAt || 0;
+  const who = (a.address || a.meta?.username || "").toLowerCase();
+  const contentKey =
+    a.meta?.content
+      ? String(a.meta.content).slice(0, 16)
+      : String(a.meta?.amount || "");
+  return `${t}:${a.status}:${who}:${contentKey}`;
+};
+
 const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   activities,
   isLive,
@@ -177,6 +221,22 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
     [filteredActivities]
   );
 
+  // A key per line that does not move when a newer line arrives. The index in
+  // the inverted list used to be part of the key, so every new message gave
+  // every row a new key and the whole list was torn down and rebuilt. Lines
+  // that would share a key are numbered from the oldest, which stays put.
+  const keyByActivity = useMemo(() => {
+    const keys = new Map<ProducerChatActivity, string>();
+    const seen = new Map<string, number>();
+    for (const a of filteredActivities) {
+      const base = activityKey(a);
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      keys.set(a, `${base}:${n}`);
+    }
+    return keys;
+  }, [filteredActivities]);
+
   const handleSend = useCallback(async () => {
     const content = message.trim();
     if (sending.current || !content || !canSend) return;
@@ -193,16 +253,8 @@ const ProducerFloatingChat: React.FC<ProducerFloatingChatProps> = ({
   );
 
   const keyExtractor = useCallback(
-    (a: ProducerChatActivity, idx: number) => {
-      const t = a.createdAt || 0;
-      const who = (a.address || a.meta?.username || "").toLowerCase();
-      const contentKey =
-        a.meta?.content
-          ? String(a.meta.content).slice(0, 16)
-          : String(a.meta?.amount || "");
-      return `${t}:${a.status}:${who}:${contentKey}:${idx}`;
-    },
-    []
+    (a: ProducerChatActivity, idx: number) => keyByActivity.get(a) ?? `${activityKey(a)}:i${idx}`,
+    [keyByActivity]
   );
 
   return (
@@ -492,7 +544,13 @@ const ChatBubble: React.FC<{
       default:
         return null;
     }
-  }
+  },
+  (prev, next) =>
+    prev.onUserPress === next.onUserPress &&
+    prev.onHold === next.onHold &&
+    prev.onShowReactors === next.onShowReactors &&
+    prev.me === next.me &&
+    sameActivity(prev.item, next.item),
 );
 
 export default memo(ProducerFloatingChat);

@@ -254,6 +254,13 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
         const amountBN = ethers.utils.parseUnits(String(numericAmount), tokenDecimals);
 
 
+        // The allowance does not depend on the balance, so both reads go out
+        // together and the approve/send step starts one round trip sooner. The
+        // balance is still judged first; an allowance error surfaces where it
+        // always did.
+        const allowanceRequest: Promise<any> = Promise.resolve().then(() => tokenContract.allowance(account, controllerAddress));
+        allowanceRequest.catch(() => undefined);
+
         // Short of DHB: hand the gap to the top-up step.
         const dhbBalance = await tokenContract.balanceOf(account);
         if (ethers.BigNumber.from(dhbBalance).lt(amountBN)) {
@@ -292,10 +299,11 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
         }
 
         setPhase("approving");
-        const curr = await tokenContract.allowance(account, controllerAddress);
+        const curr = await allowanceRequest;
         if (ethers.BigNumber.from(curr).lt(amountBN)) {
           try {
-            const bal = await tokenContract.balanceOf(account);
+            // The balance read a moment ago, not a second trip for it.
+            const bal = ethers.BigNumber.from(dhbBalance);
             const approveAmt = bal.gte(amountBN) ? bal : amountBN;
             await writeContractAA(tokenContract, "approve", [controllerAddress, approveAmt], { context: "approve" });
           } catch (e) {

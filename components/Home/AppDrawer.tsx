@@ -21,6 +21,7 @@ import HudBrackets from "../theme/HudBrackets";
 import FrostedPill from "../ui/FrostedPill";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import GlassModal from "../ui/GlassModal";
+import WhenOpened from "../ui/WhenOpened";
 import PrimaryButton from "../ui/PrimaryButton";
 import { currentProfileId, listProfiles } from "../../libs/profiles";
 import { SheetGlassFill } from "../ui/SheetGlass";
@@ -433,6 +434,27 @@ const MenuSlot = memo(function MenuSlot({
 });
 
 /**
+ * A tile outside the drag grid, memoised the same way. Every tab's page stays
+ * drawn, so these are most of the tiles in the sheet, and a fresh inline
+ * onPress and onLongPress each render re-rendered all of them every time the
+ * menu opened.
+ */
+const PlainSlot = memo(function PlainSlot({
+  item,
+  onItemPress,
+  onItemLongPress,
+  ...tile
+}: Omit<TileProps, "onPress" | "onLongPress"> & {
+  item: DrawerItem;
+  onItemPress: (item: DrawerItem) => void;
+  onItemLongPress: (item: DrawerItem) => void;
+}) {
+  const onPress = useCallback(() => onItemPress(item), [onItemPress, item]);
+  const onLongPress = useCallback(() => onItemLongPress(item), [onItemLongPress, item]);
+  return <Tile {...tile} onPress={onPress} onLongPress={onLongPress} />;
+});
+
+/**
  * The group words beside the search button (Tabs layout). Same 12px corners
  * as the search field; a glass pill slides under the lit word. Hold a word and
  * drag it along the bar to rearrange the tabs, with the same drag as the tiles
@@ -652,16 +674,22 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // iPhone the first frames of every open showed the plain dark scrim, then
   // the blur popped in a render later with a lighter scrim, a visible
   // flicker half way into the slide.
-  const [closingLive, setClosingLive] = useState(visible);
+  //
+  // "Still closing" is a ref set while rendering, not state set from an effect:
+  // the state cost a second render of the whole sheet right after every open,
+  // in the first frames of the slide. Only the end of the close re-renders.
+  const closingLive = useRef(visible);
+  if (visible) closingLive.current = true;
+  const [, endClosing] = useState(0);
   useEffect(() => {
-    if (visible) {
-      setClosingLive(true);
-      return;
-    }
-    const timer = setTimeout(() => setClosingLive(false), CLOSE_TIMING.duration + 40);
+    if (visible || !closingLive.current) return;
+    const timer = setTimeout(() => {
+      closingLive.current = false;
+      endClosing((n) => n + 1);
+    }, CLOSE_TIMING.duration + 40);
     return () => clearTimeout(timer);
   }, [visible]);
-  const backdropLive = visible || closingLive;
+  const backdropLive = visible || closingLive.current;
   const backdrop = useSheetBackdrop(backdropLive);
   // Where the backdrop already blurs the feed on Android, the panel takes the
   // drawers' glass wash over it instead of sampling the feed a second time
@@ -792,6 +820,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     [withFavorites, restingItems, favoriteIds, homeGroups],
   );
   const grouped = menuGroups.length > 1;
+  // Kept between renders: the tab bar's pill style is rebuilt whenever the ids change.
+  const tabIds = useMemo(() => menuGroups.map((group) => group.id), [menuGroups]);
+  const tabLabels = useMemo(() => menuGroups.map((group) => t(group.labelKey, group.fallback)), [menuGroups, t]);
   // Opens on Favorites once it has something in it, otherwise on Main.
   const firstTab = withFavorites && menuGroups[0]?.items.length === 0 ? 1 : 0;
   const [menuTab, setMenuTab] = useState(firstTab);
@@ -1202,6 +1233,11 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const legacyBalance = user?.legacyDhbBalance ?? user?.ownBadgeBalance ?? 0;
   const walletBalance = appTokensConfig?.enabled ? Number(appTokens?.balance) : appTokensConfig ? legacyBalance : NaN;
   const balanceHidden = useBalanceHidden();
+  // Locale formatting is slow on Hermes; once per balance, not twice per render.
+  const walletBalanceText = useMemo(
+    () => (Number.isFinite(walletBalance) ? walletBalance.toLocaleString() : ""),
+    [walletBalance],
+  );
 
   const renderItem = (item: DrawerItem, big = false) => {
     const key = ICON_KEYS[item.labelKey];
@@ -1237,12 +1273,25 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     );
   };
 
+  // Hold a tile outside the drag grid: pin it to Home, or take it off.
+  const handlePlainLongPress = useCallback((item: DrawerItem) => {
+    const id = navOrderId(item.labelKey);
+    const action = t(pins.includes(id) ? "communities.unpin" : "communities.pin") + " · " + t("nav.home");
+    Alert.alert(t(item.labelKey), undefined, [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: action, onPress: () => toggleHomeShortcut(id, menuWallet) },
+    ]);
+  }, [t, pins, menuWallet]);
+
   // A tile outside the drag grid (Sections, an open folder): same look, no handle.
   const renderPlain = (item: DrawerItem, width: number, big: boolean) => {
     const key = ICON_KEYS[item.labelKey];
     return (
-      <Tile
+      <PlainSlot
         key={item.labelKey}
+        item={item}
+        onItemPress={handleItemPress}
+        onItemLongPress={handlePlainLongPress}
         big={big}
         label={t(item.labelKey)}
         labelSize={tileLabel.size}
@@ -1262,15 +1311,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         skin={skin}
         hud={hud}
         square={square}
-        onPress={() => handleItemPress(item)}
-        onLongPress={() => {
-          const id = navOrderId(item.labelKey);
-          const action = t(pins.includes(id) ? "communities.unpin" : "communities.pin") + " · " + t("nav.home");
-          Alert.alert(t(item.labelKey), undefined, [
-            { text: t("common.cancel"), style: "cancel" },
-            { text: action, onPress: () => toggleHomeShortcut(id, menuWallet) },
-          ]);
-        }}
       />
     );
   };
@@ -1484,9 +1524,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             </TouchableOpacity>
             <MenuTabs
               tabRefs={tabRefs}
-              ids={menuGroups.map((group) => group.id)}
+              ids={tabIds}
               onReorder={reorderTabs}
-              labels={menuGroups.map((group) => t(group.labelKey, group.fallback))}
+              labels={tabLabels}
               starFirst={withFavorites}
               pos={tabPos}
               onChange={setMenuTab}
@@ -1742,14 +1782,14 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                 </TouchableOpacity>
                 <TouchableOpacity
                   accessibilityRole="button"
-                  accessibilityLabel={balanceHidden ? t("nav.wallet") : `${t("nav.wallet")} ${walletBalance.toLocaleString()}`}
+                  accessibilityLabel={balanceHidden ? t("nav.wallet") : `${t("nav.wallet")} ${walletBalanceText}`}
                   onPress={() => navigate(ScreenNames.Dpay, { initialTab: "wallet" })}
                   activeOpacity={0.7}
                   style={[styles.balanceChip, square && styles.square]}
                 >
                   <DhbCoin size={16} />
                   {/* Compact from 10k up, so it always fits between Log out and Post. */}
-                  <Text style={styles.balanceText}>{balanceHidden ? HIDDEN_BALANCE : walletBalance >= 10_000 ? formatCompactNumber(walletBalance) : walletBalance.toLocaleString()}</Text>
+                  <Text style={styles.balanceText}>{balanceHidden ? HIDDEN_BALANCE : walletBalance >= 10_000 ? formatCompactNumber(walletBalance) : walletBalanceText}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -1768,105 +1808,117 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </View>
         )}
       </Animated.View>
-      <GlassModal visible={visible && favoritesEditOpen} onClose={() => setFavoritesEditOpen(false)} scrollable>
-        <View className="gap-1 px-2 py-3">
-          <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="mb-1 text-lg font-semibold">
-            {t("nav.favorites.edit", "Edit favorites")}
-          </Text>
-          {homeGroups.map((group) => (
-            <View key={group.id}>
-              <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="my-2 text-sm font-semibold">
-                {t(group.labelKey, group.fallback)}
+      <WhenOpened open={visible && favoritesEditOpen}>
+        {() => (
+          <GlassModal visible={visible && favoritesEditOpen} onClose={() => setFavoritesEditOpen(false)} scrollable>
+            <View className="gap-1 px-2 py-3">
+              <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="mb-1 text-lg font-semibold">
+                {t("nav.favorites.edit", "Edit favorites")}
               </Text>
-              {group.items.map((item) => {
-                const id = navOrderId(item.labelKey);
-                const on = favoriteIds.includes(id);
-                return (
-                  <TouchableOpacity
-                    key={item.labelKey}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: on }}
-                    testID={`menu-favorite-toggle-${id}`}
-                    onPress={() => toggleMenuFavorite(id, isSignedIn ? menuWallet : null)}
-                    style={styles.favoriteRow}
-                  >
-                    <Text style={{ color: appTheme.colors.foreground, flex: 1 }} numberOfLines={1}>{t(item.labelKey)}</Text>
-                    <View style={[styles.favoriteMark, on ? { backgroundColor: appTheme.colors.foreground } : { borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }]}>
-                      <Icon name={on ? "Check" : "Plus"} size={15} color={on ? appTheme.colors.background : appTheme.colors.foreground} />
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          ))}
-          <PrimaryButton title={t("common.done", "Done")} onPress={() => setFavoritesEditOpen(false)} style={{ marginTop: 8 }} />
-        </View>
-      </GlassModal>
-      <GlassModal visible={visible && movePickerOpen} onClose={closeMovePicker} scrollable>
-        <View className="gap-2 px-2 py-3">
-          <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="text-lg font-semibold">
-            {moveItem ? t("nav.shortcutPicker.destination", { name: t(moveItem.labelKey) }) : t("nav.shortcutPicker.title")}
-          </Text>
-          {moveItem && moveItemId
-            ? MENU_GROUPS.filter((group) => group.id !== moveSource?.id).map((group) => (
-                <PrimaryButton
-                  key={group.id}
-                  neutral
-                  title={t(group.labelKey, group.fallback)}
-                  onPress={() => {
-                    moveMenuTile(moveItemId, group.id, defaultMenuGroupOf(moveItem.labelKey) ?? "riftn", isSignedIn ? menuWallet : null);
-                    closeMovePicker();
-                  }}
-                />
-              ))
-            : homeGroups.map((group) => (
+              {homeGroups.map((group) => (
                 <View key={group.id}>
                   <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="my-2 text-sm font-semibold">
                     {t(group.labelKey, group.fallback)}
                   </Text>
-                  {group.items.map((item) => (
-                    <TouchableOpacity
-                      key={item.labelKey}
-                      accessibilityRole="button"
-                      onPress={() => setMoveItemId(navOrderId(item.labelKey))}
-                      className="px-2 py-3"
-                    >
-                      <Text style={{ color: appTheme.colors.foreground }}>{t(item.labelKey)}</Text>
-                    </TouchableOpacity>
-                  ))}
+                  {group.items.map((item) => {
+                    const id = navOrderId(item.labelKey);
+                    const on = favoriteIds.includes(id);
+                    return (
+                      <TouchableOpacity
+                        key={item.labelKey}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: on }}
+                        testID={`menu-favorite-toggle-${id}`}
+                        onPress={() => toggleMenuFavorite(id, isSignedIn ? menuWallet : null)}
+                        style={styles.favoriteRow}
+                      >
+                        <Text style={{ color: appTheme.colors.foreground, flex: 1 }} numberOfLines={1}>{t(item.labelKey)}</Text>
+                        <View style={[styles.favoriteMark, on ? { backgroundColor: appTheme.colors.foreground } : { borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" }]}>
+                          <Icon name={on ? "Check" : "Plus"} size={15} color={on ? appTheme.colors.background : appTheme.colors.foreground} />
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               ))}
-          <PrimaryButton neutral title={t(moveItem ? "profile.back" : "common.cancel")} onPress={moveItem ? () => setMoveItemId(null) : closeMovePicker} />
-        </View>
-      </GlassModal>
-      <GlassModal visible={visible && showSignOutOptions} onClose={() => setShowSignOutOptions(false)}>
-        <View className="px-2 py-3 gap-2">
-          <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="text-lg font-semibold">
-            {t("settings.logOut")}
-          </Text>
-          <Text style={{ color: appTheme.colors.neutrals[400] }} className="text-sm mb-2">
-            {t("settings.logOutScopeDescription", "Choose which accounts to log out of on this device.")}
-          </Text>
-          <PrimaryButton
-            neutral
-            title={t("settings.logOutThisAccount", "Log out of this account")}
-            onPress={() => void handleSignOut(false)}
-          />
-          <PrimaryButton
-            neutral
-            title={t("settings.logOutAllAccounts", "Log out of all accounts")}
-            onPress={() => void handleSignOut(true)}
-          />
-          <TouchableOpacity
-            accessibilityRole="button"
-            activeOpacity={0.7}
-            onPress={() => setShowSignOutOptions(false)}
-            className="h-10 rounded-xl items-center justify-center"
-          >
-            <Text style={{ color: appTheme.colors.foreground }} className="text-sm font-medium">{t("common.cancel")}</Text>
-          </TouchableOpacity>
-        </View>
-      </GlassModal>
+              <PrimaryButton title={t("common.done", "Done")} onPress={() => setFavoritesEditOpen(false)} style={{ marginTop: 8 }} />
+            </View>
+          </GlassModal>
+        )}
+      </WhenOpened>
+      <WhenOpened open={visible && movePickerOpen}>
+        {() => (
+          <GlassModal visible={visible && movePickerOpen} onClose={closeMovePicker} scrollable>
+            <View className="gap-2 px-2 py-3">
+              <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="text-lg font-semibold">
+                {moveItem ? t("nav.shortcutPicker.destination", { name: t(moveItem.labelKey) }) : t("nav.shortcutPicker.title")}
+              </Text>
+              {moveItem && moveItemId
+                ? MENU_GROUPS.filter((group) => group.id !== moveSource?.id).map((group) => (
+                    <PrimaryButton
+                      key={group.id}
+                      neutral
+                      title={t(group.labelKey, group.fallback)}
+                      onPress={() => {
+                        moveMenuTile(moveItemId, group.id, defaultMenuGroupOf(moveItem.labelKey) ?? "riftn", isSignedIn ? menuWallet : null);
+                        closeMovePicker();
+                      }}
+                    />
+                  ))
+                : homeGroups.map((group) => (
+                    <View key={group.id}>
+                      <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="my-2 text-sm font-semibold">
+                        {t(group.labelKey, group.fallback)}
+                      </Text>
+                      {group.items.map((item) => (
+                        <TouchableOpacity
+                          key={item.labelKey}
+                          accessibilityRole="button"
+                          onPress={() => setMoveItemId(navOrderId(item.labelKey))}
+                          className="px-2 py-3"
+                        >
+                          <Text style={{ color: appTheme.colors.foreground }}>{t(item.labelKey)}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  ))}
+              <PrimaryButton neutral title={t(moveItem ? "profile.back" : "common.cancel")} onPress={moveItem ? () => setMoveItemId(null) : closeMovePicker} />
+            </View>
+          </GlassModal>
+        )}
+      </WhenOpened>
+      <WhenOpened open={visible && showSignOutOptions}>
+        {() => (
+          <GlassModal visible={visible && showSignOutOptions} onClose={() => setShowSignOutOptions(false)}>
+            <View className="px-2 py-3 gap-2">
+              <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="text-lg font-semibold">
+                {t("settings.logOut")}
+              </Text>
+              <Text style={{ color: appTheme.colors.neutrals[400] }} className="text-sm mb-2">
+                {t("settings.logOutScopeDescription", "Choose which accounts to log out of on this device.")}
+              </Text>
+              <PrimaryButton
+                neutral
+                title={t("settings.logOutThisAccount", "Log out of this account")}
+                onPress={() => void handleSignOut(false)}
+              />
+              <PrimaryButton
+                neutral
+                title={t("settings.logOutAllAccounts", "Log out of all accounts")}
+                onPress={() => void handleSignOut(true)}
+              />
+              <TouchableOpacity
+                accessibilityRole="button"
+                activeOpacity={0.7}
+                onPress={() => setShowSignOutOptions(false)}
+                className="h-10 rounded-xl items-center justify-center"
+              >
+                <Text style={{ color: appTheme.colors.foreground }} className="text-sm font-medium">{t("common.cancel")}</Text>
+              </TouchableOpacity>
+            </View>
+          </GlassModal>
+        )}
+      </WhenOpened>
     </View>
   );
 };

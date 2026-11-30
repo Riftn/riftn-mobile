@@ -53,6 +53,8 @@ const GLASS_GRADIENT: [string, string, string] = [
 ];
 const BTN_RADIUS = 12;
 const BTN_H = 36;
+/** The Following / Followers counts are one 22pt line of text: widen the tap. */
+const STAT_HIT_SLOP = { top: 8, bottom: 8, left: 6, right: 6 } as const;
 
 export interface UserProfileHeaderProps {
   onIdentityBottom?: (bottom: number) => void;
@@ -484,6 +486,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 <TouchableOpacity
                   onPress={onStatPress ? () => onStatPress("following") : undefined}
                   activeOpacity={onStatPress ? 0.7 : 1}
+                  hitSlop={STAT_HIT_SLOP}
                 >
                   <Text style={{ fontSize: 16, lineHeight: 22 }}>
                     <Text className="text-white font-bold">{formatCount(followingItem.value)}</Text>
@@ -495,6 +498,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 <TouchableOpacity
                   onPress={onStatPress ? () => onStatPress("followers") : undefined}
                   activeOpacity={onStatPress ? 0.7 : 1}
+                  hitSlop={STAT_HIT_SLOP}
                 >
                   <Text style={{ fontSize: 16, lineHeight: 22 }}>
                     <Text className="text-white font-bold">{formatCount(followersItem.value)}</Text>

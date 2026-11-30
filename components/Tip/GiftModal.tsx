@@ -21,7 +21,7 @@ import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Gem } from "../ui/cut-icons";
-import { GIFT_TIERS } from "../../config/gift-tiers";
+import { GIFT_TIERS, type GiftTierSpec } from "../../config/gift-tiers";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { limitTip, supportedTokens } from "../../config/constants";
 import {
@@ -46,6 +46,7 @@ import { fundTip, type TipFundingSource } from "../../libs/tip-funding";
 import { MIN_DIRECT_TIP, directTipToken, giftCostInDollars } from "../../libs/direct-tip-tokens";
 import { fundingErrorText } from "../../libs/tip-funding-error";
 import { storefrontSheet } from "../common/StorefrontGate";
+import { useOpenedOnce } from "../ui/WhenOpened";
 
 export interface GiftModalProps {
   open: boolean;
@@ -102,6 +103,57 @@ const TIER_DESCRIPTION: Record<(typeof giftTiers)[number]["key"], string> = {
   chocolate: "A box of chocolates tumbles up the screen.",
   heart: "Hearts drift up the corner of the stream.",
 };
+
+const tierKey = (item: GiftTierSpec) => String(item.min);
+const TIER_ROW_STYLE = { justifyContent: "space-between" } as const;
+
+/**
+ * One gift tile. Memoised, so typing an amount or a line to read out redraws
+ * the sheet without rebuilding all ten tiles (and formatting ten numbers) on
+ * every keystroke.
+ */
+const GiftTierTile = React.memo(function GiftTierTile({
+  item,
+  selected,
+  onSelect,
+}: {
+  item: GiftTierSpec;
+  selected: boolean;
+  onSelect: (min: number) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <TouchableOpacity
+      onPress={() => onSelect(item.min)}
+      activeOpacity={0.9}
+      className={`mb-2 w-[48%] p-2 rounded-xl border ${
+        selected
+          ? "bg-theme-accent/20 border-theme-accent"
+          : "bg-white/5 border-white/10"
+      }`}
+    >
+      <View className="flex-row items-center gap-2">
+        <View className="rounded-xl bg-white/10 w-8 h-8 items-center justify-center">
+          <Text style={{ fontSize: 18, lineHeight: 24 }}>{item.emoji}</Text>
+        </View>
+        <View className="flex-1">
+          <Text
+            className="text-white text-[11px] font-semibold"
+            numberOfLines={1}
+          >
+            {t(`liveGift.tier.${item.key}`, { defaultValue: item.name }) as string}
+          </Text>
+          <View className="flex-row items-center gap-1">
+            <Text className="text-white/60 text-[10px]">
+              {item.min.toLocaleString()}
+            </Text>
+            <DhbCoin size={11} />
+          </View>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+});
 
 const GiftModal: React.FC<GiftModalProps> = ({
   open,
@@ -188,6 +240,16 @@ const GiftModal: React.FC<GiftModalProps> = ({
   const selectTier = useCallback((val: number) => {
     setAmount(String(val));
   }, [setAmount]);
+
+  // Changes only when the highlighted tile does, so the grid sits still while
+  // an amount or a message is typed.
+  const selectedMin: number | undefined = selectedTier?.min;
+  const renderTier = useCallback(
+    ({ item }: { item: GiftTierSpec }) => (
+      <GiftTierTile item={item} selected={selectedMin === item.min} onSelect={selectTier} />
+    ),
+    [selectedMin, selectTier],
+  );
 
   const handleSend = useCallback(() => {
     requireAuth(async () => {
@@ -404,47 +466,13 @@ const GiftModal: React.FC<GiftModalProps> = ({
         <>
             <View className="mt-4" style={{ maxHeight: 300 }}>
               <FlatList
-                data={giftTiers as any}
-                keyExtractor={(item: any) => String(item.min)}
+                data={giftTiers as GiftTierSpec[]}
+                keyExtractor={tierKey}
                 numColumns={2}
                 nestedScrollEnabled
                 showsVerticalScrollIndicator={false}
-                columnWrapperStyle={{ justifyContent: "space-between" }}
-                renderItem={({ item }: any) => {
-                  const selected = Number(amount) === item.min;
-                  const onPress = () => selectTier(item.min);
-                  return (
-                    <TouchableOpacity
-                      onPress={onPress}
-                      activeOpacity={0.9}
-                      className={`mb-2 w-[48%] p-2 rounded-xl border ${
-                        selected
-                          ? "bg-theme-accent/20 border-theme-accent"
-                          : "bg-white/5 border-white/10"
-                      }`}
-                    >
-                      <View className="flex-row items-center gap-2">
-                        <View className="rounded-xl bg-white/10 w-8 h-8 items-center justify-center">
-                          <Text style={{ fontSize: 18, lineHeight: 24 }}>{item.emoji}</Text>
-                        </View>
-                        <View className="flex-1">
-                          <Text
-                            className="text-white text-[11px] font-semibold"
-                            numberOfLines={1}
-                          >
-                            {t(`liveGift.tier.${item.key}`, { defaultValue: item.name }) as string}
-                          </Text>
-                          <View className="flex-row items-center gap-1">
-                            <Text className="text-white/60 text-[10px]">
-                              {item.min.toLocaleString()}
-                            </Text>
-                            <DhbCoin size={11} />
-                          </View>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                }}
+                columnWrapperStyle={TIER_ROW_STYLE}
+                renderItem={renderTier}
               />
             </View>
             {selectedTier ? (
@@ -657,4 +685,12 @@ const GiftModal: React.FC<GiftModalProps> = ({
   );
 };
 
-export default storefrontSheet(GiftModal, (p) => ({ visible: p.open, onClose: () => p.onOpenChange(false), path: `/app/post/${p.tokenId}` }));
+const GatedGiftModal = storefrontSheet(GiftModal, (p) => ({ visible: p.open, onClose: () => p.onOpenChange(false), path: `/app/post/${p.tokenId}` }));
+
+// Held back until it is first opened. The live player keeps it mounted closed,
+// where it still built the token and stream contracts (signer checks and two
+// ABI parses) as the stream was opening, and ran on every render of the player.
+const GiftModalWhenOpened: React.FC<GiftModalProps> = (props) =>
+  useOpenedOnce(props.open) ? <GatedGiftModal {...props} /> : null;
+
+export default GiftModalWhenOpened;

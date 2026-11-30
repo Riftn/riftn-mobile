@@ -1,5 +1,5 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, TextInput, ScrollView, Switch } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
 import { TouchableOpacity } from "react-native";
@@ -60,6 +60,21 @@ const CreateStageModal: React.FC = () => {
   const [coverUri, setCoverUri] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [scheduledLink, setScheduledLink] = useState<string | null>(null);
+
+  // Formatted once per picked time, not on every keystroke in the form: each
+  // call builds a date formatter, which is slow on Hermes.
+  const locale = appLocale();
+  const { whenLabel, timeLabel } = useMemo(
+    () => ({
+      whenLabel: when.toLocaleDateString(locale, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }),
+      timeLabel: when.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+    }),
+    [when, locale],
+  );
 
   if (!isModalOpen || initialModalView !== "create") return null;
 
@@ -163,13 +178,6 @@ const CreateStageModal: React.FC = () => {
       setError(t("stages.scheduleFailed"));
     }
   };
-
-  const whenLabel = when.toLocaleDateString(appLocale(), {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-  const timeLabel = when.toLocaleTimeString(appLocale(), { hour: "numeric", minute: "2-digit" });
 
   // ── Scheduled: hand over the link ────────────────────────────────────────
   //

@@ -40,6 +40,7 @@ import {
 } from "../../libs/subscription-pricing";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { storefrontSheet } from "../common/StorefrontGate";
+import { useOpenedOnce } from "../ui/WhenOpened";
 
 interface PlanFormSheetProps {
   visible: boolean;
@@ -465,4 +466,12 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
   );
 };
 
-export default storefrontSheet(PlanFormSheet, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/app/command-centre" }));
+const GatedPlanFormSheet = storefrontSheet(PlanFormSheet, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/app/command-centre" }));
+
+// Held back until it is first opened. The composer and the plans page keep it
+// mounted closed, where it still read five saved drafts and built the
+// subscription contract while that page was opening, and ran on every render.
+const PlanFormSheetWhenOpened: React.FC<PlanFormSheetProps> = (props) =>
+  useOpenedOnce(props.visible) ? <GatedPlanFormSheet {...props} /> : null;
+
+export default PlanFormSheetWhenOpened;

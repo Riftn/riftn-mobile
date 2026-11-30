@@ -36,7 +36,11 @@ function normalizePhrase(phrase: string): string {
 
 export function isValidMnemonic(phrase: string): boolean {
   try {
-    ethers.Wallet.fromMnemonic(normalizePhrase(phrase));
+    // The wordlist + checksum + length checks HDNode.fromMnemonic makes before
+    // it derives anything. The derivation itself cannot fail, and it is the
+    // slow part (PBKDF2 in plain JS, twice per Wallet.fromMnemonic), so a
+    // yes/no answer skips it.
+    ethers.utils.entropyToMnemonic(ethers.utils.mnemonicToEntropy(normalizePhrase(phrase)));
     return true;
   } catch {
     return false;
@@ -63,18 +67,23 @@ export function deriveFromSecret(rawSecret: string): DerivedWallet {
   }
 
   const mnemonic = normalizePhrase(trimmed);
-  if (!isValidMnemonic(mnemonic)) {
+  // One seed derivation per call. Validating first and then going through
+  // Wallet.fromMnemonic ran the plain-JS PBKDF2 four times for the same
+  // answer (the Wallet constructor re-derives to check itself), which is
+  // seconds of frozen UI on a phone at unlock, sign-up and import.
+  let node: ethers.utils.HDNode;
+  try {
+    node = ethers.utils.HDNode.fromMnemonic(mnemonic).derivePath(ETH_PATH);
+  } catch {
     throw new Error(_translateCopy("copy.7be954e729be", { defaultValue: "Invalid recovery phrase" }));
   }
-  const wallet = ethers.Wallet.fromMnemonic(mnemonic, ETH_PATH);
-  return { secret: mnemonic, ethAddress: wallet.address, ethPrivateKey: wallet.privateKey };
+  return { secret: mnemonic, ethAddress: node.address, ethPrivateKey: node.privateKey };
 }
 
 /**
  * What the one Import field holds: a raw private key, a 12/24-word recovery
  * phrase, or neither. The phrase check is ethers' wordlist + checksum test,
- * which is cheap enough for every keystroke — isValidMnemonic derives a
- * whole wallet to answer the same question.
+ * which is cheap enough for every keystroke.
  */
 export function importSecretKind(input: string): "key" | "phrase" | null {
   const value = (input ?? "").trim();
@@ -97,8 +106,13 @@ export function privateKeyFromImportSecret(input: string): string {
     const key = input.trim();
     return key.startsWith("0x") ? key : `0x${key}`;
   }
-  if (kind === "phrase" && isValidMnemonic(input)) {
-    return deriveFromSecret(input).ethPrivateKey;
+  if (kind === "phrase") {
+    try {
+      // deriveFromSecret validates as it derives; no separate check first.
+      return deriveFromSecret(input).ethPrivateKey;
+    } catch {
+      // Falls through to the one error this function reports.
+    }
   }
   throw new Error(_translateCopy("copy.9a9a17963756", { defaultValue: "Invalid recovery phrase or private key" }));
 }

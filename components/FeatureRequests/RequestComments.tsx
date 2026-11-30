@@ -75,6 +75,12 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   const { showUserProfile } = useUserProfileSheet();
   const { data, isLoading, isError, isFetching, refetch } = useFeatureRequestThread(featureId, isPrivate);
   const { submit, edit, remove, react } = useFeatureThreadActions(featureId, { title: featureTitle, authorAddress });
+  // `react` and the mutation objects are new on every render. Handlers built
+  // on them changed with every typed letter, so every comment row (memoised)
+  // re-rendered per keystroke; these keep the handlers stable.
+  const reactRef = useRef(react);
+  reactRef.current = react;
+  const removeMutate = remove.mutate;
 
   const [text, setText] = useSurfaceDraft(`request-comments:${featureId}:text`, "");
   // The board is read in English, so Translate turns the reply into English
@@ -149,8 +155,8 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     const current = [...(data?.threads ?? [])]
       .flatMap((thread) => [thread.comment, ...thread.replies])
       .find((comment) => comment.id === commentId)?.myReaction ?? null;
-    await react(row, reaction, current);
-  }, [isAuthed, navigation, rows, data, react]);
+    await reactRef.current(row, reaction, current);
+  }, [isAuthed, navigation, rows, data]);
 
   const handleStartEdit = useCallback((comment: Comment) => {
     setEditing(comment);
@@ -165,9 +171,30 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     if (!row) return;
     Alert.alert(t("features.deleteCommentTitle"), t("features.deleteCommentDescription"), [
       { text: t("common.cancel", "Cancel"), style: "cancel" },
-      { text: t("common.delete", "Delete"), style: "destructive", onPress: () => remove.mutate(row) },
+      { text: t("common.delete", "Delete"), style: "destructive", onPress: () => removeMutate(row) },
     ]);
-  }, [rowFor, remove, t]);
+  }, [rowFor, removeMutate, t]);
+
+  const handleLongPress = useCallback(
+    (target: Comment, layout: CommentLayout, extra: CommentHoldExtra) => setContext({ comment: target, layout, extra }),
+    [],
+  );
+  // One toggle per thread, kept for the life of the list.
+  const toggleFor = useMemo(() => {
+    const made = new Map<number, () => void>();
+    return (root: number) => {
+      let toggle = made.get(root);
+      if (!toggle) {
+        toggle = () => setExpanded((prev) => {
+          const next = new Set(prev);
+          if (next.has(root)) next.delete(root); else next.add(root);
+          return next;
+        });
+        made.set(root, toggle);
+      }
+      return toggle;
+    };
+  }, []);
 
   const handleUserPress = useCallback((userId: string) => showUserProfile?.(userId), [showUserProfile]);
 
@@ -251,18 +278,11 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         onEdit={handleStartEdit}
         onDelete={handleDelete}
         onReport={isAuthed ? handleReport : undefined}
-        onLongPress={(target, layout, extra) => setContext({ comment: target, layout, extra })}
+        onLongPress={handleLongPress}
         tokenId={`request:${featureId}`}
         contentType="feed"
         repliesExpanded={opts.toggleRoot != null && expanded.has(opts.toggleRoot)}
-        onToggleReplies={opts.toggleRoot != null ? () => {
-          const root = opts.toggleRoot!;
-          setExpanded((prev) => {
-            const next = new Set(prev);
-            if (next.has(root)) next.delete(root); else next.add(root);
-            return next;
-          });
-        } : undefined}
+        onToggleReplies={opts.toggleRoot != null ? toggleFor(opts.toggleRoot) : undefined}
         hiddenReplyCount={opts.hidden ?? 0}
       />
     </FocusAnchor>
