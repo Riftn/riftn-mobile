@@ -9,7 +9,6 @@
  */
 import {
   Skia,
-  ImageFormat,
   PaintStyle,
   StrokeCap,
   StrokeJoin,
@@ -23,7 +22,6 @@ import {
   type SkImage,
 } from "@shopify/react-native-skia";
 import { Platform } from "react-native";
-import * as FileSystem from "expo-file-system/legacy";
 import { filterColorMatrix, hasFilterApplied, type FilterSettings } from "../../libs/imageFilters";
 
 export interface Point {
@@ -265,32 +263,3 @@ export function downscale(image: SkImage, maxSide: number): SkImage {
   return surface.makeImageSnapshot().makeNonTextureImage();
 }
 
-/**
- * Render the edit at the image's full size and write it to a new file.
- * PNG and WebP sources come back PNG so transparency survives; everything
- * else is JPEG, as on the web.
- */
-export async function bakeEdit(
-  uri: string,
-  ops: EditOps,
-  sourceMime?: string | null,
-): Promise<{ uri: string; width: number; height: number; mimeType: string; fileName: string }> {
-  const image = await loadImage(uri);
-  if (!image) throw new Error("could not decode image");
-  const w = image.width();
-  const h = image.height();
-  const surface = Skia.Surface.Make(w, h) ?? Skia.Surface.MakeOffscreen(w, h);
-  if (!surface) throw new Error("could not allocate surface");
-  paintEdit(surface.getCanvas(), image, w, h, ops);
-  surface.flush();
-  const snapshot = surface.makeImageSnapshot().makeNonTextureImage();
-
-  const lossless = sourceMime === "image/png" || sourceMime === "image/webp";
-  const b64 = snapshot.encodeToBase64(lossless ? ImageFormat.PNG : ImageFormat.JPEG, 92);
-  if (!b64) throw new Error("encode failed");
-  const ext = lossless ? "png" : "jpg";
-  const fileName = `edit-${Date.now()}.${ext}`;
-  const out = `${FileSystem.cacheDirectory}${fileName}`;
-  await FileSystem.writeAsStringAsync(out, b64, { encoding: FileSystem.EncodingType.Base64 });
-  return { uri: out, width: w, height: h, mimeType: lossless ? "image/png" : "image/jpeg", fileName };
-}

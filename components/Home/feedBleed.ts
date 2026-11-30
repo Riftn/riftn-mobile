@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext } from "react";
 import type { IconName } from "../ui/Icon";
 
 /** One control a player hands up to the card's tools menu. */
@@ -39,15 +39,3 @@ export const FeedBleedContext = createContext<FeedBleed | null>(null);
 
 export const useFeedBleed = () => useContext(FeedBleedContext);
 
-/** Hands `tools` to the card's tools menu while mounted; a no-op elsewhere. */
-export function useMediaTools(tools: MediaTool[] | null) {
-  const setTools = useFeedBleed()?.setTools;
-  useEffect(() => {
-    if (!setTools) return;
-    setTools(tools);
-  }, [setTools, tools]);
-  useEffect(() => {
-    if (!setTools) return;
-    return () => setTools(null);
-  }, [setTools]);
-}

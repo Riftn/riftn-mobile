@@ -54,10 +54,3 @@ export const AI_ASSISTANT_STYLE_OPTIONS = [
 export type AIStyleId = (typeof AI_STYLE_OPTIONS)[number]['id'];
 export type AIAssistantStyleId = (typeof AI_ASSISTANT_STYLE_OPTIONS)[number]['id'];
 
-/** Emoji picker categories — same four groups, same order, as web's EmojiGifPicker. */
-export const EMOJI_CATEGORIES: Record<string, string[]> = {
-  Smileys: ['😀', '😃', '😄', '😁', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😍', '🥰', '😘', '😋', '😛', '🤪', '😎', '🤩', '🥳'],
-  Gestures: ['👍', '👎', '👌', '✌️', '🤞', '🤟', '🤘', '👏', '🙌', '👐', '🤲', '🙏', '💪', '🦾', '🖐️', '✋', '👋', '🤚', '🖖', '👊'],
-  Hearts: ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔', '❤️‍🔥', '❤️‍🩹', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟'],
-  Objects: ['🔥', '⭐', '✨', '💫', '🌟', '💥', '💯', '🎉', '🎊', '🎁', '🏆', '🥇', '🎮', '🎯', '🎨', '🎬', '📸', '💰', '💎', '🚀'],
-};

@@ -11,7 +11,6 @@ import { applyTimelineOp, sliceTimelineClip } from "./timelineAgent";
 
 /** Shortest a clip can be trimmed to, in seconds (web MIN_CLIP is 0.05; a finger needs more). */
 export const MIN_CLIP = 0.2;
-export const DEFAULT_TRANSITION_DURATION = 0.5;
 export const MAX_TRANSITION_DURATION = 3;
 export const MIN_TRANSITION_DURATION = 0.1;
 export const TRANSITION_KINDS: TransitionKind[] = ["fade", "slide-left", "slide-right", "wipe-left", "wipe-right", "zoom-in", "zoom-out", "fly-up", "fly-down"];

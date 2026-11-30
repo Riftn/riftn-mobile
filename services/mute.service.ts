@@ -65,10 +65,6 @@ export const muteUser = (address: string): Promise<MuteUserResponse> =>
 export const unmuteUser = (address: string): Promise<UnmuteUserResponse> =>
   apiClient.delete<UnmuteUserResponse>(`/mute/${encodeURIComponent(address)}`);
 
-/** Paginated list of accounts you have muted. */
-export const getMuteList = (page = 1, limit = 20): Promise<MuteListResponse> =>
-  apiClient.get<MuteListResponse>(`/mute?page=${page}&limit=${limit}`);
-
 /** Whether you have muted this account. */
 export const getMuteStatus = (address: string): Promise<MuteStatus> =>
   apiClient.get<MuteStatus>(`/mute/status/${encodeURIComponent(address)}`);

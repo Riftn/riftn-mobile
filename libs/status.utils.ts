@@ -13,12 +13,3 @@ export const statusOptions: { id: string; label: string; icon: IonIconName; colo
   { id: 'locked', label: 'Locked', icon: 'lock-closed-outline', color: '#D4D4D8' },
 ];
 
-export const getSelectedStatusLabel = (selectedStatus: string): string => {
-  const status = statusOptions.find(option => option.id === selectedStatus);
-  return status ? status.label : 'Trending';
-};
-
-export const getSelectedStatusIcon = (selectedStatus: string): keyof typeof Ionicons.glyphMap => {
-  const status = statusOptions.find(option => option.id === selectedStatus);
-  return status ? (status.icon as keyof typeof Ionicons.glyphMap) : 'trending-up-outline';
-};

@@ -455,44 +455,6 @@ export function useMyOrders(type: "buyer" | "seller") {
   });
 }
 
-export function useCreateOrder() {
-  const { t: _copy } = _useCopy();
-  const wallet = useWallet();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (params: {
-      listing_id: string;
-      seller_address: string;
-      amount: number;
-      tx_hash: string;
-      shipping_address?: string;
-      notes?: string;
-    }) => {
-      if (!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
-      const addr = wallet.toLowerCase();
-      const { data, error } = await withWalletHeader(
-        supabase
-          .from("store_orders")
-          .insert({ ...params, buyer_address: addr })
-          .select()
-          .single(),
-        addr,
-      );
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["store-orders"] });
-      qc.invalidateQueries({ queryKey: ["store-listings-browse"] });
-      toastSuccess(_copy("copy.655743463642", { defaultValue: "Order placed successfully!" }));
-    },
-    onError: (e: any) => {
-      log.error("Create order failed:", e);
-      toastError(e, _copy("copy.27bc6d558ce4", { defaultValue: "Failed to record order" }));
-    },
-  });
-}
-
 // ── Reviews ─────────────────────────────────────────────────────────────────
 
 export function useListingReviews(listingId: string | undefined) {

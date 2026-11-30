@@ -136,20 +136,6 @@ export async function getEventRsvps(eventId: string): Promise<EventRsvp[]> {
   return (data ?? []) as EventRsvp[];
 }
 
-/** Private events: ask the creator for a place, or withdraw the request. */
-export async function requestEventAccess(eventId: string, walletAddress: string): Promise<void> {
-  const { error } = await withWalletHeader(
-    supabase
-      .from("community_event_rsvps")
-      .upsert(
-        { event_id: eventId, wallet_address: walletAddress.toLowerCase(), status: "pending" },
-        { onConflict: "event_id,wallet_address" },
-      ),
-    walletAddress,
-  );
-  if (error) throw error;
-}
-
 /** Creator approves or denies a pending request (RLS checks the wallet header). */
 export async function manageRsvp(rsvpId: string, status: "approved" | "denied", walletAddress: string): Promise<void> {
   const { error } = await withWalletHeader(

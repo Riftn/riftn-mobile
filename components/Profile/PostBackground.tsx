@@ -1041,7 +1041,3 @@ export const PostBgLayer = memo(function PostBgLayer({ bg, active = true, seed }
   );
 });
 
-/** Ink and sub colours for text on a backdrop. */
-export function usePostBgInk(bg: PostBg | null) {
-  return useMemo(() => (bg ? POST_BG_INK[bg.tone] : null), [bg]);
-}

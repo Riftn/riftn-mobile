@@ -73,8 +73,6 @@ export const STAGE_COVER_BACKGROUNDS = [
   'bg-16', 'bg-20', 'bg-23', 'bg-26', 'bg-37', 'bg-42',
 ] as const;
 
-export const STAGE_COVER_W = 1600;
-export const STAGE_COVER_H = 900;
 
 /** FNV-1a, 32 bit. */
 function hash(text: string): number {

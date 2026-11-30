@@ -34,15 +34,3 @@ export function getAiScrapingPreference(
   return customs?.[AI_SCRAPING_CUSTOMS_KEY] === 'deny' ? 'deny' : 'allow';
 }
 
-/**
- * Read-merge-resend helper: apply a new preference onto an existing
- * `customs` blob without disturbing any other key it holds. Callers must
- * send the full returned object back on `/update_profile` — the API does
- * not merge.
- */
-export function mergeAiScrapingPreference(
-  customs: Record<string, string> | undefined | null,
-  preference: AiScrapingPreference,
-): Record<string, string> {
-  return { ...(customs ?? {}), [AI_SCRAPING_CUSTOMS_KEY]: preference };
-}

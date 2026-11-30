@@ -90,11 +90,6 @@ function writeMode(key: string, mode?: ProfileViewMode) {
   notify();
 }
 
-/** An explicit change to the owner's layout in Settings supersedes the toolbar choice. */
-export function clearProfileViewFlip(profileKey: string | null | undefined): void {
-  if (profileKey) writeMode(preferenceKey(profileKey, profileKey));
-}
-
 export interface ProfileViewModeState {
   mode: ProfileViewMode;
   setMode: (mode: ProfileViewMode) => void;

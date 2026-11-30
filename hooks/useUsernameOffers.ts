@@ -67,16 +67,6 @@ export function useMyUsernameOffers(enabled: boolean) {
   });
 }
 
-/** Live bids for one handle — what it would take to outbid the room. */
-export function useOffersForUsername(username: string | null | undefined) {
-  return useQuery({
-    queryKey: ['username-offers-for', username || ''],
-    queryFn: () => usernameOffersService.forUsername(username as string),
-    enabled: !!username,
-    staleTime: 30 * 1000,
-  });
-}
-
 export function useCreateUsernameOffer() {
   const { t: _copy } = _useCopy();
   const qc = useQueryClient();

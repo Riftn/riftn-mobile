@@ -53,11 +53,6 @@ export async function markPostDeleted(tokenId: string | number): Promise<void> {
   await persist(ids);
 }
 
-export async function isPostDeleted(tokenId: string | number): Promise<boolean> {
-  const ids = await load();
-  return ids.has(String(tokenId));
-}
-
 export function isPostDeletedSync(tokenId: string | number): boolean {
   return cache !== null && cache.has(String(tokenId));
 }

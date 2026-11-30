@@ -118,11 +118,6 @@ export function isPositiveReaction(reaction: PostReaction): boolean {
   return META[reaction].positive;
 }
 
-/** The reaction a legacy boolean vote means. */
-export function voteToReaction(vote: boolean): PostReaction {
-  return vote ? DEFAULT_POSITIVE_REACTION : DEFAULT_NEGATIVE_REACTION;
-}
-
 const REACTION_SET = new Set<string>(POST_REACTIONS);
 
 /** Coerce an untrusted API value to a reaction, or null. */
@@ -255,20 +250,6 @@ export function reactionForTap(
   if (!positive) return DEFAULT_NEGATIVE_REACTION;
   if (held) return held;
   return resolveLeadReaction(counts, held) ?? DEFAULT_POSITIVE_REACTION;
-}
-
-/** The top few reactions, most-used first, for the stacked card summary. */
-export function topReactions(
-  counts: ReactionCounts | null | undefined,
-  limit = 3,
-): PostReaction[] {
-  if (!counts) return [];
-  return POST_REACTIONS
-    .map((key, index) => ({ key, value: counts[key] ?? 0, index }))
-    .filter((entry) => entry.value > 0)
-    .sort((a, b) => (b.value - a.value) || (a.index - b.index))
-    .slice(0, limit)
-    .map((entry) => entry.key);
 }
 
 /**

@@ -116,12 +116,6 @@ async function readPool(m: EvmMarket): Promise<PoolState> {
   return { sqrtPriceX96: BigInt(slot0[0].toString()), tick: Number(slot0[1]), liquidity: BigInt(liquidity.toString()) };
 }
 
-/** The v4 pool's own price, or null before its first order. */
-export async function evmPoolPrice(m: EvmMarket): Promise<number | null> {
-  const state = await readPool(m);
-  return state.sqrtPriceX96 === 0n ? null : usdAtTick(m, state.tick);
-}
-
 export interface EvmOrderInput { walletAddress: string; side: 'buy' | 'sell'; amount: string; minPrice: string; maxPrice: string }
 export interface EvmOrderQuote { amountIn: bigint; willCreatePool: boolean; calldata: string; value: string; tickLower: number; tickUpper: number }
 

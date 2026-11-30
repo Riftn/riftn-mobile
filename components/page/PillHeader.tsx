@@ -1,5 +1,5 @@
 import React, { createContext, useEffect, useRef, useState } from "react";
-import { I18nManager, StyleSheet, Text, TouchableOpacity, View, type TextInput } from "react-native";
+import { I18nManager, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
@@ -36,22 +36,6 @@ const DRAWER_SPRING = { stiffness: 420, damping: 36, mass: 0.8 } as const;
 
 /** True while a page's search drawer is out, so a field inside can take focus. */
 export const PillDrawerContext = createContext(false);
-
-/** Focuses the field when the pill's search drawer comes out. */
-export function useFocusOnPillDrawer(ref: React.RefObject<TextInput | null>) {
-  const open = React.useContext(PillDrawerContext);
-  useEffect(() => {
-    if (!open) return;
-    const id = setTimeout(() => ref.current?.focus(), 120);
-    return () => clearTimeout(id);
-  }, [open, ref]);
-}
-
-/** Drop inside a drawer's children to focus its search field on opening. */
-export function PillDrawerAutoFocus({ inputRef }: { inputRef: React.RefObject<TextInput | null> }) {
-  useFocusOnPillDrawer(inputRef);
-  return null;
-}
 
 /** Actions sit in the pill as plain icons, like the home pill's buttons. */
 const PILL_ACTION = {

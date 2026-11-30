@@ -140,13 +140,6 @@ export function useCommunityHolders(communityId: string | undefined, enabled = t
   });
 }
 
-/** 1-based rank among verified holders, or null when unranked. */
-export function holderRank(holders: CommunityHolder[] | undefined, wallet: string | null | undefined): number | null {
-  if (!holders || !wallet) return null;
-  const i = holders.findIndex(h => h.wallet_address === wallet.toLowerCase());
-  return i >= 0 ? i + 1 : null;
-}
-
 
 /** symbol() and decimals() straight from the chain, for the owner's form. */
 export async function readTokenMeta(chainId: number, token: string): Promise<{ symbol: string | null; decimals: number | null }> {

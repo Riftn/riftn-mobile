@@ -116,30 +116,6 @@ export type ExtraStyle = (typeof EXTRA_STYLES)[number]['value'];
 const EXTRA_SET = new Set<string>(EXTRA_STYLES.map((s) => s.value));
 export const isExtraStyle = (s: string): s is ExtraStyle => EXTRA_SET.has(s);
 
-/**
- * The style an untouched audio post plays on each theme. Minimal keeps the
- * chrome waveform; System gets Glint Trail; every other theme gets its own.
- * Anything not listed (or a theme added later) falls back to the chrome.
- */
-const THEME_DEFAULT: Record<string, string> = {
-  minimal: 'static',
-  system: 'glint',
-  light: 'paper',
-  cosmic: 'warp',
-  hazy: 'haze',
-  swarms: 'swarm',
-  lavalamp: 'lava',
-  winter: 'snow',
-  christmas: 'snow',
-  war: 'hud',
-  osaka: 'neoncity',
-  island: 'ocean',
-  hacker: 'coderain',
-  horror: 'glitch',
-  jungle: 'fireflies',
-};
-export const defaultStyleForTheme = (theme: string): string => THEME_DEFAULT[theme] ?? 'static';
-
 /** Theme accent as rgb, used for highlights when the hue slider is at 0. */
 const THEME_ACCENT: Record<string, [number, number, number]> = {
   war: [79, 227, 224],

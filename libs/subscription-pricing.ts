@@ -44,11 +44,6 @@ export function dhbForUsd(usd: number, dhbUsd: number): number | null {
   return usd / dhbUsd;
 }
 
-export function formatDhbEstimate(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return _translateCopy("copy.13af6da03670", { defaultValue: "Live token price unavailable" });
-  return `≈ ${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${tokenLabel()}`;
-}
-
 export function formatDhbPayment(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return _translateCopy("copy.404b95ecc333", { defaultValue: "Token amount unavailable" });
   return `${value.toLocaleString(undefined, { maximumFractionDigits: 3 })} ${tokenLabel()}`;

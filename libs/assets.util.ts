@@ -2,16 +2,6 @@ import * as ImagePicker from "expo-image-picker";
 import ImageCropPicker from "react-native-image-crop-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 
-/**
- * @deprecated Use `runWithPermissions(["photos"], action)` from permissions.util instead.
- * Kept for backward compat — delegates to the centralized permission gate.
- */
-export const requestMediaLibraryPermission = async (): Promise<boolean> => {
-  const { ensureMediaLibraryPermission } = require("./permissions.util");
-  const result = await ensureMediaLibraryPermission();
-  return result.granted;
-};
-
 export type CropOptions = {
   width?: number; // omit for free crop
   height?: number; // omit for free crop

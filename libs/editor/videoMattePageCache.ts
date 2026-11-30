@@ -1,5 +1,4 @@
 import { videoMatteFrame } from "./videoMatte";
-import type { Clip } from "./types";
 export interface VideoMatteDecodedImage { naturalWidth: number; naturalHeight: number }
 export type VideoMatteFrame = NonNullable<ReturnType<typeof videoMatteFrame>>;
 /** Only selected pages stay decoded, with one page load in flight across rapid seeks. */
@@ -58,16 +57,6 @@ export function createVideoMattePageCache<T extends VideoMatteDecodedImage>(imag
     },
     dispose: function() { disposed = true; generation++; desired.clear(); evict(); },
   };
-}
-
-export function videoMatteFramesForOps(ops: { clip: Clip; localTimeOverride?: number }[], time: number): VideoMatteFrame[] {
-  const frames: VideoMatteFrame[] = [];
-  for (const op of ops) if (op.clip.kind === "video" && op.clip.videoMatte) {
-    const frame = videoMatteFrame(op.clip, op.localTimeOverride ?? op.clip.trimIn + (time - op.clip.start) * (op.clip.speed ?? 1));
-    if (!frame) throw new Error("Background-removal frames are missing for this range");
-    frames.push(frame);
-  }
-  return frames;
 }
 
 export const VIDEO_MATTE_PAGE_CACHE_RUNTIME = String.raw`

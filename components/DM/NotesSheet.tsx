@@ -20,8 +20,6 @@ import SmartImage from "../common/SmartImage";
 import GifPicker from "./GifPicker";
 import SoundPickerSheet from "../Post/SoundPickerSheet";
 import { useAppTheme } from "../../context/ThemeContext";
-import { supabase } from "../../services/supabase";
-import { withWalletHeader } from "../../libs/supabase-wallet-client";
 import { getAvatarUrl } from "../../libs/misc";
 import { playableSoundUrl, soundWindow } from "../../libs/soundWindow";
 import { toastError, toastSuccess } from "../../libs/toast";
@@ -712,28 +710,6 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
   );
 }
 
-/**
- * The strip at the top of Messages. It shows only for people who use Notes:
- * your own note, or notes from people you follow. Nobody else sees anything,
- * and Notes still open from the + for them.
- */
-export function NotesStrip({ onOpen }: { onOpen: (entry: NoteEntry | null) => void }) {
-  const { t } = useTranslation();
-  const data = useVisibleNotes();
-  const mine = data?.mine ?? null;
-  const notes = data?.notes ?? [];
-  if (!mine && notes.length === 0) return null;
-  const placeholder = t("notes.add", { defaultValue: "Note" });
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 12, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
-      {mine && <NoteTile own author={mine.author} note={mine.note} label={t("notes.yourNote", { defaultValue: "Your note" })} placeholder={placeholder} onPress={() => onOpen(null)} />}
-      {notes.map((entry) => (
-        <NoteTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} placeholder={placeholder} onPress={() => onOpen(entry)} />
-      ))}
-    </ScrollView>
-  );
-}
-
 // ── Status row ───────────────────────────────────────────────────────────
 // Statuses (notes) from people you follow sit in one row at the top of Chat,
 // under the tabs and above the chat cards: a thought cloud over each
@@ -833,43 +809,6 @@ export function StatusRow({ me, onOpen }: { me: StoryAuthor | null; onOpen: (ent
 // group ride in that group's card (and atop the open group chat). There is no
 // separate strip, so the cards stay one clean stack. Same as web's NotesRow.
 
-const lower = (a?: string | null) => (a || "").toLowerCase();
-
-/** Notes by author wallet (lower case). */
-export function useNotesByAuthor(enabled = true): Map<string, NoteEntry> {
-  const data = useVisibleNotes(enabled);
-  return React.useMemo(() => new Map((data?.notes ?? []).map((e) => [lower(e.author.address), e])), [data]);
-}
-
-/** Notes of people you follow who are in each of these groups. */
-export function useGroupNotes(groupIds: string[], me: string | null): Record<string, NoteEntry[]> {
-  const byAuthor = useNotesByAuthor(!!me);
-  const ids = React.useMemo(() => groupIds.slice().sort(), [groupIds.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
-  const wallets = React.useMemo(() => [...new Set([...byAuthor.values()].flatMap((e) => [e.author.address, lower(e.author.address)]))], [byAuthor]);
-  const { data } = useQuery({
-    queryKey: ["dm-group-notes", ids.join(","), wallets.join(",")],
-    enabled: !!me && ids.length > 0 && wallets.length > 0,
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { data: rows } = await withWalletHeader(
-        supabase.from("community_members").select("community_id, wallet_address").in("community_id", ids).in("wallet_address", wallets).eq("status", "active"),
-        me,
-      );
-      return (rows ?? []) as { community_id: string; wallet_address: string }[];
-    },
-  });
-  return React.useMemo(() => {
-    const out: Record<string, NoteEntry[]> = {};
-    for (const row of data ?? []) {
-      const entry = byAuthor.get(lower(row.wallet_address));
-      if (!entry) continue;
-      const list = (out[row.community_id] ||= []);
-      if (!list.includes(entry)) list.push(entry);
-    }
-    return out;
-  }, [data, byAuthor]);
-}
-
 const noteLine = (n: Note) => n.text || n.song?.title || n.location || (n.gifUrl ? "GIF" : "");
 
 /** The note as a small tag at the start of a chat's preview line. */
@@ -947,24 +886,6 @@ export function GroupCardNotes({ notes, onOpen }: { notes: NoteEntry[]; onOpen: 
           ))}
         </View>
       )}
-    </View>
-  );
-}
-
-/** Notes from the group's members, in a row across the top of the open group chat. */
-export function GroupChatNotesRow({ groupId, me, onOpen }: { groupId: string; me: string | null; onOpen: (entry: NoteEntry) => void }) {
-  const { t } = useTranslation();
-  const c = useNoteInk();
-  const notes = useGroupNotes(groupId ? [groupId] : [], me)[groupId] ?? [];
-  if (!notes.length) return null;
-  const placeholder = t("notes.add", { defaultValue: "Note" });
-  return (
-    <View testID="group-chat-notes" style={{ borderBottomWidth: 1, borderBottomColor: c.hairline }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 4, paddingHorizontal: 12, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
-        {notes.map((e) => (
-          <NoteTile key={e.note.id} author={e.author} note={e.note} label={nameOf(e.author)} placeholder={placeholder} onPress={() => onOpen(e)} />
-        ))}
-      </ScrollView>
     </View>
   );
 }

@@ -1,6 +1,5 @@
 import { translateCopy as _translateCopy } from '../../i18n/copy';
 import env from "../../config/env";
-import type { MediaProvenance } from "./storage";
 
 export type FreeAssetKind = "photo" | "video" | "animation" | "graphic" | "gif" | "audio";
 export type FreeAssetOrientation = "all" | "landscape" | "portrait" | "square";
@@ -285,15 +284,3 @@ export async function searchFreeAssets(options: SearchFreeAssetsOptions): Promis
   return searchDirect(options);
 }
 
-export function provenanceForAsset(asset: FreeAsset): MediaProvenance {
-  return {
-    source: asset.source,
-    sourceUrl: asset.landingUrl,
-    creator: asset.creator,
-    creatorUrl: asset.creatorUrl,
-    license: asset.license,
-    licenseUrl: asset.licenseUrl,
-    attributionRequired: asset.attributionRequired,
-    attributionText: asset.attributionText,
-  };
-}

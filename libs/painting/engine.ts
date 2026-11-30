@@ -28,10 +28,8 @@ export type PaintTool =
   | 'watercolor'
   | 'charcoal';
 
-export const BASIC_TOOLS: PaintTool[] = ['pencil', 'brush', 'eraser', 'fill', 'line', 'rect', 'ellipse'];
 export const ART_TOOLS: PaintTool[] = ['oil', 'pastel', 'watercolor', 'charcoal'];
 
-export const isFreehand = (tool: PaintTool) => tool !== 'fill' && !isShape(tool);
 export const isShape = (tool: PaintTool) => tool === 'line' || tool === 'rect' || tool === 'ellipse';
 
 /** Paint's own 20 colours, dark row then light row. */

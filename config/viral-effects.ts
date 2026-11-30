@@ -1184,5 +1184,4 @@ const APP_STORE_HIDDEN_EFFECTS = new Set([
 export const VIRAL_EFFECTS: ViralEffect[] = IS_APP_STORE_BUILD
     ? ALL_VIRAL_EFFECTS.filter(effect => !APP_STORE_HIDDEN_EFFECTS.has(effect.id))
     : ALL_VIRAL_EFFECTS;
-export const VIRAL_FEATURED_IDS = ['earth-zoom', 'fin-tastic-mermaid', 'eye-zoom-challenge', 'apex-dance', 'omnihero-forge', 'ghostface-terror', 'mini-me-makeover', 'holy-wings'];
 export const viralEffect = (id?: string | null) => VIRAL_EFFECTS.find(effect => effect.id === id);

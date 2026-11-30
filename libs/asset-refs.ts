@@ -170,11 +170,6 @@ export function findAssetRefs(text?: string | null): AssetRef[] {
   return found.sort((a, b) => a.at - b.at).map(({ at: _at, ...ref }) => ref);
 }
 
-/** The first market reference in a block of text, if any. */
-export function findAssetRef(text?: string | null): AssetRef | null {
-  return findAssetRefs(text)[0] ?? null;
-}
-
 /**
  * Remove the refs a surface carded from the display text — only the ones that
  * asked to be stripped.
@@ -229,28 +224,6 @@ export const DEX_TO_GECKO_NETWORK: Record<string, string> = {
   starknet: 'starknet',
   worldchain: 'world-chain',
 };
-
-/** Explorer for the "view contract" link on a card. */
-export function explorerUrlFor(chainId: string, address: string): string | null {
-  const bases: Record<string, string> = {
-    ethereum: 'https://etherscan.io/token/',
-    base: 'https://basescan.org/token/',
-    bsc: 'https://bscscan.com/token/',
-    polygon: 'https://polygonscan.com/token/',
-    arbitrum: 'https://arbiscan.io/token/',
-    optimism: 'https://optimistic.etherscan.io/token/',
-    avalanche: 'https://snowtrace.io/token/',
-    solana: 'https://solscan.io/token/',
-    blast: 'https://blastscan.io/token/',
-    linea: 'https://lineascan.build/token/',
-    scroll: 'https://scrollscan.com/token/',
-    sui: 'https://suivision.xyz/coin/',
-    ton: 'https://tonviewer.com/',
-    tron: 'https://tronscan.org/#/token20/',
-  };
-  const base = bases[chainId.toLowerCase()];
-  return base ? `${base}${address}` : null;
-}
 
 // ── Ranking ─────────────────────────────────────────────────────────────────
 

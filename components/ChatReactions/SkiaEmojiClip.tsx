@@ -40,11 +40,6 @@ function loadFile(uri: string): Promise<SkData | null> {
   return p;
 }
 
-/** Fetch a file ahead of its first play (no drawing). */
-export function warmSkiaEmojiClip(uri: string): void {
-  void loadFile(uri);
-}
-
 /** One clear pixel, drawn the way an emoji frame is, so the first real one finds everything built. */
 function clearPixel(): SkImage | null {
   try {

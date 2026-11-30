@@ -17,8 +17,6 @@ const TAB_BY_KEY: Record<string, FeedSearchTab> = {
   'feed-audio': 'music',
 };
 
-export const FEED_SEARCH_KEYS = ['all', 'short', 'feed-images', 'video', 'feed-audio'] as const;
-
 export function feedSearchTabFor(key: string | undefined | null): FeedSearchTab | null {
   return (key && TAB_BY_KEY[key]) || null;
 }

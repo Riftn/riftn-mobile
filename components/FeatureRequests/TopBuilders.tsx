@@ -297,13 +297,6 @@ export function TopBuildersPin({ bottom }: { bottom: number }) {
   );
 }
 
-export function usePinVisible() {
-  const [period] = React.useContext(PeriodContext);
-  const { builders, isLoading } = useTopBuilders(period);
-  const me = useMyWallet();
-  return !isLoading && builders.length > 0 && !!pinFor(builders, me);
-}
-
 const styles = StyleSheet.create({
   moreRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 6 },
   moreBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)" },

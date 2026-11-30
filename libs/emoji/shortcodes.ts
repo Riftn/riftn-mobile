@@ -7,10 +7,6 @@
 
 let map: Record<string, string> | null = null;
 
-export function getLoadedShortcodes(): Record<string, string> | null {
-  return map;
-}
-
 export function getShortcodes(): Record<string, string> {
   if (!map) map = require("./data/shortcodes.json") as Record<string, string>;
   return map;

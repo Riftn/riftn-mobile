@@ -8,7 +8,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { t } from "i18next";
-import { getPinCount, getPinnedPosts, getPinnedTokenIds, getPinners, togglePin } from "../services/pin.service";
+import { getPinnedPosts, getPinnedTokenIds, togglePin } from "../services/pin.service";
 import { useUser } from "../context/AuthContext";
 import { toastError, toastSuccess } from "../libs/toast";
 
@@ -121,22 +121,3 @@ export function useTogglePin() {
   });
 }
 
-/** How many accounts have pinned this post. */
-export function usePinCount(tokenId?: number | null) {
-  return useQuery<number>({
-    queryKey: [PINNED_KEY, "count", tokenId],
-    queryFn: () => getPinCount(tokenId as number),
-    enabled: !!tokenId,
-    staleTime: 5 * 60 * 1000,
-  });
-}
-
-/** The first page of accounts that pinned this post. */
-export function usePinners(tokenId?: number | null) {
-  return useQuery({
-    queryKey: [PINNED_KEY, "users", tokenId],
-    queryFn: () => getPinners(tokenId as number),
-    enabled: !!tokenId,
-    staleTime: 2 * 60 * 1000,
-  });
-}

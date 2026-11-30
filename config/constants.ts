@@ -1,5 +1,4 @@
 import { translateCopy as _translateCopy } from '../i18n/copy';
-import env from "./env";
 import BaseIcon from "../assets/chains/base-icon.png";
 import EthIcon from "../assets/chains/ethereum-icon.png";
 import BnbIcon from "../assets/chains/bnb-icon.png";
@@ -97,29 +96,6 @@ export const streamInfoKeys = {
   addBountyChainId: "addBountyChainId",
 };
 
-export const userProfileKeys = {
-  username: "username",
-  displayName: "displayName",
-  email: "email",
-  avatarImageUrl: "avatarImageUrl",
-  coverImageUrl: "coverImageUrl",
-  aboutMe: "aboutMe",
-  facebookLink: "facebookLink",
-  twitterLink: "twitterLink",
-  discordLink: "discordLink",
-  instagramLink: "instagramLink",
-  tiktokLink: "tiktokLink",
-  youtubeLink: "youtubeLink",
-  telegramLink: "telegramLink",
-  custom1: "custom1",
-  custom2: "custom2",
-  custom3: "custom3",
-  custom4: "custom4",
-  custom5: "custom5",
-};
-
-export const defaultTokenId = 2;
-export const NetworkContextName = "NETWORK";
 const devTokens = [
   {
     value: "dhb",
@@ -368,24 +344,7 @@ export const supportedChainIds = isDevMode
   : [ChainId.BASE_MAINNET, ChainId.BSC_MAINNET, ChainId.MAINNET];
 export const defaultChainId = isDevMode ? ChainId.GORLI : ChainId.BASE_MAINNET;
 export const defaultTokenSymbol = "DHB";
-export const defaultWatchTimeForPPV = 2 * 60 * 60; // second unit
-export const devFee = 0.1;
-export const publicChatChannelId = "public_chn_prod_1";
 export const limitTip = 1_000_000_000;
-export const expireSignTime =
-  env.APP_ENV === "development" ? 60 * 60 * 2 : 60 * 60 * 24; // 2 hours
-
-export const ErrMsgEn = {
-  lockContent: {},
-  ppvContent: {},
-  bountyContent: {},
-  wallet: {
-    connect_to_stream: "Connect wallet to stream",
-    connect_to_wallet_to_deposit: "Connect wallet to deposit",
-  },
-};
-
-export const MAX_CATEGORY_COUNT = 3;
 
 export const MULTICALL2_ADDRESSES: { [chainId: number]: string } = {
   [ChainId.MAINNET]: "0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696",
@@ -417,12 +376,6 @@ export const DHB_ADDRESSESS: { [chainId: number]: string } = {
   [ChainId.BASE_MAINNET]: "0xD20ab1015f6a2De4a6FdDEbAB270113F689c2F7c",
 };
 
-export const SB_ADDRESS: { [chainId: number]: string } = {
-  [ChainId.BSC_TESTNET]: "0xEbCea2213AE6c69c74F6f648fcFF6A27842c78F1", //'0x3A76858fb35520c3CA20E826901c7cB73F715251',
-  [ChainId.BSC_MAINNET]: "0x64eD1cEf5ba5655DAe565Ee592b6eb229e8CB05C",
-  [ChainId.BASE_MAINNET]: "0x91Cb5e924285484Ec666fF969D3941414fcE15d1",
-};
-
 export const durations = [
   { get title() { return _translateCopy("copy.cd8c117e6dd5", { defaultValue: "1 month" }); }, value: 1, tier: 1 },
   { get title() { return _translateCopy("copy.bfd45132a8c6", { defaultValue: "3 months" }); }, value: 3, tier: 2 },
@@ -431,22 +384,6 @@ export const durations = [
   { get title() { return _translateCopy("copy.6f6a6d94fb43", { defaultValue: "lifetime" }); }, value: 999, tier: 5 },
 ];
 
-export const ActivityActionType = {
-  CREATE_LIVE: "CREATE_LIVE",
-  UPLOAD_FEED_SIMPLE: "upload-feed-simple",
-  UPLOAD_FEED_IMAGES: "upload-feed-images",
-  UPLOAD_VIDEO: "upload_video",
-  CREATE_PLAN: "create-plan",
-  PLAN_PUBLISHED: "plan-published",
-  PURCHASE_PLAN: "purchase-plan",
-  LIKE: "like",
-  DIS_LIKE: "dis-like",
-  FOLLOW: "follow",
-  REPLY_ON_POST: "reply-on-post",
-  COMMENT_ON_POST: "comment-on-post",
-  TIP_ON_POST: "tip-on-post",
-  TIP_ON_CHAT: "tip-on-chat",
-};
 export enum StreamStatus {
   OFFLINE = "OFFLINE",
   LIVE = "LIVE",
@@ -455,5 +392,3 @@ export enum StreamStatus {
 }
 
 export const LIVEPEER_RTMP_SERVER = "rtmp://rtmp.livepeer.com/live";
-// Placeholder WHIP endpoint for Livepeer WebRTC ingest (adjust if your API returns a specific per-stream URL)
-export const LIVEPEER_WHIP_ENDPOINT = "https://livepeer.whip.live/whip";

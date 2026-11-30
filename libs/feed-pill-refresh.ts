@@ -15,4 +15,3 @@ export function setFeedPillMounted(id: symbol, value: boolean) {
   if (was !== (pills.size > 0)) emit();
 }
 export const useFeedPillRefreshing = () => useSyncExternalStore(subscribe, () => refreshing.size > 0, () => false);
-export const useFeedPillMounted = () => useSyncExternalStore(subscribe, () => pills.size > 0, () => false);

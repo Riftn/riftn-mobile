@@ -258,19 +258,11 @@ export async function searchLiveChat(params: {
   return apiClient.get<LiveChatSearchResponse>(`/livechat/search?${qs.toString()}`);
 }
 
-export async function getLiveChatStatus(): Promise<LiveChatStatusResponse> {
-  return apiClient.get<LiveChatStatusResponse>("/livechat/status");
-}
-
 export async function getLiveChatOnlineCount(): Promise<{ count: number }> {
   return apiClient.get<{ count: number }>("/livechat/online");
 }
 
 /* ─── Mod Actions ───────────────────────────────────────────── */
-
-export async function getLiveChatUserProfile(address: string): Promise<LiveChatUser> {
-  return apiClient.get<LiveChatUser>(`/livechat/user/${address}`);
-}
 
 export async function banUser(address: string): Promise<void> {
   return apiClient.post("/livechat/mod/ban", { address });

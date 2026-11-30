@@ -15,18 +15,6 @@
  */
 import { BADGE_ORDER, badgeImage, canonicalTierName } from "./misc";
 
-/** Beat boundaries as a fraction of runtime. Identical to the web app's. */
-export const BEATS = {
-  lift: [0, 0.13],
-  charge: [0.13, 0.25],
-  shatter: [0.25, 0.37],
-  converge: [0.37, 0.6],
-  form: [0.6, 0.7],
-  wave: [0.7, 0.8],
-  name: [0.8, 0.92],
-  ret: [0.92, 1],
-} as const;
-
 export interface BadgeMotion {
   rank: number;
   tier: string;

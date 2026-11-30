@@ -68,11 +68,6 @@ export function useTvChat(channelId: string | undefined, enabled = true) {
   return useRoomChat({ table: "tv_chat_messages", column: "channel_id", id: channelId }, enabled);
 }
 
-/** Same table, filter and reaction maths as web's use-stage-chat. */
-export function useStageChat(spaceId: string | undefined, hostWallet?: string | null, enabled = true) {
-  return useRoomChat({ table: "stage_chat_messages", column: "space_id", id: spaceId, hostWallet }, enabled);
-}
-
 export function useRoomChat(room: ChatRoom, enabled = true) {
   const { t: _copy } = _useCopy();
   const user = useUser();

@@ -1,4 +1,3 @@
-import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Feature Requests data layer
@@ -24,7 +23,6 @@ import { useUser } from "../context/AuthContext";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { toastError, toastSuccess, toastWarning } from "../libs/toast";
 import { createLogger } from "../libs/logger";
-import { dehubAuthHeaders } from "../services/ai.service";
 import { collectAppDeviceInfo } from "../libs/deviceInfo";
 import { useOptionalThemeName } from "../context/ThemeContext";
 import i18n from "../i18n";
@@ -102,17 +100,6 @@ export const STATUS_LABELS: Record<FeatureStatus, string> = {
   completed: "Shipped",
   shipped: "Shipped",
   declined: "Not feasible",
-};
-
-/** Accent per status — mirrors the web badge colours. */
-export const STATUS_COLORS: Record<FeatureStatus, string> = {
-  open: "#A1A1AA",
-  under_review: "#D4D4D8",
-  planned: "#D4D4D8",
-  in_progress: "#D4D4D8",
-  completed: "#F4F4F5",
-  shipped: "#F4F4F5",
-  declined: "#8B8D90",
 };
 
 const PAGE_SIZE = 15;
@@ -535,55 +522,6 @@ export interface FeatureRequestComment {
 }
 
 /**
- * A private request's thread is readable only by its poster and the team, so
- * that read names the signed-in wallet. Public threads stay anonymous reads.
- */
-export function useFeatureRequestComments(featureRequestId: string | null, privateRequest = false) {
-  const wallet = useWallet()?.toLowerCase() ?? null;
-  return useQuery({
-    queryKey: ["feature-request-comments", featureRequestId, privateRequest],
-    queryFn: async () => {
-      if (!featureRequestId) return [] as FeatureRequestComment[];
-      const read = supabase
-        .from("feature_request_comments")
-        .select("*")
-        .eq("feature_request_id", featureRequestId)
-        .order("created_at", { ascending: true });
-      const { data, error } = privateRequest && wallet ? await withWalletHeader(read, wallet) : await read;
-      if (error) throw error;
-      return (data || []) as FeatureRequestComment[];
-    },
-    enabled: !!featureRequestId,
-    staleTime: 30_000,
-  });
-}
-
-/**
- * Adjust a feature's comment_count in the cached list without refetching it —
- * a refetch would reorder the most_voted list under the user.
- */
-function patchCommentCount(
-  queryClient: ReturnType<typeof useQueryClient>,
-  featureRequestId: string,
-  delta: 1 | -1,
-) {
-  patchFeatureRow(queryClient, featureRequestId, (fr) => ({
-    ...fr,
-    comment_count: Math.max(0, (fr.comment_count || 0) + delta),
-  }));
-}
-
-/**
- * The assistant's trigger on the requests board, word-bounded.
- *
- * `@dehub` is deliberately not a trigger: it is a real user's handle, and the
- * chat bot's original regex matched it, so every "@dehub" answered on that
- * person's behalf. The same expression guards the server side — this copy only
- * decides whether the call is worth making.
- */
-const ASSISTANT_MENTION_RE = /(^|[^a-zA-Z0-9_])@assistant(?![a-zA-Z0-9_])/i;
-
-/**
  * Ask the assistant to answer a comment that tagged it.
  *
  * The reply is written server-side as a real comment owned by the assistant
@@ -608,125 +546,6 @@ export async function fileBoardRequest(commentId: string): Promise<boolean> {
     })
     .catch(() => null);
   return !!res?.handled;
-}
-
-async function requestAssistantReply(
-  commentId: string,
-  walletAddress: string,
-): Promise<void> {
-  // The assistant's reply sends this thread to an AI provider.
-  if (!hasAiConsent() && !(await ensureAiConsent())) return;
-  const headers = await dehubAuthHeaders(walletAddress);
-  if (!headers["x-dehub-token"]) return;
-  if (await fileBoardRequest(commentId)) return;
-  const { error } = await supabase.functions.invoke("feature-request-assistant", {
-    body: { commentId },
-    headers,
-  });
-  if (error) throw error;
-}
-
-export function useSubmitComment() {
-  const { t: _copy } = _useCopy();
-  const queryClient = useQueryClient();
-  const wallet = useWallet();
-  const user = useUser() as any;
-
-  return useMutation({
-    mutationFn: async ({
-      featureRequestId,
-      content,
-    }: {
-      featureRequestId: string;
-      content: string;
-    }) => {
-      if (!wallet) throw new Error("Not authenticated");
-      const addr = wallet.toLowerCase();
-
-      const { data, error } = await withWalletHeader(
-        supabase
-          .from("feature_request_comments")
-          .insert({
-            feature_request_id: featureRequestId,
-            wallet_address: addr,
-            username: user?.username || null,
-            avatar: user?.avatarImageUrl || null,
-            content: content.trim(),
-          })
-          .select()
-          .single(),
-        addr,
-      );
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: ["feature-request-comments", variables.featureRequestId],
-      });
-      patchCommentCount(queryClient, variables.featureRequestId, 1);
-
-      // Tagging @assistant here gets an answer from the assistant itself, in
-      // Riftn's own voice. This board is where the people who reported things
-      // come back to ask whether the fix landed, and a question that sits
-      // unanswered until somebody scrolls past is the whole problem. Fire and
-      // forget: the comment is already saved, so a failed reply must not toast
-      // an error over it.
-      const newCommentId = (data as { id?: string } | null)?.id;
-      if (newCommentId && wallet && ASSISTANT_MENTION_RE.test(variables.content)) {
-        void requestAssistantReply(newCommentId, wallet)
-          .then(() => {
-            queryClient.invalidateQueries({
-              queryKey: ["feature-request-comments", variables.featureRequestId],
-            });
-          })
-          .catch((error) => {
-            log.warn("Assistant reply failed:", error);
-          });
-      }
-    },
-    onError: (error) => {
-      log.error("Post comment failed:", error);
-      toastError(error, _copy("copy.791ab06be905", { defaultValue: "Failed to post comment" }));
-    },
-  });
-}
-
-export function useDeleteComment() {
-  const { t: _copy } = _useCopy();
-  const queryClient = useQueryClient();
-  const wallet = useWallet();
-
-  return useMutation({
-    mutationFn: async ({
-      commentId,
-      featureRequestId,
-    }: {
-      commentId: string;
-      featureRequestId: string;
-    }) => {
-      if (!wallet) throw new Error("Not authenticated");
-      const addr = wallet.toLowerCase();
-
-      const { error } = await withWalletHeader(
-        supabase.from("feature_request_comments").delete().eq("id", commentId),
-        addr,
-      );
-      if (error) throw error;
-      return { featureRequestId };
-    },
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: ["feature-request-comments", variables.featureRequestId],
-      });
-      patchCommentCount(queryClient, variables.featureRequestId, -1);
-      toastSuccess(_copy("copy.7199a134a339", { defaultValue: "Comment deleted" }));
-    },
-    onError: (error) => {
-      log.error("Delete comment failed:", error);
-      toastError(error, _copy("copy.c65a5314ca9e", { defaultValue: "Failed to delete comment" }));
-    },
-  });
 }
 
 /**

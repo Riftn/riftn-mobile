@@ -1,6 +1,5 @@
 import type { Clip, MediaClip } from "./types";
 export const VIDEO_MATTE_ASSET_PREFIX = ".dehub-video-matte-";
-export const VIDEO_MATTE_MAX_SOURCE_SECONDS = 600;
 export interface VideoMatteAtlas { columns: number; atlasWidth: number; atlasHeight: number }
 export interface VideoMattePagePlan extends VideoMatteAtlas { firstFrame: number; frames: number }
 export interface VideoMattePage extends VideoMattePagePlan { mediaId: string }

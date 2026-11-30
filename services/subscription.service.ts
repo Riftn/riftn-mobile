@@ -244,35 +244,6 @@ export async function getMySubscriptions(): Promise<Subscription[]> {
   return unwrap<Subscription[]>(res, "subscription", "subscriptions") || [];
 }
 
-export async function getSubscriptionEarnings(): Promise<SubscriptionEarnings> {
-  const res = await apiClient.get<Envelope<SubscriptionEarnings>>("/subscription/earnings");
-  return unwrap<SubscriptionEarnings>(res, "earnings") || {
-    currency: "USDT",
-    payoutChainId: 8453,
-    pendingUsdt: 0,
-    processingUsdt: 0,
-    paidUsdt: 0,
-    totalEarnedUsdt: 0,
-    reserveCovered: false,
-    withdrawalAvailable: false,
-    withdrawalMessage: "Subscription fees will be withdrawable soon",
-  };
-}
-
-export async function withdrawSubscriptionEarnings(): Promise<{
-  success: true;
-  amountUsdt: number;
-  txHash: string;
-  status: SubscriptionEarnings;
-}> {
-  return apiClient.post<{
-    success: true;
-    amountUsdt: number;
-    txHash: string;
-    status: SubscriptionEarnings;
-  }>("/subscription/earnings/withdraw", {});
-}
-
 export async function createPlan(planData: {
   name: string;
   description?: string;

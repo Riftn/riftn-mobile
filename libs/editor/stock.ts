@@ -66,6 +66,3 @@ export function importStockLibraryItem(item: StockItem, kind: StockLibraryKind):
   if (!item.mimeType.startsWith(mediaKind === "photo" ? "image/" : `${mediaKind}/`)) return Promise.resolve(null);
   return importStockItem(item, mediaKind);
 }
-export async function importStockPhoto(query: string, orientation: StockOrientation = "all"): Promise<string | null> {
-  return (await importStockAsset(query, orientation, "photo"))?.id ?? null;
-}

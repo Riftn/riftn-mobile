@@ -27,12 +27,6 @@ export interface EmojiClipProps {
 
 const skia = optionalSkia(() => require("./SkiaEmojiClip") as typeof import("./SkiaEmojiClip"));
 
-/** Fetch an emoji's file ahead of its first play. */
-export function warmEmojiClip(uri: string): void {
-  if (skia) skia.warmSkiaEmojiClip(uri);
-  else void Image.prefetch(uri, "memory-disk").catch(() => false);
-}
-
 const ImageEmojiClip = memo(function ImageEmojiClip({ uri, ms, size, play, onReady, onEnd }: EmojiClipProps) {
   const ref = useRef<Image>(null);
   const [loaded, setLoaded] = useState(false);

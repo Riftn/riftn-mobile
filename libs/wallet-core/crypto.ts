@@ -331,14 +331,6 @@ export async function decryptStringWithKeyMaterial(
   }
 }
 
-/**
- * Re-encrypt an already-decrypted secret with the current default KDF
- * (Argon2id). Used to silently upgrade old PBKDF2 wallets on next unlock.
- */
-export async function reEncryptString(plaintext: string, password: string): Promise<EncryptedPayload> {
-  return encryptString(plaintext, password);
-}
-
 /** True for wallets still using the legacy PBKDF2 KDF. */
 export function isLegacyPayload(payload: EncryptedPayload): boolean {
   return !payload.ciphertext.startsWith(V2_PREFIX);
@@ -364,4 +356,3 @@ export function getPayloadKdf(payload: EncryptedPayload): "argon2id" | "hkdf" | 
   }
 }
 
-export const DEFAULT_PBKDF2_ITERATIONS = PBKDF2_ITERATIONS_DEFAULT;

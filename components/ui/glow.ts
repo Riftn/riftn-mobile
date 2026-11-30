@@ -45,12 +45,6 @@ export function glowIcon(color: string, blur = 8, opacity = 0.7): ViewStyle {
   return s;
 }
 
-/** A soft glow around a box with a solid fill (rings, lit cards). */
-export function glowBox(color: string, blur = 14, alpha = 0.35): ViewStyle {
-  color = toneOf(color);
-  return { boxShadow: `0px 0px ${blur}px ${withAlpha(color, alpha)}` };
-}
-
 export function withAlpha(color: string, a: number): string {
   const hex = /^#([0-9a-f]{6})$/i.exec(color);
   if (hex) {

@@ -64,12 +64,6 @@ export function useCallCaptionsReady(): boolean {
   return useSyncExternalStore(subscribeLines, () => ready, () => ready);
 }
 
-/** Preview screens only: put sample lines on screen without a call. */
-export function previewCallCaptions(sample: CaptionLine[]) {
-  setLines(sample);
-  setReady(true);
-}
-
 export function foldCaption(prev: CaptionLine[], next: CaptionLine): CaptionLine[] {
   const index = prev.findIndex((line) => line.id === next.id);
   if (index >= 0) {
