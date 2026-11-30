@@ -10,6 +10,7 @@
  * The viewer's own chrome (back, like, comments, share, creator row) sits on
  * top, so the content keeps clear of the bottom and right edges.
  */
+import { toastInfo } from "../../libs/toast";
 import React, { memo, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
@@ -105,6 +106,7 @@ function TextPoster({ still, height, isActive, bgId }: Props) {
           seg.type === "link" ? () => openInApp(seg.url)
           : seg.type === "mention" ? () => showUserProfile(seg.username)
           : seg.type === "cashtag" ? () => setCashtag(seg.symbol)
+          : seg.type === "acronym" ? () => toastInfo(`${seg.value} · ${seg.meaning}`)
           : () => openCategoryFeed(seg.tag);
         return (
           <Text key={i} onPress={onPress} suppressHighlighting={false} style={seg.type === "link" ? styles.link : styles.tag}>
