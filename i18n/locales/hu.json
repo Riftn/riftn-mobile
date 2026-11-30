@@ -8853,6 +8853,12 @@
     "loadFailed": "Az események betöltése sikertelen"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ügynökök",
+      "total": "Összesen",
+      "totalHint": "eddig elkészült",
+      "activeHint": "aktív"
+    },
     "money": {
       "chartDaily": "Naponta: bevételek és költségek",
       "chartMonthly": "Naponta, havi átlagosan: bevételek és költségek",

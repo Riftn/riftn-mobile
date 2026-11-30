@@ -8084,6 +8084,12 @@
     "loadFailed": "Etkinlikler yüklenemedi"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ajanları",
+      "total": "Toplam",
+      "totalHint": "şimdiye kadar yapılmış",
+      "activeHint": "aktif"
+    },
     "chart": {
       "daily": "Günlük ziyaretçi",
       "dailyHint": "günlük benzersiz ziyaretçi",

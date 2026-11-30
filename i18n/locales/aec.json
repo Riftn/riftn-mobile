@@ -8823,6 +8823,12 @@
     "loadFailed": "ما قدرناش نحمّل الفعاليات"
   },
   "stats": {
+    "agents": {
+      "title": "وكلاء MCP",
+      "total": "الإجمالي",
+      "totalHint": "اتعمل لحد دلوقتي",
+      "activeHint": "نشِط"
+    },
     "money": {
       "covered": "التكاليف المغطاة",
       "coveredHint": "من التكاليف مدفوعة من الإيرادات",

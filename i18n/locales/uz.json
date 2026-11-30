@@ -8841,6 +8841,12 @@
     "loadFailed": "Tadbirlarni yuklab bo‘lmadi"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agentlari",
+      "total": "Jami",
+      "totalHint": "Hozirgacha qilingan",
+      "activeHint": "faol"
+    },
     "money": {
       "chartDaily": "Kunlik daromad va xarajatlar",
       "chartMonthly": "Kunlik daromad va xarajatlar, o'rtacha oylik",

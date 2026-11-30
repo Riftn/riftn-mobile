@@ -8991,6 +8991,12 @@
     "loadFailed": "ইভেন্ট লোড করা গেল না"
   },
   "stats": {
+    "agents": {
+      "title": "MCP এজেন্টরা",
+      "total": "মোট",
+      "totalHint": "এহন পর্যন্ত বানাইছে",
+      "activeHint": "সক্রিয়"
+    },
     "money": {
       "since": "থেকে {{date}}",
       "today": "আজ পর্যন্ত, UTC",

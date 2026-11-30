@@ -8823,6 +8823,12 @@
     "loadFailed": "कार्यक्रम लोड नै भेल"
   },
   "stats": {
+    "agents": {
+      "title": "MCP एजेंट सभ",
+      "total": "कुल",
+      "totalHint": "अब तक बनावल गइल",
+      "activeHint": "सक्रिय"
+    },
     "money": {
       "dhbMarket": "टोकन {{price}} डॉलर थी इस रीड पर।",
       "profitSharedHint": "{{usd}} धनी र स्टेकरलाई भुक्तानी गरिएको · {{from}}–{{to}}",

@@ -8823,6 +8823,12 @@
     "loadFailed": "ما قدرنا نحمّل الفعاليات"
   },
   "stats": {
+    "agents": {
+      "title": "وكلاء MCP",
+      "total": "الإجمالي",
+      "totalHint": "العمل الاتعمل لحدي هسع",
+      "activeHint": "نشيط"
+    },
     "money": {
       "chartDaily": "الإيرادات والتكاليف يوميًا",
       "definitionsTitle": "ما الذي يُحتسب",

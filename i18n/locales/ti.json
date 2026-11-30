@@ -8823,6 +8823,12 @@
     "loadFailed": "ዝግጅታት ክጽዓኑ ኣይከኣሉን"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ወከልቲ",
+      "total": "ጠቕላላ",
+      "totalHint": "ክሳብ ሕጂ ዝተሰርሐ",
+      "activeHint": "ንጡፍ"
+    },
     "money": {
       "since": "ካብ {{date}} ጀሚሩ",
       "chartDaily": "ገቢን ወጻኢታትን ኣብ መዓልቲ",
