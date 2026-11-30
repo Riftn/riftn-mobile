@@ -16195,6 +16195,7 @@
     "unavailable": "GitHub वेरिफ़िकेशन जल्द ही आ रहा है।"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "डिहब पोस्ट्स",
     "statMinted": "मिंटेड",
     "statForSale": "बिक्री के लिए",

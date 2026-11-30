@@ -32,7 +32,8 @@ jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({
 it("uses the active page background in light and dark mode", () => {
   let tree!: ReturnType<typeof create>;
   act(() => { tree = create(<RouteLoadingShell />); });
-  expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("#fafafa");
+  // Light: the fill the colour pass leaves alone, not a plain white it would turn black.
+  expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("hsla(0,0%,100%,1)");
   expect(tree.root.findAllByType(LinearGradient)).toHaveLength(1);
 
   mockIsLight = false;

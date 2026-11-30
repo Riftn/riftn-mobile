@@ -16142,6 +16142,7 @@
     "convertFailed": "Kāore i taea te huri i te tahora"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Tēnā koe",
     "statMinted": "Minted",
     "statForSale": "Hei whakapau",

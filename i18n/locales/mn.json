@@ -16142,6 +16142,7 @@
     "readAll": "Бүх хуудсыг унших"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Постууд",
     "statMinted": "Мүнтэд",
     "statForSale": "Борлуулахаар",

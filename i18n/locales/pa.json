@@ -16146,6 +16146,7 @@
     "convertFailed": "ਲੇਆਉਟ ਬਦਲ ਨਹੀਂ ਸਕੇ"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "ਮਿੰਟਿਡ",
     "statForSale": "ਵਿਕਰੀ ਵਿਚ",
     "sellYours": "ਆਪਨਾ ਵੇਚੋ",

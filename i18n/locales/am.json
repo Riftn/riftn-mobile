@@ -16177,6 +16177,7 @@
     "readAll": "ሁሉንም ገጾች ያንብቡ"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "የRiftn ጋዜጠኛዎች",
     "statMinted": "ተሰራ",
     "statForSale": "ለማስተዋል",

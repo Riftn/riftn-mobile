@@ -16154,6 +16154,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Indlæg",
     "statMinted": "Slået sammen",
     "statForSale": "Til salg",

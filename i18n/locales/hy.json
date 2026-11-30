@@ -16150,6 +16150,7 @@
     "unavailable": "GitHub-ի ստուգումը շուտով կհասկանա."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ԴեՀուբ Հրապարակումներ",
     "statMinted": "Նորած",
     "statForSale": "Վաճառքի",

@@ -919,7 +919,9 @@ const SearchScreen: React.FC = () => {
         />
       </View>
     )}
-    {!browseCategory && (hasTrending || (activeTab !== "live" && (earnedSort !== "reactions" || !trendingLoading))) && (
+    {/* Shown while the list loads too: arriving with the posts, it pushed
+        the first of them down a row. */}
+    {!browseCategory && (hasTrending || activeTab !== "live") && (
       <ExploreSection icon="posts" title={t(TRENDING_LABEL[activeTab] || "search.trendingThisWeek")}>
         {activeTab === "live" ? <View /> : <TrendSortWords value={earnedSort} onChange={setTrendSort} />}
       </ExploreSection>

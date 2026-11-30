@@ -16182,6 +16182,7 @@
     "convertFailed": "အပြင်အဆင်ကို ပြောင်း၍ မရပါ"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ဒီဟာဒ် (Riftn) ပိုစ်များ",
     "statMinted": "မင်တ်လုပ်ထားသည်",
     "statForSale": "ရောင်းချရန်",
