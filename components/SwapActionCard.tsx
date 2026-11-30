@@ -30,9 +30,20 @@ const BASE = ChainId.BASE_MAINNET;
 type Status = 'idle' | 'quoting' | 'quoted' | 'swapping' | 'success' | 'error';
 
 const addr = (a: string) => (isNative(a) ? NATIVE : a);
+// A token's decimals never change, so one read serves every card that names
+// it: a card scrolled back into the chat has its button ready at once instead
+// of waiting on the chain again. A failed read is forgotten, so retry still asks.
+const decimalsRead = new Map<string, Promise<number>>();
 async function decimalsOf(a: string): Promise<number> {
   if (isNative(a)) return 18;
-  return Number(await new ethers.Contract(a, ERC20, evmProvider(BASE)).decimals());
+  const key = a.toLowerCase();
+  let read = decimalsRead.get(key);
+  if (!read) {
+    read = (async () => Number(await new ethers.Contract(a, ERC20, evmProvider(BASE)).decimals()))();
+    decimalsRead.set(key, read);
+    read.catch(() => { decimalsRead.delete(key); });
+  }
+  return read;
 }
 const toUnits = (value: string, decimals: number) => {
   const [whole = '0', fraction = ''] = value.split('.');

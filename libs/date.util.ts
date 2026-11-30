@@ -135,19 +135,53 @@ export function formatRelativeFromNow(input?: string | number | Date | null): st
 }
 
 /**
- * Whether the reader's clock is 24-hour. The phone's own setting wins (Turkey,
- * most of Europe: 14:30), then the app language's usual format, then 24-hour.
+ * The phone's own 12/24-hour setting, read once and kept: every chat line and
+ * list row asks for it on every render, and each ask was a call into native
+ * code. It can only change while the app is away, so coming back forgets it.
  */
-export function uses24HourClock(): boolean {
+let phoneClock: { uses24: boolean | null } | null = null;
+let watchingClockSetting = false;
+
+/** Forget the kept phone clock setting, so the next ask reads the phone again. */
+export function forgetPhoneClockSetting(): void {
+  phoneClock = null;
+}
+
+function phoneUses24HourClock(): boolean | null {
+  if (phoneClock) return phoneClock.uses24;
+  let uses24: boolean | null = null;
   try {
     // Loaded on demand so plain test runs without the native module still work.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const Localization = require('expo-localization') as typeof import('expo-localization');
     const setting = Localization.getCalendars?.()?.[0]?.uses24hourClock;
-    if (typeof setting === 'boolean') return setting;
+    if (typeof setting === 'boolean') uses24 = setting;
   } catch {
     // fall through to the language's own format
   }
+  phoneClock = { uses24 };
+  if (!watchingClockSetting) {
+    watchingClockSetting = true;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { AppState } = require('react-native') as typeof import('react-native');
+      AppState.addEventListener('change', forgetPhoneClockSetting);
+    } catch {
+      // No app lifecycle here (plain test runs): read the phone every time.
+      watchingClockSetting = false;
+      phoneClock = null;
+    }
+  }
+  return uses24;
+}
+
+/**
+ * Whether the reader's clock is 24-hour. The phone's own setting wins (Turkey,
+ * most of Europe: 14:30), then the app language's usual format, then 24-hour.
+ */
+export function uses24HourClock(): boolean {
+  const phone = phoneUses24HourClock();
+  if (phone !== null) return phone;
   return !uses12Hour(appLocale());
 }
 

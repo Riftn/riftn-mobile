@@ -398,6 +398,11 @@ export function useCall(): UseCallReturn {
     const ownUid = groupId && userAddress ? groupCallUid(userAddress) : 0;
     let media: CallMedia | null = null;
     try {
+      // The token does not depend on the moderation read below, so a group
+      // call asks for both at once instead of one after the other.
+      const tokenRequest = fetchAgoraToken(channelName, "publisher", ownUid, userAddress);
+      // A failure is raised where the token is awaited, further down.
+      tokenRequest.catch(() => {});
       if (groupId && userAddress) {
         // Removed by a moderator a moment ago: stay out until the time is up.
         const standing = await readCallModeration(groupId).catch(() => null);
@@ -414,7 +419,7 @@ export function useCall(): UseCallReturn {
           if (standing.muted.includes(userAddress.toLowerCase())) { modMutedRef.current = true; setModMuted(true); }
         }
       }
-      const token = await fetchAgoraToken(channelName, "publisher", ownUid, userAddress);
+      const token = await tokenRequest;
       if (!current()) return false;
       if (!token?.appId) throw new Error("Call credentials unavailable");
       if (Platform.OS === "android") {

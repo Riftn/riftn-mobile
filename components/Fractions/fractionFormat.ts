@@ -10,8 +10,19 @@ export function shortAddress(address: string | null | undefined): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
+// One formatter per precision, kept: toLocaleString with options builds a new
+// Intl.NumberFormat on every call, which is slow on Hermes, and the grids call
+// this two or three times per tile per render.
+const formatters = new Map<number, Intl.NumberFormat | null>();
+
 export function fmt(value: number, maxDigits = 2): string {
-  return (Number(value) || 0).toLocaleString(undefined, { maximumFractionDigits: maxDigits });
+  const n = Number(value) || 0;
+  let formatter = formatters.get(maxDigits);
+  if (formatter === undefined) {
+    try { formatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: maxDigits }); } catch { formatter = null; }
+    formatters.set(maxDigits, formatter);
+  }
+  return formatter ? formatter.format(n) : n.toLocaleString(undefined, { maximumFractionDigits: maxDigits });
 }
 
 export function relativeTime(iso: string, t: TFunction): string {

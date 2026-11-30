@@ -194,7 +194,12 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   const studioSupported = !!studio?.supported;
   const studioBackground = !!studio?.background;
   const studioOverlay = !!studio?.overlay;
-  const dbg = (...args: any[]) => { if (debug) console.log('[WebRTCPublisher]', ...args); };
+  // One function for the whole mount. stopPeer and the callbacks built on it
+  // list this as a dependency, so a fresh one per render rebuilt them all on
+  // every render and restarted the screen-share status poll each time.
+  const debugRef = useRef(debug);
+  debugRef.current = debug;
+  const dbg = useCallback((...args: any[]) => { if (debugRef.current) console.log('[WebRTCPublisher]', ...args); }, []);
   const dbe = (...args: any[]) => { console.log('[WebRTCPublisher][ERROR]', ...args); };
   const { t } = useTranslation();
   // Refs and state
@@ -842,7 +847,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     };
     run();
     return;
-  }, [cameraOff, facing, micMuted, streamKey, localReady, stopPeer, dbg]);
+  }, [cameraOff, facing, micMuted, streamKey, localReady, graceMs, stopPeer, dbg]);
 
   // Start/stop publishing
   const startPeerRef = useRef<() => void>(() => {});

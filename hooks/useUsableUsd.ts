@@ -19,11 +19,14 @@ export function useUsableWalletUsd(enabled = true) {
     enabled: enabled && isSignedIn && !!address,
     staleTime: 60_000,
     queryFn: async () => {
-      const coins = await fetchTopUpCoins().catch(() => [] as TopUpCoin[]);
       const dhb: TopUpCoin[] = [8453, 56]
         .filter((chainId) => !!DHB_ADDRESSESS[chainId])
         .map((chainId) => ({ symbol: "USDT", chainId, address: DHB_ADDRESSESS[chainId], decimals: 18, priceUsd: USD_PER_DHB, treasuryAddress: "" }));
-      const [coinBalances, dhbBalances] = await Promise.all([readCoinBalances(coins, address!), readCoinBalances(dhb, address!)]);
+      // The DHB read needs nothing from the coin list, so it starts alongside
+      // it instead of a round trip later. readCoinBalances never rejects.
+      const dhbRead = readCoinBalances(dhb, address!);
+      const coins = await fetchTopUpCoins().catch(() => [] as TopUpCoin[]);
+      const [coinBalances, dhbBalances] = await Promise.all([readCoinBalances(coins, address!), dhbRead]);
       const coinsUsd = coins.reduce((sum, c) => sum + (coinBalances[coinKey(c)] || 0) * c.priceUsd, 0);
       const dhbUnits = Object.values(dhbBalances).reduce<number>((sum, v) => sum + (v || 0), 0);
       return coinsUsd + dhbUnits * USD_PER_DHB;

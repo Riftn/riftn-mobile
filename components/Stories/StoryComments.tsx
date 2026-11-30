@@ -48,9 +48,14 @@ export default function StoryComments({ item, signedIn, bottom, onClose, onOpenP
 
   const setTotal = (n: number) => { setCount(n); onCount(n); };
 
+  // A second tap while a page is on its way asked for the same page again and
+  // added its comments twice.
+  const loadingMore = useRef(false);
   const more = async () => {
-    if (!next) return;
+    if (!next || loadingMore.current) return;
+    loadingMore.current = true;
     const r = await getStoryComments(item.id, signedIn, next, true).catch(() => null);
+    loadingMore.current = false;
     if (!r) return;
     setRows((list) => [...(list ?? []), ...r.comments]);
     setNext(r.next);

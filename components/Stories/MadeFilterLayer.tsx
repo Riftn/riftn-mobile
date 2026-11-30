@@ -9,7 +9,7 @@ import { Canvas, Image, RadialGradient, Rect, useImage, vec } from "@shopify/rea
 
 import { tintRgba, vignetteAlpha, type MadeFilter } from "../../services/made-filters.service";
 
-export default function MadeFilterLayer({ filter, width, height }: {
+function MadeFilterLayer({ filter, width, height }: {
   filter: Pick<MadeFilter, "tint" | "vignette" | "frameUrl">; width: number; height: number;
 }) {
   const frame = useImage(filter.frameUrl ?? null);
@@ -29,3 +29,7 @@ export default function MadeFilterLayer({ filter, width, height }: {
     </Canvas>
   );
 }
+
+// The editor re-renders on every move of a dragged text layer; the overlay
+// only needs redrawing when the filter or the stage size changes.
+export default React.memo(MadeFilterLayer);

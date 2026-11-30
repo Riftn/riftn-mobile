@@ -32,8 +32,18 @@ const EMPTY: ReadonlySet<string> = new Set<string>();
 
 // Query data is persisted as JSON. Keep arrays in the cache and build the Set
 // only for observers; a persisted Set comes back as {} without .has().
-const selectWatchedIds = (ids: string[]): ReadonlySet<string> =>
-  Array.isArray(ids) ? new Set(ids) : EMPTY;
+// Every video card on screen observes this query. One Set per cached array,
+// shared by all of them, instead of each card building its own 300 entries.
+const setsByIds = new WeakMap<string[], ReadonlySet<string>>();
+const selectWatchedIds = (ids: string[]): ReadonlySet<string> => {
+  if (!Array.isArray(ids)) return EMPTY;
+  let set = setsByIds.get(ids);
+  if (!set) {
+    set = new Set(ids);
+    setsByIds.set(ids, set);
+  }
+  return set;
+};
 
 /** Shared per-account cache: card markers and the filter reuse one request. */
 export function useWatchedVideoIds(showMarker = false): { watchedIds: ReadonlySet<string>; hideWatched: boolean } {

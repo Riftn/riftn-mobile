@@ -48,6 +48,31 @@ function CoinIcon({ symbol, size = 30 }: { symbol: string; size?: number }) {
   );
 }
 
+// Memoised so a keystroke in the search box only draws the rows that are new
+// to the list; each row formats a price, which is slow to redo for all of them.
+const CoinRow = React.memo(function CoinRow({
+  coin,
+  usd,
+  onPick,
+}: {
+  coin: AnyCoin;
+  usd: number;
+  onPick: (coin: AnyCoin) => void;
+}) {
+  return (
+    <TouchableOpacity onPress={() => onPick(coin)} style={s.row} activeOpacity={0.8}>
+      <CoinIcon symbol={coin.symbol} />
+      <View style={s.rowText}>
+        <Text style={s.coinName}>{coin.symbol}</Text>
+        <Text style={s.muted}>{paymentChainName(coin.blockchain)}</Text>
+      </View>
+      {!!coin.price && coin.price > 0 && (
+        <Text style={s.price}>{formatPaymentAmount(String(usd / coin.price))}</Text>
+      )}
+    </TouchableOpacity>
+  );
+});
+
 function Qr({ value }: { value: string }) {
   const qr = useMemo(() => {
     const code = qrcode(0, "M");
@@ -330,18 +355,7 @@ const AnyCoinPay: React.FC<{
       ) : rows.length === 0 ? (
         <Text style={s.empty}>{_copy("anyCoin.noMatch", { defaultValue: "No coin matches that." })}</Text>
       ) : (
-        rows.map((coin) => (
-          <TouchableOpacity key={coin.assetId} onPress={() => setPicked(coin)} style={s.row} activeOpacity={0.8}>
-            <CoinIcon symbol={coin.symbol} />
-            <View style={{ flex: 1 }}>
-              <Text style={s.coinName}>{coin.symbol}</Text>
-              <Text style={s.muted}>{paymentChainName(coin.blockchain)}</Text>
-            </View>
-            {!!coin.price && coin.price > 0 && (
-              <Text style={s.price}>{formatPaymentAmount(String(usd / coin.price))}</Text>
-            )}
-          </TouchableOpacity>
-        ))
+        rows.map((coin) => <CoinRow key={coin.assetId} coin={coin} usd={usd} onPick={setPicked} />)
       )}
       <Text style={[s.small, { textAlign: "center" }]}>
         {_copy("anyCoin.note", { defaultValue: "Send from any wallet or exchange. It lands in your Studio balance." })}
@@ -358,6 +372,7 @@ const s = StyleSheet.create({
   search: { flexDirection: "row", alignItems: "center", gap: 8, height: 44, borderRadius: 14, paddingHorizontal: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.06)" },
   searchInput: { flex: 1, color: "#F9FBFF", fontSize: 14, paddingVertical: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.06)" },
+  rowText: { flex: 1 },
   letters: { alignItems: "center", justifyContent: "center" },
   lettersText: { color: "#F9FBFF", fontSize: 10, fontWeight: "800" },
   coinName: { color: "#F9FBFF", fontSize: 15, fontWeight: "800" },

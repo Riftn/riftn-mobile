@@ -28,22 +28,70 @@ function setControlMaterial(next) {
   darkCache = new WeakMap();
 }
 
-function neutral(color) {
-  if (typeof color !== 'string') return false;
-  const value = color.toLowerCase().replace(/\s/g, '');
+const SPACES = /\s/g;
+const HEX6 = /^#[0-9a-f]{6}$/;
+const RGB = /^rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+))?\)$/;
+
+function isNeutral(color) {
+  const value = color.toLowerCase().replace(SPACES, '');
   if (NEUTRALS.has(value)) return true;
-  if (/^#[0-9a-f]{6}$/.test(value)) {
+  if (HEX6.test(value)) {
     const channels = [1, 3, 5].map((offset) => parseInt(value.slice(offset, offset + 2), 16));
     if (Math.max(...channels) - Math.min(...channels) <= 10) return true;
   }
-  const rgb = value.match(/^rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+))?\)$/);
+  const rgb = value.match(RGB);
   return !!rgb && rgb[1] === rgb[2] && rgb[2] === rgb[3] && (rgb[4] === undefined || Number(rgb[4]) > 0);
 }
 
+// The answer only depends on the string, and every pressable with a fill asks
+// on every render. Bounded, for colours built at run time.
+const neutralMemo = new Map();
+const MEMO_MAX = 2000;
+
+function neutral(color) {
+  if (typeof color !== 'string') return false;
+  let hit = neutralMemo.get(color);
+  if (hit === undefined) {
+    hit = isNeutral(color);
+    if (neutralMemo.size >= MEMO_MAX) neutralMemo.clear();
+    neutralMemo.set(color, hit);
+  }
+  return hit;
+}
+
 function flatten(style) {
-  if (Array.isArray(style)) return Object.assign({}, ...style.map(flatten));
+  if (Array.isArray(style)) {
+    const flat = {};
+    for (let i = 0; i < style.length; i++) Object.assign(flat, flatten(style[i]));
+    return flat;
+  }
   return style && typeof style === 'object' ? style : {};
 }
+
+/**
+ * `React.Children.count(children) === 0`, without the walk when the answer is
+ * plain. count() visits every child and builds a key string for each; a
+ * pressable asks on every render and only wants to know "none at all?".
+ * Anything unusual still goes to React: a render-prop function (counts as
+ * none), an empty array, an array that starts with a nested array.
+ */
+function childless(children) {
+  if (children == null) return true;
+  if (Array.isArray(children)) {
+    if (children.length > 0) {
+      const first = children[0];
+      const kind = typeof first;
+      // Inside an array an empty slot (null, undefined, a boolean) counts too.
+      if (first == null || kind === 'boolean' || kind === 'string' || kind === 'number' || React.isValidElement(first)) return false;
+    }
+  } else {
+    const kind = typeof children;
+    if (kind === 'boolean' || kind === 'string' || kind === 'number' || React.isValidElement(children)) return false;
+  }
+  return React.Children.count(children) === 0;
+}
+
+const DARK_SURFACE = /(?:^|\s)dark-surface(?=\s|$)/;
 
 function containsStyle(style, surface) {
   return style === surface || (Array.isArray(style) && style.some((item) => containsStyle(item, surface)));
@@ -143,12 +191,12 @@ function darkControlStyle(style) {
 function controlProps(props) {
   if (!material || !props || (typeof props.onPress !== 'function' && props.accessibilityRole !== 'button')) return props;
   // Picture controls own their dark fill as well as their white labels.
-  if (typeof props.className === 'string' && /(?:^|\s)dark-surface(?=\s|$)/.test(props.className)) return props;
+  if (typeof props.className === 'string' && props.className.includes('dark-surface') && DARK_SURFACE.test(props.className)) return props;
   // Empty colour swatches and aspect-ratio preview tiles carry content colours.
   const restingStyle = typeof props.style === 'function'
     ? props.style({ pressed: false, hovered: false, focused: false }) : props.style;
   const flat = flatten(restingStyle);
-  if (React.Children.count(props.children) === 0 || flat.aspectRatio !== undefined) return props;
+  if (childless(props.children) || flat.aspectRatio !== undefined) return props;
   // A clickable card still owns its surface and muted metadata, even when
   // buttons use the same fill and rim.
   if (material.ownedSurfaces?.some((surface) => containsStyle(restingStyle, surface))) return props;
@@ -158,7 +206,9 @@ function controlProps(props) {
   const ownsSurface = material.ownedSurfaces?.some((surface) => fill !== undefined
     && fill === surface.backgroundColor && flat.borderColor === surface.borderColor);
   if (ownsSurface && !ownMaterial) return props;
-  const classFill = fill === undefined && typeof props.className === 'string' && NEUTRAL_FILL.test(props.className);
+  // The regex can only match a class name with "bg-" in it.
+  const classFill = fill === undefined && typeof props.className === 'string'
+    && props.className.includes('bg-') && NEUTRAL_FILL.test(props.className);
   if (!classFill && !ownMaterial && !neutral(fill)) return props;
   const style = classFill ? [props.style, material.surface] : paintStyle(props.style);
   return { ...props, style, children: paintChildren(props.children) };

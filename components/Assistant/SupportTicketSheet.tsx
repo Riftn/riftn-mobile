@@ -148,8 +148,11 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
 
   // Opening the sheet is the user asking "what happened to my ticket", so the
   // answer should not be a minute stale.
+  // When the cached list is over a minute old the query has already started
+  // its own request by the time this runs. Join that one: the default would
+  // drop it and send the same request a second time.
   useEffect(() => {
-    if (visible) refetch();
+    if (visible) refetch({ cancelRefetch: false });
   }, [visible, refetch]);
 
   const { openTickets, closedTickets } = useMemo(() => {
@@ -201,6 +204,12 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
     },
   });
 
+  // Stable, so the two pill rows are not rebuilt on every keystroke in the form.
+  const pickCategory = useCallback((value: string) => setCategory(value as SupportCategory), []);
+  const pickSeverity = useCallback((value: string) => setSeverity(value as SupportSeverity), []);
+  const categoryLabel = useCallback((value: string) => t(`support.category.${value}`), [t]);
+  const severityLabel = useCallback((value: string) => t(`support.severity.${value}`), [t]);
+
   const canSubmit =
     subject.trim().length >= 3 && description.trim().length >= 20 && !file.isPending;
 
@@ -237,16 +246,16 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
             <OptionRow
               options={SUPPORT_CATEGORIES}
               value={category}
-              onChange={(value) => setCategory(value as SupportCategory)}
-              label={(value) => t(`support.category.${value}`)}
+              onChange={pickCategory}
+              label={categoryLabel}
             />
 
             <Text style={s.fieldLabel}>{t('support.severityLabel')}</Text>
             <OptionRow
               options={SUPPORT_SEVERITIES}
               value={severity}
-              onChange={(value) => setSeverity(value as SupportSeverity)}
-              label={(value) => t(`support.severity.${value}`)}
+              onChange={pickSeverity}
+              label={severityLabel}
             />
 
             <Text style={s.fieldLabel}>{t('support.subjectLabel')}</Text>

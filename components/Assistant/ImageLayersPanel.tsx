@@ -16,6 +16,10 @@ import type { ImageLayerSet, LayerChoice } from '../../libs/editor/imageLayersCo
 import { beginNewLayerAttempt, latestReviewedLayerJob, resumeLayerSubmission, withLayerAdmission } from '../../libs/editor/layerSubmission';
 
 const request = { kind: 'tool' as const, modelId: 'qwen-image-layered', quantity: 1 };
+// Declared out here, not inside the panel: a component created during a render
+// is a new type each time, so every button was torn down and rebuilt whenever
+// the panel rendered. `busy` is the panel's own flag, passed in.
+const Button = ({ title, onPress, disabled = false, busy }: { title: string; onPress(): void; disabled?: boolean; busy: boolean }) => <Pressable accessibilityRole="button" disabled={busy || disabled} onPress={onPress} className="min-h-11 justify-center rounded-lg border border-theme-neutrals-600 p-2" style={{ opacity: busy || disabled ? 0.4 : 1 }}><Text className="text-theme-neutrals-100">{title}</Text></Pressable>;
 export function ImageLayersPanel({ wallet, source, onOpenEditor }: { wallet: string; source: CreatorAsset; onOpenEditor(): void }) {
   const { t } = useTranslation(), navigation = useNavigation<any>();
   const { payForJob } = useJobPayment(DIGITAL_PURCHASES_ENABLED);
@@ -81,7 +85,6 @@ export function ImageLayersPanel({ wallet, source, onOpenEditor }: { wallet: str
     if (target >= 0 && target < next.length) [next[index], next[target]] = [next[target], next[index]];
     return next;
   });
-  const Button = ({ title, onPress, disabled = false }: { title: string; onPress(): void; disabled?: boolean }) => <Pressable accessibilityRole="button" disabled={busy || disabled} onPress={onPress} className="min-h-11 justify-center rounded-lg border border-theme-neutrals-600 p-2" style={{ opacity: busy || disabled ? 0.4 : 1 }}><Text className="text-theme-neutrals-100">{title}</Text></Pressable>;
   const pending = !newAttempt && jobs.some(job => !['failed','canceled','cancelled'].includes(job.status));
   const startNew = async () => {
     if (!preparedSource || !jobs[0]) return;
@@ -100,22 +103,22 @@ export function ImageLayersPanel({ wallet, source, onOpenEditor }: { wallet: str
     {!source.layerSetId && preparedSource && <Image source={{ uri: preparedSource.sourcePreviewUrl }} resizeMode="contain" style={{ height: 100 }} accessibilityLabel={t('creator.layerSource', { defaultValue: 'Original image' })} />}
     <Text className="text-theme-neutrals-100">{t('creator.layerDescription', { defaultValue: 'Four transparent PNG layers. Text remains part of each image.' })}</Text>
     {!!error && <Text accessibilityRole="alert" className="text-theme-neutrals-100">{error}</Text>}
-    {!pending && !source.layerSetId && DIGITAL_PURCHASES_ENABLED && (newAttempt||jobs.length===0) && <Button disabled={!preparedSource || quote.isLoading || !!quote.error || !quote.priceDhb} title={`${t('creator.layerSeparate', { defaultValue: 'Separate layers' })} · ${quote.priceDhb || '…'} ${tokenLabel()}`} onPress={() => void run(separate)} />}
-    {!newAttempt && !source.layerSetId && DIGITAL_PURCHASES_ENABLED && (jobs[0]?.delivered||jobs[0]?.paymentRestored) && <Button title={t('creator.layerNewAttempt',{defaultValue:'Review a new attempt'})} onPress={()=>void run(startNew)} />}
+    {!pending && !source.layerSetId && DIGITAL_PURCHASES_ENABLED && (newAttempt||jobs.length===0) && <Button busy={busy} disabled={!preparedSource || quote.isLoading || !!quote.error || !quote.priceDhb} title={`${t('creator.layerSeparate', { defaultValue: 'Separate layers' })} · ${quote.priceDhb || '…'} ${tokenLabel()}`} onPress={() => void run(separate)} />}
+    {!newAttempt && !source.layerSetId && DIGITAL_PURCHASES_ENABLED && (jobs[0]?.delivered||jobs[0]?.paymentRestored) && <Button busy={busy} title={t('creator.layerNewAttempt',{defaultValue:'Review a new attempt'})} onPress={()=>void run(startNew)} />}
     {jobs.length > 0 && !set && <Text className="text-theme-neutrals-100">{t('creator.layerPending', { defaultValue: 'Saved job: {{status}}. Collect or retry saving without another payment.', status: jobs[0].status })}</Text>}
-    <Button title={t('creator.layerCollect', { defaultValue: 'Collect / retry save' })} onPress={() => void run(refresh)} />
+    <Button busy={busy} title={t('creator.layerCollect', { defaultValue: 'Collect / retry save' })} onPress={() => void run(refresh)} />
     {set && <>
       {choices.map((choice, index) => { const layer = set.layers.find(layer => layer.id === choice.id)!; return <View key={choice.id} className="gap-1">
         <View style={{ backgroundColor: '#ddd' }}><Image source={{ uri: layer.url }} resizeMode="contain" style={{ height: 100, opacity: choice.hidden ? 0.35 : 1 }} /></View>
         <Text className="text-theme-neutrals-100">{t('creator.layerNumber', { defaultValue: 'Layer {{number}}', number: layer.index + 1 })}</Text>
-        <View className="flex-row gap-2"><Button title="↑" disabled={index === 0} onPress={() => move(index, -1)} /><Button title="↓" disabled={index === 3} onPress={() => move(index, 1)} />
-          <Button title={t(choice.hidden ? 'editor.layers.show' : 'editor.layers.hide', { defaultValue: choice.hidden ? 'Show' : 'Hide' })} onPress={() => setChoices(previous => previous.map(c => c.id === choice.id ? { ...c, hidden: !c.hidden } : c))} /></View>
+        <View className="flex-row gap-2"><Button busy={busy} title="↑" disabled={index === 0} onPress={() => move(index, -1)} /><Button busy={busy} title="↓" disabled={index === 3} onPress={() => move(index, 1)} />
+          <Button busy={busy} title={t(choice.hidden ? 'editor.layers.show' : 'editor.layers.hide', { defaultValue: choice.hidden ? 'Show' : 'Hide' })} onPress={() => setChoices(previous => previous.map(c => c.id === choice.id ? { ...c, hidden: !c.hidden } : c))} /></View>
       </View>; })}
-      <Button title={t('creator.layerOpen', { defaultValue: 'Open layers in editor' })} onPress={() => void run(async () => {
+      <Button busy={busy} title={t('creator.layerOpen', { defaultValue: 'Open layers in editor' })} onPress={() => void run(async () => {
         const fresh = await collectLayers(wallet, { id: set.id, status: 'succeeded' });
         if (fresh && current()) { onOpenEditor(); navigation.navigate(ScreenNames.MediaEditor, { importMedia: { kind: 'image', url: fresh.layers[0].url, name: t('creator.layerTitle', { defaultValue: 'Separate image layers' }), owner: wallet, layerSet: fresh, layerChoices: choices } }); }
       })} />
-      <Button title={t('creator.layerExport', { defaultValue: 'Export PNG layers + manifest ZIP' })} onPress={() => void run(async () => {
+      <Button busy={busy} title={t('creator.layerExport', { defaultValue: 'Export PNG layers + manifest ZIP' })} onPress={() => void run(async () => {
         const fresh = await collectLayers(wallet, { id: set.id, status: 'succeeded' }); if (fresh && current()) await exportImageLayers(fresh, choices, abort.current.signal);
       })} />
     </>}

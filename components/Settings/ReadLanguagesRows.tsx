@@ -75,4 +75,6 @@ const ReadLanguagesRows: React.FC = () => {
   );
 };
 
-export default ReadLanguagesRows;
+// No props, so Appearance rendering (a sheet opening, a slider tick) need not
+// render this again.
+export default React.memo(ReadLanguagesRows);

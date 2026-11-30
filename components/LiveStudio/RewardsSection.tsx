@@ -31,7 +31,9 @@ import {
 import { formatCount } from '../../libs/format-count';
 const draftId = () => Math.random().toString(36).slice(2, 10);
 
-export function RewardsSection() {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const RewardsSection = React.memo(function RewardsSection() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const fmt = (n: number) => formatCount(n);
@@ -118,6 +120,8 @@ export function RewardsSection() {
                   onPress={() => setDraft((l) => (l ?? []).filter((x) => x.id !== r.id))}
                   accessibilityLabel={t("livePoints.studio.remove")}
                   className="p-1"
+                  // 24pt bin; the slop makes it a 40pt target without growing it.
+                  hitSlop={8}
                 >
                   <Icon name="Trash2" size={16} color="#a1a1aa" />
                 </TouchableOpacity>
@@ -209,4 +213,4 @@ export function RewardsSection() {
       )}
     </View>
   );
-}
+});

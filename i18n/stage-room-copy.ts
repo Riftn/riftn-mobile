@@ -207,12 +207,21 @@ export function stageTopicLabel(t: TFunction, topic: string) {
   });
 }
 
+// One per locale: every stage card asks on every render, and building an Intl
+// object each time is slow on Hermes.
+const pluralRules = new Map<string, Intl.PluralRules>();
+
 function pluralForm(locale: string, count: number): string {
   // Some Android builds ship Hermes without Intl.PluralRules; `new undefined`
   // there crashed the whole live stage card.
   try {
     if (typeof Intl !== 'undefined' && typeof Intl.PluralRules === 'function') {
-      return new Intl.PluralRules(locale).select(count);
+      let rules = pluralRules.get(locale);
+      if (!rules) {
+        rules = new Intl.PluralRules(locale);
+        pluralRules.set(locale, rules);
+      }
+      return rules.select(count);
     }
   } catch {
     // fall through to the simple rule below

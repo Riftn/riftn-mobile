@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from '../ui/Icon';
 import CustomSwitch from '../ui/CustomSwitch';
 import GlassModal from '../ui/GlassModal';
+import { useOpenedOnce } from '../ui/WhenOpened';
 import { InSettingsBento, SettingsAnchor } from './SettingsAnchor';
 import { toastInfo } from '../../libs';
 import { useAppTheme, useThemeRootStyle } from '../../context/ThemeContext';
@@ -269,6 +270,11 @@ export const SettingsOptionModal: React.FC<{
   // The modal draws outside the themed root, so its text would fall back to
   // white on System Light's pale sheet without the theme's variables here.
   const rootStyle = useThemeRootStyle();
+  // A screen can hold several of these (Appearance has seven, the live player
+  // has one) and they are almost always closed. GlassModal draws nothing
+  // until first shown, so don't build the option rows before that either.
+  const openedOnce = useOpenedOnce(visible);
+  if (!openedOnce) return null;
   return (
   <GlassModal scrollable
     visible={visible}

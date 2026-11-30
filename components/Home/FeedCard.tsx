@@ -382,7 +382,10 @@ function PostTime({ createdAt, color }: { createdAt: string; color: string }) {
  * Clock + time, then the post kind's icon + count, then who may see it when
  * that is narrower than everyone. A fragment, so the row adds no wrapper views.
  */
-function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress }: {
+// Memoised: every prop is a primitive or the card's memoised openStats, so the
+// card's own re-renders (visibility flips while scrolling) skip the row. Theme
+// and language still reach it through its own hooks.
+const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress }: {
   createdAt?: string;
   /** Your own post: the count becomes a pill that opens its stats. */
   onStatsPress?: () => void;
@@ -436,7 +439,7 @@ function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPre
       ) : null}
     </>
   );
-}
+});
 
 /** The sheets whose open state lives in CardSheets rather than in the card. */
 type CardSheet = "comments" | "stats" | "reactionInfo" | "tip" | "ai" | "addToFolder" | "options" | "shareToDm" | "boost" | "share";

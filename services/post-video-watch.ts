@@ -1,3 +1,4 @@
+import { AppState } from "react-native";
 import { uploadActions, uploadState } from "../store/upload.store";
 import { onSocketEvent } from "../libs/socket-events";
 import { feedEvents } from "../libs/eventBus";
@@ -58,6 +59,10 @@ export function watchPostVideo(jobId: string, tokenId: number): void {
 
   const poll = setInterval(async () => {
     if (!current()) return stop();
+    // Nobody sees the pill while the app is in the background, and on iOS the
+    // timer keeps running there while audio plays. The first tick after coming
+    // back catches up.
+    if (AppState.currentState !== "active") return;
     try {
       const { result } = await getNFT(tokenId);
       const status = result?.transcodingStatus;

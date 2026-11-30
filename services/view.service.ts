@@ -46,6 +46,11 @@ function viewCooldownKey(): string {
 // In-memory guard to avoid duplicate submissions per session
 const recordedViews = new Set<string>();
 
+// Views being sent right now. Progress ticks arrive every half second, so on a
+// slow or failing connection each tick used to send the same view again until
+// the first answer came back.
+const viewsInFlight = new Set<string>();
+
 // Pending batch of token IDs to submit, split by which backend they belong to.
 // A signed-in viewer's views go to the Riftn API, a signed-out viewer's to the
 // anon-views edge function, and auth state can change between a view being
@@ -170,7 +175,7 @@ export async function recordViewIfEligible(opts: RecordViewOptions): Promise<boo
   const { tokenId, positionMs, durationMs } = opts;
 
   const id = keyFor(tokenId);
-  if (recordedViews.has(id)) return false;
+  if (recordedViews.has(id) || viewsInFlight.has(id)) return false;
 
   const threshold = computeVideoViewThresholdMs(durationMs ?? undefined);
   // Allow a tiny epsilon to account for timing jitter
@@ -179,6 +184,7 @@ export async function recordViewIfEligible(opts: RecordViewOptions): Promise<boo
 
   const signedIn = hasAuth(opts);
 
+  viewsInFlight.add(id);
   try {
     if (signedIn) {
       await apiClient.get(`/record-view/${encodeURIComponent(id)}`, { isAuthRequired: true });
@@ -193,6 +199,8 @@ export async function recordViewIfEligible(opts: RecordViewOptions): Promise<boo
   } catch (e) {
     console.error("[ViewService] recordView error", e);
     return false;
+  } finally {
+    viewsInFlight.delete(id);
   }
 }
 

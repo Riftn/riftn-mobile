@@ -7,8 +7,9 @@
  * so the blur was never seen, and on Android it was a second full-size decode
  * plus a software blur on every slide.
  */
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { View, Text, Pressable, StyleSheet, AccessibilityInfo, useWindowDimensions } from "react-native";
+import { NavigationContext } from "@react-navigation/native";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
@@ -31,8 +32,21 @@ const NftSpotlight: React.FC<{ items: SpotlightItem[] }> = ({ items }) => {
   const { width } = useWindowDimensions();
   const count = items.length;
 
+  // The slides only turn while this screen is the one in front: behind a
+  // pushed screen each turn was a re-render and a full-width picture to load
+  // for nobody. Read from the context so it also renders outside a navigator.
+  const navigation = useContext(NavigationContext);
+  const [focused, setFocused] = useState(() => navigation?.isFocused?.() ?? true);
   useEffect(() => {
-    if (count < 2) return;
+    if (!navigation) return;
+    setFocused(navigation.isFocused());
+    const on = navigation.addListener("focus", () => setFocused(true));
+    const off = navigation.addListener("blur", () => setFocused(false));
+    return () => { on(); off(); };
+  }, [navigation]);
+
+  useEffect(() => {
+    if (count < 2 || !focused) return;
     let id: ReturnType<typeof setInterval> | null = null;
     let live = true;
     void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
@@ -43,7 +57,7 @@ const NftSpotlight: React.FC<{ items: SpotlightItem[] }> = ({ items }) => {
       live = false;
       if (id) clearInterval(id);
     };
-  }, [count, at]);
+  }, [count, at, focused]);
 
   if (!count) return null;
   const item = items[Math.min(at, count - 1)];

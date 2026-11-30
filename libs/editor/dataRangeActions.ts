@@ -3,14 +3,17 @@ import { dataCellAddress } from "./dataCellPaste";
 import { formatDelimitedData, parseDelimitedData } from "./delimitedData";
 export const DATA_NUMBER_FORMATS = ["dot-comma", "comma-dot", "dot-space"] as const;
 export type DataNumberFormat = typeof DATA_NUMBER_FORMATS[number];
+// Compiled once. This runs for every cell of an import preview or a range clean-up, and it used to build both patterns per cell.
+const NUMBER_CURRENCY = CHART_CURRENCIES.join("|") + "|[$€£¥₹₩₽₺₴₦₱฿₫₪₡]";
+const NUMBER_PATTERN = new RegExp("^\\s*(\\()?\\s*([+-])?\\s*(?:" + NUMBER_CURRENCY + ")?\\s*([+-])?\\s*([\\d., ]+)\\s*(?:" + NUMBER_CURRENCY + ")?\\s*(%)?\\s*(\\))?\\s*$", "i");
+const NUMBER_GRAMMARS = new Map<string, RegExp>();
 export function cleanDataNumber(input: string, format: DataNumberFormat): string | null {
-  const currency = CHART_CURRENCIES.join("|") + "|[$€£¥₹₩₽₺₴₦₱฿₫₪₡]";
-  const pattern = new RegExp("^\\s*(\\()?\\s*([+-])?\\s*(?:" + currency + ")?\\s*([+-])?\\s*([\\d., ]+)\\s*(?:" + currency + ")?\\s*(%)?\\s*(\\))?\\s*$", "i");
-  const match = input.replace(/[\u00a0\u202f]/g, " ").match(pattern);
+  const match = input.replace(/[\u00a0\u202f]/g, " ").match(NUMBER_PATTERN);
   if (!match || !!match[1] !== !!match[6] || match[2] && match[3] || match[1] && (match[2] || match[3])) return null;
   const decimal = format === "comma-dot" ? "," : ".", group = format === "comma-dot" ? "." : format === "dot-space" ? " " : ",";
   const number = match[4].trim().replace(/ +/g, group), escape = (value: string) => value === "." ? "\\." : value;
-  const grammar = new RegExp("^(?:\\d+|\\d{1,3}(?:" + escape(group) + "\\d{3})+)(?:" + escape(decimal) + "\\d+)?$");
+  let grammar = NUMBER_GRAMMARS.get(group + decimal);
+  if (!grammar) { grammar = new RegExp("^(?:\\d+|\\d{1,3}(?:" + escape(group) + "\\d{3})+)(?:" + escape(decimal) + "\\d+)?$"); NUMBER_GRAMMARS.set(group + decimal, grammar); }
   if (!grammar.test(number)) return null;
   const normalized = number.split(group).join("").replace(decimal, "."), negative = !!match[1] || (match[2] || match[3]) === "-", value = Number(normalized) * (negative ? -1 : 1);
   return Number.isFinite(value) && Math.abs(value) <= 1e12 ? String(value) : null;

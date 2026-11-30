@@ -8,8 +8,15 @@ import type { Clip, ProjectSnapshot } from "./types";
 export type PageManagementAction = "duplicate" | "delete" | "first" | "last";
 
 function serializedSize(value: unknown): number {
+  // UTF-8 length by char code: walking a large string by code point is slow on Hermes.
+  const json = JSON.stringify(value);
   let bytes = 0;
-  for (const char of JSON.stringify(value)) { const point = char.codePointAt(0)!; bytes += point < 128 ? 1 : point < 2048 ? 2 : point < 65536 ? 3 : 4; }
+  for (let i = 0; i < json.length; i++) {
+    const code = json.charCodeAt(i);
+    if (code < 128) bytes += 1; else if (code < 2048) bytes += 2;
+    else if (code >= 0xd800 && code < 0xdc00 && (json.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { bytes += 4; i++; }
+    else bytes += 3;
+  }
   return bytes;
 }
 
@@ -21,7 +28,8 @@ export function designPageOverview(project: ProjectSnapshot) {
       locked = locked || !!clip.locked;
       if (clip.kind === "text" && !clip.hidden && !hidden.has(clip.trackId) && clip.fontSize > size && clip.text.trim()) { headline = clip.text.slice(0, 200); size = clip.fontSize; }
     }
-    return { ...page, title: pageDetails(project, page.index).title, section: pageDetails(project, page.index).section, presentationHidden: !!pageDetails(project, page.index).presentationHidden, headline, locked };
+    const details = pageDetails(project, page.index);
+    return { ...page, title: details.title, section: details.section, presentationHidden: !!details.presentationHidden, headline, locked };
   });
 }
 

@@ -126,6 +126,135 @@ const HighlightText: React.FC<{ text: string; query: string }> = ({ text, query 
   );
 };
 
+// One shared empty map, so the label lookup keeps its identity between renders.
+const NO_OVERRIDES: Record<string, SpeakerOverride> = {};
+
+interface SegmentRowProps {
+  segment: Segment;
+  speakerLabel: string;
+  textColClass: string;
+  isActive: boolean;
+  canRename: boolean;
+  query: string;
+  quoteLabel: string;
+  onRename: (speakerId: string) => void;
+  onQuote: (segmentText: string, speakerLabel: string) => void;
+  onSeek: (seconds: number) => void;
+}
+
+const SegmentRow = React.memo(function SegmentRow({
+  segment, speakerLabel, textColClass, isActive, canRename, query, quoteLabel, onRename, onQuote, onSeek,
+}: SegmentRowProps) {
+  return (
+    <View
+      className={`border rounded-xl p-3 mb-2 transition ${
+        isActive
+          ? "bg-zinc-800/50 border-purple-500/40"
+          : "bg-zinc-900/20 border-zinc-900/40"
+      }`}
+      style={
+        isActive
+          ? { backgroundColor: "rgba(255,255,255,0.1)", borderColor: "rgba(255,255,255,0.3)" }
+          : { backgroundColor: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.05)" }
+      }
+    >
+      {/* Segment Header */}
+      <View className="flex-row items-center justify-between mb-2">
+        <View className="flex-row items-center gap-2 flex-1">
+          <View className="w-5 h-5 rounded bg-white/10 items-center justify-center">
+            <Icon name="User" size={11} color="#D4D4D8" />
+          </View>
+          <Text
+            className={`text-xs font-bold ${textColClass} flex-1`}
+            numberOfLines={1}
+          >
+            {speakerLabel}
+          </Text>
+          {canRename && (
+            <TouchableOpacity
+              onPress={() => onRename(segment.speaker)}
+              className="p-1 rounded bg-white/10 mr-1"
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Icon name="Pencil" size={10} color="#A6A9AC" />
+            </TouchableOpacity>
+          )}
+        </View>
+        <View className="flex-row items-center gap-2">
+          <TouchableOpacity
+            onPress={() => onQuote(segment.text, speakerLabel)}
+            className="p-1 rounded bg-white/10"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Text className="text-[10px] text-purple-300 font-semibold px-1">{quoteLabel}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => onSeek(segment.start)}
+            className="bg-white/5 border border-white/10 rounded px-1.5 py-0.5"
+          >
+            <Text className="text-theme-neutrals-400 text-[10px] font-mono font-medium">
+              {formatTimestamp(segment.start)}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Segment Text */}
+      <HighlightText text={segment.text} query={query} />
+    </View>
+  );
+});
+
+interface SegmentListProps {
+  segments: Segment[];
+  activeIndex: number;
+  query: string;
+  isHost: boolean;
+  speakerMap: Record<string, SpeakerMapEntry> | null | undefined;
+  speakerOrder: Map<string, number>;
+  getSpeakerLabel: (speakerId: string) => string;
+  quoteLabel: string;
+  onRename: (speakerId: string) => void;
+  onQuote: (segmentText: string, speakerLabel: string) => void;
+  onSeek: (seconds: number) => void;
+}
+
+/**
+ * The transcript's rows. The sheet re-renders twice a second while the
+ * recording plays (the playhead), and a long stage is hundreds of rows: kept
+ * apart and memoised, a tick that stays inside the same line redraws nothing
+ * here, and one that crosses into the next redraws those two rows only.
+ */
+const SegmentList = React.memo(function SegmentList({
+  segments, activeIndex, query, isHost, speakerMap, speakerOrder, getSpeakerLabel, quoteLabel, onRename, onQuote, onSeek,
+}: SegmentListProps) {
+  // One label per speaker, not one lookup (and translation) per row.
+  const labels = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of segments) if (!map.has(s.speaker)) map.set(s.speaker, getSpeakerLabel(s.speaker));
+    return map;
+  }, [segments, getSpeakerLabel]);
+  return (
+    <>
+      {segments.map((segment, i) => (
+        <SegmentRow
+          key={i}
+          segment={segment}
+          speakerLabel={labels.get(segment.speaker) ?? ""}
+          textColClass={SPEAKER_COLORS[(speakerOrder.get(segment.speaker) ?? 0) % SPEAKER_COLORS.length]}
+          isActive={i === activeIndex}
+          canRename={isHost && speakerMap?.[segment.speaker]?.type !== "ai"}
+          query={query}
+          quoteLabel={quoteLabel}
+          onRename={onRename}
+          onQuote={onQuote}
+          onSeek={onSeek}
+        />
+      ))}
+    </>
+  );
+});
+
 export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -139,6 +268,10 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
       { label: t("settings.private"), value: "private" },
     ],
     [t]
+  );
+  const languageOptions = useMemo(
+    () => LANGUAGES.map((l) => (l.value === "original" ? { ...l, label: t("stages.originalLanguage") } : l)),
+    [t],
   );
   const walletAddress = user?.walletAddress || user?.address || "";
 
@@ -199,7 +332,8 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
       const { data, error } = await supabase
         .from("transcripts")
         .select(
-          "id, stage_id:source_ref, status, source_language:source_lang, full_text, segments, " +
+          // full_text is left out: nothing here reads it, and it repeats every segment's words.
+          "id, stage_id:source_ref, status, source_language:source_lang, segments, " +
             "speaker_map, speaker_overrides, summary, chapters, summary_status, " +
             "privacy:visibility, attempts, error",
         )
@@ -421,7 +555,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
     : transcript?.segments || [];
   const summary: string | null = useTranslated ? translation!.summary : transcript?.summary || null;
   const chapters: Chapter[] = useTranslated ? translation!.chapters || [] : transcript?.chapters || [];
-  const overrides = transcript?.speaker_overrides || {};
+  const overrides = transcript?.speaker_overrides || NO_OVERRIDES;
 
   const fallbackSpeakerMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -563,6 +697,16 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
     setRenamingSpeaker(speakerId);
     setRenameText(overrides[speakerId]?.username || "");
   };
+
+  // The rows are memoised, so they get handlers that never change identity and
+  // read the latest closures through a ref.
+  const rowActions = useRef({ openRenamePrompt, handleQuote });
+  rowActions.current = { openRenamePrompt, handleQuote };
+  const renameSpeaker = useCallback((speakerId: string) => rowActions.current.openRenamePrompt(speakerId), []);
+  const quoteSegment = useCallback(
+    (segmentText: string, speakerLabel: string) => rowActions.current.handleQuote(segmentText, speakerLabel),
+    [],
+  );
 
   // No early return: GlassModal stays mounted so the sheet slides away on close.
 
@@ -723,7 +867,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
               {/* Language Selector */}
               <View className="flex-1">
                 <Dropdown
-                  options={LANGUAGES.map((l) => (l.value === "original" ? { ...l, label: t("stages.originalLanguage") } : l))}
+                  options={languageOptions}
                   value={language}
                   onChange={(value) => { setTranslation(null); setTranslationLanguage(''); setLanguage(value); }}
                   placeholder={t("settings.language")}
@@ -773,72 +917,19 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
                 </Text>
               )}
               {filteredSegments.length > 0 ? (
-                filteredSegments.map((segment, i) => {
-                  const speakerLabel = getSpeakerLabel(segment.speaker);
-                  const isSegmentActive = i === activeSegmentIndex;
-                  const colorIdx = fallbackSpeakerMap.get(segment.speaker) ?? 0;
-                  const textColClass = SPEAKER_COLORS[colorIdx % SPEAKER_COLORS.length];
-
-                  return (
-                    <View
-                      key={i}
-                      className={`border rounded-xl p-3 mb-2 transition ${
-                        isSegmentActive
-                          ? "bg-zinc-800/50 border-purple-500/40"
-                          : "bg-zinc-900/20 border-zinc-900/40"
-                      }`}
-                      style={
-                        isSegmentActive
-                          ? { backgroundColor: "rgba(255,255,255,0.1)", borderColor: "rgba(255,255,255,0.3)" }
-                          : { backgroundColor: "rgba(255,255,255,0.03)", borderColor: "rgba(255,255,255,0.05)" }
-                      }
-                    >
-                      {/* Segment Header */}
-                      <View className="flex-row items-center justify-between mb-2">
-                        <View className="flex-row items-center gap-2 flex-1">
-                          <View className="w-5 h-5 rounded bg-white/10 items-center justify-center">
-                            <Icon name="User" size={11} color="#D4D4D8" />
-                          </View>
-                          <Text
-                            className={`text-xs font-bold ${textColClass} flex-1`}
-                            numberOfLines={1}
-                          >
-                            {speakerLabel}
-                          </Text>
-                          {isHost && transcript?.speaker_map?.[segment.speaker]?.type !== "ai" && (
-                            <TouchableOpacity
-                              onPress={() => openRenamePrompt(segment.speaker)}
-                              className="p-1 rounded bg-white/10 mr-1"
-                              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                            >
-                              <Icon name="Pencil" size={10} color="#A6A9AC" />
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                        <View className="flex-row items-center gap-2">
-                          <TouchableOpacity
-                            onPress={() => handleQuote(segment.text, speakerLabel)}
-                            className="p-1 rounded bg-white/10"
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                          >
-                            <Text className="text-[10px] text-purple-300 font-semibold px-1">{t("transcript.quote")}</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            onPress={() => seekTo(segment.start)}
-                            className="bg-white/5 border border-white/10 rounded px-1.5 py-0.5"
-                          >
-                            <Text className="text-theme-neutrals-400 text-[10px] font-mono font-medium">
-                              {formatTimestamp(segment.start)}
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-
-                      {/* Segment Text */}
-                      <HighlightText text={segment.text} query={searchQuery} />
-                    </View>
-                  );
-                })
+                <SegmentList
+                  segments={filteredSegments}
+                  activeIndex={activeSegmentIndex}
+                  query={searchQuery}
+                  isHost={isHost}
+                  speakerMap={transcript?.speaker_map}
+                  speakerOrder={fallbackSpeakerMap}
+                  getSpeakerLabel={getSpeakerLabel}
+                  quoteLabel={t("transcript.quote")}
+                  onRename={renameSpeaker}
+                  onQuote={quoteSegment}
+                  onSeek={seekTo}
+                />
               ) : (
                 <View className="py-12 items-center justify-center">
                   <Text className="text-zinc-400 text-sm">

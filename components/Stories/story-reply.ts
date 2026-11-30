@@ -20,14 +20,19 @@ export async function sendStoryReply(
     return "paid-chat";
   }
 
+  // The message is made ready while the conversation opens: neither needs the
+  // other. A failure here still surfaces after the conversation's own, as before.
+  const link = `${WEBSITE_LINK}/moment/${id}?reply=1`;
+  const preparing = prepareOutgoing(to, `${label}: ${text}\n${link}`);
+  preparing.catch(() => {});
+
   const conversation = await apiClient.post<{ data?: { _id?: string } }>(
     "/dm/create", { recipientAddress: to }, { isAuthRequired: true },
   );
   const dmId = conversation.data?._id;
   if (!dmId) throw new Error("Could not open the conversation");
 
-  const link = `${WEBSITE_LINK}/moment/${id}?reply=1`;
-  const wire = await prepareOutgoing(to, `${label}: ${text}\n${link}`);
+  const wire = await preparing;
   const payload = { dmId, content: wire.content, type: "msg" };
   await confirmDmSend({
     senderAddress: sender,

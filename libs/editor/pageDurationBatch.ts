@@ -17,7 +17,14 @@ export function setDesignPageDurations(project: ProjectSnapshot, indexes: readon
     next = { ...next, settings: result.settings, clips: result.clips };
     if (next.clips.length > 10000) throw new Error("This timing would exceed the document's layer limit");
   }
-  let bytes = 0; for (const char of JSON.stringify(next)) { const value = char.codePointAt(0)!; bytes += value < 128 ? 1 : value < 2048 ? 2 : value < 65536 ? 3 : 4; }
+  // UTF-8 length by char code: walking a large string by code point is slow on Hermes.
+  const json = JSON.stringify(next); let bytes = 0;
+  for (let i = 0; i < json.length; i++) {
+    const code = json.charCodeAt(i);
+    if (code < 128) bytes += 1; else if (code < 2048) bytes += 2;
+    else if (code >= 0xd800 && code < 0xdc00 && (json.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { bytes += 4; i++; }
+    else bytes += 3;
+  }
   if (bytes > 6 * 1024 * 1024) throw new Error("This timing would make the design too large to save");
   const active = pageAt(pages, time), updated = getPages(next.settings, next.clips)[active.index];
   return { project: next, count: changed.length, time: updated.start + Math.max(0, Math.min(time - active.start, updated.end - updated.start - 0.001)) };

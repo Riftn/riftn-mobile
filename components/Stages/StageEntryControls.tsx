@@ -12,7 +12,7 @@ import { getAccountSummaries } from "../../services/user.service";
 
 import { STAGE_TOPICS, type StageTopic } from "../../libs/stage-topics";
 
-export default function StageEntryControls({ spaceId, wallet }: { spaceId: string; wallet: string }) {
+function StageEntryControls({ spaceId, wallet }: { spaceId: string; wallet: string }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [title, setTitle] = useState<string | null>(null);
@@ -154,6 +154,9 @@ export default function StageEntryControls({ spaceId, wallet }: { spaceId: strin
     </View>
   );
 }
+
+// The room re-renders on every reaction and voice level; nothing here changes then.
+export default React.memo(StageEntryControls);
 
 const styles = StyleSheet.create({
   group: { gap: 8 },

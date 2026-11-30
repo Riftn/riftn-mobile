@@ -56,6 +56,7 @@ import {
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import SheetGlass, { GLASS_PANEL_CLEAR, useDrawerGlass } from "../ui/SheetGlass";
+import WhenOpened from "../ui/WhenOpened";
 
 type SubTab = "listings" | "orders" | "purchases";
 
@@ -64,9 +65,19 @@ const LISTING_CATEGORIES = ["digital", "merch", "art", "service", "other"];
 const CONDITIONS = ["new", "used", "refurbished"];
 const MAX_IMAGES = 5;
 
+// One formatter per language: toLocaleString builds a new one on every call,
+// which is slow on Hermes, and every listing and order row prints a price.
+let moneyFormat: { locale: string | undefined; format: Intl.NumberFormat } | null = null;
 function money(n: number): string {
   const v = Number(n) || 0;
-  return `$${v.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const locale = appLocale();
+  if (!moneyFormat || moneyFormat.locale !== locale) {
+    moneyFormat = {
+      locale,
+      format: new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    };
+  }
+  return `$${moneyFormat.format.format(v)}`;
 }
 
 async function pickImage(): Promise<string | null> {
@@ -792,7 +803,9 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
             />
           }
         />
-        <StoreForm visible={storeFormOpen} onClose={() => setStoreFormOpen(false)} />
+        <WhenOpened open={storeFormOpen}>
+          {() => <StoreForm visible={storeFormOpen} onClose={() => setStoreFormOpen(false)} />}
+        </WhenOpened>
       </View>
     );
   }
@@ -977,24 +990,33 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
       )}
       </PageSection>
 
-      <StoreForm
-        visible={storeFormOpen}
-        existing={editingStore}
-        onClose={() => {
-          setStoreFormOpen(false);
-          setEditingStore(null);
-        }}
-      />
+      {/* The two forms are built the first time each is opened, not with the tab. */}
+      <WhenOpened open={storeFormOpen}>
+        {() => (
+          <StoreForm
+            visible={storeFormOpen}
+            existing={editingStore}
+            onClose={() => {
+              setStoreFormOpen(false);
+              setEditingStore(null);
+            }}
+          />
+        )}
+      </WhenOpened>
       {!!activeStore && (
-        <ListingForm
-          visible={listingFormOpen}
-          storeId={activeStore.id}
-          editing={editingListing}
-          onClose={() => {
-            setListingFormOpen(false);
-            setEditingListing(null);
-          }}
-        />
+        <WhenOpened open={listingFormOpen}>
+          {() => (
+            <ListingForm
+              visible={listingFormOpen}
+              storeId={activeStore.id}
+              editing={editingListing}
+              onClose={() => {
+                setListingFormOpen(false);
+                setEditingListing(null);
+              }}
+            />
+          )}
+        </WhenOpened>
       )}
       <Modal
         visible={menuOpen}

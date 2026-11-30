@@ -6,7 +6,7 @@
  * preview they are a picture. Which one it is comes from PollContext, not from
  * the widget.
  */
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, memo, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
@@ -127,7 +127,7 @@ function clock(seconds: number): string {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-export function PollWidget({ settings, box }: { settings: Record<string, unknown>; box: { width: number; height: number } }) {
+export const PollWidget = memo(function PollWidget({ settings, box }: { settings: Record<string, unknown>; box: { width: number; height: number } }) {
   const { t } = useTranslation();
   const { poll, myVote, interactive, vote, voting, problem } = useContext(PollContext);
   const seconds = useSecondsLeft(poll);
@@ -229,4 +229,4 @@ export function PollWidget({ settings, box }: { settings: Record<string, unknown
       </Text>
     </Glass>
   );
-}
+});

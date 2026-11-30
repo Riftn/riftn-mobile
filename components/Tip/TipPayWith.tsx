@@ -8,7 +8,7 @@ import { tokenLabel } from '../../libs/token-label';
  * on Arc, ETH on Ethereum, anything on Base — and the sheet funds the tip from
  * it on send — Riftn Pay first, Uniswap as the fallback (see libs/tip-funding).
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ethers } from "ethers";
@@ -50,7 +50,7 @@ interface Props {
   recipientName?: string;
 }
 
-export default function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requireSource = false, direct = false, directChainId, recipientName }: Props) {
+function TipPayWith({ visible, amountDhb, walletAddress, value, onChange, requireSource = false, direct = false, directChainId, recipientName }: Props) {
   const { t, i18n } = useTranslation();
   const [sources, setSources] = useState<TipFundingSource[]>([]);
   const [dhbOnBase, setDhbOnBase] = useState<bigint>(0n);
@@ -71,7 +71,7 @@ export default function TipPayWith({ visible, amountDhb, walletAddress, value, o
     return () => { cancelled = true; };
   }, [visible, walletAddress, direct, directChainId]);
 
-  const dhbHeld = Number(ethers.utils.formatUnits(dhbOnBase.toString(), 18));
+  const dhbHeld = useMemo(() => Number(ethers.utils.formatUnits(dhbOnBase.toString(), 18)), [dhbOnBase]);
   const short = requireSource || (amountDhb > 0 && amountDhb > dhbHeld);
   useEffect(() => {
     if (userPicked.current || direct) return;
@@ -101,6 +101,21 @@ export default function TipPayWith({ visible, amountDhb, walletAddress, value, o
     return () => { cancelled = true; };
   }, [value?.chainId, value?.address, debounced, walletAddress, dhbOnBase]);
 
+  // Number formatting is slow on Hermes and this re-renders on every digit
+  // typed into the amount, so each label is worked out once per value.
+  // A dollar figure beside the coin amount, so 0.0018 ETH reads as roughly $5.
+  const payUsd = useMemo(
+    () => plan && plan.kind !== "none" && plan.payUsd
+      ? new Intl.NumberFormat(i18n.language?.replace('_', '-'), { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(plan.payUsd)
+      : null,
+    [plan, i18n.language],
+  );
+  const dhbHeldLabel = useMemo(() => dhbHeld.toLocaleString(undefined, { maximumFractionDigits: 2 }), [dhbHeld]);
+  const sourceUsdLabels = useMemo(
+    () => sources.map(s => s.usd.toLocaleString(undefined, { maximumFractionDigits: 2 })),
+    [sources],
+  );
+
   if (!sources.length && !value) return null;
 
   const pick = (source: TipFundingSource | null) => {
@@ -109,10 +124,6 @@ export default function TipPayWith({ visible, amountDhb, walletAddress, value, o
     setOpen(false);
   };
   const payAmount = plan ? formatPayAmount(plan) : null;
-  // A dollar figure beside the coin amount, so 0.0018 ETH reads as roughly $5.
-  const payUsd = plan && plan.kind !== "none" && plan.payUsd
-    ? new Intl.NumberFormat(i18n.language?.replace('_', '-'), { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(plan.payUsd)
-    : null;
 
   return (
     <View style={styles.box}>
@@ -175,10 +186,10 @@ export default function TipPayWith({ visible, amountDhb, walletAddress, value, o
             <TouchableOpacity style={[styles.item, !value && styles.itemActive]} onPress={() => pick(null)}>
               <Image source={DEHUB_COIN} style={styles.coin} resizeMode="contain" />
               <Text style={styles.itemText}>{tokenLabel()}</Text>
-              <Text style={styles.itemValue}>{dhbHeld.toLocaleString(undefined, { maximumFractionDigits: 2 })}</Text>
+              <Text style={styles.itemValue}>{dhbHeldLabel}</Text>
             </TouchableOpacity>
           )}
-          {sources.map(s => (
+          {sources.map((s, i) => (
             <TouchableOpacity
               key={`${s.chainId}:${s.address}`}
               style={[styles.item, sameSource(s, value) && styles.itemActive]}
@@ -188,7 +199,7 @@ export default function TipPayWith({ visible, amountDhb, walletAddress, value, o
                 <Text style={styles.itemText}>{s.symbol}</Text>
                 <Text style={styles.itemChain}>{TIP_CHAIN_NAMES[s.chainId]}</Text>
               </View>
-              <Text style={styles.itemValue}>${s.usd.toLocaleString(undefined, { maximumFractionDigits: 2 })}</Text>
+              <Text style={styles.itemValue}>${sourceUsdLabels[i]}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -196,6 +207,9 @@ export default function TipPayWith({ visible, amountDhb, walletAddress, value, o
     </View>
   );
 }
+
+// Skipped when the sheet around it re-renders with nothing new for this row.
+export default React.memo(TipPayWith);
 
 const styles = StyleSheet.create({
   box: { borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", backgroundColor: "rgba(255,255,255,0.05)", marginTop: 12 },

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { getNFT } from "../services/nft.service";
@@ -23,6 +23,13 @@ export function useVideoProcessingProgress(tokenId: number | string | undefined)
 }
 const isPending = (status: VideoProcessingStatus | undefined) => status === "pending" || status === "on";
 
+const isForeground = () => AppState.currentState === "active";
+const subscribeForeground = (onChange: () => void) => {
+  const subscription = AppState.addEventListener("change", onChange);
+  return () => subscription.remove();
+};
+const subscribeNothing = () => () => {};
+
 export function markVideoProcessing(client: QueryClient, tokenId: number | string) {
   client.setQueryData(processingKey(tokenId), "pending");
 }
@@ -35,14 +42,12 @@ export function useVideoProcessingStatus(
   visible: boolean,
 ) {
   const client = useQueryClient();
-  const [foreground, setForeground] = useState(AppState.currentState === "active");
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", state => setForeground(state === "active"));
-    return () => subscription.remove();
-  }, []);
-
   const key = processingKey(tokenId);
   const canFollow = isPending(initialStatus) || initialStatus === "failed";
+  // Every video card in a feed runs this hook, and nearly all of them hold a
+  // finished video. Only a card that can still change listens for the app
+  // going to the background, so the rest do not re-render on every return.
+  const foreground = useSyncExternalStore(canFollow ? subscribeForeground : subscribeNothing, isForeground);
   const cached = client.getQueryData<VideoProcessingStatus>(key);
   const active = tokenId != null && visible && foreground && canFollow && isPending(cached ?? initialStatus);
   const waiting = tokenId != null && canFollow && isPending(cached ?? initialStatus);

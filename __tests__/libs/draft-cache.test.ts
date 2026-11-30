@@ -5,6 +5,7 @@ import {
   hasDraft,
   dmDraftKey,
   subscribeDrafts,
+  flushDrafts,
   __resetDraftCacheForTests,
 } from "../../libs/draft-cache";
 import { storage } from "../../libs/storage";
@@ -155,5 +156,47 @@ describe("draft-cache", () => {
     // The most recent write is always among the survivors — writes inside one
     // millisecond must not settle ties by insertion order.
     expect(readDraft("dm:0x309")).toBe("draft 309");
+  });
+
+  describe("a large store", () => {
+    const BIG = "p".repeat(40_000);
+    const onDisk = () => {
+      const raw = storage.getString(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as { d: Record<string, { t: string }> }).d : {};
+    };
+
+    beforeEach(() => { jest.useFakeTimers(); });
+    afterEach(() => { jest.useRealTimers(); });
+
+    it("reads back at once and lands on disk a moment later, in one write", () => {
+      const set = jest.spyOn(storage, "set");
+      writeDraft("editor:one", BIG);
+      for (let i = 0; i < 20; i++) writeDraft("dm:0xabc", `typing ${i}`);
+      expect(readDraft("dm:0xabc")).toBe("typing 19");
+      expect(set).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(300);
+      expect(set).toHaveBeenCalledTimes(1);
+      expect(onDisk()["dm:0xabc"].t).toBe("typing 19");
+      expect(onDisk()["editor:one"].t).toBe(BIG);
+      set.mockRestore();
+    });
+
+    it("lands at once when flushed", () => {
+      writeDraft("editor:one", BIG);
+      writeDraft("dm:0xabc", "leaving the screen");
+      flushDrafts();
+      expect(onDisk()["dm:0xabc"].t).toBe("leaving the screen");
+      __resetDraftCacheForTests();
+      expect(readDraft("dm:0xabc")).toBe("leaving the screen");
+    });
+
+    it("goes back to writing at once when the store is small again", () => {
+      writeDraft("editor:one", BIG);
+      writeDraft("dm:0xabc", "kept");
+      clearDraft("editor:one");
+      expect(onDisk()).toEqual({ "dm:0xabc": expect.objectContaining({ t: "kept" }) });
+      jest.advanceTimersByTime(300);
+      expect(onDisk()["editor:one"]).toBeUndefined();
+    });
   });
 });

@@ -15,7 +15,14 @@ export function presentationNotesText(project: ProjectSnapshot, time: number, sc
     parts.push(`Page ${index + 1}${details.title.trim() ? ` — ${line(details.title)}` : ""}`, details.notes.replace(/\r\n?/g, "\n").trim(), "");
   }
   const result = parts.join("\n") + "\n";
-  let bytes = 0; for (const char of result) { const value = char.codePointAt(0)!; bytes += value < 128 ? 1 : value < 2048 ? 2 : value < 65536 ? 3 : 4; }
+  // UTF-8 length by char code: walking a large string by code point is slow on Hermes.
+  let bytes = 0;
+  for (let i = 0; i < result.length; i++) {
+    const code = result.charCodeAt(i);
+    if (code < 128) bytes += 1; else if (code < 2048) bytes += 2;
+    else if (code >= 0xd800 && code < 0xdc00 && (result.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { bytes += 4; i++; }
+    else bytes += 3;
+  }
   if (bytes > 4 * 1024 * 1024) throw new Error("Choose fewer pages to keep the notes file within 4 MiB");
   return result;
 }

@@ -31,6 +31,7 @@ import Icon, { type IconName } from "../ui/Icon";
 import { ADJUST_RANGES, STUDIO_LOOKS, type StudioAdjustKey } from "../../libs/imageFilters";
 import { downscale, inkOn, loadImage, textBox, type Annotation, type Point, type StudioFont, type TextItem } from "./imageEditSkia";
 import {
+  DEFAULT_CROP,
   bakeStudio,
   defaultEdits,
   outputSize,
@@ -111,14 +112,18 @@ const MIN_CROP = 0.08;
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-function Paint({ draw, width, height }: { draw: (c: any) => void; width: number; height: number }) {
+/**
+ * Memoised: the studio re-renders on every slider tick, finger move and typed
+ * letter, and a canvas whose drawing has not changed should sit those out.
+ */
+const Paint = React.memo(function Paint({ draw, width, height }: { draw: (c: any) => void; width: number; height: number }) {
   const picture = useMemo(() => createPicture((c) => draw(c), { width, height }), [draw, width, height]);
   return (
     <Canvas style={{ width, height }}>
       <Picture picture={picture} />
     </Canvas>
   );
-}
+});
 
 /** Pill button with literal colours: the studio is black on every theme. */
 function Chip({ label, on, onPress, dot }: { label: string; on: boolean; onPress: () => void; dot?: boolean }) {
@@ -234,16 +239,21 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
   }, []);
 
   // The picture's box: the finished crop, or on the Crop tab the whole turned picture.
+  // Keyed on the quarter turns and (off the Crop tab) the kept rect, not the
+  // crop object: dragging the crop frame on the Crop tab then leaves the box,
+  // and with it the picture below, exactly as they are.
+  const boxQuarter = edits.crop.quarter;
+  const boxRect = tab === "crop" ? null : edits.crop.rect;
   const box = useMemo(() => {
     if (!image || !area) return null;
     let aw: number;
     let ah: number;
-    if (tab === "crop") {
-      const tz = turnedSize(image.width(), image.height(), edits.crop.quarter);
+    if (!boxRect) {
+      const tz = turnedSize(image.width(), image.height(), boxQuarter);
       aw = tz.w;
       ah = tz.h;
     } else {
-      const o = outputSize(image, edits.crop);
+      const o = outputSize(image, { quarter: boxQuarter, rect: boxRect });
       aw = o.w;
       ah = o.h;
     }
@@ -255,20 +265,31 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
       w = h * aspect;
     }
     return { w: Math.max(1, Math.floor(w)), h: Math.max(1, Math.floor(h)) };
-  }, [image, area, tab, edits.crop]);
+  }, [image, area, boxQuarter, boxRect]);
 
   const shown = useMemo<StudioEdits>(() => {
     if (!comparing) return edits;
     return { ...defaultEdits(), crop: edits.crop };
   }, [comparing, edits]);
 
+  // The Crop tab's backdrop is the whole turned picture: it takes its colour,
+  // turn, flip and straighten from the edits and nothing from the crop frame.
+  // Held on just those, so a drag of the frame (a state change per finger
+  // move) does not record and draw the photo again each time.
+  const backdrop = useMemo<StudioEdits>(
+    () => ({ ...shown, crop: { ...shown.crop, rect: DEFAULT_CROP.rect } }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shown.lookId, shown.strength, shown.adjust, shown.crop.quarter, shown.crop.flipX, shown.crop.straighten],
+  );
+  const painted = tab === "crop" ? backdrop : shown;
+
   const drawPicture = useCallback(
     (c: any) => {
       if (!image || !box) return;
-      if (tab === "crop") paintUncropped(c, image, box.w, box.h, shown);
-      else paintStudio(c, image, box.w, box.h, shown);
+      if (tab === "crop") paintUncropped(c, image, box.w, box.h, painted);
+      else paintStudio(c, image, box.w, box.h, painted);
     },
-    [image, box, tab, shown],
+    [image, box, tab, painted],
   );
 
   // ── crop ──
@@ -972,7 +993,8 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
   );
 }
 
-function LookThumb({ image, lookId, w, h }: { image: SkImage; lookId: string; w: number; h: number }) {
+/** Memoised: a look's thumbnail only changes with the photo, never with the dials. */
+const LookThumb = React.memo(function LookThumb({ image, lookId, w, h }: { image: SkImage; lookId: string; w: number; h: number }) {
   const draw = useCallback(
     (c: any) => {
       // Cover-fit the thumbnail, then the look at full strength.
@@ -988,4 +1010,4 @@ function LookThumb({ image, lookId, w, h }: { image: SkImage; lookId: string; w:
     [image, lookId, w, h],
   );
   return <Paint draw={draw} width={w} height={h} />;
-}
+});

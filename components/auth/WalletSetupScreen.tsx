@@ -691,7 +691,11 @@ const WalletSetupScreen: React.FC<WalletSetupScreenProps> = memo(
       [restoreSecret]
     );
     const restoreSecretValid = useMemo(
-      () => isRawPrivateKey(normalizedRestoreSecret) || isValidMnemonic(normalizedRestoreSecret),
+      // An empty field is never valid, and asking would load ethers on the
+      // first render of a sheet that is still closed.
+      () =>
+        !!normalizedRestoreSecret &&
+        (isRawPrivateKey(normalizedRestoreSecret) || isValidMnemonic(normalizedRestoreSecret)),
       [normalizedRestoreSecret]
     );
 

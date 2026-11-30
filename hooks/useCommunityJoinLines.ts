@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../services/supabase";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { getAccountSummaries, type AccountSummary } from "../services/user.service";
+import { useIsScreenFocused } from "./useFocusedInterval";
 
 /**
  * "Name joined" lines for a group chat. Nothing is written to the chat table:
@@ -23,9 +24,13 @@ export function useCommunityJoinLines(
   enabled: boolean,
 ): JoinLine[] {
   const [lines, setLines] = useState<JoinLine[]>([]);
+  // Same rule as the chat itself (useCommunityChat): a chat left open under
+  // another screen stops its timer and its live channel, and reads again the
+  // moment it is back on show.
+  const focused = useIsScreenFocused();
 
   useEffect(() => {
-    if (!communityId || !enabled) return;
+    if (!communityId || !enabled || !focused) return;
     let cancelled = false;
 
     const load = async () => {
@@ -77,7 +82,7 @@ export function useCommunityJoinLines(
       clearInterval(timer);
       void supabase.removeChannel(chan);
     };
-  }, [communityId, viewer, enabled]);
+  }, [communityId, viewer, enabled, focused]);
 
   return lines;
 }

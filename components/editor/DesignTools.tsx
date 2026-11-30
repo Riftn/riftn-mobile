@@ -18,9 +18,10 @@ import BulkCreatePanel from "./BulkCreatePanel";
 import { DesignDraftContext } from "./DesignDraftInput";
 import type { ProjectEditLease } from "../../libs/editor/projectEditGate";
 import { DesignDraftInput as TextInput } from "./DesignDraftInput";
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { DesignToolPanelId } from "../../libs/editor/designCommands";
 import { applyDesignPalette, applyDesignStyle, copyDesignStyle, designColours, DESIGN_PALETTES, replaceDesignColour, type DesignStyle } from "../../libs/editor/designTools";
 import type { ProjectSnapshot } from "../../libs/editor/types";
 import DesignTextSearch from "./DesignTextSearch";
@@ -64,10 +65,15 @@ export default function DesignTools({ project, selectedId, current, commit, seek
     const next = operation(latest);
     if (next !== latest) commit(next);
   };
+  // This strip re-renders on every canvas drag frame and playback tick. The search sheet is memoised,
+  // so give it one stable function that always runs the latest handler.
+  const latestChoose = useRef<(id: DesignToolPanelId) => void>(() => {});
+  latestChoose.current = id => { Keyboard.dismiss(); if (id === "pages") onPageChange?.(time); setPanel(id === "layout" ? "groups" : id); };
+  const chooseTool = useCallback((id: DesignToolPanelId) => latestChoose.current(id), []);
   const action = (label: string, onPress: () => void, disabled = false, active = false) => <Pressable key={label} accessibilityRole="button" accessibilityState={{ disabled, selected: active }} disabled={disabled} onPress={onPress} className={`min-h-[40px] justify-center rounded-lg px-3 ${active ? "bg-white/15" : "bg-white/5"}`} style={{ opacity: disabled ? 0.35 : 1 }}><Text className="text-xs text-white">{label}</Text></Pressable>;
   return <DesignDraftContext.Provider value={holdEdits}><View className="border-b border-white/10 py-2" style={{ gap: 10 }}>
     <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 12 }}>
-      <DesignToolSearch onChoose={id => { Keyboard.dismiss(); if (id === "pages") onPageChange?.(time); setPanel(id === "layout" ? "groups" : id); }} />
+      <DesignToolSearch onChoose={chooseTool} />
       {action(t("editor.present.title", { defaultValue: "Present pages" }), () => { setPanel(null); onPresent?.(); }, !onPresent)}
       {action(t('editor.film.title'), () => setPanel(panel === 'film' ? null : 'film'), false, panel === 'film')}
       {action(t("editor.designTools.insert", { defaultValue: "Insert" }), () => setPanel(panel === "insert" ? null : "insert"), false, ["insert", "data", "fill", "qr", "grid", "guides", "compositions", "bulk", "connectors", "symbols", "document", "repeat"].includes(panel ?? ""))}

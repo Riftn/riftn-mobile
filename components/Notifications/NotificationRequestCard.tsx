@@ -93,12 +93,16 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
   const grow = useGrowingTextInput(draft, 22, 120);
 
   // The list recycles rows: a row reused for another notification starts fresh.
-  useEffect(() => {
+  // Reset while rendering, not in an effect: an effect drew the row once with
+  // the last notification's counts and open reply box and then a second time.
+  const [shownId, setShownId] = useState(item._id);
+  if (shownId !== item._id) {
+    setShownId(item._id);
     setVoteDelta(0);
     setReplies(0);
     setReplyOpen(false);
     setDraft("");
-  }, [item._id]);
+  }
   useEffect(() => {
     setMyReaction(comment?.myReaction ?? null);
     setLikes(comment?.likeCount ?? 0);

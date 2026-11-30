@@ -170,6 +170,16 @@ export function splurgeCurrency(locale: string, region?: string | null) {
   }
 }
 
+// Building a number formatter is slow on Hermes and the page prints several
+// amounts on every render, so keep one per locale and currency.
+const amountFormats = new Map<string, Intl.NumberFormat>();
+
 export function formatSplurgeAmount(amount: number, currency: string, locale: string) {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
+  const key = locale + '|' + currency;
+  let format = amountFormats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 });
+    amountFormats.set(key, format);
+  }
+  return format.format(amount);
 }

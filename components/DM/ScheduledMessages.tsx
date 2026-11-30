@@ -9,6 +9,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
+import WhenOpened from "../ui/WhenOpened";
 import Icon from "../ui/Icon";
 import ScheduleSheet from "../Upload/ScheduleSheet";
 import { KitButton, useKitColors } from "../page/PageKit";
@@ -293,19 +294,23 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
         </ScrollView>
       </GlassModal>
 
-      <ScheduleSheet
-        visible={!!moving}
-        onClose={() => setMovingId(null)}
-        scheduledDate={moving && moving.status === "scheduled" ? new Date(moving.sendAt) : null}
-        onSchedule={(date) => {
-          if (!date || !moving) return;
-          const id = moving._id;
-          void run(id, () => updateScheduledDm(id, { sendAt: date }));
-        }}
-        kind="message"
-        moving
-        title={t("dmSchedule.whenTitle", { defaultValue: "Send when?" })}
-      />
+      <WhenOpened open={!!moving}>
+        {() => (
+          <ScheduleSheet
+            visible={!!moving}
+            onClose={() => setMovingId(null)}
+            scheduledDate={moving && moving.status === "scheduled" ? new Date(moving.sendAt) : null}
+            onSchedule={(date) => {
+              if (!date || !moving) return;
+              const id = moving._id;
+              void run(id, () => updateScheduledDm(id, { sendAt: date }));
+            }}
+            kind="message"
+            moving
+            title={t("dmSchedule.whenTitle", { defaultValue: "Send when?" })}
+          />
+        )}
+      </WhenOpened>
     </>
   );
 }

@@ -28,15 +28,19 @@ interface ProfileImageGridProps {
   ListHeaderComponent?: React.ReactElement | null;
 }
 
-const ImageTile = memo(function ImageTile({ post, width, aspectRatio, radius, placeholder, onPress }: {
+// Takes the grid's own press handler and its place in the grid: a closure made
+// per tile by the row was new on every render and undid this memo.
+const ImageTile = memo(function ImageTile({ post, index, width, aspectRatio, radius, placeholder, onImagePress }: {
   post: ImagePost;
+  index: number;
   width: number;
   aspectRatio: number;
   radius: number;
   placeholder: string;
-  onPress?: () => void;
+  onImagePress?: (index: number) => void;
 }) {
   const { t } = useTranslation();
+  const onPress = onImagePress ? () => onImagePress(index) : undefined;
   const path = imagePath(post);
   const uri = path ? getImageUrlApiSimple(path) : "";
   return (
@@ -102,11 +106,12 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
             <ImageTile
               key={imageKey(post, index)}
               post={post}
+              index={index}
               width={row.height * row.tracks[column]}
               aspectRatio={row.tracks[column]}
               placeholder={colors.card}
               radius={radius}
-              onPress={onImagePress ? () => onImagePress(index) : undefined}
+              onImagePress={onImagePress}
             />
           );
         })}

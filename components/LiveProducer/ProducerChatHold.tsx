@@ -8,6 +8,7 @@ import React, { useCallback, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import HoldSheet, { type HoldTile } from "../ui/HoldSheet";
+import WhenOpened from "../ui/WhenOpened";
 import EmojiSheet from "../Upload/EmojiSheet";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/DeleteMessageSheet";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
@@ -115,28 +116,43 @@ export default function ProducerChatHold({ held, onClose, me, tokenId, reactions
         tiles={tiles}
         scrollActions
       />
-      <EmojiSheet
-        visible={!!moreFor}
-        onClose={() => setMoreFor(null)}
-        selected={moreFor ? Object.keys(reactionsOf(moreFor) ?? {}).filter((emoji) => mine(moreFor, emoji)) : undefined}
-        onSelect={(emoji) => { if (moreFor) toggle(moreFor, emoji); }}
-      />
-      <CommentLikersSheet visible={!!reactorsFor} onClose={() => setReactorsFor(null)} commentId={null} chatMessageId={reactorsFor} />
-      <DeleteMessageSheet request={deleteRequest} onClose={() => setDeleteRequest(null)} />
-      <SettingsOptionModal
-        visible={!!modFor}
-        onClose={() => setModFor(null)}
-        title={modFor?.name || t("liveChatModeration.title")}
-        value=""
-        options={[
-          { value: "60", label: t("liveChatModeration.timeout1m") },
-          { value: "600", label: t("liveChatModeration.timeout10m") },
-          { value: "3600", label: t("liveChatModeration.timeout1h") },
-          { value: "ban", label: t("liveChatModeration.ban") },
-          { value: "moderator", label: t("liveChatModeration.makeModerator") },
-        ]}
-        onSelect={(choice) => void moderate(choice)}
-      />
+      {/* This sits on the broadcast screen, which re-renders for every chat
+          line and viewer count. The follow-up sheets are held back until the
+          first time each one is opened. */}
+      <WhenOpened open={!!moreFor}>
+        {() => (
+          <EmojiSheet
+            visible={!!moreFor}
+            onClose={() => setMoreFor(null)}
+            selected={moreFor ? Object.keys(reactionsOf(moreFor) ?? {}).filter((emoji) => mine(moreFor, emoji)) : undefined}
+            onSelect={(emoji) => { if (moreFor) toggle(moreFor, emoji); }}
+          />
+        )}
+      </WhenOpened>
+      <WhenOpened open={!!reactorsFor}>
+        {() => <CommentLikersSheet visible={!!reactorsFor} onClose={() => setReactorsFor(null)} commentId={null} chatMessageId={reactorsFor} />}
+      </WhenOpened>
+      <WhenOpened open={!!deleteRequest}>
+        {() => <DeleteMessageSheet request={deleteRequest} onClose={() => setDeleteRequest(null)} />}
+      </WhenOpened>
+      <WhenOpened open={!!modFor}>
+        {() => (
+          <SettingsOptionModal
+            visible={!!modFor}
+            onClose={() => setModFor(null)}
+            title={modFor?.name || t("liveChatModeration.title")}
+            value=""
+            options={[
+              { value: "60", label: t("liveChatModeration.timeout1m") },
+              { value: "600", label: t("liveChatModeration.timeout10m") },
+              { value: "3600", label: t("liveChatModeration.timeout1h") },
+              { value: "ban", label: t("liveChatModeration.ban") },
+              { value: "moderator", label: t("liveChatModeration.makeModerator") },
+            ]}
+            onSelect={(choice) => void moderate(choice)}
+          />
+        )}
+      </WhenOpened>
     </>
   );
 }

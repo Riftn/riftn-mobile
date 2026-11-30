@@ -29,7 +29,9 @@ interface Props {
   onPoll: (poll: LivePoll | null) => void;
 }
 
-export function PollEditor({ poll, onPoll }: Props) {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const PollEditor = React.memo(function PollEditor({ poll, onPoll }: Props) {
   const { t } = useTranslation();
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState<string[]>(["", ""]);
@@ -140,6 +142,7 @@ export function PollEditor({ poll, onPoll }: Props) {
                 onPress={() => setOptions((list) => list.filter((_, j) => j !== i))}
                 accessibilityLabel={t("liveStudio.polls.removeOption", { n: i + 1 })}
                 className="p-1"
+                hitSlop={8}
               >
                 <Icon name="X" size={16} color="#a1a1aa" />
               </TouchableOpacity>
@@ -175,4 +178,4 @@ export function PollEditor({ poll, onPoll }: Props) {
       </TouchableOpacity>
     </View>
   );
-}
+});

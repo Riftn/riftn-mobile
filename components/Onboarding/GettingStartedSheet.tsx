@@ -30,6 +30,11 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 // pop so the Root already underneath is reused rather than stacked again.
 const TAB_DESTINATIONS = new Set<ScreenNames>([ScreenNames.Home, ScreenNames.Explore]);
 
+// The step buttons are about 28pt tall and Skip is a bare word: reach past
+// the drawn edge so a near miss still counts.
+const STEP_BUTTON_SLOP = { top: 8, bottom: 8 };
+const STEP_SKIP_SLOP = { top: 12, bottom: 12, left: 8, right: 8 };
+
 interface GettingStartedSheetProps {
   visible: boolean;
   onClose: () => void;
@@ -116,6 +121,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
                         <TouchableOpacity
                           onPress={() => go(step)}
                           activeOpacity={0.8}
+                          hitSlop={STEP_BUTTON_SLOP}
                           className="rounded-lg px-3 py-1.5"
                           style={{ backgroundColor: "#FFFFFF" }}
                         >
@@ -126,6 +132,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
                         <TouchableOpacity
                           onPress={() => onboarding.markDone(step.id)}
                           activeOpacity={0.8}
+                          hitSlop={STEP_BUTTON_SLOP}
                           className="rounded-lg px-3 py-1.5 bg-white/10 border border-white/20"
                         >
                           <Text className="text-white/80 text-xs font-semibold">
@@ -135,6 +142,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
                         <TouchableOpacity
                           onPress={() => onboarding.skip(step.id)}
                           activeOpacity={0.7}
+                          hitSlop={STEP_SKIP_SLOP}
                         >
                           <Text className="text-theme-neutrals-500 text-xs">
                             {t("onboarding.checklist.skip")}

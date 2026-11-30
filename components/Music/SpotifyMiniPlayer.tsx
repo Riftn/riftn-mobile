@@ -140,6 +140,38 @@ function SpotifyMiniPlayerPanel({ uri }: { uri: string }) {
     if (/^https?:\/\//i.test(url) || /^spotify:/i.test(url)) void Linking.openURL(url).catch(() => {});
   }, []);
 
+  // Built once per song engine: this panel also re-renders on every stage
+  // context change (reactions, speakers), and the WebView has no reason to.
+  const web = useMemo(
+    () => (
+      <WebView
+        ref={webRef}
+        source={{ html, baseUrl: BASE_URL }}
+        originWhitelist={['*']}
+        onMessage={onMessage}
+        javaScriptEnabled
+        domStorageEnabled
+        mediaPlaybackRequiresUserAction={false}
+        allowsInlineMediaPlayback
+        scrollEnabled={false}
+        bounces={false}
+        overScrollMode="never"
+        setSupportMultipleWindows
+        onOpenWindow={(e) => openOutside(e.nativeEvent.targetUrl)}
+        onShouldStartLoadWithRequest={(req) => {
+          if (req.url === 'about:blank' || req.url.startsWith(BASE_URL)) return true;
+          // iOS reports sub-frame loads here too; the embed iframe must load.
+          if (req.isTopFrame === false) return true;
+          openOutside(req.url);
+          return false;
+        }}
+        style={styles.webview}
+        containerStyle={styles.webview}
+      />
+    ),
+    [html, onMessage, openOutside],
+  );
+
   const aboveLiveBar = !!currentSpace && isConnected;
   // Spotify's own player shows only when it has to be tapped; otherwise it
   // plays out of sight and our bar steps in when the card is not on screen.
@@ -152,30 +184,7 @@ function SpotifyMiniPlayerPanel({ uri }: { uri: string }) {
         {showBar && <SpotifyNowPlayingBar />}
         {/* Same element whether shown or not, so the song never reloads. */}
         <View style={[styles.frame, !showEmbed && styles.frameHidden]} pointerEvents={showEmbed ? 'auto' : 'none'}>
-          <WebView
-            ref={webRef}
-            source={{ html, baseUrl: BASE_URL }}
-            originWhitelist={['*']}
-            onMessage={onMessage}
-            javaScriptEnabled
-            domStorageEnabled
-            mediaPlaybackRequiresUserAction={false}
-            allowsInlineMediaPlayback
-            scrollEnabled={false}
-            bounces={false}
-            overScrollMode="never"
-            setSupportMultipleWindows
-            onOpenWindow={(e) => openOutside(e.nativeEvent.targetUrl)}
-            onShouldStartLoadWithRequest={(req) => {
-              if (req.url === 'about:blank' || req.url.startsWith(BASE_URL)) return true;
-              // iOS reports sub-frame loads here too; the embed iframe must load.
-              if (req.isTopFrame === false) return true;
-              openOutside(req.url);
-              return false;
-            }}
-            style={styles.webview}
-            containerStyle={styles.webview}
-          />
+          {web}
         </View>
         {showEmbed && (
           // dark-surface: keeps the theme's control material off this X,

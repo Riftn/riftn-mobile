@@ -125,6 +125,10 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
   return { wallet, status, buying, connecting, handleConnect, handleDisconnect, handleBuy };
 }
 
+// Approve / Disconnect are bare 12pt words, 12pt apart: taller to tap, and
+// half the gap each sideways so they never overlap.
+const ROW_ACTION_HIT_SLOP = { top: 12, bottom: 12, left: 6, right: 6 } as const;
+
 const MultiPostPanel: React.FC = () => {
   const { t } = useTranslation();
   const [stopIndex, setStopIndex] = useState(3);
@@ -221,11 +225,11 @@ const MultiPostPanel: React.FC = () => {
                 right={
                   <View className="flex-row items-center gap-3">
                     {a.pending && a.approvalUrl ? (
-                      <TouchableOpacity onPress={() => Linking.openURL(a.approvalUrl!)} accessibilityRole="button">
+                      <TouchableOpacity onPress={() => Linking.openURL(a.approvalUrl!)} accessibilityRole="button" hitSlop={ROW_ACTION_HIT_SLOP}>
                         <Text className="text-white text-xs font-medium">{t("multiPost.approve")}</Text>
                       </TouchableOpacity>
                     ) : null}
-                    <TouchableOpacity onPress={() => handleDisconnect(a.id)} accessibilityRole="button" accessibilityLabel={t("multiPost.disconnect")}>
+                    <TouchableOpacity onPress={() => handleDisconnect(a.id)} accessibilityRole="button" accessibilityLabel={t("multiPost.disconnect")} hitSlop={ROW_ACTION_HIT_SLOP}>
                       <Text className="text-theme-neutrals-400 text-xs">{t("multiPost.disconnect")}</Text>
                     </TouchableOpacity>
                   </View>

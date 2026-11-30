@@ -39,7 +39,9 @@ function Pill({ label, onPress, disabled, solid }: { label: string; onPress: () 
   );
 }
 
-export function SubathonEditor({ subathon, onChange }: { subathon: MySubathon | null; onChange: (next: MySubathon) => void }) {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const SubathonEditor = React.memo(function SubathonEditor({ subathon, onChange }: { subathon: MySubathon | null; onChange: (next: MySubathon) => void }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<SubathonSettings | null>(null);
   const [minutes, setMinutes] = useState(60);
@@ -115,4 +117,4 @@ export function SubathonEditor({ subathon, onChange }: { subathon: MySubathon | 
       </View>
     </View>
   );
-}
+});

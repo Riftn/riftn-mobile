@@ -66,6 +66,12 @@ let current: { address: string; keys: IdentityKeyPair } | null = null;
 let setupInFlight: Promise<{ publicKey: string }> | null = null;
 // Keep prior session keys for history; the current peer key is still refreshed.
 const sessionKeys = new Map<string, Uint8Array>();
+// Keys derived while trying older identities and peer keys on a line the
+// current key cannot open. Each one is an X25519 exchange in plain JS, tens of
+// milliseconds on a phone, and a run of unreadable lines used to redo the same
+// few for every line on every load. Held per identity object, so they go when
+// the identity does, and dropped wherever sessionKeys is.
+let historyKeys = new WeakMap<IdentityKeyPair, Map<string, Uint8Array>>();
 let previousIdentities: IdentityKeyPair[] = [];
 const historicalPublicKeys = new Map<string, Set<string>>();
 let historyWrite: Promise<void> = Promise.resolve();
@@ -155,6 +161,7 @@ export async function loadIdentity(address: string): Promise<boolean> {
     refreshAttempts.clear();
     peerKeys.clear();
     sessionKeys.clear();
+    historyKeys = new WeakMap();
     notify();
     return true;
   } catch {
@@ -173,6 +180,7 @@ export function unloadIdentity(): void {
   refreshes.clear();
   peerFetches.clear();
   sessionKeys.clear();
+  historyKeys = new WeakMap();
   peerKeys.clear();
   notify();
 }
@@ -247,6 +255,7 @@ export function setupIdentity(address: string, provider?: any): Promise<{ public
     await writeStored(addr, keys);
     current = { address: addr, keys };
     sessionKeys.clear();
+    historyKeys = new WeakMap();
     const publicKey = toBase64(keys.publicKey);
     await publishPublicKey(publicKey);
     peerKeys.set(addr, { key: publicKey, at: Date.now() });
@@ -375,9 +384,18 @@ function openHistory(peerAddress: string, envelope: string): string | null {
     try { return decryptText(envelope, key); } catch { /* try another retained key */ }
   }
   for (const identity of [current.keys, ...previousIdentities]) {
+    let derived = historyKeys.get(identity);
+    if (!derived) historyKeys.set(identity, (derived = new Map()));
     for (const pub of [...publicKeys, toBase64(identity.publicKey)]) {
       try {
-        return decryptText(envelope, deriveSessionKey(identity.privateKey, fromBase64(pub), current.address, peer));
+        // The address is in the id because it goes into the derivation too.
+        const id = `${current.address}:${peer}:${pub}`;
+        let key = derived.get(id);
+        if (!key) {
+          key = deriveSessionKey(identity.privateKey, fromBase64(pub), current.address, peer);
+          derived.set(id, key);
+        }
+        return decryptText(envelope, key);
       } catch { /* wrong historical key or unauthenticated envelope */ }
     }
   }
@@ -443,10 +461,11 @@ export async function decryptFromPeer(peerAddress: string, envelope: string): Pr
     refresh = getSessionKey(peer, true);
     refreshes.set(peer, refresh);
   }
-  if (refresh) {
-    try { await refresh; }
-    finally { if (refreshes.get(peer) === refresh) refreshes.delete(peer); }
-  }
+  // No refresh to wait for means nothing has changed since the attempt just
+  // above, so trying the same keys again could only fail the same way.
+  if (!refresh) return null;
+  try { await refresh; }
+  finally { if (refreshes.get(peer) === refresh) refreshes.delete(peer); }
   return current === identity ? openHistory(peer, envelope) : null;
 }
 

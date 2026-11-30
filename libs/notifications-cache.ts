@@ -42,9 +42,11 @@ const sameWallet = (a: string | null | undefined, b: string | null | undefined) 
 /** API rows plus the Supabase-side rows, newest first, as the screen lists them. */
 export function mergeFirstPage(api: NotificationItem[], custom: NotificationItem[]): NotificationItem[] {
   if (!custom.length) return api;
-  return [...api, ...custom].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+  // Each date is parsed once, not twice per comparison; same order as before.
+  return [...api, ...custom]
+    .map((row) => ({ row, at: new Date(row.createdAt).getTime() }))
+    .sort((a, b) => b.at - a.at)
+    .map((entry) => entry.row);
 }
 
 export function readNotificationSnapshot(wallet: string | null | undefined): NotificationSnapshot | null {

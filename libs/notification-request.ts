@@ -77,10 +77,18 @@ function batcher<T>(run: (ids: string[], scope: string) => Promise<Map<string, T
 
 /** `scope` is the viewer's lowercased wallet, for their own reaction. */
 export const loadRequestComment = batcher<RequestCommentView>(async (ids, viewer) => {
-  const { data, error } = await supabase
-    .from('feature_request_comments')
-    .select('id, feature_request_id, wallet_address, username, content, media_url, media_type')
-    .in('id', ids);
+  // The reactions are keyed by the same ids, so both reads go out together
+  // and the card waits for one round trip instead of two.
+  const [{ data, error }, { data: reactions }] = await Promise.all([
+    supabase
+      .from('feature_request_comments')
+      .select('id, feature_request_id, wallet_address, username, content, media_url, media_type')
+      .in('id', ids),
+    supabase
+      .from('feature_request_comment_reactions')
+      .select('comment_id, wallet_address, reaction')
+      .in('comment_id', ids),
+  ]);
   if (error) throw error;
   const rows = (data || []) as Array<{
     id: string; feature_request_id: string; wallet_address: string; username: string | null;
@@ -89,10 +97,6 @@ export const loadRequestComment = batcher<RequestCommentView>(async (ids, viewer
   const out = new Map<string, RequestCommentView>();
   if (!rows.length) return out;
 
-  const { data: reactions } = await supabase
-    .from('feature_request_comment_reactions')
-    .select('comment_id, wallet_address, reaction')
-    .in('comment_id', rows.map((r) => r.id));
   const likes = new Map<string, number>();
   const mine = new Map<string, PostReaction>();
   for (const r of (reactions || []) as Array<{ comment_id: string; wallet_address: string; reaction: PostReaction }>) {

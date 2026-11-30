@@ -1,6 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useRef, useMemo, useEffect, useSyncExternalStore } from 'react';
-import { useTranslation as useI18n } from 'react-i18next';
 import { translateText, getUserLanguage } from '../services/translation.service';
 import { normalizeLanguageCode } from '../i18n/language-code';
 import { autoTranslateEnabled, subscribeAutoTranslate } from '../libs/auto-translate-setting';
@@ -87,9 +86,9 @@ export function useTranslation(
   resetKey?: string,
   { showSuccessToast = true }: { showSuccessToast?: boolean } = {},
 ): UseTranslationResult {
-  const { t: _copy } = _useCopy();
+  // One i18n subscription per card or chat line, not two.
+  const { t: _copy, i18n } = _useCopy();
   const isChat = auto === 'chat';
-  const { i18n } = useI18n();
   const targetLang = useMemo(() => getUserLanguage(), [i18n.language]);
   const autoEnabled = useSyncExternalStore(subscribeAutoTranslate, autoTranslateEnabled);
   const readLanguages = useSyncExternalStore(subscribeReadLanguages, getReadLanguages);
@@ -129,19 +128,23 @@ export function useTranslation(
     genRef.current += 1;
   }, []);
 
-  const hasEnoughText = useMemo(() => {
-    const combined = Object.values(texts).join(' ');
-    return stripEmojis(combined).length >= MIN_TRANSLATABLE_LENGTH;
-  }, [texts]);
+  // The memos below key on this string, not on `texts`: a caller that builds
+  // the object inline would otherwise redo every unicode regex pass and the
+  // language guess on each render of its row.
+  const joinedText = Object.values(texts).join(' ');
+  const hasEnoughText = useMemo(
+    () => stripEmojis(joinedText).length >= MIN_TRANSLATABLE_LENGTH,
+    [joinedText],
+  );
 
   // Two unicode regex passes over the caption; per caption, not per render.
   const combinedProse = useMemo(
-    () => Object.values(texts).join(' ').replace(/https?:\/\/\S+|[@#$]\S+/g, '').replace(/[^\p{L}]/gu, ''),
-    [texts],
+    () => joinedText.replace(/https?:\/\/\S+|[@#$]\S+/g, '').replace(/[^\p{L}]/gu, ''),
+    [joinedText],
   );
   const reliableBackendLang = combinedProse.length >= 60 && detectedLanguage !== 'und' ? detectedLanguage : null;
   const knownLang = resolvedLang || reliableBackendLang;
-  const guessedLang = useMemo(() => guessTextLanguage(Object.values(texts).join(' ')), [texts]);
+  const guessedLang = useMemo(() => guessTextLanguage(joinedText), [joinedText]);
   const textLang = resolvedLang || reliableBackendLang || guessedLang || null;
   // Auto-translate leaves "Languages I read" as written. The backend's label
   // counts here even on short text: a wrong skip only leaves Translate to tap.

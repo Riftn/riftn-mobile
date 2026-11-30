@@ -58,8 +58,11 @@ export async function buildContract(
 
     if (signerOrProvider._isSigner) {
       try {
-        const signerAddy = await signerOrProvider.getAddress();
-        const signerChainId= await signerOrProvider.getChainId?.();
+        // Two independent reads: ask together, not one after the other.
+        await Promise.all([
+          signerOrProvider.getAddress(),
+          signerOrProvider.getChainId?.(),
+        ]);
         // console.log("[buildContract] Signer validation params", {signerAddy, signerChainId, signerOrProvider: signerOrProvider.provider?.writeContract});
       } catch (e) {
         console.warn("[buildContract] Signer validation failed, retrying", e);
@@ -85,13 +88,6 @@ export async function buildContract(
 async function deriveSignerOrProvider(eip1193: any, withSigner: boolean) {
   const logPrefix = "[use-web3][derive]";
   try {
-    // Check persisted auth method (used by the local-provider fallback below)
-    let authMethod: 'local' | null = null;
-    try {
-      const { method } = await getAuthMethod();
-      authMethod = method;
-    } catch {}
-
     // Fast-path: if we were given an ethers Signer or Provider directly, just return it
     if ((eip1193 as any)?._isSigner) {
       console.log(`${logPrefix} detected ethers Signer; returning as-is`);
@@ -201,6 +197,15 @@ async function deriveSignerOrProvider(eip1193: any, withSigner: boolean) {
     }
 
     // Attempt D (local-provider specific): request private key and construct a Wallet signer
+    // The persisted auth method is read only here. It is two keychain reads,
+    // and every path above answers without it, so they no longer wait for it.
+    let authMethod: 'local' | null = null;
+    if (hasRequest) {
+      try {
+        const { method } = await getAuthMethod();
+        authMethod = method;
+      } catch {}
+    }
     if (hasRequest && authMethod === 'local') {
       try {
         const privateKey = await eip1193.request({ method: "private_key" });
@@ -412,12 +417,20 @@ export async function prepareDhbSpend(
   const owner: string | undefined = await tokenContract.signer?.getAddress?.();
   if (!owner) throw new Error(i18n.t("wallet.notReady"));
 
-  const balance = await tokenContract.balanceOf(owner);
+  // Balance and allowance are separate chain reads, so both go out at once.
+  // They are still judged in the old order: balance first, then allowance.
+  const balanceRead = tokenContract.balanceOf(owner);
+  const allowanceRead: Promise<any> = (async () => tokenContract.allowance(owner, spender))();
+  // Handled here so a failed allowance read is not reported as unhandled when
+  // the balance check below throws first; the await further down still throws.
+  allowanceRead.catch(() => {});
+
+  const balance = await balanceRead;
   if (ethers.BigNumber.from(balance).lt(amount)) {
     throw new Error(i18n.t("wallet.insufficientBalance", { symbol: tokenLabel() }));
   }
 
-  const allowance = await tokenContract.allowance(owner, spender);
+  const allowance = await allowanceRead;
   if (ethers.BigNumber.from(allowance).lt(amount)) {
     const approval = await writeContractAA(
       tokenContract,

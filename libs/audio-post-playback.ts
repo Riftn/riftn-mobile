@@ -26,7 +26,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAudioPlayer, type AudioPlayer, type AudioStatus } from "expo-audio";
 import type { EventSubscription } from "expo-modules-core";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { releaseAudioFocus, requestAudioFocus } from "./audioFocus";
 import { configureForBackgroundPlayback } from "./audioSession";
@@ -643,6 +643,23 @@ export function useAudioPostPlayback(): AudioPostPlaybackState {
     };
   }, []);
   return snapshot;
+}
+
+function subscribeToPlayback(notify: () => void) {
+  subscribers.add(notify);
+  return () => {
+    subscribers.delete(notify);
+  };
+}
+
+/**
+ * The popped-out post as one card sees it: the live state while the corner
+ * player holds this card's track, the idle state otherwise. The playhead is
+ * published ten times a second, and a card whose track is not the one playing
+ * has no use for those ticks, so it is not re-rendered by them.
+ */
+export function useAudioPostPlaybackFor(tokenId: string): AudioPostPlaybackState {
+  return useSyncExternalStore(subscribeToPlayback, () => (state.tokenId === tokenId ? state : IDLE));
 }
 
 /** The current state, for code that is not a component. */

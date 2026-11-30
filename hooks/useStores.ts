@@ -10,6 +10,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * yet — it needs the image-upload pipeline. Buying, browsing and reviewing are
  * complete.
  */
+import { useMemo } from "react";
 import {
   useQuery,
   useInfiniteQuery,
@@ -375,7 +376,11 @@ export function useBrowseListings(category?: string, sort?: string, search?: str
     // Keep the previous grid visible while new filters load, as on web.
     placeholderData: keepPreviousData,
   });
-  return { ...query, data: query.data?.pages.flat() };
+  // Same array until a page actually changes: a fresh flat() every render hands
+  // the grid new `data` on each keystroke and re-renders every card.
+  const pages = query.data?.pages;
+  const data = useMemo(() => pages?.flat(), [pages]);
+  return { ...query, data };
 }
 
 export function useStoreById(storeId: string | undefined) {

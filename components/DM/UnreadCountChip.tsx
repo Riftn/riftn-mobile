@@ -33,6 +33,14 @@ function SideLine({ progress, side, echo, color }: { progress: SharedValue<numbe
  * it shows up and each time the number goes up.
  */
 export default memo(function UnreadCountChip({ count }: { count: number }) {
+  // Every chat row renders this and most have nothing unread, so the animated
+  // styles are only set up for a row that has a number to show. A count that
+  // comes back from zero mounts the chip fresh and rings, as it did before.
+  if (!(count > 0)) return null;
+  return <Chip count={count} />;
+});
+
+function Chip({ count }: { count: number }) {
   const { isLight } = useAppTheme();
   const { messagesPills: pills } = useAppPrefs();
   const reduced = useReducedMotion();
@@ -55,7 +63,6 @@ export default memo(function UnreadCountChip({ count }: { count: number }) {
   const rim = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, .1, .6, 1], [0, .4, .3, 0], Extrapolation.CLAMP),
   }));
-  if (!(count > 0)) return null;
   const label = count > 99 ? '99+' : String(count);
   return (
     <Animated.View style={[{ overflow: 'visible' }, wiggle]}>
@@ -74,4 +81,4 @@ export default memo(function UnreadCountChip({ count }: { count: number }) {
       {[0, 1, 2, 3].map(i => <SideLine key={i} progress={progress} side={i % 2} echo={i > 1 ? 1 : 0} color={red} />)}
     </Animated.View>
   );
-});
+}

@@ -13,7 +13,9 @@ import { parseControls, type OverlayControls } from "../../libs/live-overlay/typ
 
 const SWITCHES: Array<keyof OverlayControls> = ["alertsPaused", "soundsMuted", "readAloudMuted"];
 
-export function QuickControls({ overlay, queryKey }: { overlay: CreatorOverlay; queryKey: readonly unknown[] }) {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const QuickControls = React.memo(function QuickControls({ overlay, queryKey }: { overlay: CreatorOverlay; queryKey: readonly unknown[] }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const controls = parseControls(overlay.controls);
@@ -52,4 +54,4 @@ export function QuickControls({ overlay, queryKey }: { overlay: CreatorOverlay; 
       ))}
     </View>
   );
-}
+});

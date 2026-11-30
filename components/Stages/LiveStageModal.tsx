@@ -64,7 +64,9 @@ interface FloatingEmojiProps {
   onDone: (id: number) => void;
 }
 
-const FloatingEmoji: React.FC<FloatingEmojiProps> = ({ reaction, onDone }) => {
+// The cards below are memoised: the room re-renders on every reaction, voice
+// level and keystroke, and none of that changes a card whose props did not.
+const FloatingEmoji = React.memo<FloatingEmojiProps>(function FloatingEmoji({ reaction, onDone }) {
   const { width: SW, height: SH } = useWindowDimensions();
   const translateY = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(1)).current;
@@ -102,7 +104,7 @@ const FloatingEmoji: React.FC<FloatingEmojiProps> = ({ reaction, onDone }) => {
       {reaction.emoji}
     </Animated.Text>
   );
-};
+});
 
 // ── SpeakerCard ────────────────────────────────────────────────────────────
 
@@ -139,7 +141,7 @@ interface SpeakerCardProps {
   onOpenProfile?: (identifier: string) => void;
 }
 
-const SpeakerCard: React.FC<SpeakerCardProps> = ({ participant, isHost, isSpeaking, onRemove, reaction, onOpenProfile }) => {
+const SpeakerCard = React.memo<SpeakerCardProps>(function SpeakerCard({ participant, isHost, isSpeaking, onRemove, reaction, onOpenProfile }) {
   const { t } = useTranslation();
   const { width: SW } = useWindowDimensions();
   const name = participant.username || `${participant.wallet_address.slice(0, 6)}...`;
@@ -235,7 +237,7 @@ const SpeakerCard: React.FC<SpeakerCardProps> = ({ participant, isHost, isSpeaki
       )}
     </TouchableOpacity>
   );
-};
+});
 
 // ── HandRequestRow ─────────────────────────────────────────────────────────
 
@@ -244,7 +246,7 @@ interface HandRequestRowProps {
   onApprove: (addr: string) => void;
 }
 
-const HandRequestRow: React.FC<HandRequestRowProps> = ({ request, onApprove }) => {
+const HandRequestRow = React.memo<HandRequestRowProps>(function HandRequestRow({ request, onApprove }) {
   const { t } = useTranslation();
   const name = request.username || `${request.wallet_address.slice(0, 8)}...`;
   return (
@@ -288,7 +290,7 @@ const HandRequestRow: React.FC<HandRequestRowProps> = ({ request, onApprove }) =
       </TouchableOpacity>
     </View>
   );
-};
+});
 
 // ── ListenerCard ───────────────────────────────────────────────────────────
 
@@ -304,7 +306,7 @@ interface ListenerCardProps {
   onOpenProfile?: (identifier: string) => void;
 }
 
-const ListenerCard: React.FC<ListenerCardProps> = ({ participant, onInvite, reaction, onOpenProfile }) => {
+const ListenerCard = React.memo<ListenerCardProps>(function ListenerCard({ participant, onInvite, reaction, onOpenProfile }) {
   const { t } = useTranslation();
   const { width: SW } = useWindowDimensions();
   const name = participant.username || `${participant.wallet_address.slice(0, 6)}...`;
@@ -345,7 +347,7 @@ const ListenerCard: React.FC<ListenerCardProps> = ({ participant, onInvite, reac
       )}
     </TouchableOpacity>
   );
-};
+});
 
 // ── LiveStageModal ─────────────────────────────────────────────────────────
 

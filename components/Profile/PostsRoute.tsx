@@ -37,9 +37,20 @@ import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScrol
 const noopScroll = () => {};
 
 const PAGE_SIZE = 20;
-// Stable, and drops the press event a Pressable hands its onLongPress.
-const holdForBackground = (post: Record<string, any>) => () =>
+// Drops the press event a Pressable hands its onLongPress. One handler per
+// post, kept: a new one on each render of a row broke the card's memo, so
+// every row coming into view redrew all of your own posts on screen.
+const makeHoldForBackground = (post: Record<string, any>) => () =>
   openPostBgPicker(typeof post.description === "string" ? post.description : undefined, post);
+const holdHandlers = new WeakMap<object, ReturnType<typeof makeHoldForBackground>>();
+const holdForBackground = (post: Record<string, any>) => {
+  let hold = holdHandlers.get(post);
+  if (!hold) {
+    hold = makeHoldForBackground(post);
+    holdHandlers.set(post, hold);
+  }
+  return hold;
+};
 const MAX_REPLY_PAGES = 10;
 
 type ProfilePostRow =
@@ -246,11 +257,11 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         item: reply,
       })),
     ];
-    rows.sort(
-      (first, second) =>
-        new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime(),
-    );
-    return rows;
+    // Each date is read once, not twice per comparison: a long comment
+    // history is hundreds of rows.
+    const timed = rows.map((row) => ({ row, at: new Date(row.createdAt).getTime() }));
+    timed.sort((first, second) => second.at - first.at);
+    return timed.map((entry) => entry.row);
   }, [posts, replies]);
 
   const rowKeyExtractor = useCallback((row: ProfilePostRow) => row.key, []);
@@ -411,4 +422,6 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
   );
 };
 
-export default PostsRoute;
+// Memoised: the tabs component re-renders while you scroll (its tab bar pins
+// and unpins); that should not rebuild this tab and its list.
+export default React.memo(PostsRoute);

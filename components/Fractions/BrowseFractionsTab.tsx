@@ -5,9 +5,10 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * a fraction could only be bought by someone who already knew which post they
  * wanted.
  */
-import React, { useMemo, useState } from "react";
+import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, Text, StyleSheet, Pressable, FlatList, ScrollView, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import { DhbCoin } from "../common/DhbCoin";
@@ -27,12 +28,80 @@ import {
   useMarketListings,
   useSellerStatsBatch,
   type FractionListing,
+  type FractionSellerStats,
   type MarketSort,
 } from "../../hooks/useFractionMarket";
 
 interface Props {
   onOpenListing: (listing: FractionListing) => void;
 }
+
+// Stable stand-ins while a query has no data, so memoised props do not change every render.
+const NO_LISTINGS: FractionListing[] = [];
+const NO_STATS: Record<string, FractionSellerStats> = {};
+const NO_ROWS: (FractionListing | null)[] = [];
+
+const listingKey = (l: FractionListing | null, i: number) => l?.id ?? `spacer-${i}`;
+
+/**
+ * One listing in the grid, memoised: the search field lives in the same
+ * component as the list, so every keystroke used to re-render (and re-format
+ * the prices of) every tile on screen.
+ */
+const ListingTile = memo(function ListingTile({ item, mine, dhbUsd, stats, onOpenListing, t }: {
+  item: FractionListing;
+  mine: boolean;
+  dhbUsd: number;
+  stats: FractionSellerStats | undefined;
+  onOpenListing: (listing: FractionListing) => void;
+  t: TFunction;
+}) {
+  const onPress = useCallback(() => onOpenListing(item), [onOpenListing, item]);
+  const available = item.quantity - item.filled_quantity;
+  const totalDhb = available * item.price_per_fraction;
+  const sharePct = ((available / TOTAL_FRACTIONS) * 100).toFixed(1);
+  const free = Number(item.price_per_fraction) === 0;
+  return (
+    <FractionTile
+      tokenId={item.token_id}
+      title={item.post_title}
+      imageUrl={item.post_image_url ? cdnImage(item.post_image_url, { width: 200 }) : null}
+      postType={item.post_type}
+      units={available}
+      showYours={mine}
+      showFree={free}
+      onPress={onPress}
+    >
+      <View style={styles.inline}>
+        <Icon name="Users" size={11} color="#808089" />
+        <Text style={styles.creator} numberOfLines={1}>
+          {item.creator_username || shortAddress(item.seller_address)}
+        </Text>
+      </View>
+      {free ? (
+        <>
+          <Text style={styles.price}>{t("fractions.claim")}</Text>
+          <Text style={styles.meta} numberOfLines={2}>
+            {t("fractions.freeShare", { pct: sharePct })}
+          </Text>
+        </>
+      ) : (
+        <>
+          <View style={styles.inline}>
+            <DhbCoin size={14} />
+            <Text style={styles.price}>{fmt(item.price_per_fraction, 4)}</Text>
+            <Text style={styles.unit}>{t("fractions.perFractionShort")}</Text>
+          </View>
+          <Text style={styles.meta} numberOfLines={2}>
+            {fmt(totalDhb)} <DhbCoin size={10} /> {t("fractions.forShareOfPost", { pct: sharePct })}
+            {dhbUsd > 0 ? ` · $${fmt(totalDhb * dhbUsd)}` : ""}
+          </Text>
+        </>
+      )}
+      <SellerTrustBadge stats={stats} compact />
+    </FractionTile>
+  );
+});
 
 const BrowseFractionsTab: React.FC<Props> = ({ onOpenListing }) => {
   const { t } = useTranslation();
@@ -42,8 +111,8 @@ const BrowseFractionsTab: React.FC<Props> = ({ onOpenListing }) => {
   const [search, setSearch] = useSurfaceDraft("components/Fractions/BrowseFractionsTab.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial();
   const debounced = useDebouncedValue(search, 300);
-  const { data: listings = [], isLoading, isError, refetch, isRefetching } = useMarketListings(sort, debounced);
-  const { data: sellerStats = {} } = useSellerStatsBatch(listings.map((l) => l.seller_address));
+  const { data: listings = NO_LISTINGS, isLoading, isError, refetch, isRefetching } = useMarketListings(sort, debounced);
+  const { data: sellerStats = NO_STATS } = useSellerStatsBatch(listings.map((l) => l.seller_address));
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
@@ -57,55 +126,22 @@ const BrowseFractionsTab: React.FC<Props> = ({ onOpenListing }) => {
     [listings],
   );
 
-  const renderItem = ({ item }: { item: FractionListing | null }) => {
+  const renderItem = useCallback(({ item }: { item: FractionListing | null }) => {
     // The odd tile out gets an empty partner so it keeps half the row instead
     // of stretching across all of it.
     if (!item) return <View style={styles.spacer} />;
-    const available = item.quantity - item.filled_quantity;
-    const totalDhb = available * item.price_per_fraction;
-    const sharePct = ((available / TOTAL_FRACTIONS) * 100).toFixed(1);
-    const free = Number(item.price_per_fraction) === 0;
     return (
-      <FractionTile
-        tokenId={item.token_id}
-        title={item.post_title}
-        imageUrl={item.post_image_url ? cdnImage(item.post_image_url, { width: 200 }) : null}
-        postType={item.post_type}
-        units={available}
-        showYours={item.seller_address.toLowerCase() === wallet}
-        showFree={free}
-        onPress={() => onOpenListing(item)}
-      >
-        <View style={styles.inline}>
-          <Icon name="Users" size={11} color="#808089" />
-          <Text style={styles.creator} numberOfLines={1}>
-            {item.creator_username || shortAddress(item.seller_address)}
-          </Text>
-        </View>
-        {free ? (
-          <>
-            <Text style={styles.price}>{t("fractions.claim")}</Text>
-            <Text style={styles.meta} numberOfLines={2}>
-              {t("fractions.freeShare", { pct: sharePct })}
-            </Text>
-          </>
-        ) : (
-          <>
-            <View style={styles.inline}>
-              <DhbCoin size={14} />
-              <Text style={styles.price}>{fmt(item.price_per_fraction, 4)}</Text>
-              <Text style={styles.unit}>{t("fractions.perFractionShort")}</Text>
-            </View>
-            <Text style={styles.meta} numberOfLines={2}>
-              {fmt(totalDhb)} <DhbCoin size={10} /> {t("fractions.forShareOfPost", { pct: sharePct })}
-              {dhbUsd > 0 ? ` · $${fmt(totalDhb * dhbUsd)}` : ""}
-            </Text>
-          </>
-        )}
-        <SellerTrustBadge stats={sellerStats[item.seller_address.toLowerCase()]} compact />
-      </FractionTile>
+      <ListingTile
+        item={item}
+        mine={item.seller_address.toLowerCase() === wallet}
+        dhbUsd={dhbUsd}
+        stats={sellerStats[item.seller_address.toLowerCase()]}
+        onOpenListing={onOpenListing}
+        t={t}
+      />
     );
-  };
+  }, [wallet, dhbUsd, sellerStats, onOpenListing, t]);
+  const rows = useMemo(() => (isLoading || isError ? NO_ROWS : padGrid(listings)), [isLoading, isError, listings]);
 
   const header = (
     <View style={styles.header}>
@@ -156,8 +192,8 @@ const BrowseFractionsTab: React.FC<Props> = ({ onOpenListing }) => {
 
   return (
     <FlatList
-      data={isLoading || isError ? [] : padGrid(listings)}
-      keyExtractor={(l, i) => l?.id ?? `spacer-${i}`}
+      data={rows}
+      keyExtractor={listingKey}
       renderItem={renderItem}
       numColumns={2}
       columnWrapperStyle={styles.gridRow}

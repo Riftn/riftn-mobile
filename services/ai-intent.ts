@@ -40,9 +40,18 @@ function escapeForRegex(value: string): string {
  * sides is enough — apostrophes, hyphens and punctuation all count as
  * boundaries, which is what we want for "don't", "sign-in" and "image?".
  */
+// One compiled pattern per phrase. Sending a message runs several hundred of
+// these checks before anything is shown, and the phrase lists never change.
+const phrasePatterns = new Map<string, RegExp>();
+
 export function matchesPhrase(text: string, phrase: string): boolean {
-  const boundary = '[^a-z0-9]';
-  return new RegExp(`(?:^|${boundary})${escapeForRegex(phrase)}(?:${boundary}|$)`, 'i').test(text);
+  let pattern = phrasePatterns.get(phrase);
+  if (!pattern) {
+    const boundary = '[^a-z0-9]';
+    pattern = new RegExp(`(?:^|${boundary})${escapeForRegex(phrase)}(?:${boundary}|$)`, 'i');
+    phrasePatterns.set(phrase, pattern);
+  }
+  return pattern.test(text);
 }
 
 function matchesAny(text: string, phrases: readonly string[]): boolean {

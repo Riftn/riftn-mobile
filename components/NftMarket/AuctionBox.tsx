@@ -101,9 +101,13 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
 
   const bid = () => run("bid", async () => {
     if (!signer || !auction || amount < minimum) return;
+    // The fee terms do not depend on the balance, so both are asked for at
+    // once; the balance is still judged first, as before.
+    const termsRequest = nftMarket.terms({ chainId: auction.chainId, contract: auction.contract, tokenId: auction.tokenId, price: amount.toString(), currency: auction.currency });
+    termsRequest.catch(() => undefined);
     const balance = await tokenBalance(auction.currency, me, auction.chainId);
     if (balance < amount) throw new Error(t("nftMarket.notEnough", { symbol, defaultValue: "Not enough {{symbol}} in your wallet" }));
-    const terms = await nftMarket.terms({ chainId: auction.chainId, contract: auction.contract, tokenId: auction.tokenId, price: amount.toString(), currency: auction.currency });
+    const terms = await termsRequest;
     if (!terms.feeRecipient) throw new Error(t("collect.marketOff", { defaultValue: "The market is not open on this chain yet." }));
     const days = Math.max(1, Math.ceil((Date.parse(auction.endsAt) - Date.now()) / 86_400_000) + 3);
     const order = await offerOnNft(signer, auction.currency, amount, (counter) => buildOffer({

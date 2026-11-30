@@ -35,7 +35,7 @@ import SwipeToReply from "../Chat/SwipeToReply";
  *
  * Sizing is the caller's job: this fills whatever box it is given (flex: 1).
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import { runWithPermissions } from "../../libs/permissions.util";
 import { holderGateOf, runHolderCheck } from "../../libs/holder-gate";
@@ -49,6 +49,7 @@ import {
   Modal,
   StyleSheet,
 } from "react-native";
+import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { Image } from "expo-image";
 import { storageImageSource } from "../../libs/cdnImage";
@@ -154,9 +155,14 @@ const JOIN_LINE_TYPE = "member_join";
 const mmss = (seconds: number): string =>
   `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, "0")}`;
 
+// List props that never change live out here: FlatList is a PureComponent, and
+// one fresh prop per render re-renders every row on screen.
+const KEEP_POSITION = { minIndexForVisible: 0 };
+const messageKey = (m: CommunityChatMessage) => m.id;
+
 // ─── Message row ─────────────────────────────────────────────────────────────
 
-const ChatRow: React.FC<{
+interface ChatRowProps {
   message: CommunityChatMessage;
   myAddress: string;
   flashing: boolean;
@@ -166,7 +172,9 @@ const ChatRow: React.FC<{
   onShowReactors: (message: CommunityChatMessage, emoji: string) => void;
   onOpenProfile: (identifier: string, wallet?: string) => void;
   onJumpToMessage: (id: string) => Promise<void>;
-}> = ({ message, myAddress, flashing, canReact, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage }) => {
+}
+
+const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage }) => {
   const { t } = useTranslation();
 
   const isMe = !!myAddress && message.wallet_address?.toLowerCase() === myAddress;
@@ -366,6 +374,37 @@ const ChatRow: React.FC<{
     </Pressable>
   );
 };
+
+/**
+ * One line of the list: the row, its swipe-to-reply wrapper and, on the first
+ * unread line, the marker above it. Memoised, and every prop is either a value
+ * or a handler that keeps its identity, so typing in the box, the slow-mode
+ * countdown and a new message no longer re-render the lines already on screen.
+ */
+const ChatLine = memo(function ChatLine({
+  onSwipeReply,
+  swipeEnabled,
+  unreadCount,
+  ...row
+}: ChatRowProps & {
+  onSwipeReply: (message: CommunityChatMessage) => void;
+  swipeEnabled: boolean;
+  /** Set on the line the "Unread messages" marker sits above. */
+  unreadCount: number | null;
+}) {
+  const line = (
+    <SwipeToReply onReply={onSwipeReply} payload={row.message} enabled={swipeEnabled}>
+      <ChatRow {...row} />
+    </SwipeToReply>
+  );
+  if (unreadCount === null) return line;
+  return (
+    <View>
+      <UnreadMarker count={unreadCount} />
+      {line}
+    </View>
+  );
+});
 
 // ─── Panel ───────────────────────────────────────────────────────────────────
 
@@ -596,6 +635,8 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
   // A message picked in the chat search (CommunityDetailScreen's header).
   const jumpRef = useRef(jumpToMessage);
   jumpRef.current = jumpToMessage;
+  // What the rows get: jumpToMessage itself changes with every new message.
+  const jumpFromRow = useCallback((id: string) => jumpRef.current(id), []);
   useEffect(() => {
     if (jumpTo?.id) void jumpRef.current(jumpTo.id);
   }, [jumpTo?.id, jumpTo?.n]);
@@ -759,13 +800,19 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
     const range = visibleRangeRef.current;
     if (!anchor || !range) { setUnreadBelow(0); setUnreadMarkerAbove(false); return; }
     const list = listItemsRef.current;
+    // One pass for the positions: this runs as the list scrolls, and a scan
+    // of the list per unread line grew with unread x loaded.
+    const indexById = new Map<string, number>();
+    for (let i = 0; i < list.length; i++) {
+      if (!indexById.has(list[i].id)) indexById.set(list[i].id, i);
+    }
     let below = 0;
     for (const id of anchor.ids) {
-      const i = list.findIndex((m) => m.id === id);
+      const i = indexById.get(id) ?? -1;
       if (i > range.max) below++;
     }
     setUnreadBelow(below);
-    const at = list.findIndex((m) => m.id === anchor.id);
+    const at = indexById.get(anchor.id) ?? -1;
     setUnreadMarkerAbove(at >= 0 && at < range.min);
     if (at >= range.min && at <= range.max) setUnreadMarkerSeen(true);
   }, []);
@@ -913,14 +960,18 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
 
   const recorder = useVoiceRecorder({ onRecordingComplete: handleVoiceDone, onCancel: () => {} });
 
+  // Read through a ref so this keeps its identity when a message arrives; it
+  // is handed to every row.
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
   const handleToggleReaction = useCallback(
     (id: string, emoji: string) => {
-      const msg = messages.find((m) => m.id === id);
+      const msg = messagesRef.current.find((m) => m.id === id);
       const mine = msg?.reactions?.[emoji]?.some((a) => a.toLowerCase() === myAddress);
       if (mine) void removeReaction(id, emoji);
       else void addReaction(id, emoji);
     },
-    [messages, myAddress, addReaction, removeReaction],
+    [myAddress, addReaction, removeReaction],
   );
 
   const handleShowReactors = useCallback(
@@ -995,30 +1046,77 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
       if (item.message_type === "buy_alert" && IS_APP_STORE_BUILD) return null;
       const buy = item.message_type === "buy_alert" ? parseBuyAlert(item.content) : null;
       if (buy) return <BuyAlertCard data={buy} time={formatClock(new Date(item.created_at))} />;
-      const row = (
-      <SwipeToReply onReply={handleSwipeReply} payload={item} enabled={isMember}>
-      <ChatRow
-        message={item}
-        myAddress={myAddress}
-        flashing={flashId === item.id}
-        canReact={canSend}
-        onLongPress={setSheetFor}
-        onToggleReaction={handleToggleReaction}
-        onShowReactors={handleShowReactors}
-        onOpenProfile={handleOpenProfile}
-        onJumpToMessage={jumpToMessage}
-      />
-      </SwipeToReply>
-      );
-      if (unreadAnchor?.id !== item.id) return row;
       return (
-        <View>
-          <UnreadMarker count={unreadAnchor.count} />
-          {row}
-        </View>
+        <ChatLine
+          message={item}
+          myAddress={myAddress}
+          flashing={flashId === item.id}
+          canReact={canSend}
+          onLongPress={setSheetFor}
+          onToggleReaction={handleToggleReaction}
+          onShowReactors={handleShowReactors}
+          onOpenProfile={handleOpenProfile}
+          onJumpToMessage={jumpFromRow}
+          onSwipeReply={handleSwipeReply}
+          swipeEnabled={isMember}
+          unreadCount={unreadAnchor?.id === item.id ? unreadAnchor.count : null}
+        />
       );
     },
-    [t, myAddress, flashId, canSend, isMember, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpToMessage, unreadAnchor],
+    [t, myAddress, flashId, canSend, isMember, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor],
+  );
+
+  // The list's handlers and header keep their identity between renders, so the
+  // panel re-rendering (a keystroke, the countdown, the jump button showing)
+  // leaves the FlatList alone. They only touch refs and state setters.
+  const handleListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    const fromBottom = contentSize.height - contentOffset.y - layoutMeasurement.height;
+    fromBottomRef.current = fromBottom;
+    viewportHRef.current = layoutMeasurement.height;
+    contentHRef.current = contentSize.height;
+    if (fromBottom >= 80 && Date.now() < liftGuardUntilRef.current) return;
+    atBottomRef.current = fromBottom < 80;
+    const farUp = fromBottom > 240;
+    setShowJump((was) => (was === farUp ? was : farUp));
+    if (fromBottom < 80) setUnseen((n) => (n === 0 ? n : 0));
+  }, []);
+  const holdAtBottom = useCallback(() => {
+    if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
+  }, []);
+  const handleScrollToIndexFailed = useCallback((info: { index: number; averageItemLength: number }) => {
+    listRef.current?.scrollToOffset({
+      offset: Math.max(0, info.averageItemLength * info.index),
+      animated: true,
+    });
+  }, []);
+  const hasEarlier = messages.length > visibleMessages.length || hasOlderMessages;
+  const listHeader = useMemo(
+    () =>
+      hasEarlier ? (
+        <Pressable
+          style={styles.showMore}
+          onPress={() => void loadEarlier()}
+          disabled={isLoadingOlder}
+          accessibilityRole="button"
+          accessibilityState={{ busy: isLoadingOlder, disabled: isLoadingOlder }}
+        >
+          <Text style={styles.showMoreText}>
+            {t("communities.chatPanel.showEarlier", { defaultValue: "Show earlier messages" })}
+          </Text>
+        </Pressable>
+      ) : null,
+    [hasEarlier, isLoadingOlder, loadEarlier, t],
+  );
+  const listEmpty = useMemo(
+    () => (
+      <View style={styles.center}>
+        <Text style={styles.dim}>
+          {t("communities.noMessagesYet", { defaultValue: "No messages yet" })}
+        </Text>
+      </View>
+    ),
+    [t],
   );
 
   // ── composer state, in the order the server checks them ──
@@ -1105,13 +1203,11 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
           ref={listRef}
           // "Show earlier messages" prepends a page; without this the list jumped
           // to the top of the new page instead of holding the reader in place.
-          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+          maintainVisibleContentPosition={KEEP_POSITION}
           data={listItems}
-          keyExtractor={(m) => m.id}
+          keyExtractor={messageKey}
           renderItem={renderItem}
-          contentContainerStyle={
-            listItems.length === 0 ? { flex: 1 } : { paddingVertical: 6 }
-          }
+          contentContainerStyle={listItems.length === 0 ? styles.listEmpty : styles.listContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
@@ -1119,56 +1215,16 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
           maxToRenderPerBatch={20}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
-          onScroll={(e) => {
-            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-            const fromBottom = contentSize.height - contentOffset.y - layoutMeasurement.height;
-            fromBottomRef.current = fromBottom;
-            viewportHRef.current = layoutMeasurement.height;
-            contentHRef.current = contentSize.height;
-            if (fromBottom >= 80 && Date.now() < liftGuardUntilRef.current) return;
-            atBottomRef.current = fromBottom < 80;
-            const farUp = fromBottom > 240;
-            setShowJump((was) => (was === farUp ? was : farUp));
-            if (fromBottom < 80) setUnseen((n) => (n === 0 ? n : 0));
-          }}
+          onScroll={handleListScroll}
           scrollEventThrottle={100}
-          onContentSizeChange={() => {
-            if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
-          }}
+          onContentSizeChange={holdAtBottom}
           // The keyboard shrinks the list from below. A list that is not
           // inverted keeps its top in place, so the newest messages slid
           // under the reply box; hold the reader on the latest one instead.
-          onLayout={() => {
-            if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
-          }}
-          onScrollToIndexFailed={(info) => {
-            listRef.current?.scrollToOffset({
-              offset: Math.max(0, info.averageItemLength * info.index),
-              animated: true,
-            });
-          }}
-          ListHeaderComponent={
-            messages.length > visibleMessages.length || hasOlderMessages ? (
-              <Pressable
-                style={styles.showMore}
-                onPress={() => void loadEarlier()}
-                disabled={isLoadingOlder}
-                accessibilityRole="button"
-                accessibilityState={{ busy: isLoadingOlder, disabled: isLoadingOlder }}
-              >
-                <Text style={styles.showMoreText}>
-                  {t("communities.chatPanel.showEarlier", { defaultValue: "Show earlier messages" })}
-                </Text>
-              </Pressable>
-            ) : null
-          }
-          ListEmptyComponent={
-            <View style={styles.center}>
-              <Text style={styles.dim}>
-                {t("communities.noMessagesYet", { defaultValue: "No messages yet" })}
-              </Text>
-            </View>
-          }
+          onLayout={holdAtBottom}
+          onScrollToIndexFailed={handleScrollToIndexFailed}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={listEmpty}
         />
         {(() => {
           // Same control as DMs: up to the unread line until it has been seen,
@@ -1379,15 +1435,20 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
         />
       )}
 
-      <MemberActionsSheet
-        community={community}
-        membership={membership}
-        target={memberActions}
-        visible={!!memberActions}
-        onClose={() => setMemberActions(null)}
-        onEditRights={() => setMemberActions(null)}
-        onViewProfile={(m) => setTimeout(() => showProfile(m.wallet_address), 250)}
-      />
+      {/* Only moderators ever open this; until then its hooks stay out of every render. */}
+      <WhenOpened open={!!memberActions}>
+        {() => (
+          <MemberActionsSheet
+            community={community}
+            membership={membership}
+            target={memberActions}
+            visible={!!memberActions}
+            onClose={() => setMemberActions(null)}
+            onEditRights={() => setMemberActions(null)}
+            onViewProfile={(m) => setTimeout(() => showProfile(m.wallet_address), 250)}
+          />
+        )}
+      </WhenOpened>
 
       {!!reactorsMessage && !!reactorsFor && (
         <ChatReactorsSheet
@@ -1636,6 +1697,8 @@ const styles = StyleSheet.create({
   joinLine: { alignSelf: "center", color: "#A1A1AA", fontSize: 12, paddingVertical: 6, paddingHorizontal: 16 },
 
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, padding: 24 },
+  listEmpty: { flex: 1 },
+  listContent: { paddingVertical: 6 },
   dim: { color: "#A1A1AA", fontSize: 12, textAlign: "center" },
 
   // Your own lines sit on a soft tint so they stand out in a busy group.

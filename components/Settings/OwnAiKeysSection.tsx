@@ -24,6 +24,10 @@ import {
 
 const BUTTON = 'h-9 px-3 rounded-xl justify-center bg-white/5 border border-theme-neutrals-700';
 
+// The two links under the key box are one line of 12pt text. They sit 16pt
+// apart and 8pt under the box, so the extra reach stops short of both.
+const LINK_HIT_SLOP = { top: 8, bottom: 12, left: 8, right: 8 } as const;
+
 export default function OwnAiKeysSection() {
   const { t } = useTranslation();
   const [rows, setRows] = useState<ProviderKeyRow[] | null>(null);
@@ -184,12 +188,12 @@ export default function OwnAiKeysSection() {
                   </TouchableOpacity>
                 </View>
                 <View className="flex-row items-center mt-2" style={{ gap: 16 }}>
-                  <TouchableOpacity onPress={() => void Linking.openURL(row.keysUrl)} accessibilityRole="link">
+                  <TouchableOpacity onPress={() => void Linking.openURL(row.keysUrl)} accessibilityRole="link" hitSlop={LINK_HIT_SLOP}>
                     <Text className="text-theme-neutrals-400 text-xs underline">
                       {t('ownKeys.getKey', 'Get a {{name}} key', { name: row.label })}
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => { setEditing(null); setDraft(''); }} accessibilityRole="button">
+                  <TouchableOpacity onPress={() => { setEditing(null); setDraft(''); }} accessibilityRole="button" hitSlop={LINK_HIT_SLOP}>
                     <Text className="text-theme-neutrals-400 text-xs underline">{t('ownKeys.cancel', 'Cancel')}</Text>
                   </TouchableOpacity>
                 </View>

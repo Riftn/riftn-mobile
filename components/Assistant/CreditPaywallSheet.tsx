@@ -76,6 +76,7 @@ import { useTranslation } from 'react-i18next';
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import { useOpenedOnce } from "../ui/WhenOpened";
 
 const log = createLogger('CreditPaywallSheet');
 const DEHUB_COIN = require('../../assets/web-icons/dehub-coin.png');
@@ -117,7 +118,17 @@ export interface CreditPaywallSheetProps {
   onConfirmFree?: () => void;
 }
 
-const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps> = ({
+/** What the free-images endpoint answered, as `useFreeImages` holds it. */
+interface FreeImagesAnswer {
+  remaining: number;
+  models: string[];
+}
+
+const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
+  /** Free images already fetched by the caller, so the sheet does not ask again. */
+  knownFreeImages?: FreeImagesAnswer;
+}> = ({
+  knownFreeImages,
   visible,
   title,
   icon,
@@ -152,7 +163,8 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps> = ({
     () => models.find((m) => m.id === selectedModelId) || models[0],
     [models, selectedModelId],
   );
-  const freeImages = useFreeImages(visible && !!onConfirmFree && quoteKind === 'image');
+  const fetchedFreeImages = useFreeImages(visible && !!onConfirmFree && quoteKind === 'image' && !knownFreeImages);
+  const freeImages = knownFreeImages ?? fetchedFreeImages;
   const freeAvailable =
     !!onConfirmFree && quantity === 1 && !!model && freeImages.remaining > 0 && freeImages.models.includes(model.id);
 
@@ -791,6 +803,10 @@ function AppStorePaywallGate(props: CreditPaywallSheetProps) {
   const { t } = useTranslation();
   const { visible, onClose, onConfirmFree, quoteKind, quoteExtras, models, selectedModelId } = props;
   const [freeReady, setFreeReady] = useState(false);
+  // The answer that opened the sheet is handed to it, so it does not fetch the
+  // same count again and sit on a spinner for a second round trip. Kept after
+  // closing so the sheet reads the same while it slides away.
+  const [freeImages, setFreeImages] = useState<FreeImagesAnswer>();
   const modelId = (models.find((m) => m.id === selectedModelId) || models[0])?.id;
   const mayBeFree = !!onConfirmFree && quoteKind === 'image' && (quoteExtras?.quantity ?? 1) === 1;
   useEffect(() => {
@@ -809,18 +825,25 @@ function AppStorePaywallGate(props: CreditPaywallSheetProps) {
     getFreeImages()
       .then((res) => {
         if (!live) return;
-        if ((res.remaining ?? 0) > 0 && (res.models ?? []).includes(modelId)) setFreeReady(true);
-        else refuse();
+        if ((res.remaining ?? 0) > 0 && (res.models ?? []).includes(modelId)) {
+          setFreeImages({ remaining: res.remaining ?? 0, models: res.models ?? [] });
+          setFreeReady(true);
+        } else refuse();
       })
       .catch(refuse);
     return () => { live = false; };
     // Decided once per opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
-  return <CreditPaywallSheetComponent {...props} visible={visible && freeReady} />;
+  return <CreditPaywallSheetComponent {...props} visible={visible && freeReady} knownFreeImages={freeImages} />;
 }
 
-const CreditPaywallSheet = (props: CreditPaywallSheetProps) =>
-  IS_APP_STORE_BUILD ? <AppStorePaywallGate {...props} /> :
-  props.quoteKind === 'video' && props.selectedModelId === 'kling-avatar-v2' ? <AvatarCreditPaywallSheet {...props} /> : <CreditPaywallSheetComponent {...props} />;
+const CreditPaywallSheet = (props: CreditPaywallSheetProps) => {
+  // Four of these sit closed on the assistant screen, which renders on every
+  // keystroke and every streamed token. Nothing is built until the first open;
+  // after that the sheet stays mounted, as WhenOpened does.
+  if (!useOpenedOnce(props.visible)) return null;
+  return IS_APP_STORE_BUILD ? <AppStorePaywallGate {...props} /> :
+    props.quoteKind === 'video' && props.selectedModelId === 'kling-avatar-v2' ? <AvatarCreditPaywallSheet {...props} /> : <CreditPaywallSheetComponent {...props} />;
+};
 export default memo(CreditPaywallSheet);

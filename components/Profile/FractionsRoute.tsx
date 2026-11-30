@@ -416,4 +416,6 @@ const styles = StyleSheet.create({
   retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
 });
 
-export default FractionsRoute;
+// Memoised: the tabs component re-renders while you scroll (its tab bar pins
+// and unpins); that should not rebuild this tab and its list.
+export default React.memo(FractionsRoute);

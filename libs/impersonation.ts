@@ -56,6 +56,21 @@ const COMBINING = /[̀-ͯ]/g;
  */
 export function foldName(name: string): string {
   if (!name) return '';
+  let folded = foldedNames.get(name);
+  if (folded === undefined) {
+    folded = foldNameUncached(name);
+    if (foldedNames.size >= FOLDED_NAMES_MAX) foldedNames.clear();
+    foldedNames.set(name, folded);
+  }
+  return folded;
+}
+
+// Every comment row folds the post creator's names again to compare them with
+// its own author's, and normalize() is not cheap. Same name, same answer.
+const foldedNames = new Map<string, string>();
+const FOLDED_NAMES_MAX = 500;
+
+function foldNameUncached(name: string): string {
   const stripped = name
     .normalize('NFKD')
     .replace(COMBINING, '')

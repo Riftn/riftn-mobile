@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from "react";
+import React, { memo, useCallback, useMemo } from "react";
 import { Text, type StyleProp, type TextStyle } from "react-native";
 import { tokenizeChatText } from "../../libs/chat-links";
 import { openExternalLink } from "../../libs/links.utils";
@@ -34,29 +34,35 @@ const LinkedText: React.FC<LinkedTextProps> = ({ text, className, onLongPress, f
     void openExternalLink(url);
   }, []);
 
-  const tokens = tokenizeChatText(text);
-
-  const parts: React.ReactNode[] = tokens.map((token, index) =>
-    token.type === "link" ? (
-      <Text
-        key={`link-${index}`}
-        className="underline"
-        onPress={() => handlePress(token.url)}
-        onLongPress={onLongPress}
-        suppressHighlighting
-      >
-        {token.value}
-      </Text>
-    ) : (
-      token.value
-    ),
-  );
+  // The link scan and the emoji/bold passes are regex walks over the whole
+  // message. A bubble re-renders for reasons that leave its words alone (a
+  // reaction, a read tick, a new long-press handler), so both are kept per text.
+  const tokens = useMemo(() => tokenizeChatText(text), [text]);
 
   // Emoji only in the plain runs, so a colon inside a URL is never read as
   // one; one pass over the whole line so a **bold** run can hold a link.
+  const content = useMemo(() => {
+    const parts: React.ReactNode[] = tokens.map((token, index) =>
+      token.type === "link" ? (
+        <Text
+          key={`link-${index}`}
+          className="underline"
+          onPress={() => handlePress(token.url)}
+          onLongPress={onLongPress}
+          suppressHighlighting
+        >
+          {token.value}
+        </Text>
+      ) : (
+        token.value
+      ),
+    );
+    return expandEmojiTokens(parts, { fontSize, keyPrefix: "em" });
+  }, [tokens, onLongPress, fontSize, handlePress]);
+
   return (
     <Text className={className} style={style}>
-      {expandEmojiTokens(parts, { fontSize, keyPrefix: "em" })}
+      {content}
     </Text>
   );
 };

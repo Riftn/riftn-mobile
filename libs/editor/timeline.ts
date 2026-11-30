@@ -283,7 +283,10 @@ export function setTrackMuted(p: ProjectSnapshot, trackId: string, muted: boolea
 
 /** Rows for the timeline, top row first: the front-most track at the top, sounds at the bottom. */
 export function timelineRows(p: ProjectSnapshot): Track[] {
-  const used = p.tracks.filter((t) => p.clips.some((c) => c.trackId === t.id));
+  // One pass over the clips: this reruns on every frame of a trim or move drag.
+  const usedIds = new Set<string>();
+  for (const c of p.clips) usedIds.add(c.trackId);
+  const used = p.tracks.filter((t) => usedIds.has(t.id));
   const visual = used.filter((t) => t.kind !== "audio").reverse();
   const audio = used.filter((t) => t.kind === "audio");
   return [...visual, ...audio];

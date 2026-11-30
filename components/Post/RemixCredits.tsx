@@ -44,12 +44,20 @@ interface Props {
   style?: object;
 }
 
-export default function RemixCredits({ tokenId, overlay = false, enabled = true, onNavigate, style }: Props) {
+// Sits on every video card in the feed, and most videos have no remix links:
+// those stop here, before the translation, navigation and theme hooks.
+export default function RemixCredits({ enabled = true, ...rest }: Props) {
+  const info = useRemixInfo(rest.tokenId, enabled);
+  const { source, counts } = info;
+  if (!source && !counts.duets && !counts.stitches && !counts.reactions) return null;
+  return <RemixChips {...rest} info={info} />;
+}
+
+function RemixChips({ tokenId, overlay = false, onNavigate, style, info }: Omit<Props, "enabled"> & { info: RemixInfo }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { isLight } = useAppTheme();
-  const { source, counts } = useRemixInfo(tokenId, enabled);
-  if (!source && !counts.duets && !counts.stitches && !counts.reactions) return null;
+  const { source, counts } = info;
 
   const openPost = (id: number) => {
     onNavigate?.();

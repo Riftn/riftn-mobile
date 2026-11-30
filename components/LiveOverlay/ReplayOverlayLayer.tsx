@@ -8,14 +8,14 @@
  * the app: an OBS stream already has them burned into its recording.
  */
 import React, { useEffect, useMemo, useState, type MutableRefObject } from "react";
-import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../libs";
 import { containedPicture, drawOrder, isPortraitPicture, placeWidget, rectFor } from "../../libs/live-overlay/layout";
 import { isKnownKind, type OverlayKind } from "../../libs/live-overlay/registry";
 import type { PublicOverlay } from "../../libs/live-overlay/types";
 import { OverlayWidgetView } from "./OverlayWidgets";
-import { createOverlayEventBus, OverlayChatContext, OverlayEventContext, roomUser, type LiveRoomEvent } from "./overlayEvents";
+import { createOverlayEventBus, OverlayChatContext, OverlayEventContext, roomUser, type LiveRoomEvent, type OverlayChatLine } from "./overlayEvents";
 
 /** Widgets the log can drive. Live-only ones stay off a replay. */
 const REPLAYABLE = new Set(["tip_alert", "join_alert", "goal_bar", "top_supporters", "text", "frame", "reaction_counter", "event_feed", "ticker"]);
@@ -23,6 +23,9 @@ const PAGE = 200;
 const MAX_PAGES = 5;
 const SEEK_MS = 4000;
 const TICK_MS = 250;
+// Shared constants, so a re-render of this layer hands the widgets the same props.
+const NO_CHAT: OverlayChatLine[] = [];
+const EMPTY_SETTINGS: Record<string, unknown> = {};
 
 interface Timed {
   at: number;
@@ -128,30 +131,36 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoSize, posit
   };
   const picture = containedPicture(frame.width, frame.height, videoSize.width, videoSize.height);
   const portrait = isPortraitPicture(videoSize.width, videoSize.height);
+  const { left: picLeft, top: picTop, width: picWidth, height: picHeight } = picture;
+
+  // The player re-renders this layer often. The same box object per widget
+  // between those renders lets the memoised widgets sit them out.
+  const placedWidgets = useMemo(() => {
+    const pic = { left: picLeft, top: picTop, width: picWidth, height: picHeight };
+    return visible.map((widget) => {
+      const at = placeWidget(rectFor(widget, portrait), pic);
+      const frameStyle: ViewStyle = { position: "absolute", left: at.left, top: at.top, width: at.width, height: at.height, overflow: "hidden" };
+      return { widget, frameStyle, box: { width: at.width, height: at.height } };
+    });
+  }, [visible, portrait, picLeft, picTop, picWidth, picHeight]);
 
   return (
     <OverlayEventContext.Provider value={bus}>
-      <OverlayChatContext.Provider value={[]}>
+      <OverlayChatContext.Provider value={NO_CHAT}>
         <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
           {picture.width > 0 &&
-            visible.map((widget) => {
-              const box = placeWidget(rectFor(widget, portrait), picture);
-              return (
-                <View
-                  key={widget.id}
-                  style={{ position: "absolute", left: box.left, top: box.top, width: box.width, height: box.height, overflow: "hidden" }}
-                >
-                  <OverlayWidgetView
-                    kind={widget.kind as OverlayKind}
-                    settings={widget.settings || {}}
-                    streamId={streamId}
-                    stats={stats}
-                    initialViewers={0}
-                    box={{ width: box.width, height: box.height }}
-                  />
-                </View>
-              );
-            })}
+            placedWidgets.map(({ widget, frameStyle, box }) => (
+              <View key={widget.id} style={frameStyle}>
+                <OverlayWidgetView
+                  kind={widget.kind as OverlayKind}
+                  settings={widget.settings || EMPTY_SETTINGS}
+                  streamId={streamId}
+                  stats={stats}
+                  initialViewers={0}
+                  box={box}
+                />
+              </View>
+            ))}
         </View>
       </OverlayChatContext.Provider>
     </OverlayEventContext.Provider>
