@@ -254,7 +254,7 @@ export default function FractionsScreen() {
             }
           />
         ) : (
-          <ActivityTab onOpenPost={openPost} />
+          <ActivityTab onOpenPost={openPost} onOpenNft={openNft} />
         )}
       </View>
 

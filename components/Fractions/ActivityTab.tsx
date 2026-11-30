@@ -1,38 +1,45 @@
 /**
- * The tape: what has actually traded, market-wide.
- *
- * The listing grid only shows what people are asking, which is exactly the
- * number that is wrong when nothing is selling. Settled trades are the only
- * prices here somebody actually paid, so a first-time seller prices off this.
+ * Everything happening on the market as a social feed (see ActivityFeed),
+ * under the settled-trade totals: what people actually paid, not what they ask.
  */
-import React, { useMemo } from "react";
-import { View, Text, StyleSheet, Pressable, FlatList } from "react-native";
+import React, { useMemo, useState } from "react";
+import { View, Text, StyleSheet, FlatList } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Icon from "../ui/Icon";
 import { DhbCoin } from "../common/DhbCoin";
-import { DeHubLoader } from "../DeHubLoader";
-import { KitButton, PageEmpty, PageSection } from "../page/PageKit";
+import { KitButton, PageEmpty, useKitColors } from "../page/PageKit";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
-import { fmt, relativeTime, shortAddress, OK, WARN } from "./fractionFormat";
+import { fmt } from "./fractionFormat";
 import { useTokenPrices } from "../../hooks/useStores";
-import { useRecentTrades, type FractionTrade } from "../../hooks/useFractionMarket";
-
+import { useRecentTrades } from "../../hooks/useFractionMarket";
+import { ActivityRow, ActivityRowSkeleton, useMarketActivity } from "./ActivityFeed";
+import type { MarketActivityEvent } from "../../services/collect.service";
+import type { NftTarget } from "../../services/nft-market.service";
 import { formatCount } from '../../libs/format-count';
-const STATUS: Record<string, { key: string; color: string }> = {
-  settled: { key: "fractions.statusSettled", color: OK },
-  awaiting_delivery: { key: "fractions.statusAwaitingFractions", color: WARN },
-  awaiting_payment: { key: "fractions.statusAwaitingPayment", color: WARN },
-};
 
 interface Props {
   onOpenPost: (tokenId: string) => void;
+  onOpenNft?: (n: NftTarget) => void;
 }
 
-const ActivityTab: React.FC<Props> = ({ onOpenPost }) => {
+/** Hairline between rows, in the theme's own line colour. */
+function Separator() {
+  const c = useKitColors();
+  return <View style={{ height: StyleSheet.hairlineWidth, marginLeft: 68, marginRight: 16, backgroundColor: c.hairline }} />;
+}
+
+const ActivityTab: React.FC<Props> = ({ onOpenPost, onOpenNft }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { data: trades = [], isLoading, isError, isFetching, refetch, isRefetching } = useRecentTrades(40);
+  const { data: trades = [], refetch: refetchTrades } = useRecentTrades(40);
+  const feed = useMarketActivity();
+  const events = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? [], [feed.data]);
+  const [pulling, setPulling] = useState(false);
+  const onRefresh = async () => {
+    setPulling(true);
+    await Promise.all([feed.refetch(), refetchTrades()]).catch(() => {});
+    setPulling(false);
+  };
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
@@ -47,48 +54,11 @@ const ActivityTab: React.FC<Props> = ({ onOpenPost }) => {
     return { count: settled.length, volume, avgPrice: fractions > 0 ? volume / fractions : 0 };
   }, [trades]);
 
-  const renderItem = ({ item }: { item: FractionTrade }) => {
-    const status = STATUS[item.status] || STATUS.settled;
-    return (
-      <PageSection flush>
-      <Pressable
-        style={styles.row}
-        onPress={() => onOpenPost(item.token_id)}
-        accessibilityRole="button"
-        accessibilityLabel={t("fractions.postNumber", { id: item.token_id })}
-      >
-        <View style={styles.rowHead}>
-          <Text style={styles.post} numberOfLines={1}>
-            {t("fractions.postNumber", { id: item.token_id })}
-          </Text>
-          <Icon name="Clock" size={11} color="#52525B" />
-          <Text style={styles.time}>{relativeTime(item.created_at, t)}</Text>
-        </View>
-        <View style={styles.rowBody}>
-          <View style={styles.rowMain}>
-            <Text style={styles.qty}>{t("fractions.fractionCount", { count: item.quantity })}</Text>
-            <View style={styles.inline}>
-              <Text style={styles.addr}>{shortAddress(item.seller_address)}</Text>
-              <Icon name="ArrowRight" size={11} color="#52525B" />
-              <Text style={styles.addr}>{shortAddress(item.buyer_address)}</Text>
-            </View>
-          </View>
-          <View style={styles.rowRight}>
-            {item.price_per_fraction > 0 ? (
-              <View style={styles.inline}>
-                <DhbCoin size={13} />
-                <Text style={styles.total}>{fmt(item.quantity * item.price_per_fraction)}</Text>
-              </View>
-            ) : (
-              <Text style={styles.total}>{t("fractions.freeBadge")}</Text>
-            )}
-            <Text style={[styles.status, { color: status.color }]}>{t(status.key)}</Text>
-          </View>
-        </View>
-      </Pressable>
-      </PageSection>
-    );
-  };
+  const renderItem = ({ item }: { item: MarketActivityEvent }) => (
+    <View style={styles.rowWrap}>
+      <ActivityRow event={item} onOpenPost={onOpenPost} onOpenNft={onOpenNft} />
+    </View>
+  );
 
   const header = summary ? (
     <View style={styles.stats}>
@@ -115,28 +85,40 @@ const ActivityTab: React.FC<Props> = ({ onOpenPost }) => {
 
   return (
     <FlatList
-      data={isLoading ? [] : trades}
-      keyExtractor={(trade) => trade.id}
+      data={feed.isLoading ? [] : events}
+      keyExtractor={(e) => e.id}
       renderItem={renderItem}
+      ItemSeparatorComponent={Separator}
       ListHeaderComponent={header}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
       showsVerticalScrollIndicator={false}
-      refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#fff" />}
-      // Only shown while the list is empty, so a failed refetch never hides
-      // trades that are already cached.
-      ListEmptyComponent={
-        isLoading ? (
-          <View style={styles.center}>
-            <DeHubLoader size={56} />
+      onEndReachedThreshold={0.6}
+      onEndReached={() => {
+        if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
+      }}
+      refreshControl={<DeHubRefreshControl refreshing={pulling} onRefresh={onRefresh} tintColor="#fff" />}
+      ListFooterComponent={
+        feed.isFetchingNextPage ? (
+          <View style={styles.rowWrap}>
+            {[0, 1, 2].map((i) => <ActivityRowSkeleton key={i} index={i} />)}
           </View>
-        ) : isError ? (
+        ) : null
+      }
+      // Only shown while the list is empty, so a failed refetch never hides
+      // rows that are already cached.
+      ListEmptyComponent={
+        feed.isLoading ? (
+          <View style={styles.rowWrap} testID="activity-loading">
+            {Array.from({ length: 8 }, (_, i) => <ActivityRowSkeleton key={i} index={i} />)}
+          </View>
+        ) : feed.isError ? (
           <PageEmpty
             icon="stats"
             title={t("fractions.loadFailed")}
-            action={<KitButton label={t("common.retry")} onPress={() => refetch()} disabled={isFetching} />}
+            action={<KitButton label={t("common.retry")} onPress={() => feed.refetch()} disabled={feed.isFetching} />}
           />
         ) : (
-          <PageEmpty icon="stats" title={t("fractions.nothingTradedYet")} />
+          <PageEmpty icon="stats" title={t("fractions.feed.empty", { defaultValue: "Nothing has happened yet" })} />
         )
       }
     />
@@ -158,27 +140,9 @@ const styles = StyleSheet.create({
   statLabel: { color: "#808089", fontSize: 10, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.4 },
   statValue: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", flexShrink: 0 },
   statSub: { color: "#808089", fontSize: 10 },
-  row: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  rowHead: { flexDirection: "row", alignItems: "center", gap: 4 },
-  post: { flex: 1, color: "#A1A1AA", fontSize: 12 },
-  time: { color: "#52525B", fontSize: 10.5, flexShrink: 0 },
-  rowBody: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
-  rowMain: { flex: 1, minWidth: 0, gap: 3 },
-  rowRight: { alignItems: "flex-end", gap: 3, flexShrink: 0 },
-  qty: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  rowWrap: { paddingHorizontal: 16 },
   inline: { flexDirection: "row", alignItems: "center", gap: 4 },
-  addr: { color: "#808089", fontSize: 11, fontFamily: "monospace" },
-  total: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", flexShrink: 0 },
-  status: { fontSize: 10.5, fontWeight: "500" },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 56, gap: 10 },
-  emptyText: { color: "#A1A1AA", fontSize: 13, textAlign: "center" },
-  retry: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.08)" },
-  retryBusy: { opacity: 0.5 },
-  retryText: { color: "#F4F4F5", fontSize: 13, fontWeight: "600" },
 });
 
 export default ActivityTab;
