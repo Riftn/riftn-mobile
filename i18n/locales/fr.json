@@ -1,4 +1,31 @@
 {
+  "builderSpace": {
+    "open": "Builder",
+    "title": "Builder",
+    "intro": "Dites à @assistant quoi créer dans ce chat. Les nouvelles créations restent privées jusqu'à leur publication.",
+    "signIn": "Connectez-vous pour voir vos créations.",
+    "loading": "Chargement de vos créations…",
+    "loadError": "Impossible de charger vos créations.",
+    "emptyTitle": "Aucune création pour l'instant",
+    "emptyHint": "Essayez « crée-moi un jeu du serpent » dans ce chat.",
+    "state": {
+      "building": "Création…",
+      "failed": "Échec de la création",
+      "private": "Privé · vous seul",
+      "public": "Lien public",
+      "store": "Dans la boutique d'apps",
+      "arcade": "Sur l'Arcade"
+    },
+    "removed": "Retiré de l'Arcade",
+    "published": "Maintenant sur l'Arcade",
+    "remove": "Retirer",
+    "publish": "Publier sur l'Arcade",
+    "viewArcade": "Voir l'Arcade",
+    "arcadeTitle": "Arcade",
+    "arcadeOn": "Tout le monde peut le trouver et y jouer sur l'Arcade.",
+    "arcadeHint": "Satisfait ? Mettez-le sur l'Arcade pour que tout le monde puisse y jouer. Il devient public.",
+    "shelfTitle": "Créé avec Builder"
+  },
   "readLanguages": {
     "title": "Langues que je lis",
     "desc": "Les publications, commentaires et discussions dans ces langues restent tels quels. Jusqu'à 5.",
@@ -3159,6 +3186,19 @@
     "global": "Mondial"
   },
   "features": {
+    "private": {
+      "posted": "Publié en privé. Seuls vous et l'équipe pouvez le voir.",
+      "madePrivate": "Privé. Seuls vous et l'équipe pouvez le voir.",
+      "madePublic": "Public sur Build",
+      "changeFailed": "Impossible de changer qui peut le voir",
+      "bannerMine": "Privé. Seuls vous et l'équipe pouvez voir ceci.",
+      "bannerTeam": "Privé. Seuls l'auteur et l'équipe peuvent voir ceci.",
+      "makePublic": "Rendre public",
+      "switch": "Privé",
+      "switchLabel": "Privé : seuls vous et l'équipe le voyez",
+      "hint": "Seuls vous et l'équipe le verrez. Rendez-le public sur Build quand vous voulez.",
+      "sectionTitle": "Privé"
+    },
     "myRequests": "Mes prompts",
     "prompts": "Propositions",
     "queued": "En attente",

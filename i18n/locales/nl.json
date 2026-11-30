@@ -1,4 +1,31 @@
 {
+  "builderSpace": {
+    "open": "Builder",
+    "title": "Builder",
+    "intro": "Vertel @assistant in deze chat wat je wilt bouwen. Nieuwe builds blijven privé tot je ze publiceert.",
+    "signIn": "Log in om je builds te zien.",
+    "loading": "Je builds laden…",
+    "loadError": "Kon je builds niet laden.",
+    "emptyTitle": "Nog geen builds",
+    "emptyHint": "Probeer \"maak een slangenspel voor me\" in deze chat.",
+    "state": {
+      "building": "Bouwen…",
+      "failed": "Niet gelukt",
+      "private": "Privé · alleen jij",
+      "public": "Openbare link",
+      "store": "In de app-winkel",
+      "arcade": "Op de Arcade"
+    },
+    "removed": "Van de Arcade gehaald",
+    "published": "Nu op de Arcade",
+    "remove": "Verwijderen",
+    "publish": "Publiceren op de Arcade",
+    "viewArcade": "Bekijk de Arcade",
+    "arcadeTitle": "Arcade",
+    "arcadeOn": "Iedereen kan het vinden en spelen op de Arcade.",
+    "arcadeHint": "Tevreden? Zet het op de Arcade zodat iedereen kan spelen. Dit maakt het openbaar.",
+    "shelfTitle": "Gemaakt met Builder"
+  },
   "readLanguages": {
     "title": "Talen die ik lees",
     "desc": "Berichten, reacties en chats in deze talen blijven zoals ze geschreven zijn. Maximaal 5.",
@@ -3347,6 +3374,19 @@
     "global": "Wereldwijd"
   },
   "features": {
+    "private": {
+      "posted": "Privé geplaatst. Alleen jij en het team kunnen het zien.",
+      "madePrivate": "Privé. Alleen jij en het team kunnen het zien.",
+      "madePublic": "Openbaar op Build",
+      "changeFailed": "Kon niet wijzigen wie het ziet",
+      "bannerMine": "Privé. Alleen jij en het team kunnen dit zien.",
+      "bannerTeam": "Privé. Alleen de plaatser en het team kunnen dit zien.",
+      "makePublic": "Openbaar maken",
+      "switch": "Privé",
+      "switchLabel": "Privé: alleen jij en het team zien het",
+      "hint": "Alleen jij en het team zien het. Maak het openbaar op Build wanneer je wilt.",
+      "sectionTitle": "Privé"
+    },
     "myRequests": "Mijn prompts",
     "prompts": "Voorstellen",
     "queued": "In de wachtrij",

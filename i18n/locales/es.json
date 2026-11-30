@@ -1,4 +1,31 @@
 {
+  "builderSpace": {
+    "open": "Builder",
+    "title": "Builder",
+    "intro": "Dile a @assistant qué crear en este chat. Lo nuevo se queda privado hasta que lo publiques.",
+    "signIn": "Inicia sesión para ver tus creaciones.",
+    "loading": "Cargando tus creaciones…",
+    "loadError": "No se pudieron cargar tus creaciones.",
+    "emptyTitle": "Aún no hay creaciones",
+    "emptyHint": "Prueba \"hazme un juego de la serpiente\" en este chat.",
+    "state": {
+      "building": "Creando…",
+      "failed": "No se pudo crear",
+      "private": "Privado · solo tú",
+      "public": "Enlace público",
+      "store": "En la tienda de apps",
+      "arcade": "En el Arcade"
+    },
+    "removed": "Quitado del Arcade",
+    "published": "Ya está en el Arcade",
+    "remove": "Quitar",
+    "publish": "Publicar en el Arcade",
+    "viewArcade": "Ver el Arcade",
+    "arcadeTitle": "Arcade",
+    "arcadeOn": "Cualquiera puede encontrarlo y jugarlo en el Arcade.",
+    "arcadeHint": "¿Te gusta? Ponlo en el Arcade para que cualquiera pueda jugar. Esto lo hace público.",
+    "shelfTitle": "Hecho con Builder"
+  },
   "readLanguages": {
     "title": "Idiomas que leo",
     "desc": "Las publicaciones, comentarios y chats en estos idiomas se quedan como se escribieron. Hasta 5.",
@@ -3159,6 +3186,19 @@
     "global": "Global"
   },
   "features": {
+    "private": {
+      "posted": "Publicado en privado. Solo tú y el equipo podéis verlo.",
+      "madePrivate": "Privado. Solo tú y el equipo podéis verlo.",
+      "madePublic": "Público en Build",
+      "changeFailed": "No se pudo cambiar quién lo ve",
+      "bannerMine": "Privado. Solo tú y el equipo podéis ver esto.",
+      "bannerTeam": "Privado. Solo quien lo publicó y el equipo pueden verlo.",
+      "makePublic": "Hacer público",
+      "switch": "Privado",
+      "switchLabel": "Privado: solo tú y el equipo lo veis",
+      "hint": "Solo tú y el equipo lo veréis. Hazlo público en Build cuando quieras.",
+      "sectionTitle": "Privado"
+    },
     "myRequests": "Mis prompts",
     "prompts": "Propuestas",
     "queued": "En cola",
