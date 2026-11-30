@@ -98,3 +98,43 @@ export const EARLY_ACCESS_OWNER_WALLETS = [
   '0x9324840523a5d17dd12a2f11a9472e5a199c1937',
   '0xec4e2c7417f781b35d830671f013b3b91f29ba64',
 ];
+
+/** One shipped request, as the top-supporters list reads it. */
+export interface SupporterRow {
+  author_wallet_address: string | null;
+  author_username: string | null;
+}
+
+export interface TopSupporter {
+  /** Lower-case wallet, or the old username key for requests saved under it. */
+  key: string;
+  username: string | null;
+  shipped: number;
+}
+
+/**
+ * Rank posters by shipped requests. Some old rows hold a username in the
+ * wallet column, so a username seen on a wallet row folds into that wallet.
+ */
+export function rankSupporters(rows: SupporterRow[], take = 3): TopSupporter[] {
+  const isWallet = (v: string) => /^0x[0-9a-f]{40}$/.test(v);
+  const walletOf = new Map<string, string>();
+  for (const row of rows) {
+    const w = (row.author_wallet_address || '').trim().toLowerCase();
+    const u = (row.author_username || '').replace(/^@/, '').trim().toLowerCase();
+    if (isWallet(w) && u) walletOf.set(u, w);
+  }
+  const tally = new Map<string, TopSupporter>();
+  for (const row of rows) {
+    const raw = (row.author_wallet_address || '').trim().toLowerCase();
+    const u = (row.author_username || '').replace(/^@/, '').trim();
+    if (!raw && !u) continue;
+    const key = isWallet(raw) ? raw : walletOf.get(raw) ?? walletOf.get(u.toLowerCase()) ?? (raw || u.toLowerCase());
+    const entry = tally.get(key) ?? { key, username: null, shipped: 0 };
+    entry.shipped += 1;
+    if (!entry.username && u) entry.username = u;
+    if (!entry.username && raw && !isWallet(raw)) entry.username = raw;
+    tally.set(key, entry);
+  }
+  return [...tally.values()].sort((a, b) => b.shipped - a.shipped || a.key.localeCompare(b.key)).slice(0, take);
+}
