@@ -212,6 +212,10 @@ const composeReferenceContent = (row: CustomNotificationRow, actor: string): str
       return stageLiveSentence(actor, title);
     case "stage_reminder":
       return stageReminderSentence(title);
+    case "debate_challenge":
+      return String(i18n.t('notifications.custom.debateChallenge', { name: actor, title, defaultValue: '{{name}} challenged you to a debate: “{{title}}”' }));
+    case "debate_accepted":
+      return String(i18n.t('notifications.custom.debateAccepted', { name: actor, title, defaultValue: '{{name}} accepted your debate: “{{title}}”. Open the Stage.' }));
     // An app's own words, under its name. reference_title is the page it
     // opens, not a title, so it is never quoted.
     case "miniapp":

@@ -65,6 +65,8 @@ export function isCustomPushType(type: string | undefined): boolean {
     type.startsWith("dao_") ||
     type === "stage_live" ||
     type === "stage_reminder" ||
+    type === "debate_challenge" ||
+    type === "debate_accepted" ||
     type === "miniapp" ||
     type === "trench_price_alert" ||
     type === "store_order" ||
@@ -134,6 +136,15 @@ export function openCustomPush(navigate: Navigate, data: CustomPushData, walletA
   }
   if (type === "stage_live" || type === "stage_reminder") {
     emitStageDeepLink(stageDeepLinkFor(ref));
+    return true;
+  }
+  if (type === "debate_challenge") {
+    navigate(ScreenNames.Debates, ref ? { debate: ref } : undefined);
+    return true;
+  }
+  if (type === "debate_accepted") {
+    if (ref) emitStageDeepLink({ id: ref });
+    else navigate(ScreenNames.Debates);
     return true;
   }
   if (type === "miniapp") {

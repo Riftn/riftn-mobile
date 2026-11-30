@@ -40,7 +40,8 @@ import {
 
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { ScreenNames } from "../navigation/ScreenNames";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -101,6 +102,7 @@ type Row =
 
 export default function StagesScreen() {
   const { t, i18n } = useTranslation();
+  const navigation = useNavigation<any>();
   const appTheme = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: unknown };
   const { isMinimal } = appTheme;
   const flatPage = useFlatPage();
@@ -562,15 +564,26 @@ export default function StagesScreen() {
         title={t("nav.stages")}
         subtitle={subtitle}
         rightContent={
-          <TouchableOpacity
-            onPress={() => openModal("create")}
-            style={styles.createBtn}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t("stages.startAStage")}
-          >
-            <Icon name="Plus" size={18} color="#FFFFFF" />
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate(ScreenNames.Debates as never)}
+              style={styles.createBtn}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("debates.title")}
+            >
+              <Icon name="MessagesSquare" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => openModal("create")}
+              style={styles.createBtn}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("stages.startAStage")}
+            >
+              <Icon name="Plus" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
         }
         tabs={
           /* Scrolls horizontally (PageTabs does): four chips with translated
