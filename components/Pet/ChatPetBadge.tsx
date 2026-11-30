@@ -88,9 +88,9 @@ function ChatPetBadgeBody({ pet, size }: { pet: ChatPet; size: number }) {
         accessibilityLabel={t("streamPet.chat.open", { pet: pet.name, stage })}
         onPress={() => setOpen(true)}
         hitSlop={6}
-        style={{ width: size + 4, height: size + 4, alignItems: "center", justifyContent: "flex-end", marginLeft: 3 }}
+        style={{ width: size + 4, height: size + 4, alignItems: "center", justifyContent: "center", alignSelf: "center", marginLeft: 3 }}
       >
-        <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={size + 2} chomp={chomp} />
+        <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={size + 2} chomp={chomp} fit />
       </Pressable>
       <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" blurIntensity={50}>
         <View style={[{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28, gap: 14 }, rootStyle]}>
