@@ -121,8 +121,8 @@ jobs:
       - name: Release animation runtime regression checks
         run: node scripts/animation-runtime.test.cjs
 
-      - name: Glass light shader compilation and rendered contrast
-        run: node scripts/glass-light-field-check.cjs
+      - name: Glass pool light shader compilation and rendered contrast
+        run: node scripts/glass-pool-light-check.cjs
 
       - name: Upload coverage report
         if: always()
