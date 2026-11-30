@@ -4,6 +4,8 @@
  * label keys. A row no group names still shows, at the end of the last group,
  * so a new page can never fall out of the menu (__tests__/libs/menuGroups.test.ts).
  */
+import { IS_APP_STORE_BUILD } from "../config/storefront";
+
 export type MenuGroupId = "favorites" | "main" | "create" | "discover" | "money" | "riftn";
 /** A group pages can live in by default or be moved to (not Favorites, which only copies). */
 export type HomeMenuGroupId = Exclude<MenuGroupId, "favorites">;
@@ -15,13 +17,32 @@ export interface MenuGroupDef {
   keys: readonly string[];
 }
 
-export const MENU_GROUPS: readonly (MenuGroupDef & { id: HomeMenuGroupId })[] = [
+const BASE_MENU_GROUPS: readonly (MenuGroupDef & { id: HomeMenuGroupId })[] = [
   { id: "main", labelKey: "nav.groups.main", fallback: "Main", keys: ["nav.profile", "nav.explore", "nav.notifications", "nav.messages", "nav.communities", "nav.bookmarks", "nav.assistant", "nav.wallet", "nav.settings"] },
   { id: "create", labelKey: "nav.groups.create", fallback: "Create", keys: ["commandCentre.creator", "creator.editor", "nav.stages", "nav.tv", "nav.prompt", "nav.command", "nav.converter", "nav.migrate", "creatorPacks.title"] },
   { id: "discover", labelKey: "nav.groups.discover", fallback: "Discover", keys: ["nav.events", "nav.arcade", "nav.playcoins", "miniApps.store.title", "nav.leaderboard", "nav.stats", "nav.agents", "nav.creators"] },
-  { id: "money", labelKey: "nav.groups.money", fallback: "Money", keys: ["nav.staking", "nav.superpowers", "nav.fractions", "screens.usernames", "screens.accounts", "screens.work", "nav.affiliate", "nav.ads", "screens.stores"] },
+  { id: "money", labelKey: "nav.groups.money", fallback: "Money", keys: ["nav.earnings", "nav.staking", "nav.superpowers", "nav.fractions", "screens.usernames", "screens.accounts", "screens.work", "nav.affiliate", "nav.ads", "screens.stores"] },
   { id: "riftn", labelKey: "nav.groups.riftn", fallback: "Riftn", keys: ["nav.featureRequests", "stats.feedback.title", "nav.governance", "nav.dao", "nav.careers", "nav.guide", "nav.glossary", "comparison.title", "nav.docs", "nav.blog", "nav.connectAi"] },
 ];
+
+/**
+ * The iPhone (App Store) build hides most of Money's crypto pages, which left
+ * Superpowers alone there. Play coins and Emoji packs move into Money on
+ * iPhone so it has more to open; Android and the website keep them where they
+ * are. Moving one by hand still works: this only changes the default group.
+ */
+export const STOREFRONT_MONEY_KEYS: readonly string[] = ["nav.playcoins", "creatorPacks.title"];
+
+export function menuGroupsFor(appStore: boolean): readonly (MenuGroupDef & { id: HomeMenuGroupId })[] {
+  if (!appStore) return BASE_MENU_GROUPS;
+  return BASE_MENU_GROUPS.map((group) =>
+    group.id === "money"
+      ? { ...group, keys: [...group.keys, ...STOREFRONT_MONEY_KEYS] }
+      : { ...group, keys: group.keys.filter((key) => !STOREFRONT_MONEY_KEYS.includes(key)) },
+  );
+}
+
+export const MENU_GROUPS = menuGroupsFor(IS_APP_STORE_BUILD);
 
 /** Never in a group (Home is a bottom tab; it only shows in the search). */
 export const MENU_UNGROUPED = new Set(["nav.home"]);

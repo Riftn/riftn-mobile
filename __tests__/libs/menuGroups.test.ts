@@ -1,4 +1,4 @@
-import { MENU_GROUPS, MENU_UNGROUPED, groupMenuItems } from "../../libs/menuGroups";
+import { MENU_GROUPS, MENU_UNGROUPED, groupMenuItems, menuGroupsFor } from "../../libs/menuGroups";
 import { isMenuLayout } from "../../libs/menuLayout";
 import fs from "fs";
 import path from "path";
@@ -52,5 +52,16 @@ describe("menu groups", () => {
     expect(groups.find((g) => g.id === "create")!.items.map((i) => i.labelKey)).toContain("nav.wallet");
     expect(groups.flatMap((g) => g.items).filter((i) => i.labelKey === "nav.wallet")).toHaveLength(1);
   });
-});
 
+  it("puts Earnings first in Money, and Play coins + Emoji packs there on iPhone only", () => {
+    const ios = menuGroupsFor(true);
+    const android = menuGroupsFor(false);
+    const money = (groups: typeof ios) => groups.find((g) => g.id === "money")!.keys;
+    expect(money(android)[0]).toBe("nav.earnings");
+    expect(money(ios)).toEqual(expect.arrayContaining(["nav.earnings", "nav.playcoins", "creatorPacks.title"]));
+    expect(money(android)).not.toContain("nav.playcoins");
+    const iosKeys = ios.flatMap((g) => g.keys);
+    expect(new Set(iosKeys).size).toBe(iosKeys.length);
+    expect(iosKeys.length).toBe(android.flatMap((g) => g.keys).length);
+  });
+});

@@ -277,6 +277,8 @@ export type AppStackParamList = {
   [ScreenNames.SillyCoin]: undefined;
   /** The PlayCoins wallet: your play coins, make your own, the most held. */
   [ScreenNames.PlayCoins]: undefined;
+  /** Your week: tips, likes and views on your posts over the last 7 days (Money > Earnings). */
+  [ScreenNames.MyWeek]: undefined;
   /** One PlayCoin's game, by symbol. */
   [ScreenNames.PlayCoin]: { symbol: string };
   [ScreenNames.StreamWich]: undefined;

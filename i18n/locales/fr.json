@@ -1160,15 +1160,37 @@
     "captionLabel": "Légende de l'image {{n}}",
     "removeInlineImage": "Retirer l'image {{n}}"
   },
+  "myWeek": {
+    "title": "Gains",
+    "subtitle": "Ta semaine",
+    "views": "Vues",
+    "likes": "J’aime",
+    "tips": "Pourboires",
+    "chartTitle": "7 derniers jours",
+    "today": "Aujourd’hui",
+    "up": "{{pct}} % par rapport à la semaine dernière",
+    "down": "{{pct}} % par rapport à la semaine dernière",
+    "same": "Comme la semaine dernière",
+    "new": "Nouveau cette semaine",
+    "tipAmount": "{{amount}} jetons",
+    "emptyTitle": "Semaine calme pour l’instant",
+    "emptyBody": "Publie quelque chose et tes vues, j’aime et pourboires apparaîtront ici.",
+    "loadFailed": "Impossible de charger ta semaine",
+    "signIn": "Connecte-toi pour voir ta semaine",
+    "signInAction": "Se connecter",
+    "dayA11y": "{{day}} : {{count}} {{metric}}"
+  },
   "storefront": {
     "unavailable": "Indisponible dans cette version de l'application",
     "continueOnWeb": "Continuer sur riftn.com",
     "webOnlyHint": "Terminez ceci sur riftn.com. Le site s'ouvre dans Safari."
   },
   "nav": {
+    "earnings": "Gains",
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "earnings": "gains, revenus, ma semaine, pourboires, j’aime, vues, statistiques",
       "playcoins": "pièces de jeu, créer une pièce, sillycoin, streamwich, portefeuille de jeu, clicker",
       "home": "accueil, fil, publications récentes, pour toi, abonnements, une",
       "profile": "mon profil, mon compte, ma page, mes publications, photo de profil, bio, abonnés",

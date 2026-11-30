@@ -1160,15 +1160,37 @@
     "captionLabel": "Bijschrift voor afbeelding {{n}}",
     "removeInlineImage": "Afbeelding {{n}} verwijderen"
   },
+  "myWeek": {
+    "title": "Inkomsten",
+    "subtitle": "Jouw week",
+    "views": "Weergaven",
+    "likes": "Likes",
+    "tips": "Fooien",
+    "chartTitle": "Laatste 7 dagen",
+    "today": "Vandaag",
+    "up": "{{pct}}% t.o.v. vorige week",
+    "down": "{{pct}}% t.o.v. vorige week",
+    "same": "Gelijk aan vorige week",
+    "new": "Nieuw deze week",
+    "tipAmount": "{{amount}} tokens",
+    "emptyTitle": "Rustige week tot nu toe",
+    "emptyBody": "Plaats iets en je weergaven, likes en fooien verschijnen hier.",
+    "loadFailed": "Je week kon niet worden geladen",
+    "signIn": "Log in om je week te zien",
+    "signInAction": "Inloggen",
+    "dayA11y": "{{day}}: {{count}} {{metric}}"
+  },
   "storefront": {
     "unavailable": "Niet beschikbaar in deze versie van de app",
     "continueOnWeb": "Doorgaan op riftn.com",
     "webOnlyHint": "Rond dit af op riftn.com. Het opent in Safari."
   },
   "nav": {
+    "earnings": "Inkomsten",
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "earnings": "inkomsten, verdiensten, mijn week, fooien, likes, weergaven, statistieken",
       "playcoins": "spelmunten, munt maken, sillycoin, streamwich, spelwallet, clicker",
       "home": "startpagina, tijdlijn, nieuwste berichten, voor jou, volgend, voorpagina",
       "profile": "mijn profiel, mijn account, mijn pagina, mijn berichten, profielfoto, bio, volgers",

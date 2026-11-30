@@ -61,6 +61,7 @@ export const PAGE_IDENTITY_ICONS: Partial<Record<ScreenNames, ThemeIconKey>> = {
   [ScreenNames.CorrespondenceChess]: 'arcade',
   [ScreenNames.Okey]: 'arcade',
   [ScreenNames.PlayCoins]: 'wallet',
+  [ScreenNames.MyWeek]: 'stats',
   [ScreenNames.PlayCoin]: 'arcade',
   [ScreenNames.Apps]: 'stores',
   [ScreenNames.Events]: 'events',

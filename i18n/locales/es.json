@@ -1160,15 +1160,37 @@
     "captionLabel": "Pie de foto de la imagen {{n}}",
     "removeInlineImage": "Quitar la imagen {{n}}"
   },
+  "myWeek": {
+    "title": "Ganancias",
+    "subtitle": "Tu semana",
+    "views": "Vistas",
+    "likes": "Me gusta",
+    "tips": "Propinas",
+    "chartTitle": "Últimos 7 días",
+    "today": "Hoy",
+    "up": "{{pct}}% frente a la semana pasada",
+    "down": "{{pct}}% frente a la semana pasada",
+    "same": "Igual que la semana pasada",
+    "new": "Nuevo esta semana",
+    "tipAmount": "{{amount}} tokens",
+    "emptyTitle": "Semana tranquila por ahora",
+    "emptyBody": "Publica algo y aquí verás tus vistas, me gusta y propinas.",
+    "loadFailed": "No se pudo cargar tu semana",
+    "signIn": "Inicia sesión para ver tu semana",
+    "signInAction": "Iniciar sesión",
+    "dayA11y": "{{day}}: {{count}} {{metric}}"
+  },
   "storefront": {
     "unavailable": "No disponible en esta versión de la aplicación",
     "continueOnWeb": "Continuar en riftn.com",
     "webOnlyHint": "Termina esto en riftn.com. Se abre en Safari."
   },
   "nav": {
+    "earnings": "Ganancias",
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "earnings": "ganancias, ingresos, mi semana, propinas, me gusta, vistas, estadísticas",
       "playcoins": "monedas de juego, crear moneda, sillycoin, streamwich, billetera de juego, clicker",
       "home": "inicio, novedades, publicaciones recientes, para ti, siguiendo, portada",
       "profile": "mi perfil, mi cuenta, mi página, mis publicaciones, foto de perfil, biografía, seguidores",
