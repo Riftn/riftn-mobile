@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "failed": "Non enregistré",
+    "retry": "Réessayer",
+    "done": "Terminé"
+  },
   "madeFilters": {
     "make": "Créer un filtre",
     "remove": "Retirer le filtre",

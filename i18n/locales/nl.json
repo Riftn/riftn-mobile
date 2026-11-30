@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Opslaan…",
+    "saved": "Opgeslagen",
+    "failed": "Niet opgeslagen",
+    "retry": "Opnieuw",
+    "done": "Klaar"
+  },
   "madeFilters": {
     "make": "Maak een filter",
     "remove": "Filter verwijderen",

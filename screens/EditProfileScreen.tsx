@@ -16,7 +16,6 @@ import {
 } from "react-native";
 import SmartImage from "../components/common/SmartImage";
 import { SvgXml } from "react-native-svg";
-import { useNavigation } from "@react-navigation/native";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import { getAvatarUrl, getCoverUrl } from "../libs/misc";
 
@@ -28,13 +27,15 @@ import Icon from "../components/ui/Icon";
 import AccountTypeSection from "../components/Profile/AccountTypeSection";
 import ProfileSongSection from "../components/Profile/ProfileSongSection";
 import ProfileExperienceSection from "../components/Profile/ProfileExperienceSection";
+import AutoSaveStatus from "../components/ui/AutoSaveStatus";
+import { useAutoSave, AUTO_SAVE_TYPING_MS } from "../hooks/useAutoSave";
 import { openCroppedImagePicker, resizeAndCompress, createRNImageFile, AVATAR_UPLOAD_SIDE } from "../libs/assets.util";
 import { runWithPermissions } from "../libs/permissions.util";
 import { AuthService } from "../services/auth.service";
 import { getAccountProfile } from "../services/user.service";
 import CustomSwitch from "../components/ui/CustomSwitch";
 import { readPublicTimeZone } from "../hooks/useProfileLocalTime";
-import { toastError, toastSuccess } from "../libs/toast";
+import { toastError } from "../libs/toast";
 import ScreenHeader from "../components/ScreenHeader";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useScrollFieldIntoView } from "../hooks/useScrollFieldIntoView";
@@ -91,7 +92,6 @@ const EditProfileScreen = () => {
   // scrolled clear of the keyboard when either of its inputs takes focus.
   const { scrollViewProps, scrollIntoView } = useScrollFieldIntoView();
   const socialRowRefs = useRef<Record<string, View | null>>({});
-  const navigation = useNavigation<any>();
   const user = useUser();
   const { isSignedIn, needsUsername } = useAuthState();
   const { refreshUser, patchUser } = useAuthActions();
@@ -125,9 +125,15 @@ const EditProfileScreen = () => {
 
   const [localAvatar, setLocalAvatar] = useState<string | null>(null);
   const [localCover, setLocalCover] = useState<string | null>(null);
-  // Delete on the picture / banner hold menu: cleared on screen now, saved with Save.
+  // Delete on the picture / banner hold menu: cleared on screen now, saved straight after.
   const [removeAvatar, setRemoveAvatar] = useState(false);
   const [removeCover, setRemoveCover] = useState(false);
+  // The picked picture stays on screen after it uploads (no flash back to an
+  // old CDN copy); these mark the ones already sent so they don't go again.
+  const [sentAvatar, setSentAvatar] = useState<string | null>(null);
+  const [sentCover, setSentCover] = useState<string | null>(null);
+  const newAvatar = localAvatar && localAvatar !== sentAvatar ? localAvatar : null;
+  const newCover = localCover && localCover !== sentCover ? localCover : null;
   const imageMenu = useProfileImageMenu();
   const [saving, setSaving] = useState(false);
   const [processingAvatar, setProcessingAvatar] = useState(false);
@@ -187,15 +193,15 @@ const EditProfileScreen = () => {
       telegramLink.trim() !== initial.telegramLink.trim() ||
       facebookLink.trim() !== initial.facebookLink.trim() ||
       !sameSocialFollowerInputs(socialFollowers, initial.socialFollowers) ||
-      !!localAvatar ||
-      !!localCover ||
+      !!newAvatar ||
+      !!newCover ||
       removeAvatar ||
       removeCover
     );
   }, [
     displayName, username, aboutMe,
     twitterLink, instagramLink, tiktokLink, youtubeLink, discordLink, telegramLink, facebookLink,
-    socialFollowers, localAvatar, localCover, removeAvatar, removeCover, initial, fieldsChanged, timeZoneChanged,
+    socialFollowers, newAvatar, newCover, removeAvatar, removeCover, initial, fieldsChanged, timeZoneChanged,
   ]);
 
   const runUsernameCheck = useDebounceCallback(async (name: string) => {
@@ -310,18 +316,21 @@ const EditProfileScreen = () => {
     }
   }, []);
 
-  const onSave = useCallback(async () => {
+  // A changed username has to be positively cleared before it is sent. The
+  // answer is null for the whole debounce window, so it waits for a clear
+  // "available"; everything else on the form still saves meanwhile.
+  const usernameEdited = username.trim() !== initial.username.trim();
+  const usernameSavable =
+    usernameEdited && !checkingUsername && usernameAvailable === true && !isReservedUsername(username);
+  // A custom field needs its label before the fields can go.
+  const fieldsBlocked = fieldRows.some((r) => r.preset === "custom" && r.value.trim() && !r.name.trim());
+  const fieldRowsRef = useRef(fieldRows);
+  fieldRowsRef.current = fieldRows;
+
+  const saveNow = useCallback(async (): Promise<boolean> => {
     const prevUserSnapshot = user;
     try {
       setSaving(true);
-      // Before anything saves, so a half-filled custom field does not leave the rest saved.
-      if (fieldRows.some((r) => r.preset === "custom" && r.value.trim() && !r.name.trim())) {
-        throw new Error(t("profileFields.needsLabel", { defaultValue: "Give each custom field a label" }));
-      }
-      const usernameChanged = username?.trim() !== initial.username.trim();
-      if (usernameChanged && isReservedUsername(username)) {
-        throw new Error(t("setProfile.usernameReserved"));
-      }
       const tw = validateSocial("x", twitterLink);
       const ig = validateSocial("instagram", instagramLink);
       const tk = validateSocial("tiktok", tiktokLink);
@@ -338,25 +347,26 @@ const EditProfileScreen = () => {
         telegramLink: tg.valid ? undefined : tg.reason,
         facebookLink: fb.valid ? undefined : fb.reason,
       };
+      // Shown under the link. A link that doesn't check out keeps its saved
+      // value until it is fixed; the rest of the form still saves.
       setSocialErrors(errs);
-      if (Object.values(errs).some(Boolean)) {
-        throw new Error(t("settings.fixInvalidSocialLinks"));
-      }
+      const link = (check: { valid: boolean; normalized?: string }, stored: string) =>
+        check.valid ? check.normalized : stored;
 
       const payload: Record<string, any> = {
         displayName: displayName?.trim(),
-        // Only sent when it actually changed. It used to go on every save, so
-        // once a name became reserved its existing holder could no longer edit
-        // their own bio without the guard above rejecting the whole save.
-        ...(usernameChanged ? { username: username?.trim() } : {}),
+        // Only sent when it changed and cleared the checks. It used to go on
+        // every save, so once a name became reserved its existing holder could
+        // no longer edit their own bio without the whole save being refused.
+        ...(usernameSavable ? { username: username?.trim() } : {}),
         aboutMe: aboutMe?.trim(),
-        twitterLink: tw.normalized,
-        instagramLink: ig.normalized,
-        tiktokLink: tk.normalized,
-        youtubeLink: yt.normalized,
-        discordLink: dc.normalized,
-        telegramLink: tg.normalized,
-        facebookLink: fb.normalized,
+        twitterLink: link(tw, initial.twitterLink),
+        instagramLink: link(ig, initial.instagramLink),
+        tiktokLink: link(tk, initial.tiktokLink),
+        youtubeLink: link(yt, initial.youtubeLink),
+        discordLink: link(dc, initial.discordLink),
+        telegramLink: link(tg, initial.telegramLink),
+        facebookLink: link(fb, initial.facebookLink),
       };
       // Follower counts ride in `customs`, which the API replaces wholesale
       // and posts as JSON over FormData (see PrivacySettingsScreen). Sent only
@@ -371,13 +381,13 @@ const EditProfileScreen = () => {
       const socialCustoms = sameSocialFollowerInputs(socialFollowers, initial.socialFollowers)
         ? undefined
         : mergeSocialFollowers(customsBase, socialFollowers, {
-            twitter: tw.normalized,
-            instagram: ig.normalized,
-            tiktok: tk.normalized,
-            youtube: yt.normalized,
-            discord: dc.normalized,
-            telegram: tg.normalized,
-            facebook: fb.normalized,
+            twitter: payload.twitterLink,
+            instagram: payload.instagramLink,
+            tiktok: payload.tiktokLink,
+            youtube: payload.youtubeLink,
+            discord: payload.discordLink,
+            telegram: payload.telegramLink,
+            facebook: payload.facebookLink,
           });
       const mergedCustoms = timeZoneChanged
         ? { ...(socialCustoms ?? customsBase), publicTimeZone: selectedTimeZone || false }
@@ -386,7 +396,7 @@ const EditProfileScreen = () => {
       await patchUser?.({
         ...(mergedCustoms ? { customs: mergedCustoms as any } : {}),
         displayName: payload.displayName,
-        username: payload.username,
+        ...(payload.username ? { username: payload.username } : {}),
         aboutMe: payload.aboutMe,
         twitterLink: payload.twitterLink,
         instagramLink: payload.instagramLink,
@@ -395,34 +405,39 @@ const EditProfileScreen = () => {
         discordLink: payload.discordLink,
         telegramLink: payload.telegramLink,
         facebookLink: payload.facebookLink,
-        ...(localAvatar ? { avatarImageUrl: localAvatar } : removeAvatar ? { avatarImageUrl: "" } : {}),
-        ...(localCover ? { coverImageUrl: localCover } : removeCover ? { coverImageUrl: "" } : {}),
+        ...(newAvatar ? { avatarImageUrl: newAvatar } : removeAvatar ? { avatarImageUrl: "" } : {}),
+        ...(newCover ? { coverImageUrl: newCover } : removeCover ? { coverImageUrl: "" } : {}),
       });
-      if (removeAvatar && !localAvatar) payload.removeAvatar = true;
-      if (removeCover && !localCover) payload.removeCover = true;
-      if (localAvatar) {
-        const avatarFile = createRNImageFile(localAvatar, "avatar");
+      if (removeAvatar && !newAvatar) payload.removeAvatar = true;
+      if (removeCover && !newCover) payload.removeCover = true;
+      if (newAvatar) {
+        const avatarFile = createRNImageFile(newAvatar, "avatar");
         payload.avatar = avatarFile;
         payload.avatarImg = avatarFile;
       }
-      if (localCover) {
-        const coverFile = createRNImageFile(localCover, "cover");
+      if (newCover) {
+        const coverFile = createRNImageFile(newCover, "cover");
         payload.cover = coverFile;
         payload.coverImg = coverFile;
       }
-      payload.facebookLink = fb.normalized;
       await AuthService.updateProfile(payload);
-      if (fieldsChanged) {
+      if (newAvatar) setSentAvatar(newAvatar);
+      if (newCover) setSentCover(newCover);
+      if (payload.removeAvatar) setRemoveAvatar(false);
+      if (payload.removeCover) setRemoveCover(false);
+      if (fieldsChanged && !fieldsBlocked) {
+        const sentRows = fieldRows;
         const saved = await saveProfileFields(
           fieldRows.map(rowToField).filter((f): f is { name: string; value: string } => !!f),
         ).catch(() => {
           throw new Error(t("profileFields.failed"));
         });
-        setFieldRows(rowsOf(saved));
+        // Not over rows typed while this was on the way.
+        if (fieldRowsRef.current === sentRows) setFieldRows(rowsOf(saved));
         await patchUser?.({ profileFields: saved } as any);
       }
       setDisplayName.complete(displayName, displayName);
-      setUsername.complete(username, username);
+      if (payload.username) setUsername.complete(username, username);
       setAboutMe.complete(aboutMe, aboutMe);
       setTwitterLink.complete(twitterLink, twitterLink);
       setInstagramLink.complete(instagramLink, instagramLink);
@@ -433,8 +448,7 @@ const EditProfileScreen = () => {
       setFacebookLink.complete(facebookLink, facebookLink);
       setSocialFollowers.complete(socialFollowers, socialFollowers);
       await refreshUser?.();
-      toastSuccess(t("toasts.profile_updated"));
-      navigation.goBack();
+      return true;
     } catch (e) {
       if (prevUserSnapshot && typeof patchUser === "function") {
         try {
@@ -442,12 +456,42 @@ const EditProfileScreen = () => {
         } catch {}
       }
       toastError(e, t("settings.updateFailed"));
+      return false;
     } finally {
       setSaving(false);
     }
   }, [displayName, username, aboutMe,
     twitterLink, instagramLink, tiktokLink, youtubeLink, discordLink, telegramLink, facebookLink,
-    socialFollowers, localAvatar, localCover, removeAvatar, removeCover, user, patchUser, refreshUser, navigation, initial, fieldsChanged, fieldRows, selectedTimeZone, timeZoneChanged, setAboutMe, setDiscordLink, setDisplayName, setFacebookLink, setInstagramLink, setSocialFollowers, setTelegramLink, setTiktokLink, setTwitterLink, setUsername, setYoutubeLink]);
+    socialFollowers, newAvatar, newCover, removeAvatar, removeCover, user, patchUser, refreshUser, initial, fieldsChanged, fieldsBlocked, fieldRows, selectedTimeZone, timeZoneChanged, usernameSavable, setAboutMe, setDiscordLink, setDisplayName, setFacebookLink, setInstagramLink, setSocialFollowers, setTelegramLink, setTiktokLink, setTwitterLink, setUsername, setYoutubeLink, t]);
+
+  // Saves on its own: typing 5 s after the last key; a picture, banner or
+  // switch straight away; anything still waiting when the screen closes.
+  const otherDirty = isDirty && (
+    !usernameEdited ||
+    displayName.trim() !== initial.displayName.trim() ||
+    aboutMe.trim() !== initial.aboutMe.trim() ||
+    fieldsChanged || timeZoneChanged || !!newAvatar || !!newCover || removeAvatar || removeCover ||
+    [twitterLink, instagramLink, tiktokLink, youtubeLink, discordLink, telegramLink, facebookLink].join("|") !==
+      [initial.twitterLink, initial.instagramLink, initial.tiktokLink, initial.youtubeLink, initial.discordLink, initial.telegramLink, initial.facebookLink].join("|") ||
+    !sameSocialFollowerInputs(socialFollowers, initial.socialFollowers)
+  );
+  const pickKey = JSON.stringify([newAvatar, newCover, removeAvatar, removeCover, selectedTimeZone]);
+  const lastPickKey = useRef(pickKey);
+  const pickChanged = lastPickKey.current !== pickKey;
+  useEffect(() => { lastPickKey.current = pickKey; });
+  const pendingKey =
+    (otherDirty || usernameSavable) && !processingAvatar && !processingCover
+      ? JSON.stringify([
+          displayName.trim(), usernameSavable ? username.trim() : null, aboutMe.trim(),
+          twitterLink, instagramLink, tiktokLink, youtubeLink, discordLink, telegramLink, facebookLink,
+          socialFollowers, fieldsBlocked ? null : fieldsKey(fieldRows.map(rowToField)), pickKey,
+        ])
+      : null;
+  const autoSave = useAutoSave({
+    pendingKey,
+    delay: pickChanged ? 0 : AUTO_SAVE_TYPING_MS,
+    save: saveNow,
+  });
 
   const socialFields: SocialField[] = useMemo(
     () => [
@@ -462,58 +506,11 @@ const EditProfileScreen = () => {
     [twitterLink, instagramLink, tiktokLink, youtubeLink, discordLink, telegramLink, facebookLink, t, setDiscordLink, setFacebookLink, setInstagramLink, setTelegramLink, setTiktokLink, setTwitterLink, setYoutubeLink, _copy]
   );
 
-  // A changed username has to be positively cleared. The old gate only blocked
-  // on an explicit `false`, and the answer is null for the whole debounce
-  // window, so typing a name and saving straight away sent it unchecked.
-  const usernameEdited = username.trim() !== initial.username.trim();
-  const saveDisabled =
-    saving ||
-    !isDirty ||
-    checkingUsername ||
-    (usernameEdited && (usernameAvailable !== true || isReservedUsername(username)));
-
-  // Save always answers a tap. It used to be disabled with nothing changed, and
-  // the post background (and other rows) save on their own, so people tapped
-  // Save after changing those and saw nothing happen at all.
-  const onSavePress = useCallback(() => {
-    if (saving) return;
-    if (checkingUsername) {
-      toastError(null, t("auth.checkingAvailability"));
-      return;
-    }
-    if (usernameEdited && (usernameAvailable !== true || isReservedUsername(username))) {
-      toastError(null, t("setProfile.usernameTaken"));
-      return;
-    }
-    if (!isDirty) {
-      toastSuccess(t("toasts.profile_updated"));
-      navigation.goBack();
-      return;
-    }
-    onSave();
-  }, [saving, checkingUsername, usernameEdited, usernameAvailable, username, isDirty, onSave, navigation, t]);
-
   return (
     <View className="flex-1 bg-theme-background">
       <ScreenHeader
         title={t("screens.editProfile")}
-        rightContent={
-          <TouchableOpacity
-            onPress={onSavePress}
-            className={`px-4 py-2 rounded-xl ${saveDisabled ? "bg-theme-neutrals-800" : "bg-blue-600 active:opacity-90"}`}
-            activeOpacity={0.8}
-            disabled={saving}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityRole="button"
-          >
-            <View className="flex-row items-center gap-1">
-              {saving && <ActivityIndicator size="small" color="#fff" />}
-              <Text className="text-white font-medium text-sm">
-                {saving ? t("common.saving") : t("common.save")}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        }
+        rightContent={<AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} style={{ paddingRight: 8 }} />}
       />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -662,6 +659,11 @@ const EditProfileScreen = () => {
                 onChange={setFieldRows}
                 onFocusRow={(node) => scrollIntoView(node)}
               />
+              {fieldsBlocked ? (
+                <Text className="text-xs text-red-400 mt-2" accessibilityRole="alert">
+                  {t("profileFields.needsLabel", { defaultValue: "Give each custom field a label" })}
+                </Text>
+              ) : null}
               {hasUnverifiedLink(fieldRows) ? (
                 <Text className="text-neutral-500 text-xs mt-3" selectable>
                   {t("profileFields.verifyHint", {

@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Kaydediliyor…",
+    "saved": "Kaydedildi",
+    "failed": "Kaydedilmedi",
+    "retry": "Tekrar dene",
+    "done": "Bitti"
+  },
   "madeFilters": {
     "make": "Filtre yap",
     "remove": "Filtreyi kaldır",
