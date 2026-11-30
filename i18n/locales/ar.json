@@ -19266,10 +19266,15 @@
     "dropsTab": "الإصدارات",
     "shelfAll": "الكل",
     "shelfCreated": "أنشأها",
-    "shelfCollected": "اقتناها"
+    "shelfCollected": "اقتناها",
+    "yourRoyaltyShort": "تربح من إعادة البيع"
   },
   "nftCreate": {
+    "addDescription": "أضف وصفًا",
+    "changeArt": "تغيير",
+    "copiesRow": "النسخ",
     "newNft": "NFT جديد",
+    "showsSoon": "يظهر في السوق بعد دقيقة تقريبًا من السكّ.",
     "untitled": "بدون عنوان",
     "addArt": "أضف صورة أو GIF",
     "tileEarn": "{{pct}} لك عند إعادة البيع",

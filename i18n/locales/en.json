@@ -18643,10 +18643,15 @@
     "dropsTab": "Drops",
     "shelfAll": "All",
     "shelfCreated": "Created",
-    "shelfCollected": "Collected"
+    "shelfCollected": "Collected",
+    "yourRoyaltyShort": "You earn on resales"
   },
   "nftCreate": {
+    "addDescription": "Add a description",
+    "changeArt": "Change",
+    "copiesRow": "Copies",
     "newNft": "New NFT",
+    "showsSoon": "Shows on the market about a minute after minting.",
     "untitled": "Untitled",
     "addArt": "Add a picture or GIF",
     "tileEarn": "{{pct}} to you on resales",

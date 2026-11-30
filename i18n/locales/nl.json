@@ -19467,10 +19467,15 @@
     "dropsTab": "Drops",
     "shelfAll": "Alles",
     "shelfCreated": "Gemaakt",
-    "shelfCollected": "Verzameld"
+    "shelfCollected": "Verzameld",
+    "yourRoyaltyShort": "Je verdient bij doorverkoop"
   },
   "nftCreate": {
+    "addDescription": "Voeg een beschrijving toe",
+    "changeArt": "Wijzigen",
+    "copiesRow": "Exemplaren",
     "newNft": "Nieuwe NFT",
+    "showsSoon": "Verschijnt ongeveer een minuut na het minten op de markt.",
     "untitled": "Zonder titel",
     "addArt": "Voeg een afbeelding of GIF toe",
     "tileEarn": "{{pct}} voor jou bij doorverkoop",

@@ -10,12 +10,11 @@
  * uploading again. Port of web's CreateNftPanel.
  */
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator, Image as RNImage, useWindowDimensions } from "react-native";
+import { View, Text, TextInput, Pressable, ScrollView, StyleSheet, ActivityIndicator, Image as RNImage, LayoutAnimation, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import * as Crypto from "expo-crypto";
-import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
 import { KitButton, PageEmpty, useKitColors } from "../page/PageKit";
 import NftTile, { NftArt } from "./NftTile";
@@ -38,7 +37,6 @@ const MAX_SUPPLY = 1_000_000_000;
 const MAX_ROYALTY_BPS = 1000;
 const COPY_CHOICES = [1, 10, 100, 1000];
 const EARN_CHOICES = [0, 250, 500, 1000];
-const CHAIN_DOT: Record<number, string> = { 56: "#F0B90B", 8453: "#0052FF", 1: "#8A92B2", 4663: "#CCFF00" };
 const CHAINS = (supportedChainIdsForMinting as number[]).filter((c) => (MARKET_CHAINS as readonly number[]).includes(c));
 const pctLabel = (bps: number) => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
 
@@ -93,6 +91,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
   const [earnBps, setEarnBps] = useState(500);
   const [chainId, setChainId] = useState<number>(defaultChain);
   const [uploading, setUploading] = useState(false);
+  const [openRow, setOpenRow] = useState<"copies" | "earn" | "chain" | null>(null);
   const [sponsored, setSponsored] = useState(!!preview);
 
   useEffect(() => {
@@ -270,6 +269,30 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
     );
   }
 
+  const earnText = earnBps > 0 ? pctLabel(earnBps) : t("collect.noRoyalty", { defaultValue: "Nothing" });
+  const toggleRow = (id: "copies" | "earn" | "chain") => {
+    LayoutAnimation.configureNext(LayoutAnimation.create(200, "easeInEaseOut", "opacity"));
+    setOpenRow((cur) => (cur === id ? null : id));
+  };
+  // One setting row open at a time; it opens in place under its row.
+  const row = (id: "copies" | "earn" | "chain", label: string, value: React.ReactNode, body: React.ReactNode, last?: boolean) => {
+    const open = openRow === id;
+    return (
+      <View key={id} style={!last ? styles.rowDivider : undefined} testID={`nft-create-row-${id}`}>
+        <Pressable onPress={() => !busy && toggleRow(id)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.row}>
+          <Text style={styles.rowLabel} numberOfLines={1}>{label}</Text>
+          <View style={styles.rowValue}>
+            {value}
+            <View style={{ transform: [{ rotate: open ? "90deg" : "0deg" }] }}>
+              <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.35)" />
+            </View>
+          </View>
+        </Pressable>
+        {open ? <View style={styles.rowBody}>{body}</View> : null}
+      </View>
+    );
+  };
+
   return (
     <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: bottomInset }]} keyboardShouldPersistTaps="handled" testID="nft-create-making">
       <Pressable onPress={() => { if (!busy) { reset(); setMaking(false); } }} hitSlop={8} style={styles.back} accessibilityRole="button">
@@ -287,109 +310,108 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
                 <Text style={styles.addArtHint}>{t("nftCreate.pickArtHint", { defaultValue: "Picture or GIF, 42 MB max" })}</Text>
               </View>
             )}
-            <View style={[styles.dot, { backgroundColor: CHAIN_DOT[chainId] ?? "#FFFFFF" }]} />
-            <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.82)"]} style={styles.overlay} pointerEvents="none">
-              <Text numberOfLines={1} style={styles.overlayName}>{name.trim() || t("nftCreate.untitled", { defaultValue: "Untitled" })}</Text>
-              <Text numberOfLines={1} style={styles.overlayMeta}>
-                {copies ? copiesText : "-"}
-                {earnBps > 0 ? ` · ${t("nftCreate.tileEarn", { pct: pctLabel(earnBps), defaultValue: "{{pct}} to you on resales" })}` : ""}
-              </Text>
-            </LinearGradient>
+            {artUri && pendingId == null ? (
+              <View style={styles.change} pointerEvents="none">
+                <Text style={styles.changeText}>{t("nftCreate.changeArt", { defaultValue: "Change" })}</Text>
+              </View>
+            ) : null}
           </View>
         </KeepDarkScope>
       </Pressable>
 
-      {pendingId != null ? null : (
-        <>
-          <View style={styles.field}>
-            <Text style={styles.label}>{t("nftCreate.name", { defaultValue: "Title" })}</Text>
-            <TextInput
-              value={name}
-              onChangeText={(v) => setName(v.slice(0, 120))}
-              editable={!busy}
-              placeholder={t("nftCreate.namePlaceholder", { defaultValue: "Name your NFT" })}
-              placeholderTextColor="rgba(255,255,255,0.35)"
-              style={[styles.input, { borderColor: kit.hairline }]}
-            />
-          </View>
-          <View style={styles.field}>
-            <Text style={styles.label}>{t("nftCreate.description", { defaultValue: "Description (optional)" })}</Text>
-            <TextInput
-              value={description}
-              onChangeText={(v) => setDescription(v.slice(0, 2000))}
-              editable={!busy}
-              multiline
-              style={[styles.input, { minHeight: 64, textAlignVertical: "top", borderColor: kit.hairline }]}
-            />
-          </View>
-        </>
+      {pendingId != null ? (
+        <Text style={styles.title} numberOfLines={2}>{name}</Text>
+      ) : (
+        <View>
+          <TextInput
+            value={name}
+            onChangeText={(v) => setName(v.slice(0, 120))}
+            editable={!busy}
+            accessibilityLabel={t("nftCreate.name", { defaultValue: "Title" })}
+            placeholder={t("nftCreate.namePlaceholder", { defaultValue: "Name your NFT" })}
+            placeholderTextColor="rgba(255,255,255,0.3)"
+            style={styles.title}
+          />
+          <TextInput
+            value={description}
+            onChangeText={(v) => setDescription(v.slice(0, 2000))}
+            editable={!busy}
+            multiline
+            accessibilityLabel={t("nftCreate.description", { defaultValue: "Description (optional)" })}
+            placeholder={t("nftCreate.addDescription", { defaultValue: "Add a description" })}
+            placeholderTextColor="rgba(255,255,255,0.35)"
+            style={styles.description}
+          />
+        </View>
       )}
 
-      <View style={styles.field}>
-        <Text style={styles.label}>{t("collect.copiesLabel", { defaultValue: "How many copies" })}</Text>
-        <View style={styles.chips}>
-          {COPY_CHOICES.map((n) => (
-            <Chip key={n} label={n === 1 ? t("collect.oneOfOne", { defaultValue: "1 of 1" }) : formatCount(n)} on={!otherOpen && supply === n} disabled={busy} onPress={() => { setOtherOpen(false); setSupply(n); }} />
+      <View>
+        <View style={[styles.group, { borderColor: kit.hairline }]}>
+          {row("copies", t("nftCreate.copiesRow", { defaultValue: "Copies" }), <Text style={styles.rowValueText}>{copies ? copiesText : "-"}</Text>, (
+            <>
+              <View style={styles.chips}>
+                {COPY_CHOICES.map((n) => (
+                  <Chip key={n} label={n === 1 ? t("collect.oneOfOne", { defaultValue: "1 of 1" }) : formatCount(n)} on={!otherOpen && supply === n} disabled={busy} onPress={() => { setOtherOpen(false); setSupply(n); }} />
+                ))}
+                <Chip label={t("nftCreate.otherCopies", { defaultValue: "Other" })} on={otherOpen} disabled={busy} onPress={() => setOtherOpen(true)} />
+              </View>
+              {otherOpen ? (
+                <TextInput
+                  autoFocus
+                  keyboardType="number-pad"
+                  value={otherText}
+                  onChangeText={(v) => setOtherText(v.replace(/[^\d]/g, "").slice(0, 10))}
+                  editable={!busy}
+                  placeholder={t("nftCreate.otherPlaceholder", { defaultValue: "Any number, like 250 or 50000" })}
+                  placeholderTextColor="rgba(255,255,255,0.35)"
+                  style={[styles.input, { marginTop: 8, borderColor: kit.hairline }]}
+                />
+              ) : null}
+            </>
           ))}
-          <Chip label={t("nftCreate.otherCopies", { defaultValue: "Other" })} on={otherOpen} disabled={busy} onPress={() => setOtherOpen(true)} />
-        </View>
-        {otherOpen ? (
-          <TextInput
-            autoFocus
-            keyboardType="number-pad"
-            value={otherText}
-            onChangeText={(v) => setOtherText(v.replace(/[^\d]/g, "").slice(0, 10))}
-            editable={!busy}
-            placeholder={t("nftCreate.otherPlaceholder", { defaultValue: "Any number, like 250 or 50000" })}
-            placeholderTextColor="rgba(255,255,255,0.35)"
-            style={[styles.input, { marginTop: 8, borderColor: kit.hairline }]}
-          />
-        ) : null}
-      </View>
-
-      <View style={styles.field}>
-        <Text style={styles.label}>{t("collect.yourRoyalty", { defaultValue: "You earn on every resale" })}</Text>
-        <View style={styles.chips}>
-          {EARN_CHOICES.map((bps) => (
-            <Chip key={bps} label={bps === 0 ? t("collect.noRoyalty", { defaultValue: "Nothing" }) : pctLabel(bps)} on={earnBps === bps} disabled={busy} onPress={() => setEarnBps(bps)} />
+          {row("earn", t("collect.yourRoyaltyShort", { defaultValue: "You earn on resales" }), <Text style={styles.rowValueText}>{earnText}</Text>, (
+            <View style={styles.chips}>
+              {EARN_CHOICES.map((bps) => (
+                <Chip key={bps} label={bps === 0 ? t("collect.noRoyalty", { defaultValue: "Nothing" }) : pctLabel(bps)} on={earnBps === bps} disabled={busy} onPress={() => setEarnBps(bps)} />
+              ))}
+            </View>
           ))}
+          {row("chain", t("nftCreate.chain", { defaultValue: "Chain" }), (
+            <>
+              {chainIcons[chainId] ? <RNImage source={chainIcons[chainId]} style={styles.rowChainIcon} /> : null}
+              <Text style={styles.rowValueText}>{chainName}</Text>
+            </>
+          ), (
+            <View accessibilityRole="radiogroup">
+              {CHAINS.map((id, i) => {
+                const on = id === chainId;
+                const q = quotes[i];
+                const rowCost = costOf(id);
+                return (
+                  <Pressable
+                    key={id}
+                    onPress={() => { if (busy) return; setChainId(id); toggleRow("chain"); }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    style={[styles.chainRow, on && { backgroundColor: "rgba(255,255,255,0.10)" }]}
+                  >
+                    <RNImage source={chainIcons[id]} style={styles.chainIcon} />
+                    <Text style={styles.chainName} numberOfLines={1}>{TIP_CHAIN_NAMES[id] ?? String(id)}</Text>
+                    {q?.isLoading && !preview ? (
+                      <View style={styles.costSkeleton} />
+                    ) : (
+                      <Text style={styles.costSecondary}>{rowCost ? rowCost.secondary : t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>
+                    )}
+                    <View style={{ width: 20, alignItems: "center" }}>{on ? <Icon name="Check" size={16} color="#FFFFFF" /> : null}</View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ), true)}
         </View>
-      </View>
-
-      <View style={styles.field}>
-        <Text style={styles.label}>{t("nftCreate.chain", { defaultValue: "Chain" })}</Text>
-        <View style={{ gap: 8 }} accessibilityRole="radiogroup">
-          {CHAINS.map((id, i) => {
-            const on = id === chainId;
-            const q = quotes[i];
-            const rowCost = costOf(id);
-            return (
-              <Pressable
-                key={id}
-                onPress={() => !busy && setChainId(id)}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                style={[styles.chainRow, { borderColor: on ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.10)", backgroundColor: on ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.05)" }]}
-              >
-                <RNImage source={chainIcons[id]} style={styles.chainIcon} />
-                <Text style={styles.chainName} numberOfLines={1}>{TIP_CHAIN_NAMES[id] ?? String(id)}</Text>
-                <View style={{ alignItems: "flex-end" }}>
-                  {q?.isLoading && !preview ? (
-                    <View style={styles.costSkeleton} />
-                  ) : rowCost ? (
-                    <>
-                      <Text style={styles.costPrimary}>{rowCost.primary}</Text>
-                      <Text style={styles.costSecondary}>{rowCost.secondary}</Text>
-                    </>
-                  ) : (
-                    <Text style={styles.costSecondary}>{t("mintChain.priceUnavailable", { defaultValue: "Price unavailable" })}</Text>
-                  )}
-                </View>
-                <View style={{ width: 20, alignItems: "center" }}>{on ? <Icon name="Check" size={18} color="#FFFFFF" /> : null}</View>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Text style={styles.note}>
+          {cost?.secondary ? `${cost.secondary}. ` : ""}{t("nftCreate.showsSoon", { defaultValue: "Shows on the market about a minute after minting." })}
+        </Text>
       </View>
 
       <KitButton
@@ -413,22 +435,31 @@ const styles = StyleSheet.create({
   skeleton: { borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)" },
   back: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginBottom: -4 },
   backText: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "500" },
-  tile: { width: "100%", aspectRatio: 1, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
+  title: { color: "#FFFFFF", fontSize: 24, fontWeight: "700", letterSpacing: -0.3, paddingHorizontal: 4, paddingVertical: 0 },
+  description: { color: "rgba(255,255,255,0.7)", fontSize: 15, paddingHorizontal: 4, paddingTop: 4, paddingBottom: 0 },
+  group: { borderRadius: 18, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", overflow: "hidden" },
+  row: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, gap: 12 },
+  rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.10)" },
+  rowLabel: { color: "#FFFFFF", fontSize: 15, flexShrink: 1 },
+  rowValue: { flexDirection: "row", alignItems: "center", gap: 6 },
+  rowValueText: { color: "rgba(255,255,255,0.55)", fontSize: 15 },
+  rowChainIcon: { width: 16, height: 16, borderRadius: 4 },
+  rowBody: { paddingHorizontal: 12, paddingBottom: 12 },
+  note: { color: "rgba(255,255,255,0.4)", fontSize: 12, marginTop: 10, paddingHorizontal: 4 },
+  change: { position: "absolute", right: 12, top: 12, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(0,0,0,0.5)" },
+  changeText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
+  tile: { width: "100%", aspectRatio: 1, borderRadius: 24, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
   addArt: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
   addArtText: { color: "rgba(255,255,255,0.7)", fontSize: 13 },
   addArtHint: { color: "rgba(255,255,255,0.45)", fontSize: 11 },
-  dot: { position: "absolute", left: 10, top: 10, width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: "rgba(0,0,0,0.4)" },
-  overlay: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingTop: 40, paddingBottom: 10, gap: 2 },
-  overlayName: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
-  overlayMeta: { color: "rgba(255,255,255,0.75)", fontSize: 12 },
   field: { gap: 6 },
   label: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" },
   input: { color: "#FFFFFF", fontSize: 15, borderRadius: 10, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { height: 32, paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   chipText: { fontSize: 13, fontWeight: "600" },
-  chainRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
-  chainIcon: { width: 28, height: 28, borderRadius: 8 },
+  chainRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 12 },
+  chainIcon: { width: 24, height: 24, borderRadius: 6 },
   chainName: { flex: 1, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
   costPrimary: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   costSecondary: { color: "rgba(255,255,255,0.5)", fontSize: 12 },

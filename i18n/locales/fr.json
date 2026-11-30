@@ -19219,10 +19219,15 @@
     "dropsTab": "Drops",
     "shelfAll": "Tout",
     "shelfCreated": "Créés",
-    "shelfCollected": "Collectionnés"
+    "shelfCollected": "Collectionnés",
+    "yourRoyaltyShort": "Tu gagnes sur les reventes"
   },
   "nftCreate": {
+    "addDescription": "Ajoute une description",
+    "changeArt": "Changer",
+    "copiesRow": "Copies",
     "newNft": "Nouveau NFT",
+    "showsSoon": "Apparaît sur le marché environ une minute après la frappe.",
     "untitled": "Sans titre",
     "addArt": "Ajoute une image ou un GIF",
     "tileEarn": "{{pct}} pour toi à la revente",
