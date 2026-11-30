@@ -16202,6 +16202,7 @@
     "unavailable": "การตรวจสอบ GitHub จะมาถึงเร็วๆ นี้"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn โพสต์",
     "statMinted": "มินต์",
     "statForSale": "ขาย",

@@ -16142,6 +16142,7 @@
     "unavailable": "GitHub patvirtinimas netrukus bus prieinamas."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Postai",
     "statMinted": "Minted",
     "statForSale": "Pardavimas",

@@ -16142,6 +16142,7 @@
     "convertFailed": "Көрүнүштү өзгөртүү мүмкүн болгон жок"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Деүб Postlar",
     "statMinted": "Минтед",
     "statForSale": "Сатуу-үзүлүшү",

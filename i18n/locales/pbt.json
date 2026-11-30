@@ -16141,6 +16141,7 @@
     "convertFailed": "بڼه بدله نه شوه"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "sellYours": "ستاسو وپرې",
     "latestMints": "تازه ترین نعناع",
     "tapToOffer": "یو ټپ کړئ چې یو تجویز وکړئ",

@@ -16138,6 +16138,7 @@
     "readAll": "Read all page dem"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

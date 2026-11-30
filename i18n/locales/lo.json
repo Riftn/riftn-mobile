@@ -16140,6 +16140,7 @@
     "convertFailed": "ປ່ຽນຮູບແບບບໍ່ໄດ້"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ການສະແດງຂ່າວຂອງ Riftn",
     "statForSale": "ສະຖານສະຫຼາດ",
     "sellYours": "ສະຫຼາດຂອງທ່ານ",

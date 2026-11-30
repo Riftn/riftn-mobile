@@ -16142,6 +16142,7 @@
     "unavailable": "Verifikimi i GitHub-it është në rrugën e pritjes."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Postimet e Riftn",
     "statMinted": "Minted",
     "statForSale": "Për shitje",

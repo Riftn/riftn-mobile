@@ -16142,6 +16142,7 @@
   },
   "nftMarket": {
     "collections": "संग्रह",
+    "createNft": "NFT",
     "days": "{{count}} दिन",
     "spotlightForSale": "अब बिक्री पर",
     "spotlightNew": "जस्ट मिन्टेड",

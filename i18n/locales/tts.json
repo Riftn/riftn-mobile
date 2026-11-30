@@ -16141,6 +16141,7 @@
     "convertFailed": "เปลี่ยนเลย์เอาต์บ่ได้"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "ขาย",

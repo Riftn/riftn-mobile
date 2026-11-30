@@ -16205,6 +16205,7 @@
     "unavailable": "გიტჰაბის ავტენტიფიკაცია მალე ჩამოყალიბდება."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "დეHUB-ის პოსტები",
     "statMinted": "მინტებული",
     "statForSale": "გაყიდვისთვის",

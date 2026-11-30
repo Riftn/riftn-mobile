@@ -16174,6 +16174,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Příspěvky",
     "statMinted": "Vytvořeno",
     "statForSale": "Na prodej",

@@ -4297,6 +4297,19 @@ export default function UploadScreen() {
                   <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{t("freeImages.title")}</Text>
                 </TouchableOpacity>
               )}
+              {/* NFT: opens the create / mint NFT flow. Back returns to this draft. */}
+              {DIGITAL_PURCHASES_ENABLED && !isLiveMode && !isStageMode && (
+                <TouchableOpacity
+                  onPress={() => { setShowPostOptions(false); nav.navigate(ScreenNames.Fractions, { tab: "nfts", view: "create" }); }}
+                  accessibilityRole="button"
+                  className="flex-row items-center px-4 py-3 rounded-xl"
+                  style={{ backgroundColor: "transparent" }}
+                >
+                  <Icon name="Gem" size={20} color={themeColors.foreground} />
+                  <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{t("nftMarket.createNft", { defaultValue: "NFT" })}</Text>
+                  <Icon name="ChevronRight" size={18} color={themeColors.mutedForeground ?? themeColors.foreground} />
+                </TouchableOpacity>
+              )}
               {!isLiveMode && (
                 <TouchableOpacity
                   onPress={() => { setShowPostOptions(false); setContentWarning(prev => prev === null ? "" : null); }}

@@ -16317,6 +16317,7 @@
     "convertFailed": "লেআউট বদলান ন গেল"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ডেহুব পোস্টস",
     "statMinted": "মিন্টেড",
     "statForSale": "বিক্রয়ের জন্য",

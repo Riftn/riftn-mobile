@@ -16153,6 +16153,7 @@
     "unavailable": "Hamarosan jön a GitHub-hitelesítés."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Bejegyzések",
     "statMinted": "Mintelt",
     "statForSale": "Eladó",

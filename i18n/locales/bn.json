@@ -16170,6 +16170,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ডি হাব পোস্টস",
     "statMinted": "মিন্টেড",
     "statForSale": "বিক্রয়ের জন্য",

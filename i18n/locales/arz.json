@@ -16150,6 +16150,7 @@
     "convertFailed": "ما قدرناش نغيّر الشكل"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "دِهُب بوستس",
     "statMinted": "مُصَدَّق",
     "statForSale": "للبيع",

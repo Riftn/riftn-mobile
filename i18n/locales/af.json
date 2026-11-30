@@ -16275,6 +16275,7 @@
     "convertFailed": "Kon nie die uitleg verander nie"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Berigte",
     "statMinted": "Gemint",
     "statForSale": "Vir verkoop",

@@ -16200,6 +16200,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Δημοσιεύσεις Riftn",
     "statMinted": "Εκτυπωμένα",
     "statForSale": "Για πώληση",
