@@ -20,6 +20,8 @@ import {
   currentChatModel,
 } from '../../config/ai-models.constants';
 import { getAssistantPrefs, saveAssistantPrefs } from '../../services/assistantActions.service';
+import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
+import BuilderSpaceSheet from './BuilderSpaceSheet';
 
 /** Same key the Assistant screen reads and writes. */
 const SETTINGS_KEY = 'dehub-assistant-settings';
@@ -41,6 +43,7 @@ export default function AssistantDmButtons() {
   const [settings, setSettings] = useState<AssistantSettings>(DEFAULT_SETTINGS);
   const [styleOpen, setStyleOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [builderOpen, setBuilderOpen] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -87,6 +90,19 @@ export default function AssistantDmButtons() {
 
   return (
     <View className="flex-row items-center">
+      {/* Builder is not in the App Store build (config/storefront). */}
+      {DIGITAL_PURCHASES_ENABLED && (
+        <TouchableOpacity
+          className={BUTTON}
+          onPress={() => setBuilderOpen(true)}
+          hitSlop={HIT}
+          accessibilityRole="button"
+          accessibilityLabel={t('builderSpace.open', 'Builder')}
+          testID="assistant-dm-builder"
+        >
+          <Icon name="Gamepad2" size={20} color="#E5E7EB" />
+        </TouchableOpacity>
+      )}
       <TouchableOpacity
         className={BUTTON}
         onPress={() => setStyleOpen(true)}
@@ -113,6 +129,7 @@ export default function AssistantDmButtons() {
           onSelect={pickStyle}
         />
       )}
+      {builderOpen && <BuilderSpaceSheet visible={builderOpen} onClose={() => setBuilderOpen(false)} />}
       {settingsOpen && (
         <AssistantSettingsSheet
           visible={settingsOpen}

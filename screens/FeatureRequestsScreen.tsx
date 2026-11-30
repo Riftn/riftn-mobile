@@ -61,6 +61,7 @@ import { getAccountSummaries } from "../services/user.service";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Icon from "../components/ui/Icon";
 import PrimaryButton from "../components/ui/PrimaryButton";
+import CustomSwitch from "../components/ui/CustomSwitch";
 import Avatar from "../components/common/Avatar";
 import { TopBuildersCard, TopBuildersProvider } from "../components/FeatureRequests/TopBuilders";
 import GlassModal from "../components/ui/GlassModal";
@@ -109,6 +110,8 @@ import {
   useUserVotes,
   useVoteFeatureRequest,
   useSubmitFeatureRequest,
+  useSetFeaturePrivate,
+  usePrivateFeatureRequests,
   useEditFeatureRequest,
   useDeleteFeatureRequest,
   useSetFeatureStatus,
@@ -343,6 +346,7 @@ const FeatureCard: React.FC<{
   const { data: deviceInfoIds } = useFeatureDeviceInfoIds();
   const hasDeviceInfo = canSetStatus && !!deviceInfoIds?.has(feature.id);
   const statusMutation = useSetFeatureStatus();
+  const privacyMutation = useSetFeaturePrivate();
 
   const displayName = authorDisplayName?.trim();
   const handle = feature.author_username
@@ -533,6 +537,20 @@ const FeatureCard: React.FC<{
           </Pressable>
         )}
       </View>
+
+      {!!feature.is_private && (
+        <View style={styles.privateBanner} accessibilityRole="summary">
+          <Icon name="Lock" size={14} color="#D4D4D8" />
+          <Text style={styles.privateBannerText}>{isAuthor
+            ? t("features.private.bannerMine", "Private. Only you and the team can see this.")
+            : t("features.private.bannerTeam", "Private. Only the poster and the team can see this.")}</Text>
+          {(isAuthor || canSetStatus) && (
+            <PrimaryButton size="sm" title={t("features.private.makePublic", "Make public")}
+              loading={privacyMutation.isPending}
+              onPress={() => privacyMutation.mutate({ id: feature.id, isPrivate: false })} />
+          )}
+        </View>
+      )}
 
       {reasonDraft !== null && (
         <View style={styles.reasonBox}>
@@ -729,6 +747,7 @@ const FeatureCard: React.FC<{
           featureTitle={feature.title}
           authorAddress={feature.author_wallet_address}
           isAuthed={isAuthed}
+          isPrivate={!!feature.is_private}
           highlightCommentId={highlightCommentId}
           onHighlightMeasured={onHighlightMeasured}
         />
@@ -780,7 +799,7 @@ const PromptComposer: React.FC<{
   focusRequest: number;
   bugReportFocus: number;
   onInputFocus: () => void;
-  onSubmit: (v: { title: string; description: string; category: FeatureCategory; attachments: FeatureAttachment[] }) => Promise<unknown>;
+  onSubmit: (v: { title: string; description: string; category: FeatureCategory; attachments: FeatureAttachment[]; isPrivate: boolean }) => Promise<unknown>;
   submitting: boolean;
 }> = ({ focusRequest, bugReportFocus, onInputFocus, onSubmit, submitting }) => {
   const { t } = useTranslation();
@@ -789,6 +808,7 @@ const PromptComposer: React.FC<{
   const [description, setDescription] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:description", "");
   const [device, setDevice] = useSurfaceDraft("screens/FeatureRequestsScreen.tsx:device", "");
   const [category, setCategory] = useState<FeatureCategory>("new_feature");
+  const [isPrivate, setIsPrivate] = useState(false);
   const [attachments, setAttachments] = useState<FeatureAttachment[]>([]);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [markupIndex, setMarkupIndex] = useState<number | null>(null);
@@ -844,7 +864,7 @@ const PromptComposer: React.FC<{
     try {
       await onSubmit({
         ...featurePromptFields(prompt, title, device),
-        category, attachments,
+        category, attachments, isPrivate,
       });
       setTitle.complete(title, "");
       setDescription.complete(description, "");
@@ -918,6 +938,17 @@ const PromptComposer: React.FC<{
           onText={addSpoken} />
         <View style={{ flex: 1 }} />
         <Text style={styles.promptCount}>{description.length}/{DESC_MAX}</Text>
+      </View>
+      <View style={styles.privateRow}>
+        <Icon name="Lock" size={16} color="#A1A1AA" />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
+          <Text style={styles.promptCount}>{isPrivate
+            ? t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")
+            : t("features.private.switchLabel", "Private: only you and the team see it")}</Text>
+        </View>
+        <CustomSwitch value={isPrivate} onValueChange={setIsPrivate} disabled={submitting}
+          accessibilityLabel={t("features.private.switchLabel", "Private: only you and the team see it")} />
       </View>
       <Text style={[styles.promptCount, { marginBottom: 8 }]}>{t("features.deviceInfoNote", "Device info is attached to help us fix bugs.")}</Text>
       <PrimaryButton title={t("features.promptPost", "Post prompt")} icon="ArrowUp"
@@ -1046,6 +1077,14 @@ function FeatureRequestsBoard() {
   const focusedRequestId: string | undefined = route.params?.requestId;
   const focusedCommentId: string | undefined = route.params?.commentId;
   const { data: focusedRequest } = useFeatureRequest(authorWallet ? undefined : focusedRequestId);
+  const { data: privateData } = usePrivateFeatureRequests();
+  // Private requests sit in their own section on Requests, never in the lists
+  // (row-level security keeps them out of every public read).
+  const privateRequests = useMemo(
+    () => (privateData ?? []).filter((row) => row.id !== focusedRequest?.id
+      && (!authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase())),
+    [privateData, focusedRequest?.id, authorWallet],
+  );
   // "View shipped requests" on the shipped-feedback notice opens on that tab.
   const initialTab: PageTab | undefined = route.params?.tab;
   React.useEffect(() => {
@@ -1473,6 +1512,19 @@ function FeatureRequestsBoard() {
               }} />
             </View>
             {tab === "requests" && !isFiltering && !showNotFeasible && <TopBuildersCard compact />}
+            {tab === "requests" && !showNotFeasible && privateRequests.length > 0 && (
+              <View style={{ gap: 12, marginBottom: 12 }}>
+                <View style={styles.privateSectionTitle}>
+                  <Icon name="Lock" size={16} color="#E4E4E7" />
+                  <Text style={styles.privateTitle}>{t("features.private.sectionTitle", "Private")}</Text>
+                </View>
+                {privateRequests.map((row) => (
+                  <FeatureCard key={row.id} feature={row}
+                    authorDisplayName={authorDisplayNames?.[row.author_wallet_address.toLowerCase()]} myVote={votes?.[row.id]}
+                    onVote={v => handleVote(row, v)} isAuthed={isAuthed} />
+                ))}
+              </View>
+            )}
             {focusedRequest && <FeatureCard feature={focusedRequest}
               authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} myVote={votes?.[focusedRequest.id]}
               onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={scrollToFocusedComment} />}
@@ -1558,6 +1610,11 @@ const styles = StyleSheet.create({
   promptToolbar: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", marginVertical: 12, gap: 8 },
   promptAttach: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, borderRadius: 12 },
   promptAttachText: { color: "#A1A1AA", fontSize: 14, fontWeight: "500" },
+  privateRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, marginBottom: 4 },
+  privateTitle: { color: "#E4E4E7", fontSize: 14, fontWeight: "600" },
+  privateBanner: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.14)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 8, marginTop: 8 },
+  privateBannerText: { flex: 1, color: "#D4D4D8", fontSize: 13, lineHeight: 18 },
+  privateSectionTitle: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 4 },
   promptCount: { color: "#808089", fontSize: 11 },
   promptDetails: { flexDirection: "row", alignItems: "center", gap: 6, paddingTop: 12 },
 

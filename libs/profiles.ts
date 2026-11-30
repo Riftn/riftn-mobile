@@ -29,6 +29,7 @@ import {
   AUTH_METHOD_KEY,
   AUTH_METHOD_ADDR_KEY,
   SUPABASE_UID_KEY,
+  TEAM_SESSION_KEY,
 } from './auth.utils';
 import { clearAllEngagement } from './engagementCache';
 import { clearLinkCopyFloors } from './link-copy-floors';
@@ -69,6 +70,7 @@ const SESSION_KEYS = [
   AUTH_METHOD_KEY,
   AUTH_METHOD_ADDR_KEY,
   SUPABASE_UID_KEY,
+  TEAM_SESSION_KEY,
 ] as const;
 
 /** True mid-switch so tracking never snapshots half-written keys. */
@@ -103,6 +105,50 @@ export interface StoredProfile {
   hideBadgeAndBalance?: boolean;
   /** Null once the session is gone — switching to it asks for sign-in again. */
   session: StoredProfileSession | null;
+  /**
+   * Set on a team row: someone else's account this person helps run, opened
+   * from their own sign-in (libs/team-session). Kept apart from ordinary rows
+   * and never counted against the device's profile allowance.
+   */
+  team?: { owner: string; actor: string; actorUsername: string | null };
+}
+
+/** What the live team session says about itself, stored with its tokens. */
+export interface LiveTeamSession {
+  owner: string;
+  actor: string;
+  actorUsername: string | null;
+  ownerUsername: string | null;
+  perms: Record<string, boolean> | null;
+}
+
+export const teamProfileId = (owner: string, actor: string) =>
+  `team:${owner.toLowerCase()}:${actor.toLowerCase()}`;
+
+function parseTeamSession(raw: string | null): LiveTeamSession | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.owner !== 'string' || typeof parsed?.actor !== 'string') return null;
+    return {
+      owner: parsed.owner.toLowerCase(),
+      actor: parsed.actor.toLowerCase(),
+      actorUsername: typeof parsed.actorUsername === 'string' ? parsed.actorUsername : null,
+      ownerUsername: typeof parsed.ownerUsername === 'string' ? parsed.ownerUsername : null,
+      perms: parsed.perms && typeof parsed.perms === 'object' ? parsed.perms : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The team session live on this device right now, or null. */
+export async function readLiveTeamSession(): Promise<LiveTeamSession | null> {
+  try {
+    return parseTeamSession(await SecureStore.getItemAsync(TEAM_SESSION_KEY));
+  } catch {
+    return null;
+  }
 }
 
 interface CachedUser {
@@ -286,6 +332,10 @@ export async function currentIdentity(): Promise<{
       }
     }
     if (!address) return null;
+    // A team session acts as the owner's address but is its own row, so the
+    // member's tokens are never filed under the owner (or the other way).
+    const team = parseTeamSession(await SecureStore.getItemAsync(TEAM_SESSION_KEY));
+    if (team) return { id: teamProfileId(team.owner, team.actor), uid: null, address };
     const uid = await SecureStore.getItemAsync(SUPABASE_UID_KEY);
     return { id: uid ?? `addr:${address.toLowerCase()}`, uid, address };
   } catch {
@@ -353,11 +403,11 @@ export function removeProfilesForAddress(address: string, keepId?: string | null
 function withoutStaleDuplicates(profiles: StoredProfile[]): StoredProfile[] {
   const newest = new Map<string, StoredProfile>();
   for (const p of profiles) {
-    const key = p.address.toLowerCase();
+    const key = p.team ? p.id : p.address.toLowerCase();
     const seen = newest.get(key);
     if (!seen || p.addedAt > seen.addedAt) newest.set(key, p);
   }
-  return profiles.filter((p) => newest.get(p.address.toLowerCase()) === p);
+  return profiles.filter((p) => newest.get(p.team ? p.id : p.address.toLowerCase()) === p);
 }
 
 /** The Supabase client persists its session under one of these keys. */
@@ -448,6 +498,7 @@ async function saveSessionSnapshot(adopt: boolean): Promise<void> {
     badgeBalance: user?.badgeBalance ?? existing?.badgeBalance ?? null,
     badgeLock: user?.badgeLock,
     hideBadgeAndBalance: user?.hideBadgeAndBalance ?? existing?.hideBadgeAndBalance,
+    ...(existing?.team ? { team: existing.team } : {}),
     session: {
       tokens,
       supabase: (await readSupabaseSession(identity.uid)) ?? existing?.session?.supabase,
@@ -471,12 +522,15 @@ async function saveSessionSnapshot(adopt: boolean): Promise<void> {
   //
   // The allowance comes from the best tier already on the device, so switching
   // to a fresh alt cannot lower the limit below the number already saved.
+  // Team rows ride along with their member's own row and never use a slot.
+  if (entry.id.startsWith('team:')) return;
+  const own = profiles.filter((p) => !p.team);
   const allowance = getProfileAllowance([
-    ...profiles.map((p) => ({ badgeBalance: p.badgeBalance, username: p.username })),
+    ...own.map((p) => ({ badgeBalance: p.badgeBalance, username: p.username })),
     { badgeBalance: entry.badgeBalance, username: entry.username },
   ]);
 
-  if (profiles.length >= Math.min(allowance.maxProfiles, MAX_PROFILES_CEILING)) {
+  if (own.length >= Math.min(allowance.maxProfiles, MAX_PROFILES_CEILING)) {
     throw new ProfileLimitReachedError(allowance);
   }
 
@@ -535,7 +589,9 @@ export function mergeTokensIntoStoredProfile(
   const id = owner.uid ?? `addr:${owner.address.toLowerCase()}`;
   return queueProfileWrite(profileStoreVersion, async () => {
     const profiles = await readProfiles();
-    const entry = profiles.find((p) => p.id === id);
+    // A team session acts as the owner's address under its own row id.
+    const entry = profiles.find((p) => p.id === id)
+      ?? (owner.uid ? undefined : profiles.find((p) => p.team && p.address.toLowerCase() === owner.address.toLowerCase()));
     if (!entry?.session) return;
     Object.assign(entry.session.tokens, tokens);
     await writeStore(profiles);
@@ -845,4 +901,65 @@ export async function completeProfileSwitch(id: string): Promise<void> {
   consumeAddProfileAttempt();
   // The session may have rotated credentials while tracking was guarded.
   if (await currentProfileId() === id) await snapshotCurrentSession();
+}
+
+/**
+ * File a team session handed back by the server as a profile row, ready for
+ * the ordinary switch. The member's own account is saved first so switching
+ * back is one tap. Returns the row id to pass to switchToProfile.
+ */
+export async function stageTeamProfile(input: {
+  owner: string;
+  actor: string;
+  actorUsername: string | null;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  perms: Record<string, boolean>;
+  account: {
+    address?: string;
+    username?: string | null;
+    displayName?: string | null;
+    avatarImageUrl?: string | null;
+    coverImageUrl?: string | null;
+  };
+}): Promise<string> {
+  await preserveOutgoingProfile();
+  const owner = input.owner.toLowerCase();
+  const actor = input.actor.toLowerCase();
+  const id = teamProfileId(owner, actor);
+  const user = { ...input.account, address: owner };
+  const tokens: Record<string, string> = {
+    [AUTH_TOKEN_KEY]: input.accessToken,
+    [REFRESH_TOKEN_KEY]: input.refreshToken,
+    [TOKEN_EXPIRES_AT_KEY]: String(Date.now() + Math.max(60, Number(input.expiresIn) || 900) * 1000),
+    auth_user: JSON.stringify(user),
+    [AUTH_METHOD_ADDR_KEY]: owner,
+    [TEAM_SESSION_KEY]: JSON.stringify({
+      owner,
+      actor,
+      actorUsername: input.actorUsername,
+      ownerUsername: input.account.username ?? null,
+      perms: input.perms,
+    }),
+  };
+  await queueProfileWrite(profileStoreVersion, async () => {
+    const profiles = (await readProfiles()).filter((p) => p.id !== id);
+    const now = Date.now();
+    profiles.push({
+      id,
+      uid: null,
+      address: owner,
+      name: input.account.displayName ?? null,
+      username: input.account.username ?? null,
+      avatarUrl: input.account.avatarImageUrl ?? null,
+      addedAt: now,
+      lastActiveAt: now,
+      badgeBalance: null,
+      session: { tokens },
+      team: { owner, actor, actorUsername: input.actorUsername },
+    });
+    await writeStore(profiles);
+  });
+  return id;
 }

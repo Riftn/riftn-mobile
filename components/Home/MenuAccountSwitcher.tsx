@@ -15,9 +15,11 @@ import Avatar from '../common/Avatar';
 import RemoveSavedProfileButton from '../common/RemoveSavedProfileButton';
 import SavedProfileName from '../common/SavedProfileName';
 import GlassModal from '../ui/GlassModal';
-import { useAuthActions } from '../../context/AuthContext';
+import { useAuthActions, useUser } from '../../context/AuthContext';
 import { getAvatarUrl } from '../../libs/misc';
 import { listProfiles, subscribeProfilesChanged, type StoredProfile } from '../../libs/profiles';
+import { toastError } from '../../libs/toast';
+import type { TeamMembershipRow } from '../../services/team.service';
 
 /** Faces shown in the pill besides your own. */
 const MAX_OTHERS = 2;
@@ -50,6 +52,10 @@ export default function MenuAccountSwitcher({
   const [removing, setRemoving] = useState(false);
   const busy = !!switchingId || removing;
   const { switchToProfile, openAddProfile } = useAuthActions();
+  const user = useUser();
+  // Accounts this person helps run that aren't on this phone yet. Only asked
+  // for once the sheet opens, and never from inside a team session.
+  const [teams, setTeams] = useState<TeamMembershipRow[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +73,36 @@ export default function MenuAccountSwitcher({
   }, [activeAddress]);
 
   const active = activeAddress?.toLowerCase();
+  const inTeam = profiles.some((p) => p.team && p.address.toLowerCase() === active);
+  useEffect(() => {
+    if (!open || inTeam || !active) return;
+    let cancelled = false;
+    import('../../services/team.service')
+      .then(({ getTeam }) => getTeam())
+      .then((overview) => {
+        if (!cancelled) setTeams(overview.acting ? [] : overview.teams.filter((m) => m.status === 'active'));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, inTeam, active]);
+  const unsavedTeams = teams.filter((m) => !profiles.some((p) => p.team && p.address.toLowerCase() === m.owner.address.toLowerCase()));
+  const openTeam = useCallback(async (owner: string) => {
+    if (busy) return;
+    setSwitchingId(`team-open:${owner}`);
+    try {
+      const { switchIntoTeam } = await import('../../libs/team-session');
+      setOpen(false);
+      onPicked();
+      await switchIntoTeam(owner, { username: user?.username }, switchToProfile);
+    } catch (error) {
+      const message = (error as { message?: string })?.message;
+      toastError(message && message.length < 200 ? message : t('teamAccess.openFailed'));
+    } finally {
+      setSwitchingId(null);
+    }
+  }, [busy, onPicked, switchToProfile, t, user?.username]);
   const others = profiles.filter((p) => p.address.toLowerCase() !== active).slice(0, MAX_OTHERS);
 
   const close = useCallback(() => setOpen(false), []);
@@ -154,10 +190,11 @@ export default function MenuAccountSwitcher({
                   />
                   <View style={styles.rowText}>
                     <SavedProfileName profile={profile} style={styles.rowName} />
-                    {(profile.username || (!profile.session && !isActive)) && (
+                    {(profile.username || profile.team || (!profile.session && !isActive)) && (
                       <Text style={styles.rowSub} numberOfLines={1}>
                         {[
                           profile.username && `@${profile.username}`,
+                          profile.team && t('teamAccess.switcherTeam'),
                           !profile.session && !isActive && t('settings.profileSignedOut'),
                         ].filter(Boolean).join(' · ')}
                       </Text>
@@ -173,6 +210,38 @@ export default function MenuAccountSwitcher({
                   <RemoveSavedProfileButton profile={profile} disabled={busy} onRemovingChange={setRemoving} />
                 )}
               </View>
+            );
+          })}
+          {unsavedTeams.map((team) => {
+            const label = team.owner.displayName || team.owner.username || undefined;
+            return (
+              <TouchableOpacity
+                key={`team-${team.owner.address}`}
+                accessibilityRole="button"
+                onPress={() => void openTeam(team.owner.address)}
+                disabled={busy}
+                activeOpacity={0.7}
+                style={styles.row}
+                testID={`menu-team-${team.owner.username || team.owner.address}`}
+              >
+                <Avatar
+                  uri={team.owner.avatarImageUrl ? getAvatarUrl(team.owner.avatarImageUrl) : undefined}
+                  size={40}
+                  radius={square ? 6 : 20}
+                  name={label}
+                />
+                <View style={styles.rowText}>
+                  <Text style={styles.rowName} numberOfLines={1}>{label || team.owner.address.slice(0, 8)}</Text>
+                  <Text style={styles.rowSub} numberOfLines={1}>
+                    {[team.owner.username && `@${team.owner.username}`, t('teamAccess.switcherTeam')].filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+                {switchingId === `team-open:${team.owner.address}` ? (
+                  <ActivityIndicator size="small" color="#A1A1AA" />
+                ) : (
+                  <Icon name="Users" size={18} color="#A1A1AA" />
+                )}
+              </TouchableOpacity>
             );
           })}
           <TouchableOpacity

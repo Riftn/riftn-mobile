@@ -19,6 +19,7 @@ import { LIGHT_PAGE_FILL } from "../theme/colors";
 import { deferredScreen, preloadDeferredScreen } from "./deferredScreen";
 import { storefrontRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
+import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
 import { noteNavigationAction, onNavigationState } from "../libs/returnTrip";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
@@ -878,6 +879,7 @@ function AppNavigatorContent() {
       </Stack.Group>
       </Stack.Navigator>
       <AppWideTabBar />
+      <TeamSessionPill />
       <AppDrawerHost />
     </TabBarHideProvider>
   );

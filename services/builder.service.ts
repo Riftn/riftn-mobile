@@ -141,7 +141,14 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
+export interface BuilderProjectSummary extends BuilderProject {
+  status_detail: string | null;
+  updated_at: string;
+}
+
 export const builderApi = {
+  /** Every app the signed-in wallet built, newest change first. */
+  list: () => call<{ projects: BuilderProjectSummary[] }>({ action: "list" }),
   /** The project, if the signed-in wallet owns it. Throws otherwise. */
   get: (projectId: string) =>
     call<{ project: BuilderProject; url: string | null; listing: BuilderListing | null }>({ action: "get", projectId }),
