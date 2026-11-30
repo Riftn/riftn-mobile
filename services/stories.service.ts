@@ -57,6 +57,8 @@ export interface StoryItem {
   isMature?: boolean;
   caption: string | null;
   remixSourceId?: string | null;
+  /** Made with a filter someone made: its name, for the "Filter: name" chip. */
+  filter?: { id: string; name: string } | null;
   /** Shared from this post ("Share to Moment"): viewers get "Go to post". */
   postTokenId?: number | null;
   /** Someone else's post shared to this moment: their handle, for the credit. */
@@ -189,6 +191,8 @@ export interface CreateStoryFields {
   muted?: boolean;
   caption?: string;
   remixSourceId?: string;
+  /** A filter someone made, used on this Moment: viewers see its name and can try it. */
+  filterId?: string;
   /** One of your own photo or video posts. A video post sends no clip: the server cuts it from the post. */
   postTokenId?: number;
   /** The shared post fills the Moment instead of showing as a card. */
@@ -219,6 +223,7 @@ export function createStory(
   fd.append("muted", String(!!fields.muted));
   if (fields.caption) fd.append("caption", fields.caption);
   if (fields.remixSourceId) fd.append("remixSourceId", fields.remixSourceId);
+  if (fields.filterId) fd.append("filterId", fields.filterId);
   if (fields.postTokenId != null) fd.append("postTokenId", String(fields.postTokenId));
   if (fields.postTokenId != null && fields.postFill) fd.append("postFill", "true");
   if (fields.mentions?.length) fd.append("mentions", JSON.stringify(fields.mentions));
