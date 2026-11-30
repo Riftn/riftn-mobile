@@ -176,12 +176,12 @@ describe('libs/cdnImage transform reachability', () => {
     markTransformReachable();
   });
 
-  it('serves originals while dehub.io is unreachable', () => {
+  it('serves originals while the resizer is unreachable', () => {
     markTransformUnreachable();
     expect(isTransformReachable()).toBe(false);
     expect(cdnImage(CDN, { width: 100 })).toBe(CDN);
     markTransformReachable();
-    expect(cdnImage(CDN, { width: 100 })).toMatch(/^https:\/\/dehub\.io\/cdn-cgi\/image\//);
+    expect(cdnImage(CDN, { width: 100 })).toMatch(/^https:\/\/origin\.dehub\.io\/cdn-cgi\/image\//);
   });
 
   it('a failed probe marks transforms unreachable, any answer marks them reachable', async () => {
