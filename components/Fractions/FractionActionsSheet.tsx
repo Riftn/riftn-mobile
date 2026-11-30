@@ -54,7 +54,7 @@ const ActionRow: React.FC<{ icon: IconName; title: string; hint: string; onPress
 const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTransfer, onOpenPost }) => {
   const { t } = useTranslation();
   if (!p) return null;
-  const title = p.title?.trim() || t("copy.f59ab8d1331b", "Untitled");
+  const title = p.title?.trim() || t("fractions.postNumber", { id: p.tokenId });
   return (
     <FractionSheet visible={!!p} onClose={onClose} title={title}>
       <View style={styles.head}>
