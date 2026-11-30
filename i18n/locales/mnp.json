@@ -3008,6 +3008,7 @@
     "webOnlyHint": "请在 riftn.com 完成。将在 Safari 中打开。"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "发射台",
     "nfts": "NFT",
     "dao": "DAO",
