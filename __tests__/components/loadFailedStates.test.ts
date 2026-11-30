@@ -75,20 +75,19 @@ describe("Fractions activity tab", () => {
   const src = readSource("components/Fractions/ActivityTab.tsx");
 
   it("reads the error flag and shows load-failed with a retry in the empty slot", () => {
-    expect(src).toMatch(/isError,[^}]*\}\s*=\s*useRecentTrades/);
-    const failed = src.indexOf(") : isError ? (");
-    const none = src.indexOf('t("fractions.nothingTradedYet")');
+    const failed = src.indexOf(") : feed.isError ? (");
+    const none = src.indexOf('t("fractions.feed.empty"');
     expect(failed).toBeGreaterThan(-1);
     expect(none).toBeGreaterThan(failed);
 
     const branch = src.slice(failed, none);
     expect(branch).toContain('t("fractions.loadFailed")');
     expect(branch).toContain('t("common.retry")');
-    expect(branch).toContain("refetch()");
+    expect(branch).toContain("feed.refetch()");
   });
 
-  it("does not blank cached trades when a refetch fails", () => {
-    expect(src).toContain("data={isLoading ? NO_TRADES : trades}");
+  it("does not blank cached rows when a refetch fails", () => {
+    expect(src).toContain("data={feed.isLoading ? NO_EVENTS : events}");
     expect(src).not.toMatch(/data=\{[^}]*isError/);
   });
 });

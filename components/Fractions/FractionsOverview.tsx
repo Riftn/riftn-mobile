@@ -22,16 +22,13 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import Icon, { type IconName } from "../ui/Icon";
 import { PageSection, useKitColors } from "../page/PageKit";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { cdnImage } from "../../libs/cdnImage";
-import { tokenLabel } from "../../libs/token-label";
 import { FractionArt } from "./FractionTile";
-import { fmt } from "./fractionFormat";
 import { NftArt, formatPrice } from "../NftMarket/NftTile";
 import { nftMarket, listingPostTokenId, type NftTarget } from "../../services/nft-market.service";
 import { collect } from "../../services/collect.service";
@@ -39,10 +36,10 @@ import {
   TOTAL_FRACTIONS,
   useFractionWallet,
   useMarketListings,
-  useRecentTrades,
   type FractionListing,
 } from "../../hooks/useFractionMarket";
 import { useFractionPortfolio, livePositions } from "../../hooks/useFractionPortfolio";
+import { ACTIVITY_ROW_H, ActivityRow as ActivityFeedRow, ActivityRowSkeleton, useMarketActivity } from "./ActivityFeed";
 
 export type OverviewSection = "browse" | "nfts" | "drops" | "portfolio" | "activity";
 
@@ -54,18 +51,6 @@ export interface FractionsOverviewHandle {
 const ROW_MAX = 10;
 const TILE = 136;
 const GAP = 8;
-
-// fmt keeps one number formatter per precision instead of building one per call.
-const money = (n: number) => fmt(n, n >= 100 ? 0 : 2);
-
-function ago(iso: string, t: TFunction): string {
-  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (mins < 1) return t("fractions.justNow");
-  if (mins < 60) return t("fractions.minutesAgo", { count: mins });
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return t("fractions.hoursAgo", { count: hours });
-  return t("fractions.daysAgo", { count: Math.floor(hours / 24) });
-}
 
 /**
  * Which part is current at scroll position `y`. Parts too near the bottom to
@@ -341,28 +326,34 @@ const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOp
   );
 });
 
-const ActivityRow = memo(function ActivityRow({ onOpenPost }: { onOpenPost: (id: string) => void }) {
+/** Rows the main view shows; the frame never changes height. */
+const FEED_ROWS = 3;
+
+const ActivityPart = memo(function ActivityPart({ onOpenPost, onOpenNft }: { onOpenPost: (id: string) => void; onOpenNft: (n: NftTarget) => void }) {
   const { t } = useTranslation();
   // Same query (and cache) as the full Activity view.
-  const { data: trades = [], isLoading } = useRecentTrades(40);
-  if (isLoading) return <RowFrame loading />;
-  if (!trades.length) return <RowFrame icon="Activity" text={t("fractions.nothingTradedYet")} />;
+  const { data, isLoading } = useMarketActivity();
+  const events = data?.pages[0]?.items ?? [];
+  if (isLoading || !events.length) {
+    return (
+      <View style={styles.feed} testID={isLoading ? "overview-row-loading" : "overview-row-empty"}>
+        {Array.from({ length: FEED_ROWS }, (_, i) => <ActivityRowSkeleton key={i} index={i} invisible={!isLoading} />)}
+        {!isLoading ? (
+          <View style={[StyleSheet.absoluteFill, styles.empty]}>
+            <Icon name="Activity" size={28} color="#71717A" />
+            <Text style={styles.emptyText}>{t("fractions.feed.empty", { defaultValue: "Nothing has happened yet" })}</Text>
+          </View>
+        ) : null}
+      </View>
+    );
+  }
   return (
-    <Row>
-      {trades.slice(0, ROW_MAX).map((trade) => {
-        const total = trade.quantity * trade.price_per_fraction;
-        return (
-          <Tile
-            key={trade.id}
-            onPress={() => onOpenPost(trade.token_id)}
-            art={<FractionArt tokenId={trade.token_id} />}
-            chip={ago(trade.created_at, t)}
-            title={t("fractions.fractionCount", { count: trade.quantity })}
-            sub={total > 0 ? `${money(total)} ${tokenLabel()}` : t("fractions.freeBadge")}
-          />
-        );
-      })}
-    </Row>
+    <View style={styles.feed}>
+      {events.slice(0, FEED_ROWS).map((e) => (
+        <ActivityFeedRow key={e.id} event={e} onOpenPost={onOpenPost} onOpenNft={onOpenNft} />
+      ))}
+      {Array.from({ length: Math.max(0, FEED_ROWS - events.length) }, (_, i) => <ActivityRowSkeleton key={`pad${i}`} invisible />)}
+    </View>
   );
 });
 
@@ -443,7 +434,7 @@ const FractionsOverview = forwardRef<FractionsOverviewHandle, Props>(function Fr
     nfts: <NftsRow onOpenNft={openNft} />,
     drops: <DropsRow onOpenPost={openPost} onOpenNft={openNft} />,
     portfolio: <PortfolioRow onOpenPost={openPost} onSignIn={signIn} />,
-    activity: <ActivityRow onOpenPost={openPost} />,
+    activity: <ActivityPart onOpenPost={openPost} onOpenNft={openNft} />,
   };
 
   return (
@@ -473,6 +464,7 @@ export default FractionsOverview;
 
 const styles = StyleSheet.create({
   row: { marginHorizontal: -16, height: TILE },
+  feed: { height: FEED_ROWS * ACTIVITY_ROW_H },
   rowContent: { paddingHorizontal: 16, gap: GAP },
   frameRow: { flexDirection: "row", overflow: "hidden" },
   tile: { width: TILE, height: TILE, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
