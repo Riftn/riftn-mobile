@@ -5,6 +5,7 @@ import { loadFeedInterests, orderByInterests } from "../libs/feed-interests";
 import { streamInfoKeys } from "../config/constants";
 import type { PostReaction } from "../libs/reactions";
 import { xhrUploadFormData } from "../libs/xhr-upload";
+import { ResumableUnsupportedError, resumableUploadFile } from "../libs/resumable-upload";
 import { translateCopy as _translateCopy } from '../i18n/copy';
 
 export interface SearchParams {
@@ -1493,6 +1494,29 @@ export async function replaceVideoFile(
 ): Promise<ReplaceVideoResponse> {
   if (tokenId == null) throw new Error('tokenId required');
   if (!video?.uri) throw new Error('video file required');
+
+  // Sent in resumable chunks like a new post's video, so a replacement has the
+  // same size limit (the creator's tier) instead of the 100 MB single-request
+  // cap. A poster frame still needs the multipart route.
+  if (!options.thumbnail?.uri) {
+    try {
+      const result = await resumableUploadFile<{ status?: string; tokenId?: number; replaced?: boolean }>({
+        endpoint: '/draft_video/resumable',
+        uri: video.uri,
+        name: video.name || `replacement_${Date.now()}.mp4`,
+        mimeType: video.type || 'video/mp4',
+        metadata: { postType: 'video', replaceTokenId: Number(tokenId) },
+        abortRef: options.abortRef,
+        onProgress: options.onProgress,
+      });
+      // An API that predates replacement makes a draft instead; send the file the old way.
+      if (result?.replaced) {
+        return { result: true, tokenId: result.tokenId ?? Number(tokenId), transcodingStatus: 'pending' };
+      }
+    } catch (e) {
+      if (!(e instanceof ResumableUnsupportedError)) throw e;
+    }
+  }
 
   const formData = new FormData();
   // Field order is the contract: the server reads files[0] as the video and
