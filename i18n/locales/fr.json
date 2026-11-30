@@ -5070,7 +5070,7 @@
     "appUnstake": "Retirer",
     "availableTokens": "Jetons disponibles",
     "stakedTokens": "Jetons stakés",
-    "legacyDhb": "Ancien staking DHB",
+    "legacyDhb": "Ancien staking RIFT",
     "inAppDescription": "Stakez depuis votre portefeuille Riftn. Vous pouvez retirer vos jetons à tout moment pour les rendre à nouveau disponibles.",
     "pendingAppStake": "Réessayez cette demande pour confirmer le résultat.",
     "retryAction": "Réessayer : {{action}}",

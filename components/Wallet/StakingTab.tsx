@@ -141,7 +141,7 @@ function StakingTab() {
       <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: showLegacy }}
         className="self-start px-3 py-2 border border-white/15 rounded-lg"
         onPress={() => setShowLegacy(value => !value)}>
-        <Text className="text-white">{t("staking.legacyDhb", "Legacy DHB staking")}</Text>
+        <Text className="text-white">{t("staking.legacyDhb", "Legacy RIFT staking")}</Text>
       </TouchableOpacity>
       {showLegacy && <LegacyStakingTab withdrawalsOnly />}
     </View>

@@ -5254,7 +5254,7 @@
     "appUnstake": "Opnemen",
     "availableTokens": "Beschikbare tokens",
     "stakedTokens": "Gestakete tokens",
-    "legacyDhb": "Oude DHB-staking",
+    "legacyDhb": "Oude RIFT-staking",
     "inAppDescription": "Stake vanuit je Riftn-wallet. Je kunt je tokens op elk moment opnemen om ze weer beschikbaar te maken.",
     "pendingAppStake": "Probeer dit verzoek opnieuw om het resultaat te bevestigen.",
     "retryAction": "Opnieuw: {{action}}",
