@@ -12,6 +12,7 @@ import {
   FlatList,
   ListRenderItemInfo,
   View,
+  useWindowDimensions,
   type NativeSyntheticEvent,
   type NativeScrollEvent,
 } from "react-native";
@@ -198,6 +199,9 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   } = useFeedCardVisibility(keyExtractor as (item: unknown, index: number) => string);
 
   const tallGrid = grid && tall;
+  // Phones fit 3 tall tiles across (more videos at a glance); tablets keep 2.
+  const { width: screenWidth } = useWindowDimensions();
+  const tallColumns = screenWidth >= 768 ? 2 : 3;
   // ⋮ on a tall tile opens that post's full menu. A card for it is mounted
   // out of sight and shows only the menu and its sheets (as on the All tab).
   const [held, setHeld] = useState<VideoItem | null>(null);
@@ -225,6 +229,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
           nft={item as any}
           grid={grid}
           tall={tallGrid}
+          tallColumns={tallColumns}
           onMenu={tallGrid ? openMenu : undefined}
           enablePreview={resolvedEnablePreview}
           showCreator={showCreator}
@@ -232,7 +237,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
         />
       );
     },
-    [cinematic, grid, tallGrid, openMenu, keyExtractor, isItemVisible, isItemAutoplayActive, resolvedEnablePreview, showCreator, onBeforeNavigate]
+    [cinematic, grid, tallGrid, tallColumns, openMenu, keyExtractor, isItemVisible, isItemAutoplayActive, resolvedEnablePreview, showCreator, onBeforeNavigate]
   );
 
   const ListFooter = useMemo(() => {
@@ -255,9 +260,9 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   return (
     <View className="flex-1">
       <PaneAnimatedFlatList
-        key={tallGrid ? "tall" : grid ? "grid" : "list"}
-        numColumns={tallGrid ? 2 : grid ? 3 : 1}
-        columnWrapperStyle={tallGrid ? { paddingHorizontal: 4 } : undefined}
+        key={tallGrid ? `tall-${tallColumns}` : grid ? "grid" : "list"}
+        numColumns={tallGrid ? tallColumns : grid ? 3 : 1}
+        columnWrapperStyle={tallGrid ? { paddingHorizontal: tallColumns === 3 ? 2 : 4 } : undefined}
         ref={listRef}
       className="flex-1 bg-theme-background"
       data={items}
@@ -298,10 +303,10 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
             }
           />
         ) : tallGrid ? (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 4 }}>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <View key={`tall-sk-${i}`} style={{ width: "50%", padding: 4 }}>
-                <View style={{ width: "100%", aspectRatio: 9 / 16, borderRadius: 14, backgroundColor: "hsla(240,5%,50%,0.14)" }} />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: tallColumns === 3 ? 2 : 4 }}>
+            {Array.from({ length: tallColumns * 2 }).map((_, i) => (
+              <View key={`tall-sk-${i}`} style={{ width: tallColumns === 3 ? "33.3333%" : "50%", padding: tallColumns === 3 ? 2 : 4 }}>
+                <View style={{ width: "100%", aspectRatio: 9 / 16, borderRadius: tallColumns === 3 ? 10 : 14, backgroundColor: "hsla(240,5%,50%,0.14)" }} />
               </View>
             ))}
           </View>

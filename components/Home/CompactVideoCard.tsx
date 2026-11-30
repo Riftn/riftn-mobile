@@ -42,6 +42,10 @@ const tallStyles = StyleSheet.create({
   views: { flexDirection: "row", alignItems: "center", gap: 4 },
   mark: { color: "hsla(0,0%,100%,1)", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"], textShadowColor: "hsla(0,0%,0%,0.45)", textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
   menu: { position: "absolute", top: 10, right: 8, width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  tileThree: { borderRadius: 10 },
+  footThree: { left: 7, right: 7, bottom: 7 },
+  markThree: { fontSize: 12 },
+  menuThree: { top: 4, right: 2 },
 });
 /** Matches the thumbnail's own box below (`width: 150`). */
 const COMPACT_THUMB_PT = 150;
@@ -57,6 +61,8 @@ interface CompactVideoCardProps {
    * length bottom-right and a ⋮ top-right that calls `onMenu`.
    */
   tall?: boolean;
+  /** Tall tiles per row: 3 on phones, 2 on tablets. */
+  tallColumns?: 2 | 3;
   onMenu?: (nft: any) => void;
   enablePreview?: boolean;
   showCreator?: boolean;
@@ -67,6 +73,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
   nft,
   grid = false,
   tall = false,
+  tallColumns = 2,
   onMenu,
   enablePreview,
   showCreator = true,
@@ -269,8 +276,9 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
     </View>
   );
   if (tall) {
+    const three = tallColumns === 3;
     return (
-      <View style={{ width: "50%", padding: 4 }}>
+      <View style={{ width: three ? "33.3333%" : "50%", padding: three ? 2 : 4 }}>
         <TouchableOpacity
           testID="profile-video-tile"
           accessibilityRole="button"
@@ -278,7 +286,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
           activeOpacity={0.88}
           onPress={handlePressVideo}
         >
-          <View style={tallStyles.tile}>
+          <View style={[tallStyles.tile, three && tallStyles.tileThree]}>
             {hasThumbnail ? (
               <SmartImage source={{ uri: thumbnail }} recyclingKey={thumbnail} style={StyleSheet.absoluteFill} contentFit="cover" />
             ) : (
@@ -290,12 +298,12 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
             <LinearGradient pointerEvents="none" colors={["hsla(0,0%,0%,0.38)", "hsla(0,0%,0%,0)"]} style={tallStyles.shadeTop} />
             <LinearGradient pointerEvents="none" colors={["hsla(0,0%,0%,0)", "hsla(0,0%,0%,0.62)"]} style={tallStyles.shadeBottom} />
             {isLive && status && <StatusBadge status={status as any} />}
-            <View style={tallStyles.foot} pointerEvents="none">
+            <View style={[tallStyles.foot, three && tallStyles.footThree]} pointerEvents="none">
               <View style={tallStyles.views}>
-                <Ionicons name="play-outline" size={14} color="hsla(0,0%,100%,1)" />
-                <Text style={tallStyles.mark}>{formatCount(views)}</Text>
+                <Ionicons name="play-outline" size={three ? 12 : 14} color="hsla(0,0%,100%,1)" />
+                <Text style={[tallStyles.mark, three && tallStyles.markThree]}>{formatCount(views)}</Text>
               </View>
-              {duration ? <Text style={tallStyles.mark}>{duration}</Text> : null}
+              {duration ? <Text style={[tallStyles.mark, three && tallStyles.markThree]}>{duration}</Text> : null}
             </View>
           </View>
         </TouchableOpacity>
@@ -306,7 +314,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
             accessibilityLabel={_copy("profile.videoOptions", { defaultValue: "Video options" })}
             hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
             onPress={() => onMenu(nft)}
-            style={tallStyles.menu}
+            style={[tallStyles.menu, three && tallStyles.menuThree]}
           >
             <Ionicons name="ellipsis-vertical" size={16} color="hsla(0,0%,100%,1)" />
           </TouchableOpacity>
