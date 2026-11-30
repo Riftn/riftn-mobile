@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getChatPrefs, setChatPref, type ChatBackground, type ChatPref } from "../services/dm/dm.api";
+import { getChatPrefs, setChatPref, type ChatBackground, type ChatPref, type UnreadFrom } from "../services/dm/dm.api";
 import { toastError } from "../libs/toast";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { setEncryptedChats } from "../libs/dm-e2ee/encrypt-choice";
@@ -10,6 +10,8 @@ const KEY = ["dm-chat-prefs"] as const;
 
 type Patch = {
   pinned?: boolean; archived?: boolean; unread?: boolean; listed?: boolean; encrypted?: boolean;
+  /** "Mark unread from here" (with unread: true). */
+  unreadFrom?: UnreadFrom;
   /** DMs: send your messages in the other person's language. */
   translateOut?: boolean;
   /** ISO time, 'forever', or null to unmute. */
@@ -58,7 +60,7 @@ export function useChatPrefs(enabled = true) {
       ...(prev ?? { conversationId: id, pinnedAt: null, archivedAt: null, mutedUntil: null, markedUnread: false }),
       ...(patch.pinned !== undefined ? { pinnedAt: patch.pinned ? now : null } : {}),
       ...(patch.archived !== undefined ? { archivedAt: patch.archived ? now : null, ...(patch.archived ? { pinnedAt: null } : {}) } : {}),
-      ...(patch.unread !== undefined ? { markedUnread: patch.unread } : {}),
+      ...(patch.unread !== undefined ? { markedUnread: patch.unread, markedUnreadCount: patch.unread && patch.unreadFrom ? patch.unreadFrom.count : 0 } : {}),
       ...(patch.listed !== undefined ? { listedAt: patch.listed ? now : null } : {}),
       ...(patch.encrypted !== undefined ? { encryptedAt: patch.encrypted ? now : null } : {}),
       ...(patch.translateOut !== undefined ? { translateOutAt: patch.translateOut ? now : null } : {}),

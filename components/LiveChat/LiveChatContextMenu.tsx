@@ -40,6 +40,8 @@ interface LiveChatContextMenuProps {
   onSeeMessages?: (msg: LiveChatMessageData) => void;
   /** "Copy link": a riftn.com link that opens this chat on this line. */
   onCopyLink?: (msg: LiveChatMessageData) => void;
+  /** Send this line to someone's DM as a quote card. */
+  onForward?: (msg: LiveChatMessageData) => void;
   /** Whether this message's author is on the room's ban list, so a moderator is offered Unban instead. */
   isSenderBanned?: boolean;
   onBan?: (msg: LiveChatMessageData) => void;
@@ -80,6 +82,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   onPin,
   onSeeMessages,
   onCopyLink,
+  onForward,
   isSenderBanned,
   onBan,
   onUnban,
@@ -167,6 +170,12 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   if (onReply) tiles.push({ key: "reply", icon: "Reply", label: t("liveChat.reply"), prime: true, onPress: () => { onReply(message); onClose(); } });
   if (hasContent) tiles.push({ key: "copy", icon: "Copy", label: t("common.copy"), onPress: () => { copyToClipboard(message.content); onClose(); } });
   if (onCopyLink && canLinkMessage(message._id)) tiles.push({ key: "copy-link", icon: "Link", label: copyLinkLabel(), onPress: () => { onCopyLink(message); onClose(); } });
+  if (onForward && /^[0-9a-f]{24}$/i.test(String(message._id)) && message.messageType !== "system") tiles.push({
+    key: "forward",
+    icon: "Forward",
+    label: t("dm.forwardMessage"),
+    onPress: () => run(() => onForward(message)),
+  });
   if (onSeeMessages && message.senderAddress && message.messageType !== "system") tiles.push({
     key: "their-messages",
     icon: "Search",

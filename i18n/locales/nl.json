@@ -19923,5 +19923,27 @@
     "notifyDeclined": "{{name}} heeft je kaartruil afgewezen",
     "notifySet": "Je hebt de set van {{name}} voltooid",
     "notifySetSized": "Je hebt de set van {{name}} voltooid ({{size}} kaarten)"
+  },
+  "msgMenu": {
+    "markUnreadFromHere": "Markeer als ongelezen vanaf hier",
+    "markedUnread": "Gemarkeerd als ongelezen vanaf hier"
+  },
+  "chatMedia": {
+    "title": "Chatmedia",
+    "media": "Media",
+    "all": "Alles",
+    "photos": "Foto's",
+    "gifs": "GIF's",
+    "voice": "Spraak",
+    "allChats": "Alle chats",
+    "empty": "Hier nog geen media",
+    "noChats": "Word lid van een groep of community om de media hier te zien",
+    "goToMessage": "Naar bericht",
+    "settingDesc": "Foto's, GIF's en spraakberichten uit je groeps- en communitychats"
+  },
+  "publicQuote": {
+    "from": "Uit de openbare chat",
+    "sent": "Doorgestuurd",
+    "failed": "Kon dat bericht niet doorsturen"
   }
 }

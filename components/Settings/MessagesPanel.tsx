@@ -9,6 +9,8 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useNavigation } from '@react-navigation/native';
+import { ScreenNames } from '../../navigation/ScreenNames';
 import DMSettingsSection from './DMSettingsSection';
 import { SettingsAnchor, SettingsScrollView } from './SettingsAnchor';
 import {
@@ -26,6 +28,7 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
   onOpenFreeAccessList,
 }) => {
   const { t } = useTranslation();
+  const navigation = useNavigation<any>();
   // The x on the suggestion tray switches this off, which is the only way
   // most people will ever meet this row - so it has to be findable after.
   const { statusesHidden } = useActivityShelfPreferences();
@@ -38,6 +41,15 @@ const MessagesPanel: React.FC<{ onOpenFreeAccessList: () => void }> = ({
           <DMSettingsSection />
         </View>
       </SettingsAnchor>
+
+      <SettingsSection label={t('chatMedia.title', 'Chat media')} icon="Images" anchor="chat-media">
+        <SettingsLinkRow
+          icon="Images"
+          label={t('chatMedia.title', 'Chat media')}
+          description={t('chatMedia.settingDesc', 'Photos, GIFs and voice notes from your group and community chats')}
+          onPress={() => navigation.navigate(ScreenNames.ChatMedia)}
+        />
+      </SettingsSection>
 
       <SettingsSection
         label={t('settings.freeAccessList')}

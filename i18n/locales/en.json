@@ -19099,5 +19099,27 @@
     "notifyDeclined": "{{name}} declined your card trade",
     "notifySet": "You completed {{name}}'s card set",
     "notifySetSized": "You completed {{name}}'s card set ({{size}} cards)"
+  },
+  "msgMenu": {
+    "markUnreadFromHere": "Mark unread from here",
+    "markedUnread": "Marked unread from here"
+  },
+  "chatMedia": {
+    "title": "Chat media",
+    "media": "Media",
+    "all": "All",
+    "photos": "Photos",
+    "gifs": "GIFs",
+    "voice": "Voice",
+    "allChats": "All chats",
+    "empty": "No media here yet",
+    "noChats": "Join a group or community to see its media here",
+    "goToMessage": "Go to message",
+    "settingDesc": "Photos, GIFs and voice notes from your group and community chats"
+  },
+  "publicQuote": {
+    "from": "From Public Chat",
+    "sent": "Forwarded",
+    "failed": "Could not forward that message"
   }
 }
