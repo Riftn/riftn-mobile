@@ -1154,8 +1154,10 @@
     "webOnlyHint": "أكمل هذا على riftn.com. سيفتح في Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "منصة الإطلاق",
     "findWords": {
+      "playcoins": "عملات اللعب، اصنع عملة، sillycoin، streamwich، محفظة اللعب، لعبة نقر",
       "home": "الرئيسية، الخلاصة، أحدث المنشورات، لك، المتابَعون، الصفحة الأولى",
       "profile": "ملفي الشخصي، حسابي، صفحتي، منشوراتي، الصورة الشخصية، النبذة، المتابعون",
       "explore": "بحث، استكشاف، العثور، الرائج، شائع، وسوم، أشخاص، صناع المحتوى",
@@ -2604,7 +2606,14 @@
     "endsIn": "ينتهي {{time}}",
     "multipleChoice": "السماح بإجابات متعددة",
     "online": "{{count}} متصل",
-    "onlineHint": "{{count}} أشخاص في هذه الدردشة الآن"
+    "onlineHint": "{{count}} أشخاص في هذه الدردشة الآن",
+    "downvote": "تصويت سلبي",
+    "removeDownvote": "إلغاء التصويت السلبي",
+    "communityMuted": "تم كتمك بواسطة الإشراف اللامركزي. لم يعجب المجتمع ما كتبته! حاول مرة أخرى بعد {{wait}}.",
+    "muteHour": "ساعة واحدة",
+    "muteHours": "{{count}} ساعات",
+    "muteDay": "يوم واحد",
+    "muteDays": "{{count}} أيام"
   },
   "aiChat": {
     "title": "المساعد",
@@ -4008,7 +4017,7 @@
     "sharePostTemplate": "لقد أضفت للتو {{amount}} $ إلى مكدسي على. البناء مع المجتمع. #Riftn",
     "minDhbPurchase": "الحد الأدنى لشراء الرموز هو 0.50 دولار"
   },
-  "agents": {
+  "agents": {"fee":{"noBadge":"بدون شارة","paid":"@{{name}} يعمل حتى {{date}}","failed":"لم تتم عملية الدفع.","renewSaveFailed":"تعذّر الحفظ. حاول مرة أخرى.","includedWrites":"حتى {{amount}} منشورات مكتوبة يوميًا","includedActions":"إعجابات ومتابعات وردود والموصل الخاص بك","renewTitle":"أبقِ @{{name}} يعمل","title":"شغّل @{{name}}","paidUntil":"مدفوع حتى {{date}}. كل دفعة إضافية تضيف {{days}} يومًا.","subtitle":"دفعة واحدة تبقيه يعمل لمدة {{days}} يومًا.","perMonth":"توكن · ≈ ${{usd}} شهريًا","tierPrice":"سعر {{tier}} · الشارات الأكبر تدفع أقل","autoRenew":"جدّد كل شهر تلقائيًا","balance":"لديك {{amount}} توكن","payTokens":"ادفع {{amount}} توكن","otherCurrencies":"ادفع بعملات أخرى","payStudio":"ادفع ${{usd}} من رصيد Studio","notEnough":"لا توجد توكنات كافية. يمكنك الدفع بأي عملة.","coinSubtitle":"{{amount}} توكن ≈ ${{usd}}. ادفع المبلغ نفسه بأي عملة.","coinAction":"ادفع بـ {{symbol}} وابدأ","running":"يعمل · مدفوع حتى {{date}}","renewFailed":"متوقف · التجديد يحتاج توكنات أكثر","paused":"متوقف · {{amount}} توكن شهريًا","renew":"تجديد","start":"ابدأ","capacityPrice":"كل وكيل يعمل مقابل {{amount}} توكن شهريًا."},
     "life": {
       "title": "حيّ",
       "help": "يتيح لهذا الوكيل أن يعيش بمفرده. له مواعيده الخاصة، ينشر ويعجب ويرد بصوته الخاص، وينام ليلاً.",
@@ -18838,6 +18847,48 @@
       "numberStyle": "شكل الأرقام",
       "numbersShort": "أرقام مختصرة",
       "numbersFull": "أرقام كاملة"
+    },
+    "playcoins": {
+      "title": "PlayCoins",
+      "subtitle": "عملات لعب فقط. بلا قيمة مالية.",
+      "cardTitle": "اصنع PlayCoin",
+      "cardBlurb": "سمِّ عملة اللعب الخاصة بك واحصل على صورة عملة، وعدّنها مثل SillyCoin وأرسلها لأصدقائك. بلا قيمة.",
+      "balanceLabel": "رصيدك من {{symbol}}",
+      "awayToast": "عدّن عمّالك {{coins}} {{symbol}} أثناء غيابك ({{hours}} س).",
+      "sent": "تم إرسال {{coins}} {{symbol}} إلى {{name}}",
+      "signInPrompt": "سجّل الدخول لتحتفظ بـ {{symbol}} وتشتري التحسينات وترسل العملات لأصدقائك.",
+      "sendTitle": "إرسال {{symbol}}",
+      "sendNote": "تصلهم العملات فورًا. تبقى PlayCoins داخل اللعبة: لا محفظة ولا رمز مميز.",
+      "holdersTitle": "أكبر الحائزين",
+      "holdersEmpty": "لا أحد يملك منها بعد. كن الأول.",
+      "holders_one": "{{formattedCount}} حائز",
+      "holders_other": "{{formattedCount}} حائزين",
+      "holdersShort": "حائزين",
+      "madeBy": "صنعها {{name}}",
+      "notFound": "لا توجد PlayCoin باسم {{symbol}}",
+      "seeAll": "عرض كل PlayCoins",
+      "disclaimer": "عملات PlayCoins للمتعة فقط وبلا قيمة. ليست عملة مشفرة، ولا تلمس محفظتك أبدًا، ولا يمكن شراؤها أو بيعها أو صرفها.",
+      "made": "{{name}} جاهزة. ابدأ التعدين!",
+      "pictureAlt": "صورة عملتك",
+      "shuffle": "صورة جديدة",
+      "nameLabel": "الاسم",
+      "namePlaceholder": "حصاة القمر",
+      "symbolLabel": "الرمز",
+      "symbolPlaceholder": "MOON",
+      "makeRules": "عملة واحدة لكل شخص. من 2 إلى 6 أحرف للرمز. أسماء العملات الحقيقية وRiftn محجوزة.",
+      "makeButton": "اصنع عملتي",
+      "play": "عدّنها",
+      "signedOutTitle": "عملات اللعب الخاصة بك هنا",
+      "signedOutBody": "سجّل الدخول لترى SillyCoins وعملات StreamWich وPlayCoins، ولتصنع عملتك.",
+      "walletTitle": "عملات اللعب الخاصة بك",
+      "sillySub": "أول عملة لعب",
+      "wichSub": "تُكسب من البث",
+      "yourCoin": "عملتك",
+      "yourCoinTitle": "عملتك PlayCoin",
+      "makeTitle": "اصنع عملتك PlayCoin",
+      "boardTitle": "أكثر PlayCoins حيازة",
+      "boardEmpty": "لا توجد PlayCoins بعد. اصنع الأولى.",
+      "perSecond": "+{{n}} في الثانية"
     }
   },
   "notes": {

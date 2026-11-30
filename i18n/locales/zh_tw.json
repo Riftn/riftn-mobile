@@ -2905,6 +2905,7 @@
     "webOnlyHint": "在 riftn.com 上完成此操作。它會在 Safari 中開啟。"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "發射臺",
     "findWords": {
       "home": "首頁、動態、最新帖子、為你推薦、關注、頭版",
