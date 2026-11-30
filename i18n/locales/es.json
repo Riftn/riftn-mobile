@@ -3512,7 +3512,12 @@
     },
     "earlySupporter": {
       "chip": "Apoyo temprano",
-      "title": "Apoyo temprano: {{value}} de sus solicitudes ya salieron"
+      "title": "Apoyo temprano: {{value}} de sus solicitudes ya salieron",
+      "top": "Mejores colaboradores",
+      "shipped": "{{value}} publicadas",
+      "place1": "1.º",
+      "place2": "2.º",
+      "place3": "3.º"
     },
     "earlyAccess": {
       "mine": "Lo tienes un día antes. Los demás lo tendrán en {{hours}} h.",
