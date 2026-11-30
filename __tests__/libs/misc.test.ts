@@ -38,7 +38,7 @@ describe('libs/misc', () => {
     it('preserves content revisions and uses the platform-compatible image format', () => {
       const key = '0xrevision-0123456789abcdef0123456789abcdef.webp';
       expect(getAvatarUrl(`statics/avatars/${key}`)).toBe(
-        `https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/${key}`
+        `https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/${key}`
       );
       expect(getAvatarUrl(`https://api.dehub.io/avatars/${key}`, 0)).toBe(`https://cdn.test.dehub.io/avatars/${key}`);
     });
@@ -53,20 +53,20 @@ describe('libs/misc', () => {
     // 96 is the 48pt default at the mocked DPR of 2, snapped to the ladder.
     it('extracts filename and builds a sized CDN URL', () => {
       expect(getAvatarUrl('uploads/avatars/abc.png')).toBe(
-        'https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/abc.png'
+        'https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/abc.png'
       );
     });
 
     it('handles simple filename', () => {
       expect(getAvatarUrl('user123.jpg')).toBe(
-        'https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/user123.jpg'
+        'https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/user123.jpg'
       );
     });
 
     it('sizes to an explicit request', () => {
       // 88pt at DPR 2 = 176px, which snaps up to the 192 rung.
       expect(getAvatarUrl('abc.png', 88)).toBe(
-        'https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=192/https://cdn.test.dehub.io/avatars/abc.png'
+        'https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=192/https://cdn.test.dehub.io/avatars/abc.png'
       );
     });
 
@@ -102,7 +102,7 @@ describe('libs/misc', () => {
 
     it('still sizes an absolute URL that is already on our CDN', () => {
       expect(getAvatarUrl('https://cdn.test.dehub.io/avatars/abc.png')).toBe(
-        'https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/abc.png'
+        'https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/abc.png'
       );
     });
 
@@ -113,7 +113,7 @@ describe('libs/misc', () => {
       expect(
         getAvatarUrl('https://api.dehub.io/avatars/0x9324840523a5d17dd12a2f11a9472e5a199c1937.jpg')
       ).toBe(
-        'https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/0x9324840523a5d17dd12a2f11a9472e5a199c1937.jpg'
+        'https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/0x9324840523a5d17dd12a2f11a9472e5a199c1937.jpg'
       );
       // …including the statics/ shape, which is the larger half of the stored
       // paths, and whatever host this build's API_URL points at.
@@ -137,7 +137,7 @@ describe('libs/misc', () => {
     const wallet = '0xAbCdEf0123456789abcdef0123456789ABCDEF01';
     it('points at the wallet file, lower-cased and sized', () => {
       expect(getWalletAvatarUrl(wallet)).toBe(
-        'https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/0xabcdef0123456789abcdef0123456789abcdef01.jpg'
+        'https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=96/https://cdn.test.dehub.io/avatars/0xabcdef0123456789abcdef0123456789abcdef01.jpg'
       );
       expect(getWalletAvatarUrl(wallet, 0)).toBe(
         'https://cdn.test.dehub.io/avatars/0xabcdef0123456789abcdef0123456789abcdef01.jpg'
@@ -353,7 +353,7 @@ describe('libs/misc', () => {
     it('sizes the CDN URL when a width is given', () => {
       // 180pt at DPR 2 = 360px, which is on the ladder exactly.
       expect(getImageUrl('uploads/photo.jpg', 180)).toBe(
-        'https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=360/https://cdn.test.dehub.io/images/photo.jpg'
+        'https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=360/https://cdn.test.dehub.io/images/photo.jpg'
       );
     });
   });

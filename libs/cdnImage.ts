@@ -54,7 +54,21 @@ import { storage } from "./storage";
  * the transform lives on the production zone, so a staging build pointing
  * anywhere else would simply have no transforms at all.
  */
-const TRANSFORM_ORIGIN = "https://dehub.io";
+const TRANSFORM_ORIGIN = "https://origin.dehub.io";
+/**
+ * Where resized images were asked for before. That address answers from one
+ * server in London, so every image made the trip there and back; the address
+ * above answers from the nearest edge. Still recognised, so a URL saved by an
+ * older build keeps unwrapping to its original.
+ */
+const LEGACY_TRANSFORM_ORIGIN = "https://dehub.io";
+const TRANSFORM_PREFIX = TRANSFORM_ORIGIN + "/cdn-cgi/image/";
+const LEGACY_TRANSFORM_PREFIX = LEGACY_TRANSFORM_ORIGIN + "/cdn-cgi/image/";
+
+/** True for a resized-image URL on the current or the earlier address. */
+export function isImageTransformUrl(url: string | undefined | null): boolean {
+  return !!url && (url.startsWith(TRANSFORM_PREFIX) || url.startsWith(LEGACY_TRANSFORM_PREFIX));
+}
 
 /**
  * The Spaces CDN host. Normally `env.CDN_BASE_URL`, but that comes from `.env`
@@ -303,7 +317,7 @@ export function cdnImage(
   // transform. `fit` is only worth sending when a caller asks for something else.
   if (opts.fit) params.push(`fit=${opts.fit}`);
 
-  return `${TRANSFORM_ORIGIN}/cdn-cgi/image/${params.join(",")}/${url}`;
+  return `${TRANSFORM_PREFIX}${params.join(",")}/${url}`;
 }
 
 /**
@@ -327,8 +341,8 @@ export function cdnImageSource(url: string | undefined): string | undefined {
       url.slice(STORAGE_RENDER_PREFIX.length).replace(STORAGE_RESIZE_PARAMS, "")
     );
   }
-  const prefix = TRANSFORM_ORIGIN + "/cdn-cgi/image/";
-  if (!url.startsWith(prefix)) return url;
+  if (!isImageTransformUrl(url)) return url;
+  const prefix = url.startsWith(TRANSFORM_PREFIX) ? TRANSFORM_PREFIX : LEGACY_TRANSFORM_PREFIX;
   const rest = url.slice(prefix.length);
   const slash = rest.indexOf("/");
   return slash === -1 ? url : rest.slice(slash + 1);
