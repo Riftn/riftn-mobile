@@ -209,6 +209,7 @@ const FILTER_TYPE_MAP: Record<NotificationTypeFilter, NotificationType[]> = {
       'store_order',
       'fraction_offer', 'fraction_offer_accepted', 'fraction_offer_rejected',
       'fraction_purchased', 'fraction_gift', 'fraction_sold', 'fraction_delivered', 'fraction_settled',
+      'card_trade', 'card_set',
       'username_offer', 'username_offer_accepted', 'username_offer_declined',
     ] as unknown as NotificationType[]),
   ],
@@ -1691,6 +1692,12 @@ const NotificationScreen = () => {
       case 'fraction_sold':
       case 'fraction_delivered':
         leaveTo(ScreenNames.Fractions as never, { tab: 'portfolio' } as never);
+        break;
+
+      // Card trades and finished sets live on your own profile's Cards tab.
+      case 'card_trade':
+      case 'card_set':
+        leaveTo(ScreenNames.Profile as never, { tab: 'fractions' } as never);
         break;
 
       case 'fraction_settled': {

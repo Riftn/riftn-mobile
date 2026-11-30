@@ -25,7 +25,10 @@ const ProfileScreen: React.FC = () => {
   const canPop = useCanGoBack();
   // As a tab the real bottom bar is already there; pushed on the stack it
   // brings its own copy.
-  const asTab = useRoute().name === ScreenNames.ProfileTab;
+  const route = useRoute<any>();
+  const asTab = route.name === ScreenNames.ProfileTab;
+  // A notification can ask for one tab (the Cards tab after a card trade).
+  const openTab = typeof route.params?.tab === "string" ? route.params.tab : undefined;
 
   const goBack = useCallback(() => navigation.goBack(), [navigation]);
 
@@ -101,7 +104,7 @@ const ProfileScreen: React.FC = () => {
   const page = (
     <View className="flex-1 bg-theme-neutrals-900">
       <View className="flex-1">
-        <ProfileTabs canGoBack={canPop} onBackPress={goBack} />
+        <ProfileTabs canGoBack={canPop} onBackPress={goBack} openTab={openTab} />
       </View>
 
       {!asTab && <StandaloneTabBar />}

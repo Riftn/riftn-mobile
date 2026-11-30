@@ -217,7 +217,7 @@ export type AppStackParamList = {
    * they tapped. Somebody else's profile is the sheet: `useUserProfileSheet()`
    * in a component, `emitProfileDeepLink()` outside one.
    */
-  [ScreenNames.Profile]: undefined;
+  [ScreenNames.Profile]: { tab?: string } | undefined;
   [ScreenNames.Earnings]: undefined;
   /** Menu entries deep-link to a tab: Bookmarks opens "saved". */
   [ScreenNames.MyLibrary]: { initialTab?: "myPosts" | "liked" | "saved" | "folders" | "unlocked" | "watched" } | undefined;

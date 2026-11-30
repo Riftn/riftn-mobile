@@ -31,7 +31,7 @@ export const PROFILE_DEFAULT_TAB_OPTIONS: { value: ProfileDefaultTab; icon: Icon
   { value: 'subscribers', icon: 'Star', get label() { return _translateCopy('copy.17371507e9f7', { defaultValue: 'Subs' }); } },
   { value: 'songs', icon: 'Play', get label() { return _translateCopy('copy.bc1b88907d3b', { defaultValue: 'Audio' }); } },
   { value: 'live', icon: 'Radio', get label() { return _translateCopy('copy.b64ac05f17e6', { defaultValue: 'Live' }); } },
-  { value: 'fractions', icon: 'ChartPie', get label() { return _translateCopy('copy.487aaa977933', { defaultValue: 'Fractions' }); } },
+  { value: 'fractions', icon: 'ChartPie', get label() { return _translateCopy('cards.tab', { defaultValue: 'Cards' }); } },
   { value: 'pinned', icon: 'Pin', get label() { return _translateCopy('copy.f20c87946555', { defaultValue: 'Pinned' }); } },
 ];
 
