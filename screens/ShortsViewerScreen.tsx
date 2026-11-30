@@ -602,6 +602,21 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const videoSongUrl = useMemo(() => (noVideo ? undefined : parseSoundtrack((item as any).description)?.url), [noVideo, item]);
   useVideoSoundtrack(videoUrl ? player : null, videoSongUrl);
   const isActive = (activeItem && playbackAllowed) || pipPlayer === player;
+  // The pager stops while this slide holds a press or a pinch, and only the
+  // release starts it again. A slide that is swiped off, recycled or closed
+  // mid-hold never sees its release, which left the whole viewer unable to
+  // scroll up or down until the app was quit. Whatever this slide locked, it
+  // unlocks when it stops being the active slide or goes away.
+  const holdReported = useRef(false);
+  const reportHold = useCallback((on: boolean) => {
+    holdReported.current = on;
+    onHoldActiveChange(on);
+  }, [onHoldActiveChange]);
+  useEffect(() => () => {
+    if (!holdReported.current) return;
+    holdReported.current = false;
+    onHoldActiveChange(false);
+  }, [activeItem, onHoldActiveChange]);
   // Live window size, not a module-level snapshot: on iPad the pager cells
   // and tap zones were sized for the launch orientation.
   const { t } = useCopy();
@@ -1961,12 +1976,12 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     if (side === "forward") {
       activeLongPressKindRef.current = "speed";
       setHoldRate(HOLD_BASE_RATE);
-      onHoldActiveChange(true);
+      reportHold(true);
     } else if (side === "rewind") {
       activeLongPressKindRef.current = "rewind";
       wasPlayingBeforeLongPress.current = isPlayingRef.current;
       setRewindRate(HOLD_BASE_RATE);
-      onHoldActiveChange(true);
+      reportHold(true);
     } else {
       // Middle → screenshot mode: pause + hide UI
       activeLongPressKindRef.current = "screenshot";
@@ -1977,7 +1992,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
         try { player.pause(); } catch {}
       }
     }
-  }, [player, resetTapSequence, recovery, stopHold, onHoldActiveChange]);
+  }, [player, resetTapSequence, recovery, stopHold, reportHold]);
 
   /** Dragging down during a speed hold locks it on, faster the further it goes. */
   const handleHoldMove = useCallback((dragDown: number) => {
@@ -1994,7 +2009,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     const kind = activeLongPressKindRef.current;
     activeLongPressKindRef.current = null;
     if (kind === null) return;
-    onHoldActiveChange(false);
+    reportHold(false);
 
     if ((kind === "speed" || kind === "rewind") && holdLockedRef.current) {
       lockedHoldRef.current = kind;
@@ -2007,7 +2022,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       setScreenshotMode(false);
       if (wasPlayingBeforeLongPress.current) playIfActive();
     }
-  }, [playIfActive, stopHold, onHoldActiveChange]);
+  }, [playIfActive, stopHold, reportHold]);
 
   /**
    * Native recognizers arbitrate with the FlatList's own native scroll gesture.
@@ -2040,7 +2055,14 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
 
   const leaveViewer = useCallback(() => {
     if (navigation.isFocused()) navigation.goBack();
-  }, [navigation]);
+    // A refused or skipped pop (something else on top at that moment) left
+    // the viewer parked off the bottom: invisible, but still a full-screen
+    // page over the one under it, so nothing there could scroll or be tapped
+    // until the app was quit. Still here a beat later: slide it back.
+    setTimeout(() => {
+      if (navigation.isFocused()) dismissY.value = withSpring(0, DISMISS_SPRING);
+    }, 700);
+  }, [navigation, dismissY]);
 
   /**
    * Swipe back by dragging right. The viewer is a transparent modal, so iOS
@@ -2241,8 +2263,8 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const pinchedAt = useRef(0);
   const markPinch = useCallback((active: boolean) => {
     pinchedAt.current = Date.now();
-    onHoldActiveChange(active);
-  }, [onHoldActiveChange]);
+    reportHold(active);
+  }, [reportHold]);
   const pinch = useMemo(() => Gesture.Pinch()
     .enabled(isActive && !noVideo && !showComments && !screenshotMode)
     .simultaneousWithExternalGesture(pagerGesture)
@@ -3149,6 +3171,13 @@ const ShortsViewerScreen = () => {
   // A drag down on the first short pulls the whole viewer off the bottom.
   const dismissY = useSharedValue(0);
   const [holdActive, setHoldActive] = useState(false);
+  // Back on top with the page still parked off screen or faded for the mini
+  // player (a leave that never popped): show it again, and let it scroll.
+  useEffect(() => navigation.addListener('focus', () => {
+    if (dismissY.value > 0) dismissY.value = withSpring(0, DISMISS_SPRING);
+    if (miniReveal.value > 0) miniReveal.value = withTiming(0, { duration: 180 });
+    setHoldActive(false);
+  }), [navigation, dismissY, miniReveal]);
   const viewerBackdrop = useAnimatedStyle(() => ({
     opacity: 1 - Math.max(miniReveal.value, 0.7 * Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT))),
   }), [SCREEN_HEIGHT]);

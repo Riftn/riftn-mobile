@@ -11,7 +11,8 @@
  * Usage: wrap the list in `<GridDragHost>`; a tile inside it renders
  * `<GridGrip>` when `useGridDrag()` is not null.
  */
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -84,11 +85,23 @@ export function GridDragHost({ enabled, getCount, onDrop, onHoldChange, children
   const holdRef = useRef(onHoldChange);
   holdRef.current = onHoldChange;
 
+  // Measuring the tile is asynchronous. A quick hold on the grip (a slow tap
+  // that opens the post) lets go before the measure answers: the release found
+  // nothing lifted, then the measure lifted the tile anyway with no finger
+  // left to drop it. The grid stayed locked (no scrolling) until the app was
+  // quit. Each lift gets a number; a release before it lands cancels it.
+  const pendingLift = useRef(0);
+  const liftSeq = useRef(0);
+
   const begin = useCallback((index: number, cell: View | null, ghost: React.ReactNode) => {
     const host = hostRef.current;
-    if (!cell || !host || active.value) return;
+    if (!cell || !host || active.value || pendingLift.current) return;
+    const ticket = ++liftSeq.current;
+    pendingLift.current = ticket;
     host.measureInWindow((hx, hy) => {
       cell.measureInWindow((x, y, w, h) => {
+        if (pendingLift.current !== ticket) return;
+        pendingLift.current = 0;
         if (!w || !h) return;
         const rect = { x: x - hx, y: y - hy, w, h };
         origin.value = rect;
@@ -106,6 +119,8 @@ export function GridDragHost({ enabled, getCount, onDrop, onHoldChange, children
   }, [active, lift, origin, start, total, tx, ty]);
 
   const finish = useCallback(() => {
+    // Let go before the tile was measured: it never lifts.
+    pendingLift.current = 0;
     if (!active.value) return;
     const from = start.value;
     const to = target.value;
@@ -115,6 +130,20 @@ export function GridDragHost({ enabled, getCount, onDrop, onHoldChange, children
     holdRef.current?.(false);
     if (to !== from) dropRef.current(from, to);
   }, [active, lift, start, target]);
+
+  // Leaving the screen (a tap that opened the post) or the grid going away
+  // mid-hold drops the tile where it was and gives scrolling back.
+  const cancel = useCallback(() => {
+    pendingLift.current = 0;
+    if (!active.value) return;
+    active.value = 0;
+    lift.value = 1;
+    setHeld(null);
+    holdRef.current?.(false);
+  }, [active, lift]);
+  useFocusEffect(useCallback(() => cancel, [cancel]));
+  useEffect(() => () => { pendingLift.current = 0; }, []);
+  useEffect(() => { if (!enabled) cancel(); }, [enabled, cancel]);
 
   const api = useMemo<GridDragApi>(() => ({ tx, ty, active, begin, finish }), [tx, ty, active, begin, finish]);
 
