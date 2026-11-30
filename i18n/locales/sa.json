@@ -3009,6 +3009,7 @@
     "webOnlyHint": "इदं riftn.com इत्यत्र समापय। तत् Safari-मध्ये उद्घाट्यते।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "प्रक्षेपितम्",
     "nfts": "NFT",
     "fractions": "अंशाः",
@@ -8824,6 +8825,12 @@
     "loadFailed": "कार्यक्रमाः लोड् कर्तुं न शक्यन्ते"
   },
   "stats": {
+    "agents": {
+      "title": "एमसीपी-अभिकर्तारः",
+      "total": "सम्पूर्णम्",
+      "totalHint": "अद्यावधि निर्मितम्",
+      "activeHint": "सक्रियः"
+    },
     "money": {
       "chartDaily": "अर्थप्राप्ति और लागत प्रतिदिन",
       "chartMonthly": "अर्थप्राप्ति और लागत प्रतिदिन, मासिक औसत",
@@ -16135,6 +16142,7 @@
     "convertFailed": "विन्यासः परिवर्तयितुं न शक्तः"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "मिंटितम्",
     "statForSale": "विक्रयार्थम्",
     "sellYours": "विक्रय कृपया करिए।",

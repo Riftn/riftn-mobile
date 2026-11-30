@@ -3008,6 +3008,7 @@
     "webOnlyHint": "దీన్ని riftn.comలో పూర్తి చేయండి. ఇది Safariలో తెరుచుకుంటుంది."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "లాంచ్ ‌ ప్యాడ్",
     "nfts": "NFT",
     "fractions": "ఫ్రాక్షన్‌లు",
@@ -8827,6 +8828,12 @@
     "loadFailed": "ఈవెంట్లను లోడ్ చేయలేకపోయాము"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ఏజెంట్లు",
+      "total": "మొత్తం",
+      "totalHint": "ఇప్పటివరకు చేసినది",
+      "activeHint": "చురుకుగా"
+    },
     "money": {
       "chartDaily": "రోజువారీ ఆదాయం మరియు ఖర్చులు",
       "chartMonthly": "రోజువారీ ఆదాయం మరియు ఖర్చులు, నెలవారీ సగటు",
@@ -16139,6 +16146,7 @@
     "convertFailed": "లేఅవుట్‌ను మార్చలేకపోయాము"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn పోస్ట్‌లు",
     "statMinted": "మింట్ చేయబడినవి",
     "statForSale": "విక్రయానికి",

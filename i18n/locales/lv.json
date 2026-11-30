@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Pabeidziet to vietnē riftn.com. Tā atveras Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Palaišanas panelis",
     "nfts": "NFT",
     "fractions": "Frakcijas",
@@ -8823,6 +8824,12 @@
     "loadFailed": "Neizdevās ielādēt pasākumus"
   },
   "stats": {
+    "agents": {
+      "title": "MCP aģenti",
+      "total": "Kopā",
+      "totalHint": "līdz šim paveiktais",
+      "activeHint": "aktīvs"
+    },
     "money": {
       "chartDaily": "Ienākumi un izdevumi katru dienu",
       "chartMonthly": "Ienākumi un izdevumi katru dienu, vidējais mēneša vidējais",
@@ -16135,6 +16142,7 @@
     "convertFailed": "Neizdevās mainīt izkārtojumu"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Ziņas",
     "statMinted": "Izlaists",
     "statForSale": "Pārdošanai",

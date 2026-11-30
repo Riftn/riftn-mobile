@@ -3004,6 +3004,7 @@
     "webOnlyHint": "Kammala wannan a riftn.com. Yana buɗewa a Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Rabe-rabe",
@@ -8819,6 +8820,12 @@
     "loadFailed": "An kasa loda abubuwan"
   },
   "stats": {
+    "agents": {
+      "title": "Wakilan MCP",
+      "total": "Jimilla",
+      "totalHint": "an yi zuwa yanzu",
+      "activeHint": "mai aiki"
+    },
     "money": {
       "reinvestmentGroup": "Sake zuba jari",
       "chartDaily": "Kudin shiga da kashewa a kowace rana",
@@ -16139,6 +16146,7 @@
     "cards": "Koma zuwa katuna"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

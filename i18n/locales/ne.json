@@ -3008,6 +3008,7 @@
     "webOnlyHint": "यो riftn.com मा पूरा गर्नुहोस्। यो Safari मा खुल्छ।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "लन्चप्याड",
     "nfts": "NFT",
     "fractions": "हिस्सा",
@@ -8836,6 +8837,12 @@
     "loadFailed": "कार्यक्रम लोड गर्न सकिएन"
   },
   "stats": {
+    "agents": {
+      "title": "MCP एजेन्टहरू",
+      "total": "कुल",
+      "totalHint": "अहिलेसम्म बनाइएको",
+      "activeHint": "सक्रिय"
+    },
     "money": {
       "revenue": "आम्दानी",
       "chartDaily": "प्रति दिन आम्दानी र लागत",
@@ -16175,6 +16182,7 @@
     "open": "कमिक खोल्नुहोस्, पृष्ठ {{page}} / {{total}}"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn पोस्टहरू",
     "statMinted": "मिन्ट गरिएको",
     "statForSale": "बिक्रीमा",

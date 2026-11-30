@@ -3034,6 +3034,7 @@
     "webOnlyHint": "Hoàn tất việc này trên riftn.com. Trang sẽ mở trong Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Bệ phóng",
     "findWords": {
       "home": "trang chủ, bảng tin, bài mới nhất, dành cho bạn, đang theo dõi, trang nhất",
@@ -8880,6 +8881,12 @@
     "loadFailed": "Không tải được sự kiện"
   },
   "stats": {
+    "agents": {
+      "title": "Các tác nhân MCP",
+      "total": "Tổng cộng",
+      "totalHint": "đã làm được cho đến nay",
+      "activeHint": "đang hoạt động"
+    },
     "money": {
       "chartDaily": "Thu nhập và chi phí mỗi ngày",
       "chartMonthly": "Thu nhập và chi phí trung bình mỗi ngày, mỗi tháng",
@@ -16260,6 +16267,7 @@
     "unavailable": "Xác minh GitHub đang được chuẩn bị."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Đăng bài trên Riftn",
     "statMinted": "Minted",
     "statForSale": "Đang bán",

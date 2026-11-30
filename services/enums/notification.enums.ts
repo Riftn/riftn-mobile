@@ -32,6 +32,10 @@ export enum NotificationType {
   FRACTION_PURCHASED = 'fraction_purchased',
   /** Someone sent you fractions from their portfolio */
   FRACTION_GIFT = 'fraction_gift',
+  /** A card trade offered to you, or your offer accepted or declined (metadata.stage) */
+  CARD_TRADE = 'card_trade',
+  /** You hold one card of every post in a creator's set */
+  CARD_SET = 'card_set',
   /** Someone liked your moment (grouped per moment) */
   STORY_LIKE = 'story_like',
   /** Someone mentioned you on their moment */
@@ -203,6 +207,10 @@ export const getNotificationIconConfig = (type: NotificationType | string): {
       return { name: 'Store', color: '#F4F4F5' };
     case NotificationType.FRACTION_GIFT:
       return { name: 'Gift', color: '#F4F4F5' };
+    case NotificationType.CARD_TRADE:
+      return { name: 'ArrowLeftRight', color: '#F4F4F5' };
+    case NotificationType.CARD_SET:
+      return { name: 'Award', color: '#F4F4F5' };
     case NotificationType.STORY_LIKE:
       return { name: 'Heart', color: '#F4F4F5' };
     case NotificationType.STORY_MENTION:

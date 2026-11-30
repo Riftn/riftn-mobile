@@ -3008,6 +3008,7 @@
     "webOnlyHint": "இதை riftn.com இல் முடிக்கவும். இது Safari இல் திறக்கும்."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "லாஞ்ச்பேட்",
     "nfts": "NFT",
     "fractions": "பங்குகள்",
@@ -8827,6 +8828,12 @@
     "loadFailed": "நிகழ்வுகளை ஏற்ற முடியவில்லை"
   },
   "stats": {
+    "agents": {
+      "title": "MCP முகவர்கள்",
+      "total": "மொத்தம்",
+      "totalHint": "இதுவரை தயாரிக்கப்பட்டது",
+      "activeHint": "செயலில் உள்ளது"
+    },
     "money": {
       "chartDaily": "தினசரி வருமானம் & செலவுகள்",
       "chartMonthly": "தினசரி வருமானம் & செலவுகள், மாத சராசரி",
@@ -16139,6 +16146,7 @@
     "convertFailed": "அமைப்பை மாற்ற முடியவில்லை"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "தொகை",
     "statMinted": "மின்ட்",
     "statForSale": "விற்பனைக்கு",

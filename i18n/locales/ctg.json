@@ -3008,6 +3008,7 @@
     "webOnlyHint": "riftn.com-ত এডি শেষ গরো। এডি Safari-ত খুলিবো।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "লঞ্চপ্যাড",
     "nfts": "NFT",
     "fractions": "ফ্র্যাকশন",
@@ -8930,6 +8931,12 @@
     "loadFailed": "ইভেন্ট লোড গরা ন যায়"
   },
   "stats": {
+    "agents": {
+      "title": "MCP এজেন্টরা",
+      "total": "মোট",
+      "totalHint": "এহন পর্যন্ত বানাইছি",
+      "activeHint": "সক্রিয়"
+    },
     "money": {
       "grossBnbSharingNote": "রাজস্বের মধ্যে রয়েছে BNB হোল্ডার এবং স্টকারদের সাথে শেয়ার করা । এই পেমেন্টগুলি Riftn দ্বারা বজায় রাখা হয়নি, বিতরণ করা হয়েছিল ।",
       "since": "থেকে {{date}}",
@@ -16310,6 +16317,7 @@
     "convertFailed": "লেআউট বদলান ন গেল"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ডেহুব পোস্টস",
     "statMinted": "মিন্টেড",
     "statForSale": "বিক্রয়ের জন্য",

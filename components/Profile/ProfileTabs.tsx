@@ -54,7 +54,7 @@ const MAX_KEPT_TABS = 4;
 const PRERENDERED_TABS = 2;
 const PRERENDER_DELAY_MS = 1200;
 
-const ProfileTabs = ({ canGoBack, onBackPress }: { canGoBack: boolean; onBackPress: () => void }) => {
+const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; onBackPress: () => void; openTab?: string }) => {
   const { t: _copy } = _useCopy();
   const user = useUser() as any;
   const { t } = useTranslation();
@@ -98,6 +98,10 @@ const ProfileTabs = ({ canGoBack, onBackPress }: { canGoBack: boolean; onBackPre
     appliedDefaultFor.current = key;
     setActiveKey(ownDefaultTab);
   }, [address, ownDefaultTab]);
+  // Opened from a notification that names a tab: land on it once.
+  useEffect(() => {
+    if (openTab && address) setActiveKey(openTab);
+  }, [openTab, address]);
   // Opened tabs stay mounted but hidden (most recent last), so going back to
   // one is instant and lands where it was left. tabOffsets remembers where.
   const [keptKeys, setKeptKeys] = useState<{ address?: string; keys: string[] }>({ address, keys: [] });
@@ -166,7 +170,7 @@ const ProfileTabs = ({ canGoBack, onBackPress }: { canGoBack: boolean; onBackPre
       { key: "subscribers", title: t("profile.tabSubscribers", "Subs"), icon: "Star" },
       { key: "songs", title: t("profile.tabAudio", "Audio"), icon: "Play" },
       { key: "live", title: t("profile.tabLive", "Live"), icon: "Radio" },
-      { key: "fractions", title: _copy("copy.487aaa977933", { defaultValue: "Fractions" }), icon: "ChartPie" },
+      { key: "fractions", title: _copy("cards.tab", { defaultValue: "Cards" }), icon: "ChartPie" },
       { key: "pinned", title: t("profile.tabPinned", "Pinned"), icon: "Pin" },
     ];
     // Public playlists only earn a tab once there is one to show.

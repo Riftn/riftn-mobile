@@ -3005,6 +3005,7 @@
     "webOnlyHint": "Muny riftn.com-da tamamlaň. Ol Safari-de açylýar."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Paýlar",
@@ -8820,6 +8821,12 @@
     "loadFailed": "Çäreler ýüklenip bilmedi"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agentleri",
+      "total": "Jemi",
+      "totalHint": "Şu wagta çenli ýasaldy",
+      "activeHint": "işjeň"
+    },
     "money": {
       "net": "Net",
       "profitSharedHint": "{{usd}} saklawçylara we stake edijilere tölenildi · {{from}}–{{to}}",
@@ -16132,6 +16139,7 @@
     "convertFailed": "Tertibi üýtgedip bolmady"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "Satyn satyn satyly",

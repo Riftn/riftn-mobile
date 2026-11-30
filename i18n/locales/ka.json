@@ -3034,6 +3034,7 @@
     "webOnlyHint": "დაასრულეთ ეს riftn.com-ზე. ის Safari-ში გაიხსნება."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "გაშვების პლატფორმა",
     "nfts": "NFT",
     "fractions": "წილები",
@@ -8867,6 +8868,12 @@
     "loadFailed": "ღონისძიებების ჩატვირთვა ვერ მოხერხდა"
   },
   "stats": {
+    "agents": {
+      "title": "MCP აგენტები",
+      "total": "ჯამი",
+      "totalHint": "აქამდე გაკეთებული",
+      "activeHint": "აქტიური"
+    },
     "money": {
       "chartDaily": "შემოსავალი და დახარჯვები დღეში",
       "chartMonthly": "შემოსავალი და დახარჯვები დღეში, თვიური საშუალო",
@@ -16198,6 +16205,7 @@
     "unavailable": "გიტჰაბის ავტენტიფიკაცია მალე ჩამოყალიბდება."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "დეHUB-ის პოსტები",
     "statMinted": "მინტებული",
     "statForSale": "გაყიდვისთვის",

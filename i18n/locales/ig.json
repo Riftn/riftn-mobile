@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Mechaa nke a na riftn.com. Ọ ga-emepe na Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Òkè",
@@ -8823,6 +8824,12 @@
     "loadFailed": "Enweghị ike ibubata mmemme"
   },
   "stats": {
+    "agents": {
+      "title": "Ndị ọrụ MCP",
+      "total": "Ngụkọtaahịa",
+      "totalHint": "E mere ruo ugbu a",
+      "activeHint": "na-arụ ọrụ ugbu a"
+    },
     "money": {
       "profitSharedHint": "{{usd}} akwụrụ ndị nwe ya na ndị na-etinye ego · {{from}}–{{to}}",
       "revenue": "Ego a na-enweta",
@@ -16143,6 +16150,7 @@
     "readAll": "Gụọ ibe niile"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

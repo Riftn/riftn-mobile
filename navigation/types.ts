@@ -217,7 +217,7 @@ export type AppStackParamList = {
    * they tapped. Somebody else's profile is the sheet: `useUserProfileSheet()`
    * in a component, `emitProfileDeepLink()` outside one.
    */
-  [ScreenNames.Profile]: undefined;
+  [ScreenNames.Profile]: { tab?: string } | undefined;
   [ScreenNames.Earnings]: undefined;
   /** Menu entries deep-link to a tab: Bookmarks opens "saved". */
   [ScreenNames.MyLibrary]: { initialTab?: "myPosts" | "liked" | "saved" | "folders" | "unlocked" | "watched" } | undefined;
@@ -273,6 +273,10 @@ export type AppStackParamList = {
   /** `table` opens one Okey table; without it, the room list. */
   [ScreenNames.Okey]: { table?: string } | undefined;
   [ScreenNames.SillyCoin]: undefined;
+  /** The PlayCoins wallet: your play coins, make your own, the most held. */
+  [ScreenNames.PlayCoins]: undefined;
+  /** One PlayCoin's game, by symbol. */
+  [ScreenNames.PlayCoin]: { symbol: string };
   [ScreenNames.StreamWich]: undefined;
   [ScreenNames.Gratitude]: { game?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;

@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Dokončete to na riftn.com. Otevře se v Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Frakce",
@@ -8847,6 +8848,12 @@
     "loadFailed": "Akce se nepodařilo načíst"
   },
   "stats": {
+    "agents": {
+      "title": "Agenti MCP",
+      "total": "Celkem",
+      "totalHint": "zatím vyrobeno",
+      "activeHint": "aktivní"
+    },
     "money": {
       "chartDaily": "Tržby a náklady na den",
       "chartMonthly": "Tržby a náklady na den, měsíční průměr",
@@ -16167,6 +16174,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Příspěvky",
     "statMinted": "Vytvořeno",
     "statForSale": "Na prodej",

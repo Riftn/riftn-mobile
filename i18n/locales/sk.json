@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Dokončite to na riftn.com. Otvorí sa v Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Podiely",
@@ -8929,6 +8930,12 @@
     "loadFailed": "Podujatia sa nepodarilo načítať"
   },
   "stats": {
+    "agents": {
+      "title": "Agenti MCP",
+      "total": "Celkom",
+      "totalHint": "zatiaľ vyrobené",
+      "activeHint": "aktívny"
+    },
     "money": {
       "chartDaily": "Príjmy a náklady denne",
       "chartMonthly": "Príjmy a náklady denne, priemerná mesačná hodnota",
@@ -16302,6 +16309,7 @@
     "convertFailed": "Rozloženie sa nepodarilo zmeniť"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Mintované",
     "statForSale": "Na predaj",

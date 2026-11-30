@@ -37,6 +37,7 @@ import LinkPreviewCard from "../common/LinkPreviewCard";
 import { renderLinkEmojis } from "../common/LinkEmoji";
 import { findDehubLinks, stripDehubLinkMatches } from "../../libs/dehub-links";
 import { stripBold } from "../../libs/bold-markup";
+import { formatCount } from "../../libs/format-count";
 
 const formatTime = (iso: string): string => formatClockTime(new Date(iso));
 
@@ -53,6 +54,8 @@ interface LiveChatMessageProps {
   highlighted?: boolean;
   /** This is the line being replied to: it stays outlined until the reply is sent or cleared. */
   replying?: boolean;
+  /** Public Chat: downvote this line, or take the downvote back. Never set on your own line. */
+  onDownvote?: (messageId: string) => void;
 }
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
@@ -97,6 +100,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   onReplyPress,
   highlighted = false,
   replying = false,
+  onDownvote,
 }) => {
   const { t: _copy } = _useCopy();
   const replyTargetId = message.replyTo?._id || message.replyTo?.id;
@@ -303,7 +307,39 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
               <Text className="text-theme-neutrals-200 text-[10px] font-bold">{_copy("copy.a4d1abed0b2b", { defaultValue: "MOD" })}</Text>
             </View>
           )}
-          <Text className="text-white/50 ml-auto" style={{ fontSize: 11 * textScale }}>
+          {(() => {
+            // Public Chat downvotes: a small thumbs-down before the time, with
+            // the count once anyone has used it. Your own line shows only the count.
+            const count = message.downvotes ?? 0;
+            const canVote = !isMe && !!onDownvote && !message.isDeleted;
+            if (!canVote && !(isMe && count > 0)) return null;
+            const active = !!message.downvoted;
+            const tint = active ? "#F87171" : "#A1A1AA";
+            const body = (
+              <>
+                <Icon name="ThumbsDown" size={Math.round(12 * textScale)} color={tint} fill={active ? tint : undefined} />
+                {count > 0 ? (
+                  <Text style={{ fontSize: 10 * textScale, color: tint, marginLeft: 3, fontVariant: ["tabular-nums"] }}>{formatCount(count)}</Text>
+                ) : null}
+              </>
+            );
+            return canVote ? (
+              <TouchableOpacity
+                testID="chat-downvote"
+                onPress={() => { void Haptics.selectionAsync().catch(() => undefined); onDownvote!(message._id); }}
+                hitSlop={{ top: 10, bottom: 10, left: 8, right: 4 }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={active ? t("publicChat.removeDownvote", { defaultValue: "Remove downvote" }) : t("publicChat.downvote", { defaultValue: "Downvote" })}
+                style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto", marginRight: 6, opacity: active || count > 0 ? 1 : 0.6 }}
+              >
+                {body}
+              </TouchableOpacity>
+            ) : (
+              <View style={{ flexDirection: "row", alignItems: "center", marginLeft: "auto", marginRight: 6 }}>{body}</View>
+            );
+          })()}
+          <Text className={`text-white/50 ${(!isMe && onDownvote) || (isMe && (message.downvotes ?? 0) > 0) ? "" : "ml-auto"}`} style={{ fontSize: 11 * textScale }}>
             {formatTime(message.createdAt)}
           </Text>
         </View>

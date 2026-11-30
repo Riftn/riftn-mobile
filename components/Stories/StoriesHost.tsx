@@ -7,6 +7,7 @@ import { Modal, Platform } from "react-native";
 import { useSnapshot } from "valtio";
 import { closeStoryCreator, closeStoryViewer, storiesState } from "../../store/stories.store";
 import type { ShelfEntry } from "../../services/stories.service";
+import type { MadeFilter } from "../../services/made-filters.service";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import StoryViewer from "./StoryViewer";
 import StoryCreator from "./StoryCreator";
@@ -38,7 +39,7 @@ export default function StoriesHost() {
       onRequestClose={creator ? closeStoryCreator : closeStoryViewer}
     >
       {creator ? (
-        <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} />
+        <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} filter={creator.filter as MadeFilter | undefined} />
       ) : viewer ? (
         <StoryViewer
           key={`${viewer.entries[viewer.index]?.items[0]?.id}-${viewer.standalone}-${viewer.openComments}`}

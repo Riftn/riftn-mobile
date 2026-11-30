@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Rampungake iki ing riftn.com. Bakal kabukak ing Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Bagean",
@@ -8823,6 +8824,11 @@
     "loadFailed": "Ora bisa ngemot acara"
   },
   "stats": {
+    "agents": {
+      "title": "agen MCP",
+      "totalHint": "wis digawe nganti saiki",
+      "activeHint": "aktif"
+    },
     "money": {
       "netHint": "pangasilan dikurangi wragad",
       "chartDaily": "Revenue lan biaya per dina",
@@ -16143,6 +16149,7 @@
     "convertFailed": "Ora bisa ngganti tata letak"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

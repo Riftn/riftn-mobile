@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Мұны riftn.com сайтында аяқтаңыз. Ол Safari-де ашылады."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Іске қосу панелі",
     "nfts": "NFT",
     "fractions": "Бөлшектер",
@@ -8841,6 +8842,12 @@
     "loadFailed": "Іс-шараларды жүктеу мүмкін болмады"
   },
   "stats": {
+    "agents": {
+      "title": "MCP агенттері",
+      "total": "Жалпы",
+      "totalHint": "осы уақытқа дейін жасалды",
+      "activeHint": "белсенді"
+    },
     "money": {
       "tooltipMonth": "{{month}} · {{days}} күн",
       "chartDaily": "Күніне кірістер мен шығындар",
@@ -16198,6 +16205,7 @@
     "convertFailed": "Көріністі өзгерту мүмкін болмады"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Посттары",
     "statForSale": "Салтанат үшін",
     "sellYours": "Сәтін сатыңыз!",

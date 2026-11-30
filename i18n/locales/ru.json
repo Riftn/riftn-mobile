@@ -3034,6 +3034,7 @@
     "webOnlyHint": "Завершите это на riftn.com. Ссылка открывается в Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Лаунчпад",
     "findWords": {
       "home": "главная, лента, последние публикации, для вас, подписки, первая страница",
@@ -8925,6 +8926,12 @@
     "loadFailed": "Не удалось загрузить события"
   },
   "stats": {
+    "agents": {
+      "title": "Агенты MCP",
+      "total": "Итого",
+      "totalHint": "пока что сделано",
+      "activeHint": "активный"
+    },
     "money": {
       "chartDaily": "Выручка и затраты в день",
       "chartMonthly": "Дневная и месячная средняя выручка и затраты",
@@ -16181,6 +16188,7 @@
     "unavailable": "Верфикация GitHub скоро появится."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ДеХаб Посты",
     "statMinted": "Монетки",
     "statForSale": "На продажу",

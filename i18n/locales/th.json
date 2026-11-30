@@ -3034,6 +3034,7 @@
     "webOnlyHint": "ทำให้เสร็จบน riftn.com จะเปิดใน Safari"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "ลอนช์แพด",
     "nfts": "NFT",
     "dao": "DAO",
@@ -8892,6 +8893,12 @@
     "loadFailed": "โหลดกิจกรรมไม่สำเร็จ"
   },
   "stats": {
+    "agents": {
+      "title": "ตัวแทน MCP",
+      "total": "ทั้งหมด",
+      "totalHint": "ทำมาแล้วจนถึงตอนนี้",
+      "activeHint": "เปิดใช้งานแล้ว"
+    },
     "money": {
       "sourceUnavailable": "ไม่สามารถเข้าถึงได้",
       "chartDaily": "รายได้และต้นทุนต่อวัน",
@@ -16195,6 +16202,7 @@
     "unavailable": "การตรวจสอบ GitHub จะมาถึงเร็วๆ นี้"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn โพสต์",
     "statMinted": "มินต์",
     "statForSale": "ขาย",

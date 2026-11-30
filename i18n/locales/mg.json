@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Vitao ao amin'ny riftn.com ity. Misokatra ao amin'ny Safari izy."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Amboaram-peon-kira",
@@ -8846,6 +8847,12 @@
     "loadFailed": "Tsy voaraikitra ny hetsika"
   },
   "stats": {
+    "agents": {
+      "title": "Mpandraharaha MCP",
+      "total": "Total",
+      "totalHint": "vita hatreto",
+      "activeHint": "mavitrika"
+    },
     "money": {
       "dhbMarket": "Ny marika dia {{price}} dolara tamin ity famakiana ity.",
       "chartDaily": "Fidiram-bola sy vola lany isan'andro",
@@ -16234,6 +16241,7 @@
     "readAll": "Vakio ny pejy rehetra"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

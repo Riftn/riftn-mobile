@@ -3008,6 +3008,7 @@
     "webOnlyHint": "បញ្ចប់ការនេះនៅលើ riftn.com។ វានឹងបើកក្នុង Safari។"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "វេទិកាបើកដំណើរការ",
     "nfts": "NFT",
     "fractions": "ភាគហ៊ុន",
@@ -8836,6 +8837,12 @@
     "loadFailed": "មិនអាចផ្ទុកព្រឹត្តិការណ៍បានទេ"
   },
   "stats": {
+    "agents": {
+      "title": "ភ្នាក់ងារ MCP",
+      "total": "សរុប",
+      "totalHint": "បានធ្វើមកទល់ពេលនេះ",
+      "activeHint": "សកម្ម"
+    },
     "money": {
       "chartDaily": "ចំណូល និងចំណាយក្នុងមួយថ្ងៃ",
       "chartMonthly": "ចំណូល និងចំណាយក្នុងមួយថ្ងៃ មធ្យមភាគប្រចាំខែ",
@@ -16183,6 +16190,7 @@
     "convertFailed": "មិនអាចប្តូរប្លង់បានទេ"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ប្រកាសរបស់ Riftn",
     "statForSale": "លក់",
     "sellYours": "លក់របស់អ្នក",

@@ -328,6 +328,10 @@ export const DeepLinkPaths = {
   ARCADE_CORRESPONDENCE_CHESS: 'arcade/correspondence-chess',
   ARCADE_OKEY: 'arcade/okey',
   ARCADE_SILLYCOIN: 'arcade/sillycoin',
+  // One PlayCoin's game. The PlayCoins wallet itself is /app/playcoins
+  // (web sends /arcade/playcoins there too; getStateFromPath does the same).
+  ARCADE_PLAYCOIN: 'arcade/playcoins/:symbol',
+  PLAYCOINS: 'app/playcoins',
   ARCADE_STREAMWICH: 'arcade/streamwich',
   ARCADE_GRATITUDE: 'arcade/gratitude',
   ARCADE_SPEND: 'arcade/spend',
@@ -567,6 +571,11 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           },
 
           [ScreenNames.SillyCoin]: DeepLinkPaths.ARCADE_SILLYCOIN,
+          [ScreenNames.PlayCoins]: DeepLinkPaths.PLAYCOINS,
+          [ScreenNames.PlayCoin]: {
+            path: DeepLinkPaths.ARCADE_PLAYCOIN,
+            parse: { symbol: (symbol: string) => symbol.toUpperCase() },
+          },
           [ScreenNames.StreamWich]: DeepLinkPaths.ARCADE_STREAMWICH,
 
           [ScreenNames.Chestard]: DeepLinkPaths.ARCADE_CHESTARD,
@@ -724,6 +733,27 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       openOnWeb(`https://riftn.com/${pathOnly}${queryString ? `?${queryString}` : ''}`);
       return homeState();
     }
+    // A filter someone made (riftn.com/filter/<id>): the Moment creator opens
+    // with it picked. Signed out, or a filter that is gone: its web page.
+    if (appSegs[0] === 'filter' && appSegs.length === 2 && /^[a-f\d]{24}$/i.test(appSegs[1])) {
+      const id = appSegs[1];
+      const page = `https://riftn.com/filter/${id}`;
+      Promise.resolve()
+        .then(async () => {
+          const { getAuthToken } = require('../libs/auth.utils') as typeof import('../libs/auth.utils');
+          if (!(await getAuthToken())) return openOnWeb(page);
+          const { getFilter } = require('../services/made-filters.service') as typeof import('../services/made-filters.service');
+          const { openFilterInCreator } = require('../store/stories.store') as typeof import('../store/stories.store');
+          const { filter } = await getFilter(id, true);
+          openFilterInCreator(filter);
+        })
+        .catch(() => openOnWeb(page));
+      return homeState();
+    }
+    if (appSegs[0] === 'filters' && appSegs.length === 1) {
+      openOnWeb('https://riftn.com/filters');
+      return homeState();
+    }
     if (appSegs.length === 1 && ['wallet', 'buy', 'stake'].includes(appSegs[0])) {
       return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${appSegs[0]}`, options));
     }
@@ -772,6 +802,13 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // already full screen, so the link lands there.
     if (segments[0] === 'chat' || (segments[0] === 'app' && segments[1] === 'chat')) {
       return getStateFromPath(`/app/messages${queryString ? `?${queryString}` : ''}`, options);
+    }
+
+    // The PlayCoins wallet is shared as riftn.com/arcade/playcoins (its share
+    // card lives there) and web forwards that to /app/playcoins. Without this
+    // the bare link would match ARCADE_GAME's :slug and say "no such game".
+    if (segments[0] === 'arcade' && segments[1] === 'playcoins' && segments.length === 2) {
+      return getStateFromPath(`/app/playcoins${queryString ? `?${queryString}` : ''}`, options);
     }
 
     // Builder lived at /app/builder before it took the top-level URL; web

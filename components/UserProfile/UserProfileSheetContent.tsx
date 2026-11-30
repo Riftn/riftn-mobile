@@ -303,6 +303,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
           isPrivate={isPrivate}
           bio={data?.aboutMe}
           profileFields={(data as any)?.profileFields}
+          experience={(data as any)?.experience}
           publicTimeZone={data?.customs?.publicTimeZone}
           customs={data?.customs as Record<string, unknown> | undefined}
           bioLanguage={(data as any)?.detectedLanguage}

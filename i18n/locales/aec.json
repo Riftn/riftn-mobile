@@ -3008,6 +3008,7 @@
     "webOnlyHint": "خلّص ده على riftn.com. هيفتح في Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "منصة الإطلاق",
     "nfts": "NFT",
     "fractions": "الأجزاء",
@@ -8823,6 +8824,12 @@
     "loadFailed": "ما قدرناش نحمّل الفعاليات"
   },
   "stats": {
+    "agents": {
+      "title": "وكلاء MCP",
+      "total": "الإجمالي",
+      "totalHint": "اتعمل لحد دلوقتي",
+      "activeHint": "نشِط"
+    },
     "money": {
       "covered": "التكاليف المغطاة",
       "coveredHint": "من التكاليف مدفوعة من الإيرادات",
@@ -16191,6 +16198,7 @@
     "convertFailed": "ماعرفناش نغيّر الشكل"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "دِهوب بوستس",
     "statMinted": "مِنت",
     "statForSale": "لِسـة للبيع",

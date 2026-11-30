@@ -2905,6 +2905,7 @@
     "webOnlyHint": "riftn.comで完了してください。Safariで開きます。"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "ランチパッド",
     "findWords": {
       "home": "ホーム、フィード、タイムライン、最新の投稿、おすすめ、フォロー中",
@@ -8791,6 +8792,12 @@
     "loadFailed": "イベントを読み込めませんでした"
   },
   "stats": {
+    "agents": {
+      "title": "MCPエージェント",
+      "total": "合計",
+      "totalHint": "これまでに作ったもの",
+      "activeHint": "有効"
+    },
     "chart": {
       "daily": "1 日あたりの訪問者",
       "dailyHint": "1 日あたりのユニーク訪問者",
@@ -16184,6 +16191,7 @@
     "verified": "認証済み"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Deハブ ポスト",
     "statMinted": "ミンテッド",
     "statForSale": "販売中",

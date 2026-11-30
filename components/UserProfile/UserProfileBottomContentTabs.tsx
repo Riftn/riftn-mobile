@@ -152,7 +152,7 @@ const BASE_TAB_ITEMS: ProfileTabItem<ContentTab>[] = [
   { key: "subscribers", get label() { return _translateCopy("copy.17371507e9f7", { defaultValue: "Subs" }); }, icon: "Star" },
   { key: "songs", get label() { return _translateCopy("copy.bc1b88907d3b", { defaultValue: "Audio" }); }, icon: "Play" },
   { key: "live", get label() { return _translateCopy("copy.b64ac05f17e6", { defaultValue: "Live" }); }, icon: "Radio" },
-  { key: "fractions", get label() { return _translateCopy("copy.487aaa977933", { defaultValue: "Fractions" }); }, icon: "ChartPie" },
+  { key: "fractions", get label() { return _translateCopy("cards.tab", { defaultValue: "Cards" }); }, icon: "ChartPie" },
   { key: "pinned", get label() { return _translateCopy("copy.f20c87946555", { defaultValue: "Pinned" }); }, icon: "Pin" },
   { key: "playlists", get label() { return _translateCopy("copy.dcd0a4d2c65a", { defaultValue: "Playlists" }); }, icon: "ListVideo" },
   { key: "articles", get label() { return _translateCopy("profile.tabArticles", { defaultValue: "Articles" }); }, icon: "Blog" },
@@ -850,7 +850,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       case "fractions":
         return (
           <View style={{ flex: 1, marginTop: mt }}>
-            <FractionsRoute listRef={listRefFor(tab)} address={address} isOwnProfile={isOwnProfile} onScroll={scrollHandler} listHeader={isFullScreen ? fullScreenListHeader : undefined} />
+            <FractionsRoute listRef={listRefFor(tab)} address={address} isOwnProfile={isOwnProfile} profileName={pinnedIdentity?.handle ? `@${pinnedIdentity.handle.replace(/^@/, "")}` : undefined} onScroll={scrollHandler} listHeader={isFullScreen ? fullScreenListHeader : undefined} />
           </View>
         );
       case "pinned":

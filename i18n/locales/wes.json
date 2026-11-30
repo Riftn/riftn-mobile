@@ -3007,6 +3007,7 @@
     "webOnlyHint": "Finish this one for riftn.com. E go open for Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Fraction dem",
@@ -8806,6 +8807,12 @@
     "loadFailed": "We no fit load di events"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agents",
+      "total": "Total",
+      "totalHint": "wey don make up to now",
+      "activeHint": "active"
+    },
     "money": {
       "chartDaily": "Moni weh enter and cost fo every day",
       "dhbMarket": "tokens be ${{price}} fo dis time weh we read am.",
@@ -16131,6 +16138,7 @@
     "readAll": "Read all page dem"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

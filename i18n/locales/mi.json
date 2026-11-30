@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Whakaotia tēnei i riftn.com. Ka huaki i Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Whakatuwherahia",
     "nfts": "NFT",
     "fractions": "Wāhanga",
@@ -8823,6 +8824,12 @@
     "loadFailed": "Kāore i taea te uta i ngā huihuinga"
   },
   "stats": {
+    "agents": {
+      "title": "Ngā kaihoko MCP",
+      "total": "Tapeke",
+      "totalHint": "i mahia i tēnei wā tonu",
+      "activeHint": "kaha tonu"
+    },
     "money": {
       "dhbMarket": "I te wā o tēnei pānuitanga, ko te utu o tohu he ${{price}}.",
       "chartDaily": "Nga utu me nga utu i ia ra",
@@ -16135,6 +16142,7 @@
     "convertFailed": "Kāore i taea te huri i te tahora"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Tēnā koe",
     "statMinted": "Minted",
     "statForSale": "Hei whakapau",

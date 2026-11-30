@@ -547,7 +547,16 @@ interface ShortItemProps {
   onPlayToEnd?: (endedId: string) => void;
 }
 
-const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+  // A hold or pinch stops the pager. If this short goes (swiped past, the list
+  // rebuilt) while one is still down, its "let go" never comes, so the pager
+  // is freed as it leaves instead of staying stuck until the viewer closes.
+  const holdReported = useRef(false);
+  const onHoldActiveChange = useCallback((active: boolean) => {
+    holdReported.current = active;
+    reportHoldActive(active);
+  }, [reportHoldActive]);
+  useEffect(() => () => { if (holdReported.current) reportHoldActive(false); }, [reportHoldActive]);
   const showPurchaseOffer = usePurchaseOfferVisible();
   const { shareIconStyle } = useAppPrefs();
   const { t: _copy } = _useCopy();
@@ -2038,9 +2047,20 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const insets = useSafeAreaInsets();
   const topChromeBand = insets.top + EDGE + CHROME_SIZE + CHROME_HIT_SLOP.bottom + 4;
 
+  // The drag down has already slid the viewer off the bottom. If the route
+  // does not go (not focused at that moment, or the pop was refused), an
+  // empty see-through viewer would stay over the page and take every touch,
+  // so the page underneath looked fine and would not scroll.
+  const leaveCheck = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (leaveCheck.current) clearTimeout(leaveCheck.current); }, []);
   const leaveViewer = useCallback(() => {
-    if (navigation.isFocused()) navigation.goBack();
-  }, [navigation]);
+    if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
+    if (leaveCheck.current) clearTimeout(leaveCheck.current);
+    leaveCheck.current = setTimeout(() => {
+      leaveCheck.current = null;
+      if (navigation.isFocused()) dismissY.value = withSpring(0, DISMISS_SPRING);
+    }, 700);
+  }, [navigation, dismissY]);
 
   /**
    * Swipe back by dragging right. The viewer is a transparent modal, so iOS

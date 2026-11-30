@@ -3008,6 +3008,7 @@
     "webOnlyHint": "ഇത് riftn.com-ൽ പൂർത്തിയാക്കുക. അത് Safari-യിൽ തുറക്കും."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "ലോഞ്ച്പാഡ്",
     "nfts": "NFT",
     "fractions": "ഓഹരികൾ",
@@ -8823,6 +8824,12 @@
     "loadFailed": "ഇവന്റുകൾ ലോഡ് ചെയ്യാനായില്ല"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ഏജന്റുമാർ",
+      "total": "ആകെ",
+      "totalHint": "ഇതുവരെ ഉണ്ടാക്കിയത്",
+      "activeHint": "സജീവമായ"
+    },
     "money": {
       "coveredHint": "ചെലവുകളിൽ വരുമാനം വഴി അടച്ചത്",
       "netHint": "വരുമാനത്തിൽ നിന്ന് ചെലവുകൾ കുറച്ചത്",
@@ -16135,6 +16142,7 @@
     "convertFailed": "ലേഔട്ട് മാറ്റാനായില്ല"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn പോസ്റ്റുകൾ",
     "statMinted": "മിന്റ് ചെയ്തത്",
     "statForSale": "വിൽപ്പനയ്ക്കായി",

@@ -3008,6 +3008,7 @@
     "webOnlyHint": "دا په riftn.com کې بشپړ کړئ. په Safari کې خلاصېږي."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "د لانچ پیډ",
     "nfts": "NFT",
     "fractions": "ونډې",
@@ -8823,6 +8824,12 @@
     "loadFailed": "پیښې بار نشوې"
   },
   "stats": {
+    "agents": {
+      "title": "MCP اجنټان",
+      "total": "ټول",
+      "totalHint": "تر اوسه جوړ شوي",
+      "activeHint": "فعال"
+    },
     "money": {
       "since": "د {{date}} له مهاله",
       "chartDaily": "د ورځې په اوږدو کې د عایداتو او لګښتونو په اړه معلومات",
@@ -16134,6 +16141,7 @@
     "convertFailed": "بڼه بدله نه شوه"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "sellYours": "ستاسو وپرې",
     "latestMints": "تازه ترین نعناع",
     "tapToOffer": "یو ټپ کړئ چې یو تجویز وکړئ",

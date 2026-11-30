@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Завършете това в riftn.com. Отваря се в Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Стартова площадка",
     "nfts": "NFT",
     "fractions": "Дроби",
@@ -8827,6 +8828,12 @@
     "loadFailed": "Събитията не се заредиха"
   },
   "stats": {
+    "agents": {
+      "title": "MCP агенти",
+      "total": "Общо",
+      "totalHint": "направено досега",
+      "activeHint": "активен"
+    },
     "money": {
       "chartDaily": "Приходи и разходи на ден",
       "chartMonthly": "Приходи и разходи на ден, средно за месец",
@@ -16147,6 +16154,7 @@
     "goto": "Страница {{page}}"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ДеХъб Публикации",
     "statMinted": "Изпечено",
     "statForSale": "За продажба",

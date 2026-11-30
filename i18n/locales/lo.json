@@ -3006,6 +3006,7 @@
     "webOnlyHint": "ເຮັດໃຫ້ສຳເລັດໃນ riftn.com. ມັນຈະເປີດໃນ Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "ແພລດຟອມເປີດຕົວ",
     "nfts": "NFT",
     "dao": "DAO",
@@ -8821,6 +8822,12 @@
     "loadFailed": "ບໍ່ສາມາດໂຫຼດກິດຈະກຳໄດ້"
   },
   "stats": {
+    "agents": {
+      "title": "ຕົວແທນ MCP",
+      "total": "ທັງໝົດ",
+      "totalHint": "ສ້າງມາແລ້ວຈົນຮອດຕອນນີ້",
+      "activeHint": "ເຄື່ອນໄຫວ"
+    },
     "money": {
       "chartDaily": "ລາຍໄດ້ ແລະ ຄ່າໃຊ້ຈ່າຍຕໍ່ມື້",
       "chartMonthly": "ລາຍໄດ້ ແລະ ຄ່າໃຊ້ຈ່າຍຕໍ່ມື້, ສະເລ່ຍປະຈໍາເດືອນ",
@@ -16133,6 +16140,7 @@
     "convertFailed": "ປ່ຽນຮູບແບບບໍ່ໄດ້"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ການສະແດງຂ່າວຂອງ Riftn",
     "statForSale": "ສະຖານສະຫຼາດ",
     "sellYours": "ສະຫຼາດຂອງທ່ານ",

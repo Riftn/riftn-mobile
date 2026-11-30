@@ -3008,6 +3008,7 @@
     "webOnlyHint": "ایہ riftn.com تے مکمل کرو۔ ایہ Safari وچ کھلسی۔"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "لانچ پيڊ",
     "nfts": "NFT",
     "dao": "ڈی اے او",
@@ -8823,6 +8824,12 @@
     "loadFailed": "تقریباں لوڈ نہ تھی سڳیاں"
   },
   "stats": {
+    "agents": {
+      "title": "ایم سی پی ایجنٹاں",
+      "total": "کُلّی",
+      "totalHint": "ہݨ تئیں بنایا ڳیا",
+      "activeHint": "سرگرم"
+    },
     "money": {
       "profitShared": "مشترکہ خالص منافع",
       "sourceUnavailable": "موجود نہیں",
@@ -16135,6 +16142,7 @@
     "convertFailed": "لے آؤٹ نئیں بدل سڳیا"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "دہیوب پوسٹس",
     "tapToOffer": "تپوں کو ایک آپریشن کرنے کے لئے پیشکش کرنے کے لئے",
     "collections": "ڈھیر",

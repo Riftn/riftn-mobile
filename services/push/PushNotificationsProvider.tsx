@@ -631,6 +631,11 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
           navigation.navigate(ScreenNames.Usernames, { tab: 'offers' });
           break;
 
+        case NotificationType.CARD_TRADE:
+        case NotificationType.CARD_SET:
+          navigation.navigate(ScreenNames.Profile, { tab: 'fractions' });
+          break;
+
         case NotificationType.BADGE_TIER_UP:
         case NotificationType.BADGE_TIER_DOWN:
           navigation.navigate(ScreenNames.Dpay, { initialTab: 'stake' });

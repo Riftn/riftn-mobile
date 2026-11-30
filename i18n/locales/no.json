@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Fullfør dette på riftn.com. Det åpnes i Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Lanseringsplattform",
     "nfts": "NFT",
     "fractions": "Andeler",
@@ -8823,6 +8824,12 @@
     "loadFailed": "Kunne ikke laste arrangementer"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agenter",
+      "total": "Totalt",
+      "totalHint": "laget så langt",
+      "activeHint": "aktiv"
+    },
     "money": {
       "chartDaily": "Inntekter og kostnader per dag",
       "chartMonthly": "Inntekter og kostnader per dag, månedlig gjennomsnitt",
@@ -16135,6 +16142,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Innlegg",
     "statMinted": "Slått ut",
     "statForSale": "Til salgs",

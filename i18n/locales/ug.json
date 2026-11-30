@@ -3008,6 +3008,7 @@
     "webOnlyHint": "بۇنى riftn.com دا تاماملاڭ. ئۇ Safari دا ئېچىلىدۇ."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Lansman platformi",
     "nfts": "NFT",
     "fractions": "ئۈلۈشلەر",
@@ -8823,6 +8824,12 @@
     "loadFailed": "پائالىيەتلەرنى يۈكلىگىلى بولمىدى"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ۋاكالەتچىلىرى",
+      "total": "جەمئىي",
+      "totalHint": "ھازىرغىچە ياسالغان",
+      "activeHint": "ئاكتىپ"
+    },
     "money": {
       "profit": "ساپ پايدا",
       "tooltipPerDay": "كۈنىگە {{revenue}} / {{costs}}",
@@ -16135,6 +16142,7 @@
     "alt": "ئورۇنباسار تېكىست"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

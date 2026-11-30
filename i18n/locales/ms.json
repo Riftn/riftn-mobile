@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Selesaikan ini di riftn.com. Ia dibuka dalam Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Pecahan",
@@ -9099,6 +9100,12 @@
     "loadFailed": "Tidak dapat memuatkan acara"
   },
   "stats": {
+    "agents": {
+      "title": "Ejen MCP",
+      "total": "Jumlah",
+      "totalHint": "setakat ini",
+      "activeHint": "aktif"
+    },
     "money": {
       "chartDaily": "Pendapatan dan kos setiap hari",
       "chartMonthly": "Pendapatan dan kos setiap hari, purata bulanan",
@@ -16411,6 +16418,7 @@
     "readAll": "Baca semua halaman"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "Dijual",

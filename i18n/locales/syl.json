@@ -3008,6 +3008,7 @@
     "webOnlyHint": "ইটা riftn.com-এ শেষ করো। Safari-ত খুলব।"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "লঞ্চপ্যাড",
     "nfts": "NFT",
     "fractions": "ফ্র্যাকশন",
@@ -8991,6 +8992,12 @@
     "loadFailed": "ইভেন্ট লোড করা গেল না"
   },
   "stats": {
+    "agents": {
+      "title": "MCP এজেন্টরা",
+      "total": "মোট",
+      "totalHint": "এহন পর্যন্ত বানাইছে",
+      "activeHint": "সক্রিয়"
+    },
     "money": {
       "since": "থেকে {{date}}",
       "today": "আজ পর্যন্ত, UTC",
@@ -16364,6 +16371,7 @@
     "convertFailed": "লেআউট বদলানি গেল না"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "মিন্টেড",
     "statForSale": "বিক্রয়ের জন্য",
     "sellYours": "আপনার বিক্রি করুন",

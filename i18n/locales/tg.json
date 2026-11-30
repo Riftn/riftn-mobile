@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Инро дар riftn.com анҷом диҳед. Он дар Safari кушода мешавад."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Майдони оғоз",
     "nfts": "NFT",
     "fractions": "Ҳиссаҳо",
@@ -8823,6 +8824,12 @@
     "loadFailed": "Чорабиниҳо бор нашуданд"
   },
   "stats": {
+    "agents": {
+      "title": "Агентҳои MCP",
+      "total": "Ҳамагӣ",
+      "totalHint": "то имрӯз сохта шудааст",
+      "activeHint": "фаъол"
+    },
     "money": {
       "coveredHint": "аз хароҷот ки аз даромад пардохта шудаанд",
       "inEmpty": "Дар ин вақт даромад нест",
@@ -16135,6 +16142,7 @@
     "convertFailed": "Тарҳбандӣ иваз нашуд"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statForSale": "Барои фурӯш",
     "sellYours": "Фурӯш кун",
     "sellYoursHint": "Рӯйхати аз ҳамёни шумо",

@@ -3034,6 +3034,7 @@
     "webOnlyHint": "Maliza hili kwenye riftn.com. Litafunguka kwenye Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Hisa",
@@ -8870,6 +8871,12 @@
     "loadFailed": "Imeshindwa kupakia matukio"
   },
   "stats": {
+    "agents": {
+      "title": "Ajenti za MCP",
+      "total": "Jumla",
+      "totalHint": "imefanywa hadi sasa",
+      "activeHint": "hai"
+    },
     "money": {
       "chartDaily": "Mapato na malipo kwa siku",
       "chartMonthly": "Mapato na malipo kwa siku, wastani wa mwezi",
@@ -16156,6 +16163,7 @@
     "unavailable": "GitHub verification itatokea baadaye."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "Kwa uuzaji",

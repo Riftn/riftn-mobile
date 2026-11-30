@@ -3007,6 +3007,7 @@
     "webOnlyHint": "كمّل هادشي على riftn.com. غادي يتحل ف Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "منصة الإطلاق",
     "nfts": "NFT",
     "dao": "DAO",
@@ -8852,6 +8853,12 @@
     "loadFailed": "ما قدرناش نحملو الأنشطة"
   },
   "stats": {
+    "agents": {
+      "title": "وكلاء MCP",
+      "total": "المجموع",
+      "totalHint": "تصاوبو حتى لدابا",
+      "activeHint": "نشط"
+    },
     "money": {
       "chartDaily": "الربح والإنفاق يوميا",
       "chartMonthly": "الربح والإنفاق يوميا، المتوسط الشهري",
@@ -16172,6 +16179,7 @@
     "convertFailed": "ماقدرناش نبدلو الشكل"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "منشورات Riftn",
     "sellYours": "بِعْه",
     "sellYoursHint": "قائمة من المحفظة ديالك",

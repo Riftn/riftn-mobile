@@ -3008,6 +3008,7 @@
     "webOnlyHint": "Parí èyí lórí riftn.com. Yóò ṣí nínú Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Ìpín",
@@ -8824,6 +8825,12 @@
     "loadFailed": "Kò lè gbé àwọn ìṣẹ̀lẹ̀ wọlé"
   },
   "stats": {
+    "agents": {
+      "title": "Àwọn aṣojú MCP",
+      "total": "Lapapọ",
+      "totalHint": "ti a ti ṣe titi di bayi",
+      "activeHint": "ń ṣiṣẹ́ lọwọlọwọ"
+    },
     "money": {
       "reinvestmentGroup": "Ìdókòwò padà",
       "chartDaily": "Owo-wiwọle ati iye owo fun ọjọ kan",
@@ -16136,6 +16143,7 @@
     "convertFailed": "Kò ṣeé ṣe láti yí ìtòlẹ́sẹẹsẹ padà"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "sellYoursHint": "Àkọkọ́ àti òkùnrin lára nínú òkùtà.",
     "latestMints": "Àgbàjọ mímọ",
     "tapToOffer": "Tẹle 1 lati ṣe ibẹrẹ.",

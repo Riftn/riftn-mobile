@@ -1,3 +1,5 @@
+import { formatCount } from "./format-count";
+
 type NotificationContent = {
   type: string;
   actorUsername?: string;
@@ -103,6 +105,18 @@ export function localizedNotificationContent(
   if (item.type === 'work_application_reply') {
     const sentence = t('notifications.repliedComment', { name: actor });
     return item.customReferenceTitle ? `${sentence} “${item.customReferenceTitle}”` : sentence;
+  }
+  if (item.type === 'card_trade') {
+    const stage = item.metadata?.stage;
+    if (stage === 'accepted') return t('cards.notifyAccepted', { name: actor, defaultValue: '{{name}} accepted your card trade' });
+    if (stage === 'declined') return t('cards.notifyDeclined', { name: actor, defaultValue: '{{name}} declined your card trade' });
+    return t('cards.notifyOffer', { name: actor, defaultValue: '{{name}} wants to trade cards with you' });
+  }
+  if (item.type === 'card_set') {
+    const size = Number(item.metadata?.size) || 0;
+    return size > 0
+      ? t('cards.notifySetSized', { name: actor, size: formatCount(size), defaultValue: "You completed {{name}}'s card set ({{size}} cards)" })
+      : t('cards.notifySet', { name: actor, defaultValue: "You completed {{name}}'s card set" });
   }
   const keys: Record<string, string> = {
     like: 'reactionInfo.reactedPost',

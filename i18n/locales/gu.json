@@ -3034,6 +3034,7 @@
     "webOnlyHint": "આ riftn.com પર પૂરું કરો. તે Safari માં ખૂલે છે."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "લોંચપેડ",
     "nfts": "NFT",
     "fractions": "હિસ્સા",
@@ -8849,6 +8850,12 @@
     "loadFailed": "કાર્યક્રમો લોડ થઈ શક્યા નહીં"
   },
   "stats": {
+    "agents": {
+      "title": "MCP એજન્ટો",
+      "total": "કુલ",
+      "totalHint": "અત્યાર સુધી બનાવ્યું છે",
+      "activeHint": "સક્રિય"
+    },
     "money": {
       "definitionsSubtitle": "દરેક લાઇન, જ્યાં તે વાંચવામાં આવે છે, અને શું છોડવામાં આવે છે",
       "chartDaily": "પ્રતિ દિવસ આવક અને ખર્ચ",
@@ -16143,6 +16150,7 @@
     "unavailable": "GitHub વેરિફિકેશન ટૂંક સમયમાં આવી રહ્યું છે."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ડિહબ પોસ્ટ્સ",
     "statMinted": "મિંટેડ",
     "statForSale": "વેચાણ માટે",

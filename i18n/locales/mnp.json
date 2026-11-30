@@ -3008,6 +3008,7 @@
     "webOnlyHint": "请在 riftn.com 完成。将在 Safari 中打开。"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "发射台",
     "nfts": "NFT",
     "dao": "DAO",
@@ -8823,6 +8824,12 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 代理",
+      "total": "总计",
+      "totalHint": "到今旦所做个",
+      "activeHint": "活躍"
+    },
     "money": {
       "estimatedOperationsNote": "运营成本遵循一个模拟的月度趋势，峰值出现在2021年11月，之后下降。已记录的账单包括在内，避免重复计算。这是一个估算，不是发票账单。",
       "grossBnbSharingNote": "收入包括与持有者和赌注者共享的BNB。这些支付已经分发，不再保留在Riftn中。",
@@ -16183,6 +16190,7 @@
     "flip": "第 {{page}} / {{total}} 页。点击翻页"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statForSale": "出售",
     "collections": "收藏",
     "days": "{{count}} 日",

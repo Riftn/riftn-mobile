@@ -3001,6 +3001,7 @@
     "webOnlyHint": "Nin ban riftn.com kan. A bɛ dayɛlɛ Safari kɔnɔ."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Fanga be mɔgɔ minw na, olu ka kan ka kɛ ten.",
     "nfts": "NFT",
     "fractions": "Tilaw",
@@ -8816,6 +8817,12 @@
     "loadFailed": "Kow ma se ka doni"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agents",
+      "total": "Bɛɛ gbogbo",
+      "totalHint": "A kɛ cogo min na fo bi",
+      "activeHint": "baara kɛlen na"
+    },
     "money": {
       "costs": "Musakaw",
       "reinvestmentGroup": "Wari seginni baara la",
@@ -16135,6 +16142,7 @@
     "readAll": "Ɲɛw bɛɛ kalan"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "kɔ̀",
     "sellYoursHint": "Wallet ni ka jɔ",
     "latestMints": "Minti koraw",

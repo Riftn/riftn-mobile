@@ -3008,6 +3008,7 @@
     "webOnlyHint": "اسے riftn.com پر مکمل کریں۔ یہ سفاری (Safari) میں کھلتا ہے۔"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "لانچ پیڈ",
     "fractions": "حصے",
     "home": "ہوم",
@@ -8847,6 +8848,12 @@
     "loadFailed": "ایونٹس لوڈ نہیں ہو سکے"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ایجنٹس",
+      "total": "کل",
+      "totalHint": "اب تک بنایا گیا",
+      "activeHint": "فعال"
+    },
     "money": {
       "tooltipMonth": "{{month}} · {{days}} دن",
       "chartDaily": "فی دن آمدنی اور اخراجات",
@@ -16159,6 +16166,7 @@
     "readAll": "تمام صفحات پڑھیں"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "sellYours": "اپنا فروختے ہیں",
     "sellYoursHint": "آپ کے والٹ سے فہرست",
     "latestMints": "آخری منٹس",

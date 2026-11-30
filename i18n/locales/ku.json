@@ -3049,6 +3049,7 @@
     "webOnlyHint": "Vê li riftn.com biqedîne. Di Safari de vedibe."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Perçe",
@@ -8857,6 +8858,12 @@
     "loadFailed": "Bûyer nehatin barkirin"
   },
   "stats": {
+    "agents": {
+      "title": "Ajantên MCP",
+      "total": "Hemû",
+      "totalHint": "heta niha hatiye çêkirin",
+      "activeHint": "çalakkirî"
+    },
     "money": {
       "chartDaily": "Dahat û lêçûnên rojane",
       "chartMonthly": "Dahat û lêçûnên rojane, navîniya mehane",
@@ -16144,6 +16151,7 @@
     "connected": "GitHub girêdayî ye"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

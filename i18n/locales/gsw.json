@@ -3007,6 +3007,7 @@
     "webOnlyHint": "Mach das uf riftn.com fertig. Es gaht in Safari uf."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Aateil",
@@ -8852,6 +8853,12 @@
     "loadFailed": "D Events hend nid chönne glade werde"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-Agente",
+      "total": "Total",
+      "totalHint": "bis jetzt gmacht",
+      "activeHint": "aktiv"
+    },
     "money": {
       "chartDaily": "Erlös und Kosten pro Tag",
       "chartMonthly": "Erlös und Kosten pro Tag, monatlicher Durchschnitt",
@@ -16171,6 +16178,7 @@
     "convertFailed": "S Layout het nöd chönne gänderet wärde"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Gegossen",
     "statForSale": "Z’verkufe",

@@ -11,7 +11,7 @@
  * Usage: wrap the list in `<GridDragHost>`; a tile inside it renders
  * `<GridGrip>` when `useGridDrag()` is not null.
  */
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -24,6 +24,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
+import { useNavigation } from "@react-navigation/native";
 
 const COLUMNS = 3;
 const HOLD_MS = 140;
@@ -39,6 +40,8 @@ interface GridDragApi {
   active: SharedValue<number>;
   begin: (index: number, cell: View | null, ghost: React.ReactNode) => void;
   finish: () => void;
+  /** Drop the held tile where it started. */
+  cancel: () => void;
 }
 
 const GridDragContext = createContext<GridDragApi | null>(null);
@@ -84,12 +87,17 @@ export function GridDragHost({ enabled, getCount, onDrop, onHoldChange, children
   const holdRef = useRef(onHoldChange);
   holdRef.current = onHoldChange;
 
+  // Which lift is in flight. Measuring the tile answers a frame or more later;
+  // a finger let go before then must not leave a tile held (and the grid
+  // unable to scroll) with nothing under the finger to drop it.
+  const liftRef = useRef(0);
   const begin = useCallback((index: number, cell: View | null, ghost: React.ReactNode) => {
     const host = hostRef.current;
     if (!cell || !host || active.value) return;
+    const ticket = ++liftRef.current;
     host.measureInWindow((hx, hy) => {
       cell.measureInWindow((x, y, w, h) => {
-        if (!w || !h) return;
+        if (ticket !== liftRef.current || !w || !h) return;
         const rect = { x: x - hx, y: y - hy, w, h };
         origin.value = rect;
         start.value = index;
@@ -106,6 +114,7 @@ export function GridDragHost({ enabled, getCount, onDrop, onHoldChange, children
   }, [active, lift, origin, start, total, tx, ty]);
 
   const finish = useCallback(() => {
+    liftRef.current += 1;
     if (!active.value) return;
     const from = start.value;
     const to = target.value;
@@ -116,7 +125,24 @@ export function GridDragHost({ enabled, getCount, onDrop, onHoldChange, children
     if (to !== from) dropRef.current(from, to);
   }, [active, lift, start, target]);
 
-  const api = useMemo<GridDragApi>(() => ({ tx, ty, active, begin, finish }), [tx, ty, active, begin, finish]);
+  /** Let go of a held tile without moving it: its grip is gone, or the grid is. */
+  const cancel = useCallback(() => {
+    liftRef.current += 1;
+    if (!active.value) return;
+    active.value = 0;
+    lift.value = 1;
+    setHeld(null);
+    holdRef.current?.(false);
+  }, [active, lift]);
+  // Arranging switched off mid-hold (a save, a new sort) takes the grips away,
+  // and with them the only finger that could drop the tile.
+  useEffect(() => { if (!enabled) cancel(); }, [enabled, cancel]);
+  useEffect(() => cancel, [cancel]);
+  // Opening a post from the grid leaves the page: nothing held survives that.
+  const navigation = useNavigation();
+  useEffect(() => navigation.addListener("blur", cancel), [navigation, cancel]);
+
+  const api = useMemo<GridDragApi>(() => ({ tx, ty, active, begin, finish, cancel }), [tx, ty, active, begin, finish, cancel]);
 
   const ghostStyle = useAnimatedStyle(() => ({
     left: origin.value.x,
@@ -168,6 +194,15 @@ export function GridGrip({ index, cellRef, ghost, light, label }: GripProps) {
     drag?.begin(index, cellRef.current, ghost());
   }, [drag, index, cellRef, ghost]);
   const drop = useCallback(() => drag?.finish(), [drag]);
+  // A grip taken away mid-hold (its cell recycled, the list rebuilt) never
+  // hears the finger lift, so it lets go of the tile as it goes.
+  const dragRef = useRef(drag);
+  dragRef.current = drag;
+  useEffect(() => () => {
+    if (!mine.value) return;
+    mine.value = 0;
+    dragRef.current?.cancel();
+  }, [mine]);
 
   const gesture = useMemo(() => Gesture.Pan()
     .enabled(!!drag)

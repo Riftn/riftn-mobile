@@ -2950,6 +2950,7 @@
     "webOnlyHint": "Schließe das auf riftn.com ab. Es öffnet sich in Safari."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "Startseite, Feed, neueste Beiträge, für dich, folge ich, Titelseite",
@@ -8856,6 +8857,12 @@
     "loadFailed": "Events konnten nicht geladen werden"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-Agenten",
+      "total": "Gesamt",
+      "totalHint": "bisher gemacht",
+      "activeHint": "aktiv"
+    },
     "chart": {
       "daily": "Besucher pro Tag",
       "dailyHint": "eindeutige Besucher pro Tag",
@@ -16205,6 +16212,7 @@
     "unavailable": "Die GitHub-Verifizierung kommt bald."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Prägungen",
     "statForSale": "Zum Verkauf",

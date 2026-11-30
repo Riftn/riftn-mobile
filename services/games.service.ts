@@ -8,6 +8,7 @@
  * tap. Nothing here moves money.
  */
 import { apiClient } from '../libs/api.client';
+import env from '../config/env';
 import type { SpendAction, SpendCreate, SpendGame, SpendLobby } from '../libs/spend';
 
 function unwrap<T>(response: any): T {
@@ -378,6 +379,70 @@ export const SILLY_UPGRADES: Record<SillyUpgradeKind, { base: number; perTap: nu
   timeloop: { base: 100_000_000_000, perTap: 0, perSecond: 13_000_000 },
   multiverse: { base: 700_000_000_000, perTap: 0, perSecond: 50_000_000 },
 };
+
+// ------------------------------------------------------------------ PlayCoins
+// Play coins people make in the Arcade, each played like SillyCoin. Game
+// points only: never a token, never a real wallet (riftn-backend
+// src/games/playcoin.service.ts). One coin per person.
+
+/** The coin's colours, as #RRGGBB (turn into hsla before drawing). */
+export interface PlayCoinAccent { rim: string; face: string; ink: string }
+
+export interface PlayCoin {
+  symbol: string;
+  name: string;
+  seed: number;
+  /** Server path of the generated picture; use `playCoinArtUrl`. */
+  art: string;
+  accent: PlayCoinAccent;
+  creator: GamePlayer;
+  holders: number;
+  supply: number;
+  createdAt: string;
+  rank?: number;
+  hidden?: boolean;
+}
+
+export interface PlayWalletGame { kind: 'sillycoin' | 'streamwich'; symbol: string; name: string; balance: number; perSecond: number }
+export interface PlayWalletCoin { kind: 'playcoin'; symbol: string; name: string; art: string; accent: PlayCoinAccent; mine: boolean; balance: number; perSecond: number }
+export interface PlayWallet { games: PlayWalletGame[]; playcoins: PlayWalletCoin[] }
+
+export interface PlayCoinsOverview {
+  leaderboard: PlayCoin[];
+  mine: PlayCoin | null;
+  wallet: PlayWallet | null;
+}
+
+export interface PlayCoinHolderRow { rank: number; player: GamePlayer; balance: number }
+
+export interface PlayCoinState {
+  coin: PlayCoin;
+  rules: { maxTapsPerSecond: number; offlineCapHours: number; maxLevel: number };
+  me: SillyMe | null;
+  transfers: SillyTransfer[];
+  leaderboard: PlayCoinHolderRow[];
+}
+
+const PC_API = '/games/playcoins';
+const pcPath = (symbol: string, tail = '') => `${PC_API}/${encodeURIComponent(symbol.toUpperCase())}${tail}`;
+
+/** The generated coin picture for a seed (or a server art path like /api/games/playcoins/art/7.png). */
+export const playCoinArtUrl = (seedOrPath: number | string) => {
+  const origin = (env.API_URL || 'https://api.dehub.io/api').replace(/\/+$/, '').replace(/\/api$/, '');
+  return `${origin}${typeof seedOrPath === 'number' ? `/api${PC_API}/art/${seedOrPath}.png` : seedOrPath}`;
+};
+/** A fresh picture to try: same range the server accepts. */
+export const randomPlayCoinSeed = () => 1 + Math.floor(Math.random() * 2_147_483_646);
+
+export const playCoinsOverview = (signedIn: boolean) => get<PlayCoinsOverview>(PC_API, signedIn);
+export const playCoinCreate = (body: { name: string; symbol: string; seed: number }) => post<{ coin: PlayCoin }>(PC_API, body);
+export const playCoinState = (symbol: string, signedIn: boolean) => get<PlayCoinState>(pcPath(symbol), signedIn);
+export const playCoinSetLook = (symbol: string, seed: number) => post<{ coin: PlayCoin }>(pcPath(symbol, '/look'), { seed });
+export const playCoinMine = (symbol: string, taps: number) => post<{ me: SillyMe; accepted: number }>(pcPath(symbol, '/mine'), { taps });
+export const playCoinUpgrade = (symbol: string, kind: SillyUpgradeKind, taps: number) =>
+  post<{ me: SillyMe }>(pcPath(symbol, '/upgrade'), { kind, taps });
+export const playCoinSend = (symbol: string, body: { to: string; amount: number; note?: string; taps: number }) =>
+  post<{ me: SillyMe; transfer: SillyTransfer }>(pcPath(symbol, '/send'), body);
 
 // ------------------------------------------------------------ Gratitude pen pals
 // Two players take turns saying one thing they are grateful for. The server

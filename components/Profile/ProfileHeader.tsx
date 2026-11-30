@@ -72,6 +72,7 @@ import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import type { Community } from "../../types/community";
 import { PinnedCommunityWash } from "../Communities/PinnedCommunityStage";
 import ProfileFieldsList from "./ProfileFieldsList";
+import ProfileExperience from "./ProfileExperience";
 import { localTimeLine, useProfileLocalTime } from "../../hooks/useProfileLocalTime";
 
 // Minimal header buttons: no glass slab, just a 1px outline, and a 44pt box so
@@ -563,6 +564,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           <ProfileSongRow customs={user?.customs as Record<string, unknown> | undefined} isOwn />
 
           <ProfileFieldsList fields={(user as any)?.profileFields} />
+          {/* Where you work: company logos, tap for every job and its dates. */}
+          <ProfileExperience experience={(user as any)?.experience} />
           {localTime ? (
             <Text className="mt-1 text-sm text-zinc-400">
               {localTimeLine(t as never, localTime, user?.customs?.publicTimeZone)}

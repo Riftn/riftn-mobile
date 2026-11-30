@@ -3008,6 +3008,7 @@
     "webOnlyHint": "၎င်းကို riftn.com တွင် အပြီးသတ်ပါ။ Safari တွင် ပွင့်ပါမည်။"
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "လွှင့်တင်ရာနေရာ",
     "nfts": "NFT",
     "fractions": "အစုရှယ်ယာများ",
@@ -8836,6 +8837,12 @@
     "loadFailed": "ပွဲများကို ဖွင့်၍မရပါ"
   },
   "stats": {
+    "agents": {
+      "title": "MCP အေးဂျင့်များ",
+      "total": "စုစုပေါင်း",
+      "totalHint": "ယခုအချိန်အထိ လုပ်ဆောင်ပြီးပြီ",
+      "activeHint": "တက်ကြွသော"
+    },
     "money": {
       "definitionsSubtitle": "စာကြောင်းတိုင်း၊ မည်သည့်နေရာမှ ဖတ်ယူသည်၊ ဘာတွေ ချန်ထားသည်",
       "dhbMarket": "ဤဖတ်ယူချိန်တွင် တိုကင် သည် ${{price}} ဖြစ်သည်။",
@@ -16175,6 +16182,7 @@
     "convertFailed": "အပြင်အဆင်ကို ပြောင်း၍ မရပါ"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ဒီဟာဒ် (Riftn) ပိုစ်များ",
     "statMinted": "မင်တ်လုပ်ထားသည်",
     "statForSale": "ရောင်းချရန်",

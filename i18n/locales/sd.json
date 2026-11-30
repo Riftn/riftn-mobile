@@ -3008,6 +3008,7 @@
     "webOnlyHint": "هي riftn.com تي مڪمل ڪريو. اهو Safari ۾ کلندو."
   },
   "nav": {
+    "playcoins": "PlayCoins",
     "launchpad": "لانچ پيڊ",
     "nfts": "NFT",
     "fractions": "حصا",
@@ -8823,6 +8824,12 @@
     "loadFailed": "تقريبون لوڊ نه ٿي سگهيون"
   },
   "stats": {
+    "agents": {
+      "title": "ايم سي پي ايجنٽس",
+      "total": "ڪل",
+      "totalHint": "هينئر تائين ٺاهيو ويو",
+      "activeHint": "فعال"
+    },
     "money": {
       "chartMonthly": "ریونیو ے اور ڈے، ماہانہ اوسط",
       "definitionsTitle": "کچھ کیا گنا جاتا ہے",
@@ -16135,6 +16142,7 @@
     "convertFailed": "لي آئوٽ بدلائي نه سگهياسين"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn پوسٽس",
     "sellYoursHint": "ڪھاتي ۾ فهرست",
     "latestMints": "ڪرنٹ مينٽس",
