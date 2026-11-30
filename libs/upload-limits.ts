@@ -5,11 +5,11 @@ export function assertBufferedUploadSizes(files: { size: number; type?: string }
   let total = 0;
   for (const file of files) {
     total += file.size;
-    if (total > MAX_BUFFERED_UPLOAD_BYTES ||
-        (file.type?.startsWith("image/") && file.size > MAX_IMAGE_UPLOAD_BYTES)) {
-      throw Object.assign(new Error(
-        "Images must be 42.069 MB or smaller; this upload must total 100 MB or less. Larger videos require resumable upload. Please retry when it is available.",
-      ), { status: 413, code: "UPLOAD_TOO_LARGE" });
+    if (file.type?.startsWith("image/") && file.size > MAX_IMAGE_UPLOAD_BYTES) {
+      throw Object.assign(new Error("Images must be 42.069 MB or smaller."), { status: 413, code: "UPLOAD_TOO_LARGE" });
+    }
+    if (total > MAX_BUFFERED_UPLOAD_BYTES) {
+      throw Object.assign(new Error("This upload is over 100 MB. Please try again."), { status: 413, code: "UPLOAD_TOO_LARGE" });
     }
   }
 }
