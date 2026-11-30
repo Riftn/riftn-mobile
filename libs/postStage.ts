@@ -55,11 +55,6 @@ export function clearPostStage(tokenId: string | number | null | undefined) {
   notify(key);
 }
 
-export function getPostStage(tokenId: string | number | null | undefined): PostStageMedia {
-  if (tokenId == null) return EMPTY;
-  return states.get(String(tokenId)) ?? EMPTY;
-}
-
 export function usePostStage(tokenId: string | number | null | undefined): PostStageMedia {
   const key = tokenId == null ? "" : String(tokenId);
   return useSyncExternalStore(

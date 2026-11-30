@@ -308,10 +308,3 @@ export const SettingsOptionModal: React.FC<{
   );
 };
 
-/** Grey explainer block web renders under several sections. */
-export const SettingsNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <View className="mt-6 p-4 bg-white/5 rounded-xl flex-row items-start">
-    <Icon name="Info" size={16} color="#8B8D90" />
-    <Text className="text-theme-neutrals-500 text-sm ml-2 flex-1">{children}</Text>
-  </View>
-);

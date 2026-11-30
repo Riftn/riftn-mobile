@@ -44,7 +44,6 @@ import {
 } from './profileLimits';
 
 export const PROFILES_STORAGE_KEY = '@dehub_profiles_v1';
-export const PROFILES_CHANGED_EVENT = 'dehub:profiles-changed';
 
 /**
  * Thrown instead of quietly making room. The caller decides how to say it —
@@ -731,10 +730,6 @@ export async function beginAddProfileAttempt(): Promise<void> {
 export function markDisplacedAccount(prevId: string | null): void {
   if (addProfileAttemptFrom !== undefined) return;
   addProfileAttemptFrom = prevId;
-}
-
-export function addProfileAttemptActive(): boolean {
-  return addProfileAttemptFrom !== undefined && addProfileAttemptFrom !== null;
 }
 
 /** Consume the attempt; returns who was live when it started, if any. */

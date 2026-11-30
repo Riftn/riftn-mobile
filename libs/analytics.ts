@@ -23,8 +23,6 @@ function getClient(): PostHog | null {
   return client;
 }
 
-export const isAnalyticsEnabled = (): boolean => !!POSTHOG_KEY;
-
 export function track(event: string, properties?: Properties): void {
   try {
     getClient()?.capture(event, properties);

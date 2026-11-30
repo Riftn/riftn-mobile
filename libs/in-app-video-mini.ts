@@ -31,7 +31,6 @@ export const subscribeInAppVideoMini = (listener: () => void) => {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 };
-export const isInAppVideoPlayer = (player: unknown) => !!player && current?.player === player;
 
 /** Take a lease on the existing decoder before its route gives up ownership. */
 export function openInAppVideoMini(input: Omit<InAppVideoMini, 'token' | 'release' | 'restoring'>) {

@@ -122,7 +122,3 @@ export const ENVELOPE_SIDE_RIPPLE_PATHS = [
 ] as const;
 
 export const ENVELOPE_BODY_PATH = 'M4 5H20.2Q28 5 28 12.8V27H11.8Q4 27 4 19.2Z M6.6 7.6V19.2Q6.6 24.4 11.8 24.4H25.4V12.8Q25.4 7.6 20.2 7.6Z';
-export const ENVELOPE_FLAP_PATH = 'M6 8L16 16.6L26 8';
-/** Everywhere around the icon except the envelope's own box (32-unit viewBox,
- *  even-odd), so slips only show once they are out of the envelope. */
-export const SLIP_WINDOW_PATH = 'M-40 -60H72V80H-40Z M4 5.2H28V27H4Z';

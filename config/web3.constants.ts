@@ -2,14 +2,6 @@ import { translateCopy as _translateCopy } from '../i18n/copy';
 import { ChainId, isDevMode } from "./constants";
 import env from "./env";
 
-export const VAULT_CONTRACT_ADDRESSES = {
-  [ChainId.BSC_TESTNET]: "0xc90f5CbB3bb3e9a181b8Fed7d8a4835B291b7c9F",
-  [ChainId.GORLI]: "0x067e7613BFe063A778D1799A58Ee78419A0d9B73",
-  [ChainId.MAINNET]: "0xfBA69f9a77CAB5892D568144397DC6A2068EceD3",
-  [ChainId.BSC_MAINNET]: "0xfBA69f9a77CAB5892D568144397DC6A2068EceD3",
-  [ChainId.POLYGON_MAINNET]: "0xfBA69f9a77CAB5892D568144397DC6A2068EceD3",
-};
-
 /**
  * Robinhood Chain ships dark until its v3 stream contracts are deployed.
  *
@@ -32,10 +24,6 @@ export const STREAM_CONTROLLER_CONTRACT_ADDRESSES = {
   // testnets
   [ChainId.GORLI]: "0x2B44a04d2e62d84395EB30f9cF71a256Bc7b158A",
   [ChainId.BSC_TESTNET]: "0x6e19ba22da239c46941582530c0ef61400b0e3e6",
-};
-
-export const STAKING_CONTRACT_ADDRESSES = {
-  [ChainId.BSC_MAINNET]: "0x26d2Cd7763106FDcE443faDD36163E2ad33A76E6",
 };
 
 /**

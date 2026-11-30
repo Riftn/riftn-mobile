@@ -234,19 +234,6 @@ export function parseTxError(err: any, context: TxContext): string {
   return context === "approve" ? txMessage("approvalFailed") : txMessage("transactionFailed");
 }
 
-// Optional helper to wrap async write calls
-export async function withParsedError<T>(
-  fn: () => Promise<T>,
-  context: TxContext
-): Promise<{ ok: true; result: T } | { ok: false; error: string; raw: any }> {
-  try {
-    const result = await fn();
-    return { ok: true, result };
-  } catch (e) {
-    return { ok: false, error: parseTxError(e, context), raw: e };
-  }
-}
-
 // Gas margin helper (simple 20% bump)
 const GAS_MARGIN_NUMERATOR = 120;
 const GAS_MARGIN_DENOMINATOR = 100;

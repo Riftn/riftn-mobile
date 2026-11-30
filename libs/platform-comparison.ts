@@ -7,7 +7,6 @@ import { NEW_ROWS, PEER_UPDATES, RIFTN_UPDATES, UPDATE_SOURCES } from './platfor
 export { AUDIT_REVISIONS } from './platform-comparison-details';
 export { COMPETITOR_REVIEWED_ON, REVIEWED_FEATURE_IDS } from './platform-comparison-research';
 export { UPDATES_REVIEWED_ON } from './platform-comparison-updates';
-export const REVIEWED_ON = '2026-10-27';
 export const PLATFORMS = [
   { id: 'youtube', name: 'YouTube' }, { id: 'x', name: 'X / Twitter' },
   { id: 'kick', name: 'Kick' }, { id: 'twitch', name: 'Twitch' },

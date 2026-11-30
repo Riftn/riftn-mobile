@@ -59,22 +59,6 @@ export async function refreshConfirmedStake(
   await refreshBalances();
 }
 
-export async function readStakeReceipt(url: string, hash: string): Promise<unknown> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8_000);
-  try {
-    const response = await fetch(url, {
-      method: 'POST', signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [hash] }),
-    });
-    if (!response.ok) throw new Error(`Receipt HTTP ${response.status}`);
-    const payload = await response.json();
-    if (payload.error) throw new Error(`Receipt RPC ${payload.error.code}: ${String(payload.error.message).slice(0, 200)}`);
-    return payload.result;
-  } finally { clearTimeout(timer); }
-}
-
 /** Read only. Retrying confirmation must never resubmit the transfer. */
 export async function confirmStake(
   attempt: StakeAttempt,

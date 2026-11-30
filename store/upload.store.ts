@@ -479,11 +479,3 @@ export const clearUploadStore = (): void => {
   uploadState.jobs = [];
 };
 
-export const clearUploadStorage = async (): Promise<void> => {
-  if (!ACTIVE_KEY) return;
-  try {
-    await AsyncStorage.removeItem(ACTIVE_KEY);
-  } catch {
-    // noop
-  }
-};

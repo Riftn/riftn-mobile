@@ -24,34 +24,7 @@ export const state = proxy<Entities>({
   lastReadByConversation: {},
 });
 
-// Persistence (lightweight) — account-scoped
-const MSG_CACHE_PREFIX = 'msg-cache-v1';
 let activeMsgCacheKey: string | null = null;
-
-/** Set the active account for message cache scoping. Call on login/switch. */
-export function setMsgCacheKey(address: string | null): void {
-  activeMsgCacheKey = address ? `${MSG_CACHE_PREFIX}:${address.toLowerCase()}` : null;
-}
-
-export async function hydrateFromStorage(addressOverride?: string) {
-  try {
-    const key = addressOverride
-      ? `${MSG_CACHE_PREFIX}:${addressOverride.toLowerCase()}`
-      : (activeMsgCacheKey || MSG_CACHE_PREFIX);
-    const raw = await AsyncStorage.getItem(key);
-    if (!raw) return;
-    const data = JSON.parse(raw) as Partial<Entities>;
-    Object.assign(state.users, data.users || {});
-    Object.assign(state.conversations, data.conversations || {});
-    Object.assign(state.messagesByConversation, data.messagesByConversation || {});
-    Object.assign(state.orderByConversation, data.orderByConversation || {});
-    Object.assign(state.typingByConversation, data.typingByConversation || {});
-    Object.assign(state.lastReadByConversation, data.lastReadByConversation || {});
-    log.info('hydrated cache');
-  } catch (e) {
-    log.warn('hydrate failed', e);
-  }
-}
 
 let persistTimer: any = null;
 subscribe(state, () => {
@@ -174,17 +147,6 @@ export const actions = {
   },
 };
 
-export function useConversationList(): Array<Conversation> {
-  const snap = useSnapshot(state);
-  return useMemoSortedConversations(snap.conversations as any);
-}
-
-function useMemoSortedConversations(conversations: Readonly<Record<ID, Conversation>>): Conversation[] {
-  const items = Object.values(conversations as any) as Conversation[];
-  items.sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
-  return items;
-}
-
 export function useMessages(convId: ID): Message[] {
   const snap = useSnapshot(state);
   const map = snap.messagesByConversation[convId] || {};
@@ -192,20 +154,7 @@ export function useMessages(convId: ID): Message[] {
   return order.map((id) => map[id]).filter(Boolean) as Message[];
 }
 
-export function selectConversation(convId: ID): Conversation | undefined {
-  return state.conversations[convId];
-}
-
 export function getUser(id: ID): User | undefined {
   return state.users[id];
 }
 
-export function useTyping(convId: ID): string[] {
-  const { t: _copy } = _useCopy();
-  const snap = useSnapshot(state);
-  const map = snap.typingByConversation[convId] || {};
-  const cutoff = Date.now() - 5000; // auto-stop after 5s
-  return Object.entries(map)
-    .filter(([, ts]) => ts > cutoff)
-    .map(([uid]) => snap.users[uid]?.displayName || _copy("copy.864c855e3d64", { defaultValue: "Someone" }));
-}

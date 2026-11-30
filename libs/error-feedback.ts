@@ -37,12 +37,6 @@ function withinRepeatWindow(): boolean {
   return false;
 }
 
-/** Play the short failure tone. Safe to call from anywhere; never throws. */
-export function playErrorSound(): void {
-  if (withinRepeatWindow()) return;
-  playSound();
-}
-
 /** The player itself, unthrottled. */
 function playSound(): void {
   try {

@@ -23,10 +23,6 @@ async function requireAiConsent(): Promise<void> {
   throw new AIServiceError(aiConsentDeclinedMessage(), 0, AI_CONSENT_DECLINED);
 }
 
-export function isAiConsentDeclined(error: unknown): boolean {
-  return error instanceof AIServiceError && error.errorCode === AI_CONSENT_DECLINED;
-}
-
 /**
  * Headers the paid AI functions authenticate against.
  *

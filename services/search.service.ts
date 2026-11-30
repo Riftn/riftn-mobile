@@ -179,17 +179,6 @@ export async function searchAccounts(
   return res.accounts ?? { items: [], pagination: { ...EMPTY_PAGINATION } };
 }
 
-/**
- * Search only content (paginated).
- */
-export async function searchContent(
-  q: string,
-  options?: { page?: number; limit?: number; postType?: SearchPostType },
-): Promise<SearchBucket<SearchContentResult>> {
-  const res = await search({ q, type: 'content', ...options });
-  return res.content ?? { items: [], pagination: { ...EMPTY_PAGINATION } };
-}
-
 export async function fetchSuggestions(q: string): Promise<string[]> {
   if (!q?.trim()) return [];
   try {

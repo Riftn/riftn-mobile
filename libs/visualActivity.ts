@@ -61,8 +61,6 @@ export const useFeedSurfaceActive = () => {
 };
 export const useCallInProgress = () =>
   useSyncExternalStore(visualActivity.subscribe, visualActivity.isCallBusy, () => false);
-export const useVisualActivity = () =>
-  useSyncExternalStore(visualActivity.subscribe, visualActivity.isVisualActive, () => true);
 
 export function trackVisualActivity(): () => void {
   visualActivity.setForeground(AppState.currentState === "active");

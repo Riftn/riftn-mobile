@@ -3,7 +3,7 @@
  * Compositor + exporter both call computeClipAnimation to derive an
  * (alpha, scale, dx, dy, blurPx) tuple at time t.
  */
-import type { Clip, ClipAnimation, ClipAnimationKind } from "./types";
+import type { Clip, ClipAnimationKind } from "./types";
 
 export interface AnimationPreset {
   kind: ClipAnimationKind;
@@ -29,8 +29,6 @@ export const ANIMATION_PRESETS: AnimationPreset[] = [
   { kind: "wipe-down", label: "Wipe down" },
   { kind: "typewriter", label: "Typewriter" },
 ];
-
-export const DEFAULT_ANIM_DURATION = 0.4;
 
 export interface ClipAnimState {
   alpha: number;
@@ -126,6 +124,3 @@ function merge(a: ClipAnimState, b: ClipAnimState): ClipAnimState {
   };
 }
 
-export function newAnimation(kind: ClipAnimationKind): ClipAnimation {
-  return { kind, duration: DEFAULT_ANIM_DURATION };
-}

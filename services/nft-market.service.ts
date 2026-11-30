@@ -26,12 +26,6 @@ import {
 
 export const MARKET_CHAINS = [56, 8453, 1, 4663] as const;
 export const CHAIN_LABEL: Record<number, string> = { 56: "BNB", 8453: "Base", 1: "Ethereum", 4663: "Robinhood" };
-export const EXPLORER: Record<number, string> = {
-  56: "https://bscscan.com",
-  8453: "https://basescan.org",
-  1: "https://etherscan.io",
-  4663: "https://robinhoodchain.blockscout.com",
-};
 
 /** Read-only RPCs for the market's chains (receiptRpcUrls covers BNB and Base). */
 const MARKET_RPC: Record<number, string> = {

@@ -196,17 +196,6 @@ export async function recordViewIfEligible(opts: RecordViewOptions): Promise<boo
   }
 }
 
-/** Manually mark a tokenId as already recorded (e.g., after server confirm elsewhere). */
-export function markViewRecorded(tokenId: TokenId): void {
-  recordedViews.add(keyFor(tokenId));
-  setCooldown(tokenId);
-}
-
-/** Reset the in-memory guard (useful for tests). */
-export function resetRecordedViews(): void {
-  recordedViews.clear();
-}
-
 /**
  * Re-arm one post so the next watch counts again.
  *
@@ -442,5 +431,3 @@ export function createPostViewTracker(tokenId: TokenId, isSignedIn: boolean) {
   };
 }
 
-/** @deprecated Use computeVideoViewThresholdMs instead */
-export const computeViewThresholdMs = computeVideoViewThresholdMs;

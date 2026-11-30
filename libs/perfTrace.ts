@@ -69,10 +69,6 @@ function watchStalls(): void {
   stallTimer = setTimeout(tick, STALL_TICK_MS);
 }
 
-export function isPerfTraceOn(): boolean {
-  return on;
-}
-
 export function setPerfTrace(next: boolean): void {
   if (autoOff) clearTimeout(autoOff);
   if (stallTimer) clearTimeout(stallTimer);

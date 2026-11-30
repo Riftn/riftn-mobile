@@ -39,13 +39,6 @@ export function defaultEdits(): StudioEdits {
   return { crop: { ...DEFAULT_CROP, rect: { ...DEFAULT_CROP.rect } }, lookId: "normal", strength: 100, adjust: { ...DEFAULT_ADJUST }, items: [] };
 }
 
-export function hasStudioEdits(e?: StudioEdits | null): boolean {
-  if (!e) return false;
-  const c = e.crop;
-  const cropped = c.quarter !== 0 || c.flipX || c.straighten !== 0 || c.rect.x > 0.001 || c.rect.y > 0.001 || c.rect.w < 0.999 || c.rect.h < 0.999;
-  return cropped || e.lookId !== "normal" || Object.values(e.adjust).some((v) => v !== 0) || e.items.length > 0;
-}
-
 /** Size of the picture after the quarter turns. */
 export function turnedSize(w: number, h: number, quarter: number) {
   return quarter % 2 === 0 ? { w, h } : { w: h, h: w };

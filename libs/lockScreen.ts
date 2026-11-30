@@ -112,22 +112,6 @@ export function claimLockScreen(
 }
 
 /**
- * Change what the current owner is showing — a radio station's now-playing
- * line, a stage whose title arrived after playback started.
- *
- * A no-op from anything that does not own the slot, so a late update from a
- * player that has since been displaced cannot steal it back.
- */
-export function updateLockScreen(id: string, track: LockScreenTrack): void {
-  if (ownerId !== id || !ownerPlayer) return;
-  try {
-    ownerPlayer.updateLockScreenMetadata?.(toMetadata(track));
-  } catch (e) {
-    log.warn("Could not update the lock screen", e);
-  }
-}
-
-/**
  * Give the slot back, if this owner still holds it.
  *
  * The ownership check is the point: players release on unmount, and by then
@@ -147,7 +131,3 @@ export function releaseLockScreen(id: string): void {
   }
 }
 
-/** Whether `id` currently owns the slot. Exposed for tests. */
-export function ownsLockScreen(id: string): boolean {
-  return ownerId === id;
-}

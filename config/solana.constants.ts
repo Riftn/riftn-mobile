@@ -15,10 +15,6 @@ export function isSolanaChain(chainId?: number | null): boolean {
   return chainId != null && SOLANA_CHAIN_IDS.includes(chainId);
 }
 
-export function isEvmChain(chainId?: number | null): boolean {
-  return !isSolanaChain(chainId);
-}
-
 export const SOLANA_RPC_URLS: Record<number, string> = {
   // Public mainnet-beta RPC forbids sendTransaction (403) — mirrors the web
   // app's fallback (cosmic-echo-hero/src/lib/solana/mint.ts).

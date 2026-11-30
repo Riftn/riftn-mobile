@@ -12,7 +12,6 @@
  * never read it.
  */
 
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "../services/supabase";
 import { getSupabaseAuthMeta } from "../services/auth/supabaseAuth.service";
 import { isDhbSymbol } from "./dhb-symbols";
@@ -69,21 +68,3 @@ export async function joinDhbListingWaitlist(signup: ListingSignup): Promise<{ a
   return { alreadyJoined: result.alreadyJoined === true };
 }
 
-const JOINED_KEY = "dhb-listing-notify:v1";
-
-/** The address this phone signed up with, so reopening the sheet shows "on the list". */
-export async function readJoinedEmail(): Promise<string | null> {
-  try {
-    return await AsyncStorage.getItem(JOINED_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export async function rememberJoinedEmail(email: string): Promise<void> {
-  try {
-    await AsyncStorage.setItem(JOINED_KEY, email.trim().toLowerCase());
-  } catch {
-    /* storage unavailable: the signup itself already landed */
-  }
-}

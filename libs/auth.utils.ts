@@ -308,26 +308,6 @@ export interface StoredProviderMeta {
   storedAt: number; // epoch ms
 }
 
-export async function setStoredProviderMeta(meta: StoredProviderMeta): Promise<void> {
-  try {
-    await SecureStore.setItemAsync(WEB3_PROVIDER_KEY, JSON.stringify(meta));
-  } catch {}
-}
-
-export async function getStoredProviderMeta(): Promise<StoredProviderMeta | null> {
-  try {
-    const raw = await SecureStore.getItemAsync(WEB3_PROVIDER_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-export async function clearStoredProviderMeta(): Promise<void> {
-  try { await SecureStore.deleteItemAsync(WEB3_PROVIDER_KEY); } catch {}
-}
-
 export type AuthMethod = 'local';
 
 export async function setAuthMethod(method: AuthMethod, address?: string | null): Promise<void> {
@@ -368,23 +348,6 @@ export async function getPreferredChainId(): Promise<number | null> {
     const n = Number(raw);
     return Number.isNaN(n) ? null : n;
   } catch { return null; }
-}
-
-export async function setPendingChainSwitch(chainId: number): Promise<void> {
-  try { await SecureStore.setItemAsync(PENDING_CHAIN_SWITCH_KEY, String(chainId)); } catch {}
-}
-
-export async function getPendingChainSwitch(): Promise<number | null> {
-  try {
-    const raw = await SecureStore.getItemAsync(PENDING_CHAIN_SWITCH_KEY);
-    if (!raw) return null;
-    const n = Number(raw);
-    return Number.isNaN(n) ? null : n;
-  } catch { return null; }
-}
-
-export async function clearPendingChainSwitch(): Promise<void> {
-  try { await SecureStore.deleteItemAsync(PENDING_CHAIN_SWITCH_KEY); } catch {}
 }
 
 /**

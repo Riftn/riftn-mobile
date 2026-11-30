@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   GIFT_TIERS,
-  tierFromAmount,
   tierFromGift,
   type GiftTierSpec,
   type TipTierKey,
@@ -32,9 +31,6 @@ type UseTipAnimationsOpts = {
 };
 
 const nowId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
-/** The tier an amount lands on. The ladder itself lives in config/gift-tiers. */
-export const tierKeyFromAmount = (amt: number): TipTierKey => tierFromAmount(amt).key;
 
 const durationFromTier = (tier: TipTierKey): number =>
   (GIFT_TIERS.find((t) => t.key === tier) ?? GIFT_TIERS[GIFT_TIERS.length - 1]).durationMs;

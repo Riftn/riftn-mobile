@@ -57,10 +57,6 @@ export function filterLink(id: string): string {
   return `https://riftn.com/filter/${id}`;
 }
 
-export function isFilterId(value: unknown): value is string {
-  return typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
-}
-
 /** The wash as rgba with its strength, or null. */
 export function tintRgba(tint: MadeFilterRecipe["tint"]): string | null {
   if (!tint || !(tint.amount > 0) || !/^#[0-9a-f]{6}$/i.test(tint.color)) return null;
@@ -109,10 +105,6 @@ export function createFilter(recipe: MadeFilterRecipe, frame?: { uri: string; mi
 
 export function deleteFilter(id: string): Promise<{ ok: boolean }> {
   return apiClient.delete(`/filters/${enc(id)}`);
-}
-
-export function countFilterUse(id: string): Promise<{ uses: number }> {
-  return apiClient.post(`/filters/${enc(id)}/use`, {}, { quiet: true });
 }
 
 export function reportFilter(id: string, reason: string): Promise<{ ok: boolean }> {

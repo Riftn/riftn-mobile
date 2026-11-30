@@ -228,11 +228,6 @@ export async function getNFT(
   }
 }
 
-// Convenience paginated fetcher (simple wrapper)
-export async function getNFTsPage(page: number, params?: Omit<SearchParams, 'page'>) {
-  return getNFTs({ ...(params || {}), page });
-}
-
 let __categoriesCache: { at: number; data: string[] } | null = null;
 const DEFAULT_CATEGORIES_TTL = 10 * 60 * 1000; // 10 minutes
 

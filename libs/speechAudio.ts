@@ -55,11 +55,6 @@ export function frameSpeechPcm(buffer: ArrayBuffer, sampleRate: 24000 | 44100): 
   return result;
 }
 
-export function speechProviderFormat(format: unknown): string {
-  return format === 'wav_24000' ? 'wav_24000' : format === 'pcm_44100' ? 'pcm_44100'
-    : format === 'mp3_44100_192' ? format : 'mp3_44100_128';
-}
-
 /** Uncompressed PCM duration comes from complete sample frames, not a claimed duration. */
 export function pcmSpeechSamples(buffer: ArrayBuffer, expectedRate?: number) {
   if (audioContainer(buffer) !== 'wav') throw new Error('Invalid PCM speech WAV');

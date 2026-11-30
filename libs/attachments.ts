@@ -42,37 +42,6 @@ export function isAllowedAttachment(name: string): boolean {
 }
 
 /**
- * MIME types for the document picker. expo-document-picker takes MIME types
- * rather than extensions, and iOS in particular will grey out anything not
- * listed. `*` alongside is deliberate: several of these have no single agreed
- * MIME, and the extension check in `validateAttachment` is what actually
- * decides — this list only shapes the picker.
- */
-export const ATTACHMENT_PICKER_TYPES = [
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.oasis.opendocument.text",
-  "application/rtf",
-  "text/plain",
-  "text/markdown",
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/vnd.oasis.opendocument.spreadsheet",
-  "text/csv",
-  "application/vnd.ms-powerpoint",
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  "application/vnd.oasis.opendocument.presentation",
-  "application/zip",
-  "application/vnd.rar",
-  "application/x-7z-compressed",
-  "application/gzip",
-  "application/json",
-  "application/xml",
-  "application/epub+zip",
-];
-
-/**
  * Human-readable size. 1024-based to match how the caps are defined; whole
  * numbers drop the decimal so "1 KB" doesn't read "1.0 KB".
  */
@@ -103,41 +72,6 @@ export type AttachmentKind =
   | "code"
   | "ebook"
   | "file";
-
-export function getAttachmentKind(name: string): AttachmentKind {
-  switch (getAttachmentExtension(name)) {
-    case ".pdf":
-      return "pdf";
-    case ".doc":
-    case ".docx":
-    case ".odt":
-    case ".rtf":
-    case ".txt":
-    case ".md":
-      return "document";
-    case ".xls":
-    case ".xlsx":
-    case ".ods":
-    case ".csv":
-      return "spreadsheet";
-    case ".ppt":
-    case ".pptx":
-    case ".odp":
-      return "presentation";
-    case ".zip":
-    case ".rar":
-    case ".7z":
-    case ".gz":
-      return "archive";
-    case ".json":
-    case ".xml":
-      return "code";
-    case ".epub":
-      return "ebook";
-    default:
-      return "file";
-  }
-}
 
 /** Uppercase extension without the dot, for the card badge. e.g. "PDF". */
 export function getAttachmentLabel(name: string): string {

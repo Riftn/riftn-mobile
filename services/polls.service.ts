@@ -18,12 +18,6 @@ export async function createPoll(
   return apiClient.post("/poll", params, { isAuthRequired: true });
 }
 
-export async function getPoll(
-  tokenId: number,
-): Promise<{ status: boolean; result: DmPoll }> {
-  return apiClient.get(`/poll/${tokenId}`);
-}
-
 /** Upper bound the API enforces on one batch lookup. */
 export const POLL_BATCH_LIMIT = 50;
 

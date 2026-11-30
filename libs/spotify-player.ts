@@ -101,10 +101,6 @@ export function toggleSpotify() {
   handlers?.toggle();
 }
 
-export function pauseSpotify() {
-  handlers?.pause();
-}
-
 /** Jump to a point in the song, 0..1 of its length. */
 export function seekSpotify(ratio: number) {
   if (!handlers || !progress.duration) return;

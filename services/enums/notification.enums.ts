@@ -98,12 +98,6 @@ export const PROFILE_NAVIGABLE_TYPES = new Set([
   NotificationType.FOLLOW_REQUEST_ACCEPTED,
 ]);
 
-export const LINK_TYPES = new Set([
-  NotificationType.SYSTEM,
-  NotificationType.ACCOUNT_WARNING,
-  NotificationType.VIDEO_REMOVAL,
-]);
-
 export const NON_CLICKABLE_TYPES = new Set([
   NotificationType.DISLIKE,
 ]);

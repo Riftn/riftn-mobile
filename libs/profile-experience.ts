@@ -54,12 +54,6 @@ export function experienceLogoUrl(key: string | null | undefined): string | null
   return LOGO_KEY.test(key) ? CDN_BASE + key : null;
 }
 
-/** Where a tagged company's logo goes: its profile. */
-export function experienceAccountPath(entry: Pick<ExperienceEntry, 'account' | 'accountUsername'>): string | null {
-  const handle = entry.accountUsername || entry.account;
-  return handle ? `/${handle.replace(/^@/, '')}` : null;
-}
-
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const monthDate = (ym: string) => {

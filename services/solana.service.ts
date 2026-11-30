@@ -111,11 +111,6 @@ export async function getSolanaAddress(): Promise<string | null> {
   }
 }
 
-/** Clear cached keypair (call on logout / chain account change). */
-export function clearSolanaKeypairCache(): void {
-  cachedKeypair = null;
-}
-
 /**
  * Address of the pre-derivation random keypair, if this device still holds one.
  *

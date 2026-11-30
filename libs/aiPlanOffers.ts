@@ -3,10 +3,6 @@ import catalog from '../config/ai-plan-offers.json';
 export type AiPlanBilling = 'monthly' | 'annual';
 export type AiPlanTier = 'creator' | 'ultra' | 'team' | 'scale';
 
-export function aiPlanPolicyVersion(priceId: string): string | undefined {
-  return Object.prototype.hasOwnProperty.call(catalog.offers, priceId) ? catalog.version : undefined;
-}
-
 export function getAiPlanOffer(tier: AiPlanTier, billing: AiPlanBilling) {
   return catalog.offers[`${tier}_${billing}` as keyof typeof catalog.offers];
 }

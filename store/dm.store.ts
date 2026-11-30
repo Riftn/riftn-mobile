@@ -54,8 +54,6 @@ export const setDmCacheKey = (key: string | null): void => {
 export const isDmAccount = (address: string): boolean =>
   ACTIVE_STORAGE_KEY === DM_CACHE_PREFIX + ":" + address;
 
-export const getDmCacheKey = (): string | null => ACTIVE_STORAGE_KEY;
-
 export const hydrateDmFromStorage = async (
   keyOverride?: string | null,
 ): Promise<void> => {
@@ -569,28 +567,6 @@ export const useOptimisticMessages = (conversationId: ID): OptimisticMessage[] =
   return [...((snap.optimisticByConversation[conversationId] || []) as OptimisticMessage[])];
 };
 
-export const getUnreadCount = (
-  conversationId: ID,
-  currentUserId?: ID,
-): number => {
-  // Prefer the server-provided unreadCount on the contact
-  const contact = dmState.contactsById[conversationId];
-  if (contact?.unreadCount !== undefined) return contact.unreadCount;
-  // Fallback: count locally
-  const list =
-    dmState.messagesByConversation[conversationId] ||
-    contact?.messages ||
-    [];
-  let count = 0;
-  for (const m of list) {
-    const isMine =
-      (m as DmMessage).author === "me" ||
-      (currentUserId && getSenderIdStr(m as DmMessage) === currentUserId);
-    if (!isMine && !(m as DmMessage).isRead) count++;
-  }
-  return count;
-};
-
 export const useUnreadCount = (
   conversationId: ID,
   currentUserId?: ID,
@@ -610,33 +586,6 @@ export const useUnreadCount = (
     if (!isMine && !(m as DmMessage).isRead) count++;
   }
   return count;
-};
-
-export const useUnreadConversationsCount = (currentUserId?: ID): number => {
-  const snap = useSnapshot(dmState);
-  let total = 0;
-  for (const convId of Object.keys(snap.contactsById)) {
-    const contact = snap.contactsById[convId] as DmConversation | undefined;
-    if (contact?.isRequest) continue;
-    if (contact?.unreadCount !== undefined) {
-      if (contact.unreadCount > 0) total++;
-      continue;
-    }
-    const list =
-      (snap.messagesByConversation[convId] as DmMessage[] | undefined) ||
-      contact?.messages ||
-      [];
-    for (const m of list) {
-      const isMine =
-        (m as DmMessage).author === "me" ||
-        (currentUserId && getSenderIdStr(m as DmMessage) === currentUserId);
-      if (!isMine && !(m as DmMessage).isRead) {
-        total++;
-        break;
-      }
-    }
-  }
-  return total;
 };
 
 /**
@@ -676,12 +625,3 @@ export const getPeerPolicy = (
   return dmState.peerPoliciesByAddress[address.toLowerCase()];
 };
 
-export const usePeerPolicy = (
-  address?: string | null,
-): DmPeerPolicy | undefined => {
-  const snap = useSnapshot(dmState);
-  if (!address) return undefined;
-  return snap.peerPoliciesByAddress[
-    address.toLowerCase()
-  ] as DmPeerPolicy | undefined;
-};

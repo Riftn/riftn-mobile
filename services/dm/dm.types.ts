@@ -401,10 +401,7 @@ export interface UploadDmMediaParams {
 }
 
 
-export const DM_IMAGE_MAX_SIZE = 10 * 1024 * 1024; // 10 MB
 export const DM_VIDEO_MAX_SIZE = 50 * 1024 * 1024; // 50 MB
-export const DM_VOICE_MAX_SIZE = 2 * 1024 * 1024; // 2 MB
-export const DM_VOICE_MAX_DURATION = 60; // seconds
 export const DM_TEXT_MAX_LENGTH = 5000; // characters
 
 

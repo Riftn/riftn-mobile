@@ -146,12 +146,6 @@ interface CommentItemProps {
   postCreator?: PostCreator | null;
 }
 
-/** Whole numbers with separators up to 100k, compact above. */
-export function tipAmountLabel(amount: number): string {
-  if (amount >= 100000) return formatCompactNumber(amount);
-  return amount.toLocaleString(undefined, { maximumFractionDigits: amount < 1 ? 2 : 0 });
-}
-
 const CommentItemComponent: React.FC<CommentItemProps> = ({
   comment,
   isReply = false,

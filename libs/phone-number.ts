@@ -19,7 +19,6 @@
 // Everything below is arranged so that the shapes we cannot interpret
 // correctly are either converted properly or flagged, never quietly accepted.
 
-export const MIN_E164_DIGITS = 7;
 export const MAX_E164_DIGITS = 15;
 
 /** "+44 (0)7911 123456" — the parenthesised trunk digit, dropped when dialling out. */

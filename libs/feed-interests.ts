@@ -66,10 +66,6 @@ export function loadFeedInterests(): Promise<void> {
   return loaded;
 }
 
-export function getFeedInterests(): string[] {
-  return current;
-}
-
 export async function setFeedInterests(next: string[]): Promise<string[]> {
   current = clean(next);
   loaded = Promise.resolve();

@@ -1,11 +1,7 @@
 import { resolvedTextDirection } from "./textDirection";
 import { filterChartData } from "./chartRowFilters";
-import { drawDataVisual, validDataVisuals, type ChartData, type TableData, type DataVisualContext } from "./dataVisuals";
+import { drawDataVisual, type ChartData, type TableData, type DataVisualContext } from "./dataVisuals";
 export type SvgDataVisual = { chart: ChartData } | { table: TableData };
-export function dataVisualSvgDocument(value: SvgDataVisual, width: number, height: number, measure: (text: string, font: string) => number): string {
-  if (!validDataVisuals(value)) throw new Error("Enter valid chart or table data before exporting");
-  return drawDataVisualSvg(value, width, height, measure);
-}
 export function drawDataVisualSvg(value: SvgDataVisual, width: number, height: number, measure: (text: string, font: string) => number): string {
   if (![width, height].every(value => Number.isFinite(value) && value >= 32 && value <= 8192)) throw new Error("Use graphic dimensions from 32 to 8,192 pixels");
   const parts: string[] = [], path: string[] = [];

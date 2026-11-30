@@ -910,9 +910,6 @@ export function useMarkComplete() {
   });
 }
 
-export function useWorkConfig() {
- return useQuery({queryKey:['work-config'],queryFn:getWorkConfig,staleTime:60000});
-}
 export function usePublishJob() {
  const { t: _copy } = _useCopy();
  const wallet=useWallet(); const qc=useQueryClient();
@@ -920,19 +917,6 @@ export function usePublishJob() {
   if(!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
   await workRpc(wallet,'work_publish',{p_job:jobId});
  },onSuccess:()=>{qc.invalidateQueries({queryKey:['work-job']});qc.invalidateQueries({queryKey:['work-my-posted']});qc.invalidateQueries({queryKey:['work-jobs-browse']});toastSuccess(i18n.t('work.integrity.posted'));},onError:(e:any)=>toastError(e,i18n.t('toasts.failed_to_create_post'))});
-}
-export function useFundJob() {
- const { t: _copy } = _useCopy();
- const wallet=useWallet(); const escrow=useWorkEscrow(wallet); const qc=useQueryClient();
- return useMutation({mutationFn:async(params:{job_id:string;hash?:string;release?:boolean})=>{
-  if(!wallet) throw new Error(_copy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
-  if(params.release) {
-   if(await AsyncStorage.getItem('work-funding:'+params.job_id)) throw new Error(_copy("copy.41a5c185e1ba", { defaultValue: "A funding transaction is saved. Check it first." }));
-   await workRpc(wallet,'work_record_funding',{p_job:params.job_id,p_cancel:true}); return 'released';
-  }
-  return escrow.fund(params.job_id,params.hash);
- },onSettled:()=>{qc.invalidateQueries({queryKey:['work-job']});qc.invalidateQueries({queryKey:['work-my-posted']});qc.invalidateQueries({queryKey:['work-jobs-browse']});},
- onSuccess:state=>toastSuccess(i18n.t('work.integrity.'+(state==='confirmed'?'published':state==='pending'?'fundingPending':'signatureReleased'))),onError:(e:any)=>toastError(e,i18n.t('toasts.failed_to_create_post'))});
 }
 export function useReleasePayment() {
  const { t: _copy } = _useCopy();

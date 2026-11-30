@@ -64,10 +64,6 @@ export function getSubtitleSize(): SubtitleSize {
   }
 }
 
-export function setSubtitleSize(size: SubtitleSize): void {
-  try { storage.set(SIZE_KEY, size); } catch {}
-}
-
 /** Break a long cue into short lines and split its duration by length, so a
  *  forty-word segment does not land on screen as a wall of text. */
 export function splitIntoLines<T extends { start: number; end: number; text: string }>(

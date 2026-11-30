@@ -63,11 +63,6 @@ export const CONVERTER_SOURCES: ConverterSource[] = [
   { id: 'mixcloud', label: 'Mixcloud', domains: ['mixcloud.com'], media: ['audio'] },
 ];
 
-/** Whether this source can publish as `kind`. */
-export function sourceSupports(source: ConverterSource, kind: MediaKind): boolean {
-  return source.media.includes(kind);
-}
-
 /** What a paste defaults to — the head of the source's list. Pinterest is a
  * picture board, so it leads with pictures; everything else leads with video. */
 export function defaultMediaKind(source: ConverterSource): MediaKind {

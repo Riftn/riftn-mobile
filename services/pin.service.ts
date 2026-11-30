@@ -59,20 +59,3 @@ export interface PinUser {
   pinnedAt: string;
 }
 
-/** How many accounts have pinned this post. */
-export async function getPinCount(tokenId: number): Promise<number> {
-  const res = await apiClient.get<{ count?: number }>("/pin/count", { params: { tokenId } });
-  return res?.count || 0;
-}
-
-/** Who pinned this post, newest first, one page at a time. */
-export async function getPinners(
-  tokenId: number,
-  page = 1,
-  limit = 20,
-): Promise<{ items: PinUser[]; pagination?: any }> {
-  const res = await apiClient.get<{ result?: PinUser[]; pagination?: any }>("/pin/users", {
-    params: { tokenId, page, limit },
-  });
-  return { items: res?.result || [], pagination: res?.pagination };
-}

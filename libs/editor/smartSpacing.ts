@@ -5,12 +5,6 @@ export function spacingBounds(box: SpacingBox) {
   const hw = (box.w * c + box.h * s) / 2, hh = (box.h * c + box.w * s) / 2;
   return { left: box.cx - hw, right: box.cx + hw, top: box.cy - hh, bottom: box.cy + hh };
 }
-export function selectionSpacingBox(boxes: readonly SpacingBox[]): SpacingBox | undefined {
-  const bounds = boxes.filter(box => [box.cx, box.cy, box.w, box.h, box.rotation].every(Number.isFinite)).map(spacingBounds);
-  if (!bounds.length) return undefined;
-  const left = Math.min(...bounds.map(box => box.left)), right = Math.max(...bounds.map(box => box.right)), top = Math.min(...bounds.map(box => box.top)), bottom = Math.max(...bounds.map(box => box.bottom));
-  return { cx: (left + right) / 2, cy: (top + bottom) / 2, w: right - left, h: bottom - top, rotation: 0 };
-}
 /** Equalize the gaps between the nearest neighbours in the same row or column. */
 export function smartSpacingSnap(moving: SpacingBox, otherBoxes: readonly SpacingBox[], threshold: number, axes: { horizontal: boolean; vertical: boolean } = { horizontal: true, vertical: true }): { dx: number; dy: number; guides: SpacingGuide[] } {
   if (!Number.isFinite(threshold) || threshold <= 0) return { dx: 0, dy: 0, guides: [] };

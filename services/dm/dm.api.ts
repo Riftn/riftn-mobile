@@ -204,18 +204,6 @@ export interface VerifyDmFeeResult {
   error?: string;
 }
 
-export async function verifyDmFee(
-  senderAddress: string,
-  receiverAddress: string,
-  txHash: string,
-): Promise<VerifyDmFeeResult> {
-  return apiClient.post<VerifyDmFeeResult>(
-    "/dm/verify-dm-fee",
-    { senderAddress, receiverAddress, txHash },
-    { isAuthRequired: true },
-  );
-}
-
 export interface TipNotifyResult {
   success: boolean;
   tipId?: string;
@@ -345,13 +333,6 @@ export async function updateDmUserStatus(
   });
 }
 
-
-export async function searchDmUsers(query: string): Promise<DmConversation[]> {
-  return apiClient.get<DmConversation[]>(
-    `/dm/search?searchQuery=${encodeURIComponent(query)}`,
-    { isAuthRequired: true },
-  );
-}
 
 
 /** Permanently delete a conversation (hard-delete own msgs, remove from contacts). */

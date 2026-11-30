@@ -55,11 +55,6 @@ export function parseSpotifyLink(input: string | null | undefined): SpotifyLink 
   }
 }
 
-/** Plain iframe address, for when the controller script cannot load. */
-export function spotifyEmbedUrl(link: SpotifyLink): string {
-  return `https://open.spotify.com/embed/${link.kind}/${link.id}?utm_source=generator&theme=0`;
-}
-
 /** Spotify's oEmbed answers any origin (CORS *), so no proxy is needed. */
 export async function fetchSpotifyOembed(link: SpotifyLink): Promise<{ title: string; image: string | null } | null> {
   try {

@@ -80,23 +80,6 @@ export function resolveReplyPostThumbnail(
 }
 
 /**
- * The post author's handle for display. Never the wallet address: the
- * comments endpoint only carries the minter as an address, and until the full
- * post is fetched there is simply no handle to show.
- */
-export function resolveReplyPostCreator(post?: UserReplyPost | null): string | undefined {
-  if (!post) return undefined;
-  return (
-    cleanText(
-      post.minterUser?.username ||
-        post.minterUsername ||
-        post.minterUser?.displayName ||
-        post.minterDisplayName,
-    ) || undefined
-  );
-}
-
-/**
  * Title and body the way the feed card splits them: the API often copies the
  * first line of the body into `name`, so a name is a title only when it says
  * something the body does not.

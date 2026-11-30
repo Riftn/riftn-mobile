@@ -28,12 +28,6 @@ function shortAddress(address: string): string {
     : address;
 }
 
-/** Subscribe to the setup outcome. Returns unsubscribe. */
-export function onDmEncryptionStatus(cb: (status: DmEncryptionStatus) => void): () => void {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
 function report(status: DmEncryptionStatus): DmEncryptionStatus {
   listeners.forEach((l) => {
     try { l(status); } catch { /* a listener must not break setup */ }

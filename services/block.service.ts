@@ -81,14 +81,3 @@ export const getBlockList = async (page = 1, limit = 20): Promise<BlockListRespo
   return res;
 };
 
-/**
- * Get paginated list of users who have blocked you.
- */
-export const getBlockedBy = (page = 1, limit = 20): Promise<BlockListResponse> =>
-  apiClient.get<BlockListResponse>(`/block/blocked-by?page=${page}&limit=${limit}`);
-
-/**
- * Check bidirectional block status between you and another user.
- */
-export const getBlockStatus = (address: string): Promise<BlockStatus> =>
-  apiClient.get<BlockStatus>(`/block/status/${encodeURIComponent(address)}`);

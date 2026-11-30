@@ -69,38 +69,6 @@ export interface Model3dModel {
   tips?: string[];
 }
 
-/** Markup percentage (20% = 1.2x cost), matching image and video generation. */
-export const MODEL3D_GENERATION_MARKUP = 0.2;
-
-/**
- * Final USD cost with markup.
- *
- * Takes the texture quality rather than a boolean, because the providers bill
- * three different amounts for it and the modal must charge what it displays.
- */
-export const getModel3dCostUsd = (
-  model: Model3dModel,
-  quality: TextureQuality = 'standard',
-): number => {
-  const multiplier =
-    quality === 'none'
-      ? 1
-      : quality === 'HD'
-        ? (model.hdMultiplier ?? model.texturedMultiplier ?? 1)
-        : (model.texturedMultiplier ?? 1);
-  return model.baseCostUsd * multiplier * (1 + MODEL3D_GENERATION_MARKUP);
-};
-
-/** Cost in DHB at the live price. */
-export const getModel3dCostDhb = (
-  model: Model3dModel,
-  dhbPriceUsd: number,
-  quality: TextureQuality = 'standard',
-): number => {
-  if (dhbPriceUsd <= 0) return 0;
-  return getModel3dCostUsd(model, quality) / dhbPriceUsd;
-};
-
 export const MODEL3D_MODELS: Record<string, Model3dModel> = {
   'tripo-2.5': {
     id: 'tripo-2.5',
@@ -193,17 +161,9 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
   },
 };
 
-export const MODEL3D_MODEL_OPTIONS = Object.values(MODEL3D_MODELS);
 export type Model3dModelKey = keyof typeof MODEL3D_MODELS;
 
 /** Texture quality, exposed on the models that accept it. */
 export const TEXTURE_QUALITIES = ['none', 'standard', 'HD'] as const;
 export type TextureQuality = (typeof TEXTURE_QUALITIES)[number];
 
-/** Poly budgets, phrased by what they are for rather than by a raw number. */
-export const FACE_LIMIT_PRESETS: { value: number; label: string; detail: string }[] = [
-  { value: 10_000, get label() { return _translateCopy("copy.99a4c3f7f9da", { defaultValue: "Game-ready" }); }, detail: 'Light enough for realtime' },
-  { value: 30_000, get label() { return _translateCopy("copy.5386ea5db81c", { defaultValue: "Balanced" }); }, detail: 'Default — detail without bulk' },
-  { value: 100_000, get label() { return _translateCopy("copy.b6a3909630c4", { defaultValue: "High detail" }); }, detail: 'Close-up renders' },
-  { value: 300_000, get label() { return _translateCopy("copy.66c9ab177708", { defaultValue: "Maximum" }); }, detail: 'Largest file, slowest to load' },
-];

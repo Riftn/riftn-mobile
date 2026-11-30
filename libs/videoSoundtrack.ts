@@ -156,6 +156,3 @@ export function refreshVideoSoundtrack(player: VideoPlayer | null | undefined): 
   if (player) attached.get(player)?.sync();
 }
 
-export function hasVideoSoundtrack(player: VideoPlayer | null | undefined): boolean {
-  return !!player && attached.has(player);
-}

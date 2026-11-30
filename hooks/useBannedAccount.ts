@@ -27,8 +27,3 @@ export function useBannedAccount(): BannedAccountState {
   };
 }
 
-/** True when an API error was a refusal because the account is banned. */
-export function isAccountBannedError(error: unknown): boolean {
-  const e = error as { errorCode?: string; code?: string } | null | undefined;
-  return e?.errorCode === "ACCOUNT_BANNED" || e?.code === "ACCOUNT_BANNED";
-}

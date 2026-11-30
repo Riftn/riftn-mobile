@@ -9,8 +9,3 @@ export function designLayerChoices(project: Pick<ProjectSnapshot, "clips" | "tra
   });
 }
 
-export function nextOverlappingLayer(ids: readonly string[], selected: string | null): string | null {
-  if (!ids.length) return null;
-  const index = selected ? ids.indexOf(selected) : -1;
-  return ids[(index + 1) % ids.length];
-}

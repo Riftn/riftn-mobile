@@ -8,7 +8,7 @@
  * the way they already do for saved accounts.
  */
 import { useEffect, useState } from 'react';
-import { startTeamSession, type TeamPerm } from '../services/team.service';
+import { startTeamSession } from '../services/team.service';
 import {
   listProfiles,
   readLiveTeamSession,
@@ -68,8 +68,3 @@ export function useLiveTeamSession(watch?: unknown): LiveTeamSession | null {
   return session;
 }
 
-/** Whether the live team session may do something (always true outside one). */
-export function teamCan(session: LiveTeamSession | null, perm: TeamPerm): boolean {
-  if (!session) return true;
-  return session.perms?.[perm] === true;
-}

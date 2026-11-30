@@ -247,11 +247,6 @@ function entryFor(url: string, source?: VideoSource): Entry {
   return entry;
 }
 
-/** True when the stream's player is already alive — something was showing it. */
-export function hasSharedLivePlayer(url: string | null | undefined): boolean {
-  return !!url && entries.has(url);
-}
-
 /** Whether the feed or mini-player already got this live moving. */
 export function isSharedLivePlayerPlaying(url: string | null | undefined): boolean {
   const player = url ? entries.get(url)?.player : null;

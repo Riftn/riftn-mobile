@@ -13,8 +13,8 @@
     "File pickers, sliders, colours, booleans and internal diagnostic fixtures"
   ],
   "verificationLimit": "This is a source ownership inventory, not a claim that every field has been exercised on a physical device.",
-  "inputFileCount": 167,
-  "persistedFieldCount": 289,
+  "inputFileCount": 166,
+  "persistedFieldCount": 287,
   "inputs": [
     {
       "file": "components/DexAddPoolSheet.tsx",
@@ -1521,17 +1521,6 @@
           "line": 364,
           "value": "query",
           "label": "{t(\"emojiPicker.searchEmoji\")}"
-        }
-      ],
-      "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
-    },
-    {
-      "file": "components/Upload/ImageEditSheet.tsx",
-      "inputs": [
-        {
-          "line": 289,
-          "value": "pendingText.value",
-          "label": "{t(\"upload.typeText\")}"
         }
       ],
       "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
@@ -4748,22 +4737,6 @@
       "setter": "setQuery",
       "owner": "useSurfaceDraft",
       "declaration": "const [query, setQuery] = useSurfaceDraft(\"components/Upload/EmojiSheet.tsx:query\", \"\");"
-    },
-    {
-      "file": "components/Upload/ImageEditSheet.tsx",
-      "line": 90,
-      "field": "items",
-      "setter": "setItems",
-      "owner": "useDraftState",
-      "declaration": "const [items, setItems] = useDraftState<Annotation[]>(`annotation:${annotationScope}:items`, []);"
-    },
-    {
-      "file": "components/Upload/ImageEditSheet.tsx",
-      "line": 91,
-      "field": "pendingText",
-      "setter": "setPendingText",
-      "owner": "useDraftState",
-      "declaration": "const [pendingText, setPendingText] = useDraftState<{ at: Point; value: string } | null>(`annotation:${annotationScope}:text`, null);"
     },
     {
       "file": "components/Upload/LiveSettingsPanel.tsx",

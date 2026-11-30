@@ -386,11 +386,6 @@ function openHistory(peerAddress: string, envelope: string): string | null {
 
 
 
-/** True once a session key for this peer is derived (sync decrypt possible). */
-export function canEncryptTo(peerAddress: string): boolean {
-  return !!current && !!peerKeys.get(norm(peerAddress))?.key && sessionKeys.has(sessionId(norm(peerAddress), peerKeys.get(norm(peerAddress))!.key!));
-}
-
 /** Warm the session key for a peer so later sync decrypts succeed. */
 export async function prepareSession(peerAddress: string): Promise<boolean> {
   return !!(await getSessionKey(peerAddress));
@@ -453,12 +448,6 @@ export async function decryptFromPeer(peerAddress: string, envelope: string): Pr
     finally { if (refreshes.get(peer) === refresh) refreshes.delete(peer); }
   }
   return current === identity ? openHistory(peer, envelope) : null;
-}
-
-/** Sync variant for hot paths; only works once the session key is cached. */
-export function decryptFromPeerSync(peerAddress: string, envelope: string): string | null {
-  if (!isEncryptedContent(envelope)) return envelope;
-  return openHistory(peerAddress, envelope);
 }
 
 /**
