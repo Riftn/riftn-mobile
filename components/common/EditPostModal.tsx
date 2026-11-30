@@ -889,6 +889,7 @@ function Field({ label, count, children }: { label: string; count?: string; chil
       <View style={sheetStyles.field}>
         <View style={sheetStyles.fieldHead}>
           <Text className="text-theme-neutrals-400" style={sheetStyles.fieldLabel}>{label}</Text>
+          {/* exact-number: a field's character count against its limit */}
           {count ? <Text className="text-theme-neutrals-500" style={sheetStyles.count}>{count}</Text> : null}
         </View>
         {children}
