@@ -647,23 +647,83 @@ const P: Record<ExtraStyle, Painter> = {
     c.fillStyle = C.accent(0.9); c.beginPath(); circle(c, cx, cy, 3 + F.kick * 3); c.fill();
   },
   vinyl(c, w, h, F, C, S) {
-    const cx = w * 0.42, cy = h / 2, R = Math.min(h * 0.44, w * 0.34);
-    S.r = (S.r || 0) + dtOf(F) * 3.5;
-    c.fillStyle = C.ink(0.05, 0.35); c.beginPath(); circle(c, cx, cy, R); c.fill();
-    for (let g = 0; g < 22; g++) {
-      const r = R * (0.36 + (0.62 * g) / 22), v = bandAt(F, g / 22);
-      c.strokeStyle = C.ink(0.25 + 0.75 * v, 0.2 + 0.7 * v); c.lineWidth = 0.7 + v * 1.6; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+    // A real record, centred: black lacquer, fine grooves, a still light sheen
+    // while the disc turns under it, a spinning label, a tonearm riding the
+    // groove, and the music bursting out around the rim.
+    const cx = w / 2, cy = h / 2, R = Math.min(h * 0.37, w * 0.28);
+    const dt = dtOf(F);
+    S.r = (S.r || 0) + dt * 3.49; // 33⅓ rpm
+    S.k = Math.max(F.kick, (S.k || 0) - dt * 3);
+    const pump = 1 + S.k * 0.025, Rp = R * pump;
+    // Sound ring: spectrum bars bursting from the rim, colour walking round it.
+    const N = 96;
+    c.lineCap = 'round';
+    for (let i = 0; i < N; i++) {
+      const u = i / N, a = u * TAU - Math.PI / 2 + S.r * 0.15;
+      const v = bandAt(F, Math.abs(((u * 2 + 1) % 2) - 1) * 0.85);
+      const r0 = Rp * 1.05, r1 = r0 + R * (0.03 + v * 0.24);
+      c.strokeStyle = C.tint(0.55 + 0.45 * v, 0.35 + 0.65 * v, u * 300);
+      c.lineWidth = Math.max(1, R * 0.022);
+      c.beginPath(); c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); c.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); c.stroke();
     }
+    // Glow behind the disc on the kick.
+    const glow = c.createRadialGradient(cx, cy, Rp * 0.9, cx, cy, Rp * 1.35);
+    glow.addColorStop(0, C.accent(0.28 + 0.4 * S.k)); glow.addColorStop(1, C.accent(0));
+    c.fillStyle = glow; c.beginPath(); circle(c, cx, cy, Rp * 1.35); c.fill();
+    // Disc.
+    const disc = c.createRadialGradient(cx - Rp * 0.2, cy - Rp * 0.25, Rp * 0.1, cx, cy, Rp);
+    disc.addColorStop(0, 'rgba(34,34,38,1)'); disc.addColorStop(0.7, 'rgba(14,14,16,1)'); disc.addColorStop(1, 'rgba(6,6,7,1)');
+    c.fillStyle = disc; c.beginPath(); circle(c, cx, cy, Rp); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, Rp - 0.5, 0, TAU); c.stroke();
+    // Grooves: fine rings, brighter where the music is loud, a gap between tracks.
+    for (let g = 0; g < 46; g++) {
+      const t = g / 45, r = Rp * (0.37 + 0.6 * t);
+      if (Math.abs(t - 0.52) < 0.012 || Math.abs(t - 0.78) < 0.012) continue;
+      const v = bandAt(F, t * 0.9);
+      c.strokeStyle = `rgba(255,255,255,${(0.035 + 0.05 * hash(g) + 0.12 * v).toFixed(3)})`;
+      c.lineWidth = 0.6; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
+    }
+    // Sheen: two light wedges that stay put while the record turns, tinted by the slider.
+    for (const [a0, k] of [[-0.95, 1], [Math.PI - 0.95, 0.7]] as const) {
+      for (let j = 0; j < 6; j++) {
+        const spread = 0.1 + j * 0.06;
+        c.fillStyle = C.accent((0.05 - j * 0.007) * k * (1 + S.k));
+        c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, Rp * 0.98, a0 - spread, a0 + spread); c.closePath(); c.fill();
+      }
+    }
+    // Spinning bits so the turn reads: a few dust glints and the label.
     c.save(); c.translate(cx, cy); c.rotate(S.r);
-    c.fillStyle = C.ink(1, 0.1);
-    for (const a of [0, Math.PI]) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, a - 0.18, a + 0.18); c.closePath(); c.fill(); }
-    c.fillStyle = C.accent(0.95); c.beginPath(); circle(c, 0, 0, R * 0.3); c.fill();
-    knock(c, () => { circle(c, R * 0.18, 0, R * 0.04); circle(c, 0, 0, R * 0.035); });
+    for (let d = 0; d < 7; d++) {
+      const a = hash(d + 7) * TAU, r = Rp * (0.42 + 0.52 * hash(d + 19));
+      c.fillStyle = `rgba(255,255,255,${(0.15 + 0.25 * hash(d + 3)).toFixed(2)})`;
+      c.beginPath(); circle(c, Math.cos(a) * r, Math.sin(a) * r, 0.5 + hash(d) * 0.5); c.fill();
+    }
+    const L = Rp * 0.34;
+    const lab = c.createRadialGradient(-L * 0.3, -L * 0.3, L * 0.1, 0, 0, L);
+    lab.addColorStop(0, C.tint(0.95, 1, 20)); lab.addColorStop(1, C.tint(0.55, 1, -25));
+    c.fillStyle = lab; c.beginPath(); circle(c, 0, 0, L); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1;
+    c.beginPath(); c.arc(0, 0, L * 0.78, 0, TAU); c.stroke();
+    c.fillStyle = 'rgba(0,0,0,0.45)';
+    c.beginPath(); c.arc(0, 0, L * 0.92, -0.9, 0.9); c.arc(0, 0, L * 0.84, 0.9, -0.9, true); c.closePath(); c.fill();
+    for (let m = 0; m < 3; m++) { c.fillRect(-L * 0.55, L * (0.3 + m * 0.11), L * (0.5 + 0.3 * hash(m + 40)), L * 0.05); }
+    c.fillStyle = 'rgba(0,0,0,0.85)'; c.beginPath(); circle(c, 0, 0, L * 0.09); c.fill();
     c.restore();
-    const px = cx + R * 1.18, py = cy - R * 0.95, nx = cx + R * 0.66, ny = cy + R * 0.22 + F.bass * 2;
-    c.strokeStyle = C.ink(0.85, 0.95); c.lineWidth = 3; c.lineCap = 'round';
-    line(c, [[px, py], [px - R * 0.05, cy + R * 0.1], [nx, ny]]); c.stroke();
-    c.fillStyle = C.ink(0.85, 1); c.beginPath(); circle(c, px, py, 5); c.fill();
+    // Tonearm: base, pivot, counterweight, arm and headshell on the groove.
+    const px = cx + R * 1.38, py = cy - R * 0.72;
+    const sx = cx + Rp * 0.6, sy = cy + Rp * 0.42 + F.bass * 1.5;
+    const ang = Math.atan2(sy - py, sx - px), len = Math.hypot(sx - px, sy - py);
+    c.fillStyle = 'rgba(40,40,44,1)'; c.beginPath(); circle(c, px, py, R * 0.17); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 1; c.beginPath(); c.arc(px, py, R * 0.17, 0, TAU); c.stroke();
+    c.save(); c.translate(px, py); c.rotate(ang);
+    c.fillStyle = 'rgba(120,120,128,1)'; rr(c, -R * 0.32, -R * 0.06, R * 0.16, R * 0.12, R * 0.03);
+    const arm = c.createLinearGradient(0, -R * 0.03, 0, R * 0.03);
+    arm.addColorStop(0, 'rgba(250,250,252,1)'); arm.addColorStop(0.5, 'rgba(170,170,178,1)'); arm.addColorStop(1, 'rgba(90,90,96,1)');
+    c.fillStyle = arm; rr(c, -R * 0.16, -R * 0.022, len * 0.92 + R * 0.16, R * 0.044, R * 0.022);
+    c.fillStyle = 'rgba(220,220,226,1)'; rr(c, len * 0.88, -R * 0.06, R * 0.2, R * 0.12, R * 0.025);
+    c.fillStyle = C.accent(0.9); c.beginPath(); circle(c, len, 0, R * 0.022); c.fill();
+    c.restore();
+    c.fillStyle = 'rgba(200,200,206,1)'; c.beginPath(); circle(c, px, py, R * 0.07); c.fill();
   },
   /* 5 Spectrum */
   aurora(c, w, h, F, C, S) {
