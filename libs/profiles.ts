@@ -285,6 +285,10 @@ async function persistProfiles(profiles: StoredProfile[]): Promise<void> {
   const before = await readRaw();
   const registry: any[] = [];
   const keep = new Set<string>();
+  // Every saved profile's sealed fields are rewritten on each snapshot, and a
+  // switch snapshots twice: one keychain call at a time that was dozens of
+  // round trips in a row. They are independent keys, so they go out together.
+  const writes: Array<[string, string]> = [];
   for (const profile of profiles) {
     const session = profile.session;
     if (!session) {
@@ -293,25 +297,20 @@ async function persistProfiles(profiles: StoredProfile[]): Promise<void> {
     }
     const sealed: SealedSession = { sealed: Object.keys(session.tokens || {}) };
     for (const [field, value] of Object.entries(session.tokens || {})) {
-      const key = sealedKey(profile.id, field);
-      await SecureStore.setItemAsync(key, value);
-      keep.add(key);
+      writes.push([sealedKey(profile.id, field), value]);
     }
     if (session.supabase) {
       sealed.supabaseKey = session.supabase.storageKey;
-      await SecureStore.setItemAsync(sealedKey(profile.id, 'sb_access'), session.supabase.access_token);
-      await SecureStore.setItemAsync(sealedKey(profile.id, 'sb_refresh'), session.supabase.refresh_token);
-      keep.add(sealedKey(profile.id, 'sb_access'));
-      keep.add(sealedKey(profile.id, 'sb_refresh'));
+      writes.push([sealedKey(profile.id, 'sb_access'), session.supabase.access_token]);
+      writes.push([sealedKey(profile.id, 'sb_refresh'), session.supabase.refresh_token]);
     }
     registry.push({ ...profile, session: sealed });
   }
+  for (const [key] of writes) keep.add(key);
+  await Promise.all(writes.map(([key, value]) => SecureStore.setItemAsync(key, value)));
   await AsyncStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(registry));
-  for (const old of before) {
-    for (const key of await sealedFields(old)) {
-      if (!keep.has(key)) await SecureStore.deleteItemAsync(key).catch(() => undefined);
-    }
-  }
+  const stale = (await Promise.all(before.map((old) => sealedFields(old)))).flat().filter((key) => !keep.has(key));
+  await Promise.all(stale.map((key) => SecureStore.deleteItemAsync(key).catch(() => undefined)));
 }
 
 async function writeStore(profiles: StoredProfile[]): Promise<void> {
@@ -784,11 +783,9 @@ export async function restoreDisplacedProfileIfAny(): Promise<{
  * never be what an authed request reads off disk.
  */
 async function applyStash(session: StoredProfileSession | null): Promise<void> {
-  for (const key of SESSION_KEYS) {
-    try {
-      await SecureStore.deleteItemAsync(key);
-    } catch {}
-  }
+  // Keychain calls are slow one at a time and every key is independent, so
+  // they go out together; the next step still waits for all of them.
+  await Promise.all(SESSION_KEYS.map((key) => SecureStore.deleteItemAsync(key).catch(() => {})));
   // The token keys are written directly here, so the in-memory token is
   // dropped once the old ones are gone and again once the new ones are in.
   forgetAuthTokenCopy();
@@ -814,11 +811,9 @@ async function applyStash(session: StoredProfileSession | null): Promise<void> {
     queryClient.clear();
   } catch {}
   if (session) {
-    for (const [key, value] of Object.entries(session.tokens)) {
-      try {
-        await SecureStore.setItemAsync(key, value);
-      } catch {}
-    }
+    await Promise.all(
+      Object.entries(session.tokens).map(([key, value]) => SecureStore.setItemAsync(key, value).catch(() => {}))
+    );
     forgetAuthTokenCopy();
     if (session.supabase) {
       try {
