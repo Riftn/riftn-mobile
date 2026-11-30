@@ -8843,6 +8843,12 @@
     "loadFailed": "Evenimentele nu au putut fi încărcate"
   },
   "stats": {
+    "agents": {
+      "title": "Agenți MCP",
+      "total": "Total",
+      "totalHint": "realizat până acum",
+      "activeHint": "activ"
+    },
     "money": {
       "chartDaily": "Venit și cheltuieli pe zi",
       "chartMonthly": "Venit și cheltuieli pe zi, medie lunară",

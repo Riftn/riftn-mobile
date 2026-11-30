@@ -7232,6 +7232,12 @@
     "loadFailed": "No se pudieron cargar los eventos"
   },
   "stats": {
+    "agents": {
+      "title": "Agentes MCP",
+      "total": "Total",
+      "totalHint": "hecho hasta ahora",
+      "activeHint": "activo"
+    },
     "chart": {
       "daily": "Visitantes por día",
       "dailyHint": "visitantes únicos por día",
