@@ -60,6 +60,8 @@ export type AppStackParamList = {
     draft?: import('../hooks/useDrafts').Draft;
     quotedTokenId?: number | string;
     quotedPost?: Record<string, unknown>;
+    /** Open with Mint on, e.g. Fractions > Create > Fraction. */
+    mint?: boolean;
     /** Body text to open the composer with, e.g. a scheduled stage announcement. */
     initialText?: string;
     /** Pictures to open the composer with, e.g. an export from the editor. */

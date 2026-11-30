@@ -12678,6 +12678,11 @@
     "referenceComposeHint": "Bring characters, objects and settings from multiple images into one composition."
   },
   "fractions": {
+    "create": "Create",
+    "createFraction": "Fraction",
+    "createFractionHint": "Post it and split it into 1000 pieces",
+    "createNft": "NFT",
+    "createNftHint": "Make a one-of-a-kind or edition NFT",
     "freeBadge": "Free",
     "modeSell": "Sell for DHB",
     "modeFree": "Give away free",

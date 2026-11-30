@@ -14,7 +14,8 @@
  * market is view only there.
  */
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Pressable } from "react-native";
+import { View, StyleSheet, Pressable, Text } from "react-native";
+import GlassModal from "../components/ui/GlassModal";
 import { shareWithRef } from "../libs/shareRef";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -68,6 +69,20 @@ export default function FractionsScreen() {
     if (asked && TABS.some((x) => x.key === asked)) setTab(asked);
   }, [route.params?.tab]);
   const nftsOnly = TABS.length === 1;
+  // Create (top right): a fraction is a minted post, so it opens the composer
+  // with Mint on; an NFT opens the market's own create flow.
+  const [createOpen, setCreateOpen] = useState(false);
+  const [nftKey, setNftKey] = useState(0);
+  const startFraction = () => {
+    setCreateOpen(false);
+    navigation.navigate(ScreenNames.Upload, { mint: true });
+  };
+  const startNft = () => {
+    setCreateOpen(false);
+    navigation.setParams({ tab: "nfts", view: "create" });
+    setTab("nfts");
+    setNftKey((k) => k + 1);
+  };
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
   const [sending, setSending] = useState<SendTarget | null>(null);
@@ -104,11 +119,20 @@ export default function FractionsScreen() {
         }
         icon={nftsOnly ? "nfts" : "fractions"}
         rightContent={
+          <View style={styles.actions}>
+          {DIGITAL_PURCHASES_ENABLED ? (
+            <Pressable onPress={() => setCreateOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("fractions.create", { defaultValue: "Create" })}>
+              <View style={styles.islandBtn}>
+                <Icon name="Plus" size={18} color={theme.colors.accent} />
+              </View>
+            </Pressable>
+          ) : null}
           <Pressable onPress={share} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("fractions.share")}>
             <View style={styles.islandBtn}>
               <Icon name="Share2" size={18} color={theme.colors.accent} />
             </View>
           </Pressable>
+          </View>
         }
         tabs={
           /* Anything with a clock on it gets a count on the tab. */
@@ -129,7 +153,7 @@ export default function FractionsScreen() {
 
       <View style={styles.body}>
         {tab === "nfts" ? (
-          <NftMarketView embedded />
+          <NftMarketView key={nftKey} embedded />
         ) : tab === "drops" ? (
           <DropsTab signedIn={!!wallet} onOpenPost={openPost} />
         ) : tab === "browse" ? (
@@ -184,6 +208,25 @@ export default function FractionsScreen() {
       <SellFractionsSheet target={selling} onClose={() => setSelling(null)} />
       <SendFractionsSheet target={sending} onClose={() => setSending(null)} />
       <MakeOfferSheet target={offering} onClose={() => setOffering(null)} />
+      <GlassModal visible={createOpen} onClose={() => setCreateOpen(false)} presentation="bottom">
+        <Text style={styles.sheetTitle}>{t("fractions.create", { defaultValue: "Create" })}</Text>
+        <Pressable onPress={startFraction} accessibilityRole="button" style={styles.createRow}>
+          <Icon name="PieChart" size={20} color="#fff" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.createTitle}>{t("fractions.createFraction", { defaultValue: "Fraction" })}</Text>
+            <Text style={styles.createHint}>{t("fractions.createFractionHint", { defaultValue: "Post it and split it into 1000 pieces" })}</Text>
+          </View>
+          <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
+        </Pressable>
+        <Pressable onPress={startNft} accessibilityRole="button" style={styles.createRow}>
+          <Icon name="Gem" size={20} color="#fff" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.createTitle}>{t("fractions.createNft", { defaultValue: "NFT" })}</Text>
+            <Text style={styles.createHint}>{t("fractions.createNftHint", { defaultValue: "Make a one-of-a-kind or edition NFT" })}</Text>
+          </View>
+          <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
+        </Pressable>
+      </GlassModal>
     </View>
   );
 }
@@ -192,6 +235,11 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
   body: { flex: 1 },
   tabsWrap: { marginBottom: 8, flexGrow: 0 },
+  actions: { flexDirection: "row", alignItems: "center", gap: 8 },
+  createRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14 },
+  createTitle: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  createHint: { color: "rgba(255,255,255,0.55)", fontSize: 12, marginTop: 2 },
+  sheetTitle: { color: "#fff", fontSize: 17, fontWeight: "700", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   islandBtn: {
     width: 36,
     height: 36,
