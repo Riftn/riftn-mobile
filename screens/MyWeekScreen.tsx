@@ -42,6 +42,13 @@ function weekday(date: string): string {
   }
 }
 
+/** Written out, not built from a template, so the language packs carry them. */
+function metricLabel(t: (key: string, opts: { defaultValue: string }) => string, metric: Metric): string {
+  if (metric === "likes") return t("myWeek.likes", { defaultValue: "Likes" });
+  if (metric === "tips") return t("myWeek.tips", { defaultValue: "Tips" });
+  return t("myWeek.views", { defaultValue: "Views" });
+}
+
 function deviceTimeZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -96,7 +103,7 @@ function Chart({ days, metric }: { days: WeekDay[]; metric: Metric }) {
   const { t } = useTranslation();
   const c = useKitColors();
   const max = Math.max(1, ...days.map((d) => d[metric]));
-  const label = t(`myWeek.${metric}`, { defaultValue: metric });
+  const label = metricLabel(t, metric);
   return (
     <View style={styles.chart}>
       {days.map((d, i) => {
@@ -186,7 +193,7 @@ export default function MyWeekScreen() {
           <PageTabs
             value={metric}
             onChange={setMetric}
-            tabs={METRICS.map((m) => ({ id: m, label: t(`myWeek.${m}`, { defaultValue: m }) }))}
+            tabs={METRICS.map((m) => ({ id: m, label: metricLabel(t, m) }))}
             style={{ paddingHorizontal: 0, marginBottom: 12 }}
           />
           <Chart days={data.days} metric={metric} />
