@@ -7,6 +7,7 @@ import android.os.Looper
 import android.util.Log
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
 import androidx.media3.transformer.Composition
@@ -24,7 +25,7 @@ import java.io.File
  * file in about a second instead of re-encoding it, and the upload is a
  * fraction of the size.
  */
-@UnstableApi
+@OptIn(UnstableApi::class)
 object VideoShrink {
   private const val TAG = "RiftnVideoShrink"
 
