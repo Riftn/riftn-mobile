@@ -7952,6 +7952,7 @@
     "photoHoldHint": "Ingedrukt houden voor meer opties",
     "photoN": "Foto {{n}} van {{total}}",
     "studio": {
+      "penSize": "Pengrootte",
       "crop": "Bijsnijden",
       "looks": "Stijlen",
       "adjust": "Aanpassen",

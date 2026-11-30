@@ -899,12 +899,21 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     pendingSeekRef.current = resting > 0 ? resting : null;
   }, [isPoppedOut]);
 
+  // Starting a song from a feed card brings up the corner player at once, and
+  // it stays (paused or playing) until its X, so the controls are never lost
+  // on scroll. The post page keeps its own pinned mini player instead.
+  const popOutRef = useRef<() => void>(() => {});
   const handlePlayPause = useCallback(async () => {
     if (isPoppedOutRef.current) {
       toggleAudioPost();
       return;
     }
     if (!ownsPlayerRef.current()) return;
+    if (!isPlaying && !postPage && !isFullscreen) {
+      stopActivePreview();
+      popOutRef.current();
+      return;
+    }
     try {
       if (isPlaying && playerRef.current) {
         playerRef.current.pause();
@@ -982,7 +991,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
       setIsLoading(false);
       releaseAudioFocus(focusStopRef.current);
     }
-  }, [isPlaying, audioUrl, startPositionTracking, stopPositionTracking, applyPendingSeek, attachStatusListener, detachStatusListener, recordListenOnce, lockScreenId, lockScreenTrack]);
+  }, [isPlaying, postPage, isFullscreen, audioUrl, startPositionTracking, stopPositionTracking, applyPendingSeek, attachStatusListener, detachStatusListener, recordListenOnce, lockScreenId, lockScreenTrack]);
 
   // The post page's mini player mirrors this one and can toggle it.
   const playPauseRef = useRef(handlePlayPause);
@@ -1077,6 +1086,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     });
     recordListenOnce();
   }, [isPoppedOut, shared.isPlaying, seed, adoptPlayer, stopPositionTracking, detachStatusListener, lockScreenId, audioUrl, resolvedTitle, resolvedArtist, artworkUrl, recordListenOnce]);
+  popOutRef.current = handlePopOut;
 
   /* ─── Seeking ─────────────────────────────────────────────── */
 

@@ -8657,6 +8657,7 @@
     "photoHoldHint": "Daha fazla seçenek için basılı tut",
     "photoN": "Fotoğraf {{n}} / {{total}}",
     "studio": {
+      "penSize": "Kalem kalınlığı",
       "crop": "Kırp",
       "looks": "Görünümler",
       "adjust": "Ayarla",

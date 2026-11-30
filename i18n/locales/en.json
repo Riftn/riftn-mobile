@@ -7592,6 +7592,7 @@
       "all": "All"
     },
     "studio": {
+      "penSize": "Pen size",
       "crop": "Crop",
       "looks": "Looks",
       "adjust": "Adjust",
