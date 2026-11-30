@@ -770,7 +770,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
   // Rehydrate React state from the session keys currently on disk. Mobile has
   // no page reload to lean on (dehubweb reloads after a switch), so the same
   // "boot already knows how to hydrate a key set" idea runs in place.
-  const rehydrateFromStorage = useCallback(async () => {
+  const rehydrateFromStorage = useCallback(async (options?: { deferProvider?: boolean }) => {
     const restoredUser = await getAuthUser<User>();
     setUser(restoredUser);
     setIsSignedIn(!!restoredUser);
@@ -782,10 +782,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
     resetProviderState();
     clearEoaSigningProvider();
     clearSigningProvider();
-    try {
-      await forceReinitProvider();
-    } catch {}
     clearPersistedNavigationState();
+    // A profile switch shows the new account first and rebuilds the wallet
+    // provider behind it: nothing on screen needs it until the next signature,
+    // and waiting on it held the whole switch (and its toast) back.
+    const reinit = forceReinitProvider().catch(() => {});
+    if (!options?.deferProvider) await reinit;
   }, [resetProviderState, forceReinitProvider]);
 
   /**
@@ -872,8 +874,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
           await tokenRefreshManager.ensureFreshToken();
         } catch {}
         if (!(await getAuthToken())) throw new Error('Saved session was refused');
-        await rehydrateFromStorage();
-        await completeProfileSwitch(id);
+        await rehydrateFromStorage({ deferProvider: true });
+        // The new account is on screen: confirm it now. The bookkeeping below
+        // is local storage only and nothing the person is waiting on.
+        const name = switchedName(await getAuthUser<User>());
+        if (!prevId) setShowSignInModal(false);
+        if (afterLogOut) {
+          toastSuccess(
+            name
+              ? _copy("settings.loggedOutNowUsing", { defaultValue: "Logged out. Now using {{name}}", name })
+              : _copy("copy.d6dad8f19561", { defaultValue: "Switched account" })
+          );
+        } else {
+          toastSuccess(
+            name
+              ? _copy("copy.af717b4ca2b5", { defaultValue: "Switched to {{value1}}", value1: name })
+              : _copy("copy.d6dad8f19561", { defaultValue: "Switched account" })
+          );
+        }
+        try {
+          await completeProfileSwitch(id);
+        } catch (e) {
+          log.warn('switchToProfile:complete:failed', e as any);
+        }
         // Boot only trusts the cached profile when the verified marker names it.
         // The marker still described the account switched away from, so the next
         // launch fell back to the Supabase session and could land on that one.
@@ -895,17 +918,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
               .catch(() => {});
           }
         } catch {}
-        if (!prevId) setShowSignInModal(false);
-        if (afterLogOut) {
-          const name = switchedName(await getAuthUser<User>());
-          toastSuccess(
-            name
-              ? _copy("settings.loggedOutNowUsing", { defaultValue: "Logged out. Now using {{name}}", name })
-              : _copy("copy.d6dad8f19561", { defaultValue: "Switched account" })
-          );
-        } else {
-          toastSuccess(_copy("copy.d6dad8f19561", { defaultValue: "Switched account" }));
-        }
         return true;
       } catch (e) {
         log.warn('switchToProfile:failed', e as any);
