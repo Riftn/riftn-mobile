@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "Not saved",
+    "retry": "Retry",
+    "done": "Done"
+  },
   "madeFilters": {
     "make": "Make a filter",
     "remove": "Take the filter off",

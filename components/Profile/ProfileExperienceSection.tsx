@@ -4,15 +4,18 @@
  * account. Shown as a strip of logos under your bio. Same as web's
  * settings/ProfileExperienceSetting.
  *
- * Saves on its own each time a job is saved or removed.
+ * Saves on its own as you go (5 s after typing, at once for a logo, date,
+ * switch or tag) and each time a job is removed.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
 import PrimaryButton from "../ui/PrimaryButton";
+import AutoSaveStatus from "../ui/AutoSaveStatus";
+import { useAutoSave, AUTO_SAVE_TYPING_MS } from "../../hooks/useAutoSave";
 import Avatar from "../common/Avatar";
 import { ExperienceLogo, ExperienceRowBody } from "./ProfileExperience";
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -74,17 +77,17 @@ export default function ProfileExperienceSection() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storedKey]);
 
-  const persist = async (next: ExperienceEntry[], done: string) => {
+  const persist = async (next: ExperienceEntry[], done?: string): Promise<ExperienceEntry[] | null> => {
     setSaving(true);
     try {
       const saved = await saveExperience(next);
       setList(saved);
       await patchUser({ experience: saved } as any);
-      toastSuccess(done);
-      return true;
+      if (done) toastSuccess(done);
+      return saved;
     } catch (error) {
       toastError((error as Error)?.message || t("experience.failed", { defaultValue: "That didn't save. Try again." }));
-      return false;
+      return null;
     } finally {
       setSaving(false);
     }
@@ -127,9 +130,14 @@ export default function ProfileExperienceSection() {
                 }
           }
           onSave={async (entry) => {
+            // Saved as you go: a new job becomes a saved one after its first
+            // save, so later changes edit it instead of adding it again.
             const next = editing.index == null ? [...list, entry] : list.map((e, i) => (i === editing.index ? entry : e));
-            const ok = await persist(sortExperience(next), t("experience.saved", { defaultValue: "Experience saved" }));
-            if (ok) setEditing(null);
+            const saved = await persist(sortExperience(next));
+            if (!saved) return false;
+            const at = saved.findIndex((e) => e.company === entry.company && e.title === entry.title && e.start === entry.start);
+            setEditing((cur) => (cur ? { index: at >= 0 ? at : cur.index } : cur));
+            return true;
           }}
         />
       )}
@@ -196,7 +204,8 @@ export function ExperienceFormSheet({
   initial: ExperienceEntry | null;
   saving: boolean;
   onClose: () => void;
-  onSave: (entry: ExperienceEntry) => Promise<void> | void;
+  /** Resolves false when the save failed. */
+  onSave: (entry: ExperienceEntry) => Promise<boolean | void> | boolean | void;
   onRemove?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -217,45 +226,81 @@ export function ExperienceFormSheet({
     }
   };
 
-  const submit = async () => {
-    const company = draft.company.trim();
-    const title = draft.title.trim();
-    if (!company) return toastError(t("experience.needCompany", { defaultValue: "Add the company name" }));
-    if (!title) return toastError(t("experience.needTitle", { defaultValue: "Add your title" }));
-    if (!draft.start) return toastError(t("experience.needStart", { defaultValue: "Pick when you started" }));
-    const end = draft.current ? null : draft.end;
-    if (!draft.current && !end) return toastError(t("experience.needEnd", { defaultValue: 'Pick when you finished, or switch on "I work here now"' }));
-    if (end && end < draft.start) return toastError(t("experience.endBeforeStart", { defaultValue: "The end date is before the start date" }));
-    let logo = draft.logo;
-    if (draft.logoUri) {
+  // What is missing before this job can save, or null when it is complete.
+  const problem = (d: Draft): string | null => {
+    if (!d.company.trim()) return t("experience.needCompany", { defaultValue: "Add the company name" });
+    if (!d.title.trim()) return t("experience.needTitle", { defaultValue: "Add your title" });
+    if (!d.start) return t("experience.needStart", { defaultValue: "Pick when you started" });
+    if (!d.current && !d.end) return t("experience.needEnd", { defaultValue: 'Pick when you finished, or switch on "I work here now"' });
+    if (!d.current && d.end && d.end < d.start) return t("experience.endBeforeStart", { defaultValue: "The end date is before the start date" });
+    return null;
+  };
+  const logoKey = (d: Draft) => (d.logoUri ? `file:${d.logoUri}` : d.logo);
+  const keyOfDraft = (d: Draft) =>
+    JSON.stringify([d.company.trim(), d.title.trim(), d.start, d.current, d.current ? null : d.end, logoKey(d), d.tag?.username || d.tag?.address || null]);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const [savedKey, setSavedKey] = useState(() => keyOfDraft(draftOf(initial)));
+  const draftKey = keyOfDraft(draft);
+  const changed = draftKey !== savedKey;
+  const missing = changed ? problem(draft) : null;
+
+  const submit = async (): Promise<boolean> => {
+    const d = draftRef.current;
+    if (problem(d)) return false;
+    let logo = d.logo;
+    if (d.logoUri) {
       setUploading(true);
       try {
-        logo = await uploadExperienceLogo(draft.logoUri);
+        logo = await uploadExperienceLogo(d.logoUri);
+        // Uploaded once: later saves reuse the address.
+        setDraft((cur) => (cur.logoUri === d.logoUri ? { ...cur, logo, logoUri: null } : cur));
       } catch (error) {
         toastError((error as Error)?.message || t("experience.logoFailed", { defaultValue: "That logo didn't upload. Try another picture." }));
-        return;
+        return false;
       } finally {
         setUploading(false);
       }
     }
-    await onSave({
-      company,
-      title,
-      start: draft.start,
-      end,
+    const ok = await onSave({
+      company: d.company.trim(),
+      title: d.title.trim(),
+      start: d.start!,
+      end: d.current ? null : d.end,
       logo,
-      account: draft.tag?.username || draft.tag?.address || null,
-      accountUsername: draft.tag?.username ?? null,
+      account: d.tag?.username || d.tag?.address || null,
+      accountUsername: d.tag?.username ?? null,
     });
+    if (ok === false) return false;
+    setSavedKey(keyOfDraft({ ...d, logo, logoUri: null }));
+    return true;
+  };
+
+  // Typing saves 5 s after the last key; a logo, date, switch or tag at once.
+  const pickKey = JSON.stringify([draft.start, draft.current, draft.end, logoKey(draft), draft.tag?.address ?? null]);
+  const lastPickRef = useRef(pickKey);
+  const pickChanged = lastPickRef.current !== pickKey;
+  useEffect(() => { lastPickRef.current = pickKey; });
+  const autoSave = useAutoSave({
+    pendingKey: changed && !missing ? draftKey : null,
+    delay: pickChanged ? 0 : AUTO_SAVE_TYPING_MS,
+    save: submit,
+  });
+
+  const close = () => {
+    // Anything still waiting goes now. A job that can't save yet says why.
+    if (changed && missing) toastError(missing);
+    else autoSave.flush();
+    onClose();
   };
 
   const busy = saving || uploading;
   const logoShown = draft.logoUri ?? draft.logo;
 
   return (
-    <GlassModal visible onClose={onClose} presentation="bottom" scrollable>
-      <View className="px-5 pt-5 pb-3">
-        <Text className="text-white text-base font-semibold">
+    <GlassModal visible onClose={close} presentation="bottom" scrollable>
+      <View className="px-5 pt-5 pb-3 flex-row items-center justify-between" style={{ gap: 12 }}>
+        <Text className="flex-1 text-white text-base font-semibold">
           {picking === "start"
             ? t("experience.start", { defaultValue: "Started" })
             : picking === "end"
@@ -264,6 +309,7 @@ export function ExperienceFormSheet({
                 ? t("experience.edit", { defaultValue: "Edit experience" })
                 : t("experience.add", { defaultValue: "Add experience" })}
         </Text>
+        <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} style={{ height: 24 }} />
       </View>
       {picking ? (
         <MonthPicker
@@ -330,6 +376,10 @@ export function ExperienceFormSheet({
 
         <AccountTagField tag={draft.tag} onChange={(tag) => set({ tag })} />
 
+        {/* One line, always there, so the buttons never move under a thumb. */}
+        <Text accessibilityLiveRegion="polite" style={{ minHeight: 18, fontSize: 12, color: missing ? MUTED : "transparent" }}>
+          {missing ?? " "}
+        </Text>
         <View className="flex-row" style={{ gap: 8 }}>
           {onRemove ? (
             <TouchableOpacity activeOpacity={0.8} disabled={busy} onPress={onRemove} accessibilityRole="button" style={{ flex: 1 }}>
@@ -339,10 +389,9 @@ export function ExperienceFormSheet({
             </TouchableOpacity>
           ) : null}
           <PrimaryButton
-            title={t("experience.save", { defaultValue: "Save" })}
-            onPress={() => void submit()}
-            loading={busy}
-            disabled={busy}
+            title={t("autoSave.done", { defaultValue: "Done" })}
+            onPress={close}
+            loading={uploading}
             style={{ flex: 1 }}
           />
         </View>
