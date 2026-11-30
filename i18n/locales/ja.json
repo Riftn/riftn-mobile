@@ -8791,6 +8791,12 @@
     "loadFailed": "イベントを読み込めませんでした"
   },
   "stats": {
+    "agents": {
+      "title": "MCPエージェント",
+      "total": "合計",
+      "totalHint": "これまでに作ったもの",
+      "activeHint": "有効"
+    },
     "chart": {
       "daily": "1 日あたりの訪問者",
       "dailyHint": "1 日あたりのユニーク訪問者",

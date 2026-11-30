@@ -8836,6 +8836,12 @@
     "loadFailed": "උත්සව පූරණය කළ නොහැකි විය"
   },
   "stats": {
+    "agents": {
+      "title": "MCP නියෝජිතයන්",
+      "total": "මුළු",
+      "totalHint": "මේ දක්වා කර ඇත",
+      "activeHint": "සක්‍රිය"
+    },
     "money": {
       "chartDaily": "දෛනික ආදායම සහ වියදම",
       "chartMonthly": "දෛනික ආදායම සහ වියදම, මාසික සාමාන්‍යය",

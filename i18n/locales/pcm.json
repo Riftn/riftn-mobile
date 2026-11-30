@@ -8801,6 +8801,12 @@
     "loadFailed": "We no fit load di events"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agents",
+      "total": "Total",
+      "totalHint": "don do am so far",
+      "activeHint": "active"
+    },
     "money": {
       "inEmpty": "No money never enter for dis period",
       "estimatedOperations": "Estimated operations",

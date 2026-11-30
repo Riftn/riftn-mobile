@@ -8823,6 +8823,12 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 代理人",
+      "total": "总计",
+      "totalHint": "到现在为止做出来个",
+      "activeHint": "活络"
+    },
     "money": {
       "reinvestment": "营销和开发工资",
       "reinvestmentGroup": "再投资",

@@ -8823,6 +8823,12 @@
     "loadFailed": "پائالىيەتلەرنى يۈكلىگىلى بولمىدى"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ۋاكالەتچىلىرى",
+      "total": "جەمئىي",
+      "totalHint": "ھازىرغىچە ياسالغان",
+      "activeHint": "ئاكتىپ"
+    },
     "money": {
       "profit": "ساپ پايدا",
       "tooltipPerDay": "كۈنىگە {{revenue}} / {{costs}}",
