@@ -77,8 +77,15 @@ export function spendName(player: SpendPlayer | null | undefined) {
   return player.displayName || (player.username ? '@' + player.username : player.address.slice(0, 8));
 }
 
+// One formatter for the whole board: toLocaleString builds a new one on every
+// call, and the board prints every seat and space again on each one-second tick.
+let usdFormat: Intl.NumberFormat | null | undefined;
+
 export function spendMoney(amount: number) {
-  return '$' + amount.toLocaleString('en-US');
+  if (usdFormat === undefined) {
+    try { usdFormat = new Intl.NumberFormat('en-US'); } catch { usdFormat = null; }
+  }
+  return '$' + (usdFormat ? usdFormat.format(amount) : amount.toLocaleString('en-US'));
 }
 
 export function spendPoll(game: SpendGame | undefined) {

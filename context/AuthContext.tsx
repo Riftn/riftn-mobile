@@ -323,6 +323,10 @@ function switchedName(user: User | null): string | null {
   return user.displayName || null;
 }
 
+// One shared no-op: an inline arrow would be a new identity every render and
+// rebuild signInWithWallet (it is in that callback's deps).
+const NOOP_SET_CHAIN_ID = (_id: number | undefined): void => {};
+
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInternet }) => {
   const { t: _copy } = _useCopy();
   const log = useMemo(() => createLogger("AuthContext"), []);
@@ -430,6 +434,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
   // console.log({user, provider})
   useEffect(() => { return () => { isMountedRef.current = false; }; }, []);
 
+  // Stable on purpose: the provider hook lists this in its callback deps, so a
+  // fresh arrow per render rebuilt ensureProvider and every action built on it,
+  // which re-rendered all useAuthActions() readers on each provider render.
+  const getActiveAddress = useCallback(
+    () => userRef.current?.walletAddress || userRef.current?.address,
+    [],
+  );
+
   // Provider lifecycle (init, listeners, health, validation, re-init)
   const {
     provider,
@@ -443,10 +455,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
     forceReinitProvider,
   } = useProviderLifecycle({
     log,
-    getActiveAddress: () => userRef.current?.walletAddress || userRef.current?.address,
+    getActiveAddress,
   });
   useEffect(() => { chainIdRef.current = chainId; }, [chainId]);
   useEffect(() => { providerStatusRef.current = providerStatus; }, [providerStatus]);
+  // Changes only with the chain, so fetchAndStoreBalances (and the sign-in
+  // callbacks built on it) keep their identity between renders.
+  const getChainId = useCallback(() => chainId, [chainId]);
 
   // Balances (lazy-load ethers) and safe user updates
   const { fetchAndStoreBalances } = useBalances({
@@ -457,7 +472,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
     // Passed by reference, not wrapped: a fresh arrow here is a new identity on
     // every render, which invalidates patchUser and every callback built on it.
     setAuthUser,
-    getChainId: () => chainId,
+    getChainId,
   });
 
   // Load persisted auth method once and when user changes
@@ -533,7 +548,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
     // every render, which invalidates patchUser and every callback built on it.
     setAuthUser,
     setBalancesLoading,
-    setChainId: (id) => {}, // chainId is controlled by provider lifecycle; keep no-op here
+    setChainId: NOOP_SET_CHAIN_ID, // chainId is controlled by provider lifecycle; keep no-op here
     setShowSignInModal: showSignInFromSession,
     getSigningProvider,
     ensureProvider,

@@ -96,14 +96,18 @@ function persist(): void {
     const snapshot = store;
     const kept: DraftStore = {};
     let chars = 0;
+    // Counted here: this runs on every keystroke, and listing the keys again
+    // on each pass made it quadratic in the number of drafts.
+    let count = 0;
     for (const key of Object.keys(snapshot).sort((a, b) => snapshot[b].u - snapshot[a].u)) {
-      if (Object.keys(kept).length >= MAX_ENTRIES) break;
+      if (count >= MAX_ENTRIES) break;
       if (chars && chars + snapshot[key].t.length > MAX_CHARS) continue;
       kept[key] = snapshot[key];
       chars += snapshot[key].t.length;
+      count += 1;
     }
     store = kept;
-    if (Object.keys(store).length === 0) {
+    if (count === 0) {
       storage.delete(STORAGE_KEY);
       return;
     }

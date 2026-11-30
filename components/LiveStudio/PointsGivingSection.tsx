@@ -23,7 +23,9 @@ import {
   type PointsGiving,
 } from "../../services/live-rewards.service";
 
-export function PointsGivingSection() {
+// Memoised: it takes no props, so typing in the rewards list around it does
+// not need to rebuild the gift log.
+export const PointsGivingSection = React.memo(function PointsGivingSection() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const saved = useQuery({ queryKey: ["my-points-giving"], queryFn: getMyGiving, staleTime: 60_000 });
@@ -120,4 +122,4 @@ export function PointsGivingSection() {
       ) : null}
     </View>
   );
-}
+});

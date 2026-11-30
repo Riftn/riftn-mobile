@@ -42,7 +42,9 @@ function host(server: string): string {
   return m ? m[1] : server;
 }
 
-export function DestinationsSection({ enabled }: { enabled: boolean }) {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const DestinationsSection = React.memo(function DestinationsSection({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
@@ -122,7 +124,7 @@ export function DestinationsSection({ enabled }: { enabled: boolean }) {
       )}
     </View>
   );
-}
+});
 
 function AddDestination({ onCancel, onAdded }: { onCancel: () => void; onAdded: (row: StreamDestination) => void }) {
   const { t } = useTranslation();

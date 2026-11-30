@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
-import { useWebSocket } from "../context/WebSocketContext";
+import { useWebSocketApi } from "../context/WebSocketContext";
 import { useLiveAudience } from "./useLiveAudience";
 import { useStreamOverlay } from "./useStreamOverlay";
 import { getMyOverlay, saveMyOverlay, type CreatorOverlay } from "../services/live.service";
@@ -118,7 +118,7 @@ interface Options {
 export function usePhoneStudio({ streamId, enabled, startedAt, micMuted, setMicMuted, chatActivities }: Options) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const { on } = useWebSocket();
+  const { on } = useWebSocketApi();
   const supported = useMemo(() => phoneStudioSupported() && painter != null, []);
   const backgroundSupported = useMemo(() => backgroundRemovalSupported(), []);
   const saved = useMemo(loadSaved, []);

@@ -185,9 +185,14 @@ export function formatElapsed(ms: number): string {
   return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
 
+// The overlay is redrawn four times a second while live. toLocaleString()
+// builds a new number formatter on every call; this one gives the same text.
+let numberFormat: Intl.NumberFormat | undefined;
+
 function formatNumber(n: number): string {
   try {
-    return Math.floor(n).toLocaleString();
+    numberFormat ??= new Intl.NumberFormat();
+    return numberFormat.format(Math.floor(n));
   } catch {
     return String(Math.floor(n));
   }

@@ -449,7 +449,10 @@ async function edgeFetch<T>(
   extraHeaders?: Record<string, string>,
 ): Promise<T> {
   const url = `${EDGE_BASE}/${functionName}`;
-  const payloadSize = JSON.stringify(body).length;
+  // Serialised once: an image job carries megabytes of base64, and doing it a
+  // second time just to log the size blocked the tap for as long again.
+  const payload = JSON.stringify(body);
+  const payloadSize = payload.length;
   const msgCount = Array.isArray(body.messages) ? body.messages.length : 0;
   const hasPostCtx = !!body.postContext;
   log.debug(`POST ${functionName} | msgs=${msgCount} postCtx=${hasPostCtx} payload=${payloadSize}B`);
@@ -460,7 +463,7 @@ async function edgeFetch<T>(
     method: 'POST',
     // Tells the server this is the store app, so web-only models (Venice) are refused.
     headers: { 'Content-Type': 'application/json', 'x-dehub-client': 'app', ...(extraHeaders || {}) },
-    body: JSON.stringify(body),
+    body: payload,
   });
 
   const tNetwork = Date.now() - t0;

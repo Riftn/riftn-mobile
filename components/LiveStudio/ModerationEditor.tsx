@@ -44,7 +44,9 @@ function Row({ label, hint, value, onChange }: { label: string; hint?: string; v
   );
 }
 
-export function ModerationEditor() {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const ModerationEditor = React.memo(function ModerationEditor() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -129,12 +131,6 @@ export function ModerationEditor() {
   if (isError || !data || !settings) {
     return <Text className="text-theme-neutrals-400 text-sm">{t("liveStudio.moderation.loadFailed")}</Text>;
   }
-
-  const people = new Map([...data.moderators, ...data.banned].map((p) => [p.address, p]));
-  const who = (address: string) => {
-    const p = people.get(address);
-    return p ? nameOf(p) : `${address.slice(0, 6)}…${address.slice(-4)}`;
-  };
 
   return (
     <View className="gap-4">
@@ -241,27 +237,41 @@ export function ModerationEditor() {
         </View>
       )}
 
-      <View className="gap-1">
-        <Label>{t("liveStudio.moderation.log")}</Label>
-        {data.log.length === 0 ? (
-          <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.moderation.noLog")}</Text>
-        ) : (
-          data.log.slice(0, 30).map((entry, i) => (
-            <Text key={i} className="text-theme-neutrals-300 text-xs">
-              <Text className="text-theme-neutrals-500">{new Date(entry.at).toLocaleString()} </Text>
-              {t(`liveStudio.moderation.actions.${entry.action}`, {
-                target: who(entry.target),
-                actor: who(entry.actor),
-                count: entry.seconds ?? 0,
-                word: entry.word ?? "",
-              })}
-            </Text>
-          ))
-        )}
-      </View>
+      <ModerationLog data={data} />
     </View>
   );
-}
+});
+
+// Its own memoised piece: the editor re-renders on every key typed into the
+// fields above, and each log line formats a date, which is slow on Hermes.
+const ModerationLog = React.memo(function ModerationLog({ data }: { data: MyStreamModeration }) {
+  const { t } = useTranslation();
+  const people = new Map([...data.moderators, ...data.banned].map((p) => [p.address, p]));
+  const who = (address: string) => {
+    const p = people.get(address);
+    return p ? nameOf(p) : `${address.slice(0, 6)}…${address.slice(-4)}`;
+  };
+  return (
+    <View className="gap-1">
+      <Label>{t("liveStudio.moderation.log")}</Label>
+      {data.log.length === 0 ? (
+        <Text className="text-theme-neutrals-500 text-sm">{t("liveStudio.moderation.noLog")}</Text>
+      ) : (
+        data.log.slice(0, 30).map((entry, i) => (
+          <Text key={i} className="text-theme-neutrals-300 text-xs">
+            <Text className="text-theme-neutrals-500">{new Date(entry.at).toLocaleString()} </Text>
+            {t(`liveStudio.moderation.actions.${entry.action}`, {
+              target: who(entry.target),
+              actor: who(entry.actor),
+              count: entry.seconds ?? 0,
+              word: entry.word ?? "",
+            })}
+          </Text>
+        ))
+      )}
+    </View>
+  );
+});
 
 function People({
   people,
@@ -286,7 +296,9 @@ function People({
           <Text className="flex-1 text-white text-sm" numberOfLines={1}>
             {nameOf(p)}
           </Text>
-          <TouchableOpacity disabled={disabled} accessibilityRole="button" onPress={() => onAction(p.address)} accessibilityLabel={actionLabel} className="p-1">
+          <TouchableOpacity disabled={disabled} accessibilityRole="button" onPress={() => onAction(p.address)} accessibilityLabel={actionLabel} className="p-1"
+            // Small control in a tight list: slop up to the next row, no further.
+            hitSlop={{ top: 6, bottom: 6, left: 10, right: 10 }}>
             {showActionLabel ? <Text className="text-theme-neutrals-400 text-xs font-medium">{actionLabel}</Text> : <Icon name="Trash2" size={16} color="#a1a1aa" />}
           </TouchableOpacity>
         </View>

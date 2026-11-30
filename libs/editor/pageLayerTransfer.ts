@@ -23,8 +23,14 @@ export function transferDesignSelection(project: ProjectSnapshot, ids: readonly 
     if (!result || result.skipped) throw new Error("The selected layers do not fit on the destination page");
     next = result.project; count += result.ids.length;
   }
-  let bytes = 0;
-  for (const char of JSON.stringify(next)) { const point = char.codePointAt(0)!; bytes += point < 128 ? 1 : point < 2048 ? 2 : point < 65536 ? 3 : 4; }
+  // UTF-8 length by char code: walking a large string by code point is slow on Hermes.
+  const json = JSON.stringify(next); let bytes = 0;
+  for (let i = 0; i < json.length; i++) {
+    const code = json.charCodeAt(i);
+    if (code < 128) bytes += 1; else if (code < 2048) bytes += 2;
+    else if (code >= 0xd800 && code < 0xdc00 && (json.charCodeAt(i + 1) & 0xfc00) === 0xdc00) { bytes += 4; i++; }
+    else bytes += 3;
+  }
   if (bytes > 6 * 1024 * 1024) throw new Error("This transfer would make the design too large to save. Copy fewer layers or pages");
   return { project: next, count, pages: targets.length };
 }

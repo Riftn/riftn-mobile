@@ -35,7 +35,9 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function RecapSection({ address, streamId }: Props) {
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const RecapSection = React.memo(function RecapSection({ address, streamId }: Props) {
   const { t } = useTranslation();
   const [viewersOpen, setViewersOpen] = useState(false);
   const target = useQuery({
@@ -147,4 +149,4 @@ export function RecapSection({ address, streamId }: Props) {
       {!r.endedAt ? <Text className="text-theme-neutrals-500 text-xs">{t("liveRecap.stillCounting")}</Text> : null}
     </View>
   );
-}
+});

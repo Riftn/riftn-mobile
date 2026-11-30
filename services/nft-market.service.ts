@@ -179,10 +179,25 @@ export interface OpenSeaListing {
 /** Chains OpenSea lists that the market also runs on. */
 export const OPENSEA_CHAINS = [8453, 1] as const;
 
+// toLocaleString with options builds a number formatter on every call, which is
+// slow on Hermes; this runs for each collection row, so the two are kept.
+let wholeVolume: Intl.NumberFormat | undefined;
+let shortVolume: Intl.NumberFormat | undefined;
+
 /** "1.24 ETH" style, short. */
 export function formatVolume(v: { amount: number; symbol: string }): string {
   const n = v.amount;
-  const s = n >= 1000 ? n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
+  let s: string | undefined;
+  if (typeof n === "number") {
+    try {
+      s = n >= 1000
+        ? (wholeVolume ??= new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 })).format(n)
+        : (shortVolume ??= new Intl.NumberFormat(undefined, { maximumSignificantDigits: 3 })).format(n);
+    } catch {
+      // Fall through to the per-call formatter below.
+    }
+  }
+  s ??= n >= 1000 ? n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
   return `${s} ${v.symbol}`;
 }
 

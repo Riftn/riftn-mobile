@@ -26,7 +26,9 @@ export function useMutualFollowers({ profileAddress, enabled = true }: UseMutual
 
   useEffect(() => {
     if (!shouldFetch) {
-      setMutuals([]);
+      // Keep the same empty list: a fresh [] is a new value and re-renders the
+      // profile sheet for nothing (own profile, signed out).
+      setMutuals((prev) => (prev.length ? [] : prev));
       setTotalCount(0);
       setIsLoading(false);
       return;

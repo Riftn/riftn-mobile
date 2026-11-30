@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useMemo } from "react";
 import { proxy, subscribe, useSnapshot } from "valtio";
 import type {
   ID,
@@ -124,8 +125,15 @@ export const clearDmStorage = async (key?: string | null): Promise<void> => {
 };
 
 
-const sortAscByCreated = (a?: string, b?: string): number =>
-  +new Date(a || 0) - +new Date(b || 0);
+/**
+ * Oldest first. Each createdAt is parsed once up front: parsing inside the
+ * comparator cost two Date parses per comparison, on every message in or out.
+ */
+const sortedAscByCreated = (list: DmMessage[]): DmMessage[] =>
+  list
+    .map((m) => ({ m, at: +new Date(m.createdAt || 0) }))
+    .sort((x, y) => x.at - y.at)
+    .map((x) => x.m);
 
 const getSenderIdStr = (m: DmMessage): string => {
   if (typeof m.sender === "object" && m.sender?._id) return String(m.sender._id);
@@ -161,9 +169,7 @@ export const dmActions = {
           const prev = map.get(m._id);
           map.set(m._id, { ...(prev || {}), ...m });
         }
-        const merged = Array.from(map.values()).sort((x, y) =>
-          sortAscByCreated(x.createdAt, y.createdAt),
-        );
+        const merged = sortedAscByCreated(Array.from(map.values()));
         dmState.messagesByConversation[c._id] = merged;
       }
     }
@@ -205,9 +211,7 @@ export const dmActions = {
       map.set(m._id, merged);
     }
 
-    const sorted = Array.from(map.values()).sort((x, y) =>
-      sortAscByCreated(x.createdAt, y.createdAt),
-    );
+    const sorted = sortedAscByCreated(Array.from(map.values()));
     dmState.messagesByConversation[conversationId] = sorted;
 
     // Keep contact preview in sync
@@ -546,14 +550,18 @@ export const dmActions = {
 
 
 export const useDmContacts = (): DmConversation[] => {
-  const snap = useSnapshot(dmState);
-  return Object.values(snap.contactsById)
-    .slice()
-    .sort(
-      (a, b) =>
-        +new Date(b.updatedAt || b.lastMessageAt || 0) -
-        +new Date(a.updatedAt || a.lastMessageAt || 0),
-    ) as DmConversation[];
+  const contacts = useSnapshot(dmState).contactsById;
+  // Sorted once per change to the contacts, not once per render: the same
+  // array comes back until then, so callers' memos keyed on it hold (inbox
+  // filters, the DM context value). Dates are parsed once, not per comparison.
+  return useMemo(
+    () =>
+      (Object.values(contacts) as DmConversation[])
+        .map((c) => ({ c, at: +new Date(c.updatedAt || c.lastMessageAt || 0) }))
+        .sort((x, y) => y.at - x.at)
+        .map((x) => x.c),
+    [contacts],
+  );
 };
 
 export const useDmMessages = (conversationId: ID): DmMessage[] => {

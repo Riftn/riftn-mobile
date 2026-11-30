@@ -146,9 +146,27 @@ export function mergeAssets(assets: TopAsset[] | undefined, coins: CmcCoin[] | u
   return out;
 }
 
+// toLocaleString with options builds a new Intl.NumberFormat on every call,
+// which is slow on Hermes and runs once per row here. Build each one once.
+const TWO_DECIMALS = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
+const NO_DECIMALS = { maximumFractionDigits: 0 } as const;
+let twoDecimals: Intl.NumberFormat | null | undefined;
+let noDecimals: Intl.NumberFormat | null | undefined;
+
+function numberFormat(options: Intl.NumberFormatOptions): Intl.NumberFormat | null {
+  try {
+    return new Intl.NumberFormat(undefined, options);
+  } catch {
+    return null;
+  }
+}
+
 export function formatPrice(price: number): string {
   if (price >= 1) {
-    return `$${price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (twoDecimals === undefined) twoDecimals = numberFormat(TWO_DECIMALS);
+    return typeof price === "number" && twoDecimals
+      ? `$${twoDecimals.format(price)}`
+      : `$${price.toLocaleString(undefined, TWO_DECIMALS)}`;
   }
   if (price >= 0.01) return `$${price.toFixed(4)}`;
   return `$${price.toPrecision(4)}`;
@@ -158,5 +176,8 @@ export function formatLargeNumber(n: number): string {
   if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`;
   if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
   if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
-  return `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  if (noDecimals === undefined) noDecimals = numberFormat(NO_DECIMALS);
+  return typeof n === "number" && noDecimals
+    ? `$${noDecimals.format(n)}`
+    : `$${n.toLocaleString(undefined, NO_DECIMALS)}`;
 }

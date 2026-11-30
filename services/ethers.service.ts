@@ -21,13 +21,21 @@ export class EthersService {
   private providers: Map<number, ethers.providers.JsonRpcProvider> = new Map();
   private log = createLogger("EthersService");
 
+  // One multicall contract per chain: building it parses the whole ABI, and
+  // balances are re-read on every sign-in, chain switch and refresh.
+  private multicalls: Map<number, ethers.Contract> = new Map();
+
   private getMulticallContract(chainId: number) {
     const addr = MULTICALL2_ADDRESSES[chainId];
     if (!addr) return null;
+    const cached = this.multicalls.get(chainId);
+    if (cached) return cached;
     const provider = this.getProvider(chainId);
     // Use require to avoid TS JSON module config constraints
     const multicallAbi = require("../config/abis/multicall.json");
-    return new ethers.Contract(addr, multicallAbi, provider);
+    const contract = new ethers.Contract(addr, multicallAbi, provider);
+    this.multicalls.set(chainId, contract);
+    return contract;
   }
 
   private erc20Iface = new ethers.utils.Interface([

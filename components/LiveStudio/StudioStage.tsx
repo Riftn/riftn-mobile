@@ -5,7 +5,7 @@
  * resize handle swapped for a size control in the settings, because a corner
  * handle on a widget a few dozen points tall is not something a thumb can hit.
  */
-import React, { useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useTranslation } from "react-i18next";
@@ -29,7 +29,11 @@ export function clampRect(rect: OverlayRect): OverlayRect {
   return { w, h, x: Math.min(1 - w, Math.max(0, rect.x)), y: Math.min(1 - h, Math.max(0, rect.y)) };
 }
 
-function DraggableWidget({
+const NO_SETTINGS: Record<string, unknown> = {};
+
+// Memoised: a drag re-renders the stage on every frame, and only the widget
+// under the finger has anything new to draw.
+const DraggableWidget = React.memo(function DraggableWidget({
   widget,
   rect,
   stage,
@@ -66,7 +70,11 @@ function DraggableWidget({
     });
   const tap = Gesture.Tap().runOnJS(true).onEnd(() => onSelect(widget.id));
 
-  const box = { width: rect.w * stage.width, height: rect.h * stage.height };
+  // The same object while only the position changes, so moving a widget does
+  // not rebuild what is drawn inside it.
+  const boxWidth = rect.w * stage.width;
+  const boxHeight = rect.h * stage.height;
+  const box = useMemo(() => ({ width: boxWidth, height: boxHeight }), [boxWidth, boxHeight]);
   return (
     <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
       <View
@@ -85,7 +93,7 @@ function DraggableWidget({
         <View pointerEvents="none" style={{ flex: 1 }}>
           <OverlayWidgetView
             kind={widget.kind as OverlayKind}
-            settings={widget.settings || {}}
+            settings={widget.settings || NO_SETTINGS}
             streamId=""
             stats={stats}
             initialViewers={0}
@@ -95,7 +103,7 @@ function DraggableWidget({
       </View>
     </GestureDetector>
   );
-}
+});
 
 export function StudioStage({ widgets, portrait, selectedId, stats, onSelect, onMove }: Props) {
   const { t } = useTranslation();
@@ -105,6 +113,14 @@ export function StudioStage({ widgets, portrait, selectedId, stats, onSelect, on
     setStage((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
   };
   const drawable = drawOrder(widgets.filter((w) => isKnownKind(w.kind)));
+  // The screen hands in new functions on every render; the widgets get stable
+  // ones that call the latest, so the ones not being dragged can sit still.
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const onMoveRef = useRef(onMove);
+  onMoveRef.current = onMove;
+  const selectWidget = useCallback((id: string) => onSelectRef.current(id), []);
+  const moveWidget = useCallback((id: string, rect: OverlayRect) => onMoveRef.current(id, rect), []);
 
   return (
     <Pressable
@@ -135,8 +151,8 @@ export function StudioStage({ widgets, portrait, selectedId, stats, onSelect, on
             stage={stage}
             selected={widget.id === selectedId}
             stats={stats}
-            onSelect={onSelect}
-            onMove={onMove}
+            onSelect={selectWidget}
+            onMove={moveWidget}
           />
         ))}
     </Pressable>

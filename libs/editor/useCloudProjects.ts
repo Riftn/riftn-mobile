@@ -80,8 +80,11 @@ export function useCloudProjects(address: string | null | undefined, factory: (a
         if (!live) { clearReview(); throw new Error(_translateCopy("copy.a24c4be46c63", { defaultValue: "Project review is unavailable" })); }
         target={...target,role:live.role};
       }
-      const rows=await api.review.comments(target.ownerWallet,target.projectId); check();
-      const people=target.ownerWallet===wallet ? await api.review.members(target.projectId) : []; check();
+      // Two independent reads: both go out now, and are still answered in the old order.
+      const rowsPending=api.review.comments(target.ownerWallet,target.projectId), peoplePending=target.ownerWallet===wallet ? api.review.members(target.projectId) : null;
+      peoplePending?.catch(() => {});
+      const rows=await rowsPending; check();
+      const people=peoplePending ? await peoplePending : []; check();
       setReview(target); setComments(rows); setMembers(people); setSelected(null); setHistory([]);
     }),
     refreshReview: () => run(async ({api},check) => {
@@ -92,8 +95,10 @@ export function useCloudProjects(address: string | null | undefined, factory: (a
         if (!live) { clearReview(); throw new Error(_translateCopy("copy.a24c4be46c63", { defaultValue: "Project review is unavailable" })); }
         setReview({...review,role:live.role});
       }
-      const rows=await api.review.comments(review.ownerWallet,review.projectId); check();
-      const people=review.ownerWallet===wallet ? await api.review.members(review.projectId) : []; check();
+      const rowsPending=api.review.comments(review.ownerWallet,review.projectId), peoplePending=review.ownerWallet===wallet ? api.review.members(review.projectId) : null;
+      peoplePending?.catch(() => {});
+      const rows=await rowsPending; check();
+      const people=peoplePending ? await peoplePending : []; check();
       setComments(rows); setMembers(people);
     }),
     shareReview: (member: string, role: ProjectReviewRole | "none", success?: () => void) => run(async ({api},check) => {

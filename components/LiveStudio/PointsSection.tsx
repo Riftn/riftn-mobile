@@ -11,7 +11,10 @@ import { getAvatarUrl } from "../../libs/misc";
 import { getPointsBoard } from "../../services/live.service";
 
 import { formatCount } from '../../libs/format-count';
-export function PointsSection({ address }: { address: string | null | undefined }) {
+
+// Memoised: the studio screen re-renders on every drag frame and key typed in
+// its overlay editor, and this section's props do not change with those.
+export const PointsSection = React.memo(function PointsSection({ address }: { address: string | null | undefined }) {
   const { t } = useTranslation();
   const { data, isLoading } = useQuery({
     queryKey: ["points-board", address, 10],
@@ -41,4 +44,4 @@ export function PointsSection({ address }: { address: string | null | undefined 
       <Text className="text-theme-neutrals-500 text-xs">{t("liveStudio.points.widgetHint")}</Text>
     </View>
   );
-}
+});

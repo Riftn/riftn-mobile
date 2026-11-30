@@ -98,9 +98,11 @@ export async function deleteProject(id: string): Promise<void> {
     // Read every remaining design without swallowing errors: one that fails to
     // read must stop the tidy-up, not count as "uses nothing".
     const names = (await FileSystem.readDirectoryAsync(projectsDir())).filter((n) => n.endsWith(".json"));
+    // Read together rather than one after another; a failed read still rejects
+    // the whole batch and an unreadable design still ends the tidy-up.
+    const remaining = await Promise.all(names.map(async (n) => parseProject(await FileSystem.readAsStringAsync(`${projectsDir()}${n}`))));
     const inUse = new Set<string>();
-    for (const n of names) {
-      const p = parseProject(await FileSystem.readAsStringAsync(`${projectsDir()}${n}`));
+    for (const p of remaining) {
       if (!p) return;
       mediaIds(p).forEach((m) => inUse.add(m));
     }
