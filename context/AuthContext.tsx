@@ -932,7 +932,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, hasInterne
     try {
       const leaving = await currentProfileId();
       others = (await listProfiles())
-        .filter((p) => p.id !== leaving && !!p.session)
+        // Never land on someone else's account (a team row) after a log out.
+        .filter((p) => p.id !== leaving && !!p.session && !p.team)
         .map((p) => p.id);
     } catch {}
     if (others.length === 0) {

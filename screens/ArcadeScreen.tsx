@@ -24,7 +24,8 @@ import { COCHRANIZ3R, groupArcadeGames } from "../config/arcade-creators";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { useUser } from "../context/AuthContext";
 import { getAvatarUrl } from "../libs/misc";
-import { getAccountSummariesByUsernames } from "../services/user.service";
+import { getAccountSummaries, getAccountSummariesByUsernames } from "../services/user.service";
+import { fetchArcadeBuilds } from "../services/builder-arcade.service";
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from "../services/games.service";
 import { toastError } from "../libs/toast";
 import { WEBSITE_LINK } from "../config/links";
@@ -184,6 +185,21 @@ const ArcadeScreen = () => {
     staleTime: 5 * 60_000,
   });
 
+  // Games people made with Builder in their @assistant chat and published here.
+  const { data: builds = [] } = useQuery({
+    queryKey: ["arcade-builds"],
+    queryFn: () => fetchArcadeBuilds(),
+    enabled: focused,
+    staleTime: 60_000,
+  });
+  const buildOwners = [...new Set(builds.map((b) => b.owner_wallet?.toLowerCase()).filter(Boolean) as string[])].sort();
+  const { data: ownerProfiles = [] } = useQuery({
+    queryKey: ["arcade-build-owners", buildOwners.join(",")],
+    queryFn: () => getAccountSummaries(buildOwners),
+    enabled: buildOwners.length > 0,
+    staleTime: 5 * 60_000,
+  });
+
   const openGame = useCallback(
     (slug: string) => navigation.navigate(ScreenNames.ArcadeGame, { slug }),
     [navigation],
@@ -332,6 +348,44 @@ const ArcadeScreen = () => {
             </View>
           );
         })}
+
+        {builds.length > 0 && (
+          <View style={styles.creatorShelf} testID="arcade-builder-shelf">
+            <View style={styles.creatorHeader}>
+              <Text className="text-theme-neutrals-100" style={styles.creatorName} numberOfLines={1}>
+                {t("builderSpace.shelfTitle", "Made with Builder")}
+              </Text>
+              <Text className="text-theme-neutrals-400" style={styles.gameCount}>
+                {t("arcade.gameCount", { count: builds.length })}
+              </Text>
+            </View>
+            <ScrollView horizontal directionalLockEnabled nestedScrollEnabled contentContainerStyle={styles.creatorGames}>
+              {builds.map((build) => {
+                const owner = ownerProfiles.find((p) => p.address?.toLowerCase() === build.owner_wallet?.toLowerCase());
+                const by = owner?.username ? `@${owner.username}` : owner?.displayName || null;
+                return (
+                  <Pressable
+                    key={build.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={build.name}
+                    onPress={() => navigation.navigate(ScreenNames.MiniApp, { slug: build.slug, from: "arcade" })}
+                    style={({ pressed }) => [styles.buildCard, pressed && styles.cardPressed]}
+                  >
+                    <View style={styles.buildIcon}>
+                      {build.icon_url ? (
+                        <Image source={{ uri: build.icon_url }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+                      ) : (
+                        <Text style={styles.buildInitial}>{build.name.slice(0, 1).toUpperCase()}</Text>
+                      )}
+                    </View>
+                    <Text className="text-theme-neutrals-100" style={styles.buildName} numberOfLines={1}>{build.name}</Text>
+                    {by && <Text className="text-theme-neutrals-400" style={styles.buildBy} numberOfLines={1}>{by}</Text>}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -339,6 +393,11 @@ const ArcadeScreen = () => {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  buildCard: { width: 132, gap: 6, padding: 10, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.04)", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.1)" },
+  buildIcon: { width: "100%", aspectRatio: 1, borderRadius: 12, overflow: "hidden", backgroundColor: "#000", alignItems: "center", justifyContent: "center" },
+  buildInitial: { color: "#A1A1AA", fontSize: 28, fontWeight: "600" },
+  buildName: { fontSize: 14, fontWeight: "600" },
+  buildBy: { fontSize: 12, marginTop: -4 },
   content: { paddingTop: 4 },
   intro: {
     color: "#A1A1AA",

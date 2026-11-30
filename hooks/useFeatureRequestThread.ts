@@ -125,7 +125,8 @@ function useWallet(): string | null {
 /** How often an open thread re-reads, in case a ping was missed. */
 const POLL_MS = 15_000;
 
-export function useFeatureRequestThread(featureRequestId: string | null) {
+/** A private request's thread is read as the signed-in wallet (poster or team only). */
+export function useFeatureRequestThread(featureRequestId: string | null, privateRequest = false) {
   const viewer = useWallet();
   const queryClient = useQueryClient();
 
@@ -153,11 +154,12 @@ export function useFeatureRequestThread(featureRequestId: string | null) {
     queryFn: async (): Promise<FeatureThreadData> => {
       const empty: FeatureThreadData = { threads: [], rows: new Map(), total: 0 };
       if (!featureRequestId) return empty;
-      const { data, error } = await supabase
+      const read = supabase
         .from("feature_request_comments")
         .select("*")
         .eq("feature_request_id", featureRequestId)
         .order("created_at", { ascending: true });
+      const { data, error } = privateRequest && viewer ? await withWalletHeader(read, viewer) : await read;
       if (error) throw error;
       const rows = (data || []) as Row[];
       if (rows.length === 0) return empty;
