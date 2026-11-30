@@ -17,6 +17,9 @@ on:
       upload_profile:
         type: string
         required: true
+      photo_profile:
+        type: string
+        required: true
   pull_request:
     paths:
       - '.github/workflows/editor-ios-profile-adoption.yml'
@@ -63,6 +66,7 @@ jobs:
           RECORDING_MAIN_PROFILE: ${{ inputs.main_profile }}
           RECORDING_SETUP_PROFILE: ${{ inputs.setup_profile }}
           RECORDING_UPLOAD_PROFILE: ${{ inputs.upload_profile }}
+          RECORDING_PHOTO_PROFILE: ${{ inputs.photo_profile }}
         run: node scripts/adopt-screen-capture-profiles.mjs
       - uses: actions/upload-artifact@v4
         if: always()

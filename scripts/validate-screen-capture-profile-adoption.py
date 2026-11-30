@@ -9,7 +9,7 @@ import sys
 
 TEAM = 'J8BTYL3PDK'
 GROUP = 'group.io.dehub.mobile.screen-capture'
-BUNDLES = ('io.dehub.mobile', 'io.dehub.mobile.screen-capture-setup', 'io.dehub.mobile.screen-capture-upload')
+BUNDLES = ('io.dehub.mobile', 'io.dehub.mobile.screen-capture-setup', 'io.dehub.mobile.screen-capture-upload', 'io.dehub.mobile.photo-share')
 
 def inspect(encoded, bundle, require_group):
     if bundle not in BUNDLES or not isinstance(encoded, str) or len(encoded) > 500_000:
