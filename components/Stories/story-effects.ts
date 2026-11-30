@@ -1,5 +1,6 @@
 /** Photo looks and the background behind wide photos in a moment (no Skia here). */
-import { DEFAULT_ADJUST, studioColorMatrix } from "../../libs/imageFilters";
+import { DEFAULT_ADJUST, filterColorMatrix, studioColorMatrix } from "../../libs/imageFilters";
+import { isNeutralLook, type MadeFilterLook } from "../../services/made-filters.service";
 
 /** Same keys as web's PHOTO_LOOKS, drawn with the photo studio's matrices. */
 export const PHOTO_LOOKS = {
@@ -26,4 +27,10 @@ export type PhotoBackdrop = keyof typeof PHOTO_BACKDROPS;
 
 export function lookMatrix(look: PhotoLook): number[] | null {
   return look === "none" ? null : studioColorMatrix(PHOTO_LOOKS[look], 100, DEFAULT_ADJUST);
+}
+
+/** A made filter's colour look as a Skia colour matrix, or null when it changes nothing. */
+export function madeFilterMatrix(look: MadeFilterLook | null | undefined): number[] | null {
+  if (!look || isNeutralLook(look)) return null;
+  return filterColorMatrix({ ...look, blur: 0 });
 }

@@ -9,11 +9,13 @@ import { lookMatrix, PHOTO_BACKDROPS, type PhotoBackdrop, type PhotoLook } from 
 
 const DIM = [0.6, 0, 0, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 1, 0];
 
-export default function StoryPhotoPreview({ uri, width, height, look, backdrop }: {
+export default function StoryPhotoPreview({ uri, width, height, look, backdrop, filterMatrix = null }: {
   uri: string; width: number; height: number; look: PhotoLook; backdrop: PhotoBackdrop;
+  /** A made filter's colour look; replaces the look when set. */
+  filterMatrix?: number[] | null;
 }) {
   const image = useImage(uri);
-  const matrix = lookMatrix(look);
+  const matrix = filterMatrix ?? lookMatrix(look);
   const stops = PHOTO_BACKDROPS[backdrop];
   if (!image) return null;
   return (
