@@ -13,6 +13,7 @@ import { setAppPref } from "./useAppPrefs";
 import { MENU_LAYOUT_PREF_KEY, isMenuLayout } from "../libs/menuLayout";
 import { MENU_GROUP_MOVES_PREF_KEY, getMenuGroupMoves, sanitiseMenuGroupMoves, writeMenuGroupMoves } from "../libs/menuGroupMoves";
 import { MENU_FAVORITES_PREF_KEY, getMenuFavorites, sanitiseMenuFavorites, writeMenuFavorites } from "../libs/menuFavorites";
+import { MENU_GROUP_ORDER_PREF_KEY, getMenuGroupOrder, sanitiseMenuGroupOrder, writeMenuGroupOrder } from "../libs/menuGroupOrder";
 import { NAV_ORDER_PREF_KEYS, getNavOrder, sanitiseNavOrder, writeNavOrder, type NavOrderSurface } from "../libs/navOrder";
 
 const SURFACES: NavOrderSurface[] = ["menu", "bar", "home"];
@@ -44,6 +45,10 @@ export function useNavOrderServerSync(): void {
         const moves = prefs[MENU_GROUP_MOVES_PREF_KEY];
         if (moves && typeof moves === "object") writeMenuGroupMoves(sanitiseMenuGroupMoves(moves));
         else if (Object.keys(getMenuGroupMoves()).length) (adopt as Record<string, unknown>)[MENU_GROUP_MOVES_PREF_KEY] = getMenuGroupMoves();
+        // The menu's tab order, dragged on the phone browser or another phone.
+        const groupOrder = prefs[MENU_GROUP_ORDER_PREF_KEY];
+        if (Array.isArray(groupOrder)) writeMenuGroupOrder(sanitiseMenuGroupOrder(groupOrder));
+        else if (getMenuGroupOrder().length) (adopt as Record<string, unknown>)[MENU_GROUP_ORDER_PREF_KEY] = [...getMenuGroupOrder()];
         // The menu's Favorites tab, set on the phone browser or another phone.
         const favorites = prefs[MENU_FAVORITES_PREF_KEY];
         if (Array.isArray(favorites)) writeMenuFavorites(sanitiseMenuFavorites(favorites));
