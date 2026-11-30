@@ -724,6 +724,27 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       openOnWeb(`https://riftn.com/${pathOnly}${queryString ? `?${queryString}` : ''}`);
       return homeState();
     }
+    // A filter someone made (riftn.com/filter/<id>): the Moment creator opens
+    // with it picked. Signed out, or a filter that is gone: its web page.
+    if (appSegs[0] === 'filter' && appSegs.length === 2 && /^[a-f\d]{24}$/i.test(appSegs[1])) {
+      const id = appSegs[1];
+      const page = `https://riftn.com/filter/${id}`;
+      Promise.resolve()
+        .then(async () => {
+          const { getAuthToken } = require('../libs/auth.utils') as typeof import('../libs/auth.utils');
+          if (!(await getAuthToken())) return openOnWeb(page);
+          const { getFilter } = require('../services/made-filters.service') as typeof import('../services/made-filters.service');
+          const { openFilterInCreator } = require('../store/stories.store') as typeof import('../store/stories.store');
+          const { filter } = await getFilter(id, true);
+          openFilterInCreator(filter);
+        })
+        .catch(() => openOnWeb(page));
+      return homeState();
+    }
+    if (appSegs[0] === 'filters' && appSegs.length === 1) {
+      openOnWeb('https://riftn.com/filters');
+      return homeState();
+    }
     if (appSegs.length === 1 && ['wallet', 'buy', 'stake'].includes(appSegs[0])) {
       return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${appSegs[0]}`, options));
     }
