@@ -116,7 +116,32 @@ export function resolveReplyPostBody(post?: UserReplyPost | null): { title?: str
 
 /** The comments endpoint never names the post's author; the full post does. */
 export function needsReplyPostAuthor(post?: UserReplyPost | null): boolean {
+  if (post?.full) return false;
   return !post || (!post.minterUser && !post.minterUsername && !post.minterDisplayName);
+}
+
+/**
+ * At most this many post lookups in flight. The profile asks for the post
+ * behind every reply as the list loads; all at once, a page of replies was
+ * 20 lookups in a second, enough on its own to get "too many requests" back
+ * from the server and break the rest of the profile for a while.
+ */
+const LOOKUPS_AT_ONCE = 3;
+let lookupsRunning = 0;
+const lookupQueue: Array<() => void> = [];
+
+function fewAtATime<T>(run: () => Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const start = () => {
+      lookupsRunning++;
+      run().then(resolve, reject).finally(() => {
+        lookupsRunning--;
+        lookupQueue.shift()?.();
+      });
+    };
+    if (lookupsRunning < LOOKUPS_AT_ONCE) start();
+    else lookupQueue.push(start);
+  });
 }
 
 const replyPostRequests = new Map<number, Promise<UserReplyPost | null>>();
@@ -141,7 +166,7 @@ export function peekReplyPost(tokenId: number): UserReplyPost | undefined {
 export function loadReplyPost(tokenId: number): Promise<UserReplyPost | null> {
   let pending = replyPostRequests.get(tokenId);
   if (!pending) {
-    pending = getNFT(tokenId)
+    pending = fewAtATime(() => getNFT(tokenId))
       .then((res) => {
         const nft = res?.result;
         if (!nft) throw new Error("no post");
@@ -174,6 +199,7 @@ export function needsReplyPostEnrichment(
 ): boolean {
   if (!tokenId) return false;
   if (!post) return true;
+  if (post.full) return false;
   if (resolveReplyPostThumbnail(post, tokenId)) return false;
   if (isVisualPostType(post.postType)) return true;
   return !hasDisplayablePostContext(post, tokenId);

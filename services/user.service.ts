@@ -927,6 +927,8 @@ export interface UserReplyPost {
   minterAvatarUrl?: string;
   /** The minter's account row — name, avatar, badge — once the full post is known. */
   minterUser?: UserReplyAuthor;
+  /** The server sent the whole post with the reply: nothing to look up. */
+  full?: boolean;
 }
 
 /** The parent comment snippet (only present when isReply=true and the parent still exists). */
