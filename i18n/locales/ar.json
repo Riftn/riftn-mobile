@@ -7881,6 +7881,7 @@
     "photoHoldHint": "اضغط مطولًا لمزيد من الخيارات",
     "photoN": "الصورة {{n}} من {{total}}",
     "studio": {
+      "penSize": "حجم القلم",
       "crop": "قص",
       "looks": "أنماط",
       "adjust": "ضبط",

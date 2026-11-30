@@ -11,7 +11,8 @@
  * Data lives in Supabase (hooks/useFeatureRequestThread), shared with web.
  */
 import FocusAnchor from "../common/FocusAnchor";
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActivityIndicator, Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
@@ -44,6 +45,9 @@ import {
   useFeatureThreadActions,
 } from "../../hooks/useFeatureRequestThread";
 import type { Comment } from "../../services/nft.service";
+
+/** The Requests reply box's own Translate language: English unless changed. */
+const REQUEST_TRANSLATE_KEY = "riftn.requests.translateTo";
 import type { PostReaction } from "../../libs/reactions";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
@@ -65,7 +69,7 @@ interface Props {
 }
 
 const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddress, isAuthed, highlightCommentId, onHighlightMeasured, isPrivate = false }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
   const { showUserProfile } = useUserProfileSheet();
@@ -73,13 +77,30 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   const { submit, edit, remove, react } = useFeatureThreadActions(featureId, { title: featureTitle, authorAddress });
 
   const [text, setText] = useSurfaceDraft(`request-comments:${featureId}:text`, "");
+  // The board is read in English, so Translate turns the reply into English
+  // unless the person picked another language for it.
+  const [replyLang, setReplyLang] = useState("en");
+  useEffect(() => {
+    AsyncStorage.getItem(REQUEST_TRANSLATE_KEY).then((v) => { if (v) setReplyLang(v); }).catch(() => {});
+  }, []);
+  /** What was typed before Translate, so Undo can put it back. */
+  const [beforeTranslate, setBeforeTranslate] = useState<{ original: string; translated: string } | null>(null);
   const translator = useComposeTranslate(text, translated => {
     if (translated.length > 500) {
       toastError(t("articles.bodyTooLong", { count: translated.length - 500 }));
       return;
     }
-    setText(current => current === text ? translated : current);
-  }, i18n.language?.split("-")[0] || "en");
+    const original = text;
+    setText(current => current === original ? translated : current);
+    setBeforeTranslate({ original, translated });
+  }, "en");
+  const undoTranslate = beforeTranslate && text === beforeTranslate.translated ? beforeTranslate : null;
+  const chooseReplyLang = useCallback((code: string) => {
+    setReplyLang(code);
+    AsyncStorage.setItem(REQUEST_TRANSLATE_KEY, code).catch(() => {});
+    translator.closePicker();
+    void translator.translate(code);
+  }, [translator]);
   const mentions = useMentions(text, (value) => setText(value.slice(0, 500)));
   const growing = useGrowingTextInput(text, 22, 140);
   const inputRef = useRef<TextInput>(null);
@@ -399,10 +420,11 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
       {isAuthed && !!text.trim() && !media && !recorder.isRecording && (
         <View style={styles.translateRow}>
           <Pressable
-            onPress={() => void translator.translate()}
+            onPress={() => void translator.translate(replyLang)}
             disabled={busy || translator.busy}
             accessibilityRole="button"
             style={styles.translateAction}
+            testID="request-reply-translate"
           >
             {translator.busy ? <ActivityIndicator size="small" /> : <Icon name="Languages" size={16} color="#A1A1AA" />}
             <Text style={styles.translateText}>{t("common.translate")}</Text>
@@ -411,21 +433,33 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
             onPress={translator.openPicker}
             disabled={busy || translator.busy}
             accessibilityRole="button"
-            accessibilityLabel={`${t("settings.language")} · ${languageLabel(translator.lang)}`}
+            accessibilityLabel={`${t("settings.language")} · ${languageLabel(replyLang)}`}
             style={styles.translateAction}
           >
-            <Text style={styles.translateText}>{languageLabel(translator.lang)}</Text>
+            <Text style={styles.translateText}>{languageLabel(replyLang)}</Text>
             <Icon name="ChevronDown" size={12} color="#A1A1AA" />
           </Pressable>
+          {undoTranslate && (
+            <Pressable
+              onPress={() => { setText(undoTranslate.original); setBeforeTranslate(null); }}
+              disabled={busy}
+              accessibilityRole="button"
+              style={styles.translateAction}
+              testID="request-reply-translate-undo"
+            >
+              <Icon name="Undo2" size={16} color="#A1A1AA" />
+              <Text style={styles.translateText}>{t("common.undo")}</Text>
+            </Pressable>
+          )}
         </View>
       )}
       <WhenOpened open={translator.pickerOpen}>
         {() => (
           <LanguageSelectModal
             visible={translator.pickerOpen}
-            onSelect={translator.choose}
+            onSelect={chooseReplyLang}
             onClose={translator.closePicker}
-            selected={translator.lang}
+            selected={replyLang}
             title={t("common.translate")}
             subtitle=""
           />

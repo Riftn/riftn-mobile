@@ -7854,6 +7854,7 @@
     "photoHoldHint": "Mantén pulsado para más opciones",
     "photoN": "Foto {{n}} de {{total}}",
     "studio": {
+      "penSize": "Tamaño del lápiz",
       "crop": "Recortar",
       "looks": "Estilos",
       "adjust": "Ajustar",

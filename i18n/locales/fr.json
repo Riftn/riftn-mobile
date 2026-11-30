@@ -7858,6 +7858,7 @@
     "photoHoldHint": "Appui long pour plus d’options",
     "photoN": "Photo {{n}} sur {{total}}",
     "studio": {
+      "penSize": "Taille du stylo",
       "crop": "Recadrer",
       "looks": "Styles",
       "adjust": "Réglages",
