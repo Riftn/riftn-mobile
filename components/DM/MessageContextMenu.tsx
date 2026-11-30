@@ -55,6 +55,8 @@ interface MessageContextMenuProps {
   onReply?: () => void;
   onEdit?: () => void;
   onForward?: () => void;
+  /** "Mark unread from here": the chat shows unread from this message on. */
+  onMarkUnread?: (message: DmMessage) => void;
   /** Translate this message and every earlier one. Absent: translate just this one. */
   onTranslate?: () => void;
   /** Start picking several messages, this one first. */
@@ -438,6 +440,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   onReply,
   onEdit,
   onForward,
+  onMarkUnread,
   onCopyLink,
   onSelect,
   onTranslate,
@@ -652,6 +655,14 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     }
     if (onForward && !unsent && !isPrivatePhoto(message))
       rows.push({ icon: "Forward", label: t("dm.forwardMessage"), onPress: handleForward });
+    if (onMarkUnread && !unsent && message._id) {
+      const picked = message;
+      rows.push({
+        icon: "Mail",
+        label: t("msgMenu.markUnreadFromHere", { defaultValue: "Mark unread from here" }),
+        onPress: () => { onClose(); setTimeout(() => onMarkUnread(picked), 150); },
+      });
+    }
     if (downloadable && !unsent)
       rows.push({ icon: "Download", label: t("dm.download", { defaultValue: "Download" }), onPress: handleDownload });
     if ((isMine || canDeleteAny) && onDelete && !unsent)
@@ -694,6 +705,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     isPinned,
     onReply,
     onForward,
+    onMarkUnread,
     onCopyLink,
     onSelect,
     onTranslate,

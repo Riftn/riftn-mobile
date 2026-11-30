@@ -19585,5 +19585,27 @@
     "notifyDeclined": "{{name}} a refusé ton échange de cartes",
     "notifySet": "Tu as complété la collection de {{name}}",
     "notifySetSized": "Tu as complété la collection de {{name}} ({{size}} cartes)"
+  },
+  "msgMenu": {
+    "markUnreadFromHere": "Marquer non lu à partir d'ici",
+    "markedUnread": "Marqué non lu à partir d'ici"
+  },
+  "chatMedia": {
+    "title": "Médias des chats",
+    "media": "Médias",
+    "all": "Tout",
+    "photos": "Photos",
+    "gifs": "GIF",
+    "voice": "Vocal",
+    "allChats": "Tous les chats",
+    "empty": "Aucun média ici pour l'instant",
+    "noChats": "Rejoins un groupe ou une communauté pour voir ses médias ici",
+    "goToMessage": "Aller au message",
+    "settingDesc": "Photos, GIF et notes vocales de tes chats de groupes et communautés"
+  },
+  "publicQuote": {
+    "from": "Du chat public",
+    "sent": "Transféré",
+    "failed": "Impossible de transférer ce message"
   }
 }

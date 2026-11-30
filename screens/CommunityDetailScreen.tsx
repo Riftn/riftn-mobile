@@ -760,6 +760,13 @@ const CommunityDetailScreen: React.FC = () => {
               <Text style={styles.secondaryBtnText}>{t("chatBackground.menu", { defaultValue: "Background" })}</Text>
             </TouchableOpacity>
           )}
+          {isMember && !!walletAddress && (
+            // Every photo, GIF and voice note sent in this chat.
+            <TouchableOpacity style={styles.secondaryBtn} testID="community-chat-media" onPress={() => navigation.navigate(ScreenNames.ChatMedia, { communityId: community.id })}>
+              <Icon name="Images" size={16} color="#fff" />
+              <Text style={styles.secondaryBtnText}>{t("chatMedia.media", { defaultValue: "Media" })}</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity style={styles.secondaryBtn} onPress={() => setShareOpen(true)}>
             <Icon name="Share2" size={16} color="#fff" />
             <Text style={styles.secondaryBtnText}>{t("communities.share")}</Text>
@@ -870,6 +877,7 @@ const CommunityDetailScreen: React.FC = () => {
               onJoin={handleJoinLeave}
               joining={actionLoading}
               jumpTo={chatJump}
+              onLeave={() => { if (navigation.canGoBack()) navigation.goBack(); }}
             />
           </View>
         </View>

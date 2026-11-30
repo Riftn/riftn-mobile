@@ -40,7 +40,7 @@ import type { SmartReplyTurn } from "../services/ai.service";
 import ChatDayPill, { chatDayKey } from "../components/DM/ChatDayPill";
 import { UnreadMarker, UnreadJumpButton } from "../components/DM/UnreadJump";
 import { findUnreadAnchor, type UnreadAnchor } from "../libs/chatUnreadAnchor";
-import { anchorFromReadSpot } from "../libs/chatReadPosition";
+import { anchorFromReadSpot, countFromLine, spotBefore } from "../libs/chatReadPosition";
 import { useChatReadPosition } from "../hooks/useChatReadPosition";
 import MessageContextMenu, {
   type MessageLayout,
@@ -1999,6 +1999,27 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     closeContextMenu();
   }, [contextMessage, closeContextMenu]);
 
+  // "Mark unread from here": back to the chat list, where this chat is bold
+  // with the count from this message; the next open lands on it.
+  const handleMarkUnreadFrom = useCallback((message: DmMessage) => {
+    if (!readChatId || !message?._id || !message.createdAt) return;
+    const spot = spotBefore({ id: String(message._id), at: message.createdAt });
+    if (!spot) return;
+    const oldestFirst = [...messageList].reverse().map((m) => ({
+      id: String(m._id),
+      mine: false,
+      at: m.createdAt,
+      skip: !!m.undecryptable || String(m._id).startsWith("temp"),
+    }));
+    readSpot.hold(spot);
+    void updateChatPref(readChatId, {
+      unread: true,
+      unreadFrom: { messageId: String(message._id), at: new Date(message.createdAt).toISOString(), count: countFromLine(oldestFirst, String(message._id)) },
+    });
+    toastSuccess(t("msgMenu.markedUnread", { defaultValue: "Marked unread from here" }));
+    if (navigation.canGoBack()) navigation.goBack();
+  }, [readChatId, messageList, readSpot.hold, updateChatPref, t, navigation]);
+
   /** Sends one message on to another chat. Resolves false when it could not go from this phone. */
   const forwardOne = useCallback(
     async (msg: DmMessage, targetConvId: ID): Promise<boolean> => {
@@ -2835,6 +2856,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               onReply={handleReply}
               onEdit={handleEdit}
               onForward={handleForward}
+              onMarkUnread={readChatId ? handleMarkUnreadFrom : undefined}
               onCopyLink={linkableConv ? handleCopyLink : undefined}
               onSelect={handleSelect}
               onTranslate={handleTranslateAbove}

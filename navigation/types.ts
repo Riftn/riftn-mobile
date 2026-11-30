@@ -172,6 +172,7 @@ export type AppStackParamList = {
   [ScreenNames.YourVideos]: undefined;
   [ScreenNames.LikedVideos]: undefined;
   [ScreenNames.SavedPosts]: undefined;
+  [ScreenNames.ChatMedia]: { communityId?: string } | undefined;
   [ScreenNames.EditProfile]: undefined;
   /** `initialTab` lets the drawer's Staking entry deep-link straight to the stake tab. */
   [ScreenNames.Dpay]: { initialTab?: "wallet" | "buy" | "stake" | "bridge" | "solana" } | undefined;

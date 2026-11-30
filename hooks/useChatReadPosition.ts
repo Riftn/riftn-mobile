@@ -55,10 +55,14 @@ export function useChatReadPosition(chatId: string | null | undefined) {
   const sentRef = useRef<ReadSpot | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatRef = useRef(chatId);
+  // "Mark unread from here": the server moved the spot back. Nothing seen in
+  // this visit may move it forward again (a pending save or the one on leave).
+  const heldRef = useRef<string | null | undefined>(null);
 
   const flush = useCallback(() => {
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
     const id = chatRef.current;
+    if (id && heldRef.current === id) return;
     const spot = furthestRef.current;
     if (!id || !spot || !isLaterSpot(spot, sentRef.current)) return;
     sentRef.current = spot;
@@ -70,7 +74,7 @@ export function useChatReadPosition(chatId: string | null | undefined) {
   }, [queryClient]);
 
   useEffect(() => {
-    if (chatRef.current !== chatId) flush();
+    if (chatRef.current !== chatId) { flush(); heldRef.current = null; }
     chatRef.current = chatId;
     const server = query.data as ChatReadPosition | null | undefined;
     furthestRef.current = server ? { messageId: server.messageId, at: server.at } : null;
@@ -89,6 +93,7 @@ export function useChatReadPosition(chatId: string | null | undefined) {
   const report = useCallback((messageId: string, at: string) => {
     if (!enabled || !messageId || !at) return;
     if (AppState.currentState !== "active") return;
+    if (heldRef.current && heldRef.current === chatRef.current) return;
     const spot = { messageId, at };
     if (!isLaterSpot(spot, furthestRef.current)) return;
     furthestRef.current = spot;
@@ -100,5 +105,14 @@ export function useChatReadPosition(chatId: string | null | undefined) {
     return () => { sub.remove(); flush(); };
   }, [flush]);
 
-  return { opening: openingRef.current.spot, ready, report, enabled };
+  /** Stop saving for this visit; the next open starts at `spot`. */
+  const hold = useCallback((spot: ReadSpot) => {
+    const id = chatRef.current;
+    if (!id) return;
+    heldRef.current = id;
+    if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+    queryClient.setQueryData(keyFor(id), { chatId: id, messageId: spot.messageId, at: spot.at, savedAt: new Date().toISOString() });
+  }, [queryClient]);
+
+  return { opening: openingRef.current.spot, ready, report, enabled, hold };
 }

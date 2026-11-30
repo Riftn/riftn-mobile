@@ -20426,5 +20426,27 @@
     "notifyDeclined": "{{name}} kart takasını reddetti",
     "notifySet": "{{name}} setini tamamladın",
     "notifySetSized": "{{name}} setini tamamladın ({{size}} kart)"
+  },
+  "msgMenu": {
+    "markUnreadFromHere": "Buradan itibaren okunmadı yap",
+    "markedUnread": "Buradan itibaren okunmadı yapıldı"
+  },
+  "chatMedia": {
+    "title": "Sohbet medyası",
+    "media": "Medya",
+    "all": "Tümü",
+    "photos": "Fotoğraflar",
+    "gifs": "GIF'ler",
+    "voice": "Ses",
+    "allChats": "Tüm sohbetler",
+    "empty": "Burada henüz medya yok",
+    "noChats": "Medyasını burada görmek için bir gruba veya topluluğa katıl",
+    "goToMessage": "Mesaja git",
+    "settingDesc": "Grup ve topluluk sohbetlerindeki fotoğraflar, GIF'ler ve sesli notlar"
+  },
+  "publicQuote": {
+    "from": "Genel Sohbet'ten",
+    "sent": "İletildi",
+    "failed": "Bu mesaj iletilemedi"
   }
 }

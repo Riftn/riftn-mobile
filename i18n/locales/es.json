@@ -19581,5 +19581,27 @@
     "notifyDeclined": "{{name}} rechazó tu intercambio de cartas",
     "notifySet": "Completaste la colección de {{name}}",
     "notifySetSized": "Completaste la colección de {{name}} ({{size}} cartas)"
+  },
+  "msgMenu": {
+    "markUnreadFromHere": "Marcar no leído desde aquí",
+    "markedUnread": "Marcado como no leído desde aquí"
+  },
+  "chatMedia": {
+    "title": "Multimedia de chats",
+    "media": "Multimedia",
+    "all": "Todo",
+    "photos": "Fotos",
+    "gifs": "GIFs",
+    "voice": "Voz",
+    "allChats": "Todos los chats",
+    "empty": "Aún no hay multimedia aquí",
+    "noChats": "Únete a un grupo o comunidad para ver su multimedia aquí",
+    "goToMessage": "Ir al mensaje",
+    "settingDesc": "Fotos, GIFs y notas de voz de tus chats de grupos y comunidades"
+  },
+  "publicQuote": {
+    "from": "Del chat público",
+    "sent": "Reenviado",
+    "failed": "No se pudo reenviar ese mensaje"
   }
 }

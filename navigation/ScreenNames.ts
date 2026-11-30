@@ -34,6 +34,7 @@ export enum ScreenNames {
   YourVideos = 'YourVideos',
   LikedVideos = 'LikedVideos',
   SavedPosts = 'SavedPosts',
+  ChatMedia = 'ChatMedia',
   EditProfile = 'EditProfile',
   Dpay = 'Dpay',
   Dex = 'Dex',

@@ -690,6 +690,7 @@ const DirectMessagesInner: React.FC = () => {
         selecting={picking}
         checked={!!bulkIds?.has(item._id)}
         markedUnread={!!chatPrefs.get(item._id)?.markedUnread}
+        markedUnreadCount={chatPrefs.get(item._id)?.markedUnreadCount ?? 0}
         reactions={chatPrefs.get(item._id)?.reactions}
       />
     ),
@@ -908,6 +909,7 @@ const DirectMessagesInner: React.FC = () => {
             selecting={picking}
             checked={!!bulkIds?.has(roomChatId(c.id))}
             markedUnread={!!chatPrefs.get(roomChatId(c.id))?.markedUnread}
+            markedUnreadCount={chatPrefs.get(roomChatId(c.id))?.markedUnreadCount ?? 0}
             reactions={chatPrefs.get(roomChatId(c.id))?.reactions}
             summary={roomSummaries[c.id]}
             me={myAddress}

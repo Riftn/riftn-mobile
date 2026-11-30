@@ -67,6 +67,12 @@ export function anchorFromReadSpot(
     }
   }
   let after = lines.slice(index + 1);
+  // "Mark unread from here": land on that exact line, even your own.
+  if (isMarkedSpot(spot)) {
+    const marked = after.filter((l) => !l.skip);
+    if (!marked.length) return { kind: "none" };
+    return { kind: "anchor", anchor: { id: marked[0].id, ids: marked.map((l) => l.id), count: marked.length } };
+  }
   // Writing in the chat means you were at the bottom of it.
   let lastMine = -1;
   after.forEach((l, i) => { if (l.mine && !l.skip) lastMine = i; });
@@ -89,4 +95,25 @@ export function isLaterSpot(a: ReadSpot, b: ReadSpot | null | undefined): boolea
   if (!Number.isFinite(x)) return false;
   if (!Number.isFinite(y)) return true;
   return x >= y;
+}
+
+/** Read spots saved by "Mark unread from here" point just before a line. */
+const MARKED_PREFIX = "before-";
+
+export function isMarkedSpot(spot: ReadSpot | null | undefined): boolean {
+  return !!spot?.messageId?.startsWith(MARKED_PREFIX);
+}
+
+/** The read spot "Mark unread from here" saves for a line (the server stores the same). */
+export function spotBefore(line: { id: string; at: ReadLine["at"] }): ReadSpot | null {
+  const t = ms(line.at);
+  if (!Number.isFinite(t) || !line.id) return null;
+  return { messageId: `${MARKED_PREFIX}${line.id}`.slice(0, 64), at: new Date(t - 1).toISOString() };
+}
+
+/** How many lines the chat shows as unread from this one on (at least 1). */
+export function countFromLine(oldestFirst: ReadLine[], id: string): number {
+  const index = oldestFirst.findIndex((l) => l.id === id);
+  if (index === -1) return 1;
+  return Math.max(1, oldestFirst.slice(index).filter((l) => !l.skip).length);
 }
