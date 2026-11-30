@@ -87,6 +87,16 @@ import {
 /** The filter panel draws its own translated "All" pill, so the list never carries one. */
 const withoutAll = (list: string[]) => list.filter((c) => c && c.toLowerCase() !== "all");
 
+const trendingRowId = (item: UnifiedFeedItem) => String(item.tokenId ?? item.id);
+
+/** Fresh rows in the order already shown; rows new to the list go last. */
+function keepShownOrder(shown: UnifiedFeedItem[], fresh: UnifiedFeedItem[]): UnifiedFeedItem[] {
+  const byId = new Map(fresh.map((item) => [trendingRowId(item), item]));
+  const kept = shown.map((item) => byId.get(trendingRowId(item)) ?? item);
+  const shownIds = new Set(shown.map(trendingRowId));
+  return [...kept, ...fresh.filter((item) => !shownIds.has(trendingRowId(item)))];
+}
+
 type TabKey = "all" | "accounts" | "posts" | "images" | "videos" | "voice" | "live";
 
 const VisibleExploreCard = React.memo(function VisibleExploreCard({ item, rowKey, store, autoplay = false }: {
@@ -464,8 +474,14 @@ const SearchScreen: React.FC = () => {
           page: 1,
           earned: earnedSort === "reactions" ? undefined : earnedSort,
         });
-        trendingCache.set(cacheKey, res.result || []);
-        if (!cancelled) setTrendingVideos(res.result || []);
+        const fresh = res.result || [];
+        trendingCache.set(cacheKey, fresh);
+        // The quiet refresh must not move rows that are already on screen:
+        // ranked by views, a clip that climbs one place pushed every card
+        // under it down, so a tap landing just then opened the video above
+        // the one tapped. Keep the shown order, refresh the rows' data and
+        // add new ones at the end; the new order shows on the next visit.
+        if (!cancelled) setTrendingVideos(seen ? keepShownOrder(seen, fresh) : fresh);
       } catch {
         // silently fail
       } finally {
