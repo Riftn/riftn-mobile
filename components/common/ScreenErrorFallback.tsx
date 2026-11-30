@@ -1,4 +1,4 @@
-import React, { FC, ReactNode, useCallback, useMemo, useState } from "react";
+import React, { FC, ReactNode, useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Dimensions, View, Text, Pressable, Platform, type LayoutChangeEvent } from "react-native";
 import { useNavigation, type ScreenLayoutArgs } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,7 @@ import { restartApp } from "../../libs/crashRecovery";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import SwipeBackBoundary from './SwipeBackBoundary';
+import { returnTargetKey, subscribeReturnTrip } from '../../libs/returnTrip';
 import { SheetTopContext } from "../../libs/sheet-top";
 
 /**
@@ -164,14 +165,39 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   const canPop = state.type === 'stack' && state.index > 0;
   // The photo drawer owns its exit, and the profile tab has no stack gesture.
   const photoSurface = route.name === ScreenNames.ImageFeed || route.name === ScreenNames.ProfileTab;
+  // The Editor turns the iPhone stack swipe off (it would drop unsaved work);
+  // its own guarded close takes the edge swipe instead, as on Android.
+  const editorSurface = route.name === ScreenNames.MediaEditor;
+  const body = Platform.OS === "ios" && !Platform.isPad && IOS_SHEETS.has((options as any)?.presentation)
+    ? <SheetFrame><ScreenErrorBoundary name={String(route.name)}>{children}</ScreenErrorBoundary></SheetFrame>
+    : <ScreenErrorBoundary name={String(route.name)}>{children}</ScreenErrorBoundary>;
+  // A tab has no stack to swipe back through, except one the menu or the nav
+  // bar over Settings just opened: Back there returns to where it came from.
+  if (state.type === 'tab') {
+    return <TabSwipeBack routeKey={route.key} navigation={navigation} photoSurface={photoSurface}>{body}</TabSwipeBack>;
+  }
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
     onBack={!guarded && canPop ? () => navigation.goBack() : undefined}
-    allowIOS={photoSurface}
-    protectSideways={photoSurface}
-  >{Platform.OS === "ios" && !Platform.isPad && IOS_SHEETS.has((options as any)?.presentation)
-    ? <SheetFrame><ScreenErrorBoundary name={String(route.name)}>{children}</ScreenErrorBoundary></SheetFrame>
-    : <ScreenErrorBoundary name={String(route.name)}>{children}</ScreenErrorBoundary>}</SwipeBackBoundary>;
+    allowIOS={photoSurface || editorSurface}
+    protectSideways={photoSurface || editorSurface}
+>{body}</SwipeBackBoundary>;
+}
+
+function TabSwipeBack({ routeKey, navigation, photoSurface, children }: {
+  routeKey: string;
+  navigation: { isFocused: () => boolean; goBack: () => void };
+  photoSurface: boolean;
+  children: ReactNode;
+}) {
+  const target = useSyncExternalStore(subscribeReturnTrip, returnTargetKey, returnTargetKey);
+  const armed = target === routeKey;
+  return <SwipeBackBoundary
+    isFocused={() => navigation.isFocused()}
+    onBack={armed ? () => navigation.goBack() : undefined}
+    allowIOS={photoSurface || armed}
+    protectSideways
+  >{children}</SwipeBackBoundary>;
 }
 
 // Plain JS shared with the JSX runtime (libs/jsx/surface.js).

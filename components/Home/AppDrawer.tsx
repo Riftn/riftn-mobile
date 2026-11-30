@@ -61,6 +61,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { themeIconUrl } from "../../theme/icons";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../common/Reorder";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
+import { armReturnTrip } from "../../libs/returnTrip";
 import { applyNavOrder, navOrderId, resetNavOrder, saveNavOrder, useNavOrder, toggleHomeShortcut } from "../../libs/navOrder";
 import SearchRequestPrompt from "../Search/SearchRequestPrompt";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
@@ -134,7 +135,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Users", labelKey: "nav.communities", screen: ScreenNames.Communities },
   { icon: "Sparkles", labelKey: "nav.assistant", screen: ScreenNames.AIChat, tab: true },
   { icon: "SettingsCog", labelKey: "nav.settings", screen: ScreenNames.AccountSettings, requiresAuth: true },
-  { icon: "Film", labelKey: "creator.editor", screen: ScreenNames.MediaEditor },
+  { icon: "Scissors", labelKey: "creator.editor", screen: ScreenNames.MediaEditor },
   { icon: "Creator", labelKey: "commandCentre.creator", screen: ScreenNames.Creator },
   { icon: "Trophy", labelKey: "nav.leaderboard", screen: ScreenNames.Leaderboard },
   { icon: "ChartColumn", labelKey: "nav.stats", screen: ScreenNames.Stats },
@@ -680,6 +681,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       // pop sits next to Root, not in the tab params: the menu also opens
       // from Profile, and there the App stack must go back to the Root
       // underneath instead of pushing a second one.
+      // Back from the page it opens brings the menu up again.
+      armReturnTrip({ kind: "menu" });
       navigation.dispatch(menuRoute(screen, params, tab));
     },
     [navigation, onClose],

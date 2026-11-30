@@ -19,6 +19,8 @@ import { LIGHT_PAGE_FILL } from "../theme/colors";
 import { deferredScreen, preloadDeferredScreen } from "./deferredScreen";
 import { storefrontRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
+import { navigationRef } from "../App";
+import { noteNavigationAction, onNavigationState } from "../libs/returnTrip";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 
@@ -882,11 +884,35 @@ function AppNavigatorContent() {
 }
 
 /**
+ * Back from a page the menu (or the nav bar over Settings) opened goes back
+ * there instead of Home: see libs/returnTrip.
+ */
+function useReturnTrips(openDrawer: () => void) {
+  useEffect(() => {
+    const offAction = navigationRef.addListener("__unsafe_action__", (e: any) => {
+      noteNavigationAction(e?.data?.action?.type, e?.data?.noop);
+    });
+    const offState = navigationRef.addListener("state", () => {
+      if (!navigationRef.isReady()) return;
+      const origin = onNavigationState(navigationRef.getRootState() as any);
+      if (!origin) return;
+      if (origin.kind === "menu") openDrawer();
+      else (navigationRef.navigate as (name: string, params?: Record<string, unknown>) => void)(origin.name, origin.params);
+    });
+    return () => {
+      offAction();
+      offState();
+    };
+  }, [openDrawer]);
+}
+
+/**
  * The drawer reads its open state here, not in AppNavigatorContent: opening it
  * there re-rendered the whole stack navigator before the drawer could move.
  */
 function AppDrawerHost() {
-  const { drawerOpen, closeDrawer } = useDrawer();
+  const { drawerOpen, closeDrawer, openDrawer } = useDrawer();
+  useReturnTrips(openDrawer);
   return <AppDrawer visible={drawerOpen} onClose={closeDrawer} />;
 }
 
