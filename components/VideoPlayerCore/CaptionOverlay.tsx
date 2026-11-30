@@ -185,7 +185,10 @@ const CaptionOverlay: React.FC<Props> = ({
     dubLang ?? 'original',
     !!ref && prepareDub,
   );
-  const cachedDub = useCachedVideoDub(transcript?.id ?? null, dubLang, prepareDub && dubTranslation?.status === 'ready');
+  // A finished dub is looked up ahead of the switch, so it starts at once
+  // when switched on. A new one is only made for a viewer who has switched
+  // the dub on: a render takes the server minutes per video.
+  const cachedDub = useCachedVideoDub(transcript?.id ?? null, dubLang, prepareDub && dubTranslation?.status === 'ready', dubOn);
   const cachedUrl = wantDub && !audioFailed ? cachedDub?.audioUrl ?? null : null;
   useVoiceDub({
     player,
