@@ -1,7 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { DhbCoin } from "../common/DhbCoin";
 import StakingHistory from "./StakingHistory";
-import { AppTokenStaking } from "./AppTokenStaking";
+import { AppStakingPage } from "./AppStakingPage";
 import { useAppTokensConfig } from "../../hooks/useAppTokens";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import { KitButton } from "../page/PageKit";
@@ -134,7 +134,7 @@ function StakingTab() {
   }
   if (!config.data?.staking) return <LegacyStakingTab withdrawalsOnly={config.data?.enabled === true} />;
 
-  return <AppTokenStaking />;
+  return <AppStakingPage />;
 }
 
 function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boolean }) {

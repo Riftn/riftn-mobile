@@ -64,6 +64,17 @@ export function moveAppTokenStake(input: AppTokenStakeRequest): Promise<AppToken
   return apiClient.post("/app-tokens/staking", input);
 }
 
+export interface AppTokenStakingStats {
+  symbol: string;
+  /** Decimal string, everyone's staked tokens. */
+  totalStaked: string;
+  stakers: number;
+}
+
+export function getAppTokenStakingStats(): Promise<AppTokenStakingStats> {
+  return apiClient.fetch<AppTokenStakingStats>("/app-tokens/staking/stats", { isAuthRequired: false, quiet: true });
+}
+
 export function getAppTokensConfig(): Promise<AppTokensConfig> {
   return apiClient.fetch<AppTokensConfig>("/app-tokens/config", { isAuthRequired: false, quiet: true });
 }
