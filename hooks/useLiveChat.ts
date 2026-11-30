@@ -9,7 +9,7 @@ import { getAuthToken } from "../libs/auth.utils";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { createLogger } from "../libs/logger";
 import { toastError } from "../libs/toast";
-import { chatRefusalText, isAuthRefusal, type ChatRefusalPayload } from "../libs/chat-refusal";
+import { chatRefusalText, communityMuteText, isAuthRefusal, type ChatRefusalPayload } from "../libs/chat-refusal";
 import { tokenRefreshManager } from "../libs/token-refresh";
 import { t } from "i18next";
 import type {
@@ -47,6 +47,8 @@ const EVENTS = {
   DELETE: "livechat:deleteMessage",
   ADD_REACTION: "livechat:addReaction",
   REMOVE_REACTION: "livechat:removeReaction",
+  /** Public Chat: downvote someone else's line ({ messageId, on }). */
+  DOWNVOTE: "livechat:downvote",
   TYPING: "livechat:typing",
   PING: "livechat:ping",
   // Server → Client
@@ -56,6 +58,8 @@ const EVENTS = {
   MESSAGE_EDITED: "livechat:messageEdited",
   MESSAGE_DELETED: "livechat:messageDeleted",
   REACTION_UPDATED: "livechat:reactionUpdated",
+  DOWNVOTE_UPDATED: "livechat:downvoteUpdated",
+  COMMUNITY_MUTED: "livechat:communityMuted",
   USER_TYPING: "livechat:userTyping",
   USER_JOINED: "livechat:userJoined",
   USER_LEFT: "livechat:userLeft",
@@ -89,6 +93,12 @@ export interface UseLiveChatReturn {
   canModerateUser: (address?: string | null) => boolean;
   /** Until when a stream creator's timeout keeps this viewer quiet in this room. */
   mutedUntil: number | null;
+  /** Public Chat: the community voted one of your lines out; you can't post until `until`. */
+  communityMute: { until: number } | null;
+  /** Platform chat staff (lowercase): their lines can't be downvoted. */
+  staff: string[];
+  /** Public Chat: downvote someone else's line, or take your downvote back. */
+  toggleDownvote: (messageId: string) => void;
   canSend: boolean;
   typingUsers: LiveChatUser[];
   onlineCount: number;
@@ -163,6 +173,7 @@ export const useLiveChat = (
   const [canSend, setCanSend] = useState(false);
   /** Until when a stream timeout keeps this viewer quiet here, if one does. */
   const [mutedUntil, setMutedUntil] = useState<number | null>(null);
+  const [communityMute, setCommunityMute] = useState<{ until: number } | null>(null);
   const [typingUsers, setTypingUsers] = useState<LiveChatUser[]>([]);
   const [onlineCount, setOnlineCount] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -319,6 +330,8 @@ export const useLiveChat = (
         setIsModerator(data.yourUser?.isModerator || false);
         setIsSuperModerator(!!data.yourUser?.isSuperModerator);
         setStaff(Array.isArray(data.staff) ? data.staff.map((a: unknown) => String(a).toLowerCase()) : []);
+        const mutedAt = data.communityMutedUntil ? Date.parse(data.communityMutedUntil) : NaN;
+        setCommunityMute(Number.isFinite(mutedAt) && mutedAt > Date.now() ? { until: mutedAt } : null);
         setOnlineCount(data.onlineCount || data.room?.onlineCount || 0);
         // The join brings one page. A full page means older lines may exist;
         // this used to wait for 50, which the 20-line join never reaches, so
@@ -372,6 +385,24 @@ export const useLiveChat = (
         setMessages((prev) =>
           prev.map((m) => (m._id === messageId ? { ...m, reactions } : m))
         );
+      });
+
+      // Public Chat downvotes. Your own vote's echo carries `downvoted`; other
+      // people's votes only move the count.
+      socket.on(EVENTS.DOWNVOTE_UPDATED, (data: { messageId?: string; downvotes?: number; downvoted?: boolean }) => {
+        const messageId = String(data?.messageId || "");
+        if (!messageId) return;
+        const downvotes = Math.max(0, Number(data?.downvotes) || 0);
+        setMessages((prev) => prev.map((m) => (m._id === messageId
+          ? { ...m, downvotes, ...(typeof data?.downvoted === "boolean" && { downvoted: data.downvoted }) }
+          : m)));
+      });
+
+      socket.on(EVENTS.COMMUNITY_MUTED, (data: { until?: string }) => {
+        const at = data?.until ? Date.parse(data.until) : NaN;
+        if (!Number.isFinite(at)) return;
+        setCommunityMute({ until: at });
+        toastError(communityMuteText({ until: at }));
       });
 
       socket.on(EVENTS.USER_TYPING, ({ user: u, isTyping }: { user: LiveChatUser; isTyping: boolean }) => {
@@ -472,6 +503,15 @@ export const useLiveChat = (
         if (code === "BANNED" || banned) {
           setIsBanned(true);
           setCanSend(false);
+        }
+        if (code === "COMMUNITY_MUTED" && typeof data.retryAfterSeconds === "number") {
+          setCommunityMute({ until: Date.now() + data.retryAfterSeconds * 1000 });
+        }
+        // A refused downvote: undo the count we drew ahead of the server.
+        if (code === "DOWNVOTE") {
+          const undo = pendingDownvoteRef.current;
+          pendingDownvoteRef.current = null;
+          if (undo) setMessages((prev) => prev.map((m) => (m._id === undo.id ? { ...m, downvotes: undo.downvotes, downvoted: undo.downvoted } : m)));
         }
         const text = chatRefusalText(data);
         if (text) toastError(text);
@@ -630,6 +670,20 @@ export const useLiveChat = (
     socketRef.current?.emit(EVENTS.ADD_REACTION, withToken({ messageId, emoji }));
   }, []);
 
+  const pendingDownvoteRef = useRef<{ id: string; downvotes?: number; downvoted?: boolean } | null>(null);
+  const toggleDownvote = useCallback((messageId: string) => {
+    const me = (user?.walletAddress || user?.address || "").toLowerCase();
+    if (!me) return;
+    const line = messagesRef.current.find((m) => m._id === messageId);
+    if (!line || (line.senderAddress || "").toLowerCase() === me) return;
+    const on = !line.downvoted;
+    pendingDownvoteRef.current = { id: messageId, downvotes: line.downvotes, downvoted: line.downvoted };
+    setMessages((prev) => prev.map((m) => (m._id === messageId
+      ? { ...m, downvoted: on, downvotes: Math.max(0, (m.downvotes ?? 0) + (on ? 1 : -1)) }
+      : m)));
+    socketRef.current?.emit(EVENTS.DOWNVOTE, withToken({ messageId, on }));
+  }, [user?.walletAddress, user?.address]);
+
   const removeReaction = useCallback((messageId: string, emoji: string) => {
     socketRef.current?.emit(EVENTS.REMOVE_REACTION, withToken({ messageId, emoji }));
   }, []);
@@ -781,6 +835,9 @@ export const useLiveChat = (
     isModerator,
     canModerateUser,
     mutedUntil,
+    communityMute,
+    staff,
+    toggleDownvote,
     canSend,
     typingUsers,
     onlineCount,

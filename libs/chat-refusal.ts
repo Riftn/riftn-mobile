@@ -30,7 +30,39 @@ export function chatRefusalText(data: ChatRefusalPayload | null | undefined): st
       }) || `Slow down! Too many messages in a row. Try again in ${wait}, or wait for someone else to reply.`
     );
   }
+  if (data?.code === "COMMUNITY_MUTED" && typeof data.retryAfterSeconds === "number") {
+    return communityMuteText({ until: Date.now() + data.retryAfterSeconds * 1000 });
+  }
   return data?.message || "";
+}
+
+/** "7 days" / "5 hours": how long a community mute has left. */
+export function formatMuteWait(until: number, now = Date.now()): string {
+  const ms = Math.max(0, until - now);
+  const hours = Math.ceil(ms / 3_600_000);
+  if (hours <= 24) {
+    return hours <= 1
+      ? t("publicChat.muteHour", { defaultValue: "1 hour" })
+      : t("publicChat.muteHours", { defaultValue: "{{count}} hours", count: hours });
+  }
+  const days = Math.ceil(ms / 86_400_000);
+  return days === 1
+    ? t("publicChat.muteDay", { defaultValue: "1 day" })
+    : t("publicChat.muteDays", { defaultValue: "{{count}} days", count: days });
+}
+
+/**
+ * What someone the community voted out of Public Chat is told: muted by
+ * decentralized moderation, and how long is left.
+ */
+export function communityMuteText(mute: { until: number }): string {
+  const wait = formatMuteWait(mute.until);
+  return (
+    t("publicChat.communityMuted", {
+      defaultValue: "Muted by decentralized moderation. The community didn't like your input! Try again in {{wait}}.",
+      wait,
+    }) || `Muted by decentralized moderation. The community didn't like your input! Try again in ${wait}.`
+  );
 }
 
 /**
