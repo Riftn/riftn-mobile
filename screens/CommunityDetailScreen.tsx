@@ -22,6 +22,7 @@ import { storageImageSource } from "../libs/cdnImage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import ScreenHeader from "../components/ScreenHeader";
+import { typingLine, useRoomTypers } from "../libs/community-typing";
 import CommunityFeedRoute from "../components/Communities/CommunityFeedRoute";
 import CommunityShareMenu from '../components/Communities/CommunityShareMenu';
 import AddExistingPost from '../components/Communities/AddExistingPost';
@@ -148,6 +149,8 @@ const CommunityDetailScreen: React.FC = () => {
   // The official Riftn community's chat is Public Chat: its Chat tab (or a
   // link to it) opens the public room instead of a second, separate chat.
   const isPublicChat = isPublicChatCommunity(community?.id);
+  // "Araf is typing…" under the header while someone types in the chat (Requests 627a12c9).
+  const typingText = typingLine(useRoomTypers(tab === "chat" && !isPublicChat ? community?.id : null, walletAddress), t);
   useEffect(() => {
     if (isPublicChat && tab === "chat") {
       setTab("posts");
@@ -820,6 +823,7 @@ const CommunityDetailScreen: React.FC = () => {
       />
       <ScreenHeader
         title={t("communities.title")}
+        subtitle={tab === "chat" ? typingText ?? undefined : undefined}
         rightContent={(isMember && kind === "group") || (tab === "chat" && (isMember || !community.is_private)) ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             {tab === "chat" && (isMember || !community.is_private) ? (

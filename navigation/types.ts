@@ -282,6 +282,7 @@ export type AppStackParamList = {
   [ScreenNames.PlayCoin]: { symbol: string };
   [ScreenNames.StreamWich]: undefined;
   [ScreenNames.Gratitude]: { game?: string } | undefined;
+  [ScreenNames.Debates]: { debate?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;
   [ScreenNames.Chestard]: undefined;
   [ScreenNames.Splurge]: undefined;

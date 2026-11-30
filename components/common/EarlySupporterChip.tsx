@@ -2,8 +2,9 @@
  * Early supporter badge (mobile)
  * ==============================
  * Beside the name on a profile, for anyone with at least one request on the
- * Requests board that shipped (Requests 4dbc2296). Tapping it opens their
- * latest shipped request. Twin of web's components/app/EarlySupporterChip.tsx.
+ * Requests board that shipped (Requests 4dbc2296). Tapping it slides out
+ * what it means (Requests f4227ed5: a bare icon that jumped to Build made no
+ * sense); tapping that line opens their latest shipped request. Twin of web's components/app/EarlySupporterChip.tsx.
  *
  * It used to be a grey "Early supporter" text chip; it is now one special
  * badge by the name's badge, in the look the poster sent (Requests
@@ -12,8 +13,8 @@
  * The chip came out with a one-day head start for the person who asked for
  * it, so it rides useEarlyAccess like any feature built from a request.
  */
-import React, { FC } from "react";
-import { View, TouchableOpacity } from "react-native";
+import React, { FC, useEffect, useRef, useState } from "react";
+import { Animated, Easing, Pressable, Text, View } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -21,6 +22,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { useEarlyAccess, useEarlySupporter } from "../../hooks/useEarlyAccess";
 import { EARLY_SUPPORTER_OPEN_BY, EARLY_SUPPORTER_REQUEST_ID } from "../../libs/early-access";
 import { formatCount } from "../../libs/format-count";
+import { useAppTheme } from "../../context/ThemeContext";
 
 interface EarlySupporterChipProps {
   address?: string | null;
@@ -29,9 +31,20 @@ interface EarlySupporterChipProps {
 
 const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) => {
   const { t } = useTranslation();
+  const { isLight } = useAppTheme();
   const navigation = useNavigation<any>();
   const open = useEarlyAccess(EARLY_SUPPORTER_REQUEST_ID, EARLY_SUPPORTER_OPEN_BY);
   const { data } = useEarlySupporter(address, username, open);
+  const [shown, setShown] = useState(false);
+  const fade = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(fade, {
+      toValue: shown ? 1 : 0,
+      duration: shown ? 280 : 200,
+      easing: shown ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [fade, shown]);
 
   if (!open || !data || data.shipped < 1) return null;
 
@@ -39,24 +52,34 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
     defaultValue: "Early supporter: {{value}} of their requests shipped",
     value: formatCount(data.shipped),
   });
+  const openRequest = () =>
+    navigation.navigate(ScreenNames.FeatureRequests, data.latestId ? { requestId: data.latestId } : undefined);
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={8}
-      onPress={() =>
-        navigation.navigate(
-          ScreenNames.FeatureRequests,
-          data.latestId ? { requestId: data.latestId } : undefined,
-        )
-      }
-    >
-      <View style={{ height: 30, justifyContent: "center" }}>
+    <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
+      <Pressable
+        onPress={() => setShown((v) => !v)}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ expanded: shown }}
+        style={({ pressed }) => ({ height: 30, justifyContent: "center", opacity: pressed ? 0.85 : 1 })}
+      >
         <EarlySupporterBadgeArt size={22} />
-      </View>
-    </TouchableOpacity>
+      </Pressable>
+      {shown ? (
+        <Animated.View style={{ flexShrink: 1, opacity: fade, transform: [{ translateX: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
+          <Text
+            onPress={openRequest}
+            accessibilityRole="link"
+            numberOfLines={1}
+            style={{ marginLeft: 5, fontSize: 13, fontWeight: "600", color: isLight ? "hsla(285, 60%, 32%, 1)" : "hsla(285, 90%, 82%, 1)" }}
+          >
+            {label}
+          </Text>
+        </Animated.View>
+      ) : null}
+    </View>
   );
 };
 
