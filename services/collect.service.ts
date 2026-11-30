@@ -140,10 +140,12 @@ export interface Creation {
   createdAt: string | null;
 }
 
-/** One event on the NFT / Fractions market, as the activity feed shows it. */
+/** One event on the NFT / Fractions market, or a payment, as the activity feed shows it. */
 export type MarketActivityVerb =
   | "bought" | "claimed" | "listed" | "fractioned" | "offered" | "sent"
-  | "swapped" | "auctioned" | "won" | "dropped" | "minted";
+  | "swapped" | "auctioned" | "won" | "dropped" | "minted"
+  | "tipped" | "sentTokens" | "unlocked" | "staked" | "unstaked"
+  | "earnedBounty" | "boughtUsername" | "boughtAccount";
 
 export interface MarketActivityPerson {
   address: string;
@@ -166,7 +168,8 @@ export interface MarketActivityItem {
 export interface MarketActivityEvent {
   id: string;
   verb: MarketActivityVerb;
-  market: "fractions" | "nft";
+  /** wallet = tips, sends, unlocks, staking, bounties and name/account sales. */
+  market: "fractions" | "nft" | "wallet";
   at: string;
   actor: MarketActivityPerson;
   other: MarketActivityPerson | null;
@@ -182,7 +185,7 @@ export const collect = {
   activity: async (params: { limit?: number; before?: string | null }) =>
     apiClient.fetch<{ items: MarketActivityEvent[]; nextBefore: string | null }>("/market/activity", {
       ...(await asViewer()),
-      params: { limit: params.limit ?? 20, before: params.before ?? undefined },
+      params: { all: 1, limit: params.limit ?? 20, before: params.before ?? undefined },
     }),
   creations: () => apiClient.fetch<{ items: Creation[] }>("/collect/creations", authed),
   editions: (tokenIds: (string | number)[]) =>

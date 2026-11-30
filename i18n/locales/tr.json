@@ -13404,6 +13404,15 @@
   },
   "fractions": {
     "feed": {
+      "tipped": "bahşiş gönderdi:",
+      "sentTokens": "token gönderdi:",
+      "unlocked": "kilidini açtı:",
+      "staked": "token stake etti",
+      "unstaked": "stake'ten token çekti",
+      "earnedBounty": "ödül kazandı:",
+      "boughtUsername": "kullanıcı adını satın aldı:",
+      "boughtAccount": "hesabı satın aldı:",
+      "on": "gönderi:",
       "bought": "satın aldı:",
       "claimed": "ücretsiz pay aldı:",
       "listed": "satışa çıkardı:",

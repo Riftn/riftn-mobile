@@ -12559,6 +12559,15 @@
   },
   "fractions": {
     "feed": {
+      "tipped": "dio propina a",
+      "sentTokens": "envió tokens a",
+      "unlocked": "desbloqueó",
+      "staked": "hizo staking de tokens",
+      "unstaked": "retiró tokens del staking",
+      "earnedBounty": "ganó una recompensa en",
+      "boughtUsername": "compró el nombre de usuario",
+      "boughtAccount": "compró la cuenta",
+      "on": "en",
       "bought": "compró",
       "claimed": "reclamó fracciones gratis de",
       "listed": "puso en venta",

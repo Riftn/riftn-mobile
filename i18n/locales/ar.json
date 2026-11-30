@@ -12586,6 +12586,15 @@
   },
   "fractions": {
     "feed": {
+      "tipped": "أرسل إكرامية إلى",
+      "sentTokens": "أرسل رموزًا إلى",
+      "unlocked": "فتح",
+      "staked": "راهن برموز",
+      "unstaked": "سحب رموزه المرهونة",
+      "earnedBounty": "ربح مكافأة على",
+      "boughtUsername": "اشترى اسم المستخدم",
+      "boughtAccount": "اشترى الحساب",
+      "on": "على",
       "bought": "اشترى",
       "claimed": "حصل مجانًا على حصص من",
       "listed": "عرض للبيع",
