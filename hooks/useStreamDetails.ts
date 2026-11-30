@@ -3,6 +3,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { AppState } from 'react-native';
 import { getLiveStream, getStreamKey, LiveStreamEntity } from '../services/live.service';
 import { streamRefreshInterval } from '../libs/live-status';
+import { prefetchedLiveStream } from '../libs/live-stream-prefetch';
 
 export interface UseStreamDetailsResult {
   streamEntity: LiveStreamEntity | null;
@@ -17,8 +18,12 @@ export interface UseStreamDetailsResult {
 
 export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): UseStreamDetailsResult => {
   const { t: _copy } = _useCopy();
-  const [streamEntity, setStreamEntity] = useState<LiveStreamEntity | null>(null);
-  const [streamLoading, setStreamLoading] = useState<boolean>(!!streamId);
+  // A viewer swiping between lives starts from the room's read-ahead answer
+  // and refreshes it quietly, instead of a black screen until its first read.
+  const [streamEntity, setStreamEntity] = useState<LiveStreamEntity | null>(
+    () => (fetchKey ? null : prefetchedLiveStream(streamId)),
+  );
+  const [streamLoading, setStreamLoading] = useState<boolean>(!!streamId && !streamEntity);
   const [streamError, setStreamError] = useState<string | null>(null);
   const [streamKeyValue, setStreamKeyValue] = useState<string | null>(null);
   const [streamKeyLoading, setStreamKeyLoading] = useState<boolean>(false);
@@ -68,15 +73,16 @@ export const useStreamDetails = (streamId?: string, fetchKey: boolean = true): U
 
   useEffect(() => {
     generation.current += 1;
-    setStreamEntity(null);
+    const seed = fetchKey ? null : prefetchedLiveStream(streamId);
+    setStreamEntity(seed);
     setStreamKeyValue(null);
     setStreamKeyLoading(false);
     setStreamKeyError(null);
-    setStreamLoading(!!streamId);
+    setStreamLoading(!!streamId && !seed);
     setStreamError(null);
     setFailures(0);
     if (!streamId) return;
-    fetchStream();
+    fetchStream(!!seed);
     if (fetchKey) fetchStreamKey();
     return () => { generation.current += 1; };
   }, [streamId, fetchKey]);

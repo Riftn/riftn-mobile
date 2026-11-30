@@ -15,6 +15,11 @@ jest.mock('../../context/ThemeContext', () => ({
   useAppTheme: () => ({ isLight: true }),
   DarkRoomProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  const slide = { duration: () => ({}) };
+  return { __esModule: true, default: { View }, SlideInDown: slide, SlideInUp: slide };
+});
 jest.mock('../../modules/system-bars', () => ({ setNavigationBarDarkIcons: jest.fn() }));
 jest.mock('../../components/VideoPlayer/LiveStreamPlayer', () => {
   const React = require('react');
