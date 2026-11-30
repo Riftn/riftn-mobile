@@ -103,6 +103,8 @@ async function asViewer() {
 
 export const cardsApi = {
   binder: async (address: string) => apiClient.fetch<CardBinder>(`/cards/${address.toLowerCase()}`, await asViewer()),
+  /** Just how many cards someone holds, for the profile tab badge. */
+  count: async (address: string) => apiClient.fetch<{ address: string; count: number }>(`/cards/${address.toLowerCase()}/count`, await asViewer()),
   trades: () => apiClient.fetch<{ items: CardTrade[] }>("/cards/trades", { quiet: true }),
   create: (body: { chainId: number; to: string; components: OrderComponents; signature: string }) =>
     apiClient.fetch<{ trade: CardTrade }>("/cards/trades", { method: "POST", body }),

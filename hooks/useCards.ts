@@ -12,15 +12,31 @@ import type { Signer } from "../services/nft-market.service";
 export const cardKeys = {
   binder: (address: string) => ["cards", "binder", address.toLowerCase()] as const,
   trades: (me: string) => ["cards", "trades", me] as const,
+  count: (address: string) => ["cards", "count", address.toLowerCase()] as const,
 };
 
-export function useCardBinder(address: string | null | undefined) {
+export function useCardBinder(address: string | null | undefined, options: { enabled?: boolean } = {}) {
   const key = (address || "").toLowerCase();
   return useQuery({
     queryKey: cardKeys.binder(key),
     queryFn: () => cardsApi.binder(key),
-    enabled: !!key,
+    enabled: !!key && options.enabled !== false,
     staleTime: 30_000,
+  });
+}
+
+/**
+ * How many cards someone holds, for the profile tab badge: a light read the
+ * profile asks for as it opens, so the tab has its number with the rest.
+ */
+export function useCardCount(address: string | null | undefined) {
+  const key = (address || "").toLowerCase();
+  return useQuery({
+    queryKey: cardKeys.count(key),
+    queryFn: () => cardsApi.count(key),
+    enabled: /^0x[0-9a-f]{40}$/.test(key),
+    staleTime: 60_000,
+    retry: 1,
   });
 }
 
