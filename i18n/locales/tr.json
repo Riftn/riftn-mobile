@@ -8561,6 +8561,12 @@
     }
   },
   "upload": {
+    "liveTiming": {
+      "later": "Daha sonraya planla",
+      "laterHint": "Takipçilerin başlamadan önce bir hatırlatma alır.",
+      "nowHint": "Go Live'a dokunduğun anda kameran açılır.",
+      "nowHintStage": "Başlat'a dokunduğun anda sahnen açılır."
+    },
     "translate": "Çevir",
     "translateTo": "Şu dile çevir",
     "searchLanguages": "Dilleri ara",
