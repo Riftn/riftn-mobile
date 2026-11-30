@@ -1,4 +1,5 @@
 import { DM_PHOTO_BATCH_LIMIT } from "../../libs/dm-e2ee/media";
+import { useNoteHold, type NoteGesture } from "./VideoNote";
 import { usePerfProbe } from "../../libs/perfTrace";
 import { useKeyboardSwap } from "../../hooks/useKeyboardSwap";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -112,6 +113,8 @@ interface ChatInputBarProps {
   allowLock?: boolean;
   onSendGif: (url: string, caption?: string) => Promise<boolean>;
   onStartVoice: () => void;
+  /** Voice + round video notes from one button: tap switches, hold records, slide up locks. */
+  noteGesture?: NoteGesture;
   onTypingChange?: (isTyping: boolean) => void;
   disabled?: boolean;
   disabledMessage?: string;
@@ -201,6 +204,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   allowLock = false,
   onSendGif,
   onStartVoice,
+  noteGesture,
   onTypingChange,
   disabled = false,
   disabledMessage,
@@ -1207,7 +1211,9 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
                   style={INPUT_TEXT}
                 />
               </View>
-              {showVoiceAction ? (
+              {showVoiceAction && noteGesture ? (
+                <NoteButton gesture={noteGesture} accent={accent} disabled={enhancing || insufficientBalance} />
+              ) : showVoiceAction ? (
                 <TouchableOpacity
                   onPress={onStartVoice}
                   disabled={enhancing || insufficientBalance}
@@ -1372,3 +1378,27 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
 };
 
 export default memo(ChatInputBarComponent);
+
+/** The mic / camera button for notes: tap switches, hold records, slide up locks. */
+const NoteButton: React.FC<{ gesture: NoteGesture; accent: string; disabled?: boolean }> = ({ gesture, accent, disabled }) => {
+  const { t } = useTranslation();
+  const handlers = useNoteHold(gesture, disabled);
+  const video = gesture.mode === "video";
+  return (
+    <View
+      {...handlers}
+      hitSlop={8}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={video
+        ? t("dm.videoNoteButton", { defaultValue: "Video note. Hold to record, tap for voice" })
+        : t("dm.voiceNoteButton", { defaultValue: "Voice note. Hold to record, tap for video" })}
+      accessibilityState={{ disabled: !!disabled }}
+      style={{ opacity: disabled ? 0.35 : 1 }}
+    >
+      <View className="items-center justify-center" style={[SEND_DOT, { backgroundColor: accent }]}>
+        <Icon name={video ? "Video" : "Mic"} size={18} color="#0B0B0C" />
+      </View>
+    </View>
+  );
+};

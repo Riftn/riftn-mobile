@@ -98,7 +98,9 @@ import ImageViewerModal from "../common/ImageViewerModal";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../Comments/VoiceNoteRecorder";
 import type { VoiceNoteResult } from "../Comments/VoiceNoteRecorder";
 import { uploadLiveChatImage } from "../../services/livechat.service";
-import { toastError } from "../../libs/toast";
+import { toastError, toastInfo } from "../../libs/toast";
+import { useNoteHold, useNoteMode, useVideoNoteRecorder, VideoNoteOverlay, NoteHoldHint, type NoteGesture } from "../DM/VideoNote";
+import RoundVideoNote from "../DM/RoundVideoNote";
 import { askAiAdmin, getCommunityMemberRow } from "../../services/communities.service";
 import { MemberActionsSheet, canTargetMember } from "./manage/MemberActionsSheet";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -282,7 +284,11 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           </Pressable>
         )}
 
-        {message.message_type === "voice" && !!message.image_url ? (
+        {message.message_type === "video_note" && !!message.image_url ? (
+          <View style={{ marginTop: 2, marginBottom: 4 }}>
+            <RoundVideoNote uri={message.image_url} onLongPress={() => onLongPress(message)} />
+          </View>
+        ) : message.message_type === "voice" && !!message.image_url ? (
           <View style={{ marginBottom: 4, maxWidth: 260 }}>
             <VoiceNotePlayer audioUrl={message.image_url} compact />
           </View>
@@ -898,10 +904,10 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
 
   // A GIF or voice note goes out at once, like web, then the same after-send
   // steps as text: reply cleared, scrolled to the bottom, slow mode shown.
-  const sendMedia = useCallback(async (type: "gif" | "voice" | "image", url: string, caption = "") => {
+  const sendMedia = useCallback(async (type: "gif" | "voice" | "image" | "video_note", url: string, caption = "") => {
     setSending(true);
     try {
-      await sendMessage(type === "voice" ? url : caption, replyTo?.id, { type, url });
+      await sendMessage(type === "voice" || type === "video_note" ? url : caption, replyTo?.id, { type, url });
       setReplyTo.complete(replyTo, null);
       atBottomRef.current = true;
       scrollToBottom();
@@ -959,6 +965,65 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
   }, [myAddress, sendMedia, t, text, setText]);
 
   const recorder = useVoiceRecorder({ onRecordingComplete: handleVoiceDone, onCancel: () => {} });
+
+  // Round video notes: uploaded like a voice note, posted as a video_note line.
+  const handleVideoNoteDone = useCallback(async (uri: string) => {
+    if (!myAddress) return;
+    setSending(true);
+    try {
+      const mov = /\.mov$/i.test(uri);
+      const name = uri.split("/").pop() || `video-note-${Date.now()}.${mov ? "mov" : "mp4"}`;
+      const { url } = await uploadLiveChatImage(uri, mov ? "video/quicktime" : "video/mp4", name, myAddress);
+      await sendMedia("video_note", url);
+    } catch (e: any) {
+      toastError(e?.message || t("dm.videoNoteFailedSend", { defaultValue: "Couldn't send the video note" }));
+      setSending(false);
+    }
+  }, [myAddress, sendMedia, t]);
+  const videoNote = useVideoNoteRecorder(handleVideoNoteDone);
+  const [noteMode, toggleNoteMode] = useNoteMode();
+  const noteHold = useRef<{ kind: "voice" | "video"; locked: boolean } | null>(null);
+  const [noteHeld, setNoteHeld] = useState(false);
+  useEffect(() => {
+    if (!recorder.isRecording && !recorder.isStopping && !videoNote.active) { noteHold.current = null; setNoteHeld(false); }
+  }, [recorder.isRecording, recorder.isStopping, videoNote.active]);
+  const noteGesture = useMemo<NoteGesture>(() => ({
+    mode: noteMode,
+    onToggle: () => {
+      const next = toggleNoteMode();
+      toastInfo(next === "video"
+        ? t("dm.videoNoteMode", { defaultValue: "Video note: hold to record" })
+        : t("dm.voiceNoteMode", { defaultValue: "Voice note: hold to record" }));
+    },
+    onHoldStart: () => {
+      noteHold.current = { kind: noteMode, locked: false };
+      setNoteHeld(true);
+      if (noteMode === "video") void videoNote.begin();
+      else void recorder.startRecording();
+    },
+    onHoldEnd: () => {
+      const held = noteHold.current;
+      noteHold.current = null;
+      setNoteHeld(false);
+      if (!held) return;
+      if (held.kind === "video") videoNote.stop(true);
+      else void recorder.stopRecording();
+    },
+    onLock: () => {
+      if (noteHold.current) noteHold.current.locked = true;
+      setNoteHeld(false);
+      if (noteHold.current?.kind === "video") videoNote.lock();
+    },
+    onCancel: () => {
+      const held = noteHold.current;
+      noteHold.current = null;
+      setNoteHeld(false);
+      if (!held) return;
+      if (held.kind === "video") videoNote.stop(false);
+      else void recorder.cancelRecording();
+    },
+  }), [noteMode, toggleNoteMode, videoNote, recorder, t]);
+  const noteHandlers = useNoteHold(noteGesture, sending || cooldown > 0);
 
   // Read through a ref so this keeps its identity when a message arrives; it
   // is handed to every row.
@@ -1344,7 +1409,7 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
               <Text style={styles.noticeText}>{composerNotice}</Text>
             </View>
           )
-        ) : recorder.isRecording || recorder.isStopping ? (
+        ) : (recorder.isRecording || recorder.isStopping) && !noteHold.current ? (
           <View style={{ flex: 1 }}>
             <VoiceNoteRecordingOverlay recorder={recorder} />
           </View>
@@ -1374,16 +1439,18 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
                   <Icon name="Image" size={17} color="#A1A1AA" />
                 </Pressable>
                 {!text.trim() && (
-                  <Pressable
-                    onPress={() => recorder.startRecording()}
-                    disabled={sending || cooldown > 0}
-                    style={styles.mediaBtn}
+                  <View
+                    {...noteHandlers}
+                    style={[styles.mediaBtn, (sending || cooldown > 0) && { opacity: 0.45 }]}
                     hitSlop={4}
+                    accessible
                     accessibilityRole="button"
-                    accessibilityLabel={t("comments.recordVoice")}
+                    accessibilityLabel={noteMode === "video"
+                      ? t("dm.videoNoteButton", { defaultValue: "Video note. Hold to record, tap for voice" })
+                      : t("dm.voiceNoteButton", { defaultValue: "Voice note. Hold to record, tap for video" })}
                   >
-                    <Icon name="Mic" size={17} color="#A1A1AA" />
-                  </Pressable>
+                    <Icon name={noteMode === "video" ? "Video" : "Mic"} size={17} color="#A1A1AA" />
+                  </View>
                 )}
               </View>
             )}
@@ -1418,7 +1485,16 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
             </Pressable>
           </>
         )}
+        {(recorder.isRecording || recorder.isStopping) && noteHold.current ? (
+          // A held voice note: the bar covers the row, which stays mounted
+          // underneath because the press lives on its mic.
+          <View style={[StyleSheet.absoluteFill, { justifyContent: "flex-end", backgroundColor: "#0B0B0C" }]}>
+            {noteHeld ? <View style={{ position: "absolute", left: 0, right: 0, bottom: "100%", paddingBottom: 8 }}><NoteHoldHint /></View> : null}
+            <VoiceNoteRecordingOverlay recorder={recorder} />
+          </View>
+        ) : null}
       </View>
+      <VideoNoteOverlay rec={videoNote} />
 
       {gifOpen && (
         <GifPicker
