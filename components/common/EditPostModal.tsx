@@ -15,6 +15,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Alert,
+  Keyboard,
 } from "react-native";
 import { PostFormatControls, usePostTextSelection } from "./PostTextFormatting";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -35,12 +36,12 @@ import { useShopLinkAllowance } from "../../hooks/useShopLinks";
 import { usePostDiscussionSettings, useSetCommonGround } from "../../hooks/usePostDiscussionSettings";
 import { useUser } from "../../context/AuthContext";
 import { toastSuccess, toastError } from "../../libs";
-import { useKeyboard } from "../../hooks/useKeyboard";
 import { useMentions } from "../../hooks/useMentions";
 import EditPostImages from './EditPostImages';
 import EditPostCover from './EditPostCover';
 import { CONTENT_WARNING_MAX } from '../Home/ContentWarningGate';
 import { useTranslation } from "react-i18next";
+import { ErrorBoundary } from "../ErrorBoundary";
 import { ARTICLE_BODY_MAX, ARTICLE_IMAGE_MAX, ARTICLE_RAW_MAX, articleImages, articleTextLength } from '../../libs/article';
 
 interface EditPostModalProps {
@@ -242,20 +243,43 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
   }, [tokenId, replacing]);
 
   const [categoriesLoading, setCategoriesLoading] = useState(false);
-  const { height: kbHeight, isVisible: kbVisible } = useKeyboard();
-
-  // Sync when modal opens with latest props
+  // Once the card has settled above the keyboard, bring the field being typed
+  // in back into view inside it (the card got shorter under it).
+  const scrollRef = useRef<ScrollView>(null);
   useEffect(() => {
-    if (visible) {
-      setTitle.initialize(initialTitle);
-      setDescription.initialize(initialDescription);
-      setArticleBody.initialize(initialArticleBody ?? "");
-      setSelectedCategories.initialize(initialCategories);
-      setCommentsDisabled(initialCommentsDisabled);
-      setIsMature(initialContentRating === "mature");
-      setIsForKids(initialForKids === true);
-    }
-  }, [visible, initialTitle, initialDescription, initialArticleBody, initialCategories, initialCommentsDisabled, initialContentRating, initialForKids, setArticleBody, setDescription, setSelectedCategories, setTitle]);
+    if (!visible) return;
+    const sub = Keyboard.addListener("keyboardDidShow", () => {
+      const input = (TextInput as any).State?.currentlyFocusedInput?.();
+      if (input) scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard?.(input, 24, true);
+    });
+    return () => sub.remove();
+  }, [visible]);
+
+  // Fill the fields once, when the editor opens on a post. Re-running this on
+  // every prop change put the switches back while they were being changed:
+  // Shorts hands a fresh `[]` for the categories on each render, so a switch
+  // tapped off snapped back on the next frame and the sheet redrew under the
+  // finger.
+  const openedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!visible) { openedFor.current = null; return; }
+    const key = String(tokenId);
+    if (openedFor.current === key) return;
+    openedFor.current = key;
+    setTitle.initialize(initialTitle);
+    setDescription.initialize(initialDescription);
+    setArticleBody.initialize(initialArticleBody ?? "");
+    setSelectedCategories.initialize(initialCategories);
+    setCommentsDisabled(initialCommentsDisabled);
+    setIsMature(initialContentRating === "mature");
+    setIsForKids(initialForKids === true);
+    setSpoilerText(initialSpoilerText);
+    setQuotePolicy(initialQuotePolicy);
+    setReplyPolicy(initialReplyPolicy);
+    setVisibility(startVisibility);
+    setPickedIds(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, tokenId]);
 
   // Load categories when modal opens
   useEffect(() => {
@@ -328,7 +352,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       if (trimmedDesc !== initialDescription) payload.description = trimmedDesc;
       if (initialArticleBody !== undefined && articleBody.trim() !== initialArticleBody) payload.articleBody = articleBody.trim();
       if (
-        JSON.stringify(selectedCategories.sort()) !==
+        JSON.stringify([...selectedCategories].sort()) !==
         JSON.stringify([...(initialCategories || [])].sort())
       ) {
         payload.category = selectedCategories;
@@ -470,7 +494,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     isForKids !== (initialForKids === true) ||
     JSON.stringify(shopLinks) !== JSON.stringify(initialShopLinks ?? []) ||
     JSON.stringify([...listingIds].sort()) !== JSON.stringify([...attachedIds].sort()) ||
-    JSON.stringify(selectedCategories.sort()) !==
+    JSON.stringify([...selectedCategories].sort()) !==
       JSON.stringify([...(initialCategories || [])].sort());
 
   return (
@@ -484,9 +508,27 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       blurIntensity={40}
       dismissible={!saving && !replacing}
     >
+      {/* Padding lives on the content, not on the ScrollView: Android clips a
+          scroll view's children to its padding, which cut the Save row in
+          half at the bottom. No keyboard padding either: the card is already
+          lifted clear of the keyboard by GlassModal, and adding the keyboard
+          height again parked a dead block under Save and made the card jump. */}
+      <ErrorBoundary scope="edit-post" renderFallback={(retry) => (
+        <View className="p-5">
+          <Text className="text-white text-sm mb-3">{t("editPost.loadFailed", { defaultValue: "This post could not be opened for editing." })}</Text>
+          <View className="flex-row">
+            <TouchableOpacity onPress={onClose} className="flex-1 mr-2 py-3 rounded-xl bg-white/5 border border-white/10 items-center" activeOpacity={0.8}>
+              <Text className="text-theme-neutrals-300 text-sm font-medium">{t("common.close", { defaultValue: "Close" })}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={retry} className="flex-1 py-3 rounded-xl bg-white items-center" activeOpacity={0.8}>
+              <Text className="text-black text-sm font-semibold">{t("common.retry", { defaultValue: "Try again" })}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}>
       <ScrollView
-        className="p-5"
-        contentContainerStyle={{ paddingBottom: kbVisible ? kbHeight + 16 : 8 }}
+        ref={scrollRef}
+        contentContainerStyle={{ padding: 20, paddingBottom: 20 }}
         showsVerticalScrollIndicator={false}
         bounces={false}
         keyboardShouldPersistTaps="handled"
@@ -665,12 +707,11 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
           </>
         ) : null}
 
-        {/* Categories */}
-        {categoriesLoading ? (
-          <ActivityIndicator size="small" color="#9CA3AF" className="my-2" />
-        ) : (
-          <>
-          <View className="mt-2">
+        {/* Categories. Only this row waits for the list; the switches under it
+            are drawn straight away so nothing drops in a moment later. */}
+        <>
+          <View className="mt-2" style={{ minHeight: 24 }}>
+            {categoriesLoading ? null : <>
             {selectedCategories.length > 0 && (
               <View className="flex-row flex-wrap gap-2 mb-2">
                 {selectedCategories.map((c) => (
@@ -700,6 +741,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
+            </>}
           </View>
 
           {/* Shop board. Affiliate links a creator forgot to add at upload —
@@ -883,8 +925,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
             onAdd={addCategory}
             onRemove={removeCategory}
           />
-          </>
-        )}
+        </>
 
         {/* Replace the file behind the post. The post survives — same link,
             same views, same comments — which is the entire reason this exists
@@ -951,6 +992,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
           </View>
         </View>
       </ScrollView>
+      </ErrorBoundary>
 
       <ShopSheet
         draftScope={`post:edit:${tokenId}`}
