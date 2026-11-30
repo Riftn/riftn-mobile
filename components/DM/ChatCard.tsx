@@ -13,7 +13,6 @@ import { useAppPrefs } from "../../hooks/useAppPrefs";
  * Written dark; System Light turns the greys around as it renders.
  */
 
-export const CHAT_CARD_INSET = 12;
 /** Chat rows: 16px in, a 52px photo, 12px gap, so the text starts at 80. */
 export const CHAT_ROW_INSET = 16;
 export const CHAT_ROW_PHOTO = 52;
