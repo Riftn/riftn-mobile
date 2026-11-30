@@ -339,7 +339,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             onPress={moment ? () => void openMoments() : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar")}
             onLongPress={() => imageMenu.open("avatar")}
           />
-          <MomentAvatarOutline peek={moment} radius={PROFILE_AVATAR_RADIUS} />
+          <MomentAvatarOutline peek={live ? null : moment} radius={PROFILE_AVATAR_RADIUS} orbit={{ size: PROFILE_AVATAR_SIZE }} />
           <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} color={colors.accent} />
           </Animated.View>
           {(!isBlocked || !!onOpenOptions) && (
