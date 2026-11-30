@@ -1,8 +1,11 @@
 import { useDraftState } from '../../hooks/useDraftState';
 /**
- * EditPostModal - Glass modal for editing post title, description & categories
+ * EditPostModal - the post editor: a tall sheet with three tabs.
  *
- * Uses GlassModal with center presentation and category chips.
+ * Post (pictures, title, text, categories), Audience (who sees, replies and
+ * quotes, plus the comment and rating switches) and Settings (warning, Common
+ * Ground, shop board, video file). Each tab is short. Cancel and Save are
+ * pinned to the bottom of the sheet and ride above the keyboard.
  */
 import { normalizeCategoryName } from "../../libs/strings.util";
 import { MATURE_CONTENT_ENABLED } from "../../config/storefront";
@@ -16,12 +19,17 @@ import {
   ScrollView,
   Alert,
   Keyboard,
+  Pressable,
+  StyleSheet,
 } from "react-native";
 import { PostFormatControls, usePostTextSelection } from "./PostTextFormatting";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "../ui/GlassModal";
+import Reanimated, { FadeIn } from "react-native-reanimated";
+import { KitButton, useKitColors } from "../page/PageKit";
+import { useAppTheme } from "../../context/ThemeContext";
+import CustomSwitch from "../ui/CustomSwitch";
 import { useSpareLine } from "../../hooks/useSpareLine";
-import AccentButtonGradient from "../ui/AccentButtonGradient";
 import MentionSuggestions from "../common/MentionSuggestions";
 import CategoryDrawer from "../Upload/CategoryDrawer";
 import * as ImagePicker from "expo-image-picker";
@@ -243,8 +251,8 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
   }, [tokenId, replacing]);
 
   const [categoriesLoading, setCategoriesLoading] = useState(false);
-  // Once the card has settled above the keyboard, bring the field being typed
-  // in back into view inside it (the card got shorter under it).
+  // Once the sheet has made room for the keyboard, bring the field being
+  // typed in back into view (the list got shorter under it).
   const scrollRef = useRef<ScrollView>(null);
   useEffect(() => {
     if (!visible) return;
@@ -497,503 +505,290 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     JSON.stringify([...selectedCategories].sort()) !==
       JSON.stringify([...(initialCategories || [])].sort());
 
-  return (
-    <GlassModal
-      visible={visible}
-      onClose={() => {
-        if (!saving && !replacing) onClose();
-      }}
-      presentation="center"
-      maxHeight="85%"
-      blurIntensity={40}
-      dismissible={!saving && !replacing}
-    >
-      {/* Padding lives on the content, not on the ScrollView: Android clips a
-          scroll view's children to its padding, which cut the Save row in
-          half at the bottom. No keyboard padding either: the card is already
-          lifted clear of the keyboard by GlassModal, and adding the keyboard
-          height again parked a dead block under Save and made the card jump. */}
-      <ErrorBoundary scope="edit-post" renderFallback={(retry) => (
-        <View className="p-5">
-          <Text className="text-white text-sm mb-3">{t("editPost.loadFailed", { defaultValue: "This post could not be opened for editing." })}</Text>
-          <View className="flex-row">
-            <TouchableOpacity onPress={onClose} className="flex-1 mr-2 py-3 rounded-xl bg-white/5 border border-white/10 items-center" activeOpacity={0.8}>
-              <Text className="text-theme-neutrals-300 text-sm font-medium">{t("common.close", { defaultValue: "Close" })}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={retry} className="flex-1 py-3 rounded-xl bg-white items-center" activeOpacity={0.8}>
-              <Text className="text-black text-sm font-semibold">{t("common.retry", { defaultValue: "Try again" })}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}>
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={{ padding: 20, paddingBottom: 20 }}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-      >
-        {/* Header */}
-        <View className="flex-row items-center justify-between mb-4">
-          <View className="flex-row items-center">
-            <View className="w-9 h-9 rounded-xl bg-blue-500/15 items-center justify-center mr-2">
-              <Ionicons name="create-outline" size={18} color="#D4D4D8" />
-            </View>
-            <Text className="text-white text-lg font-bold">{t("postOptions.editPost")}</Text>
-          </View>
-          <TouchableOpacity
-            onPress={onClose}
-            disabled={saving || replacing}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            className="p-2 bg-white/5 rounded-xl"
-            activeOpacity={0.8}
-          >
-            <Ionicons name="close" size={20} color="#A6A9AC" />
-          </TouchableOpacity>
-        </View>
+  const busy = saving || replacing;
+  const close = () => { if (!busy) onClose(); };
+  const shopCount = shopLinks.length + listingIds.length;
+  const kit = useKitColors();
+  const on = useOnColors();
+  const [tab, setTab] = useState<EditTab>("post");
+  useEffect(() => { if (visible) setTab("post"); }, [visible, tokenId]);
 
-        {visible && tokenId != null && <EditPostImages tokenId={tokenId} disabled={saving || replacing} onBusyChange={setReplacing} />}
-        {visible && tokenId != null && canReplaceVideo && <EditPostCover tokenId={tokenId} disabled={saving || replacing} onBusyChange={setReplacing} />}
-        {/* Title — only shown if the post has a title, or is a track that can be named */}
-        {initialTitle || alwaysShowTitle ? (
-          <>
-            <Text className="text-theme-neutrals-300 text-xs font-semibold uppercase tracking-wider mb-1.5">
-              {t("work.fields.title")}
-            </Text>
-            <TextInput
-              value={title}
-              onChangeText={(t) => titleMentions.handleChangeText(t.slice(0, 140))}
-              onSelectionChange={titleMentions.handleSelectionChange}
-              maxLength={140}
-              placeholder={t("editPost.titlePlaceholder")}
-              placeholderTextColor="#8B8D90"
-              className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm mb-1"
-            />
-            <MentionSuggestions
-              visible={titleMentions.showSuggestions}
-              suggestions={titleMentions.suggestions}
-              onSelect={titleMentions.selectMention}
-              loading={titleMentions.loading}
-            />
-            <Text className="text-theme-neutrals-500 text-xs text-right mb-3">
-              {title.length}/140
-            </Text>
-          </>
-        ) : null}
+  const postTab = (
+    <>
+      {/* The post itself: its pictures or cover, then its words. */}
+      {visible && tokenId != null ? (
+        <View style={{ paddingHorizontal: 12, paddingTop: 4 }}>
+          <EditPostImages tokenId={tokenId} disabled={busy} onBusyChange={setReplacing} />
+          {canReplaceVideo ? <EditPostCover tokenId={tokenId} disabled={busy} onBusyChange={setReplacing} /> : null}
+        </View>
+      ) : null}
 
-        {/* Content warning — the post opens collapsed behind it. Empty takes it off. */}
-        <Text className="text-theme-neutrals-300 text-xs font-semibold uppercase tracking-wider mb-1.5">
-          {t("contentWarning.label")}
-        </Text>
+      {initialTitle || alwaysShowTitle ? (
+        <Field label={t("work.fields.title")} count={`${title.length}/140`}>
+          <TextInput
+            value={title}
+            onChangeText={(t) => titleMentions.handleChangeText(t.slice(0, 140))}
+            onSelectionChange={titleMentions.handleSelectionChange}
+            maxLength={140}
+            placeholder={t("editPost.titlePlaceholder")}
+            placeholderTextColor="#8B8D90"
+            style={sheetStyles.input}
+          />
+          <MentionSuggestions
+            visible={titleMentions.showSuggestions}
+            suggestions={titleMentions.suggestions}
+            onSelect={titleMentions.selectMention}
+            loading={titleMentions.loading}
+          />
+        </Field>
+      ) : null}
+
+      {initialArticleBody !== undefined ? (
+        <Field label={t("articles.body")} count={`${articleTextLength(articleBody).toLocaleString("en-US")}/20,000`}>
+          <TextInput value={articleBody} onChangeText={setArticleBody} maxLength={ARTICLE_RAW_MAX} multiline
+            placeholder={t("articles.placeholder")} placeholderTextColor="#8B8D90"
+            textAlignVertical="top" style={[sheetStyles.input, { minHeight: 200, maxHeight: 320 }]} />
+        </Field>
+      ) : null}
+
+      {initialDescription ? (
+        <Field label={t("work.fields.description")} count={`${formatCharCount(description.length)}/${formatCharCount(descriptionMax)}`}>
+          <TextInput
+            ref={descriptionRef}
+            value={description}
+            onChangeText={(t) => descMentions.handleChangeText(t.slice(0, descriptionMax))}
+            onBlur={hideDescriptionSelectionMenu}
+            onSelectionChange={event => {
+              updateDescriptionSelection(event.nativeEvent.selection);
+              descMentions.handleSelectionChange(event);
+            }}
+            maxLength={descriptionMax}
+            placeholder={t("editPost.descPlaceholder")}
+            placeholderTextColor="#8B8D90"
+            multiline
+            textAlignVertical="top"
+            // Capped so long text scrolls inside the field and the count
+            // above it never drops out of view.
+            style={[sheetStyles.input, { minHeight: 72, maxHeight: 220 }, descSpareLine.style]}
+            onContentSizeChange={descSpareLine.onContentSizeChange}
+          />
+          <PostFormatControls value={description} inputRef={descriptionRef} selectionRef={descriptionSelection}
+            hasSelection={descriptionHasSelection} maxLength={descriptionMax} onChangeText={setDescription} />
+          <MentionSuggestions
+            visible={descMentions.showSuggestions}
+            suggestions={descMentions.suggestions}
+            onSelect={descMentions.selectMention}
+            loading={descMentions.loading}
+          />
+        </Field>
+      ) : null}
+
+      {/* Categories. Only this block waits for the list. */}
+      <View style={sheetStyles.field}>
+        <Text className="text-theme-neutrals-400" style={sheetStyles.fieldLabel}>{t("upload.categories")}</Text>
+        <View style={[sheetStyles.chips, { minHeight: 32 }]}>
+          {categoriesLoading ? null : (
+            <>
+              {selectedCategories.map((c) => (
+                <Chip key={c} label={c.charAt(0).toUpperCase() + c.slice(1)} onPress={() => removeCategory(c)} trailing="close" />
+              ))}
+              {selectedCategories.length < 5 ? (
+                <Chip label={t("upload.addCategories")} onPress={() => setCategoryOpen(true)} />
+              ) : null}
+            </>
+          )}
+        </View>
+      </View>
+    </>
+  );
+
+  const audienceTab = (
+    <>
+      <Choices
+        label={t("postVisibility.label")}
+        value={visibility}
+        options={audienceOptions.map((option) => ({
+          value: option,
+          label: option === "self" ? t("postVisibility.self") : t(`postVisibility.${option}`),
+        }))}
+        onChange={(v) => setVisibility(v as Audience)}
+      />
+      <Choices
+        label={t("replyPolicy.label")}
+        value={replyPolicy}
+        options={(["public", "followers", "following", "mentioned"] as const).map((option) => ({ value: option, label: t(`replyPolicy.${option}`) }))}
+        onChange={(v) => setReplyPolicy(v as typeof replyPolicy)}
+      />
+      <Choices
+        label={t("quotePolicy.label")}
+        value={quotePolicy}
+        options={(["public", "followers", "nobody"] as const).map((option) => ({ value: option, label: t(`quotePolicy.${option}`) }))}
+        onChange={(v) => setQuotePolicy(v as typeof quotePolicy)}
+      />
+      <Hairline />
+      <SwitchRow
+        title={commentsDisabled ? t("editPost.commentsOff") : t("editPost.allowComments")}
+        hint={commentsDisabled ? t("editPost.commentsOffHint") : t("editPost.allowCommentsHint")}
+        value={!commentsDisabled}
+        onChange={(on) => setCommentsDisabled(!on)}
+      />
+      {/* Made for kids and mature are opposites: marking one clears or locks
+          the other, because the server refuses the pair. */}
+      <SwitchRow
+        title={isForKids ? t("upload.madeForKids", "Made for kids") : t("upload.markMadeForKids", "Mark as made for kids")}
+        hint={isMature
+          ? t("upload.madeForKidsBlockedByMature", "A post marked mature cannot also be published for children.")
+          : isForKids
+            ? t("upload.madeForKidsOnDesc", "Shown to children in Kids Mode, and off the ordinary feeds. Only Kids Mode can comment.")
+            : t("upload.madeForKidsOffDesc", "Shows this post to children using Kids Mode, and takes it off the ordinary feeds.")}
+        value={isForKids}
+        onChange={(on) => setIsForKids(on)}
+        disabled={isMature}
+      />
+      {MATURE_CONTENT_ENABLED ? (
+        <SwitchRow
+          title={isMature ? t("editPost.markedMature") : t("editPost.markMature")}
+          hint={isMature ? t("editPost.markedMatureHint") : t("editPost.markMatureHint")}
+          value={isMature}
+          onChange={(on) => {
+            if (on) setIsForKids(false);
+            setIsMature(on);
+          }}
+        />
+      ) : null}
+    </>
+  );
+
+  const settingsTab = (
+    <>
+      {/* Content warning: the post opens collapsed behind it. Empty takes it off. */}
+      <Field label={t("contentWarning.label")}>
         <TextInput
           value={spoilerText}
           onChangeText={setSpoilerText}
           maxLength={CONTENT_WARNING_MAX}
           placeholder={t("contentWarning.placeholder")}
           placeholderTextColor="#8B8D90"
-          className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm mb-3"
+          style={sheetStyles.input}
         />
+      </Field>
+      <SwitchRow
+        title={t("conversation.commonGround.toggleLabel")}
+        hint={t("conversation.commonGround.toggleHint")}
+        value={commonGroundOn}
+        onChange={(on) => setCommonGround(on)}
+        disabled={discussion.isLoading}
+        testID="common-ground-toggle"
+      />
+      {/* Shop board: affiliate links a creator forgot to add at upload. */}
+      <LinkRow
+        title={shopCount ? t("editPost.onShopBoard", { count: shopCount }) : t("editPost.addToShopBoard")}
+        hint={t("editPost.shopBoardHint", { allowance: shopAllowance.allowance })}
+        icon="bag-outline"
+        onPress={() => setShopSheetVisible(true)}
+      />
+      {/* Replace the file behind the post. Same link, views and comments. */}
+      {canReplaceVideo ? (
+        <LinkRow
+          title={replacing ? t("editPost.uploadingPercent", { percent: replaceProgress }) : t("editPost.replaceVideoFile")}
+          hint={t("editPost.replaceVideoHint")}
+          icon="cloud-upload-outline"
+          busy={replacing}
+          onPress={handleReplaceVideo}
+          disabled={busy}
+        />
+      ) : null}
+    </>
+  );
 
-        {/* Who can see it: Everyone, Followers only or Only me. */}
-        {true ? (
-          <>
-            <Text className="text-theme-neutrals-300 text-xs font-semibold uppercase tracking-wider mb-1.5">
-              {t("postVisibility.label")}
-            </Text>
-            <View className="flex-row flex-wrap mb-3">
-              {audienceOptions.map((option) => (
-                <TouchableOpacity
-                  key={option}
-                  onPress={() => setVisibility(option)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: visibility === option }}
-                  className={`mr-2 mb-2 rounded-xl px-3 py-2 ${visibility === option ? "bg-white" : "bg-white/5 border border-white/10"}`}
-                >
-                  <Text className={`text-sm ${visibility === option ? "text-black font-semibold" : "text-white"}`}>
-                    {option === "self" ? t("postVisibility.self") : t(`postVisibility.${option}`)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </>
-        ) : null}
-
-        {/* Who may quote it from now on. Quotes already made stay. */}
-        <Text className="text-theme-neutrals-300 text-xs font-semibold uppercase tracking-wider mb-1.5">
-          {t("quotePolicy.label")}
-        </Text>
-        <View className="flex-row mb-3">
-          {(["public", "followers", "nobody"] as const).map((option) => (
-            <TouchableOpacity
-              key={option}
-              onPress={() => setQuotePolicy(option)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: quotePolicy === option }}
-              className={`mr-2 rounded-xl px-3 py-2 ${quotePolicy === option ? "bg-white" : "bg-white/5 border border-white/10"}`}
-            >
-              <Text className={`text-sm ${quotePolicy === option ? "text-black font-semibold" : "text-white"}`}>
-                {t(`quotePolicy.${option}`)}
-              </Text>
-            </TouchableOpacity>
-          ))}
+  return (
+    <GlassModal
+      visible={visible}
+      onClose={close}
+      presentation="bottom"
+      // Rises almost to the top; with the keyboard up it gets shorter and the
+      // Cancel / Save bar rides on top of the keys.
+      panelHeight="94%"
+      maxHeight="94%"
+      dismissible={!busy}
+    >
+      <View style={{ flex: 1 }}>
+        <View style={sheetStyles.grabWrap}><View style={sheetStyles.grab} /></View>
+        <View style={sheetStyles.head}>
+          <Text style={sheetStyles.title} accessibilityRole="header">{t("postOptions.editPost")}</Text>
+          <Pressable
+            onPress={close}
+            disabled={busy}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close", { defaultValue: "Close" })}
+            style={({ pressed }) => [sheetStyles.closeKey, { opacity: pressed ? 0.6 : 1 }]}
+          >
+            <Ionicons name="close" size={20} color="#A6A9AC" />
+          </Pressable>
         </View>
-
-        {/* Who may reply from now on. Replies already made stay. */}
-        <Text className="text-theme-neutrals-300 text-xs font-semibold uppercase tracking-wider mb-1.5">
-          {t("replyPolicy.label")}
-        </Text>
-        <View className="flex-row flex-wrap mb-3">
-          {(["public", "followers", "following", "mentioned"] as const).map((option) => (
-            <TouchableOpacity
-              key={option}
-              onPress={() => setReplyPolicy(option)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: replyPolicy === option }}
-              className={`mr-2 mb-2 rounded-xl px-3 py-2 ${replyPolicy === option ? "bg-white" : "bg-white/5 border border-white/10"}`}
-            >
-              <Text className={`text-sm ${replyPolicy === option ? "text-black font-semibold" : "text-white"}`}>
-                {t(`replyPolicy.${option}`)}
-              </Text>
-            </TouchableOpacity>
-          ))}
+        <Segments
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: "post", label: t("screens.post", { defaultValue: "Post" }) },
+            { id: "audience", label: t("postStats.audience", { defaultValue: "Audience" }) },
+            { id: "settings", label: t("settings.title", { defaultValue: "Settings" }) },
+          ]}
+        />
+        <ErrorBoundary scope="edit-post" renderFallback={(retry) => (
+          <View style={{ padding: 16, flex: 1 }}>
+            <Text style={{ color: INK, fontSize: 14, marginBottom: 12 }}>{t("editPost.loadFailed", { defaultValue: "This post could not be opened for editing." })}</Text>
+            <View className="flex-row" style={{ gap: 8 }}>
+              <KitButton variant="quiet" label={t("common.close", { defaultValue: "Close" })} onPress={onClose} style={{ flex: 1 }} />
+              <KitButton label={t("common.retry", { defaultValue: "Try again" })} onPress={retry} style={{ flex: 1 }} />
+            </View>
+          </View>
+        )}>
+          <ScrollView
+            ref={scrollRef}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingBottom: 16 }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+          >
+            {/* Each tab fades in where the last one was: nothing jumps. */}
+            <Reanimated.View key={tab} entering={FadeIn.duration(160)}>
+              {tab === "post" ? postTab : tab === "audience" ? audienceTab : settingsTab}
+            </Reanimated.View>
+          </ScrollView>
+        </ErrorBoundary>
+        {/* Cancel and Save are always here, pinned under the list. */}
+        <View style={[sheetStyles.bar, { borderTopColor: kit.hairline }]}>
+          <KitButton variant="quiet" label={t("common.cancel")} onPress={close} disabled={busy} style={{ flex: 1 }} />
+          {/* Save in the theme's accent, like the active tab: on the glass
+              themes the plain primary is the same glass as Cancel. */}
+          <Pressable
+            onPress={handleSave}
+            disabled={busy || !hasChanges}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy || !hasChanges, busy: saving }}
+            style={({ pressed }) => ({ flex: 1.4, opacity: (busy || !hasChanges) && !saving ? 0.45 : pressed ? 0.85 : 1 })}
+          >
+            <View style={[sheetStyles.saveKey, { backgroundColor: on.bg, borderRadius: kit.isMinimal ? 0 : 10 }]}>
+              {saving ? <ActivityIndicator size="small" color={on.ink} /> : null}
+              <Text style={[sheetStyles.saveLabel, { color: on.ink }]}>{t("common.save")}</Text>
+            </View>
+          </Pressable>
         </View>
+      </View>
 
-        {/* Description — only shown if the post has a description */}
-        {initialArticleBody !== undefined && <View className="mb-3">
-          <Text className="text-theme-neutrals-300 text-xs font-semibold uppercase mb-1">{t("articles.body")}</Text>
-          <TextInput value={articleBody} onChangeText={setArticleBody} maxLength={ARTICLE_RAW_MAX} multiline
-            placeholder={t("articles.placeholder")} placeholderTextColor="#8B8D90"
-            textAlignVertical="top" style={{ maxHeight: 320 }} className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm min-h-[220px]" />
-          <Text className="text-theme-neutrals-500 text-xs text-right">{articleTextLength(articleBody).toLocaleString("en-US")}/20,000</Text>
-        </View>}
-        {initialDescription ? (
-          <>
-            <Text className="text-theme-neutrals-300 text-xs font-semibold uppercase tracking-wider mb-1.5">
-              {t("work.fields.description")}
-            </Text>
-            <TextInput
-              ref={descriptionRef}
-              value={description}
-              onChangeText={(t) => descMentions.handleChangeText(t.slice(0, descriptionMax))}
-              onBlur={hideDescriptionSelectionMenu}
-              onSelectionChange={event => {
-                updateDescriptionSelection(event.nativeEvent.selection);
-                descMentions.handleSelectionChange(event);
-              }}
-              maxLength={descriptionMax}
-              placeholder={t("editPost.descPlaceholder")}
-              placeholderTextColor="#8B8D90"
-              multiline
-              numberOfLines={4}
-              textAlignVertical="top"
-              // Capped so long text scrolls inside the box and the count
-              // under it never drops out of view.
-              style={[{ maxHeight: 200 }, descSpareLine.style]}
-              onContentSizeChange={descSpareLine.onContentSizeChange}
-              className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm min-h-[80px] mb-1"
-            />
-            <PostFormatControls value={description} inputRef={descriptionRef} selectionRef={descriptionSelection}
-              hasSelection={descriptionHasSelection} maxLength={descriptionMax} onChangeText={setDescription} />
-            <MentionSuggestions
-              visible={descMentions.showSuggestions}
-              suggestions={descMentions.suggestions}
-              onSelect={descMentions.selectMention}
-              loading={descMentions.loading}
-            />
-            <Text className="text-theme-neutrals-500 text-xs text-right mb-3">
-              {formatCharCount(description.length)}/{formatCharCount(descriptionMax)}
-            </Text>
-          </>
-        ) : null}
-
-        {/* Categories. Only this row waits for the list; the switches under it
-            are drawn straight away so nothing drops in a moment later. */}
-        <>
-          <View className="mt-2" style={{ minHeight: 24 }}>
-            {categoriesLoading ? null : <>
-            {selectedCategories.length > 0 && (
-              <View className="flex-row flex-wrap gap-2 mb-2">
-                {selectedCategories.map((c) => (
-                  <View
-                    key={c}
-                    className="flex-row items-center px-2.5 py-1 rounded-lg bg-theme-accent/15 border border-theme-accent/30"
-                  >
-                    <Text className="text-theme-accent text-xs font-medium">
-                      {c.charAt(0).toUpperCase() + c.slice(1)}
-                    </Text>
-                    <TouchableOpacity onPress={() => removeCategory(c)} className="ml-1">
-                      <Ionicons name="close" size={12} color="#F4F4F5" />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            )}
-            {selectedCategories.length < 5 && (
-              <TouchableOpacity
-                onPress={() => setCategoryOpen(true)}
-                activeOpacity={0.7}
-                className="flex-row items-center"
-              >
-                <Ionicons name="pricetag-outline" size={18} color="#6F7174" />
-                <Text className="text-theme-neutrals-400 text-sm ml-1.5">
-                  {t("upload.addCategories")}
-                </Text>
-              </TouchableOpacity>
-            )}
-            </>}
-          </View>
-
-          {/* Shop board. Affiliate links a creator forgot to add at upload —
-              the composer offers the same editor. */}
-          <TouchableOpacity
-            onPress={() => setShopSheetVisible(true)}
-            activeOpacity={0.7}
-            className="flex-row items-center justify-between mt-4 p-3 rounded-xl bg-white/[0.03] border border-white/10"
-          >
-            <View className="flex-1 mr-3">
-              <Text className="text-white text-sm font-semibold">
-                {shopLinks.length + listingIds.length
-                  ? t("editPost.onShopBoard", { count: shopLinks.length + listingIds.length })
-                  : t("editPost.addToShopBoard")}
-              </Text>
-              <Text className="text-theme-neutrals-400 text-xs mt-0.5">
-                {t("editPost.shopBoardHint", { allowance: shopAllowance.allowance })}
-              </Text>
-            </View>
-            <Ionicons name="bag-outline" size={18} color="#6F7174" />
-          </TouchableOpacity>
-
-          {/* Common Ground mode — readers reflect before their first reply.
-              Same row shape as the comments toggle below. */}
-          <TouchableOpacity
-            onPress={() => setCommonGround(!commonGroundOn)}
-            disabled={discussion.isLoading}
-            activeOpacity={0.7}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: commonGroundOn }}
-            testID="common-ground-toggle"
-            className="flex-row items-center justify-between mt-4 p-3 rounded-xl bg-white/[0.03] border border-white/10"
-          >
-            <View className="flex-1 mr-3">
-              <Text className="text-white text-sm font-semibold">{t("conversation.commonGround.toggleLabel")}</Text>
-              <Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("conversation.commonGround.toggleHint")}</Text>
-            </View>
-            <View
-              className={`w-11 h-6 rounded-full justify-center ${
-                commonGroundOn ? "bg-white" : "bg-neutral-700"
-              }`}
-            >
-              <View
-                className={`w-5 h-5 rounded-full ${commonGroundOn ? "bg-zinc-950 " : "bg-white "}${
-                  commonGroundOn ? "ml-[22px]" : "ml-0.5"
-                }`}
-              />
-            </View>
-          </TouchableOpacity>
-
-          {/* Comments toggle. Mirrors web's EditPostModal so the same post
-              reads the same on both clients. */}
-          <TouchableOpacity
-            onPress={() => setCommentsDisabled((v) => !v)}
-            activeOpacity={0.7}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: !commentsDisabled }}
-            className="flex-row items-center justify-between mt-4 p-3 rounded-xl bg-white/[0.03] border border-white/10"
-          >
-            <View className="flex-1 mr-3">
-              <Text className="text-white text-sm font-semibold">
-                {commentsDisabled ? t("editPost.commentsOff") : t("editPost.allowComments")}
-              </Text>
-              <Text className="text-theme-neutrals-400 text-xs mt-0.5">
-                {commentsDisabled
-                  ? t("editPost.commentsOffHint")
-                  : t("editPost.allowCommentsHint")}
-              </Text>
-            </View>
-            <View
-              className={`w-11 h-6 rounded-full justify-center ${
-                commentsDisabled ? "bg-neutral-700" : "bg-white"
-              }`}
-            >
-              <View
-                className={`w-5 h-5 rounded-full ${commentsDisabled ? "bg-white " : "bg-zinc-950 "}${
-                  commentsDisabled ? "ml-0.5" : "ml-[22px]"
-                }`}
-              />
-            </View>
-          </TouchableOpacity>
-
-          {/* Made for kids. Above the content rating and separated from it, the
-              same way the composer separates the two — they are opposites, and
-              a mis-tap between them is expensive in both directions. Disabled
-              while the post is marked mature: the server refuses the pair, and
-              a switch that produces an unactionable error is worse than one
-              that says why it is off. */}
-          <TouchableOpacity
-            onPress={() => !isMature && setIsForKids((v) => !v)}
-            activeOpacity={isMature ? 1 : 0.7}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: isForKids, disabled: isMature }}
-            className={`flex-row items-center justify-between mt-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 ${
-              isMature ? "opacity-40" : ""
-            }`}
-          >
-            <View className="flex-1 mr-3">
-              <Text className="text-white text-sm font-semibold">
-                {isForKids
-                  ? t("upload.madeForKids", "Made for kids")
-                  : t("upload.markMadeForKids", "Mark as made for kids")}
-              </Text>
-              <Text className="text-theme-neutrals-400 text-xs mt-0.5">
-                {isMature
-                  ? t(
-                      "upload.madeForKidsBlockedByMature",
-                      "A post marked mature cannot also be published for children.",
-                    )
-                  : isForKids
-                    ? t(
-                        "upload.madeForKidsOnDesc",
-                        "Shown to children in Kids Mode, and off the ordinary feeds. Only Kids Mode can comment.",
-                      )
-                    : t(
-                        "upload.madeForKidsOffDesc",
-                        "Shows this post to children using Kids Mode, and takes it off the ordinary feeds.",
-                      )}
-              </Text>
-            </View>
-            <View
-              className={`w-11 h-6 rounded-full justify-center ${
-                isForKids ? "bg-emerald-500" : "bg-neutral-700"
-              }`}
-            >
-              <View
-                className={`w-5 h-5 rounded-full bg-white ${isForKids ? "ml-[22px]" : "ml-0.5"}`}
-              />
-            </View>
-          </TouchableOpacity>
-
-          {/* Content rating. Same switch the composer carries, for a post that
-              is already out — refused with 403 once a moderator has rated it,
-              and that message surfaces as-is. */}
-          {MATURE_CONTENT_ENABLED && (
-          <TouchableOpacity
-            onPress={() => {
-              // Marking mature clears the kids marking rather than letting the
-              // creator send a contradiction the server refuses.
-              setIsMature((v) => {
-                if (!v) setIsForKids(false);
-                return !v;
-              });
-            }}
-            activeOpacity={0.7}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: isMature }}
-            className="flex-row items-center justify-between mt-3 p-3 rounded-xl bg-white/[0.03] border border-white/10"
-          >
-            <View className="flex-1 mr-3">
-              <Text className="text-white text-sm font-semibold">
-                {isMature ? t("editPost.markedMature") : t("editPost.markMature")}
-              </Text>
-              <Text className="text-theme-neutrals-400 text-xs mt-0.5">
-                {isMature
-                  ? t("editPost.markedMatureHint")
-                  : t("editPost.markMatureHint")}
-              </Text>
-            </View>
-            <View
-              className={`w-11 h-6 rounded-full justify-center ${
-                isMature ? "bg-amber-500" : "bg-neutral-700"
-              }`}
-            >
-              <View
-                className={`w-5 h-5 rounded-full bg-white ${
-                  isMature ? "ml-[22px]" : "ml-0.5"
-                }`}
-              />
-            </View>
-          </TouchableOpacity>
-          )}
-
-          <CategoryDrawer
-            visible={categoryOpen}
-            onClose={() => setCategoryOpen(false)}
-            categories={selectedCategories}
-            allCategories={allCategories}
-            min={0}
-            max={5}
-            onAdd={addCategory}
-            onRemove={removeCategory}
-          />
-        </>
-
-        {/* Replace the file behind the post. The post survives — same link,
-            same views, same comments — which is the entire reason this exists
-            rather than "delete and re-upload over a typo in the last render". */}
-        {canReplaceVideo && (
-          <View className="mt-4">
-            <Text className="text-theme-neutrals-300 text-xs font-medium mb-2">
-              {t("editPost.videoFile")}
-            </Text>
-            <TouchableOpacity
-              onPress={handleReplaceVideo}
-              disabled={replacing || saving}
-              activeOpacity={0.8}
-              className="flex-row items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10"
-              style={{ opacity: replacing || saving ? 0.6 : 1 }}
-            >
-              <View className="flex-1 mr-3">
-                <Text className="text-white text-sm font-medium">
-                  {replacing
-                    ? t("editPost.uploadingPercent", { percent: replaceProgress })
-                    : t("editPost.replaceVideoFile")}
-                </Text>
-                <Text className="text-theme-neutrals-400 text-xs mt-0.5">
-                  {t("editPost.replaceVideoHint")}
-                </Text>
-              </View>
-              {replacing ? (
-                <ActivityIndicator size="small" color="#a1a1aa" />
-              ) : (
-                <Ionicons name="cloud-upload-outline" size={20} color="#a1a1aa" />
-              )}
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* Actions */}
-        <View className="flex-row mt-2">
-          <TouchableOpacity
-            onPress={onClose}
-            disabled={saving || replacing}
-            className="flex-1 mr-2 py-3 rounded-xl bg-white/5 border border-white/10 items-center"
-            activeOpacity={0.8}
-          >
-            <Text className="text-theme-neutrals-300 text-sm font-medium">
-              {t("common.cancel")}
-            </Text>
-          </TouchableOpacity>
-          <View className="flex-1">
-            <AccentButtonGradient borderRadius={12}>
-              <TouchableOpacity
-                onPress={handleSave}
-                disabled={saving || replacing || !hasChanges}
-                className="py-3 items-center"
-                style={{ opacity: hasChanges ? 1 : 0.4 }}
-                activeOpacity={0.8}
-              >
-                {saving ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text className="text-white text-sm font-semibold">{t("common.save")}</Text>
-                )}
-              </TouchableOpacity>
-            </AccentButtonGradient>
-          </View>
-        </View>
-      </ScrollView>
-      </ErrorBoundary>
-
+      <CategoryDrawer
+        visible={categoryOpen}
+        onClose={() => setCategoryOpen(false)}
+        categories={selectedCategories}
+        allCategories={allCategories}
+        min={0}
+        max={5}
+        onAdd={addCategory}
+        onRemove={removeCategory}
+      />
       <ShopSheet
         draftScope={`post:edit:${tokenId}`}
         visible={shopSheetVisible}
@@ -1009,6 +804,223 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     </GlassModal>
   );
 };
+
+/* ---------------------------------------------------------------------------
+ * The sheet's pieces. Each tab is one list edge to edge between hairlines:
+ * no boxes inside the sheet.
+ * ------------------------------------------------------------------------- */
+
+/** The selected tab, chip and Save: white on System (System Light's colour
+ *  pass turns it to ink), the theme's accent on the canvas themes. */
+function useOnColors() {
+  const c = useKitColors();
+  const { theme, isLight } = useAppTheme();
+  if (isLight || theme === "system" || theme === "immersive" || c.isMinimal) return { bg: "#FFFFFF", ink: "#0B0B0C" };
+  return { bg: c.activeBg, ink: c.activeInk };
+}
+
+type EditTab = "post" | "audience" | "settings";
+
+function Segments({ value, onChange, tabs }: { value: EditTab; onChange: (tab: EditTab) => void; tabs: { id: EditTab; label: string }[] }) {
+  const c = useKitColors();
+  const on = useOnColors();
+  return (
+    <View accessibilityRole="tablist" style={[sheetStyles.segments, { backgroundColor: c.chipBg, borderColor: c.hairline, borderWidth: c.isMinimal ? 1 : 0 }]}>
+      {tabs.map((item) => {
+        const active = item.id === value;
+        return (
+          <Pressable
+            key={item.id}
+            onPress={() => onChange(item.id)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            style={{ flex: 1 }}
+          >
+            {/* The fill sits on an inner view: the press handler's view would
+                be repainted in the theme's neutral control glass, and the
+                selected tab would look like the others. */}
+            <View style={[sheetStyles.segment, { backgroundColor: active ? on.bg : "transparent", borderRadius: c.isMinimal ? 0 : 8 }]}>
+              <Text style={[sheetStyles.segmentLabel, { color: active ? on.ink : c.chipInk }]}>{item.label}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function Chip({ label, active, onPress, trailing }: { label: string; active?: boolean; onPress: () => void; trailing?: "close" }) {
+  const c = useKitColors();
+  const on = useOnColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!active }}
+      style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+    >
+      {/* Fill on the inner view, so the chosen chip keeps its own colour. */}
+      <View
+        style={[
+          sheetStyles.chip,
+          {
+            backgroundColor: active ? on.bg : c.chipBg,
+            borderColor: c.hairline,
+            borderWidth: active ? 0 : 1,
+            borderRadius: c.isMinimal ? 0 : 8,
+          },
+        ]}
+      >
+        <Text style={[sheetStyles.chipLabel, active ? { color: on.ink } : null]}>{label}</Text>
+        {trailing ? <Ionicons name="close" size={12} color="#A6A9AC" style={{ marginLeft: 4 }} /> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+function Hairline() {
+  const c = useKitColors();
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.hairline }} />;
+}
+
+function Field({ label, count, children }: { label: string; count?: string; children: React.ReactNode }) {
+  return (
+    <>
+      <View style={sheetStyles.field}>
+        <View style={sheetStyles.fieldHead}>
+          <Text className="text-theme-neutrals-400" style={sheetStyles.fieldLabel}>{label}</Text>
+          {/* exact-number: a field's character count against its limit */}
+          {count ? <Text className="text-theme-neutrals-500" style={sheetStyles.count}>{count}</Text> : null}
+        </View>
+        {children}
+      </View>
+      <Hairline />
+    </>
+  );
+}
+
+function Choices({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <View style={sheetStyles.field} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <Text className="text-theme-neutrals-400" style={sheetStyles.fieldLabel}>{label}</Text>
+      <View style={sheetStyles.chips}>
+        {options.map((option) => (
+          <Chip key={option.value} label={option.label} active={option.value === value} onPress={() => onChange(option.value)} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function SwitchRow({
+  title,
+  hint,
+  value,
+  onChange,
+  disabled,
+  testID,
+}: {
+  title: string;
+  hint?: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+  testID?: string;
+}) {
+  return (
+    <>
+      <Pressable
+        testID={testID}
+        onPress={() => !disabled && onChange(!value)}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: value, disabled: !!disabled }}
+        style={({ pressed }) => [sheetStyles.row, { opacity: disabled ? 0.45 : 1 }, pressed && !disabled && sheetStyles.pressed]}
+      >
+        <View style={{ flex: 1, marginRight: 12 }}>
+          <Text style={sheetStyles.rowTitle}>{title}</Text>
+          {hint ? <Text className="text-theme-neutrals-400" style={sheetStyles.hint}>{hint}</Text> : null}
+        </View>
+        <CustomSwitch value={value} onValueChange={onChange} disabled={disabled} accessibilityLabel={title} />
+      </Pressable>
+      <Hairline />
+    </>
+  );
+}
+
+function LinkRow({
+  title,
+  hint,
+  icon,
+  onPress,
+  disabled,
+  busy,
+}: {
+  title: string;
+  hint?: string;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  onPress: () => void;
+  disabled?: boolean;
+  busy?: boolean;
+}) {
+  return (
+    <>
+      <Pressable
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        style={({ pressed }) => [sheetStyles.row, { opacity: disabled && !busy ? 0.45 : 1 }, pressed && sheetStyles.pressed]}
+      >
+        <Ionicons name={icon} size={18} color="#8B8D90" style={{ marginRight: 12 }} />
+        <View style={{ flex: 1, marginRight: 12 }}>
+          <Text style={sheetStyles.rowTitle} numberOfLines={2}>{title}</Text>
+          {hint ? <Text className="text-theme-neutrals-400" style={sheetStyles.hint}>{hint}</Text> : null}
+        </View>
+        {busy ? <ActivityIndicator size="small" color="#a1a1aa" /> : <Ionicons name="chevron-forward" size={16} color="#8B8D90" />}
+      </Pressable>
+      <Hairline />
+    </>
+  );
+}
+
+/** Written dark like the rest of the app; System Light's colour pass turns it to ink. */
+const INK = "#FFFFFF";
+
+const sheetStyles = StyleSheet.create({
+  grabWrap: { alignItems: "center", paddingTop: 8, paddingBottom: 4 },
+  grab: { width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.22)" },
+  head: { flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 8, height: 40 },
+  title: { flex: 1, fontSize: 16, fontWeight: "700", color: INK },
+  closeKey: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  segments: { flexDirection: "row", marginHorizontal: 12, marginTop: 4, marginBottom: 8, padding: 3, borderRadius: 10 },
+  segment: { height: 30, alignItems: "center", justifyContent: "center" },
+  segmentLabel: { fontSize: 13, fontWeight: "600" },
+  field: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 10 },
+  fieldHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 4 },
+  fieldLabel: { fontSize: 12, fontWeight: "600" },
+  count: { fontSize: 12 },
+  // 16pt so the text reads like the post it edits.
+  input: { color: INK, fontSize: 16, lineHeight: 22, paddingVertical: 4, paddingHorizontal: 0 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  chip: { height: 32, paddingHorizontal: 12, flexDirection: "row", alignItems: "center" },
+  chipLabel: { color: INK, fontSize: 13, fontWeight: "500" },
+  row: { minHeight: 52, paddingHorizontal: 12, paddingVertical: 12, flexDirection: "row", alignItems: "center" },
+  pressed: { backgroundColor: "rgba(255,255,255,0.04)" },
+  rowTitle: { color: INK, fontSize: 15, fontWeight: "500", flexShrink: 1 },
+  hint: { fontSize: 12.5, lineHeight: 17, marginTop: 2 },
+  saveKey: { height: 42, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  saveLabel: { fontSize: 14, fontWeight: "600" },
+  bar: { flexDirection: "row", gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, borderTopWidth: StyleSheet.hairlineWidth },
+});
 
 const EditPostModal = memo(EditPostModalComponent);
 export default EditPostModal;

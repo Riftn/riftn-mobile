@@ -73,7 +73,8 @@ export function SignInSavedProfiles({ disabled }: SignInSavedProfilesProps) {
   // on the device are the one thing it is not offering to do.
   if (user) return null;
 
-  const restorable = profiles.filter((profile) => profile.session).slice(0, MAX_ROWS);
+  // A team row opens someone else's account from a member's sign-in, not a way back in.
+  const restorable = profiles.filter((profile) => profile.session && !profile.team).slice(0, MAX_ROWS);
   if (restorable.length === 0) return null;
 
   return (

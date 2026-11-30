@@ -21,6 +21,8 @@ import {
   type BuilderProject,
   type BuilderVersion,
 } from "../../services/builder.service";
+import { fetchBuildListings, publishToArcade, setBuildOnArcade } from "../../services/builder-arcade.service";
+import { useUser } from "../../context/AuthContext";
 
 interface Props {
   visible: boolean;
@@ -57,6 +59,9 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
   const [busy, setBusy] = useState(false);
   const [slug, setSlug] = useState(project.slug ?? "");
   const [versions, setVersions] = useState<BuilderVersion[] | null>(null);
+  const user = useUser() as any;
+  const wallet: string = (user?.walletAddress || user?.address || "").toLowerCase();
+  const [onArcade, setOnArcade] = useState(false);
 
   useEffect(() => setSlug(project.slug ?? ""), [project.slug]);
 
@@ -67,6 +72,14 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
   useEffect(() => {
     if (visible) loadVersions();
   }, [visible, loadVersions, project.version]);
+
+  useEffect(() => {
+    const id = project.miniapp_app_id;
+    if (!visible || !id || !listing?.published) { setOnArcade(false); return; }
+    let live = true;
+    fetchBuildListings([id]).then((rows) => { if (live) setOnArcade(!!rows[id]?.arcade); }).catch(() => {});
+    return () => { live = false; };
+  }, [visible, project.miniapp_app_id, listing?.published]);
 
   const run = async (fn: () => Promise<unknown>, done?: string) => {
     setBusy(true);
@@ -135,6 +148,31 @@ export default function BuilderManageSheet({ visible, onClose, project, listing,
             accessibilityLabel={t("builder.manage.public")}
             onValueChange={(v) => void run(() => builderApi.setVisibility(project.id, v))}
           />
+        </View>
+
+        <View>
+          <Text style={h}>{t("builderSpace.arcadeTitle", "Arcade")}</Text>
+          <Text style={[dim, { marginBottom: 8 }]}>
+            {onArcade
+              ? t("builderSpace.arcadeOn", "Anyone can find and play it on the Arcade.")
+              : t("builderSpace.arcadeHint", "Happy with it? Put it on the Arcade so anyone can play. This makes it public.")}
+          </Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {onArcade ? (
+              <Btn
+                label={t("builderSpace.remove", "Remove")}
+                disabled={busy || !wallet}
+                onPress={() => void run(() => setBuildOnArcade(project.id, wallet, false).then(() => setOnArcade(false)), t("builderSpace.removed", "Taken off the Arcade"))}
+              />
+            ) : (
+              <Btn
+                primary
+                label={t("builderSpace.publish", "Publish to Arcade")}
+                disabled={busy || project.version < 1 || !wallet}
+                onPress={() => void run(() => publishToArcade(project.id, wallet).then(() => setOnArcade(true)), t("builderSpace.published", "On the Arcade now"))}
+              />
+            )}
+          </View>
         </View>
 
         <View>

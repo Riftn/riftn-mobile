@@ -78,6 +78,9 @@ const DIM = "rgba(255,255,255,0.55)";
 const LINE = "rgba(255,255,255,0.16)";
 const COLORS = ["#ffffff", "#000000", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#0a84ff", "#bf5af2"];
 const BRUSH_SIZES = [0.006, 0.014, 0.028];
+/** The left-edge pen slider runs from a hairline to a marker. */
+const BRUSH_MIN = 0.003;
+const BRUSH_MAX = 0.045;
 /** The eraser runs wider than the pen at the same size step. */
 const ERASER_SCALE = 2.5;
 const TEXT_SIZES = [0.05, 0.08, 0.13];
@@ -193,6 +196,8 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
   const layerDrag = useRef<{ index: number; from: Point; start: { x: number; y: number }; moved: boolean; wasSelected: boolean } | null>(null);
   const [color, setColor] = useState(COLORS[0]);
   const [sizeStep, setSizeStep] = useState(1);
+  /** Pen width (share of the picture width); the dots jump it, the left slider fine-tunes it. */
+  const [brushWidth, setBrushWidth] = useState(BRUSH_SIZES[1]);
   const [pendingText, setPendingText] = useState<PendingText | null>(null);
   const drawing = useRef(false);
 
@@ -429,8 +434,8 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
       ...e,
       items: [...e.items, tool === "erase"
         // Wider than the pen, so rubbing a mark out takes one pass.
-        ? { kind: "stroke", points: [p], color: "#000000", width: BRUSH_SIZES[sizeStep] * ERASER_SCALE, erase: true }
-        : { kind: "stroke", points: [p], color, width: BRUSH_SIZES[sizeStep] }],
+        ? { kind: "stroke", points: [p], color: "#000000", width: brushWidth * ERASER_SCALE, erase: true }
+        : { kind: "stroke", points: [p], color, width: brushWidth }],
     }));
   };
   const onTouchMove = (ev: GestureResponderEvent) => {
@@ -652,6 +657,37 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
             ) : (
               <ActivityIndicator color={WHITE} />
             )}
+            {tab === "draw" && brushTool && image && box ? (
+              <View
+                testID="studio-pen-size"
+                style={{ position: "absolute", left: 8, top: "50%", marginTop: -118, width: 40, height: 236, borderRadius: 20, alignItems: "center", paddingVertical: 10, backgroundColor: "rgba(0,0,0,0.55)", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)" }}
+              >
+                <View style={{ width: 40, height: 172 }}>
+                  <Slider
+                    style={{ position: "absolute", left: -66, top: 68, width: 172, height: 36, transform: [{ rotate: "-90deg" }] }}
+                    minimumValue={BRUSH_MIN}
+                    maximumValue={BRUSH_MAX}
+                    value={brushWidth}
+                    onValueChange={(v) => {
+                      setBrushWidth(v);
+                      let nearest = 0;
+                      BRUSH_SIZES.forEach((b, i) => { if (Math.abs(b - v) < Math.abs(BRUSH_SIZES[nearest] - v)) nearest = i; });
+                      setSizeStep(nearest);
+                    }}
+                    minimumTrackTintColor={WHITE}
+                    maximumTrackTintColor="rgba(255,255,255,0.3)"
+                    thumbTintColor={WHITE}
+                    accessibilityLabel={t("upload.studio.penSize", { defaultValue: "Pen size" })}
+                  />
+                </View>
+                <View style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }} pointerEvents="none">
+                  {(() => {
+                    const d = Math.max(3, Math.min(30, brushWidth * (tool === "erase" ? ERASER_SCALE : 1) * box.w));
+                    return <View style={{ width: d, height: d, borderRadius: d, backgroundColor: tool === "erase" ? "rgba(255,255,255,0.35)" : color, borderWidth: 1, borderColor: "rgba(255,255,255,0.6)" }} />;
+                  })()}
+                </View>
+              </View>
+            ) : null}
             {comparing && (
               <View pointerEvents="none" style={{ position: "absolute", top: 8, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.6)" }}>
                 <Text style={{ color: WHITE, fontSize: 11, fontWeight: "600" }}>{t("upload.studio.original", { defaultValue: "Original" })}</Text>
@@ -815,7 +851,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
                     {(!brushTool ? [10, 14, 18] : tool === "erase" ? [8, 14, 22] : [4, 8, 14]).map((dot, i) => (
                       <Pressable className="dark-surface"
                         key={i}
-                        onPress={() => { setSizeStep(i); if (!brushTool) styleSelected({ size: TEXT_SIZES[i] }); }}
+                        onPress={() => { setSizeStep(i); if (brushTool) setBrushWidth(BRUSH_SIZES[i]); else styleSelected({ size: TEXT_SIZES[i] }); }}
                         style={{ width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: sizeStep === i ? "rgba(255,255,255,0.5)" : LINE, backgroundColor: sizeStep === i ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.05)" }}
                         accessibilityRole="button"
                         accessibilityState={{ selected: sizeStep === i }}
