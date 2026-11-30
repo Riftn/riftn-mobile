@@ -19,6 +19,8 @@ export interface DmVideoOptions {
   mirror?: boolean;
   rotate?: QuarterTurn;
   hidden?: 'reveal';
+  /** A round video note: drawn as a small circle that plays with sound on tap. */
+  round?: boolean;
   /**
    * Playback speed picked in the post composer's video editor. Posts only:
    * the server bakes it into the file. cleanVideoOptions drops it, so a DM
@@ -44,6 +46,7 @@ export function cleanVideoOptions(o: DmVideoOptions | null | undefined, duration
   if (o.mirror === true) out.mirror = true;
   if (o.rotate === 90 || o.rotate === 180 || o.rotate === 270) out.rotate = o.rotate;
   if (o.hidden === 'reveal') out.hidden = 'reveal';
+  if (o.round === true) out.round = true;
   return Object.keys(out).length ? out : undefined;
 }
 

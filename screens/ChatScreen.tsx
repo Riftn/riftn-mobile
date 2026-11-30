@@ -72,6 +72,7 @@ import type { DmVideoPlayExtra } from "../components/DM/MessageBubble";
 import { haptic } from "../libs/haptics";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../components/Comments/VoiceNoteRecorder";
 import type { VoiceNoteResult } from "../components/Comments/VoiceNoteRecorder";
+import { useNoteMode, useVideoNoteRecorder, VideoNoteOverlay, NoteHoldHint, type NoteGesture } from "../components/DM/VideoNote";
 import Avatar from "../components/common/Avatar";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../components/Stories/MomentPeek";
 import OnlineDot from "../components/common/OnlineDot";
@@ -1854,6 +1855,72 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     voiceRecorder.startRecording();
   }, [voiceRecorder]);
 
+  // Round video notes: sent as a DM video marked round.
+  const handleVideoNoteDone = useCallback(
+    (uri: string) => {
+      if (!user || dmDisabled) return;
+      if (planBlocks("video")) return;
+      dmSendQueue.sendMedia({
+        conversationId: currentConvId || "temp",
+        userId: userId || "me",
+        address,
+        uri,
+        mediaType: "video",
+        mimeType: /\.mov$/i.test(uri) ? "video/quicktime" : "video/mp4",
+        msgType: "media",
+        mediaOptions: { round: true },
+        replyTo,
+        dmFee,
+      });
+      scrollToBottom();
+      setReplyTo.complete(replyTo, null);
+    },
+    [user, dmDisabled, currentConvId, userId, address, replyTo, dmFee, scrollToBottom, planBlocks, setReplyTo],
+  );
+  const videoNote = useVideoNoteRecorder(handleVideoNoteDone);
+  const [noteMode, toggleNoteMode] = useNoteMode();
+  const noteHold = useRef<{ kind: "voice" | "video"; locked: boolean } | null>(null);
+  const [voiceHeld, setVoiceHeld] = useState(false);
+  // A locked note finishes from its own Send / Cancel: forget the hold then.
+  useEffect(() => {
+    if (!voiceRecorder.isRecording && !videoNote.active) { noteHold.current = null; setVoiceHeld(false); }
+  }, [voiceRecorder.isRecording, videoNote.active]);
+  const noteGesture = useMemo<NoteGesture>(() => ({
+    mode: noteMode,
+    onToggle: () => {
+      const next = toggleNoteMode();
+      toastInfo(next === "video"
+        ? t("dm.videoNoteMode", { defaultValue: "Video note: hold to record" })
+        : t("dm.voiceNoteMode", { defaultValue: "Voice note: hold to record" }));
+    },
+    onHoldStart: () => {
+      noteHold.current = { kind: noteMode, locked: false };
+      if (noteMode === "video") void videoNote.begin();
+      else { setVoiceHeld(true); void voiceRecorder.startRecording(); }
+    },
+    onHoldEnd: () => {
+      const held = noteHold.current;
+      noteHold.current = null;
+      setVoiceHeld(false);
+      if (!held) return;
+      if (held.kind === "video") videoNote.stop(true);
+      else void voiceRecorder.stopRecording();
+    },
+    onLock: () => {
+      if (noteHold.current) noteHold.current.locked = true;
+      setVoiceHeld(false);
+      if (noteHold.current?.kind === "video") videoNote.lock();
+    },
+    onCancel: () => {
+      const held = noteHold.current;
+      noteHold.current = null;
+      setVoiceHeld(false);
+      if (!held) return;
+      if (held.kind === "video") videoNote.stop(false);
+      else void voiceRecorder.cancelRecording();
+    },
+  }), [noteMode, toggleNoteMode, videoNote, voiceRecorder, t]);
+
 
   const onLongPressMessage = useCallback(
     (message: DmMessage, layout: MessageLayout, mine: boolean) => {
@@ -2765,7 +2832,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 onDelete={deletePicked}
                 onCancel={() => setPickedMsgs(null)}
               />
-            ) : voiceRecorder.isRecording ? (
+            ) : voiceRecorder.isRecording && !noteHold.current ? (
               <VoiceNoteRecordingOverlay recorder={voiceRecorder} />
             ) : dmDisabled ? (
               <View className="px-4 py-3 bg-theme-neutrals-800 border-t border-theme-neutrals-700/50">
@@ -2787,9 +2854,11 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 )}
               </View>
             ) : (
-              <>
+              <View>
+              <View style={voiceRecorder.isRecording ? { opacity: 0 } : undefined}>
               {canSchedule ? <ScheduledStrip items={scheduled.items} onOpen={() => setScheduledVisible(true)} /> : null}
               <ChatInputBar
+                noteGesture={noteGesture}
                 onSchedulePress={canSchedule ? handleSchedulePress : undefined}
                 scheduledCount={scheduled.items.length}
                 onSendText={onSendText}
@@ -2823,10 +2892,21 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 peerName={peerLabel}
                 draftKey={draftKey}
               />
-              </>
+              </View>
+              {voiceRecorder.isRecording ? (
+                // A held voice note: the bar sits over the composer, which stays
+                // mounted underneath because the press lives on its button.
+                <View style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
+                  {voiceHeld ? <View style={{ paddingBottom: 8 }}><NoteHoldHint /></View> : null}
+                  <VoiceNoteRecordingOverlay recorder={voiceRecorder} />
+                </View>
+              ) : null}
+              </View>
             )}
           </View>
         </View>
+
+        <VideoNoteOverlay rec={videoNote} />
 
         <WhenOpened open={!!deleteReq}>
           {() => (

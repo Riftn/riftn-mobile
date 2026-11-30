@@ -5,6 +5,9 @@ import { CallDuration } from "./CallDuration";
 import { CallStage, CallIdentity, CallControl, CallDock, CallFoot, CallWave } from "./CallChrome";
 import { CallCaptionsControl, CallCaptionsOverlay } from "./CallCaptions";
 import type { PeerIdentity } from "./usePeerIdentity";
+import { CallPeerScreen } from "./CallPeerScreen";
+import { StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = ({ peer, onMessage }) => {
   const {
@@ -19,9 +22,11 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     toggleSpeaker,
     isMinimized,
     setMinimized,
+    peerScreenOn,
   } = useCall();
 
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   const isAudioCall = currentCall?.call_type === "audio";
   const isVisible = (isCallActive || isConnecting) && isAudioCall && !!currentCall;
@@ -40,11 +45,25 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
       onRequestClose={() => setMinimized(true)}
       onCorner={() => setMinimized(true)}
       onMessage={isCallActive ? onMessage : undefined}
+      live={peerScreenOn}
     >
-      <CallIdentity kindIcon="Phone" kindLabel={t("calls.voiceCall")} peer={peer} status={status} ringing={isRinging} direct>
-        {isCallActive ? <CallWave paused={isMuted} /> : null}
-      </CallIdentity>
-      <CallFoot>
+      {peerScreenOn ? (
+        <>
+          <CallPeerScreen peer={peer} />
+          <View style={[styles.top, { paddingTop: insets.top + 64 }]} pointerEvents="none">
+            <View style={styles.chip}>
+              <Text style={styles.chipName} numberOfLines={1}>{peer.name}</Text>
+              <Text style={styles.chipTime}>{status}</Text>
+            </View>
+          </View>
+          <View style={styles.fill} />
+        </>
+      ) : (
+        <CallIdentity kindIcon="Phone" kindLabel={t("calls.voiceCall")} peer={peer} status={status} ringing={isRinging} direct>
+          {isCallActive ? <CallWave paused={isMuted} /> : null}
+        </CallIdentity>
+      )}
+      <CallFoot overVideo={peerScreenOn}>
         {isCallActive ? <CallCaptionsOverlay /> : null}
         <CallDock direct>
           <CallControl
@@ -75,5 +94,16 @@ const VoiceCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     </CallStage>
   );
 };
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  top: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", paddingHorizontal: 70 },
+  chip: {
+    flexDirection: "row", alignItems: "center", gap: 8, maxWidth: "100%", paddingHorizontal: 14, paddingVertical: 8,
+    borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(18,18,22,0.55)",
+  },
+  chipName: { color: "#FFFFFF", fontSize: 14, fontWeight: "700", flexShrink: 1 },
+  chipTime: { color: "rgba(255,255,255,0.82)", fontSize: 14, fontWeight: "500", fontVariant: ["tabular-nums"] },
+});
 
 export default VoiceCallModal;

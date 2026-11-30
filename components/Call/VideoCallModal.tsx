@@ -10,6 +10,7 @@ import { CallStage, CallIdentity, CallControl, CallDock, CallFoot } from "./Call
 import { CallCaptionsControl, CallCaptionsOverlay } from "./CallCaptions";
 import type { PeerIdentity } from "./usePeerIdentity";
 import { CallBackgroundPanel, CallFxButton } from "./CallBackgroundPicker";
+import { CallPeerScreen } from "./CallPeerScreen";
 
 const LocalVideoView = Platform.OS === "android" ? RtcTextureView : RtcSurfaceView;
 
@@ -37,6 +38,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     callBackground,
     callBackgroundSupported,
     setCallBackground,
+    peerScreenOn,
   } = useCall();
 
   const { t } = useTranslation();
@@ -70,7 +72,12 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
     >
       {live ? (
         <>
-          <RtcSurfaceView key={`remote-${remoteUid}-${remoteVideoEpoch}`} style={StyleSheet.absoluteFill} canvas={remoteCanvas} />
+          {peerScreenOn ? (
+            // Their screen big, their camera in the corner.
+            <CallPeerScreen peer={peer} face={<RtcSurfaceView key={`remote-${remoteUid}-${remoteVideoEpoch}`} style={StyleSheet.absoluteFill} canvas={remoteCanvas} zOrderMediaOverlay />} />
+          ) : (
+            <RtcSurfaceView key={`remote-${remoteUid}-${remoteVideoEpoch}`} style={StyleSheet.absoluteFill} canvas={remoteCanvas} />
+          )}
           {/* Name and timer ride over the other person's video once it is up. */}
           <View style={[styles.top, { paddingTop: insets.top + 64 }]} pointerEvents="none">
             <View style={styles.chip}>

@@ -1,4 +1,5 @@
 import { FLICK_MIN, FLICK_SPEED } from "../Chat/SwipeToReply";
+import RoundVideoNote from "./RoundVideoNote";
 import { usePerfProbe } from "../../libs/perfTrace";
 import { outsideImage } from "../../libs/outside-image";
 import { ReactionChips } from "./MessageReactions";
@@ -1265,6 +1266,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                       </View>
                       <Icon name="Download" size={16} color={isMine ? "#ffffffaa" : "#8B8D90"} />
                     </TouchableOpacity>
+                  ) : item.kind === "video" && message.mediaOptions?.round && !message.destruct ? (
+                    <RoundVideoNote key={idx} uri={item.url} onLongPress={handleLongPress} />
                   ) : item.kind === "video" ? (
                     <PlainDmVideo
                       key={idx}
