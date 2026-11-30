@@ -52,6 +52,10 @@ export function useOpenMoments(address: string | null | undefined) {
   }, [address, t, viewer]);
 }
 
+/** Profile ring: outer edge 7 from the photo, 3 thick, so a 4 gap shows between. */
+const MOMENT_ORBIT_OUTSET = 7;
+const MOMENT_ORBIT_STROKE = 3;
+
 /** Close Friends Moments: green rim until watched. */
 export const CLOSE_FRIENDS_GREEN = "#22c55e";
 
@@ -66,7 +70,8 @@ export function MomentAvatarOutline({ peek, radius, orbit }: {
   if (!peek) return null;
   if (orbit && peek.state !== "seen") {
     const palette = peek.closeFriends ? MOMENT_ORBIT_GREEN : isLight ? MOMENT_ORBIT_INK : MOMENT_ORBIT_WHITE;
-    return <LiveAvatarOrbit size={orbit.size} radius={radius} palette={palette} />;
+    // A clear gap between photo and ring, and a bolder line than the live one.
+    return <LiveAvatarOrbit size={orbit.size} radius={radius} palette={palette} outset={MOMENT_ORBIT_OUTSET} stroke={MOMENT_ORBIT_STROKE} />;
   }
   const color = peek.state === "seen"
     ? "rgba(161,161,170,0.6)"

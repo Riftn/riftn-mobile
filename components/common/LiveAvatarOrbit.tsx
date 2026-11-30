@@ -50,14 +50,14 @@ export const MOMENT_ORBIT_GREEN: OrbitPalette = {
 };
 
 /** Keep playback decoration animated on binaries without the Skia module. */
-function DashOrbit({ box, corner, progress, palette }: { box: number; corner: number; progress: SharedValue<number>; palette: OrbitPalette }) {
-  const side = box - STROKE;
+function DashOrbit({ box, corner, stroke, progress, palette }: { box: number; corner: number; stroke: number; progress: SharedValue<number>; palette: OrbitPalette }) {
+  const side = box - stroke;
   const perimeter = 4 * (side - 2 * corner) + 2 * Math.PI * corner;
   const trail = useAnimatedProps(() => ({ strokeDashoffset: -progress.value * perimeter }));
   const highlight = useAnimatedProps(() => ({ strokeDashoffset: -(progress.value + 0.14) * perimeter }));
   const outline = {
-    x: STROKE / 2, y: STROKE / 2, width: side, height: side,
-    rx: corner, ry: corner, fill: "none", strokeWidth: STROKE,
+    x: stroke / 2, y: stroke / 2, width: side, height: side,
+    rx: corner, ry: corner, fill: "none", strokeWidth: stroke,
   };
 
   return (
@@ -71,14 +71,21 @@ function DashOrbit({ box, corner, progress, palette }: { box: number; corner: nu
 }
 
 /** Draw the live outline at a fixed distance from the avatar's own corners. */
-export function LiveAvatarOrbit({ size, radius, palette = LIVE_PALETTE }: { size: number; radius: number; palette?: OrbitPalette }) {
+export function LiveAvatarOrbit({ size, radius, palette = LIVE_PALETTE, outset = OUTSET, stroke = STROKE }: {
+  size: number;
+  radius: number;
+  palette?: OrbitPalette;
+  /** Distance from the avatar edge to the ring's outer edge. */
+  outset?: number;
+  stroke?: number;
+}) {
   const ambient = useAmbientMotion();
   const reduced = useReducedMotion();
   const running = ambient && !reduced;
   const progress = useSharedValue(0);
-  const box = size + 2 * OUTSET;
-  const outerRadius = radius + OUTSET;
-  const corner = outerRadius - STROKE / 2;
+  const box = size + 2 * outset;
+  const outerRadius = radius + outset;
+  const corner = outerRadius - stroke / 2;
   const center = { x: box / 2, y: box / 2 };
   const rotation = useDerivedValue(() => [
     { rotate: (progress.value * 2 - 0.5) * Math.PI },
@@ -92,25 +99,25 @@ export function LiveAvatarOrbit({ size, radius, palette = LIVE_PALETTE }: { size
   }, [progress, running]);
 
   return (
-    <View pointerEvents="none" style={{ position: "absolute", top: -OUTSET, left: -OUTSET, width: box, height: box }}>
+    <View pointerEvents="none" style={{ position: "absolute", top: -outset, left: -outset, width: box, height: box }}>
       {running && skia ? (
         <skia.Canvas style={StyleSheet.absoluteFill}>
           <skia.RoundedRect
-            x={STROKE / 2}
-            y={STROKE / 2}
-            width={box - STROKE}
-            height={box - STROKE}
+            x={stroke / 2}
+            y={stroke / 2}
+            width={box - stroke}
+            height={box - stroke}
             r={corner}
             style="stroke"
-            strokeWidth={STROKE}
+            strokeWidth={stroke}
           >
             <skia.SweepGradient c={center} origin={center} colors={palette.colors} positions={STOPS} transform={rotation} />
           </skia.RoundedRect>
         </skia.Canvas>
       ) : (
         <>
-          <View style={[StyleSheet.absoluteFill, { borderRadius: outerRadius, borderWidth: STROKE, borderColor: palette.base }]} />
-          {running && <DashOrbit box={box} corner={corner} progress={progress} palette={palette} />}
+          <View style={[StyleSheet.absoluteFill, { borderRadius: outerRadius, borderWidth: stroke, borderColor: palette.base }]} />
+          {running && <DashOrbit box={box} corner={corner} stroke={stroke} progress={progress} palette={palette} />}
         </>
       )}
     </View>
