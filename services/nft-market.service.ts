@@ -303,19 +303,19 @@ export interface Signer {
   chainId: number;
 }
 
-function assertChain(s: Signer, chainId: number) {
+export function assertChain(s: Signer, chainId: number) {
   if (Number(s.chainId) !== Number(chainId)) {
     throw new WrongChainError(CHAIN_LABEL[chainId] ?? String(chainId));
   }
 }
 
-async function sent(res: { hash?: string; wait: (n?: number) => Promise<any> }) {
+export async function sent(res: { hash?: string; wait: (n?: number) => Promise<any> }) {
   const receipt = await res.wait(1);
   if (receipt && receipt.status !== 1) throw new Error("The transaction failed");
   return (res.hash || receipt?.transactionHash || "") as string;
 }
 
-async function ensureNftApproval(s: Signer, contract: string) {
+export async function ensureNftApproval(s: Signer, contract: string) {
   const ro = new ethers.Contract(contract, NFT_ABI, reader(s.chainId));
   const approved = await ro.isApprovedForAll(s.account, SEAPORT_ADDRESS).catch(() => false);
   if (approved) return;
@@ -333,7 +333,7 @@ async function ensureTokenAllowance(s: Signer, token: string, amount: bigint) {
   await sent(await writeContractAA(c, "approve", [SEAPORT_ADDRESS, amount.toString()], { context: "approve" }));
 }
 
-async function signOrder(s: Signer, components: OrderComponents): Promise<string> {
+export async function signOrder(s: Signer, components: OrderComponents): Promise<string> {
   return (await s.provider.request({
     method: "eth_signTypedData_v4",
     params: [s.account, typedDataJson(components, s.chainId)],
