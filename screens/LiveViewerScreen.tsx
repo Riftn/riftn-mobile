@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View, StatusBar, Platform, ActivityIndicator, StyleSheet } from "react-native";
+import Animated, { SlideInDown, SlideInUp } from "react-native-reanimated";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import LiveStreamPlayer from "../components/VideoPlayer/LiveStreamPlayer";
 import { DarkRoomProvider, useAppTheme } from "../context/ThemeContext";
@@ -16,6 +17,8 @@ type RouteParams = {
   accessInfo?: any;
   /** The picture the tapped card showed, drawn while the live connects. */
   poster?: string;
+  /** Set by a swipe between lives: 1 came from below, -1 from above. */
+  swipeFrom?: 1 | -1;
 };
 
 // Stream ids are Mongo ObjectIds. A post's tokenId is a small number, and
@@ -105,13 +108,19 @@ const LiveViewerScreen: React.FC = () => {
           <ActivityIndicator color="#fff" />
         </View>
       ) : (
-        <LiveStreamPlayer
+        <Animated.View
           key={streamId ?? params.streamId ?? tokenId}
-          {...params}
-          tokenId={tokenId}
-          nft={nft}
-          streamId={streamId ?? params.streamId}
-        />
+          style={styles.room}
+          // A swipe slides the next live in from the side it came from.
+          entering={params.swipeFrom === 1 ? SlideInDown.duration(240) : params.swipeFrom === -1 ? SlideInUp.duration(240) : undefined}
+        >
+          <LiveStreamPlayer
+            {...params}
+            tokenId={tokenId}
+            nft={nft}
+            streamId={streamId ?? params.streamId}
+          />
+        </Animated.View>
       )}
     </View>
     </DarkRoomProvider>

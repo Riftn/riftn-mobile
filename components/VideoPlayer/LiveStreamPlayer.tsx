@@ -56,6 +56,8 @@ import { addStreamModerator, banFromStreams, getStreamBot, timeOutInStream } fro
 import { liveStreamRows, liveStreamsQuery } from "../../hooks/useLiveStreams";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
 import { liveSwipeDirection, swipeRooms } from "../../libs/live-swipe-rooms";
+import { prefetchLiveStream } from "../../libs/live-stream-prefetch";
+import { Image as ExpoImage } from "expo-image";
 import { useStreamDetails } from "../../hooks/useStreamDetails";
 import { useLiveCoStream } from "../../hooks/useLiveCoStream";
 import { useNavigation, useFocusEffect, useIsFocused } from "@react-navigation/native";
@@ -1830,13 +1832,37 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     // The native modal's own downward drag otherwise competes with Previous.
     navigation.setOptions({ gestureEnabled: !canSwitch });
   }, [canSwitch, navigation]);
+  // Read the rooms above and below ahead of the swipe: their details and
+  // their picture, so the next live opens on its own frame and starts at once.
+  useEffect(() => {
+    if (!canSwitch) return;
+    const neighbours = [rooms[(roomIndex + 1) % rooms.length], rooms[(roomIndex - 1 + rooms.length) % rooms.length]];
+    for (const room of neighbours) {
+      if (!room || room.streamId === streamId) continue;
+      prefetchLiveStream(room.streamId);
+      if (room.poster) void ExpoImage.prefetch(room.poster).catch(() => {});
+    }
+  }, [canSwitch, roomIndex, rooms, streamId]);
   const switching = useRef(false);
   const switchRoom = useCallback((direction: 1 | -1) => {
     if (!canSwitch || switching.current || !navigation.isFocused() || Keyboard.isVisible()) return;
     const index = (roomIndex + direction + rooms.length) % rooms.length;
     switching.current = true;
-    navigation.replace(ScreenNames.LiveViewer, {
+    // Swap the room in place. Replacing the screen closed the whole sheet and
+    // opened a new one, so Home flashed through between two lives.
+    navigation.setParams({
+      tokenId: undefined,
+      streamKey: undefined,
+      playbackId: undefined,
+      nft: undefined,
+      accessInfo: undefined,
+      poster: undefined,
+      title: undefined,
+      description: undefined,
+      minter: undefined,
+      createdAt: undefined,
       ...rooms[index],
+      swipeFrom: direction,
       startWithControlsHidden: chromeHidden,
     });
   }, [canSwitch, chromeHidden, navigation, roomIndex, rooms]);

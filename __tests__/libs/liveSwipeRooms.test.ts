@@ -1,4 +1,4 @@
-jest.mock("../../libs/live-ingest", () => ({ hlsUrlFor: (r: any) => r.playbackId || null }));
+jest.mock("../../libs/live-ingest", () => ({ hlsUrlFor: (r: any) => r.playbackId || null, liveThumbnailFor: () => null }));
 jest.mock("../../libs/misc", () => ({}));
 
 import type { LiveStreamEntity } from "../../services/live.service";
@@ -34,4 +34,11 @@ it("pages up and down and rejects short or horizontal drags", () => {
   expect(liveSwipeDirection(8, 52)).toBe(-1);
   expect(liveSwipeDirection(0, 40)).toBeNull();
   expect(liveSwipeDirection(84, -52)).toBeNull();
+});
+
+it("hands the next room its own picture so the swipe lands on a frame, not black", () => {
+  const withCover = row(3, { thumbnail: "https://cdn.example/cover.jpg" });
+  expect(swipeRooms([withCover], () => false)).toEqual([
+    { streamId: withCover._id, tokenId: 3, isLive: true, poster: "https://cdn.example/cover.jpg" },
+  ]);
 });

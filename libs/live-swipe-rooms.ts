@@ -1,4 +1,4 @@
-import { isVerticalFeedLive } from "./live-shorts";
+import { isVerticalFeedLive, toLiveSlide } from "./live-shorts";
 import { sortLiveThenReplays } from "./live-status";
 import type { LiveStreamEntity } from "../services/live.service";
 
@@ -6,7 +6,7 @@ import type { LiveStreamEntity } from "../services/live.service";
  * player loads its own playback URL, access decision and chat membership. */
 export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string) => boolean) {
   const seen = new Set<string>();
-  const rooms: { streamId: string; tokenId?: number; isLive: true }[] = [];
+  const rooms: { streamId: string; tokenId?: number; isLive: true; poster?: string }[] = [];
   for (const row of sortLiveThenReplays(rows.filter(Boolean))) {
     const id = row?._id ?? row?.streamId;
     if (typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id) || seen.has(id)) continue;
@@ -27,7 +27,14 @@ export function swipeRooms(rows: LiveStreamEntity[], blocked: (address?: string)
         info?.isPPV || info?.isLocked || info?.plans?.length || info?.plansDetails?.length ||
         info?.subscriberPlans?.length) continue;
     seen.add(id);
-    rooms.push({ streamId: id, tokenId: row.tokenId, isLive: true });
+    // The room's own picture, drawn the moment the swipe lands, not black.
+    let poster: string | undefined;
+    try {
+      poster = toLiveSlide(row).thumbnail;
+    } catch {
+      poster = undefined;
+    }
+    rooms.push({ streamId: id, tokenId: row.tokenId, isLive: true, ...(poster ? { poster } : {}) });
   }
   return rooms;
 }

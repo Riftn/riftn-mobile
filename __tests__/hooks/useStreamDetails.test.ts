@@ -38,3 +38,15 @@ it('keeps retrying a failed read and keeps the last stream it had', async () => 
   expect(result.current.streamEntity).toEqual({ _id: 's', status: 'LIVE' });
   jest.useRealTimers();
 });
+
+it('opens a swiped-to live from its read-ahead answer and refreshes it quietly', async () => {
+  const { prefetchLiveStream } = require('../../libs/live-stream-prefetch');
+  (getLiveStream as jest.Mock).mockReset().mockResolvedValue({ result: { _id: 'next', status: 'LIVE' } });
+  prefetchLiveStream('next');
+  await act(async () => {});
+  const { result } = renderHook(() => useStreamDetails('next', false));
+  expect(result.current.streamEntity).toEqual({ _id: 'next', status: 'LIVE' });
+  expect(result.current.streamLoading).toBe(false);
+  await act(async () => {});
+  expect(getLiveStream).toHaveBeenCalledTimes(2);
+});
