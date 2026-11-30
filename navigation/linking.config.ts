@@ -332,6 +332,7 @@ export const DeepLinkPaths = {
   // (web sends /arcade/playcoins there too; getStateFromPath does the same).
   ARCADE_PLAYCOIN: 'arcade/playcoins/:symbol',
   PLAYCOINS: 'app/playcoins',
+  MY_WEEK: 'app/week',
   ARCADE_STREAMWICH: 'arcade/streamwich',
   ARCADE_GRATITUDE: 'arcade/gratitude',
   DEBATES: 'debates',
@@ -573,6 +574,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
 
           [ScreenNames.SillyCoin]: DeepLinkPaths.ARCADE_SILLYCOIN,
           [ScreenNames.PlayCoins]: DeepLinkPaths.PLAYCOINS,
+          [ScreenNames.MyWeek]: DeepLinkPaths.MY_WEEK,
           [ScreenNames.PlayCoin]: {
             path: DeepLinkPaths.ARCADE_PLAYCOIN,
             parse: { symbol: (symbol: string) => symbol.toUpperCase() },

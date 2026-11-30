@@ -163,6 +163,9 @@ const NAV_ITEMS: DrawerItem[] = [
   // Staking lives as a tab inside the wallet (Dpay) screen rather than its own
   // route, so it deep-links there. Web has it as a separate sidebar entry.
   { icon: "Vault", labelKey: "nav.staking", screen: ScreenNames.Dpay, params: { initialTab: "stake" }, requiresAuth: true, storefrontHidden: true },
+  // Your week of tips, likes and views. Counts only on iPhone, so it stays
+  // in the App Store build and Money is never left with one row there.
+  { icon: "ChartColumn", labelKey: "nav.earnings", screen: ScreenNames.MyWeek, requiresAuth: true },
   // Powers unlocked by holding DHB: hidden in the App Store build, where
   // crypto may not unlock features (guideline 3.1.1).
   { icon: "Zap", labelKey: "nav.superpowers", screen: ScreenNames.SuperPowers },
@@ -232,7 +235,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.home": "home", "nav.profile": "profile", "nav.explore": "search", "nav.prompt": "wand",
   "nav.notifications": "notifications", "nav.messages": "messages", "nav.communities": "communities",
   "nav.assistant": "assistant", "nav.settings": "settings", "nav.leaderboard": "trophy",
-  "nav.stats": "stats", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
+  "nav.stats": "stats", "nav.earnings": "stats", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
   "stats.feedback.title": "messages", "nav.stages": "stages", "nav.featureRequests": "features", "nav.staking": "staking",
   "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",

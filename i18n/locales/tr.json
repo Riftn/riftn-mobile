@@ -2085,15 +2085,37 @@
     "captionLabel": "{{n}}. görselin açıklaması",
     "removeInlineImage": "{{n}}. görseli kaldır"
   },
+  "myWeek": {
+    "title": "Kazançlar",
+    "subtitle": "Haftan",
+    "views": "Görüntülenme",
+    "likes": "Beğeni",
+    "tips": "Bahşiş",
+    "chartTitle": "Son 7 gün",
+    "today": "Bugün",
+    "up": "Geçen haftaya göre %{{pct}}",
+    "down": "Geçen haftaya göre %{{pct}}",
+    "same": "Geçen haftayla aynı",
+    "new": "Bu hafta yeni",
+    "tipAmount": "{{amount}} token",
+    "emptyTitle": "Şimdilik sakin bir hafta",
+    "emptyBody": "Bir şey paylaş, görüntülenmelerin, beğenilerin ve bahşişlerin burada görünsün.",
+    "loadFailed": "Haftan yüklenemedi",
+    "signIn": "Haftanı görmek için giriş yap",
+    "signInAction": "Giriş yap",
+    "dayA11y": "{{day}}: {{count}} {{metric}}"
+  },
   "storefront": {
     "unavailable": "Uygulamanın bu sürümünde kullanılamaz",
     "continueOnWeb": "riftn.com'da devam et",
     "webOnlyHint": "Bunu riftn.com'da tamamla. Safari'de açılır."
   },
   "nav": {
+    "earnings": "Kazançlar",
     "playcoins": "PlayCoins",
     "launchpad": "Lanser Aracı",
     "findWords": {
+      "earnings": "kazançlar, gelir, haftam, bahşişler, beğeniler, görüntülenmeler, istatistikler",
       "playcoins": "oyun paraları, para yap, sillycoin, streamwich, oyun cüzdanı, tıklama oyunu",
       "home": "ana sayfa, akış, son gönderiler, senin için, takip edilenler, ön sayfa",
       "profile": "profilim, hesabım, sayfam, gönderilerim, profil fotoğrafı, biyografi, takipçiler",

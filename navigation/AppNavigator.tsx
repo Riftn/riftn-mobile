@@ -364,6 +364,11 @@ function AppNavigatorContent() {
           name={ScreenNames.PlayCoins}
           getComponent={() => deferredScreen('../screens/PlayCoinsScreen#default', () => require("../screens/PlayCoinsScreen").default)}
         />
+        {/* Your week (Money > Earnings): tips, likes and views, counts only on iPhone. */}
+        <Stack.Screen
+          name={ScreenNames.MyWeek}
+          getComponent={() => deferredScreen('../screens/MyWeekScreen#default', () => require("../screens/MyWeekScreen").default)}
+        />
         <Stack.Screen
           name={ScreenNames.PlayCoin}
           getComponent={() => deferredScreen('../screens/PlayCoinScreen#default', () => require("../screens/PlayCoinScreen").default)}

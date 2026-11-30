@@ -107,3 +107,29 @@ export function reportPostEvent(tokenId: string | number | null | undefined, typ
   if (!Number.isInteger(id) || id <= 0) return;
   send("event", { tokenId: id, type });
 }
+
+export interface WeekDay {
+  /** Local day, `YYYY-MM-DD`. */
+  date: string;
+  tips: number;
+  /** Tokens received in tips; never shown in the iPhone build. */
+  tipAmount: number;
+  likes: number;
+  views: number;
+}
+
+export type WeekTotals = Omit<WeekDay, "date">;
+
+export interface MyWeek {
+  timeZone: string;
+  /** The last 7 days, oldest first, today last. */
+  days: WeekDay[];
+  totals: WeekTotals;
+  lastWeek: WeekTotals;
+}
+
+/** The Earnings screen: tips, likes and views on your posts per day this week. */
+export async function getMyWeek(timeZone: string): Promise<MyWeek> {
+  const res = await apiClient.get<{ result: MyWeek }>(`/post-stats/week?tz=${encodeURIComponent(timeZone)}`, { quiet: true });
+  return res.result;
+}

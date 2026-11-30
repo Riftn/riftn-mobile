@@ -1124,15 +1124,37 @@
     "captionLabel": "Caption for image {{n}}",
     "removeInlineImage": "Remove image {{n}}"
   },
+  "myWeek": {
+    "title": "Earnings",
+    "subtitle": "Your week",
+    "views": "Views",
+    "likes": "Likes",
+    "tips": "Tips",
+    "chartTitle": "Last 7 days",
+    "today": "Today",
+    "up": "{{pct}}% vs last week",
+    "down": "{{pct}}% vs last week",
+    "same": "Same as last week",
+    "new": "New this week",
+    "tipAmount": "{{amount}} tokens",
+    "emptyTitle": "Quiet week so far",
+    "emptyBody": "Post something and your views, likes and tips show up here.",
+    "loadFailed": "Couldn't load your week",
+    "signIn": "Sign in to see your week",
+    "signInAction": "Sign in",
+    "dayA11y": "{{day}}: {{count}} {{metric}}"
+  },
   "storefront": {
     "unavailable": "Not available in this version of the app",
     "continueOnWeb": "Continue on riftn.com",
     "webOnlyHint": "Finish this on riftn.com. It opens in Safari."
   },
   "nav": {
+    "earnings": "Earnings",
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
+      "earnings": "earnings, income, my week, tips received, likes received, my views, insights, analytics",
       "playcoins": "play coins, make a coin, sillycoin, streamwich, game coins, coin wallet, clicker",
       "home": "feed, timeline, latest posts, for you, following, front page",
       "profile": "my profile, my account, my page, my posts, avatar, bio, followers",
