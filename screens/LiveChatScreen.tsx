@@ -38,7 +38,7 @@ import { LiveChatLens } from "../components/LiveChat/LiveChatLens";
 import { formatCount } from "../libs/format-count";
 import ChatTextSizeButton from "../components/LiveChat/ChatTextSizeButton";
 import PublicChatHeaderMenu from "../components/LiveChat/PublicChatHeaderMenu";
-import { useWhaleChat, WhaleChatButton, WhaleChatTabs } from "../components/LiveChat/WhaleChat";
+import { useWhaleChat, WhaleChatButton, WhaleChatTabs, WhaleLocked } from "../components/LiveChat/WhaleChat";
 import { CommunityChatPanel } from "../components/Communities/CommunityChatPanel";
 import { whaleSwipe } from "../libs/whale-chat";
 import CatchUpSheet, { runCatchUp } from "../components/Communities/CatchUpSheet";
@@ -1397,7 +1397,9 @@ const LiveChatScreen: React.FC = () => {
       {whale.show && whale.community && (whalesSeen || whalesOn) ? (
         <View testID="whale-chat-pane" style={{ flex: 1, display: whalesOn ? "flex" : "none" }}
           onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
-          <CommunityChatPanel community={whale.community} membership={whale.membership} isMember={whale.isMember} />
+          {whale.isMember
+            ? <CommunityChatPanel community={whale.community} membership={whale.membership} isMember={whale.isMember} />
+            : whale.membership === undefined ? null : <WhaleLocked whale={whale} />}
         </View>
       ) : null}
 
