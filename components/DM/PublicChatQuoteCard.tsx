@@ -4,7 +4,7 @@
  * riftn-web PublicChatQuoteCard.
  */
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import Avatar from "../common/Avatar";
@@ -43,12 +43,13 @@ export default function PublicChatQuoteCard({ quote, text, isMine, onLongPress, 
 }) {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
+  const { width: screenW } = useWindowDimensions();
   const name = quote.authorName || quote.authorUsername
     || (quote.authorAddress ? `${quote.authorAddress.slice(0, 6)}…${quote.authorAddress.slice(-4)}` : "");
   const placeholder = text === "Photo" || text === "GIF";
   const ink = isMine ? "text-white" : "text-theme-neutrals-100";
   return (
-    <View testID="public-quote" style={{ width: 260, maxWidth: "100%", gap: 8 }} className="px-3 pt-2.5">
+    <View testID="public-quote" style={{ width: Math.min(260, Math.round(screenW * 0.62)), maxWidth: "100%", gap: 8 }} className="px-3 pt-2.5">
       <View className="flex-row items-center" style={{ gap: 8 }}>
         <Avatar uri={quote.authorAvatar ? getAvatarUrl(quote.authorAvatar, 20) : undefined} size={20} name={name} />
         <Text numberOfLines={1} className={`flex-shrink text-[13px] font-semibold ${ink}`}>{name}</Text>
