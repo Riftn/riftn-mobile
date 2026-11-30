@@ -2741,7 +2741,14 @@
     "endsIn": "Eindigt {{time}}",
     "multipleChoice": "Meerdere antwoorden toestaan",
     "online": "{{count}} online",
-    "onlineHint": "{{count}} mensen zijn nu in deze chat"
+    "onlineHint": "{{count}} mensen zijn nu in deze chat",
+    "downvote": "Downvoten",
+    "removeDownvote": "Downvote intrekken",
+    "communityMuted": "Gedempt door gedecentraliseerde moderatie. De community vond je bericht niet leuk! Probeer het over {{wait}} opnieuw.",
+    "muteHour": "1 uur",
+    "muteHours": "{{count}} uur",
+    "muteDay": "1 dag",
+    "muteDays": "{{count}} dagen"
   },
   "aiChat": {
     "title": "AI Assistent",

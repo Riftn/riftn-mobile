@@ -2553,7 +2553,14 @@
     "endsIn": "Termina {{time}}",
     "multipleChoice": "Permitir varias respuestas",
     "online": "{{count}} en línea",
-    "onlineHint": "{{count}} personas están en este chat ahora mismo"
+    "onlineHint": "{{count}} personas están en este chat ahora mismo",
+    "downvote": "Votar en contra",
+    "removeDownvote": "Quitar voto en contra",
+    "communityMuted": "Silenciado por moderación descentralizada. ¡A la comunidad no le gustó lo que escribiste! Inténtalo de nuevo en {{wait}}.",
+    "muteHour": "1 hora",
+    "muteHours": "{{count}} horas",
+    "muteDay": "1 día",
+    "muteDays": "{{count}} días"
   },
   "aiChat": {
     "title": "Asistente IA",

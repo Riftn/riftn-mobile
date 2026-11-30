@@ -3399,7 +3399,14 @@
     "endsIn": "Bitiş {{time}}",
     "multipleChoice": "Birden fazla seçime izin ver",
     "online": "{{count}} çevrimiçi",
-    "onlineHint": "Şu anda bu sohbette {{count}} kişi var"
+    "onlineHint": "Şu anda bu sohbette {{count}} kişi var",
+    "downvote": "Olumsuz oy ver",
+    "removeDownvote": "Olumsuz oyu geri al",
+    "communityMuted": "Merkeziyetsiz moderasyonla susturuldun. Topluluk yazdıklarını beğenmedi! {{wait}} sonra tekrar dene.",
+    "muteHour": "1 saat",
+    "muteHours": "{{count}} saat",
+    "muteDay": "1 gün",
+    "muteDays": "{{count}} gün"
   },
   "aiChat": {
     "title": "Asistan",
