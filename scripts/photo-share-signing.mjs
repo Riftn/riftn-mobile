@@ -61,9 +61,14 @@ async function main() {
     const bundle = await apple.BundleId.findAsync(context, { identifier: PHOTO });
     if (!bundle) throw new Error('photo_bundle_not_registered');
     const capabilities = await bundle.getBundleIdCapabilitiesAsync();
-    const groups = await apple.AppGroup.getAsync(context, { query: { filter: { identifier: GROUP } } });
-    const group = groups.find(item => item.attributes.identifier === GROUP);
-    step('portal', { bundleRegistered: true, appGroupsEnabled: capabilities.some(c => c.isType(apple.CapabilityType.APP_GROUP)), groupFound: Boolean(group) });
+    let group = null, groupLookup = 'ok';
+    try {
+      const groups = await apple.AppGroup.getAsync(context, { query: { filter: { identifier: GROUP } } });
+      group = groups.find(item => item.attributes.identifier === GROUP) ?? null;
+    } catch (error) {
+      groupLookup = short(error);
+    }
+    step('portal', { bundleRegistered: true, appGroupsEnabled: capabilities.some(c => c.isType(apple.CapabilityType.APP_GROUP)), groupFound: Boolean(group), groupLookup });
 
     let profiles = (await bundle.getProfilesAsync()).filter(p => p.attributes.profileType === apple.ProfileType.IOS_APP_STORE && p.attributes.profileState === 'ACTIVE');
     const withGroup = profiles.filter(p => verifyProfile(p.attributes.profileContent, PHOTO, true)?.valid);
@@ -73,6 +78,7 @@ async function main() {
     let photoProfile = withGroup[0];
     if (!photoProfile) {
       try {
+        if (!group) throw new Error('app group id not readable with the API key');
         await bundle.updateBundleIdCapabilityAsync({ capabilityType: apple.CapabilityType.APP_GROUP, option: apple.CapabilityTypeOption?.ON ?? 'ON', relationships: { appGroups: [group.id] } });
         step('assign_group', { ok: true });
       } catch (error) {
