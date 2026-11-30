@@ -1,3 +1,4 @@
+import { ThemeIcon } from "../components/page/PageKit";
 import { usePerfProbe, perfMark } from "../libs/perfTrace";
 import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -4305,7 +4306,7 @@ export default function UploadScreen() {
                   className="flex-row items-center px-4 py-3 rounded-xl"
                   style={{ backgroundColor: "transparent" }}
                 >
-                  <Icon name="Gem" size={20} color={themeColors.foreground} />
+                  <ThemeIcon icon="nfts" size={20} />
                   <Text className="flex-1 ml-3 text-sm" style={{ color: themeColors.foreground }}>{t("nftMarket.createNft", { defaultValue: "NFT" })}</Text>
                   <Icon name="ChevronRight" size={18} color={themeColors.mutedForeground ?? themeColors.foreground} />
                 </TouchableOpacity>

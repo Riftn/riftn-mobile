@@ -17,7 +17,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Crypto from "expo-crypto";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
-import { KitButton, PageEmpty, useKitColors } from "../page/PageKit";
+import { KitButton, PageEmpty, ThemeIcon, useKitColors } from "../page/PageKit";
 import NftTile, { NftArt } from "./NftTile";
 import { describeCost } from "../common/MintChainSheet";
 import { useMintExistingPost } from "../../hooks/useMintExistingPost";
@@ -239,7 +239,7 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
             testID="nft-create-new"
             style={({ pressed }) => [styles.newTile, { width: tileSize, height: tileSize, backgroundColor: kit.card, borderColor: kit.hairline, opacity: pressed ? 0.85 : 1 }, kit.cardMaterial]}
           >
-            <View style={styles.plus}><Icon name="Plus" size={20} color="#FFFFFF" /></View>
+            <ThemeIcon icon="nfts" size={40} />
             <Text style={styles.newText}>{t("nftCreate.newNft", { defaultValue: "New NFT" })}</Text>
           </Pressable>
           {creations.isLoading && !preview
@@ -408,7 +408,6 @@ const styles = StyleSheet.create({
   wrap: { padding: 16, gap: 16 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   newTile: { borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center", gap: 6 },
-  plus: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.10)", alignItems: "center", justifyContent: "center" },
   newText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
   skeleton: { borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)" },
   back: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", marginBottom: -4 },
