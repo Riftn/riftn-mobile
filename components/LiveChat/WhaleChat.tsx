@@ -49,17 +49,16 @@ export function useWhaleChat(account: string) {
         const row = await getCommunityMembership(WHALES_COMMUNITY_ID, account);
         if (cancelled) return;
         setMembership(row);
-        if (isEffectivelyActive(row)) {
-          const c = await getCommunityBySlug(WHALES_COMMUNITY_ID);
-          if (!cancelled) setCommunity(c);
-        }
+        // Everyone signed in sees the button and the count; only members get the chat.
+        const c = await getCommunityBySlug(WHALES_COMMUNITY_ID);
+        if (!cancelled) setCommunity(c);
       } catch { /* no button on a failed read */ }
     })();
     return () => { cancelled = true; };
   }, [account]);
 
   const isMember = isEffectivelyActive(membership);
-  const available = isMember && !!community;
+  const available = !!account && !!community;
   const show = available && open;
 
   const openWhales = useCallback(() => { openThisSession = true; setOpen(true); setTab("whales"); }, []);
@@ -124,6 +123,24 @@ export function WhaleChatTabs({ whale }: { whale: WhaleChat }) {
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+/** What someone under 10M sees on the Whales tab: who it is for and how big it is. */
+export function WhaleLocked({ whale }: { whale: WhaleChat }) {
+  const { t } = useTranslation();
+  const count = whale.community?.member_count ?? 0;
+  return (
+    <View testID="whale-locked" style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 12, paddingHorizontal: 24 }}>
+      <FlukeIcon size={56} color="#FFFFFF" />
+      <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>{whale.community?.name}</Text>
+      <Text style={{ color: "#A1A1AA", fontSize: 14, fontVariant: ["tabular-nums"] }}>
+        {t("communities.memberCount", { count: formatCount(count) as unknown as number })}
+      </Text>
+      <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 4 }}>
+        <Text style={{ color: "#D4D4D8", fontSize: 12 }}>{t("communities.holderGate.chip", { amount: "10M" })}</Text>
+      </View>
     </View>
   );
 }
