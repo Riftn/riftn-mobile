@@ -17,7 +17,7 @@ jest.mock('../../config/env', () => ({
 
 const CDN = 'https://cdn.test.dehub.io/images/1.jpg';
 const transformed = (width: number, url = CDN, quality = 80) =>
-  `https://dehub.io/cdn-cgi/image/format=webp,quality=${quality},width=${width}/${url}`;
+  `https://origin.dehub.io/cdn-cgi/image/format=webp,quality=${quality},width=${width}/${url}`;
 
 describe('libs/cdnImage', () => {
   // The module caches the preference on first read, and these tests flip it.
@@ -152,6 +152,10 @@ describe('libs/cdnImage', () => {
       expect(cdnImageSource(cdnImage(CDN, { width: 360, quality: 70, fit: 'cover' }))).toBe(CDN);
     });
 
+    it('still unwraps a URL an older build saved on the earlier address', () => {
+      expect(cdnImageSource(`https://dehub.io/cdn-cgi/image/format=webp,quality=80,width=360/${CDN}`)).toBe(CDN);
+    });
+
     it('leaves anything that is not one of our transforms alone', () => {
       expect(cdnImageSource(CDN)).toBe(CDN);
       expect(cdnImageSource('https://api.test.dehub.io/statics/1.jpg')).toBe(
@@ -172,12 +176,12 @@ describe('libs/cdnImage transform reachability', () => {
     markTransformReachable();
   });
 
-  it('serves originals while dehub.io is unreachable', () => {
+  it('serves originals while the resizer is unreachable', () => {
     markTransformUnreachable();
     expect(isTransformReachable()).toBe(false);
     expect(cdnImage(CDN, { width: 100 })).toBe(CDN);
     markTransformReachable();
-    expect(cdnImage(CDN, { width: 100 })).toMatch(/^https:\/\/dehub\.io\/cdn-cgi\/image\//);
+    expect(cdnImage(CDN, { width: 100 })).toMatch(/^https:\/\/origin\.dehub\.io\/cdn-cgi\/image\//);
   });
 
   it('a failed probe marks transforms unreachable, any answer marks them reachable', async () => {

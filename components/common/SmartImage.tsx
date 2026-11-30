@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Image, type ImageProps, type ImageContentFit } from "expo-image";
 import type { ImageStyle, StyleProp } from "react-native";
-import { cdnImage, cdnImageSource, probeTransformOrigin, useTransformReachable, withStorageImageHeaders } from "../../libs/cdnImage";
+import { cdnImage, cdnImageSource, isImageTransformUrl, probeTransformOrigin, useTransformReachable, withStorageImageHeaders } from "../../libs/cdnImage";
 import { isLowEndDevice } from "../../libs/deviceTier";
 import { AndroidBlurredImage, needsSafeBlur } from "./BlurSafeImage";
 
-const TRANSFORM_PREFIX = "https://dehub.io/cdn-cgi/image/";
 /** A resized copy still loading after this long is dropped for the original. */
 const TRANSFORM_STALL_MS = 10_000;
 const warmed = new Set<string>();
@@ -118,7 +117,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   // A source built while dehub.io still looked reachable switches to the
   // original as soon as it is known not to be, rather than waiting out a timeout.
   const transformReachable = useTransformReachable();
-  const viaTransform = !!uri && uri.startsWith(TRANSFORM_PREFIX);
+  const viaTransform = isImageTransformUrl(uri);
   const useOriginal = !!uri && original !== uri && (failedUri === uri || (viaTransform && !transformReachable));
   const resolvedSource = useMemo(() => withStorageImageHeaders(useOriginal
     ? typeof source === 'object' ? { ...source, uri: original } : { uri: original }
