@@ -211,7 +211,8 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const { builders, isLoading } = useTopBuilders(period);
   const toggleRow = useCallback((wallet: string) => setOpenKey((k) => (k === wallet ? null : wallet)), []);
-  if (!isLoading && builders.length === 0) return null;
+  // A new month starts empty: keep the card and its This month / All time switch, so the ranking never vanishes.
+  if (!isLoading && builders.length === 0 && period === "all") return null;
   const max = builders[0]?.points ?? 1;
   const limit = Math.max(base, visible);
 
@@ -245,6 +246,9 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
         : builders.slice(0, limit).map((b, i) => (
           <Row key={b.wallet} b={b} rank={i + 1} max={max} open={openKey === b.wallet} onToggle={toggleRow} />
         ))}
+      {!isLoading && builders.length === 0 && (
+        <Text style={styles.emptyText}>{t("features.topBuilders.join", "Post a prompt that ships to join the board")}</Text>
+      )}
       {!isLoading && builders.length > base && (
         <View style={styles.moreRow}>
           {limit < builders.length && (
@@ -339,6 +343,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: "row", height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.1)", marginTop: 5 },
   openRow: { marginTop: 6, gap: 6, alignItems: "flex-start" },
   breakdown: { color: "#A1A1AA", fontSize: 11.5 },
+  emptyText: { color: "#A1A1AA", fontSize: 13, paddingVertical: 14, textAlign: "center" },
   profileBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.08)" },
   profileBtnText: { color: "#E4E4E7", fontSize: 12 },
   skeleton: { height: 36, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.05)", marginVertical: 4 },
