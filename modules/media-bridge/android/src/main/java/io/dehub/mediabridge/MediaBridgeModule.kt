@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -94,6 +95,13 @@ class MediaBridgeModule : Module() {
       val java = runtime.totalMemory() - runtime.freeMemory()
       val native = android.os.Debug.getNativeHeapAllocatedSize()
       Math.round((java + native) / 1_048_576.0).toDouble()
+    }
+
+    // Shrink a picked video to H.264 with its short side at `shortSide` px,
+    // on the phone's video hardware (Media3 Transformer). Resolves the new
+    // file's URI. Callers fall back to the original on any failure.
+    AsyncFunction("shrinkVideo") { input: String, shortSide: Int, promise: Promise ->
+      VideoShrink.start(appContext.reactContext?.applicationContext, input, shortSide, promise)
     }
 
     OnCreate {

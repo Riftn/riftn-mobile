@@ -13,3 +13,10 @@ android {
     versionName '1.0.0'
   }
 }
+
+dependencies {
+  // Same media3 version as expo-video and expo-audio (1.8.0); keep them in step.
+  implementation "androidx.media3:media3-transformer:1.8.0"
+  implementation "androidx.media3:media3-effect:1.8.0"
+  implementation "androidx.media3:media3-common:1.8.0"
+}
