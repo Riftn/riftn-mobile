@@ -3700,7 +3700,12 @@
     },
     "earlySupporter": {
       "chip": "Vroege supporter",
-      "title": "Vroege supporter: {{value}} van hun verzoeken zijn live"
+      "title": "Vroege supporter: {{value}} van hun verzoeken zijn live",
+      "top": "Top supporters",
+      "shipped": "{{value}} live",
+      "place1": "1e",
+      "place2": "2e",
+      "place3": "3e"
     },
     "earlyAccess": {
       "mine": "Je hebt dit een dag eerder. Iedereen krijgt het over {{hours}} u.",

@@ -3512,7 +3512,12 @@
     },
     "earlySupporter": {
       "chip": "Soutien de la première heure",
-      "title": "Soutien de la première heure : {{value}} de ses demandes sont sorties"
+      "title": "Soutien de la première heure : {{value}} de ses demandes sont sorties",
+      "top": "Meilleurs soutiens",
+      "shipped": "{{value}} livrées",
+      "place1": "1er",
+      "place2": "2e",
+      "place3": "3e"
     },
     "earlyAccess": {
       "mine": "Tu l’as un jour avant tout le monde. Les autres l’auront dans {{hours}} h.",
