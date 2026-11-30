@@ -8848,6 +8848,12 @@
     "loadFailed": "ایونٹس لوڈ نہیں ہو سکے"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ایجنٹس",
+      "total": "کل",
+      "totalHint": "اب تک بنایا گیا",
+      "activeHint": "فعال"
+    },
     "money": {
       "tooltipMonth": "{{month}} · {{days}} دن",
       "chartDaily": "فی دن آمدنی اور اخراجات",

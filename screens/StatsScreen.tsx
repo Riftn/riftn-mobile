@@ -22,6 +22,8 @@ import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import Icon from "../components/ui/Icon";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { supabase } from "../services/supabase";
+import { formatCount } from "../libs/format-count";
 
 type Range = "7d" | "30d" | "1y" | "all";
 
@@ -48,7 +50,19 @@ const RANGE_OPTIONS: { key: Range; labelKey: string; days: number | null }[] = [
 
 const ENDPOINT = "https://api.dehub.io/api/stats/users";
 
-const formatCount = (value: number) => value.toLocaleString();
+const DAY_MS = 86_400_000;
+
+/** Agents made at /app/agents that log in over MCP. The table is publicly
+ *  listable; `last_active_at` moves whenever an agent calls a tool. */
+async function fetchAgentStats() {
+  const { data, error } = await supabase.from("ai_agents").select("last_active_at").limit(10_000);
+  if (error) throw error;
+  const now = Date.now();
+  const rows = (data ?? []) as { last_active_at: string | null }[];
+  const within = (days: number) =>
+    rows.filter((r) => r.last_active_at && now - new Date(r.last_active_at).getTime() <= days * DAY_MS).length;
+  return { total: rows.length, activeWeek: within(7), activeMonth: within(30) };
+}
 
 async function fetchStats(): Promise<UserStats> {
   const response = await fetch(ENDPOINT, { headers: { Accept: "application/json" } });
@@ -119,6 +133,13 @@ export default function StatsScreen() {
     refetchInterval: 60_000,
     retry: 1,
   });
+  const agents = useQuery({
+    queryKey: ["public-agent-stats"],
+    queryFn: fetchAgentStats,
+    staleTime: 45_000,
+    refetchInterval: 60_000,
+    retry: 1,
+  });
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   // The KeyboardAvoidingView is the screen root and wraps the ScreenHeader, so
@@ -155,7 +176,7 @@ export default function StatsScreen() {
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          refreshControl={<DeHubRefreshControl refreshing={query.isFetching} onRefresh={() => query.refetch()} tintColor="#F4F4F5" />}
+          refreshControl={<DeHubRefreshControl refreshing={query.isFetching} onRefresh={() => { query.refetch(); agents.refetch(); }} tintColor="#F4F4F5" />}
         >
 
 
@@ -192,6 +213,15 @@ export default function StatsScreen() {
               <Metric label={t("explorePage.thisYear")} value={query.data.newUsers.thisYear} />
             </View>
           </PageSection>
+          {agents.data ? (
+            <PageSection title={t("stats.agents.title")}>
+              <View style={styles.grid}>
+                <Metric label={t("stats.agents.total")} value={agents.data.total} hint={t("stats.agents.totalHint")} />
+                <Metric label={t("stats.range7d")} value={agents.data.activeWeek} hint={t("stats.agents.activeHint")} />
+                <Metric label={t("stats.range30d")} value={agents.data.activeMonth} hint={t("stats.agents.activeHint")} />
+              </View>
+            </PageSection>
+          ) : null}
           <PageSection
             title={t("stats.membersOverTime")}
             action={<Text style={styles.cardHint}>{option.days == null ? t("leaderboard.allTime") : t("stats.lastDays", { count: rows.length })}</Text>}

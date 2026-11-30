@@ -8824,6 +8824,12 @@
     "loadFailed": "پیښې بار نشوې"
   },
   "stats": {
+    "agents": {
+      "title": "MCP اجنټان",
+      "total": "ټول",
+      "totalHint": "تر اوسه جوړ شوي",
+      "activeHint": "فعال"
+    },
     "money": {
       "since": "د {{date}} له مهاله",
       "chartDaily": "د ورځې په اوږدو کې د عایداتو او لګښتونو په اړه معلومات",

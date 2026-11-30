@@ -7078,6 +7078,12 @@
     "livePlatformTotal": "Live platform total",
     "activeUsers": "Active registered users",
     "newMembers": "New members",
+    "agents": {
+      "title": "MCP agents",
+      "total": "Total",
+      "totalHint": "made so far",
+      "activeHint": "active"
+    },
     "community": {
       "openNewMembers": "Open the new members list"
     },

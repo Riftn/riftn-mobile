@@ -8817,6 +8817,12 @@
     "loadFailed": "Kow ma se ka doni"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agents",
+      "total": "Bɛɛ gbogbo",
+      "totalHint": "A kɛ cogo min na fo bi",
+      "activeHint": "baara kɛlen na"
+    },
     "money": {
       "costs": "Musakaw",
       "reinvestmentGroup": "Wari seginni baara la",

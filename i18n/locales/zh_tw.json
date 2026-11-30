@@ -8794,6 +8794,12 @@
     "loadFailed": "無法載入活動"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 代理程式",
+      "total": "總計",
+      "totalHint": "迄今為止製作的",
+      "activeHint": "啟用的"
+    },
     "chart": {
       "daily": "每日訪客",
       "dailyHint": "每日獨立訪客",

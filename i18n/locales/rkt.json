@@ -8974,6 +8974,12 @@
     "loadFailed": "ইভেন্ট লোড করা গেইল না"
   },
   "stats": {
+    "agents": {
+      "title": "MCP এজেন্টরা",
+      "total": "মোট",
+      "totalHint": "এতদিন বানাইছে",
+      "activeHint": "সক্ৰিয়"
+    },
     "money": {
       "since": "থেকে {{date}}",
       "chartDaily": "দৈনিক আয় ও খরচ",

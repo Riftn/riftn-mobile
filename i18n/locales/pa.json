@@ -8828,6 +8828,12 @@
     "loadFailed": "ਸਮਾਗਮ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ"
   },
   "stats": {
+    "agents": {
+      "title": "MCP ਏਜੰਟ",
+      "total": "ਕੁੱਲ",
+      "totalHint": "ਹੁਣ ਤੱਕ ਬਣਾਇਆ ਗਿਆ",
+      "activeHint": "ਸਰਗਰਮ"
+    },
     "money": {
       "chartDaily": "ਪ੍ਰਤੀ ਦਿਨ ਮਾਲੀਆ ਅਤੇ ਖਰਚੇ",
       "chartMonthly": "ਪ੍ਰਤੀ ਦਿਨ ਮਾਲੀਆ ਅਤੇ ਖਰਚੇ, ਮਾਸਿਕ ਔਸਤ",

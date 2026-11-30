@@ -9100,6 +9100,12 @@
     "loadFailed": "Tidak dapat memuatkan acara"
   },
   "stats": {
+    "agents": {
+      "title": "Ejen MCP",
+      "total": "Jumlah",
+      "totalHint": "setakat ini",
+      "activeHint": "aktif"
+    },
     "money": {
       "chartDaily": "Pendapatan dan kos setiap hari",
       "chartMonthly": "Pendapatan dan kos setiap hari, purata bulanan",

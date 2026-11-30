@@ -8824,6 +8824,12 @@
     "loadFailed": "Neizdevās ielādēt pasākumus"
   },
   "stats": {
+    "agents": {
+      "title": "MCP aģenti",
+      "total": "Kopā",
+      "totalHint": "līdz šim paveiktais",
+      "activeHint": "aktīvs"
+    },
     "money": {
       "chartDaily": "Ienākumi un izdevumi katru dienu",
       "chartMonthly": "Ienākumi un izdevumi katru dienu, vidējais mēneša vidējais",

@@ -8824,6 +8824,12 @@
     "loadFailed": "Kāore i taea te uta i ngā huihuinga"
   },
   "stats": {
+    "agents": {
+      "title": "Ngā kaihoko MCP",
+      "total": "Tapeke",
+      "totalHint": "i mahia i tēnei wā tonu",
+      "activeHint": "kaha tonu"
+    },
     "money": {
       "dhbMarket": "I te wā o tēnei pānuitanga, ko te utu o tohu he ${{price}}.",
       "chartDaily": "Nga utu me nga utu i ia ra",

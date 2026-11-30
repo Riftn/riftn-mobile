@@ -8881,6 +8881,12 @@
     "loadFailed": "Không tải được sự kiện"
   },
   "stats": {
+    "agents": {
+      "title": "Các tác nhân MCP",
+      "total": "Tổng cộng",
+      "totalHint": "đã làm được cho đến nay",
+      "activeHint": "đang hoạt động"
+    },
     "money": {
       "chartDaily": "Thu nhập và chi phí mỗi ngày",
       "chartMonthly": "Thu nhập và chi phí trung bình mỗi ngày, mỗi tháng",

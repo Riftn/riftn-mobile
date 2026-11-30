@@ -8824,6 +8824,12 @@
     "loadFailed": "Tapahtumia ei voitu ladata"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agentit",
+      "total": "Yhteensä",
+      "totalHint": "tehty tähän mennessä",
+      "activeHint": "aktiivinen"
+    },
     "money": {
       "chartDaily": "Tulot ja kustannukset päivittäin",
       "chartMonthly": "Tulot ja kustannukset päivittäin, kuukausiarvo",

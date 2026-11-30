@@ -8842,6 +8842,12 @@
     "loadFailed": "Іс-шараларды жүктеу мүмкін болмады"
   },
   "stats": {
+    "agents": {
+      "title": "MCP агенттері",
+      "total": "Жалпы",
+      "totalHint": "осы уақытқа дейін жасалды",
+      "activeHint": "белсенді"
+    },
     "money": {
       "tooltipMonth": "{{month}} · {{days}} күн",
       "chartDaily": "Күніне кірістер мен шығындар",

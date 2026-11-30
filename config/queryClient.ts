@@ -30,7 +30,10 @@ export const queryClient = new QueryClient({
       // queries with AppState, but returning to the app no longer refetches
       // everything that happens to be stale.
       refetchOnWindowFocus: false,
-      retry: 1,
+      // One retry, except for "too many requests": asking again a second
+      // later only adds to the count that caused it.
+      retry: (failureCount, error) =>
+        (error as { status?: number } | null)?.status !== 429 && failureCount < 1,
     },
   },
 });

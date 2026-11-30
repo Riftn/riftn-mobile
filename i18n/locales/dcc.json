@@ -8810,6 +8810,12 @@
     "loadFailed": "ایونٹس لوڈ نئیں ہو سکے"
   },
   "stats": {
+    "agents": {
+      "title": "ایم سی پی ایجنٹس",
+      "total": "کُل",
+      "totalHint": "اب تک بنایا",
+      "activeHint": "فعال"
+    },
     "money": {
       "since": "سے {{date}}",
       "chartDaily": "آمدنی اور خرچ روزانہ",

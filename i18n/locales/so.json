@@ -8822,6 +8822,12 @@
     "loadFailed": "Lama soo rarin karin munaasabadaha"
   },
   "stats": {
+    "agents": {
+      "title": "Wakiillada MCP",
+      "total": "Wadarta guud",
+      "totalHint": "Ilaa hadda la sameeyay",
+      "activeHint": "firfircoon"
+    },
     "money": {
       "chartDaily": "Dakhliga iyo kharashaadka maalintii",
       "chartMonthly": "Dakhliga iyo kharashaadka maalintii, celceliska bishii",

@@ -8824,6 +8824,12 @@
     "loadFailed": "कार्यक्रम लोड ना हो पावल"
   },
   "stats": {
+    "agents": {
+      "title": "MCP एजेंट लोग",
+      "total": "कुल",
+      "totalHint": "अब तक बनावल गइल",
+      "activeHint": "सक्रिय"
+    },
     "money": {
       "chartDaily": "प्रति दिन आय व खर्च",
       "chartMonthly": "प्रति दिन आय व खर्च, मासिक औसत",

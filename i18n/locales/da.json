@@ -8828,6 +8828,12 @@
     "loadFailed": "Kunne ikke indlæse arrangementer"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agenter",
+      "total": "I alt",
+      "totalHint": "lavet indtil videre",
+      "activeHint": "aktiv"
+    },
     "money": {
       "chartDaily": "Indtægter og omkostninger pr. dag",
       "chartMonthly": "Indtægter og omkostninger pr. dag, månedlig gennemsnit",

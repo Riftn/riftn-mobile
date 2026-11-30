@@ -8824,6 +8824,12 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 代理",
+      "total": "总计",
+      "totalHint": "到今旦所做个",
+      "activeHint": "活躍"
+    },
     "money": {
       "estimatedOperationsNote": "运营成本遵循一个模拟的月度趋势，峰值出现在2021年11月，之后下降。已记录的账单包括在内，避免重复计算。这是一个估算，不是发票账单。",
       "grossBnbSharingNote": "收入包括与持有者和赌注者共享的BNB。这些支付已经分发，不再保留在Riftn中。",

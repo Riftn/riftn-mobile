@@ -7372,6 +7372,12 @@
     "loadFailed": "Kon evenementen niet laden"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agenten",
+      "total": "Totaal",
+      "totalHint": "tot nu toe gemaakt",
+      "activeHint": "actief"
+    },
     "chart": {
       "daily": "Bezoekers per dag",
       "dailyHint": "unieke bezoekers per dag",

@@ -8857,6 +8857,12 @@
     "loadFailed": "Events konnten nicht geladen werden"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-Agenten",
+      "total": "Gesamt",
+      "totalHint": "bisher gemacht",
+      "activeHint": "aktiv"
+    },
     "chart": {
       "daily": "Besucher pro Tag",
       "dailyHint": "eindeutige Besucher pro Tag",

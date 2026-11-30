@@ -8824,6 +8824,12 @@
     "loadFailed": "Kunne ikke laste arrangementer"
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agenter",
+      "total": "Totalt",
+      "totalHint": "laget så langt",
+      "activeHint": "aktiv"
+    },
     "money": {
       "chartDaily": "Inntekter og kostnader per dag",
       "chartMonthly": "Inntekter og kostnader per dag, månedlig gjennomsnitt",

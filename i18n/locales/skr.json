@@ -8824,6 +8824,12 @@
     "loadFailed": "تقریباں لوڈ نہ تھی سڳیاں"
   },
   "stats": {
+    "agents": {
+      "title": "ایم سی پی ایجنٹاں",
+      "total": "کُلّی",
+      "totalHint": "ہݨ تئیں بنایا ڳیا",
+      "activeHint": "سرگرم"
+    },
     "money": {
       "profitShared": "مشترکہ خالص منافع",
       "sourceUnavailable": "موجود نہیں",

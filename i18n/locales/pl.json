@@ -8872,6 +8872,12 @@
     "loadFailed": "Nie udało się wczytać wydarzeń"
   },
   "stats": {
+    "agents": {
+      "title": "Agenci MCP",
+      "total": "Razem",
+      "totalHint": "zrobione do tej pory",
+      "activeHint": "aktywny"
+    },
     "money": {
       "chartDaily": "Przychody i koszty dziennie",
       "chartMonthly": "Przychody i koszty dziennie, średnia miesięczna",

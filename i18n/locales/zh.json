@@ -8794,6 +8794,12 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 智能体",
+      "total": "总计",
+      "totalHint": "迄今为止做出的",
+      "activeHint": "活跃的"
+    },
     "chart": {
       "daily": "每日访客",
       "dailyHint": "每日独立访客",

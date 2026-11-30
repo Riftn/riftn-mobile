@@ -8824,6 +8824,12 @@
     "loadFailed": "Арга хэмжээг ачаалж чадсангүй"
   },
   "stats": {
+    "agents": {
+      "title": "MCP агентууд",
+      "total": "Нийт",
+      "totalHint": "Одоогоор хийсэн",
+      "activeHint": "идэвхтэй"
+    },
     "money": {
       "sourceUnavailable": "Боломжгүй",
       "chartDaily": "Өдөрт орлого ба зардал",

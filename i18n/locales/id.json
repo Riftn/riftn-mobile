@@ -8920,6 +8920,12 @@
     "loadFailed": "Tidak dapat memuat acara"
   },
   "stats": {
+    "agents": {
+      "title": "agen MCP",
+      "total": "Total",
+      "totalHint": "yang telah dibuat sejauh ini",
+      "activeHint": "aktif"
+    },
     "money": {
       "chartDaily": "Pendapatan dan biaya per hari",
       "chartMonthly": "Pendapatan dan biaya per hari, rata-rata bulanan",

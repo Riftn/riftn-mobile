@@ -8850,6 +8850,12 @@
     "loadFailed": "Nepavyko įkelti renginių"
   },
   "stats": {
+    "agents": {
+      "title": "MCP agentai",
+      "total": "Iš viso",
+      "totalHint": "kol kas pagaminta",
+      "activeHint": "aktyvus"
+    },
     "money": {
       "chartDaily": "Pajamos ir kainos per dieną",
       "chartMonthly": "Pajamos ir kainos per dieną, mėnesio vidurkis",
