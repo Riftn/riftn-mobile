@@ -32,11 +32,37 @@ function iosOnlyNotice(): string | null {
   return iosNotice;
 }
 
+/**
+ * Whole pages measured at phone width for the routes the iPhone pass could
+ * not cover: `android` holds the pages that are only the notice on iPhone,
+ * `both` the pages it never reached. Same format as BONES, top inset 0.
+ */
+const FULL = require('../../navigation/screenBonesFull.json') as {
+  both: Record<string, ScreenBonesEntry | undefined>;
+  android: Record<string, ScreenBonesEntry | undefined>;
+};
+
+/** The top bar every page shares: what a page with no measured layout shows. */
+export const HEADER_ONLY_BONES: ScreenBonesEntry = [390, 844, 0, '21,8,959,36,0,s;51,18,41,16,5,i;123,22,180,9,5,t'];
+
+/**
+ * Pages that open on a camera, a player or a game filling the screen. Their
+ * shell is the bare page: any shape drawn there would be one the page never
+ * has.
+ */
+const BARE_ROUTES = new Set([
+  'FullscreenVideo', 'ShortsViewer', 'VideoPlayer', 'LiveViewer', 'LiveProducer', 'ImageViewer', 'ArcadeGame',
+  'MiniApp', 'MiniAppDev', 'BuilderPreview', 'VideoRemix', 'PostResolver', 'PostResolverNewPost', 'PostResolverClip',
+]);
+export const isBareRoute = (routeName: string | undefined): boolean => !!routeName && BARE_ROUTES.has(routeName);
+
 export function screenBonesFor(routeName: string | undefined): ScreenBonesEntry | undefined {
-  const entry = routeName ? BONES[routeName] : undefined;
-  if (!Array.isArray(entry) || !entry[3]) return undefined;
-  if (Platform.OS !== 'ios' && entry[3] === iosOnlyNotice()) return undefined;
-  return entry;
+  if (!routeName) return undefined;
+  const entry = BONES[routeName];
+  const measured = Array.isArray(entry) && entry[3] ? entry : undefined;
+  if (Platform.OS === 'ios') return measured ?? FULL.both[routeName];
+  if (measured && measured[3] !== iosOnlyNotice()) return measured;
+  return FULL.android[routeName] ?? FULL.both[routeName];
 }
 
 const parsed = new Map<string, [number, number, number, number, number, string][]>();
