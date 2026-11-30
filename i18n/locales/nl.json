@@ -12719,6 +12719,11 @@
     }
   },
   "fractions": {
+    "create": "Maken",
+    "createFraction": "Fractie",
+    "createFractionHint": "Plaats het en verdeel het in 1000 stukken",
+    "createNft": "NFT",
+    "createNftHint": "Maak een unieke NFT of een met meerdere exemplaren",
     "title": "Fracties",
     "perUpload": "1000 per upload",
     "nftsSubtitle": "Elke NFT, ruilen in één stap",

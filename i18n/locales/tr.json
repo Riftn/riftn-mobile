@@ -13362,6 +13362,11 @@
     }
   },
   "fractions": {
+    "create": "Oluştur",
+    "createFraction": "Pay",
+    "createFractionHint": "Paylaş ve 1000 paya böl",
+    "createNft": "NFT",
+    "createNftHint": "Tek veya çok kopyalı bir NFT oluştur",
     "title": "Paylar",
     "perUpload": "Yükleme başına 1000",
     "nftsSubtitle": "Her NFT, tek adımda takas",
