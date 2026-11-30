@@ -127,7 +127,6 @@ function fmt(val: number): string {
 function StakingTab() {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
-  const [showLegacy, setShowLegacy] = useState(false);
   if (IS_APP_STORE_BUILD) return <LegacyStakingTab />;
   if (config.isPending) return <ActivityIndicator color="#fff" />;
   if (config.isError && !config.data) {
@@ -135,17 +134,7 @@ function StakingTab() {
   }
   if (!config.data?.staking) return <LegacyStakingTab withdrawalsOnly={config.data?.enabled === true} />;
 
-  return (
-    <View className="gap-4">
-      <AppTokenStaking />
-      <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: showLegacy }}
-        className="self-start px-3 py-2 border border-white/15 rounded-lg"
-        onPress={() => setShowLegacy(value => !value)}>
-        <Text className="text-white">{t("staking.legacyDhb", "Legacy RIFT staking")}</Text>
-      </TouchableOpacity>
-      {showLegacy && <LegacyStakingTab withdrawalsOnly />}
-    </View>
-  );
+  return <AppTokenStaking />;
 }
 
 function LegacyStakingTab({ withdrawalsOnly = false }: { withdrawalsOnly?: boolean }) {
