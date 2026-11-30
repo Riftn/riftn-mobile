@@ -345,7 +345,7 @@ export default function DebatesScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScreenHeader title={t('debates.title')} icon="stages" />
+      <ScreenHeader title={t('debates.title')} icon="debates" />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
         {single ? null : creating && me ? (
           <CreateForm me={me} onDone={id => { setCreating(false); void refresh(); if (id) openOne(id); }} />
@@ -412,7 +412,7 @@ export default function DebatesScreen() {
           <PageSection><View style={{ height: 180 }} /></PageSection>
         ) : !board?.debates.length ? (
           <PageEmpty
-            icon="stages"
+            icon="debates"
             title={single ? t('debates.gone') : t('debates.none')}
             body={t('debates.noneBody')}
             action={<KitButton label={t('debates.startTitle')} onPress={startCreate} />}
