@@ -16147,6 +16147,7 @@
     "convertFailed": "लेआउट ना बदल पावल"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "बनावल",
     "statForSale": "बिक्री के लिए",
     "sellYours": "अपना बेच",

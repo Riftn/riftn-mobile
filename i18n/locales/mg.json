@@ -16240,6 +16240,7 @@
     "readAll": "Vakio ny pejy rehetra"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

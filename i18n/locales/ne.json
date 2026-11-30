@@ -16181,6 +16181,7 @@
     "open": "कमिक खोल्नुहोस्, पृष्ठ {{page}} / {{total}}"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn पोस्टहरू",
     "statMinted": "मिन्ट गरिएको",
     "statForSale": "बिक्रीमा",

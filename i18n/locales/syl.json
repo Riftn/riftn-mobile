@@ -16370,6 +16370,7 @@
     "convertFailed": "লেআউট বদলানি গেল না"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "মিন্টেড",
     "statForSale": "বিক্রয়ের জন্য",
     "sellYours": "আপনার বিক্রি করুন",

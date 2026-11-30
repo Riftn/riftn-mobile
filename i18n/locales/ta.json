@@ -16145,6 +16145,7 @@
     "convertFailed": "அமைப்பை மாற்ற முடியவில்லை"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "தொகை",
     "statMinted": "மின்ட்",
     "statForSale": "விற்பனைக்கு",

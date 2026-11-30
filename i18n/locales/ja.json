@@ -16190,6 +16190,7 @@
     "verified": "認証済み"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Deハブ ポスト",
     "statMinted": "ミンテッド",
     "statForSale": "販売中",

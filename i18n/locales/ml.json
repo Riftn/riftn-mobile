@@ -16141,6 +16141,7 @@
     "convertFailed": "ലേഔട്ട് മാറ്റാനായില്ല"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn പോസ്റ്റുകൾ",
     "statMinted": "മിന്റ് ചെയ്തത്",
     "statForSale": "വിൽപ്പനയ്ക്കായി",

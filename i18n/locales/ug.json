@@ -16141,6 +16141,7 @@
     "alt": "ئورۇنباسار تېكىست"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

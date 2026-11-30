@@ -16250,6 +16250,7 @@
     "unavailable": "Weryfikacja GitHub jest w drodze."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Mintowane",
     "statForSale": "Do sprzedaży",

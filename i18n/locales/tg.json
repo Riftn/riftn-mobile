@@ -16141,6 +16141,7 @@
     "convertFailed": "Тарҳбандӣ иваз нашуд"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statForSale": "Барои фурӯш",
     "sellYours": "Фурӯш кун",
     "sellYoursHint": "Рӯйхати аз ҳамёни шумо",

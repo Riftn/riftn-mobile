@@ -16365,6 +16365,7 @@
   },
   "nftMarket": {
     "collections": "সংগ্রহ",
+    "createNft": "NFT",
     "days": "{{count}} দিন",
     "spotlightForSale": "বিক্রয়ের জন্য এখন",
     "spotlightNew": "আজ মুদ্রিত",

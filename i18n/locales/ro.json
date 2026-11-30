@@ -16175,6 +16175,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Mintite",
     "statForSale": "La vânzare",

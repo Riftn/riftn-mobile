@@ -16153,6 +16153,7 @@
     "goto": "Страница {{page}}"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ДеХъб Публикации",
     "statMinted": "Изпечено",
     "statForSale": "За продажба",

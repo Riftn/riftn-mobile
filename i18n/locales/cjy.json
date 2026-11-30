@@ -16196,6 +16196,7 @@
     "convertFailed": "无法更改布局"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn 发布",
     "statMinted": "新铸造",
     "statForSale": "待售",

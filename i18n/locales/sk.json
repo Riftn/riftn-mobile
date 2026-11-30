@@ -16308,6 +16308,7 @@
     "convertFailed": "Rozloženie sa nepodarilo zmeniť"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Mintované",
     "statForSale": "Na predaj",

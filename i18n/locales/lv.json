@@ -16141,6 +16141,7 @@
     "convertFailed": "Neizdevās mainīt izkārtojumu"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Ziņas",
     "statMinted": "Izlaists",
     "statForSale": "Pārdošanai",

@@ -16149,6 +16149,7 @@
     "convertFailed": "ما قدرنا نغيّر التنسيق"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "بوستات ديهوب",
     "statMinted": "مينتد",
     "statForSale": "للبيع",

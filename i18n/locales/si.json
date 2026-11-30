@@ -16180,6 +16180,7 @@
     "convertFailed": "පිරිසැලසුම වෙනස් කළ නොහැකි විය"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statForSale": "පවුම් අයදී",
     "sellYoursHint": "ඔබේ wallet එකෙන් ලැයිස්තුව",
     "latestMints": "නවතම මින්ට්ස්",

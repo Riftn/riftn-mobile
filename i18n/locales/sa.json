@@ -16141,6 +16141,7 @@
     "convertFailed": "विन्यासः परिवर्तयितुं न शक्तः"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "मिंटितम्",
     "statForSale": "विक्रयार्थम्",
     "sellYours": "विक्रय कृपया करिए।",

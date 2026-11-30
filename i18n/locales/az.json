@@ -16149,6 +16149,7 @@
     "readAll": "Bütün səhifələri oxu"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Postlar",
     "statMinted": "Minted",
     "statForSale": "Satqılı",

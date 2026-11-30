@@ -16149,6 +16149,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Julkaisut",
     "statMinted": "luotu",
     "statForSale": "Myytävänä",

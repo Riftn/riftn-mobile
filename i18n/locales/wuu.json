@@ -16141,6 +16141,7 @@
     "alt": "替代文字"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "tapToOffer": "點擊一下就能做出一份報價",
     "collections": "收藏",
     "days": "{{count}}天",

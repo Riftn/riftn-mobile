@@ -16141,6 +16141,7 @@
     "convertFailed": "ኣቀማምጣ ክቕየር ኣይከኣለን"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statForSale": "ኣብል ኣስተዋል።",
     "sellYours": "እንኩላን",
     "sellYoursHint": "ትንሽን ከላይንት",

@@ -16140,6 +16140,7 @@
     "convertFailed": "لے آؤٹ نئیں بدل سکا"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ڈی ہب پوسٹس",
     "statMinted": "منٹڈ",
     "statForSale": "فور سیل",

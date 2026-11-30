@@ -16149,6 +16149,7 @@
     "convertFailed": "No s'ha pogut canviar la disposició"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Publicacions Riftn",
     "statMinted": "Minted",
     "statForSale": "En venda",

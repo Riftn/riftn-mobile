@@ -16184,6 +16184,7 @@
     "unavailable": "GitHub 验证即将推出。"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "提炼过的（或精制的）",
     "statForSale": "出售中",
     "sellYours": "卖你的",

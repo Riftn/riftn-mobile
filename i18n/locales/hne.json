@@ -16191,6 +16191,7 @@
     "convertFailed": "लेआउट नइ बदल सकिस"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "sellYoursHint": "तोर बटुआ ले लिस्ट",
     "latestMints": "सबले ताजा मिंट्स",
     "tapToOffer": "एक ला टैप करके ऑफर देवव",

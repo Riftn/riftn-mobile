@@ -16184,6 +16184,7 @@
     "disconnected": "GitHub 연결 해제됨"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn 게시물",
     "statMinted": "민팅됨",
     "statForSale": "판매 중",

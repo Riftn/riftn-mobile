@@ -16187,6 +16187,7 @@
     "unavailable": "Верфикация GitHub скоро появится."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "ДеХаб Посты",
     "statMinted": "Монетки",
     "statForSale": "На продажу",

@@ -15430,6 +15430,7 @@
     "convertFailed": "लेआउट नी बदललक"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statMinted": "Minted",
     "tapToOffer": "ऑफर देवेक ले एक ठो के दबावा",
     "days": "{{count}} rōz",

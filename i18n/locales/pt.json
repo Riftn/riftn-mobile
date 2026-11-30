@@ -16632,6 +16632,7 @@
     "join": "Entrar na live"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "Vendido",

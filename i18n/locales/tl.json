@@ -16341,6 +16341,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Mga Post ng Riftn",
     "statMinted": "Minted",
     "statForSale": "Ikinakalakal",

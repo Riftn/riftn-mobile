@@ -16148,6 +16148,7 @@
     "convertFailed": "Ora bisa ngganti tata letak"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

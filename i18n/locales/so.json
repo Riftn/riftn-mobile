@@ -16139,6 +16139,7 @@
     "flip": "Bogga {{page}} ee {{total}}. Taabo si aad u rogto"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "Waxaa la sheegay in la xiray",

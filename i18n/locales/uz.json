@@ -16196,6 +16196,7 @@
     "convertFailed": "Ko'rinishni o'zgartirib bo'lmadi"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "Sotilmoqda",

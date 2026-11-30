@@ -16199,6 +16199,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "پست‌های Riftn",
     "statMinted": "دست‌نویس شد",
     "statForSale": "به فروش",

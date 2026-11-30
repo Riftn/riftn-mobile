@@ -16149,6 +16149,7 @@
     "convertFailed": "ما قدرنا نغيّر الترتيب"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "مشاركات Riftn",
     "statMinted": "مُصَدَّق",
     "statForSale": "للبيع",

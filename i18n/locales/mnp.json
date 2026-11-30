@@ -16189,6 +16189,7 @@
     "flip": "第 {{page}} / {{total}} 页。点击翻页"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "statForSale": "出售",
     "collections": "收藏",
     "days": "{{count}} 日",

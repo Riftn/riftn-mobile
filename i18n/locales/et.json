@@ -16149,6 +16149,7 @@
     "convertFailed": "Paigutust ei õnnestunud muuta"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Postitused",
     "statMinted": "Mintitud",
     "statForSale": "Müügile",

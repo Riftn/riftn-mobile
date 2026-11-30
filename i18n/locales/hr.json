@@ -16149,6 +16149,7 @@
     "unavailable": "Uskoro stiže GitHub potvrda."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Postovi",
     "statMinted": "Mintirano",
     "statForSale": "Za prodaju",

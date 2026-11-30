@@ -16148,6 +16148,7 @@
     "convertFailed": "ما قدرنا نغيّر التخطيط"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "موقع Riftn",
     "statMinted": "مطبوعات",
     "statForSale": "للاستئجار",

@@ -16211,6 +16211,7 @@
     "unavailable": "Die GitHub-Verifizierung kommt bald."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Prägungen",
     "statForSale": "Zum Verkauf",

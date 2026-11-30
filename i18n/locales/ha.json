@@ -16145,6 +16145,7 @@
     "cards": "Koma zuwa katuna"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Posts",
     "statMinted": "Minted",
     "statForSale": "For sale",

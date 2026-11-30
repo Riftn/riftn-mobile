@@ -16161,6 +16161,7 @@
     }
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn 發佈",
     "statMinted": "鑄造",
     "statForSale": "出售中",

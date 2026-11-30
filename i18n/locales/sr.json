@@ -16138,6 +16138,7 @@
     "unavailable": "Верификација ГитХуб рачуна долази ускоро."
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "Riftn Постови",
     "statMinted": "Кован",
     "statForSale": "На продају",

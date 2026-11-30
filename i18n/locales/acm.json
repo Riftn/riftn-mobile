@@ -16144,6 +16144,7 @@
     "convertFailed": "ما گدرنا نغير الترتيب"
   },
   "nftMarket": {
+    "createNft": "NFT",
     "dehubPostsName": "دِيهوب بوستس",
     "statMinted": "مِنتد",
     "statForSale": "لِسّيل",
