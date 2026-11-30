@@ -74,6 +74,7 @@ import { sanitizeAmountInput } from "../libs/amount-input";
 import { DhbCoin } from "../components/common/DhbCoin";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../theme/sheetGlass";
 import SheetGlass, { GLASS_PANEL_CLEAR, useDrawerGlass } from "../components/ui/SheetGlass";
+import PageSpinner from "../components/common/PageSpinner";
 
 /** Same treasury the AI credits / paywalls pay into (see ads-topup edge fn). */
 const ADS_TREASURY = "0xbf3039b0bb672b268e8384e30d81b1e6a8a43b2c";
@@ -544,7 +545,7 @@ export default function AdsScreen() {
           </>
         ) : tab === "campaigns" ? (
           campaigns.isLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginTop: 30 }} />
+            <PageSpinner color="#FFFFFF" style={{ marginTop: 30 }} />
           ) : (campaigns.data ?? []).length === 0 ? (
             <PageSection>
               <PageEmpty

@@ -32,6 +32,7 @@ jest.mock('../../components/Home/SuggestedAccountsSection', () => () => null);
 jest.mock('../../components/common/NewMembersRail', () => () => null);
 jest.mock('../../components/Search/ExploreRadioShows', () => () => null);
 jest.mock('../../components/ui/Icon', () => () => null);
+jest.mock('../../components/Feed/SkeletonBlock', () => () => null);
 
 it('localizes the pictured headings and preserves the original category on tap', () => {
   const change = jest.fn();

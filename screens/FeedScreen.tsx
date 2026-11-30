@@ -42,6 +42,7 @@ import { buildFeedImageUrls, getImageUrl } from "../libs";
 import { useCollapsibleHeader } from "../hooks/useCollapsibleHeader";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { tabPressIntentOf } from "../navigation/tabPressIntent";
+import { RouteBusyMark } from "../context/RouteBusyContext";
 
 const fallbackCategories = ["All"];
 
@@ -207,6 +208,7 @@ const GridSkeleton: React.FC = () => {
   const { SMALL_SIZE, BIG_SIZE } = gridMetrics(useWindowDimensions().width);
   return (
     <View style={{ opacity: 0.6 }}>
+      <RouteBusyMark />
       {[0, 1].map((p) => (
         <React.Fragment key={p}>
           <View style={styles.patternRow}>

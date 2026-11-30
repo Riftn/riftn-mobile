@@ -16,7 +16,7 @@
  * speaker button mutes them.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -40,6 +40,7 @@ import { optionalSkia } from '../libs/skia';
 import { formatCount } from '../libs/format-count';
 import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '../libs/chestard';
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '../services/games.service';
+import PageSpinner from '../components/common/PageSpinner';
 
 // Skia draws the snapshot; binaries without it just don't offer one.
 const snapshotLib = optionalSkia(() => require('../libs/chestardSnapshot') as typeof import('../libs/chestardSnapshot'));
@@ -503,7 +504,7 @@ const ChestardScreen = () => {
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }}>
         <Text style={styles.intro}>{t('games.chestard.intro')}</Text>
         {(isLoading && wallet) || !fontsLoaded ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={SOFT} />
+          <PageSpinner style={{ marginTop: 40 }} color={SOFT} />
         ) : (
           <ChestardGame key={wallet ?? 'guest'} wallet={wallet} data={data} snapshotRef={snapshotRef} handle={handle} />
         )}

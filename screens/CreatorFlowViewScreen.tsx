@@ -25,6 +25,7 @@ import type { AppStackParamList } from "../navigation/types";
 import { ShareLinks } from "../navigation/linking.config";
 import { toastError, toastSuccess } from "../libs";
 import { copyOfFlow, fetchPublicFlow, listFlows, saveFlows } from "../services/creator-flows.service";
+import PageSpinner from "../components/common/PageSpinner";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -105,7 +106,7 @@ export default function CreatorFlowViewScreen() {
           {shared.isError || routeOwn && !owned.isLoading ? (
             <Text style={styles.muted}>{t("creatorFlow.notFound")}</Text>
           ) : (
-            <ActivityIndicator color="#A1A1AA" />
+            <PageSpinner color="#A1A1AA" />
           )}
         </View>
       ) : (

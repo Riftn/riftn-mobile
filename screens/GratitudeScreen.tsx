@@ -33,6 +33,7 @@ import {
   gratitudeAction, gratitudeCheck, gratitudeCreate, gratitudeGet, gratitudeList, gratitudeWrite,
   type GamePlayer, type GratitudeCheck, type GratitudeGame, type GratitudeLevel,
 } from '../services/games.service';
+import PageSpinner from '../components/common/PageSpinner';
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/gratitude`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -222,7 +223,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   }, [key, queryClient, refetch]);
 
   if (error) return <PageEmpty title={t('games.gratitude.notFound')} />;
-  if (!game) return <ActivityIndicator style={{ marginTop: 80 }} color={SOFT} />;
+  if (!game) return <PageSpinner style={{ marginTop: 80 }} color={SOFT} />;
 
   const opponent = game.players.find((p) => p.address !== wallet) ?? (game.createdBy?.address === wallet ? game.invitee : game.createdBy);
   const opponentName = labels.who(game, opponent, wallet);
@@ -526,7 +527,7 @@ function Lobby({ wallet, onOpen }: { wallet: string; onOpen: (id: string) => voi
         />
       </PageSection>
 
-      {isLoading ? <ActivityIndicator style={{ marginTop: 24 }} color={SOFT} /> : null}
+      {isLoading ? <PageSpinner style={{ marginTop: 24 }} color={SOFT} /> : null}
       {sections.map(([title, list]) => (list.length ? (
         <PageSection key={title} title={title}>
           <View style={{ gap: 8 }}>

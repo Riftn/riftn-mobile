@@ -33,6 +33,7 @@ import {
   playCoinArtUrl, playCoinCreate, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
   type GamePlayer, type PlayCoin, type PlayCoinsOverview,
 } from '../services/games.service';
+import PageSpinner from '../components/common/PageSpinner';
 
 const INK = '#FFFFFF';
 const MUTED = '#A1A1AA';
@@ -207,7 +208,7 @@ const PlayCoinsScreen = () => {
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
         <Text style={styles.subtitle}>{t('games.playcoins.subtitle')}</Text>
         {isLoading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={MUTED} />
+          <PageSpinner style={{ marginTop: 40 }} color={MUTED} />
         ) : error && !data ? (
           <PageEmpty icon="wallet" title={errorText(error)} action={<KitButton label={t('common.retry', 'Retry')} onPress={() => void refetch()} />} />
         ) : (

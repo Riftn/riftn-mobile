@@ -900,13 +900,13 @@ const SearchScreen: React.FC = () => {
         recent searches, trending tags, who is live, top tokens and
         people, one line each. A category word swaps it for that
         category's newest posts. */}
-    {categories.length > 0 && (
-      <ExploreCategoryWords
-        categories={categories}
-        value={browseCategory}
-        onChange={pickBrowseCategory}
-      />
-    )}
+    {/* Always there, "For You" first: the words fill in sideways when they
+        arrive and the page under them never moves. */}
+    <ExploreCategoryWords
+      categories={categories}
+      value={browseCategory}
+      onChange={pickBrowseCategory}
+    />
     {!browseCategory && (
       <View onLayout={handleCleanListLayout}>
         <ExploreCleanList

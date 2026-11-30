@@ -28,6 +28,7 @@ import {
   type DaoProposal,
   type DaoProposalKind,
 } from "../../hooks/useDaoProposals";
+import PageSpinner from "../common/PageSpinner";
 
 const num = (v: number) => new Intl.NumberFormat(appLocale(), { maximumFractionDigits: 4 }).format(v);
 const usd = (v: number) => new Intl.NumberFormat(appLocale(), { style: "currency", currency: "USD" }).format(v);
@@ -410,7 +411,7 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
         </Text>
         {isLoading ? (
           <View style={{ paddingVertical: 24, alignItems: "center" }}>
-            <ActivityIndicator color="#FFFFFF" />
+            <PageSpinner color="#FFFFFF" />
           </View>
         ) : isError ? (
           <Text style={[styles.reject, { textAlign: "center", paddingVertical: 20 }]}>

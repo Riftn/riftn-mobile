@@ -31,7 +31,6 @@ import {
   TextInput,
   ScrollView,
   KeyboardAvoidingView,
-  ActivityIndicator,
   Easing,
   Animated as RNAnimated,
   BackHandler,
@@ -48,6 +47,7 @@ import { storage } from "../libs/storage";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalRow } from "../theme/minimal";
+import PageSpinner from "../components/common/PageSpinner";
 
 type Stage = "input" | "analysing" | "tune";
 
@@ -338,7 +338,7 @@ export default function PromptScreen() {
                     </Pressable>
                   </View>
                 ) : (
-                  <ActivityIndicator color="#FFFFFF" style={{ marginTop: 24 }} />
+                  <PageSpinner color="#FFFFFF" style={{ marginTop: 24 }} />
                 )
               ) : (
                 <View style={styles.sliders}>

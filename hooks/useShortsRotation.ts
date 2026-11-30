@@ -13,6 +13,8 @@ export function useShortsRotation<T extends ShortsCandidate>(
   store: ShortsHistoryStore, ready: boolean, exhausted: boolean,
 ) {
   const [draw, setDraw] = useState<Draw | null>(null);
+  // The visit and row count the draw last ran dry for: nothing more will come.
+  const [dry, setDry] = useState<{ visit: string; count: number } | null>(null);
   const sequence = useRef(0);
   useEffect(() => {
     const sequenceId = ++sequence.current;
@@ -26,6 +28,7 @@ export function useShortsRotation<T extends ShortsCandidate>(
   useEffect(() => {
     if (!ready || !draw || draw.visit !== visit) return;
     const rows = extendShortsDraw(draw.rows, candidates, count, draw.seed, draw.recent, exhausted);
+    if (exhausted) setDry(last => last?.visit === visit && last.count === count ? last : { visit, count });
     if (rows.length === draw.rows.length) return;
     setDraw({ ...draw, rows });
     void store.write(historyKey, JSON.stringify(rememberShorts(draw.recent, rows))).catch(() => {});
@@ -40,5 +43,7 @@ export function useShortsRotation<T extends ShortsCandidate>(
     }));
   }, [candidates, draw, visit]);
   const allocated = draw?.visit === visit ? draw.rows.flat().length : 0;
-  return { batches, allocated, generation: draw?.seed ?? visit };
+  // Rows still on their way. A caller holds their place until this turns false.
+  const pending = !(dry?.visit === visit && dry.count >= count);
+  return { batches, allocated, generation: draw?.seed ?? visit, pending };
 }

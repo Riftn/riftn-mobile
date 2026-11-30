@@ -37,6 +37,7 @@ import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import useCinematicPhone from "../../hooks/useCinematicPhone";
 import CommunityDescription from "./CommunityDescription";
+import { useRouteBusy } from "../../context/RouteBusyContext";
 
 const MAX_PINS = 3;
 
@@ -94,6 +95,9 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
   const cinematicPhone = useCinematicPhone();
   // A profile opened before paints its pins at once and refreshes quietly.
   const [loading, setLoading] = useState(() => !pinsCache.has(walletAddress));
+  // The pins sit above the tabs: a profile opened as a page keeps its opening
+  // placeholder until they are in, so the row never arrives after the page.
+  useRouteBusy(loading);
 
   const loadPins = useCallback(async () => {
     if (!walletAddress) {
@@ -156,7 +160,9 @@ const PinnedCommunities: React.FC<Props> = ({ walletAddress, isOwnProfile, onNav
       ) : null}
     </View>
   );
-  if (loading || (pinned.length === 0 && !isOwnProfile)) return <>{head}</>;
+  // Your own profile shows its "Pin community" row from the first frame: it
+  // used to arrive with the pins and push the tabs down.
+  if (!isOwnProfile && (loading || pinned.length === 0)) return <>{head}</>;
 
   const moveFirst = async (community: Community) => {
     setMoreOpen(false);

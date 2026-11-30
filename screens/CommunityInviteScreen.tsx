@@ -34,6 +34,7 @@ import { formatCompactNumber } from "../libs/numbers.util";
 import { toastError, toastSuccess } from "../libs/toast";
 import type { CommunityInvitePreview } from "../types/community";
 import CommunityDescription from "../components/Communities/CommunityDescription";
+import PageSpinner from "../components/common/PageSpinner";
 
 const CommunityInviteScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -129,7 +130,7 @@ const CommunityInviteScreen: React.FC = () => {
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={theme.colors.accent} />
+          <PageSpinner color={theme.colors.accent} />
         </View>
       </View>
     );

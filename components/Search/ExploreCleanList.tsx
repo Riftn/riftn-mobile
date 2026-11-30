@@ -30,6 +30,8 @@ import { useLiveNowItems, LiveFace } from "../Home/LiveNowBar";
 import SuggestedAccountsSection from "../Home/SuggestedAccountsSection";
 import NewMembersRail from "../common/NewMembersRail";
 import ExploreRadioShows from "./ExploreRadioShows";
+import SkeletonBlock from "../Feed/SkeletonBlock";
+import { useRouteBusy } from "../../context/RouteBusyContext";
 
 const TOPICS_COLLAPSED = 5;
 const TOPICS_EXPANDED = 10;
@@ -174,11 +176,15 @@ function ExploreCleanList({
   const [liveOpen, setLiveOpen] = useState(false);
 
   // This week's tags; the all-time list stands in while the week is thin.
-  const { data: weekTopics = [] } = useTrendingCategories("1w");
-  const { data: allTopics = [] } = useTrendingCategories("all");
+  const { data: weekTopics = [], isLoading: weekLoading } = useTrendingCategories("1w");
+  const { data: allTopics = [], isLoading: allLoading } = useTrendingCategories("all");
   const weekly = weekTopics.length >= TOPICS_COLLAPSED;
   const topics = weekly ? weekTopics : allTopics;
-  const { data: tickers = [] } = useTopTickers();
+  const { data: tickers = [], isLoading: tickersLoading } = useTopTickers();
+  // Each of these is a section of its own, stacked above the posts. Explore's
+  // opening placeholder stays up until they are in, so none drops in later
+  // and pushes the page down.
+  useRouteBusy(weekLoading || allLoading || tickersLoading);
   const { items: live, open: openLive } = useLiveNowItems();
 
   const seeAll = t("stages.seeAll", { defaultValue: "See all" });
@@ -230,6 +236,27 @@ function ExploreCleanList({
               </Text>
             </Pressable>
           ) : null}
+        </ExploreSection>
+      )}
+
+      {/* First visit, nothing saved yet: the section is there from the start
+          with empty rows the size of the real ones, so the sections under it
+          are not pushed down when the list arrives. */}
+      {topics.length === 0 && (weekLoading || allLoading) && (
+        <ExploreSection first={isFirst()} icon="stats" title={t("explorePage.trending", { defaultValue: "Trending" })}>
+          {Array.from({ length: TOPICS_COLLAPSED }, (_, i) => (
+            <View key={i} style={row.row} accessible={false}>
+              <Text style={row.rank}> </Text>
+              <View style={row.flex}>
+                <Text style={row.name} numberOfLines={1}> </Text>
+                <Text style={row.sub} numberOfLines={1}> </Text>
+                <View style={styles.seatBars} pointerEvents="none">
+                  <SkeletonBlock style={{ width: "46%", height: 12 }} />
+                  <SkeletonBlock style={{ width: "28%", height: 9 }} />
+                </View>
+              </View>
+            </View>
+          ))}
         </ExploreSection>
       )}
 
@@ -290,6 +317,25 @@ function ExploreCleanList({
 
       <ExploreRadioShows first={isFirst()} />
 
+      {tickers.length === 0 && tickersLoading && (
+        <ExploreSection first={isFirst()} icon="buy" title={t("copy.a039dfb9628b", { defaultValue: "Tokens" })}>
+          <View style={styles.tokenGrid}>
+            {Array.from({ length: TOKENS_COLLAPSED }, (_, i) => (
+              <View key={i} style={styles.token} accessible={false}>
+                <Text style={styles.tokenRank}> </Text>
+                <SkeletonBlock style={{ width: 22, height: 22, borderRadius: 11 }} />
+                <View style={row.flex}>
+                  <Text style={row.name} numberOfLines={1}> </Text>
+                  <View style={styles.seatBars} pointerEvents="none">
+                    <SkeletonBlock style={{ width: "62%", height: 12 }} />
+                  </View>
+                </View>
+              </View>
+            ))}
+          </View>
+        </ExploreSection>
+      )}
+
       {tickers.length > 0 && (
         <ExploreSection
           first={isFirst()}
@@ -340,6 +386,7 @@ const styles = StyleSheet.create({
   tokenGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
   token: { width: "47%", flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
   tokenRank: { width: 16, fontSize: 12, fontWeight: "600" },
+  seatBars: { ...StyleSheet.absoluteFillObject, justifyContent: "center", gap: 7 },
 });
 
 export default memo(ExploreCleanList);

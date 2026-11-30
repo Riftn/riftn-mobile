@@ -11,7 +11,7 @@
  * you lay them down. Nothing here moves money.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +32,7 @@ import {
   isPairTiles, meldPoints, okeyAct, okeyCreate, okeyGet, okeyJoin, okeyLeave, okeyLobby, okeyNext, okeyOf, okeyStart,
   sortTiles, type OkeyAction, type OkeyLobbyRow, type OkeySeatView, type OkeyTable,
 } from '../services/games.service';
+import PageSpinner from '../components/common/PageSpinner';
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/okey`;
 const OPEN_POINTS = 101;
@@ -156,7 +157,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   const act = (action: OkeyAction, after?: () => void) => run(() => okeyAct(id, action), after);
 
   if (error && !table) return <PageEmpty title={t('games.okey.notFound')} />;
-  if (!table) return <ActivityIndicator style={{ marginTop: 80 }} color={SOFT} />;
+  if (!table) return <PageSpinner style={{ marginTop: 80 }} color={SOFT} />;
 
   const base = me ?? 0;
   const seatAt = (shift: number) => table.seats[(base + shift) % 4];
@@ -507,7 +508,7 @@ function Lobby({ wallet, onOpen }: { wallet: string | null; onOpen: (id: string)
       </PageSection>
 
       <PageSection title={t('games.okey.rooms')}>
-        {isLoading ? <ActivityIndicator color={SOFT} /> : null}
+        {isLoading ? <PageSpinner color={SOFT} /> : null}
         <View style={{ gap: 8 }}>
           {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => onOpen(r.id)} />)}
         </View>

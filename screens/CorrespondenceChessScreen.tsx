@@ -9,7 +9,7 @@
  * sends the legal moves for whoever is on move, so this screen only draws.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,7 @@ import {
   chessAction, chessComputer, chessCreate, chessDraw, chessGet, chessList, chessMove, fenBoard,
   type ChessGame, type ChessLevel, type ChessPickReveal, type GamePlayer,
 } from '../services/games.service';
+import PageSpinner from '../components/common/PageSpinner';
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/correspondence-chess`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -205,7 +206,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   }, [game]);
 
   if (error) return <PageEmpty title={t('games.chess.notFound')} />;
-  if (!game) return <ActivityIndicator style={{ marginTop: 80 }} color={SOFT} />;
+  if (!game) return <PageSpinner style={{ marginTop: 80 }} color={SOFT} />;
 
   const flipped = game.you === 'b';
   const top = flipped ? game.white : game.black;
@@ -508,7 +509,7 @@ function Lobby({ wallet, onOpen, startComputer }: { wallet: string; onOpen: (id:
         />
       </PageSection>
 
-      {isLoading ? <ActivityIndicator style={{ marginTop: 24 }} color={SOFT} /> : null}
+      {isLoading ? <PageSpinner style={{ marginTop: 24 }} color={SOFT} /> : null}
       {sections.map(([title, list]) => (list.length ? (
         <PageSection key={title} title={title}>
           <View style={{ gap: 8 }}>

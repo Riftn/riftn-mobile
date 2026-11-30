@@ -28,6 +28,7 @@ import { GetNFTsResult } from "../../services/nft.service";
 import ProfileEmptyState from "../Profile/ProfileEmptyState";
 import { isTabListFresh, readTabList, writeTabList } from "../../libs/tab-list-cache";
 import { PaneAnimatedFlatList } from "../Profile/profilePaneScroll";
+import { RouteBusyMark } from "../../context/RouteBusyContext";
 
 interface CompactVideoInfiniteListProps {
   address: string; // user address to fetch videos for
@@ -304,6 +305,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
           />
         ) : tallGrid ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: tallColumns === 3 ? 2 : 4 }}>
+            <RouteBusyMark />
             {Array.from({ length: tallColumns * 2 }).map((_, i) => (
               <View key={`tall-sk-${i}`} style={{ width: tallColumns === 3 ? "33.3333%" : "50%", padding: tallColumns === 3 ? 2 : 4 }}>
                 <View style={{ width: "100%", aspectRatio: 9 / 16, borderRadius: tallColumns === 3 ? 10 : 14, backgroundColor: "hsla(240,5%,50%,0.14)" }} />
@@ -314,6 +316,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
           <View className="px-2"><FeedCardSkeleton count={6} cinematic edgeInset={8} /></View>
         ) : (
           <View>
+            <RouteBusyMark />
             {Array.from({ length: 6 }).map((_, i) => (
               <CompactVideoCardSkeleton key={`sk-${i}`} />
             ))}

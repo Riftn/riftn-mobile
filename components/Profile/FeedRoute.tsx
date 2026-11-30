@@ -29,6 +29,7 @@ import { loadArrangeRows } from './ProfileArrangeSheet';
 import { moveInOrder, postsBefore } from '../../libs/profileGridMove';
 import { saveProfileOrder } from '../../services/profile-order.service';
 import { toastError, toastSuccess } from '../../libs/toast';
+import { RouteBusyMark } from '../../context/RouteBusyContext';
 
 const PAGE_SIZE = 10;
 const tokenOf = (item: UnifiedFeedItem | undefined) => Number(item?.tokenId ?? item?.id);
@@ -77,6 +78,7 @@ interface FeedRouteProps {
 function GridSkeleton() {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 1 }}>
+      <RouteBusyMark />
       {Array.from({ length: 6 }, (_, i) => (
         <View key={i} style={{ width: '33.333%', aspectRatio: 3 / 4, padding: 1 }}>
           <View className="flex-1 rounded-[3px] bg-white/5" />

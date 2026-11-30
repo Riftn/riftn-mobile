@@ -45,6 +45,7 @@ import {
   SILLY_UPGRADES, sillyMine, sillySend, sillySetTransferNotifications, sillyState, sillyUpgrade,
   type GamePlayer, type SillyMe, type SillyState, type SillyUpgrade, type SillyUpgradeKind,
 } from '../services/games.service';
+import PageSpinner from '../components/common/PageSpinner';
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -629,7 +630,7 @@ const SillyCoinScreen = () => {
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
         <Text style={styles.intro}>{t('games.sillycoin.intro')}</Text>
         {isLoading && wallet ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={SOFT} />
+          <PageSpinner style={{ marginTop: 40 }} color={SOFT} />
         ) : (
           <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} />
         )}

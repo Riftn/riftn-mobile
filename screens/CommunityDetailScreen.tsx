@@ -82,6 +82,7 @@ import { writeContractAA } from "../libs/aa.write";
 import { supportedTokens } from "../config/constants";
 import * as ethersImport from "ethers";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
+import PageSpinner from "../components/common/PageSpinner";
 
 const DEHUB_COIN = require("../assets/web-icons/dehub-coin.png");
 
@@ -494,7 +495,7 @@ const CommunityDetailScreen: React.FC = () => {
       <View className="flex-1 bg-theme-neutrals-900">
         <ScreenHeader title={t("communities.title")} />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={theme.colors.accent} />
+          <PageSpinner color={theme.colors.accent} />
         </View>
       </View>
     );

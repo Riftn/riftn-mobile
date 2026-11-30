@@ -50,6 +50,7 @@ import {
   type DaoContributor,
   type DaoContribution,
 } from "../libs/dao-treasury";
+import PageSpinner from "../components/common/PageSpinner";
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
 
@@ -195,7 +196,7 @@ export default function DaoScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>{t("dao.treasuryBalance")}</Text>
               {isLoading ? (
-                <ActivityIndicator color="#71717A" style={{ alignSelf: "flex-start", marginTop: 6 }} />
+                <PageSpinner color="#71717A" style={{ alignSelf: "flex-start", marginTop: 6 }} />
               ) : (
                 <Text style={styles.balance}>{formatDhb(data?.totalBalance ?? 0)} <DhbCoin size={24} /></Text>
               )}
@@ -294,7 +295,7 @@ export default function DaoScreen() {
                 <ContributorRow key={item.address} row={item} rank={index + 1} isSelf={item.address === self} />
               ))
             ) : isLoading ? (
-              <View style={styles.center}><ActivityIndicator color="#FFFFFF" /></View>
+              <View style={styles.center}><PageSpinner color="#FFFFFF" /></View>
             ) : (
               <Text style={styles.hint}>{t("dao.noContributors")}</Text>
             )}

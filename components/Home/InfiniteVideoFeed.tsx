@@ -75,7 +75,7 @@ import { useLiveStreams } from "../../hooks/useLiveStreams";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { tabPressIntentOf } from "../../navigation/tabPressIntent";
 import SuggestedAccountsSection from "./SuggestedAccountsSection";
-import ShortsCarousel, { useHomeShortsCarousel } from "./ShortsCarousel";
+import ShortsCarousel, { ShortsRailSeat, useHomeShortsCarousel } from "./ShortsCarousel";
 import { shortsBatchIndex } from '../../libs/shortsRotation';
 import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getNFT } from "../../services/nft.service";
@@ -951,6 +951,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   const shortsRotation = useHomeShortsCarousel(showShortsCarousel, feedItems.length, active, !!data || !!queryError);
   const shortsBatches = shortsRotation.batches;
+  const holdShortsSeats = shortsRotation.holdSeats;
 
   // Runs once the list has laid out a change: on every content size change,
   // and a frame after a new boost.
@@ -1024,14 +1025,16 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     feedItems.forEach((row, i) => {
       rows.push(row);
       const shortsIndex = shortsBatchIndex(i + 1);
-      if (showShortsCarousel && shortsIndex >= 0 && shortsBatches[shortsIndex]?.length) rows.push({
-        __listKey: `__shorts-${shortsRotation.generation}-${shortsIndex}`,
+      // The rail has its row from the feed's first frame: empty tiles hold its
+      // place until its posts arrive, so nothing under it is pushed down later.
+      if (showShortsCarousel && shortsIndex >= 0 && (shortsBatches[shortsIndex]?.length || holdShortsSeats)) rows.push({
+        __listKey: shortsBatches[shortsIndex]?.length ? `__shorts-${shortsRotation.generation}-${shortsIndex}` : `__shorts-seat-${shortsIndex}`,
         __synthetic: 'shorts', __shortsIndex: shortsIndex,
       } as FeedRow);
       if (i === SUGGEST_AFTER_INDEX) rows.push(SUGGESTED_ROW);
     });
     return rows;
-  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation]);
+  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats]);
 
   // Ticks are skipped while hidden, and FlashList only reports rows whose
   // index changed viewability, so a new page, a prepended boost or a filter
@@ -1390,11 +1393,11 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // The post straight above the who-to-follow row, which carries the one
   // hairline there (under itself), so the post drops its own.
   const beforeSuggestedKey = feedItems[SUGGEST_AFTER_INDEX]?.__listKey;
-  // The shorts rail separates the posts itself once it has content to show.
+  // The shorts rail separates the posts itself, from the moment its row is there.
   const beforeShortsKeys = useMemo(() => new Set(feedItems.flatMap((item, index) => {
     const batch = shortsBatchIndex(index + 1);
-    return batch >= 0 && shortsBatches[batch]?.length ? [item.__listKey] : [];
-  })), [feedItems, shortsBatches]);
+    return showShortsCarousel && batch >= 0 && (shortsBatches[batch]?.length || holdShortsSeats) ? [item.__listKey] : [];
+  })), [feedItems, showShortsCarousel, shortsBatches, holdShortsSeats]);
   const renderItem = useCallback<ListRenderItem<FeedRow>>(
     ({ item }) => {
       if (item.__synthetic === "header") return headerBlock;
@@ -1404,6 +1407,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
           <PendingPostCard jobId={landing.jobId} style={landing.style} realItem={pendingRealItem} topInset={firstCardInset} />
         ) : null;
       }
+      if (item.__synthetic === "shorts" && !shortsBatches[item.__shortsIndex ?? 0]?.length) return <ShortsRailSeat />;
       if (item.__synthetic === "shorts") return <ShortsCarousel
         key={item.__listKey}
         items={shortsBatches[item.__shortsIndex ?? 0] ?? []}

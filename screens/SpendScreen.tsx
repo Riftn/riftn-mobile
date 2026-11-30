@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View,
+  Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View,
   type DimensionValue,
 } from 'react-native';
 import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
@@ -18,6 +18,7 @@ import {
   spendMoney, spendName, spendPoll, spendSecondsLeft, spendSpace, spendTime,
   type SpendAction, type SpendCreate, type SpendGame, type SpendLevel, type SpendMode,
 } from '../libs/spend';
+import PageSpinner from '../components/common/PageSpinner';
 
 const percent = (span: number): DimensionValue => ((span * 100 / 6) + '%') as DimensionValue;
 
@@ -151,7 +152,7 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
           </View>
         </View>
       </PageSection>
-      {list.isPending && <ActivityIndicator />}
+      {list.isPending && <PageSpinner />}
       {list.isError && (
         <PageSection><KitButton label={t('games.spend.retryList')} onPress={() => void list.refetch()} /></PageSection>
       )}
@@ -212,7 +213,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
   }, [deadline, focused]);
 
   if (!game) {
-    if (!detail.isError) return <ActivityIndicator />;
+    if (!detail.isError) return <PageSpinner />;
     return (
       <PageEmpty title={t('games.spend.unavailable')} action={
         <View style={styles.row}>

@@ -158,7 +158,55 @@ it('with reduced motion keeps the one shell over a loading page, then cuts to it
   act(() => jest.advanceTimersByTime(100));
   expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(false);
   act(() => done());
+  // The release is looked at a frame later (see the hand-over test below).
+  act(() => jest.advanceTimersByTime(20));
   expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it('keeps the shell while a page hands over from one loader to the next', () => {
+  const { useRouteBusy } = require('../../context/RouteBusyContext');
+  const R = require('react');
+  let next!: () => void;
+  let finish!: () => void;
+  function First() { useRouteBusy(); return null; }
+  function Second() { useRouteBusy(); return null; }
+  function Content() {
+    const [step, setStep] = R.useState(0);
+    next = () => setStep(1);
+    finish = () => setStep(2);
+    return step === 0 ? R.createElement(First) : step === 1 ? R.createElement(Second) : null;
+  }
+  const Screen = deferredScreen(`handover-${key++}`, () => Content);
+  let tree!: ReturnType<typeof create>;
+  act(() => { tree = create(<Screen route={mockRoute} />); });
+  act(() => jest.advanceTimersByTime(700));
+  expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(false);
+  // The skeleton leaves and a row under it starts loading in the same frame.
+  act(() => next());
+  act(() => jest.advanceTimersByTime(100));
+  expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(false);
+  act(() => finish());
+  act(() => jest.advanceTimersByTime(20));
+  expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(true);
+  act(() => jest.advanceTimersByTime(300));
+  expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
+  act(() => tree.unmount());
+});
+
+it('never draws the page without its cover between the shell and the cover', () => {
+  const R = require('react');
+  const seen: boolean[] = [];
+  let tree!: ReturnType<typeof create>;
+  // Reads the tree in a layout effect: what the first frame with the page holds.
+  function Content() {
+    R.useLayoutEffect(() => { seen.push(tree.root.findAllByType('ShellCover' as any).length > 0); }, []);
+    return null;
+  }
+  const Screen = deferredScreen(`covered-${key++}`, () => Content);
+  act(() => { tree = create(<Screen route={mockRoute} />); });
+  act(() => jest.advanceTimersByTime(650));
+  expect(seen).toEqual([true]);
   act(() => tree.unmount());
 });
 

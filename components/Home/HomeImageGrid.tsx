@@ -35,6 +35,7 @@ import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore }
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { captureScrollStopTouch } from "../../libs/scrollActivity";
+import { RouteBusyMark } from "../../context/RouteBusyContext";
 
 // Minimal: tiles sit on black while their image loads, and an empty tile or a
 // skeleton cell is a faint lift off black rather than a grey square.
@@ -251,6 +252,7 @@ const GridSkeleton: React.FC = () => {
   const cell = isMinimal ? [styles.skeletonItem, styles.minimalSkeletonItem] : styles.skeletonItem;
   return (
     <View style={{ opacity: 0.6 }}>
+      <RouteBusyMark />
       {[0, 1].map((p) => (
         <React.Fragment key={p}>
           <View style={styles.patternRow}>
