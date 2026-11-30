@@ -69,6 +69,7 @@ import { toastSuccess } from "../../libs/toast";
 import { useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { useCommunityChat } from "../../hooks/useCommunityChat";
+import { useAnnounceTyping } from "../../libs/community-typing";
 import { useComposerKeyboard } from "../../hooks/useComposerKeyboard";
 import { getCommunityAbilities, isForever } from "../../libs/community-permissions";
 import { communityKindOf } from "../../libs/community-kinds";
@@ -498,6 +499,20 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
 
   const [editing, setEditing] = useState<CommunityChatMessage | null>(null);
   const [text, setText] = useDraftState(editing ? `community:${community.id}:edit:${editing.id}` : `community:${community.id}:composer`, editing?.content ?? "");
+  // Tell the others "I'm typing" (Requests 627a12c9); the screen shows who.
+  const typerAddress = String(user?.address || user?.walletAddress || "").toLowerCase();
+  const announce = useAnnounceTyping(
+    isMember && typerAddress ? community.id : null,
+    typerAddress ? { address: typerAddress, name: user?.displayName || user?.username || typerAddress.slice(0, 6) } : null,
+  );
+  const typedOnce = useRef(false);
+  useEffect(() => {
+    // A draft restored on open, or an edit, is not someone typing.
+    if (!typedOnce.current) { typedOnce.current = true; return; }
+    if (editing) return;
+    announce.typing(text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
   // @mention typeahead. Handles were already parsed out of sent text for
   // notifications, but nothing suggested anyone while typing, so a mention
   // only landed if you already knew the handle exactly.

@@ -227,7 +227,7 @@ const FILTER_TYPE_MAP: Record<NotificationTypeFilter, NotificationType[]> = {
   payments: [NotificationType.FIAT_PAYMENT_COMPLETED],
   livestreams: [
     NotificationType.LIVESTREAM_START,
-    ...(['stage_live', 'stage_reminder'] as unknown as NotificationType[]),
+    ...(['stage_live', 'stage_reminder', 'debate_challenge', 'debate_accepted'] as unknown as NotificationType[]),
   ],
 };
 
@@ -270,6 +270,8 @@ const CLIENT_ONLY_TYPES = new Set<string>([
   'fraction_settled',
   'stage_live',
   'stage_reminder',
+  'debate_challenge',
+  'debate_accepted',
 ]);
 
 /** The subset of a tab's types the API can filter on, or undefined for no server filter. */
@@ -388,6 +390,8 @@ const SUPABASE_ROUTED_TYPES = new Set([
   'governance_result',
   'stage_live',
   'stage_reminder',
+  'debate_challenge',
+  'debate_accepted',
   'fraction_settled',
   'miniapp',
 ]);
@@ -1672,6 +1676,17 @@ const NotificationScreen = () => {
       case 'stage_reminder':
         emitStageDeepLink(stageDeepLinkFor((notification as CustomNotificationItem).customReferenceId));
         break;
+
+      case 'debate_challenge': {
+        const ref = (notification as CustomNotificationItem).customReferenceId;
+        navigation.navigate(ScreenNames.Debates as never, (ref ? { debate: ref } : undefined) as never);
+        break;
+      }
+      case 'debate_accepted': {
+        const ref = (notification as CustomNotificationItem).customReferenceId;
+        if (ref) emitStageDeepLink({ id: ref });
+        break;
+      }
 
       // A settled trade is informational and its reference is the post's token
       // id. The two rows that carry an obligation (fraction_sold /
