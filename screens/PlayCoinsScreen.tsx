@@ -7,7 +7,8 @@
  *
  *  - Your play coins: SillyCoin, StreamWich and every PlayCoin you hold.
  *  - Make your PlayCoin: a name, a symbol and a generated coin picture
- *    (shuffle until you like it). One per person. It then plays like
+ *    (shuffle until you like it, or "Draw it for me": four pictures drawn
+ *    from the name and an optional style line, tap one). One per person. It then plays like
  *    SillyCoin on PlayCoinScreen.
  *  - Most held: every PlayCoin, the ones the most people hold first.
  *
@@ -30,7 +31,7 @@ import { toastError, toastSuccess } from '../libs/toast';
 import { formatCount } from '../libs/format-count';
 import { WEBSITE_LINK } from '../config/links';
 import {
-  playCoinArtUrl, playCoinCreate, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
+  playCoinArtUrl, playCoinCreate, playCoinDraw, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
   type GamePlayer, type PlayCoin, type PlayCoinsOverview,
 } from '../services/games.service';
 import PageSpinner from '../components/common/PageSpinner';
@@ -72,18 +73,106 @@ function CoinRow({ art, title, sub, value, valueSub, onPress }: { art: string; t
   );
 }
 
+/**
+ * "Draw it for me": a style line and a Draw button, then four pictures drawn
+ * from the coin's name. Tapping one hands it to `onPick`.
+ */
+function DrawPictures({ name, picked, onPick, disabled }: { name: string; picked: string | null; onPick: (url: string) => void; disabled?: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [style, setStyle] = useState('');
+  const [drawing, setDrawing] = useState(false);
+  const [pictures, setPictures] = useState<string[]>([]);
+  const ready = name.trim().length >= 2;
+
+  const draw = async () => {
+    if (drawing || !ready) return;
+    setDrawing(true);
+    try {
+      const res = await playCoinDraw(name.trim(), style.trim());
+      setPictures(res.pictures);
+    } catch (e) {
+      toastError(errorText(e));
+    } finally {
+      setDrawing(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <View style={{ alignItems: 'flex-start' }}>
+        <KitButton variant="quiet" label={t('games.playcoins.drawOpen')} disabled={disabled} icon={<Icon name="WandSparkles" size={14} color={INK} />} onPress={() => setOpen(true)} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ gap: 10 }}>
+      <Text style={styles.note}>
+        {ready ? t('games.playcoins.drawHint', { name: name.trim() }) : t('games.playcoins.drawNeedName')}
+      </Text>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <TextInput
+          value={style}
+          onChangeText={(v) => setStyle(v.slice(0, 80))}
+          placeholder={t('games.playcoins.drawStyle')}
+          placeholderTextColor={MUTED}
+          maxLength={80}
+          returnKeyType="go"
+          onSubmitEditing={() => void draw()}
+          style={[styles.input, { flex: 1 }]}
+          accessibilityLabel={t('games.playcoins.drawStyle')}
+        />
+        <KitButton
+          label={pictures.length ? t('games.playcoins.drawAgain') : t('games.playcoins.drawButton')}
+          disabled={drawing || !ready || disabled}
+          icon={drawing ? <ActivityIndicator size="small" color="#0B0B0C" /> : null}
+          onPress={() => void draw()}
+        />
+      </View>
+      {drawing || pictures.length ? (
+        <View style={styles.drawGrid}>
+          {(drawing ? ['', '', '', ''] : pictures).map((pic, i) =>
+            !pic ? (
+              <View key={`seat-${i}`} style={[styles.drawCell, styles.drawSeat]} />
+            ) : (
+              <Pressable
+                key={pic}
+                disabled={disabled}
+                onPress={() => onPick(pic)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: picked === pic }}
+                accessibilityLabel={t('games.playcoins.drawPick', { n: i + 1 })}
+                style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
+              >
+                <View style={styles.drawCell}>
+                  <Image source={{ uri: pic }} style={[styles.drawImage, picked && picked !== pic ? { opacity: 0.6 } : null]} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
+                  {picked === pic ? (
+                    <View style={styles.drawCheck}><Icon name="Check" size={13} color="#0B0B0C" /></View>
+                  ) : null}
+                </View>
+              </Pressable>
+            ),
+          )}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
   const { t } = useTranslation();
   const [seed, setSeed] = useState(randomPlayCoinSeed);
   const [name, setName] = useState('');
   const [symbol, setSymbol] = useState('');
+  const [picture, setPicture] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const make = async () => {
     if (busy) return;
     setBusy(true);
     try {
-      const { coin } = await playCoinCreate({ name: name.trim(), symbol: symbol.trim(), seed });
+      const { coin } = await playCoinCreate({ name: name.trim(), symbol: symbol.trim(), seed, ...(picture ? { picture } : {}) });
       toastSuccess(t('games.playcoins.made', { name: coin.name }));
       onMade(coin);
     } catch (e) {
@@ -96,8 +185,14 @@ function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
   return (
     <View style={{ gap: 10 }}>
       <View style={{ alignItems: 'center', gap: 8 }}>
-        <Image source={{ uri: playCoinArtUrl(seed) }} style={styles.makeArt} contentFit="contain" transition={150} accessibilityLabel={t('games.playcoins.pictureAlt')} />
-        <KitButton variant="quiet" label={t('games.playcoins.shuffle')} icon={<Icon name="Shuffle" size={14} color={INK} />} onPress={() => setSeed(randomPlayCoinSeed())} />
+        {picture ? (
+          <View style={[styles.makeArt, { alignItems: 'center', justifyContent: 'center' }]}>
+            <Image source={{ uri: picture }} style={styles.makeDrawn} contentFit="cover" transition={150} accessibilityLabel={t('games.playcoins.pictureAlt')} />
+          </View>
+        ) : (
+          <Image source={{ uri: playCoinArtUrl(seed) }} style={styles.makeArt} contentFit="contain" transition={150} accessibilityLabel={t('games.playcoins.pictureAlt')} />
+        )}
+        <KitButton variant="quiet" label={t('games.playcoins.shuffle')} icon={<Icon name="Shuffle" size={14} color={INK} />} onPress={() => { setPicture(null); setSeed(randomPlayCoinSeed()); }} />
       </View>
       <Text style={styles.label}>{t('games.playcoins.nameLabel')}</Text>
       <TextInput
@@ -121,6 +216,7 @@ function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
         style={styles.input}
         accessibilityLabel={t('games.playcoins.symbolLabel')}
       />
+      <DrawPictures name={name} picked={picture} onPick={setPicture} disabled={busy} />
       <Text style={styles.note}>{t('games.playcoins.makeRules')}</Text>
       <KitButton
         label={t('games.playcoins.makeButton')}
@@ -140,7 +236,7 @@ function OwnCoin({ coin, onChanged }: { coin: PlayCoin; onChanged: (coin: PlayCo
     if (busy) return;
     setBusy(true);
     try {
-      const res = await playCoinSetLook(coin.symbol, randomPlayCoinSeed());
+      const res = await playCoinSetLook(coin.symbol, { seed: randomPlayCoinSeed() });
       onChanged(res.coin);
     } catch (e) {
       toastError(errorText(e));
@@ -148,7 +244,21 @@ function OwnCoin({ coin, onChanged }: { coin: PlayCoin; onChanged: (coin: PlayCo
       setBusy(false);
     }
   };
+  const usePicture = async (picture: string) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await playCoinSetLook(coin.symbol, { picture });
+      onChanged(res.coin);
+      toastSuccess(t('games.playcoins.drawSaved'));
+    } catch (e) {
+      toastError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
+    <View style={{ gap: 14 }}>
     <View style={styles.own}>
       <Image source={{ uri: playCoinArtUrl(coin.art) }} style={styles.ownArt} contentFit="contain" transition={150} accessibilityIgnoresInvertColors />
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
@@ -165,6 +275,8 @@ function OwnCoin({ coin, onChanged }: { coin: PlayCoin; onChanged: (coin: PlayCo
           />
         </View>
       </View>
+    </View>
+    <DrawPictures name={coin.name} picked={null} onPick={(pic) => void usePicture(pic)} disabled={busy} />
     </View>
   );
 }
@@ -290,6 +402,12 @@ const styles = StyleSheet.create({
   rowSub: { color: MUTED, fontSize: 12, fontWeight: '400' },
   rowValue: { color: INK, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
   makeArt: { width: 128, height: 128 },
+  makeDrawn: { width: 104, height: 104, borderRadius: 52 },
+  drawGrid: { flexDirection: 'row', gap: 8 },
+  drawCell: { flex: 1, aspectRatio: 1 },
+  drawSeat: { borderRadius: 999, backgroundColor: FIELD_BG },
+  drawImage: { width: '100%', height: '100%', borderRadius: 999 },
+  drawCheck: { position: 'absolute', right: 0, bottom: 0, width: 24, height: 24, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   label: { color: MUTED, fontSize: 12, fontWeight: '600' },
   input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: INK, backgroundColor: FIELD_BG, borderWidth: 1, borderColor: FIELD_EDGE },
   note: { color: MUTED, fontSize: 12, lineHeight: 17 },

@@ -19777,7 +19777,15 @@
       "makeTitle": "PlayCoin'ini yap",
       "boardTitle": "En çok tutulan PlayCoin'ler",
       "boardEmpty": "Henüz PlayCoin yok. İlkini yap.",
-      "perSecond": "saniyede +{{n}}"
+      "perSecond": "saniyede +{{n}}",
+      "drawOpen": "Benim için çiz",
+      "drawHint": "\"{{name}}\" adından 4 resim çiziyoruz. İstersen bir stil ekle, sonra beğendiğine dokun.",
+      "drawNeedName": "Önce coin adını yaz, ondan çiziyoruz.",
+      "drawStyle": "Stil, örneğin altın ejderha, neon (isteğe bağlı)",
+      "drawButton": "Çiz",
+      "drawAgain": "Yeniden çiz",
+      "drawPick": "{{n}}. resmi kullan",
+      "drawSaved": "Yeni resim kaydedildi"
     }
   },
   "notes": {

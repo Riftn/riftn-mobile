@@ -18932,7 +18932,15 @@
       "makeTitle": "Crea tu PlayCoin",
       "boardTitle": "PlayCoins más poseídas",
       "boardEmpty": "Aún no hay PlayCoins. Crea la primera.",
-      "perSecond": "+{{n}} por segundo"
+      "perSecond": "+{{n}} por segundo",
+      "drawOpen": "Dibújala por mí",
+      "drawHint": "Dibujamos 4 imágenes a partir de \"{{name}}\". Añade un estilo si quieres y toca la que más te guste.",
+      "drawNeedName": "Escribe primero el nombre de tu moneda, dibujamos a partir de él.",
+      "drawStyle": "Estilo, como dragón dorado, neón (opcional)",
+      "drawButton": "Dibujar",
+      "drawAgain": "Dibujar otra vez",
+      "drawPick": "Usar imagen {{n}}",
+      "drawSaved": "Nueva imagen guardada"
     }
   },
   "notes": {

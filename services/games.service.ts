@@ -433,9 +433,26 @@ export const playCoinArtUrl = (seedOrPath: number | string) => {
 export const randomPlayCoinSeed = () => 1 + Math.floor(Math.random() * 2_147_483_646);
 
 export const playCoinsOverview = (signedIn: boolean) => get<PlayCoinsOverview>(PC_API, signedIn);
-export const playCoinCreate = (body: { name: string; symbol: string; seed: number }) => post<{ coin: PlayCoin }>(PC_API, body);
+export const playCoinCreate = (body: { name: string; symbol: string; seed: number; picture?: string }) => post<{ coin: PlayCoin }>(PC_API, body);
 export const playCoinState = (symbol: string, signedIn: boolean) => get<PlayCoinState>(pcPath(symbol), signedIn);
-export const playCoinSetLook = (symbol: string, seed: number) => post<{ coin: PlayCoin }>(pcPath(symbol, '/look'), { seed });
+export const playCoinSetLook = (symbol: string, look: { seed: number } | { picture: string }) => post<{ coin: PlayCoin }>(pcPath(symbol, '/look'), look);
+
+/**
+ * "Draw it for me": four coin pictures drawn from the coin's name plus an
+ * optional style line (riftn-web edge function playcoin-draw). Free, capped
+ * per day. Pass a picked one as `picture` to create or set-look.
+ */
+export async function playCoinDraw(name: string, style: string): Promise<{ pictures: string[]; left: number }> {
+  const { dehubAuthHeaders } = await import('./ai.service');
+  const res = await fetch(`${env.SUPABASE_EDGE_BASE_URL}/playcoin-draw`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await dehubAuthHeaders()) },
+    body: JSON.stringify({ name, style }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { pictures?: string[]; left?: number; error?: string };
+  if (!res.ok || !data.pictures?.length) throw new Error(data.error || 'Could not draw right now');
+  return { pictures: data.pictures, left: data.left ?? 0 };
+}
 export const playCoinMine = (symbol: string, taps: number) => post<{ me: SillyMe; accepted: number }>(pcPath(symbol, '/mine'), { taps });
 export const playCoinUpgrade = (symbol: string, kind: SillyUpgradeKind, taps: number) =>
   post<{ me: SillyMe }>(pcPath(symbol, '/upgrade'), { kind, taps });
