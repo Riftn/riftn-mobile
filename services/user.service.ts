@@ -1,6 +1,7 @@
 import { apiClient } from '../libs/api.client';
 import { signFollow } from '../libs/follow-graph';
 import { noteUnfollow } from '../libs/non-follower-streak';
+import { breakFollowRun, noteFollow } from '../libs/follow-all-streak';
 import { User } from '../context/AuthContext';
 import { getNFTs, GetNFTsResponse, SearchParams } from './nft.service';
 import type { PostReaction } from '../libs/reactions';
@@ -683,6 +684,7 @@ export async function followUser(followerAddress: string, followingAddress: stri
     : 'following';
   // Signed by the wallet's follow key in the background (libs/follow-graph).
   if (status === 'following') signFollow('follow', followerAddress, followingAddress);
+  if (status === 'following' || status === 'pending') noteFollow();
   return {
     status,
     isPrivateAccount: !!(payload?.isPrivateAccount ?? body?.isPrivateAccount),
@@ -725,6 +727,7 @@ export async function unfollowUser(followerAddress: string, followingAddress: st
   // Cancelling a pending request is not unfollowing someone.
   if (!wasPending) noteUnfollow(typeof body?.followsYou === 'boolean' ? body.followsYou : undefined);
   if (!wasPending) signFollow('unfollow', followerAddress, followingAddress);
+  breakFollowRun();
   return {
     status: payload?.status || 'unfollowed',
     isPrivateAccount: !!payload?.isPrivateAccount,
@@ -760,6 +763,41 @@ export async function getUnfollowNonFollowersStatus(): Promise<NonFollowerJob | 
   return body?.job ?? null;
 }
 
+
+export type BulkFollowAudience = 'active' | 'avatar' | 'badge' | 'everyone';
+
+export interface BulkFollowJob {
+  running: boolean;
+  audience: BulkFollowAudience;
+  total: number;
+  done: number;
+  failed: number;
+}
+
+/** How many people each "Follow all" group would add (already followed, blocked, muted and private accounts left out). */
+export async function getBulkFollowOptions(): Promise<{ options: Record<BulkFollowAudience, number>; job: BulkFollowJob | null }> {
+  const res: any = await apiClient.get<any>('/bulk_follow/options', { isAuthRequired: true });
+  const body = res?.data ?? res;
+  const o = body?.options ?? {};
+  return {
+    options: { active: Number(o.active) || 0, avatar: Number(o.avatar) || 0, badge: Number(o.badge) || 0, everyone: Number(o.everyone) || 0 },
+    job: body?.job ?? null,
+  };
+}
+
+/** Starts the server-side job that follows the whole group, quietly and in steps. */
+export async function startBulkFollow(audience: BulkFollowAudience): Promise<BulkFollowJob> {
+  const res: any = await apiClient.post<any>('/bulk_follow', { audience }, { isAuthRequired: true });
+  const body = res?.data ?? res;
+  if (!body?.job) throw new Error(body?.error || 'Could not start');
+  return body.job;
+}
+
+export async function getBulkFollowStatus(): Promise<BulkFollowJob | null> {
+  const res: any = await apiClient.get<any>('/bulk_follow/status', { isAuthRequired: true });
+  const body = res?.data ?? res;
+  return body?.job ?? null;
+}
 
 export interface RemoveFollowerResponse {
   status: boolean;

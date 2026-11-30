@@ -7756,6 +7756,29 @@
       "doneAll": "Seni geri takip etmeyen {{done}} hesabı takipten çıktın.",
       "doneSome": "{{done}} hesabı takipten çıktın. {{failed}} hesap çıkarılamadı.",
       "doneToast": "Seni geri takip etmeyen {{done}} hesabı takipten çıktın"
+    },
+    "followAll": {
+      "button": "Hepsini takip et",
+      "title": "Daha fazla kişiyi takip et?",
+      "body": "Bir grup seç ve içindeki herkesi tek seferde takip et.",
+      "optActive": "Bu ay aktif olan herkes",
+      "optAvatar": "Profil fotoğrafı olan herkes",
+      "optBadge": "Rozeti olan herkes",
+      "optEveryone": "Herkes",
+      "nobody": "Buradaki herkesi zaten takip ediyorsun.",
+      "notNow": "Şimdi değil",
+      "confirmTitle": "{{n}} kişiyi takip et?",
+      "confirmBody": "Gizli hesaplar atlanır ve kimseye her takip için bildirim gitmez. İstediğin kişiyi sonra takipten çıkabilirsin.",
+      "confirm": "Evet, {{n}} kişiyi takip et",
+      "cancel": "İptal",
+      "working": "{{total}} kişiden {{done}} takip edildi...",
+      "background": "Arka planda devam et",
+      "failed": "Başlatılamadı. Bir dakika sonra tekrar dene.",
+      "close": "Kapat",
+      "doneTitle": "Tamam",
+      "doneAll": "Artık {{done}} kişiyi daha takip ediyorsun.",
+      "doneSome": "{{done}} kişi takip edildi. {{failed}} kişi takip edilemedi.",
+      "doneToast": "{{done}} kişi takip edildi"
     }
   },
   "reactionInfo": {
