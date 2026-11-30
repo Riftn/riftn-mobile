@@ -48,3 +48,29 @@ it('never shows the previous viewers selection while a new history read is pendi
   resolveRead?.(null);
   await waitFor(() => expect(result.current.batches).toHaveLength(1));
 });
+
+it('says rows are pending until the pool has nothing more to give', async () => {
+  const store: ShortsHistoryStore = { read: async () => null, write: async () => {} };
+  let items = [] as typeof pool;
+  let ready = false;
+  let exhausted = false;
+  const { result, rerender } = renderHook(() => useShortsRotation(items, 2, 'visit', 'viewer', store, ready, exhausted));
+  expect(result.current.pending).toBe(true);
+  items = pool.slice(0, 12);
+  ready = true;
+  rerender(undefined);
+  await waitFor(() => expect(result.current.batches).toHaveLength(1));
+  // One full row so far and more pages to come: the second row is still held.
+  expect(result.current.pending).toBe(true);
+  exhausted = true;
+  rerender(undefined);
+  await waitFor(() => expect(result.current.pending).toBe(false));
+  expect(result.current.batches.length).toBeGreaterThanOrEqual(1);
+});
+
+it('stops holding rows when nothing came back at all', async () => {
+  const store: ShortsHistoryStore = { read: async () => null, write: async () => {} };
+  const { result } = renderHook(() => useShortsRotation([], 1, 'visit', 'viewer', store, true, true));
+  await waitFor(() => expect(result.current.pending).toBe(false));
+  expect(result.current.batches).toEqual([]);
+});

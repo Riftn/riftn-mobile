@@ -13,7 +13,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  * as an app called "dev".
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -40,6 +40,7 @@ import { getAuthToken } from "../libs/auth.utils";
 import { toastError, toastSuccess } from "../libs";
 import env from "../config/env";
 import { ARCADE_GAMES } from "../config/arcade-games";
+import PageSpinner from "../components/common/PageSpinner";
 
 function AppRow({ app, onPress }: { app: MiniAppListing; onPress: (slug: string) => void }) {
   return (
@@ -302,7 +303,7 @@ export default function AppsScreen() {
         ) : null}
 
         {apps === null ? (
-          <ActivityIndicator color="#71717A" style={{ marginTop: 24 }} />
+          <PageSpinner color="#71717A" style={{ marginTop: 24 }} />
         ) : apps.length === 0 && failed ? (
           <PageSection>
             <PageEmpty

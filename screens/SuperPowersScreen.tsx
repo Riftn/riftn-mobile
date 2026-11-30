@@ -22,7 +22,6 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
-  ActivityIndicator,
   Image,
   useWindowDimensions,
 } from "react-native";
@@ -52,6 +51,7 @@ import SuperPowersOrbit, { type OrbitPower } from "../components/superpowers/Sup
 import BuyDhbSheet from "../components/Dpay/BuyDhbSheet";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { systemColors } from "../theme/colors";
+import PageSpinner from "../components/common/PageSpinner";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
@@ -171,7 +171,7 @@ export default function SuperPowersScreen() {
           onSelect={power => setSelectedKey(power.key)}
           core={
             loadingStatus ? (
-              <ActivityIndicator color="#fff" />
+              <PageSpinner color="#fff" />
             ) : status?.tier ? (
               <>
                 {badgeImage(status.tier) ? (
@@ -289,7 +289,7 @@ export default function SuperPowersScreen() {
         <PageSection title={t("superpowers.whatEachTierGrants")}>
         {loadingLadder ? (
           <View style={styles.loading}>
-            <ActivityIndicator color="#fff" />
+            <PageSpinner color="#fff" />
           </View>
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>

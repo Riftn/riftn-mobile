@@ -95,7 +95,7 @@ describe('home feed on FlashList: module scope', () => {
 
 describe('home feed on FlashList: rows', () => {
   const { HEADER_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX } = moduleScope();
-  const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]]) =>
+  const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false) =>
     run(slice(feed, '  const listData = useMemo<FeedRow[]>(', '  // Ticks are skipped while hidden') + '\nlistData', {
       useMemo: (fn: () => unknown) => fn(),
       feedItems,
@@ -104,6 +104,7 @@ describe('home feed on FlashList: rows', () => {
       SUGGEST_AFTER_INDEX,
       showShortsCarousel,
       shortsBatches,
+      holdShortsSeats,
       shortsRotation: { generation: 0 },
       shortsBatchIndex,
     });
@@ -124,6 +125,20 @@ describe('home feed on FlashList: rows', () => {
     ]);
     expect([...build([0, 1, 2].map(post))].some((r: any) => r.__synthetic === 'shorts')).toBe(false);
     expect([...build([0, 1, 2, 3, 4, 5].map(post), true, [])].some((r: any) => r.__synthetic === 'shorts')).toBe(false);
+  });
+
+  // The rail arrives after the posts. Its rows are there from the first frame
+  // as empty tiles, so the posts under them are never pushed down.
+  it('holds the shorts rows while the rail is on its way', () => {
+    expect([...build([0, 1, 2, 3, 4, 5].map(post), true, [], true)].map((r: any) => r.__listKey)).toEqual([
+      '__feed-header', 'k0', '__shorts-seat-0', 'k1', 'k2', 'k3', 'k4', '__suggested-accounts', 'k5', '__shorts-seat-1',
+    ]);
+    expect([...build([0, 1, 2, 3, 4, 5].map(post), true, [[{}]], true)].map((r: any) => r.__listKey)).toEqual([
+      '__feed-header', 'k0', '__shorts-0-0', 'k1', 'k2', 'k3', 'k4', '__suggested-accounts', 'k5', '__shorts-seat-1',
+    ]);
+    expect([...build([0, 1, 2].map(post), false, [], true)].some((r: any) => r.__synthetic === 'shorts')).toBe(false);
+    const renderItem = slice(feed, '  const renderItem = useCallback<ListRenderItem<FeedRow>>(', '  // One fixed-height slot');
+    expect(renderItem).toContain('if (item.__synthetic === "shorts" && !shortsBatches[item.__shortsIndex ?? 0]?.length) return <ShortsRailSeat />;');
   });
 
   it('adds no suggested row before the fifth post and no rows at all to an empty feed', () => {

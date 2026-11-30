@@ -3,10 +3,11 @@
  *
  * Mirrors web's home Scroll carousel: this month's most-viewed videos
  * (long-form first) interleaved with this month's most-viewed photo posts
- * that carry a soundtrack. Renders nothing until data arrives.
+ * that carry a soundtrack. Until its posts arrive the feed shows ShortsRailSeat,
+ * the same size, so the posts under it never move.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, FlatList, type ListRenderItem } from "react-native";
+import { View, FlatList, useWindowDimensions, type ListRenderItem } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useNavigation } from "@react-navigation/native";
 import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
@@ -22,11 +23,15 @@ import { runWhenSettled } from "../../libs/run-when-settled";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import ShortsGridCard from "./ShortsGridCard";
+import SkeletonBlock from "../Feed/SkeletonBlock";
 
 /** Step out over the feed list's side padding, with no frame around the rail;
  *  the rail's own padding puts the first and last cards back in line with the posts. */
 const LIST_GUTTER = 8;
 const CARD_WIDTH = 120;
+const CARD_HEIGHT = CARD_WIDTH * (16 / 9);
+const CARD_GAP = 6;
+const RAIL_STYLE = { marginHorizontal: -LIST_GUTTER, marginVertical: 12 };
 const RAIL_CONTENT_STYLE = { paddingLeft: LIST_GUTTER, paddingRight: LIST_GUTTER - 6 };
 const EMPTY_ITEMS: UnifiedFeedItem[] = [];
 let historyWrite = Promise.resolve();
@@ -127,8 +132,24 @@ export function useHomeShortsCarousel(enabled: boolean, postCount: number, activ
     if (photos.hasNextPage && !photos.isFetching && !photos.isError) void photos.fetchNextPage();
   }, [queryEnabled, count, rotation.batches.length, videos.hasNextPage, videos.isFetching, videos.isError,
     videos.fetchNextPage, photos.hasNextPage, photos.isFetching, photos.isError, photos.fetchNextPage]);
-  return { ...rotation, batches: enabled && shortsEnabled ? rotation.batches : [], refresh, onViewerOpen, offsets };
+  return { ...rotation, batches: enabled && shortsEnabled ? rotation.batches : [],
+    // The rail's rows are in the feed from its first frame, empty tiles first.
+    holdSeats: enabled && shortsEnabled && rotation.pending, refresh, onViewerOpen, offsets };
 }
+
+/** The rail before its posts arrive: same height, same tiles, nothing to tap. */
+export const ShortsRailSeat = React.memo(function ShortsRailSeat() {
+  const { width } = useWindowDimensions();
+  const tiles = Math.ceil(width / (CARD_WIDTH + CARD_GAP));
+  return (
+    <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[RAIL_STYLE, { flexDirection: "row", paddingLeft: LIST_GUTTER, overflow: "hidden" }]}>
+      {Array.from({ length: tiles }, (_, i) => (
+        <SkeletonBlock key={i} style={{ width: CARD_WIDTH, height: CARD_HEIGHT, borderRadius: 12, marginRight: CARD_GAP }} />
+      ))}
+    </View>
+  );
+});
 
 const ShortsCarousel: React.FC<{
   items: UnifiedFeedItem[];
@@ -152,7 +173,7 @@ const ShortsCarousel: React.FC<{
 
   const renderItem: ListRenderItem<UnifiedFeedItem> = useCallback(
     ({ item, index }) => (
-      <View style={{ marginRight: 6 }}>
+      <View style={{ marginRight: CARD_GAP }}>
         <ShortsGridCard item={item} index={index} onPress={handlePress} width={CARD_WIDTH} />
       </View>
     ),
@@ -181,7 +202,7 @@ const ShortsCarousel: React.FC<{
   );
 
   return (
-    <View style={{ marginHorizontal: -LIST_GUTTER, marginVertical: 12 }}>
+    <View style={RAIL_STYLE}>
       {scrollGuard ? <GestureDetector gesture={scrollGuard}>{list}</GestureDetector> : list}
     </View>
   );

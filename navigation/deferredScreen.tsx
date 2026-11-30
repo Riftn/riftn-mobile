@@ -123,18 +123,29 @@ export function deferredScreen(
         setCover('fade');
         timer = setTimeout(() => setCover('none'), SHELL_REVEAL_MS + 30);
       };
-      release.current = start;
+      // A page often hands over from one loader to the next in the same
+      // frame (its skeleton goes, a row under it starts loading). Look again
+      // a frame later, so the cover does not leave in the gap between the two.
+      const check = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => { if (holds.current === 0) start(); });
+      };
+      release.current = check;
       // The page's first frame shows whether it has anything to wait for.
-      frame = requestAnimationFrame(() => { if (holds.current === 0) start(); });
+      check();
       timer = setTimeout(start, SHELL_HOLD_CAP_MS);
       return () => { done = true; clearTimeout(timer); cancelAnimationFrame(frame); release.current = () => undefined; };
     }, [Content, reducedMotion]);
+    // The frame that brings the page in already carries the cover. The cover's
+    // state is set an effect later, and for that one frame the half-built page
+    // showed between the shell and its cover: a flash on every page open.
+    const covered = cover !== 'none' || (!!Content && shellShown.current && !options.shellFirst);
     // Once mounted, retain the real page and its scroll/draft state on blur.
     return Content ? <RouteTransitionReadyContext.Provider value={settled || readyRoutes.has(routeKey) ? props.route.key : null}>
       <RouteBusyContext.Provider value={busy}>
         <Content {...props} />
       </RouteBusyContext.Provider>
-      {cover !== 'none' ? <ShellCover fading={cover === 'fade'} duration={SHELL_REVEAL_MS}>
+      {covered ? <ShellCover fading={cover === 'fade'} duration={SHELL_REVEAL_MS}>
         <LoadingShell {...props} />
       </ShellCover> : null}
     </RouteTransitionReadyContext.Provider> : <LoadingShell {...props} />;

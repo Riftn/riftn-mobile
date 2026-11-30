@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -24,6 +23,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { supabase } from "../services/supabase";
 import { formatCount } from "../libs/format-count";
+import PageSpinner from "../components/common/PageSpinner";
 
 type Range = "7d" | "30d" | "1y" | "all";
 
@@ -165,7 +165,7 @@ export default function StatsScreen() {
         }
       />
       {query.isLoading ? (
-        <View style={styles.center}><ActivityIndicator color="#F4F4F5" /></View>
+        <View style={styles.center}><PageSpinner color="#F4F4F5" /></View>
       ) : query.isError || !query.data ? (
         <PageEmpty
           icon="stats"

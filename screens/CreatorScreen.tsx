@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, FlatList, Pressable, StyleSheet, Text, View, ActivityIndicator, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Alert, Animated, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import SmartImage from '../components/common/SmartImage';
@@ -25,6 +25,7 @@ import { themeIconUrl } from '../theme/icons';
 import { DIGITAL_PURCHASES_ENABLED } from '../config/storefront';
 import { ScreenNames } from '../navigation/ScreenNames';
 import type { AppStackParamList } from '../navigation/types';
+import PageSpinner from '../components/common/PageSpinner';
 
 const GAP = 10;
 const PAD = 16;
@@ -194,7 +195,7 @@ export default function CreatorScreen() {
       <Text className="px-4 pb-1 pt-7 text-[22px] font-black text-theme-neutrals-100">{t('creator.yourLibrary')}</Text>
       <Text className="px-4 pb-3 text-theme-neutrals-400">{t('creator.libraryHint')}</Text>
       <CreatorLibraryManager wallet={wallet} />
-      {query.isLoading && <ActivityIndicator />}
+      {query.isLoading && <PageSpinner />}
     </View>
   );
 

@@ -31,6 +31,7 @@ import { toastError } from "../libs/toast";
 import { WEBSITE_LINK } from "../config/links";
 import { colors } from "../theme/colors";
 import { useAppTheme } from '../context/ThemeContext';
+import { useRouteBusy } from '../context/RouteBusyContext';
 
 const GameCard = ({
   game,
@@ -186,12 +187,15 @@ const ArcadeScreen = () => {
   });
 
   // Games people made with Builder in their @assistant chat and published here.
-  const { data: builds = [] } = useQuery({
+  const { data: builds = [], isLoading: buildsLoading } = useQuery({
     queryKey: ["arcade-builds"],
     queryFn: () => fetchArcadeBuilds(),
     enabled: focused,
     staleTime: 60_000,
   });
+  // Games wait for the listing answer and built games arrive on their own:
+  // the opening placeholder stays up until both are in, so no row drops in later.
+  useRouteBusy(listings.isLoading || buildsLoading);
   const buildOwners = [...new Set(builds.map((b) => b.owner_wallet?.toLowerCase()).filter(Boolean) as string[])].sort();
   const { data: ownerProfiles = [] } = useQuery({
     queryKey: ["arcade-build-owners", buildOwners.join(",")],

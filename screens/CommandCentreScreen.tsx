@@ -51,6 +51,7 @@ import {
   type IncomeRange,
   type ActivityItem,
 } from "../hooks/useCommandCentre";
+import PageSpinner from "../components/common/PageSpinner";
 
 const INCOME_RANGES: IncomeRange[] = ["1h", "1d", "1w", "1m", "Max"];
 type EngRange = "7d" | "30d" | "90d";
@@ -401,7 +402,7 @@ export default function CommandCentreScreen() {
           <RangeRow items={INCOME_RANGES} active={incomeRange} onSelect={setIncomeRange} />
 
           {incomeLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 32 }} />
+            <PageSpinner color="#FFFFFF" style={{ marginVertical: 32 }} />
           ) : incomeError ? (
             <LoadError
               onRetry={() => {
@@ -435,7 +436,7 @@ export default function CommandCentreScreen() {
         <Card title={t("commandCentre.engagement")}>
           <RangeRow items={ENG_RANGES} active={engRange} onSelect={setEngRange} />
           {analytics.isLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 32 }} />
+            <PageSpinner color="#FFFFFF" style={{ marginVertical: 32 }} />
           ) : (
             <View style={{ marginTop: 10 }}>
               <EngagementChart data={analytics.data} />

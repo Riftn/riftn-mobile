@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { DeHubLoader } from "../components/DeHubLoader";
+import { useRouteBusy } from "../context/RouteBusyContext";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { CoinCard, LiveActivity, TrendingBar } from "../components/Launchpad/parts";
@@ -67,6 +68,8 @@ export default function LaunchpadScreen() {
   );
   const openCreate = useCallback(() => navigation.navigate(ScreenNames.LaunchpadCreate), [navigation]);
 
+  // The trending strip sits above the list: the opening placeholder waits for it.
+  useRouteBusy(trendingQuery.isLoading);
   const refreshing = tokensQuery.isRefetching;
   const onRefresh = useCallback(() => {
     tokensQuery.refetch();

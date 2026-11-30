@@ -27,6 +27,7 @@ import { type PostReaction, type ReactionCounts } from '../libs/reactions';
 import { shareWithRef } from '../libs/shareRef';
 import { SHARE_ORIGIN } from '../libs/dehub-links';
 import { useDraftState } from '../hooks/useDraftState';
+import { RouteBusyMark } from '../context/RouteBusyContext';
 
 // Chat's glass card (components/DM/ChatCard), so the gallery reads as part of Chat in every theme.
 // Written dark; System Light turns the greys around as it renders.
@@ -60,7 +61,7 @@ function MosaicImage({ item, onPress }: { item: PublicGeneration; onPress: () =>
 
 const SKELETONS = [180, 240, 150, 210, 260, 170];
 function MosaicSkeleton() {
-  return <View style={{ flexDirection: 'row', gap: 10 }}>{[0, 1].map(column => <View key={column} style={{ flex: 1 }}>
+  return <View style={{ flexDirection: 'row', gap: 10 }}><RouteBusyMark />{[0, 1].map(column => <View key={column} style={{ flex: 1 }}>
     {SKELETONS.filter((_, i) => i % 2 === column).map((height, i) => <GalleryCard key={i} style={{ height, marginBottom: 10, opacity: 0.6 }}><View /></GalleryCard>)}
   </View>)}</View>;
 }

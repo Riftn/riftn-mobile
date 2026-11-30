@@ -37,6 +37,7 @@ import {
   SILLY_UPGRADES, playCoinArtUrl, playCoinMine, playCoinSend, playCoinState, playCoinUpgrade,
   type GamePlayer, type PlayCoinState, type SillyMe, type SillyUpgrade, type SillyUpgradeKind,
 } from '../services/games.service';
+import PageSpinner from '../components/common/PageSpinner';
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -470,7 +471,7 @@ const PlayCoinScreen = () => {
       />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
         {isLoading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={SOFT} />
+          <PageSpinner style={{ marginTop: 40 }} color={SOFT} />
         ) : data ? (
           <PlayCoinGame key={`${symbol}:${wallet ?? 'guest'}`} wallet={wallet} data={data} pal={pal} />
         ) : (
