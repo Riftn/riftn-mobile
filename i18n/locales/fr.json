@@ -12563,6 +12563,15 @@
   },
   "fractions": {
     "feed": {
+      "tipped": "a donné un pourboire à",
+      "sentTokens": "a envoyé des jetons à",
+      "unlocked": "a débloqué",
+      "staked": "a staké des jetons",
+      "unstaked": "a retiré des jetons stakés",
+      "earnedBounty": "a gagné une prime sur",
+      "boughtUsername": "a acheté le nom d'utilisateur",
+      "boughtAccount": "a acheté le compte",
+      "on": "sur",
       "bought": "a acheté",
       "claimed": "a obtenu gratuitement des fractions de",
       "listed": "a mis en vente",

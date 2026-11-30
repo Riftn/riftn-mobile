@@ -12720,6 +12720,15 @@
   },
   "fractions": {
     "feed": {
+      "tipped": "tipped",
+      "sentTokens": "sent tokens to",
+      "unlocked": "unlocked",
+      "staked": "staked tokens",
+      "unstaked": "unstaked tokens",
+      "earnedBounty": "earned a bounty on",
+      "boughtUsername": "bought the username",
+      "boughtAccount": "bought the account",
+      "on": "on",
       "bought": "bought",
       "claimed": "claimed free fractions of",
       "listed": "listed",

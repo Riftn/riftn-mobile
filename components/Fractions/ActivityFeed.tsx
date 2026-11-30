@@ -1,5 +1,5 @@
 /**
- * The market's activity as a social feed: who did it (avatar, name, badge),
+ * The market's activity, and every payment, as a social feed: who did it (avatar, name, badge),
  * what they did, the item and its picture, the amount and when. Same rows as
  * web (components/app/fractions/ActivityFeed.tsx).
  *
@@ -7,7 +7,7 @@
  * too, so nothing moves when the data lands.
  */
 import React, { memo, useEffect, useRef } from "react";
-import { View, Text, Pressable, StyleSheet, Animated } from "react-native";
+import { View, Text, Pressable, StyleSheet, Animated, Image } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -28,6 +28,8 @@ import {
 } from "../../services/collect.service";
 import type { NftTarget } from "../../services/nft-market.service";
 
+const COIN = require("../../assets/web-icons/dehub-coin.png");
+
 /** Row height: avatar, two text lines and the item picture. Same as web. */
 export const ACTIVITY_ROW_H = 80;
 export const MARKET_ACTIVITY_PAGE = 20;
@@ -35,7 +37,7 @@ export const MARKET_ACTIVITY_PAGE = 20;
 /** Shared by the main view and the full Activity view, so both use one cache. */
 export function useMarketActivity() {
   return useInfiniteQuery({
-    queryKey: ["market-activity", MARKET_ACTIVITY_PAGE],
+    queryKey: ["market-activity", "all", MARKET_ACTIVITY_PAGE],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => collect.activity({ limit: MARKET_ACTIVITY_PAGE, before: pageParam }),
     getNextPageParam: (last) => last?.nextBefore ?? undefined,
@@ -60,7 +62,22 @@ const VERB: Record<MarketActivityEvent["verb"], [string, string]> = {
   won: ["fractions.feed.won", "won the auction for"],
   dropped: ["fractions.feed.dropped", "dropped"],
   minted: ["fractions.feed.minted", "minted"],
+  tipped: ["fractions.feed.tipped", "tipped"],
+  sentTokens: ["fractions.feed.sentTokens", "sent tokens to"],
+  unlocked: ["fractions.feed.unlocked", "unlocked"],
+  staked: ["fractions.feed.staked", "staked tokens"],
+  unstaked: ["fractions.feed.unstaked", "unstaked tokens"],
+  earnedBounty: ["fractions.feed.earnedBounty", "earned a bounty on"],
+  boughtUsername: ["fractions.feed.boughtUsername", "bought the username"],
+  boughtAccount: ["fractions.feed.boughtAccount", "bought the account"],
 };
+
+/** Payments where the other person comes straight after the verb ("tipped @ana"). */
+const PERSON_FIRST = new Set<MarketActivityEvent["verb"]>(["tipped", "sentTokens"]);
+/** Verbs that read "... on <post>" when the payment was for a post. */
+const ON_POST = new Set<MarketActivityEvent["verb"]>(["tipped", "staked"]);
+/** Payments without a post or name have no item to show in the sentence. */
+const hasItem = (e: MarketActivityEvent) => e.market !== "wallet" || !!(e.item.postId || e.item.name);
 
 function verbText(e: MarketActivityEvent, t: TFunction) {
   if (e.verb === "listed" && e.market === "fractions") return t("fractions.feed.listedFractions", { defaultValue: "listed fractions of" });
@@ -72,6 +89,7 @@ function otherPrep(e: MarketActivityEvent, t: TFunction): string | null {
   if (!e.other) return null;
   if (e.verb === "bought" || e.verb === "claimed" || e.verb === "won") return t("fractions.feed.from", { defaultValue: "from" });
   if (e.verb === "sent") return t("fractions.feed.to", { defaultValue: "to" });
+  if (e.verb === "boughtUsername" || e.verb === "boughtAccount") return t("fractions.feed.from", { defaultValue: "from" });
   if (e.verb === "swapped") return t("fractions.feed.with", { defaultValue: "with" });
   return null;
 }
@@ -94,8 +112,19 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
       onOpenNft({ chainId: item.chainId, contract: item.contract, tokenId: item.tokenId } as NftTarget);
     } else if (item.postId) {
       onOpenPost(item.postId);
+    } else if (e.market === "wallet") {
+      // A bought name now belongs to the buyer; a send or tip goes to the other person.
+      const sale = e.verb === "boughtUsername" || e.verb === "boughtAccount";
+      openPerson(sale ? e.actor : (e.other ?? e.actor));
     }
   };
+  const personFirst = PERSON_FIRST.has(e.verb);
+  const showItem = hasItem(e);
+  const otherText = e.other ? (
+    <Text style={styles.strong} onPress={() => openPerson(e.other!)}>
+      {e.other.username ? `@${e.other.username}` : nameOf(e.other)}
+    </Text>
+  ) : null;
   const badge = getBadgeUrlFor(e.actor as unknown as Record<string, unknown>);
   const prep = otherPrep(e, t);
 
@@ -111,7 +140,9 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
   const amount =
     e.amount === null ? null : e.amount > 0 ? `${money(e.amount)} ${e.symbol || tokenLabel()}` : t("fractions.freeBadge");
 
-  const art = e.item.postId ? (
+  const art = !e.item.postId && !e.item.image ? (
+    <Image source={COIN} style={styles.coin} resizeMode="contain" />
+  ) : e.item.postId ? (
     <FractionArt tokenId={e.item.postId} title={e.item.name} imageUrl={e.item.image ? cdnImage(e.item.image, { width: 120 }) : null} />
   ) : (
     <NftArt uri={e.item.image} style={styles.artFill} width={120} />
@@ -133,10 +164,16 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
               <BadgeArtwork source={badge} style={getBadgeHoverOpticalStyle(badge, 13, 0, 18)} contentFit="contain" />
             </>
           ) : null}
-          {` ${verbText(e, t)} `}
-          <Text style={styles.strong} onPress={() => open(e.item)}>
-            {itemTitle(e.item, t)}
-          </Text>
+          {` ${verbText(e, t)}`}
+          {personFirst && otherText ? <>{" "}{otherText}</> : null}
+          {showItem ? (
+            <>
+              {personFirst || ON_POST.has(e.verb) ? ` ${t("fractions.feed.on", { defaultValue: "on" })} ` : " "}
+              <Text style={styles.strong} onPress={() => open(e.item)}>
+                {itemTitle(e.item, t)}
+              </Text>
+            </>
+          ) : null}
           {e.item2 ? (
             <>
               {` ${t("fractions.feed.for", { defaultValue: "for" })} `}
@@ -145,12 +182,10 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
               </Text>
             </>
           ) : null}
-          {prep && e.other ? (
+          {!personFirst && prep && otherText ? (
             <>
               {` ${prep} `}
-              <Text style={styles.strong} onPress={() => openPerson(e.other!)}>
-                {e.other.username ? `@${e.other.username}` : nameOf(e.other)}
-              </Text>
+              {otherText}
             </>
           ) : null}
         </Text>
@@ -211,5 +246,6 @@ const styles = StyleSheet.create({
   amount: { fontWeight: "600", color: "#FFFFFF" },
   art: { width: 56, height: 56, borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
   artFill: { width: "100%", height: "100%" },
+  coin: { width: "100%", height: "100%", transform: [{ scale: 0.64 }] },
   skel: { backgroundColor: "rgba(255,255,255,0.10)" },
 });

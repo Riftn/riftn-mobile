@@ -12761,6 +12761,15 @@
   },
   "fractions": {
     "feed": {
+      "tipped": "gaf een fooi aan",
+      "sentTokens": "stuurde tokens naar",
+      "unlocked": "ontgrendelde",
+      "staked": "stakete tokens",
+      "unstaked": "haalde tokens uit staking",
+      "earnedBounty": "verdiende een beloning op",
+      "boughtUsername": "kocht de gebruikersnaam",
+      "boughtAccount": "kocht het account",
+      "on": "op",
       "bought": "kocht",
       "claimed": "claimde gratis fracties van",
       "listed": "zette te koop",
