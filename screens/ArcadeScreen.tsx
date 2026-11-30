@@ -131,6 +131,7 @@ const GameCard = ({
 const LINK_GAMES = [
   { screen: ScreenNames.Okey, creator: { username: 'galatasaray' }, icon: "Users", title: "games.okey.title", body: "games.okey.cardBlurb", tint: "hsla(155, 55%, 20%, 1)" },
   { screen: ScreenNames.SillyCoin, creator: COCHRANIZ3R, icon: "Coins", title: "games.sillycoin.title", body: "games.sillycoin.cardBlurb", tint: "hsla(35, 70%, 22%, 1)" },
+  { screen: ScreenNames.PlayCoins, creator: COCHRANIZ3R, icon: "Coins", title: "games.playcoins.cardTitle", body: "games.playcoins.cardBlurb", tint: "hsla(45, 70%, 20%, 1)" },
   { screen: ScreenNames.StreamWich, creator: COCHRANIZ3R, icon: "Radio", title: "games.streamwich.title", body: "games.streamwich.cardBlurb", tint: "hsla(30, 45%, 16%, 1)" },
   { screen: ScreenNames.Chestard, creator: COCHRANIZ3R, icon: "Gamepad2", title: "games.chestard.title", body: "games.chestard.cardBlurb", tint: "hsla(300, 55%, 22%, 1)" },
   { screen: ScreenNames.Splurge, creator: COCHRANIZ3R, icon: "Banknote", title: "games.splurge.title", body: "games.splurge.cardBlurb", tint: "hsla(32, 64%, 19%, 1)" },

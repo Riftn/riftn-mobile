@@ -358,6 +358,15 @@ function AppNavigatorContent() {
           name={ScreenNames.SillyCoin}
           getComponent={() => deferredScreen('../screens/SillyCoinScreen#default', () => require("../screens/SillyCoinScreen").default)}
         />
+        {/* PlayCoins: the play-coin wallet, and one PlayCoin's game (played like SillyCoin). */}
+        <Stack.Screen
+          name={ScreenNames.PlayCoins}
+          getComponent={() => deferredScreen('../screens/PlayCoinsScreen#default', () => require("../screens/PlayCoinsScreen").default)}
+        />
+        <Stack.Screen
+          name={ScreenNames.PlayCoin}
+          getComponent={() => deferredScreen('../screens/PlayCoinScreen#default', () => require("../screens/PlayCoinScreen").default)}
+        />
         {/* StreamWich: coins earned only by streaming, boosts, skins, pet snacks. */}
         <Stack.Screen
           name={ScreenNames.StreamWich}

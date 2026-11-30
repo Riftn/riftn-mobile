@@ -105,6 +105,8 @@ export enum ScreenNames {
   CorrespondenceChess = 'CorrespondenceChess',
   Okey = 'Okey',
   SillyCoin = 'SillyCoin',
+  PlayCoins = 'PlayCoins',
+  PlayCoin = 'PlayCoin',
   StreamWich = 'StreamWich',
   Gratitude = 'Gratitude',
   Spend = 'Spend',
