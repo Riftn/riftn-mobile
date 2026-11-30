@@ -24,8 +24,33 @@ const BASE = "#e7354a";
 const COLORS = [BASE, BASE, "#ff4e61", "#ff9aa3", "#ff576a", BASE];
 const STOPS = [0, 268 / 360, 301 / 360, 326 / 360, 339 / 360, 1];
 
+/** Base ring, the sweep's gradient stops and the dash fallback's two strokes. */
+export type OrbitPalette = { base: string; colors: string[]; trail: string; highlight: string };
+const LIVE_PALETTE: OrbitPalette = { base: BASE, colors: COLORS, trail: "#ff576a", highlight: "#ff9aa3" };
+/** A Moment up: the live ring's shape and spin, white with a silver streak. */
+export const MOMENT_ORBIT_WHITE: OrbitPalette = {
+  base: "#ffffff",
+  colors: ["#ffffff", "#ffffff", "#c9ced6", "#8f959e", "#d7dbe1", "#ffffff"],
+  trail: "#c9ced6",
+  highlight: "#8f959e",
+};
+/** The same on light themes, where a white ring would vanish: ink with a silver streak. */
+export const MOMENT_ORBIT_INK: OrbitPalette = {
+  base: "#18181b",
+  colors: ["#18181b", "#18181b", "#6b7079", "#c9ced6", "#4b5058", "#18181b"],
+  trail: "#6b7079",
+  highlight: "#c9ced6",
+};
+/** Close Friends Moments keep their green. */
+export const MOMENT_ORBIT_GREEN: OrbitPalette = {
+  base: "#22c55e",
+  colors: ["#22c55e", "#22c55e", "#4ade80", "#bbf7d0", "#4ade80", "#22c55e"],
+  trail: "#4ade80",
+  highlight: "#bbf7d0",
+};
+
 /** Keep playback decoration animated on binaries without the Skia module. */
-function DashOrbit({ box, corner, progress }: { box: number; corner: number; progress: SharedValue<number> }) {
+function DashOrbit({ box, corner, progress, palette }: { box: number; corner: number; progress: SharedValue<number>; palette: OrbitPalette }) {
   const side = box - STROKE;
   const perimeter = 4 * (side - 2 * corner) + 2 * Math.PI * corner;
   const trail = useAnimatedProps(() => ({ strokeDashoffset: -progress.value * perimeter }));
@@ -37,16 +62,16 @@ function DashOrbit({ box, corner, progress }: { box: number; corner: number; pro
 
   return (
     <Svg width={box} height={box}>
-      <AnimatedRect {...outline} stroke="#ff576a" strokeLinecap="round"
+      <AnimatedRect {...outline} stroke={palette.trail} strokeLinecap="round"
         strokeDasharray={[perimeter * 0.22, perimeter * 0.78]} animatedProps={trail} />
-      <AnimatedRect {...outline} stroke="#ff9aa3" strokeLinecap="round"
+      <AnimatedRect {...outline} stroke={palette.highlight} strokeLinecap="round"
         strokeDasharray={[perimeter * 0.08, perimeter * 0.92]} animatedProps={highlight} />
     </Svg>
   );
 }
 
 /** Draw the live outline at a fixed distance from the avatar's own corners. */
-export function LiveAvatarOrbit({ size, radius }: { size: number; radius: number }) {
+export function LiveAvatarOrbit({ size, radius, palette = LIVE_PALETTE }: { size: number; radius: number; palette?: OrbitPalette }) {
   const ambient = useAmbientMotion();
   const reduced = useReducedMotion();
   const running = ambient && !reduced;
@@ -79,13 +104,13 @@ export function LiveAvatarOrbit({ size, radius }: { size: number; radius: number
             style="stroke"
             strokeWidth={STROKE}
           >
-            <skia.SweepGradient c={center} origin={center} colors={COLORS} positions={STOPS} transform={rotation} />
+            <skia.SweepGradient c={center} origin={center} colors={palette.colors} positions={STOPS} transform={rotation} />
           </skia.RoundedRect>
         </skia.Canvas>
       ) : (
         <>
-          <View style={[StyleSheet.absoluteFill, { borderRadius: outerRadius, borderWidth: STROKE, borderColor: BASE }]} />
-          {running && <DashOrbit box={box} corner={corner} progress={progress} />}
+          <View style={[StyleSheet.absoluteFill, { borderRadius: outerRadius, borderWidth: STROKE, borderColor: palette.base }]} />
+          {running && <DashOrbit box={box} corner={corner} progress={progress} palette={palette} />}
         </>
       )}
     </View>

@@ -9,6 +9,7 @@ import { toastError, toastInfo } from "../../libs/toast";
 import { getUserStories, type MomentPeek } from "../../services/stories.service";
 import { openStoryViewer } from "../../store/stories.store";
 import { playable } from "./story-utils";
+import { LiveAvatarOrbit, MOMENT_ORBIT_GREEN, MOMENT_ORBIT_INK, MOMENT_ORBIT_WHITE } from "../common/LiveAvatarOrbit";
 
 function useViewer(): string | null {
   const user = useUser();
@@ -55,9 +56,18 @@ export function useOpenMoments(address: string | null | undefined) {
 export const CLOSE_FRIENDS_GREEN = "#22c55e";
 
 /** Draw inside the avatar's pressable, alongside the avatar. */
-export function MomentAvatarOutline({ peek, radius }: { peek: MomentPeek | null; radius: number }) {
-  const { skin, accent, pageColors } = useAppTheme();
+export function MomentAvatarOutline({ peek, radius, orbit }: {
+  peek: MomentPeek | null;
+  radius: number;
+  /** Profile headers: the live ring's spinning light, white with a silver streak (pass the avatar size). */
+  orbit?: { size: number };
+}) {
+  const { skin, accent, pageColors, isLight } = useAppTheme();
   if (!peek) return null;
+  if (orbit && peek.state !== "seen") {
+    const palette = peek.closeFriends ? MOMENT_ORBIT_GREEN : isLight ? MOMENT_ORBIT_INK : MOMENT_ORBIT_WHITE;
+    return <LiveAvatarOrbit size={orbit.size} radius={radius} palette={palette} />;
+  }
   const color = peek.state === "seen"
     ? "rgba(161,161,170,0.6)"
     : peek.closeFriends
