@@ -64,6 +64,23 @@ const formatDuration = (start: number | null): string => {
   return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
 };
 
+/**
+ * The running clock. On its own so the one-second tick redraws this one text
+ * and not the whole header.
+ */
+const LiveDuration = ({ start }: { start: number }) => {
+  const [, forceUpdate] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => forceUpdate((x) => x + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <Text className="text-white/70 text-[11px] ml-2">
+      {formatDuration(start)}
+    </Text>
+  );
+};
+
 const ProducerHeader: React.FC<ProducerHeaderProps> = ({
   stage,
   startTimestamp,
@@ -81,18 +98,10 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
 }) => {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const [, forceUpdate] = useState(0);
 
   const isLive = stage === "live";
   const isStarting = stage === "starting";
   const isEnding = stage === "ending";
-
-  // Tick timer every second while live
-  useEffect(() => {
-    if (!isLive) return;
-    const id = setInterval(() => forceUpdate((x) => x + 1), 1000);
-    return () => clearInterval(id);
-  }, [isLive]);
 
   // Pulsing dot animation
   const pulseOpacity = useSharedValue(1);
@@ -170,9 +179,7 @@ const ProducerHeader: React.FC<ProducerHeaderProps> = ({
               {statusLabel}
             </Text>
             {isLive && startTimestamp ? (
-              <Text className="text-white/70 text-[11px] ml-2">
-                {formatDuration(startTimestamp)}
-              </Text>
+              <LiveDuration start={startTimestamp} />
             ) : null}
           </View>
         ) : null}

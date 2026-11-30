@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TouchableOpacity, View, Text, StyleSheet, ActivityIndicator, AppState, Animated, Easing, Platform, Linking, type GestureResponderEvent, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import IosGlassPill from "../ui/IosGlassPill";
@@ -395,17 +395,25 @@ function ScrubBar({ current, duration, onSeek, isLight, label }: {
   );
 }
 
-function SoundEq({ playing = true, color = "#fff" }: { playing?: boolean; color?: string }) {
+const EQ_RANGES: [number, number][] = [[0.25, 1], [1, 0.3], [0.4, 0.9], [0.9, 0.2]];
+
+// Memoised, with the four scale nodes built once: the player bar redraws four
+// times a second for its clock, and each redraw used to make and attach four
+// new animated nodes here.
+const SoundEq = React.memo(function SoundEq({ playing = true, color = "#fff" }: { playing?: boolean; color?: string }) {
   const beat = useBeat(playing, 300);
-  const ranges: [number, number][] = [[0.25, 1], [1, 0.3], [0.4, 0.9], [0.9, 0.2]];
+  const scales = useMemo(
+    () => EQ_RANGES.map((range) => beat.interpolate({ inputRange: [0, 1], outputRange: range })),
+    [beat],
+  );
   return (
     <View style={styles.eq}>
-      {ranges.map((range, i) => (
-        <Animated.View key={i} style={[styles.eqBar, { backgroundColor: color, transform: [{ scaleY: beat.interpolate({ inputRange: [0, 1], outputRange: range }) }] }]} />
+      {scales.map((scaleY, i) => (
+        <Animated.View key={i} style={[styles.eqBar, { backgroundColor: color, transform: [{ scaleY }] }]} />
       ))}
     </View>
   );
-}
+});
 
 /** The photo under a playing soundtrack drifts and zooms slowly, like a film shot. */
 export function SoundDrift({ playing, children }: { playing: boolean; children: React.ReactNode }) {
@@ -422,9 +430,15 @@ export function SoundDrift({ playing, children }: { playing: boolean; children: 
     loop.start();
     return () => loop.stop();
   }, [playing, drift]);
-  const scale = drift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
-  const translateX = drift.interpolate({ inputRange: [0, 1], outputRange: [0, -6] });
-  return <Animated.View style={{ transform: [{ scale }, { translateX }] }}>{children}</Animated.View>;
+  // Built once: the feed card around the photo re-renders often, and new
+  // interpolation nodes each time meant re-attaching them natively.
+  const style = useMemo(() => ({
+    transform: [
+      { scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
+      { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
+    ],
+  }), [drift]);
+  return <Animated.View style={style}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({

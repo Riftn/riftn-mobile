@@ -35,6 +35,7 @@ import AccentButtonGradient from "../ui/AccentButtonGradient";
 import AddressInputTools from "../common/AddressInputTools";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { formatNumber } from "../../libs/numbers.util";
+import { useOpenedOnce } from "../ui/WhenOpened";
 
 export interface TransferModalProps {
   open: boolean;
@@ -168,10 +169,15 @@ const TransferModal: React.FC<TransferModalProps> = ({
         // Preflight diagnostics to avoid opaque reverts
         try {
           const signerAddr = await tokenContract.signer.getAddress?.();
-          const signerChainId = await tokenContract.signer.getChainId?.();
-          const onchainBal = await tokenContract.balanceOf(signerAddr);
-          const dec = await tokenContract.decimals?.();
-          const sym = await tokenContract.symbol?.();
+          // Four independent reads: asked together, so Transfer waits one
+          // round trip here instead of four. Any one failing still skips the
+          // whole preflight, as it did in sequence.
+          const [signerChainId, onchainBal, dec, sym] = await Promise.all([
+            tokenContract.signer.getChainId?.(),
+            tokenContract.balanceOf(signerAddr),
+            tokenContract.decimals?.(),
+            tokenContract.symbol?.(),
+          ]);
           console.log("[TransferModal] preflight", {
             signerAddr,
             signerChainId,
@@ -496,4 +502,9 @@ const TransferModal: React.FC<TransferModalProps> = ({
   );
 };
 
-export default TransferModal;
+// Held back until it is first opened. Mounted closed, it still set up the
+// token contract (signer checks and an ABI parse) as the wallet page opened.
+const TransferModalWhenOpened: React.FC<TransferModalProps> = (props) =>
+  useOpenedOnce(props.open) ? <TransferModal {...props} /> : null;
+
+export default TransferModalWhenOpened;

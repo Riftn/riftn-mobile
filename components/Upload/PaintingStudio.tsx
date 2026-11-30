@@ -285,10 +285,10 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
     [preview, W, H],
   );
 
-  const pickColor = (c: string) => {
+  const pickColor = useCallback((c: string) => {
     setColor(c);
     setHsv(hexToHsv(c));
-  };
+  }, []);
   const setHsvPart = (part: Partial<typeof hsv>) => {
     const next = { ...hsv, ...part };
     setHsv(next);
@@ -297,6 +297,53 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
 
   const dot = Math.max(2, Math.min(36, (tool === "pencil" ? Math.max(1, size / 4) : size) * (box?.k ?? 0.35)));
   const custom = !PAINT_PALETTE.includes(color.toLowerCase());
+
+  // The paper re-renders this screen on every frame of a stroke. These two
+  // rows only change with the tool or the colour, so they are built then and
+  // skipped in between.
+  const toolRow = useMemo(
+    () => (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 6, alignItems: "center" }}>
+        {BASIC.map((b) => (
+          <ToolButton key={b.tool} icon={b.icon} on={tool === b.tool} onPress={() => setTool(b.tool)} label={t(b.label)} />
+        ))}
+        <View style={{ width: 1, height: 24, backgroundColor: LINE, marginHorizontal: 4 }} />
+        {ART_TOOLS.map((id) => (
+          <Chip key={id} label={t(`painting.tools.${id}`)} on={tool === id} onPress={() => setTool(id)} />
+        ))}
+      </ScrollView>
+    ),
+    [tool, t],
+  );
+  const paletteRow = useMemo(
+    () => (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 4, gap: 8, alignItems: "center" }}>
+        {PAINT_PALETTE.map((c) => (
+          <Pressable
+            key={c}
+            className="dark-surface"
+            onPress={() => pickColor(c)}
+            accessibilityRole="button"
+            accessibilityLabel={t("painting.colour")}
+            accessibilityState={{ selected: color.toLowerCase() === c }}
+            style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c, borderWidth: 2, borderColor: color.toLowerCase() === c ? WHITE : "hsla(0, 0%, 100%, 0.2)", transform: [{ scale: color.toLowerCase() === c ? 1.1 : 1 }] }}
+          />
+        ))}
+        <Pressable
+          className="dark-surface"
+          onPress={() => { setHsv(hexToHsv(color)); setPickerOpen((v) => !v); }}
+          accessibilityRole="button"
+          accessibilityLabel={t("painting.customColour")}
+          accessibilityState={{ expanded: pickerOpen, selected: custom }}
+        >
+          <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: custom || pickerOpen ? WHITE : "hsla(0, 0%, 100%, 0.2)", backgroundColor: custom ? color : "hsla(0, 0%, 100%, 0.08)" }}>
+            <Icon name="Palette" size={16} color={WHITE} />
+          </View>
+        </Pressable>
+      </ScrollView>
+    ),
+    [color, custom, pickerOpen, pickColor, t],
+  );
 
   return (
     <Modal visible animationType="slide" statusBarTranslucent onRequestClose={cancel}>
@@ -360,15 +407,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
 
         {/* Tools */}
         <View style={{ paddingTop: 8, paddingBottom: 8, gap: 10 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 6, alignItems: "center" }}>
-            {BASIC.map((b) => (
-              <ToolButton key={b.tool} icon={b.icon} on={tool === b.tool} onPress={() => setTool(b.tool)} label={t(b.label)} />
-            ))}
-            <View style={{ width: 1, height: 24, backgroundColor: LINE, marginHorizontal: 4 }} />
-            {ART_TOOLS.map((id) => (
-              <Chip key={id} label={t(`painting.tools.${id}`)} on={tool === id} onPress={() => setTool(id)} />
-            ))}
-          </ScrollView>
+          {toolRow}
 
           <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, gap: 10 }}>
             <View style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}>
@@ -391,30 +430,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
             <ToolButton icon="Trash2" onPress={clear} disabled={blank} label={t("painting.clear")} />
           </View>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 4, gap: 8, alignItems: "center" }}>
-            {PAINT_PALETTE.map((c) => (
-              <Pressable
-                key={c}
-                className="dark-surface"
-                onPress={() => pickColor(c)}
-                accessibilityRole="button"
-                accessibilityLabel={t("painting.colour")}
-                accessibilityState={{ selected: color.toLowerCase() === c }}
-                style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c, borderWidth: 2, borderColor: color.toLowerCase() === c ? WHITE : "hsla(0, 0%, 100%, 0.2)", transform: [{ scale: color.toLowerCase() === c ? 1.1 : 1 }] }}
-              />
-            ))}
-            <Pressable
-              className="dark-surface"
-              onPress={() => { setHsv(hexToHsv(color)); setPickerOpen((v) => !v); }}
-              accessibilityRole="button"
-              accessibilityLabel={t("painting.customColour")}
-              accessibilityState={{ expanded: pickerOpen, selected: custom }}
-            >
-              <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: custom || pickerOpen ? WHITE : "hsla(0, 0%, 100%, 0.2)", backgroundColor: custom ? color : "hsla(0, 0%, 100%, 0.08)" }}>
-                <Icon name="Palette" size={16} color={WHITE} />
-              </View>
-            </Pressable>
-          </ScrollView>
+          {paletteRow}
 
           {pickerOpen && (
             <View style={{ paddingHorizontal: 16, gap: 2 }}>

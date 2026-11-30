@@ -80,14 +80,18 @@ function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, t
   const grow = useGrowingTextInput(draft, 22, 120);
 
   // The list recycles rows: a row reused for another notification starts fresh.
-  useEffect(() => {
+  // Reset while rendering, not in an effect: an effect drew the row once with
+  // the last notification's like and reply state and then a second time.
+  const [shownId, setShownId] = useState(item._id);
+  if (shownId !== item._id) {
+    setShownId(item._id);
     setLiked(comment.myReaction ? comment.myReaction !== "dislike" : !!comment.isLiked);
     setLikes(comment.likeCount ?? 0);
     setReplies(comment.replyCount ?? 0);
     setReplyOpen(false);
     setDraft("");
     setTipOpen(false);
-  }, [item._id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   useEffect(() => {
     if (replyOpen) {

@@ -133,6 +133,11 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   const image = detail.data?.nft.image ?? target?.image ?? null;
   const collection = detail.data?.nft.collectionName ?? target?.collectionName ?? null;
 
+  // Formatting a date builds a locale formatter each time; this sheet
+  // re-renders on every key typed into the price box.
+  const dropEnds = best && best.endPrice && best.endPrice !== best.price ? best.endTime : null;
+  const dropDate = useMemo(() => (dropEnds == null ? "" : new Date(dropEnds).toLocaleDateString()), [dropEnds]);
+
   const wrongChain = useMemo(() => {
     if (!signer || !target) return null;
     try {
@@ -261,7 +266,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             <Text style={styles.offerMeta}>
               {t("nftMarket.dropsTo", {
                 price: `${formatPrice(best.endPrice, best.currencyDecimals)} ${best.currencySymbol}`,
-                date: new Date(best.endTime).toLocaleDateString(),
+                date: dropDate,
                 defaultValue: "Price drops to {{price}} by {{date}}",
               })}
             </Text>
@@ -320,11 +325,11 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
                   </Text>
                 </View>
                 {canTrade && mine ? (
-                  <Pressable onPress={() => cancel(o)} disabled={tradeLocked} accessibilityRole="button">
+                  <Pressable onPress={() => cancel(o)} disabled={tradeLocked} hitSlop={12} accessibilityRole="button">
                     <Text style={sheetStyles.link}>{t("nftMarket.cancel", { defaultValue: "Cancel" })}</Text>
                   </Pressable>
                 ) : canTrade && holds ? (
-                  <Pressable onPress={() => accept(o)} disabled={tradeLocked} accessibilityRole="button">
+                  <Pressable onPress={() => accept(o)} disabled={tradeLocked} hitSlop={12} accessibilityRole="button">
                     <Text style={[sheetStyles.link, styles.accept]}>{busy === `fill:${o.orderHash}` ? "…" : t("nftMarket.accept", { defaultValue: "Accept" })}</Text>
                   </Pressable>
                 ) : null}

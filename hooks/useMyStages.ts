@@ -24,7 +24,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "../services/supabase";
-import { useAuth } from "../context/AuthContext";
+import { useUser } from "../context/AuthContext";
 import type { AudioSpace } from "./useStages";
 
 export const myStagesKeys = {
@@ -32,6 +32,9 @@ export const myStagesKeys = {
   forWallet: (wallet?: string | null) =>
     [...myStagesKeys.all, wallet?.toLowerCase() ?? null] as const,
 };
+
+/** One list for "nothing yet", so callers that memo on it are not re-run every render. */
+const NO_STAGES: AudioSpace[] = [];
 
 /** Live first, then upcoming by start time, then ended newest-first. */
 const STATUS_RANK: Record<string, number> = { live: 0, scheduled: 1, ended: 2 };
@@ -54,7 +57,9 @@ function sortKey(space: AudioSpace): number {
  * costs everyone else width on a strip that already has to fit on a phone.
  */
 export function useMyStages() {
-  const { user } = useAuth();
+  // Only the user: the whole auth context also changes with the wallet
+  // provider and balances, and would re-render the Stages screen each time.
+  const user = useUser();
   const walletAddress = user?.walletAddress || user?.address || "";
 
   const query = useQuery({
@@ -65,11 +70,18 @@ export function useMyStages() {
       // Mic-holding rows first: a listener row must not put a stage in here,
       // and `left_at` is deliberately ignored — you hosted it whether or not
       // you are still in the room.
-      const { data: seats, error: seatsError } = await supabase
-        .from("space_participants")
-        .select("space_id, role")
-        .ilike("wallet_address", walletAddress)
-        .in("role", ["host", "speaker"]);
+      // Read together with the owned rows below: neither needs the other.
+      const [{ data: seats, error: seatsError }, owned] = await Promise.all([
+        supabase
+          .from("space_participants")
+          .select("space_id, role")
+          .ilike("wallet_address", walletAddress)
+          .in("role", ["host", "speaker"]),
+        supabase
+          .from("audio_spaces")
+          .select("*")
+          .ilike("host_wallet_address", walletAddress),
+      ]);
       if (seatsError) throw seatsError;
 
       const seatIds = Array.from(
@@ -80,10 +92,6 @@ export function useMyStages() {
         ),
       );
 
-      const owned = await supabase
-        .from("audio_spaces")
-        .select("*")
-        .ilike("host_wallet_address", walletAddress);
       if (owned.error) throw owned.error;
 
       // A stage you host also carries a host participant row, so the two sets
@@ -108,7 +116,7 @@ export function useMyStages() {
     },
   });
 
-  const stages = query.data ?? [];
+  const stages = query.data ?? NO_STAGES;
 
   return {
     stages,

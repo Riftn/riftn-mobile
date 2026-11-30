@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
@@ -13,6 +13,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
 import { STATUS_LABELS, type FeatureStatus } from "../../hooks/useFeatureRequests";
 import { earlyAccessHoursLeft } from "../../libs/early-access";
 import { BoldText } from "../../libs/bold-markup";
@@ -87,6 +88,8 @@ function Track({ status }: { status: FeatureStatus }) {
   const { t } = useTranslation();
   const { skin, accent } = useAppTheme();
   const reduced = useReducedMotion();
+  const focused = useIsFocusedLazy();
+  const looped = useRef(false);
   // System / Minimal: white (ink on System Light). Canvas themes: their colour, lifted.
   const acc = skin ? lift(accent as unknown as number[], 0.45) : "#FFFFFF";
 
@@ -99,8 +102,21 @@ function Track({ status }: { status: FeatureStatus }) {
     if (reduced) return;
     fill.value = withDelay(80, withTiming(1, { duration: 520, easing: TRAVEL }));
     arrive.value = withDelay(420, withTiming(1, { duration: 320, easing: ARRIVE }));
+    return () => {
+      cancelAnimation(fill);
+      cancelAnimation(arrive);
+    };
+  }, [reduced, fill, arrive]);
+
+  // The two endless loops ask for a frame on every vsync for each card in the
+  // list, so they hold while another page covers this one and pick up again
+  // on return. Only the first start waits for the line to fill.
+  useEffect(() => {
+    if (reduced || !focused) return;
+    const wait = looped.current ? 0 : 1200;
+    looped.current = true;
     breathe.value = withDelay(
-      1200,
+      wait,
       withRepeat(
         withSequence(
           withTiming(0, { duration: 1200, easing: Easing.inOut(Easing.ease) }),
@@ -110,7 +126,7 @@ function Track({ status }: { status: FeatureStatus }) {
       ),
     );
     run.value = withDelay(
-      1200,
+      wait,
       withRepeat(
         withSequence(
           withTiming(1, { duration: 1440, easing: TRAVEL }),
@@ -121,12 +137,10 @@ function Track({ status }: { status: FeatureStatus }) {
       ),
     );
     return () => {
-      cancelAnimation(fill);
-      cancelAnimation(arrive);
       cancelAnimation(breathe);
       cancelAnimation(run);
     };
-  }, [reduced, fill, arrive, breathe, run]);
+  }, [reduced, focused, breathe, run]);
 
   const fillStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: -SEG / 2 + (SEG / 2) * fill.value }, { scaleX: fill.value }],

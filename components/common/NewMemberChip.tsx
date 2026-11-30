@@ -33,39 +33,45 @@ const OVER_MEDIA = {
   elevation: 2,
 } as const;
 
-const NewMemberChip: FC<NewMemberChipProps> = ({ address, overMedia = false }) => {
+const CHIP = {
+  flexDirection: "row",
+  alignItems: "center",
+  flexShrink: 0,
+  height: CHIP_HEIGHT,
+  paddingHorizontal: 6,
+  borderRadius: 6,
+  borderWidth: 1,
+  borderColor: "rgba(255,255,255,0.15)",
+  backgroundColor: "rgba(255,255,255,0.10)",
+} as const;
+
+const CHIP_OVER_MEDIA = [CHIP, OVER_MEDIA];
+
+const CHIP_TEXT = {
+  color: "#FFFFFF",
+  fontSize: 10,
+  lineHeight: CHIP_TEXT_LINE_HEIGHT,
+  fontWeight: "600",
+} as const;
+
+// The drawn chip is its own component: this sits beside every name in the
+// feed, comments and Messages, and almost none of them are new, so only the
+// few that show it pay for the copy lookup and its language subscription.
+const Chip: FC<{ overMedia: boolean }> = ({ overMedia }) => {
   const { t: _copy } = _useCopy();
+  return (
+    <View style={overMedia ? CHIP_OVER_MEDIA : CHIP}>
+      <Text style={CHIP_TEXT}>{_copy("copy.18fdd549b2ed", { defaultValue: "New" })}</Text>
+    </View>
+  );
+};
+
+const NewMemberChip: FC<NewMemberChipProps> = ({ address, overMedia = false }) => {
   const { isNew } = useIsNewMember(address);
 
   if (!isNew) return null;
 
-  return (
-    <View
-      style={[
-        {
-          flexDirection: "row",
-          alignItems: "center",
-          flexShrink: 0,
-          height: CHIP_HEIGHT,
-          paddingHorizontal: 6,
-          borderRadius: 6,
-          borderWidth: 1,
-          borderColor: "rgba(255,255,255,0.15)",
-          backgroundColor: "rgba(255,255,255,0.10)",
-        },
-        overMedia ? OVER_MEDIA : null,
-      ]}
-    >
-      <Text
-        style={{
-          color: "#FFFFFF",
-          fontSize: 10,
-          lineHeight: CHIP_TEXT_LINE_HEIGHT,
-          fontWeight: "600",
-        }}
-      >{_copy("copy.18fdd549b2ed", { defaultValue: "New" })}</Text>
-    </View>
-  );
+  return <Chip overMedia={overMedia} />;
 };
 
 export default React.memo(NewMemberChip);

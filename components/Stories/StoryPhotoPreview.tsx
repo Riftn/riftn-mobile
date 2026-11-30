@@ -9,7 +9,7 @@ import { lookMatrix, PHOTO_BACKDROPS, type PhotoBackdrop, type PhotoLook } from 
 
 const DIM = [0.6, 0, 0, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 0.6, 0, 0, 0, 0, 0, 1, 0];
 
-export default function StoryPhotoPreview({ uri, width, height, look, backdrop, filterMatrix = null }: {
+function StoryPhotoPreview({ uri, width, height, look, backdrop, filterMatrix = null }: {
   uri: string; width: number; height: number; look: PhotoLook; backdrop: PhotoBackdrop;
   /** A made filter's colour look; replaces the look when set. */
   filterMatrix?: number[] | null;
@@ -36,3 +36,6 @@ export default function StoryPhotoPreview({ uri, width, height, look, backdrop, 
     </Canvas>
   );
 }
+
+// Redrawing the blurred photo is costly; skip it when nothing it shows changed.
+export default React.memo(StoryPhotoPreview);

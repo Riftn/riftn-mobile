@@ -111,8 +111,22 @@ export function createBulkPages(project: ProjectSnapshot, time: number, data: Bu
     details.push({ ...original, title: (title && ((pageFields.titleColumn && data.headers.includes(pageFields.titleColumn)) || title !== original.title) ? title : `${title || "Page"} · ${index + 1}`).slice(0, 200), section: section || undefined, notes: field(pageFields.notesColumn, original.notes).slice(0, 10000) });
   }
   const next = { ...project, settings: { ...project.settings, pages: starts, pageEnd: start + count * duration, pageDetails: details }, clips: refreshPageNumberClips([...project.clips, ...copies], starts) };
-  let bytes = 0;
-  for (const char of JSON.stringify(next)) { const point = char.codePointAt(0)!; bytes += point < 128 ? 1 : point < 2048 ? 2 : point < 65536 ? 3 : 4; }
-  if (bytes > 6 * 1024 * 1024) throw new Error("This batch is too large to save. Choose fewer rows");
+  if (utf8Exceeds(JSON.stringify(next), 6 * 1024 * 1024)) throw new Error("This batch is too large to save. Choose fewer rows");
   return { project: next, start, count };
+}
+
+// A UTF-16 unit is one to three UTF-8 bytes, so the length alone settles almost every design.
+// Stepping through the whole design character by character froze the panel on every preview and on Generate.
+function utf8Exceeds(value: string, limit: number): boolean {
+  if (value.length > limit) return true;
+  if (value.length * 3 <= limit) return false;
+  let bytes = 0;
+  for (let index = 0; index < value.length; index++) {
+    const unit = value.charCodeAt(index);
+    if (unit < 0x80) bytes += 1;
+    else if (unit < 0x800) bytes += 2;
+    else if (unit >= 0xd800 && unit <= 0xdbff && index + 1 < value.length && (value.charCodeAt(index + 1) & 0xfc00) === 0xdc00) { bytes += 4; index++; }
+    else bytes += 3;
+  }
+  return bytes > limit;
 }

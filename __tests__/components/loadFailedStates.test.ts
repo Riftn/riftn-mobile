@@ -88,7 +88,7 @@ describe("Fractions activity tab", () => {
   });
 
   it("does not blank cached trades when a refetch fails", () => {
-    expect(src).toContain("data={isLoading ? [] : trades}");
+    expect(src).toContain("data={isLoading ? NO_TRADES : trades}");
     expect(src).not.toMatch(/data=\{[^}]*isError/);
   });
 });

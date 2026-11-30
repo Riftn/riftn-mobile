@@ -1,6 +1,7 @@
-import React, { memo, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, Text, View, StyleSheet } from "react-native";
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useReducedMotion,
@@ -17,6 +18,7 @@ import i18n from "../../i18n";
 import { getAvatarUrl } from "../../libs";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useIsScreenFocused } from "../../hooks/useFocusedInterval";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import type { Comment } from "../../services/nft.service";
 
@@ -86,6 +88,9 @@ function TipWall({ rows, openId, landedId, onToggle }: TipWallProps) {
   const { t } = useTranslation();
   const { colors, isMinimal, themeChoice } = useAppTheme();
   const reduce = useReducedMotion();
+  // The thread stays mounted under any screen pushed from it; the endless
+  // shine would keep asking for frames there.
+  const live = useIsScreenFocused();
   if (!rows.length) return null;
   const mode: TipRailMotion = reduce ? "none" : "shine";
   const radius = isMinimal ? 0 : themeChoice === "war" || themeChoice === "hacker" ? 4 : 12;
@@ -109,9 +114,10 @@ function TipWall({ rows, openId, landedId, onToggle }: TipWallProps) {
             index={index}
             radius={radius}
             mode={mode}
+            live={live}
             open={openId === Number(row.id)}
             landed={landedId === Number(row.id)}
-            onPress={() => onToggle(Number(row.id))}
+            onToggle={onToggle}
           />
         ))}
       </ScrollView>
@@ -122,9 +128,12 @@ function TipWall({ rows, openId, landedId, onToggle }: TipWallProps) {
 const PAD = 4;
 
 const TipPill = memo(function TipPill({
-  row, index, radius, mode, open, landed, onPress,
-}: { row: Comment; index: number; radius: number; mode: TipRailMotion; open: boolean; landed: boolean; onPress: () => void }) {
+  row, index, radius, mode, live, open, landed, onToggle,
+}: { row: Comment; index: number; radius: number; mode: TipRailMotion; live: boolean; open: boolean; landed: boolean; onToggle: (id: number) => void }) {
   const { colors, isMinimal } = useAppTheme();
+  // Built here so a tap re-renders the two chips that change, not the rail.
+  const rowId = Number(row.id);
+  const onPress = useCallback(() => onToggle(rowId), [onToggle, rowId]);
   const top = index === 0;
   const inner = Math.max(0, radius - PAD);
   const glow = useSharedValue(landed ? 1 : 0);
@@ -177,7 +186,7 @@ const TipPill = memo(function TipPill({
             <Text style={[styles.avatarText, { color: colors.foreground }]}>{name.slice(0, 1).toUpperCase()}</Text>
           </View>
         )}
-        {row.tip ? <GoldTag amount={Number(row.tip.amount)} symbol={row.tip.symbol} radius={inner} index={index} mode={mode} top={top} /> : null}
+        {row.tip ? <GoldTag amount={Number(row.tip.amount)} symbol={row.tip.symbol} radius={inner} index={index} mode={mode} live={live} top={top} /> : null}
         <Text numberOfLines={1} style={[styles.text, { color: colors.foreground }]}>
           {row.content || (row.gifUrl ? "GIF" : name)}
         </Text>
@@ -186,13 +195,16 @@ const TipPill = memo(function TipPill({
   );
 });
 
-function GoldTag({ amount, symbol, radius, index, mode, top }: { amount: number; symbol?: string; radius: number; index: number; mode: TipRailMotion; top: boolean }) {
+function GoldTag({ amount, symbol, radius, index, mode, live, top }: { amount: number; symbol?: string; radius: number; index: number; mode: TipRailMotion; live: boolean; top: boolean }) {
   const sweep = useSharedValue(-1);
   const coinSpin = useSharedValue(0);
   const [width, setWidth] = useState(64);
 
   useEffect(() => {
-    if (mode === "shine") {
+    if (mode === "shine" && live) {
+      // Back from another screen: start from rest, as on mount.
+      sweep.value = -1;
+      coinSpin.value = 0;
       sweep.value = withDelay(
         600 + index * 180,
         withRepeat(withSequence(withTiming(1, { duration: 1200, easing: Easing.bezier(0.4, 0, 0.2, 1) }), withTiming(1, { duration: 3000 }), withTiming(-1, { duration: 0 })), -1),
@@ -200,8 +212,12 @@ function GoldTag({ amount, symbol, radius, index, mode, top }: { amount: number;
       if (top) {
         coinSpin.value = withDelay(600, withRepeat(withSequence(withTiming(1, { duration: 700 }), withTiming(1, { duration: 3500 }), withTiming(0, { duration: 0 })), -1));
       }
+      return () => {
+        cancelAnimation(sweep);
+        cancelAnimation(coinSpin);
+      };
     }
-  }, [mode, index, top, sweep, coinSpin]);
+  }, [mode, live, index, top, sweep, coinSpin]);
 
   const sweepStyle = useAnimatedStyle(() => ({ transform: [{ translateX: sweep.value * width }, { skewX: "-18deg" }] }));
   const coinStyle = useAnimatedStyle(() => ({

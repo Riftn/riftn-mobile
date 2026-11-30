@@ -4,7 +4,7 @@
  * use-room-chat-summaries). Two small reads per chat, refreshed every 30
  * seconds while the list is on screen.
  */
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
@@ -55,7 +55,7 @@ export function useRoomChatSummaries(roomIds: string[], walletAddress: string | 
   const ids = [...new Set(roomIds)].sort();
   const focused = useIsScreenFocused();
   // Re-render when a chat is read so its number clears straight away.
-  useSyncExternalStore(roomRead.subscribe, roomRead.version, () => 0);
+  const readVersion = useSyncExternalStore(roomRead.subscribe, roomRead.version, () => 0);
   const { data } = useQuery({
     queryKey: ["room-chat-summaries", wallet, ids.join(",")],
     enabled: !!wallet && ids.length > 0,
@@ -68,13 +68,20 @@ export function useRoomChatSummaries(roomIds: string[], walletAddress: string | 
       return out;
     },
   });
-  const out: Record<string, RoomSummary> = {};
-  for (const [id, summary] of Object.entries(data ?? {})) {
-    const readAt = roomRead.get(wallet, id);
-    const lastAt = summary.last ? Date.parse(summary.last.created_at) : NaN;
-    out[id] = readAt != null && Number.isFinite(lastAt) && lastAt <= readAt ? { ...summary, unread: 0 } : summary;
-  }
-  return out;
+  // The same object until the rows or a read time change. The Messages list
+  // keeps its header and group rows in memos keyed on this, and a new object
+  // every render rebuilt them on each keystroke and each incoming message.
+  return useMemo(() => {
+    const out: Record<string, RoomSummary> = {};
+    for (const [id, summary] of Object.entries(data ?? {})) {
+      const readAt = roomRead.get(wallet, id);
+      const lastAt = summary.last ? Date.parse(summary.last.created_at) : NaN;
+      out[id] = readAt != null && Number.isFinite(lastAt) && lastAt <= readAt ? { ...summary, unread: 0 } : summary;
+    }
+    return out;
+    // readVersion: the read times live outside React and change with it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, wallet, readVersion]);
 }
 
 /** Mark a group chat read while it is on screen (and once more on the way out). */
@@ -121,8 +128,10 @@ export function usePublicChatLastLine(enabled: boolean): RoomLastLine | null {
   // showing your own last line long after others had written. Ask again when
   // the list comes back into view, when the app comes back, and shortly after
   // the room socket reports a new line.
+  // Joins a read that is already on its way (the query's own first one, when
+  // the list opens) rather than dropping it and asking a second time.
   useEffect(() => {
-    if (enabled && focused) void refetch();
+    if (enabled && focused) void refetch({ cancelRefetch: false });
   }, [enabled, focused, refetch]);
   useEffect(() => {
     if (!enabled) return;

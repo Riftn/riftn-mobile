@@ -185,4 +185,6 @@ const ImagesRoute: React.FC<ImagesRouteProps> = ({
   );
 };
 
-export default ImagesRoute;
+// Memoised: the tabs component re-renders while you scroll (its tab bar pins
+// and unpins); that should not rebuild this tab and its list.
+export default React.memo(ImagesRoute);

@@ -135,7 +135,7 @@ import HalloweenGhostHost from "./components/Halloween/HalloweenGhostHost";
 import { FrostedBackdropProvider } from "./components/ui/FrostedBackdrop";
 import { loadIconFont } from "./libs/iconFont";
 import { watchTransformOrigin } from "./libs/cdnImage";
-import { setEdgeToEdgeMedia as publishEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
+import { setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
 import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, whenFirstScreenReady } from "./libs/firstScreenReady";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
@@ -539,6 +539,25 @@ const REVEAL_FAILSAFE_MS = 5000 + FIRST_SCREEN_MAX_WAIT_MS;
 const REVEAL_SETTLE_MS = 120;
 // Long enough that a slow network boot is not reported as a stall.
 const BOOT_STALL_MS = 15000;
+// Shared arrays, so the safe-area view is not handed a new `edges` prop on
+// every render of the gate.
+type SafeEdges = React.ComponentProps<typeof SafeAreaView>["edges"];
+const SAFE_EDGES_ALL: SafeEdges = ["top", "left", "right", "bottom"];
+const SAFE_EDGES_MEDIA: SafeEdges = ["left", "right", "bottom"];
+
+/**
+ * The window's safe-area frame. It reads the full-bleed flag itself, so opening
+ * or closing the Shorts viewer or the image feed re-renders this frame only,
+ * not the gate and every navigator under it.
+ */
+function MediaSafeArea({ children }: { children: React.ReactNode }) {
+  const edgeToEdgeMedia = useEdgeToEdgeMedia();
+  return (
+    <SafeAreaView className="flex-1" edges={edgeToEdgeMedia ? SAFE_EDGES_MEDIA : SAFE_EDGES_ALL}>
+      {children}
+    </SafeAreaView>
+  );
+}
 
 const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
   const { colors, pageColors, isLight, theme } = useAppTheme();
@@ -590,12 +609,28 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
   const { isReady, initialState, onStateChange } =
     useNavigationPersistence(isAuthenticated);
 
-  const [edgeToEdgeMedia, setEdgeToEdgeMedia] = useState(false);
+  // One object per palette. The container puts it straight into a context, so
+  // a fresh object on each render of this gate (every user or auth update)
+  // re-rendered every navigator and header that reads the navigation theme.
+  const { card: navCard, border: navBorder, foreground: navText, accent: navPrimary } = pageColors;
+  const navigationTheme = useMemo(() => ({
+    ...(isLight ? RNLightTheme : RNDarkTheme),
+    colors: {
+      ...(isLight ? RNLightTheme.colors : RNDarkTheme.colors),
+      // Transparent on purpose: the root view already paints this colour, and
+      // every opaque full-screen layer above it is drawn again on every frame.
+      // An overdraw capture on a Galaxy S24+ showed the feed painted 4+ times.
+      background: "transparent",
+      card: navCard,
+      border: navBorder,
+      text: navText,
+      primary: navPrimary,
+    },
+  }), [isLight, navCard, navBorder, navText, navPrimary]);
+
   const syncMediaInsets = useCallback(() => {
     const name = navigationRef.getCurrentRoute()?.name;
-    const edgeToEdge = name === ScreenNames.ShortsViewer || name === ScreenNames.ImageFeed;
-    setEdgeToEdgeMedia(edgeToEdge);
-    publishEdgeToEdgeMedia(edgeToEdge);
+    publishEdgeToEdgeMedia(name === ScreenNames.ShortsViewer || name === ScreenNames.ImageFeed);
   }, []);
 
   // Handle navigation state change with error protection
@@ -748,7 +783,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
     <>
       <DarkRoomStrips />
       {mountNav ? (
-        <SafeAreaView className="flex-1" edges={edgeToEdgeMedia ? ["left", "right", "bottom"] : ["top", "left", "right", "bottom"]}>
+        <MediaSafeArea>
           <StatusBar
             barStyle={isLight ? "dark-content" : "light-content"}
             backgroundColor={colors.background}
@@ -764,20 +799,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
               linking={linkingConfig}
               initialState={initialState}
               onStateChange={handleStateChange}
-              theme={{
-                ...(isLight ? RNLightTheme : RNDarkTheme),
-                colors: {
-                  ...(isLight ? RNLightTheme.colors : RNDarkTheme.colors),
-                  // Transparent on purpose: the root view already paints this colour, and
-                  // every opaque full-screen layer above it is drawn again on every frame.
-                  // An overdraw capture on a Galaxy S24+ showed the feed painted 4+ times.
-                  background: "transparent",
-                  card: pageColors.card,
-                  border: pageColors.border,
-                  text: pageColors.foreground,
-                  primary: pageColors.accent,
-                },
-              }}
+              theme={navigationTheme}
               onReady={() => {
                 markLaunchPhase('navigationReady');
                 logger.info("Navigation container ready");
@@ -822,7 +844,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
               </PushNotificationsProvider>
             </NavigationContainer>
           </ErrorBoundary>
-        </SafeAreaView>
+        </MediaSafeArea>
       ) : null}
       <UploadRuntimeHost />
       {/* Above the navigator: a new post's landing flies from the composer to Home. */}

@@ -416,6 +416,8 @@ export function reconcileReactionCounts(
   return result;
 }
 
+const seededCounts = new WeakMap<object, { like: number; dislike: number; counts: ReactionCounts }>();
+
 /**
  * Per-reaction tally for an API-shaped post.
  *
@@ -441,5 +443,15 @@ export function resolveReactionCounts(item: any): ReactionCounts {
     // the normal path rather than an optimisation for a rare case.
     return sameCounts(reconciled, stored) ? stored : reconciled;
   }
-  return seedReactionCounts(resolveLikeCount(item), resolveDislikeCount(item));
+  // The same identity rule for a post with no breakdown, which is every post
+  // nobody has reacted to yet: keep one seeded map per post object and hand it
+  // back until the counts move.
+  const like = resolveLikeCount(item);
+  const dislike = resolveDislikeCount(item);
+  if (!item || typeof item !== "object") return seedReactionCounts(like, dislike);
+  const kept = seededCounts.get(item);
+  if (kept && kept.like === like && kept.dislike === dislike) return kept.counts;
+  const counts = seedReactionCounts(like, dislike);
+  seededCounts.set(item, { like, dislike, counts });
+  return counts;
 }

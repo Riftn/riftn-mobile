@@ -10,6 +10,7 @@ import {
   setAuthMethod, getAuthMethod, clearAuthMethod,
   setPreferredChainId, getPreferredChainId,
   AUTH_TOKEN_KEY, REFRESH_TOKEN_KEY, AUTH_USER_KEY,
+  forgetAuthTokenCopy,
 } from '../../libs/auth.utils';
 
 const mockStore = SecureStore as jest.Mocked<typeof SecureStore> & {
@@ -20,12 +21,41 @@ const mockStore = SecureStore as jest.Mocked<typeof SecureStore> & {
 describe('libs/auth.utils', () => {
   beforeEach(() => {
     mockStore.__clear();
+    // The store is emptied behind the module's back between tests.
+    forgetAuthTokenCopy();
     jest.clearAllMocks();
   });
 
   describe('token operations', () => {
     it('getAuthToken returns null when empty', async () => {
       expect(await getAuthToken()).toBeNull();
+    });
+
+    it('reads the keychain once, then answers from memory', async () => {
+      await setAuthToken('tok-1');
+      await setTokenExpiresAt(1234);
+      mockStore.getItemAsync.mockClear();
+      expect(await getAuthToken()).toBe('tok-1');
+      expect(await getTokenExpiresAt()).toBe(1234);
+      expect(mockStore.getItemAsync).not.toHaveBeenCalled();
+      await removeAuthToken();
+      expect(await getAuthToken()).toBeNull();
+    });
+
+    it('a read already on its way cannot put an older token back', async () => {
+      mockStore.__store[AUTH_TOKEN_KEY] = 'old';
+      const slowRead = getAuthToken();
+      await setAuthToken('new');
+      expect(await slowRead).toBe('old');
+      expect(await getAuthToken()).toBe('new');
+    });
+
+    it('forgetAuthTokenCopy sends the next read back to the keychain', async () => {
+      await setAuthToken('tok-1');
+      mockStore.__store[AUTH_TOKEN_KEY] = 'switched';
+      expect(await getAuthToken()).toBe('tok-1');
+      forgetAuthTokenCopy();
+      expect(await getAuthToken()).toBe('switched');
     });
 
     it('setAuthToken + getAuthToken round-trips', async () => {

@@ -61,10 +61,18 @@ export function useEventChat(eventId: string | undefined, walletAddress: string 
   });
 
   const messages = useMemo<EventChatMessage[]>(
-    () =>
-      raw.map((msg) => {
+    () => {
+      // One lookup table for the whole list: a scan per reply was 200 x 200
+      // on every refetch of a busy chat. Built only when a reply needs it.
+      let byId: Map<string, EventChatMessage> | null = null;
+      return raw.map((msg) => {
         if (!msg.reply_to_id) return msg;
-        const parent = raw.find((m) => m.id === msg.reply_to_id);
+        if (!byId) {
+          byId = new Map();
+          // First row wins, as find() did.
+          for (const m of raw) if (!byId.has(m.id)) byId.set(m.id, m);
+        }
+        const parent = byId.get(msg.reply_to_id);
         if (!parent) return msg;
         return {
           ...msg,
@@ -74,7 +82,8 @@ export function useEventChat(eventId: string | undefined, walletAddress: string 
             sender_name: parent.display_name || parent.username || t("liveChat.user"),
           },
         };
-      }),
+      });
+    },
     [raw, t],
   );
 

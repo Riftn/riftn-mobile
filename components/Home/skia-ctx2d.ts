@@ -69,20 +69,31 @@ const skColour = (css: string, alpha = 1) => {
   return Float32Array.of(c[0], c[1], c[2], c[3] * alpha);
 };
 
+// A painter draws hundreds of shapes a frame. The paint copies the colour it is
+// given, so one array is reused for every draw instead of a new one each time.
+const drawColour = new Float32Array(4);
+const OPAQUE_BLACK = Float32Array.of(0, 0, 0, 1);
+
 /* ─── Gradients ────────────────────────────────────────────────────────── */
 
 class SkGrad implements Grad {
   private stops: [number, string][] = [];
+  // Built on the first fill and kept until the stops change: one gradient is
+  // often used for many fills in a frame.
+  private built: SkShader | null = null;
   constructor(private make: (colours: Float32Array[], pos: number[]) => SkShader) {}
   addColorStop(offset: number, color: string) {
     this.stops.push([offset, color]);
+    this.built = null;
   }
   shader(): SkShader {
+    if (this.built) return this.built;
     const s = this.stops.length ? this.stops : ([[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]] as [number, string][]);
-    return this.make(
+    this.built = this.make(
       s.map(([, c]) => skColour(c)),
       s.map(([o]) => o),
     );
+    return this.built;
   }
 }
 
@@ -140,7 +151,9 @@ export class SkiaCtx2D implements Ctx2D {
   scale(x: number, y: number) { this.canvas.scale(x, y); }
 
   beginPath() {
-    this.path = Skia.Path.Make();
+    // Emptied, not replaced: a canvas keeps its own copy of every path it has
+    // drawn, and a new native path per shape is hundreds of them a frame.
+    this.path.rewind();
     this.open = false;
   }
   moveTo(x: number, y: number) {
@@ -201,11 +214,16 @@ export class SkiaCtx2D implements Ctx2D {
     p.setShader(null);
     p.setAlphaf(1);
     if (style instanceof SkGrad) {
-      p.setColor(Float32Array.of(0, 0, 0, 1));
+      p.setColor(OPAQUE_BLACK);
       p.setShader(style.shader());
       p.setAlphaf(this.st.globalAlpha);
     } else {
-      p.setColor(skColour(typeof style === "string" ? style : "#000", this.st.globalAlpha));
+      const c = parseColour(typeof style === "string" ? style : "#000");
+      drawColour[0] = c[0];
+      drawColour[1] = c[1];
+      drawColour[2] = c[2];
+      drawColour[3] = c[3] * this.st.globalAlpha;
+      p.setColor(drawColour);
     }
     p.setBlendMode(this.st.globalCompositeOperation === "destination-out" ? BlendMode.DstOut : BlendMode.SrcOver);
     p.setStyle(stroke ? PaintStyle.Stroke : PaintStyle.Fill);

@@ -60,8 +60,19 @@ function matchPhrase(phrase: string, token: string): number {
   const at = phrase.indexOf(token);
   if (at > 0) return phrase[at - 1] === " " ? 2 : 3;
   // "commandcentre", "featurerequests": the space is often skipped.
-  if (phrase.includes(" ") && phrase.replace(/ /g, "").includes(token)) return 3;
+  if (phrase.includes(" ") && squashOnce(phrase).includes(token)) return 3;
   return NO_MATCH;
+}
+
+// Same fixed set of phrases, asked again for every word typed.
+const squashCache = new Map<string, string>();
+function squashOnce(phrase: string): string {
+  let squashed = squashCache.get(phrase);
+  if (squashed === undefined) {
+    squashed = phrase.replace(/ /g, "");
+    squashCache.set(phrase, squashed);
+  }
+  return squashed;
 }
 
 /** True when `a` becomes `b` within `max` edits (two-row Levenshtein). */
@@ -114,11 +125,12 @@ function scoreToken(labels: string[], keywords: string[], token: string): number
 }
 
 /** Rough English stem, only tried after the word as typed found nothing. */
+const STEM_RULES: Array<[RegExp, string]> = [
+  [/ies$/, "y"], [/ers$/, ""], [/ings?$/, ""], [/er$/, ""], [/ed$/, ""], [/es$/, ""], [/s$/, ""],
+];
+
 function stemOf(token: string): string {
-  const rules: Array<[RegExp, string]> = [
-    [/ies$/, "y"], [/ers$/, ""], [/ings?$/, ""], [/er$/, ""], [/ed$/, ""], [/es$/, ""], [/s$/, ""],
-  ];
-  for (const [suffix, replacement] of rules) {
+  for (const [suffix, replacement] of STEM_RULES) {
     if (suffix.test(token)) {
       const stem = token.replace(suffix, replacement);
       if (stem.length >= 3) return stem;
@@ -316,13 +328,28 @@ export const NAV_FIND_WORDS: Record<string, string> = {
 /** Commas in every script a translation came back in, plus semicolons. */
 const WORD_LIST_SEPARATOR = /[,،、，;；؛]/;
 
-function translatedFindWords(labelKey: string, t: TranslateFn): string[] {
-  const id = NAV_FIND_WORDS[labelKey];
-  if (!id) return [];
-  const key = `nav.findWords.${id}`;
-  const line = t(key, "");
+function findWordsIn(line: string, key: string): string[] {
   if (!line || line === key || !WORD_LIST_SEPARATOR.test(line)) return [];
   return line.split(WORD_LIST_SEPARATOR).map(foldOnce).filter(Boolean);
+}
+
+// A row's search words only change with the language, so the list built for
+// the last translated line is kept instead of being rebuilt per keystroke.
+const keywordCache = new Map<string, { line: string; keywords: string[] }>();
+
+/** English keywords plus the translated find words, folded. Read-only. */
+function keywordsFor(labelKey: string, t: TranslateFn): string[] {
+  const id = NAV_FIND_WORDS[labelKey];
+  const key = id ? `nav.findWords.${id}` : "";
+  const line = id ? t(key, "") : "";
+  const hit = keywordCache.get(labelKey);
+  if (hit && hit.line === line) return hit.keywords;
+  const keywords = (NAV_KEYWORDS[labelKey] ?? []).map(foldOnce);
+  for (const word of id ? findWordsIn(line, key) : []) {
+    if (!keywords.includes(word)) keywords.push(word);
+  }
+  keywordCache.set(labelKey, { line, keywords });
+  return keywords;
 }
 
 /** How well a row answers `tokens`; Infinity when it does not. */
@@ -331,10 +358,7 @@ export function scoreNavItem(labelKey: string, tokens: string[], t: TranslateFn)
   const translated = foldOnce(t(labelKey, englishName));
   const english = foldOnce(englishName);
   const labels = translated === english ? [english] : [translated, english];
-  const keywords = (NAV_KEYWORDS[labelKey] ?? []).map(foldOnce);
-  for (const word of translatedFindWords(labelKey, t)) {
-    if (!keywords.includes(word)) keywords.push(word);
-  }
+  const keywords = keywordsFor(labelKey, t);
   let worst = 0;
   for (const token of tokens) {
     let tier = scoreToken(labels, keywords, token);

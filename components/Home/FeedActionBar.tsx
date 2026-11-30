@@ -25,6 +25,7 @@ import { TipGemIcon } from "./TipGemIcon";
 import { DistributeIcon } from "../ui/DistributeIcon";
 import { getActiveTheme } from "../../theme/colors";
 import { useMetaGrey } from "../../theme/metaGrey";
+import { useAppTheme } from "../../context/ThemeContext";
 import { getThemeSkin, MONO_TEXT } from "../../theme/skins";
 import { useViewerTippedPost } from "../../hooks/useViewerTippedPost";
 import { useCellState } from "../../hooks/useCellState";
@@ -106,7 +107,7 @@ const BUTTON_ROW = {
   marginVertical: -GLYPH_ROOM,
 } as const;
 
-const AnimatedActionButton: React.FC<{
+interface AnimatedActionButtonProps {
   onPress: () => void;
   onPressIn?: () => void;
   onLongPress?: () => void;
@@ -132,7 +133,15 @@ const AnimatedActionButton: React.FC<{
   /** The icon is your own 👍 / 👎: it nods once every 5 seconds. */
   nod?: "up" | "down";
   accessibilityLabel?: string;
-}> = ({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel }) => {
+}
+
+// Memoised: the bar re-renders each time its card scrolls on or off screen
+// (isVisible), and only the like button reads that. Every other prop the bar
+// hands a button is a primitive or a stable callback / memoised node.
+const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel }: AnimatedActionButtonProps) {
+  // The skin and the theme colour passes are read while rendering, so a
+  // memoised button has to hear a theme switch itself.
+  useAppTheme();
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => () => scale.stopAnimation(), [scale]);
   // Seven buttons per retained card only animate when tapped. Native-driver
@@ -230,7 +239,7 @@ const AnimatedActionButton: React.FC<{
       )}
     </AnimatedPressable>
   );
-};
+});
 
 const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   liked,
@@ -289,6 +298,48 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
     onReact?.(reaction);
   }, [onReact, setTrayOpen]);
 
+  // Stable handlers and icon nodes: the picker and the buttons are memoised,
+  // and an inline one would re-render all of them with every bar render.
+  // The nodes are rebuilt on a theme switch, since the theme's colour and
+  // shape passes run when an element is created.
+  const themeValue = useAppTheme();
+  const closeTray = useCallback(() => setTrayOpen(false), [setTrayOpen]);
+  const openTray = useCallback(() => setTrayOpen(true), [setTrayOpen]);
+  const handleShowInfo = useMemo(
+    () =>
+      onShowReactionInfo
+        ? () => {
+            setTrayOpen(false);
+            onShowReactionInfo();
+          }
+        : undefined,
+    [onShowReactionInfo, setTrayOpen],
+  );
+  const handleLikePress = useCallback(() => {
+    if (trayOpen) { setTrayOpen(false); return; }
+    // A first plain like is when the viewer has found the button but
+    // not the tray behind it — point them at it, once.
+    if (!liked && !disliked && reactionsEnabled) void maybeShowReactionTip(viewerAddress);
+    onLike();
+  }, [trayOpen, setTrayOpen, liked, disliked, reactionsEnabled, viewerAddress, onLike]);
+  const tipIconLit = viewerTipped || tipBurst > 0;
+  const tipIconNode = useMemo(
+    () => (tipIconLit ? <TipGemIcon tipped quiet burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={grey} /> : undefined),
+    [tipIconLit, tipBurst, grey, themeValue],
+  );
+  const shareIconNode = useMemo(
+    () => (shareIconStyle === "distribute" ? <DistributeIcon size={FEED_ICON_SIZE.share} color={reposted ? ICON_ACTIVE : grey} strokeWidth={reposted ? 2.6 : 2} /> : undefined),
+    [shareIconStyle, reposted, grey, themeValue],
+  );
+  const bookmarkIconNode = useMemo(
+    () => (
+      <View style={FEED_BOOKMARK_STYLE}>
+        <Icon name="Bookmark" size={FEED_ICON_SIZE.bookmark} color={saved ? "#D4D4D8" : grey} fill={saved ? "#D4D4D8" : undefined} />
+      </View>
+    ),
+    [saved, grey, themeValue],
+  );
+
   /**
    * The one glyph the thumb wears — the viewer's own reaction (a 👎 too, since
    * this is the only thumb left to show it), else the post's most-used
@@ -317,7 +368,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
           accessibilityLabel={t("comments.tip")}
           iconName="Gem"
           iconSize={FEED_ICON_SIZE.tip}
-          iconNode={viewerTipped || tipBurst > 0 ? <TipGemIcon tipped quiet burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={grey} /> : undefined}
+          iconNode={tipIconNode}
           inactiveColor={grey}
           countColor={grey}
           count={tipCount}
@@ -329,7 +380,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
         onPress={onShare}
         accessibilityLabel={t("feedCard.shareAndRepost")}
         iconName="Share2"
-        iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={FEED_ICON_SIZE.share} color={reposted ? ICON_ACTIVE : grey} strokeWidth={reposted ? 2.6 : 2} /> : undefined}
+        iconNode={shareIconNode}
         active={reposted}
         activeColor={ICON_ACTIVE}
         activeStrokeWidth={2.6}
@@ -360,26 +411,13 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
           current={myReaction}
           counts={reactionCounts}
           onSelect={handleSelect}
-          onClose={() => setTrayOpen(false)}
+          onClose={closeTray}
           align={leftHanded ? "left" : "right"}
-          onShowInfo={
-            onShowReactionInfo
-              ? () => {
-                  setTrayOpen(false);
-                  onShowReactionInfo();
-                }
-              : undefined
-          }
+          onShowInfo={handleShowInfo}
         />
         <AnimatedActionButton
-          onPress={() => {
-            if (trayOpen) { setTrayOpen(false); return; }
-            // A first plain like is when the viewer has found the button but
-            // not the tray behind it — point them at it, once.
-            if (!liked && !disliked && reactionsEnabled) void maybeShowReactionTip(viewerAddress);
-            onLike();
-          }}
-          onLongPress={reactionsEnabled ? () => setTrayOpen(true) : undefined}
+          onPress={handleLikePress}
+          onLongPress={reactionsEnabled ? openTray : undefined}
           iconName={thumbDown ? "ThumbsDown" : "ThumbsUp"}
           iconSize={FEED_ICON_SIZE.like}
           glyph={thumbGlyph}
@@ -404,11 +442,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
         accessibilityLabel={t("feedCard.saveToLibrary")}
         iconName="Bookmark"
           iconSize={FEED_ICON_SIZE.bookmark}
-        iconNode={
-          <View style={FEED_BOOKMARK_STYLE}>
-            <Icon name="Bookmark" size={FEED_ICON_SIZE.bookmark} color={saved ? "#D4D4D8" : grey} fill={saved ? "#D4D4D8" : undefined} />
-          </View>
-        }
+        iconNode={bookmarkIconNode}
         active={saved}
         activeColor="#D4D4D8"
         activeFill="#D4D4D8"

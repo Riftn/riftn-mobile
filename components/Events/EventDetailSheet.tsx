@@ -50,6 +50,14 @@ interface Props {
   onClose: () => void;
 }
 
+// These controls draw at 16 to 32pt; the slop brings them near a full
+// finger without overlapping the control beside them.
+const ICON_BTN_SLOP = { top: 6, bottom: 6, left: 5, right: 5 } as const;
+const SMALL_ICON_SLOP = { top: 6, bottom: 6, left: 4, right: 4 } as const;
+const GUESTS_SLOP = { top: 10, bottom: 10, left: 8, right: 8 } as const;
+const FOOTER_BTN_SLOP = { top: 7, bottom: 7 } as const;
+const COPY_LINK_SLOP = { top: 8, bottom: 12, left: 12, right: 12 } as const;
+
 function short(addr: string) {
   return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
 }
@@ -129,6 +137,23 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     onError: (e) => toastError(e),
   });
 
+  // Date formatting with options is slow on Hermes, and this sheet renders
+  // again on every RSVP tap; the labels only change with the event itself.
+  const startsAt = event?.starts_at;
+  const endsAt = event?.ends_at;
+  const lang = appLocale();
+  const { month, day, when } = useMemo(() => {
+    if (!startsAt) return { month: "", day: "", when: "" };
+    const start = new Date(startsAt);
+    return {
+      month: start.toLocaleDateString(lang, { month: "short" }).toUpperCase(),
+      day: start.toLocaleDateString(lang, { day: "numeric" }),
+      when:
+        `${start.toLocaleDateString(lang, { weekday: "long", month: "long", day: "numeric" })} · ${start.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" })}` +
+        (endsAt ? ` – ${new Date(endsAt).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" })}` : ""),
+    };
+  }, [startsAt, endsAt, lang]);
+
   if (!event) return null;
 
   const isCreator = !!me && event.creator_wallet_address.toLowerCase() === me;
@@ -173,13 +198,6 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     else rsvpMutation.mutate("pending", { onSuccess: () => toastSuccess(t("events.requestSent")) });
   };
 
-  const start = new Date(event.starts_at);
-  const lang = appLocale();
-  const month = start.toLocaleDateString(lang, { month: "short" }).toUpperCase();
-  const day = start.toLocaleDateString(lang, { day: "numeric" });
-  const when =
-    `${start.toLocaleDateString(lang, { weekday: "long", month: "long", day: "numeric" })} · ${start.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" })}` +
-    (event.ends_at ? ` – ${new Date(event.ends_at).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" })}` : "");
   const link = ShareLinks.event(event.event_number);
   const creatorName = event.creator_username || short(event.creator_wallet_address);
 
@@ -232,10 +250,10 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                   </View>
                 )}
               </View>
-              <Pressable onPress={share} style={styles.iconBtn} accessibilityLabel={t("copy.29887a5ff984", { defaultValue: "Share" })}>
+              <Pressable onPress={share} style={styles.iconBtn} hitSlop={ICON_BTN_SLOP} accessibilityLabel={t("copy.29887a5ff984", { defaultValue: "Share" })}>
                 <Icon name="Share2" size={16} color="#D4D4D8" />
               </Pressable>
-              <Pressable onPress={onClose} style={styles.iconBtn} accessibilityLabel={t("events.cancel")}>
+              <Pressable onPress={onClose} style={styles.iconBtn} hitSlop={ICON_BTN_SLOP} accessibilityLabel={t("events.cancel")}>
                 <Icon name="X" size={16} color="#D4D4D8" />
               </Pressable>
             </View>
@@ -323,6 +341,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                     </Pressable>
                     <Pressable
                       style={[styles.smallIcon, { backgroundColor: "rgba(34,197,94,0.12)" }]}
+                      hitSlop={SMALL_ICON_SLOP}
                       onPress={() => manageMutation.mutate({ id: r.id, status: "approved" })}
                       accessibilityLabel={t("copy.81cc1e80317c", { defaultValue: " Approved" }).trim()}
                     >
@@ -330,6 +349,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                     </Pressable>
                     <Pressable
                       style={[styles.smallIcon, { backgroundColor: "rgba(239,68,68,0.12)" }]}
+                      hitSlop={SMALL_ICON_SLOP}
                       onPress={() => manageMutation.mutate({ id: r.id, status: "denied" })}
                       accessibilityLabel={t("copy.68cc8e3eaed5", { defaultValue: " Denied" }).trim()}
                     >
@@ -375,7 +395,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 <Text style={styles.section}>{t("events.guests")}</Text>
                 <View style={[styles.rowGap, { gap: 16 }]}>
                   {(["going", "interested"] as const).map((k) => (
-                    <Pressable key={k} style={styles.rowGap} onPress={() => setGuestsType(guestsType === k ? null : k)}>
+                    <Pressable key={k} style={styles.rowGap} hitSlop={GUESTS_SLOP} onPress={() => setGuestsType(guestsType === k ? null : k)}>
                       <Icon name={k === "going" ? "Users" : "Flame"} size={13} color={guestsType === k ? "#fff" : "#A1A1AA"} />
                       <Text style={[styles.meta, guestsType === k && { color: "#fff" }]}>
                         {k === "going"
@@ -444,12 +464,12 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
               {canModerate && (
                 <>
                   {isCreator && (
-                    <Pressable style={styles.footerBtn} onPress={() => setEditing(true)}>
+                    <Pressable style={styles.footerBtn} hitSlop={FOOTER_BTN_SLOP} onPress={() => setEditing(true)}>
                       <Icon name="Pencil" size={14} color="#A1A1AA" />
                       <Text style={styles.meta}>{t("events.edit")}</Text>
                     </Pressable>
                   )}
-                  <Pressable style={styles.footerBtn} disabled={deleteMutation.isPending} onPress={confirmDelete}>
+                  <Pressable style={styles.footerBtn} hitSlop={FOOTER_BTN_SLOP} disabled={deleteMutation.isPending} onPress={confirmDelete}>
                     {deleteMutation.isPending ? (
                       <ActivityIndicator size="small" color="#F87171" />
                     ) : (
@@ -466,6 +486,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
                 toastSuccess(t("copy.d12860c21e78", { defaultValue: "Link copied" }));
               }}
               style={[styles.rowGap, { alignSelf: "center" }]}
+              hitSlop={COPY_LINK_SLOP}
             >
               <Icon name="Link" size={12} color="#71717A" />
               <Text style={styles.faint}>{t("copy.dbf362d4f210", { defaultValue: "Copy link" })}</Text>

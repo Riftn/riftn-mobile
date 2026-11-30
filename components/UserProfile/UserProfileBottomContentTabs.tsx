@@ -5,6 +5,7 @@ import { useUser } from "../../context/AuthContext";
 import type { SharedValue } from 'react-native-reanimated';
 import { translateCopy as _translateCopy } from '../../i18n/copy';
 import React, {
+  memo,
   useCallback,
   useEffect,
   useMemo,
@@ -18,6 +19,7 @@ import {
   View,
   FlatList,
   TouchableOpacity,
+  useWindowDimensions,
   type NativeSyntheticEvent,
   type NativeScrollEvent,
   type LayoutChangeEvent,
@@ -122,6 +124,7 @@ const CONTENT_PX = 12;
 /** Stable contentContainerStyle (same identity across renders to avoid FlatList churn). */
 const LIST_CONTENT_STYLE = { paddingBottom: 80 } as const;
 const LIST_CONTENT_STYLE_COLLAPSED = { paddingBottom: 24 } as const;
+const PLAN_ROW_STYLE = { paddingHorizontal: CONTENT_PX, marginBottom: 8 } as const;
 
 /** Visited tabs kept mounted (hidden) per profile, the active one included. */
 const MAX_KEPT_TABS = 4;
@@ -157,6 +160,12 @@ const BASE_TAB_ITEMS: ProfileTabItem<ContentTab>[] = [
   { key: "playlists", get label() { return _translateCopy("copy.dcd0a4d2c65a", { defaultValue: "Playlists" }); }, icon: "ListVideo" },
   { key: "articles", get label() { return _translateCopy("profile.tabArticles", { defaultValue: "Articles" }); }, icon: "Blog" },
 ];
+
+/** Subs tab rows. Module-level so the list is not handed new functions on every render. */
+const planKey = (item: SubscriptionPlan) => String(item._id || item.id || Math.random());
+const renderPlan = ({ item }: { item: SubscriptionPlan }) => (
+  <View style={PLAN_ROW_STYLE}><PlanCard plan={item} /></View>
+);
 
 const UserProfileBottomContentTabsInner: React.FC<
   UserProfileBottomContentTabsProps
@@ -543,7 +552,10 @@ const UserProfileBottomContentTabsInner: React.FC<
     },
     [activeTab, isFullScreen, tabOffsets, headerHeightShared, activeTabShared],
   );
-  const paneMinHeight = isFullScreen && headerH > 0 ? headerH + PROFILE_TABS_TOP_GAP + Dimensions.get("window").height : 0;
+  // Read through the hook: this component is memoised, so it has to hear of a
+  // window size change itself instead of through its parent's render.
+  const { height: windowHeight } = useWindowDimensions();
+  const paneMinHeight = isFullScreen && headerH > 0 ? headerH + PROFILE_TABS_TOP_GAP + windowHeight : 0;
   const paneScroll = useProfilePaneScrolls((key) => tabOffsets.value[key] ?? 0, restores, paneMinHeight);
 
   // Clean underline tab bar — horizontally scrollable so all content tabs fit.
@@ -795,8 +807,8 @@ const UserProfileBottomContentTabsInner: React.FC<
                 ref={listRefFor(tab)}
                 ListHeaderComponent={isFullScreen ? fullScreenListHeader : undefined}
                 data={plans}
-                keyExtractor={(item: SubscriptionPlan) => String(item._id || item.id || Math.random())}
-                renderItem={({ item }: { item: SubscriptionPlan }) => <View style={{ paddingHorizontal: CONTENT_PX, marginBottom: 8 }}><PlanCard plan={item} /></View>}
+                keyExtractor={planKey}
+                renderItem={renderPlan}
                 scrollEnabled={scrollEnabled}
                 onScroll={scrollHandler}
                 scrollEventThrottle={16}
@@ -918,8 +930,14 @@ const UserProfileBottomContentTabsInner: React.FC<
   );
 };
 
-/** Content tabs share the reader's account layout. */
-const UserProfileBottomContentTabs: React.FC<UserProfileBottomContentTabsProps> = (props) => {
+/**
+ * Content tabs share the reader's account layout.
+ *
+ * Memoised: the page above re-renders for its own menus and sheets (the ⋮
+ * menu, tip, report, block), and without this each of those taps first redrew
+ * every kept tab's list and header.
+ */
+const UserProfileBottomContentTabs: React.FC<UserProfileBottomContentTabsProps> = memo((props) => {
   const me = useUser();
   const mine = (me?.walletAddress || me?.address || "").toLowerCase();
   const isOwn = !!mine && !!props.address && props.address.toLowerCase() === mine;
@@ -932,6 +950,7 @@ const UserProfileBottomContentTabs: React.FC<UserProfileBottomContentTabsProps> 
       <UserProfileBottomContentTabsInner {...props} />
     </ProfileViewModeContext.Provider>
   );
-};
+});
+UserProfileBottomContentTabs.displayName = "UserProfileBottomContentTabs";
 
 export default UserProfileBottomContentTabs;

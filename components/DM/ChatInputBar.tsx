@@ -42,7 +42,7 @@ import { runWithPermissions } from "../../libs/permissions.util";
 import { clipboardHasImage, clipboardImageFile } from "../../libs/clipboard-image";
 import { cleanVideoOptions, type DmVideoOptions } from "../../libs/dm-video-options";
 import { withReplay, type DmDestructChoice } from "../../libs/dm-destruct";
-import DmVideoStudio from "./DmVideoStudio";
+import DmVideoStudio, { type StudioStripItem } from "./DmVideoStudio";
 import LockPriceRow from "./LockPriceRow";
 
 
@@ -190,6 +190,9 @@ const INPUT_TEXT = {
   includeFontPadding: false,
   textAlignVertical: "top",
 } as const;
+/* One shared "nothing chosen yet", so a pick with no edits hands the edit
+ * screen the same object on every render. Never written to. */
+const NO_VIDEO_OPTIONS: DmVideoOptions = {};
 
 const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   onSendText,
@@ -812,7 +815,8 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   // Everything the composer had as its own button, now behind the +. Each
   // tile runs exactly what its old button ran; one a chat doesn't allow
   // (tips, polls, schedule while editing) is left out.
-  const trayOptions: (ChatAttachOption & { onLongPress?: () => void })[] = [
+  // Built only while the drawer is open: closed, this ran on every key typed.
+  const trayOptions: (ChatAttachOption & { onLongPress?: () => void })[] = !trayOpen ? [] : [
     { key: "gallery", icon: "Image", label: t("dm.attachPhotoOrVideo", { defaultValue: "Photo or video" }), onPress: () => { void handlePickGallery(); } },
     { key: "any", icon: "Paperclip", label: t("dm.attachFileOrAudio", { defaultValue: "File or audio" }), onPress: () => { void handlePickAnyFile(); } },
     { key: "gif", icon: "Smile", label: t("dm.trayGif", { defaultValue: "GIF & emoji" }), onPress: () => setGifPickerVisible(true) },
@@ -835,6 +839,30 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
     { key: "translate", icon: "Languages", label: t("common.translate"), onPress: () => { void translator.translate(); }, onLongPress: translator.openPicker, disabled: !text.trim() || translator.busy },
     { key: "enhance", icon: "Sparkles", label: t("dm.trayFix", { defaultValue: "Fix with AI" }), onPress: () => { void handleEnhance(); }, disabled: !text.trim() },
   ];
+
+  // The edit screen stays mounted (closed) while its picks sit above the box.
+  // It is memoised, so what it is handed stays the same between keys and a
+  // caption can be typed without redrawing it each time.
+  const studioStrip = useMemo<StudioStripItem[]>(
+    () => studio.map((m, i) => ({ key: `${i}:${m.uri}`, uri: m.thumbnailUri || m.uri, kind: m.type === "video" ? "video" : "image", locked: m.lockPrice != null })),
+    [studio],
+  );
+  const confirmStudio = useCallback(() => { setStudioOpen(false); setTimeout(() => inputRef.current?.focus(), 350); }, []);
+  const addMoreToStudio = useCallback(() => { void handlePickGallery(); }, [handlePickGallery]);
+  const setStudioOptions = useCallback((o: DmVideoOptions) => patchStudio({ options: o }), [patchStudio]);
+  const setStudioDestruct = useCallback((c: DmDestructChoice | null) => patchStudio({ destruct: c }), [patchStudio]);
+  const setStudioDestructReplay = useCallback((on: boolean) => patchStudio({ destructReplay: on }), [patchStudio]);
+  const setStudioCover = useCallback((uri: string) => patchStudio({ thumbnailUri: uri }), [patchStudio]);
+  const setStudioLockPrice = useCallback((price: number | null) => patchStudio({ lockPrice: price }), [patchStudio]);
+  const editStudioPhoto = useCallback(() => {
+    setStudioOpen(false);
+    setTimeout(() => setPhotoEditing(true), 300);
+  }, []);
+  // Formatted once per balance, not on every key typed in a paid chat.
+  const balanceLabel = useMemo(
+    () => (showCostOnSend && dhbBalance != null ? Number(dhbBalance).toLocaleString() : ""),
+    [showCostOnSend, dhbBalance],
+  );
 
   if (disabled) {
     return (
@@ -940,8 +968,8 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
               {tipBelowFee
                 ? t("dm.tipBelowFee", { amount: effectiveFee })
                 : insufficientBalance
-                ? t("dm.insufficientTokenBalance", { amount: Number(dhbBalance).toLocaleString() })
-                : t("dm.tokenBalance", { amount: Number(dhbBalance!).toLocaleString() })}
+                ? t("dm.insufficientTokenBalance", { amount: balanceLabel })
+                : t("dm.tokenBalance", { amount: balanceLabel })}
             </Text>
           </Animated.View>
         )}
@@ -953,31 +981,28 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
             <DmVideoStudio
               visible={studioOpen}
               onClose={cancelStudio}
-              onConfirm={() => { setStudioOpen(false); setTimeout(() => inputRef.current?.focus(), 350); }}
+              onConfirm={confirmStudio}
               uri={cur.uri}
               kind={cur.type === "video" ? "video" : "image"}
-              strip={studio.map((m, i) => ({ key: `${i}:${m.uri}`, uri: m.thumbnailUri || m.uri, kind: m.type === "video" ? "video" : "image", locked: m.lockPrice != null }))}
+              strip={studioStrip}
               active={studioActive}
               onSelect={setStudioActive}
-              onAddMore={() => { void handlePickGallery(); }}
+              onAddMore={addMoreToStudio}
               onRemove={removeStudioItem}
               duration={cur.duration}
               width={cur.width}
               height={cur.height}
               size={cur.size}
-              options={cur.options ?? {}}
-              onOptionsChange={(o: DmVideoOptions) => patchStudio({ options: o })}
+              options={cur.options ?? NO_VIDEO_OPTIONS}
+              onOptionsChange={setStudioOptions}
               destruct={cur.destruct ?? null}
-              onDestructChange={(c: DmDestructChoice | null) => patchStudio({ destruct: c })}
+              onDestructChange={setStudioDestruct}
               destructReplay={!!cur.destructReplay}
-              onDestructReplayChange={(on: boolean) => patchStudio({ destructReplay: on })}
-              onCoverFrame={(uri) => patchStudio({ thumbnailUri: uri })}
+              onDestructReplayChange={setStudioDestructReplay}
+              onCoverFrame={setStudioCover}
               lockPrice={allowLock ? cur.lockPrice ?? null : null}
-              onLockPriceChange={allowLock ? (price) => patchStudio({ lockPrice: price }) : undefined}
-              onEditPhoto={PhotoStudio && cur.type === "image" && !/gif/i.test(cur.mimeType || "") ? () => {
-                setStudioOpen(false);
-                setTimeout(() => setPhotoEditing(true), 300);
-              } : undefined}
+              onLockPriceChange={allowLock ? setStudioLockPrice : undefined}
+              onEditPhoto={PhotoStudio && cur.type === "image" && !/gif/i.test(cur.mimeType || "") ? editStudioPhoto : undefined}
             />
           );
         })()}

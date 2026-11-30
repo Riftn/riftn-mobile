@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { getSplurgeHistory, saveSplurgeEntry, type SplurgeEntry, type SplurgeHistory } from '../services/games.service';
 
@@ -29,7 +29,13 @@ export function useSplurge(address: string | null, currency: string, newId: () =
     getNextPageParam: page => page.nextCursor,
     retry: false,
   });
-  const entries = address ? history.data?.pages.flatMap(page => page.entries) ?? [] : guestEntries;
+  // The screen re-renders on every keystroke: hand back the same array until
+  // the history itself changes.
+  const pages = history.data?.pages;
+  const entries = useMemo(
+    () => (address ? pages?.flatMap(page => page.entries) ?? [] : guestEntries),
+    [address, pages, guestEntries],
+  );
   const canSubmit = item.trim().length > 0 && !saving && (!address || !!history.data);
 
   async function submit() {

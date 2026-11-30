@@ -93,4 +93,12 @@ const StageCaptions: React.FC<{ spaceId: string; speakerWallets: string[] }> = (
   );
 };
 
-export default StageCaptions;
+// The room re-renders on every reaction and voice level and hands over a new
+// wallet array each time; only a change in who is on stage matters here.
+export default React.memo(
+  StageCaptions,
+  (a, b) =>
+    a.spaceId === b.spaceId &&
+    a.speakerWallets.length === b.speakerWallets.length &&
+    a.speakerWallets.every((wallet, i) => wallet === b.speakerWallets[i]),
+);

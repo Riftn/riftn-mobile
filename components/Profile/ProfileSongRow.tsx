@@ -88,8 +88,12 @@ function Bars({ color }: { color: string }) {
       Animated.timing(v, { toValue: 1, duration: 380 + i * 90, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
       Animated.timing(v, { toValue: 0.25, duration: 380 + i * 90, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
     ])));
-    loops.forEach((l, i) => setTimeout(() => l.start(), i * 110));
-    return () => loops.forEach((l) => l.stop());
+    const timers = loops.map((l, i) => setTimeout(() => l.start(), i * 110));
+    return () => {
+      // A start still waiting would begin an endless loop after the stop.
+      timers.forEach(clearTimeout);
+      loops.forEach((l) => l.stop());
+    };
   }, [vals]);
   return (
     <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 2, height: 14 }}>

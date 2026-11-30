@@ -792,7 +792,10 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   // Failed = upload failed on a paid message (tx reverted, e.g. STF error)
   const isFailed = isPaidMsg && message.uploadStatus === "failed";
 
-  const StatusRow = useCallback(() => (
+  // Called as a plain function where it is drawn, not mounted as a component:
+  // a new message object made this a new component type, so the time and tick
+  // were torn down and rebuilt (not updated) whenever a line was read or landed.
+  const renderStatusRow = useCallback(() => (
     <View
       className={`flex-row items-center gap-1 mt-0.5 ${
         isMine ? "justify-end" : "justify-start"
@@ -1517,7 +1520,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
               isMarker || (ownPrivatePhoto && message.destruct?.openedAt) ? null
                 : groupLast || isOpenTimerTile || isPaidMsg || isUploadFailed || (message as OptimisticMessage)._optimistic ? (
                 <View className="px-3 pb-1.5">
-                  <StatusRow />
+                  {renderStatusRow()}
                 </View>
               ) : (
                 <View className="pb-2" />

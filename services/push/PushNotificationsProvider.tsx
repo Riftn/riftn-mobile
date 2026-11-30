@@ -17,6 +17,7 @@ import {
   getNotificationPermissionStatus,
 } from './push.service';
 import NotificationPermissionPrompt from '../../components/NotificationPermissionPrompt';
+import WhenOpened from '../../components/ui/WhenOpened';
 import { createLogger } from '../../libs/logger';
 import { openInApp } from '../../libs/links.utils';
 import { NotificationType, NotificationCategory } from '../enums/notification.enums';
@@ -1147,11 +1148,17 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
   return (
     <>
       {children}
-      <NotificationPermissionPrompt
-        visible={softAskVisible}
-        onAllow={handleSoftAskAllow}
-        onDecline={handleSoftAskDecline}
-      />
+      {/* Shown at most once every thirty days, yet this provider renders on
+          every user change: keep the closed modal out of the tree until then. */}
+      <WhenOpened open={softAskVisible}>
+        {() => (
+          <NotificationPermissionPrompt
+            visible={softAskVisible}
+            onAllow={handleSoftAskAllow}
+            onDecline={handleSoftAskDecline}
+          />
+        )}
+      </WhenOpened>
     </>
   );
 };

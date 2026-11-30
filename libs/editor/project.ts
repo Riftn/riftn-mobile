@@ -317,10 +317,21 @@ export function arrangeClip(p: ProjectSnapshot, id: string, dir: Arrange): Proje
   return { ...p, tracks };
 }
 
+/**
+ * Stack position of a track id (-1 when unknown), looked up from a table built
+ * once: every still layer has its own track, so scanning the track list inside
+ * a sort comparator grows with the square of the layer count.
+ */
+function trackOrder(p: ProjectSnapshot): (trackId: string) => number {
+  const order = new Map<string, number>();
+  p.tracks.forEach((tr, i) => { if (!order.has(tr.id)) order.set(tr.id, i); });
+  return (trackId) => order.get(trackId) ?? -1;
+}
+
 /** Visual clips on screen at time `t`, bottom layer first. */
 export function visibleLayers(p: ProjectSnapshot, t: number): Clip[] {
   const hidden = new Set(p.tracks.filter((tr) => tr.hidden).map((tr) => tr.id));
-  const z = (trackId: string) => p.tracks.findIndex((tr) => tr.id === trackId);
+  const z = trackOrder(p);
   return p.clips
     .filter((c) => c.kind !== "audio" && !c.hidden && !hidden.has(c.trackId) && t >= c.start && t <= c.start + c.duration)
     .sort((a, b) => z(a.trackId) - z(b.trackId));
@@ -351,6 +362,6 @@ export function parseProject(raw: string): ProjectSnapshot | null {
  * panel is how you get a hidden or locked layer back).
  */
 export function layerList(p: ProjectSnapshot): Clip[] {
-  const z = (trackId: string) => p.tracks.findIndex((tr) => tr.id === trackId);
+  const z = trackOrder(p);
   return p.clips.filter((c) => c.kind !== "audio").sort((a, b) => z(b.trackId) - z(a.trackId));
 }

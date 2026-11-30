@@ -98,16 +98,25 @@ function injectedFor(family: string) {
 
 type TextStyleish = { fontFamily?: string; fontWeight?: string | number };
 
-function fontStyleFor(style: unknown, className: unknown) {
-  let flat: TextStyleish;
+const NO_STYLE: TextStyleish & ClipStyleish = {};
+
+/**
+ * A node's style as one flat object, or null when it cannot be read. Worked
+ * out once per element and handed to both checks below: this runs for every
+ * Text on every render, and each flatten walks the whole style.
+ */
+function flatStyleOf(style: unknown): (TextStyleish & ClipStyleish) | null {
+  // Cheap path: no style at all is the common case for className'd nodes.
+  if (style == null) return NO_STYLE;
   try {
-    // Cheap path: no style at all is the common case for className'd nodes.
-    flat = style == null ? {} : ((StyleSheet.flatten(style as never) || {}) as TextStyleish);
+    return (StyleSheet.flatten(style as never) || NO_STYLE) as TextStyleish & ClipStyleish;
   } catch {
     // Animated/shared-value styles that flatten cannot read — leave them be.
     return null;
   }
+}
 
+function fontStyleFor(flat: TextStyleish, className: unknown) {
   // Respect any node that deliberately picks its own family (icon fonts,
   // monospace) — overriding those would break glyph rendering.
   if (flat.fontFamily) return null;
@@ -155,15 +164,9 @@ type ClipStyleish = {
  */
 const OWN_BOX_CLASS_RE = /(?:^|[\s:])(?:-?(?:p|py|pb|m|my|mb)-|h-|max-h-|bg-|border)/;
 
-function descenderRoomFor(style: unknown, className: unknown) {
-  if (Platform.OS === "web" || style == null) return null;
+function descenderRoomFor(flat: ClipStyleish, className: unknown) {
+  if (Platform.OS === "web") return null;
   if (typeof className === "string" && OWN_BOX_CLASS_RE.test(className)) return null;
-  let flat: ClipStyleish;
-  try {
-    flat = (StyleSheet.flatten(style as never) || {}) as ClipStyleish;
-  } catch {
-    return null;
-  }
   const { fontSize, lineHeight } = flat;
   if (typeof fontSize !== "number" || typeof lineHeight !== "number") return null;
   const room = Math.ceil(fontSize * MANROPE_INK_HEIGHT - lineHeight);
@@ -236,21 +239,27 @@ function wrap(jsx: any) {
     if (textTypes === null) textTypes = resolveTextTypes();
     if (inputTypes === null) inputTypes = resolveInputTypes();
     if (props && textTypes.has(type)) {
-      const injected = fontStyleFor(props.style, props.className);
-      // Appended, not prepended: it has to outrank whatever NativeWind derives
-      // from `className`, which is the only other thing setting a weight here.
-      if (injected) props = { ...props, style: [props.style, injected] };
-      if (injected && !inputTypes.has(type)) {
-        const room = descenderRoomFor(props.style, props.className);
-        if (room) props = { ...props, style: [props.style, room] };
-      }
+      const isInput = inputTypes.has(type);
+      const style = props.style;
+      const className = props.className;
+      const flat = flatStyleOf(style);
+      const injected = flat ? fontStyleFor(flat, className) : null;
+      // The injected family adds no size or box of its own, so the node's own
+      // flat style answers this as well.
+      const room = flat && injected && !isInput ? descenderRoomFor(flat, className) : null;
       // Cap how far the system font size can blow text up. Past ~1.4x the
       // fixed-height pills, badges and buttons clip their labels; below it the
       // setting still does its job. A node that sets its own cap keeps it.
-      if (props.maxFontSizeMultiplier == null) {
-        props = { ...props, maxFontSizeMultiplier: MAX_FONT_SCALE };
+      const needsCap = props.maxFontSizeMultiplier == null;
+      if (injected || needsCap) {
+        // One copy of the props carries every addition.
+        props = { ...props };
+        // Appended, not prepended: it has to outrank whatever NativeWind derives
+        // from `className`, which is the only other thing setting a weight here.
+        if (injected) props.style = room ? [[style, injected], room] : [style, injected];
+        if (needsCap) props.maxFontSizeMultiplier = MAX_FONT_SCALE;
       }
-      if (!inputTypes.has(type)) props = withPistolEmoji(props);
+      if (!isInput) props = withPistolEmoji(props);
     }
     return jsx(type, props, ...rest);
   };

@@ -7,6 +7,7 @@ import { blockQuickActions, cancelQuickActions, setQuickActionsEnabled, subscrib
 import { feedEvents } from '../../libs/eventBus';
 import { pageBugContext, type PageBugContext } from '../../libs/pageBugReport';
 import GlassModal from '../ui/GlassModal';
+import WhenOpened from '../ui/WhenOpened';
 import ReportBugModal from '../Settings/ReportBugModal';
 import { ProfilesSection } from '../Settings/ProfilesSection';
 
@@ -56,6 +57,11 @@ export default function QuickActionsHost({ children, getScreen }: { children: Re
         <TouchableOpacity accessibilityRole="button" disabled={busy} className="py-3" onPress={close}><Text className="text-theme-neutrals-400 text-center">{t('common.close')}</Text></TouchableOpacity>
       </View>
     </GlassModal>
-    <ReportBugModal visible={view === 'report'} onClose={close} context={context} />
+    {/* Built the first time it is opened: this host wraps the whole app, and
+        the report form (its draft, its upload hook, its sheet) was otherwise
+        set up at every launch for a sheet most sessions never open. */}
+    <WhenOpened open={view === 'report'}>
+      {() => <ReportBugModal visible={view === 'report'} onClose={close} context={context} />}
+    </WhenOpened>
   </View>;
 }

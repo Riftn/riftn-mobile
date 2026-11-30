@@ -22,6 +22,7 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useSheetClosed } from "../../hooks/useSheetClosed";
+import WhenOpened from "../ui/WhenOpened";
 import NotesSheet from "../DM/NotesSheet";
 
 type Kind = "moment" | "post" | "live" | "stage" | "status";
@@ -67,16 +68,21 @@ function useCreateFlows() {
   }, [pick]);
   const elements = (
     <>
-      <CreateSheet
-        visible={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onDismiss={finishPick}
-        onPick={(kind) => {
-          if (pendingPick.current) return;
-          pendingPick.current = kind;
-          setMenuOpen(false);
-        }}
-      />
+      {/* Home draws this tile first: the sheet is built on the first tap, not at launch. */}
+      <WhenOpened open={menuOpen}>
+        {() => (
+          <CreateSheet
+            visible={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            onDismiss={finishPick}
+            onPick={(kind) => {
+              if (pendingPick.current) return;
+              pendingPick.current = kind;
+              setMenuOpen(false);
+            }}
+          />
+        )}
+      </WhenOpened>
       {notesOpen ? (
         <NotesSheet
           visible={notesOpen}

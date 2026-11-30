@@ -157,11 +157,16 @@ async function scanPostChats(userId: string): Promise<ConversationEntry[]> {
     const prefix = `${POST_CHAT_PREFIX}${userId.toLowerCase()}_`;
     const matchingKeys = allKeys.filter((k) => k.startsWith(prefix));
     const entries: ConversationEntry[] = [];
+    // All the reads go out together; one after the other, each waited a full
+    // round trip to storage. A key that fails to read is skipped, as before.
+    const raws = await Promise.all(
+      matchingKeys.map((key) => AsyncStorage.getItem(key).catch(() => null)),
+    );
 
-    for (const key of matchingKeys) {
-      const postId = key.slice(prefix.length);
+    for (let i = 0; i < matchingKeys.length; i++) {
+      const postId = matchingKeys[i].slice(prefix.length);
       try {
-        const raw = await AsyncStorage.getItem(key);
+        const raw = raws[i];
         if (!raw) continue;
         const parsed = JSON.parse(raw);
         const messages: AIChatMessage[] = Array.isArray(parsed)
@@ -441,15 +446,30 @@ export function useAIConversation(userId: string, surface = 'assistant') {
     };
   }, []);
 
+  /** The thread that was open last time, until it has been put back on screen. */
+  const restoreId = useRef(conversationId);
+  const loadConversationRef = useRef<(entry: ConversationEntry) => Promise<void>>(async () => {});
+
   const refreshConversations = useCallback(async () => {
     if (!userId) return;
     setLoading(true);
     try {
-      const [index, postChats, remote] = await Promise.all([
-        readIndex(userId),
-        scanPostChats(userId),
-        signedIn ? fetchRemoteConversations(userId) : Promise.resolve([]),
-      ]);
+      const localRead = Promise.all([readIndex(userId), scanPostChats(userId)]);
+      const remoteRead = signedIn ? fetchRemoteConversations(userId) : Promise.resolve([]);
+      // A thread saved on this phone is put back as soon as the local list is
+      // read. It used to wait for the server's list as well, so on a slow
+      // connection the page opened empty and Send did nothing until that
+      // request came back. The list itself still appears once, complete.
+      void localRead.then(([localIndex, localPostChats]) => {
+        const id = restoreId.current;
+        if (!id || conversationIdRef.current !== id || !isMounted.current) return;
+        const entry = localIndex.find((item) => item.id === id)
+          ?? localPostChats.find((item) => item.id === id);
+        if (!entry) return;
+        restoreId.current = null;
+        void loadConversationRef.current(entry);
+      }, () => { /* a failed read is handled by the await below */ });
+      const [[index, postChats], remote] = await Promise.all([localRead, remoteRead]);
       // Local wins on a collision: it holds the media URIs and needs no network.
       const localRemoteIds = new Set(
         index.map((e) => e.remoteId).filter(Boolean) as string[],
@@ -565,7 +585,7 @@ export function useAIConversation(userId: string, surface = 'assistant') {
     [userId, signedIn, updateConversationId],
   );
 
-  const restoreId = useRef(conversationId);
+  loadConversationRef.current = loadConversation;
   useEffect(() => {
     const id = restoreId.current;
     if (!id || conversationIdRef.current !== id) return;

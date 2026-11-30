@@ -59,11 +59,17 @@ const API_HOSTS = [
  * what web's `buildAvatarSourceUrl` has always done. A `statics/` prefix comes
  * off on the way, same as for a stored path.
  */
+// Built once: these run for every avatar and cover a list row draws.
+const API_PROFILE_IMAGE_PATH = {
+  avatars: /^(?:statics\/)?avatars\/[^/]+$/i,
+  covers: /^(?:statics\/)?covers\/[^/]+$/i,
+};
+
 function apiHostedProfileImage(url: string, folder: 'avatars' | 'covers'): boolean {
   const match = /^https?:\/\/([^/?#]+)\/([^?#]*)/i.exec(url);
   if (!match) return false;
   if (!API_HOSTS.includes(match[1].toLowerCase())) return false;
-  return new RegExp(`^(?:statics/)?${folder}/[^/]+$`, 'i').test(match[2]);
+  return API_PROFILE_IMAGE_PATH[folder].test(match[2]);
 }
 
 /**
@@ -96,6 +102,13 @@ export function persistableAvatar(url: string | undefined | null): string | null
   return /^(blob:|data:|file:)/i.test(url) ? null : url;
 }
 
+/**
+ * The assistant's own avatar file. Compiled once: getAvatarUrl runs for every
+ * avatar in every list row on every render, and building this pattern there
+ * meant a fresh regex compile per avatar.
+ */
+const ASSISTANT_AVATAR_FILE = new RegExp(`^${ASSISTANT_ADDRESS}(?:-[a-f0-9]+)?\\.(?:jpe?g|png|webp)$`, "i");
+
 export function getAvatarUrl(
   url: string | undefined | null,
   /** Rendered size in CSS points. Pass 0 for the untouched original. */
@@ -104,7 +117,7 @@ export function getAvatarUrl(
   if (!url) return "default-avatar"; // handled by Image source resolver with local asset mapping
   if (isDeadPreview(url)) return "default-avatar";
   const avatarFile = url.split(/[?#]/)[0].split("/").pop() || "";
-  if (new RegExp(`^${ASSISTANT_ADDRESS}(?:-[a-f0-9]+)?\\.(?:jpe?g|png|webp)$`, "i").test(avatarFile)) {
+  if (ASSISTANT_AVATAR_FILE.test(avatarFile)) {
     return Image.resolveAssetSource(require("../assets/web-icons/ai-assistant-avatar.png")).uri;
   }
   // Already a URL: hand it to cdnImage as-is. cdnImage only rewrites our own
@@ -278,11 +291,14 @@ export function getImageUrl(
   if (!url) return "";
   // A picture still on the phone (the composer's preview) is drawn as it is.
   if (LOCAL_URI.test(url)) return url;
-  const fileName = url.split("/").pop();
-  const protocol = url.split(":")[0];
+  // Everything before the first colon, read without splitting the whole URL
+  // into arrays (this runs for every thumbnail a feed card draws).
+  const colon = url.indexOf(":");
+  const protocol = colon === -1 ? url : url.slice(0, colon);
   // Already absolute (external host, or an already-built CDN URL): cdnImage
   // decides for itself whether it owns that host.
   if (protocol === "http" || protocol === "https") return cdnImage(url, { width });
+  const fileName = url.split("/").pop();
   return cdnImage(`${baseUrlWithoutSlash}/images/${fileName}`, { width });
 }
 
@@ -659,6 +675,19 @@ const BADGE_OPTICS: Record<string, { left: number; top: number; right: number; b
   "Megalodon": { left: 11, top: 15, right: 117, bottom: 117 },
 };
 
+/**
+ * The tier an artwork belongs to, dark or light. Looked up from a table built
+ * once, in the same order the stills are listed above, instead of walking the
+ * list for every badge beside every name on every render.
+ */
+const BADGE_TIER_BY_SOURCE = new Map<number, string>();
+for (const name of Object.keys(BADGE_IMAGES)) {
+  for (const source of [BADGE_IMAGES[name], LIGHT_BADGE_IMAGES[name]]) {
+    if (!BADGE_TIER_BY_SOURCE.has(source)) BADGE_TIER_BY_SOURCE.set(source, name);
+  }
+}
+const badgeTierOf = (source: number): string | undefined => BADGE_TIER_BY_SOURCE.get(source);
+
 // Optical resting line of each still: the lowest row still carrying a quarter
 // of the artwork's widest opaque span (alpha > 128). Thin tips below it (claw
 // points, tails, the shield's lower corner) overshoot the baseline the way
@@ -691,7 +720,7 @@ export function getBadgeOpticalStyle(
   artworkBounds?: { left: number; top: number; right: number; bottom: number },
   artworkSit?: number,
 ) {
-  const tier = Object.keys(BADGE_IMAGES).find((name) => BADGE_IMAGES[name] === source || LIGHT_BADGE_IMAGES[name] === source);
+  const tier = badgeTierOf(source);
   const gold = source === RIFTN_GOLD_BADGE;
   const optics = gold ? { left: 1, top: 1, right: 127, bottom: 123 } : artworkBounds ?? (tier ? BADGE_OPTICS[tier] : undefined);
   const bounds = optics ?? { left: 0, top: 0, right: 128, bottom: 128 };
@@ -736,7 +765,7 @@ export function getBadgeOpticalStyle(
  * line meets that edge, instead of centring it on the line box.
  */
 export function getInlineBadgeOpticalStyle(source: number, size: number, drawsPoster = true) {
-  const tier = Object.keys(BADGE_IMAGES).find((name) => BADGE_IMAGES[name] === source || LIGHT_BADGE_IMAGES[name] === source);
+  const tier = badgeTierOf(source);
   // BadgeArtwork draws the hover poster; a plain image draws the original still.
   const art = !drawsPoster || tier === "Killer Whale" ? undefined : badgeHoverArt(tier);
   const bounds = source === RIFTN_GOLD_BADGE ? { left: 1, top: 1, right: 127, bottom: 123 } : art?.posterBounds ?? (tier ? BADGE_OPTICS[tier] : undefined) ?? { left: 0, top: 0, right: 128, bottom: 128 };
@@ -758,7 +787,7 @@ export function getBadgeHoverOpticalStyle(
   verticalOffset = 0,
   textLineHeight = size * 1.4,
 ) {
-  const tier = Object.keys(BADGE_IMAGES).find((name) => BADGE_IMAGES[name] === source || LIGHT_BADGE_IMAGES[name] === source);
+  const tier = badgeTierOf(source);
   const art = tier === "Killer Whale" ? undefined : badgeHoverArt(tier);
   return getBadgeOpticalStyle(source, size, verticalOffset, textLineHeight, art?.posterBounds, art?.posterSit);
 }

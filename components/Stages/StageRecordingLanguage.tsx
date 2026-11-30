@@ -1,16 +1,20 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Dropdown from '../ui/Dropdown';
 import { STAGE_RECORDING_LANGUAGES, setStageRecordingLanguage, useStageRecordingLanguage } from '../../libs/stage-recording-language';
 import { getStagePlaybackState, playStageRecording, resumeStageRecording, type StagePlayable } from '../../libs/stage-playback';
 
-export default function StageRecordingLanguage({ space }: { space: StagePlayable }) {
+function StageRecordingLanguage({ space }: { space: StagePlayable }) {
   const { t } = useTranslation();
   const selected = useStageRecordingLanguage(space.id);
+  const options = useMemo(
+    () => [{ value: 'original', label: t('dub.original') }, ...STAGE_RECORDING_LANGUAGES.map(([value, label]) => ({ value, label }))],
+    [t],
+  );
   return <View style={{ flex: 1, minWidth: 0 }}>
     <Dropdown value={selected.language} searchable compact placeholder={t('settings.language')}
-      options={[{ value: 'original', label: t('dub.original') }, ...STAGE_RECORDING_LANGUAGES.map(([value, label]) => ({ value, label }))]}
+      options={options}
       onChange={(language) => {
         setStageRecordingLanguage(space.id, language);
         if (getStagePlaybackState().spaceId !== space.id) playStageRecording(space);
@@ -21,3 +25,7 @@ export default function StageRecordingLanguage({ space }: { space: StagePlayable
     </Text>}
   </View>;
 }
+
+// Its parents re-render about twice a second while a recording plays (the
+// progress bar); the language picker has nothing to redraw then.
+export default React.memo(StageRecordingLanguage);

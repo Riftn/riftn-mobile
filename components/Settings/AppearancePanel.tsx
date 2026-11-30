@@ -11,7 +11,7 @@
  *    (`TAB_ORDER` in screens/HomeScreen.tsx), so hiding one is a pager change,
  *    not a settings change.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Slider from '@react-native-community/slider';
@@ -108,16 +108,21 @@ const AppearancePanel: React.FC = () => {
   const [chatTextModalVisible, setChatTextModalVisible] = useState(false);
   const [menuLayoutModalVisible, setMenuLayoutModalVisible] = useState(false);
   const user = useUser() as any;
-  const menuLayoutLabel = (layout: MenuLayout) => ({
+  // The label tables below are looked up many times a render (once per option
+  // of each picker), and this panel renders on every tick of the sliders.
+  // Translate each table once per language instead of once per lookup.
+  const menuLayoutLabels = useMemo<Record<MenuLayout, string>>(() => ({
     tabs: t('settings.menuLayoutTabs', 'Tabs'),
     sections: t('settings.menuLayoutSections', 'Sections'),
     folders: t('settings.menuLayoutFolders'),
-  })[layout];
-  const menuLayoutDescription = (layout: MenuLayout) => ({
+  }), [t]);
+  const menuLayoutLabel = (layout: MenuLayout) => menuLayoutLabels[layout];
+  const menuLayoutDescriptions = useMemo<Record<MenuLayout, string>>(() => ({
     tabs: t('settings.menuLayoutTabsDesc', 'One group at a time, with big icons'),
     sections: t('settings.menuLayoutSectionsDesc', 'Every page at once, under group headers'),
     folders: t('settings.menuLayoutFoldersDesc', 'Your main pages, then a folder for each group'),
-  })[layout];
+  }), [t]);
+  const menuLayoutDescription = (layout: MenuLayout) => menuLayoutDescriptions[layout];
   const chatTextLabels = useChatTextSizeLabels();
   const deleteChoiceOptions = [
     { value: 'ask', label: t('settings.chatDeleteAsk', 'Ask every time') },
@@ -138,31 +143,34 @@ const AppearancePanel: React.FC = () => {
     { value: 'bento', label: t('settings.feedSeparatorBento', 'Bento cards') },
     { value: 'line', label: t('settings.feedSeparatorLine', 'Thin line') },
   ];
-  const landingLabel = (style: PostLandingStyle) => ({
+  const landingLabels = useMemo<Record<PostLandingStyle, string>>(() => ({
     ghost: t('settings.postLandingGhost', 'Ghost slot'),
     morph: t('settings.postLandingMorph', 'Morph'),
     pill: t('settings.postLandingPill', 'Pill to card'),
     drop: t('settings.postLandingDrop', 'Drop in'),
-  })[style];
-  const landingDescription = (style: PostLandingStyle) => ({
+  }), [t]);
+  const landingLabel = (style: PostLandingStyle) => landingLabels[style];
+  const landingDescriptions = useMemo<Record<PostLandingStyle, string>>(() => ({
     ghost: t('settings.postLandingGhostDesc', 'Your feed makes room and your post fades into place'),
     morph: t('settings.postLandingMorphDesc', 'The composer shrinks into your post'),
     pill: t('settings.postLandingPillDesc', 'The upload bar opens out into your post once it is up'),
     drop: t('settings.postLandingDropDesc', 'Your post drops in from the top with a little bounce'),
-  })[style];
+  }), [t]);
+  const landingDescription = (style: PostLandingStyle) => landingDescriptions[style];
   const [savedToggles, setSavedToggles] = useState(() => hasFeedToggles());
   useEffect(() => feedDefaultsEvents.subscribe(() => {
     setSavedToggles(hasFeedToggles());
     setDefaultFeed(getDefaultFeedTab());
   }), []);
-  const feedLabel = (tab: AppFeedTab) => ({
+  const feedLabels = useMemo<Record<AppFeedTab, string>>(() => ({
     all: t('feed.home', 'Home'),
     short: t('feed.shorts', 'Shorts'),
     'feed-images': t('feed.images', 'Images'),
     video: t('feed.videos', 'Videos'),
     'feed-audio': t('feed.music', 'Music'),
     live: t('feed.live', 'Live'),
-  })[tab];
+  }), [t]);
+  const feedLabel = (tab: AppFeedTab) => feedLabels[tab];
 
   const languageName =
     SUPPORTED_LANGUAGES.find((l) => l.code === currentLang)?.nativeName ?? 'English';

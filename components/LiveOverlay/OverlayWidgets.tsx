@@ -658,7 +658,9 @@ function chatLineStyle(row: number): ViewStyle {
   };
 }
 
-function ChatLine({ line, row, showAvatar }: { line: OverlayChatLine; row: number; showAvatar: boolean }) {
+// The layer rebuilds every line object on each chat message; compare what a
+// line shows, so only the new line renders.
+const ChatLine = memo(function ChatLine({ line, row, showAvatar }: { line: OverlayChatLine; row: number; showAvatar: boolean }) {
   const name = useName(line.user);
   const avatar = getAvatarUrl(line.user.avatarImageUrl) || undefined;
   return (
@@ -676,7 +678,15 @@ function ChatLine({ line, row, showAvatar }: { line: OverlayChatLine; row: numbe
       </Glass>
     </Animated.View>
   );
-}
+}, (a, b) =>
+  a.row === b.row &&
+  a.showAvatar === b.showAvatar &&
+  a.line.id === b.line.id &&
+  a.line.text === b.line.text &&
+  a.line.user.displayName === b.line.user.displayName &&
+  a.line.user.username === b.line.user.username &&
+  a.line.user.avatarImageUrl === b.line.user.avatarImageUrl,
+);
 
 // ─── Ticker ───────────────────────────────────────────────────────────────────
 
@@ -933,4 +943,8 @@ export const OverlayWidgetView = memo(function OverlayWidgetView({ kind, ...prop
     default:
       return null;
   }
-});
+}, (a, b) =>
+  // `initialViewers` only seeds the viewer count on mount (later counts arrive
+  // as room events), so a new value must not re-render every widget.
+  a.kind === b.kind && a.settings === b.settings && a.streamId === b.streamId && a.stats === b.stats && a.box === b.box,
+);

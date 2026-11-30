@@ -41,7 +41,7 @@ import ChromeSurface from "../ui/ChromeSurface";
 import StagesCarousel from "./StagesCarousel";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
-import { useAuth } from "../../context/AuthContext";
+import { useUser } from "../../context/AuthContext";
 import { useAppTheme } from "../../context/ThemeContext";
 import { getNFTs, type GetNFTsResult } from "../../services/nft.service";
 import { searchAllMusic, searchRadio } from "../../libs/music-search";
@@ -400,6 +400,8 @@ function useMusicChart(mode: "views" | "createdAt", enabled: boolean, address?: 
 
 type Row = { kind: "track"; track: Track; rank: number | null } | { kind: "station"; station: RadioStation; rank: number | null };
 
+const rowKey = (row: Row) => (row.kind === "track" ? `t-${row.track.id}` : `s-${row.station.stationuuid}`);
+
 export interface CinematicMusicProps {
   active?: boolean;
   scrollHandler?: any;
@@ -423,7 +425,8 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
   const heroHeight = Math.min(Math.round(width * 1.18), HERO_MAX);
   const listRef = useRef<FlatList<any> | null>(null);
   const [chip, setChip] = useState<Chip>("top");
-  const { user } = useAuth();
+  // Just the account: the full auth context changes for much more than that.
+  const user = useUser();
   const address = user?.walletAddress || user?.address || undefined;
   const { station: currentStation, isPlaying } = useRadioPlayer();
   const { accent } = useAppTheme();
@@ -489,11 +492,16 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
   );
 
   const list = chip === "top" ? top : chip === "new" ? fresh : null;
+  // Read out of `list` for the memo below: the chart hook returns a new object
+  // every render, and keyed on that the rows (and so every row on screen) were
+  // rebuilt on each one, e.g. when the search box takes focus.
+  const chartItems = list?.items;
+  const chartLoading = !!list?.isLoading;
   const rows: Row[] = useMemo(() => {
-    if (list) {
-      if (list.isLoading) return [];
+    if (chartItems) {
+      if (chartLoading) return [];
       // Chart matches keep their rank; matches from the rest of the zone follow.
-      const chart = list.items
+      const chart = chartItems
         .map((track, i) => ({ kind: "track" as const, track, rank: i + 1 as number | null }))
         .filter(({ track }) => !query || `${track.title} ${track.channel}`.toLocaleLowerCase().includes(query));
       if (!searching) return chart;
@@ -509,7 +517,7 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
       return radioStations.map((station, i) => ({ kind: "station" as const, station, rank: i + 1 }));
     }
     return [];
-  }, [list, chip, radioStations, query, searching, musicFound.items, radioFound.items]);
+  }, [chartItems, chartLoading, chip, radioStations, query, searching, musicFound.items, radioFound.items]);
   const searchBusy = chip === "radio" ? radioFound.isSearching : musicFound.isSearching;
 
   const sectionTitle =
@@ -628,7 +636,7 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
       <AnimatedFlatList
         ref={listRef as any}
         data={rows}
-        keyExtractor={(row: Row) => (row.kind === "track" ? `t-${row.track.id}` : `s-${row.station.stationuuid}`)}
+        keyExtractor={rowKey}
         renderItem={renderItem as any}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}

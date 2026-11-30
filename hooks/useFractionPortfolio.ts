@@ -160,8 +160,15 @@ async function resolveBalances(candidates: Candidate[], address: string): Promis
     positions.push({ ...c, balance, percentage: (balance / TOTAL_FRACTIONS) * 100 });
   };
 
-  for (const [chainId, list] of byChain) {
-    const batch = await readFractionBalances(address, list.map((c) => c.tokenId), chainId);
+  // The chains do not depend on each other: read every chain's batch at once,
+  // then take the results in the same chain order as before.
+  const chains = [...byChain];
+  const batches = await Promise.all(
+    chains.map(([chainId, list]) => readFractionBalances(address, list.map((c) => c.tokenId), chainId)),
+  );
+  for (let n = 0; n < chains.length; n += 1) {
+    const list = chains[n][1];
+    const batch = batches[n];
     if (batch) {
       list.forEach((c) => take(c, batch.get(c.tokenId) ?? 0));
       continue;
@@ -196,10 +203,30 @@ export function useFractionPortfolio(
     queryFn: async (): Promise<PortfolioPosition[]> => {
       const candidates = new Map<string, Candidate>();
 
+      // The uploads read and the three market reads do not depend on each
+      // other, so they go out together rather than one after the other. A
+      // failed uploads read is null, and the market half still shows.
+      const uploadsRead = (isSelf
+        ? getMyPosts({ page: 0, unit: 50 })
+        : getNFTs({ minter: key, unit: 50, sortMode: "new" })
+      ).catch(() => null);
+      const marketRead = Promise.all([
+        supabase
+          .from("fraction_trades")
+          .select("token_id, chain_id")
+          .or(`seller_address.ilike.${key},buyer_address.ilike.${key}`)
+          .limit(200),
+        supabase.from("fraction_listings").select("token_id, chain_id").ilike("seller_address", key).limit(200),
+        supabase
+          .from("fraction_listings")
+          .select("token_id, chain_id, post_title, post_image_url, post_type")
+          .limit(200),
+      ]);
+      const [uploads, [trades, ownListings, listings]] = await Promise.all([uploadsRead, marketRead]);
+
       if (isSelf) {
         try {
-          const mine = await getMyPosts({ page: 0, unit: 50 });
-          for (const post of (mine.result || []) as any[]) {
+          for (const post of (uploads?.result || []) as any[]) {
             if (post?.tokenId == null) continue;
             const tokenId = String(post.tokenId);
             candidates.set(tokenId, {
@@ -219,8 +246,7 @@ export function useFractionPortfolio(
         // creator is minted all 1000). Without this a creator who never
         // traded showed "no fractions" on their profile tab.
         try {
-          const theirs = await getNFTs({ minter: key, unit: 50, sortMode: "new" });
-          for (const post of (theirs.result || []) as any[]) {
+          for (const post of (uploads?.result || []) as any[]) {
             if (post?.tokenId == null || (post.status && post.status !== "minted")) continue;
             const tokenId = String(post.tokenId);
             candidates.set(tokenId, {
@@ -236,19 +262,6 @@ export function useFractionPortfolio(
           // The market half of the portfolio is still worth showing.
         }
       }
-
-      const [trades, ownListings, listings] = await Promise.all([
-        supabase
-          .from("fraction_trades")
-          .select("token_id, chain_id")
-          .or(`seller_address.ilike.${key},buyer_address.ilike.${key}`)
-          .limit(200),
-        supabase.from("fraction_listings").select("token_id, chain_id").ilike("seller_address", key).limit(200),
-        supabase
-          .from("fraction_listings")
-          .select("token_id, chain_id, post_title, post_image_url, post_type")
-          .limit(200),
-      ]);
 
       // The client returns errors rather than throwing them. With both position
       // sources down there is nothing to go on, and an empty success would read

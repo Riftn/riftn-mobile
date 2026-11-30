@@ -39,6 +39,8 @@ const GroupCallModal: React.FC = () => {
     groupModeration, moderateGroupMember,
   } = useCall();
   const [modTarget, setModTarget] = React.useState<number | null>(null);
+  // Stable, so the grid's tiles can skip a render when nothing about them changed.
+  const openModeration = React.useCallback((participant: GroupParticipant) => setModTarget(participant.uid), []);
   const [fxOpen, setFxOpen] = React.useState(false);
   const [layout, setLayout] = React.useState<TownHallMode>(townHallModeNow);
   React.useEffect(() => { void loadTownHallMode().then(setLayout); }, []);
@@ -104,7 +106,7 @@ const GroupCallModal: React.FC = () => {
     setLayout(next);
   };
   // The chat's moderators: a ⋯ on people opens mute / remove.
-  const onModerate = groupModeration.canModerate ? (participant: GroupParticipant) => setModTarget(participant.uid) : undefined;
+  const onModerate = groupModeration.canModerate ? openModeration : undefined;
   const modPerson = modTarget != null ? groupParticipants.find(person => person.uid === modTarget && person.wallet) ?? null : null;
   const pickModeration = (action: CallModAction) => {
     const wallet = modPerson?.wallet;
@@ -239,9 +241,20 @@ function TileGrid({ topInset, bottomInset, self, localCanvas, participants, onMo
   );
 }
 
-function RemoteTile({ participant, width, height, onModerate }: {
+interface RemoteTileProps {
   participant: GroupParticipant; width: number; height: number; onModerate?: (participant: GroupParticipant) => void;
-}) {
+}
+
+// The call hands every person a new object each time anyone starts or stops
+// talking. A room holds up to 128, so a tile only renders again when what it
+// shows has changed.
+const sameRemoteTile = (a: RemoteTileProps, b: RemoteTileProps) =>
+  a.width === b.width && a.height === b.height && a.onModerate === b.onModerate
+  && a.participant.uid === b.participant.uid && a.participant.wallet === b.participant.wallet
+  && a.participant.audio === b.participant.audio && a.participant.video === b.participant.video
+  && a.participant.speaking === b.participant.speaking && a.participant.modMuted === b.participant.modMuted;
+
+const RemoteTile = React.memo(function RemoteTile({ participant, width, height, onModerate }: RemoteTileProps) {
   const peer = usePeerIdentity(participant.wallet ?? "");
   const { t } = useTranslation();
   return (
@@ -257,7 +270,7 @@ function RemoteTile({ participant, width, height, onModerate }: {
       ) : null}
     </Tile>
   );
-}
+}, sameRemoteTile);
 
 function Tile({ width, height, name, avatarUrl, muted, speaking, children }: {
   width: number; height: number; name: string; avatarUrl: string | null; muted: boolean; speaking: boolean; children?: React.ReactNode;

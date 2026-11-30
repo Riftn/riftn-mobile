@@ -19,7 +19,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
-import { useAuth } from "../context/AuthContext";
+import { useUser } from "../context/AuthContext";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { toastError, toastSuccess } from "../libs/toast";
 import { createLogger } from "../libs/logger";
@@ -36,7 +36,9 @@ export const stageReminderKeys = {
 
 export function useStageReminder(spaceId: string | undefined) {
   const { t: _copy } = _useCopy();
-  const { user } = useAuth();
+  // One of these per stage card: read the user alone, not the whole auth
+  // context, which also changes with the wallet provider and balances.
+  const user = useUser();
   const walletAddress = user?.walletAddress || user?.address || "";
   const queryClient = useQueryClient();
 
@@ -101,6 +103,8 @@ export function useStageReminder(spaceId: string | undefined) {
   };
 }
 
+const NO_FACES: StageReminderFace[] = [];
+
 /** Reminder rows pulled per stage; the total comes from the same query's count. */
 const FACE_CANDIDATES = 16;
 /** Avatars drawn on a card; anyone beyond this lands in the trailing +N. */
@@ -154,5 +158,5 @@ export function useStageReminderFaces(spaceId: string | undefined) {
     },
   });
 
-  return { faces: query.data?.faces ?? [], total: query.data?.total ?? 0 };
+  return { faces: query.data?.faces ?? NO_FACES, total: query.data?.total ?? 0 };
 }

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { dataVisualExport } from "../../libs/editor/dataVisualExport";
 import { openVideoExport } from "../../libs/editor/storage";
 import { saveEditorDownload } from "../../libs/editor/saveEditorDownload";
-export default function DataExportControls({ source, mode, multiple, title }: { source: string; mode: "chart" | "table"; multiple: boolean; title: string }) {
+function DataExportControls({ source, mode, multiple, title }: { source: string; mode: "chart" | "table"; multiple: boolean; title: string }) {
   const { t } = useTranslation(), [formulasAsText, setFormulasAsText] = useState(true), [message, setMessage] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const mounted = useRef(true), working = useRef(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
@@ -27,3 +27,5 @@ export default function DataExportControls({ source, mode, multiple, title }: { 
   };
   return <View className="rounded-lg border border-white/10 p-3" style={{ gap: 8 }}><View className="flex-row flex-wrap" style={{ gap: 8 }}>{([false, true] as const).map(copy => <Pressable key={String(copy)} accessibilityRole="button" disabled={busy || !source.trim()} onPress={() => { void action(copy); }} className="min-h-[40px] justify-center rounded-lg border border-white/20 px-3" style={{ opacity: busy || !source.trim() ? 0.35 : 1 }}><Text className="text-xs text-white/75">{t(copy ? "editor.dataExport.copyCells" : "editor.dataExport.csv", { defaultValue: copy ? "Copy cells" : "Download CSV" })}</Text></Pressable>)}</View><View className="flex-row items-center" style={{ gap: 8 }}><Switch value={formulasAsText} onValueChange={setFormulasAsText} accessibilityLabel={t("editor.dataExport.formulasAsText", { defaultValue: "Treat formulas as text" })} /><Text className="flex-1 text-xs text-white/55">{t("editor.dataExport.formulasAsText", { defaultValue: "Treat formulas as text" })}</Text></View>{message && <Text accessibilityLiveRegion="polite" className="text-xs text-white/60">{message}</Text>}{error && <Text accessibilityRole="alert" className="text-xs text-red-300">{error}</Text>}</View>;
 }
+// Only strings and flags come in, so skip the re-renders of the draft panel around it.
+export default React.memo(DataExportControls);

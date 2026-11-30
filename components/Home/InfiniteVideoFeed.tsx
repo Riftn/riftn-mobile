@@ -358,6 +358,9 @@ interface FeedScroller {
   topTarget: () => number;
 }
 
+/** A live post with its /live stream folded on, kept per source row so the card's props stay equal. */
+const liveRowCache = new WeakMap<object, { stream: unknown; row: object }>();
+
 export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   params,
   pageSize = 10,
@@ -756,7 +759,21 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         // Live launch is still dropped, on the predicate web settled on in
         // dehubweb#890.
         if (!(stream as any).startedAt) continue;
-        out.push({ ...(item as any), stream });
+        // Same row object while the same stream is folded on: a fresh copy
+        // per pass re-rendered every mounted live card on each page append
+        // and each count patch.
+        if ((item as any).stream === stream) {
+          out.push(item);
+          continue;
+        }
+        const folded = liveRowCache.get(item);
+        if (folded && folded.stream === stream) {
+          out.push(folded.row as FeedItem);
+          continue;
+        }
+        const row = { ...(item as any), stream } as FeedItem;
+        liveRowCache.set(item, { stream, row });
+        out.push(row);
       } else if (!liveStreams.complete) {
         out.push(item);
       }
@@ -849,9 +866,24 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     retry: false,
   });
 
-  const rankedItems = useMemo<FeedItem[]>(() => {
+  // The top boost's row, built once per post and booking. Rebuilt inside
+  // rankedItems it was a new object on every page append and count patch,
+  // which re-rendered the boosted card each time.
+  const boostedRow = useMemo<FeedItem | null>(() => {
     const post = (boostedPost as any)?.result;
+    if (!boostedTokenId || !post) return null;
+    return {
+      ...post,
+      // Read by FeedCard to draw the "Boosted" label. Paid placement at the
+      // top of the feed says so, on every client — the feed's whole pitch is
+      // that engagement decides reach, and an unlabelled paid slot at
+      // position zero makes that untrue.
+      __boosted: true,
+      __listKey: `boost-${boostedTokenId}-${boostSlot?.bookingId ?? ""}`,
+    } as FeedItem;
+  }, [boostedTokenId, boostedPost, boostSlot?.bookingId]);
 
+  const rankedItems = useMemo<FeedItem[]>(() => {
     // Nothing to prepend, so leave the list exactly as it was. Filtering the
     // boosted id out here regardless would DELETE the post from the organic
     // feed whenever its fetch failed — a transient 5xx and the creator's post
@@ -871,7 +903,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       return out;
     };
 
-    if (!boostedTokenId || !post) return withQueued(cappedItems);
+    if (!boostedTokenId || !boostedRow) return withQueued(cappedItems);
 
     // Filter so a post that is both boosted and in the page it would have
     // appeared in does not render twice.
@@ -879,19 +911,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       it => String((it as any).tokenId ?? (it as any).id ?? "") !== String(boostedTokenId),
     ));
 
-    return [
-      {
-        ...post,
-        // Read by FeedCard to draw the "Boosted" label. Paid placement at the
-        // top of the feed says so, on every client — the feed's whole pitch is
-        // that engagement decides reach, and an unlabelled paid slot at
-        // position zero makes that untrue.
-        __boosted: true,
-        __listKey: `boost-${boostedTokenId}-${boostSlot?.bookingId ?? ""}`,
-      } as FeedItem,
-      ...rest,
-    ];
-  }, [cappedItems, boostedTokenId, boostedPost, boostSlot?.bookingId, queuedBoostPosts]);
+    return [boostedRow, ...rest];
+  }, [cappedItems, boostedTokenId, boostedRow, queuedBoostPosts]);
 
   // A post the reader just sent. Its card stands in at the top while the
   // feed catches up, with the real post held back so it never shows twice;

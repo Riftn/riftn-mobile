@@ -5,28 +5,52 @@
  */
 export const WHEEL_MINUTE_STEP = 5;
 
+// Building an Intl formatter is slow on Hermes, and both answers below are
+// asked for every message row that shows a clock time (formatClockTime), so
+// they are kept per locale. An unset locale follows the device, which can
+// change while the app is open, so that one is worked out each time.
+const twelveHourByLocale = new Map<string, boolean>();
+const periodsByLocale = new Map<string, [string, string]>();
+
 /** True when the locale writes 1 PM rather than 13:00. */
 export function uses12Hour(locale: string | undefined): boolean {
+  if (locale) {
+    const known = twelveHourByLocale.get(locale);
+    if (known !== undefined) return known;
+  }
+  let twelve: boolean;
   try {
     const cycle = (new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions() as { hourCycle?: string }).hourCycle;
-    if (cycle) return cycle === "h12" || cycle === "h11";
-    return !new Date(2024, 0, 1, 13).toLocaleTimeString(locale, { hour: "numeric" }).includes("13");
+    twelve = cycle
+      ? cycle === "h12" || cycle === "h11"
+      : !new Date(2024, 0, 1, 13).toLocaleTimeString(locale, { hour: "numeric" }).includes("13");
   } catch {
     return false;
   }
+  if (locale) twelveHourByLocale.set(locale, twelve);
+  return twelve;
 }
 
 /** The locale's own words for morning and afternoon ("AM"/"PM", "ÖÖ"/"ÖS", "午前"/"午後"). */
 export function periodLabels(locale: string | undefined): [string, string] {
+  if (locale) {
+    const known = periodsByLocale.get(locale);
+    if (known) return [known[0], known[1]];
+  }
+  let failed = false;
   const word = (h: number, fallback: string) => {
     try {
       const parts = new Intl.DateTimeFormat(locale, { hour: "numeric", hour12: true }).formatToParts(new Date(2024, 0, 1, h));
       return parts.find(p => p.type === "dayPeriod")?.value?.trim() || fallback;
     } catch {
+      failed = true;
       return fallback;
     }
   };
-  return [word(9, "AM"), word(21, "PM")];
+  const labels: [string, string] = [word(9, "AM"), word(21, "PM")];
+  // A formatter that threw is asked again next time rather than remembered.
+  if (locale && !failed) periodsByLocale.set(locale, [labels[0], labels[1]]);
+  return labels;
 }
 
 export interface WheelColumns {

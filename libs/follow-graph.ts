@@ -108,7 +108,9 @@ async function followKey(wallet: string, mayAsk: boolean): Promise<Wallet | null
     pk = Wallet.createRandom().privateKey;
     await SecureStore.setItemAsync(KEY(wallet), pk);
   }
-  const key = new Wallet(pk);
+  // Reached on every run until the wallet has OK'd the key (a locked built-in
+  // wallet never does), so this must not work the public key out each time.
+  const key = walletFor(pk);
   const issuedAt = new Date();
   const signature = await walletSignature(wallet, keyMessage(wallet, key.address.toLowerCase(), issuedAt), mayAsk);
   if (!signature) return null;
@@ -250,7 +252,7 @@ export async function turnOnFollowSigning(wallet: string): Promise<boolean> {
 export async function turnOffFollowSigning(wallet: string): Promise<void> {
   const w = wallet.toLowerCase();
   const pk = await SecureStore.getItemAsync(KEY(w)).catch(() => null);
-  if (pk) await apiClient.post('/follow_graph/keys/revoke', { key: new Wallet(pk).address }, { isAuthRequired: true }).catch(() => null);
+  if (pk) await apiClient.post('/follow_graph/keys/revoke', { key: walletFor(pk).address }, { isAuthRequired: true }).catch(() => null);
   await SecureStore.deleteItemAsync(KEY(w)).catch(() => {});
   await AsyncStorage.multiRemove([OK(w), OUTBOX(w)]).catch(() => {});
   await writeJson(DECLINED(w), Date.now() + 100 * 365 * 24 * 60 * 60_000);

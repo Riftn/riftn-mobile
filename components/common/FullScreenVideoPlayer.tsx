@@ -45,7 +45,17 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
   const [isLandscape, setIsLandscape] = useState<boolean>(false);
   const videoViewRef = useRef<VideoView>(null);
   const seekingRef = useRef<boolean>(false);
-  const [sessionKey, setSessionKey] = useState<string | null>(null);
+  // A fresh key for each time the player opens. Picked while rendering: set
+  // from an effect it arrived one render late, so the video view was built
+  // with the old key, thrown away and built again on every open.
+  const [session, setSession] = useState(() => ({
+    visible,
+    key: visible ? `${Date.now()}-${sourceUrl || 'novid'}` : (null as string | null),
+  }));
+  if (session.visible !== visible) {
+    setSession({ visible, key: visible ? `${Date.now()}-${sourceUrl || 'novid'}` : session.key });
+  }
+  const sessionKey = session.key;
   const player: VideoPlayer = usePersistentVideoPlayer(null, (p) => {
     p.staysActiveInBackground = true;
     p.showNowPlayingNotification = true;
@@ -84,10 +94,9 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
     try { await ScreenOrientation.unlockAsync(); } catch {}
   }, []);
 
-  // On visible toggle: reset UI state and force a fresh session key
+  // On visible toggle: reset UI state (the session key above changes with it)
   useEffect(() => {
     if (visible) {
-      setSessionKey(`${Date.now()}-${sourceUrl || 'novid'}`);
       setPosition(0);
       setDuration(0);
       setIsPlaying(true);
@@ -146,9 +155,16 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
   const handleClose = useCallback(async () => {
     recovery.stop();
     try { player.pause(); } catch {}
+    // Upright there is nothing to turn back, so the player closes at once and
+    // the unlock follows. After Rotate the screen turns back first, as before.
+    if (!isLandscape) {
+      onClose();
+      void unlockOrientation();
+      return;
+    }
     await unlockOrientation();
     onClose();
-  }, [onClose, unlockOrientation, player, recovery]);
+  }, [onClose, unlockOrientation, player, recovery, isLandscape]);
 
   const handlePlayPause = useCallback(async () => {
     try {

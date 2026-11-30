@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
 import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
 import Animated, {
@@ -62,7 +62,9 @@ export default memo(function NotificationBell({ unread = 0, size = 26, color, ac
   color: string;
   active?: boolean;
 }) {
-  const profile = notificationBellMotion(unread);
+  // One object per count: the animated styles below and the four ripples are
+  // rebuilt whenever it changes identity, which was on every render.
+  const profile = useMemo(() => notificationBellMotion(unread), [unread]);
   const showCount = useShowNotificationCount();
   const { isLight } = useAppTheme();
   const focused = useIsFocusedLazy();

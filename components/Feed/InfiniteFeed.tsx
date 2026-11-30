@@ -497,15 +497,22 @@ const InfiniteFeedBase: React.FC<
     return unsubscribe;
   }, [navigationForTabPress, isFocused, onRefresh, listRef]);
 
+  // Which side of the 400px line the list is on, kept in a ref so the handler
+  // below stays the same function: it used to be rebuilt each time the reader
+  // crossed the line, handing the list a new onScroll prop mid-scroll.
+  const pastTopRef = useRef(false);
   const handleScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       if (!enableBackToTop) return;
       const y = e.nativeEvent.contentOffset.y;
-      if (y > 400 && !showBackToTop) setShowBackToTop(true);
-      else if (y <= 400 && showBackToTop) setShowBackToTop(false);
+      const past = y > 400;
+      if (past !== pastTopRef.current) {
+        pastTopRef.current = past;
+        setShowBackToTop(past);
+      }
       prevYRef.current = y;
     },
-    [enableBackToTop, showBackToTop]
+    [enableBackToTop]
   );
 
   const scrollToTop = useCallback(() => {

@@ -39,7 +39,9 @@ export async function writeZipArchive(entries: ZipEntry[], write: (bytes: Uint8A
       abort(); const length = Math.min(768 * 1024, entry.size - position);
       const bytes = await entry.read(position, length);
       if (bytes.length !== length) throw new Error("Incomplete ZIP source");
-      for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 255] ^ (crc >>> 8);
+      // Indexed on purpose: for...of over a typed array goes through the iterator
+      // protocol on Hermes, far slower per byte, and an archive can be hundreds of MB.
+      for (let b = 0; b < length; b++) crc = CRC_TABLE[(crc ^ bytes[b]) & 255] ^ (crc >>> 8);
       abort(); await write(bytes); position += length; offset += length;
     }
     crc = (crc ^ 0xffffffff) >>> 0;

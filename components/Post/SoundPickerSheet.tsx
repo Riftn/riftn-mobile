@@ -1,6 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import {
   View,
   Text,
@@ -162,6 +163,60 @@ async function fetchRiftn(q: string, page: number) {
   return { items: (res.result || []).map(toRiftnCandidate), next: res.pagination?.hasMore ? page + 1 : undefined };
 }
 
+const trackKey = (item: SoundCandidate) => item.key;
+const CLEAR_SLOP = { top: 12, bottom: 12, left: 8, right: 12 };
+const PLAY_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
+
+interface TrackRowProps {
+  item: SoundCandidate;
+  isPlaying: boolean;
+  isSelected: boolean;
+  onPick: (item: SoundCandidate) => void;
+  onPlay: (key: string, url: string) => void;
+  t: TFunction;
+}
+
+// Memoised: starting or stopping a preview only redraws the two rows whose
+// play/pause icon changes, not every loaded song.
+const TrackRow = React.memo(function TrackRow({ item, isPlaying, isSelected, onPick, onPlay, t }: TrackRowProps) {
+  const art = item.artwork ? outsideImage(item.artwork) : undefined;
+  return (
+    <TouchableOpacity
+      style={[styles.trackRow, isSelected && styles.trackRowSelected]}
+      activeOpacity={0.7}
+      onPress={() => onPick(item)}
+      accessibilityRole="button"
+    >
+      <TouchableOpacity
+        style={styles.artBtn}
+        onPress={() => onPlay(item.key, item.url)}
+        activeOpacity={0.7}
+        hitSlop={PLAY_SLOP}
+        accessibilityRole="button"
+        accessibilityLabel={isPlaying ? t("audioPost.pause") : t("audioPost.play")}
+      >
+        {art ? (
+          <Image source={{ uri: art }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        ) : item.library === "riftn" ? (
+          <Avatar uri={item.artwork} name={item.creator} size={44} />
+        ) : null}
+        <View style={[styles.artShade, !art && item.library !== "riftn" && styles.artShadeEmpty]}>
+          <Ionicons name={isPlaying ? "pause" : art || item.library === "riftn" ? "play" : "musical-notes"} size={16} color="#fff" />
+        </View>
+      </TouchableOpacity>
+      <View style={styles.trackInfo}>
+        <Text style={styles.trackTitle} numberOfLines={1}>{item.title || t("copy.f59ab8d1331b", { defaultValue: "Untitled" })}</Text>
+        <Text style={styles.trackCreator} numberOfLines={1}>
+          {item.creator || t("settings.unknown")}
+          {item.duration ? ` · ${clock(item.duration)}` : ""}
+          {item.library === "commons" && item.license ? ` · ${item.license}` : ""}
+        </Text>
+      </View>
+      {isSelected ? <Ionicons name="checkmark" size={20} color="#fff" /> : <Ionicons name="chevron-forward" size={18} color="#6F7174" />}
+    </TouchableOpacity>
+  );
+});
+
 const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, currentSound, clipSeconds, initialPicked, initialLibrary, opaque, profileSongUploadWallet, freePart = false }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -174,6 +229,14 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   const [library, setLibrary] = useState<Library>(initialLibrary ?? "audius");
   const [searchText, setSearchText] = useSurfaceDraft("components/Post/SoundPickerSheet.tsx:searchText", "");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  // The box is emptied on every open, so the search that goes with it is too.
+  // Done while rendering: the first-page load below then asks for the right
+  // list straight away instead of the last search first and this one 400 ms on.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (wasVisible !== visible) {
+    setWasVisible(visible);
+    if (visible) setDebouncedSearch("");
+  }
   const [results, setResults] = useState<SoundCandidate[]>([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -304,8 +367,11 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
     setPlayingKey(null);
   }, [previewPlayer]);
 
+  // Read through a ref so playPreview keeps its identity for the song rows.
+  const playingKeyRef = useRef(playingKey);
+  playingKeyRef.current = playingKey;
   const playPreview = useCallback((key: string, url: string) => {
-    if (playingKey === key) { stopPreview(); return; }
+    if (playingKeyRef.current === key) { stopPreview(); return; }
     stopPreview();
     try {
       requestAudioFocus(stopPreview);
@@ -320,7 +386,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
       releaseAudioFocus(stopPreview);
       setPlayingKey(null);
     }
-  }, [playingKey, previewPlayer, stopPreview]);
+  }, [previewPlayer, stopPreview]);
 
   // Keep a part preview inside its part; clear the pill at the end of a song.
   useEffect(() => {
@@ -466,48 +532,23 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
     { id: "commons", label: t("copy.c0963b7d9c5d", { defaultValue: "Free library" }) },
   ];
 
+  const pickRow = useCallback((item: SoundCandidate) => {
+    if (!pendingUpload.current) pick(item);
+  }, [pick]);
+  const currentUrl = useMemo(() => (currentSound ? playableSoundUrl(currentSound.url) : null), [currentSound]);
+
   const renderItem = useCallback(
-    ({ item }: { item: SoundCandidate }) => {
-      const isPlaying = playingKey === item.key;
-      const isSelected = !!currentSound && playableSoundUrl(currentSound.url) === item.url;
-      const art = item.artwork ? outsideImage(item.artwork) : undefined;
-      return (
-        <TouchableOpacity
-          style={[styles.trackRow, isSelected && styles.trackRowSelected]}
-          activeOpacity={0.7}
-          onPress={() => { if (!pendingUpload.current) pick(item); }}
-          accessibilityRole="button"
-        >
-          <TouchableOpacity
-            style={styles.artBtn}
-            onPress={() => playPreview(item.key, item.url)}
-            activeOpacity={0.7}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel={isPlaying ? t("audioPost.pause") : t("audioPost.play")}
-          >
-            {art ? (
-              <Image source={{ uri: art }} style={StyleSheet.absoluteFill} contentFit="cover" />
-            ) : item.library === "riftn" ? (
-              <Avatar uri={item.artwork} name={item.creator} size={44} />
-            ) : null}
-            <View style={[styles.artShade, !art && item.library !== "riftn" && styles.artShadeEmpty]}>
-              <Ionicons name={isPlaying ? "pause" : art || item.library === "riftn" ? "play" : "musical-notes"} size={16} color="#fff" />
-            </View>
-          </TouchableOpacity>
-          <View style={styles.trackInfo}>
-            <Text style={styles.trackTitle} numberOfLines={1}>{item.title || t("copy.f59ab8d1331b", { defaultValue: "Untitled" })}</Text>
-            <Text style={styles.trackCreator} numberOfLines={1}>
-              {item.creator || t("settings.unknown")}
-              {item.duration ? ` · ${clock(item.duration)}` : ""}
-              {item.library === "commons" && item.license ? ` · ${item.license}` : ""}
-            </Text>
-          </View>
-          {isSelected ? <Ionicons name="checkmark" size={20} color="#fff" /> : <Ionicons name="chevron-forward" size={18} color="#6F7174" />}
-        </TouchableOpacity>
-      );
-    },
-    [playingKey, currentSound, playPreview, pick, t],
+    ({ item }: { item: SoundCandidate }) => (
+      <TrackRow
+        item={item}
+        isPlaying={playingKey === item.key}
+        isSelected={currentUrl != null && currentUrl === item.url}
+        onPick={pickRow}
+        onPlay={playPreview}
+        t={t}
+      />
+    ),
+    [playingKey, currentUrl, playPreview, pickRow, t],
   );
 
   // No early return: the Modal stays mounted so closing fades it out.
@@ -713,7 +754,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
                 autoCorrect={false}
               />
               {searchText.length > 0 && (
-                <TouchableOpacity onPress={() => setSearchText.complete(searchText, "")}>
+                <TouchableOpacity onPress={() => setSearchText.complete(searchText, "")} hitSlop={CLEAR_SLOP}>
                   <Ionicons name="close-circle" size={18} color="#6F7174" />
                 </TouchableOpacity>
               )}
@@ -730,7 +771,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
             <FlatList
               data={results}
               renderItem={renderItem}
-              keyExtractor={(item) => item.key}
+              keyExtractor={trackKey}
               contentContainerStyle={[styles.list, { paddingBottom: Math.max(insets.bottom, 16) }]}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="interactive"

@@ -28,9 +28,16 @@ export function translateLanguageName(code: string | null | undefined): string |
 export function orderedTranslateLanguages(appLang: string, last: string) {
   const byCode = new Map(SUPPORTED_LANGUAGES.map((l) => [l.code, l]));
   const front = [last, "en", appLang].filter((c, i, a) => byCode.has(c) && a.indexOf(c) === i);
+  // One collator for the whole sort: localeCompare builds its own on every
+  // call, which is slow on Hermes with this many names. Same order either way.
+  let compare = (a: string, b: string) => a.localeCompare(b);
+  try {
+    const collator = new Intl.Collator();
+    compare = (a, b) => collator.compare(a, b);
+  } catch { /* no Intl: keep localeCompare */ }
   const rest = SUPPORTED_LANGUAGES
     .filter((l) => !front.includes(l.code))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => compare(a.name, b.name));
   return [...front.map((c) => byCode.get(c)!), ...rest];
 }
 

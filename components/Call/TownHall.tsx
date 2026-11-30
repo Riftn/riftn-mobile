@@ -76,7 +76,8 @@ export function TownHall({ topInset, bottomInset, isVideo, self, localCanvas, pa
   const stage = state.stage ?? participants[0]?.uid ?? 0;
   const talking = new Set(state.talkers);
   const onStage = stage === 0 ? null : participants.find(person => person.uid === stage) ?? null;
-  const togglePin = (key: TownHallKey) => setPinned(current => (current === key ? null : key));
+  // Stable, so the strip's tiles can skip a render when nothing about them changed.
+  const togglePin = React.useCallback((key: TownHallKey) => setPinned(current => (current === key ? null : key)), []);
   const stageTalking = talking.has(stage);
 
   return (
@@ -127,7 +128,7 @@ export function TownHall({ topInset, bottomInset, isVideo, self, localCanvas, pa
             talking={talking.has(person.uid)}
             onStage={stage === person.uid}
             pinned={pinned === person.uid}
-            onPress={() => togglePin(person.uid)}
+            onPin={togglePin}
           />
         ))}
       </ScrollView>
@@ -234,10 +235,22 @@ function StripTile({ name, avatarUrl, muted, talking, onStage, pinned, onPress, 
   );
 }
 
-function RemoteStripTile({ participant, talking, onStage, pinned, onPress }: {
-  participant: GroupParticipant; talking: boolean; onStage: boolean; pinned: boolean; onPress: () => void;
-}) {
+interface RemoteStripTileProps {
+  participant: GroupParticipant; talking: boolean; onStage: boolean; pinned: boolean; onPin: (key: TownHallKey) => void;
+}
+
+// The call hands every person a new object each time anyone starts or stops
+// talking. A room holds up to 128, so a tile only renders again when what it
+// shows has changed.
+const sameStripTile = (a: RemoteStripTileProps, b: RemoteStripTileProps) =>
+  a.talking === b.talking && a.onStage === b.onStage && a.pinned === b.pinned && a.onPin === b.onPin
+  && a.participant.uid === b.participant.uid && a.participant.wallet === b.participant.wallet
+  && a.participant.audio === b.participant.audio && a.participant.video === b.participant.video;
+
+const RemoteStripTile = React.memo(function RemoteStripTile({ participant, talking, onStage, pinned, onPin }: RemoteStripTileProps) {
   const peer = usePeerIdentity(participant.wallet ?? "");
+  const { uid } = participant;
+  const onPress = React.useCallback(() => onPin(uid), [onPin, uid]);
   return (
     <StripTile
       name={participant.wallet ? peer.name : "…"}
@@ -258,7 +271,7 @@ function RemoteStripTile({ participant, talking, onStage, pinned, onPress }: {
       ) : null}
     </StripTile>
   );
-}
+}, sameStripTile);
 
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 12, gap: 8 },

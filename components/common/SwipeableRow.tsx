@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   runOnJS,
@@ -148,8 +148,17 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
     if (last?.destructive) dismissThen(last.onPress);
   }, [dismissThen, last]);
 
-  const pan = Gesture.Pan()
-    .enabled(enabled && actions.length > 0)
+  // The latest full-swipe action, read when the swipe ends: `actions` can be a
+  // new array on any render, and the gesture below must not be rebuilt for it.
+  const fullSwipeRef = useRef(fullSwipe);
+  fullSwipeRef.current = fullSwipe;
+  const runFullSwipe = useCallback(() => fullSwipeRef.current(), []);
+
+  // One gesture per row, not one per render: a new one each time meant new
+  // worklets handed to the detector for every row whenever the list re-rendered.
+  const panEnabled = enabled && actions.length > 0;
+  const pan = useMemo(() => Gesture.Pan()
+    .enabled(panEnabled)
     // Horizontal intent only; a vertical move hands the touch to the list.
     .activeOffsetX([-12, 12])
     .failOffsetY([-10, 10])
@@ -177,14 +186,14 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
     .onEnd((e) => {
       if (armed.value) {
         armed.value = false;
-        runOnJS(fullSwipe)();
+        runOnJS(runFullSwipe)();
         return;
       }
       const shouldOpen =
         e.velocityX < -FLING_VELOCITY || (e.velocityX <= FLING_VELOCITY && -translateX.value > total / 2);
       translateX.value = withSpring(shouldOpen ? -total : 0, SPRING);
       runOnJS(shouldOpen ? markOpen : markClosed)();
-    });
+    }), [panEnabled, total, stretches, start, translateX, rowWidth, armed, closeOthers, runFullSwipe, markOpen, markClosed]);
 
   const rowStyle = useAnimatedStyle(() => ({
     height: rowHeight.value < 0 ? undefined : rowHeight.value,

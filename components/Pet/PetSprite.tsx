@@ -7,13 +7,14 @@
  *
  * The colour is the one the creator picked, the same in every theme.
  */
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { Animated, Easing, View } from "react-native";
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from "react-native-svg";
 import { PET_PALETTE, type PetColor, type PetMood, type PetStage } from "../../services/stream-pet.service";
 
 const SCALE: Record<PetStage, number> = { egg: 1, baby: 0.62, kid: 0.74, teen: 0.86, grown: 0.95, legend: 1 };
 const INK = "#2a2340";
+const STAGE_ORDER: PetStage[] = ["egg", "baby", "kid", "teen", "grown", "legend"];
 
 interface Props {
   color: PetColor;
@@ -55,15 +56,34 @@ export default function PetSprite({ color, stage, mood, size = 96, chomp = 0 }: 
     ]).start();
   }, [chomp, hop]);
 
-  const hopY = hop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.14] });
-  let motion: any[];
-  if (egg) motion = [{ rotate: loop.interpolate({ inputRange: [0, 0.5, 1], outputRange: ["-4deg", "0deg", "4deg"] }) }];
-  else if (mood === "asleep") motion = [{ scaleY: loop.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }, { scaleX: loop.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }];
-  else if (mood === "hungry") motion = [{ rotate: loop.interpolate({ inputRange: [0, 1], outputRange: ["-3deg", "3deg"] }) }];
-  else motion = [{ translateY: loop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.05] }) }];
+  // Each interpolate() is a new animated node that has to be created and wired
+  // up natively. Built once per look, not on every render of the row it is in.
+  const bodyStyle = useMemo(() => {
+    const hopY = hop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.14] });
+    let motion: any[];
+    if (egg) motion = [{ rotate: loop.interpolate({ inputRange: [0, 0.5, 1], outputRange: ["-4deg", "0deg", "4deg"] }) }];
+    else if (mood === "asleep") motion = [{ scaleY: loop.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }, { scaleX: loop.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }];
+    else if (mood === "hungry") motion = [{ rotate: loop.interpolate({ inputRange: [0, 1], outputRange: ["-3deg", "3deg"] }) }];
+    else motion = [{ translateY: loop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.05] }) }];
+    return { width: size, height: size, transform: [{ translateY: size / 2 }, ...motion, { translateY: hopY }, { translateY: -size / 2 }] };
+  }, [hop, loop, egg, mood, size]);
+  const dozing = mood === "asleep" && !egg;
+  const zStyle = useMemo(() => (!dozing ? null : {
+    position: "absolute" as const,
+    left: size * 0.74,
+    top: size * 0.1,
+    color: "#ffffff",
+    fontWeight: "700" as const,
+    fontSize: Math.max(9, size * 0.12),
+    opacity: z.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.9, 0] }),
+    transform: [
+      { translateX: z.interpolate({ inputRange: [0, 1], outputRange: [0, size * 0.06] }) },
+      { translateY: z.interpolate({ inputRange: [0, 1], outputRange: [size * 0.04, -size * 0.1] }) },
+    ],
+  }), [dozing, z, size]);
 
   const s = SCALE[stage];
-  const idx = ["egg", "baby", "kid", "teen", "grown", "legend"].indexOf(stage);
+  const idx = STAGE_ORDER.indexOf(stage);
   const gid = `pet-${color}-${stage}`;
 
   return (
@@ -71,7 +91,7 @@ export default function PetSprite({ color, stage, mood, size = 96, chomp = 0 }: 
       <Svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute" }}>
         <Ellipse cx="50" cy="93" rx={egg ? 22 : 26 * s} ry="4" fill="rgba(0,0,0,0.22)" />
       </Svg>
-      <Animated.View style={{ width: size, height: size, transform: [{ translateY: size / 2 }, ...motion, { translateY: hopY }, { translateY: -size / 2 }] }}>
+      <Animated.View style={bodyStyle}>
         <Svg width={size} height={size} viewBox="0 0 100 100">
           <Defs>
             <RadialGradient id={`${gid}-g`} cx="40%" cy="30%" r="80%">
@@ -138,22 +158,8 @@ export default function PetSprite({ color, stage, mood, size = 96, chomp = 0 }: 
           )}
         </Svg>
       </Animated.View>
-      {mood === "asleep" && !egg ? (
-        <Animated.Text
-          style={{
-            position: "absolute",
-            left: size * 0.74,
-            top: size * 0.1,
-            color: "#ffffff",
-            fontWeight: "700",
-            fontSize: Math.max(9, size * 0.12),
-            opacity: z.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.9, 0] }),
-            transform: [
-              { translateX: z.interpolate({ inputRange: [0, 1], outputRange: [0, size * 0.06] }) },
-              { translateY: z.interpolate({ inputRange: [0, 1], outputRange: [size * 0.04, -size * 0.1] }) },
-            ],
-          }}
-        >
+      {zStyle ? (
+        <Animated.Text style={zStyle}>
           z
         </Animated.Text>
       ) : null}

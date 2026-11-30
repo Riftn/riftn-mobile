@@ -60,9 +60,12 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
   const starRotate = useSharedValue(0);
   const contentOpacity = useSharedValue(1);
 
-  // Pulsing heart animation - cancel when step changes
+  // Pulsing heart animation - cancel when step changes.
+  // Only while the sheet is up: Settings keeps this mounted for as long as the
+  // screen lives, and the endless loop used to tick with the sheet closed (and
+  // on the App Store build, where the sheet is never drawn at all).
   useEffect(() => {
-    if (step === "initial") {
+    if (visible && step === "initial") {
       heartScale.value = 1;
       heartScale.value = withRepeat(
         withSequence(
@@ -76,7 +79,7 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
       // Cancel animation when leaving initial step
       heartScale.value = withTiming(1, { duration: 200 });
     }
-  }, [step]);
+  }, [step, visible]);
 
   // Star animation when transitioning to rate-store
   useEffect(() => {
@@ -135,14 +138,16 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
     setStep(enjoying ? "rate-store" : "star-rating");
   };
 
-  const handleGoToStore = async () => {
+  const handleGoToStore = () => {
     const storeUrl = Platform.select({
       ios: APP_STORE_LINK,
       android: GOOGLE_PLAY_LINK,
       default: "",
     });
 
-    // Track that user was redirected to store
+    // Track that user was redirected to store. Sent without waiting: the
+    // store used to open only after this request came back, so on a slow
+    // connection the button looked dead.
     try {
       const feedbackData = {
         platform: Platform.OS as "ios" | "android",
@@ -158,13 +163,13 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
         },
       };
 
-      await fetch(`${env.API_URL}/mobile/app/review`, {
+      fetch(`${env.API_URL}/mobile/app/review`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(feedbackData),
-      });
-
-      console.log("Store redirect tracked:", feedbackData);
+      })
+        .then(() => console.log("Store redirect tracked:", feedbackData))
+        .catch((error) => console.error("[ReviewModal] Store tracking error:", error));
     } catch (error) {
       console.error("[ReviewModal] Store tracking error:", error);
       // Don't block the user from going to store if tracking fails

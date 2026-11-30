@@ -25,9 +25,22 @@ const LABEL_KEY: Record<TrendSort, string> = {
   tips: "search.trendTips",
 };
 
+// toLocaleString with options builds a new Intl.NumberFormat on every call,
+// which is slow on Hermes and runs once per card here. One per language.
+const EARNED_DIGITS = { maximumFractionDigits: 2 } as const;
+let earnedFormat: { locale: string | undefined; format: Intl.NumberFormat | null } | undefined;
+
 /** The amount a card earned, as money: exact, never shortened. */
 export function formatEarned(amount: number): string {
-  return amount.toLocaleString(appLocale(), { maximumFractionDigits: 2 }); // exact-number
+  const locale = appLocale();
+  if (!earnedFormat || earnedFormat.locale !== locale) {
+    let format: Intl.NumberFormat | null = null;
+    try { format = new Intl.NumberFormat(locale, EARNED_DIGITS); } catch { /* fall back below */ }
+    earnedFormat = { locale, format };
+  }
+  return typeof amount === "number" && earnedFormat.format
+    ? earnedFormat.format.format(amount) // exact-number
+    : amount.toLocaleString(locale, EARNED_DIGITS); // exact-number
 }
 
 /** What a card earned under the given tab, or null when the tab ranks reactions. */

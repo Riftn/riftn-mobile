@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../libs/blocked-authors";
 import { io, Socket } from "socket.io-client";
 import { AppState, AppStateStatus } from "react-native";
-import { useIsFocused } from "@react-navigation/native";
 import env from "../config/env";
 import { getAuthToken } from "../libs/auth.utils";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -149,7 +148,6 @@ export const useLiveChat = (
   roomIdRef.current = roomId;
   const joinPayload = () => (roomIdRef.current ? { roomId: roomIdRef.current } : undefined);
   const { isSignedIn } = useAuthState();
-  const isFocused = useIsFocused();
 
   const [connected, setConnected] = useState(false);
   const [joining, setJoining] = useState(false);
