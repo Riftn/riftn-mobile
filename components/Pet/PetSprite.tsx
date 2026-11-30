@@ -22,6 +22,18 @@ interface Props {
   mood: PetMood;
   size?: number;
   chomp?: number;
+  /**
+   * Crop to the pet itself, so a small young pet fills the box like a grown
+   * one. For badges by a name, where it has to match the other badges.
+   */
+  fit?: boolean;
+}
+
+/** The pet scales from its feet at (50, 92); `fit` crops to that scaled box. */
+export function petViewBox(scale: number, fit: boolean): string {
+  if (!fit) return "0 0 100 100";
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return `${r(50 - 47 * scale)} ${r(92 - 90 * scale)} ${r(94 * scale)} ${r(94 * scale)}`;
 }
 
 function useLoop(duration: number, run: boolean) {
@@ -41,7 +53,7 @@ function useLoop(duration: number, run: boolean) {
   return v;
 }
 
-export default function PetSprite({ color, stage, mood, size = 96, chomp = 0 }: Props) {
+export default function PetSprite({ color, stage, mood, size = 96, chomp = 0, fit = false }: Props) {
   const p = PET_PALETTE[color] ?? PET_PALETTE.violet;
   const egg = stage === "egg" || mood === "egg";
   const loop = useLoop(egg ? 2800 : mood === "asleep" ? 4200 : mood === "hungry" ? 3200 : 2400, true);
@@ -84,15 +96,16 @@ export default function PetSprite({ color, stage, mood, size = 96, chomp = 0 }: 
 
   const s = SCALE[stage];
   const idx = STAGE_ORDER.indexOf(stage);
+  const viewBox = petViewBox(egg ? 1 : s, fit);
   const gid = `pet-${color}-${stage}`;
 
   return (
     <View style={{ width: size, height: size }} pointerEvents="none">
-      <Svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute" }}>
+      <Svg width={size} height={size} viewBox={viewBox} style={{ position: "absolute" }}>
         <Ellipse cx="50" cy="93" rx={egg ? 22 : 26 * s} ry="4" fill="rgba(0,0,0,0.22)" />
       </Svg>
       <Animated.View style={bodyStyle}>
-        <Svg width={size} height={size} viewBox="0 0 100 100">
+        <Svg width={size} height={size} viewBox={viewBox}>
           <Defs>
             <RadialGradient id={`${gid}-g`} cx="40%" cy="30%" r="80%">
               <Stop offset="0%" stopColor={egg ? "#ffffff" : p.belly} />
