@@ -51,7 +51,9 @@ import { shareMoment } from "./story-upload";
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from "./post-moment";
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from "./SharedMomentCard";
 import type { TextLayer } from "./story-compose";
-import { PHOTO_BACKDROPS, PHOTO_LOOKS, type PhotoBackdrop, type PhotoLook } from "./story-effects";
+import { madeFilterMatrix, PHOTO_BACKDROPS, PHOTO_LOOKS, type PhotoBackdrop, type PhotoLook } from "./story-effects";
+import { hasOverlay, type MadeFilter } from "../../services/made-filters.service";
+import { emptyDraft, FilterActions, FilterMaker, FilterRow, type MakerDraft } from "./MomentFilters";
 
 const AUDIENCE_KEY = "riftn.stories.audience";
 /** The saved Close friends list, reused for "Only selected people". */
@@ -75,8 +77,9 @@ type Picked = { kind: "photo" | "video"; uri: string; mimeType: string; width: n
 
 const compose = optionalSkia(() => require("./story-compose") as typeof import("./story-compose"));
 const PhotoPreview = optionalSkia(() => (require("./StoryPhotoPreview") as typeof import("./StoryPhotoPreview")).default);
+const FilterLayer = optionalSkia(() => (require("./MadeFilterLayer") as typeof import("./MadeFilterLayer")).default);
 
-export default function StoryCreator({ onClose, remixSource, postTokenId }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number }) {
+export default function StoryCreator({ onClose, remixSource, postTokenId, filter }: { onClose: () => void; remixSource?: StoryRemixSource; postTokenId?: number; filter?: MadeFilter }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -88,7 +91,8 @@ export default function StoryCreator({ onClose, remixSource, postTokenId }: { on
   });
   const remixLabel = remixSource
     ? t("stories.remixing", { name: remixSource.name, defaultValue: "Remixing {{name}}'s moment" })
-    : postTokenId != null ? t("stories.fromAPost", { defaultValue: "From a post" }) : undefined;
+    : postTokenId != null ? t("stories.fromAPost", { defaultValue: "From a post" })
+      : filter ? t("madeFilters.using", { name: filter.name, defaultValue: "Using the {{name}} filter" }) : undefined;
 
   // "Share to Moment": start in the editor with the post already in it.
   React.useEffect(() => {
@@ -150,7 +154,7 @@ export default function StoryCreator({ onClose, remixSource, postTokenId }: { on
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root}>
         {picked ? (
-          <Editor picked={picked} onBack={() => (picked.postTokenId != null ? onClose() : setPicked(null))} onClose={onClose} remixSourceId={remixSource?.id} remixLabel={remixLabel} customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration} />
+          <Editor picked={picked} onBack={() => (picked.postTokenId != null ? onClose() : setPicked(null))} onClose={onClose} remixSourceId={remixSource?.id} remixLabel={remixSource || postTokenId != null ? remixLabel : undefined} initialFilter={filter} customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration} />
         ) : postTokenId != null ? (
           <View style={[styles.root, { alignItems: "center", justifyContent: "center" }]}>
             <ActivityIndicator color="#fff" accessibilityRole="progressbar" accessibilityLabel={t("common.loading", { defaultValue: "Loading" })} />
@@ -282,8 +286,9 @@ function CameraStart({ onClose, remixLabel, onPick, onPhoto }: {
   );
 }
 
-function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration }: {
+function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLifetime, customAudience, customPhotoDuration, initialFilter }: {
   picked: Picked;
+  initialFilter?: MadeFilter;
   onBack: () => void;
   onClose: () => void;
   remixSourceId?: string;
@@ -348,6 +353,13 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
   const [effectsOpen, setEffectsOpen] = useState(false);
   const [look, setLook] = useState<PhotoLook>("none");
   const [backdrop, setBackdrop] = useState<PhotoBackdrop>("blur");
+  // A filter someone made (picked, or opened from its link) and the one being made.
+  const [madeFilter, setMadeFilter] = useState<MadeFilter | null>(initialFilter ?? null);
+  const [makerOpen, setMakerOpen] = useState(false);
+  const [draft, setDraft] = useState<MakerDraft>(emptyDraft);
+  const activeFilter = makerOpen ? draft : madeFilter;
+  const filterMatrix = activeFilter ? madeFilterMatrix(activeFilter.look) : null;
+  const canFilter = !!compose && !!PhotoPreview && !!FilterLayer && (picked.kind === "photo" || !picked.details);
   React.useEffect(() => {
     if (!customAudience) return;
     let active = true;
@@ -452,10 +464,10 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
       let caption: string | undefined;
       if (compose) {
         if (picked.kind === "photo") {
-          uri = await compose.composePhoto(picked.uri, visible, look, backdrop, outputHeight);
+          uri = await compose.composePhoto(picked.uri, visible, look, backdrop, outputHeight, canFilter ? madeFilter : null);
           mimeType = "image/jpeg";
         } else {
-          overlayUri = await compose.composeOverlay(visible);
+          overlayUri = await compose.composeOverlay(visible, canFilter ? madeFilter : null);
         }
       } else if (words) {
         caption = words.slice(0, 300);
@@ -475,6 +487,7 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
             muted: picked.kind === "video" ? muted : false,
             caption,
             remixSourceId,
+            filterId: canFilter && madeFilter ? madeFilter.id : undefined,
             postTokenId: picked.postTokenId,
             postFill: picked.postTokenId != null ? postFill : undefined,
             mentions: picked.kind === "photo" || overlayUri ? compose?.mentionBoxes(written, outputHeight) : undefined,
@@ -500,8 +513,8 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
     <>
       <Image source={{ uri: picked.uri }} style={[StyleSheet.absoluteFill, { opacity: 0.6 }]} contentFit="cover" blurRadius={24} />
       <Image source={{ uri: picked.uri }} style={StyleSheet.absoluteFill} contentFit="contain" />
-      {PhotoPreview && (look !== "none" || backdrop !== "blur") ? (
-        <PhotoPreview uri={picked.uri} width={editorW} height={editorH} look={look} backdrop={backdrop} />
+      {PhotoPreview && (look !== "none" || backdrop !== "blur" || (canFilter && filterMatrix)) ? (
+        <PhotoPreview uri={picked.uri} width={editorW} height={editorH} look={look} backdrop={backdrop} filterMatrix={canFilter ? filterMatrix : null} />
       ) : null}
     </>
   );
@@ -528,6 +541,9 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
           top: sharedPhoto && mediaFrame ? mediaFrame.y : (stageH - editorH) / 2,
           width: editorW, height: editorH,
         }}>
+          {FilterLayer && canFilter && activeFilter && hasOverlay(activeFilter) ? (
+            <FilterLayer filter={activeFilter} width={editorW} height={editorH} />
+          ) : null}
           {layers
             .filter((l) => l.id !== editing?.id && !l.hidden)
             .map((l) => (
@@ -588,7 +604,7 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
             <TouchableOpacity className="dark-surface" onPress={startText} style={[styles.iconBtn, styles.darkGlass]} accessibilityLabel={t("stories.text", { defaultValue: "Text" })}>
               <Icon name="Type" size={20} color="#fff" />
             </TouchableOpacity>
-            {picked.kind === "photo" && compose && PhotoPreview ? (
+            {canFilter ? (
               <TouchableOpacity className="dark-surface" onPress={() => setEffectsOpen(true)} style={[styles.iconBtn, styles.darkGlass]} accessibilityRole="button" accessibilityLabel={t("stories.effects", { defaultValue: "Effects" })}>
                 <Icon name="Wand" size={20} color="#fff" />
               </TouchableOpacity>
@@ -697,6 +713,16 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
           </View>
         </View>
       )}
+      {makerOpen && (
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={[styles.lifetimeOverlay, { backgroundColor: "transparent" }]} pointerEvents="box-none">
+          <View style={[styles.textTools, { paddingBottom: insets.bottom + 16 }]} accessibilityViewIsModal>
+            <Text style={styles.chipText}>{t("madeFilters.makeTitle", { defaultValue: "Make a filter" })}</Text>
+            <FilterMaker draft={draft} onChange={setDraft}
+              onCancel={() => { setMakerOpen(false); setEffectsOpen(true); }}
+              onSaved={(saved) => { setMadeFilter(saved); setDraft(emptyDraft()); setMakerOpen(false); setEffectsOpen(true); }} />
+          </View>
+        </KeyboardAvoidingView>
+      )}
       {effectsOpen && (
         <View style={styles.lifetimeOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setEffectsOpen(false)} accessible={false} />
@@ -707,6 +733,12 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
                 <Text style={styles.chipText}>{t("common.done", { defaultValue: "Done" })}</Text>
               </TouchableOpacity>
             </View>
+            <Text style={{ color: "hsla(0,0%,100%,0.6)", fontSize: 12 }}>{t("madeFilters.title", { defaultValue: "Filters people made" })}</Text>
+            <FilterRow value={madeFilter} onPick={setMadeFilter} videoOnly={!isPhoto}
+              onMake={() => { setEffectsOpen(false); setMakerOpen(true); }} />
+            {madeFilter ? <FilterActions filter={madeFilter} onRemoved={() => setMadeFilter(null)} /> : null}
+            {isPhoto ? <>
+            <Text style={{ color: "hsla(0,0%,100%,0.6)", fontSize: 12 }}>{t("madeFilters.looks", { defaultValue: "Looks" })}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {(Object.keys(PHOTO_LOOKS) as PhotoLook[]).map((key) => (
                 <TouchableOpacity key={key} onPress={() => setLook(key)} style={[styles.chip, styles.darkGlass]} accessibilityRole="radio" accessibilityState={{ checked: look === key }}>
@@ -729,6 +761,7 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
                 );
               })}
             </View>
+            </> : null}
           </View>
         </View>
       )}

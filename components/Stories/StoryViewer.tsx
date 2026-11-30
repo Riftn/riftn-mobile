@@ -61,7 +61,8 @@ import {
   type ShelfEntry,
   type StoryItem,
 } from "../../services/stories.service";
-import { openStoryCreator, openStoryViewer } from "../../store/stories.store";
+import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
+import { getFilter } from "../../services/made-filters.service";
 import { ageLabel, avatarOf, nameOf, startIndex } from "./story-utils";
 import StoryComments from "./StoryComments";
 import { sendStoryReply } from "./story-reply";
@@ -375,6 +376,16 @@ export default function StoryViewer({
     requireAuth(() => {
       openStoryCreator(source);
       onClose();
+    });
+  };
+
+  // "Filter: name" on a Moment made with someone's filter: try it in a new Moment.
+  const tryFilter = (id: string) => {
+    if (!me) onClose();
+    requireAuth(() => {
+      getFilter(id, true)
+        .then(({ filter }) => openFilterInCreator(filter))
+        .catch(() => toastError(t("madeFilters.notFound", { defaultValue: "Filter not found" })));
     });
   };
 
@@ -712,8 +723,15 @@ export default function StoryViewer({
           importantForAccessibility={sheet ? "no-hide-descendants" : "auto"}
         >
           <View style={[styles.bottomInner, { paddingBottom: typing ? 10 : insets.bottom + 20 }]} pointerEvents="box-none">
-          {item.caption || item.remixSourceId ? (
+          {item.caption || item.remixSourceId || item.filter ? (
             <View style={styles.captionWrap} pointerEvents="box-none">
+              {item.filter ? (
+                <TouchableOpacity style={[styles.original, styles.darkGlass]} onPress={() => tryFilter(item.filter!.id)} accessibilityRole="button"
+                  accessibilityLabel={t("madeFilters.tryCredit", { name: item.filter.name, defaultValue: "Filter: {{name}}. Tap to try it" })}>
+                  <Icon name="Wand" size={16} color="#fff" />
+                  <Text style={styles.originalText} numberOfLines={1}>{t("madeFilters.credit", { name: item.filter.name, defaultValue: "Filter: {{name}}" })}</Text>
+                </TouchableOpacity>
+              ) : null}
               {item.remixSourceId ? (
                 <TouchableOpacity style={[styles.original, styles.darkGlass]} onPress={() => void openOriginal()} disabled={openingOriginal} accessibilityRole="button">
                   <Icon name="Repeat2" size={16} color="#fff" />

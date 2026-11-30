@@ -12,7 +12,11 @@ import * as FileSystem from "expo-file-system/legacy";
 import type { StoryMention } from "../../services/stories.service";
 
 import { captionFontStyle, type CaptionFont } from "./caption-fonts";
-import { lookMatrix, PHOTO_BACKDROPS, type PhotoBackdrop, type PhotoLook } from "./story-effects";
+import { lookMatrix, madeFilterMatrix, PHOTO_BACKDROPS, type PhotoBackdrop, type PhotoLook } from "./story-effects";
+import { tintRgba, vignetteAlpha, type MadeFilter } from "../../services/made-filters.service";
+
+/** A made filter as the composer draws it: its look goes on the photo, the rest over the whole Moment. */
+export type ComposeFilter = Pick<MadeFilter, "look" | "tint" | "vignette" | "frameUrl">;
 
 export const OUT_W = 1080;
 export const OUT_H = 1920;
@@ -104,7 +108,7 @@ export function mentionBoxes(layers: TextLayer[], height = OUT_H): StoryMention[
   });
 }
 
-function drawCover(canvas: SkCanvas, image: SkImage, look: PhotoLook = "none", backdrop: PhotoBackdrop = "blur", frameHeight = OUT_H) {
+function drawCover(canvas: SkCanvas, image: SkImage, look: PhotoLook = "none", backdrop: PhotoBackdrop = "blur", frameHeight = OUT_H, filterMatrix: number[] | null = null) {
   const sw = image.width();
   const sh = image.height();
   const source = Skia.XYWHRect(0, 0, sw, sh);
@@ -130,9 +134,45 @@ function drawCover(canvas: SkCanvas, image: SkImage, look: PhotoLook = "none", b
     canvas.drawImageRect(image, source, centeredRect(fill), blur);
   }
   const photo = Skia.Paint();
-  const matrix = lookMatrix(look);
+  const matrix = filterMatrix ?? lookMatrix(look);
   if (matrix) photo.setColorFilter(Skia.ColorFilter.MakeMatrix(matrix));
   canvas.drawImageRect(image, source, centeredRect(fit), photo);
+}
+
+async function loadFrame(url: string | null | undefined): Promise<SkImage | null> {
+  if (!url) return null;
+  try {
+    return Skia.Image.MakeImageFromEncoded(await Skia.Data.fromURI(url));
+  } catch {
+    return null;
+  }
+}
+
+/** Wash, vignette and frame over a canvas that already holds the picture. Same order as web: wash, vignette, frame. */
+function drawFilterOverlay(canvas: SkCanvas, filter: ComposeFilter, frame: SkImage | null, w: number, h: number) {
+  const wash = tintRgba(filter.tint);
+  if (wash) {
+    const paint = Skia.Paint();
+    paint.setColor(Skia.Color(wash));
+    canvas.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
+  }
+  const edge = vignetteAlpha(filter.vignette);
+  if (edge) {
+    const paint = Skia.Paint();
+    paint.setShader(Skia.Shader.MakeRadialGradient(
+      { x: w / 2, y: h / 2 }, Math.hypot(w, h) / 2,
+      [Skia.Color("rgba(0,0,0,0)"), Skia.Color("rgba(0,0,0,0)"), Skia.Color(`rgba(0,0,0,${edge})`)], [0, 0.45, 1], TileMode.Clamp,
+    ));
+    canvas.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
+  }
+  if (frame) {
+    const fw = frame.width();
+    const fh = frame.height();
+    const scale = Math.max(w / fw, h / fh);
+    const dw = fw * scale;
+    const dh = fh * scale;
+    canvas.drawImageRect(frame, Skia.XYWHRect(0, 0, fw, fh), Skia.XYWHRect((w - dw) / 2, (h - dh) / 2, dw, dh), Skia.Paint());
+  }
 }
 
 async function save(snapshot: SkImage, png: boolean): Promise<string> {
@@ -144,7 +184,7 @@ async function save(snapshot: SkImage, png: boolean): Promise<string> {
 }
 
 /** The photo and its words, flattened into one 1080 x 1920 JPEG. */
-export async function composePhoto(uri: string, layers: TextLayer[], look: PhotoLook = "none", backdrop: PhotoBackdrop = "blur", height = OUT_H): Promise<string> {
+export async function composePhoto(uri: string, layers: TextLayer[], look: PhotoLook = "none", backdrop: PhotoBackdrop = "blur", height = OUT_H, filter: ComposeFilter | null = null): Promise<string> {
   let image = await Skia.Data.fromURI(uri).then(data => Skia.Image.MakeImageFromEncoded(data)).catch(() => null);
   if (!image) {
     // The native photo loader can read formats such as HEIC that Skia rejects.
@@ -161,20 +201,24 @@ export async function composePhoto(uri: string, layers: TextLayer[], look: Photo
   if (!surface) throw new Error("could not allocate surface");
   const canvas = surface.getCanvas();
   canvas.clear(Skia.Color("#000000"));
-  drawCover(canvas, image, look, backdrop, height);
+  drawCover(canvas, image, look, backdrop, height, filter ? madeFilterMatrix(filter.look) : null);
+  if (filter) drawFilterOverlay(canvas, filter, await loadFrame(filter.frameUrl), OUT_W, height);
   layers.forEach((l) => drawText(canvas, l, height));
   surface.flush();
   return save(surface.makeImageSnapshot().makeNonTextureImage(), false);
 }
 
-/** A video moment's words on a transparent PNG, or null when there are none. */
-export async function composeOverlay(layers: TextLayer[]): Promise<string | null> {
+/** A video moment's words (and a made filter's wash, vignette and frame) on a transparent PNG, or null when there are none. */
+export async function composeOverlay(layers: TextLayer[], filter: ComposeFilter | null = null): Promise<string | null> {
   const visible = layers.filter((l) => l.text.trim());
-  if (!visible.length) return null;
+  const frame = filter ? await loadFrame(filter.frameUrl) : null;
+  const paint = !!filter && (!!tintRgba(filter.tint) || filter.vignette > 0 || !!frame);
+  if (!visible.length && !paint) return null;
   const surface = Skia.Surface.Make(OUT_W, OUT_H) ?? Skia.Surface.MakeOffscreen(OUT_W, OUT_H);
   if (!surface) throw new Error("could not allocate overlay surface");
   const canvas = surface.getCanvas();
   canvas.clear(Skia.Color("transparent"));
+  if (filter && paint) drawFilterOverlay(canvas, filter, frame, OUT_W, OUT_H);
   visible.forEach((l) => drawText(canvas, l));
   surface.flush();
   return save(surface.makeImageSnapshot().makeNonTextureImage(), true);
