@@ -71,6 +71,13 @@
     "tomorrow": "Demain 20 h",
     "inThreeDays": "Dans 3 jours, 20 h"
   },
+  "chat": {
+    "groupTyping": {
+      "many": "{{name}} et {{others}} autres écrivent…",
+      "one": "{{name}} écrit…",
+      "two": "{{first}} et {{second}} écrivent…"
+    }
+  },
   "autoSave": {
     "saving": "Enregistrement…",
     "saved": "Enregistré",
@@ -2694,6 +2701,7 @@
     "downvote": "Voter contre",
     "removeDownvote": "Retirer le vote contre",
     "communityMuted": "Rendu muet par la modération décentralisée. La communauté n'a pas aimé ton message ! Réessaie dans {{wait}}.",
+    "linksForMods": "Les liens dans le Chat public sont réservés aux modérateurs. Retire le lien pour envoyer.",
     "muteHour": "1 heure",
     "muteHours": "{{count}} heures",
     "muteDay": "1 jour",

@@ -71,6 +71,13 @@
     "tomorrow": "Tomorrow 8 PM",
     "inThreeDays": "In 3 days, 8 PM"
   },
+  "chat": {
+    "groupTyping": {
+      "many": "{{name}} and {{others}} others are typing…",
+      "one": "{{name}} is typing…",
+      "two": "{{first}} and {{second}} are typing…"
+    }
+  },
   "autoSave": {
     "saving": "Saving…",
     "saved": "Saved",
@@ -2562,6 +2569,7 @@
     "downvote": "Downvote",
     "removeDownvote": "Remove downvote",
     "communityMuted": "Muted by decentralized moderation. The community didn't like your input! Try again in {{wait}}.",
+    "linksForMods": "Links in Public Chat are for moderators. Remove the link to send.",
     "muteHour": "1 hour",
     "muteHours": "{{count}} hours",
     "muteDay": "1 day",

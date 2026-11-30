@@ -33,6 +33,10 @@ export function chatRefusalText(data: ChatRefusalPayload | null | undefined): st
   if (data?.code === "COMMUNITY_MUTED" && typeof data.retryAfterSeconds === "number") {
     return communityMuteText({ until: Date.now() + data.retryAfterSeconds * 1000 });
   }
+  // Public Chat: outside links are for moderators (Requests edae9336).
+  if (data?.code === "AUTOMOD" && data.rule === "links") {
+    return t("publicChat.linksForMods", { defaultValue: "Links in Public Chat are for moderators. Remove the link to send." });
+  }
   return data?.message || "";
 }
 

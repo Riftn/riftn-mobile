@@ -71,6 +71,13 @@
     "tomorrow": "Yarın 20:00",
     "inThreeDays": "3 gün sonra, 20:00"
   },
+  "chat": {
+    "groupTyping": {
+      "many": "{{name}} ve {{others}} kişi daha yazıyor…",
+      "one": "{{name}} yazıyor…",
+      "two": "{{first}} ve {{second}} yazıyor…"
+    }
+  },
   "autoSave": {
     "saving": "Kaydediliyor…",
     "saved": "Kaydedildi",
@@ -3540,6 +3547,7 @@
     "downvote": "Olumsuz oy ver",
     "removeDownvote": "Olumsuz oyu geri al",
     "communityMuted": "Merkeziyetsiz moderasyonla susturuldun. Topluluk yazdıklarını beğenmedi! {{wait}} sonra tekrar dene.",
+    "linksForMods": "Genel Sohbet'te bağlantıları yalnızca moderatörler paylaşabilir. Göndermek için bağlantıyı kaldır.",
     "muteHour": "1 saat",
     "muteHours": "{{count}} saat",
     "muteDay": "1 gün",
