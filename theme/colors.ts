@@ -7,7 +7,6 @@
 export const APP_THEMES = [
   'system',
   'system-light',
-  'colourful',
   'immersive',
   'minimal',
   'glass',
@@ -22,6 +21,7 @@ export const APP_THEMES = [
   'island',
   'hacker',
   'horror',
+  'colourful',
 ] as const;
 
 export type AppThemeName = (typeof APP_THEMES)[number];
