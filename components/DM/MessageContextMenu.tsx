@@ -1,6 +1,6 @@
 import { openMessageReport } from "../common/MessageReportHost";
 import MessageSurface from "../DM/MessageSurface";
-import React, { memo, useCallback, useMemo } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -773,25 +773,46 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   const reactorPeople = useMemo(() => new Set(reacted.flatMap(([, who]) => who.map((a) => a.toLowerCase()))).size, [reacted]);
   const showReactors = !!onShowReactors && reactorPeople > 0;
 
-  const actionsCardHeight =
+  const estimatedActionsHeight =
     actions.length * ACTION_ROW_HEIGHT + ACTIONS_CARD_PADDING +
     (canReact ? REACTION_STRIP_HEIGHT : 0) + (showReactors ? ACTION_ROW_HEIGHT + 1 : 0);
 
-  const { messageTop, actionsTop, actionsBelow } = useMemo(() => {
+  // Real heights, once drawn. Larger text sizes, long translations and
+  // wrapped labels make the rows taller than the estimate, and a long
+  // message makes the lifted bubble taller than the screen, which is what
+  // pushed the card off the bottom.
+  const [measuredActionsH, setMeasuredActionsH] = useState(0);
+  const [measuredMsgH, setMeasuredMsgH] = useState(0);
+  useEffect(() => {
+    if (!visible) {
+      setMeasuredActionsH(0);
+      setMeasuredMsgH(0);
+    }
+  }, [visible, message?._id]);
+  const actionsCardHeight = measuredActionsH > 0 ? measuredActionsH : estimatedActionsHeight;
+
+  const { messageTop, actionsTop, messageMaxHeight } = useMemo(() => {
     if (!layout)
       return {
         messageTop: SCREEN_HEIGHT * 0.3,
         actionsTop: SCREEN_HEIGHT * 0.5,
-        actionsBelow: true,
+        messageMaxHeight: undefined as number | undefined,
       };
 
     const safeTop = insets.top + 16;
     const safeBottom = SCREEN_HEIGHT - insets.bottom - 16;
+    const room = safeBottom - safeTop;
     // Float includes sender header (~36px) + date below bubble (~24px)
     const FLOAT_EXTRA = 60;
-    const msgH = layout.height + FLOAT_EXTRA;
-    const actionsH = actionsCardHeight;
+    const naturalMsgH = measuredMsgH > 0 ? measuredMsgH : layout.height + FLOAT_EXTRA;
+    const actionsH = Math.min(actionsCardHeight, room);
     const gap = 8;
+
+    // The menu always fits whole: a message too tall to sit beside it is
+    // trimmed to the space left (the full text is still in the chat).
+    const msgRoom = Math.max(0, room - gap - actionsH);
+    const msgH = Math.min(naturalMsgH, msgRoom);
+    const maxH = naturalMsgH > msgRoom ? msgRoom : undefined;
 
     let mTop = layout.y - 36; // offset up to account for sender header above bubble
     let below = true;
@@ -802,18 +823,20 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     // Try placing actions below the message
     if (mTop + msgH + gap + actionsH > safeBottom) {
       // Try above instead
-      if (mTop - gap - actionsH >= safeTop) {
+      if (mTop - gap - actionsH >= safeTop && mTop + msgH <= safeBottom) {
         below = false;
       } else {
-        // Clamp: push message up enough to fit both
+        // Push the message up enough to fit both
         mTop = safeBottom - msgH - gap - actionsH;
         if (mTop < safeTop) mTop = safeTop;
       }
     }
 
-    const aTop = below ? mTop + msgH + gap : mTop - gap - actionsH;
-    return { messageTop: mTop, actionsTop: aTop, actionsBelow: below };
-  }, [layout, insets, SCREEN_HEIGHT, actionsCardHeight]);
+    let aTop = below ? mTop + msgH + gap : mTop - gap - actionsH;
+    // Last guard: the card never leaves the screen.
+    aTop = Math.max(safeTop, Math.min(aTop, safeBottom - actionsH));
+    return { messageTop: mTop, actionsTop: aTop, messageMaxHeight: maxH };
+  }, [layout, insets, SCREEN_HEIGHT, actionsCardHeight, measuredMsgH]);
 
   if (!visible || !message) return null;
 
@@ -863,9 +886,17 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
           left: isMine ? undefined : PADDING,
           right: isMine ? PADDING : undefined,
           maxWidth: SCREEN_WIDTH - PADDING * 2,
+          maxHeight: messageMaxHeight,
+          overflow: messageMaxHeight !== undefined ? "hidden" : undefined,
         }}
       >
-        <Pressable onPress={onClose}>
+        <Pressable
+          onPress={onClose}
+          onLayout={(e) => {
+            const h = Math.round(e.nativeEvent.layout.height);
+            if (h > 0 && h !== measuredMsgH) setMeasuredMsgH(h);
+          }}
+        >
           <FloatingMessage message={message} isMine={isMine} senderInfo={senderInfo} />
         </Pressable>
       </Animated.View>
@@ -884,7 +915,12 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
           maxWidth: 280,
         }}
       >
-        <Pressable>
+        <Pressable
+          onLayout={(e) => {
+            const h = Math.round(e.nativeEvent.layout.height);
+            if (h > 0 && h !== measuredActionsH) setMeasuredActionsH(h);
+          }}
+        >
           <View className="rounded-xl overflow-hidden py-1">
               <MessageSurface radius={12} />
             {canReact && (
