@@ -18929,6 +18929,11 @@
     "yourRoyaltyShort": "You earn on resales"
   },
   "nftCreate": {
+    "makePicture": "Make a picture from this",
+    "remakePicture": "Make another picture",
+    "makingPicture": "Making the picture…",
+    "pictureFailed": "Could not make the picture. Try again.",
+    "freePictures": "{{left}} free left",
     "back": "Back",
     "kindTitle": "Create NFT",
     "kindNft": "Normal NFT",

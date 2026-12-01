@@ -20346,6 +20346,11 @@
     "yourRoyaltyShort": "Yeniden satışlardan kazanırsın"
   },
   "nftCreate": {
+    "makePicture": "Bundan bir görsel oluştur",
+    "remakePicture": "Başka bir görsel oluştur",
+    "makingPicture": "Görsel oluşturuluyor…",
+    "pictureFailed": "Görsel oluşturulamadı. Tekrar dene.",
+    "freePictures": "{{left}} ücretsiz hak kaldı",
     "back": "Geri",
     "kindTitle": "NFT oluştur",
     "kindNft": "Normal NFT",

@@ -19552,6 +19552,11 @@
     "yourRoyaltyShort": "تربح من إعادة البيع"
   },
   "nftCreate": {
+    "makePicture": "أنشئ صورة من هذا النص",
+    "remakePicture": "أنشئ صورة أخرى",
+    "makingPicture": "جارٍ إنشاء الصورة…",
+    "pictureFailed": "تعذّر إنشاء الصورة. حاول مرة أخرى.",
+    "freePictures": "المتبقي مجانًا: {{left}}",
     "back": "رجوع",
     "kindTitle": "إنشاء NFT",
     "kindNft": "NFT عادي",

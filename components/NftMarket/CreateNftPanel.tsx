@@ -32,6 +32,9 @@ import { KeepDarkScope } from "../../libs/jsx/tone";
 import { HAS_SKIA, optionalSkia } from "../../libs/skia";
 import { formatCount } from "../../libs/format-count";
 import { toastError, toastSuccess } from "../../libs/toast";
+import CreditPaywallSheet from "../Assistant/CreditPaywallSheet";
+import { DEFAULT_IMAGE_MODEL, IMAGE_MODEL_OPTIONS } from "../../config/ai-models.constants";
+import * as FileSystem from "expo-file-system/legacy";
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const MAX_SUPPLY = 1_000_000_000;
@@ -40,6 +43,8 @@ const MAX_ROYALTY_BPS = 1000;
 const FRACTION_PIECES = 1000;
 /** Words-only NFTs are drawn on this card (same as web and libs/nftTextArt). */
 const TEXT_CARD = { background: "#0b0b0c", ink: "#ffffff" };
+/** What the picture maker is asked for: the writer's words, as square art with no lettering (same as web). */
+const picturePrompt = (words: string) => `Square artwork for a collectible NFT, no words or letters in the picture. ${words}`;
 const EARN_CHOICES = [0, 250, 500, 1000];
 const CHAINS = (supportedChainIdsForMinting as number[]).filter((c) => (MARKET_CHAINS as readonly number[]).includes(c));
 const pctLabel = (bps: number) => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
@@ -138,7 +143,11 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
     return q ? describeCost(q, sponsored, t) : null;
   };
 
-  const busy = uploading || isMinting;
+  // "Make a picture from my words": the usual image sheet (free starter images first).
+  const [drawing, setDrawing] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [pictureModel, setPictureModel] = useState<string>(DEFAULT_IMAGE_MODEL);
+  const busy = uploading || isMinting || drawing;
   const typed = Number(copiesText);
   const copies = kind === "fraction"
     ? FRACTION_PIECES
@@ -203,6 +212,38 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
     const mimeType = a.mimeType || "image/jpeg";
     setArt({ uri: a.uri, name: a.fileName || `nft.${mimeType.split("/")[1] || "jpg"}`, mimeType });
     setArtUri(a.uri);
+  };
+
+  const makePicture = () => {
+    if (busy || !text) return;
+    if (!me && !preview) { onSignIn(); return; }
+    setPayOpen(true);
+  };
+
+  const draw = async (pay: { txHash?: string; useFree?: boolean }) => {
+    setPayOpen(false);
+    if (!text || preview) return;
+    setDrawing(true);
+    try {
+      const { generateImage } = await import("../../services/ai.service");
+      const res = await generateImage({ prompt: picturePrompt(text), model: pictureModel, aspectRatio: "1:1", ...(pay.txHash ? { txHash: pay.txHash } : { useFree: true }) }, me);
+      if (!res?.imageUrl) throw new Error(res?.error || "no picture");
+      const ext = /\.png(\?|$)/i.test(res.imageUrl) || res.imageUrl.startsWith("data:image/png") ? "png" : "jpg";
+      const dest = `${FileSystem.cacheDirectory}nft-picture-${Date.now()}.${ext}`;
+      if (res.imageUrl.startsWith("data:")) {
+        await FileSystem.writeAsStringAsync(dest, res.imageUrl.split(",")[1] ?? "", { encoding: FileSystem.EncodingType.Base64 });
+      } else {
+        const got = await FileSystem.downloadAsync(res.imageUrl, dest);
+        if (got.status >= 400) throw new Error("download failed");
+      }
+      const mimeType = ext === "png" ? "image/png" : "image/jpeg";
+      setArt({ uri: dest, name: `nft-picture.${ext}`, mimeType });
+      setArtUri(dest);
+    } catch {
+      toastError(t("nftCreate.pictureFailed", { defaultValue: "Couldn't make the picture. Try again." }));
+    } finally {
+      setDrawing(false);
+    }
   };
 
   const confirm = async () => {
@@ -490,10 +531,37 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
             accessibilityLabel={t("nftCreate.text", { defaultValue: "Text" })}
             placeholder={t("nftCreate.writeSomething", { defaultValue: "Write something" })}
             placeholderTextColor="rgba(255,255,255,0.4)"
-            style={[styles.description, { minHeight: 64 }]}
+            textAlignVertical="top"
+            style={[styles.description, styles.textBox, { borderColor: kit.hairline }]}
           />
+          {text ? (
+            <View style={styles.pictureRow}>
+              <KitButton
+                variant="quiet"
+                label={drawing
+                  ? t("nftCreate.makingPicture", { defaultValue: "Making the picture…" })
+                  : art ? t("nftCreate.remakePicture", { defaultValue: "Make another picture" }) : t("nftCreate.makePicture", { defaultValue: "Make a picture from this" })}
+                icon={drawing ? <ActivityIndicator size="small" color="rgba(255,255,255,0.8)" /> : <Icon name="WandSparkles" size={16} color="rgba(255,255,255,0.85)" />}
+                disabled={busy}
+                onPress={makePicture}
+              />
+            </View>
+          ) : null}
         </View>
       )}
+      <CreditPaywallSheet
+        visible={payOpen}
+        title={t("nftCreate.makePicture", { defaultValue: "Make a picture from this" })}
+        icon="Image"
+        models={IMAGE_MODEL_OPTIONS.map((m) => ({ id: m.id, name: m.name, description: m.description, emoji: m.emoji, baseCostUsd: m.baseCostUsd }))}
+        selectedModelId={pictureModel}
+        onSelectModel={setPictureModel}
+        quoteKind="image"
+        isBusy={drawing}
+        onClose={() => setPayOpen(false)}
+        onConfirm={(txHash) => { void draw({ txHash }); }}
+        onConfirmFree={() => { void draw({ useFree: true }); }}
+      />
 
       <View>
         <View style={[styles.group, { borderColor: kit.hairline }]}>
@@ -570,10 +638,10 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
       </View>
 
       <KitButton
-        label={busy ? t("nftCreate.minting", { defaultValue: "Minting…" }) : cost
+        label={busy && !drawing ? t("nftCreate.minting", { defaultValue: "Minting…" }) : cost
           ? t("nftCreate.generateWithCost", { defaultValue: "{{label}} · {{cost}}", label: generateLabel, cost: cost.primary })
           : generateLabel}
-        icon={busy ? <ActivityIndicator size="small" color="#0B0B0C" /> : undefined}
+        icon={busy && !drawing ? <ActivityIndicator size="small" color="#0B0B0C" /> : undefined}
         disabled={!ready || busy}
         onPress={() => void confirm()}
       />
@@ -591,6 +659,9 @@ const styles = StyleSheet.create({
   backText: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "500" },
   title: { color: "#FFFFFF", fontSize: 24, fontWeight: "700", letterSpacing: -0.3, paddingHorizontal: 4, paddingVertical: 0 },
   description: { color: "rgba(255,255,255,0.7)", fontSize: 15, paddingHorizontal: 4, paddingTop: 4, paddingBottom: 0 },
+  // Post-sized writing box: room for a few lines, like the post composer.
+  textBox: { minHeight: 160, maxHeight: 320, fontSize: 16, lineHeight: 22, color: "rgba(255,255,255,0.9)", marginTop: 10, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.04)" },
+  pictureRow: { flexDirection: "row", marginTop: 10 },
   group: { borderRadius: 18, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", overflow: "hidden" },
   row: { height: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, gap: 12 },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.10)" },

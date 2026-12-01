@@ -19753,6 +19753,11 @@
     "yourRoyaltyShort": "Je verdient bij doorverkoop"
   },
   "nftCreate": {
+    "makePicture": "Maak hier een afbeelding van",
+    "remakePicture": "Maak een andere afbeelding",
+    "makingPicture": "Afbeelding maken…",
+    "pictureFailed": "De afbeelding kon niet worden gemaakt. Probeer het opnieuw.",
+    "freePictures": "Nog {{left}} gratis",
     "back": "Terug",
     "kindTitle": "NFT maken",
     "kindNft": "Gewone NFT",

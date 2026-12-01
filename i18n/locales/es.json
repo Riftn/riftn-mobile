@@ -19501,6 +19501,11 @@
     "yourRoyaltyShort": "Ganas en las reventas"
   },
   "nftCreate": {
+    "makePicture": "Crear una imagen con esto",
+    "remakePicture": "Crear otra imagen",
+    "makingPicture": "Creando la imagen…",
+    "pictureFailed": "No se pudo crear la imagen. Inténtalo de nuevo.",
+    "freePictures": "Quedan {{left}} gratis",
     "back": "Atrás",
     "kindTitle": "Crear NFT",
     "kindNft": "NFT normal",
