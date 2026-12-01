@@ -31,3 +31,9 @@ describe('stripTranslatorNote', () => {
     expect(stripTranslatorNote('(hi)', '(merhaba)')).toBe('(merhaba)');
   });
 });
+describe('stripTranslatorNote, notes seen in the cache', () => {
+  it('cuts everything after the first rule line', () => {
+    const out = 'Tepki simgesi üst üste bindirme için ikon\n\n---\n*(Eğer sadece bu metin ise, orijinalini döndürürüm.)*\n\n**Orijinal metin:**\nReaction icon\n\n---\n*(x)*';
+    expect(stripTranslatorNote('Reaction icon overlay for sent reactions', out)).toBe('Tepki simgesi üst üste bindirme için ikon');
+  });
+});

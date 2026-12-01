@@ -20,8 +20,9 @@ export function stripTranslatorNote(source: string, output: string): string {
   const lines = output.replace(/\s+$/u, '').split('\n');
 
   if (!sourceLines.some((line) => RULE_LINE.test(line))) {
-    // Last rule line that has translation above it and something under it.
-    for (let i = lines.length - 1; i > 0; i -= 1) {
+    // First rule line with translation above it: the author wrote none, so
+    // everything from there down is the model talking about its work.
+    for (let i = 1; i < lines.length; i += 1) {
       if (RULE_LINE.test(lines[i]) && lines.slice(0, i).some((line) => line.trim())) {
         lines.length = i;
         break;
