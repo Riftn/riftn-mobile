@@ -4674,6 +4674,7 @@
     "communityChatMany": "{{name}} + {{others}} آخرين صيفطو رسائل ف “{{community}}”",
     "communityChatOne": "{{name}} صيفط رسالة ف “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} دخل لـ Riftn بالرابط ديال الدعوة ديالك",
       "bountyApplied": "{{name}} سجلت على مناقبك",
       "bountyAppliedNamed": "{{name}} سجلت على مناقبك “{{title}}”",
       "bountyReply": "{{name}} ردت على مناقبك",

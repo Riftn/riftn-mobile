@@ -4676,6 +4676,7 @@
     "communityChatMany": "{{name}} + {{others}} wakkuna “{{community}}” nisqapi willakuykunata apachirqanku",
     "communityChatOne": "{{name}} “{{community}}” nisqapi willakuyta apachirqan",
     "custom": {
+      "affiliateJoined": "{{name}} Riftnman hukllawakurqa invitación linkiykiwan",
       "bountyApplied": "{{name}} suñaynikiman mañakusunki",
       "bountyAppliedNamed": "{{name}} “{{title}}” nisqa suñaynikiman mañakusunki",
       "bountyReply": "{{name}} suñaynikiman kutichimun",

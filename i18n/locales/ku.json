@@ -4716,6 +4716,7 @@
     "communityChatMany": "{{name}} + {{others}} yên din di “{{community}}” de peyam şandin",
     "communityChatOne": "{{name}} di “{{community}}” de peyamek şand",
     "custom": {
+      "affiliateJoined": "{{name}} bi lînka vexwendina te tevlî Riftn bû",
       "bountyApplied": "{{name}} ji bo peywira te ya xelatdar serlêdan kir",
       "bountyAppliedNamed": "{{name}} ji bo peywira te ya xelatdar “{{title}}” serlêdan kir",
       "bountyReply": "{{name}} bersiva peywira te ya xelatdar da",

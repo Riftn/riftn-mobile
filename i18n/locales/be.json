@@ -4688,6 +4688,7 @@
     "communityChatMany": "{{name}} + {{others}} іншых адправілі паведамленні ў «{{community}}»",
     "communityChatOne": "{{name}} адправіў паведамленне ў «{{community}}»",
     "custom": {
+      "affiliateJoined": "{{name}} далучыўся да Riftn па вашай спасылцы-запрашэнні",
       "bountyApplied": "{{name}} прымяняецца да вашай узнагароды",
       "bountyAppliedNamed": "{{name}} прымяняецца да вашай узнагароды “{{title}}”",
       "bountyReply": "{{name}} адказаў на вашу ўзнагароду",

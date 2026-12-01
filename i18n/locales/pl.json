@@ -4721,6 +4721,7 @@
     "communityChatMany": "{{name}} + {{others}} innych wysłało wiadomości w „{{community}}”",
     "communityChatOne": "{{name}} wysłał(a) wiadomość w „{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} dołączył do Riftn przez Twój link z zaproszeniem",
       "bountyApplied": "{{name}} złożył wniosek o nagrodę",
       "bountyAppliedNamed": "{{name}} złożył wniosek o nagrodę „{{title}}”",
       "bountyReply": "{{name}} odpowiedział na Twoją nagrodę",

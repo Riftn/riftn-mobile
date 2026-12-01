@@ -4732,6 +4732,7 @@
     "communityChatMany": "{{name}} + {{others}} người khác đã gửi tin nhắn trong “{{community}}”",
     "communityChatOne": "{{name}} đã gửi một tin nhắn trong “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} đã tham gia Riftn qua liên kết mời của bạn",
       "bountyApplied": "{{name}} đã nộp đơn cho bounties của bạn",
       "bountyAppliedNamed": "{{name}} đã nộp đơn cho bounties của bạn “{{title}}”",
       "bountyReply": "{{name}} đã trả lời bounties của bạn",

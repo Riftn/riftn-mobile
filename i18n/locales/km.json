@@ -4688,6 +4688,7 @@
     "communityChatMany": "{{name}} + {{others}} នាក់ផ្សេងទៀតបានផ្ញើសារនៅក្នុង “{{community}}”",
     "communityChatOne": "{{name}} បានផ្ញើសារនៅក្នុង “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} បានចូលរួម Riftn តាមតំណអញ្ជើញរបស់អ្នក",
       "bountyApplied": "{{name}} បានដាក់ពាក្យសម្រាប់រង្វាន់របស់អ្នក",
       "bountyAppliedNamed": "{{name}} បានដាក់ពាក្យសម្រាប់រង្វាន់របស់អ្នក “{{title}}”",
       "bountyReply": "{{name}} បានឆ្លើយតបទៅនឹងរង្វាន់របស់អ្នក",

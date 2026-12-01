@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + өөр {{others}} хүн «{{community}}» дээр мессеж илгээлээ",
     "communityChatOne": "{{name}} «{{community}}» дээр мессеж илгээлээ",
     "custom": {
+      "affiliateJoined": "{{name}} таны урилгын холбоосоор Riftn-д нэгдлээ",
       "bountyApplied": "{{name}} таны шагналд бүртгүүллээ",
       "bountyAppliedNamed": "{{name}} таны хөнгөлөлтөнд {{title}} ”",
       "bountyReply": "{{name}} таны хөнгөлөлт рүү хариулав",

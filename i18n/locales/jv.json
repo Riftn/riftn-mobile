@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} liyane ngirim pesen ing “{{community}}”",
     "communityChatOne": "{{name}} ngirim pesen ing “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} gabung ing Riftn lewat link undanganmu",
       "bountyApplied": "{{name}} wis nglamar bounty-mu",
       "bountyAppliedNamed": "{{name}} wis nglamar bounty-mu “{{title}}”",
       "bountyReply": "{{name}} wis mbales bounty-mu",

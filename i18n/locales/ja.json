@@ -4713,6 +4713,7 @@
       "bountyReplyNamed": "{{name}}はバウティ「{{title}}」に対してあなたに返信しました",
       "bountyReply": "{{name}}はバウティに対してあなたに返信しました",
       "bountyAppliedNamed": "{{name}}はバウティ「{{title}}」に応募しました",
+      "affiliateJoined": "{{name}}さんがあなたの招待リンクからRiftnに参加しました",
       "bountyApplied": "{{name}}はバウティに応募しました",
       "bountySubmittedNamed": "{{name}}はバウティ「{{title}}」に対して作業を提出しました",
       "bountySubmitted": "{{name}}はバウティに対して作業を提出しました",

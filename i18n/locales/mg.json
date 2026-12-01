@@ -4698,6 +4698,7 @@
     "communityChatMany": "{{name}} + {{others}} hafa dia nandefa hafatra tao amin'ny “{{community}}”",
     "communityChatOne": "{{name}} dia nandefa hafatra tao amin'ny “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} niditra tao amin'ny Riftn tamin'ny rohy fanasanao",
       "bountyApplied": "{{name}} dia nampihatra tamin’ny valisoanao",
       "bountyAppliedNamed": "{{name}} dia nampihatra tamin’ny valisoanao “{{title}}”",
       "bountyReply": "{{name}} dia namaly ny valisoanao",

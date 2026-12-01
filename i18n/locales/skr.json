@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} ٻئے “{{community}}” وچ سنیہے بھیجے",
     "communityChatOne": "{{name}} “{{community}}” وچ ہک سنیہا بھیجیا",
     "custom": {
+      "affiliateJoined": "{{name}} تہاݙے دعوتی لنک نال Riftn وچ شامل تھیا",
       "bountyApplied": "{{name}} نے آپ کی بونٹی پر درخواست دی",
       "bountySubmitted": "{{name}} نے آپ کی بونٹی پر کام پیش کیا",
       "commentMention": "{{name}} نے آپ کو ایک تبصرے میں ذکر کیا",

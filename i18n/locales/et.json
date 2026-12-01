@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} teist saatsid sõnumeid kogukonnas „{{community}}“",
     "communityChatOne": "{{name}} saatis sõnumi kogukonnas „{{community}}“",
     "custom": {
+      "affiliateJoined": "{{name}} liitus Riftniga sinu kutselingi kaudu",
       "bountyApplied": "{{name}} rakendatud sinu boonusele",
       "bountyAppliedNamed": "{{name}} rakendatud sinu boonusele „{{title}}“",
       "bountyReply": "{{name}} vastas sinu boonusele",

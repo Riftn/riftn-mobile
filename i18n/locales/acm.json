@@ -4683,6 +4683,7 @@
       "repostedPosts": "{{name}} أعاد نشر {{count}} من نشراتك",
       "sentNotification": "{{name}} أرسل لك إشعار",
       "stageLiveNamed": "مرحلة {{name}} “{{title}}” الآن مباشرة — اضغط للاستماع",
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط دعوتك",
       "bountyApplied": "{{name}} قِيلَ لَك في جَزَائِك",
       "bountyAppliedNamed": "{{name}} تطبيق على جائزة {{title}}",
       "bountySubmitted": "{{name}} قدمت عملك على جائزةك",

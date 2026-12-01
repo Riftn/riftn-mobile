@@ -4682,6 +4682,7 @@
       "governanceComment": "{{name}} ترك تعليق على مقترحك",
       "governanceVote": "{{name}} صوت على مقترحك",
       "stageLiveNamed": "مسرح “{{name}}” “{{title}}” حي الآن – اضغط للاستماع",
+      "affiliateJoined": "{{name}} دخل Riftn برابط دعوتك",
       "bountyApplied": "{{name}} سجلت على مناقبتك",
       "bountyAppliedNamed": "{{name}} سجلت على مناقبتك “{{title}}”",
       "bountyReply": "{{name}} ردت على مناقبتك",

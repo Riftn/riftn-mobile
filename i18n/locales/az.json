@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} nəfər “{{community}}” icmasında mesaj göndərdi",
     "communityChatOne": "{{name}} “{{community}}” icmasında mesaj göndərdi",
     "custom": {
+      "affiliateJoined": "{{name}} dəvət linkinizlə Riftn-ə qoşuldu",
       "bountyApplied": "{{name}} sizin bəyəndə müraciət etdi",
       "bountyAppliedNamed": "{{name}} sizin bəyəndə “{{title}}” müraciət etdi",
       "bountyReply": "{{name}} sizin bəyəndə cavab verdi",

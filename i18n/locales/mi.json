@@ -4678,6 +4678,7 @@
       "featureLikeNamed": "I pai a {{name}} ki tō tono āhuatanga “{{title}}”",
       "featureMentionNamed": "I whakahua a {{name}} i a koe ki “{{title}}”",
       "governanceVoteNamed": "I pōti a {{name}} ki tō marohi “{{title}}”",
+      "affiliateJoined": "Kua hono mai a {{name}} ki Riftn mā tō hono pōwhiri",
       "bountyApplied": "I tono a {{name}} ki tō utu",
       "bountyAppliedNamed": "I tono a {{name}} ki tō utu “{{title}}”",
       "bountyReply": "I whakautu a {{name}} ki tō utu",

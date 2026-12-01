@@ -4676,6 +4676,7 @@
     "communityChatOne": "{{name}} nosūtīja ziņu kopienā “{{community}}”",
     "custom": {
       "featureComment": "{{name}} komentēja jūsu vēlumu",
+      "affiliateJoined": "{{name}} pievienojās Riftn ar jūsu ielūguma saiti",
       "bountyApplied": "{{name}} pieprasīja iesniegt darbu uz jūsu bountiju",
       "bountyAppliedNamed": "{{name}} pieprasīja iesniegt darbu uz jūsu bountiju “{{title}}”",
       "bountyReply": "{{name}} atbildēja uz jūsu bountiju",

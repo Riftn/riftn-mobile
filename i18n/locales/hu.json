@@ -4701,6 +4701,7 @@
     "communityChatMany": "{{name}} + {{others}} másik üzeneteket küldtek ide: „{{community}}”",
     "communityChatOne": "{{name}} üzenetet küldött ide: „{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} a meghívó linkeddel csatlakozott a Riftnhez",
       "bountyApplied": "{{name}} beadta a jelentkezését a bónuszodra",
       "bountyAppliedNamed": "{{name}} beadta a jelentkezését a bónuszodra „{{title}}”",
       "bountyReply": "{{name}} válaszolt a bónuszodra",

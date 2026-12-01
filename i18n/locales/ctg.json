@@ -4742,6 +4742,7 @@
       "governanceVoteNamed": "{{name}} আপনার প্রস্তাব “{{title}}” -এ ভোট দিয়েছেন",
       "storeOrder": "{{name}} এর তালিকা কেনেছে",
       "storeOrderNamed": "{{name}} এর তালিকা \"{{title}}\" কেনেছে",
+      "affiliateJoined": "{{name}} তোঁয়ার দাওয়াত লিংক দি Riftn-ত যোগ দিছে",
       "bountyApplied": "{{name}} আপনার বাউন্টির জন্য প্রয়োগ করেছে",
       "bountyAppliedNamed": "{{name}} আপনার বাউন্টি “{{title}}” এর জন্য প্রয়োগ করেছে",
       "bountyReply": "{{name}} আপনার বাউন্টির উত্তর দিয়েছে",

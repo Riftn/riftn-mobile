@@ -4736,6 +4736,7 @@
     "communityChatMany": "Nagpadala ng mga mensahe si {{name}} + {{others}} iba pa sa “{{community}}”",
     "communityChatOne": "Nagpadala ng mensahe si {{name}} sa “{{community}}”",
     "custom": {
+      "affiliateJoined": "Sumali si {{name}} sa Riftn gamit ang iyong invite link",
       "bountyApplied": "{{name}} ay nag-aplay sa inyong bounty",
       "bountyAppliedNamed": "{{name}} ay nag-aplay sa inyong bounty “{{title}}”",
       "bountyReply": "{{name}} ay sumagot sa inyong bounty",

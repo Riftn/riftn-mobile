@@ -4681,6 +4681,7 @@
       "governanceCommentNamed": "{{name}} ໄດ້ສະແດງຄຳເຫັນໃນຂໍ້ສະເໜີຂອງທ່ານ “{{title}}”",
       "stageLive": "{{name}} ກຳລັງອອກອາກາດສົດໃນຫ້ອງສຽງ",
       "stageLiveNamed": "ຫ້ອງສຽງ “{{title}}” ຂອງ {{name}} ກຳລັງສົດ — ແຕະເພື່ອຟັງ",
+      "affiliateJoined": "{{name}} ເຂົ້າຮ່ວມ Riftn ຜ່ານລິ້ງເຊີນຂອງທ່ານ",
       "bountyApplied": "{{name}} ນໍາ ໃຊ້ກັບ bounty ຂອງທ່ານ",
       "bountyAppliedNamed": "{{name}} ສະ ຫມັກ ເຂົ້າໃນການອຸດົມສົມບູນຂອງທ່ານ \"{{title}}\"",
       "bountyReply": "{{name}} ຕອບກັບ bounty ຂອງທ່ານ",

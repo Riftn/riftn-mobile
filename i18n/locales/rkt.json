@@ -4747,6 +4747,7 @@
     "communityChatMany": "{{name}} + আরো {{others}} জন “{{community}}”-ত মেসেজ পাঠাইছে",
     "communityChatOne": "{{name}} “{{community}}”-ত একটা মেসেজ পাঠাইছে",
     "custom": {
+      "affiliateJoined": "{{name}} তোমার আমন্ত্রণ লিংক দিয়া Riftn-এ যোগ দিছে",
       "bountyApplied": "{{name}} আপনার বাউন্টিতে আবেদন করেছে",
       "bountyAppliedNamed": "{{name}} আপনার বাউন্টি “{{title}}”-এ আবেদন করেছে",
       "bountyReply": "{{name}} আপনার বাউন্টির উত্তর দিয়েছে",

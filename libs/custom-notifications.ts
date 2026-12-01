@@ -267,6 +267,8 @@ const composeContent = (row: CustomNotificationRow, resolvedUsername?: string | 
   if (COMMUNITY_TYPES.has(row.type)) return composeCommunityContent(row, actor);
   const composed = composeReferenceContent(row, actor);
   if (composed) return composed;
+  // Someone signed up through the reader's invite link.
+  if (row.type === 'affiliate_joined') return String(i18n.t('notifications.custom.affiliateJoined', { name: actor }));
   const bounty = row.type === 'work_application' ? 'bountyApplied'
     : row.type === 'work_submission' ? 'bountySubmitted'
     : row.type === 'work_application_reply' ? 'bountyReply' : null;

@@ -4744,6 +4744,7 @@
     "communityChatMany": "{{name}} + อีก {{others}} คนส่งข้อความใน “{{community}}”",
     "communityChatOne": "{{name}} ส่งข้อความใน “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} เข้าร่วม Riftn ผ่านลิงก์เชิญของคุณ",
       "bountyApplied": "{{name}} ยื่นข้อเสนอให้กับบาวนี่ของคุณ",
       "bountyAppliedNamed": "{{name}} ยื่นข้อเสนอให้กับบาวนี่ของคุณ “{{title}}”",
       "bountyReply": "{{name}} ตอบกลับไปยังบาวนี่ของคุณ",

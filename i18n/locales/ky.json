@@ -4677,6 +4677,7 @@
     "custom": {
       "repostedPosts": "{{name}} сиздин {{count}} постун кайра жарыялады",
       "stageLive": "{{name}} сценада жүргүлүүдө",
+      "affiliateJoined": "{{name}} сиздин чакыруу шилтемеңиз аркылуу Riftn'ге кошулду",
       "bountyApplied": "{{name}} Жөлөкпулуңузга колдонулду",
       "bountyAppliedNamed": "{{name}} Жөлөкпулуңузга колдонулду \"{{title}}\"",
       "bountyReply": "{{name}} Жөлөкпулуңузга жооп берди",

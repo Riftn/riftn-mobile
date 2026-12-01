@@ -4719,6 +4719,7 @@
   },
   "notifications": {
     "custom": {
+      "affiliateJoined": "{{name}} si è unito a Riftn con il tuo link di invito",
       "bountyApplied": "{{name}} ha presentato domanda al tuo bounty",
       "bountyAppliedNamed": "{{name}} ha presentato domanda al tuo bounty “{{title}}”",
       "bountyReply": "{{name}} ha risposto al tuo bounty",

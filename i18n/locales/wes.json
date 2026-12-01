@@ -4674,6 +4674,7 @@
     "communityChatMany": "{{name}} + {{others}} oda pipul send message dem for “{{community}}”",
     "communityChatOne": "{{name}} send message for “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} don join Riftn with your invite link",
       "bountyApplied": "{{name}} apply to yam bounty",
       "bountyAppliedNamed": "{{name}} apply to yam bounty “{{title}}”",
       "bountyReply": "{{name}} reply to yam bounty",

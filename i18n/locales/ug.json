@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + يەنە {{others}} كىشى «{{community}}» دا ئۇچۇرلار ئەۋەتتى",
     "communityChatOne": "{{name}} «{{community}}» دا ئۇچۇر ئەۋەتتى",
     "custom": {
+      "affiliateJoined": "{{name}} تەكلىپ ئۇلىنىشىڭىز ئارقىلىق Riftn غا قوشۇلدى",
       "bountyApplied": "{{name}} مۇكاپاتىڭىزغا ئىلتىماس قىلدى",
       "bountyAppliedNamed": "{{name}} «{{title}}» مۇكاپاتىڭىزغا ئىلتىماس قىلدى",
       "bountyReply": "{{name}} مۇكاپاتىڭىزغا جاۋاب قايتۇردى",

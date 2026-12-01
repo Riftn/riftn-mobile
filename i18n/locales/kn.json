@@ -4675,6 +4675,7 @@
     "communityChatOne": "{{name}} “{{community}}” ನಲ್ಲಿ ಸಂದೇಶ ಕಳುಹಿಸಿದ್ದಾರೆ",
     "custom": {
       "featureReplyNamed": "“{{title}}” ನಲ್ಲಿ {{name}} ನಿಮಗೆ ಉತ್ತರಿಸಿದ್ದಾರೆ",
+      "affiliateJoined": "{{name}} ನಿಮ್ಮ ಆಹ್ವಾನ ಲಿಂಕ್ ಮೂಲಕ Riftn ಗೆ ಸೇರಿದ್ದಾರೆ",
       "bountyApplied": "{{name}} ನಿಮ್ಮ ಕೊಡುಗೆಗೆ ಅನ್ವಯಿಸಲಾಗಿದೆ",
       "bountyAppliedNamed": "{{name}} ನಿಮ್ಮ ಕೊಡುಗೆಗೆ ಅನ್ವಯಿಸಲಾಗಿದೆ \"{{title}}\"",
       "bountyReply": "{{name}} ನಿಮ್ಮ ಕೊಡುಗೆಗೆ ಉತ್ತರಿಸಿದ್ದಾರೆ",

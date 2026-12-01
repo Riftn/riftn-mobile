@@ -4672,6 +4672,7 @@
       "featureLikeNamed": "{{name}} ने आपकी फीचर रिक्वेस्ट “{{title}}” को पसंद किया है",
       "bountySubmitted": "{{name}} ने बाउंटी पर वर्क सबमिट किया",
       "sentNotification": "{{name}} ने आपको एक नोटिफिकेशन भेजा",
+      "affiliateJoined": "{{name}} तोर इनवाइट लिंक ले Riftn म जुड़गे",
       "bountyApplied": "{{name}} ने आपके बाउंटी पर आवेदन किया",
       "bountyAppliedNamed": "{{name}} ने आपके बाउंटी “{{title}}” पर आवेदन किया",
       "bountyReply": "{{name}} ने आपके बाउंटी पर प्रतिक्रिया दी",

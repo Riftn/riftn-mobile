@@ -4677,6 +4677,7 @@
     "custom": {
       "featureCommentNamed": "{{name}} ኣብቲ ናይ ሓድሽ ባህሪ ሕቶኻ “{{title}}” ርእይቶ ሂቡ",
       "featureLikeNamed": "{{name}} ነቲ ናይ ሓድሽ ባህሪ ሕቶኻ “{{title}}” ፈቲዉዎ",
+      "affiliateJoined": "{{name}} ብመዕደሚ ሊንክኻ ናብ Riftn ተጸምቢሩ",
       "bountyApplied": "{{name}} ኣብ ሽልማትካ ኣመልኪቱ",
       "bountyAppliedNamed": "{{name}} ኣብ ሽልማትካ “{{title}}” ኣመልኪቱ",
       "bountyReply": "{{name}} ኣብ ሽልማትካ መሊሱልካ",

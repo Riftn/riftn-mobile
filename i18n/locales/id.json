@@ -4719,6 +4719,7 @@
   },
   "notifications": {
     "custom": {
+      "affiliateJoined": "{{name}} bergabung dengan Riftn lewat tautan undangan Anda",
       "bountyApplied": "{{name}} mendaftar untuk hadiah Anda",
       "bountyAppliedNamed": "{{name}} mendaftar untuk hadiah Anda “{{title}}”",
       "bountyReply": "{{name}} menjawab hadiah Anda",

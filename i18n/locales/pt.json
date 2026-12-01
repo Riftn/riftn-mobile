@@ -4721,6 +4721,7 @@
       "bountyReplyNamed": "{{name}} respondeu ao seu bounty “{{title}}”",
       "bountyReply": "{{name}} respondeu ao seu bounty",
       "bountyAppliedNamed": "{{name}} se candidatou ao seu bounty “{{title}}”",
+      "affiliateJoined": "{{name}} entrou no Riftn com seu link de convite",
       "bountyApplied": "{{name}} se candidatou ao seu bounty",
       "bountySubmittedNamed": "{{name}} submeteu trabalho no seu bounty “{{title}}”",
       "bountySubmitted": "{{name}} submeteu trabalho no seu bounty",

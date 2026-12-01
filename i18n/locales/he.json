@@ -4721,6 +4721,7 @@
     "communityChatMany": "{{name}} + {{others}} אחרים שלחו הודעות ב“{{community}}”",
     "communityChatOne": "{{name}} שלח/ה הודעה ב“{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} הצטרף ל-Riftn דרך קישור ההזמנה שלך",
       "bountyApplied": "{{name}} התמודד על פרסום הבונוס שלך",
       "bountyAppliedNamed": "{{name}} התמודד על פרסום הבונוס שלך “{{title}}”",
       "bountyReply": "{{name}} ענה על פרסום הבונוס שלך",

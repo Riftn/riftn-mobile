@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + 另外 {{others}} 个人拉“{{community}}”发了消息",
     "communityChatOne": "{{name}} 拉“{{community}}”发了一条消息",
     "custom": {
+      "affiliateJoined": "{{name}} 用侬个邀请链接加入了 Riftn",
       "bountyApplied": "{{name}} 應徵你的獎勵",
       "fractionOffer": "{{name}} 對你的分數（股份）提出報價",
       "stageReminder": "你設定提醒的舞台即將開始",

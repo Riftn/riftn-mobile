@@ -17,7 +17,7 @@
 
 import { ScreenNames } from "../navigation/ScreenNames";
 import { supabase } from "../services/supabase";
-import { emitStageDeepLink } from "./deeplink.events";
+import { emitProfileDeepLink, emitStageDeepLink } from "./deeplink.events";
 import { stageDeepLinkFor } from "./stage-notifications";
 import { markCustomNotificationRead, CUSTOM_ID_PREFIX } from "./custom-notifications";
 
@@ -29,6 +29,7 @@ export interface CustomPushData {
   referenceId?: string;
   referenceCommentId?: string;
   referenceTitle?: string;
+  actorAddress?: string;
 }
 
 const FEATURE_TYPES = new Set([
@@ -68,6 +69,7 @@ export function isCustomPushType(type: string | undefined): boolean {
     type === "debate_challenge" ||
     type === "debate_accepted" ||
     type === "miniapp" ||
+    type === "affiliate_joined" ||
     type === "trench_price_alert" ||
     type === "store_order" ||
     type === "remix" ||
@@ -145,6 +147,13 @@ export function openCustomPush(navigate: Navigate, data: CustomPushData, walletA
   if (type === "debate_accepted") {
     if (ref) emitStageDeepLink({ id: ref });
     else navigate(ScreenNames.Debates);
+    return true;
+  }
+  // Someone joined through the reader's invite link: open their profile.
+  if (type === "affiliate_joined") {
+    const who = ref || data.actorAddress;
+    if (who) emitProfileDeepLink(who);
+    else navigate(ScreenNames.Notifications);
     return true;
   }
   if (type === "miniapp") {

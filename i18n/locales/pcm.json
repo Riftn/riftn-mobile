@@ -4669,6 +4669,7 @@
     "communityChatMany": "{{name}} + {{others}} others send messages for “{{community}}”",
     "communityChatOne": "{{name}} send message for “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} don join Riftn with your invite link",
       "bountyApplied": "{{name}} don apply for your bounty",
       "bountyAppliedNamed": "{{name}} don apply for your bounty “{{title}}”",
       "bountyReply": "{{name}} don reply your bounty",

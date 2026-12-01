@@ -4701,6 +4701,7 @@
     "communityChatMany": "{{name}} + dar {{others}} išsiuntė žinučių bendruomenėje „{{community}}“",
     "communityChatOne": "{{name}} išsiuntė žinutę bendruomenėje „{{community}}“",
     "custom": {
+      "affiliateJoined": "{{name}} prisijungė prie Riftn per jūsų kvietimo nuorodą",
       "bountyApplied": "{{name}} pritaikė prašymą jūsų premijai",
       "bountyAppliedNamed": "{{name}} pritaikė prašymą jūsų premijai „{{title}}”",
       "bountyReply": "{{name}} atsakė jūsų premijai",

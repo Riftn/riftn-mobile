@@ -4713,6 +4713,7 @@
       "bountyReplyNamed": "{{name}} 回覆了您的“{{title}}”賞金",
       "bountyReply": "{{name}} 回覆了您的賞金",
       "bountyAppliedNamed": "{{name}} 申請了您的“{{title}}”賞金",
+      "affiliateJoined": "{{name}} 透過你的邀請連結加入了 Riftn",
       "bountyApplied": "{{name}} 申請了您的賞金",
       "bountySubmittedNamed": "{{name}} 在您的賞金“{{title}}”上提交了工作",
       "bountySubmitted": "{{name}} 在您的賞金上提交了工作",

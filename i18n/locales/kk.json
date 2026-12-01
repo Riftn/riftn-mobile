@@ -4693,6 +4693,7 @@
     "communityChatMany": "{{name}} + тағы {{others}} адам «{{community}}» қауымдастығында хабарламалар жіберді",
     "communityChatOne": "{{name}} «{{community}}» қауымдастығында хабарлама жіберді",
     "custom": {
+      "affiliateJoined": "{{name}} сіздің шақыру сілтемеңіз арқылы Riftn-ге қосылды",
       "bountyApplied": "{{name}} сенің қуаныштылығына үміткер болды",
       "bountyAppliedNamed": "{{name}} сенің ({{title}}) қуаныштылығына үміткер болды",
       "bountyReply": "{{name}} сенің қуаныштылығына жауап берді",

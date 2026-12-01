@@ -4676,6 +4676,7 @@
     "communityChatOne": "{{name}} “{{community}}” ۾ هڪ پيغام موڪليو",
     "custom": {
       "governanceVoteNamed": "{{name}} توهان جي تجويز “{{title}}” تي ووٽ ڏنو",
+      "affiliateJoined": "{{name}} توهان جي دعوت لنڪ ذريعي Riftn ۾ شامل ٿيو",
       "bountyApplied": "{{name}} توهان جي بائونٽي لاءِ اپلائي ڪيو آهي",
       "bountyAppliedNamed": "{{name}} توهان جي بائونٽي ”{{title}}“ لاءِ اپلائي ڪيو آهي",
       "bountyReply": "{{name}} توهان جي بائونٽي جو جواب ڏنو آهي",

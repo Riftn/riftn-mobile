@@ -4699,6 +4699,7 @@
       "stageLive": "{{name}} වේදිකාවක සජීවීව සිටී",
       "featureLikeNamed": "{{name}} ඔබේ විශේෂාංග ඉල්ලීම “{{title}}” ට කැමැත්ත පළ කළේය",
       "followRequest": "{{name}} ඔබව අනුගමනය කිරීමට ඉල්ලීමක් කළා",
+      "affiliateJoined": "{{name}} ඔබේ ආරාධනා සබැඳියෙන් Riftn වෙත එක් විය",
       "bountyApplied": "{{name}} ඔබේ බවුන්ටයට අයදුම් කර ඇත",
       "bountyAppliedNamed": "{{name}} ඔබේ දීමනාවට “{{title}}” යොදන්න",
       "bountyReply": "{{name}} ඔබේ බවුන්ටයට පිළිතුරු දුන්නේය",

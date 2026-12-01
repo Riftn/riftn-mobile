@@ -5076,6 +5076,7 @@
     "communityChatMany": "{{name}} + ще {{others}} надіслали повідомлення в «{{community}}»",
     "communityChatOne": "{{name}} надсилає повідомлення в «{{community}}»",
     "custom": {
+      "affiliateJoined": "{{name}} приєднався до Riftn за вашим посиланням-запрошенням",
       "bountyApplied": "{{name}} подала заявку на вашу пропозицію",
       "bountyAppliedNamed": "{{name}} подала заявку на вашу пропозицію “{{title}}”",
       "bountyReply": "{{name}} відповіла на вашу пропозицію",

@@ -4680,6 +4680,7 @@
       "featureNew": "{{name}} ha publicat una nova sol·licitud",
       "featureActivityNamed": "{{name}} ha comentat “{{title}}”",
       "featureActivity": "{{name}} ha comentat una sol·licitud",
+      "affiliateJoined": "{{name}} s'ha unit a Riftn amb el teu enllaç d'invitació",
       "bountyApplied": "{{name}} ha sol·licitat la teva recompensa",
       "bountyAppliedNamed": "{{name}} ha sol·licitat la teva recompensa “{{title}}”",
       "bountyReply": "{{name}} ha contestat a la teva recompensa",

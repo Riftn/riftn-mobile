@@ -4719,6 +4719,7 @@
     "communityChatMany": "{{name}} + {{others}} სხვამ შეტყობინებები გაგზავნა „{{community}}“-ში",
     "communityChatOne": "{{name}}-მ შეტყობინება გაგზავნა „{{community}}“-ში",
     "custom": {
+      "affiliateJoined": "{{name}} შემოუერთდა Riftn-ს თქვენი მოწვევის ბმულით",
       "bountyApplied": "{{name}} თქვენს პრემიასთან დაკავშირებით გამოყენდა",
       "bountyAppliedNamed": "{{name}} გამოყენებულია თქვენს „{{title}}“ -ზე",
       "bountyReply": "{{name}} გიპასუხეთ",
