@@ -1,4 +1,14 @@
 {
+  "feedView": {
+    "label": "Vue",
+    "posts": "Publications",
+    "list": "Liste",
+    "grid": "Grille",
+    "views": "{{views}} vues",
+    "live": "EN DIRECT",
+    "more": "Plus d'options",
+    "untitled": "Publication"
+  },
   "debates": {
     "title": "Débats",
     "metaTitle": "Débats : trouvez quelqu’un pour défendre l’autre camp | Riftn",

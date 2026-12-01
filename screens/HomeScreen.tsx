@@ -1473,6 +1473,8 @@ export default function HomeScreen() {
         // "live" are somebody asking for one format, and a boosted text post
         // arriving at the top of those reads as a bug rather than as a boost.
         showBoostSlot={feedType === "all" && !namedFeedFor(filters.postType)}
+        // Home's View row: Posts, List or Grid (libs/feedViewMode).
+        viewModeTab={feedType === "all" ? "home" : undefined}
         headerComponent={feedHeader}
       />
     );

@@ -87,6 +87,12 @@ import PendingPostCard from "../Upload/PendingPostCard";
 import { tokenIdOf } from "../Upload/PendingPostBody";
 import { postLandingActions, postLandingEvents, postLandingState, type PostLanding } from "../../libs/postLanding";
 import { uploadState } from "../../store/upload.store";
+import { FeedGridRow, FeedListRow, FeedViewSwitch } from "./FeedViewParts";
+import { useFeedViewMode, type FeedViewTab } from "../../libs/feedViewMode";
+import { openPostInFeedHost } from "../../libs/feedPostHost";
+import { seedPostDetail, warmRequest } from "../../libs/navPrefetch";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import type { PostLookRow } from "../common/PostOptionsMenu";
 
 export interface InfiniteVideoFeedHandle {
   scrollToTopAndRefresh: () => void;
@@ -139,6 +145,11 @@ interface InfiniteVideoFeedProps {
    * into that reads as a bug rather than as a boost.
    */
   showBoostSlot?: boolean;
+  /**
+   * Home's main feed: the View row (Posts / List / Grid) sits under the
+   * header and the list follows the reader's pick (libs/feedViewMode).
+   */
+  viewModeTab?: FeedViewTab;
 }
 
 // Reserved height for the footer so its three states are interchangeable
@@ -197,7 +208,7 @@ const LANDING_SWAP = {
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
 
-type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" };
+type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" | "gridrow"; __gridItems?: FeedRow[] };
 
 // Reanimated's wrapper, created once. It attaches the header worklet through
 // FlashList's getScrollableNode and gives FlashList a no-op onScroll; FlashList
@@ -384,6 +395,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   feedRef,
   showShortsCarousel = false,
   showBoostSlot = false,
+  viewModeTab,
 }) => {
   usePerfProbe("InfiniteVideoFeed");
   const { t: _copy } = _useCopy();
@@ -481,6 +493,25 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   );
 
   const navigation = useNavigation<any>();
+  // Posts, List or Grid (libs/feedViewMode). Lists without the View row stay posts.
+  const pickedView = useFeedViewMode(viewModeTab ?? "home");
+  const viewMode = viewModeTab ? pickedView : "posts";
+  // List and Grid open a post the way a card's caption does.
+  const openViewItem = useCallback((item: UnifiedFeedItem) => {
+    const it = item as any;
+    const tokenId = it.tokenId ?? it.id;
+    if (tokenId == null) return;
+    seedPostDetail(tokenId, item);
+    warmRequest(`nft:${tokenId}`, () => getNFT(tokenId));
+    const type = resolveContentType(item);
+    if (type === "image" && openPostInFeedHost(tokenId)) return;
+    navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
+  }, [navigation]);
+  // A hold (or ⋮) opens the post's full menu: a card for it is mounted out of
+  // sight and shows only its menu, as on a profile grid.
+  const [heldView, setHeldView] = useState<{ item: UnifiedFeedItem; look?: PostLookRow } | null>(null);
+  const holdViewItem = useCallback((item: UnifiedFeedItem, look?: PostLookRow) => setHeldView({ item, look }), []);
+  const heldViewMenu = useMemo(() => ({ onDone: () => setHeldView(null), look: heldView?.look }), [heldView]);
   const isFocused = useIsFocusedLazy();
   const surfaceActive = useFeedSurfaceActive();
   const { t } = useTranslation();
@@ -1043,6 +1074,14 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const listData = useMemo<FeedRow[]>(() => {
     if (feedItems.length === 0) return feedItems;
     const rows: FeedRow[] = [HEADER_ROW];
+    // Grid: the posts three to a row, without the rails between them.
+    if (viewMode === "grid") {
+      for (let i = 0; i < feedItems.length; i += 3) {
+        const group = feedItems.slice(i, i + 3) as FeedRow[];
+        rows.push({ __listKey: `__grid-${feedRowKey(group[0])}`, __synthetic: "gridrow", __gridItems: group } as FeedRow);
+      }
+      return rows;
+    }
     feedItems.forEach((row, i) => {
       rows.push(row);
       const shortsIndex = shortsBatchIndex(i + 1);
@@ -1055,7 +1094,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       if (i === SUGGEST_AFTER_INDEX) rows.push(SUGGESTED_ROW);
     });
     return rows;
-  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats]);
+  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats, viewMode]);
 
   // Ticks are skipped while hidden, and FlashList only reports rows whose
   // index changed viewability, so a new page, a prepended boost or a filter
@@ -1401,11 +1440,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         <View style={headerContentStyle}>
           <View onLayout={firstRowInset ? handleHeaderContentLayout : undefined}>
             {headerComponent as any}
+            {viewModeTab ? <FeedViewSwitch tab={viewModeTab} /> : null}
           </View>
         </View>
       </View>
     ),
-    [topSpacerStyle, headerContentStyle, firstRowInset, handleHeaderContentLayout, headerComponent],
+    [topSpacerStyle, headerContentStyle, firstRowInset, handleHeaderContentLayout, headerComponent, viewModeTab],
   );
 
   // The post straight under the header row, which makes room for floating
@@ -1422,6 +1462,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const renderItem = useCallback<ListRenderItem<FeedRow>>(
     ({ item }) => {
       if (item.__synthetic === "header") return headerBlock;
+      if (item.__synthetic === "gridrow") return <FeedGridRow items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
       if (item.__synthetic === "suggested") return <SuggestedAccountsSection />;
       if (item.__synthetic === "pending") {
         return landing ? (
@@ -1436,6 +1477,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         initialOffset={shortsRotation.offsets.current.get(item.__listKey) ?? 0}
         onOffset={offset => shortsRotation.offsets.current.set(item.__listKey, offset)}
       />;
+      if (viewMode === "list" && !item.__synthetic) return <FeedListRow item={item} onOpen={openViewItem} onHold={holdViewItem} />;
       return (
         <VisibleFeedCard
           item={item}
@@ -1449,7 +1491,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     },
     // Stable across a tab switch on purpose: `active` and focus reach the rows
     // through the store (see setLive above), never through this callback.
-    [visibilityStore, feedScroller, onCategorySelect, headerBlock, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem],
+    [visibilityStore, feedScroller, onCategorySelect, headerBlock, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem],
   );
 
   // One fixed-height slot for all three footer states. Previously the footer
@@ -1629,9 +1671,17 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         ListEmptyComponent={unshown ? null : listEmpty}
       />
       <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={chromeInset} />
+      {heldView ? (
+        <View key={String((heldView.item as any).tokenId ?? (heldView.item as any).id)} pointerEvents="none" style={HELD_HOST_STYLE}>
+          <FeedCard item={heldView.item} isVisible={false} isAutoplayActive={false} menuHost={heldViewMenu} />
+        </View>
+      ) : null}
     </View>
   );
 };
+
+// Where the hidden card behind a List/Grid hold menu sits: off screen.
+const HELD_HOST_STYLE = { position: "absolute", left: -10000, top: 0, width: 360, opacity: 0 } as const;
 
 // Home keeps all six tab pages mounted, so without this every tab switch
 // re-rendered five off-screen feeds along with the one the user asked for.

@@ -1,4 +1,14 @@
 {
+  "feedView": {
+    "label": "View",
+    "posts": "Posts",
+    "list": "List",
+    "grid": "Grid",
+    "views": "{{views}} views",
+    "live": "LIVE",
+    "more": "More options",
+    "untitled": "Post"
+  },
   "debates": {
     "title": "Debates",
     "metaTitle": "Debates: find someone to argue the other side | Riftn",
