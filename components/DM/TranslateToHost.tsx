@@ -112,7 +112,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
             testID="translate-to-search"
           />
           {query ? (
-            <TouchableOpacity onPress={() => setQuery("")} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("common.clear", { defaultValue: "Clear" })}>
+            <TouchableOpacity onPress={() => setQuery("")} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch", { defaultValue: "Clear search" })}>
               <Icon name="X" size={14} color={MUTED} />
             </TouchableOpacity>
           ) : null}
