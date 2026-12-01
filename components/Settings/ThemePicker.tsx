@@ -150,7 +150,7 @@ export const ThemeSample: React.FC<{
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={label}
+      accessibilityLabel={value === 'colourful' ? `${label}: Building` : label}
       style={{ alignItems: 'center', width }}
     >
       {/* The ring sits outside the sample with a gap, as web's ring-offset
@@ -224,6 +224,9 @@ export const ThemeSample: React.FC<{
             <View style={{ width: 10, height: 6, borderRadius: s.square ? 0 : 2, backgroundColor: s.accent }} />
           </View>
         </View>
+        {value === 'colourful' && (
+          <Text style={{ position: 'absolute', top: 4, right: 4, color: '#fff', backgroundColor: '#18181b', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, fontSize: 10, fontWeight: '600' }}>Building</Text>
+        )}
       </View>
       </KeepDarkScope>
       </View>
