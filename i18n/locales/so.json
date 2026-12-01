@@ -4674,6 +4674,7 @@
     "communityChatOne": "{{name}} ayaa fariin ku soo diray “{{community}}”",
     "custom": {
       "featureLikeNamed": "{{name}} ayaa ka helay codsigaaga muuqaalka “{{title}}”",
+      "affiliateJoined": "{{name}} wuxuu ku biiray Riftn isagoo adeegsanaya linkigaaga casuumaadda",
       "bountyApplied": "{{name}} ayaa codsaday abaalmarintaada",
       "bountyAppliedNamed": "{{name}} ayaa codsaday abaalmarintaada “{{title}}”",
       "bountyReply": "{{name}} ayaa kaaga jawaabay abaalmarintaada",

@@ -4678,6 +4678,7 @@
       "featureLike": "{{name}} 点赞了你的功能请求",
       "featureReply": "{{name}} 回复了你的评论",
       "stageReminder": "你设置了提醒的舞台即将开始",
+      "affiliateJoined": "{{name}} 用你的邀请链接加入了 Riftn",
       "bountyApplied": "{{name}} 已应用到你的赏金中",
       "bountyAppliedNamed": "{{name}} 已应用于您的奖励“{{title}}”",
       "bountyReply": "{{name}} 在你的悬赏回复中回复了",

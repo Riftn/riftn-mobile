@@ -4701,6 +4701,7 @@
     "communityChatMany": "{{name}} + још {{others}} су послали поруке у „{{community}}”",
     "communityChatOne": "{{name}} је послао/ла поруку у „{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} се придружио/ла Riftn-у преко вашег линка за позивницу",
       "bountyApplied": "{{name}} се примењује на вашу награду",
       "bountyAppliedNamed": "{{name}} је примењен на вашу награду „{{title}}“",
       "bountyReply": "{{name}} је одговорио/ла на вашу награду",

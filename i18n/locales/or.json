@@ -4686,6 +4686,7 @@
       "governanceVote": "{{name}} ଆପଣଙ୍କ ପ୍ରସ୍ତାବରେ ଭୋଟ୍ ଦେଲେ",
       "governanceVoteNamed": "{{name}} ଆପଣଙ୍କ ପ୍ରସ୍ତାବ “{{title}}” ରେ ଭୋଟ୍ ଦେଲେ",
       "featureReply": "{{name}} ଆପଣଙ୍କ ମନ୍ତବ୍ୟରେ ଉତ୍ତର ଦେଲେ",
+      "affiliateJoined": "{{name}} ଆପଣଙ୍କ ନିମନ୍ତ୍ରଣ ଲିଙ୍କ ଦ୍ୱାରା Riftn ରେ ଯୋଗ ଦେଲେ",
       "bountyApplied": "{{name}} ଆପଣଙ୍କ ବାଉଣ୍ଟି ପାଇଁ ଆବେଦନ କରିଛନ୍ତି",
       "bountyAppliedNamed": "{{name}} ଆପଣଙ୍କ ବାଉଣ୍ଟି “{{title}}” ପାଇଁ ଆବେଦନ କରିଛନ୍ତି",
       "bountyReply": "{{name}} ଆପଣଙ୍କ ବାଉଣ୍ଟିର ଉତ୍ତର ଦେଇଛନ୍ତି",

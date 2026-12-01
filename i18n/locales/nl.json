@@ -3436,6 +3436,7 @@
       "bountyReplyNamed": "{{name}} heeft gereageerd op uw beloning “{{title}}”",
       "bountyReply": "{{name}} heeft gereageerd op uw beloning",
       "bountyAppliedNamed": "{{name}} heeft zich aangemeld voor uw beloning “{{title}}”",
+      "affiliateJoined": "{{name}} is lid geworden van Riftn via je uitnodigingslink",
       "bountyApplied": "{{name}} toegepast op uw premie",
       "bountySubmittedNamed": "{{name}} heeft werk ingediend voor uw bounty \"{{title}}\"",
       "bountySubmitted": "{{name}} heeft werk ingediend voor je bounty",

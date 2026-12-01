@@ -4685,6 +4685,7 @@
     "communityChatOne": "{{name}} het 'n boodskap in “{{community}}” gestuur",
     "custom": {
       "governanceComment": "{{name}} het kommentaar gelas op jou voorstel",
+      "affiliateJoined": "{{name}} het by Riftn aangesluit met jou uitnodigingskakel",
       "bountyApplied": "{{name}} het aansoek gedoen vir jou bate",
       "bountyAppliedNamed": "{{name}} het aansoek gedoen vir jou bate “{{title}}”",
       "bountyReply": "{{name}} het gereageer op jou bate",

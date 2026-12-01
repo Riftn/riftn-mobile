@@ -4719,6 +4719,7 @@
   },
   "notifications": {
     "custom": {
+      "affiliateJoined": "{{name}} присоединился к Riftn по вашей ссылке-приглашению",
       "bountyApplied": "{{name}}: применено к вашей награде",
       "bountyAppliedNamed": "{{name}} применено к вашей награде «{{title}}»",
       "bountyReply": "{{name}} ответил (а) на вашу награду",

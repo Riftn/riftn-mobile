@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} تانين رسّلوا رسايل في “{{community}}”",
     "communityChatOne": "{{name}} رسّل رسالة في “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط دعوتك",
       "bountyApplied": "تم تطبيق {{name}} على مكافأتك",
       "bountyReply": "{{name}} أجاب على مكافأتك",
       "bountyReplyNamed": "{{name}} أجاب على مكافأتك “{{title}}”",

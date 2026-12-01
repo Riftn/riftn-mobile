@@ -177,7 +177,7 @@ const FILTER_TYPE_MAP: Record<NotificationTypeFilter, NotificationType[]> = {
     NotificationType.STORY_LIKE,
     ...(['generation_like', 'generation_comment_like', 'feature_request_like', 'governance_vote', 'feature_request_comment_like', 'governance_comment_like'] as unknown as NotificationType[]),
   ],
-  follows: [NotificationType.FOLLOWING, NotificationType.FOLLOW_REQUEST, NotificationType.FOLLOW_REQUEST_ACCEPTED],
+  follows: [NotificationType.FOLLOWING, NotificationType.FOLLOW_REQUEST, NotificationType.FOLLOW_REQUEST_ACCEPTED, ...(['affiliate_joined'] as unknown as NotificationType[])],
   comments: [
     NotificationType.COMMENT,
     NotificationType.COMMENT_REPLY,
@@ -247,6 +247,7 @@ const CLIENT_ONLY_TYPES = new Set<string>([
   'work_application',
   'work_submission',
   'work_application_reply',
+  'affiliate_joined',
   'community_join',
   'community_mention',
   'community_here',
@@ -445,6 +446,9 @@ const isNotificationClickable = (notification: NotificationItem): boolean => {
   
   // Follow request — handled via inline accept/reject buttons, not clickable to navigate
   if (type === NotificationType.FOLLOW_REQUEST) return false;
+
+  // Joined through the reader's invite link — opens the new member's profile.
+  if (typeStr === 'affiliate_joined') return !!notification.actorAddress;
 
   // Follow request accepted — navigate to the requester's profile
   if (type === NotificationType.FOLLOW_REQUEST_ACCEPTED) {
@@ -1741,6 +1745,7 @@ const NotificationScreen = () => {
 
       case NotificationType.SUBSCRIPTION:
       case NotificationType.FOLLOW_REQUEST_ACCEPTED:
+      case 'affiliate_joined':
         openUserProfile(actorAddress, actorUsername, notification.actor);
         break;
 

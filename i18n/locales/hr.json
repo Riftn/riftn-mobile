@@ -4702,6 +4702,7 @@
     "communityChatOne": "{{name}} je poslao/la poruku u „{{community}}”",
     "custom": {
       "governanceComment": "{{name}} je komentirao vaš predlog",
+      "affiliateJoined": "{{name}} se pridružio Riftnu putem vaše poveznice za pozivnicu",
       "bountyApplied": "{{name}} primio prijavu za vašu nagradu",
       "bountyAppliedNamed": "{{name}} primio prijavu za vašu nagradu “{{title}}”",
       "bountyReply": "{{name}} odgovorio na vašu nagradu",

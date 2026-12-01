@@ -4724,6 +4724,7 @@
   },
   "notifications": {
     "custom": {
+      "affiliateJoined": "{{name}} आपके इनवाइट लिंक से Riftn में शामिल हुए",
       "bountyApplied": "{{name}} ने आपके बाउंटी पर आवेदन किया",
       "bountyAppliedNamed": "{{name}} ने आपके बाउंटी \" {{title}}\" पर आवेदन किया",
       "bountyReply": "{{name}} ने आपके बाउंटी पर प्रतिक्रिया दी",

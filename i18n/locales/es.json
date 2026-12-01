@@ -3248,6 +3248,7 @@
       "bountyReplyNamed": "{{name}} respondió a tu recompensa “{{title}}”",
       "bountyReply": "{{name}} respondió a tu recompensa",
       "bountyAppliedNamed": "{{name}} se postuló para tu recompensa “{{title}}”",
+      "affiliateJoined": "{{name}} se unió a Riftn con tu enlace de invitación",
       "bountyApplied": "{{name}} aplicado a tu recompensa",
       "bountySubmittedNamed": "{{name}} envió trabajo sobre tu recompensa “{{title}}”",
       "bountySubmitted": "{{name}} ha enviado trabajo sobre tu recompensa",

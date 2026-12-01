@@ -4709,6 +4709,7 @@
       "fractionOffer": "{{name}}-ը առաջարկ է արել ձեր մասնաբաժինների համար",
       "fractionOfferAccepted": "{{name}}-ը ընդունել է ձեր մասնաբաժնի առաջարկը",
       "followRequest": "{{name}}-ը խնդրել է հետևել ձեզ",
+      "affiliateJoined": "{{name}}-ը միացավ Riftn-ին ձեր հրավերի հղումով",
       "bountyApplied": "{{name}} կիրառվում է ձեր առատաձեռնության համար",
       "bountyAppliedNamed": "{{name}}-ը կիրառվել է ձեր «{{title}}» առատաձեռնության համար",
       "bountyReply": "{{name}} պատասխանել է ձեր առատաձեռնությանը",

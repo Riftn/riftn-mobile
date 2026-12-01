@@ -4676,6 +4676,7 @@
     "communityChatOne": "{{name}} “{{community}}”లో ఒక సందేశం పంపారు",
     "custom": {
       "featureReplyNamed": "{{name}} “{{title}}”లో మీకు ప్రత్యుత్తరం ఇచ్చారు",
+      "affiliateJoined": "{{name}} మీ ఆహ్వాన లింక్‌తో Riftn లో చేరారు",
       "bountyApplied": "{{name}} మీ బౌంటీకి అర్హత పొందారు",
       "bountyAppliedNamed": "{{name}} మీ బౌంటీ “{{title}}”కి అర్హత పొందారు",
       "bountyReply": "{{name}} మీ బౌంటీకి సమాధానం ఇచ్చారు",

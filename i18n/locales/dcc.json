@@ -4685,6 +4685,7 @@
       "storeOrderNamed": "{{name}} نے آپ کی لائسٹنگ \"{{title}}\" خریدی",
       "featureReply": "{{name}} نے تمہارے تبصرے پہ ریپلائی کیا",
       "storeOrder": "{{name}} نے آپ کا لیسٹ خریدا",
+      "affiliateJoined": "{{name}} آپ کے دعوتی لنک سے Riftn میں شامل ہوئے",
       "bountyApplied": "{{name}} نے آپ کی بونٹی پر درخواست دی",
       "bountyAppliedNamed": "{{name}} نے آپ کی بونٹی “{{title}}” پر درخواست دی",
       "bountyReply": "{{name}} نے آپ کی بونٹی پر جواب دیا",

@@ -4683,6 +4683,7 @@
       "governanceCommentNamed": "{{name}} ได้แสดงความคิดเห็นเกี่ยวกับข้อเสนอของคุณ “{{title}}”",
       "stageReminder": "ช่วงของคุณที่คุณตั้งเตือนจะเริ่มเร็วๆ นี้",
       "featureReply": "{{name}} ตอบความเห็นของเจ้า",
+      "affiliateJoined": "{{name}} เข้าร่วม Riftn ผ่านลิงก์ชวนของเจ้า",
       "bountyApplied": "{{name}} ที่บอกรางวัล",
       "bountyAppliedNamed": "{{name}} ใช้กับบอนัสของคุณ “{{title}}”",
       "bountyReply": "{{name}} ตอบคำขอรางวัลของคุณ",

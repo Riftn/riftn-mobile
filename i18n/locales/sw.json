@@ -4722,6 +4722,7 @@
     "communityChatMany": "{{name}} + wengine {{others}} wametuma jumbe katika “{{community}}”",
     "communityChatOne": "{{name}} ametuma ujumbe katika “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} amejiunga na Riftn kupitia kiungo chako cha mwaliko",
       "bountyApplied": "{{name}} imetumika kwenye fadhila yako",
       "bountyAppliedNamed": "{{name}} imetumika kwenye fadhila yako \"{{title}}\"",
       "bountyReply": "{{name}} alijibu fadhila yako",

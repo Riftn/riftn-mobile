@@ -4951,6 +4951,7 @@
     "communityChatMany": "{{name}} + {{others}} lagi menghantar mesej dalam “{{community}}”",
     "communityChatOne": "{{name}} menghantar mesej dalam “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} menyertai Riftn melalui pautan jemputan anda",
       "bountyApplied": "{{name}} telah memohon hadiah anda",
       "bountyAppliedNamed": "{{name}} telah memohon hadiah anda “{{title}}”",
       "bountyReply": "{{name}} menjawab hadiah anda",

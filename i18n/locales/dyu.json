@@ -4675,6 +4675,7 @@
       "governanceCommentNamed": "{{name}} i ka tɔgɔ kan “{{title}}” kɔnɔ kɔmenti kɛ",
       "governanceVoteNamed": "{{name}} i ka tɔgɔ kan “{{title}}” kɔnɔ",
       "storeOrderNamed": "{{name}} y’a san i ka fɛn “{{title}}”",
+      "affiliateJoined": "{{name}} don na Riftn kɔnɔ i ka welekan lien fɛ",
       "bountyApplied": "{{name}} y’a ɲini i ka bounty kan",
       "bountyAppliedNamed": "{{name}} y’a ɲini i ka bounty “{{title}}” kan",
       "bountyReply": "{{name}} y’i ka bounty jaabi",

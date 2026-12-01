@@ -4695,6 +4695,7 @@
     "communityChatMany": "{{name}} + {{others}} dalších poslali zprávy v „{{community}}“",
     "communityChatOne": "{{name}} poslal(a) zprávu v „{{community}}“",
     "custom": {
+      "affiliateJoined": "{{name}} se připojil k Riftn přes váš zvací odkaz",
       "bountyApplied": "{{name}} požádal o vaši odměnu",
       "bountyAppliedNamed": "{{name}} požádal o vaši odměnu “{{title}}”",
       "bountyReply": "{{name}} odpověděl na vaši odměnu",

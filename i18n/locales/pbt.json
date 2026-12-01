@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} نورو په «{{community}}» کې پیغامونه واستول",
     "communityChatOne": "{{name}} په «{{community}}» کې یو پیغام واستاوه",
     "custom": {
+      "affiliateJoined": "{{name}} ستاسو د بلنې لینک له لارې Riftn سره یوځای شو",
       "bountyApplied": "{{name}} ستاسو په انعام کې غوښتنلیک ورکړ",
       "bountyAppliedNamed": "{{name}} ستاسو په انعام \"{{title}}\" کې غوښتنلیک ورکړ",
       "bountyReply": "{{name}} ستاسو انعام ته ځواب درکړ",

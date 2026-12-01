@@ -4678,6 +4678,7 @@
     "custom": {
       "bountyReply": "{{name}} fèsì sí ìpèníjà ẹ̀bùn rẹ",
       "stageLive": "{{name}} wà láàyè lórí pèpéle ohùn kan",
+      "affiliateJoined": "{{name}} darapọ mọ Riftn nipasẹ ọna asopọ ifiwepe rẹ",
       "bountyApplied": "{{name}} lo sí bounty rẹ",
       "bountyAppliedNamed": "{{name}} lo sí bounty rẹ \"{{title}}\"",
       "bountyReplyNamed": "{{name}} fèsì sí bounty rẹ \"{{title}}\"",

@@ -4676,6 +4676,7 @@
     "communityChatOne": "{{name}} lähetti viestin yhteisöön ”{{community}}”",
     "custom": {
       "governanceComment": "{{name}} kommentoi ehdotustasi",
+      "affiliateJoined": "{{name}} liittyi Riftniin kutsulinkkisi kautta",
       "bountyApplied": "{{name}} sovelsi hakemuksensa bountylle",
       "bountyAppliedNamed": "{{name}} sovelsi hakemuksensa bountyla “{{title}}”",
       "bountyReply": "{{name}} vastasi bountyla",

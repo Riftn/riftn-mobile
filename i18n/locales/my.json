@@ -4688,6 +4688,7 @@
     "communityChatMany": "{{name}} + အခြား {{others}} ဦး “{{community}}” တွင် မက်ဆေ့ချ်များ ပို့ခဲ့သည်",
     "communityChatOne": "{{name}} က “{{community}}” တွင် မက်ဆေ့ချ် ပို့ခဲ့သည်",
     "custom": {
+      "affiliateJoined": "{{name}} သည် သင်၏ ဖိတ်ကြားလင့်ခ်ဖြင့် Riftn သို့ ဝင်ရောက်ခဲ့သည်",
       "bountyApplied": "{{name}} သည် သင်၏ဆုကြေးအတွက် လျှောက်ထားခဲ့သည်",
       "bountyAppliedNamed": "{{name}} သည် သင်၏ဆုကြေး “{{title}}” အတွက် လျှောက်ထားခဲ့သည်",
       "bountyReply": "{{name}} သည် သင်၏ဆုကြေးကို ပြန်လည်ဖြေကြားခဲ့သည်",

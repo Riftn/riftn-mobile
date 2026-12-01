@@ -4673,6 +4673,7 @@
     "communityChatMany": "{{name}} + {{others}} ሌሎች በ“{{community}}” ውስጥ መልእክቶችን ልከዋል",
     "communityChatOne": "{{name}} በ“{{community}}” ውስጥ መልእክት ልኳል",
     "custom": {
+      "affiliateJoined": "{{name}} በእርስዎ የግብዣ ሊንክ Riftnን ተቀላቀሉ",
       "bountyApplied": "{{name}} ለሽልማትህ አመልክቷል",
       "bountyAppliedNamed": "{{name}} ለሽልማትህ “{{title}}” አመልክቷል",
       "bountyReply": "{{name}} ለሽልማትህ መልስ ሰጥቷል",

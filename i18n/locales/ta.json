@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + மேலும் {{others}} பேர் “{{community}}” இல் செய்திகள் அனுப்பினர்",
     "communityChatOne": "{{name}} “{{community}}” இல் ஒரு செய்தி அனுப்பினார்",
     "custom": {
+      "affiliateJoined": "{{name}} உங்கள் அழைப்பு இணைப்பின் மூலம் Riftn-இல் சேர்ந்தார்",
       "bountyApplied": "{{name}} உங்கள் வெகுமதிக்கு விண்ணப்பித்துள்ளார்",
       "bountyAppliedNamed": "{{name}} உங்கள் வெகுமதி “{{title}}”-க்கு விண்ணப்பித்துள்ளார்",
       "bountyReply": "{{name}} உங்கள் வெகுமதிக்கு பதிலளித்துள்ளார்",

@@ -4674,6 +4674,7 @@
     "communityChatMany": "{{name}} + {{others}} anderi händ Nachrichte in «{{community}}» gschickt",
     "communityChatOne": "{{name}} het e Nachricht in «{{community}}» gschickt",
     "custom": {
+      "affiliateJoined": "{{name}} isch Riftn über dini Iiladigslink biitrette",
       "bountyApplied": "{{name}} gäbe auf deim Belohnungsgeld gäbe.",
       "bountyAppliedNamed": "{{name}} gäbe auf deinem Belohnungsangebot “{{title}}” an.",
       "bountyReply": "{{name}} hat auf deine Belohnung geantwortet",

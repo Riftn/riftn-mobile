@@ -4680,6 +4680,7 @@
       "fractionOfferRejected": "{{name}} رفض عرضك على الجزء",
       "repostedPosts": "{{name}} أعاد نشر {{count}} من نشراتك",
       "stageLiveNamed": "مسرح “{{name}}” “{{title}}” حي الآن – اضغط للاستماع",
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط دعوتك",
       "bountyApplied": "{{name}} تطلب جوائزك",
       "bountyReply": "{{name}} رد على جوائزك",
       "bountyAppliedNamed": "تم تطبيق {{name}} على البounty \" {{title}} \"",

@@ -4682,6 +4682,7 @@
       "governanceReply": "{{name}} أجاب على تعليقك على المقترح",
       "governanceVoteNamed": "{{name}} صوت على مقترحك “{{title}}”",
       "stageLiveNamed": "مرحلة {{name}} “{{title}}” هي حية — انقر للسماع",
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط دعوتك",
       "bountyApplied": "{{name}} سألت على مناقبتك",
       "bountyAppliedNamed": "{{name}} سألت على مناقبتك “{{title}}”",
       "bountyReply": "{{name}} ردت على مناقبتك",

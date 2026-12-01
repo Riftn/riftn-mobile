@@ -4676,6 +4676,7 @@
     "communityChatMany": "U-{{name}} + abanye abangu-{{others}} bathumele imilayezo ku-“{{community}}”",
     "communityChatOne": "U-{{name}} uthumele umlayezo ku-“{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} ujoyine i-Riftn ngesixhumanisi sakho sesimemo",
       "bountyApplied": "{{name}} ufake isicelo emvuzweni wakho",
       "bountyAppliedNamed": "{{name}} ufake isicelo emvuzweni wakho othi “{{title}}”",
       "bountyReply": "{{name}} uphendule emvuzweni wakho",

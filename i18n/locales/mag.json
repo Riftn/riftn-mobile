@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} आउ लोग “{{community}}” में मैसेज भेजलन",
     "communityChatOne": "{{name}} “{{community}}” में एगो मैसेज भेजलक",
     "custom": {
+      "affiliateJoined": "{{name}} तोहर इनवाइट लिंक से Riftn ज्वाइन कइलक",
       "bountyApplied": "{{name}} ने तुझारी बाउंटी पर अप्लाई कियो",
       "bountyAppliedNamed": "{{name}} ने तुझारी बाउंटी “{{title}}” पर अप्लाई कियो",
       "bountyReply": "{{name}} ने तुझारी बाउंटी पर रिप्लाई कियो",

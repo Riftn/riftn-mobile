@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} andre sendte meldinger i «{{community}}»",
     "communityChatOne": "{{name}} sendte en melding i «{{community}}»",
     "custom": {
+      "affiliateJoined": "{{name}} ble med i Riftn via invitasjonslenken din",
       "bountyApplied": "{{name}} søkte om din bounty",
       "bountyAppliedNamed": "{{name}} søkte om din bounty “{{title}}”",
       "bountyReply": "{{name}} svarte på din bounty",

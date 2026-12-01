@@ -4696,6 +4696,7 @@
     "communityChatOne": "{{name}} در «{{community}}» یک پیام فرستاد",
     "custom": {
       "governanceComment": "{{name}} نظر داد بر روی پیشنهاد",
+      "affiliateJoined": "{{name}} با لینک دعوت شما به Riftn پیوست",
       "bountyApplied": "{{name}} به بونتی شما درخواست کرد",
       "bountyAppliedNamed": "{{name}} به بونتی شما در “{{title}}” درخواست کرد",
       "bountyReply": "{{name}} به بونتی شما پاسخ داد",

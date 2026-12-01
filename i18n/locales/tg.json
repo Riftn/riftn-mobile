@@ -4684,6 +4684,7 @@
       "featureActivityNamed": "{{name}} комментари дар бораи “{{title}}”",
       "governanceCommentNamed": "{{name}} ба пешниҳоди шумо “{{title}}” шарҳ гузошт",
       "featureReply": "{{name}} ба шарҳи шумо ҷавоб дод",
+      "affiliateJoined": "{{name}} бо пайванди даъвати шумо ба Riftn ҳамроҳ шуд",
       "bountyApplied": "{{name}} ба ҷоизаи шумо муроҷиат кард",
       "bountyAppliedNamed": "{{name}} ба ҷоизаи шумо “{{title}}” муроҷиат кард",
       "bountyReply": "{{name}} ба ҷоизаи шумо ҷавоб дод",

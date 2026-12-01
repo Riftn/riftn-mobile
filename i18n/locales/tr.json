@@ -4094,6 +4094,7 @@
       "bountyReplyNamed": "{{name}} ödül talebiniz “{{title}}” üzerine cevap verdi",
       "bountyReply": "{{name}} ödül talebinize cevap verdi",
       "bountyAppliedNamed": "{{name}} ödül talebiniz “{{title}}” üzerine başvurdu",
+      "affiliateJoined": "{{name}} davet bağlantınızla Riftn'e katıldı",
       "bountyApplied": "Ödülünüze {{name}} uygulandı",
       "bountySubmittedNamed": "{{name}}, “{{title}}” ödülünüz için çalışma gönderdi",
       "bountySubmitted": "{{name}} ödülünüz için çalışma gönderdi",

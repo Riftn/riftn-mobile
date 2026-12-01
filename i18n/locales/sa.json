@@ -4676,6 +4676,7 @@
     "communityChatMany": "{{name}} + अन्ये {{others}} “{{community}}” मध्ये सन्देशान् अप्रेषयन्",
     "communityChatOne": "{{name}} “{{community}}” मध्ये सन्देशम् अप्रेषयत्",
     "custom": {
+      "affiliateJoined": "{{name}} भवतः आमन्त्रणसूत्रेण Riftn इत्यत्र सम्मिलितः",
       "bountyApplied": "{{name}} ने बाउंटी पर आवेदन किया",
       "bountyReply": "{{name}} ने बाउंटी पर उत्तर दिया",
       "bountyReplyNamed": "{{name}} ने आपकी बाउंटी “{{title}}” पर उत्तर दिया",

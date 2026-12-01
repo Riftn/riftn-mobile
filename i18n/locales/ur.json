@@ -4695,6 +4695,7 @@
     "communityChatMany": "{{name}} + {{others}} دیگر نے “{{community}}” میں پیغامات بھیجے",
     "communityChatOne": "{{name}} نے “{{community}}” میں ایک پیغام بھیجا",
     "custom": {
+      "affiliateJoined": "{{name}} آپ کے دعوتی لنک سے Riftn میں شامل ہوئے",
       "bountyApplied": "{{name}} نے آپ کی بونٹی پر درخواست دی",
       "bountyAppliedNamed": "{{name}} نے آپ کی بونٹی \"{{title}}\" پر درخواست دی",
       "bountyReply": "{{name}} نے آپ کی بونٹی پر جواب دیا",

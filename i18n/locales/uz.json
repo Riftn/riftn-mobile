@@ -4693,6 +4693,7 @@
     "communityChatMany": "{{name}} + yana {{others}} kishi “{{community}}” hamjamiyatida xabarlar yuborishdi",
     "communityChatOne": "{{name}} “{{community}}” hamjamiyatida xabar yubordi",
     "custom": {
+      "affiliateJoined": "{{name}} taklif havolangiz orqali Riftn'ga qo'shildi",
       "bountyApplied": "{{name}} sizning boshlangʻich taklifi uchun ariza yubordi",
       "bountyAppliedNamed": "{{name}} sizning “{{title}}” nomli boshlangʻich taklifi uchun ariza yubordi",
       "bountyReply": "{{name}} sizning boshlangʻich taklifi uchun javob berdi",

@@ -4701,6 +4701,7 @@
     "communityChatMany": "{{name}} + {{others}} të tjerë dërguan mesazhe në “{{community}}”",
     "communityChatOne": "{{name}} dërgoi një mesazh në “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} u bashkua me Riftn përmes lidhjes tënde të ftesës",
       "bountyApplied": "{{name}} u aplikua në shpërblimin tënd",
       "bountyAppliedNamed": "{{name}} u aplikua në shpërblimin tënd “{{title}}”",
       "bountyReply": "{{name}} iu përgjigj shpërblimit tënd",

@@ -224,6 +224,9 @@ export const getNotificationIconConfig = (type: NotificationType | string): {
     case 'work_submission':
     case 'work_application_reply':
       return { name: 'Briefcase', color: '#D4D4D8' };
+    // Someone joined through the reader's invite link.
+    case 'affiliate_joined':
+      return { name: 'UserPlus', color: '#F4F4F5' };
     default:
       return { name: 'Bell', color: '#9ca3af' };
   }

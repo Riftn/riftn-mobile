@@ -4674,6 +4674,7 @@
       "bountyAppliedNamed": "{{name}} ya nemi aikin ladanka “{{title}}”",
       "featureLikeNamed": "{{name}} ya so buƙatar fasalinka “{{title}}”",
       "governanceReplyNamed": "{{name}} ya ba ka amsa a kan shawarar “{{title}}”",
+      "affiliateJoined": "{{name}} ya shiga Riftn ta hanyar link ɗin gayyatar ku",
       "bountyApplied": "{{name}} da aka yi amfani da shi zuwa ga falalar ku",
       "bountyReply": "{{name}} ya amsawa ga falalar ku",
       "bountyReplyNamed": "{{name}} ya amsa wa falalar ka \"{{title}}\"",

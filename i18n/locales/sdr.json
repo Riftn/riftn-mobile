@@ -4407,6 +4407,7 @@
       "followRequest": "{{name}} आपको फॉलो करने का अनुरोध किया",
       "bountyReplyNamed": "{{name}} आपके bounty \"{{title}}\" पर reply किया",
       "bountyReply": "{{name}} आपके bounty पर reply किया",
+      "affiliateJoined": "{{name}} तोर इनवाइट लिंक से Riftn में जुड़लक",
       "bountyApplied": "{{name}} आपके bounty के लिए apply किया",
       "bountySubmitted": "{{name}} आपके bounty पर काम submit किया",
       "featureNewNamed": "{{name}} एगो नावा अनुरोध “{{title}}” पोस्ट करलक",

@@ -4695,6 +4695,7 @@
     "communityChatMany": "{{name}} + încă {{others}} au trimis mesaje în „{{community}}”",
     "communityChatOne": "{{name}} a trimis un mesaj în „{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} s-a alăturat Riftn prin linkul tău de invitație",
       "bountyApplied": "{{name}} a solicitat să participe la bountiful",
       "bountyAppliedNamed": "{{name}} a solicitat să participe la bountiful dvs. “{{title}}”",
       "bountyReply": "{{name}} a răspuns la bountiful",

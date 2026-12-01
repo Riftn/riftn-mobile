@@ -4696,6 +4696,7 @@
     "communityChatOne": "{{name}} 喺「{{community}}」傳咗一條訊息",
     "custom": {
       "stageLiveNamed": "{{name}} 嘅階段 “{{title}}” 係直播緊 — 點擊聽聽",
+      "affiliateJoined": "{{name}} 用你嘅邀請連結加入咗 Riftn",
       "bountyApplied": "{{name}} 應用咗喺你嘅獎勵度",
       "bountyAppliedNamed": "{{name}} 應用咗喺你嘅獎勵上面「 {{title}} 」",
       "bountyReply": "{{name}} 回覆咗你嘅賞金",

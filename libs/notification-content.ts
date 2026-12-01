@@ -131,6 +131,13 @@ export function localizedNotificationContent(
     const said = item.commentPreview?.trim();
     return said ? `${sentence}: “${said}”` : sentence;
   }
+  // Joined through the reader's invite link. A brand new account often has
+  // no handle yet, so a bare address is shortened rather than shown whole.
+  if (item.type === 'affiliate_joined') {
+    const who = item.actor?.displayName || item.actorUsername || item.actor?.username
+      || (item.actorAddress ? `${item.actorAddress.slice(0, 6)}…${item.actorAddress.slice(-4)}` : name);
+    return t('notifications.custom.affiliateJoined', { name: who });
+  }
   if (item.type === 'work_application_reply') {
     const sentence = t('notifications.repliedComment', { name: actor });
     return item.customReferenceTitle ? `${sentence} “${item.customReferenceTitle}”` : sentence;

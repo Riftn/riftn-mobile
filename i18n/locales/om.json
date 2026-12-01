@@ -4688,6 +4688,7 @@
     "communityChatMany": "{{name}} + warri biroo {{others}} “{{community}}” keessatti ergaawwan ergan",
     "communityChatOne": "{{name}} “{{community}}” keessatti ergaa erge",
     "custom": {
+      "affiliateJoined": "{{name}} liinkii affeerraa keessaniin Riftn-tti makame",
       "bountyApplied": "{{name}} badhaasa kee irratti iyyateera",
       "bountyAppliedNamed": "{{name}} badhaasa kee “{{title}}” irratti iyyateera",
       "bountyReply": "{{name}} badhaasa kee irratti deebii kenneera",

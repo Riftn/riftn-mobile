@@ -4683,6 +4683,7 @@
       "governanceVote": "{{name}} siziň teklibiňize ses berdi",
       "governanceVoteNamed": "{{name}} siziň “{{title}}” teklibiňize ses berdi",
       "featureReply": "{{name}} teswiryňize jogap berdi",
+      "affiliateJoined": "{{name}} çakylyk baglanyşygyňyz arkaly Riftn-e goşuldy",
       "bountyApplied": "{{name}} siziň baýragyňyza ýüz tutdy",
       "bountyAppliedNamed": "{{name}} siziň “{{title}}” baýragyňyza ýüz tutdy",
       "bountyReply": "{{name}} siziň baýragyňyza jogap berdi",

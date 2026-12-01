@@ -4705,6 +4705,7 @@
       "featureReply": "{{name}} रउआ टिप्पणी पर जवाब दिहलसु",
       "followRequest": "{{name}} ने आपको फॉलो करने का अनुरोध किया",
       "sentNotification": "{{name}} ने आपको एक नोटिफिकेशन भेजा",
+      "affiliateJoined": "{{name}} रउआ के इनवाइट लिंक से Riftn ज्वाइन कइलें",
       "bountyApplied": "कृपया मेरी बाउंटी पर {{name}}",
       "governanceCommentNamed": "{{name}} ने आपकी प्रपोजल \"{{title}}\" पर कमेंट किया है।",
       "governanceVoteNamed": "{{name}} ने आपकी प्रपोजल \"{{title}}\" पर वोट दिया है।",

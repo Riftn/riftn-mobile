@@ -4677,6 +4677,7 @@
     "custom": {
       "governanceReplyNamed": "“{{title}}” എന്ന നിർദ്ദേശത്തിൽ {{name}} നിങ്ങൾക്ക് മറുപടി നൽകി",
       "followRequest": "{{name}} നിങ്ങളെ പിന്തുടരാൻ അഭ്യർത്ഥിച്ചു",
+      "affiliateJoined": "{{name}} നിങ്ങളുടെ ക്ഷണ ലിങ്ക് വഴി Riftn-ൽ ചേർന്നു",
       "bountyApplied": "{{name}} നിങ്ങളുടെ ഔദാര്യത്തിന് ബാധകമാണ്",
       "bountyAppliedNamed": "{{name}} നിങ്ങളുടെ ബൗണ്ടി “{{title}}”-ൽ ഉപയോഗിച്ചു",
       "bountyReply": "{{name}} പിഴവ് നിങ്ങളുടെ ബൗണ്ടി പ്രതികരിച്ചു",

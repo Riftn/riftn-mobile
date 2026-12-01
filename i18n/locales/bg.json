@@ -4675,6 +4675,7 @@
     "communityChatMany": "{{name}} + {{others}} други изпратиха съобщения в „{{community}}“",
     "communityChatOne": "{{name}} изпрати съобщение в „{{community}}“",
     "custom": {
+      "affiliateJoined": "{{name}} се присъедини към Riftn чрез вашия линк за покана",
       "bountyApplied": "{{name}} приложи за вашата бонус",
       "bountyAppliedNamed": "{{name}} приложи за вашата бонус “{{title}}”",
       "bountyReply": "{{name}} отговори на вашата бонус",
