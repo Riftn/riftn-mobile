@@ -10,6 +10,7 @@ import { supabase } from './supabase';
 import { cdnImageSource } from '../libs/cdnImage';
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { aiConsentDeclinedMessage, hasAiConsent } from '../libs/ai-consent';
+import { stripTranslatorNote } from '../libs/translator-note';
 
 const log = createLogger('translation.service');
 
@@ -89,7 +90,9 @@ function isExpandedExample(source: string, output: string): boolean {
 }
 
 function getCached(key: string, text: string): CacheEntry | undefined {
-  const entry = cache.get(key);
+  const stored = cache.get(key);
+  // Older entries may still carry a model's note under the translation.
+  const entry = stored && { ...stored, translatedText: stripTranslatorNote(text, stored.translatedText) };
   if (entry && isExpandedExample(text, entry.translatedText)) {
     cache.delete(key);
     schedulePersist();
@@ -339,7 +342,11 @@ export async function translateText(
 
   log.debug('Translating text', { targetLang, sourceLang, length: text.length });
 
-  const data = await requestTranslation(text, targetLang, sourceLang, isPublic, isChat);
+  const response = await requestTranslation(text, targetLang, sourceLang, isPublic, isChat);
+  // Never show a model's note about the translation as the author's words.
+  const data = response && typeof response.translatedText === 'string'
+    ? { ...response, translatedText: stripTranslatorNote(text, response.translatedText) }
+    : response;
 
   if (!data?.translatedText || isExpandedExample(text, data.translatedText)
     || hasUnexpectedHan(text, data.translatedText, targetLang)) {
