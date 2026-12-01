@@ -4,6 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useUser } from "../../context/AuthContext";
+import { refreshFanBadge } from "../../hooks/useFanBadge";
 import { APP_TOKENS_QUERY_KEY, APP_TOKEN_STAKING_STATS_KEY, useAppTokens } from "../../hooks/useAppTokens";
 import { useDraftState } from "../../hooks/useDraftState";
 import {
@@ -136,6 +137,7 @@ function StakingForm({ address }: { address: string }) {
       setPhase("done");
       void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY, address] });
       void queryClient.invalidateQueries({ queryKey: [APP_TOKEN_STAKING_STATS_KEY] });
+      refreshFanBadge();
     } catch (error) {
       const failure = error as { status?: number; message?: string; code?: string };
       const rejected = [400, 402, 403].includes(failure.status ?? 0) || failure.code === "KEY_REUSED";

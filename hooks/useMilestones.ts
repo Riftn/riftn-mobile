@@ -7,6 +7,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../libs/api.client";
+import type { FanBadge } from "../libs/fanBadge";
 
 export type MilestoneKind = "views" | "videos" | "followers" | "likes" | "lives" | "liveHours";
 
@@ -34,6 +35,8 @@ export interface Milestones {
    */
   hidden?: boolean;
   updatedAt: string;
+  /** Football fan badge, only while the account stakes RIFT (Requests c82c50aa). */
+  fanBadge?: FanBadge | null;
 }
 
 /** Profile setting in `customs`: `public`, or `hidden` (also when absent). */

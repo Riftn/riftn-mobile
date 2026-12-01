@@ -11,6 +11,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import BadgeProgress from "../Badge/BadgeProgress";
 import { useKitColors } from "../page/PageKit";
 import { AppTokenStaking } from "./AppTokenStaking";
+import { FanBadgeEntry } from "../FanBadge/FanBadgeEntry";
 
 /** Fixed RIFT supply, the same figure the web staking page divides by. */
 const TOTAL_SUPPLY = 4_200_000_000;
@@ -43,6 +44,7 @@ export function AppStakingPage() {
       <Stats />
       <Rule color={c.hairline} />
       <AppTokenStaking />
+      <FanBadgeEntry />
       <Rule color={c.hairline} />
       <BadgeProgress balance={user?.badgeBalance ?? 0} lock={user?.badgeLock ?? null} />
       <Rule color={c.hairline} />

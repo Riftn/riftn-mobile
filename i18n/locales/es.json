@@ -19314,6 +19314,48 @@
     "onToast": "Tus mensajes aquí ahora se envían en {{language}}",
     "noLanguage": "Aún no han elegido un idioma en la app, así que por ahora tus mensajes se envían tal como los escribes"
   },
+  "fanBadge": {
+    "title": "Insignia de aficionado",
+    "about": "Los colores de tu club y tu país, solo para quienes hacen staking de RIFT. Sin nombres ni escudos de clubes.",
+    "mainColour": "Color principal",
+    "secondColour": "Segundo color",
+    "pattern": "Diseño",
+    "country": "País",
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "checking": "Comprobando tu staking…",
+    "removing": "Quitando…",
+    "remove": "Quitar",
+    "saving": "Guardando…",
+    "saved": "Guardada",
+    "save": "Guardar insignia",
+    "stakersOnly": "Solo quienes hacen staking de RIFT pueden elegir una insignia de aficionado.",
+    "stakeToUnlock": "Haz staking de RIFT para desbloquear",
+    "lockedHint": "Solo para quienes hacen staking de RIFT",
+    "pickHint": "Elige los colores de tu club",
+    "patterns": {
+      "stripes": "Rayas",
+      "halves": "Mitades",
+      "hoops": "Franjas",
+      "sash": "Banda",
+      "plain": "Liso"
+    },
+    "colour": {
+      "red": "Rojo",
+      "maroon": "Granate",
+      "orange": "Naranja",
+      "yellow": "Amarillo",
+      "gold": "Dorado",
+      "green": "Verde",
+      "darkgreen": "Verde oscuro",
+      "sky": "Celeste",
+      "blue": "Azul",
+      "navy": "Azul marino",
+      "purple": "Morado",
+      "pink": "Rosa",
+      "black": "Negro",
+      "white": "Blanco"
+    }
+  },
   "badgeMuseum": {
     "title": "Museo de insignias",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",

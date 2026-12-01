@@ -25,6 +25,8 @@ jest.mock('react-native', () => {
   };
 });
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('../../components/FanBadge/FanBadgeEntry', () => ({ FanBadgeEntry: () => null }));
+jest.mock('../../components/FanBadge/FanBadgeArt', () => ({ FanBadgeArt: () => null, FlagArt: () => null }));
 jest.mock('../../context/ThemeContext', () => ({
   useAppTheme: () => ({ accent: [140, 76, 222], isLight: false, theme: 'hazy' }),
   useThemeRootStyle: () => null,

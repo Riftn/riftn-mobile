@@ -19318,6 +19318,48 @@
     "onToast": "Tes messages ici partent maintenant en {{language}}",
     "noLanguage": "Cette personne n'a pas encore choisi de langue, tes messages partent donc tels que tu les écris pour l'instant"
   },
+  "fanBadge": {
+    "title": "Badge de supporter",
+    "about": "Les couleurs de ton club et ton pays, réservé à ceux qui stakent des RIFT. Aucun nom ni blason de club.",
+    "mainColour": "Couleur principale",
+    "secondColour": "Deuxième couleur",
+    "pattern": "Motif",
+    "country": "Pays",
+    "error": "Impossible d'enregistrer. Réessaie.",
+    "checking": "Vérification de ton staking…",
+    "removing": "Suppression…",
+    "remove": "Retirer",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "save": "Enregistrer le badge",
+    "stakersOnly": "Seuls ceux qui stakent des RIFT peuvent choisir un badge de supporter.",
+    "stakeToUnlock": "Stake des RIFT pour débloquer",
+    "lockedHint": "Réservé à ceux qui stakent des RIFT",
+    "pickHint": "Choisis les couleurs de ton club",
+    "patterns": {
+      "stripes": "Rayures",
+      "halves": "Moitiés",
+      "hoops": "Cerceaux",
+      "sash": "Écharpe",
+      "plain": "Uni"
+    },
+    "colour": {
+      "red": "Rouge",
+      "maroon": "Bordeaux",
+      "orange": "Orange",
+      "yellow": "Jaune",
+      "gold": "Or",
+      "green": "Vert",
+      "darkgreen": "Vert foncé",
+      "sky": "Bleu ciel",
+      "blue": "Bleu",
+      "navy": "Bleu marine",
+      "purple": "Violet",
+      "pink": "Rose",
+      "black": "Noir",
+      "white": "Blanc"
+    }
+  },
   "badgeMuseum": {
     "title": "Musée des badges",
     "saveFailed": "Échec de l'enregistrement. Réessayez.",
