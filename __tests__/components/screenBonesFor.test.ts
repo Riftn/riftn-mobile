@@ -13,7 +13,6 @@ jest.mock("react-native", () => ({
 }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
 jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({}) }));
-jest.mock("../../components/skeleton/Shine", () => "Shine");
 
 const BONES = require("../../navigation/screenBones.json") as Record<string, [number, number, number, string]>;
 const FULL = require("../../navigation/screenBonesFull.json") as {

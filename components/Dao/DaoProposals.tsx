@@ -29,7 +29,7 @@ import {
   type DaoProposal,
   type DaoProposalKind,
 } from "../../hooks/useDaoProposals";
-import PageSpinner from "../common/PageSpinner";
+import PageContentSkeleton from "../common/PageContentSkeleton";
 
 // Intl constructors are slow on Hermes and every card formats several
 // numbers, so each formatter is built once per locale.
@@ -430,7 +430,7 @@ export default function DaoProposals({ focusedId }: { focusedId?: string } = {})
         </Text>
         {isLoading ? (
           <View style={{ paddingVertical: 24, alignItems: "center" }}>
-            <PageSpinner color="#FFFFFF" />
+            <PageContentSkeleton />
           </View>
         ) : isError ? (
           <Text style={[styles.reject, { textAlign: "center", paddingVertical: 20 }]}>

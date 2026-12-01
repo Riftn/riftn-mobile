@@ -23,7 +23,7 @@ import {
   secondsRemaining,
   type TvRequest,
 } from '../services/tvRequest.service';
-import PageSpinner from '../components/common/PageSpinner';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 /**
  * Requests raised by a television, waiting for this phone to sign.
@@ -144,7 +144,7 @@ export default function TvRequestsScreen() {
         ListEmptyComponent={
           loading ? (
             <View className="flex-1 items-center justify-center py-24">
-              <PageSpinner color="#9ca3af" />
+              <PageContentSkeleton />
             </View>
           ) : (
             <View className="flex-1 items-center justify-center py-24 px-8">

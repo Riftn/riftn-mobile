@@ -59,7 +59,7 @@ import { useUserProfileSheet } from '../context/UserProfileSheetContext';
 import AgentFeeRow from '../components/Agents/AgentFeeRow';
 import AgentFeeSheet from '../components/Agents/AgentFeeSheet';
 import { agentFeesQueryKey, feeTokens, fetchAgentFees } from '../libs/agentFees';
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { avatarRadius } from "../libs/avatar-shape";
 
 const maskApiKey = (key: string) =>
@@ -459,7 +459,7 @@ export default function AgentsScreen() {
 
         {isLoading ? (
           <View style={styles.loading}>
-            <PageSpinner color="#fff" />
+            <PageContentSkeleton />
           </View>
         ) : isError ? (
           <PageEmpty

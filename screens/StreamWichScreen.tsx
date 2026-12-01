@@ -37,7 +37,7 @@ import {
   streamWichFeedPet, streamWichSend, streamWichSetTransferNotifications, streamWichSkin, streamWichState, streamWichUpgrade,
   type GamePlayer, type StreamWichMe, type StreamWichSkin, type StreamWichState, type StreamWichUpgradeKind,
 } from '../services/games.service';
-import PageSpinner from '../components/common/PageSpinner';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 const NOTE_MAX = 80;
 /** Text outside the game card follows the theme (the tone pass flips this grey). */
@@ -426,7 +426,7 @@ const StreamWichScreen = () => {
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
         <Text style={styles.intro}>{t('games.streamwich.intro')}</Text>
         {isLoading && wallet ? (
-          <PageSpinner style={{ marginTop: 40 }} color={SOFT} />
+          <PageContentSkeleton style={{ marginTop: 40 }} />
         ) : (
           <StreamWichGame key={wallet ?? 'guest'} wallet={wallet} data={data} />
         )}

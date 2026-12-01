@@ -40,7 +40,7 @@ import { getAuthToken } from "../libs/auth.utils";
 import { toastError, toastSuccess } from "../libs";
 import env from "../config/env";
 import { ARCADE_GAMES } from "../config/arcade-games";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 function AppRow({ app, onPress }: { app: MiniAppListing; onPress: (slug: string) => void }) {
   return (
@@ -303,7 +303,7 @@ export default function AppsScreen() {
         ) : null}
 
         {apps === null ? (
-          <PageSpinner color="#71717A" style={{ marginTop: 24 }} />
+          <PageContentSkeleton style={{ marginTop: 24 }} />
         ) : apps.length === 0 && failed ? (
           <PageSection>
             <PageEmpty

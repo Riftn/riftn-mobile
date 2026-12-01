@@ -14,6 +14,7 @@ jest.mock('react-native', () => ({
   StyleSheet: { create: (s: unknown) => s, flatten: (s: unknown) => s },
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: mockLanguage } }) }));
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isMinimal: false }) }));
 jest.mock('../../theme', () => ({ theme: { colors: { accent: '#fff' } } }));
 jest.mock('../../libs', () => ({ badgeImage: () => null, toastError: jest.fn(), toastSuccess: jest.fn() }));
 jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: '0xgranted' }) }));

@@ -30,7 +30,7 @@ import {
   chessAction, chessComputer, chessCreate, chessDraw, chessGet, chessList, chessMove, fenBoard,
   type ChessGame, type ChessLevel, type ChessPickReveal, type GamePlayer,
 } from '../services/games.service';
-import PageSpinner from '../components/common/PageSpinner';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 const PAGE_URL = `${WEBSITE_LINK}/arcade/correspondence-chess`;
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -206,7 +206,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   }, [game]);
 
   if (error) return <PageEmpty title={t('games.chess.notFound')} />;
-  if (!game) return <PageSpinner style={{ marginTop: 80 }} color={SOFT} />;
+  if (!game) return <PageContentSkeleton style={{ marginTop: 80 }} />;
 
   const flipped = game.you === 'b';
   const top = flipped ? game.white : game.black;
@@ -509,7 +509,7 @@ function Lobby({ wallet, onOpen, startComputer }: { wallet: string; onOpen: (id:
         />
       </PageSection>
 
-      {isLoading ? <PageSpinner style={{ marginTop: 24 }} color={SOFT} /> : null}
+      {isLoading ? <PageContentSkeleton style={{ marginTop: 24 }} /> : null}
       {sections.map(([title, list]) => (list.length ? (
         <PageSection key={title} title={title}>
           <View style={{ gap: 8 }}>

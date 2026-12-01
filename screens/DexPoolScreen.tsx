@@ -29,7 +29,7 @@ import { incrementsFor, tokenCandles, tokenMarket } from '../libs/dex-market-dat
 import { NATIVE, quoteSwap, runSwap, type SwapCall } from '../libs/dex-evm-swap';
 import { evmMarket, placeEvmOrder, poolProvider, readEvmOrders, withdrawEvmOrder, type EvmOrder } from '../libs/dex-pool-v4';
 import { activeSolanaOrders, cancelSolanaOrder, MIN_ORDER_USD, placeSolanaOrder, quoteSolanaSwap, runSolanaSwap, SOL_MINT, solanaBalance, solanaTrader, spendableSol, USDC_MINT, type SolanaQuote } from '../libs/dex-solana-trade';
-import PageSpinner from '../components/common/PageSpinner';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 type Side = 'buy' | 'sell';
 type Mode = 'limit' | 'instant';
@@ -83,7 +83,7 @@ function DexPoolScreenMarket() {
       <DexAddPoolSheet visible={adding} onClose={() => setAdding(false)} onCreated={(created) => navigation.navigate(ScreenNames.DexPool, { chain: created.chain, address: created.token_address })} />
     </View>;
   }
-  if (!pool) return <View style={s.root}><ScreenHeader title={t('dex.title')} onBackPress={() => navigation.goBack()} /><PageSpinner style={{ marginTop: 80 }} color="#20c997" /></View>;
+  if (!pool) return <View style={s.root}><ScreenHeader title={t('dex.title')} onBackPress={() => navigation.goBack()} /><PageContentSkeleton style={{ marginTop: 80 }} /></View>;
   return <PoolTerminal pool={pool} key={pool.id} />;
 }
 

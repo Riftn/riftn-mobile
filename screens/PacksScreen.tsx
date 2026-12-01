@@ -1,3 +1,4 @@
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * PacksScreen — dehub.io/packs
@@ -223,7 +224,7 @@ export default function PacksScreen() {
             >
               <View style={{ gap: 8 }}>
                 {owned.isLoading ? (
-                  <ActivityIndicator size="small" color="#71717A" style={{ alignSelf: "flex-start" }} />
+                  <PageContentSkeleton section />
                 ) : (
                   <>
                     {mine.map((p) => <PackCard key={p.id} pack={p} />)}
@@ -270,7 +271,7 @@ export default function PacksScreen() {
         <PageSection title={t("creatorPacks.popular")}>
           <View style={{ gap: 8 }}>
             {popular.isLoading ? (
-              <ActivityIndicator size="small" color="#71717A" style={{ alignSelf: "flex-start" }} />
+              <PageContentSkeleton section />
             ) : popular.data?.length ? (
               popular.data.map((pack) => (
                 <PackCard

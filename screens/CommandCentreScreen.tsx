@@ -21,7 +21,6 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  ActivityIndicator,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import Svg, { Circle, Polyline, Line as SvgLine, Text as SvgText } from "react-native-svg";
@@ -51,7 +50,7 @@ import {
   type IncomeRange,
   type ActivityItem,
 } from "../hooks/useCommandCentre";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 const INCOME_RANGES: IncomeRange[] = ["1h", "1d", "1w", "1m", "Max"];
 type EngRange = "7d" | "30d" | "90d";
@@ -402,7 +401,7 @@ export default function CommandCentreScreen() {
           <RangeRow items={INCOME_RANGES} active={incomeRange} onSelect={setIncomeRange} />
 
           {incomeLoading ? (
-            <PageSpinner color="#FFFFFF" style={{ marginVertical: 32 }} />
+            <PageContentSkeleton style={{ marginVertical: 32 }} />
           ) : incomeError ? (
             <LoadError
               onRetry={() => {
@@ -436,7 +435,7 @@ export default function CommandCentreScreen() {
         <Card title={t("commandCentre.engagement")}>
           <RangeRow items={ENG_RANGES} active={engRange} onSelect={setEngRange} />
           {analytics.isLoading ? (
-            <PageSpinner color="#FFFFFF" style={{ marginVertical: 32 }} />
+            <PageContentSkeleton style={{ marginVertical: 32 }} />
           ) : (
             <View style={{ marginTop: 10 }}>
               <EngagementChart data={analytics.data} />
@@ -471,7 +470,7 @@ export default function CommandCentreScreen() {
         {/* Recent activity */}
         <Card title={t("commandCentre.recentActivity")}>
           {activity.isLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton section />
           ) : activityError ? (
             <LoadError onRetry={() => void activity.refetch()} />
           ) : (activity.data ?? []).length === 0 ? (
@@ -486,7 +485,7 @@ export default function CommandCentreScreen() {
         {/* Subscriptions */}
         <Card title={t("commandCentre.subscriptions")}>
           {subs.isLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton section />
           ) : (
             <>
               <View style={styles.statGrid}>
