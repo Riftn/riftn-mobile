@@ -7,7 +7,7 @@ jest.mock('../../libs/logger', () => ({
 }));
 
 const DIRECT = 'https://aigxuutjaqsywioxjefr.supabase.co';
-const RELAY = 'https://dehub.io/_sb';
+const RELAY = 'https://riftn.com/_sb';
 const REST = '/rest/v1/posts?select=*&id=eq.1';
 const REFRESH = '/auth/v1/token?grant_type=refresh_token';
 
@@ -144,5 +144,36 @@ describe('supabase relay fetch', () => {
     await jest.advanceTimersByTimeAsync(15_000);
     await expect(pending).resolves.toMatchObject({ status: 200 });
     expect(urls(base)).toEqual([DIRECT + REST, RELAY + REST]);
+  });
+
+  it('replays a translation through the relay but not other edge functions', async () => {
+    const base = blockedDirect();
+    const f = load().createSupabaseRelayFetch(base);
+    const body = JSON.stringify({ text: 'hola', targetLang: 'en' });
+    const res = await f(DIRECT + '/functions/v1/translate-text', { method: 'POST', body });
+    expect(res.status).toBe(200);
+    expect(urls(base)).toEqual([DIRECT + '/functions/v1/translate-text', RELAY + '/functions/v1/translate-text']);
+
+    jest.resetModules();
+    const base2 = blockedDirect();
+    const f2 = load().createSupabaseRelayFetch(base2);
+    await expect(f2(DIRECT + '/functions/v1/tip-record', { method: 'POST', body })).rejects.toThrow('Network request failed');
+    expect(urls(base2)).toEqual([DIRECT + '/functions/v1/tip-record']);
+  });
+
+  it('gives a stuck translation a deadline so it can move to the relay', async () => {
+    jest.useFakeTimers();
+    const base = jest.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).startsWith(DIRECT + '/')) {
+        return new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('aborted'))));
+      }
+      return Promise.resolve(supabaseResponse());
+    });
+    const f = load().createSupabaseRelayFetch(base as unknown as typeof fetch);
+    const pending = f(DIRECT + '/functions/v1/translate-caption', { method: 'POST', body: '{}' });
+    await jest.advanceTimersByTimeAsync(15_001);
+    const res = await pending;
+    expect(res.status).toBe(200);
+    expect(urls(base as unknown as jest.Mock)[1]).toBe(RELAY + '/functions/v1/translate-caption');
   });
 });
