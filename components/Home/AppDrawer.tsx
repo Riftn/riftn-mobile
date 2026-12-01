@@ -324,6 +324,8 @@ interface TileProps {
   tint?: string;
 }
 
+const COLOURFUL_ICON_SWAP: Record<string, string> = { "nav.wallet": "wallet", "nav.playcoins": "buy" };
+
 /** Tile artwork URLs that have been on screen at least once. */
 const shownTileArt = new Set<string>();
 
@@ -1266,6 +1268,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   );
 
   const colourful = appTheme.themeChoice === COLOURFUL;
+  // Colourful draws each icon in its group's colour: Wallet (Main) takes the gold
+  // wallet and PlayCoins (Discover) the orange bag, so each matches its tab.
+  const iconKeyFor = (labelKey: string) => colourful ? COLOURFUL_ICON_SWAP[labelKey] ?? ICON_KEYS[labelKey] : ICON_KEYS[labelKey];
   const groupTint = (item: DrawerItem): string | undefined => {
     if (!colourful) return undefined;
     const group = defaultMenuGroupOf(item.labelKey);
@@ -1273,7 +1278,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   };
 
   const renderItem = (item: DrawerItem, big = false) => {
-    const key = ICON_KEYS[item.labelKey];
+    const key = iconKeyFor(item.labelKey);
     const id = navOrderId(item.labelKey);
     return (
       <MenuSlot
@@ -1319,7 +1324,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   // A tile outside the drag grid (Sections, an open folder): same look, no handle.
   const renderPlain = (item: DrawerItem, width: number, big: boolean) => {
-    const key = ICON_KEYS[item.labelKey];
+    const key = iconKeyFor(item.labelKey);
     return (
       <PlainSlot
         key={item.labelKey}
@@ -1659,7 +1664,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                     >
                       <View style={[styles.folderIcons, square && styles.square]}>
                         {group.items.slice(0, 4).map((item) => {
-                          const key = ICON_KEYS[item.labelKey];
+                          const key = iconKeyFor(item.labelKey);
                           return key
                             ? <Image key={item.labelKey} source={{ uri: themeIconUrl(themeName, key) }} style={styles.folderIcon} contentFit="contain" cachePolicy="disk" />
                             : <Icon key={item.labelKey} name={item.icon} size={16} color="#D4D4D8" />;
