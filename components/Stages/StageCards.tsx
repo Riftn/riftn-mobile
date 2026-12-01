@@ -45,6 +45,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import type { AudioSpace } from "../../hooks/useStages";
 import { appLocale } from "../../libs/date.util";
 import { useAppTheme } from "../../context/ThemeContext";
+import { ColourfulRoomFrame } from "./ColourfulRoomFrame";
 import { MINIMAL_HAIRLINE, MINIMAL_INSET, MINIMAL_WASH } from "../../theme/minimal";
 import { KitButton, PageSection } from "../page/PageKit";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -258,6 +259,7 @@ export const LiveStageCard: React.FC<{
   }, [onEnd, space.title, t]);
 
   return (
+    <ColourfulRoomFrame id={space.id} live>
     <PageSection flush style={isMine ? (isMinimal ? m.cardMine : styles.cardMine) : undefined}>
       <View style={[styles.liveRow, isMinimal && m.body]}>
         <View style={styles.liveArtwork}>
@@ -318,6 +320,7 @@ export const LiveStageCard: React.FC<{
         )}
       </View>
     </PageSection>
+    </ColourfulRoomFrame>
   );
 };
 
@@ -478,6 +481,7 @@ export const RecordedStageCard: React.FC<{
   );
 
   return (
+    <ColourfulRoomFrame id={space.id}>
     <PageSection flush>
       <TouchableOpacity onPress={openStage} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={space.title}>
         <StageCoverArt uri={space.cover_image_url} title={space.title} stage={space} />
@@ -559,6 +563,7 @@ export const RecordedStageCard: React.FC<{
         </View>
       </View>
     </PageSection>
+    </ColourfulRoomFrame>
   );
 };
 

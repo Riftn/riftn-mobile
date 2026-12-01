@@ -7,6 +7,7 @@
 export const APP_THEMES = [
   'system',
   'system-light',
+  'colourful',
   'immersive',
   'minimal',
   'glass',
@@ -119,9 +120,26 @@ export const systemLightColors: ThemeColors = {
   },
 };
 
-/** The theme the app runs a saved choice as: System Light is System in light colours. */
+/**
+ * Colourful: System (dark) with a colour per menu group, a glossy coloured
+ * icon pack, a lit dock and voice rooms in their own colours (web
+ * styles/colourful.css). Runs as `system`, like System Light.
+ */
+export const COLOURFUL = 'colourful' as const;
+/** Menu group colours under Colourful (web colourful.css). */
+export const COLOURFUL_GROUPS = {
+  main: '#f5b942',
+  create: '#a874ff',
+  discover: '#ff9a3c',
+  money: '#36d07c',
+  riftn: '#4aa8ff',
+} as const;
+/** Colourful's signature gradient: Create key, Join buttons. */
+export const COLOURFUL_GRADIENT = ['#8b5cff', '#ff4fa3'] as const;
+
+/** The theme the app runs a saved choice as: System Light and Colourful run as System. */
 export function effectiveTheme(choice: AppThemeName): AppThemeName {
-  return choice === SYSTEM_LIGHT ? 'system' : choice;
+  return choice === SYSTEM_LIGHT || choice === COLOURFUL ? 'system' : choice;
 }
 
 /** The hairline web draws between minimal feed items (index.css). */
@@ -203,6 +221,7 @@ export const horrorColors = canvasColors('#070506', {
 const palettes: Record<AppThemeName, ThemeColors> = {
   system: systemColors,
   'system-light': systemLightColors,
+  colourful: systemColors,
   immersive: systemColors,
   minimal: minimalColors,
   glass: canvasColors('#082a30', { card: '#103940', border: 'rgba(225,255,255,0.4)', accent: '#d7ffff' }),
@@ -239,6 +258,11 @@ export function setActiveTheme(name: AppThemeName, choice: AppThemeName = name):
 /** Whether the saved pick is System Light, for leaf components outside React context. */
 export function isLightTone(): boolean {
   return activeChoice === SYSTEM_LIGHT;
+}
+
+/** Whether the saved pick is Colourful, for leaf components outside React context. */
+export function isColourful(): boolean {
+  return activeChoice === COLOURFUL;
 }
 
 /** The theme ThemeContext last rendered, for leaf components outside React context. */

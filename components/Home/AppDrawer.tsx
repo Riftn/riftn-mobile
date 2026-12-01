@@ -63,6 +63,7 @@ import { toastError, toastInfo } from "../../libs";
 import { openInApp } from "../../libs/links.utils";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
+import { COLOURFUL, COLOURFUL_GROUPS } from "../../theme/colors";
 import { themeIconUrl } from "../../theme/icons";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../common/Reorder";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
@@ -319,12 +320,16 @@ interface TileProps {
   lifted?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
+  /** Colourful: the tile's group colour (theme/colors COLOURFUL_GROUPS). */
+  tint?: string;
 }
+
+const COLOURFUL_ICON_SWAP: Record<string, string> = { "nav.wallet": "wallet", "nav.playcoins": "buy" };
 
 /** Tile artwork URLs that have been on screen at least once. */
 const shownTileArt = new Set<string>();
 
-const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress }) => {
+const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
   const glyphColor = iconColor ?? (hud
     ? skin?.glow ?? "#22D3EE"
     : active ? skin?.tabIconActive ?? "#FFFFFF" : skin?.tabIcon ?? "rgba(255,255,255,0.9)");
@@ -361,8 +366,18 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
         square && styles.square,
         disabled ? { opacity: 0.45 } : null,
         lifted && styles.tileLifted,
+        tint ? { backgroundColor: "transparent", borderColor: tint + (active ? "cc" : "73") } : null,
       ]}
     >
+      {tint ? (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[tint + (active ? "8c" : "57"), tint + (active ? "33" : "1a")]}
+          start={{ x: 0.2, y: 0 }}
+          end={{ x: 0.8, y: 1 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: square ? 0 : 13 }]}
+        />
+      ) : null}
       {Platform.OS !== "android" && skin?.grain ? (
         <RNImage
           source={GRAIN}
@@ -464,7 +479,9 @@ const PlainSlot = memo(function PlainSlot({
  * drag it along the bar to rearrange the tabs, with the same drag as the tiles
  * (components/common/Reorder). Favorites (the star) stays first.
  */
-function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabRefs, starFirst = false }: {
+function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabRefs, starFirst = false, pillTint }: {
+  /** Colourful: the lit tab's group colour. */
+  pillTint?: string;
   /** Each tab's group id, in order. */
   ids: string[];
   labels: string[];
@@ -554,7 +571,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   );
   return (
     <View accessibilityRole="tablist" style={[styles.tabsBar, surface, square && styles.square]}>
-      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: pillTint + "4d", borderColor: pillTint + "8c", borderWidth: 1 } : null, pillStyle]} />
       {starFirst && tab(ids[0], 0, false)}
       {reorder.order.map((id) => {
         const i = ids.indexOf(id);
@@ -1250,8 +1267,18 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     [walletBalance],
   );
 
+  const colourful = appTheme.themeChoice === COLOURFUL;
+  // Colourful draws each icon in its group's colour: Wallet (Main) takes the gold
+  // wallet and PlayCoins (Discover) the orange bag, so each matches its tab.
+  const iconKeyFor = (labelKey: string) => colourful ? COLOURFUL_ICON_SWAP[labelKey] ?? ICON_KEYS[labelKey] : ICON_KEYS[labelKey];
+  const groupTint = (item: DrawerItem): string | undefined => {
+    if (!colourful) return undefined;
+    const group = defaultMenuGroupOf(item.labelKey);
+    return group ? COLOURFUL_GROUPS[group as keyof typeof COLOURFUL_GROUPS] : undefined;
+  };
+
   const renderItem = (item: DrawerItem, big = false) => {
-    const key = ICON_KEYS[item.labelKey];
+    const key = iconKeyFor(item.labelKey);
     const id = navOrderId(item.labelKey);
     return (
       <MenuSlot
@@ -1266,6 +1293,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         icon={item.icon}
         iconUrl={key ? themeIconUrl(themeName, key) : undefined}
         iconColor={['hacker', 'island', 'horror'].includes(themeName) ? appTheme.colors.accent : undefined}
+        tint={groupTint(item)}
         width={big ? bigTileWidth : tileWidth}
         active={!!item.screen && item.screen === activeRouteName && !item.params}
         badgeCount={
@@ -1296,7 +1324,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   // A tile outside the drag grid (Sections, an open folder): same look, no handle.
   const renderPlain = (item: DrawerItem, width: number, big: boolean) => {
-    const key = ICON_KEYS[item.labelKey];
+    const key = iconKeyFor(item.labelKey);
     return (
       <PlainSlot
         key={item.labelKey}
@@ -1309,6 +1337,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         icon={item.icon}
         iconUrl={key ? themeIconUrl(themeName, key) : undefined}
         iconColor={['hacker', 'island', 'horror'].includes(themeName) ? appTheme.colors.accent : undefined}
+        tint={groupTint(item)}
         width={width}
         active={!!item.screen && item.screen === activeRouteName && !item.params}
         badgeCount={
@@ -1543,6 +1572,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
               onChange={setMenuTab}
               square={square}
               surface={searchField.surface}
+              pillTint={colourful ? COLOURFUL_GROUPS[tabIds[tabIndex] as keyof typeof COLOURFUL_GROUPS] : undefined}
             />
           </View>
         ) : (
@@ -1634,7 +1664,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                     >
                       <View style={[styles.folderIcons, square && styles.square]}>
                         {group.items.slice(0, 4).map((item) => {
-                          const key = ICON_KEYS[item.labelKey];
+                          const key = iconKeyFor(item.labelKey);
                           return key
                             ? <Image key={item.labelKey} source={{ uri: themeIconUrl(themeName, key) }} style={styles.folderIcon} contentFit="contain" cachePolicy="disk" />
                             : <Icon key={item.labelKey} name={item.icon} size={16} color="#D4D4D8" />;
@@ -1732,7 +1762,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
               </GestureDetector>
               <View style={styles.dots}>
                 {menuGroups.map((group, i) => (
-                  <View key={group.id} style={[styles.dot, i === tabIndex && styles.dotOn]} />
+                  <View key={group.id} style={[styles.dot, i === tabIndex && styles.dotOn, i === tabIndex && colourful && group.id in COLOURFUL_GROUPS ? { backgroundColor: COLOURFUL_GROUPS[group.id as keyof typeof COLOURFUL_GROUPS], opacity: 1 } : null]} />
                 ))}
               </View>
               {editActions(true)}
