@@ -638,7 +638,7 @@ export default function AdsScreen() {
 
             <PageSection title={t("ads.paymentHistory")}>
               {payments.isLoading ? (
-                <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 18 }} />
+                <PageContentSkeleton section />
               ) : (payments.data ?? []).length === 0 ? (
                 <Text style={[styles.dim, { paddingVertical: 12 }]}>{t("ads.noPayments")}</Text>
               ) : (

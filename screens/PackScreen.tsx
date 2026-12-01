@@ -1,3 +1,4 @@
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 /**
  * PackScreen — dehub.io/packs/:slug
@@ -96,7 +97,7 @@ export default function PackScreen() {
     return (
       <View style={styles.root}>
         <ScreenHeader title={t("creatorPacks.title")} />
-        <ActivityIndicator size="small" color="#71717A" style={{ marginTop: 32 }} />
+        <PageContentSkeleton style={{ marginTop: 32 }} />
       </View>
     );
   }
@@ -428,7 +429,7 @@ export default function PackScreen() {
         <PageSection>
 
         {items.isLoading ? (
-          <ActivityIndicator size="small" color="#71717A" />
+          <PageContentSkeleton section />
         ) : list.length ? (
           <View style={styles.grid}>
             {list.map((it) => (

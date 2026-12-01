@@ -21,7 +21,6 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  ActivityIndicator,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import Svg, { Circle, Polyline, Line as SvgLine, Text as SvgText } from "react-native-svg";
@@ -471,7 +470,7 @@ export default function CommandCentreScreen() {
         {/* Recent activity */}
         <Card title={t("commandCentre.recentActivity")}>
           {activity.isLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton section />
           ) : activityError ? (
             <LoadError onRetry={() => void activity.refetch()} />
           ) : (activity.data ?? []).length === 0 ? (
@@ -486,7 +485,7 @@ export default function CommandCentreScreen() {
         {/* Subscriptions */}
         <Card title={t("commandCentre.subscriptions")}>
           {subs.isLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton section />
           ) : (
             <>
               <View style={styles.statGrid}>

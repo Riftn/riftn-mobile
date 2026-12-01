@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useRouteBusy } from '../../context/RouteBusyContext';
 import SkeletonBlock from '../Feed/SkeletonBlock';
 
-export default function PageContentSkeleton({ style }: Pick<ViewProps, 'style'>) {
-  useRouteBusy();
+export default function PageContentSkeleton({ style, section = false }: Pick<ViewProps, 'style'> & { section?: boolean }) {
+  useRouteBusy(!section);
   const { t } = useTranslation();
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={t('common.loading')}
