@@ -350,7 +350,7 @@ const NavButton = memo<{
         <KeepDarkScope>
           <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerColourful]}>
             <LinearGradient colors={[...COLOURFUL_GRADIENT]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 12 }]} />
-            <Icon name="Plus" size={28} color="#FFFFFF" />
+            <View style={{ zIndex: 1 }}><Icon name="Plus" size={28} color="#FFFFFF" /></View>
           </View>
         </KeepDarkScope>
       </NativeAnimatedPressable>
