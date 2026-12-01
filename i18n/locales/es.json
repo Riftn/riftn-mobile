@@ -9856,6 +9856,10 @@
       "rewards": {
         "title": "Descubre cómo funcionan las ganancias",
         "body": "Descubre cómo los consejos, las insignias y los superpoderes convierten lo que haces aquí en algo con lo que ganas."
+      },
+      "invite": {
+        "title": "Invita a tus amigos y gana",
+        "body": "Mira la guía de 2 minutos y luego copia tu enlace de invitación y compártelo."
       }
     },
     "swipeToStart": "Desliza para empezar"
@@ -19840,5 +19844,13 @@
     "from": "Del chat público",
     "sent": "Reenviado",
     "failed": "No se pudo reenviar ese mensaje"
+  },
+  "affiliateGuide": {
+    "title": "¿Eres nuevo? Mira la guía de 2 minutos",
+    "body": "Dónde está tu enlace de invitación, cómo copiarlo y compartirlo, y cuánto ganas.",
+    "watch": "Ver",
+    "videoLabel": "Cómo compartir tu enlace de invitación",
+    "copy": "Copiar enlace",
+    "close": "Cerrar"
   }
 }

@@ -308,7 +308,7 @@ export type AppStackParamList = {
   [ScreenNames.LaunchpadCreate]: undefined;
   [ScreenNames.Premium]: undefined;
   [ScreenNames.Pricing]: undefined;
-  [ScreenNames.Affiliate]: undefined;
+  [ScreenNames.Affiliate]: { guide?: boolean } | undefined;
   /** `requestId` is a notification's deep link into one request, `commentId`
    *  the comment inside it the row was about. */
   [ScreenNames.FeatureRequests]: { composeRequest?: boolean | "bug"; requestId?: string; commentId?: string; tab?: "requests" | "shipping" | "shipped" } | undefined;

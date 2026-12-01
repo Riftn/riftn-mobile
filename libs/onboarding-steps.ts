@@ -40,14 +40,17 @@ export type OnboardingStepId =
   | "first-post"
   | "follow"
   | "comment"
-  | "rewards";
+  | "rewards"
+  | "invite";
 
 export interface OnboardingStepDef {
   id: OnboardingStepId;
   /** Where the "Take me there" button goes. Every name is mounted. */
   screen: ScreenNames;
   /** Lucide icon name, resolved by the component so this file stays data. */
-  icon: "UserRound" | "Wallet" | "Sparkles" | "PenLine" | "Users" | "MessageCircle" | "Trophy";
+  icon: "UserRound" | "Wallet" | "Sparkles" | "PenLine" | "Users" | "MessageCircle" | "Trophy" | "Share2";
+  /** Passed to the screen, e.g. to open the affiliate guide on arrival. */
+  params?: Record<string, unknown>;
 }
 
 /**
@@ -55,7 +58,7 @@ export interface OnboardingStepDef {
  * tour and the earning page are about tokens (config/storefront, guideline
  * 3.1.1). Everything below counts the list as filtered.
  */
-const STOREFRONT_HIDDEN_STEPS: readonly OnboardingStepId[] = ["wallet", "rewards"];
+const STOREFRONT_HIDDEN_STEPS: readonly OnboardingStepId[] = ["wallet", "rewards", "invite"];
 
 export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = ([
   { id: "profile", screen: ScreenNames.EditProfile, icon: "UserRound" },
@@ -67,7 +70,9 @@ export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = ([
   // destination is the feed itself rather than a screen that does not exist.
   { id: "comment", screen: ScreenNames.Home, icon: "MessageCircle" },
   { id: "rewards", screen: ScreenNames.SuperPowers, icon: "Trophy" },
-] as const).filter((step) => !IS_APP_STORE_BUILD || !STOREFRONT_HIDDEN_STEPS.includes(step.id));
+  // Opens Affiliate with its 2-minute beginner guide already playing.
+  { id: "invite", screen: ScreenNames.Affiliate, icon: "Share2", params: { guide: true } },
+] as OnboardingStepDef[]).filter((step) => !IS_APP_STORE_BUILD || !STOREFRONT_HIDDEN_STEPS.includes(step.id));
 
 export const ONBOARDING_TOTAL_STEPS = ONBOARDING_STEPS.length;
 

@@ -33,6 +33,8 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import AffiliateGuideCard from "../components/Affiliate/AffiliateGuideCard";
+import { useRoute } from "@react-navigation/native";
 import { PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -178,6 +180,7 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
 
 export default function AffiliateScreen() {
   const { t: _copy } = _useCopy();
+  const guideRequested = (useRoute().params as { guide?: boolean } | undefined)?.guide === true;
   const insets = useSafeAreaInsets();
   // The KeyboardAvoidingView is the outermost element, so only the device
   // inset sits above it; the header is inside and already in its layout.
@@ -367,6 +370,53 @@ export default function AffiliateScreen() {
             "Every time someone uses any Riftn revenue-generating feature, you earn residually and perpetually.",
           )}
         </Text>
+        <AffiliateGuideCard autoOpen={guideRequested} />
+        </PageSection>
+
+        {/* Invite link */}
+        <PageSection title={t("affiliate.yourLink", "Your invite link")}>
+          <Text style={[styles.cardSub, styles.sectionSub]}>
+            {t("affiliate.yourLinkSub", {
+              defaultValue:
+                "Share anywhere. You earn {{l1}}% of every dollar your invites ever spend on Riftn, plus {{l2}}% from everyone they invite.",
+              l1: AFFILIATE_L1_COMMISSION_PCT,
+              l2: AFFILIATE_L2_COMMISSION_PCT,
+            })}
+          </Text>
+
+          {loading ? (
+            <SkeletonBlock style={styles.linkSkeleton} />
+          ) : stats?.code ? (
+            <>
+              <Pressable
+                style={styles.linkBox}
+                onPress={onCopy}
+                accessibilityRole="button"
+                accessibilityLabel={inviteLink}
+                accessibilityHint={t("affiliate.copyHint")}
+              >
+                <Text style={styles.linkText} numberOfLines={1}>
+                  {inviteLink}
+                </Text>
+                <Icon name="Copy" size={15} color="#A1A1AA" />
+              </Pressable>
+              <View style={styles.linkActions}>
+                <Pressable style={styles.secondaryBtn} onPress={onCopy}>
+                  <Icon name="Copy" size={15} color="#E4E4E7" />
+                  <Text style={styles.secondaryBtnText}>{t("affiliateGuide.copy", "Copy link")}</Text>
+                </Pressable>
+                <Pressable style={styles.primaryBtn} onPress={onShare}>
+                  <Icon name="Share2" size={15} color="#000000" />
+                  <Text style={styles.primaryBtnText}>{t("affiliate.share", "Share")}</Text>
+                </Pressable>
+              </View>
+              <DeepLinkBuilder inviteLink={inviteLink} />
+            </>
+          ) : (
+            <Text style={styles.cardSub}>
+              {t("affiliate.noCode", "Could not generate a code. Pull down to refresh.")}
+            </Text>
+          )}
         </PageSection>
 
         {/* Stats */}
@@ -550,52 +600,6 @@ export default function AffiliateScreen() {
                 </View>
               ))}
             </View>
-          )}
-        </PageSection>
-
-        {/* Invite link */}
-        <PageSection title={t("affiliate.yourLink", "Your invite link")}>
-          <Text style={[styles.cardSub, styles.sectionSub]}>
-            {t("affiliate.yourLinkSub", {
-              defaultValue:
-                "Share anywhere. You earn {{l1}}% of every dollar your invites ever spend on Riftn, plus {{l2}}% from everyone they invite.",
-              l1: AFFILIATE_L1_COMMISSION_PCT,
-              l2: AFFILIATE_L2_COMMISSION_PCT,
-            })}
-          </Text>
-
-          {loading ? (
-            <SkeletonBlock style={styles.linkSkeleton} />
-          ) : stats?.code ? (
-            <>
-              <Pressable
-                style={styles.linkBox}
-                onPress={onCopy}
-                accessibilityRole="button"
-                accessibilityLabel={inviteLink}
-                accessibilityHint={t("affiliate.copyHint")}
-              >
-                <Text style={styles.linkText} numberOfLines={1}>
-                  {inviteLink}
-                </Text>
-                <Icon name="Copy" size={15} color="#A1A1AA" />
-              </Pressable>
-              <View style={styles.linkActions}>
-                <Pressable style={styles.secondaryBtn} onPress={onRefresh} disabled={refreshing}>
-                  <Icon name="RefreshCw" size={15} color="#E4E4E7" />
-                  <Text style={styles.secondaryBtnText}>{t("affiliate.refresh", "Refresh")}</Text>
-                </Pressable>
-                <Pressable style={styles.primaryBtn} onPress={onShare}>
-                  <Icon name="Share2" size={15} color="#000000" />
-                  <Text style={styles.primaryBtnText}>{t("affiliate.share", "Share")}</Text>
-                </Pressable>
-              </View>
-              <DeepLinkBuilder inviteLink={inviteLink} />
-            </>
-          ) : (
-            <Text style={styles.cardSub}>
-              {t("affiliate.noCode", "Could not generate a code. Pull down to refresh.")}
-            </Text>
           )}
         </PageSection>
 
