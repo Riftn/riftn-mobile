@@ -40,6 +40,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import { openExternalLink } from "../libs/links.utils";
+import { TV_APP_URL } from "../libs/tvApp";
 import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import useKeyboard from "../hooks/useKeyboard";
 import TVChatPanel from "../components/TV/TVChatPanel";
@@ -339,6 +341,17 @@ export default function TVScreen() {
       <ScreenHeader
         icon="tv"
         title={t("nav.tv")}
+        rightContent={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("settings.tvApp")}
+            onPress={() => { void openExternalLink(TV_APP_URL); }}
+            hitSlop={10}
+            style={styles.headerBtn}
+          >
+            <Icon name="Download" size={20} color="#FFFFFF" />
+          </Pressable>
+        }
         subtitle={
           countries.data?.[0]?.count
             ? t("tv.channelCount", { count: countries.data[0].count })
@@ -429,6 +442,7 @@ export default function TVScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  headerBtn: { padding: 6 },
   chipScroll: { flexGrow: 0, flexShrink: 0 },
   backBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
 
