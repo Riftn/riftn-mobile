@@ -4359,7 +4359,7 @@
     "earlySupporter": {
       "chip": "Erken destekçi",
       "title": "Erken destekçi: {{value}} isteği yayında",
-      "top": "En iyi destekçiler",
+      "top": "En iyi geliştiriciler",
       "shipped": "{{value}} yayında",
       "place1": "1.",
       "place2": "2.",

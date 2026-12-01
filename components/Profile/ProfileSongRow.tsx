@@ -17,6 +17,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import SmartImage from "../common/SmartImage";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useKitColors } from "../page/PageKit";
+import { KeepDark } from "../../libs/jsx/tone";
 import { hasAudioFocus, releaseAudioFocus, requestAudioFocus } from "../../libs/audioFocus";
 import { getAudioPostPlaybackState, pauseAudioPost } from "../../libs/audio-post-playback";
 import { getCachedMuted } from "../../libs/videoMutedState";
@@ -34,7 +35,10 @@ const FADE_OUT_S = 1.2;
 function useSongInk() {
   const { isLight } = useAppTheme();
   const kit = useKitColors();
-  return isLight
+  // A pinned community's banner keeps the profile header dark in System
+  // Light too (`dark-surface`), so the light ink would vanish on it.
+  const onDark = useContext(KeepDark as React.Context<boolean>);
+  return isLight && !onDark
     ? { ink: "hsla(240,8%,4%,1)", ink2: "hsla(240,8%,4%,0.62)", field: "hsla(0,0%,0%,0.05)", hairline: "hsla(0,0%,0%,0.08)", square: "hsla(0,0%,0%,0.06)", activeBg: "hsla(240,8%,7%,1)", activeInk: "hsla(0,0%,100%,1)" }
     : { ink: "#fff", ink2: "hsla(240, 5%, 65%, 1)", field: "hsla(240, 5%, 96%, 0.08)", hairline: "hsla(0, 0%, 100%, 0.10)", square: "hsla(240, 5%, 96%, 0.10)", activeBg: kit.activeBg, activeInk: kit.activeInk };
 }
