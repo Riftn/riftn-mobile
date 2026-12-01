@@ -26,6 +26,7 @@ import SheetBackdrop, { useSheetBackdrop } from "./SheetBackdrop";
 import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import { MOTION, SNAP_SPRING } from "../../theme/motion";
 import { useOpenedOnce } from "./WhenOpened";
+import { KeepDark, DarkRoom } from "../../libs/jsx/tone";
 
 export interface GlassModalProps {
   visible: boolean;
@@ -111,6 +112,11 @@ const GlassModal: React.FC<GlassModalProps> = ({
   const insets = useSafeAreaInsets();
   const yielded = useYieldToWalletUnlock(visible, yieldToWalletUnlock);
   const { isMinimal, isLight, skin } = useAppTheme();
+  // A sheet is its own themed surface. Opened from a `dark-surface` header
+  // (a profile with a community banner) it inherited KeepDark, so its white
+  // text stayed white on the light sheet. Outside dark rooms it starts fresh.
+  const inDarkRoom = React.useContext(DarkRoom);
+  const keepDark = React.useContext(KeepDark);
   const isBottom = presentation === "bottom";
   // Android drawers with their own panel slide in and out; everything else
   // (and iOS, whose stacked modals dismiss together if one lingers) keeps the
@@ -359,6 +365,7 @@ const GlassModal: React.FC<GlassModalProps> = ({
       {/* The insets are spent on the foreground, never on this container, so
           the dim (and the blur) reach the status bar and the gesture bar
           instead of stopping short of both. */}
+      <KeepDark.Provider value={inDarkRoom && keepDark}>
       <GestureHandlerRootView style={styles.container}>
       <SwipeBackBoundary onBack={dismissible ? onClose : undefined} enabled={visible && !yielded && dismissible}>
       <View style={styles.container}>
@@ -483,6 +490,7 @@ const GlassModal: React.FC<GlassModalProps> = ({
       </View>
       </SwipeBackBoundary>
       </GestureHandlerRootView>
+      </KeepDark.Provider>
     </Modal>
   );
 };
