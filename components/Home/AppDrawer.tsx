@@ -71,6 +71,7 @@ import { applyNavOrder, navOrderId, resetNavOrder, saveNavOrder, useNavOrder, to
 import SearchRequestPrompt from "../Search/SearchRequestPrompt";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { defaultMenuGroupOf, favoritesGroup, groupMenuItems, MENU_GROUPS, type MenuGroup } from "../../libs/menuGroups";
+import { FanBadgeEntry } from "../FanBadge/FanBadgeEntry";
 import { saveMenuFavorites, toggleMenuFavorite, useMenuFavorites } from "../../libs/menuFavorites";
 import { moveMenuTile, saveMenuGroupMoves, useMenuGroupMoves } from "../../libs/menuGroupMoves";
 import { applyMenuGroupOrder, saveMenuGroupOrder, useMenuGroupOrder } from "../../libs/menuGroupOrder";
@@ -1193,6 +1194,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     [navigate, onClose, t],
   );
 
+  // The Money tab also holds the fan badge for RIFT stakers (Requests c82c50aa).
+  const moneyExtra = (groupId: string) => (groupId === "money" && isSignedIn ? (
+    <View style={{ marginTop: 12 }}>
+      <FanBadgeEntry onLeave={onClose} />
+    </View>
+  ) : null);
+
   const handleSignOut = useCallback(async (allAccounts?: boolean) => {
     if (signOutLocked.current) return;
     signOutLocked.current = true;
@@ -1597,6 +1605,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <Text style={styles.sectionCount}>{group.items.length}</Text>
                 </View>
                 <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, tileWidth, false))}</View>
+                {moneyExtra(group.id)}
               </View>
             ))
           ) : menuLayout === "folders" ? (
@@ -1644,6 +1653,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <View style={[styles.folderPanel, square && styles.square, { borderColor: hairline }]}>
                     <Text style={styles.folderPanelTitle}>{t(open.labelKey, open.fallback)}</Text>
                     <View style={styles.grid}>{sortGroup(open).map((item) => renderPlain(item, panelTileWidth, true))}</View>
+                    {moneyExtra(open.id)}
                   </View>
                 );
               })()}
@@ -1700,7 +1710,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                             // Every group stays drawn (a handful of tiles each), so a
                             // tab change never builds a page or reloads its art mid-swipe.
                             : (
-                              <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, bigTileWidth, true))}</View>
+                              <View>
+                                <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, bigTileWidth, true))}</View>
+                                {moneyExtra(group.id)}
+                              </View>
                             )}
                         </View>
                       );

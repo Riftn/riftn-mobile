@@ -20159,6 +20159,48 @@
     "onToast": "Mesajların burada artık {{language}} olarak gidiyor",
     "noLanguage": "Henüz bir uygulama dili seçmediler, bu yüzden mesajların şimdilik yazdığın gibi gider"
   },
+  "fanBadge": {
+    "title": "Taraftar rozeti",
+    "about": "Takımının renkleri ve ülken, yalnızca RIFT stake edenlere özel. Kulüp adı ya da arma yok.",
+    "mainColour": "Ana renk",
+    "secondColour": "İkinci renk",
+    "pattern": "Desen",
+    "country": "Ülke",
+    "error": "Kaydedilemedi. Tekrar dene.",
+    "checking": "Stake durumun kontrol ediliyor…",
+    "removing": "Kaldırılıyor…",
+    "remove": "Kaldır",
+    "saving": "Kaydediliyor…",
+    "saved": "Kaydedildi",
+    "save": "Rozeti kaydet",
+    "stakersOnly": "Taraftar rozetini yalnızca RIFT stake edenler seçebilir.",
+    "stakeToUnlock": "Açmak için RIFT stake et",
+    "lockedHint": "Yalnızca RIFT stake edenlere",
+    "pickHint": "Takımının renklerini seç",
+    "patterns": {
+      "stripes": "Çubuklu",
+      "halves": "İki renk",
+      "hoops": "Yatay çizgili",
+      "sash": "Kuşaklı",
+      "plain": "Düz"
+    },
+    "colour": {
+      "red": "Kırmızı",
+      "maroon": "Bordo",
+      "orange": "Turuncu",
+      "yellow": "Sarı",
+      "gold": "Altın",
+      "green": "Yeşil",
+      "darkgreen": "Koyu yeşil",
+      "sky": "Açık mavi",
+      "blue": "Mavi",
+      "navy": "Lacivert",
+      "purple": "Mor",
+      "pink": "Pembe",
+      "black": "Siyah",
+      "white": "Beyaz"
+    }
+  },
   "badgeMuseum": {
     "title": "Rozet Müzesi",
     "saveFailed": "Kaydedilemedi. Tekrar dene.",

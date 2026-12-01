@@ -18742,6 +18742,48 @@
     "onToast": "Your messages here now go out in {{language}}",
     "noLanguage": "They haven't picked an app language yet, so your messages go as you type them for now"
   },
+  "fanBadge": {
+    "title": "Fan badge",
+    "about": "Your club colours and country, only for RIFT stakers. No club names or crests.",
+    "mainColour": "Main colour",
+    "secondColour": "Second colour",
+    "pattern": "Pattern",
+    "country": "Country",
+    "error": "Couldn't save. Try again.",
+    "checking": "Checking your stake…",
+    "removing": "Removing…",
+    "remove": "Remove",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "save": "Save badge",
+    "stakersOnly": "Only RIFT stakers can pick a fan badge.",
+    "stakeToUnlock": "Stake RIFT to unlock",
+    "lockedHint": "Only for RIFT stakers",
+    "pickHint": "Pick your club colours",
+    "patterns": {
+      "stripes": "Stripes",
+      "halves": "Halves",
+      "hoops": "Hoops",
+      "sash": "Sash",
+      "plain": "Plain"
+    },
+    "colour": {
+      "red": "Red",
+      "maroon": "Maroon",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "gold": "Gold",
+      "green": "Green",
+      "darkgreen": "Dark green",
+      "sky": "Sky blue",
+      "blue": "Blue",
+      "navy": "Navy",
+      "purple": "Purple",
+      "pink": "Pink",
+      "black": "Black",
+      "white": "White"
+    }
+  },
   "badgeMuseum": {
     "title": "Badge Museum",
     "saveFailed": "Could not save. Try again.",
