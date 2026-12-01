@@ -19363,6 +19363,17 @@
     "sent": "تم إرسال الرد",
     "open": "فتح المحادثة"
   },
+  "dmTranslateTo": {
+    "menu": "ترجمة إلى…",
+    "title": "ترجمة إلى",
+    "search": "ابحث عن لغة",
+    "suggested": "مقترحة",
+    "all": "كل اللغات",
+    "none": "لم يتم العثور على لغة",
+    "already": "مكتوبة بالفعل بـ{{language}}",
+    "yours": "لغتك",
+    "short": "اللغات"
+  },
   "dmTranslateOut": {
     "showMine": "اعرض ما كتبته",
     "showTheirs": "اعرض ما يرونه",

@@ -72,8 +72,10 @@ import DmTimeLeft from "./DmTimeLeft";
 import { photoMediaKey } from "../../libs/dm-e2ee/media";
 import { encryptedMediaLabel } from "../../libs/dm-e2ee/media-label";
 import { dmSendQueue } from "../../services/dm/dm.send";
-import { useDmTranslation, toggleDmTranslation, autoTranslateDm, shouldAutoTranslateDm, primeDmPair } from "../../libs/dm-translation-store";
+import { useDmTranslation, toggleDmTranslation, autoTranslateDm, shouldAutoTranslateDm, primeDmPair, noteDmSpeaker } from "../../libs/dm-translation-store";
+import { speakerLanguagesVersion, subscribeSpeakerLanguages } from "../../libs/chat-speaker-language";
 import { languageName } from "../../libs/dm-translate-out";
+import { targetLanguageLabel } from "../../libs/translate-target-label";
 import { useMetaGrey } from "../../theme/metaGrey";
 import { autoTranslateEnabled, subscribeAutoTranslate } from "../../libs/auto-translate-setting";
 import { queueAutoTranslate } from "../../libs/auto-translate-queue";
@@ -614,13 +616,18 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   // time. Your own messages stay as you wrote them.
   const autoEnabled = React.useSyncExternalStore(subscribeAutoTranslate, autoTranslateEnabled);
   const { i18n: autoI18n } = useTranslation();
+  // Who wrote it: once one of their lines shows the language they write in,
+  // their short lines translate too, so two messages in a row both change.
+  const speaker = senderUser?.address || senderUser?._id || (typeof message.sender === "string" ? message.sender : null);
+  const speakerVersion = React.useSyncExternalStore(subscribeSpeakerLanguages, speakerLanguagesVersion);
   useEffect(() => {
     if (isMine || isCallMsg || !autoEnabled || !message._id || sentPair) return;
     if (msgType !== "msg" && !(msgType === "media" && message.content)) return;
     const readerLang = getUserLanguage();
-    if (!shouldAutoTranslateDm(message.content, readerLang)) return;
-    return queueAutoTranslate(() => autoTranslateDm(message._id, message.content));
-  }, [isMine, isCallMsg, autoEnabled, message._id, message.content, msgType, autoI18n.language, sentPair]);
+    noteDmSpeaker(speaker, message.content, readerLang);
+    if (!shouldAutoTranslateDm(message.content, readerLang, speaker)) return;
+    return queueAutoTranslate(() => autoTranslateDm(message._id, message.content, speaker));
+  }, [isMine, isCallMsg, autoEnabled, message._id, message.content, msgType, autoI18n.language, sentPair, speaker, speakerVersion]);
   const metaGrey = useMetaGrey();
   const pairShown = translation?.status === "shown";
   // The small note under a line sent in their language: which version this is.
@@ -632,7 +639,33 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
       : (pairShown
         ? t("dmTranslateOut.original", { defaultValue: "Original" })
         : t("dmTranslateOut.translated", { defaultValue: "Translated" }));
-  const translationStatus = sentPair ? (
+  // "Translate to…": the language it is showing in, tap for the original.
+  const translatedTo = translation?.to;
+  const translationStatus = translatedTo && translation ? (
+    <View className="px-3 pt-1">
+      <TouchableOpacity
+        onPress={() => void toggleDmTranslation(message._id, message.content)}
+        disabled={translation.status === "loading"}
+        activeOpacity={0.7}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        accessibilityRole="button"
+        accessibilityLabel={t("common.showOriginal")}
+        style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+        testID="dm-translated-to"
+      >
+        <Icon
+          name={translation.status === "loading" ? "Loader" : "RotateCcw"}
+          size={12}
+          color={isMine ? "hsla(0, 0%, 100%, 0.72)" : metaGrey}
+        />
+        <Text style={{ fontSize: 12, color: isMine ? "hsla(0, 0%, 100%, 0.72)" : metaGrey }}>
+          {translation.status === "loading"
+            ? t("common.translating")
+            : `${targetLanguageLabel(translatedTo, getUserLanguage())} · ${t("common.showOriginal")}`}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  ) : sentPair ? (
     <View className="px-3 pt-1">
       <TouchableOpacity
         onPress={() => void toggleDmTranslation(message._id, message.content)}

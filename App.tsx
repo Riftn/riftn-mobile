@@ -100,6 +100,7 @@ import { forceFlushBatchViews } from "./services/view.service";
 import PermissionModalProvider from "./components/ui/PermissionModal";
 import UpdateGate from "./components/UpdateGate";
 import MessageReportHost from "./components/common/MessageReportHost";
+import TranslateToHost from "./components/DM/TranslateToHost";
 import MaintenanceGate from './components/MaintenanceGate';
 import DimLightsOverlay from "./components/ui/DimLightsOverlay";
 import TapReactionLayer from "./components/Home/TapReactionLayer";
@@ -419,6 +420,7 @@ export default function App() {
                   Inside AuthProvider: the sheet keeps an unsent report as an
                   account draft, which reads the signed-in user. */}
               <MessageReportHost />
+              <TranslateToHost />
               {/* BNB is the starting chain unless the wallet already holds Base tokens. */}
               <DefaultChainSync />
               {/* Pushes arrive in the language the app is showing. */}
