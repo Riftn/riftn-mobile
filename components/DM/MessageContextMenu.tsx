@@ -31,6 +31,7 @@ import { copyMessageMedia } from "../../libs/copyMessageMedia";
 import { isPrivatePhoto } from "../../libs/dm-destruct";
 import OpenedMarker from "./OpenedMarker";
 import { canTranslateDm, getDmTranslation, toggleDmTranslation, translateOwnDm } from "../../libs/dm-translation-store";
+import { openTranslateTo } from "./TranslateToHost";
 import { stripBold } from "../../libs/bold-markup";
 import { localizeDmCallPreview } from "../../libs/callNote";
 
@@ -650,6 +651,19 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
           // the original back only ever touches this one.
           if (!shown && onTranslate) onTranslate();
           else void toggleDmTranslation(id, content);
+        },
+      });
+    }
+    // Any line, yours or theirs, into any language: the language sheet.
+    if (!unsent && message._id && canTranslateDm(message.content)) {
+      const id = message._id;
+      const content = message.content;
+      rows.push({
+        icon: "Globe",
+        label: t("dmTranslateTo.menu", { defaultValue: "Translate to…" }),
+        onPress: () => {
+          onClose();
+          setTimeout(() => openTranslateTo({ id, content }), 150);
         },
       });
     }

@@ -18740,6 +18740,17 @@
     "sent": "Reply sent",
     "open": "Open chat"
   },
+  "dmTranslateTo": {
+    "menu": "Translate to…",
+    "title": "Translate to",
+    "search": "Search languages",
+    "suggested": "Suggested",
+    "all": "All languages",
+    "none": "No language found",
+    "already": "Already in {{language}}",
+    "yours": "Your language",
+    "short": "Languages"
+  },
   "dmTranslateOut": {
     "showMine": "Show what I wrote",
     "showTheirs": "Show what they see",

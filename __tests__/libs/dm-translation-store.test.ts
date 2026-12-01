@@ -157,3 +157,42 @@ describe('Translate on your own line', () => {
     expect(getDmTranslation('o3')).toBeUndefined();
   });
 });
+
+describe('two lines in a row from someone writing another language', () => {
+  const { shouldAutoTranslateDm, noteDmSpeaker } = require('../../libs/dm-translation-store');
+  const { __resetSpeakerLanguages } = require('../../libs/chat-speaker-language');
+  beforeEach(() => __resetSpeakerLanguages());
+
+  it('translates the short line too once the sender\'s other line shows the language', () => {
+    expect(shouldAutoTranslateDm('yarın geliyorum', 'en', '0xsender')).toBe(false);
+    noteDmSpeaker('0xsender', 'merhaba nasılsın kardeşim', 'en');
+    expect(shouldAutoTranslateDm('yarın geliyorum', 'en', '0xsender')).toBe(true);
+    // Not someone else's line, and not a line plainly in the reader's own language.
+    expect(shouldAutoTranslateDm('yarın geliyorum', 'en', '0xother')).toBe(false);
+    expect(shouldAutoTranslateDm('see you at the gym tomorrow', 'en', '0xsender')).toBe(false);
+  });
+});
+
+describe('Translate to…', () => {
+  const { translateDmTo } = require('../../libs/dm-translation-store');
+  const consent = require('../../libs/ai-consent');
+
+  it('translates any line into the picked language, and Original puts it back', async () => {
+    jest.spyOn(consent, 'hasAiConsent').mockReturnValue(true);
+    mockTranslate.mockResolvedValue({ translatedText: 'Hola a todos', sourceLang: 'en', sameLanguage: false });
+    await translateDmTo('t1', 'hello everyone', 'es', () => 'Spanish');
+    expect(mockTranslate).toHaveBeenCalledWith('hello everyone', 'es', 'auto', { isChat: true, manualChat: true });
+    expect(getDmTranslation('t1')).toMatchObject({ status: 'shown', text: 'Hola a todos', to: 'es' });
+    await toggleDmTranslation('t1', 'hello everyone');
+    expect(getDmTranslation('t1')).toBeUndefined();
+  });
+
+  it('says so when the line is already in that language', async () => {
+    jest.spyOn(consent, 'hasAiConsent').mockReturnValue(true);
+    const { toastSuccess } = require('../../libs/toast');
+    mockTranslate.mockResolvedValue({ translatedText: 'hola', sourceLang: 'es', sameLanguage: true });
+    await translateDmTo('t2', 'hola', 'es', () => 'Spanish');
+    expect(getDmTranslation('t2')).toBeUndefined();
+    expect(toastSuccess).toHaveBeenCalled();
+  });
+});

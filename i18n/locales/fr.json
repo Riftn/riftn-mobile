@@ -19316,6 +19316,17 @@
     "sent": "Réponse envoyée",
     "open": "Ouvrir le chat"
   },
+  "dmTranslateTo": {
+    "menu": "Traduire en…",
+    "title": "Traduire en",
+    "search": "Rechercher une langue",
+    "suggested": "Suggestions",
+    "all": "Toutes les langues",
+    "none": "Aucune langue trouvée",
+    "already": "Déjà en {{language}}",
+    "yours": "Votre langue",
+    "short": "Langues"
+  },
   "dmTranslateOut": {
     "showMine": "Voir ce que j'ai écrit",
     "showTheirs": "Voir ce qu'il ou elle voit",

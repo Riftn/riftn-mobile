@@ -20157,6 +20157,17 @@
     "sent": "Yanıt gönderildi",
     "open": "Sohbeti aç"
   },
+  "dmTranslateTo": {
+    "menu": "Şu dile çevir…",
+    "title": "Şu dile çevir",
+    "search": "Dil ara",
+    "suggested": "Önerilen",
+    "all": "Tüm diller",
+    "none": "Dil bulunamadı",
+    "already": "Zaten {{language}}",
+    "yours": "Senin dilin",
+    "short": "Diller"
+  },
   "dmTranslateOut": {
     "showMine": "Yazdığımı göster",
     "showTheirs": "Onların gördüğünü göster",
