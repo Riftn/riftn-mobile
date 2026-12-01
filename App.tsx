@@ -415,6 +415,10 @@ export default function App() {
               <HalloweenGhostHost />
               {/* A tapped badge opens here, above whatever screen it was on. */}
               <BadgeShowcaseHost />
+              {/* Report sheet for chat messages, opened from any message menu.
+                  Inside AuthProvider: the sheet keeps an unsent report as an
+                  account draft, which reads the signed-in user. */}
+              <MessageReportHost />
               {/* BNB is the starting chain unless the wallet already holds Base tokens. */}
               <DefaultChainSync />
               {/* Pushes arrive in the language the app is showing. */}
@@ -432,8 +436,6 @@ export default function App() {
             {/* Asks builds that no longer receive updates to get one from the
                 store; the policy is a database row, see UpdateGate. */}
             <UpdateGate />
-            {/* Report sheet for chat messages, opened from any message menu. */}
-            <MessageReportHost />
             {/* Only when createAppKit actually succeeded — see reown.config.
                 Rendering AppKit against a configuration that never initialised
                 is what a missing REOWN_PROJECT_ID now degrades to, instead of
