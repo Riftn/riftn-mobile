@@ -10701,6 +10701,10 @@
       "rewards": {
         "title": "Kazancın işleyişine göz atın",
         "body": "İpuçlarının, rozetlerin ve Süper Güçlerin burada yaptıklarını nasıl kazandığın bir şeye dönüştürdüğünü öğren."
+      },
+      "invite": {
+        "title": "Arkadaşlarını davet et ve kazan",
+        "body": "2 dakikalık rehberi izle, sonra davet bağlantını kopyalayıp paylaş."
       }
     },
     "swipeToStart": "Başlamak için kaydırın"
@@ -20685,5 +20689,13 @@
     "from": "Genel Sohbet'ten",
     "sent": "İletildi",
     "failed": "Bu mesaj iletilemedi"
+  },
+  "affiliateGuide": {
+    "title": "Yeni misin? 2 dakikalık rehberi izle",
+    "body": "Davet bağlantın nerede, nasıl kopyalanıp paylaşılır ve ne kazanırsın.",
+    "watch": "İzle",
+    "videoLabel": "Davet bağlantını nasıl paylaşırsın",
+    "copy": "Bağlantıyı kopyala",
+    "close": "Kapat"
   }
 }

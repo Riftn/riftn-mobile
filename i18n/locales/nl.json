@@ -9994,6 +9994,10 @@
       "rewards": {
         "title": "Bekijk hoe omzet maken werkt",
         "body": "Ontdek hoe tips, badges en SuperPowers van wat je hier doet, iets maken waar je aan verdient."
+      },
+      "invite": {
+        "title": "Nodig vrienden uit en verdien",
+        "body": "Bekijk de gids van 2 minuten, kopieer dan je uitnodigingslink en deel hem."
       }
     },
     "swipeToStart": "Veeg om te starten"
@@ -20092,5 +20096,13 @@
     "from": "Uit de openbare chat",
     "sent": "Doorgestuurd",
     "failed": "Kon dat bericht niet doorsturen"
+  },
+  "affiliateGuide": {
+    "title": "Nieuw hier? Bekijk de gids van 2 minuten",
+    "body": "Waar je uitnodigingslink staat, hoe je hem kopieert en deelt, en wat je verdient.",
+    "watch": "Bekijken",
+    "videoLabel": "Zo deel je je uitnodigingslink",
+    "copy": "Link kopiëren",
+    "close": "Sluiten"
   }
 }

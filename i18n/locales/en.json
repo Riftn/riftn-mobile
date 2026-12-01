@@ -10091,6 +10091,10 @@
       "rewards": {
         "title": "See how earning works",
         "body": "Find out how tips, badges and SuperPowers turn what you do here into something you earn from."
+      },
+      "invite": {
+        "title": "Invite friends and earn",
+        "body": "Watch the 2-minute guide, then copy your invite link and share it."
       }
     },
     "swipeToStart": "Swipe to start"
@@ -19268,5 +19272,13 @@
     "from": "From Public Chat",
     "sent": "Forwarded",
     "failed": "Could not forward that message"
+  },
+  "affiliateGuide": {
+    "title": "New here? Watch the 2-minute guide",
+    "body": "Where your invite link is, how to copy and share it, and what you earn.",
+    "watch": "Watch",
+    "videoLabel": "How to share your invite link",
+    "copy": "Copy link",
+    "close": "Close"
   }
 }

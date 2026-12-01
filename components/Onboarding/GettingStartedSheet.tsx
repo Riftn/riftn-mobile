@@ -65,7 +65,9 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
     if (TAB_DESTINATIONS.has(step.screen)) {
       navigation.navigate(ScreenNames.Root, { screen: step.screen }, { pop: true });
     } else {
-      navigation.navigate(step.screen as never);
+      const open = navigation.navigate as (screen: string, params?: object) => void;
+      if (step.params) open(step.screen, step.params);
+      else open(step.screen);
     }
   };
 
