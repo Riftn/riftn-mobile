@@ -87,7 +87,7 @@ import PendingPostCard from "../Upload/PendingPostCard";
 import { tokenIdOf } from "../Upload/PendingPostBody";
 import { postLandingActions, postLandingEvents, postLandingState, type PostLanding } from "../../libs/postLanding";
 import { uploadState } from "../../store/upload.store";
-import { FeedGridRow, FeedListRow, FeedViewSwitch } from "./FeedViewParts";
+import { FeedGridRow, FeedListRow } from "./FeedViewParts";
 import { useFeedViewMode, type FeedViewTab } from "../../libs/feedViewMode";
 import { openPostInFeedHost } from "../../libs/feedPostHost";
 import { seedPostDetail, warmRequest } from "../../libs/navPrefetch";
@@ -1440,12 +1440,11 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         <View style={headerContentStyle}>
           <View onLayout={firstRowInset ? handleHeaderContentLayout : undefined}>
             {headerComponent as any}
-            {viewModeTab ? <FeedViewSwitch tab={viewModeTab} /> : null}
           </View>
         </View>
       </View>
     ),
-    [topSpacerStyle, headerContentStyle, firstRowInset, handleHeaderContentLayout, headerComponent, viewModeTab],
+    [topSpacerStyle, headerContentStyle, firstRowInset, handleHeaderContentLayout, headerComponent],
   );
 
   // The post straight under the header row, which makes room for floating

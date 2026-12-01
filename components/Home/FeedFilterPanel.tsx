@@ -27,6 +27,8 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../../theme/colors";
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/storefront";
 import { menuEnter, menuExit } from './feedDrawerMotion';
+import { useUser } from "../../context/AuthContext";
+import { setFeedViewMode, useFeedViewMode, type FeedViewMode, type FeedViewTab } from "../../libs/feedViewMode";
 import {
   resolveEdgeFadeMask,
   resolveEdgeFadeSides,
@@ -61,6 +63,8 @@ interface FeedFilterPanelProps {
   onResetFilters?: () => void;
   /** Hide the "Post Type" filter section, for contexts where it's already fixed/redundant. */
   hidePostType?: boolean;
+  /** Home: show the View row (Posts / List / Grid) under Post type. */
+  viewModeTab?: FeedViewTab;
   /** Hide the "Content Access" filter section, for contexts where it's already fixed/redundant. */
   hideContentAccess?: boolean;
   /**
@@ -247,6 +251,37 @@ const GlassFilterRow: React.FC<GlassFilterRowProps> = memo(({ title, children })
   </View>
 ));
 
+/** View: Posts (default) / List / Grid for Home, under Post type, kept per account (libs/feedViewMode). */
+const FeedViewFilterRow = memo(function FeedViewFilterRow({ tab, chipRadius, inactiveTextColor }: {
+  tab: FeedViewTab;
+  chipRadius?: number;
+  inactiveTextColor?: string;
+}) {
+  const { t } = useTranslation();
+  const mode = useFeedViewMode(tab);
+  const user = useUser() as any;
+  const wallet = ((user?.walletAddress || user?.address || "") as string).toLowerCase() || null;
+  const options: { id: FeedViewMode; label: string }[] = [
+    { id: "posts", label: t("feedView.posts", "Posts") },
+    { id: "list", label: t("feedView.list", "List") },
+    { id: "grid", label: t("feedView.grid", "Grid") },
+  ];
+  return (
+    <GlassFilterRow title={t("feedView.label", "View").toUpperCase()}>
+      {options.map((option) => (
+        <GlassPill
+          radius={chipRadius}
+          inactiveTextColor={inactiveTextColor}
+          key={option.id}
+          label={option.label}
+          selected={mode === option.id}
+          onPress={() => { void setFeedViewMode(tab, option.id, wallet); }}
+        />
+      ))}
+    </GlassFilterRow>
+  );
+});
+
 const sectionStyles = StyleSheet.create({
   section: {
     marginBottom: 16,
@@ -278,6 +313,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
   onCategoryPress,
   onResetFilters,
   hidePostType,
+  viewModeTab,
   hideContentAccess,
   hideSort,
   showFollowingSort = false,
@@ -491,6 +527,10 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
             ))}
           </GlassFilterRow>
         )}
+
+        {viewModeTab ? (
+          <FeedViewFilterRow tab={viewModeTab} chipRadius={chipRadius} inactiveTextColor={inactiveTextColor} />
+        ) : null}
 
         {/* PPV, bounty and holdings filters: none of those posts show in the
             App Store build (config/storefront). */}
