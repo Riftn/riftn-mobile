@@ -1490,6 +1490,7 @@ export default function HomeScreen() {
       onCategoryPress={handleCategoryPress}
       onResetFilters={handleResetFilters}
       showFollowingSort
+      viewModeTab={TAB_ORDER[activeIndex] === "all" ? "home" : undefined}
       topSlot={
         <>
         <NamedFeedsRow value={filters.postType} onSelect={handleNamedFeedSelect} />

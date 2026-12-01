@@ -1,12 +1,11 @@
 /**
  * Home's View row and the two looks it switches to (libs/feedViewMode):
  *
- * - FeedViewSwitch: "View" with Posts / List / Grid chips, at the top of Home.
  * - FeedListRow: one big 16:9 thumbnail, then the creator's picture beside the
  *   title and one quiet line of channel, views and age. ⋮ opens the post menu.
  * - FeedGridRow: three profile-grid tiles side by side.
  *
- * Same looks and the same saved choice as web (FeedViewSwitch, FeedListCard,
+ * Same looks and the same saved choice as web (FeedViewFilterRow, FeedListCard,
  * ProfileMixedGrid).
  */
 import React, { memo, useCallback, useMemo } from "react";
@@ -15,10 +14,8 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
-import { PageTabs, useKitColors } from "../page/PageKit";
+import { useKitColors } from "../page/PageKit";
 import { KeepDarkScope } from "../../libs/jsx/tone";
-import { useUser } from "../../context/AuthContext";
-import { setFeedViewMode, useFeedViewMode, type FeedViewMode, type FeedViewTab } from "../../libs/feedViewMode";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { getAvatarUrl, getImageUrl, resolveThumbnail, DEFAULT_BANNER_SENTINEL, buildFeedImageUrls } from "../../libs/misc";
 import { resolveViewCount } from "../../libs/numbers.util";
@@ -29,28 +26,7 @@ import { resolveContentType } from "./FeedCard";
 import ProfileGridTile, { type GridTileKind } from "../Profile/ProfileGridTile";
 import type { PostLookRow } from "../common/PostOptionsMenu";
 
-/** The row's height, so the header never jumps when it mounts. */
-export const FEED_VIEW_SWITCH_HEIGHT = 40;
 const THUMB_FETCH_WIDTH = 720;
-
-export function FeedViewSwitch({ tab }: { tab: FeedViewTab }) {
-  const { t } = useTranslation();
-  const mode = useFeedViewMode(tab);
-  const user = useUser() as any;
-  const wallet = ((user?.walletAddress || user?.address || "") as string).toLowerCase() || null;
-  const select = useCallback((next: FeedViewMode) => { void setFeedViewMode(tab, next, wallet); }, [tab, wallet]);
-  const tabs = useMemo(() => [
-    { id: "posts" as const, label: t("feedView.posts", "Posts"), icon: (ink: string) => <Icon name="GalleryVerticalEnd" size={14} color={ink} /> },
-    { id: "list" as const, label: t("feedView.list", "List"), icon: (ink: string) => <Icon name="LayoutList" size={14} color={ink} /> },
-    { id: "grid" as const, label: t("feedView.grid", "Grid"), icon: (ink: string) => <Icon name="LayoutGrid" size={14} color={ink} /> },
-  ], [t]);
-  return (
-    <View testID="feed-view-switch" style={styles.switchRow} accessibilityRole="radiogroup" accessibilityLabel={t("feedView.label", "View")}>
-      <Text style={styles.switchLabel}>{t("feedView.label", "View")}</Text>
-      <PageTabs<FeedViewMode> tabs={tabs} value={mode} onChange={select} size="sm" style={styles.switchTabs} />
-    </View>
-  );
-}
 
 interface Face {
   cover: string;
@@ -195,9 +171,6 @@ function FeedGridRowImpl({ items, onOpen, onHold }: {
 export const FeedGridRow = memo(FeedGridRowImpl);
 
 const styles = StyleSheet.create({
-  switchRow: { height: FEED_VIEW_SWITCH_HEIGHT, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: 4 },
-  switchLabel: { color: "rgba(255,255,255,0.62)", fontSize: 13, fontWeight: "500" },
-  switchTabs: { paddingHorizontal: 0, paddingVertical: 0, gap: 6 },
   flatFrame: { paddingVertical: 12 },
   cardFrame: { borderRadius: 16, padding: 10, marginBottom: 10, overflow: "hidden" },
   thumb: { width: "100%", aspectRatio: 16 / 9, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)" },
