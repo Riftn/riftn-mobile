@@ -28,6 +28,8 @@ import { useGateToHome } from '../hooks/useGateToHome';
 import { useProfileViewWriter } from '../hooks/useSaveProfileView';
 import { toastSuccess, toastError } from '../libs';
 import { createLogger } from '../libs/logger';
+import { openExternalLink } from '../libs/links.utils';
+import { TV_APP_URL } from '../libs/tvApp';
 import { AuthService } from '../services/auth.service';
 import {
   acceptAllFollowRequests,
@@ -915,6 +917,13 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
             label={t('settings.signInTv')}
             description={t('settings.signInTvDesc')}
             onPress={() => navigation?.navigate(ScreenNames.SignInTv)}
+          />
+          <Divider />
+          <SettingsLinkRow
+            icon="Tv"
+            label={t('settings.tvApp')}
+            description={t('settings.tvAppDesc')}
+            onPress={() => { void openExternalLink(TV_APP_URL); }}
           />
           <Divider />
           <SettingsLinkRow
