@@ -112,7 +112,7 @@ function FeedListRowImpl({ item, onOpen, onHold }: {
   return (
     <View style={frame}>
       <Pressable onPress={open} onLongPress={hold} accessibilityRole="button" accessibilityLabel={face.title} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-        <View style={styles.thumb}>
+        <View style={c.flat ? [styles.thumb, styles.thumbBleed] : styles.thumb}>
           {face.cover ? (
             <Image source={{ uri: face.cover }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={face.cover} transition={120} />
           ) : face.poster ? (
@@ -135,7 +135,7 @@ function FeedListRowImpl({ item, onOpen, onHold }: {
           </KeepDarkScope>
         </View>
       </Pressable>
-      <View style={styles.body}>
+      <View style={c.flat ? [styles.body, styles.bodyBleed] : styles.body}>
         <Avatar uri={face.avatar} size={36} name={face.channel} />
         <Pressable onPress={open} onLongPress={hold} style={styles.words} accessibilityRole="button">
           <Text style={styles.title} numberOfLines={2}>{face.title}</Text>
@@ -171,9 +171,13 @@ function FeedGridRowImpl({ items, onOpen, onHold }: {
 export const FeedGridRow = memo(FeedGridRowImpl);
 
 const styles = StyleSheet.create({
-  flatFrame: { paddingVertical: 12 },
+  flatFrame: { paddingTop: 4, paddingBottom: 16 },
   cardFrame: { borderRadius: 16, padding: 10, marginBottom: 10, overflow: "hidden" },
   thumb: { width: "100%", aspectRatio: 16 / 9, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.06)" },
+  // Flat themes: the thumbnail runs edge to edge like the video apps (the feed
+  // pads rows by 8), and the words keep a 12px inset.
+  thumbBleed: { width: "auto", alignSelf: "stretch", marginHorizontal: -8, borderRadius: 0 },
+  bodyBleed: { paddingHorizontal: 4 },
   poster: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", paddingHorizontal: 20, paddingVertical: 16 },
   posterText: { color: "rgba(255,255,255,0.92)", fontSize: 17, fontWeight: "600", lineHeight: 23, textAlign: "center" },
   chips: { position: "absolute", right: 8, bottom: 8, flexDirection: "row", gap: 4 },
