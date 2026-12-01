@@ -65,7 +65,7 @@ import {
 } from "../libs/affiliate";
 import { useAppTheme } from "../context/ThemeContext";
 import { minimalRow } from "../theme/minimal";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 const AFFILIATES_PAGE_SIZE = 12;
 
@@ -619,7 +619,7 @@ export default function AffiliateScreen() {
           )}
 
           {hydrating ? (
-            <PageSpinner color="#FFFFFF" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton style={{ marginVertical: 24 }} />
           ) : list.length === 0 ? (
             <PageEmpty
               icon={<View style={{ marginBottom: 10 }}><Icon name="Users" size={32} color="#3F3F46" /></View>}

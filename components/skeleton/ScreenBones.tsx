@@ -2,7 +2,6 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../context/ThemeContext';
-import Shine from './Shine';
 
 /**
  * [measured width, height, top inset, "x,y,w,h,radius,kind;…"]: a page's real
@@ -101,8 +100,8 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
   // White under System Light too: its colour pass turns this wash to ink, and
   // an ink value written here was turned back to white (no shapes on white).
   const ink = !isLight && skin && accent ? accent.join(',') : '255,255,255';
-  const fill = `rgba(${ink},${isMinimal ? 0.05 : 0.09})`;
-  const panel = `rgba(${ink},0.035)`;
+  const fill = `rgba(${ink},${isLight ? 0.18 : isMinimal ? 0.10 : 0.15})`;
+  const panel = `rgba(${ink},${isLight ? 0.07 : 0.055})`;
   const square = !!skin?.square || isMinimal;
   return (
     <View ref={box} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
@@ -120,7 +119,6 @@ export default function ScreenBones({ entry }: { entry: ScreenBonesEntry }) {
           borderColor: panel,
         }} />
       ))}
-      <Shine />
     </View>
   );
 }

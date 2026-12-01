@@ -47,7 +47,7 @@ import { storage } from "../libs/storage";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_HAIRLINE, minimalRow } from "../theme/minimal";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 type Stage = "input" | "analysing" | "tune";
 
@@ -338,7 +338,7 @@ export default function PromptScreen() {
                     </Pressable>
                   </View>
                 ) : (
-                  <PageSpinner color="#FFFFFF" style={{ marginTop: 24 }} />
+                  <PageContentSkeleton style={{ marginTop: 24 }} />
                 )
               ) : (
                 <View style={styles.sliders}>

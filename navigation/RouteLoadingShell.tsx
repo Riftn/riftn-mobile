@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import ScreenBones, { HEADER_ONLY_BONES, isBareRoute, screenBonesFor } from '../components/skeleton/ScreenBones';
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
-import Shine from '../components/skeleton/Shine';
 import { useAppTheme } from '../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../theme/colors';
 
@@ -49,7 +48,6 @@ export default function RouteLoadingShell({ onBack, profile = false, route }: {
             <SkeletonBlock style={{ height: 14, width: '58%' }} />
             <SkeletonBlock style={{ height: 14, width: '72%' }} />
           </View>
-          <Shine />
         </View>
       )}
       {/* Back works from the first frame, where the page's own arrow lands. */}

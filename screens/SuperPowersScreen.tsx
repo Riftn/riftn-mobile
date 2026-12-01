@@ -51,7 +51,7 @@ import SuperPowersOrbit, { type OrbitPower } from "../components/superpowers/Sup
 import BuyDhbSheet from "../components/Dpay/BuyDhbSheet";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { systemColors } from "../theme/colors";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
@@ -171,7 +171,7 @@ export default function SuperPowersScreen() {
           onSelect={power => setSelectedKey(power.key)}
           core={
             loadingStatus ? (
-              <PageSpinner color="#fff" />
+              <PageContentSkeleton />
             ) : status?.tier ? (
               <>
                 {badgeImage(status.tier) ? (
@@ -289,7 +289,7 @@ export default function SuperPowersScreen() {
         <PageSection title={t("superpowers.whatEachTierGrants")}>
         {loadingLadder ? (
           <View style={styles.loading}>
-            <PageSpinner color="#fff" />
+            <PageContentSkeleton />
           </View>
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
