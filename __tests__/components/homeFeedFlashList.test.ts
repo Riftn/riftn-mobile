@@ -95,7 +95,7 @@ describe('home feed on FlashList: module scope', () => {
 
 describe('home feed on FlashList: rows', () => {
   const { HEADER_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX } = moduleScope();
-  const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false) =>
+  const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false, viewMode = 'posts') =>
     run(slice(feed, '  const listData = useMemo<FeedRow[]>(', '  // Ticks are skipped while hidden') + '\nlistData', {
       useMemo: (fn: () => unknown) => fn(),
       feedItems,
@@ -107,8 +107,20 @@ describe('home feed on FlashList: rows', () => {
       holdShortsSeats,
       shortsRotation: { generation: 0 },
       shortsBatchIndex,
+      viewMode,
+      feedRowKey: (row: { tokenId?: number; __listKey: string }) => (row.tokenId != null ? `post-${row.tokenId}` : row.__listKey),
     });
   const post = (n: number) => ({ tokenId: n, __listKey: `k${n}` });
+
+  it('lays the Grid view out three posts a row, without the rails', () => {
+    const rows = build([1, 2, 3, 4, 5, 6, 7].map(post), true, [[{}]], false, 'grid');
+    expect(rows[0]).toBe(HEADER_ROW);
+    expect(rows.slice(1).map((row: any) => [row.__synthetic, row.__gridItems.map((p: any) => p.tokenId)])).toEqual([
+      ['gridrow', [1, 2, 3]],
+      ['gridrow', [4, 5, 6]],
+      ['gridrow', [7]],
+    ]);
+  });
 
   it('puts the header first and the suggested accounts after the fifth post, once', () => {
     const rows = build([0, 1, 2, 3, 4, 5, 6].map(post));

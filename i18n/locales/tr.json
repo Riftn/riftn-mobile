@@ -1,4 +1,14 @@
 {
+  "feedView": {
+    "label": "Görünüm",
+    "posts": "Gönderiler",
+    "list": "Liste",
+    "grid": "Izgara",
+    "views": "{{views}} görüntüleme",
+    "live": "CANLI",
+    "more": "Diğer seçenekler",
+    "untitled": "Gönderi"
+  },
   "debates": {
     "title": "Tartışmalar",
     "metaTitle": "Tartışmalar: karşı tarafı savunacak birini bul | Riftn",

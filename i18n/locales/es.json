@@ -1,4 +1,14 @@
 {
+  "feedView": {
+    "label": "Vista",
+    "posts": "Publicaciones",
+    "list": "Lista",
+    "grid": "Cuadrícula",
+    "views": "{{views}} vistas",
+    "live": "EN VIVO",
+    "more": "Más opciones",
+    "untitled": "Publicación"
+  },
   "debates": {
     "title": "Debates",
     "metaTitle": "Debates: encuentra a alguien que defienda el otro lado | Riftn",

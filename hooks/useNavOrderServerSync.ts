@@ -1,6 +1,6 @@
 /**
- * Pulls the account's dragged menu orders (libs/navOrder), and its menu
- * layout (libs/menuLayout), on sign-in, the way
+ * Pulls the account's dragged menu orders (libs/navOrder), its menu
+ * layout (libs/menuLayout) and Home's view (libs/feedViewMode) on sign-in, the way
  * useFeedInterestsServerSync does for interests. Server wins; an account that
  * has none yet adopts what this device was arranged into.
  */
@@ -14,6 +14,7 @@ import { MENU_LAYOUT_PREF_KEY, isMenuLayout } from "../libs/menuLayout";
 import { MENU_GROUP_MOVES_PREF_KEY, getMenuGroupMoves, sanitiseMenuGroupMoves, writeMenuGroupMoves } from "../libs/menuGroupMoves";
 import { MENU_FAVORITES_PREF_KEY, getMenuFavorites, sanitiseMenuFavorites, writeMenuFavorites } from "../libs/menuFavorites";
 import { MENU_GROUP_ORDER_PREF_KEY, getMenuGroupOrder, sanitiseMenuGroupOrder, writeMenuGroupOrder } from "../libs/menuGroupOrder";
+import { FEED_VIEW_PREF_KEY, getFeedViewModes, normaliseFeedViewModes, writeFeedViewModes, DEFAULT_FEED_VIEW_MODES } from "../libs/feedViewMode";
 import { NAV_ORDER_PREF_KEYS, getNavOrder, sanitiseNavOrder, writeNavOrder, type NavOrderSurface } from "../libs/navOrder";
 
 const SURFACES: NavOrderSurface[] = ["menu", "bar", "home"];
@@ -53,6 +54,13 @@ export function useNavOrderServerSync(): void {
         const favorites = prefs[MENU_FAVORITES_PREF_KEY];
         if (Array.isArray(favorites)) writeMenuFavorites(sanitiseMenuFavorites(favorites));
         else if (getMenuFavorites().length) (adopt as Record<string, unknown>)[MENU_FAVORITES_PREF_KEY] = [...getMenuFavorites()];
+        // Home's view (posts / list / grid), picked on the web or another phone.
+        const feedView = prefs[FEED_VIEW_PREF_KEY];
+        if (feedView && typeof feedView === "object") writeFeedViewModes(normaliseFeedViewModes(feedView));
+        else {
+          const mine = getFeedViewModes();
+          if (mine.home !== DEFAULT_FEED_VIEW_MODES.home || mine.videos !== DEFAULT_FEED_VIEW_MODES.videos) (adopt as Record<string, unknown>)[FEED_VIEW_PREF_KEY] = mine;
+        }
         if (Object.keys(adopt).length) await saveAccountPrefs(wallet, adopt);
       } catch {
         /* the device copy stands */

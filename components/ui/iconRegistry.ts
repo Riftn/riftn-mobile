@@ -123,6 +123,7 @@ import ForwardIcon from "lucide-react-native/dist/esm/icons/forward";
 import FuelIcon from "lucide-react-native/dist/esm/icons/fuel";
 import FullscreenIcon from "lucide-react-native/dist/esm/icons/fullscreen";
 import FunnelIcon from "lucide-react-native/dist/esm/icons/funnel";
+import GalleryVerticalEndIcon from "lucide-react-native/dist/esm/icons/gallery-vertical-end";
 import Gamepad2Icon from "lucide-react-native/dist/esm/icons/gamepad-2";
 import GaugeIcon from "lucide-react-native/dist/esm/icons/gauge";
 import GemIcon from "lucide-react-native/dist/esm/icons/gem";
@@ -164,6 +165,7 @@ import LaptopIcon from "lucide-react-native/dist/esm/icons/laptop";
 import LayersIcon from "lucide-react-native/dist/esm/icons/layers";
 import LayoutDashboardIcon from "lucide-react-native/dist/esm/icons/layout-dashboard";
 import LayoutGridIcon from "lucide-react-native/dist/esm/icons/layout-grid";
+import LayoutListIcon from "lucide-react-native/dist/esm/icons/layout-list";
 import LifeBuoyIcon from "lucide-react-native/dist/esm/icons/life-buoy";
 import LightbulbIcon from "lucide-react-native/dist/esm/icons/lightbulb";
 import LinkIcon from "lucide-react-native/dist/esm/icons/link";
@@ -463,6 +465,7 @@ export const iconRegistry = {
   Fuel: FuelIcon,
   Fullscreen: FullscreenIcon,
   Funnel: FunnelIcon,
+  GalleryVerticalEnd: GalleryVerticalEndIcon,
   Gamepad2: Gamepad2Icon,
   Gauge: GaugeIcon,
   Gem: GemIcon,
@@ -504,6 +507,7 @@ export const iconRegistry = {
   Layers: LayersIcon,
   LayoutDashboard: LayoutDashboardIcon,
   LayoutGrid: LayoutGridIcon,
+  LayoutList: LayoutListIcon,
   LifeBuoy: LifeBuoyIcon,
   Lightbulb: LightbulbIcon,
   Link: LinkIcon,

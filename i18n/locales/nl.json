@@ -1,4 +1,14 @@
 {
+  "feedView": {
+    "label": "Weergave",
+    "posts": "Berichten",
+    "list": "Lijst",
+    "grid": "Raster",
+    "views": "{{views}} weergaven",
+    "live": "LIVE",
+    "more": "Meer opties",
+    "untitled": "Bericht"
+  },
   "debates": {
     "title": "Debatten",
     "metaTitle": "Debatten: vind iemand voor de andere kant | Riftn",
