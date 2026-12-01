@@ -29,7 +29,7 @@ import { toastError, toastInfo, toastSuccess } from "../libs/toast";
 import CollectionsRow from "../components/NftMarket/CollectionsRow";
 import NftSpotlight, { type SpotlightItem } from "../components/NftMarket/NftSpotlight";
 import NftSheet, { priceNow } from "../components/NftMarket/NftSheet";
-import CreateNftPanel from "../components/NftMarket/CreateNftPanel";
+import CreateNftPanel, { type NftMakeStart } from "../components/NftMarket/CreateNftPanel";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { ShareLinks } from "../navigation/linking.config";
 import { shareWithRef } from "../libs/shareRef";
@@ -118,6 +118,16 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     if (v === "sales" || v === "activity") return "activity";
     return v === "mine" || (v === "create" && DIGITAL_PURCHASES_ENABLED) ? v : "browse";
   });
+  // "Create NFT" from the + menu opens the maker at once (make: pick | nft | fraction).
+  const [makeStart] = useState<NftMakeStart | null>(() => {
+    const m = route.params?.make;
+    return m === "nft" || m === "fraction" ? m : m ? "pick" : null;
+  });
+  useEffect(() => {
+    if (route.params?.make) navigation.setParams({ make: undefined });
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [chain, setChain] = useState<ChainFilter>("all");
   const [sort, setSort] = useState<"newest" | "price_asc">("newest");
   // Collections first: pick one from the trending row to see only its NFTs.
@@ -733,7 +743,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       )}
       <View style={styles.body}>
         {tab === "create" && canTrade
-          ? <CreateNftPanel onOpen={setOpen} onSignIn={signIn} bottomInset={insets.bottom + 120} />
+          ? <CreateNftPanel onOpen={setOpen} onSignIn={signIn} start={makeStart} bottomInset={insets.bottom + 120} />
           : tab === "browse"
           ? orderGrid(listings, t("nftMarket.noneForSale", { defaultValue: "Nothing for sale yet" }), canTrade ? t("nftMarket.startHint", { defaultValue: "List an NFT from Yours to be first." }) : undefined)
           : tab === "activity"

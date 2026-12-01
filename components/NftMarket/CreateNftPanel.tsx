@@ -29,24 +29,37 @@ import { TIP_CHAIN_NAMES } from "../../libs/tip-funding";
 import { getAuthMethod } from "../../libs/auth.utils";
 import { getDefaultChainId } from "../../libs/defaultChain";
 import { KeepDarkScope } from "../../libs/jsx/tone";
+import { HAS_SKIA, optionalSkia } from "../../libs/skia";
 import { formatCount } from "../../libs/format-count";
 import { toastError, toastSuccess } from "../../libs/toast";
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const MAX_SUPPLY = 1_000_000_000;
 const MAX_ROYALTY_BPS = 1000;
-const COPY_CHOICES = [1, 10, 100, 1000];
+/** A fraction is the same token split into this many pieces, like a minted post. */
+const FRACTION_PIECES = 1000;
+/** Words-only NFTs are drawn on this card (same as web and libs/nftTextArt). */
+const TEXT_CARD = { background: "#0b0b0c", ink: "#ffffff" };
 const EARN_CHOICES = [0, 250, 500, 1000];
 const CHAINS = (supportedChainIdsForMinting as number[]).filter((c) => (MARKET_CHAINS as readonly number[]).includes(c));
 const pctLabel = (bps: number) => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
 
+/** Normal NFT (1 of 1 or copies) or Fraction (1K pieces to trade). */
+export type NftKind = "nft" | "fraction";
+/** Where the maker opens: the kind choice, or straight on one kind. */
+export type NftMakeStart = "pick" | NftKind;
+
+interface Made { tokenId: number; name: string; image: string | null; kind: NftKind }
+
 interface Props {
   onOpen: (target: NftTarget) => void;
+  /** Open the maker at once (the + Create menu's "Create NFT"). */
+  start?: NftMakeStart | null;
   onSignIn: () => void;
   /** Bottom padding so the last row clears the tab bar. */
   bottomInset?: number;
   /** Override for previews. */
-  preview?: { creations: Creation[]; making?: boolean; art?: string; quotes?: Record<number, MintFeeQuoteResponse> };
+  preview?: { creations: Creation[]; making?: boolean; kind?: NftKind | null; art?: string; text?: string; made?: boolean; quotes?: Record<number, MintFeeQuoteResponse> };
 }
 
 interface Art { uri: string; name: string; mimeType: string }
@@ -69,7 +82,7 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
   );
 }
 
-export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, preview }: Props) {
+export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomInset = 120, preview }: Props) {
   const { t } = useTranslation();
   const kit = useKitColors();
   const { width } = useWindowDimensions();
@@ -79,15 +92,18 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
   const { mint, isMinting } = useMintExistingPost();
 
   const defaultChain = CHAINS.includes(getDefaultChainId()) ? getDefaultChainId() : CHAINS[0];
-  const [making, setMaking] = useState(!!preview?.making);
+  const [making, setMaking] = useState(!!preview?.making || !!start);
+  const [kind, setKind] = useState<NftKind | null>(preview ? (preview.kind !== undefined ? preview.kind : preview.making ? "nft" : null) : start === "nft" || start === "fraction" ? start : null);
+  const [made, setMade] = useState<Made | null>(preview?.made ? { tokenId: 0, name: "Neon harbour", image: preview.art ?? null, kind: preview.kind ?? "nft" } : null);
+  const [posting, setPosting] = useState(false);
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [art, setArt] = useState<Art | null>(null);
   const [artUri, setArtUri] = useState<string | null>(preview?.art ?? null);
-  const [name, setName] = useState(preview?.making ? "Neon harbour" : "");
-  const [description, setDescription] = useState("");
-  const [supply, setSupply] = useState(1);
-  const [otherOpen, setOtherOpen] = useState(false);
-  const [otherText, setOtherText] = useState("");
+  const [name, setName] = useState(preview?.making && preview.art ? "Neon harbour" : "");
+  const [description, setDescription] = useState(preview?.text ?? "");
+  // Normal NFT: "1 of 1", or "Set number of copies" and type the amount.
+  const [setCopies, setSetCopies] = useState(false);
+  const [copiesText, setCopiesText] = useState("");
   const [earnBps, setEarnBps] = useState(500);
   const [chainId, setChainId] = useState<number>(defaultChain);
   const [uploading, setUploading] = useState(false);
@@ -123,36 +139,52 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
   };
 
   const busy = uploading || isMinting;
-  const typed = Number(otherText);
-  const copies = otherOpen ? (Number.isInteger(typed) && typed >= 1 && typed <= MAX_SUPPLY ? typed : null) : supply;
-  const ready = !!copies && earnBps <= MAX_ROYALTY_BPS && (pendingId != null || ((!!art || !!preview) && name.trim().length > 0));
+  const typed = Number(copiesText);
+  const copies = kind === "fraction"
+    ? FRACTION_PIECES
+    : setCopies ? (Number.isInteger(typed) && typed >= 1 && typed <= MAX_SUPPLY ? typed : null) : 1;
+  const text = description.trim();
+  // A picture, some words (drawn as the art where this build can), or both.
+  const canDrawText = HAS_SKIA || !!preview;
+  const ready = !!copies && earnBps <= MAX_ROYALTY_BPS && (pendingId != null || !!art || (canDrawText && text.length > 0) || !!preview);
+  // No title typed: the first words of the text, or "Untitled".
+  const finalName = name.trim() || text.split(/\r?\n/)[0].slice(0, 60).trim() || t("nftCreate.untitled", { defaultValue: "Untitled" });
   const chainName = TIP_CHAIN_NAMES[chainId] ?? "";
   const cost = costOf(chainId);
-  const copiesText = copies === 1
-    ? t("collect.oneOfOne", { defaultValue: "1 of 1" })
-    : t("collect.copiesPill", { copies: formatCount(copies ?? 0), defaultValue: "{{copies}} copies" });
+  const piecesLabel = t("nftCreate.fractionPieces", { pieces: formatCount(FRACTION_PIECES), defaultValue: "{{pieces}} fractions" });
 
   const reset = () => {
     setArt(null);
     setArtUri(null);
     setName("");
     setDescription("");
-    setSupply(1);
-    setOtherOpen(false);
-    setOtherText("");
+    setSetCopies(false);
+    setCopiesText("");
     setEarnBps(500);
     setPendingId(null);
+    setOpenRow(null);
   };
 
   const startNew = () => {
     if (!me && !preview) { onSignIn(); return; }
     reset();
+    setKind(null);
+    setMade(null);
     setChainId(defaultChain);
     setMaking(true);
   };
 
+  const backToGrid = () => {
+    reset();
+    setKind(null);
+    setMade(null);
+    setMaking(false);
+  };
+
   const finish = (c: Creation) => {
     reset();
+    setMade(null);
+    setKind(c.supply === FRACTION_PIECES ? "fraction" : "nft");
     setPendingId(c.tokenId);
     setName(c.name);
     setArtUri(c.image);
@@ -177,19 +209,29 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
     if (!ready || busy || !copies || preview) return;
     const edition = { supply: copies, royalties: me && earnBps > 0 ? [{ address: me, bps: earnBps }] : [] };
     let tokenId = pendingId;
+    const madeName = pendingId != null ? name : finalName;
+    let madeImage = artUri;
     try {
       if (tokenId == null) {
-        if (!art || !me) return;
+        if (!me || (!art && !text)) return;
         setUploading(true);
+        // Words only: they are drawn on a card that becomes the art.
+        let upload = art;
+        if (!upload) {
+          const draw = optionalSkia(() => require("../../libs/nftTextArt") as typeof import("../../libs/nftTextArt"));
+          upload = draw ? await draw.renderTextArt(text) : null;
+          if (!upload) throw new Error(t("nftCreate.addArt", { defaultValue: "Add a picture or GIF" }));
+          madeImage = upload.uri;
+        }
         const fd = new FormData();
         fd.append("idempotencyKey", Crypto.randomUUID());
-        fd.append("name", name.trim());
-        fd.append("description", description.trim());
+        fd.append("name", madeName);
+        fd.append("description", text);
         fd.append("chainId", String(chainId));
         fd.append("category", "[]");
         fd.append("postType", "feed-images");
         // @ts-ignore RN FormData file shape
-        fd.append("feed-images", { uri: art.uri, name: art.name, type: art.mimeType } as any);
+        fd.append("feed-images", { uri: upload.uri, name: upload.name, type: upload.mimeType } as any);
         fd.append("streamInfo", "{}");
         fd.append("plans", "[]");
         fd.append("address", me);
@@ -206,8 +248,8 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
       const ok = await mint(tokenId, chainId, chainId, edition);
       if (ok) {
         reset();
-        setMaking(false);
-        toastSuccess(t("nftCreate.minted", { defaultValue: "NFT minted. It shows on the market in a minute." }));
+        // Made. Posting it is the person's choice, asked next.
+        setMade({ tokenId, name: madeName, image: madeImage, kind: kind ?? "nft" });
       }
     } catch (e) {
       setUploading(false);
@@ -215,6 +257,21 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
     } finally {
       void queryClient.invalidateQueries({ queryKey: ["nft-creations", me] });
       void queryClient.invalidateQueries({ queryKey: ["nft-market"] });
+    }
+  };
+
+  const postIt = async () => {
+    if (!made || posting || preview) return;
+    setPosting(true);
+    try {
+      await collect.postCreation(made.tokenId);
+      toastSuccess(t("nftCreate.posted", { defaultValue: "Posted to your feed" }));
+      void queryClient.invalidateQueries({ queryKey: ["nft-creations", me] });
+      backToGrid();
+    } catch (e) {
+      toastError((e as Error)?.message || t("nftCreate.postFailed", { defaultValue: "Could not post it. Try again." }));
+    } finally {
+      setPosting(false);
     }
   };
 
@@ -293,31 +350,124 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
     );
   };
 
+  // Back from the form goes to the kind choice; from there (or a pending
+  // finish, or the made step) back to your NFTs.
+  const back = () => {
+    if (busy) return;
+    if (made || pendingId != null || !kind) backToGrid();
+    else setKind(null);
+  };
+  const backLink = (
+    <Pressable onPress={back} hitSlop={8} style={styles.back} accessibilityRole="button" testID="nft-create-back">
+      <Icon name="ChevronLeft" size={16} color="rgba(255,255,255,0.7)" />
+      <Text style={styles.backText}>
+        {made || !kind || pendingId != null ? t("nftCreate.yours", { defaultValue: "Your NFTs" }) : t("nftCreate.back", { defaultValue: "Back" })}
+      </Text>
+    </Pressable>
+  );
+
+  // 1. What to make.
+  if (!kind && !made) {
+    const choice = (id: NftKind, icon: "nfts" | "fractions", title: string, hint: string, last?: boolean) => (
+      <Pressable key={id} onPress={() => setKind(id)} accessibilityRole="button" testID={`nft-kind-${id}`}
+        style={({ pressed }) => [styles.kindRow, !last && styles.rowDivider, { opacity: pressed ? 0.85 : 1 }]}>
+        <ThemeIcon icon={icon} size={40} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.kindTitle}>{title}</Text>
+          <Text style={styles.kindHint}>{hint}</Text>
+        </View>
+        <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.35)" />
+      </Pressable>
+    );
+    return (
+      <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: bottomInset }]} testID="nft-create-kind">
+        {backLink}
+        <Text style={styles.title}>{t("nftCreate.kindTitle", { defaultValue: "Create NFT" })}</Text>
+        <View>
+          <View style={[styles.group, { borderColor: kit.hairline }]}>
+            {choice("nft", "nfts", t("nftCreate.kindNft", { defaultValue: "Normal NFT" }), t("nftCreate.kindNftHint", { defaultValue: "1 of 1, or as many copies as you like" }))}
+            {choice("fraction", "fractions", t("nftCreate.kindFraction", { defaultValue: "Fraction" }), t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" }), true)}
+          </View>
+          <Text style={styles.note}>{t("nftCreate.notPosted", { defaultValue: "It is not posted to your feed. You can post it after it is made." })}</Text>
+        </View>
+      </ScrollView>
+    );
+  }
+
+  // 3. Made: post it or not.
+  if (made) {
+    return (
+      <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: bottomInset }]} testID="nft-create-made">
+        {backLink}
+        <View style={styles.tile}>
+          <KeepDarkScope>
+            <View style={StyleSheet.absoluteFill}>
+              {made.image ? <NftArt uri={made.image} style={StyleSheet.absoluteFill} /> : null}
+            </View>
+          </KeepDarkScope>
+        </View>
+        <View style={{ gap: 4 }}>
+          <Text style={styles.madeEyebrow}>
+            {made.kind === "fraction" ? t("nftCreate.madeFraction", { defaultValue: "Your fractions are made" }) : t("nftCreate.madeNft", { defaultValue: "Your NFT is made" })}
+          </Text>
+          <Text style={styles.title} numberOfLines={2}>{made.name}</Text>
+          <Text style={styles.madeSub}>{t("nftCreate.showsSoon", { defaultValue: "Shows on the market about a minute after minting." })}</Text>
+        </View>
+        <Text style={styles.postAsk}>{t("nftCreate.postAsk", { defaultValue: "Post it to your feed?" })}</Text>
+        <View style={styles.postRow}>
+          <View style={{ flex: 1 }}>
+            <KitButton variant="quiet" label={t("nftCreate.notNow", { defaultValue: "Not now" })} disabled={posting} onPress={backToGrid} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <KitButton
+              label={posting ? "" : t("nftCreate.post", { defaultValue: "Post" })}
+              icon={posting ? <ActivityIndicator size="small" color="#0B0B0C" /> : undefined}
+              disabled={posting}
+              onPress={() => void postIt()}
+            />
+          </View>
+        </View>
+      </ScrollView>
+    );
+  }
+
+  // 2. Picture, words or both, then copies and Generate.
+  const generateLabel = kind === "fraction"
+    ? t("nftCreate.generateFractions", { defaultValue: "Generate fractions" })
+    : t("nftCreate.generate", { defaultValue: "Generate NFT" });
   return (
     <ScrollView contentContainerStyle={[styles.wrap, { paddingBottom: bottomInset }]} keyboardShouldPersistTaps="handled" testID="nft-create-making">
-      <Pressable onPress={() => { if (!busy) { reset(); setMaking(false); } }} hitSlop={8} style={styles.back} accessibilityRole="button">
-        <Icon name="ChevronLeft" size={16} color="rgba(255,255,255,0.7)" />
-        <Text style={styles.backText}>{t("nftCreate.yours", { defaultValue: "Your NFTs" })}</Text>
-      </Pressable>
+      {backLink}
 
       <Pressable onPress={pick} disabled={busy || pendingId != null} style={styles.tile} accessibilityRole="button" accessibilityLabel={t("nftCreate.pickArt", { defaultValue: "Pick the art" })}>
+        {/* Empty: themed like the page (light themes get dark words). Art and the words card stay dark. */}
+        {!artUri && !(text && canDrawText) ? (
+          <View style={styles.addArt}>
+            <Icon name="ImagePlus" size={28} color="rgba(255,255,255,0.6)" />
+            <Text style={styles.addArtText}>{t("nftCreate.addArt", { defaultValue: "Add a picture or GIF" })}</Text>
+            {canDrawText ? <Text style={styles.addArtHint}>{t("nftCreate.pickArtOrText", { defaultValue: "Or just write something: your words become the art" })}</Text> : null}
+          </View>
+        ) : null}
         <KeepDarkScope>
-          <View style={StyleSheet.absoluteFill}>
-            {artUri ? <NftArt uri={artUri} style={StyleSheet.absoluteFill} /> : (
-              <View style={styles.addArt}>
-                <Icon name="ImagePlus" size={28} color="rgba(255,255,255,0.6)" />
-                <Text style={styles.addArtText}>{t("nftCreate.addArt", { defaultValue: "Add a picture or GIF" })}</Text>
-                <Text style={styles.addArtHint}>{t("nftCreate.pickArtHint", { defaultValue: "Picture or GIF, 42 MB max" })}</Text>
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            {artUri ? <NftArt uri={artUri} style={StyleSheet.absoluteFill} /> : text && canDrawText ? (
+              <View style={[styles.textCard, { backgroundColor: TEXT_CARD.background }]} testID="nft-text-art">
+                <Text style={[styles.textCardText, { color: TEXT_CARD.ink }]} numberOfLines={9}>{text}</Text>
               </View>
-            )}
-            {artUri && pendingId == null ? (
+            ) : null}
+            {(artUri || (text && canDrawText)) && pendingId == null ? (
               <View style={styles.change} pointerEvents="none">
-                <Text style={styles.changeText}>{t("nftCreate.changeArt", { defaultValue: "Change" })}</Text>
+                <Text style={styles.changeText}>{artUri ? t("nftCreate.changeArt", { defaultValue: "Change" }) : t("nftCreate.addPicture", { defaultValue: "Add picture" })}</Text>
               </View>
             ) : null}
           </View>
         </KeepDarkScope>
       </Pressable>
+      {art && pendingId == null ? (
+        <Pressable onPress={() => { if (!busy) { setArt(null); setArtUri(null); } }} hitSlop={8} style={{ alignSelf: "flex-start", marginTop: -8 }} accessibilityRole="button">
+          <Text style={styles.backText}>{t("nftCreate.removePicture", { defaultValue: "Remove picture" })}</Text>
+        </Pressable>
+      ) : null}
 
       {pendingId != null ? (
         <Text style={styles.title} numberOfLines={2}>{name}</Text>
@@ -337,38 +487,43 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
             onChangeText={(v) => setDescription(v.slice(0, 2000))}
             editable={!busy}
             multiline
-            accessibilityLabel={t("nftCreate.description", { defaultValue: "Description (optional)" })}
-            placeholder={t("nftCreate.addDescription", { defaultValue: "Add a description" })}
-            placeholderTextColor="rgba(255,255,255,0.35)"
-            style={styles.description}
+            accessibilityLabel={t("nftCreate.text", { defaultValue: "Text" })}
+            placeholder={t("nftCreate.writeSomething", { defaultValue: "Write something" })}
+            placeholderTextColor="rgba(255,255,255,0.4)"
+            style={[styles.description, { minHeight: 64 }]}
           />
         </View>
       )}
 
       <View>
         <View style={[styles.group, { borderColor: kit.hairline }]}>
-          {row("copies", t("nftCreate.copiesRow", { defaultValue: "Copies" }), <Text style={styles.rowValueText}>{copies ? copiesText : "-"}</Text>, (
-            <>
+          {kind === "fraction" ? (
+            <View style={[styles.row, styles.rowDivider]} testID="nft-create-row-copies">
+              <Text style={styles.rowLabel} numberOfLines={1}>{t("nftCreate.piecesRow", { defaultValue: "Pieces" })}</Text>
+              <Text style={styles.rowValueText}>{piecesLabel}</Text>
+            </View>
+          ) : (
+            <View style={[styles.copiesBox, styles.rowDivider]} testID="nft-create-row-copies">
+              <Text style={[styles.rowLabel, { marginBottom: 8 }]}>{t("nftCreate.copiesRow", { defaultValue: "Copies" })}</Text>
               <View style={styles.chips}>
-                {COPY_CHOICES.map((n) => (
-                  <Chip key={n} label={n === 1 ? t("collect.oneOfOne", { defaultValue: "1 of 1" }) : formatCount(n)} on={!otherOpen && supply === n} disabled={busy} onPress={() => { setOtherOpen(false); setSupply(n); }} />
-                ))}
-                <Chip label={t("nftCreate.otherCopies", { defaultValue: "Other" })} on={otherOpen} disabled={busy} onPress={() => setOtherOpen(true)} />
+                <Chip label={t("collect.oneOfOne", { defaultValue: "1 of 1" })} on={!setCopies} disabled={busy} onPress={() => setSetCopies(false)} />
+                <Chip label={t("nftCreate.setCopies", { defaultValue: "Set number of copies" })} on={setCopies} disabled={busy} onPress={() => setSetCopies(true)} />
               </View>
-              {otherOpen ? (
+              {setCopies ? (
                 <TextInput
                   autoFocus
                   keyboardType="number-pad"
-                  value={otherText}
-                  onChangeText={(v) => setOtherText(v.replace(/[^\d]/g, "").slice(0, 10))}
+                  value={copiesText}
+                  onChangeText={(v) => setCopiesText(v.replace(/[^\d]/g, "").slice(0, 10))}
                   editable={!busy}
+                  accessibilityLabel={t("nftCreate.copiesAmount", { defaultValue: "How many copies" })}
                   placeholder={t("nftCreate.otherPlaceholder", { defaultValue: "Any number, like 250 or 50000" })}
-                  placeholderTextColor="rgba(255,255,255,0.35)"
+                  placeholderTextColor="rgba(255,255,255,0.4)"
                   style={[styles.input, { marginTop: 8, borderColor: kit.hairline }]}
                 />
               ) : null}
-            </>
-          ))}
+            </View>
+          )}
           {row("earn", t("collect.yourRoyaltyShort", { defaultValue: "You earn on resales" }), <Text style={styles.rowValueText}>{earnText}</Text>, (
             <View style={styles.chips}>
               {EARN_CHOICES.map((bps) => (
@@ -416,8 +571,8 @@ export default function CreateNftPanel({ onOpen, onSignIn, bottomInset = 120, pr
 
       <KitButton
         label={busy ? t("nftCreate.minting", { defaultValue: "Minting…" }) : cost
-          ? t("mintChain.confirmWithCost", { defaultValue: "Mint on {{chain}} · {{cost}}", chain: chainName, cost: cost.primary })
-          : t("mintChain.confirm", { defaultValue: "Mint on {{chain}}", chain: chainName })}
+          ? t("nftCreate.generateWithCost", { defaultValue: "{{label}} · {{cost}}", label: generateLabel, cost: cost.primary })
+          : generateLabel}
         icon={busy ? <ActivityIndicator size="small" color="#0B0B0C" /> : undefined}
         disabled={!ready || busy}
         onPress={() => void confirm()}
@@ -445,12 +600,22 @@ const styles = StyleSheet.create({
   rowChainIcon: { width: 16, height: 16, borderRadius: 4 },
   rowBody: { paddingHorizontal: 12, paddingBottom: 12 },
   note: { color: "rgba(255,255,255,0.4)", fontSize: 12, marginTop: 10, paddingHorizontal: 4 },
-  change: { position: "absolute", right: 12, top: 12, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(0,0,0,0.5)" },
+  change: { position: "absolute", right: 12, top: 12, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(0,0,0,0.5)" },
   changeText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
-  tile: { width: "100%", aspectRatio: 1, borderRadius: 24, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
-  addArt: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
+  tile: { width: "100%", aspectRatio: 1, borderRadius: 16, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
+  textCard: { flex: 1, justifyContent: "center", paddingHorizontal: "9%" },
+  textCardText: { fontSize: 28, lineHeight: 35, fontWeight: "700" },
+  kindRow: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  kindTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
+  kindHint: { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 17, marginTop: 2 },
+  copiesBox: { paddingHorizontal: 16, paddingVertical: 12 },
+  madeEyebrow: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: "500", paddingHorizontal: 4 },
+  madeSub: { color: "rgba(255,255,255,0.6)", fontSize: 13, paddingHorizontal: 4 },
+  postAsk: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", paddingHorizontal: 4, marginTop: 8 },
+  postRow: { flexDirection: "row", gap: 8, marginTop: -4 },
+  addArt: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 24 },
   addArtText: { color: "rgba(255,255,255,0.7)", fontSize: 13 },
-  addArtHint: { color: "rgba(255,255,255,0.45)", fontSize: 11 },
+  addArtHint: { color: "rgba(255,255,255,0.6)", fontSize: 12, textAlign: "center" },
   field: { gap: 6 },
   label: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" },
   input: { color: "#FFFFFF", fontSize: 15, borderRadius: 10, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },

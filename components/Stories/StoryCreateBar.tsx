@@ -2,8 +2,9 @@
  * The ask bar that takes the shelf's place while nobody has a Moment up.
  *
  * "What's on today?" starts a post, the camera and live buttons go straight
- * to a Moment or a livestream, and + opens a sheet with all five ways to
- * create: Moment, Post, Live, Stage and Status. Each opens its real flow.
+ * to a Moment or a livestream, and + opens a sheet with every way to
+ * create: Moment, Post, Create NFT, Live, Stage and Status. Each opens its
+ * real flow. Create NFT is left out where the store build sells nothing.
  * Same as web's StoryCreatePill.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -24,16 +25,19 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useSheetClosed } from "../../hooks/useSheetClosed";
 import WhenOpened from "../ui/WhenOpened";
 import NotesSheet from "../DM/NotesSheet";
+import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 
-type Kind = "moment" | "post" | "live" | "stage" | "status";
+type Kind = "moment" | "post" | "nft" | "live" | "stage" | "status";
 
-const OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconName; label: string; hint: string }> = [
+const ALL_OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconName; label: string; hint: string; labelKey?: string; hintKey?: string }> = [
   { kind: "moment", icon: "Camera", label: "Moment", hint: "Photo or video for 24 hours" },
   { kind: "post", icon: "PenLine", label: "Post", hint: "Words, photos or video on your feed" },
+  { kind: "nft", icon: "Gem", label: "Create NFT", hint: "An NFT or fractions, posted only if you want", labelKey: "nftCreate.kindTitle", hintKey: "nftCreate.menuHint" },
   { kind: "live", icon: "Radio", label: "Live", hint: "Go live with video right now" },
   { kind: "stage", icon: "Mic", label: "Stage", hint: "Talk live with voices" },
   { kind: "status", icon: "MessagesSquare", label: "Status", hint: "A short note your followers see" },
 ];
+const OPTIONS = ALL_OPTIONS.filter((o) => o.kind !== "nft" || DIGITAL_PURCHASES_ENABLED);
 
 const HIDE = 520;
 
@@ -57,6 +61,7 @@ function useCreateFlows() {
   const pick = useCallback((kind: Kind) => {
     if (kind === "moment") requireAuth(() => openStoryCreator());
     else if (kind === "post") navigation.navigate(ScreenNames.Upload);
+    else if (kind === "nft") requireAuth(() => navigation.push(ScreenNames.Fractions, { tab: "nfts", view: "create", make: "pick" }));
     else if (kind === "live") navigation.navigate(ScreenNames.Upload, { live: true });
     else if (kind === "stage") openModal("create");
     else if (kind === "status") setNotesOpen(true);
@@ -198,15 +203,15 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
         <SheetGlassFill allThemes backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, { backgroundColor: SHEET_GLASS_FILL }]} />
         <View style={styles.grabWrap}><View style={[styles.grab, { backgroundColor: c.grab }]} /></View>
         <Text style={[styles.title, { color: c.ink }]}>{t("stories.ask.create", { defaultValue: "Create" })}</Text>
-        {OPTIONS.map(({ kind, icon, label, hint }) => (
+        {OPTIONS.map(({ kind, icon, label, hint, labelKey, hintKey }) => (
           <TouchableOpacity key={kind} style={styles.row} activeOpacity={0.85} onPress={() => onPick(kind)}
             accessibilityRole="menuitem" testID={`story-create-${kind}`}>
             <View style={[styles.rowIcon, { borderColor: c.line }]}>
               <Icon name={icon} size={20} color={c.ink} />
             </View>
             <View style={styles.rowText}>
-              <Text style={[styles.rowLabel, { color: c.ink }]}>{t(`stories.ask.${kind}`, { defaultValue: label })}</Text>
-              <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={1}>{t(`stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
+              <Text style={[styles.rowLabel, { color: c.ink }]}>{t(labelKey ?? `stories.ask.${kind}`, { defaultValue: label })}</Text>
+              <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={1}>{t(hintKey ?? `stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
             </View>
           </TouchableOpacity>
         ))}
