@@ -61,7 +61,8 @@ it.each(APP_THEMES)('%s header tabs sit in the pill row like the home tabs and k
 });
 
 it.each(APP_THEMES)('%s keeps page sections flat or in the theme material', theme => {
-  mockTheme = theme;
+  // Colourful runs as System (ThemeContext `theme`), so its sections are System's.
+  mockTheme = theme === 'colourful' ? 'system' : theme;
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<PageSection style={{ backgroundColor: '#333333', borderRadius: 28, marginHorizontal: 22 }}>Content</PageSection>); });
   const frame = flatten(tree.root.findByType('View' as any).props.style);

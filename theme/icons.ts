@@ -1,4 +1,5 @@
 import { WEBSITE_LINK } from '../config/links';
+import { isColourful } from './colors';
 
 /** Shared artwork revision used by the website and the native disk cache. */
 export const THEME_ICON_REVISION = '13';
@@ -22,10 +23,25 @@ export const THEME_ICON_KEYS = [
 ] as const;
 export type ThemeIconKey = (typeof THEME_ICON_KEYS)[number];
 const PUBLISHED_KEYS = new Set<string>(THEME_ICON_KEYS);
+/** Colourful's glossy group-coloured pack (web public/theme-icons/colourful). Others use System's. */
+const COLOURFUL_KEYS = new Set<string>([
+  'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'bounties', 'bridge',
+  'buy', 'careers', 'command', 'communities', 'dao', 'debates', 'email', 'events',
+  'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'live', 'lock',
+  'messages', 'nfts', 'notifications', 'paint', 'pinned', 'posts', 'profile', 'search',
+  'settings', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
+  'tv', 'usernames', 'videos', 'wallet', 'wand',
+]);
 const ICON_ALIASES: Record<string, ThemeIconKey> = { creator: 'wand' };
 
 /** Every supported theme owns a complete custom artwork family. */
 export function themeIconUrl(theme: string, key: string): string | undefined {
+  if (theme === 'system' && isColourful()) theme = 'colourful';
+  if (theme === 'colourful') {
+    const k = ICON_ALIASES[key] ?? key;
+    if (COLOURFUL_KEYS.has(k)) return `${WEBSITE_LINK}/theme-icons/colourful/${k}.webp?v=${THEME_ICON_REVISION}`;
+    theme = 'system';
+  }
   if (theme === 'immersive' || theme === 'system-light') theme = 'system';
   if (theme !== 'glass' && !RASTER_THEMES.has(theme)) return undefined;
   key = ICON_ALIASES[key] ?? key;
