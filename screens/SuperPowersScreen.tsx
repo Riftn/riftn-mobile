@@ -313,14 +313,15 @@ export default function SuperPowersScreen() {
         </PageSection>
       </ScrollView>
 
-      {/* Spending and Team Up depend on the effective badge tier, which can be token-linked. */}
+      {/* Buying and spending stay out of the App Store build. Team up is free
+          (no purchase), so it opens everywhere (Requests 45d2ad25). */}
       {DIGITAL_PURCHASES_ENABLED ? (
         <>
           <BuyDhbSheet visible={buyOpen} onClose={() => setBuyOpen(false)} onDelivered={() => void refetchStatus()} />
           <SpendPowerSheet power={spending} address={myAddress} onClose={() => setSpending(null)} />
-          <TeamUpSheet visible={teamUpOpen} onClose={() => setTeamUpOpen(false)} address={myAddress} />
         </>
       ) : null}
+      <TeamUpSheet visible={teamUpOpen} onClose={() => setTeamUpOpen(false)} address={myAddress} />
 
       <GlassModal
         visible={!!historyPower}
