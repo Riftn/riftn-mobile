@@ -7296,6 +7296,8 @@
   },
   "audioPost": {
     "playAll": "Reproducir todo",
+    "playMusic": "Reproducir música",
+    "playVideos": "Reproducir vídeos",
     "shuffle": "Aleatorio",
     "crossfade": "Fundido",
     "off": "no",

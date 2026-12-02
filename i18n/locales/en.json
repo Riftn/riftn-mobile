@@ -6906,6 +6906,8 @@
   },
   "audioPost": {
     "playAll": "Play all",
+    "playMusic": "Play music",
+    "playVideos": "Play videos",
     "shuffle": "Shuffle",
     "crossfade": "Crossfade",
     "off": "off",

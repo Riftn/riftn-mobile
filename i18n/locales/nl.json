@@ -7434,6 +7434,8 @@
   },
   "audioPost": {
     "playAll": "Alles afspelen",
+    "playMusic": "Muziek afspelen",
+    "playVideos": "Video's afspelen",
     "shuffle": "Shuffle",
     "crossfade": "Overgang",
     "off": "uit",

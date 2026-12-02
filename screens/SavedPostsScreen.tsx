@@ -58,6 +58,9 @@ import {
 } from "../theme/minimal";
 
 import { formatCount } from '../libs/format-count';
+import PlaylistPlayRow from "../components/Profile/PlaylistPlayRow";
+import { loadAllFolderItems } from "../libs/playlistPlay";
+import type { UnifiedFeedItem } from "../services/feed.unified.service";
 
 // One screen for everything you keep: the bar's Bookmarks, the menu and
 // Settings > Saved posts all land here (they used to open two different
@@ -177,6 +180,18 @@ const SavedPostsScreen: React.FC = () => {
       fetchFoldersList();
     }
   }, [activeTab, selectedFolder, fetchFoldersList]);
+
+  // The open collection's posts for Play all (music to the corner player,
+  // videos one after another). Its own read: the list below pages by 20.
+  const [folderRows, setFolderRows] = useState<UnifiedFeedItem[]>([]);
+  const selectedFolderId = selectedFolder?._id;
+  useEffect(() => {
+    setFolderRows([]);
+    if (selectedFolderId == null) return;
+    let live = true;
+    loadAllFolderItems(selectedFolderId).then((rows) => { if (live) setFolderRows(rows); }).catch(() => {});
+    return () => { live = false; };
+  }, [selectedFolderId]);
 
   // Android back leaves the open collection first, the same way the header
   // arrow does. Scoped to focus so it never catches back on a post opened from
@@ -428,6 +443,7 @@ const SavedPostsScreen: React.FC = () => {
             </TouchableOpacity>
           }
         />
+        <PlaylistPlayRow items={folderRows} />
         <PostsInfiniteList
           variant="folder"
           folderId={selectedFolder._id}

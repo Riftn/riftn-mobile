@@ -95,6 +95,8 @@ jest.mock('../../components/page/PageKit', () => ({
   KitButton: () => null,
 }));
 jest.mock('../../components/Profile/PostsInfiniteList', () => 'PostsInfiniteList');
+jest.mock('../../components/Profile/PlaylistPlayRow', () => 'PlaylistPlayRow');
+jest.mock('../../libs/playlistPlay', () => ({ loadAllFolderItems: jest.fn(() => Promise.resolve([])) }));
 jest.mock('react-native-gesture-handler', () => {
   const pan: any = new Proxy({}, { get: () => () => pan });
   return { Gesture: { Pan: () => pan }, GestureDetector: ({ children }: any) => children };

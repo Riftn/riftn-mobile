@@ -3135,7 +3135,7 @@ const ShortsViewerScreen = () => {
   // profile, a search or Following), open and safe streams, one slide in six.
   // Placed once, after the short the viewer opened on, so nothing under the
   // viewer moves; later pages are shorts only.
-  const liveSlidesAllowed = !feedParams.minter && !feedParams.profileFeed && !feedParams.search && !feedParams.followingOnly && !feedParams.brainrot
+  const liveSlidesAllowed = !feedParams.minter && !feedParams.profileFeed && !feedParams.search && !feedParams.followingOnly && !feedParams.brainrot && !feedParams.playlist
     && !initialItems.some((it: any) => isLiveSlide(it));
   const { data: liveRows } = useQuery({
     queryKey: ["dehub-live-streams", 200, "recent"],
@@ -3383,6 +3383,12 @@ const ShortsViewerScreen = () => {
 
   const loadMore = useCallback(async () => {
     if (endReachedRef.current || fetchingRef.current) return;
+    // Play all on a playlist: exactly the videos it was handed, nothing after.
+    if (feedParams.playlist) {
+      endReachedRef.current = true;
+      setNoMoreShorts(true);
+      return;
+    }
     fetchingRef.current = true;
     try {
       if (brainrotRef.current) {
