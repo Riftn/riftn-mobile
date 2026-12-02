@@ -172,6 +172,8 @@ export interface TeamUpTeam {
 }
 
 export interface TeamUpSettings {
+  /** Owner rename; the server keeps names unique. */
+  name?: string;
   description?: string;
   isPrivate?: boolean;
 }
