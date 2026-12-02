@@ -351,7 +351,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         {/* A picked photo, GIF or video sits above the text box instead of
             replacing it, so it can go out with a message. */}
         {media && (
-          <CommentMediaPreview media={media} onRemove={() => setMedia(null)} onSend={send} sending={submit.isPending} hideSend />
+          <CommentMediaPreview media={media} onRemove={() => setMedia(null)} onSend={send} sending={submit.isPending} hideSend onChange={setMedia} />
         )}
         <View style={styles.composer}>
           {!editing && !media && (
