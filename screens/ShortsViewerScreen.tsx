@@ -476,6 +476,11 @@ interface ShortPeek {
   hear: () => void;
   /** The short being left goes quiet (true) or gets its sound back (false). */
   silence: (quiet: boolean) => void;
+  /**
+   * The pager is at rest: the short on screen has the viewer's sound setting,
+   * and any other short a drag started is quiet and paused.
+   */
+  settled: (onScreen: boolean) => void;
 }
 
 /** Same as the pager's keyExtractor, so both sides name a short the same way. */
@@ -1250,6 +1255,25 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       },
       silence: (on) => {
         if (isActiveRef.current) setPlayerProp(player, "muted", on || isMutedRef.current);
+      },
+      settled: (onScreen) => {
+        quiet(() => {
+          if (onScreen) {
+            peekingRef.current = false;
+            if (player.muted === isMutedRef.current) return;
+            // Left quiet by a swipe that never handed the sound back: the
+            // short played on with no sound until the next swipe.
+            setPlayerProp(player, "muted", isMutedRef.current);
+            require('../libs/errorReporter').reportError('ShortsViewer', ['short sound restored after swipe'], {
+              level: 'info', metadata: { postId: item.tokenId ?? item.id, playing: player.playing },
+            });
+          } else if (peekingRef.current || (player.playing && !isActiveRef.current && !isPictureInPicturePlayer(player))) {
+            peekingRef.current = false;
+            if (!ownsPlayerRef.current()) return;
+            player.pause();
+            setPlayerProp(player, "muted", isMutedRef.current);
+          }
+        });
       },
     });
     return () => registerPeek(key, null);
@@ -3626,6 +3650,7 @@ const ShortsViewerScreen = () => {
   activeIndexRef.current = activeIndex;
   const pagerPhase = useRef<"idle" | "drag" | "momentum">("idle");
   const peekRef = useRef<{ index: number; key: string; heard: boolean; lastDelta: number } | null>(null);
+  const settleCheckRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const peekKeyAt = useCallback((index: number) => {
     const item = itemsRef.current[index];
     return item && !isLiveSlide(item) ? peekKeyOf(item) : null;
@@ -3671,7 +3696,16 @@ const ShortsViewerScreen = () => {
     if (peekRef.current?.index === index) peekRef.current = null;
     else stopPeek();
     setActiveIndex(index);
-  }, [stopPeek]);
+    // Once the landing has rendered, put the sound right: the short on screen
+    // follows the viewer's mute setting, the ones beside it are quiet.
+    clearTimeout(settleCheckRef.current);
+    settleCheckRef.current = setTimeout(() => {
+      if (pagerPhase.current !== "idle") return;
+      const onScreen = peekKeyAt(activeIndexRef.current);
+      peekHandles.forEach((handle, key) => handle.settled(key === onScreen));
+    }, 450);
+  }, [stopPeek, peekHandles, peekKeyAt]);
+  useEffect(() => () => clearTimeout(settleCheckRef.current), []);
   useEffect(() => stopPeek, [stopPeek]);
 
   const { begin: beginPaging, momentum: momentumPaging, endDrag: endPagingDrag, settle: settlePaging, settleNative, candidate: pagerCandidate, observe: observePaging, hasPaged } = useSettledPagerIndex(commitPage, containerHeight, items.length);

@@ -33,14 +33,24 @@ describe('useStuckShortReport', () => {
 
   it('says nothing for a Short that starts, or one the viewer paused', () => {
     const moving = fakePlayer();
-    renderHook(() => useStuckShortReport(moving, true, { source: 'a.mp4', wanted: () => true, firstFrame: () => true }));
+    const first = renderHook(() => useStuckShortReport(moving, true, { source: 'a.mp4', wanted: () => true, firstFrame: () => true }));
     jest.advanceTimersByTime(500);
-    moving.currentTime = 0.4;
-    jest.advanceTimersByTime(5000);
+    for (let i = 1; i <= 10; i++) { moving.currentTime = i * 0.5; jest.advanceTimersByTime(500); }
+    first.unmount();
     const paused = fakePlayer();
     renderHook(() => useStuckShortReport(paused, true, { source: 'b.mp4', wanted: () => false, firstFrame: () => true }));
     jest.advanceTimersByTime(16000);
     expect(mockReportError).not.toHaveBeenCalled();
+  });
+
+  it('reports a Short that starts and then freezes, and when it moves again', () => {
+    const player = fakePlayer();
+    renderHook(() => useStuckShortReport(player, true, { source: 'd.mp4', wanted: () => true, firstFrame: () => true }));
+    for (let i = 1; i <= 4; i++) { player.currentTime = i * 0.5; jest.advanceTimersByTime(500); }
+    jest.advanceTimersByTime(3000);
+    player.currentTime = 2.5;
+    jest.advanceTimersByTime(500);
+    expect(mockReportError.mock.calls.map((call) => call[1][0])).toEqual(['short froze mid-play', 'short froze mid-play then resumed']);
   });
 
   it('reports one that never starts', () => {
