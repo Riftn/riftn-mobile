@@ -26,7 +26,6 @@ import { ASSISTANT_USERNAME, mentionsAssistant } from "../../libs/assistant";
 import { resolveChatGif, gifCaption } from "../../libs/chat-gif";
 import type { LiveChatMessageData } from "../../services/livechat.service";
 import { uploadLiveChatVoice } from "../../services/livechat.service";
-import { clipboardHasImage } from "../../libs/clipboard-image";
 import { toastError, toastInfo } from "../../libs/toast";
 import { aiConsentDeclinedMessage, ensureAiConsent, hasAiConsent } from "../../libs/ai-consent";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../Comments/VoiceNoteRecorder";
@@ -125,15 +124,19 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refreshClipImage = useCallback(() => {
     if (!onPasteImage) return;
+    // Loaded on use: expo-clipboard's native module isn't there in tests.
+    const { clipboardHasImage } = require("../../libs/clipboard-image") as typeof import("../../libs/clipboard-image");
     void clipboardHasImage().then(setClipImage);
   }, [onPasteImage]);
   useEffect(() => {
-    const sub = AppState.addEventListener("change", (state) => { if (state === "active") refreshClipImage(); });
+    const sub = onPasteImage
+      ? AppState.addEventListener("change", (state) => { if (state === "active") refreshClipImage(); })
+      : null;
     return () => {
-      sub.remove();
+      sub?.remove();
       if (blurTimer.current) clearTimeout(blurTimer.current);
     };
-  }, [refreshClipImage]);
+  }, [onPasteImage, refreshClipImage]);
   const handlePasteImage = useCallback(() => {
     setClipImage(false);
     onPasteImage?.();
