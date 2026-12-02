@@ -98,6 +98,7 @@ describe('home feed on FlashList: rows', () => {
   const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false, viewMode = 'posts') =>
     run(slice(feed, '  const listData = useMemo<FeedRow[]>(', '  // Ticks are skipped while hidden') + '\nlistData', {
       useMemo: (fn: () => unknown) => fn(),
+      gridRows: new WeakMap(),
       feedItems,
       HEADER_ROW,
       SUGGESTED_ROW,
@@ -219,6 +220,15 @@ describe('home feed on FlashList: visibility', () => {
     tick([0, head], [1, image(1)], [2, suggested], [3, video(2)]);
     expect(ctx.visibilityStore.update).toHaveBeenLastCalledWith(new Set(['i1', 'v2']), 'v2');
     expect(ctx.visibleCountIdsRef.current).toEqual([1, 2]);
+  });
+
+  it('updates grid row visibility without giving a tile autoplay or counting a row as a post', () => {
+    const { ctx, trackers, tick } = handler();
+    tick([1, { __synthetic: 'gridrow', __listKey: 'group-1' }]);
+    expect(ctx.visibilityStore.update).toHaveBeenLastCalledWith(new Set(['group-1']), null);
+    expect(trackers.size).toBe(0);
+    tick();
+    expect(ctx.visibilityStore.update).toHaveBeenLastCalledWith(new Set(), null);
   });
 
   it('hands autoplay to a live row ahead of a video above it', () => {
@@ -403,7 +413,8 @@ describe('home feed on FlashList: pages off screen', () => {
   it('drops a deleted post from the rows at once', () => {
     // A card that only hides itself loses that once its cell is reused.
     expect(feed).toContain('const deletedVersion = useDeletedPostsVersion();');
-    expect(feed).toContain('[data, tombstonesReady, deletedVersion, dislikedVersion],');
+    expect(feed).toContain('[tombstonesReady, deletedVersion, dislikedVersion],');
+    expect(feed).toContain('[readPages, data?.pages]');
   });
 });
 

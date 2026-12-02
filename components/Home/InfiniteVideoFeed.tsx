@@ -62,7 +62,7 @@ import { capFeedByAuthorAllowance } from "../../libs/postQuota";
 import { isPostDeletedSync, useDeletedPostsVersion, warmDeletedPosts } from "../../libs/deleted-posts-store";
 import { isDislikeGoneSync, useDislikedPostsVersion } from "../../libs/disliked-posts-store";
 import { DislikeVanish } from "./DislikeVanish";
-import { flattenFeedPages, nextFeedPage } from "../../libs/feed-pages";
+import { createFeedPageReader, nextFeedPage } from "../../libs/feed-pages";
 import { captureScrollStopTouch, setFeedScrolling } from "../../libs/scrollActivity";
 import {
   createFeedVisibilityStore,
@@ -611,6 +611,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     visibleCountIdsRef.current = [...new Set(posts.map(v => Number(feedRowId(v.item))))]
       .filter(id => Number.isSafeInteger(id) && id > 0).slice(0, 20);
     const next = new Set(posts.map(v => v.item.__listKey));
+    for (const token of viewableItems) {
+      if (token.isViewable && token.item?.__synthetic === "gridrow" && hasHeight(token)) next.add(token.item.__listKey);
+    }
     visibleKeysRef.current = next;
 
     // Only the topmost visible row that can hold a player should autoplay.
@@ -714,11 +717,13 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   // Pages repeat rows across the offset boundary; flattenFeedPages keeps the
   // first copy and drops tombstoned posts (see libs/feed-pages.ts).
-  const rawItems = useMemo<FeedItem[]>(
-    () => flattenFeedPages<FeedItem>(data?.pages ?? [], (id) => isPostDeletedSync(id) || isDislikeGoneSync(id)),
+  const readPages = useMemo(
+    () => createFeedPageReader<FeedItem>(id => isPostDeletedSync(id) || isDislikeGoneSync(id)),
+    // A changed moderation decision must recheck existing pages too.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, tombstonesReady, deletedVersion, dislikedVersion],
+    [tombstonesReady, deletedVersion, dislikedVersion],
   );
+  const rawItems = useMemo(() => readPages(data?.pages ?? []), [readPages, data?.pages]);
 
   // Warm link previews for the visible feed after the current interaction.
   // Cached pager tabs can retain rows without fetching their optional previews.
@@ -1071,14 +1076,20 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // The header is row 0 and the suggested-accounts carousel a row after the
   // third post. An empty feed has neither; ListHeaderComponent carries the
   // header then, above the empty state.
+  const gridRows = useMemo(() => new WeakMap<FeedRow, FeedRow>(), []);
   const listData = useMemo<FeedRow[]>(() => {
     if (feedItems.length === 0) return feedItems;
     const rows: FeedRow[] = [HEADER_ROW];
     // Grid: the posts three to a row, without the rails between them.
     if (viewMode === "grid") {
       for (let i = 0; i < feedItems.length; i += 3) {
-        const group = feedItems.slice(i, i + 3) as FeedRow[];
-        rows.push({ __listKey: `__grid-${feedRowKey(group[0])}`, __synthetic: "gridrow", __gridItems: group } as FeedRow);
+        const first = feedItems[i];
+        let row = gridRows.get(first);
+        if (!row || row.__gridItems?.[1] !== feedItems[i + 1] || row.__gridItems?.[2] !== feedItems[i + 2]) {
+          row = { __listKey: `__grid-${feedRowKey(first)}`, __synthetic: "gridrow", __gridItems: feedItems.slice(i, i + 3) } as FeedRow;
+          gridRows.set(first, row);
+        }
+        rows.push(row);
       }
       return rows;
     }
@@ -1094,7 +1105,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       if (i === SUGGEST_AFTER_INDEX) rows.push(SUGGESTED_ROW);
     });
     return rows;
-  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats, viewMode]);
+  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats, viewMode, gridRows]);
 
   // Ticks are skipped while hidden, and FlashList only reports rows whose
   // index changed viewability, so a new page, a prepended boost or a filter
@@ -1461,7 +1472,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const renderItem = useCallback<ListRenderItem<FeedRow>>(
     ({ item }) => {
       if (item.__synthetic === "header") return headerBlock;
-      if (item.__synthetic === "gridrow") return <FeedGridRow items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
+      if (item.__synthetic === "gridrow") return <FeedGridRow rowKey={item.__listKey} store={visibilityStore} items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
       if (item.__synthetic === "suggested") return <SuggestedAccountsSection />;
       if (item.__synthetic === "pending") {
         return landing ? (
@@ -1658,10 +1669,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         onScrollEndDrag={handleScrollEndDrag}
         onMomentumScrollBegin={handleMomentumScrollBegin}
         onMomentumScrollEnd={handleMomentumScrollEnd}
-        // 24, not 16: Android only throttles at 17ms or more, so 16 sent JS every
-        // frame (about 120 events a second at 120Hz) for list bookkeeping that
-        // batches at 50ms anyway. Every third frame is plenty for the header.
-        scrollEventThrottle={24}
+        // The Home header follows native scrolling on the UI thread, including on 120 Hz phones.
+        // Standalone lists use the less frequent JS offset callback.
+        scrollEventThrottle={scrollHandler ? 16 : 24}
         // Visibility, autoplay and view tracking for feed posts
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}

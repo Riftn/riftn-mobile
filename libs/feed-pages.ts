@@ -43,7 +43,34 @@ export function flattenFeedPages<T>(
   const seen = new Set<string>();
   const out: T[] = [];
 
-  pages.forEach((res, pageNum) => {
+  appendFeedPages(pages, 0, seen, out, isDeleted);
+  return out;
+}
+
+/** One reader per feed and deletion revision. Earlier pages are immutable in the query cache. */
+export function createFeedPageReader<T>(isDeleted: (id: string | number) => boolean) {
+  let previous: FeedPage[] = [];
+  let rows: T[] = [];
+  let seen = new Set<string>();
+  return (pages: FeedPage[]): T[] => {
+    const append = previous.length <= pages.length && previous.every((page, i) => page === pages[i]);
+    if (append && previous.length === pages.length) return rows;
+    const start = append ? previous.length : 0;
+    if (!append) seen = new Set();
+    const next = append ? rows.slice() : [];
+    appendFeedPages(pages, start, seen, next, isDeleted);
+    previous = pages;
+    rows = next;
+    return rows;
+  };
+}
+
+function appendFeedPages<T>(
+  pages: FeedPage[], start: number, seen: Set<string>, out: T[],
+  isDeleted: (id: string | number) => boolean,
+): void {
+  for (let pageNum = start; pageNum < pages.length; pageNum++) {
+    const res = pages[pageNum];
     (res?.result || []).forEach((raw, idx) => {
       const it = raw as any;
       // Live rows carry no tokenId; the stream id is what repeats across pages.
@@ -79,7 +106,5 @@ export function flattenFeedPages<T>(
       }
       out.push({ ...it, __listKey: listKey } as T);
     });
-  });
-
-  return out;
+  }
 }

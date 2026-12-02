@@ -23,6 +23,7 @@ import { formatCount } from "../../libs/format-count";
 import { formatShortAgo, secondsToHMMSS } from "../../libs/date.util";
 import { isStreamLive } from "../../libs/live-status";
 import { resolveContentType } from "./FeedCard";
+import { useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
 import ProfileGridTile, { type GridTileKind } from "../Profile/ProfileGridTile";
 import type { PostLookRow } from "../common/PostOptionsMenu";
 
@@ -151,17 +152,20 @@ function FeedListRowImpl({ item, onOpen, onHold }: {
 
 export const FeedListRow = memo(FeedListRowImpl);
 
-function FeedGridRowImpl({ items, onOpen, onHold }: {
+function FeedGridRowImpl({ items, onOpen, onHold, rowKey, store }: {
+  rowKey: string;
+  store: FeedVisibilityStore;
   items: UnifiedFeedItem[];
   onOpen: (item: UnifiedFeedItem) => void;
   onHold: (item: UnifiedFeedItem, look?: PostLookRow) => void;
 }) {
+  const { isVisible } = useRowVisibility(store, rowKey);
   const press = useCallback((item: UnifiedFeedItem, _kind: GridTileKind) => onOpen(item), [onOpen]);
   return (
     <View style={styles.gridRow}>
       {[0, 1, 2].map((i) => (
         <View key={i} style={styles.gridCell}>
-          {items[i] ? <ProfileGridTile item={items[i]} isVisible onPress={press} onHold={onHold} /> : null}
+          {items[i] ? <ProfileGridTile item={items[i]} isVisible={isVisible} onPress={press} onHold={onHold} /> : null}
         </View>
       ))}
     </View>
