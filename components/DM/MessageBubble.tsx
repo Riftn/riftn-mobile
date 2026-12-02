@@ -430,9 +430,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         })
         .onEnd((e, success) => {
           // A quick flick counts too, as in group chats (Chat/SwipeToReply).
-          const flick = Math.abs(e.velocityX) > FLICK_SPEED && Math.sign(e.velocityX) === Math.sign(translateX.value)
-            && Math.abs(translateX.value) >= FLICK_MIN;
-          if (success && (Math.abs(translateX.value) >= REPLY_THRESHOLD || flick)) {
+          const flick = Math.abs(e.velocityX) > FLICK_SPEED && Math.sign(e.velocityX) === Math.sign(e.translationX)
+            && Math.abs(e.translationX) >= FLICK_MIN;
+          if (success && (Math.abs(e.translationX) >= REPLY_THRESHOLD || flick)) {
             runOnJS(fireSwipeReply)();
           }
         })

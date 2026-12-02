@@ -948,24 +948,13 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linkKey]);
 
+  // The inverted list already anchors offset zero while the composer resizes.
+  // Animating there on each layout or keyboard frame also fights interactive back.
   const onContentSizeChange = useCallback(() => {
-    if (isAtBottomRef.current) scrollToBottom();
-  }, [scrollToBottom]);
-
-
-  useEffect(() => {
-    const show = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hide = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-    const onKb = () => {
-      if (isAtBottomRef.current) scrollToBottom();
-    };
-    const s1 = Keyboard.addListener(show as any, onKb);
-    const s2 = Keyboard.addListener(hide as any, onKb);
-    return () => {
-      s1.remove();
-      s2.remove();
-    };
-  }, [scrollToBottom]);
+    if (isAtBottomRef.current && scrollYRef.current > 0) {
+      listRef.current?.scrollToOffset({ offset: 0, animated: false });
+    }
+  }, []);
 
   // Encryption identity: opening a chat only loads a key already in the
   // keychain. Making one takes a signature (the unlock sheet on a locked

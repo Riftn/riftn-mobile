@@ -219,7 +219,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     if (editingMessage && !setText.complete(text, "")) return;
     // Clear the native buffer too: multiline TextInput can retain its last
     // measured content height for one render after the controlled value clears.
-    inputRef.current?.clear();
+    if (editingMessage) inputRef.current?.clear();
     mentions.reset();
     onCancelReply();
     if (editingMessage) onCancelEdit();

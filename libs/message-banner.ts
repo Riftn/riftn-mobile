@@ -16,7 +16,7 @@ export interface MessageBanner {
   recipient?: string;
 }
 
-type Listener = (banner: MessageBanner) => void;
+type Listener = (banner: MessageBanner) => boolean;
 let listener: Listener | null = null;
 
 export function setMessageBannerListener(fn: Listener): () => void {
@@ -30,8 +30,7 @@ export function setMessageBannerListener(fn: Listener): () => void {
 export function showMessageBanner(banner: MessageBanner): boolean {
   if (!listener) return false;
   try {
-    listener(banner);
-    return true;
+    return listener(banner);
   } catch {
     return false;
   }

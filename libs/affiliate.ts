@@ -321,7 +321,7 @@ export async function loadAffiliateStats(
   // code is missing too, the zeros below would be made up: throw so the caller
   // keeps what it had and reports the failure.
   const failed = (res: unknown) => !!(res as { error?: unknown } | null)?.error;
-  if (!codeRes && (failed(refRes) || failed(earnRes) || failed(viewRes))) {
+  if (failed(refRes) || failed(l2RefRes) || (!codeRes && (failed(earnRes) || failed(viewRes)))) {
     throw new Error("affiliate stats unavailable");
   }
 

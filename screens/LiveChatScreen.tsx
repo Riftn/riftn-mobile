@@ -156,6 +156,7 @@ const LiveChatScreen: React.FC = () => {
   const onSwipeStart = useCallback((e: { nativeEvent: { pageX: number; pageY: number; touches?: unknown[] } }) => {
     swipeStart.current = whale.show && (e.nativeEvent.touches?.length ?? 1) === 1 ? { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY } : null;
   }, [whale.show]);
+  const cancelTabSwipe = useCallback(() => { swipeStart.current = null; }, []);
   const onSwipeEnd = useCallback((e: { nativeEvent: { pageX: number; pageY: number } }) => {
     const s0 = swipeStart.current;
     swipeStart.current = null;
@@ -1248,7 +1249,7 @@ const LiveChatScreen: React.FC = () => {
 
       const msg = item.data;
       const row = (
-        <SwipeToReply onReply={handleReply} payload={msg} enabled={!msg.isDeleted}>
+        <SwipeToReply onReply={handleReply} payload={msg} enabled={!msg.isDeleted} onRowTouchEnd={cancelTabSwipe}>
         <LiveChatMessage
           message={msg}
           myAddress={myAddress}
@@ -1284,6 +1285,7 @@ const LiveChatScreen: React.FC = () => {
       highlightedId,
       replyingId,
       downvoteFor,
+      cancelTabSwipe,
     ]
   );
 
@@ -1706,4 +1708,8 @@ const LiveChatScreen: React.FC = () => {
   );
 };
 
-export default LiveChatScreen;
+export default function AccountLiveChatScreen() {
+  const user = useUser();
+  const account = (user?.walletAddress || user?.address || "").toLowerCase();
+  return <LiveChatScreen key={account} />;
+}
