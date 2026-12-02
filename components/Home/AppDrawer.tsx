@@ -232,6 +232,7 @@ const DEFAULT_MENU_IDS = NAV_ITEMS.filter((item) => !item.searchOnly).map((item)
 // Row → 3D artwork (web ThemeIconKey). Rows without a bespoke render borrow the
 // closest one: a flat glyph beside the glossy set reads as a broken tile, so
 // the glyph is only the fallback for art that fails to download.
+// Earnings, Activity and Stats sit near each other, so each keeps its own art.
 // Theme artwork belongs to phone menus. The web desktop sidebar keeps its
 // custom vectors for Editor and Creator.
 const ICON_KEYS: Record<string, string> = {
@@ -240,7 +241,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.home": "home", "nav.profile": "profile", "nav.explore": "search", "nav.prompt": "wand",
   "nav.notifications": "notifications", "nav.messages": "messages", "nav.communities": "communities",
   "nav.assistant": "assistant", "nav.settings": "settings", "nav.leaderboard": "trophy",
-  "nav.stats": "stats", "nav.earnings": "stats", "nav.activity": "stats", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
+  "nav.stats": "stats", "nav.earnings": "buy", "nav.activity": "live", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
   "stats.feedback.title": "messages", "nav.stages": "stages", "nav.featureRequests": "features", "nav.staking": "staking",
   "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",

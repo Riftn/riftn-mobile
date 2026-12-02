@@ -88,12 +88,24 @@ describe('loadAffiliateStats', () => {
     mockResults = {
       codes: { data: [{ code: 'ABCD2345', share_name: null }], error: null },
       insert: { data: null, error: null },
-      referrals: { data: null, error: OFFLINE, count: null },
+      referrals: { data: [], error: null, count: 0 },
       earnings: { data: null, error: OFFLINE },
       rpc: { data: null, error: OFFLINE },
     };
 
     const stats = await loadAffiliateStats(WALLET);
     expect(stats.code).toBe('ABCD2345');
+  });
+
+  it('never shows a made-up 0 joined when the referral list failed', async () => {
+    mockResults = {
+      codes: { data: [{ code: 'ABCD2345', share_name: null }], error: null },
+      insert: { data: null, error: null },
+      referrals: { data: null, error: OFFLINE, count: null },
+      earnings: { data: [], error: null },
+      rpc: { data: [], error: null },
+    };
+
+    await expect(loadAffiliateStats(WALLET)).rejects.toThrow('affiliate stats unavailable');
   });
 });
