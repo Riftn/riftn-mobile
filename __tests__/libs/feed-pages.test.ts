@@ -1,4 +1,4 @@
-import { flattenFeedPages, nextFeedPage } from "../../libs/feed-pages";
+import { createFeedPageReader, flattenFeedPages, nextFeedPage } from "../../libs/feed-pages";
 
 it('continues beyond short or empty pages when the server has more posts', () => {
   expect(nextFeedPage({ result: [{ tokenId: 1 }], pagination: { hasMore: true } }, 1, 20)).toBe(2);
@@ -75,4 +75,19 @@ describe("flattenFeedPages", () => {
 
     expect(out).toHaveLength(2);
   });
+});
+
+it("only checks new rows on append and rebuilds on replacement or truncation", () => {
+  const hidden = jest.fn((id: number | string) => id === 3);
+  const read = createFeedPageReader<{ tokenId: number }>(hidden);
+  const first = { result: [{ tokenId: 1 }] };
+  const second = { result: [{ tokenId: 1 }, { tokenId: 2 }, { tokenId: 3 }] };
+  const original = read([first]);
+  hidden.mockClear();
+  expect(read([first, second]).map(row => row.tokenId)).toEqual([1, 2]);
+  expect(hidden.mock.calls).toEqual([[2], [3]]);
+  expect(original).toHaveLength(1);
+  expect(read([second, first]).map(row => row.tokenId)).toEqual([1, 2]);
+  expect(read([])).toEqual([]);
+  expect(read([first])).toEqual(original);
 });

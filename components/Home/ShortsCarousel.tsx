@@ -34,6 +34,7 @@ const CARD_GAP = 6;
 const RAIL_STYLE = { marginHorizontal: -LIST_GUTTER, marginVertical: 12 };
 const RAIL_CONTENT_STYLE = { paddingLeft: LIST_GUTTER, paddingRight: LIST_GUTTER - 6 };
 const EMPTY_ITEMS: UnifiedFeedItem[] = [];
+const EMPTY_BATCHES: UnifiedFeedItem[][] = [];
 let historyWrite = Promise.resolve();
 const historyStore: ShortsHistoryStore = {
   read: key => historyWrite.then(() => AsyncStorage.getItem(key)),
@@ -132,7 +133,7 @@ export function useHomeShortsCarousel(enabled: boolean, postCount: number, activ
     if (photos.hasNextPage && !photos.isFetching && !photos.isError) void photos.fetchNextPage();
   }, [queryEnabled, count, rotation.batches.length, videos.hasNextPage, videos.isFetching, videos.isError,
     videos.fetchNextPage, photos.hasNextPage, photos.isFetching, photos.isError, photos.fetchNextPage]);
-  return { ...rotation, batches: enabled && shortsEnabled ? rotation.batches : [],
+  return { ...rotation, batches: enabled && shortsEnabled ? rotation.batches : EMPTY_BATCHES,
     // The rail's rows are in the feed from its first frame, empty tiles first.
     holdSeats: enabled && shortsEnabled && rotation.pending, refresh, onViewerOpen, offsets };
 }
@@ -149,6 +150,12 @@ export const ShortsRailSeat = React.memo(function ShortsRailSeat() {
       ))}
     </View>
   );
+});
+
+const railItemLayout = (_data: unknown, index: number) => ({
+  index,
+  length: CARD_WIDTH + CARD_GAP,
+  offset: LIST_GUTTER + index * (CARD_WIDTH + CARD_GAP),
 });
 
 const ShortsCarousel: React.FC<{
@@ -182,6 +189,8 @@ const ShortsCarousel: React.FC<{
 
   const keyExtractor = useCallback((item: UnifiedFeedItem) => String(item.tokenId ?? item.id), []);
 
+  const { width } = useWindowDimensions();
+  const initialTiles = Math.ceil(width / (CARD_WIDTH + CARD_GAP)) + 1;
   // Keeps a sideways drag on the rail from turning Home's feed tabs.
   const scrollGuard = useHorizontalScrollGuard();
   if (items.length === 0) return null;
@@ -195,6 +204,10 @@ const ShortsCarousel: React.FC<{
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       horizontal
+      initialNumToRender={initialTiles}
+      maxToRenderPerBatch={initialTiles}
+      windowSize={3}
+      getItemLayout={railItemLayout}
       contentContainerStyle={RAIL_CONTENT_STYLE}
       showsHorizontalScrollIndicator={false}
       nestedScrollEnabled

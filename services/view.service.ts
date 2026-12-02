@@ -3,7 +3,6 @@ import {
   isReplayWrap,
   VIDEO_MIN_WATCH_MS,
 } from "../libs/view-replay";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { recordAnonViews } from "./anonView.service";
 
 
@@ -16,31 +15,16 @@ const BATCH_MAX_SIZE = 50; // Max tokens per batch request
 const BATCH_FLUSH_INTERVAL_MS = 5000; // Flush batch every 5 seconds
 const BATCH_FLUSH_ON_COUNT = 20; // Flush when batch reaches this size
 
-// One counted view per viewer per post per 30 minutes — the API's cooldown.
-// After that, seeing the post again is another view, the way X counts
-// impressions.
-const VIEW_COOLDOWN_PREFIX = "dhb_view_cooldowns";
-const VIEW_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
-
-// Active account for scoped cooldown storage
 let activeViewAccount: string | null = null;
 
-/** Set the active account for view cooldown scoping. Call on login/switch. */
+/** Reset playback view deduplication on account changes. Call on login/switch. */
 export function setViewAccount(address: string | null): void {
   const prev = activeViewAccount;
   activeViewAccount = address ? address.toLowerCase() : null;
   // Reset in-memory state when account changes
   if (prev !== activeViewAccount) {
-    viewCooldowns = {};
-    cooldownsLoaded = false;
     recordedViews.clear();
   }
-}
-
-function viewCooldownKey(): string {
-  return activeViewAccount
-    ? `${VIEW_COOLDOWN_PREFIX}:${activeViewAccount}`
-    : VIEW_COOLDOWN_PREFIX;
 }
 
 // In-memory guard to avoid duplicate submissions per session
@@ -64,10 +48,6 @@ function totalPendingViews(): number {
   return pendingBatchTokenIds.size + pendingAnonBatchTokenIds.size;
 }
 
-// View cooldown cache (loaded from AsyncStorage)
-let viewCooldowns: Record<string, number> = {};
-let cooldownsLoaded = false;
-
 export type TokenId = number | string;
 
 export interface RecordViewOptions {
@@ -89,53 +69,6 @@ export interface BatchViewResponse {
   processed: number;
   newUniqueViews: number;
   rateLimited: number;
-}
-
-async function loadCooldowns(): Promise<void> {
-  if (cooldownsLoaded) return;
-  try {
-    const stored = await AsyncStorage.getItem(viewCooldownKey());
-    if (stored) {
-      viewCooldowns = JSON.parse(stored);
-      // Prune expired entries
-      const now = Date.now();
-      const pruned: Record<string, number> = {};
-      for (const [key, expiry] of Object.entries(viewCooldowns)) {
-        if (expiry > now) pruned[key] = expiry;
-      }
-      viewCooldowns = pruned;
-    }
-  } catch (e) {
-    console.warn("[ViewService] Failed to load cooldowns", e);
-    viewCooldowns = {};
-  }
-  cooldownsLoaded = true;
-}
-
-async function saveCooldowns(): Promise<void> {
-  try {
-    await AsyncStorage.setItem(viewCooldownKey(), JSON.stringify(viewCooldowns));
-  } catch (e) {
-    console.warn("[ViewService] Failed to save cooldowns", e);
-  }
-}
-
-// One write per flush, not one per token. A 20-token batch used to serialise
-// the whole cooldown map twenty times in a row on the JS thread, every five
-// seconds of scrolling.
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
-function scheduleSaveCooldowns(): void {
-  if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    void saveCooldowns();
-  }, 250);
-}
-
-function setCooldown(tokenId: TokenId): void {
-  const key = keyFor(tokenId);
-  viewCooldowns[key] = Date.now() + VIEW_COOLDOWN_MS;
-  scheduleSaveCooldowns();
 }
 
 /**
@@ -162,9 +95,7 @@ function keyFor(tokenId: TokenId): string {
  * Record a video view via GET /record-view/{tokenId} when eligibility is met.
  * - Once per WATCH, not once per post: the in-memory guard closes the current
  *   watch so a progress tick storm submits once, and `resetRecordedView`
- *   re-arms it for a replay or a reopen. The feed cooldown deliberately does
- *   NOT apply here. The API's 30-minute per-viewer-per-post cooldown is the
- *   backstop.
+ *   re-arms it for a replay or a reopen. The server applies its own view policy.
  * - Threshold: 10% of duration OR 3 seconds, whichever is first.
  * - Signed-out viewers count too: their views go to the `anon-views` edge
  *   function, since the Riftn API rejects unauthenticated view calls.
@@ -192,8 +123,6 @@ export async function recordViewIfEligible(opts: RecordViewOptions): Promise<boo
       const result = await recordAnonViews([id]);
       if (!result?.success) return false;
     }
-    // No setCooldown: that store is the FEED's impression dedup, and a video
-    // that counts every watch must not write itself into it.
     recordedViews.add(id);
     return true;
   } catch (e) {
@@ -292,8 +221,6 @@ export function createViewRecorder(base: Pick<RecordViewOptions, "tokenId" | "is
  * Signed-out viewers are queued too, and go to the anonymous view backend.
  */
 export async function queuePostView(tokenId: TokenId, isSignedIn: boolean): Promise<void> {
-  await loadCooldowns();
-
   const id = keyFor(tokenId);
 
   // Skip only if already queued.
@@ -356,7 +283,6 @@ export async function flushBatchViews(): Promise<BatchViewResponse | null> {
       totalProcessed += result.submitted || 0;
       totalNewViews += result.recorded || 0;
       totalRateLimited += (result.submitted || 0) - (result.recorded || 0);
-      chunk.forEach(id => setCooldown(id));
     }
   }
 
@@ -373,9 +299,6 @@ export async function flushBatchViews(): Promise<BatchViewResponse | null> {
         totalProcessed += response.processed || 0;
         totalNewViews += response.newUniqueViews || 0;
         totalRateLimited += response.rateLimited || 0;
-        
-        // Set cooldowns for successfully processed views
-        chunk.forEach(id => setCooldown(id));
       }
     } catch (e) {
       console.error("[ViewService] Batch view error", e);
