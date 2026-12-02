@@ -166,6 +166,26 @@ export const SUPPORTED_LANGUAGES = [
 
 // Lazy-loaders for all non-English locales
 const packOrigin = process.env.EXPO_PUBLIC_LOCALE_PACK_ORIGIN || 'https://riftn.com';
+// Slow routes (China without a VPN) can take well over 8 s for the larger
+// packs; aborting early used to leave the whole app in English.
+const PACK_TIMEOUT_MS = 20_000;
+// Pack failures were swallowed, so nobody could see why a language never
+// arrived. One warn row per language and group per launch.
+const reportedPackFailures = new Set<string>();
+function reportPackFailure(lang: string, group: string, stage: string, error: unknown, startedAt: number) {
+  const id = `${lang}:${group}:${stage}`;
+  if (reportedPackFailures.has(id)) return;
+  reportedPackFailures.add(id);
+  try {
+    // Required lazily: the reporter must not load before i18n at startup.
+    const { reportError } = require('../libs/errorReporter') as typeof import('../libs/errorReporter');
+    const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    reportError('LocalePacks', [`locale pack ${stage} failed: ${message}`], {
+      level: 'warn',
+      metadata: { lang, group, stage, ms: Date.now() - startedAt, origin: packOrigin, version: manifest.version },
+    });
+  } catch { /* Reporting is best effort. */ }
+}
 // Downloaded packs live in their own MMKV file, never AsyncStorage. On Android
 // AsyncStorage is one SQLite file capped at 6 MB; a single language is ~0.9 MB
 // and every translation update used to add a fresh copy without dropping the
@@ -244,16 +264,28 @@ async function loadSourceLanguage(lang: string): Promise<Record<string, unknown>
   const pending = (async () => {
     const cached = parseBundle(await readPackCache(key));
     if (cached) return cached;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    try {
-      const response = await fetch(`https://raw.githubusercontent.com/Riftn/riftn-mobile/${manifest.sourceRef}/i18n/locales/${lang}.json`, { signal: controller.signal });
-      if (!response.ok) throw new Error('Language source unavailable');
-      const data = await response.json();
-      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid language source');
-      await writePackCache(key, JSON.stringify(data));
-      return data;
-    } finally { clearTimeout(timeout); }
+    // raw.githubusercontent.com is blocked in some countries (China), so the
+    // jsDelivr copy of the same commit goes first.
+    const sources = [
+      `https://cdn.jsdelivr.net/gh/Riftn/riftn-mobile@${manifest.sourceRef}/i18n/locales/${lang}.json`,
+      `https://raw.githubusercontent.com/Riftn/riftn-mobile/${manifest.sourceRef}/i18n/locales/${lang}.json`,
+    ];
+    let lastError: unknown;
+    for (const url of sources) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), PACK_TIMEOUT_MS);
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`Language source unavailable (${response.status})`);
+        const data = await response.json();
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid language source');
+        await writePackCache(key, JSON.stringify(data));
+        return data;
+      } catch (error) {
+        lastError = error;
+      } finally { clearTimeout(timeout); }
+    }
+    throw lastError instanceof Error ? lastError : new Error('Language source unavailable');
   })().finally(() => { pendingSourceLanguages.delete(key); });
   pendingSourceLanguages.set(key, pending);
   return pending;
@@ -309,21 +341,24 @@ async function loadPack(lang: string, group: string): Promise<boolean> {
   if (existing) return cached || existing;
   const pending = (async () => {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    const timeout = setTimeout(() => controller.abort(), PACK_TIMEOUT_MS);
+    const startedAt = Date.now();
     try {
       let data: Record<string, unknown>;
       try {
         const response = await fetch(`${packOrigin}/locale-packs/mobile/${manifest.version}/${lang}/${group}.json`, { signal: controller.signal });
-        if (!response.ok) throw new Error('Locale pack unavailable');
+        if (!response.ok) throw new Error(`Locale pack unavailable (${response.status})`);
         data = await response.json();
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid locale pack');
         await writePackCache(key, JSON.stringify(data));
-      } catch {
+      } catch (error) {
+        reportPackFailure(lang, group, 'pack', error, startedAt);
         data = await loadSourceLanguage(lang);
       }
       applyPack(lang, group, key, data, true);
       return true;
-    } catch {
+    } catch (error) {
+      reportPackFailure(lang, group, 'source', error, startedAt);
       retryAfter.set(key, Date.now() + 30_000);
       return offlinePacks.has(key);
     } finally {
