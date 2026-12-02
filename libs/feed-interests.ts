@@ -10,6 +10,7 @@
  * account to the site and back. AsyncStorage keeps a device copy.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { stampMenuArrangement } from "./menuArrangedAt";
 
 export const FEED_INTERESTS_PREF = "feedInterests";
 const STORAGE_KEY = "dehub.feedInterests";
@@ -95,6 +96,9 @@ export async function saveAccountPrefs(wallet: string, patch: Record<string, unk
     import("./supabase-wallet-client"),
   ]);
   const address = wallet.toLowerCase();
+  // A menu drag carries when it happened, so another profile on this phone
+  // can't bring back an older layout (libs/menuArrangedAt).
+  patch = stampMenuArrangement(patch);
   const { data, error } = await withWalletHeader(
     supabase.from("user_display_preferences").select("preferences").eq("wallet_address", address).maybeSingle(),
     address,

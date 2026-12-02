@@ -18,6 +18,7 @@ import { RADIO_FAVORITES_PREF_KEY, getRadioFavorites, sanitiseRadioFavorites, wr
 import { MENU_GROUP_ORDER_PREF_KEY, getMenuGroupOrder, sanitiseMenuGroupOrder, writeMenuGroupOrder } from "../libs/menuGroupOrder";
 import { FEED_VIEW_PREF_KEY, getFeedViewModes, normaliseFeedViewModes, writeFeedViewModes, DEFAULT_FEED_VIEW_MODES } from "../libs/feedViewMode";
 import { NAV_ORDER_PREF_KEYS, getNavOrder, sanitiseNavOrder, writeNavOrder, type NavOrderSurface } from "../libs/navOrder";
+import { MENU_ARRANGED_AT_PREF_KEY, getDeviceMenuArrangedAt, sanitiseArrangedAt, setDeviceMenuArrangedAt } from "../libs/menuArrangedAt";
 
 const SURFACES: NavOrderSurface[] = ["menu", "bar", "home"];
 
@@ -34,12 +35,28 @@ export function useNavOrderServerSync(): void {
           wallet,
         );
         if (cancelled || error) return;
-        const prefs = (data as { preferences?: Record<string, unknown> } | null)?.preferences ?? {};
-        const adopt: Record<string, string[]> = {};
+        const serverPrefs = (data as { preferences?: Record<string, unknown> } | null)?.preferences ?? {};
+        // The menu was arranged on this phone more recently than this account
+        // last saw (e.g. dragged on the other profile): keep this phone's
+        // layout and give it to the account, instead of an older one coming back.
+        const deviceAt = await getDeviceMenuArrangedAt();
+        if (cancelled) return;
+        const serverAt = sanitiseArrangedAt(serverPrefs[MENU_ARRANGED_AT_PREF_KEY]);
+        const deviceWins = deviceAt > serverAt;
+        const prefs: Record<string, unknown> = { ...serverPrefs };
+        if (deviceWins) {
+          for (const surface of SURFACES) delete prefs[NAV_ORDER_PREF_KEYS[surface]];
+          delete prefs[MENU_GROUP_MOVES_PREF_KEY];
+          delete prefs[MENU_GROUP_ORDER_PREF_KEY];
+          delete prefs[MENU_FAVORITES_PREF_KEY];
+        } else if (serverAt) {
+          setDeviceMenuArrangedAt(serverAt);
+        }
+        const adopt: Record<string, unknown> = {};
         for (const surface of SURFACES) {
           const value = prefs[NAV_ORDER_PREF_KEYS[surface]];
           if (Array.isArray(value)) writeNavOrder(surface, sanitiseNavOrder(value));
-          else if (getNavOrder(surface).length) adopt[NAV_ORDER_PREF_KEYS[surface]] = getNavOrder(surface);
+          else if (getNavOrder(surface).length || (deviceWins && Array.isArray(serverPrefs[NAV_ORDER_PREF_KEYS[surface]]))) adopt[NAV_ORDER_PREF_KEYS[surface]] = getNavOrder(surface);
         }
         // The menu layout set on the phone browser or another phone.
         const layout = prefs[MENU_LAYOUT_PREF_KEY];
@@ -47,26 +64,27 @@ export function useNavOrderServerSync(): void {
         // Tiles moved to another menu group, on the phone browser or another phone.
         const moves = prefs[MENU_GROUP_MOVES_PREF_KEY];
         if (moves && typeof moves === "object") writeMenuGroupMoves(sanitiseMenuGroupMoves(moves));
-        else if (Object.keys(getMenuGroupMoves()).length) (adopt as Record<string, unknown>)[MENU_GROUP_MOVES_PREF_KEY] = getMenuGroupMoves();
+        else if (Object.keys(getMenuGroupMoves()).length || (deviceWins && serverPrefs[MENU_GROUP_MOVES_PREF_KEY] !== undefined)) adopt[MENU_GROUP_MOVES_PREF_KEY] = getMenuGroupMoves();
         // The menu's tab order, dragged on the phone browser or another phone.
         const groupOrder = prefs[MENU_GROUP_ORDER_PREF_KEY];
         if (Array.isArray(groupOrder)) writeMenuGroupOrder(sanitiseMenuGroupOrder(groupOrder));
-        else if (getMenuGroupOrder().length) (adopt as Record<string, unknown>)[MENU_GROUP_ORDER_PREF_KEY] = [...getMenuGroupOrder()];
+        else if (getMenuGroupOrder().length || (deviceWins && serverPrefs[MENU_GROUP_ORDER_PREF_KEY] !== undefined)) adopt[MENU_GROUP_ORDER_PREF_KEY] = [...getMenuGroupOrder()];
         // The menu's Favorites tab, set on the phone browser or another phone.
         const favorites = prefs[MENU_FAVORITES_PREF_KEY];
         if (Array.isArray(favorites)) writeMenuFavorites(sanitiseMenuFavorites(favorites));
-        else if (getMenuFavorites().length) (adopt as Record<string, unknown>)[MENU_FAVORITES_PREF_KEY] = [...getMenuFavorites()];
+        else if (getMenuFavorites().length || (deviceWins && serverPrefs[MENU_FAVORITES_PREF_KEY] !== undefined)) adopt[MENU_FAVORITES_PREF_KEY] = [...getMenuFavorites()];
         // Hearted radio stations, saved on riftn.com or another phone.
         const radioFavorites = prefs[RADIO_FAVORITES_PREF_KEY];
         if (Array.isArray(radioFavorites)) writeRadioFavorites(sanitiseRadioFavorites(radioFavorites));
-        else if (getRadioFavorites().length) (adopt as Record<string, unknown>)[RADIO_FAVORITES_PREF_KEY] = [...getRadioFavorites()];
+        else if (getRadioFavorites().length) adopt[RADIO_FAVORITES_PREF_KEY] = [...getRadioFavorites()];
         // Home's view (posts / list / grid), picked on the web or another phone.
         const feedView = prefs[FEED_VIEW_PREF_KEY];
         if (feedView && typeof feedView === "object") writeFeedViewModes(normaliseFeedViewModes(feedView));
         else {
           const mine = getFeedViewModes();
-          if (mine.home !== DEFAULT_FEED_VIEW_MODES.home || mine.videos !== DEFAULT_FEED_VIEW_MODES.videos) (adopt as Record<string, unknown>)[FEED_VIEW_PREF_KEY] = mine;
+          if (mine.home !== DEFAULT_FEED_VIEW_MODES.home || mine.videos !== DEFAULT_FEED_VIEW_MODES.videos) adopt[FEED_VIEW_PREF_KEY] = mine;
         }
+        if (deviceWins) adopt[MENU_ARRANGED_AT_PREF_KEY] = deviceAt;
         if (Object.keys(adopt).length) await saveAccountPrefs(wallet, adopt);
       } catch {
         /* the device copy stands */

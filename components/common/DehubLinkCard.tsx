@@ -33,7 +33,8 @@ import { fetchAppBySlug } from '../../services/miniapps.service';
 import { getCommunityBySlug, previewCommunityInvite } from '../../services/communities.service';
 import { getAccount } from '../../services/user.service';
 import { useStoreById, useStoreListing } from '../../hooks/useStores';
-import { getAvatarUrl } from '../../libs/misc';
+import { getAvatarUrl, getImageUrl } from '../../libs/misc';
+import { getPublicPlaylists } from '../../services/bookmark.service';
 import { formatCompactNumber } from '../../libs/numbers.util';
 import { dehubLinkLabel, type DehubLinkMatch } from '../../libs/dehub-links';
 import { useStages } from '../../context/StageContext';
@@ -662,8 +663,9 @@ const FilmCardEmbed: React.FC<{
   );
 };
 
-const ProfileCardEmbed: React.FC<{ username: string; onOpen: () => void; fallback: React.ReactElement }> = ({
+const ProfileCardEmbed: React.FC<{ username: string; playlistId?: string; onOpen: () => void; fallback: React.ReactElement }> = ({
   username,
+  playlistId,
   onOpen,
   fallback,
 }) => {
@@ -673,8 +675,17 @@ const ProfileCardEmbed: React.FC<{ username: string; onOpen: () => void; fallbac
     queryFn: () => getAccount(username),
     staleTime: 5 * 60_000,
   });
+  const account: any = (data as any)?.result ?? data;
+  const ownerAddress = String(account?.address || account?.walletAddress || '');
+  // A copied playlist link cards as that playlist: its name, cover and size.
+  const { data: playlists, isLoading: playlistsLoading } = useQuery({
+    queryKey: ['dehub-link', 'playlists', ownerAddress.toLowerCase()],
+    queryFn: () => getPublicPlaylists(ownerAddress),
+    enabled: !!playlistId && !!ownerAddress,
+    staleTime: 5 * 60_000,
+  });
 
-  if (isLoading) return <SkeletonCard />;
+  if (isLoading || (!!playlistId && !!ownerAddress && playlistsLoading)) return <SkeletonCard />;
 
   // `/:username` is the web app's catch-all route, so a link to a page that has
   // since been renamed arrives here looking like a person who does not exist.
@@ -690,6 +701,20 @@ const ProfileCardEmbed: React.FC<{ username: string; onOpen: () => void; fallbac
         ? user.followers.length
         : 0;
   const avatar = user.avatarImageUrl || user.avatarUrl || user.avatar_url;
+  const playlist = playlistId ? playlists?.find((p) => p.id === playlistId) : undefined;
+  if (playlist) {
+    return (
+      <RowCard
+        eyebrow={t("spotify.kind.playlist")}
+        title={playlist.name}
+        subtitle={`@${handle}`}
+        meta={t("bookmarks.playlist.itemsCount", { count: formatCompactNumber(playlist.itemCount ?? 0) as any })}
+        imageUri={playlist.coverImageUrl ? getImageUrl(playlist.coverImageUrl, 240) : avatar ? getAvatarUrl(avatar) : null}
+        fallbackIcon="User"
+        onPress={onOpen}
+      />
+    );
+  }
 
   return (
     <RowCard
@@ -1150,7 +1175,7 @@ const DehubLinkCardComponent: React.FC<DehubLinkCardProps> = ({
       card = <SkillCardEmbed slug={link.skillSlug!} onOpen={open} fallback={fallback} />;
       break;
     case 'profile':
-      card = <ProfileCardEmbed username={link.username!} onOpen={open} fallback={fallback} />;
+      card = <ProfileCardEmbed username={link.username!} playlistId={link.playlistId} onOpen={open} fallback={fallback} />;
       break;
     case 'community':
       card = <CommunityCardEmbed slug={link.slug!} onOpen={open} fallback={fallback} />;

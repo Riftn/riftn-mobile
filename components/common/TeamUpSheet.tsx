@@ -131,11 +131,13 @@ export default function TeamUpSheet({
   const myAddress = address?.toLowerCase() ?? '';
   const team = mine.data;
   const [editDescription, setEditDescription] = useSurfaceDraft("components/common/TeamUpSheet.tsx:editDescription", '', team?.id ?? null);
+  const [editName, setEditName] = useState('');
   const isOwner = !!team && team.ownerAddress.toLowerCase() === myAddress;
   const tierLabel = (tier: string | null) => tier ? badgeLabel(tier) : t('teamUp.noBadgeYet');
 
   const startEditing = () => {
     setEditDescription.initialize(team?.description ?? '');
+    setEditName(team?.name ?? '');
     setEditPrivate(team?.isPrivate ?? false);
     setEditing(true);
   };
@@ -210,6 +212,15 @@ export default function TeamUpSheet({
               {editing ? (
                 <View style={styles.editBlock}>
                   <TextInput
+                    value={editName}
+                    onChangeText={setEditName}
+                    maxLength={40}
+                    placeholder={t('teamUp.namePlaceholder')}
+                    placeholderTextColor="#61616B"
+                    style={styles.input}
+                    accessibilityLabel={t('teamUp.namePlaceholder')}
+                  />
+                  <TextInput
                     value={editDescription}
                     onChangeText={setEditDescription}
                     maxLength={DESCRIPTION_MAX}
@@ -222,10 +233,14 @@ export default function TeamUpSheet({
                   <PrivacyToggle value={editPrivate} onValueChange={setEditPrivate} disabled={busy} />
                   <View style={styles.buttonRow}>
                     <Pressable
-                      disabled={busy}
-                      style={[styles.primaryButton, busy && styles.disabled]}
+                      disabled={busy || editName.trim().length < 3}
+                      style={[styles.primaryButton, (busy || editName.trim().length < 3) && styles.disabled]}
                       onPress={() => update.mutate(
-                        { description: editDescription, isPrivate: editPrivate },
+                        {
+                          description: editDescription,
+                          isPrivate: editPrivate,
+                          ...(editName.trim().replace(/\s+/g, ' ') !== team.name ? { name: editName.trim() } : {}),
+                        },
                         {
                           onSuccess: () => { setEditDescription.complete(editDescription, editDescription); setEditing(false); toastSuccess(t('teamUp.updated')); },
                           onError: (error: any) => toastError(errorText(error, t('teamUp.updateFailed'))),
