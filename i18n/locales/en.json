@@ -3062,6 +3062,7 @@
     "postRemoved": "Your post was removed",
     "newNotification": "New notification",
     "oneOther": "1 other",
+    "nameAndOthers": "{{name}} and {{others}}",
     "nOthers": "{{count}} others",
     "reactions": "Reactions",
     "payments": "Payments",

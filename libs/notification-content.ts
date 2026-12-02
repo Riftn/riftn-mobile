@@ -114,7 +114,10 @@ export function localizedNotificationContent(
   const count = item.aggregatedCount ?? 1;
   const multipleActors = count > 1 && (item.type === 'following' || new Set(item.latestActorNames).size > 1);
   const actor = multipleActors
-    ? `${name}, ${t('notifications.nOthers', { count: count - 1 })}`
+    ? t('notifications.nameAndOthers', {
+      name,
+      others: count - 1 === 1 ? t('notifications.oneOther') : t('notifications.nOthers', { count: count - 1 }),
+    })
     : name;
   if (count > 1 && !multipleActors && item.type === 'like') {
     return t('notifications.likedPosts', { name, count });

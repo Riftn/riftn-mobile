@@ -155,11 +155,7 @@ export default function SuperPowersScreen() {
             <KitButton
               label={teamUp.label}
               onPress={() => setTeamUpOpen(true)}
-              disabled={!DIGITAL_PURCHASES_ENABLED}
             />
-            {!DIGITAL_PURCHASES_ENABLED ? (
-              <Text style={styles.muted}>{t("storefront.unavailable")}</Text>
-            ) : null}
           </PageSection>
         ) : null}
 
@@ -201,7 +197,8 @@ export default function SuperPowersScreen() {
           const isTeamUp = power.key === "team_up";
           const usable = unlocked && power.available;
           const canViewHistory = !isTeamUp && (!!status?.tier || bookedPowers.has(power.key));
-          const showAction = DIGITAL_PURCHASES_ENABLED && (isTeamUp || usable);
+          // Team up is free, so it stays usable where paid powers are hidden.
+          const showAction = isTeamUp || (DIGITAL_PURCHASES_ENABLED && usable);
           const unlockBadge = badgeImage(power.tier);
           const unlockTier = power.tier ? badgeLabel(power.tier) : "";
           const allowance =
@@ -217,7 +214,7 @@ export default function SuperPowersScreen() {
                   <View style={styles.detailTag}>
                     {isTeamUp ? (
                       <Text style={styles.detailTagText}>
-                        {t(DIGITAL_PURCHASES_ENABLED ? "superpowers.openToEveryone" : "storefront.unavailable")}
+                        {t("superpowers.openToEveryone")}
                       </Text>
                     ) : !power.available ? (
                       <Text style={styles.detailTagText}>{t("screens.comingSoon")}</Text>
@@ -235,7 +232,7 @@ export default function SuperPowersScreen() {
               {!isTeamUp && usable && allowance !== undefined ? (
                 <Text style={styles.detailUses}>{t("superpowers.usesLeft", { count: allowance })}</Text>
               ) : null}
-              {!DIGITAL_PURCHASES_ENABLED && (isTeamUp || usable) ? (
+              {!DIGITAL_PURCHASES_ENABLED && !isTeamUp && usable ? (
                 <Text style={styles.detailUses}>{t("storefront.unavailable")}</Text>
               ) : null}
               {canViewHistory || showAction ? (

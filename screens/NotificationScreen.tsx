@@ -1109,7 +1109,8 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           {/* Aggregation indicator */}
           {item.aggregatedCount && item.aggregatedCount > 1 && item.latestActorNames && (item.type as string) !== 'community_chat' && (
             <Text className="text-theme-neutrals-500" style={{ fontSize: 13, marginTop: 2 }}>
-              {item.latestActorNames.slice(0, 3).join(', ')}
+              {/* Handles, so the names read as people (Requests debc4c69). */}
+              {item.latestActorNames.slice(0, 3).map((n) => (n.startsWith('@') || n.includes(' ') ? n : `@${n}`)).join(', ')}
               {item.aggregatedCount > 3 &&
                 ` ${t('notifications.andNOthers', { count: item.aggregatedCount - 3 })}`}
             </Text>
