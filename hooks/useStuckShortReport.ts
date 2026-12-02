@@ -65,6 +65,9 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
     let reportedAt = 0;
     let quietMs = 0;
     let lastTick = startedAt;
+    let started = false;
+    let frozeAt = 0;
+    let frozeReports = 0;
     const report = (message: string, extra: Record<string, unknown>) => {
       if (reportsLeft <= 0) return;
       reportsLeft--;
@@ -100,8 +103,26 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
       const moved = Number.isFinite(clock) && Number.isFinite(lastClock) && Math.abs(clock - lastClock) > 0.05;
       lastClock = clock;
       if (moved) {
-        if (reportedAt) report('short stuck then started', { stuckMs: now - startedAt });
-        clearInterval(timer);
+        if (!started) {
+          started = true;
+          if (reportedAt) report('short stuck then started', { stuckMs: now - startedAt });
+        } else if (frozeAt) {
+          report('short froze mid-play then resumed', { frozeMs: now - frozeAt, inShortMs: now - startedAt });
+          frozeAt = 0;
+          frozeReports++;
+        }
+        quietMs = 0;
+        return;
+      }
+      if (started) {
+        // Started and then stopped moving: the freeze people describe as
+        // "the sound stops a few shorts later". Logged at most twice a short.
+        if (AppState.currentState !== 'active' || !latest.current.wanted()) { quietMs = 0; return; }
+        quietMs += step;
+        if (!frozeAt && frozeReports < 2 && quietMs >= STUCK_MS) {
+          frozeAt = now - quietMs;
+          report('short froze mid-play', { inShortMs: now - startedAt });
+        }
         return;
       }
       // Paused by the viewer, set aside, or not asked to play: not stuck.
