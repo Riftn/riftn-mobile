@@ -29,6 +29,7 @@ import {
   createTeamUp,
   joinTeamUp,
   leaveTeamUp,
+  deleteTeamUp,
   removeTeamUpMember,
   updateTeamUp,
   cancelTeamUpRequest,
@@ -217,6 +218,10 @@ export function useDenyTeamUpRequest() {
 
 export function useLeaveTeamUp() {
   return useTeamUpMutation(() => leaveTeamUp());
+}
+
+export function useDeleteTeamUp() {
+  return useTeamUpMutation((teamId: string) => deleteTeamUp(teamId));
 }
 
 export function useRemoveTeamUpMember() {

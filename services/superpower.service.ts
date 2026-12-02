@@ -258,6 +258,10 @@ export async function leaveTeamUp(): Promise<void> {
   await apiClient.fetch('/superpowers/team-up', { method: 'DELETE', isAuthRequired: true });
 }
 
+export async function deleteTeamUp(teamId: string): Promise<void> {
+  await apiClient.fetch(`/superpowers/team-up/${encodeURIComponent(teamId)}`, { method: 'DELETE', isAuthRequired: true });
+}
+
 export async function removeTeamUpMember(teamId: string, address: string): Promise<TeamUpTeam> {
   const response = await apiClient.fetch<{ result: TeamUpTeam }>(
     `/superpowers/team-up/${encodeURIComponent(teamId)}/members/${encodeURIComponent(address)}`,

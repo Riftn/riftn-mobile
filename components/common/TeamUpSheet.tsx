@@ -19,6 +19,7 @@ import {
   useDenyTeamUpRequest,
   useJoinTeamUp,
   useLeaveTeamUp,
+  useDeleteTeamUp,
   useRemoveTeamUpMember,
   useTeamUp,
   useTeamUpTeams,
@@ -123,9 +124,10 @@ export default function TeamUpSheet({
   const approve = useApproveTeamUpRequest();
   const deny = useDenyTeamUpRequest();
   const leave = useLeaveTeamUp();
+  const disband = useDeleteTeamUp();
   const remove = useRemoveTeamUpMember();
   const busy = create.isPending || update.isPending || join.isPending || cancelRequest.isPending
-    || approve.isPending || deny.isPending || leave.isPending || remove.isPending;
+    || approve.isPending || deny.isPending || leave.isPending || remove.isPending || disband.isPending;
   const myAddress = address?.toLowerCase() ?? '';
   const team = mine.data;
   const [editDescription, setEditDescription] = useSurfaceDraft("components/common/TeamUpSheet.tsx:editDescription", '', team?.id ?? null);
@@ -371,6 +373,30 @@ export default function TeamUpSheet({
             >
               <Text style={styles.secondaryButtonText}>{t('teamUp.leave')}</Text>
             </Pressable>
+            {isOwner ? (
+              <Pressable
+                disabled={busy}
+                testID="team-up-delete"
+                style={[styles.secondaryButton, styles.deleteButton]}
+                onPress={() => Alert.alert(
+                  t('teamUp.deleteTitle'),
+                  t('teamUp.deleteBody', { name: team.name }),
+                  [
+                    { text: t('common.cancel'), style: 'cancel' },
+                    {
+                      text: t('teamUp.deleteAction'),
+                      style: 'destructive',
+                      onPress: () => disband.mutate(team.id, {
+                        onSuccess: () => toastSuccess(t('teamUp.deleted')),
+                        onError: (error: any) => toastError(errorText(error, t('teamUp.deleteFailed'))),
+                      }),
+                    },
+                  ],
+                )}
+              >
+                <Text style={[styles.secondaryButtonText, styles.deleteButtonText]}>{t('teamUp.deleteTeam')}</Text>
+              </Pressable>
+            ) : null}
           </ScrollView>
         ) : (
           <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -589,6 +615,8 @@ const styles = StyleSheet.create({
   primaryButton: { minHeight: 40, alignSelf: 'flex-start', justifyContent: 'center', borderRadius: 11, backgroundColor: '#F4F4F5', paddingHorizontal: 16 },
   smallButton: { minHeight: 34, borderRadius: 9, paddingHorizontal: 13 },
   primaryButtonText: { color: '#18181B', fontSize: 13, fontWeight: '700' },
+  deleteButton: { borderColor: 'hsla(0, 84%, 60%, 0.45)' },
+  deleteButtonText: { color: 'hsla(0, 91%, 71%, 1)' },
   secondaryButton: { minHeight: 40, alignSelf: 'flex-start', justifyContent: 'center', borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 16, marginTop: 4 },
   secondaryButtonText: { color: '#F4F4F5', fontSize: 13 },
   ghostButton: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 10 },
