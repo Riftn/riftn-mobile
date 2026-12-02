@@ -3959,7 +3959,8 @@
     "messagesShowCount": "Szám megjelenítése az Üzeneteken",
     "messagesShowCountDesc": "Lásd, hány üzenet olvasatlan, ne csak a fényjelzést",
     "pushNotRegisteredDescIos": "Az értesítések nem érnek el, amíg az alkalmazás zárva van: ez az iPhone sosem regisztrált push értesítésekre. Ellenőrizd, hogy a Beállításokban engedélyezve vannak-e az értesítések a Riftn számára, majd nyisd meg újra az alkalmazást.",
-    "tipsOffNote": "Amíg ez be van kapcsolva, a neked szóló borravalók és küldések ki vannak kapcsolva. Kapcsold ki, hogy újra kaphass borravalót."
+    "tipsOffNote": "Amíg ez be van kapcsolva, a neked szóló borravalók és küldések ki vannak kapcsolva. Kapcsold ki, hogy újra kaphass borravalót.",
+    "themeBuilding": "Jövőben hamarosan"
   },
   "common": {
     "refresh": "Frissítés",

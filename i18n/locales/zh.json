@@ -3850,7 +3850,8 @@
     "chatDeleteMe": "为我删除",
     "chatDeleteMeDesc": "从你的聊天中消失，其他人仍可看到",
     "chatDeleteEveryone": "为所有人删除",
-    "chatDeleteEveryoneDesc": "在可行时。群组中他人的消息仍仅为你删除"
+    "chatDeleteEveryoneDesc": "在可行时。群组中他人的消息仍仅为你删除",
+    "themeBuilding": "即将推出"
   },
   "common": {
     "refresh": "刷新",

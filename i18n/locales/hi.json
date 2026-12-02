@@ -3979,7 +3979,8 @@
     "chatDeleteMe": "मेरे लिए डिलीट करें",
     "chatDeleteMeDesc": "आपकी चैट से हट जाएगा, बाकी लोग अब भी देख सकेंगे",
     "chatDeleteEveryone": "सभी के लिए डिलीट करें",
-    "chatDeleteEveryoneDesc": "जब संभव हो। ग्रुप में किसी और का मैसेज फिर भी सिर्फ़ आपके लिए हटेगा"
+    "chatDeleteEveryoneDesc": "जब संभव हो। ग्रुप में किसी और का मैसेज फिर भी सिर्फ़ आपके लिए हटेगा",
+    "themeBuilding": "जल्द आ रहा है"
   },
   "common": {
     "refresh": "रिफ्रेश करें",

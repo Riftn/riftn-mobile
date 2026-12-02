@@ -1,5 +1,21 @@
 {
-  "dmVideo": {"text": "Testo", "textPlaceholder": "Scrivi qui", "split": "Dividi", "pieceDelete": "Elimina", "pieceRestore": "Rimetti", "splitReset": "Unisci tutto", "splitHint": "Dividi sulla linea gialla, poi tocca un pezzo per eliminarlo", "textBox": "Sfondo", "textRemove": "Rimuovi testo", "textClean": "Semplice", "textBold": "Grassetto", "textSerif": "Serif", "textMono": "Mono", "textSize": "Dimensione testo", "textHint": "Aggiungi parole che restano su tutto il video. Trascina per spostare, pizzica per la dimensione.", "textAdd": "Aggiungi testo", 
+  "dmVideo": {
+    "text": "Testo",
+    "textPlaceholder": "Scrivi qui",
+    "split": "Dividi",
+    "pieceDelete": "Elimina",
+    "pieceRestore": "Rimetti",
+    "splitReset": "Unisci tutto",
+    "splitHint": "Dividi sulla linea gialla, poi tocca un pezzo per eliminarlo",
+    "textBox": "Sfondo",
+    "textRemove": "Rimuovi testo",
+    "textClean": "Semplice",
+    "textBold": "Grassetto",
+    "textSerif": "Serif",
+    "textMono": "Mono",
+    "textSize": "Dimensione testo",
+    "textHint": "Aggiungi parole che restano su tutto il video. Trascina per spostare, pizzica per la dimensione.",
+    "textAdd": "Aggiungi testo",
     "cover": "Copertina",
     "trim": "Ritaglia",
     "mirror": "Specchia",
@@ -3979,7 +3995,8 @@
     "messagesShowCount": "Mostra il numero su Messaggi",
     "messagesShowCountDesc": "Vedi quanti messaggi non hai letto invece del solo bagliore",
     "pushNotRegisteredDescIos": "Le notifiche non possono raggiungerti quando l'app è chiusa: questo iPhone non si è mai registrato per le notifiche push. Verifica che le notifiche per Riftn siano consentite in Impostazioni, poi riapri l'app.",
-    "tipsOffNote": "Mance e invii a te sono disattivati mentre questa opzione è attiva. Disattivala per ricevere di nuovo mance."
+    "tipsOffNote": "Mance e invii a te sono disattivati mentre questa opzione è attiva. Disattivala per ricevere di nuovo mance.",
+    "themeBuilding": "In arrivo"
   },
   "common": {
     "refresh": "Aggiorna",

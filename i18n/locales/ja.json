@@ -3850,7 +3850,8 @@
     "chatDeleteMe": "自分だけ削除",
     "chatDeleteMeDesc": "自分のチャットからは消えますが、他の人には表示されたままです",
     "chatDeleteEveryone": "全員から削除",
-    "chatDeleteEveryoneDesc": "可能な場合のみ。グループ内の他の人のメッセージは自分のチャットからのみ削除されます"
+    "chatDeleteEveryoneDesc": "可能な場合のみ。グループ内の他の人のメッセージは自分のチャットからのみ削除されます",
+    "themeBuilding": "近日公開"
   },
   "common": {
     "remove": "削除",

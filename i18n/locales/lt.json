@@ -3959,7 +3959,8 @@
     "messagesShowCount": "Rodyti skaičių ant Žinučių",
     "messagesShowCountDesc": "Matykite, kiek žinučių neperskaityta, o ne tik švytėjimą",
     "pushNotRegisteredDescIos": "Pranešimai negali jūsų pasiekti, kai programėlė uždaryta: šis iPhone niekada neužsiregistravo tiesioginiams pranešimams. Patikrinkite, ar nustatymuose „Riftn“ leidžiami pranešimai, tada vėl atidarykite programėlę.",
-    "tipsOffNote": "Kol tai įjungta, arbatpinigiai ir pervedimai jums išjungti. Išjunkite, kad vėl gautumėte arbatpinigių."
+    "tipsOffNote": "Kol tai įjungta, arbatpinigiai ir pervedimai jums išjungti. Išjunkite, kad vėl gautumėte arbatpinigių.",
+    "themeBuilding": "Jau netrukus"
   },
   "common": {
     "refresh": "Atnaujinti",

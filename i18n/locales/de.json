@@ -1,5 +1,21 @@
 {
-  "dmVideo": {"text": "Text", "textPlaceholder": "Hier tippen", "split": "Teilen", "pieceDelete": "Löschen", "pieceRestore": "Zurückholen", "splitReset": "Alles verbinden", "splitHint": "An der gelben Linie teilen, dann ein Stück antippen, um es zu löschen", "textBox": "Hintergrund", "textRemove": "Text entfernen", "textClean": "Schlicht", "textBold": "Fett", "textSerif": "Serif", "textMono": "Mono", "textSize": "Textgröße", "textHint": "Füge Wörter hinzu, die das ganze Video bleiben. Ziehen zum Verschieben, Zusammenziehen für die Größe.", "textAdd": "Text hinzufügen", 
+  "dmVideo": {
+    "text": "Text",
+    "textPlaceholder": "Hier tippen",
+    "split": "Teilen",
+    "pieceDelete": "Löschen",
+    "pieceRestore": "Zurückholen",
+    "splitReset": "Alles verbinden",
+    "splitHint": "An der gelben Linie teilen, dann ein Stück antippen, um es zu löschen",
+    "textBox": "Hintergrund",
+    "textRemove": "Text entfernen",
+    "textClean": "Schlicht",
+    "textBold": "Fett",
+    "textSerif": "Serif",
+    "textMono": "Mono",
+    "textSize": "Textgröße",
+    "textHint": "Füge Wörter hinzu, die das ganze Video bleiben. Ziehen zum Verschieben, Zusammenziehen für die Größe.",
+    "textAdd": "Text hinzufügen",
     "cover": "Titelbild",
     "trim": "Zuschneiden",
     "mirror": "Spiegeln",
@@ -3895,7 +3911,8 @@
     "messagesShowCount": "Anzahl bei Nachrichten anzeigen",
     "messagesShowCountDesc": "Sieh, wie viele Nachrichten ungelesen sind, statt nur das Leuchten",
     "pushNotRegisteredDescIos": "Benachrichtigungen erreichen dich nicht, solange die App geschlossen ist: Dieses iPhone hat sich nie für Push registriert. Prüfe in den Einstellungen, ob Benachrichtigungen für Riftn erlaubt sind, und öffne die App dann erneut.",
-    "tipsOffNote": "Trinkgelder und Zahlungen an Sie sind deaktiviert, solange dies aktiv ist. Schalten Sie es aus, um wieder Trinkgeld zu erhalten."
+    "tipsOffNote": "Trinkgelder und Zahlungen an Sie sind deaktiviert, solange dies aktiv ist. Schalten Sie es aus, um wieder Trinkgeld zu erhalten.",
+    "themeBuilding": "Bald verfügbar"
   },
   "common": {
     "refresh": "Aktualisieren",

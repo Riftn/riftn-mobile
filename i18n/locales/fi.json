@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Näytä määrä Viesteissä",
     "messagesShowCountDesc": "Näe lukemattomien viestien määrä pelkän hehkun sijaan",
     "pushNotRegisteredDescIos": "Ilmoitukset eivät tavoita sinua, kun sovellus on suljettu: tämä iPhone ei ole koskaan rekisteröitynyt push-ilmoituksiin. Tarkista Asetuksista, että Riftnin ilmoitukset on sallittu, ja avaa sovellus uudelleen.",
-    "tipsOffNote": "Tipit ja lähetykset sinulle ovat pois päältä, kun tämä on käytössä. Poista se käytöstä, jotta voit taas saada tippejä."
+    "tipsOffNote": "Tipit ja lähetykset sinulle ovat pois päältä, kun tämä on käytössä. Poista se käytöstä, jotta voit taas saada tippejä.",
+    "themeBuilding": "Tulossa pian"
   },
   "common": {
     "refresh": "Päivitä",

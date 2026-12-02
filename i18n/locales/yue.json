@@ -3953,7 +3953,8 @@
     "messagesShowCount": "喺訊息顯示數字",
     "messagesShowCountDesc": "睇到有幾多條未讀訊息，而唔係淨係見到發光",
     "pushNotRegisteredDescIos": "App 關閉時通知收唔到：呢部 iPhone 從來冇登記推送。喺設定檢查 Riftn 係咪已允許通知，再重新打開 App。",
-    "tipsOffNote": "開咗呢個嗰陣，打賞同轉帳俾你都會關閉。關咗佢就可以再收打賞。"
+    "tipsOffNote": "開咗呢個嗰陣，打賞同轉帳俾你都會關閉。關咗佢就可以再收打賞。",
+    "themeBuilding": "即將推出"
   },
   "common": {
     "refresh": "刷新",

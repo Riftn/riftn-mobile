@@ -3930,7 +3930,8 @@
     "messagesShowCount": "Habarlarda sany görkez",
     "messagesShowCountDesc": "Diňe ýagtylyk däl-de, näçe habaryň okalmandygyny görüň",
     "pushNotRegisteredDescIos": "Programma ýapyk wagty bildirişler size ýetip bilmeýär: bu iPhone push üçin hiç haçan hasaba alynmady. Sazlamalarda Riftn üçin bildirişleriň rugsat berlendigini barlaň, soňra programmany gaýtadan açyň.",
-    "tipsOffNote": "Bu açyk wagty size sylaglar we iberişler öçük. Gaýtadan sylag almak üçin muny öçüriň."
+    "tipsOffNote": "Bu açyk wagty size sylaglar we iberişler öçük. Gaýtadan sylag almak üçin muny öçüriň.",
+    "themeBuilding": "Ýakyn wagtda"
   },
   "common": {
     "refresh": "Täzelemek",

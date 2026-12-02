@@ -3953,7 +3953,8 @@
     "messagesShowCount": "Tunjukkan nombor pada Mesej",
     "messagesShowCountDesc": "Lihat berapa banyak mesej belum dibaca dan bukan sekadar cahaya",
     "pushNotRegisteredDescIos": "Pemberitahuan tidak dapat sampai kepada anda semasa aplikasi ditutup: iPhone ini tidak pernah mendaftar untuk push. Pastikan pemberitahuan dibenarkan untuk Riftn dalam Tetapan, kemudian buka aplikasi sekali lagi.",
-    "tipsOffNote": "Tip dan kiriman kepada anda dimatikan semasa ini dihidupkan. Matikannya untuk menerima tip semula."
+    "tipsOffNote": "Tip dan kiriman kepada anda dimatikan semasa ini dihidupkan. Matikannya untuk menerima tip semula.",
+    "themeBuilding": "Akan datang"
   },
   "common": {
     "mute": "Bisukan",

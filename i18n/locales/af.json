@@ -3934,7 +3934,8 @@
     "messagesShowCount": "Wys die getal op Boodskappe",
     "messagesShowCountDesc": "Sien hoeveel boodskappe ongelees is in plaas van net die gloed",
     "pushNotRegisteredDescIos": "Kennisgewings kan jou nie bereik terwyl die toep toe is nie: hierdie iPhone het nooit vir stootkennisgewings geregistreer nie. Maak seker kennisgewings word vir Riftn in Instellings toegelaat en maak dan die toep weer oop.",
-    "tipsOffNote": "Fooitjies en stuurtjies aan jou is af terwyl dit aan is. Skakel dit af om weer fooitjies te kry."
+    "tipsOffNote": "Fooitjies en stuurtjies aan jou is af terwyl dit aan is. Skakel dit af om weer fooitjies te kry.",
+    "themeBuilding": "Kom binnekort."
   },
   "common": {
     "refresh": "Verfris",

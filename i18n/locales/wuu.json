@@ -3933,7 +3933,8 @@
     "messagesShowCount": "勒消息上显示数字",
     "messagesShowCountDesc": "显示未读消息个数量，勿只是亮光",
     "pushNotRegisteredDescIos": "应用关脱个辰光通知收勿到：迭部 iPhone 从来没注册推送。到设置里检查 Riftn 个通知有没有允许，再重新打开应用。",
-    "tipsOffNote": "开启期间，打赏和转账给侬的功能会关闭。关掉它才能重新收到打赏。"
+    "tipsOffNote": "开启期间，打赏和转账给侬的功能会关闭。关掉它才能重新收到打赏。",
+    "themeBuilding": "马上就要来哉"
   },
   "common": {
     "apply": "套用",

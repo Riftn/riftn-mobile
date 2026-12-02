@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Rādīt skaitu pie Ziņām",
     "messagesShowCountDesc": "Redzēt, cik ziņu ir nelasītas, nevis tikai spīdumu",
     "pushNotRegisteredDescIos": "Paziņojumi nevar jūs sasniegt, kamēr lietotne ir aizvērta: šis iPhone nekad nav reģistrējies push paziņojumiem. Pārbaudiet, vai Iestatījumos Riftn ir atļauti paziņojumi, pēc tam atveriet lietotni vēlreiz.",
-    "tipsOffNote": "Kamēr tas ir ieslēgts, dzeramnauda un sūtījumi jums ir izslēgti. Izslēdziet to, lai atkal saņemtu dzeramnaudu."
+    "tipsOffNote": "Kamēr tas ir ieslēgts, dzeramnauda un sūtījumi jums ir izslēgti. Izslēdziet to, lai atkal saņemtu dzeramnaudu.",
+    "themeBuilding": "Drīzumā būs pieejams"
   },
   "common": {
     "refresh": "Atsvaidzināt",

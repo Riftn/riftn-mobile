@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Asehoy ny isa eo amin'ny Hafatra",
     "messagesShowCountDesc": "Jereo hoe firy ny hafatra tsy voavaky fa tsy ny famirapiratana fotsiny",
     "pushNotRegisteredDescIos": "Tsy tonga aminao ny fampandrenesana raha mihidy ny app: tsy nisoratra ho an'ny push mihitsy ity iPhone ity. Hamarino fa navela ho an'ny Riftn ny fampandrenesana ao amin'ny Settings, avy eo sokafy indray ny app.",
-    "tipsOffNote": "Maty ny tip sy ny fandefasana ho anao raha mandeha ity. Vonoy mba hahazoana tip indray."
+    "tipsOffNote": "Maty ny tip sy ny fandefasana ho anao raha mandeha ity. Vonoy mba hahazoana tip indray.",
+    "themeBuilding": "Misy manokana"
   },
   "common": {
     "refresh": "_Avereno zahana",

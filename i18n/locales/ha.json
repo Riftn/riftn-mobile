@@ -3929,7 +3929,8 @@
     "messagesShowCount": "Nuna adadin a kan Saƙonni",
     "messagesShowCountDesc": "Duba adadin saƙonnin da ba a karanta ba maimakon haske kawai",
     "pushNotRegisteredDescIos": "Sanarwa ba za ta iya kai maka ba yayin da manhajar ke rufe: wannan iPhone bai taɓa yin rajista don push ba. Duba cewa an bada izinin sanarwa don Riftn a Saituna, sannan sake buɗe manhajar.",
-    "tipsOffNote": "Tip da aika maka a kashe suke yayin da wannan ke kunne. Kashe shi don a sake ba ka tip."
+    "tipsOffNote": "Tip da aika maka a kashe suke yayin da wannan ke kunne. Kashe shi don a sake ba ka tip.",
+    "themeBuilding": "Yana zuwa nan ba da jimawa ba."
   },
   "common": {
     "refresh": "Sake sabuntawa",

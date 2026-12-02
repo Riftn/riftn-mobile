@@ -129,6 +129,7 @@ export const ThemeSample: React.FC<{
   width?: number;
   height?: number;
 }> = ({ value, label, active, ring, onPress, width = CARD_W, height = CARD_H }) => {
+  const { t } = useTranslation();
   const s = SWATCHES[value];
   const [previewUri, setPreviewUri] = useState<string>();
   useEffect(() => {
@@ -225,7 +226,7 @@ export const ThemeSample: React.FC<{
           </View>
         </View>
         {value === 'colourful' && (
-          <Text style={{ position: 'absolute', top: 4, right: 4, color: '#fff', backgroundColor: '#18181b', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, fontSize: 10, fontWeight: '600' }}>Building</Text>
+          <Text style={{ position: 'absolute', top: 4, right: 4, color: '#fff', backgroundColor: '#18181b', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, fontSize: 10, fontWeight: '600' }}>{t('settings.themeBuilding')}</Text>
         )}
       </View>
       </KeepDarkScope>
