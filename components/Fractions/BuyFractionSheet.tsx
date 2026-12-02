@@ -8,7 +8,9 @@
  * before they pay, not after.
  */
 import React, { useEffect, useState } from "react";
-import { Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { cdnImage } from "../../libs/cdnImage";
 import { useTranslation } from "react-i18next";
 import { DhbCoin } from "../common/DhbCoin";
 import SellerTrustBadge from "./SellerTrustBadge";
@@ -28,9 +30,11 @@ interface Props {
   onClose: () => void;
   onSignIn: () => void;
   onMakeOffer: (listing: FractionListing) => void;
+  /** Opens the post being sold, so buyers can watch, look or listen first. */
+  onOpenPost?: (listing: FractionListing) => void;
 }
 
-const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeOffer }) => {
+const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeOffer, onOpenPost }) => {
   const { t } = useTranslation();
   const wallet = useFractionWallet();
   const [quantity, setQuantity] = useState(1);
@@ -117,6 +121,28 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
       busy={busy}
       title={listing.post_title || t("fractions.postNumber", { id: listing.token_id })}
     >
+      {onOpenPost && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => onOpenPost(listing)}
+          style={({ pressed }) => [styles.postRow, pressed && { opacity: 0.8 }]}
+        >
+          <View style={styles.postInner}>
+            {listing.post_image_url ? (
+              <Image source={{ uri: cdnImage(listing.post_image_url, { width: 56 }) }} style={styles.postThumb} contentFit="cover" />
+            ) : (
+              <View style={styles.postThumb} />
+            )}
+            <Text style={styles.postTitle} numberOfLines={1}>
+              {listing.post_title || t("fractions.postNumber", { id: listing.token_id })}
+            </Text>
+            <View style={styles.viewPill}>
+              <Text style={styles.viewPillText}>{t("converter.viewPost")}</Text>
+            </View>
+          </View>
+        </Pressable>
+      )}
+
       <QuantityPicker
         label={t("fractions.howMany")}
         hint={t("fractions.availableCount", { count: available })}
@@ -188,5 +214,23 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
     </FractionSheet>
   );
 };
+
+const styles = StyleSheet.create({
+  postRow: { borderRadius: 16 },
+  postInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 8,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)",
+    backgroundColor: "rgba(255,255,255,0.05)",
+  },
+  postThumb: { width: 56, height: 56, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.10)" },
+  postTitle: { flex: 1, minWidth: 0, color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  viewPill: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
+  viewPillText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+});
 
 export default BuyFractionSheet;
