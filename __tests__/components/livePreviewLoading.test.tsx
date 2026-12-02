@@ -15,7 +15,7 @@ jest.mock('react-native', () => ({
 let mockStatus = 'loading';
 const mockPlayingListeners = new Set<() => void>();
 const mockPlayer = {
-  play: jest.fn(), pause: jest.fn(), release: jest.fn(), status: 'loading',
+  currentTime: 0, play: jest.fn(), pause: jest.fn(), release: jest.fn(), status: 'loading',
   addListener: jest.fn((_event: string, listener: () => void) => {
     mockPlayingListeners.add(listener);
     return { remove: () => mockPlayingListeners.delete(listener) };
@@ -29,7 +29,7 @@ jest.mock('expo-video', () => ({
 }));
 jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react').createContext(undefined) }));
 jest.mock('../../components/DeHubLoader', () => ({
-  DeHubLoader: () => require('react').createElement(require('react-native').View, { testID: 'live-loader' }),
+  ButtonLoader: () => require('react').createElement(require('react-native').View, { testID: 'live-loader' }),
 }));
 jest.mock('../../components/common/SmartImage', () => () => null);
 jest.mock('../../components/ui/Icon', () => () => null);
@@ -49,12 +49,17 @@ describe('live preview loading feedback', () => {
     const view = render(<LiveFeedPreview url="https://example.com/live.m3u8" active />);
     expect(view.queryByTestId('live-video')).toBeNull();
     act(() => jest.advanceTimersByTime(400));
+    expect(view.queryByTestId('live-loader')).toBeNull();
+    act(() => jest.advanceTimersByTime(650));
     expect(view.getByTestId('live-loader')).toBeTruthy();
     mockStatus = 'readyToPlay';
     fireEvent(view.getByTestId('live-video'), 'firstFrameRender');
     expect(view.queryByTestId('live-loader')).toBeNull();
     mockStatus = 'loading';
     view.rerender(<LiveFeedPreview url="https://example.com/live.m3u8" active label="Live" />);
+    act(() => { mockPlayer.currentTime += 1; jest.advanceTimersByTime(650); });
+    expect(view.queryByTestId('live-loader')).toBeNull();
+    act(() => jest.advanceTimersByTime(650));
     expect(view.getByTestId('live-loader')).toBeTruthy();
     mockStatus = 'error';
     view.rerender(<LiveFeedPreview url="https://example.com/live.m3u8" active label="Unavailable" />);
@@ -89,6 +94,7 @@ describe('live preview loading feedback', () => {
   it('replaces an unbounded loading animation with a waiting message', () => {
     const view = render(<LiveFeedPreview url="https://example.com/live.m3u8" active />);
     act(() => jest.advanceTimersByTime(400));
+    act(() => jest.advanceTimersByTime(650));
     act(() => jest.advanceTimersByTime(12_000));
     expect(view.queryByTestId('live-loader')).toBeNull();
     expect(view.getByText('live.reconnecting')).toBeTruthy();

@@ -2405,15 +2405,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return null;
   }, [streamEntity, isPausedEffective, isLiveEffective, isEndedEffective, isPlayingReplay, isScheduledEffective, isOfflineEffective, offlineConfirmed]);
 
-  // The poster branch below draws its own loader; the status card's would sit
-  // on top of it as a second one.
-  const posterShowsLoader =
-    overlayStatus === "loading" &&
-    !whepLive.stream &&
-    !whepLive.suspended &&
-    !(whepLive.pending && !isPausedEffective) &&
-    !((isLiveEffective || isEndedEffective) && effectiveVideoUrl);
-
   return (
     <View className="flex-1 dark-surface bg-black"
       onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
@@ -2772,7 +2763,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
         {/* Status overlays: paused/ended/scheduled/offline/loading */}
         <LiveViewerStatusOverlay
-          status={posterShowsLoader ? null : overlayStatus}
+          status={overlayStatus === "loading" ? null : overlayStatus}
           graceCountdown={graceCountdown}
           scheduledForDate={scheduledForDate}
           endedAtDate={endedAtDate}

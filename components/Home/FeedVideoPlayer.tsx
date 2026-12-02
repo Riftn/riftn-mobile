@@ -62,6 +62,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { patchPostStage } from "../../libs/postStage";
 import { useFeedBleed } from "./feedBleed";
 import type { CaptionControls } from "../VideoPlayerCore/CaptionOverlay";
+import { usePlaybackWait } from "../../hooks/usePlaybackWait";
 import Spinner from "../common/Spinner";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "../ui/Icon";
@@ -250,7 +251,6 @@ const OFFSCREEN_PAUSE_SHARE = 0.2;
 /** ...and one it paused that way carries on once this much is back. */
 const OFFSCREEN_RESUME_SHARE = 0.6;
 const OFFSCREEN_CHECK_MS = 400;
-const STALL_SPINNER_DELAY = 300;
 
 const formatTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -752,12 +752,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // it did was dim the picture and flash a circle a moment after playback
   // started, most visibly each time the feed came back from a profile.
   const stalled = isBuffering && isPlaying && !isStarting;
-  const [stallShown, setStallShown] = useState(false);
-  useEffect(() => {
-    if (!stalled) { setStallShown(false); return; }
-    const timer = setTimeout(() => setStallShown(true), STALL_SPINNER_DELAY);
-    return () => clearTimeout(timer);
-  }, [stalled]);
+  const stallShown = usePlaybackWait(stalled, videoUrl ?? null, player);
 
   const endStarting = useCallback(() => {
     isStartingRef.current = false;

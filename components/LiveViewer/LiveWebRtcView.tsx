@@ -9,11 +9,12 @@
  * until the native renderer reports a picture size.
  */
 
+import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { RTCView, type MediaStream } from "react-native-webrtc";
 import { useKeepScreenOn } from "../../libs/keepAwake";
-import { DeHubLoader } from "../DeHubLoader";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   stream: MediaStream;
@@ -25,6 +26,7 @@ interface Props {
 
 const LiveWebRtcView: React.FC<Props> = ({ stream, objectFit = "contain", onVideoSize }) => {
   const [renderedStream, setRenderedStream] = useState<MediaStream | null>(null);
+  const showLoader = usePlaybackWait(renderedStream !== stream, stream.toURL());
   // Unlike the HLS player, RTCView does not hold the screen on by itself.
   useKeepScreenOn(true, "live-webrtc-view");
   return (
@@ -46,9 +48,9 @@ const LiveWebRtcView: React.FC<Props> = ({ stream, objectFit = "contain", onVide
          The viewer's picture sits above anything the feed left behind. */
       zOrder={1}
     />
-    {renderedStream !== stream && (
+    {showLoader && (
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-        <DeHubLoader size={40} />
+        <ButtonLoader size={28} />
       </View>
     )}
   </View>

@@ -1,3 +1,4 @@
+import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import { usePersistentVideoPlayer } from '../../hooks/usePersistentVideoPlayer';
 import { usePlaybackRecovery } from '../../hooks/usePlaybackRecovery';
 import { PersistentVideoView } from '../common/PersistentVideoView';
@@ -53,7 +54,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import TopControls from './TopControls';
 import PictureInPictureButton from '../common/PictureInPictureButton';
 import CenterControls from './CenterControls';
-import { DeHubLoader } from '../DeHubLoader';
+import { ButtonLoader } from '../DeHubLoader';
 import ProgressBar from './ProgressBar';
 import SeekOverlay from './SeekOverlay';
 import CaptionOverlay from './CaptionOverlay';
@@ -317,6 +318,11 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   });
   const showBuffering = isBuffering || (!liveMode &&
     (playbackPhase === 'loading' || playbackPhase === 'retrying'));
+  const waitingForPlayback = usePlaybackWait(
+    !suppressLoadingFeedback && playRequested && playbackPhase !== 'failed' &&
+      ((liveMode && firstFrameSource !== sourceUrl) || showBuffering),
+    sourceUrl, firstFrameSource === sourceUrl ? player : undefined,
+  );
   const hasError = playbackPhase === 'failed';
   useEffect(() => {
     if (hasError) { setIsBuffering(false); onError?.(new Error('Playback unavailable')); }
@@ -964,11 +970,9 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       )}
 
       {/* Keep buffering visible when live or replay controls are hidden. */}
-      {!suppressLoadingFeedback && sourceUrl && playRequested && !hasError &&
-        ((liveMode && firstFrameSource !== sourceUrl) ||
-          (showBuffering && (liveMode || hideControls || !showControls))) && (
+      {waitingForPlayback && (liveMode || hideControls || !showControls) && (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-            <DeHubLoader size={40} />
+            <ButtonLoader size={28} />
           </View>
         )}
 
@@ -1055,7 +1059,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
           {/* Center Controls */}
           <CenterControls
             isPlaying={isPlaying}
-            isBuffering={playRequested && showBuffering}
+            isBuffering={waitingForPlayback}
             onTogglePlay={togglePlay}
             onSeekBack={() => handleSeek('backward')}
             onSeekForward={() => handleSeek('forward')}
