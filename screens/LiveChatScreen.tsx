@@ -61,6 +61,7 @@ import {
   uploadLiveChatImage,
 } from "../services/livechat.service";
 import { openCroppedImagePicker } from "../libs/assets.util";
+import { clipboardImageFile } from "../libs/clipboard-image";
 import { runWithPermissions } from "../libs/permissions.util";
 import { toastError, toastSuccess } from "../libs/toast";
 import ForwardPickerModal from "../components/DM/ForwardPickerModal";
@@ -723,6 +724,26 @@ const LiveChatScreen: React.FC = () => {
    * HEIC — an uncropped pick was rejected at the edge with a message nobody
    * would have understood.
    */
+  const attachUri = useCallback(async (uri: string) => {
+    const token = ++attachmentToken.current;
+    setAttachment({ uri });
+    setAttachmentBusy(true);
+    try {
+      const name = uri.split("/").pop() || "photo.jpg";
+      const { url } = await uploadLiveChatImage(uri, "image/jpeg", name, myAddress);
+      // A second pick while this one was in flight owns the composer now.
+      if (token !== attachmentToken.current) return;
+      setAttachment({ uri, url });
+    } catch (e) {
+      console.error("[LiveChat] image upload failed", e);
+      if (token !== attachmentToken.current) return;
+      setAttachment(null);
+      toastError(t("liveChat.attachFailed", "Couldn't send that photo."));
+    } finally {
+      if (token === attachmentToken.current) setAttachmentBusy(false);
+    }
+  }, [myAddress, t]);
+
   const handlePickImage = useCallback(async () => {
     await runWithPermissions(["photos"], async () => {
       let uri: string | null = null;
@@ -742,26 +763,24 @@ const LiveChatScreen: React.FC = () => {
         return;
       }
       if (!uri) return;
-
-      const token = ++attachmentToken.current;
-      setAttachment({ uri });
-      setAttachmentBusy(true);
-      try {
-        const name = uri.split("/").pop() || "photo.jpg";
-        const { url } = await uploadLiveChatImage(uri, "image/jpeg", name, myAddress);
-        // A second pick while this one was in flight owns the composer now.
-        if (token !== attachmentToken.current) return;
-        setAttachment({ uri, url });
-      } catch (e) {
-        console.error("[LiveChat] image upload failed", e);
-        if (token !== attachmentToken.current) return;
-        setAttachment(null);
-        toastError(t("liveChat.attachFailed", "Couldn't send that photo."));
-      } finally {
-        if (token === attachmentToken.current) setAttachmentBusy(false);
-      }
+      await attachUri(uri);
     });
-  }, [myAddress, t]);
+  }, [attachUri]);
+
+  /** A copied screenshot or picture, uploaded the same way as a pick. */
+  const handlePasteImage = useCallback(async () => {
+    try {
+      const file = await clipboardImageFile();
+      if (!file) return;
+      if (file.size && file.size > 10 * 1024 * 1024) {
+        toastError(t("dm.attachTooLarge", { defaultValue: "That file is over the {{size}} MB limit.", size: 10 }));
+        return;
+      }
+      await attachUri(file.uri);
+    } catch (e) {
+      console.error("[LiveChat] paste image error", e);
+    }
+  }, [attachUri, t]);
 
   const handleRemoveAttachment = useCallback(() => {
     attachmentToken.current += 1;
@@ -1594,6 +1613,7 @@ const LiveChatScreen: React.FC = () => {
             slowModeSeconds={room?.slowModeSeconds}
             onGifPress={() => setShowGifPicker(true)}
             onPickImage={handlePickImage}
+            onPasteImage={handlePasteImage}
             attachmentUri={attachment?.uri ?? null}
             onRemoveAttachment={handleRemoveAttachment}
             attachmentBusy={attachmentBusy}

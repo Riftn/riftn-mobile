@@ -224,14 +224,8 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
         // replaces, and a row that grew when the lead reaction changed moved
         // every post below it.
         <View style={{ width: iconSize, height: iconSize + GLYPH_ROOM * 2, marginVertical: -GLYPH_ROOM, alignItems: "center", justifyContent: "center" }}>
-          {/* Your own emoji wears a ring, as a plain like fills the thumb:
-              otherwise it looked the same as the post's top reaction. */}
-          {active ? (
-            <View
-              pointerEvents="none"
-              style={{ position: "absolute", width: iconSize + 10, height: iconSize + 10, borderRadius: (iconSize + 10) / 2, borderWidth: 1.5, borderColor: activeFill || ICON_ACTIVE }}
-            />
-          ) : null}
+          {/* Your own emoji shows bare (no ring): the
+              bold, coloured count beside it marks it as yours. */}
           {glyphEmoji}
         </View>
       ) : nod ? (
