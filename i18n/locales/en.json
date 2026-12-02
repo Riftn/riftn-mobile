@@ -1164,10 +1164,12 @@
   },
   "nav": {
     "earnings": "Earnings",
+    "activity": "Activity",
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "findWords": {
       "earnings": "earnings, income, my week, tips received, likes received, my views, insights, analytics",
+      "activity": "activity, what's happening, recent trades, sales, mints, drops, market activity",
       "playcoins": "play coins, make a coin, sillycoin, streamwich, game coins, coin wallet, clicker",
       "home": "feed, timeline, latest posts, for you, following, front page",
       "profile": "my profile, my account, my page, my posts, avatar, bio, followers",
