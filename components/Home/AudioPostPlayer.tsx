@@ -394,21 +394,19 @@ const StudioWave = memo(({ seed, position, height, ink }: { seed: string; positi
 /** Colour slider on the studio card (web [data-audio-hue]): a thin pastel track and a white ring thumb. */
 const STUDIO_HUE_TRACK = ["#ffffff", "#ff6666", "#ffdc60", "#75e88a", "#68dfe9", "#6a8ff5", "#ca7af2", "#ff6666"] as const;
 const STUDIO_HUE_STOPS = [0, .07, .22, .38, .52, .68, .83, 1] as const;
-const StudioHueSlider = memo(({ hue, onHueChange }: { hue: number; onHueChange: (hue: number) => void }) => {
+const StudioHueSlider = memo(({ hue, onHuePreview, onHueChange }: { hue: number; onHuePreview: (hue: number) => void; onHueChange: (hue: number) => void }) => {
   const { t } = useTranslation();
-  const [localHue, setLocalHue] = useState(hue);
   const [width, setWidth] = useState(0);
-  useEffect(() => { setLocalHue(hue); }, [hue]);
   const thumb = 15;
   return (
     <GlassHold style={{ height: 36, flex: 1, minWidth: 0, justifyContent: "center" }}>
       {held => <View style={{ height: 36, justifyContent: "center" }} onLayout={e => { if (e.nativeEvent.layout.width > 0) setWidth(e.nativeEvent.layout.width); }}>
         <LinearGradient colors={STUDIO_HUE_TRACK} locations={STUDIO_HUE_STOPS} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: "absolute", left: 0, right: 0, height: 8, borderRadius: 4 }} />
-        {width > 0 && !held && <View pointerEvents="none" style={{ position: "absolute", left: (localHue / 360) * (width - thumb), width: thumb, height: thumb, borderRadius: thumb / 2, borderWidth: 2, borderColor: "#ffffff", boxShadow: "0px 1px 4px rgba(0,0,0,.6)" }} />}
-        <PagerSafe>
-          <Slider style={{ width: "100%" }} minimumValue={0} maximumValue={360} step={1} value={localHue}
+        {width > 0 && !held && <View pointerEvents="none" style={{ position: "absolute", left: (hue / 360) * (width - thumb), width: thumb, height: thumb, borderRadius: thumb / 2, borderWidth: 2, borderColor: "#ffffff", boxShadow: "0px 1px 4px rgba(0,0,0,.6)" }} />}
+        <PagerSafe claimOnStart>
+          <Slider style={{ width: "100%", height: 36 }} minimumValue={0} maximumValue={360} step={1} value={hue}
             accessibilityLabel={t('audioPost.visualizerColour', { defaultValue: 'Visualizer colour' })}
-            onValueChange={setLocalHue} onSlidingComplete={onHueChange}
+            onValueChange={onHuePreview} onSlidingComplete={onHueChange}
             minimumTrackTintColor="transparent" maximumTrackTintColor="transparent" thumbTintColor="transparent" />
         </PagerSafe>
       </View>}
@@ -509,23 +507,20 @@ const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boole
 /* ─── Color Hue Slider ──────────────────────────────────────── */
 interface HueSliderProps {
   hue: number;
+  onHuePreview: (h: number) => void;
   onHueChange: (h: number) => void;
   /** Fixed width in the corner; left out, it shares its row by flex. */
   width?: number;
   flex?: number;
 }
 
-const HueSlider: React.FC<HueSliderProps> = memo(({ hue, onHueChange, width, flex = 1 }) => {
+const HueSlider: React.FC<HueSliderProps> = memo(({ hue, onHuePreview, onHueChange, width, flex = 1 }) => {
   const { t } = useTranslation();
-  // Local state so drag is silky — parent only gets notified on release
-  const [localHue, setLocalHue] = useState(hue);
 
-  // Sync if parent hue changes externally (e.g. initial load)
-  useEffect(() => { setLocalHue(hue); }, [hue]);
 
-  const previewColor = localHue === 0
+  const previewColor = hue === 0
     ? "rgba(255,255,255,0.9)"
-    : `hsl(${localHue}, 80%, 65%)`;
+    : `hsl(${hue}, 80%, 65%)`;
 
   return (
     <GlassHold style={width ? { height: 36, width, justifyContent: "center" } : { height: 36, flex, minWidth: 0, justifyContent: "center" }}>
@@ -542,15 +537,15 @@ const HueSlider: React.FC<HueSliderProps> = memo(({ hue, onHueChange, width, fle
           borderRadius: 5,
         }}
       />
-      <PagerSafe>
+      <PagerSafe claimOnStart>
       <Slider
-        style={{ width: "100%" }}
+        style={{ width: "100%", height: 36 }}
         minimumValue={0}
         maximumValue={360}
         accessibilityLabel={t('audioPost.visualizerColour', { defaultValue: 'Visualizer colour' })}
         step={1}
-        value={localHue}
-        onValueChange={setLocalHue}
+        value={hue}
+        onValueChange={onHuePreview}
         onSlidingComplete={onHueChange}
         minimumTrackTintColor="transparent"
         maximumTrackTintColor="transparent"
@@ -1347,7 +1342,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
       </View>
       <View pointerEvents="box-none" className="flex-row items-center gap-2 ml-auto">
         {(mode === "fullscreen" || !firstFeedPost) && volumeControl}
-        <HueSlider hue={hue} onHueChange={handleHueChange} width={104} />
+        <HueSlider hue={hue} onHuePreview={setHue} onHueChange={handleHueChange} width={104} />
       </View>
     </View>
   );
@@ -1496,7 +1491,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={isEffectivelyMuted ? t('common.unmute') : t('common.mute')} onPress={handleToggleMute} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph(isEffectivelyMuted ? 'VolumeX' : 'Volume2')}</TouchableOpacity>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.fullscreen')} onPress={() => setIsFullscreen(v => !v)} style={styles.studioOption} hitSlop={STUDIO_OPTION_SLOP}>{optionGlyph(isFullscreen ? 'Minimize' : 'Maximize')}</TouchableOpacity>
           <View style={{ flexBasis: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: -5 }}>
-            <StudioHueSlider hue={hue} onHueChange={handleHueChange} />
+            <StudioHueSlider hue={hue} onHuePreview={setHue} onHueChange={handleHueChange} />
             <GlassHold style={{ flex: 1, height: 36, justifyContent: 'center' }}>{held => <VolumeTrack value={isEffectivelyMuted ? 0 : volume} active={shownPlaying && !isEffectivelyMuted} fillColor={material === 'light' ? '#394955' : '#dce4e7'} trackColor={material === 'light' ? 'rgba(20,30,40,.15)' : 'rgba(255,255,255,.2)'} held={held}><PagerSafe><Slider minimumValue={0} maximumValue={1} value={isEffectivelyMuted ? 0 : volume} accessibilityLabel={t('player.volume', { defaultValue: 'Volume level' })} onValueChange={handleVolumeChange} minimumTrackTintColor="transparent" maximumTrackTintColor="transparent" thumbTintColor={held ? 'transparent' : material === 'light' ? '#394955' : '#efffff'} style={{ width: '100%', height: 36 }} /></PagerSafe></VolumeTrack>}</GlassHold>
           </View>
         </View>

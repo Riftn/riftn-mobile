@@ -655,8 +655,8 @@ const WebBarsVisualizer: React.FC<BandProps> = memo(({ seed, isPlaying, hue, hei
   const gap = Math.max(1, (width / WEB_BAR_COUNT) * 0.22);
   const barWidth = Math.max(1, (width - gap * (WEB_BAR_COUNT - 1)) / WEB_BAR_COUNT);
   const maxH = height * 0.88;
-  const color = tint(hue, 100, 1);
-  const capColor = tint(hue, 100, 0.85);
+  const color = tint(hue, 65, 1);
+  const capColor = tint(hue, 78, 0.85);
 
   return (
     <View onLayout={handleLayout} style={{ height, overflow: "hidden" }}>
