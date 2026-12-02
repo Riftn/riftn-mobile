@@ -3973,6 +3973,11 @@
     "encryptionSetupFailed": "Versleutelingsinstelling mislukt. Probeer het opnieuw."
   },
   "music": {
+    "radioFavorites": "Favorieten",
+    "radioFavoriteAdded": "Toegevoegd aan favorieten",
+    "radioFavoriteRemoved": "Uit favorieten gehaald",
+    "radioAddFavorite": "{{name}} toevoegen aan favorieten",
+    "radioRemoveFavorite": "{{name}} uit favorieten halen",
     "listeningCount_one": "{{count}} luisteren",
     "listeningCount_other": "{{count}} luisteren",
     "viewsCount_one": "{{views}} view",

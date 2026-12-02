@@ -4640,6 +4640,11 @@
     "encryptionSetupFailed": "Şifreleme ayarı başarısız oldu. Lütfen tekrar deneyin."
   },
   "music": {
+    "radioFavorites": "Favoriler",
+    "radioFavoriteAdded": "Favorilere eklendi",
+    "radioFavoriteRemoved": "Favorilerden çıkarıldı",
+    "radioAddFavorite": "{{name}} favorilere ekle",
+    "radioRemoveFavorite": "{{name}} favorilerden çıkar",
     "listeningCount_one": "{{count}} dinleme",
     "listeningCount_other": "{{count}} dinleme",
     "viewsCount_one": "{{views}} görüntüleme",

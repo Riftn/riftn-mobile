@@ -3801,6 +3801,11 @@
     "encryptionSetupFailed": "فشل إعداد التشفير. يرجى المحاولة مرة أخرى."
   },
   "music": {
+    "radioFavorites": "المفضلة",
+    "radioFavoriteAdded": "أُضيفت إلى المفضلة",
+    "radioFavoriteRemoved": "أُزيلت من المفضلة",
+    "radioAddFavorite": "أضف {{name}} إلى المفضلة",
+    "radioRemoveFavorite": "أزل {{name}} من المفضلة",
     "listeningCount_one": "{{count}} يستمع",
     "listeningCount_other": "{{count}} يستمع",
     "viewsCount_one": "عرض {{views}}",
