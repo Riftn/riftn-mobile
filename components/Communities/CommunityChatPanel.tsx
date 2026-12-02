@@ -372,7 +372,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
                   style={[styles.reactionPill, mine && styles.reactionPillMine]}
                 >
                   <ReactionGlyph messageId={message.id} emoji={emoji} addresses={addrs} me={myAddress} still={<InlineEmoji value={emoji} size={11} />} size={11} />
-                  <RollingCount value={addrs.length} style={[styles.reactionCount, mine && { color: "#FFFFFF" }]} />
+                  <RollingCount value={addrs.length} style={[styles.reactionCount, mine && { color: "#FFFFFF", fontWeight: "700" }]} />
                 </Pressable>
               );
             })}
@@ -1639,6 +1639,27 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
                   </Pressable>
                 )}
 
+                {/* Who reacted, from the hold menu too (not only by holding a pill). */}
+                {Object.values(((sheetFor as { reactions?: Record<string, string[]> }).reactions) || {}).some((who) => who?.length > 0) && (
+                  <Pressable
+                    style={styles.sheetRow}
+                    onPress={() => {
+                      const msg = sheetFor;
+                      const first = Object.entries(((msg as { reactions?: Record<string, string[]> }).reactions) || {})
+                        .sort(([, a], [, b]) => (b?.length || 0) - (a?.length || 0))[0]?.[0] ?? "";
+                      setSheetFor(null);
+                      // iPhone can't open a sheet while another is still closing.
+                      setTimeout(() => setReactorsFor({ id: msg.id, emoji: first }), 350);
+                    }}
+                    accessibilityRole="button"
+                  >
+                    <Icon name="SmilePlus" size={16} color="#FFFFFF" />
+                    <Text style={styles.sheetRowText}>
+                      {t("communities.chatPanel.reactions", { defaultValue: "Reactions" })}
+                    </Text>
+                  </Pressable>
+                )}
+
                 {!sheetIsMine && canTranslateDm(chatBodyText(sheetFor)) && (
                   <Pressable
                     style={styles.sheetRow}
@@ -1872,8 +1893,11 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
     backgroundColor: "rgba(255,255,255,0.06)",
   },
+  // A bright ring, not just a fill: the theme repaints pill fills, so a fill
+  // alone never told your own reaction apart.
   reactionPillMine: {
-    borderColor: "rgba(255,255,255,0.3)",
+    borderWidth: 1.5,
+    borderColor: "#F9FBFF",
     backgroundColor: "rgba(255,255,255,0.1)",
   },
   reactionCount: { color: "#A1A1AA", fontSize: 10 },

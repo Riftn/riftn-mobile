@@ -1,4 +1,4 @@
-import { armReturnTrip, noteNavigationAction, onNavigationState, resetReturnTrip, returnTargetKey } from "../../libs/returnTrip";
+import { armReturnTrip, menuRestoreComing, noteNavigationAction, onNavigationState, resetReturnTrip, returnTargetKey, returnTripActive, takeMenuRestore } from "../../libs/returnTrip";
 
 const tabs = (index: number) => ({
   type: "tab",
@@ -20,6 +20,20 @@ describe("returnTrip", () => {
     expect(onNavigationState(app([root(0), { key: "packs", name: "Packs" }]) as any, 10)).toBeNull();
     noteNavigationAction("POP");
     expect(onNavigationState(app([root(0)]) as any, 20)).toEqual({ kind: "menu" });
+  });
+
+  it("marks a Back to the menu as a restore, read once", () => {
+    armReturnTrip({ kind: "menu" }, undefined, 0);
+    noteNavigationAction("NAVIGATE");
+    onNavigationState(app([root(0), { key: "packs", name: "Packs" }]) as any, 10);
+    expect(returnTripActive()).toBe(true);
+    expect(menuRestoreComing()).toBe(false);
+    noteNavigationAction("POP");
+    onNavigationState(app([root(0)]) as any, 20);
+    expect(returnTripActive()).toBe(false);
+    expect(menuRestoreComing()).toBe(true);
+    expect(takeMenuRestore()).toBe(true);
+    expect(takeMenuRestore()).toBe(false);
   });
 
   it("keeps the trip through a page pushed on top", () => {

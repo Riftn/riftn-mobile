@@ -138,6 +138,8 @@ interface AnimatedActionButtonProps {
 // Memoised: the bar re-renders each time its card scrolls on or off screen
 // (isVisible), and only the like button reads that. Every other prop the bar
 // hands a button is a primitive or a stable callback / memoised node.
+const MINE_COUNT = { fontWeight: "700" as const };
+
 const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPressIn, onLongPress, iconName, iconNameActive, active, activeColor, activeFill, activeStrokeWidth, inactiveColor, iconSize = 20, count, countColor, formatCount, glyph, glyphAnimated, glyphPlaying = true, iconNode, nod, accessibilityLabel }: AnimatedActionButtonProps) {
   // The skin and the theme colour passes are read while rendering, so a
   // memoised button has to hear a theme switch itself.
@@ -222,6 +224,14 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
         // replaces, and a row that grew when the lead reaction changed moved
         // every post below it.
         <View style={{ width: iconSize, height: iconSize + GLYPH_ROOM * 2, marginVertical: -GLYPH_ROOM, alignItems: "center", justifyContent: "center" }}>
+          {/* Your own emoji wears a ring, as a plain like fills the thumb:
+              otherwise it looked the same as the post's top reaction. */}
+          {active ? (
+            <View
+              pointerEvents="none"
+              style={{ position: "absolute", width: iconSize + 10, height: iconSize + 10, borderRadius: (iconSize + 10) / 2, borderWidth: 1.5, borderColor: activeFill || ICON_ACTIVE }}
+            />
+          ) : null}
           {glyphEmoji}
         </View>
       ) : nod ? (
@@ -232,7 +242,7 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
         <Icon name={resolvedIcon} size={iconSize} color={resolvedColor} strokeWidth={resolvedStrokeWidth} fill={resolvedFill} />
       )}
       {count !== undefined && (
-        <Text style={[{ fontSize: 12, color: countColor || COUNT_COLOR }, mono]}>
+        <Text style={[{ fontSize: 12, color: countColor || COUNT_COLOR }, glyph && active ? MINE_COUNT : null, mono]}>
           {/* Always short (1.2K), whatever formatCount says. */}
           {formatCompactNumber(count)}
         </Text>
@@ -424,10 +434,10 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
           glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
           glyphPlaying={isVisible}
           nod={thumbMine ? (thumbDown ? "down" : "up") : undefined}
-          active={thumbMine}
+          active={thumbGlyph ? thumbGlyph === myReaction : thumbMine}
           activeFill={ICON_ACTIVE}
           inactiveColor={grey}
-          countColor={grey}
+          countColor={thumbGlyph && thumbGlyph === myReaction ? ICON_ACTIVE : grey}
           count={thumbCount}
           formatCount
           accessibilityLabel={

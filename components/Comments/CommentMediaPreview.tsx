@@ -84,7 +84,11 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
 
   return (
     <View className="px-4 py-2 bg-theme-neutrals-800/80 flex-row items-center">
-      <View className="w-16 h-16 rounded-lg overflow-hidden bg-theme-neutrals-700 relative mr-3">
+      {/* The X sits outside the clipped thumbnail and carries its own dark
+          fill on an inner View, so no theme pass or rounded clip can hide it
+          over a white picture. */}
+      <View style={{ width: 64, height: 64, marginRight: 12 }}>
+      <View className="w-16 h-16 rounded-lg overflow-hidden bg-theme-neutrals-700">
         <SmartImage
           source={{ uri }}
           recyclingKey={uri}
@@ -96,15 +100,19 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
             <Icon name="CirclePlay" size={24} color="#FFFFFF" />
           </View>
         )}
+      </View>
         <TouchableOpacity
           onPress={handleRemove}
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={t("comments.removeMedia")}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          className="absolute -top-1 -right-1 w-6 h-6 rounded-lg dark-surface bg-black/60 items-center justify-center"
+          style={{ position: "absolute", top: -6, right: -6, zIndex: 2, elevation: 2 }}
+          className="dark-surface"
         >
-          <Icon name="X" size={14} color="#FFFFFF" />
+          <View style={REMOVE_CHIP}>
+            <Icon name="X" size={14} color="#FFFFFF" />
+          </View>
         </TouchableOpacity>
       </View>
 
@@ -127,6 +135,17 @@ const CommentMediaPreviewComponent: React.FC<CommentMediaPreviewProps> = ({
       </TouchableOpacity>}
     </View>
   );
+};
+
+const REMOVE_CHIP = {
+  width: 24,
+  height: 24,
+  borderRadius: 7,
+  backgroundColor: "hsla(0, 0%, 0%, 0.72)",
+  borderWidth: 1,
+  borderColor: "hsla(0, 0%, 100%, 0.85)",
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
 };
 
 export const CommentMediaPreview = memo(CommentMediaPreviewComponent);

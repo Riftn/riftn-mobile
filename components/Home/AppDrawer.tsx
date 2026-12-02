@@ -67,7 +67,7 @@ import { COLOURFUL, COLOURFUL_GROUPS } from "../../theme/colors";
 import { themeIconUrl } from "../../theme/icons";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../common/Reorder";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
-import { armReturnTrip } from "../../libs/returnTrip";
+import { armReturnTrip, menuRestoreComing, returnTripActive, subscribeReturnTrip, takeMenuRestore } from "../../libs/returnTrip";
 import { applyNavOrder, navOrderId, resetNavOrder, saveNavOrder, useNavOrder, toggleHomeShortcut } from "../../libs/navOrder";
 import SearchRequestPrompt from "../Search/SearchRequestPrompt";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
@@ -640,6 +640,8 @@ interface AppDrawerProps {
 }
 
 const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
+  // A tile opened a page: keep the tab, folder and scroll for Back to return to.
+  const keepOnClose = useRef(false);
   usePerfProbe("SideMenu");
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
@@ -719,9 +721,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   // Layout effect: the slide starts before this render is painted, so the
   // first frame of an open is already moving instead of a still sheet.
+  // Back from a page the menu opened brings it back already open, as it was
+  // left: no slide up.
   useLayoutEffect(() => {
+    const restore = visible && takeMenuRestore();
     if (!dragging.value) {
-      progress.value = withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
+      progress.value = restore ? 1 : withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
     }
   }, [visible]);
 
@@ -787,6 +792,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       // from Profile, and there the App stack must go back to the Root
       // underneath instead of pushing a second one.
       // Back from the page it opens brings the menu up again.
+      keepOnClose.current = true;
       armReturnTrip({ kind: "menu" });
       navigation.dispatch(menuRoute(screen, params, tab));
     },
@@ -1081,8 +1087,24 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   );
 
   // Never reopen the sheet mid-filter, and always on the first group.
+  // Except when a tile opened a page: Back from it brings the menu back on the
+  // same tab, folder and scroll, so the reset waits until that trip is over
+  // without a Back.
+  const visibleLive = useRef(visible);
+  visibleLive.current = visible;
+  const [resetTick, setResetTick] = useState(0);
+  useEffect(() => subscribeReturnTrip(() => {
+    if (keepOnClose.current && !returnTripActive() && !menuRestoreComing() && !visibleLive.current) {
+      keepOnClose.current = false;
+      setResetTick((n) => n + 1);
+    }
+  }), []);
   useEffect(() => {
-    if (!visible) {
+    if (visible) {
+      keepOnClose.current = false;
+      return;
+    }
+    if (!visible && !keepOnClose.current) {
       setMenuQuery("");
       setSearchOpen(false);
       setMenuTab(firstTab);
@@ -1091,7 +1113,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       setMovePickerOpen(false);
       setMoveItemId(null);
     }
-  }, [visible, firstTab]);
+  }, [visible, firstTab, resetTick]);
   const closeSearch = useCallback(() => {
     Keyboard.dismiss();
     setMenuQuery("");

@@ -434,6 +434,8 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
               <TouchableOpacity
                 key={emoji}
                 onPress={() => (isMe && onShowReactors ? onShowReactors(message._id) : onSelectReaction?.(message._id, emoji))}
+                // A bright ring marks your own reaction; theme passes repaint the fill.
+                style={addrs.includes(myAddress) ? { borderWidth: 1.5, borderColor: "#F9FBFF" } : undefined}
                 className={`flex-row items-center rounded-full px-2 py-0.5 ${
                   addrs.includes(myAddress) ? "bg-blue-500/20 border border-blue-500/30" : "bg-white/5"
                 }`}

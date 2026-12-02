@@ -68,6 +68,8 @@ export const ReactionStrip: React.FC<{
   );
 });
 
+const MINE_RING = { borderWidth: 1.5, borderColor: "#F9FBFF" };
+
 /** Reaction chips under a bubble. Tapping one toggles your own. */
 export const ReactionChips: React.FC<{
   messageId: string;
@@ -92,6 +94,9 @@ export const ReactionChips: React.FC<{
             accessibilityLabel={`${emoji} ${who.length}`}
             accessibilityState={{ selected: mine }}
             hitSlop={4}
+            // Your own reaction wears a bright ring: the theme repaints chip
+            // fills, so a fill alone never told yours apart.
+            style={mine ? MINE_RING : undefined}
             className={`flex-row items-center rounded-full px-2 py-0.5 gap-1 border ${
               mine
                 ? "bg-theme-neutrals-700 border-theme-neutrals-500"
@@ -100,7 +105,7 @@ export const ReactionChips: React.FC<{
           >
             <ReactionGlyph messageId={messageId} emoji={emoji} addresses={who} me={myAddress} size={14} />
             {who.length > 1 && (
-              <RollingCount value={who.length} className="text-[11px] text-theme-neutrals-300" />
+              <RollingCount value={who.length} className={mine ? "text-[11px] font-bold text-theme-neutrals-50" : "text-[11px] text-theme-neutrals-300"} />
             )}
           </Pressable>
         );

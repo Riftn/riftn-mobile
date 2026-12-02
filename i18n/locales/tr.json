@@ -2271,7 +2271,7 @@
   },
   "nav": {
     "earnings": "Kazançlar",
-    "playcoins": "PlayCoins",
+    "playcoins": "Oyun Paraları",
     "launchpad": "Lanser Aracı",
     "findWords": {
       "earnings": "kazançlar, gelir, haftam, bahşişler, beğeniler, görüntülenmeler, istatistikler",
@@ -4028,7 +4028,7 @@
     "loginDescription": "Kayıtlı yer imlerinizi görüntülemek ve yönetmek için giriş yapın.",
     "playlist": {
       "makePublic": "Herkese açık çalma listesi",
-      "makePublicHint": "Bu klasörü profilinizde herkes görebilir.",
+      "makePublicHint": "Bu klasörü profilinizde herkes görebilir.", "remove": "Oynatma listesinden çıkar", "removeFailed": "Çıkarılamadı. Tekrar dene.",
       "publicBadge": "Kamu",
       "copyLink": "Oynatma listesi bağlantısını kopyala",
       "linkCopied": "Oynatma listesi bağlantısı kopyalandı",

@@ -1416,7 +1416,7 @@
   },
   "nav": {
     "earnings": "Gains",
-    "playcoins": "PlayCoins",
+    "playcoins": "Pièces de jeu",
     "launchpad": "Launchpad",
     "findWords": {
       "earnings": "gains, revenus, ma semaine, pourboires, j’aime, vues, statistiques",
@@ -3173,7 +3173,7 @@
     "loginDescription": "Connectez-vous pour voir et gérer vos signets.",
     "playlist": {
       "makePublic": "Liste de lecture publique",
-      "makePublicHint": "Tout le monde peut voir ce dossier sur votre profil.",
+      "makePublicHint": "Tout le monde peut voir ce dossier sur votre profil.", "remove": "Retirer de la playlist", "removeFailed": "Impossible de le retirer. Réessaie.",
       "publicBadge": "Public",
       "copyLink": "Copier le lien de la liste de lecture",
       "linkCopied": "Lien de la liste de lecture copié",

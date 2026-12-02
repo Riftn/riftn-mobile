@@ -1416,7 +1416,7 @@
   },
   "nav": {
     "earnings": "Ganancias",
-    "playcoins": "PlayCoins",
+    "playcoins": "Monedas de juego",
     "launchpad": "Launchpad",
     "findWords": {
       "earnings": "ganancias, ingresos, mi semana, propinas, me gusta, vistas, estadísticas",
@@ -3173,7 +3173,7 @@
     "loginDescription": "Inicia sesión para ver y gestionar tus marcadores guardados.",
     "playlist": {
       "makePublic": "Lista de reproducción pública",
-      "makePublicHint": "Cualquiera puede ver esta carpeta en tu perfil.",
+      "makePublicHint": "Cualquiera puede ver esta carpeta en tu perfil.", "remove": "Quitar de la lista", "removeFailed": "No se pudo quitar. Inténtalo de nuevo.",
       "publicBadge": "Público",
       "copyLink": "Copiar enlace de lista de reproducción",
       "linkCopied": "Enlace de la lista de reproducción copiado",
