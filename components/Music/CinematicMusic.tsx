@@ -39,6 +39,7 @@ import { translateCopy as _translateCopy } from "../../i18n/copy";
 import Icon from "../ui/Icon";
 import ChromeSurface from "../ui/ChromeSurface";
 import StagesCarousel from "./StagesCarousel";
+import { RadioFavoriteButton, RadioFavoritesRow } from "./RadioFavorites";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { useUser } from "../../context/AuthContext";
@@ -55,7 +56,6 @@ import {
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
 import { getImageUrl } from "../../libs/misc";
 import { secondsToHMMSS } from "../../libs/date.util";
-import { storage } from "../../libs/storage";
 import { SHARE_ORIGIN } from "../../libs/dehub-links";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
@@ -74,7 +74,6 @@ const CHIPS: { key: Chip; label: string }[] = [
   { key: "new", label: "communities.sort.new" },
 ];
 
-const LIKED_STATIONS_KEY = "dehub.likedStations";
 const CHART_SIZE = 50;
 const THUMB = 48;
 const SIDE = 14;
@@ -85,16 +84,6 @@ const DIM = "#71717A";
 const HERO_LOGO_TOP = ISLAND_BAR_HEIGHT + 20;
 const HERO_LOGO = 144;
 const HERO_MAX = 460;
-
-function readLikedStations(): string[] {
-  try {
-    const raw = storage.getString(LIKED_STATIONS_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
-}
 
 /** Web's formatViews without the word: 950, 1.2K, 3.4M. */
 export function compactCount(count?: number): string {
@@ -139,7 +128,6 @@ const ChipFace: React.FC<{ on: boolean; label: string }> = ({ on, label }) => (
 const RadioHero: React.FC<{ station: RadioStation; height: number }> = ({ station, height }) => {
   const { t } = useTranslation();
   const { station: current, isPlaying, isLoading } = useRadioPlayer();
-  const [liked, setLiked] = useState(() => readLikedStations().includes(station.stationuuid));
   const [failedLogoUri, setFailedLogoUri] = useState<string | null>(null);
 
   const isCurrent = current?.stationuuid === station.stationuuid;
@@ -149,18 +137,6 @@ const RadioHero: React.FC<{ station: RadioStation; height: number }> = ({ statio
   const tags = getPrimaryTags(station.tags, 3);
 
   const listen = useCallback(() => toggleRadioStation(station), [station]);
-
-  const toggleLike = useCallback(() => {
-    const next = !liked;
-    setLiked(next);
-    try {
-      const ids = readLikedStations().filter((id) => id !== station.stationuuid);
-      if (next) ids.push(station.stationuuid);
-      storage.set(LIKED_STATIONS_KEY, JSON.stringify(ids));
-    } catch {
-      // Storage unavailable: the heart still toggles for this visit.
-    }
-  }, [liked, station.stationuuid]);
 
   const share = useCallback(() => {
     const url = `${SHARE_ORIGIN}/app`;
@@ -235,23 +211,9 @@ const RadioHero: React.FC<{ station: RadioStation; height: number }> = ({ statio
               label={playing ? t("audioPost.pause") : t("music.listen")}
             />
           </Pressable>
-          <Pressable
-            onPress={toggleLike}
-            accessibilityRole="button"
-            accessibilityLabel={liked ? t("music.unlikeStation") : t("music.likeStation")}
-            accessibilityState={{ selected: liked }}
-            style={styles.glassSquare}
-          >
+          <RadioFavoriteButton station={station} idleColor="#FFFFFF" style={styles.glassSquare}>
             <ChromeSurface radius={10} tinted />
-            <View>
-              <Icon
-                name="Heart"
-                size={20}
-                color={liked ? "#EF4444" : "#FFFFFF"}
-                fill={liked ? "#EF4444" : undefined}
-              />
-            </View>
-          </Pressable>
+          </RadioFavoriteButton>
           <Pressable
             onPress={share}
             accessibilityRole="button"
@@ -533,6 +495,7 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
       {scrollGuard ? <GestureDetector gesture={scrollGuard}>{chipRow}</GestureDetector> : chipRow}
       {chip !== "stages" ? (
         <>
+          {chip === "radio" && !searching ? <RadioFavoritesRow style={styles.favorites} inset={SIDE} /> : null}
           <SectionTitle
             title={sectionTitle}
             action={list && list.items.length > 0 ? t("music.playAll") : undefined}
@@ -599,7 +562,12 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
           title={station.name}
           subtitle={getPrimaryTags(station.tags).join(", ") || t("music.radio")}
           activeColor={on ? accentColor : undefined}
-          trailing={<Icon name={on ? "Pause" : "Play"} size={16} color={MUTED} fill={MUTED} />}
+          trailing={
+            <View style={styles.stationTrailing}>
+              <Icon name={on ? "Pause" : "Play"} size={16} color={MUTED} fill={MUTED} />
+              <RadioFavoriteButton station={station} idleColor={MUTED} />
+            </View>
+          }
           onPress={() => toggleRadioStation(station)}
         />
       );
@@ -751,6 +719,8 @@ const styles = StyleSheet.create({
   rowTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
   rowSubtitle: { marginTop: 2, color: MUTED, fontSize: 12 },
   trailing: { flexShrink: 0 },
+  favorites: { paddingTop: 20 },
+  stationTrailing: { flexDirection: "row", alignItems: "center", gap: 4, marginRight: -10 },
   trailingText: { color: MUTED, fontSize: 12 },
   skeleton: { backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 4 },
   empty: { paddingHorizontal: SIDE, paddingVertical: 32, textAlign: "center", color: DIM, fontSize: 14 },

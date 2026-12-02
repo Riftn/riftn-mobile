@@ -22,6 +22,7 @@ import { Image } from "expo-image";
 
 import Icon from "../ui/Icon";
 import { toggleRadioStation, useRadioPlayer } from "../../libs/radio-player";
+import { RadioFavoriteButton } from "./RadioFavorites";
 import {
   formatBitrate,
   getCountryFlag,
@@ -96,6 +97,8 @@ const RadioStationCard: React.FC<RadioStationCardProps> = ({ station, variant = 
         </Text>
         {!!bitrate && <Text style={styles.bitrate}>{bitrate}</Text>}
       </View>
+
+      <RadioFavoriteButton station={station} size={isCard ? 18 : 20} style={styles.heart} />
 
       <View style={[styles.playBtn, isCurrent && styles.playBtnOn, theme === 'glass' && GLASS_PLAYBACK_CONTROL]}>
         {isThisLoading ? (
@@ -178,6 +181,9 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.35)",
     fontSize: 11,
     marginTop: 2,
+  },
+  heart: {
+    marginHorizontal: -8,
   },
   playBtn: {
     width: 40,
