@@ -19534,6 +19534,9 @@
       "ownHint": "Tus mensajes aquí lo alimentan: un snack por minuto, hasta 10 al día. Otros pueden tocarlo para darle un premio."
     },
     "chatToday": "Snacks del chat hoy: {{done}} de {{cap}}",
+    "postFedOwn": "Alimentado por tu publicación de hoy",
+    "postFed": "Alimentado por la publicación de hoy",
+    "postHint": "Tu primera publicación de hoy es una gran comida",
     "stage": {
       "egg": "Huevo",
       "baby": "Bebé",

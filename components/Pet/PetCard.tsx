@@ -8,7 +8,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { formatCount } from "../../libs/format-count";
-import { getCreatorPet, petMoodKey, petRequestKey, PET_STAGES, type StreamPet } from "../../services/stream-pet.service";
+import { getCreatorPet, petMoodKey, petPostKey, petRequestKey, PET_STAGES, type StreamPet } from "../../services/stream-pet.service";
 import PetSprite from "./PetSprite";
 
 export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?: boolean; className?: string }) {
@@ -19,6 +19,7 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
   const nextStage = pet.nextStageFood == null ? null : PET_STAGES[pet.stageIndex + 1];
   const hours = Math.floor(pet.streamedMinutes / 60);
   const requests = petRequestKey(pet, own);
+  const post = petPostKey(pet, own);
 
   return (
     <View testID="stream-pet-card" className={`rounded-2xl border border-white/10 bg-white/5 p-4 ${className || ""}`}>
@@ -38,6 +39,11 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
             {t("streamPet.snacks", { count: pet.food, formatted: formatCount(pet.food) })}
             {hours > 0 ? ` · ${t("streamPet.hoursStreamed", { count: hours, formatted: formatCount(hours) })}` : ""}
           </Text>
+          {post ? (
+            <Text testID="stream-pet-post" className={`${post.fed ? "text-white/75" : "text-white/45"} text-[11px] mt-0.5`}>
+              {t(post.key)}
+            </Text>
+          ) : null}
           {requests ? (
             <Text testID="stream-pet-requests" className="text-white/45 text-[11px] mt-0.5">
               {requests.count != null

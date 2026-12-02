@@ -48,6 +48,10 @@ export interface StreamPet {
   /** Treats other people gave it from chat, and snacks bought with StreamWich coins. */
   treatFood: number;
   coinFood: number;
+  /** Big meals from the owner's first post of each day; whether today's post already fed it, and the meal size (0 from older servers). */
+  postFood: number;
+  postMealToday: boolean;
+  postMealSnacks: number;
   /** The owner's waiting requests that can still feed it. */
   requestsWaiting: number;
   stageFood: number;
@@ -96,6 +100,9 @@ export function parsePet(raw: any): StreamPet | null {
     chatSnacksPerDay: num(raw.chatSnacksPerDay, 10),
     treatFood: num(raw.treatFood),
     coinFood: num(raw.coinFood),
+    postFood: num(raw.postFood),
+    postMealToday: raw.postMealToday === true,
+    postMealSnacks: num(raw.postMealSnacks),
     requestsWaiting: num(raw.requestsWaiting),
     stageFood: num(raw.stageFood),
     nextStageFood: raw.nextStageFood == null ? null : num(raw.nextStageFood),
@@ -186,6 +193,13 @@ export function petMoodKey(pet: StreamPet, own: boolean): { key: string; hours?:
 export function petRequestKey(pet: StreamPet, own: boolean): { key: string; count?: number } | null {
   if (pet.requestFoodToday > 0) return { key: "streamPet.requestsToday", count: pet.requestFoodToday };
   if (own && pet.mood !== "egg" && pet.requestsWaiting > 0) return { key: "streamPet.requestsTomorrow" };
+  return null;
+}
+
+/** The owner's first post of the day is a big meal. Null when there is nothing to say. */
+export function petPostKey(pet: StreamPet, own: boolean): { key: string; fed: boolean } | null {
+  if (pet.postMealToday) return { key: own ? "streamPet.postFedOwn" : "streamPet.postFed", fed: true };
+  if (own && pet.postMealSnacks > 0) return { key: "streamPet.postHint", fed: false };
   return null;
 }
 

@@ -311,6 +311,9 @@
   "streamPet": {
     "chat": {"open": "{{pet}}, {{stage}} pet", "happy": "Happy", "hungry": "Hungry", "asleep": "Asleep", "treat": "Give a treat", "treated": "{{pet}} loved the treat", "treatedToday": "Treat given today", "alreadyToday": "You gave {{pet}} a treat today. Come back tomorrow.", "signIn": "Sign in to give a treat", "ownHint": "Your messages here feed it: one snack a minute, up to 10 a day. Others can tap it to give it a treat."},
     "chatToday": "Chat snacks today: {{done}} of {{cap}}",
+    "postFedOwn": "Fed by your post today",
+    "postFed": "Fed by today's post",
+    "postHint": "Your first post today is a big meal",
     "stage": {
       "egg": "Egg",
       "baby": "Baby",
