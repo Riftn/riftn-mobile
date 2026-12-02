@@ -84,7 +84,7 @@ export default function MessageBannerHost() {
 
   const hide = useCallback(() => {
     clearTimer();
-    Keyboard.dismiss();
+    if (replyingRef.current) Keyboard.dismiss();
     Animated.timing(y, { toValue: CARD_HIDDEN, duration: MOTION.close, easing: Easing.in(Easing.cubic), useNativeDriver: true })
       .start(({ finished }) => {
         if (!finished) return;
@@ -107,15 +107,16 @@ export default function MessageBannerHost() {
   useEffect(() => {
     if (!isSignedIn || needsUsername) return;
     return setMessageBannerListener((next) => {
-      if (shownIds.current.includes(next.id)) return;
+      if (shownIds.current.includes(next.id)) return true;
       shownIds.current = [...shownIds.current.slice(-19), next.id];
-      if (isConversationOpen(next.conversationId)) return;
+      if (isConversationOpen(next.conversationId)) return true;
       const current = bannerRef.current;
       // Mid-reply: a newer line in the same chat updates the card, another
       // chat waits in the notification list rather than taking the box away.
       if (current && replyingRef.current) {
-        if (current.conversationId === next.conversationId) setBanner(next);
-        return;
+        if (current.conversationId !== next.conversationId) return false;
+        setBanner(next);
+        return true;
       }
       if (!current || current.conversationId !== next.conversationId) setPeer(null);
       setBanner(next);
@@ -124,6 +125,7 @@ export default function MessageBannerHost() {
       setSendState("idle");
       Animated.timing(y, { toValue: 0, duration: MOTION.open, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
       armTimer();
+      return true;
     });
   }, [isSignedIn, needsUsername, y, armTimer]);
 
