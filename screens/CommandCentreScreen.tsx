@@ -37,6 +37,7 @@ import { theme } from "../theme";
 import { formatCompactNumber } from "../libs";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
+import { useAppTokens, useAppTokensConfig } from "../hooks/useAppTokens";
 import { getMyAnalytics, type AnalyticsResponse } from "../services/nft.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { DhbCoin } from "../components/common/DhbCoin";
@@ -284,6 +285,15 @@ export default function CommandCentreScreen() {
   const [incomeRange, setIncomeRange] = useState<IncomeRange>("1m");
   const [engRange, setEngRange] = useState<EngRange>("30d");
 
+  // With app tokens on, show what you hold yourself (like the menu).
+  // badgeBalance also counts tokens Teamed up / lent to you, so a Team up
+  // member saw the whole team's pool here.
+  const appTokensOn = useAppTokensConfig(isSignedIn).data?.enabled === true;
+  const ownApp = Number(useAppTokens(appTokensOn).data?.balance);
+  const shownBalance = appTokensOn
+    ? (Number.isFinite(ownApp) ? ownApp : 0)
+    : (user?.badgeBalance ?? user?.balance ?? 0);
+
   const tips = useTipsReceived();
   const ppv = usePpvSales();
   const activity = useRecentActivity();
@@ -387,7 +397,7 @@ export default function CommandCentreScreen() {
           }
         >
           <Text style={styles.balanceBig}>
-            {fmt(user?.badgeBalance ?? user?.balance ?? 0)}
+            {fmt(shownBalance)}
             <Text style={styles.balanceUnit}> <DhbCoin size={26} /></Text>
           </Text>
           <ProfileAssets />
