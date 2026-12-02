@@ -4189,6 +4189,7 @@
     "postRemoved": "Gönderiniz kaldırıldı",
     "newNotification": "Yeni bildirim",
     "oneOther": "1 diğer kişi",
+    "nameAndOthers": "{{name}} ve {{others}}",
     "nOthers": "{{count}} diğer kişi",
     "reactions": "Tepkiler",
     "payments": "Ödemeler",

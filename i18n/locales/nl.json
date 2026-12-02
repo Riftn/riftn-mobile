@@ -3522,6 +3522,7 @@
     "postRemoved": "Je bericht is verwijderd",
     "newNotification": "Nieuwe melding",
     "oneOther": "1 andere",
+    "nameAndOthers": "{{name}} en {{others}}",
     "nOthers": "{{count}} anderen",
     "reactions": "Reacties",
     "payments": "Betalingen",

@@ -106,12 +106,12 @@ it.each(['Crab', null])('lets iOS users cancel an active boost with tier %s', ti
   expect(view.queryByText('superpowers.pastUsage') !== null).toBe(!!tier);
 });
 
-it('shows Team up in the iOS catalog without opening the team management sheet', () => {
+it('keeps free Team up usable in the iOS catalog while paid powers stay hidden', () => {
   const view = render(<SuperPowersScreen />);
   const [shortcutLabel] = view.getAllByText('Team up');
-  expect(shortcutLabel.parent?.props.disabled).toBe(true);
-  expect(view.getAllByText('storefront.unavailable').length).toBeGreaterThan(0);
-  expect(view.queryByTestId('team-up')).toBeNull();
+  expect(shortcutLabel.parent?.props.disabled).toBeFalsy();
+  fireEvent.press(shortcutLabel);
+  expect(view.getByTestId('team-up')).toBeTruthy();
   expect(view.queryByText('superpowers.getDhb')).toBeNull();
 });
 

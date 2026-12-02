@@ -3334,6 +3334,7 @@
     "postRemoved": "تم حذف منشورك",
     "newNotification": "إشعار جديد",
     "oneOther": "1 آخر",
+    "nameAndOthers": "{{name}} و{{others}}",
     "nOthers": "{{count}} آخرين",
     "reactions": "التفاعلات",
     "payments": "المدفوعات",
