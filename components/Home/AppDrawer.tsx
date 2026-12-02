@@ -1299,7 +1299,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const iconKeyFor = (labelKey: string) => colourful ? COLOURFUL_ICON_SWAP[labelKey] ?? ICON_KEYS[labelKey] : ICON_KEYS[labelKey];
   const groupTint = (item: DrawerItem): string | undefined => {
     if (!colourful) return undefined;
-    const group = defaultMenuGroupOf(item.labelKey);
+    const group = groupMoves[navOrderId(item.labelKey)] ?? defaultMenuGroupOf(item.labelKey);
     return group ? COLOURFUL_GROUPS[group as keyof typeof COLOURFUL_GROUPS] : undefined;
   };
 
