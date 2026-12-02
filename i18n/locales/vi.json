@@ -3979,7 +3979,8 @@
     "messagesShowCount": "Hiện số trên Tin nhắn",
     "messagesShowCountDesc": "Xem có bao nhiêu tin nhắn chưa đọc thay vì chỉ có ánh sáng",
     "pushNotRegisteredDescIos": "Thông báo không đến được khi ứng dụng đóng: iPhone này chưa từng đăng ký nhận thông báo đẩy. Kiểm tra Riftn đã được cho phép thông báo trong Cài đặt, rồi mở lại ứng dụng.",
-    "tipsOffNote": "Tip và chuyển tiền cho bạn bị tắt khi tùy chọn này bật. Tắt nó đi để nhận tip trở lại."
+    "tipsOffNote": "Tip và chuyển tiền cho bạn bị tắt khi tùy chọn này bật. Tắt nó đi để nhận tip trở lại.",
+    "themeBuilding": "Sắp ra mắt"
   },
   "common": {
     "refresh": "Làm mới",

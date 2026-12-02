@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Lakkoofsa Ergaawwan irratti agarsiisi",
     "messagesShowCountDesc": "Ifa qofa osoo hin taane ergaawwan hammam akka hin dubbifamne ilaali",
     "pushNotRegisteredDescIos": "Yeroo appiin cufamee jiru beeksisni si bira gahuu hin danda'u: iPhone kun push'f hin galmoofne. Qindaa'ina keessatti beeksisni Riftn'f hayyamamuu isaa mirkaneessiitii appii irra deebi'ii bani.",
-    "tipsOffNote": "Yeroo kun banaa ta'etti kennaa fi ergaan siif dhufu cufaa dha. Ammas kennaa argachuuf cufi."
+    "tipsOffNote": "Yeroo kun banaa ta'etti kennaa fi ergaan siif dhufu cufaa dha. Ammas kennaa argachuuf cufi.",
+    "themeBuilding": "Dhiheenyatti ni dhufa."
   },
   "common": {
     "refresh": "Akkamii deebisu",

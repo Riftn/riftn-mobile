@@ -359,6 +359,13 @@ export function isTokenForCachedUser(user: any, token: string): boolean {
   return !!address && address === claimed;
 }
 
+/** The wallet a Riftn access token was issued to, or null when it names none. */
+export function tokenAddress(token: string | null | undefined): string | null {
+  if (!token) return null;
+  const claimed = String(readTokenClaims(token)?.address || '').toLowerCase();
+  return /^0x[a-f0-9]{40}$/.test(claimed) ? claimed : null;
+}
+
 // We avoid serializing full provider objects (non-serializable, circular). Instead store
 // minimal connection metadata (e.g., chainId, timestamp) to decide whether a fresh init is needed.
 

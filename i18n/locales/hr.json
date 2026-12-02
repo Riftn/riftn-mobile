@@ -3959,7 +3959,8 @@
     "messagesShowCount": "Prikaži broj na Porukama",
     "messagesShowCountDesc": "Pogledajte koliko je poruka nepročitano umjesto samo sjaja",
     "pushNotRegisteredDescIos": "Obavijesti vas ne mogu dosegnuti dok je aplikacija zatvorena: ovaj iPhone se nikad nije registrirao za push obavijesti. Provjerite jesu li obavijesti za Riftn dopuštene u Postavkama, a zatim ponovno otvorite aplikaciju.",
-    "tipsOffNote": "Napojnice i slanja vama isključeni su dok je ovo uključeno. Isključite ovo da ponovno primate napojnice."
+    "tipsOffNote": "Napojnice i slanja vama isključeni su dok je ovo uključeno. Isključite ovo da ponovno primate napojnice.",
+    "themeBuilding": "Dolazi uskoro"
   },
   "common": {
     "refresh": "Osvježi",

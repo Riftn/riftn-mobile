@@ -3953,7 +3953,8 @@
     "messagesShowCount": "Zobrazit číslo u Zpráv",
     "messagesShowCountDesc": "Zobrazit počet nepřečtených zpráv místo pouhého svícení",
     "pushNotRegisteredDescIos": "Oznámení se k vám nedostanou, když je aplikace zavřená: tento iPhone se nikdy nezaregistroval k push oznámením. Zkontrolujte, že jsou v Nastavení pro Riftn povolena oznámení, a pak aplikaci znovu otevřete.",
-    "tipsOffNote": "Spropitné a platby pro vás jsou vypnuté, dokud je toto zapnuté. Vypněte to, abyste mohli znovu dostávat spropitné."
+    "tipsOffNote": "Spropitné a platby pro vás jsou vypnuté, dokud je toto zapnuté. Vypněte to, abyste mohli znovu dostávat spropitné.",
+    "themeBuilding": "Již brzy"
   },
   "common": {
     "refresh": "Obnovit",

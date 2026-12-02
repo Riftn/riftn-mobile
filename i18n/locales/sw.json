@@ -3979,7 +3979,8 @@
     "messagesShowCount": "Onyesha idadi kwenye Ujumbe",
     "messagesShowCountDesc": "Ona jumbe ngapi hazijasomwa badala ya mwangaza tu",
     "pushNotRegisteredDescIos": "Arifa haziwezi kukufikia programu ikiwa imefungwa: iPhone hii haijawahi kujisajili kwa push. Hakikisha arifa zimeruhusiwa kwa Riftn kwenye Mipangilio, kisha ufungue programu tena.",
-    "tipsOffNote": "Zawadi na utumaji kwako vimezimwa hili likiwa limewashwa. Lizime ili upokee zawadi tena."
+    "tipsOffNote": "Zawadi na utumaji kwako vimezimwa hili likiwa limewashwa. Lizime ili upokee zawadi tena.",
+    "themeBuilding": "Inakuja hivi karibuni"
   },
   "common": {
     "refresh": "Onyesha upya",

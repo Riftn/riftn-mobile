@@ -3933,7 +3933,8 @@
     "messagesShowCount": "在消息上显示数字",
     "messagesShowCountDesc": "显示未读消息的数量，而不只是亮点",
     "pushNotRegisteredDescIos": "应用关闭时无法收到通知：这台 iPhone 从未注册推送。请在设置中确认已允许 Riftn 发送通知，然后重新打开应用。",
-    "tipsOffNote": "开启时，别人无法给你打赏或转账。关闭后即可重新收到打赏。"
+    "tipsOffNote": "开启时，别人无法给你打赏或转账。关闭后即可重新收到打赏。",
+    "themeBuilding": "即将上线"
   },
   "common": {
     "apply": "應用",

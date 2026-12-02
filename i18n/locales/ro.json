@@ -3953,7 +3953,8 @@
     "messagesShowCount": "Arată numărul pe Mesaje",
     "messagesShowCountDesc": "Vezi câte mesaje sunt necitite, nu doar strălucirea",
     "pushNotRegisteredDescIos": "Notificările nu ajung la tine cât aplicația este închisă: acest iPhone nu s-a înregistrat niciodată pentru push. Verifică dacă notificările sunt permise pentru Riftn în Setări, apoi redeschide aplicația.",
-    "tipsOffNote": "Bacșișurile și trimiterile către tine sunt oprite cât timp asta e activă. Dezactiveaz-o ca să primești din nou bacșișuri."
+    "tipsOffNote": "Bacșișurile și trimiterile către tine sunt oprite cât timp asta e activă. Dezactiveaz-o ca să primești din nou bacșișuri.",
+    "themeBuilding": "În curând"
   },
   "common": {
     "remove": "Ștergere",

@@ -3926,7 +3926,8 @@
     "messagesShowCountDesc": "See how many messages you never read, no be only the glow",
     "pushNotRegisteredDescIos": "Notifications no fit reach you when the app close: this iPhone never register for push. Check say notifications dey allowed for Riftn for Settings, then open the app again.",
     "publicChatInBar": "Public Chat for di bottom bar",
-    "publicChatInBarDesc": "One tap enter Public Chat from di bar for bottom of di screen"
+    "publicChatInBarDesc": "One tap enter Public Chat from di bar for bottom of di screen",
+    "themeBuilding": "E go soon come"
   },
   "common": {
     "refresh": "Refresh",

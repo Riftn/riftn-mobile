@@ -3722,7 +3722,8 @@
     "usernameAvailable": "यूजरनेम मिलत हे",
     "languageLoadFailed": "भासा नी बदललक। फिर कोसिस करा।",
     "publicChatInBar": "नीचे बार में पब्लिक चैट",
-    "publicChatInBarDesc": "स्क्रीन कर नीचे वाला बार से एके टैप में पब्लिक चैट"
+    "publicChatInBarDesc": "स्क्रीन कर नीचे वाला बार से एके टैप में पब्लिक चैट",
+    "themeBuilding": "जल्दी आवत हे"
   },
   "common": {
     "mute": "आवाज बंद करा",

@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Willakuykunapi yupayta rikuchiy",
     "messagesShowCountDesc": "Hayk'a willakuykuna mana leesqa kasqanta rikuy, mana k'anchaylla",
     "pushNotRegisteredDescIos": "Willakuykunaqa app wisq'asqa kachkaptin mana chayamusunkichu: kay iPhoneqa mana hayk'appas pushpaq qillqakurqanchu. Churanapi Riftnpaq willakuykuna saqisqa kasqanta qhaway, chaymanta appta hukmanta kichay.",
-    "tipsOffNote": "Kay kichasqa kachkaptinqa, propinakuna, apachiykunapas qamman wisq'asqa kanku. Wisq'ay hukmanta propinata chaskinaykipaq."
+    "tipsOffNote": "Kay kichasqa kachkaptinqa, propinakuna, apachiykunapas qamman wisq'asqa kanku. Wisq'ay hukmanta propinata chaskinaykipaq.",
+    "themeBuilding": "Ña chayamuspa"
   },
   "common": {
     "refresh": "Musuqchay",

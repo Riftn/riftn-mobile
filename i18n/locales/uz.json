@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Xabarlarda sonni ko'rsatish",
     "messagesShowCountDesc": "Faqat yorug'lik o'rniga nechta xabar o'qilmaganini ko'ring",
     "pushNotRegisteredDescIos": "Ilova yopiqligida bildirishnomalar sizga yetib bormaydi: bu iPhone push uchun ro'yxatdan o'tmagan. Sozlamalarda Riftn uchun bildirishnomalarga ruxsat berilganini tekshiring, so'ng ilovani qayta oching.",
-    "tipsOffNote": "Bu yoqilganda sizga tiplar va o'tkazmalar o'chiq bo'ladi. Yana tip olish uchun buni o'chiring."
+    "tipsOffNote": "Bu yoqilganda sizga tiplar va o'tkazmalar o'chiq bo'ladi. Yana tip olish uchun buni o'chiring.",
+    "themeBuilding": "Tez orada"
   },
   "common": {
     "refresh": "Yangilash",

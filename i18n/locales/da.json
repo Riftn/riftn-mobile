@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Vis tallet på Beskeder",
     "messagesShowCountDesc": "Se hvor mange beskeder der er ulæste i stedet for bare lyset",
     "pushNotRegisteredDescIos": "Notifikationer kan ikke nå dig, mens appen er lukket: denne iPhone har aldrig registreret sig til push. Tjek, at notifikationer er tilladt for Riftn i Indstillinger, og åbn så appen igen.",
-    "tipsOffNote": "Drikkepenge og overførsler til dig er slået fra, mens dette er slået til. Slå det fra for at modtage drikkepenge igen."
+    "tipsOffNote": "Drikkepenge og overførsler til dig er slået fra, mens dette er slået til. Slå det fra for at modtage drikkepenge igen.",
+    "themeBuilding": "Kommer snart"
   },
   "common": {
     "refresh": "Opdater",

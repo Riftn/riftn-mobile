@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Mesajlarda sayı göstər",
     "messagesShowCountDesc": "Sadəcə işıqlanma əvəzinə neçə oxunmamış mesaj olduğunu görün",
     "pushNotRegisteredDescIos": "Tətbiq bağlı olanda bildirişlər sizə çata bilmir: bu iPhone push üçün heç vaxt qeydiyyatdan keçməyib. Parametrlərdə Riftn üçün bildirişlərə icazə verildiyini yoxlayın, sonra tətbiqi yenidən açın.",
-    "tipsOffNote": "Bu aktiv olduqda sizə bəxşişlər və göndərişlər bağlıdır. Yenidən bəxşiş almaq üçün onu söndürün."
+    "tipsOffNote": "Bu aktiv olduqda sizə bəxşişlər və göndərişlər bağlıdır. Yenidən bəxşiş almaq üçün onu söndürün.",
+    "themeBuilding": "Tezliklə gəlir"
   },
   "common": {
     "refresh": "Yenilə",

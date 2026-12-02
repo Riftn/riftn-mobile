@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Whakaatu te tau ki ngā Karere",
     "messagesShowCountDesc": "Tirohia te maha o ngā karere kāore anō kia pānuitia, kaua ko te kānapanapa anake",
     "pushNotRegisteredDescIos": "Kāore e tae atu ngā whakamōhio ki a koe i te wā e kati ana te taupānga: kāore rawa tēnei iPhone i rēhita mō te pana. Tirohia kua whakaaetia ngā whakamōhio mō Riftn i ngā Tautuhinga, kātahi ka huaki anō i te taupānga.",
-    "tipsOffNote": "Kua weto ngā koha me ngā tuku ki a koe i te wā e kā ana tēnei. Wetohia kia whiwhi koha anō."
+    "tipsOffNote": "Kua weto ngā koha me ngā tuku ki a koe i te wā e kā ana tēnei. Wetohia kia whiwhi koha anō.",
+    "themeBuilding": "Kāore e roa ka tae mai"
   },
   "common": {
     "refresh": "Whakahou",

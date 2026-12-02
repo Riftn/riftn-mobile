@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Bonisa inombolo ku-Layezo",
     "messagesShowCountDesc": "Bona ukuthi mingaki imilayezo engafundiwe esikhundleni sokukhanya nje",
     "pushNotRegisteredDescIos": "Izaziso azikwazi ukufinyelela kuwe uma i-app ivaliwe: le iPhone ayizange ibhaliselwe i-push. Hlola ukuthi izaziso zivunyelwe ku-Riftn Kuzilungiselelo, bese uvula i-app futhi.",
-    "tipsOffNote": "Amathiphu nokuthunyelwa kuwe kuvaliwe ngesikhathi lokhu kuvuliwe. Kuvale ukuze uphinde uthole amathiphu."
+    "tipsOffNote": "Amathiphu nokuthunyelwa kuwe kuvaliwe ngesikhathi lokhu kuvuliwe. Kuvale ukuze uphinde uthole amathiphu.",
+    "themeBuilding": "Kuyeza maduze"
   },
   "common": {
     "remove": "Susa",

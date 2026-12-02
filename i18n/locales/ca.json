@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Mostra el número a Missatges",
     "messagesShowCountDesc": "Mira quants missatges no has llegit en lloc de només la llum",
     "pushNotRegisteredDescIos": "Les notificacions no et poden arribar amb l'app tancada: aquest iPhone no s'ha registrat mai per a les notificacions push. Comprova que les notificacions de Riftn estan permeses a Configuració i torna a obrir l'app.",
-    "tipsOffNote": "Les propines i els enviaments a tu estan desactivats mentre això estigui activat. Desactiva-ho per tornar a rebre propines."
+    "tipsOffNote": "Les propines i els enviaments a tu estan desactivats mentre això estigui activat. Desactiva-ho per tornar a rebre propines.",
+    "themeBuilding": "Properament"
   },
   "common": {
     "refresh": "Actualitzar",

@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Tampilake angka ing Pesen",
     "messagesShowCountDesc": "Deleng pira pesen sing durung diwaca, ora mung cahyane",
     "pushNotRegisteredDescIos": "Notifikasi ora bisa tekan nalika aplikasi ditutup: iPhone iki durung tau ndhaftar push. Priksa manawa notifikasi diidinake kanggo Riftn ing Setelan, banjur bukak aplikasi maneh.",
-    "tipsOffNote": "Tip lan kiriman marang sampeyan mati salawase iki urip. Pateni supaya bisa nampa tip maneh."
+    "tipsOffNote": "Tip lan kiriman marang sampeyan mati salawase iki urip. Pateni supaya bisa nampa tip maneh.",
+    "themeBuilding": "Enggal teka"
   },
   "common": {
     "refresh": "Segarke",

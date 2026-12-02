@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Näita numbrit Sõnumitel",
     "messagesShowCountDesc": "Vaata, mitu sõnumit on lugemata, mitte ainult helendust",
     "pushNotRegisteredDescIos": "Teavitused ei jõua sinuni, kui rakendus on suletud: see iPhone pole kunagi tõuketeavitustele registreerunud. Kontrolli seadetes, et Riftnile on teavitused lubatud, ja ava rakendus uuesti.",
-    "tipsOffNote": "Jootrahad ja saatmised sulle on välja lülitatud, kuni see on sees. Lülita see välja, et taas jootraha saada."
+    "tipsOffNote": "Jootrahad ja saatmised sulle on välja lülitatud, kuni see on sees. Lülita see välja, et taas jootraha saada.",
+    "themeBuilding": "Peagi tulemas"
   },
   "common": {
     "refresh": "Värskenda",

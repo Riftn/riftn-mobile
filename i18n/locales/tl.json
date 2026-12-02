@@ -3953,7 +3953,8 @@
     "messagesShowCount": "Ipakita ang bilang sa Messages",
     "messagesShowCountDesc": "Tingnan kung ilang mensahe ang hindi pa nababasa sa halip na ilaw lang",
     "pushNotRegisteredDescIos": "Hindi ka maaabot ng mga notification habang nakasara ang app: hindi kailanman nag-register para sa push ang iPhone na ito. Tiyaking pinapayagan ang notification para sa Riftn sa Settings, saka buksan ulit ang app.",
-    "tipsOffNote": "Naka-off ang mga tip at padala sa iyo habang naka-on ito. I-off ito para makatanggap ulit ng tip."
+    "tipsOffNote": "Naka-off ang mga tip at padala sa iyo habang naka-on ito. I-off ito para makatanggap ulit ng tip.",
+    "themeBuilding": "Malapit na"
   },
   "common": {
     "refresh": "I-refresh",

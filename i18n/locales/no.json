@@ -3933,7 +3933,8 @@
     "messagesShowCount": "Vis tallet på Meldinger",
     "messagesShowCountDesc": "Se hvor mange meldinger som er uleste i stedet for bare gløden",
     "pushNotRegisteredDescIos": "Varsler når deg ikke mens appen er lukket: denne iPhonen registrerte seg aldri for push. Sjekk at varsler er tillatt for Riftn i Innstillinger, og åpne appen igjen.",
-    "tipsOffNote": "Tips og overføringer til deg er av mens dette er på. Slå det av for å få tips igjen."
+    "tipsOffNote": "Tips og overføringer til deg er av mens dette er på. Slå det av for å få tips igjen.",
+    "themeBuilding": "Kommer snart"
   },
   "common": {
     "refresh": "Oppdater",

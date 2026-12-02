@@ -3953,7 +3953,8 @@
     "messagesShowCount": "Visa antalet på Meddelanden",
     "messagesShowCountDesc": "Se hur många meddelanden som är olästa i stället för bara ljuspunkten",
     "pushNotRegisteredDescIos": "Aviseringar kan inte nå dig när appen är stängd: den här iPhonen registrerades aldrig för push. Kontrollera att aviseringar är tillåtna för Riftn i Inställningar och öppna sedan appen igen.",
-    "tipsOffNote": "Dricks och överföringar till dig är avstängda medan detta är på. Stäng av det för att få dricks igen."
+    "tipsOffNote": "Dricks och överföringar till dig är avstängda medan detta är på. Stäng av det för att få dricks igen.",
+    "themeBuilding": "Kommer snart"
   },
   "common": {
     "refresh": "Uppdatera",
