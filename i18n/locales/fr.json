@@ -1416,10 +1416,12 @@
   },
   "nav": {
     "earnings": "Gains",
+    "activity": "Activité",
     "playcoins": "Pièces de jeu",
     "launchpad": "Launchpad",
     "findWords": {
       "earnings": "gains, revenus, ma semaine, pourboires, j’aime, vues, statistiques",
+      "activity": "activité, ce qui se passe, transactions récentes, ventes, mints, sorties, activité du marché",
       "playcoins": "pièces de jeu, créer une pièce, sillycoin, streamwich, portefeuille de jeu, clicker",
       "home": "accueil, fil, publications récentes, pour toi, abonnements, une",
       "profile": "mon profil, mon compte, ma page, mes publications, photo de profil, bio, abonnés",

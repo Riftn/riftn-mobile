@@ -1416,10 +1416,12 @@
   },
   "nav": {
     "earnings": "Inkomsten",
+    "activity": "Activiteit",
     "playcoins": "Speelmunten",
     "launchpad": "Launchpad",
     "findWords": {
       "earnings": "inkomsten, verdiensten, mijn week, fooien, likes, weergaven, statistieken",
+      "activity": "activiteit, wat er gebeurt, recente transacties, verkopen, mints, drops, marktactiviteit",
       "playcoins": "spelmunten, munt maken, sillycoin, streamwich, spelwallet, clicker",
       "home": "startpagina, tijdlijn, nieuwste berichten, voor jou, volgend, voorpagina",
       "profile": "mijn profiel, mijn account, mijn pagina, mijn berichten, profielfoto, bio, volgers",
