@@ -2271,10 +2271,12 @@
   },
   "nav": {
     "earnings": "Kazançlar",
+    "activity": "Hareketler",
     "playcoins": "Oyun Paraları",
     "launchpad": "Lanser Aracı",
     "findWords": {
       "earnings": "kazançlar, gelir, haftam, bahşişler, beğeniler, görüntülenmeler, istatistikler",
+      "activity": "hareketler, neler oluyor, son işlemler, satışlar, mint, yeni çıkanlar, piyasa hareketleri",
       "playcoins": "oyun paraları, para yap, sillycoin, streamwich, oyun cüzdanı, tıklama oyunu",
       "home": "ana sayfa, akış, son gönderiler, senin için, takip edilenler, ön sayfa",
       "profile": "profilim, hesabım, sayfam, gönderilerim, profil fotoğrafı, biyografi, takipçiler",
