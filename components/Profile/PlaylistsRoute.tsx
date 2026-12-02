@@ -9,6 +9,8 @@ import FeedCard from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
 import ProfileEmptyState from "./ProfileEmptyState";
+import { removeItemFromFolder } from "../../services/bookmark.service";
+import { toastError } from "../../libs/toast";
 import { getImageUrl } from "../../libs/misc";
 import PlaylistPlayRow from "./PlaylistPlayRow";
 import { loadAllPublicPlaylistItems } from "../../libs/playlistPlay";
@@ -95,6 +97,21 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
       .catch((e: any) => setItemsError(e?.message || t("bookmarks.playlist.unavailable")))
       .finally(() => setItemsLoading(false));
   }, [fetchItems, t]);
+
+  const [removing, setRemoving] = useState<number | null>(null);
+  const removeItem = useCallback(async (tokenId: number) => {
+    if (!open) return;
+    setRemoving(tokenId);
+    try {
+      await removeItemFromFolder(open.id, tokenId);
+      setItems((prev) => prev.filter((it) => it.tokenId !== tokenId));
+      setPlaylists((prev) => prev.map((p) => (p.id === open.id ? { ...p, itemCount: Math.max(0, (p.itemCount ?? 1) - 1) } : p)));
+    } catch {
+      toastError(t("bookmarks.playlist.removeFailed"));
+    } finally {
+      setRemoving(null);
+    }
+  }, [open, t]);
 
   const closePlaylist = useCallback(() => {
     setOpen(null);
@@ -208,12 +225,32 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
         data={items}
         keyExtractor={itemKeyExtractor}
         renderItem={({ item, index }) => (
-          <FeedCard
-            item={item}
-            isVisible={isItemVisible(itemKeyExtractor(item, index))}
-            isAutoplayActive={isItemAutoplayActive(itemKeyExtractor(item, index))}
-            onBeforeNavigate={onBeforeNavigate}
-          />
+          <View>
+            <FeedCard
+              item={item}
+              isVisible={isItemVisible(itemKeyExtractor(item, index))}
+              isAutoplayActive={isItemAutoplayActive(itemKeyExtractor(item, index))}
+              onBeforeNavigate={onBeforeNavigate}
+            />
+            {/* The owner takes a post out right here, not only from Saved. */}
+            {isOwnProfile && typeof item.tokenId === "number" && (
+              <Pressable
+                onPress={() => removeItem(item.tokenId as number)}
+                disabled={removing === item.tokenId}
+                accessibilityRole="button"
+                accessibilityLabel={t("bookmarks.playlist.remove")}
+                hitSlop={6}
+                style={styles.removeRow}
+              >
+                {removing === item.tokenId ? (
+                  <ActivityIndicator size="small" color="#A1A1AA" />
+                ) : (
+                  <Icon name="X" size={14} color="#A1A1AA" />
+                )}
+                <Text style={styles.removeText}>{t("bookmarks.playlist.remove")}</Text>
+              </Pressable>
+            )}
+          </View>
         )}
         ListHeaderComponent={header}
         contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 80 }}
@@ -310,6 +347,8 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
 };
 
 const styles = StyleSheet.create({
+  removeRow: { flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 6, paddingHorizontal: 10, paddingVertical: 6, marginTop: -4, marginBottom: 8 },
+  removeText: { color: "#A1A1AA", fontSize: 12, fontWeight: "500" },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 40 },
   row: { gap: 12, marginBottom: 12 },
   card: {

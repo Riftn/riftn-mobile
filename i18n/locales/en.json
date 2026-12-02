@@ -2901,7 +2901,7 @@
     "loginDescription": "Log in to view and manage your saved bookmarks.",
     "playlist": {
       "makePublic": "Public playlist",
-      "makePublicHint": "Anyone can see this folder on your profile.",
+      "makePublicHint": "Anyone can see this folder on your profile.", "remove": "Remove from playlist", "removeFailed": "Couldn't remove it. Try again.",
       "publicBadge": "Public",
       "copyLink": "Copy playlist link",
       "linkCopied": "Playlist link copied",

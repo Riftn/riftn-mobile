@@ -3361,7 +3361,7 @@
     "loginDescription": "Log in om je opgeslagen bladwijzers te bekijken en beheren.",
     "playlist": {
       "makePublic": "Openbare afspeellijst",
-      "makePublicHint": "Iedereen kan deze map op je profiel zien.",
+      "makePublicHint": "Iedereen kan deze map op je profiel zien.", "remove": "Uit afspeellijst halen", "removeFailed": "Verwijderen lukte niet. Probeer het opnieuw.",
       "publicBadge": "Openbaar",
       "copyLink": "Afspeellijstlink kopiëren",
       "linkCopied": "Afspeellijstlink gekopieerd",
