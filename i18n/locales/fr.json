@@ -3334,6 +3334,7 @@
     "postRemoved": "Votre publication a été supprimée",
     "newNotification": "Nouvelle notification",
     "oneOther": "1 autre",
+    "nameAndOthers": "{{name}} et {{others}}",
     "nOthers": "{{count}} autres",
     "reactions": "Réactions",
     "payments": "Paiements",
