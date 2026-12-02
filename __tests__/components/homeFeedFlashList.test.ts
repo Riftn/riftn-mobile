@@ -413,7 +413,8 @@ describe('home feed on FlashList: pages off screen', () => {
   it('drops a deleted post from the rows at once', () => {
     // A card that only hides itself loses that once its cell is reused.
     expect(feed).toContain('const deletedVersion = useDeletedPostsVersion();');
-    expect(feed).toContain('[data, tombstonesReady, deletedVersion, dislikedVersion],');
+    expect(feed).toContain('[tombstonesReady, deletedVersion, dislikedVersion],');
+    expect(feed).toContain('[readPages, data?.pages]');
   });
 });
 
