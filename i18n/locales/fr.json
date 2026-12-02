@@ -3785,6 +3785,11 @@
     "tryAgain": "Réessayer"
   },
   "music": {
+    "radioFavorites": "Favoris",
+    "radioFavoriteAdded": "Ajoutée aux favoris",
+    "radioFavoriteRemoved": "Retirée des favoris",
+    "radioAddFavorite": "Ajouter {{name}} aux favoris",
+    "radioRemoveFavorite": "Retirer {{name}} des favoris",
     "listeningCount_one": "{{count}} en écoute",
     "listeningCount_other": "{{count}} en écoute",
     "viewsCount_one": "{{views}} vue",
