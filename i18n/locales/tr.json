@@ -8155,6 +8155,8 @@
   },
   "audioPost": {
     "playAll": "Tümünü çal",
+    "playMusic": "Müziği çal",
+    "playVideos": "Videoları oynat",
     "shuffle": "Karıştır",
     "crossfade": "Geçiş",
     "off": "kapalı",

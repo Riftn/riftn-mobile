@@ -7328,6 +7328,8 @@
   },
   "audioPost": {
     "playAll": "تشغيل الكل",
+    "playMusic": "تشغيل الموسيقى",
+    "playVideos": "تشغيل الفيديوهات",
     "shuffle": "ترتيب عشوائي",
     "crossfade": "تداخل",
     "off": "متوقف",

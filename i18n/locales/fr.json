@@ -7305,6 +7305,8 @@
   },
   "audioPost": {
     "playAll": "Tout lire",
+    "playMusic": "Lire la musique",
+    "playVideos": "Lire les vidéos",
     "shuffle": "Aléatoire",
     "crossfade": "Fondu",
     "off": "non",
