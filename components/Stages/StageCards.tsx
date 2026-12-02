@@ -37,6 +37,7 @@ import StageCoverArt from "./StageCoverArt";
 import StageRecordingPlayer from "./StageRecordingPlayer";
 import StageRecordingLanguage from './StageRecordingLanguage';
 import { storedAvatarSources } from "../../libs/misc";
+import { COLOURFUL } from "../../theme/colors";
 import { radius } from "../../theme/radius";
 import { ShareLinks } from "../../navigation/linking.config";
 import { useStageReminder, useStageReminderFaces } from "../../hooks/useStageReminder";
@@ -229,7 +230,8 @@ export const LiveStageCard: React.FC<{
   onEnd?: () => void;
 }> = ({ space, isCurrent, isMine, isBusy = false, onOpen, onEnd }) => {
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, themeChoice } = useAppTheme();
+  const colourful = themeChoice === COLOURFUL;
   const heads = Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0));
   const isRadio = isRadioShow(space);
   const action = isCurrent ? stageRoomLabel(t, 'returnToStage') : stageRoomLabel(t, 'join');
@@ -278,7 +280,8 @@ export const LiveStageCard: React.FC<{
         </View>
         <View style={styles.liveActions}>
           <KitButton label={action} onPress={onOpen} disabled={isBusy}
-            icon={isBusy ? <ActivityIndicator size="small" /> : undefined} />
+            gradient={colourful ? ['#5947cd', '#7136b8'] : undefined}
+            icon={isBusy ? <ActivityIndicator size="small" color={colourful ? '#FFFFFF' : undefined} /> : colourful ? <Icon name="Mic" size={16} color="#FFFFFF" /> : undefined} />
           <View style={styles.topActions}>
             <TouchableOpacity onPress={() => shareStage(space)} hitSlop={8}
               style={[styles.iconBtn, isMinimal && m.outline]} accessibilityRole="button"
