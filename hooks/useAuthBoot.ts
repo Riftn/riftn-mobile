@@ -104,6 +104,12 @@ export function useAuthBoot<User>({
           hasSeenAuth(),
         ]);
         markLaunchPhase('authStorageReady');
+        // A token issued to another wallet than the cached account cannot
+        // write anything; restoring it leaves the person stuck half signed in.
+        if (userData && token && await tokenRefreshManager.dropBlendedSession?.()) {
+          log.warn('boot:blended-session:signed-out');
+          return;
+        }
         
         if (seenAuth) setIsFirstTimeUser(false);
         const verifiedCache = !!(userData && token && await canRestoreCachedProfile?.(userData, token));
