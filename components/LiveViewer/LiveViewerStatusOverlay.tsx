@@ -1,5 +1,5 @@
 /**
- * The paused / ended / scheduled / offline / loading card over a stream.
+ * The paused / ended / scheduled / offline card over a stream.
  *
  * Same chrome as the rest of the viewer: one glass card, a lucide icon rather
  * than an emoji glyph, and no hue. The emoji headings (a TV set for "Stream
@@ -8,7 +8,6 @@
  */
 import React, { memo, useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { DeHubLoader } from "../DeHubLoader";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -23,7 +22,7 @@ import { ChromeFill, TEXT_SHADOW } from "../common/ViewerChrome";
 import { useTranslation } from "react-i18next";
 
 interface LiveViewerStatusOverlayProps {
-  status: "paused" | "ended" | "scheduled" | "offline" | "loading" | null;
+  status: "paused" | "ended" | "scheduled" | "offline" | null;
   graceCountdown: number;
   scheduledForDate: Date | null;
   endedAtDate: Date | null;
@@ -84,14 +83,6 @@ const LiveViewerStatusOverlay: React.FC<LiveViewerStatusOverlayProps> = ({
   }, [endedAtDate, startedAtDate]);
 
   if (!status) return null;
-
-  if (status === "loading") {
-    return (
-      <View style={[StyleSheet.absoluteFill, styles.centre]} pointerEvents="none" accessibilityLabel={t("liveViewer.loadingStream")}>
-        <DeHubLoader size={40} />
-      </View>
-    );
-  }
 
   if (status === "paused") {
     const mins = Math.floor(graceCountdown / 60);
