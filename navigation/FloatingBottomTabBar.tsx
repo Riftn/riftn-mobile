@@ -349,7 +349,7 @@ const NavButton = memo<{
       >
         <KeepDarkScope>
           <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerColourful]}>
-            <LinearGradient colors={[...COLOURFUL_GRADIENT]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 12 }]} />
+            <LinearGradient colors={[...COLOURFUL_GRADIENT]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <View style={{ zIndex: 1 }}><Icon name="Plus" size={28} color="#FFFFFF" /></View>
           </View>
         </KeepDarkScope>
@@ -1101,6 +1101,7 @@ const styles = StyleSheet.create({
   // Colourful: the lit tab glows pink.
   activeColourful: glowIcon("#ff4fa3", 10, 0.75),
   centerColourful: {
+    borderRadius: 18,
     backgroundColor: "transparent",
     borderColor: "rgba(255, 255, 255, 0.35)",
     overflow: "hidden",
