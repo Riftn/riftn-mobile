@@ -20388,6 +20388,9 @@
       "ownHint": "Buradaki mesajların onu besler: dakikada bir atıştırmalık, günde en fazla 10. Diğerleri dokunarak ödül verebilir."
     },
     "chatToday": "Bugünkü sohbet atıştırmalıkları: {{cap}} içinde {{done}}",
+    "postFedOwn": "Bugünkü gönderin onu besledi",
+    "postFed": "Bugünkü gönderi onu besledi",
+    "postHint": "Bugünkü ilk gönderin büyük bir öğün",
     "stage": {
       "egg": "Yumurta",
       "baby": "Bebek",

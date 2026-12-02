@@ -19785,6 +19785,9 @@
       "ownHint": "Je berichten hier voeren het: één snack per minuut, tot 10 per dag. Anderen kunnen erop tikken om het een traktatie te geven."
     },
     "chatToday": "Chatsnacks vandaag: {{done}} van {{cap}}",
+    "postFedOwn": "Gevoed door je post van vandaag",
+    "postFed": "Gevoed door de post van vandaag",
+    "postHint": "Je eerste post vandaag is een grote maaltijd",
     "stage": {
       "egg": "Ei",
       "baby": "Baby",
