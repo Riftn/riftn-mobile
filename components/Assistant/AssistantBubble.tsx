@@ -188,7 +188,7 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
           {!!message.content && (
             <View style={[s.content, s.userContent]}>
               <GlassIndicator borderRadius={16} />
-              <Text style={s.text}>{message.content}</Text>
+              <Text selectable style={s.text}>{message.content}</Text>
             </View>
           )}
         </View>
@@ -229,7 +229,7 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
       <View style={hasMedia ? s.wideColumn : s.column}>
         {displayText.length > 0 && (
           <View style={[s.content, s.aiContent]}>
-            <MarkdownText content={message.isError ? displayText.replace(/\bDHB\b/g, t('tip.tokensUnit')) : displayText} style={MARKDOWN_STYLE} />
+            <MarkdownText content={message.isError ? displayText.replace(/\bDHB\b/g, t('tip.tokensUnit')) : displayText} style={MARKDOWN_STYLE} selectable />
           </View>
         )}
 
