@@ -2093,6 +2093,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
         ) : mediaAttachment ? (
           <CommentMediaPreview
             media={mediaAttachment}
+            onChange={setMediaAttachment}
             onRemove={handleRemoveMedia}
             onSend={handleSendMedia}
             sending={mediaPosting}
