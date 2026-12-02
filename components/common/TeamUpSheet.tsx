@@ -36,6 +36,9 @@ import Icon from '../ui/Icon';
 import SuperPowerIcon from './SuperPowerIcon';
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+// Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
+const exactTokens = new Intl.NumberFormat('en', { maximumFractionDigits: 0 });
+const formatPooled = (n: number) => exactTokens.format(Math.floor(Number(n) || 0));
 // Mirrors the server's caps so the counter and the refusal never disagree.
 const DESCRIPTION_MAX = 280;
 const REQUEST_MESSAGE_MAX = 200;
@@ -204,7 +207,7 @@ export default function TeamUpSheet({
                 <View style={styles.right}>
                   <Text style={styles.teamTier}>{tierLabel(team.tier)}</Text>
                   <Text style={styles.muted}>
-                    {t('teamUp.pooled', { amount: compact.format(team.pooledBadgeBalance) })}
+                    {t('teamUp.pooled', { amount: formatPooled(team.pooledBadgeBalance) })}
                   </Text>
                 </View>
               </View>
@@ -503,7 +506,7 @@ export default function TeamUpSheet({
                           count: candidate.memberCount,
                           max: candidate.maxMembers,
                           tier: tierLabel(candidate.tier),
-                          amount: compact.format(candidate.pooledBadgeBalance),
+                          amount: formatPooled(candidate.pooledBadgeBalance),
                         })}
                       </Text>
                     </View>

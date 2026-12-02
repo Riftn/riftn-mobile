@@ -260,6 +260,10 @@ export default function FractionsScreen() {
         listing={buying}
         onClose={() => setBuying(null)}
         onSignIn={signIn}
+        onOpenPost={(l) => {
+          setBuying(null);
+          openPost(l.token_id);
+        }}
         onMakeOffer={(l) => {
           setBuying(null);
           setOffering({
