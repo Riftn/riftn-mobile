@@ -357,7 +357,10 @@ const LiveChatScreen: React.FC = () => {
     [shownMessages, room?.pinnedMessages, t, i18n.language],
   );
 
+  const scrollEpoch = useRef(0);
+  useEffect(() => () => { scrollEpoch.current++; }, []);
   const scrollToBottom = useCallback((animated = true) => {
+    const epoch = ++scrollEpoch.current;
     const maxOffset = contentHeightRef.current - layoutHeightRef.current;
     if (maxOffset > 0) {
       // From far up an animated scroll crawls through unmeasured rows and
@@ -365,7 +368,9 @@ const LiveChatScreen: React.FC = () => {
       const lead = Math.round(layoutHeightRef.current * 1.25);
       if (animated && maxOffset - scrollOffsetRef.current > lead) {
         flatListRef.current?.scrollToOffset({ offset: maxOffset - lead, animated: false });
-        requestAnimationFrame(() => flatListRef.current?.scrollToOffset({ offset: maxOffset, animated: true }));
+        requestAnimationFrame(() => {
+          if (epoch === scrollEpoch.current) flatListRef.current?.scrollToOffset({ offset: maxOffset, animated: true });
+        });
         return;
       }
       flatListRef.current?.scrollToOffset({ offset: maxOffset, animated });
@@ -485,7 +490,7 @@ const LiveChatScreen: React.FC = () => {
       const distanceFromBottom = contentSize.height - layoutMeasurement.height - contentOffset.y;
       // An older stretch opened from search has no "bottom" to follow: its
       // end reads the next lines on, it does not pin the list there.
-      const nextAtBottom = distanceFromBottom < 120 && !hasNewer;
+      const nextAtBottom = distanceFromBottom <= 12 && !hasNewer;
       // Same-value sets bail out in React, so this re-renders only on a flip.
       setAtBottom(nextAtBottom);
       isAtBottomRef.current = nextAtBottom;
@@ -509,7 +514,6 @@ const LiveChatScreen: React.FC = () => {
   const readSpotPagesRef = useRef(0);
   const readTrackingRef = useRef(false);
   const unreadPlacedRef = useRef(false);
-  const [unreadBelow, setUnreadBelow] = useState(0);
   // Every message below the screen: the number on the scroll-down button.
   const [linesBelow, setLinesBelow] = useState(0);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
@@ -569,7 +573,9 @@ const LiveChatScreen: React.FC = () => {
     if (!unreadAnchor || unreadPlacedRef.current) return;
     const index = indexOfMessage(unreadAnchor.id);
     if (index < 0) return;
-    const timer = setTimeout(() => {
+    const timer = requestAnimationFrame(() => {
+      if (unreadPlacedRef.current) return;
+      scrollEpoch.current++;
       unreadPlacedRef.current = true;
       isAtBottomRef.current = false;
       setAtBottom(false);
@@ -578,9 +584,12 @@ const LiveChatScreen: React.FC = () => {
       } catch { /* onScrollToIndexFailed */ }
       // Shown once the rows at the marker have drawn.
       requestAnimationFrame(() => requestAnimationFrame(() => setLanded(true)));
-      setTimeout(() => { readTrackingRef.current = true; reportReadSpotRef.current(); }, 600);
-    }, 150);
-    return () => clearTimeout(timer);
+      setTimeout(() => {
+        readTrackingRef.current = true;
+        reportReadSpotRef.current();
+      }, 250);
+    });
+    return () => cancelAnimationFrame(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unreadAnchor, listItems]);
 
@@ -599,19 +608,31 @@ const LiveChatScreen: React.FC = () => {
       return;
     }
   };
+  const rowPositions = useMemo(() => {
+    const after = new Array<number>(listItems.length);
+    let count = 0;
+    let marker = -1;
+    for (let i = listItems.length - 1; i >= 0; i--) {
+      after[i] = count;
+      const row = listItems[i];
+      if (row.type !== "message") continue;
+      if (row.data._id === unreadAnchor?.id) marker = i;
+      count++;
+    }
+    return { after, marker };
+  }, [listItems, unreadAnchor]);
+  const positionsRef = useRef(rowPositions);
+  positionsRef.current = rowPositions;
   const refreshUnreadJump = useCallback(() => {
-    const anchor = unreadAnchorRef.current;
     const range = visibleRangeRef.current;
-    if (!anchor || !range) { setUnreadBelow(0); setUnreadMarkerAbove(false); return; }
-    let below = 0;
-    for (const id of anchor.ids) if (indexOfMessage(id) > range.max) below++;
-    setUnreadBelow(below);
-    const at = indexOfMessage(anchor.id);
+    if (!range) return;
+    const { after, marker: at } = positionsRef.current;
+    setLinesBelow(after[range.max] ?? 0);
     setUnreadMarkerAbove(at >= 0 && at < range.min);
     if (at >= range.min && at <= range.max) setUnreadMarkerSeen(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { refreshUnreadJump(); }, [unreadAnchor, refreshUnreadJump]);
+  useEffect(refreshUnreadJump, [rowPositions, refreshUnreadJump]);
   // ─── Replies and mentions since you last read ────────────────────────────
   // Telegram's "@" bubble: a line that answers you or tags you, newer than
   // your read spot, stays in the bubble until it has been on screen.
@@ -664,15 +685,6 @@ const LiveChatScreen: React.FC = () => {
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ index: number | null; item?: any }> }) => {
     const idx = viewableItems.map((v) => v.index).filter((i): i is number => typeof i === "number");
     visibleRangeRef.current = idx.length ? { min: Math.min(...idx), max: Math.max(...idx) } : null;
-    // Oldest at the top: every message row after the last visible one is below.
-    if (idx.length) {
-      const list = listItemsRef.current;
-      let below = 0;
-      for (let i = Math.max(...idx) + 1; i < list.length; i++) if (list[i]?.type === "message") below++;
-      setLinesBelow(below);
-    } else {
-      setLinesBelow(0);
-    }
     markPingsSeen(
       viewableItems
         .map((v) => v.item)
@@ -688,6 +700,8 @@ const LiveChatScreen: React.FC = () => {
     if (!anchor) return;
     const index = indexOfMessage(anchor.id);
     if (index < 0) return;
+    scrollEpoch.current++;
+    scrollRetryRef.current = 0;
     isAtBottomRef.current = false;
     try {
       flatListRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0 });
@@ -1096,6 +1110,7 @@ const LiveChatScreen: React.FC = () => {
       highlightTimersRef.current.forEach(clearTimeout);
       highlightTimersRef.current = [];
       setHighlightedId(null);
+      scrollEpoch.current++;
       scrollRetryRef.current = 0;
       const range = visibleRangeRef.current;
       // Rows near the screen are already measured: one smooth glide.
@@ -1485,11 +1500,17 @@ const LiveChatScreen: React.FC = () => {
           ListHeaderComponent={ListHeader}
           ListEmptyComponent={ListEmpty}
           onScroll={handleScroll}
+              onScrollBeginDrag={() => {
+                scrollEpoch.current++;
+                setReadDecided(true);
+                unreadPlacedRef.current = true;
+                readTrackingRef.current = true;
+              }}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
           onContentSizeChange={handleContentSizeChange}
           onLayout={handleLayout}
-          scrollEventThrottle={100}
+          scrollEventThrottle={16}
           inverted={false}
           initialNumToRender={30}
           maxToRenderPerBatch={20}
@@ -1507,17 +1528,24 @@ const LiveChatScreen: React.FC = () => {
             // Row not drawn yet: hop near it without animating, then glide
             // the rest once it is measured. Two tries at most, no loops.
             if (scrollRetryRef.current >= 2) return;
-            scrollRetryRef.current += 1;
+                scrollRetryRef.current += 1;
+                const epoch = scrollEpoch.current;
+                const target = listItemsRef.current[info.index];
+                if (target?.type !== "message") return;
             flatListRef.current?.scrollToOffset({
               offset: Math.max(0, info.averageItemLength * info.index - layoutHeightRef.current * 0.6),
               animated: false,
             });
             setTimeout(() => {
-              try {
-                flatListRef.current?.scrollToIndex({
-                  index: info.index,
-                  animated: true,
-                  viewPosition: 0.3,
+                  if (epoch !== scrollEpoch.current) return;
+                  const index = indexOfMessage(target.data._id);
+                  if (index < 0) return;
+                  const marker = target.data._id === unreadAnchorRef.current?.id;
+                  try {
+                    flatListRef.current?.scrollToIndex({
+                      index,
+                      animated: !marker,
+                      viewPosition: marker ? 0 : 0.3,
                 });
               } catch { /* retried above */ }
             }, 80);
@@ -1537,13 +1565,13 @@ const LiveChatScreen: React.FC = () => {
           // Same control as DMs: up to the unread line until it has been seen,
           // then down to the newest, with the unread lines still below.
           const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-          const show = up || hasNewer || unreadBelow > 0 || (!atBottom && messages.length > 10);
+            const show = up || hasNewer || (!atBottom && (linesBelow > 0 || messages.length > 10));
           return (
             <Animated.View pointerEvents="box-none" style={[{ position: "absolute", right: 16, bottom: composerHeight + 12 }, composerRideStyle]}>
               <UnreadJumpButton
                 show={show}
                 up={up}
-                count={Math.max(linesBelow, unreadBelow)}
+                count={atBottom ? 0 : linesBelow}
                 onPress={up ? scrollToUnreadMarker : () => (hasNewer ? void goToLatest() : scrollToBottom())}
               />
             </Animated.View>

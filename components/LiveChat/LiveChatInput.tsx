@@ -44,15 +44,15 @@ const WARN_THRESHOLD = 50;
  * padding, which is what used to make the text ride high inside the row.
  */
 const CONTROL = 38;
-const LINE = 20;
 
 const CONTROL_BOX = { width: CONTROL, height: CONTROL } as const;
-const INPUT_BOX = { minHeight: 52, paddingTop: 4, maxHeight: 128 } as const;
+const INPUT_BOX = { minHeight: 52, maxHeight: 128 } as const;
 const INPUT_TEXT = {
   margin: 0,
   padding: 0,
-  minHeight: LINE,
-  maxHeight: 124,
+  paddingTop: 4,
+  minHeight: 52,
+  maxHeight: 128,
   includeFontPadding: false,
   textAlignVertical: "top",
 } as const;
