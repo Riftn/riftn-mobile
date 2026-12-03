@@ -25,6 +25,7 @@ import {
   ActivityIndicator,
   TextInput,
   KeyboardAvoidingView,
+  AppState,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { Image } from "expo-image";
@@ -34,7 +35,7 @@ import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import AffiliateGuideCard from "../components/Affiliate/AffiliateGuideCard";
-import { useRoute } from "@react-navigation/native";
+import { useFocusEffect, useRoute } from "@react-navigation/native";
 import { PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -179,6 +180,13 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
 // ── Screen ──────────────────────────────────────────────────────────────────
 
 export default function AffiliateScreen() {
+  const user = useUser();
+  const wallet = user?.walletAddress || user?.address || null;
+  return <WalletAffiliateScreen key={wallet?.toLowerCase()} wallet={wallet} />;
+}
+
+function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
+  const requestId = useRef(0);
   const { t: _copy } = _useCopy();
   const guideRequested = (useRoute().params as { guide?: boolean } | undefined)?.guide === true;
   const insets = useSafeAreaInsets();
@@ -190,7 +198,6 @@ export default function AffiliateScreen() {
   const { isSignedIn, needsUsername } = useAuthState();
   useGateToHome(isSignedIn && !needsUsername);
 
-  const wallet: string | null = user?.walletAddress || user?.address || null;
   const displayName: string | null = user?.displayName || user?.username || null;
 
   const [stats, setStats] = useState<AffiliateStats | null>(null);
@@ -214,28 +221,38 @@ export default function AffiliateScreen() {
         setLoading(false);
         return;
       }
+      const request = ++requestId.current;
       if (!statsRef.current) setLoading(true);
       try {
         const fallbackName = `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
         const s = await loadAffiliateStats(wallet, displayName ?? fallbackName);
+        if (request !== requestId.current) return;
         setStats(s);
-        setLanding(s.landing);
+        setLanding.initialize(s.landing);
         if (opts?.refreshImage && s.code) {
           setImgLoaded(false);
           setImgVersion(String(Date.now()));
         }
       } catch (e) {
+        if (request !== requestId.current) return;
         toastError(t("affiliate.loadFailed", "Could not load affiliate stats"));
       } finally {
-        setLoading(false);
+        if (request === requestId.current) setLoading(false);
       }
     },
     [wallet, displayName, t, setLanding],
   );
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     void load();
-  }, [load]);
+    const subscription = AppState.addEventListener("change", state => {
+      if (state === "active") void load();
+    });
+    return () => {
+      requestId.current++;
+      subscription.remove();
+    };
+  }, [load]));
 
   useEffect(() => {
     setVisible(AFFILIATES_PAGE_SIZE);
@@ -276,6 +293,7 @@ export default function AffiliateScreen() {
     setSavingLanding(true);
     try {
       await saveAffiliateLanding(wallet, stats.code, landing);
+      setLanding.complete(landing, landing);
       setStats((current) => current ? { ...current, landing } : current);
       toastSuccess(t("affiliate.pagePublished"));
     } catch (error) {
@@ -283,7 +301,7 @@ export default function AffiliateScreen() {
     } finally {
       setSavingLanding(false);
     }
-  }, [wallet, stats?.code, landing, t]);
+  }, [wallet, stats?.code, landing, setLanding, t]);
 
   const l1List = stats?.l1List ?? [];
   const l2List = stats?.l2List ?? [];
