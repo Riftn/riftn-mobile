@@ -60,6 +60,7 @@ export function sanitiseNavOrder(value: unknown): string[] {
 const state: Record<NavOrderSurface, string[]> = { menu: EMPTY, bar: EMPTY, home: EMPTY };
 const listeners = new Set<() => void>();
 let loaded = false;
+const touched = new Set<NavOrderSurface>();
 
 function emit() {
   listeners.forEach((fn) => fn());
@@ -74,7 +75,7 @@ function load() {
         if (!raw) return;
         const ids = sanitiseNavOrder(JSON.parse(raw));
         // A write that landed while this read was in flight wins.
-        if (state[surface] === EMPTY && ids.length) {
+        if (!touched.has(surface) && ids.length) {
           state[surface] = ids;
           emit();
         }
@@ -100,6 +101,7 @@ export function useNavOrder(surface: NavOrderSurface): string[] {
 
 /** Device copy only. `saveNavOrder` also pushes to the account. */
 export function writeNavOrder(surface: NavOrderSurface, ids: string[]) {
+  touched.add(surface);
   const clean = sanitiseNavOrder(ids);
   state[surface] = clean.length ? clean : EMPTY;
   emit();
