@@ -168,9 +168,8 @@ const NAV_ITEMS: DrawerItem[] = [
   // Your week of tips, likes and views. Counts only on iPhone, so it stays
   // in the App Store build and Money is never left with one row there.
   { icon: "ChartColumn", labelKey: "nav.earnings", screen: ScreenNames.MyWeek, requiresAuth: true },
-  // Everything happening on Riftn right now (trades, mints, drops): the
-  // Fractions Activity part on its own, so it isn't hidden down that page.
-  { icon: "Activity", labelKey: "nav.activity", screen: ScreenNames.Fractions, params: { tab: "activity" }, storefrontHidden: true },
+  // Menu Activity includes payments alongside NFT and fraction trades.
+  { icon: "Activity", labelKey: "nav.activity", screen: ScreenNames.Fractions, params: { tab: "activity", scope: "all" }, storefrontHidden: true },
   // Powers unlocked by holding DHB: hidden in the App Store build, where
   // crypto may not unlock features (guideline 3.1.1).
   { icon: "Zap", labelKey: "nav.superpowers", screen: ScreenNames.SuperPowers },

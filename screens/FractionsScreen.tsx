@@ -93,7 +93,7 @@ export default function FractionsScreen() {
     setView(next);
   };
   const backToOverview = (at: Tab) => {
-    navigation.setParams({ tab: undefined, ...NFT_PARAMS });
+    navigation.setParams({ tab: undefined, scope: undefined, ...NFT_PARAMS });
     setNftOpen(undefined);
     pendingSection.current = at;
     setSpy(at);
@@ -123,7 +123,7 @@ export default function FractionsScreen() {
   const [nftKey, setNftKey] = useState(0);
   const startMaker = (make: "nft" | "fraction") => {
     setCreateOpen(false);
-    navigation.setParams({ tab: "nfts", view: "create", make });
+    navigation.setParams({ tab: "nfts", scope: undefined, view: "create", make });
     setNftOpen(undefined);
     setView("nfts");
     setNftKey((k) => k + 1);
@@ -252,7 +252,11 @@ export default function FractionsScreen() {
             }
           />
         ) : (
-          <ActivityTab onOpenPost={openPost} onOpenNft={openNft} />
+          <ActivityTab
+            includePayments={route.params?.tab === "activity" && route.params?.scope === "all"}
+            onOpenPost={openPost}
+            onOpenNft={openNft}
+          />
         )}
       </View>
 
