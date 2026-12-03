@@ -1,5 +1,5 @@
 import { PpvPreviewButton, PpvPreviewSheet } from "./PpvFreePreview";
-import { tokenLabel } from '../../libs/token-label';
+import { ppvTokenLabel } from '../../libs/token-label';
 import { usePerfProbe } from "../../libs/perfTrace";
 import { PersistentVideoView } from '../common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo } from '../../libs/pictureInPicture';
@@ -1504,17 +1504,17 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
 
     if (isPPVLocked) {
       icons.push({ name: "Ticket", size: 24 });
-      lines.push(t("copy.f298ff07e69b", { defaultValue: "Unlock for {{value1}} {{value2}}", value1: formatCompactNumber(ppvAmount), value2: ppvCurrency }));
+      lines.push(t("copy.f298ff07e69b", { defaultValue: "Unlock for {{value1}} {{value2}}", value1: formatCompactNumber(ppvAmount), value2: ppvTokenLabel(ppvCurrency) }));
     }
     if (isHoldingsLocked) {
       icons.push({ name: "Lock", size: 24 });
-      lines.push(t("copy.0aefe964b37e", { defaultValue: "Must hold {{value1}} {{value2}}", value1: formatCompactNumber(lockAmount), value2: lockCurrency }));
+      lines.push(t("copy.0aefe964b37e", { defaultValue: "Must hold {{value1}} {{value2}}", value1: formatCompactNumber(lockAmount), value2: ppvTokenLabel(lockCurrency) }));
     }
     if (isBountyLocked) {
       icons.push({ name: "Gift", size: 24 });
       lines.push(
         bountyAmount > 0
-          ? t("copy.217ab5b17ca4", { defaultValue: "{{value1}} {{value2}} bounty", value1: formatCompactNumber(bountyAmount), value2: bountyCurrency })
+          ? t("copy.217ab5b17ca4", { defaultValue: "{{value1}} {{value2}} bounty", value1: formatCompactNumber(bountyAmount), value2: ppvTokenLabel(bountyCurrency) })
           : t("copy.a3f2c40a6812", { defaultValue: "Earn rewards by engaging" }),
       );
     }
@@ -1690,7 +1690,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             resizeMode="contain"
           />
           <Text style={styles.bountyPillText}>
-            {formatCompactNumber(bountyAmount)} {tokenLabel(bountyCurrency)}
+            {formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyCurrency)}
           </Text>
         </TouchableOpacity>
       )}

@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * "Trending collections": the busiest collections for sale with their floor
  * price. Tap one to see only its NFTs; tap it again to see everything.
@@ -43,7 +44,7 @@ const CollectionsRow: React.FC<Props> = ({ items, selected, onSelect }) => {
                 <Text numberOfLines={1} style={styles.name}>{c.name || `${c.contract.slice(0, 6)}…${c.contract.slice(-4)}`}</Text>
                 <Text numberOfLines={1} style={styles.floor}>
                   {c.floor
-                    ? `${t("nftMarket.floor", { defaultValue: "Floor" })} ${formatPrice(c.floor.amount, c.floor.decimals)} ${c.floor.symbol}`
+                    ? `${t("nftMarket.floor", { defaultValue: "Floor" })} ${formatPrice(c.floor.amount, c.floor.decimals)} ${ppvTokenLabel(c.floor.symbol)}`
                     : t("nftMarket.offersOpen", { defaultValue: "Open to offers" })}
                 </Text>
                 <Text numberOfLines={1} style={styles.count}>

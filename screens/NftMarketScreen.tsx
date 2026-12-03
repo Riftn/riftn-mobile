@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../libs/token-label';
 /**
  * NftMarketScreen
  * ===============
@@ -361,7 +362,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     const name = l.nftName || `${l.collectionName ?? ""} #${l.tokenId}`;
     Alert.alert(
       t("nftMarket.buyConfirm", { name, defaultValue: "Buy {{name}}?" }),
-      `${formatPrice(l.price, l.currencyDecimals)} ${l.currencySymbol} · ${CHAIN_LABEL[l.chainId]}\n${t("nftMarket.openSeaNote", { defaultValue: "Listed on OpenSea. You pay the seller directly on Seaport; Riftn adds no fee." })}`,
+      `${formatPrice(l.price, l.currencyDecimals)} ${ppvTokenLabel(l.currencySymbol)} · ${CHAIN_LABEL[l.chainId]}\n${t("nftMarket.openSeaNote", { defaultValue: "Listed on OpenSea. You pay the seller directly on Seaport; Riftn adds no fee." })}`,
       [
         { text: t("nftMarket.cancel", { defaultValue: "Cancel" }), style: "cancel" },
         {
@@ -448,7 +449,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           <Text numberOfLines={1} style={styles.collTitle}>
             {coll.name || t("nftMarket.thisCollection", { defaultValue: "This collection" })}
             <Text style={styles.collCount}>
-              {coll.floor ? ` · ${t("nftMarket.floor", { defaultValue: "Floor" })} ${formatPrice(coll.floor.amount, coll.floor.decimals)} ${coll.floor.symbol}` : ""}
+              {coll.floor ? ` · ${t("nftMarket.floor", { defaultValue: "Floor" })} ${formatPrice(coll.floor.amount, coll.floor.decimals)} ${ppvTokenLabel(coll.floor.symbol)}` : ""}
               {coll.volume && coll.sales ? ` · ${t("nftMarket.volShort", { defaultValue: "Vol" })} ${formatVolume(coll.volume)}` : ""}
               {coll.sales ? ` · ${t("nftMarket.salesCount", { n: coll.sales, defaultValue: "{{n}} sold" })}` : ""}
               {" · "}
@@ -645,7 +646,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
             </Text>
           </View>
           <View style={styles.actRight}>
-            <Text numberOfLines={1} style={styles.actPrice}>{`${formatPrice(o.price, o.currencyDecimals)} ${o.currencySymbol}`}</Text>
+            <Text numberOfLines={1} style={styles.actPrice}>{`${formatPrice(o.price, o.currencyDecimals)} ${ppvTokenLabel(o.currencySymbol)}`}</Text>
             <Text style={styles.actAgo}>{ago(at)}</Text>
           </View>
         </Pressable>

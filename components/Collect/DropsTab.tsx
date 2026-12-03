@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * The weekly drop: picked minted posts, this week's market numbers, live
  * auctions, and a way to put your own post forward. Port of web's DropsTab.
@@ -33,7 +34,7 @@ const Stats = memo(function Stats({ stats }: { stats: MarketStats }) {
   const { t } = useTranslation();
   const cells = [
     [t("collect.statSales", { defaultValue: "Sales this week" }), formatCount(stats.sales)],
-    [t("collect.statVolume"), stats.volume.length ? stats.volume.slice(0, 2).map((v) => `${money(v.amount)} ${v.symbol}`).join("\n") : "0"],
+    [t("collect.statVolume"), stats.volume.length ? stats.volume.slice(0, 2).map((v) => `${money(v.amount)} ${ppvTokenLabel(v.symbol)}`).join("\n") : "0"],
     [t("collect.statAuctions", { defaultValue: "Live auctions" }), formatCount(stats.liveAuctions)],
     [t("collect.statCollectors", { defaultValue: "Collectors" }), formatCount(stats.collectors)],
   ];
@@ -85,7 +86,7 @@ const AuctionCard = memo(function AuctionCard({ auction, timeLabel, onOpen }: { 
       </View>
       <View style={styles.cardBody}>
         <Text style={styles.name} numberOfLines={1}>{auction.nftName || `#${auction.tokenId}`}</Text>
-        <Text style={styles.muted} numberOfLines={1}>{formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} {auction.currencySymbol}</Text>
+        <Text style={styles.muted} numberOfLines={1}>{formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} {ppvTokenLabel(auction.currencySymbol)}</Text>
         <Text style={styles.faint}>
           {timeLabel != null ? t("collect.endsInShort", { time: timeLabel, defaultValue: "{{time}} left" }) : t("collect.auctionEnded", { defaultValue: "Ended" })}
         </Text>

@@ -15,7 +15,7 @@ import Avatar from "../common/Avatar";
 import BadgeArtwork from "../common/BadgeArtwork";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../libs/misc";
 import { cdnImage } from "../../libs/cdnImage";
-import { tokenLabel } from "../../libs/token-label";
+import { ppvTokenLabel } from "../../libs/token-label";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { FractionArt } from "./FractionTile";
 import { NftArt } from "../NftMarket/NftTile";
@@ -138,7 +138,7 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
     );
   }
   const amount =
-    e.amount === null ? null : e.amount > 0 ? `${money(e.amount)} ${e.symbol || tokenLabel()}` : t("fractions.freeBadge");
+    e.amount === null ? null : e.amount > 0 ? `${money(e.amount)} ${ppvTokenLabel(e.symbol || "DHB")}` : t("fractions.freeBadge");
 
   const art = !e.item.postId && !e.item.image ? (
     <Image source={COIN} style={styles.coin} resizeMode="contain" />

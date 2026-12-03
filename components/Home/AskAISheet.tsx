@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
@@ -317,9 +318,9 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
     if (postContext.reposts) parts.push(`Reposts: ${formatCount(postContext.reposts)}`);
     if (postContext.imageCount) parts.push(`Images: ${formatCount(postContext.imageCount)} photos`);
     if (postContext.isLive) parts.push("Status: Currently LIVE");
-    if (postContext.isPayPerView) parts.push(`Pay-per-view: ${postContext.ppvAmount} ${postContext.ppvCurrency}`);
-    if (isHoldGated(postContext.isLockContent, postContext.lockAmount)) parts.push(`Lock content: Hold ${postContext.lockAmount} ${postContext.lockCurrency} to unlock`);
-    if (postContext.isBounty) parts.push(`Bounty: ${postContext.bountyAmount} ${postContext.bountyCurrency} (Watch2Earn)`);
+    if (postContext.isPayPerView) parts.push(`Pay-per-view: ${postContext.ppvAmount} ${ppvTokenLabel(postContext.ppvCurrency)}`);
+    if (isHoldGated(postContext.isLockContent, postContext.lockAmount)) parts.push(`Lock content: Hold ${postContext.lockAmount} ${ppvTokenLabel(postContext.lockCurrency)} to unlock`);
+    if (postContext.isBounty) parts.push(`Bounty: ${postContext.bountyAmount} ${ppvTokenLabel(postContext.bountyCurrency)} (Watch2Earn)`);
     if (postContext.imageUrl) parts.push(`Image/Thumbnail URL: ${postContext.imageUrl}`);
 
     return parts.join("\n");

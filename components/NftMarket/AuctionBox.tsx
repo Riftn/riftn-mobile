@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * Auctions inside the NFT sheet. A bid is a DHB offer that meets the auction's
  * minimum, so the money stays in the bidder's wallet until the seller accepts
@@ -70,7 +71,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
   const me = signer?.account?.toLowerCase() ?? "";
 
   const decimals = auction?.currencyDecimals ?? dhb?.decimals ?? 18;
-  const symbol = auction?.currencySymbol ?? dhb?.symbol ?? "DHB";
+  const symbol = ppvTokenLabel(auction?.currencySymbol ?? dhb?.symbol ?? "DHB");
   const fmt = (wei: string | null | undefined) => (wei ? `${formatPrice(wei, decimals)} ${symbol}` : "—");
   const amount = parse(price, decimals);
   const minimum = auction ? BigInt(auction.minimumBid ?? auction.startPrice) : 0n;
