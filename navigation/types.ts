@@ -317,7 +317,7 @@ export type AppStackParamList = {
   [ScreenNames.Usernames]: { handle?: string; tab?: "browse" | "mine" | "sell" | "offers" } | undefined;
   /** `handle` is the shared-listing deep link (`dehub.io/accounts?handle=x`). */
   [ScreenNames.Accounts]: { handle?: string } | undefined;
-  [ScreenNames.Fractions]: { tab?: "browse" | "nfts" | "portfolio" | "activity"; view?: string; chain?: string; contract?: string; token?: string } | undefined;
+  [ScreenNames.Fractions]: { tab?: "browse" | "nfts" | "portfolio" | "activity"; scope?: "all"; view?: string; chain?: string; contract?: string; token?: string } | undefined;
   /** `chain`/`contract`/`token` open one NFT (dehub.io/nfts?chain=&contract=&token=). */
   [ScreenNames.NftMarket]: { chain?: string; contract?: string; token?: string; tab?: string } | undefined;
   [ScreenNames.Packs]: { kind: PackKind } | undefined;
