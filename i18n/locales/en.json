@@ -1423,6 +1423,8 @@
     "chatTextSize": "Chat text size",
     "chatOwnBubble": "Bubbles for my messages in Public Chat",
     "chatOwnBubbleDesc": "Your own messages sit in a bubble, like in private chats",
+    "postHeart": "Heart button on posts",
+    "postHeartDesc": "Tap to send Love on posts and Shorts. Hold to pick another reaction.",
     "messagesPills": "Pill tabs in Messages",
     "messagesPillsDesc": "The open tab is a filled pill and unread counts are round",
     "menuLayout": "Menu layout",
