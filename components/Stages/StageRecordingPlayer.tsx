@@ -55,6 +55,8 @@ export interface StageRecordingPlayerProps {
   endedAt?: string | null;
   /** Hide the pop-out control — the corner player itself has no use for one. */
   hidePopout?: boolean;
+  /** Compact Colourful recordings list with a trailing play button. */
+  colourfulRow?: boolean;
   /**
    * What happens to a playing recording when this control — the last one for
    * it — goes away. Audio that outlives every control is audible and
@@ -78,6 +80,7 @@ const StageRecordingPlayer: React.FC<StageRecordingPlayerProps> = ({
   startedAt,
   endedAt,
   hidePopout = false,
+  colourfulRow = false,
   whenGone = "stop",
   style,
   playbackDisabled = false,
@@ -91,6 +94,7 @@ const StageRecordingPlayer: React.FC<StageRecordingPlayerProps> = ({
   const isPlaying = isLoaded && !paused;
   const busy = isLoaded && loading;
   const isPoppedOut = isLoaded && popout;
+  const playInk = colourfulRow || isLoaded || theme === 'glass' ? '#FFFFFF' : '#09090B';
 
   const space: StagePlayable = useMemo(
     () => ({
@@ -139,22 +143,27 @@ const StageRecordingPlayer: React.FC<StageRecordingPlayerProps> = ({
   if (!recordingUrl) return null;
 
   return (
-    <View style={[styles.row, theme === 'glass' && skin?.card, style]} accessibilityLabel={t("stages.stageRecording")}>
+    <View style={[styles.row, theme === 'glass' && skin?.card, colourfulRow && styles.colourfulRow, style]} accessibilityLabel={t("stages.stageRecording")}>
       <TouchableOpacity
         onPress={togglePlay}
-        style={[styles.playBtn, isLoaded ? styles.playBtnLoaded : styles.playBtnIdle, theme === 'glass' && GLASS_PLAYBACK_CONTROL]}
+        style={[
+          styles.playBtn,
+          isLoaded ? styles.playBtnLoaded : styles.playBtnIdle,
+          theme === 'glass' && GLASS_PLAYBACK_CONTROL,
+          colourfulRow && styles.roundPlayBtn,
+        ]}
         accessibilityRole="button"
         accessibilityLabel={isPlaying ? t("stages.pauseRecording") : t("stages.playRecording")}
         accessibilityState={{ selected: isLoaded }}
       >
         {busy ? (
-          <ActivityIndicator size="small" color={isLoaded || theme === 'glass' ? '#FFFFFF' : '#09090B'} />
+          <ActivityIndicator size="small" color={playInk} />
         ) : (
           <Icon
             name={isPlaying ? "Pause" : "Play"}
             size={16}
-            color={isLoaded || theme === 'glass' ? '#FFFFFF' : '#09090B'}
-            fill={isLoaded || theme === 'glass' ? '#FFFFFF' : '#09090B'}
+            color={playInk}
+            fill={playInk}
           />
         )}
       </TouchableOpacity>
@@ -212,6 +221,16 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.06)",
     backgroundColor: "rgba(255,255,255,0.05)",
     padding: 8,
+  },
+  colourfulRow: {
+    flexDirection: "row-reverse",
+    padding: 0,
+    borderWidth: 0,
+    backgroundColor: "transparent",
+  },
+  roundPlayBtn: {
+    borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.12)",
   },
   playBtn: {
     width: 36,

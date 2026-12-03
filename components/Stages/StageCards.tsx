@@ -636,6 +636,7 @@ export const RecordedStageCard: React.FC<{
             startedAt={space.started_at}
             endedAt={space.ended_at}
             whenGone="popOut"
+            colourfulRow={colourful}
             style={styles.player}
           />
         )}
