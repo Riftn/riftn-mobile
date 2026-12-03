@@ -260,6 +260,26 @@ export const LiveStageCard: React.FC<{
     ]);
   }, [onEnd, space.title, t]);
 
+  const hasFaces = heads > 1 && participants.length > 0;
+  const separateAudience = colourful && hasFaces;
+  const faceSize = separateAudience ? 32 : 22;
+  const audienceCount = (
+    <View style={styles.countRow} accessible accessibilityLabel={stageHeadcount(heads)}>
+      <Icon name="Users" size={13} color="rgba(255,255,255,0.65)" />
+      <Text style={styles.countText}>{formatCount(heads)}</Text>
+    </View>
+  );
+  const faces = hasFaces && (
+    <View style={separateAudience ? styles.roomFaces : styles.liveFaces} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {participants.map((person) => (
+        <View key={person.id} style={!separateAudience && styles.liveFace}>
+          <Avatar {...storedAvatarSources(person.avatar, person.wallet_address, faceSize)}
+            size={faceSize} name={person.username || person.wallet_address} borderColor="#17171A" borderWidth={1} />
+        </View>
+      ))}
+    </View>
+  );
+
   const artwork = (
     <View style={colourful ? styles.roomArtwork : styles.liveArtwork}>
       <StageCoverArt uri={space.cover_image_url} stage={space} />
@@ -314,21 +334,15 @@ export const LiveStageCard: React.FC<{
         </View>
         {space.entry_locked && <Text style={[styles.stageFlag, styles.stageLocked]}>{stageRoomLabel(t, 'entryLocked')}</Text>}
         {!!space.topic && <Text style={styles.stageFlag}>{stageTopicLabel(t, space.topic)}</Text>}
-        <View style={styles.countRow} accessible accessibilityLabel={stageHeadcount(heads)}>
-          <Icon name="Users" size={13} color="rgba(255,255,255,0.65)" />
-          <Text style={styles.countText}>{formatCount(heads)}</Text>
-        </View>
-        {heads > 1 && participants.length > 0 && (
-          <View style={styles.liveFaces} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {participants.map((person) => (
-              <View key={person.id} style={styles.liveFace}>
-                <Avatar {...storedAvatarSources(person.avatar, person.wallet_address, 22)}
-                  size={22} name={person.username || person.wallet_address} borderColor="#17171A" borderWidth={1} />
-              </View>
-            ))}
-          </View>
-        )}
+        {!separateAudience && audienceCount}
+        {!separateAudience && faces}
       </View>
+      {separateAudience && (
+        <View style={styles.roomAudience}>
+          {faces}
+          {audienceCount}
+        </View>
+      )}
       {colourful && actions}
     </PageSection>
     </ColourfulRoomFrame>
@@ -664,6 +678,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 10,
   },
+  roomAudience: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingBottom: 10,
+  },
+  roomFaces: { flexDirection: "row", gap: 8 },
   liveFaces: {
     flexDirection: "row",
     paddingLeft: 5,
