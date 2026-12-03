@@ -25,7 +25,9 @@ it('starts all sources together, paints the API page first, folds in custom rows
     tabFetchedAtRef: { current: new Map() }, rowsFilterRef: { current: 'all' },
   };
   for (const key of ['setLoadError', 'setNotifications', 'setHasMore', 'setCountsSource', 'setRefreshing', 'setLoading', 'setLoadingMore']) scope[key] = jest.fn();
-  const refresh = runInNewContext(compiled, scope);
+  const awayFromTop = { current: false };
+  const pendingLiveRefresh = { current: false };
+  const refresh = runInNewContext(compiled, { ...scope, awayFromTop, pendingLiveRefresh });
   const pending = refresh(true);
   expect(api).toHaveBeenCalledTimes(2);
   expect(custom).toHaveBeenCalledTimes(1);
@@ -58,7 +60,9 @@ it('an unfiltered refresh reuses the warm-up fetch instead of asking again', asy
     tabFetchedAtRef: { current: new Map() }, rowsFilterRef: { current: 'all' },
   };
   for (const key of ['setLoadError', 'setNotifications', 'setHasMore', 'setCountsSource', 'setRefreshing', 'setLoading', 'setLoadingMore']) scope[key] = jest.fn();
-  const refresh = runInNewContext(compiled, scope);
+  const awayFromTop = { current: false };
+  const pendingLiveRefresh = { current: false };
+  const refresh = runInNewContext(compiled, { ...scope, awayFromTop, pendingLiveRefresh });
   await refresh(true);
   expect(api).not.toHaveBeenCalled();
   expect(custom).not.toHaveBeenCalled();
@@ -88,7 +92,9 @@ it('keeps loaded pages visible until their refresh is ready and continues pagina
     setLoadError: jest.fn(), setNotifications: jest.fn(), setHasMore: jest.fn(), setCountsSource: jest.fn(),
     setRefreshing: jest.fn(), setLoading: jest.fn(), setLoadingMore: jest.fn(),
   };
-  const refresh = runInNewContext(compiled, scope);
+  const awayFromTop = { current: false };
+  const pendingLiveRefresh = { current: false };
+  const refresh = runInNewContext(compiled, { ...scope, awayFromTop, pendingLiveRefresh });
   const pending = refresh(true);
   await new Promise(resolve => setImmediate(resolve));
   expect(api).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
@@ -101,6 +107,22 @@ it('keeps loaded pages visible until their refresh is ready and continues pagina
   expect(scope.setHasMore).toHaveBeenCalledWith(true);
   await refresh(false);
   expect(api).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3 }));
+
+  // The reader moved down before a live response arrived.
+  awayFromTop.current = true;
+  api.mockResolvedValue({ result: [newest, first] });
+  await refresh(true, { live: true });
+  expect(pendingLiveRefresh.current).toBe(true);
+  expect(scope.setNotifications).toHaveBeenCalledTimes(2);
+  expect(scope.pageRef.current).toBe(3);
+
+  awayFromTop.current = false;
+  api.mockClear();
+  await refresh(true, { live: true });
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(scope.pageRef.current).toBe(1);
+  expect(pendingLiveRefresh.current).toBe(false);
+  expect(scope.setNotifications).toHaveBeenLastCalledWith([newest, first]);
 });
 
 it('pages Requests by the last wallet-scoped row and rebuilds the loaded window on refresh', async () => {
@@ -131,7 +153,9 @@ it('pages Requests by the last wallet-scoped row and rebuilds the loaded window 
     setLoadError: jest.fn(), setHasMore: jest.fn(), setCountsSource: jest.fn(),
     setRefreshing: jest.fn(), setLoading: jest.fn(), setLoadingMore: jest.fn(),
   };
-  const refresh = runInNewContext(compiled, scope);
+  const awayFromTop = { current: false };
+  const pendingLiveRefresh = { current: false };
+  const refresh = runInNewContext(compiled, { ...scope, awayFromTop, pendingLiveRefresh });
   await refresh(true, { skipCounts: true });
   await refresh(false);
   expect(rows.current).toEqual([first, older]);

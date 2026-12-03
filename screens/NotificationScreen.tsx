@@ -749,15 +749,23 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const showFollowBack = (item.type as string) === NotificationType.FOLLOWING &&
     !isGrouped(item) && !!followActor && !!viewer && followActor !== viewer &&
     !(item.actor as { isFollowRequestPending?: boolean } | undefined)?.isFollowRequestPending;
+  const boundRow = useRef(item._id);
+  useLayoutEffect(() => {
+    boundRow.current = item._id;
+    setFollowState('idle');
+    setMuteSheetOpen(false);
+    setThreadSettingsId(undefined);
+  }, [item._id]);
   const handleFollowBack = useCallback(async () => {
     if (followState === 'busy' || followsActor || followState === 'requested') return;
     if (!item.read) onMarkRead(item);
     setFollowState('busy');
     try {
       const res = await followUser(viewer, followActor);
+      if (boundRow.current !== item._id) return;
       setFollowState(res.status === 'pending' ? 'requested' : 'following');
     } catch (error) {
-      setFollowState('idle');
+      if (boundRow.current === item._id) setFollowState('idle');
       reportActionError(error, t('follow.followBackAllFailed'));
     }
   }, [followState, followsActor, item, onMarkRead, viewer, followActor, t]);
@@ -917,7 +925,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           style={{ position: 'relative' }}
         >
           {hasAvatar ? (
-            <Avatar uri={avatarUrl || undefined} size={46} name={item.actorUsername} />
+            <Avatar key={avatarUrl} uri={avatarUrl || undefined} size={46} name={item.actorUsername} />
           ) : (
             <View
               style={{
@@ -1046,8 +1054,8 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                 source={{ uri: thumbnail }}
                 style={{ width: BIG_PICTURE_PT * 1.5, height: BIG_PICTURE_PT, borderRadius: 12, backgroundColor: '#18181B' }}
                 contentFit="cover"
-                recyclingKey={`${item._id}:big`}
-                transition={120}
+                recyclingKey={thumbnail}
+                transition={0}
                 onError={() => setFailedThumbnail(thumbnail)}
               />
               {(item.postType === 'video' || item.postType === 'short') && (
@@ -1210,8 +1218,8 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               style={{ width: THUMB_PT, height: THUMB_PT, borderRadius: 10 }}
               autoplay={false}
               contentFit="cover"
-              recyclingKey={item._id}
-              transition={120}
+              recyclingKey={thumbnail}
+              transition={0}
               onError={() => setFailedThumbnail(thumbnail)}
             />
             {(item.postType === 'video' || item.postType === 'short') && (
@@ -1302,8 +1310,6 @@ const PAGE_SIZE = 15;
 type TabCacheEntry = { rows: NotificationItem[]; page: number; hasMore: boolean };
 /** A tab fetched this recently is shown as it is; older, it is shown and refreshed behind. */
 const TAB_FRESH_MS = 2 * 60 * 1000;
-/** How many of the leading tabs are fetched ahead once the list has loaded. */
-const PREFETCH_TABS = 6;
 
 type TabStore = {
   tabs: Map<NotificationTypeFilter, TabCacheEntry>;
@@ -1381,7 +1387,6 @@ const NotificationScreen = () => {
   const pendingConfirmation = useRef<{ wallet: string; through: number } | null>(null);
   const clearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearingRef = useRef(false);
-  const clearEpoch = useRef(0);
 
   useEffect(() => () => {
     if (clearTimer.current) clearTimeout(clearTimer.current);
@@ -2024,15 +2029,20 @@ const NotificationScreen = () => {
   // from a tab you already left.
   const fetchGenRef = useRef(0);
   const listFetchingRef = useRef(false);
+  const awayFromTop = useRef(false);
+  const pendingLiveRefresh = useRef(false);
   // When the latest first-page refresh began, so the realtime join can skip
   // repeating it.
   const lastRefreshAtRef = useRef(0);
 
   const fetchNotifications = useCallback(
-    async (isRefresh = false, opts?: { skipCounts?: boolean }) => {
+    async (isRefresh = false, opts?: { skipCounts?: boolean; live?: boolean }) => {
       const gen = ++fetchGenRef.current;
       listFetchingRef.current = true;
-      if (isRefresh) lastRefreshAtRef.current = Date.now();
+      if (isRefresh) {
+        pendingLiveRefresh.current = false;
+        lastRefreshAtRef.current = Date.now();
+      }
       try {
         // A "mark all as read" still being written: asking now would hand
         // every row back unread and light the tab counts up again.
@@ -2088,11 +2098,17 @@ const NotificationScreen = () => {
         });
         if (gen !== fetchGenRef.current) return;
 
-        const firstApiPage: NotificationItem[] = res?.data?.result || res?.result || [];
+        if (opts?.live && awayFromTop.current) {
+        pendingLiveRefresh.current = true;
+        return;
+      }
+      const firstApiPage: NotificationItem[] = res?.data?.result || res?.result || [];
         let lastPage = targetPage;
         let hasMoreApi = firstApiPage.length >= PAGE_SIZE;
         const apiRows = [...firstApiPage];
-        if (isRefresh && pageRef.current > 1) {
+        // A live update at the top restarts pagination from the fresh first
+      // page. Explicit refreshes preserve the reader's loaded window.
+      if (isRefresh && !opts?.live && pageRef.current > 1) {
           // Rows can move between offsets on refresh. Replace the loaded window
           // together so a live update never drops the pages below the first one.
           const seen = new Set(apiRows.map((n) => n._id));
@@ -2131,7 +2147,12 @@ const NotificationScreen = () => {
           // notification pushes everything down one), so skip ones already shown.
           setNotifications((prev) => {
             const seen = new Set(prev.map((n) => n._id));
-            return [...prev, ...payload.filter((n: NotificationItem) => !seen.has(n._id))];
+            const appended = payload.filter((n: NotificationItem) => {
+            if (seen.has(n._id)) return false;
+            seen.add(n._id);
+            return true;
+          });
+          return appended.length ? [...prev, ...appended] : prev;
           });
         }
 
@@ -2208,6 +2229,14 @@ const NotificationScreen = () => {
   const fetchNotificationsRef = useRef(fetchNotifications);
   fetchNotificationsRef.current = fetchNotifications;
 
+  const trackVisibleRows = useCallback(({ viewableItems }: { viewableItems: { index: number | null }[] }) => {
+    if (!viewableItems.length) return;
+    awayFromTop.current = !viewableItems.some(row => row.index === 0);
+    if (!awayFromTop.current && pendingLiveRefresh.current) {
+      fetchNotificationsRef.current(true, { live: true });
+    }
+  }, []);
+
   useEffect(() => {
     if (!walletAddress) return;
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
@@ -2216,7 +2245,11 @@ const NotificationScreen = () => {
       refreshTimer = setTimeout(() => {
         // Something new arrived: every other tab is now due a quiet refresh.
         tabFetchedAtRef.current.clear();
-        fetchNotificationsRef.current(true);
+        if (awayFromTop.current) {
+          pendingLiveRefresh.current = true;
+          return;
+        }
+        fetchNotificationsRef.current(true, { live: true });
       }, 150);
     };
 
@@ -2296,42 +2329,6 @@ const NotificationScreen = () => {
     setNotifications(standIn);
     fetchNotificationsRef.current(true, { skipCounts: true });
   }, [selectedFilter]);
-
-  // Once the list is up, fetch the leading tabs' first pages behind it, so the
-  // first tap on each paints filled. Only tabs never fetched, or marked due by
-  // a live ping or the All list: a reopen with nothing new costs nothing.
-  const tabActivityCountsRef = useRef(tabActivityCounts);
-  tabActivityCountsRef.current = tabActivityCounts;
-  useEffect(() => {
-    if (loading || !walletAddress) return;
-    const timer = setTimeout(() => {
-      const epoch = clearEpoch.current;
-      const order = orderNotificationTabKeys(TYPE_TABS.map(({ key }) => key), tabActivityCountsRef.current, 'all');
-      for (const key of order.slice(0, PREFETCH_TABS)) {
-        if (key === 'all' || key === selectedFilterRef.current) continue;
-        const kept = tabCacheRef.current.get(key);
-        if (kept && (kept.page > 1 || tabFetchedAtRef.current.has(key))) continue;
-        const types = apiTypesForFilter(key);
-        if (!types) continue;
-        tabFetchedAtRef.current.set(key, Date.now());
-        getNotifications({ unreadOnly: false, types, page: 1, limit: PAGE_SIZE })
-          .then((res: any) => {
-            // Opened meanwhile: its own fetch owns the rows now.
-            if (rowsFilterRef.current === key || walletAddressRef.current !== walletAddress || clearEpoch.current !== epoch) return;
-            const api: NotificationItem[] = applyMarkedAllRead(walletAddressRef.current, res?.data?.result || res?.result || []);
-            const rows = mergeFirstPage(api, customRowsRef.current);
-            for (const n of rows) {
-              if (!listedUnreadRef.current.has(n._id)) listedUnreadRef.current.set(n._id, !n.read);
-            }
-            tabCacheRef.current.set(key, { rows, page: 1, hasMore: api.length >= PAGE_SIZE });
-          })
-          .catch(() => {
-            if (walletAddressRef.current === walletAddress && clearEpoch.current === epoch) tabFetchedAtRef.current.delete(key);
-          });
-      }
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, [loading, walletAddress, countsSource]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -2537,7 +2534,6 @@ const NotificationScreen = () => {
       if (walletAddressRef.current !== wallet) return;
 
       // Discard earlier reads and pagination offsets before loading page one.
-      clearEpoch.current++;
       const keepNewer = (rows: NotificationItem[]) =>
         rows.filter((row) => new Date(row.updatedAt || row.createdAt).getTime() > cutoff);
       customRowsRef.current = keepNewer(customRowsRef.current);
@@ -2572,7 +2568,8 @@ const NotificationScreen = () => {
   }, [filteredNotifications, feedGroupOf, feedGroupLabel]);
 
   const rowTypeOf = useCallback(
-    (_item: NotificationItem, index: number) => (headingAt(index) ? "headed" : "row"),
+    (item: NotificationItem, index: number) =>
+      item.type === NotificationType.REPOST ? "picture" : headingAt(index) ? "headed" : "row",
     [headingAt],
   );
 
@@ -2838,9 +2835,9 @@ const NotificationScreen = () => {
           // Pull to refresh comes from the drawer (see PageDrawer `refresh`).
           renderScrollComponent={PageDrawerScrollView}
           onEndReached={onLoadMore}
-          // A screen and a half ahead, so the next page is in before the
-          // reader reaches the end instead of after.
-          onEndReachedThreshold={1.5}
+          onViewableItemsChanged={trackVisibleRows}
+                drawDistance={250}
+                onEndReachedThreshold={0.35}
           // A FlatList here mounted a fresh batch of rows on most frames of a
           // fling and kept nine screens of them alive, so about 1 in 3 frames
           // missed on a Galaxy S24+. FlashList reuses the rows it already has.
