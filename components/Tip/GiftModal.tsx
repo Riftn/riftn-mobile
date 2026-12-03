@@ -41,11 +41,13 @@ import TokenLaunchNotify from "../TokenLaunch/TokenLaunchNotify";
 import { DHB_SALES_PAUSED } from "../../libs/dhb-sales";
 import { sanitizeAmountInput } from "../../libs/amount-input";
 import { formatNumber } from "../../libs/numbers.util";
-import TipPayWith, { tipStageLabel } from "./TipPayWith";
-import { fundTip, type TipFundingSource } from "../../libs/tip-funding";
+import TipPayWith from "./TipPayWith";
+import { TIP_CHAIN_NAMES, type TipFundingSource } from "../../libs/tip-funding";
 import { MIN_DIRECT_TIP, directTipToken, giftCostInDollars } from "../../libs/direct-tip-tokens";
-import { fundingErrorText } from "../../libs/tip-funding-error";
 import { storefrontSheet } from "../common/StorefrontGate";
+import { useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { readWithTimeout } from "../../libs/dex-read-timeout";
+import { tokenLabel } from "../../libs/token-label";
 import { useOpenedOnce } from "../ui/WhenOpened";
 
 export interface GiftModalProps {
@@ -175,6 +177,9 @@ const GiftModal: React.FC<GiftModalProps> = ({
   // the tip contract, on the wallet's chain (Base or BNB Chain). Gifts are
   // still picked in DHB tiers and cost their DHB at the sale peg.
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
+  useEffect(() => {
+    setPayWith(null);
+  }, [account, chainId]);
   const canPayWithOther = (chainId === 8453 || chainId === 56) && !!account;
   const directToken = canPayWithOther && payWith?.chainId === chainId ? directTipToken(payWith) : null;
   const tokenMeta = useMemo(() => {
@@ -195,9 +200,8 @@ const GiftModal: React.FC<GiftModalProps> = ({
   const [amount, setAmount] = useSurfaceDraft<string>("components/Tip/GiftModal.tsx:amount", "");
   const [message, setMessage] = useSurfaceDraft<string>("components/Tip/GiftModal.tsx:message", "");
   const [phase, setPhase] = useState<
-    "idle" | "funding" | "approving" | "sending" | "error"
+    "idle" | "approving" | "sending" | "error"
   >("idle");
-  const [fundingLabel, setFundingLabel] = useState("");
   const [giftError, setGiftError] = useState<string | null>(null);
   // `phase` alone does not stop a double tap: the second tap of a quick
   // double-tap runs before React re-renders the disabled button, reads the
@@ -215,22 +219,52 @@ const GiftModal: React.FC<GiftModalProps> = ({
     return (giftTiers as any).find((t: any) => Number(amount) === t.min);
   }, [amount]);
   const numericAmount = Number(amount) || 0;
-  const balance = (user?.tokenBalances?.DHB ?? 0) as number;
+  // Live gifts settle on the selected chain. The in-app ledger and the
+  // session's cached token total are not the amount this contract can spend.
+  const appTokensOn = useAppTokensEnabled();
+  const { data: appTokens } = useAppTokens(open && appTokensOn);
+  const [refreshCount, setRefreshCount] = useState(0);
+  const [available, setAvailable] = useState<{
+    contract: typeof tokenContract;
+    account: string;
+    chainId: number;
+    balance: number | null;
+  } | null>(null);
+  useEffect(() => {
+    setAvailable(null);
+    if (!open || !account || !chainId || !tokenAddress || !tokenContract ||
+        tokenContract.address?.toLowerCase() !== tokenAddress.toLowerCase()) return;
+    let current = true;
+    const readBalance = async () => {
+      const signer = await tokenContract.signer.getAddress();
+      const raw = await tokenContract.balanceOf(signer);
+      const ethers = (ethersImport as any).ethers || ethersImport;
+      return Number(ethers.utils.formatUnits(raw, tokenMeta?.decimals ?? 18));
+    };
+    void readWithTimeout(readBalance(), "Balance").catch(() => null).then(balance => {
+      if (current) setAvailable({ contract: tokenContract, account, chainId, balance });
+    });
+    return () => { current = false; };
+  }, [open, account, chainId, tokenAddress, tokenContract, tokenMeta?.decimals, refreshCount]);
+
+  const balance = available && available.contract === tokenContract &&
+    tokenContract?.address?.toLowerCase() === tokenAddress?.toLowerCase() &&
+    available.account === account && available.chainId === chainId
+    ? available.balance : undefined;
   const overLimit = numericAmount > limitTip;
   const giftCost = directToken ? giftCostInDollars(numericAmount) : numericAmount;
-  const directBalance = directToken && payWith
-    ? Number(((ethersImport as any).ethers || ethersImport).utils.formatUnits(payWith.balance.toString(), payWith.decimals))
-    : null;
-  const insufficient = directBalance != null ? giftCost > directBalance : !payWith && numericAmount > balance;
+  const insufficient = balance != null && giftCost > balance;
   const belowDirectMin = !!directToken && numericAmount > 0 && giftCost < MIN_DIRECT_TIP;
   const isSelf =
     !!user?.walletAddress &&
     user.walletAddress?.toLowerCase() === toAddress?.toLowerCase();
-  const isBusy = phase === "funding" || phase === "approving" || phase === "sending";
+  const isBusy = phase === "approving" || phase === "sending";
   const disableSend =
     isBusy ||
     numericAmount <= 0 ||
     numericAmount < minTip ||
+    balance == null ||
+    (!!payWith && !directToken) ||
     insufficient ||
     belowDirectMin ||
     overLimit ||
@@ -282,30 +316,16 @@ const GiftModal: React.FC<GiftModalProps> = ({
           String(giftCost),
           tokenMeta.decimals || 18
         );
-        if (payWith && canPayWithOther && !directToken) {
-          setPhase("funding");
-          try {
-            await fundTip({
-              source: payWith,
-              amountDhb: numericAmount,
-              walletAddress: account,
-              onStage: (stage) => setFundingLabel(tipStageLabel(t as any, stage, payWith)),
-            });
-          } catch (e) {
-            setPhase("error");
-            setGiftError(fundingErrorText(t as any, e) || (t("tip.payFailed", { symbol: payWith.symbol }) as string));
-            return;
-          }
-        }
         setPhase("approving");
         // Check allowance
+        const signer = await tokenContract.signer.getAddress();
         const currentAllowance = await tokenContract.allowance(
-          account,
+          signer,
           controllerAddress
         );
         if ((ethers as any).BigNumber.from(currentAllowance).lt(amountBN)) {
           try {
-            const userTokenBal = await tokenContract.balanceOf(account);
+            const userTokenBal = await tokenContract.balanceOf(signer);
             const approveAmount = userTokenBal.gte(amountBN)
               ? userTokenBal
               : amountBN;
@@ -417,8 +437,6 @@ const GiftModal: React.FC<GiftModalProps> = ({
     message,
     patchUser,
     stream,
-    payWith,
-    canPayWithOther,
     directToken,
     giftCost,
     t, setAmount, setMessage]);
@@ -434,6 +452,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
   }, [open, setAmount, setMessage]);
 
   const handleFunded = useCallback(() => {
+    setRefreshCount(count => count + 1);
     void refreshUser().finally(() => setBuyOpen(false));
   }, [refreshUser]);
 
@@ -497,13 +516,31 @@ const GiftModal: React.FC<GiftModalProps> = ({
                 />
               </View>
               <View className="flex-row justify-between mt-2">
-                {/* Coin leads the balance on the same line. Nested in the
-                    Text it dropped below the words on some phones. */}
-                <View className="flex-row items-center gap-1 flex-shrink">
-                  <DhbCoin size={12} />
-                  <Text className="text-[11px] text-white/60" numberOfLines={1}>
-                    {t("tip.balanceAmount", { amount: formatNumber(balance) }) as string}
-                  </Text>
+                <View className="flex-shrink gap-1 pr-2">
+                  {balance != null ? (
+                    <Text className="text-[11px] text-white/80">
+                      {t("nearBuy.balanceAmount", {
+                        amount: formatNumber(balance, 6),
+                        symbol: directToken?.symbol ?? tokenLabel(),
+                      })} · {TIP_CHAIN_NAMES[chainId!] ?? chainId}
+                    </Text>
+                  ) : balance === null || !account || !chainId || !provider || !tokenAddress || !tokenContract ? (
+                    <TouchableOpacity onPress={() => {
+                      if (!account || !tokenContract) void refreshUser();
+                      setRefreshCount(count => count + 1);
+                    }}>
+                      <Text className="text-[11px] text-white/80">
+                        {t("nearBuy.balanceUnknown")} · {t("common.retry")}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <ActivityIndicator size="small" color="#fff" />
+                  )}
+                  {appTokensOn && appTokens && (
+                    <Text className="text-[11px] text-white/60">
+                      {t("appTokens.rowHint")} · {formatNumber(Number(appTokens.balance), 6)} {appTokens.symbol === "RIFT" ? "$RIFT" : tokenLabel()}
+                    </Text>
+                  )}
                 </View>
                 <Text
                   className={`text-[11px] ${
@@ -597,7 +634,6 @@ const GiftModal: React.FC<GiftModalProps> = ({
                     <Ionicons name="gift-outline" size={18} color="#fff" />
                   )}
                   <Text className="text-white font-semibold">
-                    {phase === "funding" && (fundingLabel || (t("tip.payQuoting") as string))}
                     {phase === "approving" && (t("tip.approving") as string)}
                     {phase === "sending" && (t("tip.sending") as string)}
                     {phase === "idle" && (t("liveGift.sendGift") as string)}
@@ -671,7 +707,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
         ) : (
           <NearIntentBuy
             active
-            initialDhbAmount={Math.max(1, Math.ceil(numericAmount - balance))}
+            initialDhbAmount={Math.max(1, Math.ceil(numericAmount - (directToken ? 0 : balance ?? 0)))}
             onDelivered={handleFunded}
           />
         )}
