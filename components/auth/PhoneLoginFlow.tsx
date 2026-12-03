@@ -58,8 +58,8 @@ const PhoneLoginFlow: React.FC<PhoneLoginFlowProps> = ({
   }, [setDigits, setRaw]);
 
   const handleSubmit = useCallback(() => {
-    if (isValid) onSubmit(toE164(digits));
-  }, [isValid, digits, onSubmit]);
+    if (isValid && !loading && !disabled) onSubmit(toE164(digits));
+  }, [isValid, loading, disabled, digits, onSubmit]);
 
   // Registered on FOCUS, not on layout. onLayout fires on every layout pass an
   // open row sees — including every keyboard show/hide, since the host's
