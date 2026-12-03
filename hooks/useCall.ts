@@ -16,7 +16,7 @@ import { visualActivity } from "../libs/visualActivity";
 import { revokeAudioFocus } from "../libs/audioFocus";
 import { revokeAllFeedVideo } from "../libs/feedVideoFocus";
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from "../libs/groupCallModeration";
-import { holdGroupCallPresence, sendGroupCallMod, updateGroupCallPresence, readGroupCallRoster, groupCallLoad, groupCallChannel, groupCallUid, GROUP_CALL_MAX_RING } from "../libs/groupCall";
+import { holdGroupCallPresence, sendGroupCallMod, updateGroupCallPresence, readGroupCallRoster, groupCallLoad, groupCallChannel, groupCallUid, GROUP_CALL_MAX_RING, PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
 import { stopCallRingtone } from "../libs/call-ringtone";
 import { isCallScreenUid } from "../libs/callScreenShare";
 import { toastError, toastInfo, toastWarning } from "../libs/toast";
@@ -469,6 +469,10 @@ export function useCall(): UseCallReturn {
         return remote;
       };
       const handler: IRtcEngineEventHandler = groupId ? {
+        onJoinChannelSuccess: () => {
+          // Public rooms have no outgoing invitations to wait for.
+          if (groupId === PUBLIC_CHAT_CALL_ID && current() && media && !media.closed) markLive();
+        },
         onUserJoined: (_connection, uid) => {
           if (!current() || !media || media.closed) return;
           remoteOf(uid);
