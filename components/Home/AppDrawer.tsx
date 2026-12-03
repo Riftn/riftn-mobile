@@ -493,8 +493,12 @@ const PlainSlot = memo(function PlainSlot({
   return <Tile {...tile} onPress={onPress} onLongPress={onLongPress} />;
 });
 
+const CATEGORY_ICONS: Record<string, IconName> = {
+  main: "House", create: "Plus", discover: "Compass", money: "Coins",
+};
+
 /**
- * The group words beside the search button (Tabs layout). Same 12px corners
+ * The group tabs beside the search button (Tabs layout). Same 12px corners
  * as the search field; a glass pill slides under the lit word. Hold a word and
  * drag it along the bar to rearrange the tabs, with the same drag as the tiles
  * (components/common/Reorder). Favorites (the star) stays first.
@@ -517,6 +521,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   square: boolean;
   surface: any;
 }) {
+  const colourful = useAppTheme().themeChoice === COLOURFUL;
   const [starSlot, setStarSlot] = useState<{ x: number; w: number } | null>(null);
   const [index, setIndex] = useState(0);
   useAnimatedReaction(() => Math.round(pos.value), (next, prev) => {
@@ -578,6 +583,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
       } : undefined}
       style={[
         styles.tabButton,
+        colourful && styles.categoryButton,
         starFirst && i === 0 && styles.tabButtonStar,
         rearranging && i === index && !lifted && styles.tabButtonHeld,
         lifted && styles.tabButtonLifted,
@@ -586,7 +592,28 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
     >
       {starFirst && i === 0
         ? <Icon name="Star" size={16} color={i === index ? "#FFFFFF" : "#A1A1AA"} fill={i === index ? "#FFFFFF" : "none"} />
-        : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1}>{labels[i]}</Text>}
+        : colourful ? (
+          <>
+            {id === "riftn" ? (
+              <Image
+                source={require("../../assets/web-icons/dehub-logo-compact.png")}
+                style={[styles.categoryMark, i !== index && styles.categoryMarkIdle]}
+                contentFit="contain"
+                accessible={false}
+              />
+            ) : (
+              <Icon name={CATEGORY_ICONS[id]} size={15} color={i === index || lifted ? "#FFFFFF" : "#A1A1AA"} />
+            )}
+            <Text
+              style={[styles.tabText, styles.categoryLabel, (i === index || lifted) && styles.tabTextActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              {labels[i]}
+            </Text>
+          </>
+        ) : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1}>{labels[i]}</Text>}
     </TouchableOpacity>
   );
   return (
@@ -597,7 +624,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
         const i = ids.indexOf(id);
         if (i < 0) return null;
         return (
-          <ReorderItem key={id} id={id} ctx={reorder.ctx} style={styles.tabSlot}>
+          <ReorderItem key={id} id={id} ctx={reorder.ctx} style={[styles.tabSlot, colourful && styles.categorySlot]}>
             {tab(id, i, reorder.draggingId === id)}
           </ReorderItem>
         );
@@ -2215,6 +2242,11 @@ const styles = StyleSheet.create({
   tabButtonStar: { flexGrow: 0, paddingHorizontal: 10 },
   // A movable tab's wrapper (the drag handle): grows like the words did.
   tabSlot: { flexGrow: 1 },
+  categorySlot: { flexShrink: 1, minWidth: 0 },
+  categoryButton: { paddingHorizontal: 2 },
+  categoryLabel: { fontSize: 10, lineHeight: 12, maxWidth: "100%", includeFontPadding: false },
+  categoryMark: { width: 20, height: 15 },
+  categoryMarkIdle: { opacity: 0.7 },
   // While tabs are rearranged the pill waits; the lit word keeps a faint fill.
   tabButtonHeld: { backgroundColor: "rgba(255, 255, 255, 0.08)", borderRadius: 9 },
   tabButtonLifted: {
