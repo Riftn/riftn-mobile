@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { currentPrice } from "./seaport";
 import { nftMarket, type MarketOrder, type MarketCollection } from "../../services/nft-market.service";
@@ -69,6 +70,8 @@ export function useMarketBook(
   listings: MarketOrder[], collection: MarketCollection | null, chain: number | "all",
   riftnOnly: boolean, enabled: boolean, viewer: string,
 ) {
+  const { t } = useTranslation();
+  const postsName = t("nftMarket.dehubPostsName", { defaultValue: "Riftn Posts" });
   const [pro, setPro] = useState(false);
   const [section, setSection] = useState<BookTab>("items");
   const [search, setSearch] = useState("");
@@ -104,8 +107,9 @@ export function useMarketBook(
   const needle = search.trim().toLowerCase();
   const matches = (...parts: (string | null | undefined)[]) => !needle || parts.some(s => s?.toLowerCase().includes(needle));
   const rows = (section === "items" ? active : section === "bids" ? offers : sales.data?.items ?? [])
+    .map(o => o.isDehub ? { ...o, collectionName: postsName } : o)
     .filter(o => matches(o.nftName, o.collectionName, o.contract, "#" + o.tokenId, o.makerProfile?.username));
-  return { savedOnly, setSavedOnly, pro, setPro, section, setSection, search, setSearch, days, setDays, rows, stats, matches, query, bids, sales };
+  return { postsName, savedOnly, setSavedOnly, pro, setPro, section, setSection, search, setSearch, days, setDays, rows, stats, matches, query, bids, sales };
 }
 
 export type MarketBook = ReturnType<typeof useMarketBook>;

@@ -26,7 +26,7 @@ function Analytics({ book }: { book: MarketBook }) {
           </Pressable>
         ))}
       </View>
-      {group && <Text numberOfLines={1} style={s.muted}>{group.collectionName || group.contract} · {CHAIN_LABEL[group.chainId]}</Text>}
+      {group && <Text numberOfLines={1} style={s.muted}>{group.isDehub ? book.postsName : group.collectionName || group.contract} · {CHAIN_LABEL[group.chainId]}</Text>}
       {history.length ? <Text style={s.heading}>{price(history[history.length - 1])}</Text> : null}
       {history.length > 1 ? (
         <Svg width="100%" height={86} viewBox="0 0 300 82" preserveAspectRatio="none">
@@ -66,7 +66,8 @@ interface HeaderProps {
 export function BoardHeader({ book, collections, current, onChange, listings, image, reset, offer, canTrade, selecting, toggleSelect }: HeaderProps) {
   const { t } = useTranslation();
   const { section, stats, pro } = book;
-  const cover = current?.image || listings[0]?.nftImage || image;
+  const cover = current?.image || (!current && collections[0]?.image) || listings[0]?.nftImage || image;
+  const coverPost = listings[0] && cover === listings[0].nftImage ? listingPostTokenId(listings[0]) : undefined;
   const title = current?.name || t("nftMarket.collections", { defaultValue: "Collections" });
   const watchLabel = t("market.watch", { defaultValue: "Watchlist" });
   const tabs = [
@@ -78,10 +79,10 @@ export function BoardHeader({ book, collections, current, onChange, listings, im
     <View style={s.stack}>
       <KeepDarkScope>
         <View style={[s.banner, pro && { minHeight: 92 }]}>
-          {cover ? <NftArt uri={cover} width={820} style={StyleSheet.absoluteFillObject} /> : null}
+          {cover ? <NftArt uri={cover} postTokenId={coverPost} width={820} style={StyleSheet.absoluteFillObject} /> : null}
           <LinearGradient colors={["rgba(0,0,0,0.87)", "rgba(0,0,0,0.08)"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFillObject} />
           <Text numberOfLines={2} style={s.title}>{title}</Text>
-          <Text numberOfLines={1} style={s.text}>{current?.chainId ? CHAIN_LABEL[current.chainId] : listings[0]?.collectionName || "Riftn"}</Text>
+          <Text numberOfLines={1} style={s.text}>{current?.chainId ? CHAIN_LABEL[current.chainId] : "Riftn"}</Text>
           {offer && <Pressable style={s.offer} onPress={offer} accessibilityRole="button"><Text style={s.dark}>{t("nftMarket.collectionOffer", { defaultValue: "Offer on any" })}</Text></Pressable>}
         </View>
       </KeepDarkScope>
