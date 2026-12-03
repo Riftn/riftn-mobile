@@ -1300,6 +1300,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const groupTint = (item: DrawerItem): string | undefined => {
     if (!colourful) return undefined;
     const group = groupMoves[navOrderId(item.labelKey)] ?? defaultMenuGroupOf(item.labelKey);
+    // Main pairs cool slate tiles with a gold tab and page indicator.
+    if (group === "main") return "#6586a9";
     return group ? COLOURFUL_GROUPS[group as keyof typeof COLOURFUL_GROUPS] : undefined;
   };
 
