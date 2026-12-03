@@ -3149,6 +3149,7 @@
     "paidPpv": "PPV Pagado",
     "images": "Imágenes",
     "videos": "Vídeos",
+    "music": "Música",
     "textPosts": "Publicaciones de texto",
     "failedToLoad": "Error al cargar marcadores",
     "errorMessage": "Hubo un error al cargar tus marcadores. Inténtalo de nuevo.",
@@ -14453,6 +14454,8 @@
   "credits": {
     "percentUsed": "{{percent}}% usado",
     "spentOfTotal": "{{spent}} de {{total}}",
+    "canSpend": "Puedes gastar {{usd}}",
+    "canSpendHint": "Lo que puedes gastar en Creator: tu saldo de Studio más los tokens, USDT y USDC de tu billetera.",
     "subscriptionTokens": "Tokens de suscripción",
     "topUp": "Añadir tokens",
     "topUpTitle": "Añadir tokens de suscripción",

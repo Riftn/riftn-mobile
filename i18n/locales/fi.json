@@ -4632,6 +4632,7 @@
     "paidPpv": "Maksettu PPV",
     "images": "Kuvat",
     "videos": "Videot",
+    "music": "Musiikki",
     "textPosts": "Tekstijulkaisut",
     "failedToLoad": "Kirjanmerkkien lataus epäonnistui",
     "errorMessage": "Kirjanmerkkien lataamisessa tapahtui virhe. Yritä uudelleen.",

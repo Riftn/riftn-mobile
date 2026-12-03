@@ -2880,6 +2880,7 @@
     "paidPpv": "Paid PPV",
     "images": "Images",
     "videos": "Videos",
+    "music": "Music",
     "textPosts": "Text Posts",
     "failedToLoad": "Failed to load bookmarks",
     "errorMessage": "There was an error loading your bookmarks. Please try again.",
@@ -14422,6 +14423,8 @@
   "credits": {
     "percentUsed": "{{percent}}% used",
     "spentOfTotal": "{{spent}} of {{total}}",
+    "canSpend": "Can spend {{usd}}",
+    "canSpendHint": "What you can spend in Creator: your Studio balance plus tokens, USDT and USDC in your wallet.",
     "subscriptionTokens": "Subscription tokens",
     "topUp": "Add tokens",
     "topUpTitle": "Add subscription tokens",

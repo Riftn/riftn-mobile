@@ -46,6 +46,7 @@ const SubscriptionCreditsPill: React.FC = () => {
     anchorRef.current.measureInWindow((_x, y, _w, h) => setCardTop(h ? y + h + 8 : fallback));
   };
   const closeCard = () => setCardTop(null);
+  const canSpend = t("credits.canSpend", { defaultValue: "Can spend {{usd}}", usd: usd(data.usd + (walletUsd ?? 0)) });
 
   return (
     <>
@@ -54,13 +55,13 @@ const SubscriptionCreditsPill: React.FC = () => {
           onPress={openCard}
           activeOpacity={0.7}
           accessibilityRole="button"
-          accessibilityLabel={`${t("credits.subscriptionTokens")}: ≈ ${usd(data.usd + (walletUsd ?? 0))}`}
-          className="flex-row items-center rounded-full bg-white/10 border border-white/10 pl-1 pr-2.5 h-7"
+          accessibilityLabel={canSpend}
+          className="flex-row items-center rounded-full bg-white/10 border border-white/10 px-2.5 h-7"
         >
-          <DhbCoin size={18} />
           {/* One line: what can be spent here, in dollars — Studio balance,
-              DHB, USDT and USDC. */}
-          <Text className="ml-1.5 text-xs font-semibold text-white">≈ {usd(data.usd + (walletUsd ?? 0))}</Text>
+              DHB, USDT and USDC. A coin next to a bare "≈ $" read as a token
+              price (Requests eec48ee4), so it says what it is instead. */}
+          <Text className="text-xs font-semibold text-white">{canSpend}</Text>
         </TouchableOpacity>
       </View>
 
@@ -76,6 +77,9 @@ const SubscriptionCreditsPill: React.FC = () => {
             style={{ position: "absolute", right: 16, top: cardTop ?? 0, width: 256 }}
             className="rounded-2xl bg-zinc-950 border border-white/10 p-3"
           >
+            <Text className="mb-3 text-[11px] leading-4 text-zinc-400">
+              {t("credits.canSpendHint", { defaultValue: "What you can spend in Creator: your Studio balance plus tokens, USDT and USDC in your wallet." })}
+            </Text>
             {/* The balance opens the wallet, where the tokens are listed. */}
             <TouchableOpacity
               activeOpacity={0.7}

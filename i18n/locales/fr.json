@@ -3149,6 +3149,7 @@
     "paidPpv": "PPV payés",
     "images": "Images",
     "videos": "Vidéos",
+    "music": "Musique",
     "textPosts": "Publications texte",
     "failedToLoad": "Échec du chargement des signets",
     "errorMessage": "Erreur lors du chargement de vos signets. Veuillez réessayer.",
@@ -14457,6 +14458,8 @@
   "credits": {
     "percentUsed": "{{percent}}% utilisé",
     "spentOfTotal": "{{spent}} sur {{total}}",
+    "canSpend": "Vous pouvez dépenser {{usd}}",
+    "canSpendHint": "Ce que vous pouvez dépenser dans Creator : votre solde Studio plus les tokens, USDT et USDC de votre portefeuille.",
     "subscriptionTokens": "Jetons d'abonnement",
     "topUp": "Ajouter des jetons",
     "topUpTitle": "Ajouter des jetons d'abonnement",

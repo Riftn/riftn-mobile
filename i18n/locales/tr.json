@@ -4004,6 +4004,7 @@
     "paidPpv": "Ücretli PPV",
     "images": "Görseller",
     "videos": "Videolar",
+    "music": "Müzik",
     "textPosts": "Metin Gönderileri",
     "failedToLoad": "Yer imleri yüklenemedi",
     "errorMessage": "Yer imleriniz yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
@@ -15307,6 +15308,8 @@
   "credits": {
     "percentUsed": "%{{percent}} kullanıldı",
     "spentOfTotal": "{{spent}}/{{total}}",
+    "canSpend": "Harcanabilir: {{usd}}",
+    "canSpendHint": "Creator'da harcayabileceğin tutar: Studio bakiyen artı cüzdanındaki tokenlar, USDT ve USDC.",
     "subscriptionTokens": "Abonelik tokenleri",
     "topUp": "Jeton ekleyin",
     "topUpTitle": "Abonelik tokenleri ekleyin",
