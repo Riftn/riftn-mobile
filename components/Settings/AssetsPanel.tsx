@@ -31,6 +31,7 @@ import { ScreenNames } from '../../navigation/ScreenNames';
 import { DIGITAL_PURCHASES_ENABLED } from '../../config/storefront';
 import { formatCompactNumber } from '../../libs/numbers.util';
 import { dhbPosition } from '../../libs/dhb-position';
+import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
 import { isChainAASupported } from '../../libs/wallet-core/smart-account';
 import { forgetLocalWalletForIdentity } from '../../libs/identity-wallet';
 import { getSupabaseUserId } from '../../services/auth/supabaseAuth.service';
@@ -103,7 +104,14 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
   const gasSponsored = authMethod === 'local' && isChainAASupported(chainId ?? ChainId.BASE_MAINNET);
   // Was `tokenBalances.DHB`, the liquid half only — and most DHB is staked, so
   // a staker saw a fraction of what they hold. This is the whole position.
-  const dhbBalance = dhbPosition(user, user?.tokenBalances?.DHB ?? 0);
+  const legacyDhb = dhbPosition(user, user?.tokenBalances?.DHB ?? 0);
+  // With app tokens on, the Wallet shows the in-app balance plus in-app staked
+  // (tips land there, not on chain), so this row reads the same (Requests 378b4de2).
+  const appTokensOn = useAppTokensEnabled();
+  const { data: appTokens } = useAppTokens(appTokensOn);
+  const dhbBalance = appTokensOn
+    ? Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0)
+    : legacyDhb;
 
   const chainLabel =
     chainId === ChainId.BASE_MAINNET

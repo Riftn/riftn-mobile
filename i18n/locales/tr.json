@@ -21012,5 +21012,6 @@
     "videoLabel": "Davet bağlantını nasıl paylaşırsın",
     "copy": "Bağlantıyı kopyala",
     "close": "Kapat"
-  }
+  },
+  "profileCards": {"title": "Profilimde", "level": "Yayıncı seviyemi göster", "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.", "pet": "Yayın evcil hayvanımı göster", "petHint": "Evcil hayvanının kartı profilinin altında, ziyaret eden herkese görünür.", "hideFromProfile": "Profilimden gizle", "hidden": "Profilinden gizlendi. Ayarlar > Gizlilik'ten geri getirebilirsin.", "shown": "Profiline geri eklendi"}
 }

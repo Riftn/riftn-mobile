@@ -1,0 +1,66 @@
+/**
+ * Which stream cards sit on your own profile (Requests c131a094). The streamer
+ * level card is kept in the public `customs` blob under `streamerLevelVisibility`
+ * (`hidden`, absent = shown), the same key and values as riftn-web
+ * lib/profile-cards. The pet card uses the pet's own `showOnProfile` switch.
+ */
+import { useCallback } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { useAuthActions, useUser } from "../context/AuthContext";
+import { AuthService } from "../services/auth.service";
+import { getMyPet, saveMyPet } from "../services/stream-pet.service";
+import { toastError, toastSuccess } from "./toast";
+
+export const STREAMER_LEVEL_VISIBILITY_KEY = "streamerLevelVisibility";
+export const MY_PET_KEY = ["my-stream-pet"];
+
+export function streamerLevelShown(customs: Record<string, unknown> | null | undefined): boolean {
+  return customs?.[STREAMER_LEVEL_VISIBILITY_KEY] !== "hidden";
+}
+
+/** Show or hide the streamer level card on your own profile. */
+export function useStreamerLevelVisibility() {
+  const { t } = useTranslation();
+  const user = useUser();
+  const { patchUser } = useAuthActions();
+  const customs = ((user as any)?.customs ?? {}) as Record<string, string>;
+  const shown = streamerLevelShown(customs);
+  const save = useMutation({
+    mutationKey: ["streamer-level-visibility"],
+    mutationFn: async (show: boolean) => {
+      const merged = { ...customs, [STREAMER_LEVEL_VISIBILITY_KEY]: show ? "shown" : "hidden" };
+      await patchUser(() => ({ customs: merged } as any)).catch(() => {});
+      try {
+        await AuthService.updateProfile({ customs: JSON.stringify(merged) });
+      } catch (error) {
+        await patchUser(() => ({ customs } as any)).catch(() => {});
+        throw error;
+      }
+      return show;
+    },
+    onSuccess: (show) => toastSuccess(show ? t("profileCards.shown") : t("profileCards.hidden")),
+    onError: (error) => toastError(error, t("settings.failedUpdateSetting")),
+  });
+  const setShown = useCallback((show: boolean) => save.mutate(show), [save]);
+  return { shown, setShown, saving: save.isPending };
+}
+
+/** Show or hide your stream pet on your profile. `hasPet` is false until one hatches. */
+export function usePetProfileVisibility(enabled = true) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: MY_PET_KEY, queryFn: getMyPet, staleTime: 30_000, enabled });
+  const pet = data?.pet ?? null;
+  const save = useMutation({
+    mutationFn: (show: boolean) => saveMyPet({ showOnProfile: show }),
+    onSuccess: (next, show) => {
+      if (next) qc.setQueryData(MY_PET_KEY, (prev: typeof data) => ({ feeders: prev?.feeders ?? [], pet: next }));
+      void qc.invalidateQueries({ queryKey: ["creator-pet"] });
+      toastSuccess(show ? t("profileCards.shown") : t("profileCards.hidden"));
+    },
+    onError: (error) => toastError(error, t("settings.failedUpdateSetting")),
+  });
+  const setShown = useCallback((show: boolean) => save.mutate(show), [save]);
+  return { hasPet: !!pet, shown: pet ? pet.showOnProfile : true, setShown, saving: save.isPending };
+}

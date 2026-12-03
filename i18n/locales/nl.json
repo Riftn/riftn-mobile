@@ -20410,5 +20410,6 @@
     "videoLabel": "Zo deel je je uitnodigingslink",
     "copy": "Link kopiëren",
     "close": "Sluiten"
-  }
+  },
+  "profileCards": {"title": "Op mijn profiel", "level": "Mijn streamerniveau tonen", "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.", "pet": "Mijn streamhuisdier tonen", "petHint": "De kaart van je huisdier onder je profiel, voor iedereen die langskomt.", "hideFromProfile": "Verbergen op mijn profiel", "hidden": "Verborgen op je profiel. Zet het terug via Instellingen > Privacy.", "shown": "Weer op je profiel"}
 }

@@ -60,6 +60,7 @@ import TwoFactorSettingsRow from '../components/Settings/TwoFactorSettingsRow';
 import RemixPermissionsSection from '../components/Settings/RemixPermissionsSection';
 import AiConsentSection from '../components/Settings/AiConsentSection';
 import { DEFAULT_PROFILE_TAB, PROFILE_DEFAULT_TAB_OPTIONS, parseDefaultProfileTab, type ProfileDefaultTab } from '../libs/profile-default-tab';
+import ProfileCardsSection from '../components/Settings/ProfileCardsSection';
 import { DISLIKES_VISIBILITY_KEY, dislikesArePublic } from '../libs/disliked-posts-store';
 import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists } from '../libs/profile-privacy';
 
@@ -858,6 +859,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
 
         {/* Who may duet, stitch or react to your videos — web's Remixes rows. */}
         <RemixPermissionsSection address={userAddressKey} />
+
+        {/* Streamer level + stream pet cards under your profile (Requests c131a094). */}
+        <ProfileCardsSection />
 
         {/* Profile discoverability — both switches are `comingSoon` on web too
             (`PrivacySettings` → Profile Visibility). */}
