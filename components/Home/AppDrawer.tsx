@@ -333,6 +333,18 @@ const COLOURFUL_ICON_SWAP: Record<string, string> = { "nav.wallet": "wallet", "n
 /** Tile artwork URLs that have been on screen at least once. */
 const shownTileArt = new Set<string>();
 
+const MAIN_TILE_TINT = "#6586a9";
+// The Main grid pairs silver and blue artwork with gold notification and bookmark accents.
+const MAIN_ART_FILTERS: Partial<Record<IconName, string>> = {
+  User: "grayscale(1)",
+  Users: "grayscale(1)",
+  Sparkles: "grayscale(1)",
+  Wallet: "grayscale(1)",
+  SettingsCog: "grayscale(1)",
+  Search: "hue-rotate(170deg) saturate(0.7)",
+  MessageSquare: "hue-rotate(170deg) saturate(0.7)",
+};
+
 const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
   const glyphColor = iconColor ?? (hud
     ? skin?.glow ?? "#22D3EE"
@@ -352,6 +364,18 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
     setArtShown(!!iconUrl && shownTileArt.has(iconUrl));
   }, [iconUrl]);
   const artWasShown = !!iconUrl && shownTileArt.has(iconUrl);
+  const artFilter = tint === MAIN_TILE_TINT ? MAIN_ART_FILTERS[icon] : undefined;
+  const artwork = iconUrl && !artFailed ? (
+    <Image
+      source={{ uri: iconUrl }}
+      style={[styles.tileImage, big && styles.tileIconBig, !artShown && StyleSheet.absoluteFill]}
+      contentFit="contain"
+      cachePolicy="memory-disk"
+      transition={artWasShown ? 0 : 120}
+      onDisplay={() => { if (iconUrl) shownTileArt.add(iconUrl); setArtShown(true); }}
+      onError={() => setArtFailed(true)}
+    />
+  ) : null;
   return (
     <TouchableOpacity
       accessibilityRole="button"
@@ -394,17 +418,9 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
         {!(iconUrl && !artFailed && artShown) ? (
           <Icon name={icon} size={big ? 34 : 26} color={glyphColor} strokeWidth={1.6} />
         ) : null}
-        {iconUrl && !artFailed ? (
-          <Image
-            source={{ uri: iconUrl }}
-            style={[styles.tileImage, big && styles.tileIconBig, !artShown && StyleSheet.absoluteFill]}
-            contentFit="contain"
-            cachePolicy="memory-disk"
-            transition={artWasShown ? 0 : 120}
-            onDisplay={() => { if (iconUrl) shownTileArt.add(iconUrl); setArtShown(true); }}
-            onError={() => setArtFailed(true)}
-          />
-        ) : null}
+        {artFilter && artwork ? (
+          <View style={[StyleSheet.absoluteFill, { filter: artFilter }]}>{artwork}</View>
+        ) : artwork}
         {badgeCount > 0 && (
           <View className="dark-surface" style={{ position: "absolute", top: -3, right: -5, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#ef4444", alignItems: "center", justifyContent: "center" }}>
             <Text style={{ color: "#ffffff", fontSize: 10, fontWeight: "700" }}>
@@ -1301,7 +1317,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     if (!colourful) return undefined;
     const group = groupMoves[navOrderId(item.labelKey)] ?? defaultMenuGroupOf(item.labelKey);
     // Main pairs cool slate tiles with a gold tab and page indicator.
-    if (group === "main") return "#6586a9";
+    if (group === "main") return MAIN_TILE_TINT;
     return group ? COLOURFUL_GROUPS[group as keyof typeof COLOURFUL_GROUPS] : undefined;
   };
 
