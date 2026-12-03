@@ -401,6 +401,33 @@
       "watching": "{{n}} يشاهدون"
     },
     "ask": {
+      "appearance": "خلفية الشريط",
+      "hide": "إخفاء شريط «ما الجديد اليوم؟»",
+      "backgrounds": {
+        "wave": "موجة",
+        "clouds": "غيوم",
+        "stardust": "غبار النجوم",
+        "sunset": "غروب الشمس",
+        "aurora": "الشفق القطبي",
+        "blossom": "أزهار",
+        "chrome": "كروم",
+        "galaxy": "مجرة",
+        "lava": "حمم بركانية",
+        "lagoon": "بحيرة شاطئية",
+        "gold": "ذهب",
+        "neon-rain": "مطر النيون",
+        "blue-glass": "زجاج أزرق",
+        "eclipse": "كسوف",
+        "matrix": "مصفوفة",
+        "snowfall": "تساقط الثلج",
+        "koi": "أسماك الكوي",
+        "equalizer": "معادل الصوت",
+        "dunes": "كثبان",
+        "fireflies": "يراعات",
+        "opal": "أوبال",
+        "outrun": "سباق النيون",
+        "moonlight": "ضوء القمر"
+      },
       "prompt": "ما الجديد اليوم؟",
       "promptNamed": "ما الجديد اليوم يا {{name}}؟",
       "create": "إنشاء",
@@ -1652,6 +1679,8 @@
     "postCount_other": "{{count}} منشورات"
   },
   "settings": {
+    "todayBar": "إظهار شريط «ما الجديد اليوم؟»",
+    "todayBarDesc": "اسحب الشريط لتغيير خلفيته. اضغط عليه مطولًا لاختيار نمط أو إخفائه.",
     "notifyLikedRequestCompletion": "أعلمني عند اكتمال طلب أعجبني.",
     "arrivalLook": {
       "title": "بعد تسجيل الدخول",

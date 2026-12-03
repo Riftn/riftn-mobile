@@ -1256,6 +1256,33 @@
       "watching": "{{n}} izliyor"
     },
     "ask": {
+      "appearance": "Çubuk arka planı",
+      "hide": "“Bugün neler var?” çubuğunu gizle",
+      "backgrounds": {
+        "wave": "Dalga",
+        "clouds": "Bulutlar",
+        "stardust": "Yıldız tozu",
+        "sunset": "Gün batımı",
+        "aurora": "Kutup ışıkları",
+        "blossom": "Çiçekler",
+        "chrome": "Krom",
+        "galaxy": "Galaksi",
+        "lava": "Lav",
+        "lagoon": "Lagün",
+        "gold": "Altın",
+        "neon-rain": "Neon yağmur",
+        "blue-glass": "Mavi cam",
+        "eclipse": "Tutulma",
+        "matrix": "Matris",
+        "snowfall": "Kar yağışı",
+        "koi": "Koi balıkları",
+        "equalizer": "Ekolayzır",
+        "dunes": "Kum tepeleri",
+        "fireflies": "Ateş böcekleri",
+        "opal": "Opal",
+        "outrun": "Neon yarışı",
+        "moonlight": "Ay ışığı"
+      },
       "prompt": "Bugün neler var?",
       "promptNamed": "Bugün neler var, {{name}}?",
       "create": "Oluştur",
@@ -2507,6 +2534,8 @@
     "postCount_other": "{{count}} gönderi"
   },
   "settings": {
+    "todayBar": "“Bugün neler var?” çubuğunu göster",
+    "todayBarDesc": "Arka planı değiştirmek için çubuğu kaydır. Stil seçmek veya çubuğu gizlemek için basılı tut.",
     "notifyLikedRequestCompletion": "Beğendiğim bir istek tamamlandığında bana bildir.",
     "arrivalLook": {
       "title": "Giriş yaptıktan sonra",
