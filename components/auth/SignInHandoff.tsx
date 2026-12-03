@@ -279,7 +279,6 @@ const Rift: React.FC<{
   const winY = useMemo(() => tear.interpolate({ inputRange: [0, 1], outputRange: [LINE_H / FRAME, 1] }), [tear]);
   const unX = useMemo(() => Animated.divide(1, winX), [winX]);
   const unY = useMemo(() => Animated.divide(1, winY), [winY]);
-  const [ready, setReady] = useState(false);
   // When the line shows, from this mount: the spin is 85% done then.
   const lineAt = useRef(noIntro ? 0 : Math.max(0, Math.round(INTRO_MS * (0.85 - from)))).current;
 
@@ -392,18 +391,17 @@ const Rift: React.FC<{
         transform: [{ scaleX: winX }, { scaleY: winY }],
       }]}>
         <Animated.View style={[styles.picture, { alignItems: 'center', justifyContent: 'center', transform: [{ scaleX: unX }, { scaleY: unY }] }]}>
-          {/* Only an account with no picture shows its initial; one whose
-              picture is on its way shows the dark frame it fades into. */}
-          {!picture ? (initial ? <Text style={styles.initial}>{initial}</Text> : null) : (
+          {initial ? <Text style={styles.initial}>{initial}</Text> : null}
+          {picture ? (
             <Image
+              key={picture}
               source={{ uri: picture }}
-              style={[styles.picture, { opacity: ready ? 1 : 0 }]}
+              style={styles.picture}
               contentFit="cover"
               transition={160}
-              onLoad={() => setReady(true)}
               accessible={false}
             />
-          )}
+          ) : null}
         </Animated.View>
       </Animated.View>
 
@@ -679,7 +677,14 @@ export const SignInArrival: React.FC = () => {
     const current = sessionRef.current;
     if (current && !current.taken) {
       // The wait drawn here carries on into the arrival, unbroken.
+      // A slow response can arrive while the cancelled-wait fade is running.
+      veil.stopAnimation();
+      opacity.stopAnimation();
       setSession({ ...current, taken: account, takenAt: Date.now() });
+      Animated.parallel([
+        Animated.timing(veil, { toValue: 1, duration: 120, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 1, duration: 120, useNativeDriver: true }),
+      ]).start();
       return;
     }
     const veilWasUp = signInWasWaiting(1500);
@@ -702,7 +707,7 @@ export const SignInArrival: React.FC = () => {
       Animated.parallel([
         Animated.timing(veil, { toValue: 0, duration: VEIL_OUT_MS, useNativeDriver: true }),
         Animated.timing(opacity, { toValue: 0, duration: VEIL_OUT_MS, useNativeDriver: true }),
-      ]).start(() => { if (sessionRef.current === session) { setSession(null); setOpened(false); } });
+      ]).start(({ finished }) => { if (finished && sessionRef.current === session) { setSession(null); setOpened(false); } });
     };
     if (session.fromSheet) {
       // Kept while the sheet is up, and a little after it closes for the
@@ -748,7 +753,13 @@ export const SignInArrival: React.FC = () => {
   useEffect(() => {
     if (!session || !opened || !session.taken) return;
     let cancelled = false;
-    const end = () => { setOwnAvatarHidden(false); if (!cancelled) { setSession(null); setOpened(false); setLanding(null); } };
+    const end = () => {
+      if (cancelled || sessionRef.current !== session) return;
+      setOwnAvatarHidden(false);
+      setSession(null);
+      setOpened(false);
+      setLanding(null);
+    };
     const concept = isConceptLook(look);
     const nameDelay = session.instant ? 0 : concept ? CONCEPT_NAME_MS[look as ConceptLook] : 200;
     Animated.timing(nameOpacity, { toValue: 1, duration: 240, delay: nameDelay, useNativeDriver: true }).start();
@@ -782,8 +793,8 @@ export const SignInArrival: React.FC = () => {
           duration: FLY_MS, easing: ease, useNativeDriver: true,
         }),
         Animated.timing(scale, { toValue: k, duration: FLY_MS, easing: ease, useNativeDriver: true }),
-        Animated.timing(landIn, { toValue: 1, duration: FLY_MS * 0.55, easing: Easing.out(Easing.quad), useNativeDriver: true }),
       ]).start(() => {
+        if (cancelled || sessionRef.current !== session) return;
         // Landed on the spot: show the page's picture under it, then let go.
         setOwnAvatarHidden(false);
         Animated.timing(opacity, { toValue: 0, duration: 120, delay: 40, useNativeDriver: true }).start(end);
@@ -814,7 +825,18 @@ export const SignInArrival: React.FC = () => {
         </Animated.View>
         {landing && picture ? (
           <Animated.View style={[styles.frame, { borderRadius: landing.radius, overflow: 'hidden', backgroundColor: '#16181d', opacity: landIn }]}>
-            <Image source={{ uri: picture }} style={styles.picture} contentFit="cover" accessible={false} />
+            <Image
+              key={picture}
+              source={{ uri: picture }}
+              style={styles.picture}
+              contentFit="cover"
+              accessible={false}
+              onDisplay={() => {
+                Animated.timing(landIn, {
+                  toValue: 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: true,
+                }).start();
+              }}
+            />
           </Animated.View>
         ) : null}
       </Animated.View>}
