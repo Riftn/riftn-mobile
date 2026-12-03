@@ -26,6 +26,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Image } from "expo-image";
+import Svg, { Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 import { shareWithRef } from "../../libs/shareRef";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -225,6 +227,37 @@ export const HostRow: React.FC<{ space: AudioSpace; compact?: boolean }> = ({ sp
 
 // ── Live ────────────────────────────────────────────────────────────────────
 
+function ColourfulLiveArt() {
+  return (
+    <View style={styles.roomMic} pointerEvents="none" accessible={false}>
+      <Svg width="100%" height="100%" viewBox="0 0 120 120">
+        <Defs>
+          <RadialGradient id="pink" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#ff39ba" />
+            <Stop offset="1" stopColor="#a71aff" stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="blue" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#39eeff" />
+            <Stop offset="1" stopColor="#006aff" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx="46" cy="59" rx="48" ry="58" fill="url(#pink)" />
+        <Ellipse cx="82" cy="54" rx="39" ry="54" fill="url(#blue)" />
+        <Path d="M1 61h38 M5 59v4 M9 56v10 M13 52v18 M17 55v12 M21 45v32 M25 50v22 M29 39v44 M33 49v24 M37 53v16"
+          stroke="#ff9e62" strokeWidth={2} strokeLinecap="round" />
+        <Path d="M78 61h41 M81 51v20 M85 45v32 M89 50v22 M93 42v38 M97 53v16 M101 48v26 M105 54v14 M109 57v8 M113 59v4"
+          stroke="#66eeff" strokeWidth={2} strokeLinecap="round" />
+      </Svg>
+      <Image
+        source={require("../../assets/stage-cover/mic-480.webp")}
+        style={styles.roomMicImage}
+        contentFit="contain"
+        accessible={false}
+      />
+    </View>
+  );
+}
+
 export const LiveStageCard: React.FC<{
   space: AudioSpace;
   isCurrent: boolean;
@@ -306,7 +339,11 @@ export const LiveStageCard: React.FC<{
 
   const artwork = (
     <View style={colourful ? styles.roomArtwork : styles.liveArtwork}>
-      <StageCoverArt uri={space.cover_image_url} stage={space} />
+      {colourful && !space.cover_image_url ? (
+        <ColourfulLiveArt />
+      ) : (
+        <StageCoverArt uri={space.cover_image_url} stage={space} />
+      )}
     </View>
   );
   const actions = (
@@ -711,6 +748,11 @@ const styles = StyleSheet.create({
   },
   roomActionRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
   roomJoin: { flex: 1 },
+  roomMic: { width: "100%", maxWidth: 128, alignSelf: "center", aspectRatio: 1 },
+  roomMicImage: {
+    position: "absolute", top: "6%", left: "20%", width: "70%", height: "88%",
+    transform: [{ scaleX: -1 }, { rotate: "18deg" }],
+  },
   roomArtwork: { width: "34%", alignSelf: "center", borderRadius: 8, overflow: "hidden" },
   liveActions: {
     alignItems: "flex-end",
