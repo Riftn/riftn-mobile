@@ -526,6 +526,7 @@ const SheetWaitVeil: React.FC<{ label?: string }> = ({ label }) => {
   const picture = arriving?.avatarImageUrl ? getAvatarUrl(arriving.avatarImageUrl, FRAME) : null;
 
   useEffect(() => {
+    veilOpenedAt = 0;
     noteSignInWaitStarted();
     noteSignInWaiting();
     const tick = setInterval(noteSignInWaiting, 250);
@@ -649,7 +650,7 @@ export const SignInArrival: React.FC = () => {
   // is already there the moment the sheet goes.
   const sheetOpen = useSyncExternalStore(subscribeSheetOpen, readSheetOpen);
   useEffect(() => {
-    if (!sheetOpen || sessionRef.current) return;
+    if (!sheetOpen || !veilOpenedAt || !signInWasWaiting(SHEET_GRACE_MS) || sessionRef.current) return;
     begin({ at: Date.now(), introElapsed: 0, taken: null, takenAt: 0, instant: true, skipIntro: true, fromSheet: true }, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sheetOpen]);
