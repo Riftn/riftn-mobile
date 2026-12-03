@@ -15308,6 +15308,8 @@
   "credits": {
     "percentUsed": "%{{percent}} kullanıldı",
     "spentOfTotal": "{{spent}}/{{total}}",
+    "canSpend": "Harcanabilir: {{usd}}",
+    "canSpendHint": "Creator'da harcayabileceğin tutar: Studio bakiyen artı cüzdanındaki tokenlar, USDT ve USDC.",
     "subscriptionTokens": "Abonelik tokenleri",
     "topUp": "Jeton ekleyin",
     "topUpTitle": "Abonelik tokenleri ekleyin",

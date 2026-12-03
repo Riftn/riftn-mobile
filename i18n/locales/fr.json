@@ -14458,6 +14458,8 @@
   "credits": {
     "percentUsed": "{{percent}}% utilisé",
     "spentOfTotal": "{{spent}} sur {{total}}",
+    "canSpend": "Vous pouvez dépenser {{usd}}",
+    "canSpendHint": "Ce que vous pouvez dépenser dans Creator : votre solde Studio plus les tokens, USDT et USDC de votre portefeuille.",
     "subscriptionTokens": "Jetons d'abonnement",
     "topUp": "Ajouter des jetons",
     "topUpTitle": "Ajouter des jetons d'abonnement",

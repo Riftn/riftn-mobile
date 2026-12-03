@@ -14705,6 +14705,8 @@
   "credits": {
     "percentUsed": "{{percent}}% gebruikt",
     "spentOfTotal": "{{spent}} van {{total}}",
+    "canSpend": "Je kunt {{usd}} uitgeven",
+    "canSpendHint": "Wat je in Creator kunt uitgeven: je Studio-saldo plus tokens, USDT en USDC in je wallet.",
     "subscriptionTokens": "Abonnementstokens",
     "topUp": "Tokens toevoegen",
     "topUpTitle": "Abonnementstokens toevoegen",

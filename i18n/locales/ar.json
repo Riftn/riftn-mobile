@@ -14481,6 +14481,8 @@
   "credits": {
     "percentUsed": "{{percent}}%مستخدم",
     "spentOfTotal": "{{spent}} من {{total}}",
+    "canSpend": "يمكنك إنفاق {{usd}}",
+    "canSpendHint": "ما يمكنك إنفاقه في Creator: رصيد الاستوديو بالإضافة إلى التوكنات وUSDT وUSDC في محفظتك.",
     "subscriptionTokens": "رموز الاشتراك",
     "topUp": "إضافة الرموز المميزة",
     "topUpTitle": "إضافة رموز اشتراك",
