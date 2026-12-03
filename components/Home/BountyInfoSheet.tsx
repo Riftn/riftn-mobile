@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 import { useTranslation } from "react-i18next";
 import React, { memo, useCallback, useEffect, useState } from "react";
 import {
@@ -323,7 +324,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
             <View style={styles.perUserValueWrap}>
               <Image source={DEHUB_COIN} style={styles.coinIcon} resizeMode="contain" />
               <Text style={styles.perUserValue}>
-                {formatCompactNumber(bountyAmount)} {bountyTokenSymbol}
+                {formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyTokenSymbol)}
               </Text>
             </View>
           </View>
@@ -358,7 +359,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
       <View style={styles.detailRow}>
         <Text style={styles.detailLabel}>{t("commandCentre.amount")}</Text>
         <Text style={[styles.detailValue, { color: "#F4F4F5" }]}>
-          {formatCompactNumber(bountyAmount)} {bountyTokenSymbol}
+          {formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyTokenSymbol)}
         </Text>
       </View>
       <View style={[styles.detailRow, { marginBottom: 16 }]}>
@@ -415,7 +416,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
       <Animated.View entering={FadeInDown.delay(400).duration(350)} style={styles.successAmountWrap}>
         <Image source={DEHUB_COIN} style={styles.successCoin} resizeMode="contain" />
         <Text style={styles.successAmount}>
-          +{formatCompactNumber(bountyAmount)} {bountyTokenSymbol}
+          +{formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyTokenSymbol)}
         </Text>
       </Animated.View>
       <TouchableOpacity

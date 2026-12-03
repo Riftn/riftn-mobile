@@ -158,7 +158,7 @@ const FEATURE_GROUPS: { group: string; displayGroup: string; items: { value: str
     group: 'AI & Creator Tools',
     get displayGroup() { return _translateCopy("copy.b6a9ba9b32ec", { defaultValue: "AI & Creator Tools" }); },
     items: [
-      { value: 'ai-assistant', get label() { return _translateCopy("copy.24a657b7384e", { defaultValue: "🤖 AI Assistant" }); }, blurb: 'DeHub-aware chat + skills', get displayBlurb() { return _translateCopy("copy.419f20be3aa6", { defaultValue: "DeHub-aware chat + skills" }); } },
+      { value: 'ai-assistant', get label() { return _translateCopy("copy.24a657b7384e", { defaultValue: "🤖 AI Assistant" }); }, blurb: 'Riftn-aware chat + skills', get displayBlurb() { return _translateCopy("copy.419f20be3aa6", { defaultValue: "Riftn-aware chat + skills" }); } },
       { value: 'ai-image', get label() { return _translateCopy("copy.fea1030abae5", { defaultValue: "🖼️ AI Image Gen" }); }, blurb: 'GPT-image-2 & Nano Banana 2', get displayBlurb() { return _translateCopy("copy.c2126c14b409", { defaultValue: "GPT-image-2 & Nano Banana 2" }); } },
       { value: 'ai-video', get label() { return _translateCopy("copy.7209e5080253", { defaultValue: "🎥 AI Video Gen" }); }, blurb: 'Per-second billed clips', get displayBlurb() { return _translateCopy("copy.42c4f0046208", { defaultValue: "Per-second billed clips" }); } },
       { value: 'ai-toolkits', get label() { return _translateCopy("copy.706d522aacec", { defaultValue: "🧰 AI Toolkits" }); }, blurb: 'Auto tips, engagement, guidance', get displayBlurb() { return _translateCopy("copy.40648ebaff2c", { defaultValue: "Auto tips, engagement, guidance" }); } },
