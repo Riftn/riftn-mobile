@@ -45,7 +45,7 @@ function Frame({ id, live, children }: { id: string | number; live: boolean; chi
 }
 
 const styles = StyleSheet.create({
-  shadow: { shadowOffset: { width: 0, height: 0 }, shadowRadius: 14, borderRadius: 16 },
+  shadow: { marginHorizontal: 10, marginBottom: 10, shadowOffset: { width: 0, height: 0 }, shadowRadius: 14, borderRadius: 16 },
   rim: { borderRadius: 16, padding: 1.5 },
   inner: { borderRadius: 14.5, overflow: "hidden", backgroundColor: "#0c0a12" },
 });
