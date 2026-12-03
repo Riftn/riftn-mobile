@@ -260,13 +260,38 @@ export const LiveStageCard: React.FC<{
     ]);
   }, [onEnd, space.title, t]);
 
+  const artwork = (
+    <View style={colourful ? styles.roomArtwork : styles.liveArtwork}>
+      <StageCoverArt uri={space.cover_image_url} stage={space} />
+    </View>
+  );
+  const actions = (
+    <View style={colourful ? styles.roomActionRow : styles.liveActions}>
+      <KitButton style={colourful ? styles.roomJoin : undefined} label={action} onPress={onOpen} disabled={isBusy}
+        gradient={colourful ? ['#5947cd', '#7136b8'] : undefined}
+        icon={isBusy ? <ActivityIndicator size="small" color={colourful ? '#FFFFFF' : undefined} /> : colourful ? <Icon name="Mic" size={16} color="#FFFFFF" /> : undefined} />
+      <View style={styles.topActions}>
+        <TouchableOpacity onPress={() => shareStage(space)} hitSlop={8}
+          style={[styles.iconBtn, isMinimal && m.outline]} accessibilityRole="button"
+          accessibilityLabel={t("stages.shareStage")}>
+          <Icon name="Share2" size={15} color="rgba(255,255,255,0.6)" />
+        </TouchableOpacity>
+        {!!onEnd && (
+          <TouchableOpacity onPress={confirmEnd} hitSlop={8}
+            style={[styles.endBtn, isMinimal && m.outline]} accessibilityRole="button"
+            accessibilityLabel={t("stages.endThisStage")}>
+            <Text style={styles.endText}>{t("stages.end")}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+
   return (
     <ColourfulRoomFrame id={space.id} live>
     <PageSection flush style={isMine ? (isMinimal ? m.cardMine : styles.cardMine) : undefined}>
       <View style={[styles.liveRow, isMinimal && m.body]}>
-        <View style={styles.liveArtwork}>
-          <StageCoverArt uri={space.cover_image_url} stage={space} />
-        </View>
+        {!colourful && artwork}
         <View style={styles.liveInfo}>
           <Text style={styles.title} numberOfLines={2}>{space.title}</Text>
           <View style={styles.liveHost}>
@@ -278,25 +303,7 @@ export const LiveStageCard: React.FC<{
           </View>
           {!!space.description && <Text style={styles.description} numberOfLines={1}>{space.description}</Text>}
         </View>
-        <View style={styles.liveActions}>
-          <KitButton label={action} onPress={onOpen} disabled={isBusy}
-            gradient={colourful ? ['#5947cd', '#7136b8'] : undefined}
-            icon={isBusy ? <ActivityIndicator size="small" color={colourful ? '#FFFFFF' : undefined} /> : colourful ? <Icon name="Mic" size={16} color="#FFFFFF" /> : undefined} />
-          <View style={styles.topActions}>
-            <TouchableOpacity onPress={() => shareStage(space)} hitSlop={8}
-              style={[styles.iconBtn, isMinimal && m.outline]} accessibilityRole="button"
-              accessibilityLabel={t("stages.shareStage")}>
-              <Icon name="Share2" size={15} color="rgba(255,255,255,0.6)" />
-            </TouchableOpacity>
-            {!!onEnd && (
-              <TouchableOpacity onPress={confirmEnd} hitSlop={8}
-                style={[styles.endBtn, isMinimal && m.outline]} accessibilityRole="button"
-                accessibilityLabel={t("stages.endThisStage")}>
-                <Text style={styles.endText}>{t("stages.end")}</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
+        {colourful ? artwork : actions}
       </View>
       <View style={[styles.liveMeta, isMinimal && m.body]}>
         <View style={[styles.liveChip, isRadio && styles.radioChip]}>
@@ -322,6 +329,7 @@ export const LiveStageCard: React.FC<{
           </View>
         )}
       </View>
+      {colourful && actions}
     </PageSection>
     </ColourfulRoomFrame>
   );
@@ -637,6 +645,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
   },
+  roomActionRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
+  roomJoin: { flex: 1 },
+  roomArtwork: { width: "34%", alignSelf: "center", borderRadius: 8, overflow: "hidden" },
   liveActions: {
     alignItems: "flex-end",
     gap: 6,
