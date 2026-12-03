@@ -1385,11 +1385,21 @@ function FeatureRequestsBoard() {
           })}
         </View>
 
-        {/* One scrollable row: sort chips first (Requests only -- the other
-            tabs are ordered by ship date), then every category, with the
-            GitHub link pinned bottom-right. Sort and category are independent
-            selections, each with its own active chip. Mirrors web. */}
+        {/* Keep the author filter reachable when the sort/category strip scrolls. */}
         <View style={styles.bentoFooter}>
+          <Pressable
+            onPress={() => (person ? setPerson(null) : setPersonPickerOpen(true))}
+            accessibilityRole="button"
+            accessibilityLabel={person ? t("features.clearPerson", "Show everyone") : t("features.byPerson", "By person")}
+            accessibilityState={{ selected: !!person }}
+            testID="build-by-person"
+            style={[styles.chip, styles.chipRow, styles.personFilter, !!person && styles.chipActive]}
+          >
+            <Icon name={person ? "X" : "User"} size={13} color={person ? "#FFFFFF" : "#A1A1AA"} />
+            <Text numberOfLines={1} style={[styles.chipText, { flexShrink: 1 }, !!person && styles.chipTextActive]}>
+              {person ? (person.username ? `@${person.username}` : `${person.wallet.slice(0, 6)}…`) : t("features.byPerson", "By person")}
+            </Text>
+          </Pressable>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -1413,19 +1423,6 @@ function FeatureRequestsBoard() {
                 </Text>
               </Pressable>
             ))}
-            <Pressable
-              onPress={() => (person ? setPerson(null) : setPersonPickerOpen(true))}
-              accessibilityRole="button"
-              accessibilityLabel={person ? t("features.clearPerson", "Show everyone") : undefined}
-              accessibilityState={{ selected: !!person }}
-              testID="build-by-person"
-              style={[styles.chip, !!person && styles.chipActive, { flexDirection: "row", alignItems: "center", gap: 4 }]}
-            >
-              <Icon name={person ? "X" : "User"} size={13} color={person ? "#FFFFFF" : "#A1A1AA"} />
-              <Text style={[styles.chipText, !!person && styles.chipTextActive]}>
-                {person ? (person.username ? `@${person.username}` : `${person.wallet.slice(0, 6)}…`) : t("features.byPerson", "By person")}
-              </Text>
-            </Pressable>
             <View style={styles.filterDivider} />
           </>}
           <Pressable
@@ -1508,7 +1505,7 @@ function FeatureRequestsBoard() {
             <View style={tab !== "requests" || showNotFeasible ? { display: "none" } : undefined}>
               <PromptComposer focusRequest={composerFocus} bugReportFocus={bugReportFocus} onInputFocus={revealListInput} submitting={submitMutation.isPending} onSubmit={async v => {
                 const result = await submitMutation.mutateAsync(v);
-                setCategory("all"); setSearch.complete(search, ""); setSort("newest");
+                setPerson(null); setCategory("all"); setSearch.complete(search, ""); setSort("newest");
                 return result;
               }} />
             </View>
@@ -1569,7 +1566,6 @@ function FeatureRequestsBoard() {
       {personPickerOpen && (
         <BuildPersonPicker
           visible
-          rows={[...(shipped.data ?? []), ...(inProgress.data ?? []), ...requestItems]}
           onPick={(next) => { setPerson(next); setMineOnly(false); }}
           onClose={() => setPersonPickerOpen(false)}
         />
@@ -1712,6 +1708,7 @@ const styles = StyleSheet.create({
   strip: { flexGrow: 0 },
   stripContent: { gap: 8, paddingBottom: 4, alignItems: "center" },
   bentoFooter: { flexDirection: "row", alignItems: "center", gap: 8 },
+  personFilter: { maxWidth: "38%", marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
   bentoFooterSorts: { flex: 1, minWidth: 0 },
   filterDivider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
   githubLink: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0, paddingVertical: 6 },
