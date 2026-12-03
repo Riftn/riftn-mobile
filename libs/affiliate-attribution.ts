@@ -54,8 +54,9 @@ export async function captureInstallReferrer(): Promise<void> {
   if (Platform.OS !== 'android') return;
   if (await AsyncStorage.getItem(INSTALL_REFERRER_READ_KEY)) return;
   const referrer = await Application.getInstallReferrerAsync();
-  await AsyncStorage.setItem(INSTALL_REFERRER_READ_KEY, '1');
   if (referrer) await captureAffiliateUrl(`https://riftn.com/?${referrer.replace(/^[?&]+/, '')}`);
+  // A failed first-touch write must leave the Play referrer retryable.
+  await AsyncStorage.setItem(INSTALL_REFERRER_READ_KEY, '1');
 }
 
 export async function attributePendingReferral(wallet: string, accountCreatedAt?: string): Promise<void> {
