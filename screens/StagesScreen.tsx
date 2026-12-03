@@ -62,6 +62,7 @@ import { sameWallet, type AudioSpace } from "../hooks/useStages";
 import { getStagePlaybackState, stopStageRecording } from "../libs/stage-playback";
 import { theme } from "../theme";
 import { matchesStageSearch, STAGE_TOPICS, type StageTopic } from "../libs/stage-topics";
+import { COLOURFUL } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_INSET } from "../theme/minimal";
 
@@ -408,8 +409,9 @@ export default function StagesScreen() {
       matchesStageSearch(space, roomSearch, i18n.language)
     );
     out.push(...visible.map((s) => liveRow(s, currentSpace?.id === s.id)));
-    if (out.length > 0) return out;
-    if (liveSpaces.length > 0) {
+    const hasVisibleRoom = out.length > 0;
+    if (hasVisibleRoom && (appTheme.themeChoice !== COLOURFUL || roomFilter || roomSearch.trim())) return out;
+    if (!hasVisibleRoom && liveSpaces.length > 0) {
       return [{
         key: "empty-filtered",
         kind: "empty",
@@ -417,18 +419,17 @@ export default function StagesScreen() {
         title: stageRoomLabel(t, 'noMatchingRooms'),
       }];
     }
-
-    // Nothing live is the common case, so don't dead-end here: offer the create
-    // CTA and then fall back to recordings, which are always worth listening to.
-    out.push({
-      key: "empty-live",
-      kind: "empty",
-      icon: "Radio",
-      title: t("stages.noLiveStages"),
-      hint: t("stages.noLiveStagesHint"),
-      ctaLabel: t("stages.startAStageButton"),
-      onCta: () => openModal("create"),
-    });
+    if (!hasVisibleRoom) {
+      out.push({
+        key: "empty-live",
+        kind: "empty",
+        icon: "Radio",
+        title: t("stages.noLiveStages"),
+        hint: t("stages.noLiveStagesHint"),
+        ctaLabel: t("stages.startAStageButton"),
+        onCta: () => openModal("create"),
+      });
+    }
     if (pastSpaces.length > 0) {
       out.push({
         key: "h-recent",
@@ -442,6 +443,7 @@ export default function StagesScreen() {
     return out;
   }, [
     activeTab,
+    appTheme.themeChoice,
     chooseTab,
     currentSpace,
     i18n.language,
