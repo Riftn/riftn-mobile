@@ -735,6 +735,9 @@ function AppNavigatorContent() {
         />
         <Stack.Screen
           name={ScreenNames.LiveViewer}
+          // Match Shorts. An iOS page sheet exposes the previous screen above
+          // rounded corners, even when the video fills its entire container.
+          options={{ presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } }}
           getComponent={getLiveViewerScreen}
         />
         <Stack.Screen

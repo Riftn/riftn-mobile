@@ -41,9 +41,8 @@ const LiveViewerScreen: React.FC = () => {
   // again, which left Home dark and frozen for seconds in System Light.
   // `dark-surface` keeps the colours dark, DarkRoomProvider what reads the theme.
   const { isLight } = useAppTheme();
-  // The strips under the status bar and the gesture bar are the app's root
-  // view, the page colour: white in System Light, under this screen's white
-  // clock. Black while the live shows, and light icons on Android's gesture bar.
+  // The picture extends behind the status bar. Keep the root strip under
+  // the gesture bar dark in System Light, with light icons on Android.
   useFocusEffect(
     useCallback(() => {
       if (!isLight) return;
