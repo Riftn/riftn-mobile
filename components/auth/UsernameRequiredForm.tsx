@@ -87,7 +87,7 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
       } catch {
         if (cancelled) return;
         setAvailable(false);
-        setAvailabilityMessage(t("auth.usernameCheckFailed", { defaultValue: "Couldn't check this username. Edit it to retry." }));
+        setAvailabilityMessage(`${t("common.somethingWentWrong")} ${t("common.tryAgain")}`);
       } finally {
         if (!cancelled) setChecking(false);
       }
