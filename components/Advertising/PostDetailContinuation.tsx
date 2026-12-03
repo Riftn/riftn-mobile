@@ -9,7 +9,7 @@ import { getUnifiedFeed, type UnifiedFeedItem } from "../../services/feed.unifie
 import { getNFT } from "../../services/nft.service";
 import SponsoredAdCard from "./SponsoredAdCard";
 import { useAppTheme } from "../../context/ThemeContext";
-import { MINIMAL_HAIRLINE, MINIMAL_INSET, MINIMAL_TAB_LINE } from "../../theme/minimal";
+import { MINIMAL_INSET, MINIMAL_TAB_LINE } from "../../theme/minimal";
 import {
   ProfileFeedOriginContext,
   profileFeedParams,
@@ -151,10 +151,7 @@ function PostDetailContinuation({ currentPostId, profileFeed, loadMoreSignal, dr
 
   return (
     <ProfileFeedOriginContext.Provider value={feedSource}>
-    <View
-      className="border-t border-theme-neutrals-800 pt-5"
-      style={isMinimal ? { borderTopColor: MINIMAL_HAIRLINE } : undefined}
-    >
+    <View className="pt-5">
       {/* Minimal: no side padding here — the ad lays itself out as a full-width
           feed row with its own 16pt text inset, like a minimal FeedCard. */}
       <View className={isMinimal ? undefined : "px-4"}>
