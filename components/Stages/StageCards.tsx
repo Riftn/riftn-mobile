@@ -196,20 +196,21 @@ export const StageReminderFaces: React.FC<{ spaceId: string }> = ({ spaceId }) =
   );
 };
 
-export const HostRow: React.FC<{ space: AudioSpace }> = ({ space }) => {
+export const HostRow: React.FC<{ space: AudioSpace; compact?: boolean }> = ({ space, compact = false }) => {
+  const size = compact ? 20 : 40;
   const { t } = useTranslation();
   return (
-    <View style={styles.hostRow}>
+    <View style={compact ? styles.liveHost : styles.hostRow}>
       <Avatar
-        {...storedAvatarSources(space.host_avatar, space.host_wallet_address, 40)}
-        size={40}
+        {...storedAvatarSources(space.host_avatar, space.host_wallet_address, size)}
+        size={size}
         name={space.host_username || space.host_wallet_address}
-        borderWidth={2}
+        borderWidth={compact ? 0 : 2}
         borderColor="rgba(255,255,255,0.2)"
       />
       <View style={styles.hostText}>
-        <Text style={styles.hostedBy}>{t("stages.hostedBy")}</Text>
-        <Text style={styles.hostName} numberOfLines={1}>
+        {!compact && <Text style={styles.hostedBy}>{t("stages.hostedBy")}</Text>}
+        <Text style={compact ? styles.roomHost : styles.hostName} numberOfLines={1}>
           @{hostHandle(space, t("common.anonymous"))}
         </Text>
       </View>
@@ -507,6 +508,13 @@ export const RecordedStageCard: React.FC<{
     ]);
   }, [onDelete, t]);
 
+  const attendance = (
+    <View style={styles.countRow}>
+      <Icon name="Users" size={13} color="rgba(255,255,255,0.5)" />
+      <Text style={styles.countText}>{formatCount(heads)}</Text>
+    </View>
+  );
+
   // The art and details open the stage's own page. The player below sits
   // outside this touchable on purpose: a drag on the bar is a scrub, never a
   // tap that leaves the list.
@@ -523,27 +531,31 @@ export const RecordedStageCard: React.FC<{
         </View>
 
         <View style={[styles.body, isMinimal && m.body, (hasRecording || isMine) && styles.bodyTop, colourful && styles.recordedDetails]}>
-          <View style={styles.topRow}>
-            <View style={[styles.chip, isMinimal && m.outline]}>
-              <Icon name="Clock" size={12} color="#D4D4D8" />
-              <Text style={styles.chipText}>{t("stages.ended")}</Text>
-            </View>
-            <View style={styles.topActions}>
-              <View style={styles.countRow}>
-                <Icon name="Users" size={13} color="rgba(255,255,255,0.5)" />
-                <Text style={styles.countText}>{formatCount(heads)}</Text>
+          {!colourful && (
+            <View style={styles.topRow}>
+              <View style={[styles.chip, isMinimal && m.outline]}>
+                <Icon name="Clock" size={12} color="#D4D4D8" />
+                <Text style={styles.chipText}>{t("stages.ended")}</Text>
               </View>
-              <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.45)" />
+              <View style={styles.topActions}>
+                {attendance}
+                <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.45)" />
+              </View>
             </View>
-          </View>
+          )}
 
           <Text style={styles.title} numberOfLines={2}>
             {space.title}
           </Text>
 
-          <HostRow space={space} />
+          <HostRow space={space} compact={colourful} />
 
-          {!!meta && (
+          {colourful ? (
+            <View style={styles.metaRow}>
+              <Text style={styles.metaText} numberOfLines={1}>{meta || t("stages.ended")}</Text>
+              {attendance}
+            </View>
+          ) : !!meta && (
             <Text style={styles.metaText} numberOfLines={1}>
               {meta}
             </Text>
