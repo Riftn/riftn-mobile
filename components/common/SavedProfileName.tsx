@@ -3,23 +3,37 @@ import { Image, Text, View, type TextStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getBadgeUrlFor } from '../../libs/misc';
 import { useAccountBadge } from '../../hooks/useAccountBadge';
+import { truncateAddress } from '../../libs/strings.util';
 import type { StoredProfile } from '../../libs/profiles';
 
-export default function SavedProfileName({ profile, className, style, badgeSize = 14 }: {
+export default function SavedProfileName({ profile, rows, className, style, badgeSize = 14 }: {
   profile: StoredProfile;
+  rows: readonly StoredProfile[];
   className?: string;
   style?: TextStyle;
   badgeSize?: number;
 }) {
   const { t } = useTranslation();
+  // Two Google accounts can carry the same saved name and handle. Keep
+  // both selectable and distinguish them even if their photos match.
+  const label = profile.name || profile.username || t('nav.profile');
+  const ambiguous = rows.some(other =>
+    other.id !== profile.id &&
+    (other.username ?? '').trim().toLowerCase() === (profile.username ?? '').trim().toLowerCase() &&
+    (other.name || other.username || t('nav.profile')).trim().toLowerCase() === label.trim().toLowerCase(),
+  );
+  const address = profile.team?.actor || profile.address;
   const lookedUpBadge = useAccountBadge(profile.hideBadgeAndBalance === undefined ? profile.address : undefined);
   const badge = profile.hideBadgeAndBalance === false ? getBadgeUrlFor(profile) : lookedUpBadge;
   return (
     <View className="flex-row items-center gap-1">
       <Text className={className} style={[{ flexShrink: 1 }, style]} numberOfLines={1}>
-        {profile.name || profile.username || t('nav.profile')}
+        {label}
       </Text>
       {badge ? <Image source={badge} style={{ width: badgeSize, height: badgeSize }} resizeMode="contain" /> : null}
+      {ambiguous && (
+        <Text className="text-xs text-theme-neutrals-500" numberOfLines={1}>{truncateAddress(address)}</Text>
+      )}
     </View>
   );
 }
