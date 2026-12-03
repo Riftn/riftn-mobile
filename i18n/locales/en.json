@@ -2906,6 +2906,11 @@
     "reachedEnd": "You've reached the end of your bookmarks",
     "loginDescription": "Log in to view and manage your saved bookmarks.",
     "playlist": {
+      "addSongs": "Add songs",
+      "audioRequired": "Choose a public audio post for this playlist.",
+      "create": "Create playlist",
+      "name": "Playlist name",
+      "new": "New playlist",
       "makePublic": "Public playlist",
       "makePublicHint": "Anyone can see this folder on your profile.", "remove": "Remove from playlist", "removeFailed": "Couldn't remove it. Try again.",
       "publicBadge": "Public",
