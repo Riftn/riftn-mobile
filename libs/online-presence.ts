@@ -77,3 +77,18 @@ export function useIsOnline(address: string | null | undefined, enabled = true):
   }, [key, enabled]);
   return useSyncExternalStore(subscribe, () => enabled && !!key && online.has(key), () => false);
 }
+
+
+const NO_ONLINE_MEMBERS: ReadonlySet<string> = new Set();
+
+/** The same opt-in presence used for individual dots, with one reader for the directory. */
+export function useOnlineMembers(enabled: boolean): ReadonlySet<string> {
+  useEffect(() => {
+    if (enabled) return registerPresenceReader();
+  }, [enabled]);
+  return useSyncExternalStore(
+    subscribe,
+    () => enabled ? online : NO_ONLINE_MEMBERS,
+    () => NO_ONLINE_MEMBERS,
+  );
+}

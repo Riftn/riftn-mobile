@@ -16,10 +16,11 @@ import ScreenHeader from "../components/ScreenHeader";
 import { CleanWords } from "../components/page/CleanWords";
 import { CollapsibleHeader } from "../components/common/CollapsibleHeader";
 import { useCollapsibleScreen } from "../hooks/useCollapsibleScreen";
+import { useGroupDirectory, type GroupSort } from "../hooks/useGroupDirectory";
 import CommunityCard from "../components/Communities/CommunityCard";
 import CreateCommunitySheet from "../components/Communities/CreateCommunitySheet";
 import Icon from "../components/ui/Icon";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import { theme } from "../theme";
 import { useUser, useAuthState, useAuthActions } from "../context/AuthContext";
 import {
@@ -58,6 +59,10 @@ const CommunitiesScreen: React.FC = () => {
   const walletAddress = user?.address || user?.walletAddress || "";
 
   const [search, setSearch] = useSurfaceDraft("screens/CommunitiesScreen.tsx:search", "");
+  const [section, setSection] = useState<"communities" | "groups">("communities");
+  const [groupSort, setGroupSort] = useState<GroupSort>("trending");
+  const showGroups = section === "groups";
+  const { groups, favorites, toggle, directory } = useGroupDirectory(showGroups, walletAddress, groupSort, search);
   const [sortMode, setSortMode] = useState<SortMode>("top");
   const [userRows, setUserRows] = useState<UserCommunityRow[]>(() => shownFor(walletAddress)?.mine ?? []);
   const [allCommunities, setAllCommunities] = useState<Community[]>(() => shownFor(walletAddress)?.discover ?? []);
@@ -161,8 +166,11 @@ const CommunitiesScreen: React.FC = () => {
 
   // The page's first frame holds no rows, so the slide in starts at the tap:
   // a list kept from the last visit is drawn straight after, while it runs.
-  const rows = useDeferredValue(flatData, NO_ROWS);
-  const filling = rows.length === 0 && flatData.length > 0;
+  const communities = useDeferredValue(flatData, NO_ROWS);
+  const rows: Row[] = showGroups ? groups : communities;
+  const filling = !showGroups && rows.length === 0 && flatData.length > 0;
+  const listLoading = showGroups ? directory.isLoading : loading || filling;
+  const listError = showGroups ? directory.isError : loadError;
 
   const openCommunity = (slug: string) => {
     navigation.navigate(ScreenNames.CommunityDetail, { slug });
@@ -190,7 +198,7 @@ const CommunitiesScreen: React.FC = () => {
         <Icon name="Search" size={18} color="#A1A1AA" />
         <TextInput
           className="flex-1 text-white py-3 px-2 text-sm"
-          placeholder={t("communities.searchPlaceholder")}
+          placeholder={showGroups ? t("messagesTabs.groups") : t("communities.searchPlaceholder")}
           placeholderTextColor="#8B8D90"
           value={search}
           onChangeText={setSearch}
@@ -199,7 +207,6 @@ const CommunitiesScreen: React.FC = () => {
           onBlur={searchMaterial.onBlur}
         />
       </View>
-
     </View>
   );
 
@@ -207,6 +214,7 @@ const CommunitiesScreen: React.FC = () => {
     <View className="flex-1 bg-theme-neutrals-900">
       <Animated.FlatList
         {...listProps({ paddingHorizontal: 16 })}
+        key={section}
         data={rows}
         keyExtractor={(item) => item.id}
         initialNumToRender={8}
@@ -221,7 +229,11 @@ const CommunitiesScreen: React.FC = () => {
             refreshing={refreshing}
             onRefresh={() => {
               setRefreshing(true);
-              load();
+              if (showGroups) {
+                void directory.refetch().finally(() => setRefreshing(false));
+              } else {
+                load();
+              }
             }}
             tintColor={theme.colors.accent}
             progressViewOffset={refreshOffset}
@@ -230,7 +242,7 @@ const CommunitiesScreen: React.FC = () => {
         ListEmptyComponent={
           // While loading, the page is already its real self (header, search,
           // tabs) with card shapes where the communities will land.
-          loading || filling ? (
+          listLoading ? (
             <View accessibilityLabel={t("common.loading", "Loading")}>
               {[0, 1, 2, 3, 4].map((i) => (
                 <View key={i} className="flex-row items-center bg-theme-neutrals-800 rounded-2xl p-3 mb-3" style={{ opacity: 0.6 }}>
@@ -242,7 +254,7 @@ const CommunitiesScreen: React.FC = () => {
                 </View>
               ))}
             </View>
-          ) : loadError ? (
+          ) : listError ? (
             <PageEmpty
               title={t("communities.loadFailed")}
               action={
@@ -250,6 +262,7 @@ const CommunitiesScreen: React.FC = () => {
                   variant="quiet"
                   label={t("common.tryAgain")}
                   onPress={() => {
+                    if (showGroups) { void directory.refetch(); return; }
                     setLoading(true);
                     load();
                   }}
@@ -257,10 +270,33 @@ const CommunitiesScreen: React.FC = () => {
               }
             />
           ) : (
-            <PageEmpty icon="communities" title={t("communities.noCommunities")} />
+            <PageEmpty icon="communities" title={showGroups ? t("filters.noMatches") : t("communities.noCommunities")} />
           )
         }
         renderItem={({ item, index }) => {
+          if (showGroups) {
+            const starred = favorites.includes(item.id);
+            return (
+              <View className="flex-row items-center">
+                <View className="flex-1">
+                  <CommunityCard
+                    community={item}
+                    role={roleMap[item.id]}
+                    onPress={() => navigation.navigate(ScreenNames.CommunityDetail, { slug: item.slug, tab: "chat" })}
+                  />
+                </View>
+                <TouchableOpacity
+                  onPress={() => toggle(item.id)}
+                  accessibilityRole="togglebutton"
+                  accessibilityState={{ checked: starred }}
+                  accessibilityLabel={t(starred ? "music.radioRemoveFavorite" : "music.radioAddFavorite", { name: item.name })}
+                  style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+                >
+                  <Icon name="Star" size={20} color={starred ? "#EAB308" : "#A1A1AA"} fill={starred ? "#EAB308" : "none"} />
+                </TouchableOpacity>
+              </View>
+            );
+          }
           const showSection =
             index === 0 || rows[index - 1]?._section !== item._section;
           return (
@@ -282,16 +318,42 @@ const CommunitiesScreen: React.FC = () => {
       {/* After the list, not before it: the header floats over the content and
           Android decides draw order by sibling order. */}
       <CollapsibleHeader {...headerProps}>
-        <ScreenHeader icon="communities" title={t("communities.title")} rightContent={createButton}>
+        <ScreenHeader
+          icon="communities"
+          title={t("communities.title")}
+          rightContent={createButton}
+          tabs={
+            <PageTabs
+              value={section}
+              onChange={setSection}
+              tabs={[
+                { id: "communities", label: t("communities.title") },
+                { id: "groups", label: t("messagesTabs.groups") },
+              ]}
+            />
+          }
+        >
           {headerControls}
         </ScreenHeader>
         {/* Sort words sit under the pill, always in view, as on web. */}
         <View className="bg-theme-neutrals-900" style={{ paddingTop: 2 }}>
-          <CleanWords<SortMode>
-            value={sortMode}
-            onChange={setSortMode}
-            items={(["top", "new", "hot"] as SortMode[]).map((mode) => ({ id: mode, label: mode === "hot" ? t("explorePage.trending") : t(`communities.sort.${mode}`) }))}
-          />
+          {showGroups ? (
+            <CleanWords<GroupSort>
+              value={groupSort}
+              onChange={setGroupSort}
+              items={[
+                { id: "trending", label: t("explorePage.trending") },
+                { id: "new", label: t("communities.sort.new") },
+                { id: "favorites", label: t("nav.groups.favorites") },
+              ]}
+            />
+          ) : (
+            <CleanWords<SortMode>
+              value={sortMode}
+              onChange={setSortMode}
+              items={(["top", "new", "hot"] as SortMode[]).map((mode) => ({ id: mode, label: mode === "hot" ? t("explorePage.trending") : t(`communities.sort.${mode}`) }))}
+            />
+          )}
         </View>
       </CollapsibleHeader>
       <CreateCommunitySheet
