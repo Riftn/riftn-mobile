@@ -19300,5 +19300,6 @@
     "videoLabel": "How to share your invite link",
     "copy": "Copy link",
     "close": "Close"
-  }
+  },
+  "profileCards": {"title": "On my profile", "level": "Show my streamer level", "levelHint": "The level card with your XP, streak and collectible cards. Only you see it.", "pet": "Show my stream pet", "petHint": "Your pet's card under your profile, for everyone who visits.", "hideFromProfile": "Hide from my profile", "hidden": "Hidden from your profile. Bring it back in Settings > Privacy.", "shown": "Back on your profile"}
 }

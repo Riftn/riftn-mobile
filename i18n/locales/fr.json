@@ -20162,5 +20162,6 @@
     "videoLabel": "Comment partager votre lien d’invitation",
     "copy": "Copier le lien",
     "close": "Fermer"
-  }
+  },
+  "profileCards": {"title": "Sur mon profil", "level": "Afficher mon niveau de streamer", "levelHint": "La carte de niveau avec ton XP, ta série et tes cartes à collectionner. Toi seul la vois.", "pet": "Afficher mon animal de stream", "petHint": "La carte de ton animal sous ton profil, visible par tous les visiteurs.", "hideFromProfile": "Masquer de mon profil", "hidden": "Masqué de ton profil. Remets-le dans Paramètres > Confidentialité.", "shown": "De retour sur ton profil"}
 }
