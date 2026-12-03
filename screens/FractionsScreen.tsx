@@ -109,6 +109,7 @@ export default function FractionsScreen() {
   // back to the main view, at that part.
   const onTab = (next: Tab) => {
     if (nftsOnly) return setView(next);
+    if (next === "nfts" && view !== "nfts") return openFull("nfts");
     if (view === "overview") overviewRef.current?.scrollTo(next, true);
     else backToOverview(next);
   };
@@ -156,14 +157,8 @@ export default function FractionsScreen() {
   return (
     <View style={styles.root}>
       <ScreenHeader
-        title={nftsOnly ? t("nftMarket.shortTitle", { defaultValue: "NFTs" }) : t("fractions.title")}
-        subtitle={
-          tab !== "nfts"
-            ? t("fractions.perUpload")
-            : DIGITAL_PURCHASES_ENABLED
-              ? t("fractions.nftsSubtitle", { defaultValue: "Any NFT, one-step swaps" })
-              : undefined
-        }
+        title={tab === "nfts" ? t("market.title", { defaultValue: "Market" }) : t("fractions.title")}
+        subtitle={tab === "nfts" ? undefined : t("fractions.perUpload")}
         icon={nftsOnly ? "nfts" : "fractions"}
         onBackPress={tab && !nftsOnly ? () => backToOverview(tab) : undefined}
         rightContent={

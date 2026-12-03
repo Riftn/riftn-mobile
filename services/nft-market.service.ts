@@ -416,9 +416,13 @@ export async function fillOrder(s: Signer, order: MarketOrder, tokenId?: string)
  * Buy several listings in one transaction (the cart). All on one chain, in
  * one currency; a listing that sold meanwhile is skipped and refunded.
  */
-export async function fillListings(s: Signer, orders: MarketOrder[]): Promise<string> {
+export async function fillListings(s: Signer, orders: MarketOrder[], onConfirmed?: (count: number) => void): Promise<string> {
   if (!orders.length) throw new Error("Nothing to buy");
-  if (orders.length === 1) return fillOrder(s, orders[0]);
+  if (orders.length === 1) {
+    const hash = await fillOrder(s, orders[0]);
+    onConfirmed?.(1);
+    return hash;
+  }
   const chainId = orders[0].chainId;
   if (orders.some((o) => o.kind !== "listing" || o.chainId !== chainId || o.currency !== orders[0].currency)) {
     throw new Error("Pick listings on one chain, in one currency");
@@ -444,7 +448,12 @@ export async function fillListings(s: Signer, orders: MarketOrder[]): Promise<st
       { value: value > 0n ? value.toString() : undefined, context: "nft-buy" },
     ),
   );
-  await Promise.all(orders.map((o) => nftMarket.sync(o.orderHash, hash || undefined).catch(() => undefined)));
+  // Seaport can skip unavailable orders. Count only fills matched to this transaction.
+  const synced = await Promise.all(orders.map(o => nftMarket.sync(o.orderHash, hash || undefined).catch(() => undefined)));
+  const transaction = hash.toLowerCase();
+  const confirmed = synced.filter(result => transaction && result?.order.status === "filled"
+    && result.order.fillTxHash?.toLowerCase() === transaction);
+  onConfirmed?.(confirmed.length);
   return hash;
 }
 
