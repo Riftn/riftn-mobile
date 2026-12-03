@@ -26,6 +26,7 @@ import { formatCompactNumber } from "../../libs/numbers.util";
 import { shareWithRef } from "../../libs/shareRef";
 import { LinearGradient } from "expo-linear-gradient";
 import { SHARE_ORIGIN } from "../../libs/dehub-links";
+import { RadioFavoriteButton } from "./RadioFavorites";
 
 const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?: () => void }> = ({ station, next, onNext }) => {
   const { t } = useTranslation();
@@ -107,6 +108,10 @@ const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?
               <Icon name="SkipForward" size={20} color="#fff" />
             </TouchableOpacity>
           )}
+          {/* Fill on an inner View: Pressable fills get repainted by the control pass. */}
+          <RadioFavoriteButton station={station} idleColor="#FFFFFF" style={styles.roundFrame}>
+            <View className="dark-surface" style={styles.roundFill} pointerEvents="none" />
+          </RadioFavoriteButton>
           <TouchableOpacity className="dark-surface" style={styles.round} onPress={share} accessibilityRole="button" accessibilityLabel={t("music.shareStation")}>
             <Icon name="Share" size={20} color="#fff" />
           </TouchableOpacity>
@@ -166,5 +171,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", alignItems: "center", gap: 10 },
   listen: { flex: 1, height: 52, borderRadius: 99, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
   listenText: { color: "#000", fontSize: 15, fontWeight: "700" },
+  roundFrame: { width: 52, height: 52, borderRadius: 26 },
+  roundFill: { ...StyleSheet.absoluteFillObject, borderRadius: 26, backgroundColor: "rgba(255,255,255,.12)", borderWidth: 1, borderColor: "rgba(255,255,255,.28)" },
   round: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.12)", borderWidth: 1, borderColor: "rgba(255,255,255,.28)" },
 });
