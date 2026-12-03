@@ -174,12 +174,11 @@ const TYPING_HEARTBEAT_MS = 2000;
 
 /* Composer metrics. The TextInput's own box is zeroed, Android font padding
  * included, or the text rides high in the field. */
-const LINE = 20;
 /* Same metrics as the Public Chat composer (LiveChatInput): every tool is
  * one CONTROL-tall box and the field sits above them. */
 const CONTROL = 38;
 const CONTROL_BOX = { width: CONTROL, height: CONTROL } as const;
-const INPUT_BOX = { minHeight: 52, paddingTop: 4, maxHeight: 128 } as const;
+const INPUT_BOX = { minHeight: 52, maxHeight: 128 } as const;
 /* Dark values in every theme: System Light's tone pass turns greys around. */
 const ICON = "#A1A1AA";
 const ICON_ACTIVE = "#F4F4F5";
@@ -192,8 +191,9 @@ const TRAY_LABEL = { marginTop: 6, fontSize: 11.5, fontWeight: "600", textAlign:
 const INPUT_TEXT = {
   margin: 0,
   padding: 0,
-  minHeight: LINE,
-  maxHeight: 124,
+  paddingTop: 4,
+  minHeight: 52,
+  maxHeight: 128,
   includeFontPadding: false,
   textAlignVertical: "top",
 } as const;
