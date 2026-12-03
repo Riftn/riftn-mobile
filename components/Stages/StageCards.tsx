@@ -263,7 +263,7 @@ export const LiveStageCard: React.FC<{
   const hasFaces = heads > 1 && participants.length > 0;
   const separateAudience = colourful && hasFaces;
   const faceSize = separateAudience ? 32 : 22;
-  const audienceCount = (
+  const audienceLabel = (
     <View style={styles.countRow} accessible accessibilityLabel={stageHeadcount(heads)}>
       <Icon name="Users" size={13} color="rgba(255,255,255,0.65)" />
       <Text style={styles.countText}>{formatCount(heads)}</Text>
@@ -293,7 +293,7 @@ export const LiveStageCard: React.FC<{
       {!colourful && liveBadge}
       {space.entry_locked && <Text style={[styles.stageFlag, styles.stageLocked]}>{stageRoomLabel(t, 'entryLocked')}</Text>}
       {!!space.topic && <Text style={styles.stageFlag}>{stageTopicLabel(t, space.topic)}</Text>}
-      {!separateAudience && audienceCount}
+      {!separateAudience && audienceLabel}
       {!separateAudience && faces}
     </View>
   );
@@ -349,7 +349,7 @@ export const LiveStageCard: React.FC<{
       {separateAudience && (
         <View style={styles.roomAudience}>
           {faces}
-          {audienceCount}
+          {audienceLabel}
         </View>
       )}
       {colourful && actions}
