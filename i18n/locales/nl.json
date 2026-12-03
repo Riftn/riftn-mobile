@@ -18196,6 +18196,8 @@
   },
   "mintChain": {
     "homeAllowance": "{{left}} van {{total}} mints vandaag bereiken Home. Extra mints gaan naar je profiel en de markt.",
+    "homePostsLeft": "Nog {{left}} van {{total}} Home-posts over vandaag",
+    "homePostsNone": "Geen Home-posts meer over vandaag. Nieuwe posts gaan naar je profiel",
     "title": "Muntpaal",
     "subtitle": "Kies een keten. Prijzen zijn live en worden elke minuut bijgewerkt.",
     "free": "Gratis",

@@ -13,6 +13,9 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { getPostQuota } from "../../services/post-quota.service";
+import { formatCount } from "../../libs/format-count";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -167,6 +170,24 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
   onPick: (kind: Kind) => void;
 }) {
   const { t } = useTranslation();
+  // How many of today's posts still reach the home feed, shown under Post.
+  // Nothing shows until it is read, never a made-up zero.
+  const me = useUser();
+  const myAddress = (me?.walletAddress || me?.address || "").toLowerCase();
+  const { data: quota } = useQuery({
+    queryKey: ["post-quota", "create-menu", myAddress],
+    queryFn: getPostQuota,
+    enabled: visible && !!myAddress,
+    staleTime: 15_000,
+  });
+  const postHint = (() => {
+    const total = myAddress ? quota?.textPostsPerDay : undefined;
+    if (typeof total !== "number" || total <= 0) return null;
+    const left = Math.max(0, Math.min(total, total - (quota?.textPostsUsed ?? 0)));
+    return left > 0
+      ? t("mintChain.homePostsLeft", { defaultValue: "{{left}} of {{total}} home feed posts left today", left: formatCount(left), total: formatCount(total) })
+      : t("mintChain.homePostsNone", { defaultValue: "No home feed posts left today. New posts go to your profile" });
+  })();
   const insets = useSafeAreaInsets();
   const c = usePalette();
   const backdrop = useSheetBackdrop(visible);
@@ -211,7 +232,7 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
             </View>
             <View style={styles.rowText}>
               <Text style={[styles.rowLabel, { color: c.ink }]}>{t(labelKey ?? `stories.ask.${kind}`, { defaultValue: label })}</Text>
-              <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={1}>{t(hintKey ?? `stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
+              <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={kind === "post" && postHint ? 2 : 1}>{kind === "post" && postHint ? postHint : t(hintKey ?? `stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
             </View>
           </TouchableOpacity>
         ))}

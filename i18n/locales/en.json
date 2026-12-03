@@ -4759,6 +4759,8 @@
   },
   "mintChain": {
     "homeAllowance": "{{left}} of {{total}} mints today reach Home. Extra mints go to your profile and the market.",
+    "homePostsLeft": "{{left}} of {{total}} home feed posts left today",
+    "homePostsNone": "No home feed posts left today. New posts go to your profile",
     "title": "Mint post",
     "subtitle": "Choose a chain. Prices are live and update every minute.",
     "free": "Free",

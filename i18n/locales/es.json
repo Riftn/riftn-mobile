@@ -17945,6 +17945,8 @@
   },
   "mintChain": {
     "homeAllowance": "{{left}} de {{total}} minteos de hoy llegan a Inicio. Los minteos extra van a tu perfil y al mercado.",
+    "homePostsLeft": "Te quedan {{left}} de {{total}} publicaciones en Inicio hoy",
+    "homePostsNone": "Hoy no te quedan publicaciones en Inicio. Las nuevas van a tu perfil",
     "title": "Publicación de menta",
     "subtitle": "Elige una cadena. Los precios están disponibles y se actualizan cada minuto.",
     "free": "Gratis",
