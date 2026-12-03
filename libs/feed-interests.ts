@@ -10,7 +10,7 @@
  * account to the site and back. AsyncStorage keeps a device copy.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { stampMenuArrangement } from "./menuArrangedAt";
+import { stageMenuEdits, receiveProfileMenu, MENU_ARRANGED_AT_PREF_KEY } from "./menuArrangedAt";
 
 export const FEED_INTERESTS_PREF = "feedInterests";
 const STORAGE_KEY = "dehub.feedInterests";
@@ -88,17 +88,28 @@ export function orderByInterests(categories: string[], interests: string[] = cur
  * Merges keys into the account's preferences blob. Read first, so web's own
  * keys (theme, language, layout) survive the write.
  */
-export async function saveAccountPrefs(wallet: string, patch: Record<string, unknown>): Promise<void> {
+const writes = new Map<string, Promise<void>>();
+
+export function saveAccountPrefs(wallet: string, patch: Record<string, unknown>): Promise<void> {
+  const address = wallet.toLowerCase();
+  const staged = stageMenuEdits(address, patch);
+  // A single drag can change both a group and its order. Serialize the
+  // read/merge/write so the second patch includes the first.
+  const previous = writes.get(address) ?? Promise.resolve();
+  const write = previous.catch(() => {}).then(async () => writeAccountPrefs(address, await staged));
+  writes.set(address, write);
+  return write.finally(() => {
+    if (writes.get(address) === write) writes.delete(address);
+  });
+}
+
+async function writeAccountPrefs(address: string, patch: Record<string, unknown>): Promise<void> {
   // Loaded on use: the category service imports this file, and the Supabase
   // client has no business being pulled in with it.
   const [{ supabase }, { withWalletHeader }] = await Promise.all([
     import("../services/supabase"),
     import("./supabase-wallet-client"),
   ]);
-  const address = wallet.toLowerCase();
-  // A menu drag carries when it happened, so another profile on this phone
-  // can't bring back an older layout (libs/menuArrangedAt).
-  patch = stampMenuArrangement(patch);
   const { data, error } = await withWalletHeader(
     supabase.from("user_display_preferences").select("preferences").eq("wallet_address", address).maybeSingle(),
     address,
@@ -113,4 +124,5 @@ export async function saveAccountPrefs(wallet: string, patch: Record<string, unk
     address,
   );
   if (writeError) throw writeError;
+  if (MENU_ARRANGED_AT_PREF_KEY in patch) receiveProfileMenu(address, preferences, patch);
 }
