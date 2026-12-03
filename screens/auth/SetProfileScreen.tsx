@@ -38,7 +38,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { AuthService } from "../../services/auth.service";
 import { getSignInDisplayName } from "../../services/auth/supabaseAuth.service";
 import { followUser, getRankedSuggestions, unfollowUser, type SuggestedAccount } from "../../services/user.service";
-import { useDebounceCallback } from "../../hooks/useDebounceCallback";
+
 import { toastError } from "../../libs";
 import { setAuthUser } from "../../libs/auth.utils";
 import { User } from "../../context/AuthContext";
@@ -216,34 +216,39 @@ const SetProfileScreen: React.FC<SetProfileScreenProps> = ({ navigation }) => {
     }
   }, [provisionalUser, needsUsername, navigation]);
 
-  const runAvailability = useDebounceCallback(async (name: string) => {
-    if (!name || name.length < 3) {
-      setAvailable(null);
-      return;
-    }
-    // Names that collide with a web route leave the profile unreachable at
-    // dehub.io/:username. The availability endpoint reports them as free, so
-    // this has to be decided here.
+  useEffect(() => {
+    const name = username.trim();
+    setAvailable(null);
+    setChecking(false);
+    if (name.length < 3 || name.length > 30) return;
     if (isReservedUsername(name)) {
       setAvailable(false);
-      setChecking(false);
       return;
     }
-    setChecking(true);
-    try {
-      const res = await AuthService.checkUsernameAvailability(name);
-      setAvailable(res.available);
-    } catch {
-      setAvailable(null);
-    }
-    setChecking(false);
-  }, 450);
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setChecking(true);
+      try {
+        const res = await AuthService.checkUsernameAvailability(name);
+        if (cancelled) return;
+        setAvailable(res.available);
+      } catch {
+        if (cancelled) return;
+        setAvailable(null);
+      } finally {
+        if (!cancelled) setChecking(false);
+      }
+    }, 450);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [username]);
 
   const handleUsernameChange = (text: string) => {
     const sanitized = text.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
     setUsername(sanitized);
-    setAvailable(null);
-    runAvailability(sanitized.trim());
   };
 
   // Same pipeline as EditProfileScreen's avatar picker (crop square, then

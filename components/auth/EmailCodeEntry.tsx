@@ -11,6 +11,8 @@ interface EmailCodeEntryProps {
   onResend: () => void;
   /** When a new code may be sent (ms). Until then Resend counts down. */
   resendAt?: number;
+  /** Changes only when a replacement code was actually sent. */
+  codeRevision?: number;
   /** A plain note under the field, e.g. "we already sent a code". */
   notice?: string | null;
   loading?: boolean;
@@ -24,6 +26,7 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
   onBack,
   onResend,
   resendAt = 0,
+  codeRevision = 0,
   notice,
   loading,
   disabled,
@@ -35,8 +38,9 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
+    setCode("");
     inputRef.current?.focus();
-  }, []);
+  }, [codeRevision, email]);
 
   const [now, setNow] = useState(() => Date.now());
   const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
@@ -72,14 +76,13 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
           ref={inputRef}
           icon="key"
           value={code}
-          onChangeText={setCode}
+          onChangeText={(value) => setCode(value.replace(/\D/g, "").slice(0, 6))}
           placeholder={t("auth.sixDigitCode")}
           accessibilityLabel={t("auth.verificationCode")}
           editable={!loading && !disabled}
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           autoComplete="one-time-code"
-          maxLength={6}
           autoFocus
           returnKeyType="go"
           onSubmitEditing={handleSubmit}
@@ -100,11 +103,11 @@ const EmailCodeEntry: React.FC<EmailCodeEntryProps> = ({
       />
 
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <AuthTextButton label={t("profile.back")} onPress={onBack} disabled={loading} align="start" />
+        <AuthTextButton label={t("profile.back")} onPress={onBack} disabled={loading || disabled} align="start" />
         <AuthTextButton
           label={counting ? t("auth.resendCodeIn", { seconds: resendIn }) : t("auth.resendCode")}
           onPress={onResend}
-          disabled={loading || counting}
+          disabled={loading || disabled || counting}
           tone="default"
           align="end"
         />
