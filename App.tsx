@@ -117,6 +117,7 @@ import StagesModalsHost from "./components/Stages/StagesModalsHost";
 import StageRecordingMiniPlayer from "./components/Stages/StageRecordingMiniPlayer";
 import RadioMiniPlayer from "./components/Music/RadioMiniPlayer";
 import SpotifyMiniPlayer from "./components/Music/SpotifyMiniPlayer";
+import PostReader from './components/Home/PostReader';
 import AudioPostMiniPlayer from "./components/Home/AudioPostMiniPlayer";
 import WalletRuntimeHost from "./components/auth/WalletRuntimeHost";
 import { bootRevealed, markBootRevealed, markLaunchMotionStarted } from "./libs/bootReveal";
@@ -840,6 +841,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
                         <StageRecordingMiniPlayer />
                         <RadioMiniPlayer />
                         <AudioPostMiniPlayer />
+                        <PostReader />
                         <SpotifyMiniPlayer />
                         </QuickActionsHost>
                         </VideoDownloadProvider>

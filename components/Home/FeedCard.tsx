@@ -2608,6 +2608,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           currentTitle={localTitle}
           currentDescription={localDescription}
           currentArticleBody={localArticleBody}
+          canListen={!isActuallyGated && !matureGate.isGated && !contentWarning.hidden && !isHidden &&
+            (!!isOwnerPost || (!isLocked && !isBounty && (!streamInfo?.isPayPerView || ppvUnlocked)))}
           linkText={captionText}
           currentCategories={localCategories}
           currentCommentsDisabled={localCommentsDisabled}

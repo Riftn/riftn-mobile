@@ -65,7 +65,7 @@ import { openWebPurchase } from "./WebPurchaseLink";
 import { useIsPostPinned, useTogglePin } from "../../hooks/usePinnedPosts";
 import { openCoAuthorSheet, useCoAuthorState } from "../../libs/coAuthors";
 import { useDubSettings, setDubSettings, checkDubbable } from "../../hooks/useVideoDub";
-import { baseLang } from "../../hooks/useVoiceDub";
+import { baseLang, speechAvailable } from "../../hooks/useVoiceDub";
 import { defaultChainId } from "../../config/constants";
 import { refreshLinkPreview } from "../../libs/link-preview";
 import { firstExternalUrl } from "./LinkPreviewCard";
@@ -73,7 +73,10 @@ import { REACTION_LIST, type PostReaction } from "../../libs/reactions";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { copyMessageMedia, type CopyMediaKind } from "../../libs/copyMessageMedia";
 
+import { listenToPost } from '../../libs/post-listen';
+
 export interface PostOptionsMenuProps {
+  canListen?: boolean;
   visible: boolean;
   onClose: () => void;
   /** Token ID of the post */
@@ -437,6 +440,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   currentTitle,
   currentDescription,
   currentArticleBody,
+  canListen,
   currentCategories,
   currentCommentsDisabled,
   currentShopLinks,
@@ -952,6 +956,17 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                   ? t("coAuthors.answerInvite", "Co-author invite")
                   : t("coAuthors.manage", "Co-authors")}
               onPress={() => { onClose(); setTimeout(() => openCoAuthorSheet(tokenId!), 300); }}
+            />
+          )}
+
+          {canListen && speechAvailable && !!(currentTitle?.trim() || currentDescription?.trim() || currentArticleBody?.trim()) && (
+            <OptionRow
+              icon="Headphones"
+              label={t("postOptions.listen", "Listen")}
+              onPress={() => {
+                onClose();
+                listenToPost([currentTitle, currentArticleBody || currentDescription].filter(Boolean).join("\n"));
+              }}
             />
           )}
 
