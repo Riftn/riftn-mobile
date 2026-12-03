@@ -301,11 +301,13 @@ export const LiveStageCard: React.FC<{
 
   const hasFaces = heads > 1 && participants.length > 0;
   const separateAudience = colourful && hasFaces;
+  // The host is shown above and is included in the room total.
+  const extraParticipants = heads - 1 - participants.length;
   const faceSize = separateAudience ? 32 : 22;
   const audienceLabel = (
-    <View style={styles.countRow} accessible accessibilityLabel={stageHeadcount(heads)}>
+    <View style={[styles.countRow, separateAudience && styles.roomCountRow]} accessible accessibilityLabel={stageHeadcount(heads)}>
       <Icon name="Users" size={13} color="rgba(255,255,255,0.65)" />
-      <Text style={styles.countText}>{formatCount(heads)}</Text>
+      <Text style={[styles.countText, separateAudience && styles.roomCount]}>{formatCount(heads)}</Text>
     </View>
   );
   const faces = hasFaces && (
@@ -313,9 +315,14 @@ export const LiveStageCard: React.FC<{
       {participants.map((person) => (
         <View key={person.id} style={!separateAudience && styles.liveFace}>
           <Avatar {...storedAvatarSources(person.avatar, person.wallet_address, faceSize)}
-            size={faceSize} name={person.username || person.wallet_address} borderColor="#17171A" borderWidth={1} />
+            size={faceSize} name={person.username || person.wallet_address} borderColor={separateAudience ? "rgba(167,139,250,0.6)" : "#17171A"} borderWidth={1} />
         </View>
       ))}
+      {separateAudience && extraParticipants > 0 && (
+        <View style={styles.roomExtra}>
+          <Text style={styles.roomExtraText}>{extraParticipants > 99 ? "99+" : `+${formatCount(extraParticipants)}`}</Text>
+        </View>
+      )}
     </View>
   );
 
@@ -775,12 +782,22 @@ const styles = StyleSheet.create({
   roomHost: { color: "#D4D4D8", fontSize: 12, flexShrink: 1 },
   roomAudience: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 12,
     paddingBottom: 10,
   },
-  roomFaces: { flexDirection: "row", gap: 8 },
+  roomFaces: { flexDirection: "row", alignItems: "center", gap: 4 },
+  roomCountRow: { marginStart: "auto" },
+  roomCount: { color: "#FFFFFF", fontWeight: "600" },
+  roomExtra: {
+    minWidth: 32, minHeight: 32, paddingHorizontal: 4, borderRadius: 16,
+    alignItems: "center", justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.1)", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
+  },
+  roomExtraText: { color: "#FFFFFF", fontSize: 10, fontWeight: "600", writingDirection: "ltr" },
   liveFaces: {
     flexDirection: "row",
     paddingLeft: 5,
