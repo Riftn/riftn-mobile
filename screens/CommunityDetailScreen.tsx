@@ -66,7 +66,8 @@ import { getAccountSummaries, type AccountSummary } from "../services/user.servi
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import LoadErrorState from "../components/ui/LoadErrorState";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
-import { useChatPrefs } from "../hooks/useChatPrefs";
+import { useChatPrefs, isPrefMuted } from "../hooks/useChatPrefs";
+import OnlineDot from "../components/common/OnlineDot";
 import { roomChatId } from "../services/dm/dm.api";
 import { ChatBackgroundEditor, ChatBackgroundLayer } from "../components/DM/ChatBackground";
 import WhenOpened from "../components/ui/WhenOpened";
@@ -537,6 +538,14 @@ const CommunityDetailScreen: React.FC = () => {
     );
   }
 
+  const canMute = !!walletAddress && (isMember || isOwner) && !isPublicChat;
+  const chatId = roomChatId(community.id);
+  const chatMuted = isPrefMuted(chatPrefs.get(chatId));
+  const toggleMute = () => void updateChatPref(chatId, { mutedUntil: chatMuted ? null : "forever" });
+  const muteHint = chatMuted
+    ? t("communities.unmuteChatHint", { defaultValue: "Get alerts from this community's chat again" })
+    : t("communities.muteChatHint", { defaultValue: "Stop alerts from this community's chat. You can still read it" });
+
   const joinLabel = isOwner
     ? t("communities.owner")
     : isPending
@@ -629,7 +638,13 @@ const CommunityDetailScreen: React.FC = () => {
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1">
             <View className="flex-row items-center gap-2">
-              <Text className="text-white text-xl font-bold" style={{ flexShrink: 1 }} numberOfLines={2}>
+              <Text
+                className="text-white text-xl font-bold"
+                style={{ flexShrink: 1 }}
+                numberOfLines={2}
+                accessibilityRole={kind === "group" ? "button" : "header"}
+                onPress={kind === "group" ? () => setTab("about") : undefined}
+              >
                 {community.name}
               </Text>
               {community.is_private && <Icon name="Lock" size={14} color="#808089" />}
@@ -732,30 +747,23 @@ const CommunityDetailScreen: React.FC = () => {
               </TouchableOpacity>
             );
           })()}
-          {isMember && !!walletAddress && !isPublicChat && (() => {
-            // Stops this community's chat alerts on every device; the chat
-            // itself stays readable. Same switch as Mute in the Chat list.
-            const mutedUntil = chatPrefs.get(roomChatId(community.id))?.mutedUntil;
-            const muted = !!mutedUntil && new Date(mutedUntil).getTime() > Date.now();
-            return (
-              <TouchableOpacity
-                style={styles.secondaryBtn}
-                testID="community-mute"
-                accessibilityState={{ checked: muted }}
-                accessibilityHint={muted
-                  ? t("communities.unmuteChatHint", { defaultValue: "Get alerts from this community's chat again" })
-                  : t("communities.muteChatHint", { defaultValue: "Stop alerts from this community's chat. You can still read it" })}
-                onPress={() => void updateChatPref(roomChatId(community.id), { mutedUntil: muted ? null : "forever" })}
-              >
-                <Icon name={muted ? "BellOff" : "Bell"} size={16} color="#fff" />
-                <Text style={styles.secondaryBtnText}>
-                  {muted
-                    ? t("communities.mutedChat", { defaultValue: "Muted" })
-                    : t("communities.muteChat", { defaultValue: "Mute" })}
-                </Text>
-              </TouchableOpacity>
-            );
-          })()}
+          {canMute && (
+            <TouchableOpacity
+              style={styles.secondaryBtn}
+              testID="community-mute"
+              accessibilityRole="togglebutton"
+              accessibilityState={{ checked: chatMuted }}
+              accessibilityHint={muteHint}
+              onPress={toggleMute}
+            >
+              <Icon name={chatMuted ? "BellOff" : "Bell"} size={16} color="#fff" />
+              <Text style={styles.secondaryBtnText}>
+                {chatMuted
+                  ? t("communities.mutedChat", { defaultValue: "Muted" })
+                  : t("communities.muteChat", { defaultValue: "Mute" })}
+              </Text>
+            </TouchableOpacity>
+          )}
           {isMember && !!walletAddress && (
             // Your own photo behind this chat; only you see it.
             <TouchableOpacity style={styles.secondaryBtn} testID="community-chat-background" onPress={() => setBackgroundOpen(true)}>
@@ -822,7 +830,20 @@ const CommunityDetailScreen: React.FC = () => {
         }}
       />
       <ScreenHeader
-        title={t("communities.title")}
+        title={kind === "group" ? community.name : t("communities.title")}
+        pillLine={kind === "group" && tab === "chat" ? (
+          <TouchableOpacity
+            onPress={() => setTab("about")}
+            accessibilityRole="button"
+            accessibilityHint={t("communities.about")}
+            style={{ flex: 1, justifyContent: "center" }}
+          >
+            <Text numberOfLines={1} className="text-theme-neutrals-100 text-base font-semibold">
+              {community.name}
+            </Text>
+            {typingText ? <Text numberOfLines={1} className="text-theme-neutrals-400 text-xs">{typingText}</Text> : null}
+          </TouchableOpacity>
+        ) : undefined}
         subtitle={tab === "chat" ? typingText ?? undefined : undefined}
         rightContent={(isMember && kind === "group") || (tab === "chat" && (isMember || !community.is_private)) ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -935,6 +956,7 @@ const CommunityDetailScreen: React.FC = () => {
                       <Text className="text-white text-sm font-medium flex-shrink" numberOfLines={1}>
                         {name}
                       </Text>
+                      {kind === "group" && <OnlineDot address={m.wallet_address} />}
                       {muted && (
                         <Text className="text-amber-400 text-xs">
                           {t("communities.muted", { defaultValue: "Muted" })}
@@ -1026,6 +1048,18 @@ const CommunityDetailScreen: React.FC = () => {
                       ? t("communities.privateLabel")
                       : t("communities.publicLabel")}
                   </Text>
+                )}
+
+                {kind === "group" && canMute && (
+                  <View style={styles.settingCard}>
+                    <View className="flex-row items-center justify-between gap-3">
+                      <View className="flex-1">
+                        <Text className="text-white text-sm font-medium">{t("communities.muteChat")}</Text>
+                        <Text className="text-zinc-400 text-xs mt-0.5">{muteHint}</Text>
+                      </View>
+                      <CustomSwitch value={chatMuted} onValueChange={toggleMute} />
+                    </View>
+                  </View>
                 )}
               </View>
             )}
