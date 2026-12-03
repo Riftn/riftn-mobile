@@ -315,7 +315,9 @@ export const LiveStageCard: React.FC<{
       {participants.map((person) => (
         <View key={person.id} style={!separateAudience && styles.liveFace}>
           <Avatar {...storedAvatarSources(person.avatar, person.wallet_address, faceSize)}
-            size={faceSize} name={person.username || person.wallet_address} borderColor={separateAudience ? "rgba(167,139,250,0.6)" : "#17171A"} borderWidth={1} />
+            size={faceSize} radius={separateAudience ? faceSize / 2 : undefined}
+            name={person.username || person.wallet_address}
+            borderColor={separateAudience ? "rgba(167,139,250,0.6)" : "#17171A"} borderWidth={1} />
         </View>
       ))}
       {separateAudience && extraParticipants > 0 && (
@@ -386,7 +388,7 @@ export const LiveStageCard: React.FC<{
           {colourful && roomMeta}
           <View style={styles.liveHost}>
             <Avatar {...storedAvatarSources(space.host_avatar, space.host_wallet_address, 20)}
-              size={20} name={space.host_username || space.host_wallet_address} />
+              size={20} radius={colourful ? 10 : undefined} name={space.host_username || space.host_wallet_address} />
             <Text style={[styles.hostedBy, colourful && styles.roomHost]} numberOfLines={1}>
               @{hostHandle(space, t("common.anonymous"))}
             </Text>
