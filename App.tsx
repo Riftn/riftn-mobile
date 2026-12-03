@@ -553,7 +553,7 @@ const SAFE_EDGES_MEDIA: SafeEdges = ["left", "right", "bottom"];
 
 /**
  * The window's safe-area frame. It reads the full-bleed flag itself, so opening
- * or closing the Shorts viewer or the image feed re-renders this frame only,
+ * or closing a Short, live room or image feed re-renders this frame only,
  * not the gate and every navigator under it.
  */
 function MediaSafeArea({ children }: { children: React.ReactNode }) {
@@ -636,7 +636,11 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
 
   const syncMediaInsets = useCallback(() => {
     const name = navigationRef.getCurrentRoute()?.name;
-    publishEdgeToEdgeMedia(name === ScreenNames.ShortsViewer || name === ScreenNames.ImageFeed);
+    publishEdgeToEdgeMedia(
+      name === ScreenNames.ShortsViewer ||
+      name === ScreenNames.LiveViewer ||
+      name === ScreenNames.ImageFeed
+    );
   }, []);
 
   // Handle navigation state change with error protection

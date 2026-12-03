@@ -17,6 +17,7 @@ import {
   Keyboard,
   StatusBar,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ScreenOrientation from "expo-screen-orientation";
 import VideoArea from "./VideoArea";
 import CenterControls from "../VideoPlayerCore/CenterControls";
@@ -170,6 +171,7 @@ const STRIP_TO_POST_REACTION: Partial<Record<ReactionType, PostReaction>> = {
 };
 
 const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
+  const insets = useSafeAreaInsets();
   const [viewportHeight, setViewportHeight] = useState(0);
   const {
     tokenId,
@@ -2511,7 +2513,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           {/* Top gradient for readability */}
           <LinearGradient
             colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0)"]}
-            style={{ height: 120, position: "absolute", top: 0, left: 0, right: 0 }}
+            style={{ height: 120 + insets.top, position: "absolute", top: 0, left: 0, right: 0 }}
             pointerEvents="none"
           />
   
@@ -2536,9 +2538,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           )}
           {/* Main content layout */}
           <View className="flex-1" pointerEvents="box-none">
-            {/* Flat EDGE, no inset: the root SafeAreaView already pays the status bar
-                and gesture bar, and useSafeAreaInsets reports them again. */}
-            <View className="flex-1" pointerEvents="box-none" style={{ paddingTop: EDGE }}>
+            {/* Only controls clear the notch. The header already adds EDGE,
+                and the window still protects the bottom gesture bar. */}
+            <View className="flex-1" pointerEvents="box-none" style={{ paddingTop: insets.top }}>
               {/* Header: Creator info + LIVE badge + viewers + close */}
               <LiveViewerHeader
                 creator={creator}
