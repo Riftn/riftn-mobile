@@ -464,7 +464,8 @@ export const RecordedStageCard: React.FC<{
   onDelete: () => void;
 }> = ({ space, isMine, onOpenTranscript, onDelete }) => {
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, themeChoice } = useAppTheme();
+  const colourful = themeChoice === COLOURFUL;
   const heads = Math.max(1, (space.speaker_count || 0) + (space.listener_count || 0));
   const duration = stageDuration(space);
   const hasRecording = !!space.recording_url;
@@ -492,12 +493,13 @@ export const RecordedStageCard: React.FC<{
   );
 
   return (
-    <ColourfulRoomFrame id={space.id}>
     <PageSection flush>
-      <TouchableOpacity onPress={openStage} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={space.title}>
-        <StageCoverArt uri={space.cover_image_url} title={space.title} stage={space} />
+      <TouchableOpacity style={colourful && styles.recordedRow} onPress={openStage} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={space.title}>
+        <View style={colourful && styles.recordedArtwork}>
+          <StageCoverArt uri={space.cover_image_url} title={space.title} stage={space} />
+        </View>
 
-        <View style={[styles.body, isMinimal && m.body, (hasRecording || isMine) && styles.bodyTop]}>
+        <View style={[styles.body, isMinimal && m.body, (hasRecording || isMine) && styles.bodyTop, colourful && styles.recordedDetails]}>
           <View style={styles.topRow}>
             <View style={[styles.chip, isMinimal && m.outline]}>
               <Icon name="Clock" size={12} color="#D4D4D8" />
@@ -574,11 +576,13 @@ export const RecordedStageCard: React.FC<{
         </View>
       </View>
     </PageSection>
-    </ColourfulRoomFrame>
   );
 };
 
 const styles = StyleSheet.create({
+  recordedRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 10 },
+  recordedArtwork: { width: "27%", borderRadius: 8, overflow: "hidden" },
+  recordedDetails: { flex: 1, minWidth: 0, padding: 0, gap: 4 },
   cardMine: {
     backgroundColor: "rgba(255,255,255,0.08)",
   },
