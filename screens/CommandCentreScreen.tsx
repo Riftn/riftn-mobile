@@ -25,11 +25,13 @@ import {
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import Svg, { Circle, Polyline, Line as SvgLine, Text as SvgText } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Icon from "../components/ui/Icon";
+import BadgeProgress from "../components/Badge/BadgeProgress";
+import { getAccountProfile } from "../services/user.service";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageSection } from "../components/page/PageKit";
 import ProfileAssets from "../components/Profile/ProfileAssets";
@@ -282,6 +284,24 @@ export default function CommandCentreScreen() {
   useGateToHome(isSignedIn && !needsUsername);
 
   const wallet: string | null = user?.walletAddress || user?.address || null;
+  const focused = useIsFocused();
+  // The account endpoint refreshes Team Up and lent badges on each visit.
+  const badge = useQuery({
+    queryKey: ["account", "command-centre-badge", wallet],
+    enabled: focused && isSignedIn && !!wallet,
+    staleTime: 0,
+    refetchOnMount: "always",
+    queryFn: async () => {
+      const profile = await getAccountProfile(wallet!);
+      if (!profile) throw new Error("Missing Command Centre profile");
+      return {
+        balance: profile.badgeBalance,
+        own: profile.ownBadgeBalance,
+        lock: profile.badgeLock,
+      };
+    },
+  });
+  const badgeBalance = badge.data?.balance ?? user?.badgeBalance;
   const [incomeRange, setIncomeRange] = useState<IncomeRange>("1m");
   const [engRange, setEngRange] = useState<EngRange>("30d");
 
@@ -292,7 +312,7 @@ export default function CommandCentreScreen() {
   const ownApp = Number(useAppTokens(appTokensOn).data?.balance);
   const shownBalance = appTokensOn
     ? (Number.isFinite(ownApp) ? ownApp : 0)
-    : (user?.badgeBalance ?? user?.balance ?? 0);
+    : (badge.data?.own ?? user?.ownBadgeBalance ?? badgeBalance ?? user?.balance ?? 0);
 
   const tips = useTipsReceived();
   const ppv = usePpvSales();
@@ -346,12 +366,13 @@ export default function CommandCentreScreen() {
   const activityError = activity.isError && !activity.data;
 
   const onRefresh = useCallback(() => {
+    if (wallet) void badge.refetch();
     void tips.refetch();
     void ppv.refetch();
     void activity.refetch();
     void analytics.refetch();
     subs.refetch();
-  }, [tips, ppv, activity, analytics, subs]);
+  }, [wallet, badge, tips, ppv, activity, analytics, subs]);
 
   const refreshing =
     tips.isRefetching || ppv.isRefetching || activity.isRefetching || analytics.isRefetching;
@@ -402,6 +423,14 @@ export default function CommandCentreScreen() {
           </Text>
           <ProfileAssets />
         </Card>
+
+        {badgeBalance != null && (
+          <BadgeProgress
+            balance={badgeBalance}
+            lock={badge.data ? badge.data.lock : user?.badgeLock}
+            username={user?.username}
+          />
+        )}
 
         {/* Income */}
         <Card title={t("commandCentre.income")}>
