@@ -21,7 +21,7 @@ import GlassModal from "../ui/GlassModal";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Gem } from "../ui/cut-icons";
-import { GIFT_TIERS, type GiftTierSpec } from "../../config/gift-tiers";
+import { BASE_GIFT_TIER, GIFT_TIERS, type GiftTierSpec } from "../../config/gift-tiers";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { limitTip, supportedTokens } from "../../config/constants";
 import {
@@ -43,7 +43,7 @@ import { sanitizeAmountInput } from "../../libs/amount-input";
 import { formatNumber } from "../../libs/numbers.util";
 import TipPayWith from "./TipPayWith";
 import { TIP_CHAIN_NAMES, type TipFundingSource } from "../../libs/tip-funding";
-import { MIN_DIRECT_TIP, directTipToken, giftCostInDollars } from "../../libs/direct-tip-tokens";
+import { DHB_PEG_USD, MIN_DIRECT_TIP, directTipToken, giftCostInDollars } from "../../libs/direct-tip-tokens";
 import { storefrontSheet } from "../common/StorefrontGate";
 import { useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { readWithTimeout } from "../../libs/dex-read-timeout";
@@ -254,6 +254,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
   const overLimit = numericAmount > limitTip;
   const giftCost = directToken ? giftCostInDollars(numericAmount) : numericAmount;
   const insufficient = balance != null && giftCost > balance;
+  const minimumGift = directToken ? Math.max(minTip, Math.ceil(MIN_DIRECT_TIP / DHB_PEG_USD)) : minTip;
   const belowDirectMin = !!directToken && numericAmount > 0 && giftCost < MIN_DIRECT_TIP;
   const isSelf =
     !!user?.walletAddress &&
@@ -483,6 +484,20 @@ const GiftModal: React.FC<GiftModalProps> = ({
         </View>
 
         <>
+            {minimumGift < BASE_GIFT_TIER.min && (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={{ selected: numericAmount === minimumGift, disabled: isBusy }}
+                disabled={isBusy}
+                onPress={() => selectTier(minimumGift)}
+                className="mt-2 min-h-11 flex-row items-center gap-1 self-start"
+              >
+                <Text className="text-white text-sm underline">
+                  {t("liveGift.minPlaceholder", { amount: formatNumber(minimumGift, 6) })}
+                </Text>
+                <DhbCoin size={14} />
+              </TouchableOpacity>
+            )}
             <View className="mt-4" style={{ maxHeight: 300 }}>
               <FlatList
                 data={giftTiers as GiftTierSpec[]}
@@ -510,7 +525,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                   value={amount}
                   onChangeText={(v) => setAmount(sanitizeAmountInput(v))}
                   keyboardType="numeric"
-                  placeholder={t("liveGift.minPlaceholder", { amount: minTip }) as string}
+                  placeholder={t("liveGift.minPlaceholder", { amount: minimumGift }) as string}
                   placeholderTextColor="#8a8a8a"
                   className="flex-1 text-white text-[13px] ml-2"
                 />
@@ -605,9 +620,9 @@ const GiftModal: React.FC<GiftModalProps> = ({
               {giftError && (
                 <Text className="text-xs text-white/80 mt-1">{giftError}</Text>
               )}
-              {numericAmount > 0 && numericAmount < minTip && (
+              {numericAmount > 0 && numericAmount < minimumGift && (
                 <Text className="text-xs text-yellow-400 mt-1">
-                  {t("liveGift.minGift", { amount: minTip }) as string} <DhbCoin />
+                  {t("liveGift.minGift", { amount: minimumGift }) as string} <DhbCoin />
                 </Text>
               )}
             </View>
