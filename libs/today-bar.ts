@@ -3,30 +3,11 @@ import { storage } from './storage';
 
 // IDs are persisted independently of display order and the Stories / Live shelf.
 export const todayBackgrounds = [
-  { id: 'wave', label: 'Wave' },
-  { id: 'clouds', label: 'Clouds' },
-  { id: 'stardust', label: 'Stardust' },
-  { id: 'sunset', label: 'Sunset' },
-  { id: 'aurora', label: 'Aurora' },
-  { id: 'blossom', label: 'Blossom' },
-  { id: 'chrome', label: 'Chrome' },
-  { id: 'galaxy', label: 'Galaxy' },
-  { id: 'lava', label: 'Lava' },
-  { id: 'lagoon', label: 'Lagoon' },
-  { id: 'gold', label: 'Gold' },
-  { id: 'neon-rain', label: 'Neon rain' },
-  { id: 'blue-glass', label: 'Blue glass' },
-  { id: 'eclipse', label: 'Eclipse' },
-  { id: 'matrix', label: 'Matrix' },
-  { id: 'snowfall', label: 'Snowfall' },
-  { id: 'koi', label: 'Koi' },
-  { id: 'equalizer', label: 'Equalizer' },
-  { id: 'dunes', label: 'Dunes' },
-  { id: 'fireflies', label: 'Fireflies' },
-  { id: 'opal', label: 'Opal' },
-  { id: 'outrun', label: 'Outrun' },
-  { id: 'moonlight', label: 'Moonlight' },
-] as const;
+  'wave', 'clouds', 'stardust', 'sunset', 'aurora', 'blossom', 'chrome',
+  'galaxy', 'lava', 'lagoon', 'gold', 'neon-rain', 'blue-glass', 'eclipse',
+  'matrix', 'snowfall', 'koi', 'equalizer', 'dunes', 'fireflies',
+  'opal', 'outrun', 'moonlight',
+].map(id => ({ id, label: id.charAt(0).toUpperCase() + id.slice(1).replace(/-/g, ' ') }));
 
 const key = 'riftn.todayBar.v1';
 type TodayPreference = { hidden: boolean; index: number };
