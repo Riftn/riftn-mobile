@@ -7,7 +7,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Detects URLs in text and renders them as blue, tappable links opened in-app.
  */
 import React, { memo, useCallback, useEffect, useMemo } from "react";
-import { View, Text, TouchableOpacity, NativeSyntheticEvent, TextLayoutEventData, ScrollView, useWindowDimensions } from "react-native";
+import { View, Text, TouchableOpacity, NativeSyntheticEvent, TextLayoutEventData, type TextProps, ScrollView, useWindowDimensions } from "react-native";
 import { openInApp } from "../../libs/links.utils";
 import { reportPostEvent } from "../../services/post-stats.service";
 import { hasValidTLD } from "../../libs/tlds";
@@ -21,7 +21,7 @@ import { LINK_EMOJI, LinkGlyph } from "../common/LinkEmoji";
 import { getActiveTheme, LIGHT_INK } from "../../theme/colors";
 import { useAppTheme } from "../../context/ThemeContext";
 import { getThemeSkin, MONO_TEXT } from "../../theme/skins";
-import { useRecyclingState } from "../../hooks/useCellState";
+import { useCellState, useRecyclingState } from "../../hooks/useCellState";
 import { tabletPortraitTitleSize } from "../../libs/tablet-portrait-feed";
 import { splitAcronyms } from "../../libs/acronyms";
 import { toastInfo } from "../../libs/toast";
@@ -203,33 +203,54 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
 }) => {
   usePerfProbe("CardCaption");
   const { t: _copy } = _useCopy();
-  const verdictKey = `${maxLines}|${description ?? ""}`;
-  // Both start over, in the same render, when the card is handed another
-  // post, so an expanded caption or a "see more" never carries onto it. A
-  // change of text on the same post (a translation arriving, an edit) keeps
-  // them as they are, as before. Their setters let the list relayout, since
-  // both change the caption's height.
-  const [expanded, setExpanded] = useRecyclingState(fullContent, [resetKey, fullContent]);
+  const { height: windowHeight, width, fontScale } = useWindowDimensions();
+  const mono = getThemeSkin(getActiveTheme())?.mono ? MONO_TEXT : null;
+  const lineLimit = variant === "media" ? 2 : maxLines;
+  const verdictKey = JSON.stringify([variant, lineLimit, width, fontScale, !!mono, variant === "media" ? title : null, description]);
+  // A recycled post, edit, translation or change of text metrics needs a fresh verdict.
+  const [expanded, setExpanded] = useRecyclingState(fullContent, [resetKey, fullContent, verdictKey]);
   const [showSeeMore, setShowSeeMore] = useRecyclingState(
     () => !fullContent && (seeMoreVerdicts.get(verdictKey) ?? false),
-    [resetKey, fullContent],
+    [resetKey, fullContent, verdictKey],
   );
+  const [needsProbe, setNeedsProbe] = useCellState(false, [resetKey, fullContent, verdictKey]);
   const { showUserProfile } = useUserProfileSheet();
-  const { height: windowHeight } = useWindowDimensions();
   const boxMax = Math.min(Math.round(windowHeight * 0.36), 260);
 
+  const recordOverflow = useCallback((overflows: boolean) => {
+    if (seeMoreVerdicts.size >= SEE_MORE_CACHE_MAX) seeMoreVerdicts.clear();
+    seeMoreVerdicts.set(verdictKey, overflows);
+    if (showSeeMore !== overflows) setShowSeeMore(overflows);
+  }, [verdictKey, showSeeMore, setShowSeeMore]);
+
   const handleTextLayout = useCallback((e: NativeSyntheticEvent<TextLayoutEventData>) => {
-    if (fullContent) return;
-    const { lines } = e.nativeEvent;
-    if (!expanded && lines.length >= maxLines) {
-      const lastLine = lines[lines.length - 1];
-      if (lastLine && lines.length === maxLines) {
-        if (seeMoreVerdicts.size >= SEE_MORE_CACHE_MAX) seeMoreVerdicts.clear();
-        seeMoreVerdicts.set(verdictKey, true);
-        setShowSeeMore(true);
-      }
-    }
-  }, [expanded, maxLines, fullContent, verdictKey, setShowSeeMore]);
+    if (fullContent || expanded) return;
+    const count = e.nativeEvent.lines.length;
+    setNeedsProbe(count === lineLimit);
+    if (count !== lineLimit) recordOverflow(count > lineLimit);
+  }, [expanded, fullContent, lineLimit, recordOverflow, setNeedsProbe]);
+
+  // Native text can report only the clamped lines. At the exact limit, measure
+  // one extra line at the same width, including styled runs, links and emoji.
+  // Keep the measurement out of layout, hit testing and screen readers.
+  const preview = (caption: React.ReactElement<TextProps>) => (
+    <View>
+      {caption}
+      {needsProbe && !expanded && !fullContent && (
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: "absolute", top: 0, left: 0, right: 0, opacity: 0 }}
+        >
+          {React.cloneElement(caption, {
+            numberOfLines: lineLimit + 1,
+            onTextLayout: event => recordOverflow(event.nativeEvent.lines.length > lineLimit),
+          })}
+        </View>
+      )}
+    </View>
+  );
 
   const toggleExpanded = useCallback(() => {
     setExpanded((prev) => !prev);
@@ -405,8 +426,6 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   });
   const hasDescription = !!plainDescription.trim();
   const hasCategories = showCategories && categories && categories.length > 0;
-  // War sets captions as readouts: monospace, tracked out (web war-theme.css).
-  const mono = getThemeSkin(getActiveTheme())?.mono ? MONO_TEXT : null;
 
   if (!hasTitle && !hasDescription && !hasCategories) {
     return null;
@@ -416,13 +435,15 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
     if (!hasTitle && !hasDescription) return null;
     return (
       <>
-        <Text style={[MEDIA_TEXT, mono]} numberOfLines={expanded ? MEDIA_OPEN_LINES : 2} ellipsizeMode="tail" onTextLayout={handleTextLayout}>
-          {hasTitle && (
-            <Text style={{ fontWeight: "600" }}>{renderSegments(titleSegments, "t", 15)}</Text>
-          )}
-          {hasTitle && hasDescription ? " " : null}
-          {hasDescription && renderDescription(15)}
-        </Text>
+        {preview(
+          <Text style={[MEDIA_TEXT, mono]} numberOfLines={expanded ? MEDIA_OPEN_LINES : 2} ellipsizeMode="tail" onTextLayout={handleTextLayout}>
+            {hasTitle && (
+              <Text style={{ fontWeight: "600" }}>{renderSegments(titleSegments, "t", 15)}</Text>
+            )}
+            {hasTitle && hasDescription ? " " : null}
+            {hasDescription && renderDescription(15)}
+          </Text>
+        )}
         {canExpand && (
           <Text style={MEDIA_MORE} onPress={toggleExpanded} suppressHighlighting>
             {_copy("copy.b19a6f63eaf3", { defaultValue: "see more" })}
@@ -451,8 +472,6 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
       )}
 
       {/* Description with "see more" */}
-      {/* No wrapper around description + "see more": the column already
-          stacks them, and the top margin sits on the text itself. */}
       {hasDescription && (
         <>
           {expanded && !fullContent ? (
@@ -472,16 +491,16 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
                 {renderDescription(large ? 19 : 15.75)}
               </Text>
             </ScrollView>
-          ) : (
-          <Text
-            className={large ? "text-theme-neutrals-100 mt-1" : "text-theme-neutrals-300 mt-1"}
-            style={[large ? LARGE_TEXT : { fontSize: 15.75, lineHeight: 23.1 }, mono]}
-            numberOfLines={fullContent || expanded ? undefined : maxLines}
-            ellipsizeMode="tail"
-            onTextLayout={handleTextLayout}
-          >
-            {renderDescription(large ? 19 : 15.75)}
-          </Text>
+          ) : preview(
+            <Text
+              className={large ? "text-theme-neutrals-100 mt-1" : "text-theme-neutrals-300 mt-1"}
+              style={[large ? LARGE_TEXT : { fontSize: 15.75, lineHeight: 23.1 }, mono]}
+              numberOfLines={fullContent || expanded ? undefined : maxLines}
+              ellipsizeMode="tail"
+              onTextLayout={handleTextLayout}
+            >
+              {renderDescription(large ? 19 : 15.75)}
+            </Text>
           )}
           {showSeeMore && !fullContent && (
             <TouchableOpacity onPress={toggleExpanded} activeOpacity={0.7}>
