@@ -131,6 +131,7 @@ import {
 } from "../hooks/useFeatureRequests";
 import { Collapsible, CollapsibleChevron } from "../components/ui/Collapsible";
 import DeviceInfoPanel from "../components/FeatureRequests/DeviceInfoPanel";
+import { usePromptExpansion } from "../hooks/usePromptExpansion";
 import HoldToTalkButton from "../components/FeatureRequests/HoldToTalkButton";
 import RequestStatusRow from "../components/FeatureRequests/RequestStatusRow";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
@@ -827,7 +828,8 @@ const PromptComposer: React.FC<{
   const user = useUser();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
-  const valid = description.trim().length > 0 && description.length <= DESC_MAX;
+  const expansion = usePromptExpansion(description, setDescription, () => toastWarning(t("conversation.coach.rewriteFailed")));
+  const valid = description.trim().length > 0 && description.length <= DESC_MAX && !expansion.busy;
   const addSpoken = useCallback((spoken: string) => {
     setDescription(previous => {
       if (previous.length >= DESC_MAX) return previous;
@@ -884,7 +886,19 @@ const PromptComposer: React.FC<{
         placeholderTextColor="#808089" multiline maxLength={DESC_MAX} editable={!submitting}
         onFocus={onInputFocus} scrollEnabled
         style={[styles.input, styles.promptInput]} textAlignVertical="top" />
-      <TranslateRequestField text={description} setText={setDescription} limit={DESC_MAX} disabled={submitting} />
+      {!!description.trim() && (
+        <View style={styles.promptWritingTools}>
+          <Pressable accessibilityRole="button" style={styles.promptDetails} disabled={submitting || expansion.busy}
+            onPress={() => {
+              if (!isSignedIn || needsUsername) { openSignIn(); return; }
+              void expansion.toggle();
+            }}>
+            {expansion.busy ? <ActivityIndicator size="small" /> : <Icon name={expansion.canUndo ? "Undo2" : "Sparkles"} size={16} color="#A1A1AA" />}
+            <Text style={styles.promptHint}>{t(expansion.canUndo ? "common.undo" : "calls.expand")}</Text>
+          </Pressable>
+          <TranslateRequestField text={description} setText={setDescription} limit={DESC_MAX} disabled={submitting || expansion.busy} />
+        </View>
+      )}
       {attachments.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.promptPreviews}>
         {attachments.map((attachment, index) => <View key={`${attachment.uri}-${index}`} style={styles.promptAttachment}>
           <ThemePanel style={styles.promptThumbnail}>
@@ -1617,6 +1631,7 @@ const styles = StyleSheet.create({
   privateBannerText: { flex: 1, color: "#D4D4D8", fontSize: 13, lineHeight: 18 },
   privateSectionTitle: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 4 },
   promptCount: { color: "#808089", fontSize: 11 },
+  promptWritingTools: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 18 },
   promptDetails: { flexDirection: "row", alignItems: "center", gap: 6, paddingTop: 12 },
 
   // Header bento — zinc-900, 16pt radius, 16pt padding, 8pt page gutter.
