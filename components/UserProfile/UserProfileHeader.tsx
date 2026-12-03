@@ -396,20 +396,22 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           {/* The name owns the full width and may take two lines. Social
               links used to share this row and cut a long name to one line;
               they now live in the Links pill at the bottom of the header. */}
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row flex-wrap items-end gap-x-1.5">
             <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: 24, lineHeight: 30 }}>{displayName}</Text>
-            {badge && badgeImage && (
-              <Pressable ref={badgeRef} style={{ alignSelf: "flex-end", height: 28, justifyContent: "center" }} hitSlop={8} onPress={() => openBadgeShowcase(badge, badgeRef.current)}>
-                <BadgeArtwork source={badgeImage} style={[getBadgeOpticalStyle(badgeImage, 20), { marginLeft: 0 }]} contentFit="contain" />
-              </Pressable>
-            )}
-            <StreamerBadge address={address} canSelect={isOwnProfile} fontSize={24} lineHeight={30} />
-            {/* Beside the name's badge: one special badge for an early
-                supporter, then the creator/business category (it used to be
-                a grey line of text under the bio). Milestone medals stay in
-                the Badge Museum. */}
-            {showBadgeChips && <EarlySupporterChip address={address} username={username} />}
-            <CategoryBadge customs={customs} />
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
+              {badge && badgeImage && (
+                <Pressable ref={badgeRef} style={{ alignSelf: "flex-end", height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current)}>
+                  <BadgeArtwork source={badgeImage} style={[getBadgeOpticalStyle(badgeImage, 19, 0, 30), { marginLeft: 0 }]} contentFit="contain" />
+                </Pressable>
+              )}
+              <StreamerBadge address={address} canSelect={isOwnProfile} fontSize={19} lineHeight={30} />
+              {/* Beside the name's badge: one special badge for an early
+                  supporter, then the creator/business category (it used to be
+                  a grey line of text under the bio). Milestone medals stay in
+                  the Badge Museum. */}
+              {showBadgeChips && <EarlySupporterChip address={address} username={username} />}
+              <CategoryBadge customs={customs} />
+            </View>
           </View>
 
           {/* Wraps, so a long handle plus the .eth / follows-you / patron
@@ -464,78 +466,58 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             </Text>
           ) : null}
 
-          {/* Joined, with the bio's translate control beside it, as on web. */}
-          {(!!joinedDate || (!!bio && showBioTranslate)) && (
-            <View className="flex-row flex-wrap items-center mt-3" style={{ columnGap: 8 }}>
-              {!!joinedDate && <Text className="text-zinc-400 text-sm">{t("profile.joined")} {joinedDate}</Text>}
-              {!!bio && showBioTranslate && (
-                <TranslateButton
-                  isTranslated={isBioTranslated}
-                  isLoading={isTranslatingBio}
-                  onTranslate={handleTranslateBio}
-                  onShowOriginal={handleShowOriginalBio}
-                  inline
-                />
-              )}
-            </View>
-          )}
-
-          {(followingItem || followersItem) ? (
-            <View className="flex-row flex-wrap items-center gap-4 mt-3">
-              {followingItem && (
-                <TouchableOpacity
-                  onPress={onStatPress ? () => onStatPress("following") : undefined}
-                  activeOpacity={onStatPress ? 0.7 : 1}
-                  hitSlop={STAT_HIT_SLOP}
-                >
-                  <Text style={{ fontSize: 16, lineHeight: 22 }}>
-                    <Text className="text-white font-bold">{formatCount(followingItem.value)}</Text>
-                    <Text className="text-zinc-400"> {t("profile.following")}</Text>
-                  </Text>
-                </TouchableOpacity>
-              )}
-              {followersItem && (
-                <TouchableOpacity
-                  onPress={onStatPress ? () => onStatPress("followers") : undefined}
-                  activeOpacity={onStatPress ? 0.7 : 1}
-                  hitSlop={STAT_HIT_SLOP}
-                >
-                  <Text style={{ fontSize: 16, lineHeight: 22 }}>
-                    <Text className="text-white font-bold">{formatCount(followersItem.value)}</Text>
-                    <Text className="text-zinc-400"> {t("profile.followers")}</Text>
-                  </Text>
-                </TouchableOpacity>
-              )}
-              {/* `socials` is the whole account record, so the self-reported
-                  counts under its `customs` come along with the links. */}
-              {followersItem && (
-                <TotalReachPill
-                  wallet={address}
-                  source={socials as Record<string, unknown> | undefined}
-                  followers={followersItem.value}
-                />
-              )}
-              {/* The links ride at the end of the counts line and only wrap
-                  below when the line is genuinely full. */}
-              <ProfileLinksPill source={socials as Record<string, unknown> | undefined} style={{ marginLeft: "auto" }} />
-            </View>
-          ) : null}
+          <View className="flex-row flex-wrap items-center mt-3" style={{ columnGap: 12, rowGap: 4 }}>
+            {followingItem && (
+              <TouchableOpacity
+                onPress={onStatPress ? () => onStatPress("following") : undefined}
+                activeOpacity={onStatPress ? 0.7 : 1}
+                hitSlop={STAT_HIT_SLOP}
+              >
+                <Text style={{ fontSize: 14, lineHeight: 20 }}>
+                  <Text className="text-white font-bold">{formatCount(followingItem.value)}</Text>
+                  <Text className="text-zinc-400"> {t("profile.following")}</Text>
+                </Text>
+              </TouchableOpacity>
+            )}
+            {followersItem && (
+              <TouchableOpacity
+                onPress={onStatPress ? () => onStatPress("followers") : undefined}
+                activeOpacity={onStatPress ? 0.7 : 1}
+                hitSlop={STAT_HIT_SLOP}
+              >
+                <Text style={{ fontSize: 14, lineHeight: 20 }}>
+                  <Text className="text-white font-bold">{formatCount(followersItem.value)}</Text>
+                  <Text className="text-zinc-400"> {t("profile.followers")}</Text>
+                </Text>
+              </TouchableOpacity>
+            )}
+            {/* `socials` is the whole account record, so the self-reported
+                counts under its `customs` come along with the links. */}
+            {followersItem && (
+              <TotalReachPill
+                wallet={address}
+                source={socials as Record<string, unknown> | undefined}
+                followers={followersItem.value}
+              />
+            )}
+            {!!joinedDate && <Text className="text-zinc-400 text-xs">{t("profile.joined")} {joinedDate}</Text>}
+            <ProfileLinksPill source={socials as Record<string, unknown> | undefined} />
+            {!!bio && showBioTranslate && (
+              <TranslateButton
+                isTranslated={isBioTranslated}
+                isLoading={isTranslatingBio}
+                onTranslate={handleTranslateBio}
+                onShowOriginal={handleShowOriginalBio}
+                inline
+              />
+            )}
+          </View>
         </View>
 
         {/* Mutual followers. Nothing is reserved while the request runs: a
             profile with no mutuals must not show an empty bar under the
             counts, so the row only appears once there is someone to show. */}
-        <View className="flex-row items-center" style={{ gap: 12 }}>
-          <View className="flex-1" style={{ minWidth: 0 }}>
-            <MutualFollowers mutuals={mutuals || []} totalCount={mutualsTotal} />
-          </View>
-          {/* Counts hidden: the links fall back to this corner. */}
-          {!(followingItem || followersItem) && (
-            <View style={{ marginTop: 12 }}>
-              <ProfileLinksPill source={socials as Record<string, unknown> | undefined} />
-            </View>
-          )}
-        </View>
+        <MutualFollowers mutuals={mutuals || []} totalCount={mutualsTotal} />
 
         {/* Badge Museum: the rarest earned medals under the counts, only
             when the owner has switched it on in Settings (off by default). */}

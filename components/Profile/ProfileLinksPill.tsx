@@ -46,12 +46,15 @@ interface ProfileLinksPillProps {
 
 type LinkRow = { key: string; label: string; url: string; verified: boolean; svg?: string; icon?: IconName };
 
-/**
- * A few bare social icons in the header's bottom right corner. The icons used
- * to share the name's row, so every link a creator added took width from the
- * name and a long display name was cut to one line beside them. Tapping them
- * opens the full list.
- */
+/** Label a single X profile with its handle so the glyph cannot read as Close. */
+function linkCaption(links: LinkRow[], label: string): string {
+  if (links.length !== 1) return label;
+  const link = links[0];
+  if (link.key !== "twitter") return link.label;
+  const handle = displayUrl(link.url).match(/^(?:mobile\.)?(?:x|twitter)\.com\/@?([a-z0-9_]{1,15})(?:[?#].*)?$/i)?.[1];
+  return handle ? `@${handle}` : link.label;
+}
+
 const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) => {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
@@ -86,19 +89,19 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
   if (links.length === 0) return null;
 
   const label = t("upload.shopLinks");
+  const caption = linkCaption(links, label);
+  const spokenLabel = links.length === 1 && caption !== links[0].label ? `${links[0].label} ${caption}` : caption;
 
   return (
     <>
-      {/* Just the icons, no pill and no label, so it sits quietly in the
-          corner. Tapping still opens the full list. */}
       <TouchableOpacity
         onPress={() => setVisible(true)}
         activeOpacity={0.6}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={spokenLabel}
         hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
         className="flex-row items-center"
-        style={[{ gap: 6 }, style]}
+        style={[{ gap: 5, maxWidth: "100%", minHeight: 24 }, style]}
       >
         {links.slice(0, 3).map((l) =>
           l.svg ? (
@@ -107,6 +110,7 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
             <Icon key={l.key} name={l.icon!} size={12} color={ICON_COLOR} />
           ),
         )}
+        <Text numberOfLines={1} className="text-zinc-400 text-xs font-medium" style={{ flexShrink: 1 }}>{caption}</Text>
       </TouchableOpacity>
 
       <GlassModal visible={visible} onClose={() => setVisible(false)} presentation="bottom" scrollable>
