@@ -33,6 +33,7 @@ import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScrol
  */
 
 interface PlaylistsRouteProps {
+  initialPlaylistId?: string;
   address?: string;
   isOwnProfile?: boolean;
   listRef?: React.RefObject<import("react-native").FlatList<any> | null>;
@@ -44,7 +45,7 @@ interface PlaylistsRouteProps {
 const PAGE_SIZE = 20;
 const COVER_WIDTH = 220;
 
-const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile = false, listRef, onScroll, listHeader, onBeforeNavigate }) => {
+const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylistId, isOwnProfile = false, listRef, onScroll, listHeader, onBeforeNavigate }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
@@ -97,6 +98,15 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
       .catch((e: any) => setItemsError(e?.message || t("bookmarks.playlist.unavailable")))
       .finally(() => setItemsLoading(false));
   }, [fetchItems, t]);
+
+  const [pendingId, setPendingId] = useState(initialPlaylistId);
+  useEffect(() => {
+    if (!pendingId || loading || error || !address) return;
+    const target = playlists.find((playlist) => playlist.id === pendingId);
+    setPendingId(undefined);
+    if (target) openPlaylist(target);
+    else toastError(t("bookmarks.playlist.unavailable"));
+  }, [pendingId, loading, error, address, playlists, openPlaylist, t]);
 
   const [removing, setRemoving] = useState<number | null>(null);
   const removeItem = useCallback(async (tokenId: number) => {
@@ -277,7 +287,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
   }
 
   // ── Playlist grid ──────────────────────────────────────────────────────
-  if (loading) {
+  if (loading || (pendingId && !error)) {
     return (
       <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
         {listHeader}

@@ -13,8 +13,12 @@ import {
   type ProfilePresentation,
 } from '../libs/profile-presentation';
 
+type ProfileOpenOptions = { initialHeightPct?: number; source?: string; playlistId?: string };
+
+export const LinkedPlaylistContext = createContext<string | undefined>(undefined);
+
 interface CtxValue {
-  showUserProfile: (identifier: string, options?: { initialHeightPct?: number; source?: string }) => void;
+  showUserProfile: (identifier: string, options?: ProfileOpenOptions) => void;
   hideUserProfile: () => void;
   /** Read when it is needed (a press handler), so the caller never re-renders for it. */
   isProfileVisible: () => boolean;
@@ -49,7 +53,7 @@ const KEEP_PROFILE_MS = 45_000;
 /** A page opened this soon after the profile closed was opened from it. */
 const OPENED_FROM_PROFILE_MS = 1500;
 
-type ProfileReturn = { id: string; opts: { initialHeightPct?: number; source?: string } | null; routeKey: string | undefined; at: number };
+type ProfileReturn = { id: string; opts: ProfileOpenOptions | null; routeKey: string | undefined; at: number };
 
 export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { theme } = useAppTheme();
@@ -57,7 +61,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   const [openComplete, setOpenComplete] = useState(false);
   const handleOpenComplete = useCallback(() => setOpenComplete(true), []);
   const [identifier, setIdentifier] = useState<string | null>(null);
-  const [options, setOptions] = useState<{ initialHeightPct?: number; source?: string } | null>(null);
+  const [options, setOptions] = useState<ProfileOpenOptions | null>(null);
   const [presentation, setPresentation] = useState<ProfilePresentation>('modal');
   const feedProfileHostActiveRef = useRef(false);
   // The profile just closed stays built, out of sight, for a short while:
@@ -110,7 +114,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   // screen blinked empty for a frame or two. The timer stays as the backstop.
   const CLOSE_CLEAR_DELAY_MS = PROFILE_CLOSE_MS + 400;
 
-  const showUserProfile = useCallback((id: string, opts?: { initialHeightPct?: number; source?: string }) => {
+  const showUserProfile = useCallback((id: string, opts?: ProfileOpenOptions) => {
     perfMark('profile:open');
     prefetchUserProfile(id);
     if (clearTimerRef.current) {
@@ -296,15 +300,17 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
             {children}
             </View>
           </FeedPlaybackActiveContext.Provider>
-        <UserProfileBottomSheet
-          visible={visible && presentation === 'modal'}
-          usernameOrAddress={identifier ?? kept}
-          parked={identifier === null && kept !== null}
-          onClose={hideUserProfile}
-          onOpenComplete={handleOpenComplete}
-          onCloseComplete={handleCloseComplete}
-          initialHeightPct={options?.initialHeightPct}
-        />
+        <LinkedPlaylistContext.Provider value={options?.playlistId}>
+          <UserProfileBottomSheet
+            visible={visible && presentation === 'modal'}
+            usernameOrAddress={identifier ?? kept}
+            parked={identifier === null && kept !== null}
+            onClose={hideUserProfile}
+            onOpenComplete={handleOpenComplete}
+            onCloseComplete={handleCloseComplete}
+            initialHeightPct={options?.initialHeightPct}
+          />
+        </LinkedPlaylistContext.Provider>
         </UserProfilePresentationContext.Provider>
         </FeedProfileContext.Provider>
       </View>

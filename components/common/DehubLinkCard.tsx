@@ -702,6 +702,7 @@ const ProfileCardEmbed: React.FC<{ username: string; playlistId?: string; onOpen
         : 0;
   const avatar = user.avatarImageUrl || user.avatarUrl || user.avatar_url;
   const playlist = playlistId ? playlists?.find((p) => p.id === playlistId) : undefined;
+  if (playlistId && !playlist) return fallback;
   if (playlist) {
     return (
       <RowCard
@@ -956,7 +957,7 @@ export function useOpenDehubLink() {
           // this used to open the tapper's own page whoever the link named.
           // The sheet is the surface for somebody else's profile, and it is
           // what a dehub.io/:username deep link already opens.
-          if (link.username) showUserProfile(link.username, { source: 'link-card' });
+          if (link.username) showUserProfile(link.username, { source: 'link-card', playlistId: link.playlistId });
           return;
         case 'community':
           navigation.navigate(ScreenNames.CommunityDetail, { slug: link.slug });
