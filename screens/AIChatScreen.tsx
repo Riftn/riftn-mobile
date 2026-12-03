@@ -34,6 +34,7 @@ import {
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
+import { getNFT, type GetNFTsResult } from '../services/nft.service';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsScreenFocused } from '../hooks/useFocusedInterval';
@@ -119,6 +120,8 @@ import {
   copyImage,
   saveToLibrary,
   shareAudio,
+  materialise,
+  AUDIO_MIME_BY_EXT,
   toImageDataUrl,
 } from '../libs/assistantMedia';
 import { getDeviceLanguage } from '../services/translation.service';
@@ -184,7 +187,21 @@ interface PendingVideo {
   conversationId?: string;
 }
 
+async function readLyrics(tokenId: number) {
+  const { result: post } = await getNFT(tokenId);
+  if (Number(post?.tokenId) !== tokenId || post.streamInfo?.allowLyricSongs !== true
+    || post.postType !== 'feed-simple' || !post.description?.trim() || post.articleBody || post.isQuotePost
+    || post.isDeleted || post.isHidden || post.minterUser?.isPrivate || post.creator?.isPrivate
+    || post.plans?.length || post.plansDetails?.length || post.streamInfo.isPayPerView || post.streamInfo.isLockContent
+    || post.is_ppv || post.is_locked || post.spoilerText || (post.contentRating ?? 'safe') !== 'safe'
+    || (post.visibility ?? 'public') !== 'public' || (post.quotePolicy ?? 'public') !== 'public') {
+    throw new Error('Lyrics unavailable');
+  }
+  return post;
+}
+
 interface PendingTool {
+  lyricsPostId?: number;
   kind?: 'model3d';
   requestId: string;
   appId: string;
@@ -315,6 +332,8 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [styleVisible, setStyleVisible] = useState(false);
   const [posterVisible, setPosterVisible] = useState(false);
+  const [lyricsSource, setLyricsSource] = useState<GetNFTsResult | null>(null);
+  const [pendingMusicStyle, setPendingMusicStyle] = useState<string | undefined>();
   const [musicVisible, setMusicVisible] = useState(false);
 
   const [pendingPrompt, setPendingPrompt] = useState('');
@@ -449,6 +468,24 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
   const isScreenFocused = useIsScreenFocused();
   const isScreenFocusedRef = useRef(isScreenFocused);
   isScreenFocusedRef.current = isScreenFocused;
+  const lyricsPostId = route.params?.lyricsPostId;
+  useEffect(() => {
+    if (studio || !isScreenFocused || !lyricsPostId) return;
+    let active = true;
+    void readLyrics(Number(lyricsPostId)).then(source => {
+      if (!active) return;
+      pendingDraftCompletion.current = () => {};
+      setPendingSourceImage(undefined);
+      setLyricsSource(source);
+      setPendingPrompt('');
+      setMusicVisible(true);
+    }).catch(() => {
+      if (active) toastError(_copy('lyricSongs.unavailable', { defaultValue: 'These lyrics are no longer available.' }));
+    }).finally(() => {
+      if (active) navigation.setParams({ lyricsPostId: undefined });
+    });
+    return () => { active = false; };
+  }, [studio, isScreenFocused, lyricsPostId, navigation, _copy]);
   useEffect(() => {
     if (!isScreenFocused) {
       editorImport.current?.abort();
@@ -1074,7 +1111,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
               : res.audioUrl || res.imageUrl
                 ? ''
                 : _copy("copy.1d82652c7cc6", { defaultValue: "{{value1}} completed successfully.", value1: toolModel?.name || _copy("copy.2e53bdcd0740", { defaultValue: "Tool" }) }),
-            ...(res.audioUrl ? { audioUrl: res.audioUrl } : {}),
+            ...(res.audioUrl ? { audioUrl: res.audioUrl, lyricsPostId: pending.lyricsPostId } : {}),
             ...(res.imageUrl ? { imageUrl: res.imageUrl } : {}),
             ...(res.modelUrl ? { modelUrl: res.modelUrl } : {}),
             ...(res.libraryId ? { libraryId: res.libraryId } : {}),
@@ -1115,7 +1152,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
       category: AiToolCategory,
       prompt: string,
       history: AIChatMessage[],
-      extras?: { sourceImage?: string; lyrics?: string; txHash?: string },
+      extras?: { sourceImage?: string; lyrics?: string; lyricsPostId?: number; style?: string; txHash?: string },
     ) => {
       const toolModel = AI_TOOL_MODELS[toolId];
       const finishDraft = pendingDraftCompletion.current;
@@ -1129,6 +1166,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             prompt,
             ...(category === 'tts' ? { text: prompt } : {}),
             ...(extras?.lyrics ? { lyrics: extras.lyrics } : {}),
+            ...(toolId === 'ace-step' && extras?.style ? { tags: extras.style } : {}),
             ...(extras?.sourceImage ? { image_url: extras.sourceImage } : {}),
             ...(extras?.txHash ? { txHash: extras.txHash } : {}),
           },
@@ -1153,7 +1191,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
                 : res.audioUrl || res.imageUrl
                   ? ''
                   : _copy("copy.1e1f8f160342", { defaultValue: "{{value1}} completed.", value1: toolModel?.name || _copy("copy.2e53bdcd0740", { defaultValue: "Tool" }) }),
-              ...(res.audioUrl ? { audioUrl: res.audioUrl } : {}),
+              ...(res.audioUrl ? { audioUrl: res.audioUrl, lyricsPostId: extras?.lyricsPostId } : {}),
               ...(res.imageUrl ? { imageUrl: res.imageUrl } : {}),
             },
           ]);
@@ -1190,6 +1228,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         ]);
 
         const pending: PendingTool = {
+          lyricsPostId: extras?.lyricsPostId,
           requestId: res.requestId,
           appId: res.appId,
           toolKey: toolId,
@@ -1676,11 +1715,17 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     doRunTool(selectedToolId, toolCategory, pendingPrompt, historyForGeneration(), {
       sourceImage: pendingSourceImage,
       lyrics: pendingToolLyrics,
+      lyricsPostId: lyricsSource ? Number(lyricsSource.tokenId) : undefined,
+      style: pendingMusicStyle,
       txHash,
     });
     setPendingSourceImage(undefined);
     setPendingToolLyrics(undefined);
+    setLyricsSource(null);
+    setPendingMusicStyle(undefined);
   }, [
+    lyricsSource,
+    pendingMusicStyle,
     selectedToolId,
     toolCategory,
     pendingPrompt,
@@ -1699,7 +1744,8 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
       if (params.title) parts.push(`Title: ${params.title}`);
       if (params.style) parts.push(`Style: ${params.style}`);
       if (params.voiceGender !== 'auto') parts.push(`Voice: ${params.voiceGender}`);
-      setPendingPrompt(parts.join('. ') || pendingPrompt);
+      setPendingPrompt(parts.join('. ') || pendingPrompt || 'Create a song');
+      setPendingMusicStyle(params.style);
       setPendingToolLyrics(params.lyrics || undefined);
       setToolCategory('music');
       setSelectedToolId(DEFAULT_TOOL_FOR_CATEGORY.music);
@@ -1759,6 +1805,25 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     setAttachedImage(url);
     toastSuccess(t('aiChat.imageAttachedDescribe'));
   }, []);
+
+  const handlePostSong = useCallback(async (url: string, tokenId: number) => {
+    try {
+      const source = await readLyrics(tokenId);
+      const uri = await materialise(url, 'audio');
+      if (!isScreenFocusedRef.current) return;
+      const ext = uri.split('.').pop()?.toLowerCase() || 'mp3';
+      const author = (source.minterUsername || source.minterUser?.username || source.mintername || source.minter || '').replace(/^@/, '');
+      navigation.navigate(ScreenNames.Upload, {
+        quotedTokenId: tokenId,
+        quotedPost: source,
+        lyricSong: true,
+        initialText: _copy('lyricSongs.credit', { defaultValue: 'Lyrics by @{{author}}', author }),
+        audio: { uri, name: `song.${ext}`, mimeType: AUDIO_MIME_BY_EXT[ext] || 'audio/mpeg' },
+      });
+    } catch {
+      toastError(t('aiChat.couldNotPreparePost'));
+    }
+  }, [navigation, t, _copy]);
 
   const handlePostMedia = useCallback(
     async (url: string, kind: 'image' | 'video') => {
@@ -1983,6 +2048,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         onSaveMedia={(uri, kind) => kind === "video"
           ? downloadVideo({ url: uri, title: "dehub-video", username: user?.username })
           : saveToLibrary(uri, kind)}
+        onPostSong={handlePostSong}
         onPostMedia={handlePostMedia}
         onEditMedia={handleEditMedia}
         editingMediaUrl={editingMediaUrl}
@@ -1992,7 +2058,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
       );
       return fresh ? <Animated.View entering={FadeInDown.duration(220)}>{bubble}</Animated.View> : bubble;
     },
-    [handleImagePress, handleAttachGenerated, handlePostMedia, handleEditMedia, editingMediaUrl, handleRetry, downloadVideo, user?.username, _copy],
+    [handleImagePress, handleAttachGenerated, handlePostSong, handlePostMedia, handleEditMedia, editingMediaUrl, handleRetry, downloadVideo, user?.username, _copy],
   );
 
   const keyExtractor = useCallback(
@@ -2356,7 +2422,8 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         {() => (
           <MusicConfirmSheet
             visible={musicVisible}
-            onClose={() => setMusicVisible(false)}
+            onClose={() => { setMusicVisible(false); setLyricsSource(null); }}
+            sourceLyrics={lyricsSource?.description}
             userPrompt={pendingPrompt}
             onConfirm={handleMusicConfirm}
           />
@@ -2414,7 +2481,12 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
         onSelectModel={setSelectedToolId}
         quoteKind="tool"
         confirmLabel={t('paywall.run')}
-        onClose={() => setToolPaywallVisible(false)}
+        onClose={() => {
+          setToolPaywallVisible(false);
+          setLyricsSource(null);
+          setPendingMusicStyle(undefined);
+          setPendingToolLyrics(undefined);
+        }}
         onConfirm={handleToolConfirm}
       />
       <CreditPaywallSheet

@@ -104,6 +104,7 @@ interface MusicConfirmSheetProps {
   visible: boolean;
   onClose: () => void;
   userPrompt: string;
+  sourceLyrics?: string;
   onConfirm: (params: MusicParams) => void;
 }
 
@@ -111,6 +112,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
   visible,
   onClose,
   userPrompt,
+  sourceLyrics,
   onConfirm,
 }) => {
   const insets = useSafeAreaInsets();
@@ -263,7 +265,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
 
             <View style={s.lyricsHeader}>
               <Text style={[s.label, { marginTop: 0 }]}>{t('musicSheet.lyrics')}</Text>
-              <TouchableOpacity
+              {!sourceLyrics && <TouchableOpacity
                 onPress={handleGenerateLyrics}
                 disabled={isGeneratingLyrics}
                 activeOpacity={0.75}
@@ -277,11 +279,12 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
                     <Text style={s.lyricsBtnText}>{lyrics ? t('musicSheet.rewrite') : t('musicSheet.writeForMe')}</Text>
                   </>
                 )}
-              </TouchableOpacity>
+              </TouchableOpacity>}
             </View>
             <TextInput
               style={[s.input, s.textarea]}
-              value={lyrics}
+              editable={!sourceLyrics}
+              value={sourceLyrics ?? lyrics}
               onChangeText={setLyrics}
               placeholder={t('musicSheet.lyricsPlaceholder')}
               placeholderTextColor="#4B4D50"
@@ -296,7 +299,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={s.confirmBtn}
-              onPress={() => onConfirm({ title, lyrics, style, voiceGender })}
+              onPress={() => onConfirm({ title, lyrics: sourceLyrics ?? lyrics, style, voiceGender })}
               activeOpacity={0.8}
             >
               <Text style={s.confirmBtnText}>{t('loginModal.continue')}</Text>
