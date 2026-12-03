@@ -337,7 +337,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           <View className="pt-1">
             <TranslateButton
               inline
-              statusOnly
+              showTranslateLabel
               isTranslated={translation.status === "shown"}
               isLoading={translation.status === "loading"}
               onTranslate={() => void toggleDmTranslation(message.id, bodyText)}
