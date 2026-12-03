@@ -611,7 +611,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
           <>
             {id === "riftn" ? (
               <Image
-                source={require("../../assets/web-icons/dehub-logo-compact.png")}
+                source={require("../../assets/web-icons/dehub-mark.png")}
                 style={[styles.categoryMark, i !== index && styles.categoryMarkIdle]}
                 contentFit="contain"
                 accessible={false}
@@ -2260,7 +2260,7 @@ const styles = StyleSheet.create({
   categorySlot: { flexShrink: 1, minWidth: 0 },
   categoryButton: { paddingHorizontal: 2 },
   categoryLabel: { fontSize: 10, lineHeight: 12, maxWidth: "100%", includeFontPadding: false },
-  categoryMark: { width: 20, height: 15 },
+  categoryMark: { width: 20, height: 11, marginVertical: 2 },
   categoryMarkIdle: { opacity: 0.7 },
   // While tabs are rearranged the pill waits; the lit word keeps a faint fill.
   tabButtonHeld: { backgroundColor: "rgba(255, 255, 255, 0.08)", borderRadius: 9 },
