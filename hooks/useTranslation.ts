@@ -155,7 +155,7 @@ export function useTranslation(
   // auto-translate can get there on a post the backend never labelled.
   const shouldShow =
     hasEnoughText &&
-    (isTranslated ||
+    (isTranslated || translatedTexts !== NO_TEXTS ||
       (!knownLang || knownLang === 'und' || normalizeLanguageCode(knownLang) !== normalizeLanguageCode(targetLang)));
 
   /**
@@ -259,8 +259,13 @@ export function useTranslation(
   );
 
   const handleTranslate = useCallback(() => {
+    if (translatedTexts !== NO_TEXTS) {
+      isTranslatedRef.current = true;
+      setIsTranslated(true);
+      return;
+    }
     void runTranslate(false);
-  }, [runTranslate]);
+  }, [runTranslate, translatedTexts, setIsTranslated]);
 
   const handleShowOriginal = useCallback(() => {
     genRef.current += 1;

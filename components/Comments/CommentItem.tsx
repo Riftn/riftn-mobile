@@ -840,7 +840,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
               onShowOriginal={handleShowOriginal}
               statusOnly
               // A comment or reply in another language offers Translate under it.
-              offer={!isOwnComment && !isPending && isOtherLanguage(commentLang, getUserLanguage())}
+              offer={!!translatedTexts.content || (!isOwnComment && !isPending && isOtherLanguage(commentLang, getUserLanguage()))}
               textLang={commentLang}
             />
           )}

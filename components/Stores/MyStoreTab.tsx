@@ -513,11 +513,13 @@ const ListingForm: React.FC<{
                 {LISTING_CATEGORIES.map((c) => (
                   <Pressable
                     key={c}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: category === c }}
                     onPress={() => setCategory(c)}
                     style={[styles.chip, category === c && styles.chipActive]}
                   >
                     <Text style={[styles.chipText, category === c && styles.chipTextActive]}>
-                      {t(`stores.categories.${c}`)}
+                      {category === c ? "✓ " : ""}{t(`stores.categories.${c}`)}
                     </Text>
                   </Pressable>
                 ))}
@@ -528,11 +530,13 @@ const ListingForm: React.FC<{
                 {CONDITIONS.map((c) => (
                   <Pressable
                     key={c}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: condition === c }}
                     onPress={() => setCondition(c)}
                     style={[styles.chip, condition === c && styles.chipActive]}
                   >
                     <Text style={[styles.chipText, condition === c && styles.chipTextActive]}>
-                      {t(`stores.conditions.${c}`)}
+                      {condition === c ? "✓ " : ""}{t(`stores.conditions.${c}`)}
                     </Text>
                   </Pressable>
                 ))}

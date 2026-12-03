@@ -370,7 +370,7 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
             ) : null}
           </View>
         </View>
-        <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 16 }}>
+        <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 16 }}>
           {/* The fan badge sits first (Requests c82c50aa). The owner can pick or change it here. */}
           {isOwner ? (
             <FanBadgeEntry onLeave={onClose} />

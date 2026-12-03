@@ -708,7 +708,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     <View className="px-3 pt-1">
       <TranslateButton
         inline
-        statusOnly
+        showTranslateLabel
         isTranslated={translation.status === "shown"}
         isLoading={translation.status === "loading"}
         onTranslate={() => void toggleDmTranslation(message._id, message.content)}

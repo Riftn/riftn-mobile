@@ -1,6 +1,6 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
-import React, { useDeferredValue, useState } from 'react';
+import React, { useDeferredValue, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -119,7 +119,8 @@ export default function TeamUpSheet({
   const [editPrivate, setEditPrivate] = useState(false);
   const deferredSearch = useDeferredValue(search);
   const mine = useTeamUp(visible);
-  const teams = useTeamUpTeams(deferredSearch, visible && !!address && !mine.data);
+  const [browsing, setBrowsing] = useState(false);
+  const teams = useTeamUpTeams(deferredSearch, visible && !!address && (!mine.data || browsing));
   const create = useCreateTeamUp();
   const update = useUpdateTeamUp();
   const join = useJoinTeamUp();
@@ -133,6 +134,7 @@ export default function TeamUpSheet({
     || approve.isPending || deny.isPending || leave.isPending || remove.isPending || disband.isPending;
   const myAddress = address?.toLowerCase() ?? '';
   const team = mine.data;
+  useEffect(() => { setBrowsing(false); }, [visible, team?.id]);
   const [editDescription, setEditDescription] = useSurfaceDraft("components/common/TeamUpSheet.tsx:editDescription", '', team?.id ?? null);
   const [editName, setEditName] = useState('');
   const isOwner = !!team && team.ownerAddress.toLowerCase() === myAddress;
@@ -191,8 +193,11 @@ export default function TeamUpSheet({
           </View>
         ) : mine.isLoading ? (
           <View style={styles.loading}><ActivityIndicator color="#A1A1AA" /></View>
-        ) : team ? (
+        ) : team && !browsing ? (
           <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+            <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setBrowsing(true)}>
+                <Text style={styles.primaryButtonText}>{t('teamUp.searchPlaceholder')}</Text>
+              </Pressable>
             <View style={styles.teamSummary}>
               <View style={styles.summaryTop}>
                 <View style={styles.grow}>
@@ -418,54 +423,60 @@ export default function TeamUpSheet({
           </ScrollView>
         ) : (
           <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-            <View style={styles.panel}>
-              <Text style={styles.panelTitle}>{t('teamUp.make')}</Text>
-              <Text style={styles.muted}>{t('teamUp.makeHint')}</Text>
-              <TextInput
-                value={name}
-                onChangeText={setName}
-                maxLength={40}
-                placeholder={t('teamUp.namePlaceholder')}
-                placeholderTextColor="#61616B"
-                style={styles.input}
-                accessibilityLabel={t('teamUp.namePlaceholder')}
-              />
-              <View>
-                <TextInput
-                  value={description}
-                  onChangeText={setDescription}
-                  maxLength={DESCRIPTION_MAX}
-                  multiline
-                  placeholder={t('teamUp.descriptionPlaceholder')}
-                  placeholderTextColor="#61616B"
-                  style={[styles.input, styles.multiline]}
-                  accessibilityLabel={t('teamUp.descriptionPlaceholder')}
-                />
-                <Text style={[styles.muted, styles.hint]}>{t('teamUp.descriptionHint')}</Text>
-              </View>
-              <PrivacyToggle value={isPrivate} onValueChange={setIsPrivate} disabled={busy} />
-              <Pressable
-                disabled={busy || name.trim().length < 3}
-                style={[styles.primaryButton, (busy || name.trim().length < 3) && styles.disabled]}
-                onPress={() => create.mutate(
-                  { name, description, isPrivate },
-                  {
-                    onSuccess: () => {
-                      setName.complete(name, '');
-                      setDescription.complete(description, '');
-                      setIsPrivate(false);
-                      toastSuccess(t('teamUp.created'));
-                    },
-                    onError: (error: any) => toastError(errorText(error, t('teamUp.createFailed'))),
-                  },
-                )}
-              >
-                <Text style={styles.primaryButtonText}>{t('communities.create')}</Text>
+            {team ? (
+              <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setBrowsing(false)}>
+                <Text style={styles.primaryButtonText}>{team.name}</Text>
               </Pressable>
-            </View>
+            ) : (
+              <View style={styles.panel}>
+                <Text style={styles.panelTitle}>{t('teamUp.make')}</Text>
+                <Text style={styles.muted}>{t('teamUp.makeHint')}</Text>
+                <TextInput
+                  value={name}
+                  onChangeText={setName}
+                  maxLength={40}
+                  placeholder={t('teamUp.namePlaceholder')}
+                  placeholderTextColor="#61616B"
+                  style={styles.input}
+                  accessibilityLabel={t('teamUp.namePlaceholder')}
+                />
+                <View>
+                  <TextInput
+                    value={description}
+                    onChangeText={setDescription}
+                    maxLength={DESCRIPTION_MAX}
+                    multiline
+                    placeholder={t('teamUp.descriptionPlaceholder')}
+                    placeholderTextColor="#61616B"
+                    style={[styles.input, styles.multiline]}
+                    accessibilityLabel={t('teamUp.descriptionPlaceholder')}
+                  />
+                  <Text style={[styles.muted, styles.hint]}>{t('teamUp.descriptionHint')}</Text>
+                </View>
+                <PrivacyToggle value={isPrivate} onValueChange={setIsPrivate} disabled={busy} />
+                <Pressable
+                  disabled={busy || name.trim().length < 3}
+                  style={[styles.primaryButton, (busy || name.trim().length < 3) && styles.disabled]}
+                  onPress={() => create.mutate(
+                    { name, description, isPrivate },
+                    {
+                      onSuccess: () => {
+                        setName.complete(name, '');
+                        setDescription.complete(description, '');
+                        setIsPrivate(false);
+                        toastSuccess(t('teamUp.created'));
+                      },
+                      onError: (error: any) => toastError(errorText(error, t('teamUp.createFailed'))),
+                    },
+                  )}
+                >
+                  <Text style={styles.primaryButtonText}>{t('communities.create')}</Text>
+                </Pressable>
+              </View>
+            )}
 
             <View style={styles.sectionHead}>
-              <Text style={styles.panelTitle}>{t('teamUp.join')}</Text>
+              <Text style={styles.panelTitle}>{team ? t('teamUp.searchPlaceholder') : t('teamUp.join')}</Text>
               <Text style={styles.muted}>{t('teamUp.joinHint')}</Text>
             </View>
             <View style={[styles.searchWrap, searchMaterial.surface]}>
@@ -491,8 +502,8 @@ export default function TeamUpSheet({
               </View>
             ) : (teams.data ?? []).map(candidate => {
               const full = candidate.memberCount >= candidate.maxMembers;
-              const pending = candidate.myRequestPending === true;
-              const composing = requesting === candidate.id;
+              const pending = !team && candidate.myRequestPending === true;
+              const composing = !team && requesting === candidate.id;
               return (
                 <View key={candidate.id} style={styles.teamCard}>
                   <View style={styles.teamRow}>
@@ -514,7 +525,7 @@ export default function TeamUpSheet({
                       <View style={[styles.joinButton, styles.disabled]}>
                         <Text style={styles.joinButtonText}>{t('teamUp.full')}</Text>
                       </View>
-                    ) : pending ? (
+                    ) : team ? null : pending ? (
                       <Pressable
                         disabled={busy}
                         style={[styles.joinButton, busy && styles.disabled]}
@@ -544,7 +555,7 @@ export default function TeamUpSheet({
                     )}
                   </View>
                   {candidate.description ? (
-                    <Text style={styles.cardDescription} numberOfLines={2}>{candidate.description}</Text>
+                    <Text style={styles.cardDescription}>{candidate.description}</Text>
                   ) : null}
                   {pending ? (
                     <Text style={styles.muted}>{t('teamUp.requestPending')}</Text>

@@ -680,6 +680,7 @@ const FeatureCard: React.FC<{
           {!!feature.description && feature.description !== feature.title && <Text style={styles.cardDesc}><BoldText text={shownDescription} /></Text>}
           {translation.shouldShow && (
             <TranslateButton
+              showTranslateLabel
               isTranslated={translation.isTranslated}
               isLoading={translation.isLoading}
               detectedLanguage={translation.sourceLang}
