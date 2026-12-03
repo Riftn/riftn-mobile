@@ -328,7 +328,12 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
             />
           );
         case "radio":
-          return <RadioChart curated={curatedStations} />;
+          return (
+            <View>
+              <RadioFavoritesRow style={styles.favorites} inset={FEED_SIDE} />
+              <RadioChart curated={curatedStations} />
+            </View>
+          );
         case "audio":
           return (
             <ChartShelf
