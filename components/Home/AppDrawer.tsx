@@ -345,8 +345,19 @@ const TILE_ART_FILTERS: Record<string, Partial<Record<IconName, string>>> = {
     Search: "hue-rotate(170deg) saturate(0.7)",
     MessageSquare: "hue-rotate(170deg) saturate(0.7)",
   },
-  [COLOURFUL_GROUPS.money]: { ChartColumn: "hue-rotate(105deg)" },
-  [COLOURFUL_GROUPS.riftn]: { MessageSquare: "hue-rotate(165deg) saturate(1.3)" },
+  [COLOURFUL_GROUPS.discover]: {
+    Bot: "hue-rotate(-15deg) saturate(1.2)",
+    Star: "hue-rotate(-105deg)",
+  },
+  [COLOURFUL_GROUPS.money]: {
+    ChartColumn: "hue-rotate(105deg)",
+    Activity: "hue-rotate(105deg)",
+    Store: "hue-rotate(105deg)",
+  },
+  [COLOURFUL_GROUPS.riftn]: {
+    MessageSquare: "hue-rotate(165deg) saturate(1.3)",
+    Plug: "hue-rotate(-70deg)",
+  },
 };
 
 const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
