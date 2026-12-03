@@ -334,15 +334,19 @@ const COLOURFUL_ICON_SWAP: Record<string, string> = { "nav.wallet": "wallet", "n
 const shownTileArt = new Set<string>();
 
 const MAIN_TILE_TINT = "#6586a9";
-// The Main grid pairs silver and blue artwork with gold notification and bookmark accents.
-const MAIN_ART_FILTERS: Partial<Record<IconName, string>> = {
-  User: "grayscale(1)",
-  Users: "grayscale(1)",
-  Sparkles: "grayscale(1)",
-  Wallet: "grayscale(1)",
-  SettingsCog: "grayscale(1)",
-  Search: "hue-rotate(170deg) saturate(0.7)",
-  MessageSquare: "hue-rotate(170deg) saturate(0.7)",
+// Shared artwork picks up the palette of the group where the tile is shown.
+const TILE_ART_FILTERS: Record<string, Partial<Record<IconName, string>>> = {
+  [MAIN_TILE_TINT]: {
+    User: "grayscale(1)",
+    Users: "grayscale(1)",
+    Sparkles: "grayscale(1)",
+    Wallet: "grayscale(1)",
+    SettingsCog: "grayscale(1)",
+    Search: "hue-rotate(170deg) saturate(0.7)",
+    MessageSquare: "hue-rotate(170deg) saturate(0.7)",
+  },
+  [COLOURFUL_GROUPS.money]: { ChartColumn: "hue-rotate(105deg)" },
+  [COLOURFUL_GROUPS.riftn]: { MessageSquare: "hue-rotate(165deg) saturate(1.3)" },
 };
 
 const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
@@ -364,7 +368,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
     setArtShown(!!iconUrl && shownTileArt.has(iconUrl));
   }, [iconUrl]);
   const artWasShown = !!iconUrl && shownTileArt.has(iconUrl);
-  const artFilter = tint === MAIN_TILE_TINT ? MAIN_ART_FILTERS[icon] : undefined;
+  const artFilter = tint ? TILE_ART_FILTERS[tint]?.[icon] : undefined;
   const artwork = iconUrl && !artFailed ? (
     <Image
       source={{ uri: iconUrl }}
