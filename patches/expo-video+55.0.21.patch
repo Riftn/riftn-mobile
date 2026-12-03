@@ -14,3 +14,49 @@ diff --git a/node_modules/expo-video/android/src/main/java/expo/modules/video/pl
      cleanup()
      stopSelf()
    }
+diff --git a/node_modules/expo-video/ios/VideoModule.swift b/node_modules/expo-video/ios/VideoModule.swift
+--- a/node_modules/expo-video/ios/VideoModule.swift
++++ b/node_modules/expo-video/ios/VideoModule.swift
+@@ -331,3 +331,30 @@
++      // Optional on older installations. Sample only the visible Short's
++      // decoded output. No image data crosses the JS bridge.
++      AsyncFunction("sampleShortFrameAsync") { (player: VideoPlayer, enabled: Bool) -> Bool? in
++        let item = player.ref.currentItem
++        if !enabled || player.shortFrameItem !== item {
++          if let old = player.shortFrameItem, let output = player.shortFrameOutput {
++            old.remove(output)
++          }
++          player.shortFrameOutput = nil
++          player.shortFrameItem = nil
++        }
++        guard enabled, let item, player.ref.timeControlStatus == .playing,
++              !player.ref.isExternalPlaybackActive, item.presentationSize.width > 0 else { return nil }
++        if player.shortFrameOutput == nil {
++          let output = AVPlayerItemVideoOutput(pixelBufferAttributes: nil)
++          item.add(output)
++          player.shortFrameOutput = output
++          player.shortFrameItem = item
++          return nil
++        }
++        guard let output = player.shortFrameOutput else { return nil }
++        let time = item.currentTime()
++        guard output.hasNewPixelBuffer(forItemTime: time) else { return false }
++        return output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) != nil
++      }
++      .runOnQueue(.main)
++
+       Function("play") { player in
+         player.ref.play()
+       }
+diff --git a/node_modules/expo-video/ios/VideoPlayer.swift b/node_modules/expo-video/ios/VideoPlayer.swift
+--- a/node_modules/expo-video/ios/VideoPlayer.swift
++++ b/node_modules/expo-video/ios/VideoPlayer.swift
+@@ -8,6 +8,8 @@
+   let videoSourceLoader = VideoSourceLoader()
+   lazy var contentKeyManager = ContentKeyManager()
+   var observer: VideoPlayerObserver?
++  weak var shortFrameItem: AVPlayerItem?
++  var shortFrameOutput: AVPlayerItemVideoOutput?
+   lazy var subtitles: VideoPlayerSubtitles = VideoPlayerSubtitles(owner: self)
+   private var dangerousPropertiesStore = DangerousPropertiesStore()
+   lazy var audioTracks: VideoPlayerAudioTracks = VideoPlayerAudioTracks(owner: self)
