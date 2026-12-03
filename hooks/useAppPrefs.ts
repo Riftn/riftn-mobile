@@ -83,6 +83,7 @@ const KEYS = {
   chatOwnBubble: 'riftn.chat.ownBubble',
   // Messages tabs as filled pills + round unread counts, web's key (lib/messages-pills).
   messagesPills: 'riftn.messages.pills',
+  postHeart: 'riftn.posts.heart',
   // Menu drawer grouping (libs/menuLayout), web's key.
   menuLayout: 'menu-layout',
 } as const;
@@ -131,6 +132,7 @@ export interface AppPrefs {
   chatOwnBubble: boolean;
   /** Messages: filled pill tabs, round unread counts, no lit bar. Off by default. */
   messagesPills: boolean;
+  postHeart: boolean;
 }
 
 /** Same defaults web falls back to when a key is absent. */
@@ -175,6 +177,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   halloweenOptOut: false,
   chatOwnBubble: false,
   messagesPills: false,
+  postHeart: false,
 };
 
 let cache: AppPrefs = { ...DEFAULT_APP_PREFS };
@@ -257,6 +260,7 @@ function init() {
         halloweenOptOut: parseBool(get('halloweenOptOut'), DEFAULT_APP_PREFS.halloweenOptOut),
         chatOwnBubble: parseBool(get('chatOwnBubble'), DEFAULT_APP_PREFS.chatOwnBubble),
         messagesPills: parseBool(get('messagesPills'), DEFAULT_APP_PREFS.messagesPills),
+        postHeart: parseBool(get('postHeart'), DEFAULT_APP_PREFS.postHeart),
         postLanding: (() => {
           const stored = get('postLanding');
           return isPostLandingStyle(stored) ? stored : DEFAULT_APP_PREFS.postLanding;
