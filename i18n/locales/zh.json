@@ -4549,6 +4549,7 @@
     "paidPpv": "已付费PPV",
     "images": "图片",
     "videos": "视频",
+    "music": "音乐",
     "textPosts": "文字帖子",
     "failedToLoad": "加载收藏失败",
     "errorMessage": "加载收藏时出错。请重试。",

@@ -4549,6 +4549,7 @@
     "paidPpv": "有料PPV",
     "images": "画像",
     "videos": "動画",
+    "music": "音楽",
     "textPosts": "テキスト投稿",
     "failedToLoad": "ブックマークの読み込みに失敗",
     "errorMessage": "ブックマークの読み込みエラー。再試行してください。",

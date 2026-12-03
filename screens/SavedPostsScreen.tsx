@@ -80,18 +80,21 @@ const SWIPE_DISTANCE = 50;
 const SWIPE_RATIO = 1.5;
 
 // Web's bookmark filters (BookmarksPage): search plus Recent / Images /
-// Videos / Text, applied to what has loaded, as web does.
-type SavedKind = "all" | "recent" | "images" | "videos" | "text";
+// Videos / Music / Text, applied to what has loaded, as web does.
+type SavedKind = "all" | "recent" | "images" | "videos" | "music" | "text";
 const SAVED_KINDS: { id: SavedKind; label: string }[] = [
   { id: "all", label: "bookmarks.all" },
   { id: "recent", label: "bookmarks.recent" },
   { id: "images", label: "bookmarks.images" },
   { id: "videos", label: "bookmarks.videos" },
+  { id: "music", label: "bookmarks.music" },
   { id: "text", label: "bookmarks.textPosts" },
 ];
 
-function savedKindOf(item: GetNFTsResult): "images" | "videos" | "text" {
+function savedKindOf(item: GetNFTsResult): "images" | "videos" | "music" | "text" {
   const postType = String(item.postType || "");
+  // Songs and other audio posts were sorted under Videos (Requests 12b1c9e0).
+  if (/audio/.test(postType)) return "music";
   if (postType === "feed-images" || postType === "image") return "images";
   if (postType === "feed-simple" || postType === "text" || postType === "article") return "text";
   if (!postType && !item.videoUrl && !item.imageUrl && !item.thumbnailUrl) return "text";
