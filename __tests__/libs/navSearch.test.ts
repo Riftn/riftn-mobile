@@ -72,3 +72,9 @@ describe('app menu search', () => {
     }
   });
 });
+
+describe('app menu search: Turkish and other-language Live TV', () => {
+  it.each(['canlı tv', 'canli tv', 'Canlı TV', 'televizyon', 'tv en vivo'])('"%s" finds Live TV in an English menu', (query) => {
+    expect(search(query)).toContain('nav.tv');
+  });
+});
