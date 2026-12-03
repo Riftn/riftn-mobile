@@ -1,3 +1,4 @@
+import { setFeedScrolling, __resetScrollActivityForTests } from '../../libs/scrollActivity';
 import { queueAutoTranslate, __resetAutoTranslateQueue } from '../../libs/auto-translate-queue';
 
 // The react-native mock in __mocks__/setup.ts has no InteractionManager, so the
@@ -18,7 +19,26 @@ describe('libs/auto-translate-queue', () => {
     jest.useFakeTimers();
     __resetAutoTranslateQueue();
   });
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => {
+    __resetScrollActivityForTests();
+    jest.useRealTimers();
+  });
+
+  it('waits through momentum and discards recycled cards before resuming', () => {
+    const kept = jest.fn().mockResolvedValue(undefined);
+    const recycled = jest.fn().mockResolvedValue(undefined);
+    const cancel = queueAutoTranslate(recycled);
+    setFeedScrolling(true);
+    jest.advanceTimersByTime(IDLE_MS);
+    queueAutoTranslate(kept);
+    cancel();
+    jest.advanceTimersByTime(IDLE_MS);
+    expect(kept).not.toHaveBeenCalled();
+    setFeedScrolling(false);
+    jest.advanceTimersByTime(IDLE_MS);
+    expect(kept).toHaveBeenCalledTimes(1);
+    expect(recycled).not.toHaveBeenCalled();
+  });
 
   it('does not run a job during the render pass that queued it', () => {
     const run = jest.fn().mockResolvedValue(undefined);

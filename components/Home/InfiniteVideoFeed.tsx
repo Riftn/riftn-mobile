@@ -605,61 +605,48 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     const hasHeight = (v: ViewToken<FeedRow>) =>
       v.index == null || (listRef.current?.getLayout(v.index)?.height ?? 1) > 0;
 
-    // Track visible posts for audio preloading/pausing (works for all users).
-    // The header and suggested-accounts rows are not posts.
-    const posts = viewableItems.filter(v => v.isViewable && !!v.item?.__listKey && !v.item.__synthetic && hasHeight(v));
-    visibleCountIdsRef.current = [...new Set(posts.map(v => Number(feedRowId(v.item))))]
-      .filter(id => Number.isSafeInteger(id) && id > 0).slice(0, 20);
-    const next = new Set(posts.map(v => v.item.__listKey));
-    for (const token of viewableItems) {
-      if (token.isViewable && token.item?.__synthetic === "gridrow" && hasHeight(token)) next.add(token.item.__listKey);
-    }
-    visibleKeysRef.current = next;
-
-    // Only the topmost visible row that can hold a player should autoplay.
-    // Without the type filter a text or image post above the video took the
-    // slot, and then no video autoplayed at all.
-    //
-    // Live posts count. postType is "live", not "video", so isVideoItem alone
-    // excluded them and a live card was never handed autoplay here — it sat on
-    // its poster while the stream ran.
-    //
-    // A LIVE row outranks a video row for the slot, wherever it sits. The slot
-    // is exclusive — one player at a time is what keeps a feed of them out of
-    // an OutOfMemoryError — and handing it to whichever row happened to be
-    // higher meant any ordinary video above a live card left the broadcast
-    // sitting on its poster. Opening the post played it immediately, which is
-    // how this reads as "live only works if you tap in". A recorded video can
-    // wait for a scroll; a broadcast that is running right now cannot, and
-    // there are only ever a handful of them.
-    const playable = viewableItems.filter(
-      v =>
-        v.isViewable &&
-        !!v.item?.__listKey &&
-        !v.item.__synthetic &&
-        hasHeight(v) &&
-        (isVideoItem(v.item) || isLiveItem(v.item)),
-    );
-    const byPosition = (a: ViewToken<FeedRow>, b: ViewToken<FeedRow>) => (a.index ?? 0) - (b.index ?? 0);
-    const topVideo =
-      playable.filter(v => isLiveItem(v.item)).sort(byPosition)[0] ??
-      playable.sort(byPosition)[0];
-    visibilityStore.update(next, topVideo ? topVideo.item.__listKey : null);
-
-    // No auth gate: signed-out viewers count too, and the view service routes
-    // their views to the anonymous view backend.
-    //
-    // Only feed posts, not videos (videos have their own view tracking via
-    // playback). A post at 50%+ reports 0.6 visibility on the tick it arrives
-    // and 0 on the tick it leaves, diffed against the previous tick's set.
+    // FlashList can report rows out of order. Pick the first live and video
+    // by position while each row's layout is in hand.
+    const next = new Set<string>();
     const nextTokens = new Map<string, TokenId>();
-    for (const v of posts) {
-      if (isVideoItem(v.item)) continue;
-      const id = v.item.tokenId || (v.item as any).id;
-      if (id) nextTokens.set(v.item.__listKey, id);
+    const countIds = new Set<number>();
+    let firstLive: ViewToken<FeedRow> | undefined;
+    let firstVideo: ViewToken<FeedRow> | undefined;
+    for (const token of viewableItems) {
+      const item = token.item;
+      if (!token.isViewable || !item?.__listKey) continue;
+      if (item.__synthetic && item.__synthetic !== "gridrow") continue;
+      if (!hasHeight(token)) continue;
+      next.add(item.__listKey);
+      if (item.__synthetic) continue;
+
+      const countId = Number(feedRowId(item));
+      if (countIds.size < 20 && Number.isSafeInteger(countId) && countId > 0) countIds.add(countId);
+      const video = isVideoItem(item);
+      const position = token.index ?? 0;
+      if (isLiveItem(item)) {
+        if (!firstLive || position < (firstLive.index ?? 0)) firstLive = token;
+      } else if (video && (!firstVideo || position < (firstVideo.index ?? 0))) {
+        firstVideo = token;
+      }
+
+      // Videos report playback separately. Other posts count on entry.
+      const id = item.tokenId || (item as any).id;
+      if (!video && id) nextTokens.set(item.__listKey, id);
     }
+    visibleCountIdsRef.current = Array.from(countIds);
+    visibleKeysRef.current = next;
+    const autoplay = firstLive ?? firstVideo;
+    visibilityStore.update(next, autoplay?.item.__listKey ?? null);
+
     const prevTokens = visibleTokensRef.current;
-    prevTokens.forEach((id, k) => { if (!nextTokens.has(k)) getViewTracker(id).onVisibilityChange(0); });
+    prevTokens.forEach((id, key) => {
+      if (nextTokens.has(key)) return;
+      const tracker = getViewTracker(id);
+      tracker.onVisibilityChange(0);
+      tracker.cleanup();
+      viewTrackersRef.current.delete(String(id));
+    });
     nextTokens.forEach((id, k) => { if (!prevTokens.has(k)) getViewTracker(id).onVisibilityChange(0.6); });
     visibleTokensRef.current = nextTokens;
   }).current;
@@ -1339,15 +1326,25 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // scrolled past is not new because a poll of the head happens to rank it
   // above the top row.
   const knownIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const page of data?.pages ?? []) {
-      for (const row of page.result || []) {
-        const id = feedRowId(row);
-        if (id) ids.add(id);
-      }
-    }
-    return ids;
-  }, [data]);
+    // Most polls contain nothing newer. Only build the index if a candidate
+    // actually passes the timestamp check, once per snapshot of the pages.
+    const pages = data?.pages;
+    let ids: Set<string> | undefined;
+    return {
+      has(candidate: string) {
+        if (!ids) {
+          ids = new Set<string>();
+          for (const page of pages ?? []) {
+            for (const row of page.result ?? []) {
+              const id = feedRowId(row);
+              if (id) ids.add(id);
+            }
+          }
+        }
+        return ids.has(candidate);
+      },
+    };
+  }, [data?.pages]);
 
   // The list's own filters, asked of a row the poll found. Counting a row the
   // list would throw away promises a post that refreshing can never produce.

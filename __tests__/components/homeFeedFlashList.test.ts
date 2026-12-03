@@ -179,7 +179,8 @@ describe('home feed on FlashList: visibility', () => {
   const isLiveItem = (item: any) => item.postType === 'live';
 
   function handler(zeroHeight: number[] = []) {
-    const trackers = new Map<string, { onVisibilityChange: jest.Mock }>();
+    const trackers = new Map<string, { onVisibilityChange: jest.Mock; cleanup: jest.Mock }>();
+    const activeTrackers = new Map<string, unknown>();
     const ctx = {
       useRef: (current: unknown) => ({ current }),
       // A card that renders nothing leaves its row 0px tall.
@@ -191,12 +192,14 @@ describe('home feed on FlashList: visibility', () => {
       visibleCountIdsRef: { current: [] as number[] },
       feedRowId: (row: any) => row?.tokenId ?? row?.id ?? row?.stream?.tokenId,
       visibleTokensRef: { current: new Map() },
+      viewTrackersRef: { current: activeTrackers },
       visibilityStore: { update: jest.fn() },
       isVideoItem,
       isLiveItem,
       getViewTracker: (id: unknown) => {
         const key = String(id);
-        if (!trackers.has(key)) trackers.set(key, { onVisibilityChange: jest.fn() });
+        if (!activeTrackers.has(key)) trackers.set(key, { onVisibilityChange: jest.fn(), cleanup: jest.fn() });
+        activeTrackers.set(key, trackers.get(key));
         return trackers.get(key)!;
       },
     };
@@ -235,6 +238,28 @@ describe('home feed on FlashList: visibility', () => {
     const { ctx, tick } = handler();
     tick([1, video(1)], [2, image(2)], [3, live(3)]);
     expect(ctx.visibilityStore.update).toHaveBeenLastCalledWith(new Set(['v1', 'i2', 'l3']), 'l3');
+  });
+
+  it('measures each post once and chooses the top live even in an unordered tick', () => {
+    const { ctx, tick } = handler();
+    const layout = jest.spyOn(ctx.listRef.current, 'getLayout');
+    tick([9, live(9)], [4, video(4)], [7, live(7)], [2, video(2)]);
+    expect(layout).toHaveBeenCalledTimes(4);
+    expect(ctx.visibilityStore.update.mock.calls[0][1]).toBe('l7');
+    tick([4, video(4)], [2, video(2)]);
+    expect(ctx.visibilityStore.update.mock.calls[1][1]).toBe('v2');
+  });
+
+  it('releases trackers as posts leave and counts a return visit', () => {
+    const { ctx, trackers, tick } = handler();
+    tick([1, image(1)]);
+    const original = trackers.get('1')!;
+    for (let i = 2; i <= 100; i++) tick([i, image(i)]);
+    expect(original.cleanup).toHaveBeenCalledTimes(1);
+    expect(ctx.viewTrackersRef.current.size).toBe(1);
+    tick([1, image(1)]);
+    expect(trackers.get('1')).not.toBe(original);
+    expect(trackers.get('1')!.onVisibilityChange).toHaveBeenCalledWith(0.6);
   });
 
   it('rebuilds from the full visible set, since FlashList diffs by index', () => {

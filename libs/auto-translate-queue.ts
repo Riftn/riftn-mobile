@@ -20,6 +20,7 @@
  */
 
 import { InteractionManager } from 'react-native';
+import { isFeedScrolling, subscribeFeedSettled } from './scrollActivity';
 
 /** Matches web's AUTO_TRANSLATE_CONCURRENCY. */
 const AUTO_TRANSLATE_CONCURRENCY = 3;
@@ -29,6 +30,7 @@ type QueuedJob = { run: () => Promise<unknown>; cancelled: boolean };
 const queue: QueuedJob[] = [];
 let inFlight = 0;
 let drainScheduled = false;
+let stopWaiting: (() => void) | undefined;
 
 function whenIdle(cb: () => void): void {
   // Guarded rather than called directly: InteractionManager is absent under
@@ -58,6 +60,17 @@ function drain(): void {
 
   drainScheduled = true;
   whenIdle(() => {
+    // Native momentum can outlast the touch and the idle fallback timer.
+    // Recheck after scheduling so a swipe begun during the wait also wins.
+    if (isFeedScrolling()) {
+      stopWaiting = subscribeFeedSettled(() => {
+        stopWaiting?.();
+        stopWaiting = undefined;
+        drainScheduled = false;
+        drain();
+      });
+      return;
+    }
     drainScheduled = false;
     while (inFlight < AUTO_TRANSLATE_CONCURRENCY) {
       const job = queue.shift();
@@ -94,6 +107,8 @@ export function queueAutoTranslate(run: () => Promise<unknown>): () => void {
 
 /** Test seam: drop anything still waiting. */
 export function __resetAutoTranslateQueue(): void {
+  stopWaiting?.();
+  stopWaiting = undefined;
   queue.length = 0;
   inFlight = 0;
   drainScheduled = false;
