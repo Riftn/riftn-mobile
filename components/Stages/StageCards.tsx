@@ -280,6 +280,24 @@ export const LiveStageCard: React.FC<{
     </View>
   );
 
+  const liveBadge = (
+    <View style={[styles.liveChip, isRadio && styles.radioChip, colourful && styles.roomBadge, colourful && isRadio && styles.roomRadioBadge]}>
+      <View style={[styles.liveDot, isRadio && styles.radioDot, colourful && styles.roomDot]} />
+      <Text style={[styles.liveChipText, isRadio && styles.radioText, colourful && styles.roomBadgeText]}>
+        {isRadio ? stageRoomLabel(t, 'liveRadio') : t("stages.live")}
+      </Text>
+    </View>
+  );
+  const roomMeta = (!separateAudience || space.entry_locked || !!space.topic) && (
+    <View style={colourful ? styles.roomMeta : [styles.liveMeta, isMinimal && m.body]}>
+      {!colourful && liveBadge}
+      {space.entry_locked && <Text style={[styles.stageFlag, styles.stageLocked]}>{stageRoomLabel(t, 'entryLocked')}</Text>}
+      {!!space.topic && <Text style={styles.stageFlag}>{stageTopicLabel(t, space.topic)}</Text>}
+      {!separateAudience && audienceCount}
+      {!separateAudience && faces}
+    </View>
+  );
+
   const artwork = (
     <View style={colourful ? styles.roomArtwork : styles.liveArtwork}>
       <StageCoverArt uri={space.cover_image_url} stage={space} />
@@ -310,14 +328,16 @@ export const LiveStageCard: React.FC<{
   return (
     <ColourfulRoomFrame id={space.id} live>
     <PageSection flush style={isMine ? (isMinimal ? m.cardMine : styles.cardMine) : undefined}>
-      <View style={[styles.liveRow, isMinimal && m.body]}>
+      <View style={[styles.liveRow, isMinimal && m.body, colourful && styles.roomHeader]}>
         {!colourful && artwork}
         <View style={styles.liveInfo}>
+          {colourful && liveBadge}
           <Text style={styles.title} numberOfLines={2}>{space.title}</Text>
+          {colourful && roomMeta}
           <View style={styles.liveHost}>
             <Avatar {...storedAvatarSources(space.host_avatar, space.host_wallet_address, 20)}
               size={20} name={space.host_username || space.host_wallet_address} />
-            <Text style={styles.hostedBy} numberOfLines={1}>
+            <Text style={[styles.hostedBy, colourful && styles.roomHost]} numberOfLines={1}>
               @{hostHandle(space, t("common.anonymous"))}
             </Text>
           </View>
@@ -325,18 +345,7 @@ export const LiveStageCard: React.FC<{
         </View>
         {colourful ? artwork : actions}
       </View>
-      <View style={[styles.liveMeta, isMinimal && m.body]}>
-        <View style={[styles.liveChip, isRadio && styles.radioChip]}>
-          <View style={[styles.liveDot, isRadio && styles.radioDot]} />
-          <Text style={[styles.liveChipText, isRadio && styles.radioText]}>
-            {isRadio ? stageRoomLabel(t, 'liveRadio') : t("stages.live")}
-          </Text>
-        </View>
-        {space.entry_locked && <Text style={[styles.stageFlag, styles.stageLocked]}>{stageRoomLabel(t, 'entryLocked')}</Text>}
-        {!!space.topic && <Text style={styles.stageFlag}>{stageTopicLabel(t, space.topic)}</Text>}
-        {!separateAudience && audienceCount}
-        {!separateAudience && faces}
-      </View>
+      {!colourful && roomMeta}
       {separateAudience && (
         <View style={styles.roomAudience}>
           {faces}
@@ -678,6 +687,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 10,
   },
+  roomHeader: { paddingBottom: 10 },
+  roomBadge: { alignSelf: "flex-start", borderRadius: 99, backgroundColor: "#C71942", paddingVertical: 2 },
+  roomRadioBadge: { backgroundColor: "#036797" },
+  roomBadgeText: { color: "#FFFFFF", lineHeight: 16 },
+  roomDot: { backgroundColor: "#FFFFFF", width: 6, height: 6 },
+  roomMeta: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
+  roomHost: { color: "#D4D4D8", fontSize: 12, flexShrink: 1 },
   roomAudience: {
     flexDirection: "row",
     alignItems: "center",
