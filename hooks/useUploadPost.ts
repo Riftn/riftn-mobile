@@ -110,6 +110,7 @@ export type UploadPayload = {
    * after the mint returns a tokenId — there is nothing to attach to before.
    */
   shopListingIds?: string[];
+  playlistId?: string;
   /** Alt text in upload order: the video, or each photo by position. */
   mediaDescriptions?: string[];
   layout?: "comic";
@@ -360,6 +361,7 @@ export function useUploadPost() {
         forKids: p.forKids,
         shopLinks: p.shopLinks,
         shopListingIds: p.shopListingIds,
+        playlistId: audio && !p.visibility ? p.playlistId : undefined,
         crossPostAccountIds: p.crossPostAccountIds,
         mediaDescriptions: p.mediaDescriptions,
         layout: p.layout,

@@ -1,6 +1,8 @@
-import Animated from "react-native-reanimated";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import * as DocumentPicker from "expo-document-picker";
+import { getPostQuota } from "../../services/post-quota.service";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, ActivityIndicator, Pressable, Text, StyleSheet, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { View, TextInput, ActivityIndicator, Pressable, Text, StyleSheet, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
@@ -9,7 +11,7 @@ import FeedCard from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
 import ProfileEmptyState from "./ProfileEmptyState";
-import { removeItemFromFolder } from "../../services/bookmark.service";
+import { createFolder, removeItemFromFolder } from "../../services/bookmark.service";
 import { toastError } from "../../libs/toast";
 import { getImageUrl } from "../../libs/misc";
 import PlaylistPlayRow from "./PlaylistPlayRow";
@@ -28,8 +30,7 @@ import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScrol
  * Same shape as PinnedRoute (address in, list header threaded through) so the
  * two profile surfaces mount it the same way. Two levels: a grid of playlist
  * cards, then one playlist's posts as ordinary feed cards with a back row.
- * The profile only lists this tab while the count is above zero, so the
- * empty state is only ever the owner's — the nudge that fills it.
+ * Owners can also create a playlist before they have uploaded anything.
  */
 
 interface PlaylistsRouteProps {
@@ -49,55 +50,84 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
-  const [playlists, setPlaylists] = useState<PublicPlaylist[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const [open, setOpen] = useState<PublicPlaylist | null>(null);
-  const [items, setItems] = useState<UnifiedFeedItem[]>([]);
-  const [itemsLoading, setItemsLoading] = useState(false);
-  const [itemsError, setItemsError] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const cursorRef = useRef<string | null>(null);
-  const endRef = useRef(false);
-
-  const load = useCallback(() => {
-    if (!address) { setLoading(false); return; }
-    setLoading(true);
-    setError(null);
-    getPublicPlaylists(address)
-      .then((list) => setPlaylists(list))
-      .catch((e: any) => setError(e?.message || t("savedPosts.fetchFoldersFailed")))
-      .finally(() => setLoading(false));
-  }, [address, t]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const fetchItems = useCallback(async (playlist: PublicPlaylist, cursor: string | null) => {
-    if (!address) return;
-    const page = await getPublicPlaylistItems(address, playlist.id, { limit: PAGE_SIZE, cursor });
-    const mapped: UnifiedFeedItem[] = page.result.map((item: any) => ({
+  const client = useQueryClient();
+  const key = ["profile-playlists", address?.toLowerCase()];
+  const { data: playlists = [], isLoading: loading, error, refetch: load } = useQuery({
+    queryKey: key,
+    queryFn: () => getPublicPlaylists(address!),
+    enabled: !!address,
+  });
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = playlists.find(playlist => playlist.id === openId);
+  const openPlaylist = useCallback((playlist: PublicPlaylist) => setOpenId(playlist.id), []);
+  const page = useInfiniteQuery({
+    queryKey: [...key, "items", openId],
+    queryFn: ({ pageParam }) => getPublicPlaylistItems(address!, openId!, { limit: PAGE_SIZE, cursor: pageParam }),
+    enabled: !!open && !!address,
+    initialPageParam: null as string | null,
+    getNextPageParam: last => last.hasMore ? last.nextCursor : undefined,
+  });
+  const items: UnifiedFeedItem[] = React.useMemo(
+    () => page.data?.pages.flatMap(part => part.result.map(item => ({
       ...item,
       tokenId: item.tokenId ?? item.post?.tokenId,
-    }));
-    setItems((prev) => (cursor ? [...prev, ...mapped] : mapped));
-    cursorRef.current = page.nextCursor;
-    if (!page.hasMore || !page.nextCursor) endRef.current = true;
-  }, [address]);
+    }))) ?? [],
+    [page.data],
+  );
+  const { isLoading: itemsLoading, isError: itemsError, isFetchingNextPage: loadingMore } = page;
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const busy = useRef(false);
 
-  const openPlaylist = useCallback((playlist: PublicPlaylist) => {
-    setOpen(playlist);
-    setItems([]);
-    setItemsError(null);
-    setItemsLoading(true);
-    cursorRef.current = null;
-    endRef.current = false;
-    fetchItems(playlist, null)
-      .catch((e: any) => setItemsError(e?.message || t("bookmarks.playlist.unavailable")))
-      .finally(() => setItemsLoading(false));
-  }, [fetchItems, t]);
+  const createPlaylist = async () => {
+    if (!isOwnProfile || !address || !name.trim() || busy.current) return;
+    busy.current = true;
+    setCreating(true);
+    try {
+      const { result } = await createFolder(name.trim(), undefined, true);
+      if (!result?._id) throw new Error();
+      const created: PublicPlaylist = {
+        id: String(result._id), name: result.name, description: result.description ?? "",
+        itemCount: 0, updatedAt: result.updatedAt, coverTokenId: null, coverImageUrl: null,
+      };
+      await client.cancelQueries({ queryKey: key, exact: true });
+      client.setQueryData<PublicPlaylist[]>(key, old => [created, ...(old ?? []).filter(item => item.id !== created.id)]);
+      setEditing(false);
+      setName("");
+      openPlaylist(created);
+    } catch {
+      toastError(t("savedPosts.createFolderFailed"));
+    } finally {
+      busy.current = false;
+      setCreating(false);
+    }
+  };
+
+  const addSongs = async () => {
+    if (!isOwnProfile || !open || !address || busy.current) return;
+    busy.current = true;
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({ type: "audio/*", multiple: true, copyToCacheDirectory: true });
+      if (picked.canceled || !picked.assets.length) return;
+      const quota = await getPostQuota().catch(() => null);
+      const limit = quota?.mediaBytesPerDay ?? 1024 ** 3;
+      if (picked.assets.some(file => (file.size ?? 0) > limit)) {
+        toastError(t("upload.audioTooLarge", { tier: quota?.tier || "base", limit: `${Number((limit / 1024 ** 3).toFixed(1))} GB` }));
+        return;
+      }
+      // Newest saves show first, so start at the end of the selection.
+      const [audio, ...remaining] = picked.assets.map(file => ({
+        uri: file.uri, name: file.name, mimeType: file.mimeType || "audio/mpeg",
+      })).reverse();
+      onBeforeNavigate?.();
+      navigation.navigate(ScreenNames.Upload, { audio, playlistUpload: { id: open.id, owner: address, remaining } });
+    } catch {
+      toastError(t("common.failedToLoad", { defaultValue: "Could not load audio." }));
+    } finally {
+      busy.current = false;
+    }
+  };
 
   const [pendingId, setPendingId] = useState(initialPlaylistId);
   useEffect(() => {
@@ -109,31 +139,20 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   }, [pendingId, loading, error, address, playlists, openPlaylist, t]);
 
   const [removing, setRemoving] = useState<number | null>(null);
-  const removeItem = useCallback(async (tokenId: number) => {
+  const removeItem = async (tokenId: number) => {
     if (!open) return;
     setRemoving(tokenId);
     try {
       await removeItemFromFolder(open.id, tokenId);
-      setItems((prev) => prev.filter((it) => it.tokenId !== tokenId));
-      setPlaylists((prev) => prev.map((p) => (p.id === open.id ? { ...p, itemCount: Math.max(0, (p.itemCount ?? 1) - 1) } : p)));
+      await client.invalidateQueries({ queryKey: key });
     } catch {
       toastError(t("bookmarks.playlist.removeFailed"));
     } finally {
       setRemoving(null);
     }
-  }, [open, t]);
+  };
 
-  const closePlaylist = useCallback(() => {
-    setOpen(null);
-    setItems([]);
-  }, []);
-
-  const handleLoadMore = useCallback(async () => {
-    if (!open || loadingMore || endRef.current || itemsLoading) return;
-    setLoadingMore(true);
-    await fetchItems(open, cursorRef.current).catch(() => {});
-    setLoadingMore(false);
-  }, [open, loadingMore, itemsLoading, fetchItems]);
+  const closePlaylist = () => setOpenId(null);
 
   const itemKeyExtractor = useCallback(
     (item: UnifiedFeedItem, idx: number) => `${item.tokenId ?? idx}`,
@@ -199,6 +218,11 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
           </View>
           <Text style={styles.openCount}>{t("bookmarks.playlist.itemsCount", { count: open.itemCount })}</Text>
         </View>
+        {isOwnProfile && page.isSuccess && (
+          <Pressable style={styles.retryBtn} onPress={addSongs} accessibilityRole="button">
+            <Text style={styles.retryText}>{t("bookmarks.playlist.addSongs", { defaultValue: "Add songs" })}</Text>
+          </Pressable>
+        )}
         {/* Music to the corner player, videos one after another (libs/playlistPlay). */}
         <PlaylistPlayRow
           items={items}
@@ -272,7 +296,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
         extraData={visibilityExtraData}
-        onEndReached={endRef.current ? undefined : handleLoadMore}
+        onEndReached={() => { if (page.hasNextPage && !page.isFetching) void page.fetchNextPage(); }}
         onEndReachedThreshold={0.6}
         ListFooterComponent={
           loadingMore ? (
@@ -302,8 +326,8 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         {listHeader}
         <View style={[styles.center, { paddingHorizontal: 24, gap: 12 }]}>
           <Icon name="WifiOff" size={48} color="#808089" />
-          <Text style={styles.errorText}>{error}</Text>
-          <Pressable onPress={load} hitSlop={8} style={styles.retryBtn} accessibilityRole="button">
+          <Text style={styles.errorText}>{error.message || t("savedPosts.fetchFoldersFailed")}</Text>
+          <Pressable onPress={() => void load()} hitSlop={8} style={styles.retryBtn} accessibilityRole="button">
             <Text style={styles.retryText}>{t("common.retry")}</Text>
           </Pressable>
         </View>
@@ -311,30 +335,59 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
     );
   }
 
+  const gridHeader = (
+    <View>
+      {listHeader}
+      {isOwnProfile && (
+        <View style={styles.createRow}>
+          {editing ? (
+            <>
+              <TextInput
+                autoFocus
+                value={name}
+                maxLength={50}
+                editable={!creating}
+                onChangeText={setName}
+                placeholder={t("bookmarks.playlist.name", { defaultValue: "Playlist name" })}
+                placeholderTextColor="#A1A1AA"
+                style={styles.nameInput}
+                onSubmitEditing={createPlaylist}
+              />
+              <Text style={styles.openDesc}>{t("bookmarks.playlist.makePublicHint")}</Text>
+              <Pressable style={styles.retryBtn} onPress={createPlaylist} disabled={!name.trim() || creating} accessibilityRole="button">
+                {creating ? <ActivityIndicator /> : <Text style={styles.retryText}>{t("bookmarks.playlist.create", { defaultValue: "Create playlist" })}</Text>}
+              </Pressable>
+              <Pressable onPress={() => setEditing(false)} disabled={creating} accessibilityRole="button">
+                <Text style={styles.errorText}>{t("common.cancel")}</Text>
+              </Pressable>
+            </>
+          ) : (
+            <Pressable style={styles.retryBtn} onPress={() => setEditing(true)} accessibilityRole="button">
+              <Text style={styles.retryText}>{t("bookmarks.playlist.new", { defaultValue: "New playlist" })}</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+    </View>
+  );
+
   if (playlists.length === 0) {
     return (
-      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-        {listHeader}
-        <ProfileEmptyState
-          kind="playlists"
-          title={t("profile.tabPlaylists")}
-          subtitle={isOwnProfile ? t("bookmarks.playlist.emptyOwnerHint") : t("bookmarks.playlist.emptyVisitor")}
-        />
-        {isOwnProfile && (
-          <View style={{ alignItems: "center", paddingBottom: 24 }}>
-            <Pressable
-              onPress={() => {
-                onBeforeNavigate?.();
-                navigation.navigate(ScreenNames.MyLibrary, { initialTab: "folders" });
-              }}
-              hitSlop={8}
-              style={styles.retryBtn}
-              accessibilityRole="button"
-            >
-              <Text style={styles.retryText}>{t("bookmarks.playlist.openBookmarks")}</Text>
-            </Pressable>
-          </View>
+      <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {gridHeader}
+        {isOwnProfile && !editing && (
+          <Pressable
+            onPress={() => {
+              onBeforeNavigate?.();
+              navigation.navigate(ScreenNames.MyLibrary, { initialTab: "folders" });
+            }}
+            accessibilityRole="button"
+            style={styles.createRow}
+          >
+            <Text style={styles.errorText}>{t("bookmarks.playlist.openBookmarks")}</Text>
+          </Pressable>
         )}
+        {!isOwnProfile && <ProfileEmptyState kind="playlists" title={t("profile.tabPlaylists")} subtitle={t("bookmarks.playlist.emptyVisitor")} />}
       </PaneAnimatedScrollView>
     );
   }
@@ -347,7 +400,8 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
       renderItem={renderPlaylistCard}
       numColumns={2}
       columnWrapperStyle={styles.row}
-      ListHeaderComponent={listHeader}
+      ListHeaderComponent={gridHeader}
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 80 }}
       onScroll={onScroll}
       scrollEventThrottle={16}
@@ -357,6 +411,8 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
 };
 
 const styles = StyleSheet.create({
+  createRow: { padding: 12, gap: 10 },
+  nameInput: { color: "#fff", fontSize: 16, padding: 12, borderWidth: 1, borderRadius: 12, borderColor: "rgba(255,255,255,0.3)" },
   removeRow: { flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 6, paddingHorizontal: 10, paddingVertical: 6, marginTop: -4, marginBottom: 8 },
   removeText: { color: "#A1A1AA", fontSize: 12, fontWeight: "500" },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 40 },
