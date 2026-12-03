@@ -135,19 +135,22 @@ Notifications.setNotificationHandler({
   handleNotification: async (notification) => {
     // With the app open the incoming-call screen is already up; a banner and
     // a second sound on top of it would only be noise.
-    const data = (notification?.request?.content?.data ?? {}) as any;
-    const isCall = data.type === 'incoming_call';
+    const data = readNotificationData(notification) as NotificationData | null;
+    const recipient = typeof data?.recipient === 'string' ? data.recipient : undefined;
+    const isCall = data?.type === 'incoming_call';
     // A message for the chat already open on screen: the reader is in it, the
     // line lands in the thread, so no banner and no sound.
-    const conversationId = data.conversationId ?? conversationIdFromDmLink(data.deepLink);
-    const inOpenChat = data.type === 'new_message'
+    const conversationId = typeof data?.conversationId === 'string' && data.conversationId
+      ? data.conversationId : conversationIdFromDmLink(data?.deepLink);
+    const inOpenChat = data?.type === 'new_message'
       && AppState.currentState === 'active'
-      && isConversationOpen(conversationId);
+      && isConversationOpen(conversationId, recipient);
     const show = !isCall && !inOpenChat;
     // Use the system notification for push-only DMs, including in the foreground.
     const bannered = show
-      && data.type === 'new_message'
-      && data.pushOnly !== true
+      && data?.type === 'new_message'
+      && data.pushOnly !== true && data.pushOnly !== 'true'
+      && !!notification.request.identifier
       && AppState.currentState === 'active'
       && typeof conversationId === 'string'
       && showMessageBanner({
@@ -156,7 +159,7 @@ Notifications.setNotificationHandler({
         group: data.conversationType === 'group',
         title: notification.request.content.title || data.senderName || '',
         body: notification.request.content.body || '',
-        recipient: typeof data.recipient === 'string' ? data.recipient : undefined,
+        recipient,
       });
     return {
       shouldShowAlert: show && !bannered,
