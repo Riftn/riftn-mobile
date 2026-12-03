@@ -30,6 +30,9 @@ function fold(value: string): string {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
+    // Letters NFD does not split: Turkish dotless ı ("canlı" typed as "canli"),
+    // ł, ø, đ and ß. Without this "canli tv" never reaches "Canlı TV".
+    .replace(/ı/g, "i").replace(/ł/g, "l").replace(/ø/g, "o").replace(/đ/g, "d").replace(/ß/g, "ss")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
@@ -244,7 +247,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   "screens.accounts": ['account', 'accounts', 'buy account', 'sell account', 'sell my account', 'account marketplace', 'aged account', 'followers', 'buy followers', 'take over an account', 'transfer account', 'profile for sale'],
   "nav.agents": ['agents', 'ai agents', 'bots', 'automation', 'personas', 'autopilot'],
   "nav.ads": ['ads', 'ad', 'adverts', 'advertising', 'campaign', 'promote', 'boost post', 'sponsor', 'marketing', 'business'],
-  "nav.tv": ['tv', 'television', 'streams', 'streaming', 'live', 'broadcast', 'channels', 'watch live', 'iptv', 'news channels', 'sports'],
+  "nav.tv": ['tv', 'television', 'streams', 'streaming', 'live', 'broadcast', 'channels', 'watch live', 'iptv', 'news channels', 'sports', 'canli tv', 'televizyon', 'tv en vivo', 'television en vivo', 'tv en direct', 'fernsehen', 'tv ao vivo', 'televisao', 'televisie', 'diretta tv', 'телевидение', 'тв', 'تلفزيون'],
   "miniApps.store.title": ['apps', 'app store', 'mini apps', 'miniapps', 'store', 'build an app', 'make an app', 'developer', 'developers', 'sdk', 'farcaster', 'frames', 'dapps', 'dapp', 'plugins', 'integrations', 'tools'],
   "nav.arcade": ['games', 'game', 'play', 'gaming', 'play to earn', 'p2e', 'arcade', 'fun', 'mini games', 'minigames', 'bored', "king's gambit", 'chess', 'claude of duty', 'fps', 'shooter', 'jungle trail', 'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor'],
   "nav.playcoins": ['playcoins', 'play coins', 'playcoin', 'make a coin', 'my coin', 'sillycoin', 'silly coin', 'streamwich', 'game coins', 'coin wallet', 'clicker', 'idle', 'mine'],
