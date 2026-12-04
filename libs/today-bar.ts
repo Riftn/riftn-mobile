@@ -15,12 +15,14 @@ type TodayPreference = { hidden: boolean; index: number };
 function read(): TodayPreference {
   try {
     const saved = JSON.parse(storage.getString(key) ?? '{}');
+    // Older builds also saved Wave when someone only toggled visibility.
+    const background = saved?.background === 'wave' && !saved?.swiped ? null : saved?.background;
     return {
       hidden: saved?.hidden === true,
-      index: Math.max(0, todayBackgrounds.findIndex(item => item.id === saved?.background)),
+      index: todayBackgrounds.findIndex(item => item.id === background),
     };
   } catch {
-    return { hidden: false, index: 0 };
+    return { hidden: false, index: -1 };
   }
 }
 
@@ -36,7 +38,7 @@ function save(next: TodayPreference) {
   if (current.index === next.index && current.hidden === next.hidden) return;
   current = next;
   try {
-    storage.set(key, JSON.stringify({ hidden: next.hidden, background: todayBackgrounds[next.index].id }));
+    storage.set(key, JSON.stringify({ hidden: next.hidden, background: todayBackgrounds[next.index]?.id ?? null, swiped: next.index >= 0 }));
   } catch { /* Keep the choice in memory when device storage is unavailable. */ }
   listeners.forEach(listener => listener());
 }
@@ -46,7 +48,7 @@ export function useTodayBarHidden() {
 }
 
 export function useTodayBackground() {
-  return useSyncExternalStore(subscribe, () => current.index, () => 0);
+  return useSyncExternalStore(subscribe, () => current.index, () => -1);
 }
 
 export function setTodayBarHidden(hidden: boolean) {
@@ -54,10 +56,13 @@ export function setTodayBarHidden(hidden: boolean) {
 }
 
 export function selectTodayBackground(index: number) {
-  if (Number.isInteger(index) && todayBackgrounds[index]) save({ ...current, index });
+  if (Number.isInteger(index) && (index === -1 || todayBackgrounds[index])) save({ ...current, index });
 }
 
 export function stepTodayBackground(direction: 1 | -1) {
-  const count = todayBackgrounds.length;
-  selectTodayBackground((current.index + count + direction) % count);
+  // Original is the slot before the first theme, and swiping back restores it.
+  const next = current.index + direction;
+  if (next < -1) selectTodayBackground(todayBackgrounds.length - 1);
+  else if (next >= todayBackgrounds.length) selectTodayBackground(-1);
+  else selectTodayBackground(next);
 }

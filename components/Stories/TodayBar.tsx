@@ -44,19 +44,21 @@ function Motion({ index, offset }: { index: number; offset: SharedValue<number> 
     return () => clearTimeout(timer);
   }, [nearTop]);
   if (!nearTop || !ready) return null;
-  const uri = "https://riftn.com/today-bar/v1/" + todayBackgrounds[index].id + ".webp";
-  return <Image accessible={false} style={StyleSheet.absoluteFill} source={{ uri }} contentFit="fill"
+  const uri = "https://riftn.com/today-bar/v2/" + todayBackgrounds[index].id + ".webp";
+  return <Image accessible={false} style={StyleSheet.absoluteFill} source={{ uri }} contentFit="cover"
     cachePolicy="disk" priority="low" transition={0} />;
 }
 
-export function TodayBarArtwork({ paused }: { paused: boolean }) {
-  const index = useTodayBackground();
+export function TodayBarArtwork({ paused, index }: { paused: boolean; index: number }) {
   const offset = useContext(TodayBarScroll);
   const { reduced } = useMusicMotion();
   const allowed = useFeedPlaybackAllowed();
   return (
     <View pointerEvents="none" style={styles.clip}>
       <Preview index={index} />
+      <Image accessible={false} style={StyleSheet.absoluteFill} contentFit="cover"
+        source={{ uri: "https://riftn.com/today-bar/v2/" + todayBackgrounds[index].id + "-still.webp" }}
+        cachePolicy="memory-disk" transition={0} recyclingKey={todayBackgrounds[index].id} />
       {offset && !paused && !reduced && allowed && <Motion key={index} index={index} offset={offset} />}
     </View>
   );
@@ -92,22 +94,28 @@ export function TodayBarPicker({ onClose }: { onClose: () => void }) {
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 8 }]}>
         <SheetGlassFill allThemes backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, { backgroundColor: SHEET_GLASS_FILL }]} />
         <View style={styles.header}>
-          <Text style={[styles.title, { color: ink }]}>{t("stories.ask.appearance", "Bar background")}</Text>
+          <Text style={[styles.title, { color: ink }]}>{index < 0 ? t("stories.ask.prompt", "What's on today?") : t("stories.ask.appearance", "Bar background")}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t("common.close", "Close")} hitSlop={10} onPress={onClose}>
             <Icon name="X" size={20} color={ink} />
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={styles.options} showsVerticalScrollIndicator={false}>
-          {todayBackgrounds.map((item, i) => (
-            <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: index === i }}
-              onPress={() => { selectTodayBackground(i); onClose(); }}
-              style={[styles.option, index === i && { borderColor: ink }]}>
-              <Preview index={i} />
-              <Text numberOfLines={1} style={styles.label}>{t("stories.ask.backgrounds." + item.id, item.label)}</Text>
-              {index === i && <Icon name="Check" size={17} color="hsla(0,0%,100%,1)" />}
+        {index >= 0 && (
+          <ScrollView contentContainerStyle={styles.options} showsVerticalScrollIndicator={false}>
+            <Pressable accessibilityRole="button" style={[styles.option, { backgroundColor: "transparent", borderColor: ink }]}
+              onPress={() => { selectTodayBackground(-1); onClose(); }}>
+              <Text style={[styles.label, { color: ink }]}>{t("stories.looks.none", "Original")}</Text>
             </Pressable>
-          ))}
-        </ScrollView>
+            {todayBackgrounds.map((item, i) => (
+              <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: index === i }}
+                onPress={() => { selectTodayBackground(i); onClose(); }}
+                style={[styles.option, index === i && { borderColor: ink }]}>
+                <Preview index={i} />
+                <Text numberOfLines={1} style={styles.label}>{t("stories.ask.backgrounds." + item.id, item.label)}</Text>
+                {index === i && <Icon name="Check" size={17} color="hsla(0,0%,100%,1)" />}
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
         <Pressable accessibilityRole="button" style={styles.hide} onPress={() => { onClose(); setTodayBarHidden(true); }}>
           <Icon name="EyeOff" size={18} color={ink} />
           <Text style={{ color: ink, fontSize: 15 }}>{t("stories.ask.hide", "Hide What’s on today?")}</Text>
