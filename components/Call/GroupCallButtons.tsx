@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import { useCall } from "../../context/CallContext";
 import { useAuth } from "../../context/AuthContext";
@@ -15,7 +16,7 @@ import { formatCount } from "../../libs/format-count";
  */
 /** `joinOnly`: just the "Join call" pill while a call is on, nothing
  *  otherwise (Public Chat starts calls from its + menu). */
-const GroupCallButtons: React.FC<{ groupId: string; groupName: string; members?: string[]; canStart?: boolean; joinOnly?: boolean }> = ({ groupId, groupName, members = [], canStart = true, joinOnly = false }) => {
+const GroupCallButtons: React.FC<{ groupId: string; groupName: string; groupTopic?: string | null; members?: string[]; canStart?: boolean; joinOnly?: boolean }> = ({ groupId, groupName, groupTopic, members = [], canStart = true, joinOnly = false }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { startGroupCall, joinGroupCall, currentCall } = useCall();
@@ -42,7 +43,8 @@ const GroupCallButtons: React.FC<{ groupId: string; groupName: string; members?:
         disabled={busy || full}
         accessibilityRole="button"
         accessibilityState={{ disabled: busy || full }}
-        accessibilityLabel={`${label} · ${formatCount(others.length)}`}
+        accessibilityLabel={`${groupName} · ${label} · ${formatCount(others.length)}`}
+        accessibilityHint={groupTopic || undefined}
         style={({ pressed }) => [styles.join, full && styles.joinFull, (pressed || busy) && styles.dim]}
       >
         {/* Just the icon and how many are in (or "Full"), so the pill never
@@ -76,9 +78,60 @@ const GroupCallButtons: React.FC<{ groupId: string; groupName: string; members?:
           <Icon name={callType === "video" ? "Video" : "Phone"} size={18} color="#FFFFFF" />
         </TouchableOpacity>
       ))}
+      {ring && (
+        <VideoRoomButton
+          key={groupId}
+          name={groupName}
+          topic={groupTopic}
+          disabled={busy || full}
+          onOpen={() => { void open("video"); }}
+        />
+      )}
     </View>
   );
 };
+
+function VideoRoomButton({ name, topic, disabled, onOpen }: {
+  name: string; topic?: string | null; disabled: boolean; onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const [visible, setVisible] = React.useState(false);
+  const label = t("calls.videoRoom", { defaultValue: "Video room" });
+  return (
+    <>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={`${label} · ${name}`}
+        disabled={disabled}
+        style={[styles.btn, disabled && styles.dim]}
+        onPress={() => setVisible(true)}
+      >
+        <Icon name="Users" size={18} color="#FFFFFF" />
+      </TouchableOpacity>
+      <GlassModal visible={visible} onClose={() => setVisible(false)} presentation="bottom" scrollable>
+        <View className="px-5 pb-6 pt-3 gap-3">
+          <Text className="text-white text-xl font-semibold">{name}</Text>
+          {!!topic?.trim() && <Text className="text-zinc-300 text-sm">{topic}</Text>}
+          <Text className="text-zinc-400 text-sm">
+            {t("calls.videoRoomHint", { defaultValue: "Open a room with your camera and microphone. Other members can join without their phones ringing." })}
+          </Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            disabled={disabled}
+            className="bg-white items-center rounded-full py-3"
+            style={disabled && styles.dim}
+            onPress={() => { setVisible(false); onOpen(); }}
+          >
+            <Text className="text-black font-semibold">{t("calls.openVideoRoom", { defaultValue: "Open video room" })}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" className="items-center py-2" onPress={() => setVisible(false)}>
+            <Text className="text-white">{t("common.cancel", { defaultValue: "Cancel" })}</Text>
+          </TouchableOpacity>
+        </View>
+      </GlassModal>
+    </>
+  );
+}
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
