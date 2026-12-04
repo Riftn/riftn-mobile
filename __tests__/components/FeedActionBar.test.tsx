@@ -24,7 +24,8 @@ jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ isLight: 
 jest.mock('../../components/Home/ReactionPicker', () => 'ReactionPicker');
 jest.mock('../../components/Home/ReactionEmoji', () => ({ ReactionEmoji: 'ReactionEmoji' }));
 jest.mock('../../components/Home/ThumbNod', () => ({ ThumbNod: 'ThumbNod' }));
-jest.mock('../../hooks/useAppPrefs', () => ({ useAppPrefs: () => ({ leftHanded: false }) }));
+const mockPrefs = { leftHanded: false, postHeart: false };
+jest.mock('../../hooks/useAppPrefs', () => ({ useAppPrefs: () => mockPrefs }));
 jest.mock('../../libs/haptics', () => ({ haptic: { tap: jest.fn(), press: jest.fn() } }));
 jest.mock('../../libs/reaction-tip', () => ({ maybeShowReactionTip: jest.fn(), markReactionTipSeen: jest.fn() }));
 jest.mock('../../hooks/useViewerTippedPost', () => ({ useViewerTippedPost: () => false }));
@@ -118,4 +119,23 @@ it('shows the first dislike with no likes, then restores the like total when rem
   expect(view.getByLabelText(/Dislike.*hold to change your reaction, 1/)).toBeTruthy();
   view.rerender(<FeedActionBar {...handlers} likeCount={0} dislikeCount={0} />);
   expect(view.getByLabelText(/Like.*hold to react, 0/)).toBeTruthy();
+});
+
+it('uses the preferred heart over the crowd reaction and undoes a previous like by its real key', () => {
+  const handlers = props();
+  mockPrefs.postHeart = true;
+  try {
+    const view = render(<FeedActionBar {...handlers} reactionCounts={{ hot: 8 }} />);
+    const heart = () => view.UNSAFE_getAllByType('Icon' as any).find(node => node.props.name === 'Heart');
+    expect(heart()?.props.fill).toBeUndefined();
+    fireEvent.press(view.getByLabelText(/Love.*hold to react, 3/));
+    expect(handlers.onReact).toHaveBeenCalledWith('love');
+    view.rerender(<FeedActionBar {...handlers} liked myReaction="like" />);
+    expect(heart()?.props.fill).toBe(heart()?.props.color);
+    fireEvent.press(view.getByLabelText(/Like.*hold to change your reaction, 3/));
+    expect(handlers.onReact).toHaveBeenLastCalledWith('like');
+    view.unmount();
+  } finally {
+    mockPrefs.postHeart = false;
+  }
 });

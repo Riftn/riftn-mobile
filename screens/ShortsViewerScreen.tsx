@@ -173,6 +173,7 @@ import {
   reactionForTap,
   reactionMeta,
   resolveLeadReaction,
+  heartTapReaction,
   resolveThumbReaction,
   resolveThumbCount,
   type PostReaction,
@@ -561,7 +562,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   }, [reportHoldActive]);
   useEffect(() => () => { if (holdReported.current) reportHoldActive(false); }, [reportHoldActive]);
   const showPurchaseOffer = usePurchaseOfferVisible();
-  const { shareIconStyle } = useAppPrefs();
+  const { shareIconStyle, postHeart } = useAppPrefs();
   const { t: _copy } = _useCopy();
   const feedPlaybackAllowed = useFeedPlaybackAllowed();
   const surfaceActive = useFeedSurfaceActive();
@@ -1608,23 +1609,22 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    * with 🔥 reacts 🔥, not a 👍 the viewer never picked — and re-sending a
    * reaction you already hold is what toggles it off.
    */
-  const togglePolarity = useCallback((positive: boolean) => {
-    handleReaction(reactionForTap(positive, myReaction, reactionCounts));
-  }, [handleReaction, myReaction, reactionCounts]);
-
-  const handleLike = useCallback(() => togglePolarity(true), [togglePolarity]);
+  const heartTap = heartTapReaction(postHeart, myReaction, liked, disliked);
+  const handleLike = useCallback(() => {
+    handleReaction(heartTap ?? reactionForTap(true, myReaction, reactionCounts));
+  }, [handleReaction, heartTap, myReaction, reactionCounts]);
 
   /**
    * The one glyph the thumb wears — and, on a tap, the reaction it casts or
    * takes back. Your own 👎 shows here: there is no thumbs-down any more.
    */
   const leadReaction = resolveLeadReaction(reactionCounts, myReaction);
-  const thumbReaction = resolveThumbReaction(reactionCounts, myReaction) ?? undefined;
+  const thumbReaction = heartTap ?? resolveThumbReaction(reactionCounts, myReaction) ?? undefined;
   const thumbCount = resolveThumbCount(likeCount, dislikeCount, thumbReaction);
   // A 👍 or 👎 stays the plain thumb icon (turned down for a 👎), filled and
   // nodding when it is your own; any other reaction shows as its emoji.
   const thumbDown = thumbReaction === "dislike";
-  const thumbGlyph = thumbDown ? undefined : thumbReaction;
+  const thumbGlyph = thumbDown || heartTap ? undefined : thumbReaction;
   const thumbMine = thumbDown ? disliked || myReaction === "dislike" : liked;
 
   const handleTip = useCallback(() => {
@@ -3019,11 +3019,11 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                   />
                   <ActionButton
                     style={styles.actionInline}
-                    icon={thumbDown ? "ThumbsDown" : "ThumbsUp"}
+                    icon={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
                     glyph={thumbGlyph}
                     glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
                     glyphPlaying={glyphLive}
-                    nod={thumbMine ? (thumbDown ? "down" : "up") : undefined}
+                    nod={thumbMine && !heartTap ? (thumbDown ? "down" : "up") : undefined}
                     active={thumbMine}
                     label={formatCompactNumber(thumbCount)}
                     onPress={() => { if (openTray === "positive") { setOpenTray(null); return; } handleLike(); }}
@@ -3032,7 +3032,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                     accessibilityLabel={
                       myReaction
                         ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
-                        : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(leadReaction ?? "like").label })
+                        : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
                     }
                   />
                 </View>

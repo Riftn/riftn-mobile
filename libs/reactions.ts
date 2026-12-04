@@ -455,3 +455,14 @@ export function resolveReactionCounts(item: any): ReactionCounts {
   seededCounts.set(item, { like, dislike, counts });
   return counts;
 }
+
+// Preserve the exact reaction for undo, including older boolean-only likes.
+export function heartTapReaction(
+  preferred: boolean,
+  held: PostReaction | null | undefined,
+  liked: boolean,
+  disliked: boolean,
+): PostReaction | null {
+  if (!preferred || disliked || (held && held !== "like" && held !== "love")) return null;
+  return held ?? (liked ? "like" : "love");
+}
