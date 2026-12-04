@@ -11,6 +11,8 @@
  *
  * Dark values only: libs/jsx/tone flips neutral colours on light themes.
  */
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -82,7 +84,6 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
   if ((!visible && isFullyClosed) || !req) return null;
@@ -130,11 +131,12 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
 
   return (
     <Modal visible={visible || !isFullyClosed} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
         <SheetBackdrop backdrop={backdrop} />
         <Pressable style={{ flex: 1 }} onPress={onClose} />
       </Animated.View>
-      <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 10 }, sheetStyle]} testID={wholeChat ? "delete-chat-sheet" : "delete-message-sheet"}>
+      <DraggableSheet onPullClose={onClose} enabled={visible} offset={y} style={[styles.sheet, { paddingBottom: insets.bottom + 10 }]} testID={wholeChat ? "delete-chat-sheet" : "delete-message-sheet"}>
         <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay]} />
         <View style={styles.handleWrap}><View style={styles.handle} /></View>
         <View style={styles.head}>
@@ -171,7 +173,8 @@ export default function DeleteMessageSheet({ request, onClose }: { request: Dele
         <TouchableOpacity onPress={onClose} activeOpacity={0.6} style={styles.cancel} testID="delete-cancel">
           <Text style={styles.cancelText}>{t("common.cancel", { defaultValue: "Cancel" })}</Text>
         </TouchableOpacity>
-      </Animated.View>
+      </DraggableSheet>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

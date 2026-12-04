@@ -28,6 +28,7 @@ const ProfileFilterDrawer: React.FC<ProfileFilterDrawerProps> = ({
       onClose={onClose}
       presentation="bottom"
       maxHeight="88%"
+      scrollable
     >
       <View className="items-center pt-3">
         <View className="h-1 w-10 rounded-full bg-white/30" />
@@ -49,7 +50,7 @@ const ProfileFilterDrawer: React.FC<ProfileFilterDrawerProps> = ({
         {...panelProps}
         visible
         embedded
-        innerScrollEnabled
+        innerScrollEnabled={false}
         inactiveTextColor="#ffffff"
       />
     </GlassModal>

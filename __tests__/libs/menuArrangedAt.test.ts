@@ -1,32 +1,25 @@
-import {
-  MENU_ARRANGED_AT_PREF_KEY,
-  __resetMenuArrangedAtForTests,
-  getDeviceMenuArrangedAt,
-  sanitiseArrangedAt,
-  stampMenuArrangement,
-} from '../../libs/menuArrangedAt';
+import { readProfileMenu, receiveProfileMenu, stageMenuEdits } from '../../libs/menuArrangedAt';
 
-describe('menuArrangedAt', () => {
-  beforeEach(() => __resetMenuArrangedAtForTests());
-
-  it('stamps a menu drag and remembers it on the phone', async () => {
-    const before = Date.now();
-    const out = stampMenuArrangement({ menuOrder: ['nav.home', 'nav.featureRequests'] });
-    expect(out[MENU_ARRANGED_AT_PREF_KEY]).toBeGreaterThanOrEqual(before);
-    expect(await getDeviceMenuArrangedAt()).toBe(out[MENU_ARRANGED_AT_PREF_KEY]);
+describe('profile menu persistence', () => {
+  it('restores distinct arrangements across A → B → A including new profiles', async () => {
+    receiveProfileMenu('A', { menuOrder: ['nav.home'], theme: 'dark' });
+    expect(await readProfileMenu('B')).toEqual({ saved: {}, pending: {} });
+    receiveProfileMenu('B', { menuOrder: ['nav.wallet'] });
+    expect((await readProfileMenu('a')).saved).toEqual({ menuOrder: ['nav.home'] });
+    expect((await readProfileMenu('b')).saved).toEqual({ menuOrder: ['nav.wallet'] });
   });
 
-  it('leaves other prefs and pre-stamped writes alone', () => {
-    const plain = { feedInterests: ['music'] };
-    expect(stampMenuArrangement(plain)).toBe(plain);
-    const adopted = { menuOrder: ['a'], [MENU_ARRANGED_AT_PREF_KEY]: 5 };
-    expect(stampMenuArrangement(adopted)).toBe(adopted);
+  it('keeps a newer drag and explicit reset across a stale fetch and an older write', async () => {
+    const first = await stageMenuEdits('C', { menuOrder: ['nav.home'] });
+    const second = await stageMenuEdits('C', { menuOrder: [], menuFavorites: ['nav.home'] });
+    expect(receiveProfileMenu('C', first, first)).toEqual({ menuOrder: [], menuFavorites: ['nav.home'] });
+    expect(receiveProfileMenu('C', {})).toEqual({ menuOrder: [], menuFavorites: ['nav.home'] });
+    receiveProfileMenu('C', second, second);
+    expect((await readProfileMenu('C')).pending).toEqual({});
   });
 
-  it('reads junk as never arranged', () => {
-    expect(sanitiseArrangedAt(undefined)).toBe(0);
-    expect(sanitiseArrangedAt('abc')).toBe(0);
-    expect(sanitiseArrangedAt(-4)).toBe(0);
-    expect(sanitiseArrangedAt('1700000000000')).toBe(1700000000000);
+  it('does not stamp unrelated preferences', async () => {
+    const patch = { feedInterests: ['music'] };
+    expect(await stageMenuEdits('D', patch)).toBe(patch);
   });
 });

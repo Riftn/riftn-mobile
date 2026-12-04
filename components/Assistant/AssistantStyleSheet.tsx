@@ -13,7 +13,6 @@ import { useSheetClosed } from '../../hooks/useSheetClosed';
 import React, { memo, useEffect, useState } from 'react';
 import {
   Modal,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -27,7 +26,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from '../ui/Icon';
 import { AI_ASSISTANT_STYLE_OPTIONS } from '../../config/ai-styles.constants';
@@ -83,19 +83,6 @@ const AssistantStyleSheetComponent: React.FC<AssistantStyleSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   };
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 60 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 
   if (isFullyClosed && !visible) return null;
@@ -114,27 +101,30 @@ const AssistantStyleSheetComponent: React.FC<AssistantStyleSheetProps> = ({
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={closeSheet} />
         </Animated.View>
 
-        <Animated.View style={[s.sheet, { height: sheetHeight, paddingBottom: insets.bottom }, sheetStyle]}>
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible}
+          headerHeight={56}
+          style={[s.sheet, { height: sheetHeight, paddingBottom: insets.bottom }]}>
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
-          <GestureDetector gesture={panGesture}>
-            <Animated.View>
-              <View style={s.handleWrap}>
-                <View style={s.handle} />
+          <Animated.View>
+            <View style={s.handleWrap}>
+              <View style={s.handle} />
+            </View>
+            <View style={s.headerRow}>
+              <View style={s.headerLeft}>
+                <Icon name="Sparkles" size={20} color="#F9FBFF" />
+                <Text style={s.title}>{t("assistant.aiPersonality")}</Text>
               </View>
-              <View style={s.headerRow}>
-                <View style={s.headerLeft}>
-                  <Icon name="Sparkles" size={20} color="#F9FBFF" />
-                  <Text style={s.title}>{t("assistant.aiPersonality")}</Text>
-                </View>
-                <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
-                  <Icon name="X" size={20} color="#6F7174" />
-                </TouchableOpacity>
-              </View>
-            </Animated.View>
-          </GestureDetector>
+              <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
+                <Icon name="X" size={20} color="#6F7174" />
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
+          <SheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
             {AI_ASSISTANT_STYLE_OPTIONS.map((style) => {
               const selected = selectedStyle === style.id;
               return (
@@ -155,8 +145,8 @@ const AssistantStyleSheetComponent: React.FC<AssistantStyleSheetProps> = ({
                 </TouchableOpacity>
               );
             })}
-          </ScrollView>
-        </Animated.View>
+          </SheetScrollView>
+        </DraggableSheet>
       </GestureHandlerRootView>
     </Modal>
   );

@@ -37,11 +37,8 @@ import Animated, {
   Easing,
   FadeInDown,
 } from "react-native-reanimated";
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from "react-native-gesture-handler";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -377,24 +374,6 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, SHEET_HEIGHT]);
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 80 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -543,40 +522,42 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
           style={styles.keyboardWrap}
           pointerEvents="box-none"
         >
-          <Animated.View
+          <DraggableSheet
+            offset={translateY}
+            onPullClose={closeSheet}
+            enabled={visible}
+            headerHeight={56}
             style={[
               styles.sheet,
               { maxHeight: SHEET_HEIGHT, paddingBottom: Math.max(insets.bottom, 8) },
-              sheetStyle,
             ]}
           >
             <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay]} />
 
-            <GestureDetector gesture={panGesture}>
-              <Animated.View>
-                <View style={styles.handleWrap}>
-                  <View style={styles.handle} />
-                </View>
+            <Animated.View>
+              <View style={styles.handleWrap}>
+                <View style={styles.handle} />
+              </View>
 
-                <View style={styles.header}>
-                  <View style={styles.headerLeft}>
-                    <Image source={AI_AVATAR} style={styles.headerAvatar} />
-                    <Text style={styles.headerTitle}>{t("nav.assistant")}</Text>
-                  </View>
-                  <View style={styles.headerActions}>
-                    <TouchableOpacity
-                      onPress={closeSheet}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                      style={styles.headerBtn}
-                    >
-                      <Icon name="X" size={14} color="#A6A9AC" />
-                    </TouchableOpacity>
-                  </View>
+              <View style={styles.header}>
+                <View style={styles.headerLeft}>
+                  <Image source={AI_AVATAR} style={styles.headerAvatar} />
+                  <Text style={styles.headerTitle}>{t("nav.assistant")}</Text>
                 </View>
-              </Animated.View>
-            </GestureDetector>
+                <View style={styles.headerActions}>
+                  <TouchableOpacity
+                    onPress={closeSheet}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    style={styles.headerBtn}
+                  >
+                    <Icon name="X" size={14} color="#A6A9AC" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </Animated.View>
 
             <FlatList
+              renderScrollComponent={(props) => <SheetScrollView {...props} />}
                 ref={flatListRef}
                 data={messages}
                 renderItem={renderMessage}
@@ -630,7 +611,7 @@ const AskAISheetComponent: React.FC<AskAISheetProps> = ({
                   />
                 </TouchableOpacity>
               </View>
-          </Animated.View>
+          </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>

@@ -5,9 +5,10 @@
  * (the server checks too).
  */
 import React, { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { KitButton } from "../page/PageKit";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
@@ -101,7 +102,7 @@ export function FanBadgeSheet({ onClose, onStake, demo }: { onClose: () => void;
   );
 
   return (
-    <GlassModal visible onClose={onClose} presentation="bottom" maxHeight="92%">
+    <GlassModal visible onClose={onClose} presentation="bottom" dragFromContent maxHeight="92%">
       <View style={[{ paddingHorizontal: 16, paddingBottom: 20, gap: 12, flexShrink: 1 }, rootStyle]}>
         <View style={{ alignItems: "center", paddingTop: 12 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: isLight ? "hsla(0, 0%, 0%, 0.15)" : "hsla(0, 0%, 100%, 0.2)" }} />
@@ -110,7 +111,7 @@ export function FanBadgeSheet({ onClose, onStake, demo }: { onClose: () => void;
           <Text className="text-white text-lg font-semibold">{t("fanBadge.title")}</Text>
           <Text className="text-white/60 text-xs">{t("fanBadge.about")}</Text>
         </View>
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 18, paddingBottom: 8 }}>
+        <SheetScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 18, paddingBottom: 8 }}>
           <View style={{ alignItems: "center", paddingVertical: 12 }}>
             <FanBadgeArt badge={draft} size={112} />
           </View>
@@ -165,7 +166,7 @@ export function FanBadgeSheet({ onClose, onStake, demo }: { onClose: () => void;
               })}
             </View>
           </View>
-        </ScrollView>
+        </SheetScrollView>
         <View style={{ gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: line }}>
           {error ? <Text style={{ textAlign: "center", fontSize: 12, color: isLight ? "hsla(0, 70%, 38%, 1)" : "hsla(0, 90%, 75%, 1)" }}>{t("fanBadge.error")}</Text> : null}
           {!state ? (

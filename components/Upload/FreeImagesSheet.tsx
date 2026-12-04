@@ -1,3 +1,5 @@
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
@@ -154,9 +156,10 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end" }}>
         <Pressable style={{ flex: 1 }} onPress={close} accessibilityLabel={t("common.close", { defaultValue: "Close" })} />
-        <View style={{ height: height * 0.78, backgroundColor: themeColors.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: themeColors.border, paddingBottom: insets.bottom }}>
+        <DraggableSheet onPullClose={close} style={{ height: height * 0.78, backgroundColor: themeColors.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 1, borderColor: themeColors.border, paddingBottom: insets.bottom }}>
           <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 }}>
             <Text style={{ flex: 1, fontSize: 17, fontWeight: "600", color: themeColors.foreground }}>{t("freeImages.title")}</Text>
             <TouchableOpacity onPress={close} hitSlop={11} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })}>
@@ -185,6 +188,7 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color={themeColors.foreground} /></View>
           ) : (
             <FlatList
+              renderScrollComponent={(props) => <SheetScrollView {...props} />}
               data={items}
               keyExtractor={assetKey}
               numColumns={3}
@@ -194,8 +198,9 @@ export default function FreeImagesSheet({ visible, onClose, initialQuery, forArt
               renderItem={renderTile}
             />
           )}
-        </View>
+        </DraggableSheet>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

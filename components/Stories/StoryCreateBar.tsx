@@ -8,7 +8,7 @@
  * Same as web's StoryCreatePill.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -18,7 +18,12 @@ import { getPostQuota } from "../../services/post-quota.service";
 import { formatCount } from "../../libs/format-count";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAuthActions, useUser } from "../../context/AuthContext";
+import { GestureDetector } from "react-native-gesture-handler";
+import { TodayBarArtwork, TodayBarPicker, useTodayGestures } from "./TodayBar";
+import { useTodayBackground, useTodayBarHidden } from "../../libs/today-bar";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useAppPrefs } from "../../hooks/useAppPrefs";
+import { useFeedViewMode } from "../../libs/feedViewMode";
 import { useStages } from "../../context/StageContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { openStoryCreator } from "../../store/stories.store";
@@ -48,8 +53,8 @@ const HIDE = 520;
 function usePalette() {
   const { isLight, skin } = useAppTheme();
   return useMemo(() => isLight
-    ? { ink: "hsla(240,8%,4%,1)", sub: "hsla(240,8%,4%,0.66)", line: "hsla(240,8%,4%,0.12)", fill: "transparent", keyBg: "hsla(240,8%,7%,1)", keyInk: "hsla(0,0%,100%,1)", grab: "hsla(240,8%,4%,0.16)" }
-    : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.62)", line: skin ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.14)", fill: skin ? "rgba(255,255,255,0.07)" : "transparent", keyBg: "hsla(0,0%,100%,1)", keyInk: "hsla(240,6%,5%,1)", grab: "rgba(255,255,255,0.2)" },
+    ? { ink: "hsla(240,8%,4%,1)", sub: "hsla(240,8%,4%,0.66)", line: "hsla(240,8%,4%,0.12)", fill: "transparent", grab: "hsla(240,8%,4%,0.16)" }
+    : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.62)", line: skin ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.14)", fill: skin ? "rgba(255,255,255,0.07)" : "transparent", grab: "rgba(255,255,255,0.2)" },
   [isLight, skin]);
 }
 
@@ -100,64 +105,101 @@ function useCreateFlows() {
       ) : null}
     </>
   );
-  return { pick, openMenu: () => setMenuOpen(true), elements };
+  return { pick, openMenu: () => setMenuOpen(true), elements, busy: menuOpen || notesOpen };
 }
 
-export default function StoryCreateBar({ onActivityOptions }: { onActivityOptions?: () => void }) {
+export default function StoryCreateBar() {
+  const hidden = useTodayBarHidden();
+  return hidden ? null : <VisibleTodayBar />;
+}
+
+function VisibleTodayBar() {
   const { t } = useTranslation();
   const user = useUser() as { displayName?: string; username?: string } | null;
-  const c = usePalette();
-  const { pick, openMenu, elements } = useCreateFlows();
+  const { pick, openMenu, elements, busy } = useCreateFlows();
+  const [picking, setPicking] = useState(false);
+  const showPicker = useCallback(() => setPicking(true), []);
+  const gestures = useTodayGestures(showPicker);
+  const index = useTodayBackground();
+  const palette = usePalette();
+  const { isMinimal, theme } = useAppTheme();
+  const { feedSeparator } = useAppPrefs();
+  const viewMode = useFeedViewMode("home");
+  const thinLine = feedSeparator === "line" && viewMode === "posts" && !isMinimal && theme !== "immersive";
+  const hasArtwork = index >= 0;
+  const ink = hasArtwork ? "hsla(0,0%,100%,1)" : palette.ink;
+  const optionsLabel = hasArtwork ? t("stories.ask.appearance", "Bar background") : t("stories.ask.hide", "Hide What’s on today?");
   const firstName = (user?.displayName || user?.username || "").trim().split(/\s+/)[0] || "";
 
   return (
-    <View style={styles.wrap}>
-      <View style={[styles.bar, { borderColor: c.line, backgroundColor: c.fill }]}>
-        <TouchableOpacity style={styles.prompt} activeOpacity={0.85} onPress={() => pick("post")} accessibilityRole="button">
-          <Text style={[styles.promptText, { color: c.sub }]} numberOfLines={1}>
-            {firstName
-              ? t("stories.ask.promptNamed", { name: firstName, defaultValue: "What's on today, {{name}}?" })
-              : t("stories.ask.prompt", { defaultValue: "What's on today?" })}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("moment")} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.moment", { defaultValue: "Moment" })}>
-          <Icon name="Camera" size={20} color={c.ink} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("live")} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.live", { defaultValue: "Live" })}>
-          <Icon name="Radio" size={20} color={c.ink} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={openMenu} onLongPress={onActivityOptions} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.create", { defaultValue: "Create" })}>
-          <View style={[styles.key, { backgroundColor: c.keyBg }]}>
-            <Icon name="Plus" size={16} color={c.keyInk} strokeWidth={2.4} />
-          </View>
-        </TouchableOpacity>
-      </View>
+    <View style={[styles.wrap, thinLine && styles.thinLineGap]}>
+      <GestureDetector gesture={gestures}>
+        <View style={[styles.bar, !hasArtwork && { backgroundColor: palette.fill, borderColor: palette.line }]} collapsable={false}>
+          {hasArtwork && <TodayBarArtwork index={index} paused={picking || busy} />}
+          <TouchableOpacity style={styles.prompt} activeOpacity={0.85} onPress={() => pick("post")} accessibilityRole="button"
+            accessibilityActions={[{ name: "longpress", label: optionsLabel }]}
+            onAccessibilityAction={e => { if (e.nativeEvent.actionName === "longpress") showPicker(); }}>
+            <Text style={[styles.promptText, !hasArtwork && { color: palette.sub }]} numberOfLines={1}>
+              {firstName
+                ? t("stories.ask.promptNamed", { name: firstName, defaultValue: "What's on today, {{name}}?" })
+                : t("stories.ask.prompt", { defaultValue: "What's on today?" })}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("moment")}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.moment", { defaultValue: "Moment" })}>
+            <Icon name="Camera" size={20} color={ink} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("live")}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.live", { defaultValue: "Live" })}>
+            <Icon name="Radio" size={20} color={ink} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={openMenu}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.create", { defaultValue: "Create" })}>
+            <Icon name="Plus" size={20} color={ink} />
+          </TouchableOpacity>
+        </View>
+      </GestureDetector>
+      {picking && <TodayBarPicker index={index} onClose={() => setPicking(false)} />}
       {elements}
     </View>
   );
 }
 
 /** First tile of the row while Moments or lives are up: a centred + that opens the same sheet. */
-export function StoryCreateTile({ height, children, onActivityOptions }: { height: number; children: React.ReactNode; onActivityOptions?: () => void }) {
+export function StoryCreateTile({ height, children, index, keyStyle, paused }: {
+  height: number;
+  children: React.ReactNode;
+  index: number;
+  keyStyle: ViewStyle;
+  paused: boolean;
+}) {
   const { t } = useTranslation();
-  const { openMenu, elements } = useCreateFlows();
+  const { openMenu, elements, busy } = useCreateFlows();
+  const [picking, setPicking] = useState(false);
   const label = t("stories.ask.create", { defaultValue: "Create" });
+  const appearance = t("stories.backdrop", "Background");
   return (
     <>
       <TouchableOpacity
         style={[styles.tile, { height }]}
         activeOpacity={0.85}
         onPress={openMenu}
-        onLongPress={onActivityOptions}
+        delayLongPress={480}
+        onLongPress={() => setPicking(true)}
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityActions={[{ name: "longpress", label: appearance }]}
+        onAccessibilityAction={e => { if (e.nativeEvent.actionName === "longpress") setPicking(true); }}
         testID="story-create-tile"
       >
+        {index >= 0 && (
+          <View pointerEvents="none" style={[keyStyle, styles.tileBackground]}>
+            <TodayBarArtwork icon index={index} paused={paused || picking || busy} />
+          </View>
+        )}
         {children}
       </TouchableOpacity>
+      {picking && <TodayBarPicker icon index={index} onClose={() => setPicking(false)} />}
       {elements}
     </>
   );
@@ -243,6 +285,8 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
 
 const styles = StyleSheet.create({
   wrap: { marginTop: 6, marginBottom: 10 },
+  // Thin-line posts already have 18pt of top padding. Leave 12pt under the pill.
+  thinLineGap: { marginBottom: -6 },
   bar: {
     height: 48,
     flexDirection: "row",
@@ -252,11 +296,14 @@ const styles = StyleSheet.create({
     paddingRight: 6,
     borderRadius: 12,
     borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.16)",
+    backgroundColor: "#101c38",
+    overflow: "hidden",
   },
   prompt: { flex: 1, minWidth: 0, height: 40, justifyContent: "center", paddingLeft: 12, paddingRight: 10 },
-  promptText: { fontSize: 15, fontWeight: "500" },
+  promptText: { color: "hsla(0,0%,100%,1)", fontSize: 15, fontWeight: "500" },
   iconBtn: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  key: { width: 30, height: 30, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  tileBackground: { position: "absolute", overflow: "hidden", backgroundColor: "#101c38", borderWidth: 0 },
   tile: { minWidth: 44, alignItems: "center", justifyContent: "center" },
   sheet: {
     position: "absolute",

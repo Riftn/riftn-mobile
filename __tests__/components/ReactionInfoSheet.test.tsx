@@ -18,7 +18,14 @@ jest.mock('react-native-reanimated', () => ({
 }));
 jest.mock('react-native-gesture-handler', () => ({
   GestureHandlerRootView: 'View', GestureDetector: 'View',
-  Gesture: { Pan: () => ({ onUpdate() { return this; }, onEnd() { return this; } }) },
+  Gesture: {
+    Native: () => ({}),
+    Pan: () => {
+      const g: Record<string, () => unknown> = {};
+      for (const name of ['enabled', 'maxPointers', 'activeOffsetY', 'failOffsetY', 'failOffsetX', 'simultaneousWithExternalGesture', 'onBegin', 'onStart', 'onUpdate', 'onEnd']) g[name] = () => g;
+      return g;
+    },
+  },
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('../../components/ui/SheetGlass', () => ({ __esModule: true, default: 'SheetGlass', SheetGlassFill: 'SheetGlassFill' }));

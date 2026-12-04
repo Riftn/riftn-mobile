@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import i18n from "../i18n";
+import { formatEventRange } from "../libs/date.util";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
@@ -40,17 +40,6 @@ const FILTERS: { key: EventsFilter; labelKey: string }[] = [
   { key: "past", labelKey: "stages.past" },
   { key: "my", labelKey: "events.mine" },
 ];
-
-// Intl handles the weekday/month names, the date order and 12- vs 24-hour
-// clocks per locale, so there is nothing here to translate by hand.
-function formatEventDate(iso: string): string {
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "";
-  const lang = i18n.language || undefined;
-  const day = d.toLocaleDateString(lang, { weekday: "short", month: "short", day: "numeric" });
-  const time = d.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
-  return `${day} · ${time}`;
-}
 
 interface EventCardProps {
   event: CommunityEvent;
@@ -77,7 +66,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, rsvp, onRsvp, onOpe
         )}
 
         <View style={styles.cardBody}>
-          <Text style={styles.dateText}>{formatEventDate(event.starts_at)}</Text>
+          <Text style={styles.dateText}>{formatEventRange(new Date(event.starts_at), event.ends_at)}</Text>
           <View style={styles.titleRow}>
             {event.is_private && <Icon name="Lock" size={13} color="#A1A1AA" />}
             <Text style={[styles.eventTitle, { flex: 1 }]} numberOfLines={2}>{event.title}</Text>

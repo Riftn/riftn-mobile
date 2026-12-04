@@ -38,7 +38,8 @@ import Animated, {
   runOnJS,
   Easing,
 } from "react-native-reanimated";
-import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -272,19 +273,6 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [translateY, backdropOpacity, onClose, SHEET_HEIGHT]);
 
-  const gesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 100 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 
   const handlePersonPress = useCallback(
@@ -312,18 +300,20 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
           <Pressable style={{ flex: 1 }} onPress={closeSheet} />
         </Animated.View>
 
-        <Animated.View
-          style={[glassStyles.sheet, { height: SHEET_HEIGHT, paddingBottom: insets.bottom }, sheetStyle]}
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible}
+          headerHeight={56}
+          style={[glassStyles.sheet, { height: SHEET_HEIGHT, paddingBottom: insets.bottom }]}
         >
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, glassStyles.overlay]} />
 
-          <GestureDetector gesture={gesture}>
-            <Animated.View className="items-center py-2.5">
-              <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
-              <Text style={{ color: "#F9FBFF", fontSize: 15, fontWeight: "600", marginTop: 8 }}>{forChat ? t("reactionInfo.title") : _copy("copy.1aa9573705bf", { defaultValue: "Comment likes" })}{totalCount > 0 && <Text style={{ color: "#8B8D90", fontWeight: "400" }}> · {formatCount(totalCount)}</Text>}
-              </Text>
-            </Animated.View>
-          </GestureDetector>
+          <Animated.View className="items-center py-2.5">
+            <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
+            <Text style={{ color: "#F9FBFF", fontSize: 15, fontWeight: "600", marginTop: 8 }}>{forChat ? t("reactionInfo.title") : _copy("copy.1aa9573705bf", { defaultValue: "Comment likes" })}{totalCount > 0 && <Text style={{ color: "#8B8D90", fontWeight: "400" }}> · {formatCount(totalCount)}</Text>}
+            </Text>
+          </Animated.View>
 
           {forChat && canView && filterKeys.length > 1 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
@@ -356,6 +346,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
             </View>
           ) : (
             <FlatList
+              renderScrollComponent={(props) => <SheetScrollView {...props} />}
               data={people}
               keyExtractor={personKey}
               renderItem={renderPerson}
@@ -381,7 +372,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
               contentContainerStyle={LIST_CONTENT}
             />
           )}
-        </Animated.View>
+        </DraggableSheet>
       </GestureHandlerRootView>
     </Modal>
   );

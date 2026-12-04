@@ -58,6 +58,7 @@ export async function ownKeyHeaders(): Promise<Record<string, string>> {
 }
 
 export interface AIChatMessage {
+  lyricsPostId?: number;
   /**
    * Stable id for turns that get patched in place later — a video render or an
    * async fal.ai tool finishing. Web keys every message; here it is optional so
@@ -192,7 +193,7 @@ export type AIStyle =
   | 'communist';
 
 /** Text-enhancement modes accepted by the shared `enhance-text` edge function. */
-export type EnhanceMode = 'spellcheck' | 'grammar' | 'style';
+export type EnhanceMode = 'spellcheck' | 'grammar' | 'style' | 'build-request';
 
 /**
  * Enhance post copy through the same `enhance-text` edge function dehubweb's
@@ -204,12 +205,14 @@ export async function enhanceText(
   text: string,
   mode: EnhanceMode = 'spellcheck',
   style?: string,
+  signal?: AbortSignal,
 ): Promise<string> {
   await requireAiConsent();
   const res = await fetch(`${EDGE_BASE}/enhance-text`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await ownKeyHeaders()) },
     body: JSON.stringify({ text: text.trim(), mode, style }),
+    signal,
   });
 
   const raw = await res.text();
@@ -226,6 +229,8 @@ export async function enhanceText(
     throw new Error(data?.error || `Failed to process text (${res.status})`);
   }
 
+  // Older deployments silently spellcheck unknown modes.
+  if (mode === 'build-request' && data?.mode !== mode) throw new Error('Expansion unavailable');
   const enhanced = data?.enhancedText;
   if (typeof enhanced !== 'string' || !enhanced.trim()) {
     throw new Error('Failed to process text');
@@ -674,6 +679,7 @@ export interface AiToolRequest {
   text?: string;
   /** Lyrics for the music tools, kept separate from the style prompt. */
   lyrics?: string;
+  tags?: string;
   /** Public URL of the source image for upscale / background removal. */
   image_url?: string;
   /** Public URL of the audio for Whisper. */

@@ -25,6 +25,8 @@ import { startsOnVideoPicture, commitsVideoMinimize, minimizeDrag, draggedPictur
 import { settlesSwipeBack, swipeBackProgress, SWIPE_BACK_SPRING } from '../libs/swipe-back';
 import { useOwnEdgeSwipe } from '../hooks/useSwipeBack';
 import { commitsDismiss, heldRate, holdSideAt, seekSideAt, HOLD_BASE_RATE, REWIND_TICK_MS, SEEK_JUMP_SECONDS } from '../libs/video-hold-gestures';
+import { isThermallyConstrained } from "../modules/media-bridge";
+import { useShortFrameWatch } from "../hooks/useShortFrameWatch";
 import { noteShortsViewerOpened, useStuckShortReport } from "../hooks/useStuckShortReport";
 import { usePlaybackRecovery } from '../hooks/usePlaybackRecovery';
 import { markHlsFailed, useHlsFallback } from '../libs/hls-fallback';
@@ -171,6 +173,7 @@ import {
   reactionForTap,
   reactionMeta,
   resolveLeadReaction,
+  heartTapReaction,
   resolveThumbReaction,
   resolveThumbCount,
   type PostReaction,
@@ -466,16 +469,11 @@ const ActionButton: React.FC<ActionButtonProps> = ({
 
 /**
  * What the pager can ask of a short while a drag is under way, without a
- * re-render: start it silently as it slides in, stop it if the drag turns
- * back, and move the sound across once the release is carrying the pager on.
+ * re-render. A drag can play a silent preview. Only a committed page owns sound.
  */
 interface ShortPeek {
   start: () => void;
   stop: (rewind: boolean) => void;
-  /** The peeking short takes the viewer's sound setting. */
-  hear: () => void;
-  /** The short being left goes quiet (true) or gets its sound back (false). */
-  silence: (quiet: boolean) => void;
   /**
    * The pager is at rest: the short on screen has the viewer's sound setting,
    * and any other short a drag started is quiet and paused.
@@ -486,7 +484,7 @@ interface ShortPeek {
 /** Same as the pager's keyExtractor, so both sides name a short the same way. */
 const peekKeyOf = (item: UnifiedFeedItem) => String(item.tokenId ?? item.id ?? "");
 
-/** Pager travel (points) before the short it is heading for starts playing. */
+/** Skip tiny movements, especially when scrolling over a playing iPhone video. */
 const PEEK_START_PT = 8;
 
 /** How long the pager must be still, finger off, before it is put back on a short. */
@@ -499,6 +497,7 @@ interface ShortItemProps {
   thumbnailOverride?: string;
   isActive: boolean;
   isNearby: boolean;
+  warmPicture: boolean;
   activeVideoRef: React.RefObject<VideoView | null>;
   itemHeight: number;
   viewportHeight: number;
@@ -552,7 +551,7 @@ interface ShortItemProps {
   onPlayToEnd?: (endedId: string) => void;
 }
 
-const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -563,7 +562,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   }, [reportHoldActive]);
   useEffect(() => () => { if (holdReported.current) reportHoldActive(false); }, [reportHoldActive]);
   const showPurchaseOffer = usePurchaseOfferVisible();
-  const { shareIconStyle } = useAppPrefs();
+  const { shareIconStyle, postHeart } = useAppPrefs();
   const { t: _copy } = _useCopy();
   const feedPlaybackAllowed = useFeedPlaybackAllowed();
   const surfaceActive = useFeedSurfaceActive();
@@ -607,7 +606,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     p.staysActiveInBackground = false;
     p.showNowPlayingNotification = false;
     p.loop = getIsLooping();
-    p.muted = isMuted;
+    p.muted = !activeItem || isMuted;
     p.bufferOptions = FEED_BUFFER_OPTIONS;
   }, true, !!miniEntry?.restoring && miniEntry.url === videoUrl);
   const ownsPlayerRef = useRef(ownsPlayer);
@@ -957,6 +956,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   pausedByUserRef.current = isPausedByUser;
   const itemNavigation = useNavigation();
   const [firstFrameRendered, setFirstFrameRendered] = useState(false);
+  const [surfaceVersion, setSurfaceVersion] = useState(0);
   useEffect(() => {
     if (!ownsVideo) setFirstFrameRendered(false);
   }, [ownsVideo]);
@@ -1069,12 +1069,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   // Keep those players empty, and let neighbours buffer only after settling.
   const { liteMode } = useDataSaver();
   const playerSource = miniEntry?.player === player || isActive || (isNearby && !liteMode) ? videoUrl || null : null;
-  // The shorts either side keep their picture mounted too, so the decoder is
-  // set up and their first frame is already on screen before the swipe lands.
-  // Mounting the view only once a short became active cost a surface, a codec
-  // and a first decode after every swipe: the pause on each new short. Lite
-  // mode and low-end phones keep the old one-view behaviour for memory.
-  const warmView = isNearby && !liteMode && !isLowEndDevice();
+  // Keep the previous clip buffered for a reversal. On iPhone only the next
+  // clip needs a second video surface, and only while the viewer is in front.
+  const warmView = warmPicture && isNearby && !liteMode && !isLowEndDevice();
   const viewMounted = !!player && ownsVideo && !noVideo && (isActive || warmView);
   const viewMountedRef = useRef(viewMounted);
   viewMountedRef.current = viewMounted;
@@ -1099,6 +1096,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       if (startAt == null) { startAt = at; return; }
       if (Math.abs(at - startAt) < 0.75) return;
       clearInterval(timer);
+      if (Platform.OS === 'ios' && ownsPlayerRef.current() && !isPictureInPicturePlayer(player)) {
+        setSurfaceVersion(version => version + 1);
+      }
       setFirstFrameRendered(true);
       require('../libs/errorReporter').reportError('ShortsViewer', ['poster lifted without first frame event'], {
         level: 'info', metadata: { postId: tokenId },
@@ -1106,16 +1106,32 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     }, 400);
     return () => clearInterval(timer);
   }, [viewMounted, isActive, firstFrameRendered, player, tokenId]);
-  const { recovery, phase: playbackPhase } = usePlaybackRecovery(player, videoUrl, {
-    component: 'ShortsViewer', postId: tokenId, lateStallHandover: true,
+  const mayRecover = () => isActiveRef.current && ownsPlayerRef.current() && itemNavigation.isFocused()
+    && !pausedByUserRef.current && !videoSession.userPaused && !scrubbingRef.current
+    && !longPressActiveRef.current && !isPictureInPicturePlayer(player)
+    && !postMediaIsTransferring(videoSession) && canStartVideo(player);
+  const { recovery, phase: playbackPhase, recoverFrozenClock } = usePlaybackRecovery(player, videoUrl, {
+    component: 'ShortsViewer', postId: tokenId, lateStallHandover: true, recoverWhileVisible: mayRecover,
     allowed: () => ownsPlayerRef.current() && (isActiveRef.current && itemNavigation.isFocused() || isPictureInPicturePlayer(player)) && canStartVideo(player),
+  });
+  useShortFrameWatch(player, isActive && viewMounted && isPlaying && !isPausedByUser && !noVideo, {
+    wanted: () => mayRecover() && recovery.wanted && !recovery.replacing,
+    onFreeze: (repeated) => {
+      if (repeated) recovery.fail('frozen-picture');
+      else setSurfaceVersion(version => version + 1);
+      require('../libs/errorReporter').reportError('ShortsViewer', [repeated ? 'frozen picture reload' : 'frozen picture reattached'], {
+        level: 'info', metadata: { postId: tokenId },
+      });
+    },
   });
   const firstFrameRef = useRef(firstFrameRendered);
   firstFrameRef.current = firstFrameRendered;
   useStuckShortReport(noVideo || !ownsVideo ? null : player, isActive, {
     postId: tokenId, source: videoUrl,
     // Not "the app asked it to play": a Short the app forgot to ask is stuck too.
-    wanted: () => !pausedByUserRef.current && itemNavigation.isFocused(),
+    wanted: () => !pausedByUserRef.current && !scrubbingRef.current && !longPressActiveRef.current && itemNavigation.isFocused(),
+    onFreeze: recoverFrozenClock,
+    onMove: () => { if (recovery.wanted && recovery.phase !== 'playing' && !recovery.replacing) recovery.progress(); },
     firstFrame: () => firstFrameRef.current,
     detail: () => ({
       asked: recovery.wanted, phase: recovery.phase, owns: ownsPlayerRef.current(), canStart: canStartVideo(player),
@@ -1141,8 +1157,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       // the phone's audio session to mixing and back as the next short
       // started (libs/backgroundVideoAudio lets it go once things are quiet).
       setPlayerProp(player, "staysActiveInBackground", false);
-      // A short the pager silenced on its way out gets the viewer's setting back.
-      setPlayerProp(player, "muted", isMutedRef.current);
+      if (!isActiveRef.current) setPlayerProp(player, "muted", true);
     } catch {}
     setIsPlaying(false);
   }, [player, recovery, videoSession]);
@@ -1168,8 +1183,20 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     if (recovery.wanted && !pausedByUserRef.current && itemNavigation.isFocused()) playIfActive();
   }, () => recovery.fail('source-rejected'), videoSession, true);
 
+  // A mini player or PiP can release the right to play after this cell has
+  // already become visible. Retry only the start that was blocked by it.
+  const startBlocked = useRef(false);
+  const canPlayHere = canStartVideo(player);
   useEffect(() => {
-    if (!player || !ownsPlayerRef.current()) return;
+    if (!ownsVideo || !isActive) { startBlocked.current = false; return; }
+    if (!canPlayHere) { startBlocked.current = true; return; }
+    if (!startBlocked.current) return;
+    startBlocked.current = false;
+    if (!pausedByUserRef.current && itemNavigation.isFocused() && !recovery.wanted) playIfActive();
+  }, [canPlayHere, isActive, ownsVideo, player, itemNavigation, recovery, playIfActive]);
+
+  useEffect(() => {
+    if (!player || !ownsVideo || !ownsPlayerRef.current()) return;
     try {
       // Reading throws on a released player; the writes below only happen
       // when the value changes (see libs/playerProps).
@@ -1181,15 +1208,11 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       return;
     }
     if (isActive) {
-      // Dragged in already playing (silently): carry on from where it is,
-      // with the viewer's sound setting.
       peekingRef.current = false;
-      setPlayerProp(player, "muted", isMutedRef.current);
-      // The same callback identity must be used for request and release. The
-      // old anonymous callbacks could never release either global focus slot.
       requestFeedVideoFocus(stopPlayback);
       requestAudioFocus(stopPlayback);
-      if (miniEntry?.restoring && miniEntry.player === player && !player.playing) {
+      setPlayerProp(player, "muted", isMutedRef.current);
+      if (pausedByUserRef.current || (miniEntry?.restoring && miniEntry.player === player && !player.playing)) {
         setIsPlaying(false);
         setIsPausedByUser(true);
       } else {
@@ -1206,7 +1229,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       }
     } else {
       if (!peekingRef.current) stopPlayback();
-      setIsPausedByUser(false);
+      if (!activeItem) setIsPausedByUser(false);
     }
     return () => {
       // Becoming the active short is no reason to stop the peek it is playing.
@@ -1215,12 +1238,12 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       releaseFeedVideoFocus(stopPlayback);
       releaseAudioFocus(stopPlayback);
     };
-  }, [isActive, player, playIfActive, stopPlayback, itemNavigation]);
+  }, [isActive, activeItem, player, playIfActive, stopPlayback, itemNavigation, ownsVideo]);
 
   // The pager's handle on this short while a drag is under way. Everything
   // here acts on the player directly: a drag frame must not re-render.
   const peekReadyRef = useRef(false);
-  peekReadyRef.current = viewMounted && warmView && !noVideo && !!videoUrl;
+  peekReadyRef.current = viewMounted && warmView && playbackAllowed && !noVideo && !!videoUrl;
   useEffect(() => {
     if (!registerPeek || noVideo) return;
     const key = peekKeyOf(item);
@@ -1228,7 +1251,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     registerPeek(key, {
       start: () => {
         if (peekingRef.current || isActiveRef.current || !peekReadyRef.current) return;
-        if (!ownsPlayerRef.current() || !canStartVideo(player)) return;
+        if (!ownsPlayerRef.current() || !canStartVideo(player) || !itemNavigation.isFocused()) return;
         quiet(() => {
           // Only a loaded player: play() before its source lands would start
           // it later, off screen.
@@ -1241,24 +1264,18 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       stop: (rewind) => {
         if (!peekingRef.current) return;
         peekingRef.current = false;
-        if (isActiveRef.current) return;
+        if (isActiveRef.current || !ownsPlayerRef.current() || isPictureInPicturePlayer(player)) return;
         quiet(() => {
           player.pause();
           // The next short starts from the top when it is reached for real;
           // one swiped back to keeps its spot.
           if (rewind) player.currentTime = 0;
-          setPlayerProp(player, "muted", isMutedRef.current);
         });
-      },
-      hear: () => {
-        if (peekingRef.current) setPlayerProp(player, "muted", isMutedRef.current);
-      },
-      silence: (on) => {
-        if (isActiveRef.current) setPlayerProp(player, "muted", on || isMutedRef.current);
       },
       settled: (onScreen) => {
         quiet(() => {
-          if (onScreen) {
+          if (!ownsPlayerRef.current() || isPictureInPicturePlayer(player) || postMediaIsTransferring(videoSession)) return;
+          if (onScreen && isActiveRef.current) {
             peekingRef.current = false;
             if (player.muted === isMutedRef.current) return;
             // Left quiet by a swipe that never handed the sound back: the
@@ -1267,17 +1284,16 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
             require('../libs/errorReporter').reportError('ShortsViewer', ['short sound restored after swipe'], {
               level: 'info', metadata: { postId: item.tokenId ?? item.id, playing: player.playing },
             });
-          } else if (peekingRef.current || (player.playing && !isActiveRef.current && !isPictureInPicturePlayer(player))) {
+          } else if (!isActiveRef.current && (peekingRef.current || player.playing)) {
             peekingRef.current = false;
-            if (!ownsPlayerRef.current()) return;
+            setPlayerProp(player, "muted", true);
             player.pause();
-            setPlayerProp(player, "muted", isMutedRef.current);
           }
         });
       },
     });
     return () => registerPeek(key, null);
-  }, [registerPeek, noVideo, item, player]);
+  }, [registerPeek, noVideo, item, player, itemNavigation, videoSession]);
   useEffect(() => () => {
     if (!peekingRef.current) return;
     peekingRef.current = false;
@@ -1304,7 +1320,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    * leave a 4 Hz native timer per short behind for the life of the session.
    */
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || !ownsVideo) return;
     // A drag on the bar that was cut short by the swipe away (the gesture is
     // switched off under the finger) never said it had ended, and the bar
     // then ignored the clock for good.
@@ -1340,7 +1356,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       clearInterval(fallback);
       try { player.timeUpdateEventInterval = 0; } catch {}
     };
-  }, [isActive, player, progress, photoSongUrl]);
+  }, [isActive, ownsVideo, player, progress, photoSongUrl]);
 
   const handleScrubStart = useCallback(() => {
     scrubbingRef.current = true;
@@ -1440,14 +1456,14 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   }, [itemNavigation, player, isActive, isPausedByUser, playIfActive, recovery]);
 
   useEffect(() => {
-    if (!player) return;
+    if (!ownsVideo || !isActive) return;
     setPlayerProp(player, "muted", isMuted);
-  }, [player, isMuted]);
+  }, [player, isMuted, ownsVideo, isActive]);
 
   useEffect(() => {
-    if (!player) return;
+    if (!player || !ownsVideo || !isActive) return;
     try { applyVideoVolume(player, volume); } catch {}
-  }, [player, volume]);
+  }, [player, volume, ownsVideo, isActive]);
 
   // Hold-on-the-right temporarily overrides the chosen rate; releasing drops
   // back to it rather than hardcoding 1x.
@@ -1458,10 +1474,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     // neighbour as it mounted set them all playing off screen (sound
     // included) until the pager noticed and paused them again. play() picks
     // the last rate back up, and this runs again when playback starts.
-    if (!isActive || !isPlaying) return;
+    if (!isActive || !isPlaying || !ownsVideo) return;
     try { if (!player.playing) return; } catch { return; }
     setPlayerProp(player, "playbackRate", holdRate ?? playbackRate);
-  }, [player, playbackRate, holdRate, isActive, isPlaying]);
+  }, [player, playbackRate, holdRate, isActive, isPlaying, ownsVideo]);
 
   // Players cannot run backwards, so a rewind pauses and steps the clock back.
   useEffect(() => {
@@ -1593,23 +1609,22 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    * with 🔥 reacts 🔥, not a 👍 the viewer never picked — and re-sending a
    * reaction you already hold is what toggles it off.
    */
-  const togglePolarity = useCallback((positive: boolean) => {
-    handleReaction(reactionForTap(positive, myReaction, reactionCounts));
-  }, [handleReaction, myReaction, reactionCounts]);
-
-  const handleLike = useCallback(() => togglePolarity(true), [togglePolarity]);
+  const heartTap = heartTapReaction(postHeart, myReaction, liked, disliked);
+  const handleLike = useCallback(() => {
+    handleReaction(heartTap ?? reactionForTap(true, myReaction, reactionCounts));
+  }, [handleReaction, heartTap, myReaction, reactionCounts]);
 
   /**
    * The one glyph the thumb wears — and, on a tap, the reaction it casts or
    * takes back. Your own 👎 shows here: there is no thumbs-down any more.
    */
   const leadReaction = resolveLeadReaction(reactionCounts, myReaction);
-  const thumbReaction = resolveThumbReaction(reactionCounts, myReaction) ?? undefined;
+  const thumbReaction = heartTap ?? resolveThumbReaction(reactionCounts, myReaction) ?? undefined;
   const thumbCount = resolveThumbCount(likeCount, dislikeCount, thumbReaction);
   // A 👍 or 👎 stays the plain thumb icon (turned down for a 👎), filled and
   // nodding when it is your own; any other reaction shows as its emoji.
   const thumbDown = thumbReaction === "dislike";
-  const thumbGlyph = thumbDown ? undefined : thumbReaction;
+  const thumbGlyph = thumbDown || heartTap ? undefined : thumbReaction;
   const thumbMine = thumbDown ? disliked || myReaction === "dislike" : liked;
 
   const handleTip = useCallback(() => {
@@ -2563,10 +2578,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
               style={[StyleSheet.absoluteFill, { opacity: firstFrameRendered ? 1 : 0 }]}
               contentFit={pictureKnown ? "fill" : "contain"}
               nativeControls={false}
-              key={directSurface ? "surface" : "texture"}
+              key={directSurface ? "surface" : `texture-${surfaceVersion}`}
               surfaceType={directSurface ? "surfaceView" : "textureView"}
               pointerEvents="none"
-              onFirstFrameRender={() => { setFirstFrameRendered(true); if (isActiveRef.current) recovery.progress(); finishInAppMiniRestore(player); }}
+              onFirstFrameRender={() => { setFirstFrameRendered(true); finishInAppMiniRestore(player); }}
             />
           </Reanimated.View>
         ) : null}
@@ -3004,11 +3019,11 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                   />
                   <ActionButton
                     style={styles.actionInline}
-                    icon={thumbDown ? "ThumbsDown" : "ThumbsUp"}
+                    icon={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
                     glyph={thumbGlyph}
                     glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
                     glyphPlaying={glyphLive}
-                    nod={thumbMine ? (thumbDown ? "down" : "up") : undefined}
+                    nod={thumbMine && !heartTap ? (thumbDown ? "down" : "up") : undefined}
                     active={thumbMine}
                     label={formatCompactNumber(thumbCount)}
                     onPress={() => { if (openTray === "positive") { setOpenTray(null); return; } handleLike(); }}
@@ -3017,7 +3032,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                     accessibilityLabel={
                       myReaction
                         ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
-                        : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(leadReaction ?? "like").label })
+                        : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
                     }
                   />
                 </View>
@@ -3134,6 +3149,7 @@ const ShortsViewerScreen = () => {
   // Redoing it as each short landed re-routed the phone's audio under a clip
   // that was already playing, which froze it for a beat on every swipe.
   const viewerPlaybackAllowed = useFeedPlaybackAllowed();
+  const prefetchNearby = viewerPlaybackAllowed && !isThermallyConstrained();
   useEffect(() => {
     if (!viewerPlaybackAllowed) return;
     configureForBackgroundPlayback().catch(() => {});
@@ -3634,13 +3650,8 @@ const ShortsViewerScreen = () => {
     setActiveIndex((i) => Math.min(i, next.length - 1));
   }, [blockedVersion, navigation]);
 
-  /**
-   * The short a drag is heading for plays (silently) while it slides in, so
-   * it is already moving when it lands instead of starting from a still once
-   * the pager settles. The sound moves across as soon as the release is
-   * carrying the pager on to it. All of it goes through each short's handle,
-   * never through state: the pager's frames must not re-render the list.
-   */
+  // The incoming clip stays silent through the drag and momentum. Committing
+  // the page transfers audio focus even if the preview never became ready.
   const peekHandles = useRef(new Map<string, ShortPeek>()).current;
   const registerPeek = useCallback((key: string, handle: ShortPeek | null) => {
     if (handle) peekHandles.set(key, handle);
@@ -3649,7 +3660,7 @@ const ShortsViewerScreen = () => {
   const activeIndexRef = useRef(activeIndex);
   activeIndexRef.current = activeIndex;
   const pagerPhase = useRef<"idle" | "drag" | "momentum">("idle");
-  const peekRef = useRef<{ index: number; key: string; heard: boolean; lastDelta: number } | null>(null);
+  const peekRef = useRef<{ index: number; key: string } | null>(null);
   const settleCheckRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const peekKeyAt = useCallback((index: number) => {
     const item = itemsRef.current[index];
@@ -3661,34 +3672,21 @@ const ShortsViewerScreen = () => {
     if (!peek) return;
     const active = activeIndexRef.current;
     peekHandles.get(peek.key)?.stop(peek.index > active);
-    if (peek.heard) {
-      const current = peekKeyAt(active);
-      if (current) peekHandles.get(current)?.silence(false);
-    }
-  }, [peekHandles, peekKeyAt]);
+  }, [peekHandles]);
   const updatePeek = useCallback((offset: number) => {
     const height = containerHeight;
     if (!(height > 0) || pagerPhase.current === "idle") return;
     const active = activeIndexRef.current;
     const delta = offset - active * height;
-    const dir = delta > PEEK_START_PT ? 1 : delta < -PEEK_START_PT ? -1 : 0;
+    const threshold = Platform.OS === "ios" ? height * 0.15 : PEEK_START_PT;
+    const dir = delta > threshold ? 1 : delta < -threshold ? -1 : 0;
     if (!dir) { stopPeek(); return; }
     const index = active + dir;
-    if (peekRef.current && peekRef.current.index !== index) stopPeek();
     const key = peekKeyAt(index);
+    if (peekRef.current && (peekRef.current.index !== index || peekRef.current.key !== key)) stopPeek();
     if (!key) return;
-    if (!peekRef.current) peekRef.current = { index, key, heard: false, lastDelta: delta };
-    const peek = peekRef.current;
-    const handle = peekHandles.get(key);
-    // Idempotent; tried again on each frame in case its source lands mid-drag.
-    if (!peek.heard) handle?.start();
-    if (pagerPhase.current === "momentum" && !peek.heard && Math.abs(delta) > Math.abs(peek.lastDelta)) {
-      peek.heard = true;
-      handle?.hear();
-      const current = peekKeyAt(active);
-      if (current) peekHandles.get(current)?.silence(true);
-    }
-    peek.lastDelta = delta;
+    if (!peekRef.current) peekRef.current = { index, key };
+    peekHandles.get(key)?.start();
   }, [containerHeight, peekHandles, peekKeyAt, stopPeek]);
   const commitPage = useCallback((index: number) => {
     pagerPhase.current = "idle";
@@ -3843,7 +3841,12 @@ const ShortsViewerScreen = () => {
       // Past the last short is the footer, which handleScrollEnd returns from.
       if (offset > (count - 1) * height + 1) return;
       const index = Math.max(0, Math.min(count - 1, Math.round(offset / height)));
-      if (Math.abs(offset - index * height) <= 1) return;
+      if (Math.abs(offset - index * height) <= 1) {
+        // An interrupted gesture can land exactly on a page without sending
+        // either end event. Retire the preview and commit that page too.
+        if (pagerPhase.current !== "idle") settlePaging(offset);
+        return;
+      }
       listRef.current?.scrollToOffset({ offset: index * height, animated: true });
       settlePaging(index * height);
     }, PAGER_RESNAP_QUIET_MS);
@@ -3914,7 +3917,8 @@ const ShortsViewerScreen = () => {
         registerPeek={registerPeek}
         thumbnailOverride={index === initialIndex ? initialThumbnail : undefined}
         isActive={index === activeIndex}
-        isNearby={Math.abs(index - activeIndex) <= 1}
+        isNearby={index === activeIndex || (prefetchNearby && Math.abs(index - activeIndex) === 1)}
+        warmPicture={Platform.OS !== "ios" || index >= activeIndex}
         activeVideoRef={activeVideoRef}
         itemHeight={containerHeight}
         viewportHeight={viewportHeight}
@@ -3942,7 +3946,7 @@ const ShortsViewerScreen = () => {
       />
       );
     },
-    [kidsMode, navigation, t, activeIndex, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(
@@ -3990,7 +3994,7 @@ const ShortsViewerScreen = () => {
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
           onMomentumScrollEnd={handleScrollEnd}
-          onScrollBeginDrag={() => { cancelFooterReturn(); pagerPhase.current = "drag"; beginPaging(); }}
+          onScrollBeginDrag={() => { cancelFooterReturn(); stopPeek(); pagerPhase.current = "drag"; beginPaging(); }}
           onMomentumScrollBegin={() => {
             if (!hasPaged.current) return;
             pagerPhase.current = "momentum";

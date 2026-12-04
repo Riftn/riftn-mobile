@@ -307,6 +307,16 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
+        <SettingsAnchor id="post-heart">
+          <SettingsToggleRow
+            icon="Heart"
+            label={t('settings.postHeart', 'Heart button on posts')}
+            description={t('settings.postHeartDesc', 'Tap to send Love on posts and Shorts. Hold to pick another reaction.')}
+            value={prefs.postHeart}
+            onValueChange={(v) => setAppPref('postHeart', v)}
+          />
+        </SettingsAnchor>
+        <Divider />
         {/* Post Share button glyph (libs/shareIconStyle). */}
         <SettingsAnchor id="share-icon">
           <SettingsLinkRow

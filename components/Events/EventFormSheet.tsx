@@ -6,13 +6,14 @@
  */
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import React, { useMemo, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
 import { DhbCoin } from "../common/DhbCoin";
@@ -216,9 +217,9 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
   );
 
   return (
-    <GlassModal visible={visible} onClose={() => !busy && onClose()} presentation="bottom" maxHeight="92%">
+    <GlassModal visible={visible} onClose={() => !busy && onClose()} presentation="bottom" dragFromContent maxHeight="92%">
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView style={rootStyle} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <SheetScrollView style={rootStyle} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Text style={styles.title}>{editing ? t("events.editEvent") : t("events.createEvent")}</Text>
 
           {!editing && (
@@ -347,7 +348,7 @@ export default function EventFormSheet({ visible, onClose, event, communityId, o
               </Text>
             </Pressable>
           </View>
-        </ScrollView>
+        </SheetScrollView>
       </KeyboardAvoidingView>
     </GlassModal>
   );

@@ -1,6 +1,7 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 /**
  * Confirm a song before paying for it.
  * ====================================
@@ -21,7 +22,6 @@ import {
   useWindowDimensions,
   KeyboardAvoidingView,
   Modal,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -104,6 +104,7 @@ interface MusicConfirmSheetProps {
   visible: boolean;
   onClose: () => void;
   userPrompt: string;
+  sourceLyrics?: string;
   onConfirm: (params: MusicParams) => void;
 }
 
@@ -111,6 +112,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
   visible,
   onClose,
   userPrompt,
+  sourceLyrics,
   onConfirm,
 }) => {
   const insets = useSafeAreaInsets();
@@ -158,7 +160,6 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, translateY, backdropOpacity, sheetHeight]);
 
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 
   /** Same `generate-lyrics` edge function web uses — free, no credit charge. */
@@ -191,6 +192,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
       statusBarTranslucent
       onRequestClose={closeSheet}
     >
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
         <SheetBackdrop backdrop={backdrop} />
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={closeSheet} />
@@ -201,12 +203,17 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
         style={s.keyboardWrap}
         pointerEvents="box-none"
       >
-        <Animated.View style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom + 12 }, sheetStyle]}>
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible}
+          headerHeight={56}
+          style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom + 12 }]}>
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
-          <SheetDismissHandle onClose={closeSheet} style={s.handleWrap}>
+          <View style={s.handleWrap}>
             <View style={s.handle} />
-          </SheetDismissHandle>
+          </View>
 
           <View style={s.headerRow}>
             <View style={s.headerLeft}>
@@ -218,7 +225,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
             </TouchableOpacity>
           </View>
 
-          <ScrollView
+          <SheetScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={s.scrollContent}
             keyboardShouldPersistTaps="handled"
@@ -263,7 +270,7 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
 
             <View style={s.lyricsHeader}>
               <Text style={[s.label, { marginTop: 0 }]}>{t('musicSheet.lyrics')}</Text>
-              <TouchableOpacity
+              {!sourceLyrics && <TouchableOpacity
                 onPress={handleGenerateLyrics}
                 disabled={isGeneratingLyrics}
                 activeOpacity={0.75}
@@ -277,18 +284,19 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
                     <Text style={s.lyricsBtnText}>{lyrics ? t('musicSheet.rewrite') : t('musicSheet.writeForMe')}</Text>
                   </>
                 )}
-              </TouchableOpacity>
+              </TouchableOpacity>}
             </View>
             <TextInput
               style={[s.input, s.textarea]}
-              value={lyrics}
+              editable={!sourceLyrics}
+              value={sourceLyrics ?? lyrics}
               onChangeText={setLyrics}
               placeholder={t('musicSheet.lyricsPlaceholder')}
               placeholderTextColor="#4B4D50"
               multiline
               textAlignVertical="top"
             />
-          </ScrollView>
+          </SheetScrollView>
 
           <View style={s.footer}>
             <TouchableOpacity style={s.cancelBtn} onPress={closeSheet} activeOpacity={0.7}>
@@ -296,14 +304,15 @@ const MusicConfirmSheetComponent: React.FC<MusicConfirmSheetProps> = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={s.confirmBtn}
-              onPress={() => onConfirm({ title, lyrics, style, voiceGender })}
+              onPress={() => onConfirm({ title, lyrics: sourceLyrics ?? lyrics, style, voiceGender })}
               activeOpacity={0.8}
             >
               <Text style={s.confirmBtnText}>{t('loginModal.continue')}</Text>
             </TouchableOpacity>
           </View>
-        </Animated.View>
+        </DraggableSheet>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

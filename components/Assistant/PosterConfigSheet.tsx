@@ -1,7 +1,8 @@
 import { translateCopy as _translateCopy } from '../../i18n/copy';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 /**
  * Riftn Poster Studio.
  * ====================
@@ -24,7 +25,6 @@ import {
   useWindowDimensions,
   KeyboardAvoidingView,
   Modal,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -393,7 +393,6 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, translateY, backdropOpacity, sheetHeight]);
 
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 
   const toggleFeature = useCallback((value: string) => {
@@ -442,6 +441,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
       statusBarTranslucent
       onRequestClose={closeSheet}
     >
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
         <SheetBackdrop backdrop={backdrop} />
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={closeSheet} />
@@ -452,12 +452,17 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
         style={s.keyboardWrap}
         pointerEvents="box-none"
       >
-        <Animated.View style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom + 12 }, sheetStyle]}>
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible}
+          headerHeight={56}
+          style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom + 12 }]}>
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
-          <SheetDismissHandle onClose={closeSheet} style={s.handleWrap}>
+          <View style={s.handleWrap}>
             <View style={s.handle} />
-          </SheetDismissHandle>
+          </View>
           <View style={s.headerRow}>
             <View style={s.headerLeft}>
               <Icon name="Palette" size={20} color="#F9FBFF" />
@@ -468,7 +473,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
             </TouchableOpacity>
           </View>
 
-          <ScrollView
+          <SheetScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={s.scrollContent}
             keyboardShouldPersistTaps="handled"
@@ -629,7 +634,7 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
               multiline
               textAlignVertical="top"
             />
-          </ScrollView>
+          </SheetScrollView>
 
           <View style={s.footer}>
             <TouchableOpacity style={s.cancelBtn} onPress={closeSheet} activeOpacity={0.7}>
@@ -639,8 +644,9 @@ const PosterConfigSheetComponent: React.FC<PosterConfigSheetProps> = ({
               <Text style={s.confirmBtnText}>{t("settings.ensContinue")}</Text>
             </TouchableOpacity>
           </View>
-        </Animated.View>
+        </DraggableSheet>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

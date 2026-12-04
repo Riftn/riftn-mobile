@@ -8,7 +8,7 @@
  * over the viewer.
  */
 import React, { memo, useCallback, useRef, useState } from "react";
-import { View, Text, Pressable, StyleSheet, LayoutChangeEvent } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import Avatar from "./Avatar";
@@ -61,12 +61,12 @@ function PhotoViewerPostOverlay({
   post,
   bottomInset,
   closeViewer,
-  onHeight,
+  pagination,
 }: {
   post: PhotoViewerPost;
   bottomInset: number;
   closeViewer: () => void;
-  onHeight?: (height: number) => void;
+  pagination?: React.ReactNode;
 }) {
   const user = useUser();
   const signedIn = !!(user?.walletAddress || user?.address);
@@ -84,23 +84,19 @@ function PhotoViewerPostOverlay({
     [closeViewer],
   );
 
-  const onLayout = useCallback(
-    (e: LayoutChangeEvent) => onHeight?.(e.nativeEvent.layout.height),
-    [onHeight],
-  );
-
   const name = post.displayName || post.username || "";
   const showFollow = signedIn && !post.isOwnPost && !!post.address;
 
   return (
-    <View style={styles.wrap} onLayout={onLayout} pointerEvents="box-none">
+    <View style={styles.wrap} pointerEvents="box-none">
       <LinearGradient
-        colors={["hsla(0,0%,0%,0)", "hsla(0,0%,0%,0.55)", "hsla(0,0%,0%,0.88)"]}
-        locations={[0, 0.35, 1]}
+        colors={["hsla(0,0%,0%,0)", "hsla(0,0%,0%,0.45)", "hsla(0,0%,0%,0.85)"]}
+        locations={[0, 0.5, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
-      <View style={[styles.body, { paddingBottom: bottomInset + 6 }]}>
+      <View pointerEvents="box-none" style={[styles.body, { paddingBottom: Math.max(8, bottomInset) }]}>
+        {pagination && <View style={styles.pagination} pointerEvents="box-none">{pagination}</View>}
         <View style={styles.authorRow}>
           <Pressable
             onPress={thenOnCard(post.onUserPress)}
@@ -172,9 +168,10 @@ const styles = StyleSheet.create({
     zIndex: 40,
   },
   body: {
-    paddingTop: 56,
+    paddingTop: 64,
     paddingHorizontal: 16,
   },
+  pagination: { marginBottom: 12 },
   authorRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -193,8 +190,8 @@ const styles = StyleSheet.create({
   },
   displayName: {
     color: INK,
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 15,
+    fontWeight: "700",
   },
   handle: {
     color: MUTED,

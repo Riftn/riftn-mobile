@@ -35,6 +35,7 @@ export interface SearchParams {
   isLocked?: boolean;
 }
 export interface StreamInfo {
+  allowLyricSongs?: boolean;
   isAddBounty?: boolean;
   addBountyAmount?: number;
   addBountyTokenSymbol?: string;

@@ -13,3 +13,20 @@ test('tracks the chat on screen', () => {
   expect(isConversationOpen('b')).toBe(false);
   expect(isConversationOpen(undefined)).toBe(false);
 });
+
+it('keeps alerts for a different saved account in the same group', () => {
+  setOpenConversation('group', '0xABC');
+  expect(isConversationOpen('group', '0xabc')).toBe(true);
+  expect(isConversationOpen('group', '0xdef')).toBe(false);
+  expect(isConversationOpen('group')).toBe(true);
+  setOpenConversation('group', '0xdef');
+  clearOpenConversation('group', '0xABC');
+  expect(isConversationOpen('group', '0xdef')).toBe(true);
+  clearOpenConversation('group', '0xdef');
+});
+
+it('keeps a targeted alert when the current account is unknown', () => {
+  setOpenConversation('group');
+  expect(isConversationOpen('group', '0xabc')).toBe(false);
+  clearOpenConversation('group');
+});

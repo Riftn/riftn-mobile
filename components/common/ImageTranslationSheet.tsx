@@ -1,4 +1,5 @@
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -6,7 +7,6 @@ import {
   Text,
   Modal,
   TouchableOpacity,
-  ScrollView,
 } from "react-native";
 import { DeHubLoader } from "../DeHubLoader";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -79,13 +79,14 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
       transparent
       animationType="slide"
     >
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <TouchableOpacity
         activeOpacity={1}
         onPress={onClose}
         style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}
       >
         <TouchableOpacity activeOpacity={1} onPress={() => {}}>
-          <View
+          <DraggableSheet onPullClose={onClose} headerHeight={52}
             style={{
               backgroundColor: "rgba(12,12,14,0.96)",
               borderTopLeftRadius: 20,
@@ -97,7 +98,7 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
             }}
           >
             {/* Header */}
-            <SheetDismissHandle onClose={onClose} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 <Ionicons name="language-outline" size={20} color="#fff" />
                 <Text style={{ color: "#fff", fontSize: 16, fontWeight: "600" }}>{t("feedCard.imageTranslation")}</Text>
@@ -105,9 +106,9 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
               <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, right: 12, bottom: 12, left: 12 }}>
                 <Ionicons name="close" size={22} color="#A6A9AC" />
               </TouchableOpacity>
-            </SheetDismissHandle>
+            </View>
 
-            <ScrollView style={{ padding: 16 }} contentContainerStyle={{ gap: 12 }}>
+            <SheetScrollView style={{ padding: 16 }} contentContainerStyle={{ gap: 12 }}>
               {/* Loading */}
               {isLoading && (
                 <View style={{ alignItems: "center", paddingVertical: 40, gap: 12 }}>
@@ -166,10 +167,11 @@ const ImageTranslationSheet: React.FC<Props> = ({ visible, onClose, isLoading, e
                   )}
                 </>
               )}
-            </ScrollView>
-          </View>
+            </SheetScrollView>
+          </DraggableSheet>
         </TouchableOpacity>
       </TouchableOpacity>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

@@ -58,10 +58,10 @@ describe('native playback recovery', () => {
     let os: string;
     beforeEach(() => { os = Platform.OS; Platform.OS = 'ios'; });
     afterEach(() => { Platform.OS = os; });
-    const start = () => {
+    const start = (recoverWhileVisible?: () => boolean) => {
       const { player, events } = setup();
       Object.assign(player, { bufferOptions: { preferredForwardBufferDuration: 10, waitsToMinimizeStalling: false }, bufferedPosition: 0.8 });
-      const hook = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'clip', { component: 'Test', allowed: () => true, lateStallHandover: true }));
+      const hook = renderHook(() => usePlaybackRecovery(player as unknown as VideoPlayer, 'clip', { component: 'Test', allowed: () => true, lateStallHandover: true, recoverWhileVisible }));
       return { player: player as typeof player & { bufferOptions: { waitsToMinimizeStalling: boolean }; bufferedPosition: number }, events, hook };
     };
     it('leaves a clip that has only just started alone, then hands over once a few seconds are banked', () => {
@@ -181,6 +181,62 @@ describe('native playback recovery', () => {
       expect(player.play).toHaveBeenCalledTimes(plays + 1);
       expect(hook.result.current.recovery.wanted).toBe(true);
     });
+    it('nudges a buffered Short that lost its rate, then reloads only if still stuck', async () => {
+      const { player, events, hook } = start(() => true);
+      player.bufferedPosition = 20;
+      await act(async () => hook.result.current.recovery.start());
+      player.playing = true;
+      act(() => {
+        events.get('playingChange')?.({ isPlaying: true });
+        jest.advanceTimersByTime(250);
+        player.currentTime = 0.5;
+        jest.advanceTimersByTime(250);
+        player.currentTime = 4;
+        jest.advanceTimersByTime(3500);
+        player.playing = false;
+        events.get('playingChange')?.({ isPlaying: false });
+      });
+      expect(hook.result.current.recovery.wanted).toBe(true);
+      player.play.mockClear();
+      act(() => hook.result.current.recoverFrozenClock(false));
+      expect(player.play).toHaveBeenCalledTimes(1);
+      expect(player.replaceAsync).not.toHaveBeenCalled();
+      await act(async () => hook.result.current.recoverFrozenClock(true));
+      expect(player.replaceAsync).toHaveBeenCalledTimes(1);
+    });
+
+    it('recovers a silent clock stall and leaves a user pause or lost focus alone', () => {
+      let visible = true;
+      const { player, hook } = start(() => visible);
+      player.bufferedPosition = 9;
+      act(() => hook.result.current.recovery.start());
+      player.playing = true;
+      act(() => hook.result.current.recovery.progress());
+      player.play.mockClear();
+      act(() => hook.result.current.recoverFrozenClock(false));
+      expect(player.pause).toHaveBeenCalledTimes(1);
+      expect(player.play).toHaveBeenCalledTimes(1);
+      visible = false;
+      act(() => hook.result.current.recoverFrozenClock(true));
+      visible = true;
+      act(() => {
+        hook.result.current.recovery.stop();
+        hook.result.current.recoverFrozenClock(false);
+        hook.result.current.recoverFrozenClock(true);
+      });
+      expect(player.play).toHaveBeenCalledTimes(1);
+      expect(player.replaceAsync).not.toHaveBeenCalled();
+    });
+
+    it('keeps the startup timeout until the clock moves', async () => {
+      const { player, hook } = start(() => true);
+      player.playing = true;
+      player.bufferedPosition = 6;
+      await act(async () => hook.result.current.recovery.start());
+      await act(async () => { jest.advanceTimersByTime(10001); });
+      expect(player.replaceAsync).toHaveBeenCalledTimes(1);
+    });
+
     it('takes the end of a clip for the end, not a start gone wrong', () => {
       const { player, events, hook } = start();
       Object.assign(player, { duration: 1.5, bufferedPosition: 1.5 });

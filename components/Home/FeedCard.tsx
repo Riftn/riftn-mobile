@@ -141,6 +141,7 @@ import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { isTabletPortraitFeed } from "../../libs/tablet-portrait-feed";
 import { resolveViewCount } from "../../libs/numbers.util";
 import { seedViewerStats } from "../../libs/viewers.util";
+import { LyricSongs } from "./LyricSongs";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { preparePostMediaNavigation } from "../../libs/post-media-session";
 import { useUser, useAuthActions, useAuthState } from "../../context/AuthContext";
@@ -2419,6 +2420,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }
 
   // Duet / stitch / reaction credit and counts, as on web's video card.
+  const lyricSongs = textOnly && streamInfo?.allowLyricSongs === true && tokenId != null && isPublicPost
+    && !isHidden && !isActuallyGated && !matureGate.isGated && !contentWarning.hidden
+    && (edits.quotePolicy ?? item.quotePolicy ?? "public") === "public" ? (
+    <LyricSongs key={postKey} tokenId={tokenId} viewer={userAddress}
+      onMakeSong={() => requireAuth(() => navigation.navigate(ScreenNames.Root, {
+        screen: ScreenNames.AIChat, params: { lyricsPostId: Number(tokenId) },
+      }))} />
+  ) : null;
   const remixCredits = isVideo && !isLive && tokenId != null ? <RemixCredits tokenId={tokenId} /> : null;
   photoViewerPostRef.current = () =>
     tokenId == null
@@ -2608,6 +2617,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           currentTitle={localTitle}
           currentDescription={localDescription}
           currentArticleBody={localArticleBody}
+          canListen={!isActuallyGated && !matureGate.isGated && !contentWarning.hidden && !isHidden &&
+            (!!isOwnerPost || (!isLocked && !isBounty && (!streamInfo?.isPayPerView || ppvUnlocked)))}
           linkText={captionText}
           currentCategories={localCategories}
           currentCommentsDisabled={localCommentsDisabled}
@@ -2824,6 +2835,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               {hasSoundtrack && !soundtrackOnMedia && !isVideo && <View className="mt-2"><SoundtrackBadge key={postKey} title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} isVisible={isVisible} /></View>}
               {(item as any).isQuotePost && <QuotedPostEmbed key={postKey} quotedPost={(item as any).quotedPost} quotedTokenId={(item as any).quotedTokenId} revoked={(item as any).quoteRevoked} quoteTokenId={tokenId ?? undefined} />}
               <DehubLinkCards links={dehubLinks} />
+              {lyricSongs}
               {remixCredits}
               <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
               <AssetRefCards refs={assetRefs} />
@@ -2942,6 +2954,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               />
             )}
             <DehubLinkCards links={dehubLinks} />
+            {lyricSongs}
             {remixCredits}
             <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
             <AssetRefCards refs={assetRefs} />
@@ -3551,6 +3564,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       {/* Riftn entity cards — stage, post, profile, community, invite, store,
           item, event, bounty. Placed after the quote embed to match web's PostCard. */}
       <DehubLinkCards links={dehubLinks} />
+      {lyricSongs}
       {remixCredits}
 
       {/* OG-style preview for the first outside link, when the caption didn't

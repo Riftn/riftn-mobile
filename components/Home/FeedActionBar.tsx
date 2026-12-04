@@ -8,6 +8,7 @@ import Icon from "../ui/Icon";
 import { formatCompactNumber } from "../../libs/numbers.util";
 import ReactionPicker from "./ReactionPicker";
 import {
+  heartTapReaction,
   reactionMeta,
   resolveLeadReaction,
   resolveThumbReaction,
@@ -278,7 +279,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   // (tipped, reposted, liked, saved) keeps its full ink.
   const grey = useMetaGrey();
   // Left-handed mode mirrors the whole row so the thumb lands on the left.
-  const { leftHanded, shareIconStyle } = useAppPrefs();
+  const { leftHanded, shareIconStyle, postHeart } = useAppPrefs();
   // One tray, behind the thumbs-up: every positive face, a divider, then 👎.
   // Closed again whenever the bar is handed another post, so a pick can never
   // go to the wrong one.
@@ -286,6 +287,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
 
   // The tray needs a handler to route to; without one this is a plain like.
   const reactionsEnabled = !!onReact;
+  const heartTap = heartTapReaction(postHeart && reactionsEnabled, myReaction, liked, disliked);
 
   const viewerTipped = useViewerTippedPost(tokenId, viewerAddress);
   // Bumps each time this viewer tips this post, replaying the gem's swirl.
@@ -324,8 +326,9 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
     // A first plain like is when the viewer has found the button but
     // not the tray behind it — point them at it, once.
     if (!liked && !disliked && reactionsEnabled) void maybeShowReactionTip(viewerAddress);
-    onLike();
-  }, [trayOpen, setTrayOpen, liked, disliked, reactionsEnabled, viewerAddress, onLike]);
+    if (heartTap && onReact) onReact(heartTap);
+    else onLike();
+  }, [heartTap, onReact, trayOpen, setTrayOpen, liked, disliked, reactionsEnabled, viewerAddress, onLike]);
   const tipIconLit = viewerTipped || tipBurst > 0;
   const tipIconNode = useMemo(
     () => (tipIconLit ? <TipGemIcon tipped quiet burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={grey} /> : undefined),
@@ -351,12 +354,13 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
    * a tap casts or takes back, so the two can never disagree.
    */
   const leadReaction = resolveLeadReaction(reactionCounts, myReaction);
-  const resolvedThumb = resolveThumbReaction(reactionCounts, myReaction);
+  const resolvedThumb = heartTap ?? resolveThumbReaction(reactionCounts, myReaction);
   // A 👍 or 👎 stays the plain thumb icon (turned down for a 👎), filled and
   // nodding once every 5 seconds when it is your own; any other reaction in
   // the lead shows as its emoji, moving when it is yours.
   const thumbDown = resolvedThumb === "dislike";
-  const thumbGlyph = resolvedThumb && !thumbDown ? resolvedThumb : undefined;
+  const thumbGlyph = resolvedThumb && !thumbDown && !heartTap ? resolvedThumb : undefined;
+  const activeInk = heartTap && themeValue.isLight ? "#111113" : ICON_ACTIVE;
   const thumbMine = thumbDown ? disliked || myReaction === "dislike" : liked;
   const thumbCount = resolveThumbCount(likeCount, dislikeCount ?? reactionCounts?.dislike ?? 0, resolvedThumb ?? undefined);
 
@@ -422,14 +426,15 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
         <AnimatedActionButton
           onPress={handleLikePress}
           onLongPress={reactionsEnabled ? openTray : undefined}
-          iconName={thumbDown ? "ThumbsDown" : "ThumbsUp"}
+          iconName={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
           iconSize={FEED_ICON_SIZE.like}
           glyph={thumbGlyph}
           glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
           glyphPlaying={isVisible}
-          nod={thumbMine ? (thumbDown ? "down" : "up") : undefined}
+          nod={thumbMine && !heartTap ? (thumbDown ? "down" : "up") : undefined}
           active={thumbGlyph ? thumbGlyph === myReaction : thumbMine}
-          activeFill={ICON_ACTIVE}
+          activeColor={activeInk}
+          activeFill={activeInk}
           inactiveColor={grey}
           countColor={thumbGlyph && thumbGlyph === myReaction ? ICON_ACTIVE : grey}
           count={thumbCount}
@@ -437,7 +442,7 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
           accessibilityLabel={
             myReaction
               ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
-              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(leadReaction ?? "like").label })
+              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
           }
         />
       </View>

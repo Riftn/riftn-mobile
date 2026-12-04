@@ -54,6 +54,7 @@ export interface PickedAudio {
 }
 
 export type UploadPayload = {
+  allowLyricSongs?: boolean;
   draftReceipt?: Record<string, string>;
   sourceDraftId?: string;
   bodyText: string;
@@ -352,7 +353,12 @@ export function useUploadPost() {
         destruct: video && p.destruct ? p.destruct : undefined,
         audio,
         thumbnailUri: thumb,
-        streamInfoJson: JSON.stringify(filteredStreamInfo(streamInfo)),
+        streamInfoJson: JSON.stringify({
+          ...filteredStreamInfo(streamInfo),
+          ...(p.allowLyricSongs && postType === "feed-simple" && !p.quotePolicy && !p.visibility
+            && !p.articleBody && !subscriberPlanIds && !p.monetization.ppvEnabled && !p.monetization.tokenGatedEnabled
+            && p.description.trim() ? { allowLyricSongs: true } : {}),
+        }),
         planIds: subscriberPlanIds,
         pollData: p.pollData,
         scheduledAt: p.scheduledAt?.toISOString(),
@@ -463,6 +469,7 @@ export function useUploadPost() {
       coverUri: string | null;
       thumbnailUri: string | null;
       quotedTokenId: number;
+      lyricSong?: boolean;
       mediaDescriptions?: string[];
       spoilerText?: string;
       hideAssetCards?: boolean;
@@ -513,7 +520,7 @@ export function useUploadPost() {
           video,
           audio,
           thumbnailUri: thumb,
-          streamInfoJson: "{}",
+          streamInfoJson: p.lyricSong && mode === "audio" ? JSON.stringify({ lyricSong: true }) : "{}",
           mediaDescriptions: p.mediaDescriptions,
           spoilerText: p.spoilerText,
           hideAssetCards: p.hideAssetCards,

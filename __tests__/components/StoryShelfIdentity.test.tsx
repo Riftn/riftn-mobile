@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { StoryCreateTile } from '../../components/Stories/StoryCreateBar';
+import StoryCreateBar, { StoryCreateTile } from '../../components/Stories/StoryCreateBar';
 import StoryShelf from '../../components/Stories/StoryShelf';
 import { ActivityShelfMenu } from '../../components/Stories/ActivityShelfMenu';
 import HoldSheet from '../../components/ui/HoldSheet';
@@ -115,6 +115,11 @@ it('offers the activity actions on long press and hides only the selected story'
     select('hide-item');
     expect(tree.root.findAllByProps({ accessibilityLabel: 'River Song' })).toHaveLength(0);
     expect(pill('Trail watch, stages.live')).toBeTruthy();
+    act(() => pill('Trail watch, stages.live').props.onLongPress());
+    select('hide-bar');
+    expect(tree.root.findByType(StoryCreateBar)).toBeTruthy();
+    expect(tree.root.findAllByType(StoryCreateTile)).toHaveLength(0);
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Trail watch, stages.live' })).toHaveLength(0);
   } finally {
     act(() => tree.unmount());
     setActivityBarHidden(false);

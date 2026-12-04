@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, TextInput, FlatList } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "./GlassModal";
+import { SheetScrollView } from "./DraggableSheet";
 import { colors } from "../../theme/colors";
 import { FIELD_TEXT } from "../../theme/inputs";
 
@@ -66,7 +67,7 @@ const Dropdown: React.FC<Props> = ({
         <Ionicons name="chevron-down" size={16} color={colors.neutrals[400]} />
       </TouchableOpacity>
 
-      <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" maxHeight="70%">
+      <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent maxHeight="70%">
         <View className={darkMenu ? "dark-surface p-3" : "p-3"} style={darkMenu ? { backgroundColor: "#18181B" } : undefined}>
           {searchable && (
             <View className="mb-2">
@@ -91,6 +92,7 @@ const Dropdown: React.FC<Props> = ({
             </View>
           ) : (
             <FlatList
+              renderScrollComponent={(props) => <SheetScrollView {...props} />}
               data={filtered}
               keyExtractor={(item) => item.value}
               renderItem={({ item }) => (

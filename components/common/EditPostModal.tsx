@@ -25,6 +25,7 @@ import {
 import { PostFormatControls, usePostTextSelection } from "./PostTextFormatting";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Reanimated, { FadeIn } from "react-native-reanimated";
 import { KitButton, useKitColors } from "../page/PageKit";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -711,7 +712,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     <GlassModal
       visible={visible}
       onClose={close}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       // Rises almost to the top; with the keyboard up it gets shorter and the
       // Cancel / Save bar rides on top of the keys.
       panelHeight="94%"
@@ -751,7 +752,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
             </View>
           </View>
         )}>
-          <ScrollView
+          <SheetScrollView
             ref={scrollRef}
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingBottom: 16 }}
@@ -763,7 +764,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
             <Reanimated.View key={tab} entering={FadeIn.duration(160)}>
               {tab === "post" ? postTab : tab === "audience" ? audienceTab : settingsTab}
             </Reanimated.View>
-          </ScrollView>
+          </SheetScrollView>
         </ErrorBoundary>
         {/* Cancel and Save are always here, pinned under the list. */}
         <View style={[sheetStyles.bar, { borderTopColor: kit.hairline }]}>

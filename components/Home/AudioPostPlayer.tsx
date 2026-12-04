@@ -28,6 +28,7 @@ import { VolumeTrack } from "./VolumeSoundCue";
 import { useTranslation } from "react-i18next";
 import { useAppTheme, useThemeRootStyle } from '../../context/ThemeContext';
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import WhenOpened, { useOpenedOnce } from "../ui/WhenOpened";
 import { storage } from '../../libs/storage';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -477,11 +478,12 @@ const StudioStylePicker: React.FC<StylePickerProps & { ink: string; light: boole
       {/* One of these per studio card in the feed: not built until opened. */}
       <WhenOpened open={open}>
         {() => (
-          <GlassModal surface="theme" visible={open} onClose={() => setOpen(false)} presentation="bottom" maxHeight="70%" blurIntensity={30}>
+          <GlassModal surface="theme" visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent maxHeight="70%" blurIntensity={30}>
             <KeepDark.Provider value={false}>
             <View style={[{ paddingHorizontal: 12, paddingTop: 12 }, rootStyle]}>
               <Text style={[pickerStyles.studioLabel, { fontSize: 14, fontWeight: "600", paddingHorizontal: 8, paddingBottom: 8 }]}>{t("poster.style")}</Text>
               <FlatList
+                renderScrollComponent={(props) => <SheetScrollView {...props} />}
                 data={VISUALIZER_STYLES}
                 keyExtractor={(item) => item.value}
                 numColumns={STYLE_COLUMNS}

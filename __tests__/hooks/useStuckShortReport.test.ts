@@ -53,6 +53,26 @@ describe('useStuckShortReport', () => {
     expect(mockReportError.mock.calls.map((call) => call[1][0])).toEqual(['short froze mid-play', 'short froze mid-play then resumed']);
   });
 
+  it('escalates once per uninterrupted freeze and cancels escalation on movement or pause', () => {
+    const player = fakePlayer();
+    const onFreeze = jest.fn();
+    let wanted = true;
+    renderHook(() => useStuckShortReport(player, true, {
+      source: 'short.mp4', wanted: () => wanted, firstFrame: () => true, onFreeze,
+    }));
+    player.currentTime = 1;
+    jest.advanceTimersByTime(2500);
+    expect(onFreeze.mock.calls).toEqual([[false]]);
+    player.currentTime = 2;
+    jest.advanceTimersByTime(1500);
+    wanted = false;
+    jest.advanceTimersByTime(8000);
+    expect(onFreeze).toHaveBeenCalledTimes(1);
+    wanted = true;
+    jest.advanceTimersByTime(8500);
+    expect(onFreeze.mock.calls).toEqual([[false], [false], [true]]);
+  });
+
   it('reports one that never starts', () => {
     renderHook(() => useStuckShortReport(fakePlayer(), true, { source: 'c.mp4', wanted: () => true, firstFrame: () => false }));
     jest.advanceTimersByTime(16000);

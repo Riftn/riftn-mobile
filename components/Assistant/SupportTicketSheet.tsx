@@ -27,6 +27,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import GlassModal from '../ui/GlassModal';
+import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon, { type IconName } from '../ui/Icon';
 import { toastError, toastInfo, toastSuccess } from '../../libs/toast';
 import { appLocale } from "../../libs/date.util";
@@ -216,7 +217,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
   const isEmpty = !isLoading && !isError && openTickets.length === 0 && closedTickets.length === 0;
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="88%">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="88%">
       <View style={s.header}>
         <TouchableOpacity
           onPress={composing ? () => setComposing(false) : onClose}
@@ -235,7 +236,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
         </View>
       </View>
 
-      <ScrollView
+      <SheetScrollView
         style={s.body}
         contentContainerStyle={s.bodyContent}
         keyboardShouldPersistTaps="handled"
@@ -346,7 +347,7 @@ const SupportTicketSheet: React.FC<SupportTicketSheetProps> = ({
             )}
           </>
         )}
-      </ScrollView>
+      </SheetScrollView>
     </GlassModal>
   );
 };

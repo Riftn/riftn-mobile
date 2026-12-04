@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { useSilenceOnRelease } from "../../hooks/useSilenceOnRelease";
-import { View, Pressable } from "react-native";
+import { AppState, View, Pressable } from "react-native";
 import { VideoView, useVideoPlayer, VideoPlayer } from "expo-video";
 import { shareAudioWhenSilent } from "../../libs/videoAudioMixing";
 import { FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
@@ -25,17 +25,41 @@ const PREVIEW_SECONDS = 10; // clamp preview length
 const FAKE_MAX = 0.25;
 const FAKE_DURATION = 1500;
 
-export default function VideoPreview({
-  previewUrl,
-  onStart,
-  onEnd,
-  handlePressVideo,
-}: VideoPreviewProps) {
-  const viewRef = useRef<VideoView | null>(null);
+// A null source still allocates a native player. Only long-pressed cards
+// need a decoder, playback clock or navigation listeners.
+export default function VideoPreview({ previewUrl, onStart, onEnd, handlePressVideo }: VideoPreviewProps) {
+  const [active, setActive] = useState(false);
+  const running = useRef(false);
+  const stop = useCallback(() => {
+    if (!running.current) return;
+    running.current = false;
+    setActive(false);
+    onEnd?.();
+  }, [onEnd]);
 
-  // phases: idle -> buffering -> playing
-  const [phase, setPhase] = useState<"idle" | "buffering" | "playing">("idle");
-  const [mounted, setMounted] = useState(false);
+  return (
+    <Pressable
+      onLongPress={() => {
+        if (active || !previewUrl) return;
+        stopActivePreview();
+        revokeAudioFocus();
+        running.current = true;
+        setActive(true);
+      }}
+      delayLongPress={250}
+      onPress={() => {
+        if (active) stop();
+        handlePressVideo?.();
+      }}
+      style={{ width: "100%", height: "100%" }}
+    >
+      {active && <ActivePreview previewUrl={previewUrl} onStart={onStart} onEnd={stop} />}
+    </Pressable>
+  );
+}
+
+function ActivePreview({ previewUrl, onStart, onEnd }: VideoPreviewProps) {
+  const [phase, setPhase] = useState<"buffering" | "playing">("buffering");
   const [progress, setProgress] = useState(0); // real buffer progress (0..1)
   const [fakeProgress, setFakeProgress] = useState(0); // synthetic progress (0..FAKE_MAX)
   const [effectivePreview, setEffectivePreview] = useState(
@@ -43,19 +67,18 @@ export default function VideoPreview({
   ); // ms
 
   const playerRef = useRef<VideoPlayer | null>(null); // keep latest player object
-  // @ts-ignore
-  const stopperRef = useRef<() => void>(); // stable stopper function registered globally
   const loopCountRef = useRef<number>(0);
   const navigation = useNavigation<any>();
 
   // Create a player only when mounted; keep it assigned to playerRef
   const player: VideoPlayer | null = useVideoPlayer(
-    mounted ? previewUrl ?? null : null,
+    previewUrl,
     (p) => {
       shareAudioWhenSilent(p);
       p.loop = false;
       p.muted = true;
       p.playbackRate = 2.5;
+      p.pause();
       p.timeUpdateEventInterval = 0.3;
       p.bufferOptions = FEED_BUFFER_OPTIONS;
     }
@@ -86,58 +109,26 @@ export default function VideoPreview({
     };
   }, [player]);
 
-  // a stable stop implementation that always consults playerRef.current
-  const runStopPreview = useCallback(
-    async (invokeEnd: boolean = true) => {
-      // If already idle just ensure unmounted and registry cleared
-      try {
-        // Ensure we unregister ourselves from global registry if we're the active stopper
-        if (stopperRef.current) {
-          try {
-            clearActivePreview(stopperRef.current);
-          } catch {}
-        }
+  const runStopPreview = useCallback(() => {
+    try { playerRef.current?.pause(); } catch {}
+    onEnd?.();
+  }, [onEnd]);
 
-        const p = playerRef.current;
-        // Defensive: pause / reset time / attempt to unload if available
-        try {
-          if (p?.pause) await p.pause();
-        } catch {}
-        try {
-          if (p) (p as any).currentTime = 0;
-        } catch {}
-        // Some implementations expose unload API — call if present
-        try {
-          if (typeof (p as any)?.unloadAsync === "function") {
-            await (p as any).unloadAsync();
-          }
-        } catch {}
-      } catch (e) {
-        // ignore errors during stop
-      } finally {
-        setPhase("idle");
-        setProgress(0);
-        setFakeProgress(0);
-        setMounted(false);
-        loopCountRef.current = 0;
-        if (invokeEnd) onEnd?.();
-      }
-    },
-    [onEnd]
-  );
-
-  // keep stopperRef assigned to a stable wrapper that always calls runStopPreview
   useEffect(() => {
-    stopperRef.current = () => runStopPreview();
-    // When unmounting clear registry if we registered
+    registerActivePreview(runStopPreview);
+    ensurePreviewNavigationGuards(navigation);
+    const blur = navigation.addListener("blur", runStopPreview);
+    const remove = navigation.addListener("beforeRemove", runStopPreview);
+    const state = AppState.addEventListener("change", next => {
+      if (next === "background") runStopPreview();
+    });
     return () => {
-      if (stopperRef.current) {
-        try {
-          clearActivePreview(stopperRef.current);
-        } catch {}
-      }
+      clearActivePreview(runStopPreview);
+      blur();
+      remove();
+      state.remove();
     };
-  }, [runStopPreview]);
+  }, [navigation, runStopPreview]);
 
   // Listeners for player events
   useEffect(() => {
@@ -224,16 +215,9 @@ export default function VideoPreview({
     };
   }, [player, phase, effectivePreview, onStart, runStopPreview]);
 
-  // Fake progress to give early UI feedback up to FAKE_MAX
+  const showEarlyProgress = phase === "buffering" && progress < FAKE_MAX;
   useEffect(() => {
-    if (phase !== "buffering") {
-      if (fakeProgress !== 0) setFakeProgress(0);
-      return;
-    }
-    if (progress >= FAKE_MAX) {
-      if (fakeProgress !== FAKE_MAX) setFakeProgress(FAKE_MAX);
-      return;
-    }
+    if (!showEarlyProgress) return;
     const start = Date.now();
     let raf = 0;
     const step = () => {
@@ -241,148 +225,47 @@ export default function VideoPreview({
       const pct = Math.min(1, elapsed / FAKE_DURATION);
       const target = pct * FAKE_MAX;
       setFakeProgress((prev) => (target > prev ? target : prev));
-      if (pct < 1 && progress < FAKE_MAX && phase === "buffering") {
+      if (pct < 1) {
         raf = requestAnimationFrame(step);
       }
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [phase, progress, fakeProgress]);
+  }, [showEarlyProgress]);
 
   const displayProgress =
-    progress >= FAKE_MAX ? progress : Math.min(FAKE_MAX, fakeProgress);
+    Math.max(progress, fakeProgress);
 
-  // Start preview: stop any other active preview immediately, register our stopper, mount and begin buffering
-  const startPreview = useCallback(async () => {
-    if (phase !== "idle") return;
-    loopCountRef.current = 0;
-
-    // Stop any active preview immediately (this will call the other instance's registered stopper)
-    try {
-      stopActivePreview();
-    } catch {}
-
-    // Stop any playing audio (global one-at-a-time policy)
-    revokeAudioFocus();
-
-    // Register our stopper so future starts will stop us
-    if (stopperRef.current) {
-      try {
-        registerActivePreview(stopperRef.current);
-      } catch {}
-    }
-
-    setMounted(true);
-    setPhase("buffering");
-    setProgress(0);
-    setFakeProgress(0);
-
-    // If player object is already there adjust props; else the useVideoPlayer hook will create player when mounted -> its listeners handle buffer->play
-    try {
-      if (playerRef.current) {
-        try {
-          playerRef.current.muted = true;
-        } catch {}
-        try {
-          (playerRef.current as any).playbackRate = 2.5;
-        } catch {}
-        try {
-          if (playerRef.current.pause) playerRef.current.pause();
-        } catch {}
-        try {
-          (playerRef.current as any).currentTime = 0;
-        } catch {}
-      }
-    } catch {}
-  }, [phase]);
-
-  // User tapping the preview: if preview running, stop it, then call external handler
-  const handlePress = useCallback(() => {
-    if (phase === "playing" || phase === "buffering") {
-      runStopPreview();
-    }
-    if (handlePressVideo) handlePressVideo();
-  }, [phase, runStopPreview, handlePressVideo]);
-
-  // Navigation guards: stop preview on blur/beforeRemove/transition
-  useEffect(() => {
-    ensurePreviewNavigationGuards(navigation);
-    const handleBlur = () => {
-      if (phase !== "idle") {
-        runStopPreview();
-      } else {
-        setPhase("idle");
-      }
-    };
-    const unsubBlur = navigation.addListener("blur", handleBlur);
-    const unsubBeforeRemove = navigation.addListener(
-      "beforeRemove",
-      handleBlur
-    );
-    return () => {
-      try {
-        unsubBlur && unsubBlur();
-      } catch {}
-      try {
-        unsubBeforeRemove && unsubBeforeRemove();
-      } catch {}
-    };
-  }, [navigation, phase, runStopPreview]);
-
-  // Cleanup on unmount: clear registry and stop without invoking onEnd (avoid double-calls)
-  useEffect(() => {
-    return () => {
-      if (stopperRef.current) {
-        try {
-          clearActivePreview(stopperRef.current);
-        } catch {}
-      }
-      // stop without invoking onEnd (component unmount)
-      runStopPreview(false);
-    };
-  }, [runStopPreview]);
-
+  if (!player) return null;
   return (
-    <Pressable
-      onLongPress={startPreview}
-      delayLongPress={250}
-      onPress={handlePress}
-      style={{ width: "100%", height: "100%" }}
-    >
-      {mounted && (phase === "buffering" || phase === "playing") && (
-        <>
-          <VideoView
-            ref={(r) => {
-              viewRef.current = r as any;
+    <>
+      <VideoView
+        player={player}
+        contentFit="cover"
+        nativeControls={false}
+        allowsVideoFrameAnalysis={false}
+        style={{ width: "100%", height: "100%" }}
+      />
+      {phase === "buffering" && (
+        <View
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: 3,
+            backgroundColor: "rgba(255,255,255,0.3)",
+          }}
+        >
+          <View
+            style={{
+              width: `${displayProgress * 100}%`,
+              height: "100%",
+              backgroundColor: "#FFFFFF",
             }}
-            player={player as any}
-            contentFit="cover"
-            nativeControls={false}
-            allowsVideoFrameAnalysis={false}
-            style={{ width: "100%", height: "100%" }}
           />
-          {phase === "buffering" && (
-            <View
-              style={{
-                position: "absolute",
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: 3,
-                backgroundColor: "rgba(255,255,255,0.3)",
-              }}
-            >
-              <View
-                style={{
-                  width: `${displayProgress * 100}%`,
-                  height: "100%",
-                  backgroundColor: "#FFFFFF",
-                }}
-              />
-            </View>
-          )}
-        </>
+        </View>
       )}
-    </Pressable>
+    </>
   );
 }

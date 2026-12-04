@@ -59,6 +59,7 @@ export type AppStackParamList = {
     tab?: 'feed' | undefined;
     draft?: import('../hooks/useDrafts').Draft;
     quotedTokenId?: number | string;
+    lyricSong?: boolean;
     quotedPost?: Record<string, unknown>;
     /** Open with Mint on, e.g. Fractions > Create > Fraction. */
     mint?: boolean;
@@ -322,7 +323,7 @@ export type AppStackParamList = {
   [ScreenNames.Usernames]: { handle?: string; tab?: "browse" | "mine" | "sell" | "offers" } | undefined;
   /** `handle` is the shared-listing deep link (`dehub.io/accounts?handle=x`). */
   [ScreenNames.Accounts]: { handle?: string } | undefined;
-  [ScreenNames.Fractions]: { tab?: "browse" | "nfts" | "portfolio" | "activity"; view?: string; chain?: string; contract?: string; token?: string } | undefined;
+  [ScreenNames.Fractions]: { tab?: "browse" | "nfts" | "portfolio" | "activity"; scope?: "all"; view?: string; chain?: string; contract?: string; token?: string } | undefined;
   /** `chain`/`contract`/`token` open one NFT (dehub.io/nfts?chain=&contract=&token=). */
   [ScreenNames.NftMarket]: { chain?: string; contract?: string; token?: string; tab?: string } | undefined;
   [ScreenNames.Packs]: { kind: PackKind } | undefined;
@@ -387,7 +388,7 @@ export type BottomTabParamList = {
   [ScreenNames.UploadTab]: undefined;
   /** `initialPrompt` seeds the composer — used by the Prompt entry screen. */
   /** `autoSend` (profile Ask AI) starts a fresh chat and sends it; `askId` makes a repeat ask count. */
-  [ScreenNames.AIChat]: { initialPrompt?: string; autoSend?: boolean; askId?: number } | undefined;
+  [ScreenNames.AIChat]: { lyricsPostId?: number; initialPrompt?: string; autoSend?: boolean; askId?: number } | undefined;
   /** `section: "newMembers"` is the Live Stats heading's deep link to the rail. */
   [ScreenNames.Explore]: { section?: "newMembers" } | undefined;
   [ScreenNames.ProfileTab]: undefined;

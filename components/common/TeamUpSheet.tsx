@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Alert,
   Pressable,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -32,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { useBadgeTierLabel } from '../../i18n/badge-tier-label';
 import Avatar from './Avatar';
 import GlassModal from '../ui/GlassModal';
+import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon from '../ui/Icon';
 import SuperPowerIcon from './SuperPowerIcon';
 
@@ -167,7 +167,7 @@ export default function TeamUpSheet({
   );
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       <View style={styles.sheet}>
         <View style={styles.header}>
           <View style={styles.headerText}>
@@ -194,7 +194,7 @@ export default function TeamUpSheet({
         ) : mine.isLoading ? (
           <View style={styles.loading}><ActivityIndicator color="#A1A1AA" /></View>
         ) : team && !browsing ? (
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <SheetScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
             <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setBrowsing(true)}>
                 <Text style={styles.primaryButtonText}>{t('teamUp.searchPlaceholder')}</Text>
               </Pressable>
@@ -420,9 +420,9 @@ export default function TeamUpSheet({
                 <Text style={[styles.secondaryButtonText, styles.deleteButtonText]}>{t('teamUp.deleteTeam')}</Text>
               </Pressable>
             ) : null}
-          </ScrollView>
+          </SheetScrollView>
         ) : (
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <SheetScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
             {team ? (
               <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setBrowsing(false)}>
                 <Text style={styles.primaryButtonText}>{team.name}</Text>
@@ -592,7 +592,7 @@ export default function TeamUpSheet({
                 </View>
               );
             })}
-          </ScrollView>
+          </SheetScrollView>
         )}
       </View>
     </GlassModal>

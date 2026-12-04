@@ -1,6 +1,7 @@
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React from "react";
-import { Modal, View, Text, TouchableOpacity, ScrollView } from "react-native";
+import { Modal, View, Text, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { VIDEO_LOOKS, type VideoLookId } from "./videoLooks";
@@ -39,6 +40,7 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
       animationType="slide"
       onRequestClose={onClose}
     >
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <TouchableOpacity
         className="flex-1"
         activeOpacity={1}
@@ -48,11 +50,11 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
       />
       {/* A fixed bottom pad sat the hint under the gesture bar on edge-to-edge
           phones; the old 32pt stays the floor where there is no inset. */}
-      <View
+      <DraggableSheet onPullClose={onClose} headerHeight={52}
         className="bg-zinc-950 border-t border-white/10 rounded-t-2xl px-4 pt-4"
         style={{ paddingBottom: Math.max(32, insets.bottom + 16) }}
       >
-        <SheetDismissHandle onClose={onClose} className="flex-row items-center justify-between mb-3">
+        <View className="flex-row items-center justify-between mb-3">
           <Text className="text-white text-base font-semibold">
             {t("videoLooks.title")}
           </Text>
@@ -68,9 +70,9 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
               {t("common.done")}
             </Text>
           </TouchableOpacity>
-        </SheetDismissHandle>
+        </View>
 
-        <ScrollView
+        <SheetScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           // The scroller clips touches to its bounds, so the chips' slop needs
@@ -104,12 +106,13 @@ const VideoLookSheet: React.FC<VideoLookSheetProps> = ({
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
+        </SheetScrollView>
 
         <Text className="text-white/40 text-[11px] mt-3">
           {t("videoLooks.hint")}
         </Text>
-      </View>
+      </DraggableSheet>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

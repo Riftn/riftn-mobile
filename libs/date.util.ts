@@ -281,3 +281,16 @@ export function formatShortAgo(input?: string | number | Date | null): string {
   if (days < 365) return `${Math.floor(days / 30)}mo`;
   return `${Math.floor(days / 365)}y`;
 }
+
+export function formatEventRange(start: Date, endsAt?: string | null, style: "short" | "long" = "short"): string {
+  if (isNaN(start.getTime())) return "";
+  const lang = appLocale();
+  const day = start.toLocaleDateString(lang, { weekday: style, month: style, day: "numeric" });
+  const label = `${day} · ${formatClockTime(start)}`;
+  if (!endsAt) return label;
+  const end = new Date(endsAt);
+  if (isNaN(end.getTime())) return label;
+  if (start.toDateString() === end.toDateString()) return `${label} – ${formatClockTime(end)}`;
+  const endDay = end.toLocaleDateString(lang, { month: "short", day: "numeric", year: "numeric" });
+  return `${label} – ${endDay} · ${formatClockTime(end)}`;
+}

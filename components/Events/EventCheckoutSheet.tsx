@@ -87,7 +87,7 @@ export default function EventCheckoutSheet({ event, wallet, onClose, onPaid }: {
   }
   const disabled = busy || Boolean(recovering && hash.trim() && !isEntryHash(hash.trim()));
   return (
-    <GlassModal visible onClose={onClose} presentation="bottom" dismissible={!busy}>
+    <GlassModal visible onClose={onClose} presentation="bottom" dragFromContent dismissible={!busy}>
       <View style={{ padding: 20, gap: 14 }}>
         <Text style={{ color: colors.foreground, fontSize: 20, fontWeight: '700' }}>{event.title}</Text>
         <Text style={{ color: colors.foreground }}>{t('events.entryFeeCoins', { count: event.gate_fee })} · Base</Text>

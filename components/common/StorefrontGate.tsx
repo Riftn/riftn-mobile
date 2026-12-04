@@ -32,7 +32,7 @@ function WebOnlyBody({ path, onOpened }: { path: string; onOpened?: () => void }
 /** Bottom sheet shown in place of a payment sheet in the App Store build. */
 export function WebOnlySheet({ visible, onClose, path }: { visible: boolean; onClose: () => void; path: string }) {
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       <WebOnlyBody path={path} onOpened={onClose} />
     </GlassModal>
   );

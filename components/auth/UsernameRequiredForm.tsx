@@ -6,7 +6,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { AuthButton, AuthErrorNotice, AuthField, authColors, authText } from './AuthControls';
 import { AuthService } from '../../services/auth.service';
 import { getSignInDisplayName } from '../../services/auth/supabaseAuth.service';
-import { useDebounceCallback } from '../../hooks/useDebounceCallback';
+import { isReservedUsername } from '../../libs/reserved-usernames';
 import { toastSuccess } from '../../libs';
 import { setAuthUser } from '../../libs/auth.utils';
 import type { User } from '../../context/AuthContext';
@@ -65,21 +65,44 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
     return () => { cancelled = true; };
   }, [visible]);
 
-  const runAvailability = useDebounceCallback(async (name: string) => {
-    if (!name) { setAvailable(null); setAvailabilityMessage(null); return; }
-    setChecking(true);
-    const res = await AuthService.checkUsernameAvailability(name);
-    setAvailable(res.available);
-    setAvailabilityMessage(res.available ? null : res.message || null);
+  useEffect(() => {
+    const name = username.trim();
+    setAvailable(null);
     setChecking(false);
-  }, 450);
+    setAvailabilityMessage(null);
+    if (!visible || !name) return;
+    if (isReservedUsername(name)) {
+      setAvailable(false);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setChecking(true);
+      try {
+        const res = await AuthService.checkUsernameAvailability(name);
+        if (cancelled) return;
+        setAvailable(res.available);
+        setAvailabilityMessage(res.available ? null : res.message || null);
+      } catch {
+        if (cancelled) return;
+        setAvailable(false);
+        setAvailabilityMessage(`${t("common.somethingWentWrong")} ${t("common.tryAgain")}`);
+      } finally {
+        if (!cancelled) setChecking(false);
+      }
+    }, 450);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [username, visible, t]);
 
   const handleChange = (raw: string) => {
     // Same sanitising as SetProfileScreen: only letters, digits and underscore
     // can ever be valid, so drop the rest before the lookup.
     const text = raw.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
     setUsername(text);
-    runAvailability(text.trim());
   };
 
   const handleDisplayNameChange = (text: string) => {
@@ -90,7 +113,7 @@ export const UsernameRequiredForm: React.FC<Props> = ({ visible, provisionalUser
   const trimmedDisplayName = displayName.trim();
   const isDisplayNameValid =
     trimmedDisplayName.length === 0 || (trimmedDisplayName.length >= 2 && trimmedDisplayName.length <= 50);
-  const disabled = !username.trim() || available === false || checking || submitting || !isDisplayNameValid;
+  const disabled = !username.trim() || available !== true || checking || submitting || !isDisplayNameValid;
 
   const handleSubmit = async () => {
     if (disabled) return;

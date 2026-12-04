@@ -131,6 +131,7 @@ import {
 } from "../hooks/useFeatureRequests";
 import { Collapsible, CollapsibleChevron } from "../components/ui/Collapsible";
 import DeviceInfoPanel from "../components/FeatureRequests/DeviceInfoPanel";
+import { usePromptExpansion } from "../hooks/usePromptExpansion";
 import HoldToTalkButton from "../components/FeatureRequests/HoldToTalkButton";
 import RequestStatusRow from "../components/FeatureRequests/RequestStatusRow";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
@@ -827,7 +828,8 @@ const PromptComposer: React.FC<{
   const user = useUser();
   const navigation = useNavigation<any>();
   const openSignIn = useOpenSignIn();
-  const valid = description.trim().length > 0 && description.length <= DESC_MAX;
+  const expansion = usePromptExpansion(description, setDescription, () => toastWarning(t("conversation.coach.rewriteFailed")));
+  const valid = description.trim().length > 0 && description.length <= DESC_MAX && !expansion.busy;
   const addSpoken = useCallback((spoken: string) => {
     setDescription(previous => {
       if (previous.length >= DESC_MAX) return previous;
@@ -884,7 +886,19 @@ const PromptComposer: React.FC<{
         placeholderTextColor="#808089" multiline maxLength={DESC_MAX} editable={!submitting}
         onFocus={onInputFocus} scrollEnabled
         style={[styles.input, styles.promptInput]} textAlignVertical="top" />
-      <TranslateRequestField text={description} setText={setDescription} limit={DESC_MAX} disabled={submitting} />
+      {!!description.trim() && (
+        <View style={styles.promptWritingTools}>
+          <Pressable accessibilityRole="button" style={styles.promptDetails} disabled={submitting || expansion.busy}
+            onPress={() => {
+              if (!isSignedIn || needsUsername) { openSignIn(); return; }
+              void expansion.toggle();
+            }}>
+            {expansion.busy ? <ActivityIndicator size="small" /> : <Icon name={expansion.canUndo ? "Undo2" : "Sparkles"} size={16} color="#A1A1AA" />}
+            <Text style={styles.promptHint}>{t(expansion.canUndo ? "common.undo" : "calls.expand")}</Text>
+          </Pressable>
+          <TranslateRequestField text={description} setText={setDescription} limit={DESC_MAX} disabled={submitting || expansion.busy} />
+        </View>
+      )}
       {attachments.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.promptPreviews}>
         {attachments.map((attachment, index) => <View key={`${attachment.uri}-${index}`} style={styles.promptAttachment}>
           <ThemePanel style={styles.promptThumbnail}>
@@ -1385,11 +1399,21 @@ function FeatureRequestsBoard() {
           })}
         </View>
 
-        {/* One scrollable row: sort chips first (Requests only -- the other
-            tabs are ordered by ship date), then every category, with the
-            GitHub link pinned bottom-right. Sort and category are independent
-            selections, each with its own active chip. Mirrors web. */}
+        {/* Keep the author filter reachable when the sort/category strip scrolls. */}
         <View style={styles.bentoFooter}>
+          <Pressable
+            onPress={() => (person ? setPerson(null) : setPersonPickerOpen(true))}
+            accessibilityRole="button"
+            accessibilityLabel={person ? t("features.clearPerson", "Show everyone") : t("features.byPerson", "By person")}
+            accessibilityState={{ selected: !!person }}
+            testID="build-by-person"
+            style={[styles.chip, styles.chipRow, styles.personFilter, !!person && styles.chipActive]}
+          >
+            <Icon name={person ? "X" : "User"} size={13} color={person ? "#FFFFFF" : "#A1A1AA"} />
+            <Text numberOfLines={1} style={[styles.chipText, { flexShrink: 1 }, !!person && styles.chipTextActive]}>
+              {person ? (person.username ? `@${person.username}` : `${person.wallet.slice(0, 6)}…`) : t("features.byPerson", "By person")}
+            </Text>
+          </Pressable>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -1413,19 +1437,6 @@ function FeatureRequestsBoard() {
                 </Text>
               </Pressable>
             ))}
-            <Pressable
-              onPress={() => (person ? setPerson(null) : setPersonPickerOpen(true))}
-              accessibilityRole="button"
-              accessibilityLabel={person ? t("features.clearPerson", "Show everyone") : undefined}
-              accessibilityState={{ selected: !!person }}
-              testID="build-by-person"
-              style={[styles.chip, !!person && styles.chipActive, { flexDirection: "row", alignItems: "center", gap: 4 }]}
-            >
-              <Icon name={person ? "X" : "User"} size={13} color={person ? "#FFFFFF" : "#A1A1AA"} />
-              <Text style={[styles.chipText, !!person && styles.chipTextActive]}>
-                {person ? (person.username ? `@${person.username}` : `${person.wallet.slice(0, 6)}…`) : t("features.byPerson", "By person")}
-              </Text>
-            </Pressable>
             <View style={styles.filterDivider} />
           </>}
           <Pressable
@@ -1508,7 +1519,7 @@ function FeatureRequestsBoard() {
             <View style={tab !== "requests" || showNotFeasible ? { display: "none" } : undefined}>
               <PromptComposer focusRequest={composerFocus} bugReportFocus={bugReportFocus} onInputFocus={revealListInput} submitting={submitMutation.isPending} onSubmit={async v => {
                 const result = await submitMutation.mutateAsync(v);
-                setCategory("all"); setSearch.complete(search, ""); setSort("newest");
+                setPerson(null); setCategory("all"); setSearch.complete(search, ""); setSort("newest");
                 return result;
               }} />
             </View>
@@ -1569,7 +1580,6 @@ function FeatureRequestsBoard() {
       {personPickerOpen && (
         <BuildPersonPicker
           visible
-          rows={[...(shipped.data ?? []), ...(inProgress.data ?? []), ...requestItems]}
           onPick={(next) => { setPerson(next); setMineOnly(false); }}
           onClose={() => setPersonPickerOpen(false)}
         />
@@ -1617,6 +1627,7 @@ const styles = StyleSheet.create({
   privateBannerText: { flex: 1, color: "#D4D4D8", fontSize: 13, lineHeight: 18 },
   privateSectionTitle: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 4 },
   promptCount: { color: "#808089", fontSize: 11 },
+  promptWritingTools: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 18 },
   promptDetails: { flexDirection: "row", alignItems: "center", gap: 6, paddingTop: 12 },
 
   // Header bento — zinc-900, 16pt radius, 16pt padding, 8pt page gutter.
@@ -1712,6 +1723,7 @@ const styles = StyleSheet.create({
   strip: { flexGrow: 0 },
   stripContent: { gap: 8, paddingBottom: 4, alignItems: "center" },
   bentoFooter: { flexDirection: "row", alignItems: "center", gap: 8 },
+  personFilter: { maxWidth: "38%", marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
   bentoFooterSorts: { flex: 1, minWidth: 0 },
   filterDivider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
   githubLink: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0, paddingVertical: 6 },

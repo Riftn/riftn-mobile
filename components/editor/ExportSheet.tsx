@@ -1,3 +1,5 @@
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import DocumentImageQualityControls from "./DocumentImageQualityControls";
 import { documentImageScale, type DocumentImageProfile } from "../../libs/editor/documentImageProfile";
 import JpegQualityControl from "./JpegQualityControl";
@@ -5,7 +7,7 @@ import SectionExportPicker from "./SectionExportPicker";
 import type { DesignPageSection } from "../../libs/editor/pageDetails";
 import { pageFilenamePatternError } from "../../libs/editor/pageFilenamePattern";
 import React, { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, Switch, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
@@ -81,10 +83,11 @@ export default function ExportSheet(props: {
   };
   return (
     <Modal visible={props.visible} transparent animationType="slide" onRequestClose={props.onCancel}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Pressable className="flex-1 bg-black/60" onPress={props.onCancel} accessibilityRole="button" accessibilityLabel={t("common.close")} />
       {/* The modal draws behind the nav bar (edge-to-edge), so the sheet pays the inset itself. */}
-      <View className="rounded-t-3xl bg-theme-neutrals-800 p-5" style={{ maxHeight: "90%", flexShrink: 1, paddingBottom: insets.bottom + 20 }}>
-        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 14 }}>
+      <DraggableSheet onPullClose={props.onCancel} enabled={!props.busy} className="rounded-t-3xl bg-theme-neutrals-800 p-5" style={{ maxHeight: "90%", flexShrink: 1, paddingBottom: insets.bottom + 20 }}>
+        <SheetScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 14 }}>
         <Text className="text-white text-lg font-semibold">{t("editor.app.export")}</Text>
         <View>
           <Text className="text-theme-neutrals-300 text-xs mb-2">{t("editor.export.format")}</Text>
@@ -162,8 +165,9 @@ export default function ExportSheet(props: {
           <Icon name="Send" size={18} color="#fff" />
           <Text className="text-white font-semibold">{t("editor.app.postToDehub")}</Text>
         </Pressable>}
-        </ScrollView>
-      </View>
+        </SheetScrollView>
+      </DraggableSheet>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

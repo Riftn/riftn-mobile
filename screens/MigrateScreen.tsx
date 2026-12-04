@@ -742,7 +742,7 @@ export default function MigrateScreen() {
       <GlassModal
         visible={editing !== null}
         onClose={() => setEditing(null)}
-        presentation="bottom"
+        presentation="bottom" dragFromContent
         maxHeight="80%"
         blurIntensity={30}
       >

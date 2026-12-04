@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
+import { GlossaryContent } from "./GlossaryScreen";
 import ScreenHeader from "../components/ScreenHeader";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -71,7 +72,7 @@ const SECTION_DEFS: GuideSectionDef[] = [
   { id: "post-info", icon: "BookOpen", steps: 6, tips: 3 },
   { id: "trading-fractions", icon: "ShoppingCart", steps: 4, tips: 3 },
   { id: "minting-posts", icon: "SquarePen", steps: 6, tips: 4 },
-  { id: "glossary", icon: "BookOpen", steps: 4, tips: 2 },
+  { id: "glossary", icon: "BookOpen", steps: 0 },
 ];
 
 const numbered = (n = 0) => Array.from({ length: n }, (_, i) => i + 1);
@@ -187,6 +188,7 @@ export default function GuideScreen() {
                 {isOpen && (
                   <View style={styles.sectionBody}>
                     <Text style={styles.intro}>{section.intro}</Text>
+                    {section.id === "glossary" && <GlossaryContent embedded />}
 
                     {section.steps.map((step, i) => (
                       <View key={i} style={styles.stepRow}>

@@ -41,6 +41,7 @@ export interface BadgeProgressProps {
   lock?: BadgeLock | null;
   /** Drop the ladder strip, for tight columns. */
   compact?: boolean;
+  username?: string;
 }
 
 /** Compact DHB, in the shape the wallet screens use. */
@@ -60,7 +61,7 @@ function formatUsd(value: number): string {
   return `$${value.toFixed(2)}`;
 }
 
-export function BadgeProgress({ balance, lock, compact = false }: BadgeProgressProps) {
+export function BadgeProgress({ balance, lock, username, compact = false }: BadgeProgressProps) {
   const { t } = useTranslation();
   const tierLabel = useBadgeTierLabel();
   const scale = useBadgeScale();
@@ -68,8 +69,8 @@ export function BadgeProgress({ balance, lock, compact = false }: BadgeProgressP
 
   const ladder = useMemo(() => badgeThresholds(scale), [scale]);
   const standing = useMemo(
-    () => getBadgeStanding(balance, { scale, lock }),
-    [balance, scale, lock],
+    () => getBadgeStanding(balance, { scale, lock, username }),
+    [balance, scale, lock, username],
   );
 
   const percent = Math.round(standing.progress * 100);

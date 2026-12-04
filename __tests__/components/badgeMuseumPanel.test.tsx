@@ -69,11 +69,10 @@ it('is off until the owner switches it on', () => {
   expect(badgeMuseumIsShown({ badgeMuseumVisibility: 'public' })).toBe(true);
 });
 
-it('puts the three rarest earned medals on the profile podium when switched on', () => {
+it('puts the four rarest earned medals in the profile strip when switched on', () => {
   mockData = museum();
   render(<BadgeMuseumPanel address="0xabc" />);
-  // Second, first, third: the rarest stands in the middle.
-  expect(medalIcons()).toEqual(['Heart', 'Users', 'Clapperboard']);
+  expect(medalIcons()).toEqual(['Users', 'Heart', 'Clapperboard', 'Eye']);
   expect(screen.getByText(/badgeMuseum\.seeAll/)).toBeTruthy();
 });
 

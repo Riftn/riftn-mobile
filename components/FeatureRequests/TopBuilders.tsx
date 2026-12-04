@@ -21,7 +21,8 @@ import { ThemeIcon } from "../page/PageKit";
 import { getAvatarUrl } from "../../libs/misc";
 import { minimalFlat } from "../../theme/minimal";
 import Icon from "../ui/Icon";
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL_UNBLURRED } from "../../theme/sheetGlass";
 import { getAccountSummaries } from "../../services/user.service";
 import {
@@ -61,14 +62,15 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
         <Icon name="Info" size={14} color="#A1A1AA" />
       </Pressable>
       <Modal visible={open} transparent animationType="none" statusBarTranslucent onRequestClose={close}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
         <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} style={StyleSheet.absoluteFill}>
           <Pressable style={styles.infoScrim} onPress={close} accessibilityRole="button" accessibilityLabel={t("common.close", "Close")} />
         </Animated.View>
-        <Animated.View entering={SlideInDown.duration(220)} exiting={SlideOutDown.duration(180)} style={[styles.infoSheet, { paddingBottom: insets.bottom + 18 }]}>
-          <SheetDismissHandle onClose={close} style={styles.infoHandleZone}>
+        <DraggableSheet onPullClose={close} entering={SlideInDown.duration(220)} exiting={SlideOutDown.duration(180)} style={[styles.infoSheet, { paddingBottom: insets.bottom + 18 }]}>
+          <View style={styles.infoHandleZone}>
             <View style={styles.infoHandle} />
             <Text style={styles.infoTitle}>{t("features.topBuilders.infoTitle", "How points work")}</Text>
-          </SheetDismissHandle>
+          </View>
           {rows.map(([c, n, label]) => (
             <View key={label} style={styles.infoRow}>
               <View style={[styles.dot, { backgroundColor: c }]} />
@@ -77,7 +79,8 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
             </View>
           ))}
           <Text style={styles.infoCap}>{t("features.topBuilders.infoCap", "Comments count up to {{n}} per period.", { n: COMMENT_CAP })}</Text>
-        </Animated.View>
+        </DraggableSheet>
+        </GestureHandlerRootView>
       </Modal>
     </>
   );

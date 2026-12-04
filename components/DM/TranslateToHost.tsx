@@ -10,9 +10,10 @@
  * Dark values only: libs/jsx/tone flips them on the light themes.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useOpenedOnce } from "../ui/WhenOpened";
 import { SUPPORTED_LANGUAGES } from "../../i18n";
@@ -88,7 +89,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="82%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="82%" blurIntensity={30}>
       <View style={styles.head}>
         <Text style={styles.title}>{t("dmTranslateTo.title", { defaultValue: "Translate to" })}</Text>
         {preview ? (
@@ -118,7 +119,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
           ) : null}
         </View>
       </View>
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <SheetScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!query.trim() ? (
           <>
             <Text style={styles.label}>{t("dmTranslateTo.suggested", { defaultValue: "Suggested" })}</Text>
@@ -175,7 +176,7 @@ export function TranslateToSheet({ request, onClose }: { request: TranslateToReq
             {t("dmTranslateTo.none", { defaultValue: "No language found" })}
           </Text>
         ) : null}
-      </ScrollView>
+      </SheetScrollView>
     </GlassModal>
   );
 }

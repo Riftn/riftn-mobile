@@ -48,15 +48,15 @@ jest.mock('@react-navigation/native', () => ({
 }));
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: { children: React.ReactNode }) => children,
-  Gesture: { Pan: () => {
+  Gesture: { Native: () => ({}), Pan: () => {
     const gesture: Record<string, unknown> = {};
-    ['activeOffsetY', 'failOffsetX', 'activeOffsetX', 'failOffsetY', 'enabled', 'onStart', 'onUpdate', 'onEnd', 'onFinalize'].forEach(key => { gesture[key] = () => gesture; });
+    ['activeOffsetY', 'failOffsetX', 'onBegin', 'simultaneousWithExternalGesture', 'activeOffsetX', 'failOffsetY', 'enabled', 'onStart', 'onUpdate', 'onEnd', 'onFinalize'].forEach(key => { gesture[key] = () => gesture; });
     return gesture;
   } },
 }));
 jest.mock('../../components/common/Reorder', () => ({
   ReorderItem: ({ children }: { children: React.ReactNode }) => children,
-  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} } } }),
+  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} }, scroll: { value: 0 } } }),
   justDropped: () => false,
 }));
 jest.mock('react-native-reanimated', () => ({
@@ -106,7 +106,7 @@ const destinations = [
   ['nav.governance', 'Governance'], ['nav.dao', 'Dao'], ['screens.work', 'Work'],
   ['nav.affiliate', 'Affiliate'], ['nav.careers', 'Careers'], ['screens.stores', 'Stores'], ['screens.usernames', 'Usernames'], ['nav.fractions', 'Fractions'], ['screens.accounts', 'Accounts'],
   ['nav.agents', 'Agents'], ['nav.ads', 'Ads'], ['nav.tv', 'TV'], ['nav.arcade', 'Arcade'],
-  ['nav.converter', 'Converter'], ['nav.migrate', 'Migrate'], ['nav.glossary', 'Glossary'], ['nav.guide', 'Guide'],
+  ['nav.converter', 'Converter'], ['nav.migrate', 'Migrate'], ['nav.guide', 'Guide'],
   ['nav.connectAi', 'Connect'],
 ] as const;
 
@@ -228,6 +228,16 @@ it('searches Explore with the menu query and opens documentation links', () => {
   expect(mockDispatch).toHaveBeenCalledWith({ type: 'NAVIGATE', payload: { name: 'App', params: { screen: 'Root', params: {
     screen: 'Explore', params: { q: 'hello', ts: expect.any(Number) },
   }, pop: true } } });
+});
+
+it('keeps the glossary in Guide and opens the standalone page through search', () => {
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  expect(view.queryByLabelText('nav.glossary')).toBeNull();
+  fireEvent.changeText(view.getByLabelText('sidebar.searchMenu'), 'nav.glossary');
+  fireEvent.press(view.getByLabelText('nav.glossary'));
+  expect(mockDispatch).toHaveBeenCalledWith({ type: 'NAVIGATE', payload: {
+    name: 'App', params: { screen: 'Glossary', params: undefined },
+  } });
 });
 
 it('leaves Home and the feed tabs off the resting menu but finds Home by search', () => {

@@ -22,11 +22,12 @@ import { avatarOf, nameOf, playable } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import StoryCreateBar, { StoryCreateTile } from "./StoryCreateBar";
+import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
 import { formatShortAgo } from "../../libs/date.util";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
-import { setActivityBarHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
+import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "./ActivityShelfMenu";
 import { avatarRadius } from "../../libs/avatar-shape";
 
@@ -115,19 +116,7 @@ export function StoryShelfWarm() {
 
 function StoryShelf() {
   const { hidden, dismissed } = useActivityShelfPreferences();
-  return hidden ? <RestoreActivityBar /> : <VisibleStoryShelf dismissed={dismissed} />;
-}
-
-function RestoreActivityBar() {
-  const { t } = useTranslation();
-  const c = usePillColors();
-  return (
-    <TouchableOpacity accessibilityRole="button" onPress={() => setActivityBarHidden(false)}
-      style={[styles.restore, { borderColor: c.line, backgroundColor: c.fill }]}>
-      <Icon name="Eye" size={16} color={c.ink} />
-      <Text style={[styles.name, { color: c.ink }]}>{t("stories.activity.showBar", { defaultValue: "Show activity bar" })}</Text>
-    </TouchableOpacity>
-  );
+  return hidden ? <StoryCreateBar /> : <VisibleStoryShelf dismissed={dismissed} />;
 }
 
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
@@ -146,6 +135,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     : null, [pagerRef]);
   const [menu, setMenu] = useState<{ target?: ActivityTarget } | null>();
   const closeMenu = useCallback(() => setMenu(null), []);
+  const createIndex = useCreateBackground();
+  const [createInView, setCreateInView] = useState(true);
   const openBarMenu = () => setMenu({});
   const menuElement = menu !== undefined && <ActivityShelfMenu target={menu?.target} visible={!!menu} onClose={closeMenu} />;
 
@@ -188,7 +179,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     if (!holding) saveShelfSeat(seat);
   }, [holding, seat]);
   if (holding ? lastSeat === "none" || (lastSeat === "ask" && !me) : hidden) return null;
-  if (holding ? lastSeat === "ask" : bare) return <><StoryCreateBar onActivityOptions={openBarMenu} />{menuElement}</>;
+  if (holding ? lastSeat === "ask" : bare) return <StoryCreateBar />;
 
   const showMe = !!(storiesEnabled && me && (pending || ownWatchable));
   const shownOthers = storiesEnabled ? others : [];
@@ -201,6 +192,10 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       horizontal
       nestedScrollEnabled
       scrollEnabled={!single}
+      onScrollBeginDrag={createIndex >= 0 ? () => setCreateInView(false) : undefined}
+      onScrollEndDrag={createIndex >= 0 ? e => setCreateInView(e.nativeEvent.contentOffset.x < 22) : undefined}
+      onMomentumScrollBegin={createIndex >= 0 ? () => setCreateInView(false) : undefined}
+      onMomentumScrollEnd={createIndex >= 0 ? e => setCreateInView(e.nativeEvent.contentOffset.x < 22) : undefined}
       directionalLockEnabled
       bounces={false}
       overScrollMode="never"
@@ -208,7 +203,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       contentContainerStyle={[styles.row, single && styles.singleRow]}
       style={styles.wrap}
     >
-      {(storiesEnabled || holding) && me ? <CreateTile onActivityOptions={openBarMenu} /> : null}
+      {(storiesEnabled || holding) && me ? <CreateTile index={createIndex} paused={holding || !!menu || (!single && !createInView)} /> : null}
       {showMe ? (
         <MeTile
           single={single}
@@ -258,12 +253,12 @@ const FACE_RADIUS = avatarRadius(FACE_SIZE);
 const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
 const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
 
-function CreateTile({ onActivityOptions }: { onActivityOptions: () => void }) {
+function CreateTile({ index, paused }: { index: number; paused: boolean }) {
   const { ink, ring } = usePillColors();
   return (
-    <StoryCreateTile height={PILL_H} onActivityOptions={onActivityOptions}>
-      <View style={[styles.createKey, { borderColor: ring }]}>
-        <Icon name="Plus" size={18} color={ink} strokeWidth={2} />
+    <StoryCreateTile height={PILL_H} keyStyle={styles.createKey} index={index} paused={paused}>
+      <View style={[styles.createKey, { borderColor: index >= 0 ? "rgba(255,255,255,0.2)" : ring }]}>
+        <Icon name="Plus" size={18} color={index >= 0 ? "hsla(0,0%,100%,1)" : ink} strokeWidth={2} />
       </View>
     </StoryCreateTile>
   );
@@ -471,7 +466,6 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
 }
 
 const styles = StyleSheet.create({
-  restore: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, marginVertical: 6, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1 },
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
   // Same size as the ringed faces in the pills, like the web row (Requests c6031b59).
   createKey: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },

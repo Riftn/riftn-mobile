@@ -34,13 +34,13 @@ import {
   Text,
   TextInput,
   Pressable,
-  ScrollView,
   ActivityIndicator,
 } from "react-native";
 import SmartImage from "./SmartImage";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useBookBoost, useSuperpowerLadder, useSuperpowers } from "../../hooks/useSuperpowers";
 import {
@@ -266,7 +266,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
     }`;
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       {/* The panel caps its height; shrinking here (not a % max-height, which
           resolves against nothing) keeps the Spend button on screen and lets
           the list scroll instead. */}
@@ -281,7 +281,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
           </Pressable>
         </View>
 
-        <ScrollView
+        <SheetScrollView
           style={{ flexShrink: 1 }}
           contentContainerClassName="gap-3"
           keyboardShouldPersistTaps="handled"
@@ -530,7 +530,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
               </View>
             </View>
           ) : null}
-        </ScrollView>
+        </SheetScrollView>
 
         <Pressable
           onPress={handleSpend}

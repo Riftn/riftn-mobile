@@ -77,13 +77,13 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
           setShown((v) => !v);
           if (!shown) setBoardOpen(true);
         }}
-        hitSlop={8}
+        hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ expanded: shown }}
         style={({ pressed }) => ({ height: 30, justifyContent: "center", opacity: pressed ? 0.85 : 1 })}
       >
-        <EarlySupporterBadgeArt size={22} />
+        <EarlySupporterBadgeArt size={18} />
       </Pressable>
       {shown ? (
         <Animated.View style={{ flexShrink: 1, opacity: fade, transform: [{ translateX: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
@@ -97,7 +97,7 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
           </Text>
         </Animated.View>
       ) : null}
-      <GlassModal visible={boardOpen} onClose={() => setBoardOpen(false)} presentation="bottom" blurIntensity={50}>
+      <GlassModal visible={boardOpen} onClose={() => setBoardOpen(false)} presentation="bottom" dragFromContent blurIntensity={50}>
         <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28, gap: 6 }}>
           <View style={{ alignItems: "center", paddingBottom: 6 }}>
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: isLight ? "hsla(0, 0%, 0%, 0.15)" : "hsla(0, 0%, 100%, 0.2)" }} />

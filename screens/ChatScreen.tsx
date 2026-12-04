@@ -420,9 +420,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     useCallback(() => {
       if (!currentConvId) return;
       const id = String(currentConvId);
-      setOpenConversation(id);
-      return () => clearOpenConversation(id);
-    }, [currentConvId]),
+      setOpenConversation(id, address);
+      return () => clearOpenConversation(id, address);
+    }, [currentConvId, address]),
   );
 
   const currentConversation = useMemo(
@@ -722,9 +722,17 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     unreadPlacedRef.current = true;
     readTrackingRef.current = true;
   }, []);
-  useEffect(() => () => { scrollEpoch.current++; }, []);
+  useFocusEffect(useCallback(() => {
+    // Invalidate scheduled jumps as soon as the route loses focus, including
+    // when it stays mounted behind another screen.
+    return () => { scrollEpoch.current++; };
+  }, []));
   const scrollToBottom = useCallback(() => {
+    if (!navigation.isFocused()) return;
     takeScrollControl();
+    // Offset zero follows new rows natively. Starting a second animation
+    // here interrupts the keyboard and interactive back gestures on iOS.
+    if (scrollYRef.current === 0 && isAtBottomRef.current) return;
     const epoch = scrollEpoch.current;
     requestAnimationFrame(() => {
       if (epoch !== scrollEpoch.current) return;
@@ -742,7 +750,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         }
       } catch {}
     });
-  }, [takeScrollControl]);
+  }, [navigation, takeScrollControl]);
 
   const onScroll = useCallback((e: any) => {
     const { contentOffset, layoutMeasurement } = e.nativeEvent || {};
@@ -954,14 +962,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linkKey]);
-
-  // The inverted list already anchors offset zero while the composer resizes.
-  // Animating there on each layout or keyboard frame also fights interactive back.
-  const onContentSizeChange = useCallback(() => {
-    if (isAtBottomRef.current && scrollYRef.current > 0) {
-      listRef.current?.scrollToOffset({ offset: 0, animated: false });
-    }
-  }, []);
 
   // Encryption identity: opening a chat only loads a key already in the
   // keychain. Making one takes a signature (the unlock sheet on a locked
@@ -2757,7 +2757,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               onScroll={onScroll}
               onScrollBeginDrag={takeScrollControl}
               scrollEventThrottle={16}
-              onContentSizeChange={onContentSizeChange}
               onEndReached={loadMore}
               onEndReachedThreshold={0.3}
               // Fewer offscreen screens and smaller batches: the JS thread

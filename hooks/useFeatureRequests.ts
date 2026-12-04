@@ -142,6 +142,7 @@ export function patchFeatureRow(
 function invalidateFeatureRows(queryClient: ReturnType<typeof useQueryClient>) {
   for (const queryKey of FEATURE_ROW_KEYS) queryClient.invalidateQueries({ queryKey });
   queryClient.invalidateQueries({ queryKey: ["feature-requests-total-count"] });
+  queryClient.invalidateQueries({ queryKey: ["feature-request-people"] });
 }
 
 /** Shipped items are pulled out into their own section, as on web. */
@@ -212,6 +213,39 @@ function escapeFilterValue(value: string): string {
 function useWallet(): string | null {
   const user = useUser() as any;
   return (user?.walletAddress || user?.address || null) as string | null;
+}
+
+/** Only mounted while choosing an author. The board itself may be filtered or paged. */
+export function useFeatureRequestPeople() {
+  return useQuery({
+    queryKey: ["feature-request-people"],
+    queryFn: async ({ signal }) => {
+      const byWallet = new Map<string, { wallet: string; username: string | null; count: number }>();
+      const pageSize = 500;
+      for (let offset = 0; ; offset += pageSize) {
+        const { data, error } = await supabase.from("feature_requests")
+          .select("author_wallet_address,author_username")
+          .order("created_at", { ascending: true })
+          .order("id", { ascending: true })
+          .range(offset, offset + pageSize - 1)
+          .abortSignal(signal);
+        if (error) throw error;
+        for (const row of data ?? []) {
+          const wallet = row.author_wallet_address?.toLowerCase();
+          if (!wallet) continue;
+          const entry = byWallet.get(wallet) ?? { wallet, username: null, count: 0 };
+          entry.count += 1;
+          if (row.author_username && row.author_username.toLowerCase() !== wallet) {
+            entry.username = row.author_username;
+          }
+          byWallet.set(wallet, entry);
+        }
+        if (!data || data.length < pageSize) break;
+      }
+      return [...byWallet.values()].sort((a, b) => b.count - a.count);
+    },
+    staleTime: 60_000,
+  });
 }
 
 export function useFeatureRequests(
@@ -687,6 +721,7 @@ export function useSubmitFeatureRequest() {
       queryClient.invalidateQueries({ queryKey: ["feature-requests"] });
       queryClient.invalidateQueries({ queryKey: ["feature-requests-total-count"] });
       queryClient.invalidateQueries({ queryKey: ["feature-requests-private"] });
+      queryClient.invalidateQueries({ queryKey: ["feature-request-people"] });
       const listKey = variables.isPrivate ? "feature-requests-private" : "feature-requests";
       // A request posted without a title is named on the server a moment
       // later; look again so the new heading replaces the repeated first line.

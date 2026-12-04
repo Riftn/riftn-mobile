@@ -100,11 +100,10 @@ const getDateLabel = (iso: string, t: TFunction, lang?: string): string => {
   return d.toLocaleDateString(lang || undefined, { month: "short", day: "numeric", year: "numeric" });
 };
 
-/** Insert date separators between messages from different days */
-/** Older pages Public Chat may pull in at open to reach where you left off. */
-/** Holds the line being read when older history is added above it. */
+// While reading history, hold the visible row when newer messages arrive.
 const MAINTAIN_POSITION = { minIndexForVisible: 0 } as const;
 
+/** Older pages Public Chat may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
 /** Longest the list stays hidden waiting for the unread line before it opens at the newest. */
 const REVEAL_CAP_MS = 1800;
@@ -119,8 +118,7 @@ const buildListItems = (
   lang?: string,
   pinnedMessages?: LiveChatMessageData[],
 ): ListItem[] => {
-  // Merge any pinned messages not already in the main messages array so they
-  // can be scrolled to even if they're older than the loaded message window.
+  // Include pinned messages outside the loaded window so they remain reachable.
   const messageIds = new Set(messages.map((m) => m._id));
   const extraPinned = (pinnedMessages || []).filter((m) => !messageIds.has(m._id));
   const allMessages =
@@ -141,7 +139,8 @@ const buildListItems = (
     }
     items.push({ type: "message", data: msg });
   }
-  return items;
+  // Build date separators chronologically, then invert only the display rows.
+  return items.reverse();
 };
 
 const LiveChatScreen: React.FC = () => {
@@ -204,11 +203,8 @@ const LiveChatScreen: React.FC = () => {
   // the list rides with it, so the newest lines go up with the keyboard
   // instead of disappearing under it.
   const keyboard = useKeyboardRide();
-  // The composer grows with a reply strip, an attachment preview or multiline
-  // text, so the list pads by its measured height rather than a fixed guess
-  // that let the newest messages slide under it.
+  // End the list above the composer so covered rows never count as read.
   const [composerHeight, setComposerHeight] = useState(80);
-  const listBottomPadding = composerHeight + 8;
 
   // Tell the alert engine the room is on screen. It drops its own connection
   // while this is true: there is nothing to announce to someone already
@@ -327,19 +323,14 @@ const LiveChatScreen: React.FC = () => {
   // Empty space under the last line (a short chat): that much keyboard can
   // rise before the list has to move.
   const listSlack = useSharedValue(0);
-  const isAtBottomRef = useRef(true);
-  // Mirrors isAtBottomRef for the jump-to-latest button: a ref alone never
-  // re-renders, so scrolling up did not show the button until something else did.
-  const [atBottom, setAtBottom] = useState(true);
+  const [nearBottom, setNearBottom] = useState(true);
+  const atBottom = nearBottom && !hasNewer;
   const messagesRef = useRef<LiveChatMessageData[]>([]);
   messagesRef.current = messages;
   const contentHeightRef = useRef(0);
-  const measuredFirstMessage = useRef<string | undefined>(undefined);
   const layoutHeightRef = useRef(0);
   const scrollOffsetRef = useRef(0);
-  const hasInitialScrolledRef = useRef(false);
-  const initialRevealFrame = useRef<number | null>(null);
-  const [initialScrollDone, setInitialScrollDone] = useState(false);
+  const [listReady, setListReady] = useState(false);
 
   const myAddress = useMemo(
     () => (user?.walletAddress || user?.address || "").toLowerCase(),
@@ -358,151 +349,34 @@ const LiveChatScreen: React.FC = () => {
   );
 
   const scrollEpoch = useRef(0);
-  useEffect(() => () => { scrollEpoch.current++; }, []);
+  useFocusEffect(useCallback(() => () => { scrollEpoch.current++; }, []));
+
+  // The newest row lives at native offset zero. Only explicit navigation or
+  // sending may move us there. Measuring a row or resizing the composer cannot.
   const scrollToBottom = useCallback((animated = true) => {
     const epoch = ++scrollEpoch.current;
-    const maxOffset = contentHeightRef.current - layoutHeightRef.current;
-    if (maxOffset > 0) {
-      // From far up an animated scroll crawls through unmeasured rows and
-      // stutters: hop to just over a screen above the end, then glide.
-      const lead = Math.round(layoutHeightRef.current * 1.25);
-      if (animated && maxOffset - scrollOffsetRef.current > lead) {
-        flatListRef.current?.scrollToOffset({ offset: maxOffset - lead, animated: false });
-        requestAnimationFrame(() => {
-          if (epoch === scrollEpoch.current) flatListRef.current?.scrollToOffset({ offset: maxOffset, animated: true });
-        });
-        return;
-      }
-      flatListRef.current?.scrollToOffset({ offset: maxOffset, animated });
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Content measurement owns following the tail. A second delayed animated
-  // scroll here used to race it when cached and server history both arrived.
-  useEffect(() => () => {
-    if (initialRevealFrame.current !== null) cancelAnimationFrame(initialRevealFrame.current);
-  }, []);
-
-  const handleContentSizeChange = useCallback((_w: number, h: number) => {
-    contentHeightRef.current = h;
-    listSlack.value = Math.max(0, layoutHeightRef.current - h);
-    const firstId = messagesRef.current[0]?._id;
-    const prepended = measuredFirstMessage.current !== undefined &&
-      measuredFirstMessage.current !== firstId;
-    measuredFirstMessage.current = firstId;
-
-    // ── Phase 1: initial setup (list hidden via opacity 0) ──
-    if (!hasInitialScrolledRef.current) {
-      if (messagesRef.current.length === 0 || layoutHeightRef.current === 0) return;
-      if (initialRevealFrame.current !== null) {
-        cancelAnimationFrame(initialRevealFrame.current);
-        initialRevealFrame.current = null;
-      }
-
-      // History that fits on one screen is already "at the bottom". Content
-      // size only reports again when it changes, so returning here left the
-      // list at opacity 0 for good.
-      if (h <= layoutHeightRef.current) {
-        hasInitialScrolledRef.current = true;
-        scrollOffsetRef.current = 0;
-        setInitialScrollDone(true);
-        return;
-      }
-
-      flatListRef.current?.scrollToOffset({ offset: h - layoutHeightRef.current, animated: false });
-
-      // Give the list a frame to apply the offset, then reveal after the final
-      // measured size has stayed stable for a frame.
-      initialRevealFrame.current = requestAnimationFrame(() => {
-        initialRevealFrame.current = requestAnimationFrame(() => {
-          initialRevealFrame.current = null;
-          hasInitialScrolledRef.current = true;
-          const finalOffset = Math.max(0, contentHeightRef.current - layoutHeightRef.current);
-          flatListRef.current?.scrollToOffset({ offset: finalOffset, animated: false });
-          scrollOffsetRef.current = finalOffset;
-          setInitialScrollDone(true);
-        });
+    const lead = Math.round(layoutHeightRef.current * 1.25);
+    if (animated && lead > 0 && scrollOffsetRef.current > lead) {
+      flatListRef.current?.scrollToOffset({ offset: lead, animated: false });
+      requestAnimationFrame(() => {
+        if (epoch === scrollEpoch.current) flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
       });
       return;
     }
+    flatListRef.current?.scrollToOffset({ offset: 0, animated });
+  }, []);
 
-    // ── Phase 2: normal operation ──
-    if (composerGrowth.current) {
-      applyComposerGrowth();
-      return;
-    }
-    // Older lines loaded above a reader who scrolled up are held in place by
-    // the list itself (maintainVisibleContentPosition). Correcting the offset
-    // here as well only caught the first measure: the rest of the page was
-    // drawn in later batches, so on Android the view still jumped to the top.
-    if (prepended && !isAtBottomRef.current) return;
-    if (isAtBottomRef.current) {
-      scrollToBottom(false);
-    }
-  }, [scrollToBottom]);
-
-  // A first page that fits on one screen can never be scrolled up from: keep
-  // reading back until it fills the screen or the history runs out.
-  useEffect(() => {
-    if (!initialScrollDone || !hasMore || loadingMore || messages.length === 0) return;
-    if (contentHeightRef.current > 0 && contentHeightRef.current <= layoutHeightRef.current) loadMoreMessages();
-  }, [initialScrollDone, hasMore, loadingMore, messages.length, loadMoreMessages]);
-
-  const handleLayout = useCallback((e: { nativeEvent: { layout: { height: number } } }) => {
-    layoutHeightRef.current = e.nativeEvent.layout.height;
-    listSlack.value = Math.max(0, layoutHeightRef.current - contentHeightRef.current);
+  const handleContentSizeChange = useCallback((_w: number, height: number) => {
+    contentHeightRef.current = height;
+    listSlack.value = Math.max(0, layoutHeightRef.current - height);
   }, [listSlack]);
 
-  // The reply strip (or an attachment, or a second line of text) makes the
-  // composer taller. Scroll by the same amount so the lines that were just
-  // above it stay just above it, rather than the newest one going under it.
-  const prevComposerHeight = useRef(composerHeight);
-  const composerGrowth = useRef(0);
-  const applyComposerGrowth = useCallback(() => {
-    const delta = composerGrowth.current;
-    if (!delta) return;
-    composerGrowth.current = 0;
-    // Not clamped to the measured content: the list may not have reported its
-    // new padding yet, and the scroll view clamps to the real end itself.
-    const next = Math.max(0, scrollOffsetRef.current + delta);
-    flatListRef.current?.scrollToOffset({ offset: next, animated: false });
-    scrollOffsetRef.current = next;
-  }, []);
-  useEffect(() => {
-    const delta = composerHeight - prevComposerHeight.current;
-    prevComposerHeight.current = composerHeight;
-    if (!delta || !hasInitialScrolledRef.current) return;
-    // Applied once the list has measured its new padding (the content-size
-    // callback below), with a fallback for a size change it never reports.
-    composerGrowth.current += delta;
-    const timer = setTimeout(applyComposerGrowth, 80);
-    return () => clearTimeout(timer);
-  }, [composerHeight, applyComposerGrowth]);
-
-  const handleScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      // Programmatic positioning during the hidden initial render is not a
-      // reader scrolling up. In particular, it must not fetch older history.
-      if (!hasInitialScrolledRef.current) return;
-      const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-      scrollOffsetRef.current = contentOffset.y;
-      const distanceFromBottom = contentSize.height - layoutMeasurement.height - contentOffset.y;
-      // An older stretch opened from search has no "bottom" to follow: its
-      // end reads the next lines on, it does not pin the list there.
-      const nextAtBottom = distanceFromBottom <= 12 && !hasNewer;
-      // Same-value sets bail out in React, so this re-renders only on a flip.
-      setAtBottom(nextAtBottom);
-      isAtBottomRef.current = nextAtBottom;
-      if (hasNewer && distanceFromBottom < 300) loadNewerMessages();
-
-      // Load more when scrolled near top (not during initial setup)
-      if (hasInitialScrolledRef.current && contentOffset.y < 100 && hasMore && !loadingMore) {
-        loadMoreMessages();
-      }
-    },
-    [hasMore, loadingMore, loadMoreMessages, hasNewer, loadNewerMessages]
-  );
+  const handleLayout = useCallback((e: { nativeEvent: { layout: { height: number } } }) => {
+    const height = e.nativeEvent.layout.height;
+    layoutHeightRef.current = height;
+    if (contentHeightRef.current > 0) listSlack.value = Math.max(0, height - contentHeightRef.current);
+    if (height > 0) setListReady(true);
+  }, [listSlack]);
 
   // ─── Where you left off ──────────────────────────────────────────────────
   // Signed in, Public Chat opens on the first line you haven't seen (saved on
@@ -523,24 +397,57 @@ const LiveChatScreen: React.FC = () => {
   // then jumping up to the unread line made the chat jolt on every open.
   // Capped, so a slow read spot still opens at the newest line.
   const [landed, setLanded] = useState(false);
+  const hasRows = listItems.length > 0;
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offset = event.nativeEvent.contentOffset.y;
+    const atStart = offset <= 2;
+    if (atStart !== (scrollOffsetRef.current <= 2)) setNearBottom(atStart);
+    scrollOffsetRef.current = offset;
+    if (hasNewer && offset < 300) void loadNewerMessages();
+  }, [hasNewer, loadNewerMessages]);
+
+  // The opening read marker owns pagination until the room is visible.
+  const oldestId = shownMessages[0]?._id;
+  const filledThrough = useRef<string | undefined>(undefined);
+  const loadOlder = useCallback(() => {
+    if (!landed || !hasMore || loadingMore || !oldestId) return;
+    // A short page can trigger both onEndReached and the initial fill.
+    // Stop if a request fails or returns the same page.
+    if (contentHeightRef.current <= layoutHeightRef.current) {
+      if (filledThrough.current === oldestId) return;
+      filledThrough.current = oldestId;
+    }
+    void loadMoreMessages();
+  }, [landed, hasMore, loadingMore, oldestId, loadMoreMessages]);
   useEffect(() => {
-    if (!initialScrollDone || landed) return;
-    const timer = setTimeout(() => setLanded(true), REVEAL_CAP_MS);
+    if (contentHeightRef.current > 0 && contentHeightRef.current <= layoutHeightRef.current) loadOlder();
+  }, [loadOlder]);
+
+  useEffect(() => {
+    if (!listReady || !hasRows || landed) return;
+    const timer = setTimeout(() => {
+      // Once the room is visible, a late read response must not pull it back.
+      if (unreadPlacedRef.current) scrollEpoch.current++;
+      unreadPlacedRef.current = true;
+      readTrackingRef.current = true;
+      setReadDecided(true);
+      setLanded(true);
+    }, REVEAL_CAP_MS);
     return () => clearTimeout(timer);
-  }, [initialScrollDone, landed]);
+  }, [listReady, hasRows, landed]);
   useEffect(() => {
-    if (readDecided || !initialScrollDone || !messages.length || !readSpot.ready) return;
+    if (readDecided || !listReady || !shownMessages.length || !readSpot.ready) return;
     const decide = (anchor: UnreadAnchor | null) => {
       setReadDecided(true);
       setUnreadAnchor(anchor);
-      if (anchor) isAtBottomRef.current = false;
-      else {
+      if (!anchor) {
         readTrackingRef.current = true;
         setLanded(true);
       }
     };
     if (!readSpot.opening || hasNewer) { decide(null); return; }
-    const lines = messages.map((m) => ({
+    const lines = shownMessages.map((m) => ({
       id: m._id,
       mine: !!myAddress && (m.senderAddress || m.sender?.address || "").toLowerCase() === myAddress,
       at: m.createdAt,
@@ -560,13 +467,25 @@ const LiveChatScreen: React.FC = () => {
       return;
     }
     decide(found.kind === "anchor" ? found.anchor : null);
-  }, [readDecided, initialScrollDone, messages, readSpot.ready, readSpot.opening, hasNewer, hasMore, loadingMore, loadMoreMessages, myAddress]);
+  }, [readDecided, listReady, shownMessages, readSpot.ready, readSpot.opening, hasNewer, hasMore, loadingMore, loadMoreMessages, myAddress]);
 
   const listItemsRef = useRef(listItems);
   listItemsRef.current = listItems;
   const unreadAnchorRef = useRef(unreadAnchor);
   unreadAnchorRef.current = unreadAnchor;
-  const indexOfMessage = (id: string) => listItemsRef.current.findIndex((item) => item.type === "message" && item.data._id === id);
+  const indexOfMessage = useCallback((id: string) =>
+    listItemsRef.current.findIndex((item) => item.type === "message" && item.data._id === id), []);
+
+  const scrollRetryRef = useRef(0);
+  const reportReadSpotRef = useRef(() => {});
+  // Keep an unmeasured marker hidden through its bounded index retries.
+  const revealMarker = useCallback((epoch: number) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (epoch !== scrollEpoch.current) return;
+      setLanded(true);
+      readTrackingRef.current = true;
+    }));
+  }, []);
 
   // Land on the marker: its row at the top of the screen.
   useEffect(() => {
@@ -575,32 +494,23 @@ const LiveChatScreen: React.FC = () => {
     if (index < 0) return;
     const timer = requestAnimationFrame(() => {
       if (unreadPlacedRef.current) return;
-      scrollEpoch.current++;
+      const epoch = ++scrollEpoch.current;
       unreadPlacedRef.current = true;
-      isAtBottomRef.current = false;
-      setAtBottom(false);
+      scrollRetryRef.current = 0;
       try {
-        flatListRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
-      } catch { /* onScrollToIndexFailed */ }
-      // Shown once the rows at the marker have drawn.
-      requestAnimationFrame(() => requestAnimationFrame(() => setLanded(true)));
-      setTimeout(() => {
-        readTrackingRef.current = true;
-        reportReadSpotRef.current();
-      }, 250);
+        flatListRef.current?.scrollToIndex({ index, animated: false, viewPosition: 1 });
+      } catch { /* reveal at the nearest available row */ }
+      if (scrollRetryRef.current === 0) revealMarker(epoch);
     });
     return () => cancelAnimationFrame(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unreadAnchor, listItems]);
+  }, [unreadAnchor, listItems, indexOfMessage, revealMarker]);
 
   const visibleRangeRef = useRef<{ min: number; max: number } | null>(null);
-  const scrollRetryRef = useRef(0);
-  const reportReadSpotRef = useRef(() => {});
   reportReadSpotRef.current = () => {
     const range = visibleRangeRef.current;
     if (!range || !readTrackingRef.current || AppState.currentState !== "active") return;
     const list = listItemsRef.current;
-    for (let i = range.max; i >= range.min; i--) {
+    for (let i = range.min; i <= range.max; i++) {
       const item = list[i];
       if (!item || item.type !== "message") continue;
       publicChatUnread.catchUp(account, Date.parse(item.data.createdAt));
@@ -608,29 +518,32 @@ const LiveChatScreen: React.FC = () => {
       return;
     }
   };
+  useEffect(() => {
+    if (landed) reportReadSpotRef.current();
+  }, [landed]);
+
   const rowPositions = useMemo(() => {
-    const after = new Array<number>(listItems.length);
+    const below = new Array<number>(listItems.length);
     let count = 0;
     let marker = -1;
-    for (let i = listItems.length - 1; i >= 0; i--) {
-      after[i] = count;
+    for (let i = 0; i < listItems.length; i++) {
+      below[i] = count;
       const row = listItems[i];
       if (row.type !== "message") continue;
       if (row.data._id === unreadAnchor?.id) marker = i;
       count++;
     }
-    return { after, marker };
+    return { below, marker };
   }, [listItems, unreadAnchor]);
   const positionsRef = useRef(rowPositions);
   positionsRef.current = rowPositions;
   const refreshUnreadJump = useCallback(() => {
     const range = visibleRangeRef.current;
     if (!range) return;
-    const { after, marker: at } = positionsRef.current;
-    setLinesBelow(after[range.max] ?? 0);
-    setUnreadMarkerAbove(at >= 0 && at < range.min);
+    const { below, marker: at } = positionsRef.current;
+    setLinesBelow(below[range.min] ?? 0);
+    setUnreadMarkerAbove(at > range.max);
     if (at >= range.min && at <= range.max) setUnreadMarkerSeen(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(refreshUnreadJump, [rowPositions, refreshUnreadJump]);
   // ─── Replies and mentions since you last read ────────────────────────────
@@ -670,16 +583,14 @@ const LiveChatScreen: React.FC = () => {
     const target = pings[0];
     if (!target) return;
     markPingsSeen([target._id]);
-    isAtBottomRef.current = false;
-    setAtBottom(false);
     if (indexOfMessage(target._id) >= 0) {
       highlightAndScrollRef.current(target._id);
       return;
     }
+    const epoch = ++scrollEpoch.current;
     const found = await jumpToMessage(target._id);
-    if (found) setPendingFocus(target._id);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pings, markPingsSeen, jumpToMessage]);
+    if (found && epoch === scrollEpoch.current) setPendingFocus(target._id);
+  }, [pings, markPingsSeen, jumpToMessage, indexOfMessage]);
   const highlightAndScrollRef = useRef<(id: string) => void>(() => {});
 
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ index: number | null; item?: any }> }) => {
@@ -702,20 +613,17 @@ const LiveChatScreen: React.FC = () => {
     if (index < 0) return;
     scrollEpoch.current++;
     scrollRetryRef.current = 0;
-    isAtBottomRef.current = false;
     try {
-      flatListRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0 });
+      flatListRef.current?.scrollToIndex({ index, animated: true, viewPosition: 1 });
     } catch { /* onScrollToIndexFailed */ }
     setUnreadMarkerSeen(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [indexOfMessage]);
 
   /** Leave an older stretch and show the newest lines again. */
   const goToLatest = useCallback(async () => {
+    const epoch = ++scrollEpoch.current;
     await backToLatest();
-    isAtBottomRef.current = true;
-    setAtBottom(true);
-    setTimeout(() => scrollToBottom(false), 150);
+    if (epoch === scrollEpoch.current) scrollToBottom(false);
   }, [backToLatest, scrollToBottom]);
 
   /**
@@ -818,6 +726,7 @@ const LiveChatScreen: React.FC = () => {
       }
       // Writing while reading an older stretch: the new line belongs at the
       // end of the room, so go there first.
+      const epoch = scrollEpoch.current;
       if (hasNewer) await goToLatest();
       // A picture that has finished uploading takes the send: it carries the
       // text as its caption, so the two must not go out as two messages. One
@@ -834,8 +743,7 @@ const LiveChatScreen: React.FC = () => {
         attachmentToken.current += 1;
         setAttachment(null);
         setReplyingTo.complete(replyingTo, null);
-        isAtBottomRef.current = true;
-        setTimeout(() => scrollToBottom(true), 300);
+        if (epoch === scrollEpoch.current && !atBottom) scrollToBottom();
         return true;
       }
       const payload: SendMessagePayload = { content };
@@ -846,16 +754,17 @@ const LiveChatScreen: React.FC = () => {
         payload.audioDuration = audioDuration;
       }
       if (!(await sendMessage(payload))) return false;
-      isAtBottomRef.current = true;
-      setTimeout(() => scrollToBottom(true), 300);
+      if (epoch === scrollEpoch.current && !atBottom) scrollToBottom();
       return true;
     },
-    [sendMessage, scrollToBottom, editingMessage, editMessage, attachment, replyingTo, setReplyingTo, hasNewer, goToLatest, t, account, isBanned, requestRecap]
+    [sendMessage, scrollToBottom, atBottom, editingMessage, editMessage, attachment, replyingTo, setReplyingTo, hasNewer, goToLatest, t, account, isBanned, requestRecap]
   );
 
   const handleGifPicked = useCallback(
     async (url: string) => {
       setShowGifPicker(false);
+      const epoch = scrollEpoch.current;
+      if (hasNewer) await goToLatest();
       const payload: SendMessagePayload = {
         messageType: "gif",
         gif: {
@@ -870,9 +779,9 @@ const LiveChatScreen: React.FC = () => {
       if (replyingTo?._id) payload.replyTo = replyingTo._id;
       if (!(await sendMessage(payload))) return;
       setReplyingTo.complete(replyingTo, null);
-      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+      if (epoch === scrollEpoch.current && !atBottom) scrollToBottom();
     },
-    [sendMessage, replyingTo, setReplyingTo]
+    [sendMessage, replyingTo, setReplyingTo, atBottom, scrollToBottom, hasNewer, goToLatest]
   );
 
   const handleReply = useCallback((msg: LiveChatMessageData) => {
@@ -972,10 +881,11 @@ const LiveChatScreen: React.FC = () => {
   );
 
   // Held line: the list slides up so it clears the hold sheet, and back after.
-  // It also rides the keyboard, past any empty space under the last line.
+  // Align a short inverted thread under the header. The keyboard only moves
+  // the rows once it has filled the space below them.
   const holdLift = useSharedValue(0);
   const holdLiftStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -(holdLift.value + Math.max(0, keyboard.lift.value - listSlack.value)) }],
+    transform: [{ translateY: -(holdLift.value + Math.max(listSlack.value, keyboard.lift.value)) }],
   }));
   const composerRideStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -keyboard.lift.value }] }));
   const handleHoldLift = useCallback((px: number) => {
@@ -1110,7 +1020,7 @@ const LiveChatScreen: React.FC = () => {
       highlightTimersRef.current.forEach(clearTimeout);
       highlightTimersRef.current = [];
       setHighlightedId(null);
-      scrollEpoch.current++;
+      const epoch = ++scrollEpoch.current;
       scrollRetryRef.current = 0;
       const range = visibleRangeRef.current;
       // Rows near the screen are already measured: one smooth glide.
@@ -1121,26 +1031,30 @@ const LiveChatScreen: React.FC = () => {
         // the side we come from, using the list's real average row height,
         // then glide the last stretch so it reads as one scroll.
         const avg = contentHeightRef.current / listItems.length;
-        const target = idx * avg - layoutHeightRef.current * 0.3;
-        const fromBelow = scrollOffsetRef.current > target;
-        const lead = layoutHeightRef.current * 0.9 * (fromBelow ? 1 : -1);
+        const target = idx * avg - layoutHeightRef.current * 0.7;
+        const fromOlder = scrollOffsetRef.current > target;
+        const lead = layoutHeightRef.current * 0.9 * (fromOlder ? 1 : -1);
         const maxOffset = Math.max(0, contentHeightRef.current - layoutHeightRef.current);
         const hop = Math.min(maxOffset, Math.max(0, target + lead));
         flatListRef.current?.scrollToOffset({ offset: hop, animated: false });
         delay = 60;
       }
       highlightTimersRef.current.push(setTimeout(() => {
+        if (epoch !== scrollEpoch.current) return;
+        const index = indexOfMessage(messageId);
+        if (index < 0) return;
         try {
-          flatListRef.current?.scrollToIndex({ index: idx, animated: true, viewPosition: 0.3 });
+          flatListRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.7 });
         } catch { /* onScrollToIndexFailed */ }
       }, delay));
       // Light the line as the glide settles, then let it fade.
       highlightTimersRef.current.push(setTimeout(() => {
+        if (epoch !== scrollEpoch.current) return;
         setHighlightedId(messageId);
         highlightTimersRef.current.push(setTimeout(() => setHighlightedId(null), 2600));
       }, delay + 320));
     },
-    [listItems],
+    [listItems, indexOfMessage],
   );
   useEffect(() => () => highlightTimersRef.current.forEach(clearTimeout), []);
 
@@ -1150,8 +1064,9 @@ const LiveChatScreen: React.FC = () => {
     if (!pendingFocus) return;
     if (!listItems.some((item) => item.type === "message" && item.data._id === pendingFocus)) return;
     // A beat for the list to measure the page that was just swapped in.
+    const epoch = scrollEpoch.current;
     const timer = setTimeout(() => {
-      highlightAndScroll(pendingFocus);
+      if (epoch === scrollEpoch.current) highlightAndScroll(pendingFocus);
       setPendingFocus(null);
     }, 220);
     return () => clearTimeout(timer);
@@ -1198,10 +1113,10 @@ const LiveChatScreen: React.FC = () => {
     setActiveHit(index);
     setSearchView("chat");
     setJumping(true);
-    isAtBottomRef.current = false;
-    setAtBottom(false);
+    const epoch = ++scrollEpoch.current;
     const found = await jumpToMessage(target._id);
     setJumping(false);
+    if (epoch !== scrollEpoch.current) return;
     if (!found) {
       toastError(t("chatSearch.gone", { defaultValue: "That message is no longer here" }));
       setSearchView("list");
@@ -1211,10 +1126,9 @@ const LiveChatScreen: React.FC = () => {
   }, [search.results, searchText, jumpToMessage, t]);
 
   const focusMessage = useCallback(async (id: string) => {
-    isAtBottomRef.current = false;
-    setAtBottom(false);
+    const epoch = ++scrollEpoch.current;
     const found = await jumpToMessage(id);
-    if (found) setPendingFocus(id);
+    if (found && epoch === scrollEpoch.current) setPendingFocus(id);
     return found;
   }, [jumpToMessage]);
 
@@ -1392,7 +1306,7 @@ const LiveChatScreen: React.FC = () => {
     return t("publicChat.online", { count: formatCount(onlineCount) as unknown as number, defaultValue: "{{count}} online" });
   }, [connected, joining, t, onlineCount]);
 
-  const ListHeader = useMemo(
+  const ListFooter = useMemo(
     () =>
       loadingMore ? (
         <View className="py-3 items-center">
@@ -1477,13 +1391,12 @@ const LiveChatScreen: React.FC = () => {
 
       {/* Clips the list where it rides up under the header. */}
       <View className="flex-1" style={{ overflow: "hidden" }}>
-        <Animated.View style={[{ flex: 1 }, holdLiftStyle]}>
+        <Animated.View style={[{ flex: 1, marginBottom: composerHeight }, holdLiftStyle]}>
         <ReactionArrivalScope style={{ flex: 1 }}>
         <FlatList
           ref={flatListRef}
-          // Older lines arrive above the reader: keep the line they were
-          // reading where it is instead of jumping to the top of the new page.
-          maintainVisibleContentPosition={MAINTAIN_POSITION}
+          inverted
+          maintainVisibleContentPosition={atBottom ? undefined : MAINTAIN_POSITION}
           data={listItems}
           // Held line: the list slides up under a finger that is still down,
           // and Android scrolled it back by the whole slide, burying the
@@ -1491,31 +1404,30 @@ const LiveChatScreen: React.FC = () => {
           scrollEnabled={!contextMenuVisible}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
-          style={{ opacity: (initialScrollDone && landed) || listItems.length === 0 ? 1 : 0 }}
-          contentContainerStyle={
-            listItems.length === 0
-              ? { flex: 1 }
-              : { paddingVertical: 8, paddingBottom: listBottomPadding }
-          }
-          ListHeaderComponent={ListHeader}
+          style={{ opacity: landed || !hasRows ? 1 : 0 }}
+          contentContainerStyle={hasRows ? { paddingVertical: 8 } : { flex: 1 }}
+          ListFooterComponent={ListFooter}
           ListEmptyComponent={ListEmpty}
           onScroll={handleScroll}
-              onScrollBeginDrag={() => {
-                scrollEpoch.current++;
-                setReadDecided(true);
-                unreadPlacedRef.current = true;
-                readTrackingRef.current = true;
-              }}
+          onScrollEndDrag={handleScroll}
+          onMomentumScrollEnd={handleScroll}
+          onScrollBeginDrag={() => {
+            scrollEpoch.current++;
+            setPendingFocus(null);
+            setReadDecided(true);
+            setLanded(true);
+            unreadPlacedRef.current = true;
+            readTrackingRef.current = true;
+          }}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
           onContentSizeChange={handleContentSizeChange}
           onLayout={handleLayout}
-          scrollEventThrottle={16}
-          inverted={false}
-          initialNumToRender={30}
-          maxToRenderPerBatch={20}
-          // Keep ~7 screens mounted instead of 21: less offscreen work on the
-          // JS thread while a long chat is flicked through.
+          onEndReached={loadOlder}
+          onEndReachedThreshold={0.3}
+          scrollEventThrottle={32}
+          initialNumToRender={14}
+          maxToRenderPerBatch={10}
           windowSize={15}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -1528,33 +1440,34 @@ const LiveChatScreen: React.FC = () => {
             // Row not drawn yet: hop near it without animating, then glide
             // the rest once it is measured. Two tries at most, no loops.
             if (scrollRetryRef.current >= 2) return;
-                scrollRetryRef.current += 1;
-                const epoch = scrollEpoch.current;
-                const target = listItemsRef.current[info.index];
-                if (target?.type !== "message") return;
+            const target = listItemsRef.current[info.index];
+            if (target?.type !== "message") return;
+            const attempt = ++scrollRetryRef.current;
+            const epoch = scrollEpoch.current;
             flatListRef.current?.scrollToOffset({
               offset: Math.max(0, info.averageItemLength * info.index - layoutHeightRef.current * 0.6),
               animated: false,
             });
             setTimeout(() => {
-                  if (epoch !== scrollEpoch.current) return;
-                  const index = indexOfMessage(target.data._id);
-                  if (index < 0) return;
-                  const marker = target.data._id === unreadAnchorRef.current?.id;
-                  try {
-                    flatListRef.current?.scrollToIndex({
-                      index,
-                      animated: !marker,
-                      viewPosition: marker ? 0 : 0.3,
+              if (epoch !== scrollEpoch.current) return;
+              const index = indexOfMessage(target.data._id);
+              if (index < 0) return;
+              const marker = target.data._id === unreadAnchorRef.current?.id;
+              try {
+                flatListRef.current?.scrollToIndex({
+                  index,
+                  animated: !marker,
+                  viewPosition: marker ? 1 : 0.7,
                 });
-              } catch { /* retried above */ }
+              } catch { /* reveal at the nearest available row */ }
+              if (!landed && marker && attempt === scrollRetryRef.current) revealMarker(epoch);
             }, 80);
           }}
         />
         </ReactionArrivalScope>
         </Animated.View>
 
-        {listItems.length > 0 && !(initialScrollDone && landed) ? (
+        {hasRows && !landed ? (
           // Same loader as joining, while the list finds where it opens.
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
             <DeHubLoader size={56} />
@@ -1565,7 +1478,7 @@ const LiveChatScreen: React.FC = () => {
           // Same control as DMs: up to the unread line until it has been seen,
           // then down to the newest, with the unread lines still below.
           const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-            const show = up || hasNewer || (!atBottom && (linesBelow > 0 || messages.length > 10));
+          const show = landed && (up || !atBottom);
           return (
             <Animated.View pointerEvents="box-none" style={[{ position: "absolute", right: 16, bottom: composerHeight + 12 }, composerRideStyle]}>
               <UnreadJumpButton
