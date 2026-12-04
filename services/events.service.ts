@@ -40,9 +40,13 @@ export async function getEvents(
   let query = supabase.from("community_events").select("*");
 
   if (filter === "upcoming") {
-    query = query.gte("starts_at", now).order("starts_at", { ascending: true });
+    query = query
+      .or(`ends_at.gt.${now},and(ends_at.is.null,starts_at.gte.${now})`)
+      .order("starts_at", { ascending: true });
   } else if (filter === "past") {
-    query = query.lt("starts_at", now).order("starts_at", { ascending: false });
+    query = query
+      .or(`ends_at.lte.${now},and(ends_at.is.null,starts_at.lt.${now})`)
+      .order("starts_at", { ascending: false });
   } else if (filter === "my" && walletAddress) {
     query = query
       .eq("creator_wallet_address", walletAddress.toLowerCase())
