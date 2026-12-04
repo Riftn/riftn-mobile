@@ -261,7 +261,7 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: 6, marginBottom: 10 },
+  wrap: { marginVertical: 6 },
   bar: {
     height: 48,
     flexDirection: "row",
