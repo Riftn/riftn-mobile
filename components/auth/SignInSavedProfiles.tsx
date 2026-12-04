@@ -98,7 +98,7 @@ export function SignInSavedProfiles({ disabled }: SignInSavedProfilesProps) {
             />
           </View>
           <View className="flex-1 mr-2">
-            <SavedProfileName profile={profile} className="text-white text-sm font-medium" />
+            <SavedProfileName profile={profile} rows={restorable} className="text-white text-sm font-medium" />
             {profile.username && (
               <Text className="text-theme-neutrals-500 text-xs mt-0.5" numberOfLines={1}>@{profile.username}</Text>
             )}

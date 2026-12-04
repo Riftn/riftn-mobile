@@ -93,7 +93,7 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
                   />
                 </View>
                 <View className="flex-1 mr-2">
-                  <SavedProfileName profile={profile} className="text-white text-base leading-5 font-medium" />
+                  <SavedProfileName profile={profile} rows={profiles} className="text-white text-base leading-5 font-medium" />
                   {(profile.username || (!profile.session && !isActive)) && (
                     <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" numberOfLines={1}>
                       {[
