@@ -22,6 +22,7 @@ import { avatarOf, nameOf, playable } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import StoryCreateBar, { StoryCreateTile } from "./StoryCreateBar";
+import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
 import { formatShortAgo } from "../../libs/date.util";
@@ -134,6 +135,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     : null, [pagerRef]);
   const [menu, setMenu] = useState<{ target?: ActivityTarget } | null>();
   const closeMenu = useCallback(() => setMenu(null), []);
+  const createIndex = useCreateBackground();
+  const [createInView, setCreateInView] = useState(true);
   const openBarMenu = () => setMenu({});
   const menuElement = menu !== undefined && <ActivityShelfMenu target={menu?.target} visible={!!menu} onClose={closeMenu} />;
 
@@ -189,6 +192,10 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       horizontal
       nestedScrollEnabled
       scrollEnabled={!single}
+      onScrollBeginDrag={createIndex >= 0 ? () => setCreateInView(false) : undefined}
+      onScrollEndDrag={createIndex >= 0 ? e => setCreateInView(e.nativeEvent.contentOffset.x < 22) : undefined}
+      onMomentumScrollBegin={createIndex >= 0 ? () => setCreateInView(false) : undefined}
+      onMomentumScrollEnd={createIndex >= 0 ? e => setCreateInView(e.nativeEvent.contentOffset.x < 22) : undefined}
       directionalLockEnabled
       bounces={false}
       overScrollMode="never"
@@ -196,7 +203,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       contentContainerStyle={[styles.row, single && styles.singleRow]}
       style={styles.wrap}
     >
-      {(storiesEnabled || holding) && me ? <CreateTile onActivityOptions={openBarMenu} /> : null}
+      {(storiesEnabled || holding) && me ? <CreateTile index={createIndex} paused={holding || !!menu || (!single && !createInView)} /> : null}
       {showMe ? (
         <MeTile
           single={single}
@@ -246,12 +253,12 @@ const FACE_RADIUS = avatarRadius(FACE_SIZE);
 const FACE_INSET = (PILL_H - FACE_SIZE) / 2;
 const PILL_RADIUS = FACE_RADIUS + FACE_INSET;
 
-function CreateTile({ onActivityOptions }: { onActivityOptions: () => void }) {
+function CreateTile({ index, paused }: { index: number; paused: boolean }) {
   const { ink, ring } = usePillColors();
   return (
-    <StoryCreateTile height={PILL_H} onActivityOptions={onActivityOptions}>
-      <View style={[styles.createKey, { borderColor: ring }]}>
-        <Icon name="Plus" size={18} color={ink} strokeWidth={2} />
+    <StoryCreateTile height={PILL_H} keyStyle={styles.createKey} index={index} paused={paused}>
+      <View style={[styles.createKey, { borderColor: index >= 0 ? "rgba(255,255,255,0.2)" : ring }]}>
+        <Icon name="Plus" size={18} color={index >= 0 ? "hsla(0,0%,100%,1)" : ink} strokeWidth={2} />
       </View>
     </StoryCreateTile>
   );

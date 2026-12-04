@@ -8,7 +8,7 @@
  * Same as web's StoryCreatePill.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View, type ViewStyle } from "react-native";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -159,30 +159,47 @@ function VisibleTodayBar() {
           </TouchableOpacity>
         </View>
       </GestureDetector>
-      {picking && <TodayBarPicker onClose={() => setPicking(false)} />}
+      {picking && <TodayBarPicker index={index} onClose={() => setPicking(false)} />}
       {elements}
     </View>
   );
 }
 
 /** First tile of the row while Moments or lives are up: a centred + that opens the same sheet. */
-export function StoryCreateTile({ height, children, onActivityOptions }: { height: number; children: React.ReactNode; onActivityOptions?: () => void }) {
+export function StoryCreateTile({ height, children, index, keyStyle, paused }: {
+  height: number;
+  children: React.ReactNode;
+  index: number;
+  keyStyle: ViewStyle;
+  paused: boolean;
+}) {
   const { t } = useTranslation();
-  const { openMenu, elements } = useCreateFlows();
+  const { openMenu, elements, busy } = useCreateFlows();
+  const [picking, setPicking] = useState(false);
   const label = t("stories.ask.create", { defaultValue: "Create" });
+  const appearance = t("stories.backdrop", "Background");
   return (
     <>
       <TouchableOpacity
         style={[styles.tile, { height }]}
         activeOpacity={0.85}
         onPress={openMenu}
-        onLongPress={onActivityOptions}
+        delayLongPress={480}
+        onLongPress={() => setPicking(true)}
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityActions={[{ name: "longpress", label: appearance }]}
+        onAccessibilityAction={e => { if (e.nativeEvent.actionName === "longpress") setPicking(true); }}
         testID="story-create-tile"
       >
+        {index >= 0 && (
+          <View pointerEvents="none" style={[keyStyle, styles.tileBackground]}>
+            <TodayBarArtwork icon index={index} paused={paused || picking || busy} />
+          </View>
+        )}
         {children}
       </TouchableOpacity>
+      {picking && <TodayBarPicker icon index={index} onClose={() => setPicking(false)} />}
       {elements}
     </>
   );
@@ -286,6 +303,7 @@ const styles = StyleSheet.create({
   prompt: { flex: 1, minWidth: 0, height: 40, justifyContent: "center", paddingLeft: 12, paddingRight: 10 },
   promptText: { color: "hsla(0,0%,100%,1)", fontSize: 15, fontWeight: "500" },
   iconBtn: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  tileBackground: { position: "absolute", overflow: "hidden", backgroundColor: "#101c38", borderWidth: 0 },
   tile: { minWidth: 44, alignItems: "center", justifyContent: "center" },
   sheet: {
     position: "absolute",
