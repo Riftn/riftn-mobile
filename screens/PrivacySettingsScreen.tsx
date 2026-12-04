@@ -116,6 +116,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
 
   const [hideFollowers, setHideFollowers] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
+  const [hideMarketActivity, setHideMarketActivity] = useState(false);
   const [hideBadgeAndBalance, setHideBadgeAndBalance] = useState(false);
   const [followerVisibility, setFollowerVisibility] = useState<FollowerVisibility>('public');
   const [defaultPostVisibility, setDefaultPostVisibility] = useState<PostVisibility>('public');
@@ -170,6 +171,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const initial = useMemo(() => ({
     hideFollowers: (user as any)?.hideFollowers ?? false,
     isPrivate: (user as any)?.isPrivate ?? false,
+    hideMarketActivity: customs.marketActivity === 'hidden',
     hideBadgeAndBalance: (user as any)?.hideBadgeAndBalance ?? false,
     followerVisibility: (() => {
       const fromCustoms = customs.followVisibility as FollowerVisibility | undefined;
@@ -199,7 +201,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   }), [user, customs]);
 
   const userKey = useMemo(() => {
-    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}`;
+    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.marketActivity}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}`;
   }, [user, customs]);
 
   /**
@@ -243,7 +245,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     if (saving) return;
     setHideFollowers(initial.hideFollowers);
     setIsPrivate(initial.isPrivate);
-    setHideBadgeAndBalance(initial.hideBadgeAndBalance);
+    setHideMarketActivity(initial.hideMarketActivity);    setHideBadgeAndBalance(initial.hideBadgeAndBalance);
     setFollowerVisibility(initial.followerVisibility);
     setDefaultPostVisibility(initial.defaultPostVisibility);
     setAiScraping(initial.aiScraping);
@@ -300,7 +302,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       optimisticPatch(initial);
       setHideFollowers(initial.hideFollowers);
       setIsPrivate(initial.isPrivate);
-      setHideBadgeAndBalance(initial.hideBadgeAndBalance);
+      setHideMarketActivity(initial.hideMarketActivity);      setHideBadgeAndBalance(initial.hideBadgeAndBalance);
       setFollowerVisibility(initial.followerVisibility);
       setDefaultPostVisibility(initial.defaultPostVisibility);
       setAiScraping(initial.aiScraping);
@@ -327,6 +329,11 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const handleToggleHideFollowers = useCallback((value: boolean) => {
     setHideFollowers(value);
     saveSetting({ hideFollowers: value });
+  }, [saveSetting]);
+
+  const handleToggleMarketActivity = useCallback((value: boolean) => {
+    setHideMarketActivity(value);
+    saveSetting({}, { marketActivity: value ? 'hidden' : 'public' });
   }, [saveSetting]);
 
   const handleTogglePrivateBalance = useCallback((value: boolean) => {
@@ -553,6 +560,14 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                   </View>
                 </View>
                 <CustomSwitch value={hideBadgeAndBalance} onValueChange={handleTogglePrivateBalance} disabled={saving} />
+              </View>
+              <View className="px-4 py-2 flex-row items-center justify-between">
+                <View className="flex-1 pr-3">
+                  <Text className="text-theme-neutrals-100 text-sm font-medium">{t('settings.privateMarketActivity', { defaultValue: 'Hide my transactions from Activity' })}</Text>
+                  <Text className="text-theme-neutrals-500 text-xs mt-0.5">{t('settings.privateMarketActivityDesc', { defaultValue: 'Hide transactions involving you from the public market Activity feed.' })}</Text>
+                </View>
+                <CustomSwitch value={hideMarketActivity || hideBadgeAndBalance} onValueChange={handleToggleMarketActivity}
+                  disabled={saving || hideBadgeAndBalance} accessibilityLabel={t('settings.privateMarketActivity', { defaultValue: 'Hide my transactions from Activity' })} />
               </View>
               {hideBadgeAndBalance && (
                 <View
