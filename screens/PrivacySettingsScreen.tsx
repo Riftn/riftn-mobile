@@ -245,7 +245,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     if (saving) return;
     setHideFollowers(initial.hideFollowers);
     setIsPrivate(initial.isPrivate);
-    setHideMarketActivity(initial.hideMarketActivity);    setHideBadgeAndBalance(initial.hideBadgeAndBalance);
+    setHideMarketActivity(initial.hideMarketActivity);
+    setHideBadgeAndBalance(initial.hideBadgeAndBalance);
     setFollowerVisibility(initial.followerVisibility);
     setDefaultPostVisibility(initial.defaultPostVisibility);
     setAiScraping(initial.aiScraping);
@@ -302,7 +303,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       optimisticPatch(initial);
       setHideFollowers(initial.hideFollowers);
       setIsPrivate(initial.isPrivate);
-      setHideMarketActivity(initial.hideMarketActivity);      setHideBadgeAndBalance(initial.hideBadgeAndBalance);
+      setHideMarketActivity(initial.hideMarketActivity);
+      setHideBadgeAndBalance(initial.hideBadgeAndBalance);
       setFollowerVisibility(initial.followerVisibility);
       setDefaultPostVisibility(initial.defaultPostVisibility);
       setAiScraping(initial.aiScraping);
