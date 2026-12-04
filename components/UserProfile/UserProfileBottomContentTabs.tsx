@@ -282,8 +282,8 @@ const UserProfileBottomContentTabsInner: React.FC<
       label: item.key === "playlists" ? t("profile.tabPlaylists") : item.key === "articles" ? t("profile.tabArticles") : item.label,
       count: (counts as Record<string, number | undefined>)[item.key] ?? (item.key === "fractions" || !counts.loaded ? undefined : 0),
     }))
-      // Public playlists only earn a tab once there is one to show.
-      .filter((item) => (item.key !== "playlists" && item.key !== "articles") || (item.count ?? 0) > 0)
+      // Owners can create their first playlist here.
+      .filter((item) => (item.key !== "articles" && (item.key !== "playlists" || isOwnProfile)) || (item.count ?? 0) > 0)
       .filter((item) => !(subsHidden && item.key === "subscribers"))
       // Fractions are shares of minted posts, bought and sold: not in the iPhone app (App Store 3.1.1).
       .filter((item) => !(IS_APP_STORE_BUILD && item.key === "fractions"));

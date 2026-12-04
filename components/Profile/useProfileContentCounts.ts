@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getPublicPlaylists, type PublicPlaylist } from "../../services/bookmark.service";
 import { apiClient } from "../../libs";
 import { useProfilePins } from "../../hooks/usePinnedPosts";
 import { useCardBinder, useCardCount } from "../../hooks/useCards";
@@ -53,6 +55,12 @@ export function useProfileContentCounts(address?: string): ProfileContentCounts 
   // rather than the count read when the profile opened.
   const { data: pins } = useProfilePins(address);
   const pinned = pins?.length;
+  // Follow the list once opened, without loading every playlist just for its badge.
+  const { data: playlists } = useQuery<PublicPlaylist[]>({
+    queryKey: ["profile-playlists", address?.toLowerCase()],
+    queryFn: () => getPublicPlaylists(address!),
+    enabled: false,
+  });
   // Cards (key `fractions`): a light count asked for as the profile opens,
   // so the badge lands with the other tabs. The binder the tab lists (shared
   // cache) wins once it is in; it is heavy (sets, badges, chain reads), so
@@ -73,7 +81,8 @@ export function useProfileContentCounts(address?: string): ProfileContentCounts 
   return useMemo(() => {
     let out = counts;
     if (pinned !== undefined) out = { ...out, pinned };
+    if (playlists) out = { ...out, playlists: playlists.length };
     if (fractions !== undefined) out = { ...out, fractions };
     return out;
-  }, [counts, pinned, fractions]);
+  }, [counts, pinned, fractions, playlists]);
 }

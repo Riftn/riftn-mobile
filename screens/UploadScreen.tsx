@@ -356,6 +356,7 @@ export default function UploadScreen() {
   const incomingImages = route.params?.images;
   const incomingVideo = route.params?.video;
   const incomingAudio = route.params?.audio;
+  const playlistUpload = route.params?.playlistUpload;
   const authUser = useUser();
   const { isBanned: accountBanned } = useBannedAccount();
   // Comic: a photo post shown as collector cards, each page with a caption.
@@ -439,7 +440,7 @@ export default function UploadScreen() {
   // for everything else via the "Title" switch in the extras section.
   const sharedVideoId = route.params?.sharedVideoId;
   const sharedPhotoId = route.params?.sharedPhotoId;
-  const newPostScope = sharedPhotoId ? `shared-photo:${sharedPhotoId}` : sharedVideoId ? `shared-video:${sharedVideoId}` : "new";
+  const newPostScope = playlistUpload ? `playlist:${playlistUpload.id}:${incomingAudio?.name}` : sharedPhotoId ? `shared-photo:${sharedPhotoId}` : sharedVideoId ? `shared-video:${sharedVideoId}` : "new";
   const draftScope = `post:${incomingDraft?.id ?? (incomingQuotedTokenId ? `${route.params?.lyricSong ? "song" : "quote"}:${incomingQuotedTokenId}` : newPostScope)}`;
   const [bodyText, setBodyText] = useDraftState(draftScope + ":bodyText", "");
   const bodyMentions = useMentions(bodyText, setBodyText);
@@ -1827,8 +1828,15 @@ export default function UploadScreen() {
       return true;
     }
 
-    const ok = enqueueJob({ ...payload, spacing: undefined, draftReceipt: captureActiveDraft(), sourceDraftId: restoredDraftIdRef.current ?? undefined });
+    const ok = enqueueJob({ ...payload, playlistId: playlistUpload?.id, spacing: undefined, draftReceipt: captureActiveDraft(), sourceDraftId: restoredDraftIdRef.current ?? undefined });
     if (!ok) return false;
+    if (playlistUpload) {
+      // Review each file in a fresh composer, preserving individual upload and quota checks.
+      const [audio, ...remaining] = playlistUpload.remaining;
+      if (audio) nav.replace(ScreenNames.Upload, { audio, playlistUpload: { ...playlistUpload, remaining } });
+      else nav.goBack();
+      return true;
+    }
     // A scheduled post has nothing to show yet, so it does not land.
     const queuedJob = uploadState.jobs[uploadState.jobs.length - 1];
     // A spaced post waits too, so it has nothing to show yet either.
@@ -1841,7 +1849,7 @@ export default function UploadScreen() {
       releaseSubmit();
     }, 120);
     return true;
-  }, [captureActiveDraft, getPayload, enqueueJob, enqueueJobs, navigateHome, releaseSubmit, solanaAddress, mintFee, mintChainId, consumeRestoredDraft, postQuota, nav, _copy, dripActive, dripGap, spacing.data?.gapMinutes]);
+  }, [playlistUpload, captureActiveDraft, getPayload, enqueueJob, enqueueJobs, navigateHome, releaseSubmit, solanaAddress, mintFee, mintChainId, consumeRestoredDraft, postQuota, nav, _copy, dripActive, dripGap, spacing.data?.gapMinutes]);
 
   const handleRemoveQuoteEmbed = useCallback(() => {
     setIsQuoteMode(false);
@@ -1905,6 +1913,11 @@ export default function UploadScreen() {
     // `submittingRef`, not `isSubmitting`: a second tap in the same frame reads
     // the state this one has not caused a render for yet. See the ref's doc.
     if (activeIsUploading || submittingRef.current) return;
+    if (playlistUpload && (!pickedAudio || pickedVideo || pickedImages.length || isLiveMode || isStageMode || articleMode ||
+        visibility !== "public" || playlistUpload.owner.toLowerCase() !== (authUser?.walletAddress || authUser?.address)?.toLowerCase())) {
+      toastError(t("bookmarks.playlist.audioRequired", { defaultValue: "Choose a public audio post for this playlist." }));
+      return;
+    }
     if (!isStageMode && !postingChainReady) {
       // Go Live is always tappable now; say why it is waiting.
       if (isLiveMode) toastInfo(_copy("copy.72381872350b", { defaultValue: "Switching network…" }));
@@ -2008,7 +2021,7 @@ export default function UploadScreen() {
     } finally {
       if (!queued) releaseSubmit();
     }
-  }, [canPost, activeIsUploading, postingChainReady, isLiveMode, isQuoteMode, bodyText, pickedVideo, _copy,
+  }, [playlistUpload, authUser?.walletAddress, authUser?.address, visibility, articleMode, canPost, activeIsUploading, postingChainReady, isLiveMode, isQuoteMode, bodyText, pickedVideo, _copy,
     pickedAudio, pickedImages, getPayload, validate, preUploadCheck, handleGoLive,
     submitPost, submitQuotePost, releaseSubmit, closeKeyboard,
     isStageMode, titleText, scheduledDate, liveThumbnailUri, thumbnailUri, scheduleSpace, createSpace, openStages, nav, consumeRestoredDraft, setBodyText, setTitleText]);

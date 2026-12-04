@@ -75,6 +75,11 @@ export type AppStackParamList = {
     sharedPhotoId?: string;
     /** A sound file to open the composer with, e.g. a Binary Metal riff. */
     audio?: import('../hooks/useUploadPost').PickedAudio;
+    playlistUpload?: {
+      id: string;
+      owner: string;
+      remaining: import('../hooks/useUploadPost').PickedAudio[];
+    };
     /** Open on Livestream, e.g. from the + button while the home feed is on Live. */
     live?: boolean;
     /** A post's song to start with, from tapping the song on that post. */

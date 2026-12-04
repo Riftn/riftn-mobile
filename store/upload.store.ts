@@ -80,6 +80,7 @@ export interface SerializedUploadPayload {
    * the job so a board survives a queue that resumes after the app was killed.
    */
   shopListingIds?: string[];
+  playlistId?: string;
   /** Connected external accounts to cross-post to once the post is up. */
   crossPostAccountIds?: string[];
   /** Alt text in upload order: the video, or each photo by position. */

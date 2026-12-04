@@ -20,6 +20,8 @@ import { supportedTokens } from "../config/constants";
 import { toastError, toastSuccess } from "../libs/toast";
 import { attachShopListings } from "../libs/attach-shop-listings";
 import { parseTxError } from "../libs/web3.util";
+import { queryClient } from "../config/queryClient";
+import { addItemToFolder } from "./bookmark.service";
 import { feedEvents } from "../libs/eventBus";
 import { postLandingActions } from "../libs/postLanding";
 import type { MintNftResponse } from "../services/nft.service";
@@ -670,6 +672,16 @@ async function processJob(job: UploadJob): Promise<void> {
     }
   }
 
+  if (job.payload.playlistId && ownsUploadJob(job)) {
+    try {
+      const saved = await addItemToFolder(job.payload.playlistId, mintParams.createdTokenId);
+      if (!saved.status) throw new Error();
+      void queryClient.invalidateQueries({ queryKey: ["profile-playlists", job.walletAddress.toLowerCase()] });
+    } catch {
+      // A failed save must never retry the already published audio post.
+      toastError(_translateCopy("bookmarks.playlist.saveFailed", { defaultValue: "Audio posted. Use Save on the post to add it to the playlist." }));
+    }
+  }
   uploadActions.updateProgress(job.id, 1);
   uploadActions.updateStage(job.id, "done");
   void notePostPublished();

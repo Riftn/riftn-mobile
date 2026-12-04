@@ -174,11 +174,8 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       { key: "live", title: t("profile.tabLive", "Live"), icon: "Radio" },
       { key: "fractions", title: _copy("cards.tab", { defaultValue: "Cards" }), icon: "ChartPie" },
       { key: "pinned", title: t("profile.tabPinned", "Pinned"), icon: "Pin" },
+      { key: "playlists", title: t("profile.tabPlaylists"), icon: "ListVideo" },
     ];
-    // Public playlists only earn a tab once there is one to show.
-    if ((counts.playlists ?? 0) > 0) {
-      rest.push({ key: "playlists", title: t("profile.tabPlaylists"), icon: "ListVideo" });
-    }
     // Articles too: the tab shows once there is a published article.
     if ((counts.articles ?? 0) > 0) {
       rest.push({ key: "articles", title: t("profile.tabArticles"), icon: "Blog" });
