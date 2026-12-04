@@ -26,7 +26,7 @@ import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
 import { formatShortAgo } from "../../libs/date.util";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
-import { setActivityBarHidden, useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
+import { useActivityShelfPreferences } from "../../libs/activity-shelf-preferences";
 import { ActivityShelfMenu, type ActivityTarget } from "./ActivityShelfMenu";
 import { avatarRadius } from "../../libs/avatar-shape";
 
@@ -115,19 +115,7 @@ export function StoryShelfWarm() {
 
 function StoryShelf() {
   const { hidden, dismissed } = useActivityShelfPreferences();
-  return hidden ? <RestoreActivityBar /> : <VisibleStoryShelf dismissed={dismissed} />;
-}
-
-function RestoreActivityBar() {
-  const { t } = useTranslation();
-  const c = usePillColors();
-  return (
-    <TouchableOpacity accessibilityRole="button" onPress={() => setActivityBarHidden(false)}
-      style={[styles.restore, { borderColor: c.line, backgroundColor: c.fill }]}>
-      <Icon name="Eye" size={16} color={c.ink} />
-      <Text style={[styles.name, { color: c.ink }]}>{t("stories.activity.showBar", { defaultValue: "Show activity bar" })}</Text>
-    </TouchableOpacity>
-  );
+  return hidden ? <StoryCreateBar /> : <VisibleStoryShelf dismissed={dismissed} />;
 }
 
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
@@ -471,7 +459,6 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
 }
 
 const styles = StyleSheet.create({
-  restore: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, marginVertical: 6, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1 },
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
   // Same size as the ringed faces in the pills, like the web row (Requests c6031b59).
   createKey: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
