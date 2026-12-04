@@ -22,6 +22,8 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { TodayBarArtwork, TodayBarPicker, useTodayGestures } from "./TodayBar";
 import { useTodayBackground, useTodayBarHidden } from "../../libs/today-bar";
 import { useAppTheme } from "../../context/ThemeContext";
+import { useAppPrefs } from "../../hooks/useAppPrefs";
+import { useFeedViewMode } from "../../libs/feedViewMode";
 import { useStages } from "../../context/StageContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { openStoryCreator } from "../../store/stories.store";
@@ -120,13 +122,17 @@ function VisibleTodayBar() {
   const gestures = useTodayGestures(showPicker);
   const index = useTodayBackground();
   const palette = usePalette();
+  const { isMinimal, theme } = useAppTheme();
+  const { feedSeparator } = useAppPrefs();
+  const viewMode = useFeedViewMode("home");
+  const thinLine = feedSeparator === "line" && viewMode === "posts" && !isMinimal && theme !== "immersive";
   const hasArtwork = index >= 0;
   const ink = hasArtwork ? "hsla(0,0%,100%,1)" : palette.ink;
   const optionsLabel = hasArtwork ? t("stories.ask.appearance", "Bar background") : t("stories.ask.hide", "Hide What’s on today?");
   const firstName = (user?.displayName || user?.username || "").trim().split(/\s+/)[0] || "";
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, thinLine && styles.thinLineGap]}>
       <GestureDetector gesture={gestures}>
         <View style={[styles.bar, !hasArtwork && { backgroundColor: palette.fill, borderColor: palette.line }]} collapsable={false}>
           {hasArtwork && <TodayBarArtwork index={index} paused={picking || busy} />}
@@ -261,7 +267,9 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginVertical: 6 },
+  wrap: { marginTop: 6, marginBottom: 10 },
+  // Thin-line posts already have 18pt of top padding. Leave 12pt under the pill.
+  thinLineGap: { marginBottom: -6 },
   bar: {
     height: 48,
     flexDirection: "row",
