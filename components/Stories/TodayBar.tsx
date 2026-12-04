@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Image } from "expo-image";
 import { Gesture } from "react-native-gesture-handler";
 import { runOnJS, useAnimatedReaction, type SharedValue } from "react-native-reanimated";
@@ -7,7 +7,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { usePagerGestureRef } from "../../context/PagerGestureContext";
 import { useAppTheme } from "../../context/ThemeContext";
-import { selectTodayBackground, setTodayBarHidden, stepTodayBackground, todayBackgrounds, useTodayBackground } from "../../libs/today-bar";
+import { selectCreateBackground, selectTodayBackground, setTodayBarHidden, stepTodayBackground, todayBackgrounds } from "../../libs/today-bar";
+import { setActivityBarHidden } from "../../libs/activity-shelf-preferences";
+import { useLaunchMotionStarted } from "../../libs/bootReveal";
+import { isLowEndDevice } from "../../libs/deviceTier";
+import { isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../../libs/scrollActivity";
+import { useDataSaver } from "../../hooks/useDataSaver";
 import { useFeedPlaybackAllowed } from "../../libs/visualActivity";
 import { useMusicMotion } from "../Home/useMusicMotion";
 import Icon from "../ui/Icon";
@@ -21,42 +26,69 @@ export const TodayBarScroll = createContext<SharedValue<number> | null>(null);
 function Preview({ index, thumbnail = false }: { index: number; thumbnail?: boolean }) {
   const background = todayBackgrounds[index];
   return (
-    <Image accessible={false} style={StyleSheet.absoluteFill} source={background.poster()}
-      recyclingKey={background.id} contentFit="cover" allowDownscaling={thumbnail} transition={0} />
+    <Image accessible={false} style={StyleSheet.absoluteFill} source={thumbnail ? background.tile() : background.poster()}
+      recyclingKey={background.id} contentFit="cover" allowDownscaling={false} transition={0} />
   );
 }
 
-function Motion({ index, offset }: { index: number; offset: SharedValue<number> }) {
-  const [nearTop, setNearTop] = useState(false);
+function subscribeToScroll(listener: () => void) {
+  const offStart = subscribeFeedScrollStart(listener);
+  const offEnd = subscribeFeedSettled(listener);
+  return () => { offStart(); offEnd(); };
+}
+
+type Artwork = { index: number; icon: boolean };
+
+function SettledLoop({ index, icon }: Artwork) {
+  const { width, scale } = useWindowDimensions();
   const [ready, setReady] = useState(false);
+  // Swiping through several looks, flinging the list or opening a menu cancels this mount.
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 500);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!ready) return null;
+  const id = todayBackgrounds[index].id;
+  // Cover both dimensions of the 48pt bar, even on a narrow, high-density display.
+  const pixels = Math.ceil(Math.max(width, 364) * scale);
+  const variant = icon ? "icon" : pixels <= 1092 ? "3x" : pixels <= 1456 ? "4x" : null;
+  const path = variant ? `v3/${id}-${variant}.webp` : `v2/${id}.webp?rev=3`;
+  return <Image accessible={false} style={StyleSheet.absoluteFill} source={{ uri: "https://riftn.com/today-bar/" + path }}
+    contentFit="cover" cachePolicy="disk" priority="low" allowDownscaling={false} transition={0} />;
+}
+
+function IdleMotion({ index, icon }: Artwork) {
+  const scrolling = useSyncExternalStore(subscribeToScroll, isFeedScrolling);
+  return scrolling ? null : <SettledLoop key={index} index={index} icon={icon} />;
+}
+
+function Motion({ index, icon, offset }: Artwork & { offset: SharedValue<number> }) {
+  const { reduced, foreground } = useMusicMotion();
+  const { liteMode } = useDataSaver();
+  const allowed = useFeedPlaybackAllowed();
+  const [nearTop, setNearTop] = useState(false);
   useAnimatedReaction(
-    () => offset.value < 200,
+    () => offset.value < 64,
     (visible, previous) => { if (visible !== previous) runOnJS(setNearTop)(visible); },
     [offset],
   );
-  // A quick series of swipes reads just the local stills. Fetch only the settled choice.
-  useEffect(() => {
-    if (!nearTop) return;
-    const timer = setTimeout(() => setReady(true), 180);
-    return () => clearTimeout(timer);
-  }, [nearTop]);
-  if (!nearTop || !ready) return null;
-  const uri = "https://riftn.com/today-bar/v2/" + todayBackgrounds[index].id + ".webp?rev=3";
-  return <Image accessible={false} style={StyleSheet.absoluteFill} source={{ uri }} contentFit="cover"
-    cachePolicy="disk" priority="low" allowDownscaling={false} transition={0} />;
+  if (!nearTop || !allowed || !foreground || reduced || liteMode) return null;
+  return <IdleMotion index={index} icon={icon} />;
 }
 
-export function TodayBarArtwork({ paused, index }: { paused: boolean; index: number }) {
+export const TodayBarArtwork = React.memo(function TodayBarArtwork({ paused, index, icon = false }: {
+  paused: boolean; index: number; icon?: boolean;
+}) {
   const offset = useContext(TodayBarScroll);
-  const { reduced } = useMusicMotion();
-  const allowed = useFeedPlaybackAllowed();
+  const launched = useLaunchMotionStarted();
   return (
     <View pointerEvents="none" style={styles.clip}>
-      <Preview index={index} />
-      {offset && !paused && !reduced && allowed && <Motion key={index} index={index} offset={offset} />}
+      <Preview index={index} thumbnail={icon} />
+      {offset && launched && !paused && !isLowEndDevice() && <Motion index={index} icon={icon} offset={offset} />}
+      {icon && <View style={styles.iconShade} />}
     </View>
   );
-}
+});
 
 export function useTodayGestures(onHold: () => void) {
   const pager = usePagerGestureRef();
@@ -74,11 +106,13 @@ export function useTodayGestures(onHold: () => void) {
   }, [onHold, pager]);
 }
 
-export function TodayBarPicker({ onClose }: { onClose: () => void }) {
+export function TodayBarPicker({ onClose, index, icon = false }: { onClose: () => void; index: number; icon?: boolean }) {
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
   const ink = isLight ? "hsla(240,8%,4%,1)" : "hsla(0,0%,100%,1)";
-  const index = useTodayBackground();
+  const select = icon ? selectCreateBackground : selectTodayBackground;
+  const title = icon ? t("stories.ask.createBackground", "Create button background")
+    : index < 0 ? t("stories.ask.prompt", "What's on today?") : t("stories.ask.appearance", "Bar background");
   const insets = useSafeAreaInsets();
   const backdrop = useSheetBackdrop(true);
   return (
@@ -88,20 +122,20 @@ export function TodayBarPicker({ onClose }: { onClose: () => void }) {
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 8 }]}>
         <SheetGlassFill allThemes backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, { backgroundColor: SHEET_GLASS_FILL }]} />
         <View style={styles.header}>
-          <Text style={[styles.title, { color: ink }]}>{index < 0 ? t("stories.ask.prompt", "What's on today?") : t("stories.ask.appearance", "Bar background")}</Text>
+          <Text style={[styles.title, { color: ink }]}>{title}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={t("common.close", "Close")} hitSlop={10} onPress={onClose}>
             <Icon name="X" size={20} color={ink} />
           </Pressable>
         </View>
-        {index >= 0 && (
+        {(icon || index >= 0) && (
           <ScrollView contentContainerStyle={styles.options} showsVerticalScrollIndicator={false}>
-            <Pressable accessibilityRole="button" style={[styles.option, { backgroundColor: "transparent", borderColor: ink }]}
-              onPress={() => { selectTodayBackground(-1); onClose(); }}>
+            <Pressable accessibilityRole="button" accessibilityState={{ selected: index < 0 }} style={[styles.option, { backgroundColor: "transparent", borderColor: ink }]}
+              onPress={() => { select(-1); onClose(); }}>
               <Text style={[styles.label, { color: ink }]}>{t("stories.looks.none", "Original")}</Text>
             </Pressable>
             {todayBackgrounds.map((item, i) => (
               <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: index === i }}
-                onPress={() => { selectTodayBackground(i); onClose(); }}
+                onPress={() => { select(i); onClose(); }}
                 style={[styles.option, index === i && { borderColor: ink }]}>
                 <Preview index={i} thumbnail />
                 <Text numberOfLines={1} style={styles.label}>{t("stories.ask.backgrounds." + item.id, item.label)}</Text>
@@ -110,9 +144,9 @@ export function TodayBarPicker({ onClose }: { onClose: () => void }) {
             ))}
           </ScrollView>
         )}
-        <Pressable accessibilityRole="button" style={styles.hide} onPress={() => { onClose(); setTodayBarHidden(true); }}>
+        <Pressable accessibilityRole="button" style={styles.hide} onPress={() => { onClose(); if (icon) setActivityBarHidden(true); else setTodayBarHidden(true); }}>
           <Icon name="EyeOff" size={18} color={ink} />
-          <Text style={{ color: ink, fontSize: 15 }}>{t("stories.ask.hide", "Hide What’s on today?")}</Text>
+          <Text style={{ color: ink, fontSize: 15 }}>{icon ? t("stories.activity.hideBar", "Hide activity bar") : t("stories.ask.hide", "Hide What’s on today?")}</Text>
         </Pressable>
       </View>
     </Modal>
@@ -120,6 +154,7 @@ export function TodayBarPicker({ onClose }: { onClose: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  iconShade: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.26)" },
   clip: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
   sheet: { maxHeight: "80%", borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden", paddingHorizontal: 16 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 16 },
