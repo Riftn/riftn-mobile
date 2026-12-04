@@ -111,7 +111,7 @@ export function TodayBarPicker({ onClose, index, icon = false }: { onClose: () =
   const { isLight } = useAppTheme();
   const ink = isLight ? "hsla(240,8%,4%,1)" : "hsla(0,0%,100%,1)";
   const select = icon ? selectCreateBackground : selectTodayBackground;
-  const title = icon ? t("stories.ask.createBackground", "Create button background")
+  const title = icon ? t("stories.backdrop", "Background")
     : index < 0 ? t("stories.ask.prompt", "What's on today?") : t("stories.ask.appearance", "Bar background");
   const insets = useSafeAreaInsets();
   const backdrop = useSheetBackdrop(true);

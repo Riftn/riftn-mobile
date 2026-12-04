@@ -171,7 +171,7 @@ export function StoryCreateTile({ height, children, index, keyStyle, paused }: {
   const { openMenu, elements, busy } = useCreateFlows();
   const [picking, setPicking] = useState(false);
   const label = t("stories.ask.create", { defaultValue: "Create" });
-  const appearance = t("stories.ask.createBackground", "Create button background");
+  const appearance = t("stories.backdrop", "Background");
   return (
     <>
       <TouchableOpacity
