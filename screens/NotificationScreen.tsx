@@ -684,9 +684,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     ? { tokenId: threadPostId, commentId: threadCommentId }
     : null;
   const [muteSheetOpen, setMuteSheetOpen] = useState(false);
-  const muteUser = useUser();
+  const currentUser = useUser();
+  const viewer = (currentUser?.walletAddress || currentUser?.address || '').toLowerCase();
   const showMuteMenu = !!threadTarget ||
-    canOpenNotificationMute(item.type, item.actorAddress, muteUser?.walletAddress || muteUser?.address);
+    canOpenNotificationMute(item.type, item.actorAddress, viewer);
   const [translateOffer, setTranslateOffer] = useState(false);
   const [translateOn, setTranslateOn] = useState(false);
   useEffect(() => {
@@ -712,7 +713,6 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     !/\w/.test(sentence.charAt(actorNameAt + (actorName?.length || 0)));
 
   const clickable = isNotificationClickable(item);
-  const viewer = (useUser()?.walletAddress || '').toLowerCase();
   const bigPicture = item.type === NotificationType.REPOST;
   const thumbnailWidth = bigPicture ? BIG_PICTURE_PT * 2 : THUMB_PT;
   const directThumbnail = resolveNotificationThumbnail(item, thumbnailWidth);
