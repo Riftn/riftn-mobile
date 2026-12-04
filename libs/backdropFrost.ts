@@ -36,7 +36,7 @@ export function setBackdropFrostSize(width: number, height: number): void {
   if (frost) { frost = { ...frost, width, height }; notify(); }
 }
 
-function subscribe(fn: () => void) {
+export function subscribeBackdropFrost(fn: () => void) {
   listeners.add(fn);
   return () => { listeners.delete(fn); };
 }
@@ -46,7 +46,7 @@ export function getBackdropFrost(): Frost {
 }
 
 export function useBackdropFrost(): Frost {
-  return useSyncExternalStore(subscribe, getBackdropFrost, getBackdropFrost);
+  return useSyncExternalStore(subscribeBackdropFrost, getBackdropFrost, getBackdropFrost);
 }
 
 /** `rgba(r,g,b,a)` with its alpha scaled, for the veil over the frost. */

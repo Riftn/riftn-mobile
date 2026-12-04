@@ -12,7 +12,7 @@ import { deviceTier } from "../../libs/deviceTier";
 import GlassBackdrop from './GlassBackdrop';
 import { useFrameCallback } from "react-native-reanimated";
 import type { WebViewMessageEvent } from "react-native-webview";
-import { FROST_ENABLED, frostClock, setBackdropFrost, setBackdropFrostSize } from "../../libs/backdropFrost";
+import { FROST_ENABLED, frostClock, getBackdropFrost, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize } from "../../libs/backdropFrost";
 import { FROST_SNAPSHOT_SCRIPT } from "../../libs/backdropFrostScript";
 
 const log = createLogger("ThemeBackdrop");
@@ -190,20 +190,30 @@ const ThemeBackdrop: React.FC = () => {
     frostClock.value = frostClock.value + 1;
   }, false);
   useEffect(() => {
-    if (!FROST_ENABLED) return;
+    if (!FROST_ENABLED || !usesWebScene || failed) return;
     let stop: ReturnType<typeof setTimeout> | undefined;
-    const start = () => { clearTimeout(stop); ticker.setActive(true); };
-    const settle = () => {
+    const syncClock = () => {
       clearTimeout(stop);
-      // Momentum and the list's own settle animation outlast the event a little.
-      stop = setTimeout(() => ticker.setActive(false), 450);
+      if (!getBackdropFrost() || !visualActivity.isVisualActive() || !isThemeBackdropVisible()) {
+        ticker.setActive(false);
+      } else if (isFeedScrolling()) {
+        ticker.setActive(true);
+      } else {
+        stop = setTimeout(() => ticker.setActive(false), 450);
+      }
     };
-    const offStart = subscribeFeedScrollStart(start);
-    const offSettle = subscribeFeedSettled(() => { if (!isFeedScrolling()) settle(); });
-    if (isFeedScrolling()) start();
-    return () => { clearTimeout(stop); offStart(); offSettle(); ticker.setActive(false); };
-  }, [ticker]);
-
+    const unsubscribes = [
+      subscribeFeedScrollStart(syncClock), subscribeFeedSettled(syncClock),
+      subscribeBackdropFrost(syncClock), visualActivity.subscribe(syncClock),
+      subscribeThemeBackdrop(syncClock),
+    ];
+    syncClock();
+    return () => {
+      clearTimeout(stop);
+      unsubscribes.forEach(unsubscribe => unsubscribe());
+      ticker.setActive(false);
+    };
+  }, [ticker, usesWebScene, failed]);
   if (!skin) return null;
   if (theme === 'glass') return <GlassBackdrop />;
 
