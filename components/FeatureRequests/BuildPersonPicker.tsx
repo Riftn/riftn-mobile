@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import { formatCount } from "../../libs/format-count";
 import { useFeatureRequestPeople } from "../../hooks/useFeatureRequests";
 
@@ -22,7 +23,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
   const close = () => { setQuery(""); onClose(); };
 
   return (
-    <GlassModal visible={visible} onClose={close} presentation="bottom">
+    <GlassModal visible={visible} onClose={close} presentation="bottom" dragFromContent>
       <View className="p-5" style={{ maxHeight: 520, flexShrink: 1 }}>
         <Text className="mb-3 text-base font-semibold text-theme-neutrals-100" accessibilityRole="header">
           {t("features.byPerson", "By person")}
@@ -38,6 +39,7 @@ export default function BuildPersonPicker({ visible, onPick, onClose }: {
           style={{ height: 40, borderRadius: 12, paddingHorizontal: 12, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 8 }}
         />
         <FlatList
+          renderScrollComponent={(props) => <SheetScrollView {...props} />}
           keyboardShouldPersistTaps="handled"
           data={shown}
           keyExtractor={(p) => p.wallet}

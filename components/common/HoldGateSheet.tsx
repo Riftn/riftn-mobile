@@ -92,7 +92,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
   const short = checked && !checking && locked;
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" blurIntensity={50}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent blurIntensity={50}>
       <View style={[{ paddingHorizontal: 16, paddingBottom: 28, gap: 14 }, rootStyle]}>
         <View style={{ alignItems: "center", paddingTop: 12 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />

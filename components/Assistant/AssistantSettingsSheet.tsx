@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 import {
   useWindowDimensions,
   Modal,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -32,7 +31,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon, { type IconName } from '../ui/Icon';
 import {
@@ -143,19 +143,6 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
     backdropOpacity.value = withTiming(0, { duration: 180 });
   };
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 60 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 
   const videoByTier = useMemo(
@@ -182,27 +169,30 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={closeSheet} />
         </Animated.View>
 
-        <Animated.View style={[s.sheet, { paddingBottom: insets.bottom }, sheetStyle]}>
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible}
+          headerHeight={56}
+          style={[s.sheet, { paddingBottom: insets.bottom }]}>
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
-          <GestureDetector gesture={panGesture}>
-            <Animated.View>
-              <View style={s.handleWrap}>
-                <View style={s.handle} />
+          <Animated.View>
+            <View style={s.handleWrap}>
+              <View style={s.handle} />
+            </View>
+            <View style={s.headerRow}>
+              <View style={s.headerLeft}>
+                <Icon name="Settings" size={20} color="#F9FBFF" />
+                <Text style={s.title}>{t('assistant.aiSettings')}</Text>
               </View>
-              <View style={s.headerRow}>
-                <View style={s.headerLeft}>
-                  <Icon name="Settings" size={20} color="#F9FBFF" />
-                  <Text style={s.title}>{t('assistant.aiSettings')}</Text>
-                </View>
-                <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
-                  <Icon name="X" size={20} color="#6F7174" />
-                </TouchableOpacity>
-              </View>
-            </Animated.View>
-          </GestureDetector>
+              <TouchableOpacity onPress={closeSheet} activeOpacity={0.7} hitSlop={8}>
+                <Icon name="X" size={20} color="#6F7174" />
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
+          <SheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
             <SectionHeader icon="Sparkles" label={t('assistant.chatModel')} />
             {CHAT_MODEL_OPTIONS.map((model) => (
               <OptionRow
@@ -271,8 +261,8 @@ const AssistantSettingsSheetComponent: React.FC<AssistantSettingsSheetProps> = (
                 thumbColor="#F4F4F5"
               />
             </View>
-          </ScrollView>
-        </Animated.View>
+          </SheetScrollView>
+        </DraggableSheet>
       </GestureHandlerRootView>
     </Modal>
   );

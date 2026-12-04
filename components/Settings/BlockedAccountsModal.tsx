@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ActivityIndicator, FlatList, type ListRen
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
+import { SheetScrollView } from '../ui/DraggableSheet';
 import Avatar from '../common/Avatar';
 import ConfirmBlockModal from '../common/ConfirmBlockModal';
 import { getBlockList, unblockUser, type BlockListItem } from '../../services/block.service';
@@ -138,7 +139,7 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
 
   return (
     <>
-      <GlassModal visible={visible && !listHidden} onClose={onClose} presentation="bottom" maxHeight="75%" blurIntensity={30}>
+      <GlassModal visible={visible && !listHidden} onClose={onClose} presentation="bottom" dragFromContent maxHeight="75%" blurIntensity={30}>
         <View className="px-5 pt-4 pb-3 border-b border-white/10">
           <Text className="text-white font-bold text-base">{t('settings.blockedAccounts')}</Text>
           <Text className="text-theme-neutrals-400 text-xs mt-1">
@@ -170,6 +171,7 @@ const BlockedAccountsModal: React.FC<BlockedAccountsModalProps> = ({ visible, on
               </View>
             ) : (
               <FlatList
+                renderScrollComponent={(props) => <SheetScrollView {...props} />}
                 data={items}
                 renderItem={renderItem}
                 keyExtractor={keyExtractor}

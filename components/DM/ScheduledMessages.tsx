@@ -5,10 +5,11 @@
  * can be edited, moved, sent now or deleted.
  */
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import WhenOpened from "../ui/WhenOpened";
 import Icon from "../ui/Icon";
 import ScheduleSheet from "../Upload/ScheduleSheet";
@@ -206,7 +207,7 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
 
   return (
     <>
-      <GlassModal visible={visible && !moving} onClose={onClose} presentation="bottom" maxHeight="88%">
+      <GlassModal visible={visible && !moving} onClose={onClose} presentation="bottom" dragFromContent maxHeight="88%">
         <View style={styles.header}>
           <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} style={styles.close}>
             <Icon name="X" size={20} color="rgba(255,255,255,0.7)" />
@@ -215,7 +216,7 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
           <View style={styles.close} />
         </View>
 
-        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+        <SheetScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
           {isLoading ? <ActivityIndicator color="#FFFFFF" style={{ paddingVertical: 40 }} /> : null}
 
           {!isLoading && items.length === 0 ? (
@@ -291,7 +292,7 @@ export function ScheduledMessagesSheet({ visible, onClose, dmId, peerAddress, pe
                 : t("dmSchedule.footnote", { defaultValue: "Times are in your time zone. Nobody sees a message until it is sent." })}
             </Text>
           ) : null}
-        </ScrollView>
+        </SheetScrollView>
       </GlassModal>
 
       <WhenOpened open={!!moving}>

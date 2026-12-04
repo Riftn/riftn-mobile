@@ -4,9 +4,10 @@
  * together so buy, sell and offer read as one flow and cannot drift apart.
  */
 import React from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, Pressable, TextInput, ActivityIndicator } from "react-native";
 import Slider from "@react-native-community/slider";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon, { type IconName } from "../ui/Icon";
 import { clampInt, WARN } from "./fractionFormat";
 
@@ -22,13 +23,13 @@ export const FractionSheet: React.FC<{
     onClose={() => {
       if (!busy) onClose();
     }}
-    presentation="bottom"
+    presentation="bottom" dragFromContent
     dismissible={!busy}
     maxHeight="88%"
   >
     <View style={styles.sheet}>
       <View style={styles.grabber} />
-      <ScrollView
+      <SheetScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.body}
@@ -37,7 +38,7 @@ export const FractionSheet: React.FC<{
           {title}
         </Text>
         {children}
-      </ScrollView>
+      </SheetScrollView>
     </View>
   </GlassModal>
 );

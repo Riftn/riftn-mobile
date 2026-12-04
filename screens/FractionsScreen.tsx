@@ -277,7 +277,7 @@ export default function FractionsScreen() {
       <SellFractionsSheet target={selling} onClose={() => setSelling(null)} />
       <SendFractionsSheet target={sending} onClose={() => setSending(null)} />
       <MakeOfferSheet target={offering} onClose={() => setOffering(null)} />
-      <GlassModal visible={createOpen} onClose={() => setCreateOpen(false)} presentation="bottom">
+      <GlassModal visible={createOpen} onClose={() => setCreateOpen(false)} presentation="bottom" dragFromContent>
         <Text style={styles.sheetTitle}>{t("fractions.create", { defaultValue: "Create" })}</Text>
         <Pressable onPress={startFraction} accessibilityRole="button" style={styles.createRow}>
           <Icon name="PieChart" size={20} color="#fff" />

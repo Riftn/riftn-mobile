@@ -2,6 +2,8 @@ import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
 import ExportSheet from "../../components/editor/ExportSheet";
 
+jest.mock('react-native-gesture-handler', () => ({ GestureHandlerRootView: 'GestureRoot' }));
+jest.mock('../../components/ui/DraggableSheet', () => ({ __esModule: true, default: 'View', SheetScrollView: 'ScrollView' }));
 jest.mock("react-native-css-interop/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({ Modal: "Modal", View: "View", Text: "Text", Pressable: "Pressable", ScrollView: "ScrollView", Switch: "Switch", TextInput: "TextInput", StyleSheet: { flatten: (s: unknown) => s } }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

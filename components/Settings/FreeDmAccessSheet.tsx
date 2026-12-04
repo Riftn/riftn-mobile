@@ -11,6 +11,7 @@ import { addFreeAccess, getFreeAccessList, removeFreeAccess, type FreeAccessUser
 import { usersSearch } from '../../services/user.service';
 import Avatar from '../common/Avatar';
 import GlassModal from '../ui/GlassModal';
+import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon from '../ui/Icon';
 import PrimaryButton from '../ui/PrimaryButton';
 
@@ -80,7 +81,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
     <GlassModal
       visible={visible}
       onClose={close}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       maxHeight="70%"
       panelHeight="70%"
     >
@@ -131,6 +132,7 @@ export default function FreeDmAccessSheet({ visible, onClose }: { visible: boole
           </View>
         ) : (
           <FlatList<FreeAccessUser>
+            renderScrollComponent={(props) => <SheetScrollView {...props} />}
             data={users}
             keyExtractor={user => user.address.toLowerCase()}
             keyboardShouldPersistTaps="handled"

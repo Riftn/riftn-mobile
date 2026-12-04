@@ -76,7 +76,7 @@ export function FollowAllOfferSheet({ visible, onClose, stage, options, audience
   );
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       <View style={s.body} testID={`follow-all-offer-${stage}`}>
         <Text style={s.title}>{title}</Text>
         <View style={s.tile}>

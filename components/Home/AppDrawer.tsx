@@ -88,7 +88,7 @@ const TAB_TIMING = { duration: 280, easing: Easing.bezier(0.16, 1, 0.3, 1) };
 
 const VELOCITY_THRESHOLD = 500;
 // Fraction of the sheet height a downward drag has to cover to count as a close.
-const POSITION_THRESHOLD = 0.3;
+const POSITION_THRESHOLD = 0.2;
 // Web caps its sheet at 85dvh; same here.
 const SHEET_HEIGHT_RATIO = 0.85;
 
@@ -800,38 +800,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     return () => sub.remove();
   }, [visible, onClose]);
 
-  // Drag-to-dismiss lives on the handle and header only, so the tile grid
-  // keeps its own vertical scroll.
-  const panGesture = Gesture.Pan()
-    .activeOffsetY([-10, 10])
-    .failOffsetX([-20, 20])
-    .onStart(() => {
-      dragging.value = true;
-    })
-    .onUpdate((e) => {
-      progress.value = Math.max(0, Math.min(1, 1 - e.translationY / SHEET_HEIGHT));
-    })
-    .onEnd((e) => {
-      dragging.value = false;
-      const shouldClose =
-        e.velocityY > VELOCITY_THRESHOLD ||
-        (e.velocityY >= -VELOCITY_THRESHOLD && progress.value < 1 - POSITION_THRESHOLD);
-
-      if (shouldClose) {
-        progress.value = withTiming(0, CLOSE_TIMING);
-        runOnJS(onClose)();
-      } else {
-        progress.value = withTiming(1, OPEN_TIMING);
-      }
-    })
-    .onFinalize(() => {
-      // A cancelled gesture must not leave the next open/close animation locked.
-      if (dragging.value) {
-        dragging.value = false;
-        progress.value = withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
-      }
-    });
-
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
   }));
@@ -1091,7 +1059,42 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     frozen: carryFrozen,
     carryDrop,
   });
-  scrollOffsetRef.current = menuReorder.ctx.scroll;
+  const gridScroll = menuReorder.ctx.scroll;
+  scrollOffsetRef.current = gridScroll;
+  const gridTop = useSharedValue(0);
+  const gridGesture = useMemo(() => Gesture.Native(), []);
+  const canPull = useSharedValue(true);
+  const panGesture = Gesture.Pan()
+    .enabled(visible && !menuReorder.draggingId)
+    .activeOffsetY(4)
+    .failOffsetY(-5)
+    .failOffsetX([-9, 9])
+    .simultaneousWithExternalGesture(gridGesture)
+    .onBegin((e) => {
+      canPull.value = e.y < gridTop.value || gridScroll.value <= 1;
+    })
+    .onStart(() => {
+      dragging.value = canPull.value;
+    })
+    .onUpdate((e) => {
+      if (!dragging.value) return;
+      progress.value = Math.max(0, Math.min(1, 1 - e.translationY / SHEET_HEIGHT));
+    })
+    .onEnd((e, success) => {
+      if (!dragging.value || success === false) return;
+      dragging.value = false;
+      const distance = (1 - progress.value) * SHEET_HEIGHT;
+      const shouldClose = e.velocityY > -VELOCITY_THRESHOLD &&
+        (distance >= Math.min(96, SHEET_HEIGHT * POSITION_THRESHOLD) ||
+          (distance >= 18 && e.velocityY > VELOCITY_THRESHOLD));
+      progress.value = withTiming(shouldClose ? 0 : 1, shouldClose ? CLOSE_TIMING : OPEN_TIMING);
+      if (shouldClose) runOnJS(onClose)();
+    })
+    .onFinalize(() => {
+      if (!dragging.value) return;
+      dragging.value = false;
+      progress.value = withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
+    });
   // Which tabs a held tile may be carried to: the neighbours, never Favorites.
   useEffect(() => {
     const home = heldTab ?? tabIndex;
@@ -1524,6 +1527,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </Text>
         )}
       </View>
+      <GestureDetector gesture={panGesture}>
       <Animated.View
         testID="app-menu-sheet"
         style={[
@@ -1554,7 +1558,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         {skin?.brackets ? <HudBrackets color={skin.brackets} length={18} /> : null}
         {/* Android samples the shared blur target beneath this sheet. The
             sheet clips the glass to its top corners without an outer shadow. */}
-        <GestureDetector gesture={panGesture}>
           <View>
             <View style={styles.handleZone}>
               <View style={styles.handle} />
@@ -1633,7 +1636,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             )}
 
           </View>
-        </GestureDetector>
 
         {/* Keep native input selection and taps outside the sheet's drag gesture. */}
         {tabsHeader && !searchOpen && !menuQuery ? (
@@ -1695,9 +1697,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </View>
         )}
 
+        <GestureDetector gesture={gridGesture}>
         <Animated.ScrollView
           ref={menuReorder.scrollRef}
-          onLayout={menuReorder.onViewportLayout}
+          onLayout={(event) => {
+            gridTop.value = event.nativeEvent.layout.y;
+            menuReorder.onViewportLayout(event);
+          }}
           scrollEnabled={!menuReorder.draggingId}
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
@@ -1880,6 +1886,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             </>
           )}
         </Animated.ScrollView>
+        </GestureDetector>
 
         {isSignedIn && (
           <View style={[styles.footer, { borderTopColor: hairline }]}>
@@ -1939,6 +1946,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </View>
         )}
       </Animated.View>
+      </GestureDetector>
       <WhenOpened open={visible && favoritesEditOpen}>
         {() => (
           <GlassModal visible={visible && favoritesEditOpen} onClose={() => setFavoritesEditOpen(false)} scrollable>

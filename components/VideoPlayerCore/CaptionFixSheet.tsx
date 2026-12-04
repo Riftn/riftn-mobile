@@ -1,6 +1,6 @@
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
-import { ScrollView } from "react-native";
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 /**
  * Fix a line of auto-generated subtitles.
  *
@@ -82,19 +82,20 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Pressable style={styles.backdrop} onPress={onClose} />
       <KeyboardAvoidingView
         behavior="padding"
         style={styles.wrap}
       >
-        <View style={[styles.sheet, { paddingBottom: kbUp ? 20 : Math.max(20, insets.bottom + 16) }]}>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10 }}>
-          <SheetDismissHandle onClose={onClose} style={styles.header}>
+        <DraggableSheet onPullClose={onClose} style={[styles.sheet, { paddingBottom: kbUp ? 20 : Math.max(20, insets.bottom + 16) }]}>
+          <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10 }}>
+          <View style={styles.header}>
             <Text style={styles.title}>{t("transcript.fixThisLine")}</Text>
             <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t("common.close")}>
               <Ionicons name="close" size={20} color="#a1a1aa" />
             </Pressable>
-          </SheetDismissHandle>
+          </View>
 
           <Text style={styles.hint}>
             {segmentIndex == null
@@ -132,9 +133,10 @@ const CaptionFixSheet: React.FC<CaptionFixSheetProps> = ({
               </Pressable>
             </>
           )}
-        </ScrollView>
-</View>
+        </SheetScrollView>
+</DraggableSheet>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

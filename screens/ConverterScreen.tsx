@@ -671,7 +671,7 @@ export default function ConverterScreen() {
       <GlassModal
         visible={reviewing !== null}
         onClose={() => setReviewing(null)}
-        presentation="bottom"
+        presentation="bottom" dragFromContent
         maxHeight="80%"
         blurIntensity={30}
       >

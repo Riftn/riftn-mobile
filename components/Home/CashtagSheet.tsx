@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   Linking,
   StyleSheet,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
@@ -22,7 +21,8 @@ import Animated, {
   runOnJS,
   Easing,
 } from "react-native-reanimated";
-import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Modal, Pressable } from "react-native";
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../../config/storefront";
 import Svg, { Path, Defs, LinearGradient, Stop, Rect } from "react-native-svg";
@@ -203,14 +203,6 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose]);
 
-  const pan = Gesture.Pan()
-    .onUpdate((e) => { if (e.translationY > 0) translateY.value = e.translationY; })
-    .onEnd((e) => {
-      if (e.translationY > 80 || e.velocityY > 500) runOnJS(closeSheet)();
-      else translateY.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) });
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   const bdStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 
   if (!visible && isClosed) return null;
@@ -232,15 +224,18 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
           style={styles.keyboardAvoider}
           pointerEvents="box-none"
         >
-          <Animated.View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }, sheetStyle]}>
+          <DraggableSheet
+            offset={translateY}
+            onPullClose={closeSheet}
+            enabled={visible}
+            headerHeight={56}
+            style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
             <View style={[StyleSheet.absoluteFill, styles.sheetBg]} />
 
             {/* Drag handle */}
-            <GestureDetector gesture={pan}>
-              <Animated.View style={styles.handleWrap}>
-                <View style={styles.handle} />
-              </Animated.View>
-            </GestureDetector>
+            <Animated.View style={styles.handleWrap}>
+              <View style={styles.handle} />
+            </Animated.View>
 
             {/* Header */}
             <View style={styles.header}>
@@ -251,9 +246,9 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
             </View>
 
             {isDhb ? (
-              <ScrollView style={styles.content} bounces={false} keyboardShouldPersistTaps="handled">
+              <SheetScrollView style={styles.content} bounces={false} keyboardShouldPersistTaps="handled">
                 {DIGITAL_PURCHASES_ENABLED ? <DhbListingSoon showSymbol={false} /> : null}
-              </ScrollView>
+              </SheetScrollView>
             ) : loading ? (
               <View style={styles.center}>
                 <DeHubLoader size={56} />
@@ -270,7 +265,7 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
             ) : pair ? (
               // Scrolls so the DexScreener link stays reachable when the nav bar
               // or a large system font eats into the fixed sheet height.
-              <ScrollView style={styles.content} contentContainerStyle={styles.contentInner} bounces={false}>
+              <SheetScrollView style={styles.content} contentContainerStyle={styles.contentInner} bounces={false}>
                 {/* Price row */}
                 <View style={styles.priceRow}>
                   <Text style={styles.price}>{formatPrice(pair.priceUsd)}</Text>
@@ -332,9 +327,9 @@ const CashtagSheetComponent: React.FC<CashtagSheetProps> = ({ visible, symbol, o
                     <Text style={styles.dexLinkText}>{t("cashtag.viewOnDexScreener")}</Text>
                   </TouchableOpacity>
                 )}
-              </ScrollView>
+              </SheetScrollView>
             ) : null}
-          </Animated.View>
+          </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>

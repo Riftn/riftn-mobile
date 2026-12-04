@@ -1,9 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
+import { SheetScrollView } from '../ui/DraggableSheet';
 import { useOpenedOnce } from '../ui/WhenOpened';
 import { toastError, toastSuccess } from '../../libs';
 import { KEYWORD_FILTERS_QUERY_KEY, useKeywordFilters } from '../../hooks/useKeywordFilters';
@@ -127,12 +128,12 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
   if (!openedOnce) return null;
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="85%" blurIntensity={30}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="85%" blurIntensity={30}>
       <View className="px-5 pt-4 pb-3 border-b border-white/10">
         <Text className="text-white font-bold text-base">{t('keywordFilters.title')}</Text>
         <Text className="text-theme-neutrals-400 text-xs mt-1">{t('keywordFilters.description')}</Text>
       </View>
-      <ScrollView className="px-4 pt-4" keyboardShouldPersistTaps="handled">
+      <SheetScrollView className="px-4 pt-4" keyboardShouldPersistTaps="handled">
         <View className="flex-row items-center">
           <TextInput
             value={phrase}
@@ -221,7 +222,7 @@ const KeywordFiltersModal: React.FC<KeywordFiltersModalProps> = ({ visible, onCl
             ))
           )}
         </View>
-      </ScrollView>
+      </SheetScrollView>
     </GlassModal>
   );
 };

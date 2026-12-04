@@ -6,9 +6,10 @@
  * when it stops. The times come from the player through libs/video-clock.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useThemeRootStyle } from "../../context/ThemeContext";
 import { useAuthActions, useAuthState, useUser } from "../../context/AuthContext";
@@ -68,7 +69,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="80%" blurIntensity={50}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="80%" blurIntensity={50}>
       <View style={[{ paddingHorizontal: 16, paddingBottom: 24 }, rootStyle]}>
         <View style={{ alignItems: "center", paddingTop: 12, paddingBottom: 6 }}>
           <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
@@ -159,7 +160,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
           </Pressable>
         </View>
 
-        <ScrollView style={{ marginTop: 14, maxHeight: 260 }} contentContainerStyle={{ gap: 8 }}>
+        <SheetScrollView style={{ marginTop: 14, maxHeight: 260 }} contentContainerStyle={{ gap: 8 }}>
           {isLoading ? (
             <View style={{ paddingVertical: 20, alignItems: "center" }}>
               <ActivityIndicator size="small" color="#A1A1AA" />
@@ -226,7 +227,7 @@ export default function SegmentMarkerSheet({ visible, onClose, tokenId }: Props)
               );
             })
           )}
-        </ScrollView>
+        </SheetScrollView>
 
         {!isSignedIn && (
           <Text className="text-theme-neutrals-500 text-xs text-center" style={{ marginTop: 10 }}>

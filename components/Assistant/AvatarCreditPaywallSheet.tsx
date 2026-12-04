@@ -1,5 +1,7 @@
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Crypto from 'expo-crypto';
@@ -96,7 +98,8 @@ export function AvatarCreditPaywallSheet({ visible, onClose, onConfirm, avatarPr
     }); } catch (error) { toastError(error instanceof Error ? t(error.message) : t('creatorFlow.recoveryPending')); } finally { setBusy(false); }
   };
   const button = (label: string, action: () => void, disabled = busy) => <Pressable accessibilityRole="button" disabled={disabled} onPress={action} className="my-2 rounded-xl border border-theme-neutrals-600 p-3"><Text className="text-theme-neutrals-100">{label}</Text></Pressable>;
-  return <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!busy) onClose(); }}><View className="flex-1 justify-end bg-black/50"><ScrollView className="max-h-[85%] rounded-t-3xl bg-theme-neutrals-900 p-5">
+  return <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!busy) onClose(); }}>
+      <GestureHandlerRootView style={{ flex: 1 }}><View className="flex-1 justify-end bg-black/50"><DraggableSheet onPullClose={onClose} enabled={!busy} className="max-h-[85%] rounded-t-3xl bg-theme-neutrals-900"><SheetScrollView className="p-5">
     <Text className="mb-3 text-xl text-theme-neutrals-100">{t('creator.avatarTitle')}</Text>
     <Text className="mb-3 text-theme-neutrals-400">{t('creator.avatarRequirements')}</Text>
     {button(t('creator.avatarPortrait'), () => void pick('image'), busy || pending)}
@@ -106,5 +109,6 @@ export function AvatarCreditPaywallSheet({ visible, onClose, onConfirm, avatarPr
     {button(pending ? t('creatorFlow.resumeRun') : quote ? t('paywall.payAmount', { amount: quote.priceDhb, action: t('paywall.generate') }) : t('creator.avatarPrepare'), () => void (pending ? resume() : quote ? pay() : prepare()), busy || !owner || !input.imageDataUrl || !input.audioDataUrl || !input.rightsConfirmed || !DIGITAL_PURCHASES_ENABLED)}
     {pending && button(t('creatorFlow.newRun'), () => void newRun())}
     {button(t('common.close'), onClose)}
-  </ScrollView></View></Modal>;
+  </SheetScrollView></DraggableSheet></View>  </GestureHandlerRootView>
+    </Modal>;
 }
