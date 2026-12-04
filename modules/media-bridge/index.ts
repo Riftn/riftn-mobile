@@ -23,6 +23,7 @@ type Bridge = {
   stopLiveBroadcast?: (id: string) => void;
   memoryFootprintMB?: () => number | null;
   isThermallyConstrained?: () => boolean;
+  shrinkVideo?: (uri: string, shortSide: number) => Promise<string>;
   takeSharedPhoto?: () => SharedPhoto | null;
   takeSharedVideo?: () => SharedVideo | null;
   discardSharedVideo?: (id: string) => void;
@@ -184,4 +185,16 @@ export function memoryFootprintMB(): number | null {
   } catch {
     return null;
   }
+}
+
+/** True when this binary can shrink a video on the phone (Android store builds after 1.20.5). */
+export function videoShrinkSupported(): boolean {
+  return Platform.OS === "android" && typeof bridge()?.shrinkVideo === "function";
+}
+
+/** Shrink a video to H.264 with its short side at `shortSide` px. Rejects on failure. */
+export async function shrinkVideo(uri: string, shortSide: number): Promise<string> {
+  const native = bridge();
+  if (!native?.shrinkVideo) throw new Error("Video shrink not in this build");
+  return native.shrinkVideo(uri, shortSide);
 }
