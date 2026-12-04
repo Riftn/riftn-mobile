@@ -58,6 +58,7 @@ export async function ownKeyHeaders(): Promise<Record<string, string>> {
 }
 
 export interface AIChatMessage {
+  lyricsPostId?: number;
   /**
    * Stable id for turns that get patched in place later — a video render or an
    * async fal.ai tool finishing. Web keys every message; here it is optional so
@@ -678,6 +679,7 @@ export interface AiToolRequest {
   text?: string;
   /** Lyrics for the music tools, kept separate from the style prompt. */
   lyrics?: string;
+  tags?: string;
   /** Public URL of the source image for upscale / background removal. */
   image_url?: string;
   /** Public URL of the audio for Whisper. */

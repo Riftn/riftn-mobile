@@ -440,7 +440,7 @@ export default function UploadScreen() {
   const sharedVideoId = route.params?.sharedVideoId;
   const sharedPhotoId = route.params?.sharedPhotoId;
   const newPostScope = sharedPhotoId ? `shared-photo:${sharedPhotoId}` : sharedVideoId ? `shared-video:${sharedVideoId}` : "new";
-  const draftScope = `post:${incomingDraft?.id ?? (incomingQuotedTokenId ? `quote:${incomingQuotedTokenId}` : newPostScope)}`;
+  const draftScope = `post:${incomingDraft?.id ?? (incomingQuotedTokenId ? `${route.params?.lyricSong ? "song" : "quote"}:${incomingQuotedTokenId}` : newPostScope)}`;
   const [bodyText, setBodyText] = useDraftState(draftScope + ":bodyText", "");
   const bodyMentions = useMentions(bodyText, setBodyText);
   const bodyAssets = useAssetPicker(bodyText, setBodyText);
@@ -1344,6 +1344,14 @@ export default function UploadScreen() {
   } = useUploadLive();
 
   const { attachedSound, selectSound, clearSound } = usePostSound();
+  const [allowLyricSongs, setAllowLyricSongs] = useState(false);
+  const canOfferLyrics = !isQuoteMode && !isLiveMode && !isStageMode && !articleMode && !pollEnabled
+    && !pickedAudio && !pickedVideo && !pickedImages.length && !attachedSound && !contentWarning
+    && !isMature && !authUser?.isPrivate && visibility === "public" && quotePolicy === "public"
+    && !monetization.subscribersEnabled && !monetization.tokenGatedEnabled && !monetization.ppvEnabled;
+  useEffect(() => {
+    if (!canOfferLyrics) setAllowLyricSongs(false);
+  }, [canOfferLyrics]);
   // Opened from a post's song chip: start with that song attached.
   const incomingSound = route.params?.sound as AttachedSound | undefined;
   useEffect(() => {
@@ -1500,6 +1508,7 @@ export default function UploadScreen() {
     return {
       bodyText: name,
       description: descWithSound,
+      allowLyricSongs: canOfferLyrics && allowLyricSongs,
       articleBody: articleMode ? articleBody.trim() : undefined,
       articleImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
       socialImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
@@ -1547,7 +1556,7 @@ export default function UploadScreen() {
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
+  }, [allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -1862,6 +1871,8 @@ export default function UploadScreen() {
       coverUri,
       thumbnailUri,
       quotedTokenId: Number(quotedTokenId),
+      lyricSong: !!route.params?.lyricSong && !!incomingAudio && incomingAudio.uri === pickedAudio?.uri
+        && quotedPost?.streamInfo?.allowLyricSongs === true,
       mediaDescriptions: mediaDescriptionsOf(pickedVideo, pickedImages),
       spoilerText: contentWarning?.trim() || undefined,
       hideAssetCards: hideAssetCards || undefined,
@@ -1877,7 +1888,7 @@ export default function UploadScreen() {
     }, 120);
     return true;
   }, [
-    quotedTokenId, categories, pickedVideo, bodyText, titleText,
+    quotedTokenId, quotedPost, incomingAudio, route.params?.lyricSong, categories, pickedVideo, bodyText, titleText,
     captureActiveDraft, coverUri, thumbnailUri, pickedImages, pickedAudio, enqueueQuoteJob, navigateHome, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy,
     consumeRestoredDraft, releaseSubmit,
   ]);
@@ -3066,6 +3077,18 @@ export default function UploadScreen() {
           onChange={setVisibility}
           hint={visibility === "direct" ? t("postVisibility.directHint") : undefined}
         />
+      )}
+
+      {canOfferLyrics && (
+        <View className="flex-row items-center justify-between py-3">
+          <View className="flex-1 mr-3">
+            <Text className="text-white text-sm">{t("musicSheet.lyrics")}</Text>
+            <Text className="text-theme-neutrals-500 text-xs">
+              {_copy("lyricSongs.allow", { defaultValue: "Allow others to make and post AI songs with these words, crediting you." })}
+            </Text>
+          </View>
+          <CustomSwitch value={allowLyricSongs} onValueChange={setAllowLyricSongs} />
+        </View>
       )}
 
       {!isLiveMode && visibility === "public" && (

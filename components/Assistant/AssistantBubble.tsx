@@ -65,6 +65,7 @@ interface AssistantBubbleProps {
   onAttachImage?: (url: string) => void;
   onCopyImage?: (url: string) => void;
   onSaveMedia?: (url: string, kind: 'image' | 'video') => void;
+  onPostSong?: (url: string, tokenId: number) => void;
   onPostMedia?: (url: string, kind: 'image' | 'video') => void;
   onEditMedia?: (url: string, kind: 'image' | 'video' | 'audio') => void;
   editingMediaUrl?: string | null;
@@ -144,6 +145,7 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
   onAttachImage,
   onCopyImage,
   onSaveMedia,
+  onPostSong,
   onPostMedia,
   onEditMedia,
   editingMediaUrl,
@@ -250,6 +252,7 @@ const AssistantBubble: React.FC<AssistantBubbleProps> = ({
 
         {message.audioUrl && (
           <GeneratedAudioPlayer audioUrl={message.audioUrl} onSave={onShareAudio}
+            onPost={onPostSong && message.lyricsPostId ? url => onPostSong(url, message.lyricsPostId!) : undefined}
             onEdit={onEditMedia ? url => onEditMedia(url, 'audio') : undefined}
             editing={editingMediaUrl === message.audioUrl} editDisabled={!!editingMediaUrl} />
         )}

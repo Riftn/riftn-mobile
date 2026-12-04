@@ -59,6 +59,7 @@ export type AppStackParamList = {
     tab?: 'feed' | undefined;
     draft?: import('../hooks/useDrafts').Draft;
     quotedTokenId?: number | string;
+    lyricSong?: boolean;
     quotedPost?: Record<string, unknown>;
     /** Open with Mint on, e.g. Fractions > Create > Fraction. */
     mint?: boolean;
@@ -382,7 +383,7 @@ export type BottomTabParamList = {
   [ScreenNames.UploadTab]: undefined;
   /** `initialPrompt` seeds the composer — used by the Prompt entry screen. */
   /** `autoSend` (profile Ask AI) starts a fresh chat and sends it; `askId` makes a repeat ask count. */
-  [ScreenNames.AIChat]: { initialPrompt?: string; autoSend?: boolean; askId?: number } | undefined;
+  [ScreenNames.AIChat]: { lyricsPostId?: number; initialPrompt?: string; autoSend?: boolean; askId?: number } | undefined;
   /** `section: "newMembers"` is the Live Stats heading's deep link to the rail. */
   [ScreenNames.Explore]: { section?: "newMembers" } | undefined;
   [ScreenNames.ProfileTab]: undefined;
