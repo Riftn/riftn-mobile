@@ -111,6 +111,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'content', anchor: 'content-filtering', label: 'Content Filtering', labelKey: 'settings.contentFiltering', keywords: 'filter' },
   { tab: 'content', anchor: 'content-filtering', label: 'Show Mature Content', labelKey: 'settings.matureContent', keywords: 'nsfw adult sensitive explicit' },
   { tab: 'content', anchor: 'content-filtering', label: 'Show Stories on Home', labelKey: 'settings.showStories', keywords: 'moments stories hide shelf hikaye hikâyeler' },
+  { tab: 'content', anchor: 'content-filtering', label: "Show What’s on today?", labelKey: 'settings.todayBar', keywords: "what's on today whats bar background show restore hide home composer" },
   { tab: 'content', anchor: 'content-filtering', label: 'Hide Watched Videos', labelKey: 'settings.hideWatched', keywords: 'seen history' },
   { tab: 'content', anchor: 'content-filtering', label: 'Skip Sponsors And Intros', labelKey: 'settings.skipSegments', keywords: 'sponsorblock ads intro' },
 

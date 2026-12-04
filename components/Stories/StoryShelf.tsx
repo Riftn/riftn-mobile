@@ -188,7 +188,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     if (!holding) saveShelfSeat(seat);
   }, [holding, seat]);
   if (holding ? lastSeat === "none" || (lastSeat === "ask" && !me) : hidden) return null;
-  if (holding ? lastSeat === "ask" : bare) return <><StoryCreateBar onActivityOptions={openBarMenu} />{menuElement}</>;
+  if (holding ? lastSeat === "ask" : bare) return <StoryCreateBar />;
 
   const showMe = !!(storiesEnabled && me && (pending || ownWatchable));
   const shownOthers = storiesEnabled ? others : [];

@@ -401,6 +401,33 @@
       "watching": "{{n}} spectateurs"
     },
     "ask": {
+      "appearance": "Fond de la barre",
+      "hide": "Masquer « Quoi de neuf aujourd’hui ? »",
+      "backgrounds": {
+        "wave": "Vague",
+        "clouds": "Nuages",
+        "stardust": "Poussière d’étoiles",
+        "sunset": "Coucher de soleil",
+        "aurora": "Aurore boréale",
+        "blossom": "Floraison",
+        "chrome": "Chrome",
+        "galaxy": "Galaxie",
+        "lava": "Lave",
+        "lagoon": "Lagon",
+        "gold": "Or",
+        "neon-rain": "Pluie néon",
+        "blue-glass": "Verre bleu",
+        "eclipse": "Éclipse",
+        "matrix": "Matrice",
+        "snowfall": "Chute de neige",
+        "koi": "Carpes koï",
+        "equalizer": "Égaliseur",
+        "dunes": "Dunes",
+        "fireflies": "Lucioles",
+        "opal": "Opale",
+        "outrun": "Course néon",
+        "moonlight": "Clair de lune"
+      },
       "prompt": "Quoi de neuf aujourd'hui ?",
       "promptNamed": "Quoi de neuf aujourd'hui, {{name}} ?",
       "create": "Créer",
@@ -1680,6 +1707,8 @@
     "postCount_other": "{{count}} publications"
   },
   "settings": {
+    "todayBar": "Afficher « Quoi de neuf aujourd’hui ? »",
+    "todayBarDesc": "Balayez la barre pour changer son fond. Appuyez longuement pour choisir un style ou la masquer.",
     "notifyLikedRequestCompletion": "Me prévenir lorsqu’une demande que j’ai aimée est terminée.",
     "arrivalLook": {
       "title": "Après la connexion",

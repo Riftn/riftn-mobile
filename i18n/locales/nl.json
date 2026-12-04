@@ -401,6 +401,33 @@
       "watching": "{{n}} kijken"
     },
     "ask": {
+      "appearance": "Balkachtergrond",
+      "hide": "‘Wat is er vandaag?’ verbergen",
+      "backgrounds": {
+        "wave": "Golf",
+        "clouds": "Wolken",
+        "stardust": "Sterrenstof",
+        "sunset": "Zonsondergang",
+        "aurora": "Noorderlicht",
+        "blossom": "Bloesem",
+        "chrome": "Chroom",
+        "galaxy": "Sterrenstelsel",
+        "lava": "Lava",
+        "lagoon": "Lagune",
+        "gold": "Goud",
+        "neon-rain": "Neonregen",
+        "blue-glass": "Blauw glas",
+        "eclipse": "Verduistering",
+        "matrix": "Matrix",
+        "snowfall": "Sneeuwval",
+        "koi": "Koi",
+        "equalizer": "Equalizer",
+        "dunes": "Duinen",
+        "fireflies": "Vuurvliegjes",
+        "opal": "Opaal",
+        "outrun": "Neonrace",
+        "moonlight": "Maanlicht"
+      },
       "prompt": "Wat is er vandaag?",
       "promptNamed": "Wat is er vandaag, {{name}}?",
       "create": "Maken",
@@ -1680,6 +1707,8 @@
     "postCount_other": "{{count}} berichten"
   },
   "settings": {
+    "todayBar": "‘Wat is er vandaag?’ tonen",
+    "todayBarDesc": "Veeg over de balk om de achtergrond te veranderen. Houd de balk ingedrukt om een stijl te kiezen of de balk te verbergen.",
     "notifyLikedRequestCompletion": "Laat het me weten wanneer een verzoek dat ik leuk vond is afgerond.",
     "arrivalLook": {
       "title": "Na het inloggen",

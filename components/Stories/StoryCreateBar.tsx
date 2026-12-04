@@ -18,6 +18,9 @@ import { getPostQuota } from "../../services/post-quota.service";
 import { formatCount } from "../../libs/format-count";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAuthActions, useUser } from "../../context/AuthContext";
+import { GestureDetector } from "react-native-gesture-handler";
+import { TodayBarArtwork, TodayBarPicker, useTodayGestures } from "./TodayBar";
+import { useTodayBackground, useTodayBarHidden } from "../../libs/today-bar";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useStages } from "../../context/StageContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -48,8 +51,8 @@ const HIDE = 520;
 function usePalette() {
   const { isLight, skin } = useAppTheme();
   return useMemo(() => isLight
-    ? { ink: "hsla(240,8%,4%,1)", sub: "hsla(240,8%,4%,0.66)", line: "hsla(240,8%,4%,0.12)", fill: "transparent", keyBg: "hsla(240,8%,7%,1)", keyInk: "hsla(0,0%,100%,1)", grab: "hsla(240,8%,4%,0.16)" }
-    : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.62)", line: skin ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.14)", fill: skin ? "rgba(255,255,255,0.07)" : "transparent", keyBg: "hsla(0,0%,100%,1)", keyInk: "hsla(240,6%,5%,1)", grab: "rgba(255,255,255,0.2)" },
+    ? { ink: "hsla(240,8%,4%,1)", sub: "hsla(240,8%,4%,0.66)", line: "hsla(240,8%,4%,0.12)", fill: "transparent", grab: "hsla(240,8%,4%,0.16)" }
+    : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.62)", line: skin ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.14)", fill: skin ? "rgba(255,255,255,0.07)" : "transparent", grab: "rgba(255,255,255,0.2)" },
   [isLight, skin]);
 }
 
@@ -100,41 +103,57 @@ function useCreateFlows() {
       ) : null}
     </>
   );
-  return { pick, openMenu: () => setMenuOpen(true), elements };
+  return { pick, openMenu: () => setMenuOpen(true), elements, busy: menuOpen || notesOpen };
 }
 
-export default function StoryCreateBar({ onActivityOptions }: { onActivityOptions?: () => void }) {
+export default function StoryCreateBar() {
+  const hidden = useTodayBarHidden();
+  return hidden ? null : <VisibleTodayBar />;
+}
+
+function VisibleTodayBar() {
   const { t } = useTranslation();
   const user = useUser() as { displayName?: string; username?: string } | null;
-  const c = usePalette();
-  const { pick, openMenu, elements } = useCreateFlows();
+  const { pick, openMenu, elements, busy } = useCreateFlows();
+  const [picking, setPicking] = useState(false);
+  const showPicker = useCallback(() => setPicking(true), []);
+  const gestures = useTodayGestures(showPicker);
+  const index = useTodayBackground();
+  const palette = usePalette();
+  const hasArtwork = index >= 0;
+  const ink = hasArtwork ? "hsla(0,0%,100%,1)" : palette.ink;
+  const optionsLabel = hasArtwork ? t("stories.ask.appearance", "Bar background") : t("stories.ask.hide", "Hide What’s on today?");
   const firstName = (user?.displayName || user?.username || "").trim().split(/\s+/)[0] || "";
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.bar, { borderColor: c.line, backgroundColor: c.fill }]}>
-        <TouchableOpacity style={styles.prompt} activeOpacity={0.85} onPress={() => pick("post")} accessibilityRole="button">
-          <Text style={[styles.promptText, { color: c.sub }]} numberOfLines={1}>
-            {firstName
-              ? t("stories.ask.promptNamed", { name: firstName, defaultValue: "What's on today, {{name}}?" })
-              : t("stories.ask.prompt", { defaultValue: "What's on today?" })}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("moment")} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.moment", { defaultValue: "Moment" })}>
-          <Icon name="Camera" size={20} color={c.ink} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("live")} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.live", { defaultValue: "Live" })}>
-          <Icon name="Radio" size={20} color={c.ink} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={openMenu} onLongPress={onActivityOptions} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.create", { defaultValue: "Create" })}>
-          <View style={[styles.key, { backgroundColor: c.keyBg }]}>
-            <Icon name="Plus" size={16} color={c.keyInk} strokeWidth={2.4} />
-          </View>
-        </TouchableOpacity>
-      </View>
+      <GestureDetector gesture={gestures}>
+        <View style={[styles.bar, !hasArtwork && { backgroundColor: palette.fill, borderColor: palette.line }]} collapsable={false}>
+          {hasArtwork && <TodayBarArtwork index={index} paused={picking || busy} />}
+          <TouchableOpacity style={styles.prompt} activeOpacity={0.85} onPress={() => pick("post")} accessibilityRole="button"
+            accessibilityActions={[{ name: "longpress", label: optionsLabel }]}
+            onAccessibilityAction={e => { if (e.nativeEvent.actionName === "longpress") showPicker(); }}>
+            <Text style={[styles.promptText, !hasArtwork && { color: palette.sub }]} numberOfLines={1}>
+              {firstName
+                ? t("stories.ask.promptNamed", { name: firstName, defaultValue: "What's on today, {{name}}?" })
+                : t("stories.ask.prompt", { defaultValue: "What's on today?" })}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("moment")}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.moment", { defaultValue: "Moment" })}>
+            <Icon name="Camera" size={20} color={ink} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("live")}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.live", { defaultValue: "Live" })}>
+            <Icon name="Radio" size={20} color={ink} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={openMenu}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.create", { defaultValue: "Create" })}>
+            <Icon name="Plus" size={20} color={ink} />
+          </TouchableOpacity>
+        </View>
+      </GestureDetector>
+      {picking && <TodayBarPicker onClose={() => setPicking(false)} />}
       {elements}
     </View>
   );
@@ -252,11 +271,13 @@ const styles = StyleSheet.create({
     paddingRight: 6,
     borderRadius: 12,
     borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.16)",
+    backgroundColor: "#101c38",
+    overflow: "hidden",
   },
   prompt: { flex: 1, minWidth: 0, height: 40, justifyContent: "center", paddingLeft: 12, paddingRight: 10 },
-  promptText: { fontSize: 15, fontWeight: "500" },
+  promptText: { color: "hsla(0,0%,100%,1)", fontSize: 15, fontWeight: "500" },
   iconBtn: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  key: { width: 30, height: 30, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   tile: { minWidth: 44, alignItems: "center", justifyContent: "center" },
   sheet: {
     position: "absolute",

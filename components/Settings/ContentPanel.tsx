@@ -19,6 +19,7 @@ import {
 } from './SettingsPrimitives';
 import { SettingsScrollView } from './SettingsAnchor';
 import { useStoriesEnabled } from '../../hooks/useStoriesEnabled';
+import { setTodayBarHidden, useTodayBarHidden } from '../../libs/today-bar';
 import { useAppPrefs, setAppPref } from '../../hooks/useAppPrefs';
 import { useMatureContent } from '../../hooks/useMatureContent';
 import { MATURE_CONTENT_ENABLED } from '../../config/storefront';
@@ -32,6 +33,7 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
 }) => {
   const { t } = useTranslation();
   const { storiesEnabled, canChange, setStoriesEnabled } = useStoriesEnabled();
+  const todayHidden = useTodayBarHidden();
   const prefs = useAppPrefs();
   const { showMatureContent, setShowMatureContent, saving: savingMature } = useMatureContent();
   const { isKidsMode, enable: enableKids, disable: disableKids, saving: savingKids } = useKidsMode();
@@ -125,6 +127,14 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
           value={storiesEnabled}
           disabled={!canChange}
           onValueChange={setStoriesEnabled}
+        />
+        <Divider />
+        <SettingsToggleRow
+          icon="Eye"
+          label={t('settings.todayBar', 'Show What’s on today?')}
+          description={t('settings.todayBarDesc', 'Swipe the bar to change its background. Hold it to choose a style or hide it.')}
+          value={!todayHidden}
+          onValueChange={shown => setTodayBarHidden(!shown)}
         />
         <Divider />
         <SettingsToggleRow
