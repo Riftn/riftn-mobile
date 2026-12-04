@@ -28,7 +28,7 @@ import { useCommunityMembershipQuery } from "../../hooks/useCommunityAdmin";
 import { resolvePermission } from "../../libs/community-permissions";
 import { storageImageSource } from "../../libs/cdnImage";
 import { getAvatarUrl } from "../../libs/misc";
-import { appLocale } from "../../libs/date.util";
+import { appLocale, formatEventRange } from "../../libs/date.util";
 import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastError, toastInfo, toastSuccess } from "../../libs/toast";
 import { ShareLinks } from "../../navigation/linking.config";
@@ -148,9 +148,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
     return {
       month: start.toLocaleDateString(lang, { month: "short" }).toUpperCase(),
       day: start.toLocaleDateString(lang, { day: "numeric" }),
-      when:
-        `${start.toLocaleDateString(lang, { weekday: "long", month: "long", day: "numeric" })} · ${start.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" })}` +
-        (endsAt ? ` – ${new Date(endsAt).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" })}` : ""),
+      when: formatEventRange(start, endsAt, "long"),
     };
   }, [startsAt, endsAt, lang]);
 
