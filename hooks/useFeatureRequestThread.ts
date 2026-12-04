@@ -27,6 +27,7 @@ import type { Comment } from "../services/nft.service";
 import type { MediaAttachment } from "../components/Comments/CommentMediaPreview";
 import { fileBoardRequest, patchFeatureRow } from "./useFeatureRequests";
 import { pingFeatureComments, watchFeatureComments } from "../libs/feature-comment-live";
+import { isAssistantAddress } from "../libs/assistant";
 
 const log = createLogger("useFeatureRequestThread");
 
@@ -295,6 +296,33 @@ async function notifyMentions(params: {
 
 const ASSISTANT_MENTION_RE = /(^|[^a-zA-Z0-9_])@assistant(?![a-zA-Z0-9_])/i;
 
+/**
+ * A reply in a thread the assistant just answered is meant for it: tag it so
+ * the person doesn't have to type @assistant on every turn. Only when the
+ * reply is straight to the assistant, or the assistant had the last word in
+ * that thread, and nobody else is tagged.
+ */
+export function addressAssistantInThread(
+  text: string,
+  parent: { id: string; wallet_address?: string | null } | null,
+  rows: Iterable<Row> | undefined,
+): string {
+  if (!parent || !text || ASSISTANT_MENTION_RE.test(text) || /(^|\s)@[a-zA-Z0-9_.-]{2,}/.test(text)) return text;
+  if (isAssistantAddress(parent.wallet_address)) return `@assistant ${text}`;
+  const all = rows ? [...rows] : [];
+  const byId = new Map(all.map((row) => [row.id, row]));
+  const rootOf = (id: string) => {
+    let row = byId.get(id);
+    for (let hops = 0; row?.parent_id && hops < 50; hops += 1) row = byId.get(row.parent_id);
+    return row?.id ?? id;
+  };
+  const root = rootOf(parent.id);
+  const inThread = all.filter((row) => rootOf(row.id) === root);
+  if (!inThread.length) return text;
+  const last = inThread.reduce((a, b) => (Date.parse(b.created_at) > Date.parse(a.created_at) ? b : a));
+  return isAssistantAddress(last.wallet_address) ? `@assistant ${text}` : text;
+}
+
 export function useFeatureThreadActions(featureRequestId: string, feature: { title: string; authorAddress: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -312,7 +340,8 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
     mutationFn: async (input: { content: string; parent: Row | null; media: MediaAttachment | null }) => {
       if (!wallet) throw new Error("Not authenticated");
       const attached = input.media ? await uploadAttachment(input.media, wallet) : null;
-      const text = input.content.trim();
+      const cached = queryClient.getQueryData<FeatureThreadData>(key);
+      const text = addressAssistantInThread(input.content.trim(), input.parent, cached?.rows instanceof Map ? cached.rows.values() : undefined);
       const avatar = user?.avatarImageUrl || null;
       const { data, error } = await withWalletHeader(
         supabase
@@ -349,7 +378,7 @@ export function useFeatureThreadActions(featureRequestId: string, feature: { tit
     onSuccess: (row, input) => {
       void changed();
       patchFeatureRow(queryClient, featureRequestId, (fr) => ({ ...fr, comment_count: (fr.comment_count || 0) + 1 }));
-      if (row?.id && wallet && ASSISTANT_MENTION_RE.test(input.content)) {
+      if (row?.id && wallet && ASSISTANT_MENTION_RE.test(row.content ?? input.content)) {
         void (async () => {
           // The assistant's reply sends this thread to an AI provider.
           if (!hasAiConsent() && !(await ensureAiConsent())) return;

@@ -30,6 +30,7 @@ import FeedFilterPanel, {
 import FeedCard, { resolveContentType } from "../components/Home/FeedCard";
 import { canOpenPostVideoViewer, postVideoViewerParams } from '../navigation/postVideoViewerParams';
 import { useWarmVideoViewer } from '../navigation/useWarmVideoViewer';
+import FeedCardSkeleton from "../components/Feed/FeedCardSkeleton";
 import FeedFilterLoader from "../components/Home/FeedFilterLoader";
 import { useFeedFilterTransition } from "../hooks/useFeedFilterTransition";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
@@ -207,7 +208,7 @@ const GridRow = memo<GridRowProps>(({ row, data, onItemPress, m }) => {
 const GridSkeleton: React.FC = () => {
   const { SMALL_SIZE, BIG_SIZE } = gridMetrics(useWindowDimensions().width);
   return (
-    <View style={{ opacity: 0.6 }}>
+    <View>
       <RouteBusyMark />
       {[0, 1].map((p) => (
         <React.Fragment key={p}>
@@ -292,17 +293,8 @@ const FeedScreen = () => {
   const feedListRef = useRef<FlatList<any>>(null);
   const gridListRef = useRef<FlatList<any>>(null);
   const currentVisibleIndex = useRef(0);
-  const pendingScrollIndex = useRef<number | null>(null);
-
-  // ── Grid → feed transition overlay ─────────────────────────
-  const [transitionPending, setTransitionPending] = useState(false);
-  const transitionPendingRef = useRef(false);
-  const scrollTargetIndex = useRef<number | null>(null);
-
   const switchToGrid = useCallback(() => {
     setIsGridView(true);
-    setTransitionPending(false);
-    transitionPendingRef.current = false;
     setFilterPanelVisible(false);
     showHeader();
   }, [showHeader]);
@@ -447,17 +439,6 @@ const FeedScreen = () => {
       if (viewableItems.length > 0 && viewableItems[0].index != null) {
         currentVisibleIndex.current = viewableItems[0].index;
       }
-      // Dismiss transition overlay once the scroll target is visible
-      if (transitionPendingRef.current && scrollTargetIndex.current != null) {
-        const targetVisible = viewableItems.some(
-          (v) => v.index === scrollTargetIndex.current,
-        );
-        if (targetVisible) {
-          transitionPendingRef.current = false;
-          scrollTargetIndex.current = null;
-          setTransitionPending(false);
-        }
-      }
     },
     [],
   );
@@ -482,25 +463,6 @@ const FeedScreen = () => {
       }
     }
   }, [feedData, navigation]);
-
-  // Scroll feed list after grid→feed switch — overlay stays until target is viewable
-  useEffect(() => {
-    if (!isGridView && pendingScrollIndex.current != null) {
-      const idx = pendingScrollIndex.current;
-      pendingScrollIndex.current = null;
-      const scrollTimer = setTimeout(() => {
-        feedListRef.current?.scrollToIndex({ index: idx, animated: false, viewPosition: 0 });
-      }, 50);
-      // Safety: dismiss overlay after 2s if viewable-check never fires
-      const safetyTimer = setTimeout(() => {
-        if (transitionPendingRef.current) {
-          transitionPendingRef.current = false;
-          setTransitionPending(false);
-        }
-      }, 2000);
-      return () => { clearTimeout(scrollTimer); clearTimeout(safetyTimer); };
-    }
-  }, [isGridView]);
 
   const toggleViewMode = useCallback(() => {
     if (!isGridView) {
@@ -615,7 +577,7 @@ const FeedScreen = () => {
 
   // ── Grid footer ───────────────────────────────────────────
   const GridFooter = useMemo(() => {
-    if (feedLoading && feedData.length > 0) {
+    if (feedLoading && !feedRefreshing && feedData.length > 0) {
       return (
         <View className="items-center py-6">
           <ActivityIndicator size="small" color="rgba(255,255,255,0.4)" />
@@ -623,7 +585,7 @@ const FeedScreen = () => {
       );
     }
     return null;
-  }, [feedLoading, feedData.length]);
+  }, [feedLoading, feedRefreshing, feedData.length]);
 
   return (
     <View className="flex-1 bg-theme-neutrals-900">
@@ -688,7 +650,7 @@ const FeedScreen = () => {
             onEndReached={handleEndReached}
             onEndReachedThreshold={0.8}
             ListFooterComponent={
-              feedLoading && feedData.length > 0 ? (
+              feedLoading && !feedRefreshing && feedData.length > 0 ? (
                 <View className="items-center py-6">
                   <DeHubLoader size={32} />
                 </View>
@@ -704,7 +666,7 @@ const FeedScreen = () => {
                   <Text className="text-theme-neutrals-400 text-sm mb-1">{t("feed.noPostsYet")}</Text>
                   <Text className="text-theme-neutrals-500 text-xs mb-2">{t("feed.pullToRefresh")}</Text>
                 </View>
-              ) : null
+              ) : filterLoaderActive ? null : <FeedCardSkeleton />
             }
           />
 
@@ -751,13 +713,7 @@ const FeedScreen = () => {
 
       <DeHubRefreshMark refreshing={feedRefreshing} />
 
-      {transitionPending && (
-        <View style={styles.transitionOverlay}>
-          <DeHubLoader size={56} />
-        </View>
-      )}
-
-      {!isGridView && !transitionPending && (
+      {!isGridView && (
         <View style={[styles.floatingButtonContainer, { bottom: insets.bottom }]}>
           <TouchableOpacity activeOpacity={0.8} onPress={toggleViewMode} style={styles.floatingButton}>
             <View style={[styles.floatingButtonFill, styles.floatingButtonSurface]}>
@@ -774,13 +730,6 @@ const FeedScreen = () => {
 const styles = StyleSheet.create({
   headerClip: {
     overflow: "hidden",
-  },
-  transitionOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "#000",
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 200,
   },
   filterSection: {
     paddingHorizontal: theme.spacing.md,

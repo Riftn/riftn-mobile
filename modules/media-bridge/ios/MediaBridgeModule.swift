@@ -74,6 +74,11 @@ public class MediaBridgeModule: Module {
       SKPaymentQueue.default().storefront?.countryCode
     }
 
+    Function("isThermallyConstrained") { () -> Bool in
+      let state = ProcessInfo.processInfo.thermalState
+      return state == .serious || state == .critical
+    }
+
     // What iOS counts against the app's memory limit (Xcode's memory gauge),
     // in MB: read when a Short gets stuck, to see whether a long scroll is
     // running the phone out of memory.

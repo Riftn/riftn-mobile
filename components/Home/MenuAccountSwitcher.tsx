@@ -188,7 +188,7 @@ export default function MenuAccountSwitcher({
                     name={label}
                   />
                   <View style={styles.rowText}>
-                    <SavedProfileName profile={profile} style={styles.rowName} />
+                    <SavedProfileName profile={profile} rows={rows} style={styles.rowName} />
                     {(profile.username || profile.team || (!profile.session && !isActive)) && (
                       <Text style={styles.rowSub} numberOfLines={1}>
                         {[

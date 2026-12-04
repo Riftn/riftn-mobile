@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * One NFT in the market grid: square art, its name, and the price when it is
  * listed. Badges sit on the art, so their colours are fixed, not themed.
@@ -149,7 +150,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
         <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.82)"]} style={styles.overlay} pointerEvents="none">
           <Text numberOfLines={1} style={styles.overlayName}>{name.trim() || "—"}</Text>
           {price ? (
-            <Text numberOfLines={1} style={styles.overlayPrice}>{`${formatPrice(price.amount, price.decimals)} ${price.symbol}`}</Text>
+            <Text numberOfLines={1} style={styles.overlayPrice}>{`${formatPrice(price.amount, price.decimals)} ${ppvTokenLabel(price.symbol)}`}</Text>
           ) : priceLabel ? (
             <Text numberOfLines={1} style={styles.overlayLabel}>{priceLabel}</Text>
           ) : null}
@@ -163,7 +164,7 @@ const NftTile: React.FC<Props> = ({ name, collection, image, postTokenId, chainI
       {price ? (
         <Text numberOfLines={1} style={styles.price}>
           {priceLabel ? <Text style={styles.priceLabel}>{priceLabel} </Text> : null}
-          {formatPrice(price.amount, price.decimals)} <Text style={styles.symbol}>{price.symbol}</Text>
+          {formatPrice(price.amount, price.decimals)} <Text style={styles.symbol}>{ppvTokenLabel(price.symbol)}</Text>
         </Text>
       ) : null}
     </View>}

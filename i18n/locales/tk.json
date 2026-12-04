@@ -3006,7 +3006,8 @@
   },
   "nav": {
     "earnings": "Girdeji",
-    "playcoins": "PlayCoins",
+    "activity": "Işjeňlik",
+    "playcoins": "Oýun teňňeleri",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Paýlar",
@@ -3411,6 +3412,7 @@
     "dark": "Garaňky",
     "system": "Ulgam",
     "systemLight": "Ulgam Ýagty",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3929,7 +3931,8 @@
     "messagesShowCount": "Habarlarda sany görkez",
     "messagesShowCountDesc": "Diňe ýagtylyk däl-de, näçe habaryň okalmandygyny görüň",
     "pushNotRegisteredDescIos": "Programma ýapyk wagty bildirişler size ýetip bilmeýär: bu iPhone push üçin hiç haçan hasaba alynmady. Sazlamalarda Riftn üçin bildirişleriň rugsat berlendigini barlaň, soňra programmany gaýtadan açyň.",
-    "tipsOffNote": "Bu açyk wagty size sylaglar we iberişler öçük. Gaýtadan sylag almak üçin muny öçüriň."
+    "tipsOffNote": "Bu açyk wagty size sylaglar we iberişler öçük. Gaýtadan sylag almak üçin muny öçüriň.",
+    "themeBuilding": "Ýakyn wagtda"
   },
   "common": {
     "refresh": "Täzelemek",
@@ -4626,6 +4629,7 @@
     "paidPpv": "PPV tölenen",
     "images": "Suratlar",
     "videos": "Wideolar",
+    "music": "Aýdym-saz",
     "textPosts": "Tekst ýazgylary",
     "failedToLoad": "Bellikleri ýüklemek başa barmady",
     "errorMessage": "Bellikleriňizi ýüklemekde ýalňyşlyk ýüze çykdy. Gaýtadan synanyşyň.",
@@ -4682,6 +4686,7 @@
       "governanceVote": "{{name}} siziň teklibiňize ses berdi",
       "governanceVoteNamed": "{{name}} siziň “{{title}}” teklibiňize ses berdi",
       "featureReply": "{{name}} teswiryňize jogap berdi",
+      "affiliateJoined": "{{name}} çakylyk baglanyşygyňyz arkaly Riftn-e goşuldy",
       "bountyApplied": "{{name}} siziň baýragyňyza ýüz tutdy",
       "bountyAppliedNamed": "{{name}} siziň “{{title}}” baýragyňyza ýüz tutdy",
       "bountyReply": "{{name}} siziň baýragyňyza jogap berdi",

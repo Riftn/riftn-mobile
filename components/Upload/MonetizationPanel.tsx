@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
 /**
@@ -96,7 +97,7 @@ const SplTokenSelector: React.FC<{
           }`}
         >
           <Text className={active ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
-            {/^(?:DHB|DEHUB)$/i.test(t.symbol) ? "Riftn" : t.symbol}
+            {ppvTokenLabel(t.symbol)}
           </Text>
         </TouchableOpacity>
       );
@@ -426,7 +427,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                     }`}
                   >
                     <Text className={active ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
-                      {sym}
+                      {ppvTokenLabel(sym)}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -630,7 +631,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                       }`}
                     >
                       <Text className={active ? "text-white text-xs font-semibold" : "text-theme-neutrals-400 text-xs"}>
-                        {tok.symbol}
+                        {ppvTokenLabel(tok.symbol)}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -680,7 +681,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             </>
           )}
           <Text className="text-theme-neutrals-400 text-xs mb-1.5">
-            {t("monetization.minimumRequired", { currency: gateCurrency === "DHB" ? t("monetization.tokensUnit") : gateCurrency })}
+            {t("monetization.minimumRequired", { currency: ppvTokenLabel(gateCurrency) })}
           </Text>
           <TextInput
             value={tokenGateDraft.minAmount}

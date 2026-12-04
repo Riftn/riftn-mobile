@@ -61,7 +61,7 @@ export function AvatarPromptSheet({ visible, onClose, name, onSave }: AvatarProm
   }, [picked, onSave, onClose, t]);
 
   return (
-    <GlassModal visible={visible} onClose={busy ? () => {} : onClose} presentation="bottom" dismissible={!busy}>
+    <GlassModal visible={visible} onClose={busy ? () => {} : onClose} presentation="bottom" dragFromContent dismissible={!busy}>
       <View style={s.body}>
         <Text style={s.title}>{t("avatarPrompt.title", "Add a profile photo")}</Text>
         <TouchableOpacity onPress={() => void pick()} disabled={busy} accessibilityRole="button" accessibilityLabel={t("avatarPrompt.choose", "Choose a photo")} style={s.tileWrap}>

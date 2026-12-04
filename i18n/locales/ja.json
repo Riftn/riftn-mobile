@@ -2906,7 +2906,8 @@
   },
   "nav": {
     "earnings": "収益",
-    "playcoins": "PlayCoins",
+    "activity": "アクティビティ",
+    "playcoins": "プレイコイン",
     "launchpad": "ランチパッド",
     "findWords": {
       "home": "ホーム、フィード、タイムライン、最新の投稿、おすすめ、フォロー中",
@@ -3346,6 +3347,7 @@
     "dark": "ダーク",
     "system": "システム",
     "systemLight": "システム ライト",
+    "colourful": "カラフル",
     "immersive": "没入型",
     "minimal": "ミニマル",
     "cosmic": "コズミック ピクセル",
@@ -3849,7 +3851,8 @@
     "chatDeleteMe": "自分だけ削除",
     "chatDeleteMeDesc": "自分のチャットからは消えますが、他の人には表示されたままです",
     "chatDeleteEveryone": "全員から削除",
-    "chatDeleteEveryoneDesc": "可能な場合のみ。グループ内の他の人のメッセージは自分のチャットからのみ削除されます"
+    "chatDeleteEveryoneDesc": "可能な場合のみ。グループ内の他の人のメッセージは自分のチャットからのみ削除されます",
+    "themeBuilding": "近日公開"
   },
   "common": {
     "remove": "削除",
@@ -4546,6 +4549,7 @@
     "paidPpv": "有料PPV",
     "images": "画像",
     "videos": "動画",
+    "music": "音楽",
     "textPosts": "テキスト投稿",
     "failedToLoad": "ブックマークの読み込みに失敗",
     "errorMessage": "ブックマークの読み込みエラー。再試行してください。",
@@ -4712,6 +4716,7 @@
       "bountyReplyNamed": "{{name}}はバウティ「{{title}}」に対してあなたに返信しました",
       "bountyReply": "{{name}}はバウティに対してあなたに返信しました",
       "bountyAppliedNamed": "{{name}}はバウティ「{{title}}」に応募しました",
+      "affiliateJoined": "{{name}}さんがあなたの招待リンクからRiftnに参加しました",
       "bountyApplied": "{{name}}はバウティに応募しました",
       "bountySubmittedNamed": "{{name}}はバウティ「{{title}}」に対して作業を提出しました",
       "bountySubmitted": "{{name}}はバウティに対して作業を提出しました",

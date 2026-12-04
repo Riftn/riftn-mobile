@@ -1,3 +1,5 @@
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -68,7 +70,9 @@ export function LinkImportSheet({ visible, onClose, onAdd }: { visible: boolean;
   );
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Pressable className="flex-1 justify-end bg-black/50" onPress={close} accessibilityRole="button" accessibilityLabel={t("common.close")}>
+        <DraggableSheet onPullClose={close} enabled={!busy}>
         <Pressable className="rounded-t-2xl border border-white/10 bg-theme-neutrals-900 p-4 pb-8" onPress={() => {}}>
           <Text className="mb-3 text-base font-semibold text-white">{t("editor.linkImport.open")}</Text>
           <TextInput value={url} onChangeText={setUrl} editable={!busy} autoCapitalize="none" autoCorrect={false} keyboardType="url"
@@ -82,7 +86,9 @@ export function LinkImportSheet({ visible, onClose, onAdd }: { visible: boolean;
             <Text className="text-sm font-semibold text-black">{status ?? t("editor.linkImport.go")}</Text>
           </Pressable>
         </Pressable>
+      </DraggableSheet>
       </Pressable>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

@@ -107,6 +107,8 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
    * `recovery.stop()` first, so a pause that arrives unasked is a stall.
    */
   lateStallHandover?: boolean;
+  /** Only the focused Shorts owner can distinguish an unintended stall from a pause. */
+  recoverWhileVisible?: () => boolean;
   /**
    * A live stream: several reloads that come back once it plays again, a
    * reload that starts behind the edge instead of at the old position, and a
@@ -128,7 +130,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
     maxRetries: live ? LIVE_MAX_RETRIES : 1,
     // Offline: keep the loaded part and a spinner, wait for the network.
     offline: isOfflineNow,
-    resetRetriesOnProgress: live,
+    resetRetriesOnProgress: live || !!latest.current.recoverWhileVisible,
     play: async (reload, allowed) => {
       const position = player.currentTime;
       let liveOffset: number | null = null;
@@ -143,7 +145,12 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
           startReloadedLiveBehindEdge(player);
           keepLiveOffsetAfterReload(player, liveOffset);
         }
-        else if (position > 0 && Number.isFinite(player.duration) && position < player.duration) player.currentTime = position;
+        else if (position > 0 && (position < player.duration ||
+          (Platform.OS === 'ios' && latest.current.lateStallHandover && !(player.duration > 0)))) {
+          // An immediately replaced iOS item may still be loading. Expo queues
+          // the seek until the duration and tracks are available.
+          player.currentTime = position;
+        }
       }
       if (allowed()) {
         if (!live) {
@@ -308,6 +315,12 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
             resume();
             return;
           }
+          // A ready item can lose its rate with plenty of media buffered.
+          // Leave the play request alive for the active Short's clock watcher.
+          if (latest.current.recoverWhileVisible?.() && latest.current.allowed()) {
+            recovery.waiting();
+            return;
+          }
           recovery.stop();
         } else if (read(() => player.status, 'idle') === 'readyToPlay' && !recovery.replacing && recovery.wanted) {
           // Ran dry before the hand-over: let AVPlayer wait for data and go on.
@@ -335,7 +348,10 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
         previousTime = currentTime;
       }),
     ];
-    if (read(() => player.playing, false)) { recovery.watch(); recovery.progress(); }
+    if (read(() => player.playing, false)) {
+      recovery.watch();
+      if (!seesStartsThrough()) recovery.progress();
+    }
     // Back online: a play that waited on the network carries on from where it
     // stopped; one that only stalled is nudged to play again.
     const offOnline = onBackOnline(() => {
@@ -354,5 +370,21 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
       recovery.stop();
     };
   }, [player, recovery, completion, live]);
-  return { recovery, phase };
+  // The existing active-only clock sampler detects stalls even when iOS
+  // emits neither a pause nor a buffering event. Reuse the original retry
+  // budget, and leave a genuinely empty buffer to the network watchdog.
+  const recoverFrozenClock = (escalate: boolean) => {
+    if (Platform.OS !== 'ios' || AppState.currentState !== 'active' || !recovery.wanted ||
+        recovery.replacing || recovery.waitingForNetwork || !latest.current.recoverWhileVisible?.() ||
+        !latest.current.allowed() || playedOut(player) || isOfflineNow()) return;
+    recovery.waiting();
+    try {
+      if (player.status !== 'readyToPlay' || ranDry(player)) return;
+      if (escalate) { recovery.fail('clock-stalled'); return; }
+      ask.current.quietUntil = Date.now() + START_ASK_GAP_MS;
+      if (player.playing) player.pause();
+      player.play();
+    } catch { /* Ownership changed while the native event was in flight. */ }
+  };
+  return { recovery, phase, recoverFrozenClock };
 }

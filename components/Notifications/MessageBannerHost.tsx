@@ -31,7 +31,7 @@ import { SheetGlassFill } from "../ui/SheetGlass";
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { MOTION, SNAP_SPRING } from "../../theme/motion";
 import { useAppTheme } from "../../context/ThemeContext";
-import { useAuthState } from "../../context/AuthContext";
+import { useAuthState, useUser } from "../../context/AuthContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { setMessageBannerListener, type MessageBanner } from "../../libs/message-banner";
 import { isConversationOpen } from "../../libs/activeChat";
@@ -52,6 +52,8 @@ export default function MessageBannerHost() {
   const insets = useSafeAreaInsets();
   const { pageColors, isLight } = useAppTheme();
   const { isSignedIn, needsUsername } = useAuthState();
+  const user = useUser();
+  const account = (user?.walletAddress || user?.address || "").toLowerCase();
 
   // Same inks as the other floating cards: System Light gets hsla() so its
   // colour pass leaves them alone on the pale glass.
@@ -84,7 +86,7 @@ export default function MessageBannerHost() {
 
   const hide = useCallback(() => {
     clearTimer();
-    Keyboard.dismiss();
+    if (replyingRef.current) Keyboard.dismiss();
     Animated.timing(y, { toValue: CARD_HIDDEN, duration: MOTION.close, easing: Easing.in(Easing.cubic), useNativeDriver: true })
       .start(({ finished }) => {
         if (!finished) return;
@@ -107,15 +109,17 @@ export default function MessageBannerHost() {
   useEffect(() => {
     if (!isSignedIn || needsUsername) return;
     return setMessageBannerListener((next) => {
-      if (shownIds.current.includes(next.id)) return;
-      shownIds.current = [...shownIds.current.slice(-19), next.id];
-      if (isConversationOpen(next.conversationId)) return;
+      // The system tap handler can switch profiles before opening the chat.
+      if (next.recipient && next.recipient.toLowerCase() !== account) return false;
+      if (isConversationOpen(next.conversationId, next.recipient)) return true;
       const current = bannerRef.current;
-      // Mid-reply: a newer line in the same chat updates the card, another
-      // chat waits in the notification list rather than taking the box away.
+      if (current && replyingRef.current && current.conversationId !== next.conversationId) return false;
+      if (shownIds.current.includes(next.id)) return true;
+      shownIds.current = [...shownIds.current.slice(-19), next.id];
+      // Mid-reply, update the current card without clearing the draft.
       if (current && replyingRef.current) {
-        if (current.conversationId === next.conversationId) setBanner(next);
-        return;
+        setBanner(next);
+        return true;
       }
       if (!current || current.conversationId !== next.conversationId) setPeer(null);
       setBanner(next);
@@ -124,13 +128,15 @@ export default function MessageBannerHost() {
       setSendState("idle");
       Animated.timing(y, { toValue: 0, duration: MOTION.open, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
       armTimer();
+      return true;
     });
-  }, [isSignedIn, needsUsername, y, armTimer]);
+  }, [isSignedIn, needsUsername, account, y, armTimer]);
 
-  // Signing out takes the card away.
+  // Signing out or switching profiles takes the previous reader's card away.
   useEffect(() => {
-    if (!isSignedIn && bannerRef.current) hide();
-  }, [isSignedIn, hide]);
+    const current = bannerRef.current;
+    if (current && (!isSignedIn || (current.recipient && current.recipient.toLowerCase() !== account))) hide();
+  }, [isSignedIn, account, hide]);
 
   useEffect(() => () => clearTimer(), []);
 
@@ -217,7 +223,7 @@ export default function MessageBannerHost() {
     },
   }), [y, hide, startReply, armTimer]);
 
-  if (!banner) return null;
+  if (!banner || !isSignedIn || (banner.recipient && banner.recipient.toLowerCase() !== account)) return null;
 
   const title = peer?.name && !banner.group ? peer.name : banner.title;
   const body = sendState === "sent"

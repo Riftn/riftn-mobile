@@ -5,11 +5,11 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  ScrollView,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import PasswordStrengthMeter from "../auth/PasswordStrengthMeter";
 import {
   assessLocal,
@@ -183,12 +183,12 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
     <GlassModal
       visible={visible}
       onClose={handleClose}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       blurIntensity={50}
       maxHeight="92%"
       dismissible={!busy}
     >
-      <ScrollView
+      <SheetScrollView
         className="px-6 pt-6 pb-8"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1 }}
@@ -279,7 +279,7 @@ const SwitchAccountModal: React.FC<SwitchAccountModalProps> = ({
         <TouchableOpacity onPress={handleClose} disabled={busy} className="mt-4 items-center py-2">
           <Text className="text-theme-neutrals-500 text-xs">{t("common.cancel")}</Text>
         </TouchableOpacity>
-      </ScrollView>
+      </SheetScrollView>
     </GlassModal>
   );
 };

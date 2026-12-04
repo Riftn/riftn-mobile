@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Intäkter",
-    "playcoins": "PlayCoins",
+    "activity": "Aktivitet",
+    "playcoins": "Spelmynt",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Fraktioner",
@@ -3446,6 +3447,7 @@
     "dark": "Mörkt",
     "system": "System",
     "systemLight": "System Ljust",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3952,7 +3954,8 @@
     "messagesShowCount": "Visa antalet på Meddelanden",
     "messagesShowCountDesc": "Se hur många meddelanden som är olästa i stället för bara ljuspunkten",
     "pushNotRegisteredDescIos": "Aviseringar kan inte nå dig när appen är stängd: den här iPhonen registrerades aldrig för push. Kontrollera att aviseringar är tillåtna för Riftn i Inställningar och öppna sedan appen igen.",
-    "tipsOffNote": "Dricks och överföringar till dig är avstängda medan detta är på. Stäng av det för att få dricks igen."
+    "tipsOffNote": "Dricks och överföringar till dig är avstängda medan detta är på. Stäng av det för att få dricks igen.",
+    "themeBuilding": "Kommer snart"
   },
   "common": {
     "refresh": "Uppdatera",
@@ -4649,6 +4652,7 @@
     "paidPpv": "Betalda PPV",
     "images": "Bilder",
     "videos": "Videor",
+    "music": "Musik",
     "textPosts": "Textinlägg",
     "failedToLoad": "Kunde inte ladda bokmärken",
     "errorMessage": "Fel vid laddning av bokmärken. Försök igen.",
@@ -4694,6 +4698,7 @@
     "communityChatMany": "{{name}} + {{others}} andra skickade meddelanden i ”{{community}}”",
     "communityChatOne": "{{name}} skickade ett meddelande i ”{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} gick med i Riftn via din inbjudningslänk",
       "bountyApplied": "{{name}} ansökte om din bounty",
       "bountyAppliedNamed": "{{name}} ansökte om din bounty “{{title}}”",
       "bountyReply": "{{name}} svarade på din bounty",

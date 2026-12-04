@@ -3002,6 +3002,7 @@
   },
   "nav": {
     "earnings": "Money wey you make",
+    "activity": "Wetin dey happen",
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
@@ -3414,6 +3415,7 @@
     "dark": "Dark",
     "system": "System",
     "systemLight": "System Light",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3925,7 +3927,8 @@
     "messagesShowCountDesc": "See how many messages you never read, no be only the glow",
     "pushNotRegisteredDescIos": "Notifications no fit reach you when the app close: this iPhone never register for push. Check say notifications dey allowed for Riftn for Settings, then open the app again.",
     "publicChatInBar": "Public Chat for di bottom bar",
-    "publicChatInBarDesc": "One tap enter Public Chat from di bar for bottom of di screen"
+    "publicChatInBarDesc": "One tap enter Public Chat from di bar for bottom of di screen",
+    "themeBuilding": "E go soon come"
   },
   "common": {
     "refresh": "Refresh",
@@ -4623,6 +4626,7 @@
     "paidPpv": "Paid PPV",
     "images": "Foto Dem",
     "videos": "Vidiyo",
+    "music": "Music",
     "textPosts": "Text posts",
     "failedToLoad": "Bookmarks no fit load",
     "errorMessage": "Error happen wen e dey load your bookmarks. Try again.",
@@ -4668,6 +4672,7 @@
     "communityChatMany": "{{name}} + {{others}} others send messages for “{{community}}”",
     "communityChatOne": "{{name}} send message for “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} don join Riftn with your invite link",
       "bountyApplied": "{{name}} don apply for your bounty",
       "bountyAppliedNamed": "{{name}} don apply for your bounty “{{title}}”",
       "bountyReply": "{{name}} don reply your bounty",

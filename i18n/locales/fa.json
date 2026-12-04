@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "درآمد",
-    "playcoins": "PlayCoins",
+    "activity": "فعالیت",
+    "playcoins": "سکه‌های بازی",
     "launchpad": "لانچ‌پد",
     "nfts": "NFT",
     "fractions": "کسری‌ها",
@@ -3446,6 +3447,7 @@
     "dark": "تاریک",
     "system": "سیستم",
     "systemLight": "سیستم روشن",
+    "colourful": "Colourful",
     "immersive": "فراگیر",
     "minimal": "مینیمال",
     "cosmic": "پیکسل های کیهانی",
@@ -3952,7 +3954,8 @@
     "messagesShowCount": "نمایش عدد روی پیام‌ها",
     "messagesShowCountDesc": "به‌جای فقط درخشش، تعداد پیام‌های خوانده‌نشده را ببینید",
     "pushNotRegisteredDescIos": "وقتی اپ بسته است اعلان‌ها به شما نمی‌رسند: این آیفون هرگز برای اعلان پوش ثبت نشده است. بررسی کنید که اعلان‌ها برای Riftn در تنظیمات مجاز باشند، سپس اپ را دوباره باز کنید.",
-    "tipsOffNote": "تا وقتی این گزینه روشن است، انعام و ارسال به شما خاموش است. برای دریافت دوباره انعام آن را خاموش کنید."
+    "tipsOffNote": "تا وقتی این گزینه روشن است، انعام و ارسال به شما خاموش است. برای دریافت دوباره انعام آن را خاموش کنید.",
+    "themeBuilding": "به‌زودی"
   },
   "common": {
     "refresh": "تازه‌سازی",
@@ -4649,6 +4652,7 @@
     "paidPpv": "PPV پرداخت شده",
     "images": "تصاویر",
     "videos": "ویدیوها",
+    "music": "موسیقی",
     "textPosts": "پست‌های متنی",
     "failedToLoad": "بارگذاری نشانک‌ها ناموفق بود",
     "errorMessage": "خطایی در بارگذاری نشانک‌ها رخ داد. لطفاً دوباره تلاش کنید.",
@@ -4695,6 +4699,7 @@
     "communityChatOne": "{{name}} در «{{community}}» یک پیام فرستاد",
     "custom": {
       "governanceComment": "{{name}} نظر داد بر روی پیشنهاد",
+      "affiliateJoined": "{{name}} با لینک دعوت شما به Riftn پیوست",
       "bountyApplied": "{{name}} به بونتی شما درخواست کرد",
       "bountyAppliedNamed": "{{name}} به بونتی شما در “{{title}}” درخواست کرد",
       "bountyReply": "{{name}} به بونتی شما پاسخ داد",

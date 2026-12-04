@@ -59,7 +59,7 @@ import type { EditionChoice } from "../services/nft.service";
 import { peekPostDetailSeed, takeWarmRequest } from "../libs/navPrefetch";
 
 import { formatCount } from '../libs/format-count';
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 const MEDALS: Record<number, number> = {
   1: require("../assets/badges/1-medal.png"),
   2: require("../assets/badges/2-medal.png"),
@@ -253,7 +253,7 @@ export default function PostInfoScreen() {
       <View style={styles.root}>
         <ScreenHeader title={t("postInfo.title")} />
         <View style={styles.center}>
-          <PageSpinner color="#FFFFFF" size="large" />
+          <PageContentSkeleton />
           <Text style={styles.heading}>{t("postInfo.uploadProcessing")}</Text>
           <Text style={[styles.muted, styles.centerText]}>{t("postInfo.processingDesc")}</Text>
           <Text style={[styles.faint, styles.centerText]}>{t("postInfo.processingNote")}</Text>

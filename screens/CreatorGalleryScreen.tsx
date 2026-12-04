@@ -1,3 +1,4 @@
+import CommentsSkeleton from "../components/Feed/CommentsSkeleton";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -139,7 +140,7 @@ export default function CreatorGalleryScreen() {
             onComment={showComments} onShare={share} onSave={() => act('save', { saved: !item.saved })} onInfo={() => Alert.alert(item.title || t('creator.aiGenerationAlt'), new Date(item.created_at).toLocaleString())} />
         </View></GalleryCard></View>
         <View onLayout={event => setCommentY(event.nativeEvent.layout.y)} style={{ paddingHorizontal: 12, paddingTop: 10 }}><GalleryCard><View style={{ padding: 10 }}>
-          {discussion.isLoading && <ActivityIndicator />}
+          {discussion.isLoading && <CommentsSkeleton />}
           {discussion.isError && button(t('common.retry', { defaultValue: 'Retry' }), () => void discussion.refetch())}
           {rows.map((row, i) => {
             const reactions = (discussion.data?.reactions ?? []).filter(r => r.comment_id === row.id);

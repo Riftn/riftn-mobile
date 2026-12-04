@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Imali engenile",
-    "playcoins": "PlayCoins",
+    "activity": "Umsebenzi",
+    "playcoins": "Izinhlamvu zemali zomdlalo",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Izabelo",
@@ -3424,6 +3425,7 @@
     "dark": "Ubumnyama",
     "system": "Isistimu",
     "systemLight": "Isistimu Ukukhanya",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Elula",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Bonisa inombolo ku-Layezo",
     "messagesShowCountDesc": "Bona ukuthi mingaki imilayezo engafundiwe esikhundleni sokukhanya nje",
     "pushNotRegisteredDescIos": "Izaziso azikwazi ukufinyelela kuwe uma i-app ivaliwe: le iPhone ayizange ibhaliselwe i-push. Hlola ukuthi izaziso zivunyelwe ku-Riftn Kuzilungiselelo, bese uvula i-app futhi.",
-    "tipsOffNote": "Amathiphu nokuthunyelwa kuwe kuvaliwe ngesikhathi lokhu kuvuliwe. Kuvale ukuze uphinde uthole amathiphu."
+    "tipsOffNote": "Amathiphu nokuthunyelwa kuwe kuvaliwe ngesikhathi lokhu kuvuliwe. Kuvale ukuze uphinde uthole amathiphu.",
+    "themeBuilding": "Kuyeza maduze"
   },
   "common": {
     "remove": "Susa",
@@ -4630,6 +4633,7 @@
     "paidPpv": "PPV ekhokhelwe",
     "images": "Izithombe",
     "videos": "Amavidiyo",
+    "music": "Umculo",
     "textPosts": "Okuthunyelwe kombhalo",
     "failedToLoad": "Kuhlulekile ukulayisha amabhukimakhi",
     "errorMessage": "Kwenzeke iphutha ukulayisha amabhukimakhi akho. Sicela uzame futhi.",
@@ -4675,6 +4679,7 @@
     "communityChatMany": "U-{{name}} + abanye abangu-{{others}} bathumele imilayezo ku-“{{community}}”",
     "communityChatOne": "U-{{name}} uthumele umlayezo ku-“{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} ujoyine i-Riftn ngesixhumanisi sakho sesimemo",
       "bountyApplied": "{{name}} ufake isicelo emvuzweni wakho",
       "bountyAppliedNamed": "{{name}} ufake isicelo emvuzweni wakho othi “{{title}}”",
       "bountyReply": "{{name}} uphendule emvuzweni wakho",

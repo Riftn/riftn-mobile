@@ -16,6 +16,7 @@
 
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
@@ -220,6 +221,7 @@ export function KitButton({
   variant = "primary",
   disabled,
   icon,
+  gradient,
   style,
 }: {
   label: string;
@@ -227,6 +229,7 @@ export function KitButton({
   variant?: "primary" | "quiet";
   disabled?: boolean;
   icon?: React.ReactNode;
+  gradient?: readonly [string, string];
   style?: StyleProp<ViewStyle>;
 }) {
   const c = useKitColors();
@@ -249,8 +252,9 @@ export function KitButton({
           { borderRadius: c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
         ]}
       >
+        {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
         {icon ?? null}
-        <Text style={[styles.buttonLabel, { color: c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
+        <Text style={[styles.buttonLabel, { color: gradient ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
       </View>
     </Pressable>
   );

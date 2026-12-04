@@ -32,6 +32,8 @@ interface MarkdownTextProps {
    * line renders as text, as before. Articles pass one.
    */
   renderImage?: (src: string, caption: string, key: string) => React.ReactNode;
+  /** Lets a reader hold and pick just part of the text to copy. */
+  selectable?: boolean;
 }
 
 const IMAGE_LINE_RE = /^\s*!\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"([^"\n]*)")?\)\s*$/;
@@ -50,7 +52,7 @@ function trimUrl(url: string): { url: string; trailing: string } {
   return { url: url.slice(0, -match[0].length), trailing: match[0] };
 }
 
-const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, color = '#F9FBFF', accent, renderImage }) => {
+const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, color = '#F9FBFF', accent, renderImage, selectable }) => {
   const { t: _copy } = _useCopy();
   const openUrl = useCallback((url: string) => {
     Linking.openURL(inAppDehubUrl(url) ?? url).catch(() => {
@@ -194,7 +196,7 @@ const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, color = '#F
         {items.map((item) => (
           <View key={item.key} style={s.listRow}>
             <Text style={[baseStyle, s.listMarker, accent ? { color: accent } : null]}>{item.marker}</Text>
-            <Text style={[baseStyle, s.listText]}>{renderInline(item.text, item.key)}</Text>
+            <Text selectable={selectable} style={[baseStyle, s.listText]}>{renderInline(item.text, item.key)}</Text>
           </View>
         ))}
       </View>,
@@ -229,7 +231,7 @@ const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, color = '#F
 
     const quoteMatch = line.match(/^>\s+(.+)$/);
     if (quoteMatch) {
-      blocks.push(<View key={`q-${index}`} style={[s.quote, accent ? { borderLeftColor: accent, borderLeftWidth: 3 } : null]}><Text style={[baseStyle, accent ? { fontStyle: 'italic' } : null]}>{renderInline(quoteMatch[1], `q-${index}`)}</Text></View>);
+      blocks.push(<View key={`q-${index}`} style={[s.quote, accent ? { borderLeftColor: accent, borderLeftWidth: 3 } : null]}><Text selectable={selectable} style={[baseStyle, accent ? { fontStyle: 'italic' } : null]}>{renderInline(quoteMatch[1], `q-${index}`)}</Text></View>);
       return;
     }
 
@@ -240,6 +242,7 @@ const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, color = '#F
       blocks.push(
         <Text
           key={`h-${index}`}
+          selectable={selectable}
           style={[baseStyle, s.heading, { fontSize: size, lineHeight: size * 1.35 }]}
         >
           {renderInline(headingMatch[2], `h-${index}`)}
@@ -249,7 +252,7 @@ const MarkdownText: React.FC<MarkdownTextProps> = ({ content, style, color = '#F
     }
 
     blocks.push(
-      <Text key={`p-${index}`} style={baseStyle}>
+      <Text key={`p-${index}`} selectable={selectable} style={baseStyle}>
         {renderInline(line, `p-${index}`)}
       </Text>,
     );

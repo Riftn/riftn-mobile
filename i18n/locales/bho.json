@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "कमाई",
-    "playcoins": "PlayCoins",
+    "activity": "गतिविधि",
+    "playcoins": "खेल के सिक्का",
     "launchpad": "लॉन्चपैड",
     "nfts": "NFT",
     "fractions": "फ़्रैक्शन",
@@ -3413,6 +3414,7 @@
     "dark": "अँधार",
     "system": "सिस्टम",
     "systemLight": "सिस्टम उज्ज्वल",
+    "colourful": "Colourful",
     "immersive": "निश्छल, निश्छल,",
     "minimal": "मिनिमल",
     "cosmic": "कॉस्मिक पिक्सेल",
@@ -3932,7 +3934,8 @@
     "messagesShowCountDesc": "खाली चमक के बदले देखीं कि केतना संदेस बिना पढ़ल बा",
     "pushNotRegisteredDescIos": "ऐप बंद रहला पर सूचना रउआ ले ना पहुँच सकेला: ई iPhone पुश खातिर कबो रजिस्टर ना भइल। सेटिंग्स में जाँचीं कि Riftn खातिर सूचना चालू बा, फेर ऐप दोबारा खोलीं।",
     "publicChatInBar": "नीचे के बार में पब्लिक चैट",
-    "publicChatInBarDesc": "स्क्रीन के नीचे वाला बार से एक टैप में पब्लिक चैट खोलीं"
+    "publicChatInBarDesc": "स्क्रीन के नीचे वाला बार से एक टैप में पब्लिक चैट खोलीं",
+    "themeBuilding": "जल्दिए आवत बा"
   },
   "common": {
     "refresh": "ताज़ा करें",
@@ -4629,6 +4632,7 @@
     "paidPpv": "भुगतान PPV",
     "images": "फोटो",
     "videos": "वीडियो",
+    "music": "गाना",
     "textPosts": "पाठ पोस्ट",
     "failedToLoad": "बुकमार्क लोड नइखे भइल",
     "errorMessage": "बुकमार्क लोड करे में दिक्कत। कृपया फिर से कोशिश करीं।",
@@ -4704,6 +4708,7 @@
       "featureReply": "{{name}} रउआ टिप्पणी पर जवाब दिहलसु",
       "followRequest": "{{name}} ने आपको फॉलो करने का अनुरोध किया",
       "sentNotification": "{{name}} ने आपको एक नोटिफिकेशन भेजा",
+      "affiliateJoined": "{{name}} रउआ के इनवाइट लिंक से Riftn ज्वाइन कइलें",
       "bountyApplied": "कृपया मेरी बाउंटी पर {{name}}",
       "governanceCommentNamed": "{{name}} ने आपकी प्रपोजल \"{{title}}\" पर कमेंट किया है।",
       "governanceVoteNamed": "{{name}} ने आपकी प्रपोजल \"{{title}}\" पर वोट दिया है।",

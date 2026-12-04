@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "收益",
-    "playcoins": "PlayCoins",
+    "activity": "动态",
+    "playcoins": "游戏币",
     "launchpad": "发射台",
     "nfts": "NFT",
     "dao": "DAO",
@@ -3415,6 +3416,7 @@
     "dark": "暗色",
     "system": "系统",
     "systemLight": "系统 亮色",
+    "colourful": "Colourful",
     "immersive": "沉浸式的",
     "minimal": "简约",
     "cosmic": "宇宙像素",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "在消息上显示数字",
     "messagesShowCountDesc": "查看未读消息的数量，而不只是亮点",
     "pushNotRegisteredDescIos": "应用关闭时无法向你发送通知：此 iPhone 从未注册推送。请在设置中确认已允许 Riftn 发送通知，然后重新打开应用。",
-    "tipsOffNote": "开启时，别人给你的打赏和转账都会关闭。关掉它就能再次收到打赏。"
+    "tipsOffNote": "开启时，别人给你的打赏和转账都会关闭。关掉它就能再次收到打赏。",
+    "themeBuilding": "即将到来"
   },
   "common": {
     "refresh": "刷新",
@@ -4629,6 +4632,7 @@
     "paidPpv": "已付PPV",
     "images": "图片",
     "videos": "视频",
+    "music": "音乐",
     "textPosts": "文字帖",
     "failedToLoad": "加载书签失败",
     "errorMessage": "加载书签出错。请再试。",
@@ -4677,6 +4681,7 @@
       "featureLike": "{{name}} 点赞了你的功能请求",
       "featureReply": "{{name}} 回复了你的评论",
       "stageReminder": "你设置了提醒的舞台即将开始",
+      "affiliateJoined": "{{name}} 用你的邀请链接加入了 Riftn",
       "bountyApplied": "{{name}} 已应用到你的赏金中",
       "bountyAppliedNamed": "{{name}} 已应用于您的奖励“{{title}}”",
       "bountyReply": "{{name}} 在你的悬赏回复中回复了",

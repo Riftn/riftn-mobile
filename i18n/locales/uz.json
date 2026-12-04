@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Daromad",
-    "playcoins": "PlayCoins",
+    "activity": "Faollik",
+    "playcoins": "O'yin tangalari",
     "launchpad": "Ishga tushirish paneli",
     "nfts": "NFT",
     "fractions": "Ulushlar",
@@ -3424,6 +3425,7 @@
     "dark": "Qorongʻi",
     "system": "Tizim",
     "systemLight": "Tizim Yorugʻ",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Xabarlarda sonni ko'rsatish",
     "messagesShowCountDesc": "Faqat yorug'lik o'rniga nechta xabar o'qilmaganini ko'ring",
     "pushNotRegisteredDescIos": "Ilova yopiqligida bildirishnomalar sizga yetib bormaydi: bu iPhone push uchun ro'yxatdan o'tmagan. Sozlamalarda Riftn uchun bildirishnomalarga ruxsat berilganini tekshiring, so'ng ilovani qayta oching.",
-    "tipsOffNote": "Bu yoqilganda sizga tiplar va o'tkazmalar o'chiq bo'ladi. Yana tip olish uchun buni o'chiring."
+    "tipsOffNote": "Bu yoqilganda sizga tiplar va o'tkazmalar o'chiq bo'ladi. Yana tip olish uchun buni o'chiring.",
+    "themeBuilding": "Tez orada"
   },
   "common": {
     "refresh": "Yangilash",
@@ -4647,6 +4650,7 @@
     "paidPpv": "Pullik PPV",
     "images": "Rasmlar",
     "videos": "Videolar",
+    "music": "Musiqa",
     "textPosts": "Matnli postlar",
     "failedToLoad": "Xatcho'plarni yuklab bo'lmadi",
     "errorMessage": "Xatcho'plaringizni yuklashda xatolik yuz berdi. Iltimos, qayta urinib ko'ring.",
@@ -4692,6 +4696,7 @@
     "communityChatMany": "{{name}} + yana {{others}} kishi “{{community}}” hamjamiyatida xabarlar yuborishdi",
     "communityChatOne": "{{name}} “{{community}}” hamjamiyatida xabar yubordi",
     "custom": {
+      "affiliateJoined": "{{name}} taklif havolangiz orqali Riftn'ga qo'shildi",
       "bountyApplied": "{{name}} sizning boshlangʻich taklifi uchun ariza yubordi",
       "bountyAppliedNamed": "{{name}} sizning “{{title}}” nomli boshlangʻich taklifi uchun ariza yubordi",
       "bountyReply": "{{name}} sizning boshlangʻich taklifi uchun javob berdi",

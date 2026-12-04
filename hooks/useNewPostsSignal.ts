@@ -57,7 +57,7 @@ interface UseNewPostsSignalOptions {
    * before dehubweb#821. Something already here is not new, whatever its
    * timestamp says.
    */
-  knownIds?: ReadonlySet<string>;
+  knownIds?: Pick<ReadonlySet<string>, "has">;
   /**
    * Whether the list would actually render this row. The list drops rows the
    * poll can still see — locally deleted posts, watched videos, live posts

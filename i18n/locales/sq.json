@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "Fitimet",
-    "playcoins": "PlayCoins",
+    "activity": "Aktiviteti",
+    "playcoins": "Monedha loje",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Pjesë",
@@ -3450,6 +3451,7 @@
     "dark": "E errët",
     "system": "Sistemi",
     "systemLight": "Sistemi E ndritshme",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3958,7 +3960,8 @@
     "messagesShowCount": "Shfaq numrin te Mesazhet",
     "messagesShowCountDesc": "Shiko sa mesazhe janë të palexuara në vend të vetëm shkëlqimit",
     "pushNotRegisteredDescIos": "Njoftimet nuk të arrijnë ndërsa aplikacioni është i mbyllur: ky iPhone nuk u regjistrua kurrë për push. Kontrollo që njoftimet të jenë të lejuara për Riftn te Cilësimet, pastaj hap sërish aplikacionin.",
-    "tipsOffNote": "Bakshishet dhe dërgesat për ty janë joaktive ndërsa kjo është aktive. Çaktivizoje për të marrë sërish bakshishe."
+    "tipsOffNote": "Bakshishet dhe dërgesat për ty janë joaktive ndërsa kjo është aktive. Çaktivizoje për të marrë sërish bakshishe.",
+    "themeBuilding": "Së shpejti"
   },
   "common": {
     "refresh": "Rifresko",
@@ -4655,6 +4658,7 @@
     "paidPpv": "PPV e Paguar",
     "images": "Imazhe",
     "videos": "Video",
+    "music": "Muzikë",
     "textPosts": "Postime Teksti",
     "failedToLoad": "Dështoi ngarkimi i faqeshënuesve",
     "errorMessage": "Ndodhi një gabim gjatë ngarkimit të faqeshënuesve tuaj. Ju lutem provoni përsëri.",
@@ -4700,6 +4704,7 @@
     "communityChatMany": "{{name}} + {{others}} të tjerë dërguan mesazhe në “{{community}}”",
     "communityChatOne": "{{name}} dërgoi një mesazh në “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} u bashkua me Riftn përmes lidhjes tënde të ftesës",
       "bountyApplied": "{{name}} u aplikua në shpërblimin tënd",
       "bountyAppliedNamed": "{{name}} u aplikua në shpërblimin tënd “{{title}}”",
       "bountyReply": "{{name}} iu përgjigj shpërblimit tënd",

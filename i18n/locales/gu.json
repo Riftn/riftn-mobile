@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "કમાણી",
-    "playcoins": "PlayCoins",
+    "activity": "પ્રવૃત્તિ",
+    "playcoins": "રમતના સિક્કા",
     "launchpad": "લોંચપેડ",
     "nfts": "NFT",
     "fractions": "હિસ્સા",
@@ -3450,6 +3451,7 @@
     "dark": "ડાર્ક",
     "system": "સિસ્ટમ",
     "systemLight": "સિસ્ટમ લાઇટ",
+    "colourful": "Colourful",
     "immersive": "ઇમર્સિવ",
     "minimal": "મિનિમલ",
     "cosmic": "કોસ્મિક પિક્સલ",
@@ -3958,7 +3960,8 @@
     "messagesShowCount": "સંદેશાઓ પર સંખ્યા બતાવો",
     "messagesShowCountDesc": "ફક્ત ચમકને બદલે કેટલા સંદેશા ન વાંચેલા છે તે જુઓ",
     "pushNotRegisteredDescIos": "એપ બંધ હોય ત્યારે સૂચનાઓ તમારા સુધી પહોંચી શકતી નથી: આ iPhone એ ક્યારેય પુશ માટે નોંધણી કરી નથી. સેટિંગ્સમાં Riftn માટે સૂચનાઓની મંજૂરી છે તે તપાસો, પછી એપ ફરી ખોલો.",
-    "tipsOffNote": "આ ચાલુ હોય ત્યારે તમને ટિપ્સ અને મોકલવાનું બંધ છે. ફરી ટિપ મેળવવા માટે તેને બંધ કરો."
+    "tipsOffNote": "આ ચાલુ હોય ત્યારે તમને ટિપ્સ અને મોકલવાનું બંધ છે. ફરી ટિપ મેળવવા માટે તેને બંધ કરો.",
+    "themeBuilding": "ટૂંક સમયમાં આવી રહ્યું છે."
   },
   "common": {
     "remove": "દૂર કરો",
@@ -4655,6 +4658,7 @@
     "paidPpv": "ચૂકવેલ PPV",
     "images": "છબીઓ",
     "videos": "વીડિયો",
+    "music": "સંગીત",
     "textPosts": "ટેક્સ્ટ પોસ્ટ્સ",
     "failedToLoad": "બુકમાર્ક્સ લોડ કરી શકાયા નહીં",
     "errorMessage": "બુકમાર્ક્સ લોડ કરતી વખતે ભૂલ. ફરી પ્રયાસ કરો.",
@@ -4700,6 +4704,7 @@
     "communityChatMany": "{{name}} + {{others}} અન્યોએ “{{community}}” માં સંદેશા મોકલ્યા",
     "communityChatOne": "{{name}} એ “{{community}}” માં સંદેશ મોકલ્યો",
     "custom": {
+      "affiliateJoined": "{{name}} તમારી આમંત્રણ લિંક દ્વારા Riftn માં જોડાયા",
       "bountyApplied": "{{name}} તમારા બાઉન્ટી પર અરજી કરી છે",
       "bountyAppliedNamed": "{{name}} તમારા બાઉન્ટી “{{title}}” પર અરજી કરી છે",
       "bountyReply": "{{name}} તમારા બાઉન્ટી પર રીપ્લાય કર્યો છે",

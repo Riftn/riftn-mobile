@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Pendapatan",
-    "playcoins": "PlayCoins",
+    "activity": "Aktiviti",
+    "playcoins": "Syiling main",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Pecahan",
@@ -3446,6 +3447,7 @@
     "dark": "Gelap",
     "system": "Sistem",
     "systemLight": "Sistem Cerah",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Piksel Kosmik",
@@ -3952,7 +3954,8 @@
     "messagesShowCount": "Tunjukkan nombor pada Mesej",
     "messagesShowCountDesc": "Lihat berapa banyak mesej belum dibaca dan bukan sekadar cahaya",
     "pushNotRegisteredDescIos": "Pemberitahuan tidak dapat sampai kepada anda semasa aplikasi ditutup: iPhone ini tidak pernah mendaftar untuk push. Pastikan pemberitahuan dibenarkan untuk Riftn dalam Tetapan, kemudian buka aplikasi sekali lagi.",
-    "tipsOffNote": "Tip dan kiriman kepada anda dimatikan semasa ini dihidupkan. Matikannya untuk menerima tip semula."
+    "tipsOffNote": "Tip dan kiriman kepada anda dimatikan semasa ini dihidupkan. Matikannya untuk menerima tip semula.",
+    "themeBuilding": "Akan datang"
   },
   "common": {
     "mute": "Bisukan",
@@ -4905,6 +4908,7 @@
     "paidPpv": "Bayaran PPV",
     "images": "Imej",
     "videos": "Video",
+    "music": "Muzik",
     "textPosts": "Catatan Teks",
     "failedToLoad": "Gagal memuat penanda buku",
     "errorMessage": "Ralat semasa memuat penanda buku anda. Sila cuba lagi.",
@@ -4950,6 +4954,7 @@
     "communityChatMany": "{{name}} + {{others}} lagi menghantar mesej dalam “{{community}}”",
     "communityChatOne": "{{name}} menghantar mesej dalam “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} menyertai Riftn melalui pautan jemputan anda",
       "bountyApplied": "{{name}} telah memohon hadiah anda",
       "bountyAppliedNamed": "{{name}} telah memohon hadiah anda “{{title}}”",
       "bountyReply": "{{name}} menjawab hadiah anda",

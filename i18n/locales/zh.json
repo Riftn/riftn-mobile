@@ -2906,7 +2906,8 @@
   },
   "nav": {
     "earnings": "收益",
-    "playcoins": "PlayCoins",
+    "activity": "动态",
+    "playcoins": "游戏币",
     "launchpad": "发射台",
     "findWords": {
       "home": "首页、动态、最新帖子、为你推荐、关注、头版",
@@ -3346,6 +3347,7 @@
     "dark": "深色",
     "system": "系统",
     "systemLight": "系统 浅色",
+    "colourful": "多彩",
     "immersive": "沉浸式",
     "minimal": "简约",
     "cosmic": "宇宙像素",
@@ -3849,7 +3851,8 @@
     "chatDeleteMe": "为我删除",
     "chatDeleteMeDesc": "从你的聊天中消失，其他人仍可看到",
     "chatDeleteEveryone": "为所有人删除",
-    "chatDeleteEveryoneDesc": "在可行时。群组中他人的消息仍仅为你删除"
+    "chatDeleteEveryoneDesc": "在可行时。群组中他人的消息仍仅为你删除",
+    "themeBuilding": "即将推出"
   },
   "common": {
     "refresh": "刷新",
@@ -4546,6 +4549,7 @@
     "paidPpv": "已付费PPV",
     "images": "图片",
     "videos": "视频",
+    "music": "音乐",
     "textPosts": "文字帖子",
     "failedToLoad": "加载收藏失败",
     "errorMessage": "加载收藏时出错。请重试。",
@@ -4712,6 +4716,7 @@
       "bountyReplyNamed": "{{name}} 回复了您的“{{title}}”赏金",
       "bountyReply": "{{name}} 回复了您的赏金",
       "bountyAppliedNamed": "{{name}} 申请了您的“{{title}}”赏金",
+      "affiliateJoined": "{{name}} 通过你的邀请链接加入了 Riftn",
       "bountyApplied": "{{name}} 申请了您的赏金",
       "bountySubmittedNamed": "{{name}} 在您的赏金“{{title}}”上提交了工作",
       "bountySubmitted": "{{name}} 在您的赏金上提交了工作",

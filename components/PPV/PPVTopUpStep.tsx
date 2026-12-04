@@ -1,4 +1,4 @@
-import { tokenLabel } from '../../libs/token-label';
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * PPV Top-Up Step
  * ===============
@@ -107,20 +107,20 @@ const PPVTopUpStep: React.FC<PPVTopUpStepProps> = ({
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>{t("ppv.unlockPrice")}</Text>
           <Text style={styles.summaryValue}>
-            {formatCompactNumber(shortfall.priceDhb)} {tokenLabel(shortfall.symbol)}
+            {formatCompactNumber(shortfall.priceDhb)} {ppvTokenLabel(shortfall.symbol)}
           </Text>
         </View>
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>{t("ppv.yourBalance")}</Text>
           <Text style={styles.summaryValue}>
-            {formatCompactNumber(shortfall.balanceDhb)} {tokenLabel(shortfall.symbol)}
+            {formatCompactNumber(shortfall.balanceDhb)} {ppvTokenLabel(shortfall.symbol)}
           </Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.summaryRow}>
           <Text style={styles.needLabel}>{t("ppv.youNeed")}</Text>
           <Text style={styles.needValue}>
-            {formatCompactNumber(shortfall.needDhb)} {tokenLabel(shortfall.symbol)}
+            {formatCompactNumber(shortfall.needDhb)} {ppvTokenLabel(shortfall.symbol)}
           </Text>
         </View>
       </View>
@@ -178,7 +178,7 @@ const PPVTopUpStep: React.FC<PPVTopUpStepProps> = ({
           <TouchableOpacity style={styles.routeBtn} onPress={goToBuy} activeOpacity={0.7}>
             <Icon name="CreditCard" size={18} color="#F9FBFF" />
             <View style={styles.routeTextWrap}>
-              <Text style={styles.routeTitle}>{t("ppv.buySymbol", { symbol: shortfall.symbol })}</Text>
+              <Text style={styles.routeTitle}>{t("ppv.buySymbol", { symbol: ppvTokenLabel(shortfall.symbol) })}</Text>
               <Text style={styles.routeSub}>{t("ppv.topUpThenReturn")}</Text>
             </View>
             <Icon name="ChevronRight" size={16} color="#6F7174" />

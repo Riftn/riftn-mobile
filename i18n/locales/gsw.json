@@ -3008,7 +3008,8 @@
   },
   "nav": {
     "earnings": "Iinahme",
-    "playcoins": "PlayCoins",
+    "activity": "Aktivität",
+    "playcoins": "Spielmünze",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Aateil",
@@ -3413,6 +3414,7 @@
     "dark": "Dunkel",
     "system": "System",
     "systemLight": "System Hell",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3931,7 +3933,8 @@
     "messagesShowCount": "D Zahl bi Nachrichte zeige",
     "messagesShowCountDesc": "Gseh, wie vill Nachrichte ungläse sind, statt nur em Lüüchte",
     "pushNotRegisteredDescIos": "Benachrichtigunge chönd di nöd erreiche, wenn d App zue isch: das iPhone het sich nie für Push regischtriert. Prüef i de Iistellige, ob Benachrichtigunge für Riftn erlaubt sind, und öffne d App dänn nomol.",
-    "tipsOffNote": "Trinkgäld und Zahlige a dich sind uus, solang das ii isch. Schalt's uus, zum wieder Trinkgäld übercho."
+    "tipsOffNote": "Trinkgäld und Zahlige a dich sind uus, solang das ii isch. Schalt's uus, zum wieder Trinkgäld übercho.",
+    "themeBuilding": "Chunnt gli"
   },
   "common": {
     "refresh": "Aktualisiere",
@@ -4628,6 +4631,7 @@
     "paidPpv": "Bezahlts PPV",
     "images": "Bilder",
     "videos": "Videos",
+    "music": "Musig",
     "textPosts": "Tekscht-Biträg",
     "failedToLoad": "Lesezeiche lade fehlgschlage",
     "errorMessage": "Bim Lade vo dine Lesezeiche isch en Fehler passiert. Bitte probier s nomol.",
@@ -4673,6 +4677,7 @@
     "communityChatMany": "{{name}} + {{others}} anderi händ Nachrichte in «{{community}}» gschickt",
     "communityChatOne": "{{name}} het e Nachricht in «{{community}}» gschickt",
     "custom": {
+      "affiliateJoined": "{{name}} isch Riftn über dini Iiladigslink biitrette",
       "bountyApplied": "{{name}} gäbe auf deim Belohnungsgeld gäbe.",
       "bountyAppliedNamed": "{{name}} gäbe auf deinem Belohnungsangebot “{{title}}” an.",
       "bountyReply": "{{name}} hat auf deine Belohnung geantwortet",

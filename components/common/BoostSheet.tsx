@@ -26,9 +26,10 @@ import BadgeArtwork from "./BadgeArtwork";
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, Pressable, ActivityIndicator, Image, TextInput, ScrollView } from "react-native";
+import { View, Text, Pressable, ActivityIndicator, Image, TextInput } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { badgeImage } from "../../libs";
 import { getNFT } from "../../services/nft.service";
@@ -160,7 +161,7 @@ export default function BoostSheet({
 
   return (
     <>
-    <GlassModal visible={visible && !buyOpen} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible && !buyOpen} onClose={onClose} presentation="bottom" dragFromContent>
       <View className="px-5 pb-8 pt-4" style={{ flexShrink: 1 }}>
         <View className="mb-4 flex-row items-center gap-2">
           <Icon name="Zap" size={20} color="#fff" />
@@ -197,7 +198,7 @@ export default function BoostSheet({
             </Pressable>}
           </View>
         ) : (
-          <ScrollView
+          <SheetScrollView
             style={{ flexShrink: 1 }}
             contentContainerClassName="gap-4"
             keyboardShouldPersistTaps="handled"
@@ -336,7 +337,7 @@ export default function BoostSheet({
                 </Text>
               )}
             </Pressable>
-          </ScrollView>
+          </SheetScrollView>
         )}
       </View>
     </GlassModal>

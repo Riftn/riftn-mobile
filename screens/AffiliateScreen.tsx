@@ -25,6 +25,7 @@ import {
   ActivityIndicator,
   TextInput,
   KeyboardAvoidingView,
+  AppState,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { Image } from "expo-image";
@@ -33,6 +34,8 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
+import AffiliateGuideCard from "../components/Affiliate/AffiliateGuideCard";
+import { useFocusEffect, useRoute } from "@react-navigation/native";
 import { PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import Avatar from "../components/common/Avatar";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -65,7 +68,7 @@ import {
 } from "../libs/affiliate";
 import { useAppTheme } from "../context/ThemeContext";
 import { minimalRow } from "../theme/minimal";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 const AFFILIATES_PAGE_SIZE = 12;
 
@@ -177,7 +180,15 @@ const AffiliateRow: React.FC<{ entry: AffiliateReferralEntry; profile?: AccountS
 // ── Screen ──────────────────────────────────────────────────────────────────
 
 export default function AffiliateScreen() {
+  const user = useUser();
+  const wallet = user?.walletAddress || user?.address || null;
+  return <WalletAffiliateScreen key={wallet?.toLowerCase()} wallet={wallet} />;
+}
+
+function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
+  const requestId = useRef(0);
   const { t: _copy } = _useCopy();
+  const guideRequested = (useRoute().params as { guide?: boolean } | undefined)?.guide === true;
   const insets = useSafeAreaInsets();
   // The KeyboardAvoidingView is the outermost element, so only the device
   // inset sits above it; the header is inside and already in its layout.
@@ -187,7 +198,6 @@ export default function AffiliateScreen() {
   const { isSignedIn, needsUsername } = useAuthState();
   useGateToHome(isSignedIn && !needsUsername);
 
-  const wallet: string | null = user?.walletAddress || user?.address || null;
   const displayName: string | null = user?.displayName || user?.username || null;
 
   const [stats, setStats] = useState<AffiliateStats | null>(null);
@@ -211,28 +221,38 @@ export default function AffiliateScreen() {
         setLoading(false);
         return;
       }
+      const request = ++requestId.current;
       if (!statsRef.current) setLoading(true);
       try {
         const fallbackName = `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
         const s = await loadAffiliateStats(wallet, displayName ?? fallbackName);
+        if (request !== requestId.current) return;
         setStats(s);
-        setLanding(s.landing);
+        setLanding.initialize(s.landing);
         if (opts?.refreshImage && s.code) {
           setImgLoaded(false);
           setImgVersion(String(Date.now()));
         }
       } catch (e) {
+        if (request !== requestId.current) return;
         toastError(t("affiliate.loadFailed", "Could not load affiliate stats"));
       } finally {
-        setLoading(false);
+        if (request === requestId.current) setLoading(false);
       }
     },
     [wallet, displayName, t, setLanding],
   );
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     void load();
-  }, [load]);
+    const subscription = AppState.addEventListener("change", state => {
+      if (state === "active") void load();
+    });
+    return () => {
+      requestId.current++;
+      subscription.remove();
+    };
+  }, [load]));
 
   useEffect(() => {
     setVisible(AFFILIATES_PAGE_SIZE);
@@ -273,6 +293,7 @@ export default function AffiliateScreen() {
     setSavingLanding(true);
     try {
       await saveAffiliateLanding(wallet, stats.code, landing);
+      setLanding.complete(landing, landing);
       setStats((current) => current ? { ...current, landing } : current);
       toastSuccess(t("affiliate.pagePublished"));
     } catch (error) {
@@ -280,7 +301,7 @@ export default function AffiliateScreen() {
     } finally {
       setSavingLanding(false);
     }
-  }, [wallet, stats?.code, landing, t]);
+  }, [wallet, stats?.code, landing, setLanding, t]);
 
   const l1List = stats?.l1List ?? [];
   const l2List = stats?.l2List ?? [];
@@ -367,6 +388,53 @@ export default function AffiliateScreen() {
             "Every time someone uses any Riftn revenue-generating feature, you earn residually and perpetually.",
           )}
         </Text>
+        <AffiliateGuideCard autoOpen={guideRequested} />
+        </PageSection>
+
+        {/* Invite link */}
+        <PageSection title={t("affiliate.yourLink", "Your invite link")}>
+          <Text style={[styles.cardSub, styles.sectionSub]}>
+            {t("affiliate.yourLinkSub", {
+              defaultValue:
+                "Share anywhere. You earn {{l1}}% of every dollar your invites ever spend on Riftn, plus {{l2}}% from everyone they invite.",
+              l1: AFFILIATE_L1_COMMISSION_PCT,
+              l2: AFFILIATE_L2_COMMISSION_PCT,
+            })}
+          </Text>
+
+          {loading ? (
+            <SkeletonBlock style={styles.linkSkeleton} />
+          ) : stats?.code ? (
+            <>
+              <Pressable
+                style={styles.linkBox}
+                onPress={onCopy}
+                accessibilityRole="button"
+                accessibilityLabel={inviteLink}
+                accessibilityHint={t("affiliate.copyHint")}
+              >
+                <Text style={styles.linkText} numberOfLines={1}>
+                  {inviteLink}
+                </Text>
+                <Icon name="Copy" size={15} color="#A1A1AA" />
+              </Pressable>
+              <View style={styles.linkActions}>
+                <Pressable style={styles.secondaryBtn} onPress={onCopy}>
+                  <Icon name="Copy" size={15} color="#E4E4E7" />
+                  <Text style={styles.secondaryBtnText}>{t("affiliateGuide.copy", "Copy link")}</Text>
+                </Pressable>
+                <Pressable style={styles.primaryBtn} onPress={onShare}>
+                  <Icon name="Share2" size={15} color="#000000" />
+                  <Text style={styles.primaryBtnText}>{t("affiliate.share", "Share")}</Text>
+                </Pressable>
+              </View>
+              <DeepLinkBuilder inviteLink={inviteLink} />
+            </>
+          ) : (
+            <Text style={styles.cardSub}>
+              {t("affiliate.noCode", "Could not generate a code. Pull down to refresh.")}
+            </Text>
+          )}
         </PageSection>
 
         {/* Stats */}
@@ -553,52 +621,6 @@ export default function AffiliateScreen() {
           )}
         </PageSection>
 
-        {/* Invite link */}
-        <PageSection title={t("affiliate.yourLink", "Your invite link")}>
-          <Text style={[styles.cardSub, styles.sectionSub]}>
-            {t("affiliate.yourLinkSub", {
-              defaultValue:
-                "Share anywhere. You earn {{l1}}% of every dollar your invites ever spend on Riftn, plus {{l2}}% from everyone they invite.",
-              l1: AFFILIATE_L1_COMMISSION_PCT,
-              l2: AFFILIATE_L2_COMMISSION_PCT,
-            })}
-          </Text>
-
-          {loading ? (
-            <SkeletonBlock style={styles.linkSkeleton} />
-          ) : stats?.code ? (
-            <>
-              <Pressable
-                style={styles.linkBox}
-                onPress={onCopy}
-                accessibilityRole="button"
-                accessibilityLabel={inviteLink}
-                accessibilityHint={t("affiliate.copyHint")}
-              >
-                <Text style={styles.linkText} numberOfLines={1}>
-                  {inviteLink}
-                </Text>
-                <Icon name="Copy" size={15} color="#A1A1AA" />
-              </Pressable>
-              <View style={styles.linkActions}>
-                <Pressable style={styles.secondaryBtn} onPress={onRefresh} disabled={refreshing}>
-                  <Icon name="RefreshCw" size={15} color="#E4E4E7" />
-                  <Text style={styles.secondaryBtnText}>{t("affiliate.refresh", "Refresh")}</Text>
-                </Pressable>
-                <Pressable style={styles.primaryBtn} onPress={onShare}>
-                  <Icon name="Share2" size={15} color="#000000" />
-                  <Text style={styles.primaryBtnText}>{t("affiliate.share", "Share")}</Text>
-                </Pressable>
-              </View>
-              <DeepLinkBuilder inviteLink={inviteLink} />
-            </>
-          ) : (
-            <Text style={styles.cardSub}>
-              {t("affiliate.noCode", "Could not generate a code. Pull down to refresh.")}
-            </Text>
-          )}
-        </PageSection>
-
         {/* Your affiliates */}
         <PageSection title={t("affiliate.yourAffiliates", "Your affiliates")}>
           <Text style={[styles.cardSub, styles.sectionSub]}>
@@ -619,7 +641,7 @@ export default function AffiliateScreen() {
           )}
 
           {hydrating ? (
-            <PageSpinner color="#FFFFFF" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton style={{ marginVertical: 24 }} />
           ) : list.length === 0 ? (
             <PageEmpty
               icon={<View style={{ marginBottom: 10 }}><Icon name="Users" size={32} color="#3F3F46" /></View>}

@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Câștiguri",
-    "playcoins": "PlayCoins",
+    "activity": "Activitate",
+    "playcoins": "Monede de joc",
     "launchpad": "Platformă de lansare",
     "nfts": "NFT",
     "fractions": "Fracții",
@@ -3446,6 +3447,7 @@
     "dark": "Întunecat",
     "system": "Sistem",
     "systemLight": "Sistem Luminoasă",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalist",
     "cosmic": "Pixeli Cosmici",
@@ -3952,7 +3954,8 @@
     "messagesShowCount": "Arată numărul pe Mesaje",
     "messagesShowCountDesc": "Vezi câte mesaje sunt necitite, nu doar strălucirea",
     "pushNotRegisteredDescIos": "Notificările nu ajung la tine cât aplicația este închisă: acest iPhone nu s-a înregistrat niciodată pentru push. Verifică dacă notificările sunt permise pentru Riftn în Setări, apoi redeschide aplicația.",
-    "tipsOffNote": "Bacșișurile și trimiterile către tine sunt oprite cât timp asta e activă. Dezactiveaz-o ca să primești din nou bacșișuri."
+    "tipsOffNote": "Bacșișurile și trimiterile către tine sunt oprite cât timp asta e activă. Dezactiveaz-o ca să primești din nou bacșișuri.",
+    "themeBuilding": "În curând"
   },
   "common": {
     "remove": "Ștergere",
@@ -4649,6 +4652,7 @@
     "paidPpv": "PPV plătite",
     "images": "Imagini",
     "videos": "Videoclipuri",
+    "music": "Muzică",
     "textPosts": "Postări text",
     "failedToLoad": "Marcajele nu au putut fi încărcate",
     "errorMessage": "A apărut o eroare la încărcarea marcajelor tale. Te rugăm să încerci din nou.",
@@ -4694,6 +4698,7 @@
     "communityChatMany": "{{name}} + încă {{others}} au trimis mesaje în „{{community}}”",
     "communityChatOne": "{{name}} a trimis un mesaj în „{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} s-a alăturat Riftn prin linkul tău de invitație",
       "bountyApplied": "{{name}} a solicitat să participe la bountiful",
       "bountyAppliedNamed": "{{name}} a solicitat să participe la bountiful dvs. “{{title}}”",
       "bountyReply": "{{name}} a răspuns la bountiful",

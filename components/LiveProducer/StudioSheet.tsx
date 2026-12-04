@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Image, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, Modal, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import CustomSwitch from "../ui/CustomSwitch";
 import type { PhoneStudio } from "../../hooks/usePhoneStudio";
 import {
@@ -80,6 +81,7 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, onClose }) =
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <TouchableOpacity
         className="flex-1"
         activeOpacity={1}
@@ -87,11 +89,11 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, onClose }) =
         accessibilityRole="button"
         accessibilityLabel={t("common.close")}
       />
-      <View
+      <DraggableSheet onPullClose={onClose} headerHeight={52}
         className="bg-zinc-950 border-t border-white/10 rounded-t-2xl px-4 pt-4"
         style={{ paddingBottom: Math.max(32, insets.bottom + 16), maxHeight: "70%" }}
       >
-        <SheetDismissHandle onClose={onClose} className="flex-row items-center justify-between mb-3">
+        <View className="flex-row items-center justify-between mb-3">
           <Text className="text-white text-base font-semibold">{t("studioDeck.phone.title")}</Text>
           <TouchableOpacity
             onPress={onClose}
@@ -102,7 +104,7 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, onClose }) =
           >
             <Text className="text-white text-xs font-medium">{t("common.done")}</Text>
           </TouchableOpacity>
-        </SheetDismissHandle>
+        </View>
 
         <View className="flex-row mb-3 rounded-xl bg-white/5 p-1" accessibilityRole="tablist">
           {TABS.map((id) => {
@@ -124,13 +126,14 @@ const StudioSheet: React.FC<StudioSheetProps> = ({ visible, studio, onClose }) =
           })}
         </View>
 
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <SheetScrollView showsVerticalScrollIndicator={false}>
           {tab === "scenes" ? <ScenesPanel studio={studio} /> : null}
           {tab === "background" ? <BackgroundPanel studio={studio} /> : null}
           {tab === "sources" ? <SourcesPanel studio={studio} /> : null}
           {tab === "widgets" ? <WidgetsPanel studio={studio} /> : null}
-        </ScrollView>
-      </View>
+        </SheetScrollView>
+      </DraggableSheet>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

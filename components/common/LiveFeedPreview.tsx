@@ -10,6 +10,7 @@
  * this app runs ExoPlayer out of memory.
  */
 
+import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import React, { memo, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { useFeedPlaybackAllowed, useCallInProgress, visualActivity } from "../../libs/visualActivity";
 import { View, StyleSheet, Text, Pressable } from "react-native";
@@ -17,7 +18,7 @@ import { useEvent } from "expo";
 import { useTranslation } from "react-i18next";
 import { VideoView } from "expo-video";
 import { NavigationContext } from "@react-navigation/native";
-import { DeHubLoader } from "../DeHubLoader";
+import { ButtonLoader } from "../DeHubLoader";
 import SmartImage from "./SmartImage";
 import Icon from "../ui/Icon";
 import { sharedLivePlayerHolders, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
@@ -95,13 +96,14 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
   const { status } = useEvent(player, 'statusChange', { status: player.status });
   const { isPlaying } = useEvent(player, "playingChange", { isPlaying: player.playing });
   useStreamPresence(isOwner ? undefined : streamId, !inMini && focused && playbackAllowed && isPlaying && firstFrame && status !== 'error', onViewerCount);
-  const loading = !inMini && !broadcastPaused && status !== 'error' && (!firstFrame || status === 'loading');
+  const loading = focused && playbackAllowed && !inMini && !broadcastPaused && status !== 'error' && (!firstFrame || status === 'loading');
+  const showLoader = usePlaybackWait(loading, url, firstFrame ? player : undefined);
   useEffect(() => {
     setWaitingTooLong(false);
-    if (!loading) return;
+    if (!showLoader) return;
     const timer = setTimeout(() => setWaitingTooLong(true), 12_000);
     return () => clearTimeout(timer);
-  }, [loading, url]);
+  }, [showLoader, url]);
   // No play, pause or sound controls here, over the picture or in the card's
   // tools menu: the card is a silent preview and a tap opens the live page,
   // which has the full controls.
@@ -155,10 +157,10 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       // rounded-corner clip never reached it on Android.
       surfaceType="textureView"
       />}
-      {loading && !waitingTooLong && (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}><DeHubLoader size={40} /></View>
+      {showLoader && !waitingTooLong && (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}><ButtonLoader size={28} /></View>
       )}
-      {(broadcastPaused || waitingTooLong || status === 'error') && (
+      {(broadcastPaused || (showLoader && waitingTooLong) || status === 'error') && (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.feedback]}>
           <Text style={styles.feedbackText}>{broadcastPaused
             ? t('liveViewer.streamPaused')

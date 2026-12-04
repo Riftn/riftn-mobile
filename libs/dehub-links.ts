@@ -56,6 +56,8 @@ export interface DehubLinkMatch {
   /** `/posts/<n>/b/<commentId>`: one entry in the author's thread under a post. */
   commentId?: string;
   username?: string;
+  /** Set when a profile link points at one of its public playlists (`?playlist=<id>`). */
+  playlistId?: string;
   slug?: string;
   code?: string;
   storeId?: string;
@@ -358,6 +360,10 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
     // by suffix rather than by charset because ENS names may be non-ASCII,
     // which this pattern cannot express.
     if (!isEnsHandle(username) && !/^[a-zA-Z0-9_-]{2,40}$/.test(username)) return null;
+    // A copied playlist link (`/<handle>?tab=playlists&playlist=<id>`) cards
+    // as that playlist, not as the person who made it.
+    const playlistId = queryParam(parts.search, 'playlist');
+    if (playlistId && /^[a-zA-Z0-9_-]{1,64}$/.test(playlistId)) return { ...base, kind: 'profile', username, playlistId };
     return { ...base, kind: 'profile', username };
   }
 

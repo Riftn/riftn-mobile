@@ -62,6 +62,7 @@ import { sameWallet, type AudioSpace } from "../hooks/useStages";
 import { getStagePlaybackState, stopStageRecording } from "../libs/stage-playback";
 import { theme } from "../theme";
 import { matchesStageSearch, STAGE_TOPICS, type StageTopic } from "../libs/stage-topics";
+import { COLOURFUL } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
 import { MINIMAL_INSET } from "../theme/minimal";
 
@@ -105,6 +106,7 @@ export default function StagesScreen() {
   const navigation = useNavigation<any>();
   const appTheme = useAppTheme() as ReturnType<typeof useAppTheme> & { accent?: unknown };
   const { isMinimal } = appTheme;
+  const colourful = appTheme.themeChoice === COLOURFUL;
   const flatPage = useFlatPage();
   // Ink on the active tab chip / primary button, matching the page kit: white
   // on the bright canvas accents, near-black on white (System) and the rest.
@@ -408,8 +410,9 @@ export default function StagesScreen() {
       matchesStageSearch(space, roomSearch, i18n.language)
     );
     out.push(...visible.map((s) => liveRow(s, currentSpace?.id === s.id)));
-    if (out.length > 0) return out;
-    if (liveSpaces.length > 0) {
+    const hasVisibleRoom = out.length > 0;
+    if (hasVisibleRoom && (!colourful || roomFilter || roomSearch.trim())) return out;
+    if (!hasVisibleRoom && liveSpaces.length > 0) {
       return [{
         key: "empty-filtered",
         kind: "empty",
@@ -417,18 +420,17 @@ export default function StagesScreen() {
         title: stageRoomLabel(t, 'noMatchingRooms'),
       }];
     }
-
-    // Nothing live is the common case, so don't dead-end here: offer the create
-    // CTA and then fall back to recordings, which are always worth listening to.
-    out.push({
-      key: "empty-live",
-      kind: "empty",
-      icon: "Radio",
-      title: t("stages.noLiveStages"),
-      hint: t("stages.noLiveStagesHint"),
-      ctaLabel: t("stages.startAStageButton"),
-      onCta: () => openModal("create"),
-    });
+    if (!hasVisibleRoom) {
+      out.push({
+        key: "empty-live",
+        kind: "empty",
+        icon: "Radio",
+        title: t("stages.noLiveStages"),
+        hint: t("stages.noLiveStagesHint"),
+        ctaLabel: t("stages.startAStageButton"),
+        onCta: () => openModal("create"),
+      });
+    }
     if (pastSpaces.length > 0) {
       out.push({
         key: "h-recent",
@@ -443,6 +445,7 @@ export default function StagesScreen() {
   }, [
     activeTab,
     chooseTab,
+    colourful,
     currentSpace,
     i18n.language,
     isLoadingMine,
@@ -492,17 +495,26 @@ export default function StagesScreen() {
               onDelete={() => handleDeleteRecorded(item.space)}
             />
           );
-        case "header":
+        case "header": {
+          const recent = colourful && item.key === "h-recent";
           return (
             <View style={[styles.sectionHeader, isMinimal && styles.minimalSectionHeader]}>
-              <Text style={styles.sectionTitle}>{item.label}</Text>
+              {recent && <Icon name="History" size={17} color="#A78BFA" />}
+              <Text style={[styles.sectionTitle, recent && styles.recentTitle]}>{item.label}</Text>
               {!!item.actionLabel && (
-                <TouchableOpacity onPress={item.onAction} hitSlop={8} accessibilityRole="button">
-                  <Text style={styles.sectionAction}>{item.actionLabel}</Text>
+                <TouchableOpacity
+                  onPress={item.onAction}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  style={recent && styles.recentAction}
+                >
+                  <Text style={[styles.sectionAction, recent && styles.recentActionLabel]}>{item.actionLabel}</Text>
+                  {recent && <Icon name="ChevronRight" size={14} color="#A1A1AA" />}
                 </TouchableOpacity>
               )}
             </View>
           );
+        }
         case "empty":
           return (
             <PageEmpty
@@ -527,6 +539,7 @@ export default function StagesScreen() {
     [
       activeInk,
       busyId,
+      colourful,
       handleCancelScheduled,
       handleDeleteRecorded,
       handleEndLive,
@@ -695,6 +708,19 @@ const styles = StyleSheet.create({
     marginTop: 0,
     paddingTop: 16,
     paddingBottom: 8,
+  },
+  recentTitle: {
+    flex: 1,
+    marginHorizontal: 8,
+  },
+  recentAction: {
+    maxWidth: "45%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  recentActionLabel: {
+    flexShrink: 1,
   },
   sectionAction: {
     color: "#A1A1AA",

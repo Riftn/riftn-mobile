@@ -35,7 +35,6 @@ import {
   Platform,
   Image,
   KeyboardAvoidingView,
-  ScrollView,
 } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -51,11 +50,8 @@ import Animated, {
   FadeInUp,
   ZoomIn,
 } from "react-native-reanimated";
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from "react-native-gesture-handler";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
@@ -245,26 +241,6 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, SHEET_MAX_HEIGHT]);
 
-  // Built once per closeSheet: a new gesture on every render (every keystroke
-  // in the sheet) made the handle's detector re-attach each time.
-  const panGesture = useMemo(() => Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 80 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        });
-      }
-    }), [closeSheet, translateY]);
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -805,27 +781,28 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
           </Animated.View>
 
           {/* Sheet */}
-          <Animated.View
+          <DraggableSheet
+            offset={translateY}
+            onPullClose={closeSheet}
+            enabled={visible && !isBusy}
+            headerHeight={24}
             style={[
               styles.sheet,
               { maxHeight: SHEET_MAX_HEIGHT, paddingBottom: insets.bottom },
-              sheetStyle,
             ]}
           >
             {/* Solid panel — see the note at the top of this file. */}
             <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay]} />
 
             {/* Drag handle */}
-            <GestureDetector gesture={panGesture}>
-              <Animated.View style={styles.handleWrap}>
-                <View style={styles.handle} />
-              </Animated.View>
-            </GestureDetector>
+            <Animated.View style={styles.handleWrap}>
+              <View style={styles.handle} />
+            </Animated.View>
 
             {phase !== "sent" ? (
               // Scrolls: on a small phone with the keyboard up, the quick-amount grid
               // alone pushed the Send row past the sheet cap.
-              <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
+              <SheetScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
                 {/* Header */}
                 <View style={styles.headerRow}>
                   <Icon name="Gem" size={18} color="#F9FBFF" />
@@ -1056,7 +1033,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                     </LinearGradient>
                   </View>
                 </View>
-              </ScrollView>
+              </SheetScrollView>
             ) : (
               /* Success state */
               <View style={styles.successWrap}>
@@ -1122,7 +1099,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                 </Animated.View>
               </View>
             )}
-          </Animated.View>
+          </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>

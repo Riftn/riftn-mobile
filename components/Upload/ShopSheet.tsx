@@ -33,13 +33,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ScrollView,
   ActivityIndicator,
 } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { storageImage } from "../../libs/cdnImage";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useMyListings } from "../../hooks/useStores";
 import type { ShopLink } from "../../services/nft.service";
@@ -132,7 +132,7 @@ export default function ShopSheet({
     );
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="90%" blurIntensity={40}>
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%" blurIntensity={40}>
       <View className="flex-row items-center justify-between px-4 pt-4 pb-2">
         <View className="flex-row items-center">
           <Icon name="Store" size={18} color="#fff" />
@@ -143,7 +143,7 @@ export default function ShopSheet({
         </TouchableOpacity>
       </View>
 
-      <ScrollView className="px-4" keyboardShouldPersistTaps="handled">
+      <SheetScrollView className="px-4" keyboardShouldPersistTaps="handled">
         <View className="flex-row p-3 rounded-xl bg-white/[0.04] border border-white/10 mb-3">
           <Icon name="Info" size={14} color="#808089" />
           <Text className="text-theme-neutrals-500 text-xs ml-2 flex-1 leading-4">
@@ -286,7 +286,7 @@ export default function ShopSheet({
             {t("common.save")}
           </Text>
         </TouchableOpacity>
-      </ScrollView>
+      </SheetScrollView>
     </GlassModal>
   );
 }

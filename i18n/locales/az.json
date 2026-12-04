@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Qazanc",
-    "playcoins": "PlayCoins",
+    "activity": "Fəaliyyət",
+    "playcoins": "Oyun pulları",
     "launchpad": "İşəsalma paneli",
     "nfts": "NFT",
     "fractions": "Fraksiyalar",
@@ -3424,6 +3425,7 @@
     "dark": "Qaranlıq",
     "system": "Sistem",
     "systemLight": "Sistem İşıqlı",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Mesajlarda sayı göstər",
     "messagesShowCountDesc": "Sadəcə işıqlanma əvəzinə neçə oxunmamış mesaj olduğunu görün",
     "pushNotRegisteredDescIos": "Tətbiq bağlı olanda bildirişlər sizə çata bilmir: bu iPhone push üçün heç vaxt qeydiyyatdan keçməyib. Parametrlərdə Riftn üçün bildirişlərə icazə verildiyini yoxlayın, sonra tətbiqi yenidən açın.",
-    "tipsOffNote": "Bu aktiv olduqda sizə bəxşişlər və göndərişlər bağlıdır. Yenidən bəxşiş almaq üçün onu söndürün."
+    "tipsOffNote": "Bu aktiv olduqda sizə bəxşişlər və göndərişlər bağlıdır. Yenidən bəxşiş almaq üçün onu söndürün.",
+    "themeBuilding": "Tezliklə gəlir"
   },
   "common": {
     "refresh": "Yenilə",
@@ -4629,6 +4632,7 @@
     "paidPpv": "Ödənilmiş PPV",
     "images": "Şəkillər",
     "videos": "Videolar",
+    "music": "Musiqi",
     "textPosts": "Mətn Paylaşımları",
     "failedToLoad": "Əlfəcinləri yükləmək uğursuz oldu",
     "errorMessage": "Əlfəcinlərinizi yükləyərkən xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.",
@@ -4674,6 +4678,7 @@
     "communityChatMany": "{{name}} + {{others}} nəfər “{{community}}” icmasında mesaj göndərdi",
     "communityChatOne": "{{name}} “{{community}}” icmasında mesaj göndərdi",
     "custom": {
+      "affiliateJoined": "{{name}} dəvət linkinizlə Riftn-ə qoşuldu",
       "bountyApplied": "{{name}} sizin bəyəndə müraciət etdi",
       "bountyAppliedNamed": "{{name}} sizin bəyəndə “{{title}}” müraciət etdi",
       "bountyReply": "{{name}} sizin bəyəndə cavab verdi",

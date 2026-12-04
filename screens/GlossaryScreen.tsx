@@ -167,7 +167,7 @@ function GlossaryCard({ icon, title, description }: ResolvedEntry) {
   );
 }
 
-export default function GlossaryScreen() {
+export function GlossaryContent({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useSurfaceDraft("screens/GlossaryScreen.tsx:query", "");
@@ -197,10 +197,29 @@ export default function GlossaryScreen() {
     })).filter((s) => s.entries.length > 0);
   }, [query, sections]);
 
-  return (
-    <View style={styles.root}>
-      <ScreenHeader title={t("nav.glossary")} subtitle={t("screens.glossarySubtitle")} icon="glossary" />
+  const entries = (
+    <>
+      {filtered.length > 0 ? (
+        filtered.map((section) => (
+          <PageSection key={section.title} title={section.title}>
+            <View style={{ gap: 14 }}>
+              {section.entries.map((entry) => (
+                <GlossaryCard key={entry.title} {...entry} />
+              ))}
+            </View>
+          </PageSection>
+        ))
+      ) : (
+        <PageEmpty
+          icon={<View style={{ marginBottom: 12 }}><Icon name="Search" size={28} color="#52525B" /></View>}
+          title={t("screens.noResultsFor", { query })}
+        />
+      )}
+    </>
+  );
 
+  return (
+    <>
       {/* Search */}
       <View style={styles.searchWrap}>
         <Icon name="Search" size={16} color="#808089" />
@@ -214,28 +233,25 @@ export default function GlossaryScreen() {
         />
       </View>
 
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 8 }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {filtered.length > 0 ? (
-          filtered.map((section) => (
-            <PageSection key={section.title} title={section.title}>
-              <View style={{ gap: 14 }}>
-                {section.entries.map((entry) => (
-                  <GlossaryCard key={entry.title} {...entry} />
-                ))}
-              </View>
-            </PageSection>
-          ))
-        ) : (
-          <PageEmpty
-            icon={<View style={{ marginBottom: 12 }}><Icon name="Search" size={28} color="#52525B" /></View>}
-            title={t("screens.noResultsFor", { query })}
-          />
-        )}
-      </ScrollView>
+      {embedded ? entries : (
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 8 }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {entries}
+        </ScrollView>
+      )}
+    </>
+  );
+}
+
+export default function GlossaryScreen() {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.root}>
+      <ScreenHeader title={t("nav.glossary")} subtitle={t("screens.glossarySubtitle")} icon="glossary" />
+      <GlossaryContent />
     </View>
   );
 }

@@ -114,7 +114,10 @@ export function localizedNotificationContent(
   const count = item.aggregatedCount ?? 1;
   const multipleActors = count > 1 && (item.type === 'following' || new Set(item.latestActorNames).size > 1);
   const actor = multipleActors
-    ? `${name}, ${t('notifications.nOthers', { count: count - 1 })}`
+    ? t('notifications.nameAndOthers', {
+      name,
+      others: count - 1 === 1 ? t('notifications.oneOther') : t('notifications.nOthers', { count: count - 1 }),
+    })
     : name;
   if (count > 1 && !multipleActors && item.type === 'like') {
     return t('notifications.likedPosts', { name, count });
@@ -130,6 +133,13 @@ export function localizedNotificationContent(
     const sentence = t(item.metadata?.reply ? 'notifications.custom.storyCommentReply' : 'notifications.custom.storyComment', { name: actor });
     const said = item.commentPreview?.trim();
     return said ? `${sentence}: “${said}”` : sentence;
+  }
+  // Joined through the reader's invite link. A brand new account often has
+  // no handle yet, so a bare address is shortened rather than shown whole.
+  if (item.type === 'affiliate_joined') {
+    const who = item.actor?.displayName || item.actorUsername || item.actor?.username
+      || (item.actorAddress ? `${item.actorAddress.slice(0, 6)}…${item.actorAddress.slice(-4)}` : name);
+    return t('notifications.custom.affiliateJoined', { name: who });
   }
   if (item.type === 'work_application_reply') {
     const sentence = t('notifications.repliedComment', { name: actor });

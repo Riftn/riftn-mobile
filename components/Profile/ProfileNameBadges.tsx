@@ -58,7 +58,7 @@ export function categoryBadgeFor(customs: Record<string, unknown> | null | undef
   return { id: type, labelKey: `accountType.type.${type}` };
 }
 
-const DISC = 22;
+const DISC = 18;
 
 /** The category badge: a glossy disc; its name slides out on tap. */
 export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undefined }> = ({ customs }) => {
@@ -87,11 +87,11 @@ export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undef
   return (
     <Pressable
       onPress={() => setOpen((v) => !v)}
-      hitSlop={8}
+      hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ expanded: open }}
-      style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", height: 30, opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", maxWidth: "100%", height: 30, opacity: pressed ? 0.85 : 1 })}
     >
       <View style={{ width: DISC, height: DISC, alignItems: "center", justifyContent: "center" }}>
         <View pointerEvents="none" style={{ position: "absolute", left: (DISC - glow) / 2, top: (DISC - glow) / 2 }}>
@@ -122,11 +122,11 @@ export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undef
           <Circle cx={c} cy={c} r={c - 1} fill="none" stroke="hsla(0, 0%, 100%, 0.45)" strokeWidth={1} />
         </Svg>
         <View>
-          <Icon name={CATEGORY_ICONS[badge.id] ?? "Award"} size={12} strokeWidth={2.25} color={glyphOn(colour)} />
+          <Icon name={CATEGORY_ICONS[badge.id] ?? "Award"} size={10} strokeWidth={2.25} color={glyphOn(colour)} />
         </View>
       </View>
       {open ? (
-        <Animated.View style={{ opacity: fade, transform: [{ translateX: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
+        <Animated.View style={{ flexShrink: 1, opacity: fade, transform: [{ translateX: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
           <Text
             numberOfLines={1}
             style={{

@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Tulot",
-    "playcoins": "PlayCoins",
+    "activity": "Aktiviteetti",
+    "playcoins": "Pelikolikot",
     "launchpad": "Laukaisualusta",
     "nfts": "NFT",
     "fractions": "Fraktiot",
@@ -3426,6 +3427,7 @@
     "dark": "Tumma",
     "system": "Järjestelmä",
     "systemLight": "Järjestelmä Vaalea",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistinen",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Näytä määrä Viesteissä",
     "messagesShowCountDesc": "Näe lukemattomien viestien määrä pelkän hehkun sijaan",
     "pushNotRegisteredDescIos": "Ilmoitukset eivät tavoita sinua, kun sovellus on suljettu: tämä iPhone ei ole koskaan rekisteröitynyt push-ilmoituksiin. Tarkista Asetuksista, että Riftnin ilmoitukset on sallittu, ja avaa sovellus uudelleen.",
-    "tipsOffNote": "Tipit ja lähetykset sinulle ovat pois päältä, kun tämä on käytössä. Poista se käytöstä, jotta voit taas saada tippejä."
+    "tipsOffNote": "Tipit ja lähetykset sinulle ovat pois päältä, kun tämä on käytössä. Poista se käytöstä, jotta voit taas saada tippejä.",
+    "themeBuilding": "Tulossa pian"
   },
   "common": {
     "refresh": "Päivitä",
@@ -4629,6 +4632,7 @@
     "paidPpv": "Maksettu PPV",
     "images": "Kuvat",
     "videos": "Videot",
+    "music": "Musiikki",
     "textPosts": "Tekstijulkaisut",
     "failedToLoad": "Kirjanmerkkien lataus epäonnistui",
     "errorMessage": "Kirjanmerkkien lataamisessa tapahtui virhe. Yritä uudelleen.",
@@ -4675,6 +4679,7 @@
     "communityChatOne": "{{name}} lähetti viestin yhteisöön ”{{community}}”",
     "custom": {
       "governanceComment": "{{name}} kommentoi ehdotustasi",
+      "affiliateJoined": "{{name}} liittyi Riftniin kutsulinkkisi kautta",
       "bountyApplied": "{{name}} sovelsi hakemuksensa bountylle",
       "bountyAppliedNamed": "{{name}} sovelsi hakemuksensa bountyla “{{title}}”",
       "bountyReply": "{{name}} vastasi bountyla",

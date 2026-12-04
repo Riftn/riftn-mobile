@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "कमाई",
-    "playcoins": "PlayCoins",
+    "activity": "क्रियाकलाप",
+    "playcoins": "खेळाची नाणी",
     "launchpad": "लॉन्चपॅड",
     "nfts": "NFT",
     "fractions": "हिस्से",
@@ -3424,6 +3425,7 @@
     "dark": "डार्क",
     "system": "सिस्टम",
     "systemLight": "सिस्टम लाइट",
+    "colourful": "Colourful",
     "immersive": "विसर्जन",
     "minimal": "मिनिमल",
     "cosmic": "कॉस्मिक पिक्सेल्स",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "संदेशांवर संख्या दाखवा",
     "messagesShowCountDesc": "फक्त चमकेऐवजी किती संदेश न वाचलेले आहेत ते पहा",
     "pushNotRegisteredDescIos": "अ‍ॅप बंद असताना सूचना तुमच्यापर्यंत पोहोचू शकत नाहीत: या iPhone ने पुशसाठी कधीही नोंदणी केली नाही. Settings मध्ये Riftn साठी सूचनांना परवानगी आहे का ते तपासा, मग अ‍ॅप पुन्हा उघडा.",
-    "tipsOffNote": "हे चालू असताना तुम्हाला टिप्स आणि पाठवणे बंद आहे. पुन्हा टिप मिळवण्यासाठी हे बंद करा."
+    "tipsOffNote": "हे चालू असताना तुम्हाला टिप्स आणि पाठवणे बंद आहे. पुन्हा टिप मिळवण्यासाठी हे बंद करा.",
+    "themeBuilding": "लवकरच येत आहे"
   },
   "common": {
     "remove": "हटवा",
@@ -4629,6 +4632,7 @@
     "paidPpv": "पैसे दिलेले PPV",
     "images": "चित्रे",
     "videos": "व्हिडिओ",
+    "music": "संगीत",
     "textPosts": "मजकूर पोस्ट्स",
     "failedToLoad": "बुकमार्क्स लोड करण्यात अयशस्वी",
     "errorMessage": "बुकमार्क्स लोड करण्यात त्रुटी. पुन्हा प्रयत्न करा.",
@@ -4674,6 +4678,7 @@
     "communityChatMany": "{{name}} + आणखी {{others}} जणांनी “{{community}}” मध्ये संदेश पाठवले",
     "communityChatOne": "{{name}} यांनी “{{community}}” मध्ये संदेश पाठवला",
     "custom": {
+      "affiliateJoined": "{{name}} तुमच्या आमंत्रण लिंकने Riftn मध्ये सामील झाले",
       "bountyApplied": "{{name}} आपल्या बाऊंटीवर लागू केले",
       "bountyAppliedNamed": "{{name}} तुमच्या बाऊंटीवर “{{title}}” लागू केले",
       "bountyReply": "{{name}} आपल्या बाउंटीला प्रत्युत्तर दिले",

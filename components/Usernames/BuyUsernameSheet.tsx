@@ -16,10 +16,11 @@
 import { appLocale } from "../../libs/date.util";
 import { DhbCoin } from "../common/DhbCoin";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { ShareLinks } from "../../navigation/linking.config";
 import { useBuyUsername } from "../../hooks/useUsernameMarket";
@@ -125,14 +126,14 @@ const BuyUsernameSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed
       onClose={() => {
         if (!busy) onClose();
       }}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       dismissible={!busy}
       maxHeight="86%"
     >
       <View style={styles.sheet}>
         <View style={styles.grabber} />
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
+        <SheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
           <Text style={styles.handle}>
             <Text style={styles.at}>@</Text>
             {listing.username}
@@ -229,7 +230,7 @@ const BuyUsernameSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed
             <Icon name="ShieldCheck" size={13} color="#808089" />
             <Text style={styles.assurance}>{t("usernames.assurance")}</Text>
           </View>
-        </ScrollView>
+        </SheetScrollView>
       </View>
     </GlassModal>
   );

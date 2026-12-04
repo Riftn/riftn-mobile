@@ -3050,7 +3050,8 @@
   },
   "nav": {
     "earnings": "Dahat",
-    "playcoins": "PlayCoins",
+    "activity": "Çalakî",
+    "playcoins": "Pereyên lîstikê",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Perçe",
@@ -3453,6 +3454,7 @@
     "dark": "Tarî",
     "system": "Pergal",
     "systemLight": "Pergal ronî",
+    "colourful": "Colourful",
     "immersive": "Tevlêker",
     "minimal": "Mînîmal",
     "cosmic": "Cosmic Pixels",
@@ -4670,6 +4672,7 @@
     "paidPpv": "PPV-yên kirî",
     "images": "Wêne",
     "videos": "Vîdyo",
+    "music": "Muzîk",
     "textPosts": "Şandiyên nivîsê",
     "failedToLoad": "Barkirina nîşankiriyan bi ser neket",
     "errorMessage": "Di barkirina nîşankiriyên te de çewtiyek çêbû. Ji kerema xwe dîsa biceribîne.",
@@ -4715,6 +4718,7 @@
     "communityChatMany": "{{name}} + {{others}} yên din di “{{community}}” de peyam şandin",
     "communityChatOne": "{{name}} di “{{community}}” de peyamek şand",
     "custom": {
+      "affiliateJoined": "{{name}} bi lînka vexwendina te tevlî Riftn bû",
       "bountyApplied": "{{name}} ji bo peywira te ya xelatdar serlêdan kir",
       "bountyAppliedNamed": "{{name}} ji bo peywira te ya xelatdar “{{title}}” serlêdan kir",
       "bountyReply": "{{name}} bersiva peywira te ya xelatdar da",

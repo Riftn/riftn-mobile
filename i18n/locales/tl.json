@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Kita",
-    "playcoins": "PlayCoins",
+    "activity": "Aktibidad",
+    "playcoins": "Mga play coin",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Mga bahagi",
@@ -3446,6 +3447,7 @@
     "dark": "Madilim",
     "system": "Sistema",
     "systemLight": "System Maliwanag",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3952,7 +3954,8 @@
     "messagesShowCount": "Ipakita ang bilang sa Messages",
     "messagesShowCountDesc": "Tingnan kung ilang mensahe ang hindi pa nababasa sa halip na ilaw lang",
     "pushNotRegisteredDescIos": "Hindi ka maaabot ng mga notification habang nakasara ang app: hindi kailanman nag-register para sa push ang iPhone na ito. Tiyaking pinapayagan ang notification para sa Riftn sa Settings, saka buksan ulit ang app.",
-    "tipsOffNote": "Naka-off ang mga tip at padala sa iyo habang naka-on ito. I-off ito para makatanggap ulit ng tip."
+    "tipsOffNote": "Naka-off ang mga tip at padala sa iyo habang naka-on ito. I-off ito para makatanggap ulit ng tip.",
+    "themeBuilding": "Malapit na"
   },
   "common": {
     "refresh": "I-refresh",
@@ -4690,6 +4693,7 @@
     "paidPpv": "Bayad na PPV",
     "images": "Mga Larawan",
     "videos": "Mga Video",
+    "music": "Musika",
     "textPosts": "Mga Text Post",
     "failedToLoad": "Nabigong i-load ang mga bookmark",
     "errorMessage": "Nagkaroon ng error sa pag-load ng iyong mga bookmark. Pakisubukang muli.",
@@ -4735,6 +4739,7 @@
     "communityChatMany": "Nagpadala ng mga mensahe si {{name}} + {{others}} iba pa sa “{{community}}”",
     "communityChatOne": "Nagpadala ng mensahe si {{name}} sa “{{community}}”",
     "custom": {
+      "affiliateJoined": "Sumali si {{name}} sa Riftn gamit ang iyong invite link",
       "bountyApplied": "{{name}} ay nag-aplay sa inyong bounty",
       "bountyAppliedNamed": "{{name}} ay nag-aplay sa inyong bounty “{{title}}”",
       "bountyReply": "{{name}} ay sumagot sa inyong bounty",

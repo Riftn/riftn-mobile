@@ -7,7 +7,7 @@ import { ensureAiConsent, hasAiConsent } from '../libs/ai-consent';
 import { queueAutoTranslate } from '../libs/auto-translate-queue';
 import { takeAutoTranslateSlot } from '../libs/auto-translate-budget';
 import { chatLineIsForeign } from '../libs/chat-language-hint';
-import { getReadLanguages, guessTextLanguage, isReadLanguage, subscribeReadLanguages } from '../libs/read-languages';
+import { getReadLanguages, guessTextLanguage, isOwnLanguage, isReadLanguage, subscribeReadLanguages } from '../libs/read-languages';
 import { toastLoading, toastSuccess, toastError, dismissToast } from '../libs';
 import { useRecyclingState } from './useCellState';
 
@@ -155,7 +155,7 @@ export function useTranslation(
   // auto-translate can get there on a post the backend never labelled.
   const shouldShow =
     hasEnoughText &&
-    (isTranslated ||
+    (isTranslated || translatedTexts !== NO_TEXTS ||
       (!knownLang || knownLang === 'und' || normalizeLanguageCode(knownLang) !== normalizeLanguageCode(targetLang)));
 
   /**
@@ -215,7 +215,8 @@ export function useTranslation(
         // that never clears.
         if (detected && current()) setResolvedLang(detected);
         // A language on "Languages I read" stays as written unless asked.
-        if (silent && isReadLanguage(detected || skipLang)) return;
+        // Nor is text already in the reader's own language ever reworded.
+        if (silent && (isReadLanguage(detected || skipLang) || isOwnLanguage(detected || skipLang, targetLang))) return;
 
         if (!changedSomething) {
           // A settled answer, not a failure. Nothing to show and nothing to
@@ -258,8 +259,13 @@ export function useTranslation(
   );
 
   const handleTranslate = useCallback(() => {
+    if (translatedTexts !== NO_TEXTS) {
+      isTranslatedRef.current = true;
+      setIsTranslated(true);
+      return;
+    }
     void runTranslate(false);
-  }, [runTranslate]);
+  }, [runTranslate, translatedTexts, setIsTranslated]);
 
   const handleShowOriginal = useCallback(() => {
     genRef.current += 1;
@@ -313,6 +319,12 @@ export function useTranslation(
     // Written in a language the reader reads: leave it. Not marked done, so
     // taking the language off the list translates it.
     if (readLanguages.length && isReadLanguage(skipLang)) return;
+    // Plainly in the reader's own language (Turkish for a Turkish reader):
+    // leave it exactly as written. Sending it only invites a rewording.
+    if (isOwnLanguage(skipLang, targetLang)) {
+      autoDoneRef.current = key;
+      return;
+    }
 
     return queueAutoTranslate(() => {
       if (autoDoneRef.current === key || !autoTranslateEnabled()) return Promise.resolve();

@@ -52,6 +52,8 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
   /** On screen, the viewer has not paused it and nothing is over it. */
   wanted: () => boolean;
   firstFrame: () => boolean;
+  onMove?: () => void;
+  onFreeze?: (escalate: boolean) => void;
   /** More state for the report: whether the app itself asked it to play, and so on. */
   detail?: () => Record<string, unknown>;
 }): void {
@@ -63,8 +65,12 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
     const startedAt = Date.now();
     let lastClock = read(() => player.currentTime, NaN);
     let reportedAt = 0;
+    let gaveUp = false;
     let quietMs = 0;
     let lastTick = startedAt;
+    let started = false;
+    let frozeAt = 0;
+    let frozeReports = 0;
     const report = (message: string, extra: Record<string, unknown>) => {
       if (reportsLeft <= 0) return;
       reportsLeft--;
@@ -93,29 +99,55 @@ export function useStuckShortReport(player: VideoPlayer | null, active: boolean,
     };
     const timer = setInterval(() => {
       const now = Date.now();
-      const step = now - lastTick;
+      // A suspended JS thread cannot tell us how long playback was stuck.
+      const step = Math.min(TICK_MS * 2, now - lastTick);
       lastTick = now;
       const clock = read(() => player.currentTime, NaN);
       // Any move counts, a loop back to the start included.
       const moved = Number.isFinite(clock) && Number.isFinite(lastClock) && Math.abs(clock - lastClock) > 0.05;
       lastClock = clock;
-      if (moved) {
-        if (reportedAt) report('short stuck then started', { stuckMs: now - startedAt });
-        clearInterval(timer);
+      if (AppState.currentState !== 'active' || !latest.current.wanted()) {
+        quietMs = 0;
+        frozeAt = 0;
         return;
       }
-      // Paused by the viewer, set aside, or not asked to play: not stuck.
-      if (AppState.currentState !== 'active' || !latest.current.wanted()) return;
+      if (moved) {
+        if (read(() => player.playing, false)) latest.current.onMove?.();
+        if (!started) {
+          started = true;
+          if (reportedAt) report('short stuck then started', { stuckMs: now - startedAt });
+        } else if (frozeAt) {
+          report('short froze mid-play then resumed', { frozeMs: now - frozeAt, inShortMs: now - startedAt });
+          frozeAt = 0;
+          frozeReports++;
+        }
+        quietMs = 0;
+        return;
+      }
+      if (started) {
+        // Started and then stopped moving: the freeze people describe as
+        // "the sound stops a few shorts later". Logged at most twice a short.
+        const before = quietMs;
+        quietMs += step;
+        if (!frozeAt && frozeReports < 2 && quietMs >= STUCK_MS) {
+          frozeAt = now - quietMs;
+          report('short froze mid-play', { inShortMs: now - startedAt });
+        }
+        // Recovery is independent of the telemetry budget. Nudge once, then
+        // escalate only if the same stall persists for another three seconds.
+        if (before < STUCK_MS && quietMs >= STUCK_MS) latest.current.onFreeze?.(false);
+        if (before < 5000 && quietMs >= 5000) latest.current.onFreeze?.(true);
+        return;
+      }
       quietMs += step;
       if (!reportedAt && quietMs >= STUCK_MS) {
         reportedAt = now;
         scroll.stuck++;
         report('short stuck', { stuckMs: now - startedAt });
-      } else if (reportedAt && now - startedAt >= GIVE_UP_MS) {
+      } else if (reportedAt && !gaveUp && quietMs >= GIVE_UP_MS) {
+        gaveUp = true;
         report('short stuck never started', { stuckMs: now - startedAt });
-        clearInterval(timer);
       }
-      if (now - startedAt >= GIVE_UP_MS) clearInterval(timer);
     }, TICK_MS);
     return () => clearInterval(timer);
   }, [active, player, options.source]);

@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "آمدنی",
-    "playcoins": "PlayCoins",
+    "activity": "سرگرمی",
+    "playcoins": "کھیل کے سکے",
     "launchpad": "لانچ پیڈ",
     "fractions": "حصے",
     "home": "ہوم",
@@ -3446,6 +3447,7 @@
     "dark": "گہرا",
     "system": "سسٹم",
     "systemLight": "سسٹم ہلکا",
+    "colourful": "Colourful",
     "immersive": "ممتاز",
     "minimal": "سادہ",
     "cosmic": "کاسمک پکسلز",
@@ -3952,7 +3954,8 @@
     "publicChatInBarDesc": "اسکرین کے نیچے والی بار سے ایک ٹیپ میں پبلک چیٹ",
     "readerProfileView": "دوسری پروفائلز اس طرح کھولیں",
     "readerProfileViewDesc": "ہر کھولی گئی پروفائل کے لیے گرڈ یا لسٹ چنیں، یا ہر شخص کی اپنی پسند رکھیں",
-    "readerProfileViewOwner": "ہر شخص کی اپنی پسند"
+    "readerProfileViewOwner": "ہر شخص کی اپنی پسند",
+    "themeBuilding": "آئندہ ہاں آ رہا ہے"
   },
   "common": {
     "remove": "حذف کرنا",
@@ -4649,6 +4652,7 @@
     "paidPpv": "ادا شدہ PPV",
     "images": "تصاویر",
     "videos": "ویڈیوز",
+    "music": "موسیقی",
     "textPosts": "متنی پوسٹس",
     "failedToLoad": "بُک مارکس لوڈ کرنے میں ناکامی",
     "errorMessage": "بُک مارکس لوڈ کرنے میں خرابی۔ دوبارہ کوشش کریں۔",
@@ -4694,6 +4698,7 @@
     "communityChatMany": "{{name}} + {{others}} دیگر نے “{{community}}” میں پیغامات بھیجے",
     "communityChatOne": "{{name}} نے “{{community}}” میں ایک پیغام بھیجا",
     "custom": {
+      "affiliateJoined": "{{name}} آپ کے دعوتی لنک سے Riftn میں شامل ہوئے",
       "bountyApplied": "{{name}} نے آپ کی بونٹی پر درخواست دی",
       "bountyAppliedNamed": "{{name}} نے آپ کی بونٹی \"{{title}}\" پر درخواست دی",
       "bountyReply": "{{name}} نے آپ کی بونٹی پر جواب دیا",

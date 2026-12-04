@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "收入",
-    "playcoins": "PlayCoins",
+    "activity": "動態",
+    "playcoins": "遊戲幣",
     "launchpad": "啟動板",
     "nfts": "NFT",
     "fractions": "碎片",
@@ -3446,6 +3447,7 @@
     "dark": "深色",
     "system": "系統",
     "systemLight": "系統 淺色",
+    "colourful": "Colourful",
     "immersive": "沉浸式",
     "minimal": "簡約",
     "cosmic": "宇宙像素",
@@ -3952,7 +3954,8 @@
     "messagesShowCount": "喺訊息顯示數字",
     "messagesShowCountDesc": "睇到有幾多條未讀訊息，而唔係淨係見到發光",
     "pushNotRegisteredDescIos": "App 關閉時通知收唔到：呢部 iPhone 從來冇登記推送。喺設定檢查 Riftn 係咪已允許通知，再重新打開 App。",
-    "tipsOffNote": "開咗呢個嗰陣，打賞同轉帳俾你都會關閉。關咗佢就可以再收打賞。"
+    "tipsOffNote": "開咗呢個嗰陣，打賞同轉帳俾你都會關閉。關咗佢就可以再收打賞。",
+    "themeBuilding": "即將推出"
   },
   "common": {
     "refresh": "刷新",
@@ -4649,6 +4652,7 @@
     "paidPpv": "已付費PPV",
     "images": "圖片",
     "videos": "影片",
+    "music": "音樂",
     "textPosts": "文字帖文",
     "failedToLoad": "載入書籤失敗",
     "errorMessage": "載入書籤時出錯。請再試過。",
@@ -4695,6 +4699,7 @@
     "communityChatOne": "{{name}} 喺「{{community}}」傳咗一條訊息",
     "custom": {
       "stageLiveNamed": "{{name}} 嘅階段 “{{title}}” 係直播緊 — 點擊聽聽",
+      "affiliateJoined": "{{name}} 用你嘅邀請連結加入咗 Riftn",
       "bountyApplied": "{{name}} 應用咗喺你嘅獎勵度",
       "bountyAppliedNamed": "{{name}} 應用咗喺你嘅獎勵上面「 {{title}} 」",
       "bountyReply": "{{name}} 回覆咗你嘅賞金",

@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Vola miditra",
-    "playcoins": "PlayCoins",
+    "activity": "Fampiharana",
+    "playcoins": "Vola filalaovana",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Amboaram-peon-kira",
@@ -3414,6 +3415,7 @@
     "dark": "Maizina",
     "system": "Rafitra",
     "systemLight": "Rafitra Mazava",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Tsotra",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Asehoy ny isa eo amin'ny Hafatra",
     "messagesShowCountDesc": "Jereo hoe firy ny hafatra tsy voavaky fa tsy ny famirapiratana fotsiny",
     "pushNotRegisteredDescIos": "Tsy tonga aminao ny fampandrenesana raha mihidy ny app: tsy nisoratra ho an'ny push mihitsy ity iPhone ity. Hamarino fa navela ho an'ny Riftn ny fampandrenesana ao amin'ny Settings, avy eo sokafy indray ny app.",
-    "tipsOffNote": "Maty ny tip sy ny fandefasana ho anao raha mandeha ity. Vonoy mba hahazoana tip indray."
+    "tipsOffNote": "Maty ny tip sy ny fandefasana ho anao raha mandeha ity. Vonoy mba hahazoana tip indray.",
+    "themeBuilding": "Misy manokana"
   },
   "common": {
     "refresh": "_Avereno zahana",
@@ -4652,6 +4655,7 @@
     "paidPpv": "PPV voaloa",
     "images": "Sary",
     "videos": "Horonan-tsary",
+    "music": "Mozika",
     "textPosts": "Lahatsoratra",
     "failedToLoad": "Tsy nahomby ny fampidirana marika",
     "errorMessage": "Nisy hadisoana tamin'ny fampidirana ny marikinao. Avereno azafady.",
@@ -4697,6 +4701,7 @@
     "communityChatMany": "{{name}} + {{others}} hafa dia nandefa hafatra tao amin'ny “{{community}}”",
     "communityChatOne": "{{name}} dia nandefa hafatra tao amin'ny “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} niditra tao amin'ny Riftn tamin'ny rohy fanasanao",
       "bountyApplied": "{{name}} dia nampihatra tamin’ny valisoanao",
       "bountyAppliedNamed": "{{name}} dia nampihatra tamin’ny valisoanao “{{title}}”",
       "bountyReply": "{{name}} dia namaly ny valisoanao",

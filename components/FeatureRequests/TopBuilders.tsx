@@ -21,7 +21,8 @@ import { ThemeIcon } from "../page/PageKit";
 import { getAvatarUrl } from "../../libs/misc";
 import { minimalFlat } from "../../theme/minimal";
 import Icon from "../ui/Icon";
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL_UNBLURRED } from "../../theme/sheetGlass";
 import { getAccountSummaries } from "../../services/user.service";
 import {
@@ -61,14 +62,15 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
         <Icon name="Info" size={14} color="#A1A1AA" />
       </Pressable>
       <Modal visible={open} transparent animationType="none" statusBarTranslucent onRequestClose={close}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
         <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} style={StyleSheet.absoluteFill}>
           <Pressable style={styles.infoScrim} onPress={close} accessibilityRole="button" accessibilityLabel={t("common.close", "Close")} />
         </Animated.View>
-        <Animated.View entering={SlideInDown.duration(220)} exiting={SlideOutDown.duration(180)} style={[styles.infoSheet, { paddingBottom: insets.bottom + 18 }]}>
-          <SheetDismissHandle onClose={close} style={styles.infoHandleZone}>
+        <DraggableSheet onPullClose={close} entering={SlideInDown.duration(220)} exiting={SlideOutDown.duration(180)} style={[styles.infoSheet, { paddingBottom: insets.bottom + 18 }]}>
+          <View style={styles.infoHandleZone}>
             <View style={styles.infoHandle} />
             <Text style={styles.infoTitle}>{t("features.topBuilders.infoTitle", "How points work")}</Text>
-          </SheetDismissHandle>
+          </View>
           {rows.map(([c, n, label]) => (
             <View key={label} style={styles.infoRow}>
               <View style={[styles.dot, { backgroundColor: c }]} />
@@ -77,7 +79,8 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
             </View>
           ))}
           <Text style={styles.infoCap}>{t("features.topBuilders.infoCap", "Comments count up to {{n}} per period.", { n: COMMENT_CAP })}</Text>
-        </Animated.View>
+        </DraggableSheet>
+        </GestureHandlerRootView>
       </Modal>
     </>
   );
@@ -211,7 +214,8 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const { builders, isLoading } = useTopBuilders(period);
   const toggleRow = useCallback((wallet: string) => setOpenKey((k) => (k === wallet ? null : wallet)), []);
-  if (!isLoading && builders.length === 0) return null;
+  // A new month starts empty: keep the card (and its All time switch) up.
+  if (!isLoading && builders.length === 0 && period === "all") return null;
   const max = builders[0]?.points ?? 1;
   const limit = Math.max(base, visible);
 
@@ -245,6 +249,9 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
         : builders.slice(0, limit).map((b, i) => (
           <Row key={b.wallet} b={b} rank={i + 1} max={max} open={openKey === b.wallet} onToggle={toggleRow} />
         ))}
+      {!isLoading && builders.length === 0 && (
+        <Text style={styles.emptyText}>{t("features.topBuilders.join", "Post a prompt that ships to join the board")}</Text>
+      )}
       {!isLoading && builders.length > base && (
         <View style={styles.moreRow}>
           {limit < builders.length && (
@@ -301,6 +308,7 @@ export function TopBuildersPin({ bottom }: { bottom: number }) {
 }
 
 const styles = StyleSheet.create({
+  emptyText: { color: "#A1A1AA", fontSize: 12.5, textAlign: "center", paddingVertical: 12 },
   moreRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 6 },
   moreBtn: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)" },
   moreText: { color: "#D4D4D8", fontSize: 12 },

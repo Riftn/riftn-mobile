@@ -135,8 +135,7 @@ it('keeps the shell over a page that is still on its own loader, up to the cap',
   act(() => jest.advanceTimersByTime(2400));
   expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(false);
   act(() => jest.advanceTimersByTime(100));
-  expect(tree.root.findByType('ShellCover' as any).props.fading).toBe(true);
-  act(() => jest.advanceTimersByTime(300));
+
   expect(tree.root.findAllByType('ShellCover' as any)).toHaveLength(0);
   act(() => tree.unmount());
 });

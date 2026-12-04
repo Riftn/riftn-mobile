@@ -25,7 +25,9 @@ const log = createLogger('SupabaseRelay');
 // never uses it.
 const RELAY_PROJECT_URL = 'https://aigxuutjaqsywioxjefr.supabase.co';
 const DIRECT_BASE_URL = (env.SUPABASE_URL || '').replace(/\/+$/, '');
-const RELAY_BASE_URL = `${(env.APP_ORIGIN || 'https://dehub.io').replace(/\/+$/, '')}/_sb`;
+// riftn.com is the host people reach in the browser when the project host is
+// blocked (the web client relays through it too), so the app uses the same one.
+const RELAY_BASE_URL = 'https://riftn.com/_sb';
 const RELAY_ENABLED = DIRECT_BASE_URL === RELAY_PROJECT_URL;
 
 export const RELAY_WINDOW_MS = 10 * 60 * 1000;
@@ -61,10 +63,23 @@ function reusableBody(body: BodyInit | null | undefined): boolean {
     (typeof Blob !== 'undefined' && body instanceof Blob);
 }
 
+/**
+ * Translation functions only read text and return a translation, so sending
+ * one twice does no harm. Without this, a blocked network left every
+ * translation (posts, chat, captions, transcripts) pending forever while the
+ * same text translated fine in the browser.
+ */
+const READ_ONLY_FUNCTION = /^\/functions\/v1\/translate-(?:text|caption|transcript)(?:[?#]|$)/;
+
+function isReadOnlyFunction(path: string, init?: RequestInit): boolean {
+  return (init?.method || 'GET').toUpperCase() === 'POST' && READ_ONLY_FUNCTION.test(path);
+}
+
 function canReplay(path: string, init?: RequestInit): boolean {
   if (!reusableBody(init?.body)) return false;
   const method = (init?.method || 'GET').toUpperCase();
   if (method === 'GET' || method === 'HEAD') return true;
+  if (isReadOnlyFunction(path, init)) return true;
   // A refresh-token grant is the one POST worth replaying: without it the
   // session dies while direct is unreachable. GoTrue accepts the same refresh
   // token again within its reuse interval and returns the session it already
@@ -123,7 +138,7 @@ export function createSupabaseRelayFetch(baseFetch: typeof fetch = fetch): typeo
     let timer: ReturnType<typeof setTimeout> | undefined;
     let timedOut = false;
     const method = (init?.method || 'GET').toUpperCase();
-    if ((method === 'GET' || method === 'HEAD') && !path.startsWith('/functions/')) {
+    if (((method === 'GET' || method === 'HEAD') && !path.startsWith('/functions/')) || isReadOnlyFunction(path, init)) {
       const controller = new AbortController();
       if (signal?.aborted) controller.abort();
       else signal?.addEventListener?.('abort', () => controller.abort(), { once: true });

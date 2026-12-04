@@ -17,6 +17,7 @@ jest.mock('../../context/ThemeContext', () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/common/SmartImage', () => 'SmartImage');
 jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/ui/DraggableSheet', () => ({ SheetScrollView: 'ScrollView' }));
 jest.mock('../../components/ui/GlassModal', () => ({ children }: { children: React.ReactNode }) => children);
 
 const mockNavigate = jest.fn();
@@ -92,7 +93,9 @@ describe('Getting started checklist', () => {
       if (tabs.has(step.screen)) {
         expect(mockNavigate).toHaveBeenCalledWith('Root', { screen: step.screen }, { pop: true });
       } else {
-        expect(mockNavigate).toHaveBeenCalledWith(step.screen);
+        // Steps that open a screen in a set state (e.g. the invite guide) pass their params along.
+        if (step.params) expect(mockNavigate).toHaveBeenCalledWith(step.screen, step.params);
+        else expect(mockNavigate).toHaveBeenCalledWith(step.screen);
       }
     });
     act(() => tree.unmount());

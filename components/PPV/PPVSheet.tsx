@@ -1,4 +1,4 @@
-import { tokenLabel } from '../../libs/token-label';
+import { ppvTokenLabel } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import React, {
@@ -30,11 +30,8 @@ import Animated, {
   FadeInDown,
   ZoomIn,
 } from "react-native-reanimated";
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from "react-native-gesture-handler";
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -179,24 +176,6 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, isBusy, SHEET_HIDE_OFFSET]);
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 80 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -268,7 +247,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
           // USDC/USDT have no top-up step (it buys DHB); the viewer brings them.
           if (tokenSymbol !== "DHB") {
             setPhase("idle");
-            setPpvError(t("ppv.notEnoughToken", { amount: numericAmount, symbol: tokenSymbol, held: heldHuman }));
+            setPpvError(t("ppv.notEnoughToken", { amount: numericAmount, symbol: ppvTokenLabel(tokenSymbol), held: heldHuman }));
             return;
           }
 
@@ -393,18 +372,20 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
           <Pressable style={{ flex: 1 }} onPress={isBusy ? undefined : closeSheet} />
         </Animated.View>
 
-        <Animated.View
-          style={[styles.sheet, { maxHeight: shortfall ? SHEET_TOPUP_MAX_HEIGHT : SHEET_MAX_HEIGHT, paddingBottom: insets.bottom }, sheetStyle]}
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible && !isBusy}
+          dragArea="header"
+          style={[styles.sheet, { maxHeight: shortfall ? SHEET_TOPUP_MAX_HEIGHT : SHEET_MAX_HEIGHT, paddingBottom: insets.bottom }]}
         >
           {/* Solid, not glass: expo-blur does not blur on Android, so a tint
               here let the sheet read through whatever it opened over. */}
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay]} />
 
-          <GestureDetector gesture={panGesture}>
-            <Animated.View style={styles.handleWrap}>
-              <View style={styles.handle} />
-            </Animated.View>
-          </GestureDetector>
+          <Animated.View style={styles.handleWrap}>
+            <View style={styles.handle} />
+          </Animated.View>
 
           {phase !== "sent" && shortfall ? (
             <View style={styles.content}>
@@ -432,7 +413,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
               <View style={styles.priceRow}>
                 <Text style={styles.priceLabel}>{t("ppv.unlockPrice")}</Text>
                 <Text style={styles.priceValue}>
-                  {formatCompactNumber(numericAmount)} {tokenLabel(tokenSymbol)}
+                  {formatCompactNumber(numericAmount)} {ppvTokenLabel(tokenSymbol)}
                 </Text>
               </View>
 
@@ -441,7 +422,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
                   balance here is the cached one, and the real check happens
                   on-chain and offers a top-up when it comes back short. */}
               {insufficient && phase === "idle" && tokenSymbol === "DHB" && (
-                <Text style={styles.hintText}>{_copy("copy.fefe0a37bf94", { defaultValue: "Low on " })}{tokenLabel(tokenSymbol)}{_copy("copy.1ee7202b84ad", { defaultValue: "? We'll top you up before unlocking." })}</Text>
+                <Text style={styles.hintText}>{_copy("copy.fefe0a37bf94", { defaultValue: "Low on " })}{ppvTokenLabel(tokenSymbol)}{_copy("copy.1ee7202b84ad", { defaultValue: "? We'll top you up before unlocking." })}</Text>
               )}
               {isSelf && (
                 <Text style={styles.errorText}>{t("ppv.cantPaySelf")}</Text>
@@ -451,7 +432,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
               {phase === "approving" && (
                 <View style={styles.statusRow}>
                   <ActivityIndicator size="small" color="#A6A9AC" />
-                  <Text style={styles.statusText}>{_copy("copy.39f4e6134a22", { defaultValue: "Approving " })}{tokenLabel(tokenSymbol)}…</Text>
+                  <Text style={styles.statusText}>{_copy("copy.39f4e6134a22", { defaultValue: "Approving " })}{ppvTokenLabel(tokenSymbol)}…</Text>
                 </View>
               )}
               {phase === "sending" && (
@@ -483,7 +464,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
                     <Text style={styles.payBtnText}>
                       {phase === "error"
                         ? _copy("copy.942087cc2d41", { defaultValue: "Retry" })
-                        : _copy("copy.f082eb679e6b", { defaultValue: "Pay {{value1}} {{value2}}", value1: formatCompactNumber(numericAmount), value2: tokenSymbol })}
+                        : _copy("copy.f082eb679e6b", { defaultValue: "Pay {{value1}} {{value2}}", value1: formatCompactNumber(numericAmount), value2: ppvTokenLabel(tokenSymbol) })}
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -505,7 +486,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
               </Animated.Text>
             </View>
           )}
-        </Animated.View>
+        </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>

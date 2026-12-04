@@ -15,6 +15,10 @@ describe('notification content', () => {
     expect(value).not.toContain('liked your post');
     expect(value).not.toContain('reactionInfo.');
   });
+  it('joins a grouped like as "name and N others" (Requests debc4c69)', () => {
+    expect(localizedNotificationContent({ type: 'like', actor: { displayName: 'main character' } as any, aggregatedCount: 3, latestActorNames: ['fixit', 'hiphopkwame', 'mrmc'] }, translate('en')))
+      .toBe('main character and 2 others reacted to your post');
+  });
   it('preserves comment previews and payment amounts', () => {
     expect(localizedNotificationContent({ type: 'comment_like', actorUsername: 'Araf', commentPreview: 'hello' }, translate('en'))).toContain('"hello"');
     expect(localizedNotificationContent({ type: 'tip', actorUsername: 'Araf', amount: 20, currency: 'DHB' }, translate('en'))).toContain('20 tokens');

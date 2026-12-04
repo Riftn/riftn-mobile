@@ -56,21 +56,13 @@ export function poolWater(accent: Rgb) {
 }
 
 const FRAME = 1 / 31;
-/**
- * running: ripples move. fast: a feed is being scrolled, ripples speed up.
- * Stopped, the last frame stays on screen.
- */
-export default function GlassPoolLight({ accent, running, fast }: { accent: Rgb; running: boolean; fast: boolean }) {
+export default function GlassPoolLight({ accent, running }: { accent: Rgb; running: boolean }) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const time = useSharedValue(12);
-  const boost = useSharedValue(0);
-  const want = useSharedValue(0);
   const due = useSharedValue(0);
-  useEffect(() => { want.value = fast ? .5 : 0; }, [fast, want]);
   const clock = useFrameCallback((info) => {
     const dt = Math.min(.1, (info.timeSincePreviousFrame ?? 16) / 1000);
-    boost.value += (want.value - boost.value) * Math.min(1, dt * 3);
-    due.value += dt * (1 + 3 * boost.value);
+    due.value += dt;
     if (due.value < FRAME) return;
     let next = time.value + due.value;
     if (next > 4000) next -= 3600;

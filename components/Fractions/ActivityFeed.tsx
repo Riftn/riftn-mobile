@@ -15,7 +15,7 @@ import Avatar from "../common/Avatar";
 import BadgeArtwork from "../common/BadgeArtwork";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../../libs/misc";
 import { cdnImage } from "../../libs/cdnImage";
-import { tokenLabel } from "../../libs/token-label";
+import { ppvTokenLabel } from "../../libs/token-label";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { FractionArt } from "./FractionTile";
 import { NftArt } from "../NftMarket/NftTile";
@@ -34,12 +34,12 @@ const COIN = require("../../assets/web-icons/dehub-coin.png");
 export const ACTIVITY_ROW_H = 80;
 export const MARKET_ACTIVITY_PAGE = 20;
 
-/** Shared by the main view and the full Activity view, so both use one cache. */
-export function useMarketActivity() {
+/** The Fractions preview and detail share a cache, separate from the full menu feed. */
+export function useMarketActivity(includePayments = false) {
   return useInfiniteQuery({
-    queryKey: ["market-activity", "all", MARKET_ACTIVITY_PAGE],
+    queryKey: ["market-activity", includePayments ? "all" : "market", MARKET_ACTIVITY_PAGE],
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => collect.activity({ limit: MARKET_ACTIVITY_PAGE, before: pageParam }),
+    queryFn: ({ pageParam }) => collect.activity({ includePayments, limit: MARKET_ACTIVITY_PAGE, before: pageParam }),
     getNextPageParam: (last) => last?.nextBefore ?? undefined,
     staleTime: 20_000,
   });
@@ -138,7 +138,7 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
     );
   }
   const amount =
-    e.amount === null ? null : e.amount > 0 ? `${money(e.amount)} ${e.symbol || tokenLabel()}` : t("fractions.freeBadge");
+    e.amount === null ? null : e.amount > 0 ? `${money(e.amount)} ${ppvTokenLabel(e.symbol || "DHB")}` : t("fractions.freeBadge");
 
   const art = !e.item.postId && !e.item.image ? (
     <Image source={COIN} style={styles.coin} resizeMode="contain" />

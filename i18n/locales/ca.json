@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Guanys",
-    "playcoins": "PlayCoins",
+    "activity": "Activitat",
+    "playcoins": "Monedes de joc",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Fraccions",
@@ -3426,6 +3427,7 @@
     "dark": "Fosc",
     "system": "Sistema",
     "systemLight": "Sistema Clar",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalista",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Mostra el número a Missatges",
     "messagesShowCountDesc": "Mira quants missatges no has llegit en lloc de només la llum",
     "pushNotRegisteredDescIos": "Les notificacions no et poden arribar amb l'app tancada: aquest iPhone no s'ha registrat mai per a les notificacions push. Comprova que les notificacions de Riftn estan permeses a Configuració i torna a obrir l'app.",
-    "tipsOffNote": "Les propines i els enviaments a tu estan desactivats mentre això estigui activat. Desactiva-ho per tornar a rebre propines."
+    "tipsOffNote": "Les propines i els enviaments a tu estan desactivats mentre això estigui activat. Desactiva-ho per tornar a rebre propines.",
+    "themeBuilding": "Properament"
   },
   "common": {
     "refresh": "Actualitzar",
@@ -4629,6 +4632,7 @@
     "paidPpv": "PPV pagat",
     "images": "Imatges",
     "videos": "Vídeos",
+    "music": "Música",
     "textPosts": "Publicacions de text",
     "failedToLoad": "Error en carregar marcadors",
     "errorMessage": "Hi ha hagut un error en carregar els teus marcadors. Si us plau, torna-ho a provar.",
@@ -4679,6 +4683,7 @@
       "featureNew": "{{name}} ha publicat una nova sol·licitud",
       "featureActivityNamed": "{{name}} ha comentat “{{title}}”",
       "featureActivity": "{{name}} ha comentat una sol·licitud",
+      "affiliateJoined": "{{name}} s'ha unit a Riftn amb el teu enllaç d'invitació",
       "bountyApplied": "{{name}} ha sol·licitat la teva recompensa",
       "bountyAppliedNamed": "{{name}} ha sol·licitat la teva recompensa “{{title}}”",
       "bountyReply": "{{name}} ha contestat a la teva recompensa",

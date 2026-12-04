@@ -63,14 +63,16 @@ import { toastError, toastInfo } from "../../libs";
 import { openInApp } from "../../libs/links.utils";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
+import { COLOURFUL, COLOURFUL_GROUPS } from "../../theme/colors";
 import { themeIconUrl } from "../../theme/icons";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../common/Reorder";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
-import { armReturnTrip } from "../../libs/returnTrip";
+import { armReturnTrip, menuRestoreComing, returnTripActive, subscribeReturnTrip, takeMenuRestore } from "../../libs/returnTrip";
 import { applyNavOrder, navOrderId, resetNavOrder, saveNavOrder, useNavOrder, toggleHomeShortcut } from "../../libs/navOrder";
 import SearchRequestPrompt from "../Search/SearchRequestPrompt";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { defaultMenuGroupOf, favoritesGroup, groupMenuItems, MENU_GROUPS, type MenuGroup } from "../../libs/menuGroups";
+import { FanBadgeEntry } from "../FanBadge/FanBadgeEntry";
 import { saveMenuFavorites, toggleMenuFavorite, useMenuFavorites } from "../../libs/menuFavorites";
 import { moveMenuTile, saveMenuGroupMoves, useMenuGroupMoves } from "../../libs/menuGroupMoves";
 import { applyMenuGroupOrder, saveMenuGroupOrder, useMenuGroupOrder } from "../../libs/menuGroupOrder";
@@ -86,7 +88,7 @@ const TAB_TIMING = { duration: 280, easing: Easing.bezier(0.16, 1, 0.3, 1) };
 
 const VELOCITY_THRESHOLD = 500;
 // Fraction of the sheet height a downward drag has to cover to count as a close.
-const POSITION_THRESHOLD = 0.3;
+const POSITION_THRESHOLD = 0.2;
 // Web caps its sheet at 85dvh; same here.
 const SHEET_HEIGHT_RATIO = 0.85;
 
@@ -166,6 +168,8 @@ const NAV_ITEMS: DrawerItem[] = [
   // Your week of tips, likes and views. Counts only on iPhone, so it stays
   // in the App Store build and Money is never left with one row there.
   { icon: "ChartColumn", labelKey: "nav.earnings", screen: ScreenNames.MyWeek, requiresAuth: true },
+  // Menu Activity includes payments alongside NFT and fraction trades.
+  { icon: "Activity", labelKey: "nav.activity", screen: ScreenNames.Fractions, params: { tab: "activity", scope: "all" }, storefrontHidden: true },
   // Powers unlocked by holding DHB: hidden in the App Store build, where
   // crypto may not unlock features (guideline 3.1.1).
   { icon: "Zap", labelKey: "nav.superpowers", screen: ScreenNames.SuperPowers },
@@ -201,7 +205,7 @@ const NAV_ITEMS: DrawerItem[] = [
   // The third-party mini app store has its own storefront review pending.
   { icon: "ArrowDownToLine", labelKey: "nav.converter", screen: ScreenNames.Converter, requiresAuth: true, storefrontHidden: true },
   { icon: "FolderInput", labelKey: "nav.migrate", screen: ScreenNames.Migrate, storefrontHidden: true },
-  { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary },
+  { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary, searchOnly: true },
   { icon: "Scroll", labelKey: "comparison.title", screen: ScreenNames.Compare, storefrontHidden: true },
   { icon: "Map", labelKey: "nav.guide", screen: ScreenNames.Guide },
   { icon: "Plug", labelKey: "nav.connectAi", screen: ScreenNames.Connect },
@@ -227,6 +231,7 @@ const DEFAULT_MENU_IDS = NAV_ITEMS.filter((item) => !item.searchOnly).map((item)
 // Row → 3D artwork (web ThemeIconKey). Rows without a bespoke render borrow the
 // closest one: a flat glyph beside the glossy set reads as a broken tile, so
 // the glyph is only the fallback for art that fails to download.
+// Earnings, Activity and Stats sit near each other, so each keeps its own art.
 // Theme artwork belongs to phone menus. The web desktop sidebar keeps its
 // custom vectors for Editor and Creator.
 const ICON_KEYS: Record<string, string> = {
@@ -235,7 +240,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.home": "home", "nav.profile": "profile", "nav.explore": "search", "nav.prompt": "wand",
   "nav.notifications": "notifications", "nav.messages": "messages", "nav.communities": "communities",
   "nav.assistant": "assistant", "nav.settings": "settings", "nav.leaderboard": "trophy",
-  "nav.stats": "stats", "nav.earnings": "stats", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
+  "nav.stats": "stats", "nav.earnings": "buy", "nav.activity": "live", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
   "stats.feedback.title": "messages", "nav.stages": "stages", "nav.featureRequests": "features", "nav.staking": "staking",
   "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",
@@ -318,12 +323,43 @@ interface TileProps {
   lifted?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
+  /** Colourful: the tile's group colour (theme/colors COLOURFUL_GROUPS). */
+  tint?: string;
 }
+
+const COLOURFUL_ICON_SWAP: Record<string, string> = { "nav.wallet": "wallet", "nav.playcoins": "buy" };
 
 /** Tile artwork URLs that have been on screen at least once. */
 const shownTileArt = new Set<string>();
 
-const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress }) => {
+const MAIN_TILE_TINT = "#6586a9";
+// Shared artwork picks up the palette of the group where the tile is shown.
+const TILE_ART_FILTERS: Record<string, Partial<Record<IconName, string>>> = {
+  [MAIN_TILE_TINT]: {
+    User: "grayscale(1)",
+    Users: "grayscale(1)",
+    Sparkles: "grayscale(1)",
+    Wallet: "grayscale(1)",
+    SettingsCog: "grayscale(1)",
+    Search: "hue-rotate(170deg) saturate(0.7)",
+    MessageSquare: "hue-rotate(170deg) saturate(0.7)",
+  },
+  [COLOURFUL_GROUPS.discover]: {
+    Bot: "hue-rotate(-15deg) saturate(1.2)",
+    Star: "hue-rotate(-105deg)",
+  },
+  [COLOURFUL_GROUPS.money]: {
+    ChartColumn: "hue-rotate(105deg)",
+    Activity: "hue-rotate(105deg)",
+    Store: "hue-rotate(105deg)",
+  },
+  [COLOURFUL_GROUPS.riftn]: {
+    MessageSquare: "hue-rotate(165deg) saturate(1.3)",
+    Plug: "hue-rotate(-70deg)",
+  },
+};
+
+const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
   const glyphColor = iconColor ?? (hud
     ? skin?.glow ?? "#22D3EE"
     : active ? skin?.tabIconActive ?? "#FFFFFF" : skin?.tabIcon ?? "rgba(255,255,255,0.9)");
@@ -342,6 +378,18 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
     setArtShown(!!iconUrl && shownTileArt.has(iconUrl));
   }, [iconUrl]);
   const artWasShown = !!iconUrl && shownTileArt.has(iconUrl);
+  const artFilter = tint ? TILE_ART_FILTERS[tint]?.[icon] : undefined;
+  const artwork = iconUrl && !artFailed ? (
+    <Image
+      source={{ uri: iconUrl }}
+      style={[styles.tileImage, big && styles.tileIconBig, !artShown && StyleSheet.absoluteFill]}
+      contentFit="contain"
+      cachePolicy="memory-disk"
+      transition={artWasShown ? 0 : 120}
+      onDisplay={() => { if (iconUrl) shownTileArt.add(iconUrl); setArtShown(true); }}
+      onError={() => setArtFailed(true)}
+    />
+  ) : null;
   return (
     <TouchableOpacity
       accessibilityRole="button"
@@ -360,8 +408,18 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
         square && styles.square,
         disabled ? { opacity: 0.45 } : null,
         lifted && styles.tileLifted,
+        tint ? { backgroundColor: "transparent", borderColor: tint + (active ? "cc" : "73") } : null,
       ]}
     >
+      {tint ? (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[tint + (active ? "8c" : "57"), tint + (active ? "33" : "1a")]}
+          start={{ x: 0.2, y: 0 }}
+          end={{ x: 0.8, y: 1 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: square ? 0 : 13 }]}
+        />
+      ) : null}
       {Platform.OS !== "android" && skin?.grain ? (
         <RNImage
           source={GRAIN}
@@ -374,17 +432,9 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
         {!(iconUrl && !artFailed && artShown) ? (
           <Icon name={icon} size={big ? 34 : 26} color={glyphColor} strokeWidth={1.6} />
         ) : null}
-        {iconUrl && !artFailed ? (
-          <Image
-            source={{ uri: iconUrl }}
-            style={[styles.tileImage, big && styles.tileIconBig, !artShown && StyleSheet.absoluteFill]}
-            contentFit="contain"
-            cachePolicy="memory-disk"
-            transition={artWasShown ? 0 : 120}
-            onDisplay={() => { if (iconUrl) shownTileArt.add(iconUrl); setArtShown(true); }}
-            onError={() => setArtFailed(true)}
-          />
-        ) : null}
+        {artFilter && artwork ? (
+          <View style={[StyleSheet.absoluteFill, { filter: artFilter }]}>{artwork}</View>
+        ) : artwork}
         {badgeCount > 0 && (
           <View className="dark-surface" style={{ position: "absolute", top: -3, right: -5, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#ef4444", alignItems: "center", justifyContent: "center" }}>
             <Text style={{ color: "#ffffff", fontSize: 10, fontWeight: "700" }}>
@@ -457,13 +507,19 @@ const PlainSlot = memo(function PlainSlot({
   return <Tile {...tile} onPress={onPress} onLongPress={onLongPress} />;
 });
 
+const CATEGORY_ICONS: Record<string, IconName> = {
+  main: "House", create: "Plus", discover: "Compass", money: "Coins",
+};
+
 /**
- * The group words beside the search button (Tabs layout). Same 12px corners
+ * The group tabs beside the search button (Tabs layout). Same 12px corners
  * as the search field; a glass pill slides under the lit word. Hold a word and
  * drag it along the bar to rearrange the tabs, with the same drag as the tiles
  * (components/common/Reorder). Favorites (the star) stays first.
  */
-function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabRefs, starFirst = false }: {
+function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabRefs, starFirst = false, pillTint }: {
+  /** Colourful: the lit tab's group colour. */
+  pillTint?: string;
   /** Each tab's group id, in order. */
   ids: string[];
   labels: string[];
@@ -479,6 +535,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   square: boolean;
   surface: any;
 }) {
+  const colourful = useAppTheme().themeChoice === COLOURFUL;
   const [starSlot, setStarSlot] = useState<{ x: number; w: number } | null>(null);
   const [index, setIndex] = useState(0);
   useAnimatedReaction(() => Math.round(pos.value), (next, prev) => {
@@ -540,6 +597,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
       } : undefined}
       style={[
         styles.tabButton,
+        colourful && styles.categoryButton,
         starFirst && i === 0 && styles.tabButtonStar,
         rearranging && i === index && !lifted && styles.tabButtonHeld,
         lifted && styles.tabButtonLifted,
@@ -548,18 +606,39 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
     >
       {starFirst && i === 0
         ? <Icon name="Star" size={16} color={i === index ? "#FFFFFF" : "#A1A1AA"} fill={i === index ? "#FFFFFF" : "none"} />
-        : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1}>{labels[i]}</Text>}
+        : colourful ? (
+          <>
+            {id === "riftn" ? (
+              <Image
+                source={require("../../assets/web-icons/dehub-mark.png")}
+                style={[styles.categoryMark, i !== index && styles.categoryMarkIdle]}
+                contentFit="contain"
+                accessible={false}
+              />
+            ) : (
+              <Icon name={CATEGORY_ICONS[id]} size={15} color={i === index || lifted ? "#FFFFFF" : "#A1A1AA"} />
+            )}
+            <Text
+              style={[styles.tabText, styles.categoryLabel, (i === index || lifted) && styles.tabTextActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              {labels[i]}
+            </Text>
+          </>
+        ) : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1}>{labels[i]}</Text>}
     </TouchableOpacity>
   );
   return (
     <View accessibilityRole="tablist" style={[styles.tabsBar, surface, square && styles.square]}>
-      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: pillTint + "4d", borderColor: pillTint + "8c", borderWidth: 1 } : null, pillStyle]} />
       {starFirst && tab(ids[0], 0, false)}
       {reorder.order.map((id) => {
         const i = ids.indexOf(id);
         if (i < 0) return null;
         return (
-          <ReorderItem key={id} id={id} ctx={reorder.ctx} style={styles.tabSlot}>
+          <ReorderItem key={id} id={id} ctx={reorder.ctx} style={[styles.tabSlot, colourful && styles.categorySlot]}>
             {tab(id, i, reorder.draggingId === id)}
           </ReorderItem>
         );
@@ -622,6 +701,8 @@ interface AppDrawerProps {
 }
 
 const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
+  // A tile opened a page: keep the tab, folder and scroll for Back to return to.
+  const keepOnClose = useRef(false);
   usePerfProbe("SideMenu");
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
@@ -701,9 +782,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   // Layout effect: the slide starts before this render is painted, so the
   // first frame of an open is already moving instead of a still sheet.
+  // Back from a page the menu opened brings it back already open, as it was
+  // left: no slide up.
   useLayoutEffect(() => {
+    const restore = visible && takeMenuRestore();
     if (!dragging.value) {
-      progress.value = withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
+      progress.value = restore ? 1 : withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
     }
   }, [visible]);
 
@@ -715,38 +799,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     });
     return () => sub.remove();
   }, [visible, onClose]);
-
-  // Drag-to-dismiss lives on the handle and header only, so the tile grid
-  // keeps its own vertical scroll.
-  const panGesture = Gesture.Pan()
-    .activeOffsetY([-10, 10])
-    .failOffsetX([-20, 20])
-    .onStart(() => {
-      dragging.value = true;
-    })
-    .onUpdate((e) => {
-      progress.value = Math.max(0, Math.min(1, 1 - e.translationY / SHEET_HEIGHT));
-    })
-    .onEnd((e) => {
-      dragging.value = false;
-      const shouldClose =
-        e.velocityY > VELOCITY_THRESHOLD ||
-        (e.velocityY >= -VELOCITY_THRESHOLD && progress.value < 1 - POSITION_THRESHOLD);
-
-      if (shouldClose) {
-        progress.value = withTiming(0, CLOSE_TIMING);
-        runOnJS(onClose)();
-      } else {
-        progress.value = withTiming(1, OPEN_TIMING);
-      }
-    })
-    .onFinalize(() => {
-      // A cancelled gesture must not leave the next open/close animation locked.
-      if (dragging.value) {
-        dragging.value = false;
-        progress.value = withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
-      }
-    });
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
@@ -769,6 +821,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       // from Profile, and there the App stack must go back to the Root
       // underneath instead of pushing a second one.
       // Back from the page it opens brings the menu up again.
+      keepOnClose.current = true;
       armReturnTrip({ kind: "menu" });
       navigation.dispatch(menuRoute(screen, params, tab));
     },
@@ -1006,7 +1059,42 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     frozen: carryFrozen,
     carryDrop,
   });
-  scrollOffsetRef.current = menuReorder.ctx.scroll;
+  const gridScroll = menuReorder.ctx.scroll;
+  scrollOffsetRef.current = gridScroll;
+  const gridTop = useSharedValue(0);
+  const gridGesture = useMemo(() => Gesture.Native(), []);
+  const canPull = useSharedValue(true);
+  const panGesture = Gesture.Pan()
+    .enabled(visible && !menuReorder.draggingId)
+    .activeOffsetY(4)
+    .failOffsetY(-5)
+    .failOffsetX([-9, 9])
+    .simultaneousWithExternalGesture(gridGesture)
+    .onBegin((e) => {
+      canPull.value = e.y < gridTop.value || gridScroll.value <= 1;
+    })
+    .onStart(() => {
+      dragging.value = canPull.value;
+    })
+    .onUpdate((e) => {
+      if (!dragging.value) return;
+      progress.value = Math.max(0, Math.min(1, 1 - e.translationY / SHEET_HEIGHT));
+    })
+    .onEnd((e, success) => {
+      if (!dragging.value || success === false) return;
+      dragging.value = false;
+      const distance = (1 - progress.value) * SHEET_HEIGHT;
+      const shouldClose = e.velocityY > -VELOCITY_THRESHOLD &&
+        (distance >= Math.min(96, SHEET_HEIGHT * POSITION_THRESHOLD) ||
+          (distance >= 18 && e.velocityY > VELOCITY_THRESHOLD));
+      progress.value = withTiming(shouldClose ? 0 : 1, shouldClose ? CLOSE_TIMING : OPEN_TIMING);
+      if (shouldClose) runOnJS(onClose)();
+    })
+    .onFinalize(() => {
+      if (!dragging.value) return;
+      dragging.value = false;
+      progress.value = withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
+    });
   // Which tabs a held tile may be carried to: the neighbours, never Favorites.
   useEffect(() => {
     const home = heldTab ?? tabIndex;
@@ -1063,8 +1151,24 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   );
 
   // Never reopen the sheet mid-filter, and always on the first group.
+  // Except when a tile opened a page: Back from it brings the menu back on the
+  // same tab, folder and scroll, so the reset waits until that trip is over
+  // without a Back.
+  const visibleLive = useRef(visible);
+  visibleLive.current = visible;
+  const [resetTick, setResetTick] = useState(0);
+  useEffect(() => subscribeReturnTrip(() => {
+    if (keepOnClose.current && !returnTripActive() && !menuRestoreComing() && !visibleLive.current) {
+      keepOnClose.current = false;
+      setResetTick((n) => n + 1);
+    }
+  }), []);
   useEffect(() => {
-    if (!visible) {
+    if (visible) {
+      keepOnClose.current = false;
+      return;
+    }
+    if (!visible && !keepOnClose.current) {
       setMenuQuery("");
       setSearchOpen(false);
       setMenuTab(firstTab);
@@ -1073,7 +1177,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       setMovePickerOpen(false);
       setMoveItemId(null);
     }
-  }, [visible, firstTab]);
+  }, [visible, firstTab, resetTick]);
   const closeSearch = useCallback(() => {
     Keyboard.dismiss();
     setMenuQuery("");
@@ -1193,6 +1297,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     [navigate, onClose, t],
   );
 
+  // The Money tab also holds the fan badge for RIFT stakers (Requests c82c50aa).
+  const moneyExtra = (groupId: string) => (groupId === "money" && isSignedIn ? (
+    <View style={{ marginTop: 12 }}>
+      <FanBadgeEntry onLeave={onClose} />
+    </View>
+  ) : null);
+
   const handleSignOut = useCallback(async (allAccounts?: boolean) => {
     if (signOutLocked.current) return;
     signOutLocked.current = true;
@@ -1242,8 +1353,20 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     [walletBalance],
   );
 
+  const colourful = appTheme.themeChoice === COLOURFUL;
+  // Colourful draws each icon in its group's colour: Wallet (Main) takes the gold
+  // wallet and PlayCoins (Discover) the orange bag, so each matches its tab.
+  const iconKeyFor = (labelKey: string) => colourful ? COLOURFUL_ICON_SWAP[labelKey] ?? ICON_KEYS[labelKey] : ICON_KEYS[labelKey];
+  const groupTint = (item: DrawerItem): string | undefined => {
+    if (!colourful) return undefined;
+    const group = groupMoves[navOrderId(item.labelKey)] ?? defaultMenuGroupOf(item.labelKey);
+    // Main pairs cool slate tiles with a gold tab and page indicator.
+    if (group === "main") return MAIN_TILE_TINT;
+    return group ? COLOURFUL_GROUPS[group as keyof typeof COLOURFUL_GROUPS] : undefined;
+  };
+
   const renderItem = (item: DrawerItem, big = false) => {
-    const key = ICON_KEYS[item.labelKey];
+    const key = iconKeyFor(item.labelKey);
     const id = navOrderId(item.labelKey);
     return (
       <MenuSlot
@@ -1258,6 +1381,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         icon={item.icon}
         iconUrl={key ? themeIconUrl(themeName, key) : undefined}
         iconColor={['hacker', 'island', 'horror'].includes(themeName) ? appTheme.colors.accent : undefined}
+        tint={groupTint(item)}
         width={big ? bigTileWidth : tileWidth}
         active={!!item.screen && item.screen === activeRouteName && !item.params}
         badgeCount={
@@ -1288,7 +1412,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   // A tile outside the drag grid (Sections, an open folder): same look, no handle.
   const renderPlain = (item: DrawerItem, width: number, big: boolean) => {
-    const key = ICON_KEYS[item.labelKey];
+    const key = iconKeyFor(item.labelKey);
     return (
       <PlainSlot
         key={item.labelKey}
@@ -1301,6 +1425,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         icon={item.icon}
         iconUrl={key ? themeIconUrl(themeName, key) : undefined}
         iconColor={['hacker', 'island', 'horror'].includes(themeName) ? appTheme.colors.accent : undefined}
+        tint={groupTint(item)}
         width={width}
         active={!!item.screen && item.screen === activeRouteName && !item.params}
         badgeCount={
@@ -1402,6 +1527,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </Text>
         )}
       </View>
+      <GestureDetector gesture={panGesture}>
       <Animated.View
         testID="app-menu-sheet"
         style={[
@@ -1432,7 +1558,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         {skin?.brackets ? <HudBrackets color={skin.brackets} length={18} /> : null}
         {/* Android samples the shared blur target beneath this sheet. The
             sheet clips the glass to its top corners without an outer shadow. */}
-        <GestureDetector gesture={panGesture}>
           <View>
             <View style={styles.handleZone}>
               <View style={styles.handle} />
@@ -1511,7 +1636,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             )}
 
           </View>
-        </GestureDetector>
 
         {/* Keep native input selection and taps outside the sheet's drag gesture. */}
         {tabsHeader && !searchOpen && !menuQuery ? (
@@ -1535,6 +1659,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
               onChange={setMenuTab}
               square={square}
               surface={searchField.surface}
+              pillTint={colourful ? COLOURFUL_GROUPS[tabIds[tabIndex] as keyof typeof COLOURFUL_GROUPS] : undefined}
             />
           </View>
         ) : (
@@ -1572,9 +1697,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </View>
         )}
 
+        <GestureDetector gesture={gridGesture}>
         <Animated.ScrollView
           ref={menuReorder.scrollRef}
-          onLayout={menuReorder.onViewportLayout}
+          onLayout={(event) => {
+            gridTop.value = event.nativeEvent.layout.y;
+            menuReorder.onViewportLayout(event);
+          }}
           scrollEnabled={!menuReorder.draggingId}
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
@@ -1597,6 +1726,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <Text style={styles.sectionCount}>{group.items.length}</Text>
                 </View>
                 <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, tileWidth, false))}</View>
+                {moneyExtra(group.id)}
               </View>
             ))
           ) : menuLayout === "folders" ? (
@@ -1625,7 +1755,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                     >
                       <View style={[styles.folderIcons, square && styles.square]}>
                         {group.items.slice(0, 4).map((item) => {
-                          const key = ICON_KEYS[item.labelKey];
+                          const key = iconKeyFor(item.labelKey);
                           return key
                             ? <Image key={item.labelKey} source={{ uri: themeIconUrl(themeName, key) }} style={styles.folderIcon} contentFit="contain" cachePolicy="disk" />
                             : <Icon key={item.labelKey} name={item.icon} size={16} color="#D4D4D8" />;
@@ -1644,6 +1774,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <View style={[styles.folderPanel, square && styles.square, { borderColor: hairline }]}>
                     <Text style={styles.folderPanelTitle}>{t(open.labelKey, open.fallback)}</Text>
                     <View style={styles.grid}>{sortGroup(open).map((item) => renderPlain(item, panelTileWidth, true))}</View>
+                    {moneyExtra(open.id)}
                   </View>
                 );
               })()}
@@ -1700,7 +1831,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                             // Every group stays drawn (a handful of tiles each), so a
                             // tab change never builds a page or reloads its art mid-swipe.
                             : (
-                              <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, bigTileWidth, true))}</View>
+                              <View>
+                                <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, bigTileWidth, true))}</View>
+                                {moneyExtra(group.id)}
+                              </View>
                             )}
                         </View>
                       );
@@ -1719,7 +1853,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
               </GestureDetector>
               <View style={styles.dots}>
                 {menuGroups.map((group, i) => (
-                  <View key={group.id} style={[styles.dot, i === tabIndex && styles.dotOn]} />
+                  <View key={group.id} style={[styles.dot, i === tabIndex && styles.dotOn, i === tabIndex && colourful && group.id in COLOURFUL_GROUPS ? { backgroundColor: COLOURFUL_GROUPS[group.id as keyof typeof COLOURFUL_GROUPS], opacity: 1 } : null]} />
                 ))}
               </View>
               {editActions(true)}
@@ -1752,6 +1886,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             </>
           )}
         </Animated.ScrollView>
+        </GestureDetector>
 
         {isSignedIn && (
           <View style={[styles.footer, { borderTopColor: hairline }]}>
@@ -1811,6 +1946,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </View>
         )}
       </Animated.View>
+      </GestureDetector>
       <WhenOpened open={visible && favoritesEditOpen}>
         {() => (
           <GlassModal visible={visible && favoritesEditOpen} onClose={() => setFavoritesEditOpen(false)} scrollable>
@@ -2128,6 +2264,11 @@ const styles = StyleSheet.create({
   tabButtonStar: { flexGrow: 0, paddingHorizontal: 10 },
   // A movable tab's wrapper (the drag handle): grows like the words did.
   tabSlot: { flexGrow: 1 },
+  categorySlot: { flexShrink: 1, minWidth: 0 },
+  categoryButton: { paddingHorizontal: 2 },
+  categoryLabel: { fontSize: 10, lineHeight: 12, maxWidth: "100%", includeFontPadding: false },
+  categoryMark: { width: 20, height: 11, marginVertical: 2 },
+  categoryMarkIdle: { opacity: 0.7 },
   // While tabs are rearranged the pill waits; the lit word keeps a faint fill.
   tabButtonHeld: { backgroundColor: "rgba(255, 255, 255, 0.08)", borderRadius: 9 },
   tabButtonLifted: {

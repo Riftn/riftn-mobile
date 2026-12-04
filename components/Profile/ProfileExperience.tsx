@@ -53,7 +53,7 @@ export function ExperienceRowBody({ entry, logoSize = 44 }: { entry: ExperienceE
 }
 
 /**
- * The jobs line under the bio: company logos side by side, then the current
+ * The jobs line under the bio: the company logo, then the current
  * (or latest) job. Tapping it opens every job with its dates; a job that
  * tagged the company's Riftn account opens that profile. Same as web's
  * profile/ProfileExperience.
@@ -78,11 +78,7 @@ export default function ProfileExperience({ experience }: { experience?: unknown
         className="mt-3 flex-row items-center self-start"
         style={{ gap: 8, maxWidth: "100%" }}
       >
-        <View className="flex-row" style={{ gap: 4, flexShrink: 0 }}>
-          {list.slice(0, 4).map((entry, index) => (
-            <ExperienceLogo key={`${entry.company}-${index}`} logo={entry.logo} company={entry.company} size={24} />
-          ))}
-        </View>
+        <ExperienceLogo logo={lead.logo} company={lead.company} size={22} />
         <Text className="text-sm text-zinc-400" numberOfLines={1} style={{ flexShrink: 1 }}>
           {t("experience.at", { defaultValue: "{{title}} at {{company}}", title: lead.title, company: lead.company })}
         </Text>

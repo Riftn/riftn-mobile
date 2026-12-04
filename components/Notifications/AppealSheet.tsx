@@ -1,6 +1,6 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
-import { ScrollView } from "react-native";
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -100,6 +100,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardAvoidingView
         behavior="padding"
         style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.6)" }}
@@ -111,7 +112,7 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
           accessibilityRole="button"
           accessibilityLabel={t("common.close", "Close")}
         />
-        <View
+        <DraggableSheet onPullClose={onClose}
           style={{
             backgroundColor: "#09090B",
             maxHeight: "90%",
@@ -122,17 +123,17 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
             gap: 12,
           }}
         >
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
+          <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
           {/* A handle, no close button: drag the header down to close. */}
-          <SheetDismissHandle onClose={onClose} style={{ alignItems: "center", marginTop: -8, paddingVertical: 4 }}>
+          <View style={{ alignItems: "center", marginTop: -8, paddingVertical: 4 }}>
             <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: handleColor }} />
-          </SheetDismissHandle>
-          <SheetDismissHandle onClose={onClose} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Icon name="Scale" size={20} color="#fff" />
             <Text style={{ color: "#fff", fontSize: 17, fontWeight: "600", flex: 1 }}>
               {t("moderation.appealTitle", "Appeal this decision")}
             </Text>
-          </SheetDismissHandle>
+          </View>
 
           <Text style={{ color: "#a1a1aa", fontSize: 13 }}>
             {subject
@@ -201,9 +202,10 @@ const AppealSheet: React.FC<AppealSheetProps> = ({
               "You get a reference number, and the answer comes back here. One appeal per decision.",
             )}
           </Text>
-        </ScrollView>
-</View>
+        </SheetScrollView>
+</DraggableSheet>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

@@ -23,6 +23,33 @@ describe('libs/token-refresh', () => {
     setRefreshRetryDelaysForTests([]);
   });
 
+  describe('dropBlendedSession', () => {
+    const jwtFor = (address: string) =>
+      `h.${Buffer.from(JSON.stringify({ address, exp: Math.floor(Date.now() / 1000) + 3600 })).toString('base64')}.s`;
+    const A = '0x' + 'a'.repeat(40);
+    const B = '0x' + 'b'.repeat(40);
+
+    it('signs out when the token belongs to another wallet', async () => {
+      await setAuthUser({ address: A });
+      await setAuthToken(jwtFor(B));
+      const listener = jest.fn();
+      const off = tokenRefreshManager.onSessionInvalidated(listener);
+      expect(await tokenRefreshManager.dropBlendedSession()).toBe(true);
+      off();
+      expect(await getAuthToken()).toBeNull();
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a matching or claim-less session', async () => {
+      await setAuthUser({ walletAddress: A.toUpperCase().replace('0X', '0x') });
+      await setAuthToken(jwtFor(A));
+      expect(await tokenRefreshManager.dropBlendedSession()).toBe(false);
+      await setAuthToken('opaque-token');
+      expect(await tokenRefreshManager.dropBlendedSession()).toBe(false);
+      expect(await getAuthToken()).toBe('opaque-token');
+    });
+  });
+
   describe('attemptRefresh', () => {
     it('preserves verified cached presentation after rotating the same session', async () => {
       const user = { address: '0xabc', username: 'alice' };

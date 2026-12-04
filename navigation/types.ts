@@ -308,7 +308,7 @@ export type AppStackParamList = {
   [ScreenNames.LaunchpadCreate]: undefined;
   [ScreenNames.Premium]: undefined;
   [ScreenNames.Pricing]: undefined;
-  [ScreenNames.Affiliate]: undefined;
+  [ScreenNames.Affiliate]: { guide?: boolean } | undefined;
   /** `requestId` is a notification's deep link into one request, `commentId`
    *  the comment inside it the row was about. */
   [ScreenNames.FeatureRequests]: { composeRequest?: boolean | "bug"; requestId?: string; commentId?: string; tab?: "requests" | "shipping" | "shipped" } | undefined;
@@ -317,7 +317,7 @@ export type AppStackParamList = {
   [ScreenNames.Usernames]: { handle?: string; tab?: "browse" | "mine" | "sell" | "offers" } | undefined;
   /** `handle` is the shared-listing deep link (`dehub.io/accounts?handle=x`). */
   [ScreenNames.Accounts]: { handle?: string } | undefined;
-  [ScreenNames.Fractions]: { tab?: "browse" | "nfts" | "portfolio" | "activity"; view?: string; chain?: string; contract?: string; token?: string } | undefined;
+  [ScreenNames.Fractions]: { tab?: "browse" | "nfts" | "portfolio" | "activity"; scope?: "all"; view?: string; chain?: string; contract?: string; token?: string } | undefined;
   /** `chain`/`contract`/`token` open one NFT (dehub.io/nfts?chain=&contract=&token=). */
   [ScreenNames.NftMarket]: { chain?: string; contract?: string; token?: string; tab?: string } | undefined;
   [ScreenNames.Packs]: { kind: PackKind } | undefined;

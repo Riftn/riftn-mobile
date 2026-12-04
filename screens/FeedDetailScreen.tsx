@@ -2113,6 +2113,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
           ) : mediaAttachment ? (
             <CommentMediaPreview
               media={mediaAttachment}
+              onChange={setMediaAttachment}
               onRemove={handleRemoveMedia}
               onSend={handleSendMedia}
               sending={mediaPosting}

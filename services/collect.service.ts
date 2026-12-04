@@ -137,6 +137,8 @@ export interface Creation {
   minting: boolean;
   supply: number;
   royaltyBps: number;
+  /** Made in Create, then put on the feed as a post too. */
+  posted?: boolean;
   createdAt: string | null;
 }
 
@@ -182,12 +184,15 @@ export interface MarketActivityEvent {
 }
 
 export const collect = {
-  activity: async (params: { limit?: number; before?: string | null }) =>
+  activity: async (params: { includePayments?: boolean; limit?: number; before?: string | null }) =>
     apiClient.fetch<{ items: MarketActivityEvent[]; nextBefore: string | null }>("/market/activity", {
       ...(await asViewer()),
-      params: { all: 1, limit: params.limit ?? 20, before: params.before ?? undefined },
+      params: { all: params.includePayments === false ? undefined : 1, limit: params.limit ?? 20, before: params.before ?? undefined },
     }),
   creations: () => apiClient.fetch<{ items: Creation[] }>("/collect/creations", authed),
+  /** "Post it to your feed?" after making an NFT: the same NFT, shown as a post. */
+  postCreation: (tokenId: number) =>
+    apiClient.fetch<{ tokenId: number; posted: boolean }>(`/collect/creations/${tokenId}/post`, { ...authed, method: "POST", body: {} }),
   editions: (tokenIds: (string | number)[]) =>
     apiClient.fetch<{ items: Record<string, EditionInfo> }>("/collect/editions", {
       ...open,

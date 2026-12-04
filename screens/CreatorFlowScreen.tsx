@@ -48,7 +48,7 @@ import {
   saveFlows,
   type RemoteFlow,
 } from "../services/creator-flows.service";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 type Nav = NativeStackNavigationProp<AppStackParamList>;
 
@@ -211,7 +211,7 @@ export default function CreatorFlowScreen() {
           }
           ListEmptyComponent={
             flows.isLoading ? (
-              <PageSpinner color="#A1A1AA" style={{ marginTop: 24 }} />
+              <PageContentSkeleton style={{ marginTop: 24 }} />
             ) : flows.isError ? (
               <Text style={styles.muted}>{t("creatorFlow.loadFailed")}</Text>
             ) : (

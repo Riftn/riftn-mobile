@@ -21,16 +21,17 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  ActivityIndicator,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import Svg, { Circle, Polyline, Line as SvgLine, Text as SvgText } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import Icon from "../components/ui/Icon";
+import BadgeProgress from "../components/Badge/BadgeProgress";
+import { getAccountProfile } from "../services/user.service";
 import ScreenHeader from "../components/ScreenHeader";
 import { PageSection } from "../components/page/PageKit";
 import ProfileAssets from "../components/Profile/ProfileAssets";
@@ -38,6 +39,7 @@ import { theme } from "../theme";
 import { formatCompactNumber } from "../libs";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
+import { useAppTokens, useAppTokensConfig } from "../hooks/useAppTokens";
 import { getMyAnalytics, type AnalyticsResponse } from "../services/nft.service";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { DhbCoin } from "../components/common/DhbCoin";
@@ -51,7 +53,7 @@ import {
   type IncomeRange,
   type ActivityItem,
 } from "../hooks/useCommandCentre";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 const INCOME_RANGES: IncomeRange[] = ["1h", "1d", "1w", "1m", "Max"];
 type EngRange = "7d" | "30d" | "90d";
@@ -282,8 +284,35 @@ export default function CommandCentreScreen() {
   useGateToHome(isSignedIn && !needsUsername);
 
   const wallet: string | null = user?.walletAddress || user?.address || null;
+  const focused = useIsFocused();
+  // The account endpoint refreshes Team Up and lent badges on each visit.
+  const badge = useQuery({
+    queryKey: ["account", "command-centre-badge", wallet],
+    enabled: focused && isSignedIn && !!wallet,
+    staleTime: 0,
+    refetchOnMount: "always",
+    queryFn: async () => {
+      const profile = await getAccountProfile(wallet!);
+      if (!profile) throw new Error("Missing Command Centre profile");
+      return {
+        balance: profile.badgeBalance,
+        own: profile.ownBadgeBalance,
+        lock: profile.badgeLock,
+      };
+    },
+  });
+  const badgeBalance = badge.data?.balance ?? user?.badgeBalance;
   const [incomeRange, setIncomeRange] = useState<IncomeRange>("1m");
   const [engRange, setEngRange] = useState<EngRange>("30d");
+
+  // With app tokens on, show what you hold yourself (like the menu).
+  // badgeBalance also counts tokens Teamed up / lent to you, so a Team up
+  // member saw the whole team's pool here.
+  const appTokensOn = useAppTokensConfig(isSignedIn).data?.enabled === true;
+  const ownApp = Number(useAppTokens(appTokensOn).data?.balance);
+  const shownBalance = appTokensOn
+    ? (Number.isFinite(ownApp) ? ownApp : 0)
+    : (badge.data?.own ?? user?.ownBadgeBalance ?? badgeBalance ?? user?.balance ?? 0);
 
   const tips = useTipsReceived();
   const ppv = usePpvSales();
@@ -337,12 +366,13 @@ export default function CommandCentreScreen() {
   const activityError = activity.isError && !activity.data;
 
   const onRefresh = useCallback(() => {
+    if (wallet) void badge.refetch();
     void tips.refetch();
     void ppv.refetch();
     void activity.refetch();
     void analytics.refetch();
     subs.refetch();
-  }, [tips, ppv, activity, analytics, subs]);
+  }, [wallet, badge, tips, ppv, activity, analytics, subs]);
 
   const refreshing =
     tips.isRefetching || ppv.isRefetching || activity.isRefetching || analytics.isRefetching;
@@ -388,11 +418,19 @@ export default function CommandCentreScreen() {
           }
         >
           <Text style={styles.balanceBig}>
-            {fmt(user?.badgeBalance ?? user?.balance ?? 0)}
+            {fmt(shownBalance)}
             <Text style={styles.balanceUnit}> <DhbCoin size={26} /></Text>
           </Text>
           <ProfileAssets />
         </Card>
+
+        {badgeBalance != null && (
+          <BadgeProgress
+            balance={badgeBalance}
+            lock={badge.data ? badge.data.lock : user?.badgeLock}
+            username={user?.username}
+          />
+        )}
 
         {/* Income */}
         <Card title={t("commandCentre.income")}>
@@ -402,7 +440,7 @@ export default function CommandCentreScreen() {
           <RangeRow items={INCOME_RANGES} active={incomeRange} onSelect={setIncomeRange} />
 
           {incomeLoading ? (
-            <PageSpinner color="#FFFFFF" style={{ marginVertical: 32 }} />
+            <PageContentSkeleton style={{ marginVertical: 32 }} />
           ) : incomeError ? (
             <LoadError
               onRetry={() => {
@@ -436,7 +474,7 @@ export default function CommandCentreScreen() {
         <Card title={t("commandCentre.engagement")}>
           <RangeRow items={ENG_RANGES} active={engRange} onSelect={setEngRange} />
           {analytics.isLoading ? (
-            <PageSpinner color="#FFFFFF" style={{ marginVertical: 32 }} />
+            <PageContentSkeleton style={{ marginVertical: 32 }} />
           ) : (
             <View style={{ marginTop: 10 }}>
               <EngagementChart data={analytics.data} />
@@ -471,7 +509,7 @@ export default function CommandCentreScreen() {
         {/* Recent activity */}
         <Card title={t("commandCentre.recentActivity")}>
           {activity.isLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton section />
           ) : activityError ? (
             <LoadError onRetry={() => void activity.refetch()} />
           ) : (activity.data ?? []).length === 0 ? (
@@ -486,7 +524,7 @@ export default function CommandCentreScreen() {
         {/* Subscriptions */}
         <Card title={t("commandCentre.subscriptions")}>
           {subs.isLoading ? (
-            <ActivityIndicator color="#FFFFFF" style={{ marginVertical: 24 }} />
+            <PageContentSkeleton section />
           ) : (
             <>
               <View style={styles.statGrid}>

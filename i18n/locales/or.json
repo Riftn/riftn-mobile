@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "ଆୟ",
-    "playcoins": "PlayCoins",
+    "activity": "କାର୍ଯ୍ୟକଳାପ",
+    "playcoins": "ଖେଳ ମୁଦ୍ରା",
     "launchpad": "ଲଞ୍ଚପ୍ୟାଡ",
     "nfts": "NFT",
     "fractions": "ଅଂଶ",
@@ -3413,6 +3414,7 @@
     "dark": "ଡାର୍କ",
     "system": "ସିଷ୍ଟମ",
     "systemLight": "ସିଷ୍ଟମ ଲାଇଟ",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "ମିନିମାଲ",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "ମେସେଜରେ ସଂଖ୍ୟା ଦେଖାନ୍ତୁ",
     "messagesShowCountDesc": "କେବଳ ଆଲୋକ ବଦଳରେ କେତେ ବାର୍ତ୍ତା ଅପଠିତ ଦେଖନ୍ତୁ",
     "pushNotRegisteredDescIos": "ଆପ୍ ବନ୍ଦ ଥିବାବେଳେ ବିଜ୍ଞପ୍ତି ଆପଣଙ୍କ ପାଖରେ ପହଞ୍ଚିପାରିବ ନାହିଁ: ଏହି iPhone ପୁସ ପାଇଁ କେବେ ପଞ୍ଜିକୃତ ହୋଇନାହିଁ। ସେଟିଂସରେ Riftn ପାଇଁ ବିଜ୍ଞପ୍ତି ଅନୁମତି ଅଛି କି ଯାଞ୍ଚ କରନ୍ତୁ, ତାପରେ ଆପ୍ ପୁଣି ଖୋଲନ୍ତୁ।",
-    "tipsOffNote": "ଏହା ଚାଲୁ ଥିବାବେଳେ ଆପଣଙ୍କୁ ଟିପ୍ ଏବଂ ପଠାଣ ବନ୍ଦ ରହିବ। ପୁଣି ଟିପ୍ ପାଇବାକୁ ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ।"
+    "tipsOffNote": "ଏହା ଚାଲୁ ଥିବାବେଳେ ଆପଣଙ୍କୁ ଟିପ୍ ଏବଂ ପଠାଣ ବନ୍ଦ ରହିବ। ପୁଣି ଟିପ୍ ପାଇବାକୁ ଏହାକୁ ବନ୍ଦ କରନ୍ତୁ।",
+    "themeBuilding": "ଶୀଘ୍ର ଆସୁଛି"
   },
   "common": {
     "refresh": "ରିଫ୍ରେଶ କରନ୍ତୁ",
@@ -4629,6 +4632,7 @@
     "paidPpv": "ଦେୟ PPV",
     "images": "ଛବି",
     "videos": "ଭିଡିଓ",
+    "music": "ସଙ୍ଗୀତ",
     "textPosts": "ଟେକ୍ସଟ ପୋଷ୍ଟ",
     "failedToLoad": "ବୁକମାର୍କ ଲୋଡ ହୋଇପାରିଲା ନାହିଁ",
     "errorMessage": "ବୁକମାର୍କ ଲୋଡ କରିବା ସମୟରେ ତ୍ରୁଟି। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
@@ -4685,6 +4689,7 @@
       "governanceVote": "{{name}} ଆପଣଙ୍କ ପ୍ରସ୍ତାବରେ ଭୋଟ୍ ଦେଲେ",
       "governanceVoteNamed": "{{name}} ଆପଣଙ୍କ ପ୍ରସ୍ତାବ “{{title}}” ରେ ଭୋଟ୍ ଦେଲେ",
       "featureReply": "{{name}} ଆପଣଙ୍କ ମନ୍ତବ୍ୟରେ ଉତ୍ତର ଦେଲେ",
+      "affiliateJoined": "{{name}} ଆପଣଙ୍କ ନିମନ୍ତ୍ରଣ ଲିଙ୍କ ଦ୍ୱାରା Riftn ରେ ଯୋଗ ଦେଲେ",
       "bountyApplied": "{{name}} ଆପଣଙ୍କ ବାଉଣ୍ଟି ପାଇଁ ଆବେଦନ କରିଛନ୍ତି",
       "bountyAppliedNamed": "{{name}} ଆପଣଙ୍କ ବାଉଣ୍ଟି “{{title}}” ପାଇଁ ଆବେଦନ କରିଛନ୍ତି",
       "bountyReply": "{{name}} ଆପଣଙ୍କ ବାଉଣ୍ଟିର ଉତ୍ତର ଦେଇଛନ୍ତି",

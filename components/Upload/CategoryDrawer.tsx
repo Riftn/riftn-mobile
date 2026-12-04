@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -114,7 +115,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
     <GlassModal
       visible={visible}
       onClose={onClose}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       maxHeight="70%"
       blurIntensity={40}
     >
@@ -201,6 +202,7 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({
           )}
 
           <FlatList
+            renderScrollComponent={(props) => <SheetScrollView {...props} />}
             style={{ flexShrink: 1 }}
             data={filtered}
             renderItem={renderItem}

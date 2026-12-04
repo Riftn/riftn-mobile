@@ -1,5 +1,5 @@
 import Animated from "react-native-reanimated";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, ActivityIndicator, Pressable, Text, StyleSheet, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -9,8 +9,11 @@ import FeedCard from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
 import ProfileEmptyState from "./ProfileEmptyState";
-import { getAudioUrl, getImageUrl } from "../../libs/misc";
-import { playAudioQueue, type AudioPostTrack } from "../../libs/audio-post-playback";
+import { removeItemFromFolder } from "../../services/bookmark.service";
+import { toastError } from "../../libs/toast";
+import { getImageUrl } from "../../libs/misc";
+import PlaylistPlayRow from "./PlaylistPlayRow";
+import { loadAllPublicPlaylistItems } from "../../libs/playlistPlay";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import {
   getPublicPlaylists,
@@ -30,6 +33,7 @@ import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScrol
  */
 
 interface PlaylistsRouteProps {
+  initialPlaylistId?: string;
   address?: string;
   isOwnProfile?: boolean;
   listRef?: React.RefObject<import("react-native").FlatList<any> | null>;
@@ -41,33 +45,7 @@ interface PlaylistsRouteProps {
 const PAGE_SIZE = 20;
 const COVER_WIDTH = 220;
 
-/**
- * The playlist's audio posts as corner-player tracks. Paid, held, members
- * and followers-only posts are left out: the corner player has no unlock.
- */
-function audioTracks(items: UnifiedFeedItem[], fallbackTitle: string, fallbackArtist: string): AudioPostTrack[] {
-  const out: AudioPostTrack[] = [];
-  for (const raw of items) {
-    const item = raw as any;
-    if (!item?.audioUrl || item.tokenId == null) continue;
-    const info = item.streamInfo || {};
-    if (info.isPayPerView || info.isLockContent || item.plansDetails?.length) continue;
-    if (item.visibility === "followers" || item.visibility === "direct") continue;
-    const minter = item.minterUser || {};
-    const title = String(item.name || item.title || "").trim();
-    const art = item.imageUrl || item.thumbnailUrl;
-    out.push({
-      tokenId: String(item.tokenId),
-      audioUrl: getAudioUrl(item.audioUrl),
-      title: title && title.toLowerCase() !== "untitled" ? title : fallbackTitle,
-      artist: minter.displayName || minter.username || item.minterDisplayName || item.minterUsername || fallbackArtist,
-      artworkUrl: art ? getImageUrl(art, COVER_WIDTH) : undefined,
-    });
-  }
-  return out;
-}
-
-const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile = false, listRef, onScroll, listHeader, onBeforeNavigate }) => {
+const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylistId, isOwnProfile = false, listRef, onScroll, listHeader, onBeforeNavigate }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
 
@@ -120,6 +98,30 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
       .catch((e: any) => setItemsError(e?.message || t("bookmarks.playlist.unavailable")))
       .finally(() => setItemsLoading(false));
   }, [fetchItems, t]);
+
+  const [pendingId, setPendingId] = useState(initialPlaylistId);
+  useEffect(() => {
+    if (!pendingId || loading || error || !address) return;
+    const target = playlists.find((playlist) => playlist.id === pendingId);
+    setPendingId(undefined);
+    if (target) openPlaylist(target);
+    else toastError(t("bookmarks.playlist.unavailable"));
+  }, [pendingId, loading, error, address, playlists, openPlaylist, t]);
+
+  const [removing, setRemoving] = useState<number | null>(null);
+  const removeItem = useCallback(async (tokenId: number) => {
+    if (!open) return;
+    setRemoving(tokenId);
+    try {
+      await removeItemFromFolder(open.id, tokenId);
+      setItems((prev) => prev.filter((it) => it.tokenId !== tokenId));
+      setPlaylists((prev) => prev.map((p) => (p.id === open.id ? { ...p, itemCount: Math.max(0, (p.itemCount ?? 1) - 1) } : p)));
+    } catch {
+      toastError(t("bookmarks.playlist.removeFailed"));
+    } finally {
+      setRemoving(null);
+    }
+  }, [open, t]);
 
   const closePlaylist = useCallback(() => {
     setOpen(null);
@@ -176,11 +178,6 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
     );
   };
 
-  const tracks = useMemo(
-    () => audioTracks(items, t("audioPost.untitled"), t("audioPost.creator")),
-    [items, t],
-  );
-
   // ── One playlist ───────────────────────────────────────────────────────
   if (open) {
     const header = (
@@ -202,28 +199,12 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
           </View>
           <Text style={styles.openCount}>{t("bookmarks.playlist.itemsCount", { count: open.itemCount })}</Text>
         </View>
-        {tracks.length > 1 && (
-          <View style={styles.playRow}>
-            <Pressable
-              onPress={() => playAudioQueue(tracks)}
-              style={[styles.playBtn, styles.playBtnMain]}
-              accessibilityRole="button"
-              accessibilityLabel={t("audioPost.playAll")}
-            >
-              <Icon name="Play" size={15} color="#0C0C0E" fill="#0C0C0E" />
-              <Text style={[styles.playText, { color: "#0C0C0E" }]}>{t("audioPost.playAll")}</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => playAudioQueue(tracks, { shuffle: true })}
-              style={styles.playBtn}
-              accessibilityRole="button"
-              accessibilityLabel={t("audioPost.shuffle")}
-            >
-              <Icon name="Shuffle" size={15} color="#FFFFFF" />
-              <Text style={styles.playText}>{t("audioPost.shuffle")}</Text>
-            </Pressable>
-          </View>
-        )}
+        {/* Music to the corner player, videos one after another (libs/playlistPlay). */}
+        <PlaylistPlayRow
+          items={items}
+          loadAll={address ? () => loadAllPublicPlaylistItems(address, open.id) : undefined}
+          onBeforeNavigate={onBeforeNavigate}
+        />
       </View>
     );
 
@@ -254,12 +235,32 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
         data={items}
         keyExtractor={itemKeyExtractor}
         renderItem={({ item, index }) => (
-          <FeedCard
-            item={item}
-            isVisible={isItemVisible(itemKeyExtractor(item, index))}
-            isAutoplayActive={isItemAutoplayActive(itemKeyExtractor(item, index))}
-            onBeforeNavigate={onBeforeNavigate}
-          />
+          <View>
+            <FeedCard
+              item={item}
+              isVisible={isItemVisible(itemKeyExtractor(item, index))}
+              isAutoplayActive={isItemAutoplayActive(itemKeyExtractor(item, index))}
+              onBeforeNavigate={onBeforeNavigate}
+            />
+            {/* The owner takes a post out right here, not only from Saved. */}
+            {isOwnProfile && typeof item.tokenId === "number" && (
+              <Pressable
+                onPress={() => removeItem(item.tokenId as number)}
+                disabled={removing === item.tokenId}
+                accessibilityRole="button"
+                accessibilityLabel={t("bookmarks.playlist.remove")}
+                hitSlop={6}
+                style={styles.removeRow}
+              >
+                {removing === item.tokenId ? (
+                  <ActivityIndicator size="small" color="#A1A1AA" />
+                ) : (
+                  <Icon name="X" size={14} color="#A1A1AA" />
+                )}
+                <Text style={styles.removeText}>{t("bookmarks.playlist.remove")}</Text>
+              </Pressable>
+            )}
+          </View>
         )}
         ListHeaderComponent={header}
         contentContainerStyle={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 80 }}
@@ -286,7 +287,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
   }
 
   // ── Playlist grid ──────────────────────────────────────────────────────
-  if (loading) {
+  if (loading || (pendingId && !error)) {
     return (
       <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
         {listHeader}
@@ -356,6 +357,8 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, isOwnProfile =
 };
 
 const styles = StyleSheet.create({
+  removeRow: { flexDirection: "row", alignItems: "center", alignSelf: "flex-end", gap: 6, paddingHorizontal: 10, paddingVertical: 6, marginTop: -4, marginBottom: 8 },
+  removeText: { color: "#A1A1AA", fontSize: 12, fontWeight: "500" },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 40 },
   row: { gap: 12, marginBottom: 12 },
   card: {
@@ -392,19 +395,6 @@ const styles = StyleSheet.create({
   openTitle: { color: "#F9FBFF", fontSize: 16, fontWeight: "700" },
   openDesc: { color: "#8B8D90", fontSize: 12, marginTop: 1 },
   openCount: { color: "#8B8D90", fontSize: 12 },
-  playRow: { flexDirection: "row", gap: 8, paddingHorizontal: 4, paddingBottom: 10 },
-  playBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-  },
-  playBtnMain: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  playText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
   errorText: { color: "#A6A9AC", fontSize: 14, textAlign: "center" },
   retryBtn: {
     height: 40,

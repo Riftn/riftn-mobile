@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "รายได้",
-    "playcoins": "PlayCoins",
+    "activity": "กิจกรรม",
+    "playcoins": "เหรียญเล่น",
     "launchpad": "ลอนช์แพด",
     "nfts": "NFT",
     "dao": "DAO",
@@ -3472,6 +3473,7 @@
     "dark": "มืด",
     "system": "ระบบ",
     "systemLight": "ตามระบบ สว่าง",
+    "colourful": "Colourful",
     "immersive": "อิมเมอร์ซีฟ",
     "minimal": "มินิมอล",
     "cosmic": "คอสมิกพิกเซล",
@@ -3978,7 +3980,8 @@
     "messagesShowCount": "แสดงตัวเลขบนข้อความ",
     "messagesShowCountDesc": "ดูจำนวนข้อความที่ยังไม่อ่าน แทนที่จะเห็นแค่แสงเรือง",
     "pushNotRegisteredDescIos": "การแจ้งเตือนส่งถึงคุณไม่ได้ขณะปิดแอป: iPhone เครื่องนี้ไม่เคยลงทะเบียนรับการแจ้งเตือนแบบพุช ตรวจสอบว่าอนุญาตการแจ้งเตือนสำหรับ Riftn ในการตั้งค่า แล้วเปิดแอปอีกครั้ง",
-    "tipsOffNote": "ทิปและการส่งถึงคุณจะปิดอยู่ขณะที่เปิดสิ่งนี้ ปิดเพื่อรับทิปอีกครั้ง"
+    "tipsOffNote": "ทิปและการส่งถึงคุณจะปิดอยู่ขณะที่เปิดสิ่งนี้ ปิดเพื่อรับทิปอีกครั้ง",
+    "themeBuilding": "เร็วๆ นี้"
   },
   "common": {
     "refresh": "รีเฟรช",
@@ -4698,6 +4701,7 @@
     "paidPpv": "PPV ที่จ่ายแล้ว",
     "images": "รูปภาพ",
     "videos": "วิดีโอ",
+    "music": "ดนตรี",
     "textPosts": "โพสต์ข้อความ",
     "failedToLoad": "โหลดรายการที่บันทึกไว้ไม่สำเร็จ",
     "errorMessage": "เกิดข้อผิดพลาดขณะโหลดรายการที่บันทึกไว้ กรุณาลองใหม่",
@@ -4743,6 +4747,7 @@
     "communityChatMany": "{{name}} + อีก {{others}} คนส่งข้อความใน “{{community}}”",
     "communityChatOne": "{{name}} ส่งข้อความใน “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} เข้าร่วม Riftn ผ่านลิงก์เชิญของคุณ",
       "bountyApplied": "{{name}} ยื่นข้อเสนอให้กับบาวนี่ของคุณ",
       "bountyAppliedNamed": "{{name}} ยื่นข้อเสนอให้กับบาวนี่ของคุณ “{{title}}”",
       "bountyReply": "{{name}} ตอบกลับไปยังบาวนี่ของคุณ",

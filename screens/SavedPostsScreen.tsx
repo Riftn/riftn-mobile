@@ -58,6 +58,9 @@ import {
 } from "../theme/minimal";
 
 import { formatCount } from '../libs/format-count';
+import PlaylistPlayRow from "../components/Profile/PlaylistPlayRow";
+import { loadAllFolderItems } from "../libs/playlistPlay";
+import type { UnifiedFeedItem } from "../services/feed.unified.service";
 
 // One screen for everything you keep: the bar's Bookmarks, the menu and
 // Settings > Saved posts all land here (they used to open two different
@@ -77,18 +80,21 @@ const SWIPE_DISTANCE = 50;
 const SWIPE_RATIO = 1.5;
 
 // Web's bookmark filters (BookmarksPage): search plus Recent / Images /
-// Videos / Text, applied to what has loaded, as web does.
-type SavedKind = "all" | "recent" | "images" | "videos" | "text";
+// Videos / Music / Text, applied to what has loaded, as web does.
+type SavedKind = "all" | "recent" | "images" | "videos" | "music" | "text";
 const SAVED_KINDS: { id: SavedKind; label: string }[] = [
   { id: "all", label: "bookmarks.all" },
   { id: "recent", label: "bookmarks.recent" },
   { id: "images", label: "bookmarks.images" },
   { id: "videos", label: "bookmarks.videos" },
+  { id: "music", label: "bookmarks.music" },
   { id: "text", label: "bookmarks.textPosts" },
 ];
 
-function savedKindOf(item: GetNFTsResult): "images" | "videos" | "text" {
+function savedKindOf(item: GetNFTsResult): "images" | "videos" | "music" | "text" {
   const postType = String(item.postType || "");
+  // Songs and other audio posts were sorted under Videos (Requests 12b1c9e0).
+  if (/audio/.test(postType)) return "music";
   if (postType === "feed-images" || postType === "image") return "images";
   if (postType === "feed-simple" || postType === "text" || postType === "article") return "text";
   if (!postType && !item.videoUrl && !item.imageUrl && !item.thumbnailUrl) return "text";
@@ -177,6 +183,18 @@ const SavedPostsScreen: React.FC = () => {
       fetchFoldersList();
     }
   }, [activeTab, selectedFolder, fetchFoldersList]);
+
+  // The open collection's posts for Play all (music to the corner player,
+  // videos one after another). Its own read: the list below pages by 20.
+  const [folderRows, setFolderRows] = useState<UnifiedFeedItem[]>([]);
+  const selectedFolderId = selectedFolder?._id;
+  useEffect(() => {
+    setFolderRows([]);
+    if (selectedFolderId == null) return;
+    let live = true;
+    loadAllFolderItems(selectedFolderId).then((rows) => { if (live) setFolderRows(rows); }).catch(() => {});
+    return () => { live = false; };
+  }, [selectedFolderId]);
 
   // Android back leaves the open collection first, the same way the header
   // arrow does. Scoped to focus so it never catches back on a post opened from
@@ -428,6 +446,7 @@ const SavedPostsScreen: React.FC = () => {
             </TouchableOpacity>
           }
         />
+        <PlaylistPlayRow items={folderRows} />
         <PostsInfiniteList
           variant="folder"
           folderId={selectedFolder._id}

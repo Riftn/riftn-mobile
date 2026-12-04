@@ -48,6 +48,7 @@ import CompactVideoCard from "../Home/CompactVideoCard";
 import FeedCard from "../Home/FeedCard";
 import GlassIndicator from "../ui/GlassIndicator";
 import RadioStationCard from "./RadioStationCard";
+import { RadioFavoritesRow } from "./RadioFavorites";
 import { FEED_SIDE } from "../Home/feedLayout";
 import StagesChart from "./StagesChart";
 import ChartShelf, { type ChartShelfRow } from "./ChartShelf";
@@ -327,7 +328,12 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
             />
           );
         case "radio":
-          return <RadioChart curated={curatedStations} />;
+          return (
+            <View>
+              <RadioFavoritesRow style={styles.favorites} inset={FEED_SIDE} />
+              <RadioChart curated={curatedStations} />
+            </View>
+          );
         case "audio":
           return (
             <ChartShelf
@@ -498,6 +504,9 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
               />
               </GuardedRow>
             )}
+
+            {/* Hearted stations first; hidden while searching and until the first heart. */}
+            {!isSearchingRadio && <RadioFavoritesRow style={styles.favorites} inset={FEED_SIDE} />}
           </View>
         )}
       </View>
@@ -693,6 +702,10 @@ const styles = StyleSheet.create({
   },
   subTabTextOn: {
     color: "#FFFFFF",
+  },
+  favorites: {
+    paddingTop: 4,
+    paddingBottom: 8,
   },
   radioChrome: {
     paddingBottom: 6,

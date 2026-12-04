@@ -34,11 +34,11 @@ it("uses the active page background in light and dark mode", () => {
   act(() => { tree = create(<RouteLoadingShell />); });
   // Light: the fill the colour pass leaves alone, not a plain white it would turn black.
   expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("hsla(0,0%,100%,1)");
-  expect(tree.root.findAllByType(LinearGradient)).toHaveLength(1);
+  expect(tree.root.findAllByType(LinearGradient)).toHaveLength(0);
 
   mockIsLight = false;
   act(() => tree.update(<RouteLoadingShell />));
   expect(tree.root.findByProps({ testID: "route-loading-shell" }).props.style.backgroundColor).toBe("#09090b");
-  expect(tree.root.findAllByType(LinearGradient)).toHaveLength(1);
+  expect(tree.root.findAllByType(LinearGradient)).toHaveLength(0);
   act(() => tree.unmount());
 });

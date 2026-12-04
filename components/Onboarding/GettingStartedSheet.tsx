@@ -10,11 +10,12 @@
  * the app easy" produces a mood, "was setting a username easy" produces a fix.
  */
 import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useOnboarding } from "../../context/OnboardingChecklistContext";
@@ -65,12 +66,14 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
     if (TAB_DESTINATIONS.has(step.screen)) {
       navigation.navigate(ScreenNames.Root, { screen: step.screen }, { pop: true });
     } else {
-      navigation.navigate(step.screen as never);
+      const open = navigation.navigate as (screen: string, params?: object) => void;
+      if (step.params) open(step.screen, step.params);
+      else open(step.screen);
     }
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="85%">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="85%">
       <View className="px-5 pb-4 pt-2">
         <Text className="text-white text-xl font-bold">
           {complete
@@ -93,7 +96,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
           {t("onboarding.checklist.progress", { done: settled, total })}
         </Text>
 
-        <ScrollView className="mt-4" showsVerticalScrollIndicator={false}>
+        <SheetScrollView className="mt-4" showsVerticalScrollIndicator={false}>
           {ONBOARDING_STEPS.map((step) => {
             const state = steps[step.id] || {};
             const settledStep = !!state.done || !!state.skipped;
@@ -209,7 +212,7 @@ const GettingStartedSheet: React.FC<GettingStartedSheetProps> = ({ visible, onCl
               {t("onboarding.checklist.dismiss")}
             </Text>
           </TouchableOpacity>
-        </ScrollView>
+        </SheetScrollView>
       </View>
     </GlassModal>
   );

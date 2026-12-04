@@ -5,11 +5,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ScrollView,
   ActivityIndicator,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import {
   createPlan,
@@ -293,7 +293,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
     <GlassModal
       visible={visible}
       onClose={onClose}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       maxHeight="90%"
       panelHeight="90%"
       blurIntensity={30}
@@ -319,7 +319,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
           </View>
         </View>
 
-        <ScrollView
+        <SheetScrollView
           contentContainerStyle={{ padding: 20, gap: 16 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -438,7 +438,7 @@ const PlanFormSheet: React.FC<PlanFormSheetProps> = ({
               </View>
             ))}
           </View>
-        </ScrollView>
+        </SheetScrollView>
 
         <View className="px-5 pb-6 pt-2 border-t border-white/10">
           <TouchableOpacity

@@ -3007,7 +3007,8 @@
   },
   "nav": {
     "earnings": "कमाई",
-    "playcoins": "PlayCoins",
+    "activity": "سرگرمی",
+    "playcoins": "खेल के सिक्के",
     "launchpad": "لانچ پیڈ",
     "nfts": "NFT",
     "fractions": "فریکشنز",
@@ -3409,6 +3410,7 @@
     "dark": "اندھیرا",
     "system": "سسٹم",
     "systemLight": "سسٹم ہلکا",
+    "colourful": "Colourful",
     "immersive": "ایمرسیو",
     "minimal": "منیمل",
     "cosmic": "کاسمک پکسلز",
@@ -3930,7 +3932,8 @@
     "messagesShowCount": "Messages پر نمبر دکھاؤ",
     "messagesShowCountDesc": "صرف چمک کی جگہ دیکھو کتنے میسجز بغیر پڑھے ہیں",
     "pushNotRegisteredDescIos": "ایپ بند ہونے پر نوٹیفکیشنز آپ تک نئیں پہنچ سکتے: اس iPhone نے کبھی پُش کے لیے رجسٹر نئیں کیا۔ Settings میں دیکھو کہ Riftn کے لیے نوٹیفکیشنز کی اجازت ہے، پھر ایپ دوبارہ کھولو۔",
-    "tipsOffNote": "یہ چالو رہتے تک آپ کو ٹپ اور بھیجنا بند ہے۔ پھر سے ٹپ پانے کو اس کو بند کرو۔"
+    "tipsOffNote": "یہ چالو رہتے تک آپ کو ٹپ اور بھیجنا بند ہے۔ پھر سے ٹپ پانے کو اس کو بند کرو۔",
+    "themeBuilding": "جلدی آرا"
   },
   "common": {
     "refresh": "ریفریش",
@@ -4627,6 +4630,7 @@
     "paidPpv": "ادا شدہ PPV",
     "images": "تصویر",
     "videos": "ویڈیو",
+    "music": "گانا",
     "textPosts": "ٹیکسٹ پوسٹ",
     "failedToLoad": "بُک مارک لوڈ نئیں ہوئے",
     "errorMessage": "تمہارے بُک مارک لوڈ کرنے میں خرابی۔ دوبارہ کوشش کرو۔",
@@ -4684,6 +4688,7 @@
       "storeOrderNamed": "{{name}} نے آپ کی لائسٹنگ \"{{title}}\" خریدی",
       "featureReply": "{{name}} نے تمہارے تبصرے پہ ریپلائی کیا",
       "storeOrder": "{{name}} نے آپ کا لیسٹ خریدا",
+      "affiliateJoined": "{{name}} آپ کے دعوتی لنک سے Riftn میں شامل ہوئے",
       "bountyApplied": "{{name}} نے آپ کی بونٹی پر درخواست دی",
       "bountyAppliedNamed": "{{name}} نے آپ کی بونٹی “{{title}}” پر درخواست دی",
       "bountyReply": "{{name}} نے آپ کی بونٹی پر جواب دیا",

@@ -420,9 +420,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     useCallback(() => {
       if (!currentConvId) return;
       const id = String(currentConvId);
-      setOpenConversation(id);
-      return () => clearOpenConversation(id);
-    }, [currentConvId]),
+      setOpenConversation(id, address);
+      return () => clearOpenConversation(id, address);
+    }, [currentConvId, address]),
   );
 
   const currentConversation = useMemo(
@@ -715,21 +715,42 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // Where the list sits and how tall it is, for a smooth trip to the bottom.
   const scrollYRef = useRef(0);
   const viewportHRef = useRef(0);
+  const unreadPlacedRef = useRef(false);
+  const scrollEpoch = useRef(0);
+  const takeScrollControl = useCallback(() => {
+    scrollEpoch.current++;
+    unreadPlacedRef.current = true;
+    readTrackingRef.current = true;
+  }, []);
+  useFocusEffect(useCallback(() => {
+    // Invalidate scheduled jumps as soon as the route loses focus, including
+    // when it stays mounted behind another screen.
+    return () => { scrollEpoch.current++; };
+  }, []));
   const scrollToBottom = useCallback(() => {
+    if (!navigation.isFocused()) return;
+    takeScrollControl();
+    // Offset zero follows new rows natively. Starting a second animation
+    // here interrupts the keyboard and interactive back gestures on iOS.
+    if (scrollYRef.current === 0 && isAtBottomRef.current) return;
+    const epoch = scrollEpoch.current;
     requestAnimationFrame(() => {
+      if (epoch !== scrollEpoch.current) return;
       try {
         // From far up an animated scroll crawls through unmeasured rows and
         // stutters: hop to just over a screen above the end, then glide.
         const lead = Math.round((viewportHRef.current || 700) * 1.25);
         if (scrollYRef.current > lead) {
           listRef.current?.scrollToOffset({ offset: lead, animated: false });
-          requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: 0, animated: true }));
+          requestAnimationFrame(() => {
+            if (epoch === scrollEpoch.current) listRef.current?.scrollToOffset({ offset: 0, animated: true });
+          });
         } else {
           listRef.current?.scrollToOffset({ offset: 0, animated: true });
         }
       } catch {}
     });
-  }, []);
+  }, [navigation, takeScrollControl]);
 
   const onScroll = useCallback((e: any) => {
     const { contentOffset, layoutMeasurement } = e.nativeEvent || {};
@@ -746,6 +767,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     (messageId: string) => {
       const idx = messageList.findIndex((m) => m._id === messageId);
       if (idx < 0) return;
+      takeScrollControl();
       setHighlightedId(null);
       scrollRetryRef.current = 0;
       scrollViewPositionRef.current = 0.3;
@@ -759,7 +781,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         setTimeout(() => setHighlightedId(null), 4000);
       }, 300);
     },
-    [messageList],
+    [messageList, takeScrollControl],
   );
 
   // The target of a pinned banner or quoted reply can sit far beyond the
@@ -768,17 +790,22 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // event handler. Jump near the estimated offset, then retry once measured.
   const onScrollToIndexFailed = useCallback(
     (info: { index: number; averageItemLength: number }) => {
+      const epoch = scrollEpoch.current;
+      const target = unreadStateRef.current.list[info.index]?._id;
+      if (!target || scrollRetryRef.current >= 3) return;
       listRef.current?.scrollToOffset({
         offset: info.averageItemLength * info.index,
         animated: false,
       });
-      if (scrollRetryRef.current >= 3) return;
       scrollRetryRef.current += 1;
       setTimeout(() => {
+        if (epoch !== scrollEpoch.current) return;
+        const index = unreadStateRef.current.list.findIndex(m => m._id === target);
+        if (index < 0) return;
         try {
-          listRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: scrollViewPositionRef.current });
+          listRef.current?.scrollToIndex({ index, animated: scrollViewPositionRef.current !== 0.98, viewPosition: scrollViewPositionRef.current });
         } catch {}
-      }, 250);
+      }, 80);
     },
     [],
   );
@@ -787,59 +814,44 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // is still above it. Driven by which rows are on screen (list is inverted:
   // index 0 is the newest line at the bottom).
   const [unreadBelow, setUnreadBelow] = useState(0);
-  // Lines from other people that landed below the screen after you last sat
-  // at the bottom: with the unread ones above, the number on the scroll-down
-  // button. Lines you already read never count, however far up you scroll.
-  const [newBelow, setNewBelow] = useState(0);
-  const seenUpToRef = useRef(openedAtRef.current);
-  // Once you've been at the newest line, the lines that were unread when you
-  // opened the chat have been read: scrolling back up never counts them again.
-  const reachedBottomRef = useRef(false);
-  const isMineRef = useRef(isMine);
-  isMineRef.current = isMine;
-  const refreshNewBelow = useCallback(() => {
-    const list = unreadStateRef.current.list;
-    const range = visibleRangeRef.current;
-    if (!range) return;
-    const at = (m: any) => new Date(m?.createdAt || 0).getTime() || 0;
-    if (range.min === 0 && list[0]) {
-      seenUpToRef.current = Math.max(seenUpToRef.current, at(list[0]));
-      // Not the first paint at the bottom before the chat jumps to its marker.
-      if (readTrackingRef.current || !unreadStateRef.current.anchor) reachedBottomRef.current = true;
-    }
-    let n = 0;
-    for (let i = 0; i < range.min && i < list.length; i++) {
-      const m = list[i];
-      if (!m || isMineRef.current(m) || String(m._id).startsWith("temp")) continue;
-      if (at(m) > seenUpToRef.current) n++;
-    }
-    setNewBelow(n);
-  }, []);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   const visibleRangeRef = useRef<{ min: number; max: number } | null>(null);
-  const unreadStateRef = useRef({ anchor: unreadAnchor, list: messageList });
-  unreadStateRef.current = { anchor: unreadAnchor, list: messageList };
+  // Build once per list update. Scrolling only needs two array lookups.
+  const unreadState = useMemo(() => {
+    const openingIds = new Set(unreadAnchor?.ids);
+    const counts = [0];
+    const indices = new Map<string, number>();
+    let anchorIndex = -1;
+    messageList.forEach((message, index) => {
+      indices.set(message._id, index);
+      if (message._id === unreadAnchor?.id) anchorIndex = index;
+      const incoming = !isMine(message) && !String(message._id).startsWith("temp") &&
+        new Date(message.createdAt || 0).getTime() > openedAtRef.current;
+      counts.push(counts[index] + Number(openingIds.has(message._id) || incoming));
+    });
+    return { anchor: unreadAnchor, list: messageList, counts, anchorIndex, indices };
+  }, [messageList, unreadAnchor, isMine]);
+  const unreadStateRef = useRef(unreadState);
+  unreadStateRef.current = unreadState;
+  const readThroughId = useRef<string | null>(null);
   const refreshUnreadJump = useCallback(() => {
-    const { anchor, list } = unreadStateRef.current;
     const range = visibleRangeRef.current;
-    if (!anchor || !range) {
-      setUnreadBelow(0);
-      setUnreadMarkerAbove(false);
-      return;
+    if (!range) return;
+    const { list, counts, anchorIndex, indices } = unreadStateRef.current;
+    const first = Math.min(range.min, list.length);
+    const boundary = indices.get(readThroughId.current ?? "") ?? list.length;
+    if (readTrackingRef.current && first < boundary && list[first]) {
+      readThroughId.current = list[first]._id;
     }
-    let below = 0;
-    for (const id of anchor.ids) {
-      const i = list.findIndex((m) => m._id === id);
-      if (i >= 0 && i < range.min) below++;
-    }
-    setUnreadBelow(below);
-    const anchorIndex = list.findIndex((m) => m._id === anchor.id);
+    setUnreadBelow(counts[Math.min(first, boundary)] ?? 0);
     setUnreadMarkerAbove(anchorIndex > range.max);
-    if (anchorIndex >= range.min && anchorIndex <= range.max) setUnreadMarkerSeen(true);
+    if (anchorIndex >= first && anchorIndex <= range.max) setUnreadMarkerSeen(true);
   }, []);
-  useEffect(() => { refreshUnreadJump(); }, [unreadAnchor, refreshUnreadJump]);
-  useEffect(() => { refreshNewBelow(); }, [messageList, refreshNewBelow]);
+  useEffect(() => {
+    if (isAtBottomRef.current) setUnreadBelow(0);
+    else refreshUnreadJump();
+  }, [unreadState, refreshUnreadJump]);
   /** Saves the newest line on screen (lowest index on the inverted list) as where you left off. */
   const reportReadSpotRef = useRef(() => {});
   reportReadSpotRef.current = () => {
@@ -858,7 +870,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     visibleRangeRef.current = idx.length ? { min: Math.min(...idx), max: Math.max(...idx) } : null;
     // Inverted list: index 0 is the newest line, so everything under the
     // lowest visible index is below the screen.
-    refreshNewBelow();
     refreshUnreadJump();
     reportReadSpotRef.current();
   }).current;
@@ -869,6 +880,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     if (!anchor) return;
     const index = unreadStateRef.current.list.findIndex((m) => m._id === anchor.id);
     if (index < 0) return;
+    scrollEpoch.current++;
     scrollRetryRef.current = 0;
     // viewPosition 1 on an inverted list puts the row (marker on top of it)
     // at the top of the screen; few enough unread to fit and it clamps to
@@ -882,19 +894,22 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   }, []);
 
   // Open on the marker once the thread has loaded.
-  const unreadPlacedRef = useRef(false);
   useEffect(() => {
     if (unreadPlacedRef.current || !unreadAnchor || initialLoading) return;
-    // Placed inside the timer: a head refresh starting in between cancels it
-    // and the effect runs again once the fresh page is in.
-    const timer = setTimeout(() => {
+    const frame = requestAnimationFrame(() => {
+      if (unreadPlacedRef.current) return;
       unreadPlacedRef.current = true;
       scrollToUnreadMarker(false);
-      // Let the jump settle before the rows on screen count as read.
-      setTimeout(() => { readTrackingRef.current = true; reportReadSpotRef.current(); }, 600);
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [unreadAnchor, initialLoading, scrollToUnreadMarker]);
+      const epoch = scrollEpoch.current;
+      setTimeout(() => {
+        if (epoch !== scrollEpoch.current) return;
+        readTrackingRef.current = true;
+        refreshUnreadJump();
+        reportReadSpotRef.current();
+      }, 350);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [unreadAnchor, initialLoading, scrollToUnreadMarker, refreshUnreadJump]);
 
   // Depends on highlightAndScroll — must be declared after it
   const scrollToPinnedMessage = useCallback(() => {
@@ -947,25 +962,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linkKey]);
-
-  const onContentSizeChange = useCallback(() => {
-    if (isAtBottomRef.current) scrollToBottom();
-  }, [scrollToBottom]);
-
-
-  useEffect(() => {
-    const show = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hide = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-    const onKb = () => {
-      if (isAtBottomRef.current) scrollToBottom();
-    };
-    const s1 = Keyboard.addListener(show as any, onKb);
-    const s2 = Keyboard.addListener(hide as any, onKb);
-    return () => {
-      s1.remove();
-      s2.remove();
-    };
-  }, [scrollToBottom]);
 
   // Encryption identity: opening a chat only loads a key already in the
   // keychain. Making one takes a signature (the unlock sheet on a locked
@@ -1073,10 +1069,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   useEffect(() => onIdentityChange(() => setIdentityTick((t) => t + 1)), []);
 
 
-  useEffect(() => {
-    const t = setTimeout(scrollToBottom, 150);
-    return () => clearTimeout(t);
-  }, [currentConvId, scrollToBottom]);
 
 
   const computeBlockDmState = useCallback(
@@ -2763,8 +2755,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               }}
               keyboardShouldPersistTaps="handled"
               onScroll={onScroll}
+              onScrollBeginDrag={takeScrollControl}
               scrollEventThrottle={16}
-              onContentSizeChange={onContentSizeChange}
               onEndReached={loadMore}
               onEndReachedThreshold={0.3}
               // Fewer offscreen screens and smaller batches: the JS thread
@@ -2797,7 +2789,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                   <UnreadJumpButton
                     show={showJumpBtn || up}
                     up={up}
-                    count={showJumpBtn || up ? (reachedBottomRef.current ? 0 : unreadBelow) + newBelow : 0}
+                  count={showJumpBtn ? unreadBelow : 0}
                     onPress={up ? () => scrollToUnreadMarker(true) : scrollToBottom}
                   />
                 );

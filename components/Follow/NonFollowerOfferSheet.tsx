@@ -57,7 +57,7 @@ export function NonFollowerOfferSheet({ visible, onClose, stage, count, done = 0
   );
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       <View style={s.body} testID={`non-follower-offer-${stage}`}>
         <Text style={s.title}>{title}</Text>
         <View style={s.tile}>

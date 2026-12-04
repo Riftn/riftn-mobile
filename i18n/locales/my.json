@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "ဝင်ငွေ",
-    "playcoins": "PlayCoins",
+    "activity": "လှုပ်ရှားမှု",
+    "playcoins": "ကစားဒင်္ဂါးများ",
     "launchpad": "လွှင့်တင်ရာနေရာ",
     "nfts": "NFT",
     "fractions": "အစုရှယ်ယာများ",
@@ -3415,6 +3416,7 @@
     "dark": "အမှောင်",
     "system": "စနစ်",
     "systemLight": "စနစ် အလင်း",
+    "colourful": "Colourful",
     "immersive": "နှစ်မြှုပ်ခြင်း",
     "minimal": "ရိုးရှင်း",
     "cosmic": "ဂြိုဟ်တု ပစ်ဆယ်များ",
@@ -4642,6 +4644,7 @@
     "paidPpv": "ပေးချေထားသော PPV",
     "images": "ရုပ်ပုံများ",
     "videos": "ဗီဒီယိုများ",
+    "music": "ဂီတ",
     "textPosts": "စာသားပို့စ်များ",
     "failedToLoad": "စာမှတ်များတင်၍မရပါ",
     "errorMessage": "စာမှတ်များတင်ရာတွင် အမှားရှိပါသည်။ ထပ်မံကြိုးစားပါ။",
@@ -4687,6 +4690,7 @@
     "communityChatMany": "{{name}} + အခြား {{others}} ဦး “{{community}}” တွင် မက်ဆေ့ချ်များ ပို့ခဲ့သည်",
     "communityChatOne": "{{name}} က “{{community}}” တွင် မက်ဆေ့ချ် ပို့ခဲ့သည်",
     "custom": {
+      "affiliateJoined": "{{name}} သည် သင်၏ ဖိတ်ကြားလင့်ခ်ဖြင့် Riftn သို့ ဝင်ရောက်ခဲ့သည်",
       "bountyApplied": "{{name}} သည် သင်၏ဆုကြေးအတွက် လျှောက်ထားခဲ့သည်",
       "bountyAppliedNamed": "{{name}} သည် သင်၏ဆုကြေး “{{title}}” အတွက် လျှောက်ထားခဲ့သည်",
       "bountyReply": "{{name}} သည် သင်၏ဆုကြေးကို ပြန်လည်ဖြေကြားခဲ့သည်",

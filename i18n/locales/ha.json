@@ -3005,7 +3005,8 @@
   },
   "nav": {
     "earnings": "Kuɗin shiga",
-    "playcoins": "PlayCoins",
+    "activity": "Ayyuka",
+    "playcoins": "Kuɗin wasa",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Rabe-rabe",
@@ -3420,6 +3421,7 @@
     "dark": "Duhu",
     "system": "Na'ura",
     "systemLight": "Na'ura Haske",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Mai sauƙi",
     "cosmic": "Cosmic Pixels",
@@ -3928,7 +3930,8 @@
     "messagesShowCount": "Nuna adadin a kan Saƙonni",
     "messagesShowCountDesc": "Duba adadin saƙonnin da ba a karanta ba maimakon haske kawai",
     "pushNotRegisteredDescIos": "Sanarwa ba za ta iya kai maka ba yayin da manhajar ke rufe: wannan iPhone bai taɓa yin rajista don push ba. Duba cewa an bada izinin sanarwa don Riftn a Saituna, sannan sake buɗe manhajar.",
-    "tipsOffNote": "Tip da aika maka a kashe suke yayin da wannan ke kunne. Kashe shi don a sake ba ka tip."
+    "tipsOffNote": "Tip da aika maka a kashe suke yayin da wannan ke kunne. Kashe shi don a sake ba ka tip.",
+    "themeBuilding": "Yana zuwa nan ba da jimawa ba."
   },
   "common": {
     "refresh": "Sake sabuntawa",
@@ -4625,6 +4628,7 @@
     "paidPpv": "PPV da aka biya",
     "images": "Hotuna",
     "videos": "Bidiyo",
+    "music": "Kiɗa",
     "textPosts": "Rubutu na rubutu",
     "failedToLoad": "Ba a iya ɗora alamomin shafi ba",
     "errorMessage": "An sami kuskure wajen ɗora alamomin shafinka. Da fatan za a sake gwadawa.",
@@ -4673,6 +4677,7 @@
       "bountyAppliedNamed": "{{name}} ya nemi aikin ladanka “{{title}}”",
       "featureLikeNamed": "{{name}} ya so buƙatar fasalinka “{{title}}”",
       "governanceReplyNamed": "{{name}} ya ba ka amsa a kan shawarar “{{title}}”",
+      "affiliateJoined": "{{name}} ya shiga Riftn ta hanyar link ɗin gayyatar ku",
       "bountyApplied": "{{name}} da aka yi amfani da shi zuwa ga falalar ku",
       "bountyReply": "{{name}} ya amsawa ga falalar ku",
       "bountyReplyNamed": "{{name}} ya amsa wa falalar ka \"{{title}}\"",

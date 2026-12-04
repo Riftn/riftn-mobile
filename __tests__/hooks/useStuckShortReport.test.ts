@@ -33,14 +33,44 @@ describe('useStuckShortReport', () => {
 
   it('says nothing for a Short that starts, or one the viewer paused', () => {
     const moving = fakePlayer();
-    renderHook(() => useStuckShortReport(moving, true, { source: 'a.mp4', wanted: () => true, firstFrame: () => true }));
+    const first = renderHook(() => useStuckShortReport(moving, true, { source: 'a.mp4', wanted: () => true, firstFrame: () => true }));
     jest.advanceTimersByTime(500);
-    moving.currentTime = 0.4;
-    jest.advanceTimersByTime(5000);
+    for (let i = 1; i <= 10; i++) { moving.currentTime = i * 0.5; jest.advanceTimersByTime(500); }
+    first.unmount();
     const paused = fakePlayer();
     renderHook(() => useStuckShortReport(paused, true, { source: 'b.mp4', wanted: () => false, firstFrame: () => true }));
     jest.advanceTimersByTime(16000);
     expect(mockReportError).not.toHaveBeenCalled();
+  });
+
+  it('reports a Short that starts and then freezes, and when it moves again', () => {
+    const player = fakePlayer();
+    renderHook(() => useStuckShortReport(player, true, { source: 'd.mp4', wanted: () => true, firstFrame: () => true }));
+    for (let i = 1; i <= 4; i++) { player.currentTime = i * 0.5; jest.advanceTimersByTime(500); }
+    jest.advanceTimersByTime(3000);
+    player.currentTime = 2.5;
+    jest.advanceTimersByTime(500);
+    expect(mockReportError.mock.calls.map((call) => call[1][0])).toEqual(['short froze mid-play', 'short froze mid-play then resumed']);
+  });
+
+  it('escalates once per uninterrupted freeze and cancels escalation on movement or pause', () => {
+    const player = fakePlayer();
+    const onFreeze = jest.fn();
+    let wanted = true;
+    renderHook(() => useStuckShortReport(player, true, {
+      source: 'short.mp4', wanted: () => wanted, firstFrame: () => true, onFreeze,
+    }));
+    player.currentTime = 1;
+    jest.advanceTimersByTime(2500);
+    expect(onFreeze.mock.calls).toEqual([[false]]);
+    player.currentTime = 2;
+    jest.advanceTimersByTime(1500);
+    wanted = false;
+    jest.advanceTimersByTime(8000);
+    expect(onFreeze).toHaveBeenCalledTimes(1);
+    wanted = true;
+    jest.advanceTimersByTime(8500);
+    expect(onFreeze.mock.calls).toEqual([[false], [false], [true]]);
   });
 
   it('reports one that never starts', () => {

@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "कमाई",
-    "playcoins": "PlayCoins",
+    "activity": "गतिविधि",
+    "playcoins": "खेल के सिक्के",
     "launchpad": "लॉन्चपैड",
     "findWords": {
       "home": "होम, फ़ीड, ताज़ा पोस्ट, आपके लिए, फ़ॉलो किए गए, मुख्य पेज",
@@ -3475,6 +3476,7 @@
     "dark": "डार्क",
     "system": "सिस्टम",
     "systemLight": "सिस्टम लाइट",
+    "colourful": "रंगीन",
     "immersive": "इमर्सिव",
     "minimal": "मिनिमल",
     "cosmic": "कॉस्मिक पिक्सल",
@@ -3978,7 +3980,8 @@
     "chatDeleteMe": "मेरे लिए डिलीट करें",
     "chatDeleteMeDesc": "आपकी चैट से हट जाएगा, बाकी लोग अब भी देख सकेंगे",
     "chatDeleteEveryone": "सभी के लिए डिलीट करें",
-    "chatDeleteEveryoneDesc": "जब संभव हो। ग्रुप में किसी और का मैसेज फिर भी सिर्फ़ आपके लिए हटेगा"
+    "chatDeleteEveryoneDesc": "जब संभव हो। ग्रुप में किसी और का मैसेज फिर भी सिर्फ़ आपके लिए हटेगा",
+    "themeBuilding": "जल्द आ रहा है"
   },
   "common": {
     "refresh": "रिफ्रेश करें",
@@ -4681,6 +4684,7 @@
     "paidPpv": "भुगतान किया PPV",
     "images": "छवियाँ",
     "videos": "वीडियो",
+    "music": "संगीत",
     "textPosts": "टेक्स्ट पोस्ट",
     "failedToLoad": "बुकमार्क लोड करने में विफल",
     "errorMessage": "आपके बुकमार्क लोड करने में त्रुटि हुई। कृपया पुनः प्रयास करें।",
@@ -4723,6 +4727,7 @@
   },
   "notifications": {
     "custom": {
+      "affiliateJoined": "{{name}} आपके इनवाइट लिंक से Riftn में शामिल हुए",
       "bountyApplied": "{{name}} ने आपके बाउंटी पर आवेदन किया",
       "bountyAppliedNamed": "{{name}} ने आपके बाउंटी \" {{title}}\" पर आवेदन किया",
       "bountyReply": "{{name}} ने आपके बाउंटी पर प्रतिक्रिया दी",

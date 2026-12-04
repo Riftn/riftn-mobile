@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Zárobky",
-    "playcoins": "PlayCoins",
+    "activity": "Aktivita",
+    "playcoins": "Herné mince",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Podiely",
@@ -3430,6 +3431,7 @@
     "dark": "Tmavá",
     "system": "Systém",
     "systemLight": "Systém Svetlá",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistický",
     "cosmic": "Vesmírne pixely",
@@ -3936,7 +3938,8 @@
     "messagesShowCount": "Zobraziť počet pri Správach",
     "messagesShowCountDesc": "Zobrazí počet neprečítaných správ namiesto iba svietenia",
     "pushNotRegisteredDescIos": "Upozornenia sa k vám nedostanú, kým je aplikácia zatvorená: tento iPhone sa nikdy nezaregistroval na push. V Nastaveniach skontrolujte, či sú upozornenia pre Riftn povolené, a potom aplikáciu znova otvorte.",
-    "tipsOffNote": "Kým je toto zapnuté, prepitné a platby pre vás sú vypnuté. Vypnite to, ak chcete znova dostávať prepitné."
+    "tipsOffNote": "Kým je toto zapnuté, prepitné a platby pre vás sú vypnuté. Vypnite to, ak chcete znova dostávať prepitné.",
+    "themeBuilding": "Už čoskoro"
   },
   "common": {
     "refresh": "Obnoviť",
@@ -4666,6 +4669,7 @@
     "paidPpv": "Platené PPV",
     "images": "Obrázky",
     "videos": "Videá",
+    "music": "Hudba",
     "textPosts": "Textové príspevky",
     "failedToLoad": "Nepodarilo sa načítať záložky",
     "errorMessage": "Pri načítaní vašich záložiek nastala chyba. Skúste to znova.",
@@ -4714,6 +4718,7 @@
     "communityChatMany": "{{name}} + {{others}} ďalších poslali správy v „{{community}}“",
     "communityChatOne": "{{name}} poslal(a) správu v „{{community}}“",
     "custom": {
+      "affiliateJoined": "{{name}} sa pripojil k Riftn cez váš pozývací odkaz",
       "bountyApplied": "{{name}} aplikoval na vašu",
       "bountyAppliedNamed": "{{name}} aplikoval na vašu „{{title}}“",
       "bountyReply": "{{name}} odpovedal na vašu ponuku",

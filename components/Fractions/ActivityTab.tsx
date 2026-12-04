@@ -18,6 +18,7 @@ import type { NftTarget } from "../../services/nft-market.service";
 import { formatCount } from '../../libs/format-count';
 
 interface Props {
+  includePayments: boolean;
   onOpenPost: (tokenId: string) => void;
   onOpenNft?: (n: NftTarget) => void;
 }
@@ -31,11 +32,11 @@ function Separator() {
   return <View style={{ height: StyleSheet.hairlineWidth, marginLeft: 68, marginRight: 16, backgroundColor: c.hairline }} />;
 }
 
-const ActivityTab: React.FC<Props> = ({ onOpenPost, onOpenNft }) => {
+const ActivityTab: React.FC<Props> = ({ includePayments, onOpenPost, onOpenNft }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { data: trades = [], refetch: refetchTrades } = useRecentTrades(40);
-  const feed = useMarketActivity();
+  const feed = useMarketActivity(includePayments);
   const events = useMemo(() => feed.data?.pages.flatMap((p) => p.items) ?? NO_EVENTS, [feed.data]);
   const [pulling, setPulling] = useState(false);
   const onRefresh = async () => {

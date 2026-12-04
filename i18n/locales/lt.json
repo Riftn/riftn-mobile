@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "Uždarbis",
-    "playcoins": "PlayCoins",
+    "activity": "Veikla",
+    "playcoins": "Žaidimo monetos",
     "launchpad": "Paleisties skydelis",
     "nfts": "NFT",
     "fractions": "Dalys",
@@ -3450,6 +3451,7 @@
     "dark": "Tamsi",
     "system": "Sistema",
     "systemLight": "Sistema Šviesi",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistinė",
     "cosmic": "Cosmic Pixels",
@@ -3958,7 +3960,8 @@
     "messagesShowCount": "Rodyti skaičių ant Žinučių",
     "messagesShowCountDesc": "Matykite, kiek žinučių neperskaityta, o ne tik švytėjimą",
     "pushNotRegisteredDescIos": "Pranešimai negali jūsų pasiekti, kai programėlė uždaryta: šis iPhone niekada neužsiregistravo tiesioginiams pranešimams. Patikrinkite, ar nustatymuose „Riftn“ leidžiami pranešimai, tada vėl atidarykite programėlę.",
-    "tipsOffNote": "Kol tai įjungta, arbatpinigiai ir pervedimai jums išjungti. Išjunkite, kad vėl gautumėte arbatpinigių."
+    "tipsOffNote": "Kol tai įjungta, arbatpinigiai ir pervedimai jums išjungti. Išjunkite, kad vėl gautumėte arbatpinigių.",
+    "themeBuilding": "Jau netrukus"
   },
   "common": {
     "refresh": "Atnaujinti",
@@ -4655,6 +4658,7 @@
     "paidPpv": "Apmokėtas PPV",
     "images": "Nuotraukos",
     "videos": "Vaizdo įrašai",
+    "music": "Muzika",
     "textPosts": "Teksto įrašai",
     "failedToLoad": "Nepavyko įkelti žymių",
     "errorMessage": "Įkeliant žymes įvyko klaida. Bandykite dar kartą.",
@@ -4700,6 +4704,7 @@
     "communityChatMany": "{{name}} + dar {{others}} išsiuntė žinučių bendruomenėje „{{community}}“",
     "communityChatOne": "{{name}} išsiuntė žinutę bendruomenėje „{{community}}“",
     "custom": {
+      "affiliateJoined": "{{name}} prisijungė prie Riftn per jūsų kvietimo nuorodą",
       "bountyApplied": "{{name}} pritaikė prašymą jūsų premijai",
       "bountyAppliedNamed": "{{name}} pritaikė prašymą jūsų premijai „{{title}}”",
       "bountyReply": "{{name}} atsakė jūsų premijai",

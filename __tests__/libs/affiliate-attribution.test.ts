@@ -74,6 +74,14 @@ describe('Play install referrer', () => {
     expect(supabase.rpc).toHaveBeenCalledWith('attribute_affiliate_referral', { p_code: 'INVITER', p_sub_id: 'promo' });
   });
 
+  it('retries the Play referrer after a failed first-touch write', async () => {
+    (Application.getInstallReferrerAsync as jest.Mock).mockResolvedValue('ref=INVITER');
+    (AsyncStorage.setItem as jest.Mock).mockRejectedValueOnce(new Error('storage unavailable'));
+    await expect(captureInstallReferrer()).rejects.toThrow('storage unavailable');
+    await captureInstallReferrer();
+    expect(JSON.parse(stored.get('dehub-affiliate-first-touch')!)).toMatchObject({ code: 'INVITER' });
+  });
+
   it('ignores organic installs', async () => {
     (Application.getInstallReferrerAsync as jest.Mock).mockResolvedValue('utm_source=google-play&utm_medium=organic');
     await captureInstallReferrer();

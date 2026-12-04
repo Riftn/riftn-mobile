@@ -1,5 +1,21 @@
 {
-  "dmVideo": {"text": "Texto", "textPlaceholder": "Escreve aqui", "split": "Dividir", "pieceDelete": "Apagar", "pieceRestore": "Repor", "splitReset": "Juntar tudo", "splitHint": "Divide na linha amarela e toca numa parte para a apagar", "textBox": "Fundo", "textRemove": "Remover texto", "textClean": "Simples", "textBold": "Negrito", "textSerif": "Serif", "textMono": "Mono", "textSize": "Tamanho do texto", "textHint": "Adiciona palavras que ficam no vídeo todo. Arrasta para mover, belisca para o tamanho.", "textAdd": "Adicionar texto", 
+  "dmVideo": {
+    "text": "Texto",
+    "textPlaceholder": "Escreve aqui",
+    "split": "Dividir",
+    "pieceDelete": "Apagar",
+    "pieceRestore": "Repor",
+    "splitReset": "Juntar tudo",
+    "splitHint": "Divide na linha amarela e toca numa parte para a apagar",
+    "textBox": "Fundo",
+    "textRemove": "Remover texto",
+    "textClean": "Simples",
+    "textBold": "Negrito",
+    "textSerif": "Serif",
+    "textMono": "Mono",
+    "textSize": "Tamanho do texto",
+    "textHint": "Adiciona palavras que ficam no vídeo todo. Arrasta para mover, belisca para o tamanho.",
+    "textAdd": "Adicionar texto",
     "cover": "Capa",
     "trim": "Cortar",
     "mirror": "Espelhar",
@@ -2907,7 +2923,8 @@
   },
   "nav": {
     "earnings": "Ganhos",
-    "playcoins": "PlayCoins",
+    "activity": "Atividade",
+    "playcoins": "Moedas de jogo",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "início, feed, publicações recentes, para você, seguindo, página inicial",
@@ -3347,6 +3364,7 @@
     "dark": "Escuro",
     "system": "Sistema",
     "systemLight": "Sistema Claro",
+    "colourful": "Colorido",
     "immersive": "Immersive",
     "minimal": "Minimalista",
     "cosmic": "Cosmic Pixels",
@@ -3850,7 +3868,8 @@
     "chatDeleteMe": "Apagar para mim",
     "chatDeleteMeDesc": "Some do seu chat, os outros ainda veem",
     "chatDeleteEveryone": "Apagar para todos",
-    "chatDeleteEveryoneDesc": "Quando possível. A mensagem de outra pessoa em um grupo é apagada só para você"
+    "chatDeleteEveryoneDesc": "Quando possível. A mensagem de outra pessoa em um grupo é apagada só para você",
+    "themeBuilding": "Chegando em breve"
   },
   "common": {
     "refresh": "Atualizar",
@@ -4553,6 +4572,7 @@
     "paidPpv": "PPV pagos",
     "images": "Imagens",
     "videos": "Vídeos",
+    "music": "Música",
     "textPosts": "Posts de texto",
     "failedToLoad": "Falha ao carregar favoritos",
     "errorMessage": "Erro ao carregar seus favoritos. Tente novamente.",
@@ -4720,6 +4740,7 @@
       "bountyReplyNamed": "{{name}} respondeu ao seu bounty “{{title}}”",
       "bountyReply": "{{name}} respondeu ao seu bounty",
       "bountyAppliedNamed": "{{name}} se candidatou ao seu bounty “{{title}}”",
+      "affiliateJoined": "{{name}} entrou no Riftn com seu link de convite",
       "bountyApplied": "{{name}} se candidatou ao seu bounty",
       "bountySubmittedNamed": "{{name}} submeteu trabalho no seu bounty “{{title}}”",
       "bountySubmitted": "{{name}} submeteu trabalho no seu bounty",

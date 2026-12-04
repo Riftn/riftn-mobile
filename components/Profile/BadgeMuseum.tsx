@@ -12,8 +12,8 @@
  * profile shows nothing museum-related to anyone, the owner included
  * (`customs.badgeMuseumVisibility`, enforced by the server).
  *
- * - `BadgeMuseumPanel` sits under the follower counts: the three rarest
- *   earned medals on a small podium, and "See all".
+ * - `BadgeMuseumPanel` sits under the follower counts: up to four rarest
+ *   earned medals in a strip, and "See all".
  * - `BadgeMuseumSheet` is the museum: the podium, then every other badge as a
  *   medal; locked ones are outlines with a progress ring.
  *
@@ -32,6 +32,10 @@ import Icon, { type IconName } from "../ui/Icon";
 import { useAppTheme, useThemeRootStyle } from "../../context/ThemeContext";
 import { earnedByRarity, useMilestones, type Milestone } from "../../hooks/useMilestones";
 import { formatCount } from "../../libs/format-count";
+import { useMyFanBadge } from "../../hooks/useFanBadge";
+import { fanCountryName, isFanBadge, type FanBadge } from "../../libs/fanBadge";
+import { FanBadgeArt } from "../FanBadge/FanBadgeArt";
+import { FanBadgeEntry } from "../FanBadge/FanBadgeEntry";
 import { faceStops, glyphOn, hsla as rgbHsla, milestoneColour, mixRgb, rosettePath } from "../../libs/badgeColours";
 
 /** One glyph per step, so each medal reads apart from its neighbours. */
@@ -307,6 +311,17 @@ export const MedalPodium: FC<{ medals: Milestone[]; sizes: [number, number]; lab
   );
 };
 
+/**
+ * The fan badge a profile shows. On your own profile it follows what you just
+ * saved (the museum's answer is cached a few minutes); others see the server's.
+ */
+function useShownFanBadge(address: string | null | undefined, data: { address?: string; fanBadge?: FanBadge | null } | null | undefined): FanBadge | null {
+  const { address: me, state } = useMyFanBadge();
+  const mine = !!me && (me === String(address ?? "").toLowerCase() || me === data?.address?.toLowerCase());
+  if (mine && state) return state.staker ? state.badge : null;
+  return isFanBadge(data?.fanBadge) ? data!.fanBadge! : null;
+}
+
 export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void }> = ({ address, onClose }) => {
   const { t } = useTranslation();
   const rootStyle = useThemeRootStyle();
@@ -315,6 +330,10 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
   const ink = useMedalInk();
   const { data } = useMilestones(address);
   const columns = width >= 600 ? 5 : 4;
+  const { i18n } = useTranslation();
+  const { address: me } = useMyFanBadge();
+  const isOwner = !!me && (me === String(address ?? "").toLowerCase() || me === data?.address?.toLowerCase());
+  const fanBadge = useShownFanBadge(address, data);
 
   const earned = earnedByRarity(data?.milestones ?? []);
   const podium = earned.slice(0, 3);
@@ -351,7 +370,18 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
             ) : null}
           </View>
         </View>
-        <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 16 }}>
+        <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 16 }}>
+          {/* The fan badge sits first (Requests c82c50aa). The owner can pick or change it here. */}
+          {isOwner ? (
+            <FanBadgeEntry onLeave={onClose} />
+          ) : fanBadge ? (
+            <View style={{ alignItems: "center", gap: 6, paddingTop: 8 }}>
+              <FanBadgeArt badge={fanBadge} size={88} />
+              <Text className="text-white" style={{ fontSize: 12, fontWeight: "600" }}>
+                {t("fanBadge.title")} · {fanCountryName(fanBadge.country, i18n.language)}
+              </Text>
+            </View>
+          ) : null}
           {podium.length ? (
             <View style={{ paddingTop: 8 }}>
               <MedalPodium medals={podium} sizes={[64, 80]} labels stagger breathe />
@@ -414,12 +444,16 @@ interface BadgeMuseumPanelProps {
 export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
+  const ink = useMedalInk();
+  const { width } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const { data } = useMilestones(address);
+  const fanBadge = useShownFanBadge(address, data);
 
   if (!data || data.hidden) return null;
   const earned = earnedByRarity(data.milestones);
-  if (!earned.length) return null;
+  if (!earned.length && !fanBadge) return null;
+  const medalSize = Math.max(22, Math.min(36, Math.floor((width - 224) / (fanBadge ? 5 : 4))));
 
   return (
     <View style={{ marginTop: 16 }}>
@@ -427,23 +461,30 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
         <View
           style={{
             flexDirection: "row",
-            alignItems: "flex-end",
-            gap: 12,
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 8,
             paddingHorizontal: 12,
             paddingTop: 12,
-            paddingBottom: 10,
+            paddingBottom: 12,
             borderRadius: 18,
             borderWidth: 1,
             borderColor: isLight ? "hsla(240, 8%, 5%, 0.1)" : "hsla(0, 0%, 100%, 0.1)",
             backgroundColor: isLight ? "hsla(0, 0%, 100%, 0.6)" : "hsla(0, 0%, 100%, 0.04)",
           }}
         >
-          <MedalPodium medals={earned.slice(0, 3)} sizes={[40, 50]} stagger />
-          <View style={{ marginLeft: "auto", alignItems: "flex-end", paddingBottom: 4, flexShrink: 1 }}>
+          <View style={{ flexGrow: 1, flexBasis: 102 }}>
             <Text className="text-white" style={{ fontSize: 14, fontWeight: "600" }}>{t("badgeMuseum.title")}</Text>
             <Text className="text-white/50" style={{ fontSize: 12, marginTop: 2 }}>
               {t("badgeMuseum.earnedCount", { value: formatCount(earned.length) })} · {t("badgeMuseum.seeAll")}
             </Text>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            {fanBadge ? <FanBadgeArt badge={fanBadge} size={medalSize} /> : null}
+            {earned.slice(0, 4).map((m, index) => (
+              <Medal key={m.id} m={m} size={medalSize} ink={ink} index={index} />
+            ))}
+            <Icon name="ChevronRight" size={16} color={isLight ? "#52525B" : "#A1A1AA"} />
           </View>
         </View>
       </TouchableOpacity>

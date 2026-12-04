@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "الأرباح",
-    "playcoins": "PlayCoins",
+    "activity": "النشاط",
+    "playcoins": "عملات اللعب",
     "launchpad": "منصة الإطلاق",
     "nfts": "NFT",
     "fractions": "الأجزاء",
@@ -3424,6 +3425,7 @@
     "dark": "غامق",
     "system": "النظام",
     "systemLight": "النظام فاتح",
+    "colourful": "Colourful",
     "immersive": "معمم",
     "minimal": "بسيط",
     "cosmic": "كوزميك بيكسيلز",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "اعرض الرقم على الرسائل",
     "messagesShowCountDesc": "شوف كم رسالة غير مقروءة بدال التوهج بس",
     "pushNotRegisteredDescIos": "الإشعارات ما تقدر توصلك والتطبيق مقفول: هالآيفون ما سجّل للإشعارات أبدًا. تأكد إن الإشعارات مسموحة لـ Riftn من الإعدادات، وبعدين افتح التطبيق مرة ثانية.",
-    "tipsOffNote": "الإكراميات والتحويلات لك مطفية طول ما هذا شغّال. طفيه عشان يوصلك إكراميات مرة ثانية."
+    "tipsOffNote": "الإكراميات والتحويلات لك مطفية طول ما هذا شغّال. طفيه عشان يوصلك إكراميات مرة ثانية.",
+    "themeBuilding": "قريبًا"
   },
   "common": {
     "refresh": "تحديث",
@@ -4629,6 +4632,7 @@
     "paidPpv": "مدفوع",
     "images": "صور",
     "videos": "فيديوهات",
+    "music": "موسيقى",
     "textPosts": "منشورات نصية",
     "failedToLoad": "فشل تحميل العلامات",
     "errorMessage": "صار خطأ في تحميل علاماتك. حاول مرة ثانية.",
@@ -4674,6 +4678,7 @@
     "communityChatMany": "{{name}} + {{others}} آخرين أرسلوا رسائل في “{{community}}”",
     "communityChatOne": "{{name}} أرسل رسالة في “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط دعوتك",
       "bountyApplied": "{{name}} تطلب لونتك",
       "bountyReply": "{{name}} رد على بونتك",
       "bountyReplyNamed": "{{name}} رد على بونتك “{{title}}”",

@@ -4,14 +4,16 @@
  * profile and in Live Studio.
  */
 import React from "react";
-import { Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatCount } from "../../libs/format-count";
-import { getCreatorPet, petMoodKey, petRequestKey, PET_STAGES, type StreamPet } from "../../services/stream-pet.service";
+import { getCreatorPet, saveMyPet, petMoodKey, petPostKey, petRequestKey, PET_STAGES, type StreamPet } from "../../services/stream-pet.service";
 import PetSprite from "./PetSprite";
+import Icon from "../ui/Icon";
+import { toastError, toastSuccess } from "../../libs/toast";
 
-export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?: boolean; className?: string }) {
+export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPet; own?: boolean; className?: string; onHide?: () => void }) {
   const { t } = useTranslation();
   const mood = petMoodKey(pet, own);
   const percent = Math.round(pet.progress * 100);
@@ -19,6 +21,7 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
   const nextStage = pet.nextStageFood == null ? null : PET_STAGES[pet.stageIndex + 1];
   const hours = Math.floor(pet.streamedMinutes / 60);
   const requests = petRequestKey(pet, own);
+  const post = petPostKey(pet, own);
 
   return (
     <View testID="stream-pet-card" className={`rounded-2xl border border-white/10 bg-white/5 p-4 ${className || ""}`}>
@@ -32,12 +35,28 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
             <View className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5">
               <Text className="text-white/80 text-[11px]">{t(`streamPet.stage.${pet.stage}`)}</Text>
             </View>
+            {onHide ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={t("profileCards.hideFromProfile")}
+                hitSlop={8}
+                onPress={onHide}
+                className="ml-auto h-8 w-8 items-center justify-center rounded-full"
+              >
+                <Icon name="EyeOff" size={16} color="rgba(255,255,255,0.55)" />
+              </TouchableOpacity>
+            ) : null}
           </View>
           <Text className="text-white/70 text-sm mt-1 leading-5">{t(mood.key, { hours: mood.hours })}</Text>
           <Text className="text-white/45 text-[11px] mt-1">
             {t("streamPet.snacks", { count: pet.food, formatted: formatCount(pet.food) })}
             {hours > 0 ? ` · ${t("streamPet.hoursStreamed", { count: hours, formatted: formatCount(hours) })}` : ""}
           </Text>
+          {post ? (
+            <Text testID="stream-pet-post" className={`${post.fed ? "text-white/75" : "text-white/45"} text-[11px] mt-0.5`}>
+              {t(post.key)}
+            </Text>
+          ) : null}
           {requests ? (
             <Text testID="stream-pet-requests" className="text-white/45 text-[11px] mt-0.5">
               {requests.count != null
@@ -75,6 +94,18 @@ export default function ProfilePetCard({ address, own, className }: { address?: 
     staleTime: 60_000,
     retry: false,
   });
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  // The owner tucks it away from here; Settings > Privacy brings it back.
+  const hide = useMutation({
+    mutationFn: () => saveMyPet({ showOnProfile: false }),
+    onSuccess: () => {
+      qc.setQueryData(["creator-pet", (address || "").toLowerCase()], null);
+      void qc.invalidateQueries({ queryKey: ["my-stream-pet"] });
+      toastSuccess(t("profileCards.hidden"));
+    },
+    onError: (error) => toastError(error, t("settings.failedUpdateSetting")),
+  });
   if (!data) return null;
-  return <PetCard pet={data} own={own} className={className} />;
+  return <PetCard pet={data} own={own} className={className} onHide={own ? () => hide.mutate() : undefined} />;
 }

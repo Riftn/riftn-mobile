@@ -337,7 +337,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           <View className="pt-1">
             <TranslateButton
               inline
-              statusOnly
+              showTranslateLabel
               isTranslated={translation.status === "shown"}
               isLoading={translation.status === "loading"}
               onTranslate={() => void toggleDmTranslation(message.id, bodyText)}
@@ -372,7 +372,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
                   style={[styles.reactionPill, mine && styles.reactionPillMine]}
                 >
                   <ReactionGlyph messageId={message.id} emoji={emoji} addresses={addrs} me={myAddress} still={<InlineEmoji value={emoji} size={11} />} size={11} />
-                  <RollingCount value={addrs.length} style={[styles.reactionCount, mine && { color: "#FFFFFF" }]} />
+                  <RollingCount value={addrs.length} style={[styles.reactionCount, mine && { color: "#FFFFFF", fontWeight: "700" }]} />
                 </Pressable>
               );
             })}
@@ -459,16 +459,16 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
     if (lastLiftRef.current === keyboardLift) return;
     lastLiftRef.current = keyboardLift;
     if (!atBottomRef.current) return;
-    liftGuardUntilRef.current = Date.now() + 1200;
-    const timers = [0, 120, 350, 700, 1000].map((ms) =>
-      setTimeout(() => listRef.current?.scrollToEnd({ animated: false }), ms),
-    );
-    return () => timers.forEach(clearTimeout);
+    liftGuardUntilRef.current = Date.now() + 350;
+    const frame = requestAnimationFrame(() => {
+      if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [keyboardLift]);
   // "Jump to latest", as web's CommunityChat draws it: shown once the reader
   // has scrolled up, with a count of the messages that arrived since.
   const [showJump, setShowJump] = useState(false);
-  const [unseen, setUnseen] = useState(0);
+  const pendingUnread = useRef(new Set<string>());
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const alertTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -702,8 +702,12 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
     lastIdRef.current = lastMessageId;
     if (!prev || prev === lastMessageId || atBottomRef.current) return;
     const at = messages.findIndex((m) => m.id === prev);
-    const added = at === -1 ? 0 : messages.length - 1 - at;
-    if (added > 0) setUnseen((n) => n + added);
+    if (at < 0) return;
+    for (const message of messages.slice(at + 1)) {
+      if (message.wallet_address?.toLowerCase() === myAddress || message.message_type === "buy_alert" ||
+          message.message_type === "admin_response" || (message as { send_state?: string }).send_state) continue;
+      pendingUnread.current.add(message.id);
+    }
     // Only a new tail is a new message; `messages` is read, not watched.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastMessageId]);
@@ -715,7 +719,6 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
       // when leaving an old history window.
       if (isHistoryWindow) setVisibleCount(PAGE);
       atBottomRef.current = true;
-      setUnseen(0);
       setShowJump(false);
       scrollToBottom();
     } catch { toastError(t("common.failedToLoad")); }
@@ -752,10 +755,6 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
   const readTrackingRef = useRef(false);
   const unreadPlacedRef = useRef(false);
   const [unreadBelow, setUnreadBelow] = useState(0);
-  // Once you've been at the newest line, the lines unread when you opened the
-  // room are read: scrolling back up never counts them again. The button's
-  // number is only lines you haven't read (those, plus new ones in `unseen`).
-  const reachedBottomRef = useRef(false);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   useEffect(() => {
@@ -764,6 +763,8 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
       setReadDecided(true);
       setUnreadAnchor(anchor);
       if (anchor) {
+        pendingUnread.current = new Set([...anchor.ids, ...pendingUnread.current]);
+        liftGuardUntilRef.current = 0;
         atBottomRef.current = false;
         const index = messages.findIndex((m) => m.id === anchor.id);
         if (index >= 0) setVisibleCount((c) => Math.max(c, messages.length - index + 3));
@@ -812,14 +813,15 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
     if (!unreadAnchor || unreadPlacedRef.current) return;
     const index = listItems.findIndex((m) => m.id === unreadAnchor.id);
     if (index < 0) return;
-    const timer = setTimeout(() => {
+    const timer = requestAnimationFrame(() => {
+      if (unreadPlacedRef.current) return;
       unreadPlacedRef.current = true;
       try {
         listRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
       } catch { /* onScrollToIndexFailed */ }
       setTimeout(() => { readTrackingRef.current = true; reportReadSpotRef.current(); }, 600);
-    }, 150);
-    return () => clearTimeout(timer);
+    });
+    return () => cancelAnimationFrame(timer);
   }, [unreadAnchor, listItems]);
 
   const listItemsRef = useRef(listItems);
@@ -839,36 +841,29 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
       return;
     }
   };
+  const rowIndex = useMemo(() => new Map(listItems.map((row, index) => [row.id, index] as const)), [listItems]);
+  const rowIndexRef = useRef(rowIndex);
+  rowIndexRef.current = rowIndex;
   const refreshUnreadJump = useCallback(() => {
-    const anchor = unreadAnchorRef.current;
     const range = visibleRangeRef.current;
-    if (!anchor || !range) { setUnreadBelow(0); setUnreadMarkerAbove(false); return; }
-    const list = listItemsRef.current;
-    // One pass for the positions: this runs as the list scrolls, and a scan
-    // of the list per unread line grew with unread x loaded.
-    const indexById = new Map<string, number>();
-    for (let i = 0; i < list.length; i++) {
-      if (!indexById.has(list[i].id)) indexById.set(list[i].id, i);
-    }
+    if (!range) return;
+    const indices = rowIndexRef.current;
+    const pending = pendingUnread.current;
     let below = 0;
-    for (const id of anchor.ids) {
-      const i = indexById.get(id) ?? -1;
-      if (i > range.max) below++;
+    for (const id of pending) {
+      const index = indices.get(id);
+      if (index !== undefined && index > range.max) below++;
+      else if (readTrackingRef.current) pending.delete(id);
     }
     setUnreadBelow(below);
-    const at = indexById.get(anchor.id) ?? -1;
+    const at = indices.get(unreadAnchorRef.current?.id ?? "") ?? -1;
     setUnreadMarkerAbove(at >= 0 && at < range.min);
     if (at >= range.min && at <= range.max) setUnreadMarkerSeen(true);
   }, []);
-  useEffect(() => { refreshUnreadJump(); }, [unreadAnchor, refreshUnreadJump]);
+  useEffect(refreshUnreadJump, [rowIndex, unreadAnchor, refreshUnreadJump]);
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ index: number | null }> }) => {
     const idx = viewableItems.map((v) => v.index).filter((i): i is number => typeof i === "number");
     visibleRangeRef.current = idx.length ? { min: Math.min(...idx), max: Math.max(...idx) } : null;
-    // Oldest at the top: every line after the last visible one is below.
-    // Not the first paint at the bottom before the room jumps to its marker.
-    if (idx.length && Math.max(...idx) >= listItemsRef.current.length - 1 && (readTrackingRef.current || !unreadAnchorRef.current)) {
-      reachedBottomRef.current = true;
-    }
     refreshUnreadJump();
     reportReadSpotRef.current();
   }).current;
@@ -1178,11 +1173,13 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
     fromBottomRef.current = fromBottom;
     viewportHRef.current = layoutMeasurement.height;
     contentHRef.current = contentSize.height;
-    if (fromBottom >= 80 && Date.now() < liftGuardUntilRef.current) return;
-    atBottomRef.current = fromBottom < 80;
-    const farUp = fromBottom > 240;
-    setShowJump((was) => (was === farUp ? was : farUp));
-    if (fromBottom < 80) setUnseen((n) => (n === 0 ? n : 0));
+    if (fromBottom > 12 && Date.now() < liftGuardUntilRef.current) return;
+    atBottomRef.current = fromBottom <= 12;
+    setShowJump(fromBottom > 40);
+    if (atBottomRef.current && readTrackingRef.current) {
+      pendingUnread.current.clear();
+      setUnreadBelow(0);
+    }
   }, []);
   const holdAtBottom = useCallback(() => {
     if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
@@ -1319,7 +1316,13 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
           onScroll={handleListScroll}
-          scrollEventThrottle={100}
+          onScrollBeginDrag={() => {
+            liftGuardUntilRef.current = 0;
+            unreadPlacedRef.current = true;
+            readTrackingRef.current = true;
+            setReadDecided(true);
+          }}
+          scrollEventThrottle={16}
           onContentSizeChange={holdAtBottom}
           // The keyboard shrinks the list from below. A list that is not
           // inverted keeps its top in place, so the newest messages slid
@@ -1333,13 +1336,13 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
           // Same control as DMs: up to the unread line until it has been seen,
           // then down to the newest, with the unread lines still below.
           const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-          const show = up || showJump || unseen > 0 || isHistoryWindow;
+          const show = up || showJump || (!atBottomRef.current && unreadBelow > 0) || isHistoryWindow;
           return (
             <View style={styles.jumpWrap} pointerEvents="box-none">
               <UnreadJumpButton
                 show={show}
                 up={up}
-                count={(reachedBottomRef.current ? 0 : unreadBelow) + unseen}
+                count={atBottomRef.current ? 0 : unreadBelow}
                 onPress={up ? scrollToUnreadMarker : () => void jumpToLatest()}
               />
             </View>
@@ -1639,6 +1642,27 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
                   </Pressable>
                 )}
 
+                {/* Who reacted, from the hold menu too (not only by holding a pill). */}
+                {Object.values(((sheetFor as { reactions?: Record<string, string[]> }).reactions) || {}).some((who) => who?.length > 0) && (
+                  <Pressable
+                    style={styles.sheetRow}
+                    onPress={() => {
+                      const msg = sheetFor;
+                      const first = Object.entries(((msg as { reactions?: Record<string, string[]> }).reactions) || {})
+                        .sort(([, a], [, b]) => (b?.length || 0) - (a?.length || 0))[0]?.[0] ?? "";
+                      setSheetFor(null);
+                      // iPhone can't open a sheet while another is still closing.
+                      setTimeout(() => setReactorsFor({ id: msg.id, emoji: first }), 350);
+                    }}
+                    accessibilityRole="button"
+                  >
+                    <Icon name="SmilePlus" size={16} color="#FFFFFF" />
+                    <Text style={styles.sheetRowText}>
+                      {t("communities.chatPanel.reactions", { defaultValue: "Reactions" })}
+                    </Text>
+                  </Pressable>
+                )}
+
                 {!sheetIsMine && canTranslateDm(chatBodyText(sheetFor)) && (
                   <Pressable
                     style={styles.sheetRow}
@@ -1872,8 +1896,11 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
     backgroundColor: "rgba(255,255,255,0.06)",
   },
+  // A bright ring, not just a fill: the theme repaints pill fills, so a fill
+  // alone never told your own reaction apart.
   reactionPillMine: {
-    borderColor: "rgba(255,255,255,0.3)",
+    borderWidth: 1.5,
+    borderColor: "#F9FBFF",
     backgroundColor: "rgba(255,255,255,0.1)",
   },
   reactionCount: { color: "#A1A1AA", fontSize: 10 },
@@ -1950,6 +1977,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minHeight: 44,
     maxHeight: 96,
     color: "#FFFFFF",
     fontSize: 14,

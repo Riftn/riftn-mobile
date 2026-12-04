@@ -2,8 +2,9 @@
  * The ask bar that takes the shelf's place while nobody has a Moment up.
  *
  * "What's on today?" starts a post, the camera and live buttons go straight
- * to a Moment or a livestream, and + opens a sheet with all five ways to
- * create: Moment, Post, Live, Stage and Status. Each opens its real flow.
+ * to a Moment or a livestream, and + opens a sheet with every way to
+ * create: Moment, Post, Create NFT, Live, Stage and Status. Each opens its
+ * real flow. Create NFT is left out where the store build sells nothing.
  * Same as web's StoryCreatePill.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -12,8 +13,14 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { getPostQuota } from "../../services/post-quota.service";
+import { formatCount } from "../../libs/format-count";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAuthActions, useUser } from "../../context/AuthContext";
+import { GestureDetector } from "react-native-gesture-handler";
+import { TodayBarArtwork, TodayBarPicker, useTodayGestures } from "./TodayBar";
+import { useTodayBackground, useTodayBarHidden } from "../../libs/today-bar";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useStages } from "../../context/StageContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -24,16 +31,19 @@ import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useSheetClosed } from "../../hooks/useSheetClosed";
 import WhenOpened from "../ui/WhenOpened";
 import NotesSheet from "../DM/NotesSheet";
+import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 
-type Kind = "moment" | "post" | "live" | "stage" | "status";
+type Kind = "moment" | "post" | "nft" | "live" | "stage" | "status";
 
-const OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconName; label: string; hint: string }> = [
+const ALL_OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconName; label: string; hint: string; labelKey?: string; hintKey?: string }> = [
   { kind: "moment", icon: "Camera", label: "Moment", hint: "Photo or video for 24 hours" },
   { kind: "post", icon: "PenLine", label: "Post", hint: "Words, photos or video on your feed" },
+  { kind: "nft", icon: "Gem", label: "Create NFT", hint: "An NFT or fractions, posted only if you want", labelKey: "nftCreate.kindTitle", hintKey: "nftCreate.menuHint" },
   { kind: "live", icon: "Radio", label: "Live", hint: "Go live with video right now" },
   { kind: "stage", icon: "Mic", label: "Stage", hint: "Talk live with voices" },
   { kind: "status", icon: "MessagesSquare", label: "Status", hint: "A short note your followers see" },
 ];
+const OPTIONS = ALL_OPTIONS.filter((o) => o.kind !== "nft" || DIGITAL_PURCHASES_ENABLED);
 
 const HIDE = 520;
 
@@ -41,8 +51,8 @@ const HIDE = 520;
 function usePalette() {
   const { isLight, skin } = useAppTheme();
   return useMemo(() => isLight
-    ? { ink: "hsla(240,8%,4%,1)", sub: "hsla(240,8%,4%,0.66)", line: "hsla(240,8%,4%,0.12)", fill: "transparent", keyBg: "hsla(240,8%,7%,1)", keyInk: "hsla(0,0%,100%,1)", grab: "hsla(240,8%,4%,0.16)" }
-    : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.62)", line: skin ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.14)", fill: skin ? "rgba(255,255,255,0.07)" : "transparent", keyBg: "hsla(0,0%,100%,1)", keyInk: "hsla(240,6%,5%,1)", grab: "rgba(255,255,255,0.2)" },
+    ? { ink: "hsla(240,8%,4%,1)", sub: "hsla(240,8%,4%,0.66)", line: "hsla(240,8%,4%,0.12)", fill: "transparent", grab: "hsla(240,8%,4%,0.16)" }
+    : { ink: "hsla(0,0%,100%,1)", sub: "rgba(255,255,255,0.62)", line: skin ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.14)", fill: skin ? "rgba(255,255,255,0.07)" : "transparent", grab: "rgba(255,255,255,0.2)" },
   [isLight, skin]);
 }
 
@@ -57,6 +67,7 @@ function useCreateFlows() {
   const pick = useCallback((kind: Kind) => {
     if (kind === "moment") requireAuth(() => openStoryCreator());
     else if (kind === "post") navigation.navigate(ScreenNames.Upload);
+    else if (kind === "nft") requireAuth(() => navigation.push(ScreenNames.Fractions, { tab: "nfts", view: "create", make: "pick" }));
     else if (kind === "live") navigation.navigate(ScreenNames.Upload, { live: true });
     else if (kind === "stage") openModal("create");
     else if (kind === "status") setNotesOpen(true);
@@ -92,41 +103,57 @@ function useCreateFlows() {
       ) : null}
     </>
   );
-  return { pick, openMenu: () => setMenuOpen(true), elements };
+  return { pick, openMenu: () => setMenuOpen(true), elements, busy: menuOpen || notesOpen };
 }
 
-export default function StoryCreateBar({ onActivityOptions }: { onActivityOptions?: () => void }) {
+export default function StoryCreateBar() {
+  const hidden = useTodayBarHidden();
+  return hidden ? null : <VisibleTodayBar />;
+}
+
+function VisibleTodayBar() {
   const { t } = useTranslation();
   const user = useUser() as { displayName?: string; username?: string } | null;
-  const c = usePalette();
-  const { pick, openMenu, elements } = useCreateFlows();
+  const { pick, openMenu, elements, busy } = useCreateFlows();
+  const [picking, setPicking] = useState(false);
+  const showPicker = useCallback(() => setPicking(true), []);
+  const gestures = useTodayGestures(showPicker);
+  const index = useTodayBackground();
+  const palette = usePalette();
+  const hasArtwork = index >= 0;
+  const ink = hasArtwork ? "hsla(0,0%,100%,1)" : palette.ink;
+  const optionsLabel = hasArtwork ? t("stories.ask.appearance", "Bar background") : t("stories.ask.hide", "Hide What’s on today?");
   const firstName = (user?.displayName || user?.username || "").trim().split(/\s+/)[0] || "";
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.bar, { borderColor: c.line, backgroundColor: c.fill }]}>
-        <TouchableOpacity style={styles.prompt} activeOpacity={0.85} onPress={() => pick("post")} accessibilityRole="button">
-          <Text style={[styles.promptText, { color: c.sub }]} numberOfLines={1}>
-            {firstName
-              ? t("stories.ask.promptNamed", { name: firstName, defaultValue: "What's on today, {{name}}?" })
-              : t("stories.ask.prompt", { defaultValue: "What's on today?" })}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("moment")} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.moment", { defaultValue: "Moment" })}>
-          <Icon name="Camera" size={20} color={c.ink} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("live")} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.live", { defaultValue: "Live" })}>
-          <Icon name="Radio" size={20} color={c.ink} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={openMenu} onLongPress={onActivityOptions} hitSlop={4}
-          accessibilityRole="button" accessibilityLabel={t("stories.ask.create", { defaultValue: "Create" })}>
-          <View style={[styles.key, { backgroundColor: c.keyBg }]}>
-            <Icon name="Plus" size={16} color={c.keyInk} strokeWidth={2.4} />
-          </View>
-        </TouchableOpacity>
-      </View>
+      <GestureDetector gesture={gestures}>
+        <View style={[styles.bar, !hasArtwork && { backgroundColor: palette.fill, borderColor: palette.line }]} collapsable={false}>
+          {hasArtwork && <TodayBarArtwork index={index} paused={picking || busy} />}
+          <TouchableOpacity style={styles.prompt} activeOpacity={0.85} onPress={() => pick("post")} accessibilityRole="button"
+            accessibilityActions={[{ name: "longpress", label: optionsLabel }]}
+            onAccessibilityAction={e => { if (e.nativeEvent.actionName === "longpress") showPicker(); }}>
+            <Text style={[styles.promptText, !hasArtwork && { color: palette.sub }]} numberOfLines={1}>
+              {firstName
+                ? t("stories.ask.promptNamed", { name: firstName, defaultValue: "What's on today, {{name}}?" })
+                : t("stories.ask.prompt", { defaultValue: "What's on today?" })}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("moment")}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.moment", { defaultValue: "Moment" })}>
+            <Icon name="Camera" size={20} color={ink} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={() => pick("live")}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.live", { defaultValue: "Live" })}>
+            <Icon name="Radio" size={20} color={ink} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.85} onPress={openMenu}
+            accessibilityRole="button" accessibilityLabel={t("stories.ask.create", { defaultValue: "Create" })}>
+            <Icon name="Plus" size={20} color={ink} />
+          </TouchableOpacity>
+        </View>
+      </GestureDetector>
+      {picking && <TodayBarPicker onClose={() => setPicking(false)} />}
       {elements}
     </View>
   );
@@ -162,6 +189,24 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
   onPick: (kind: Kind) => void;
 }) {
   const { t } = useTranslation();
+  // How many of today's posts still reach the home feed, shown under Post.
+  // Nothing shows until it is read, never a made-up zero.
+  const me = useUser();
+  const myAddress = (me?.walletAddress || me?.address || "").toLowerCase();
+  const { data: quota } = useQuery({
+    queryKey: ["post-quota", "create-menu", myAddress],
+    queryFn: getPostQuota,
+    enabled: visible && !!myAddress,
+    staleTime: 15_000,
+  });
+  const postHint = (() => {
+    const total = myAddress ? quota?.textPostsPerDay : undefined;
+    if (typeof total !== "number" || total <= 0) return null;
+    const left = Math.max(0, Math.min(total, total - (quota?.textPostsUsed ?? 0)));
+    return left > 0
+      ? t("mintChain.homePostsLeft", { defaultValue: "{{left}} of {{total}} home feed posts left today", left: formatCount(left), total: formatCount(total) })
+      : t("mintChain.homePostsNone", { defaultValue: "No home feed posts left today. New posts go to your profile" });
+  })();
   const insets = useSafeAreaInsets();
   const c = usePalette();
   const backdrop = useSheetBackdrop(visible);
@@ -198,15 +243,15 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
         <SheetGlassFill allThemes backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, { backgroundColor: SHEET_GLASS_FILL }]} />
         <View style={styles.grabWrap}><View style={[styles.grab, { backgroundColor: c.grab }]} /></View>
         <Text style={[styles.title, { color: c.ink }]}>{t("stories.ask.create", { defaultValue: "Create" })}</Text>
-        {OPTIONS.map(({ kind, icon, label, hint }) => (
+        {OPTIONS.map(({ kind, icon, label, hint, labelKey, hintKey }) => (
           <TouchableOpacity key={kind} style={styles.row} activeOpacity={0.85} onPress={() => onPick(kind)}
             accessibilityRole="menuitem" testID={`story-create-${kind}`}>
             <View style={[styles.rowIcon, { borderColor: c.line }]}>
               <Icon name={icon} size={20} color={c.ink} />
             </View>
             <View style={styles.rowText}>
-              <Text style={[styles.rowLabel, { color: c.ink }]}>{t(`stories.ask.${kind}`, { defaultValue: label })}</Text>
-              <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={1}>{t(`stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
+              <Text style={[styles.rowLabel, { color: c.ink }]}>{t(labelKey ?? `stories.ask.${kind}`, { defaultValue: label })}</Text>
+              <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={kind === "post" && postHint ? 2 : 1}>{kind === "post" && postHint ? postHint : t(hintKey ?? `stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
             </View>
           </TouchableOpacity>
         ))}
@@ -226,11 +271,13 @@ const styles = StyleSheet.create({
     paddingRight: 6,
     borderRadius: 12,
     borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.16)",
+    backgroundColor: "#101c38",
+    overflow: "hidden",
   },
   prompt: { flex: 1, minWidth: 0, height: 40, justifyContent: "center", paddingLeft: 12, paddingRight: 10 },
-  promptText: { fontSize: 15, fontWeight: "500" },
+  promptText: { color: "hsla(0,0%,100%,1)", fontSize: 15, fontWeight: "500" },
   iconBtn: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  key: { width: 30, height: 30, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   tile: { minWidth: 44, alignItems: "center", justifyContent: "center" },
   sheet: {
     position: "absolute",

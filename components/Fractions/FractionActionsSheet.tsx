@@ -75,7 +75,7 @@ const FractionActionsSheet: React.FC<Props> = ({ card: p, onClose, onList, onTra
             primary
             icon="Tag"
             title={t("nftMarket.list", "List it")}
-            hint={t("fractions.modeSell", "Sell for DHB")}
+            hint={t("fractions.modeSell", "Sell for RIFT")}
             onPress={() => onList(p)}
             testID="fraction-action-list"
           />

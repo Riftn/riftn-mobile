@@ -93,7 +93,7 @@ export default function FractionsScreen() {
     setView(next);
   };
   const backToOverview = (at: Tab) => {
-    navigation.setParams({ tab: undefined, ...NFT_PARAMS });
+    navigation.setParams({ tab: undefined, scope: undefined, ...NFT_PARAMS });
     setNftOpen(undefined);
     pendingSection.current = at;
     setSpy(at);
@@ -109,6 +109,7 @@ export default function FractionsScreen() {
   // back to the main view, at that part.
   const onTab = (next: Tab) => {
     if (nftsOnly) return setView(next);
+    if (next === "nfts" && view !== "nfts") return openFull("nfts");
     if (view === "overview") overviewRef.current?.scrollTo(next, true);
     else backToOverview(next);
   };
@@ -117,21 +118,19 @@ export default function FractionsScreen() {
     setNftKey((k) => k + 1);
     setView("nfts");
   };
-  // Create (top right): a fraction is a minted post, so it opens the composer
-  // with Mint on; an NFT opens the market's own create flow.
+  // Create (top right): both open the market's maker, which makes the NFT or
+  // fractions without posting; posting is asked after.
   const [createOpen, setCreateOpen] = useState(false);
   const [nftKey, setNftKey] = useState(0);
-  const startFraction = () => {
+  const startMaker = (make: "nft" | "fraction") => {
     setCreateOpen(false);
-    navigation.navigate(ScreenNames.Upload, { mint: true });
-  };
-  const startNft = () => {
-    setCreateOpen(false);
-    navigation.setParams({ tab: "nfts", view: "create" });
+    navigation.setParams({ tab: "nfts", scope: undefined, view: "create", make });
     setNftOpen(undefined);
     setView("nfts");
     setNftKey((k) => k + 1);
   };
+  const startFraction = () => startMaker("fraction");
+  const startNft = () => startMaker("nft");
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
   const [sending, setSending] = useState<SendTarget | null>(null);
@@ -158,14 +157,8 @@ export default function FractionsScreen() {
   return (
     <View style={styles.root}>
       <ScreenHeader
-        title={nftsOnly ? t("nftMarket.shortTitle", { defaultValue: "NFTs" }) : t("fractions.title")}
-        subtitle={
-          tab !== "nfts"
-            ? t("fractions.perUpload")
-            : DIGITAL_PURCHASES_ENABLED
-              ? t("fractions.nftsSubtitle", { defaultValue: "Any NFT, one-step swaps" })
-              : undefined
-        }
+        title={tab === "nfts" ? t("market.title", { defaultValue: "Market" }) : t("fractions.title")}
+        subtitle={tab === "nfts" ? undefined : t("fractions.perUpload")}
         icon={nftsOnly ? "nfts" : "fractions"}
         onBackPress={tab && !nftsOnly ? () => backToOverview(tab) : undefined}
         rightContent={
@@ -254,7 +247,11 @@ export default function FractionsScreen() {
             }
           />
         ) : (
-          <ActivityTab onOpenPost={openPost} onOpenNft={openNft} />
+          <ActivityTab
+            includePayments={route.params?.tab === "activity" && route.params?.scope === "all"}
+            onOpenPost={openPost}
+            onOpenNft={openNft}
+          />
         )}
       </View>
 
@@ -262,6 +259,10 @@ export default function FractionsScreen() {
         listing={buying}
         onClose={() => setBuying(null)}
         onSignIn={signIn}
+        onOpenPost={(l) => {
+          setBuying(null);
+          openPost(l.token_id);
+        }}
         onMakeOffer={(l) => {
           setBuying(null);
           setOffering({
@@ -276,13 +277,13 @@ export default function FractionsScreen() {
       <SellFractionsSheet target={selling} onClose={() => setSelling(null)} />
       <SendFractionsSheet target={sending} onClose={() => setSending(null)} />
       <MakeOfferSheet target={offering} onClose={() => setOffering(null)} />
-      <GlassModal visible={createOpen} onClose={() => setCreateOpen(false)} presentation="bottom">
+      <GlassModal visible={createOpen} onClose={() => setCreateOpen(false)} presentation="bottom" dragFromContent>
         <Text style={styles.sheetTitle}>{t("fractions.create", { defaultValue: "Create" })}</Text>
         <Pressable onPress={startFraction} accessibilityRole="button" style={styles.createRow}>
           <Icon name="PieChart" size={20} color="#fff" />
           <View style={{ flex: 1 }}>
             <Text style={styles.createTitle}>{t("fractions.createFraction", { defaultValue: "Fraction" })}</Text>
-            <Text style={styles.createHint}>{t("fractions.createFractionHint", { defaultValue: "Post it and split it into 1000 pieces" })}</Text>
+            <Text style={styles.createHint}>{t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" })}</Text>
           </View>
           <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
         </Pressable>
@@ -290,7 +291,7 @@ export default function FractionsScreen() {
           <Icon name="Gem" size={20} color="#fff" />
           <View style={{ flex: 1 }}>
             <Text style={styles.createTitle}>{t("fractions.createNft", { defaultValue: "NFT" })}</Text>
-            <Text style={styles.createHint}>{t("fractions.createNftHint", { defaultValue: "Make a one-of-a-kind or edition NFT" })}</Text>
+            <Text style={styles.createHint}>{t("nftCreate.kindNftHint", { defaultValue: "1 of 1, or as many copies as you like" })}</Text>
           </View>
           <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
         </Pressable>

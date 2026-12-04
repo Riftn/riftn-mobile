@@ -347,7 +347,7 @@ const ThemeStep: React.FC<{ current: string; ring: string; onPick: (theme: any) 
       <StepTitle title={t("onboarding.setup.theme.title")} subtitle={t("onboarding.setup.theme.subtitle")} />
       <FlatList
         style={{ flex: 1 }}
-        data={APP_THEMES as readonly string[]}
+        data={APP_THEMES.filter((value) => value !== 'colourful')}
         keyExtractor={(v) => v}
         numColumns={GRID_COLUMNS}
         showsVerticalScrollIndicator={false}

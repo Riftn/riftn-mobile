@@ -18,7 +18,7 @@ import {
   spendMoney, spendName, spendPoll, spendSecondsLeft, spendSpace, spendTime,
   type SpendAction, type SpendCreate, type SpendGame, type SpendLevel, type SpendMode,
 } from '../libs/spend';
-import PageSpinner from '../components/common/PageSpinner';
+import PageContentSkeleton from '../components/common/PageContentSkeleton';
 
 const percent = (span: number): DimensionValue => ((span * 100 / 6) + '%') as DimensionValue;
 
@@ -152,7 +152,7 @@ function Lobby({ wallet, open }: { wallet: string; open: (id: string) => void })
           </View>
         </View>
       </PageSection>
-      {list.isPending && <PageSpinner />}
+      {list.isPending && <PageContentSkeleton />}
       {list.isError && (
         <PageSection><KitButton label={t('games.spend.retryList')} onPress={() => void list.refetch()} /></PageSection>
       )}
@@ -213,7 +213,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
   }, [deadline, focused]);
 
   if (!game) {
-    if (!detail.isError) return <PageSpinner />;
+    if (!detail.isError) return <PageContentSkeleton />;
     return (
       <PageEmpty title={t('games.spend.unavailable')} action={
         <View style={styles.row}>

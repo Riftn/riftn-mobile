@@ -16,6 +16,7 @@ import {
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon, { type IconName } from "../ui/Icon";
 import {
   DEHUB_PICKS,
@@ -427,7 +428,7 @@ function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiShe
   const previewAnimated = !!preview?.anim && (!tone || !preview.skins);
 
   return (
-    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" maxHeight="70%" blurIntensity={40}>
+    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" dragFromContent={!adding} maxHeight="70%" blurIntensity={40}>
       <View style={[styles.wrap, { height: sheetHeight }]}>
         {/* Search + skin tone */}
         <View style={styles.topBar}>
@@ -520,6 +521,7 @@ function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiShe
           </View>
         ) : (
           <FlatList
+            renderScrollComponent={(props) => <SheetScrollView {...props} />}
             ref={listRef}
             data={rows}
             keyExtractor={rowKey}

@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "कमाई",
-    "playcoins": "PlayCoins",
+    "activity": "गतिविधि",
+    "playcoins": "खेल के सिक्का",
     "launchpad": "लॉन्चपैड",
     "nfts": "NFT",
     "fractions": "फ़्रैक्शन",
@@ -3413,6 +3414,7 @@
     "dark": "अंधार",
     "system": "सिस्टम",
     "systemLight": "सिस्टम हल्का",
+    "colourful": "Colourful",
     "immersive": "सुरुचिपूर्ण, सुरुचिपूर्ण",
     "minimal": "मिनिमल",
     "cosmic": "कैल्शियम पिक्सेल, कैल्शियम पिक्सेल",
@@ -4629,6 +4631,7 @@
     "paidPpv": "पेड PPV",
     "images": "फोटो",
     "videos": "वीडियो",
+    "music": "गाना",
     "textPosts": "टेक्स्ट पोस्ट",
     "failedToLoad": "बुकमार्क लोड नइ हो पावल",
     "errorMessage": "तोहर बुकमार्क लोड करे में गड़बड़। फिर से कोशिश करो।",
@@ -4674,6 +4677,7 @@
     "communityChatMany": "{{name}} + {{others}} आउ लोग “{{community}}” में मैसेज भेजलन",
     "communityChatOne": "{{name}} “{{community}}” में एगो मैसेज भेजलक",
     "custom": {
+      "affiliateJoined": "{{name}} तोहर इनवाइट लिंक से Riftn ज्वाइन कइलक",
       "bountyApplied": "{{name}} ने तुझारी बाउंटी पर अप्लाई कियो",
       "bountyAppliedNamed": "{{name}} ने तुझारी बाउंटी “{{title}}” पर अप्लाई कियो",
       "bountyReply": "{{name}} ने तुझारी बाउंटी पर रिप्लाई कियो",

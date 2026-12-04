@@ -51,7 +51,7 @@ import SuperPowersOrbit, { type OrbitPower } from "../components/superpowers/Sup
 import BuyDhbSheet from "../components/Dpay/BuyDhbSheet";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import { systemColors } from "../theme/colors";
-import PageSpinner from "../components/common/PageSpinner";
+import PageContentSkeleton from "../components/common/PageContentSkeleton";
 
 /** Total slot minutes a tier holds per cycle — the number worth comparing. */
 function formatMinutes(total: number): string {
@@ -155,11 +155,7 @@ export default function SuperPowersScreen() {
             <KitButton
               label={teamUp.label}
               onPress={() => setTeamUpOpen(true)}
-              disabled={!DIGITAL_PURCHASES_ENABLED}
             />
-            {!DIGITAL_PURCHASES_ENABLED ? (
-              <Text style={styles.muted}>{t("storefront.unavailable")}</Text>
-            ) : null}
           </PageSection>
         ) : null}
 
@@ -171,7 +167,7 @@ export default function SuperPowersScreen() {
           onSelect={power => setSelectedKey(power.key)}
           core={
             loadingStatus ? (
-              <PageSpinner color="#fff" />
+              <PageContentSkeleton />
             ) : status?.tier ? (
               <>
                 {badgeImage(status.tier) ? (
@@ -201,7 +197,8 @@ export default function SuperPowersScreen() {
           const isTeamUp = power.key === "team_up";
           const usable = unlocked && power.available;
           const canViewHistory = !isTeamUp && (!!status?.tier || bookedPowers.has(power.key));
-          const showAction = DIGITAL_PURCHASES_ENABLED && (isTeamUp || usable);
+          // Team up is free, so it stays usable where paid powers are hidden.
+          const showAction = isTeamUp || (DIGITAL_PURCHASES_ENABLED && usable);
           const unlockBadge = badgeImage(power.tier);
           const unlockTier = power.tier ? badgeLabel(power.tier) : "";
           const allowance =
@@ -217,7 +214,7 @@ export default function SuperPowersScreen() {
                   <View style={styles.detailTag}>
                     {isTeamUp ? (
                       <Text style={styles.detailTagText}>
-                        {t(DIGITAL_PURCHASES_ENABLED ? "superpowers.openToEveryone" : "storefront.unavailable")}
+                        {t("superpowers.openToEveryone")}
                       </Text>
                     ) : !power.available ? (
                       <Text style={styles.detailTagText}>{t("screens.comingSoon")}</Text>
@@ -235,7 +232,7 @@ export default function SuperPowersScreen() {
               {!isTeamUp && usable && allowance !== undefined ? (
                 <Text style={styles.detailUses}>{t("superpowers.usesLeft", { count: allowance })}</Text>
               ) : null}
-              {!DIGITAL_PURCHASES_ENABLED && (isTeamUp || usable) ? (
+              {!DIGITAL_PURCHASES_ENABLED && !isTeamUp && usable ? (
                 <Text style={styles.detailUses}>{t("storefront.unavailable")}</Text>
               ) : null}
               {canViewHistory || showAction ? (
@@ -289,7 +286,7 @@ export default function SuperPowersScreen() {
         <PageSection title={t("superpowers.whatEachTierGrants")}>
         {loadingLadder ? (
           <View style={styles.loading}>
-            <PageSpinner color="#fff" />
+            <PageContentSkeleton />
           </View>
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
@@ -316,14 +313,15 @@ export default function SuperPowersScreen() {
         </PageSection>
       </ScrollView>
 
-      {/* Spending and Team Up depend on the effective badge tier, which can be token-linked. */}
+      {/* Buying and spending stay out of the App Store build. Team up is free
+          (no purchase), so it opens everywhere (Requests 45d2ad25). */}
       {DIGITAL_PURCHASES_ENABLED ? (
         <>
           <BuyDhbSheet visible={buyOpen} onClose={() => setBuyOpen(false)} onDelivered={() => void refetchStatus()} />
           <SpendPowerSheet power={spending} address={myAddress} onClose={() => setSpending(null)} />
-          <TeamUpSheet visible={teamUpOpen} onClose={() => setTeamUpOpen(false)} address={myAddress} />
         </>
       ) : null}
+      <TeamUpSheet visible={teamUpOpen} onClose={() => setTeamUpOpen(false)} address={myAddress} />
 
       <GlassModal
         visible={!!historyPower}

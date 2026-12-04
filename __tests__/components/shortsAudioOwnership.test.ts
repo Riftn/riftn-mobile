@@ -26,7 +26,12 @@ describe('Shorts audio ownership', () => {
     // Only a loaded player is started early, silently.
     expect(source).toContain('if (player.status !== "readyToPlay" || player.playing) return;');
     expect(source).toContain('setPlayerProp(player, "muted", true);');
-    // A short being left gets the viewer's sound setting back when it stops.
+    // The sound belongs to the active cell until the page is committed.
+    const drag = source.slice(source.indexOf('const updatePeek ='), source.indexOf('const commitPage ='));
+    expect(drag).toContain('peekHandles.get(key)?.start()');
+    expect(drag).not.toMatch(/silence|hear\(|muted/);
+    expect(source).toContain('if (!ownsVideo || !isActive) return;');
+    expect(source).not.toMatch(/onFirstFrameRender=.*recovery\.progress/);
     expect(source).toContain('setPlayerProp(player, "muted", isMutedRef.current);');
   });
 

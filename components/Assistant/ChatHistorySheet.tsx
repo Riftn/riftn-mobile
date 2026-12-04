@@ -19,11 +19,8 @@ import Animated, {
   runOnJS,
   Easing,
 } from 'react-native-reanimated';
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from 'react-native-gesture-handler';
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from '../ui/Icon';
 import {
@@ -197,24 +194,6 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, sheetHeight]);
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 60 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -290,43 +269,45 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
           />
         </Animated.View>
 
-        <Animated.View
-          style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom }, sheetStyle]}
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible}
+          headerHeight={92}
+          style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom }]}
         >
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
-          <GestureDetector gesture={panGesture}>
-            <Animated.View>
-              <View style={s.handleWrap}>
-                <View style={s.handle} />
-              </View>
-              <View style={s.header}>
-                <Text style={s.headerTitle}>{t('assistant.chatHistory')}</Text>
-                {conversations.length > 0 && (
-                  <TouchableOpacity onPress={onClearAll} activeOpacity={0.7}>
-                    <Text style={s.clearText}>{t('assistant.clearAll')}</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-              <View style={s.tabs}>
-                <TouchableOpacity
-                  style={[s.tab, activeTab === 'chats' && s.tabActive]}
-                  onPress={() => setActiveTab('chats')}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[s.tabText, activeTab === 'chats' && s.tabTextActive]}>{t('assistant.chats')}</Text>
+          <Animated.View>
+            <View style={s.handleWrap}>
+              <View style={s.handle} />
+            </View>
+            <View style={s.header}>
+              <Text style={s.headerTitle}>{t('assistant.chatHistory')}</Text>
+              {conversations.length > 0 && (
+                <TouchableOpacity onPress={onClearAll} activeOpacity={0.7}>
+                  <Text style={s.clearText}>{t('assistant.clearAll')}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  style={[s.tab, activeTab === 'media' && s.tabActive]}
-                  onPress={() => setActiveTab('media')}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[s.tabText, activeTab === 'media' && s.tabTextActive]}>{_copy("copy.d357175cfe89", { defaultValue: "Media" })}{media.length > 0 ? ` (${media.length})` : ''}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </Animated.View>
-          </GestureDetector>
+              )}
+            </View>
+            <View style={s.tabs}>
+              <TouchableOpacity
+                style={[s.tab, activeTab === 'chats' && s.tabActive]}
+                onPress={() => setActiveTab('chats')}
+                activeOpacity={0.7}
+              >
+                <Text style={[s.tabText, activeTab === 'chats' && s.tabTextActive]}>{t('assistant.chats')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[s.tab, activeTab === 'media' && s.tabActive]}
+                onPress={() => setActiveTab('media')}
+                activeOpacity={0.7}
+              >
+                <Text style={[s.tabText, activeTab === 'media' && s.tabTextActive]}>{_copy("copy.d357175cfe89", { defaultValue: "Media" })}{media.length > 0 ? ` (${media.length})` : ''}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
 
           {activeTab === 'media' ? (
             media.length === 0 ? (
@@ -338,6 +319,7 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
               </View>
             ) : (
               <FlatList
+                renderScrollComponent={(props) => <SheetScrollView {...props} />}
                 key="media"
                 data={media}
                 numColumns={MEDIA_COLUMNS}
@@ -355,6 +337,7 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
             </View>
           ) : (
             <FlatList
+              renderScrollComponent={(props) => <SheetScrollView {...props} />}
               key="chats"
               data={conversations}
               renderItem={renderItem}
@@ -363,7 +346,7 @@ const ChatHistorySheetComponent: React.FC<ChatHistorySheetProps> = ({
               showsVerticalScrollIndicator={false}
             />
           )}
-        </Animated.View>
+        </DraggableSheet>
       </GestureHandlerRootView>
     </Modal>
   );

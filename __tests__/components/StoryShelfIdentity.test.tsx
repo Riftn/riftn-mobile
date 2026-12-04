@@ -86,8 +86,8 @@ it('hides the Moment cover and keeps separate Live, Story, and Create controls',
   const plus = createTile.findByProps({ name: 'Plus' });
   expect(tree.root.findByProps({ name: 'River Song', size: 36 })).toBeTruthy();
   expect(createTile.props.height).toBe(52);
-  expect(plus.props.size).toBe(24);
-  expect(plus.parent?.props.style).toContainEqual(expect.objectContaining({ width: 52, height: 52, borderRadius: 15 }));
+  expect(plus.props.size).toBe(18);
+  expect(plus.parent?.props.style).toContainEqual(expect.objectContaining({ width: 43, height: 43, borderRadius: 10.5 }));
   expect(mockOpenStory).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });

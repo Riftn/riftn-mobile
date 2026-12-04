@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * The main view of the Fractions screen: every part of the market on one
  * scrolling page, in tab order (Fractions, NFTs, Drops, Portfolio, Activity).
@@ -213,7 +214,7 @@ const NftsRow = memo(function NftsRow({ onOpenNft }: { onOpenNft: (n: NftTarget)
         name: o.nftName?.trim() || `#${o.tokenId}`,
         image: o.nftImage,
         postTokenId: listingPostTokenId(o),
-        sub: `${formatPrice(o.price, o.currencyDecimals)} ${o.currencySymbol}`,
+        sub: `${formatPrice(o.price, o.currencyDecimals)} ${ppvTokenLabel(o.currencySymbol)}`,
       });
     }
     for (const n of showcase.data?.items ?? []) {
@@ -285,7 +286,7 @@ const DropsRow = memo(function DropsRow({ onOpenPost, onOpenNft }: { onOpenPost:
             art={<NftArt uri={a.nftImage} style={StyleSheet.absoluteFill} width={300} />}
             chip={t("collect.auctionChip", { defaultValue: "Auction" })}
             title={a.nftName || `#${a.tokenId}`}
-            sub={`${formatPrice(a.topBid ?? a.startPrice, a.currencyDecimals)} ${a.currencySymbol}`}
+            sub={`${formatPrice(a.topBid ?? a.startPrice, a.currencyDecimals)} ${ppvTokenLabel(a.currencySymbol)}`}
           />
         ))}
       </Row>

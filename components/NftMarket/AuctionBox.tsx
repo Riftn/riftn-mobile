@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * Auctions inside the NFT sheet. A bid is a DHB offer that meets the auction's
  * minimum, so the money stays in the bidder's wallet until the seller accepts
@@ -70,7 +71,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
   const me = signer?.account?.toLowerCase() ?? "";
 
   const decimals = auction?.currencyDecimals ?? dhb?.decimals ?? 18;
-  const symbol = auction?.currencySymbol ?? dhb?.symbol ?? "DHB";
+  const symbol = ppvTokenLabel(auction?.currencySymbol ?? dhb?.symbol ?? "DHB");
   const fmt = (wei: string | null | undefined) => (wei ? `${formatPrice(wei, decimals)} ${symbol}` : "—");
   const amount = parse(price, decimals);
   const minimum = auction ? BigInt(auction.minimumBid ?? auction.startPrice) : 0n;
@@ -121,7 +122,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
       holder: auction.seller,
     }));
     await collect.bidPosted(auction.id, order.orderHash).catch(() => undefined);
-  }, t("collect.bidPlaced", { defaultValue: "Bid placed. Your DHB stays in your wallet until the seller accepts." }));
+  }, t("collect.bidPlaced", { defaultValue: "Bid placed. Your RIFT stays in your wallet until the seller accepts." }));
 
   const acceptTop = () => run("accept", async () => {
     if (!signer || !auction) return;
@@ -129,7 +130,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
     if (!order) throw new Error(t("collect.bidGone", { defaultValue: "That bid is no longer valid. Close this and open it again." }));
     await fillOrder(signer, order, auction.tokenId);
     await collect.settle(auction.id, order.orderHash).catch(() => undefined);
-  }, t("collect.auctionSold", { defaultValue: "Sold to the top bidder. The DHB is in your wallet." }));
+  }, t("collect.auctionSold", { defaultValue: "Sold to the top bidder. The RIFT is in your wallet." }));
 
   const cancel = () => run("cancel", async () => auction && collect.cancelAuction(auction.id),
     t("collect.auctionCancelled", { defaultValue: "Auction ended without a sale" }));
@@ -144,7 +145,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
     return (
       <View style={{ gap: 12 }}>
         <Text style={styles.title}>{t("collect.startAuction", { defaultValue: "Start an auction" })}</Text>
-        <NumberField label={t("collect.startPrice", { defaultValue: "Lowest bid you accept (DHB)" })} value={price} onChange={setPrice} decimal unit={<Text style={styles.unit}>DHB</Text>} />
+        <NumberField label={t("collect.startPrice", { defaultValue: "Lowest bid you accept (RIFT)" })} value={price} onChange={setPrice} decimal unit={<Text style={styles.unit}>RIFT</Text>} />
         <View style={styles.chips}>
           {DURATIONS.map((h) => (
             <Pressable key={h} onPress={() => setHours(h)} style={[styles.chip, hours === h && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: hours === h }}>
@@ -153,7 +154,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
           ))}
         </View>
         <Text style={sheetStyles.footnote}>
-          {t("collect.auctionHow", { defaultValue: "Each new bid must beat the last by 5%. When time is up you pick the winner and the NFT and DHB swap in one step." })}
+          {t("collect.auctionHow", { defaultValue: "Each new bid must beat the last by 5%. When time is up you pick the winner and the NFT and RIFT swap in one step." })}
         </Text>
         <PrimaryButton label={t("collect.start", { defaultValue: "Start" })} onPress={start} loading={busy === "start"} disabled={locked || amount <= 0n} />
         <PrimaryButton secondary label={t("nftMarket.back", { defaultValue: "Back" })} onPress={() => setForm("none")} disabled={!!busy} />

@@ -1,5 +1,21 @@
 {
-  "dmVideo": {"text": "Testo", "textPlaceholder": "Scrivi qui", "split": "Dividi", "pieceDelete": "Elimina", "pieceRestore": "Rimetti", "splitReset": "Unisci tutto", "splitHint": "Dividi sulla linea gialla, poi tocca un pezzo per eliminarlo", "textBox": "Sfondo", "textRemove": "Rimuovi testo", "textClean": "Semplice", "textBold": "Grassetto", "textSerif": "Serif", "textMono": "Mono", "textSize": "Dimensione testo", "textHint": "Aggiungi parole che restano su tutto il video. Trascina per spostare, pizzica per la dimensione.", "textAdd": "Aggiungi testo", 
+  "dmVideo": {
+    "text": "Testo",
+    "textPlaceholder": "Scrivi qui",
+    "split": "Dividi",
+    "pieceDelete": "Elimina",
+    "pieceRestore": "Rimetti",
+    "splitReset": "Unisci tutto",
+    "splitHint": "Dividi sulla linea gialla, poi tocca un pezzo per eliminarlo",
+    "textBox": "Sfondo",
+    "textRemove": "Rimuovi testo",
+    "textClean": "Semplice",
+    "textBold": "Grassetto",
+    "textSerif": "Serif",
+    "textMono": "Mono",
+    "textSize": "Dimensione testo",
+    "textHint": "Aggiungi parole che restano su tutto il video. Trascina per spostare, pizzica per la dimensione.",
+    "textAdd": "Aggiungi testo",
     "cover": "Copertina",
     "trim": "Ritaglia",
     "mirror": "Specchia",
@@ -3035,7 +3051,8 @@
   },
   "nav": {
     "earnings": "Guadagni",
-    "playcoins": "PlayCoins",
+    "activity": "Attività",
+    "playcoins": "Monete di gioco",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "home, feed, post recenti, per te, seguiti, prima pagina",
@@ -3475,6 +3492,7 @@
     "dark": "Scuro",
     "system": "Sistema",
     "systemLight": "Sistema Chiaro",
+    "colourful": "Colorato",
     "immersive": "Immersive",
     "minimal": "Minimale",
     "cosmic": "Cosmic Pixels",
@@ -3978,7 +3996,8 @@
     "messagesShowCount": "Mostra il numero su Messaggi",
     "messagesShowCountDesc": "Vedi quanti messaggi non hai letto invece del solo bagliore",
     "pushNotRegisteredDescIos": "Le notifiche non possono raggiungerti quando l'app è chiusa: questo iPhone non si è mai registrato per le notifiche push. Verifica che le notifiche per Riftn siano consentite in Impostazioni, poi riapri l'app.",
-    "tipsOffNote": "Mance e invii a te sono disattivati mentre questa opzione è attiva. Disattivala per ricevere di nuovo mance."
+    "tipsOffNote": "Mance e invii a te sono disattivati mentre questa opzione è attiva. Disattivala per ricevere di nuovo mance.",
+    "themeBuilding": "In arrivo"
   },
   "common": {
     "refresh": "Aggiorna",
@@ -4676,6 +4695,7 @@
     "paidPpv": "PPV pagati",
     "images": "Immagini",
     "videos": "Video",
+    "music": "Musica",
     "textPosts": "Post testuali",
     "failedToLoad": "Caricamento segnalibri fallito",
     "errorMessage": "Si è verificato un errore nel caricamento dei segnalibri. Riprova.",
@@ -4718,6 +4738,7 @@
   },
   "notifications": {
     "custom": {
+      "affiliateJoined": "{{name}} si è unito a Riftn con il tuo link di invito",
       "bountyApplied": "{{name}} ha presentato domanda al tuo bounty",
       "bountyAppliedNamed": "{{name}} ha presentato domanda al tuo bounty “{{title}}”",
       "bountyReply": "{{name}} ha risposto al tuo bounty",

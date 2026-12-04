@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "الأرباح",
-    "playcoins": "PlayCoins",
+    "activity": "النشاط",
+    "playcoins": "عملات اللعب",
     "launchpad": "منصة الإطلاق",
     "nfts": "NFT",
     "fractions": "الأجزاء",
@@ -3424,6 +3425,7 @@
     "dark": "غامق",
     "system": "النظام",
     "systemLight": "النظام فاتح",
+    "colourful": "Colourful",
     "immersive": "غامرة",
     "minimal": "بسيط",
     "cosmic": "كوسميك بيكسيلز",
@@ -4629,6 +4631,7 @@
     "paidPpv": "PPV مدفوع",
     "images": "صور",
     "videos": "فيديوهات",
+    "music": "موسيقى",
     "textPosts": "بوستات نصية",
     "failedToLoad": "فشل تحميل المحفوظات",
     "errorMessage": "حصل خطأ في تحميل محفوظاتك. جرّب تاني.",
@@ -4674,6 +4677,7 @@
     "communityChatMany": "{{name}} + {{others}} تانيين بعتوا رسايل في “{{community}}”",
     "communityChatOne": "{{name}} بعت رسالة في “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط الدعوة بتاعك",
       "bountyApplied": "{{name}} سجل على مناقصةك",
       "bountyAppliedNamed": "{{name}} سجل على مناقصةك “{{title}}”",
       "bountyReply": "{{name}} رد على مناقصةك",

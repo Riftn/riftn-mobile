@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "Thu nhập",
-    "playcoins": "PlayCoins",
+    "activity": "Hoạt động",
+    "playcoins": "Xu chơi",
     "launchpad": "Bệ phóng",
     "findWords": {
       "home": "trang chủ, bảng tin, bài mới nhất, dành cho bạn, đang theo dõi, trang nhất",
@@ -3476,6 +3477,7 @@
     "dark": "Tối",
     "system": "Hệ thống",
     "systemLight": "Hệ thống sáng",
+    "colourful": "Đầy màu sắc",
     "immersive": "Immersive",
     "minimal": "Tối giản",
     "cosmic": "Cosmic Pixels",
@@ -3978,7 +3980,8 @@
     "messagesShowCount": "Hiện số trên Tin nhắn",
     "messagesShowCountDesc": "Xem có bao nhiêu tin nhắn chưa đọc thay vì chỉ có ánh sáng",
     "pushNotRegisteredDescIos": "Thông báo không đến được khi ứng dụng đóng: iPhone này chưa từng đăng ký nhận thông báo đẩy. Kiểm tra Riftn đã được cho phép thông báo trong Cài đặt, rồi mở lại ứng dụng.",
-    "tipsOffNote": "Tip và chuyển tiền cho bạn bị tắt khi tùy chọn này bật. Tắt nó đi để nhận tip trở lại."
+    "tipsOffNote": "Tip và chuyển tiền cho bạn bị tắt khi tùy chọn này bật. Tắt nó đi để nhận tip trở lại.",
+    "themeBuilding": "Sắp ra mắt"
   },
   "common": {
     "refresh": "Làm mới",
@@ -4686,6 +4689,7 @@
     "paidPpv": "PPV đã trả tiền",
     "images": "Hình ảnh",
     "videos": "Video",
+    "music": "Âm nhạc",
     "textPosts": "Bài viết chữ",
     "failedToLoad": "Không tải được các mục đã lưu",
     "errorMessage": "Đã xảy ra lỗi khi tải các mục đã lưu. Vui lòng thử lại.",
@@ -4731,6 +4735,7 @@
     "communityChatMany": "{{name}} + {{others}} người khác đã gửi tin nhắn trong “{{community}}”",
     "communityChatOne": "{{name}} đã gửi một tin nhắn trong “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} đã tham gia Riftn qua liên kết mời của bạn",
       "bountyApplied": "{{name}} đã nộp đơn cho bounties của bạn",
       "bountyAppliedNamed": "{{name}} đã nộp đơn cho bounties của bạn “{{title}}”",
       "bountyReply": "{{name}} đã trả lời bounties của bạn",

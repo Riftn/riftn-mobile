@@ -20,7 +20,8 @@ describe("pages reopen with what they last showed", () => {
   it("Communities draws its rows after the first frame, with card shapes until then", () => {
     expect(communities).toContain("useDeferredValue(flatData, NO_ROWS)");
     expect(communities).toContain("data={rows}");
-    expect(communities).toContain("loading || filling ?");
+    expect(communities).toContain("const listLoading = showGroups ? directory.isLoading : loading || filling;");
+    expect(communities).toContain("listLoading ? (");
   });
 
   it("Leaderboard draws the default board the session already loaded", () => {

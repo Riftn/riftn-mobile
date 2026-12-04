@@ -27,7 +27,6 @@ import {
   useWindowDimensions,
   Image,
   Modal,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -40,7 +39,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon, { type IconName } from '../ui/Icon';
@@ -287,19 +287,6 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [isPaying, onClose, translateY, backdropOpacity, sheetHeight]);
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 60 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
 
   /* ── Confirm ─────────────────────────────────────────────────────────── */
@@ -421,18 +408,21 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={closeSheet} />
         </Animated.View>
 
-        <Animated.View style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom + 16 }, sheetStyle]}>
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible && !isPaying}
+          headerHeight={24}
+          style={[s.sheet, { maxHeight: sheetHeight, paddingBottom: insets.bottom + 16 }]}>
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, s.overlay]} />
 
-          <GestureDetector gesture={panGesture}>
-            <Animated.View>
-              <View style={s.handleWrap}>
-                <View style={s.handle} />
-              </View>
-            </Animated.View>
-          </GestureDetector>
+          <Animated.View>
+            <View style={s.handleWrap}>
+              <View style={s.handle} />
+            </View>
+          </Animated.View>
 
-          <ScrollView style={{ flexGrow: 0 }} showsVerticalScrollIndicator={false} bounces={false}>
+          <SheetScrollView style={{ flexGrow: 0 }} showsVerticalScrollIndicator={false} bounces={false}>
             <View style={s.headerRow}>
               <View style={s.headerLeft}>
                 <Icon name={icon} size={22} color="#F9FBFF" />
@@ -600,7 +590,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
                 </Text>
               </View>
             )}
-          </ScrollView>
+          </SheetScrollView>
 
           <View style={s.footer}>
             <TouchableOpacity
@@ -632,7 +622,7 @@ const CreditPaywallSheetComponent: React.FC<CreditPaywallSheetProps & {
             </TouchableOpacity>
             )}
           </View>
-        </Animated.View>
+        </DraggableSheet>
       </GestureHandlerRootView>
     </Modal>
   );

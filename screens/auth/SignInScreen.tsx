@@ -129,6 +129,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
   // keyboard opens over the field that was just revealed.
   const { scrollViewProps, scrollIntoView } = useScrollFieldIntoView();
   const [pendingEmail, setPendingEmail] = useState("");
+  const [codeRevision, setCodeRevision] = useState(0);
   const [emailResendAt, setEmailResendAt] = useState(() => lastEmailCode?.resendAt ?? 0);
   const [emailNotice, setEmailNotice] = useState<string | null>(null);
   const [pendingPhone, setPendingPhone] = useState("");
@@ -743,6 +744,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     setCurrentProvider("email");
     try {
       const sent = await sendEmailOtp(email);
+      if (resend && !sent.alreadySent) setCodeRevision((value) => value + 1);
       const resendAt = Date.now() + sent.retryInSeconds * 1000;
       lastEmailCode = { email: address, resendAt };
       setEmailResendAt(resendAt);
@@ -792,6 +794,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
     setCurrentProvider("phone");
     try {
       await sendPhoneOtp(phone);
+      setCodeRevision((value) => value + 1);
       setPendingPhone(phone);
       setAuthStep("phone-code");
     } catch (e: any) {
@@ -912,6 +915,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                 </>
               ) : authStep === "email-code" ? (
                 <EmailCodeEntry
+                  codeRevision={codeRevision}
                   email={pendingEmail}
                   onSubmit={handleEmailCodeSubmit}
                   onBack={() => { setInlineError(null); setAuthStep("main"); }}
@@ -924,6 +928,7 @@ function SignInFlow({ navigation, isFocused, onClose }: {
                 />
               ) : (
                 <EmailCodeEntry
+                  codeRevision={codeRevision}
                   email={pendingPhone}
                   onSubmit={handlePhoneCodeSubmit}
                   onBack={() => { setInlineError(null); setAuthStep("main"); }}

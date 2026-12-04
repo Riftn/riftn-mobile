@@ -1,3 +1,5 @@
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AGENT_RECIPES } from "../../libs/editor/agentRecipes";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
@@ -99,13 +101,14 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       {/* The modal window is edge-to-edge, so Android neither resizes it for
           the keyboard nor keeps it off the nav bar. The keyboard view fills the
           modal so its size never changes, and the sheet and its list shrink
           to keep the input above the keys. */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <Pressable className="flex-1 bg-black/40" onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")} />
-        <View className="rounded-t-3xl bg-theme-neutrals-800 px-4 pt-4" style={{ maxHeight: 560, flexShrink: 1, paddingBottom: kbUp ? 0 : insets.bottom }}>
+        <DraggableSheet onPullClose={onClose} className="rounded-t-3xl bg-theme-neutrals-800 px-4 pt-4" style={{ maxHeight: 560, flexShrink: 1, paddingBottom: kbUp ? 0 : insets.bottom }}>
           <View className="flex-row items-center mb-3" style={{ gap: 8 }}>
             <Icon name="Sparkles" size={18} color="#fff" />
             <Text className="flex-1 text-white text-base font-semibold">{t("editor.agent.introTitle")}</Text>
@@ -120,7 +123,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
             className="mb-3 self-start rounded-lg border border-white/15 px-3 py-2">
             <Text className="text-xs font-semibold text-white">{t('upload.generateContent', { defaultValue: 'Generate content' })}</Text>
           </Pressable>}
-          <ScrollView ref={scroll} style={{ maxHeight: 360, flexShrink: 1 }} contentContainerStyle={{ gap: 8, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
+          <SheetScrollView ref={scroll} style={{ maxHeight: 360, flexShrink: 1 }} contentContainerStyle={{ gap: 8, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
             {entries.length === 0 && (
               <>
                 <Text className="text-theme-neutrals-300 text-sm">{t("editor.agent.introBody")}</Text>
@@ -209,7 +212,7 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
                 <Text className="text-theme-neutrals-300 text-sm">{t("editor.agent.working")}</Text>
               </View>
             )}
-          </ScrollView>
+          </SheetScrollView>
 
           {!highlights?.ranges?.length && !assembly?.state.sourceId && <View style={{ gap: 4 }} className="mt-2 mb-1">
             <Text className="text-theme-neutrals-400 text-xs">{t("editor.highlights.title")}</Text>
@@ -264,8 +267,9 @@ export default function AgentSheet({ visible, entries, busy, onSend, queue = [],
               <Icon name="ArrowUp" size={18} color="#000" />
             </Pressable>
           </View>
-        </View>
+        </DraggableSheet>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

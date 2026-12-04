@@ -188,7 +188,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     if (!holding) saveShelfSeat(seat);
   }, [holding, seat]);
   if (holding ? lastSeat === "none" || (lastSeat === "ask" && !me) : hidden) return null;
-  if (holding ? lastSeat === "ask" : bare) return <><StoryCreateBar onActivityOptions={openBarMenu} />{menuElement}</>;
+  if (holding ? lastSeat === "ask" : bare) return <StoryCreateBar />;
 
   const showMe = !!(storiesEnabled && me && (pending || ownWatchable));
   const shownOthers = storiesEnabled ? others : [];
@@ -263,7 +263,7 @@ function CreateTile({ onActivityOptions }: { onActivityOptions: () => void }) {
   return (
     <StoryCreateTile height={PILL_H} onActivityOptions={onActivityOptions}>
       <View style={[styles.createKey, { borderColor: ring }]}>
-        <Icon name="Plus" size={24} color={ink} strokeWidth={2} />
+        <Icon name="Plus" size={18} color={ink} strokeWidth={2} />
       </View>
     </StoryCreateTile>
   );
@@ -473,7 +473,8 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
 const styles = StyleSheet.create({
   restore: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36, marginVertical: 6, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1 },
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
-  createKey: { width: PILL_H, height: PILL_H, borderRadius: PILL_RADIUS, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  // Same size as the ringed faces in the pills, like the web row (Requests c6031b59).
+  createKey: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
   singleRow: { width: "100%" },
   pill: {

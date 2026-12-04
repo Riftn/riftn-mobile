@@ -91,12 +91,12 @@ afterEach(() => {
 
 // A failed category load used to leave the tune step on a spinner that never
 // stopped, with Save still live and clearing the home category.
-it('offers Retry instead of an endless spinner when categories fail to load, and recovers on retry', async () => {
+it('offers Retry instead of an endless placeholder when categories fail to load, and recovers on retry', async () => {
   mockGetCategoriesCached.mockResolvedValueOnce([]);
   const tree = await renderAtTuneStep();
 
   expect(textNodes(tree, 'common.failedToLoad')).toHaveLength(1);
-  expect(tree.root.findAllByType('ActivityIndicator' as any)).toHaveLength(0);
+  expect(tree.root.findAll(node => node.type === 'View' as any && node.props.accessibilityRole === 'progressbar')).toHaveLength(0);
   expect(tree.root.findAllByType('Slider' as any)).toHaveLength(0);
   expect(pressableWithText(tree, 'promptFeed.save').props.disabled).toBe(true);
 
@@ -115,11 +115,11 @@ it('offers Retry instead of an endless spinner when categories fail to load, and
   act(() => tree.unmount());
 });
 
-it('keeps the spinner while the first load is still in flight', async () => {
+it('keeps the skeleton while the first load is still in flight', async () => {
   mockGetCategoriesCached.mockReturnValueOnce(new Promise(() => {}));
   const tree = await renderAtTuneStep();
 
-  expect(tree.root.findAllByType('ActivityIndicator' as any)).toHaveLength(1);
+  expect(tree.root.findAll(node => node.type === 'View' as any && node.props.accessibilityRole === 'progressbar')).toHaveLength(1);
   expect(textNodes(tree, 'common.failedToLoad')).toHaveLength(0);
   act(() => tree.unmount());
 });

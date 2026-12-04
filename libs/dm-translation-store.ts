@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import { guessTextLanguage, isReadLanguage, subscribeReadLanguages } from './read-languages';
+import { guessTextLanguage, isOwnLanguage, isReadLanguage, subscribeReadLanguages } from './read-languages';
 import i18n from 'i18next';
 import { translateText, getUserLanguage } from '../services/translation.service';
 import { parseMomentReply } from './moment-reply';
@@ -7,6 +7,9 @@ import { toastError, toastSuccess } from './toast';
 import { ensureAiConsent, hasAiConsent } from './ai-consent';
 import { chatLineIsForeign } from './chat-language-hint';
 import { takeAutoTranslateSlot } from './auto-translate-budget';
+import { chatLineMatchesLanguage } from './chat-language-hint';
+import { noteSpeakerLanguage, speakerLanguage } from './chat-speaker-language';
+import { pushRecentTarget } from './translate-targets';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
@@ -19,9 +22,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * never reaches a provider that trains on its input.
  */
 export type DmTranslation =
-  | { status: 'loading' }
-  | { status: 'shown'; text: string; lang?: string }
-  | { status: 'hidden'; text: string; lang?: string };
+  | { status: 'loading'; to?: string }
+  | { status: 'shown'; text: string; lang?: string; to?: string }
+  | { status: 'hidden'; text: string; lang?: string; to?: string };
 
 const entries = new Map<string, DmTranslation>();
 const knownLang = (lang?: string | null): lang is string => !!lang && !['auto', 'und', 'unknown'].includes(lang);
@@ -80,6 +83,8 @@ export function primeDmPair(id: string, other: string): void {
 export async function toggleDmTranslation(id: string, content?: string | null): Promise<void> {
   const current = entries.get(id);
   if (current?.status === 'loading') return;
+  // A "Translate to…" result: Original puts the line back as written.
+  if (current?.to) return set(id, undefined);
   if (current?.status === 'shown') return set(id, { ...current, status: 'hidden' });
   if (current?.status === 'hidden') return set(id, { ...current, status: 'shown' });
 
@@ -121,6 +126,7 @@ async function composeLanguage(): Promise<string> {
 export async function translateOwnDm(id: string, content?: string | null): Promise<void> {
   const current = entries.get(id);
   if (current?.status === 'loading') return;
+  if (current?.to) return set(id, undefined);
   if (current?.status === 'shown') return set(id, { ...current, status: 'hidden' });
   if (current?.status === 'hidden') return set(id, { ...current, status: 'shown' });
 
@@ -150,6 +156,44 @@ export async function translateOwnDm(id: string, content?: string | null): Promi
   }
 }
 
+/**
+ * "Translate to…": any line, yours or theirs, into the language picked in the
+ * sheet. Private like the rest; replaces whatever translation was showing.
+ * `languageLabel` names the language for the "Already in …" note.
+ */
+export async function translateDmTo(
+  id: string,
+  content: string | null | undefined,
+  lang: string,
+  languageLabel: (code: string) => string,
+): Promise<void> {
+  const current = entries.get(id);
+  if (current?.status === 'loading') return;
+  const text = dmTranslatableText(content);
+  if (!dmTranslationProse(text).trim()) return;
+  pushRecentTarget(lang);
+  if (current?.to === lang && current.status !== 'shown') return set(id, { ...current, status: 'shown' });
+  if (current?.to === lang) return;
+  if (!hasAiConsent() && !(await ensureAiConsent())) return;
+  autoTried.add(id);
+  set(id, { status: 'loading', to: lang });
+  try {
+    const result = await translateText(text, lang, 'auto', { isChat: true, manualChat: true });
+    const out = result.translatedText?.trim();
+    if (result.sameLanguage || !out || out.toLowerCase() === text.trim().toLowerCase()) {
+      // Put back what was showing before, if anything.
+      set(id, current);
+      if (result.untranslated) toastError(i18n.t('copy.noTranslationFound', { defaultValue: "Couldn't translate this one. It may be slang or a name." }));
+      else toastSuccess(i18n.t('dmTranslateTo.already', { defaultValue: 'Already in {{language}}', language: languageLabel(lang) }));
+      return;
+    }
+    set(id, { status: 'shown', text: out, to: lang, ...(knownLang(result.sourceLang) && { lang: result.sourceLang }) });
+  } catch {
+    set(id, current);
+    toastError(i18n.t('copy.b9725da1e57f', { defaultValue: 'Translation failed. Please try again.' }));
+  }
+}
+
 const MIN_AUTO_LETTERS = 4;
 
 /**
@@ -158,12 +202,32 @@ const MIN_AUTO_LETTERS = 4;
  * letters, and a Latin line only when its own words say it is in another
  * language ("bom dia galera"). Slang and names stay as typed.
  */
-export function shouldAutoTranslateDm(content: string | null | undefined, readerLang: string): boolean {
+export function shouldAutoTranslateDm(content: string | null | undefined, readerLang: string, speaker?: string | null): boolean {
   const text = dmTranslationProse(dmTranslatableText(content)).replace(/\s+/g, ' ').trim();
   const letters = text.replace(/[^\p{L}]/gu, '');
   if (letters.length < MIN_AUTO_LETTERS) return false;
-  if (/^[\p{Script=Latin}]*$/u.test(letters)) return chatLineIsForeign(text, readerLang);
+  if (/^[\p{Script=Latin}]*$/u.test(letters)) {
+    return chatLineIsForeign(text, readerLang) || followsSpeakerLanguage(text, speakerLanguage(speaker), readerLang);
+  }
   return true;
+}
+
+/**
+ * A short line from someone whose other lines showed they write in another
+ * language goes with them (two lines in a row both translate, not just the
+ * one long enough to tell), unless it plainly reads as the reader's own.
+ */
+export function followsSpeakerLanguage(text: string, speakerLang: string | null, readerLang: string): boolean {
+  if (!speakerLang || isOwnLanguage(speakerLang, readerLang)) return false;
+  if (isOwnLanguage(guessTextLanguage(text), readerLang)) return false;
+  return !chatLineMatchesLanguage(text, readerLang);
+}
+
+/** A received line whose own words name a language tells us what its sender writes in. */
+export function noteDmSpeaker(speaker: string | null | undefined, content: string | null | undefined, readerLang: string): void {
+  if (!speaker) return;
+  const guess = guessTextLanguage(dmTranslationProse(dmTranslatableText(content)));
+  if (guess && !isOwnLanguage(guess, readerLang)) noteSpeakerLanguage(speaker, guess);
 }
 
 /**
@@ -171,7 +235,7 @@ export function shouldAutoTranslateDm(content: string | null | undefined, reader
  * unless the text actually changed, and never again for the same message (so
  * "Show original" sticks).
  */
-export async function autoTranslateDm(id: string, content?: string | null): Promise<void> {
+export async function autoTranslateDm(id: string, content?: string | null, speaker?: string | null): Promise<void> {
   if (autoTried.has(id) || entries.has(id)) return;
   if (!hasAiConsent()) return;
   const text = dmTranslatableText(content);
@@ -188,6 +252,7 @@ export async function autoTranslateDm(id: string, content?: string | null): Prom
     // The reader may have pressed Translate meanwhile; their answer stands.
     if (entries.has(id)) return;
     const lang = knownLang(result.sourceLang) ? result.sourceLang : undefined;
+    if (lang && !isOwnLanguage(lang, getUserLanguage())) noteSpeakerLanguage(speaker, lang);
     // A language on "Languages I read" is kept ready but not shown.
     set(id, { status: isReadLanguage(lang) ? 'hidden' : 'shown', text: result.translatedText, ...(lang && { lang }) });
   } catch {

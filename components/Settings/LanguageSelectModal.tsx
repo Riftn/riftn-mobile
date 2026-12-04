@@ -1,9 +1,10 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useCallback, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, TextInput, ScrollView, DevSettings } from "react-native";
+import { View, Text, TouchableOpacity, TextInput, DevSettings } from "react-native";
 import * as Updates from "expo-updates";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import { useOpenedOnce } from "../ui/WhenOpened";
 import Icon from "../ui/Icon";
 import { SUPPORTED_LANGUAGES, chooseLanguage } from "../../i18n";
@@ -83,7 +84,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
     <GlassModal
       visible={visible}
       onClose={onClose}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       maxHeight="82%"
       blurIntensity={30}
     >
@@ -134,7 +135,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
         </View>
 
         {/* Language list */}
-        <ScrollView
+        <SheetScrollView
           style={{ flexShrink: 1, marginTop: 10 }}
           nestedScrollEnabled
           showsVerticalScrollIndicator={false}
@@ -183,7 +184,7 @@ const LanguageSelectModal: React.FC<LanguageSelectModalProps> = ({
               </View>
             )}
           </View>
-        </ScrollView>
+        </SheetScrollView>
       </View>
     </GlassModal>
   );

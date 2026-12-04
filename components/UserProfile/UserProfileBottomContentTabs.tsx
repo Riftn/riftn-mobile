@@ -38,7 +38,7 @@ import {
 } from "../../services/feed.unified.service";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
+import { LinkedPlaylistContext, useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import { theme } from "../../theme";
 import ProfileImageGrid from "../Profile/ProfileImageGrid";
@@ -201,7 +201,8 @@ const UserProfileBottomContentTabsInner: React.FC<
   // The App Store build lists nobody else's paid plans (3.1.1), so another
   // creator's Subs tab, and a profile that opens on it, are left out.
   const subsHidden = IS_APP_STORE_BUILD && !isOwnProfile;
-  const startTab = subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
+  const linkedPlaylistId = React.useContext(LinkedPlaylistContext);
+  const startTab: ContentTab = linkedPlaylistId ? "playlists" : subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
   const { t } = useTranslation();
   const { isMinimal } = useAppTheme();
   const navigation = useNavigation<any>();
@@ -244,10 +245,11 @@ const UserProfileBottomContentTabsInner: React.FC<
   // taps afterwards must not be undone when the account record refreshes.
   const appliedDefaultFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!address || appliedDefaultFor.current === address) return;
-    appliedDefaultFor.current = address;
+    const destination = JSON.stringify([address, linkedPlaylistId]);
+    if (!address || appliedDefaultFor.current === destination) return;
+    appliedDefaultFor.current = destination;
     setActiveTab(startTab);
-  }, [address, startTab]);
+  }, [address, startTab, linkedPlaylistId]);
 
   // The header's Subscribe CTA lives one level up, so it asks for a tab rather
   // than owning one. Cleared immediately so a second press still works.
@@ -886,7 +888,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       case "playlists":
         return (
           <View style={{ flex: 1, marginTop: mt }}>
-            <PlaylistsRoute listRef={listRefFor(tab)} address={address} isOwnProfile={isOwnProfile} onBeforeNavigate={onClose} onScroll={scrollHandler} listHeader={isFullScreen ? fullScreenListHeader : undefined} />
+            <PlaylistsRoute key={linkedPlaylistId ?? "grid"} initialPlaylistId={linkedPlaylistId} listRef={listRefFor(tab)} address={address} isOwnProfile={isOwnProfile} onBeforeNavigate={onClose} onScroll={scrollHandler} listHeader={isFullScreen ? fullScreenListHeader : undefined} />
           </View>
         );
       default:

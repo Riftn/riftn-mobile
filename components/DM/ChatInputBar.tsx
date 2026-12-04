@@ -51,7 +51,6 @@ import LockPriceRow from "./LockPriceRow";
 const DM_ATTACH_LIMITS = { image: 10 * 1024 * 1024, video: 50 * 1024 * 1024, audio: 20 * 1024 * 1024 } as const;
 import GifPicker from "./GifPicker";
 import ChatAttachSheet, { type ChatAttachOption } from "./ChatAttachSheet";
-import { useChatCardAccent } from "./ChatCard";
 import WhenOpened from "../ui/WhenOpened";
 import SmartReplyTray from "./SmartReplyTray";
 import { useSmartReplies } from "../../hooks/useSmartReplies";
@@ -175,11 +174,15 @@ const TYPING_HEARTBEAT_MS = 2000;
 
 /* Composer metrics. The TextInput's own box is zeroed, Android font padding
  * included, or the text rides high in the field. */
-const LINE = 20;
-/* The B bar: a squared + (like our buttons), a round field with send inside. */
-const PLUS_BOX = { width: 38, height: 38, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.08)" } as const;
-const FIELD_BOX = { minHeight: 38, maxHeight: 140, borderRadius: 19, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", paddingLeft: 14, paddingRight: 4 } as const;
-const SEND_DOT = { width: 30, height: 30, borderRadius: 15, marginBottom: 3, marginLeft: 6 } as const;
+/* Same metrics as the Public Chat composer (LiveChatInput): every tool is
+ * one CONTROL-tall box and the field sits above them. */
+const CONTROL = 38;
+const CONTROL_BOX = { width: CONTROL, height: CONTROL } as const;
+const INPUT_BOX = { minHeight: 52, maxHeight: 128 } as const;
+/* Dark values in every theme: System Light's tone pass turns greys around. */
+const ICON = "#A1A1AA";
+const ICON_ACTIVE = "#F4F4F5";
+const ICON_OFF = "#52525B";
 /* The drawer + opens: four squared tiles a row, each with its name. */
 const TRAY = { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8, paddingTop: 6, paddingBottom: 10, rowGap: 12 } as const;
 const TRAY_CELL = { width: "25%", alignItems: "center" } as const;
@@ -188,8 +191,9 @@ const TRAY_LABEL = { marginTop: 6, fontSize: 11.5, fontWeight: "600", textAlign:
 const INPUT_TEXT = {
   margin: 0,
   padding: 0,
-  minHeight: LINE,
-  maxHeight: 124,
+  paddingTop: 4,
+  minHeight: 52,
+  maxHeight: 128,
   includeFontPadding: false,
   textAlignVertical: "top",
 } as const;
@@ -261,7 +265,6 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   const [gifUrl, setGifUrl] = useState<string | null>(null);
   const [gifPickerVisible, setGifPickerVisible] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
-  const accent = useChatCardAccent();
   // The paperclip: one button, then "photo or video" (gallery) or "file or
   // audio" (anything else on the phone).
   const [composerFocused, setComposerFocused] = useState(false);
@@ -766,7 +769,6 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   const hasContent = text.trim().length > 0 || !!media || !!gifUrl || studio.length > 0;
   // Show send button when there's content OR a tip is attached (tip-only send)
   const showSendButton = hasContent || tipAmount > 0;
-  const showVoiceAction = !showSendButton && !editingMessage && !sending;
   // The tray is up in every thread whose last word belongs to the other side —
   // the only moment a suggested reply means anything. Whether the drafter found
   // something to say is still a question the tray ANSWERS, with the orb there to
@@ -775,7 +777,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   const showTray =
     hasThread && awaitingReply && smartRepliesEnabled && !trayDismissed && !hasContent && !editingMessage && !composerFocused;
   const hasMediaOrGif = !!media || !!gifUrl || studio.length > 0;
-  const placeholder = hasMediaOrGif ? t("dm.addCaption") : t("dm.messagePlaceholder");
+  const placeholder = hasMediaOrGif ? t("dm.addCaption") : t("communities.typeMessage");
 
   // Fee / tip display logic
   const feeRequired = !!dmFee?.required && !dmFee?.hasFreeAccess;
@@ -816,14 +818,12 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
       clear: () => setText.complete(text, ""),
     });
   };
-  // Everything the composer had as its own button, now behind the +. Each
-  // tile runs exactly what its old button ran; one a chat doesn't allow
-  // (tips, polls, schedule while editing) is left out.
+  // What the row under the field has no room for, behind the +. Each tile
+  // runs exactly what its old button ran; one a chat doesn't allow (tips,
+  // polls, schedule while editing) is left out.
   // Built only while the drawer is open: closed, this ran on every key typed.
   const trayOptions: (ChatAttachOption & { onLongPress?: () => void })[] = !trayOpen ? [] : [
-    { key: "gallery", icon: "Image", label: t("dm.attachPhotoOrVideo", { defaultValue: "Photo or video" }), onPress: () => { void handlePickGallery(); } },
     { key: "any", icon: "Paperclip", label: t("dm.attachFileOrAudio", { defaultValue: "File or audio" }), onPress: () => { void handlePickAnyFile(); } },
-    { key: "gif", icon: "Smile", label: t("dm.trayGif", { defaultValue: "GIF & emoji" }), onPress: () => setGifPickerVisible(true) },
     ...(canAddTip && onTipPress
       ? [{ key: "tip", icon: "Gem" as const, label: t("dm.trayTip", { defaultValue: "Tip" }), onPress: onTipPress }]
       : []),
@@ -839,9 +839,6 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
     ...(clipImage
       ? [{ key: "paste", icon: "ClipboardPaste" as const, label: t("dm.pasteImage", { defaultValue: "Paste image" }), onPress: () => { void handlePasteImage(); } }]
       : []),
-    // These work on what is already typed, so they stay greyed out until there is some.
-    { key: "translate", icon: "Languages", label: t("common.translate"), onPress: () => { void translator.translate(); }, onLongPress: translator.openPicker, disabled: !text.trim() || translator.busy },
-    { key: "enhance", icon: "Sparkles", label: t("dm.trayFix", { defaultValue: "Fix with AI" }), onPress: () => { void handleEnhance(); }, disabled: !text.trim() },
   ];
 
   // The edit screen stays mounted (closed) while its picks sit above the box.
@@ -1162,118 +1159,144 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
               </TouchableOpacity>
             </Animated.View>
           )}
-          {/* One row: + on the left, the field with send inside it. Every other
-              button lives behind the +, in the drawer under this row. */}
-          <View className="flex-row items-end px-3 pt-2.5 pb-2" style={{ gap: 8 }}>
+          {/* The Public Chat composer, line for line: the words on top, one
+              row of tools under them (+, emoji, photo, mic, translate, AI,
+              send). What a DM has on top of that (files, tip, poll, schedule,
+              note) lives in the drawer the + opens. */}
+          <View className="mx-3 mt-3" style={INPUT_BOX}>
+            <TextInput
+              // A fresh field per edit: iOS keeps the old content height
+              // when a long message is dropped into a field it has already
+              // sized, so a second edit opened one line tall.
+              key={editingMessage ? `edit:${editingMessage._id}` : "compose"}
+              ref={inputRef}
+              value={text}
+              onChangeText={mentions.handleChangeText}
+              onSelectionChange={mentions.handleSelectionChange}
+              onFocus={() => { setComposerFocused(true); setTrayOpen(false); refreshClipImage(); }}
+              onBlur={() => {
+                setComposerFocused(false);
+                stopTyping();
+              }}
+              placeholder={placeholder}
+              placeholderTextColor="#8B8D90"
+              multiline
+              // The web build's textarea starts two rows tall; one, like the phones.
+              {...(Platform.OS === "web" ? { numberOfLines: 1 } : null)}
+              maxLength={DM_TEXT_MAX_LENGTH}
+              editable={!enhancing}
+              className="text-white text-[14px] leading-5"
+              style={INPUT_TEXT}
+            />
+          </View>
+          <View className="flex-row items-center justify-between px-2 pb-2 pt-1">
             <TouchableOpacity
               onPress={toggleTray}
               hitSlop={4}
-              activeOpacity={0.7}
+              activeOpacity={0.6}
               disabled={enhancing}
+              style={CONTROL_BOX}
+              className="items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel={t("liveChat.attachTitle")}
               accessibilityState={{ expanded: trayOpen, disabled: enhancing }}
               testID="dm-plus"
             >
-              {/* The fill sits on a plain View so System Light's colour pass
-                  turns the white of an open + into ink, as it does for chips. */}
-              <View className="items-center justify-center" style={[PLUS_BOX, trayOpen ? { backgroundColor: accent } : null]}>
-                {enhancing ? (
-                  <ActivityIndicator size={18} color="#F4F4F5" />
-                ) : (
-                  <Icon name={trayOpen ? "X" : "Plus"} size={22} color={trayOpen ? "#0B0B0C" : "#E4E4E7"} />
-                )}
-              </View>
+              <Icon name={trayOpen ? "X" : "Plus"} size={22} color={trayOpen ? ICON_ACTIVE : "#A6A9AC"} />
             </TouchableOpacity>
-            <View className="flex-1 flex-row items-end" style={FIELD_BOX}>
-              <View className="flex-1" style={{ paddingVertical: 9 }}>
-                <TextInput
-                  // A fresh field per edit: iOS keeps the old content height
-                  // when a long message is dropped into a field it has already
-                  // sized, so a second edit opened one line tall.
-                  key={editingMessage ? `edit:${editingMessage._id}` : "compose"}
-                  ref={inputRef}
-                  value={text}
-                  onChangeText={mentions.handleChangeText}
-                  onSelectionChange={mentions.handleSelectionChange}
-                  onFocus={() => { setComposerFocused(true); setTrayOpen(false); refreshClipImage(); }}
-                  onBlur={() => {
-                    setComposerFocused(false);
-                    stopTyping();
-                  }}
-                  placeholder={placeholder}
-                  placeholderTextColor="#8B8D90"
-                  multiline
-                  // The web build's textarea starts two rows tall; one, like the phones.
-                  {...(Platform.OS === "web" ? { numberOfLines: 1 } : null)}
-                  maxLength={DM_TEXT_MAX_LENGTH}
-                  className="text-white text-[15px] leading-5"
-                  style={INPUT_TEXT}
-                />
-              </View>
-              {showVoiceAction && noteGesture ? (
-                <NoteButton gesture={noteGesture} accent={accent} disabled={enhancing || insufficientBalance} />
-              ) : showVoiceAction ? (
-                <TouchableOpacity
-                  onPress={onStartVoice}
-                  disabled={enhancing || insufficientBalance}
-                  style={{ opacity: enhancing || insufficientBalance ? 0.35 : 1 }}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("dm.trayVoice", { defaultValue: "Voice note" })}
-                  accessibilityState={{ disabled: enhancing || insufficientBalance }}
-                >
-                  <View className="items-center justify-center" style={[SEND_DOT, { backgroundColor: accent }]}>
-                    <Icon name="Mic" size={18} color="#0B0B0C" />
-                  </View>
-                </TouchableOpacity>
-              ) : showCostOnSend ? (
-                <TouchableOpacity
-                  onPress={handleSend}
-                  disabled={!showSendButton || sending || enhancing || insufficientBalance || tipBelowFee}
-                  activeOpacity={0.7}
-                  hitSlop={2}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("dm.sendMessage")}
-                  accessibilityState={{ disabled: !showSendButton || sending || enhancing || insufficientBalance || tipBelowFee }}
-                  style={{ height: 30, marginBottom: 3, marginLeft: 6, maxWidth: 88, flexShrink: 1 }}
-                  className={`flex-row items-center justify-center rounded-full px-3 ${
-                    insufficientBalance || tipBelowFee
-                      ? "bg-theme-neutrals-700"
-                      : "bg-white/10 border border-white/20"
-                  }`}
-                >
-                  {sending ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                  ) : (
-                    <>
-                      <Icon name="Send" size={14} color={insufficientBalance || tipBelowFee ? "#666" : "#fff"} />
-                      <Text className={`text-[11px] font-semibold ml-1 flex-shrink ${insufficientBalance || tipBelowFee ? "text-theme-neutrals-500" : "text-white"}`}>
-                        {totalCost} <DhbCoin />
-                      </Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  onPress={handleSend}
-                  disabled={!showSendButton || sending || enhancing}
-                  style={{ opacity: showSendButton ? 1 : 0.35 }}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("dm.sendMessage")}
-                  accessibilityState={{ disabled: !showSendButton || sending || enhancing }}
-                >
-                  <View className="items-center justify-center" style={[SEND_DOT, { backgroundColor: accent }]}>
-                    {sending ? (
-                      <ActivityIndicator size="small" color="#0B0B0C" />
-                    ) : (
-                      <Icon name="ArrowUp" size={18} color="#0B0B0C" />
-                    )}
-                  </View>
-                </TouchableOpacity>
-              )}
-            </View>
+            <TouchableOpacity onPress={() => setGifPickerVisible(true)} disabled={enhancing} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("dm.trayGif", { defaultValue: "GIF & emoji" })} testID="dm-emoji">
+              <Icon name="Smile" size={20} color={ICON} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => { void handlePickGallery(); }} disabled={enhancing} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("dm.attachPhotoOrVideo", { defaultValue: "Photo or video" })} testID="dm-photo">
+              <Icon name="Image" size={20} color={ICON} />
+            </TouchableOpacity>
+            {noteGesture ? (
+              <NoteButton gesture={noteGesture} disabled={enhancing || insufficientBalance || !!editingMessage} />
+            ) : (
+              <TouchableOpacity
+                onPress={onStartVoice}
+                disabled={enhancing || insufficientBalance || !!editingMessage}
+                style={CONTROL_BOX}
+                className="items-center justify-center"
+                accessibilityRole="button"
+                accessibilityLabel={t("dm.trayVoice", { defaultValue: "Voice note" })}
+                accessibilityState={{ disabled: enhancing || insufficientBalance || !!editingMessage }}
+              >
+                <Icon name="Mic" size={20} color={editingMessage ? ICON_OFF : ICON} />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              onPress={() => void translator.translate()}
+              onLongPress={translator.openPicker}
+              disabled={enhancing || translator.busy || !text.trim()}
+              style={CONTROL_BOX}
+              className="items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel={t("common.translate")}
+              testID="dm-translate"
+            >
+              {translator.busy ? <ActivityIndicator size={18} color={ICON_ACTIVE} /> : <Icon name="Languages" size={20} color={text.trim() ? ICON : ICON_OFF} />}
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => void handleEnhance()}
+              disabled={!text.trim() || enhancing}
+              hitSlop={4}
+              activeOpacity={0.6}
+              style={CONTROL_BOX}
+              className="items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel={t("liveChat.enhanceMessage")}
+              accessibilityState={{ disabled: !text.trim() || enhancing }}
+              testID="dm-enhance"
+            >
+              {enhancing ? <ActivityIndicator size={18} color={ICON_ACTIVE} /> : <Icon name="Sparkles" size={22} color={text.trim() ? ICON_ACTIVE : ICON_OFF} />}
+            </TouchableOpacity>
+            {showCostOnSend ? (
+              <TouchableOpacity
+                onPress={handleSend}
+                disabled={!showSendButton || sending || enhancing || insufficientBalance || tipBelowFee}
+                activeOpacity={0.7}
+                hitSlop={2}
+                accessibilityRole="button"
+                accessibilityLabel={t("dm.sendMessage")}
+                accessibilityState={{ disabled: !showSendButton || sending || enhancing || insufficientBalance || tipBelowFee }}
+                style={{ height: 30, maxWidth: 88, flexShrink: 1 }}
+                className={`flex-row items-center justify-center rounded-lg px-2.5 ${
+                  insufficientBalance || tipBelowFee
+                    ? "bg-theme-neutrals-700"
+                    : "bg-white/10 border border-white/20"
+                }`}
+              >
+                {sending ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <>
+                    <Icon name="Send" size={14} color={insufficientBalance || tipBelowFee ? "#666" : "#fff"} />
+                    <Text className={`text-[11px] font-semibold ml-1 flex-shrink ${insufficientBalance || tipBelowFee ? "text-theme-neutrals-500" : "text-white"}`}>
+                      {totalCost} <DhbCoin />
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={handleSend}
+                disabled={!showSendButton || sending || enhancing}
+                hitSlop={4}
+                style={CONTROL_BOX}
+                className="items-center justify-center"
+                accessibilityRole="button"
+                accessibilityLabel={t("dm.sendMessage")}
+                accessibilityState={{ disabled: !showSendButton || sending || enhancing }}
+                testID="dm-send"
+              >
+                {sending ? (
+                  <ActivityIndicator size={18} color={ICON_ACTIVE} />
+                ) : (
+                  <Icon name={editingMessage ? "Check" : "Send"} size={22} color={showSendButton ? ICON_ACTIVE : ICON_OFF} />
+                )}
+              </TouchableOpacity>
+            )}
           </View>
           {trayOpen ? (
             <Animated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(100)} style={TRAY} testID="dm-tray">
@@ -1380,7 +1403,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
 export default memo(ChatInputBarComponent);
 
 /** The mic / camera button for notes: tap switches, hold records, slide up locks. */
-const NoteButton: React.FC<{ gesture: NoteGesture; accent: string; disabled?: boolean }> = ({ gesture, accent, disabled }) => {
+const NoteButton: React.FC<{ gesture: NoteGesture; disabled?: boolean }> = ({ gesture, disabled }) => {
   const { t } = useTranslation();
   const handlers = useNoteHold(gesture, disabled);
   const video = gesture.mode === "video";
@@ -1396,8 +1419,8 @@ const NoteButton: React.FC<{ gesture: NoteGesture; accent: string; disabled?: bo
       accessibilityState={{ disabled: !!disabled }}
       style={{ opacity: disabled ? 0.35 : 1 }}
     >
-      <View className="items-center justify-center" style={[SEND_DOT, { backgroundColor: accent }]}>
-        <Icon name={video ? "Video" : "Mic"} size={18} color="#0B0B0C" />
+      <View className="items-center justify-center" style={CONTROL_BOX}>
+        <Icon name={video ? "Video" : "Mic"} size={20} color={ICON} />
       </View>
     </View>
   );

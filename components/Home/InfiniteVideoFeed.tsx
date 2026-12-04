@@ -62,7 +62,7 @@ import { capFeedByAuthorAllowance } from "../../libs/postQuota";
 import { isPostDeletedSync, useDeletedPostsVersion, warmDeletedPosts } from "../../libs/deleted-posts-store";
 import { isDislikeGoneSync, useDislikedPostsVersion } from "../../libs/disliked-posts-store";
 import { DislikeVanish } from "./DislikeVanish";
-import { flattenFeedPages, nextFeedPage } from "../../libs/feed-pages";
+import { createFeedPageReader, nextFeedPage } from "../../libs/feed-pages";
 import { captureScrollStopTouch, setFeedScrolling } from "../../libs/scrollActivity";
 import {
   createFeedVisibilityStore,
@@ -87,6 +87,12 @@ import PendingPostCard from "../Upload/PendingPostCard";
 import { tokenIdOf } from "../Upload/PendingPostBody";
 import { postLandingActions, postLandingEvents, postLandingState, type PostLanding } from "../../libs/postLanding";
 import { uploadState } from "../../store/upload.store";
+import { FeedGridRow, FeedListRow } from "./FeedViewParts";
+import { useFeedViewMode, type FeedViewTab } from "../../libs/feedViewMode";
+import { openPostInFeedHost } from "../../libs/feedPostHost";
+import { seedPostDetail, warmRequest } from "../../libs/navPrefetch";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import type { PostLookRow } from "../common/PostOptionsMenu";
 
 export interface InfiniteVideoFeedHandle {
   scrollToTopAndRefresh: () => void;
@@ -139,6 +145,11 @@ interface InfiniteVideoFeedProps {
    * into that reads as a bug rather than as a boost.
    */
   showBoostSlot?: boolean;
+  /**
+   * Home's main feed: the View row (Posts / List / Grid) sits under the
+   * header and the list follows the reader's pick (libs/feedViewMode).
+   */
+  viewModeTab?: FeedViewTab;
 }
 
 // Reserved height for the footer so its three states are interchangeable
@@ -197,7 +208,7 @@ const LANDING_SWAP = {
   delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
 };
 
-type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" };
+type FeedRow = UnifiedFeedItem & { __listKey: string; __boosted?: boolean; __shortsIndex?: number; __synthetic?: "header" | "suggested" | "shorts" | "pending" | "gridrow"; __gridItems?: FeedRow[] };
 
 // Reanimated's wrapper, created once. It attaches the header worklet through
 // FlashList's getScrollableNode and gives FlashList a no-op onScroll; FlashList
@@ -384,6 +395,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   feedRef,
   showShortsCarousel = false,
   showBoostSlot = false,
+  viewModeTab,
 }) => {
   usePerfProbe("InfiniteVideoFeed");
   const { t: _copy } = _useCopy();
@@ -481,6 +493,25 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   );
 
   const navigation = useNavigation<any>();
+  // Posts, List or Grid (libs/feedViewMode). Lists without the View row stay posts.
+  const pickedView = useFeedViewMode(viewModeTab ?? "home");
+  const viewMode = viewModeTab ? pickedView : "posts";
+  // List and Grid open a post the way a card's caption does.
+  const openViewItem = useCallback((item: UnifiedFeedItem) => {
+    const it = item as any;
+    const tokenId = it.tokenId ?? it.id;
+    if (tokenId == null) return;
+    seedPostDetail(tokenId, item);
+    warmRequest(`nft:${tokenId}`, () => getNFT(tokenId));
+    const type = resolveContentType(item);
+    if (type === "image" && openPostInFeedHost(tokenId)) return;
+    navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
+  }, [navigation]);
+  // A hold (or ⋮) opens the post's full menu: a card for it is mounted out of
+  // sight and shows only its menu, as on a profile grid.
+  const [heldView, setHeldView] = useState<{ item: UnifiedFeedItem; look?: PostLookRow } | null>(null);
+  const holdViewItem = useCallback((item: UnifiedFeedItem, look?: PostLookRow) => setHeldView({ item, look }), []);
+  const heldViewMenu = useMemo(() => ({ onDone: () => setHeldView(null), look: heldView?.look }), [heldView]);
   const isFocused = useIsFocusedLazy();
   const surfaceActive = useFeedSurfaceActive();
   const { t } = useTranslation();
@@ -574,58 +605,48 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     const hasHeight = (v: ViewToken<FeedRow>) =>
       v.index == null || (listRef.current?.getLayout(v.index)?.height ?? 1) > 0;
 
-    // Track visible posts for audio preloading/pausing (works for all users).
-    // The header and suggested-accounts rows are not posts.
-    const posts = viewableItems.filter(v => v.isViewable && !!v.item?.__listKey && !v.item.__synthetic && hasHeight(v));
-    visibleCountIdsRef.current = [...new Set(posts.map(v => Number(feedRowId(v.item))))]
-      .filter(id => Number.isSafeInteger(id) && id > 0).slice(0, 20);
-    const next = new Set(posts.map(v => v.item.__listKey));
-    visibleKeysRef.current = next;
-
-    // Only the topmost visible row that can hold a player should autoplay.
-    // Without the type filter a text or image post above the video took the
-    // slot, and then no video autoplayed at all.
-    //
-    // Live posts count. postType is "live", not "video", so isVideoItem alone
-    // excluded them and a live card was never handed autoplay here — it sat on
-    // its poster while the stream ran.
-    //
-    // A LIVE row outranks a video row for the slot, wherever it sits. The slot
-    // is exclusive — one player at a time is what keeps a feed of them out of
-    // an OutOfMemoryError — and handing it to whichever row happened to be
-    // higher meant any ordinary video above a live card left the broadcast
-    // sitting on its poster. Opening the post played it immediately, which is
-    // how this reads as "live only works if you tap in". A recorded video can
-    // wait for a scroll; a broadcast that is running right now cannot, and
-    // there are only ever a handful of them.
-    const playable = viewableItems.filter(
-      v =>
-        v.isViewable &&
-        !!v.item?.__listKey &&
-        !v.item.__synthetic &&
-        hasHeight(v) &&
-        (isVideoItem(v.item) || isLiveItem(v.item)),
-    );
-    const byPosition = (a: ViewToken<FeedRow>, b: ViewToken<FeedRow>) => (a.index ?? 0) - (b.index ?? 0);
-    const topVideo =
-      playable.filter(v => isLiveItem(v.item)).sort(byPosition)[0] ??
-      playable.sort(byPosition)[0];
-    visibilityStore.update(next, topVideo ? topVideo.item.__listKey : null);
-
-    // No auth gate: signed-out viewers count too, and the view service routes
-    // their views to the anonymous view backend.
-    //
-    // Only feed posts, not videos (videos have their own view tracking via
-    // playback). A post at 50%+ reports 0.6 visibility on the tick it arrives
-    // and 0 on the tick it leaves, diffed against the previous tick's set.
+    // FlashList can report rows out of order. Pick the first live and video
+    // by position while each row's layout is in hand.
+    const next = new Set<string>();
     const nextTokens = new Map<string, TokenId>();
-    for (const v of posts) {
-      if (isVideoItem(v.item)) continue;
-      const id = v.item.tokenId || (v.item as any).id;
-      if (id) nextTokens.set(v.item.__listKey, id);
+    const countIds = new Set<number>();
+    let firstLive: ViewToken<FeedRow> | undefined;
+    let firstVideo: ViewToken<FeedRow> | undefined;
+    for (const token of viewableItems) {
+      const item = token.item;
+      if (!token.isViewable || !item?.__listKey) continue;
+      if (item.__synthetic && item.__synthetic !== "gridrow") continue;
+      if (!hasHeight(token)) continue;
+      next.add(item.__listKey);
+      if (item.__synthetic) continue;
+
+      const countId = Number(feedRowId(item));
+      if (countIds.size < 20 && Number.isSafeInteger(countId) && countId > 0) countIds.add(countId);
+      const video = isVideoItem(item);
+      const position = token.index ?? 0;
+      if (isLiveItem(item)) {
+        if (!firstLive || position < (firstLive.index ?? 0)) firstLive = token;
+      } else if (video && (!firstVideo || position < (firstVideo.index ?? 0))) {
+        firstVideo = token;
+      }
+
+      // Videos report playback separately. Other posts count on entry.
+      const id = item.tokenId || (item as any).id;
+      if (!video && id) nextTokens.set(item.__listKey, id);
     }
+    visibleCountIdsRef.current = Array.from(countIds);
+    visibleKeysRef.current = next;
+    const autoplay = firstLive ?? firstVideo;
+    visibilityStore.update(next, autoplay?.item.__listKey ?? null);
+
     const prevTokens = visibleTokensRef.current;
-    prevTokens.forEach((id, k) => { if (!nextTokens.has(k)) getViewTracker(id).onVisibilityChange(0); });
+    prevTokens.forEach((id, key) => {
+      if (nextTokens.has(key)) return;
+      const tracker = getViewTracker(id);
+      tracker.onVisibilityChange(0);
+      tracker.cleanup();
+      viewTrackersRef.current.delete(String(id));
+    });
     nextTokens.forEach((id, k) => { if (!prevTokens.has(k)) getViewTracker(id).onVisibilityChange(0.6); });
     visibleTokensRef.current = nextTokens;
   }).current;
@@ -683,11 +704,13 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   // Pages repeat rows across the offset boundary; flattenFeedPages keeps the
   // first copy and drops tombstoned posts (see libs/feed-pages.ts).
-  const rawItems = useMemo<FeedItem[]>(
-    () => flattenFeedPages<FeedItem>(data?.pages ?? [], (id) => isPostDeletedSync(id) || isDislikeGoneSync(id)),
+  const readPages = useMemo(
+    () => createFeedPageReader<FeedItem>(id => isPostDeletedSync(id) || isDislikeGoneSync(id)),
+    // A changed moderation decision must recheck existing pages too.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, tombstonesReady, deletedVersion, dislikedVersion],
+    [tombstonesReady, deletedVersion, dislikedVersion],
   );
+  const rawItems = useMemo(() => readPages(data?.pages ?? []), [readPages, data?.pages]);
 
   // Warm link previews for the visible feed after the current interaction.
   // Cached pager tabs can retain rows without fetching their optional previews.
@@ -1040,9 +1063,23 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // The header is row 0 and the suggested-accounts carousel a row after the
   // third post. An empty feed has neither; ListHeaderComponent carries the
   // header then, above the empty state.
+  const gridRows = useMemo(() => new WeakMap<FeedRow, FeedRow>(), []);
   const listData = useMemo<FeedRow[]>(() => {
     if (feedItems.length === 0) return feedItems;
     const rows: FeedRow[] = [HEADER_ROW];
+    // Grid: the posts three to a row, without the rails between them.
+    if (viewMode === "grid") {
+      for (let i = 0; i < feedItems.length; i += 3) {
+        const first = feedItems[i];
+        let row = gridRows.get(first);
+        if (!row || row.__gridItems?.[1] !== feedItems[i + 1] || row.__gridItems?.[2] !== feedItems[i + 2]) {
+          row = { __listKey: `__grid-${feedRowKey(first)}`, __synthetic: "gridrow", __gridItems: feedItems.slice(i, i + 3) } as FeedRow;
+          gridRows.set(first, row);
+        }
+        rows.push(row);
+      }
+      return rows;
+    }
     feedItems.forEach((row, i) => {
       rows.push(row);
       const shortsIndex = shortsBatchIndex(i + 1);
@@ -1055,7 +1092,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
       if (i === SUGGEST_AFTER_INDEX) rows.push(SUGGESTED_ROW);
     });
     return rows;
-  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats]);
+  }, [feedItems, showShortsCarousel, shortsBatches, shortsRotation.generation, holdShortsSeats, viewMode, gridRows]);
 
   // Ticks are skipped while hidden, and FlashList only reports rows whose
   // index changed viewability, so a new page, a prepended boost or a filter
@@ -1289,15 +1326,25 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // scrolled past is not new because a poll of the head happens to rank it
   // above the top row.
   const knownIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const page of data?.pages ?? []) {
-      for (const row of page.result || []) {
-        const id = feedRowId(row);
-        if (id) ids.add(id);
-      }
-    }
-    return ids;
-  }, [data]);
+    // Most polls contain nothing newer. Only build the index if a candidate
+    // actually passes the timestamp check, once per snapshot of the pages.
+    const pages = data?.pages;
+    let ids: Set<string> | undefined;
+    return {
+      has(candidate: string) {
+        if (!ids) {
+          ids = new Set<string>();
+          for (const page of pages ?? []) {
+            for (const row of page.result ?? []) {
+              const id = feedRowId(row);
+              if (id) ids.add(id);
+            }
+          }
+        }
+        return ids.has(candidate);
+      },
+    };
+  }, [data?.pages]);
 
   // The list's own filters, asked of a row the poll found. Counting a row the
   // list would throw away promises a post that refreshing can never produce.
@@ -1422,6 +1469,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const renderItem = useCallback<ListRenderItem<FeedRow>>(
     ({ item }) => {
       if (item.__synthetic === "header") return headerBlock;
+      if (item.__synthetic === "gridrow") return <FeedGridRow rowKey={item.__listKey} store={visibilityStore} items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
       if (item.__synthetic === "suggested") return <SuggestedAccountsSection />;
       if (item.__synthetic === "pending") {
         return landing ? (
@@ -1436,6 +1484,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         initialOffset={shortsRotation.offsets.current.get(item.__listKey) ?? 0}
         onOffset={offset => shortsRotation.offsets.current.set(item.__listKey, offset)}
       />;
+      if (viewMode === "list" && !item.__synthetic) return <FeedListRow item={item} onOpen={openViewItem} onHold={holdViewItem} />;
       return (
         <VisibleFeedCard
           item={item}
@@ -1449,7 +1498,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     },
     // Stable across a tab switch on purpose: `active` and focus reach the rows
     // through the store (see setLive above), never through this callback.
-    [visibilityStore, feedScroller, onCategorySelect, headerBlock, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem],
+    [visibilityStore, feedScroller, onCategorySelect, headerBlock, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem],
   );
 
   // One fixed-height slot for all three footer states. Previously the footer
@@ -1617,10 +1666,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         onScrollEndDrag={handleScrollEndDrag}
         onMomentumScrollBegin={handleMomentumScrollBegin}
         onMomentumScrollEnd={handleMomentumScrollEnd}
-        // 24, not 16: Android only throttles at 17ms or more, so 16 sent JS every
-        // frame (about 120 events a second at 120Hz) for list bookkeeping that
-        // batches at 50ms anyway. Every third frame is plenty for the header.
-        scrollEventThrottle={24}
+        // The Home header follows native scrolling on the UI thread, including on 120 Hz phones.
+        // Standalone lists use the less frequent JS offset callback.
+        scrollEventThrottle={scrollHandler ? 16 : 24}
         // Visibility, autoplay and view tracking for feed posts
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
@@ -1629,9 +1677,17 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         ListEmptyComponent={unshown ? null : listEmpty}
       />
       <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={chromeInset} />
+      {heldView ? (
+        <View key={String((heldView.item as any).tokenId ?? (heldView.item as any).id)} pointerEvents="none" style={HELD_HOST_STYLE}>
+          <FeedCard item={heldView.item} isVisible={false} isAutoplayActive={false} menuHost={heldViewMenu} />
+        </View>
+      ) : null}
     </View>
   );
 };
+
+// Where the hidden card behind a List/Grid hold menu sits: off screen.
+const HELD_HOST_STYLE = { position: "absolute", left: -10000, top: 0, width: 360, opacity: 0 } as const;
 
 // Home keeps all six tab pages mounted, so without this every tab switch
 // re-rendered five off-screen feeds along with the one the user asked for.

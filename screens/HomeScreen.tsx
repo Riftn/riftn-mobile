@@ -26,6 +26,7 @@ import { Gesture, GestureDetector, type GestureType } from "react-native-gesture
 import { PagerGestureProvider } from "../context/PagerGestureContext";
 import InfiniteVideoFeed, { type InfiniteVideoFeedHandle } from "../components/Home/InfiniteVideoFeed";
 import { HomeShortcuts } from "../components/Home/AppDrawer";
+import { TodayBarScroll } from "../components/Stories/TodayBar";
 import StoryShelf, { StoryShelfWarm } from "../components/Stories/StoryShelf";
 import HomeImageGrid, { type HomeImageGridHandle } from "../components/Home/HomeImageGrid";
 import ImageFeedDrawer, { type ImageFeedDrawerHandle } from "../components/Home/ImageFeedDrawer";
@@ -1473,6 +1474,8 @@ export default function HomeScreen() {
         // "live" are somebody asking for one format, and a boosted text post
         // arriving at the top of those reads as a bug rather than as a boost.
         showBoostSlot={feedType === "all" && !namedFeedFor(filters.postType)}
+        // Home's View row: Posts, List or Grid (libs/feedViewMode).
+        viewModeTab={feedType === "all" ? "home" : undefined}
         headerComponent={feedHeader}
       />
     );
@@ -1488,6 +1491,7 @@ export default function HomeScreen() {
       onCategoryPress={handleCategoryPress}
       onResetFilters={handleResetFilters}
       showFollowingSort
+      viewModeTab={TAB_ORDER[activeIndex] === "all" ? "home" : undefined}
       topSlot={
         <>
         <NamedFeedsRow value={filters.postType} onSelect={handleNamedFeedSelect} />
@@ -1559,7 +1563,12 @@ export default function HomeScreen() {
                 >
                   <PagerPage index={index} progress={progress}>
                     <HomePullRefreshContext.Provider value={index === activeIndex ? homePull.provider : null}>
-                      {renderPage(key, index)}
+                      <TodayBarScroll.Provider value={
+                        isFocused && index === activeIndex && !feedProfileVisible && !feedPost && !imageFeed &&
+                        !filterPanelVisible && !islandMenuOpen && !searchOpen ? scrollOffset : null
+                      }>
+                        {renderPage(key, index)}
+                      </TodayBarScroll.Provider>
                     </HomePullRefreshContext.Provider>
                   </PagerPage>
                 </View>

@@ -36,6 +36,7 @@ jest.mock('../../components/common/SmartImage', () => 'SmartImage');
 jest.mock('../../components/common/Avatar', () => 'Avatar');
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/ui/DraggableSheet', () => ({ SheetScrollView: 'ScrollView' }));
 jest.mock('../../components/ui/GlassModal', () => ({ children }: { children: React.ReactNode }) => children);
 jest.mock('../../libs', () => ({ getAvatarUrl: () => undefined, toastSuccess: (...args: unknown[]) => mockToastSuccess(...args), toastError: (...args: unknown[]) => mockToastError(...args) }));
 jest.mock('../../libs/misc', () => ({ getBadgeUrlFor: () => undefined }));

@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * One NFT: its live listing and offers, and what the viewer can do with it.
  *
@@ -213,7 +214,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
     } else {
       void run("offer", async () => {
         const balance = await tokenBalance(currency.address, me, chainId);
-        if (balance < amount) throw new Error(t("nftMarket.notEnough", { symbol: currency.symbol, defaultValue: "Not enough {{symbol}} in your wallet" }));
+        if (balance < amount) throw new Error(t("nftMarket.notEnough", { symbol: ppvTokenLabel(currency.symbol), defaultValue: "Not enough {{symbol}} in your wallet" }));
         return offerOnNft(signer, currency.address, amount, (counter) =>
           buildOffer({ buyer: me, nft, currency: currency.address, price: amount, terms: feeTerms, days, counter, holder: wholeCollection ? undefined : best?.maker, collection: wholeCollection }));
       }, t("nftMarket.offerSent", { defaultValue: "Offer sent" }));
@@ -228,7 +229,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
     const feeTerms = { feeRecipient: terms.data.feeRecipient, feeBps: terms.data.feeBps, royalty: terms.data.royalty };
     const seller = mode === "list" ? me : best?.maker ?? NATIVE;
     const keep = sellerProceeds(amount, feeTerms, seller);
-    const fmt = (v: bigint) => `${formatPrice(v.toString(), currency.decimals)} ${currency.symbol}`;
+    const fmt = (v: bigint) => `${formatPrice(v.toString(), currency.decimals)} ${ppvTokenLabel(currency.symbol)}`;
     return (
       <Panel>
         <PanelRow label={t("nftMarket.feeRow", { pct: (terms.data.feeBps / 100).toString(), defaultValue: "Riftn fee ({{pct}}%)" })}>
@@ -260,12 +261,12 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
       {best ? (
         <Panel>
           <PanelRow strong label={t("nftMarket.price", { defaultValue: "Price" })}>
-            <Text style={sheetStyles.valueStrong}>{formatPrice(priceNow(best), best.currencyDecimals)} {best.currencySymbol}</Text>
+            <Text style={sheetStyles.valueStrong}>{formatPrice(priceNow(best), best.currencyDecimals)} {ppvTokenLabel(best.currencySymbol)}</Text>
           </PanelRow>
           {best.endPrice && best.endPrice !== best.price ? (
             <Text style={styles.offerMeta}>
               {t("nftMarket.dropsTo", {
-                price: `${formatPrice(best.endPrice, best.currencyDecimals)} ${best.currencySymbol}`,
+                price: `${formatPrice(best.endPrice, best.currencyDecimals)} ${ppvTokenLabel(best.currencySymbol)}`,
                 date: dropDate,
                 defaultValue: "Price drops to {{price}} by {{date}}",
               })}
@@ -318,7 +319,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             return (
               <View key={o.orderHash} style={styles.offerRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={sheetStyles.value}>{formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}</Text>
+                  <Text style={sheetStyles.value}>{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</Text>
                   <Text style={styles.offerMeta}>
                     {o.makerProfile?.username ? `@${o.makerProfile.username}` : shortAddress(o.maker)}
                     {o.isCollection ? ` · ${t("nftMarket.anyInCollection", { defaultValue: "Any in collection" })}` : ""}
@@ -369,15 +370,15 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
           </View>
           <View style={styles.chips}>
             {currencies.map((c) => (
-              <Chip key={c.address} label={c.symbol} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
+              <Chip key={c.address} label={ppvTokenLabel(c.symbol)} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
             ))}
           </View>
           <NumberField
-            label={t("nftMarket.alertUnder", { symbol: currency?.symbol ?? "", defaultValue: "Tell me when listed at or under ({{symbol}}, optional)" })}
+            label={t("nftMarket.alertUnder", { symbol: currency ? ppvTokenLabel(currency.symbol) : "", defaultValue: "Tell me when listed at or under ({{symbol}}, optional)" })}
             value={price}
             onChange={setPrice}
             decimal
-            unit={<Text style={styles.unit}>{currency?.symbol}</Text>}
+            unit={<Text style={styles.unit}>{currency && ppvTokenLabel(currency.symbol)}</Text>}
           />
           <PrimaryButton icon="Bell" label={t("nftMarket.turnOnAlert", { defaultValue: "Turn on alert" })} onPress={submit} loading={busy === "alert"} disabled={!!busy} />
           <PrimaryButton secondary label={t("nftMarket.back", { defaultValue: "Back" })} onPress={() => setMode("none")} disabled={!!busy} />
@@ -394,7 +395,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
           ) : null}
           <View style={styles.chips}>
             {(mode === "offer" ? offerCurrencies : currencies).map((c) => (
-              <Chip key={c.address} label={`${c.symbol} · ${c.feeBps / 100}%`} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
+              <Chip key={c.address} label={`${ppvTokenLabel(c.symbol)} · ${c.feeBps / 100}%`} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
             ))}
           </View>
           <NumberField
@@ -402,7 +403,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             value={price}
             onChange={setPrice}
             decimal
-            unit={<Text style={styles.unit}>{currency?.symbol}</Text>}
+            unit={<Text style={styles.unit}>{currency && ppvTokenLabel(currency.symbol)}</Text>}
           />
           {mode === "list" ? (
             <Pressable onPress={() => setDrop((d) => !d)} style={styles.toggleRow} accessibilityRole="switch" accessibilityState={{ checked: drop }}>
@@ -414,11 +415,11 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
           ) : null}
           {mode === "list" && drop ? (
             <NumberField
-              label={t("nftMarket.endPrice", { symbol: currency?.symbol ?? "", defaultValue: "Lowest price, reached at the end ({{symbol}})" })}
+              label={t("nftMarket.endPrice", { symbol: currency ? ppvTokenLabel(currency.symbol) : "", defaultValue: "Lowest price, reached at the end ({{symbol}})" })}
               value={endPrice}
               onChange={setEndPrice}
               decimal
-              unit={<Text style={styles.unit}>{currency?.symbol}</Text>}
+              unit={<Text style={styles.unit}>{currency && ppvTokenLabel(currency.symbol)}</Text>}
             />
           ) : null}
           <View style={styles.chips}>

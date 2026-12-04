@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "ਕਮਾਈ",
-    "playcoins": "PlayCoins",
+    "activity": "ਸਰਗਰਮੀ",
+    "playcoins": "ਖੇਡ ਦੇ ਸਿੱਕੇ",
     "launchpad": "ਲਾਂਚਪੈਡ",
     "nfts": "NFT",
     "fractions": "ਹਿੱਸੇ",
@@ -3424,6 +3425,7 @@
     "dark": "ਗੂੜ੍ਹਾ",
     "system": "ਸਿਸਟਮ",
     "systemLight": "ਸਿਸਟਮ ਹਲਕਾ",
+    "colourful": "Colourful",
     "immersive": "ਡੁੱਬਣਾ",
     "minimal": "ਮਿਨੀਮਲ",
     "cosmic": "ਕੋਸਮਿਕ ਪਿਕਸਲ",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "ਸੁਨੇਹਿਆਂ 'ਤੇ ਨੰਬਰ ਦਿਖਾਓ",
     "messagesShowCountDesc": "ਸਿਰਫ਼ ਚਮਕ ਦੀ ਬਜਾਏ ਵੇਖੋ ਕਿੰਨੇ ਸੁਨੇਹੇ ਨਾ ਪੜ੍ਹੇ ਹਨ",
     "pushNotRegisteredDescIos": "ਐਪ ਬੰਦ ਹੋਣ ਦੌਰਾਨ ਸੂਚਨਾਵਾਂ ਤੁਹਾਡੇ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੀਆਂ: ਇਸ iPhone ਨੇ ਕਦੇ ਪੁਸ਼ ਲਈ ਰਜਿਸਟਰ ਨਹੀਂ ਕੀਤਾ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਜਾਂਚੋ ਕਿ Riftn ਲਈ ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਹੈ, ਫਿਰ ਐਪ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
-    "tipsOffNote": "ਇਹ ਚਾਲੂ ਹੋਣ ਦੌਰਾਨ ਤੁਹਾਨੂੰ ਟਿਪ ਅਤੇ ਭੇਜਣਾ ਬੰਦ ਹੈ। ਦੁਬਾਰਾ ਟਿਪ ਲੈਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।"
+    "tipsOffNote": "ਇਹ ਚਾਲੂ ਹੋਣ ਦੌਰਾਨ ਤੁਹਾਨੂੰ ਟਿਪ ਅਤੇ ਭੇਜਣਾ ਬੰਦ ਹੈ। ਦੁਬਾਰਾ ਟਿਪ ਲੈਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।",
+    "themeBuilding": "ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ"
   },
   "common": {
     "refresh": "ਰੀਫ੍ਰੈਸ਼ ਕਰੋ",
@@ -4629,6 +4632,7 @@
     "paidPpv": "ਭੁਗਤਾਨ ਕੀਤੀ PPV",
     "images": "ਤਸਵੀਰਾਂ",
     "videos": "ਵੀਡੀਓਜ਼",
+    "music": "ਸੰਗੀਤ",
     "textPosts": "ਟੈਕਸਟ ਪੋਸਟਾਂ",
     "failedToLoad": "ਬੁੱਕਮਾਰਕ ਲੋਡ ਕਰਨ ਵਿੱਚ ਅਸਫ਼ਲ",
     "errorMessage": "ਬੁੱਕਮਾਰਕ ਲੋਡ ਕਰਨ ਵਿੱਚ ਗ਼ਲਤੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
@@ -4674,6 +4678,7 @@
     "communityChatMany": "{{name}} + {{others}} ਹੋਰਾਂ ਨੇ “{{community}}” ਵਿੱਚ ਸੁਨੇਹੇ ਭੇਜੇ",
     "communityChatOne": "{{name}} ਨੇ “{{community}}” ਵਿੱਚ ਸੁਨੇਹਾ ਭੇਜਿਆ",
     "custom": {
+      "affiliateJoined": "{{name}} ਤੁਹਾਡੇ ਸੱਦਾ ਲਿੰਕ ਰਾਹੀਂ Riftn ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਏ",
       "bountyApplied": "{{name}} ਤੁਹਾਡੇ ਬਾਉਂਟੀ ਤੇ ਲਾਗੂ ਕੀਤਾ ਗਿਆ",
       "bountyAppliedNamed": "{{name}} ਤੁਹਾਡੇ ਬੌਂਟੀ 'ਤੇ ਲਾਗੂ ਕੀਤਾ ਗਿਆ “{{title}}”",
       "bountyReply": "{{name}} ਤੁਹਾਡੇ ਬੌਂਟੀ ਦਾ ਜਵਾਬ ਦਿੱਤਾ",

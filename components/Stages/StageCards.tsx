@@ -26,6 +26,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Image } from "expo-image";
+import Svg, { Defs, Ellipse, Path, RadialGradient, Stop } from "react-native-svg";
 import { shareWithRef } from "../../libs/shareRef";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -37,6 +39,7 @@ import StageCoverArt from "./StageCoverArt";
 import StageRecordingPlayer from "./StageRecordingPlayer";
 import StageRecordingLanguage from './StageRecordingLanguage';
 import { storedAvatarSources } from "../../libs/misc";
+import { COLOURFUL } from "../../theme/colors";
 import { radius } from "../../theme/radius";
 import { ShareLinks } from "../../navigation/linking.config";
 import { useStageReminder, useStageReminderFaces } from "../../hooks/useStageReminder";
@@ -45,6 +48,7 @@ import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import type { AudioSpace } from "../../hooks/useStages";
 import { appLocale } from "../../libs/date.util";
 import { useAppTheme } from "../../context/ThemeContext";
+import { ColourfulRoomFrame } from "./ColourfulRoomFrame";
 import { MINIMAL_HAIRLINE, MINIMAL_INSET, MINIMAL_WASH } from "../../theme/minimal";
 import { KitButton, PageSection } from "../page/PageKit";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -54,14 +58,19 @@ import { formatCount } from '../../libs/format-count';
 import { isRadioShow } from '../../libs/stage-radio-show';
 import { supabase } from '../../services/supabase';
 /** How long the stage ran, from its own timestamps. Mirrors web's row. */
-export function stageDuration(space: AudioSpace): string | null {
+export function stageDuration(space: AudioSpace, clock = false): string | null {
   if (!space.started_at || !space.ended_at) return null;
   const secs = Math.round(
     (new Date(space.ended_at).getTime() - new Date(space.started_at).getTime()) / 1000,
   );
-  if (secs <= 0) return null;
+  if (!Number.isFinite(secs) || secs <= 0) return null;
   const m = Math.floor(secs / 60);
   const s = secs % 60;
+  if (clock) {
+    const hours = Math.floor(m / 60);
+    const minutes = hours ? `${hours}:${String(m % 60).padStart(2, "0")}` : String(m);
+    return `${minutes}:${String(s).padStart(2, "0")}`;
+  }
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
 
@@ -194,20 +203,21 @@ export const StageReminderFaces: React.FC<{ spaceId: string }> = ({ spaceId }) =
   );
 };
 
-export const HostRow: React.FC<{ space: AudioSpace }> = ({ space }) => {
+export const HostRow: React.FC<{ space: AudioSpace; compact?: boolean }> = ({ space, compact = false }) => {
+  const size = compact ? 20 : 40;
   const { t } = useTranslation();
   return (
-    <View style={styles.hostRow}>
+    <View style={compact ? styles.liveHost : styles.hostRow}>
       <Avatar
-        {...storedAvatarSources(space.host_avatar, space.host_wallet_address, 40)}
-        size={40}
+        {...storedAvatarSources(space.host_avatar, space.host_wallet_address, size)}
+        size={size}
         name={space.host_username || space.host_wallet_address}
-        borderWidth={2}
+        borderWidth={compact ? 0 : 2}
         borderColor="rgba(255,255,255,0.2)"
       />
       <View style={styles.hostText}>
-        <Text style={styles.hostedBy}>{t("stages.hostedBy")}</Text>
-        <Text style={styles.hostName} numberOfLines={1}>
+        {!compact && <Text style={styles.hostedBy}>{t("stages.hostedBy")}</Text>}
+        <Text style={compact ? styles.roomHost : styles.hostName} numberOfLines={1}>
           @{hostHandle(space, t("common.anonymous"))}
         </Text>
       </View>
@@ -216,6 +226,37 @@ export const HostRow: React.FC<{ space: AudioSpace }> = ({ space }) => {
 };
 
 // ── Live ────────────────────────────────────────────────────────────────────
+
+function ColourfulLiveArt() {
+  return (
+    <View style={styles.roomMic} pointerEvents="none" accessible={false}>
+      <Svg width="100%" height="100%" viewBox="0 0 120 120">
+        <Defs>
+          <RadialGradient id="pink" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#ff39ba" />
+            <Stop offset="1" stopColor="#a71aff" stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="blue" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#39eeff" />
+            <Stop offset="1" stopColor="#006aff" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx="46" cy="59" rx="48" ry="58" fill="url(#pink)" />
+        <Ellipse cx="82" cy="54" rx="39" ry="54" fill="url(#blue)" />
+        <Path d="M1 61h38 M5 59v4 M9 56v10 M13 52v18 M17 55v12 M21 45v32 M25 50v22 M29 39v44 M33 49v24 M37 53v16"
+          stroke="#ff9e62" strokeWidth={2} strokeLinecap="round" />
+        <Path d="M78 61h41 M81 51v20 M85 45v32 M89 50v22 M93 42v38 M97 53v16 M101 48v26 M105 54v14 M109 57v8 M113 59v4"
+          stroke="#66eeff" strokeWidth={2} strokeLinecap="round" />
+      </Svg>
+      <Image
+        source={require("../../assets/stage-cover/mic-480.webp")}
+        style={styles.roomMicImage}
+        contentFit="contain"
+        accessible={false}
+      />
+    </View>
+  );
+}
 
 export const LiveStageCard: React.FC<{
   space: AudioSpace;
@@ -228,7 +269,8 @@ export const LiveStageCard: React.FC<{
   onEnd?: () => void;
 }> = ({ space, isCurrent, isMine, isBusy = false, onOpen, onEnd }) => {
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, themeChoice } = useAppTheme();
+  const colourful = themeChoice === COLOURFUL;
   const heads = Math.max(1, (space.speaker_count || 1) + (space.listener_count || 0));
   const isRadio = isRadioShow(space);
   const action = isCurrent ? stageRoomLabel(t, 'returnToStage') : stageRoomLabel(t, 'join');
@@ -257,67 +299,114 @@ export const LiveStageCard: React.FC<{
     ]);
   }, [onEnd, space.title, t]);
 
-  return (
-    <PageSection flush style={isMine ? (isMinimal ? m.cardMine : styles.cardMine) : undefined}>
-      <View style={[styles.liveRow, isMinimal && m.body]}>
-        <View style={styles.liveArtwork}>
-          <StageCoverArt uri={space.cover_image_url} stage={space} />
+  const hasFaces = heads > 1 && participants.length > 0;
+  const separateAudience = colourful && hasFaces;
+  // The host is shown above and is included in the room total.
+  const extraParticipants = heads - 1 - participants.length;
+  const faceSize = separateAudience ? 32 : 22;
+  const audienceLabel = (
+    <View style={[styles.countRow, separateAudience && styles.roomCountRow]} accessible accessibilityLabel={stageHeadcount(heads)}>
+      <Icon name="Users" size={13} color="rgba(255,255,255,0.65)" />
+      <Text style={[styles.countText, separateAudience && styles.roomCount]}>{formatCount(heads)}</Text>
+    </View>
+  );
+  const faces = hasFaces && (
+    <View style={separateAudience ? styles.roomFaces : styles.liveFaces} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {participants.map((person) => (
+        <View key={person.id} style={!separateAudience && styles.liveFace}>
+          <Avatar {...storedAvatarSources(person.avatar, person.wallet_address, faceSize)}
+            size={faceSize} radius={separateAudience ? faceSize / 2 : undefined}
+            name={person.username || person.wallet_address}
+            borderColor={separateAudience ? "rgba(167,139,250,0.6)" : "#17171A"} borderWidth={1} />
         </View>
+      ))}
+      {separateAudience && extraParticipants > 0 && (
+        <View style={styles.roomExtra}>
+          <Text style={styles.roomExtraText}>{extraParticipants > 99 ? "99+" : `+${formatCount(extraParticipants)}`}</Text>
+        </View>
+      )}
+    </View>
+  );
+
+  const liveBadge = (
+    <View style={[styles.liveChip, isRadio && styles.radioChip, colourful && styles.roomBadge, colourful && isRadio && styles.roomRadioBadge]}>
+      <View style={[styles.liveDot, isRadio && styles.radioDot, colourful && styles.roomDot]} />
+      <Text style={[styles.liveChipText, isRadio && styles.radioText, colourful && styles.roomBadgeText]}>
+        {isRadio ? stageRoomLabel(t, 'liveRadio') : t("stages.live")}
+      </Text>
+    </View>
+  );
+  const roomMeta = (!separateAudience || space.entry_locked || !!space.topic) && (
+    <View style={colourful ? styles.roomMeta : [styles.liveMeta, isMinimal && m.body]}>
+      {!colourful && liveBadge}
+      {space.entry_locked && <Text style={[styles.stageFlag, styles.stageLocked]}>{stageRoomLabel(t, 'entryLocked')}</Text>}
+      {!!space.topic && <Text style={styles.stageFlag}>{stageTopicLabel(t, space.topic)}</Text>}
+      {!separateAudience && audienceLabel}
+      {!separateAudience && faces}
+    </View>
+  );
+
+  const artwork = (
+    <View style={colourful ? styles.roomArtwork : styles.liveArtwork}>
+      {colourful && !space.cover_image_url ? (
+        <ColourfulLiveArt />
+      ) : (
+        <StageCoverArt uri={space.cover_image_url} stage={space} />
+      )}
+    </View>
+  );
+  const actions = (
+    <View style={colourful ? styles.roomActionRow : styles.liveActions}>
+      <KitButton style={colourful ? styles.roomJoin : undefined} label={action} onPress={onOpen} disabled={isBusy}
+        gradient={colourful ? ['#5947cd', '#7136b8'] : undefined}
+        icon={isBusy ? <ActivityIndicator size="small" color={colourful ? '#FFFFFF' : undefined} /> : colourful ? <Icon name="Mic" size={16} color="#FFFFFF" /> : undefined} />
+      <View style={styles.topActions}>
+        <TouchableOpacity onPress={() => shareStage(space)} hitSlop={8}
+          style={[styles.iconBtn, isMinimal && m.outline]} accessibilityRole="button"
+          accessibilityLabel={t("stages.shareStage")}>
+          <Icon name="Share2" size={15} color="rgba(255,255,255,0.6)" />
+        </TouchableOpacity>
+        {!!onEnd && (
+          <TouchableOpacity onPress={confirmEnd} hitSlop={8}
+            style={[styles.endBtn, isMinimal && m.outline]} accessibilityRole="button"
+            accessibilityLabel={t("stages.endThisStage")}>
+            <Text style={styles.endText}>{t("stages.end")}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+
+  return (
+    <ColourfulRoomFrame id={space.id} live>
+    <PageSection flush style={isMine ? (isMinimal ? m.cardMine : styles.cardMine) : undefined}>
+      <View style={[styles.liveRow, isMinimal && m.body, colourful && styles.roomHeader]}>
+        {!colourful && artwork}
         <View style={styles.liveInfo}>
+          {colourful && liveBadge}
           <Text style={styles.title} numberOfLines={2}>{space.title}</Text>
+          {colourful && roomMeta}
           <View style={styles.liveHost}>
             <Avatar {...storedAvatarSources(space.host_avatar, space.host_wallet_address, 20)}
-              size={20} name={space.host_username || space.host_wallet_address} />
-            <Text style={styles.hostedBy} numberOfLines={1}>
+              size={20} radius={colourful ? 10 : undefined} name={space.host_username || space.host_wallet_address} />
+            <Text style={[styles.hostedBy, colourful && styles.roomHost]} numberOfLines={1}>
               @{hostHandle(space, t("common.anonymous"))}
             </Text>
           </View>
           {!!space.description && <Text style={styles.description} numberOfLines={1}>{space.description}</Text>}
         </View>
-        <View style={styles.liveActions}>
-          <KitButton label={action} onPress={onOpen} disabled={isBusy}
-            icon={isBusy ? <ActivityIndicator size="small" /> : undefined} />
-          <View style={styles.topActions}>
-            <TouchableOpacity onPress={() => shareStage(space)} hitSlop={8}
-              style={[styles.iconBtn, isMinimal && m.outline]} accessibilityRole="button"
-              accessibilityLabel={t("stages.shareStage")}>
-              <Icon name="Share2" size={15} color="rgba(255,255,255,0.6)" />
-            </TouchableOpacity>
-            {!!onEnd && (
-              <TouchableOpacity onPress={confirmEnd} hitSlop={8}
-                style={[styles.endBtn, isMinimal && m.outline]} accessibilityRole="button"
-                accessibilityLabel={t("stages.endThisStage")}>
-                <Text style={styles.endText}>{t("stages.end")}</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
+        {colourful ? artwork : actions}
       </View>
-      <View style={[styles.liveMeta, isMinimal && m.body]}>
-        <View style={[styles.liveChip, isRadio && styles.radioChip]}>
-          <View style={[styles.liveDot, isRadio && styles.radioDot]} />
-          <Text style={[styles.liveChipText, isRadio && styles.radioText]}>
-            {isRadio ? stageRoomLabel(t, 'liveRadio') : t("stages.live")}
-          </Text>
+      {!colourful && roomMeta}
+      {separateAudience && (
+        <View style={styles.roomAudience}>
+          {faces}
+          {audienceLabel}
         </View>
-        {space.entry_locked && <Text style={[styles.stageFlag, styles.stageLocked]}>{stageRoomLabel(t, 'entryLocked')}</Text>}
-        {!!space.topic && <Text style={styles.stageFlag}>{stageTopicLabel(t, space.topic)}</Text>}
-        <View style={styles.countRow} accessible accessibilityLabel={stageHeadcount(heads)}>
-          <Icon name="Users" size={13} color="rgba(255,255,255,0.65)" />
-          <Text style={styles.countText}>{formatCount(heads)}</Text>
-        </View>
-        {heads > 1 && participants.length > 0 && (
-          <View style={styles.liveFaces} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {participants.map((person) => (
-              <View key={person.id} style={styles.liveFace}>
-                <Avatar {...storedAvatarSources(person.avatar, person.wallet_address, 22)}
-                  size={22} name={person.username || person.wallet_address} borderColor="#17171A" borderWidth={1} />
-              </View>
-            ))}
-          </View>
-        )}
-      </View>
+      )}
+      {colourful && actions}
     </PageSection>
+    </ColourfulRoomFrame>
   );
 };
 
@@ -450,16 +539,18 @@ export const RecordedStageCard: React.FC<{
   onDelete: () => void;
 }> = ({ space, isMine, onOpenTranscript, onDelete }) => {
   const { t } = useTranslation();
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, themeChoice } = useAppTheme();
+  const colourful = themeChoice === COLOURFUL;
   const heads = Math.max(1, (space.speaker_count || 0) + (space.listener_count || 0));
-  const duration = stageDuration(space);
   const hasRecording = !!space.recording_url;
+  const showCoverTime = colourful && hasRecording;
+  const duration = stageDuration(space, showCoverTime);
   // Formatted once per date and language: the device formatter is slow, and
   // the Recorded list re-renders its rows as playback and the list move.
   const locale = appLocale();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const endedOn = useMemo(() => formatStageDate(space.ended_at), [space.ended_at, locale]);
-  const meta = [endedOn, duration].filter(Boolean).join(" · ");
+  const meta = [endedOn, showCoverTime ? null : duration].filter(Boolean).join(" · ");
   const navigation = useNavigation<any>();
 
   const confirmDelete = useCallback(() => {
@@ -468,6 +559,13 @@ export const RecordedStageCard: React.FC<{
       { text: t("common.delete"), style: "destructive", onPress: onDelete },
     ]);
   }, [onDelete, t]);
+
+  const attendance = (
+    <View style={styles.countRow}>
+      <Icon name="Users" size={13} color="rgba(255,255,255,0.5)" />
+      <Text style={styles.countText}>{formatCount(heads)}</Text>
+    </View>
+  );
 
   // The art and details open the stage's own page. The player below sits
   // outside this touchable on purpose: a drag on the bar is a scrub, never a
@@ -479,31 +577,42 @@ export const RecordedStageCard: React.FC<{
 
   return (
     <PageSection flush>
-      <TouchableOpacity onPress={openStage} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={space.title}>
-        <StageCoverArt uri={space.cover_image_url} title={space.title} stage={space} />
+      <TouchableOpacity style={colourful && styles.recordedRow} onPress={openStage} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={space.title}>
+        <View style={colourful && styles.recordedArtwork}>
+          <StageCoverArt uri={space.cover_image_url} title={space.title} stage={space} />
+          {showCoverTime && duration && (
+            <Text style={styles.coverTime} numberOfLines={1} adjustsFontSizeToFit>
+              {duration}
+            </Text>
+          )}
+        </View>
 
-        <View style={[styles.body, isMinimal && m.body, (hasRecording || isMine) && styles.bodyTop]}>
-          <View style={styles.topRow}>
-            <View style={[styles.chip, isMinimal && m.outline]}>
-              <Icon name="Clock" size={12} color="#D4D4D8" />
-              <Text style={styles.chipText}>{t("stages.ended")}</Text>
-            </View>
-            <View style={styles.topActions}>
-              <View style={styles.countRow}>
-                <Icon name="Users" size={13} color="rgba(255,255,255,0.5)" />
-                <Text style={styles.countText}>{formatCount(heads)}</Text>
+        <View style={[styles.body, isMinimal && m.body, (hasRecording || isMine) && styles.bodyTop, colourful && styles.recordedDetails]}>
+          {!colourful && (
+            <View style={styles.topRow}>
+              <View style={[styles.chip, isMinimal && m.outline]}>
+                <Icon name="Clock" size={12} color="#D4D4D8" />
+                <Text style={styles.chipText}>{t("stages.ended")}</Text>
               </View>
-              <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.45)" />
+              <View style={styles.topActions}>
+                {attendance}
+                <Icon name="ChevronRight" size={16} color="rgba(255,255,255,0.45)" />
+              </View>
             </View>
-          </View>
+          )}
 
           <Text style={styles.title} numberOfLines={2}>
             {space.title}
           </Text>
 
-          <HostRow space={space} />
+          <HostRow space={space} compact={colourful} />
 
-          {!!meta && (
+          {colourful ? (
+            <View style={styles.metaRow}>
+              <Text style={styles.metaText} numberOfLines={1}>{meta || t("stages.ended")}</Text>
+              {attendance}
+            </View>
+          ) : !!meta && (
             <Text style={styles.metaText} numberOfLines={1}>
               {meta}
             </Text>
@@ -529,6 +638,7 @@ export const RecordedStageCard: React.FC<{
             startedAt={space.started_at}
             endedAt={space.ended_at}
             whenGone="popOut"
+            colourfulRow={colourful}
             style={styles.player}
           />
         )}
@@ -563,6 +673,23 @@ export const RecordedStageCard: React.FC<{
 };
 
 const styles = StyleSheet.create({
+  recordedRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 10 },
+  recordedArtwork: { width: "27%", borderRadius: 8, overflow: "hidden" },
+  coverTime: {
+    position: "absolute",
+    bottom: 4,
+    right: 4,
+    maxWidth: "90%",
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 4,
+    backgroundColor: "rgba(0,0,0,0.8)",
+    color: "#FFFFFF",
+    fontSize: 10,
+    fontWeight: "600",
+    fontVariant: ["tabular-nums"],
+  },
+  recordedDetails: { flex: 1, minWidth: 0, padding: 0, gap: 4 },
   cardMine: {
     backgroundColor: "rgba(255,255,255,0.08)",
   },
@@ -629,6 +756,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
   },
+  roomActionRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
+  roomJoin: { flex: 1 },
+  roomMic: { width: "100%", maxWidth: 128, alignSelf: "center", aspectRatio: 1 },
+  roomMicImage: {
+    position: "absolute", top: "6%", left: "20%", width: "70%", height: "88%",
+    transform: [{ scaleX: -1 }, { rotate: "18deg" }],
+  },
+  roomArtwork: { width: "34%", alignSelf: "center", borderRadius: 8, overflow: "hidden" },
   liveActions: {
     alignItems: "flex-end",
     gap: 6,
@@ -641,6 +776,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 10,
   },
+  roomHeader: { paddingBottom: 10 },
+  roomBadge: { alignSelf: "flex-start", borderRadius: 99, backgroundColor: "#C71942", paddingVertical: 2 },
+  roomRadioBadge: { backgroundColor: "#036797" },
+  roomBadgeText: { color: "#FFFFFF", lineHeight: 16 },
+  roomDot: { backgroundColor: "#FFFFFF", width: 6, height: 6 },
+  roomMeta: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
+  roomHost: { color: "#D4D4D8", fontSize: 12, flexShrink: 1 },
+  roomAudience: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingBottom: 10,
+  },
+  roomFaces: { flexDirection: "row", alignItems: "center", gap: 4 },
+  roomCountRow: { marginStart: "auto" },
+  roomCount: { color: "#FFFFFF", fontWeight: "600" },
+  roomExtra: {
+    minWidth: 32, minHeight: 32, paddingHorizontal: 4, borderRadius: 16,
+    alignItems: "center", justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.1)", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
+  },
+  roomExtraText: { color: "#FFFFFF", fontSize: 10, fontWeight: "600", writingDirection: "ltr" },
   liveFaces: {
     flexDirection: "row",
     paddingLeft: 5,

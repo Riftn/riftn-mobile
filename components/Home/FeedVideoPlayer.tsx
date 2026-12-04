@@ -1,5 +1,5 @@
 import { PpvPreviewButton, PpvPreviewSheet } from "./PpvFreePreview";
-import { tokenLabel } from '../../libs/token-label';
+import { ppvTokenLabel } from '../../libs/token-label';
 import { usePerfProbe } from "../../libs/perfTrace";
 import { PersistentVideoView } from '../common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo } from '../../libs/pictureInPicture';
@@ -62,6 +62,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { patchPostStage } from "../../libs/postStage";
 import { useFeedBleed } from "./feedBleed";
 import type { CaptionControls } from "../VideoPlayerCore/CaptionOverlay";
+import { usePlaybackWait } from "../../hooks/usePlaybackWait";
 import Spinner from "../common/Spinner";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "../ui/Icon";
@@ -250,7 +251,6 @@ const OFFSCREEN_PAUSE_SHARE = 0.2;
 /** ...and one it paused that way carries on once this much is back. */
 const OFFSCREEN_RESUME_SHARE = 0.6;
 const OFFSCREEN_CHECK_MS = 400;
-const STALL_SPINNER_DELAY = 300;
 
 const formatTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -752,12 +752,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // it did was dim the picture and flash a circle a moment after playback
   // started, most visibly each time the feed came back from a profile.
   const stalled = isBuffering && isPlaying && !isStarting;
-  const [stallShown, setStallShown] = useState(false);
-  useEffect(() => {
-    if (!stalled) { setStallShown(false); return; }
-    const timer = setTimeout(() => setStallShown(true), STALL_SPINNER_DELAY);
-    return () => clearTimeout(timer);
-  }, [stalled]);
+  const stallShown = usePlaybackWait(stalled, videoUrl ?? null, player);
 
   const endStarting = useCallback(() => {
     isStartingRef.current = false;
@@ -1509,17 +1504,17 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
 
     if (isPPVLocked) {
       icons.push({ name: "Ticket", size: 24 });
-      lines.push(t("copy.f298ff07e69b", { defaultValue: "Unlock for {{value1}} {{value2}}", value1: formatCompactNumber(ppvAmount), value2: ppvCurrency }));
+      lines.push(t("copy.f298ff07e69b", { defaultValue: "Unlock for {{value1}} {{value2}}", value1: formatCompactNumber(ppvAmount), value2: ppvTokenLabel(ppvCurrency) }));
     }
     if (isHoldingsLocked) {
       icons.push({ name: "Lock", size: 24 });
-      lines.push(t("copy.0aefe964b37e", { defaultValue: "Must hold {{value1}} {{value2}}", value1: formatCompactNumber(lockAmount), value2: lockCurrency }));
+      lines.push(t("copy.0aefe964b37e", { defaultValue: "Must hold {{value1}} {{value2}}", value1: formatCompactNumber(lockAmount), value2: ppvTokenLabel(lockCurrency) }));
     }
     if (isBountyLocked) {
       icons.push({ name: "Gift", size: 24 });
       lines.push(
         bountyAmount > 0
-          ? t("copy.217ab5b17ca4", { defaultValue: "{{value1}} {{value2}} bounty", value1: formatCompactNumber(bountyAmount), value2: bountyCurrency })
+          ? t("copy.217ab5b17ca4", { defaultValue: "{{value1}} {{value2}} bounty", value1: formatCompactNumber(bountyAmount), value2: ppvTokenLabel(bountyCurrency) })
           : t("copy.a3f2c40a6812", { defaultValue: "Earn rewards by engaging" }),
       );
     }
@@ -1695,7 +1690,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             resizeMode="contain"
           />
           <Text style={styles.bountyPillText}>
-            {formatCompactNumber(bountyAmount)} {tokenLabel(bountyCurrency)}
+            {formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyCurrency)}
           </Text>
         </TouchableOpacity>
       )}

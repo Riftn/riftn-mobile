@@ -57,7 +57,7 @@ export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => voi
           onPicked({ type: "video", uri: asset.uri, mimeType: asset.mimeType || "video/mp4", thumbnailUri: thumb });
         } else {
           if (tooBig(asset.fileSize, COMMENT_ATTACH_LIMITS.image)) return;
-          onPicked({ type: "image", uri: asset.uri });
+          onPicked({ type: "image", uri: asset.uri, mimeType: asset.mimeType || undefined });
         }
         Keyboard.dismiss();
       } catch (e: any) {

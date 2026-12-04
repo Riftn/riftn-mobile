@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "عاید",
-    "playcoins": "PlayCoins",
+    "activity": "فعالیت",
+    "playcoins": "د لوبې سکې",
     "launchpad": "د لانچ پیډ",
     "nfts": "NFT",
     "fractions": "ونډې",
@@ -3413,6 +3414,7 @@
     "dark": "تیاره",
     "system": "سیسټم",
     "systemLight": "سیسټم رڼا",
+    "colourful": "Colourful",
     "immersive": "ډوبیدونکی",
     "minimal": "ساده",
     "cosmic": "ځانګړی پڼګړي",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "پر پیغامونو شمېره وښایاست",
     "messagesShowCountDesc": "یوازې د رڼا پر ځای وګورئ چې څو پیغامونه نالوستي دي",
     "pushNotRegisteredDescIos": "کله چې اپ بند وي خبرتیاوې تاسو ته نشي رسېدلی: دې iPhone هېڅکله د push لپاره نوم‌لیکنه نه ده کړې. په تنظیماتو کې وګورئ چې Riftn ته خبرتیاوې اجازه لري، بیا اپ بیا خلاص کړئ.",
-    "tipsOffNote": "تر هغه چې دا فعال وي، تاسو ته بخششونه او لېږدونه بند دي. د بیا بخشش ترلاسه کولو لپاره یې بند کړئ."
+    "tipsOffNote": "تر هغه چې دا فعال وي، تاسو ته بخششونه او لېږدونه بند دي. د بیا بخشش ترلاسه کولو لپاره یې بند کړئ.",
+    "themeBuilding": "ډېر ژر راځي"
   },
   "common": {
     "redo": "بیا ترسره کول",
@@ -4629,6 +4632,7 @@
     "paidPpv": "تادیه شوی PPV",
     "images": "انځورونه",
     "videos": "ویډیوګانې",
+    "music": "موسیقي",
     "textPosts": "متني پوسټونه",
     "failedToLoad": "بوکمارکونه نشي لوډ کیدلی",
     "errorMessage": "د بوکمارکونو لوډ کولو کې تېروتنه وشوه. بیا هڅه وکړئ.",
@@ -4674,6 +4678,7 @@
     "communityChatMany": "{{name}} + {{others}} نورو په «{{community}}» کې پیغامونه واستول",
     "communityChatOne": "{{name}} په «{{community}}» کې یو پیغام واستاوه",
     "custom": {
+      "affiliateJoined": "{{name}} ستاسو د بلنې لینک له لارې Riftn سره یوځای شو",
       "bountyApplied": "{{name}} ستاسو په انعام کې غوښتنلیک ورکړ",
       "bountyAppliedNamed": "{{name}} ستاسو په انعام \"{{title}}\" کې غوښتنلیک ورکړ",
       "bountyReply": "{{name}} ستاسو انعام ته ځواب درکړ",

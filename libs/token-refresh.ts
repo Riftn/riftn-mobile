@@ -10,6 +10,9 @@ import {
   getTokenExpiresAt,
   getAuthToken,
   clearAuthData,
+  getAuthUser,
+  tokenAddress,
+  AUTH_TOKEN_KEY,
 } from './auth.utils';
 import * as SecureStore from 'expo-secure-store';
 import { SUPABASE_UID_KEY, AUTH_METHOD_ADDR_KEY } from './auth.utils';
@@ -99,6 +102,40 @@ function isRetryableRefreshError(error: unknown): boolean {
   }
   // Timeout, offline, DNS: no answer about the token at all.
   return true;
+}
+
+/**
+ * The stored access token was issued to a different wallet than the account
+ * the app shows. Every wallet-scoped write then fails (the session mint
+ * refuses the pair) while the app looks signed in, so the person can browse
+ * but not post, comment or file a request. End that session so they sign in
+ * again; a saved copy holding the same wrong token is forgotten too, while a
+ * good saved copy stays for "Continue as".
+ */
+async function dropBlendedSession(): Promise<boolean> {
+  try {
+    const [token, user] = await Promise.all([getAuthToken(), getAuthUser<any>()]);
+    const shown = String(user?.walletAddress || user?.address || '').toLowerCase();
+    const issued = tokenAddress(token);
+    if (!token || !shown || !issued || issued === shown) return false;
+    try {
+      const { reportError } = await import('./errorReporter');
+      reportError('AuthBoot', ['Signed-in account and token wallet differ, signing out', { shown, issued }]);
+    } catch {}
+    try {
+      const { listProfiles, dropStoredProfileSession } = await import('./profiles');
+      const saved = (await listProfiles()).filter((p) => p.address?.toLowerCase() === shown && p.session);
+      const savedIsBlended = saved.some((p) => {
+        const a = tokenAddress(p.session?.tokens?.[AUTH_TOKEN_KEY]);
+        return !!a && a !== shown;
+      });
+      if (savedIsBlended) await dropStoredProfileSession({ address: shown, uid: null });
+    } catch {}
+    await invalidateSession(token);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 let isRefreshing = false;
@@ -397,4 +434,6 @@ export const tokenRefreshManager = {
   },
 
   invalidateSession,
+
+  dropBlendedSession,
 };

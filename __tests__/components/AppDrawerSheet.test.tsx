@@ -48,13 +48,13 @@ jest.mock('@react-navigation/native', () => ({
 }));
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: { children: React.ReactNode }) => children,
-  Gesture: { Pan: () => {
+  Gesture: { Native: () => ({}), Pan: () => {
     const gesture: Record<string, unknown> = {};
     // Only the sheet's own drag (the one with a vertical offset) is recorded;
     // the menu's sideways tab swipe is another Pan.
     let sheet = false;
     gesture.activeOffsetY = () => { sheet = true; return gesture; };
-    ['failOffsetX', 'activeOffsetX', 'failOffsetY', 'enabled'].forEach(key => { gesture[key] = () => gesture; });
+    ['failOffsetX', 'onBegin', 'simultaneousWithExternalGesture', 'activeOffsetX', 'failOffsetY', 'enabled'].forEach(key => { gesture[key] = () => gesture; });
     ['onStart', 'onUpdate', 'onEnd', 'onFinalize'].forEach(key => {
       gesture[key] = (fn: (e: Record<string, number>) => void) => { if (sheet) mockHandlers[key] = fn; return gesture; };
     });
@@ -63,7 +63,7 @@ jest.mock('react-native-gesture-handler', () => ({
 }));
 jest.mock('../../components/common/Reorder', () => ({
   ReorderItem: ({ children }: { children: React.ReactNode }) => children,
-  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} } } }),
+  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} }, scroll: { value: 0 } } }),
   justDropped: () => false,
 }));
 jest.mock('react-native-reanimated', () => ({
@@ -107,6 +107,8 @@ jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => '', getBadgeUrlFor: ()
 jest.mock('../../libs', () => ({ toastError: jest.fn(), toastInfo: jest.fn() }));
 jest.mock('../../libs/links.utils', () => ({ openInApp: jest.fn() }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock('../../components/FanBadge/FanBadgeEntry', () => ({ FanBadgeEntry: () => null }));
+jest.mock('../../components/FanBadge/FanBadgeArt', () => ({ FanBadgeArt: () => null, FlagArt: () => null }));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -182,9 +184,9 @@ it('closes on a drag or fling down and ignores one up', () => {
   mockHandlers.onEnd({ velocityY: 0 });
   expect(close).not.toHaveBeenCalled();
 
-  // A fling down closes even from fully open.
+  // A short deliberate flick closes from fully open.
   mockHandlers.onStart({});
-  mockHandlers.onUpdate({ translationY: 0 });
+  mockHandlers.onUpdate({ translationY: 24 });
   mockHandlers.onEnd({ velocityY: 1000 });
   expect(close).toHaveBeenCalledTimes(1);
 

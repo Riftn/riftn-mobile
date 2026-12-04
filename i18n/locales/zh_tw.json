@@ -2906,7 +2906,8 @@
   },
   "nav": {
     "earnings": "收益",
-    "playcoins": "PlayCoins",
+    "activity": "動態",
+    "playcoins": "遊戲幣",
     "launchpad": "發射臺",
     "findWords": {
       "home": "首頁、動態、最新帖子、為你推薦、關注、頭版",
@@ -3346,6 +3347,7 @@
     "dark": "深色",
     "system": "系統",
     "systemLight": "系統 淺色",
+    "colourful": "Colourful",
     "immersive": "沉浸式",
     "minimal": "簡約",
     "cosmic": "宇宙畫素",
@@ -3849,7 +3851,8 @@
     "chatDeleteMe": "為我刪除",
     "chatDeleteMeDesc": "從你的聊天中消失，其他人仍可看到",
     "chatDeleteEveryone": "為所有人刪除",
-    "chatDeleteEveryoneDesc": "在可行時。群組中他人的訊息仍僅為你刪除"
+    "chatDeleteEveryoneDesc": "在可行時。群組中他人的訊息仍僅為你刪除",
+    "themeBuilding": "即將推出"
   },
   "common": {
     "refresh": "重新整理",
@@ -4546,6 +4549,7 @@
     "paidPpv": "已付費PPV",
     "images": "圖片",
     "videos": "影片",
+    "music": "音樂",
     "textPosts": "文字帖子",
     "failedToLoad": "載入收藏失敗",
     "errorMessage": "載入收藏時出錯。請重試。",
@@ -4712,6 +4716,7 @@
       "bountyReplyNamed": "{{name}} 回覆了您的“{{title}}”賞金",
       "bountyReply": "{{name}} 回覆了您的賞金",
       "bountyAppliedNamed": "{{name}} 申請了您的“{{title}}”賞金",
+      "affiliateJoined": "{{name}} 透過你的邀請連結加入了 Riftn",
       "bountyApplied": "{{name}} 申請了您的賞金",
       "bountySubmittedNamed": "{{name}} 在您的賞金“{{title}}”上提交了工作",
       "bountySubmitted": "{{name}} 在您的賞金上提交了工作",

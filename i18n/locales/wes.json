@@ -3008,6 +3008,7 @@
   },
   "nav": {
     "earnings": "Money wey you make",
+    "activity": "Wetin di happen",
     "playcoins": "PlayCoins",
     "launchpad": "Launchpad",
     "nfts": "NFT",
@@ -3418,6 +3419,7 @@
     "dark": "Daak",
     "system": "Sistem",
     "systemLight": "System Light",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Simpul",
     "cosmic": "Cosmic Pixels",
@@ -3931,7 +3933,8 @@
     "messagesShowCountDesc": "See how many message you never read, no be only the glow",
     "pushNotRegisteredDescIos": "Notification no fit reach you when app close: this iPhone never register for push. Check say notification dey allowed for Riftn for Settings, then open the app again.",
     "publicChatInBar": "Chat fo pablik fo di bar fo down",
-    "publicChatInBarDesc": "One tap go Chat fo pablik from di bar fo down fo di screen"
+    "publicChatInBarDesc": "One tap go Chat fo pablik from di bar fo down fo di screen",
+    "themeBuilding": "E go soon come"
   },
   "common": {
     "refresh": "Lod-am again",
@@ -4628,6 +4631,7 @@
     "paidPpv": "PPV weh you don pay",
     "images": "Picture dem",
     "videos": "Video dem",
+    "music": "Myuzik",
     "textPosts": "Text post dem",
     "failedToLoad": "E no fit load bookmarks",
     "errorMessage": "Error happen when loading your bookmarks. Abeg try again.",
@@ -4673,6 +4677,7 @@
     "communityChatMany": "{{name}} + {{others}} oda pipul send message dem for “{{community}}”",
     "communityChatOne": "{{name}} send message for “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} don join Riftn with your invite link",
       "bountyApplied": "{{name}} apply to yam bounty",
       "bountyAppliedNamed": "{{name}} apply to yam bounty “{{title}}”",
       "bountyReply": "{{name}} reply to yam bounty",

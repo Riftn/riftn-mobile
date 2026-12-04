@@ -2870,7 +2870,8 @@
   },
   "nav": {
     "earnings": "आय",
-    "playcoins": "PlayCoins",
+    "activity": "गतिविधि",
+    "playcoins": "खेल केर सिक्का",
     "nfts": "NFT",
     "fractions": "फ़्रैक्शन",
     "migrate": "सब माइग्रेट करो",
@@ -3325,6 +3326,7 @@
     "dark": "अंधार",
     "system": "सिस्टम",
     "systemLight": "सिस्टम उजर",
+    "colourful": "Colourful",
     "minimal": "सादा",
     "lavalamp": "लावा लैंप",
     "island": "टापू",
@@ -3721,7 +3723,8 @@
     "usernameAvailable": "यूजरनेम मिलत हे",
     "languageLoadFailed": "भासा नी बदललक। फिर कोसिस करा।",
     "publicChatInBar": "नीचे बार में पब्लिक चैट",
-    "publicChatInBarDesc": "स्क्रीन कर नीचे वाला बार से एके टैप में पब्लिक चैट"
+    "publicChatInBarDesc": "स्क्रीन कर नीचे वाला बार से एके टैप में पब्लिक चैट",
+    "themeBuilding": "जल्दी आवत हे"
   },
   "common": {
     "mute": "आवाज बंद करा",
@@ -4406,6 +4409,7 @@
       "followRequest": "{{name}} आपको फॉलो करने का अनुरोध किया",
       "bountyReplyNamed": "{{name}} आपके bounty \"{{title}}\" पर reply किया",
       "bountyReply": "{{name}} आपके bounty पर reply किया",
+      "affiliateJoined": "{{name}} तोर इनवाइट लिंक से Riftn में जुड़लक",
       "bountyApplied": "{{name}} आपके bounty के लिए apply किया",
       "bountySubmitted": "{{name}} आपके bounty पर काम submit किया",
       "featureNewNamed": "{{name}} एगो नावा अनुरोध “{{title}}” पोस्ट करलक",
@@ -15926,6 +15930,7 @@
     "refresh": "बुकमार्क रिफ्रेस करा",
     "searchPlaceholder": "बुकमार्क खोजा...",
     "paidPpv": "पइसा देल PPV",
+    "music": "संगीत",
     "textPosts": "टेक्स्ट पोस्ट",
     "failedToLoad": "बुकमार्क लोड नी होलक",
     "errorMessage": "तोहर बुकमार्क लोड करे में गड़बड़ी होलक। फिर से कोसिस करा।",

@@ -61,7 +61,7 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
   const progress = count > 0 ? Math.min(1, completed / count) : 0;
 
   return (
-    <GlassModal visible={!!stage} onClose={onClose} presentation="bottom">
+    <GlassModal visible={!!stage} onClose={onClose} presentation="bottom" dragFromContent>
       <View style={s.body} testID={`follow-back-all-${stage ?? "closed"}`}>
         <View style={s.tile}>
           {stage === "working"

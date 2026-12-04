@@ -22,6 +22,7 @@ type Bridge = {
   liveBroadcastStatus?: (id: string) => Record<string, unknown> | null;
   stopLiveBroadcast?: (id: string) => void;
   memoryFootprintMB?: () => number | null;
+  isThermallyConstrained?: () => boolean;
   shrinkVideo?: (uri: string, shortSide: number) => Promise<string>;
   takeSharedPhoto?: () => SharedPhoto | null;
   takeSharedVideo?: () => SharedVideo | null;
@@ -169,6 +170,11 @@ export function liveBroadcastStatus(id: string): LiveBroadcastStatus | null {
 /** Asks the extension to end this share. */
 export function stopLiveBroadcast(id: string): void {
   try { bridge()?.stopLiveBroadcast?.(id); } catch {}
+}
+
+/** Older binaries still use the normal limited preload window. */
+export function isThermallyConstrained(): boolean {
+  try { return bridge()?.isThermallyConstrained?.() ?? false; } catch { return false; }
 }
 
 /** The app's memory in MB, or null on a binary built before this was added. */

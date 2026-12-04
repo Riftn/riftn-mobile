@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Galii",
-    "playcoins": "PlayCoins",
+    "activity": "Sochii",
+    "playcoins": "Saantima taphaa",
     "launchpad": "Launchpad jedhamu",
     "nfts": "NFT",
     "fractions": "Qooda",
@@ -3414,6 +3415,7 @@
     "dark": "Dukkana",
     "system": "Sirna",
     "systemLight": "Sirna Ifaa",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Salphaa",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Lakkoofsa Ergaawwan irratti agarsiisi",
     "messagesShowCountDesc": "Ifa qofa osoo hin taane ergaawwan hammam akka hin dubbifamne ilaali",
     "pushNotRegisteredDescIos": "Yeroo appiin cufamee jiru beeksisni si bira gahuu hin danda'u: iPhone kun push'f hin galmoofne. Qindaa'ina keessatti beeksisni Riftn'f hayyamamuu isaa mirkaneessiitii appii irra deebi'ii bani.",
-    "tipsOffNote": "Yeroo kun banaa ta'etti kennaa fi ergaan siif dhufu cufaa dha. Ammas kennaa argachuuf cufi."
+    "tipsOffNote": "Yeroo kun banaa ta'etti kennaa fi ergaan siif dhufu cufaa dha. Ammas kennaa argachuuf cufi.",
+    "themeBuilding": "Dhiheenyatti ni dhufa."
   },
   "common": {
     "refresh": "Akkamii deebisu",
@@ -4642,6 +4645,7 @@
     "paidPpv": "PPV Kaffalame",
     "images": "Fakkiiwwan",
     "videos": "Viidiyoowwan",
+    "music": "Muuziqaa",
     "textPosts": "Barreeffama Qofa",
     "failedToLoad": "Waraabiiwwan fe'uu hin dandeenye",
     "errorMessage": "Waraabiiwwan fe'uu keessatti dogoggora mudateera. Irra deebi'ii yaali.",
@@ -4687,6 +4691,7 @@
     "communityChatMany": "{{name}} + warri biroo {{others}} “{{community}}” keessatti ergaawwan ergan",
     "communityChatOne": "{{name}} “{{community}}” keessatti ergaa erge",
     "custom": {
+      "affiliateJoined": "{{name}} liinkii affeerraa keessaniin Riftn-tti makame",
       "bountyApplied": "{{name}} badhaasa kee irratti iyyateera",
       "bountyAppliedNamed": "{{name}} badhaasa kee “{{title}}” irratti iyyateera",
       "bountyReply": "{{name}} badhaasa kee irratti deebii kenneera",

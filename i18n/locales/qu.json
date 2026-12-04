@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Qullqi chaskisqa",
-    "playcoins": "PlayCoins",
+    "activity": "Ruwaykuna",
+    "playcoins": "Pukllana qullqi",
     "launchpad": "Launchpad nisqa",
     "nfts": "NFT",
     "fractions": "Rakikuna",
@@ -3414,6 +3415,7 @@
     "dark": "Yana",
     "system": "Sistema",
     "systemLight": "Sistema K'anchay",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Ch'uqchay",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Willakuykunapi yupayta rikuchiy",
     "messagesShowCountDesc": "Hayk'a willakuykuna mana leesqa kasqanta rikuy, mana k'anchaylla",
     "pushNotRegisteredDescIos": "Willakuykunaqa app wisq'asqa kachkaptin mana chayamusunkichu: kay iPhoneqa mana hayk'appas pushpaq qillqakurqanchu. Churanapi Riftnpaq willakuykuna saqisqa kasqanta qhaway, chaymanta appta hukmanta kichay.",
-    "tipsOffNote": "Kay kichasqa kachkaptinqa, propinakuna, apachiykunapas qamman wisq'asqa kanku. Wisq'ay hukmanta propinata chaskinaykipaq."
+    "tipsOffNote": "Kay kichasqa kachkaptinqa, propinakuna, apachiykunapas qamman wisq'asqa kanku. Wisq'ay hukmanta propinata chaskinaykipaq.",
+    "themeBuilding": "Ña chayamuspa"
   },
   "common": {
     "refresh": "Musuqchay",
@@ -4630,6 +4633,7 @@
     "paidPpv": "Qullqisqa PPV",
     "images": "Siqikuna",
     "videos": "Videokuna",
+    "music": "Takiy",
     "textPosts": "Qillqa churasqakuna",
     "failedToLoad": "Mana waqaychasqakunata churayta atirqanchu",
     "errorMessage": "Huk pantay kachkan waqaychasqaykikunata churaspa. Musuqmanta ruwaway.",
@@ -4675,6 +4679,7 @@
     "communityChatMany": "{{name}} + {{others}} wakkuna “{{community}}” nisqapi willakuykunata apachirqanku",
     "communityChatOne": "{{name}} “{{community}}” nisqapi willakuyta apachirqan",
     "custom": {
+      "affiliateJoined": "{{name}} Riftnman hukllawakurqa invitación linkiykiwan",
       "bountyApplied": "{{name}} suñaynikiman mañakusunki",
       "bountyAppliedNamed": "{{name}} “{{title}}” nisqa suñaynikiman mañakusunki",
       "bountyReply": "{{name}} suñaynikiman kutichimun",

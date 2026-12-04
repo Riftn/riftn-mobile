@@ -1,3 +1,4 @@
+import CommentsSkeleton from "../components/Feed/CommentsSkeleton";
 import { openWebPurchase } from "../components/common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, purchaseOfferVisible } from "../config/storefront";
 import { useDraftState } from "../hooks/useDraftState";
@@ -577,7 +578,7 @@ export default function GovernanceProposalScreen() {
 
               {threadsError && <CommentLoadError isFetching={threadsFetching} onRetry={() => { void refetchThreads(); }} />}
               {threadsLoading ? (
-                <ActivityIndicator color="#808089" style={{ paddingVertical: 12 }} />
+                <CommentsSkeleton />
               ) : totalComments === 0 ? (
                 !threadsError && <Text style={styles.noComments}>{t("governance.discussion.empty")}</Text>
               ) : (

@@ -1,46 +1,30 @@
-import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import React, { useState } from "react";
+import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import { formatCount } from "../../libs/format-count";
-import type { FeatureRequest } from "../../hooks/useFeatureRequests";
+import { useFeatureRequestPeople } from "../../hooks/useFeatureRequests";
 
 type Person = { wallet: string; username: string | null };
 
-/**
- * Build page "By person": pick one poster and every tab shows only their
- * prompts. People come from the rows already loaded (Queued and Shipped hold
- * the whole board), most prompts first, with a search box. Mirrors web.
- */
-export default function BuildPersonPicker({ visible, rows, onPick, onClose }: {
+export default function BuildPersonPicker({ visible, onPick, onClose }: {
   visible: boolean;
-  rows: FeatureRequest[];
   onPick: (person: Person) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const people = useMemo(() => {
-    const byWallet = new Map<string, Person & { count: number }>();
-    const seen = new Set<string>();
-    for (const row of rows) {
-      if (!row?.author_wallet_address || seen.has(row.id)) continue;
-      seen.add(row.id);
-      const wallet = row.author_wallet_address.toLowerCase();
-      const entry = byWallet.get(wallet) ?? { wallet, username: null, count: 0 };
-      entry.count += 1;
-      if (row.author_username && row.author_username.toLowerCase() !== wallet) entry.username = row.author_username;
-      byWallet.set(wallet, entry);
-    }
-    return [...byWallet.values()].sort((a, b) => b.count - a.count);
-  }, [rows]);
+  const { data: people = [], isLoading, isError, refetch } = useFeatureRequestPeople();
   const q = query.trim().replace(/^@/, "").toLowerCase();
-  const shown = (q ? people.filter((p) => (p.username || p.wallet).toLowerCase().includes(q)) : people).slice(0, 60);
+  const shown = q
+    ? people.filter((p) => p.username?.toLowerCase().includes(q) || p.wallet.includes(q))
+    : people;
   const close = () => { setQuery(""); onClose(); };
 
   return (
-    <GlassModal visible={visible} onClose={close} presentation="bottom">
-      <View className="p-5" style={{ maxHeight: 520 }}>
+    <GlassModal visible={visible} onClose={close} presentation="bottom" dragFromContent>
+      <View className="p-5" style={{ maxHeight: 520, flexShrink: 1 }}>
         <Text className="mb-3 text-base font-semibold text-theme-neutrals-100" accessibilityRole="header">
           {t("features.byPerson", "By person")}
         </Text>
@@ -54,10 +38,13 @@ export default function BuildPersonPicker({ visible, rows, onPick, onClose }: {
           autoCorrect={false}
           style={{ height: 40, borderRadius: 12, paddingHorizontal: 12, color: "#FFFFFF", backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 8 }}
         />
-        <ScrollView keyboardShouldPersistTaps="handled">
-          {shown.map((p) => (
+        <FlatList
+          renderScrollComponent={(props) => <SheetScrollView {...props} />}
+          keyboardShouldPersistTaps="handled"
+          data={shown}
+          keyExtractor={(p) => p.wallet}
+          renderItem={({ item: p }) => (
             <Pressable
-              key={p.wallet}
               onPress={() => { onPick({ wallet: p.wallet, username: p.username }); close(); }}
               accessibilityRole="button"
               style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", paddingVertical: 11, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}
@@ -67,11 +54,17 @@ export default function BuildPersonPicker({ visible, rows, onPick, onClose }: {
               </Text>
               <Text className="text-xs text-theme-neutrals-500">{formatCount(p.count)}</Text>
             </Pressable>
-          ))}
-          {shown.length === 0 && (
+          )}
+          ListEmptyComponent={isLoading ? (
+            <ActivityIndicator style={{ marginVertical: 12 }} />
+          ) : isError ? (
+            <Pressable accessibilityRole="button" onPress={() => void refetch()}>
+              <Text className="py-3 text-sm text-theme-neutrals-100">{t("features.loadFailed")} · {t("common.retry")}</Text>
+            </Pressable>
+          ) : (
             <Text className="py-3 text-sm text-theme-neutrals-500">{t("features.noPeople", "Nobody found")}</Text>
           )}
-        </ScrollView>
+        />
       </View>
     </GlassModal>
   );

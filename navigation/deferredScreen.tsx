@@ -119,7 +119,7 @@ export function deferredScreen(
         clearTimeout(timer);
         cancelAnimationFrame(frame);
         // Reduced motion: still one placeholder, cut to the page, no dissolve.
-        if (reducedMotion) { setCover('none'); return; }
+        if (reducedMotion || holds.current > 0) { setCover('none'); return; }
         setCover('fade');
         timer = setTimeout(() => setCover('none'), SHELL_REVEAL_MS + 30);
       };

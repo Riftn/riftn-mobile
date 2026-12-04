@@ -28,11 +28,13 @@ function SwipeToReply<T>({
   onReply,
   payload,
   enabled = true,
+  onRowTouchEnd,
   children,
 }: {
   onReply: (payload: T) => void;
   payload: T;
   enabled?: boolean;
+  onRowTouchEnd?: () => void;
   children: React.ReactNode;
 }) {
   const x = useSharedValue(0);
@@ -65,8 +67,8 @@ function SwipeToReply<T>({
         })
         .onEnd((e, success) => {
           // A quick flick counts too, not only a slow drag past the line.
-          const flick = Math.abs(e.velocityX) > FLICK_SPEED && Math.sign(e.velocityX) === Math.sign(x.value) && Math.abs(x.value) >= FLICK_MIN;
-          if (success && (Math.abs(x.value) >= THRESHOLD || flick)) runOnJS(fire)();
+          const flick = Math.abs(e.velocityX) > FLICK_SPEED && Math.sign(e.velocityX) === Math.sign(e.translationX) && Math.abs(e.translationX) >= FLICK_MIN;
+          if (success && (Math.abs(e.translationX) >= THRESHOLD || flick)) runOnJS(fire)();
         })
         .onFinalize(() => {
           x.value = withSpring(0, { damping: 20, stiffness: 200 });
@@ -77,7 +79,7 @@ function SwipeToReply<T>({
   const rowStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
   return (
-    <View>
+    <View onTouchEnd={enabled ? onRowTouchEnd : undefined}>
       {armed ? <SwipeReplyArrows x={x} threshold={THRESHOLD} /> : null}
       <GestureDetector gesture={pan}>
         <Animated.View style={rowStyle}>{children}</Animated.View>

@@ -3008,7 +3008,8 @@
   },
   "nav": {
     "earnings": "الأرباح",
-    "playcoins": "PlayCoins",
+    "activity": "النشاط",
+    "playcoins": "عملات اللعب",
     "launchpad": "منصة الإطلاق",
     "nfts": "NFT",
     "dao": "DAO",
@@ -3423,6 +3424,7 @@
     "dark": "غامق",
     "system": "النظام",
     "systemLight": "النظام فاتح",
+    "colourful": "Colourful",
     "immersive": "غامرة",
     "minimal": "بسيط",
     "cosmic": "وحدات البكسل الكونية",
@@ -3931,7 +3933,8 @@
     "messagesShowCount": "بيّن العدد على الرسائل",
     "messagesShowCountDesc": "شوف شحال من رسالة ما تقراتش بلاصة غير الضو",
     "pushNotRegisteredDescIos": "الإشعارات ما يمكنش توصلك ملي التطبيق مسدود: هاد الآيفون عمرو ما تسجل ف push. تأكد بلي الإشعارات مسموحة لـ Riftn ف الإعدادات، ومن بعد عاود حل التطبيق.",
-    "tipsOffNote": "البقشيش والإرسال ليك طافيين مادام هادي خدامة. طفيها باش يوصلك البقشيش عاوتاني."
+    "tipsOffNote": "البقشيش والإرسال ليك طافيين مادام هادي خدامة. طفيها باش يوصلك البقشيش عاوتاني.",
+    "themeBuilding": "قريباً"
   },
   "common": {
     "refresh": "تحديث",
@@ -4628,6 +4631,7 @@
     "paidPpv": "PPV مخلوص",
     "images": "تصاور",
     "videos": "فيديوهات",
+    "music": "موسيقى",
     "textPosts": "بوستات نصية",
     "failedToLoad": "ما قدرش يحمل المحفوظات",
     "errorMessage": "وقع خطأ ملي كيحمل المحفوظات ديالك. عاود.",
@@ -4673,6 +4677,7 @@
     "communityChatMany": "{{name}} + {{others}} آخرين صيفطو رسائل ف “{{community}}”",
     "communityChatOne": "{{name}} صيفط رسالة ف “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} دخل لـ Riftn بالرابط ديال الدعوة ديالك",
       "bountyApplied": "{{name}} سجلت على مناقبك",
       "bountyAppliedNamed": "{{name}} سجلت على مناقبك “{{title}}”",
       "bountyReply": "{{name}} ردت على مناقبك",

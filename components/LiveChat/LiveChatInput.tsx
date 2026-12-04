@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
   Platform,
   Keyboard,
+  AppState,
 } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import SmartImage from "../common/SmartImage";
@@ -43,15 +44,15 @@ const WARN_THRESHOLD = 50;
  * padding, which is what used to make the text ride high inside the row.
  */
 const CONTROL = 38;
-const LINE = 20;
 
 const CONTROL_BOX = { width: CONTROL, height: CONTROL } as const;
-const INPUT_BOX = { minHeight: 52, paddingTop: 4, maxHeight: 128 } as const;
+const INPUT_BOX = { minHeight: 52, maxHeight: 128 } as const;
 const INPUT_TEXT = {
   margin: 0,
   padding: 0,
-  minHeight: LINE,
-  maxHeight: 124,
+  paddingTop: 4,
+  minHeight: 52,
+  maxHeight: 128,
   includeFontPadding: false,
   textAlignVertical: "top",
 } as const;
@@ -72,6 +73,8 @@ interface LiveChatInputProps {
   onGifPress?: () => void;
   /** Opens the photo library. The screen owns the pick, upload and send. */
   onPickImage?: () => void;
+  /** Sends the copied picture on the clipboard, as the DM composer does. */
+  onPasteImage?: () => void;
   /** A picture chosen but not yet sent, shown as a strip above the field. */
   attachmentUri?: string | null;
   onRemoveAttachment?: () => void;
@@ -94,6 +97,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   slowModeSeconds = 5,
   onGifPress,
   onPickImage,
+  onPasteImage,
   attachmentUri,
   onRemoveAttachment,
   attachmentBusy,
@@ -113,6 +117,30 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     onIncomingLinkApplied?.();
   }, [editingMessage, incomingLink, onIncomingLinkApplied, setText]);
   const [attachOpen, setAttachOpen] = useState(false);
+  // A copied screenshot or picture: offered as "Paste image" while typing,
+  // since iOS text fields can't paste pictures (same as DMs).
+  const [clipImage, setClipImage] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshClipImage = useCallback(() => {
+    if (!onPasteImage) return;
+    // Loaded on use: expo-clipboard's native module isn't there in tests.
+    const { clipboardHasImage } = require("../../libs/clipboard-image") as typeof import("../../libs/clipboard-image");
+    void clipboardHasImage().then(setClipImage);
+  }, [onPasteImage]);
+  useEffect(() => {
+    const sub = onPasteImage
+      ? AppState.addEventListener("change", (state) => { if (state === "active") refreshClipImage(); })
+      : null;
+    return () => {
+      sub?.remove();
+      if (blurTimer.current) clearTimeout(blurTimer.current);
+    };
+  }, [onPasteImage, refreshClipImage]);
+  const handlePasteImage = useCallback(() => {
+    setClipImage(false);
+    onPasteImage?.();
+  }, [onPasteImage]);
   const [emojiSheetOpen, setEmojiSheetOpen] = useState(false);
   const mentions = useMentions(text, setText);
   const translator = useComposeTranslate(text, setText, undefined, 'chat');
@@ -219,7 +247,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     if (editingMessage && !setText.complete(text, "")) return;
     // Clear the native buffer too: multiline TextInput can retain its last
     // measured content height for one render after the controlled value clears.
-    inputRef.current?.clear();
+    if (editingMessage) inputRef.current?.clear();
     mentions.reset();
     onCancelReply();
     if (editingMessage) onCancelEdit();
@@ -387,6 +415,22 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
         </View>
       )}
 
+      {onPasteImage && focused && clipImage && !attachmentUri && !editingMessage && !disabled && !recorder.isRecording && !uploadingVoice && (
+        <Animated.View entering={FadeIn.duration(150)} className="mx-3 mt-2 flex-row">
+          <TouchableOpacity
+            onPress={handlePasteImage}
+            activeOpacity={0.7}
+            className="flex-row items-center rounded-full px-3 py-1.5 bg-theme-neutrals-800"
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("dm.pasteImage", { defaultValue: "Paste image" })}
+          >
+            <Icon name="ClipboardPaste" size={14} color="#D4D4D8" />
+            <Text className="ml-1.5 text-[13px] font-medium text-white">{t("dm.pasteImage", { defaultValue: "Paste image" })}</Text>
+          </TouchableOpacity>
+        </Animated.View>
+      )}
+
       {uploadingVoice ? (
         <View className="flex-row items-center justify-center py-4 bg-theme-neutrals-800 rounded-xl mx-2 my-1.5">
           <ActivityIndicator size="small" color={composerActiveColor} />
@@ -402,6 +446,16 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
               value={text}
               onChangeText={handleChangeText}
               onSelectionChange={mentions.handleSelectionChange}
+              onFocus={() => {
+                if (blurTimer.current) clearTimeout(blurTimer.current);
+                setFocused(true);
+                refreshClipImage();
+              }}
+              onBlur={() => {
+                // A beat late, so tapping "Paste image" (which blurs the
+                // field) still lands on the chip.
+                blurTimer.current = setTimeout(() => setFocused(false), 250);
+              }}
               placeholder={placeholder}
               placeholderTextColor="#8B8D90"
               multiline

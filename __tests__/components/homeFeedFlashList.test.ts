@@ -95,9 +95,10 @@ describe('home feed on FlashList: module scope', () => {
 
 describe('home feed on FlashList: rows', () => {
   const { HEADER_ROW, SUGGESTED_ROW, SUGGEST_AFTER_INDEX } = moduleScope();
-  const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false) =>
+  const build = (feedItems: unknown[], showShortsCarousel = false, shortsBatches: unknown[][] = [[{}]], holdShortsSeats = false, viewMode = 'posts') =>
     run(slice(feed, '  const listData = useMemo<FeedRow[]>(', '  // Ticks are skipped while hidden') + '\nlistData', {
       useMemo: (fn: () => unknown) => fn(),
+      gridRows: new WeakMap(),
       feedItems,
       HEADER_ROW,
       SUGGESTED_ROW,
@@ -107,8 +108,20 @@ describe('home feed on FlashList: rows', () => {
       holdShortsSeats,
       shortsRotation: { generation: 0 },
       shortsBatchIndex,
+      viewMode,
+      feedRowKey: (row: { tokenId?: number; __listKey: string }) => (row.tokenId != null ? `post-${row.tokenId}` : row.__listKey),
     });
   const post = (n: number) => ({ tokenId: n, __listKey: `k${n}` });
+
+  it('lays the Grid view out three posts a row, without the rails', () => {
+    const rows = build([1, 2, 3, 4, 5, 6, 7].map(post), true, [[{}]], false, 'grid');
+    expect(rows[0]).toBe(HEADER_ROW);
+    expect(rows.slice(1).map((row: any) => [row.__synthetic, row.__gridItems.map((p: any) => p.tokenId)])).toEqual([
+      ['gridrow', [1, 2, 3]],
+      ['gridrow', [4, 5, 6]],
+      ['gridrow', [7]],
+    ]);
+  });
 
   it('puts the header first and the suggested accounts after the fifth post, once', () => {
     const rows = build([0, 1, 2, 3, 4, 5, 6].map(post));
@@ -166,7 +179,8 @@ describe('home feed on FlashList: visibility', () => {
   const isLiveItem = (item: any) => item.postType === 'live';
 
   function handler(zeroHeight: number[] = []) {
-    const trackers = new Map<string, { onVisibilityChange: jest.Mock }>();
+    const trackers = new Map<string, { onVisibilityChange: jest.Mock; cleanup: jest.Mock }>();
+    const activeTrackers = new Map<string, unknown>();
     const ctx = {
       useRef: (current: unknown) => ({ current }),
       // A card that renders nothing leaves its row 0px tall.
@@ -178,12 +192,14 @@ describe('home feed on FlashList: visibility', () => {
       visibleCountIdsRef: { current: [] as number[] },
       feedRowId: (row: any) => row?.tokenId ?? row?.id ?? row?.stream?.tokenId,
       visibleTokensRef: { current: new Map() },
+      viewTrackersRef: { current: activeTrackers },
       visibilityStore: { update: jest.fn() },
       isVideoItem,
       isLiveItem,
       getViewTracker: (id: unknown) => {
         const key = String(id);
-        if (!trackers.has(key)) trackers.set(key, { onVisibilityChange: jest.fn() });
+        if (!activeTrackers.has(key)) trackers.set(key, { onVisibilityChange: jest.fn(), cleanup: jest.fn() });
+        activeTrackers.set(key, trackers.get(key));
         return trackers.get(key)!;
       },
     };
@@ -209,10 +225,41 @@ describe('home feed on FlashList: visibility', () => {
     expect(ctx.visibleCountIdsRef.current).toEqual([1, 2]);
   });
 
+  it('updates grid row visibility without giving a tile autoplay or counting a row as a post', () => {
+    const { ctx, trackers, tick } = handler();
+    tick([1, { __synthetic: 'gridrow', __listKey: 'group-1' }]);
+    expect(ctx.visibilityStore.update).toHaveBeenLastCalledWith(new Set(['group-1']), null);
+    expect(trackers.size).toBe(0);
+    tick();
+    expect(ctx.visibilityStore.update).toHaveBeenLastCalledWith(new Set(), null);
+  });
+
   it('hands autoplay to a live row ahead of a video above it', () => {
     const { ctx, tick } = handler();
     tick([1, video(1)], [2, image(2)], [3, live(3)]);
     expect(ctx.visibilityStore.update).toHaveBeenLastCalledWith(new Set(['v1', 'i2', 'l3']), 'l3');
+  });
+
+  it('measures each post once and chooses the top live even in an unordered tick', () => {
+    const { ctx, tick } = handler();
+    const layout = jest.spyOn(ctx.listRef.current, 'getLayout');
+    tick([9, live(9)], [4, video(4)], [7, live(7)], [2, video(2)]);
+    expect(layout).toHaveBeenCalledTimes(4);
+    expect(ctx.visibilityStore.update.mock.calls[0][1]).toBe('l7');
+    tick([4, video(4)], [2, video(2)]);
+    expect(ctx.visibilityStore.update.mock.calls[1][1]).toBe('v2');
+  });
+
+  it('releases trackers as posts leave and counts a return visit', () => {
+    const { ctx, trackers, tick } = handler();
+    tick([1, image(1)]);
+    const original = trackers.get('1')!;
+    for (let i = 2; i <= 100; i++) tick([i, image(i)]);
+    expect(original.cleanup).toHaveBeenCalledTimes(1);
+    expect(ctx.viewTrackersRef.current.size).toBe(1);
+    tick([1, image(1)]);
+    expect(trackers.get('1')).not.toBe(original);
+    expect(trackers.get('1')!.onVisibilityChange).toHaveBeenCalledWith(0.6);
   });
 
   it('rebuilds from the full visible set, since FlashList diffs by index', () => {
@@ -391,7 +438,8 @@ describe('home feed on FlashList: pages off screen', () => {
   it('drops a deleted post from the rows at once', () => {
     // A card that only hides itself loses that once its cell is reused.
     expect(feed).toContain('const deletedVersion = useDeletedPostsVersion();');
-    expect(feed).toContain('[data, tombstonesReady, deletedVersion, dislikedVersion],');
+    expect(feed).toContain('[tombstonesReady, deletedVersion, dislikedVersion],');
+    expect(feed).toContain('[readPages, data?.pages]');
   });
 });
 

@@ -172,6 +172,8 @@ export interface TeamUpTeam {
 }
 
 export interface TeamUpSettings {
+  /** Owner rename; the server keeps names unique. */
+  name?: string;
   description?: string;
   isPrivate?: boolean;
 }
@@ -256,6 +258,10 @@ export async function denyTeamUpRequest(teamId: string, address: string): Promis
 
 export async function leaveTeamUp(): Promise<void> {
   await apiClient.fetch('/superpowers/team-up', { method: 'DELETE', isAuthRequired: true });
+}
+
+export async function deleteTeamUp(teamId: string): Promise<void> {
+  await apiClient.fetch(`/superpowers/team-up/${encodeURIComponent(teamId)}`, { method: 'DELETE', isAuthRequired: true });
 }
 
 export async function removeTeamUpMember(teamId: string, address: string): Promise<TeamUpTeam> {

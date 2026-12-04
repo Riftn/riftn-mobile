@@ -3007,7 +3007,8 @@
   },
   "nav": {
     "earnings": "ລາຍໄດ້",
-    "playcoins": "PlayCoins",
+    "activity": "ກິດຈະກຳ",
+    "playcoins": "ຫຼຽນເກມ",
     "launchpad": "ແພລດຟອມເປີດຕົວ",
     "nfts": "NFT",
     "dao": "DAO",
@@ -3414,6 +3415,7 @@
     "dark": "ມືດ",
     "system": "ລະບົບ",
     "systemLight": "ລະບົບ ສະຫວ່າງ",
+    "colourful": "Colourful",
     "immersive": "ອົບອຸ່ນ",
     "minimal": "ມິນິມອລ",
     "cosmic": "ປິກເຊວອະວະກາດ",
@@ -3930,7 +3932,8 @@
     "messagesShowCount": "ສະແດງຕົວເລກເທິງ ຂໍ້ຄວາມ",
     "messagesShowCountDesc": "ເບິ່ງວ່າມີຂໍ້ຄວາມທີ່ຍັງບໍ່ໄດ້ອ່ານຈັກອັນ ແທນທີ່ຈະເປັນແຕ່ແສງ",
     "pushNotRegisteredDescIos": "ການແຈ້ງເຕືອນມາຫາທ່ານບໍ່ໄດ້ໃນຂະນະທີ່ປິດແອັບ: iPhone ນີ້ບໍ່ເຄີຍລົງທະບຽນ push. ກວດວ່າອະນຸຍາດການແຈ້ງເຕືອນສຳລັບ Riftn ໃນການຕັ້ງຄ່າ, ແລ້ວເປີດແອັບອີກຄັ້ງ.",
-    "tipsOffNote": "ທິບ ແລະ ການສົ່ງຫາທ່ານຖືກປິດໃນຂະນະທີ່ເປີດສິ່ງນີ້. ປິດມັນເພື່ອຮັບທິບອີກຄັ້ງ."
+    "tipsOffNote": "ທິບ ແລະ ການສົ່ງຫາທ່ານຖືກປິດໃນຂະນະທີ່ເປີດສິ່ງນີ້. ປິດມັນເພື່ອຮັບທິບອີກຄັ້ງ.",
+    "themeBuilding": "ຈະມາໃນໄວໆນີ້"
   },
   "common": {
     "previous": "ກ່ອນໜ້າ",
@@ -4627,6 +4630,7 @@
     "paidPpv": "PPV ທີ່ຈ່າຍແລ້ວ",
     "images": "ຮູບພາບ",
     "videos": "ວິດີໂອ",
+    "music": "ເພງ",
     "textPosts": "ໂພສຂໍ້ຄວາມ",
     "failedToLoad": "ໂຫຼດບຸກມາກບໍ່ສຳເລັດ",
     "errorMessage": "ເກີດຂໍ້ຜິດພາດໃນການໂຫຼດບຸກມາກ. ກະລຸນາລອງໃໝ່.",
@@ -4680,6 +4684,7 @@
       "governanceCommentNamed": "{{name}} ໄດ້ສະແດງຄຳເຫັນໃນຂໍ້ສະເໜີຂອງທ່ານ “{{title}}”",
       "stageLive": "{{name}} ກຳລັງອອກອາກາດສົດໃນຫ້ອງສຽງ",
       "stageLiveNamed": "ຫ້ອງສຽງ “{{title}}” ຂອງ {{name}} ກຳລັງສົດ — ແຕະເພື່ອຟັງ",
+      "affiliateJoined": "{{name}} ເຂົ້າຮ່ວມ Riftn ຜ່ານລິ້ງເຊີນຂອງທ່ານ",
       "bountyApplied": "{{name}} ນໍາ ໃຊ້ກັບ bounty ຂອງທ່ານ",
       "bountyAppliedNamed": "{{name}} ສະ ຫມັກ ເຂົ້າໃນການອຸດົມສົມບູນຂອງທ່ານ \"{{title}}\"",
       "bountyReply": "{{name}} ຕອບກັບ bounty ຂອງທ່ານ",

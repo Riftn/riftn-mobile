@@ -106,23 +106,25 @@ export function mergeLiveCounts(
         | undefined;
       if (!data?.pages?.length) continue;
 
-      let changed = false;
-      const pages = data.pages.map((page) => {
-        if (!Array.isArray(page?.result)) return page;
-
-        let pageChanged = false;
-        const result = page.result.map((item) => {
+      // Most cached pages have no matching update. Copy only on the first
+      // changed count, so a fling settling doesn't allocate a second feed.
+      let pages: typeof data.pages | undefined;
+      for (let i = 0; i < data.pages.length; i++) {
+        const page = data.pages[i];
+        if (!Array.isArray(page?.result)) continue;
+        let result: RawFeedRow[] | undefined;
+        for (let j = 0; j < page.result.length; j++) {
+          const item = page.result[j];
           const next = patchCounts(item, fresh);
-          if (next !== item) pageChanged = true;
-          return next;
-        });
-
-        if (!pageChanged) return page;
-        changed = true;
-        return { ...page, result };
-      });
-
-      if (!changed) continue;
+          if (next === item) continue;
+          result ??= page.result.slice();
+          result[j] = next;
+        }
+        if (!result) continue;
+        pages ??= data.pages.slice();
+        pages[i] = { ...page, result };
+      }
+      if (!pages) continue;
 
       // Keep the entry's own freshness stamp. This is a count patch, not a
       // refetch: letting it look like one would push the next revalidation out
@@ -154,16 +156,16 @@ export function mergeLiveCounts(
 /** Only the count fields that moved; the same object back when none did. */
 function patchCounts(item: RawFeedRow, fresh: Map<string, RawFeedRow>): RawFeedRow {
   const row = fresh.get(idOf(item));
-  if (!row) return item;
+  if (!row || row === item) return item;
 
-  const patch: Record<string, unknown> = {};
+  let patch: RawFeedRow | undefined;
   for (const field of LIVE_COUNT_FIELDS) {
     if (!(field in row)) continue;
     if (sameCount(item[field], row[field])) continue;
+    patch ??= { ...item };
     patch[field] = row[field];
   }
-  if (!Object.keys(patch).length) return item;
-  return { ...item, ...patch };
+  return patch ?? item;
 }
 
 export default mergeLiveCounts;

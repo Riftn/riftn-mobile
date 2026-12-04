@@ -22,6 +22,7 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import Icon from "../ui/Icon";
 import Dropdown from "../ui/Dropdown";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import StageRecordingPlayer from "./StageRecordingPlayer";
 import { seekStageRecordingToTime, useStagePlayback } from "../../libs/stage-playback";
 import { setStageRecordingLanguage, useStageRecordingLanguage } from '../../libs/stage-recording-language';
@@ -714,7 +715,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
     // A fixed height, not just a ceiling: everything inside is flex-1, and a
     // flex-1 column in a panel with no height of its own measures 0, so the
     // sheet opened as a thin strip stuck to the bottom of the screen.
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="90%" panelHeight="90%">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent maxHeight="90%" panelHeight="90%">
       <View className="flex-1 w-full rounded-t-3xl p-4 relative" style={themeVars}>
         {/* Header */}
         <View className="flex-row items-center justify-between border-b border-white/10 pb-3 mb-3">
@@ -910,7 +911,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
             )}
 
             {/* Transcript scrollable segments list */}
-            <ScrollView className="flex-1 pr-1" showsVerticalScrollIndicator={true}>
+            <SheetScrollView className="flex-1 pr-1" showsVerticalScrollIndicator={true}>
               {transcript?.source_language && language === "original" && (
                 <Text className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider mb-2 ml-1">
                   {t("transcript.detectedLanguage", { lang: transcript.source_language })}
@@ -937,7 +938,7 @@ export const StageTranscriptSheet: React.FC<Props> = ({ space, visible, onClose 
                   </Text>
                 </View>
               )}
-            </ScrollView>
+            </SheetScrollView>
           </View>
         )}
 

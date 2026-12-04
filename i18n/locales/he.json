@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "הכנסות",
-    "playcoins": "PlayCoins",
+    "activity": "פעילות",
+    "playcoins": "מטבעות משחק",
     "launchpad": "משטח שיגור",
     "nfts": "NFT",
     "fractions": "חלקים",
@@ -3472,6 +3473,7 @@
     "dark": "כהה",
     "system": "מערכת",
     "systemLight": "מערכת בהיר",
+    "colourful": "Colourful",
     "immersive": "סוחף",
     "minimal": "מינימלי",
     "cosmic": "קוסמיק פיקסלס",
@@ -3978,7 +3980,8 @@
     "messagesShowCount": "הצג את המספר על הודעות",
     "messagesShowCountDesc": "ראה כמה הודעות לא נקראו במקום רק את הזוהר",
     "pushNotRegisteredDescIos": "התראות לא יכולות להגיע אליך כשהאפליקציה סגורה: האייפון הזה לא נרשם להתראות פוש. ודא שההתראות מותרות ל-Riftn בהגדרות, ואז פתח שוב את האפליקציה.",
-    "tipsOffNote": "טיפים ושליחות אליך כבויים כל עוד זה פועל. כבו את זה כדי לקבל טיפים שוב."
+    "tipsOffNote": "טיפים ושליחות אליך כבויים כל עוד זה פועל. כבו את זה כדי לקבל טיפים שוב.",
+    "themeBuilding": "בקרוב"
   },
   "common": {
     "remove": "הסר",
@@ -4675,6 +4678,7 @@
     "paidPpv": "PPV ששולם",
     "images": "תמונות",
     "videos": "סרטונים",
+    "music": "מוזיקה",
     "textPosts": "פוסטים טקסטואליים",
     "failedToLoad": "טעינת הסימניות נכשלה",
     "errorMessage": "שגיאה בטעינת סימניות. נסה שוב.",
@@ -4720,6 +4724,7 @@
     "communityChatMany": "{{name}} + {{others}} אחרים שלחו הודעות ב“{{community}}”",
     "communityChatOne": "{{name}} שלח/ה הודעה ב“{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} הצטרף ל-Riftn דרך קישור ההזמנה שלך",
       "bountyApplied": "{{name}} התמודד על פרסום הבונוס שלך",
       "bountyAppliedNamed": "{{name}} התמודד על פרסום הבונוס שלך “{{title}}”",
       "bountyReply": "{{name}} ענה על פרסום הבונוס שלך",

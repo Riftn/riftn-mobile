@@ -251,6 +251,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
               onTranslate={translation.handleTranslate}
               onShowOriginal={translation.handleShowOriginal}
               statusOnly
+              offer={!!translation.translatedTexts.content}
             />
           )}
           {reactionEntries.length > 0 ? (

@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "Zarobki",
-    "playcoins": "PlayCoins",
+    "activity": "Aktywność",
+    "playcoins": "Monety do gry",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Frakcje",
@@ -3475,6 +3476,7 @@
     "dark": "Ciemny",
     "system": "Systemowy",
     "systemLight": "Systemowy Jasny",
+    "colourful": "Kolorowy",
     "immersive": "Immersive",
     "minimal": "Minimalistyczny",
     "cosmic": "Cosmic Pixels",
@@ -3978,7 +3980,8 @@
     "messagesShowCount": "Pokazuj liczbę na Wiadomościach",
     "messagesShowCountDesc": "Zobacz, ile wiadomości jest nieprzeczytanych, zamiast samej poświaty",
     "pushNotRegisteredDescIos": "Powiadomienia nie docierają do Ciebie, gdy aplikacja jest zamknięta: ten iPhone nigdy nie zarejestrował się do push. Sprawdź, czy powiadomienia dla Riftn są dozwolone w Ustawieniach, i otwórz aplikację ponownie.",
-    "tipsOffNote": "Napiwki i przelewy do Ciebie są wyłączone, gdy to jest włączone. Wyłącz to, aby znów otrzymywać napiwki."
+    "tipsOffNote": "Napiwki i przelewy do Ciebie są wyłączone, gdy to jest włączone. Wyłącz to, aby znów otrzymywać napiwki.",
+    "themeBuilding": "Wkrótce dostępne"
   },
   "common": {
     "refresh": "Odśwież",
@@ -4675,6 +4678,7 @@
     "paidPpv": "Płatne PPV",
     "images": "Zdjęcia",
     "videos": "Filmy",
+    "music": "Muzyka",
     "textPosts": "Posty tekstowe",
     "failedToLoad": "Nie udało się załadować zakładek",
     "errorMessage": "Wystąpił błąd podczas ładowania zakładek. Spróbuj ponownie.",
@@ -4720,6 +4724,7 @@
     "communityChatMany": "{{name}} + {{others}} innych wysłało wiadomości w „{{community}}”",
     "communityChatOne": "{{name}} wysłał(a) wiadomość w „{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} dołączył do Riftn przez Twój link z zaproszeniem",
       "bountyApplied": "{{name}} złożył wniosek o nagrodę",
       "bountyAppliedNamed": "{{name}} złożył wniosek o nagrodę „{{title}}”",
       "bountyReply": "{{name}} odpowiedział na Twoją nagrodę",

@@ -11,7 +11,8 @@ import Animated, {
   Easing,
   type SharedValue,
 } from "react-native-reanimated";
-import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import CommentSection from "./CommentSection";
@@ -262,31 +263,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
     [closeSheet, showUserProfile],
   );
 
-  // Only a clear downward drag takes over, so taps on the tab row it now
-  // covers still switch tabs.
-  const gesture = Gesture.Pan()
-    .activeOffsetY(10)
-    .failOffsetX([-20, 20])
-    .onUpdate((e) => {
-      if (e.translationY > 0) {
-        translateY.value = e.translationY;
-      }
-    })
-    .onEnd((e) => {
-      if (e.translationY > 100 || e.velocityY > 500) {
-        runOnJS(handleSwipeEnd)();
-      } else {
-        translateY.value = withTiming(0, {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
+  // Comments own pull-to-refresh, so the full header and tabs handle closing.
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
   }));
@@ -304,13 +281,16 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
           <Pressable style={{ flex: 1 }} onPress={requestClose} />
         </Animated.View>}
 
-        <Animated.View
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={handleSwipeEnd}
+          enabled={visible && !confirming}
+          dragArea="header"
           style={[
             glassStyles.sheet,
             expandForKeyboard
               ? { top: insets.top, paddingBottom: insets.bottom }
               : { height: SHEET_HEIGHT, paddingBottom: inline ? 0 : insets.bottom },
-            sheetStyle,
           ]}
         >
           {/* One surface top to bottom: the body is painted the same solid
@@ -322,7 +302,6 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
 
           {/* The handle and the tab row both start the swipe down — the 24dp
               handle alone was too thin a target. */}
-          <GestureDetector gesture={gesture}>
             <Animated.View>
               <Animated.View style={{ height: inline ? 20 : 24, alignItems: "center", justifyContent: "center" }}>
                 <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />
@@ -369,7 +348,6 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
                 )}
               </View>
             </Animated.View>
-          </GestureDetector>
 
           {activeTab === "comments" && bodyMounted && (
             <CommentSection
@@ -422,7 +400,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
               </View>
             </View>
           )}
-        </Animated.View>
+        </DraggableSheet>
       </GestureHandlerRootView>
   );
 

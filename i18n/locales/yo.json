@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Owó tó wọlé",
-    "playcoins": "PlayCoins",
+    "activity": "Ìṣẹ̀lẹ̀",
+    "playcoins": "Owó eré",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Ìpín",
@@ -3424,6 +3425,7 @@
     "dark": "Òkùnkùn",
     "system": "Ètò ẹ̀rọ",
     "systemLight": "Ètò ẹ̀rọ Ìmọ́lẹ̀",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Rọrùn",
     "cosmic": "Cosmic Pixels",
@@ -4630,6 +4632,7 @@
     "paidPpv": "PPV tí a sanwó",
     "images": "Àwòrán",
     "videos": "Fídíò",
+    "music": "Orin",
     "textPosts": "Àwọn àròkọ ọ̀rọ̀",
     "failedToLoad": "Kò le gbé àmì ìwé",
     "errorMessage": "Àṣìṣe kan ṣẹlẹ̀ nígbà tí a ń gbé àmì ìwé rẹ. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí.",
@@ -4677,6 +4680,7 @@
     "custom": {
       "bountyReply": "{{name}} fèsì sí ìpèníjà ẹ̀bùn rẹ",
       "stageLive": "{{name}} wà láàyè lórí pèpéle ohùn kan",
+      "affiliateJoined": "{{name}} darapọ mọ Riftn nipasẹ ọna asopọ ifiwepe rẹ",
       "bountyApplied": "{{name}} lo sí bounty rẹ",
       "bountyAppliedNamed": "{{name}} lo sí bounty rẹ \"{{title}}\"",
       "bountyReplyNamed": "{{name}} fèsì sí bounty rẹ \"{{title}}\"",

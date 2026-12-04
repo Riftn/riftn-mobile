@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * The market's opening shot: one NFT at full width, cycling through the newest
  * few. Listings lead; minted posts fill in when nothing is for sale yet.
@@ -80,7 +81,7 @@ const NftSpotlight: React.FC<{ items: SpotlightItem[] }> = ({ items }) => {
           <Pressable onPress={item.onOpen} style={({ pressed }) => [styles.cta, pressed && { transform: [{ scale: 0.96 }] }]} accessibilityRole="button">
             <Text style={styles.ctaText}>
               {item.price
-                ? t("nftMarket.buyFor", { defaultValue: "Buy for {{price}}", price: `${formatPrice(item.price.amount, item.price.decimals)} ${item.price.symbol}` })
+                ? t("nftMarket.buyFor", { defaultValue: "Buy for {{price}}", price: `${formatPrice(item.price.amount, item.price.decimals)} ${ppvTokenLabel(item.price.symbol)}` })
                 : t("nftMarket.makeOffer", { defaultValue: "Make an offer" })}
             </Text>
           </Pressable>

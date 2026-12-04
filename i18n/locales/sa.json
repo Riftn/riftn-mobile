@@ -3010,7 +3010,8 @@
   },
   "nav": {
     "earnings": "आयः",
-    "playcoins": "PlayCoins",
+    "activity": "गतिविधिः",
+    "playcoins": "क्रीडा-नाणकानि",
     "launchpad": "प्रक्षेपितम्",
     "nfts": "NFT",
     "fractions": "अंशाः",
@@ -3420,6 +3421,7 @@
     "dark": "अन्धकारः",
     "system": "तन्त्रम्",
     "systemLight": "तन्त्रम् प्रकाशः",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "सरलम्",
     "cosmic": "Cosmic Pixels",
@@ -3933,7 +3935,8 @@
     "messagesShowCountDesc": "केवलं प्रकाशस्य स्थाने कति सन्देशाः अपठिताः इति पश्य",
     "pushNotRegisteredDescIos": "अनुप्रयोगे पिहिते सूचनाः भवन्तं न प्राप्नुवन्ति: इदं iPhone push-कृते कदापि न पञ्जीकृतम्। Settings-मध्ये Riftn-कृते सूचनाः अनुमताः इति परीक्ष्य अनुप्रयोगं पुनः उद्घाटय।",
     "publicChatInBar": "अधःपट्टिकायां सार्वजनिकसम्भाषणम्",
-    "publicChatInBarDesc": "पटलस्य अधःपट्टिकातः एकेन स्पर्शेन सार्वजनिकसम्भाषणं प्रविशन्तु"
+    "publicChatInBarDesc": "पटलस्य अधःपट्टिकातः एकेन स्पर्शेन सार्वजनिकसम्भाषणं प्रविशन्तु",
+    "themeBuilding": "अबलंबितः प्रतीक्षितः"
   },
   "common": {
     "refresh": "नवीकुरुत",
@@ -4630,6 +4633,7 @@
     "paidPpv": "भुक्त PPV",
     "images": "चित्राणि",
     "videos": "चलच्चित्राणि",
+    "music": "सङ्गीतम्",
     "textPosts": "पाठप्रकाशनानि",
     "failedToLoad": "पुस्तकचिह्नानि लोडयितुं विफलम्",
     "errorMessage": "भवतः पुस्तकचिह्नानि लोडयितुं त्रुटिः अभवत्। कृपया पुनः प्रयतताम्।",
@@ -4675,6 +4679,7 @@
     "communityChatMany": "{{name}} + अन्ये {{others}} “{{community}}” मध्ये सन्देशान् अप्रेषयन्",
     "communityChatOne": "{{name}} “{{community}}” मध्ये सन्देशम् अप्रेषयत्",
     "custom": {
+      "affiliateJoined": "{{name}} भवतः आमन्त्रणसूत्रेण Riftn इत्यत्र सम्मिलितः",
       "bountyApplied": "{{name}} ने बाउंटी पर आवेदन किया",
       "bountyReply": "{{name}} ने बाउंटी पर उत्तर दिया",
       "bountyReplyNamed": "{{name}} ने आपकी बाउंटी “{{title}}” पर उत्तर दिया",

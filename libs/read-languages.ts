@@ -60,6 +60,12 @@ export function isReadLanguage(lang: string | null | undefined): boolean {
   return load().some((l) => baseLanguage(l) === code);
 }
 
+/** True when a language is the reader's own (base codes compared). */
+export function isOwnLanguage(lang: string | null | undefined, readerLang: string): boolean {
+  if (!lang || ['auto', 'und', 'unknown'].includes(lang)) return false;
+  return baseLanguage(lang) === baseLanguage(readerLang);
+}
+
 /** Add a language. False when it is already there or the list is full. */
 export function addReadLanguage(lang: string): boolean {
   const code = baseLanguage(lang);

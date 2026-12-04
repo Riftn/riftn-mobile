@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "እቶት",
-    "playcoins": "PlayCoins",
+    "activity": "ንጥፈት",
+    "playcoins": "ሳንቲማት ጸወታ",
     "launchpad": "መእተዊ",
     "nfts": "NFT",
     "fractions": "ክፍልታት",
@@ -3418,6 +3419,7 @@
     "dark": "ጸልማት",
     "system": "ስርዓት",
     "systemLight": "ስርዓት ብሩህ",
+    "colourful": "Colourful",
     "immersive": "መእተዊ",
     "minimal": "ቀሊል",
     "cosmic": "ኮስሚክ ፒክስል",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "ቁጽሪ ኣብ መልእኽትታት ኣርኢ",
     "messagesShowCountDesc": "ብርሃን ጥራይ ዘይኮነስ ክንደይ መልእኽትታት ከም ዘይተነበቡ ርአ",
     "pushNotRegisteredDescIos": "ኣፕ ዕጹው ከሎ ምልክታታት ክበጽሑኻ ኣይክእሉን፦ እዚ iPhone ንpush ፈጺሙ ኣይተመዝገበን። ኣብ ቅጥዒታት ን Riftn ምልክታታት ከም ዝተፈቕዱ ኣረጋግጽ፣ ድሕሪኡ ኣፕ እንደገና ክፈት።",
-    "tipsOffNote": "እዚ ክፉት ክሳብ ዘሎ ጉርሻታትን ናባኻ ዝለኣኹን ተዓጽዮም ኣለዉ። እንደገና ጉርሻ ንምቕባል ኣጥፍኦ።"
+    "tipsOffNote": "እዚ ክፉት ክሳብ ዘሎ ጉርሻታትን ናባኻ ዝለኣኹን ተዓጽዮም ኣለዉ። እንደገና ጉርሻ ንምቕባል ኣጥፍኦ።",
+    "themeBuilding": "ቀረብ ኢሉ ኣሎ"
   },
   "common": {
     "refresh": "ተሐድሶ",
@@ -4629,6 +4632,7 @@
     "paidPpv": "ዝተኸፈለ PPV",
     "images": "ስእልታት",
     "videos": "ቪድዮታት",
+    "music": "ሙዚቃ",
     "textPosts": "ጽሑፋት ጽሑፍ",
     "failedToLoad": "ዕልባታት ምጽዓን ኣይተዓወተን",
     "errorMessage": "ዕልባታትካ ምጽዓን ጌጋ ኣጋጢሙ። በጃኻ ዳግማይ ፈትን።",
@@ -4676,6 +4680,7 @@
     "custom": {
       "featureCommentNamed": "{{name}} ኣብቲ ናይ ሓድሽ ባህሪ ሕቶኻ “{{title}}” ርእይቶ ሂቡ",
       "featureLikeNamed": "{{name}} ነቲ ናይ ሓድሽ ባህሪ ሕቶኻ “{{title}}” ፈቲዉዎ",
+      "affiliateJoined": "{{name}} ብመዕደሚ ሊንክኻ ናብ Riftn ተጸምቢሩ",
       "bountyApplied": "{{name}} ኣብ ሽልማትካ ኣመልኪቱ",
       "bountyAppliedNamed": "{{name}} ኣብ ሽልማትካ “{{title}}” ኣመልኪቱ",
       "bountyReply": "{{name}} ኣብ ሽልማትካ መሊሱልካ",

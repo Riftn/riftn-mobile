@@ -55,6 +55,8 @@ import { TAB_BAR_PILL_HEIGHT } from "./tabBarLayout";
 import type { TabPressIntent } from "./tabPressIntent";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../context/ThemeContext";
+import { COLOURFUL, COLOURFUL_GRADIENT } from "../theme/colors";
+import { LinearGradient } from "expo-linear-gradient";
 import { useKidsMode } from "../hooks/useKidsMode";
 import StageMiniPlayer from "../components/Stages/StageMiniPlayer";
 import { useStages } from "../context/StageContext";
@@ -275,7 +277,8 @@ const NavButton = memo<{
 }>(({ icon, label, isActive, isCenter, routeName, onPress, index, tabW, animProgress, badgeCount = 0 }) => {
   const { t: _copy } = _useCopy();
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
-  const { colors, isMinimal, skin, isLight } = useAppTheme();
+  const { colors, isMinimal, skin, isLight, themeChoice } = useAppTheme();
+  const colourful = themeChoice === COLOURFUL;
   const scale = useRef(new NativeAnimated.Value(1)).current;
   const iconColor = isMinimal
     ? isActive ? MINIMAL_TAB_TEXT_ACTIVE : MINIMAL_TAB_TEXT
@@ -333,6 +336,27 @@ const NavButton = memo<{
     );
   }
 
+  if (isCenter && colourful) {
+    // Colourful: Create is the violet-to-pink key (web colourful.css).
+    return (
+      <NativeAnimatedPressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={handlePress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={[styles.centerButton, { width: tabW }, animatedStyle]}
+      >
+        <KeepDarkScope>
+          <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerColourful]}>
+            <LinearGradient colors={[...COLOURFUL_GRADIENT]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <View style={{ zIndex: 1 }}><Icon name="Plus" size={28} color="#FFFFFF" /></View>
+          </View>
+        </KeepDarkScope>
+      </NativeAnimatedPressable>
+    );
+  }
+
   if (isCenter) {
     const glyphColor = isMinimal ? MINIMAL_TAB_TEXT_ACTIVE : skin ? skin.centreIcon : colors.foreground;
     return (
@@ -379,7 +403,7 @@ const NavButton = memo<{
         style={[
           styles.iconWrap,
           isActive && !isMinimal && !(isLight && !skin)
-            ? skin?.glow ? glowStyle(skin.glow) : styles.activeGlow
+            ? skin?.glow ? glowStyle(skin.glow) : colourful ? styles.activeColourful : styles.activeGlow
             : undefined,
         ]}
       >
@@ -1074,6 +1098,14 @@ const styles = StyleSheet.create({
   },
   // Web: drop-shadow only on the active icon — inactive tabs stay flat/dim.
   activeGlow: glowIcon("#FFFFFF", 8, 0.55),
+  // Colourful: the lit tab glows pink.
+  activeColourful: glowIcon("#ff4fa3", 10, 0.75),
+  centerColourful: {
+    borderRadius: 18,
+    backgroundColor: "transparent",
+    borderColor: "rgba(255, 255, 255, 0.35)",
+    overflow: "hidden",
+  },
   // A drag lifts the icon off the pill: give it a fill so it reads as held,
   // inset like the pill's own padding so the pill's edge never cuts it off.
   liftedFill: {

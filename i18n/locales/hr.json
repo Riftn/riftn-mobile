@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "Zarada",
-    "playcoins": "PlayCoins",
+    "activity": "Aktivnost",
+    "playcoins": "Kovanice za igru",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Frakcije",
@@ -3452,6 +3453,7 @@
     "dark": "Tamno",
     "system": "Sustav",
     "systemLight": "Sustav Svijetlo",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimalistički",
     "cosmic": "Cosmic Pixels",
@@ -3958,7 +3960,8 @@
     "messagesShowCount": "Prikaži broj na Porukama",
     "messagesShowCountDesc": "Pogledajte koliko je poruka nepročitano umjesto samo sjaja",
     "pushNotRegisteredDescIos": "Obavijesti vas ne mogu dosegnuti dok je aplikacija zatvorena: ovaj iPhone se nikad nije registrirao za push obavijesti. Provjerite jesu li obavijesti za Riftn dopuštene u Postavkama, a zatim ponovno otvorite aplikaciju.",
-    "tipsOffNote": "Napojnice i slanja vama isključeni su dok je ovo uključeno. Isključite ovo da ponovno primate napojnice."
+    "tipsOffNote": "Napojnice i slanja vama isključeni su dok je ovo uključeno. Isključite ovo da ponovno primate napojnice.",
+    "themeBuilding": "Dolazi uskoro"
   },
   "common": {
     "refresh": "Osvježi",
@@ -4655,6 +4658,7 @@
     "paidPpv": "Plaćeni PPV",
     "images": "Slike",
     "videos": "Videozapisi",
+    "music": "Glazba",
     "textPosts": "Tekstualne objave",
     "failedToLoad": "Učitavanje oznaka nije uspjelo",
     "errorMessage": "Došlo je do pogreške pri učitavanju oznaka. Pokušajte ponovo.",
@@ -4701,6 +4705,7 @@
     "communityChatOne": "{{name}} je poslao/la poruku u „{{community}}”",
     "custom": {
       "governanceComment": "{{name}} je komentirao vaš predlog",
+      "affiliateJoined": "{{name}} se pridružio Riftnu putem vaše poveznice za pozivnicu",
       "bountyApplied": "{{name}} primio prijavu za vašu nagradu",
       "bountyAppliedNamed": "{{name}} primio prijavu za vašu nagradu “{{title}}”",
       "bountyReply": "{{name}} odgovorio na vašu nagradu",

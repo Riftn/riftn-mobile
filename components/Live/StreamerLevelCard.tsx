@@ -25,6 +25,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { STREAMER_BADGE_IDS, badgeMaterial, streamerBadgeSvg } from "../../libs/streamer-badge-art";
 import type { StreamerCardId, StreamerProgress } from "../../services/live.service";
 import { openStreamerShowcase } from "../../libs/badgeShowcase";
+import { streamerLevelShown, useStreamerLevelVisibility } from "../../libs/profile-cards";
 
 import { formatCount } from '../../libs/format-count';
 /** How long the cards sheet takes to leave before the showcase takes the screen. */
@@ -65,8 +66,11 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
   // Only the owner of this ladder can equip a badge; the call always saves the viewer's own.
   const canSelect = !!address && !!me && address.toLowerCase() === me;
   const equippedRef = useRef<View>(null);
+  const visibility = useStreamerLevelVisibility();
 
   if (!data || !(data.totalStreams > 0)) return null;
+  // The owner can keep it off their profile (Settings > Privacy, or the eye on the card).
+  if (canSelect && !streamerLevelShown((user as any)?.customs)) return null;
 
   const percent = Math.round(Math.min(1, Math.max(0, data.progressToNext)) * 100);
   const minutesToNext = Math.max(0, data.nextLevelXp - data.xp);
@@ -76,7 +80,7 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
   return (
     <>
       <View className={`rounded-2xl border border-white/10 bg-white/5 p-4 ${className || ""}`}>
-        <View className="flex-row flex-wrap items-center justify-center gap-3">
+        <View className="flex-row items-center gap-3">
           <View className="w-20 min-h-20 p-2 rounded-xl border border-white/15 bg-white/5 items-center justify-center">
             {equipped ? (
               <Pressable
@@ -97,7 +101,7 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
               </>
             )}
           </View>
-          <View className="flex-1 min-w-0 basis-32">
+          <View className="flex-1 min-w-0">
             {equipped && (
               <Text className="text-white/70 text-xs mb-1">{t(`live.progress.card.${equipped.id}.name`)}</Text>
             )}
@@ -113,18 +117,31 @@ const StreamerLevelCard: React.FC<Props> = ({ address, className }) => {
               {t("live.progress.hours", { hours: formatHours(data.qualifyingMinutes) })}
             </Text>
           </View>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => setCardsOpen(true)}
-            className="flex-row items-center rounded-full border border-white/15 bg-white/10 px-3 py-1.5"
-          >
-            <Icon name="Layers" size={13} color="#ffffff" />
-            <Text className="text-white text-xs ml-1.5">{t("live.progress.viewCards")}</Text>
-            <Text className="text-white/50 text-xs ml-1.5">
-              {formatCount(earnedCount)}/{STREAMER_BADGE_IDS.length}
-            </Text>
-          </TouchableOpacity>
+          {canSelect ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={t("profileCards.hideFromProfile")}
+              hitSlop={8}
+              disabled={visibility.saving}
+              onPress={() => visibility.setShown(false)}
+              className="self-start h-8 w-8 items-center justify-center rounded-full"
+            >
+              <Icon name="EyeOff" size={16} color="rgba(255,255,255,0.55)" />
+            </TouchableOpacity>
+          ) : null}
         </View>
+        {/* Its own line, so a long label never squeezes the level into a one-word column. */}
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => setCardsOpen(true)}
+          className="mt-3 self-start flex-row items-center rounded-full border border-white/15 bg-white/10 px-3 py-1.5"
+        >
+          <Icon name="Layers" size={13} color="#ffffff" />
+          <Text className="text-white text-xs ml-1.5">{t("live.progress.viewCards")}</Text>
+          <Text className="text-white/50 text-xs ml-1.5">
+            {formatCount(earnedCount)}/{STREAMER_BADGE_IDS.length}
+          </Text>
+        </TouchableOpacity>
 
         <View className="mt-4 h-2.5 rounded-full bg-white/10 border border-white/10 overflow-hidden">
           <View

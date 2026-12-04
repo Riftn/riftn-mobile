@@ -4,10 +4,11 @@
  * loader on top. Before this the screen went black until the first frame,
  * which read as "nothing is happening" on a slow connection.
  */
+import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import React, { memo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
-import { DeHubLoader } from "../DeHubLoader";
+import { ButtonLoader } from "../DeHubLoader";
 
 interface Props {
   uri?: string | null;
@@ -16,6 +17,7 @@ interface Props {
 const LiveLoadingPoster: React.FC<Props> = ({ uri }) => {
   const [failed, setFailed] = useState(false);
   const showPicture = !!uri && !failed;
+  const showLoader = usePlaybackWait(true, uri || "poster");
   return (
     <View style={styles.fill} pointerEvents="none">
       {showPicture ? (
@@ -31,7 +33,7 @@ const LiveLoadingPoster: React.FC<Props> = ({ uri }) => {
           <View style={[StyleSheet.absoluteFill, styles.dim]} />
         </>
       ) : null}
-      <DeHubLoader size={40} />
+      {showLoader && <ButtonLoader size={28} />}
     </View>
   );
 };

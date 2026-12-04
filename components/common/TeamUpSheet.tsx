@@ -1,11 +1,10 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
-import React, { useDeferredValue, useState } from 'react';
+import React, { useDeferredValue, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Pressable,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -19,6 +18,7 @@ import {
   useDenyTeamUpRequest,
   useJoinTeamUp,
   useLeaveTeamUp,
+  useDeleteTeamUp,
   useRemoveTeamUpMember,
   useTeamUp,
   useTeamUpTeams,
@@ -31,10 +31,14 @@ import { useTranslation } from 'react-i18next';
 import { useBadgeTierLabel } from '../../i18n/badge-tier-label';
 import Avatar from './Avatar';
 import GlassModal from '../ui/GlassModal';
+import { SheetScrollView } from '../ui/DraggableSheet';
 import Icon from '../ui/Icon';
 import SuperPowerIcon from './SuperPowerIcon';
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+// Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
+const exactTokens = new Intl.NumberFormat('en', { maximumFractionDigits: 0 });
+const formatPooled = (n: number) => exactTokens.format(Math.floor(Number(n) || 0));
 // Mirrors the server's caps so the counter and the refusal never disagree.
 const DESCRIPTION_MAX = 280;
 const REQUEST_MESSAGE_MAX = 200;
@@ -115,7 +119,8 @@ export default function TeamUpSheet({
   const [editPrivate, setEditPrivate] = useState(false);
   const deferredSearch = useDeferredValue(search);
   const mine = useTeamUp(visible);
-  const teams = useTeamUpTeams(deferredSearch, visible && !!address && !mine.data);
+  const [browsing, setBrowsing] = useState(false);
+  const teams = useTeamUpTeams(deferredSearch, visible && !!address && (!mine.data || browsing));
   const create = useCreateTeamUp();
   const update = useUpdateTeamUp();
   const join = useJoinTeamUp();
@@ -123,17 +128,21 @@ export default function TeamUpSheet({
   const approve = useApproveTeamUpRequest();
   const deny = useDenyTeamUpRequest();
   const leave = useLeaveTeamUp();
+  const disband = useDeleteTeamUp();
   const remove = useRemoveTeamUpMember();
   const busy = create.isPending || update.isPending || join.isPending || cancelRequest.isPending
-    || approve.isPending || deny.isPending || leave.isPending || remove.isPending;
+    || approve.isPending || deny.isPending || leave.isPending || remove.isPending || disband.isPending;
   const myAddress = address?.toLowerCase() ?? '';
   const team = mine.data;
+  useEffect(() => { setBrowsing(false); }, [visible, team?.id]);
   const [editDescription, setEditDescription] = useSurfaceDraft("components/common/TeamUpSheet.tsx:editDescription", '', team?.id ?? null);
+  const [editName, setEditName] = useState('');
   const isOwner = !!team && team.ownerAddress.toLowerCase() === myAddress;
   const tierLabel = (tier: string | null) => tier ? badgeLabel(tier) : t('teamUp.noBadgeYet');
 
   const startEditing = () => {
     setEditDescription.initialize(team?.description ?? '');
+    setEditName(team?.name ?? '');
     setEditPrivate(team?.isPrivate ?? false);
     setEditing(true);
   };
@@ -158,7 +167,7 @@ export default function TeamUpSheet({
   );
 
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       <View style={styles.sheet}>
         <View style={styles.header}>
           <View style={styles.headerText}>
@@ -184,8 +193,11 @@ export default function TeamUpSheet({
           </View>
         ) : mine.isLoading ? (
           <View style={styles.loading}><ActivityIndicator color="#A1A1AA" /></View>
-        ) : team ? (
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        ) : team && !browsing ? (
+          <SheetScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+            <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setBrowsing(true)}>
+                <Text style={styles.primaryButtonText}>{t('teamUp.searchPlaceholder')}</Text>
+              </Pressable>
             <View style={styles.teamSummary}>
               <View style={styles.summaryTop}>
                 <View style={styles.grow}>
@@ -200,13 +212,22 @@ export default function TeamUpSheet({
                 <View style={styles.right}>
                   <Text style={styles.teamTier}>{tierLabel(team.tier)}</Text>
                   <Text style={styles.muted}>
-                    {t('teamUp.pooled', { amount: compact.format(team.pooledBadgeBalance) })}
+                    {t('teamUp.pooled', { amount: formatPooled(team.pooledBadgeBalance) })}
                   </Text>
                 </View>
               </View>
 
               {editing ? (
                 <View style={styles.editBlock}>
+                  <TextInput
+                    value={editName}
+                    onChangeText={setEditName}
+                    maxLength={40}
+                    placeholder={t('teamUp.namePlaceholder')}
+                    placeholderTextColor="#61616B"
+                    style={styles.input}
+                    accessibilityLabel={t('teamUp.namePlaceholder')}
+                  />
                   <TextInput
                     value={editDescription}
                     onChangeText={setEditDescription}
@@ -220,10 +241,14 @@ export default function TeamUpSheet({
                   <PrivacyToggle value={editPrivate} onValueChange={setEditPrivate} disabled={busy} />
                   <View style={styles.buttonRow}>
                     <Pressable
-                      disabled={busy}
-                      style={[styles.primaryButton, busy && styles.disabled]}
+                      disabled={busy || editName.trim().length < 3}
+                      style={[styles.primaryButton, (busy || editName.trim().length < 3) && styles.disabled]}
                       onPress={() => update.mutate(
-                        { description: editDescription, isPrivate: editPrivate },
+                        {
+                          description: editDescription,
+                          isPrivate: editPrivate,
+                          ...(editName.trim().replace(/\s+/g, ' ') !== team.name ? { name: editName.trim() } : {}),
+                        },
                         {
                           onSuccess: () => { setEditDescription.complete(editDescription, editDescription); setEditing(false); toastSuccess(t('teamUp.updated')); },
                           onError: (error: any) => toastError(errorText(error, t('teamUp.updateFailed'))),
@@ -371,57 +396,87 @@ export default function TeamUpSheet({
             >
               <Text style={styles.secondaryButtonText}>{t('teamUp.leave')}</Text>
             </Pressable>
-          </ScrollView>
-        ) : (
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-            <View style={styles.panel}>
-              <Text style={styles.panelTitle}>{t('teamUp.make')}</Text>
-              <Text style={styles.muted}>{t('teamUp.makeHint')}</Text>
-              <TextInput
-                value={name}
-                onChangeText={setName}
-                maxLength={40}
-                placeholder={t('teamUp.namePlaceholder')}
-                placeholderTextColor="#61616B"
-                style={styles.input}
-                accessibilityLabel={t('teamUp.namePlaceholder')}
-              />
-              <View>
-                <TextInput
-                  value={description}
-                  onChangeText={setDescription}
-                  maxLength={DESCRIPTION_MAX}
-                  multiline
-                  placeholder={t('teamUp.descriptionPlaceholder')}
-                  placeholderTextColor="#61616B"
-                  style={[styles.input, styles.multiline]}
-                  accessibilityLabel={t('teamUp.descriptionPlaceholder')}
-                />
-                <Text style={[styles.muted, styles.hint]}>{t('teamUp.descriptionHint')}</Text>
-              </View>
-              <PrivacyToggle value={isPrivate} onValueChange={setIsPrivate} disabled={busy} />
+            {isOwner ? (
               <Pressable
-                disabled={busy || name.trim().length < 3}
-                style={[styles.primaryButton, (busy || name.trim().length < 3) && styles.disabled]}
-                onPress={() => create.mutate(
-                  { name, description, isPrivate },
-                  {
-                    onSuccess: () => {
-                      setName.complete(name, '');
-                      setDescription.complete(description, '');
-                      setIsPrivate(false);
-                      toastSuccess(t('teamUp.created'));
+                disabled={busy}
+                testID="team-up-delete"
+                style={[styles.secondaryButton, styles.deleteButton]}
+                onPress={() => Alert.alert(
+                  t('teamUp.deleteTitle'),
+                  t('teamUp.deleteBody', { name: team.name }),
+                  [
+                    { text: t('common.cancel'), style: 'cancel' },
+                    {
+                      text: t('teamUp.deleteAction'),
+                      style: 'destructive',
+                      onPress: () => disband.mutate(team.id, {
+                        onSuccess: () => toastSuccess(t('teamUp.deleted')),
+                        onError: (error: any) => toastError(errorText(error, t('teamUp.deleteFailed'))),
+                      }),
                     },
-                    onError: (error: any) => toastError(errorText(error, t('teamUp.createFailed'))),
-                  },
+                  ],
                 )}
               >
-                <Text style={styles.primaryButtonText}>{t('communities.create')}</Text>
+                <Text style={[styles.secondaryButtonText, styles.deleteButtonText]}>{t('teamUp.deleteTeam')}</Text>
               </Pressable>
-            </View>
+            ) : null}
+          </SheetScrollView>
+        ) : (
+          <SheetScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+            {team ? (
+              <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setBrowsing(false)}>
+                <Text style={styles.primaryButtonText}>{team.name}</Text>
+              </Pressable>
+            ) : (
+              <View style={styles.panel}>
+                <Text style={styles.panelTitle}>{t('teamUp.make')}</Text>
+                <Text style={styles.muted}>{t('teamUp.makeHint')}</Text>
+                <TextInput
+                  value={name}
+                  onChangeText={setName}
+                  maxLength={40}
+                  placeholder={t('teamUp.namePlaceholder')}
+                  placeholderTextColor="#61616B"
+                  style={styles.input}
+                  accessibilityLabel={t('teamUp.namePlaceholder')}
+                />
+                <View>
+                  <TextInput
+                    value={description}
+                    onChangeText={setDescription}
+                    maxLength={DESCRIPTION_MAX}
+                    multiline
+                    placeholder={t('teamUp.descriptionPlaceholder')}
+                    placeholderTextColor="#61616B"
+                    style={[styles.input, styles.multiline]}
+                    accessibilityLabel={t('teamUp.descriptionPlaceholder')}
+                  />
+                  <Text style={[styles.muted, styles.hint]}>{t('teamUp.descriptionHint')}</Text>
+                </View>
+                <PrivacyToggle value={isPrivate} onValueChange={setIsPrivate} disabled={busy} />
+                <Pressable
+                  disabled={busy || name.trim().length < 3}
+                  style={[styles.primaryButton, (busy || name.trim().length < 3) && styles.disabled]}
+                  onPress={() => create.mutate(
+                    { name, description, isPrivate },
+                    {
+                      onSuccess: () => {
+                        setName.complete(name, '');
+                        setDescription.complete(description, '');
+                        setIsPrivate(false);
+                        toastSuccess(t('teamUp.created'));
+                      },
+                      onError: (error: any) => toastError(errorText(error, t('teamUp.createFailed'))),
+                    },
+                  )}
+                >
+                  <Text style={styles.primaryButtonText}>{t('communities.create')}</Text>
+                </Pressable>
+              </View>
+            )}
 
             <View style={styles.sectionHead}>
-              <Text style={styles.panelTitle}>{t('teamUp.join')}</Text>
+              <Text style={styles.panelTitle}>{team ? t('teamUp.searchPlaceholder') : t('teamUp.join')}</Text>
               <Text style={styles.muted}>{t('teamUp.joinHint')}</Text>
             </View>
             <View style={[styles.searchWrap, searchMaterial.surface]}>
@@ -447,8 +502,8 @@ export default function TeamUpSheet({
               </View>
             ) : (teams.data ?? []).map(candidate => {
               const full = candidate.memberCount >= candidate.maxMembers;
-              const pending = candidate.myRequestPending === true;
-              const composing = requesting === candidate.id;
+              const pending = !team && candidate.myRequestPending === true;
+              const composing = !team && requesting === candidate.id;
               return (
                 <View key={candidate.id} style={styles.teamCard}>
                   <View style={styles.teamRow}>
@@ -462,7 +517,7 @@ export default function TeamUpSheet({
                           count: candidate.memberCount,
                           max: candidate.maxMembers,
                           tier: tierLabel(candidate.tier),
-                          amount: compact.format(candidate.pooledBadgeBalance),
+                          amount: formatPooled(candidate.pooledBadgeBalance),
                         })}
                       </Text>
                     </View>
@@ -470,7 +525,7 @@ export default function TeamUpSheet({
                       <View style={[styles.joinButton, styles.disabled]}>
                         <Text style={styles.joinButtonText}>{t('teamUp.full')}</Text>
                       </View>
-                    ) : pending ? (
+                    ) : team ? null : pending ? (
                       <Pressable
                         disabled={busy}
                         style={[styles.joinButton, busy && styles.disabled]}
@@ -500,7 +555,7 @@ export default function TeamUpSheet({
                     )}
                   </View>
                   {candidate.description ? (
-                    <Text style={styles.cardDescription} numberOfLines={2}>{candidate.description}</Text>
+                    <Text style={styles.cardDescription}>{candidate.description}</Text>
                   ) : null}
                   {pending ? (
                     <Text style={styles.muted}>{t('teamUp.requestPending')}</Text>
@@ -537,7 +592,7 @@ export default function TeamUpSheet({
                 </View>
               );
             })}
-          </ScrollView>
+          </SheetScrollView>
         )}
       </View>
     </GlassModal>
@@ -589,6 +644,8 @@ const styles = StyleSheet.create({
   primaryButton: { minHeight: 40, alignSelf: 'flex-start', justifyContent: 'center', borderRadius: 11, backgroundColor: '#F4F4F5', paddingHorizontal: 16 },
   smallButton: { minHeight: 34, borderRadius: 9, paddingHorizontal: 13 },
   primaryButtonText: { color: '#18181B', fontSize: 13, fontWeight: '700' },
+  deleteButton: { borderColor: 'hsla(0, 84%, 60%, 0.45)' },
+  deleteButtonText: { color: 'hsla(0, 91%, 71%, 1)' },
   secondaryButton: { minHeight: 40, alignSelf: 'flex-start', justifyContent: 'center', borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 16, marginTop: 4 },
   secondaryButtonText: { color: '#F4F4F5', fontSize: 13 },
   ghostButton: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 10 },

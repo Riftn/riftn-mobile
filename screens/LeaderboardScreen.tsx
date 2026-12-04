@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
 import Animated from "react-native-reanimated";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
@@ -480,13 +479,9 @@ const LeaderboardScreen = () => {
 
   return (
     <View className="flex-1 bg-theme-neutrals-900">
-      {loading && !refreshing ? (
+      {(loading && !refreshing) || switching ? (
         <View style={{ paddingTop: headerHeight }}>
           <LeaderboardSkeleton />
-        </View>
-      ) : switching ? (
-        <View className="flex-1 items-center justify-center" style={{ paddingTop: headerHeight }}>
-          <DeHubLoader size={56} />
         </View>
       ) : error ? (
         <View className="flex-1 justify-center" style={{ paddingTop: headerHeight }}>

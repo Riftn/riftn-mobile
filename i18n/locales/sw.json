@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "Mapato",
-    "playcoins": "PlayCoins",
+    "activity": "Shughuli",
+    "playcoins": "Sarafu za mchezo",
     "launchpad": "Launchpad",
     "nfts": "NFT",
     "fractions": "Hisa",
@@ -3472,6 +3473,7 @@
     "dark": "Giza",
     "system": "Mfumo",
     "systemLight": "Mfumo Mwanga",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Rahisi",
     "cosmic": "Cosmic Pixels",
@@ -3978,7 +3980,8 @@
     "messagesShowCount": "Onyesha idadi kwenye Ujumbe",
     "messagesShowCountDesc": "Ona jumbe ngapi hazijasomwa badala ya mwangaza tu",
     "pushNotRegisteredDescIos": "Arifa haziwezi kukufikia programu ikiwa imefungwa: iPhone hii haijawahi kujisajili kwa push. Hakikisha arifa zimeruhusiwa kwa Riftn kwenye Mipangilio, kisha ufungue programu tena.",
-    "tipsOffNote": "Zawadi na utumaji kwako vimezimwa hili likiwa limewashwa. Lizime ili upokee zawadi tena."
+    "tipsOffNote": "Zawadi na utumaji kwako vimezimwa hili likiwa limewashwa. Lizime ili upokee zawadi tena.",
+    "themeBuilding": "Inakuja hivi karibuni"
   },
   "common": {
     "refresh": "Onyesha upya",
@@ -4676,6 +4679,7 @@
     "paidPpv": "PPV iliyolipwa",
     "images": "Picha",
     "videos": "Video",
+    "music": "Muziki",
     "textPosts": "Machapisho ya maandishi",
     "failedToLoad": "Imeshindwa kupakia alamisho",
     "errorMessage": "Hitilafu imetokea kupakia alamisho zako. Tafadhali jaribu tena.",
@@ -4721,6 +4725,7 @@
     "communityChatMany": "{{name}} + wengine {{others}} wametuma jumbe katika “{{community}}”",
     "communityChatOne": "{{name}} ametuma ujumbe katika “{{community}}”",
     "custom": {
+      "affiliateJoined": "{{name}} amejiunga na Riftn kupitia kiungo chako cha mwaliko",
       "bountyApplied": "{{name}} imetumika kwenye fadhila yako",
       "bountyAppliedNamed": "{{name}} imetumika kwenye fadhila yako \"{{title}}\"",
       "bountyReply": "{{name}} alijibu fadhila yako",

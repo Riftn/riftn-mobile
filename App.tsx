@@ -100,6 +100,7 @@ import { forceFlushBatchViews } from "./services/view.service";
 import PermissionModalProvider from "./components/ui/PermissionModal";
 import UpdateGate from "./components/UpdateGate";
 import MessageReportHost from "./components/common/MessageReportHost";
+import TranslateToHost from "./components/DM/TranslateToHost";
 import MaintenanceGate from './components/MaintenanceGate';
 import DimLightsOverlay from "./components/ui/DimLightsOverlay";
 import TapReactionLayer from "./components/Home/TapReactionLayer";
@@ -415,6 +416,11 @@ export default function App() {
               <HalloweenGhostHost />
               {/* A tapped badge opens here, above whatever screen it was on. */}
               <BadgeShowcaseHost />
+              {/* Report sheet for chat messages, opened from any message menu.
+                  Inside AuthProvider: the sheet keeps an unsent report as an
+                  account draft, which reads the signed-in user. */}
+              <MessageReportHost />
+              <TranslateToHost />
               {/* BNB is the starting chain unless the wallet already holds Base tokens. */}
               <DefaultChainSync />
               {/* Pushes arrive in the language the app is showing. */}
@@ -432,8 +438,6 @@ export default function App() {
             {/* Asks builds that no longer receive updates to get one from the
                 store; the policy is a database row, see UpdateGate. */}
             <UpdateGate />
-            {/* Report sheet for chat messages, opened from any message menu. */}
-            <MessageReportHost />
             {/* Only when createAppKit actually succeeded — see reown.config.
                 Rendering AppKit against a configuration that never initialised
                 is what a missing REOWN_PROJECT_ID now degrades to, instead of
@@ -549,7 +553,7 @@ const SAFE_EDGES_MEDIA: SafeEdges = ["left", "right", "bottom"];
 
 /**
  * The window's safe-area frame. It reads the full-bleed flag itself, so opening
- * or closing the Shorts viewer or the image feed re-renders this frame only,
+ * or closing a Short, live room or image feed re-renders this frame only,
  * not the gate and every navigator under it.
  */
 function MediaSafeArea({ children }: { children: React.ReactNode }) {
@@ -632,7 +636,11 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
 
   const syncMediaInsets = useCallback(() => {
     const name = navigationRef.getCurrentRoute()?.name;
-    publishEdgeToEdgeMedia(name === ScreenNames.ShortsViewer || name === ScreenNames.ImageFeed);
+    publishEdgeToEdgeMedia(
+      name === ScreenNames.ShortsViewer ||
+      name === ScreenNames.LiveViewer ||
+      name === ScreenNames.ImageFeed
+    );
   }, []);
 
   // Handle navigation state change with error protection

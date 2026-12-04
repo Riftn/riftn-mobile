@@ -1,5 +1,21 @@
 {
-  "dmVideo": {"text": "Teks", "textPlaceholder": "Ketik di sini", "split": "Bagi", "pieceDelete": "Hapus", "pieceRestore": "Kembalikan", "splitReset": "Gabung semua", "splitHint": "Bagi di garis kuning, lalu ketuk bagian untuk menghapusnya", "textBox": "Latar", "textRemove": "Hapus teks", "textClean": "Polos", "textBold": "Tebal", "textSerif": "Serif", "textMono": "Mono", "textSize": "Ukuran teks", "textHint": "Tambahkan kata yang tetap ada di seluruh video. Seret untuk memindah, cubit untuk ukuran.", "textAdd": "Tambah teks", 
+  "dmVideo": {
+    "text": "Teks",
+    "textPlaceholder": "Ketik di sini",
+    "split": "Bagi",
+    "pieceDelete": "Hapus",
+    "pieceRestore": "Kembalikan",
+    "splitReset": "Gabung semua",
+    "splitHint": "Bagi di garis kuning, lalu ketuk bagian untuk menghapusnya",
+    "textBox": "Latar",
+    "textRemove": "Hapus teks",
+    "textClean": "Polos",
+    "textBold": "Tebal",
+    "textSerif": "Serif",
+    "textMono": "Mono",
+    "textSize": "Ukuran teks",
+    "textHint": "Tambahkan kata yang tetap ada di seluruh video. Seret untuk memindah, cubit untuk ukuran.",
+    "textAdd": "Tambah teks",
     "cover": "Cover",
     "trim": "Potong",
     "mirror": "Cermin",
@@ -3035,7 +3051,8 @@
   },
   "nav": {
     "earnings": "Pendapatan",
-    "playcoins": "PlayCoins",
+    "activity": "Aktivitas",
+    "playcoins": "Koin main",
     "launchpad": "Launchpad",
     "findWords": {
       "home": "beranda, linimasa, postingan terbaru, untukmu, mengikuti, halaman depan",
@@ -3475,6 +3492,7 @@
     "dark": "Gelap",
     "system": "Sistem",
     "systemLight": "Sistem Terang",
+    "colourful": "Warna-warni",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -4676,6 +4694,7 @@
     "paidPpv": "PPV Berbayar",
     "images": "Gambar",
     "videos": "Video",
+    "music": "Musik",
     "textPosts": "Postingan Teks",
     "failedToLoad": "Gagal memuat markah",
     "errorMessage": "Terjadi kesalahan memuat markah Anda. Silakan coba lagi.",
@@ -4718,6 +4737,7 @@
   },
   "notifications": {
     "custom": {
+      "affiliateJoined": "{{name}} bergabung dengan Riftn lewat tautan undangan Anda",
       "bountyApplied": "{{name}} mendaftar untuk hadiah Anda",
       "bountyAppliedNamed": "{{name}} mendaftar untuk hadiah Anda “{{title}}”",
       "bountyReply": "{{name}} menjawab hadiah Anda",

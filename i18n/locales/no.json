@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "Inntekter",
-    "playcoins": "PlayCoins",
+    "activity": "Aktivitet",
+    "playcoins": "Spillmynter",
     "launchpad": "Lanseringsplattform",
     "nfts": "NFT",
     "fractions": "Andeler",
@@ -3426,6 +3427,7 @@
     "dark": "Mørk",
     "system": "System",
     "systemLight": "System Lys",
+    "colourful": "Colourful",
     "immersive": "Immersive",
     "minimal": "Minimal",
     "cosmic": "Cosmic Pixels",
@@ -3932,7 +3934,8 @@
     "messagesShowCount": "Vis tallet på Meldinger",
     "messagesShowCountDesc": "Se hvor mange meldinger som er uleste i stedet for bare gløden",
     "pushNotRegisteredDescIos": "Varsler når deg ikke mens appen er lukket: denne iPhonen registrerte seg aldri for push. Sjekk at varsler er tillatt for Riftn i Innstillinger, og åpne appen igjen.",
-    "tipsOffNote": "Tips og overføringer til deg er av mens dette er på. Slå det av for å få tips igjen."
+    "tipsOffNote": "Tips og overføringer til deg er av mens dette er på. Slå det av for å få tips igjen.",
+    "themeBuilding": "Kommer snart"
   },
   "common": {
     "refresh": "Oppdater",
@@ -4629,6 +4632,7 @@
     "paidPpv": "Betalt PPV",
     "images": "Bilder",
     "videos": "Videoer",
+    "music": "Musikk",
     "textPosts": "Tekstinnlegg",
     "failedToLoad": "Kunne ikke laste bokmerker",
     "errorMessage": "Det oppstod en feil ved lasting av bokmerkene dine. Prøv igjen.",
@@ -4674,6 +4678,7 @@
     "communityChatMany": "{{name}} + {{others}} andre sendte meldinger i «{{community}}»",
     "communityChatOne": "{{name}} sendte en melding i «{{community}}»",
     "custom": {
+      "affiliateJoined": "{{name}} ble med i Riftn via invitasjonslenken din",
       "bountyApplied": "{{name}} søkte om din bounty",
       "bountyAppliedNamed": "{{name}} søkte om din bounty “{{title}}”",
       "bountyReply": "{{name}} svarte på din bounty",

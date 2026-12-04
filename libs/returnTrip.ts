@@ -31,6 +31,8 @@ const BACK_ACTIONS = new Set(["GO_BACK", "POP"]);
 let trip: Trip | null = null;
 let lastAction: string | null = null;
 let lastLeaf: string | undefined;
+/** Set when Back brings the menu up again: it shows at once, as it was left. */
+let menuRestorePending = false;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -40,6 +42,23 @@ function emit() {
 export function subscribeReturnTrip(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
+}
+
+/** Whether a trip is still waiting for its page to be left with Back. */
+export function returnTripActive(): boolean {
+  return trip !== null;
+}
+
+/** Peek: the menu is about to be brought back by Back (no slide, same state). */
+export function menuRestoreComing(): boolean {
+  return menuRestorePending;
+}
+
+/** Read once by the menu when it opens: true when Back brought it back. */
+export function takeMenuRestore(): boolean {
+  const pending = menuRestorePending;
+  menuRestorePending = false;
+  return pending;
 }
 
 /** The route key a Back will return from, if any (for swipe-back on tabs). */
@@ -102,6 +121,7 @@ export function onNavigationState(state: NavState | undefined, now = Date.now())
   if (previous === target && action && BACK_ACTIONS.has(action)) {
     const origin = trip.origin;
     trip = null;
+    if (origin.kind === "menu") menuRestorePending = true;
     emit();
     // A route trip only needs restoring when that page is gone.
     if (origin.kind === "route" && state && hasRouteNamed(state, origin.name)) return null;
@@ -125,5 +145,6 @@ export function resetReturnTrip(): void {
   trip = null;
   lastAction = null;
   lastLeaf = undefined;
+  menuRestorePending = false;
   emit();
 }

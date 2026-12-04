@@ -14,7 +14,6 @@ import {
   ActivityIndicator,
   FlatList,
   Platform,
-  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -29,6 +28,7 @@ import Avatar from "../common/Avatar";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import { truncateAddress } from "../../libs/strings.util";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import { useDM } from "../../hooks/useDM";
 import { toastInfo } from "../../libs/toast";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
@@ -243,7 +243,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
   );
 
   return (
-    <GlassModal surface="theme" visible={open} onClose={close} onDismiss={finishStatusOpen} presentation="bottom" panelHeight="86%">
+    <GlassModal surface="theme" visible={open} onClose={close} onDismiss={finishStatusOpen} presentation="bottom" dragFromContent panelHeight="86%">
       <View style={{ flex: 1 }}>
         <View className="flex-row items-center justify-between px-4 pt-2 pb-2">
           <View className="w-8" />
@@ -313,6 +313,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
         {q ? (
           matches.length > 0 ? (
             <FlatList
+              renderScrollComponent={(props) => <SheetScrollView {...props} />}
               data={matches}
               keyExtractor={addrOf}
               renderItem={renderPerson}
@@ -334,20 +335,20 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
             </View>
           )
         ) : (
-          <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+          <SheetScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
             {recents.length > 0 ? (
               <>
                 <Text className="text-theme-neutrals-500 text-[11px] font-bold px-4 pt-4 pb-2" style={{ letterSpacing: 1 }}>
                   {t("dm.newDrawer.recent", { defaultValue: "RECENT" })}
                 </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
+                <SheetScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
                   {recents.map((u) => (
                     <TouchableOpacity key={addrOf(u)} onPress={() => pick(u)} style={{ width: 58, alignItems: "center" }} accessibilityRole="button" testID={`new-dm-recent-${(u as any).username || addrOf(u)}`}>
                       <Avatar uri={getAvatarUrl((u as any).avatarImageUrl)} size={56} name={nameOf(u)} />
                       <Text className="text-theme-neutrals-300 text-[11px] mt-1" numberOfLines={1}>{nameOf(u)}</Text>
                     </TouchableOpacity>
                   ))}
-                </ScrollView>
+                </SheetScrollView>
               </>
             ) : null}
             {suggested.length > 0 ? (
@@ -369,7 +370,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
                 <Text className="text-theme-neutrals-500 text-[12px] mt-1 text-center">{t("dm.newDrawer.typeAny", { defaultValue: "Type any name or @username" })}</Text>
               </View>
             ) : null}
-          </ScrollView>
+          </SheetScrollView>
         )}
       </View>
     </GlassModal>

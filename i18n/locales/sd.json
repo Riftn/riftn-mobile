@@ -3009,7 +3009,8 @@
   },
   "nav": {
     "earnings": "آمدني",
-    "playcoins": "PlayCoins",
+    "activity": "سرگرمي",
+    "playcoins": "راند جا سڪا",
     "launchpad": "لانچ پيڊ",
     "nfts": "NFT",
     "fractions": "حصا",
@@ -3414,6 +3415,7 @@
     "dark": "ڊارڪ",
     "system": "سسٽم",
     "systemLight": "سسٽم لائيٽ",
+    "colourful": "Colourful",
     "immersive": "لشڪر",
     "minimal": "سادو",
     "cosmic": "ڪوسمڪ پڳلز",
@@ -4629,6 +4631,7 @@
     "paidPpv": "ادا ٿيل PPV",
     "images": "تصويرون",
     "videos": "وڊيو",
+    "music": "موسيقي",
     "textPosts": "ٽيڪسٽ پوسٽون",
     "failedToLoad": "بڪ مارڪ لوڊ نه ٿي سگهيا",
     "errorMessage": "بڪ مارڪ لوڊ ڪرڻ وقت غلطي. ٻيهر ڪوشش ڪريو.",
@@ -4675,6 +4678,7 @@
     "communityChatOne": "{{name}} “{{community}}” ۾ هڪ پيغام موڪليو",
     "custom": {
       "governanceVoteNamed": "{{name}} توهان جي تجويز “{{title}}” تي ووٽ ڏنو",
+      "affiliateJoined": "{{name}} توهان جي دعوت لنڪ ذريعي Riftn ۾ شامل ٿيو",
       "bountyApplied": "{{name}} توهان جي بائونٽي لاءِ اپلائي ڪيو آهي",
       "bountyAppliedNamed": "{{name}} توهان جي بائونٽي ”{{title}}“ لاءِ اپلائي ڪيو آهي",
       "bountyReply": "{{name}} توهان جي بائونٽي جو جواب ڏنو آهي",

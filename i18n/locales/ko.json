@@ -3035,7 +3035,8 @@
   },
   "nav": {
     "earnings": "수익",
-    "playcoins": "PlayCoins",
+    "activity": "활동",
+    "playcoins": "플레이 코인",
     "launchpad": "런치패드",
     "findWords": {
       "home": "홈, 피드, 타임라인, 최신 게시물, 추천, 팔로잉",
@@ -3475,6 +3476,7 @@
     "dark": "다크",
     "system": "시스템",
     "systemLight": "시스템 라이트",
+    "colourful": "컬러풀",
     "immersive": "잠재적",
     "minimal": "미니멀",
     "cosmic": "코스믹 픽셀",
@@ -4675,6 +4677,7 @@
     "paidPpv": "유료 PPV",
     "images": "이미지",
     "videos": "동영상",
+    "music": "음악",
     "textPosts": "텍스트 게시물",
     "failedToLoad": "북마크 로드 실패",
     "errorMessage": "북마크 로드 오류. 다시 시도하세요.",
@@ -4718,6 +4721,7 @@
   "notifications": {
     "custom": {
       "repostedPosts": "{{name}}님이 회원님의 게시물 {{count}}개를 리포스트했습니다",
+      "affiliateJoined": "{{name}} 님이 회원님의 초대 링크로 Riftn에 가입했습니다",
       "bountyApplied": "{{name}}은 보너리에 지원했습니다",
       "bountyAppliedNamed": "{{name}}은 보너리 \"{{title}}\"에 지원했습니다",
       "bountyReply": "{{name}}은 보너리에 답변했습니다",
