@@ -99,16 +99,22 @@ export function AvatarCreditPaywallSheet({ visible, onClose, onConfirm, avatarPr
   };
   const button = (label: string, action: () => void, disabled = busy) => <Pressable accessibilityRole="button" disabled={disabled} onPress={action} className="my-2 rounded-xl border border-theme-neutrals-600 p-3"><Text className="text-theme-neutrals-100">{label}</Text></Pressable>;
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={() => { if (!busy) onClose(); }}>
-      <GestureHandlerRootView style={{ flex: 1 }}><View className="flex-1 justify-end bg-black/50"><DraggableSheet onPullClose={onClose} enabled={!busy} className="max-h-[85%] rounded-t-3xl bg-theme-neutrals-900"><SheetScrollView className="p-5">
-    <Text className="mb-3 text-xl text-theme-neutrals-100">{t('creator.avatarTitle')}</Text>
-    <Text className="mb-3 text-theme-neutrals-400">{t('creator.avatarRequirements')}</Text>
-    {button(t('creator.avatarPortrait'), () => void pick('image'), busy || pending)}
-    {button(t('creator.avatarAudio'), () => void pick('audio'), busy || pending)}
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: input.rightsConfirmed }} disabled={busy || pending} onPress={() => setInput(previous => ({ ...previous, rightsConfirmed: !previous.rightsConfirmed }))} className="my-3 flex-row gap-2"><Text className="text-theme-neutrals-100">{input.rightsConfirmed ? '☑' : '☐'} {t('creator.avatarPermission')}</Text></Pressable>
-    {quote && <Text className="text-theme-neutrals-100">{t('creator.avatarQuote', { seconds: quote.durationSeconds, amount: quote.priceDhb })}</Text>}
-    {button(pending ? t('creatorFlow.resumeRun') : quote ? t('paywall.payAmount', { amount: quote.priceDhb, action: t('paywall.generate') }) : t('creator.avatarPrepare'), () => void (pending ? resume() : quote ? pay() : prepare()), busy || !owner || !input.imageDataUrl || !input.audioDataUrl || !input.rightsConfirmed || !DIGITAL_PURCHASES_ENABLED)}
-    {pending && button(t('creatorFlow.newRun'), () => void newRun())}
-    {button(t('common.close'), onClose)}
-  </SheetScrollView></DraggableSheet></View>  </GestureHandlerRootView>
-    </Modal>;
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <View className="flex-1 justify-end bg-black/50">
+        <DraggableSheet onPullClose={onClose} enabled={!busy} className="max-h-[85%] rounded-t-3xl bg-theme-neutrals-900">
+          <SheetScrollView className="p-5">
+            <Text className="mb-3 text-xl text-theme-neutrals-100">{t('creator.avatarTitle')}</Text>
+            <Text className="mb-3 text-theme-neutrals-400">{t('creator.avatarRequirements')}</Text>
+            {button(t('creator.avatarPortrait'), () => void pick('image'), busy || pending)}
+            {button(t('creator.avatarAudio'), () => void pick('audio'), busy || pending)}
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: input.rightsConfirmed }} disabled={busy || pending} onPress={() => setInput(previous => ({ ...previous, rightsConfirmed: !previous.rightsConfirmed }))} className="my-3 flex-row gap-2"><Text className="text-theme-neutrals-100">{input.rightsConfirmed ? '☑' : '☐'} {t('creator.avatarPermission')}</Text></Pressable>
+            {quote && <Text className="text-theme-neutrals-100">{t('creator.avatarQuote', { seconds: quote.durationSeconds, amount: quote.priceDhb })}</Text>}
+            {button(pending ? t('creatorFlow.resumeRun') : quote ? t('paywall.payAmount', { amount: quote.priceDhb, action: t('paywall.generate') }) : t('creator.avatarPrepare'), () => void (pending ? resume() : quote ? pay() : prepare()), busy || !owner || !input.imageDataUrl || !input.audioDataUrl || !input.rightsConfirmed || !DIGITAL_PURCHASES_ENABLED)}
+            {pending && button(t('creatorFlow.newRun'), () => void newRun())}
+            {button(t('common.close'), onClose)}
+          </SheetScrollView>
+        </DraggableSheet>
+      </View>
+    </GestureHandlerRootView>
+  </Modal>;
 }

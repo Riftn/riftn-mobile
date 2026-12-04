@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {View,Text,TextInput,TouchableOpacity,ScrollView,ActivityIndicator} from 'react-native';
+import {View,Text,TextInput,TouchableOpacity,ActivityIndicator} from 'react-native';
 import {useQuery} from '@tanstack/react-query';
 import {useTranslation} from 'react-i18next';
 import GlassModal from '../ui/GlassModal';

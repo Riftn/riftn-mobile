@@ -831,7 +831,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
       {/* Main options sheet */}
       <GlassModal
         visible={visible && !sheetHidden}
-        onClose={() => openSubModal(onClose)}
+        onClose={() => openSubModal(closeAll)}
         onDismiss={openPendingSubModal}
         presentation="bottom"
         scrollable

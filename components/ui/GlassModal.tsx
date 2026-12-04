@@ -71,6 +71,10 @@ export interface GlassModalProps {
 /** Drawers mid slide-out; a newly opened drawer finishes them at once. */
 const exiting = new Set<() => void>();
 
+function CardPanel({ offset, enabled, dragArea, onPullClose, ...props }: React.ComponentProps<typeof DraggableSheet>) {
+  return <Animated.View {...props} />;
+}
+
 /**
  * A reusable modal with a blurred backdrop.
  * - Drawers blur the page behind them through SheetBackdrop (see there for
@@ -84,10 +88,6 @@ const exiting = new Set<() => void>();
  * strip of the dimmed feed showing under every sheet in the app, and the panel
  * read as hovering rather than as a drawer.
  */
-function CardPanel({ offset, enabled, dragArea, onPullClose, ...props }: React.ComponentProps<typeof DraggableSheet>) {
-  return <Animated.View {...props} />;
-}
-
 const GlassModal: React.FC<GlassModalProps> = (props) => {
   const opened = useOpenedOnce(props.visible);
   return opened ? <MountedGlassModal {...props} /> : null;
@@ -285,6 +285,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   }, [shown, inputState]);
 
   const Panel = isBottom ? DraggableSheet : CardPanel;
+  const ContentScroll = isBottom ? SheetScrollView : ScrollView;
   const dragArea = scrollable ? (dragFromContent ? "handoff" : "panel") : (dragFromContent ? "panel" : "header");
 
   return (
@@ -404,7 +405,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
               >
                 {glassDrawer ? <SheetGlass blur={!opaque} backdropBlurred={!opaque && backdrop.blurred} /> : MessageSurface ? <MessageSurface /> : null}
                 {scrollable ? (
-                  <SheetScrollView
+                  <ContentScroll
                     ref={scrollRef}
                     style={{ flexShrink: 1 }}
                     onLayout={() => { if (keyboardUp) requestAnimationFrame(revealInput); }}
@@ -415,7 +416,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                     scrollEventThrottle={16}
                   >
                     {children}
-                  </SheetScrollView>
+                  </ContentScroll>
                 ) : children}
               </Panel>
             ) : (
