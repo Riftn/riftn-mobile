@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";
 import { KeepDark } from "../../libs/jsx/tone";
@@ -98,12 +99,12 @@ function CallCaptionsSheet({ visible, onClose }: { visible: boolean; onClose: ()
   const { colors } = useAppTheme();
   const { show, send, language } = useCallCaptionPrefs();
   return (
-    <GlassModal visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       {/* The sheet opens from the call's video area, which keeps its colours
           dark; the sheet itself is the theme's glass, so its rows follow the
           theme (in System Light they were white on the pale sheet). */}
       <KeepDark.Provider value={false}>
-      <ScrollView style={styles.sheet} contentContainerStyle={styles.sheetBody}>
+      <SheetScrollView style={styles.sheet} contentContainerStyle={styles.sheetBody}>
         <Row label={t("stages.showSubtitles", { defaultValue: "Show subtitles" })} checked={show} onPress={() => setShowCallCaptions(!show)} />
         <Row label={t("calls.subtitleMyVoice", { defaultValue: "Subtitle my voice" })} checked={send} onPress={() => setSendCallCaptions(!send)} />
         <Text style={[styles.heading, { color: colors.mutedForeground }]}>{t("stages.language", { defaultValue: "Language" })}</Text>
@@ -120,7 +121,7 @@ function CallCaptionsSheet({ visible, onClose }: { visible: boolean; onClose: ()
             onPress={() => { setCallCaptionLanguage(option.code); if (!show) setShowCallCaptions(true); }}
           />
         ))}
-      </ScrollView>
+      </SheetScrollView>
       </KeepDark.Provider>
     </GlassModal>
   );

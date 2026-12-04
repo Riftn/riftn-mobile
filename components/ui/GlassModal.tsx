@@ -1,25 +1,25 @@
 import { usePerfProbe } from "../../libs/perfTrace";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Modal,
   TouchableOpacity,
   View,
   Platform,
   StyleSheet,
-  Animated,
+  type Animated as RNAnimated,
   Keyboard,
   KeyboardAvoidingView,
-  PanResponder,
   ScrollView,
   TextInput,
   useWindowDimensions,
-  Easing,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/minimal";
 import { useYieldToWalletUnlock } from "../../hooks/useYieldToWalletUnlock";
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import DraggableSheet, { SheetScrollView } from "./DraggableSheet";
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import SwipeBackBoundary from '../common/SwipeBackBoundary';
 import SheetGlass from "./SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "./SheetBackdrop";
@@ -47,7 +47,7 @@ export interface GlassModalProps {
    * it ("panel", the default). Drawers (`presentation="bottom"`) always blur.
    */
   backdropScope?: "full" | "panel";
-  panelHeight?: number | string | Animated.Value;
+  panelHeight?: number | string | RNAnimated.Value;
   wrapPanel?: boolean;
   // When false, disable closing via backdrop press and Android back button
   dismissible?: boolean;
@@ -60,11 +60,8 @@ export interface GlassModalProps {
   yieldToWalletUnlock?: boolean;
   /** Floating panels use the same active-theme material as web. */
   surface?: 'theme' | 'solid';
-  /**
-   * A scrollable drawer that drags shut from anywhere on it, not just the
-   * handle strip: the panel follows the finger once the list is at the top,
-   * so a pull that scrolls back up to the top carries on as a close.
-   */
+  /** Continue the same pull after scrolling back to the top. Also enables
+   * full-panel drag on static content without an internal scroll view. */
   dragFromContent?: boolean;
   /** A drawer of rows that must never show the page through it: keeps the
    *  backdrop blur above the sheet but paints the panel near solid. */
@@ -74,9 +71,9 @@ export interface GlassModalProps {
 /** Drawers mid slide-out; a newly opened drawer finishes them at once. */
 const exiting = new Set<() => void>();
 
-/** A GestureDetector only where a gesture is wired, so other sheets are untouched. */
-const MaybeDetector: React.FC<{ gesture: React.ComponentProps<typeof GestureDetector>['gesture'] | null; children: React.ReactElement }> = ({ gesture, children }) =>
-  gesture ? <GestureDetector gesture={gesture}>{children}</GestureDetector> : children;
+function CardPanel({ offset, enabled, dragArea, onPullClose, ...props }: React.ComponentProps<typeof DraggableSheet>) {
+  return <Animated.View {...props} />;
+}
 
 /**
  * A reusable modal with a blurred backdrop.
@@ -91,7 +88,12 @@ const MaybeDetector: React.FC<{ gesture: React.ComponentProps<typeof GestureDete
  * strip of the dimmed feed showing under every sheet in the app, and the panel
  * read as hovering rather than as a drawer.
  */
-const GlassModal: React.FC<GlassModalProps> = ({
+const GlassModal: React.FC<GlassModalProps> = (props) => {
+  const opened = useOpenedOnce(props.visible);
+  return opened ? <MountedGlassModal {...props} /> : null;
+};
+
+const MountedGlassModal: React.FC<GlassModalProps> = ({
   visible,
   onClose,
   onDismiss,
@@ -133,90 +135,36 @@ const GlassModal: React.FC<GlassModalProps> = ({
   const { height: windowHeight } = useWindowDimensions();
   // Drawers start below the screen and slide up once the panel has measured
   // itself; they slide back down before the window goes away.
-  const translateY = useRef(new Animated.Value(slides ? windowHeight : 0)).current;
-  const backdropOpacity = useRef(new Animated.Value(slides ? 0 : 1)).current;
+  const translateY = useSharedValue(slides ? windowHeight : 0);
+  const backdropOpacity = useSharedValue(slides ? 0 : 1);
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropOpacity.value }));
   const panelH = useRef(0);
   const enterPending = useRef(slides);
   const phase = useRef<"idle" | "in" | "out">("idle");
-  const scrollY = useRef(0);
   const scrollRef = useRef<ScrollView>(null);
   const revealInput = () => {
     const input = (TextInput as any).State?.currentlyFocusedInput?.();
     if (input) scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(input, 24, true);
   };
-  const startedAtTop = useRef(true);
-  const snapBack = () => Animated.spring(translateY, { toValue: 0, ...SNAP_SPRING, useNativeDriver: true }).start();
   const slideIn = () => {
     enterPending.current = false;
     phase.current = "in";
-    Animated.parallel([
-      Animated.timing(translateY, { toValue: 0, duration: MOTION.open, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(backdropOpacity, { toValue: 1, duration: MOTION.backdropIn, useNativeDriver: true }),
-    ]).start();
+    translateY.value = withTiming(0, { duration: MOTION.open, easing: Easing.out(Easing.cubic) });
+    backdropOpacity.value = withTiming(1, { duration: MOTION.backdropIn });
   };
-  // A drag that crossed the line: hand it to the parent. If the parent keeps
-  // the sheet up (a confirm, a locked sheet), it springs back.
+  const restoreTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (restoreTimer.current) clearTimeout(restoreTimer.current);
+  }, []);
   const dragClose = () => {
+    if (!shownRef.current || !dismissible) return;
     onClose();
-    setTimeout(() => { if (shownRef.current) snapBack(); }, 48);
+    // A parent can keep the drawer open to confirm a discarded draft.
+    if (restoreTimer.current) clearTimeout(restoreTimer.current);
+    restoreTimer.current = setTimeout(() => {
+      if (shownRef.current) translateY.value = withSpring(0, SNAP_SPRING);
+    }, 48);
   };
-  const makePanResponder = (fromHandle: boolean) => PanResponder.create({
-    onStartShouldSetPanResponderCapture: () => {
-      startedAtTop.current = scrollY.current <= 1;
-      return false;
-    },
-    onMoveShouldSetPanResponderCapture: (_, gesture) => {
-      return isBottom && dismissible && gesture.dy > 10 &&
-        gesture.dy > Math.abs(gesture.dx) * 1.5 &&
-        (fromHandle || (scrollable && startedAtTop.current && scrollY.current <= 1));
-    },
-    onPanResponderMove: (_, gesture) => translateY.setValue(Math.max(0, gesture.dy)),
-    onPanResponderRelease: (_, gesture) => {
-      if (gesture.dy > 80 || (gesture.dy > 20 && gesture.vy > 0.7)) dragClose();
-      else snapBack();
-    },
-    onPanResponderTerminate: snapBack,
-  });
-  const handleResponder = useMemo(() => makePanResponder(true),
-    [dismissible, isBottom, onClose, scrollable, translateY]);
-
-  // Content drag (dragFromContent). It runs beside the ScrollView's own
-  // gesture: while the list is scrolled the list keeps the touch, and from
-  // the moment it sits at the top the rest of the pull moves the panel.
-  const contentDrag = isBottom && dismissible && scrollable && dragFromContent;
-  const pullAnchor = useRef<number | null>(null);
-  const pulled = useRef(0);
-  const listGesture = useMemo(() => (contentDrag ? Gesture.Native() : null), [contentDrag]);
-  const panelGesture = useMemo(() => listGesture && Gesture.Pan()
-    .runOnJS(true)
-    .activeOffsetY(10)
-    .failOffsetX([-20, 20])
-    .simultaneousWithExternalGesture(listGesture)
-    .onStart(() => {
-      pullAnchor.current = null;
-      pulled.current = 0;
-    })
-    .onUpdate((e) => {
-      if (pullAnchor.current === null) {
-        if (scrollY.current > 1) return;
-        pullAnchor.current = e.translationY;
-      }
-      pulled.current = Math.max(0, e.translationY - pullAnchor.current);
-      if (pulled.current === 0 && scrollY.current > 1) pullAnchor.current = null;
-      translateY.setValue(pulled.current);
-    })
-    .onEnd((e) => {
-      const d = pulled.current;
-      pullAnchor.current = null;
-      pulled.current = 0;
-      if (d > 80 || (d > 20 && e.velocityY > 700)) dragClose();
-      else snapBack();
-    })
-    .onFinalize(() => {
-      if (pulled.current > 0) snapBack();
-      pullAnchor.current = null;
-      pulled.current = 0;
-    }), [listGesture, onClose, translateY]);
 
   // While the keyboard is up the panel is lifted clear of it, and the bottom
   // inset it would otherwise reserve is under the keyboard — keeping it just
@@ -268,15 +216,13 @@ const GlassModal: React.FC<GlassModalProps> = ({
   // A drawer stays mounted through its slide out; the Modal goes after it.
   const [mounted, setMounted] = useState(shown);
   if (shown && !mounted) setMounted(true);
-  const openedOnce = useOpenedOnce(shown || mounted);
   useEffect(() => {
     if (!slides) {
       if (!shown) setMounted(false);
-      scrollY.current = 0;
+      translateY.value = 0;
       return;
     }
     if (shown) {
-      scrollY.current = 0;
       // A drawer opened from another one: the old one steps out at once
       // instead of sliding away underneath.
       exiting.forEach((finish) => finish());
@@ -297,19 +243,19 @@ const GlassModal: React.FC<GlassModalProps> = ({
       panelH.current = 0;
       phase.current = "idle";
       enterPending.current = true;
-      translateY.stopAnimation();
-      backdropOpacity.stopAnimation();
-      translateY.setValue(windowHeight);
+      cancelAnimation(backdropOpacity);
+      backdropOpacity.value = 0;
+      translateY.value = windowHeight;
       setMounted(false);
     };
     exiting.add(finish);
-    Animated.parallel([
-      Animated.timing(translateY, { toValue: out, duration: MOTION.close, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(backdropOpacity, { toValue: 0, duration: MOTION.backdropOut, useNativeDriver: true }),
-    ]).start(({ finished }) => {
-      if (finished) finish();
-      else exiting.delete(finish);
+    backdropOpacity.value = withTiming(0, { duration: MOTION.backdropOut });
+    translateY.value = withTiming(out, {
+      duration: MOTION.close, easing: Easing.out(Easing.quad),
+    }, (done) => {
+      if (done) runOnJS(finish)();
     });
+    return () => { exiting.delete(finish); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, slides]);
   const BackdropFade: React.ComponentType<any> = slides ? Animated.View : View;
@@ -318,7 +264,7 @@ const GlassModal: React.FC<GlassModalProps> = ({
     const h = e.nativeEvent.layout.height;
     panelH.current = h;
     if (enterPending.current && shownRef.current) {
-      translateY.setValue(h);
+      translateY.value = h;
       slideIn();
     }
   };
@@ -338,9 +284,9 @@ const GlassModal: React.FC<GlassModalProps> = ({
     }
   }, [shown, inputState]);
 
-  // Never opened: there is no window to build yet, so nothing is drawn for it
-  // on each render of the screen it sits on.
-  if (!openedOnce) return null;
+  const Panel = isBottom ? DraggableSheet : CardPanel;
+  const ContentScroll = isBottom ? SheetScrollView : ScrollView;
+  const dragArea = scrollable ? (dragFromContent ? "handoff" : "panel") : (dragFromContent ? "panel" : "header");
 
   return (
     <Modal
@@ -373,7 +319,7 @@ const GlassModal: React.FC<GlassModalProps> = ({
             card keeps the plain dim it always had. A tap anywhere on it still
             dismisses. */}
         {blurBackdrop ? (
-          <BackdropFade style={slides ? [StyleSheet.absoluteFill, { opacity: backdropOpacity }] : StyleSheet.absoluteFill}>
+          <BackdropFade style={slides ? [StyleSheet.absoluteFill, backdropStyle] : StyleSheet.absoluteFill}>
           <TouchableOpacity
             activeOpacity={1}
             onPress={() => { if (dismissible && shownRef.current) onClose(); }}
@@ -439,8 +385,11 @@ const GlassModal: React.FC<GlassModalProps> = ({
             ]}
           >
             {wrapPanel ? (
-              <MaybeDetector gesture={panelGesture}>
-              <Animated.View
+              <Panel
+                offset={translateY}
+                enabled={shown && dismissible}
+                dragArea={dragArea}
+                onPullClose={dragClose}
                 onLayout={onPanelLayout}
                 style={[
                   styles.panel,
@@ -451,14 +400,12 @@ const GlassModal: React.FC<GlassModalProps> = ({
                     maxHeight: maxHeight as any,
                     height: panelHeight as any,
                     paddingBottom: isBottom && !keyboardUp ? insets.bottom : 0,
-                    transform: [{ translateY }],
                   },
                 ]}
               >
                 {glassDrawer ? <SheetGlass blur={!opaque} backdropBlurred={!opaque && backdrop.blurred} /> : MessageSurface ? <MessageSurface /> : null}
                 {scrollable ? (
-                  <MaybeDetector gesture={listGesture}>
-                  <ScrollView
+                  <ContentScroll
                     ref={scrollRef}
                     style={{ flexShrink: 1 }}
                     onLayout={() => { if (keyboardUp) requestAnimationFrame(revealInput); }}
@@ -467,21 +414,11 @@ const GlassModal: React.FC<GlassModalProps> = ({
                     nestedScrollEnabled
                     bounces={false}
                     scrollEventThrottle={16}
-                    onScroll={(event) => { scrollY.current = event.nativeEvent.contentOffset.y; }}
                   >
                     {children}
-                  </ScrollView>
-                  </MaybeDetector>
+                  </ContentScroll>
                 ) : children}
-                {/* With dragFromContent the panel's own pan covers the handle. */}
-                {isBottom && dismissible && !contentDrag && (
-                  <View
-                    {...handleResponder.panHandlers}
-                    style={{ position: "absolute", top: 0, left: "35%", right: "35%", height: 28 }}
-                  />
-                )}
-              </Animated.View>
-              </MaybeDetector>
+              </Panel>
             ) : (
               children
             )}

@@ -25,7 +25,8 @@ import Animated, {
   runOnJS,
   Easing,
 } from "react-native-reanimated";
-import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
@@ -165,24 +166,6 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, hiddenOffset, translateY, backdropOpacity]);
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 80 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -335,23 +318,24 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
           style={styles.keyboardAvoider}
           pointerEvents="box-none"
         >
-          <Animated.View
+          <DraggableSheet
+            offset={translateY}
+            onPullClose={closeSheet}
+            enabled={visible}
+            headerHeight={56}
             style={[
               styles.sheet,
               {
                 height: sheetHeight,
                 paddingBottom: Math.max(insets.bottom + 8, 24),
               },
-              sheetStyle,
             ]}
           >
             <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay, isMinimal && styles.minimalOverlay]} />
 
-            <GestureDetector gesture={panGesture}>
-              <Animated.View style={styles.handleWrap}>
-                <View style={styles.handle} />
-              </Animated.View>
-            </GestureDetector>
+            <Animated.View style={styles.handleWrap}>
+              <View style={styles.handle} />
+            </Animated.View>
 
             <View style={styles.header}>
               <View style={styles.headerCopy}>
@@ -393,6 +377,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
               </View>
             ) : (
               <FlatList
+                renderScrollComponent={(props) => <SheetScrollView {...props} />}
                 data={folders}
                 keyExtractor={(item) => String(item._id)}
                 renderItem={renderFolderItem}
@@ -481,7 +466,7 @@ const AddToFolderSheetComponent: React.FC<AddToFolderSheetProps> = ({
                 </TouchableOpacity>
               )}
             </View>
-          </Animated.View>
+          </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>

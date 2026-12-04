@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
-import SheetDismissHandle from "../ui/SheetDismissHandle";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useState, useCallback } from "react";
 import {
   View,
@@ -10,7 +11,6 @@ import {
   Modal,
   Pressable,
   KeyboardAvoidingView,
-  ScrollView,
   StyleSheet,
   Platform,
 } from "react-native";
@@ -122,6 +122,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
       onRequestClose={onClose}
       navigationBarTranslucent
     >
+      <GestureHandlerRootView style={{ flex: 1 }}>
       {visible && <>
       {/* Full screen, so the part under the panel is blurred too. */}
       <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(200)} style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -132,7 +133,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
       <KeyboardAvoidingView
         behavior="padding"
       >
-        <Animated.View
+        <DraggableSheet onPullClose={onClose} headerHeight={52}
           entering={SlideInUp.duration(300)}
           exiting={SlideOutDown.duration(200)}
           className="overflow-hidden rounded-t-[20px] border-t border-white/10 max-h-[80%]"
@@ -140,7 +141,7 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
         >
           <DrawerSurface backdropBlurred={backdrop.blurred} />
           {/* Header */}
-          <SheetDismissHandle onClose={onClose} className="flex-row items-center justify-between px-4 pt-4 pb-2 border-b border-theme-neutrals-700/50">
+          <View className="flex-row items-center justify-between px-4 pt-4 pb-2 border-b border-theme-neutrals-700/50">
             <TouchableOpacity
               onPress={onClose}
               className="p-1"
@@ -170,9 +171,9 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
                 </Text>
               )}
             </TouchableOpacity>
-          </SheetDismissHandle>
+          </View>
 
-          <ScrollView
+          <SheetScrollView
             className="px-4 pt-3"
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -271,10 +272,11 @@ const CreatePollSheet: React.FC<CreatePollSheetProps> = ({
                 onChange={setDurationHours}
               />
             </View>
-          </ScrollView>
-        </Animated.View>
+          </SheetScrollView>
+        </DraggableSheet>
       </KeyboardAvoidingView>
       </>}
+      </GestureHandlerRootView>
     </Modal>
   );
 };

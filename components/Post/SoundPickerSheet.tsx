@@ -11,13 +11,14 @@ import {
   ActivityIndicator,
   useWindowDimensions,
   StyleSheet,
-  PanResponder,
-  Animated,
   TextInput,
   KeyboardAvoidingView,
   Platform,
   Linking,
 } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
@@ -260,7 +261,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   const previewUrl = useRef<string | null>(null);
 
   const [heightPct, setHeightPct] = useState(initialPicked ? MAX_PCT : MIN_PCT);
-  const heightAnim = useRef(new Animated.Value(initialPicked ? MAX_PCT : MIN_PCT)).current;
+  const heightAnim = useSharedValue(initialPicked ? MAX_PCT : MIN_PCT);
 
   // Reset on open
   useEffect(() => {
@@ -275,46 +276,11 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
   }, [visible, setSearchText, initialPicked]);
 
   useEffect(() => {
-    Animated.timing(heightAnim, {
-      toValue: heightPct,
-      duration: 150,
-      useNativeDriver: false,
-    }).start();
+    heightAnim.value = withTiming(heightPct, { duration: 150 });
   }, [heightPct, heightAnim]);
 
   // The part step needs the room.
   useEffect(() => { if (picked) setHeightPct(MAX_PCT); }, [picked]);
-
-  // Draggable handle
-  const panY = useRef(0);
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 4,
-        onPanResponderGrant: () => {
-          panY.current = 0;
-        },
-        onPanResponderMove: (_, g) => {
-          panY.current = g.dy;
-          const pct = Math.max(MIN_PCT, Math.min(MAX_PCT, heightPct - g.dy / SCREEN_H));
-          heightAnim.setValue(pct);
-        },
-        onPanResponderRelease: (_, g) => {
-          if (g.dy > 80 || g.vy > 0.5) {
-            closePicker();
-          } else {
-            Animated.spring(heightAnim, {
-              toValue: heightPct < (MIN_PCT + MAX_PCT) / 2 ? MIN_PCT : MAX_PCT,
-              useNativeDriver: false,
-            }).start(({ finished }) => {
-              if (finished) setHeightPct(heightPct < (MIN_PCT + MAX_PCT) / 2 ? MIN_PCT : MAX_PCT);
-            });
-          }
-        },
-      }),
-    [heightPct, heightAnim, closePicker, SCREEN_H],
-  );
 
   // Debounce search
   useEffect(() => {
@@ -553,10 +519,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
 
   // No early return: the Modal stays mounted so closing fades it out.
 
-  const sheetHeight = heightAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, SCREEN_H],
-  });
+  const sheetHeight = useAnimatedStyle(() => ({ height: heightAnim.value * SCREEN_H }));
 
   const credit = picked && picked.library !== "riftn"
     ? [picked.creator ? `© ${picked.creator}` : "", picked.license, SOUND_SOURCE_NAMES[picked.library]].filter(Boolean).join(" · ")
@@ -569,18 +532,22 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
       if (picked) { stopPreview(); setPicked(null); }
       else closePicker();
     }}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
       <SheetBackdrop backdrop={backdrop} />
       <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={closePicker} />
-      <Animated.View style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, opaque && styles.sheetSolid, { height: sheetHeight }]}>
+      <DraggableSheet
+        onPullClose={closePicker}
+        enabled={visible && !uploading}
+        dragArea={picked ? "header" : "panel"}
+        headerHeight={60}
+        style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, opaque && styles.sheetSolid, sheetHeight]}
+      >
         {glassPanel ? <SheetGlass backdropBlurred={backdrop.blurred} /> : null}
-        {/* Only the handle + header drag the sheet; on the whole sheet the
-            responder claimed every vertical move, so scrolling the results
-            resized or closed it. */}
-        <View {...responder.panHandlers}>
+        <View>
           {/* Handle bar */}
           <View style={styles.handleBar}>
             <View style={styles.handle} />
@@ -769,6 +736,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
 
             {/* Results */}
             <FlatList
+              renderScrollComponent={(props) => <SheetScrollView {...props} />}
               data={results}
               renderItem={renderItem}
               keyExtractor={trackKey}
@@ -796,8 +764,9 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
             />
           </>
         )}
-      </Animated.View>
+      </DraggableSheet>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 };

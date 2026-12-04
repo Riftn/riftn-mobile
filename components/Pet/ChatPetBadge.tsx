@@ -92,7 +92,7 @@ function ChatPetBadgeBody({ pet, size }: { pet: ChatPet; size: number }) {
       >
         <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={size + 2} chomp={chomp} fit />
       </Pressable>
-      <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" blurIntensity={50}>
+      <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" dragFromContent blurIntensity={50}>
         <View style={[{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28, gap: 14 }, rootStyle]}>
           <View style={{ alignItems: "center" }}>
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />

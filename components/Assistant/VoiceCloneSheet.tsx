@@ -1,3 +1,5 @@
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -95,8 +97,10 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
   const ready = !!status && (status.owned || !!sample) && !recorder.isRecording && !busy;
   const pill = 'rounded-xl border border-white/15 px-3 py-3';
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
     <Pressable className="flex-1 justify-end bg-black/60" onPress={busy ? undefined : onClose} accessibilityLabel={t('common.close')}>
-      <Pressable className="gap-3 rounded-t-3xl border border-white/10 bg-theme-neutrals-900 p-5 pb-10" onPress={() => {}}>
+      <DraggableSheet onPullClose={onClose} enabled={!busy && !recorder.isRecording}>
+        <Pressable className="gap-3 rounded-t-3xl border border-white/10 bg-theme-neutrals-900 p-5 pb-10" onPress={() => {}}>
         <Text className="text-base font-semibold text-theme-neutrals-100">{t('editor.voiceClone.title')}</Text>
         <Text className="text-xs text-theme-neutrals-400">{t('editor.voiceClone.description')}</Text>
         {!wallet ? <Text className="text-sm text-theme-neutrals-300">{t('creator.signInToGenerate')}</Text>
@@ -125,8 +129,10 @@ function VoiceCloneSheetInner({ visible, wallet, onClose, onCloned }: {
             <Text className="text-[11px] leading-snug text-theme-neutrals-500">{t('editor.voiceClone.consent')}</Text>
           </>}
       </Pressable>
+      </DraggableSheet>
     </Pressable>
-  </Modal>;
+    </GestureHandlerRootView>
+    </Modal>;
 }
 
 export const VoiceCloneSheet = storefrontSheet(VoiceCloneSheetInner, (p) => ({ visible: p.visible, onClose: p.onClose, path: "/creator" }));

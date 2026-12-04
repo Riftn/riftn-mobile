@@ -18,6 +18,7 @@ import {
 import SmartImage from "../common/SmartImage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import type { Community } from "../../types/community";
 
 export interface CommunityDrawerProps {
@@ -107,7 +108,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
     <GlassModal
       visible={visible}
       onClose={onClose}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       maxHeight="65%"
       blurIntensity={40}
     >
@@ -120,6 +121,7 @@ const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
         </View>
 
         <FlatList
+          renderScrollComponent={(props) => <SheetScrollView {...props} />}
           data={sorted}
           renderItem={renderItem}
           keyExtractor={keyExtractor}

@@ -2,8 +2,10 @@
  * Who reacted to a group chat message. Opened by holding a reaction pill under
  * the message; lists every emoji with the people behind it.
  */
+import DraggableSheet, { SheetScrollView } from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect, useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
@@ -56,14 +58,15 @@ export function ChatReactorsSheet({
 
   return (
     <Modal visible={!!reactions} transparent animationType="slide" onRequestClose={onClose}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       {/* Fills sit on plain Views: a filled Pressable gets the theme's see-through
           control material, which left this sheet with no background. */}
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close", { defaultValue: "Close" })} />
-        <View style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
+        <DraggableSheet onPullClose={onClose} style={[styles.sheet, { paddingBottom: Math.max(24, insets.bottom + 12) }]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{t("communities.chatPanel.reactions", { defaultValue: "Reactions" })}</Text>
-          <ScrollView style={{ maxHeight: 420 }}>
+          <SheetScrollView style={{ maxHeight: 420 }}>
             {entries.map(([emoji, who]) => (
               <View key={emoji} style={styles.group}>
                 <View style={styles.groupHead}>
@@ -90,9 +93,10 @@ export function ChatReactorsSheet({
                 })}
               </View>
             ))}
-          </ScrollView>
-        </View>
+          </SheetScrollView>
+        </DraggableSheet>
       </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

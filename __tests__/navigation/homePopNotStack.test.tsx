@@ -17,6 +17,7 @@ jest.mock('../../context/ThemeContext', () => ({
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../../components/common/SmartImage', () => 'SmartImage');
 jest.mock('../../components/ui/Icon', () => 'Icon');
+jest.mock('../../components/ui/DraggableSheet', () => ({ SheetScrollView: 'ScrollView' }));
 jest.mock('../../components/ui/GlassModal', () => ({ children }: { children: React.ReactNode }) => children);
 
 const mockNavigate = jest.fn();

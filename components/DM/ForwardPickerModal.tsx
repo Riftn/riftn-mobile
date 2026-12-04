@@ -9,6 +9,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
 import type { DmConversation, DmUser, ID } from "../../services/dm/dm.types";
 import { getOtherParticipant } from "../../services/dm/dm.types";
@@ -91,7 +92,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
   );
 
   return (
-    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       <View className="pb-6">
         {/* Header */}
         <View className="flex-row items-center justify-between px-4 pt-1 pb-3">
@@ -123,6 +124,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
 
         {/* List */}
         <FlatList
+          renderScrollComponent={(props) => <SheetScrollView {...props} />}
           data={filtered}
           keyExtractor={(c) => c._id}
           renderItem={renderItem}

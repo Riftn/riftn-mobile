@@ -13,7 +13,7 @@ const sheets = [
 describe("sheets take the first tap after typing", () => {
   it.each(sheets)("%s/%s/%s lets taps through while the keyboard is up", (...parts) => {
     const source = readFileSync(join(process.cwd(), ...parts), "utf8");
-    const tags = source.match(/<ScrollView\b[^>]*>/g) ?? [];
+    const tags = source.match(/<(?:Sheet)?ScrollView\b[^>]*>/g) ?? [];
     expect(tags.length).toBeGreaterThan(0);
     for (const tag of tags) {
       expect(tag).toContain('keyboardShouldPersistTaps="handled"');

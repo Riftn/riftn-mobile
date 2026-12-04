@@ -7,6 +7,8 @@ import { join } from 'path';
 import { fireEvent, render } from '@testing-library/react-native';
 import AgentSheet from '../../components/editor/AgentSheet';
 
+jest.mock('react-native-gesture-handler', () => ({ GestureHandlerRootView: 'GestureRoot' }));
+jest.mock('../../components/ui/DraggableSheet', () => ({ __esModule: true, default: 'View', SheetScrollView: 'ScrollView' }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', TextInput: 'TextInput', Modal: 'Modal',
@@ -101,7 +103,8 @@ describe('media editor AI sheet', () => {
     const screen = renderSheet();
     const modal = screen.UNSAFE_getByType('Modal' as any);
     const { kav } = sheetOf(screen);
-    expect(modal.children[0]).toBe(kav);
+    expect(modal.children[0]).toBe(screen.UNSAFE_getByType('GestureRoot' as any));
+    expect(kav.parent).toBe(modal.children[0]);
     expect(kav.props.behavior).toBe('padding');
     expect(kav.props.style).toEqual({ flex: 1 });
     expect((kav.children[0] as any).props.accessibilityLabel).toBe('common.close');

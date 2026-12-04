@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Text, TouchableOpacity, ScrollView, TextInput } from "react-native";
+import { View, Text, TouchableOpacity, TextInput } from "react-native";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { AI_STYLE_OPTIONS } from "../../config/ai-styles.constants";
 import type { EnhanceMode } from "../../services/ai.service";
@@ -72,7 +73,7 @@ export default function EnhanceSheet({
     <GlassModal
       visible={visible}
       onClose={onClose}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       maxHeight="60%"
       blurIntensity={40}
     >
@@ -112,7 +113,7 @@ export default function EnhanceSheet({
           )}
         </View>
 
-        <ScrollView
+        <SheetScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 16 }}
         >
@@ -210,7 +211,7 @@ export default function EnhanceSheet({
               </TouchableOpacity>
             </>
           )}
-        </ScrollView>
+        </SheetScrollView>
       </View>
     </GlassModal>
   );

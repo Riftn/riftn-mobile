@@ -5,6 +5,8 @@
  * button rather than as toasts, then a short tick, then the caller closes the
  * sheet and the photo opens with a reveal. Same look as the PPV sheet.
  */
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { useEffect } from "react";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, { Easing, FadeInDown, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -56,7 +58,6 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   const close = () => { if (!busy) onClose(); };
 
@@ -64,11 +65,12 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
 
   return (
     <Modal visible={visible || !isFullyClosed} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
         <SheetBackdrop backdrop={backdrop} />
         <Pressable style={{ flex: 1 }} onPress={close} />
       </Animated.View>
-      <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }, sheetStyle]} testID="unlock-confirm-sheet">
+      <DraggableSheet onPullClose={close} enabled={visible && !busy} offset={y} style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} testID="unlock-confirm-sheet">
         <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay]} />
         <View style={styles.handleWrap}><View style={styles.handle} /></View>
         {phase === "done" ? (
@@ -125,7 +127,8 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
             </Text>
           </View>
         )}
-      </Animated.View>
+      </DraggableSheet>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

@@ -20,10 +20,11 @@ import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
 import { appLocale } from "../../libs/date.util";
 import { DhbCoin } from "../common/DhbCoin";
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, Pressable, TextInput, ActivityIndicator } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { ShareLinks } from "../../navigation/linking.config";
 import { useBuyAccount, useCheckReceiveAddress } from "../../hooks/useAccountMarket";
@@ -170,14 +171,14 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
       onClose={() => {
         if (!busy) onClose();
       }}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       dismissible={!busy}
       maxHeight="86%"
     >
       <View style={styles.sheet}>
         <View style={styles.grabber} />
 
-        <ScrollView
+        <SheetScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.body}
           keyboardShouldPersistTaps="handled"
@@ -313,7 +314,7 @@ const BuyAccountSheet: React.FC<Props> = ({ listing, visible, onClose, isAuthed,
             <Icon name="ShieldCheck" size={13} color="#808089" />
             <Text style={styles.assurance}>{t("accounts.assurance")}</Text>
           </View>
-        </ScrollView>
+        </SheetScrollView>
       </View>
     </GlassModal>
   );

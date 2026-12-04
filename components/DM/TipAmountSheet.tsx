@@ -22,11 +22,8 @@ import Animated, {
   runOnJS,
   Easing,
 } from "react-native-reanimated";
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from "react-native-gesture-handler";
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "../ui/Icon";
 import { formatCompactNumber } from "../../libs";
@@ -114,24 +111,6 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose]);
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 80 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -188,20 +167,20 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
             <Pressable style={{ flex: 1 }} onPress={closeSheet} />
           </Animated.View>
 
-          <Animated.View
+          <DraggableSheet
+            offset={translateY}
+            onPullClose={closeSheet}
+            enabled={visible}
             style={[
               styles.sheet,
               { paddingBottom: insets.bottom },
-              sheetStyle,
             ]}
           >
             <DrawerSurface backdropBlurred={backdrop.blurred} />
 
-            <GestureDetector gesture={panGesture}>
-              <Animated.View style={styles.handleWrap}>
-                <View style={styles.handle} />
-              </Animated.View>
-            </GestureDetector>
+            <Animated.View style={styles.handleWrap}>
+              <View style={styles.handle} />
+            </Animated.View>
 
             <View style={styles.content}>
               <View style={styles.headerRow}>
@@ -330,7 +309,7 @@ const TipAmountSheetComponent: React.FC<TipAmountSheetProps> = ({
                 </TouchableOpacity>
               </View>
             </View>
-          </Animated.View>
+          </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>

@@ -21,6 +21,7 @@ import { useDebounceCallback } from "../../hooks/useDebounceCallback";
 import { truncateAddress } from "../../libs/strings.util";
 import Avatar from "../common/Avatar";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import { getAvatarUrl, toastError, toastSuccess } from "../../libs";
 import { useWebSocketApi } from "../../context/WebSocketContext";
 import { getDmUserStatus, roomChatId } from "../../services/dm/dm.api";
@@ -420,7 +421,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
   );
 
   return (
-    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom">
+    <GlassModal surface="theme" visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
       <View className="pb-6">
         <View className="flex-row items-center justify-between px-4 pt-1 pb-3">
           <Text className="text-lg font-semibold text-white">{t("dm.sendToDm")}</Text>
@@ -475,6 +476,7 @@ const ShareToDmSheetComponent: React.FC<ShareToDmSheetProps> = ({
           </View>
         ) : (
           <FlatList
+            renderScrollComponent={(props) => <SheetScrollView {...props} />}
             data={rows}
             keyExtractor={(row) =>
               row.kind === "conv"

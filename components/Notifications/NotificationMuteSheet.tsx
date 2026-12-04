@@ -87,7 +87,7 @@ export default function NotificationMuteSheet({
   };
 
   return (
-    <GlassModal visible={visible} onClose={onClose} dismissible={!busy} presentation="bottom">
+    <GlassModal visible={visible} onClose={onClose} dismissible={!busy} presentation="bottom" dragFromContent>
       <View className="gap-2 p-5" accessibilityViewIsModal>
         <Text className="mb-1 text-base font-semibold text-theme-neutrals-100" accessibilityRole="header">
           {t("notifications.moreOptions", "Notification options")}

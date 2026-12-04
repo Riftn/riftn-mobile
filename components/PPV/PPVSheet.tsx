@@ -30,11 +30,8 @@ import Animated, {
   FadeInDown,
   ZoomIn,
 } from "react-native-reanimated";
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from "react-native-gesture-handler";
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -179,24 +176,6 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
     backdropOpacity.value = withTiming(0, { duration: 180 });
   }, [onClose, isBusy, SHEET_HIDE_OFFSET]);
 
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      if (e.translationY > 80 || e.velocityY > 500) {
-        runOnJS(closeSheet)();
-      } else {
-        translateY.value = withTiming(0, {
-          duration: 200,
-          easing: Easing.out(Easing.cubic),
-        });
-      }
-    });
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -393,18 +372,20 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
           <Pressable style={{ flex: 1 }} onPress={isBusy ? undefined : closeSheet} />
         </Animated.View>
 
-        <Animated.View
-          style={[styles.sheet, { maxHeight: shortfall ? SHEET_TOPUP_MAX_HEIGHT : SHEET_MAX_HEIGHT, paddingBottom: insets.bottom }, sheetStyle]}
+        <DraggableSheet
+          offset={translateY}
+          onPullClose={closeSheet}
+          enabled={visible && !isBusy}
+          dragArea="header"
+          style={[styles.sheet, { maxHeight: shortfall ? SHEET_TOPUP_MAX_HEIGHT : SHEET_MAX_HEIGHT, paddingBottom: insets.bottom }]}
         >
           {/* Solid, not glass: expo-blur does not blur on Android, so a tint
               here let the sheet read through whatever it opened over. */}
           <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, styles.overlay]} />
 
-          <GestureDetector gesture={panGesture}>
-            <Animated.View style={styles.handleWrap}>
-              <View style={styles.handle} />
-            </Animated.View>
-          </GestureDetector>
+          <Animated.View style={styles.handleWrap}>
+            <View style={styles.handle} />
+          </Animated.View>
 
           {phase !== "sent" && shortfall ? (
             <View style={styles.content}>
@@ -505,7 +486,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
               </Animated.Text>
             </View>
           )}
-        </Animated.View>
+        </DraggableSheet>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>

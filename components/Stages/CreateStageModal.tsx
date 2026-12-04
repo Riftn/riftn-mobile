@@ -1,6 +1,6 @@
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TextInput, ScrollView, Switch } from "react-native";
+import { View, Text, StyleSheet, TextInput, Switch } from "react-native";
 import { shareWithRef } from "../../libs/shareRef";
 import { TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import ScheduleSheet from "../Upload/ScheduleSheet";
 import * as ImagePicker from "expo-image-picker";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon from "../ui/Icon";
 import { useStages } from "../../context/StageContext";
 import {
@@ -248,8 +249,8 @@ const CreateStageModal: React.FC = () => {
   const busy = isLoading || uploading;
 
   return (
-    <GlassModal visible onClose={closeModal} presentation="bottom">
-      <ScrollView
+    <GlassModal visible onClose={closeModal} presentation="bottom" dragFromContent>
+      <SheetScrollView
         style={styles.scroll}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
@@ -381,7 +382,7 @@ const CreateStageModal: React.FC = () => {
                 : mode === "now" ? t("stages.goLive") : t("stages.scheduleStage")}
           </Text>
         </TouchableOpacity>
-      </ScrollView>
+      </SheetScrollView>
     </GlassModal>
   );
 };

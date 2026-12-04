@@ -48,15 +48,15 @@ jest.mock('@react-navigation/native', () => ({
 }));
 jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }: { children: React.ReactNode }) => children,
-  Gesture: { Pan: () => {
+  Gesture: { Native: () => ({}), Pan: () => {
     const gesture: Record<string, unknown> = {};
-    ['activeOffsetY', 'failOffsetX', 'activeOffsetX', 'failOffsetY', 'enabled', 'onStart', 'onUpdate', 'onEnd', 'onFinalize'].forEach(key => { gesture[key] = () => gesture; });
+    ['activeOffsetY', 'failOffsetX', 'onBegin', 'simultaneousWithExternalGesture', 'activeOffsetX', 'failOffsetY', 'enabled', 'onStart', 'onUpdate', 'onEnd', 'onFinalize'].forEach(key => { gesture[key] = () => gesture; });
     return gesture;
   } },
 }));
 jest.mock('../../components/common/Reorder', () => ({
   ReorderItem: ({ children }: { children: React.ReactNode }) => children,
-  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} } } }),
+  useReorder: ({ ids }: { ids: string[] }) => ({ order: ids, draggingId: null, scrollRef: undefined, onViewportLayout: undefined, ctx: { layouts: { value: {} }, scroll: { value: 0 } } }),
   justDropped: () => false,
 }));
 jest.mock('react-native-reanimated', () => ({

@@ -1,3 +1,5 @@
+import DraggableSheet from "../ui/DraggableSheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Slider from '@react-native-community/slider';
@@ -19,9 +21,10 @@ export default function DubVolumeSheet({ visible, onClose, muted, onToggleMute, 
   const mix = useDubMix();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.close')} />
-        <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 20) }]} accessibilityViewIsModal>
+        <DraggableSheet onPullClose={onClose} dragArea="header" style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 20) }]} accessibilityViewIsModal>
           <View style={styles.header}>
             <Text style={styles.title}>{t('dub.audio')}</Text>
             <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('common.close')}>
@@ -45,8 +48,9 @@ export default function DubVolumeSheet({ visible, onClose, muted, onToggleMute, 
           <Pressable style={styles.mute} onPress={onToggleMute} accessibilityRole="button">
             <Text style={styles.label}>{t(muted ? 'common.unmute' : 'common.mute')}</Text>
           </Pressable>
-        </View>
+        </DraggableSheet>
       </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

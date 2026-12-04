@@ -86,8 +86,8 @@ const CLOSE_TIMING = { duration: 220, easing: Easing.bezier(0.4, 0, 1, 1) } as c
 const INSET_TIMING = { duration: 200, easing: Easing.bezier(0.25, 1, 0.5, 1) } as const;
 
 /** A drag this far down, or thrown this fast, dismisses the sheet. */
-const CLOSE_DRAG_DISTANCE = 120;
-const CLOSE_DRAG_VELOCITY = 900;
+const CLOSE_DRAG_DISTANCE = 76;
+const CLOSE_DRAG_VELOCITY = 550;
 
 export interface ImageFeedDrawerProps {
   /** Posts already loaded by the surface that opened the drawer. */
@@ -200,7 +200,6 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   // own offset is added on top of it, never folded into it.
   const sheetY = useSharedValue(SCREEN_HEIGHT);
   const dragStart = useSharedValue(0);
-  const touchStartY = useSharedValue(0);
   const topInsetSV = useSharedValue(topInset);
   const headerSV = headerTranslateY ?? null;
   const closingRef = useRef(false);
@@ -276,72 +275,34 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   );
 
   // ── Dismiss gestures ──────────────────────────────────────────────────────
-  // Both pans are built once and never rebuilt: everything they close over is
-  // either a shared value or `close`, which is stable. The drag/settle bodies
-  // are spelled out in each rather than shared through a helper — a helper
-  // would have to be a worklet in the dependency list, and a fresh identity per
-  // render would re-attach the gesture handlers on every render.
-  const grabPan = useMemo(
-    () =>
-      Gesture.Pan()
-        .onStart(() => {
-          "worklet";
-          dragStart.value = sheetY.value;
-        })
-        .onUpdate((e) => {
-          "worklet";
-          if (closing.value) return;
-          sheetY.value = Math.max(0, dragStart.value + e.translationY);
-        })
-        .onEnd((e) => {
-          "worklet";
-          if (closing.value) return;
-          if (e.translationY > CLOSE_DRAG_DISTANCE || e.velocityY > CLOSE_DRAG_VELOCITY) {
-            runOnJS(close)();
-            return;
-          }
+  // A swipe that started in a scrolled list belongs to that list to the end.
+  // Lock the direction before a sideways carousel swipe can pull the feed.
+  const makePan = useCallback((fromList: boolean) =>
+    Gesture.Pan()
+      .maxPointers(1)
+      .activeOffsetY(4)
+      .failOffsetY(-5)
+      .failOffsetX([-9, 9])
+      .onTouchesDown((_, state) => {
+        if (closing.value || (fromList && scrollY.value > 1)) state.fail();
+      })
+      .onStart(() => {
+        dragStart.value = sheetY.value;
+      })
+      .onUpdate((e) => {
+        if (!closing.value) sheetY.value = Math.max(0, dragStart.value + e.translationY);
+      })
+      .onEnd((e, success) => {
+        if (closing.value) return;
+        if (success && e.velocityY > -500 && (e.translationY >= CLOSE_DRAG_DISTANCE ||
+            (e.translationY >= 18 && e.velocityY >= CLOSE_DRAG_VELOCITY))) {
+          runOnJS(close)();
+        } else {
           sheetY.value = withSpring(0, OPEN_SPRING);
-        }),
-    [dragStart, sheetY, close, closing],
-  );
-
-  const contentPan = useMemo(
-    () =>
-      Gesture.Pan()
-        .manualActivation(true)
-        .onTouchesDown((e) => {
-          "worklet";
-          touchStartY.value = e.allTouches[0]?.y ?? 0;
-        })
-        .onTouchesMove((e, state) => {
-          "worklet";
-          const dy = (e.allTouches[0]?.y ?? touchStartY.value) - touchStartY.value;
-          // Only claim the gesture when the list has nothing left to give and
-          // the finger is heading down. Deliberately never fails otherwise:
-          // failing ends tracking outright, whereas staying in BEGAN lets the
-          // native scroll take it (same reasoning as useBottomSheetGestures).
-          if (scrollY.value <= 1 && dy > 8) state.activate();
-        })
-        .onStart(() => {
-          "worklet";
-          dragStart.value = sheetY.value;
-        })
-        .onUpdate((e) => {
-          "worklet";
-          if (closing.value) return;
-          sheetY.value = Math.max(0, dragStart.value + e.translationY);
-        })
-        .onEnd((e) => {
-          "worklet";
-          if (closing.value) return;
-          if (e.translationY > CLOSE_DRAG_DISTANCE || e.velocityY > CLOSE_DRAG_VELOCITY) {
-            runOnJS(close)();
-            return;
-          }
-          sheetY.value = withSpring(0, OPEN_SPRING);
-        }),
-    [dragStart, scrollY, sheetY, touchStartY, close, closing],
-  );
+        }
+      }), [closing, scrollY, dragStart, sheetY, close]);
+  const grabPan = useMemo(() => makePan(false), [makePan]);
+  const contentPan = useMemo(() => makePan(true), [makePan]);
 
   // ── Feed ──────────────────────────────────────────────────────────────────
   const loadMore = useCallback(async () => {
@@ -451,6 +412,8 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
                 ItemSeparatorComponent={fullscreen ? PhotoPostSeparator : undefined}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={contentContainerStyle}
+                bounces={false}
+                overScrollMode="never"
                 onScroll={scrollHandler}
                 scrollEventThrottle={16}
                 onScrollBeginDrag={onScrollBegin}

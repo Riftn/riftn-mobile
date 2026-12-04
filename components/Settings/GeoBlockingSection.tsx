@@ -13,6 +13,7 @@ import { View, Text, TouchableOpacity, TextInput, FlatList } from 'react-native'
 import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
+import { SheetScrollView } from '../ui/DraggableSheet';
 import { SectionLabel } from './SettingsPrimitives';
 import { useAppPrefs, setAppPref } from '../../hooks/useAppPrefs';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -141,7 +142,7 @@ const GeoBlockingSection: React.FC = () => {
       <GlassModal
         visible={open}
         onClose={() => setOpen(false)}
-        presentation="bottom"
+        presentation="bottom" dragFromContent
         maxHeight="70%"
         panelHeight="70%"
         blurIntensity={30}
@@ -175,6 +176,7 @@ const GeoBlockingSection: React.FC = () => {
             </View>
           </View>
           <FlatList
+            renderScrollComponent={(props) => <SheetScrollView {...props} />}
             data={filtered}
             keyExtractor={(item) => item.code}
             keyboardShouldPersistTaps="handled"

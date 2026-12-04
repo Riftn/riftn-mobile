@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
   View,
   Text,
-  ScrollView,
   ActivityIndicator,
   TouchableOpacity,
   FlatList,
@@ -21,6 +20,7 @@ import Icon from '../components/ui/Icon';
 import LoadErrorState from '../components/ui/LoadErrorState';
 import CustomSwitch from '../components/ui/CustomSwitch';
 import GlassModal from '../components/ui/GlassModal';
+import { SheetScrollView } from '../components/ui/DraggableSheet';
 import AccentButtonGradient from '../components/ui/AccentButtonGradient';
 import Avatar from '../components/common/Avatar';
 import { useUser, useAuthState, useAuthActions } from '../context/AuthContext';
@@ -1050,7 +1050,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       <GlassModal
         visible={showRequestsModal}
         onClose={() => setShowRequestsModal(false)}
-        presentation="bottom"
+        presentation="bottom" dragFromContent
         maxHeight="80%"
         panelHeight="80%"
         blurIntensity={30}
@@ -1067,6 +1067,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
             </View>
           ) : (
             <FlatList
+              renderScrollComponent={(props) => <SheetScrollView {...props} />}
               data={requests}
               keyExtractor={item => item.requestId}
               contentContainerStyle={{ padding: 16, gap: 8 }}
@@ -1190,7 +1191,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       <GlassModal
         visible={showProfileViewModal}
         onClose={() => setShowProfileViewModal(false)}
-        presentation="bottom"
+        presentation="bottom" dragFromContent
         blurIntensity={30}
       >
         <View className="pb-4 pt-2">
@@ -1223,7 +1224,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       <GlassModal
         visible={showReaderViewModal}
         onClose={() => setShowReaderViewModal(false)}
-        presentation="bottom"
+        presentation="bottom" dragFromContent
         blurIntensity={30}
       >
         <View className="pb-4 pt-2">

@@ -239,22 +239,23 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
   // long one closes; from part open a quarter of the sheet or a clear flick
   // down closes.
   const pan = useMemo(() => Gesture.Pan()
-    .activeOffsetY([-8, 8])
-    .failOffsetX([-16, 16])
+    .activeOffsetY([-4, 4])
+    .failOffsetX([-10, 10])
     .simultaneousWithExternalGesture(listGesture)
     .onBegin((e) => {
-      startedAtTop.value = scrollY.value <= 1 && Date.now() - lastScrollAt.value > SCROLL_SETTLE_MS;
+      startedAtTop.value = e.y <= grabHeight.value ||
+        (scrollY.value <= 1 && Date.now() - lastScrollAt.value > SCROLL_SETTLE_MS);
       // Refreshable and full: the list owns pulls that start on it (they
       // refresh), the header owns the rest (they move the sheet).
-      fromList.value = refreshable.value && expanded.value && e.y > grabHeight.value;
-      pullArmed.value = fromList.value && startedAtTop.value && !busy.value && !holding.value;
+      fromList.value = expanded.value && e.y > grabHeight.value;
+      pullArmed.value = refreshable.value && fromList.value && startedAtTop.value && !busy.value && !holding.value;
       pulling.value = false;
       base.value = expanded.value ? top : mid;
       moving.value = false;
     })
     .onUpdate((e) => {
       if (closing.value) return;
-      if (fromList.value) {
+      if (refreshable.value && fromList.value) {
         // A pull down from the top of the list lowers it to refresh; anything
         // else on the list is the list's own scroll.
         if (!pullArmed.value) return;
@@ -266,8 +267,8 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
         pull.value = pullForDrag(e.translationY);
         return;
       }
-      if (expanded.value && refreshable.value) {
-        // Full and refreshable, pulled by the header: down only.
+      if (expanded.value && !fromList.value) {
+        // Full, pulled by the header: down only.
         moving.value = true;
         translateY.value = top + Math.max(0, e.translationY);
       } else if (expanded.value) {
@@ -291,7 +292,8 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
       const below = translateY.value - from;
       backdrop.value = below > 0 ? 1 - Math.min(1, below / Math.max(1, height - from)) : 1;
     })
-    .onEnd((e) => {
+    .onEnd((e, success) => {
+      if (!success) return;
       if (pulling.value) {
         pulling.value = false;
         pullArmed.value = false;

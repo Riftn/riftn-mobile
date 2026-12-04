@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "../ui/GlassModal";
+import { SheetScrollView } from "../ui/DraggableSheet";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import { reportContent, reportUser, reportComment } from "../../services/nft.service";
 import { toastError } from "../../libs";
@@ -253,7 +254,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
       onClose={() => {
         if (!submitting) handleClose();
       }}
-      presentation="bottom"
+      presentation="bottom" dragFromContent
       maxHeight="85%"
       blurIntensity={50}
       dismissible={!submitting}
@@ -263,7 +264,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
         <View className="w-10 h-1 rounded-full bg-white/20" />
       </View>
 
-      <ScrollView
+      <SheetScrollView
         ref={scrollRef}
         className="px-5"
         contentContainerStyle={{ paddingBottom: kbVisible ? kbHeight + 16 : 32 }}
@@ -389,7 +390,7 @@ const ReportModalComponent: React.FC<ReportModalProps> = ({
             )}
           </TouchableOpacity>
         </AccentButtonGradient>
-      </ScrollView>
+      </SheetScrollView>
     </GlassModal>
   );
 };
