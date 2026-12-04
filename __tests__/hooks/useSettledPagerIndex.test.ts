@@ -90,6 +90,19 @@ describe('shorts landing after interrupted momentum', () => {
     expect(commit.mock.calls).toEqual([[2]]);
   });
 
+  it('ignores a delayed viewability callback from the page just left', () => {
+    const commit = jest.fn();
+    const { result } = renderHook(() => useSettledPagerIndex(commit, 932, 10));
+    act(() => {
+      result.current.begin();
+      result.current.endDrag(1300);
+      result.current.momentum();
+      result.current.settleNative(1864);
+      result.current.candidate(1);
+    });
+    expect(commit.mock.calls).toEqual([[2]]);
+  });
+
   it('never starts a passing player while the finger holds the pager', () => {
     const commit = jest.fn();
     const { result } = renderHook(() => useSettledPagerIndex(commit, 800, 5));

@@ -31,6 +31,7 @@ export function useSettledPagerIndex(commit: (index: number) => void, height: nu
     cancel();
     moving.current = false;
     dragging.current = false;
+    latestOffset.current = offset;
     const { commit, height, count } = config.current;
     if (height > 0 && count > 0 && Number.isFinite(offset)) {
       commit(Math.max(0, Math.min(count - 1, Math.round(offset / height))));
@@ -89,9 +90,11 @@ export function useSettledPagerIndex(commit: (index: number) => void, height: nu
     timer.current = setTimeout(() => settle(latestOffset.current), 160);
   }, [cancel, settle]);
   const candidate = useCallback((index: number) => {
-    if (hasPaged.current && !moving.current && index >= 0 && index < config.current.count) {
-      config.current.commit(index);
-    }
+    const { height, count, commit } = config.current;
+    if (!hasPaged.current || moving.current || !(height > 0) || index < 0 || index >= count) return;
+    // Viewability callbacks lag the snap by at least minimumViewTime. A
+    // callback for a passing clip must never steal sound after the landing.
+    if (index === Math.round(latestOffset.current / height)) commit(index);
   }, []);
 
   return { begin, momentum, endDrag, settle, settleNative, candidate, observe, hasPaged };
