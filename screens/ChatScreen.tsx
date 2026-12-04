@@ -420,9 +420,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     useCallback(() => {
       if (!currentConvId) return;
       const id = String(currentConvId);
-      setOpenConversation(id);
-      return () => clearOpenConversation(id);
-    }, [currentConvId]),
+      setOpenConversation(id, address);
+      return () => clearOpenConversation(id, address);
+    }, [currentConvId, address]),
   );
 
   const currentConversation = useMemo(

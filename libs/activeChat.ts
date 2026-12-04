@@ -1,18 +1,17 @@
-/**
- * Which DM is open on screen right now, so a push for that same chat stays
- * silent while the reader is already looking at it (no banner, no sound).
- */
-let openConversationId: string | null = null;
+/** Suppress a foreground push only for the reader already viewing that chat. */
+let openChat: { id: string; account: string } | null = null;
 
-export function setOpenConversation(id: string | null | undefined): void {
-  openConversationId = id ? String(id) : null;
+export function setOpenConversation(id: string | null | undefined, account?: string): void {
+  openChat = id ? { id: String(id), account: account?.toLowerCase() ?? '' } : null;
 }
 
-/** Clears only if `id` is still the open one (a newer chat may have taken over). */
-export function clearOpenConversation(id: string | null | undefined): void {
-  if (id && openConversationId === String(id)) openConversationId = null;
+/** A late blur from a previous account or conversation must not clear the current one. */
+export function clearOpenConversation(id: string | null | undefined, account?: string): void {
+  if (isConversationOpen(id, account)) openChat = null;
 }
 
-export function isConversationOpen(id: string | null | undefined): boolean {
-  return !!id && openConversationId === String(id);
+export function isConversationOpen(id: string | null | undefined, recipient?: string): boolean {
+  if (!id || !openChat || openChat.id !== String(id)) return false;
+  // Older pushes did not carry the recipient.
+  return !recipient || openChat.account === recipient.toLowerCase();
 }
