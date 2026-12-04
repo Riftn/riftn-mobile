@@ -12,8 +12,8 @@
  * profile shows nothing museum-related to anyone, the owner included
  * (`customs.badgeMuseumVisibility`, enforced by the server).
  *
- * - `BadgeMuseumPanel` sits under the follower counts: the three rarest
- *   earned medals on a small podium, and "See all".
+ * - `BadgeMuseumPanel` sits under the follower counts: up to four rarest
+ *   earned medals in a strip, and "See all".
  * - `BadgeMuseumSheet` is the museum: the podium, then every other badge as a
  *   medal; locked ones are outlines with a progress ring.
  *
@@ -444,6 +444,8 @@ interface BadgeMuseumPanelProps {
 export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
+  const ink = useMedalInk();
+  const { width } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const { data } = useMilestones(address);
   const fanBadge = useShownFanBadge(address, data);
@@ -451,6 +453,7 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
   if (!data || data.hidden) return null;
   const earned = earnedByRarity(data.milestones);
   if (!earned.length && !fanBadge) return null;
+  const medalSize = Math.max(22, Math.min(36, Math.floor((width - 224) / (fanBadge ? 5 : 4))));
 
   return (
     <View style={{ marginTop: 16 }}>
@@ -458,24 +461,30 @@ export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
         <View
           style={{
             flexDirection: "row",
-            alignItems: "flex-end",
-            gap: 12,
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 8,
             paddingHorizontal: 12,
             paddingTop: 12,
-            paddingBottom: 10,
+            paddingBottom: 12,
             borderRadius: 18,
             borderWidth: 1,
             borderColor: isLight ? "hsla(240, 8%, 5%, 0.1)" : "hsla(0, 0%, 100%, 0.1)",
             backgroundColor: isLight ? "hsla(0, 0%, 100%, 0.6)" : "hsla(0, 0%, 100%, 0.04)",
           }}
         >
-          {fanBadge ? <View style={{ alignSelf: "center" }}><FanBadgeArt badge={fanBadge} size={50} /></View> : null}
-          {earned.length ? <MedalPodium medals={earned.slice(0, 3)} sizes={[40, 50]} stagger /> : null}
-          <View style={{ marginLeft: "auto", alignItems: "flex-end", paddingBottom: 4, flexShrink: 1 }}>
+          <View style={{ flexGrow: 1, flexBasis: 102 }}>
             <Text className="text-white" style={{ fontSize: 14, fontWeight: "600" }}>{t("badgeMuseum.title")}</Text>
             <Text className="text-white/50" style={{ fontSize: 12, marginTop: 2 }}>
               {t("badgeMuseum.earnedCount", { value: formatCount(earned.length) })} · {t("badgeMuseum.seeAll")}
             </Text>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            {fanBadge ? <FanBadgeArt badge={fanBadge} size={medalSize} /> : null}
+            {earned.slice(0, 4).map((m, index) => (
+              <Medal key={m.id} m={m} size={medalSize} ink={ink} index={index} />
+            ))}
+            <Icon name="ChevronRight" size={16} color={isLight ? "#52525B" : "#A1A1AA"} />
           </View>
         </View>
       </TouchableOpacity>

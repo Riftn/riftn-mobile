@@ -465,41 +465,63 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
         {/* Name + badge. The name owns the full width and may take two
             lines; social links moved to the Links pill at the bottom. */}
         <View className="mt-2">
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row flex-wrap items-end gap-x-1.5">
             <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: 24, lineHeight: 30 }}>
               {displayName}
             </Text>
-            {badge && badgeImage && (
-              <Pressable
-                ref={badgeSlotRef}
-                collapsable={false}
-                style={{ alignSelf: "flex-end", height: 30, justifyContent: "center" }}
-                hitSlop={8}
-                onPress={() => openBadgeShowcase(badge, badgeSlotRef.current)}
-              >
-                <BadgeArtwork
-                  source={badgeImage as any}
-                  contentFit="contain"
-                  cachePolicy="memory-disk"
-                  style={[getBadgeOpticalStyle(badgeImage as number, 24, 0, 30), { marginLeft: 0 }]}
-                />
-              </Pressable>
-            )}
-            <StreamerBadge address={address} canSelect fontSize={24} lineHeight={30} />
-            {/* Beside the name's badge: one special badge for an early
-                supporter, then the creator/business category (it used to be
-                a grey line of text under the bio). Milestone medals stay in
-                the Badge Museum. */}
-            {showBadgeChips && <EarlySupporterChip address={address} username={user?.username} />}
-            <CategoryBadge customs={user?.customs as Record<string, unknown> | undefined} />
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
+              {badge && badgeImage && (
+                <Pressable
+                  ref={badgeSlotRef}
+                  collapsable={false}
+                  style={{ alignSelf: "flex-end", height: 30, justifyContent: "center" }}
+                  hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
+                  onPress={() => openBadgeShowcase(badge, badgeSlotRef.current)}
+                >
+                  <BadgeArtwork
+                    source={badgeImage as any}
+                    contentFit="contain"
+                    cachePolicy="memory-disk"
+                    style={[getBadgeOpticalStyle(badgeImage as number, 19, 0, 30), { marginLeft: 0 }]}
+                  />
+                </Pressable>
+              )}
+              <StreamerBadge address={address} canSelect fontSize={19} lineHeight={30} />
+              {/* Beside the name's badge: one special badge for an early
+                  supporter, then the creator/business category (it used to be
+                  a grey line of text under the bio). Milestone medals stay in
+                  the Badge Museum. */}
+              {showBadgeChips && <EarlySupporterChip address={address} username={user?.username} />}
+              <CategoryBadge customs={user?.customs as Record<string, unknown> | undefined} />
+            </View>
           </View>
 
           {/* Username + wallet address */}
           <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
             {!!username && (
-              <TouchableOpacity onPress={() => copyToClipboard(username)} activeOpacity={0.7}>
-                <Text className="text-zinc-400" style={{ fontSize: 16, lineHeight: 22 }}>@{username}</Text>
+              <TouchableOpacity onPress={() => copyToClipboard(username)} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
+                <Text className="text-zinc-400" numberOfLines={1} style={{ fontSize: 15, lineHeight: 21 }}>@{username}</Text>
               </TouchableOpacity>
+            )}
+            {!!address && (
+              <View className="flex-row items-center">
+                <Ionicons
+                  name="wallet-outline"
+                  size={13}
+                  color="#808089"
+                  style={{ marginRight: 4 }}
+                />
+                <Text className="text-zinc-400 text-xs mr-1" numberOfLines={1}>
+                  {shortAddr}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setCopyAddressVisible(true)}
+                  accessibilityLabel={t("wallet.copyAddress")}
+                  hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
+                >
+                  <Ionicons name="copy-outline" size={13} color="#808089" />
+                </TouchableOpacity>
+              </View>
             )}
             {/* Beside the handle, never instead of it. Tapping copies the .eth
                 URL rather than the bare name — that is the half a recipient
@@ -530,26 +552,6 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             {/* A lent badge draws like any other badge everywhere else; this
                 is the one place that says whose it is. */}
             <BadgePatronChip lookupId={address} />
-            {!!address && (
-              <View className="flex-row items-center">
-                <Ionicons
-                  name="wallet-outline"
-                  size={13}
-                  color="#808089"
-                  style={{ marginRight: 4 }}
-                />
-                <Text className="text-zinc-400 text-xs mr-1" numberOfLines={1}>
-                  {shortAddr}
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setCopyAddressVisible(true)}
-                  accessibilityLabel={t("wallet.copyAddress")}
-                  hitSlop={{ top: 16, right: 16, bottom: 16, left: 16 }}
-                >
-                  <Ionicons name="copy-outline" size={13} color="#808089" />
-                </TouchableOpacity>
-              </View>
-            )}
           </View>
 
           {/* Bio */}
@@ -572,15 +574,9 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             </Text>
           ) : null}
 
-          {/* Joined */}
-          {!!createdAtFormatted && (
-            <Text className="text-zinc-400 text-sm mt-3">{t("profile.joined")} {createdAtFormatted}</Text>
-          )}
-
-          {/* Following / Followers: short (4.2K), the same as the list they open. */}
-          <View className="flex-row flex-wrap items-center gap-4 mt-3">
+          <View className="flex-row flex-wrap items-center mt-3" style={{ columnGap: 12, rowGap: 4 }}>
             <TouchableOpacity onPress={() => goToFollowList("following")} activeOpacity={0.7}>
-              <Text style={{ fontSize: 16, lineHeight: 22 }}>
+              <Text style={{ fontSize: 14, lineHeight: 20 }}>
                 <Text className="text-white font-bold">
                   {formatCount(followingCount)}
                 </Text>
@@ -588,7 +584,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => goToFollowList("followers")} activeOpacity={0.7}>
-              <Text style={{ fontSize: 16, lineHeight: 22 }}>
+              <Text style={{ fontSize: 14, lineHeight: 20 }}>
                 <Text className="text-white font-bold">
                   {formatCount(followersCount)}
                 </Text>
@@ -598,9 +594,10 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             {/* Riftn followers plus the creator's own figures for their linked
                 socials. Absent until a social carries a count. */}
             <TotalReachPill wallet={address} source={user} followers={followersCount} />
-            {/* The links ride at the end of the counts line and only wrap
-                below when the line is genuinely full. */}
-            <ProfileLinksPill source={user} style={{ marginLeft: "auto" }} />
+            {!!createdAtFormatted && (
+              <Text className="text-zinc-400 text-xs">{t("profile.joined")} {createdAtFormatted}</Text>
+            )}
+            <ProfileLinksPill source={user} />
           </View>
 
           {/* Badge Museum: the rarest earned medals under the counts, only
