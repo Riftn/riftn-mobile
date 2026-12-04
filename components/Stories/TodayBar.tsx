@@ -18,14 +18,11 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 // Only the active, uncovered feed supplies its existing UI-thread scroll offset.
 export const TodayBarScroll = createContext<SharedValue<number> | null>(null);
 
-const previews = require("../../assets/today-bar/previews.webp");
-
-function Preview({ index }: { index: number }) {
+function Preview({ index, thumbnail = false }: { index: number; thumbnail?: boolean }) {
+  const background = todayBackgrounds[index];
   return (
-    <View pointerEvents="none" style={styles.clip}>
-      <Image source={previews} accessible={false} contentFit="fill"
-        style={{ width: "100%", height: `${todayBackgrounds.length * 100}%`, top: `${-index * 100}%` }} />
-    </View>
+    <Image accessible={false} style={StyleSheet.absoluteFill} source={background.poster()}
+      recyclingKey={background.id} contentFit="cover" allowDownscaling={thumbnail} transition={0} />
   );
 }
 
@@ -44,9 +41,9 @@ function Motion({ index, offset }: { index: number; offset: SharedValue<number> 
     return () => clearTimeout(timer);
   }, [nearTop]);
   if (!nearTop || !ready) return null;
-  const uri = "https://riftn.com/today-bar/v2/" + todayBackgrounds[index].id + ".webp";
+  const uri = "https://riftn.com/today-bar/v2/" + todayBackgrounds[index].id + ".webp?rev=3";
   return <Image accessible={false} style={StyleSheet.absoluteFill} source={{ uri }} contentFit="cover"
-    cachePolicy="disk" priority="low" transition={0} />;
+    cachePolicy="disk" priority="low" allowDownscaling={false} transition={0} />;
 }
 
 export function TodayBarArtwork({ paused, index }: { paused: boolean; index: number }) {
@@ -56,9 +53,6 @@ export function TodayBarArtwork({ paused, index }: { paused: boolean; index: num
   return (
     <View pointerEvents="none" style={styles.clip}>
       <Preview index={index} />
-      <Image accessible={false} style={StyleSheet.absoluteFill} contentFit="cover"
-        source={{ uri: "https://riftn.com/today-bar/v2/" + todayBackgrounds[index].id + "-still.webp" }}
-        cachePolicy="memory-disk" transition={0} recyclingKey={todayBackgrounds[index].id} />
       {offset && !paused && !reduced && allowed && <Motion key={index} index={index} offset={offset} />}
     </View>
   );
@@ -109,7 +103,7 @@ export function TodayBarPicker({ onClose }: { onClose: () => void }) {
               <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: index === i }}
                 onPress={() => { selectTodayBackground(i); onClose(); }}
                 style={[styles.option, index === i && { borderColor: ink }]}>
-                <Preview index={i} />
+                <Preview index={i} thumbnail />
                 <Text numberOfLines={1} style={styles.label}>{t("stories.ask.backgrounds." + item.id, item.label)}</Text>
                 {index === i && <Icon name="Check" size={17} color="hsla(0,0%,100%,1)" />}
               </Pressable>
