@@ -666,7 +666,7 @@ function AppNavigatorContent() {
           // A photo the reader tapped is already decoded in the feed: open on
           // it at once with a short fade, not the page slide-up that held a
           // grey page sketch for the whole entrance.
-          options={{ animation: 'fade', animationDuration: 150, fullScreenGestureEnabled: false }}
+          options={{ presentation: 'transparentModal', animation: 'fade', animationDuration: 150, gestureEnabled: false, fullScreenGestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }}
         />
         <Stack.Screen
           name={ScreenNames.FullscreenVideo}

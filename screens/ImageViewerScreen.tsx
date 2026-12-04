@@ -315,7 +315,6 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
     images: rawImages,
     index: paramIndex,
     initialIndex: paramInitialIndex,
-    isModal,
     allowDownload,
     soundtrack,
     galleryKey,
@@ -324,7 +323,6 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 
   // Opened from a post: its author, caption and action bar sit over the photo.
   const post = usePhotoViewerPost(postKey);
-  const [overlayHeight, setOverlayHeight] = useState(0);
 
   const startIndex = paramInitialIndex ?? paramIndex ?? 0;
 
@@ -357,7 +355,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 
   const translateY = useSharedValue(0);
   const opacity = useSharedValue(1);
-  const isDismissing = useRef(false);
+  const isDismissing = useSharedValue(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const isZoomedRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -368,7 +366,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
   useEffect(() => {
     chromeOpacity.value = withTiming(chromeHidden ? 0 : 1, { duration: 180 });
   }, [chromeHidden, chromeOpacity]);
-  const chromeStyle = useAnimatedStyle(() => ({ opacity: chromeOpacity.value }));
+  const chromeStyle = useAnimatedStyle(() => ({ opacity: chromeOpacity.value * opacity.value }));
   const toggleChrome = useCallback(() => setChromeHidden((h) => !h), []);
 
   const handleDownload = useCallback(async () => {
@@ -393,31 +391,34 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
     .failOffsetX([-10, 10])
     .enabled(!isZoomed)
     .onUpdate((e) => {
-      if (isDismissing.current) return;
+      if (isDismissing.value) return;
       const dy = Math.max(0, e.translationY);
       translateY.value = dy;
       opacity.value = interpolate(dy, [0, DISMISS_THRESHOLD * 2], [1, 0.3], Extrapolation.CLAMP);
     })
     .onEnd((e) => {
-      if (isDismissing.current) return;
+      if (isDismissing.value) return;
       if (e.translationY > DISMISS_THRESHOLD) {
-        isDismissing.current = true;
+        isDismissing.value = true;
         translateY.value = withTiming(SCREEN_H, { duration: 200 });
-        opacity.value = withTiming(0, { duration: 200 }, () => {
-          runOnJS(closeViewer)();
+        opacity.value = withTiming(0, { duration: 200 }, (finished) => {
+          if (finished) runOnJS(closeViewer)();
         });
-      } else {
-        translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
-        opacity.value = withSpring(1);
       }
+    })
+    .onFinalize(() => {
+      if (isDismissing.value || translateY.value === 0) return;
+      translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
+      opacity.value = withSpring(1, { overshootClamping: true });
     });
 
   const animatedContainer = useAnimatedStyle(() => ({
+    opacity: 0.5 + opacity.value * 0.5,
     transform: [{ translateY: translateY.value }],
   }));
 
   const animatedBg = useAnimatedStyle(() => ({
-    opacity: opacity.value,
+    opacity: opacity.value * 0.95,
   }));
 
   const getItemLayout = useCallback(
@@ -441,7 +442,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
       isZoomedRef.current = false;
       setIsZoomed(false);
     },
-    [images.length, SCREEN_W],
+    [images.length, SCREEN_W, galleryKey],
   );
 
   // A split-screen or fold resize changes the page width; re-align to the
@@ -459,8 +460,9 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
       mainListRef.current?.scrollToIndex({ index: clamped, animated: true });
       indexRef.current = clamped;
       setCurrentIndex(clamped);
+      if (galleryKey) rememberGalleryIndex(galleryKey, clamped);
     },
-    [images.length],
+    [images.length, galleryKey],
   );
 
   const handleZoomChange = useCallback((zoomed: boolean) => {
@@ -485,14 +487,33 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 
   const keyExtractor = useCallback((_: string, i: number) => `img-${i}`, []);
 
-  const showDots = images.length > 1;
+  const dots = images.length > 1 ? (
+    <View style={styles.dotsRow} pointerEvents="box-none">
+      {images.map((_, idx) => (
+        <Pressable
+          key={idx}
+          onPress={() => scrollToImage(idx)}
+          hitSlop={{ top: 18, bottom: 18, left: 4, right: 4 }}
+          accessibilityRole="button"
+          accessibilityLabel={t("player.goToImage", { index: idx + 1 })}
+        >
+          <View
+            style={[
+              styles.dot,
+              idx === currentIndex ? styles.dotActive : styles.dotInactive,
+            ]}
+          />
+        </Pressable>
+      ))}
+    </View>
+  ) : null;
 
   return (
     // A dark room in every theme: System Light's colour pass would otherwise
     // turn the buttons and the text over the photo light.
     <DarkRoomProvider>
     <View className="dark-surface" style={styles.root} onLayout={onRootLayout}>
-      <StatusBar barStyle="light-content" backgroundColor="#000" />
+      <StatusBar barStyle="light-content" backgroundColor="transparent" />
       <Animated.View
         style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }, animatedBg]}
       />
@@ -521,22 +542,9 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 
       {/* ── Top bar ─────────────────────────────────────────────────── */}
       <Animated.View
-        style={[styles.topBar, { top: insets.top + 8 }, chromeStyle]}
+        style={[styles.topBar, { top: insets.top + 16 }, chromeStyle]}
         pointerEvents={chromeHidden ? "none" : "box-none"}
       >
-        {/* Close — left (matches FullscreenVideoScreen) */}
-        <TouchableOpacity
-          onPress={closeViewer}
-          activeOpacity={0.7}
-          style={styles.glassButton}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          accessibilityRole="button"
-          accessibilityLabel={t("common.close")}
-        >
-          <View style={[StyleSheet.absoluteFill, styles.glassOverlay]} />
-          <Icon name="X" size={20} color="#fff" />
-        </TouchableOpacity>
-
         {/* Counter pill — absolutely centered */}
         {images.length > 1 && (
           <View style={styles.counterWrap} pointerEvents="none">
@@ -557,7 +565,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
               activeOpacity={0.7}
               style={styles.glassButton}
               disabled={isSaving}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               accessibilityRole="button"
               accessibilityLabel={t("player.downloadImage")}
             >
@@ -569,13 +577,23 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
               )}
             </TouchableOpacity>
           )}
+          <TouchableOpacity
+            onPress={closeViewer}
+            activeOpacity={0.7}
+            style={styles.glassButton}
+            hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.close")}
+          >
+            <View style={[StyleSheet.absoluteFill, styles.glassOverlay]} />
+            <Icon name="X" size={20} color="#fff" />
+          </TouchableOpacity>
         </View>
       </Animated.View>
 
-      {/* ── Dot indicators ──────────────────────────────────────────── */}
       {soundtrack?.url && (
         <Animated.View
-          style={[{ position: "absolute", top: insets.top + 72, left: 16, right: 16 }, chromeStyle]}
+          style={[{ position: "absolute", top: insets.top + 80, left: 16, right: 16 }, chromeStyle]}
           pointerEvents={chromeHidden ? "none" : "auto"}
         >
           <SoundtrackBadge title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} />
@@ -590,36 +608,16 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
             post={post}
             bottomInset={insets.bottom}
             closeViewer={closeViewer}
-            onHeight={setOverlayHeight}
+            pagination={dots}
           />
         </Animated.View>
       )}
-      {showDots && (
+      {!post && dots && (
         <Animated.View
-          style={[
-            styles.dotsRow,
-            // Above the author row when the post's details are showing.
-            { bottom: post && overlayHeight ? overlayHeight - 40 : insets.bottom + 20 },
-            chromeStyle,
-          ]}
+          style={[styles.standaloneDots, { bottom: insets.bottom + 24 }, chromeStyle]}
           pointerEvents={chromeHidden ? "none" : "box-none"}
         >
-          {images.map((_, idx) => (
-            <Pressable
-              key={idx}
-              onPress={() => scrollToImage(idx)}
-              hitSlop={{ top: 18, bottom: 18, left: 5, right: 5 }}
-              accessibilityRole="button"
-              accessibilityLabel={t("player.goToImage", { index: idx + 1 })}
-            >
-              <View
-                style={[
-                  styles.dot,
-                  idx === currentIndex ? styles.dotActive : styles.dotInactive,
-                ]}
-              />
-            </Pressable>
-          ))}
+          {dots}
         </Animated.View>
       )}
     </View>
@@ -630,7 +628,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#000",
+    backgroundColor: "transparent",
   },
   topBar: {
     position: "absolute",
@@ -638,7 +636,7 @@ const styles = StyleSheet.create({
     right: 16,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
     zIndex: 50,
   },
   counterWrap: {
@@ -653,10 +651,10 @@ const styles = StyleSheet.create({
   topBarActions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
   },
   counterPill: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
     overflow: "hidden",
@@ -665,7 +663,7 @@ const styles = StyleSheet.create({
   },
   counterText: {
     color: "#fff",
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "600",
   },
   glassButton: {
@@ -679,16 +677,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   glassOverlay: {
-    backgroundColor: "#1D1F21",
+    backgroundColor: "rgba(0,0,0,0.6)",
   },
+  standaloneDots: { position: "absolute", left: 0, right: 0 },
   dotsRow: {
-    position: "absolute",
-    left: 0,
-    right: 0,
+    flexWrap: "wrap",
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 12,
+    gap: 8,
     zIndex: 50,
   },
   dot: {
