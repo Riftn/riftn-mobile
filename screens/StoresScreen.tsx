@@ -1,3 +1,6 @@
+import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
+import GlassModal from "../components/ui/GlassModal";
+import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
 /**
@@ -42,6 +45,9 @@ import {
   type StoreListing,
 } from "../hooks/useStores";
 
+const browseOnly = !DIGITAL_PURCHASES_ENABLED;
+const categories = STORE_CATEGORIES.filter(({ value }) =>
+  !browseOnly || (value !== "digital" && value !== "service"));
 const GRID_GAP = 10;
 const H_PADDING = 16;
 
@@ -112,6 +118,32 @@ const ListingCard: React.FC<{ listing: StoreListing; width: number; onPress: () 
   );
 };
 
+/** App Store catalog. Details stay in the catalog, outside the payment routes. */
+function ProductPreview({ item, close }: { item: StoreListing; close: () => void }) {
+  const { t } = useTranslation();
+  const image = firstImage(item);
+  const { height } = useWindowDimensions();
+  return (
+    <GlassModal visible onClose={close} presentation="bottom">
+      <ScrollView style={{ maxHeight: height * 0.72 }} contentContainerStyle={{ padding: 20, gap: 12 }}>
+        {image && (
+          <Image source={storageImageSource(image, 560)} contentFit="contain"
+            style={{ width: "100%", aspectRatio: 1, borderRadius: 16 }} />
+        )}
+        <Text className="text-white font-semibold text-xl">{item.title}</Text>
+        {!!item.stores?.name && <Text className="text-white/70">{item.stores.name}</Text>}
+        <Text className="text-white font-semibold text-lg">{money(item.price)}</Text>
+        {!!item.description && <Text className="text-white/90">{item.description}</Text>}
+        {!!item.shipping_info && <Text className="text-white/70">{item.shipping_info}</Text>}
+        {item.stock_quantity === 0 ? <Text className="text-white/70">{t("stores.soldOut")}</Text> : (
+          <WebPurchaseLink path={`/stores/${encodeURIComponent(item.store_id)}?listing=${encodeURIComponent(item.id)}`} />
+        )}
+        <KitButton label={t("common.close", "Close")} onPress={close} />
+      </ScrollView>
+    </GlassModal>
+  );
+}
+
 export default function StoresScreen() {
   const { t } = useTranslation();
   const searchMaterial = useSearchFieldMaterial();
@@ -124,6 +156,7 @@ export default function StoresScreen() {
   // Web's StoresPage has exactly these two tabs; orders/purchases live inside
   // My Store as sub-tabs, same as web's MyStoreTab.
   const [tab, setTab] = useState<"browse" | "my-store">("browse");
+  const [preview, setPreview] = useState<StoreListing | null>(null);
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<string>("newest");
   // Not debounced — web's BrowseTab passes `search` straight to the query and
@@ -139,13 +172,17 @@ export default function StoresScreen() {
     hasNextPage,
     fetchNextPage,
     isFetching,
-  } = useBrowseListings(category, sort, search);
+  } = useBrowseListings(category, sort, search, browseOnly);
 
   // Two columns, accounting for the outer padding and the inter-column gap.
   const cardWidth = (screenW - H_PADDING * 2 - GRID_GAP) / 2;
 
   const openListing = useCallback(
     (listing: StoreListing) => {
+      if (browseOnly) {
+        if (listing.is_digital === false) setPreview(listing);
+        return;
+      }
       navigation.navigate(ScreenNames.ListingDetail, { listingId: listing.id, listing });
     },
     [navigation],
@@ -155,9 +192,9 @@ export default function StoresScreen() {
     <View style={styles.root}>
       <ScreenHeader
         title={t("screens.stores")}
-        subtitle={t("stores.subtitle")}
+        subtitle={browseOnly ? t("stores.physicalCatalog", "Browse physical products") : t("stores.subtitle")}
         icon="stores"
-        tabs={
+        tabs={browseOnly ? undefined : (
           <PageTabs
             value={tab}
             onChange={setTab}
@@ -166,10 +203,10 @@ export default function StoresScreen() {
               { id: "my-store", label: t("stores.myStore"), icon: "profile" },
             ]}
           />
-        }
+        )}
       />
 
-      {tab === "browse" ? (
+      {browseOnly || tab === "browse" ? (
         <>
           <View style={[styles.searchWrap, searchMaterial.surface]}>
             <Icon name="Search" size={15} color="#808089" />
@@ -204,7 +241,7 @@ export default function StoresScreen() {
             style={styles.chipScroll}
             contentContainerStyle={styles.chipRow}
           >
-            {STORE_CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <Pressable
                 key={c.value}
                 onPress={() => setCategory(c.value)}
@@ -277,6 +314,7 @@ export default function StoresScreen() {
           onSignIn={() => navigation.navigate(ScreenNames.SignIn)}
         />
       )}
+      {browseOnly && preview && <ProductPreview item={preview} close={() => setPreview(null)} />}
       <DeHubRefreshMark refreshing={isRefetching} />
     </View>
   );
