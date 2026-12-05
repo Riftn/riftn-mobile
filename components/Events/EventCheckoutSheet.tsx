@@ -1,3 +1,4 @@
+import { PaymentBalance } from '../common/PaymentBalance';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -90,6 +91,7 @@ export default function EventCheckoutSheet({ event, wallet, onClose, onPaid }: {
     <GlassModal visible onClose={onClose} presentation="bottom" dragFromContent dismissible={!busy}>
       <View style={{ padding: 20, gap: 14 }}>
         <Text style={{ color: colors.foreground, fontSize: 20, fontWeight: '700' }}>{event.title}</Text>
+        <PaymentBalance wallet={wallet} chainId={ChainId.BASE_MAINNET} network="Base" />
         <Text style={{ color: colors.foreground }}>{t('events.entryFeeCoins', { count: event.gate_fee })} · Base</Text>
         {recovering && <>
           <Text style={{ color: colors.foreground }}>{t('work.integrity.recoverTx')}</Text>
