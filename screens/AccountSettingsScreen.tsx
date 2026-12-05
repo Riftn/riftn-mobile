@@ -23,6 +23,7 @@ import {
   Text,
   Alert,
   KeyboardAvoidingView,
+  Pressable,
   Linking,
 } from "react-native";
 import Constants from "expo-constants";
@@ -34,6 +35,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { toastError } from "../libs";
 import { requestAccountDeactivation, requestAccountErasure } from "../services/accountErasure.service";
 import { Image } from "expo-image";
+import type { AppThemeName } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs } from '../components/page/PageKit';
@@ -103,6 +105,9 @@ type TabKey =
   | "multipost"
   | "support";
 
+// Applying a theme can remount the settings tree.
+let previousDark: AppThemeName = "system";
+
 /**
  * Picking a theme remounts the screen tree, which dropped you on Profile. The
  * open tab is kept here while the screen is mounted. React builds the new
@@ -133,7 +138,11 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const [reviewModalVisible, setReviewModalVisible] = useState(false);
   const [freeDmModalVisible, setFreeDmModalVisible] = useState(false);
   const { t } = useTranslation();
-  const { theme } = useAppTheme();
+  const { theme, themeChoice, isLight, setTheme, pageColors } = useAppTheme();
+  const toggleMode = () => {
+    if (!isLight) previousDark = themeChoice;
+    setTheme(isLight ? previousDark : "system-light");
+  };
   // Opened from the menu, a render-time canGoBack() is still false; this
   // follows the stack once the push is saved.
   const canPop = useCanGoBack();
@@ -231,6 +240,16 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const headerBento = (
     <ScreenHeader title={t("settings.title")} subtitle={t("settings.manageAccount")}
       icon="" canGoBack={canPop}
+      rightContent={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={isLight ? t("common.darkMode", "Dark mode") : t("common.lightMode", "Light mode")}
+          onPress={toggleMode}
+          className="w-11 h-11 items-center justify-center"
+        >
+          <Icon name={isLight ? "Moon" : "Sun"} size={20} color={pageColors.foreground} />
+        </Pressable>
+      }
       leftContent={<Image source={themePageIcon(theme, 'settings')} style={{ width: 24, height: 24, marginRight: 2 }} contentFit="contain" />}
       tabs={
         <PageTabs
