@@ -9,6 +9,21 @@ const ScreenCapture = optionalNativePackage(
   () => require("expo-screen-capture") as typeof import("expo-screen-capture"),
 );
 
+// Android 14 added permission-free screenshot callbacks. Older versions
+// would require reading the photo library, which this feature never does.
+export const supportsScreenshotEvents = !!ScreenCapture?.addScreenshotListener &&
+  (Platform.OS === "ios" || (Platform.OS === "android" && Number(Platform.Version) >= 34));
+
+export function listenForScreenshot(onCapture: () => void): () => void {
+  if (!supportsScreenshotEvents || !ScreenCapture) return () => {};
+  try {
+    const subscription = ScreenCapture.addScreenshotListener(onCapture);
+    return () => subscription.remove();
+  } catch {
+    return () => {};
+  }
+}
+
 /**
  * Blocks screenshots, screen recording and the recent-apps thumbnail while
  * `active` (FLAG_SECURE on Android). For any surface that shows or takes a
