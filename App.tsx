@@ -1,3 +1,4 @@
+import { interruptScrolling } from "./libs/scrollActivity";
 import { pendingTransfers } from "./libs/confirmed-transfer";
 import { EscapedMusicNotesHost } from './components/Home/EscapedMusicNotesHost';
 import { VideoDownloadProvider } from "./context/VideoDownloadContext";
@@ -660,6 +661,8 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
         // screen are not a change of place.
         const focusedKey = focusedRouteKey(state);
         if (focusedKey !== focusedKeyRef.current) {
+          // Retained screens can lose their native drag-end when covered.
+          if (focusedKeyRef.current) interruptScrolling();
           focusedKeyRef.current = focusedKey;
           revealNavChrome();
         }
@@ -816,6 +819,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
               onStateChange={handleStateChange}
               theme={navigationTheme}
               onReady={() => {
+                focusedKeyRef.current = focusedRouteKey(navigationRef.getRootState());
                 markLaunchPhase('navigationReady');
                 logger.info("Navigation container ready");
                 markNavigationSettled(navigationRef.getCurrentRoute());

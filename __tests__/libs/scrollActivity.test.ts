@@ -95,3 +95,21 @@ describe("feed rows never wait for the scroll to settle", () => {
     expect(feed).toContain('momentumEnd: handleMomentumScrollEnd');
   });
 });
+
+it("holds app-wide work through overlapping panels without changing feed tap capture", () => {
+  __resetScrollActivityForTests();
+  const { subscribeListsIdle, subscribeListsMoving } = require("../../libs/scrollActivity");
+  const moving = jest.fn(), idle = jest.fn();
+  const offStart = subscribeListsMoving(moving), offStop = subscribeListsIdle(idle);
+  const panel = Symbol("menu");
+  setFeedScrolling(true, panel, true);
+  expect(captureScrollStopTouch()).toBe(false);
+  setFeedScrolling(true);
+  setFeedScrolling(false);
+  expect(moving).toHaveBeenCalledTimes(1);
+  expect(idle).not.toHaveBeenCalled();
+  setFeedScrolling(false, panel, true);
+  expect(idle).toHaveBeenCalledTimes(1);
+  offStart();
+  offStop();
+});

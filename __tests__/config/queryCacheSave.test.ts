@@ -89,3 +89,57 @@ it("takes one current snapshot after motion, even across a second swipe", () => 
     jest.useRealTimers();
   }
 });
+
+it("restores the saved first page and revalidates it without overwriting newer data", async () => {
+  const { queryClient, restoreQueryCache, saveQueryCacheNow } = require("../../config/queryClient");
+  const { readSavedQueryCache, writeSavedQueryCache } = require("../../libs/queryCacheStore");
+  try {
+    queryClient.setQueryData(["returning"], "old", { updatedAt: 1 });
+    queryClient.setQueryData(["current"], "old", { updatedAt: 1 });
+    writeSavedQueryCache.mockClear();
+    saveQueryCacheNow("test");
+    readSavedQueryCache.mockReturnValueOnce(writeSavedQueryCache.mock.calls[0][0]);
+    queryClient.clear();
+    queryClient.setQueryData(["current"], "new");
+    await restoreQueryCache();
+    expect(queryClient.getQueryData(["returning"])).toBe("old");
+    expect(queryClient.getQueryState(["returning"]).dataUpdatedAt).toBe(0);
+    expect(queryClient.getQueryData(["current"])).toBe("new");
+  } finally {
+    queryClient.clear();
+  }
+});
+
+it("flushes the active account immediately on background and cancels the old timer", () => {
+  jest.useFakeTimers();
+  const { AppState } = require("react-native");
+  const { queryClient, startQueryCachePersistence } = require("../../config/queryClient");
+  const write = require("../../libs/queryCacheStore").writeSavedQueryCache;
+  const { setFeedScrolling, __resetScrollActivityForTests } = require("../../libs/scrollActivity");
+  let change!: (state: string) => void;
+  AppState.addEventListener.mockImplementationOnce((_key: string, cb: typeof change) => {
+    change = cb;
+    return { remove: jest.fn() };
+  });
+  write.mockClear();
+  const stop = startQueryCachePersistence();
+  try {
+    setFeedScrolling(true);
+    queryClient.setQueryData(["former"], "old");
+    jest.advanceTimersByTime(10000);
+    queryClient.clear();
+    queryClient.setQueryData(["active"], "current");
+    change("background");
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(write.mock.calls[0][0]).not.toContain("former");
+    expect(write.mock.calls[0][0]).toContain("current");
+    setFeedScrolling(false);
+    jest.advanceTimersByTime(31000);
+    expect(write).toHaveBeenCalledTimes(1);
+  } finally {
+    stop();
+    queryClient.clear();
+    __resetScrollActivityForTests();
+    jest.useRealTimers();
+  }
+});

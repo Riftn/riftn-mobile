@@ -5,6 +5,7 @@ const feeds = new Set<symbol>();
 const panels = new Set<symbol>();
 const listeners = new Set<Listener>();
 const startListeners = new Set<Listener>();
+const motionListeners = new Set<Listener>();
 const idleListeners = new Set<Listener>();
 const interruptions = new Set<Listener>();
 let settledAt = -Infinity;
@@ -19,6 +20,7 @@ function subscribe(group: Set<Listener>, fn: Listener) {
 
 export const subscribeFeedSettled = (fn: Listener) => subscribe(listeners, fn);
 export const subscribeFeedScrollStart = (fn: Listener) => subscribe(startListeners, fn);
+export const subscribeListsMoving = (fn: Listener) => subscribe(motionListeners, fn);
 export const subscribeListsIdle = (fn: Listener) => subscribe(idleListeners, fn);
 export const subscribeScrollInterruption = (fn: Listener) => subscribe(interruptions, fn);
 
@@ -32,7 +34,9 @@ export function setFeedScrolling(moving: boolean, owner = defaultOwner, panel = 
   const group = panel ? panels : feeds;
   if (moving) {
     if (group.has(owner)) return;
+    const started = !isAnyListScrolling();
     group.add(owner);
+    if (started) motionListeners.forEach(fn => fn());
     if (!panel && group.size === 1) startListeners.forEach(fn => fn());
     return;
   }
@@ -61,5 +65,6 @@ export function __resetScrollActivityForTests(): void {
   listeners.clear();
   startListeners.clear();
   idleListeners.clear();
+  motionListeners.clear();
   interruptions.clear();
 }

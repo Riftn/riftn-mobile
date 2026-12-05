@@ -573,7 +573,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       onMomentumScrollBegin={scrollLifecycle.momentumBegin}
       onMomentumScrollEnd={scrollLifecycle.momentumEnd}
       // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
-      scrollEventThrottle={24}
+      scrollEventThrottle={scrollHandler ? 16 : 24}
       refreshControl={
         <DeHubRefreshControl
           refreshing={refreshing}

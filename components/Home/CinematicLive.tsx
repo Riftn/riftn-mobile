@@ -500,7 +500,7 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
         onScrollEndDrag={scrollLifecycle.endDrag}
         onMomentumScrollBegin={scrollLifecycle.momentumBegin}
         onMomentumScrollEnd={scrollLifecycle.momentumEnd}
-        scrollEventThrottle={24}
+        scrollEventThrottle={scrollHandler ? 16 : 24}
         refreshControl={
           <DeHubRefreshControl
             refreshing={refreshing}

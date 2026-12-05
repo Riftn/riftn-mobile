@@ -1,3 +1,4 @@
+import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { ScrollView, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -40,6 +41,8 @@ export default function LookCarousel({
   const [range, setRange] = useState<[number, number]>([0, -1]);
   const [seen, setSeen] = useState<Set<number>>(() => new Set());
   const opened = useRef(false);
+  const events = usePanelScrollEvents();
+  const visible = useRef<[number, number]>([0, -1]);
 
   const update = useCallback(
     (x: number, w: number) => {
@@ -47,7 +50,9 @@ export default function LookCarousel({
       // A card counts as in view once a quarter of it shows.
       const first = Math.max(0, Math.ceil((x - BENTO_PAD - cardW * 0.75) / step));
       const last = Math.min(count - 1, Math.floor((x - BENTO_PAD + w - cardW * 0.25) / step));
-      setRange((prev) => (prev[0] === first && prev[1] === last ? prev : [first, last]));
+      if (visible.current[0] === first && visible.current[1] === last) return;
+      visible.current = [first, last];
+      setRange(visible.current);
       setSeen((prev) => {
         let next: Set<number> | null = null;
         for (let i = first; i <= last; i++) {
@@ -83,6 +88,7 @@ export default function LookCarousel({
   return (
     <ScrollView
       ref={scroller}
+      {...events}
       horizontal
       accessibilityRole="radiogroup"
       showsHorizontalScrollIndicator={false}

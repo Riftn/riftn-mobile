@@ -5,7 +5,7 @@ import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system/legacy";
 import { useAppTheme } from "../../context/ThemeContext";
 import { isBackdropOnScreen, isThemeBackdropVisible, subscribeThemeBackdrop } from "../../libs/themeBackdrop";
-import { isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../../libs/scrollActivity";
+import { isAnyListScrolling, subscribeListsMoving, subscribeListsIdle, isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../../libs/scrollActivity";
 import { createLogger } from "../../libs/logger";
 import { visualActivity } from "../../libs/visualActivity";
 import { deviceTier } from "../../libs/deviceTier";
@@ -133,7 +133,7 @@ const ThemeBackdrop: React.FC = () => {
   // scene holds its last frame through the fling and resumes on settle.
   const stillRef = useRef(false);
   const sync = useCallback(() => {
-    const running = !stillRef.current && visualActivity.isVisualActive() && isThemeBackdropVisible() && !isFeedScrolling();
+    const running = !stillRef.current && visualActivity.isVisualActive() && isThemeBackdropVisible() && !isAnyListScrolling();
     webRef.current?.injectJavaScript(
       `window.dehubBackdrop&&window.dehubBackdrop.pause(${running ? "false" : "true"});true;`,
     );
@@ -156,8 +156,8 @@ const ThemeBackdrop: React.FC = () => {
   useEffect(() => {
     const unsubscribeActivity = visualActivity.subscribe(sync);
     const unsubscribe = subscribeThemeBackdrop(sync);
-    const unsubscribeStart = subscribeFeedScrollStart(sync);
-    const unsubscribeSettle = subscribeFeedSettled(sync);
+    const unsubscribeStart = subscribeListsMoving(sync);
+    const unsubscribeSettle = subscribeListsIdle(sync);
     return () => {
       unsubscribeActivity();
       unsubscribe();
@@ -199,7 +199,9 @@ const ThemeBackdrop: React.FC = () => {
       } else if (isFeedScrolling()) {
         ticker.setActive(true);
       } else {
-        stop = setTimeout(() => ticker.setActive(false), 450);
+        // Finish the last layout pass without measuring every card for
+        // another half-second after the native list has already stopped.
+        stop = setTimeout(() => ticker.setActive(false), 48);
       }
     };
     const unsubscribes = [

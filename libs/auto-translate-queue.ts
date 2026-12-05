@@ -20,7 +20,7 @@
  */
 
 import { InteractionManager } from 'react-native';
-import { isFeedScrolling, subscribeFeedSettled } from './scrollActivity';
+import { isAnyListScrolling, subscribeListsIdle } from './scrollActivity';
 
 /** Matches web's AUTO_TRANSLATE_CONCURRENCY. */
 const AUTO_TRANSLATE_CONCURRENCY = 3;
@@ -62,8 +62,8 @@ function drain(): void {
   whenIdle(() => {
     // Native momentum can outlast the touch and the idle fallback timer.
     // Recheck after scheduling so a swipe begun during the wait also wins.
-    if (isFeedScrolling()) {
-      stopWaiting = subscribeFeedSettled(() => {
+    if (isAnyListScrolling()) {
+      stopWaiting = subscribeListsIdle(() => {
         stopWaiting?.();
         stopWaiting = undefined;
         drainScheduled = false;

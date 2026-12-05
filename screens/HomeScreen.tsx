@@ -27,6 +27,7 @@ import { Gesture, GestureDetector, type GestureType } from "react-native-gesture
 import { PagerGestureProvider } from "../context/PagerGestureContext";
 import InfiniteVideoFeed, { type InfiniteVideoFeedHandle } from "../components/Home/InfiniteVideoFeed";
 import { HomeShortcuts } from "../components/Home/AppDrawer";
+import { FrostPage } from "../components/theme/CardFrost";
 import { TodayBarScroll } from "../components/Stories/TodayBar";
 import StoryShelf, { StoryShelfWarm } from "../components/Stories/StoryShelf";
 import HomeImageGrid, { type HomeImageGridHandle } from "../components/Home/HomeImageGrid";
@@ -175,7 +176,12 @@ function HidingPagerPage({ index, progress, children }: PagerPageProps) {
   const style = useAnimatedStyle(() => ({
     display: pagerPageIntersectsViewport(index, progress.value) ? 'flex' : 'none',
   }));
-  return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
+  const page = useMemo(() => ({ index, progress }), [index, progress]);
+  return (
+    <Animated.View style={[{ flex: 1 }, style]}>
+      <FrostPage.Provider value={page}>{children}</FrostPage.Provider>
+    </Animated.View>
+  );
 }
 
 function KeptPagerPage({ children }: PagerPageProps) {

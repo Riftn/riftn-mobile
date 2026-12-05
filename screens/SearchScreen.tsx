@@ -240,7 +240,6 @@ function LiveWhileFocused({ content, trending, hasSearched, inputFocused }: {
   inputFocused: boolean;
 }) {
   const focused = useIsFocusedLazy();
-  const panelEvents = usePanelScrollEvents({}, focused);
   useEffect(() => {
     content.setLive(focused && hasSearched);
     trending.setLive(focused && !hasSearched && !inputFocused);
@@ -250,6 +249,7 @@ function LiveWhileFocused({ content, trending, hasSearched, inputFocused }: {
 
 const SearchScreen: React.FC = () => {
   usePerfProbe("SearchScreen");
+  const panelEvents = usePanelScrollEvents();
   const { t } = useTranslation();
   const { isMinimal, isLight } = useAppTheme();
   const insets = useSafeAreaInsets();
