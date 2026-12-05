@@ -1,14 +1,15 @@
 import React, { memo, useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import { ScreenNames } from '../../navigation/ScreenNames';
 import { truncate } from '../../libs/strings.util';
 import { LIVEPEER_RTMP_SERVER } from '../../config/constants';
 import { encoderCredentials } from '../../libs/live-ingest';
 import { Copy } from "../ui/cut-icons";
 import Wifi from 'lucide-react-native/dist/esm/icons/wifi';
-import { copyToClipboard } from '../../libs/clipboard.utils';
+import { useUser } from '../../context/AuthContext';
+import { copyToClipboard, copySecretToClipboard } from '../../libs/clipboard.utils';
 import { encoderKeyService, type EncoderCredentials } from '../../services/encoder-key.service';
 
 interface ExternalStreamingOverlayProps {
@@ -56,21 +57,21 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
    * Only on the self-hosted ingest. A Livepeer stream mints its own key and
    * has no permanent path, so it keeps the per-stream pair.
    */
-  const [permanent, setPermanent] = useState<EncoderCredentials | null>(null);
+  const user = useUser();
+  const wallet = user?.walletAddress || user?.address;
+  const focused = useIsFocused();
+  const [pair, setPair] = useState<{ owner: string; credentials: EncoderCredentials } | null>(null);
+  const permanent = focused && provider === 'mediamtx' && pair && pair.owner === wallet ? pair.credentials : null;
 
   useEffect(() => {
-    if (provider !== 'mediamtx') return;
+    setPair(null);
+    if (!focused || !wallet || provider !== 'mediamtx') return;
     let alive = true;
-    encoderKeyService
-      .get()
-      .then(next => {
-        if (alive && next.server && next.streamKey) setPermanent(next);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [provider]);
+    void encoderKeyService.get().then(credentials => {
+      if (alive && credentials.server && credentials.streamKey) setPair({ owner: wallet, credentials });
+    }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [provider, wallet, focused]);
 
   const onCopy = (value: string) => () => copyToClipboard(value);
   // OBS joins Server and Stream Key with a slash, so the credentials in a
@@ -120,14 +121,14 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
             {t('goLive.streamKey', 'Stream Key')}
           </Text>
           <TouchableOpacity
-            onPress={encoderKey ? onCopy(encoderKey) : undefined}
+            onPress={encoderKey && serverUrl ? () => { void copySecretToClipboard(encoderKey).catch(() => {}); } : undefined}
             className="flex-1 flex-row items-center"
             // One line of 11pt text is a thin target; reach to the row's edges.
             hitSlop={COPY_HIT_SLOP}
-            disabled={!encoderKey}
+            disabled={!encoderKey || !serverUrl}
           >
             <Text className="text-white/80 text-[11px] flex-1" numberOfLines={1}>
-              {encoderKey ? truncate(encoderKey, 30) : placeholder}
+              {encoderKey ? '••••••••••••' : placeholder}
             </Text>
             {encoderKey && <Copy size={13} color="#A6A9AC" />}
           </TouchableOpacity>
@@ -140,7 +141,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
             onPress={serverUrl ? onCopy(serverUrl) : undefined}
             className="flex-1 flex-row items-center"
             hitSlop={COPY_HIT_SLOP}
-            disabled={!serverUrl}
+            disabled={!serverUrl || !encoderKey}
           >
             <Text className="text-white/80 text-[11px] flex-1" numberOfLines={1}>
               {serverUrl ? truncate(serverUrl, 30) : placeholder}
