@@ -244,9 +244,10 @@ export function useMentions(
 
       // A community or a page types its link; only people are tracked for
       // the whole-mention backspace.
-      const replacement = `${user.insertText ?? `@${user.username}`} `;
+      const after = cur.slice(start + 1 + q.length);
+      const replacement = (user.insertText ?? `@${user.username}`) + (/^[\s.,!?;:)\]}]/.test(after) ? '' : ' ');
       const result =
-        cur.slice(0, start) + replacement + cur.slice(start + 1 + q.length);
+        cur.slice(0, start) + replacement + after;
 
       if (!user.insertText) trackedRef.current.add(user.username);
       rememberMentionPick(user);
