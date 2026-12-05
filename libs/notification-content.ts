@@ -89,6 +89,15 @@ export function localizedNotificationContent(
   /** The app's language. The server's milestone sentence names the number but is English. */
   language = 'en',
 ): string | null {
+  if (item.type === 'system' && item.metadata?.kind === 'team_invite') {
+    // Older invitations only included the sender's handle in the English copy.
+    const sender = typeof item.metadata.ownerUsername === 'string'
+      ? item.metadata.ownerUsername : item.content?.match(/^@([^\s]+) invited you /)?.[1];
+    const title = t('teamAccess.title', { defaultValue: 'Team' });
+    const invites = t('teamAccess.invitesHeading', { defaultValue: 'Invites for you' });
+    return sender ? `${title} · ${invites} · @${sender}` : `${title} · ${invites}`;
+  }
+
   if (item.type === 'video_milestone') {
     return language.startsWith('en') && item.content ? null : t('notifications.postMilestone');
   }
