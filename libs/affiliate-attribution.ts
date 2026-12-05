@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
 import * as Linking from 'expo-linking';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { normalizeSubReferral, referralFromUrl, type ReferralTouch } from './affiliate-subref';
 import { supabase } from '../services/supabase';
 import { withWalletHeader } from './supabase-wallet-client';
@@ -77,12 +77,29 @@ export async function attributePendingReferral(wallet: string, accountCreatedAt?
 /** Capture while signed out; attribution waits until the account is ready. */
 export function watchAffiliateAttribution(wallet: string | null, accountCreatedAt?: string): () => void {
   let active = true;
-  const handle = async (url?: string | null) => {
-    if (url) await captureAffiliateUrl(url);
-    if (active && wallet) await attributePendingReferral(wallet, accountCreatedAt);
+  let retry: ReturnType<typeof setTimeout>;
+  const handle = async (url?: string | null, attempt = 0) => {
+    try {
+      if (!active) return;
+      if (url) await captureAffiliateUrl(url);
+      if (active && wallet) await attributePendingReferral(wallet, accountCreatedAt);
+    } catch {
+      if (active && attempt < 3) {
+        clearTimeout(retry);
+        retry = setTimeout(() => { void handle(url, attempt + 1); }, 2000 * 2 ** attempt);
+      }
+    }
   };
-  const subscription = Linking.addEventListener('url', ({ url }) => { void handle(url).catch(() => undefined); });
+  const links = Linking.addEventListener('url', ({ url }) => { void handle(url); });
+  const appState = AppState.addEventListener('change', state => {
+    if (state === 'active') void handle();
+  });
   void captureInstallReferrer().catch(() => undefined)
-    .then(() => Linking.getInitialURL()).then(handle).catch(() => undefined);
-  return () => { active = false; subscription.remove(); };
+    .then(() => Linking.getInitialURL()).catch(() => null).then(url => handle(url));
+  return () => {
+    active = false;
+    clearTimeout(retry);
+    links.remove();
+    appState.remove();
+  };
 }
