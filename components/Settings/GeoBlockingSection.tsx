@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import GlassModal from '../ui/GlassModal';
 import { SheetScrollView } from '../ui/DraggableSheet';
+import { useAppTheme } from '../../context/ThemeContext';
 import { SectionLabel } from './SettingsPrimitives';
 import { useAppPrefs, setAppPref } from '../../hooks/useAppPrefs';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -75,14 +76,15 @@ export const COUNTRIES: { code: string; name: string }[] = [
 ];
 
 const GeoBlockingSection: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { colors } = useAppTheme();
   const { geoBlockedCountries } = useAppPrefs();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useSurfaceDraft("components/Settings/GeoBlockingSection.tsx:search", '');
 
   const filtered = useMemo(
     () => COUNTRIES.filter((c) => c.name.toLowerCase().includes(search.toLowerCase())),
-    [search]
+    [search, i18n.language]
   );
 
   const toggleCountry = (code: string) => {
@@ -95,7 +97,7 @@ const GeoBlockingSection: React.FC = () => {
   return (
     <View className="mt-6">
       <SectionLabel label={t('settings.geoBlocking')} icon="MapPin" />
-      <Text className="text-theme-neutrals-500 text-xs mb-3 ml-1">
+      <Text className="text-theme-neutrals-300 text-xs mb-3 ml-1">
         {t('settings.geoBlockingDesc')}
       </Text>
 
@@ -109,11 +111,11 @@ const GeoBlockingSection: React.FC = () => {
               className="flex-row items-center bg-white/15 px-3 py-1.5 rounded-lg"
               style={{ gap: 6 }}
             >
-              <Icon name="MapPin" size={12} color="#F4F4F5" />
-              <Text className="text-white/80 text-xs">
+              <Icon name="MapPin" size={12} color={colors.foreground} />
+              <Text className="text-theme-neutrals-100 text-xs">
                 {COUNTRIES.find((c) => c.code === code)?.name ?? code}
               </Text>
-              <Icon name="X" size={12} color="#F4F4F5" />
+              <Icon name="X" size={12} color={colors.foreground} />
             </TouchableOpacity>
           ))}
         </View>
@@ -125,8 +127,8 @@ const GeoBlockingSection: React.FC = () => {
         className="flex-row items-center justify-between px-4 py-2 bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl"
       >
         <View className="flex-row items-center" style={{ gap: 8 }}>
-          <Icon name="MapPin" size={16} color="#6b7280" />
-          <Text className="text-theme-neutrals-400 text-sm">
+          <Icon name="MapPin" size={16} color={colors.neutrals[300]} />
+          <Text className="text-theme-neutrals-200 text-sm">
             {geoBlockedCountries.length === 0
               ? t('settings.selectCountries')
               : `${geoBlockedCountries.length} ${
@@ -136,7 +138,7 @@ const GeoBlockingSection: React.FC = () => {
                 }`}
           </Text>
         </View>
-        <Icon name="ChevronDown" size={16} color="#6b7280" />
+        <Icon name="ChevronDown" size={16} color={colors.neutrals[300]} />
       </TouchableOpacity>
 
       <GlassModal
@@ -153,12 +155,12 @@ const GeoBlockingSection: React.FC = () => {
               {t('settings.blockCountries')}
             </Text>
             <View className="flex-row items-center bg-theme-neutrals-800 border border-theme-neutrals-700 rounded-xl px-3">
-              <Icon name="Search" size={16} color="#6b7280" />
+              <Icon name="Search" size={16} color={colors.neutrals[300]} />
               <TextInput
                 value={search}
                 onChangeText={setSearch}
                 placeholder={t('settings.searchCountries')}
-                placeholderTextColor="#6b7280"
+                placeholderTextColor={colors.neutrals[300]}
                 className="flex-1 text-white text-sm px-2 h-11"
               />
               {search ? (
@@ -170,7 +172,7 @@ const GeoBlockingSection: React.FC = () => {
                   accessibilityLabel={t("sidebar.clearSearch")}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Icon name="X" size={16} color="#6b7280" />
+                  <Icon name="X" size={16} color={colors.neutrals[300]} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -181,7 +183,7 @@ const GeoBlockingSection: React.FC = () => {
             keyExtractor={(item) => item.code}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
-              <Text className="text-theme-neutrals-500 text-sm text-center py-8">
+              <Text className="text-theme-neutrals-300 text-sm text-center py-8">
                 {t('settings.noCountriesFound')}
               </Text>
             }

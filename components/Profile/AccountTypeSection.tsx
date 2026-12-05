@@ -5,6 +5,7 @@ import Icon from "../ui/Icon";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
 import { getAccountProfile } from "../../services/user.service";
+import { useAppTheme } from "../../context/ThemeContext";
 import { toastError, toastSuccess } from "../../libs/toast";
 import {
   BUSINESS_CATEGORIES,
@@ -30,6 +31,7 @@ const TYPES: { id: AccountType; icon: string }[] = [
 export default function AccountTypeSection() {
   const { t } = useTranslation();
   const user = useUser();
+  const { colors } = useAppTheme();
   const { patchUser } = useAuthActions();
   const stored = (user?.customs ?? {}) as Record<string, unknown>;
   const [type, setType] = useState<AccountType>(readAccountType(stored));
@@ -98,7 +100,7 @@ export default function AccountTypeSection() {
                   minHeight: 64,
                   borderRadius: 12,
                   borderWidth: 1,
-                  borderColor: on ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.1)",
+                  borderColor: on ? colors.foreground : colors.border,
                   backgroundColor: on ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)",
                   alignItems: "center",
                   justifyContent: "center",
@@ -134,7 +136,7 @@ export default function AccountTypeSection() {
                       paddingHorizontal: 12,
                       borderRadius: 18,
                       borderWidth: 1,
-                      borderColor: on ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.1)",
+                      borderColor: on ? colors.foreground : colors.border,
                       backgroundColor: on ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)",
                       justifyContent: "center",
                     }}
