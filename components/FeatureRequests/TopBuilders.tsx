@@ -93,7 +93,7 @@ function useTopBuilderRows(since: number) {
       // Older database deployments still serve the board during rollout.
       let legacy = false;
       const [requests, commentRows]: [BuilderRequestRow[], BuilderCommentRow[]] = await Promise.all([
-        fetchBuilderRows(async (limit, afterId) => {
+        fetchBuilderRows<BuilderRequestRow>(async (limit, afterId) => {
           if (!legacy) {
             const activity = supabase.rpc('builder_request_activity', {
               p_since: since ? new Date(since).toISOString() : null,
