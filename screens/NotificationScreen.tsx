@@ -490,7 +490,9 @@ const isNotificationClickable = (notification: NotificationItem): boolean => {
     return !!notification.tokenId;
   }
   
-  // System notifications - not clickable unless they have external link
+  if (type === NotificationType.SYSTEM && notification.metadata?.kind === 'team_invite') return true;
+
+  // Other system notices need a destination.
   if (type === NotificationType.SYSTEM || 
       type === NotificationType.VIDEO_REMOVAL || 
       type === NotificationType.ACCOUNT_WARNING) {
@@ -1846,7 +1848,9 @@ const NotificationScreen = () => {
       case 'video_removal':
       case 'account_warning':
       case 'system':
-        if (type === NotificationType.SYSTEM && metadata?.articleUrl === 'https://riftn.com/app/wallet') {
+        if (type === NotificationType.SYSTEM && metadata?.kind === 'team_invite') {
+          leaveTo(ScreenNames.AccountSettings, { initialTab: 'team' });
+        } else if (type === NotificationType.SYSTEM && metadata?.articleUrl === 'https://riftn.com/app/wallet') {
           void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
           leaveTo(ScreenNames.Dpay, { initialTab: 'wallet' });
         } else if (metadata?.articleUrl) {

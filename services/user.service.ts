@@ -180,6 +180,8 @@ export interface NotificationItem {
   bountyType?: 'viewer' | 'commentor';
   // Metadata with deep link and external URLs
   metadata?: {
+    kind?: string;
+    ownerUsername?: string;
     game?: string;
     conversationId?: string;
     deepLink?: string;
