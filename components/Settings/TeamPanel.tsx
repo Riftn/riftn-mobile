@@ -8,6 +8,8 @@
  *
  * The server enforces every switch; this screen only edits and explains them.
  */
+import { searchAccounts } from '../../services/search.service';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
@@ -340,6 +342,34 @@ function InviteForm({ overview, onSaved }: { overview: TeamOverview; onSaved: (n
   const [saving, setSaving] = useState(false);
   const full = overview.members.length >= overview.maxMembers;
 
+  const owner = useUser();
+  const ownerAddress = (owner?.address || owner?.walletAddress)?.toLowerCase();
+  const [picked, setPicked] = useState(false);
+  const term = username.trim().replace(/^@/, '');
+  const debounced = useDebouncedValue(term, 250);
+  const searching = !picked && !saving && !full && term.length >= 2 && term === debounced;
+  const matches = useQuery({
+    queryKey: ['team-invite-people', debounced],
+    enabled: searching,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const users = (await searchAccounts(debounced, { limit: 6 })).items;
+      return users.flatMap(user => {
+        const address = user.address;
+        if (!user.username || !address) return [];
+        return [{ address, username: user.username, displayName: user.displayName ?? null, avatarImageUrl: user.avatarImageUrl ?? null }];
+      });
+    },
+  });
+  const suggestions = searching ? (matches.data ?? []).filter(person =>
+    person.address.toLowerCase() !== ownerAddress &&
+    !overview.members.some(member => member.address.toLowerCase() === person.address.toLowerCase())
+  ) : [];
+  const editUsername = (value: string) => {
+    setPicked(false);
+    setUsername(value);
+  };
+
   const pickRole = (next: TeamRole) => {
     setRole(next);
     if (next !== 'custom') setPerms({ ...overview.presets[next], money: perms.money });
@@ -347,7 +377,7 @@ function InviteForm({ overview, onSaved }: { overview: TeamOverview; onSaved: (n
 
   const send = async () => {
     const name = username.trim().replace(/^@/, '');
-    if (!name || saving) return;
+    if (!name || saving || full) return;
     setSaving(true);
     try {
       onSaved(await inviteTeamMember({ username: name, role, perms }));
@@ -365,7 +395,7 @@ function InviteForm({ overview, onSaved }: { overview: TeamOverview; onSaved: (n
       <View className="flex-row items-center mb-3">
         <TextInput
           value={username}
-          onChangeText={setUsername}
+          onChangeText={editUsername}
           placeholder={t('teamAccess.invitePlaceholder', 'Their username')}
           placeholderTextColor="#71717a"
           autoCapitalize="none"
@@ -378,6 +408,13 @@ function InviteForm({ overview, onSaved }: { overview: TeamOverview; onSaved: (n
         />
         <Pill label={t('teamAccess.invite', 'Invite')} onPress={() => void send()} primary loading={saving} disabled={!username.trim() || full} />
       </View>
+      {suggestions.map(person => (
+        <TouchableOpacity key={person.address} accessibilityRole="button"
+          className="flex-row items-center gap-2 py-1.5" onPress={() => { setUsername(person.username); setPicked(true); }}>
+          <Face person={person} size={32} />
+          <PersonLine person={person} />
+        </TouchableOpacity>
+      ))}
       <RolePicker value={role} onChange={pickRole} disabled={saving} />
       <View className="mt-2">
         <PermSwitches
