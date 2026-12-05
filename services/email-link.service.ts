@@ -39,6 +39,17 @@ export async function getEmailLinkStatus(): Promise<EmailLinkStatus | null> {
   }
 }
 
+async function emailSessionToken(): Promise<string | null> {
+  let supabaseAccessToken: string | null = null;
+  try {
+    const { getSupabaseAccessToken } = await import('./auth/supabaseAuth.service');
+    supabaseAccessToken = await getSupabaseAccessToken();
+  } catch {
+    // No session to offer; the status read below still answers.
+  }
+  return supabaseAccessToken;
+}
+
 /**
  * The same question, asked in a way that also repairs the answer.
  *
@@ -58,13 +69,7 @@ export async function getEmailLinkStatus(): Promise<EmailLinkStatus | null> {
  * a settings row must not go blank over it.
  */
 export async function syncEmailLinkStatus(): Promise<EmailLinkStatus | null> {
-  let supabaseAccessToken: string | null = null;
-  try {
-    const { getSupabaseAccessToken } = await import('./auth/supabaseAuth.service');
-    supabaseAccessToken = await getSupabaseAccessToken();
-  } catch {
-    // No session to offer; the status read below still answers.
-  }
+  const supabaseAccessToken = await emailSessionToken();
 
   try {
     return await apiClient.post<EmailLinkStatus>(
@@ -102,10 +107,12 @@ export async function requestEmailLinkCode(email: string): Promise<{ status: boo
 export async function confirmEmailLink(
   email: string,
   code: string,
+  phoneAccount = false,
 ): Promise<{ status: boolean; linked: boolean; email: string | null }> {
+  const proof = phoneAccount ? { supabaseAccessToken: await emailSessionToken() } : {};
   return apiClient.post<{ status: boolean; linked: boolean; email: string | null }>(
     '/account/email-link/confirm',
-    { email, code },
+    { email, code, ...proof },
     { isAuthRequired: true },
   );
 }
