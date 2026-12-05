@@ -1,3 +1,4 @@
+import { StoreImport } from "./StoreImport";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
  * MyStoreTab
@@ -101,8 +102,9 @@ async function pickImage(): Promise<string | null> {
 const StoreForm: React.FC<{
   visible: boolean;
   existing?: Store | null;
+  onCreated?: (id: string) => void;
   onClose: () => void;
-}> = ({ visible, existing, onClose }) => {
+}> = ({ visible, existing, onCreated, onClose }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const glassPanel = useDrawerGlass();
@@ -162,10 +164,10 @@ const StoreForm: React.FC<{
           avatar_url: avatarUrl || undefined,
           banner_url: bannerUrl || undefined,
         },
-        { onSuccess: () => { setName.complete(name, name); setDescription.complete(description, description); onClose(); } },
+        { onSuccess: store => { onCreated?.(store.id); setName.complete(name, name); setDescription.complete(description, description); onClose(); } },
       );
     }
-  }, [name, description, avatarUrl, bannerUrl, existing, createStore, updateStore, onClose, setDescription, setName]);
+  }, [name, description, avatarUrl, bannerUrl, existing, createStore, updateStore, onCreated, onClose, setDescription, setName]);
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -919,6 +921,9 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
 
       <PageSection flush>
 
+      {subTab === "listings" && activeStore && (
+        <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
+      )}
       {subTab === "listings" ? (
         storeListings.length === 0 ? (
           <Text style={[styles.dim, { textAlign: "center", paddingVertical: 30 }]}>
@@ -1000,6 +1005,7 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
           <StoreForm
             visible={storeFormOpen}
             existing={editingStore}
+            onCreated={id => { setSelectedStoreId(id); setSubTab("listings"); }}
             onClose={() => {
               setStoreFormOpen(false);
               setEditingStore(null);
