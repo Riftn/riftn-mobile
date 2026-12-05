@@ -18,7 +18,7 @@ export interface MenuGroupDef {
 }
 
 const BASE_MENU_GROUPS: readonly (MenuGroupDef & { id: HomeMenuGroupId })[] = [
-  { id: "main", labelKey: "nav.groups.main", fallback: "Main", keys: ["nav.profile", "nav.explore", "nav.notifications", "nav.messages", "nav.communities", "nav.bookmarks", "nav.assistant", "nav.wallet", "nav.settings"] },
+  { id: "main", labelKey: "nav.groups.main", fallback: "Main", keys: ["nav.profile", "nav.explore", "nav.notifications", "nav.messages", "calls.groupVideoCall", "nav.communities", "nav.bookmarks", "nav.assistant", "nav.wallet", "nav.settings"] },
   { id: "create", labelKey: "nav.groups.create", fallback: "Create", keys: ["commandCentre.creator", "creator.editor", "nav.stages", "nav.tv", "nav.prompt", "nav.command", "nav.converter", "nav.migrate", "creatorPacks.title"] },
   { id: "discover", labelKey: "nav.groups.discover", fallback: "Discover", keys: ["nav.events", "nav.arcade", "nav.playcoins", "miniApps.store.title", "nav.leaderboard", "nav.stats", "nav.agents", "nav.creators"] },
   { id: "money", labelKey: "nav.groups.money", fallback: "Money", keys: ["nav.earnings", "nav.activity", "nav.staking", "nav.superpowers", "nav.fractions", "nav.nfts", "screens.usernames", "screens.accounts", "screens.work", "nav.affiliate", "nav.ads", "screens.stores"] },

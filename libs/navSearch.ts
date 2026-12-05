@@ -214,6 +214,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   "nav.prompt": ['ai', 'generate', 'make', 'ai image', 'ai video', 'image generator', 'picture', 'text to image', 'art', 'ai art', 'imagine', 'create with ai', 'credits'],
   "nav.notifications": ['alerts', 'activity', 'mentions', 'replies', 'likes', 'bell', 'notifs', 'pings', 'updates', 'new followers', 'tips'],
   "nav.messages": ['dm', 'dms', 'direct messages', 'message', 'chat', 'chats', 'inbox', 'conversations', 'pm', 'private message', 'text', 'group chat', 'talk', 'contact'],
+  "calls.groupVideoCall": ["video rooms", "video room", "video chat", "public call"],
   "nav.communities": ['groups', 'group', 'community', 'rooms', 'servers', 'clubs', 'forums', 'tribes', 'members', 'channels', 'join a group'],
   "nav.assistant": ['ai', 'chatbot', 'bot', 'ask', 'help', 'copilot', 'agent', 'gpt', 'chatgpt', 'ai chat', 'questions', 'helper'],
   "nav.settings": ['preferences', 'account', 'privacy', 'security', 'password', 'language', 'theme', 'themes', 'appearance', 'dark mode', 'light mode', 'blocked', 'block', 'mute', 'two factor', '2fa', 'authenticator', 'notifications settings', 'email', 'phone', 'sessions', 'kids mode', 'font', 'data', 'delete account', 'deactivate', 'options', 'config', 'setup'],
