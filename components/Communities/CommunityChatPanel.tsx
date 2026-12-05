@@ -106,6 +106,7 @@ import { askAiAdmin, getCommunityMemberRow } from "../../services/communities.se
 import { MemberActionsSheet, canTargetMember } from "./manage/MemberActionsSheet";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { UnreadMarker, UnreadJumpButton } from "../DM/UnreadJump";
+import { sentBubbleColor } from "../DM/sentBubbleColor";
 import { useAppTheme } from "../../context/ThemeContext";
 import type { UnreadAnchor } from "../../libs/chatUnreadAnchor";
 import { anchorFromReadSpot, countFromLine, spotBefore } from "../../libs/chatReadPosition";
@@ -182,7 +183,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
   const { t } = useTranslation();
 
   const isMe = !!myAddress && message.wallet_address?.toLowerCase() === myAddress;
-  const { isLight } = useAppTheme();
+  const bubbleTheme = useAppTheme();
   const displayName =
     message.display_name ||
     message.username ||
@@ -241,17 +242,24 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
     <Pressable
       onLongPress={() => onLongPress(message)}
       delayLongPress={300}
-      className="flex-row px-3 py-1.5"
-      style={[isMe && (isLight ? styles.mineRowLight : styles.mineRow), flashing && styles.flash]}
+      className={`flex-row items-end gap-2 px-3 pt-0.5 pb-1.5 ${isMe ? "justify-end" : "justify-start"}`}
+      style={flashing ? styles.flash : undefined}
     >
-      <Pressable onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}>
-        <Avatar uri={avatarUrl} size={32} name={displayName} />
-      </Pressable>
+      {!isMe && (
+        <Pressable onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}>
+          <Avatar uri={avatarUrl} size={28} name={displayName} />
+        </Pressable>
+      )}
 
-      <View className="flex-1 ml-2.5">
+      <View
+        className={`max-w-[75%] rounded-[20px] px-3 py-2 ${isMe
+          ? "rounded-br-[4px] dark-surface"
+          : "rounded-bl-[4px] bg-white/[0.1]"}`}
+        style={isMe ? { backgroundColor: sentBubbleColor(bubbleTheme) } : undefined}
+      >
         <View className="flex-row items-baseline gap-1.5 mb-0.5 flex-wrap">
           <Text
-            className="font-bold text-white"
+            className="font-bold text-white shrink"
             style={{ fontSize: 13.5 * textScale }}
             numberOfLines={1}
             onPress={() => profileId && onOpenProfile(profileId, message.wallet_address)}
@@ -263,7 +271,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           )}
           <ChatPetBadge address={message.wallet_address} size={Math.round(15 * textScale)} />
           {!!message.pinned_at && <Icon name="Pin" size={10} color="#A1A1AA" />}
-          <Text className="text-zinc-400 text-xs ml-auto">
+          <Text className="text-white/70 text-xs ml-auto">
             {formatClock(new Date(message.created_at))}
           </Text>
         </View>
@@ -1855,21 +1863,6 @@ const styles = StyleSheet.create({
   listContent: { paddingVertical: 6 },
   dim: { color: "#A1A1AA", fontSize: 12, textAlign: "center" },
 
-  // Your own lines sit on a soft tint so they stand out in a busy group.
-  // Inset by 6 and padded by 6 so avatars stay in line with everyone else's.
-  // hsla() keeps System Light's colour pass off it.
-  mineRow: {
-    backgroundColor: "hsla(0,0%,100%,0.07)",
-    borderRadius: 14,
-    marginHorizontal: 6,
-    paddingHorizontal: 6,
-  },
-  mineRowLight: {
-    backgroundColor: "hsla(0,0%,0%,0.045)",
-    borderRadius: 14,
-    marginHorizontal: 6,
-    paddingHorizontal: 6,
-  },
   flash: {
     backgroundColor: "rgba(255,255,255,0.08)",
     borderRadius: 10,
@@ -1879,6 +1872,7 @@ const styles = StyleSheet.create({
 
   messageImage: {
     width: 180,
+    maxWidth: "100%",
     height: 180,
     borderRadius: 10,
     marginBottom: 4,
