@@ -21,7 +21,7 @@ import {
   getAvatarUrl,
   getCoverUrl,
   getBadgeName,
-  getBadgeHoverOpticalStyle as getBadgeOpticalStyle,
+  getProfileBadgeStyle,
   getBadgeUrl,
   getDefaultBanner,
   resolveBadgeBalance,
@@ -474,7 +474,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 <Pressable
                   ref={badgeSlotRef}
                   collapsable={false}
-                  style={{ alignSelf: "flex-end", height: 30, justifyContent: "center" }}
+                  style={{ height: 30, justifyContent: "center" }}
                   hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
                   onPress={() => openBadgeShowcase(badge, badgeSlotRef.current)}
                 >
@@ -482,11 +482,11 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                     source={badgeImage as any}
                     contentFit="contain"
                     cachePolicy="memory-disk"
-                    style={[getBadgeOpticalStyle(badgeImage as number, 19, 0, 30), { marginLeft: 0 }]}
+                    style={getProfileBadgeStyle(badgeImage as number)}
                   />
                 </Pressable>
               )}
-              <StreamerBadge address={address} canSelect fontSize={19} lineHeight={30} />
+              <StreamerBadge address={address} canSelect />
               {/* Beside the name's badge: one special badge for an early
                   supporter, then the creator/business category (it used to be
                   a grey line of text under the bio). Milestone medals stay in

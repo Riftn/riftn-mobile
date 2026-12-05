@@ -22,6 +22,7 @@ import { Animated, Easing, Pressable, Text, View } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import { PROFILE_BADGE_SIZE } from "../../libs/misc";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { useEarlyAccess, useEarlySupporter, useTopSupporters } from "../../hooks/useEarlyAccess";
 import GlassModal from "../ui/GlassModal";
@@ -83,7 +84,7 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
         accessibilityState={{ expanded: shown }}
         style={({ pressed }) => ({ height: 30, justifyContent: "center", opacity: pressed ? 0.85 : 1 })}
       >
-        <EarlySupporterBadgeArt size={18} />
+        <EarlySupporterBadgeArt size={PROFILE_BADGE_SIZE} />
       </Pressable>
       {shown ? (
         <Animated.View style={{ flexShrink: 1, opacity: fade, transform: [{ translateX: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
@@ -166,7 +167,7 @@ export const EarlySupporterBadgeArt: FC<{ size: number }> = ({ size }) => {
           <Circle cx={glow / 2} cy={glow / 2} r={glow / 2} fill="url(#esg)" />
         </Svg>
       </View>
-      <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Svg width={size} height={size} viewBox="0.6 0.6 22.8 22.8">
         <Defs>
           <LinearGradient id="esr" x1="0.1" y1="0.05" x2="0.9" y2="0.95">
             <Stop offset="0" stopColor="hsla(43, 96%, 56%, 1)" />

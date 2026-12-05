@@ -4,7 +4,7 @@ import {
   getImageUrl, getExtension, buildImageUrl, getImageUrlApi,
   getImageUrlApiSimple, getAudioUrl, getBadgeName, getBadgeUrl,
   resolveBadgeBalance, getDefaultBanner, resolveBadgeUsername, getBadgeUrlFor,
-  getBadgeOpticalStyle, BADGE_CAP_SCALE, badgeImageFor, getWalletAvatarUrl, storedAvatarSources,
+  getProfileBadgeStyle, getBadgeOpticalStyle, BADGE_CAP_SCALE, badgeImageFor, getWalletAvatarUrl, storedAvatarSources,
   getPlaybackUrl,
 } from '../../libs/misc';
 import { markHlsFailed } from '../../libs/hls-fallback';
@@ -487,6 +487,25 @@ describe('libs/misc', () => {
       expect(getBadgeUrlFor({ username: 'maldoteth', badgeBalance: 0 })).toBe(
         getBadgeUrl(50_000_000),
       );
+    });
+  });
+
+  describe('profile badge groups', () => {
+    it.each([
+      ['Crab', 21, 117],
+      ['King Cobra', 8, 124],
+      ['Killer Whale', 17, 121],
+      ['Megalodon', 19, 126],
+    ] as const)('centers the full %s artwork at both profile sizes', (tier, top, bottom) => {
+      const source = badgeImageFor(tier)!;
+      for (const [size, line] of [[18, 30], [13, 17]]) {
+        const style = getProfileBadgeStyle(source, size, line);
+        const canvas = style.height - 2 * style.padding;
+        const center = canvas * ((top + bottom) / 256 - 0.5) + style.transform[0].translateY;
+        expect(center).toBeCloseTo(0);
+        expect(canvas * (bottom - top) / 128).toBeCloseTo(size);
+        expect(style.height + style.marginTop + style.marginBottom).toBeLessThanOrEqual(line);
+      }
     });
   });
 

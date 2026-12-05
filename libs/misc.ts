@@ -711,6 +711,10 @@ const BADGE_ARTWORK_GUTTER = 1;
 /** Name badge artwork height as a multiple of the name's cap height. */
 export const BADGE_CAP_SCALE = 1.27;
 
+/** Visible sizes shared by the tier, streamer, supporter and category badges. */
+export const PROFILE_BADGE_SIZE = 18;
+export const PINNED_BADGE_SIZE = 13;
+
 /** Twitter-style size, spacing, and artwork-baseline alignment. */
 export function getBadgeOpticalStyle(
   source: number,
@@ -719,6 +723,7 @@ export function getBadgeOpticalStyle(
   textLineHeight = size * 1.4,
   artworkBounds?: { left: number; top: number; right: number; bottom: number },
   artworkSit?: number,
+  placement: "baseline" | "center" = "baseline",
 ) {
   const tier = badgeTierOf(source);
   const gold = source === RIFTN_GOLD_BADGE;
@@ -730,7 +735,8 @@ export function getBadgeOpticalStyle(
   // on 2026-11-04, +5% on 2026-11-05). The baseline maths below uses the same
   // bounds, so every tier lands its resting line on the name's baseline.
   const tierScale = badgeTierScale[gold ? 'Megalodon' : tier ?? ''] ?? 1;
-  const renderedSize = size * tierScale * 0.72 * BADGE_CAP_SCALE * 128 / (bounds.bottom - bounds.top);
+  const visibleHeight = placement === "center" ? size : size * tierScale * 0.72 * BADGE_CAP_SCALE;
+  const renderedSize = visibleHeight * 128 / (bounds.bottom - bounds.top);
   const outerSize = renderedSize + BADGE_ARTWORK_GUTTER * 2;
   // Web sits the visible check on the text baseline. Native centres the
   // font's ascent+descent block inside whatever line box the Text has, so the
@@ -744,13 +750,16 @@ export function getBadgeOpticalStyle(
     -outerSize / 2 +
     BADGE_ARTWORK_GUTTER +
     renderedSize * sit / 128;
-  const translateY = baselineBelowCentre - artworkBottomBelowCentre;
+  // In a row of badges, center the visible bounds, including any tips.
+  const translateY = placement === "baseline"
+    ? baselineBelowCentre - artworkBottomBelowCentre
+    : renderedSize * (128 - bounds.top - bounds.bottom) / 256;
   const verticalMargin = Math.min(0, (textLineHeight - outerSize) / 2);
   return {
     width: outerSize,
     height: outerSize,
     padding: BADGE_ARTWORK_GUTTER,
-    marginLeft: 3 - BADGE_ARTWORK_GUTTER - renderedSize * bounds.left / 128,
+    marginLeft: (placement === "center" ? 0 : 3) - BADGE_ARTWORK_GUTTER - renderedSize * bounds.left / 128,
     marginRight: -BADGE_ARTWORK_GUTTER - renderedSize * (128 - bounds.right) / 128,
     marginTop: verticalMargin,
     marginBottom: verticalMargin,
@@ -779,6 +788,13 @@ export function getInlineBadgeOpticalStyle(source: number, size: number, drawsPo
     alignSelf: undefined,
     transform: [{ translateY: style.height - style.padding - rendered * sit / 128 }],
   };
+}
+
+/** Profile rows supply their own gap and center every badge on the same line. */
+export function getProfileBadgeStyle(source: number, height = PROFILE_BADGE_SIZE, lineHeight = 30) {
+  const tier = badgeTierOf(source);
+  const art = tier === "Killer Whale" ? undefined : badgeHoverArt(tier);
+  return getBadgeOpticalStyle(source, height, 0, lineHeight, art?.posterBounds, art?.posterSit, "center");
 }
 
 export function getBadgeHoverOpticalStyle(

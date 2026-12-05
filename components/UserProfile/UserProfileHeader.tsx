@@ -14,7 +14,7 @@ import Avatar from "../common/Avatar";
 import ProfileImageMenu, { useProfileImageMenu } from "../Profile/ProfileImageMenu";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
 import Icon from "../ui/Icon";
-import { copyToClipboard, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs";
+import { copyToClipboard, getProfileBadgeStyle } from "../../libs";
 import { toastSuccess } from "../../libs/toast";
 import { ensProfileUrl } from "../../libs/ens-handle";
 import { useTranslation } from "../../hooks/useTranslation";
@@ -400,11 +400,11 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: 24, lineHeight: 30 }}>{displayName}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
               {badge && badgeImage && (
-                <Pressable ref={badgeRef} style={{ alignSelf: "flex-end", height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current)}>
-                  <BadgeArtwork source={badgeImage} style={[getBadgeOpticalStyle(badgeImage, 19, 0, 30), { marginLeft: 0 }]} contentFit="contain" />
+                <Pressable ref={badgeRef} style={{ height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current)}>
+                  <BadgeArtwork source={badgeImage} style={getProfileBadgeStyle(badgeImage)} contentFit="contain" />
                 </Pressable>
               )}
-              <StreamerBadge address={address} canSelect={isOwnProfile} fontSize={19} lineHeight={30} />
+              <StreamerBadge address={address} canSelect={isOwnProfile} />
               {/* Beside the name's badge: one special badge for an early
                   supporter, then the creator/business category (it used to be
                   a grey line of text under the bio). Milestone medals stay in
