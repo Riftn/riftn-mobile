@@ -1180,6 +1180,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   }, [player, stopPlayback, recovery, videoUrl, videoSession]);
 
   useSettledVideoSource(player, isPictureInPicturePlayer(player) ? videoUrl || null : playerSource, isActive, () => {
+    // Android's replaceAsync resolves when prepare() is queued, before
+    // playing becomes true. ExoPlayer keeps the active cell's play request
+    // through buffering. Repeating it here races the first native start.
+    if (Platform.OS === "android") return;
     if (recovery.wanted && !pausedByUserRef.current && itemNavigation.isFocused()) playIfActive();
   }, () => recovery.fail('source-rejected'), videoSession, true);
 
@@ -3650,8 +3654,8 @@ const ShortsViewerScreen = () => {
     setActiveIndex((i) => Math.min(i, next.length - 1));
   }, [blockedVersion, navigation]);
 
-  // The incoming clip stays silent through the drag and momentum. Committing
-  // the page transfers audio focus even if the preview never became ready.
+  // Android keeps the incoming frame paused. iOS can preview it silently.
+  // Only the committed page takes audio focus.
   const peekHandles = useRef(new Map<string, ShortPeek>()).current;
   const registerPeek = useCallback((key: string, handle: ShortPeek | null) => {
     if (handle) peekHandles.set(key, handle);
@@ -3706,7 +3710,7 @@ const ShortsViewerScreen = () => {
   useEffect(() => () => clearTimeout(settleCheckRef.current), []);
   useEffect(() => stopPeek, [stopPeek]);
 
-  const { begin: beginPaging, momentum: momentumPaging, endDrag: endPagingDrag, settle: settlePaging, settleNative, candidate: pagerCandidate, observe: observePaging, hasPaged } = useSettledPagerIndex(commitPage, containerHeight, items.length);
+  const { begin: beginPaging, momentum: momentumPaging, endDrag: endPagingDrag, settle: settlePaging, settleNative, candidate: pagerCandidate, observe: observePaging, hasPaged } = useSettledPagerIndex(commitPage, containerHeight, items.length, updatePeek);
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     if (viewableItems.length > 0 && viewableItems[0].index != null) {
       pagerCandidate(viewableItems[0].index);
@@ -3996,16 +4000,13 @@ const ShortsViewerScreen = () => {
           onMomentumScrollEnd={handleScrollEnd}
           onScrollBeginDrag={() => { cancelFooterReturn(); stopPeek(); pagerPhase.current = "drag"; beginPaging(); }}
           onMomentumScrollBegin={() => {
-            if (!hasPaged.current) return;
-            pagerPhase.current = "momentum";
-            momentumPaging();
+            if (momentumPaging()) pagerPhase.current = "momentum";
           }}
           onScrollEndDrag={(e) => endPagingDrag(e.nativeEvent.contentOffset.y)}
           onScroll={(e) => {
             const y = e.nativeEvent.contentOffset.y;
             pagerOffsetRef.current = y;
             observePaging(y);
-            updatePeek(y);
             if (!pagerTouchedRef.current) resnapPager();
           }}
           scrollEventThrottle={32}
