@@ -516,7 +516,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     <View style={styles.showcase}>
       <View style={styles.sectionRow}>
         <Text style={styles.sectionTitle}>{t("nftMarket.fromOpenSea", { defaultValue: "Top collections on OpenSea" })}</Text>
-        <Pressable accessibilityRole="button" onPress={() => setTab("rankings")}><Text style={styles.actName}>All collections</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setTab("rankings")}><Text style={styles.actName}>{t('market.discovery.allCollections', { defaultValue: 'All collections' })}</Text></Pressable>
       </View>
       {Array.from({ length: Math.ceil(osItems.length / 3) }, (_, r) => (
         <View key={r} style={[styles.gridRowTight, { flexDirection: "row" }]}>
@@ -538,7 +538,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           )}
         </View>
       ))}
-      {(openSea.data?.length ?? 0) > previewCount && <Pressable style={styles.signIn} accessibilityRole="button" onPress={() => setPreviewCount(n => n + 12)}><Text style={styles.signInText}>Load more</Text></Pressable>}
+      {(openSea.data?.length ?? 0) > previewCount && <Pressable style={styles.signIn} accessibilityRole="button" onPress={() => setPreviewCount(n => n + 12)}><Text style={styles.signInText}>{t('nftMarket.loadMore', { defaultValue: 'Load more' })}</Text></Pressable>}
     </View>
   ) : null;
 
