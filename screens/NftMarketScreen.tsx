@@ -27,6 +27,7 @@ import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import NftTile, { NftArt, formatPrice } from "../components/NftMarket/NftTile";
 import { useQueryClient } from "@tanstack/react-query";
 import { toastError, toastInfo, toastSuccess } from "../libs/toast";
+import { Discovery } from "../components/NftMarket/Discovery";
 import { BoardHeader, BoardRow } from "../components/NftMarket/MarketBoard";
 import { assetKey, orderByPrice, useMarketBook } from "../libs/market/useMarketBook";
 import { ethers } from "ethers";
@@ -43,7 +44,7 @@ import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../config/
 import { CHAIN_LABEL, MARKET_CHAINS, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings, listingPostTokenId, nftMarket, type MarketCollection, type OpenSeaListing, type MarketOrder, type ShowcaseNft, type NftTarget, type Signer } from "../services/nft-market.service";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 
-type Tab = "browse" | "create" | "mine" | "activity";
+type Tab = "rankings" | "browse" | "create" | "mine" | "activity";
 type ActivityKind = "all" | "sale" | "listing" | "offer";
 
 /** How long ago, short: 5m, 3h, 2d. */
@@ -62,6 +63,7 @@ type ChainFilter = "all" | (typeof MARKET_CHAINS)[number];
 const DEHUB_ALL = "dehub:all";
 
 const TABS: { key: Tab; icon: string; labelKey: string; fallback: string }[] = [
+  { key: "rankings", icon: "stats", labelKey: "market.rankings", fallback: "Rankings" },
   { key: "browse", icon: "search", labelKey: "nftMarket.tabBrowse", fallback: "Browse" },
   { key: "create", icon: "nfts", labelKey: "nftMarket.tabCreate", fallback: "Create" },
   { key: "mine", icon: "nfts", labelKey: "nftMarket.tabMine", fallback: "Yours" },
@@ -117,6 +119,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
 
   const [tab, setTab] = useState<Tab>(() => {
     const v = route.params?.view;
+    if (v === "rankings" || (!v && !initialOpen && !route.params?.contract && !route.params?.chain && !route.params?.make)) return "rankings";
     if (v === "sales" || v === "activity") return "activity";
     return v === "mine" || (v === "create" && DIGITAL_PURCHASES_ENABLED) ? v : "browse";
   });
@@ -506,12 +509,14 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       </View>
     ) : null;
 
-  const osItems = showExtras && !dehubOnly && !book.search.trim() && !coll && !cartMode ? (openSea.data ?? []).slice(0, 24) : [];
+  const [previewCount, setPreviewCount] = useState(24);
+  useEffect(() => { setPreviewCount(24); }, [chain]);
+  const osItems = showExtras && !dehubOnly && !book.search.trim() && !coll && !cartMode ? (openSea.data ?? []).slice(0, previewCount) : [];
   const openSeaFooter = osItems.length ? (
     <View style={styles.showcase}>
       <View style={styles.sectionRow}>
         <Text style={styles.sectionTitle}>{t("nftMarket.fromOpenSea", { defaultValue: "Top collections on OpenSea" })}</Text>
-        <Text style={styles.sectionHint}>{t("nftMarket.buyHere", { defaultValue: "Buy them here" })}</Text>
+        <Pressable accessibilityRole="button" onPress={() => setTab("rankings")}><Text style={styles.actName}>All collections</Text></Pressable>
       </View>
       {Array.from({ length: Math.ceil(osItems.length / 3) }, (_, r) => (
         <View key={r} style={[styles.gridRowTight, { flexDirection: "row" }]}>
@@ -533,6 +538,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
           )}
         </View>
       ))}
+      {(openSea.data?.length ?? 0) > previewCount && <Pressable style={styles.signIn} accessibilityRole="button" onPress={() => setPreviewCount(n => n + 12)}><Text style={styles.signInText}>Load more</Text></Pressable>}
     </View>
   ) : null;
 
@@ -733,6 +739,9 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       <View style={styles.body}>
         {tab === "create" && canTrade
           ? <CreateNftPanel onOpen={setOpen} onSignIn={signIn} start={makeStart} bottomInset={insets.bottom + 120} />
+          : tab === "rankings"
+            ? <Discovery viewer={me} focused={focused} canTrade={canTrade} bottom={insets.bottom + 96} onBuy={buyFromOpenSea}
+                onNative={r => setOpen({ chainId: r.chainId!, contract: r.contract!, tokenId: r.tokenId!, postTokenId: r.tokenId, image: r.image })} />
           : tab === "browse"
           ? orderGrid
           : tab === "activity"

@@ -225,6 +225,7 @@ async function asViewer() {
 }
 
 export const nftMarket = {
+  discover: async <T,>(params: Record<string, string>) => apiClient.fetch<T>("/market/discover", { ...(await asViewer()), params }),
   config: () => apiClient.fetch<MarketConfig>("/market/config", open),
   orders: async (params: Record<string, string | number | undefined>) =>
     apiClient.fetch<{ items: MarketOrder[]; hasMore: boolean }>("/market/orders", { ...(await asViewer()), params }),
@@ -464,6 +465,7 @@ export async function fillListings(s: Signer, orders: MarketOrder[], onConfirmed
 export async function buyOpenSea(s: Signer, l: OpenSeaListing): Promise<string> {
   assertChain(s, l.chainId);
   const tx = await nftMarket.openSeaFulfill({ chainId: l.chainId, orderHash: l.orderHash, protocolAddress: l.protocolAddress, fulfiller: s.account });
+  if (tx.chainId !== l.chainId || BigInt(tx.value) !== BigInt(l.price)) throw new Error('Listing changed. Refresh and review the price again.');
   if (tx.to.toLowerCase() !== l.protocolAddress.toLowerCase()) throw new Error("That listing cannot be bought here");
   const fragment = `function ${tx.function} payable`;
   const iface = new ethers.utils.Interface([fragment]);
