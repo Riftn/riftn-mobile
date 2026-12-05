@@ -26,7 +26,8 @@ import Avatar from '../components/common/Avatar';
 import { useUser, useAuthState, useAuthActions } from '../context/AuthContext';
 import { useGateToHome } from '../hooks/useGateToHome';
 import { useProfileViewWriter } from '../hooks/useSaveProfileView';
-import { toastSuccess, toastError } from '../libs';
+import { apiClient, toastSuccess, toastError } from '../libs';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createLogger } from '../libs/logger';
 import { openExternalLink } from '../libs/links.utils';
 import { TV_APP_URL } from '../libs/tvApp';
@@ -554,6 +555,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
                 <CustomSwitch value={hideBadgeAndBalance} onValueChange={handleTogglePrivateBalance} disabled={saving} />
               </View>
+              <ActivityPrivacyToggle address={userAddressKey} />
               {hideBadgeAndBalance && (
                 <View
                   accessibilityRole="alert"
@@ -1258,3 +1260,46 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
 };
 
 export default PrivacySettingsScreen;
+
+function ActivityPrivacyToggle({ address }: { address: string }) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const queryKey = ['activity-privacy', address.toLowerCase()];
+  const path = '/market/activity/privacy';
+  const preference = useQuery({
+    queryKey,
+    enabled: !!address,
+    queryFn: () => apiClient.get<{ hidden: boolean }>(path, { isAuthRequired: true, quiet: true }),
+  });
+  const save = useMutation({
+    mutationFn: (hidden: boolean) =>
+      apiClient.post<{ hidden: boolean }>(path, { hidden }, { isAuthRequired: true }),
+    onSuccess: async (updated) => {
+      await client.cancelQueries({ queryKey });
+      client.setQueryData(queryKey, updated);
+      void client.resetQueries({ queryKey: ['market-activity'] });
+    },
+    onError: (error) => toastError(error, t('settings.failedUpdateSetting')),
+  });
+  if (typeof preference.data?.hidden !== 'boolean') return null;
+  const title = t('settings.activityPrivacy', 'Hide transactions from Activity');
+  return (
+    <View className="px-4 py-2 flex-row items-center justify-between">
+      <View className="mr-3 w-5 h-5 items-center justify-center">
+        <Icon name="EyeOff" size={20} color="#8B8D90" />
+      </View>
+      <View className="flex-1 pr-3">
+        <Text className="text-white text-base leading-5 font-medium">{title}</Text>
+        <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
+          {t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')}
+        </Text>
+      </View>
+      <CustomSwitch
+        value={preference.data.hidden}
+        onValueChange={(hidden) => save.mutate(hidden)}
+        disabled={save.isPending || preference.isFetching}
+        accessibilityLabel={title}
+      />
+    </View>
+  );
+}
