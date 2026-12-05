@@ -159,7 +159,7 @@ const NAV_ITEMS: DrawerItem[] = [
   // (same screen, different tab) resets to Buy instead of keeping Stake.
   { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" }, requiresAuth: true, storefrontHidden: true },
   { icon: "CalendarDays", labelKey: "nav.events", screen: ScreenNames.Events },
-  { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages },
+  { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages, searchOnly: true },
   { icon: "Lightbulb", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
   { icon: "MessageSquare", labelKey: "stats.feedback.title", screen: ScreenNames.Feedback },
   // Staking lives as a tab inside the wallet (Dpay) screen rather than its own
@@ -186,10 +186,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Star", labelKey: "nav.creators", screen: ScreenNames.Creators },
   { icon: "Store", labelKey: "screens.stores", screen: ScreenNames.Stores, storefrontHidden: true },
   { icon: "ChartPie", labelKey: "nav.fractions", screen: ScreenNames.Fractions, storefrontHidden: true },
-  // The NFT market is the Fractions screen's NFTs tab. Android reaches it
-  // from the Fractions row (this one only shows for a menu search like
-  // "nft"). The iPhone app leaves NFTs out entirely (App Store 3.1.1).
-  { icon: "Gem", labelKey: "nav.nfts", screen: ScreenNames.Fractions, params: { tab: "nfts" }, searchOnly: true, storefrontHidden: true },
+  { icon: "Gem", labelKey: "nav.nfts", screen: ScreenNames.Fractions, params: { tab: "nfts" }, storefrontHidden: true },
   { icon: "AtSign", labelKey: "screens.usernames", screen: ScreenNames.Usernames, storefrontHidden: true },
   { icon: "IdCard", labelKey: "screens.accounts", screen: ScreenNames.Accounts, storefrontHidden: true },
   // Web sidebar: AI Agents sits just above Advertising.
@@ -205,9 +202,9 @@ const NAV_ITEMS: DrawerItem[] = [
   // The third-party mini app store has its own storefront review pending.
   { icon: "ArrowDownToLine", labelKey: "nav.converter", screen: ScreenNames.Converter, requiresAuth: true, storefrontHidden: true },
   { icon: "FolderInput", labelKey: "nav.migrate", screen: ScreenNames.Migrate, storefrontHidden: true },
-  { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary, searchOnly: true },
   { icon: "Scroll", labelKey: "comparison.title", screen: ScreenNames.Compare, storefrontHidden: true },
   { icon: "Map", labelKey: "nav.guide", screen: ScreenNames.Guide },
+  { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary },
   { icon: "Plug", labelKey: "nav.connectAi", screen: ScreenNames.Connect },
   { icon: "ArrowLeftRight", labelKey: "nav.bridge", screen: ScreenNames.Bridge, searchOnly: true, storefrontHidden: true },
   { icon: "BookOpen", labelKey: "nav.docs", url: `${WEBSITE_LINK}/docs`, storefrontHidden: true },
