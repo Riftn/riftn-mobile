@@ -53,6 +53,7 @@ export enum DMSocketEvent {
   // Typing indicators
   Typing = "typing",
   StopTyping = "stopTyping",
+  Screenshot = "dmScreenshot",
 
   // Test utilities
   Test = "testDM",

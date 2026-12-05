@@ -440,8 +440,10 @@ export class WebSocketClient {
       this.connect();
       throw new Error(_translateCopy("copy.d2de8a1bb283", { defaultValue: "Not connected to chat. Check your connection and try again." }));
     }
-    // Typing describes the current draft. Queuing it would replay stale activity.
-    if ((event === DMSocketEvent.Typing || event === DMSocketEvent.StopTyping) && !this.socket?.connected) return;
+    // Live activity must never replay when the transport reconnects.
+    if (!this.socket?.connected && (
+      event === DMSocketEvent.Typing || event === DMSocketEvent.StopTyping || event === DMSocketEvent.Screenshot
+    )) return;
     // Queue if not connected yet
     if (!this.socket || !this.socket.connected) {
       this.queuedEmits.push({ event, payload, ack });
