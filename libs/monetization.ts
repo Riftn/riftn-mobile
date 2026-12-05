@@ -45,11 +45,10 @@ export function validateMonetization(
     return _translateCopy("copy.92a99b217835", { defaultValue: "{{value1}} pay-per-view is only available on Base and BNB Chain.", value1: m.ppvData.tokenSymbol });
   }
   if (m.bountyEnabled) {
-    if (!parsePositiveNumber(m.bountyData.viewers)) {
-      return _translateCopy("copy.58529cbb11f9", { defaultValue: "Bounty: viewers to reward must be a valid positive number." });
-    }
-    if (!parsePositiveNumber(m.bountyData.commenters)) {
-      return _translateCopy("copy.9bcdd5f7c2a7", { defaultValue: "Bounty: commenters to reward must be a valid positive number." });
+    const { viewers, commenters } = m.bountyData;
+    const validCount = (value: string) => /^\d*$/.test(value.trim()) && Number(value) <= 0xffffffff;
+    if (!validCount(viewers) || !validCount(commenters) || Number(viewers) + Number(commenters) === 0) {
+      return _translateCopy("copy.038a8e5ff421", { defaultValue: "Invalid bounty terms. Funding cannot be skipped." });
     }
     if (!parsePositiveNumber(m.bountyData.rewardPerPerson)) {
       return _translateCopy("copy.5780d87b77f8", { defaultValue: "Bounty: reward per person must be a valid positive number." });
@@ -104,8 +103,8 @@ export function buildStreamInfo(
   if (m.bountyEnabled && !solana) {
     info[streamInfoKeys.isAddBounty] = true;
     info[streamInfoKeys.addBountyAmount] = parsePositiveNumber(m.bountyData.rewardPerPerson);
-    info[streamInfoKeys.addBountyFirstXViewers] = parsePositiveNumber(m.bountyData.viewers);
-    info[streamInfoKeys.addBountyFirstXComments] = parsePositiveNumber(m.bountyData.commenters);
+    info[streamInfoKeys.addBountyFirstXViewers] = Number(m.bountyData.viewers);
+    info[streamInfoKeys.addBountyFirstXComments] = Number(m.bountyData.commenters);
     info[streamInfoKeys.addBountyTokenSymbol] = "DHB";
     info[streamInfoKeys.addBountyChainId] = evmChainId;
   }

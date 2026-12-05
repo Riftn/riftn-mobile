@@ -1,3 +1,5 @@
+import { PaymentBalance } from '../common/PaymentBalance';
+import { validateMonetization } from '../../libs/monetization';
 import { ppvTokenLabel } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
@@ -116,7 +118,7 @@ const isValidEvmAddress = (addr: string): boolean => /^0x[0-9a-fA-F]{40}$/.test(
 
 
 const SECTION_HEIGHT_PPV = 160;
-const SECTION_HEIGHT_BOUNTY = 215;
+const SECTION_HEIGHT_BOUNTY = 340;
 const SECTION_HEIGHT_TOKEN = 160;
 
 type ExpandableSectionProps = {
@@ -259,6 +261,10 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
     [state, onChange, expandedSection, setBountyDraft],
   );
 
+  const bountyPool = (Number(bountyDraft.viewers) + Number(bountyDraft.commenters)) * Number(bountyDraft.rewardPerPerson);
+  const bountyValid = Number.isFinite(bountyPool) && bountyPool > 0 && !validateMonetization({
+    ...state, ppvEnabled: false, tokenGatedEnabled: false, bountyEnabled: true, bountyData: bountyDraft,
+  }, postChainId);
   const confirmBounty = useCallback(() => {
     onChange({ ...state, bountyEnabled: true, bountyData: bountyDraft });
     setExpandedSection(null);
@@ -564,11 +570,19 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
             style={FIELD_TEXT}
           />
+          {!isSolana && expandedSection === "bounty" && (
+            <PaymentBalance wallet={user?.walletAddress || user?.address || ""} chainId={evmGateChainId} network={evmChainLabel} />
+          )}
+          {bountyValid && (
+            <Text className="text-white text-xs">{t("drawers.totalBountyPool")} · {bountyPool.toLocaleString(undefined, { maximumSignificantDigits: 15 })} {ppvTokenLabel("DHB")}</Text>
+          )}
           <View className="flex-row justify-end mt-2 gap-3">
             <TouchableOpacity onPress={cancelBounty} className="px-4 py-2">
               <Text className="text-theme-neutrals-400 text-sm">{t("common.cancel")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
+              disabled={!bountyValid}
+              style={{ opacity: bountyValid ? 1 : 0.5 }}
               onPress={confirmBounty}
               className="flex-row items-center px-4 py-2 rounded-xl overflow-hidden"
             >
