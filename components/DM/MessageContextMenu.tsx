@@ -7,12 +7,11 @@ import {
   TouchableOpacity,
   Modal,
   Pressable,
-  Platform,
+  ScrollView,
   useWindowDimensions,
 } from "react-native";
 import SmartImage from "../common/SmartImage";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import Avatar from "../common/Avatar";
@@ -842,37 +841,16 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
 
   return (
     <Modal
-      transparent
+      presentationStyle="fullScreen"
+      transparent={false}
       animationType="none"
       statusBarTranslucent
       onRequestClose={onClose}
       navigationBarTranslucent
     >
-      {/* Blurred backdrop */}
+      {/* Keep the thread covered from the first frame, including during menu animations. */}
       <Pressable style={{ flex: 1 }} onPress={onClose}>
-        <Animated.View
-          entering={FadeIn.duration(200)}
-          exiting={FadeOut.duration(150)}
-          style={{ flex: 1 }}
-        >
-          {Platform.OS !== "android" && (
-            <BlurView
-            intensity={Platform.OS === "ios" ? 40 : 30}
-            tint="dark"
-            style={{ flex: 1 }}
-            />
-          )}
-          <View
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: Platform.OS === "android" ? "transparent" : "rgba(0,0,0,0.45)",
-            }}
-          />
-        </Animated.View>
+        <MessageSurface material={false} />
       </Pressable>
 
       {/* Floating message — aligned to original position */}
@@ -915,9 +893,11 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
           maxWidth: 280,
         }}
       >
-        <Pressable
-          onLayout={(e) => {
-            const h = Math.round(e.nativeEvent.layout.height);
+        <ScrollView
+          style={{ maxHeight: Math.max(1, SCREEN_HEIGHT - insets.top - insets.bottom - 32), borderRadius: 12 }}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={(_width, height) => {
+            const h = Math.ceil(height);
             if (h > 0 && h !== measuredActionsH) setMeasuredActionsH(h);
           }}
         >
@@ -955,7 +935,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
               <ActionRow key={action.label} {...action} />
             ))}
           </View>
-        </Pressable>
+        </ScrollView>
       </Animated.View>
     </Modal>
   );

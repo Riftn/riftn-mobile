@@ -6,10 +6,8 @@ import {
   TouchableOpacity,
   Modal,
   Pressable,
-  Platform,
 } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import { BlurView } from "expo-blur";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -165,28 +163,10 @@ const ConversationContextMenuComponent: React.FC<ConversationContextMenuProps> =
   if (!visible || !conversation) return null;
 
   return (
-    <Modal transparent animationType="none" statusBarTranslucent onRequestClose={onClose} navigationBarTranslucent>
-      {/* Blurred backdrop */}
+    <Modal transparent={false} presentationStyle="fullScreen" animationType="none" statusBarTranslucent onRequestClose={onClose} navigationBarTranslucent>
+      {/* Keep the thread covered from the first frame, including during menu animations. */}
       <Pressable style={{ flex: 1 }} onPress={onClose}>
-        <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)} style={{ flex: 1 }}>
-          {Platform.OS !== "android" && (
-            <BlurView
-            intensity={Platform.OS === "ios" ? 40 : 30}
-            tint="dark"
-            style={{ flex: 1 }}
-            />
-          )}
-          <View
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: Platform.OS === "android" ? "transparent" : "rgba(0,0,0,0.45)",
-            }}
-          />
-        </Animated.View>
+        <MessageSurface material={false} />
       </Pressable>
 
       {/* Center card */}

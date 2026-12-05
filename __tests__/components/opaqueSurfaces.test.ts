@@ -6,8 +6,6 @@ const SEARCH_DIRS = ["components", "screens", "navigation", "hooks", "libs", "co
 
 /** Scrims and navigation frost own blur; ordinary card surfaces remain opaque. */
 const ALLOWED = [
-  "components/DM/ConversationContextMenu.tsx",
-  "components/DM/MessageContextMenu.tsx",
   // The feed search lens blurs the feed behind it while it waits for words.
   "components/Home/FeedSearchLens.tsx",
   "components/ui/ChromeSurface.tsx",
@@ -40,6 +38,12 @@ describe("app surfaces stay opaque", () => {
 
   it("only lets the scrims and the nav chrome import expo-blur", () => {
     expect(importers).toEqual([...ALLOWED].sort());
+  });
+
+  it.each(["MessageContextMenu", "ConversationContextMenu"])("isolates %s from the chat behind it", (name) => {
+    const source = readFileSync(resolve(ROOT, `components/DM/${name}.tsx`), "utf8");
+    expect(source).toContain("transparent={false}");
+    expect(source).toContain("<MessageSurface material={false} />");
   });
 
   it("keeps the profile header's button base opaque", () => {
