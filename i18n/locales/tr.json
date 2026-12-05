@@ -4941,7 +4941,13 @@
     "likesEmptyOwn": "Beğendiğin gönderiler burada görünür. Ayarlar'da Beğenilerimi herkese göster'i açmadıkça yalnızca sen görürsün.",
     "likesEmptyOther": "Henüz hiçbir şey beğenilmedi.",
     "likesPrivateTitle": "Beğeniler gizli",
-    "likesPrivateDesc": "Bu hesap beğenilerini kendine saklıyor."
+    "likesPrivateDesc": "Bu hesap beğenilerini kendine saklıyor.",
+    "sortMostViewed": "En çok görüntülenen",
+    "sortMostLiked": "En çok beğenilen",
+    "sort": {
+      "newest": "En yeni",
+      "oldest": "En eski"
+    }
   },
   "tv": {
     "title": "TV",
@@ -11456,7 +11462,9 @@
       "resetNames": "İsimleri sıfırla",
       "search": "Katmanları arayın",
       "searchOverlap": "Kesişen katmanları arayın",
-      "startAt": "Başlangıç"
+      "startAt": "Başlangıç",
+      "previousLayer": "Önceki katman",
+      "nextLayer": "Sonraki katman"
     },
     "rail": {
       "elements": "Öğeler",
@@ -12121,7 +12129,9 @@
     "clipboard": {
       "cut": "Katmanları kes",
       "empty": "Bu sayfadaki açılmış ön plan katmanlarını seçin.",
-      "skipped": "{{count}} bu sayfaya sığmadı"
+      "skipped": "{{count}} bu sayfaya sığmadı",
+      "copy": "Katmanları kopyala",
+      "paste": "Katmanları yapıştır"
     },
     "colourPicker": {
       "accent": "Tuvalden vurgu seç",
@@ -12452,7 +12462,9 @@
       "snap": "Kılavuzlara tuttur",
       "thirds": "Üçte",
       "title": "Kılavuzlar ve kenar boşlukları",
-      "visible": "Rehberleri göster"
+      "visible": "Rehberleri göster",
+      "edit": "Kılavuzları düzenle",
+      "done": "Düzenlemeyi bitir"
     },
     "help": {
       "noResults": "Eşleşen yardım yok. Bir araç adı veya yapıştırma, kırpma veya grup gibi bir işlem deneyin.",
