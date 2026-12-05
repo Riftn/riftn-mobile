@@ -125,3 +125,69 @@ describe('shorts landing after interrupted momentum', () => {
     expect(jest.getTimerCount()).toBe(0);
   });
 });
+
+describe('Shorts playback during a swipe', () => {
+  const { Platform } = require('react-native');
+  const originalOS = Platform.OS;
+  beforeEach(() => { jest.useFakeTimers(); Platform.OS = 'android'; });
+  afterEach(() => { Platform.OS = originalOS; jest.useRealTimers(); });
+
+  it('starts each Android short once, with no silent playback before landing in either direction', () => {
+    const commit = jest.fn();
+    const preview = jest.fn();
+    const { result } = renderHook(() => useSettledPagerIndex(commit, 800, 10, preview));
+    let from = 0;
+    for (const index of [1, 2, 3, 2, 1]) {
+      const direction = Math.sign(index - from);
+      const target = index * 800;
+      act(() => {
+        result.current.begin();
+        result.current.observe(from * 800 + direction * 12);
+        result.current.observe(target - direction * 300);
+        result.current.endDrag(target - direction * 300);
+        result.current.momentum();
+        result.current.observe(target - direction * 30);
+        jest.advanceTimersByTime(32);
+        result.current.observe(target - direction * 4);
+      });
+      expect(commit).toHaveBeenLastCalledWith(index);
+      act(() => {
+        result.current.settleNative(target);
+        result.current.candidate(index);
+        jest.advanceTimersByTime(500);
+      });
+      from = index;
+    }
+    expect(preview).not.toHaveBeenCalled();
+    expect(commit.mock.calls).toEqual([[1], [2], [3], [2], [1]]);
+  });
+
+  it('ignores stale Android momentum under a new drag, even with a long hold and no final end event', () => {
+    const commit = jest.fn();
+    const preview = jest.fn();
+    const { result } = renderHook(() => useSettledPagerIndex(commit, 800, 10, preview));
+    act(() => {
+      result.current.begin();
+      result.current.endDrag(500);
+      result.current.momentum();
+      result.current.begin();
+      result.current.observe(1000);
+      result.current.momentum();
+      result.current.settleNative(800);
+      result.current.observe(1510);
+      jest.advanceTimersByTime(700);
+    });
+    expect(commit).not.toHaveBeenCalled();
+    expect(preview).not.toHaveBeenCalled();
+    act(() => { result.current.endDrag(1600); jest.advanceTimersByTime(160); });
+    expect(commit.mock.calls).toEqual([[2]]);
+  });
+
+  it('keeps the silent drag preview on iOS', () => {
+    Platform.OS = 'ios';
+    const preview = jest.fn();
+    const { result } = renderHook(() => useSettledPagerIndex(jest.fn(), 800, 10, preview));
+    act(() => { result.current.begin(); result.current.observe(300); });
+    expect(preview).toHaveBeenCalledWith(300);
+  });
+});
