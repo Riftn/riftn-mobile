@@ -1,3 +1,4 @@
+import { ensureWalletSession } from '../../libs/wallet-session';
 import { newStageChannelName } from '../../libs/stage-radio-show';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { stageRoomLabel, stageTopicLabel } from '../../i18n/stage-room-copy';
@@ -12,7 +13,7 @@ import { getAccountSummaries } from "../../services/user.service";
 
 import { STAGE_TOPICS, type StageTopic } from "../../libs/stage-topics";
 
-function StageEntryControls({ spaceId, wallet }: { spaceId: string; wallet: string }) {
+function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId: string; wallet: string; refreshSpaces: () => Promise<void> }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [title, setTitle] = useState<string | null>(null);
@@ -64,13 +65,18 @@ function StageEntryControls({ spaceId, wallet }: { spaceId: string; wallet: stri
   const toggle = useMutation({
     mutationFn: async (patch: { entry_locked?: boolean; title?: string; topic?: StageTopic | null }) => {
       if (patch.entry_locked === true && entryGate.data !== true) throw new Error('Stage entry gate is unavailable');
-      const { data, error } = await withWalletHeader(supabase.from("audio_spaces").update(patch)
+      if (!await ensureWalletSession(wallet)) throw new Error('Stage host session unavailable');
+      const { data, error } = await withWalletHeader(supabase.from('audio_spaces').update(patch)
         .eq("id", spaceId).eq("status", "live").select("entry_locked, title, topic").maybeSingle(), wallet);
       if (error || !data) throw error ?? new Error("Stage is no longer live");
       return data as { entry_locked: boolean; title: string; topic: string | null };
     },
-    onSuccess: (room, patch) => {
+    onSuccess: async (room, patch) => {
+      // A read started when the panel opened can finish after the update.
+      await queryClient.cancelQueries({ queryKey: lockKey, exact: true });
       queryClient.setQueryData(lockKey, room);
+      // Broadcast updates can be missed while the host reconnects.
+      void refreshSpaces().catch(() => undefined);
       if (patch.title !== undefined) setTitle(null);
     },
     onError: () => toastError(stageRoomLabel(t, 'entryUnavailable')),
