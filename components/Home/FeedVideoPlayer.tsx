@@ -1,3 +1,4 @@
+import { GateWatermarks } from './FeedGatePreview';
 import { PpvPreviewButton, PpvPreviewSheet } from "./PpvFreePreview";
 import { ppvTokenLabel } from '../../libs/token-label';
 import { usePerfProbe } from "../../libs/perfTrace";
@@ -1531,6 +1532,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
 
     return (
       <Pressable onPress={handleGatedOverlayPress} style={[styles.gatedOverlay, BARE_LAYER]}>
+        {(isPPVLocked || isHoldingsLocked || isSubLocked) && <GateWatermarks />}
         <MediaShade color={GATED_SHADE} />
         <View style={icons.length > 1 ? styles.gatedIconRow : undefined}>
           {icons.map((ic, i) => (
