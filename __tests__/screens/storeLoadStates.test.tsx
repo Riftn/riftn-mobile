@@ -69,7 +69,7 @@ jest.mock('../../theme/minimal', () => ({
   minimalTabActive: {},
   minimalTabStrip: {},
 }));
-jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system', isMinimal: false }) }));
+jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system', isMinimal: false, colors: { foreground: '#fff', border: '#777' } }) }));
 jest.mock('../../components/theme/CardFrost', () => ({ CardFrost: () => null, useCardFrost: () => false }));
 jest.mock('../../components/DeHubLoader', () => ({ DeHubLoader: 'DeHubLoader' }));
 jest.mock('../../components/Feed/DeHubRefreshControl', () => ({
@@ -102,6 +102,7 @@ jest.mock('../../hooks/useStores', () => ({
   useMyListings: () => ({ data: [] }),
   useMyOrders: () => ({ data: [] }),
   useCreateStore: mutation,
+  useStoreImport: mutation,
   useUpdateStore: mutation,
   useCreateListing: mutation,
   useUpdateListing: mutation,

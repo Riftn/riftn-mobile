@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { useState } from 'react';
@@ -9,6 +10,7 @@ export function StoreImport({ store, listings }: {
   listings: { title: string }[];
 }) {
   const { colors } = useAppTheme();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [csv, setCsv] = useState('');
   const [message, setMessage] = useState('');
@@ -51,7 +53,7 @@ export function StoreImport({ store, listings }: {
       </Pressable>
       {open && <>
         <Text style={{ color: colors.foreground }}>{help}</Text>
-        <TextInput accessibilityLabel="Paste product CSV" multiline value={csv} onChangeText={change}
+        <TextInput accessibilityLabel={`${t('common.paste')} CSV · ${store.name}`} multiline value={csv} onChangeText={change}
           autoCorrect={false} autoCapitalize="none" editable={!importer.isPending}
           placeholder={template} placeholderTextColor={colors.foreground} style={{ height: 110, color: colors.foreground, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 12 }} />
         {preview.map(row => <Text key={row.title} style={{ color: colors.foreground }}>{row.title} · ${row.price.toFixed(2)} · {row.stock_quantity ?? '∞'}</Text>)}
