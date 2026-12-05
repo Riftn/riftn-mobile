@@ -6,17 +6,15 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { useStreamerProgress } from "../../hooks/useStreamerProgress";
 import { openStreamerShowcase } from "../../libs/badgeShowcase";
 import { streamerBadgeBounds, streamerBadgeSvg } from "../../libs/streamer-badge-art";
-import { BADGE_CAP_SCALE } from "../../libs/misc";
+import { PROFILE_BADGE_SIZE } from "../../libs/misc";
 
 interface Props {
   address?: string | null;
   canSelect?: boolean;
   size?: number;
-  fontSize?: number;
-  lineHeight?: number;
 }
 
-const StreamerBadge: React.FC<Props> = ({ address, canSelect = false, size, fontSize = size ?? 20, lineHeight = fontSize * 1.4 }) => {
+const StreamerBadge: React.FC<Props> = ({ address, canSelect = false, size = PROFILE_BADGE_SIZE }) => {
   const { data } = useStreamerProgress(address);
   const { theme } = useAppTheme();
   const { t } = useTranslation();
@@ -26,8 +24,7 @@ const StreamerBadge: React.FC<Props> = ({ address, canSelect = false, size, font
 
   if (!address || !data || !(data.totalStreams > 0) || !equipped) return null;
   const bounds = streamerBadgeBounds(equipped.id, theme);
-  const capHeight = fontSize * 0.72 * BADGE_CAP_SCALE;
-  const scale = capHeight / (bounds.bottom - bounds.top);
+  const scale = size / (bounds.bottom - bounds.top);
 
   return (
     <Pressable
@@ -36,7 +33,7 @@ const StreamerBadge: React.FC<Props> = ({ address, canSelect = false, size, font
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={t(`live.progress.card.${equipped.id}.name`)}
-      style={{ width: (bounds.right - bounds.left) * scale, height: capHeight, flexShrink: 0, alignSelf: "flex-end", marginBottom: lineHeight / 2 - fontSize * 0.383 }}
+      style={{ width: (bounds.right - bounds.left) * scale, height: size, flexShrink: 0, alignSelf: "center" }}
       onPress={() => openStreamerShowcase(equipped.id, address, canSelect, badgeRef.current)}
     >
       <View style={{ position: "absolute", left: -bounds.left * scale, top: -bounds.top * scale }}>

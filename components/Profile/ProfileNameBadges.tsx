@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import Svg, { Circle, Defs, LinearGradient, RadialGradient, Stop } from "react-native-svg";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";
+import { PROFILE_BADGE_SIZE as DISC } from "../../libs/misc";
 import { readAccountCategory, readAccountType } from "../../libs/account-type";
 import { BLACK, WHITE, categoryColour, faceStops, glyphOn, hsla, mixRgb } from "../../libs/badgeColours";
 
@@ -57,8 +58,6 @@ export function categoryBadgeFor(customs: Record<string, unknown> | null | undef
   if (category) return { id: category === "other" ? (type === "business" ? "business" : "other") : category, labelKey: `accountType.cat.${category}` };
   return { id: type, labelKey: `accountType.type.${type}` };
 }
-
-const DISC = 18;
 
 /** The category badge: a glossy disc; its name slides out on tap. */
 export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undefined }> = ({ customs }) => {
