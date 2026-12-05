@@ -1,0 +1,39 @@
+name: Android Metro imports
+
+# A key after a JSX spread can make Babel import the JSX source's root.
+# Jest's moduleNameMapper and TypeScript never exercise Metro's resolver.
+# Check the actual Android import graph without release secrets or publishing.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'metro.config.js'
+      - 'metro/**'
+      - 'babel.config.js'
+      - 'libs/jsx/**'
+      - '.github/workflows/android-metro.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-metro-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: Resolve and bundle Android JavaScript
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: npx expo export --platform android --output-dir "$RUNNER_TEMP/android-metro"
