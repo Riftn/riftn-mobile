@@ -5,6 +5,7 @@ import { outsideImage } from "../../libs/outside-image";
 import { ReactionChips } from "./MessageReactions";
 import { useReactionHost } from "../ChatReactions/ReactionArrival";
 import CallNoteCard from "./CallNoteCard";
+import { sentBubbleColor } from "./sentBubbleColor";
 import { useAppTheme } from "../../context/ThemeContext";
 import { formatMessageTime } from "../../libs/date.util";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -363,7 +364,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   const { t: _copy } = _useCopy();
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
-  const { accent: themeAccent, skin: themeSkin, isLight: lightTheme, isMinimal: minimalTheme } = useAppTheme();
+  const bubbleTheme = useAppTheme();
+  const lightTheme = bubbleTheme.isLight;
   // Reader's chat text size (Settings → Appearance), on top of the phone's own font size.
   const textScale = useChatTextScale();
   const chatTextStyle = useMemo(() => ({ fontSize: 15 * textScale, lineHeight: Math.round(21 * textScale) }), [textScale]);
@@ -909,7 +911,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         : `rounded-[20px] ${tailCorner}${topCorner} overflow-hidden`)
     : bubbleBg;
   const mineFill = isMine && (!isMediaOnly || isPaidMsg)
-    ? { backgroundColor: lightTheme ? "#0B0B0C" : minimalTheme || !themeSkin ? "#46464D" : `rgb(${themeAccent.map((c) => Math.round(c * 0.72)).join(",")})` }
+    ? { backgroundColor: sentBubbleColor(bubbleTheme) }
     : undefined;
 
   // These two returns sit below every hook above deliberately.
