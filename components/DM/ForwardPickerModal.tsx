@@ -15,6 +15,7 @@ import type { DmConversation, DmUser, ID } from "../../services/dm/dm.types";
 import { getOtherParticipant } from "../../services/dm/dm.types";
 
 interface ForwardPickerModalProps {
+  onSave?: () => Promise<void>;
   visible: boolean;
   onClose: () => void;
   onSelect: (conversationId: ID) => void;
@@ -24,6 +25,7 @@ interface ForwardPickerModalProps {
 }
 
 const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
+  onSave,
   visible,
   onClose,
   onSelect,
@@ -33,6 +35,7 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [search, setSearch] = useSurfaceDraft("components/DM/ForwardPickerModal.tsx:search", "");
+  const [saving, setSaving] = useState(false);
   const searchMaterial = useSearchFieldMaterial();
 
   const filtered = useMemo(() => {
@@ -107,6 +110,10 @@ const ForwardPickerModalComponent: React.FC<ForwardPickerModalProps> = ({
           </TouchableOpacity>
         </View>
 
+        {onSave && <TouchableOpacity accessibilityRole="button" className="px-4 py-3" disabled={saving} onPress={async () => {
+          setSaving(true);
+          try { await onSave(); } finally { setSaving(false); }
+        }}><Text className="font-medium text-white">{t("dm.savedMessages", { defaultValue: "Saved messages" })}</Text></TouchableOpacity>}
         {/* Search */}
         <View className="mx-4 mb-3 bg-theme-neutrals-800 rounded-xl px-3 py-2 flex-row items-center gap-2" style={searchMaterial.surface}>
           <Ionicons name="search" size={16} color="#A1A1AA" />

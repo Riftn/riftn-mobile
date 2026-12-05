@@ -77,6 +77,8 @@ import { useWebSocketApi } from "../context/WebSocketContext";
 import { DMSocketEvent } from "../services/enums/dm-socket-events.enum";
 import { useTabBarHide } from "../context/TabBarHideContext";
 import { useChatTabs } from "../hooks/useChatTabs";
+import SavedMessages from "../components/DM/SavedMessages";
+import { setPendingChatLink } from "../libs/chatMessageLink";
 import { ChatTabActions, ChatTabBar, ChatTabEditor, ChatTabsManager, confirmDeleteTab, type TabCandidate } from "../components/DM/ChatTabs";
 import { PUBLIC_CHAT_TAB_ID } from "../services/dm/dm.api";
 import { getAvatarUrl } from "../libs/misc";
@@ -841,6 +843,10 @@ const DirectMessagesInner: React.FC = () => {
       {!!myAddress && !showingArchive && !query.trim() && (
         <StatusRow me={statusMe} onOpen={openNotes} bottomSpacing={SEPARATOR.height} />
       )}
+      {!!myAddress && !showingArchive && !query.trim() && activeTab === "all" && <SavedMessages key={myAddress} address={myAddress} chats={tabCandidates} onMessage={(id, messageId) => {
+        setPendingChatLink({ kind: "dm", conversationId: id }, messageId);
+        navigation.navigate(ScreenNames.Chat as any, { conversationId: id, title: tabCandidates.find(chat => chat.id === id)?.name });
+      }} />}
       {(tabFilter === "all" || (tabFilter === "unread" && (publicUnread > 0 || !!publicReactions))) && publicInTab && (
       <>
       <ChatCard unread={publicUnread > 0 || !!publicReactions}>
@@ -952,7 +958,7 @@ const DirectMessagesInner: React.FC = () => {
       )}
       </>
     ),
-    [handleOpenLiveChat, publicUnread, publicLastLine, roomSummaries, myAddress, t, shownGroups, openGroupChat, inRequests, requestChats.length, requestUnread, query, picking, bulkIds, chatPrefs, toggleBulk, tabsOn, tabRowTabs, activeTab, tabUnread, tabFilter, publicInTab, customTab, showingArchive, requestsTabShown, SEPARATOR, openNotes, statusMe],
+    [tabCandidates, navigation, handleOpenLiveChat, publicUnread, publicLastLine, roomSummaries, myAddress, t, shownGroups, openGroupChat, inRequests, requestChats.length, requestUnread, query, picking, bulkIds, chatPrefs, toggleBulk, tabsOn, tabRowTabs, activeTab, tabUnread, tabFilter, publicInTab, customTab, showingArchive, requestsTabShown, SEPARATOR, openNotes, statusMe],
   );
 
   const itemSeparator = useCallback(() => <View style={SEPARATOR} />, [SEPARATOR]);
