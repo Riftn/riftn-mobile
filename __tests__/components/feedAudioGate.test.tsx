@@ -35,7 +35,11 @@ it('a supplied public preview remains visible without mounting the paid player',
     <View testID="audio-player" />
   </FeedAudioContent>);
   expect(screen.getByTestId('cover-image').props.blurRadius).toBe(20);
-  expect(screen.getByText(/RIFTN/)).toBeTruthy();
+  // The visual overlay should never be read out or steal the unlock tap.
+  expect(screen.queryByText(/RIFTN/)).toBeNull();
+  const mark = screen.getByText(/RIFTN/, { includeHiddenElements: true });
+  expect(mark.parent?.props.pointerEvents).toBe('none');
+  expect(screen.getByTestId('cover-image').props.style).toEqual({ width: '100%', height: '100%' });
   expect(screen.queryByTestId('audio-player')).toBeNull();
   fireEvent(screen.getByTestId('cover-image'), 'error');
   expect(screen.queryByTestId('cover-image')).toBeNull();

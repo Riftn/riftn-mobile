@@ -7,7 +7,7 @@ import SmartImage from '../common/SmartImage';
 const watermarkText = Array.from({ length: 38 }, (_, row) =>
   (row % 2 ? '      ' : '') + 'RIFTN\u2003\u2003\u2003'.repeat(14)).join('\n');
 
-export function GateWatermarks() {
+export const GateWatermarks = React.memo(function GateWatermarks() {
   return (
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
@@ -21,22 +21,23 @@ export function GateWatermarks() {
       </Text>
     </View>
   );
-}
+});
+
+const previewSize = { width: '100%', height: '100%' } as const;
 
 export default function FeedGatePreview({ uri, priority }: { uri?: string; priority: 'high' | 'normal' }) {
   const [failedUri, setFailedUri] = useState<string>();
-  const style = { width: '100%', height: '100%' } as const;
-  if (!uri || failedUri === uri) return <View style={{ ...style, backgroundColor: '#18181b' }} />;
+  if (!uri || failedUri === uri) return <View style={{ ...previewSize, backgroundColor: '#18181b' }} />;
 
   // Only small resized posters can skip obscuring the original. Never retry
   // their full-resolution source if a transform fails.
   const width = isImageTransformUrl(uri)
     ? Number(uri.split('/cdn-cgi/image/')[1]?.split('/')[0].match(/(?:^|,)width=(\d+)(?:,|$)/)?.[1])
     : 0;
-  const props = { source: { uri }, style, recyclingKey: uri, priority, onError: () => setFailedUri(uri) };
+  const props = { source: { uri }, recyclingKey: uri, priority, onError: () => setFailedUri(uri) };
   return (
     <>
-      {width > 0 && width <= 160 ? <Image {...props} contentFit="cover" /> : <SmartImage {...props} blurRadius={20} />}
+      {width > 0 && width <= 160 ? <Image {...props} style={previewSize} contentFit="cover" /> : <SmartImage {...props} style={previewSize} blurRadius={20} />}
       <GateWatermarks />
     </>
   );
