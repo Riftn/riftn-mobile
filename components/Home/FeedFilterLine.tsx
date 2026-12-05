@@ -1,3 +1,4 @@
+import { namedFeedLabel } from '../../i18n/named-feed-label';
 import React, { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -184,13 +185,14 @@ export function NamedFeedsRow({
   value: string;
   onSelect: (next: NamedFeedValue | "all") => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const c = useLineColors();
   return (
     <View testID="named-feeds-row" style={{ marginBottom: 14 }}>
       <Text style={{ fontSize: 11, letterSpacing: 1, color: c.muted, marginBottom: 8 }}>{t("filters.namedFeeds", "Feeds").toUpperCase()}</Text>
       <View style={{ flexDirection: "row", gap: 6 }}>
         {NAMED_FEEDS.map((feed) => {
+          const name = namedFeedLabel(feed.value, i18n.language);
           const active = feed.value === value;
           const purpose = t(feed.purposeKey);
           return (
@@ -200,12 +202,12 @@ export function NamedFeedsRow({
               onPress={() => onSelect(active ? "all" : feed.value)}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={active ? t("filters.namedClear", { name: feed.name, defaultValue: "Clear {{name}}" }) : `${feed.name} · ${purpose}`}
+              accessibilityLabel={active ? t("filters.namedClear", { name, defaultValue: "Clear {{name}}" }) : `${name} · ${purpose}`}
               activeOpacity={0.7}
               style={{ flex: 1, minWidth: 0 }}
             >
               <View style={{ borderRadius: 12, borderWidth: 1, borderColor: active ? c.openBorder : c.border, backgroundColor: active ? c.bg : "transparent", paddingHorizontal: 10, paddingVertical: 6 }}>
-                <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: active ? "700" : "600", color: active ? c.text : c.muted }}>{feed.name}</Text>
+                <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: active ? "700" : "600", color: active ? c.text : c.muted }}>{name}</Text>
                 <Text numberOfLines={1} style={{ fontSize: 11, lineHeight: 15, color: c.muted }}>{purpose}</Text>
               </View>
             </TouchableOpacity>

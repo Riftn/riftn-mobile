@@ -1,0 +1,557 @@
+{
+  "acm": {
+    "pulse": "نُبْض",
+    "motion": "الحركة",
+    "echo": "إيكو"
+  },
+  "acw": {
+    "pulse": "بيض",
+    "motion": "حركة",
+    "echo": "إيكو"
+  },
+  "aec": {
+    "pulse": "بيض",
+    "motion": "حركة",
+    "echo": "إيكو"
+  },
+  "af": {
+    "pulse": "Puls",
+    "motion": "Beweging",
+    "echo": "Echo"
+  },
+  "ajp": {
+    "pulse": "الضرب",
+    "motion": "حركة",
+    "echo": "إكو"
+  },
+  "am": {
+    "pulse": "ምት",
+    "motion": "እንቅስቃሴ",
+    "echo": "ኢኮ (Echo)"
+  },
+  "apd": {
+    "pulse": "نُبْض",
+    "motion": "حركة",
+    "echo": "إيكو"
+  },
+  "ar": {
+    "pulse": "النبض",
+    "motion": "الحركة",
+    "echo": "إيكو"
+  },
+  "ary": {
+    "pulse": "النبض",
+    "motion": "الحركة",
+    "echo": "إيكو"
+  },
+  "arz": {
+    "pulse": "النبض",
+    "motion": "الحركة",
+    "echo": "إيكو"
+  },
+  "ayn": {
+    "pulse": "الضرب (Pulse)",
+    "motion": "حركة",
+    "echo": "إيكو"
+  },
+  "az": {
+    "pulse": "Nəbz",
+    "motion": "Hərəkət",
+    "echo": "Echo"
+  },
+  "be": {
+    "pulse": "Пульс",
+    "motion": "Рух",
+    "echo": "Эха"
+  },
+  "bg": {
+    "pulse": "Пулс",
+    "motion": "Движение",
+    "echo": "Ехо"
+  },
+  "bho": {
+    "pulse": "धड़कन, धड़कन",
+    "motion": "प्रस्ताव की खातिर",
+    "echo": "Echo"
+  },
+  "bn": {
+    "pulse": "নাড়ি",
+    "motion": "গতি",
+    "echo": "প্রতিধ্বনি"
+  },
+  "ca": {
+    "pulse": "Pols",
+    "motion": "Moviment",
+    "echo": "Echo"
+  },
+  "cjy": {
+    "pulse": "脉冲",
+    "motion": "动画",
+    "echo": "回声"
+  },
+  "cs": {
+    "pulse": "Pulz",
+    "motion": "Hnutí",
+    "echo": "Echo"
+  },
+  "ctg": {
+    "pulse": "পাল্স",
+    "motion": "মোশন",
+    "echo": "ইকো"
+  },
+  "da": {
+    "pulse": "Puls",
+    "motion": "Bevægelse",
+    "echo": "Echo"
+  },
+  "dcc": {
+    "pulse": "پالس",
+    "motion": "موشن",
+    "echo": "ایکو"
+  },
+  "de": {
+    "pulse": "Puls",
+    "motion": "Bewegung",
+    "echo": "Echo"
+  },
+  "dyu": {
+    "pulse": "Fanga be mɔgɔ la",
+    "motion": "Mɔɔn",
+    "echo": "Echo"
+  },
+  "el": {
+    "pulse": "Σφυγμός",
+    "motion": "Κίνηση",
+    "echo": "Ηχώ"
+  },
+  "en": {
+    "pulse": "Pulse",
+    "motion": "Motion",
+    "echo": "Echo"
+  },
+  "es": {
+    "pulse": "Pulso",
+    "motion": "Movimiento",
+    "echo": "Eco"
+  },
+  "et": {
+    "pulse": "Impulss",
+    "motion": "Liikumine",
+    "echo": "Echo"
+  },
+  "fa": {
+    "pulse": "نبض",
+    "motion": "حرکت",
+    "echo": "ایکو"
+  },
+  "fi": {
+    "pulse": "Pulssi",
+    "motion": "Liike",
+    "echo": "Echo"
+  },
+  "fr": {
+    "pulse": "Pouls",
+    "motion": "Mouvement",
+    "echo": "Écho"
+  },
+  "gsw": {
+    "pulse": "Puls",
+    "motion": "Bewegung",
+    "echo": "Echo"
+  },
+  "gu": {
+    "pulse": "પલ્સ",
+    "motion": "ગતિ",
+    "echo": "ઇકો"
+  },
+  "ha": {
+    "pulse": "Bugun zuciya",
+    "motion": "Motsin",
+    "echo": "Echo"
+  },
+  "he": {
+    "pulse": "דופק",
+    "motion": "תנועה",
+    "echo": "אקו"
+  },
+  "hi": {
+    "pulse": "नाड़ी",
+    "motion": "मोशन",
+    "echo": "एको"
+  },
+  "hne": {
+    "pulse": "पल्स",
+    "motion": "गति",
+    "echo": "एको"
+  },
+  "hr": {
+    "pulse": "Puls",
+    "motion": "Kretanje",
+    "echo": "Echo"
+  },
+  "hu": {
+    "pulse": "Pulzus",
+    "motion": "Mozgás",
+    "echo": "Echo"
+  },
+  "hy": {
+    "pulse": "Զարկերակ",
+    "motion": "Շարժում",
+    "echo": "Էխո"
+  },
+  "id": {
+    "pulse": "Denyut nadi",
+    "motion": "Gerakan",
+    "echo": "Echo"
+  },
+  "ig": {
+    "pulse": "Pulse",
+    "motion": "Mmegharị",
+    "echo": "Echo"
+  },
+  "it": {
+    "pulse": "Impulso",
+    "motion": "Movimento",
+    "echo": "Echo"
+  },
+  "ja": {
+    "pulse": "パルス",
+    "motion": "モーション",
+    "echo": "エコー"
+  },
+  "jv": {
+    "pulse": "Pulse",
+    "motion": "Goyong",
+    "echo": "Echo"
+  },
+  "ka": {
+    "pulse": "პულსი",
+    "motion": "მოძრაობა",
+    "echo": "ექო"
+  },
+  "kk": {
+    "pulse": "Импульс",
+    "motion": "Анимация",
+    "echo": "Эхо"
+  },
+  "km": {
+    "pulse": "ជីពចរ",
+    "motion": "ចលនា",
+    "echo": "អាចស្រាយក្រសួងនេះ"
+  },
+  "kn": {
+    "pulse": "ನಾಡಿ",
+    "motion": "ಚಲನೆ",
+    "echo": "ಪ್ರತಿಧ್ವನಿ"
+  },
+  "ko": {
+    "pulse": "펄스",
+    "motion": "모션",
+    "echo": "에코"
+  },
+  "ku": {
+    "pulse": "Nebz",
+    "motion": "Tevger",
+    "echo": "Olan"
+  },
+  "ky": {
+    "pulse": "Импульс",
+    "motion": "Кыймыл",
+    "echo": "Эхо"
+  },
+  "lo": {
+    "pulse": "ກຳມະຈອນ",
+    "motion": "ການເຄື່ອນໄຫວ",
+    "echo": "ອັກສອນ"
+  },
+  "lt": {
+    "pulse": "Pulsas",
+    "motion": "Judesys",
+    "echo": "Echo"
+  },
+  "lv": {
+    "pulse": "Pulss",
+    "motion": "Kustība",
+    "echo": "Atbalss"
+  },
+  "mag": {
+    "pulse": "धड़कन, गले लगाना, गले लगाना",
+    "motion": "हलचल, हलचल",
+    "echo": "एको"
+  },
+  "mg": {
+    "pulse": "Pulse",
+    "motion": "hetsika",
+    "echo": "Echo"
+  },
+  "mi": {
+    "pulse": "Pouaka",
+    "motion": "Mōtion",
+    "echo": "Echo"
+  },
+  "ml": {
+    "pulse": "പൾസ്",
+    "motion": "ചലനം",
+    "echo": "എക്കോ"
+  },
+  "mn": {
+    "pulse": "Пульс",
+    "motion": "Хөдөлгөөн",
+    "echo": "Цуурай"
+  },
+  "mnp": {
+    "pulse": "脉动",
+    "motion": "运动",
+    "echo": "回声"
+  },
+  "mr": {
+    "pulse": "पल्स",
+    "motion": "गती",
+    "echo": "प्रतिध्वनी"
+  },
+  "ms": {
+    "pulse": "Denyutan nadi",
+    "motion": "Gerakan",
+    "echo": "Echo"
+  },
+  "my": {
+    "pulse": "သွေးခုန်နှုန်း",
+    "motion": "လှုပ်ရှားမှု",
+    "echo": "ပဲ့တင်သံ"
+  },
+  "ne": {
+    "pulse": "नाडी",
+    "motion": "चाल",
+    "echo": "प्रतिध्वनि"
+  },
+  "nl": {
+    "pulse": "Puls",
+    "motion": "Beweging",
+    "echo": "Echo"
+  },
+  "no": {
+    "pulse": "Puls",
+    "motion": "Bevegelse",
+    "echo": "Echo"
+  },
+  "om": {
+    "pulse": "Pulse jedhamuun beekama",
+    "motion": "Sochii",
+    "echo": "Echo"
+  },
+  "or": {
+    "pulse": "PulseName",
+    "motion": "ମୋସନ",
+    "echo": "ଏଲିନା କହିଲ"
+  },
+  "pa": {
+    "pulse": "ਪਲਸ",
+    "motion": "ਗਤੀ",
+    "echo": "ਗੂੰਜ"
+  },
+  "pbt": {
+    "pulse": "د نبض په اړه",
+    "motion": "د حرکت په اړه",
+    "echo": "ایکو (Echo)"
+  },
+  "pcm": {
+    "pulse": "Pulse",
+    "motion": "Movement",
+    "echo": "Echo"
+  },
+  "pl": {
+    "pulse": "Tętno",
+    "motion": "Ruch",
+    "echo": "Echo"
+  },
+  "pt": {
+    "pulse": "Pulso",
+    "motion": "Movimento",
+    "echo": "Echo"
+  },
+  "qu": {
+    "pulse": "Pulso",
+    "motion": "Kuyuy",
+    "echo": "Echo"
+  },
+  "rkt": {
+    "pulse": "পাল্স",
+    "motion": "মোশন",
+    "echo": "ইকো"
+  },
+  "ro": {
+    "pulse": "Impuls",
+    "motion": "Mișcare",
+    "echo": "Echo"
+  },
+  "ru": {
+    "pulse": "Пульс",
+    "motion": "Движение",
+    "echo": "Эхо"
+  },
+  "sa": {
+    "pulse": "ध्रुवम्",
+    "motion": "गतिविधि",
+    "echo": "पुनः"
+  },
+  "sd": {
+    "pulse": "نبض",
+    "motion": "حرڪت",
+    "echo": "ايڪو"
+  },
+  "sdr": {
+    "pulse": "धड़कन",
+    "motion": "चाल",
+    "echo": "इको"
+  },
+  "si": {
+    "pulse": "ප්‍රතිචර්මය",
+    "motion": "යෝජනාව",
+    "echo": "ප්‍රතිබිම්භන"
+  },
+  "sk": {
+    "pulse": "Pulz",
+    "motion": "Pohyb",
+    "echo": "Echo"
+  },
+  "skr": {
+    "pulse": "ڈھڈھ",
+    "motion": "حرکت",
+    "echo": "ایکو"
+  },
+  "so": {
+    "pulse": "Garaaca Wadnaha",
+    "motion": "Mooshin",
+    "echo": "Echo"
+  },
+  "sq": {
+    "pulse": "Pulsi",
+    "motion": "Lëvizja",
+    "echo": "Echo"
+  },
+  "sr": {
+    "pulse": "Пулс",
+    "motion": "Кретање",
+    "echo": "Ецхо"
+  },
+  "sv": {
+    "pulse": "Puls",
+    "motion": "Rörelse",
+    "echo": "Echo"
+  },
+  "sw": {
+    "pulse": "Mapigo ya moyo",
+    "motion": "Mwendo",
+    "echo": "Mwivuno"
+  },
+  "syl": {
+    "pulse": "পালস",
+    "motion": "গতি",
+    "echo": "একচেও"
+  },
+  "ta": {
+    "pulse": "துடிப்பு",
+    "motion": "இயக்கம்",
+    "echo": "எதிரொலி"
+  },
+  "te": {
+    "pulse": "పల్స్",
+    "motion": "కదలిక",
+    "echo": "ఎకో"
+  },
+  "tg": {
+    "pulse": "Пулс",
+    "motion": "Ҳаракат",
+    "echo": "Эхо"
+  },
+  "th": {
+    "pulse": "ชีพจร",
+    "motion": "การเคลื่อนไหว",
+    "echo": "เสียงสะท้อน"
+  },
+  "ti": {
+    "pulse": "ግራኝ",
+    "motion": "ምንቅስቓስ",
+    "echo": "አንድንግድ"
+  },
+  "tk": {
+    "pulse": "Pulse",
+    "motion": "Hareket",
+    "echo": "Echo"
+  },
+  "tl": {
+    "pulse": "Pulso",
+    "motion": "Paggalaw",
+    "echo": "Pagsusulat"
+  },
+  "tr": {
+    "pulse": "Nabız",
+    "motion": "Hareket",
+    "echo": "Yankı"
+  },
+  "tts": {
+    "pulse": "พัลส์",
+    "motion": "การเคลื่อนไหว",
+    "echo": "Echo"
+  },
+  "ug": {
+    "pulse": "Pulse",
+    "motion": "ھەرىكەت",
+    "echo": "Echo"
+  },
+  "uk": {
+    "pulse": "Пульс",
+    "motion": "Рух",
+    "echo": "Ехо"
+  },
+  "ur": {
+    "pulse": "پالس",
+    "motion": "تحریک",
+    "echo": "بازگشت"
+  },
+  "uz": {
+    "pulse": "Puls",
+    "motion": "Harakat",
+    "echo": "Echo"
+  },
+  "vi": {
+    "pulse": "Mạch",
+    "motion": "Chuyển động",
+    "echo": "Echo"
+  },
+  "wes": {
+    "pulse": "Pulse",
+    "motion": "Muvment",
+    "echo": "Echo"
+  },
+  "wuu": {
+    "pulse": "脉冲",
+    "motion": "動態",
+    "echo": "回音"
+  },
+  "yo": {
+    "pulse": "Pulse",
+    "motion": "Ìgbésẹ̀",
+    "echo": "Echo"
+  },
+  "yue": {
+    "pulse": "脈搏",
+    "motion": "移動",
+    "echo": "回音"
+  },
+  "zh": {
+    "pulse": "脉搏",
+    "motion": "运动",
+    "echo": "回声"
+  },
+  "zh-tw": {
+    "pulse": "脈搏",
+    "motion": "運動",
+    "echo": "回聲"
+  },
+  "zu": {
+    "pulse": "I-pulse",
+    "motion": "Ukunyakaza",
+    "echo": "Echo"
+  }
+}

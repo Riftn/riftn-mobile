@@ -1,3 +1,4 @@
+import { namedFeedLabel } from '../i18n/named-feed-label';
 import React, { useState, useMemo, useCallback, useRef, useEffect, useDeferredValue } from "react";
 import { PixelRatio, Platform, Pressable, View, StyleSheet, InteractionManager, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useSwipeBackAction } from '../hooks/useSwipeBack';
@@ -337,7 +338,7 @@ export default function HomeScreen() {
   const { width: pageWidth, height: pageHeight } = useWindowDimensions();
   const isFocused = useIsFocusedLazy();
   const { skin, theme, colors, accent, isLight } = useAppTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isSignedIn } = useAuthState();
   const { requireAuth } = useAuthActions();
   // System floats its glass pill over the feed like the canvas themes do, so
@@ -1122,7 +1123,7 @@ export default function HomeScreen() {
       key: "type",
       group: t("feedFilters.groupType", "Type"),
       // A named filter reads as its name and purpose: "Motion · Watch".
-      label: named ? `${named.name} · ${t(named.purposeKey)}` : homeFilterPostType === "article" ? t("articles.label") : t("filters.videos", "Videos"),
+      label: named ? `${namedFeedLabel(named.value, i18n.language)} · ${t(named.purposeKey)}` : homeFilterPostType === "article" ? t("articles.label") : t("filters.videos", "Videos"),
       onRemove: () => applyFilters({ ...filters, postType: "all" }),
     });
     if (selectedCategory) items.push({
@@ -1156,7 +1157,7 @@ export default function HomeScreen() {
       onRemove: () => applyFilters({ ...filters, contentAccess: filters.contentAccess.filter((x) => x !== a) }),
     }));
     return items;
-  }, [t, filters, homeFilterPostType, selectedCategory, applyFilters, handleCategorySelect]);
+  }, [t, i18n.language, filters, homeFilterPostType, selectedCategory, applyFilters, handleCategorySelect]);
   const onlyTag = selectedCategory && filterLineItems.length === 1 ? selectedCategory : "";
   const tagFollow = useFollowTag(onlyTag);
   const showFilterDrawer = filterLineItems.length > 0;
