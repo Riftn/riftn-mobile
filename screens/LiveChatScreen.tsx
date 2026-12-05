@@ -25,7 +25,9 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-na
 import { DeHubLoader } from "../components/DeHubLoader";
 import Icon from "../components/ui/Icon";
 import GroupCallButtons from "../components/Call/GroupCallButtons";
-import { PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
+import GlassModal from "../components/ui/GlassModal";
+import { useCall } from "../context/CallContext";
+import { groupCallLoad, useGroupCallRoster, PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import MessageSurface from "../components/DM/MessageSurface";
 import ScreenHeader from "../components/ScreenHeader";
@@ -168,6 +170,11 @@ const LiveChatScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.LiveChat>>();
   const sharedTokenId = route.params?.sharedLiveTokenId;
+  const videoRoom = route.params?.videoRoom === true;
+  const { currentCall, joinGroupCall } = useCall();
+  const roster = useGroupCallRoster(videoRoom ? PUBLIC_CHAT_CALL_ID : null);
+  const roomFull = groupCallLoad(roster, account).full;
+  const closeVideoRoom = () => navigation.setParams({ videoRoom: undefined });
   const roomId = route.params?.roomId || 'global';
   const pendingShareId = account && typeof sharedTokenId === "string" && /^[1-9]\d*$/.test(sharedTokenId)
     ? sharedTokenId : undefined;
@@ -1349,6 +1356,25 @@ const LiveChatScreen: React.FC = () => {
 
   return (
     <View className="flex-1 bg-theme-background">
+      {videoRoom && !!account && !isBanned && (
+        <GlassModal visible onClose={closeVideoRoom} presentation="bottom" scrollable>
+          <View className="px-5 pb-6 pt-3 gap-3">
+            <Text className="text-white text-xl font-semibold">{t("calls.groupVideoCall")} · {t("publicChat.title")}</Text>
+            <Text className="text-zinc-300 text-sm">{t("calls.videoRoomHint", "Open a room with your camera and microphone. Other members can join without their phones ringing.")}</Text>
+            <TouchableOpacity accessibilityRole="button" disabled={!!currentCall || roomFull}
+              className="bg-white items-center rounded-full py-3" style={{ opacity: currentCall || roomFull ? 0.5 : 1 }}
+              onPress={() => {
+                closeVideoRoom();
+                void joinGroupCall({ id: PUBLIC_CHAT_CALL_ID, name: t("publicChat.title") }, "video");
+              }}>
+              <Text className="text-black font-semibold">{roomFull ? t("calls.callFull") : t("calls.joinCall")}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" className="items-center py-2" onPress={closeVideoRoom}>
+              <Text className="text-white">{t("common.cancel")}</Text>
+            </TouchableOpacity>
+          </View>
+        </GlassModal>
+      )}
       <ScreenHeader
         appearance={Platform.OS === "android" ? undefined : "flat"}
         title={whalesOn && whale.community ? whale.community.name : t("publicChat.title")}
