@@ -11,10 +11,11 @@
  * flash is a white pulse, monochrome like the rest of the app, and it is what
  * turns "we switched your tab" into "this is the one".
  */
-import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   Animated,
   ScrollView,
+  StyleSheet,
   Text,
   View,
   type LayoutChangeEvent,
@@ -29,6 +30,7 @@ const SETTINGS_TAB_BAR_ROOM = 96;
 import { useAppTheme } from '../../context/ThemeContext';
 
 import {
+  cancelPendingSettingsReveal,
   registerSettingsAnchor,
   setSettingsScroller,
   subscribeSettingsHighlight,
@@ -80,12 +82,17 @@ export const InSettingsBento = createContext(false);
  * it, so every SettingsAnchor stays a direct child and its onLayout `y` is
  * still a scroll offset.
  */
+const PanelContentRef = createContext<React.RefObject<View | null> | null>(null);
+const PANEL_TOP = 8;
+
 export const SettingsScrollView: React.FC<ScrollViewProps> = ({
   children,
   contentContainerStyle,
+  onScrollBeginDrag,
   ...rest
 }) => {
   const bento = useSettingsBentoStyle();
+  const contentRef = useRef<View>(null);
   const { skin } = useAppTheme();
   const panel = useContext(SettingsPanelContext);
   const insets = useSafeAreaInsets();
@@ -102,20 +109,24 @@ export const SettingsScrollView: React.FC<ScrollViewProps> = ({
       ref={attach}
       keyboardShouldPersistTaps="handled"
       {...rest}
+      onScrollBeginDrag={(event) => {
+        cancelPendingSettingsReveal();
+        onScrollBeginDrag?.(event);
+      }}
       // Room under the card for the floating tab bar and the home bar, so the
       // last row of a panel scrolls fully above them instead of half under.
       contentContainerStyle={{ paddingBottom: insets.bottom + SETTINGS_TAB_BAR_ROOM }}
     >
-      <View
+      <View ref={contentRef} collapsable={false}
         style={[
           contentContainerStyle,
           bento,
-          { marginHorizontal: skin ? 8 : 0, marginTop: 8, padding: 16, paddingBottom: 24 },
+          { marginHorizontal: skin ? 8 : 0, marginTop: PANEL_TOP, padding: 16, paddingBottom: 24 },
         ]}
       >
         <InSettingsBento.Provider value>
           {panel ? <PanelHeader title={panel.title} icon={panel.icon} /> : null}
-          {children}
+          <PanelContentRef.Provider value={contentRef}>{children}</PanelContentRef.Provider>
         </InSettingsBento.Provider>
       </View>
     </ScrollView>
@@ -126,52 +137,46 @@ export const SettingsAnchor: React.FC<{ id: string; children: React.ReactNode }>
   id,
   children,
 }) => {
-  const glow = useRef(new Animated.Value(0)).current;
-  // Animated colours skip the light colour pass, so the flash picks its own
-  // ink there (a white flash on a white page showed nothing).
-  const { isLight } = useAppTheme();
-
-  const onLayout = useCallback(
-    (e: LayoutChangeEvent) => registerSettingsAnchor(id, e.nativeEvent.layout.y),
-    [id],
-  );
-
+  const target = useRef<View>(null);
+  const panel = useContext(PanelContentRef);
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const fallback = e.nativeEvent.layout.y;
+    registerSettingsAnchor(id, fallback, (done) => {
+      if (!target.current || !panel?.current) { done(fallback); return; }
+      // Nested rows report a parent-relative y. Measure only the selected
+      // row against the content container, never every row during a scroll.
+      target.current.measureLayout(panel.current, (_x, y) => done(y + PANEL_TOP), () => done(fallback));
+    });
+  }, [id, panel]);
   useEffect(() => () => unregisterSettingsAnchor(id), [id]);
-
-  useEffect(() => {
-    const run = (highlight: ReturnType<typeof getSettingsHighlight>) => {
-      if (highlight?.anchor !== id) {
-        glow.stopAnimation();
-        glow.setValue(0);
-        return;
-      }
-      glow.setValue(0);
-      Animated.sequence([
-        Animated.timing(glow, { toValue: 1, duration: 260, useNativeDriver: false }),
-        Animated.timing(glow, { toValue: 0.35, duration: 320, useNativeDriver: false }),
-        Animated.timing(glow, { toValue: 1, duration: 320, useNativeDriver: false }),
-        Animated.timing(glow, { toValue: 0, duration: 700, useNativeDriver: false }),
-      ]).start();
-    };
-    run(getSettingsHighlight());
-    return subscribeSettingsHighlight(run);
-  }, [glow, id]);
-
+  const highlight = useSyncExternalStore(subscribeSettingsHighlight, () => {
+    const hit = getSettingsHighlight();
+    return hit?.anchor === id ? hit.nonce : 0;
+  });
   return (
-    <Animated.View
-      onLayout={onLayout}
-      style={{
-        borderRadius: 18,
-        // Colour interpolation cannot run on the native driver; the animation
-        // is one short pulse, so the JS-driven frames are not a cost worth
-        // designing around.
-        backgroundColor: glow.interpolate({
-          inputRange: [0, 1],
-          outputRange: isLight ? ['rgba(11,11,13,0)', 'rgba(11,11,13,0.08)'] : ['rgba(255,255,255,0)', 'rgba(255,255,255,0.14)'],
-        }),
-      }}
-    >
+    <View ref={target} collapsable={false} onLayout={onLayout}>
+      {highlight ? <SettingsPulse key={highlight} /> : null}
       {children}
-    </Animated.View>
+    </View>
   );
 };
+
+function SettingsPulse() {
+  const { isLight } = useAppTheme();
+  const glow = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const pulse = Animated.sequence([
+      Animated.timing(glow, { toValue: 1, duration: 260, useNativeDriver: true }),
+      Animated.timing(glow, { toValue: 0.35, duration: 320, useNativeDriver: true }),
+      Animated.timing(glow, { toValue: 1, duration: 320, useNativeDriver: true }),
+      Animated.timing(glow, { toValue: 0, duration: 700, useNativeDriver: true }),
+    ]);
+    pulse.start();
+    return () => pulse.stop();
+  }, [glow]);
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {
+    borderRadius: 18,
+    backgroundColor: isLight ? 'rgba(11,11,13,0.08)' : 'rgba(255,255,255,0.14)',
+    opacity: glow,
+  }]} />;
+}

@@ -205,7 +205,9 @@ export const SETTINGS_HIGHLIGHT_MS = 2000;
  */
 const WAIT_MS = 6000;
 
-const positions = new Map<string, number>();
+type MeasureAnchor = (done: (y: number) => void) => void;
+const positions = new Map<string, { y: number; measure?: MeasureAnchor }>();
+let requestId = 0;
 const listeners = new Set<Listener>();
 let scroller: Scroller = null;
 let pending: { anchor: string; until: number } | null = null;
@@ -219,16 +221,23 @@ function publish(next: SettingsHighlight | null) {
 }
 
 function jump(anchor: string): boolean {
-  const y = positions.get(anchor);
-  if (y == null) return false;
-  scroller?.scrollTo({ y: Math.max(0, y - 12), animated: true });
-  if (clearTimer) clearTimeout(clearTimer);
-  nonce += 1;
-  publish({ anchor, nonce });
-  clearTimer = setTimeout(() => {
-    clearTimer = null;
-    publish(null);
-  }, SETTINGS_HIGHLIGHT_MS);
+  const position = positions.get(anchor);
+  const owner = scroller;
+  if (!position || !owner) return false;
+  const request = ++requestId;
+  const move = (y: number) => {
+    if (request !== requestId || owner !== scroller || !positions.has(anchor)) return;
+    owner.scrollTo({ y: Math.max(0, y - 12), animated: true });
+    if (clearTimer) clearTimeout(clearTimer);
+    nonce += 1;
+    publish({ anchor, nonce });
+    clearTimer = setTimeout(() => {
+      clearTimer = null;
+      publish(null);
+    }, SETTINGS_HIGHLIGHT_MS);
+  };
+  if (position.measure) position.measure(move);
+  else move(position.y);
   return true;
 }
 
@@ -238,8 +247,8 @@ export function setSettingsScroller(next: Scroller) {
 }
 
 /** A section reports where it sits inside the current panel. */
-export function registerSettingsAnchor(anchor: string, y: number) {
-  positions.set(anchor, y);
+export function registerSettingsAnchor(anchor: string, y: number, measure?: MeasureAnchor) {
+  positions.set(anchor, { y, measure });
   if (pending && pending.anchor === anchor && Date.now() < pending.until) {
     pending = null;
     jump(anchor);
@@ -255,8 +264,14 @@ export function unregisterSettingsAnchor(anchor: string) {
  * switching tab — the jump waits for the section to lay out.
  */
 export function revealSetting(anchor: string) {
+  cancelPendingSettingsReveal();
   if (jump(anchor)) return;
   pending = { anchor, until: Date.now() + WAIT_MS };
+}
+
+export function cancelPendingSettingsReveal() {
+  requestId++;
+  pending = null;
 }
 
 /** Dropped when the settings screen unmounts so nothing leaks into the next. */

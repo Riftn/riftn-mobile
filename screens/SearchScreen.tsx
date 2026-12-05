@@ -1175,6 +1175,12 @@ const SearchScreen: React.FC = () => {
     return (
       <Animated.FlatList
         ref={idleListRef}
+        onTouchStart={() => {
+          if (!settleTimer.current) return;
+          clearInterval(settleTimer.current);
+          settleTimer.current = null;
+          navigation.setParams({ section: undefined });
+        }}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         data={trendingLoading ? [] : trendingVideos}

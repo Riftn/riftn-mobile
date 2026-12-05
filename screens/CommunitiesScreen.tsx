@@ -213,8 +213,8 @@ const CommunitiesScreen: React.FC = () => {
   return (
     <View className="flex-1 bg-theme-neutrals-900">
       <Animated.FlatList
-        {...listProps({ paddingHorizontal: 16 })}
         key={section}
+        {...listProps({ paddingHorizontal: 16 })}
         data={rows}
         keyExtractor={(item) => item.id}
         initialNumToRender={8}

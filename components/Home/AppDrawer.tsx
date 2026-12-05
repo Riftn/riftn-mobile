@@ -1193,7 +1193,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   useEffect(() => {
     const jump = jumpTab.current;
     jumpTab.current = false;
-    tabPos.value = visible && !jump ? withTiming(tabIndex, TAB_TIMING) : tabIndex;
+    tabPos.value = visible && !jump && Math.abs(tabPos.value - tabIndex) <= 1.01 ? withTiming(tabIndex, TAB_TIMING) : tabIndex;
   }, [tabIndex, visible, tabPos]);
   const reorderTabs = useCallback((ids: string[]) => {
     const groups = flipLive.current.menuGroups;
@@ -1220,7 +1220,11 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       else if (p > last) p = last + (p - last) / 3;
       tabPos.value = p;
     })
-    .onEnd((e) => {
+    .onEnd((e, success) => {
+      if (!success) {
+        tabPos.value = withTiming(tabIndex, TAB_TIMING);
+        return;
+      }
       const from = swipeFrom.value;
       const moved = tabPos.value - from;
       let next = from;
@@ -1790,6 +1794,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                       const current = i === tabIndex;
                       // The held tile's own tab keeps its drag grid while the tile is carried away.
                       const dragHere = i === gridTab;
+                      // Keep neighbours ready for a swipe and retain the held
+                      // tile's grid across a multi-tab carry.
+                      const mounted = Math.abs(i - tabIndex) <= 1 || dragHere || carry?.to === i;
                       return (
                         <View
                           key={group.id}
@@ -1798,7 +1805,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           importantForAccessibility={current ? "auto" : "no-hide-descendants"}
                           pointerEvents={current ? "auto" : "none"}
                         >
-                          {group.id === "favorites"
+                          {!mounted ? null : group.id === "favorites"
                             ? (
                               <View>
                                 {group.items.length === 0 ? (
@@ -1828,8 +1835,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                             // The tab a held tile was carried to: a gap opens where it will land.
                             : carry && carry.to === i
                             ? carryPage(group)
-                            // Every group stays drawn (a handful of tiles each), so a
-                            // tab change never builds a page or reloads its art mid-swipe.
+                            // Adjacent groups are ready before the swipe starts.
                             : (
                               <View>
                                 <View style={styles.grid}>{sortGroup(group).map((item) => renderPlain(item, bigTileWidth, true))}</View>

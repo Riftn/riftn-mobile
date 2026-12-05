@@ -17,7 +17,7 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, resolve } from 'path';
 
 import tr from '../../i18n/locales/tr.json';
-import { SETTINGS_SEARCH_INDEX, searchSettings } from '../../libs/settings-search';
+import { SETTINGS_SEARCH_INDEX, searchSettings, revealSetting, registerSettingsAnchor, setSettingsScroller, cancelPendingSettingsReveal, resetSettingsReveal } from '../../libs/settings-search';
 
 /** Stand-in for i18next's `t` — returns the fallback, as English does. */
 const t = ((key: string, fallback?: string) => fallback ?? key) as never;
@@ -126,4 +126,17 @@ describe('searchSettings', () => {
     expect(top('delete account')).toMatchObject({ tab: 'profile', anchor: 'delete-account' });
     expect(top('erase data')?.anchor).toBe('delete-account');
   });
+});
+
+it('does not pull Settings back to a delayed search hit after a manual drag', () => {
+  const scrollTo = jest.fn();
+  setSettingsScroller({ scrollTo });
+  try {
+    revealSetting('late');
+    cancelPendingSettingsReveal();
+    registerSettingsAnchor('late', 500);
+    expect(scrollTo).not.toHaveBeenCalled();
+    revealSetting('late');
+    expect(scrollTo).toHaveBeenCalledWith({ y: 488, animated: true });
+  } finally { resetSettingsReveal(); }
 });
