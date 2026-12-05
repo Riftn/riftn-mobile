@@ -160,6 +160,7 @@ import { truncateAddress } from "../libs/strings.util";
 import { dmDraftKey } from "../libs/draft-cache";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle } from "../libs/misc";
 import BadgeArtwork from "../components/common/BadgeArtwork";
+import { listenForScreenshot, supportsScreenshotEvents } from "../hooks/useSecureScreen";
 import { toastError, toastInfo, toastSuccess, toastWarning } from "../libs/toast";
 import { useComposerKeyboard } from "../hooks/useComposerKeyboard";
 import { createLogger } from "../libs/logger";
@@ -2274,6 +2275,26 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // A first message from someone you don't follow: the thread carries
   // Accept / Delete / Block until you accept, reply or follow them.
   const isRequestChat = !!currentConvId && !!conversations.find((x) => x._id === currentConvId)?.isRequest;
+  const screenshotChatId = !isRequestChat && !dmDisabled && !iBlockedThem && !accountBanned && !feeGated
+    && peer.address && peer.address.toLowerCase() !== address && messageList.length > 0 ? typingChatId : null;
+  const captureVisible = !forwardVisible && !backgroundOpen && !tipSheetVisible && !pollSheetVisible
+    && !notesVisible && !scheduledVisible && !confirmVisible && !menuVisible;
+  useEffect(() => {
+    if (!screenshotChatId || !captureVisible) return;
+    const active = () => AppState.currentState === "active" && navigation.isFocused();
+    const off = ws.on(DMSocketEvent.Screenshot, (event) => {
+      if (!active() || event?.dmId !== screenshotChatId || !event.userId || event.userId === String(userId)) return;
+      toastInfo(t("dm.screenshotReceived", { defaultValue: "The other device reported a screenshot in this chat." }));
+    });
+    const stop = listenForScreenshot(() => {
+      if (active()) ws.emitAuthed(DMSocketEvent.Screenshot, { dmId: screenshotChatId });
+    });
+    return () => {
+      stop();
+      off();
+    };
+  }, [screenshotChatId, captureVisible, navigation, ws, userId, t]);
+
   const [requestBusy, setRequestBusy] = useState(false);
   const onAcceptRequest = useCallback(async () => {
     if (!currentConvId) return;
@@ -2687,6 +2708,11 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         )}
 
         <DmSafetyBanner peer={peer} />
+        {screenshotChatId && supportsScreenshotEvents && (
+          <Text className="text-center text-xs text-theme-neutrals-300 px-3 py-1">
+            {t("dm.screenshotDisclosure", { defaultValue: "Screenshots can notify the other person in this chat." })}
+          </Text>
+        )}
 
         {isRequestChat && !dmDisabled && (
           <MessageRequestBar
