@@ -2159,7 +2159,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                 multiline
               />
               {composerOpen && (
-                <View key="text-actions" style={{ flexDirection: "row", alignItems: "center", gap: COMPOSER.gap / 2, marginTop: 6, marginHorizontal: -6 }}>
+                <View key="text-actions" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: COMPOSER.gap / 2, marginTop: 6, marginHorizontal: -6 }}>
                 {!editingComment && (
                   <Pressable
                     onPress={handlePickImage}
@@ -2169,6 +2169,16 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                     style={toolControl}
                   >
                     <Icon name="Paperclip" size={20} color="#8B8D90" />
+                  </Pressable>
+                )}
+                {!editingComment && (
+                  <Pressable
+                    {...gifPress}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("comments.addGif")}
+                    style={toolControl}
+                  >
+                    <Text style={{ color: "#8B8D90", fontSize: 12, fontWeight: "700" }}>GIF</Text>
                   </Pressable>
                 )}
               <Pressable
