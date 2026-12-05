@@ -347,10 +347,10 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
 
   const DATE_RANGE_OPTIONS = useMemo(() => [
     { id: "" as DateRangeOption, label: t("filters.all") },
-    { id: "day" as DateRangeOption, label: "1d" },
-    { id: "week" as DateRangeOption, label: "1w" },
-    { id: "month" as DateRangeOption, label: "1m" },
-    { id: "year" as DateRangeOption, label: "1y" },
+    { id: "day" as DateRangeOption, label: t("leaderboard.day", "1d") },
+    { id: "week" as DateRangeOption, label: t("leaderboard.week", "1w") },
+    { id: "month" as DateRangeOption, label: t("leaderboard.month", "1m") },
+    { id: "year" as DateRangeOption, label: t("leaderboard.year", "1y") },
   ], [t]);
 
   const POST_TYPE_OPTIONS = useMemo(() => [

@@ -1134,7 +1134,7 @@ export default function HomeScreen() {
     if (filters.dateRange) items.push({
       key: "date",
       group: t("feedFilters.groupDate", "Date"),
-      label: ({ day: "1d", week: "1w", month: "1m", year: "1y" } as Record<string, string>)[filters.dateRange] ?? filters.dateRange,
+      label: t(`leaderboard.${filters.dateRange}`),
       onRemove: () => applyFilters({ ...filters, dateRange: "" }),
     });
     if (filters.sortBy !== DEFAULT_FILTERS.sortBy) {
