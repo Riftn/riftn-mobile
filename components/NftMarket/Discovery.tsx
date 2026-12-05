@@ -39,7 +39,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
     return () => sub.remove();
   }, [focused, item, collection, d.back]);
   const star = (r: Entry) => <Pressable accessibilityRole="button" accessibilityState={{ selected: d.watching(r) }}
-    accessibilityLabel={(d.watching(r) ? t('market.discovery.unwatch', { defaultValue: 'Unwatch' }) + ' ' : t('market.discovery.watch', { defaultValue: 'Watch' }) + ' ') + r.name} onPress={() => d.toggle(r)} style={s.star}>
+    accessibilityLabel={d.watching(r) ? t('market.discovery.removeWatch', { name: r.name, defaultValue: 'Remove {{name}} from watchlist' }) : t('market.discovery.addWatch', { name: r.name, defaultValue: 'Add {{name}} to watchlist' })} onPress={() => d.toggle(r)} style={s.star}>
     <Icon name="Star" size={18} color={d.watching(r) ? '#639dff' : '#a1a1aa'} fill={d.watching(r) ? '#639dff' : 'transparent'} strokeWidth={1.6} />
   </Pressable>;
   const back = <Pressable accessibilityRole="button" style={s.row} onPress={d.back}>
@@ -77,7 +77,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
     </>}
     {(!!collection || !['new', 'saved', 'search'].includes(mode)) && <Tabs options={d.periods} value={d.period} select={d.setPeriod} />}
     {collection && meta && <>
-      <View style={s.wrap}>{[[t('market.discovery.floorPrice', { defaultValue: 'Floor' }),display(meta.floor,meta.unit)],[t('market.discovery.volumeLabel', { defaultValue: 'Volume' }),display(meta.volume,meta.volumeUnit)],[t('nftMarket.actSales', { defaultValue: 'Sales' }),display(meta.sales)],[t('market.discovery.owners', { defaultValue: 'Owners' }),display(meta.owners)]].map(([label,v]) =>
+      <View style={s.wrap}>{[[t('market.discovery.floorPrice', { defaultValue: 'Floor' }),display(meta.floor,meta.unit)],[t('market.discovery.volumeLabel', { defaultValue: 'Trading volume' }),display(meta.volume,meta.volumeUnit)],[t('nftMarket.actSales', { defaultValue: 'Sales' }),display(meta.sales)],[t('market.discovery.owners', { defaultValue: 'Owners' }),display(meta.owners)]].map(([label,v]) =>
         <View key={label} style={s.stat}><Text style={s.sub}>{label}</Text><Text style={s.label}>{v}</Text></View>)}</View>
       {chart && chart.points.length > 1 ? <>
         <Text style={s.sub}>{t('market.discovery.history', { defaultValue: 'Floor history' })} · {chart.unit} · {changeText(chart.change)}</Text><Chart values={chart.points} />
@@ -96,7 +96,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
     {d.saveError && <Text accessibilityRole="alert" style={s.sub}>{t('market.discovery.saveError', { defaultValue: 'Couldn’t save this watchlist on your device.' })}</Text>}
     {!grid && <Text style={s.sub}>{d.hint}</Text>}
     {!grid && stats && <View style={s.row}><Text style={[s.sub, s.flex]}>{t('market.discovery.collection', { defaultValue: 'Collection' })}</Text>
-      <Text style={[s.sub, s.right]}>{t('market.discovery.floorPrice', { defaultValue: 'Floor' })}</Text><Text style={[s.sub, s.right]}>{d.movers ? t('market.discovery.change', { defaultValue: 'Change' }) : mode === 'sales' ? t('nftMarket.actSales', { defaultValue: 'Sales' }) : t('market.discovery.volumeLabel', { defaultValue: 'Volume' })}</Text><View style={s.star} /></View>}
+      <Text style={[s.sub, s.right]}>{t('market.discovery.floorPrice', { defaultValue: 'Floor' })}</Text><Text style={[s.sub, s.right]}>{d.movers ? t('market.discovery.change', { defaultValue: 'Change' }) : mode === 'sales' ? t('nftMarket.actSales', { defaultValue: 'Sales' }) : t('market.discovery.volumeShort', { defaultValue: 'Vol.' })}</Text><View style={s.star} /></View>}
   </View>;
   return <FlatList<Entry> key={collection ? collection.slug + (grid ? '-grid' : '-activity') : 'rankings'} data={d.rows}
     numColumns={grid ? 2 : 1} columnWrapperStyle={grid ? s.columns : undefined} contentContainerStyle={[s.content, { paddingBottom: bottom }]}
