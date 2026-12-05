@@ -7,14 +7,14 @@ import { LiveStreamEntity } from '../../services/live.service';
 import { truncate } from '../../libs/strings.util';
 import { X } from "../ui/cut-icons";
 import { Copy } from "../ui/cut-icons";
-import { LIVEPEER_RTMP_SERVER } from '../../config/constants';
-import { copyToClipboard } from '../../libs/clipboard.utils';
+import { copyToClipboard, copySecretToClipboard } from '../../libs/clipboard.utils';
 
 interface StreamDetailsTooltipProps {
   visible: boolean;
   sourceRect: { x: number; y: number; width: number; height: number } | null;
   streamEntity: LiveStreamEntity | null;
   streamKeyValue: string | null;
+  serverUrl: string | null;
   streamKeyLoading: boolean;
   streamKeyError: string | null;
   onClose: () => void;
@@ -26,6 +26,7 @@ const StreamDetailsTooltip: React.FC<StreamDetailsTooltipProps> = ({
   sourceRect,
   streamEntity,
   streamKeyValue,
+  serverUrl,
   streamKeyLoading,
   streamKeyError,
   onClose,
@@ -38,12 +39,13 @@ const StreamDetailsTooltip: React.FC<StreamDetailsTooltipProps> = ({
   const [copiedServer, setCopiedServer] = useState(false);
   const { t } = useTranslation();
 
-  const onCopy = useCallback((type: 'key' | 'server', value: string) => () => {
-    copyToClipboard(value);
+  const onCopy = useCallback((type: 'key' | 'server', value: string) => async () => {
     if (type === 'key') {
+      try { await copySecretToClipboard(value); } catch { return; }
       setCopiedKey(true);
       setTimeout(() => setCopiedKey(false), 1600);
     } else {
+      copyToClipboard(value);
       setCopiedServer(true);
       setTimeout(() => setCopiedServer(false), 1600);
     }
@@ -105,20 +107,20 @@ const StreamDetailsTooltip: React.FC<StreamDetailsTooltipProps> = ({
                       <Text className="text-white/40 text-[11px]">{t('live.detailsLoading')}</Text>
                     ) : streamKeyError ? (
                       <Text className="text-white/70 text-[11px]" numberOfLines={1}>{truncate(streamKeyError, 32)}</Text>
-                    ) : streamKeyValue ? (
+                    ) : streamKeyValue && serverUrl ? (
                       <TouchableOpacity
                         onPress={onCopy('key', streamKeyValue)}
                         className="flex-1"
                         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                       >
                         <Text className="text-white/70 text-[11px]" numberOfLines={1}>
-                          {copiedKey ? t('toasts.copied') : truncate(streamKeyValue, 36)}
+                          {copiedKey ? t('toasts.copied') : '••••••••••••'}
                         </Text>
                       </TouchableOpacity>
                     ) : (
                       <Text className="text-white/40 text-[11px]">{t('live.detailsUnavailable')}</Text>
                     )}
-                    {!copiedKey && !streamKeyLoading && streamKeyValue && <Copy size={14} color="white" />}
+                    {!copiedKey && !streamKeyLoading && !streamKeyError && serverUrl && streamKeyValue && <Copy size={14} color="white" />}
                   </View>
                 </View>
                 {streamEntity.livepeerId && (
@@ -126,19 +128,19 @@ const StreamDetailsTooltip: React.FC<StreamDetailsTooltipProps> = ({
                     {t('live.detailsLivepeerId')} <Text className="text-white/70">{truncate(streamEntity.livepeerId, 28)}</Text>
                   </Text>
                 )}
-                <View className="mt-2 flex-row items-center">
+                {serverUrl && streamKeyValue && !streamKeyLoading && !streamKeyError && <View className="mt-2 flex-row items-center">
                   <Text className="text-white/50 text-[11px] mr-1">{_copy("copy.8d6f0c73fbaf", { defaultValue: "RTMP:" })}</Text>
                   <TouchableOpacity
-                    onPress={onCopy('server', LIVEPEER_RTMP_SERVER)}
+                    onPress={onCopy('server', serverUrl)}
                     className="flex-1"
                     hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                   >
                     <Text className="text-white/70 text-[11px]" numberOfLines={1}>
-                      {copiedServer ? t('toasts.copied') : truncate(LIVEPEER_RTMP_SERVER, 40)}
+                      {copiedServer ? t('toasts.copied') : truncate(serverUrl, 40)}
                     </Text>
                   </TouchableOpacity>
                   {!copiedServer && <Copy size={14} color="white" />}
-                </View>
+                </View>}
               </View>
             </View>
         </View>

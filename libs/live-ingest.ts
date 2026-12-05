@@ -355,6 +355,11 @@ export function encoderCredentials(
 ): { server: string | null; key: string | null } {
   const key = streamKey || null;
   if (!ingestUrl) return { server: null, key };
+  // Scheduled broadcasts can arrive with a complete publish URL. The
+  // encoder appends the separate key, so never leave a key in Server.
+  if (/^rtmp:\/\/(?:livepeer\.studio|rtmp\.livepeer\.com)\/live(?:\/[^?#]*)?$/i.test(ingestUrl)) {
+    return { server: 'rtmp://rtmp.livepeer.com/live', key };
+  }
   const at = ingestUrl.indexOf('?');
   // No query means nothing is hiding in the URL — the classic two-field shape.
   if (at === -1) return { server: ingestUrl, key };
