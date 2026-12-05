@@ -63,6 +63,7 @@ export function useMentions(
   const selectionRef = useRef({ start: 0, end: 0 });
   const prevTextRef = useRef(text);
   const trackedRef = useRef<Set<string>>(new Set());
+  const queryStartRef = useRef(-1);
   const queryRef = useRef("");
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -87,13 +88,13 @@ export function useMentions(
         if (t[i] === "@") {
           // The @ has to start a word. One in the middle of a word is an
           // email address (name@example.com), not a tag.
-          if (i === 0 || /\s/.test(t[i - 1])) {
+          if (i === 0 || !/[\w@./]/.test(t[i - 1])) {
             const q = t.slice(i + 1, cursor);
-            return /^[\w.]*$/.test(q) ? q : null;
+            return /^[\w.-]*$/.test(q) ? q : null;
           }
           return null;
         }
-        if (!/[\w.]/.test(t[i])) return null;
+        if (!/[\w.-]/.test(t[i])) return null;
         i--;
       }
       return null;
@@ -106,7 +107,7 @@ export function useMentions(
       const oldText = prevTextRef.current;
 
       // ── Whole‑mention deletion ──
-      if (newText.length < oldText.length) {
+      if (newText.length === oldText.length - 1) {
         // Find where the deletion started by diffing
         let ds = 0;
         while (ds < newText.length && newText[ds] === oldText[ds]) ds++;
@@ -114,7 +115,10 @@ export function useMentions(
         for (const uname of [...trackedRef.current]) {
           const m = `@${uname}`;
           const mi = oldText.lastIndexOf(m, ds);
-          if (mi >= 0 && ds >= mi && ds <= mi + m.length) {
+          if (mi >= 0 && ds >= mi && ds <= mi + m.length &&
+              !/[\w.-]/.test(oldText[mi + m.length] ?? "") &&
+              newText === oldText.slice(0, ds) + oldText.slice(ds + 1) &&
+              (ds < mi + m.length || oldText[ds] === " ")) {
             const trailing = oldText[mi + m.length] === " " ? 1 : 0;
             const result =
               oldText.slice(0, mi) + oldText.slice(mi + m.length + trailing);
@@ -138,6 +142,7 @@ export function useMentions(
       // nothing appears or jumps under the thumb mid-delete. It comes back
       // with the next character typed.
       if (newText.length < oldText.length) {
+        queryStartRef.current = -1;
         queryRef.current = "";
         setShowSuggestions(false);
         setSuggestions([]);
@@ -151,7 +156,8 @@ export function useMentions(
       const q = extractQuery(newText, cursor);
 
       const local = q != null ? poolMatches(poolRef.current, q) : [];
-      if (q != null && (q.length >= 1 || local.length > 0)) {
+      queryStartRef.current = q == null ? -1 : cursor - q.length - 1;
+      if (q != null) {
         const opening = queryRef.current === "";
         queryRef.current = q;
         if (timerRef.current) clearTimeout(timerRef.current);
@@ -164,7 +170,7 @@ export function useMentions(
         const seen = new Set(local.map((u) => u.username.toLowerCase()));
         const pages = withLinks && needle ? pageMentionSearch(q) : [];
         const compose = () => {
-          const people = needle ? settledPeople(needle) ?? guessPeople(needle) : [];
+          const people = needle ? settledPeople(needle) ?? guessPeople(needle) : guessPeople("");
           const communities = withLinks && needle ? settledCommunities(needle) ?? guessCommunities(needle) : [];
           return [
             ...local,
@@ -211,6 +217,7 @@ export function useMentions(
           }
         }, opening ? 0 : ASK_AFTER_MS);
       } else {
+        queryStartRef.current = -1;
         queryRef.current = "";
         setShowSuggestions(false);
         setSuggestions([]);
@@ -232,9 +239,8 @@ export function useMentions(
     (user: MentionUser) => {
       const cur = prevTextRef.current;
       const q = queryRef.current;
-      const cursor = selectionRef.current.start;
-      const start = cur.lastIndexOf(`@${q}`, cursor);
-      if (start === -1) return;
+      const start = queryStartRef.current;
+      if (start < 0 || !cur.startsWith(`@${q}`, start)) return;
 
       // A community or a page types its link; only people are tracked for
       // the whole-mention backspace.
@@ -248,6 +254,7 @@ export function useMentions(
       setText(result);
       setShowSuggestions(false);
       setSuggestions([]);
+      queryStartRef.current = -1;
       queryRef.current = "";
     },
     [setText],
@@ -258,6 +265,7 @@ export function useMentions(
     trackedRef.current.clear();
     setShowSuggestions(false);
     setSuggestions([]);
+    queryStartRef.current = -1;
     queryRef.current = "";
   }, []);
 
