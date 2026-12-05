@@ -6,9 +6,11 @@ import FeedGatePreview from '../../components/Home/FeedGatePreview';
 
 jest.mock('dehub-jsx/jsx-runtime', () => require('react/jsx-runtime'));
 jest.mock('react-native', () => ({
-  View: 'View', Pressable: 'Pressable',
+  View: 'View', Text: 'Text', Pressable: 'Pressable',
   StyleSheet: { flatten: (style: unknown) => style },
 }));
+jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('../../libs/cdnImage', () => ({ isImageTransformUrl: (uri: string) => uri.startsWith('https://riftn.com/cdn-cgi/image/') }));
 jest.mock('../../components/common/SmartImage', () => ({ __esModule: true,
   default: (props: any) => require('react').createElement(require('react-native').View, { ...props, testID: 'cover-image' }),
 }));
@@ -32,7 +34,8 @@ it('a supplied public preview remains visible without mounting the paid player',
   const screen = render(<FeedAudioContent gated cover={<FeedGatePreview uri="https://example.test/preview.jpg" priority="normal" />}>
     <View testID="audio-player" />
   </FeedAudioContent>);
-  expect(screen.getByTestId('cover-image')).toBeTruthy();
+  expect(screen.getByTestId('cover-image').props.blurRadius).toBe(20);
+  expect(screen.getByText(/RIFTN/)).toBeTruthy();
   expect(screen.queryByTestId('audio-player')).toBeNull();
   fireEvent(screen.getByTestId('cover-image'), 'error');
   expect(screen.queryByTestId('cover-image')).toBeNull();
