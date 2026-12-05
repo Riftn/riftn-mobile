@@ -1,6 +1,18 @@
 import { fetchBuilderRows, periodStart, rankBuilders } from '../../libs/top-builders';
 
 describe('fetchBuilderRows', () => {
+  it('counts December votes on an older request without moving its November ship award', () => {
+    const row = {
+      id: 'old', author_wallet_address: '0xa', status: 'shipped',
+      created_at: '2026-10-10', updated_at: '2026-12-03', shipped_at: '2026-11-02',
+      vote_count: 7, period_votes: 2,
+    };
+    expect(rankBuilders([row], [], Date.parse('2026-12-01'), [])[0]).toMatchObject({
+      shipped: 0, votes: 2, points: 2,
+    });
+    expect(rankBuilders([row], [], 0, [])[0]).toMatchObject({ shipped: 1, votes: 7, points: 17 });
+  });
+
   it('includes qualifying activity after the API row limit', async () => {
     const date = '2026-11-26T01:00:00Z';
     const comments = Array.from({ length: 1000 }, (_, index) => ({

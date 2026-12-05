@@ -7,8 +7,7 @@
  *   +2  for each comment on someone else's request (counts up to 20 comments)
  *
  * Team accounts are left out so the board shows the community.
- * "This month" counts ships by the day they shipped, upvotes on requests
- * posted this month, and comments written this month.
+ * "This month" counts ships by the day they shipped, votes cast this month, and comments written this month.
  */
 
 import { ASSISTANT_ADDRESS } from './assistant';
@@ -35,6 +34,8 @@ export interface BuilderRequestRow {
   vote_count: number | null;
   created_at: string;
   updated_at: string;
+  shipped_at?: string | null;
+  period_votes?: number;
 }
 
 export interface BuilderCommentRow {
@@ -123,11 +124,18 @@ export function rankBuilders(
     authorOf.set(r.id, wallet);
     if (TEAM_ACCOUNTS.has(wallet)) continue;
     const b = get(wallet);
-    if (SHIPPED.has(r.status) && Date.parse(r.updated_at) >= since) {
+    const shippedAt = r.shipped_at === undefined ? r.updated_at : r.shipped_at;
+    // Even without a historical receipt, a currently shipped request created
+    // this month can only have shipped this month.
+    if (SHIPPED.has(r.status) && (since === 0 || Date.parse(shippedAt ?? r.created_at) >= since)) {
       b.shipped += 1;
-      if (!b.lastShippedAt || r.updated_at > b.lastShippedAt) b.lastShippedAt = r.updated_at;
+      if (shippedAt && (!b.lastShippedAt || shippedAt > b.lastShippedAt)) b.lastShippedAt = shippedAt;
     }
-    if (Date.parse(r.created_at) >= since) b.votes += Math.max(0, r.vote_count ?? 0);
+    if (since !== 0 && r.period_votes !== undefined) {
+      b.votes += Math.max(0, r.period_votes);
+    } else if (Date.parse(r.created_at) >= since) {
+      b.votes += Math.max(0, r.vote_count ?? 0);
+    }
   }
 
   for (const c of comments) {

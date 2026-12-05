@@ -86,12 +86,22 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
   );
 }
 
-function useTopBuilderRows() {
+function useTopBuilderRows(since: number) {
   return useQuery({
-    queryKey: ["feature-top-builders", "profiles"],
+    queryKey: ["feature-top-builders", "activity", since],
     queryFn: async () => {
+      // Older database deployments still serve the board during rollout.
+      let legacy = false;
       const [requests, commentRows]: [BuilderRequestRow[], BuilderCommentRow[]] = await Promise.all([
-        fetchBuilderRows((limit, afterId) => {
+        fetchBuilderRows(async (limit, afterId) => {
+          if (!legacy) {
+            const activity = supabase.rpc('builder_request_activity', {
+              p_since: since ? new Date(since).toISOString() : null,
+            }).order('id').limit(limit);
+            const result = await (afterId === null ? activity : activity.gt('id', afterId));
+            if (result.error?.code !== 'PGRST202') return result;
+            legacy = true;
+          }
           const query = supabase
             .from("feature_requests")
             .select("id,author_wallet_address,status,vote_count,created_at,updated_at")
@@ -119,10 +129,11 @@ function useTopBuilderRows() {
 }
 
 function useTopBuilders(period: BuilderPeriod) {
-  const q = useTopBuilderRows();
+  const since = periodStart(period);
+  const q = useTopBuilderRows(since);
   const builders = useMemo(
-    () => (q.data ? rankBuilders(q.data.requests, q.data.comments, periodStart(period), q.data.profiles) : []),
-    [q.data, period],
+    () => (q.data ? rankBuilders(q.data.requests, q.data.comments, since, q.data.profiles) : []),
+    [q.data, since],
   );
   return { builders, isLoading: q.isLoading, refetch: q.refetch };
 }
