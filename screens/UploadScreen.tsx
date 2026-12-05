@@ -52,6 +52,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { shareAudioWhenSilent } from "../libs/videoAudioMixing";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
 import * as FileSystem from "expo-file-system/legacy";
+import * as VideoThumbnails from "expo-video-thumbnails";
 import { captureVideoCover } from "../libs/videoCover";
 import {
   runWithPermissions,
@@ -585,6 +586,13 @@ export default function UploadScreen() {
   const [coverPictureDraft, setCoverPictureDraft] = useState<string | null>(null);
   // The plain frame the cover was taken from, so edits are painted on it only once.
   const rawThumbRef = useRef<string | null>(null);
+  // Invalidate old auto captures and edits when the confirmed cover changes.
+  const coverRevision = useRef(0);
+  const pendingFrame = useRef(0);
+  useEffect(() => () => { pendingFrame.current++; }, [
+    showVideoTrim, pickedVideo?.uri, videoEditOpts, coverPictureDraft, videoColourDraft,
+    videoCropDraft, videoPiecesDraft, videoTextsDraft, videoDestructDraft, videoAltDraft,
+  ]);
   const bakedThumbs = useRef(new Set<string>());
   const restoringVideo = useRef<Draft | null>(null);
   useEffect(() => {
@@ -979,10 +987,11 @@ export default function UploadScreen() {
     isAudioRecording ||
     (!isLiveMode && !pickedVideo && pickedImages.length >= imageLimit);
   const showMediaButton = !mediaDisabled;
+  const videoPoster = coverUri || thumbnailUri;
   // "Preview": the post as the real feed card draws it, from what is on the phone.
   const previewItem = useMemo(() => {
     const body = bodyText.trim();
-    const cover = coverUri || thumbnailUri || undefined;
+    const cover = videoPoster || undefined;
     return {
       postType: pickedVideo ? "video" : pickedImages.length ? "feed-images" : "feed-simple",
       name: titleText.trim(),
@@ -995,7 +1004,7 @@ export default function UploadScreen() {
       createdAt: new Date().toISOString(),
       views: 0,
     } as any;
-  }, [bodyText, titleText, pickedImages, pickedVideo, coverUri, thumbnailUri, authUser]);
+  }, [bodyText, titleText, pickedImages, pickedVideo, videoPoster, authUser]);
   // Camera only ever starts a fresh capture, so it goes as soon as media exists.
   const showCameraButton = !isLiveMode && !hasMedia && !isAudioRecording;
   // audio button disabled when: any media is selected (but not during recording — that's the audio button's own mode)
@@ -2115,11 +2124,17 @@ export default function UploadScreen() {
   }, [nav, clearActiveDraft]);
 
   const generateThumbnail = useCallback(async (uri: string) => {
+    const revision = ++coverRevision.current;
+    rawThumbRef.current = null;
+    setThumbnailUri(null);
+    setCoverPictureDraft(null);
     try {
-      setThumbnailUri(await captureVideoCover(uri));
+      const frame = await captureVideoCover(uri);
+      if (revision !== coverRevision.current) return;
+      rawThumbRef.current = frame;
+      setThumbnailUri(frame);
     } catch (err) {
       console.warn("[UploadScreen] thumbnail generation failed:", err);
-      setThumbnailUri(null);
     }
   }, []);
 
@@ -2564,6 +2579,8 @@ export default function UploadScreen() {
 
 
   const handleRemoveVideo = useCallback(() => {
+    coverRevision.current++;
+    rawThumbRef.current = null;
     setPickedVideo(null);
     setIsMuted(true);
     setThumbnailUri(null);
@@ -2811,9 +2828,9 @@ export default function UploadScreen() {
     setVideoTextsDraft(videoEdits?.texts ?? []);
     setVideoDestructDraft(videoDestruct);
     setVideoAltDraft(pickedVideo.description ?? "");
-    setCoverPictureDraft(null);
+    setCoverPictureDraft(coverUri);
     setShowVideoTrim(true);
-  }, [pickedVideo, player, videoTrim, videoCoverAt, videoEdits, videoDestruct]);
+  }, [pickedVideo, player, videoTrim, videoCoverAt, videoEdits, videoDestruct, coverUri]);
 
   const soundPickerSheet = (
       <WhenOpened open={showSoundPicker}>
@@ -3653,12 +3670,21 @@ export default function UploadScreen() {
             {!isLiveMode && mediaMode === "video" && pickedVideo && (
               <View onLayout={videoBox.onLayout}>
               <View className="mt-3 rounded-xl overflow-hidden border border-theme-neutrals-700 relative self-start" style={videoBox.style}>
-                <VideoView
-                  player={player}
-                  style={videoBox.video ?? { width: "100%", height: "100%", backgroundColor: "#111" }}
-                  contentFit={videoBox.video ? "cover" : "contain"}
-                  nativeControls={false}
-                />
+                {videoPoster ? (
+                  <SmartImage
+                    source={{ uri: videoPoster }}
+                    recyclingKey={videoPoster}
+                    style={{ width: "100%", height: "100%", backgroundColor: "#111" }}
+                    contentFit="contain"
+                  />
+                ) : (
+                  <VideoView
+                    player={player}
+                    style={videoBox.video ?? { width: "100%", height: "100%", backgroundColor: "#111" }}
+                    contentFit={videoBox.video ? "cover" : "contain"}
+                    nativeControls={false}
+                  />
+                )}
                 {/* One button. The whole preview opens the edit screen people see
                     when they first add a video: cover, trim, crop, looks, timer, alt
                     text, sound, replace and remove all live there. */}
@@ -4837,13 +4863,25 @@ export default function UploadScreen() {
                 console.error("[UploadScreen] cover image pick error:", err);
               }
             }}
-            onCoverFrame={(uri) => {
-              rawThumbRef.current = uri;
-              setThumbnailUri(uri);
-              setCoverUri(null);
-            }}
             onClose={() => setShowVideoTrim(false)}
-            onConfirm={() => {
+            onConfirm={async () => {
+              // Capture only the confirmed time. Earlier scrub gestures and Cancel
+              // must never write a different frame into the draft.
+              const request = ++pendingFrame.current;
+              const at = videoEditOpts.coverAt;
+              let raw = rawThumbRef.current;
+              if (!coverPictureDraft && at != null && (at !== videoCoverAt || !raw || coverUri)) {
+                const time = Math.max(0, Math.min(Math.floor(at * 1000), Math.ceil(dur * 1000) - 1));
+                const frame = await VideoThumbnails.getThumbnailAsync(pickedVideo.uri, { time, quality: 0.9 }).catch(() => null);
+                if (request !== pendingFrame.current) return;
+                if (!frame) {
+                  toastError(t("upload.coverFrameFailed", { defaultValue: "Couldn’t load that frame. Try choosing it again." }));
+                  return;
+                }
+                raw = frame.uri;
+                rawThumbRef.current = raw;
+              }
+              const revision = raw || at != null ? ++coverRevision.current : coverRevision.current;
               // Split / Delete: the kept pieces, and the trim that holds them.
               const plan = keepPlan(videoEditOpts.trimStart ?? 0, videoEditOpts.trimEnd ?? dur, videoPiecesDraft.splits, videoPiecesDraft.dropped);
               const start = plan.trimStart;
@@ -4878,11 +4916,10 @@ export default function UploadScreen() {
               setVideoDestruct(videoDestructDraft);
               const description = videoAltDraft.trim() || undefined;
               setPickedVideo((prev) => (prev ? { ...prev, description } : prev));
-              if (coverPictureDraft) setCoverUri(coverPictureDraft);
+              setCoverUri(coverPictureDraft);
+              if (!coverPictureDraft && raw) setThumbnailUri(raw);
               setShowVideoTrim(false);
               // The cover shows the edits too: paint them on the plain frame.
-              const raw = rawThumbRef.current;
-              if (!coverPictureDraft && raw && !keep && thumbnailUri && bakedThumbs.current.has(thumbnailUri)) setThumbnailUri(raw);
               if (!coverPictureDraft && raw && keep && studioPaintLib) {
                 const base = studioPaintLib.defaultEdits();
                 const e = keep ?? {};
@@ -4892,7 +4929,11 @@ export default function UploadScreen() {
                   lookId: e.look ?? "normal",
                   strength: e.strength ?? 100,
                   adjust: e.adjust ?? base.adjust,
-                }, "image/jpeg").then((r) => { bakedThumbs.current.add(r.uri); setThumbnailUri(r.uri); }).catch(() => undefined);
+                }, "image/jpeg").then((r) => {
+                  if (revision !== coverRevision.current) return;
+                  bakedThumbs.current.add(r.uri);
+                  setThumbnailUri(r.uri);
+                }).catch(() => undefined);
               }
             }}
           >
