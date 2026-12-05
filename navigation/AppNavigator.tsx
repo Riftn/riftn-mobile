@@ -807,6 +807,12 @@ function AppNavigatorContent() {
             />
             <Stack.Screen
               name={ScreenNames.Chat}
+              // The thread handles horizontal drags in its message and media controls.
+              // Keep back on the edge and give the interactive pop a solid theme fill.
+              options={Platform.OS === 'ios' ? {
+                fullScreenGestureEnabled: false,
+                contentStyle: { backgroundColor: overDrawerFill },
+              } : undefined}
               // The chat's own first render is ~0.3s: its header comes first
               // so the slide starts at the tap.
               getComponent={() => deferredScreen(...CHAT, ChatRouteShell, { shellFirst: true })}
