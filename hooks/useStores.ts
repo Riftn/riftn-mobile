@@ -1,3 +1,4 @@
+import { readProducts } from "../libs/store-csv";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Stores data layer
@@ -260,6 +261,35 @@ export function useMyListings() {
       return (data || []) as StoreListing[];
     },
     enabled: !!wallet,
+  });
+}
+
+export function useStoreImport() {
+  const wallet = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ store, csv }: { store: { id: string; wallet_address: string }; csv: string }) => {
+      if (!wallet || wallet.toLowerCase() !== store.wallet_address.toLowerCase()) throw new Error('Check the selected store.');
+      const products = readProducts(csv);
+      const hash = (await import('ethers')).utils.id;
+      // Stable store-scoped identifiers protect against retries after a lost response.
+      const batch = products.map(product => {
+        const key = hash(store.id + ':' + product.title.toLowerCase()).slice(2, 34);
+        const id = [key.slice(0, 8), key.slice(8, 12), key.slice(12, 16), key.slice(16, 20), key.slice(20)].join('-');
+        return {
+          ...product, id, store_id: store.id, wallet_address: wallet.toLowerCase(),
+          status: 'active', category: 'other', condition: 'new', images: [], is_digital: false,
+        };
+      });
+      const { error } = await withWalletHeader(supabase.from('store_listings').insert(batch), wallet);
+      if (error?.code === '23505') throw new Error('A product was already imported. Remove duplicate titles and retry.');
+      if (error) throw new Error(error.message);
+      return batch.length;
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['my-store-listings'] });
+      qc.invalidateQueries({ queryKey: ['store-listings-browse'] });
+    },
   });
 }
 
