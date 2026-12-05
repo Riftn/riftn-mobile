@@ -33,7 +33,7 @@ import {
   videoLooksSupported,
   type VideoLookId,
 } from "../components/LiveProducer/videoLooks";
-import ExternalStreamingOverlay from "../components/LiveProducer/ExternalStreamingOverlay";
+import ExternalStreamingOverlay, { useProducerCredentials } from "../components/LiveProducer/ExternalStreamingOverlay";
 import TipAnimationsOverlay from "../components/LiveProducer/TipAnimationsOverlay";
 import ReactionOverlay from "../components/LiveProducer/ReactionOverlay";
 import LiveEventBanner from "../components/LiveViewer/LiveEventBanner";
@@ -140,7 +140,8 @@ const LiveProducerScreen: React.FC = () => {
    * reached any other way (a resumed stream, a deep link) arrives without one,
    * and the overlay must not fall back to a host this stream does not live on.
    */
-  const [fetchedIngestUrl, setFetchedIngestUrl] = useState<string | null>(null);
+  const [fetchedIngest, setFetchedIngest] = useState<{ id: string; url: string } | null>(null);
+  const fetchedIngestUrl = fetchedIngest && fetchedIngest.id === streamId ? fetchedIngest.url : null;
   const [cameraFacing, setCameraFacing] = useState<"front" | "back">("front");
   const [videoLook, setVideoLook] = useState<VideoLookId>("none");
   const [looksOpen, setLooksOpen] = useState(false);
@@ -969,14 +970,22 @@ const LiveProducerScreen: React.FC = () => {
     [publisherFailed, setPublisherConnected, stage, end, t]
   );
 
+  const needsEncoder = externalMode || showDetailsModal;
+  const credentials = useProducerCredentials(
+    needsEncoder && !!(streamEntity || ingestOverride || ingestUrl),
+    ingestOverride ? "livepeer" : (streamEntity as any)?.provider,
+    ingestOverride ? null : ingestUrl || fetchedIngestUrl,
+    ingestOverride?.streamKey || streamKeyValue || streamKey,
+  );
+
   // Only on demand: the URL is owner-only and nobody who stays on the camera
   // ever needs it.
   useEffect(() => {
-    if (!externalMode || !streamId || ingestUrl || fetchedIngestUrl) return;
+    if (!needsEncoder || ingestOverride || !streamId || ingestUrl || fetchedIngestUrl) return;
     let cancelled = false;
     getIngestUrl(streamId)
       .then((res: any) => {
-        if (!cancelled && res?.ingestUrl) setFetchedIngestUrl(res.ingestUrl);
+        if (!cancelled && res?.ingestUrl) setFetchedIngest({ id: streamId, url: res.ingestUrl });
       })
       .catch(() => {
         /* The overlay shows an em dash rather than a wrong address. */
@@ -984,7 +993,7 @@ const LiveProducerScreen: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [externalMode, streamId, ingestUrl, fetchedIngestUrl]);
+  }, [needsEncoder, ingestOverride, streamId, ingestUrl, fetchedIngestUrl]);
 
   const handleExitExternal = useCallback(() => {
     setExternalMode(false);
@@ -1423,12 +1432,10 @@ const LiveProducerScreen: React.FC = () => {
         {externalMode ? (
           <View className="absolute inset-0 bg-zinc-900 items-center justify-center z-10">
             <ExternalStreamingOverlay
-              streamKeyValue={streamKeyValue}
+              {...credentials}
               streamKeyLoading={streamKeyLoading}
               onExitExternal={handleExitExternal}
               isLive={stage === "live"}
-              ingestUrl={ingestUrl || fetchedIngestUrl}
-              provider={(streamEntity as any)?.provider}
             />
           </View>
         ) : null}
@@ -1733,7 +1740,8 @@ const LiveProducerScreen: React.FC = () => {
           visible={showDetailsModal && !uiHidden}
           sourceRect={sourceRect}
           streamEntity={streamEntity}
-          streamKeyValue={streamKeyValue}
+          streamKeyValue={credentials.encoderKey}
+          serverUrl={credentials.serverUrl}
           streamKeyLoading={streamKeyLoading}
           streamKeyError={streamKeyError}
           onClose={closeDetails}

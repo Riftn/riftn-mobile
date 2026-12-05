@@ -13,37 +13,20 @@ import { copyToClipboard, copySecretToClipboard } from '../../libs/clipboard.uti
 import { encoderKeyService, type EncoderCredentials } from '../../services/encoder-key.service';
 
 interface ExternalStreamingOverlayProps {
-  streamKeyValue: string | null;
+  encoderKey: string | null;
+  serverUrl: string | null;
+  permanent: boolean;
   streamKeyLoading: boolean;
   onExitExternal: () => void;
   isLive?: boolean;
-  /**
-   * This stream's own ingest endpoint, from the mint or /ingesturl.
-   *
-   * It is not a constant. Streams provisioned on the self-hosted ingest
-   * publish to that host, not to Livepeer, and handing their creator
-   * Livepeer's endpoint points OBS at a server that will never accept the
-   * key. Livepeer's address is the fallback for a Livepeer stream whose URL
-   * has not arrived yet, and for nothing else.
-   */
-  ingestUrl?: string | null;
-  /** 'mediamtx' for a self-hosted stream; absent on the older Livepeer ones. */
-  provider?: string | null;
 }
 
-const COPY_HIT_SLOP = { top: 12, bottom: 12 } as const;
-
-const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
-  streamKeyValue,
-  streamKeyLoading,
-  onExitExternal,
-  isLive = false,
-  ingestUrl,
-  provider,
-}) => {
-  const { t } = useTranslation();
-  const navigation = useNavigation<any>();
-
+export function useProducerCredentials(
+  enabled: boolean,
+  provider: string | null | undefined,
+  ingestUrl: string | null | undefined,
+  streamKeyValue: string | null | undefined,
+) {
   /**
    * The creator's PERMANENT credentials.
    *
@@ -60,20 +43,20 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
   const user = useUser();
   const wallet = user?.walletAddress || user?.address;
   const focused = useIsFocused();
-  const [pair, setPair] = useState<{ owner: string; credentials: EncoderCredentials } | null>(null);
-  const permanent = focused && provider === 'mediamtx' && pair && pair.owner === wallet ? pair.credentials : null;
+  const [pair, setPair] = useState<{ owner: string; credentials: EncoderCredentials | null } | null>(null);
+  const usePermanent = enabled && focused && !!wallet && provider === 'mediamtx';
+  const permanent = usePermanent && pair?.owner === wallet ? pair?.credentials : null;
 
   useEffect(() => {
     setPair(null);
-    if (!focused || !wallet || provider !== 'mediamtx') return;
+    if (!usePermanent || !wallet) return;
     let alive = true;
     void encoderKeyService.get().then(credentials => {
-      if (alive && credentials.server && credentials.streamKey) setPair({ owner: wallet, credentials });
-    }).catch(() => undefined);
+      if (alive) setPair({ owner: wallet, credentials: credentials?.server && credentials.streamKey ? credentials : null });
+    }).catch(() => { if (alive) setPair({ owner: wallet, credentials: null }); });
     return () => { alive = false; };
-  }, [provider, wallet, focused]);
+  }, [usePermanent, wallet]);
 
-  const onCopy = (value: string) => () => copyToClipboard(value);
   // OBS joins Server and Stream Key with a slash, so the credentials in a
   // self-hosted URL's query string have to be on the KEY side of that join —
   // otherwise the stream key lands inside the password and the gate refuses it.
@@ -83,6 +66,26 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
   const serverUrl = permanent ? permanent.server : perStream.server;
   const encoderKey = permanent ? permanent.streamKey : perStream.key;
 
+  if (!enabled || !focused || (usePermanent && pair?.owner !== wallet)) {
+    return { serverUrl: null, encoderKey: null, permanent: false };
+  }
+  return { serverUrl, encoderKey, permanent: !!permanent };
+}
+
+const COPY_HIT_SLOP = { top: 12, bottom: 12 } as const;
+
+const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
+  encoderKey,
+  streamKeyLoading,
+  onExitExternal,
+  isLive = false,
+  serverUrl,
+  permanent,
+}) => {
+  const { t } = useTranslation();
+  const navigation = useNavigation<any>();
+
+  const onCopy = (value: string) => () => copyToClipboard(value);
   const placeholder = streamKeyLoading ? t('common.loading', 'Loading…') : '—';
 
   return (

@@ -370,6 +370,13 @@ describe("encoderCredentials", () => {
   const KEY = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718";
   const PLAYBACK = "2990f3b7a1a4627ae7bf3455";
 
+  it('splits scheduled Livepeer credentials without duplicating the embedded key', () => {
+    for (const host of ['livepeer.studio', 'rtmp.livepeer.com']) {
+      const pair = encoderCredentials(`rtmp://${host}/live/${KEY}`, KEY);
+      expect(pair).toEqual({ server: 'rtmp://rtmp.livepeer.com/live', key: KEY });
+    }
+  });
+
   it("splits a self-hosted URL at the host so the key never reaches the password", () => {
     const url = `rtmp://live.dehub.io/${PLAYBACK}-rtmp?user=dehub&pass=${KEY}`;
     const { server, key } = encoderCredentials(url, KEY);
