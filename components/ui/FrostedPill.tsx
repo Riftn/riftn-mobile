@@ -23,6 +23,8 @@ function FadingBlur({ children }: { children: React.ReactNode }) {
   );
 }
 
+const ignoreScroll = () => () => {};
+const still = () => false;
 const androidScrollSnapshot = () => Platform.OS === "android" && isFeedScrolling();
 const subscribeAndroidScroll = (notify: () => void) => {
   if (Platform.OS !== "android") return () => {};
@@ -60,7 +62,8 @@ export default function FrostedPill({ tint, borderRadius, bordered = true, live 
   const target = useFrostedSource();
   const surfaceActive = useFeedSurfaceActive();
   const { isLight } = useAppTheme();
-  const scrolling = useSyncExternalStore(subscribeAndroidScroll, androidScrollSnapshot, androidScrollSnapshot);
+  const samplesFeed = live && androidFrostSupported && !!target && surfaceActive;
+  const scrolling = useSyncExternalStore(samplesFeed ? subscribeAndroidScroll : ignoreScroll, samplesFeed ? androidScrollSnapshot : still, still);
   // iPhone's dark glass is for the dark themes only. Under System Light it put
   // a smoked slab behind ink icons (bottom bar, page headers, tab strips) and
   // they disappeared; System Light takes the pale frost below on both phones.
@@ -68,7 +71,7 @@ export default function FrostedPill({ tint, borderRadius, bordered = true, live 
   // Opacity on a covered page does not stop native blur target sampling.
   // Each Android blur consumer redraws the full feed-sized target. Keep the
   // existing material while it moves; resume sampling only after it settles.
-  const blur = live && androidFrostSupported && !!target && surfaceActive && !scrolling;
+  const blur = samplesFeed && !scrolling;
   if (isLight) {
     // Written in light colours on purpose and kept out of the colour pass: the
     // dark material turned around came out grey, with its top highlight

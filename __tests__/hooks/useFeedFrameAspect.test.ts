@@ -68,3 +68,18 @@ describe('feed frame stability', () => {
     expect(view.result.current).toBe(0.5);
   });
 });
+
+it('does not ask already measured rows to render on each stop', () => {
+  const renders = jest.fn();
+  const view = renderHook(() => {
+    renders();
+    return useFeedFrameAspect('measured-unchanged', 1.5, true, true, 1.5);
+  });
+  const before = renders.mock.calls.length;
+  for (let i = 0; i < 5; i++) {
+    act(() => setFeedScrolling(true));
+    act(() => setFeedScrolling(false));
+  }
+  expect(view.result.current).toBe(1.5);
+  expect(renders).toHaveBeenCalledTimes(before);
+});

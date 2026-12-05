@@ -115,7 +115,27 @@ function format(lum, a) {
  * background, where pure black (media wells) and see-through blacks (scrims
  * over pictures) stay as they are.
  */
+// Recycled rows use the same small palette with fresh props. Cache the
+// converted colour by role, never the element or its possibly cloned props.
+const converted = new Map();
 function toneColor(color, fill, text, cap) {
+  if (typeof color !== "string") return color;
+  const role = (cap || 0) * 4 + (fill ? 2 : 0) + (text ? 1 : 0);
+  let palette = converted.get(role);
+  if (!palette) {
+    if (converted.size >= 16) converted.clear();
+    palette = new Map();
+    converted.set(role, palette);
+  }
+  const hit = palette.get(color);
+  if (hit !== undefined) return hit;
+  const result = convertColor(color, fill, text, cap);
+  if (palette.size >= 512) palette.clear();
+  palette.set(color, result);
+  return result;
+}
+
+function convertColor(color, fill, text, cap) {
   const rgba = parse(color);
   if (!rgba || rgba[3] === 0) return color;
   // Text also counts the cool slate greys some screens use for muted copy

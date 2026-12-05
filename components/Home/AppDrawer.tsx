@@ -1,4 +1,5 @@
 /** The key useSurfaceDraft gave this field on the App screen, so a saved query survives the switch. */
+import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, memo } from "react";
@@ -1060,6 +1061,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   scrollOffsetRef.current = gridScroll;
   const gridTop = useSharedValue(0);
   const gridGesture = useMemo(() => Gesture.Native(), []);
+  const panelEvents = usePanelScrollEvents({}, visible);
   const canPull = useSharedValue(true);
   const panGesture = Gesture.Pan()
     .enabled(visible && !menuReorder.draggingId)
@@ -1701,6 +1703,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         <GestureDetector gesture={gridGesture}>
         <Animated.ScrollView
           ref={menuReorder.scrollRef}
+          {...panelEvents}
           onLayout={(event) => {
             gridTop.value = event.nativeEvent.layout.y;
             menuReorder.onViewportLayout(event);

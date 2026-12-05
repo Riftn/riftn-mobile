@@ -20,15 +20,12 @@ import { Toaster } from "sonner-native";
 import { createToastTheme } from "./theme/toastTheme";
 import { LIGHT_PAGE_FILL } from "./theme/colors";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { IsRestoringProvider, QueryClientProvider } from "@tanstack/react-query";
 import { RiftPurchaseRecovery } from "./hooks/useRiftTipCredits";
 import {
   queryClient,
-  queryCachePersister,
-  markRestoredCacheStale,
+  restoreQueryCache,
   startQueryCachePersistence,
-  PERSIST_MAX_AGE,
-  PERSIST_BUSTER,
 } from "./config/queryClient";
 import "./global.css";
 import MagneticDockCover from "./components/common/MagneticDockCover";
@@ -254,8 +251,28 @@ ExpoSplashScreen.preventAutoHideAsync().catch(() => {
 // of SVGs that swap once the font lands.
 const iconFontLoad = loadIconFont();
 
+function RestoredQueries({ children }: { children: React.ReactNode }) {
+  const [restoring, setRestoring] = useState(true);
+  const restore = useRef<Promise<void> | null>(null);
+  useEffect(() => {
+    let mounted = true;
+    const finish = () => { if (mounted) setRestoring(false); };
+    // A corrupt or expired snapshot must never block network queries.
+    restore.current ??= restoreQueryCache();
+    void restore.current.then(finish, finish);
+    return () => { mounted = false; };
+  }, []);
+  useEffect(() => {
+    if (!restoring) return startQueryCachePersistence();
+  }, [restoring]);
+  return (
+    <QueryClientProvider client={queryClient}>
+      <IsRestoringProvider value={restoring}>{children}</IsRestoringProvider>
+    </QueryClientProvider>
+  );
+}
+
 export default function App() {
-  useEffect(startQueryCachePersistence, []);
   const { hasInternet } = useNetworkStatus();
   const [languageSettled, setLanguageSettled] = useState(isLanguageReady);
   useEffect(() => {
@@ -356,20 +373,7 @@ export default function App() {
     <AppThemeProvider>
       <I18nextProvider i18n={i18n}>
       <ErrorBoundary showDetails={__DEV__}>
-        <PersistQueryClientProvider
-          client={queryClient}
-          persistOptions={{
-            persister: queryCachePersister,
-            maxAge: PERSIST_MAX_AGE,
-            buster: PERSIST_BUSTER,
-          }}
-          // Restored data paints instantly and is then revalidated. Without
-          // this it would not be: a hydrated entry keeps its original
-          // timestamp, so a cold start inside the 5-minute staleTime issues no
-          // refetch and the feed shows the counts from last time the app was
-          // open. See markRestoredCacheStale.
-          onSuccess={markRestoredCacheStale}
-        >
+        <RestoredQueries>
         <ThemedRootView>
           <SafeAreaProvider initialMetrics={initialSafeAreaMetrics} className="flex-1 select-none">
             <ThemeVarsLayer>
@@ -465,7 +469,7 @@ export default function App() {
             </ThemeVarsLayer>
           </SafeAreaProvider>
         </ThemedRootView>
-        </PersistQueryClientProvider>
+        </RestoredQueries>
       </ErrorBoundary>
       </I18nextProvider>
     </AppThemeProvider>

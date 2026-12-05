@@ -1,3 +1,4 @@
+import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { LiveDot } from "../common/LiveDot";
 import SkeletonBlock from '../Feed/SkeletonBlock';
 /**
@@ -283,6 +284,7 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
   onRefresh,
   feedRef,
 }) => {
+  const scrollLifecycle = useFeedScrollLifecycle(onScrollBegin, onScrollEnd, active);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { width } = useWindowDimensions();
@@ -494,8 +496,10 @@ const CinematicLive: React.FC<CinematicLiveProps> = ({
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         onScroll={scrollHandler}
-        onScrollBeginDrag={onScrollBegin}
-        onMomentumScrollEnd={onScrollEnd}
+        onScrollBeginDrag={scrollLifecycle.begin}
+        onScrollEndDrag={scrollLifecycle.endDrag}
+        onMomentumScrollBegin={scrollLifecycle.momentumBegin}
+        onMomentumScrollEnd={scrollLifecycle.momentumEnd}
         scrollEventThrottle={24}
         refreshControl={
           <DeHubRefreshControl

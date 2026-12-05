@@ -19,6 +19,7 @@ module.exports = {
   moduleNameMapper: {
     '^@env$': '<rootDir>/__mocks__/@env.ts',
     // babel.config.js's jsxImportSource; a folder here, not a package.
+    '^dehub-jsx$': '<rootDir>/libs/jsx/create-element.js',
     '^dehub-jsx/(.*)$': '<rootDir>/libs/jsx/$1',
     '\\.(jpg|jpeg|gif|webp|svg|wav|mp3|m4a|html|ttf)$': '<rootDir>/__mocks__/fileMock.js',
     '\\.css$': '<rootDir>/__mocks__/styleMock.js',

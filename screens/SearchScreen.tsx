@@ -1,3 +1,4 @@
+import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { createSearchRequestGuard } from '../libs/search-request-guard';
 import ThemePanel from '../components/ui/ThemePanel';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -239,6 +240,7 @@ function LiveWhileFocused({ content, trending, hasSearched, inputFocused }: {
   inputFocused: boolean;
 }) {
   const focused = useIsFocusedLazy();
+  const panelEvents = usePanelScrollEvents({}, focused);
   useEffect(() => {
     content.setLive(focused && hasSearched);
     trending.setLive(focused && !hasSearched && !inputFocused);
@@ -971,6 +973,7 @@ const SearchScreen: React.FC = () => {
             onEndReached={handleLoadMore}
             onEndReachedThreshold={0.5}
             ListFooterComponent={ListFooter}
+            {...panelEvents}
             onScroll={scrollHandler}
             scrollEventThrottle={16}
             scrollIndicatorInsets={{ top: headerHeight }}
@@ -1033,6 +1036,7 @@ const SearchScreen: React.FC = () => {
               </View>
             ) : null
           }
+          {...panelEvents}
           onScroll={scrollHandler}
           scrollEventThrottle={16}
           scrollIndicatorInsets={{ top: headerHeight }}
@@ -1194,6 +1198,7 @@ const SearchScreen: React.FC = () => {
         removeClippedSubviews={false}
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
+        {...panelEvents}
         onScroll={scrollHandler}
         scrollEventThrottle={16}
         scrollIndicatorInsets={{ top: headerHeight }}

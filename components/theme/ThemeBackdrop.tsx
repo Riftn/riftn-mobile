@@ -4,7 +4,7 @@ import { WebView } from "react-native-webview";
 import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system/legacy";
 import { useAppTheme } from "../../context/ThemeContext";
-import { isThemeBackdropVisible, subscribeThemeBackdrop } from "../../libs/themeBackdrop";
+import { isBackdropOnScreen, isThemeBackdropVisible, subscribeThemeBackdrop } from "../../libs/themeBackdrop";
 import { isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from "../../libs/scrollActivity";
 import { createLogger } from "../../libs/logger";
 import { visualActivity } from "../../libs/visualActivity";
@@ -194,7 +194,7 @@ const ThemeBackdrop: React.FC = () => {
     let stop: ReturnType<typeof setTimeout> | undefined;
     const syncClock = () => {
       clearTimeout(stop);
-      if (!getBackdropFrost() || !visualActivity.isVisualActive() || !isThemeBackdropVisible()) {
+      if (!getBackdropFrost() || !visualActivity.isVisualActive() || !isBackdropOnScreen()) {
         ticker.setActive(false);
       } else if (isFeedScrolling()) {
         ticker.setActive(true);

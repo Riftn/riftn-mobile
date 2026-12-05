@@ -1,3 +1,4 @@
+import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import React, {
   forwardRef,
   memo,
@@ -164,6 +165,7 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
   showCloseButton = true,
   onClose,
 }, ref) => {
+  const scrollLifecycle = useFeedScrollLifecycle(onScrollBegin, onScrollEnd);
   const { t } = useTranslation();
   const { colors, skin, isMinimal } = useAppTheme();
   const sheetBackground = skin
@@ -416,9 +418,10 @@ const ImageFeedDrawer = forwardRef<ImageFeedDrawerHandle, ImageFeedDrawerProps>(
                 overScrollMode="never"
                 onScroll={scrollHandler}
                 scrollEventThrottle={16}
-                onScrollBeginDrag={onScrollBegin}
-                onScrollEndDrag={onScrollEnd}
-                onMomentumScrollEnd={onScrollEnd}
+                onScrollBeginDrag={scrollLifecycle.begin}
+                onScrollEndDrag={scrollLifecycle.endDrag}
+                onMomentumScrollBegin={scrollLifecycle.momentumBegin}
+                onMomentumScrollEnd={scrollLifecycle.momentumEnd}
                 onViewableItemsChanged={onViewableItemsChanged}
                 viewabilityConfig={viewabilityConfig}
                 onEndReached={loadMore}

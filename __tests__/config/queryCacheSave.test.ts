@@ -53,3 +53,39 @@ it("cancels the launch save and AppState subscription on unmount", () => {
     jest.useRealTimers();
   }
 });
+
+it("takes one current snapshot after motion, even across a second swipe", () => {
+  jest.useFakeTimers();
+  const { AppState } = require("react-native");
+  const { queryClient, startQueryCachePersistence } = require("../../config/queryClient");
+  const { setFeedScrolling, __resetScrollActivityForTests } = require("../../libs/scrollActivity");
+  const write = require("../../libs/queryCacheStore").writeSavedQueryCache;
+  AppState.addEventListener.mockReturnValue({ remove: jest.fn() });
+  write.mockClear();
+  const stop = startQueryCachePersistence();
+  const scans = jest.spyOn(queryClient.getQueryCache(), "getAll");
+  try {
+    setFeedScrolling(true);
+    for (let i = 0; i < 20; i++) queryClient.setQueryData(["sample"], i);
+    jest.advanceTimersByTime(31000);
+    expect(scans).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+    setFeedScrolling(false);
+    jest.advanceTimersByTime(200);
+    setFeedScrolling(true);
+    jest.advanceTimersByTime(500);
+    expect(write).not.toHaveBeenCalled();
+    queryClient.setQueryData(["sample"], 42);
+    setFeedScrolling(false);
+    jest.advanceTimersByTime(400);
+    expect(scans).toHaveBeenCalledTimes(1);
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(write.mock.calls[0][0]).clientState.queries[0].state.data).toBe(42);
+  } finally {
+    stop();
+    scans.mockRestore();
+    queryClient.clear();
+    __resetScrollActivityForTests();
+    jest.useRealTimers();
+  }
+});
