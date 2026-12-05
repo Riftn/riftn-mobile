@@ -86,7 +86,7 @@ const parsePlainSegments = (input: string): Segment[] => {
   // Group 5: a link written `<riftn.com>` — the author asked for the address
   // as text instead of a card or 🔗 (web lib/link-display): tappable, shown
   // without the brackets.
-  const combinedRegex = /(@[\w.]+)|\b((?:https?:\/\/|www\.)[^\s]+)|(\$[a-zA-Z]{1,20})|(#[a-zA-Z][a-zA-Z0-9_]*)|<((?:https?:\/\/)?[^\s<>@]+\.[a-zA-Z]{2,}[^\s<>]*)>/g;
+  const combinedRegex = /(@\w(?:[\w.-]*\w)?)|\b((?:https?:\/\/|www\.)[^\s]+)|(\$[a-zA-Z]{1,20})|(#[a-zA-Z][a-zA-Z0-9_]*)|<((?:https?:\/\/)?[^\s<>@]+\.[a-zA-Z]{2,}[^\s<>]*)>/g;
   const matches = Array.from(input.matchAll(combinedRegex));
   if (matches.length === 0) return [{ type: "text", value: input }];
 
@@ -104,7 +104,11 @@ const parsePlainSegments = (input: string): Segment[] => {
       cursor = index + m[0].length;
     } else if (m[1]) {
       // @mention
-      segments.push({ type: "mention", value: m[1], username: m[1].slice(1) });
+      if (index > 0 && /[\w@./]/.test(input[index - 1])) {
+        segments.push({ type: "text", value: m[1] });
+      } else {
+        segments.push({ type: "mention", value: m[1], username: m[1].slice(1) });
+      }
       cursor = index + m[0].length;
     } else if (m[3]) {
       // $cashtag
