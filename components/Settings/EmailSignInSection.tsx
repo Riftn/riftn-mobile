@@ -23,7 +23,7 @@ import { toastError, toastSuccess } from '../../libs/toast';
 import { useUser } from '../../context/AuthContext';
 import {
   confirmEmailLink,
-  getEmailLinkStatus,
+  syncEmailLinkStatus,
   requestEmailLinkCode,
   unlinkEmailLogin,
   type EmailLinkStatus,
@@ -61,7 +61,7 @@ export function EmailSignInSection() {
 
   useEffect(() => {
     let cancelled = false;
-    getEmailLinkStatus().then((s) => {
+    syncEmailLinkStatus().then((s) => {
       if (cancelled) return;
       // A failed read still offers the form; the server refuses anything it
       // would not have allowed, with copy that says why.
@@ -95,17 +95,17 @@ export function EmailSignInSection() {
     if (!typed || code.length !== 6) return;
     setBusy(true);
     try {
-      const result = await confirmEmailLink(typed, code);
+      const result = await confirmEmailLink(typed, code, status?.source === 'phone');
       if (!alive.current) return;
       setAwaitingCode(false);
       setCode('');
       setEmail.complete(email, '');
       setStatus({
         status: true,
-        linked: true,
+        linked: result.linked,
         email: result.email ?? maskLocal(typed),
-        canLink: true,
-        source: 'wallet-email',
+        canLink: result.linked,
+        source: result.linked ? 'wallet-email' : 'other',
       });
       toastSuccess(t('settings.emailSignInDone', 'You can now sign in with this email'));
     } catch (e) {
@@ -151,7 +151,9 @@ export function EmailSignInSection() {
             'settings.emailSignInExistingUnknown',
             'This account already signs in without a wallet.',
           )
-      : t('settings.emailSignInDesc', 'Attach an email address to sign in without your wallet.');
+      : status?.source === 'phone'
+        ? t('settings.phoneEmailDesc', 'Add an email to sign in with either your phone or your email.')
+        : t('settings.emailSignInDesc', 'Attach an email address to sign in without your wallet.');
 
   const emailValid = EMAIL_SHAPE.test(email.trim());
 
