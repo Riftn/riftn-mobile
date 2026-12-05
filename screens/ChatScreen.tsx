@@ -45,6 +45,7 @@ import { useChatReadPosition } from "../hooks/useChatReadPosition";
 import MessageContextMenu, {
   type MessageLayout,
 } from "../components/DM/MessageContextMenu";
+import { setSavedMessage } from "../services/dm/saved-messages";
 import ForwardPickerModal from "../components/DM/ForwardPickerModal";
 import MessageSelectBar from "../components/DM/MessageSelectBar";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../components/DM/DeleteMessageSheet";
@@ -2975,6 +2976,14 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
                 setForwardMessage(null);
                 setBulkForward(null);
               }}
+              onSave={currentConvId && forwardMessage && !forwardMessage.destruct && /^[a-f0-9]{24}$/i.test(String(forwardMessage._id)) ? async () => {
+                try {
+                  await setSavedMessage(String(currentConvId), String(forwardMessage._id), true);
+                  setForwardVisible(false);
+                  setForwardMessage(null);
+                  toastSuccess(t("dm.messageSaved", { defaultValue: "Message saved" }));
+                } catch { toastError(t("dm.saveFailed", { defaultValue: "Could not save this message" })); }
+              } : undefined}
               onSelect={onForwardSelect}
               conversations={conversations}
               myUserId={userId}
