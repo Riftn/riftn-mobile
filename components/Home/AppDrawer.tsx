@@ -147,6 +147,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Wand", labelKey: "nav.prompt", screen: ScreenNames.Prompt },
   { icon: "Bell", labelKey: "nav.notifications", screen: ScreenNames.Notifications, requiresAuth: true },
   { icon: "MessageSquare", labelKey: "nav.messages", screen: ScreenNames.DM, requiresAuth: true, tab: true },
+  { icon: "Users", labelKey: "calls.groupVideoCall", screen: ScreenNames.LiveChat, params: { videoRoom: true, roomId: "global" }, requiresAuth: true },
   { icon: "Users", labelKey: "nav.communities", screen: ScreenNames.Communities },
   { icon: "Sparkles", labelKey: "nav.assistant", screen: ScreenNames.AIChat, tab: true },
   { icon: "SettingsCog", labelKey: "nav.settings", screen: ScreenNames.AccountSettings, requiresAuth: true },

@@ -363,6 +363,7 @@ const LiveStageModal: React.FC = () => {
     isModalOpen,
     initialModalView,
     currentSpace,
+    refreshSpaces,
     participants,
     handRequests,
     isMuted,
@@ -689,7 +690,7 @@ const LiveStageModal: React.FC = () => {
             speaker grid yet. Capped at ~3 rows with its own scroll so a flood
             of requests can't push the reactions bar and controls off-screen. */}
         {isHostRole && !!myWallet && (
-          <StageEntryControls key={currentSpace.id} spaceId={currentSpace.id} wallet={myWallet} />
+          <StageEntryControls refreshSpaces={refreshSpaces} key={currentSpace.id} spaceId={currentSpace.id} wallet={myWallet} />
         )}
 
         {isHostRole && handRequests.length > 0 && (
