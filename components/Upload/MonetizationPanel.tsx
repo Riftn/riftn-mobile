@@ -177,9 +177,6 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
     () => ["DHB", ...DIRECT_TIP_TOKENS.filter((tk) => tk.chainId === evmGateChainId).map((tk) => tk.symbol)],
     [evmGateChainId],
   );
-  const gateCurrency = isSolana
-    ? (state.tokenGateData.tokenSymbol || "SOL")
-    : (state.tokenGateData.tokenSymbol || "DHB");
   // Custom (off-list) token-gating on EVM chains (#43)
   const [gateUseCustom, setGateUseCustom] = useState(false);
   const [expandedSection, setExpandedSection] = useState<
@@ -195,10 +192,14 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
     : null;
   const ppvCurrency = isSolana
     ? (ppvDraft.tokenSymbol || "SOL")
-    : ppvStable || t("monetization.tokensUnit");
+    : ppvStable || ppvTokenLabel("DHB");
   const [bountyDraft, setBountyDraft] = useSurfaceDraft<BountyData>("components/Upload/MonetizationPanel.tsx:bountyDraft", state.bountyData, draftScope);
   const [tokenGateDraft, setTokenGateDraft] = useSurfaceDraft<TokenGateData>("components/Upload/MonetizationPanel.tsx:tokenGateDraft",
     state.tokenGateData, draftScope);
+
+  const gateCurrency = gateUseCustom && !isSolana
+    ? tokenGateDraft.tokenSymbol?.trim() || "TOKEN"
+    : ppvTokenLabel(tokenGateDraft.tokenSymbol || (isSolana ? "SOL" : "DHB"));
 
   // Handle auto-expand from bottom bar icon tap
   useEffect(() => {
@@ -681,7 +682,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             </>
           )}
           <Text className="text-theme-neutrals-400 text-xs mb-1.5">
-            {t("monetization.minimumRequired", { currency: ppvTokenLabel(gateCurrency) })}
+            {t("monetization.minimumRequired", { currency: gateCurrency })}
           </Text>
           <TextInput
             value={tokenGateDraft.minAmount}
