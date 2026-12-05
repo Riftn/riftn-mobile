@@ -186,7 +186,6 @@ const STOREFRONT_HIDDEN_SCREENS = new Set([
   ScreenNames.Ads,
   ScreenNames.Dpay,
   ScreenNames.CommandCentre,
-  ScreenNames.Stores,
   ScreenNames.StoreDetail,
   ScreenNames.ListingDetail,
   ScreenNames.Usernames,

@@ -505,8 +505,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           },
           [ScreenNames.LiveChat]: 'app/public-chat',
 
+          [ScreenNames.Stores]: 'app/stores',
           ...(DIGITAL_PURCHASES_ENABLED ? {
-            [ScreenNames.Stores]: 'app/stores',
             [ScreenNames.StoreDetail]: {
               path: DeepLinkPaths.STORE,
               parse: { storeId: (storeId: string) => storeId },
@@ -802,7 +802,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // and the link opened the website instead of the app.
     const APP_PREFIXED = new Set([
       'post', 'notifications', 'leaderboard', 'messages', 'communities',
-      ...(DIGITAL_PURCHASES_ENABLED ? ['stores'] : []), 'events', 'fractions', 'agents', 'bridge', 'launchpad',
+      ...(DIGITAL_PURCHASES_ENABLED || segments.length === 1 ? ['stores'] : []), 'events', 'fractions', 'agents', 'bridge', 'launchpad',
       'governance',
     ]);
     // riftn.com/chat is web's full-screen Messages. The app's Messages is
@@ -1184,7 +1184,7 @@ export const parseDeepLink = (url: string): { type: string; params: Record<strin
     }
 
     // /app/stores/:storeId — with ?listing= it is one item, without it the shop
-    if (DIGITAL_PURCHASES_ENABLED && appParts[0] === 'stores' && appParts.length === 1) {
+    if (appParts[0] === 'stores' && appParts.length === 1) {
       return { type: 'stores', params: qp };
     }
     if (DIGITAL_PURCHASES_ENABLED && appParts[0] === 'stores' && appParts[1]) {

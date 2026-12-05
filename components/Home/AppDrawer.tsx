@@ -185,7 +185,7 @@ const NAV_ITEMS: DrawerItem[] = [
   // Search-only on the web sidebar; here it sits beside Careers, which links
   // to it for the ambassador role.
   { icon: "Star", labelKey: "nav.creators", screen: ScreenNames.Creators },
-  { icon: "Store", labelKey: "screens.stores", screen: ScreenNames.Stores, storefrontHidden: true },
+  { icon: "Store", labelKey: "screens.stores", screen: ScreenNames.Stores },
   { icon: "ChartPie", labelKey: "nav.fractions", screen: ScreenNames.Fractions, storefrontHidden: true },
   { icon: "Gem", labelKey: "nav.nfts", screen: ScreenNames.Fractions, params: { tab: "nfts" }, storefrontHidden: true },
   { icon: "AtSign", labelKey: "screens.usernames", screen: ScreenNames.Usernames, storefrontHidden: true },

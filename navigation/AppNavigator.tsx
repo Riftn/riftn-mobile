@@ -515,7 +515,7 @@ function AppNavigatorContent() {
         {/* Marketplace is browsable signed-out; buying prompts sign-in. */}
         <Stack.Screen
           name={ScreenNames.Stores}
-          getComponent={() => storefrontRoute(deferredScreen('../screens/StoresScreen#default', () => require("../screens/StoresScreen").default), "/stores")}
+          getComponent={() => deferredScreen('../screens/StoresScreen#default', () => require("../screens/StoresScreen").default)}
         />
         {/* Handle marketplace — same posture: browse signed-out, buy signs in. */}
         <Stack.Screen

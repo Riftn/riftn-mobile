@@ -381,9 +381,9 @@ export function useUpdateOrderStatus() {
 
 // ── Browse ──────────────────────────────────────────────────────────────────
 
-export function useBrowseListings(category?: string, sort?: string, search?: string) {
+export function useBrowseListings(category?: string, sort?: string, search?: string, physicalOnly = false) {
   const query = useInfiniteQuery({
-    queryKey: ["store-listings-browse", "paged", category, sort, search],
+    queryKey: ["store-listings-browse", "paged", category, sort, search, physicalOnly],
     initialPageParam: 0,
     queryFn: async ({ pageParam, signal }): Promise<StoreListing[]> => {
       let q = supabase
@@ -391,6 +391,7 @@ export function useBrowseListings(category?: string, sort?: string, search?: str
         .select("*, stores(name, avatar_url, wallet_address)")
         .eq("status", "active");
 
+      if (physicalOnly) q = q.eq("is_digital", false).in("category", ["merch", "art", "other"]);
       if (category && category !== "all") q = q.eq("category", category);
       if (search) q = q.ilike("title", `%${search}%`);
 
