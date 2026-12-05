@@ -39,7 +39,7 @@ export function useVideoPreviewBox(frameUri: string | null, edits?: { rotate?: n
   const mirror = !!edits?.mirror;
   const c = edits?.crop && (edits.crop.w < 0.998 || edits.crop.h < 0.998) ? edits.crop : null;
   const { style, video } = useMemo(() => {
-    const raw = aspect ?? 16 / 9;
+    const raw = aspect ?? 1;
     const side = rotate === 90 || rotate === 270;
     const shown = side ? 1 / raw : raw;
     const r = c ?? { x: 0, y: 0, w: 1, h: 1 };
@@ -47,9 +47,9 @@ export function useVideoPreviewBox(frameUri: string | null, edits?: { rotate?: n
     // video sits behind it, turned, flipped and shifted into place.
     const placed = side || !!c || mirror || rotate === 180;
     const ratio = placed ? shown * (r.w / r.h) : raw;
-    const width = columnWidth ? Math.min(columnWidth, VIDEO_PREVIEW_MAX_HEIGHT * ratio) : VIDEO_PREVIEW_MAX_HEIGHT * ratio;
+    const width = Math.min(columnWidth || 216, 216, VIDEO_PREVIEW_MAX_HEIGHT * ratio);
     const height = width / ratio;
-    const box: ViewStyle = columnWidth ? { width, height } : { width: "100%", height: VIDEO_PREVIEW_MAX_HEIGHT };
+    const box: ViewStyle = { width, height };
     if (!placed || !columnWidth) return { style: box, video: undefined };
     const fw = width / r.w;
     const fh = height / r.h;
