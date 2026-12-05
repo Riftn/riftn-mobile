@@ -1,4 +1,4 @@
-import { holdThemeBackdrop, isThemeBackdropVisible, setThemeBackdropVisible, subscribeThemeBackdrop } from "../../libs/themeBackdrop";
+import { isBackdropOnScreen, holdThemeBackdrop, isThemeBackdropVisible, setThemeBackdropVisible, subscribeThemeBackdrop } from "../../libs/themeBackdrop";
 
 describe("theme backdrop hold", () => {
   beforeEach(() => jest.useFakeTimers());
@@ -10,6 +10,7 @@ describe("theme backdrop hold", () => {
     const off = subscribeThemeBackdrop(fn);
     holdThemeBackdrop();
     expect(isThemeBackdropVisible()).toBe(false);
+    expect(isBackdropOnScreen()).toBe(true);
     jest.advanceTimersByTime(1000);
     holdThemeBackdrop();
     jest.advanceTimersByTime(1000);

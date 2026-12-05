@@ -1,6 +1,7 @@
+import { TrackedListScroll, type ListMotion } from "../common/TrackedListScroll";
 import React, { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps } from "react-native";
-import { Gesture, GestureDetector, type NativeGesture } from "react-native-gesture-handler";
+import { ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import PullRefreshMark, { PULL_HOLD, PULL_HOLD_MAX_MS } from "./PullRefreshMark";
 import { PULL_CANCEL_MS, PULL_RETURN_MS, pullForDrag, pullShouldRefresh, pullSpringProgress } from "../../libs/pill-pull-motion";
@@ -8,7 +9,7 @@ import { PULL_CANCEL_MS, PULL_RETURN_MS, pullForDrag, pullShouldRefresh, pullSpr
 /** A list scrolled this recently (ms) is still gliding from a fling. */
 const SCROLL_SETTLE_MS = 140;
 
-type AreaList = { gesture: NativeGesture; onScrollY: (y: number) => void };
+type AreaList = ListMotion;
 const AreaContext = createContext<AreaList | null>(null);
 
 /**
@@ -19,28 +20,8 @@ const AreaContext = createContext<AreaList | null>(null);
  */
 export const PullRefreshScrollView = forwardRef<ScrollView, ScrollViewProps>(function PullRefreshScrollView(props, ref) {
   const area = useContext(AreaContext);
-  const { onScroll } = props;
-  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    area?.onScrollY(e.nativeEvent.contentOffset.y);
-    onScroll?.(e);
-  }, [area, onScroll]);
   if (!area) return <ScrollView ref={ref} {...props} />;
-  return (
-    <GestureDetector gesture={area.gesture}>
-      <ScrollView
-        ref={ref}
-        {...props}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-        // The area draws the pull. A bounce or a RefreshControl here would
-        // move the rows twice, or (Android) wrap the scroll view so the
-        // gesture above no longer sits on it.
-        bounces={false}
-        overScrollMode="never"
-        refreshControl={undefined}
-      />
-    </GestureDetector>
-  );
+  return <TrackedListScroll {...props} ref={ref} motion={area} refreshControl={undefined} />;
 });
 
 /**
@@ -59,12 +40,8 @@ export default function PullRefreshArea({ refreshing, onRefresh, enabled = true,
 }) {
   const scrollY = useSharedValue(0);
   const lastScrollAt = useSharedValue(0);
-  const onScrollY = useCallback((y: number) => {
-    scrollY.value = y;
-    lastScrollAt.value = Date.now();
-  }, [scrollY, lastScrollAt]);
   const native = useMemo(() => Gesture.Native(), []);
-  const area = useMemo(() => ({ gesture: native, onScrollY }), [native, onScrollY]);
+  const area = useMemo(() => ({ gesture: native, scrollY, lastScrollAt }), [native, scrollY, lastScrollAt]);
 
   const pull = useSharedValue(0);
   const armed = useSharedValue(false);

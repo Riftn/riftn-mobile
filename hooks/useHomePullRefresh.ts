@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
 import {
-  cancelAnimation, Easing, ReduceMotion, runOnJS, useAnimatedReaction,
+  cancelAnimation, Easing, ReduceMotion, runOnJS, runOnUI,
   useSharedValue, withRepeat, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { useFeedPillRefreshing } from '../libs/feed-pill-refresh';
@@ -27,16 +27,19 @@ export function useHomePullRefresh(enabled: boolean, scrollOffset: SharedValue<n
   }, []);
   const refresh = useCallback(() => action.current?.(), []);
   useEffect(() => { busy.value = refreshing; }, [busy, refreshing]);
-  useAnimatedReaction(
-    () => ({ tab: activeTab.value, offset: scrollOffset.value }),
-    (next, previous) => {
-      if (previous && next.tab !== previous.tab) return;
-      const saved = offsets.value.slice(); saved[next.tab] = Math.max(0, next.offset); offsets.value = saved;
-    },
-  );
+  // Store the outgoing offset once, on the UI thread, at the tab boundary.
+  // No array or reaction is needed for each vertical scroll event.
   useEffect(() => {
-    activeTab.value = tab;
-    scrollOffset.value = offsets.value[tab] ?? 0;
+    runOnUI((next: number) => {
+      'worklet';
+      const previous = activeTab.value;
+      if (next === previous) return;
+      const saved = offsets.value.slice();
+      saved[previous] = Math.max(0, scrollOffset.value);
+      offsets.value = saved;
+      activeTab.value = next;
+      scrollOffset.value = saved[next] ?? 0;
+    })(tab);
   }, [tab, activeTab, scrollOffset, offsets]);
   useEffect(() => {
     if (!enabled) {

@@ -229,7 +229,7 @@ const InfiniteFeedBase: React.FC<
   // Report drags and flings like Home does, so the work that pauses while a
   // feed moves (the frosted pills' live blur, the theme backdrop) pauses on
   // profiles and communities too. It kept sampling every frame there.
-  const scrollLifecycle = useFeedScrollLifecycle(noop, noop);
+  const scrollLifecycle = useFeedScrollLifecycle(noop, noop, isFocused ?? true);
   const loadMoreCooldownRef = useRef(0);
   const prevYRef = useRef(0);
 
@@ -648,8 +648,8 @@ const InfiniteFeedBase: React.FC<
         scrollEventThrottle={24}
         onScrollBeginDrag={scrollLifecycle.begin}
         onScrollEndDrag={scrollLifecycle.endDrag}
-        onMomentumScrollBegin={scrollLifecycle.begin}
-        onMomentumScrollEnd={scrollLifecycle.settle}
+        onMomentumScrollBegin={scrollLifecycle.momentumBegin}
+        onMomentumScrollEnd={scrollLifecycle.momentumEnd}
         nestedScrollEnabled
         onEndReached={endReached ? undefined : loadMore}
         // Keep multiple screens of runway. Fast flings can consume a single

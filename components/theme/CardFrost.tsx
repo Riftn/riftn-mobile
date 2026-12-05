@@ -1,7 +1,10 @@
-import React, { memo, useCallback } from 'react';
+import React, { createContext, memo, useCallback, useContext, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Animated, { measure, useAnimatedRef, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { measure, useAnimatedRef, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { frostClock, scaleAlpha, useBackdropFrost } from '../../libs/backdropFrost';
+import { pagerPageIntersectsViewport } from '../../libs/pagerVisibility';
+
+export const FrostPage = createContext<{ index: number; progress: SharedValue<number> } | null>(null);
 
 /** How much of the card's own tint stays over the frost. Web's phone cards
  *  sit near 45% smoke over a 24px blur; the app's tints run 70-86%, so this
@@ -22,16 +25,23 @@ const IS_WEB = Platform.OS === 'web';
 export const CardFrost = memo(function CardFrost({ radius, tint }: { radius: number; tint?: unknown }) {
   const frost = useBackdropFrost();
   const box = useAnimatedRef<View>();
+  const page = useContext(FrostPage);
+  const layout = useSharedValue(0);
+  const revision = useRef(0);
   const shift = useAnimatedStyle(() => {
     // Re-run while a feed moves (the clock ticks) and after layout.
-    frostClock.value;
     if (!IS_WEB && !globalThis._WORKLET) return { opacity: 0 };
+    if (page && !pagerPageIntersectsViewport(page.index, page.progress.value)) return { opacity: 0 };
+    layout.value;
+    frostClock.value;
     const m = measure(box);
     if (!m) return { opacity: 0 };
     return { opacity: 1, transform: [{ translateX: -m.pageX }, { translateY: -m.pageY }] };
   });
   // A card that mounts or moves in the list re-reads its spot once.
-  const onLayout = useCallback(() => { frostClock.value = frostClock.value + 1; }, []);
+  // Never read a UI shared value from JS or invalidate every other card
+  // when a recycled row changes size.
+  const onLayout = useCallback(() => { layout.value = ++revision.current; }, [layout]);
   if (!frost) return null;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]}>

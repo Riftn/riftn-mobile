@@ -1,3 +1,4 @@
+import { TrackedListScroll, type ListMotion } from "./TrackedListScroll";
 import React, { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   BackHandler,
@@ -6,11 +7,9 @@ import {
   StyleSheet,
   View,
   useWindowDimensions,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
   type ScrollViewProps,
 } from "react-native";
-import { Gesture, GestureDetector, type NativeGesture } from "react-native-gesture-handler";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import PullRefreshMark, { PULL_HOLD, PULL_HOLD_MAX_MS } from "../Feed/PullRefreshMark";
 import { PULL_CANCEL_MS, PULL_RETURN_MS, pullForDrag, pullShouldRefresh, pullSpringProgress } from "../../libs/pill-pull-motion";
@@ -39,11 +38,7 @@ const SCROLL_SETTLE_MS = 140;
 const SETTLE = { duration: 420, easing: Easing.bezier(0.32, 0.72, 0, 1) };
 
 type DrawerRefresh = { refreshing: boolean; onRefresh: () => void };
-type DrawerList = {
-  gesture: NativeGesture;
-  onScrollY: (y: number) => void;
-  scrollEnabled: boolean;
-};
+type DrawerList = ListMotion & { scrollEnabled: boolean };
 const DrawerListContext = createContext<DrawerList | null>(null);
 /** Fills the screen, from inside the drawer (the search field on focus). */
 const DrawerExpandContext = createContext<(() => void) | null>(null);
@@ -96,28 +91,15 @@ type PageDrawerProps = {
  */
 export const PageDrawerScrollView = forwardRef<ScrollView, ScrollViewProps>(function PageDrawerScrollView(props, ref) {
   const list = useContext(DrawerListContext);
-  const { onScroll } = props;
-  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    list?.onScrollY(e.nativeEvent.contentOffset.y);
-    onScroll?.(e);
-  }, [list, onScroll]);
   if (!list) return <ScrollView ref={ref} {...props} />;
   return (
-    <GestureDetector gesture={list.gesture}>
-      <ScrollView
-        ref={ref}
-        {...props}
-        scrollEnabled={list.scrollEnabled && props.scrollEnabled !== false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-        // No bounce and no RefreshControl: the drawer draws its own pull
-        // (see Sheet), and the GestureDetector must sit on the scroll view
-        // itself for the list to keep scrolling under the sheet's pan.
-        bounces={false}
-        overScrollMode="never"
-        refreshControl={undefined}
-      />
-    </GestureDetector>
+    <TrackedListScroll
+      {...props}
+      ref={ref}
+      motion={list}
+      scrollEnabled={list.scrollEnabled && props.scrollEnabled !== false}
+      refreshControl={undefined}
+    />
   );
 });
 
@@ -186,12 +168,9 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
     return () => sub.remove();
   }, [close]));
 
-  const onScrollY = useCallback((y: number) => {
-    scrollY.value = y;
-    lastScrollAt.value = Date.now();
-  }, [scrollY, lastScrollAt]);
   const listGesture = useMemo(() => Gesture.Native(), []);
-  const list = useMemo(() => ({ gesture: listGesture, onScrollY, scrollEnabled: full }), [listGesture, onScrollY, full]);
+  const list = useMemo(() => ({ gesture: listGesture, scrollY, lastScrollAt, scrollEnabled: full }),
+    [listGesture, scrollY, lastScrollAt, full]);
 
   // Pull to refresh, drawn by the sheet: how far the list is lowered.
   const refreshing = refresh?.refreshing ?? false;

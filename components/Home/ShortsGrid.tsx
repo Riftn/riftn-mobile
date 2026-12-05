@@ -1,3 +1,4 @@
+import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -162,6 +163,7 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
     onScrollEnd?.();
   }, [onScrollEnd, syncPlay]);
 
+  const scrollLifecycle = useFeedScrollLifecycle(beginScroll, endScroll, active && focused);
   useScrollToTop(listRef);
 
   // postType is forced rather than inherited from the active tab so this key is
@@ -485,12 +487,12 @@ const ShortsGrid: React.FC<ShortsGridProps> = ({
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         onScroll={scrollHandler ?? handleScroll}
-        onScrollBeginDrag={beginScroll}
-        onScrollEndDrag={endScroll}
-        onMomentumScrollBegin={beginScroll}
-        onMomentumScrollEnd={endScroll}
+        onScrollBeginDrag={scrollLifecycle.begin}
+        onScrollEndDrag={scrollLifecycle.endDrag}
+        onMomentumScrollBegin={scrollLifecycle.momentumBegin}
+        onMomentumScrollEnd={scrollLifecycle.momentumEnd}
         // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
-        scrollEventThrottle={24}
+        scrollEventThrottle={scrollHandler ? 16 : 24}
         refreshControl={
           <DeHubRefreshControl
             refreshing={refreshing}

@@ -1,3 +1,4 @@
+import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import SkeletonBlock from '../Feed/SkeletonBlock';
 /**
  * CinematicMusic — the Music tab on phones in the System theme
@@ -381,6 +382,7 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
   onRefresh,
   feedRef,
 }) => {
+  const scrollLifecycle = useFeedScrollLifecycle(onScrollBegin, onScrollEnd, active);
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { width } = useWindowDimensions();
@@ -611,9 +613,11 @@ const CinematicMusic: React.FC<CinematicMusicProps> = ({
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         onScroll={scrollHandler}
-        onScrollBeginDrag={onScrollBegin}
-        onMomentumScrollEnd={onScrollEnd}
-        scrollEventThrottle={24}
+        onScrollBeginDrag={scrollLifecycle.begin}
+        onScrollEndDrag={scrollLifecycle.endDrag}
+        onMomentumScrollBegin={scrollLifecycle.momentumBegin}
+        onMomentumScrollEnd={scrollLifecycle.momentumEnd}
+        scrollEventThrottle={scrollHandler ? 16 : 24}
         refreshControl={
           <DeHubRefreshControl
             refreshing={refreshing}

@@ -12,27 +12,15 @@ const feed = readFileSync(
 // stuttering once a second page existed. These pins keep the settle off the
 // lift and on the actual stop.
 describe('home feed scroll settle timing', () => {
-  it('schedules the settle on finger lift instead of running it', () => {
-    const endDrag = feed.match(/const handleScrollEndDrag = useCallback\(\(\) => \{([\s\S]*?)\}, \[/)?.[1] ?? '';
-    expect(endDrag).toMatch(/setTimeout\(/);
-    expect(endDrag).toMatch(/SETTLE_AFTER_DRAG_MS/);
-    // The only settleScroll() call sits inside the timer callback.
-    const beforeTimer = endDrag.slice(0, endDrag.indexOf('setTimeout('));
-    expect(beforeTimer).not.toMatch(/settleScroll\(\)/);
-    expect(endDrag.match(/settleScroll\(\)/g)).toHaveLength(1);
-  });
-
-  it('cancels the scheduled settle when a fling or a new drag starts', () => {
-    const momentumBegin = feed.match(/const handleMomentumScrollBegin = useCallback\(\(\) => \{([\s\S]*?)\}, \[/)?.[1] ?? '';
-    const beginDrag = feed.match(/const handleScrollBeginDrag = useCallback\(\(\) => \{([\s\S]*?)\}, \[/)?.[1] ?? '';
-    expect(momentumBegin).toMatch(/cancelPendingSettle\(\)/);
-    expect(beginDrag).toMatch(/cancelPendingSettle\(\)/);
-  });
-
-  it('settles for real when momentum ends', () => {
-    const momentumEnd = feed.match(/const handleMomentumScrollEnd = useCallback\(\(\) => \{([\s\S]*?)\}, \[/)?.[1] ?? '';
-    expect(momentumEnd).toMatch(/cancelPendingSettle\(\)/);
-    expect(momentumEnd).toMatch(/settleScroll\(\)/);
+  it('uses the same tested drag and momentum handoff as the grids', () => {
+    expect(feed).toContain('begin: handleScrollBeginDrag');
+    expect(feed).toContain('endDrag: handleScrollEndDrag');
+    expect(feed).toContain('momentumBegin: handleMomentumScrollBegin');
+    expect(feed).toContain('momentumEnd: handleMomentumScrollEnd');
+    expect(feed).toContain('}, settleScroll, active && isFocused)');
+    const settle = feed.slice(feed.indexOf('const settleScroll ='), feed.indexOf('begin: handleScrollBeginDrag'));
+    expect(settle).toContain('flushLiveCounts()');
+    expect(settle).toContain('mergeLiveCounts(queryClient, fetched)');
   });
 
   it('lands an appended page at once instead of holding it until the list stops', () => {

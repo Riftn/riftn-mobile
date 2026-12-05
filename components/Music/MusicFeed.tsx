@@ -1,3 +1,4 @@
+import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
 /**
@@ -139,6 +140,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
   onRefresh,
   feedRef,
 }) => {
+  const scrollLifecycle = useFeedScrollLifecycle(onScrollBegin, onScrollEnd, active);
   const { t } = useTranslation();
   const listRef = useRef<FlatList<any> | null>(null);
   useEffect(() => {
@@ -566,10 +568,12 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}
       onScroll={scrollHandler}
-      onScrollBeginDrag={onScrollBegin}
-      onMomentumScrollEnd={onScrollEnd}
+      onScrollBeginDrag={scrollLifecycle.begin}
+      onScrollEndDrag={scrollLifecycle.endDrag}
+      onMomentumScrollBegin={scrollLifecycle.momentumBegin}
+      onMomentumScrollEnd={scrollLifecycle.momentumEnd}
       // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
-      scrollEventThrottle={24}
+      scrollEventThrottle={scrollHandler ? 16 : 24}
       refreshControl={
         <DeHubRefreshControl
           refreshing={refreshing}

@@ -325,7 +325,7 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
     visibilityStore.setLive(activeRef.current);
     onScrollEnd?.();
   }, [onScrollEnd, visibilityStore]);
-  const scrollLifecycle = useFeedScrollLifecycle(beginScroll, endScroll);
+  const scrollLifecycle = useFeedScrollLifecycle(beginScroll, endScroll, active);
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     visibilityStore.update(new Set(viewableItems.filter(v => v.isViewable).map(v => (v.item as GridRowData).key)), null);
   }).current;
@@ -537,12 +537,12 @@ const HomeImageGrid: React.FC<HomeImageGridProps> = ({
         onScroll={scrollHandler ?? handleScroll}
         onScrollBeginDrag={scrollLifecycle.begin}
         onScrollEndDrag={scrollLifecycle.endDrag}
-        onMomentumScrollBegin={scrollLifecycle.begin}
-        onMomentumScrollEnd={scrollLifecycle.settle}
+        onMomentumScrollBegin={scrollLifecycle.momentumBegin}
+        onMomentumScrollEnd={scrollLifecycle.momentumEnd}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
-        scrollEventThrottle={24}
+        scrollEventThrottle={scrollHandler ? 16 : 24}
         refreshControl={
           <DeHubRefreshControl
             refreshing={refreshing}

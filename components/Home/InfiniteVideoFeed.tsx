@@ -1,3 +1,4 @@
+import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
 import { useLaunchMotionStarted } from "../../libs/bootReveal";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -63,7 +64,7 @@ import { isPostDeletedSync, useDeletedPostsVersion, warmDeletedPosts } from "../
 import { isDislikeGoneSync, useDislikedPostsVersion } from "../../libs/disliked-posts-store";
 import { DislikeVanish } from "./DislikeVanish";
 import { createFeedPageReader, nextFeedPage } from "../../libs/feed-pages";
-import { captureScrollStopTouch, setFeedScrolling } from "../../libs/scrollActivity";
+import { captureScrollStopTouch } from "../../libs/scrollActivity";
 import {
   createFeedVisibilityStore,
   useRowVisibility,
@@ -183,12 +184,6 @@ const MIN_SCROLLABLE_ROWS = 6;
 // whose first page caps to roughly half — while stopping a feed dominated by
 // one capped author, or a failing endpoint, from walking every page on mount.
 const MAX_TOP_UP_FETCHES = 3;
-
-// How long after the finger lifts to wait for a fling before treating the
-// scroll as settled. onScrollEndDrag fires on every lift; a fling's
-// onMomentumScrollBegin lands a frame or two later. A lift with no momentum
-// event inside this window is a genuine stop.
-const SETTLE_AFTER_DRAG_MS = 120;
 
 const DEFAULT_BANNER = require("../../assets/default-banner.png");
 const DEFAULT_AVATAR = require("../../assets/default-avatar.png");
@@ -1385,45 +1380,24 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // The finger is up and the list has stopped: apply everything that waited.
   const settleScroll = useCallback(() => {
     scrollingRef.current = false;
-    setFeedScrolling(false);
+    onScrollEnd?.();
     flushLiveCounts();
     const fetched = pendingFetchedRowsRef.current;
     if (fetched.length) {
       pendingFetchedRowsRef.current = [];
       mergeLiveCounts(queryClient, fetched);
     }
-  }, [flushLiveCounts, queryClient]);
+  }, [flushLiveCounts, queryClient, onScrollEnd]);
 
-  // Settling straight from onScrollEndDrag was the fling stutter that only
-  // showed up once a second page had loaded. The finger lifts, that event
-  // fires, and the buffered counts and the poll's merge both landed in the
-  // very frame the fling was starting. Now a lift only
-  // schedules the settle; a fling's onMomentumScrollBegin cancels it and
-  // onMomentumScrollEnd settles for real. A lift with no fling behind it
-  // settles a few frames later, which nobody can see.
-  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancelPendingSettle = useCallback(() => {
-    if (settleTimerRef.current != null) {
-      clearTimeout(settleTimerRef.current);
-      settleTimerRef.current = null;
-    }
-  }, []);
-  useEffect(() => cancelPendingSettle, [cancelPendingSettle]);
-
-  const handleScrollEndDrag = useCallback(() => {
-    cancelPendingSettle();
-    settleTimerRef.current = setTimeout(() => {
-      settleTimerRef.current = null;
-      settleScroll();
-    }, SETTLE_AFTER_DRAG_MS);
-    onScrollEnd?.();
-  }, [onScrollEnd, settleScroll, cancelPendingSettle]);
-
-  const handleMomentumScrollEnd = useCallback(() => {
-    cancelPendingSettle();
-    settleScroll();
-    onScrollEnd?.();
-  }, [onScrollEnd, settleScroll, cancelPendingSettle]);
+  const {
+    begin: handleScrollBeginDrag,
+    endDrag: handleScrollEndDrag,
+    momentumBegin: handleMomentumScrollBegin,
+    momentumEnd: handleMomentumScrollEnd,
+  } = useFeedScrollLifecycle(() => {
+    scrollingRef.current = true;
+    onScrollBegin?.();
+  }, settleScroll, active && isFocused);
 
   useEffect(() => {
     if (!feedRef) return;
@@ -1551,21 +1525,6 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // the header rides ListHeaderComponent above the empty state.
   const unshown = rows === NO_ROWS;
   const listHeader = unshown || rows.length > 0 ? null : headerBlock;
-
-  // Handle scroll begin to close filter panel
-  const handleScrollBeginDrag = useCallback(() => {
-    cancelPendingSettle();
-    scrollingRef.current = true;
-    setFeedScrolling(true);
-    onScrollBegin?.();
-  }, [onScrollBegin, cancelPendingSettle]);
-
-  const handleMomentumScrollBegin = useCallback(() => {
-    // The lift that preceded this scheduled a settle; the list is still moving.
-    cancelPendingSettle();
-    scrollingRef.current = true;
-    setFeedScrolling(true);
-  }, [cancelPendingSettle]);
 
   // Handle touch start to close filter panel immediately
   const handleTouchStart = useCallback(() => {

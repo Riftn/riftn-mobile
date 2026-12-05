@@ -11,6 +11,7 @@
  * flash is a white pulse, monochrome like the rest of the app, and it is what
  * turns "we switched your tab" into "this is the one".
  */
+import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   Animated,
@@ -91,6 +92,7 @@ export const SettingsScrollView: React.FC<ScrollViewProps> = ({
   onScrollBeginDrag,
   ...rest
 }) => {
+  const events = usePanelScrollEvents({ ...rest, onScrollBeginDrag });
   const bento = useSettingsBentoStyle();
   const contentRef = useRef<View>(null);
   const { skin } = useAppTheme();
@@ -109,9 +111,10 @@ export const SettingsScrollView: React.FC<ScrollViewProps> = ({
       ref={attach}
       keyboardShouldPersistTaps="handled"
       {...rest}
+      {...events}
       onScrollBeginDrag={(event) => {
         cancelPendingSettingsReveal();
-        onScrollBeginDrag?.(event);
+        events.onScrollBeginDrag?.(event);
       }}
       // Room under the card for the floating tab bar and the home bar, so the
       // last row of a panel scrolls fully above them instead of half under.

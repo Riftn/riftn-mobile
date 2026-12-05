@@ -134,6 +134,8 @@ const _emptyModulePath = require.resolve('empty-module');
 // babel.config.js points JSX at "dehub-jsx"; it is a folder in this repo, not
 // a package, so it is resolved here.
 const _JSX_RUNTIMES = {
+	// Babel falls back to createElement when a key follows a JSX spread.
+	"dehub-jsx": _path.resolve(__dirname, "libs/jsx/create-element.js"),
 	"dehub-jsx/jsx-runtime": _path.resolve(__dirname, "libs/jsx/jsx-runtime.js"),
 	"dehub-jsx/jsx-dev-runtime": _path.resolve(__dirname, "libs/jsx/jsx-dev-runtime.js"),
 };

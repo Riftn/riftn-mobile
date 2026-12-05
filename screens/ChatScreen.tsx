@@ -1,3 +1,4 @@
+import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArrival";
 import { usePerfProbe } from "../libs/perfTrace";
 import MessageSearch from "../components/DM/MessageSearch";
@@ -411,6 +412,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // Scroll
   const listRef = useRef<FlatList<DmMessage> | null>(null);
   const isAtBottomRef = useRef(true);
+  const showJumpRef = useRef(false);
   const [showJumpBtn, setShowJumpBtn] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
@@ -754,13 +756,17 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     });
   }, [navigation, takeScrollControl]);
 
+  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl });
   const onScroll = useCallback((e: any) => {
     const { contentOffset, layoutMeasurement } = e.nativeEvent || {};
     scrollYRef.current = contentOffset?.y || 0;
     if (layoutMeasurement?.height) viewportHRef.current = layoutMeasurement.height;
     const atBottom = (contentOffset?.y || 0) <= 40;
     isAtBottomRef.current = atBottom;
-    setShowJumpBtn(!atBottom);
+    if (showJumpRef.current !== !atBottom) {
+      showJumpRef.current = !atBottom;
+      setShowJumpBtn(!atBottom);
+    }
   }, []);
 
   const scrollRetryRef = useRef(0);
@@ -2782,7 +2788,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               }}
               keyboardShouldPersistTaps="handled"
               onScroll={onScroll}
-              onScrollBeginDrag={takeScrollControl}
+              {...panelEvents}
               scrollEventThrottle={16}
               onEndReached={loadMore}
               onEndReachedThreshold={0.3}

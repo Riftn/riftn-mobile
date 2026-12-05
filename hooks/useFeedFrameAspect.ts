@@ -14,10 +14,19 @@ export function useFeedFrameAspect(key: string, candidate: number, visible: bool
   const frame = useRef({ key, ratio: displayed.get(key) ?? valid });
   if (frame.current.key !== key) frame.current = { key, ratio: displayed.get(key) ?? valid };
   const [, update] = useReducer(value => value + 1, 0);
+  const held = displayed.get(key) ?? frame.current.ratio;
+  const pending = enabled && measured != null && Number.isFinite(measured) && measured > 0
+    && measured !== held && isFeedScrolling();
   useEffect(() => {
-    if (!enabled || measured == null) return;
-    return subscribeFeedSettled(update);
-  }, [enabled, measured]);
+    if (!pending) return;
+    // A stop may have arrived between render and effect installation.
+    if (!isFeedScrolling()) { update(); return; }
+    const off = subscribeFeedSettled(() => {
+      off();
+      if (frame.current.key === key) update();
+    });
+    return off;
+  }, [key, pending, measured]);
   useEffect(() => {
     if (!enabled || displayed.has(key)) return;
     return subscribeFeedScrollStart(() => {
@@ -29,8 +38,10 @@ export function useFeedFrameAspect(key: string, candidate: number, visible: bool
   // arrive, after a fling settles, and share that shape with recycled rows.
   if (measured != null && Number.isFinite(measured) && measured > 0 && !isFeedScrolling()) {
     frame.current.ratio = measured;
-    displayed.delete(key);
-    remember(key, measured);
+    if (displayed.get(key) !== measured) {
+      displayed.delete(key);
+      remember(key, measured);
+    }
   }
   if (!displayed.has(key)) {
     // Playback viewability starts at 50%, after a card has already entered.

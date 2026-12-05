@@ -1,6 +1,7 @@
 import { AppState } from "react-native";
 import { QueryClient, dehydrate, focusManager } from "@tanstack/react-query";
-import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+import { persistQueryClientRestore } from "@tanstack/react-query-persist-client";
+import { interruptScrolling, isAnyListScrolling, subscribeListsIdle } from "../libs/scrollActivity";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import { dropSavedQueryCache, readSavedQueryCache, savedQueryCacheExists, writeSavedQueryCache } from "../libs/queryCacheStore";
 
@@ -171,67 +172,29 @@ function reportSaveFailure(message: string): void {
   }
 }
 
-// Trimming walks every cached query, so it runs here, inside the persister's
-// throttled write, and not in persistClient: that is called on every query
-// cache event (each fetch start, each result), which made a busy screen pay
-// for a full walk of the cache dozens of times per write.
-function serializeTrimmedClient(client: PersistedClient): string {
-  let trimmed: PersistedClient;
-  try {
-    trimmed = trimPersistedClient(client);
-  } catch (error) {
-    reportSaveFailure(`save threw: ${String((error as Error)?.message).slice(0, 160)}`);
-    throw error;
-  }
-  return serializePersistedClient(trimmed);
+// Restore through TanStack so expiry, buster and hydration semantics stay
+// intact. Subscription is separate: its default subscriber dehydrates ALL
+// queries on every event before the storage throttle gets a chance to run.
+export async function restoreQueryCache(): Promise<void> {
+  await persistQueryClientRestore({
+    queryClient,
+    maxAge: PERSIST_MAX_AGE,
+    buster: PERSIST_BUSTER,
+    persister: {
+      restoreClient: () => {
+        const saved = readSavedQueryCache();
+        noteCache("disk", saved ? `${Math.round(saved.length / 1024)}kB` : "empty");
+        return saved ? JSON.parse(saved) as PersistedClient : undefined;
+      },
+      removeClient: () => {
+        noteCache("diskDropped", "expired or changed");
+        dropSavedQueryCache();
+      },
+      persistClient: () => saveQueryCacheNow("explicit"),
+    },
+  });
+  markRestoredCacheStale();
 }
-
-// The file is read synchronously, so the restore completes before the first frame.
-const baseCachePersister = createSyncStoragePersister({
-  serialize: serializeTrimmedClient,
-  storage: {
-    getItem: () => {
-      const saved = readSavedQueryCache();
-      noteCache("disk", saved ? `${Math.round(saved.length / 1024)}kB` : "empty");
-      return saved;
-    },
-    setItem: (_key, value) => {
-      try {
-        writeSavedQueryCache(value);
-        noteSaved(value.length, "timer");
-      } catch (error) {
-        reportSaveFailure(`write failed (${Math.round(value.length / 1024)}kB): ${String((error as Error)?.message).slice(0, 160)}`);
-        throw error;
-      }
-    },
-    removeItem: () => {
-      noteCache("diskDropped", "expired or changed");
-      dropSavedQueryCache();
-    },
-  },
-  key: "dehub-query-cache",
-  // Was 2_000: at that cadence an actively-scrolled infinite feed re-serialised
-  // the whole cache several times a minute on the JS thread. 10s is frequent
-  // enough to survive a cold start while keeping the write off the scroll
-  // hot-path.
-  // 30s: at 10s the live-count poll (same period) dirtied the cache on every
-  // tick, so the serialisation ran as often as the poll did.
-  throttleTime: 30_000,
-});
-
-// Persists the query cache to disk so a cold start renders the last known feed
-// instantly (then revalidates in the background), like the web app — with the
-// infinite feeds trimmed to their first page just before each write.
-export const queryCachePersister: typeof baseCachePersister = {
-  ...baseCachePersister,
-  persistClient: (client) => {
-    try {
-      return baseCachePersister.persistClient(client);
-    } catch (error) {
-      reportSaveFailure(`save threw: ${String((error as Error)?.message).slice(0, 160)}`);
-    }
-  },
-};
 
 export const PERSIST_MAX_AGE = 24 * 60 * 60 * 1000;
 
@@ -239,12 +202,8 @@ export const PERSIST_MAX_AGE = 24 * 60 * 60 * 1000;
 // (e.g. feed item structure changes between app versions).
 export const PERSIST_BUSTER = "v1";
 
-/**
- * Write the cache to disk now, without waiting for the persister's 30 second
- * timer. That timer is the only thing that ever saved, and a phone that closes
- * the app inside it, or on which it never fires, starts every launch with
- * nothing saved and waits on the network for its first feed.
- */
+/** Read the current client only at flush time. Never hold a saved account's
+ * snapshot in a timer after clearing the cache or switching profiles. */
 export function saveQueryCacheNow(reason: string): void {
   try {
     const text = serializePersistedClient(
@@ -258,13 +217,51 @@ export function saveQueryCacheNow(reason: string): void {
 }
 
 export function startQueryCachePersistence(): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let waiting = false;
+  let stopped = false;
+  const cancel = () => {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+    waiting = false;
+  };
+  const schedule = (delay: number) => {
+    if (stopped || waiting || timer !== undefined) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (isAnyListScrolling()) {
+        waiting = true;
+        return;
+      }
+      saveQueryCacheNow("timer");
+    }, delay);
+  };
+  // Give the final frame and fast follow-up swipes priority over JSON and I/O.
+  const offIdle = subscribeListsIdle(() => {
+    if (!waiting) return;
+    waiting = false;
+    schedule(400);
+  });
+  const changed = (event: { type: string }) => {
+    if (event.type === "added" || event.type === "updated" || event.type === "removed") schedule(30_000);
+  };
+  const offQueries = queryClient.getQueryCache().subscribe(changed);
+  const offMutations = queryClient.getMutationCache().subscribe(changed);
   const subscription = AppState.addEventListener("change", status => {
     if (status !== "inactive") focusManager.setFocused(status === "active");
-    if (status === "background") saveQueryCacheNow("background");
+    if (status === "background") {
+      interruptScrolling();
+      cancel();
+      saveQueryCacheNow("background");
+    }
   });
-  const launchSave = setTimeout(() => saveQueryCacheNow("launch"), 10_000);
+  schedule(10_000);
   return () => {
-    clearTimeout(launchSave);
+    stopped = true;
+    cancel();
+    offQueries();
+    offMutations();
+    offIdle();
     subscription.remove();
   };
 }
@@ -274,7 +271,7 @@ const SESSION_START = Date.now();
 
 /**
  * Stamp restored entries stale. Call once, right after the persister finishes
- * restoring (App.tsx passes it as PersistQueryClientProvider's onSuccess).
+ * restoring, before the query observers resume.
  *
  * Restored data is last-known, never current. A hydrated entry keeps its
  * ORIGINAL `dataUpdatedAt`, and staleTime above is five minutes — so a cold

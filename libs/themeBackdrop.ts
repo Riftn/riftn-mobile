@@ -28,6 +28,10 @@ function notify(): void {
   });
 }
 
+// Holding the scene freezes its artwork. Its existing pixels are still on
+// screen, so frosted cards must stay aligned throughout the gesture.
+export function isBackdropOnScreen(): boolean { return visible; }
+
 export function isThemeBackdropVisible(): boolean {
   return visible && !held;
 }

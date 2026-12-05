@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useAppTheme } from '../../context/ThemeContext';
 import { visualActivity } from '../../libs/visualActivity';
 import { isThemeBackdropVisible, subscribeThemeBackdrop } from '../../libs/themeBackdrop';
-import { isFeedScrolling, subscribeFeedScrollStart, subscribeFeedSettled } from '../../libs/scrollActivity';
+import { isAnyListScrolling, subscribeListsMoving, subscribeListsIdle } from '../../libs/scrollActivity';
 import { optionalSkia } from '../../libs/skia';
 import { isLowEndDevice } from '../../libs/deviceTier';
 
@@ -32,10 +32,10 @@ function GlassBackdrop() {
   }, []);
   useEffect(() => {
     const sync = () => {
-      setRunning(!LOW_END && !reduced && visualActivity.isVisualActive() && isThemeBackdropVisible() && !isFeedScrolling());
+      setRunning(!LOW_END && !reduced && visualActivity.isVisualActive() && isThemeBackdropVisible() && !isAnyListScrolling());
     };
     sync();
-    const subscriptions = [visualActivity.subscribe(sync), subscribeThemeBackdrop(sync), subscribeFeedScrollStart(sync), subscribeFeedSettled(sync)];
+    const subscriptions = [visualActivity.subscribe(sync), subscribeThemeBackdrop(sync), subscribeListsMoving(sync), subscribeListsIdle(sync)];
     return () => subscriptions.forEach(unsubscribe => unsubscribe());
   }, [reduced]);
   const water = PoolLight ? PoolLight.poolWater(accent) : { top: [4, 45, 55], bottom: [2, 24, 30] };

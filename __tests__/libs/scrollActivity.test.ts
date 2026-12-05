@@ -41,10 +41,12 @@ describe("feed scroll activity", () => {
     expect(isFeedGliding(settled + STOP_TAP_GRACE_MS + 1)).toBe(false);
   });
 
-  it("a settle the list never reported does not swallow later taps", () => {
+  it("does not time out a finger still dragging after four seconds", () => {
     setFeedScrolling(true);
-    jest.advanceTimersByTime(2500);
-    expect(isFeedScrolling()).toBe(false);
+    jest.advanceTimersByTime(4000);
+    expect(isFeedScrolling()).toBe(true);
+    setFeedScrolling(false);
+    jest.advanceTimersByTime(STOP_TAP_GRACE_MS + 1);
     expect(isFeedGliding()).toBe(false);
   });
 
@@ -59,11 +61,17 @@ describe("feed scroll activity", () => {
     expect(fn).toHaveBeenCalledTimes(2);
   });
 
-  it("clears itself if no settle ever arrives", () => {
+  it("settles only when the last owner releases its list", () => {
     const fn = jest.fn();
     subscribeFeedSettled(fn);
-    setFeedScrolling(true);
-    jest.advanceTimersByTime(2600);
+    const a = Symbol(), b = Symbol();
+    setFeedScrolling(true, a);
+    setFeedScrolling(true, b);
+    setFeedScrolling(false, a);
+    setFeedScrolling(false, a);
+    expect(isFeedScrolling()).toBe(true);
+    expect(fn).not.toHaveBeenCalled();
+    setFeedScrolling(false, b);
     expect(isFeedScrolling()).toBe(false);
     expect(fn).toHaveBeenCalledTimes(1);
   });
@@ -82,7 +90,26 @@ describe("feed rows never wait for the scroll to settle", () => {
   });
 
   it("is armed by the feed's drag and momentum and released by settle", () => {
-    expect((feed.match(/setFeedScrolling\(true\)/g) || []).length).toBe(2);
-    expect(feed).toMatch(/scrollingRef\.current = false;\s*setFeedScrolling\(false\);/);
+    expect(feed).toContain('useFeedScrollLifecycle(');
+    expect(feed).toContain('momentumBegin: handleMomentumScrollBegin');
+    expect(feed).toContain('momentumEnd: handleMomentumScrollEnd');
   });
+});
+
+it("holds app-wide work through overlapping panels without changing feed tap capture", () => {
+  __resetScrollActivityForTests();
+  const { subscribeListsIdle, subscribeListsMoving } = require("../../libs/scrollActivity");
+  const moving = jest.fn(), idle = jest.fn();
+  const offStart = subscribeListsMoving(moving), offStop = subscribeListsIdle(idle);
+  const panel = Symbol("menu");
+  setFeedScrolling(true, panel, true);
+  expect(captureScrollStopTouch()).toBe(false);
+  setFeedScrolling(true);
+  setFeedScrolling(false);
+  expect(moving).toHaveBeenCalledTimes(1);
+  expect(idle).not.toHaveBeenCalled();
+  setFeedScrolling(false, panel, true);
+  expect(idle).toHaveBeenCalledTimes(1);
+  offStart();
+  offStop();
 });

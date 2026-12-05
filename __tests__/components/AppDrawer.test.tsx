@@ -135,6 +135,10 @@ it.each(destinations)('%s immediately closes and targets its registered nested s
   if (screen === 'Agents') mockWallet = '0x9324840523a5d17dd12a2f11a9472e5a199c1937';
   const close = jest.fn();
   const view = render(<AppDrawer visible onClose={close} />);
+  if (label === 'nav.stages') {
+    expect(view.queryByLabelText(label)).toBeNull();
+    fireEvent.changeText(view.getByLabelText('sidebar.searchMenu'), label);
+  }
   fireEvent.press(view.getByLabelText(label));
   expect(close).toHaveBeenCalledTimes(1);
   expect(Keyboard.dismiss).toHaveBeenCalledTimes(1);
@@ -230,9 +234,9 @@ it('searches Explore with the menu query and opens documentation links', () => {
   }, pop: true } } });
 });
 
-it('keeps the glossary in Guide and opens the standalone page through search', () => {
+it('shows Glossary in the drawer and opens it through search', () => {
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
-  expect(view.queryByLabelText('nav.glossary')).toBeNull();
+  expect(view.getByLabelText('nav.glossary')).toBeTruthy();
   fireEvent.changeText(view.getByLabelText('sidebar.searchMenu'), 'nav.glossary');
   fireEvent.press(view.getByLabelText('nav.glossary'));
   expect(mockDispatch).toHaveBeenCalledWith({ type: 'NAVIGATE', payload: {
