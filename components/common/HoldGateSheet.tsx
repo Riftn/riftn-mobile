@@ -1,4 +1,4 @@
-import { tokenLabel } from '../../libs/token-label';
+import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * Hold-gated post sheet: shows what the post needs and re-reads the viewer's
  * balances on "Verify & Unlock". Port of web's locked drawer +
@@ -51,6 +51,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
     Array.isArray(info.lockContentChainIds) ? info.lockContentChainIds : [info.lockContentChainIds ?? 8453],
   );
 
+  const displaySymbol = isDhb ? ppvTokenLabel(symbol) : symbol;
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState(false);
   const closedRef = useRef(false);
@@ -109,7 +110,7 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
           >
             <Text className="text-white text-sm">{t("drawers.mustHoldToView", { defaultValue: "Must hold to view" })}</Text>
             <Text className="text-white text-lg font-bold">
-              {formatCompactNumber(needed)} {tokenLabel(symbol)}
+              {formatCompactNumber(needed)} {displaySymbol}
             </Text>
           </View>
         )}
@@ -137,11 +138,11 @@ export default function HoldGateSheet({ visible, onClose, post }: Props) {
             <Text className="text-red-400 text-xs" style={{ textAlign: "center" }}>
               {held !== null
                 ? t("postGate.holdShort", {
-                    held: formatCompactNumber(Math.floor(held)),
+                    held: formatCompactNumber(held),
                     needed: formatCompactNumber(needed),
-                    symbol,
+                    symbol: displaySymbol,
                   })
-                : t("postGate.holdShortUnknown", { needed: formatCompactNumber(needed), symbol })}
+                : t("postGate.holdShortUnknown", { needed: formatCompactNumber(needed), symbol: displaySymbol })}
             </Text>
             {isDhb && showPurchaseOffer && (
               <Pressable
