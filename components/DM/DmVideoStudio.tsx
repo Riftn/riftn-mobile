@@ -254,6 +254,7 @@ function DmVideoStudio({
   const removeText = (id: string) => { textsProp?.onChange(texts.filter((x) => x.id !== id)); setTextId(null); };
   const set = (patch: Partial<DmVideoOptions>) => onOptionsChange({ ...range.current.options, ...patch });
 
+  const held = useRef(false);
   const player = useVideoPlayer(visible && isVideo ? uri : null, (p) => {
     p.loop = false;
     p.muted = true;
@@ -268,15 +269,24 @@ function DmVideoStudio({
   }, [player, options.speed]);
   useEffect(() => {
     if (!visible || !isVideo) return;
-    try { player.currentTime = range.current.start; player.play(); } catch { /* not loaded yet */ }
+    const saved = range.current.options.coverAt;
+    held.current = initialTab === "cover" && saved != null;
+    const ready = () => {
+      try {
+        if (held.current) { player.pause(); player.currentTime = range.current.options.coverAt ?? range.current.start; }
+        else { if (player.currentTime < range.current.start) player.currentTime = range.current.start; player.play(); }
+      } catch { /* source is still loading */ }
+    };
+    ready();
     const subs = [
       player.addListener("statusChange", ({ status }: { status: string }) => {
         if (status === "readyToPlay") {
-          try { if (player.currentTime < range.current.start) player.currentTime = range.current.start; player.play(); } catch { /* ignore */ }
+          ready();
         }
       }),
       // The preview loops the kept part only.
       player.addListener("timeUpdate", ({ currentTime }: { currentTime: number }) => {
+        if (held.current) return;
         setNow(currentTime);
         if (currentTime >= range.current.end - 0.05 || currentTime < range.current.start - 0.2) {
           player.currentTime = range.current.play?.[0]?.[0] ?? range.current.start;
@@ -287,7 +297,7 @@ function DmVideoStudio({
           else if (next - currentTime > 0.05) player.currentTime = next;
         }
       }),
-      player.addListener("playToEnd", () => { player.currentTime = range.current.start; player.play(); }),
+      player.addListener("playToEnd", () => { if (!held.current) { player.currentTime = range.current.start; player.play(); } }),
       player.addListener("playingChange", ({ isPlaying }: { isPlaying: boolean }) => setPlaying(isPlaying)),
     ];
     return () => subs.forEach((s) => s.remove());
@@ -295,6 +305,7 @@ function DmVideoStudio({
 
   const togglePlay = () => {
     try {
+      held.current = false;
       if (player.playing) player.pause();
       else {
         if (player.currentTime >= range.current.end - 0.1) player.currentTime = range.current.start;
@@ -307,7 +318,7 @@ function DmVideoStudio({
     if (scrubW <= 0) return;
     const { start: s0, end: e0 } = range.current;
     const t = s0 + Math.min(1, Math.max(0, x / scrubW)) * Math.max(0, e0 - s0);
-    seek(t);
+    if (tab === "cover") { pickCover(t); gesture.current = { x, at: t, ms: 0 }; } else seek(t);
   };
   const scrubPan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -315,8 +326,9 @@ function DmVideoStudio({
     onPanResponderTerminationRequest: () => false,
     onPanResponderGrant: (e) => scrubTo(e.nativeEvent.locationX),
     onPanResponderMove: (e) => scrubTo(e.nativeEvent.locationX),
+    onPanResponderRelease: () => { if (tab === "cover") void finishCover(); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [scrubW]);
+  }), [scrubW, tab, uri, duration, onCoverFrame]);
 
   const seek = (sec: number) => { try { player.pause(); player.currentTime = sec; setNow(sec); } catch { /* ignore */ } };
 
@@ -346,6 +358,7 @@ function DmVideoStudio({
       },
       onPanResponderRelease: () => {
         drag.current = null;
+        held.current = false;
         try { player.currentTime = range.current.start; player.play(); } catch { /* ignore */ }
       },
     });
@@ -375,10 +388,16 @@ function DmVideoStudio({
     if (p) seek(p[0] + 0.01);
   };
 
-  const pickCover = async (i: number) => {
-    const at = Math.round(((duration * (i + 0.5)) / FRAMES) * 10) / 10;
+  const gesture = useRef<{ x: number; at: number; ms: number } | null>(null);
+  const pickCover = (at: number) => {
+    held.current = true;
     set({ coverAt: at });
     seek(at);
+  };
+  const finishCover = async () => {
+    const at = gesture.current?.at;
+    gesture.current = null;
+    if (at == null || !onCoverFrame) return;
     try {
       const res = await VideoThumbnails.getThumbnailAsync(uri, { time: Math.floor(at * 1000), quality: 0.8 });
       onCoverFrame?.(res.uri);
@@ -666,7 +685,7 @@ function DmVideoStudio({
                     Array.from({ length: FRAMES }).map((_, i) => (
                       <Pressable key={i} style={{ flex: 1, height: "100%" }} disabled={tab !== "cover" && !(tab === "trim" && pieceList.length > 1)}
                         onPress={(e) => {
-                          if (tab === "cover") { void pickCover(i); return; }
+                          if (tab === "cover") { const at = Math.min(duration - 0.001, duration * (i + 0.5) / FRAMES); gesture.current = { x: 0, at, ms: 0 }; pickCover(at); void finishCover(); return; }
                           const fw = stripW / FRAMES;
                           pickPieceAt(((i + Math.min(1, Math.max(0, e.nativeEvent.locationX / Math.max(1, fw)))) / FRAMES) * duration);
                         }}
@@ -698,6 +717,30 @@ function DmVideoStudio({
                         </View>
                       ))}
                     </>
+                  )}
+                  {stripW > 0 && tab === "cover" && (
+                    <View style={{ position: "absolute", inset: 0 }}
+                      onStartShouldSetResponder={() => duration > 0}
+                      onResponderTerminationRequest={() => false}
+                      onResponderGrant={(e) => {
+                        const at = Math.max(0, Math.min(duration - 0.001, e.nativeEvent.locationX / stripW * duration));
+                        gesture.current = { x: e.nativeEvent.pageX, at, ms: e.timeStamp };
+                        pickCover(at);
+                      }}
+                      onResponderMove={(e) => {
+                        const g = gesture.current;
+                        if (!g) return;
+                        const x = e.nativeEvent.pageX, dx = x - g.x;
+                        if (!dx) return;
+                        const scale = duration / stripW;
+                        const slow = Math.abs(dx) / Math.max(1, e.timeStamp - g.ms) < 0.22;
+                        const at = Math.max(0, Math.min(duration - 0.001, g.at + dx * (slow ? Math.min(scale, 1 / 120) : scale)));
+                        gesture.current = { x, at, ms: e.timeStamp };
+                        pickCover(at);
+                      }}
+                      onResponderRelease={() => { void finishCover(); }}
+                      onResponderTerminate={() => { void finishCover(); }}
+                    />
                   )}
                   {stripW > 0 && tab === "cover" && options.coverAt != null && (
                     <View pointerEvents="none" style={{ position: "absolute", left: toX(options.coverAt) - 15, width: 30, top: 0, bottom: 0, borderWidth: 2, borderColor: WHITE, borderRadius: 6 }} />
