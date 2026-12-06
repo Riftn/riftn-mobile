@@ -804,7 +804,35 @@
     "search": "Rechercher parmi les objets et créateurs chargés",
     "title": "Marché",
     "topBid": "Meilleure enchère",
-    "watch": "Favoris"
+    "watch": "Favoris",
+    "discovery": {
+      "addWatch": "Ajouter {{name}} à la liste de suivi",
+      "allCollections": "Toutes les collections",
+      "apply": "Appliquer les filtres",
+      "change": "Modifier",
+      "checkAgain": "Vérifier à nouveau",
+      "checking": "Vérification de l’annonce…",
+      "collection": "Collection",
+      "floorPrice": "Prix plancher",
+      "history": "Historique du prix plancher",
+      "loading": "Chargement…",
+      "loadingHistory": "Chargement de l’historique…",
+      "minted": "{{n}} frappés",
+      "noHistory": "Aucun historique du prix plancher",
+      "noListing": "Aucune annonce ETH prise en charge",
+      "owners": "Propriétaires",
+      "rarity": "Rareté",
+      "removeWatch": "Retirer {{name}} de la liste de suivi",
+      "review": "Vérifier l’achat",
+      "saveError": "Impossible d’enregistrer cette liste sur votre appareil.",
+      "search": "Rechercher des collections et des NFT",
+      "title": "Classement des collections",
+      "view": "Voir la collection",
+      "volumeLabel": "Volume d’échanges",
+      "volumeShort": "Vol."
+    },
+    "rankings": "Classement",
+    "retry": "Réessayer"
   },
   "nftMarket": {
     "buy": "Acheter",
@@ -2482,7 +2510,12 @@
     },
     "blurMoments": "Flouter les aperçus des Moments",
     "blurMomentsDesc": "Les Moments des autres restent floutés sur l'accueil jusqu'à ce que tu les ouvres.",
-    "themeBuilding": "À venir bientôt"
+    "themeBuilding": "À venir bientôt",
+    "postHeart": "Bouton cœur sur les publications",
+    "postHeartDesc": "Touchez pour envoyer de l’amour sur les publications et les Shorts. Maintenez pour choisir une autre réaction.",
+    "activityPrivacy": "Masquer les transactions de l’Activité",
+    "activityPrivacyHelp": "Masquez les transactions passées et futures du fil public Activité. Les enregistrements on-chain restent publics.",
+    "phoneEmailDesc": "Ajoutez un e-mail pour vous connecter avec votre téléphone ou votre e-mail."
   },
   "common": {
     "loadMore": "Charger plus",
@@ -2552,7 +2585,10 @@
     "next": "Suivant",
     "previous": "Précédent",
     "redo": "Refaire",
-    "remove": "Supprimer"
+    "remove": "Supprimer",
+    "clear": "Effacer",
+    "darkMode": "Mode sombre",
+    "lightMode": "Mode clair"
   },
   "tip": {
     "appSent": "Pourboire de {{amount}} tokens envoyé !",
@@ -2720,7 +2756,9 @@
     "castToTv": "Caster sur la TV",
     "castIosDesc": "AirPlay vers une Apple TV ou une TV connectée",
     "castAndroidDesc": "Dupliquez votre écran avec Cast ou Smart View",
-    "castAndroidHelp": "Ouvrez les réglages rapides, touchez Smart View ou Caster, puis choisissez votre TV."
+    "castAndroidHelp": "Ouvrez les réglages rapides, touchez Smart View ou Caster, puis choisissez votre TV.",
+    "listen": "Écouter",
+    "listenError": "Impossible de lire cette publication à voix haute."
   },
   "filters": {
     "sort": "Trier",
@@ -3233,7 +3271,9 @@
     "loginDescription": "Connectez-vous pour voir et gérer vos signets.",
     "playlist": {
       "makePublic": "Liste de lecture publique",
-      "makePublicHint": "Tout le monde peut voir ce dossier sur votre profil.", "remove": "Retirer de la playlist", "removeFailed": "Impossible de le retirer. Réessaie.",
+      "makePublicHint": "Tout le monde peut voir ce dossier sur votre profil.",
+      "remove": "Retirer de la playlist",
+      "removeFailed": "Impossible de le retirer. Réessaie.",
       "publicBadge": "Public",
       "copyLink": "Copier le lien de la liste de lecture",
       "linkCopied": "Lien de la liste de lecture copié",
@@ -3244,7 +3284,12 @@
       "back": "Toutes les playlists",
       "noPosts": "Cette liste de lecture n'a pas encore d'articles.",
       "unavailable": "Cette liste de lecture n'est plus disponible.",
-      "loadMore": "Afficher plus d'articles"
+      "loadMore": "Afficher plus d'articles",
+      "addSongs": "Ajouter des titres",
+      "audioRequired": "Choisissez une publication audio publique pour cette playlist.",
+      "create": "Créer une playlist",
+      "name": "Nom de la playlist",
+      "new": "Nouvelle playlist"
     }
   },
   "notifications": {
@@ -6571,7 +6616,8 @@
       "cancelled": "Annulée"
     },
     "removePhoto": "Supprimer la photo",
-    "listingOptions": "Options de liste"
+    "listingOptions": "Options de liste",
+    "physicalCatalog": "Parcourir les produits physiques"
   },
   "accounts": {
     "browse": "Parcourir",
@@ -8393,7 +8439,8 @@
         "serif": "Serif",
         "mono": "Mono"
       }
-    }
+    },
+    "coverFrameFailed": "Impossible de charger cette image. Choisissez-la à nouveau."
   },
   "bounty": {
     "claimed": "Réclamé",
@@ -9119,7 +9166,15 @@
     "shareKindCommunity": "Communauté",
     "copyMedia": "Copier le média",
     "translateOut": "Envoyer dans sa langue",
-    "translateOutOff": "Envoyer tel que j'écris"
+    "translateOutOff": "Envoyer tel que j'écris",
+    "conversation": "Conversation",
+    "messageSaved": "Message enregistré",
+    "noSavedMessages": "Aucun message enregistré pour l’instant",
+    "removeSaveFailed": "Impossible de retirer le message enregistré",
+    "saveFailed": "Impossible d’enregistrer ce message",
+    "savedMessages": "Messages enregistrés",
+    "screenshotDisclosure": "Les captures d’écran peuvent prévenir l’autre personne de cette discussion.",
+    "screenshotReceived": "L’autre appareil a signalé une capture d’écran dans cette discussion."
   },
   "editPost": {
     "loadFailed": "Impossible d'ouvrir cette publication pour la modifier.",
@@ -9509,7 +9564,10 @@
     "startGroupVideo": "Lancer un appel vidéo de groupe",
     "subtitles": "Sous-titres",
     "subtitleMyVoice": "Sous-titrer ma voix",
-    "you": "Vous"
+    "you": "Vous",
+    "openVideoRoom": "Ouvrir la salle vidéo",
+    "videoRoom": "Salle vidéo",
+    "videoRoomHint": "Ouvrez une salle avec votre caméra et votre micro. Les autres membres peuvent rejoindre sans que leur téléphone sonne."
   },
   "badgeAscension": {
     "reached": "Vous avez atteint {{tier}}",
@@ -20225,5 +20283,20 @@
     "copy": "Copier le lien",
     "close": "Fermer"
   },
-  "profileCards": {"title": "Sur mon profil", "level": "Afficher mon niveau de streamer", "levelHint": "La carte de niveau avec ton XP, ta série et tes cartes à collectionner. Toi seul la vois.", "pet": "Afficher mon animal de stream", "petHint": "La carte de ton animal sous ton profil, visible par tous les visiteurs.", "hideFromProfile": "Masquer de mon profil", "hidden": "Masqué de ton profil. Remets-le dans Paramètres > Confidentialité.", "shown": "De retour sur ton profil"}
+  "profileCards": {
+    "title": "Sur mon profil",
+    "level": "Afficher mon niveau de streamer",
+    "levelHint": "La carte de niveau avec ton XP, ta série et tes cartes à collectionner. Toi seul la vois.",
+    "pet": "Afficher mon animal de stream",
+    "petHint": "La carte de ton animal sous ton profil, visible par tous les visiteurs.",
+    "hideFromProfile": "Masquer de mon profil",
+    "hidden": "Masqué de ton profil. Remets-le dans Paramètres > Confidentialité.",
+    "shown": "De retour sur ton profil"
+  },
+  "lyricSongs": {
+    "make": "Créer une chanson",
+    "more": "Trouver d’autres chansons",
+    "retry": "Réessayer les chansons",
+    "row": "Chansons à partir de ces paroles"
+  }
 }

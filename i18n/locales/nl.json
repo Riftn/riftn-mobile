@@ -804,7 +804,35 @@
     "search": "Zoek in geladen items en makers",
     "title": "Markt",
     "topBid": "Hoogste bod",
-    "watch": "Volglijst"
+    "watch": "Volglijst",
+    "discovery": {
+      "addWatch": "{{name}} aan volglijst toevoegen",
+      "allCollections": "Alle collecties",
+      "apply": "Filters toepassen",
+      "change": "Wijzigen",
+      "checkAgain": "Opnieuw controleren",
+      "checking": "Aanbieding controleren…",
+      "collection": "Collectie",
+      "floorPrice": "Bodemprijs",
+      "history": "Bodemprijsgeschiedenis",
+      "loading": "Laden…",
+      "loadingHistory": "Geschiedenis laden…",
+      "minted": "{{n}} gemint",
+      "noHistory": "Geen bodemprijsgeschiedenis",
+      "noListing": "Geen ondersteunde ETH-aanbieding",
+      "owners": "Eigenaren",
+      "rarity": "Zeldzaamheid",
+      "removeWatch": "{{name}} van volglijst verwijderen",
+      "review": "Aankoop bekijken",
+      "saveError": "Deze volglijst kon niet op je apparaat worden opgeslagen.",
+      "search": "Zoek collecties en NFT's",
+      "title": "Collectieranglijst",
+      "view": "Collectie bekijken",
+      "volumeLabel": "Handelsvolume",
+      "volumeShort": "Vol."
+    },
+    "rankings": "Ranglijst",
+    "retry": "Opnieuw proberen"
   },
   "nftMarket": {
     "buy": "Kopen",
@@ -2482,7 +2510,12 @@
     },
     "blurMoments": "Momentvoorbeelden vervagen",
     "blurMomentsDesc": "Momenten van anderen blijven vaag op Home tot je ze opent.",
-    "themeBuilding": "Komt spoedig"
+    "themeBuilding": "Komt spoedig",
+    "postHeart": "Hartknop op posts",
+    "postHeartDesc": "Tik om Liefde te sturen op posts en Shorts. Houd vast om een andere reactie te kiezen.",
+    "activityPrivacy": "Transacties verbergen in Activiteit",
+    "activityPrivacyHelp": "Verberg eerdere en toekomstige transacties in de openbare Activiteit-feed. Onchain-gegevens blijven openbaar.",
+    "phoneEmailDesc": "Voeg een e-mailadres toe om in te loggen met je telefoon of je e-mail."
   },
   "common": {
     "loadMore": "Meer laden",
@@ -2740,7 +2773,9 @@
     "undo": "Ongedaan maken",
     "apply": "Toepassen",
     "redo": "Opnieuw",
-    "remove": "Verwijderen"
+    "remove": "Verwijderen",
+    "darkMode": "Donkere modus",
+    "lightMode": "Lichte modus"
   },
   "tip": {
     "appSent": "Fooi van {{amount}} tokens verstuurd!",
@@ -2908,7 +2943,9 @@
     "castToTv": "Casten naar tv",
     "castIosDesc": "AirPlay naar een Apple TV of smart-tv",
     "castAndroidDesc": "Spiegel je scherm met Cast of Smart View",
-    "castAndroidHelp": "Open je snelle instellingen, tik op Smart View of Casten en kies je tv."
+    "castAndroidHelp": "Open je snelle instellingen, tik op Smart View of Casten en kies je tv.",
+    "listen": "Luisteren",
+    "listenError": "Deze post kon niet worden voorgelezen."
   },
   "filters": {
     "sort": "Sorteren",
@@ -3421,7 +3458,9 @@
     "loginDescription": "Log in om je opgeslagen bladwijzers te bekijken en beheren.",
     "playlist": {
       "makePublic": "Openbare afspeellijst",
-      "makePublicHint": "Iedereen kan deze map op je profiel zien.", "remove": "Uit afspeellijst halen", "removeFailed": "Verwijderen lukte niet. Probeer het opnieuw.",
+      "makePublicHint": "Iedereen kan deze map op je profiel zien.",
+      "remove": "Uit afspeellijst halen",
+      "removeFailed": "Verwijderen lukte niet. Probeer het opnieuw.",
       "publicBadge": "Openbaar",
       "copyLink": "Afspeellijstlink kopiëren",
       "linkCopied": "Afspeellijstlink gekopieerd",
@@ -3432,7 +3471,12 @@
       "back": "Alle afspeellijsten",
       "noPosts": "Deze afspeellijst heeft nog geen berichten.",
       "unavailable": "Deze afspeellijst is niet meer beschikbaar.",
-      "loadMore": "Meer berichten weergeven"
+      "loadMore": "Meer berichten weergeven",
+      "addSongs": "Nummers toevoegen",
+      "audioRequired": "Kies een openbare audiopost voor deze afspeellijst.",
+      "create": "Afspeellijst maken",
+      "name": "Naam van afspeellijst",
+      "new": "Nieuwe afspeellijst"
     }
   },
   "notifications": {
@@ -6754,7 +6798,8 @@
       "cancelled": "Geannuleerd"
     },
     "removePhoto": "Foto verwijderen",
-    "listingOptions": "Lijstopties"
+    "listingOptions": "Lijstopties",
+    "physicalCatalog": "Fysieke producten bekijken"
   },
   "accounts": {
     "browse": "Bladeren",
@@ -8527,7 +8572,8 @@
         "serif": "Serif",
         "mono": "Mono"
       }
-    }
+    },
+    "coverFrameFailed": "Dat frame kon niet worden geladen. Kies het opnieuw."
   },
   "bounty": {
     "claimed": "Geclaimd",
@@ -9253,7 +9299,15 @@
     "shareKindCommunity": "Community",
     "copyMedia": "Media kopiëren",
     "translateOut": "Versturen in hun taal",
-    "translateOutOff": "Versturen zoals ik typ"
+    "translateOutOff": "Versturen zoals ik typ",
+    "conversation": "Gesprek",
+    "messageSaved": "Bericht opgeslagen",
+    "noSavedMessages": "Nog geen opgeslagen berichten",
+    "removeSaveFailed": "Opgeslagen bericht kon niet worden verwijderd",
+    "saveFailed": "Dit bericht kon niet worden opgeslagen",
+    "savedMessages": "Opgeslagen berichten",
+    "screenshotDisclosure": "Screenshots kunnen de andere persoon in deze chat een melding geven.",
+    "screenshotReceived": "Het andere apparaat meldde een screenshot in deze chat."
   },
   "editPost": {
     "loadFailed": "Dit bericht kon niet worden geopend om te bewerken.",
@@ -9643,7 +9697,10 @@
     "startGroupVideo": "Groepsvideogesprek starten",
     "subtitles": "Ondertiteling",
     "subtitleMyVoice": "Mijn stem ondertitelen",
-    "you": "Jij"
+    "you": "Jij",
+    "openVideoRoom": "Videoruimte openen",
+    "videoRoom": "Videoruimte",
+    "videoRoomHint": "Open een ruimte met je camera en microfoon. Andere leden kunnen meedoen zonder dat hun telefoon overgaat."
   },
   "badgeAscension": {
     "reached": "Je hebt {{tier}} bereikt",
@@ -20473,5 +20530,20 @@
     "copy": "Link kopiëren",
     "close": "Sluiten"
   },
-  "profileCards": {"title": "Op mijn profiel", "level": "Mijn streamerniveau tonen", "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.", "pet": "Mijn streamhuisdier tonen", "petHint": "De kaart van je huisdier onder je profiel, voor iedereen die langskomt.", "hideFromProfile": "Verbergen op mijn profiel", "hidden": "Verborgen op je profiel. Zet het terug via Instellingen > Privacy.", "shown": "Weer op je profiel"}
+  "profileCards": {
+    "title": "Op mijn profiel",
+    "level": "Mijn streamerniveau tonen",
+    "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.",
+    "pet": "Mijn streamhuisdier tonen",
+    "petHint": "De kaart van je huisdier onder je profiel, voor iedereen die langskomt.",
+    "hideFromProfile": "Verbergen op mijn profiel",
+    "hidden": "Verborgen op je profiel. Zet het terug via Instellingen > Privacy.",
+    "shown": "Weer op je profiel"
+  },
+  "lyricSongs": {
+    "make": "Maak een nummer",
+    "more": "Meer nummers zoeken",
+    "retry": "Nummers opnieuw proberen",
+    "row": "Nummers uit deze songtekst"
+  }
 }

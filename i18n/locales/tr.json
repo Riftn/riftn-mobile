@@ -1659,7 +1659,35 @@
     "search": "Yüklenen öğelerde ve içerik üreticilerinde ara",
     "title": "Pazar",
     "topBid": "En yüksek teklif",
-    "watch": "İzleme listesi"
+    "watch": "İzleme listesi",
+    "discovery": {
+      "addWatch": "{{name}} izleme listesine ekle",
+      "allCollections": "Tüm koleksiyonlar",
+      "apply": "Filtreleri uygula",
+      "change": "Değiştir",
+      "checkAgain": "Tekrar kontrol et",
+      "checking": "İlan kontrol ediliyor…",
+      "collection": "Koleksiyon",
+      "floorPrice": "Taban",
+      "history": "Taban fiyat geçmişi",
+      "loading": "Yükleniyor…",
+      "loadingHistory": "Geçmiş yükleniyor…",
+      "minted": "{{n}} basıldı",
+      "noHistory": "Taban fiyat geçmişi yok",
+      "noListing": "Desteklenen ETH ilanı yok",
+      "owners": "Sahipler",
+      "rarity": "Nadirlik",
+      "removeWatch": "{{name}} izleme listesinden çıkar",
+      "review": "Satın almayı incele",
+      "saveError": "Bu izleme listesi cihazına kaydedilemedi.",
+      "search": "Koleksiyon ve NFT ara",
+      "title": "Koleksiyon sıralaması",
+      "view": "Koleksiyonu gör",
+      "volumeLabel": "İşlem hacmi",
+      "volumeShort": "Hac."
+    },
+    "rankings": "Sıralama",
+    "retry": "Tekrar dene"
   },
   "nftMarket": {
     "buy": "Satın al",
@@ -3337,7 +3365,12 @@
     },
     "blurMoments": "Anı önizlemelerini bulanıklaştır",
     "blurMomentsDesc": "Diğer kişilerin Anları, sen açana kadar Ana sayfada bulanık kalır.",
-    "themeBuilding": "Yakında"
+    "themeBuilding": "Yakında",
+    "postHeart": "Gönderilerde kalp düğmesi",
+    "postHeartDesc": "Gönderilere ve Shorts'lara Sevgi göndermek için dokun. Başka bir tepki seçmek için basılı tut.",
+    "activityPrivacy": "İşlemleri Etkinlik'ten gizle",
+    "activityPrivacyHelp": "Geçmiş ve gelecek işlemleri herkese açık Etkinlik akışından gizle. Zincir üstü kayıtlar herkese açık kalır.",
+    "phoneEmailDesc": "Telefonunla ya da e-postanla giriş yapabilmek için bir e-posta ekle."
   },
   "common": {
     "loadMore": "Daha fazla yükle",
@@ -3407,7 +3440,10 @@
     "next": "Sonraki",
     "previous": "Önceki",
     "redo": "Yinele",
-    "remove": "Kaldır"
+    "remove": "Kaldır",
+    "clear": "Temizle",
+    "darkMode": "Koyu mod",
+    "lightMode": "Açık mod"
   },
   "tip": {
     "appSent": "{{amount}} token bahşiş gönderildi!",
@@ -3575,7 +3611,9 @@
     "castToTv": "TV'ye yansıt",
     "castIosDesc": "Apple TV'ye veya akıllı TV'ye AirPlay",
     "castAndroidDesc": "Ekranını Cast veya Smart View ile yansıt",
-    "castAndroidHelp": "Hızlı ayarları aç, Smart View veya Yayınla'ya dokun, sonra TV'ni seç."
+    "castAndroidHelp": "Hızlı ayarları aç, Smart View veya Yayınla'ya dokun, sonra TV'ni seç.",
+    "listen": "Dinle",
+    "listenError": "Bu gönderi sesli okunamadı."
   },
   "filters": {
     "sort": "Sırala",
@@ -4088,7 +4126,9 @@
     "loginDescription": "Kayıtlı yer imlerinizi görüntülemek ve yönetmek için giriş yapın.",
     "playlist": {
       "makePublic": "Herkese açık çalma listesi",
-      "makePublicHint": "Bu klasörü profilinizde herkes görebilir.", "remove": "Oynatma listesinden çıkar", "removeFailed": "Çıkarılamadı. Tekrar dene.",
+      "makePublicHint": "Bu klasörü profilinizde herkes görebilir.",
+      "remove": "Oynatma listesinden çıkar",
+      "removeFailed": "Çıkarılamadı. Tekrar dene.",
       "publicBadge": "Kamu",
       "copyLink": "Oynatma listesi bağlantısını kopyala",
       "linkCopied": "Oynatma listesi bağlantısı kopyalandı",
@@ -4099,7 +4139,12 @@
       "back": "Tüm çalma listeleri",
       "noPosts": "Bu oynatma listesinin henüz bir yayını yok.",
       "unavailable": "Bu oynatma listesi artık mevcut değil.",
-      "loadMore": "Daha fazla gönderi göster"
+      "loadMore": "Daha fazla gönderi göster",
+      "addSongs": "Şarkı ekle",
+      "audioRequired": "Bu çalma listesi için herkese açık bir ses gönderisi seç.",
+      "create": "Çalma listesi oluştur",
+      "name": "Çalma listesi adı",
+      "new": "Yeni çalma listesi"
     }
   },
   "notifications": {
@@ -7427,7 +7472,8 @@
       "cancelled": "İptal edildi"
     },
     "removePhoto": "Fotoğrafı kaldır",
-    "listingOptions": "Listeleme seçenekleri"
+    "listingOptions": "Listeleme seçenekleri",
+    "physicalCatalog": "Fiziksel ürünlere göz at"
   },
   "accounts": {
     "browse": "Göz at",
@@ -9249,7 +9295,8 @@
       }
     },
     "trimAndCover": "Kırp ve kapak seç",
-    "trimStart": "Klip başı"
+    "trimStart": "Klip başı",
+    "coverFrameFailed": "O kare yüklenemedi. Tekrar seçmeyi dene."
   },
   "bounty": {
     "claimed": "Alındı",
@@ -9975,7 +10022,15 @@
     "shareKindCommunity": "Topluluk",
     "copyMedia": "Medyayı kopyala",
     "translateOut": "Onların dilinde gönder",
-    "translateOutOff": "Yazdığım gibi gönder"
+    "translateOutOff": "Yazdığım gibi gönder",
+    "conversation": "Sohbet",
+    "messageSaved": "Mesaj kaydedildi",
+    "noSavedMessages": "Henüz kayıtlı mesaj yok",
+    "removeSaveFailed": "Kayıtlı mesaj kaldırılamadı",
+    "saveFailed": "Bu mesaj kaydedilemedi",
+    "savedMessages": "Kayıtlı mesajlar",
+    "screenshotDisclosure": "Ekran görüntüleri bu sohbetteki diğer kişiye bildirilebilir.",
+    "screenshotReceived": "Diğer cihaz bu sohbette ekran görüntüsü alındığını bildirdi."
   },
   "editPost": {
     "loadFailed": "Bu gönderi düzenleme için açılamadı.",
@@ -10365,7 +10420,10 @@
     "startGroupVideo": "Grup görüntülü araması başlat",
     "subtitles": "Altyazı",
     "subtitleMyVoice": "Sesimi altyazıla",
-    "you": "Sen"
+    "you": "Sen",
+    "openVideoRoom": "Video odasını aç",
+    "videoRoom": "Video odası",
+    "videoRoomHint": "Kameran ve mikrofonunla bir oda aç. Diğer üyeler telefonları çalmadan katılabilir."
   },
   "badgeAscension": {
     "reached": "{{tier}} seviyesine ulaştınız",
@@ -21087,5 +21145,20 @@
     "copy": "Bağlantıyı kopyala",
     "close": "Kapat"
   },
-  "profileCards": {"title": "Profilimde", "level": "Yayıncı seviyemi göster", "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.", "pet": "Yayın evcil hayvanımı göster", "petHint": "Evcil hayvanının kartı profilinin altında, ziyaret eden herkese görünür.", "hideFromProfile": "Profilimden gizle", "hidden": "Profilinden gizlendi. Ayarlar > Gizlilik'ten geri getirebilirsin.", "shown": "Profiline geri eklendi"}
+  "profileCards": {
+    "title": "Profilimde",
+    "level": "Yayıncı seviyemi göster",
+    "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.",
+    "pet": "Yayın evcil hayvanımı göster",
+    "petHint": "Evcil hayvanının kartı profilinin altında, ziyaret eden herkese görünür.",
+    "hideFromProfile": "Profilimden gizle",
+    "hidden": "Profilinden gizlendi. Ayarlar > Gizlilik'ten geri getirebilirsin.",
+    "shown": "Profiline geri eklendi"
+  },
+  "lyricSongs": {
+    "make": "Şarkı yap",
+    "more": "Daha fazla şarkı bul",
+    "retry": "Şarkıları yeniden dene",
+    "row": "Bu sözlerden şarkılar"
+  }
 }
