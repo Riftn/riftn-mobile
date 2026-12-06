@@ -1,11 +1,13 @@
 import { openMessageReport } from "../common/MessageReportHost";
 import MessageSurface from "../DM/MessageSurface";
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import MessageActionLayer from "../Chat/MessageActionLayer";
+import React, { memo, useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   useWindowDimensions,
@@ -33,17 +35,12 @@ import { canTranslateDm, getDmTranslation, toggleDmTranslation, translateOwnDm }
 import { openTranslateTo } from "./TranslateToHost";
 import { stripBold } from "../../libs/bold-markup";
 import { localizeDmCallPreview } from "../../libs/callNote";
-
-
-export interface MessageLayout {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+import type { MessageLayout } from "../Chat/measureMessageRow";
+export type { MessageLayout } from "../Chat/measureMessageRow";
 
 interface MessageContextMenuProps {
   visible: boolean;
+  keyboardInset: number;
   message: DmMessage | null;
   layout: MessageLayout | null;
   isMine: boolean;
@@ -431,6 +428,7 @@ const PADDING = 16;
 
 const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   visible,
+  keyboardInset,
   message,
   layout,
   isMine,
@@ -456,11 +454,6 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   onMoreEmoji,
 }) => {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  // Live window size (iPad rotation, Android multi-window); a module-level
-  // Dimensions snapshot put the Reply/Copy/Delete card off-screen.
-  const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = useWindowDimensions();
-
   // Resolve sender info for the float header
   const senderInfo = useMemo(() => {
     if (isMine) return myUser || { displayName: t("dm.you") };
@@ -468,10 +461,16 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   }, [isMine, myUser, peerUser, t]);
 
 
-  const handleReply = useCallback(() => {
+  // Android draws in this window, so the action and dismissal can commit
+  // together. Only a native presentation needs time to let go of focus.
+  const run = useCallback((action?: () => void, delay = 150) => {
     onClose();
-    setTimeout(() => onReply?.(), 150);
-  }, [onClose, onReply]);
+    if (!action) return;
+    if (Platform.OS === "android") action();
+    else setTimeout(action, delay);
+  }, [onClose]);
+
+  const handleReply = useCallback(() => run(onReply), [run, onReply]);
 
   const handleCopy = useCallback(() => {
     // A line sent in their language copies the version on screen.
@@ -484,30 +483,11 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     onClose();
   }, [message, onClose, isMine]);
 
-  const handleEdit = useCallback(() => {
-    onClose();
-    setTimeout(() => onEdit?.(), 150);
-  }, [onClose, onEdit]);
-
-  const handleForward = useCallback(() => {
-    onClose();
-    setTimeout(() => onForward?.(), 150);
-  }, [onClose, onForward]);
-
-  const handleDelete = useCallback(() => {
-    onClose();
-    setTimeout(() => onDelete?.(), 100);
-  }, [onClose, onDelete]);
-
-  const handlePin = useCallback(() => {
-    onClose();
-    setTimeout(() => onPin?.(), 150);
-  }, [onClose, onPin]);
-
-  const handleUnpin = useCallback(() => {
-    onClose();
-    setTimeout(() => onUnpin?.(), 150);
-  }, [onClose, onUnpin]);
+  const handleEdit = useCallback(() => run(onEdit), [run, onEdit]);
+  const handleForward = useCallback(() => run(onForward), [run, onForward]);
+  const handleDelete = useCallback(() => run(onDelete, 100), [run, onDelete]);
+  const handlePin = useCallback(() => run(onPin), [run, onPin]);
+  const handleUnpin = useCallback(() => run(onUnpin), [run, onUnpin]);
 
   /**
    * The attachment this message can hand over: a plain photo, video or
@@ -673,7 +653,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
       rows.push({
         icon: "Mail",
         label: t("msgMenu.markUnreadFromHere", { defaultValue: "Mark unread from here" }),
-        onPress: () => { onClose(); setTimeout(() => onMarkUnread(picked), 150); },
+        onPress: () => run(() => onMarkUnread(picked)),
       });
     }
     if (downloadable && !unsent)
@@ -684,7 +664,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
       rows.push({
         icon: "CircleCheck",
         label: t("chatBulk.select", { defaultValue: "Select" }),
-        onPress: () => { onClose(); setTimeout(() => onSelect(), 150); },
+        onPress: () => run(onSelect),
       });
     // Anyone can report a message they were sent (App Review 1.2).
     if (!isMine && !unsent && message._id) {
@@ -727,6 +707,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     onUnpin,
     onDelete,
     canDeleteAny,
+    run,
     handleReply,
     handleCopy,
     copyableMedia,
@@ -772,9 +753,83 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   const reactorPeople = useMemo(() => new Set(reacted.flatMap(([, who]) => who.map((a) => a.toLowerCase()))).size, [reacted]);
   const showReactors = !!onShowReactors && reactorPeople > 0;
 
+  if (!visible || !message) return null;
+
+  const card = (
+    <View className="rounded-xl overflow-hidden py-1">
+      {Platform.OS !== "android" && <MessageSurface radius={12} />}
+      {canReact && (
+        <View className="border-b border-theme-neutrals-800">
+          <ReactionStrip
+            reactions={message.reactions}
+            myAddress={myAddress}
+            onPick={handleReact}
+            onMore={onMoreEmoji ? () => run(onMoreEmoji, 300) : undefined}
+          />
+        </View>
+      )}
+      {showReactors && (
+        <TouchableOpacity
+          onPress={() => run(onShowReactors, 300)}
+          activeOpacity={0.6}
+          accessibilityRole="button"
+          className="flex-row items-center px-4 py-3 border-b border-theme-neutrals-800"
+        >
+          <View className="flex-row items-center" style={{ gap: 1 }}>
+            {reacted.slice(0, 3).map(([emoji]) => (
+              <Text key={emoji} style={{ fontSize: 15 }}>{emoji}</Text>
+            ))}
+          </View>
+          <Text className="ml-2.5 flex-1 text-[15px] text-theme-neutrals-100" numberOfLines={1}>
+            {t("reactions.count", { count: reactorPeople })}
+          </Text>
+          <Icon name="ChevronRight" size={16} color="#8B8D90" />
+        </TouchableOpacity>
+      )}
+      {actions.map((action) => (
+        <ActionRow key={action.label} {...action} />
+      ))}
+      {Platform.OS === "android" && (
+        <Text className="px-4 py-2 text-[11px] text-theme-neutrals-400" numberOfLines={1}>
+          {formatChatTimeSmart(message.createdAt, 0)}
+        </Text>
+      )}
+    </View>
+  );
+
+  if (Platform.OS === "android") {
+    return (
+      <MessageActionLayer row={layout} keyboardInset={keyboardInset} onClose={onClose} side={isMine ? "right" : "left"} radius={12}>
+        {card}
+      </MessageActionLayer>
+    );
+  }
+
   const estimatedActionsHeight =
     actions.length * ACTION_ROW_HEIGHT + ACTIONS_CARD_PADDING +
     (canReact ? REACTION_STRIP_HEIGHT : 0) + (showReactors ? ACTION_ROW_HEIGHT + 1 : 0);
+
+  return (
+    <FloatingMenu message={message} layout={layout} isMine={isMine} senderInfo={senderInfo}
+      onClose={onClose} estimatedActionsHeight={estimatedActionsHeight}>
+      {card}
+    </FloatingMenu>
+  );
+};
+
+function FloatingMenu({ message, layout, isMine, senderInfo, onClose, estimatedActionsHeight, children }: {
+  message: DmMessage;
+  layout: MessageLayout | null;
+  isMine: boolean;
+  senderInfo: MessageContextMenuProps["peerUser"];
+  onClose: () => void;
+  estimatedActionsHeight: number;
+  children: React.ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  // Live window size (including iPad rotation). A module-level
+  // Dimensions snapshot put the Reply/Copy/Delete card off-screen.
+  const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = useWindowDimensions();
 
   // Real heights, once drawn. Larger text sizes, long translations and
   // wrapped labels make the rows taller than the estimate, and a long
@@ -782,12 +837,6 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   // pushed the card off the bottom.
   const [measuredActionsH, setMeasuredActionsH] = useState(0);
   const [measuredMsgH, setMeasuredMsgH] = useState(0);
-  useEffect(() => {
-    if (!visible) {
-      setMeasuredActionsH(0);
-      setMeasuredMsgH(0);
-    }
-  }, [visible, message?._id]);
   const actionsCardHeight = measuredActionsH > 0 ? measuredActionsH : estimatedActionsHeight;
 
   const { messageTop, actionsTop, messageMaxHeight } = useMemo(() => {
@@ -836,8 +885,6 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     aTop = Math.max(safeTop, Math.min(aTop, safeBottom - actionsH));
     return { messageTop: mTop, actionsTop: aTop, messageMaxHeight: maxH };
   }, [layout, insets, SCREEN_HEIGHT, actionsCardHeight, measuredMsgH]);
-
-  if (!visible || !message) return null;
 
   return (
     <Modal
@@ -901,45 +948,12 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
             if (h > 0 && h !== measuredActionsH) setMeasuredActionsH(h);
           }}
         >
-          <View className="rounded-xl overflow-hidden py-1">
-              <MessageSurface radius={12} />
-            {canReact && (
-              <View className="border-b border-theme-neutrals-800">
-                <ReactionStrip
-                  reactions={message.reactions}
-                  myAddress={myAddress}
-                  onPick={handleReact}
-                  onMore={onMoreEmoji ? () => { onClose(); setTimeout(() => onMoreEmoji(), 300); } : undefined}
-                />
-              </View>
-            )}
-            {showReactors && (
-              <TouchableOpacity
-                onPress={() => { onClose(); setTimeout(() => onShowReactors?.(), 300); }}
-                activeOpacity={0.6}
-                accessibilityRole="button"
-                className="flex-row items-center px-4 py-3 border-b border-theme-neutrals-800"
-              >
-                <View className="flex-row items-center" style={{ gap: 1 }}>
-                  {reacted.slice(0, 3).map(([emoji]) => (
-                    <Text key={emoji} style={{ fontSize: 15 }}>{emoji}</Text>
-                  ))}
-                </View>
-                <Text className="ml-2.5 flex-1 text-[15px] text-theme-neutrals-100" numberOfLines={1}>
-                  {t("reactions.count", { count: reactorPeople })}
-                </Text>
-                <Icon name="ChevronRight" size={16} color="#8B8D90" />
-              </TouchableOpacity>
-            )}
-            {actions.map((action) => (
-              <ActionRow key={action.label} {...action} />
-            ))}
-          </View>
+          {children}
         </ScrollView>
       </Animated.View>
     </Modal>
   );
-};
+}
 
 export const MessageContextMenu = memo(MessageContextMenuComponent);
 export default MessageContextMenu;

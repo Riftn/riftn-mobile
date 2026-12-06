@@ -45,6 +45,7 @@ import { UnreadMarker, ThreadJumpButton } from "../components/DM/UnreadJump";
 import { findUnreadAnchor, type UnreadAnchor } from "../libs/chatUnreadAnchor";
 import { anchorFromReadSpot, countFromLine, spotBefore } from "../libs/chatReadPosition";
 import { useChatReadPosition } from "../hooks/useChatReadPosition";
+import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import MessageContextMenu, {
   type MessageLayout,
 } from "../components/DM/MessageContextMenu";
@@ -253,7 +254,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const composerKeyboard = useComposerKeyboard(0, { gap: 0 });
   const inputLift = composerKeyboard.lift;
   const [inputBarHeight, setInputBarHeight] = useState(60);
-  const listBottomPadding = inputBarHeight + inputLift;
+  const listContentStyle = useMemo(() => ({
+    flexGrow: 1,
+    justifyContent: "flex-end" as const,
+    paddingTop: inputBarHeight + inputLift,
+    paddingBottom: 8,
+  }), [inputBarHeight, inputLift]);
 
   const convId = route?.params?.conversationId as ID | undefined;
   const targetAddress = route?.params?.targetAddress;
@@ -333,11 +339,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // Several messages forwarded at once from the Select bar.
   const [bulkForward, setBulkForward] = useState<DmMessage[] | null>(null);
 
-  // Context menu
-  const [contextMessage, setContextMessage] = useState<DmMessage | null>(null);
-  const liftedId = contextMessage?._id;
-  const [contextLayout, setContextLayout] = useState<MessageLayout | null>(null);
-  const [contextIsMine, setContextIsMine] = useState(false);
+  const menu = useMessageMenu<{ message: DmMessage; layout: MessageLayout; mine: boolean }>();
 
   // Reply / edit
   const [editingMessage, setEditingMessage] = useState<DmMessage | null>(null);
@@ -442,10 +444,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     address || undefined,
     currentConversation,
   );
-
-  const handlePinMessage = useCallback(() => {
-    if (contextMessage) pinMessage(contextMessage._id);
-  }, [contextMessage, pinMessage]);
 
   const handleUnpinMessage = useCallback(() => {
     unpinMessage();
@@ -724,10 +722,11 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const unreadPlacedRef = useRef(false);
   const scrollEpoch = useRef(0);
   const takeScrollControl = useCallback(() => {
+    menu.close();
     scrollEpoch.current++;
     unreadPlacedRef.current = true;
     readTrackingRef.current = true;
-  }, []);
+  }, [menu]);
   useFocusEffect(useCallback(() => {
     // Invalidate scheduled jumps as soon as the route loses focus, including
     // when it stays mounted behind another screen.
@@ -775,8 +774,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const scrollViewPositionRef = useRef(0.3);
   const highlightAndScroll = useCallback(
     (messageId: string) => {
-      const idx = messageList.findIndex((m) => m._id === messageId);
-      if (idx < 0) return;
+      // Keep the reply handler handed to every bubble stable when a single
+      // reaction changes. The latest row index is already maintained below.
+      const idx = unreadStateRef.current.indices.get(messageId);
+      if (idx === undefined) return;
       takeScrollControl();
       setHighlightedId(null);
       scrollRetryRef.current = 0;
@@ -791,7 +792,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         setTimeout(() => setHighlightedId(null), 4000);
       }, 300);
     },
-    [messageList, takeScrollControl],
+    [takeScrollControl],
   );
 
   // The target of a pinned banner or quoted reply can sit far beyond the
@@ -1925,32 +1926,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
 
   const onLongPressMessage = useCallback(
-    (message: DmMessage, layout: MessageLayout, mine: boolean) => {
-      setContextMessage(message);
-      setContextLayout(layout);
-      setContextIsMine(mine);
-    },
-    [],
+    (message: DmMessage, layout: MessageLayout, mine: boolean) => menu.open({ message, layout, mine }),
+    [menu],
   );
 
-  const closeContextMenu = useCallback(() => {
-    setContextMessage(null);
-    setContextLayout(null);
-  }, []);
-
-  const handleReply = useCallback(() => {
-    if (contextMessage) setReplyTo(contextMessage);
-    closeContextMenu();
-  }, [contextMessage, closeContextMenu, setReplyTo]);
-
-  const handleEdit = useCallback(() => {
-    if (contextMessage) setEditingMessage(contextMessage);
-    closeContextMenu();
-  }, [contextMessage, closeContextMenu]);
-
   // Translate on one message translates every message above it too, as on web.
-  const handleTranslateAbove = useCallback(() => {
-    const tapped = contextMessage;
+  const handleTranslateAbove = useCallback((tapped: DmMessage) => {
     if (!tapped?._id) return;
     const at = Date.parse(String(tapped.createdAt)) || Date.now();
     const earlier = storeMessages
@@ -1958,7 +1939,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       .map((m) => ({ id: m._id, content: m.content, at: Date.parse(String(m.createdAt)) || 0 }))
       .filter((line) => line.at <= at);
     void translateDmAndAbove(tapped._id, tapped.content, earlier);
-  }, [contextMessage, storeMessages, isMine]);
+  }, [storeMessages, isMine]);
 
   /**
    * Toggle one emoji on any message in the thread, old or new. Shown at once,
@@ -1996,20 +1977,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // and the full emoji picker for one message.
   const [reactorsOf, setReactorsOf] = useState<Record<string, string[]> | null>(null);
   const [emojiFor, setEmojiFor] = useState<DmMessage | null>(null);
-  const handleShowReactors = useCallback(() => {
-    if (contextMessage?.reactions) setReactorsOf({ ...contextMessage.reactions });
-  }, [contextMessage]);
-  const handleMoreEmoji = useCallback(() => {
-    if (contextMessage) setEmojiFor(contextMessage);
-  }, [contextMessage]);
-
-  const handleContextReact = useCallback(
-    (emoji: string) => {
-      if (contextMessage) toggleReaction(contextMessage, emoji);
-    },
-    [contextMessage, toggleReaction],
-  );
-
   // Like Telegram, in a one-to-one chat any message (yours or theirs) can go
   // for both of you or just for you.
   const deleteMessages = useCallback(
@@ -2043,30 +2010,24 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     [deleteMessages, peerLabel],
   );
 
-  const handleDelete = useCallback(() => {
-    if (!contextMessage || !currentConvId) return;
-    const target = contextMessage;
+  const handleDelete = useCallback((target: DmMessage) => {
+    if (!currentConvId) return;
     const convId = currentConvId;
-    closeContextMenu();
-    // Let the hold menu finish leaving: iOS won't raise a sheet over a closing one.
-    setTimeout(() => askDelete(convId, [target], () => {}), 250);
-  }, [contextMessage, currentConvId, closeContextMenu, askDelete]);
+    // iOS needs the native menu to finish closing before presenting a sheet.
+    const ask = () => askDelete(convId, [target], () => {});
+    if (Platform.OS === "ios") setTimeout(ask, 250);
+    else ask();
+  }, [currentConvId, askDelete]);
 
   // "Copy link" on a message. A chat still being set up has no id a link
   // could name yet.
   const linkableConv = !!currentConvId && /^[A-Za-z0-9_-]{1,64}$/.test(String(currentConvId))
     && !String(currentConvId).startsWith("new_") && !/^0x[0-9a-f]{40}$/i.test(String(currentConvId));
-  const handleCopyLink = useCallback(() => {
-    if (contextMessage?._id && currentConvId) {
-      copyChatMessageLink({ kind: "dm", conversationId: String(currentConvId) }, String(contextMessage._id));
+  const handleCopyLink = useCallback((target: DmMessage) => {
+    if (target._id && currentConvId) {
+      copyChatMessageLink({ kind: "dm", conversationId: String(currentConvId) }, String(target._id));
     }
-  }, [contextMessage, currentConvId]);
-
-  const handleForward = useCallback(() => {
-    if (contextMessage) setForwardMessage(contextMessage);
-    setForwardVisible(true);
-    closeContextMenu();
-  }, [contextMessage, closeContextMenu]);
+  }, [currentConvId]);
 
   // "Mark unread from here": back to the chat list, where this chat is bold
   // with the count from this message; the next open lands on it.
@@ -2185,10 +2146,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       return next;
     });
   }, []);
-  const handleSelect = useCallback(() => {
-    if (contextMessage?._id) setPickedMsgs(new Set([contextMessage._id]));
-    closeContextMenu();
-  }, [contextMessage, closeContextMenu]);
   // A different chat starts with nothing picked.
   useEffect(() => { setPickedMsgs(null); }, [currentConvId]);
   // Android back leaves picking before it leaves the chat.
@@ -2528,9 +2485,6 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       if (run !== undefined) return run > 0 ? (
         <>{dayPill}{unreadMarker}<DmUndecryptableRun count={run} onExpand={() => expandUnreadable(index, run)} /></>
       ) : null;
-      // The long-press menu floats its own copy of this bubble over the list.
-      // The copy is see-through, so the original underneath showed its text
-      // and time a second time; hide it while the menu is open.
       const bubble = (
           <MessageBubble
             message={item}
@@ -2575,14 +2529,14 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         );
       }
       return (
-        <View style={liftedId === item._id ? { opacity: 0 } : undefined}>
+        <View>
           {dayPill}
           {unreadMarker}
           {bubble}
         </View>
       );
     },
-    [isMine, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, highlightedId, undecryptableRuns, expandUnreadable, address, toggleReaction, liftedId, unreadAnchor, picking, pickedMsgs, togglePick],
+    [isMine, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
   );
 
   // The temp id a line was drawn under stays its key after the send lands.
@@ -2782,12 +2736,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               // and reads down, instead of stranding them on the composer
               // with an empty screen above. A full chat fills the space and
               // still anchors to the newest message.
-              contentContainerStyle={{
-                flexGrow: 1,
-                justifyContent: "flex-end",
-                paddingTop: listBottomPadding,
-                paddingBottom: 8,
-              }}
+              contentContainerStyle={listContentStyle}
               keyboardShouldPersistTaps="handled"
               onScroll={onScroll}
               {...panelEvents}
@@ -2941,44 +2890,40 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
           )}
         </WhenOpened>
 
-        {/* Context menu */}
-        <WhenOpened open={!!contextMessage}>
-          {() => (
+        <MessageMenuHost key={currentConvId} menu={menu}>
+          {(held, close) => held && (
             <MessageContextMenu
-              visible={!!contextMessage}
-              message={contextMessage}
-              layout={contextLayout}
-              isMine={contextIsMine}
-              peerUser={{
-                displayName: peer.displayName,
-                username: peer.username,
-                avatarImageUrl: peer.avatarImageUrl,
-              }}
+              visible
+              message={held.message}
+              layout={held.layout}
+              isMine={held.mine}
+              keyboardInset={inputLift}
+              peerUser={peer}
               myUser={{
                 displayName: (user as any)?.displayName || (user as any)?.username,
                 username: (user as any)?.username,
                 avatarImageUrl: (user as any)?.avatarImageUrl,
               }}
-              onClose={closeContextMenu}
-              onReply={handleReply}
-              onEdit={handleEdit}
-              onForward={handleForward}
+              onClose={close}
+              onReply={() => handleSwipeToReply(held.message)}
+              onEdit={() => setEditingMessage(held.message)}
+              onForward={() => { setForwardMessage(held.message); setForwardVisible(true); }}
               onMarkUnread={readChatId ? handleMarkUnreadFrom : undefined}
-              onCopyLink={linkableConv ? handleCopyLink : undefined}
-              onSelect={handleSelect}
-              onTranslate={handleTranslateAbove}
-              onDelete={handleDelete}
+              onCopyLink={linkableConv ? () => handleCopyLink(held.message) : undefined}
+              onSelect={() => setPickedMsgs(new Set([held.message._id]))}
+              onTranslate={() => handleTranslateAbove(held.message)}
+              onDelete={() => handleDelete(held.message)}
               canDeleteAny
-              onPin={handlePinMessage}
+              onPin={() => pinMessage(held.message._id)}
               onUnpin={handleUnpinMessage}
-              isPinned={contextMessage ? pinnedMessageId === contextMessage._id : false}
-              onReact={handleContextReact}
+              isPinned={pinnedMessageId === held.message._id}
+              onReact={(emoji) => toggleReaction(held.message, emoji)}
               myAddress={address}
-              onShowReactors={handleShowReactors}
-              onMoreEmoji={handleMoreEmoji}
+              onShowReactors={() => setReactorsOf({ ...held.message.reactions })}
+              onMoreEmoji={() => setEmojiFor(held.message)}
             />
           )}
-        </WhenOpened>
+        </MessageMenuHost>
         <WhenOpened open={!!reactorsOf}>
           {() => (
             <CommentLikersSheet

@@ -1,5 +1,7 @@
 import { openMessageReport } from "../common/MessageReportHost";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import { Platform } from "react-native";
+import { formatChatTimeSmart } from "../../libs/date.util";
 import HoldSheet, { type HoldReactionChip, type HoldTile } from "../ui/HoldSheet";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -14,16 +16,12 @@ import EmojiSheet from "../Upload/EmojiSheet";
 import WhenOpened from "../ui/WhenOpened";
 
 import type { TranslateToggle } from "../ui/TranslateButton";
-
-export interface MessageLayout {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+import type { MessageLayout } from "../Chat/measureMessageRow";
+export type { MessageLayout } from "../Chat/measureMessageRow";
 
 interface LiveChatContextMenuProps {
   visible: boolean;
+  keyboardInset: number;
   message: LiveChatMessageData | null;
   layout: MessageLayout | null;
   isMe: boolean;
@@ -60,8 +58,8 @@ const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 
 /* ─── Hold sheet ─────────────────────────────────────────────
  * Holding a line keeps that line where it is (no copy of it is drawn), dims
- * the rest of the chat, lifts the list so the line sits just above a glass
- * sheet, and the sheet carries the reactions and actions. The old menu drew a
+ * the rest of the chat and shows the reactions and actions beside it on
+ * Android. iOS lifts the line above the bottom sheet. The old menu drew a
  * second card of the message over the real one, which on Android (no blur)
  * read as the message twice, with its reply quote repeated again.
  * Mirrors dehubweb ChatHoldSheet.
@@ -69,6 +67,7 @@ const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 
 const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   visible,
+  keyboardInset,
   message,
   layout,
   isMe,
@@ -110,7 +109,9 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
 
   const run = useCallback((fn?: () => void, delay = 150) => {
     onClose();
-    if (fn) setTimeout(fn, delay);
+    if (!fn) return;
+    if (Platform.OS === "android") fn();
+    else setTimeout(fn, delay);
   }, [onClose]);
 
   const handleReaction = useCallback(
@@ -150,7 +151,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   if (!visible || !message) {
     return (
       <>
-        <HoldSheet visible={false} layout={null} onClose={onClose} reactions={null} tiles={[]} onLift={onLift} frame inline />
+        <HoldSheet visible={false} layout={null} onClose={onClose} reactions={null} tiles={[]} onLift={onLift} keyboardInset={keyboardInset} frame inline />
         {moreSheet}
       </>
     );
@@ -258,8 +259,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
         label: t("reactions.count", { count: people }),
         onPress: () => {
           const id = message._id;
-          onClose();
-          setTimeout(() => onShowReactors(id), 300);
+          run(() => onShowReactors(id), 300);
         },
       }
     : null;
@@ -275,13 +275,18 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
         onMore={() => {
           const msg = message;
           onClose();
-          if (moreTimer.current) clearTimeout(moreTimer.current);
-          moreTimer.current = setTimeout(() => setMoreFor(msg), 350);
+          if (Platform.OS === "android") setMoreFor(msg);
+          else {
+            if (moreTimer.current) clearTimeout(moreTimer.current);
+            moreTimer.current = setTimeout(() => setMoreFor(msg), 350);
+          }
         }}
         tiles={tiles}
         scrollActions
         summary={summary}
-        meta={localTimeLine(t as never, authorLocalTime, authorTimeZone) || undefined}
+        keyboardInset={keyboardInset}
+        meta={localTimeLine(t as never, authorLocalTime, authorTimeZone)
+          || (Platform.OS === "android" ? formatChatTimeSmart(message.createdAt, 0) : undefined)}
         onLift={onLift}
         frame
         inline
