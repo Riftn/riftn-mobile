@@ -20,6 +20,14 @@ type Options = {
    */
   maxRetries?: number;
   resetRetriesOnProgress?: boolean;
+  /**
+   * Wait before reload number `n` (1-based). A live on a phone that loses
+   * signal for a few seconds errors again at once on every reload, so with no
+   * wait the whole budget went in a second and the viewer got "Playback
+   * unavailable" until they closed and reopened the live. Spaced out, the same
+   * budget covers a dropout of a minute or more.
+   */
+  retryDelayMs?: (n: number) => number;
 };
 
 /** Playing this long after a reload counts as healthy again (see resetRetriesOnProgress). */
@@ -36,6 +44,9 @@ export function createPlaybackRecovery(options: Options) {
   let recoveryReported = false;
   let lastReloadAt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** A reload waiting out its retryDelayMs. */
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  const clearRetry = () => { clearTimeout(retryTimer); retryTimer = undefined; };
   /** A failure arrived while offline: waiting for the network, not failed. */
   let waitingForNetwork = false;
   const clear = () => { clearTimeout(timer); timer = undefined; };
@@ -54,6 +65,7 @@ export function createPlaybackRecovery(options: Options) {
     generation++;
     replacing = false;
     clear();
+    clearRetry();
     change('idle');
   };
   const arm = () => {
@@ -92,6 +104,8 @@ export function createPlaybackRecovery(options: Options) {
     if (!allowed()) { if (wanted) stop(); return; }
     // replace/load can emit the old item's error again while detaching it.
     if (replacing && reason !== 'timeout') return;
+    // A reload is already waiting its turn; this is the same outage.
+    if (retryTimer) return;
     clear();
     if (options.offline?.()) {
       // Keep what is on screen and the spinner; the network coming back
@@ -106,7 +120,16 @@ export function createPlaybackRecovery(options: Options) {
       lastReloadAt = Date.now();
       report('retry', reason);
       change('retrying');
-      attempt(true);
+      const delay = Math.max(0, options.retryDelayMs?.(retries) ?? 0);
+      if (!delay) attempt(true);
+      else {
+        const ticket = generation;
+        retryTimer = setTimeout(() => {
+          retryTimer = undefined;
+          if (ticket !== generation || !allowed()) return;
+          attempt(true);
+        }, delay);
+      }
     } else {
       report('failed', reason);
       wanted = false;
@@ -143,6 +166,7 @@ export function createPlaybackRecovery(options: Options) {
       if (!waitingForNetwork) return false;
       waitingForNetwork = false;
       if (!allowed()) return false;
+      clearRetry();
       retries = 0;
       change('retrying');
       attempt(true);
@@ -157,6 +181,7 @@ export function createPlaybackRecovery(options: Options) {
     progress() {
       if (!allowed()) return;
       clear();
+      clearRetry();
       waitingForNetwork = false;
       if (retries && !recoveryReported) { recoveryReported = true; report('recovered'); }
       // Only once it has run a while: a source that plays a moment and stops

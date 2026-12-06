@@ -43,6 +43,32 @@ describe('bounded playback recovery', () => {
     expect(options.play.mock.calls[1][0]).toBe(true);
     expect(recovery.online()).toBe(false);
   });
+  it('spaces a live\'s reloads out so a short dropout does not spend them all at once', async () => {
+    const options = { allowed: jest.fn(() => true), play: jest.fn((_reload: boolean, _allowed: () => boolean) => Promise.resolve()), pause: jest.fn(), changed: jest.fn(), report: jest.fn(), maxRetries: 3, retryDelayMs: (n: number) => 1000 * n };
+    const recovery = createPlaybackRecovery(options);
+    recovery.start();
+    await Promise.resolve();
+    recovery.fail('source-error');
+    recovery.fail('source-error');
+    expect(recovery.phase).toBe('retrying');
+    expect(options.play).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(1000);
+    expect(options.play).toHaveBeenCalledTimes(2);
+    await Promise.resolve();
+    recovery.fail('source-error');
+    jest.advanceTimersByTime(1999);
+    expect(options.play).toHaveBeenCalledTimes(2);
+    jest.advanceTimersByTime(1);
+    expect(options.play).toHaveBeenCalledTimes(3);
+    await Promise.resolve();
+    recovery.progress();
+    expect(recovery.phase).toBe('playing');
+    recovery.fail('source-error');
+    recovery.stop();
+    jest.advanceTimersByTime(10_000);
+    expect(options.play).toHaveBeenCalledTimes(3);
+    expect(options.pause).not.toHaveBeenCalled();
+  });
   it('recovers a source error and reports the outcome without resetting the budget', async () => {
     const { options, recovery } = setup();
     recovery.start();

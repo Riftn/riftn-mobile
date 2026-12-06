@@ -38,7 +38,14 @@ const LIVE_DRY_BUFFER_SECONDS = 1;
  * The budget comes back once the picture has run again for a while, so a
  * long watch is not one hiccup away from a frozen screen.
  */
-const LIVE_MAX_RETRIES = 4;
+const LIVE_MAX_RETRIES = 10;
+/**
+ * Spacing between a live's reloads: the first at once (a one-off hiccup),
+ * then 1, 2, 4, and 8 s each. Ten reloads ride
+ * out a dropout of about a minute (tunnels, lifts, Wi-Fi to 4G) and pick up at
+ * the same distance behind live, instead of "Playback unavailable".
+ */
+const liveRetryDelayMs = (n: number) => (n <= 1 ? 0 : Math.min(8000, 1000 * 2 ** (n - 2)));
 /**
  * A short is asked to play the moment it is swiped to, often before any of it
  * has arrived. AVPlayer takes the request, calls itself playing and tries to
@@ -128,6 +135,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
   const recovery = useMemo(() => createPlaybackRecovery({
     allowed: () => !!source && latest.current.allowed(),
     maxRetries: live ? LIVE_MAX_RETRIES : 1,
+    retryDelayMs: live ? liveRetryDelayMs : undefined,
     // Offline: keep the loaded part and a spinner, wait for the network.
     offline: isOfflineNow,
     resetRetriesOnProgress: live || !!latest.current.recoverWhileVisible,
