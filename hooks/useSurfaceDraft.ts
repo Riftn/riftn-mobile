@@ -16,6 +16,11 @@ export function draftIdentity(entity: unknown): string | null {
   return null;
 }
 
+/** A search box's field name ("…:search", "…:searchQuery", "wallet:search"). */
+export function isSearchField(field: string): boolean {
+  return /(?:^|[:.])[a-z]*search(?:Query|Text)?$/i.test(field);
+}
+
 /** Navigation keys change on reopen; retain only stable entity identifiers from params. */
 export function useSurfaceDraft<T>(field: string, initial: T | (() => T), identity?: string | number | null): [T, DraftSetter<T>] {
   const route = useContext(NavigationRouteContext);
@@ -23,5 +28,8 @@ export function useSurfaceDraft<T>(field: string, initial: T | (() => T), identi
     .filter(([key, value]) => /(?:^id$|Id$|Address$|^slug$)/.test(key) && (typeof value === 'string' || typeof value === 'number'))
     .sort(([a], [b]) => a.localeCompare(b));
   const place = identity === undefined ? JSON.stringify([route?.name ?? 'app', params]) : identity;
-  return useDraftState(place === null ? null : `field:${JSON.stringify([field, place])}`, initial);
+  // Search boxes start empty every time: a saved search came back on reopen
+  // (and on other saved profiles) and kept filtering a list that looked unsearched.
+  const kept = place !== null && !isSearchField(field);
+  return useDraftState(kept ? `field:${JSON.stringify([field, place])}` : null, initial);
 }
