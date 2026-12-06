@@ -307,12 +307,12 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
           <View pointerEvents="none" style={{ height: 3, borderRadius: 2, backgroundColor: c.hairline, overflow: "hidden" }}>
             <Animated.View style={{ height: 3, backgroundColor: c.ink, width: progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }} />
           </View>
-          {(playing || dragAt != null) && barWidth > 0 ? (
+          {barWidth > 0 ? (
             <Animated.View
               pointerEvents="none"
               style={{
                 position: "absolute", left: -6, width: 12, height: 12, borderRadius: 6, backgroundColor: c.ink,
-                transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, barWidth] }) }, { scale: dragAt != null ? 1.25 : 1 }],
+                transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, barWidth] }) }, { scale: dragAt != null ? 1.35 : playing ? 1 : 0.85 }],
               }}
             />
           ) : null}

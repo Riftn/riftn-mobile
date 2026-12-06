@@ -1,4 +1,4 @@
-import { topicLabels } from "../../libs/exploreTopicLabels";
+import { TopicWord, topicLabels } from "../Search/TopicWord";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -106,7 +106,7 @@ export const FEED_FILTER_MAX_HEIGHT = 440;
 const PILL_BORDER_RADIUS = 15;
 
 interface GlassPillProps {
-  label: string;
+  label: React.ReactNode;
   selected: boolean;
   onPress: () => void;
   inactiveTextColor?: string;
@@ -494,7 +494,7 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
                   radius={chipRadius}
                   inactiveTextColor={inactiveTextColor}
                   key={cat}
-                  label={categoryLabel(cat)}
+                  label={<TopicWord name={cat} />}
                   selected={selectedCategory === cat}
                   onPress={() => handleSelectCategory(cat)}
                 />

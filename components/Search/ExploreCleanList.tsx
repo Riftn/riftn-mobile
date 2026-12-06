@@ -1,4 +1,3 @@
-import { topicLabels } from "../../libs/exploreTopicLabels";
 /**
  * Explore's clean list
  * ====================
@@ -19,7 +18,7 @@ import { LiveDot } from "../common/LiveDot";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useTranslation as useContentTranslation } from "../../hooks/useTranslation";
+import { TopicWord } from "./TopicWord";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../ui/Icon";
 import { ExploreSection, EXPLORE_GUTTER, exploreRowStyles as row } from "./ExploreSection";
@@ -59,24 +58,6 @@ function useTopTickers() {
 }
 
 type CategoryWordItem = { id: string | null; name: string };
-
-function TopicWord({ name }: { name: string }) {
-  const { i18n } = useTranslation();
-  const language = i18n.language || "en";
-  const key = topicLabels[name.toLowerCase()];
-  const localized = key && (i18n.getResource(language, "translation", key)
-    ?? i18n.getResource(language.split("-")[0], "translation", key));
-  if (typeof localized === "string" && localized) return <>{localized}</>;
-  if (/^(riftn|dehub)$/i.test(name)) return <>{name.toLowerCase() === "riftn" ? "Riftn" : "DeHub"}</>;
-  return <TranslatedTopic name={name} language={language} />;
-}
-
-function TranslatedTopic({ name, language }: { name: string; language: string }) {
-  const texts = useMemo(() => ({ name }), [name]);
-  const { translatedTexts, isTranslated } = useContentTranslation(texts, null, "topic", true, language + ":" + name);
-  const shown = (isTranslated && translatedTexts.name) || name;
-  return <>{shown.charAt(0).toUpperCase() + shown.slice(1)}</>;
-}
 
 const CategoryWord = memo(function CategoryWord({ id, name, active, onChange }: {
   id: string | null;

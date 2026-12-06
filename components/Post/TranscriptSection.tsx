@@ -14,6 +14,10 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { Collapsible, CollapsibleChevron } from "../ui/Collapsible";
 
+function unreadableAudio(error?: string | null) {
+  return /invalid_audio|corrupt|no audio|audio stream|playable audio/i.test(error || "");
+}
+
 function formatTimestamp(seconds: number) {
   const s = Math.max(0, Math.floor(seconds || 0));
   const h = Math.floor(s / 3600);
@@ -149,10 +153,12 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
 
           {status === "failed" && (
             <View style={{ gap: 8 }}>
-              <Text style={styles.error}>
-                {t("transcript.failed")}
+              <Text style={styles.muted}>
+                {unreadableAudio(transcript?.error)
+                  ? t("copy.4c2ea0ddf64b", { defaultValue: "This video has no speech in it, so there is nothing to transcribe." })
+                  : t("copy.3129e320b599", { defaultValue: "We couldn't make a transcript for this video yet." })}
               </Text>
-              {canRetry && (
+              {canRetry && !unreadableAudio(transcript?.error) && (
                 <Pressable style={[styles.button, styles.rowCenter]} onPress={() => start()}>
                   <Icon name="RefreshCw" size={14} color="#FFFFFF" />
                   <Text style={styles.buttonText}>{t("copy.55de39f882a3", { defaultValue: " Try again" }).trim()}</Text>
