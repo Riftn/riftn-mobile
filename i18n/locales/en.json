@@ -8873,6 +8873,7 @@
       "chooseBadge": "Choose any unlocked badge to display on your profile.",
       "useBadge": "Use badge",
       "selectedBadge": "Selected",
+      "removeBadge": "Remove badge",
       "savingBadge": "Saving badge…",
       "saveBadgeError": "Could not save your badge. Please try again."
     },

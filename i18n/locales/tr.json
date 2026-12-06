@@ -9542,6 +9542,7 @@
       "chooseBadge": "Profilinde göstermek için kilidi açılmış rozetlerden herhangi birini seç.",
       "useBadge": "Rozet kullan",
       "selectedBadge": "Seçildi",
+      "removeBadge": "Rozeti kaldır",
       "savingBadge": "Rozet kaydediliyor…",
       "saveBadgeError": "Rozetiniz kaydedilemedi. Lütfen tekrar deneyin."
     },

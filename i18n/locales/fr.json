@@ -8686,6 +8686,7 @@
       "chooseBadge": "Choisissez un badge débloqué à afficher sur votre profil.",
       "useBadge": "Utiliser ce badge",
       "selectedBadge": "Sélectionné",
+      "removeBadge": "Retirer le badge",
       "savingBadge": "Enregistrement du badge…",
       "saveBadgeError": "Impossible d’enregistrer votre badge. Réessayez."
     },

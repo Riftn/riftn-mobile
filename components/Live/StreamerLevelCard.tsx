@@ -219,7 +219,7 @@ const CardGrid: React.FC<{
   progress: StreamerProgress;
   locale: string;
   saving: boolean;
-  onSelect?: (id: StreamerCardId) => void;
+  onSelect?: (id: StreamerCardId | null) => void;
   onOpen?: (id: StreamerCardId) => void;
 }> = ({ progress, locale, saving, onSelect, onOpen }) => {
   const { t } = useTranslation();
@@ -269,10 +269,11 @@ const CardGrid: React.FC<{
               {earned && onSelect && (
                 <TouchableOpacity
                   activeOpacity={0.7}
-                  disabled={saving || selected}
-                  onPress={() => onSelect(id)}
+                  disabled={saving}
+                  // The badge in use takes itself off on a second tap (Requests d4aa3b51).
+                  onPress={() => onSelect(selected ? null : id)}
                   accessibilityRole="button"
-                  accessibilityState={{ selected, disabled: saving || selected }}
+                  accessibilityState={{ disabled: saving }}
                   className="mt-2 w-full rounded-lg px-2 py-2 items-center"
                   style={{
                     borderColor: material.edge,
@@ -281,7 +282,7 @@ const CardGrid: React.FC<{
                   }}
                 >
                   <Text className="text-xs font-medium" style={{ color: material.text }}>
-                    {selected ? t("live.progress.selectedBadge") : t("live.progress.useBadge")}
+                    {selected ? t("live.progress.removeBadge") : t("live.progress.useBadge")}
                   </Text>
                 </TouchableOpacity>
               )}

@@ -8682,6 +8682,7 @@
       "chooseBadge": "Elige cualquier insignia desbloqueada para mostrarla en tu perfil.",
       "useBadge": "Usar insignia",
       "selectedBadge": "Seleccionada",
+      "removeBadge": "Quitar insignia",
       "savingBadge": "Guardando insignia…",
       "saveBadgeError": "No se pudo guardar tu insignia. Inténtalo de nuevo."
     },
