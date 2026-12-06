@@ -1,3 +1,4 @@
+import { MenuViewport } from "../Chat/MenuViewport";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -371,6 +372,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
   return (
     <ProfileFeedOriginContext.Provider value={feedSource}>
     <View className="flex-1">
+      <MenuViewport>
       <PaneAnimatedFlatList
       ref={listRef}
         data={merged}
@@ -416,6 +418,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         }
         showsVerticalScrollIndicator={false}
       />
+      </MenuViewport>
       <DeHubRefreshMark refreshing={refreshing} />
     </View>
     </ProfileFeedOriginContext.Provider>

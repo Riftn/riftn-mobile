@@ -1,3 +1,4 @@
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { createSearchRequestGuard } from '../libs/search-request-guard';
 import ThemePanel from '../components/ui/ThemePanel';
@@ -1235,7 +1236,7 @@ const SearchScreen: React.FC = () => {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS === "ios" ? keyboardOffset : 0}
       >
-        {renderContent()}
+        <MenuViewport>{renderContent()}</MenuViewport>
       </KeyboardAvoidingView>
 
       {/* Declared after the content on purpose: it is positioned over the

@@ -1,3 +1,4 @@
+import { MenuViewport } from "../Chat/MenuViewport";
 import React, {
   useCallback,
   useEffect,
@@ -275,6 +276,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
 
   return (
     <View className="flex-1">
+      <MenuViewport>
       <FlatList
       className="flex-1 bg-theme-neutrals-900"
       data={shownItems}
@@ -307,6 +309,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
       ListEmptyComponent={ListEmpty}
       showsVerticalScrollIndicator={false}
       />
+      </MenuViewport>
       <DeHubRefreshMark refreshing={refreshing} />
     </View>
   );

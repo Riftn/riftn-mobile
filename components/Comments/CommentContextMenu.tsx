@@ -1,12 +1,5 @@
-/**
- * CommentContextMenu - the hold menu for a comment or a reply.
- *
- * The held row stays where it is (no copy of it is drawn), the rest of the
- * thread dims, the list slides up so the row clears a glass sheet, and the
- * sheet carries the reactions and the actions. Same sheet as live chat
- * (HoldSheet); mirrors dehubweb ChatHoldSheet on comments.
- */
 import React, { memo, useCallback, useState } from "react";
+import { Platform } from "react-native";
 import { useAuthState } from "../../context/AuthContext";
 import ReplyThreadSettings, { type ReplyThreadTarget } from "../Notifications/ReplyThreadSettings";
 import { shareWithRef } from "../../libs/shareRef";
@@ -38,6 +31,7 @@ export interface CommentHoldExtra {
 
 interface CommentContextMenuProps {
   visible: boolean;
+  keyboardInset: number | "auto";
   comment: Comment | null;
   layout: CommentLayout | null;
   isReply?: boolean;
@@ -106,6 +100,7 @@ const QUICK_REACTIONS: PostReaction[] = ["like", "love", "hot", "lol", "hundred"
 
 const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   visible,
+  keyboardInset,
   comment,
   layout,
   isOwnComment,
@@ -135,10 +130,12 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   const [threadTarget, setThreadTarget] = useState<ReplyThreadTarget | null>(null);
   const threadSettings = threadTarget && <ReplyThreadSettings target={threadTarget} onClose={() => setThreadTarget(null)} />;
 
-  /** Close first, then act, so a keyboard or a second sheet opens on a settled screen. */
+  // Only the native sheet needs time to finish dismissing.
   const run = useCallback((fn?: () => void, delay = 150) => {
     onClose();
-    if (fn) setTimeout(fn, delay);
+    if (!fn) return;
+    if (Platform.OS === "android") fn();
+    else setTimeout(fn, delay);
   }, [onClose]);
 
   const handleShare = useCallback(async () => {
@@ -156,7 +153,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
 
   if (!comment) return (
     <>
-      <HoldSheet visible={false} layout={null} onClose={onClose} reactions={null} tiles={[]} onLift={onLift} />
+      <HoldSheet inline={Platform.OS === "android"} keyboardInset={keyboardInset} visible={false} layout={null} onClose={onClose} reactions={null} tiles={[]} onLift={onLift} />
       {threadSettings}
     </>
   );
@@ -216,6 +213,8 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   return (
     <>
       <HoldSheet
+        inline={Platform.OS === "android"}
+        keyboardInset={keyboardInset}
         visible={visible}
         layout={layout}
         onClose={onClose}

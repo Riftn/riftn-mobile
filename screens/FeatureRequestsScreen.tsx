@@ -1,3 +1,4 @@
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import ThemePanel from '../components/ui/ThemePanel';
 import RequestComments from '../components/FeatureRequests/RequestComments';
@@ -1502,6 +1503,7 @@ function FeatureRequestsBoard() {
       </View>
 
       {/* Content */}
+      <MenuViewport>
       <KeyboardAvoidingView style={styles.root} enabled={isIOS} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <FlatList
           ref={listRef}
@@ -1582,6 +1584,7 @@ function FeatureRequestsBoard() {
           }
         />
       </KeyboardAvoidingView>
+      </MenuViewport>
       <DeHubRefreshMark refreshing={refreshing} />
       {personPickerOpen && (
         <BuildPersonPicker

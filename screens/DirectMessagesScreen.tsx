@@ -43,6 +43,8 @@ import type { Community } from "../types/community";
 import DMSettingsModal from "../components/DM/DMSettingsModal";
 import DMSettingsMenu from "../components/DM/DMSettingsMenu";
 import ConversationItem from "../components/DM/ConversationItem";
+import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
+import type { MessageLayout } from "../components/Chat/measureMessageRow";
 import ConversationContextMenu from "../components/DM/ConversationContextMenu";
 import { useUser, useAuthState, type User } from "../context/AuthContext";
 import { preloadPublicLiveChatHistory } from "../services/livechat.service";
@@ -167,9 +169,7 @@ const DirectMessagesInner: React.FC = () => {
   // Own DM status (for creator features like free access toggle)
   const [myDmStatus, setMyDmStatus] = useState<DmUserStatus | null>(null);
 
-  // Conversation context menu state
-  const [ctxConv, setCtxConv] = useState<DmConversation | null>(null);
-  const [ctxUser, setCtxUser] = useState<DmUser | undefined>(undefined);
+  const inboxMenu = useMessageMenu<{ conv: DmConversation; user?: DmUser; layout?: MessageLayout }>();
 
   // Fetch own DM status
   useEffect(() => {
@@ -341,12 +341,11 @@ const DirectMessagesInner: React.FC = () => {
   useEffect(() => () => { if (tabBarHide) tabBarHide.value = 0; }, [tabBarHide]);
 
   const handleConvLongPress = useCallback(
-    (conv: DmConversation, otherUser: DmUser | undefined) => {
+    (conv: DmConversation, otherUser: DmUser | undefined, layout?: MessageLayout) => {
       if (pickingRef.current) { toggleBulk(conv._id); return; }
-      setCtxConv(conv);
-      setCtxUser(otherUser);
+      inboxMenu.open({ conv, user: otherUser, layout });
     },
-    [toggleBulk],
+    [toggleBulk, inboxMenu],
   );
 
   const handleAvatarPress = useCallback(
@@ -357,13 +356,7 @@ const DirectMessagesInner: React.FC = () => {
     [showUserProfile],
   );
 
-  const closeCtx = useCallback(() => {
-    setCtxConv(null);
-    setCtxUser(undefined);
-  }, []);
-
-  const handleCtxOpenChat = useCallback(() => {
-    if (!ctxConv) return;
+  const handleCtxOpenChat = useCallback((ctxConv: DmConversation, ctxUser?: DmUser) => {
     const title =
       ctxUser?.displayName ||
       ctxUser?.username ||
@@ -372,7 +365,7 @@ const DirectMessagesInner: React.FC = () => {
       conversationId: ctxConv._id,
       title,
     });
-  }, [ctxConv, ctxUser, navigation]);
+  }, [navigation]);
 
   /*
    * Block and delete are reachable two ways now — the long-press menu and the
@@ -449,20 +442,6 @@ const DirectMessagesInner: React.FC = () => {
     },
     [deleteConvNow, myUserId, myAddress],
   );
-
-  const handleCtxBlock = useCallback(
-    () => blockConvUser(ctxUser),
-    [blockConvUser, ctxUser],
-  );
-
-  const handleCtxDelete = useCallback(
-    () => deleteConv(ctxConv, true),
-    [deleteConv, ctxConv],
-  );
-
-  const handleCtxSelectMany = useCallback(() => {
-    if (ctxConv) setBulkIds(new Set([ctxConv._id]));
-  }, [ctxConv]);
 
   const ws = useWebSocketApi();
   // Someone reacted to one of your DMs: the list's reaction badges refresh now.
@@ -588,7 +567,7 @@ const DirectMessagesInner: React.FC = () => {
     [deleteConv],
   );
 
-  const handleCtxToggleFreeAccess = useCallback(async () => {
+  const handleCtxToggleFreeAccess = useCallback(async (ctxUser?: DmUser) => {
     const addr = (ctxUser?.address || "").toLowerCase();
     if (!addr) return;
     const currentlyFree = !!(myDmStatus?.freeAccessUsers?.some(
@@ -611,7 +590,7 @@ const DirectMessagesInner: React.FC = () => {
     } catch (e) {
       toastError(e, t("dm.failedToUpdateFreeAccess"));
     }
-  }, [ctxUser, myDmStatus]);
+  }, [myDmStatus, t]);
 
   const handleOpenConversation = useCallback(
     (conv: DmConversation, otherUser: DmUser | undefined) => {
@@ -1030,6 +1009,7 @@ const DirectMessagesInner: React.FC = () => {
           keyExtractor={keyExtractor}
           renderItem={renderItem}
           keyboardShouldPersistTaps="handled"
+          onScrollBeginDrag={inboxMenu.close}
           contentContainerStyle={{ paddingHorizontal: chatSpacing.inset, paddingTop: 6, paddingBottom: picking ? 150 : 80 }}
           extraData={bulkIds}
           className="flex-1"
@@ -1165,28 +1145,33 @@ const DirectMessagesInner: React.FC = () => {
           onClose={() => setTabActions(null)}
         />
 
-        <ConversationContextMenu
-          visible={!!ctxConv}
-          conversation={ctxConv}
-          otherUser={ctxUser}
-          onClose={closeCtx}
-          onOpenChat={handleCtxOpenChat}
-          onBlock={handleCtxBlock}
-          onDelete={handleCtxDelete}
-          onSelectMany={handleCtxSelectMany}
-          onAddToTab={ctxConv && !ctxConv.isRequest ? () => setTabActions({ kind: "chat", id: ctxConv._id }) : undefined}
-          archived={!!ctxConv && archivedDm(ctxConv)}
-          onToggleArchive={ctxConv && !ctxConv.isRequest ? () => void updateChatPref(ctxConv._id, { archived: !archivedDm(ctxConv) }) : undefined}
-          muted={!!ctxConv && isPrefMuted(chatPrefs.get(ctxConv._id))}
-          onToggleMute={ctxConv && !ctxConv.isRequest ? () => void updateChatPref(ctxConv._id, { mutedUntil: isPrefMuted(chatPrefs.get(ctxConv._id)) ? null : "forever" }) : undefined}
-          onToggleFreeAccess={handleCtxToggleFreeAccess}
-          peerHasFreeAccess={
-            !!(myDmStatus?.freeAccessUsers?.some(
-              (a: string) => a.toLowerCase() === (ctxUser?.address || "").toLowerCase(),
-            ))
-          }
-          isCreator={!!(myDmStatus?.perMessageFee && myDmStatus.perMessageFee > 0)}
-        />
+        <MessageMenuHost menu={inboxMenu} key={`${myAddress}:${activeTabRaw}:${showRequests}`}>
+          {(held, close) => {
+            if (!held) return null;
+            const { conv, user, layout } = held;
+            const archived = archivedDm(conv);
+            const muted = isPrefMuted(chatPrefs.get(conv._id));
+            return (
+              <ConversationContextMenu
+                visible conversation={conv} otherUser={user} layout={layout} onClose={close}
+                onOpenChat={() => handleCtxOpenChat(conv, user)}
+                onBlock={() => blockConvUser(user)}
+                onDelete={() => deleteConv(conv, Platform.OS !== "android")}
+                onSelectMany={() => setBulkIds(new Set([conv._id]))}
+                onAddToTab={conv.isRequest ? undefined : () => setTabActions({ kind: "chat", id: conv._id })}
+                archived={archived}
+                onToggleArchive={conv.isRequest ? undefined : () => void updateChatPref(conv._id, { archived: !archived })}
+                muted={muted}
+                onToggleMute={conv.isRequest ? undefined : () => void updateChatPref(conv._id, { mutedUntil: muted ? null : "forever" })}
+                onToggleFreeAccess={() => void handleCtxToggleFreeAccess(user)}
+                peerHasFreeAccess={!!myDmStatus?.freeAccessUsers?.some(
+                  (a: string) => a.toLowerCase() === (user?.address || "").toLowerCase(),
+                )}
+                isCreator={!!(myDmStatus?.perMessageFee && myDmStatus.perMessageFee > 0)}
+              />
+            );
+          }}
+        </MessageMenuHost>
       </View>
       {picking && (
         <BulkChatBar

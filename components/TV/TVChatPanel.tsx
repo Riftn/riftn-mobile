@@ -1,3 +1,6 @@
+import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/MessageMenuHost";
+import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
+import MessageActionLayer from "../Chat/MessageActionLayer";
 import { formatClockTime } from "../../libs/date.util";
 import { useDraftState } from "../../hooks/useDraftState";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
@@ -59,7 +62,9 @@ const LIST_CONTENT = { paddingVertical: 6 } as const;
 
 // Memoised: a row only changes with its own message, so the list can skip the
 // rest when one arrives or the row order shifts.
-const ChatRow = React.memo<{
+type HeldLine = { message: TvChatMessage; layout: MessageLayout };
+
+type ChatRowProps = {
   message: TvChatMessage;
   myAddress: string;
   onReply: (m: TvChatMessage) => void;
@@ -69,11 +74,19 @@ const ChatRow = React.memo<{
   onToggleReaction: (id: string, emoji: string) => void;
   onMoreReactions: (m: TvChatMessage) => void;
   onOpenProfile: (identifier: string) => void;
+  onHold: (line: HeldLine) => void;
   /** Signed-in viewers only; never offered on your own message. */
   onReport?: (m: TvChatMessage) => void;
-}>(({ message, myAddress, onReply, onDelete, canModerate, onToggleReaction, onMoreReactions, onOpenProfile, onReport }) => {
+};
+
+const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onReply, onDelete, canModerate, onToggleReaction, onMoreReactions, onOpenProfile, onReport, onHold }) => {
   const { t } = useTranslation();
   const [showPicker, setShowPicker] = useState(false);
+  const row = useRef<View>(null);
+  const hold = () => {
+    if (Platform.OS !== "android") return setShowPicker(v => !v);
+    measureMessageRow(row, layout => onHold({ message, layout }));
+  };
   const translation = useTextTranslation({ content: message.content || "" }, null, "chat", true, message.id);
 
   const isMe = message.wallet_address?.toLowerCase() === myAddress;
@@ -92,7 +105,9 @@ const ChatRow = React.memo<{
 
   return (
     <Pressable
-      onLongPress={() => setShowPicker((v) => !v)}
+      ref={row}
+      collapsable={false}
+      onLongPress={hold}
       className="flex-row px-3 py-1.5"
     >
       <Pressable onPress={() => profileId && onOpenProfile(profileId)}>
@@ -162,80 +177,93 @@ const ChatRow = React.memo<{
         )}
 
         {showPicker && (
-          <View style={styles.pickerRow}>
-            {REACTION_EMOJIS.map((emoji) => (
-              <Pressable
-                key={emoji}
-                onPress={() => {
-                  onToggleReaction(message.id, emoji);
-                  setShowPicker(false);
-                }}
-                style={styles.pickerBtn}
-                hitSlop={4}
-              >
-                <Text style={{ fontSize: 15 }}>{emoji}</Text>
-              </Pressable>
-            ))}
-            <Pressable
-              onPress={() => {
-                setShowPicker(false);
-                onMoreReactions(message);
-              }}
-              style={styles.pickerBtn}
-              hitSlop={4}
-              accessibilityRole="button"
-              accessibilityLabel={t("emojiPicker.moreReactions")}
-            >
-              <Icon name="Plus" size={14} color="#A1A1AA" />
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                onReply(message);
-                setShowPicker(false);
-              }}
-              style={styles.pickerBtn}
-              hitSlop={4}
-              accessibilityRole="button"
-              accessibilityLabel={t("tv.reply")}
-            >
-              <Icon name="Reply" size={14} color="#A1A1AA" />
-            </Pressable>
-            {(isMe || canModerate) && (
-              <Pressable
-                onPress={() => {
-                  onDelete(message.id);
-                  setShowPicker(false);
-                }}
-                style={styles.pickerBtn}
-                hitSlop={4}
-                accessibilityRole="button"
-                accessibilityLabel={t("common.delete")}
-              >
-                <Icon name="Trash2" size={14} color="#F4F4F5" />
-              </Pressable>
-            )}
-            {/* Anyone can report someone else's message (App Review 1.2). */}
-            {!isMe && !!onReport && !!message.wallet_address && (
-              <Pressable
-                onPress={() => {
-                  setShowPicker(false);
-                  onReport(message);
-                }}
-                style={styles.pickerBtn}
-                hitSlop={4}
-                accessibilityRole="button"
-                accessibilityLabel={t("dm.reportMessage")}
-              >
-                <Icon name="Flag" size={14} color="#F4F4F5" />
-              </Pressable>
-            )}
-          </View>
+          <ChatPicker message={message} myAddress={myAddress} onReply={onReply} onDelete={onDelete}
+            canModerate={canModerate} onToggleReaction={onToggleReaction} onMoreReactions={onMoreReactions}
+            onReport={onReport} close={() => setShowPicker(false)} />
         )}
       </View>
     </Pressable>
   );
 });
 ChatRow.displayName = "ChatRow";
+
+function ChatPicker({ message, myAddress, onReply, onDelete, canModerate, onToggleReaction, onMoreReactions, onReport, close }:
+  Omit<ChatRowProps, "onHold" | "onOpenProfile"> & { close: () => void }) {
+  const { t } = useTranslation();
+  const isMe = message.wallet_address?.toLowerCase() === myAddress;
+  return (
+    <View style={Platform.OS === "android" ? styles.anchoredPicker : styles.pickerRow}>
+      {REACTION_EMOJIS.map((emoji) => (
+        <Pressable
+          key={emoji}
+          accessibilityRole="button"
+          accessibilityLabel={emoji}
+          onPress={() => {
+            onToggleReaction(message.id, emoji);
+            close();
+          }}
+          style={styles.pickerBtn}
+          hitSlop={4}
+        >
+          <Text style={{ fontSize: 15 }}>{emoji}</Text>
+        </Pressable>
+      ))}
+      <Pressable
+        onPress={() => {
+          close();
+          onMoreReactions(message);
+        }}
+        style={styles.pickerBtn}
+        hitSlop={4}
+        accessibilityRole="button"
+        accessibilityLabel={t("emojiPicker.moreReactions")}
+      >
+        <Icon name="Plus" size={14} color="#A1A1AA" />
+      </Pressable>
+      <Pressable
+        onPress={() => {
+          onReply(message);
+          close();
+        }}
+        style={styles.pickerBtn}
+        hitSlop={4}
+        accessibilityRole="button"
+        accessibilityLabel={t("tv.reply")}
+      >
+        <Icon name="Reply" size={14} color="#A1A1AA" />
+      </Pressable>
+      {(isMe || canModerate) && (
+        <Pressable
+          onPress={() => {
+            onDelete(message.id);
+            close();
+          }}
+          style={styles.pickerBtn}
+          hitSlop={4}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.delete")}
+        >
+          <Icon name="Trash2" size={14} color="#F4F4F5" />
+        </Pressable>
+      )}
+      {/* Anyone can report someone else's message (App Review 1.2). */}
+      {!isMe && !!onReport && !!message.wallet_address && (
+        <Pressable
+          onPress={() => {
+            close();
+            onReport(message);
+          }}
+          style={styles.pickerBtn}
+          hitSlop={4}
+          accessibilityRole="button"
+          accessibilityLabel={t("dm.reportMessage")}
+        >
+          <Icon name="Flag" size={14} color="#F4F4F5" />
+        </Pressable>
+      )}
+    </View>
+  );
+}
 
 interface TVChatPanelProps {
   channelId: string;
@@ -273,6 +301,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   const { showUserProfile } = useUserProfileSheet();
   const listRef = useRef<FlatList<TvChatMessage>>(null);
   const atBottomRef = useRef(true);
+  const menu = useMessageMenu<HeldLine>();
 
   const [text, setText] = useSurfaceDraft("components/TV/TVChatPanel.tsx:text", "", channelId);
   const [replyTo, setReplyTo] = useDraftState<TvChatMessage | null>(`tv:${channelId}:reply`, null);
@@ -370,10 +399,11 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
         onToggleReaction={handleToggleReaction}
         onMoreReactions={setMoreFor}
         onOpenProfile={handleOpenProfile}
+        onHold={menu.open}
         onReport={isSignedIn ? handleReport : undefined}
       />
     ),
-    [myAddress, handleDelete, isHost, handleToggleReaction, handleOpenProfile, setReplyTo, isSignedIn, handleReport]
+    [menu, myAddress, handleDelete, isHost, handleToggleReaction, handleOpenProfile, setReplyTo, isSignedIn, handleReport]
   );
 
   // Stable list props, so typing in the composer does not re-render the list.
@@ -382,9 +412,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
     atBottomRef.current =
       contentSize.height - contentOffset.y - layoutMeasurement.height < 80;
   }, []);
-  const handleContentSizeChange = useCallback(() => {
-    if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
-  }, []);
+  const autoFollow = useMenuAutoFollow(listRef, atBottomRef);
   const emptyLabel = labels?.empty ?? t("tv.noMessages");
   const listEmpty = useMemo(
     () => (
@@ -444,8 +472,9 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
           initialNumToRender={20}
           maxToRenderPerBatch={20}
           onScroll={handleScroll}
+          onScrollBeginDrag={menu.close}
           scrollEventThrottle={100}
-          onContentSizeChange={handleContentSizeChange}
+          onContentSizeChange={autoFollow.follow}
           ListEmptyComponent={listEmpty}
         />
         </ReactionArrivalScope>
@@ -508,6 +537,17 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
         )}
       </View>
 
+      {enabled && (
+        <MessageMenuHost key={room?.id ?? channelId} menu={menu} onVisibilityChange={autoFollow.onVisibilityChange}>
+          {(held, close) => held && (
+            <MessageActionLayer row={held.layout} keyboardInset="auto" onClose={close}>
+              <ChatPicker message={held.message} myAddress={myAddress} onReply={setReplyTo} onDelete={handleDelete}
+                canModerate={isHost} onToggleReaction={handleToggleReaction} onMoreReactions={setMoreFor}
+                onReport={isSignedIn ? handleReport : undefined} close={close} />
+            </MessageActionLayer>
+          )}
+        </MessageMenuHost>
+      )}
       <WhenOpened open={!!moreFor}>
         {() => (
           <EmojiSheet
@@ -557,6 +597,9 @@ const styles = StyleSheet.create({
   },
   reactionCount: { color: "#A1A1AA", fontSize: 12 },
 
+  anchoredPicker: {
+    flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", padding: 8,
+  },
   pickerRow: {
     flexDirection: "row",
     flexWrap: "wrap",

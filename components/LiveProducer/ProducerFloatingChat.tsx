@@ -1,3 +1,4 @@
+import { measureMessageRow } from "../Chat/measureMessageRow";
 import { formatCount } from '../../libs/format-count';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { useMentions } from "../../hooks/useMentions";
@@ -397,16 +398,7 @@ const ChatBubble: React.FC<{
     const canHold = !!onHold && !!item.id && !item.optimistic;
     const handleHold = useCallback(() => {
       if (!onHold || !item.id) return;
-      const row = rowRef.current;
-      if (!row) { onHold(item, null); return; }
-      let done = false;
-      const fallback = setTimeout(() => { if (!done) { done = true; onHold(item, null); } }, 120);
-      row.measureInWindow((x, y, width, height) => {
-        if (done) return;
-        done = true;
-        clearTimeout(fallback);
-        onHold(item, width ? { x, y, width, height } : null);
-      });
+      measureMessageRow(rowRef, layout => onHold(item, layout.width ? layout : null));
     }, [onHold, item]);
     const reactionEntries = useMemo(
       () => Object.entries(item.reactions ?? {}).filter(([, who]) => who?.length > 0),

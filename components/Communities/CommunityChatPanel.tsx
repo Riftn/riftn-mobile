@@ -11,7 +11,7 @@ import { useDraftState } from '../../hooks/useDraftState';
 import BadgeArtwork from "../common/BadgeArtwork";
 import ChatPetBadge from "../Pet/ChatPetBadge";
 import SwipeToReply from "../Chat/SwipeToReply";
-import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
+import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/MessageMenuHost";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import MessageActionLayer from "../Chat/MessageActionLayer";
 /**
@@ -474,6 +474,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
 
   const listRef = useRef<FlatList<CommunityChatMessage>>(null);
   const atBottomRef = useRef(true);
+  const { follow: holdAtBottom, onVisibilityChange } = useMenuAutoFollow(listRef, atBottomRef);
   // While the keyboard opens or closes the list shrinks under the reader and
   // its scroll reports read as "scrolled up", so the latest message stayed
   // hidden under the reply box. A reader at the bottom when the keys start
@@ -485,11 +486,9 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     lastLiftRef.current = keyboardLift;
     if (!atBottomRef.current) return;
     liftGuardUntilRef.current = Date.now() + 350;
-    const frame = requestAnimationFrame(() => {
-      if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
-    });
+    const frame = requestAnimationFrame(holdAtBottom);
     return () => cancelAnimationFrame(frame);
-  }, [keyboardLift]);
+  }, [keyboardLift, holdAtBottom]);
   // "Jump to latest", as web's CommunityChat draws it: shown once the reader
   // has scrolled up, with a count of the messages that arrived since.
   const [showJump, setShowJump] = useState(false);
@@ -1215,9 +1214,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     setReadDecided(true);
   }, [messageMenu]);
   const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, active);
-  const holdAtBottom = useCallback(() => {
-    if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
-  }, []);
   const handleScrollToIndexFailed = useCallback((info: { index: number; averageItemLength: number }) => {
     listRef.current?.scrollToOffset({
       offset: Math.max(0, info.averageItemLength * info.index),
@@ -1606,7 +1602,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
       )}
 
       {active && (
-        <MessageMenuHost key={community.id} menu={messageMenu}>
+        <MessageMenuHost key={community.id} menu={messageMenu}
+          onVisibilityChange={Platform.OS === "android" ? onVisibilityChange : undefined}>
           {(held, close) => {
             if (!held) return null;
             const sheetFor = held.message;

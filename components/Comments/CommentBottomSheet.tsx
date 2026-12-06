@@ -1,3 +1,4 @@
+import { MenuViewport, useMenuBack } from "../Chat/MenuViewport";
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import React, { memo, useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { View, Text, Modal, Pressable, useWindowDimensions, StyleSheet, Keyboard, Platform } from "react-native";
@@ -224,7 +225,8 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
     setConfirming(true);
   }, [hasUnsent, closeSheet]);
 
-  useBackPress(requestClose, !!(inline && visible));
+  const menuBack = useMenuBack(requestClose);
+  useBackPress(menuBack.onRequestClose, !!(inline && visible));
 
   /** A swipe past the threshold: either it closes, or it springs back and asks. */
   const handleSwipeEnd = useCallback(() => {
@@ -350,23 +352,27 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
             </Animated.View>
 
           {activeTab === "comments" && bodyMounted && (
-            <CommentSection
-              tokenId={tokenId}
-              onClose={requestClose}
-              highlightCommentId={highlightCommentId}
-              contentType={contentType}
-              commentsDisabled={commentsDisabled}
-              replyPolicy={replyPolicy}
-              forKids={forKids}
-              postCreator={postCreator}
-              onDirtyChange={onDirtyChange}
-              keyboardHandled={inline}
-              placeholder={placeholder}
-            />
+            <MenuViewport backRef={menuBack.backRef}>
+              <CommentSection
+                tokenId={tokenId}
+                onClose={requestClose}
+                highlightCommentId={highlightCommentId}
+                contentType={contentType}
+                commentsDisabled={commentsDisabled}
+                replyPolicy={replyPolicy}
+                forKids={forKids}
+                postCreator={postCreator}
+                onDirtyChange={onDirtyChange}
+                keyboardHandled={inline}
+                placeholder={placeholder}
+              />
+            </MenuViewport>
           )}
 
           {activeTab === "quotes" && (
-            <QuoteTab tokenId={tokenId} nested={inline} />
+            <MenuViewport backRef={menuBack.backRef}>
+              <QuoteTab tokenId={tokenId} nested={inline} />
+            </MenuViewport>
           )}
 
           {activeTab === "reposts" && (
@@ -414,7 +420,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   // full screen, so for two frames on Android the sheet showed a bar's height
   // higher with a white strip under it, then dropped back before sliding up.
   return (
-    <Modal visible={visible || (Platform.OS === "android" && !isFullyClosed)} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={requestClose}>
+    <Modal visible={visible || (Platform.OS === "android" && !isFullyClosed)} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={menuBack.onRequestClose}>
       <ScreenSpaceWindowContext.Provider value>
         {Platform.OS === "ios"
           ? <ProfileOpenOverride showUserProfile={openProfileAfterClose}>{content}</ProfileOpenOverride>

@@ -1,3 +1,4 @@
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useState, useCallback, useMemo, useEffect } from "react";
@@ -423,6 +424,7 @@ const RepostQuoteListScreen: React.FC = () => {
           contentContainerStyle={{ flexGrow: 1 }}
         />
       ) : (
+        <MenuViewport>
         <FlatList
           key="quotes"
           data={quotePosts}
@@ -449,6 +451,7 @@ const RepostQuoteListScreen: React.FC = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1, paddingTop: 8 }}
         />
+        </MenuViewport>
       )}
       <DeHubRefreshMark refreshing={repostRefreshing || quoteRefreshing} />
     </View>

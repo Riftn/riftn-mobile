@@ -1,7 +1,12 @@
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import { BackHandler, Keyboard, Modal, ScrollView, TouchableOpacity } from "react-native";
-import { MessageMenuHost, useMessageMenu } from "../../components/Chat/MessageMenuHost";
+import { BackHandler, Keyboard, Modal, Pressable, ScrollView, TouchableOpacity, View } from "react-native";
+import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../../components/Chat/MessageMenuHost";
+import { MenuViewport, useMenuBack } from "../../components/Chat/MenuViewport";
+import CommentMenuHost, { useCommentMenu } from "../../components/Comments/CommentMenuHost";
+import type { Comment } from "../../services/nft.service";
+import HeldPostMenu, { useHeldPostMenu } from "../../components/Home/HeldPostMenu";
+import FeedCard from "../../components/Home/FeedCard";
 import MessageContextMenu from "../../components/DM/MessageContextMenu";
 import HoldSheet from "../../components/ui/HoldSheet";
 import type { DmMessage } from "../../services/dm/dm.types";
@@ -21,6 +26,12 @@ jest.mock("react-native-reanimated", () => ({
 }));
 jest.mock("react-native-safe-area-context", () => ({}));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock("../../components/Home/FeedCard", () => "FeedCard");
+jest.mock("../../context/AuthContext", () => ({ useAuthState: () => ({ isSignedIn: true }) }));
+jest.mock("../../components/Notifications/ReplyThreadSettings", () => "ReplyThreadSettings");
+jest.mock("../../libs/shareRef", () => ({}));
+jest.mock("../../config", () => ({}));
+jest.mock("../../libs/reactions", () => ({ reactionMeta: (key: string) => ({ emoji: key }) }));
 jest.mock("../../libs/jsx/surface", () => ({ SolidSurfaceScope: "SolidSurfaceScope" }));
 jest.mock("../../context/ThemeContext", () => ({ useAppTheme: () => ({ isLight: true }) }));
 jest.mock("../../components/DM/MessageSurface", () => "MessageSurface");
@@ -105,5 +116,117 @@ it("public chat holds do not move the list or dismiss an open keyboard", () => {
   expect(reply).toHaveBeenCalledTimes(1);
   expect(lift).not.toHaveBeenCalled();
   expect(Keyboard.dismiss).not.toHaveBeenCalled();
+  act(() => tree.unmount());
+});
+
+
+it("opens a comment above the scrolling card, with Back, reply and reactions scoped to that comment", () => {
+  const renders = jest.fn();
+  const measure = jest.fn();
+  const lift = jest.fn();
+  const reply = jest.fn();
+  const react = jest.fn();
+  const leave = jest.fn();
+  let controller!: ReturnType<typeof useCommentMenu>;
+  let back!: () => void;
+  function Thread() {
+    renders();
+    controller = useCommentMenu(measure);
+    return (
+      <View testID="thread">
+        <CommentMenuHost controller={controller} tokenId={1} keyboardInset="auto" onLift={lift}
+          onReply={reply} onEdit={jest.fn()} onDelete={jest.fn()} onReport={jest.fn()} onPin={jest.fn()}
+          onLike={jest.fn()} onDislike={jest.fn()} onShowLikers={jest.fn()} />
+      </View>
+    );
+  }
+  function Panel() {
+    const menu = useMenuBack(leave);
+    back = menu.onRequestClose;
+    return <MenuViewport backRef={menu.backRef}><Thread /></MenuViewport>;
+  }
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<Panel />, { createNodeMock }); });
+  const hold = (id: number, own = false) => act(() => {
+    controller.open({ id, content: "hello" } as Comment, layout,
+      { liked: false, disliked: false, isOwnComment: own, isReply: true, react });
+  });
+  hold(1);
+  expect(tree.root.findByProps({ testID: "thread" }).findAllByType(ScrollView)).toHaveLength(0);
+  expect(tree.root.findAllByType(ScrollView)).toHaveLength(1);
+  expect(tree.root.findAllByProps({ accessibilityLabel: "communities.pin" })).toHaveLength(0);
+  act(() => { back(); });
+  expect(leave).not.toHaveBeenCalled();
+  expect(tree.root.findAllByType(ScrollView)).toHaveLength(0);
+  hold(2);
+  act(() => { tree.root.findByProps({ accessibilityLabel: "communities.reply" }).props.onPress(); });
+  expect(reply).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }));
+  hold(3);
+  const love = tree.root.findAllByType(TouchableOpacity).find(node => node.findAllByProps({ children: "love" }).length);
+  act(() => { love!.props.onPress(); });
+  expect(react).toHaveBeenCalledWith("love");
+  hold(4, true);
+  expect(tree.root.findAllByProps({ children: "love" })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ accessibilityLabel: "postOptions.report" })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ accessibilityLabel: "common.edit" })).toHaveLength(1);
+  act(() => { tree.root.findAllByType(Pressable).find(p => p.props.accessibilityLabel === "common.close")!.props.onPress(); });
+  act(() => { back(); });
+  expect(leave).toHaveBeenCalledTimes(1);
+  expect(measure).not.toHaveBeenCalled();
+  expect(lift).not.toHaveBeenCalled();
+  expect(Keyboard.dismiss).not.toHaveBeenCalled();
+  expect(renders).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});
+
+it("opens grid menus without rendering the feed again, and releases the correct post", () => {
+  const renders = jest.fn();
+  let post!: ReturnType<typeof useHeldPostMenu>;
+  function Grid() {
+    renders();
+    post = useHeldPostMenu();
+    return <HeldPostMenu menu={post.menu} />;
+  }
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<Grid />); });
+  for (const id of ["one", "two"]) {
+    act(() => { post.hold({ id } as Parameters<typeof post.hold>[0]); });
+    const props = tree.root.findByType(FeedCard).props;
+    expect(props.item.id).toBe(id);
+    expect(props.isAutoplayActive).toBe(false);
+    act(() => { props.menuHost.onDone(); });
+    expect(tree.root.findAllByType(FeedCard)).toHaveLength(0);
+  }
+  expect(renders).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});
+
+it("waits for dismissal before following arrivals and never pulls a reader out of history", () => {
+  const scrollToEnd = jest.fn();
+  const list = { current: { scrollToEnd } };
+  const atBottom = { current: true };
+  let follow!: () => void;
+  let menu!: ReturnType<typeof useMessageMenu<{ id: number }>>;
+  function Room() {
+    menu = useMessageMenu<{ id: number }>();
+    const tracking = useMenuAutoFollow(list, atBottom);
+    follow = tracking.follow;
+    return <MessageMenuHost menu={menu} onVisibilityChange={tracking.onVisibilityChange}>{() => null}</MessageMenuHost>;
+  }
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<Room />); });
+  act(() => { menu.open({ id: 1 }); });
+  follow();
+  follow();
+  expect(scrollToEnd).not.toHaveBeenCalled();
+  act(() => { menu.close(); });
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  expect(scrollToEnd).toHaveBeenCalledWith({ animated: false });
+  act(() => { menu.open({ id: 2 }); });
+  follow();
+  atBottom.current = false;
+  act(() => { menu.close(); });
+  follow();
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });

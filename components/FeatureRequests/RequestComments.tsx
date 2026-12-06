@@ -19,8 +19,7 @@ import { useNavigation } from "@react-navigation/native";
 import Icon from "../ui/Icon";
 import CommentItem from "../Comments/CommentItem";
 import CommentMediaPreview, { type MediaAttachment } from "../Comments/CommentMediaPreview";
-import CommentContextMenu from "../Comments/CommentContextMenu";
-import type { CommentHoldExtra, CommentLayout } from "../Comments/CommentContextMenu";
+import CommentMenuHost, { useCommentMenu } from "../Comments/CommentMenuHost";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import { CommentLoadError } from "../Comments/CommentLoadError";
 import { useCommentAttachPicker } from "../Comments/useCommentAttachPicker";
@@ -117,11 +116,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   const [gifOpen, setGifOpen] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [likersFor, setLikersFor] = useState<number | null>(null);
-  const [context, setContext] = useState<{
-    comment: Comment;
-    layout: CommentLayout;
-    extra: CommentHoldExtra;
-  } | null>(null);
+  const commentMenu = useCommentMenu();
 
   const rows = data?.rows;
   const rowFor = useCallback((comment: Comment) => rows?.get(Number(comment.id)) ?? null, [rows]);
@@ -175,10 +170,6 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     ]);
   }, [rowFor, removeMutate, t]);
 
-  const handleLongPress = useCallback(
-    (target: Comment, layout: CommentLayout, extra: CommentHoldExtra) => setContext({ comment: target, layout, extra }),
-    [],
-  );
   // One toggle per thread, kept for the life of the list.
   const toggleFor = useMemo(() => {
     const made = new Map<number, () => void>();
@@ -278,7 +269,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         onEdit={handleStartEdit}
         onDelete={handleDelete}
         onReport={isAuthed ? handleReport : undefined}
-        onLongPress={handleLongPress}
+        onLongPress={commentMenu.open}
         tokenId={`request:${featureId}`}
         contentType="feed"
         repliesExpanded={opts.toggleRoot != null && expanded.has(opts.toggleRoot)}
@@ -504,38 +495,18 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
           />
         )}
       </WhenOpened>
-      <WhenOpened open={context !== null}>
-        {() => (
-          <CommentContextMenu
-            visible={context !== null}
-            comment={context?.comment ?? null}
-            layout={context?.layout ?? null}
-            isReply={context?.extra.isReply}
-            isOwnComment={context?.extra.isOwnComment ?? false}
-            liked={context?.extra.liked}
-            disliked={context?.extra.disliked}
-            canDelete={context?.extra.isOwnComment}
-            onClose={() => setContext(null)}
-            onReply={() => { if (context) handleReply(context.comment); setContext(null); }}
-            onEdit={context?.extra.isOwnComment ? () => { if (context) handleStartEdit(context.comment); setContext(null); } : undefined}
-            onDelete={context?.extra.isOwnComment ? () => { if (context) handleDelete(context.comment); setContext(null); } : undefined}
-            onReport={isAuthed && context ? () => handleReport(context.comment) : undefined}
-            onLike={() => {
-              if (context) void handleReact(Number(context.comment.id), "like").catch(() => {});
-              setContext(null);
-            }}
-            onDislike={() => {
-              if (context) void handleReact(Number(context.comment.id), "dislike").catch(() => {});
-              setContext(null);
-            }}
-            onShowLikers={context ? () => { setLikersFor(Number(context.comment.id)); setContext(null); } : undefined}
-            tokenId={`request:${featureId}`}
-            translate={context?.extra.translate}
-            myReaction={context?.extra.myReaction}
-            react={context?.extra.react}
-          />
-        )}
-      </WhenOpened>
+      <CommentMenuHost
+        controller={commentMenu}
+        tokenId={`request:${featureId}`}
+        keyboardInset="auto"
+        onReply={handleReply}
+        onEdit={handleStartEdit}
+        onDelete={handleDelete}
+        onReport={isAuthed ? handleReport : undefined}
+        onLike={comment => void handleReact(Number(comment.id), "like").catch(() => {})}
+        onDislike={comment => void handleReact(Number(comment.id), "dislike").catch(() => {})}
+        onShowLikers={setLikersFor}
+      />
       <WhenOpened open={likersFor != null}>
         {() => (
           <CommentLikersSheet

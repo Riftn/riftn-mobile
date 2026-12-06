@@ -1,3 +1,4 @@
+import { MenuViewport, useMenuBack } from "../components/Chat/MenuViewport";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { usePersistentVideoPlayer } from '../hooks/usePersistentVideoPlayer';
@@ -77,6 +78,7 @@ const ChannelPlayer: React.FC<{ channel: TVChannel | null; onClose: () => void }
   const [failed, setFailed] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const videoRef = useRef<VideoView>(null);
+  const menuBack = useMenuBack(onClose);
   // Edge-to-edge Android ignores adjustResize, so the window does not shrink
   // when the keyboard opens — lift manually on both platforms, same as
   // LiveChatScreen/CommentSection.
@@ -122,7 +124,7 @@ const ChannelPlayer: React.FC<{ channel: TVChannel | null; onClose: () => void }
     <Modal
       visible={!!channel}
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={menuBack.onRequestClose}
       supportedOrientations={["portrait", "landscape"]}
     >
       <View
@@ -183,12 +185,14 @@ const ChannelPlayer: React.FC<{ channel: TVChannel | null; onClose: () => void }
             while typing. iOS counts the home indicator in the keyboard height,
             so only there is the padding dropped. */}
         {!!channel && (
-          <TVChatPanel
-            channelId={channel.id}
-            enabled={!!channel}
-            bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}
-            onClosePlayer={onClose}
-          />
+          <MenuViewport backRef={menuBack.backRef}>
+            <TVChatPanel
+              channelId={channel.id}
+              enabled={!!channel}
+              bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}
+              onClosePlayer={onClose}
+            />
+          </MenuViewport>
         )}
       </View>
     </Modal>

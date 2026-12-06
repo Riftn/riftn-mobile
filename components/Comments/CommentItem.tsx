@@ -66,6 +66,7 @@ import {
 const PLAIN_PAIR: readonly PostReaction[] = ["like", "dislike"];
 import { ReactionEmoji } from "../Home/ReactionEmoji";
 import { ThumbNod } from "../Home/ThumbNod";
+import { measureMessageRow } from "../Chat/measureMessageRow";
 import type { CommentHoldExtra, CommentLayout } from "./CommentContextMenu";
 import { WEBSITE_LINK } from "../../config";
 import { DehubLinkCards, MAX_CARDS_PER_MESSAGE } from "../common/DehubLinkCard";
@@ -508,8 +509,8 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
 
   const handleLongPress = useCallback(() => {
     if (!onLongPress || isPending) return;
-    containerRef.current?.measureInWindow((x, y, width, height) => {
-      onLongPress(comment, { x, y, width, height }, {
+    measureMessageRow(containerRef, layout => {
+      onLongPress(comment, layout, {
         liked,
         disliked,
         isOwnComment,
@@ -632,7 +633,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
       accessibilityActions={isPending ? [] : a11yActions}
       onAccessibilityAction={handleAccessibilityAction}
     >
-      <Animated.View ref={containerRef} style={[{ flexDirection: "row", paddingVertical: dense ? 6 : 10 }, landStyle, onHide && comment.hiddenByCreator ? { opacity: 0.5 } : null]}>
+      <Animated.View ref={containerRef} collapsable={false} style={[{ flexDirection: "row", paddingVertical: dense ? 6 : 10 }, landStyle, onHide && comment.hiddenByCreator ? { opacity: 0.5 } : null]}>
         <Pressable onPress={handleUserPress}>
           {landsNow && (
             <Animated.View

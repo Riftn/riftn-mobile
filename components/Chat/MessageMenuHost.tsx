@@ -37,3 +37,27 @@ export function MessageMenuHost<T extends object>({ menu, children, onVisibility
   // Public chat keeps its exit animation and full emoji picker after dismissal.
   return opened ? <>{children(held, close)}</> : null;
 }
+
+// A new line in a non-inverted room normally follows the bottom. Coalesce
+// those native scrolls while a held row is the menu's anchor. Never pull a
+// reader who moved into history back to the latest line.
+export function useMenuAutoFollow(
+  list: React.RefObject<{ scrollToEnd: (options: { animated: boolean }) => void } | null>,
+  atBottom: React.RefObject<boolean>,
+) {
+  const paused = useRef(false);
+  const pending = useRef(false);
+  const follow = useCallback(() => {
+    if (!atBottom.current) return;
+    if (paused.current) pending.current = true;
+    else list.current?.scrollToEnd({ animated: false });
+  }, [atBottom, list]);
+  const onVisibilityChange = useCallback((open: boolean) => {
+    paused.current = open;
+    if (!open && pending.current) {
+      pending.current = false;
+      follow();
+    }
+  }, [follow]);
+  return { follow, onVisibilityChange };
+}

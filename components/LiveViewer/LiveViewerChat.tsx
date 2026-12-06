@@ -1,3 +1,4 @@
+import { measureMessageRow } from "../Chat/measureMessageRow";
 import { formatCount } from '../../libs/format-count';
 import { outsideImage } from "../../libs/outside-image";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
@@ -188,16 +189,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
     const translate = translation.shouldShow
       ? { isTranslated: translation.isTranslated, toggle: translation.isTranslated ? translation.handleShowOriginal : translation.handleTranslate }
       : undefined;
-    const row = rowRef.current;
-    if (!row) { onHold(a, translate); return; }
-    let done = false;
-    const fallback = setTimeout(() => { if (!done) { done = true; onHold(a, translate); } }, 120);
-    row.measureInWindow((x, y, width, height) => {
-      if (done) return;
-      done = true;
-      clearTimeout(fallback);
-      onHold(a, translate, width ? { x, y, width, height } : undefined);
-    });
+    measureMessageRow(rowRef, layout => onHold(a, translate, layout.width ? layout : undefined));
   }, [onHold, a, translation.shouldShow, translation.isTranslated, translation.handleShowOriginal, translation.handleTranslate]);
   const reactionEntries = useMemo(
     () => Object.entries(a.reactions ?? {}).filter(([, who]) => who?.length > 0),
@@ -571,6 +563,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
         removeClippedSubviews={false}
         inverted
         onScrollToIndexFailed={() => {}}
+        keyboardShouldPersistTaps="handled"
         scrollEnabled={!holding}
         showsVerticalScrollIndicator={false}
       />

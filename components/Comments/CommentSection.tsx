@@ -24,9 +24,8 @@ import { useGrowingTextInput } from "../../hooks/useGrowingTextInput";
 import { useKeyboardSwap } from "../../hooks/useKeyboardSwap";
 import CommentItem from "./CommentItem";
 import type { TranslateToggle } from "../ui/TranslateButton";
-import CommentContextMenu from "./CommentContextMenu";
+import CommentMenuHost, { useCommentMenu } from "./CommentMenuHost";
 import CommentLikersSheet from "./CommentLikersSheet";
-import type { CommentHoldExtra, CommentLayout } from "./CommentContextMenu";
 import { useHoldLift } from "../ui/HoldSheet";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import CommentMediaPreview from "./CommentMediaPreview";
@@ -279,12 +278,9 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   // accessibility-friendly onPress fallback cannot dispatch it twice.
   const submittedOnTouchStartRef = useRef(false);
 
-  // Context menu state (WhatsApp/IG-style long-press)
-  const [contextComment, setContextComment] = useState<Comment | null>(null);
-  const [contextLayout, setContextLayout] = useState<CommentLayout | null>(null);
-  const [contextMeta, setContextMeta] = useState<CommentHoldExtra | null>(null);
-  // The held comment slides up clear of the hold sheet.
   const holdLift = useHoldLift();
+  const commentMenu = useCommentMenu(holdLift.measure);
+  const handleCommentLongPress = commentMenu.open;
   // The comment whose Report row was picked; the sheet is aimed at it.
   const [reportTarget, setReportTarget] = useState<Comment | null>(null);
 
@@ -1342,17 +1338,6 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     showUserProfile(userId);
   }, [showUserProfile]);
 
-  // Long-press → open context menu
-  const handleCommentLongPress = useCallback(
-    (comment: Comment, layout: CommentLayout, extra: CommentHoldExtra) => {
-      holdLift.measure();
-      setContextComment(comment);
-      setContextLayout(layout);
-      setContextMeta(extra);
-    },
-    [holdLift.measure]
-  );
-
   /**
    * Comment Anchor — the Piranha rung.
    *
@@ -1375,8 +1360,8 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     !!superpowerStatus?.powers.some(p => p.key === "comment_anchor" && p.unlocked && p.available) &&
     (superpowerStatus?.boostsLeft ?? 0) > 0;
 
-  const handleContextAnchor = useCallback(() => {
-    const id = contextComment?.id;
+  const handleContextAnchor = useCallback((comment: Comment) => {
+    const id = comment.id;
     if (id == null) return;
     anchorComment.mutate(
       { tokenId: 0, power: "comment_anchor", commentId: String(id) },
@@ -1387,7 +1372,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
         onError: (error: any) => toastError(error?.message || t("comments.anchorFailed")),
       },
     );
-  }, [contextComment, anchorComment]);
+  }, [anchorComment, t]);
 
   /**
    * Pin a comment to the top of your own thread, or take the pin off.
@@ -1416,10 +1401,6 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     }
   }, [loadComments, t]);
 
-  const handleContextPin = useCallback(() => {
-    if (contextComment) void handlePinComment(contextComment);
-  }, [contextComment, handlePinComment]);
-
   /** Hide somebody's reply on your own post, or bring it back. Faded for you at once. */
   const handleHideReply = useCallback(async (comment: Comment) => {
     const id = comment.id;
@@ -1435,39 +1416,14 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     await loadComments(true);
   }, [loadComments, t]);
 
-  const handleContextHide = useCallback(() => {
-    if (contextComment) void handleHideReply(contextComment);
-  }, [contextComment, handleHideReply]);
-
-  const closeContextMenu = useCallback(() => {
-    setContextComment(null);
-    setContextLayout(null);
-    setContextMeta(null);
-  }, []);
-
-  // Context menu action: reply
-  const handleContextReply = useCallback(() => {
-    if (contextComment) handleReply(contextComment);
-  }, [contextComment, handleReply]);
-
-  // Context menu action: edit
-  const handleContextEdit = useCallback(() => {
-    if (contextComment) handleStartEdit(contextComment);
-  }, [contextComment, handleStartEdit]);
-
   // Report somebody else's comment — from the menu or a screen-reader action.
   const handleReportComment = useCallback((target: Comment) => {
     if (!requireAuth) return;
     requireAuth(() => setReportTarget(target));
   }, [requireAuth]);
 
-  const handleContextReport = useCallback(() => {
-    if (contextComment) handleReportComment(contextComment);
-  }, [contextComment, handleReportComment]);
-
   // Context menu action: like
-  const handleContextLike = useCallback(async () => {
-    if (!contextComment) return;
+  const handleContextLike = useCallback(async (contextComment: Comment) => {
     try {
       const result = await likeComment({ commentId: contextComment.id });
       // Optimistic update in flat list
@@ -1483,11 +1439,10 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     } catch (e) {
       console.error('Failed to like comment:', e);
     }
-  }, [contextComment]);
+  }, []);
 
   // Context menu action: dislike
-  const handleContextDislike = useCallback(async () => {
-    if (!contextComment) return;
+  const handleContextDislike = useCallback(async (contextComment: Comment) => {
     try {
       const result = await dislikeComment({ commentId: contextComment.id });
       if (result && typeof result.disliked === 'boolean') {
@@ -1502,7 +1457,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     } catch (e) {
       console.error('Failed to dislike comment:', e);
     }
-  }, [contextComment]);
+  }, []);
 
   // Read through a ref so delete stays one stable handler. With the list as a
   // dependency every vote, reply and page rebuilt it, and each row takes it as
@@ -1552,10 +1507,6 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
       ],
     );
   }, [deleteNow, t]);
-
-  const handleContextDelete = useCallback(() => {
-    if (contextComment) handleDeleteComment(contextComment);
-  }, [contextComment, handleDeleteComment]);
 
   /**
    * The rows the list actually shows, plus what each one draws.
@@ -1844,8 +1795,8 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           nestedScrollEnabled
           disallowInterruption
           ref={listRef}
-          // Still while a comment is held: the list slides up under the finger (see useHoldLift).
-          scrollEnabled={!contextComment}
+          scrollEnabled={!commentMenu.lifting}
+          onScrollBeginDrag={commentMenu.menu.close}
           data={visibleComments}
           renderItem={renderComment}
           onScrollToIndexFailed={({ index, averageItemLength }: { index: number; averageItemLength: number }) => {
@@ -2346,46 +2297,23 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
         )}
       </WhenOpened>
 
-      <WhenOpened open={contextComment !== null}>
-        {() => (
-          <CommentContextMenu
-            visible={contextComment !== null}
-            comment={contextComment}
-            layout={contextLayout}
-            isReply={contextMeta?.isReply}
-            isOwnComment={contextMeta?.isOwnComment ?? false}
-            liked={contextMeta?.liked}
-            canDelete={contextMeta?.isOwnComment}
-            onClose={closeContextMenu}
-            onReply={handleContextReply}
-            onEdit={contextMeta?.isOwnComment ? handleContextEdit : undefined}
-            onDelete={contextMeta?.isOwnComment ? handleContextDelete : undefined}
-            onReport={contextMeta?.isOwnComment || !userAddress ? undefined : handleContextReport}
-            onAnchor={
-              contextMeta?.isOwnComment && !contextMeta?.isReply && canAnchor
-                ? handleContextAnchor
-                : undefined
-            }
-            onPin={
-              // Root comments only — a reply sits in a subtree nothing re-orders,
-              // so pinning one would move nothing.
-              isOwnThread && !contextMeta?.isReply ? handleContextPin : undefined
-            }
-            onHide={isOwnThread && !contextMeta?.isOwnComment ? handleContextHide : undefined}
-            onLike={handleContextLike}
-            onDislike={handleContextDislike}
-            onShowLikers={
-              contextComment ? () => setLikersCommentId(Number(contextComment.id)) : undefined
-            }
-            tokenId={tokenId}
-            translate={contextMeta?.translate}
-            myReaction={contextMeta?.myReaction}
-            react={contextMeta?.react}
-            onLift={holdLift.onLift}
-            liftTop={holdLift.top}
-          />
-        )}
-      </WhenOpened>
+      <CommentMenuHost
+        controller={commentMenu}
+        tokenId={tokenId}
+        keyboardInset={inputLift}
+        onReply={handleReply}
+        onEdit={handleStartEdit}
+        onDelete={handleDeleteComment}
+        onReport={userAddress ? handleReportComment : undefined}
+        onAnchor={canAnchor ? handleContextAnchor : undefined}
+        onPin={isOwnThread ? handlePinComment : undefined}
+        onHide={isOwnThread ? handleHideReply : undefined}
+        onLike={handleContextLike}
+        onDislike={handleContextDislike}
+        onShowLikers={setLikersCommentId}
+        onLift={holdLift.onLift}
+        liftTop={holdLift.top}
+      />
 
       {/* Report somebody else's comment. One sheet for the whole section,
           aimed at whichever comment's Report row was picked. */}

@@ -1,3 +1,4 @@
+import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
 import { hasStreamEnded, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkHighlight, useLinkedMessage } from "../../libs/chatMessageLink";
 import React, {
@@ -2212,15 +2213,16 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // Translate, and Moderate for the creator and their moderators. It used to
   // open only for moderators or a foreign-language line, so for everyone else
   // a hold did nothing and there was no way to reply or react.
-  const [held, setHeld] = useState<{ activity: ChatActivity; translate?: TranslateToggle; layout: ChatHoldLayout | null } | null>(null);
+  type HeldLine = { activity: ChatActivity; translate?: TranslateToggle; layout: ChatHoldLayout | null };
+  const lineActions = useMessageMenu<HeldLine>();
+  const [liftingChat, setLiftingChat] = useState(false);
   const [lineMenu, setLineMenu] = useState<{ address: string; name: string; canModerate: boolean } | null>(null);
   const modTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (modTimer.current) clearTimeout(modTimer.current); }, []);
   const openLineMenu = useCallback((activity: ChatActivity, translate?: TranslateToggle, layout?: ChatHoldLayout) => {
     if (!activity?.id && !translate && !canModerate) return;
-    setHeld({ activity, translate, layout: layout ?? null });
-  }, [canModerate]);
-  const closeHeld = useCallback(() => setHeld(null), []);
+    lineActions.open({ activity, translate, layout: layout ?? null });
+  }, [canModerate, lineActions]);
   // The held line slides up with the chat so it clears the hold sheet; the
   // newest lines sit at the foot of the screen, right where the sheet opens.
   const holdLift = useSharedValue(0);
@@ -2240,128 +2242,147 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   });
   // Your name exactly as your own chat line draws it.
   const flyerName: string = (user as any)?.displayName || (user as any)?.username || "";
-  const heldId = held?.activity.id;
   // The viewer's own line whose "who reacted" list is open.
   const [reactorsFor, setReactorsFor] = useState<string | null>(null);
   // Every emoji (the arrow after the quick reactions), and Delete's question.
   const [moreFor, setMoreFor] = useState<string | null>(null);
   const [deleteRequest, setDeleteRequest] = useState<DeleteRequest | null>(null);
   const closeReactors = useCallback(() => setReactorsFor(null), []);
-  const heldMessage = heldId ? liveChat.messages.find((m) => m._id === heldId) : undefined;
-  const heldAddress = String(held?.activity.user?.address || held?.activity.address || "").toLowerCase();
-  const heldName = held?.activity.user?.displayName || held?.activity.user?.username || held?.activity.meta?.username || "";
-  const heldText = String(held?.activity.meta?.content || "");
-  const heldCanModerate = canModerate && !!heldAddress && heldAddress !== me && liveChat.canModerateUser(heldAddress);
-  const canInteract = !!isSignedIn && !!heldId && !!liveChat.connected;
-  const holdTiles: HoldTile[] = [];
-  if (held) {
-    if (canInteract && !!canChat && !liveChat.isBanned && !muted) holdTiles.push({
-      key: "reply", icon: "Reply", prime: true, label: t("liveChat.reply"),
-      onPress: () => {
-        setReplyingTo({ id: heldId!, name: heldName, content: held.activity.meta?.gifUrl ? "GIF" : heldText });
-        setHeld(null);
-      },
-    });
-    if (canInteract && heldAddress === me && heldText && !held.activity.meta?.gifUrl && !liveChat.isBanned && !muted) holdTiles.push({
-      key: "edit", icon: "Pencil", label: t("common.edit"),
-      onPress: () => {
-        setReplyingTo(null);
-        setEditingLine({ id: heldId!, content: heldText });
-        setHeld(null);
-      },
-    });
-    if (heldText && !held.activity.meta?.gifUrl) holdTiles.push({
-      key: "copy", icon: "Copy", label: t("common.copy"),
-      onPress: () => { copyToClipboard(heldText); setHeld(null); },
-    });
-    // Channel points giving, when the creator has it on.
-    if (giving && pointsEnabled && heldAddress && heldAddress !== me && heldAddress !== givingCreator) holdTiles.push({
-      key: "give-points", icon: "Star", label: t("livePoints.give.title"),
-      onPress: () => {
-        const target = { to: held.activity.user?.username || heldAddress, name: heldName || heldAddress.slice(0, 6) };
-        setHeld(null);
-        if (modTimer.current) clearTimeout(modTimer.current);
-        modTimer.current = setTimeout(() => { setGiveTarget(target); setGiveOpen(true); }, 350);
-      },
-    });
-    if (postTokenId != null && canLinkMessage(heldId)) holdTiles.push({
-      key: "copy-link", icon: "Link", label: copyLinkLabel(),
-      onPress: () => { copyChatMessageLink({ kind: "stream", tokenId: postTokenId }, heldId!); setHeld(null); },
-    });
-    if (held.translate) {
-      const tr = held.translate;
-      holdTiles.push({
-        key: "translate", icon: tr.isTranslated ? "RotateCcw" : "Languages",
-        label: tr.isTranslated ? t("common.showOriginal") : t("common.translate"),
-        onPress: () => { setHeld(null); tr.toggle(); },
+  // The menu owns its selection. A hold must not re-render the video player
+  // or rebuild the activity list, even when the audience is changing.
+  const renderLineActions = (held: HeldLine | null, close: () => void) => {
+    const afterClose = (next: () => void, delay = 350) => {
+      close();
+      if (modTimer.current) clearTimeout(modTimer.current);
+      if (Platform.OS === "android") next();
+      else modTimer.current = setTimeout(next, delay);
+    };
+    const heldId = held?.activity.id;
+    const heldMessage = heldId ? liveChat.messages.find((m) => m._id === heldId) : undefined;
+    const heldAddress = String(held?.activity.user?.address || held?.activity.address || "").toLowerCase();
+    const heldName = held?.activity.user?.displayName || held?.activity.user?.username || held?.activity.meta?.username || "";
+    const heldText = String(held?.activity.meta?.content || "");
+    const heldCanModerate = canModerate && !!heldAddress && heldAddress !== me && liveChat.canModerateUser(heldAddress);
+    const canInteract = !!isSignedIn && !!heldId && !!liveChat.connected;
+    const holdTiles: HoldTile[] = [];
+    if (held) {
+      if (canInteract && !!canChat && !liveChat.isBanned && !muted) holdTiles.push({
+        key: "reply", icon: "Reply", prime: true, label: t("liveChat.reply"),
+        onPress: () => {
+          setReplyingTo({ id: heldId!, name: heldName, content: held.activity.meta?.gifUrl ? "GIF" : heldText });
+          close();
+        },
+      });
+      if (canInteract && heldAddress === me && heldText && !held.activity.meta?.gifUrl && !liveChat.isBanned && !muted) holdTiles.push({
+        key: "edit", icon: "Pencil", label: t("common.edit"),
+        onPress: () => {
+          setReplyingTo(null);
+          setEditingLine({ id: heldId!, content: heldText });
+          close();
+        },
+      });
+      if (heldText && !held.activity.meta?.gifUrl) holdTiles.push({
+        key: "copy", icon: "Copy", label: t("common.copy"),
+        onPress: () => { copyToClipboard(heldText); close(); },
+      });
+      // Channel points giving, when the creator has it on.
+      if (giving && pointsEnabled && heldAddress && heldAddress !== me && heldAddress !== givingCreator) holdTiles.push({
+        key: "give-points", icon: "Star", label: t("livePoints.give.title"),
+        onPress: () => {
+          const target = { to: held.activity.user?.username || heldAddress, name: heldName || heldAddress.slice(0, 6) };
+          afterClose(() => { setGiveTarget(target); setGiveOpen(true); });
+        },
+      });
+      if (postTokenId != null && canLinkMessage(heldId)) holdTiles.push({
+        key: "copy-link", icon: "Link", label: copyLinkLabel(),
+        onPress: () => { copyChatMessageLink({ kind: "stream", tokenId: postTokenId }, heldId!); close(); },
+      });
+      if (held.translate) {
+        const tr = held.translate;
+        holdTiles.push({
+          key: "translate", icon: tr.isTranslated ? "RotateCcw" : "Languages",
+          label: tr.isTranslated ? t("common.showOriginal") : t("common.translate"),
+          onPress: () => { close(); tr.toggle(); },
+        });
+      }
+      // Anyone signed in can report another viewer’s line.
+      if (isSignedIn && heldAddress && heldAddress !== me) holdTiles.push({
+        key: "report", icon: "Flag", label: t("postOptions.report"), destructive: true, secondary: true,
+        onPress: () => {
+          const report = { userId: heldAddress, userName: heldName || undefined, where: "Live stream chat", messageId: heldId, text: heldText };
+          afterClose(() => openMessageReport(report));
+        },
+      });
+      // Delete, as in Public Chat: your own line, or any line for the creator
+      // and their moderators, for everyone; anyone can take a line off their own screen.
+      if (isSignedIn && heldId) holdTiles.push({
+        key: "delete", icon: "Trash2", label: t("common.delete"), destructive: true, secondary: true,
+        onPress: () => {
+          const id = heldId;
+          const forEveryone = heldAddress === me || canModerate;
+          afterClose(() => setDeleteRequest(resolveDelete({
+            count: 1,
+            canDeleteForEveryone: forEveryone,
+            onDelete: (scope) => {
+              if (scope === "everyone" && forEveryone) liveChat.deleteMessage(id);
+              else hideLineForMe(me, id);
+            },
+          })));
+        },
+      });
+      if (heldCanModerate) holdTiles.push({
+        key: "moderate", icon: "ShieldCheck", label: t("liveChatModeration.title"),
+        onPress: () => {
+          const target = { address: heldAddress, name: heldName, canModerate: true };
+          afterClose(() => setLineMenu(target));
+        },
       });
     }
-    // Anyone signed in can report a line (App Review 1.2). The hold sheet is a
-    // modal, so the report sheet opens once it has closed.
-    if (isSignedIn && heldAddress && heldAddress !== me) holdTiles.push({
-      key: "report", icon: "Flag", label: t("postOptions.report"), destructive: true, secondary: true,
-      onPress: () => {
-        const report = { userId: heldAddress, userName: heldName || undefined, where: "Live stream chat", messageId: heldId, text: heldText };
-        setHeld(null);
-        if (modTimer.current) clearTimeout(modTimer.current);
-        modTimer.current = setTimeout(() => openMessageReport(report), 350);
-      },
-    });
-    // Delete, as in Public Chat: your own line, or any line for the creator
-    // and their moderators, for everyone; anyone can take a line off their own screen.
-    if (isSignedIn && heldId) holdTiles.push({
-      key: "delete", icon: "Trash2", label: t("common.delete"), destructive: true, secondary: true,
-      onPress: () => {
-        const id = heldId;
-        const forEveryone = heldAddress === me || canModerate;
-        setHeld(null);
-        if (modTimer.current) clearTimeout(modTimer.current);
-        modTimer.current = setTimeout(() => setDeleteRequest(resolveDelete({
-          count: 1,
-          canDeleteForEveryone: forEveryone,
-          onDelete: (scope) => {
-            if (scope === "everyone" && forEveryone) liveChat.deleteMessage(id);
-            else hideLineForMe(me, id);
-          },
-        })), 350);
-      },
-    });
-    if (heldCanModerate) holdTiles.push({
-      key: "moderate", icon: "ShieldCheck", label: t("liveChatModeration.title"),
-      onPress: () => {
-        const target = { address: heldAddress, name: heldName, canModerate: true };
-        setHeld(null);
-        // The hold sheet is a modal too; iOS will not present a second one
-        // while the first is still closing.
-        if (modTimer.current) clearTimeout(modTimer.current);
-        modTimer.current = setTimeout(() => setLineMenu(target), 350);
-      },
-    });
-  }
-  const heldReactions = held && canInteract
-    ? LIVE_HOLD_REACTIONS.map((emoji) => ({
-        key: emoji,
-        emoji,
-        selected: !!me && (heldMessage?.reactions?.[emoji] ?? []).some((a) => a?.toLowerCase() === me),
-      }))
-    : null;
-  // Who reacted: one row above the tiles, opening the people list.
-  const heldReacted = Object.entries(heldMessage?.reactions ?? {}).filter(([, who]) => (who?.length ?? 0) > 0).sort((a, b) => b[1].length - a[1].length);
-  const heldPeople = new Set(heldReacted.flatMap(([, who]) => who.map((a) => a?.toLowerCase()))).size;
-  const heldSummary = heldId && heldPeople > 0
-    ? {
-        emojis: heldReacted.map(([emoji]) => emoji),
-        label: t("reactions.count", { count: heldPeople }),
-        onPress: () => { const id = heldId; setHeld(null); setTimeout(() => setReactorsFor(id), 300); },
-      }
-    : null;
-  const handleHeldReaction = useCallback((emoji: string) => {
-    if (!heldId) return;
-    const mine = !!me && (heldMessage?.reactions?.[emoji] ?? []).some((a) => a?.toLowerCase() === me);
-    if (mine) liveChat.removeReaction(heldId, emoji);
-    else liveChat.addReaction(heldId, emoji);
-    setHeld(null);
-  }, [heldId, heldMessage, me, liveChat]);
+    const heldReactions = held && canInteract
+      ? LIVE_HOLD_REACTIONS.map((emoji) => ({
+          key: emoji,
+          emoji,
+          selected: !!me && (heldMessage?.reactions?.[emoji] ?? []).some((a) => a?.toLowerCase() === me),
+        }))
+      : null;
+    // Who reacted: one row above the tiles, opening the people list.
+    const heldReacted = Object.entries(heldMessage?.reactions ?? {}).filter(([, who]) => (who?.length ?? 0) > 0).sort((a, b) => b[1].length - a[1].length);
+    const heldPeople = new Set(heldReacted.flatMap(([, who]) => who.map((a) => a?.toLowerCase()))).size;
+    const heldSummary = heldId && heldPeople > 0
+      ? {
+          emojis: heldReacted.map(([emoji]) => emoji),
+          label: t("reactions.count", { count: heldPeople }),
+          onPress: () => { const id = heldId; afterClose(() => setReactorsFor(id), 300); },
+        }
+      : null;
+    const handleHeldReaction = (emoji: string) => {
+      if (!heldId) return;
+      const mine = !!me && (heldMessage?.reactions?.[emoji] ?? []).some((a) => a?.toLowerCase() === me);
+      if (mine) liveChat.removeReaction(heldId, emoji);
+      else liveChat.addReaction(heldId, emoji);
+      close();
+    };
+    return (
+      <HoldSheet
+        inline={Platform.OS === "android"}
+        keyboardInset="auto"
+        visible={!!held}
+        layout={held?.layout ?? null}
+        onClose={close}
+        reactions={heldReactions}
+        onReaction={handleHeldReaction}
+        tiles={holdTiles}
+        summary={heldSummary}
+        onMore={heldReactions ? () => {
+          const id = heldId ?? null;
+          afterClose(() => setMoreFor(id));
+        } : undefined}
+        scrollActions
+        onLift={handleHoldLift}
+      />
+    );
+  };
+
   const moderate = useCallback(async (choice: string) => {
     const target = lineMenu;
     setLineMenu(null);
@@ -2627,7 +2648,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   
                 {/* The room. Read-only now — saying something is the bar's job. */}
                 <Animated.View style={holdLiftStyle} pointerEvents="box-none">
-                  <LiveViewerChat activities={chatActivities} onHold={openLineMenu} holding={!!held} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+                  <LiveViewerChat activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
                 </Animated.View>
                 {isLiveEffective && rewardsQuery.data?.live && <StreamChatRewards summary={rewardsQuery.data} />}
                 <SettingsOptionModal
@@ -2649,23 +2670,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                   onSelect={(choice) => void moderate(choice)}
                 />
                 <CommentLikersSheet visible={!!reactorsFor} onClose={closeReactors} commentId={null} chatMessageId={reactorsFor} />
-                <HoldSheet
-                  visible={!!held}
-                  layout={held?.layout ?? null}
-                  onClose={closeHeld}
-                  reactions={heldReactions}
-                  onReaction={handleHeldReaction}
-                  tiles={holdTiles}
-                  summary={heldSummary}
-                  onMore={heldReactions ? () => {
-                    const id = heldId ?? null;
-                    setHeld(null);
-                    if (modTimer.current) clearTimeout(modTimer.current);
-                    modTimer.current = setTimeout(() => setMoreFor(id), 350);
-                  } : undefined}
-                  scrollActions
-                  onLift={handleHoldLift}
-                />
                 <EmojiSheet
                   visible={!!moreFor}
                   onClose={() => setMoreFor(null)}
@@ -2772,6 +2776,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           startedAtDate={startedAtDate}
         />
       </View>
+
+      <MessageMenuHost menu={lineActions} key={chatRoomId}
+        onVisibilityChange={Platform.OS === "android" ? undefined : setLiftingChat}>
+        {renderLineActions}
+      </MessageMenuHost>
 
       {/* Options sheet — the same one the feed card and the shorts viewer
           open. A stream is a post, and this was the only post surface in the

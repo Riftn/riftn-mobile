@@ -1,10 +1,11 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Keyboard, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useBackPress } from "../../hooks/useBackPress";
 import { messageMenuPlacement, type MessageBox } from "../../libs/messageMenuPlacement";
 import MessageSurface from "../DM/MessageSurface";
+import { MenuInViewport } from "./MenuViewport";
 import { measureMessageRow } from "./measureMessageRow";
 
 const { SolidSurfaceScope } = require("../../libs/jsx/surface") as {
@@ -13,17 +14,26 @@ const { SolidSurfaceScope } = require("../../libs/jsx/surface") as {
 
 /** Android chat actions share the composer's window. The only measurement is
  * the available viewport, independent of the card and its scrollable content. */
-export default function MessageActionLayer({ row, keyboardInset, onClose, children, side, radius = 20 }: {
+type Props = {
   row?: MessageBox | null;
-  keyboardInset: number;
+  /** Auto clips only the part of a nested or already resized panel behind the IME. */
+  keyboardInset: number | "auto";
   onClose: () => void;
   children: React.ReactNode;
   side?: "left" | "right";
   radius?: number;
-}) {
+  /** A draggable reaction drawer moves as one piece, including its surface. */
+  drawerStyle?: React.ComponentProps<typeof Animated.View>["style"];
+};
+
+export default function MessageActionLayer(props: Props) {
+  return <MenuInViewport close={props.onClose}><Actions {...props} /></MenuInViewport>;
+}
+
+function Actions({ row, keyboardInset, onClose, children, side, radius = 20, drawerStyle }: Props) {
   const { t } = useTranslation();
   const root = useRef<View>(null);
-  const [viewport, setViewport] = useState<MessageBox | null>(null);
+  const [viewport, setViewport] = useState<(MessageBox & { covered: number }) | null>(null);
   const appear = useMemo(() => FadeIn.duration(100), []);
   useBackPress(onClose);
   useEffect(() => {
@@ -37,10 +47,16 @@ export default function MessageActionLayer({ row, keyboardInset, onClose, childr
   useLayoutEffect(() => {
     // Use the same one-shot fallback as the row. If native measurement
     // fails, the menu is still scrollable within the inline container.
-    measureMessageRow(root, ({ y, height }) => setViewport({ y, height }));
-  }, []);
+    measureMessageRow(root, ({ y, height }) => {
+      const ime = keyboardInset === "auto" ? Keyboard.metrics?.() : undefined;
+      const covered = ime && ime.height > 0 && ime.screenY > 0
+        ? Math.min(Math.max(0, height - 1), Math.max(0, y + height + (StatusBar?.currentHeight ?? 0) - ime.screenY))
+        : 0;
+      setViewport({ y, height, covered });
+    });
+  }, [keyboardInset]);
   const placement = viewport && viewport.height > 0
-    ? messageMenuPlacement(viewport, row)
+    ? messageMenuPlacement({ y: viewport.y, height: viewport.height - viewport.covered }, row)
     : { bottom: 8, maxHeight: "94%" as const };
 
   return (
@@ -49,17 +65,19 @@ export default function MessageActionLayer({ row, keyboardInset, onClose, childr
         onLayout={event => {
           if (viewport?.height && Math.abs(event.nativeEvent.layout.height - viewport.height) > 1) onClose();
         }}
-        style={[StyleSheet.absoluteFill, { bottom: Math.max(0, keyboardInset), zIndex: 1000, elevation: 1000 }]}>
+        style={[StyleSheet.absoluteFill, { bottom: keyboardInset === "auto" ? 0 : Math.max(0, keyboardInset), zIndex: 1000, elevation: 1000 }]}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")}
           style={StyleSheet.absoluteFill}>
           <Animated.View entering={appear} pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.48)" }]} />
         </Pressable>
         {viewport && (
-          <View style={[
+          <Animated.View style={[
             { position: "absolute", borderRadius: radius, overflow: "hidden" },
+            drawerStyle ? { alignSelf: "center", width: "94%", maxWidth: 520 } :
             side ? { [side]: 12, width: "72%", maxWidth: 310 } : { left: 8, right: 8 },
-            placement,
+            drawerStyle,
+            "bottom" in placement ? { ...placement, bottom: placement.bottom + viewport.covered } : placement,
           ]}>
             {/* The base stays opaque even while the controls fade in. */}
             <MessageSurface radius={radius} material={false} />
@@ -67,7 +85,7 @@ export default function MessageActionLayer({ row, keyboardInset, onClose, childr
               style={{ flexGrow: 0 }} nestedScrollEnabled>
               <Animated.View entering={appear}>{children}</Animated.View>
             </ScrollView>
-          </View>
+          </Animated.View>
         )}
       </View>
     </SolidSurfaceScope>

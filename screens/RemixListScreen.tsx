@@ -3,6 +3,7 @@
  * side of web's /app/post/:id/duets, /app/post/:id/reactions and the
  * Stitches sheet; the two web paths deep-link here on their tab.
  */
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { useRoute, type RouteProp } from "@react-navigation/native";
@@ -124,6 +125,7 @@ export default function RemixListScreen() {
       {loading ? (
         <View className="flex-1 items-center justify-center"><DeHubLoader size={56} /></View>
       ) : (
+        <MenuViewport>
         <FlatList
           key={kind}
           data={rows}
@@ -142,6 +144,7 @@ export default function RemixListScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1, paddingTop: 8 }}
         />
+        </MenuViewport>
       )}
     </View>
   );

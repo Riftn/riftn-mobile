@@ -1,3 +1,4 @@
+import { MenuViewport } from "../Chat/MenuViewport";
 import Animated from "react-native-reanimated";
 import React, { useCallback } from "react";
 import { View, ScrollView, FlatList, ActivityIndicator, Pressable, Text, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
@@ -86,6 +87,7 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
   }
 
   return (
+    <MenuViewport>
     <PaneAnimatedFlatList
       ref={listRef}
       data={items}
@@ -113,6 +115,7 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
       extraData={visibilityExtraData}
       showsVerticalScrollIndicator={false}
     />
+    </MenuViewport>
   );
 };
 

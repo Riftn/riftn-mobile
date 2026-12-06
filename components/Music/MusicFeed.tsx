@@ -1,3 +1,4 @@
+import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../../hooks/useSearchFieldMaterial';
@@ -545,6 +546,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
 
   return (
     <View style={{ flex: 1 }}>
+      <MenuViewport>
       <AnimatedFlatList
       ref={listRef as any}
       data={data}
@@ -583,6 +585,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
         />
       }
       />
+      </MenuViewport>
       <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={headerInset} />
     </View>
   );

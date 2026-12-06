@@ -1,3 +1,4 @@
+import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
 import { useLaunchMotionStarted } from "../../libs/bootReveal";
@@ -93,7 +94,7 @@ import { useFeedViewMode, type FeedViewTab } from "../../libs/feedViewMode";
 import { openPostInFeedHost } from "../../libs/feedPostHost";
 import { seedPostDetail, warmRequest } from "../../libs/navPrefetch";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import type { PostLookRow } from "../common/PostOptionsMenu";
+import HeldPostMenu, { useHeldPostMenu } from "./HeldPostMenu";
 
 export interface InfiniteVideoFeedHandle {
   scrollToTopAndRefresh: () => void;
@@ -502,11 +503,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     if (type === "image" && openPostInFeedHost(tokenId)) return;
     navigation.navigate(ScreenNames.FeedDetail, { postId: String(tokenId) });
   }, [navigation]);
-  // A hold (or ⋮) opens the post's full menu: a card for it is mounted out of
-  // sight and shows only its menu, as on a profile grid.
-  const [heldView, setHeldView] = useState<{ item: UnifiedFeedItem; look?: PostLookRow } | null>(null);
-  const holdViewItem = useCallback((item: UnifiedFeedItem, look?: PostLookRow) => setHeldView({ item, look }), []);
-  const heldViewMenu = useMemo(() => ({ onDone: () => setHeldView(null), look: heldView?.look }), [heldView]);
+  const { menu: postMenu, hold: holdViewItem } = useHeldPostMenu();
   const isFocused = useIsFocusedLazy();
   const surfaceActive = useFeedSurfaceActive();
   const { t } = useTranslation();
@@ -1588,6 +1585,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     // Keyed apart from the skeleton and error views, so a list that mounts
     // off screen gets a view of its own and its first layout is reported.
     <View key="feed-list" className="flex-1" onTouchStart={handleTouchStart} onStartShouldSetResponderCapture={captureScrollStopTouch} onLayout={handleListLayout}>
+      <MenuViewport>
       <AnimatedFlashList
         ref={listRef}
         showsVerticalScrollIndicator={false}
@@ -1635,18 +1633,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         ListFooterComponent={listFooter}
         ListEmptyComponent={unshown ? null : listEmpty}
       />
+      </MenuViewport>
       <DeHubRefreshMark pill={active} refreshing={refreshing} topInset={chromeInset} />
-      {heldView ? (
-        <View key={String((heldView.item as any).tokenId ?? (heldView.item as any).id)} pointerEvents="none" style={HELD_HOST_STYLE}>
-          <FeedCard item={heldView.item} isVisible={false} isAutoplayActive={false} menuHost={heldViewMenu} />
-        </View>
-      ) : null}
+      <HeldPostMenu menu={postMenu} />
     </View>
   );
 };
-
-// Where the hidden card behind a List/Grid hold menu sits: off screen.
-const HELD_HOST_STYLE = { position: "absolute", left: -10000, top: 0, width: 360, opacity: 0 } as const;
 
 // Home keeps all six tab pages mounted, so without this every tab switch
 // re-rendered five off-screen feeds along with the one the user asked for.
