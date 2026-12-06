@@ -283,7 +283,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
         </View>
       </TouchableOpacity>
       {/* Drag or tap the bar to jump anywhere in the picked part. */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 10, height: 22 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 10, height: 30 }}>
         <View
           testID="profile-song-bar"
           accessible
@@ -298,18 +298,20 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
             if (playing) { try { void player?.seekTo(at); } catch { /* released */ } } else start(false, at);
           }}
           onLayout={(e: LayoutChangeEvent) => setBarWidth(e.nativeEvent.layout.width)}
-          style={{ flex: 1, height: 22, justifyContent: "center" }}
+          hitSlop={{ top: 8, bottom: 8 }}
+          style={{ flex: 1, height: 30, justifyContent: "center" }}
           {...scrubber.panHandlers}
         >
           <View pointerEvents="none" style={{ height: 3, borderRadius: 2, backgroundColor: c.hairline, overflow: "hidden" }}>
             <Animated.View style={{ height: 3, backgroundColor: c.ink, width: progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }} />
           </View>
-          {(playing || dragAt != null) && barWidth > 0 ? (
+          {/* The knob always shows, so it reads as something to drag. */}
+          {barWidth > 0 ? (
             <Animated.View
               pointerEvents="none"
               style={{
                 position: "absolute", left: -6, width: 12, height: 12, borderRadius: 6, backgroundColor: c.ink,
-                transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, barWidth] }) }, { scale: dragAt != null ? 1.25 : 1 }],
+                transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, barWidth] }) }, { scale: dragAt != null ? 1.35 : playing ? 1 : 0.85 }],
               }}
             />
           ) : null}
