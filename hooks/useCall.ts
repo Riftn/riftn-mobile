@@ -404,7 +404,7 @@ export function useCall(): UseCallReturn {
       return false;
     }
   }, []);
-  const joinChannel = useCallback(async (call: CallSession, generation: number): Promise<boolean> => {
+  const joinChannel = useCallback(async (call: CallSession, generation: number, dropIn = false): Promise<boolean> => {
     const current = () => generationRef.current === generation && currentCallRef.current?.id === call.id;
     const groupId = call.group_id || null;
     const channelName = groupId ? groupCallChannel(groupId) : `dm-call-${call.id}`;
@@ -470,8 +470,8 @@ export function useCall(): UseCallReturn {
       };
       const handler: IRtcEngineEventHandler = groupId ? {
         onJoinChannelSuccess: () => {
-          // Public rooms have no outgoing invitations to wait for.
-          if (groupId === PUBLIC_CHAT_CALL_ID && current() && media && !media.closed) markLive();
+          // Named drop-in rooms also go live as soon as the host joins.
+          if ((dropIn || groupId === PUBLIC_CHAT_CALL_ID) && current() && media && !media.closed) markLive();
         },
         onUserJoined: (_connection, uid) => {
           if (!current() || !media || media.closed) return;
@@ -827,7 +827,7 @@ export function useCall(): UseCallReturn {
           }).catch(error => log.warn("Group ring push failed", error));
         }
       }
-      const joined = await joinChannel(call, generation);
+      const joined = await joinChannel(call, generation, !rang);
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
       // A rung group stops ringing after the ring window. An open room (Public
