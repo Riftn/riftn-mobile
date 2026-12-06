@@ -316,8 +316,9 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
     live: liveMode,
     allowed: () => (navigation.isFocused() || isPictureInPicturePlayer(player)) && !visualActivity.isCallBusy() && canStartVideo(player),
   });
-  const showBuffering = isBuffering || (!liveMode &&
-    (playbackPhase === 'loading' || playbackPhase === 'retrying'));
+  // A live reloading after a dropout keeps its last frame with a spinner on it.
+  const showBuffering = isBuffering || playbackPhase === 'retrying' ||
+    (!liveMode && playbackPhase === 'loading');
   const waitingForPlayback = usePlaybackWait(
     !suppressLoadingFeedback && playRequested && playbackPhase !== 'failed' &&
       ((liveMode && firstFrameSource !== sourceUrl) || showBuffering),
