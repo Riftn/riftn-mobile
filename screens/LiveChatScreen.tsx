@@ -62,7 +62,7 @@ import {
   unpinMessage as unpinMessageApi,
   uploadLiveChatImage,
 } from "../services/livechat.service";
-import { openCroppedImagePicker } from "../libs/assets.util";
+import { openImagePicker } from "../libs/assets.util";
 import { clipboardImageFile } from "../libs/clipboard-image";
 import { runWithPermissions } from "../libs/permissions.util";
 import { toastError, toastSuccess } from "../libs/toast";
@@ -677,13 +677,8 @@ const LiveChatScreen: React.FC = () => {
     await runWithPermissions(["photos"], async () => {
       let uri: string | null = null;
       try {
-        uri = await openCroppedImagePicker({
-          width: 1200,
-          height: 900,
-          free: true,
-          forceJpg: true,
-          quality: 0.85,
-        });
+        // Sent whole, like a DM photo: no crop step.
+        uri = await openImagePicker({ quality: 0.85, maxSide: 2048 });
       } catch (e: unknown) {
         const err = e as { code?: string };
         if (err?.code !== "E_PICKER_CANCELLED") {

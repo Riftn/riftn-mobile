@@ -61,6 +61,23 @@ export const openCroppedImagePicker = async (opts: CropOptions): Promise<string 
 };
 
 /**
+ * Picks one photo as it is, with no crop step: chat photos are sent whole.
+ * Only shrinks it (longest side `maxSide`) and re-encodes as JPEG.
+ */
+export const openImagePicker = async (opts: { quality?: number; maxSide?: number } = {}): Promise<string | null> => {
+  const { quality = 0.85, maxSide = 2048 } = opts;
+  const img: any = await ImageCropPicker.openPicker({
+    mediaType: "photo",
+    cropping: false,
+    forceJpg: true,
+    compressImageQuality: quality,
+    compressImageMaxWidth: maxSide,
+    compressImageMaxHeight: maxSide,
+  } as any);
+  return img?.path || img?.sourceURL || null;
+};
+
+/**
  * Side a profile picture is cropped and uploaded at. Big enough that opening
  * it full screen on a phone stays sharp; rows and headers load a small
  * resized copy from the CDN, so this costs nothing there.

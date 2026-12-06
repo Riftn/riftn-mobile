@@ -20055,6 +20055,8 @@
     }
   },
   "badgeMuseum": {
+    "earlySupporterSetting": "Mijn Vroege supporter-badge tonen",
+    "earlySupporterSettingHint": "Naast je naam, ook als het Badgemuseum uit staat.",
     "title": "Badgemuseum",
     "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
     "seeAll": "Alles bekijken",

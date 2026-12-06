@@ -318,6 +318,9 @@ const ActionButton: React.FC<{
   </Pressable>
 );
 
+// Queued and Shipped are listed by when they moved, so cards show that time.
+const MOVED_STATUSES = new Set<string>(["shipped", "completed", "in_progress"]);
+
 const FeatureCard: React.FC<{
   feature: FeatureRequest;
   authorDisplayName?: string | null;
@@ -523,7 +526,7 @@ const FeatureCard: React.FC<{
                 <Text style={styles.dot}>·</Text>
               </>
             )}
-            <Text style={styles.time}>{timeAgo(feature.created_at, t)}</Text>
+            <Text style={styles.time}>{timeAgo(MOVED_STATUSES.has(feature.status) ? feature.updated_at || feature.created_at : feature.created_at, t)}</Text>
           </View>
         </View>
         {(isAuthor || canSetStatus || isAuthed) && !editing && (

@@ -19804,6 +19804,8 @@
     }
   },
   "badgeMuseum": {
+    "earlySupporterSetting": "Mostrar mi insignia de Primer apoyo",
+    "earlySupporterSettingHint": "Junto a tu nombre, aunque el Museo de insignias esté desactivado.",
     "title": "Museo de insignias",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "seeAll": "Ver todo",

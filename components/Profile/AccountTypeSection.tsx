@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
 import { getAccountProfile } from "../../services/user.service";
 import { useAppTheme } from "../../context/ThemeContext";
-import { toastError, toastSuccess } from "../../libs/toast";
+import { toastError } from "../../libs/toast";
+import { AUTO_SAVE_TYPING_MS, useAutoSave } from "../../hooks/useAutoSave";
+import AutoSaveStatus from "../ui/AutoSaveStatus";
 import {
   BUSINESS_CATEGORIES,
   CREATOR_CATEGORIES,
@@ -37,7 +39,6 @@ export default function AccountTypeSection() {
   const [type, setType] = useState<AccountType>(readAccountType(stored));
   const [category, setCategory] = useState<string | null>(readAccountCategory(stored));
   const [email, setEmail] = useState(readContactEmail(stored) ?? "");
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setType(readAccountType(stored));
@@ -53,9 +54,12 @@ export default function AccountTypeSection() {
   const categories: readonly string[] = type === "creator" ? CREATOR_CATEGORIES : type === "business" ? BUSINESS_CATEGORIES : [];
   const emailOk = isValidContactEmail(email);
 
-  const save = async () => {
-    if (!user?.address || !emailOk || saving) return;
-    setSaving(true);
+  const onlyEmail = type === readAccountType(stored) && category === readAccountCategory(stored);
+
+  // Saves on its own like the rest of Edit profile: a pick goes at once, the
+  // contact email after typing stops, so going Back never loses it.
+  const save = async (): Promise<boolean> => {
+    if (!user?.address || !emailOk) return false;
     try {
       const account = await getAccountProfile(user.address);
       const base = ((account?.customs ?? stored) || {}) as Record<string, unknown>;
@@ -69,13 +73,17 @@ export default function AccountTypeSection() {
       if (type === "business" && email.trim()) next.contactEmail = email.trim();
       await AuthService.updateProfile({ customs: JSON.stringify(next) });
       await patchUser({ customs: next } as any);
-      toastSuccess(t("accountType.saved"));
+      return true;
     } catch {
       toastError(t("accountType.saveFailed"));
-    } finally {
-      setSaving(false);
+      return false;
     }
   };
+  const autoSave = useAutoSave({
+    pendingKey: dirty && emailOk ? JSON.stringify([type, category, type === "business" ? email.trim() : ""]) : null,
+    delay: onlyEmail ? AUTO_SAVE_TYPING_MS : 0,
+    save,
+  });
 
   return (
     <View className="mt-2" style={{ gap: 10 }}>
@@ -165,13 +173,7 @@ export default function AccountTypeSection() {
           {!emailOk && <Text style={{ color: "#F87171", fontSize: 12 }}>{t("accountType.badEmail")}</Text>}
         </View>
       )}
-      {dirty && (
-        <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} disabled={saving || !emailOk} onPress={() => void save()}>
-          <View style={{ minHeight: 44, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", opacity: saving || !emailOk ? 0.5 : 1 }}>
-            {saving ? <ActivityIndicator color="#000000" /> : <Text style={{ color: "#000000", fontSize: 14, fontWeight: "600" }}>{t("accountType.save")}</Text>}
-          </View>
-        </TouchableOpacity>
-      )}
+      <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} align="flex-start" />
     </View>
   );
 }

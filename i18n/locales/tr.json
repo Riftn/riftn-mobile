@@ -20670,6 +20670,8 @@
     }
   },
   "badgeMuseum": {
+    "earlySupporterSetting": "Erken destekçi rozetimi göster",
+    "earlySupporterSettingHint": "Rozet Müzesi kapalıyken bile adının yanında.",
     "title": "Rozet Müzesi",
     "saveFailed": "Kaydedilemedi. Tekrar dene.",
     "seeAll": "Tümünü gör",

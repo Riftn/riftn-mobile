@@ -25,6 +25,7 @@ import ProfilePetCard from "../Pet/PetCard";
 import StreamerBadge from "../Live/StreamerBadge";
 import BadgePatronChip from "../common/BadgePatronChip";
 import EarlySupporterChip from "../common/EarlySupporterChip";
+import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "../Profile/BadgeMuseum";
 import { CategoryBadge } from "../Profile/ProfileNameBadges";
 import { useMilestones } from "../../hooks/useMilestones";
@@ -409,7 +410,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                   supporter, then the creator/business category (it used to be
                   a grey line of text under the bio). Milestone medals stay in
                   the Badge Museum. */}
-              {showBadgeChips && <EarlySupporterChip address={address} username={username} />}
+              {showEarlySupporterBadge(customs, showBadgeChips) && <EarlySupporterChip address={address} username={username} />}
               <CategoryBadge customs={customs} />
             </View>
           </View>
