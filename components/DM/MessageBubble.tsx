@@ -45,7 +45,7 @@ import PaymentBadge from "./PaymentBadge";
 import { getAvatarUrl, buildCdnPath } from "../../libs/misc";
 import type { DmMessage, DmMsgType, DmMediaUrl, ReplyPreview, OptimisticMessage } from "../../services/dm/dm.types";
 import { getSenderUser } from "../../services/dm/dm.types";
-import type { MessageLayout } from "./MessageContextMenu";
+import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import DehubLinkCard from "../common/DehubLinkCard";
 import LinkedText from "../common/LinkedText";
 import PublicChatQuoteCard, { readPublicQuote } from "./PublicChatQuoteCard";
@@ -721,9 +721,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   ) : null;
 
   const handleLongPress = useCallback(() => {
-    containerRef.current?.measureInWindow((x, y, width, height) => {
-      onLongPress?.(message, { x, y, width, height }, isMine);
-    });
+    if (onLongPress) measureMessageRow(containerRef, layout => onLongPress(message, layout, isMine));
   }, [message, isMine, onLongPress]);
 
   const handleImageTap = useCallback(
@@ -980,6 +978,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
           >
         <View
           ref={containerRef}
+          collapsable={false}
           className={`flex-row items-end gap-2 px-3 ${groupFirst ? "pt-0.5" : "pt-[1px]"} ${groupLast ? "pb-1.5" : "pb-[1px]"} ${
             isMine ? "justify-end" : "justify-start"
           }`}

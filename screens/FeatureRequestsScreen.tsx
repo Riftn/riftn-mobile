@@ -1,3 +1,4 @@
+import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import ThemePanel from '../components/ui/ThemePanel';
 import RequestComments from '../components/FeatureRequests/RequestComments';
 import { openMessageReport } from '../components/common/MessageReportHost';
@@ -1038,6 +1039,7 @@ function FeatureRequestsBoard() {
   const listContentRef = React.useRef<View>(null!);
   const listViewportHeight = React.useRef(0);
   const keyboardOffset = useKeyboardOffset();
+  const panelEvents = usePanelScrollEvents();
   const isIOS = Platform.OS === "ios";
   useSelfLiftingComposer(listContentRef);
   // The list is still at the top when a notification opens it, so the row's
@@ -1503,6 +1505,7 @@ function FeatureRequestsBoard() {
       <KeyboardAvoidingView style={styles.root} enabled={isIOS} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
         <FlatList
           ref={listRef}
+          {...panelEvents}
           innerViewRef={listContentRef}
           onLayout={onListLayout}
           onScroll={(e) => { scrollOffsetRef.current = e.nativeEvent.contentOffset.y; }}

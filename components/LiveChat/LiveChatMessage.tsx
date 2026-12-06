@@ -27,7 +27,7 @@ import { ASSISTANT_USERNAME, isAssistantAddress } from "../../libs/assistant";
 import { resolveChatGif, gifCaption, gifBox } from "../../libs/chat-gif";
 import { replyQuoteText } from "../../libs/livechat-cache";
 import type { LiveChatMessageData, LiveChatUser } from "../../services/livechat.service";
-import type { MessageLayout } from "./LiveChatContextMenu";
+import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import { FRAME_INSET } from "../ui/HoldSheet";
 import VoiceNotePlayer from "../Comments/VoiceNotePlayer";
 import ImageViewerModal from "../common/ImageViewerModal";
@@ -188,22 +188,7 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
     const translate = showTranslate && !!bodyText
       ? { isTranslated, toggle: isTranslated ? handleShowOriginal : handleTranslate }
       : undefined;
-    // measureInWindow can stay silent on a row Android flattened away; the
-    // sheet must open regardless, so fall back to no layout after a beat.
-    let done = false;
-    const fallback = setTimeout(() => {
-      if (done) return;
-      done = true;
-      onLongPress?.(message, { x: 0, y: 0, width: 0, height: 0 }, translate);
-    }, 150);
-    const row = containerRef.current;
-    if (!row) return;
-    row.measureInWindow((x, y, width, height) => {
-      if (done) return;
-      done = true;
-      clearTimeout(fallback);
-      onLongPress?.(message, { x, y, width, height }, translate);
-    });
+    if (onLongPress) measureMessageRow(containerRef, layout => onLongPress(message, layout, translate));
   }, [onLongPress, message, showTranslate, bodyText, isTranslated, handleTranslate, handleShowOriginal]);
 
   useReactionHost(message._id);

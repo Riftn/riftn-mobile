@@ -1,6 +1,7 @@
-import React, { memo, useEffect, useRef } from "react";
+import React, { memo, useEffect, useRef, useSyncExternalStore } from "react";
 import { Pressable, Text, TouchableOpacity, View } from "react-native";
 import Animated, { LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import type { createUnreadJumpCount } from "../../libs/unreadJumpCount";
 import { formatCount } from "../../libs/format-count";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
@@ -187,3 +188,17 @@ export const MentionJumpButton = memo(function MentionJumpButton({
     </TouchableOpacity>
   );
 });
+
+/** Keep high-frequency count changes local to the capsule. The screen still
+ * owns the read boundary, auto-scroll behavior and jump destination. */
+export function ThreadJumpButton({
+  counter, hideCount, showIfUnread, show, ...props
+}: Omit<React.ComponentProps<typeof UnreadJumpButton>, "count"> & {
+  counter: ReturnType<typeof createUnreadJumpCount>;
+  hideCount: boolean;
+  showIfUnread?: boolean;
+}) {
+  const current = useSyncExternalStore(counter.subscribe, counter.getSnapshot, counter.getSnapshot);
+  const count = hideCount ? 0 : current;
+  return <UnreadJumpButton {...props} count={count} show={show || (!!showIfUnread && count > 0)} />;
+}

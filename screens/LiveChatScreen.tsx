@@ -1,8 +1,12 @@
+import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
+import { createUnreadJumpCount } from "../libs/unreadJumpCount";
+import { chatListWindow } from "../libs/chatListWindow";
 import LiveChatSearch, { LiveChatSearchPill, chatSearchPerson, rememberChatSearch, useChatSearch, type ChatSearchPerson } from "../components/LiveChat/LiveChatSearch";
 import { copyChatMessageLink, useLinkedMessage } from "../libs/chatMessageLink";
 import { useDraftState } from "../hooks/useDraftState";
 import { FlatList } from "react-native-gesture-handler";
 import SwipeToReply from "../components/Chat/SwipeToReply";
+import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -68,7 +72,7 @@ import ForwardPickerModal from "../components/DM/ForwardPickerModal";
 import { forwardPublicChatLine } from "../services/dm/dm.api";
 import { useDmContacts } from "../store/dm.store";
 import type { LiveChatMessageData, LiveChatUser, SendMessagePayload } from "../services/livechat.service";
-import { UnreadMarker, UnreadJumpButton, MentionJumpButton } from "../components/DM/UnreadJump";
+import { UnreadMarker, ThreadJumpButton, MentionJumpButton } from "../components/DM/UnreadJump";
 import type { UnreadAnchor } from "../libs/chatUnreadAnchor";
 import { anchorFromReadSpot } from "../libs/chatReadPosition";
 import { useChatReadPosition } from "../hooks/useChatReadPosition";
@@ -129,13 +133,14 @@ const buildListItems = (
       : messages;
 
   const items: ListItem[] = [];
+  // A reaction replaces just one message. Localize the separator once per
+  // day instead of formatting every timestamp in the loaded history again.
   let lastDate = "";
   for (const msg of allMessages) {
-    const dateLabel = getDateLabel(msg.createdAt, t, lang);
-    if (dateLabel !== lastDate) {
-      const d = new Date(msg.createdAt);
-      items.push({ type: "date", label: dateLabel, key: `date-${d.toDateString()}` });
-      lastDate = dateLabel;
+    const day = new Date(msg.createdAt).toDateString();
+    if (day !== lastDate) {
+      items.push({ type: "date", label: getDateLabel(msg.createdAt, t, lang), key: `date-${day}` });
+      lastDate = day;
     }
     items.push({ type: "message", data: msg });
   }
@@ -267,7 +272,6 @@ const LiveChatScreen: React.FC = () => {
   );
 
   const [replyingTo, setReplyingTo] = useDraftState<LiveChatMessageData | null>("public:reply", null);
-  const [showReactionPicker, setShowReactionPicker] = useState<string | null>(null);
   const [showGifPicker, setShowGifPicker] = useState(false);
   const [showCatchUp, setShowCatchUp] = useState(false);
   const requestRecap = useCallback((choice: { period: CatchUpPeriod } | { text: string }) => {
@@ -283,10 +287,10 @@ const LiveChatScreen: React.FC = () => {
   const [attachmentBusy, setAttachmentBusy] = useState(false);
   /** Identifies the pick an upload belongs to, so a replaced one cannot win. */
   const attachmentToken = useRef(0);
-  const [contextMenuVisible, setContextMenuVisible] = useState(false);
-  const [contextMenuMessage, setContextMenuMessage] = useState<LiveChatMessageData | null>(null);
-  const [contextMenuLayout, setContextMenuLayout] = useState<MessageLayout | null>(null);
-  const [contextMenuTranslate, setContextMenuTranslate] = useState<TranslateToggle | undefined>(undefined);
+  const messageMenu = useMessageMenu<{
+    message: LiveChatMessageData; layout: MessageLayout; translate?: TranslateToggle; keyboardInset: number;
+  }>();
+  const [liftingList, setLiftingList] = useState(false);
   const [editingMessage, setEditingMessage] = useState<LiveChatMessageData | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   // Search: one box for people and text. "list" covers the chat with what it
@@ -309,14 +313,15 @@ const LiveChatScreen: React.FC = () => {
     onConfirm: () => void;
   }>({ visible: false, title: "", confirmText: "", confirmKind: "primary", onConfirm: () => {} });
   const flatListRef = useRef<FlatList>(null);
-  const listTouchRef = useRef<{ x: number; y: number } | null>(null);
+  const listTouchRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const onListTouchStart = useCallback((e: GestureResponderEvent) => {
-    listTouchRef.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+    listTouchRef.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, time: e.timeStamp };
   }, []);
   const onListTouchEnd = useCallback((e: GestureResponderEvent) => {
     const start = listTouchRef.current;
     listTouchRef.current = null;
-    if (!start) return;
+    // Releasing a hold can beat the asynchronous row measurement.
+    if (!start || (Platform.OS === "android" && e.timeStamp - start.time >= 300)) return;
     if (Math.abs(e.nativeEvent.pageX - start.x) > 10 || Math.abs(e.nativeEvent.pageY - start.y) > 10) return;
     if (Keyboard.isVisible()) Keyboard.dismiss();
   }, []);
@@ -389,7 +394,7 @@ const LiveChatScreen: React.FC = () => {
   const readTrackingRef = useRef(false);
   const unreadPlacedRef = useRef(false);
   // Every message below the screen: the number on the scroll-down button.
-  const [linesBelow, setLinesBelow] = useState(0);
+  const [jumpCount] = useState(createUnreadJumpCount);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   // The list stays hidden until it is where it opens: at the newest line, or
@@ -406,6 +411,21 @@ const LiveChatScreen: React.FC = () => {
     scrollOffsetRef.current = offset;
     if (hasNewer && offset < 300) void loadNewerMessages();
   }, [hasNewer, loadNewerMessages]);
+
+  const takeScrollControl = useCallback(() => {
+    messageMenu.close();
+    scrollEpoch.current++;
+    setPendingFocus(null);
+    setReadDecided(true);
+    setLanded(true);
+    unreadPlacedRef.current = true;
+    readTrackingRef.current = true;
+  }, [messageMenu]);
+  const panelEvents = usePanelScrollEvents({
+    onScrollBeginDrag: takeScrollControl,
+    onScrollEndDrag: handleScroll,
+    onMomentumScrollEnd: handleScroll,
+  }, !whalesOn && !liftingList);
 
   // The opening read marker owns pagination until the room is visible.
   const oldestId = shownMessages[0]?._id;
@@ -541,10 +561,10 @@ const LiveChatScreen: React.FC = () => {
     const range = visibleRangeRef.current;
     if (!range) return;
     const { below, marker: at } = positionsRef.current;
-    setLinesBelow(below[range.min] ?? 0);
+    jumpCount.set(below[range.min] ?? 0);
     setUnreadMarkerAbove(at > range.max);
     if (at >= range.min && at <= range.max) setUnreadMarkerSeen(true);
-  }, []);
+  }, [jumpCount]);
   useEffect(refreshUnreadJump, [rowPositions, refreshUnreadJump]);
   // ─── Replies and mentions since you last read ────────────────────────────
   // Telegram's "@" bubble: a line that answers you or tags you, newer than
@@ -800,7 +820,6 @@ const LiveChatScreen: React.FC = () => {
       } else {
         addReaction(messageId, emoji);
       }
-      setShowReactionPicker(null);
     },
     [myAddress, addReaction, removeReaction]
   );
@@ -864,15 +883,20 @@ const LiveChatScreen: React.FC = () => {
   const handleLongPress = useCallback(
     (msg: LiveChatMessageData, layout: MessageLayout, translate?: TranslateToggle) => {
       if (msg.isDeleted) return;
-      // The hold puts the keyboard away, and the list rides back down with
-      // it: lift the line from where it will be, not where it is now.
+      listTouchRef.current = null;
+      cancelTabSwipe();
+      if (Platform.OS === "android") {
+        messageMenu.open({ message: msg, layout, translate, keyboardInset: Keyboard.metrics()?.height ?? 0 });
+        return;
+      }
+      // The iOS sheet puts the keyboard away. Anchor to the row's resting place.
       const riding = Math.max(0, keyboard.lift.value - listSlack.value);
-      setContextMenuMessage(msg);
-      setContextMenuLayout(riding > 0 && layout.height > 0 ? { ...layout, y: layout.y + riding } : layout);
-      setContextMenuTranslate(translate);
-      setContextMenuVisible(true);
+      messageMenu.open({
+        message: msg, translate, keyboardInset: 0,
+        layout: riding > 0 && layout.height > 0 ? { ...layout, y: layout.y + riding } : layout,
+      });
     },
-    [keyboard.lift, listSlack]
+    [messageMenu, cancelTabSwipe, keyboard.lift, listSlack]
   );
 
   // Held line: the list slides up so it clears the hold sheet, and back after.
@@ -886,30 +910,6 @@ const LiveChatScreen: React.FC = () => {
   const handleHoldLift = useCallback((px: number) => {
     holdLift.value = withTiming(px, px ? HOLD_LIFT_TIMING : HOLD_SETTLE_TIMING);
   }, [holdLift]);
-
-  const handleContextMenuClose = useCallback(() => {
-    setContextMenuVisible(false);
-    setContextMenuMessage(null);
-    setContextMenuLayout(null);
-    setContextMenuTranslate(undefined);
-  }, []);
-
-  const handleContextReply = useCallback((msg: LiveChatMessageData) => {
-    setReplyingTo(msg);
-  }, [setReplyingTo]);
-
-  const handleContextReact = useCallback(
-    (messageId: string, emoji: string) => {
-      const msg = messagesRef.current.find((m) => m._id === messageId);
-      const alreadyReacted = msg?.reactions?.[emoji]?.includes(myAddress);
-      if (alreadyReacted) {
-        removeReaction(messageId, emoji);
-      } else {
-        addReaction(messageId, emoji);
-      }
-    },
-    [myAddress, addReaction, removeReaction]
-  );
 
   const handleContextEdit = useCallback((msg: LiveChatMessageData) => {
     setEditingMessage(msg);
@@ -1359,7 +1359,7 @@ const LiveChatScreen: React.FC = () => {
         <View testID="whale-chat-pane" style={{ flex: 1, display: whalesOn ? "flex" : "none" }}
           onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
           {whale.isMember
-            ? <CommunityChatPanel community={whale.community} membership={whale.membership} isMember={whale.isMember} />
+            ? <CommunityChatPanel active={whalesOn} community={whale.community} membership={whale.membership} isMember={whale.isMember} />
             : whale.membership === undefined ? null : <WhaleLocked whale={whale} />}
         </View>
       ) : null}
@@ -1393,10 +1393,8 @@ const LiveChatScreen: React.FC = () => {
           inverted
           maintainVisibleContentPosition={atBottom ? undefined : MAINTAIN_POSITION}
           data={listItems}
-          // Held line: the list slides up under a finger that is still down,
-          // and Android scrolled it back by the whole slide, burying the
-          // newest lines under the hold sheet. No scrolling until it closes.
-          scrollEnabled={!contextMenuVisible}
+          // Only the iOS bottom sheet still translates the list under a held finger.
+          scrollEnabled={!liftingList}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
           style={{ opacity: landed || !hasRows ? 1 : 0 }}
@@ -1404,16 +1402,7 @@ const LiveChatScreen: React.FC = () => {
           ListFooterComponent={ListFooter}
           ListEmptyComponent={ListEmpty}
           onScroll={handleScroll}
-          onScrollEndDrag={handleScroll}
-          onMomentumScrollEnd={handleScroll}
-          onScrollBeginDrag={() => {
-            scrollEpoch.current++;
-            setPendingFocus(null);
-            setReadDecided(true);
-            setLanded(true);
-            unreadPlacedRef.current = true;
-            readTrackingRef.current = true;
-          }}
+          {...panelEvents}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
           onContentSizeChange={handleContentSizeChange}
@@ -1422,8 +1411,7 @@ const LiveChatScreen: React.FC = () => {
           onEndReachedThreshold={0.3}
           scrollEventThrottle={32}
           initialNumToRender={14}
-          maxToRenderPerBatch={10}
-          windowSize={15}
+          {...chatListWindow}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
@@ -1476,10 +1464,11 @@ const LiveChatScreen: React.FC = () => {
           const show = landed && (up || !atBottom);
           return (
             <Animated.View pointerEvents="box-none" style={[{ position: "absolute", right: 16, bottom: composerHeight + 12 }, composerRideStyle]}>
-              <UnreadJumpButton
+              <ThreadJumpButton
                 show={show}
                 up={up}
-                count={atBottom ? 0 : linesBelow}
+                counter={jumpCount}
+                hideCount={atBottom}
                 onPress={up ? scrollToUnreadMarker : () => (hasNewer ? void goToLatest() : scrollToBottom())}
               />
             </Animated.View>
@@ -1591,42 +1580,40 @@ const LiveChatScreen: React.FC = () => {
         }}
       </WhenOpened>
 
-      <WhenOpened open={contextMenuVisible}>
-        {() => (
-          <LiveChatContextMenu
-            visible={contextMenuVisible}
-            message={contextMenuMessage}
-            layout={contextMenuLayout}
-            isMe={
-              !!myAddress &&
-              contextMenuMessage?.senderAddress?.toLowerCase() === myAddress
-            }
-            viewerAddress={myAddress}
-            isModerator={isModerator}
-            onClose={handleContextMenuClose}
-            onReply={handleContextReply}
-            onReact={handleContextReact}
-            onEdit={handleContextEdit}
-            onDelete={handleContextDelete}
-            onPin={handleContextPin}
-            onSeeMessages={handleContextSeeMessages}
-            onCopyLink={handleContextCopyLink}
-            onForward={myAddress ? setForwardLine : undefined}
-            isSenderBanned={
-              !!contextMenuMessage?.senderAddress &&
-              (room?.bannedUsers || []).some(
-                (a) => a?.toLowerCase() === contextMenuMessage.senderAddress.toLowerCase()
-              )
-            }
-            onBan={handleContextBan}
-            onUnban={handleContextUnban}
-            translate={contextMenuTranslate}
-            onShowReactors={setReactorsFor}
-            onLift={handleHoldLift}
-            onDownvote={contextMenuMessage && downvoteFor(contextMenuMessage) ? (msg) => handleDownvote(msg._id) : undefined}
-          />
-        )}
-      </WhenOpened>
+      {!whalesOn && (
+        <MessageMenuHost key={roomId} menu={messageMenu}
+          onVisibilityChange={Platform.OS === "android" ? undefined : setLiftingList}>
+          {(held, close) => (
+            <LiveChatContextMenu
+              visible={!!held}
+              message={held?.message ?? null}
+              layout={held?.layout ?? null}
+              keyboardInset={held?.keyboardInset ?? 0}
+              isMe={!!myAddress && held?.message.senderAddress?.toLowerCase() === myAddress}
+              viewerAddress={myAddress}
+              isModerator={isModerator}
+              onClose={close}
+              onReply={handleReply}
+              onReact={handleSelectReaction}
+              onEdit={handleContextEdit}
+              onDelete={handleContextDelete}
+              onPin={handleContextPin}
+              onSeeMessages={handleContextSeeMessages}
+              onCopyLink={handleContextCopyLink}
+              onForward={myAddress ? setForwardLine : undefined}
+              isSenderBanned={!!held?.message.senderAddress && (room?.bannedUsers || []).some(
+                (a) => a?.toLowerCase() === held.message.senderAddress.toLowerCase()
+              )}
+              onBan={handleContextBan}
+              onUnban={handleContextUnban}
+              translate={held?.translate}
+              onShowReactors={setReactorsFor}
+              onLift={handleHoldLift}
+              onDownvote={held && downvoteFor(held.message) ? (msg) => handleDownvote(msg._id) : undefined}
+            />
+          )}
+        </MessageMenuHost>
+      )}
 
       {searchOpen && searchView === "list" ? (
         <LiveChatSearch

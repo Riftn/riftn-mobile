@@ -272,8 +272,20 @@ export const dmActions = {
     if (!list) return;
     const idx = list.findIndex((m) => m._id === update.messageId);
     if (idx < 0) return;
-    list[idx] = { ...list[idx], reactions: { ...(update.reactions || {}) } };
-    dmState.messagesByConversation[update.dmId] = [...list];
+    // A local toggle is normally followed by an identical socket echo. Keep
+    // the original snapshot in that case, including the message's identity.
+    const before = list[idx].reactions ?? {};
+    const after = update.reactions ?? {};
+    const keys = Object.keys(after);
+    if (keys.length === Object.keys(before).length && keys.every(emoji => {
+      const addresses = before[emoji];
+      const next = after[emoji];
+      return Array.isArray(addresses) && Array.isArray(next) && addresses.length === next.length
+        && addresses.every((address, i) => address === next[i]);
+    })) return;
+    const updated = [...list];
+    updated[idx] = { ...list[idx], reactions: { ...after } };
+    dmState.messagesByConversation[update.dmId] = updated;
   },
 
   applyDestructOpened({ dmId, messageId, openedAt }: { dmId: ID; messageId: ID; openedAt: string }): void {
@@ -565,14 +577,16 @@ export const useDmContacts = (): DmConversation[] => {
 };
 
 export const useDmMessages = (conversationId: ID): DmMessage[] => {
-  const snap = useSnapshot(dmState);
-  return [...((snap.messagesByConversation[conversationId] || []) as DmMessage[])];
+  // Selecting Reply and measuring the composer do not change the messages.
+  // Preserve the list and all of the thread indexes derived from it.
+  const rows = useSnapshot(dmState).messagesByConversation[conversationId];
+  return useMemo(() => [...((rows ?? []) as DmMessage[])], [rows]);
 };
 
 /** Return optimistic (in-flight) messages for a conversation. Newest first. */
 export const useOptimisticMessages = (conversationId: ID): OptimisticMessage[] => {
-  const snap = useSnapshot(dmState);
-  return [...((snap.optimisticByConversation[conversationId] || []) as OptimisticMessage[])];
+  const rows = useSnapshot(dmState).optimisticByConversation[conversationId];
+  return useMemo(() => [...((rows ?? []) as OptimisticMessage[])], [rows]);
 };
 
 export const useUnreadCount = (

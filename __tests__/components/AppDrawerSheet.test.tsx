@@ -41,6 +41,7 @@ jest.mock('react-native', () => ({
   I18nManager: { isRTL: true },
 }));
 jest.mock('@react-navigation/native', () => ({
+  NavigationContext: require('react').createContext(undefined),
   NavigationRouteContext: require('react').createContext(undefined),
   CommonActions: { navigate: (payload: unknown) => ({ type: 'NAVIGATE', payload }) },
   useNavigation: () => ({ dispatch: jest.fn() }),
@@ -136,11 +137,12 @@ it.each(APP_THEMES)(
   },
 );
 
-it('takes the drawer wash instead of a second feed blur when the backdrop blurs', () => {
+it('keeps both Android capture paths off even when the feed can be sampled', () => {
   mockBackdropBlur = 'android';
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
-  expect(view.UNSAFE_queryByType(FrostedPill)).toBeNull();
-  expect(view.UNSAFE_getByType('SheetGlassFill' as any).props.backdropBlurred).toBe(true);
+  expect(mockBackdropActive.every(active => !active)).toBe(true);
+  expect(view.UNSAFE_getByType(FrostedPill).props.live).toBe(false);
+  expect(view.UNSAFE_queryByType('SheetGlassFill' as any)).toBeNull();
 });
 
 it('does not keep a backdrop blur alive behind the closed menu', () => {

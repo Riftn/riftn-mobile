@@ -546,7 +546,7 @@ const SoundPickerSheet: React.FC<Props> = ({ visible, onClose, onSelect, current
         headerHeight={60}
         style={[styles.sheet, glassPanel && GLASS_PANEL_CLEAR, opaque && styles.sheetSolid, sheetHeight]}
       >
-        {glassPanel ? <SheetGlass backdropBlurred={backdrop.blurred} /> : null}
+        {glassPanel ? <SheetGlass blur={Platform.OS !== "android"} backdropBlurred={backdrop.blurred} /> : null}
         <View>
           {/* Handle bar */}
           <View style={styles.handleBar}>

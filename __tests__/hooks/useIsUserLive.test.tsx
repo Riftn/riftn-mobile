@@ -55,3 +55,26 @@ it("says where a tap on a live avatar goes: the stream, or the hosted stage", as
   expect(result.current[2]).toBeNull();
   unmount();
 });
+
+it("ignores unrelated broadcasts and resolves a wallet stage before a username match", async () => {
+  const key = ["dehub-live-streams", 200, "recent"];
+  client.setQueryData(key, []);
+  const draws = jest.fn();
+  const { result, unmount } = renderHook(() => {
+    draws();
+    return useLiveTarget("0xaaa", "alice");
+  }, { wrapper });
+  const initial = draws.mock.calls.length;
+  act(() => setLiveStageHosts([{ address: "0xbbb", id: "unrelated" }]));
+  await act(async () => {
+    client.setQueryData(key, [{ _id: "x", status: "LIVE", address: "0xccc" }]);
+    await new Promise(resolve => setTimeout(resolve, 10));
+  });
+  expect(draws).toHaveBeenCalledTimes(initial);
+  act(() => setLiveStageHosts([{ address: "0xAAA", id: "stage" }]));
+  act(() => { client.setQueryData(key, [{ _id: "stream", status: "LIVE", account: { username: "alice" } }]); });
+  await waitFor(() => expect(result.current).toEqual({ kind: "stage", id: "stage" }));
+  act(() => setLiveStageHosts([]));
+  await waitFor(() => expect(result.current).toEqual({ kind: "stream", streamId: "stream" }));
+  unmount();
+});

@@ -14,6 +14,8 @@
  */
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 
+import { isAnyListScrolling } from "./scrollActivity";
+
 const report = (component: string, message: string, metadata: Record<string, unknown>) =>
   require("./errorReporter").reportError(component, [message], { level: "info", metadata });
 
@@ -26,7 +28,8 @@ const SUMMARY_EVERY = 10;
 const SESSION_ROWS = 6;
 const MEMORY_WARNINGS_PER_SESSION = 3;
 
-type Stall = { ms: number; route?: string };
+type Stall = { ms: number; route?: string; scrollOverlap?: boolean };
+let movingAtLastTick = false;
 
 let stalls: Stall[] = [];
 let rowsSent = 0;
@@ -46,8 +49,13 @@ function tick() {
   const at = now();
   const late = at - lastTick - TICK_MS;
   lastTick = at;
+  // Sample both ends of the existing heartbeat. This is a JS delay near
+  // motion, not a measurement of dropped frames on the Android UI thread.
+  const moving = isAnyListScrolling();
+  const scrollOverlap = moving || movingAtLastTick;
+  movingAtLastTick = moving;
   if (late >= STALL_MS) {
-    stalls.push({ ms: Math.round(late), route: safe(routeOf) });
+    stalls.push({ ms: Math.round(late), route: safe(routeOf), scrollOverlap });
     if (stalls.length >= SUMMARY_EVERY) flushStalls();
   }
   timer = setTimeout(tick, TICK_MS);
@@ -60,6 +68,7 @@ function safe<T>(read: () => T): T | undefined {
 function start() {
   if (timer) return;
   lastTick = now();
+  movingAtLastTick = isAnyListScrolling();
   timer = setTimeout(tick, TICK_MS);
 }
 
@@ -71,11 +80,15 @@ function stop() {
 /** Summary of a batch: count, worst, and which screens froze most. */
 export function summarizeStalls(batch: Stall[]) {
   const sorted = batch.map((s) => s.ms).sort((a, b) => a - b);
-  const byRoute = new Map<string, { n: number; max: number }>();
+  const byRoute = new Map<string, { n: number; max: number; scrollN: number; scrollMax: number }>();
   for (const s of batch) {
     const key = s.route ?? "unknown";
-    const entry = byRoute.get(key) ?? { n: 0, max: 0 };
+    const entry = byRoute.get(key) ?? { n: 0, max: 0, scrollN: 0, scrollMax: 0 };
     entry.n++;
+    if (s.scrollOverlap) {
+      entry.scrollN++;
+      entry.scrollMax = Math.max(entry.scrollMax, s.ms);
+    }
     entry.max = Math.max(entry.max, s.ms);
     byRoute.set(key, entry);
   }

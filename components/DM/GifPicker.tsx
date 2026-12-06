@@ -155,7 +155,7 @@ const GifPicker: React.FC<GifPickerProps> = ({ visible, onClose, onPick }) => {
           className="overflow-hidden rounded-t-[20px] border-t border-white/10 p-3 h-[70%]"
           style={{ paddingBottom: insets.bottom + 12 }}
         >
-          <DrawerSurface backdropBlurred={backdrop.blurred} />
+          <DrawerSurface blur={Platform.OS !== "android"} backdropBlurred={backdrop.blurred} />
           <View className="flex-row items-center mb-2">
             <View className="flex-1 flex-row rounded-lg bg-theme-neutrals-800 p-0.5">
               {(kids ? (['gif'] as const) : (['gif', 'sticker'] as const)).map((k) => (

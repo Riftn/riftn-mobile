@@ -10,6 +10,9 @@
 import { useSyncExternalStore } from "react";
 import { AppState, type AppStateStatus } from "react-native";
 
+import { afterListsQuiet } from "./scrollActivity";
+
+let cancelTick: (() => void) | undefined;
 const TICK_MS = 60_000;
 const listeners = new Set<() => void>();
 let now = Date.now();
@@ -17,8 +20,11 @@ let timer: ReturnType<typeof setInterval> | null = null;
 let appSub: { remove(): void } | null = null;
 
 function tick(): void {
-  now = Date.now();
-  listeners.forEach((listener) => listener());
+  cancelTick?.();
+  cancelTick = afterListsQuiet(() => {
+    now = Date.now();
+    listeners.forEach((listener) => listener());
+  });
 }
 
 function startTimer(): void {
@@ -26,6 +32,8 @@ function startTimer(): void {
 }
 
 function stopTimer(): void {
+  cancelTick?.();
+  cancelTick = undefined;
   if (timer) clearInterval(timer);
   timer = null;
 }
