@@ -27,11 +27,11 @@ describe("menu groups", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it("keeps the nine Main shortcuts plus the public video room and drops empty groups", () => {
+  it("keeps the nine Main shortcuts and drops empty groups", () => {
     const groups = groupMenuItems(restingKeys.map((labelKey) => ({ labelKey })));
     expect(groups[0].id).toBe("main");
     expect(groups[0].items.map(item => item.labelKey)).toEqual([
-      "nav.profile", "nav.explore", "nav.notifications", "nav.messages", "calls.groupVideoCall",
+      "nav.profile", "nav.explore", "nav.notifications", "nav.messages",
       "nav.communities", "nav.bookmarks", "nav.assistant", "nav.wallet", "nav.settings",
     ]);
     expect(groupMenuItems([{ labelKey: "nav.settings" }]).map((g) => g.id)).toEqual(["main"]);

@@ -209,7 +209,7 @@ export type AppStackParamList = {
     repostCount?: number;
     quoteCount?: number;
   };
-  [ScreenNames.LiveChat]: { videoRoom?: boolean; sharedLiveTokenId?: string; roomId?: string } | undefined;
+  [ScreenNames.LiveChat]: { sharedLiveTokenId?: string; roomId?: string } | undefined;
   [ScreenNames.LiveChatInfo]: {
     room?: import('../services/livechat.service').LiveChatRoom;
     isModerator?: boolean;
