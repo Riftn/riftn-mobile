@@ -149,8 +149,13 @@ export function revertEngagement(key: string, patch: EngagementPatch): void {
   applyEngagement(key, patch);
 }
 
+let generation = 0;
+/** Invalidates any queued count refresh from a previous wallet. */
+export const engagementGeneration = () => generation;
+
 /** Call on sign-out / wallet change so one account's state cannot leak into another's. */
 export function clearAllEngagement(): void {
+  generation++;
   store.clear();
   emit();
 }

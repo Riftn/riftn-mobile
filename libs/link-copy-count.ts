@@ -36,6 +36,7 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
+import { afterListsQuiet } from "./scrollActivity";
 import { getDeviceId } from "./device";
 import { raiseLinkCopyFloor } from "./link-copy-floors";
 
@@ -106,7 +107,7 @@ function loadLinkCopyCount(id: number): Promise<number> {
     const waiting = pendingIds.get(id);
     if (waiting) waiting.push(resolve);
     else pendingIds.set(id, [resolve]);
-    if (!flushTimer) flushTimer = setTimeout(flushPending, 40);
+    if (!flushTimer) flushTimer = setTimeout(() => { afterListsQuiet(() => void flushPending()); }, 40);
   });
 }
 
@@ -125,6 +126,7 @@ export function usePostLinkCopyCount(tokenId?: string | number | null) {
   return useQuery({
     queryKey: ["post-link-copies", String(tokenId ?? "")],
     queryFn: () => loadLinkCopyCount(id),
+    placeholderData: 0,
     enabled: !Number.isNaN(id),
     staleTime: 30_000,
     // The counter is a public total, so it should track other people's copies.

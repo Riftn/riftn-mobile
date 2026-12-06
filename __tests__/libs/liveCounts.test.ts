@@ -1,3 +1,5 @@
+import { clearAllEngagement } from "../../libs/engagementCache";
+import { __resetScrollActivityForTests, LIST_QUIET_MS, setFeedScrolling } from "../../libs/scrollActivity";
 import { QueryClient } from "@tanstack/react-query";
 import { mergeLiveCounts } from "../../libs/liveCounts";
 
@@ -28,6 +30,45 @@ describe("mergeLiveCounts", () => {
 
   beforeEach(() => {
     queryClient = new QueryClient();
+  });
+
+  it("coalesces updates across swipes and drops queued rows on a wallet switch", () => {
+    jest.useFakeTimers();
+    const scan = jest.spyOn(queryClient.getQueryCache(), "getAll");
+    try {
+      queryClient.setQueryData(KEY, feed([{ tokenId: 10, views: 1 }]));
+      setFeedScrolling(true);
+      mergeLiveCounts(queryClient, [{ tokenId: 10, views: 2 }]);
+      setFeedScrolling(false);
+      mergeLiveCounts(queryClient, [{ tokenId: 10, views: 4 }]);
+      jest.advanceTimersByTime(LIST_QUIET_MS - 1);
+      expect(scan).not.toHaveBeenCalled();
+      expect(rowsIn(queryClient)[0].views).toBe(1);
+      jest.advanceTimersByTime(1);
+      expect(scan).toHaveBeenCalledTimes(1);
+      expect(rowsIn(queryClient)[0].views).toBe(4);
+      setFeedScrolling(true);
+      mergeLiveCounts(queryClient, [{ tokenId: 10, views: 8 }]);
+      clearAllEngagement();
+      setFeedScrolling(false);
+      jest.advanceTimersByTime(1000);
+      expect(rowsIn(queryClient)[0].views).toBe(4);
+    } finally {
+      scan.mockRestore();
+      __resetScrollActivityForTests();
+      jest.useRealTimers();
+    }
+  });
+
+  it("walks the cache once across all feed roots and boosts", () => {
+    queryClient.setQueryData(KEY, feed([{ tokenId: 10, views: 1 }]));
+    queryClient.setQueryData(["boosted-post", 10], { result: { tokenId: 10, views: 1 } });
+    const scan = jest.spyOn(queryClient.getQueryCache(), "getAll");
+    mergeLiveCounts(queryClient, [{ tokenId: 10, views: 7 }]);
+    expect(scan).toHaveBeenCalledTimes(1);
+    expect(rowsIn(queryClient)[0].views).toBe(7);
+    expect(queryClient.getQueryData(["boosted-post", 10])).toMatchObject({ result: { views: 7 } });
+    scan.mockRestore();
   });
 
   it("lifts counts onto the cached card", () => {

@@ -2,6 +2,8 @@ import { act, renderHook } from '@testing-library/react-native';
 import { useFeedScrollLifecycle } from '../../hooks/useFeedScrollLifecycle';
 import { __resetScrollActivityForTests, interruptScrolling, isFeedScrolling, isAnyListScrolling } from '../../libs/scrollActivity';
 
+jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react').createContext(null) }));
+
 beforeEach(() => { jest.useFakeTimers(); __resetScrollActivityForTests(); });
 afterEach(() => { __resetScrollActivityForTests(); jest.useRealTimers(); });
 

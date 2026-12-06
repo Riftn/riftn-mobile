@@ -2,8 +2,8 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 type Tally = { count: number; pending: number };
 const counts = new Map<string, Tally>();
-const listeners = new Set<() => void>();
-const notify = () => listeners.forEach(listener => listener());
+const listeners = new Map<string, Set<() => void>>();
+const notify = (key: string) => listeners.get(key)?.forEach(listener => listener());
 
 export function readCommentCount(tokenId: string, server = 0): number {
   return counts.get(String(tokenId))?.count ?? server;
@@ -16,7 +16,7 @@ export function updateCommentCount(tokenId: string, delta: number): void {
     count: Math.max(0, previous.count + delta),
     pending: previous.pending + delta,
   });
-  notify();
+  notify(key);
 }
 
 export function observeCommentCount(tokenId: string, server: number): void {
@@ -27,19 +27,25 @@ export function observeCommentCount(tokenId: string, server: number): void {
   const pending = count === server ? 0 : previous?.pending ?? 0;
   if (previous?.count === count && previous.pending === pending) return;
   counts.set(key, { count, pending });
-  notify();
+  notify(key);
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => { listeners.delete(listener); };
+function subscribe(key: string, listener: () => void): () => void {
+  const group = listeners.get(key) ?? new Set<() => void>();
+  group.add(listener);
+  listeners.set(key, group);
+  return () => {
+    group.delete(listener);
+    if (!group.size) listeners.delete(key);
+  };
 }
 
 /** Shared across feed copies and remounts; a stale card cannot undo a reply. */
 export function useCommentCount(tokenId: string | number | undefined, server = 0): number {
   const key = tokenId == null ? '' : String(tokenId);
   const snapshot = useCallback(() => readCommentCount(key, server), [key, server]);
-  const count = useSyncExternalStore(subscribe, snapshot, snapshot);
+  const watch = useCallback((listener: () => void) => subscribe(key, listener), [key]);
+  const count = useSyncExternalStore(watch, snapshot, snapshot);
   useEffect(() => {
     if (key) observeCommentCount(key, server);
   }, [key, server]);

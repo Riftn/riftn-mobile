@@ -1,3 +1,5 @@
+import { createUnreadJumpCount } from "../libs/unreadJumpCount";
+import { chatListWindow } from "../libs/chatListWindow";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { ReactionArrivalScope } from "../components/ChatReactions/ReactionArrival";
 import { usePerfProbe } from "../libs/perfTrace";
@@ -39,7 +41,7 @@ import ChatInputBar, {
 } from "../components/DM/ChatInputBar";
 import type { SmartReplyTurn } from "../services/ai.service";
 import ChatDayPill, { chatDayKey } from "../components/DM/ChatDayPill";
-import { UnreadMarker, UnreadJumpButton } from "../components/DM/UnreadJump";
+import { UnreadMarker, ThreadJumpButton } from "../components/DM/UnreadJump";
 import { findUnreadAnchor, type UnreadAnchor } from "../libs/chatUnreadAnchor";
 import { anchorFromReadSpot, countFromLine, spotBefore } from "../libs/chatReadPosition";
 import { useChatReadPosition } from "../hooks/useChatReadPosition";
@@ -756,7 +758,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     });
   }, [navigation, takeScrollControl]);
 
-  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl });
+  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, isChatFocused);
   const onScroll = useCallback((e: any) => {
     const { contentOffset, layoutMeasurement } = e.nativeEvent || {};
     scrollYRef.current = contentOffset?.y || 0;
@@ -821,7 +823,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // Jump capsule state: unread lines below the screen, and whether the marker
   // is still above it. Driven by which rows are on screen (list is inverted:
   // index 0 is the newest line at the bottom).
-  const [unreadBelow, setUnreadBelow] = useState(0);
+  const [jumpCount] = useState(createUnreadJumpCount);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   const visibleRangeRef = useRef<{ min: number; max: number } | null>(null);
@@ -852,14 +854,14 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     if (readTrackingRef.current && first < boundary && list[first]) {
       readThroughId.current = list[first]._id;
     }
-    setUnreadBelow(counts[Math.min(first, boundary)] ?? 0);
+    jumpCount.set(counts[Math.min(first, boundary)] ?? 0);
     setUnreadMarkerAbove(anchorIndex > range.max);
     if (anchorIndex >= first && anchorIndex <= range.max) setUnreadMarkerSeen(true);
-  }, []);
+  }, [jumpCount]);
   useEffect(() => {
-    if (isAtBottomRef.current) setUnreadBelow(0);
+    if (isAtBottomRef.current) jumpCount.set(0);
     else refreshUnreadJump();
-  }, [unreadState, refreshUnreadJump]);
+  }, [unreadState, refreshUnreadJump, jumpCount]);
   /** Saves the newest line on screen (lowest index on the inverted list) as where you left off. */
   const reportReadSpotRef = useRef(() => {});
   reportReadSpotRef.current = () => {
@@ -2794,8 +2796,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               onEndReachedThreshold={0.3}
               // Fewer offscreen screens and smaller batches: the JS thread
               // stays free for the scroll in a long thread.
-              windowSize={15}
-              maxToRenderPerBatch={10}
+              {...chatListWindow}
               onScrollToIndexFailed={onScrollToIndexFailed}
               onViewableItemsChanged={onViewableItemsChanged}
               viewabilityConfig={viewabilityConfig}
@@ -2819,10 +2820,11 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               {(() => {
                 const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
                 return (
-                  <UnreadJumpButton
+                  <ThreadJumpButton
                     show={showJumpBtn || up}
                     up={up}
-                  count={showJumpBtn ? unreadBelow : 0}
+                    counter={jumpCount}
+                    hideCount={!showJumpBtn}
                     onPress={up ? () => scrollToUnreadMarker(true) : scrollToBottom}
                   />
                 );

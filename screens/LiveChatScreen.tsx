@@ -1,3 +1,6 @@
+import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
+import { createUnreadJumpCount } from "../libs/unreadJumpCount";
+import { chatListWindow } from "../libs/chatListWindow";
 import LiveChatSearch, { LiveChatSearchPill, chatSearchPerson, rememberChatSearch, useChatSearch, type ChatSearchPerson } from "../components/LiveChat/LiveChatSearch";
 import { copyChatMessageLink, useLinkedMessage } from "../libs/chatMessageLink";
 import { useDraftState } from "../hooks/useDraftState";
@@ -68,7 +71,7 @@ import ForwardPickerModal from "../components/DM/ForwardPickerModal";
 import { forwardPublicChatLine } from "../services/dm/dm.api";
 import { useDmContacts } from "../store/dm.store";
 import type { LiveChatMessageData, LiveChatUser, SendMessagePayload } from "../services/livechat.service";
-import { UnreadMarker, UnreadJumpButton, MentionJumpButton } from "../components/DM/UnreadJump";
+import { UnreadMarker, ThreadJumpButton, MentionJumpButton } from "../components/DM/UnreadJump";
 import type { UnreadAnchor } from "../libs/chatUnreadAnchor";
 import { anchorFromReadSpot } from "../libs/chatReadPosition";
 import { useChatReadPosition } from "../hooks/useChatReadPosition";
@@ -389,7 +392,7 @@ const LiveChatScreen: React.FC = () => {
   const readTrackingRef = useRef(false);
   const unreadPlacedRef = useRef(false);
   // Every message below the screen: the number on the scroll-down button.
-  const [linesBelow, setLinesBelow] = useState(0);
+  const [jumpCount] = useState(createUnreadJumpCount);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   // The list stays hidden until it is where it opens: at the newest line, or
@@ -406,6 +409,20 @@ const LiveChatScreen: React.FC = () => {
     scrollOffsetRef.current = offset;
     if (hasNewer && offset < 300) void loadNewerMessages();
   }, [hasNewer, loadNewerMessages]);
+
+  const takeScrollControl = useCallback(() => {
+    scrollEpoch.current++;
+    setPendingFocus(null);
+    setReadDecided(true);
+    setLanded(true);
+    unreadPlacedRef.current = true;
+    readTrackingRef.current = true;
+  }, []);
+  const panelEvents = usePanelScrollEvents({
+    onScrollBeginDrag: takeScrollControl,
+    onScrollEndDrag: handleScroll,
+    onMomentumScrollEnd: handleScroll,
+  }, !whalesOn && !contextMenuVisible);
 
   // The opening read marker owns pagination until the room is visible.
   const oldestId = shownMessages[0]?._id;
@@ -541,10 +558,10 @@ const LiveChatScreen: React.FC = () => {
     const range = visibleRangeRef.current;
     if (!range) return;
     const { below, marker: at } = positionsRef.current;
-    setLinesBelow(below[range.min] ?? 0);
+    jumpCount.set(below[range.min] ?? 0);
     setUnreadMarkerAbove(at > range.max);
     if (at >= range.min && at <= range.max) setUnreadMarkerSeen(true);
-  }, []);
+  }, [jumpCount]);
   useEffect(refreshUnreadJump, [rowPositions, refreshUnreadJump]);
   // ─── Replies and mentions since you last read ────────────────────────────
   // Telegram's "@" bubble: a line that answers you or tags you, newer than
@@ -1359,7 +1376,7 @@ const LiveChatScreen: React.FC = () => {
         <View testID="whale-chat-pane" style={{ flex: 1, display: whalesOn ? "flex" : "none" }}
           onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
           {whale.isMember
-            ? <CommunityChatPanel community={whale.community} membership={whale.membership} isMember={whale.isMember} />
+            ? <CommunityChatPanel active={whalesOn} community={whale.community} membership={whale.membership} isMember={whale.isMember} />
             : whale.membership === undefined ? null : <WhaleLocked whale={whale} />}
         </View>
       ) : null}
@@ -1404,16 +1421,7 @@ const LiveChatScreen: React.FC = () => {
           ListFooterComponent={ListFooter}
           ListEmptyComponent={ListEmpty}
           onScroll={handleScroll}
-          onScrollEndDrag={handleScroll}
-          onMomentumScrollEnd={handleScroll}
-          onScrollBeginDrag={() => {
-            scrollEpoch.current++;
-            setPendingFocus(null);
-            setReadDecided(true);
-            setLanded(true);
-            unreadPlacedRef.current = true;
-            readTrackingRef.current = true;
-          }}
+          {...panelEvents}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
           onContentSizeChange={handleContentSizeChange}
@@ -1422,8 +1430,7 @@ const LiveChatScreen: React.FC = () => {
           onEndReachedThreshold={0.3}
           scrollEventThrottle={32}
           initialNumToRender={14}
-          maxToRenderPerBatch={10}
-          windowSize={15}
+          {...chatListWindow}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
@@ -1476,10 +1483,11 @@ const LiveChatScreen: React.FC = () => {
           const show = landed && (up || !atBottom);
           return (
             <Animated.View pointerEvents="box-none" style={[{ position: "absolute", right: 16, bottom: composerHeight + 12 }, composerRideStyle]}>
-              <UnreadJumpButton
+              <ThreadJumpButton
                 show={show}
                 up={up}
-                count={atBottom ? 0 : linesBelow}
+                counter={jumpCount}
+                hideCount={atBottom}
                 onPress={up ? scrollToUnreadMarker : () => (hasNewer ? void goToLatest() : scrollToBottom())}
               />
             </Animated.View>

@@ -26,6 +26,7 @@ jest.mock('../../libs/storage', () => ({ storage: {
 } }));
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('../../services/feed.unified.service', () => ({}));
+jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react').createContext(undefined) }));
 jest.mock('react-native', () => ({ View: 'View', TouchableOpacity: 'TouchableOpacity', StyleSheet: { create: (s: unknown) => s }, useWindowDimensions: () => ({width: 390}) }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: {FlatList: 'FlatList'} }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));

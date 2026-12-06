@@ -16,7 +16,7 @@
  * and every avatar on screen would re-render with it.
  */
 
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { liveStreamRows, liveStreamsQuery } from "./useLiveStreams";
 import { isStreamLive } from "../libs/live-status";
@@ -89,22 +89,21 @@ function subscribe(listener: () => void) {
   };
 }
 
-const getStageHosts = () => stageHosts;
-
 // ── Hook ────────────────────────────────────────────────────────────────────
 
 /** The stream or Stage this person is live on right now, or null. */
 export function useLiveTarget(address?: string | null, username?: string | null): LiveTarget | null {
-  const enabled = !!(address || username);
-  const { data: streamers = EMPTY } = useQuery({ ...liveStreamsQuery, enabled, select: liveStreamers });
-  const hosts = useSyncExternalStore(subscribe, getStageHosts, getStageHosts);
-  if (!enabled) return null;
-  for (const key of [address?.toLowerCase(), username?.toLowerCase()]) {
-    if (!key) continue;
-    const target = streamers.get(key) ?? hosts.get(key);
-    if (target) return target;
-  }
-  return null;
+  const wallet = address?.toLowerCase() || "";
+  const name = username?.toLowerCase() || "";
+  // Selecting the whole live map wakes every mounted avatar on each poll.
+  // These two matches preserve the address-first priority across both sources.
+  const select = useCallback((data: unknown) => {
+    const streams = liveStreamers(data);
+    return [streams.get(wallet) ?? null, streams.get(name) ?? null] as const;
+  }, [wallet, name]);
+  const { data } = useQuery({ ...liveStreamsQuery, enabled: !!(wallet || name), select });
+  const getTarget = () => data?.[0] ?? stageHosts.get(wallet) ?? data?.[1] ?? stageHosts.get(name) ?? null;
+  return useSyncExternalStore(subscribe, getTarget, getTarget);
 }
 
 export function useIsUserLive(address?: string | null, username?: string | null): boolean {

@@ -1,5 +1,6 @@
 import React, { Activity, createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef } from "react";
-import { FlatList, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { FlatList, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps } from "react-native";
+import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import Animated, { runOnUI, useAnimatedScrollHandler } from "react-native-reanimated";
 
 /**
@@ -88,12 +89,17 @@ export function useProfilePaneScroll(): { contentOffset?: { x: number; y: number
 function withPaneScroll<P extends { contentOffset?: unknown; contentContainerStyle?: unknown }>(List: React.ComponentType<P>, name: string) {
   const Wrapped = forwardRef<unknown, P>((props, ref) => {
     const { contentOffset, minHeightStyle } = useProfilePaneScroll();
+    const native = props as ScrollViewProps;
+    // Posts already owns a feed lifecycle. Other panes need the same pause
+    // without replacing their animated scroll handler or their saved offset.
+    const tracked = usePanelScrollEvents(native, native.scrollEnabled !== false);
+    const events = native.onScrollBeginDrag && native.onMomentumScrollEnd ? undefined : tracked;
     const style = useMemo(
       () => (minHeightStyle ? [props.contentContainerStyle, minHeightStyle] : props.contentContainerStyle),
       [props.contentContainerStyle, minHeightStyle],
     );
     const extra = contentOffset && props.contentOffset === undefined ? { contentOffset } : null;
-    return <List {...(props as P)} {...extra} contentContainerStyle={style} ref={ref} />;
+    return <List {...(props as P)} {...events} {...extra} contentContainerStyle={style} ref={ref} />;
   });
   Wrapped.displayName = name;
   return Wrapped as unknown as React.ComponentType<P & { ref?: React.Ref<any> }>;
