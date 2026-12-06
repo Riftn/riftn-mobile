@@ -45,6 +45,12 @@ const TranscriptLine = React.memo(function TranscriptLine({ segment, onSeek, onC
   );
 });
 
+/** The speech service rejects videos with no usable sound track. That is not
+ * worth a retry, and its raw reply must never reach the screen. */
+function unreadableAudio(error?: string | null) {
+  return /invalid_audio|corrupt|no audio|audio stream|playable audio/i.test(error || "");
+}
+
 export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number | string; onSeek?: (seconds: number) => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -134,11 +140,12 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
 
           {status === "failed" && (
             <View style={{ gap: 8 }}>
-              <Text style={styles.error}>
-                {t("copy.9fddb94edef5", { defaultValue: "Transcription failed: " })}
-                {transcript?.error}
+              <Text style={styles.muted}>
+                {unreadableAudio(transcript?.error)
+                  ? t("copy.4c2ea0ddf64b", { defaultValue: "This video has no speech in it, so there is nothing to transcribe." })
+                  : t("copy.3129e320b599", { defaultValue: "We couldn't make a transcript for this video yet." })}
               </Text>
-              {canRetry && (
+              {canRetry && !unreadableAudio(transcript?.error) && (
                 <Pressable style={[styles.button, styles.rowCenter]} onPress={() => start()}>
                   <Icon name="RefreshCw" size={14} color="#FFFFFF" />
                   <Text style={styles.buttonText}>{t("copy.55de39f882a3", { defaultValue: " Try again" }).trim()}</Text>
