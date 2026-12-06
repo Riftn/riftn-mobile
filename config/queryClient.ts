@@ -1,7 +1,7 @@
 import { AppState } from "react-native";
 import { QueryClient, dehydrate, focusManager } from "@tanstack/react-query";
 import { persistQueryClientRestore } from "@tanstack/react-query-persist-client";
-import { interruptScrolling, isAnyListScrolling, subscribeListsIdle } from "../libs/scrollActivity";
+import { interruptScrolling, isAnyListScrolling, remainingListQuietMs, subscribeListsIdle } from "../libs/scrollActivity";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import { dropSavedQueryCache, readSavedQueryCache, savedQueryCacheExists, writeSavedQueryCache } from "../libs/queryCacheStore";
 
@@ -233,7 +233,10 @@ export function startQueryCachePersistence(): () => void {
         waiting = true;
         return;
       }
-      saveQueryCacheNow("timer");
+      // A short follow-up flick can fit entirely inside the pending timer.
+      const remaining = remainingListQuietMs(400);
+      if (remaining > 0) schedule(remaining);
+      else saveQueryCacheNow("timer");
     }, delay);
   };
   // Give the final frame and fast follow-up swipes priority over JSON and I/O.

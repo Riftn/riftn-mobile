@@ -1376,7 +1376,7 @@ const LiveChatScreen: React.FC = () => {
         <View testID="whale-chat-pane" style={{ flex: 1, display: whalesOn ? "flex" : "none" }}
           onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
           {whale.isMember
-            ? <CommunityChatPanel community={whale.community} membership={whale.membership} isMember={whale.isMember} />
+            ? <CommunityChatPanel active={whalesOn} community={whale.community} membership={whale.membership} isMember={whale.isMember} />
             : whale.membership === undefined ? null : <WhaleLocked whale={whale} />}
         </View>
       ) : null}

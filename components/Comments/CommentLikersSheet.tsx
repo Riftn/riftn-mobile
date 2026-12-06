@@ -307,7 +307,7 @@ const CommentLikersSheetComponent: React.FC<CommentLikersSheetProps> = ({
           headerHeight={56}
           style={[glassStyles.sheet, { height: SHEET_HEIGHT, paddingBottom: insets.bottom }]}
         >
-          <SheetGlassFill backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, glassStyles.overlay]} />
+          <SheetGlassFill blur={Platform.OS !== "android"} backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, glassStyles.overlay]} />
 
           <Animated.View className="items-center py-2.5">
             <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.2)" }} />

@@ -37,6 +37,7 @@ jest.mock('react-native', () => ({
   I18nManager: { isRTL: false },
 }));
 jest.mock('@react-navigation/native', () => ({
+  NavigationContext: require('react').createContext(undefined),
   NavigationRouteContext: require('react').createContext(undefined),
   CommonActions: { navigate: (payload: unknown) => ({ type: 'NAVIGATE', payload }) },
   useNavigation: () => ({ dispatch: mockDispatch }),

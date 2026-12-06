@@ -59,17 +59,19 @@ export function setFeedScrolling(moving: boolean, owner = defaultOwner, panel = 
 export const LIST_QUIET_MS = 180;
 const backlog = new Set<Listener>();
 let wake: ReturnType<typeof setTimeout> | undefined;
-const delayLeft = () => Math.min(LIST_QUIET_MS, lastListStop + LIST_QUIET_MS - Date.now());
+export function remainingListQuietMs(interval = LIST_QUIET_MS): number {
+  return Math.max(0, Math.min(interval, lastListStop + interval - Date.now()));
+}
 
 function scheduleDrain(minDelay = 0) {
   if (!backlog.size || wake !== undefined || isAnyListScrolling()) return;
-  wake = setTimeout(drain, Math.max(minDelay, delayLeft()));
+  wake = setTimeout(drain, Math.max(minDelay, remainingListQuietMs()));
 }
 
 function drain() {
   wake = undefined;
   if (isAnyListScrolling()) return;
-  if (delayLeft() > 0) return scheduleDrain();
+  if (remainingListQuietMs() > 0) return scheduleDrain();
   const started = Date.now();
   let n = 0;
   try {
@@ -85,7 +87,7 @@ function drain() {
 
 /** Runs immediately if already quiet. Cancel when the owning view disappears. */
 export function afterListsQuiet(work: Listener): () => void {
-  if (!isAnyListScrolling() && delayLeft() <= 0 && !backlog.size) {
+  if (!isAnyListScrolling() && remainingListQuietMs() <= 0 && !backlog.size) {
     work();
     return () => {};
   }

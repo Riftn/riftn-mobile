@@ -428,6 +428,8 @@ const ChatLine = memo(function ChatLine({
 // ─── Panel ───────────────────────────────────────────────────────────────────
 
 interface CommunityChatPanelProps {
+  /** Public Chat keeps the second room mounted when switching tabs. */
+  active?: boolean;
   community: Community;
   membership: CommunityMember | null | undefined;
   isMember: boolean;
@@ -440,7 +442,7 @@ interface CommunityChatPanelProps {
   onLeave?: () => void;
 }
 
-export function CommunityChatPanel({ community, membership, isMember, onJoin, joining, jumpTo, onLeave }: CommunityChatPanelProps) {
+export function CommunityChatPanel({ active = true, community, membership, isMember, onJoin, joining, jumpTo, onLeave }: CommunityChatPanelProps) {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<any>();
   const user = useUser() as any;
@@ -1200,7 +1202,7 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
     readTrackingRef.current = true;
     setReadDecided(true);
   }, []);
-  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl });
+  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, active && !sheetFor);
   const holdAtBottom = useCallback(() => {
     if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
   }, []);

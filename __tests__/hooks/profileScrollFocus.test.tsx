@@ -46,6 +46,8 @@ it('releases an interrupted drag on blur and cancels the profile refresh until v
   act(() => jest.advanceTimersByTime(1800));
   act(() => nav.focus(false));
   expect(isAnyListScrolling()).toBe(false);
+  act(() => hook.result.current.onMomentumScrollBegin?.({} as any));
+  expect(isAnyListScrolling()).toBe(false);
   act(() => jest.advanceTimersByTime(120_000));
   expect(refresh).not.toHaveBeenCalled();
   act(() => nav.focus(true));

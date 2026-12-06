@@ -28,7 +28,8 @@ export function useFeedScrollLifecycle(onBegin?: () => void, onSettled?: () => v
   }, [cancel, owner, panel]);
   const settle = useCallback(() => finish(true), [finish]);
   const begin = useCallback(() => {
-    if (!callbacks.current.active) return;
+    // A queued Android momentum callback can arrive after blur cleanup.
+    if (!callbacks.current.active || navigation?.isFocused?.() === false) return;
     cancel();
     const started = phase.current === 'idle';
     phase.current = 'drag';
@@ -36,7 +37,7 @@ export function useFeedScrollLifecycle(onBegin?: () => void, onSettled?: () => v
       setFeedScrolling(true, owner, panel);
       callbacks.current.onBegin?.();
     }
-  }, [cancel, owner, panel]);
+  }, [cancel, owner, panel, navigation]);
   const endDrag = useCallback(() => {
     if (phase.current !== 'drag') return;
     phase.current = 'lift';
@@ -45,6 +46,7 @@ export function useFeedScrollLifecycle(onBegin?: () => void, onSettled?: () => v
   const momentumBegin = useCallback(() => {
     if (!callbacks.current.active || phase.current === 'drag') return;
     begin();
+    if (phase.current === 'idle') return;
     phase.current = 'momentum';
     timer.current = setTimeout(settle, LOST_MOMENTUM_END_MS);
   }, [begin, settle]);

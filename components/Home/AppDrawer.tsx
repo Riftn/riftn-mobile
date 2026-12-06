@@ -25,8 +25,6 @@ import GlassModal from "../ui/GlassModal";
 import WhenOpened from "../ui/WhenOpened";
 import PrimaryButton from "../ui/PrimaryButton";
 import { currentProfileId, listProfiles } from "../../libs/profiles";
-import { SheetGlassFill } from "../ui/SheetGlass";
-import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { Image } from "expo-image";
 import { CommonActions, useNavigation, useNavigationState } from "@react-navigation/native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -760,8 +758,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // "Still closing" is a ref set while rendering, not state set from an effect:
   // the state cost a second render of the whole sheet right after every open,
   // in the first frames of the slide. Only the end of the close re-renders.
-  const closingLive = useRef(visible);
-  if (visible) closingLive.current = true;
+  const closingLive = useRef(visible && !androidGlass);
+  if (visible && !androidGlass) closingLive.current = true;
   const [, endClosing] = useState(0);
   useEffect(() => {
     if (visible || !closingLive.current) return;
@@ -771,12 +769,10 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     }, CLOSE_TIMING.duration + 40);
     return () => clearTimeout(timer);
   }, [visible]);
-  const backdropLive = visible || closingLive.current;
-  const backdrop = useSheetBackdrop(backdropLive);
-  // Where the backdrop already blurs the feed on Android, the panel takes the
-  // drawers' glass wash over it instead of sampling the feed a second time
-  // through its own pill material.
-  const panelOverBlur = androidGlass && backdrop.blur === "android";
+  // One Android BlurView, even one outside the scroller, samples the
+  // entire feed whenever the menu draws. Keep the same tinted material
+  // throughout a gesture so it never flashes between captures.
+  const backdrop = useSheetBackdrop(!androidGlass && (visible || closingLive.current));
 
   // Layout effect: the slide starts before this render is painted, so the
   // first frame of an open is already moving instead of a still sheet.
@@ -1545,22 +1541,15 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           sheetStyle,
         ]}
       >
-        {panelOverBlur ? (
-          <SheetGlassFill backdropBlurred style={[StyleSheet.absoluteFill, { backgroundColor: SHEET_GLASS_FILL }]} />
-        ) : androidGlass ? (
-          // Live only while the menu is up. Closed, this fallback used to
-          // keep a blur sampling the feed for a menu nobody can see, and it
-          // re-attached each time the feed came back from under a profile,
-          // blanking the feed for a frame or two.
-          <FrostedPill tint={glassTint(skin?.page ?? "#0B0B0E", 0.18)} borderRadius={0} live={backdropLive} />
+        {androidGlass ? (
+          <FrostedPill tint={glassTint(skin?.page ?? "#0B0B0E", 0.18)} borderRadius={0} live={false} />
         ) : null}
         {/* Jungle's plank grain and War's HUD corners, as on the feed chrome. */}
         {!androidGlass && skin?.grain ? (
           <RNImage source={GRAIN} resizeMode="repeat" style={StyleSheet.absoluteFill} />
         ) : null}
         {skin?.brackets ? <HudBrackets color={skin.brackets} length={18} /> : null}
-        {/* Android samples the shared blur target beneath this sheet. The
-            sheet clips the glass to its top corners without an outer shadow. */}
+        {/* The sheet clips the glass to its top corners without an outer shadow. */}
           <View>
             <View style={styles.handleZone}>
               <View style={styles.handle} />

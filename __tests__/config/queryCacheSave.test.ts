@@ -77,7 +77,15 @@ it("takes one current snapshot after motion, even across a second swipe", () => 
     expect(write).not.toHaveBeenCalled();
     queryClient.setQueryData(["sample"], 42);
     setFeedScrolling(false);
-    jest.advanceTimersByTime(400);
+    // A short swipe ends before the old 400 ms timer fires.
+    jest.advanceTimersByTime(200);
+    setFeedScrolling(true);
+    jest.advanceTimersByTime(150);
+    setFeedScrolling(false);
+    jest.advanceTimersByTime(399);
+    expect(scans).not.toHaveBeenCalled();
+    expect(write).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
     expect(scans).toHaveBeenCalledTimes(1);
     expect(write).toHaveBeenCalledTimes(1);
     expect(JSON.parse(write.mock.calls[0][0]).clientState.queries[0].state.data).toBe(42);

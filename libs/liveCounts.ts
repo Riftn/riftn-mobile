@@ -29,7 +29,8 @@
  */
 
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
-import { reconcileEngagement } from "./engagementCache";
+import { engagementGeneration, reconcileEngagement } from "./engagementCache";
+import { afterListsQuiet } from "./scrollActivity";
 
 /** A raw /api/feed row, as cached in a feed page's `result`. */
 export type RawFeedRow = Record<string, any>;
@@ -80,6 +81,8 @@ function idOf(row: RawFeedRow | undefined): string {
   return raw == null ? "" : String(raw);
 }
 
+const pending = new WeakMap<QueryClient, { generation: number; fresh: Map<string, RawFeedRow> }>();
+
 /**
  * Fold fresh engagement counts into every cached feed page. Rows the caches do
  * not hold are ignored, and an item whose numbers have not moved is handed back
@@ -90,15 +93,28 @@ export function mergeLiveCounts(
   rows: readonly RawFeedRow[],
 ): void {
   if (!rows?.length) return;
-  reconcileEngagement(rows);
-
-  const fresh = new Map<string, RawFeedRow>();
+  // Pagination still returns its page immediately. Only updating the copies
+  // already on screen waits. Coalesce the head poll and page fetches so a
+  // single stop doesn't walk and rewrite the same cache multiple times.
+  const generation = engagementGeneration();
+  const current = pending.get(queryClient);
+  const batch = current?.generation === generation ? current : { generation, fresh: new Map<string, RawFeedRow>() };
   for (const row of rows) {
     const id = idOf(row);
-    if (id) fresh.set(id, row);
+    if (id) batch.fresh.set(id, row);
   }
-  if (!fresh.size) return;
+  if (batch === current || !batch.fresh.size) return;
+  pending.set(queryClient, batch);
+  afterListsQuiet(() => {
+    if (pending.get(queryClient) !== batch) return;
+    pending.delete(queryClient);
+    if (batch.generation !== engagementGeneration()) return;
+    applyLiveCounts(queryClient, batch.fresh);
+  });
+}
 
+function applyLiveCounts(queryClient: QueryClient, fresh: Map<string, RawFeedRow>) {
+  reconcileEngagement([...fresh.values()]);
   // One traversal covers every feed and boost, even on long-lived sessions
   // with thousands of unrelated cached queries.
   for (const query of queryClient.getQueryCache().getAll()) {

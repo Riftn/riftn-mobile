@@ -143,8 +143,8 @@ export const GLASS_PANEL_CLEAR: ViewStyle = { backgroundColor: "transparent", ov
  * A drawer's background in any theme: liquid glass in the default dark theme,
  * the theme's own sheet material under the canvas themes, Minimal and Light.
  */
-export function DrawerSurface({ backdropBlurred = false }: { backdropBlurred?: boolean }) {
-  if (useDrawerGlass()) return <SheetGlass backdropBlurred={backdropBlurred} />;
+export function DrawerSurface({ backdropBlurred = false, blur = true }: LayerProps) {
+  if (useDrawerGlass()) return <SheetGlass blur={blur} backdropBlurred={backdropBlurred} />;
   // Required here, as GlassModal does, so the glass alone stays light to load.
   const ThemeSurface = require("./ThemeSurface").default;
   return <ThemeSurface />;

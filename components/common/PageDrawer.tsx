@@ -2,6 +2,7 @@ import { TrackedListScroll, type ListMotion } from "./TrackedListScroll";
 import React, { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   BackHandler,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -351,9 +352,9 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
       </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.sheet, { height: sheetHeight }, sheetStyle]}>
-          {/* Liquid glass on every theme: the page behind blurred under the
-              theme's wash, as phone web's bell drawer. */}
-          <SheetGlassFill allThemes style={[StyleSheet.absoluteFill, styles.surface]} />
+          {/* The panel can also sample the page independently of the scrim.
+              Android keeps the static wash while this long list is open. */}
+          <SheetGlassFill allThemes blur={Platform.OS !== "android"} style={[StyleSheet.absoluteFill, styles.surface]} />
           <DrawerExpandContext.Provider value={expand}>
             <View style={styles.top} onLayout={(e) => { grabHeight.value = e.nativeEvent.layout.height; }}>
               {grab}
