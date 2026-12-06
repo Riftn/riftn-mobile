@@ -19855,6 +19855,8 @@
     }
   },
   "badgeMuseum": {
+    "earlySupporterSetting": "إظهار شارة الداعم المبكر",
+    "earlySupporterSettingHint": "بجانب اسمك، حتى عندما يكون متحف الشارات مخفيًا.",
     "title": "متحف الشارات",
     "saveFailed": "تعذر الحفظ. حاول مرة أخرى.",
     "seeAll": "عرض الكل",

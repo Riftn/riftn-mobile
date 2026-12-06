@@ -55,6 +55,7 @@ import NewMemberChip from "../common/NewMemberChip";
 import ImageViewerModal from "../common/ImageViewerModal";
 import BadgePatronChip from "../common/BadgePatronChip";
 import EarlySupporterChip from "../common/EarlySupporterChip";
+import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "./BadgeMuseum";
 import { CategoryBadge } from "./ProfileNameBadges";
 import { useMilestones } from "../../hooks/useMilestones";
@@ -491,7 +492,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                   supporter, then the creator/business category (it used to be
                   a grey line of text under the bio). Milestone medals stay in
                   the Badge Museum. */}
-              {showBadgeChips && <EarlySupporterChip address={address} username={user?.username} />}
+              {showEarlySupporterBadge(user?.customs as Record<string, unknown> | undefined, showBadgeChips) && <EarlySupporterChip address={address} username={user?.username} />}
               <CategoryBadge customs={user?.customs as Record<string, unknown> | undefined} />
             </View>
           </View>

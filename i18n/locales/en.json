@@ -19796,6 +19796,8 @@
     }
   },
   "badgeMuseum": {
+    "earlySupporterSetting": "Show my Early supporter badge",
+    "earlySupporterSettingHint": "Beside your name, even when the Badge Museum is off.",
     "title": "Badge Museum",
     "saveFailed": "Could not save. Try again.",
     "seeAll": "See all",

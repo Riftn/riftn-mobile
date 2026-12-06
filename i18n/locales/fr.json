@@ -19808,6 +19808,8 @@
     }
   },
   "badgeMuseum": {
+    "earlySupporterSetting": "Afficher mon badge Soutien de la première heure",
+    "earlySupporterSettingHint": "À côté de votre nom, même quand le Musée des badges est désactivé.",
     "title": "Musée des badges",
     "saveFailed": "Échec de l'enregistrement. Réessayez.",
     "seeAll": "Tout voir",

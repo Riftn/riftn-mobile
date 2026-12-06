@@ -6,7 +6,7 @@
  * Badge Museum on my profile" is switched on. "View my Badge Museum" opens the
  * full museum (earned and locked, with progress) for yourself either way.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -18,6 +18,10 @@ import { AuthService } from '../../services/auth.service';
 import { useAppTheme } from '../../context/ThemeContext';
 import { formatCount } from '../../libs/format-count';
 import { toastError } from '../../libs/toast';
+import { useEarlySupporter } from '../../hooks/useEarlyAccess';
+import { getAccountProfile } from '../../services/user.service';
+import { useAuthActions } from '../../context/AuthContext';
+import { readEarlySupporterPref } from '../../libs/earlySupporterPref';
 
 export default function BadgeMuseumSection() {
   const { t } = useTranslation();
@@ -72,9 +76,68 @@ export default function BadgeMuseumSection() {
         busy={busy}
         onValueChange={toggle}
       />
+      <EarlySupporterRow address={address} username={user?.username ?? null} museumShown={data?.hidden === false} />
       <Divider />
       <SettingsLinkRow icon="Landmark" label={t('badgeMuseum.viewMine')} onPress={() => setOpen(true)} />
       {open ? <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} /> : null}
     </SettingsSection>
+  );
+}
+
+/**
+ * The Early supporter badge's own switch, only for early supporters. It
+ * follows the museum switch until flipped, then keeps its own choice.
+ * Same as web's EarlySupporterSwitch.
+ */
+function EarlySupporterRow({ address, username, museumShown }: { address: string; username: string | null; museumShown: boolean }) {
+  const { t } = useTranslation();
+  const { patchUser } = useAuthActions();
+  const { data: supporter } = useEarlySupporter(address, username);
+  const [customs, setCustoms] = useState<Record<string, unknown> | null>(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    getAccountProfile(address)
+      .then((account) => { if (!cancelled) setCustoms(((account?.customs ?? {}) as Record<string, unknown>)); })
+      .catch(() => { if (!cancelled) setCustoms(null); });
+    return () => { cancelled = true; };
+  }, [address]);
+  if (!supporter || supporter.shipped < 1 || !customs) return null;
+  const pref = readEarlySupporterPref(customs);
+  const value = pref ? pref === 'shown' : museumShown;
+
+  const toggle = async (next: boolean) => {
+    if (saving) return;
+    setSaving(true);
+    // Merged onto what is stored: the server replaces the whole blob.
+    const merged: Record<string, string | number | boolean> = {};
+    for (const [key, v] of Object.entries(customs)) {
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') merged[key] = v;
+    }
+    merged.earlySupporterBadge = next ? 'shown' : 'hidden';
+    try {
+      await AuthService.updateProfile({ customs: JSON.stringify(merged) });
+      setCustoms(merged);
+      await patchUser({ customs: merged } as any);
+    } catch (error) {
+      toastError(error, t('badgeMuseum.saveFailed'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <Divider />
+      <SettingsToggleRow
+        icon="Award"
+        label={t('badgeMuseum.earlySupporterSetting')}
+        description={t('badgeMuseum.earlySupporterSettingHint')}
+        value={value}
+        disabled={saving}
+        busy={saving}
+        onValueChange={(next: boolean) => void toggle(next)}
+      />
+    </>
   );
 }
