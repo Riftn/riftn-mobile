@@ -19808,6 +19808,19 @@
       "white": "Blanc"
     }
   },
+  "badgeOrder": {
+    "title": "Organiser vos badges",
+    "hint": "Maintenez un badge et faites-le glisser. Déposez-le sous la ligne pour l'afficher sous votre nom.",
+    "open": "Organiser les badges à côté de mon nom",
+    "beside": "À côté de votre nom",
+    "under": "Sous votre nom",
+    "reset": "Réinitialiser",
+    "empty": "Aucun badge à côté de votre nom pour l'instant.",
+    "nft": "Badge de détenteur",
+    "streamer": "Badge de streamer",
+    "early": "Premier soutien",
+    "category": "Créateur ou entreprise"
+  },
   "badgeMuseum": {
     "earlySupporterSetting": "Afficher mon badge Soutien de la première heure",
     "earlySupporterSettingHint": "À côté de votre nom, même quand le Musée des badges est désactivé.",

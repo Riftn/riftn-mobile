@@ -58,6 +58,7 @@ import EarlySupporterChip from "../common/EarlySupporterChip";
 import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "./BadgeMuseum";
 import { CategoryBadge } from "./ProfileNameBadges";
+import { readBadgeLayout, type NameBadgeId } from "../../libs/badgeOrder";
 import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
@@ -145,6 +146,40 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const badge = getBadgeName(badgeVal, badgeCtx);
   const badgeImage = getBadgeUrl(badgeVal, badgeCtx);
 
+  // Badges by the name, in the order the owner arranged them (Requests
+  // 0c38db9c, Settings > Badge Museum > Arrange badges): some beside the
+  // name, some under it, next to the @handle.
+  const badgeLayout = readBadgeLayout(user?.customs as Record<string, unknown> | undefined);
+  const nameBadge = (id: NameBadgeId) => {
+    switch (id) {
+      case "nft":
+        return badge && badgeImage ? (
+          <Pressable
+            key={id}
+            ref={badgeSlotRef}
+            collapsable={false}
+            style={{ height: 30, justifyContent: "center" }}
+            hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
+            onPress={() => openBadgeShowcase(badge, badgeSlotRef.current)}
+          >
+            <BadgeArtwork
+              source={badgeImage as any}
+              contentFit="contain"
+              cachePolicy="memory-disk"
+              style={getProfileBadgeStyle(badgeImage as number)}
+            />
+          </Pressable>
+        ) : null;
+      case "streamer":
+        return <StreamerBadge key={id} address={address} canSelect />;
+      case "early":
+        return showEarlySupporterBadge(user?.customs as Record<string, unknown> | undefined, showBadgeChips) ? <EarlySupporterChip key={id} address={address} username={user?.username} /> : null;
+      case "category":
+        return <CategoryBadge key={id} customs={user?.customs as Record<string, unknown> | undefined} />;
+      default:
+        return null;
+    }
+  };
   // Badge promotion. This header only ever draws the signed-in user, so the
   // ceremony is always looking at its own holder. It opens the badge showcase
   // with the ceremony as its opening, flying out of the badge beside the name
@@ -471,30 +506,13 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               {displayName}
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
-              {badge && badgeImage && (
-                <Pressable
-                  ref={badgeSlotRef}
-                  collapsable={false}
-                  style={{ height: 30, justifyContent: "center" }}
-                  hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
-                  onPress={() => openBadgeShowcase(badge, badgeSlotRef.current)}
-                >
-                  <BadgeArtwork
-                    source={badgeImage as any}
-                    contentFit="contain"
-                    cachePolicy="memory-disk"
-                    style={getProfileBadgeStyle(badgeImage as number)}
-                  />
-                </Pressable>
-              )}
-              <StreamerBadge address={address} canSelect />
-              {showEarlySupporterBadge(user?.customs as Record<string, unknown> | undefined, showBadgeChips) && <EarlySupporterChip address={address} username={user?.username} />}
+              {badgeLayout.beside.map(nameBadge)}
             </View>
           </View>
 
           {/* Username + wallet address */}
           <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
-              <CategoryBadge customs={user?.customs as Record<string, unknown> | undefined} />
+              {badgeLayout.under.map(nameBadge)}
             {!!username && (
               <TouchableOpacity onPress={() => copyToClipboard(username)} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
                 <Text className="text-zinc-400" numberOfLines={1} style={{ fontSize: 15, lineHeight: 21 }}>@{username}</Text>

@@ -28,6 +28,7 @@ import EarlySupporterChip from "../common/EarlySupporterChip";
 import { showEarlySupporterBadge } from "../../libs/earlySupporterPref";
 import { BadgeMuseumPanel } from "../Profile/BadgeMuseum";
 import { CategoryBadge } from "../Profile/ProfileNameBadges";
+import { readBadgeLayout, type NameBadgeId } from "../../libs/badgeOrder";
 import { useMilestones } from "../../hooks/useMilestones";
 import { useTranslation as useI18n } from "react-i18next";
 import { formatCount } from "../../libs/format-count";
@@ -181,6 +182,28 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   // the owner's Badge Museum switch: off means none.
   const { data: museum } = useMilestones(address || username);
   const showBadgeChips = !!museum && !museum.hidden;
+  // Badges by the name, in the order the owner arranged them (Requests
+  // 0c38db9c, Settings > Badge Museum > Arrange badges): some beside the
+  // name, some under it, next to the @handle.
+  const badgeLayout = readBadgeLayout(customs);
+  const nameBadge = (id: NameBadgeId) => {
+    switch (id) {
+      case "nft":
+        return badge && badgeImage ? (
+          <Pressable key={id} ref={badgeRef} style={{ height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current)}>
+            <BadgeArtwork source={badgeImage} style={getProfileBadgeStyle(badgeImage)} contentFit="contain" />
+          </Pressable>
+        ) : null;
+      case "streamer":
+        return <StreamerBadge key={id} address={address} canSelect={isOwnProfile} />;
+      case "early":
+        return showEarlySupporterBadge(customs, showBadgeChips) ? <EarlySupporterChip key={id} address={address} username={username} /> : null;
+      case "category":
+        return <CategoryBadge key={id} customs={customs} />;
+      default:
+        return null;
+    }
+  };
   const live = !!liveTarget;
   // Bios go through the shared hook rather than a private translateText call,
   // which is what gets them auto-translation, the persisted cache and — the
@@ -400,13 +423,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           <View className="flex-row flex-wrap items-end gap-x-1.5">
             <Text ref={identityRef} onLayout={measureIdentity} className="text-white font-bold" numberOfLines={2} style={{ flexShrink: 1, fontSize: 24, lineHeight: 30 }}>{displayName}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 7, maxWidth: "100%" }}>
-              {badge && badgeImage && (
-                <Pressable ref={badgeRef} style={{ height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current)}>
-                  <BadgeArtwork source={badgeImage} style={getProfileBadgeStyle(badgeImage)} contentFit="contain" />
-                </Pressable>
-              )}
-              <StreamerBadge address={address} canSelect={isOwnProfile} />
-              {showEarlySupporterBadge(customs, showBadgeChips) && <EarlySupporterChip address={address} username={username} />}
+              {badgeLayout.beside.map(nameBadge)}
             </View>
           </View>
 
@@ -414,7 +431,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               chips drop to a second line instead of running off the edge, and
               a handle too long for a line on its own truncates. */}
           <View className="flex-row flex-wrap items-center mt-0.5 gap-2">
-              <CategoryBadge customs={customs} />
+              {badgeLayout.under.map(nameBadge)}
             {!!username && (
               <TouchableOpacity onPress={handleCopyUsername} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
                 <Text className="text-zinc-400" style={{ fontSize: 16, lineHeight: 22 }} numberOfLines={1}>@{username}</Text>

@@ -22,6 +22,7 @@ import { useEarlySupporter } from '../../hooks/useEarlyAccess';
 import { getAccountProfile } from '../../services/user.service';
 import { useAuthActions } from '../../context/AuthContext';
 import { readEarlySupporterPref } from '../../libs/earlySupporterPref';
+import BadgeOrderSheet from '../Profile/BadgeOrderSheet';
 
 export default function BadgeMuseumSection() {
   const { t } = useTranslation();
@@ -31,6 +32,7 @@ export default function BadgeMuseumSection() {
   const address = user?.address || user?.walletAddress;
   const { data, isFetching, isError } = useMilestones(address, { refreshOnMount: true });
   const [open, setOpen] = useState(false);
+  const [orderOpen, setOrderOpen] = useState(false);
   const mutationKey = ['badge-museum-visibility', address?.toLowerCase()];
   const saving = useIsMutating({ mutationKey }) > 0;
   const busy = isFetching || saving;
@@ -79,7 +81,11 @@ export default function BadgeMuseumSection() {
       <EarlySupporterRow address={address} username={user?.username ?? null} museumShown={data?.hidden === false} />
       <Divider />
       <SettingsLinkRow icon="Landmark" label={t('badgeMuseum.viewMine')} onPress={() => setOpen(true)} />
+      <Divider />
+      {/* Drag the badges by your name into your own order (Requests 0c38db9c). */}
+      <SettingsLinkRow icon="Trophy" label={t('badgeOrder.open')} onPress={() => setOrderOpen(true)} />
       {open ? <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} /> : null}
+      {orderOpen ? <BadgeOrderSheet visible onClose={() => setOrderOpen(false)} /> : null}
     </SettingsSection>
   );
 }

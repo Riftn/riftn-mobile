@@ -19804,6 +19804,19 @@
       "white": "Blanco"
     }
   },
+  "badgeOrder": {
+    "title": "Ordena tus insignias",
+    "hint": "Mantén pulsada una insignia y arrástrala. Suéltala bajo la línea para mostrarla debajo de tu nombre.",
+    "open": "Ordenar las insignias junto a mi nombre",
+    "beside": "Junto a tu nombre",
+    "under": "Debajo de tu nombre",
+    "reset": "Restablecer",
+    "empty": "Todavía no tienes insignias junto a tu nombre.",
+    "nft": "Insignia de titular",
+    "streamer": "Insignia de streamer",
+    "early": "Apoyo temprano",
+    "category": "Creador o negocio"
+  },
   "badgeMuseum": {
     "earlySupporterSetting": "Mostrar mi insignia de Primer apoyo",
     "earlySupporterSettingHint": "Junto a tu nombre, aunque el Museo de insignias esté desactivado.",

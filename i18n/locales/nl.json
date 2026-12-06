@@ -20055,6 +20055,19 @@
       "white": "Wit"
     }
   },
+  "badgeOrder": {
+    "title": "Je badges ordenen",
+    "hint": "Houd een badge vast en sleep hem. Zet hem onder de lijn om hem onder je naam te tonen.",
+    "open": "Badges naast mijn naam ordenen",
+    "beside": "Naast je naam",
+    "under": "Onder je naam",
+    "reset": "Herstellen",
+    "empty": "Nog geen badges naast je naam.",
+    "nft": "Houdersbadge",
+    "streamer": "Streamerbadge",
+    "early": "Vroege supporter",
+    "category": "Maker of bedrijf"
+  },
   "badgeMuseum": {
     "earlySupporterSetting": "Mijn Vroege supporter-badge tonen",
     "earlySupporterSettingHint": "Naast je naam, ook als het Badgemuseum uit staat.",

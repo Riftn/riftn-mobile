@@ -20670,6 +20670,19 @@
       "white": "Beyaz"
     }
   },
+  "badgeOrder": {
+    "title": "Rozetlerini düzenle",
+    "hint": "Bir rozeti basılı tut ve sürükle. Adının altında görünmesi için çizginin altına bırak.",
+    "open": "Adımın yanındaki rozetleri düzenle",
+    "beside": "Adının yanında",
+    "under": "Adının altında",
+    "reset": "Sıfırla",
+    "empty": "Adının yanında henüz rozet yok.",
+    "nft": "Sahip rozeti",
+    "streamer": "Yayıncı rozeti",
+    "early": "Erken destekçi",
+    "category": "İçerik üreticisi veya işletme"
+  },
   "badgeMuseum": {
     "earlySupporterSetting": "Erken destekçi rozetimi göster",
     "earlySupporterSettingHint": "Rozet Müzesi kapalıyken bile adının yanında.",
