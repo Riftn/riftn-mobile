@@ -19796,6 +19796,19 @@
       "white": "White"
     }
   },
+  "badgeOrder": {
+    "title": "Arrange your badges",
+    "hint": "Hold a badge and drag it. Drop it below the line to show it under your name.",
+    "open": "Arrange badges by my name",
+    "beside": "Beside your name",
+    "under": "Under your name",
+    "reset": "Reset",
+    "empty": "No badges by your name yet.",
+    "nft": "Holder badge",
+    "streamer": "Streamer badge",
+    "early": "Early supporter",
+    "category": "Creator or business"
+  },
   "badgeMuseum": {
     "earlySupporterSetting": "Show my Early supporter badge",
     "earlySupporterSettingHint": "Beside your name, even when the Badge Museum is off.",
