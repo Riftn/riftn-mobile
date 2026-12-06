@@ -1,3 +1,4 @@
+import { MenuViewport } from "../Chat/MenuViewport";
 import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, TouchableOpacity, StyleSheet, useWindowDimensions, type LayoutChangeEvent, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { Image } from "expo-image";
@@ -129,6 +130,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
 
   if (viewMode === "list") {
     return (
+      <MenuViewport>
       <PaneAnimatedFlatList
         key="image-list"
         ref={listRef}
@@ -155,6 +157,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       />
+      </MenuViewport>
     );
   }
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { BackHandler, Keyboard, Modal, Pressable, ScrollView, TouchableOpacity, View } from "react-native";
-import { MessageMenuHost, useMessageMenu } from "../../components/Chat/MessageMenuHost";
+import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../../components/Chat/MessageMenuHost";
 import { MenuViewport, useMenuBack } from "../../components/Chat/MenuViewport";
 import CommentMenuHost, { useCommentMenu } from "../../components/Comments/CommentMenuHost";
 import type { Comment } from "../../services/nft.service";
@@ -198,5 +198,35 @@ it("opens grid menus without rendering the feed again, and releases the correct 
     expect(tree.root.findAllByType(FeedCard)).toHaveLength(0);
   }
   expect(renders).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});
+
+it("waits for dismissal before following arrivals and never pulls a reader out of history", () => {
+  const scrollToEnd = jest.fn();
+  const list = { current: { scrollToEnd } };
+  const atBottom = { current: true };
+  let follow!: () => void;
+  let menu!: ReturnType<typeof useMessageMenu<{ id: number }>>;
+  function Room() {
+    menu = useMessageMenu<{ id: number }>();
+    const tracking = useMenuAutoFollow(list, atBottom);
+    follow = tracking.follow;
+    return <MessageMenuHost menu={menu} onVisibilityChange={tracking.onVisibilityChange}>{() => null}</MessageMenuHost>;
+  }
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<Room />); });
+  act(() => { menu.open({ id: 1 }); });
+  follow();
+  follow();
+  expect(scrollToEnd).not.toHaveBeenCalled();
+  act(() => { menu.close(); });
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  expect(scrollToEnd).toHaveBeenCalledWith({ animated: false });
+  act(() => { menu.open({ id: 2 }); });
+  follow();
+  atBottom.current = false;
+  act(() => { menu.close(); });
+  follow();
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
   act(() => tree.unmount());
 });

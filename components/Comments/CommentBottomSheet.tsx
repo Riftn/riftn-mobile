@@ -370,7 +370,9 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
           )}
 
           {activeTab === "quotes" && (
-            <QuoteTab tokenId={tokenId} nested={inline} />
+            <MenuViewport backRef={menuBack.backRef}>
+              <QuoteTab tokenId={tokenId} nested={inline} />
+            </MenuViewport>
           )}
 
           {activeTab === "reposts" && (

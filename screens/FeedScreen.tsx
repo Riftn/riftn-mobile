@@ -1,3 +1,4 @@
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import React, { useCallback, useEffect, useMemo, useState, useRef, memo } from "react";
 import { useTranslation } from "react-i18next";
@@ -624,6 +625,7 @@ const FeedScreen = () => {
         </Animated.View>
       </View>
 
+      <MenuViewport>
       {!isGridView && (
         <View className="flex-1 px-4">
           <Animated.FlatList
@@ -676,6 +678,7 @@ const FeedScreen = () => {
         </View>
       )}
 
+      </MenuViewport>
       {isGridView && (
         <FlatList
           ref={gridListRef}

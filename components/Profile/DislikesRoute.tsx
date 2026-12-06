@@ -1,3 +1,4 @@
+import { MenuViewport } from "../Chat/MenuViewport";
 import Animated from "react-native-reanimated";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, ScrollView, FlatList, ActivityIndicator, Pressable, Text, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
@@ -167,6 +168,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
   }
 
   return (
+    <MenuViewport>
     <PaneAnimatedFlatList
       ref={listRef}
       data={items}
@@ -193,6 +195,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
       }
       showsVerticalScrollIndicator={false}
     />
+    </MenuViewport>
   );
 };
 

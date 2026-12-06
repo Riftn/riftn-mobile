@@ -1,4 +1,4 @@
-import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
+import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/MessageMenuHost";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import MessageActionLayer from "../Chat/MessageActionLayer";
 import { formatClockTime } from "../../libs/date.util";
@@ -412,9 +412,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
     atBottomRef.current =
       contentSize.height - contentOffset.y - layoutMeasurement.height < 80;
   }, []);
-  const handleContentSizeChange = useCallback(() => {
-    if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
-  }, []);
+  const autoFollow = useMenuAutoFollow(listRef, atBottomRef);
   const emptyLabel = labels?.empty ?? t("tv.noMessages");
   const listEmpty = useMemo(
     () => (
@@ -476,7 +474,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
           onScroll={handleScroll}
           onScrollBeginDrag={menu.close}
           scrollEventThrottle={100}
-          onContentSizeChange={handleContentSizeChange}
+          onContentSizeChange={autoFollow.follow}
           ListEmptyComponent={listEmpty}
         />
         </ReactionArrivalScope>
@@ -540,7 +538,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
       </View>
 
       {enabled && (
-        <MessageMenuHost key={room?.id ?? channelId} menu={menu}>
+        <MessageMenuHost key={room?.id ?? channelId} menu={menu} onVisibilityChange={autoFollow.onVisibilityChange}>
           {(held, close) => held && (
             <MessageActionLayer row={held.layout} keyboardInset="auto" onClose={close}>
               <ChatPicker message={held.message} myAddress={myAddress} onReply={setReplyTo} onDelete={handleDelete}

@@ -15,6 +15,7 @@
  * @module screens/StageRecordingScreen
  */
 
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import React, { useCallback, useState } from "react";
 import { ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
@@ -91,6 +92,7 @@ export default function StageRecordingScreen() {
     <View className="bg-theme-neutrals-900" style={[styles.root, theme === 'glass' && { backgroundColor: 'transparent' }]}>
       <ScreenHeader icon="stages" title={t("stages.stageRecording")} />
       <View style={styles.root}>
+      <MenuViewport>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 40 }}
@@ -200,6 +202,7 @@ export default function StageRecordingScreen() {
           </View>
         </PageSection>
       </ScrollView>
+      </MenuViewport>
       </View>
 
       <StageTranscriptSheet space={transcriptOpen ? space : null} visible={transcriptOpen} onClose={() => setTranscriptOpen(false)} />

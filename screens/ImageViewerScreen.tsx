@@ -1,3 +1,4 @@
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
@@ -599,6 +600,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
           <SoundtrackBadge title={soundtrack.title} creator={soundtrack.creator} url={soundtrack.url} />
         </Animated.View>
       )}
+      <MenuViewport>
       {post && (
         <Animated.View
           style={[StyleSheet.absoluteFill, chromeStyle]}
@@ -612,6 +614,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
           />
         </Animated.View>
       )}
+      </MenuViewport>
       {!post && dots && (
         <Animated.View
           style={[styles.standaloneDots, { bottom: insets.bottom + 24 }, chromeStyle]}
