@@ -7,6 +7,7 @@
  * creator approves or denies here. The creator, or a community admin with the
  * manage events right, can edit or delete.
  */
+import { MenuViewport, useMenuBack } from "../Chat/MenuViewport";
 import { openWebPurchase } from "../common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import React, { useMemo, useState } from "react";
@@ -66,6 +67,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
   const showPurchaseOffer = usePurchaseOfferVisible();
   const { t } = useTranslation();
   const rootStyle = useThemeRootStyle();
+  const menuBack = useMenuBack(onClose);
   const { width } = useWindowDimensions();
   const queryClient = useQueryClient();
   const user = useUser() as any;
@@ -215,7 +217,8 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
 
   return (
     <>
-      <GlassModal visible={visible} onClose={onClose} presentation="bottom" maxHeight="92%">
+      <GlassModal visible={visible} onClose={menuBack.onRequestClose} presentation="bottom" maxHeight="92%">
+        <MenuViewport backRef={menuBack.backRef}>
         <ScrollView style={rootStyle} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 28 }}>
           {!!event.cover_image_url && (
             <Pressable onPress={() => setShowFull(true)}>
@@ -491,6 +494,7 @@ export default function EventDetailSheet({ event, visible, onClose }: Props) {
             </Pressable>
           </View>
         </ScrollView>
+        </MenuViewport>
       </GlassModal>
 
       {isCreator && editing && (

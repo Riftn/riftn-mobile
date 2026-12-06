@@ -5,6 +5,7 @@
  * ban, make moderator) and Report.
  */
 import React, { useCallback, useRef, useState, useEffect } from "react";
+import { Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import HoldSheet, { type HoldTile } from "../ui/HoldSheet";
@@ -48,11 +49,12 @@ export default function ProducerChatHold({ held, onClose, me, tokenId, reactions
   const [modFor, setModFor] = useState<{ address: string; name: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-  // The hold sheet is a modal; the next one opens once it has slid away.
+  // Only iOS waits for the native sheet to slide away.
   const after = useCallback((fn: () => void) => {
     onClose();
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(fn, 350);
+    if (Platform.OS === "android") fn();
+    else timer.current = setTimeout(fn, 350);
   }, [onClose]);
 
   const mine = useCallback((id: string, emoji: string) => !!me && (reactionsOf(id)?.[emoji] ?? []).some((a) => a?.toLowerCase() === me), [me, reactionsOf]);
@@ -106,6 +108,8 @@ export default function ProducerChatHold({ held, onClose, me, tokenId, reactions
   return (
     <>
       <HoldSheet
+        inline={Platform.OS === "android"}
+        keyboardInset="auto"
         visible={!!held && !!id}
         layout={held?.layout ?? null}
         onClose={onClose}

@@ -1,3 +1,4 @@
+import { MenuViewport, useMenuBack } from "../Chat/MenuViewport";
 import { useTranslation as _useCopy } from 'react-i18next';
 import StageEntryControls from "./StageEntryControls";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
@@ -395,6 +396,7 @@ const LiveStageModal: React.FC = () => {
     closeModal,
     joinSpace,
   } = useStages();
+  const menuBack = useMenuBack(closeModal);
   const { requireAuth } = useAuthActions();
   const { user } = useAuth();
   const myWallet = user?.walletAddress || user?.address || "";
@@ -520,7 +522,7 @@ const LiveStageModal: React.FC = () => {
       presentationStyle="fullScreen"
       statusBarTranslucent
       // Without this Android swallowed the hardware/gesture back inside the room.
-      onRequestClose={closeModal}
+      onRequestClose={menuBack.onRequestClose}
     >
       <StatusBar barStyle="light-content" backgroundColor="#000" />
       {/* The room is a live surface and always dark. Without dark-surface,
@@ -1055,27 +1057,29 @@ const LiveStageModal: React.FC = () => {
 
         {/* Keep the chat composer above the room controls while the speaker
             tools scroll. It may shrink with the keyboard, but stays reachable. */}
-        <View
-          style={{
-            flex: 1,
-            minHeight: 96,
-            maxHeight: Math.max(108, Math.round(windowHeight * 0.28)),
-            borderTopWidth: 1,
-            borderTopColor: "rgba(255,255,255,0.06)",
-          }}
-        >
-          <TVChatPanel
-            channelId={currentSpace.id}
-            room={{
-              table: "stage_chat_messages",
-              column: "space_id",
-              id: currentSpace.id,
-              hostWallet: currentSpace.host_wallet_address,
+        <MenuViewport backRef={menuBack.backRef}>
+          <View
+            style={{
+              flex: 1,
+              minHeight: 96,
+              maxHeight: Math.max(108, Math.round(windowHeight * 0.28)),
+              borderTopWidth: 1,
+              borderTopColor: "rgba(255,255,255,0.06)",
             }}
-            onClosePlayer={closeModal}
-            transparent
-          />
-        </View>
+          >
+            <TVChatPanel
+              channelId={currentSpace.id}
+              room={{
+                table: "stage_chat_messages",
+                column: "space_id",
+                id: currentSpace.id,
+                hostWallet: currentSpace.host_wallet_address,
+              }}
+              onClosePlayer={closeModal}
+              transparent
+            />
+          </View>
+        </MenuViewport>
 
         {/* Controls. Wraps so a long guest sign-in label drops above Leave
             instead of pushing both buttons off the screen edges. */}

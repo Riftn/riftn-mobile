@@ -2790,6 +2790,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     </>
   ) : cardSheets;
 
+  // Grid and list menus never need a second post renderer behind them.
+  if (isMenuHost) return sheets;
+
   if (tabletPortrait) {
     return (
       <GestureDetector gesture={scrubBoundary.gesture}>

@@ -1,3 +1,4 @@
+import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { confirmChatDelivery } from '../libs/chat-delivery';
 import React, { useCallback, useMemo, useState, useEffect, useRef } from "react";
@@ -267,10 +268,9 @@ const LiveProducerScreen: React.FC = () => {
   // Hold a line in your own chat: reactions, who reacted, Copy, Moderate, Delete.
   const me = String(user?.walletAddress || user?.address || "").toLowerCase();
   const hiddenLines = useHiddenLines(me || null);
-  const [heldLine, setHeldLine] = useState<ProducerHeld | null>(null);
+  const lineActions = useMessageMenu<ProducerHeld>();
   const [reactorsFor, setReactorsFor] = useState<string | null>(null);
-  const closeHeldLine = useCallback(() => setHeldLine(null), []);
-  const openHeldLine = useCallback((activity: ProducerChatActivity, layout: ChatHoldLayout | null) => setHeldLine({ activity, layout }), []);
+  const openHeldLine = useCallback((activity: ProducerChatActivity, layout: ChatHoldLayout | null) => lineActions.open({ activity, layout }), [lineActions]);
   const reactionsOf = useCallback((id: string) => liveChat.messages.find((m) => m._id === id)?.reactions, [liveChat.messages]);
   const roomChatActivities = useMemo(
     () =>
@@ -1634,17 +1634,6 @@ const LiveProducerScreen: React.FC = () => {
                   onShowReactors={setReactorsFor}
                   me={me}
                 />
-                <ProducerChatHold
-                  held={heldLine}
-                  onClose={closeHeldLine}
-                  me={me}
-                  tokenId={chatTokenId}
-                  reactionsOf={reactionsOf}
-                  addReaction={liveChat.addReaction}
-                  removeReaction={liveChat.removeReaction}
-                  deleteMessage={liveChat.deleteMessage}
-                  canModerateUser={liveChat.canModerateUser}
-                />
                 <CommentLikersSheet visible={!!reactorsFor} onClose={() => setReactorsFor(null)} commentId={null} chatMessageId={reactorsFor} />
 
                 {/* Controls: flip, mic, camera, go live / end */}
@@ -1783,6 +1772,22 @@ const LiveProducerScreen: React.FC = () => {
             </View>
           </View>
         </GlassModal>
+
+        <MessageMenuHost menu={lineActions} key={chatTokenId}>
+          {(heldLine, close) => (
+            <ProducerChatHold
+              held={heldLine}
+              onClose={close}
+              me={me}
+              tokenId={chatTokenId}
+              reactionsOf={reactionsOf}
+              addReaction={liveChat.addReaction}
+              removeReaction={liveChat.removeReaction}
+              deleteMessage={liveChat.deleteMessage}
+              canModerateUser={liveChat.canModerateUser}
+            />
+          )}
+        </MessageMenuHost>
 
         {/* Camera looks. Rendered last so it sits over the preview, and only
             where native processors exist to back it. */}

@@ -4,7 +4,10 @@
  * the list. Hold a message for its actions.
  */
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
+import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
+import MessageActionLayer from "../Chat/MessageActionLayer";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -21,7 +24,10 @@ import { BoldText, stripBold } from "../../libs/bold-markup";
 const QUICK_REACTIONS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const MAX_LEN = 500;
 
+type HeldLine = { message: EventChatMessage; layout: MessageLayout };
+
 interface EventChatRowProps {
+  onHold: (line: HeldLine) => void;
   m: EventChatMessage;
   me: string | undefined;
   /** "5 mins ago", worked out by the list so it refreshes as it always did. */
@@ -41,14 +47,20 @@ interface EventChatRowProps {
  * One message. Memoised: the composer lives in the same component as the list,
  * so without this every typed letter rebuilt up to 80 of these.
  */
-const EventChatRow = memo(function EventChatRow({ m, me, ago, open, isSignedIn, reportLabel, onSelect, onReact, onReply, onEdit, onReport, onProfile }: EventChatRowProps) {
+const EventChatRow = memo(function EventChatRow({ m, me, ago, open, isSignedIn, reportLabel, onSelect, onReact, onReply, onEdit, onReport, onProfile, onHold }: EventChatRowProps) {
   const name = m.display_name || m.username || `${m.wallet_address.slice(0, 6)}…`;
-  const mine = !!me && m.wallet_address.toLowerCase() === me;
+  const row = useRef<View>(null);
+  const hold = () => {
+    if (Platform.OS !== "android") return onSelect(open ? null : m.id);
+    measureMessageRow(row, layout => onHold({ message: m, layout }));
+  };
   const reactions = Object.entries(m.reactions || {}).filter(([, a]) => a.length > 0);
   return (
     <View>
       <Pressable
-        onLongPress={() => onSelect(open ? null : m.id)}
+        ref={row}
+        collapsable={false}
+        onLongPress={hold}
         onPress={() => open && onSelect(null)}
         style={[styles.row, open && styles.rowOpen]}
       >
@@ -94,44 +106,55 @@ const EventChatRow = memo(function EventChatRow({ m, me, ago, open, isSignedIn, 
       </Pressable>
 
       {open && (
-        <View style={styles.actions}>
-          {QUICK_REACTIONS.map((emoji) => (
-            <Pressable
-              key={emoji}
-              hitSlop={4}
-              onPress={() => {
-                onReact(m, emoji);
-                onSelect(null);
-              }}
-            >
-              <Text style={{ fontSize: 18 }}>{emoji}</Text>
-            </Pressable>
-          ))}
-          <View style={{ flex: 1 }} />
-          <Pressable hitSlop={6} onPress={() => onReply(m)}>
-            <Icon name="Reply" size={16} color="#fff" />
-          </Pressable>
-          {mine && (
-            <Pressable hitSlop={6} onPress={() => onEdit(m)}>
-              <Icon name="Pencil" size={15} color="#fff" />
-            </Pressable>
-          )}
-          {/* Anyone signed in can report someone else's message (App Review 1.2). */}
-          {!mine && isSignedIn && (
-            <Pressable
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel={reportLabel}
-              onPress={() => onReport(m)}
-            >
-              <Icon name="Flag" size={15} color="#fff" />
-            </Pressable>
-          )}
-        </View>
+        <EventActions m={m} me={me} isSignedIn={isSignedIn} reportLabel={reportLabel} close={() => onSelect(null)}
+          onReact={onReact} onReply={onReply} onEdit={onEdit} onReport={onReport} />
       )}
     </View>
   );
 });
+
+function EventActions({ m, me, isSignedIn, reportLabel, close, onReact, onReply, onEdit, onReport }:
+  Omit<EventChatRowProps, "onSelect" | "onHold" | "onProfile" | "open" | "ago"> & { close: () => void }) {
+  const { t } = useTranslation();
+  const mine = !!me && m.wallet_address.toLowerCase() === me;
+  return (
+    <View style={Platform.OS === "android" ? styles.anchoredActions : styles.actions}>
+      {QUICK_REACTIONS.map((emoji) => (
+        <Pressable
+          key={emoji}
+          accessibilityRole="button" accessibilityLabel={emoji}
+          hitSlop={4}
+          onPress={() => {
+            onReact(m, emoji);
+            close();
+          }}
+        >
+          <Text style={{ fontSize: 18 }}>{emoji}</Text>
+        </Pressable>
+      ))}
+      <View style={{ flex: 1 }} />
+      <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={t("events.reply")} onPress={() => { close(); onReply(m); }}>
+        <Icon name="Reply" size={16} color="#fff" />
+      </Pressable>
+      {mine && (
+        <Pressable hitSlop={6} accessibilityRole="button" accessibilityLabel={t("events.edit")} onPress={() => { close(); onEdit(m); }}>
+          <Icon name="Pencil" size={15} color="#fff" />
+        </Pressable>
+      )}
+      {/* Anyone signed in can report someone else's message (App Review 1.2). */}
+      {!mine && isSignedIn && (
+        <Pressable
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel={reportLabel}
+          onPress={() => { close(); onReport(m); }}
+        >
+          <Icon name="Flag" size={15} color="#fff" />
+        </Pressable>
+      )}
+    </View>
+  );
+}
 
 export default function EventChat({ eventId, restricted }: { eventId: string; restricted?: boolean }) {
   const { t } = useTranslation();
@@ -147,6 +170,7 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
   const [replyTo, setReplyTo] = useState<EventChatMessage | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const menu = useMessageMenu<HeldLine>();
   const [sending, setSending] = useState(false);
   // The sheet mounts here rather than at the app root: this chat sits inside
   // the event's own Modal, and iOS will not present the root's sheet over it.
@@ -202,18 +226,15 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
   const startReply = useCallback((m: EventChatMessage) => {
     setEditingId(null);
     setReplyTo(m);
-    setSelected(null);
     inputRef.current?.focus();
   }, []);
   const startEdit = useCallback((m: EventChatMessage) => {
     setReplyTo(null);
     setEditingId(m.id);
     setText(m.content);
-    setSelected(null);
     inputRef.current?.focus();
   }, []);
   const startReport = useCallback((m: EventChatMessage) => {
-    setSelected(null);
     setReportFor({
       userId: m.wallet_address,
       userName: m.display_name || m.username || undefined,
@@ -258,6 +279,7 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
                 isSignedIn={isSignedIn}
                 reportLabel={reportLabel}
                 onSelect={setSelected}
+                onHold={menu.open}
                 onReact={toggleReaction}
                 onReply={startReply}
                 onEdit={startEdit}
@@ -316,6 +338,15 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
           {sending ? <ActivityIndicator size="small" color="#000" /> : <Icon name={editingId ? "Check" : "Send"} size={16} color="#000" />}
         </Pressable>
       </View>
+      <MessageMenuHost key={eventId} menu={menu}>
+        {(held, close) => held && (
+          <MessageActionLayer row={held.layout} keyboardInset="auto" onClose={close}>
+            <EventActions m={messages.find(m => m.id === held.message.id) ?? held.message} me={me}
+              isSignedIn={isSignedIn} reportLabel={reportLabel} close={close} onReact={toggleReaction}
+              onReply={startReply} onEdit={startEdit} onReport={startReport} />
+          </MessageActionLayer>
+        )}
+      </MessageMenuHost>
       <MessageReportModal report={reportFor} onClose={() => setReportFor(null)} />
     </ReactionArrivalScope>
   );
@@ -338,6 +369,7 @@ const styles = StyleSheet.create({
   chip: { flexDirection: "row", alignItems: "center", gap: 3, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.04)" },
   chipMine: { borderColor: "rgba(255,255,255,0.3)", backgroundColor: "rgba(255,255,255,0.1)" },
   chipText: { color: "rgba(255,255,255,0.6)", fontSize: 11 },
+  anchoredActions: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 14, padding: 16 },
   actions: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: "rgba(255,255,255,0.05)" },
   banner: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.06)" },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 8, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.06)" },

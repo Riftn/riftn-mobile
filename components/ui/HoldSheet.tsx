@@ -77,7 +77,7 @@ interface HoldSheetProps {
    */
   inline?: boolean;
   /** Android chat can anchor the actions beside the row without moving the list. */
-  keyboardInset?: number;
+  keyboardInset?: number | "auto";
 }
 
 const GAP = 12;
@@ -290,7 +290,7 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
   return (
     <View style={{ borderRadius: 28, overflow: "hidden", borderWidth: 1, borderColor: rgba(ink, 0.12), paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 }}>
       {!anchored && <MessageSurface radius={28} />}
-      <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />
+      {!anchored && <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />}
 
       {reactions && onReaction && (
         <View style={{ flexDirection: "row", justifyContent: "space-between", paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: rgba(ink, 0.1) }}>

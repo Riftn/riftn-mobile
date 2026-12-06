@@ -4,8 +4,9 @@ import ReactionAlertBadge, { reactionAlertLine } from "./ReactionAlertBadge";
 import type { ChatReactionSummary } from "../../services/dm/dm.api";
 import BadgeArtwork from "../common/BadgeArtwork";
 import { getBadgeHoverOpticalStyle } from "../../libs/misc";
-import React, { memo, useCallback, useMemo } from "react";
-import { View, Text, TouchableOpacity} from "react-native";
+import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
+import React, { memo, useCallback, useMemo, useRef } from "react";
+import { Platform, View, Text, TouchableOpacity } from "react-native";
 import SmartImage from "../common/SmartImage";
 import Animated, { FadeIn } from "react-native-reanimated";
 import Icon from "../ui/Icon";
@@ -40,7 +41,7 @@ interface ConversationItemProps {
   myUserId?: string;
   myAddress?: string;
   onPress: (conversation: DmConversation, otherUser: DmUser | undefined) => void;
-  onLongPress?: (conversation: DmConversation, otherUser: DmUser | undefined) => void;
+  onLongPress?: (conversation: DmConversation, otherUser: DmUser | undefined, layout?: MessageLayout) => void;
   onAvatarPress?: (otherUser: DmUser | undefined) => void;
   /** Revealed by swiping the row left. Omit either one to hide that action. */
   onDelete?: (conversation: DmConversation, otherUser: DmUser | undefined) => void;
@@ -218,10 +219,12 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
     [conversation, other, onPress],
   );
 
-  const handleLongPress = useCallback(
-    () => onLongPress?.(conversation, other),
-    [conversation, other, onLongPress],
-  );
+  const row = useRef<View>(null);
+  const handleLongPress = useCallback(() => {
+    if (!onLongPress) return;
+    if (Platform.OS !== "android" || selecting) return onLongPress(conversation, other);
+    measureMessageRow(row, layout => onLongPress(conversation, other, layout));
+  }, [conversation, other, onLongPress, selecting]);
 
   const handleAvatarPress = useCallback(
     () => onAvatarPress?.(other),
@@ -254,7 +257,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
   }, [onBlock, onDelete, conversation, other, t, selecting]);
 
   return (
-    <Animated.View entering={animateIn ? FadeIn.duration(250) : undefined}>
+    <Animated.View ref={row} collapsable={false} entering={animateIn ? FadeIn.duration(250) : undefined}>
       <ChatCard unread={unreadCount > 0 || markedUnread || !!reactions} checked={selecting && checked}>
       <SwipeableRow actions={swipeActions} backgroundClassName="">
       <TouchableOpacity

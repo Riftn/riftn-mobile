@@ -27,8 +27,7 @@ import AuthorThreadBlock from "../components/Comments/AuthorThreadBlock";
 import { CommentBottomSheet, CommentItem } from "../components/Comments";
 import { takePendingFeedComments } from "../libs/feedPostHost";
 import type { TranslateToggle } from "../components/ui/TranslateButton";
-import CommentContextMenu from "../components/Comments/CommentContextMenu";
-import type { CommentHoldExtra, CommentLayout } from "../components/Comments/CommentContextMenu";
+import CommentMenuHost, { useCommentMenu } from "../components/Comments/CommentMenuHost";
 import { useHoldLift } from "../components/ui/HoldSheet";
 import Reanimated from "react-native-reanimated";
 import CommentMediaPreview from "../components/Comments/CommentMediaPreview";
@@ -403,12 +402,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     });
   }, [draftKey, inputText, replyTo, mediaAttachment, editingComment]);
 
-  // Context menu state
-  const [contextComment, setContextComment] = useState<Comment | null>(null);
-  const [contextLayout, setContextLayout] = useState<CommentLayout | null>(null);
-  const [contextMeta, setContextMeta] = useState<CommentHoldExtra | null>(null);
-  // The held comment slides up clear of the hold sheet.
   const holdLift = useHoldLift();
+  const commentMenu = useCommentMenu(holdLift.measure);
+  const handleCommentLongPress = commentMenu.open;
   // The comment whose Report row was picked; the sheet is aimed at it.
   const [reportTarget, setReportTarget] = useState<Comment | null>(null);
 
@@ -797,7 +793,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     for (let i = idx; i >= 0; i--) {
       if (comments[i].depth === 0) {
         const rootId = String(comments[i].id);
-        setExpandedThreads((prev) => new Set(prev).add(rootId));
+        setExpandedThreads((prev) => prev.has(rootId) ? prev : new Set(prev).add(rootId));
         break;
       }
     }
@@ -862,35 +858,11 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     [address],
   );
 
-  const handleCommentLongPress = useCallback(
-    (comment: Comment, layout: CommentLayout, extra: CommentHoldExtra) => {
-      holdLift.measure();
-      setContextComment(comment);
-      setContextLayout(layout);
-      setContextMeta(extra);
-    },
-    [holdLift.measure]
-  );
-
-  const closeContextMenu = useCallback(() => {
-    setContextComment(null);
-    setContextLayout(null);
-    setContextMeta(null);
-  }, []);
-
-  const handleContextReply = useCallback(() => {
-    if (contextComment) handleReplyPress(contextComment);
-  }, [contextComment, handleReplyPress]);
-
   // Report somebody else's comment — from the menu or a screen-reader action.
   const handleReportComment = useCallback((target: Comment) => {
     if (!requireAuth) return;
     requireAuth(() => setReportTarget(target));
   }, [requireAuth]);
-
-  const handleContextReport = useCallback(() => {
-    if (contextComment) handleReportComment(contextComment);
-  }, [contextComment, handleReportComment]);
 
   /** This thread is the viewer's own post, which is what a pin needs. */
   const isOwnThread = useMemo(() => {
@@ -924,10 +896,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     await fetchData();
   }, [fetchData, t]);
 
-  const handleContextPin = useCallback(() => {
-    if (contextComment) void handlePinComment(contextComment);
-  }, [contextComment, handlePinComment]);
-
   /** Hide somebody's reply on your own post, or bring it back. Faded for you at once. */
   const handleHideReply = useCallback(async (comment: Comment) => {
     const id = comment.id;
@@ -943,22 +911,14 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     await fetchData();
   }, [fetchData, t]);
 
-  const handleContextHide = useCallback(() => {
-    if (contextComment) void handleHideReply(contextComment);
-  }, [contextComment, handleHideReply]);
-
   const handleStartEdit = useCallback((comment: Comment) => {
     setEditingComment(comment);
     setComposerAsked(true);
     requestAnimationFrame(() => inputRef.current?.focus());
   }, []);
 
-  const handleContextEdit = useCallback(() => {
-    if (contextComment) handleStartEdit(contextComment);
-  }, [contextComment, handleStartEdit]);
-
-  const handleContextLike = useCallback(async () => {
-    if (!contextComment || !address) return;
+  const handleContextLike = useCallback(async (contextComment: Comment) => {
+    if (!address) return;
     try {
       const result = await likeComment({ commentId: contextComment.id });
       if (result && typeof result.liked === 'boolean') {
@@ -973,10 +933,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     } catch (e) {
       console.error('[FeedDetailScreen] contextLike error', e);
     }
-  }, [contextComment, address]);
+  }, [address]);
 
-  const handleContextDislike = useCallback(async () => {
-    if (!contextComment || !address) return;
+  const handleContextDislike = useCallback(async (contextComment: Comment) => {
+    if (!address) return;
     try {
       const result = await dislikeComment({ commentId: contextComment.id });
       if (result && typeof result.disliked === 'boolean') {
@@ -991,7 +951,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     } catch (e) {
       console.error('[FeedDetailScreen] contextDislike error', e);
     }
-  }, [contextComment, address]);
+  }, [address]);
 
   const deleteNow = useCallback(async (commentId: number) => {
     // Optimistic removal. The server deletes a comment's whole subtree, so drop
@@ -1041,10 +1001,6 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       ],
     );
   }, [deleteNow, t]);
-
-  const handleContextDelete = useCallback(() => {
-    if (contextComment) handleDeleteComment(contextComment);
-  }, [contextComment, handleDeleteComment]);
 
   // Comment views. This screen is the second of the two live mobile comment
   // surfaces and the one that never sent them — CommentSection has had the
@@ -1321,9 +1277,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   const focusTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => focusTimersRef.current.forEach(clearTimeout), []);
   const handleFocusDrag = useCallback(() => {
+    commentMenu.menu.close();
     focusDraggedRef.current = true;
     focusRelandRef.current = null;
-  }, []);
+  }, [commentMenu.menu]);
 
   const handleScrollToIndexFailed = useCallback(
     (info: { index: number; averageItemLength: number }) => {
@@ -1952,8 +1909,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       <Reanimated.View ref={holdLift.ref} collapsable={false} style={[{ flex: 1 }, holdLift.style]}>
       <FlatList
         ref={listRef}
-        // Still while a comment is held: the list slides up under the finger (see useHoldLift).
-        scrollEnabled={!contextComment}
+        scrollEnabled={!commentMenu.lifting}
         showsVerticalScrollIndicator={false}
         data={leanPost ? EMPTY_COMMENTS : listComments}
         keyExtractor={commentKey}
@@ -2295,42 +2251,22 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       </WhenOpened>
 
       {/* WhatsApp/IG-style context menu */}
-      <WhenOpened open={contextComment !== null}>
-        {() => (
-          <CommentContextMenu
-            visible={contextComment !== null}
-            comment={contextComment}
-            layout={contextLayout}
-            isReply={contextMeta?.isReply}
-            isOwnComment={contextMeta?.isOwnComment ?? false}
-            liked={contextMeta?.liked}
-            disliked={contextMeta?.disliked}
-            canDelete={contextMeta?.isOwnComment}
-            onClose={closeContextMenu}
-            onReply={handleContextReply}
-            onEdit={contextMeta?.isOwnComment ? handleContextEdit : undefined}
-            onDelete={contextMeta?.isOwnComment ? handleContextDelete : undefined}
-            onReport={contextMeta?.isOwnComment || !address ? undefined : handleContextReport}
-            onPin={
-              // Root comments only — a reply sits in a subtree nothing re-orders,
-              // so pinning one would move nothing.
-              isOwnThread && !contextMeta?.isReply ? handleContextPin : undefined
-            }
-            onHide={isOwnThread && !contextMeta?.isOwnComment ? handleContextHide : undefined}
-            onLike={handleContextLike}
-            onDislike={handleContextDislike}
-            onShowLikers={
-              contextComment ? () => setLikersCommentId(Number(contextComment.id)) : undefined
-            }
-            tokenId={tokenId}
-            translate={contextMeta?.translate}
-            myReaction={contextMeta?.myReaction}
-            react={contextMeta?.react}
-            onLift={holdLift.onLift}
-            liftTop={holdLift.top}
-          />
-        )}
-      </WhenOpened>
+      <CommentMenuHost
+        controller={commentMenu}
+        tokenId={tokenId}
+        keyboardInset={inputLift}
+        onReply={handleReplyPress}
+        onEdit={handleStartEdit}
+        onDelete={handleDeleteComment}
+        onReport={address ? handleReportComment : undefined}
+        onPin={isOwnThread ? handlePinComment : undefined}
+        onHide={isOwnThread ? handleHideReply : undefined}
+        onLike={handleContextLike}
+        onDislike={handleContextDislike}
+        onShowLikers={setLikersCommentId}
+        onLift={holdLift.onLift}
+        liftTop={holdLift.top}
+      />
 
       {/* Report somebody else's comment. One sheet for the whole screen,
           aimed at whichever comment's Report row was picked. */}

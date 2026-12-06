@@ -19,7 +19,7 @@ import { noteProfileFeedOpen, useProvidedProfileFeed } from '../../libs/profileF
 import { useProfilePostBg } from './PostBackground';
 import { postBgToken } from '../../libs/postBackgrounds';
 import FeedCard from '../Home/FeedCard';
-import type { PostLookRow } from '../common/PostOptionsMenu';
+import HeldPostMenu, { useHeldPostMenu } from '../Home/HeldPostMenu';
 import FeedCardSkeleton from '../Feed/FeedCardSkeleton';
 import Icon from '../ui/Icon';
 import { isReelSlide } from '../../libs/profileReel';
@@ -138,18 +138,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   // screen, from the tapped one (libs/profileReel). Likes, comments and share
   // ride along on every slide; a still slide links on to its post page.
   const postBg = useProfilePostBg();
-  // Holding somebody else's tile opens that post's full menu. A card for it
-  // is mounted out of sight and shows only the menu and its sheets.
-  // Your own text post or article adds its look picker as a row of the menu.
-  const [held, setHeld] = useState<{ item: UnifiedFeedItem; look?: PostLookRow } | null>(null);
-  const holdTile = useCallback((item: UnifiedFeedItem, look?: PostLookRow) => setHeld({ item, look }), []);
-  const heldMenu = useMemo(() => ({ onDone: () => setHeld(null), look: held?.look }), [held]);
-  const heldTile = held?.item ?? null;
-  const heldHost = heldTile ? (
-    <View key={String(heldTile.tokenId ?? heldTile.id)} pointerEvents="none" style={{ position: 'absolute', left: -10000, top: 0, width: 360, opacity: 0 }}>
-      <FeedCard item={heldTile} isVisible={false} isAutoplayActive={false} menuHost={heldMenu} />
-    </View>
-  ) : null;
+  const { menu: postMenu, hold: holdTile } = useHeldPostMenu();
 
   const openTile = useCallback((item: UnifiedFeedItem, _kind?: unknown, images?: string[]) => {
     const tokenId = item.tokenId ?? item.id;
@@ -376,7 +365,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       placed.current[index] = item as UnifiedFeedItem;
       return <ProfileGridTile item={item as UnifiedFeedItem} isVisible={isVisible} onPress={openTile} ownerHold={isOwnProfile} index={index} onHold={holdTile} />;
     },
-    [openTile, isOwnProfile],
+    [openTile, isOwnProfile, holdTile],
   );
   // isVisible must be forwarded or FeedCard falls back to its own `true`
   // default and every windowed row attaches a video player.
@@ -448,7 +437,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         emptyComponent={emptyComponent}
         renderItem={isList ? renderListItem : renderItem}
       />
-      {heldHost}
+      <HeldPostMenu menu={postMenu} />
     </GridDragHost>
   );
 };
