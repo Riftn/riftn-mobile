@@ -18,6 +18,8 @@ import {
   KeyboardAvoidingView,
 } from "react-native";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
+import GlassTipSheet from "../Tip/GlassTipSheet";
+import WhenOpened from "../ui/WhenOpened";
 import { shareWithRef } from "../../libs/shareRef";
 import SmartImage from "../common/SmartImage";
 import { storageImage } from "../../libs/cdnImage";
@@ -396,6 +398,7 @@ const LiveStageModal: React.FC = () => {
   const { requireAuth } = useAuthActions();
   const { user } = useAuth();
   const myWallet = user?.walletAddress || user?.address || "";
+  const [tipOpen, setTipOpen] = useState(false);
   // A tile opens that person's profile, which is where Report and Block live.
   // The profile sheet is a native Modal from the app root and iOS will not
   // present it over this one, so there the room minimises first (it keeps
@@ -1157,6 +1160,27 @@ const LiveStageModal: React.FC = () => {
             </TouchableOpacity>
           )}
 
+          {/* Tip the host, the same tip a live stream has. Anyone in the room
+              but the host; a signed-out viewer is asked to sign in first. */}
+          {!isHostRole && !!currentSpace.host_wallet_address && !sameWallet(currentSpace.host_wallet_address, myWallet) && (
+            <TouchableOpacity
+              onPress={() => requireAuth(() => setTipOpen(true))}
+              accessibilityLabel={t("tip.toCreator", { name: currentSpace.host_username || t("stages.roleHost") })}
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 16,
+                backgroundColor: "rgba(255,255,255,0.08)",
+                borderWidth: 1,
+                borderColor: "rgba(255,255,255,0.12)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Icon name="Gem" size={22} color="rgba(255,255,255,0.7)" />
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity
             onPress={isHostRole ? () => confirmEndStage(t, spaceTitle, endSpace) : leaveSpace}
             style={{
@@ -1179,6 +1203,17 @@ const LiveStageModal: React.FC = () => {
         </View>
         </KeyboardAvoidingView>
       </View>
+      <WhenOpened open={tipOpen}>
+        {() => (
+          <GlassTipSheet
+            visible={tipOpen}
+            onClose={() => setTipOpen(false)}
+            toAddress={currentSpace.host_wallet_address || ""}
+            recipientName={currentSpace.host_username || undefined}
+            tipContext="user"
+          />
+        )}
+      </WhenOpened>
       {dmStageId === currentSpace.id && (
           <ShareToDmSheet visible url={ShareLinks.stage(currentSpace)} postTitle={spaceTitle}
             onClose={() => setDmStageId(null)} />
