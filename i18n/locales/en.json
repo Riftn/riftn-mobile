@@ -17958,7 +17958,8 @@
     "fbd1210fffc5": "{{value1}} blocked",
     "8912e65bf642": "Drag to reorder photo {{value1}} of {{value2}}",
     "01acc2c0f94b": "Use account {{value1}}",
-    "8456b09b5e76": "Remove account {{value1}}"
+    "8456b09b5e76": "Remove account {{value1}}",
+    "3129e320b599": "We couldn't make a transcript for this video yet."
   },
   "loginStack": {
     "aiRestyle": "AI restyle",

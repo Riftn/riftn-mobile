@@ -396,11 +396,12 @@ export async function translateImage(
 
   if (error) {
     log.error('translate-image failed:', error);
-    throw new TranslationServiceError(error.message || _translateCopy("copy.f99f7b6a0421", { defaultValue: "Image translation failed" }), 500);
+    // The raw reply ("Edge Function returned a non-2xx status code") means nothing to a reader.
+    throw new TranslationServiceError(_translateCopy("copy.f99f7b6a0421", { defaultValue: "Image translation failed" }), 500);
   }
 
   if (data?.error) {
-    throw new TranslationServiceError(data.error, 500);
+    throw new TranslationServiceError(_translateCopy("copy.f99f7b6a0421", { defaultValue: "Image translation failed" }), 500);
   }
 
   return {
