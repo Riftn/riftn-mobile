@@ -9,7 +9,6 @@ import { MATURE_CONTENT_ENABLED } from '../../config/storefront';
 import { getStory, getStoryArchive } from '../../services/stories.service';
 import { storiesState, openStoryViewer, closeStoryViewer } from '../../store/stories.store';
 import { toastError } from '../../libs/toast';
-import { formatCount } from '../../libs/format-count';
 
 export default function MomentArchive() {
   const { t } = useTranslation();
@@ -73,22 +72,23 @@ function ArchiveItems({ address, canSeeMature }: { address: string; canSeeMature
   return (
     <ScrollView horizontal contentContainerStyle={{ alignItems: 'center', gap: 8, paddingVertical: 6 }}>
       {items.map(item => {
-        const date = new Date(item.createdAt).toLocaleDateString(i18n.language?.replace('_', '-'), { day: 'numeric', month: 'short', year: 'numeric' });
-        const views = formatCount(item.viewCount ?? 0);
+        const date = new Date(item.createdAt).toLocaleDateString(i18n.language?.replace('_', '-'));
+        const stats = ([
+          ['eye-outline', item.viewCount, t('stories.viewsCount', { formatted: item.viewCount })],
+          ['heart-outline', item.likeCount, t('postInfo.likes', { defaultValue: 'Likes' })],
+          ['chatbubble-outline', item.replyCount, t('stories.replies')],
+        ] as const).filter(([, count]) => typeof count === 'number');
         return (
-          <Pressable key={item.id} accessibilityRole="button"
-            accessibilityLabel={`${date} · ${t('badgeMuseum.name.views', { defaultValue: '{{value}} views', value: views })}`}
-            onPress={() => void open(item.id)} className="h-36 w-24 overflow-hidden rounded-xl">
-            <View className="flex-1 items-center justify-center bg-zinc-800">
-              <Ionicons name={item.type === 'photo' ? 'image-outline' : 'film-outline'} size={22} color="white" />
-              <View style={archiveStyles.top}>
-                <Ionicons name="eye" size={13} color="white" />
-                <Text style={archiveStyles.label}>{formatCount(item.viewCount ?? 0)}</Text>
+          <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={[date, ...stats.map(([icon, count, label]) => icon === 'eye-outline' ? label : label + ' ' + count)].join(', ')}
+            onPress={() => void open(item.id)} className="rounded-2xl bg-zinc-900" style={{ minWidth: 134, padding: 14, gap: 8 }}>
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>{date}</Text>
+            {stats.map(([icon, value]) => (
+              <View key={icon} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Ionicons name={icon} size={16} color="#fff" />
+                <Text style={{ color: '#fff', fontWeight: '600', fontVariant: ['tabular-nums'] }}>{value?.toLocaleString()}</Text>
               </View>
-              <View style={archiveStyles.bottom}>
-                <Text style={archiveStyles.label} numberOfLines={1}>{date}</Text>
-              </View>
-            </View>
+            ))}
+            {!stats.length && <Ionicons name="film-outline" size={22} color="white" />}
           </Pressable>
         );
       })}
@@ -103,10 +103,3 @@ function ArchiveItems({ address, canSeeMature }: { address: string; canSeeMature
     </ScrollView>
   );
 }
-
-// Solid dark bands (not see-through grey) so the numbers stay crisp on the tile.
-const archiveStyles = {
-  top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: 'rgba(0,0,0,0.62)' },
-  bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: 'rgba(0,0,0,0.72)' },
-  label: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-} as const;

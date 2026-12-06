@@ -1,5 +1,5 @@
+import { TopicWord, topicLabels } from "../Search/TopicWord";
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
-import { TopicWord } from "../Search/TopicWord";
 import { useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -370,11 +370,16 @@ const FeedFilterPanelComponent: React.FC<FeedFilterPanelProps> = ({
     { id: "locked" as ContentAccessOption, label: t("filters.locked") },
   ], [t]);
 
+  const categoryLabel = useCallback((cat: string) => {
+    const key = topicLabels[cat.toLowerCase()];
+    const fallback = cat.charAt(0).toUpperCase() + cat.slice(1);
+    return key ? t(key, { defaultValue: fallback }) : fallback;
+  }, [t]);
   const filteredCategories = useMemo(() => {
     if (!categorySearch.trim()) return categories;
-    const query = categorySearch.toLowerCase();
-    return categories.filter((c) => c.toLowerCase().includes(query));
-  }, [categories, categorySearch]);
+    const query = categorySearch.trim().toLowerCase();
+    return categories.filter((c) => c.toLowerCase().includes(query) || categoryLabel(c).toLowerCase().includes(query));
+  }, [categories, categorySearch, categoryLabel]);
 
   const isVisible = useSharedValue(visible ? 1 : 0);
 

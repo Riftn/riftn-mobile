@@ -1231,7 +1231,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       else if (Math.abs(moved) > 0.3) next = from + (moved > 0 ? 1 : -1);
       next = Math.max(0, Math.min(tabCount - 1, next));
       tabPos.value = withTiming(next, TAB_TIMING);
-      if (next !== from) runOnJS(setMenuTab)(next);
+      if (next !== tabIndex) runOnJS(setMenuTab)(next);
     });
   const tabStripStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: -stripPos.value * tabPageWidth }],

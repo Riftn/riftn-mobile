@@ -7,7 +7,7 @@ import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useTranslation as useContentTranslation } from "../../hooks/useTranslation";
 
-const topicLabels: Record<string, string> = {
+export const topicLabels: Record<string, string> = {
   general: "settings.general", funny: "liveStudio.bot.personalities.funny",
   humor: "exploreTopics.humor", humour: "exploreTopics.humor", life: "exploreTopics.life",
   meme: "editor.templates.meme.title", music: "explorePage.music", gaming: "explorePage.gaming",

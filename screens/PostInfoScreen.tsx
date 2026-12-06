@@ -558,11 +558,12 @@ export default function PostInfoScreen() {
 
         {!!post.videoUrl && (
           <TranscriptSection
-            tokenId={post.tokenId}
+            key={tokenId}
+            tokenId={post.tokenId ?? tokenId}
             onSeek={(seconds) => {
               // This screen has no player: open the post at that moment.
-              setPostStartTime(post.tokenId, Math.floor(seconds));
-              navigation.push(ScreenNames.FeedDetail, { tokenId: String(post.tokenId) });
+              setPostStartTime(post.tokenId ?? tokenId, Math.floor(seconds));
+              navigation.push(ScreenNames.FeedDetail, { tokenId: String(post.tokenId ?? tokenId) });
             }}
           />
         )}

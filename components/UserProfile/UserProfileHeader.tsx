@@ -406,12 +406,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 </Pressable>
               )}
               <StreamerBadge address={address} canSelect={isOwnProfile} />
-              {/* Beside the name's badge: one special badge for an early
-                  supporter, then the creator/business category (it used to be
-                  a grey line of text under the bio). Milestone medals stay in
-                  the Badge Museum. */}
               {showEarlySupporterBadge(customs, showBadgeChips) && <EarlySupporterChip address={address} username={username} />}
-              <CategoryBadge customs={customs} />
             </View>
           </View>
 
@@ -419,6 +414,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
               chips drop to a second line instead of running off the edge, and
               a handle too long for a line on its own truncates. */}
           <View className="flex-row flex-wrap items-center mt-0.5 gap-2">
+              <CategoryBadge customs={customs} />
             {!!username && (
               <TouchableOpacity onPress={handleCopyUsername} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
                 <Text className="text-zinc-400" style={{ fontSize: 16, lineHeight: 22 }} numberOfLines={1}>@{username}</Text>

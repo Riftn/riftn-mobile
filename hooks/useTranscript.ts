@@ -64,7 +64,8 @@ const COLUMNS =
 function coerce(row: any): TranscriptRecord {
   return {
     ...row,
-    segments: Array.isArray(row?.segments) ? row.segments : [],
+    segments: Array.isArray(row?.segments) ? row.segments.filter((s: TranscriptSegment) =>
+      typeof s?.text === "string" && s.text.trim() && Number.isFinite(s.start)) : [],
     chapters: Array.isArray(row?.chapters) ? row.chapters : [],
     speaker_map: row?.speaker_map ?? {},
     speaker_overrides: row?.speaker_overrides ?? {},
@@ -135,16 +136,20 @@ export function useTranscript(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, kind, ref, inFlight, status, qc]);
 
+  const [failedRef, setFailedRef] = useState<string | null>(null);
   const start = useCallback(
     async (force = false) => {
       if (!ref) return;
       if (!hasAiConsent() && !(await ensureAiConsent())) return;
       try {
-        await supabase.functions.invoke("transcribe", {
+        setFailedRef(null);
+        const { data, error } = await supabase.functions.invoke("transcribe", {
           body: { kind, ref, action: "start", force },
         });
-        qc.invalidateQueries({ queryKey: key });
+        if (error || (data?.error && !data?.status)) throw error ?? new Error("Transcription unavailable");
+        await qc.invalidateQueries({ queryKey: key });
       } catch (e) {
+        setFailedRef(ref);
         logger.warn("could not start transcription", e);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,6 +167,8 @@ export function useTranscript(
 
   return {
     transcript: query.data ?? null,
+    readFailed: query.isError && !query.data,
+    startFailed: !!ref && failedRef === ref,
     status,
     inFlight,
     canRetry,
