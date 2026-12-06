@@ -23,7 +23,7 @@ function viewer(overrides: Record<string, unknown> = {}) {
     DRAG_CLAIM_MIN: 16, DRAG_RELEASE_MIN: 6, HIDE_SWIPE_MIN: 40,
     restorePanStart: { value: { x: 0, y: 0 } }, pagerGesture: {},
     setOverlaysHidden: jest.fn(), setAutoHidden: jest.fn(), resetTapSequence: jest.fn(),
-    longPressActiveRef: { current: false }, pickerOpen: false, setOpenTray: jest.fn(),
+    longPressActiveRef: { current: false }, pickerOpen: { current: false }, closeTray: jest.fn(),
     commitTapReaction: jest.fn(), showTapReactionAnimation: jest.fn(),
     continuesTapGesture: () => false, lastTapRef: { current: 0 }, tapCountRef: { current: 0 },
     tapTimerRef: { current: null }, singleTapToggledPlaybackRef: { current: false },
@@ -41,6 +41,14 @@ function viewer(overrides: Record<string, unknown> = {}) {
 }
 
 describe('shorts panel gestures', () => {
+  it('closes an open reaction tray before a tap can change playback', () => {
+    const v = viewer({ pickerOpen: { current: true } });
+    v.handleScreenTap(200, 400);
+    expect(v.closeTray).toHaveBeenCalledTimes(1);
+    expect(v.togglePlayPauseRef.current).not.toHaveBeenCalled();
+    expect(v.commitTapReaction).not.toHaveBeenCalled();
+  });
+
   it('does not intercept navigation when controls were hidden by the timer', () => {
     const v = viewer({ overlaysHidden: false, autoHidden: true });
     expect(v.pan.enabled).toHaveBeenCalledWith(false);

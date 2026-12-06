@@ -1,3 +1,4 @@
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
 import { tokenLabel } from '../libs/token-label';
 import { usePurchaseOfferVisible } from "../config/storefront";
@@ -156,6 +157,7 @@ import {
   copyToClipboard,
 } from "../libs";
 import { voteOnNFT, reactToNFT, getNFT } from "../services/nft.service";
+import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import ReactionPicker from "../components/Home/ReactionPicker";
 import ReactionInfoSheet from "../components/Home/ReactionInfoSheet";
 import ShareSheet from "../components/Home/ShareSheet";
@@ -812,13 +814,19 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const shareCount = repostCount + Math.max(linkCopyCount, linkCopyFloor);
   const trackLinkCopy = useTrackPostLinkCopy();
 
-  // One tray per thumb: every positive face on the thumbs-up, the downvote on
-  // the thumbs-down — which no longer opens a tray at all, holding one option.
-  // One state rather than two booleans, so only one can be open, and
-  // `pickerOpen` below keeps reading as "a tray is up" for the chrome
-  // auto-hide, which does not care which.
-  const [openTray, setOpenTray] = useState<"positive" | null>(null);
-  const pickerOpen = openTray !== null;
+  // Opening the thumb tray must not rebuild the player and pager gestures.
+  // Pause the chrome timer through a ref, then give it a full interval on close.
+  const tray = useMessageMenu<{ tokenId: typeof tokenId }>();
+  const closeTray = tray.close;
+  const pickerOpen = useRef(false);
+  const restartAutoHide = useRef<(() => void) | null>(null);
+  const onTrayVisibility = useCallback((open: boolean) => {
+    pickerOpen.current = open;
+    restartAutoHide.current?.();
+  }, []);
+  useEffect(() => {
+    if (!activeItem) closeTray();
+  }, [activeItem, closeTray]);
   const [showReactionInfo, setShowReactionInfo] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const { height: keyboardHeight } = useKeyboard();
@@ -1908,9 +1916,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       return;
     }
     // A tap that dismisses the reaction tray is not also a play/pause.
-    if (pickerOpen) {
+    if (pickerOpen.current) {
       resetTapSequence();
-      setOpenTray(null);
+      closeTray();
       return;
     }
     // The centre third plays/pauses. Anywhere else on the video clears every
@@ -1998,7 +2006,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     resetTapSequence();
     showTapReactionAnimation("love", pageX, pageY);
     commitTapReaction("love");
-  }, [commitTapReaction, pickerOpen, overlaysHidden, autoHidden, resetTapSequence, showTapReactionAnimation, itemHeight, stopHold, jumpBy, endSeekRunLater]);
+  }, [commitTapReaction, closeTray, overlaysHidden, autoHidden, resetTapSequence, showTapReactionAnimation, itemHeight, stopHold, jumpBy, endSeekRunLater]);
 
   // Long press — left rewinds, right speeds up, the middle clears the screen.
   const handleLongPressIn = useCallback((locationX: number) => {
@@ -2408,16 +2416,24 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       showComments ||
       showTipModal ||
       showShareSheet ||
-      showShareToDm ||
-      pickerOpen
+      showShareToDm
     ) {
       return;
     }
-    const timer = setTimeout(() => setAutoHidden(true), AUTO_HIDE_MS);
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!pickerOpen.current) timer = setTimeout(() => setAutoHidden(true), AUTO_HIDE_MS);
+    };
+    restartAutoHide.current = schedule;
+    schedule();
+    return () => {
+      restartAutoHide.current = null;
+      clearTimeout(timer);
+    };
   }, [
     isActive, isPlaying, autoHidden, overlaysHidden, screenshotMode,
-    captionExpanded, showComments, showTipModal, showShareSheet, showShareToDm, pickerOpen,
+    captionExpanded, showComments, showTipModal, showShareSheet, showShareToDm,
   ]);
 
   // Pausing is a request to look at the frame, not to keep it clear — whatever
@@ -3000,27 +3016,22 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                 accessibilityLabel={t("settings.comments")}
               />
 
-              {/* Reactions — tap to like/unlike, hold for the tray of every
-                  reaction, 👎 last (there is no separate thumbs-down).
-                  The outer view is the cell; the inner one is the tray's
-                  positioning context and stays button-sized, so the tray anchors
-                  to the thumb rather than to the whole cell. The tray keeps
-                  itself inside the screen from there. */}
+              {/* Tap to like, hold for all reactions including the downvote. */}
               <View style={[styles.actionCell, styles.actionCellLast]}>
                 <View style={{ position: "relative" }}>
-                  <ReactionPicker
-                    open={openTray === "positive"}
-                    current={myReaction}
-                    counts={reactionCounts}
-                    onSelect={(reaction) => { setOpenTray(null); handleReaction(reaction); }}
-                    onClose={() => setOpenTray(null)}
-                    align="right"
-                    onShowInfo={
-                      isOwnShort && tokenId != null
-                        ? () => { setOpenTray(null); setShowReactionInfo(true); }
-                        : undefined
-                    }
-                  />
+                  <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
+                    {(held, close) => (
+                      <ReactionPicker
+                        open={!!held && held.tokenId === tokenId}
+                        current={myReaction}
+                        counts={reactionCounts}
+                        onSelect={(reaction) => { close(); handleReaction(reaction); }}
+                        onClose={close}
+                        align="right"
+                        onShowInfo={isOwnShort && tokenId != null ? () => setShowReactionInfo(true) : undefined}
+                      />
+                    )}
+                  </MessageMenuHost>
                   <ActionButton
                     style={styles.actionInline}
                     icon={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
@@ -3030,9 +3041,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                     nod={thumbMine && !heartTap ? (thumbDown ? "down" : "up") : undefined}
                     active={thumbMine}
                     label={formatCompactNumber(thumbCount)}
-                    onPress={() => { if (openTray === "positive") { setOpenTray(null); return; } handleLike(); }}
-                    onLongPress={() => setOpenTray("positive")}
-                pagerGesture={pagerGesture}
+                    onPress={() => { if (pickerOpen.current) { closeTray(); return; } handleLike(); }}
+                    onLongPress={() => tray.open({ tokenId })}
+                    pagerGesture={pagerGesture}
                     accessibilityLabel={
                       myReaction
                         ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
@@ -3980,6 +3991,7 @@ const ShortsViewerScreen = () => {
 
       {/* The Native gesture is what makes the pager nameable in a relation —
           see pagerGesture. It wraps the list without changing how it scrolls. */}
+      <MenuViewport>
       {hasMeasuredViewport && <GestureDetector gesture={pagerGesture}>
         <FlatList
           ref={listRef}
@@ -4019,6 +4031,7 @@ const ShortsViewerScreen = () => {
           getItemLayout={getItemLayout}
         />
       </GestureDetector>}
+      </MenuViewport>
 
       {/* Fixed header overlay – back left, playback chrome right (as on web).
           box-none so only the buttons themselves take touches; the rest of the

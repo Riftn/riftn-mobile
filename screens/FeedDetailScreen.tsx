@@ -1,3 +1,4 @@
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
 import { useCoAuthorState } from "../libs/coAuthors";
 import { CoAuthorInviteCard } from "../components/common/CoAuthorSheet";
@@ -1905,6 +1906,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
           own, so nothing is drawn here. */}
       {embedded ? null : <PostFeedNav onBack={handlePostBack} withLogo={stage && !island} />}
       <View style={{ flex: 1 }}>
+      <MenuViewport>
       <FrostedContent>
       <Reanimated.View ref={holdLift.ref} collapsable={false} style={[{ flex: 1 }, holdLift.style]}>
       <FlatList
@@ -1949,6 +1951,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       />
       </Reanimated.View>
       </FrostedContent>
+      </MenuViewport>
       {/* The tab row, pinned to the top once the one in the list scrolls
           under it. Solid in the page colour so comments never read through.
           Drawn before the immersive back button so that stays on top. */}

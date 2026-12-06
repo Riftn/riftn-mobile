@@ -3,12 +3,18 @@ import React, { createContext, useCallback, useContext, useImperativeHandle, use
 type Entry = { layer: React.ReactElement; close: () => void };
 const Viewport = createContext<React.Dispatch<React.SetStateAction<Entry | null>> | null>(null);
 
+export function useHasMenuViewport() {
+  return useContext(Viewport) !== null;
+}
+
+type MenuBackHandle = { close?: () => void };
+
 // Native Modal consumes Android Back before BackHandler sees it. Give the
 // menu first refusal without pushing another window over the current one.
 export function useMenuBack(closeParent: () => void) {
-  const backRef = useRef<(() => void) | null>(null);
+  const backRef = useRef<MenuBackHandle>(null);
   const onRequestClose = useCallback(() => {
-    if (backRef.current) backRef.current();
+    if (backRef.current?.close) backRef.current.close();
     else closeParent();
   }, [closeParent]);
   return { backRef, onRequestClose };
@@ -18,10 +24,10 @@ export function useMenuBack(closeParent: () => void) {
  * The child element stays identical while only the overlay changes. */
 export function MenuViewport({ children, backRef }: {
   children: React.ReactNode;
-  backRef?: React.Ref<(() => void) | null>;
+  backRef?: React.Ref<MenuBackHandle>;
 }) {
   const [entry, setEntry] = useState<Entry | null>(null);
-  useImperativeHandle(backRef, () => entry?.close ?? null, [entry]);
+  useImperativeHandle(backRef, () => ({ close: entry?.close }), [entry]);
   return (
     <>
       <Viewport.Provider value={setEntry}>{children}</Viewport.Provider>

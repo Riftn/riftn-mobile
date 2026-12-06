@@ -82,7 +82,7 @@ it.each(["TV", "Stage", "Event"])("%s holds leave rows in place and actions belo
   expect(tree.root.findAllByProps({ accessibilityLabel: "dm.reportMessage" })).toHaveLength(1);
   expect(tree.root.findAllByProps({ accessibilityLabel: "common.delete" })).toHaveLength(0);
   const card = tree.root.findByType(ScrollView).parent!;
-  expect(card.props.style.at(-1)).toEqual({ bottom: 413, maxHeight: 319 });
+  expect(Object.assign({}, ...card.props.style)).toMatchObject({ bottom: 413, maxHeight: 319 });
   press("🔥");
   expect(mockAdd).toHaveBeenCalledWith("them", "🔥");
   expect(tree.root.findAllByType(ScrollView)).toHaveLength(0);

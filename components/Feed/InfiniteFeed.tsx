@@ -1,3 +1,4 @@
+import { MenuViewport } from "../Chat/MenuViewport";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFeedSurfaceActive } from "../../libs/visualActivity";
 import { useTranslation } from "react-i18next";
@@ -625,6 +626,7 @@ const InfiniteFeedBase: React.FC<
           the middle of the fling. Only the rows rendered before the first
           scroll escaped that, so a long profile was smooth for its first
           screens and not past them. */}
+      <MenuViewport>
       <AnimatedFlashList
         ref={listRef}
         showsVerticalScrollIndicator={false}
@@ -661,6 +663,7 @@ const InfiniteFeedBase: React.FC<
         refreshControl={refreshControl}
         ListFooterComponent={listFooter}
       />
+      </MenuViewport>
       {enableBackToTop && showBackToTop && (
         <Pressable
           onPress={scrollToTop}

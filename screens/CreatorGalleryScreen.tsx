@@ -1,3 +1,4 @@
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import CommentsSkeleton from "../components/Feed/CommentsSkeleton";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
@@ -122,6 +123,7 @@ export default function CreatorGalleryScreen() {
       rightContent={id ? <>{iconButton('ChevronLeft', t('common.previous', { defaultValue: 'Previous' }), () => goTo(items[index - 1]?.id), index <= 0)}
         {iconButton('LayoutGrid', t('creator.gallery.browse', { defaultValue: 'Browse generations' }), () => goTo(undefined))}
         {iconButton('ChevronRight', t('common.next', { defaultValue: 'Next' }), () => goTo(items[index + 1]?.id), index < 0 || index >= items.length - 1)}</> : undefined} />
+    <MenuViewport>
     {id ? <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 100 }}>
       {detail.isLoading ? <View style={{ padding: 12 }}><GalleryCard style={{ height: width * 0.85, opacity: 0.6 }}><View /></GalleryCard></View> : detail.isError ? button(t('common.retry', { defaultValue: 'Retry' }), () => void detail.refetch()) : !item ? <View style={{ padding: 12 }}><GalleryCard><View style={{ padding: 24, alignItems: 'center', gap: 12 }}><Text style={styles.muted}>{t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}</Text>{button(t('creator.gallery.browse', { defaultValue: 'Browse generations' }), () => goTo(undefined))}</View></GalleryCard></View> : <>
         <View style={{ paddingHorizontal: 12, paddingTop: 4 }}><GalleryCard radius={22}>
@@ -172,6 +174,7 @@ export default function CreatorGalleryScreen() {
       <View style={{ flexDirection: 'row', gap: 10 }}>{[0, 1].map(column => <View key={column} style={{ flex: 1 }}>{items.filter((_, i) => i % 2 === column).map(row => <MosaicImage key={row.id} item={row} onPress={() => nav.setParams({ id: row.id, commentId: undefined, comment: undefined })} />)}</View>)}</View>
       {list.isFetchingNextPage && <ActivityIndicator style={{ marginTop: 8 }} />}
     </ScrollView>}
+    </MenuViewport>
     <ImageViewerModal images={fullscreen && item ? [item.image_url] : null} onClose={() => setFullscreen(false)} allowDownload />
   </View>;
 }

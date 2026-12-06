@@ -22,13 +22,15 @@ type Props = {
   children: React.ReactNode;
   side?: "left" | "right";
   radius?: number;
+  /** A draggable reaction drawer moves as one piece, including its surface. */
+  drawerStyle?: React.ComponentProps<typeof Animated.View>["style"];
 };
 
 export default function MessageActionLayer(props: Props) {
   return <MenuInViewport close={props.onClose}><Actions {...props} /></MenuInViewport>;
 }
 
-function Actions({ row, keyboardInset, onClose, children, side, radius = 20 }: Props) {
+function Actions({ row, keyboardInset, onClose, children, side, radius = 20, drawerStyle }: Props) {
   const { t } = useTranslation();
   const root = useRef<View>(null);
   const [viewport, setViewport] = useState<(MessageBox & { covered: number }) | null>(null);
@@ -70,9 +72,11 @@ function Actions({ row, keyboardInset, onClose, children, side, radius = 20 }: P
             style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.48)" }]} />
         </Pressable>
         {viewport && (
-          <View style={[
+          <Animated.View style={[
             { position: "absolute", borderRadius: radius, overflow: "hidden" },
+            drawerStyle ? { alignSelf: "center", width: "94%", maxWidth: 520 } :
             side ? { [side]: 12, width: "72%", maxWidth: 310 } : { left: 8, right: 8 },
+            drawerStyle,
             "bottom" in placement ? { ...placement, bottom: placement.bottom + viewport.covered } : placement,
           ]}>
             {/* The base stays opaque even while the controls fade in. */}
@@ -81,7 +85,7 @@ function Actions({ row, keyboardInset, onClose, children, side, radius = 20 }: P
               style={{ flexGrow: 0 }} nestedScrollEnabled>
               <Animated.View entering={appear}>{children}</Animated.View>
             </ScrollView>
-          </View>
+          </Animated.View>
         )}
       </View>
     </SolidSurfaceScope>

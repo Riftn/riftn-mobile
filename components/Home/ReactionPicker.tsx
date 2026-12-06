@@ -6,27 +6,9 @@
  * then 👎 last — each with its running total under it. There is no separate
  * thumbs-down button; this tray is where a downvote is cast.
  *
- * WHY IT IS A DRAWER
- * It used to be a tray hung off the thumb as an absolutely-positioned view.
- * An absolute child is laid out inside its parent's width, and the parent here
- * is a single ~40pt button, so on Android the tray was squeezed down to less
- * than one emoji and the rest scrolled out of sight. A bottom drawer in a Modal
- * is sized by the screen, not by whatever button opened it, so every reaction
- * is on screen at full size wherever the host sits.
- *
- * The long press opens it and a separate tap picks, so the Modal taking the
- * touch responder away from the pressed thumb costs nothing.
- *
- * The host still owns `open`. `onClose` is how the backdrop, the back button
- * and a downward swipe hand that back.
- *
- * THE KEYBOARD
- * A Modal is its own Android window. When it closes, the screen underneath
- * gets window focus back, and Android re-attaches the keyboard to whatever
- * text box there still holds focus (a comment box whose keyboard was hidden
- * with the back button keeps focus). So picking 👎 popped the keyboard up and
- * the screen jumped to make room for it. Opening the tray now blurs that box,
- * and for a moment after it closes any keyboard that shows up is sent away.
+ * Android lists provide a viewport above the scrolling rows, so opening the
+ * drawer keeps the same window and keyboard focus. A host without a viewport
+ * still needs a Modal because the thumb itself is only about 40pt wide.
  */
 
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -55,6 +37,8 @@ import {
   type PostReaction,
   type ReactionCounts,
 } from "../../libs/reactions";
+import MessageActionLayer from "../Chat/MessageActionLayer";
+import { useHasMenuViewport } from "../Chat/MenuViewport";
 import { ReactionEmoji } from "./ReactionEmoji";
 
 import { formatCount } from '../../libs/format-count';
@@ -63,8 +47,6 @@ const IOS_GLASS_TINT = "rgba(8,8,10,0.55)";
 const SELECTED_BG = "#FFFFFF14";
 const DIVIDER = "#FFFFFF2E";
 
-/** How long after the tray closes a keyboard that appears is treated as stray. */
-const STRAY_KEYBOARD_MS = 700;
 // How long iOS needs to finish taking a Modal down before it will present another.
 const IOS_MODAL_HANDOFF_MS = 120;
 
@@ -127,6 +109,8 @@ const ReactionSheet: React.FC<ReactionPickerProps & { onClosed: () => void }> = 
   onClosed,
 }) => {
   const { t } = useTranslation();
+  const hasViewport = useHasMenuViewport();
+  const inline = hasViewport && Platform.OS === "android";
   const user = useUser();
   const walletAddress = user?.walletAddress || user?.address;
   useEffect(() => {
@@ -155,22 +139,20 @@ const ReactionSheet: React.FC<ReactionPickerProps & { onClosed: () => void }> = 
     pendingInfo.current = null;
     if (show) setTimeout(show, Platform.OS === "ios" ? IOS_MODAL_HANDOFF_MS : 0);
   }, [onClosed]);
-  const translateY = useSharedValue(screenHeight);
+  const translateY = useSharedValue(inline ? 0 : screenHeight);
   const backdrop = useSharedValue(0);
 
-  // Nothing should be typing while the tray is up; see THE KEYBOARD above.
+  // Only the fallback Modal changes windows. Never dismiss a keyboard that
+  // opens after the picker closes — the reader may already be typing a reply.
   useEffect(() => {
-    if (!open) return;
-    // Blurs the focused box, not just the keys, so nothing is left to refocus.
-    Keyboard.dismiss();
-    if (Platform.OS !== "android") return;
-    return () => {
-      const sub = Keyboard.addListener("keyboardDidShow", () => Keyboard.dismiss());
-      setTimeout(() => sub.remove(), STRAY_KEYBOARD_MS);
-    };
-  }, [open]);
+    if (open && !inline) Keyboard.dismiss();
+  }, [open, inline]);
 
   useEffect(() => {
+    if (inline) {
+      if (!open) finishClose();
+      return;
+    }
     if (open) {
       setMounted(true);
       translateY.value = screenHeight;
@@ -185,7 +167,7 @@ const ReactionSheet: React.FC<ReactionPickerProps & { onClosed: () => void }> = 
       );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, inline]);
 
   const requestClose = useCallback(() => { onClose?.(); }, [onClose]);
 
@@ -210,6 +192,86 @@ const ReactionSheet: React.FC<ReactionPickerProps & { onClosed: () => void }> = 
   const tile = Math.floor(
     (sheetWidth - SHEET_BORDER_X - SHEET_PADDING * 2 - TILE_GAP * (COLUMNS - 1)) / COLUMNS,
   );
+  const controls = (
+    <>
+      <GestureDetector gesture={pan}>
+        <View style={styles.grabberZone}>
+          <View style={styles.grabber} />
+          <Text style={[styles.title, { color: colors.foreground }]}>{t("reactionInfo.title")}</Text>
+        </View>
+      </GestureDetector>
+
+      <View style={[styles.grid, inline && styles.drawerGrid]}>
+        {reactions.map((reaction, index) => {
+          const selected = current === reaction.key;
+          const count = Math.max(0, counts?.[reaction.key] ?? 0);
+          return (
+            <Pressable
+              key={reaction.key}
+              accessibilityRole="menuitem"
+              accessibilityLabel={`${t(`reactionInfo.labels.${reaction.key}`, { defaultValue: reaction.label })}, ${formatCount(count)}`}
+              accessibilityState={{ selected }}
+              onPress={() => onSelect(reaction.key)}
+              style={({ pressed }) => [
+                styles.tile,
+                inline ? styles.drawerTile : { width: tile, height: tile + 6 },
+                selected && styles.tileSelected,
+                pressed && { opacity: 0.6 },
+              ]}
+            >
+              {/* The thin line between the faces and the downvote. It sits
+                  in the gap before 👎, so the grid keeps its columns. */}
+              {index === firstNegative && index > 0 && (
+                <View pointerEvents="none" style={styles.divider} />
+              )}
+              <ReactionEmoji
+                reaction={reaction.key}
+                animate={selected}
+                size={34}
+                textStyle={{ fontSize: 28, height: 34, textAlignVertical: "center", includeFontPadding: false }}
+              />
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.count,
+                  { color: count > 0 ? colors.foreground : colors.mutedForeground },
+                  count === 0 && styles.countZero,
+                ]}
+              >
+                {formatCompactNumber(count)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {/* Author-only breakdown of who reacted what. */}
+      {onShowInfo && (
+        <Pressable
+          accessibilityRole="menuitem"
+          onPress={() => {
+            pendingInfo.current = onShowInfo ?? null;
+            requestClose();
+          }}
+          style={({ pressed }) => [styles.infoRow, { borderColor: colors.border }, pressed && { opacity: 0.6 }]}
+        >
+          <Icon name="Info" size={18} color="#8B8D90" strokeWidth={1.9} />
+          <Text style={styles.infoText}>{t("feedCard.seeWhoReacted")}</Text>
+        </Pressable>
+      )}
+    </>
+  );
+
+  if (inline) {
+    return open ? (
+      <MessageActionLayer keyboardInset="auto" onClose={requestClose} radius={SHEET_RADIUS} drawerStyle={sheetStyle}>
+        <View accessibilityRole="menu" accessibilityLabel={t("reactionInfo.title")} style={styles.drawer}>
+          {controls}
+        </View>
+      </MessageActionLayer>
+    ) : null;
+  }
+
   // iOS gets the shared glass; Android has no safe backdrop blur and keeps a
   // solid theme surface so nothing behind the tray reads through the counts.
   // System Light keeps the solid (turned-around) surface there too: the dark
@@ -256,71 +318,7 @@ const ReactionSheet: React.FC<ReactionPickerProps & { onClosed: () => void }> = 
               <SheetGlass />
             </View>
           )}
-          <GestureDetector gesture={pan}>
-            <View style={styles.grabberZone}>
-              <View style={styles.grabber} />
-              <Text style={[styles.title, { color: colors.foreground }]}>{t("reactionInfo.title")}</Text>
-            </View>
-          </GestureDetector>
-
-          <View style={styles.grid}>
-            {reactions.map((reaction, index) => {
-              const selected = current === reaction.key;
-              const count = Math.max(0, counts?.[reaction.key] ?? 0);
-              return (
-                <Pressable
-                  key={reaction.key}
-                  accessibilityRole="menuitem"
-                  accessibilityLabel={`${t(`reactionInfo.labels.${reaction.key}`, { defaultValue: reaction.label })}, ${formatCount(count)}`}
-                  accessibilityState={{ selected }}
-                  onPress={() => onSelect(reaction.key)}
-                  style={({ pressed }) => [
-                    styles.tile,
-                    { width: tile, height: tile + 6 },
-                    selected && styles.tileSelected,
-                    pressed && { opacity: 0.6 },
-                  ]}
-                >
-                  {/* The thin line between the faces and the downvote. It sits
-                      in the gap before 👎, so the grid keeps its columns. */}
-                  {index === firstNegative && index > 0 && (
-                    <View pointerEvents="none" style={styles.divider} />
-                  )}
-                  <ReactionEmoji
-                    reaction={reaction.key}
-                    animate={selected}
-                    size={34}
-                    textStyle={{ fontSize: 28, height: 34, textAlignVertical: "center", includeFontPadding: false }}
-                  />
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.count,
-                      { color: count > 0 ? colors.foreground : colors.mutedForeground },
-                      count === 0 && styles.countZero,
-                    ]}
-                  >
-                    {formatCompactNumber(count)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {/* Author-only breakdown of who reacted what. */}
-          {onShowInfo && (
-            <Pressable
-              accessibilityRole="menuitem"
-              onPress={() => {
-                pendingInfo.current = onShowInfo ?? null;
-                requestClose();
-              }}
-              style={({ pressed }) => [styles.infoRow, { borderColor: colors.border }, pressed && { opacity: 0.6 }]}
-            >
-              <Icon name="Info" size={18} color="#8B8D90" strokeWidth={1.9} />
-              <Text style={styles.infoText}>{t("feedCard.seeWhoReacted")}</Text>
-            </Pressable>
-          )}
+          {controls}
         </Animated.View>
       </GestureHandlerRootView>
     </Modal>
@@ -341,6 +339,10 @@ const styles = StyleSheet.create({
   grabberZone: { alignItems: "center", paddingTop: 8, paddingBottom: 10 },
   grabber: { width: 36, height: 4, borderRadius: 2, backgroundColor: "#FFFFFF33", marginBottom: 10 },
   title: { fontSize: 14, fontWeight: "600" },
+  drawer: { paddingHorizontal: SHEET_PADDING, paddingBottom: SHEET_PADDING },
+  // Parent panels can be narrower than the screen. Five tiles always fit.
+  drawerGrid: { columnGap: 0, justifyContent: "space-around" },
+  drawerTile: { width: "18%", height: 66 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: TILE_GAP },
   tile: {
     alignItems: "center",
