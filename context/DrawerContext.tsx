@@ -26,6 +26,17 @@ export const useDrawer = () => useContext(DrawerContext);
  */
 export const useDrawerActions = () => useContext(DrawerActionsContext);
 
+/**
+ * Swaps what "open the menu" does for one subtree. A post opened over the
+ * notifications drawer on iPhone is a native modal the menu can't show over,
+ * so it turns itself into an ordinary page first (FeedDetailScreen).
+ */
+export const DrawerOpenOverride: React.FC<{ openDrawer: () => void; children: React.ReactNode }> = ({ openDrawer, children }) => {
+  const actions = useContext(DrawerActionsContext);
+  const value = useMemo(() => ({ ...actions, openDrawer }), [actions, openDrawer]);
+  return <DrawerActionsContext.Provider value={value}>{children}</DrawerActionsContext.Provider>;
+};
+
 export const DrawerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const openDrawer = useCallback(() => setDrawerOpen(true), []);

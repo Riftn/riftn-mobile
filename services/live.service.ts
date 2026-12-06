@@ -222,8 +222,9 @@ export async function getStreamerProgress(address: string): Promise<StreamerProg
 }
 
 /** Equip one of the viewer's earned cards as their streamer badge. */
-export function selectStreamerBadge(badgeId: StreamerCardId): Promise<{ selectedBadgeId: StreamerCardId }> {
-  return apiClient.patch<{ selectedBadgeId: StreamerCardId }>("/live/creator/badge", { badgeId });
+/** null takes the badge off the profile without picking another. */
+export function selectStreamerBadge(badgeId: StreamerCardId | null): Promise<{ selectedBadgeId: StreamerCardId | null }> {
+  return apiClient.patch<{ selectedBadgeId: StreamerCardId | null }>("/live/creator/badge", { badgeId });
 }
 
 /** One face in the live room's "Who's here" sheet. */

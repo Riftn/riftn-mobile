@@ -143,6 +143,8 @@ export type AppStackParamList = {
     overDrawer?: boolean;
     /** One profile tap carried to the regular post route as the drawer closes. */
     profileAfterDrawer?: { id: string; options?: { initialHeightPct?: number; source?: string } };
+    /** Set when the avatar menu was tapped on a post over the notifications drawer. */
+    menuAfterDrawer?: boolean;
   };
   /** dehub.io/app/post/:tokenId/info */
   [ScreenNames.PostInfo]: { tokenId: string };

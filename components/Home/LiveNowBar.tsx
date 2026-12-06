@@ -20,7 +20,7 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, wi
 import { useAmbientMotion } from "../../hooks/useAmbientMotion";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -78,8 +78,11 @@ export function useLiveNowItems(onBeforeOpen?: () => void) {
   const me = (user?.walletAddress || user?.address || "").toLowerCase();
   const { liveSpaces, openModal, joinSpace, guestListenSpace } = useStages();
 
-  // Same request and cache entry as the Live tab and useLiveStreams.
-  const { data: liveData, isPending: livePending } = useQuery(liveStreamsQuery);
+  // Same request and cache entry as the Live tab and useLiveStreams. Asked
+  // again every minute while Home is open, so a live that ended drops off the
+  // Moments row without a refresh (Requests f76574ab).
+  const queryClient = useQueryClient();
+  const { data: liveData, isPending: livePending } = useQuery({ ...liveStreamsQuery, refetchInterval: 60_000 });
 
   const { data: following } = useQuery({
     queryKey: ["following-list-for-live-bar", me],
@@ -153,6 +156,9 @@ export function useLiveNowItems(onBeforeOpen?: () => void) {
         // when signed out), then open the room that was actually tapped.
         if ((await joinSpace(item.id)) || (await guestListenSpace(item.id))) openModal("live");
       } else {
+        // The tile may be a live that has just ended: ask again so it is gone
+        // from the row on the way back.
+        queryClient.invalidateQueries({ queryKey: liveStreamsQuery.queryKey });
         navigation.navigate(ScreenNames.LiveViewer, {
           streamId: item.id,
           isLive: true,
@@ -161,7 +167,7 @@ export function useLiveNowItems(onBeforeOpen?: () => void) {
         });
       }
     },
-    [joinSpace, guestListenSpace, openModal, navigation, onBeforeOpen],
+    [joinSpace, guestListenSpace, openModal, navigation, onBeforeOpen, queryClient],
   );
 
   return { items, open, loading: livePending && !liveData };

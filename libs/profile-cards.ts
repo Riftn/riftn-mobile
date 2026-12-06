@@ -4,13 +4,13 @@
  * (`hidden`, absent = shown), the same key and values as riftn-web
  * lib/profile-cards. The pet card uses the pet's own `showOnProfile` switch.
  */
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuthActions, useUser } from "../context/AuthContext";
 import { AuthService } from "../services/auth.service";
 import { getMyPet, saveMyPet } from "../services/stream-pet.service";
-import { toastError, toastSuccess } from "./toast";
+import { toastError, toastSuccess, toastWithAction } from "./toast";
 
 export const STREAMER_LEVEL_VISIBILITY_KEY = "streamerLevelVisibility";
 export const MY_PET_KEY = ["my-stream-pet"];
@@ -39,10 +39,16 @@ export function useStreamerLevelVisibility() {
       }
       return show;
     },
-    onSuccess: (show) => toastSuccess(show ? t("profileCards.shown") : t("profileCards.hidden")),
+    // Hiding offers Undo right there: hidden with no way back in sight, it
+    // looked gone for good (Requests ea45321a).
+    onSuccess: (show) => show
+      ? toastSuccess(t("profileCards.shown"))
+      : toastWithAction("success", t("profileCards.hidden"), t("common.undo"), () => undoRef.current(true)),
     onError: (error) => toastError(error, t("settings.failedUpdateSetting")),
   });
   const setShown = useCallback((show: boolean) => save.mutate(show), [save]);
+  const undoRef = useRef(setShown);
+  undoRef.current = setShown;
   return { shown, setShown, saving: save.isPending };
 }
 

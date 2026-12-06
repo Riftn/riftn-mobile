@@ -30,7 +30,9 @@ import type { TranslateToggle } from "../components/ui/TranslateButton";
 import CommentContextMenu from "../components/Comments/CommentContextMenu";
 import type { CommentHoldExtra, CommentLayout } from "../components/Comments/CommentContextMenu";
 import { useHoldLift } from "../components/ui/HoldSheet";
-import Reanimated from "react-native-reanimated";
+import Reanimated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { DrawerOpenOverride, useDrawerActions } from "../context/DrawerContext";
 import CommentMediaPreview from "../components/Comments/CommentMediaPreview";
 import CommentTabRow, { type CommentSort } from "../components/Comments/CommentTabRow";
 import { COMPOSER, composerStyles } from "../components/Comments/composerLayout";
@@ -171,7 +173,7 @@ export default function FeedDetailScreen() {
   }
   return (
     <>
-      {Platform.OS === "ios" && route.params?.profileAfterDrawer?.id && <OpenProfileAfterDrawer />}
+      {Platform.OS === "ios" && (route.params?.profileAfterDrawer?.id || route.params?.menuAfterDrawer) && <OpenProfileAfterDrawer />}
       {content}
     </>
   );
@@ -181,17 +183,20 @@ function OpenProfileAfterDrawer() {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
   const { showUserProfile } = useUserProfileSheet();
+  const { openDrawer } = useDrawerActions();
   const focused = useIsFocused();
   const settled = useTransitionSettled();
   const opened = useRef(false);
   const profile = route.params?.profileAfterDrawer;
+  const menu = !!route.params?.menuAfterDrawer;
 
   useEffect(() => {
-    if (!focused || !settled || opened.current || !profile?.id) return;
+    if (!focused || !settled || opened.current || (!profile?.id && !menu)) return;
     opened.current = true;
-    navigation.setParams({ profileAfterDrawer: undefined });
-    showUserProfile(profile.id, profile.options);
-  }, [focused, settled, profile, navigation, showUserProfile]);
+    navigation.setParams({ profileAfterDrawer: undefined, menuAfterDrawer: undefined });
+    if (profile?.id) showUserProfile(profile.id, profile.options);
+    else openDrawer();
+  }, [focused, settled, profile, menu, navigation, showUserProfile, openDrawer]);
 
   return null;
 }
@@ -210,7 +215,7 @@ function OverDrawerProfileOpen({ children }: { children: React.ReactNode }) {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
   const leftRef = useRef(false);
-  const open = useCallback((id: string, opts?: { initialHeightPct?: number; source?: string }) => {
+  const leaveModal = useCallback((after: Record<string, unknown>) => {
     if (leftRef.current) return;
     leftRef.current = true;
     Keyboard.dismiss();
@@ -231,13 +236,60 @@ function OverDrawerProfileOpen({ children }: { children: React.ReactNode }) {
         routes: [...routes, {
           key: `${route.key}-page`,
           name: ScreenNames.FeedDetail,
-          params: { ...params, profileAfterDrawer: { id, options: opts } },
+          params: { ...params, ...after },
         }],
         index: routes.length,
       });
     });
   }, [navigation, route.key, route.params]);
-  return <ProfileOpenOverride showUserProfile={open}>{children}</ProfileOpenOverride>;
+  const open = useCallback((id: string, opts?: { initialHeightPct?: number; source?: string }) => {
+    leaveModal({ profileAfterDrawer: { id, options: opts } });
+  }, [leaveModal]);
+  // The avatar's menu lives at the app's root too: same move, then the menu.
+  const openMenu = useCallback(() => leaveModal({ menuAfterDrawer: true }), [leaveModal]);
+  return (
+    <DrawerOpenOverride openDrawer={openMenu}>
+      <ProfileOpenOverride showUserProfile={open}>
+        <EdgeSwipeBack>{children}</EdgeSwipeBack>
+      </ProfileOpenOverride>
+    </DrawerOpenOverride>
+  );
+}
+
+/**
+ * The post over the notifications drawer is a transparent modal, which has
+ * no native swipe-back: only the Back arrow left it. A drag from the left
+ * edge slides it away and goes back, like every other page.
+ */
+function EdgeSwipeBack({ children }: { children: React.ReactNode }) {
+  const navigation = useNavigation<any>();
+  const { width } = useWindowDimensions();
+  const x = useSharedValue(0);
+  const goBack = useCallback(() => {
+    if (navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
+  const pan = useMemo(() => Gesture.Pan()
+    .hitSlop({ left: 0, width: 28 })
+    .activeOffsetX(12)
+    .failOffsetY([-20, 20])
+    .onUpdate((e) => {
+      x.value = Math.max(0, e.translationX);
+    })
+    .onEnd((e) => {
+      if (e.translationX > width * 0.35 || e.velocityX > 700) {
+        x.value = withTiming(width, { duration: 180 }, (done) => {
+          if (done) runOnJS(goBack)();
+        });
+      } else {
+        x.value = withSpring(0, { damping: 22, stiffness: 260 });
+      }
+    }), [goBack, width, x]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  return (
+    <GestureDetector gesture={pan}>
+      <Reanimated.View style={[{ flex: 1 }, style]}>{children}</Reanimated.View>
+    </GestureDetector>
+  );
 }
 
 type EmbeddedProps = {

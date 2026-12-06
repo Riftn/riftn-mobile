@@ -157,16 +157,14 @@ const TYPE_TABS: { key: NotificationTypeFilter; icon: string; label: string }[] 
 ];
 
 /**
- * Newest first by the time the day headings read (a grouped row's updatedAt),
- * with unread rows on top under New. The feed arrives ordered by createdAt, so
- * a reaction group that picked up a like today sat among yesterday's rows and
- * the headings ran This week, Today, This week. `unread` is whether a row was
- * unread when it was listed, so opening one doesn't move it under you, not even
- * when the list refreshes on the way back from it.
+ * Newest first by the time the day headings read (a grouped row's updatedAt).
+ * Unread rows keep their place in time and only carry the unread dot: an
+ * unread reaction from 22m ago sat above a read one from 4m ago when unread
+ * rows were lifted to the top, which read as a random order.
  */
-function byFeedGroup(items: NotificationItem[], unread: (n: NotificationItem) => boolean): NotificationItem[] {
+function byFeedGroup(items: NotificationItem[]): NotificationItem[] {
   const at = (n: NotificationItem) => new Date(n.updatedAt || n.createdAt).getTime() || 0;
-  return [...items].sort((a, b) => Number(unread(b)) - Number(unread(a)) || at(b) - at(a));
+  return [...items].sort((a, b) => at(b) - at(a));
 }
 
 const FILTER_TYPE_MAP: Record<NotificationTypeFilter, NotificationType[]> = {
@@ -1942,9 +1940,8 @@ const NotificationScreen = () => {
   // The list arrives already narrowed by the API. This pass still runs: it
   // covers the client-only types, and it keeps the tab correct against an API
   // that predates the `types` param.
-  // Read state as of when each row was listed; see byFeedGroup.
+  // Read state as of when each row was listed.
   const listedUnreadRef = useRef(new Map<string, boolean>());
-  const listedUnread = useCallback((n: NotificationItem) => listedUnreadRef.current.get(n._id) ?? !n.read, []);
   useEffect(() => {
     setSelection(null);
   }, [selectedFilter, searchQuery, walletAddress]);
@@ -1969,10 +1966,10 @@ const NotificationScreen = () => {
     const unique = searchQuery
       ? deduped.filter((n) => notificationMatches(n, searchQuery, localizedNotificationContent(n, t, i18n.language) ?? undefined))
       : deduped;
-    if (selectedFilter === 'all') return byFeedGroup(unique, listedUnread);
+    if (selectedFilter === 'all') return byFeedGroup(unique);
     const allowedTypes = FILTER_TYPE_MAP[selectedFilter];
-    return byFeedGroup(unique.filter((n) => allowedTypes.includes(n.type as NotificationType)), listedUnread);
-  }, [notifications, selectedFilter, dismissedIds, listedUnread, searchQuery, t, i18n.language]);
+    return byFeedGroup(unique.filter((n) => allowedTypes.includes(n.type as NotificationType)));
+  }, [notifications, selectedFilter, dismissedIds, searchQuery, t, i18n.language]);
 
   // Both badge sources — the tabs and the app icon — count what is still on
   // screen, so a cleared row stops being counted the moment it goes.
@@ -2487,17 +2484,15 @@ const NotificationScreen = () => {
     });
   }, [markAsReadAsync, walletAddress]);
 
-  // Day groups, as on web: everything unread first (no heading), the rest by
-  // when it happened.
+  // Day groups, as on web, strictly by when it happened.
   const feedGroupOf = useCallback((n: NotificationItem): 'new' | 'today' | 'week' | 'earlier' => {
-    if (listedUnread(n)) return 'new';
     const at = new Date(n.updatedAt || n.createdAt).getTime();
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
     if (at >= startOfToday.getTime()) return 'today';
     if (Date.now() - at < 7 * 86_400_000) return 'week';
     return 'earlier';
-  }, [listedUnread]);
+  }, []);
   const feedGroupLabel = useCallback((group: 'new' | 'today' | 'week' | 'earlier') =>
     group === 'new' ? t('notifications.groupNew', { defaultValue: 'New' })
       : group === 'today' ? t('notifications.groupToday', { defaultValue: 'Today' })

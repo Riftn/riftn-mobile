@@ -252,18 +252,17 @@ function StreamerActions({
   const earned = !!progress?.cards.find((c) => c.id === id)?.earnedAt;
   const selected = progress?.selectedBadgeId === id;
   const useBadge = () => {
-    if (!earned || selected || selection.isPending) return;
-    selection.mutate({ address, badgeId: id });
+    if (!earned || selection.isPending) return;
+    // The badge in use takes itself off on a second tap.
+    selection.mutate({ address, badgeId: selected ? null : id });
   };
   return (
     <>
       <View style={ui.footerActions}>
         {canSelect ? (
-          <Chrome style={ui.button} onPress={useBadge} disabled={!earned || selected || selection.isPending}>
+          <Chrome style={ui.button} onPress={useBadge} disabled={!earned || selection.isPending}>
             {!earned ? (
               <Icon name="Lock" size={14} strokeWidth={2.5} color="#0b0c0e" />
-            ) : selected ? (
-              <Icon name="Check" size={14} strokeWidth={3} color="#0b0c0e" />
             ) : null}
             <Text style={[ui.chromeText, { flexShrink: 1 }]} numberOfLines={1}>
               {!earned
@@ -271,7 +270,7 @@ function StreamerActions({
                 : selection.isPending
                   ? t("live.progress.savingBadge")
                   : selected
-                    ? t("live.progress.selectedBadge")
+                    ? t("live.progress.removeBadge")
                     : t("live.progress.useBadge")}
             </Text>
           </Chrome>
