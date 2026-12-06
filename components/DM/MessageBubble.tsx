@@ -845,6 +845,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         }`}
       >
         {timeStr}
+        {(message as { isEdited?: boolean }).isEdited && !(message as { isDeleted?: boolean }).isDeleted
+          ? ` · ${t("communities.chatPanel.edited", { defaultValue: "edited" })}`
+          : ""}
       </Text>
       {message.encrypted && (
         <Icon name="Lock" size={10} color={isMine ? "rgba(255,255,255,0.45)" : "#808089"} />
