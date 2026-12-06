@@ -15,7 +15,7 @@ describe("message action placement", () => {
       for (const y of [-900, 0, 80, 250, 450, 779]) {
         for (const rowHeight of [0, 44, 210, 1000]) {
           const p = messageMenuPlacement({ y: 80, height }, { y, height: rowHeight });
-          const offset = "top" in p && p.top !== undefined ? p.top : p.bottom;
+          const offset = "top" in p ? p.top : p.bottom;
           expect(offset).toBeGreaterThanOrEqual(8);
           expect(p.maxHeight).toBeGreaterThanOrEqual(Math.min(160, height - 16));
           expect(offset + p.maxHeight).toBeLessThanOrEqual(height - 8);

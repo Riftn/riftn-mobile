@@ -133,13 +133,14 @@ const buildListItems = (
       : messages;
 
   const items: ListItem[] = [];
+  // A reaction replaces just one message. Localize the separator once per
+  // day instead of formatting every timestamp in the loaded history again.
   let lastDate = "";
   for (const msg of allMessages) {
-    const dateLabel = getDateLabel(msg.createdAt, t, lang);
-    if (dateLabel !== lastDate) {
-      const d = new Date(msg.createdAt);
-      items.push({ type: "date", label: dateLabel, key: `date-${d.toDateString()}` });
-      lastDate = dateLabel;
+    const day = new Date(msg.createdAt).toDateString();
+    if (day !== lastDate) {
+      items.push({ type: "date", label: getDateLabel(msg.createdAt, t, lang), key: `date-${day}` });
+      lastDate = day;
     }
     items.push({ type: "message", data: msg });
   }
@@ -271,7 +272,6 @@ const LiveChatScreen: React.FC = () => {
   );
 
   const [replyingTo, setReplyingTo] = useDraftState<LiveChatMessageData | null>("public:reply", null);
-  const [showReactionPicker, setShowReactionPicker] = useState<string | null>(null);
   const [showGifPicker, setShowGifPicker] = useState(false);
   const [showCatchUp, setShowCatchUp] = useState(false);
   const requestRecap = useCallback((choice: { period: CatchUpPeriod } | { text: string }) => {
@@ -820,7 +820,6 @@ const LiveChatScreen: React.FC = () => {
       } else {
         addReaction(messageId, emoji);
       }
-      setShowReactionPicker(null);
     },
     [myAddress, addReaction, removeReaction]
   );

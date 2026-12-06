@@ -254,7 +254,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const composerKeyboard = useComposerKeyboard(0, { gap: 0 });
   const inputLift = composerKeyboard.lift;
   const [inputBarHeight, setInputBarHeight] = useState(60);
-  const listBottomPadding = inputBarHeight + inputLift;
+  const listContentStyle = useMemo(() => ({
+    flexGrow: 1,
+    justifyContent: "flex-end" as const,
+    paddingTop: inputBarHeight + inputLift,
+    paddingBottom: 8,
+  }), [inputBarHeight, inputLift]);
 
   const convId = route?.params?.conversationId as ID | undefined;
   const targetAddress = route?.params?.targetAddress;
@@ -769,8 +774,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   const scrollViewPositionRef = useRef(0.3);
   const highlightAndScroll = useCallback(
     (messageId: string) => {
-      const idx = messageList.findIndex((m) => m._id === messageId);
-      if (idx < 0) return;
+      // Keep the reply handler handed to every bubble stable when a single
+      // reaction changes. The latest row index is already maintained below.
+      const idx = unreadStateRef.current.indices.get(messageId);
+      if (idx === undefined) return;
       takeScrollControl();
       setHighlightedId(null);
       scrollRetryRef.current = 0;
@@ -785,7 +792,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         setTimeout(() => setHighlightedId(null), 4000);
       }, 300);
     },
-    [messageList, takeScrollControl],
+    [takeScrollControl],
   );
 
   // The target of a pinned banner or quoted reply can sit far beyond the
@@ -2529,7 +2536,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         </View>
       );
     },
-    [isMine, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, highlightedId, undecryptableRuns, expandUnreadable, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
+    [isMine, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
   );
 
   // The temp id a line was drawn under stays its key after the send lands.
@@ -2729,12 +2736,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               // and reads down, instead of stranding them on the composer
               // with an empty screen above. A full chat fills the space and
               // still anchors to the newest message.
-              contentContainerStyle={{
-                flexGrow: 1,
-                justifyContent: "flex-end",
-                paddingTop: listBottomPadding,
-                paddingBottom: 8,
-              }}
+              contentContainerStyle={listContentStyle}
               keyboardShouldPersistTaps="handled"
               onScroll={onScroll}
               {...panelEvents}
