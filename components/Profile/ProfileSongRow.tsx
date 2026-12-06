@@ -139,6 +139,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
   stopRef.current = () => pause(false);
 
   const start = useCallback((byItself: boolean, from?: number) => {
+    if (!player || (navigation && !navigation.isFocused())) return;
     if (!byItself) {
       setProfileSongAutoplayAllowed(true);
       if (getAudioPostPlaybackState().isPlaying) pauseAudioPost();
@@ -147,7 +148,6 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
     startedAt.current = Date.now();
     auto.current = byItself;
     stopFade();
-    if (!player) return;
     try {
       const at = player.currentTime || 0;
       if (from != null) void player.seekTo(from);
@@ -167,13 +167,14 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
         if (k >= 1) stopFade();
       }, 80);
     }
-  }, [player, song.start, song.end, onFocusLost]);
+  }, [player, song.start, song.end, onFocusLost, navigation]);
 
   // The bar under the row: drag (or tap) anywhere inside the picked part.
   const [barWidth, setBarWidth] = useState(0);
   const [dragAt, setDragAt] = useState<number | null>(null);
   const scrub = useRef({ barWidth, playing, start, player, song });
   scrub.current = { barWidth, playing, start, player, song };
+  const originX = useRef(0);
   const scrubMoved = useRef(false);
   const atFor = (x: number) => {
     const { barWidth: w, song: sg } = scrub.current;
@@ -186,19 +187,21 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
     onPanResponderTerminationRequest: () => !scrubMoved.current,
     onShouldBlockNativeResponder: () => true,
     onPanResponderGrant: (e) => {
+      progress.stopAnimation();
+      originX.current = e.nativeEvent.locationX;
       scrubMoved.current = false;
       const { k, at } = atFor(e.nativeEvent.locationX);
       progress.setValue(k);
       setDragAt(at);
     },
-    onPanResponderMove: (e, g) => {
+    onPanResponderMove: (_, g) => {
       if (Math.abs(g.dx) > 4) scrubMoved.current = true;
-      const { k, at } = atFor(e.nativeEvent.locationX);
+      const { k, at } = atFor(originX.current + g.dx);
       progress.setValue(k);
       setDragAt(at);
     },
-    onPanResponderRelease: (e) => {
-      const { at } = atFor(e.nativeEvent.locationX);
+    onPanResponderRelease: (_, g) => {
+      const { at } = atFor(originX.current + g.dx);
       setDragAt(null);
       const { playing: on, start: play, player: p } = scrub.current;
       startedAt.current = Date.now();
@@ -283,7 +286,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
         </View>
       </TouchableOpacity>
       {/* Drag or tap the bar to jump anywhere in the picked part. */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 10, height: 30 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 10, height: 40 }}>
         <View
           testID="profile-song-bar"
           accessible
@@ -298,14 +301,12 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
             if (playing) { try { void player?.seekTo(at); } catch { /* released */ } } else start(false, at);
           }}
           onLayout={(e: LayoutChangeEvent) => setBarWidth(e.nativeEvent.layout.width)}
-          hitSlop={{ top: 8, bottom: 8 }}
-          style={{ flex: 1, height: 30, justifyContent: "center" }}
+          style={{ flex: 1, height: 40, justifyContent: "center" }}
           {...scrubber.panHandlers}
         >
           <View pointerEvents="none" style={{ height: 3, borderRadius: 2, backgroundColor: c.hairline, overflow: "hidden" }}>
             <Animated.View style={{ height: 3, backgroundColor: c.ink, width: progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }} />
           </View>
-          {/* The knob always shows, so it reads as something to drag. */}
           {barWidth > 0 ? (
             <Animated.View
               pointerEvents="none"
@@ -316,11 +317,9 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
             />
           ) : null}
         </View>
-        {shownAt != null ? (
-          <Text testID="profile-song-time" style={{ color: dragAt != null ? c.ink : c.ink2, fontSize: 11.5, fontWeight: dragAt != null ? "700" : "500", fontVariant: ["tabular-nums"], minWidth: 30, textAlign: "right" }}>
-            {clock(shownAt)}
-          </Text>
-        ) : null}
+        <Text testID="profile-song-time" style={{ color: dragAt != null ? c.ink : c.ink2, fontSize: 11.5, fontWeight: dragAt != null ? "700" : "500", fontVariant: ["tabular-nums"], minWidth: 40, textAlign: "right" }}>
+          {clock(shownAt ?? song.start)}
+        </Text>
       </View>
     </View>
   );

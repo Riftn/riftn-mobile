@@ -14,6 +14,10 @@ import { copyToClipboard } from "../../libs/clipboard.utils";
 import { toastSuccess } from "../../libs/toast";
 import { Collapsible, CollapsibleChevron } from "../ui/Collapsible";
 
+function unreadableAudio(error?: string | null) {
+  return /invalid_audio|corrupt|no audio|audio stream|playable audio/i.test(error || "");
+}
+
 function formatTimestamp(seconds: number) {
   const s = Math.max(0, Math.floor(seconds || 0));
   const h = Math.floor(s / 3600);
@@ -45,19 +49,17 @@ const TranscriptLine = React.memo(function TranscriptLine({ segment, onSeek, onC
   );
 });
 
-/** The speech service rejects videos with no usable sound track. That is not
- * worth a retry, and its raw reply must never reach the screen. */
-function unreadableAudio(error?: string | null) {
-  return /invalid_audio|corrupt|no audio|audio stream|playable audio/i.test(error || "");
-}
-
 export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number | string; onSeek?: (seconds: number) => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const { transcript, status, inFlight, canRetry, isLoading, start } = useTranscript("video", String(tokenId), open);
+  const { transcript, status, inFlight, canRetry, isLoading, start, refetch, readFailed, startFailed } = useTranscript("video", String(tokenId), open);
 
-  const segments = transcript?.segments ?? NO_SEGMENTS;
+  const segments = useMemo(() => {
+    if (transcript?.segments?.length) return transcript.segments;
+    const text = transcript?.full_text?.trim();
+    return text ? [{ start: 0, end: transcript?.duration_seconds ?? 0, text }] : NO_SEGMENTS;
+  }, [transcript]);
   const chapters = transcript?.chapters ?? [];
   const overview = transcript?.summary ?? null;
   const q = query.trim().toLowerCase();
@@ -88,7 +90,7 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
       <Pressable onPress={() => setOpen((v) => !v)} style={styles.head} accessibilityRole="button">
         <View style={styles.headLeft}>
           <Icon name="FileText" size={16} color="rgba(255,255,255,0.7)" />
-          <Text style={styles.title}>{t("copy.721164f0dc70", { defaultValue: "Transcript" })}</Text>
+          <Text style={styles.title}>{t("transcript.title", { defaultValue: "Transcript" })}</Text>
           {status === "ready" && (
             <Text style={styles.faint}>
               · {segments.length}
@@ -109,7 +111,13 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
             </View>
           )}
 
-          {!isLoading && status === "absent" && (
+          {readFailed && (
+            <Pressable style={styles.button} onPress={() => void refetch()}>
+              <Text style={styles.buttonText}>{t("transcript.retry")}</Text>
+            </Pressable>
+          )}
+          {startFailed && !inFlight && status !== "ready" && <Text style={styles.error}>{t("transcript.startFailed")}</Text>}
+          {!isLoading && !readFailed && status === "absent" && (
             <View style={styles.empty}>
               <Text style={styles.value}>{t("copy.5ae4bb109db7", { defaultValue: "No transcript yet" })}</Text>
               <Text style={[styles.muted, { textAlign: "center" }]}>
@@ -130,7 +138,12 @@ export default function TranscriptSection({ tokenId, onSeek }: { tokenId: number
             </View>
           )}
 
-          {status === "empty" && (
+          {status === "empty" && canRetry && (
+            <Pressable style={styles.button} onPress={() => void start()}>
+              <Text style={styles.buttonText}>{t("transcript.retry")}</Text>
+            </Pressable>
+          )}
+          {(status === "empty" || (status === "ready" && segments.length === 0)) && (
             <Text style={styles.muted}>
               {t("copy.4c2ea0ddf64b", {
                 defaultValue: "This video has no speech in it, so there is nothing to transcribe.",

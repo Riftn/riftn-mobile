@@ -111,6 +111,10 @@ it('stops every ringing phone when nobody answers', async () => {
 it('joins without ringing anyone and keeps the room open while you wait', async () => {
   const { result } = renderHook(useCall);
   await join(result, 'video');
+  act(() => { handler.onJoinChannelSuccess({}, 0); });
+  expect(result.current.isCallActive).toBe(true);
+  expect(result.current.isRinging).toBe(false);
+  expect(result.current.currentCall?.status).toBe('connected');
   expect(mockInsert).not.toHaveBeenCalled();
   expect(mockTrack).toHaveBeenLastCalledWith({ uid: groupCallUid(mockWallet), wallet: mockWallet, type: 'video', cam: true });
   await act(async () => { jest.advanceTimersByTime(120_000); await flush(); });

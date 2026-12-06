@@ -488,17 +488,13 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 </Pressable>
               )}
               <StreamerBadge address={address} canSelect />
-              {/* Beside the name's badge: one special badge for an early
-                  supporter, then the creator/business category (it used to be
-                  a grey line of text under the bio). Milestone medals stay in
-                  the Badge Museum. */}
               {showEarlySupporterBadge(user?.customs as Record<string, unknown> | undefined, showBadgeChips) && <EarlySupporterChip address={address} username={user?.username} />}
-              <CategoryBadge customs={user?.customs as Record<string, unknown> | undefined} />
             </View>
           </View>
 
           {/* Username + wallet address */}
           <View className="flex-row items-center mt-0.5 gap-2 flex-wrap">
+              <CategoryBadge customs={user?.customs as Record<string, unknown> | undefined} />
             {!!username && (
               <TouchableOpacity onPress={() => copyToClipboard(username)} activeOpacity={0.7} style={{ flexShrink: 1, maxWidth: "100%" }}>
                 <Text className="text-zinc-400" numberOfLines={1} style={{ fontSize: 15, lineHeight: 21 }}>@{username}</Text>
