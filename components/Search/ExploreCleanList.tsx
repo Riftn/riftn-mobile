@@ -1,3 +1,4 @@
+import { topicLabels } from "../../libs/exploreTopicLabels";
 /**
  * Explore's clean list
  * ====================
@@ -58,15 +59,6 @@ function useTopTickers() {
 }
 
 type CategoryWordItem = { id: string | null; name: string };
-
-const topicLabels: Record<string, string> = {
-  general: "settings.general", funny: "liveStudio.bot.personalities.funny",
-  humor: "exploreTopics.humor", humour: "exploreTopics.humor", life: "exploreTopics.life",
-  meme: "editor.templates.meme.title", music: "explorePage.music", gaming: "explorePage.gaming",
-  art: "explorePage.art", entertainment: "explorePage.entertainment", finance: "miniApps.category.finance",
-  sport: "welcome.topic.sports", sports: "welcome.topic.sports", travel: "welcome.topic.travel",
-  comedy: "welcome.topic.comedy", tech: "welcome.topic.tech", food: "welcome.topic.food", news: "welcome.topic.news",
-};
 
 function TopicWord({ name }: { name: string }) {
   const { i18n } = useTranslation();

@@ -10,6 +10,7 @@ import {
   ScrollView,
   Alert,
   TouchableOpacity,
+  Pressable,
   StyleSheet,
   useWindowDimensions,
   BackHandler,
@@ -1231,7 +1232,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       else if (Math.abs(moved) > 0.3) next = from + (moved > 0 ? 1 : -1);
       next = Math.max(0, Math.min(tabCount - 1, next));
       tabPos.value = withTiming(next, TAB_TIMING);
-      if (next !== from) runOnJS(setMenuTab)(next);
+      if (next !== tabIndex) runOnJS(setMenuTab)(next);
     });
   const tabStripStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: -stripPos.value * tabPageWidth }],
@@ -1809,15 +1810,15 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                             ? (
                               <View>
                                 {group.items.length === 0 ? (
-                                  <View testID="menu-favorites-empty" style={[styles.favoritesEmpty, { borderColor: hairline }]}>
-                                    <Icon name="Star" size={34} color="#A1A1AA" />
+                                  <Pressable accessibilityRole="button" onPress={() => setFavoritesEditOpen(true)} testID="menu-favorites-empty" style={[styles.favoritesEmpty, { borderColor: hairline }]}>
+                                    <Icon name="Star" size={22} color="#A1A1AA" />
                                     <Text style={[styles.favoritesEmptyTitle, { color: appTheme.colors.foreground }]}>
                                       {t("nav.favorites.emptyTitle", "Add your favorites")}
                                     </Text>
                                     <Text style={styles.favoritesEmptyHint}>
                                       {t("nav.favorites.emptyHint", "Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.")}
                                     </Text>
-                                  </View>
+                                  </Pressable>
                                 ) : dragHere ? dragGrid(true) : (
                                   <View style={styles.grid}>{group.items.map((item) => renderPlain(item, bigTileWidth, true))}</View>
                                 )}
@@ -2286,15 +2287,15 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
   },
   favoritesEmpty: {
-    minHeight: 200,
+    minHeight: 88,
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
-    borderRadius: 18,
+    gap: 4,
+    borderRadius: 14,
     borderWidth: 1,
     borderStyle: "dashed",
-    paddingHorizontal: 24,
-    paddingVertical: 28,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   favoritesEmptyTitle: { fontSize: 15, fontWeight: "700", textAlign: "center" },
   favoritesEmptyHint: { fontSize: 13, lineHeight: 18, color: "#A1A1AA", textAlign: "center" },

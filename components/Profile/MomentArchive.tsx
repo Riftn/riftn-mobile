@@ -73,11 +73,22 @@ function ArchiveItems({ address, canSeeMature }: { address: string; canSeeMature
     <ScrollView horizontal contentContainerStyle={{ alignItems: 'center', gap: 8, paddingVertical: 6 }}>
       {items.map(item => {
         const date = new Date(item.createdAt).toLocaleDateString(i18n.language?.replace('_', '-'));
+        const stats = ([
+          ['eye-outline', item.viewCount, t('stories.viewsCount', { formatted: item.viewCount })],
+          ['heart-outline', item.likeCount, t('postInfo.likes', { defaultValue: 'Likes' })],
+          ['chatbubble-outline', item.replyCount, t('stories.replies')],
+        ] as const).filter(([, count]) => typeof count === 'number');
         return (
-          <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={date}
-            onPress={() => void open(item.id)} className="h-28 w-20 items-center justify-center overflow-hidden rounded-xl bg-zinc-800">
-            <Ionicons name="film-outline" size={22} color="white" />
-            <Text className="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-1 text-center text-xs text-white">{date}</Text>
+          <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={[date, ...stats.map(([icon, count, label]) => icon === 'eye-outline' ? label : label + ' ' + count)].join(', ')}
+            onPress={() => void open(item.id)} className="rounded-2xl bg-zinc-900" style={{ minWidth: 134, padding: 14, gap: 8 }}>
+            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>{date}</Text>
+            {stats.map(([icon, value]) => (
+              <View key={icon} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Ionicons name={icon} size={16} color="#fff" />
+                <Text style={{ color: '#fff', fontWeight: '600', fontVariant: ['tabular-nums'] }}>{value?.toLocaleString()}</Text>
+              </View>
+            ))}
+            {!stats.length && <Ionicons name="film-outline" size={22} color="white" />}
           </Pressable>
         );
       })}
