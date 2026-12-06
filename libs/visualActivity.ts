@@ -48,6 +48,8 @@ export function createVisualActivity() {
 }
 
 export const visualActivity = createVisualActivity();
+// A profile can slide out and stay mounted without its navigation route blurring.
+export const ProfileSongVisibleContext = createContext(true);
 export const FeedPlaybackActiveContext = createContext(true);
 export const useFeedPlaybackAllowed = () => {
   const surfaceActive = useContext(FeedPlaybackActiveContext);

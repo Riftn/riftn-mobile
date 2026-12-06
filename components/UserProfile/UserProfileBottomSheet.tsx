@@ -2,7 +2,7 @@ import { usePerfProbe } from "../../libs/perfTrace";
 import React, { memo, useCallback, useDeferredValue, useEffect, useRef, useState, type ComponentType } from 'react';
 import ProfileSurface, { PROFILE_OPEN_MS } from './ProfileSurface';
 import { Platform, StyleSheet, View } from 'react-native';
-import { FeedPlaybackActiveContext } from '../../libs/visualActivity';
+import { FeedPlaybackActiveContext, ProfileSongVisibleContext } from '../../libs/visualActivity';
 import RouteLoadingShell from '../../navigation/RouteLoadingShell';
 import StandaloneTabBar from '../../navigation/StandaloneTabBar';
 
@@ -80,7 +80,9 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
     <ProfileSurface visible={visible} keepMounted={!!usernameOrAddress} onClose={onClose} onOpenComplete={complete} onCloseComplete={onCloseComplete}>
       {/* A parked profile holds no players and runs no ambient motion. */}
       <FeedPlaybackActiveContext.Provider value={!parked}>
-        {Content ? <Content {...props} visible={contentVisible} /> : visible || usernameOrAddress ? <RouteLoadingShell profile onBack={onClose} /> : null}
+        <ProfileSongVisibleContext.Provider value={visible && !parked}>
+          {Content ? <Content {...props} visible={contentVisible} /> : visible || usernameOrAddress ? <RouteLoadingShell profile onBack={onClose} /> : null}
+        </ProfileSongVisibleContext.Provider>
       </FeedPlaybackActiveContext.Provider>
       {Platform.OS === 'android' ? null : bar}
     </ProfileSurface>
