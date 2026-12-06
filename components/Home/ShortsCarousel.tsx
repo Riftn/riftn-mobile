@@ -7,7 +7,7 @@
  * the same size, so the posts under it never move.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, FlatList, useWindowDimensions, type ListRenderItem } from "react-native";
+import { View, FlatList, Platform, useWindowDimensions, type ListRenderItem } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useNavigation } from "@react-navigation/native";
 import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
@@ -18,6 +18,8 @@ import { useShortsRotation, type ShortsHistoryStore } from '../../hooks/useShort
 import { shortsBatchCount } from '../../libs/shortsRotation';
 import { useHorizontalScrollGuard } from "../../context/PagerGestureContext";
 import { getUnifiedFeed, type UnifiedFeedItem } from "../../services/feed.unified.service";
+import { getPlaybackUrl } from "../../libs/misc";
+import { preparePostMediaNavigation } from "../../libs/post-media-session";
 import { isShortsPhoto } from "../../libs/shortsPhotos";
 import { runWhenSettled } from "../../libs/run-when-settled";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -167,6 +169,14 @@ const ShortsCarousel: React.FC<{
   const navigation = useNavigation<any>();
 
   const handlePress = useCallback((index: number) => {
+    const item = items[index];
+    if (!item) return;
+    if (Platform.OS === "android" && item.postType !== "feed-images") {
+      // The viewer can inherit an inline feed player already at the end.
+      // Prepare that handoff before the viewer starts listening for completion.
+      const url = getPlaybackUrl({ tokenId: item.tokenId ?? item.id, hlsUrl: item.hlsUrl });
+      preparePostMediaNavigation(url, { replayEndingVideo: true });
+    }
     onViewerOpen();
     navigation.navigate(ScreenNames.ShortsViewer, {
       initialIndex: index,
