@@ -9,6 +9,7 @@ const motionListeners = new Set<Listener>();
 const idleListeners = new Set<Listener>();
 const interruptions = new Set<Listener>();
 let settledAt = -Infinity;
+let lastListStop = -Infinity;
 
 export const isFeedScrolling = () => feeds.size > 0;
 export const isAnyListScrolling = () => isFeedScrolling() || panels.size > 0;
@@ -41,11 +42,63 @@ export function setFeedScrolling(moving: boolean, owner = defaultOwner, panel = 
     return;
   }
   if (!group.delete(owner)) return;
+  if (!isAnyListScrolling()) lastListStop = Date.now();
   if (!panel && !feeds.size) {
     settledAt = Date.now();
     listeners.forEach(fn => fn());
   }
-  if (!isAnyListScrolling()) idleListeners.forEach(fn => fn());
+  if (!isAnyListScrolling()) {
+    idleListeners.forEach(fn => fn());
+    scheduleDrain();
+  }
+}
+
+// Optional work shares one wake-up. A second flick restarts the quiet period,
+// including a flick that begins AND finishes between timer callbacks. Keep
+// unrelated timers and user actions outside this queue.
+export const LIST_QUIET_MS = 180;
+const backlog = new Set<Listener>();
+let wake: ReturnType<typeof setTimeout> | undefined;
+const delayLeft = () => Math.min(LIST_QUIET_MS, lastListStop + LIST_QUIET_MS - Date.now());
+
+function scheduleDrain(minDelay = 0) {
+  if (!backlog.size || wake !== undefined || isAnyListScrolling()) return;
+  wake = setTimeout(drain, Math.max(minDelay, delayLeft()));
+}
+
+function drain() {
+  wake = undefined;
+  if (isAnyListScrolling()) return;
+  if (delayLeft() > 0) return scheduleDrain();
+  const started = Date.now();
+  let n = 0;
+  try {
+    for (const job of backlog) {
+      backlog.delete(job);
+      job();
+      if (++n >= 4 || Date.now() - started >= 4 || isAnyListScrolling()) break;
+    }
+  } finally {
+    scheduleDrain(16);
+  }
+}
+
+/** Runs immediately if already quiet. Cancel when the owning view disappears. */
+export function afterListsQuiet(work: Listener): () => void {
+  if (!isAnyListScrolling() && delayLeft() <= 0 && !backlog.size) {
+    work();
+    return () => {};
+  }
+  const job = () => work();
+  backlog.add(job);
+  scheduleDrain();
+  return () => {
+    backlog.delete(job);
+    if (!backlog.size && wake !== undefined) {
+      clearTimeout(wake);
+      wake = undefined;
+    }
+  };
 }
 
 /** A stop tap can reach JS just after Android reports the momentum end. */
@@ -61,7 +114,10 @@ export function captureScrollStopTouch(): boolean {
 export function __resetScrollActivityForTests(): void {
   feeds.clear();
   panels.clear();
-  settledAt = -Infinity;
+  settledAt = lastListStop = -Infinity;
+  backlog.clear();
+  if (wake !== undefined) clearTimeout(wake);
+  wake = undefined;
   listeners.clear();
   startListeners.clear();
   idleListeners.clear();

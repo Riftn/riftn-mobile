@@ -1,3 +1,6 @@
+import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
+import { createUnreadJumpCount } from "../../libs/unreadJumpCount";
+import { communityListWindow } from "../../libs/chatListWindow";
 import { useChatTextScale } from "../../hooks/useAppPrefs";
 import { formatClockTime } from "../../libs/date.util";
 import { openMessageReport } from "../common/MessageReportHost";
@@ -105,7 +108,7 @@ import RoundVideoNote from "../DM/RoundVideoNote";
 import { askAiAdmin, getCommunityMemberRow } from "../../services/communities.service";
 import { MemberActionsSheet, canTargetMember } from "./manage/MemberActionsSheet";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
-import { UnreadMarker, UnreadJumpButton } from "../DM/UnreadJump";
+import { UnreadMarker, ThreadJumpButton } from "../DM/UnreadJump";
 import { sentBubbleColor } from "../DM/sentBubbleColor";
 import { useAppTheme } from "../../context/ThemeContext";
 import type { UnreadAnchor } from "../../libs/chatUnreadAnchor";
@@ -762,7 +765,7 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
   const readSpotPagesRef = useRef(0);
   const readTrackingRef = useRef(false);
   const unreadPlacedRef = useRef(false);
-  const [unreadBelow, setUnreadBelow] = useState(0);
+  const [jumpCount] = useState(createUnreadJumpCount);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   useEffect(() => {
@@ -863,11 +866,11 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
       if (index !== undefined && index > range.max) below++;
       else if (readTrackingRef.current) pending.delete(id);
     }
-    setUnreadBelow(below);
+    jumpCount.set(atBottomRef.current ? 0 : below);
     const at = indices.get(unreadAnchorRef.current?.id ?? "") ?? -1;
     setUnreadMarkerAbove(at >= 0 && at < range.min);
     if (at >= range.min && at <= range.max) setUnreadMarkerSeen(true);
-  }, []);
+  }, [jumpCount]);
   useEffect(refreshUnreadJump, [rowIndex, unreadAnchor, refreshUnreadJump]);
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ index: number | null }> }) => {
     const idx = viewableItems.map((v) => v.index).filter((i): i is number => typeof i === "number");
@@ -1182,13 +1185,22 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
     viewportHRef.current = layoutMeasurement.height;
     contentHRef.current = contentSize.height;
     if (fromBottom > 12 && Date.now() < liftGuardUntilRef.current) return;
+    const wasAtBottom = atBottomRef.current;
     atBottomRef.current = fromBottom <= 12;
+    if (wasAtBottom && !atBottomRef.current) refreshUnreadJump();
     setShowJump(fromBottom > 40);
     if (atBottomRef.current && readTrackingRef.current) {
       pendingUnread.current.clear();
-      setUnreadBelow(0);
+      jumpCount.set(0);
     }
+  }, [jumpCount, refreshUnreadJump]);
+  const takeScrollControl = useCallback(() => {
+    liftGuardUntilRef.current = 0;
+    unreadPlacedRef.current = true;
+    readTrackingRef.current = true;
+    setReadDecided(true);
   }, []);
+  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl });
   const holdAtBottom = useCallback(() => {
     if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
   }, []);
@@ -1320,16 +1332,11 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           initialNumToRender={20}
-          maxToRenderPerBatch={20}
+          {...communityListWindow}
           onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
           onScroll={handleListScroll}
-          onScrollBeginDrag={() => {
-            liftGuardUntilRef.current = 0;
-            unreadPlacedRef.current = true;
-            readTrackingRef.current = true;
-            setReadDecided(true);
-          }}
+          {...panelEvents}
           scrollEventThrottle={16}
           onContentSizeChange={holdAtBottom}
           // The keyboard shrinks the list from below. A list that is not
@@ -1344,13 +1351,15 @@ export function CommunityChatPanel({ community, membership, isMember, onJoin, jo
           // Same control as DMs: up to the unread line until it has been seen,
           // then down to the newest, with the unread lines still below.
           const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-          const show = up || showJump || (!atBottomRef.current && unreadBelow > 0) || isHistoryWindow;
+          const show = up || showJump || isHistoryWindow;
           return (
             <View style={styles.jumpWrap} pointerEvents="box-none">
-              <UnreadJumpButton
+              <ThreadJumpButton
                 show={show}
                 up={up}
-                count={atBottomRef.current ? 0 : unreadBelow}
+                counter={jumpCount}
+                hideCount={false}
+                showIfUnread
                 onPress={up ? scrollToUnreadMarker : () => void jumpToLatest()}
               />
             </View>

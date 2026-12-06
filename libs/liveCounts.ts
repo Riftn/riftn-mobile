@@ -99,8 +99,12 @@ export function mergeLiveCounts(
   }
   if (!fresh.size) return;
 
-  for (const root of FEED_ROOTS) {
-    for (const query of queryClient.getQueryCache().findAll({ queryKey: [root] })) {
+  // One traversal covers every feed and boost, even on long-lived sessions
+  // with thousands of unrelated cached queries.
+  for (const query of queryClient.getQueryCache().getAll()) {
+    const root = query.queryKey[0];
+    if (typeof root !== "string") continue;
+    if (FEED_ROOTS.includes(root)) {
       const data = query.state.data as
         | InfiniteData<{ result?: RawFeedRow[] }>
         | undefined;
@@ -132,15 +136,8 @@ export function mergeLiveCounts(
       queryClient.setQueryData(query.queryKey, { ...data, pages }, {
         updatedAt: query.state.dataUpdatedAt,
       });
-    }
-  }
-
-  // The boosted posts Home deals in sit in caches of their own, one post each,
-  // and the organic copy is filtered out of the list so it never shows twice.
-  // Left out of this, the card at the top of Home kept the views and reactions
-  // it was first fetched with for as long as the app stayed open.
-  for (const root of SINGLE_POST_ROOTS) {
-    for (const query of queryClient.getQueryCache().findAll({ queryKey: [root] })) {
+    } else if (SINGLE_POST_ROOTS.includes(root)) {
+      // Boosts live in their own caches, outside the organic pages.
       const data = query.state.data as { result?: RawFeedRow } | undefined;
       const item = data?.result;
       if (!item || typeof item !== "object") continue;

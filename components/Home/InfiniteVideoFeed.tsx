@@ -749,7 +749,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // than rendered, but only when the list is known complete: a failed or
   // truncated fetch must not empty the Live tab, so a missing row then means
   // "unknown", and unknown renders.
-  const liveStreams = useLiveStreams(active);
+  const liveStreams = useLiveStreams(active && isFocused && surfaceActive);
 
   const items = useMemo<FeedItem[]>(() => {
     // Nothing to fold in, and nothing proven about what is missing.
@@ -838,7 +838,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // Boosts queue in the order they were booked: the oldest holds the top
   // row, each later one sits three posts below the one before, and when the
   // oldest ends everything moves up. A newer boost never pushes an older one out.
-  const { data: boostQueue } = useBoostQueue(showBoostSlot);
+  const { data: boostQueue } = useBoostQueue(showBoostSlot && active && isFocused && surfaceActive);
   const boostSlot = showBoostSlot ? boostQueue?.[0] : undefined;
   const queuedBoostIds = useMemo(
     () => (showBoostSlot ? (boostQueue ?? []).slice(1).map(b => String(b.tokenId)) : []),

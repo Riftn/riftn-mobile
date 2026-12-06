@@ -1,3 +1,5 @@
+import { afterListsQuiet } from "./scrollActivity";
+
 /** Persist a small set of dimensions so revisits reserve space before decoding. */
 export function createMediaAspectCache(read: () => string | null | undefined, write: (value: string) => void) {
   const entries = new Map<string, number>();
@@ -24,8 +26,10 @@ export function createMediaAspectCache(read: () => string | null | undefined, wr
       if (entries.size > 250) entries.delete(entries.keys().next().value!);
       if (timer) return;
       timer = setTimeout(() => {
-        timer = undefined;
-        try { write(JSON.stringify([...entries])); } catch { /* Quota/private mode. */ }
+        afterListsQuiet(() => {
+          timer = undefined;
+          try { write(JSON.stringify([...entries])); } catch { /* Quota/private mode. */ }
+        });
       }, 500);
     },
   };

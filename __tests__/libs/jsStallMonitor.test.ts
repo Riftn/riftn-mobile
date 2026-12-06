@@ -1,3 +1,4 @@
+import { setFeedScrolling } from "../../libs/scrollActivity";
 import { AppState } from "react-native";
 import { __resetJsStallMonitorForTests, flushStalls, installJsStallMonitor, summarizeStalls } from "../../libs/jsStallMonitor";
 
@@ -37,6 +38,19 @@ describe("js stall monitor", () => {
     const [component, , options] = reportError.mock.calls[0];
     expect(component).toBe("JsStall");
     expect(options.metadata).toMatchObject({ n: 1, max: 1500, theme: "hazy", routes: [{ route: "Home", n: 1, max: 1500 }] });
+  });
+
+  it("distinguishes late heartbeats near scrolling without adding a timer", () => {
+    installJsStallMonitor(() => "LiveChat");
+    setFeedScrolling(true);
+    tick(250);
+    setFeedScrolling(false);
+    tick(250 + 1200);
+    tick(250 + 2000);
+    flushStalls();
+    expect(reportError.mock.calls[0][2].metadata.routes).toEqual([
+      { route: "LiveChat", n: 2, max: 2000, scrollN: 1, scrollMax: 1200 },
+    ]);
   });
 
   it("does not count time spent in the background", () => {

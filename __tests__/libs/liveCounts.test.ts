@@ -30,6 +30,17 @@ describe("mergeLiveCounts", () => {
     queryClient = new QueryClient();
   });
 
+  it("walks the cache once across all feed roots and boosts", () => {
+    queryClient.setQueryData(KEY, feed([{ tokenId: 10, views: 1 }]));
+    queryClient.setQueryData(["boosted-post", 10], { result: { tokenId: 10, views: 1 } });
+    const scan = jest.spyOn(queryClient.getQueryCache(), "getAll");
+    mergeLiveCounts(queryClient, [{ tokenId: 10, views: 7 }]);
+    expect(scan).toHaveBeenCalledTimes(1);
+    expect(rowsIn(queryClient)[0].views).toBe(7);
+    expect(queryClient.getQueryData(["boosted-post", 10])).toMatchObject({ result: { views: 7 } });
+    scan.mockRestore();
+  });
+
   it("lifts counts onto the cached card", () => {
     queryClient.setQueryData(
       KEY,

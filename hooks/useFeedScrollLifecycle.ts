@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import { NavigationContext } from '@react-navigation/native';
 import type { ScrollViewProps } from 'react-native';
 import { setFeedScrolling, subscribeScrollInterruption } from '../libs/scrollActivity';
 
@@ -8,6 +9,7 @@ const HANDOFF_MS = 120;
 const LOST_MOMENTUM_END_MS = 15_000;
 
 export function useFeedScrollLifecycle(onBegin?: () => void, onSettled?: () => void, active = true, panel = false) {
+  const navigation = useContext(NavigationContext);
   const callbacks = useRef({ onBegin, onSettled, active });
   callbacks.current = { onBegin, onSettled, active };
   const owner = useMemo(() => Symbol('list'), []);
@@ -54,9 +56,12 @@ export function useFeedScrollLifecycle(onBegin?: () => void, onSettled?: () => v
     if (!active) settle();
   }, [active, settle]);
   useEffect(() => {
+    // A screen can stay mounted after a push or tab change, with no end-drag
+    // callback. Release just its own owner even while React is frozen.
+    const blur = navigation?.addListener?.('blur', settle);
     const off = subscribeScrollInterruption(settle);
-    return () => { off(); finish(false); };
-  }, [finish, settle]);
+    return () => { blur?.(); off(); finish(false); };
+  }, [finish, settle, navigation]);
   return { begin, endDrag, momentumBegin, momentumEnd, settle };
 }
 
