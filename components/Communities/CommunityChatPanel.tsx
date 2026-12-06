@@ -11,6 +11,9 @@ import { useDraftState } from '../../hooks/useDraftState';
 import BadgeArtwork from "../common/BadgeArtwork";
 import ChatPetBadge from "../Pet/ChatPetBadge";
 import SwipeToReply from "../Chat/SwipeToReply";
+import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
+import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
+import MessageActionLayer from "../Chat/MessageActionLayer";
 /**
  * CommunityChatPanel
  * ==================
@@ -50,6 +53,7 @@ import {
   FlatList,
   ActivityIndicator,
   Modal,
+  Platform,
   StyleSheet,
 } from "react-native";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
@@ -170,12 +174,14 @@ const messageKey = (m: CommunityChatMessage) => m.id;
 
 // ─── Message row ─────────────────────────────────────────────────────────────
 
+type HeldLine = { message: CommunityChatMessage; layout?: MessageLayout };
+
 interface ChatRowProps {
   message: CommunityChatMessage;
   myAddress: string;
   flashing: boolean;
   canReact: boolean;
-  onLongPress: (message: CommunityChatMessage) => void;
+  onLongPress: (held: HeldLine) => void;
   onToggleReaction: (id: string, emoji: string) => void;
   onShowReactors: (message: CommunityChatMessage, emoji: string) => void;
   onOpenProfile: (identifier: string, wallet?: string) => void;
@@ -185,6 +191,11 @@ interface ChatRowProps {
 const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReact, onLongPress, onToggleReaction, onShowReactors, onOpenProfile, onJumpToMessage }) => {
   const { t } = useTranslation();
 
+  const rowRef = useRef<View>(null);
+  const holdMessage = useCallback(() => {
+    if (Platform.OS !== "android") return onLongPress({ message });
+    measureMessageRow(rowRef, layout => onLongPress({ message, layout }));
+  }, [message, onLongPress]);
   const isMe = !!myAddress && message.wallet_address?.toLowerCase() === myAddress;
   const bubbleTheme = useAppTheme();
   const displayName =
@@ -243,7 +254,9 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
 
   return (
     <Pressable
-      onLongPress={() => onLongPress(message)}
+      ref={rowRef}
+      collapsable={false}
+      onLongPress={holdMessage}
       delayLongPress={300}
       className={`flex-row items-end gap-2 px-3 pt-0.5 pb-1.5 ${isMe ? "justify-end" : "justify-start"}`}
       style={flashing ? styles.flash : undefined}
@@ -283,7 +296,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
           <Pressable
             className="bg-white/5 rounded-lg px-2.5 py-1.5 mb-1"
             onPress={() => void onJumpToMessage(message.reply_to!.id)}
-            onLongPress={() => onLongPress(message)}
+            onLongPress={holdMessage}
             delayLongPress={300}
             accessibilityRole="button"
             accessibilityLabel={t("communities.jumpToReply", { defaultValue: "Jump to replied message" })}
@@ -299,7 +312,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
 
         {message.message_type === "video_note" && !!message.image_url ? (
           <View style={{ marginTop: 2, marginBottom: 4 }}>
-            <RoundVideoNote uri={message.image_url} onLongPress={() => onLongPress(message)} />
+            <RoundVideoNote uri={message.image_url} onLongPress={holdMessage} />
           </View>
         ) : message.message_type === "voice" && !!message.image_url ? (
           <View style={{ marginBottom: 4, maxWidth: 260 }}>
@@ -308,7 +321,7 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
         ) : !!message.image_url && (
           <Pressable
             onPress={() => setViewing([message.image_url!])}
-            onLongPress={() => onLongPress(message)}
+            onLongPress={holdMessage}
             delayLongPress={300}
             accessibilityRole="imagebutton"
           >
@@ -326,12 +339,12 @@ const ChatRow: React.FC<ChatRowProps> = ({ message, myAddress, flashing, canReac
             reacting to a shared invite works like any other message. */}
         {dehubLinks.length > 0 && (
           <View style={displayContent ? { marginBottom: 6 } : undefined}>
-            <DehubLinkCards links={dehubLinks} onLongPress={() => onLongPress(message)} />
+            <DehubLinkCards links={dehubLinks} onLongPress={holdMessage} />
           </View>
         )}
 
         {!!displayContent && (
-          <Text className="text-white/80" style={{ fontSize: 15 * textScale, lineHeight: Math.round(21 * textScale) }}>{expandEmojiTokens(renderLinkEmojis(translatedText ?? displayContent, { onLongPress: () => onLongPress(message) }), { fontSize: 15 * textScale })}</Text>
+          <Text className="text-white/80" style={{ fontSize: 15 * textScale, lineHeight: Math.round(21 * textScale) }}>{expandEmojiTokens(renderLinkEmojis(translatedText ?? displayContent, { onLongPress: holdMessage }), { fontSize: 15 * textScale })}</Text>
         )}
         {!translation && offerTranslate && (
           <View className="pt-1 self-start">
@@ -456,8 +469,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
    */
   const composerKeyboard = useComposerKeyboard(0, { gap: 0 });
   const keyboardLift = composerKeyboard.lift;
-  // The message actions sheet is a Modal, which is edge-to-edge and outside the
-  // root SafeAreaView, so it has to clear the nav bar on its own.
+  // The iOS action sheet presents outside the root SafeAreaView.
   const insets = useSafeAreaInsets();
 
   const listRef = useRef<FlatList<CommunityChatMessage>>(null);
@@ -556,7 +568,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const mentions = useMentions(text, setText, mentionPool);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${community.id}:reply`, null);
   const [sending, setSending] = useState(false);
-  const [sheetFor, setSheetFor] = useState<CommunityChatMessage | null>(null);
+  const messageMenu = useMessageMenu<HeldLine>();
   const [reactorsFor, setReactorsFor] = useState<{ id: string; emoji: string } | null>(null);
   // Message whose full emoji picker is open. The action sheet closes first:
   // iOS will not stack a second modal on one that is still presenting.
@@ -1121,7 +1133,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const [deleteReq, setDeleteReq] = useState<DeleteRequest | null>(null);
   const confirmDelete = useCallback(
     (message: CommunityChatMessage) => {
-      setSheetFor(null);
       const mine = !!myAddress && message.wallet_address?.toLowerCase() === myAddress;
       if (alertTimer.current) clearTimeout(alertTimer.current);
       // Let the action sheet finish leaving first.
@@ -1163,7 +1174,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           myAddress={myAddress}
           flashing={flashId === item.id}
           canReact={canSend}
-          onLongPress={setSheetFor}
+          onLongPress={messageMenu.open}
           onToggleReaction={handleToggleReaction}
           onShowReactors={handleShowReactors}
           onOpenProfile={handleOpenProfile}
@@ -1174,7 +1185,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         />
       );
     },
-    [t, myAddress, flashId, canSend, isMember, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor],
+    [t, myAddress, flashId, canSend, isMember, messageMenu, handleSwipeReply, handleToggleReaction, handleShowReactors, handleOpenProfile, jumpFromRow, unreadAnchor],
   );
 
   // The list's handlers and header keep their identity between renders, so the
@@ -1197,12 +1208,13 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     }
   }, [jumpCount, refreshUnreadJump]);
   const takeScrollControl = useCallback(() => {
+    messageMenu.close();
     liftGuardUntilRef.current = 0;
     unreadPlacedRef.current = true;
     readTrackingRef.current = true;
     setReadDecided(true);
-  }, []);
-  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, active && !sheetFor);
+  }, [messageMenu]);
+  const panelEvents = usePanelScrollEvents({ onScrollBeginDrag: takeScrollControl }, active);
   const holdAtBottom = useCallback(() => {
     if (atBottomRef.current) listRef.current?.scrollToEnd({ animated: false });
   }, []);
@@ -1266,11 +1278,6 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
   const noticeIcon: IconName = !isMember ? "Users" : readOnlyChannel ? ("Megaphone" as IconName) : abilities.isMuted ? "MicOff" : "Lock";
 
   const sendDisabled = !text.trim() || sending || cooldown > 0;
-
-  const sheetIsMine = !!sheetFor && !!myAddress && sheetFor.wallet_address?.toLowerCase() === myAddress;
-  const sheetCanEdit = sheetIsMine && sheetFor?.message_type === "text" && !!sheetFor?.content;
-  // Anyone can delete a message for themselves (the alert offers "for everyone" when allowed).
-  const sheetCanDelete = !!sheetFor?.id;
 
   const pinnedSender = pinnedMessage
     ? pinnedMessage.display_name ||
@@ -1598,23 +1605,22 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
         />
       )}
 
-      <Modal
-        visible={!!sheetFor}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSheetFor(null)}
-      >
-        <Pressable style={styles.overlay} onPress={() => setSheetFor(null)}>
-          <Pressable
-            style={[styles.sheet, { paddingBottom: Math.max(28, insets.bottom + 16) }]}
-            onPress={(e) => e.stopPropagation()}
-          >
-            {!!sheetFor && (
+      {active && (
+        <MessageMenuHost key={community.id} menu={messageMenu}>
+          {(held, close) => {
+            if (!held) return null;
+            const sheetFor = held.message;
+            const sheetIsMine = !!myAddress && sheetFor.wallet_address?.toLowerCase() === myAddress;
+            const sheetCanEdit = sheetIsMine && sheetFor.message_type === "text" && !!sheetFor.content;
+            const sheetCanDelete = !!sheetFor.id;
+            const actions = (
               <>
-                <Text style={styles.sheetPreview} numberOfLines={2}>
-                  {chatBodyText(sheetFor) ||
-                    t("communities.chatPanel.mediaMessage", { defaultValue: "Media" })}
-                </Text>
+                {!held.layout?.height && (
+                  <Text style={styles.sheetPreview} numberOfLines={2}>
+                    {chatBodyText(sheetFor) ||
+                      t("communities.chatPanel.mediaMessage", { defaultValue: "Media" })}
+                  </Text>
+                )}
 
                 {canSend && (
                   <View style={styles.emojiRow}>
@@ -1624,7 +1630,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                         style={styles.emojiBtn}
                         onPress={() => {
                           handleToggleReaction(sheetFor.id, emoji);
-                          setSheetFor(null);
+                          close();
                         }}
                       >
                         <Text style={{ fontSize: 18 }}>{emoji}</Text>
@@ -1635,9 +1641,12 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                       accessibilityLabel={t("emojiPicker.moreReactions")}
                       onPress={() => {
                         const msg = sheetFor;
-                        setSheetFor(null);
-                        if (moreTimer.current) clearTimeout(moreTimer.current);
-                        moreTimer.current = setTimeout(() => setMoreFor(msg), 350);
+                        close();
+                        if (Platform.OS === "android") setMoreFor(msg);
+                        else {
+                          if (moreTimer.current) clearTimeout(moreTimer.current);
+                          moreTimer.current = setTimeout(() => setMoreFor(msg), 350);
+                        }
                       }}
                     >
                       <Icon name="Plus" size={18} color="#A1A1AA" />
@@ -1651,7 +1660,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     onPress={() => {
                       setEditing(null);
                       setReplyTo(sheetFor);
-                      setSheetFor(null);
+                      close();
                     }}
                   >
                     <Icon name="Reply" size={16} color="#FFFFFF" />
@@ -1669,9 +1678,10 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                       const msg = sheetFor;
                       const first = Object.entries(((msg as { reactions?: Record<string, string[]> }).reactions) || {})
                         .sort(([, a], [, b]) => (b?.length || 0) - (a?.length || 0))[0]?.[0] ?? "";
-                      setSheetFor(null);
-                      // iPhone can't open a sheet while another is still closing.
-                      setTimeout(() => setReactorsFor({ id: msg.id, emoji: first }), 350);
+                      close();
+                      const show = () => setReactorsFor({ id: msg.id, emoji: first });
+                      if (Platform.OS === "android") show();
+                      else setTimeout(show, 350);
                     }}
                     accessibilityRole="button"
                   >
@@ -1690,7 +1700,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                       const text = chatBodyText(sheetFor);
                       const shown = getDmTranslation(id)?.status === "shown";
                       const at = sheetFor.created_at;
-                      setSheetFor(null);
+                      close();
                       if (shown) {
                         void toggleDmTranslation(id, text);
                         return;
@@ -1719,7 +1729,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     style={styles.sheetRow}
                     onPress={() => {
                       copyToClipboard(sheetFor.content);
-                      setSheetFor(null);
+                      close();
                       toastSuccess(
                         t("communities.chatPanel.copied", { defaultValue: "Message copied" }),
                       );
@@ -1737,7 +1747,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     style={styles.sheetRow}
                     onPress={() => {
                       copyChatMessageLink({ kind: "community", slug: community.slug }, sheetFor.id);
-                      setSheetFor(null);
+                      close();
                     }}
                   >
                     <Icon name="Link" size={16} color="#FFFFFF" />
@@ -1750,7 +1760,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     style={styles.sheetRow}
                     onPress={() => {
                       const msg = sheetFor;
-                      setSheetFor(null);
+                      close();
                       markUnreadFrom(msg);
                     }}
                   >
@@ -1767,7 +1777,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     onPress={() => {
                       setReplyTo.complete(replyTo, null);
                       setEditing(sheetFor);
-                      setSheetFor(null);
+                      close();
                     }}
                   >
                     <Icon name="Pencil" size={16} color="#FFFFFF" />
@@ -1783,7 +1793,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     onPress={() => {
                       const next = !sheetFor.pinned_at;
                       void setPinned(sheetFor.id, next);
-                      setSheetFor(null);
+                      close();
                     }}
                   >
                     <Icon name="Pin" size={16} color="#FFFFFF" />
@@ -1796,7 +1806,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                 )}
 
                 {sheetCanDelete && (
-                  <Pressable style={styles.sheetRow} onPress={() => confirmDelete(sheetFor)}>
+                  <Pressable style={styles.sheetRow} onPress={() => { close(); confirmDelete(sheetFor); }}>
                     <Icon name="Trash2" size={16} color="#F4F4F5" />
                     <Text style={[styles.sheetRowText, { color: "#F4F4F5" }]}>
                       {t("common.delete", { defaultValue: "Delete" })}
@@ -1810,7 +1820,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     style={styles.sheetRow}
                     onPress={() => {
                       const msg = sheetFor;
-                      setSheetFor(null);
+                      close();
                       openMessageReport({
                         userId: msg.wallet_address,
                         userName: msg.display_name || msg.username || undefined,
@@ -1827,16 +1837,35 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   </Pressable>
                 )}
 
-                <Pressable style={styles.sheetCancel} onPress={() => setSheetFor(null)}>
+                <Pressable style={styles.sheetCancel} onPress={close}>
                   <Text style={styles.sheetCancelText}>
                     {t("common.cancel", { defaultValue: "Cancel" })}
                   </Text>
                 </Pressable>
               </>
-            )}
-          </Pressable>
-        </Pressable>
-      </Modal>
+            );
+            if (Platform.OS === "android") {
+              return (
+                <MessageActionLayer row={held.layout} keyboardInset={keyboardLift} onClose={close}>
+                  <View style={{ padding: 16 }}>{actions}</View>
+                </MessageActionLayer>
+              );
+            }
+            return (
+              <Modal visible transparent animationType="slide" onRequestClose={close}>
+                <Pressable style={styles.overlay} onPress={close}>
+                  <Pressable
+                    style={[styles.sheet, { paddingBottom: Math.max(28, insets.bottom + 16) }]}
+                    onPress={(e) => e.stopPropagation()}
+                  >
+                    {actions}
+                  </Pressable>
+                </Pressable>
+              </Modal>
+            );
+          }}
+        </MessageMenuHost>
+      )}
       <WhenOpened open={!!deleteReq}>
         {() => (
           <DeleteMessageSheet request={deleteReq} onClose={() => setDeleteReq(null)} />
@@ -2062,6 +2091,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.04)",
   },
   emojiBtn: {
+    flexShrink: 1,
     width: 40,
     height: 36,
     alignItems: "center",

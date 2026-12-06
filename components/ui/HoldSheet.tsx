@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../../context/ThemeContext";
 import MessageSurface from "../DM/MessageSurface";
+import MessageActionLayer from "../Chat/MessageActionLayer";
 import Icon, { type IconName } from "./Icon";
 
 /**
@@ -75,6 +76,8 @@ interface HoldSheetProps {
    * screen under the lift. The host renders the sheet as its last child.
    */
   inline?: boolean;
+  /** Android chat can anchor the actions beside the row without moving the list. */
+  keyboardInset?: number;
 }
 
 const GAP = 12;
@@ -114,7 +117,21 @@ export function useHoldLift() {
   return { style, onLift, ref, top, measure };
 }
 
+const ink = [244, 244, 245];
+
 export default function HoldSheet(props: HoldSheetProps) {
+  if (Platform.OS === "android" && props.inline && props.keyboardInset !== undefined) {
+    if (!props.visible) return null;
+    return (
+      <MessageActionLayer row={props.layout} keyboardInset={props.keyboardInset} onClose={props.onClose} radius={28}>
+        <HoldActions shown={props} anchored />
+      </MessageActionLayer>
+    );
+  }
+  return <SlidingHoldSheet {...props} />;
+}
+
+function SlidingHoldSheet(props: HoldSheetProps) {
   const { visible, onClose, onDismiss, onLift, liftTop, frame, inline } = props;
   // While the sheet plays its way out, hosts have usually cleared the row,
   // the reactions and the tiles already. Draw the last open state until the
@@ -122,27 +139,12 @@ export default function HoldSheet(props: HoldSheetProps) {
   const snap = useRef(props);
   if (visible) snap.current = props;
   const shown = visible ? props : snap.current;
-  const { onReaction, onMore, tiles, reactions, summary, meta, scrollActions } = shown;
   let layout = shown.layout;
   // A row that could not be measured comes in as an empty box: treat it as unknown.
   if (layout && !(layout.height > 0)) layout = null;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
-  // Colours are written for dark, like the rest of the app: under System
-  // Light the JSX tone pass turns them into their daylight versions.
-  const { skin, accent, isLight } = useAppTheme();
-  const ink = [244, 244, 245];
-  const inkColor = rgba(ink, 1);
-  const chipFill = rgba(ink, 0.1);
-  // Reply is the one filled tile: the theme colour on canvas themes, white on
-  // System and ink on System Light, as on web. That tile opts out of the
-  // theme passes (dark-surface), so its daylight colours are written here.
-  const primeFill = skin ? rgba(accent, 1) : isLight ? "#0b0b0d" : "#ffffff";
-  const primeInk = skin
-    ? (accent[0] * 0.299 + accent[1] * 0.587 + accent[2] * 0.114 > 150 ? "#000000" : "#ffffff")
-    : isLight ? "#ffffff" : "#000000";
-
   const [sheetH, setSheetH] = useState(0);
   // Where the sheet really sits, from its own layout: the window height can
   // leave out the gesture bar on edge-to-edge Android, which put the sheet's
@@ -218,11 +220,6 @@ export default function HoldSheet(props: HoldSheetProps) {
 
   if (fullyClosed && (!onDismiss || inline)) return null;
 
-  const mainTiles = tiles.filter((tile) => !tile.secondary);
-  const sideTiles = tiles.filter((tile) => tile.secondary);
-  const cols = Math.min(Math.max(mainTiles.length, 1), 4);
-  const ActionRow = scrollActions ? ScrollView : View;
-  const actionRowPadding = summary ? 6 : reactions && onReaction ? 10 : 0;
   const dim = "rgba(0,0,0,0.55)";
   // Drawn at the row's resting place; overlayStyle slides it with the list.
   const rowTop = layout ? layout.y - (originY ?? 0) : 0;
@@ -262,146 +259,172 @@ export default function HoldSheet(props: HoldSheetProps) {
         style={[{ position: "absolute", left: SIDE, right: SIDE, bottom: insets.bottom + SIDE }, sheetStyle]}
       >
         <Pressable accessible={false} focusable={false}>
-          <View style={{ borderRadius: 28, overflow: "hidden", borderWidth: 1, borderColor: rgba(ink, 0.12), paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 }}>
-            <MessageSurface radius={28} />
-            <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />
-
-            {reactions && onReaction && (
-              <View style={{ flexDirection: "row", justifyContent: "space-between", paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: rgba(ink, 0.1) }}>
-                {reactions.map((r) => (
-                  <TouchableOpacity
-                    key={r.key}
-                    onPress={() => onReaction(r.key)}
-                    activeOpacity={0.6}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: !!r.selected }}
-                    style={{
-                      width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
-                      backgroundColor: r.selected ? "rgba(56,189,248,0.25)" : chipFill,
-                      borderWidth: r.selected ? 1.5 : 0, borderColor: "rgba(56,189,248,0.6)",
-                    }}
-                  >
-                    <Text style={{ fontSize: 24 }}>{r.emoji}</Text>
-                  </TouchableOpacity>
-                ))}
-                {onMore && (
-                  <TouchableOpacity
-                    onPress={onMore}
-                    activeOpacity={0.6}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("emojiPicker.moreReactions")}
-                    style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: chipFill }}
-                  >
-                    <Icon name="Plus" size={20} color={inkColor} />
-                  </TouchableOpacity>
-                )}
-              </View>
-            )}
-
-            {summary && (
-              <TouchableOpacity
-                onPress={summary.onPress}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel={summary.label}
-                style={{
-                  flexDirection: "row", alignItems: "center", gap: 10, marginTop: reactions && onReaction ? 12 : 0,
-                  borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: chipFill,
-                }}
-              >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-                  {summary.emojis.slice(0, 3).map((e) => <Text key={e} style={{ fontSize: 17 }}>{e}</Text>)}
-                </View>
-                <Text numberOfLines={1} style={{ flex: 1, color: inkColor, fontSize: 14, fontWeight: "600" }}>{summary.label}</Text>
-                <View style={{ opacity: 0.55 }}><Icon name="ChevronRight" size={16} color={inkColor} /></View>
-              </TouchableOpacity>
-            )}
-
-            {meta ? <Text style={{ color: rgba(ink, 0.7), fontSize: 12, paddingHorizontal: 8, paddingTop: 8 }}>{meta}</Text> : null}
-            {mainTiles.length > 0 && (
-              <ActionRow
-                style={scrollActions
-                  ? { marginHorizontal: -4 }
-                  : { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4, paddingTop: actionRowPadding }}
-                {...(scrollActions ? { horizontal: true, contentContainerStyle: { paddingTop: actionRowPadding } } : {})}
-              >
-                {mainTiles.map((tile) => {
-                  const fg = tile.prime ? primeInk : tile.destructive ? "#f87171" : inkColor;
-                  const face = {
-                    borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: scrollActions ? 8 : 4,
-                    alignItems: "center" as const, gap: 6,
-                  };
-                  const label = (
-                    <>
-                      <Icon name={tile.icon} size={20} color={fg} />
-                      <Text numberOfLines={1} style={{ color: fg, fontSize: 12, fontWeight: "700" }}>{tile.label}</Text>
-                    </>
-                  );
-                  return (
-                    <View key={tile.key} style={scrollActions
-                      ? { minWidth: 76, padding: 4 }
-                      : { width: `${100 / cols}%`, padding: 4 }}>
-                      {tile.prime ? (
-                        // The filled Reply tile keeps its own fill and label.
-                        // The fill sits on a plain view inside the button, not
-                        // on the button: the button's own view is drawn
-                        // without the class, so the control pass repainted a
-                        // neutral fill there as the theme's glass and left a
-                        // white label on a white sheet under System Light.
-                        <TouchableOpacity
-                          onPress={tile.onPress}
-                          activeOpacity={0.7}
-                          accessibilityRole="button"
-                          accessibilityLabel={tile.label}
-                          style={{ borderRadius: 16 }}
-                        >
-                          <View className="dark-surface" style={{ ...face, backgroundColor: primeFill }}>
-                            {label}
-                          </View>
-                        </TouchableOpacity>
-                      ) : (
-                        <TouchableOpacity
-                          onPress={tile.onPress}
-                          activeOpacity={0.7}
-                          accessibilityRole="button"
-                          accessibilityLabel={tile.label}
-                          style={{ ...face, backgroundColor: chipFill }}
-                        >
-                          {label}
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  );
-                })}
-              </ActionRow>
-            )}
-
-            {/* Pin, Ban, Delete: wide pills under the tiles, as in the picked design. */}
-            {sideTiles.length > 0 && (
-              <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4, paddingTop: 4 }}>
-                {sideTiles.map((tile) => {
-                  const fg = tile.destructive ? "#f87171" : inkColor;
-                  return (
-                    <View key={tile.key} style={{ width: sideTiles.length === 1 ? "100%" : "50%", padding: 4 }}>
-                      <TouchableOpacity
-                        onPress={tile.onPress}
-                        activeOpacity={0.7}
-                        accessibilityRole="button"
-                        accessibilityLabel={tile.label}
-                        style={{ height: 44, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: chipFill }}
-                      >
-                        <Icon name={tile.icon} size={17} color={fg} />
-                        <Text numberOfLines={1} style={{ color: fg, fontSize: 13, fontWeight: "600" }}>{tile.label}</Text>
-                      </TouchableOpacity>
-                    </View>
-                  );
-                })}
-              </View>
-            )}
-          </View>
+          <HoldActions shown={shown} />
         </Pressable>
       </Animated.View>
     </Layer>
+  );
+}
+
+function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; anchored?: boolean }) {
+  const { t } = useTranslation();
+  const { onReaction, onMore, tiles, reactions, summary, meta, scrollActions } = shown;
+  // Colours are written for dark, like the rest of the app: under System
+  // Light the JSX tone pass turns them into their daylight versions.
+  const { skin, accent, isLight } = useAppTheme();
+  const inkColor = rgba(ink, 1);
+  const chipFill = rgba(ink, 0.1);
+  // Reply is the one filled tile: the theme colour on canvas themes, white on
+  // System and ink on System Light, as on web. That tile opts out of the
+  // theme passes (dark-surface), so its daylight colours are written here.
+  const primeFill = skin ? rgba(accent, 1) : isLight ? "#0b0b0d" : "#ffffff";
+  const primeInk = skin
+    ? (accent[0] * 0.299 + accent[1] * 0.587 + accent[2] * 0.114 > 150 ? "#000000" : "#ffffff")
+    : isLight ? "#ffffff" : "#000000";
+
+  const mainTiles = tiles.filter((tile) => !tile.secondary);
+  const sideTiles = tiles.filter((tile) => tile.secondary);
+  const cols = Math.min(Math.max(mainTiles.length, 1), 4);
+  const ActionRow = scrollActions ? ScrollView : View;
+  const actionRowPadding = summary ? 6 : reactions && onReaction ? 10 : 0;
+  return (
+    <View style={{ borderRadius: 28, overflow: "hidden", borderWidth: 1, borderColor: rgba(ink, 0.12), paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 }}>
+      {!anchored && <MessageSurface radius={28} />}
+      <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />
+
+      {reactions && onReaction && (
+        <View style={{ flexDirection: "row", justifyContent: "space-between", paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: rgba(ink, 0.1) }}>
+          {reactions.map((r) => (
+            <TouchableOpacity
+              key={r.key}
+              onPress={() => onReaction(r.key)}
+              activeOpacity={0.6}
+              accessibilityRole="button"
+              accessibilityState={{ selected: !!r.selected }}
+              style={{
+                width: 44, flexShrink: 1, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
+                backgroundColor: r.selected ? "rgba(56,189,248,0.25)" : chipFill,
+                borderWidth: r.selected ? 1.5 : 0, borderColor: "rgba(56,189,248,0.6)",
+              }}
+            >
+              <Text style={{ fontSize: 24 }}>{r.emoji}</Text>
+            </TouchableOpacity>
+          ))}
+          {onMore && (
+            <TouchableOpacity
+              onPress={onMore}
+              activeOpacity={0.6}
+              accessibilityRole="button"
+              accessibilityLabel={t("emojiPicker.moreReactions")}
+              style={{ width: 44, flexShrink: 1, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: chipFill }}
+            >
+              <Icon name="Plus" size={20} color={inkColor} />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+
+      {summary && (
+        <TouchableOpacity
+          onPress={summary.onPress}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={summary.label}
+          style={{
+            flexDirection: "row", alignItems: "center", gap: 10, marginTop: reactions && onReaction ? 12 : 0,
+            borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: chipFill,
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+            {summary.emojis.slice(0, 3).map((e) => <Text key={e} style={{ fontSize: 17 }}>{e}</Text>)}
+          </View>
+          <Text numberOfLines={1} style={{ flex: 1, color: inkColor, fontSize: 14, fontWeight: "600" }}>{summary.label}</Text>
+          <View style={{ opacity: 0.55 }}><Icon name="ChevronRight" size={16} color={inkColor} /></View>
+        </TouchableOpacity>
+      )}
+
+      {meta ? <Text numberOfLines={anchored ? 1 : undefined} style={{ color: rgba(ink, 0.7), fontSize: 12, paddingHorizontal: 8, paddingTop: 8 }}>{meta}</Text> : null}
+      {mainTiles.length > 0 && (
+        <ActionRow
+          style={scrollActions
+            ? { marginHorizontal: -4 }
+            : { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4, paddingTop: actionRowPadding }}
+          {...(scrollActions ? { horizontal: true, keyboardShouldPersistTaps: "always" as const, contentContainerStyle: { paddingTop: actionRowPadding } } : {})}
+        >
+          {mainTiles.map((tile) => {
+            const fg = tile.prime ? primeInk : tile.destructive ? "#f87171" : inkColor;
+            const face = {
+              borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: scrollActions ? 8 : 4,
+              alignItems: "center" as const, gap: 6,
+            };
+            const label = (
+              <>
+                <Icon name={tile.icon} size={20} color={fg} />
+                <Text numberOfLines={1} style={{ color: fg, fontSize: 12, fontWeight: "700" }}>{tile.label}</Text>
+              </>
+            );
+            return (
+              <View key={tile.key} style={scrollActions
+                ? { minWidth: 76, padding: 4 }
+                : { width: `${100 / cols}%`, padding: 4 }}>
+                {tile.prime ? (
+                  // The filled Reply tile keeps its own fill and label.
+                  // The fill sits on a plain view inside the button, not
+                  // on the button: the button's own view is drawn
+                  // without the class, so the control pass repainted a
+                  // neutral fill there as the theme's glass and left a
+                  // white label on a white sheet under System Light.
+                  <TouchableOpacity
+                    onPress={tile.onPress}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={tile.label}
+                    style={{ borderRadius: 16 }}
+                  >
+                    <View className="dark-surface" style={{ ...face, backgroundColor: primeFill }}>
+                      {label}
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    onPress={tile.onPress}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={tile.label}
+                    style={{ ...face, backgroundColor: chipFill }}
+                  >
+                    {label}
+                  </TouchableOpacity>
+                )}
+              </View>
+            );
+          })}
+        </ActionRow>
+      )}
+
+      {/* Pin, Ban, Delete: wide pills under the tiles, as in the picked design. */}
+      {sideTiles.length > 0 && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4, paddingTop: 4 }}>
+          {sideTiles.map((tile) => {
+            const fg = tile.destructive ? "#f87171" : inkColor;
+            return (
+              <View key={tile.key} style={{ width: sideTiles.length === 1 ? "100%" : "50%", padding: 4 }}>
+                <TouchableOpacity
+                  onPress={tile.onPress}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={tile.label}
+                  style={{ height: 44, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: chipFill }}
+                >
+                  <Icon name={tile.icon} size={17} color={fg} />
+                  <Text numberOfLines={1} style={{ color: fg, fontSize: 13, fontWeight: "600" }}>{tile.label}</Text>
+                </TouchableOpacity>
+              </View>
+            );
+          })}
+        </View>
+      )}
+    </View>
   );
 }
 
