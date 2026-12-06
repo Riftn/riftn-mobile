@@ -8,7 +8,7 @@
  * start by themselves, until they play one on purpose. It stops when the
  * profile closes, the app goes to the background, or anything else plays.
  */
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState, Animated, Easing, PanResponder, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
@@ -20,6 +20,7 @@ import { useKitColors } from "../page/PageKit";
 import { KeepDark } from "../../libs/jsx/tone";
 import { hasAudioFocus, releaseAudioFocus, requestAudioFocus } from "../../libs/audioFocus";
 import { getAudioPostPlaybackState, pauseAudioPost } from "../../libs/audio-post-playback";
+import { ProfileSongVisibleContext } from "../../libs/visualActivity";
 import { getCachedMuted } from "../../libs/videoMutedState";
 import { clock } from "../../libs/soundWindow";
 import {
@@ -53,10 +54,11 @@ function useSongInk() {
  * Here the player lives in state: made when the row shows, released when it
  * hides, and every read of it is guarded.
  */
-function useSongPlayer(url: string) {
+function useSongPlayer(url: string, visible: boolean) {
   const [player, setPlayer] = useState<AudioPlayer | null>(null);
   const [status, setStatus] = useState<{ currentTime: number; didJustFinish: boolean }>({ currentTime: 0, didJustFinish: false });
   useEffect(() => {
+    if (!visible) return;
     let p: AudioPlayer | null = null;
     let sub: { remove: () => void } | null = null;
     try {
@@ -74,7 +76,7 @@ function useSongPlayer(url: string) {
       try { p?.release(); } catch { /* released */ }
       setPlayer(null);
     };
-  }, [url]);
+  }, [url, visible]);
   return { player, status };
 }
 
@@ -112,7 +114,9 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
   const { t } = useTranslation();
   const c = useSongInk();
   const navigation = useContext(NavigationContext);
-  const { player, status } = useSongPlayer(song.url);
+  const visible = useContext(ProfileSongVisibleContext);
+  const { player, status } = useSongPlayer(song.url, visible);
+  const livePlayer = useRef<AudioPlayer | null>(null);
   const [playing, setPlaying] = useState(false);
   const auto = useRef(false);
   const startedAt = useRef(0);
@@ -138,8 +142,19 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
   }, [player, onFocusLost]);
   stopRef.current = () => pause(false);
 
+  // Closing a sheet keeps its route focused. Invalidate delayed starts before
+  // passive cleanup releases the native player, without hiding the song row.
+  useLayoutEffect(() => {
+    if (!visible || !player) return;
+    livePlayer.current = player;
+    return () => {
+      livePlayer.current = null;
+      stopRef.current();
+    };
+  }, [visible, player]);
+
   const start = useCallback((byItself: boolean, from?: number) => {
-    if (!player || (navigation && !navigation.isFocused())) return;
+    if (!player || player !== livePlayer.current || (navigation && !navigation.isFocused()) || AppState.currentState !== "active") return;
     if (!byItself) {
       setProfileSongAutoplayAllowed(true);
       if (getAudioPostPlaybackState().isPlaying) pauseAudioPost();
@@ -156,7 +171,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
       player.play();
       setPlaying(true);
     } catch {
-      setPlaying(false);
+      pause(false);
       return;
     }
     if (byItself) {
@@ -167,7 +182,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
         if (k >= 1) stopFade();
       }, 80);
     }
-  }, [player, song.start, song.end, onFocusLost, navigation]);
+  }, [player, song.start, song.end, onFocusLost, navigation, pause]);
 
   // The bar under the row: drag (or tap) anywhere inside the picked part.
   const [barWidth, setBarWidth] = useState(0);
@@ -214,15 +229,13 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
 
   // Plays by itself for visitors, a moment after the profile opens.
   useEffect(() => {
-    if (!autoStart || isOwn || !song.autoplay) return;
+    if (!visible || !player || !autoStart || isOwn || !song.autoplay) return;
     const timer = setTimeout(() => {
       if (!profileSongAutoplayAllowed() || getCachedMuted() || hasAudioFocus() || getAudioPostPlaybackState().isPlaying) return;
-      if (AppState.currentState !== "active") return;
-      if (navigation && !navigation.isFocused()) return;
       start(true);
     }, 900);
     return () => clearTimeout(timer);
-  }, [autoStart, isOwn, song.autoplay, start, navigation]);
+  }, [visible, player, autoStart, isOwn, song.autoplay, start]);
 
   // Stop on leaving the profile, the app going to the background, or unmount.
   useEffect(() => {

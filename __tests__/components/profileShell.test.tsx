@@ -12,7 +12,9 @@ jest.mock('../../components/UserProfile/ProfileSurface', () => ({
 }));
 jest.mock('../../components/UserProfile/UserProfilePageContent', () => ({
   __esModule: true,
-  default: (props: any) => require('react').createElement('ProfileBody', props),
+  default: (props: any) => require('react').createElement('ProfileBody', { ...props,
+    songVisible: require('react').useContext(require('../../libs/visualActivity').ProfileSongVisibleContext),
+  }),
 }));
 
 beforeEach(() => jest.useFakeTimers());
@@ -56,5 +58,23 @@ it('recovers from a missing completion event and can load a replacement profile'
   expect(tree.root.findAllByType('ProfileBody' as any)).toHaveLength(0);
   act(() => jest.advanceTimersByTime(320));
   expect(tree.root.findByType('ProfileBody' as any).props.usernameOrAddress).toBe('second');
+  act(() => tree.unmount());
+});
+
+it('disables profile music as soon as dismissal starts, before parking', () => {
+  const close = jest.fn();
+  let tree!: ReturnType<typeof create>;
+  const sheet = (visible: boolean, parked = false) =>
+    <UserProfileBottomSheet visible={visible} parked={parked} usernameOrAddress="member" onClose={close} />;
+  act(() => { tree = create(sheet(true)); });
+  act(() => tree.root.findByType('ProfileSurface' as any).props.onOpenComplete());
+  const songVisible = () => tree.root.findByType('ProfileBody' as any).props.songVisible;
+  expect(songVisible()).toBe(true);
+  act(() => { tree.update(sheet(false)); });
+  expect(songVisible()).toBe(false);
+  act(() => { tree.update(sheet(false, true)); });
+  expect(songVisible()).toBe(false);
+  act(() => { tree.update(sheet(true)); });
+  expect(songVisible()).toBe(true);
   act(() => tree.unmount());
 });
