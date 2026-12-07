@@ -1,14 +1,13 @@
 import { MenuViewport } from "../Chat/MenuViewport";
 import React, { memo, useCallback, useMemo, useState } from "react";
-import { View, TouchableOpacity, StyleSheet, useWindowDimensions, type LayoutChangeEvent, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
-import { Image } from "expo-image";
-import FeedCard from "../Home/FeedCard";
+import { Platform, View, TouchableOpacity, StyleSheet, useWindowDimensions, type LayoutChangeEvent, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
-import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
+import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useProfileViewMode } from "../../libs/profileViewMode";
 import type { UnifiedFeedItem as ImagePost } from "../../services/feed.unified.service";
 import Icon from "../ui/Icon";
-import { getImageUrlApiSimple } from "../../libs/misc";
+import { buildFeedImageUrls, getImageUrl, getImageUrlApiSimple } from "../../libs/misc";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
@@ -18,11 +17,24 @@ import { profilePhotoRows } from "../../libs/profile-photo-rows";
 
 const imagePath = (post: ImagePost) => post.imageUrls?.[0] || post.imageUrl || post.thumbnailUrl || "";
 
+// Resize known public images only. Leave API endpoints, signed URLs and
+// files on the device intact.
+function thumbnailUrl(path: string, width: number) {
+  if (!path) return "";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path)) {
+    return /^https?:/i.test(path) && !/[?#]/.test(path) ? getImageUrl(path, width) : path;
+  }
+  if (/^\/?feed-images\/[^/?#]+$/.test(path)) return buildFeedImageUrls([path], width)[0];
+  if (/^\/?images\/[^/?#]+$/.test(path)) return getImageUrl(path, width);
+  return getImageUrlApiSimple(path);
+}
+
 interface ProfileImageGridProps {
   images: ImagePost[];
   listRef?: React.RefObject<import("react-native").FlatList<any> | null>;
   onImagePress?: (index: number) => void;
   onBeforeNavigate?: () => void;
+  onEndReached?: () => void;
   scrollEnabled?: boolean;
   /** Either a plain callback, or a Reanimated worklet scroll handler. */
   onScroll?: ((e: NativeSyntheticEvent<NativeScrollEvent>) => void) | any;
@@ -43,7 +55,7 @@ const ImageTile = memo(function ImageTile({ post, index, width, aspectRatio, rad
   const { t } = useTranslation();
   const onPress = onImagePress ? () => onImagePress(index) : undefined;
   const path = imagePath(post);
-  const uri = path ? getImageUrlApiSimple(path) : "";
+  const uri = thumbnailUrl(path, width);
   return (
     <TouchableOpacity
       activeOpacity={0.85}
@@ -53,13 +65,13 @@ const ImageTile = memo(function ImageTile({ post, index, width, aspectRatio, rad
       onPress={onPress}
       style={{ width, aspectRatio, borderRadius: radius, overflow: "hidden", backgroundColor: placeholder }}
     >
-      <Image
+      <SmartImage
         source={uri || undefined}
         style={StyleSheet.absoluteFill}
         contentFit="contain"
         recyclingKey={uri}
         cachePolicy="memory-disk"
-        transition={150}
+        transition={Platform.OS === "android" ? 0 : 150}
       />
       {(post.imageUrls?.length ?? 0) > 1 && (
         <View style={s.multiIcon}>
@@ -70,7 +82,7 @@ const ImageTile = memo(function ImageTile({ post, index, width, aspectRatio, rad
   );
 });
 
-const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, onImagePress, onBeforeNavigate, scrollEnabled = true, onScroll, ListHeaderComponent }) => {
+const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, onImagePress, onBeforeNavigate, onEndReached, scrollEnabled = true, onScroll, ListHeaderComponent }) => {
   const viewMode = useProfileViewMode();
   const { theme, isMinimal, colors } = useAppTheme();
   const cinematicPhone = useCinematicPhone();
@@ -96,7 +108,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
       });
   }, [images, adaptive, gridWidth, padding, gap]);
   const imageKey = useCallback((item: ImagePost, index: number) => String(item.tokenId ?? item.id ?? index), []);
-  const visibility = useFeedCardVisibility(imageKey as (item: unknown, index: number) => string);
+  const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(imageKey);
 
   const renderRow = useCallback(
     ({ item: row }: { item: (typeof rows)[number] }) => (
@@ -136,16 +148,16 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
         ref={listRef}
         data={images}
         keyExtractor={imageKey}
-        viewabilityConfig={visibility.viewabilityConfig}
-        onViewableItemsChanged={visibility.onViewableItemsChanged}
-        extraData={visibility.visibilityExtraData}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
         renderItem={({ item, index }) => (
           <View className="px-2">
-            <FeedCard
+            <VisibleFeedCard
               item={item}
               cinematic={cinematic}
-              isVisible={visibility.isItemVisible(imageKey(item, index))}
-              isAutoplayActive={false}
+              store={visibilityStore}
+              rowKey={imageKey(item, index)}
+              allowAutoplay={false}
               onBeforeNavigate={onBeforeNavigate}
             />
           </View>
@@ -153,6 +165,8 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
         ListHeaderComponent={ListHeaderComponent}
         contentContainerStyle={{ paddingBottom: TAB_BAR_CONTENT_INSET }}
         scrollEnabled={scrollEnabled}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={1}
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -177,6 +191,8 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
       windowSize={5}
       removeClippedSubviews={false}
       scrollEnabled={scrollEnabled}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={1}
       onScroll={onScroll}
       ListHeaderComponent={ListHeaderComponent}
       scrollEventThrottle={16}

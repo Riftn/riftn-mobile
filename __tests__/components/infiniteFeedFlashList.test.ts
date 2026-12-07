@@ -122,10 +122,16 @@ describe('own profile scroll handler', () => {
     }
   });
 
-  it('keeps the JS handler where a plain ScrollView or FlatList can render', () => {
+  it('keeps images and subscribers on the UI thread even while loading or empty', () => {
     for (const key of ['images', 'subscribers']) {
-      expect(routeLine(key)).toContain('onScroll={onScroll}');
+      expect(routeLine(key)).toContain('onScroll={workletScroll}');
     }
+    for (const route of ['ImagesRoute', 'SubscribersRoute']) {
+      const source = read('components/Profile/' + route + '.tsx');
+      expect(source).toContain('<PaneAnimatedScrollView');
+      expect(source).not.toMatch(/<Pane(ScrollView|FlatList)/);
+    }
+    expect(read('components/Profile/profilePaneScroll.tsx')).not.toContain('runOnUI(onScrollY)');
   });
 });
 

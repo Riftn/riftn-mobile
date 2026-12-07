@@ -14,6 +14,7 @@ import React, {
 } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Dimensions,
   Text,
   View,
@@ -25,23 +26,16 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import Animated, {
-  runOnJS,
   runOnUI,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
 import Icon from "../ui/Icon";
-import {
-  getUnifiedFeed,
-  type UnifiedFeedItem,
-} from "../../services/feed.unified.service";
-import { useNavigation } from "@react-navigation/native";
-import { ScreenNames } from "../../navigation/ScreenNames";
 import { LinkedPlaylistContext, useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import { theme } from "../../theme";
-import ProfileImageGrid from "../Profile/ProfileImageGrid";
+import ImagesRoute from "../Profile/ImagesRoute";
 import PlanCard from "../Subscription/PlanCard";
 import VideosRoute from "../Profile/VideosRoute";
 import LivestreamsRoute from "../Profile/LivestreamsRoute";
@@ -54,6 +48,7 @@ import PostsRoute from "../Profile/PostsRoute";
 import FeedRoute from "../Profile/FeedRoute";
 import ProfileTabBar, { type ProfileTabItem } from "../Profile/ProfileTabBar";
 import ProfileScrollViewport from "../Profile/ProfileScrollViewport";
+import ProfileStickyOverlay from "../Profile/ProfileStickyOverlay";
 import ProfilePinnedBar, { type ProfilePinnedIdentity } from "../Profile/ProfilePinnedBar";
 import ProfileEmptyState from "../Profile/ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView, ProfilePane, noteProfileTabSwitch, profileTabTarget, useProfilePaneScrolls, type ProfilePaneScrollHandlers } from "../Profile/profilePaneScroll";
@@ -205,7 +200,6 @@ const UserProfileBottomContentTabsInner: React.FC<
   const startTab: ContentTab = linkedPlaylistId ? "playlists" : subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
   const { t } = useTranslation();
   const { isMinimal } = useAppTheme();
-  const navigation = useNavigation<any>();
   const { hideUserProfile } = useUserProfileSheet();
   // One list ref per kept tab: a hidden tab detaches its refs, so a shared
   // ref could end up empty or pointing at a list that is not on screen.
@@ -228,7 +222,9 @@ const UserProfileBottomContentTabsInner: React.FC<
   // Tabs already opened on this profile stay mounted but hidden, so going
   // back to one is instant and lands where it was left, instead of rebuilding
   // the list and the whole profile header behind it. Capped, most recent last.
-  const [keptTabs, setKeptTabs] = useState<{ address: string; tabs: ContentTab[] }>({ address, tabs: [] });
+  const [keptTabs, setKeptTabs] = useState<{ address: string; tabs: ContentTab[] }>(
+    () => ({ address, tabs: [activeTab] }),
+  );
   useEffect(() => {
     setKeptTabs((kept) => {
       const tabs = kept.address === address ? kept.tabs : [];
@@ -301,10 +297,10 @@ const UserProfileBottomContentTabsInner: React.FC<
     return [home, ...rest, ...likes, ...dislikes];
   }, [counts, t, isOwnProfile, showDislikesTab, dislikesCount, showLikesTab, likesCount, likesReceived, subsHidden]);
 
-  // Once the profile has settled, build its busiest other tabs in the
-  // background (hidden, like a kept tab), so the first tap on one shows a
-  // ready list instead of building the list and header on the tap.
+  // A timer can land in the middle of the first fling. On Android only
+  // mount a tab when selected, then retain it for the same fast return.
   useEffect(() => {
+    if (Platform.OS === "android") return;
     if (!isFullScreen || !canViewContent) return;
     const timer = setTimeout(() => {
       const next = tabItems
@@ -322,14 +318,12 @@ const UserProfileBottomContentTabsInner: React.FC<
   }, [address, isFullScreen, canViewContent, tabItems, activeTab]);
 
   // Track scroll offset for the sticky bar
-  const [stickyVisible, setStickyVisible] = useState(false);
 
   // Mirrors of the state above, read and written from the UI thread inside the
   // worklet below. React state can't be read there, and a plain ref written
   // from the UI thread wouldn't be visible to JS reliably.
   const headerHeightShared = useSharedValue(0);
   const stickyVisibleShared = useSharedValue(false);
-  const stickyStyle = useAnimatedStyle(() => ({ opacity: stickyVisibleShared.value ? 1 : 0 }));
   // Preserve header geometry while removing its offscreen masks from drawing.
   const expandedHeaderStyle = useAnimatedStyle(() => ({ opacity: stickyVisibleShared.value ? 0 : 1 }));
   const isFullScreenShared = useSharedValue(isFullScreen);
@@ -351,61 +345,16 @@ const UserProfileBottomContentTabsInner: React.FC<
       const stuck = threshold > 0 && y >= threshold + PROFILE_TABS_TOP_GAP - 4;
       if (profileTabsPinned) profileTabsPinned.value = stuck;
       stickyVisibleShared.value = stuck;
-      runOnJS(setStickyVisible)(stuck);
     })(activeTab);
   }, [activeTab, address, activeTabShared, tabOffsets, profileScrollY, profileTabsPinned, headerHeightShared, stickyVisibleShared]);
   useEffect(() => {
     isFullScreenShared.value = isFullScreen;
   }, [isFullScreen, isFullScreenShared]);
 
-  // Images tab state
-  const [images, setImages] = useState<UnifiedFeedItem[]>([]);
-  const [imagesLoading, setImagesLoading] = useState(false);
-  /** Guards against a slow early request landing after a faster later one. */
-  const imagesRequestRef = useRef(0);
-
   // Subscribers tab state
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [plansLoading, setPlansLoading] = useState(false);
   const [plansLoaded, setPlansLoaded] = useState(false);
-
-  // Fetch images when the tab is visited, and again whenever the toolbar
-  // narrows the query. This used to run once behind an `imagesLoaded` flag,
-  // which would have made every filter a no-op here — the tab would keep
-  // showing the unfiltered page it happened to load first.
-  // The tab stays mounted once opened, so coming back to the same profile and
-  // query keeps the grid it has instead of refetching behind a spinner.
-  const imagesQueryRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (activeTab !== "images") return;
-    const query = `${address}|${JSON.stringify(contentQuery)}`;
-    if (imagesQueryRef.current === query) return;
-    imagesQueryRef.current = query;
-    const seq = ++imagesRequestRef.current;
-    setImagesLoading(true);
-    (async () => {
-      try {
-        const res = await getUnifiedFeed({
-          minter: address,
-          postType: "feed-images",
-          ...contentQuery,
-          status: "all",
-          page: 1,
-          limit: 30,
-        });
-        if (seq !== imagesRequestRef.current) return;
-        setImages(res.result || []);
-      } catch {
-        if (seq === imagesRequestRef.current) {
-          setImages([]);
-          // Let the next visit try again.
-          imagesQueryRef.current = null;
-        }
-      } finally {
-        if (seq === imagesRequestRef.current) setImagesLoading(false);
-      }
-    })();
-  }, [activeTab, address, contentQuery]);
 
   // Fetch plans when subscribers tab is first visited
   useEffect(() => {
@@ -428,7 +377,6 @@ const UserProfileBottomContentTabsInner: React.FC<
   useEffect(() => {
     if (!isFullScreen) {
       stickyVisibleShared.value = false;
-      setStickyVisible(false);
     }
   }, [isFullScreen, stickyVisibleShared]);
 
@@ -451,26 +399,11 @@ const UserProfileBottomContentTabsInner: React.FC<
     };
   }, [registerScrollToTop, scrollToTop]);
 
-  // Open the full-screen image feed for the tapped image. Dismiss the sheet
-  // first, otherwise the viewer renders behind it.
-  const handleImagePress = useCallback(
-    (index: number) => {
-      hideUserProfile();
-      onClose();
-      navigation.navigate(ScreenNames.ImageFeed as never, {
-        initialIndex: index,
-        initialItems: images,
-        // Carries the toolbar's query so the viewer's own paging matches the
-        // grid it was opened from, rather than paging the unfiltered channel.
-        feedParams: {
-          minter: address,
-          postType: "feed-images",
-          ...contentQuery,
-        },
-      } as never);
-    },
-    [images, address, contentQuery, navigation, hideUserProfile, onClose],
-  );
+  // The viewer must open above the dismissed profile sheet.
+  const beforeImagePress = useCallback(() => {
+    hideUserProfile();
+    onClose();
+  }, [hideUserProfile, onClose]);
 
   // Measure profile header height to know when to show sticky bar
   const handleHeaderLayout = useCallback((e: LayoutChangeEvent) => {
@@ -512,7 +445,6 @@ const UserProfileBottomContentTabsInner: React.FC<
       if (profileTabsPinned) profileTabsPinned.value = shouldStick;
       if (shouldStick !== stickyVisibleShared.value) {
         stickyVisibleShared.value = shouldStick;
-        runOnJS(setStickyVisible)(shouldStick);
       }
     }
   }, [activeTabShared, driveTabBar, headerHeightShared, isFullScreenShared, profileScrollY, profileTabsPinned, stickyVisibleShared, tabOffsets]);
@@ -758,33 +690,16 @@ const UserProfileBottomContentTabsInner: React.FC<
       case "images":
         return (
           <View style={{ flex: 1, marginTop: mt }}>
-            {imagesLoading ? (
-              <PaneAnimatedScrollView onScroll={scrollHandler} scrollEventThrottle={16} scrollEnabled={scrollEnabled} showsVerticalScrollIndicator={false}>
-                {isFullScreen && fullScreenListHeader}
-                <View style={{ alignItems: "center", paddingVertical: 40 }}><ActivityIndicator color="#fff" /></View>
-              </PaneAnimatedScrollView>
-            ) : images.length === 0 ? (
-              <PaneAnimatedScrollView onScroll={scrollHandler} scrollEventThrottle={16} scrollEnabled={scrollEnabled} showsVerticalScrollIndicator={false}>
-                {isFullScreen && fullScreenListHeader}
-              <ProfileEmptyState
-                kind="images"
-                title={t("profile.noImages")}
-                subtitle={t("profile.noImagesSub")}
-              />
-              </PaneAnimatedScrollView>
-            ) : (
-              // onScroll was previously omitted here, so this tab alone never
-              // drove the sticky bar / back-to-top button.
-              <ProfileImageGrid
-                listRef={listRefFor(tab)}
-                images={images}
-                onBeforeNavigate={onClose}
-                scrollEnabled={scrollEnabled}
-                onImagePress={handleImagePress}
-                onScroll={scrollHandler}
-                ListHeaderComponent={isFullScreen ? fullScreenListHeader : undefined}
-              />
-            )}
+            <ImagesRoute
+              address={address}
+              listRef={listRefFor(tab)}
+              onBeforeNavigate={onClose}
+              onBeforeImagePress={beforeImagePress}
+              scrollEnabled={scrollEnabled}
+              onScroll={scrollHandler}
+              listHeader={isFullScreen ? fullScreenListHeader : undefined}
+              {...contentQuery}
+            />
           </View>
         );
       case "subscribers":
@@ -909,24 +824,11 @@ const UserProfileBottomContentTabsInner: React.FC<
       {ContentToolbarSheets}
 
       {isFullScreen && (
-        <Animated.View
-          pointerEvents={stickyVisible ? 'auto' : 'none'}
-          accessibilityElementsHidden={!stickyVisible}
-          importantForAccessibility={stickyVisible ? 'auto' : 'no-hide-descendants'}
-          style={[{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: PROFILE_BAR_HEIGHT,
-            zIndex: 40,
-            elevation: 40,
-          }, stickyStyle]}
-        >
+        <ProfileStickyOverlay pinned={stickyVisibleShared} height={PROFILE_BAR_HEIGHT}>
           <ProfilePinnedBar {...pinnedIdentity} onBackPress={onClose}>
             <ProfileTabBar items={tabItems} activeKey={activeTab} onChange={handleTabChange} pinned embedded />
           </ProfilePinnedBar>
-        </Animated.View>
+        </ProfileStickyOverlay>
       )}
     </View>
   );

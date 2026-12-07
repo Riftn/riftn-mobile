@@ -27,9 +27,9 @@ jest.mock('../../libs/storage', () => ({ storage: {
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('../../services/feed.unified.service', () => ({}));
 jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react').createContext(undefined) }));
-jest.mock('react-native', () => ({ View: 'View', TouchableOpacity: 'TouchableOpacity', StyleSheet: { create: (s: unknown) => s }, useWindowDimensions: () => ({width: 390}) }));
+jest.mock('react-native', () => ({ Platform: { OS: 'android' }, View: 'View', TouchableOpacity: 'TouchableOpacity', StyleSheet: { create: (s: unknown) => s }, useWindowDimensions: () => ({width: 390}) }));
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: {FlatList: 'FlatList'} }));
-jest.mock('expo-image', () => ({ Image: 'Image' }));
+jest.mock('../../components/common/SmartImage', () => 'SmartImage');
 jest.mock('../../components/Home/CompactVideoInfiniteList', () => 'VideoList');
 jest.mock('../../libs/profileFeedOrigin', () => ({
   useProvidedProfileFeed: () => null,
@@ -40,7 +40,11 @@ jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ theme: 'system', isMinimal: false, colors: { card: '#18181b' } }) }));
 jest.mock('../../hooks/useCinematicPhone', () => ({ useCinematicPhone: () => false }));
 jest.mock('../../navigation/tabBarLayout', () => ({ TAB_BAR_CONTENT_INSET: 80 }));
-jest.mock('../../libs/misc', () => ({}));
+jest.mock('../../libs/misc', () => ({
+  buildFeedImageUrls: ([path]: string[], width: number) => ['feed/' + width + '/' + path],
+  getImageUrl: (path: string, width: number) => 'image/' + width + '/' + path,
+  getImageUrlApiSimple: (path: string) => 'api/' + path,
+}));
 
 it('restores the owner’s choice when Images reopens and scopes it to the reader', () => {
   const images: UnifiedFeedItem[] = Array.from({length: 6}, (_, i) => ({ id: String(i), postType: 'feed-images' }));
@@ -113,4 +117,41 @@ it('keeps the last account selection when an earlier profile layout update is in
   expect(mockPatchUser).toHaveBeenCalledTimes(2);
   expect(local).not.toHaveBeenCalled();
   act(() => page.unmount());
+});
+
+it('requests public thumbnails at tile width, keeps protected paths and pages in both layouts', () => {
+  const images: UnifiedFeedItem[] = [
+    { id: 'one', postType: 'feed-images', imageUrls: ['feed-images/one.jpg'] },
+    { id: 'two', postType: 'feed-images', imageUrl: '/images/two.jpg' },
+    { id: 'three', postType: 'feed-images', imageUrl: '/nfts/images/3?address=reader' },
+  ];
+  const onEndReached = jest.fn();
+  const onImagePress = jest.fn();
+  const grid = (mode: 'grid' | 'list') => (
+    <ProfileViewModeContext.Provider value={{ mode, setMode: jest.fn() }}>
+      <ProfileImageGrid images={images} onImagePress={onImagePress} onEndReached={onEndReached} />
+    </ProfileViewModeContext.Provider>
+  );
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(grid('grid')); });
+  const list = () => tree.root.findAll(node => String(node.type) === 'FlatList')[0].props;
+  let row!: ReactTestRenderer;
+  act(() => { row = create(list().renderItem({ item: list().data[0] })); });
+  const tiles = row.root.findAll(node => String(node.type) === 'SmartImage');
+  const buttons = row.root.findAll(node => String(node.type) === 'TouchableOpacity');
+  expect(tiles).toHaveLength(3);
+  const width = buttons[0].props.style.width;
+  expect(width).toBeLessThan(140);
+  expect(tiles.map(node => node.props.source)).toEqual([
+    'feed/' + width + '/feed-images/one.jpg',
+    'image/' + width + '//images/two.jpg',
+    'api//nfts/images/3?address=reader',
+  ]);
+  expect(tiles.every(node => node.props.transition === 0)).toBe(true);
+  act(() => buttons[1].props.onPress());
+  expect(onImagePress).toHaveBeenCalledWith(1);
+  expect(list().onEndReached).toBe(onEndReached);
+  act(() => tree.update(grid('list')));
+  expect(list().onEndReached).toBe(onEndReached);
+  act(() => { row.unmount(); tree.unmount(); });
 });

@@ -1,7 +1,7 @@
 import { LiveDot } from "../common/LiveDot";
 import React, { memo, useCallback, useMemo, useRef } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
+import SmartImage from "../common/SmartImage";
 import BlurSafeImage from "../common/BlurSafeImage";
 import { useTranslation } from "react-i18next";
 import { useTranslation as usePostTranslation } from "../../hooks/useTranslation";
@@ -73,6 +73,7 @@ function plainText(text?: string): string {
 }
 
 interface ProfileGridTileProps {
+  tileWidth?: number;
   isVisible?: boolean;
   item: UnifiedFeedItem;
   pinned?: boolean;
@@ -93,45 +94,149 @@ interface ProfileGridTileProps {
 
 const noPress = () => {};
 
-const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress, ownerHold, index, onHold, isVisible = false }) => {
+const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress, ownerHold, index, onHold, isVisible = false, tileWidth = TILE_FETCH_WIDTH }) => {
   const { t } = useTranslation();
   const drag = useGridDrag();
   const hasGrip = !!drag && index != null && !pinned && !(item as any).isRepost;
-  const cellRef = useRef<View>(null);
-  const ghost = useCallback(() => <MemoTile item={item} onPress={noPress} />, [item]);
-  // Written dark, like the rest of the app: System Light's tone pass turns
-  // the poster tiles to ink on white, and media tiles stay dark-surface.
-  const { theme, isLight } = useAppTheme();
+  const { theme } = useAppTheme();
   const kind = gridTileKind(item);
   const id = String(item.tokenId ?? item.id ?? "");
-  const tokenNum = Number(item.tokenId) || 0;
-  const surfaceActive = useFeedSurfaceActive();
-
-  const images = useMemo(() => {
-    if (Array.isArray(item.imageUrls) && item.imageUrls.length > 0) return buildFeedImageUrls(item.imageUrls, TILE_FETCH_WIDTH);
-    const single = item.imageUrl ? getImageUrl(item.imageUrl, TILE_FETCH_WIDTH) : "";
-    return single ? [single] : [];
-  }, [item]);
-
-  const cover = useMemo(() => {
-    if (kind === "photo") return images[0] ?? "";
-    if (kind === "article") return item.articleImageUrl ? buildFeedImageUrls([item.articleImageUrl], TILE_FETCH_WIDTH)[0] ?? "" : "";
-    const raw = (item as any).thumbnail || (item as any).stream?.thumbnail || item.thumbnailUrl || item.imageUrl || "";
-    if (raw) return getImageUrl(raw, TILE_FETCH_WIDTH);
-    const resolved = resolveThumbnail(item as any, TILE_FETCH_WIDTH);
-    return resolved === DEFAULT_BANNER_SENTINEL ? "" : resolved;
-  }, [item, kind, images]);
-
-  const views = resolveViewCount(item as any);
-  // The list API sends likes as totalVotes.for (there is no `likes` field), so
-  // read it the way feed cards do; a like made elsewhere shows here too.
-  const { likeCount } = useEngagement(item);
-  const seconds = (item as any).videoDuration || item.audioDuration;
-  // Same clock as web tiles: 0:46, 12:05, 1:02:09 (no padded leading zero).
-  const duration = seconds ? (secondsToHMMSS(seconds) ?? "").replace(/^0(\d)/, "$1") : "";
   const isOsaka = theme === "osaka";
   const solid = isOsaka ? "#FF6FB5" : "#FFFFFF";
   const solidInk = isOsaka ? "#1A0C16" : "#000000";
+  const views = resolveViewCount(item as any);
+  const images = useMemo(() => {
+    if (Array.isArray(item.imageUrls) && item.imageUrls.length > 0) return buildFeedImageUrls(item.imageUrls, tileWidth);
+    const single = item.imageUrl ? getImageUrl(item.imageUrl, tileWidth) : "";
+    return single ? [single] : [];
+  }, [item, tileWidth]);
+
+  const cover = useMemo(() => {
+    if (kind === "photo") return images[0] ?? "";
+    if (kind === "article") return item.articleImageUrl ? buildFeedImageUrls([item.articleImageUrl], tileWidth)[0] ?? "" : "";
+    const raw = (item as any).thumbnail || (item as any).stream?.thumbnail || item.thumbnailUrl || item.imageUrl || "";
+    if (raw) return getImageUrl(raw, tileWidth);
+    const resolved = resolveThumbnail(item as any, tileWidth);
+    return resolved === DEFAULT_BANNER_SENTINEL ? "" : resolved;
+  }, [item, kind, images, tileWidth]);
+
+  const pinChip = pinned ? (
+    <View style={[styles.chip, { backgroundColor: solid }]}>
+      <Icon name="Pin" size={9} color={solidInk} />
+      <Text style={[styles.chipText, { color: solidInk }]}>{t("profile.pinnedShort", "Pinned")}</Text>
+    </View>
+  ) : (item as any).isRepost ? (
+    // Somebody else's post this person reposted, as on web's grid.
+    <View style={[styles.chip, { backgroundColor: solid }]}>
+      <Icon name="Repeat2" size={9} color={solidInk} />
+      <Text style={[styles.chipText, { color: solidInk }]}>{t("feedCard.reposted", "Reposted")}</Text>
+    </View>
+  ) : null;
+
+  const frame = {
+    item, kind, images, index, onPress,
+    gripLabel: hasGrip ? t("profile.arrange.drag", "Drag to move") : undefined,
+  };
+  // Recycled cells can change kind. Mount the poll, translation and
+  // engagement hooks only for posters, keeping media tiles lightweight.
+  if (kind === "text" || kind === "article") {
+    return (
+      <PosterTile
+        frame={frame}
+        cover={cover}
+        pinChip={pinChip}
+        views={views}
+        ownerHold={ownerHold}
+        onHold={onHold}
+        isVisible={isVisible}
+      />
+    );
+  }
+
+  const label = plainText(item.name || item.title || item.description) || t("profile.post", "Post");
+  const seconds = (item as any).videoDuration || item.audioDuration;
+  // Same clock as web tiles: 0:46, 12:05, 1:02:09 (no padded leading zero).
+  const duration = seconds ? (secondsToHMMSS(seconds) ?? "").replace(/^0(\d)/, "$1") : "";
+  const mediaKind = kind === "photo" || kind === "video" ? mediaCardOf(item, resolveContentType(item) === "short") : null;
+
+  let body: React.ReactNode;
+  if (kind === "audio") {
+    body = (
+      <View className="dark-surface" style={[styles.fill, styles.audioBg]}>
+        {!!cover && <BlurSafeImage source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={18} recyclingKey={`${id}-blur`} transition={0} />}
+        <View style={[StyleSheet.absoluteFill, styles.audioDim]} />
+        <View style={styles.audioCoverWrap}>
+          {cover ? (
+            <SmartImage source={{ uri: cover }} style={styles.audioCover} contentFit="cover" recyclingKey={id} transition={0} />
+          ) : (
+            <View style={[styles.audioCover, styles.center]}><Icon name="Music" size={20} color="rgba(255,255,255,0.7)" /></View>
+          )}
+        </View>
+        <View style={styles.wave} pointerEvents="none">
+          {waveFor(id).map((h, i) => (
+            <View key={i} style={[styles.waveBar, { height: `${Math.round(h * 100)}%`, opacity: i < 7 ? 0.92 : 0.35 }]} />
+          ))}
+        </View>
+        <Text numberOfLines={1} style={[styles.audioTitle, hasGrip && styles.audioTitleGrip]}>{label}</Text>
+        <FormatMark kind="audio" />
+        {pinChip}
+      </View>
+    );
+  } else {
+    const isLive = kind === "live";
+    const multi = kind === "photo" && images.length > 1;
+    body = (
+      <View className="dark-surface" style={[styles.fill, { backgroundColor: isOsaka ? "rgba(17,14,28,0.82)" : "#111111" }]}>
+        {!!cover && <SmartImage source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={id} transition={0} />}
+        <View style={[StyleSheet.absoluteFill, styles.shade]} pointerEvents="none" />
+        {isLive ? (
+          <View style={[styles.chip, styles.liveChip]}>
+            <LiveDot size={5} />
+            <Text style={[styles.chipText, { color: "#FFFFFF", letterSpacing: 0.5 }]}>{t("live.liveBadge", "LIVE")}</Text>
+          </View>
+        ) : (
+          <>
+            {pinChip}
+            <FormatMark kind={mediaKind ?? (kind === "photo" ? (multi ? "photos" : "photo") : resolveContentType(item) === "live" ? "replay" : "video")} />
+          </>
+        )}
+        {kind === "video" && !!duration && <View style={styles.dur}><Text style={styles.durText}>{duration}</Text></View>}
+        {(kind === "video" || isLive) && views > 0 && <Text style={[styles.views, hasGrip && styles.viewsGrip]}>{hasGrip ? formatCompactNumber(views) : t("music.viewsCount", { count: views, views: formatCompactNumber(views) })}</Text>}
+        {isLive && <View style={[StyleSheet.absoluteFill, styles.liveRing]} pointerEvents="none" />}
+      </View>
+    );
+  }
+
+  return (
+    <TileFrame {...frame} label={label} body={body} onLongPress={onHold ? () => onHold(item) : undefined} />
+  );
+};
+
+type FrameProps = Pick<ProfileGridTileProps, "item" | "onPress" | "index"> & {
+  kind: GridTileKind;
+  images: string[];
+  gripLabel?: string;
+};
+
+function PosterTile({ frame, cover, pinChip, views, ownerHold, onHold, isVisible }: {
+  frame: FrameProps;
+  cover: string;
+  pinChip: React.ReactElement | null;
+  views: number;
+  ownerHold?: boolean;
+  onHold?: ProfileGridTileProps["onHold"];
+  isVisible: boolean;
+}) {
+  const { item, kind } = frame;
+  const { t } = useTranslation();
+  const { theme, isLight } = useAppTheme();
+  const isOsaka = theme === "osaka";
+  const id = String(item.tokenId ?? item.id ?? "");
+  const tokenNum = Number(item.tokenId) || 0;
+  const surfaceActive = useFeedSurfaceActive();
+  // The list API sends likes as totalVotes.for (there is no `likes` field), so
+  // read it the way feed cards do; a like made elsewhere shows here too.
+  const { likeCount } = useEngagement(item);
   // Poster tiles carry their own solid card and ink, kept out of the System
   // Light tone pass (dark-surface): a see-through fill toned on a page that
   // stayed dark left near-black words on near-black, only the emoji showing.
@@ -194,24 +299,10 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
             : ownText ? { label: t("postBg.title", "Post background"), onPress: () => openPostBgPicker(holdSample, item as any) }
             : undefined,
         ),
-        delayLongPress: 450,
       }
     : ownArticle
-      ? { onLongPress: openArticleLook, delayLongPress: 450 }
+      ? { onLongPress: openArticleLook }
       : postBgHold;
-
-  const pinChip = pinned ? (
-    <View style={[styles.chip, { backgroundColor: solid }]}>
-      <Icon name="Pin" size={9} color={solidInk} />
-      <Text style={[styles.chipText, { color: solidInk }]}>{t("profile.pinnedShort", "Pinned")}</Text>
-    </View>
-  ) : (item as any).isRepost ? (
-    // Somebody else's post this person reposted, as on web's grid.
-    <View style={[styles.chip, { backgroundColor: solid }]}>
-      <Icon name="Repeat2" size={9} color={solidInk} />
-      <Text style={[styles.chipText, { color: solidInk }]}>{t("feedCard.reposted", "Reposted")}</Text>
-    </View>
-  ) : null;
 
   const label = (isTranslated ? words : plainText(item.name || item.title || item.description)) || t("profile.post", "Post");
   const palette: GridPalette = {
@@ -220,107 +311,42 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
     glass: isOsaka ? "rgba(255,111,181,0.14)" : lightPoster ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.1)",
     line: posterLine,
   };
-  const mediaKind = kind === "photo" || kind === "video" ? mediaCardOf(item, resolveContentType(item) === "short") : null;
-
   // A plain text post with no chosen backdrop sits on Soft Light.
   const softLight = kind === "text" && !card && !postBg;
-  let body: React.ReactNode;
-  if (kind === "text" || kind === "article") {
-    const posterInner = (format: FormatKind = "text") => (
-      <View style={styles.textInner}>
-        {pinChip ? <View style={styles.inlineChip}>{pinChip}</View> : softLight ? <View style={styles.softGap} /> : <Text style={[styles.quote, { color: ink }]}>{"“"}</Text>}
-        {softLight && <Text pointerEvents="none" style={[styles.softQuote, { color: ink }]}>{"“"}</Text>}
-        <Text numberOfLines={5} style={[styles.words, { color: ink }]}>{words}</Text>
-        <View style={styles.stats}>
-          <View style={styles.stat}><Icon name="MessageSquare" size={10} color={sub} /><Text style={[styles.meta, { color: sub }]}>{formatCompactNumber(item.commentCount ?? 0)}</Text></View>
-          <View style={styles.stat}><Icon name="ThumbsUp" size={10} color={sub} /><Text style={[styles.meta, { color: sub }]}>{formatCompactNumber(likeCount)}</Text></View>
-        </View>
-        <FormatMark kind={format} poster={palette} />
+  const posterInner = (format: FormatKind = "text") => (
+    <View style={styles.textInner}>
+      {pinChip ? <View style={styles.inlineChip}>{pinChip}</View> : softLight ? <View style={styles.softGap} /> : <Text style={[styles.quote, { color: ink }]}>{"“"}</Text>}
+      {softLight && <Text pointerEvents="none" style={[styles.softQuote, { color: ink }]}>{"“"}</Text>}
+      <Text numberOfLines={5} style={[styles.words, { color: ink }]}>{words}</Text>
+      <View style={styles.stats}>
+        <View style={styles.stat}><Icon name="MessageSquare" size={10} color={sub} /><Text style={[styles.meta, { color: sub }]}>{formatCompactNumber(item.commentCount ?? 0)}</Text></View>
+        <View style={styles.stat}><Icon name="ThumbsUp" size={10} color={sub} /><Text style={[styles.meta, { color: sub }]}>{formatCompactNumber(likeCount)}</Text></View>
       </View>
-    );
-    body = (
-      <View className="dark-surface" style={[styles.fill, postBg ? null : { backgroundColor: posterBg, borderColor: posterLine, borderWidth: StyleSheet.hairlineWidth }]}>
-        {postBg && <PostBgLayer bg={postBg} seed={id} />}
-        {softLight && <SoftLightLayer theme={theme} light={lightPoster} seed={id} />}
-        {kind === "article" ? (
-          <>
-            <ArticleTileFace look={articleLook} {...articleSample} />
-            <FormatMark kind="article" />
-          </>
-        ) : card ? (
-          <GridCardFace card={card} tokenId={tokenNum} item={item} words={words} chip={pinChip ?? undefined} palette={palette} fallback={posterInner(card.kind)} />
-        ) : poll ? (
-          <GridPollFace poll={poll} words={words} chip={pinChip ?? undefined} palette={palette} />
-        ) : (
-          posterInner()
-        )}
-        {kind === "article" && pinChip}
-      </View>
-    );
-  } else if (kind === "audio") {
-    body = (
-      <View className="dark-surface" style={[styles.fill, styles.audioBg]}>
-        {!!cover && <BlurSafeImage source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={18} recyclingKey={`${id}-blur`} transition={0} />}
-        <View style={[StyleSheet.absoluteFill, styles.audioDim]} />
-        <View style={styles.audioCoverWrap}>
-          {cover ? (
-            <Image source={{ uri: cover }} style={styles.audioCover} contentFit="cover" recyclingKey={id} transition={0} />
-          ) : (
-            <View style={[styles.audioCover, styles.center]}><Icon name="Music" size={20} color="rgba(255,255,255,0.7)" /></View>
-          )}
-        </View>
-        <View style={styles.wave} pointerEvents="none">
-          {waveFor(id).map((h, i) => (
-            <View key={i} style={[styles.waveBar, { height: `${Math.round(h * 100)}%`, opacity: i < 7 ? 0.92 : 0.35 }]} />
-          ))}
-        </View>
-        <Text numberOfLines={1} style={[styles.audioTitle, hasGrip && styles.audioTitleGrip]}>{label}</Text>
-        <FormatMark kind="audio" />
-        {pinChip}
-      </View>
-    );
-  } else {
-    const isLive = kind === "live";
-    const multi = kind === "photo" && images.length > 1;
-    body = (
-      <View className="dark-surface" style={[styles.fill, { backgroundColor: isOsaka ? posterBg : "#111111" }]}>
-        {!!cover && <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={id} transition={0} />}
-        <View style={[StyleSheet.absoluteFill, styles.shade]} pointerEvents="none" />
-        {isLive ? (
-          <View style={[styles.chip, styles.liveChip]}>
-            <LiveDot size={5} />
-            <Text style={[styles.chipText, { color: "#FFFFFF", letterSpacing: 0.5 }]}>{t("live.liveBadge", "LIVE")}</Text>
-          </View>
-        ) : (
-          <>
-            {pinChip}
-            <FormatMark kind={mediaKind ?? (kind === "photo" ? (multi ? "photos" : "photo") : resolveContentType(item) === "live" ? "replay" : "video")} />
-          </>
-        )}
-        {kind === "video" && !!duration && <View style={styles.dur}><Text style={styles.durText}>{duration}</Text></View>}
-        {(kind === "video" || isLive) && views > 0 && <Text style={[styles.views, hasGrip && styles.viewsGrip]}>{hasGrip ? formatCompactNumber(views) : t("music.viewsCount", { count: views, views: formatCompactNumber(views) })}</Text>}
-        {isLive && <View style={[StyleSheet.absoluteFill, styles.liveRing]} pointerEvents="none" />}
-      </View>
-    );
-  }
-
+      <FormatMark kind={format} poster={palette} />
+    </View>
+  );
+  const body = (
+    <View className="dark-surface" style={[styles.fill, postBg ? null : { backgroundColor: posterBg, borderColor: posterLine, borderWidth: StyleSheet.hairlineWidth }]}>
+      {postBg && <PostBgLayer bg={postBg} seed={id} />}
+      {softLight && <SoftLightLayer theme={theme} light={lightPoster} seed={id} />}
+      {kind === "article" ? (
+        <>
+          <ArticleTileFace look={articleLook} {...articleSample} />
+          <FormatMark kind="article" />
+        </>
+      ) : card ? (
+        <GridCardFace card={card} tokenId={tokenNum} item={item} words={words} chip={pinChip ?? undefined} palette={palette} fallback={posterInner(card.kind)} />
+      ) : poll ? (
+        <GridPollFace poll={poll} words={words} chip={pinChip ?? undefined} palette={palette} />
+      ) : (
+        posterInner()
+      )}
+      {kind === "article" && pinChip}
+    </View>
+  );
   return (
-    // The size lives on a plain View and the Pressable gets a plain style
-    // object. System Light's tone pass re-creates a style *function*, and
-    // NativeWind drops a style function on a native Pressable, so the 3:4
-    // size went with it: picture tiles (all absolute layers) came out 0 tall
-    // and only text tiles showed on a light-theme profile.
-    <View ref={cellRef} collapsable={false} style={styles.cell}>
-      <Pressable
-        onPress={() => onPress(item, kind, images)}
-        {...holdProps}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        style={styles.press}
-      >
-        {({ pressed }) => <View style={[styles.press, pressed && styles.pressed]}>{body}</View>}
-      </Pressable>
-      {onPress !== noPress && translatable && shouldShow && (
+    <TileFrame {...frame} label={label} body={body} light={lightPoster && !postBg} onLongPress={holdProps.onLongPress}>
+      {frame.onPress !== noPress && translatable && shouldShow && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={translating ? t("common.translating") : isTranslated ? t("common.showOriginal") : t("common.translate")}
@@ -334,18 +360,49 @@ const ProfileGridTile: React.FC<ProfileGridTileProps> = ({ item, pinned, onPress
             : <Icon name={isTranslated ? "RotateCcw" : "Languages"} size={15} color={ink} />}
         </Pressable>
       )}
-      {hasGrip && (
+    </TileFrame>
+  );
+}
+
+function TileFrame({ item, kind, images, index, onPress, gripLabel, light = false, onLongPress, label, body, children }: FrameProps & {
+  light?: boolean;
+  onLongPress?: () => void;
+  label: string;
+  body: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const cellRef = useRef<View>(null);
+  const ghost = useCallback(() => <MemoTile item={item} onPress={noPress} />, [item]);
+  return (
+    // The size lives on a plain View and the Pressable gets a plain style
+    // object. System Light's tone pass re-creates a style *function*, and
+    // NativeWind drops a style function on a native Pressable, so the 3:4
+    // size went with it: picture tiles (all absolute layers) came out 0 tall
+    // and only text tiles showed on a light-theme profile.
+    <View ref={cellRef} collapsable={false} style={styles.cell}>
+      <Pressable
+        onPress={() => onPress(item, kind, images)}
+        onLongPress={onLongPress}
+        delayLongPress={450}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={styles.press}
+      >
+        {({ pressed }) => <View style={[styles.press, pressed && styles.pressed]}>{body}</View>}
+      </Pressable>
+      {children}
+      {gripLabel && (
         <GridGrip
           index={index as number}
           cellRef={cellRef}
           ghost={ghost}
-          light={lightPoster && !postBg && (kind === "text" || kind === "article")}
-          label={t("profile.arrange.drag", "Drag to move")}
+          light={light}
+          label={gripLabel}
         />
       )}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   // Width, not flex: inside a FlashList column the cell has no set height,

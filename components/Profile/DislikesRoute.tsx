@@ -5,9 +5,8 @@ import { View, ScrollView, FlatList, ActivityIndicator, Pressable, Text, type Na
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { apiClient } from "../../libs";
-import FeedCard from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
-import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
+import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
@@ -94,27 +93,21 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
     (item: UnifiedFeedItem, idx: number) => `${item.tokenId ?? idx}`,
     [],
   );
-  const {
-    viewabilityConfig,
-    onViewableItemsChanged,
-    isItemVisible,
-    isItemAutoplayActive,
-    visibilityExtraData,
-  } = useFeedCardVisibility(keyExtractor as (item: unknown, index: number) => string);
+  const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(keyExtractor);
 
   // Held still between renders, so the rows are only redrawn when what they
   // show changes, not each time the profile around the list re-renders.
   const renderItem = useCallback(({ item, index }: { item: UnifiedFeedItem; index: number }) => (
     <View style={cinematic ? CINEMATIC_ROW : undefined}>
-      <FeedCard
+      <VisibleFeedCard
         cinematic={cinematic}
         item={item}
-        isVisible={isItemVisible(keyExtractor(item, index))}
-        isAutoplayActive={isItemAutoplayActive(keyExtractor(item, index))}
+        store={visibilityStore}
+        rowKey={keyExtractor(item, index)}
         onBeforeNavigate={onBeforeNavigate}
       />
     </View>
-  ), [cinematic, isItemVisible, isItemAutoplayActive, keyExtractor, onBeforeNavigate]);
+  ), [cinematic, visibilityStore, keyExtractor, onBeforeNavigate]);
   const contentContainerStyle = useMemo(
     () => ({ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8, paddingBottom: 80 }),
     [cinematic],
@@ -183,7 +176,6 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
       scrollEventThrottle={16}
       viewabilityConfig={viewabilityConfig}
       onViewableItemsChanged={onViewableItemsChanged}
-      extraData={visibilityExtraData}
       onEndReached={endRef.current ? undefined : handleLoadMore}
       onEndReachedThreshold={0.6}
       ListFooterComponent={

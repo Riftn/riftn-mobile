@@ -1,7 +1,7 @@
-import React, { Activity, createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef } from "react";
-import { FlatList, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps } from "react-native";
+import React, { Activity, createContext, forwardRef, useContext, useEffect, useMemo, useRef } from "react";
+import { FlatList, ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native";
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
-import Animated, { runOnUI, useAnimatedScrollHandler } from "react-native-reanimated";
+import Animated, { useAnimatedScrollHandler } from "react-native-reanimated";
 
 /**
  * Keeps a profile steady when you switch tabs.
@@ -122,7 +122,6 @@ export const PaneScrollView = withPaneScroll(ScrollView as unknown as React.Comp
  */
 export type ProfilePaneScrollHandlers = {
   onAnimatedScroll: ReturnType<typeof useAnimatedScrollHandler>;
-  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 };
 
 export function ProfilePane({ active, tab, scroll, onScrollY, children }: {
@@ -137,9 +136,6 @@ export function ProfilePane({ active, tab, scroll, onScrollY, children }: {
   const onAnimatedScroll = useAnimatedScrollHandler({
     onScroll: (event) => onScrollY(tab, event.contentOffset.y),
   });
-  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    runOnUI(onScrollY)(tab, event.nativeEvent.contentOffset.y);
-  }, [onScrollY, tab]);
   return (
     <ProfilePaneScrollContext.Provider value={scroll}>
       <View
@@ -149,7 +145,7 @@ export function ProfilePane({ active, tab, scroll, onScrollY, children }: {
         importantForAccessibility={active ? "auto" : "no-hide-descendants"}
       >
         <Activity mode={active ? "visible" : "hidden"}>
-          <View nativeID="keep-mounted" style={paneStyles.fill}>{children({ onAnimatedScroll, onScroll })}</View>
+          <View nativeID="keep-mounted" style={paneStyles.fill}>{children({ onAnimatedScroll })}</View>
         </Activity>
       </View>
     </ProfilePaneScrollContext.Provider>

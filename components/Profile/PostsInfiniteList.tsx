@@ -15,8 +15,7 @@ import {
   Text,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
-import FeedCard from "../Home/FeedCard";
-import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
+import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
 import { getMyPosts, getLikedPosts, getSavedPosts, getUnlockedPosts, getWatchHistory } from "../../services/user.service";
 import { getFolderItems } from "../../services/bookmark.service";
@@ -154,28 +153,22 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
     return `${item.id || (item as any).tokenId || "post"}-${created}-${index}`;
   }, []);
 
-  const {
-    viewabilityConfig,
-    onViewableItemsChanged,
-    isItemVisible,
-    isItemAutoplayActive,
-    visibilityExtraData,
-  } = useFeedCardVisibility(keyExtractor as (item: unknown, index: number) => string);
+  const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(keyExtractor);
 
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<PostItem>) => {
       return (
-        <FeedCard
+        <VisibleFeedCard
           item={item as any}
           // Without this FeedCard falls back to isVisible=true and every one
           // of the eleven windowed rows attaches its own native player.
-          isVisible={isItemVisible(keyExtractor(item, index))}
-          isAutoplayActive={isItemAutoplayActive(keyExtractor(item, index))}
+          store={visibilityStore}
+          rowKey={keyExtractor(item, index)}
           onCategorySelect={ignoreCategory}
         />
       );
     },
-    [isItemVisible, isItemAutoplayActive, keyExtractor]
+    [visibilityStore, keyExtractor]
   );
 
   // Nothing under the skeleton, empty or first-page error views. The spinner
@@ -292,7 +285,6 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
       removeClippedSubviews={false}
       viewabilityConfig={viewabilityConfig}
       onViewableItemsChanged={onViewableItemsChanged}
-      extraData={visibilityExtraData}
       refreshControl={
         <DeHubRefreshControl
           refreshing={refreshing}

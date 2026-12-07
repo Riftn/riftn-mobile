@@ -10,7 +10,7 @@
  */
 import React, { memo, useCallback, useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
+import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -24,10 +24,8 @@ import { formatShortAgo, secondsToHMMSS } from "../../libs/date.util";
 import { isStreamLive } from "../../libs/live-status";
 import { resolveContentType } from "./FeedCard";
 import { useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
-import ProfileGridTile, { type GridTileKind } from "../Profile/ProfileGridTile";
+import ProfileGridTile, { gridTileKind, type GridTileKind } from "../Profile/ProfileGridTile";
 import type { PostLookRow } from "../common/PostOptionsMenu";
-
-const THUMB_FETCH_WIDTH = 720;
 
 interface Face {
   cover: string;
@@ -54,7 +52,7 @@ function plainText(text?: string): string {
     .trim();
 }
 
-function faceOf(item: UnifiedFeedItem, fallbackTitle: string): Face {
+function faceOf(item: UnifiedFeedItem, fallbackTitle: string, thumbnailWidth: number): Face {
   const it = item as any;
   const type = resolveContentType(item);
   const stream = it.stream;
@@ -62,14 +60,14 @@ function faceOf(item: UnifiedFeedItem, fallbackTitle: string): Face {
   const photos = Array.isArray(it.imageUrls) && it.imageUrls.length > 0 ? it.imageUrls.length : it.imageUrl ? 1 : 0;
   let cover = "";
   if (type === "image" && photos) {
-    cover = Array.isArray(it.imageUrls) && it.imageUrls.length > 0 ? buildFeedImageUrls(it.imageUrls, THUMB_FETCH_WIDTH)[0] ?? "" : getImageUrl(it.imageUrl, THUMB_FETCH_WIDTH);
+    cover = Array.isArray(it.imageUrls) && it.imageUrls.length > 0 ? buildFeedImageUrls([it.imageUrls[0]], thumbnailWidth)[0] ?? "" : getImageUrl(it.imageUrl, thumbnailWidth);
   } else if (type === "image" && it.articleImageUrl) {
-    cover = buildFeedImageUrls([it.articleImageUrl], THUMB_FETCH_WIDTH)[0] ?? "";
+    cover = buildFeedImageUrls([it.articleImageUrl], thumbnailWidth)[0] ?? "";
   } else if (type !== "image") {
     const raw = it.thumbnail || stream?.thumbnail || it.thumbnailUrl || it.imageUrl || "";
-    if (raw) cover = getImageUrl(raw, THUMB_FETCH_WIDTH);
+    if (raw) cover = getImageUrl(raw, thumbnailWidth);
     else {
-      const resolved = resolveThumbnail(it, THUMB_FETCH_WIDTH);
+      const resolved = resolveThumbnail(it, thumbnailWidth);
       cover = resolved === DEFAULT_BANNER_SENTINEL ? "" : resolved;
     }
   }
@@ -93,14 +91,15 @@ function faceOf(item: UnifiedFeedItem, fallbackTitle: string): Face {
   };
 }
 
-function FeedListRowImpl({ item, onOpen, onHold }: {
+function FeedListRowImpl({ item, thumbnailWidth, onOpen, onHold }: {
+  thumbnailWidth: number;
   item: UnifiedFeedItem;
   onOpen: (item: UnifiedFeedItem) => void;
   onHold: (item: UnifiedFeedItem) => void;
 }) {
   const { t } = useTranslation();
   const c = useKitColors();
-  const face = useMemo(() => faceOf(item, t("feedView.untitled", "Post")), [item, t]);
+  const face = useMemo(() => faceOf(item, t("feedView.untitled", "Post"), thumbnailWidth), [item, t, thumbnailWidth]);
   const meta = [
     face.channel,
     face.views > 0 ? t("feedView.views", "{{views}} views", { views: formatCount(face.views) }) : "",
@@ -115,7 +114,7 @@ function FeedListRowImpl({ item, onOpen, onHold }: {
       <Pressable onPress={open} onLongPress={hold} accessibilityRole="button" accessibilityLabel={face.title} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <View style={c.flat ? [styles.thumb, styles.thumbBleed] : styles.thumb}>
           {face.cover ? (
-            <Image source={{ uri: face.cover }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={face.cover} transition={120} />
+            <SmartImage source={{ uri: face.cover }} style={StyleSheet.absoluteFill} contentFit="cover" recyclingKey={face.cover} transition={0} />
           ) : face.poster ? (
             <View style={styles.poster}>
               <Text style={styles.posterText} numberOfLines={4}>{face.poster}</Text>
@@ -152,7 +151,8 @@ function FeedListRowImpl({ item, onOpen, onHold }: {
 
 export const FeedListRow = memo(FeedListRowImpl);
 
-function FeedGridRowImpl({ items, onOpen, onHold, rowKey, store }: {
+function FeedGridRowImpl({ items, tileWidth, onOpen, onHold, rowKey, store }: {
+  tileWidth: number;
   rowKey: string;
   store: FeedVisibilityStore;
   items: UnifiedFeedItem[];
@@ -160,12 +160,13 @@ function FeedGridRowImpl({ items, onOpen, onHold, rowKey, store }: {
   onHold: (item: UnifiedFeedItem, look?: PostLookRow) => void;
 }) {
   const { isVisible } = useRowVisibility(store, rowKey);
+  // Only text tiles need visibility changes to start or pause translation.
   const press = useCallback((item: UnifiedFeedItem, _kind: GridTileKind) => onOpen(item), [onOpen]);
   return (
     <View style={styles.gridRow}>
       {[0, 1, 2].map((i) => (
         <View key={i} style={styles.gridCell}>
-          {items[i] ? <ProfileGridTile item={items[i]} isVisible={isVisible} onPress={press} onHold={onHold} /> : null}
+          {items[i] ? <ProfileGridTile item={items[i]} tileWidth={tileWidth} isVisible={isVisible && gridTileKind(items[i]) === "text"} onPress={press} onHold={onHold} /> : null}
         </View>
       ))}
     </View>

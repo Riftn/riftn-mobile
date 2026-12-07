@@ -1103,7 +1103,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   // How far ahead FlashList renders: 1.5 screens, or 1 for gallery-heavy feeds
   // (bitmaps stay resident on the GPU while their row is mounted).
-  const { height: screenHeight } = useWindowDimensions();
+  const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const renderBudget = useMemo(() => feedRenderBudget(cappedItems), [cappedItems]);
   // While the launch cover is still up only the rows on screen are drawn: the
   // rows ahead used to render behind the logo and held it for half a second.
@@ -1440,7 +1440,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const renderItem = useCallback<ListRenderItem<FeedRow>>(
     ({ item }) => {
       if (item.__synthetic === "header") return headerBlock;
-      if (item.__synthetic === "gridrow") return <FeedGridRow rowKey={item.__listKey} store={visibilityStore} items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
+      if (item.__synthetic === "gridrow") return <FeedGridRow tileWidth={Math.ceil(screenWidth / 3)} rowKey={item.__listKey} store={visibilityStore} items={item.__gridItems ?? []} onOpen={openViewItem} onHold={holdViewItem} />;
       if (item.__synthetic === "suggested") return <SuggestedAccountsSection />;
       if (item.__synthetic === "pending") {
         return landing ? (
@@ -1455,7 +1455,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         initialOffset={shortsRotation.offsets.current.get(item.__listKey) ?? 0}
         onOffset={offset => shortsRotation.offsets.current.set(item.__listKey, offset)}
       />;
-      if (viewMode === "list" && !item.__synthetic) return <FeedListRow item={item} onOpen={openViewItem} onHold={holdViewItem} />;
+      if (viewMode === "list" && !item.__synthetic) return <FeedListRow thumbnailWidth={screenWidth} item={item} onOpen={openViewItem} onHold={holdViewItem} />;
       return (
         <VisibleFeedCard
           item={item}
@@ -1469,7 +1469,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     },
     // Stable across a tab switch on purpose: `active` and focus reach the rows
     // through the store (see setLive above), never through this callback.
-    [visibilityStore, feedScroller, onCategorySelect, headerBlock, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem],
+    [visibilityStore, feedScroller, onCategorySelect, headerBlock, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem, screenWidth],
   );
 
   // One fixed-height slot for all three footer states. Previously the footer

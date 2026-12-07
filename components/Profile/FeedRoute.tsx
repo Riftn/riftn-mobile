@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { View, Text, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
+import { Platform, View, Text, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
 import { useProfilePins } from '../../hooks/usePinnedPosts';
 import InfiniteFeed, { type InfiniteFeedRenderItemInfo } from '../Feed/InfiniteFeed';
 import { getUnifiedFeed, type FeedPostType, type FeedRange, type FeedSortBy, type UnifiedFeedItem } from '../../services/feed.unified.service';
@@ -165,6 +165,7 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
 
   const viewMode = useProfileViewMode();
   const isList = viewMode === 'list';
+  const tileWidth = Math.ceil(useWindowDimensions().width / 3);
 
   const cacheKey = useMemo(() => [
     "profile-feed-all",
@@ -263,12 +264,12 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 1 }}>
         {pinnedPosts.map((item) => (
           <View key={`pinned-${item.tokenId}`} style={{ width: '33.333%' }}>
-            <ProfileGridTile item={item as UnifiedFeedItem} pinned isVisible onPress={openTile} ownerHold={isOwnProfile} onHold={holdTile} />
+            <ProfileGridTile tileWidth={tileWidth} item={item as UnifiedFeedItem} pinned isVisible onPress={openTile} ownerHold={isOwnProfile} onHold={holdTile} />
           </View>
         ))}
       </View>
     </>
-  ) : listHeader, [pinnedPosts, isList, listHeader, t, onBeforeNavigate, openTile, isOwnProfile, holdTile]);
+  ) : listHeader, [pinnedPosts, isList, listHeader, t, onBeforeNavigate, openTile, isOwnProfile, holdTile, tileWidth]);
 
   // Reposts join the All tab the way they do on web (Requests df517431): the
   // latest 50, each placed by when it was reposted, wearing a Repost chip.
@@ -363,9 +364,12 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
   const renderItem = useCallback(
     ({ item, index, isVisible }: InfiniteFeedRenderItemInfo) => {
       placed.current[index] = item as UnifiedFeedItem;
-      return <ProfileGridTile item={item as UnifiedFeedItem} isVisible={isVisible} onPress={openTile} ownerHold={isOwnProfile} index={index} onHold={holdTile} />;
+      // Only text tiles use visibility (translation). Preserve memoization
+      // for media tiles as they enter and leave the viewport.
+      const visibleText = isVisible && gridItemTypeOf(item) === "text";
+      return <ProfileGridTile tileWidth={tileWidth} item={item as UnifiedFeedItem} isVisible={visibleText} onPress={openTile} ownerHold={isOwnProfile} index={index} onHold={holdTile} />;
     },
-    [openTile, isOwnProfile, holdTile],
+    [openTile, isOwnProfile, holdTile, tileWidth],
   );
   // isVisible must be forwarded or FeedCard falls back to its own `true`
   // default and every windowed row attaches a video player.
@@ -421,10 +425,10 @@ const FeedRoute: React.FC<FeedRouteProps> = ({
         // with.
         cacheKey={cacheKey}
         fetchPage={fetchPage}
-        // 10 fill the first screen; the next page waits until the visitor
-        // scrolls within about half a screen of the end.
+        // Ten tiles are only four rows. Give the Android grid enough time
+        // to fetch the next page before a fling reaches those last rows.
         pageSize={PAGE_SIZE}
-        endReachedThreshold={0.6}
+        endReachedThreshold={Platform.OS === "android" && !isList ? 1.5 : 0.6}
         isSignedIn={isSignedIn}
         contentContainerStyle={{ paddingBottom: 80, paddingTop: 0, paddingHorizontal: isList ? 0 : 1 }}
         numColumns={isList ? undefined : 3}

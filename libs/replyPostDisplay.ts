@@ -1,6 +1,6 @@
 import { buildImageUrl, getImageUrl, getImageUrlApiSimple } from "./misc";
 import { getNFT } from "../services/nft.service";
-import type { UserReplyPost } from "../services/user.service";
+import type { UserReplyItem, UserReplyPost } from "../services/user.service";
 
 const UNTITLED = "untitled";
 const VISUAL_POST_TYPES = new Set(["feed-images", "image", "video", "short"]);
@@ -104,10 +104,8 @@ export function needsReplyPostAuthor(post?: UserReplyPost | null): boolean {
 }
 
 /**
- * At most this many post lookups in flight. The profile asks for the post
- * behind every reply as the list loads; all at once, a page of replies was
- * 20 lookups in a second, enough on its own to get "too many requests" back
- * from the server and break the rest of the profile for a while.
+ * Bound concurrent lookups even when many rows mount in a single fling.
+ * The server previously rate limited a burst of 20 requests in a second.
  */
 const LOOKUPS_AT_ONCE = 3;
 let lookupsRunning = 0;
@@ -128,6 +126,18 @@ function fewAtATime<T>(run: () => Promise<T>): Promise<T> {
 }
 
 const replyPostRequests = new Map<number, Promise<UserReplyPost | null>>();
+
+// The profile starts with four rows per render batch. Warm two batches.
+// Later replies fetch in UserReplyCard as they enter the render window.
+// Queuing the entire history here starves newly visible rows.
+export function warmInitialReplyPosts(replies: readonly Pick<UserReplyItem, "tokenId" | "post">[]) {
+  for (const reply of replies.slice(0, 8)) {
+    const tokenId = reply.tokenId ?? reply.post?.tokenId ?? 0;
+    if (tokenId && (needsReplyPostAuthor(reply.post) || needsReplyPostEnrichment(reply.post, tokenId))) {
+      void loadReplyPost(tokenId);
+    }
+  }
+}
 
 /** Posts already fetched, readable without waiting. */
 const replyPostsLoaded = new Map<number, UserReplyPost>();

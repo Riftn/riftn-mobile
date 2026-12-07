@@ -20,6 +20,19 @@ describe("profile tabs switch without rebuilding", () => {
     }
   });
 
+  it("never mounts speculative Android lists or changes parent state while pinning", () => {
+    for (const source of [visitor, own]) {
+      const timer = source.indexOf(".slice(0, PRERENDERED_TABS)");
+      const effect = source.slice(source.lastIndexOf("useEffect(() => {", timer), timer);
+      expect(effect).toContain('if (Platform.OS === "android") return;');
+      expect(source).toContain("<ProfileStickyOverlay pinned=");
+      expect(source).not.toContain("setStickyVisible");
+    }
+    const overlay = read("components/Profile/ProfileStickyOverlay.tsx");
+    expect(overlay).toContain('pointerEvents={visible ? "auto" : "none"}');
+    expect(overlay).toContain('accessibilityElementsHidden={!visible}');
+  });
+
   it("gives the sort and filter row to its own tabs, not to whichever tab is active", () => {
     // A header shared by every tab that grew or lost the row with the active
     // tab made every switch between Home / Images / Videos and the other tabs
@@ -47,7 +60,10 @@ describe("profile tabs switch without rebuilding", () => {
   });
 
   it("keeps the images grid when coming back to the same query", () => {
-    expect(visitor).toContain("imagesQueryRef.current === query");
+    const images = read("components/Profile/ImagesRoute.tsx");
+    for (const source of [visitor, own]) expect(source).toContain("<ImagesRoute");
+    expect(images).toContain('queryKey: ["profile-images", viewer, feedParams]');
+    expect(images).toContain("staleTime: TAB_LIST_FRESH_MS");
   });
 });
 

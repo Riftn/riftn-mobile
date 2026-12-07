@@ -5,9 +5,8 @@ import { View, ScrollView, FlatList, ActivityIndicator, Pressable, Text, type Na
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { useProfilePins } from "../../hooks/usePinnedPosts";
-import FeedCard from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
-import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
+import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
@@ -35,13 +34,7 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
     (item: UnifiedFeedItem, idx: number) => `${item.tokenId ?? idx}`,
     [],
   );
-  const {
-    viewabilityConfig,
-    onViewableItemsChanged,
-    isItemVisible,
-    isItemAutoplayActive,
-    visibilityExtraData,
-  } = useFeedCardVisibility(keyExtractor as (item: unknown, index: number) => string);
+  const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(keyExtractor);
 
   if (loading) {
     return (
@@ -94,11 +87,11 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
       keyExtractor={keyExtractor}
       renderItem={({ item, index }) => (
         <View style={cinematic ? { paddingHorizontal: 8 } : undefined}>
-          <FeedCard
+          <VisibleFeedCard
             cinematic={cinematic}
             item={item}
-            isVisible={isItemVisible(keyExtractor(item, index))}
-            isAutoplayActive={isItemAutoplayActive(keyExtractor(item, index))}
+            store={visibilityStore}
+            rowKey={keyExtractor(item, index)}
             onBeforeNavigate={onBeforeNavigate}
           />
         </View>
@@ -112,7 +105,6 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
       scrollEventThrottle={16}
       viewabilityConfig={viewabilityConfig}
       onViewableItemsChanged={onViewableItemsChanged}
-      extraData={visibilityExtraData}
       showsVerticalScrollIndicator={false}
     />
     </MenuViewport>
