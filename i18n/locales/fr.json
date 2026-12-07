@@ -18055,7 +18055,6 @@
     "unavailable": "Les crédits de pourboire RIFT sont actuellement indisponibles."
   },
   "appTokens": {
-    "about": "Vos jetons sont dans Riftn. Les envois, les pourboires et les dépenses sont instantanés et gratuits.",
     "sendAbout": "Envoie des jetons à un autre compte Riftn. Instantané et gratuit.",
     "reviewTransfer": "Vérifier le transfert",
     "transferComplete": "Transfert terminé",

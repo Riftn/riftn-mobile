@@ -194,9 +194,11 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
           onOpenChange={setShowInfo}
           triggerClassName="pl-3"
         >
-          <Text className="text-xs leading-5 text-white">
-            {appTokensOn ? t("appTokens.about") : t("assets.dhbPositionNote")}
-          </Text>
+          {!appTokensOn && (
+            <Text className="text-xs leading-5 text-white">
+              {t("assets.dhbPositionNote")}
+            </Text>
+          )}
 
           {!appTokensOn && dhbBreakdown.rows.length > 0 && (
             <View className="mt-2 border-t border-white/10 pt-2">
@@ -229,7 +231,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
             </View>
           )}
 
-          <Text className="text-xs leading-5 text-white mt-2">
+          <Text className={`text-xs leading-5 text-white${appTokensOn ? "" : " mt-2"}`}>
             {(() => {
               const isBase = chainId === ChainId.BASE_MAINNET;
               const isBNB = chainId === ChainId.BSC_MAINNET;
