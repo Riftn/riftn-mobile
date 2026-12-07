@@ -12,17 +12,16 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshContr
 import Animated from "react-native-reanimated";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
-import FeedCard from "../Home/FeedCard";
 import UserReplyCard from "../UserProfile/UserReplyCard";
 import {
   getUnifiedFeed,
   type UnifiedFeedItem,
 } from "../../services/feed.unified.service";
 import { getMyPosts, getUserReplies, type UserReplyItem } from "../../services/user.service";
-import { loadReplyPost, needsReplyPostAuthor, needsReplyPostEnrichment } from "../../libs/replyPostDisplay";
+import { warmInitialReplyPosts } from "../../libs/replyPostDisplay";
 import { useUser } from "../../context/AuthContext";
 import { theme } from "../../theme";
-import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
+import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -232,16 +231,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
     }
   }, [address, loadingMore, loading, loadPostsPage]);
 
-  // Fetch the posts behind the replies up front, so a reply card mounts
-  // complete instead of growing from a skeleton under the reader's thumb.
-  useEffect(() => {
-    for (const reply of replies) {
-      const tokenId = reply.tokenId ?? reply.post?.tokenId ?? 0;
-      if (tokenId && (needsReplyPostAuthor(reply.post) || needsReplyPostEnrichment(reply.post, tokenId))) {
-        void loadReplyPost(tokenId);
-      }
-    }
-  }, [replies]);
+  useEffect(() => { warmInitialReplyPosts(replies); }, [replies]);
 
   const merged = useMemo<ProfilePostRow[]>(() => {
     const rows: ProfilePostRow[] = [
@@ -266,13 +256,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
   }, [posts, replies]);
 
   const rowKeyExtractor = useCallback((row: ProfilePostRow) => row.key, []);
-  const {
-    viewabilityConfig,
-    onViewableItemsChanged,
-    isItemVisible,
-    isItemAutoplayActive,
-    visibilityExtraData,
-  } = useFeedCardVisibility();
+  const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards();
 
   // One handler for every reply row. A new closure per render broke the
   // cards' memo, so each row coming into view redrew every reply mounted.
@@ -304,11 +288,11 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
       }
       return (
         <View className="px-2">
-          <FeedCard
+          <VisibleFeedCard
             cinematic={cinematic}
             item={item.item}
-            isVisible={isItemVisible(item.key)}
-            isAutoplayActive={isItemAutoplayActive(item.key)}
+            store={visibilityStore}
+            rowKey={item.key}
             onBeforeNavigate={onBeforeNavigate}
             // Hold one of your own text posts to pick its profile background.
             onHold={isOwnProfile && !(item.item as any).isRepost && gridTileKind(item.item) === "text" ? holdForBackground(item.item as any) : undefined}
@@ -316,7 +300,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         </View>
       );
     },
-    [cinematic, isItemVisible, isItemAutoplayActive, openReply, onBeforeNavigate, isOwnProfile],
+    [cinematic, visibilityStore, openReply, onBeforeNavigate, isOwnProfile],
   );
 
   // Same element between renders, so the profile header isn't rebuilt each
@@ -396,7 +380,6 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         scrollEventThrottle={16}
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
-        extraData={visibilityExtraData}
         refreshControl={
           <DeHubRefreshControl
             refreshing={refreshing}

@@ -2,15 +2,16 @@ import CollapsingProfileHeader from './CollapsingProfileHeader';
 import ProfileScrollViewport from './ProfileScrollViewport';
 import { PROFILE_BAR_HEIGHT, PROFILE_TABS_TOP_GAP, useProfileCollapse } from './useProfileCollapse';
 import { getCoverUrl, getDefaultBanner } from '../../libs/misc';
+import ProfileStickyOverlay from "./ProfileStickyOverlay";
 import ProfilePinnedBar from './ProfilePinnedBar';
 import { ProfilePane, noteProfileTabSwitch, profileTabTarget, useProfilePaneScrolls, type ProfilePaneScrollHandlers } from './profilePaneScroll';
 import { runOnUISync } from 'react-native-worklets';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { Platform, View, useWindowDimensions } from "react-native";
 import { useAuthActions } from "../../context/AuthContext";
 import { ProfilePullFrame, useProfilePullRefresh } from "./ProfilePullRefresh";
-import Animated, { runOnJS, runOnUI, useSharedValue, useAnimatedStyle } from "react-native-reanimated";
+import Animated, { runOnUI, useSharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 
 import ProfileHeader from "./ProfileHeader";
@@ -81,8 +82,6 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   const profileScrollY = collapse.scrollY;
   const headerHeight = useSharedValue(0);
   const tabsStuck = collapse.tabsPinned;
-  const [stickyVisible, setStickyVisible] = useState(false);
-  const stickyStyle = useAnimatedStyle(() => ({ opacity: tabsStuck.value ? 1 : 0 }));
   // Keep the header's layout for scroll position, but stop drawing its masked
   // artwork once the joined navigation fully covers it.
   const expandedHeaderStyle = useAnimatedStyle(() => ({ opacity: tabsStuck.value ? 0 : 1 }));
@@ -138,7 +137,6 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     const stuck = headerHeight.value > 0 && y >= headerHeight.value + PROFILE_TABS_TOP_GAP - 4;
     if (stuck !== tabsStuck.value) {
       tabsStuck.value = stuck;
-      runOnJS(setStickyVisible)(stuck);
     }
   }, [drive, profileScrollY, headerHeight, tabsStuck, activeKeyShared, tabOffsets]);
   // Sort, search and filter over this creator's own posts — all server-side,
@@ -205,10 +203,10 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     [counts, routes, dislikesCount, likesCount, user],
   );
 
-  // Once the profile has settled, build its busiest other tabs in the
-  // background (hidden, like a kept tab), so the first tap on one shows a
-  // ready list instead of building the list and header on the tap.
+  // A timer can land in the middle of the first fling. On Android only
+  // mount a tab when selected, then retain it for the same fast return.
   useEffect(() => {
+    if (Platform.OS === "android") return;
     const timer = setTimeout(() => {
       const next = tabItems
         .filter((item) => item.key !== activeKey && item.key !== "dislikes" && item.key !== "likes" && (item.count ?? 0) > 0)
@@ -263,7 +261,6 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       profileScrollY.value = y;
       const stuck = headerHeight.value > 0 && y >= headerHeight.value + PROFILE_TABS_TOP_GAP - 4;
       tabsStuck.value = stuck;
-      runOnJS(setStickyVisible)(stuck);
     })(activeKey);
   }, [activeKey, address, activeKeyShared, tabOffsets, profileScrollY, headerHeight, tabsStuck]);
 
@@ -301,7 +298,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     </View>
   ), [headerTop, toolbar, address, openArrange]);
 
-  const renderScene = (key: string, { onAnimatedScroll: workletScroll, onScroll }: ProfilePaneScrollHandlers) => {
+  const renderScene = (key: string, { onAnimatedScroll: workletScroll }: ProfilePaneScrollHandlers) => {
     const listHeader = CONTENT_BACKED_TABS.includes(key) ? contentListHeader : plainListHeader;
     switch (key) {
       case "home":
@@ -309,11 +306,11 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       case "posts":
         return <PostsRoute address={address} listHeader={listHeader} onScroll={workletScroll} />;
       case "images":
-        return <ImagesRoute address={address} listHeader={listHeader} onScroll={onScroll} {...contentQuery} />;
+        return <ImagesRoute address={address} listHeader={listHeader} onScroll={workletScroll} {...contentQuery} />;
       case "videos":
         return <VideosRoute address={address} listHeader={listHeader} onScroll={workletScroll} {...contentQuery} />;
       case "subscribers":
-        return <SubscribersRoute address={address} isOwnProfile listHeader={listHeader} onScroll={onScroll} />;
+        return <SubscribersRoute address={address} isOwnProfile listHeader={listHeader} onScroll={workletScroll} />;
       case "songs":
         return <ProfileFeedTypeRoute address={address} postType="feed-audio" listHeader={listHeader} onScroll={workletScroll} />;
       case "live":
@@ -353,11 +350,11 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       </>
     )}
     </ProfilePullFrame>
-    <Animated.View pointerEvents={stickyVisible ? 'auto' : 'none'} accessibilityElementsHidden={!stickyVisible} importantForAccessibility={stickyVisible ? 'auto' : 'no-hide-descendants'} style={[{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 40, elevation: 40 }, stickyStyle]}>
+    <ProfileStickyOverlay pinned={tabsStuck}>
       <ProfilePinnedBar showIdentity={false} canGoBack={canGoBack} onBackPress={onBackPress}>
         <ProfileTabBar items={tabItems} activeKey={activeKey} onChange={handleTabChange} pinned embedded />
       </ProfilePinnedBar>
-    </Animated.View>
+    </ProfileStickyOverlay>
     <CollapsingProfileHeader {...collapse} name={user?.displayName} handle={user?.username}
       cover={user?.coverImageUrl ? { uri: getCoverUrl(user.coverImageUrl) } : getDefaultBanner(address || '')}
       canGoBack={canGoBack} onBackPress={onBackPress} />

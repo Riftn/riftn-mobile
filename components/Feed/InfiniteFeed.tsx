@@ -647,7 +647,7 @@ const InfiniteFeedBase: React.FC<
         scrollEnabled={scrollEnabled ?? true}
         onScroll={onScroll ?? (enableBackToTop ? handleScroll : undefined)}
         // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
-        scrollEventThrottle={24}
+        scrollEventThrottle={pane.contentOffset && onScroll ? 16 : 24}
         onScrollBeginDrag={scrollLifecycle.begin}
         onScrollEndDrag={scrollLifecycle.endDrag}
         onMomentumScrollBegin={scrollLifecycle.momentumBegin}

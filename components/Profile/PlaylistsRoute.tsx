@@ -7,9 +7,8 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "../ui/Icon";
-import FeedCard from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
-import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
+import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { createFolder, removeItemFromFolder } from "../../services/bookmark.service";
 import { toastError } from "../../libs/toast";
@@ -160,13 +159,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
     (item: UnifiedFeedItem, idx: number) => `${item.tokenId ?? idx}`,
     [],
   );
-  const {
-    viewabilityConfig,
-    onViewableItemsChanged,
-    isItemVisible,
-    isItemAutoplayActive,
-    visibilityExtraData,
-  } = useFeedCardVisibility(itemKeyExtractor as (item: unknown, index: number) => string);
+  const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(itemKeyExtractor);
 
   const renderPlaylistCard = ({ item }: { item: PublicPlaylist }) => {
     const cover = item.coverImageUrl ? getImageUrl(item.coverImageUrl, COVER_WIDTH) : "";
@@ -277,10 +270,10 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         keyExtractor={itemKeyExtractor}
         renderItem={({ item, index }) => (
           <View>
-            <FeedCard
+            <VisibleFeedCard
               item={item}
-              isVisible={isItemVisible(itemKeyExtractor(item, index))}
-              isAutoplayActive={isItemAutoplayActive(itemKeyExtractor(item, index))}
+              store={visibilityStore}
+              rowKey={itemKeyExtractor(item, index)}
               onBeforeNavigate={onBeforeNavigate}
             />
             {/* The owner takes a post out right here, not only from Saved. */}
@@ -312,7 +305,6 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         scrollEventThrottle={16}
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
-        extraData={visibilityExtraData}
         onEndReached={() => { if (page.hasNextPage && !page.isFetching) void page.fetchNextPage(); }}
         onEndReachedThreshold={0.6}
         ListFooterComponent={

@@ -374,7 +374,13 @@ const UserReplyCardComponent: React.FC<UserReplyCardProps> = ({
     needsPost ? peekReplyPost(tokenId) : undefined,
   );
   useEffect(() => {
-    if (!needsPost || peekReplyPost(tokenId)) return;
+    if (!needsPost) return;
+    // A prefetch can finish between the state initializer and this effect.
+    const cached = peekReplyPost(tokenId);
+    if (cached) {
+      setLoadedPost(cached);
+      return;
+    }
     let cancelled = false;
     loadReplyPost(tokenId).then((post) => {
       if (!cancelled) setLoadedPost(post);

@@ -21,7 +21,7 @@ import CompactVideoCard from "./CompactVideoCard";
 import CompactVideoCardSkeleton from "./CompactVideoCardSkeleton";
 import FeedCard from "./FeedCard";
 import FeedCardSkeleton from "../Feed/FeedCardSkeleton";
-import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
+import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { getUserVideos, getUserLiveVideos, getLikedNFTs } from "../../services/user.service";
 import { GetNFTsResult } from "../../services/nft.service";
@@ -191,13 +191,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
     return `${item.id || (item as any).tokenId || "vid"}-${created}-${index}`;
   }, []);
 
-  const {
-    viewabilityConfig,
-    onViewableItemsChanged,
-    isItemVisible,
-    isItemAutoplayActive,
-    visibilityExtraData,
-  } = useFeedCardVisibility(keyExtractor as (item: unknown, index: number) => string);
+  const { visibilityStore, viewabilityConfig, onViewableItemsChanged } = useVisibleFeedCards(keyExtractor);
 
   const tallGrid = grid && tall;
   // Phones fit 3 tall tiles across (more videos at a glance); tablets keep 2.
@@ -213,20 +207,17 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
   // not make renderItem depend on it, or every viewability tick while
   // scrolling hands the list a new renderItem and re-renders every cell.
   const feedCards = cinematic && !grid;
-  const cardVisible = feedCards ? isItemVisible : undefined;
-  const cardAutoplayActive = feedCards ? isItemAutoplayActive : undefined;
-
   const renderItem = useCallback(
     ({ item, index }: ListRenderItemInfo<VideoItem>) => {
-      if (cardVisible && cardAutoplayActive) {
+      if (feedCards) {
         const key = keyExtractor(item, index);
         return (
           <View className="px-2">
-            <FeedCard
+            <VisibleFeedCard
               item={item as unknown as UnifiedFeedItem}
               cinematic
-              isVisible={cardVisible(key)}
-              isAutoplayActive={cardAutoplayActive(key)}
+              store={visibilityStore}
+              rowKey={key}
               onBeforeNavigate={onBeforeNavigate}
             />
           </View>
@@ -245,7 +236,7 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
         />
       );
     },
-    [grid, tallGrid, tallColumns, openMenu, keyExtractor, cardVisible, cardAutoplayActive, resolvedEnablePreview, showCreator, onBeforeNavigate]
+    [grid, tallGrid, tallColumns, openMenu, keyExtractor, feedCards, visibilityStore, resolvedEnablePreview, showCreator, onBeforeNavigate]
   );
 
   const ListFooter = useMemo(() => {
@@ -289,7 +280,6 @@ const CompactVideoInfiniteList: React.FC<CompactVideoInfiniteListProps> = ({
       renderItem={renderItem}
       viewabilityConfig={viewabilityConfig}
       onViewableItemsChanged={onViewableItemsChanged}
-      extraData={feedCards ? visibilityExtraData : undefined}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       onScroll={onScroll}
