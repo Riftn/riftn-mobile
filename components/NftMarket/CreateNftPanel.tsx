@@ -35,6 +35,7 @@ import { toastError, toastSuccess } from "../../libs/toast";
 import CreditPaywallSheet from "../Assistant/CreditPaywallSheet";
 import { DEFAULT_IMAGE_MODEL, IMAGE_MODEL_OPTIONS } from "../../config/ai-models.constants";
 import * as FileSystem from "expo-file-system/legacy";
+import { GlowTabButton } from "../ui/GlowTabs";
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const MAX_SUPPLY = 1_000_000_000;
@@ -69,22 +70,9 @@ interface Props {
 
 interface Art { uri: string; name: string; mimeType: string }
 
+// Picked = the glowing underline (like Messages tabs), never a filled chip.
 function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; onPress: () => void; disabled?: boolean }) {
-  const c = useKitColors();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ selected: on }}
-      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-    >
-      {/* The inner view keeps theme material separate from the pressable, as in PageTabs. */}
-      <View style={[styles.chip, { backgroundColor: on ? c.activeBg : c.chipBg, borderWidth: c.isMinimal && !on ? 1 : 0, borderColor: c.hairline }]}>
-        <Text style={[styles.chipText, { color: on ? c.activeInk : c.chipInk }]}>{label}</Text>
-      </View>
-    </Pressable>
-  );
+  return <GlowTabButton label={label} on={on} disabled={disabled} onPress={onPress} />;
 }
 
 export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomInset = 120, preview }: Props) {
@@ -690,9 +678,7 @@ const styles = StyleSheet.create({
   field: { gap: 6 },
   label: { color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: "500" },
   input: { color: "#FFFFFF", fontSize: 15, borderRadius: 10, borderWidth: 1, backgroundColor: "rgba(255,255,255,0.05)", paddingHorizontal: 12, paddingVertical: 10 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { height: 32, paddingHorizontal: 12, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  chipText: { fontSize: 13, fontWeight: "600" },
+  chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },
   chainRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 12 },
   chainIcon: { width: 24, height: 24, borderRadius: 6 },
   chainName: { flexShrink: 0, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },

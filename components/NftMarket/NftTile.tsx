@@ -71,8 +71,8 @@ export const NftArt: React.FC<{
   const [failedFallback, setFailedFallback] = useState<string>();
   // Older listings can contain the literal URL generated for an undefined cover.
   const primary = uri?.trim();
-  const needsPost = !primary || primary === failedPrimary
-    || (!!postTokenId && /^https?:\/\/api\.dehub\.io\/undefined$/i.test(primary));
+  // A missing path joined onto a host ("…/undefined") is a broken picture, never art.
+  const needsPost = !primary || primary === failedPrimary || /\/(undefined|null)$/i.test(primary);
   const { data: fallback } = useQuery({
     queryKey: ["nft-listing-post-art", postTokenId],
     enabled: !!postTokenId && needsPost,

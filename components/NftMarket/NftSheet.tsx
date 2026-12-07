@@ -37,6 +37,7 @@ import {
   type Signer,
 } from "../../services/nft-market.service";
 import { NATIVE, buildListing, buildOffer, currentPrice, feeOf, royaltyPaid, sellerProceeds } from "../../libs/market/seaport";
+import { GlowTabButton } from "../ui/GlowTabs";
 
 const DAYS = [7, 30, 90] as const;
 
@@ -456,10 +457,9 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   );
 };
 
+// Picked = the glowing underline (like Messages tabs), never a filled chip.
 const Chip: React.FC<{ label: string; active: boolean; onPress: () => void }> = ({ label, active, onPress }) => (
-  <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: active }}>
-    <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-  </Pressable>
+  <GlowTabButton label={label} on={active} onPress={onPress} />
 );
 
 const styles = StyleSheet.create({
@@ -470,19 +470,7 @@ const styles = StyleSheet.create({
   offerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   offerMeta: { color: "#808089", fontSize: 11, marginTop: 2 },
   accept: { color: "#FFFFFF" },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    paddingHorizontal: 12,
-    height: 30,
-    justifyContent: "center",
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  chipActive: { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.5)" },
-  chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600" },
-  chipTextActive: { color: "#FFFFFF" },
+  chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },
   unit: { color: "#A1A1AA", fontSize: 14, fontWeight: "600" },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 36 },
   toggleText: { color: "#FFFFFF", fontSize: 14 },

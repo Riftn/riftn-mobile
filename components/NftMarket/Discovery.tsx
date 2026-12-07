@@ -3,15 +3,13 @@ import React, { useEffect } from 'react';
 import { BackHandler, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 import Icon from '../ui/Icon';
+import { GlowTabs } from '../ui/GlowTabs';
 import { NftArt, formatPrice } from './NftTile';
 import { boards, networks, orders, keyOf, display, changeText, dateText, useDiscovery, type Entry } from '../../libs/market/useDiscovery';
 import type { OpenSeaListing } from '../../services/nft-market.service';
 
 function Tabs({ options, value, select }: { options: string[][]; value: string; select: (v: string) => void }) {
-  return <ScrollView horizontal nestedScrollEnabled keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail}>
-    {options.map(([id, title]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: value === id }}
-      onPress={() => select(id)} style={[s.pill, value === id && s.active]}><Text style={s.label}>{title}</Text></Pressable>)}
-  </ScrollView>;
+  return <GlowTabs tabs={options.map(([id, label]) => ({ id, label }))} value={value} onChange={select} />;
 }
 function Chart({ values }: { values: number[] }) {
   const min = Math.min(...values), spread = Math.max(...values) - min;
@@ -109,7 +107,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
     </Pressable> : <View style={[s.row, s.divider]}>
       <Pressable accessibilityRole="button" style={[s.row, s.flex]} onPress={() => r.mints ? onNative(r) : d.open(r)}>
         {mode !== 'activity' && <Text style={s.rank}>{index + 1}</Text>}
-        <NftArt uri={r.image} width={36} style={s.thumb} />
+        <NftArt uri={r.image} postTokenId={r.mints ? r.tokenId : undefined} width={36} style={s.thumb} />
         <View style={s.flex}><View style={s.name}><Text style={[s.label, { flexShrink: 1 }]} numberOfLines={2}>{r.name}</Text>
           {r.verified && <Icon name="CircleCheck" color="#438aff" size={14} />}</View>
           <Text style={s.sub} numberOfLines={2}>{r.type ? r.type + ' · ' + dateText(r.at) : r.mints ? 'Riftn' : r.chain || r.slug}</Text></View>
@@ -133,9 +131,9 @@ const s = StyleSheet.create({
   wrap: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' }, name: { flexDirection: 'row', gap: 3, alignItems: 'center' },
   title: { fontSize: 20, fontWeight: '800', color: '#fff' }, label: { color: '#fff', fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   sub: { color: '#c0c2cb', fontSize: 12 }, rank: { fontSize: 11, color: '#c0c2cb', minWidth: 14, fontVariant: ['tabular-nums'] },
-  rail: { gap: 6, alignItems: 'center' }, pill: { minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: '#73737e' },
-  active: { borderColor: '#458aff', backgroundColor: 'rgba(67,138,255,0.15)' },
-  field: { paddingHorizontal: 10, paddingVertical: 9, color: '#fff', fontSize: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: '#73737e', borderRadius: 12 },
+  rail: { gap: 6, alignItems: 'center' }, pill: { minHeight: 38, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' },
+  active: { borderColor: 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(255,255,255,0.08)' },
+  field: { paddingHorizontal: 12, paddingVertical: 9, color: '#fff', fontSize: 13, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12 },
   columns: { gap: 12 }, tile: { width: '48%', gap: 5, marginBottom: 10 }, art: { width: '100%', aspectRatio: 1, borderRadius: 14 },
   thumb: { width: 36, height: 36, borderRadius: 10 }, star: { width: 34, height: 42, alignItems: 'center', justifyContent: 'center' },
   divider: { paddingVertical: 5, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(145,145,155,0.28)' },

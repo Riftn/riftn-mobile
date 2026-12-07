@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
-import { PageEmpty, PageTabs } from "../components/page/PageKit";
+import { PageEmpty } from "../components/page/PageKit";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { DeHubRefreshControl } from "../components/Feed/DeHubRefreshControl";
 import NftTile, { NftArt, formatPrice } from "../components/NftMarket/NftTile";
@@ -43,6 +43,7 @@ import { useWeb3Provider } from "../hooks/use-web3";
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../config/storefront";
 import { CHAIN_LABEL, MARKET_CHAINS, OPENSEA_CHAINS, WrongChainError, buyOpenSea, fillListings, listingPostTokenId, nftMarket, type MarketCollection, type OpenSeaListing, type MarketOrder, type ShowcaseNft, type NftTarget, type Signer } from "../services/nft-market.service";
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
+import { GlowTabButton, GlowTabs } from "../components/ui/GlowTabs";
 
 type Tab = "rankings" | "browse" | "create" | "mine" | "activity";
 type ActivityKind = "all" | "sale" | "listing" | "offer";
@@ -719,7 +720,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       )}
     </View>
   );
-  const subTabs = <PageTabs size="sm" value={tab} onChange={setTab} tabs={TABS.filter(({ key }) => key !== "create" || canTrade).map(({ key, labelKey, fallback }) => ({ id: key, label: t(labelKey, { defaultValue: fallback }) }))} />;
+  const subTabs = <GlowTabs value={tab} onChange={setTab} tabs={TABS.filter(({ key }) => key !== "create" || canTrade).map(({ key, labelKey, fallback }) => ({ id: key, label: t(labelKey, { defaultValue: fallback }) }))} />;
 
   return (
     <View style={styles.root}>
@@ -772,10 +773,9 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
   );
 }
 
+// Picked = the glowing underline (like Messages tabs), never a filled chip.
 const Chip: React.FC<{ label: string; active: boolean; onPress: () => void }> = ({ label, active, onPress }) => (
-  <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: active }}>
-    <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-  </Pressable>
+  <GlowTabButton label={label} on={active} onPress={onPress} />
 );
 
 const styles = StyleSheet.create({
@@ -818,20 +818,8 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 56 },
   hint: { color: "#808089", fontSize: 12, paddingVertical: 8 },
   chipScroll: { flexGrow: 0, marginHorizontal: -16 },
-  chipRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 10, alignItems: "center" },
+  chipRow: { gap: 0, paddingHorizontal: 4, paddingTop: 6, paddingBottom: 4, alignItems: "center" },
   divider: { width: 1, height: 18, backgroundColor: "rgba(255,255,255,0.12)" },
-  chip: {
-    paddingHorizontal: 14,
-    height: 30,
-    justifyContent: "center",
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  chipActive: { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.5)" },
-  chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600", flexShrink: 0 },
-  chipTextActive: { color: "#FFFFFF" },
   signIn: { paddingHorizontal: 18, height: 40, borderRadius: 10, justifyContent: "center", backgroundColor: "#F4F4F5" },
   signInText: { color: "#09090B", fontWeight: "700", fontSize: 14 },
   islandBtn: {
