@@ -695,7 +695,10 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
       onClose();
     } catch (e) {
       console.error("[PostOptionsMenu] delete error", e);
-      toastError(t("postOptions.postDeleteFailed"));
+      // People who bought fractions earn from the post for as long as they hold.
+      toastError((e as { code?: string })?.code === "FRACTION_HOLDERS"
+        ? t("postOptions.deleteBlockedHolders")
+        : t("postOptions.postDeleteFailed"));
     } finally {
       setDeleteLoading(false);
     }

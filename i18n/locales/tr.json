@@ -3565,6 +3565,7 @@
     "postVisibilityFailed": "Görünürlük güncellenemedi",
     "postDeleted": "Gönderi silindi",
     "postDeleteFailed": "Gönderi silinemedi",
+    "deleteBlockedHolders": "Bu gönderinin parçalarına sahip olanlar var, bu yüzden silinemez.",
     "unblockedUser": "{{name}} engeli kaldırıldı",
     "blockedUser": "{{name}} engellendi",
     "unblockFailed": "Engel kaldırılamadı",

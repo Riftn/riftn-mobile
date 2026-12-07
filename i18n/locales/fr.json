@@ -2710,6 +2710,7 @@
     "postVisibilityFailed": "Impossible de mettre à jour la visibilité",
     "postDeleted": "Publication supprimée",
     "postDeleteFailed": "Impossible de supprimer la publication",
+    "deleteBlockedHolders": "Des personnes possèdent des fractions de cette publication, elle ne peut donc pas être supprimée.",
     "unblockedUser": "{{name}} débloqué",
     "blockedUser": "{{name}} bloqué",
     "unblockFailed": "Impossible de débloquer l'utilisateur",

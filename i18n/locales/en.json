@@ -2884,6 +2884,7 @@
     "postVisibilityFailed": "Failed to update visibility",
     "postDeleted": "Post deleted",
     "postDeleteFailed": "Failed to delete post",
+    "deleteBlockedHolders": "People own fractions of this post, so it can't be deleted.",
     "unblockedUser": "Unblocked {{name}}",
     "blockedUser": "Blocked {{name}}",
     "unblockFailed": "Failed to unblock user",

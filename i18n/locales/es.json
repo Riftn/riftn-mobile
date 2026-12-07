@@ -2710,6 +2710,7 @@
     "postVisibilityFailed": "No se pudo actualizar la visibilidad",
     "postDeleted": "Publicación eliminada",
     "postDeleteFailed": "No se pudo eliminar la publicación",
+    "deleteBlockedHolders": "Hay personas que tienen fracciones de esta publicación, así que no se puede eliminar.",
     "unblockedUser": "Has desbloqueado a {{name}}",
     "blockedUser": "Has bloqueado a {{name}}",
     "unblockFailed": "No se pudo desbloquear al usuario",
