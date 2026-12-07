@@ -3476,7 +3476,17 @@
       "audioRequired": "Kies een openbare audiopost voor deze afspeellijst.",
       "create": "Afspeellijst maken",
       "name": "Naam van afspeellijst",
-      "new": "Nieuwe afspeellijst"
+      "new": "Nieuwe afspeellijst",
+      "fromDeviceShort": "Toevoegen vanaf apparaat",
+      "fromRiftnShort": "Toevoegen vanaf Riftn",
+      "fromRiftnTitle": "Nummers toevoegen vanaf Riftn",
+      "scopeAll": "Iedereen",
+      "scopeMine": "Mijn posts",
+      "searchSongs": "Zoek nummers, muziekvideo's of artiesten",
+      "noSongs": "Geen nummers of muziekvideo's gevonden.",
+      "kindSong": "Nummer",
+      "kindVideo": "Muziekvideo",
+      "addFailed": "Kon dat nummer niet toevoegen. Probeer het opnieuw."
     }
   },
   "notifications": {

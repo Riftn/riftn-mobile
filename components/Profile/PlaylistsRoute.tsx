@@ -15,6 +15,7 @@ import { createFolder, removeItemFromFolder } from "../../services/bookmark.serv
 import { toastError } from "../../libs/toast";
 import { getImageUrl } from "../../libs/misc";
 import PlaylistPlayRow from "./PlaylistPlayRow";
+import PlaylistSongPicker from "./PlaylistSongPicker";
 import { loadAllPublicPlaylistItems } from "../../libs/playlistPlay";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import {
@@ -79,6 +80,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   const [name, setName] = useState("");
   const [creating, setCreating] = useState(false);
   const busy = useRef(false);
+  const [picking, setPicking] = useState(false);
 
   const createPlaylist = async () => {
     if (!isOwnProfile || !address || !name.trim() || busy.current) return;
@@ -218,10 +220,25 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
           </View>
           <Text style={styles.openCount}>{t("bookmarks.playlist.itemsCount", { count: open.itemCount })}</Text>
         </View>
+        {/* Two sources: a file from this phone (posted as audio first), or a song already on Riftn. */}
         {isOwnProfile && page.isSuccess && (
-          <Pressable style={styles.retryBtn} onPress={addSongs} accessibilityRole="button">
-            <Text style={styles.retryText}>{t("bookmarks.playlist.addSongs", { defaultValue: "Add songs" })}</Text>
-          </Pressable>
+          <View style={styles.addRow}>
+            <Pressable style={[styles.retryBtn, styles.addBtn]} onPress={addSongs} accessibilityRole="button">
+              <Text style={styles.retryText} numberOfLines={1}>{t("bookmarks.playlist.fromDeviceShort", { defaultValue: "Add from device" })}</Text>
+            </Pressable>
+            <Pressable style={[styles.retryBtn, styles.addBtn]} onPress={() => setPicking(true)} accessibilityRole="button" testID="playlist-add-from-riftn">
+              <Text style={styles.retryText} numberOfLines={1}>{t("bookmarks.playlist.fromRiftnShort", { defaultValue: "Add from Riftn" })}</Text>
+            </Pressable>
+          </View>
+        )}
+        {isOwnProfile && address && picking && (
+          <PlaylistSongPicker
+            visible
+            playlistId={open.id}
+            address={address}
+            onClose={() => setPicking(false)}
+            onAdded={() => void client.invalidateQueries({ queryKey: key })}
+          />
         )}
         {/* Music to the corner player, videos one after another (libs/playlistPlay). */}
         <PlaylistPlayRow
@@ -462,6 +479,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
+  addRow: { flexDirection: "row", gap: 8, marginHorizontal: 8, marginBottom: 8 },
+  addBtn: { flex: 1 },
 });
 
 // Memoised: the tabs component re-renders while you scroll (its tab bar pins

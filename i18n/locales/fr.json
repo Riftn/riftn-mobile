@@ -3289,7 +3289,17 @@
       "audioRequired": "Choisissez une publication audio publique pour cette playlist.",
       "create": "Créer une playlist",
       "name": "Nom de la playlist",
-      "new": "Nouvelle playlist"
+      "new": "Nouvelle playlist",
+      "fromDeviceShort": "Ajouter depuis l'appareil",
+      "fromRiftnShort": "Ajouter depuis Riftn",
+      "fromRiftnTitle": "Ajouter des titres depuis Riftn",
+      "scopeAll": "Tout le monde",
+      "scopeMine": "Mes posts",
+      "searchSongs": "Rechercher des titres, clips ou artistes",
+      "noSongs": "Aucun titre ni clip trouvé.",
+      "kindSong": "Titre",
+      "kindVideo": "Clip",
+      "addFailed": "Impossible d'ajouter ce titre. Réessayez."
     }
   },
   "notifications": {

@@ -49,3 +49,30 @@ export async function searchRadio(query: string): Promise<RadioStation[]> {
   const seen = new Set<string>();
   return [...byName, ...byTag].filter(station => !seen.has(station.stationuuid) && (seen.add(station.stationuuid), true));
 }
+
+export type PlaylistSong = GetNFTsResult & { songKind: "song" | "video" };
+
+/**
+ * Songs to add to a playlist: audio uploads plus music videos.
+ * With `minter` only that wallet's posts; an empty query lists the newest
+ * (own) or the trending ones (everyone).
+ */
+export async function searchPlaylistSongs(query: string, minter?: string, address?: string): Promise<PlaylistSong[]> {
+  const base = {
+    search: query || undefined, minter, address, unit: MUSIC_SEARCH_SIZE,
+    sortMode: minter && !query ? "new" : "trending",
+  };
+  const run = (filter: { category?: string; postType: string }) =>
+    getNFTs({ ...base, ...filter } as any).then(res => (res.result || []).filter(isVisibleInMusic)).catch(() => [] as GetNFTsResult[]);
+  const [audio, feedAudio, videos] = await Promise.all([
+    run({ postType: "audio" }), run({ postType: "feed-audio" }), run({ category: "Music", postType: "video" }),
+  ]);
+  const seen = new Set<string>();
+  const tag = (list: GetNFTsResult[], songKind: PlaylistSong["songKind"]) => list
+    .filter(nft => {
+      const id = String(nft.tokenId ?? nft.id);
+      return !seen.has(id) && (seen.add(id), true);
+    })
+    .map(nft => ({ ...nft, songKind }));
+  return [...tag([...audio, ...feedAudio], "song"), ...tag(videos, "video")];
+}
