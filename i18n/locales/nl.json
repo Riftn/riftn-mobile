@@ -2897,6 +2897,7 @@
     "postVisibilityFailed": "Zichtbaarheid bijwerken mislukt",
     "postDeleted": "Post verwijderd",
     "postDeleteFailed": "Post verwijderen mislukt",
+    "deleteBlockedHolders": "Mensen bezitten fracties van dit bericht, dus het kan niet worden verwijderd.",
     "unblockedUser": "{{name}} gedeblokkeerd",
     "blockedUser": "{{name}} geblokkeerd",
     "unblockFailed": "Gebruiker deblokkeren mislukt",

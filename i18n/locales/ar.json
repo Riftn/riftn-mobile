@@ -2710,6 +2710,7 @@
     "postVisibilityFailed": "تعذّر تحديث الظهور",
     "postDeleted": "تم حذف المنشور",
     "postDeleteFailed": "تعذّر حذف المنشور",
+    "deleteBlockedHolders": "يملك أشخاص أجزاءً من هذا المنشور، لذا لا يمكن حذفه.",
     "unblockedUser": "تم إلغاء حظر {{name}}",
     "blockedUser": "تم حظر {{name}}",
     "unblockFailed": "تعذّر إلغاء حظر المستخدم",
