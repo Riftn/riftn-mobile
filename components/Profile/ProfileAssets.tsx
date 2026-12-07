@@ -195,7 +195,7 @@ const ProfileAssets = ({ searchable = false }: { searchable?: boolean }) => {
           triggerClassName="pl-3"
         >
           <Text className="text-xs leading-5 text-white">
-            {appTokensOn ? t("appTokens.explainer") : t("assets.dhbPositionNote")}
+            {appTokensOn ? t("appTokens.about") : t("assets.dhbPositionNote")}
           </Text>
 
           {!appTokensOn && dhbBreakdown.rows.length > 0 && (

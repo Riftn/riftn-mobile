@@ -127,7 +127,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
       <View className="gap-4 px-5 pb-4 pt-2">
         <Text accessibilityRole="header" className="text-2xl font-bold text-white">{stepTitle}</Text>
         {step === "details" && <>
-        <Text className="text-sm text-white/60">{t("appTokens.sendHint")}</Text>
+        <Text className="text-sm text-white/60">{t("appTokens.sendAbout")}</Text>
         <View>
           <Text className="text-white text-base font-semibold mb-2">{t("appTokens.to")}</Text>
           <TextInput
@@ -292,7 +292,7 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
           {Number(data?.staked) > 0 && (
             <Text className="text-sm text-white/70 mt-2">{t("appTokens.stakedBalance", { amount: fmt(data?.staked ?? "0"), defaultValue: "{{amount}} staked" })}</Text>
           )}
-          <Text className="text-[12px] leading-5 text-white/50 mt-2">{t("appTokens.explainer")}</Text>
+          <Text className="text-[12px] leading-5 text-white/50 mt-2">{t("appTokens.about")}</Text>
         </View>
         {onSend && (
           <TouchableOpacity onPress={() => { onClose(); onSend(); }} className="h-11 rounded-xl bg-theme-neutrals-700 flex-row items-center justify-center gap-2">
