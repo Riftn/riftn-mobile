@@ -188,8 +188,6 @@ export const EarlySupporterBadgeArt: FC<{ size: number }> = ({ size }) => {
           </G>
         </G>
         <Circle cx="12" cy="12" r="10.4" fill="none" stroke="url(#esr)" strokeWidth={2} />
-        {/* The glint on the ring's top left, as in the poster's example. */}
-        <Path d="M5.2 2.6 5.8 4.6 7.8 5.2 5.8 5.8 5.2 7.8 4.6 5.8 2.6 5.2 4.6 4.6Z" fill="hsla(48, 100%, 92%, 1)" />
       </Svg>
     </View>
   );
