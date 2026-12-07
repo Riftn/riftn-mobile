@@ -39,6 +39,8 @@ export interface VideoAreaProps {
   liveControlRef?: React.MutableRefObject<LiveControl | null>;
   /** Where a live opens: paused and how far behind (see VideoPlayerCore). */
   liveStart?: { paused: boolean; behind: number; at: number } | null;
+  /** See VideoPlayerCore. */
+  onPlaybackTrouble?: () => void;
   isLive?: boolean;
   suppressLoadingFeedback?: boolean;
   onPPVSuccess?: () => void;
@@ -67,6 +69,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   replayControls,
   liveControlRef,
   liveStart,
+  onPlaybackTrouble,
   isLive,
   suppressLoadingFeedback,
   onPPVSuccess,
@@ -448,6 +451,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
         seekRef={seekRef}
         liveControlRef={liveControlRef}
         liveStart={liveStart}
+        onPlaybackTrouble={onPlaybackTrouble}
       />
     </View>
   );

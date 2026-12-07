@@ -133,6 +133,8 @@ interface VideoPlayerCoreProps {
    * at `at`, plus the wait since when paused). Read once, when it loads.
    */
   liveStart?: { paused: boolean; behind: number; at: number } | null;
+  /** The source failed to load and is being retried (or gave up). */
+  onPlaybackTrouble?: () => void;
   onClose?: () => void;
   onError?: (error: Error) => void;
 }
@@ -161,6 +163,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   seekRef,
   liveControlRef,
   liveStart,
+  onPlaybackTrouble,
   onClose,
   onError,
 }) => {
@@ -338,6 +341,11 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   useEffect(() => {
     if (hasError) { setIsBuffering(false); onError?.(new Error('Playback unavailable')); }
   }, [hasError, onError]);
+  const troubleRef = useRef(onPlaybackTrouble);
+  troubleRef.current = onPlaybackTrouble;
+  useEffect(() => {
+    if (playbackPhase === 'retrying' || playbackPhase === 'failed') troubleRef.current?.();
+  }, [playbackPhase]);
   useEffect(() => {
     if (!liveMode) { try { applyVideoVolume(player, volume); } catch {} }
   }, [player, volume, liveMode]);

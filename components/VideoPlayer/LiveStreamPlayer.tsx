@@ -1593,6 +1593,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // Take over a running feed player for the room. Decide when the source
   // arrives so a later change in the preview cannot switch transports.
   const keepSharedHls = useMemo(() => isSharedLivePlayerPlaying(iosLiveUrl), [iosLiveUrl]);
+  // AVPlayer can refuse the self-hosted HLS outright (a 1080p60 copy with no
+  // smaller rendition), failing again on every reload. Once it has, this live
+  // goes to WebRTC instead, even when the feed's HLS player was handed over.
+  const [hlsTroubleUrl, setHlsTroubleUrl] = useState<string | null>(null);
+  const onHlsTrouble = useCallback(() => {
+    if (Platform.OS === "ios" && iosLiveUrl) setHlsTroubleUrl(iosLiveUrl);
+  }, [iosLiveUrl]);
+  const hlsFailedHere = !!iosLiveUrl && hlsTroubleUrl === iosLiveUrl;
   const whepLive = useWhepStream({
     // Android plays this same HLS ladder in the home card. Prefer that proven
     // path here too: an attached WHEP track can negotiate without rendering a
@@ -1600,7 +1608,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     // A big event skips it on every platform: one WebRTC session per viewer
     // is the cost that mode exists to avoid.
     enabled: Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
-      && !keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl && !bigEvent,
+      && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere) && !bigEvent,
     focused: viewerFocused,
     stream: { playbackId, provider: streamEntity?.provider },
     muted: playbackMuted,
@@ -2474,6 +2482,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             } : undefined}
             liveControlRef={isPlayingReplay ? undefined : liveControlRef}
             liveStart={isPlayingReplay ? null : liveStart}
+            onPlaybackTrouble={isPlayingReplay ? undefined : onHlsTrouble}
             /* A replay is a finished file: it gets a scrubber, a live stream does not. */
             isLive={!isPlayingReplay}
             suppressLoadingFeedback={isPausedEffective}
