@@ -292,7 +292,6 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
           {Number(data?.staked) > 0 && (
             <Text className="text-sm text-white/70 mt-2">{t("appTokens.stakedBalance", { amount: fmt(data?.staked ?? "0"), defaultValue: "{{amount}} staked" })}</Text>
           )}
-          <Text className="text-[12px] leading-5 text-white/50 mt-2">{t("appTokens.about")}</Text>
         </View>
         {onSend && (
           <TouchableOpacity onPress={() => { onClose(); onSend(); }} className="h-11 rounded-xl bg-theme-neutrals-700 flex-row items-center justify-center gap-2">
