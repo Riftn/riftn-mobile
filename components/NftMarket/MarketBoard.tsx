@@ -9,6 +9,7 @@ import { quote, type MarketBook } from "../../libs/market/useMarketBook";
 import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrder } from "../../services/nft-market.service";
 import Icon from "../ui/Icon";
 import { NftArt, formatPrice } from "./NftTile";
+import { GlowTabButton, GlowTabs } from "../ui/GlowTabs";
 
 const price = (o?: MarketOrder) => o ? formatPrice(quote(o).toString(), o.currencyDecimals) + " " + ppvTokenLabel(o.currencySymbol) : "—";
 
@@ -21,9 +22,7 @@ function Analytics({ book }: { book: MarketBook }) {
       <View style={s.line}>
         <Text numberOfLines={1} style={[s.heading, s.grow]}>{t("market.sales", { defaultValue: "Sale prices" })}</Text>
         {[1, 7, 30].map(n => (
-          <Pressable key={n} onPress={() => book.setDays(n)} accessibilityRole="button" accessibilityState={{ selected: book.days === n }} style={[s.range, book.days === n && s.active]}>
-            <Text style={s.text}>{t("market.dayRange", { defaultValue: "{{n}}D", n })}</Text>
-          </Pressable>
+          <GlowTabButton key={n} on={book.days === n} onPress={() => book.setDays(n)} label={t("market.dayRange", { defaultValue: "{{n}}D", n })} />
         ))}
       </View>
       {group && <Text numberOfLines={1} style={s.muted}>{group.isDehub ? book.postsName : group.collectionName || group.contract} · {CHAIN_LABEL[group.chainId]}</Text>}
@@ -100,32 +99,24 @@ export function BoardHeader({ book, collections, current, onChange, listings, im
           ))}
         </View>
       ) : null}
-      <View style={s.switcher}>
-        {[false, true].map(mode => (
-          <Pressable key={String(mode)} accessibilityRole="button" accessibilityState={{ selected: pro === mode }}
-            style={[s.mode, pro === mode && s.modeOn]}
-            onPress={() => {
-              if (mode === pro) return;
-              reset();
-              book.setSection("items");
-              book.setPro(mode);
-            }}>
-            <Text style={mode === pro ? s.dark : s.text}>{mode ? t("market.pro", { defaultValue: "Pro" }) : t("market.collect", { defaultValue: "Collect" })}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <GlowTabs value={pro ? "pro" : "collect"}
+        tabs={[{ id: "collect", label: t("market.collect", { defaultValue: "Collect" }) }, { id: "pro", label: t("market.pro", { defaultValue: "Pro" }) }]}
+        onChange={(v) => {
+          const mode = v === "pro";
+          if (mode === pro) return;
+          reset();
+          book.setSection("items");
+          book.setPro(mode);
+        }} />
       {collections.length ? (
-        <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.line}>
-          <Pressable accessibilityRole="button" onPress={() => onChange(null)} style={[s.chip, !current && s.selected]}>
-            <Text style={s.text}>{t("nftMarket.showAll", { defaultValue: "Show all" })}</Text>
-          </Pressable>
-          {collections.map(c => (
-            <Pressable key={c.chainId + c.contract} accessibilityRole="button" onPress={() => onChange(c)} style={[s.chip, current?.contract === c.contract && current.chainId === c.chainId && s.selected]}>
-              <NftArt uri={c.image} width={24} style={s.small} />
-              <Text numberOfLines={1} style={[s.text, { maxWidth: 170 }]}>{c.name || c.contract.slice(0, 8)}{c.chainId ? " · " + CHAIN_LABEL[c.chainId] : ""}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+        <GlowTabs
+          value={current ? current.chainId + ":" + current.contract : "all"}
+          onChange={(id) => onChange(id === "all" ? null : collections.find(c => c.chainId + ":" + c.contract === id) ?? null)}
+          tabs={[{ id: "all", label: t("nftMarket.showAll", { defaultValue: "Show all" }) }, ...collections.map(c => ({
+            id: c.chainId + ":" + c.contract,
+            label: (c.name || c.contract.slice(0, 8)) + (c.chainId ? " · " + CHAIN_LABEL[c.chainId] : ""),
+            icon: <NftArt uri={c.image} width={20} style={s.small} />,
+          }))]} />
       ) : null}
       <View style={s.line}>
         <View style={[s.line, s.grow, s.search]}>
@@ -140,16 +131,14 @@ export function BoardHeader({ book, collections, current, onChange, listings, im
         </Pressable>
       </View>
       {pro && <Analytics book={book} />}
-      <View style={s.line}>
+      <View style={[s.line, { gap: 0, marginLeft: -12 }]}>
         {(["items", "bids", "sales"] as const).map((id, i) => (
-          <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: section === id }} style={[s.tab, section === id && s.underline]}
+          <GlowTabButton key={id} on={section === id} label={tabs[i]}
             onPress={() => {
               if (section === id) return;
               reset();
               book.setSection(id);
-            }}>
-            <Text style={s.heading}>{tabs[i]}</Text>
-          </Pressable>
+            }} />
         ))}
         {canTrade && !pro && section === "items" && (listings.length > 1 || selecting) && (
           <Pressable style={s.grow} accessibilityRole="button" onPress={toggleSelect}>
@@ -190,7 +179,7 @@ export function BoardRow({ order, book, table, width, own, canTrade, selected, s
   const lot = (order.items?.length ?? 1) > 1 ? t("nftMarket.bundleBadge", { defaultValue: "Bundle ×{{n}}", n: order.items!.length }) : order.amount !== "1" ? "×" + order.amount : "";
   const check = pick && (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={name} accessibilityState={{ checked: selected }} hitSlop={7} onPress={onToggle} style={[s.check, selected && s.active]}>
-      {selected ? <Icon name="Check" color="#fff" size={15} /> : null}
+      {selected ? <Icon name="Check" color="#09090b" size={15} /> : null}
     </Pressable>
   );
   if (table) return (
@@ -242,28 +231,21 @@ const s = StyleSheet.create({
   right: { textAlign: "right" },
   column: { width: "23%", textAlign: "right" },
   offer: { backgroundColor: "#fff", borderRadius: 22, paddingHorizontal: 14, paddingVertical: 8, marginTop: 5, alignSelf: "flex-start" },
-  switcher: { flexDirection: "row", borderRadius: 13, backgroundColor: "#27272a", padding: 4 },
-  mode: { flex: 1, borderRadius: 10, paddingVertical: 9, alignItems: "center" },
-  modeOn: { backgroundColor: "#fff" },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 12, backgroundColor: "#18181b", padding: 8 },
   tap: { width: 38, height: 38, alignItems: "center", justifyContent: "center" },
-  search: { borderRadius: 12, borderWidth: 1, borderColor: "#52525b", paddingHorizontal: 10 },
+  search: { borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)", paddingHorizontal: 12 },
   panel: { borderRadius: 16, padding: 12, gap: 7, backgroundColor: "#18181b" },
   depth: { position: "absolute", top: 0, bottom: 0, backgroundColor: "rgba(16,185,129,0.22)" },
-  range: { padding: 7, borderRadius: 8 },
-  active: { backgroundColor: "#2563eb", borderColor: "#2563eb" },
-  selected: { backgroundColor: "rgba(37,99,235,0.2)" },
-  tab: { paddingHorizontal: 4, paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: "transparent" },
-  underline: { borderBottomColor: "#438aff" },
-  row: { paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#52525b" },
+  active: { backgroundColor: "#fff", borderColor: "#fff" },
+  selected: { backgroundColor: "rgba(255,255,255,0.08)" },
+  row: { paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.1)" },
   card: { borderRadius: 14, overflow: "hidden", backgroundColor: "#18181b", borderWidth: StyleSheet.hairlineWidth, borderColor: "#3f3f46" },
   name: { marginHorizontal: 9, marginTop: 8 },
   meta: { paddingHorizontal: 9, paddingVertical: 8, minHeight: 40 },
   art: { width: "100%", aspectRatio: 1 },
   thumb: { width: 36, height: 36, borderRadius: 8 },
-  small: { width: 24, height: 24, borderRadius: 6 },
+  small: { width: 20, height: 20, borderRadius: 5 },
   corner: { position: "absolute", right: 10, top: 10 },
   check: { height: 21, width: 21, borderWidth: 1, borderColor: "#a1a1aa", alignItems: "center", justifyContent: "center", borderRadius: 5 },
   badge: { position: "absolute", left: 7, top: 8, color: "#fff", backgroundColor: "rgba(0,0,0,0.6)", borderRadius: 5, paddingVertical: 3, paddingHorizontal: 5, fontSize: 10 },
-  buy: { backgroundColor: "#2563eb", paddingVertical: 4, paddingHorizontal: 8, borderRadius: 7 },
+  buy: { backgroundColor: "rgba(255,255,255,0.1)", paddingVertical: 4, paddingHorizontal: 8, borderRadius: 8 },
 });

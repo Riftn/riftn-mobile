@@ -16,6 +16,7 @@ import { formatCount } from "../../libs/format-count";
 import { fillOrder, nftMarket, offerOnNft, tokenBalance, type MarketCurrency, type MarketOrder, type NftTarget, type Signer } from "../../services/nft-market.service";
 import { buildOffer } from "../../libs/market/seaport";
 import { collect, timeLeft, type Auction } from "../../services/collect.service";
+import { GlowTabButton } from "../ui/GlowTabs";
 
 const DURATIONS = [24, 72, 168] as const;
 
@@ -148,9 +149,7 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
         <NumberField label={t("collect.startPrice", { defaultValue: "Lowest bid you accept (RIFT)" })} value={price} onChange={setPrice} decimal unit={<Text style={styles.unit}>RIFT</Text>} />
         <View style={styles.chips}>
           {DURATIONS.map((h) => (
-            <Pressable key={h} onPress={() => setHours(h)} style={[styles.chip, hours === h && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: hours === h }}>
-              <Text style={[styles.chipText, hours === h && styles.chipTextActive]}>{t("collect.nDays", { n: h / 24, defaultValue: "{{n}} days" })}</Text>
-            </Pressable>
+            <GlowTabButton key={h} on={hours === h} onPress={() => setHours(h)} label={t("collect.nDays", { n: h / 24, defaultValue: "{{n}} days" })} />
           ))}
         </View>
         <Text style={sheetStyles.footnote}>
@@ -215,7 +214,7 @@ const styles = StyleSheet.create({
   meta: { color: "#808089", fontSize: 12 },
   bidRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   unit: { color: "#A1A1AA", fontSize: 14, fontWeight: "600" },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },
   chip: { paddingHorizontal: 12, height: 30, justifyContent: "center", borderRadius: 8, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" },
   chipActive: { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.5)" },
   chipText: { color: "#A1A1AA", fontSize: 12, lineHeight: 16, fontWeight: "600" },
