@@ -35,6 +35,7 @@ import { formatCount } from "../../libs/format-count";
 import type { FollowListItem } from "../../services/user.service";
 import ProfileBio from "../Profile/ProfileBio";
 import ProfileSongRow from "../Profile/ProfileSongRow";
+import JoinedInfo from "../Profile/JoinedInfo";
 import TotalReachPill from "../Profile/TotalReachPill";
 import ProfileLinksPill from "../Profile/ProfileLinksPill";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -514,7 +515,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 followers={followersItem.value}
               />
             )}
-            {!!joinedDate && <Text className="text-zinc-400 text-xs">{t("profile.joined")} {joinedDate}</Text>}
+            <JoinedInfo date={joinedDate} />
             <ProfileLinksPill source={socials as Record<string, unknown> | undefined} />
             {!!bio && showBioTranslate && (
               <TranslateButton

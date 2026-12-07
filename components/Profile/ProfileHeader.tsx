@@ -63,6 +63,7 @@ import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
 import ProfileSongRow from "./ProfileSongRow";
+import JoinedInfo from "./JoinedInfo";
 import TotalReachPill from "./TotalReachPill";
 import MomentArchive from "./MomentArchive";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
@@ -609,9 +610,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             {/* Riftn followers plus the creator's own figures for their linked
                 socials. Absent until a social carries a count. */}
             <TotalReachPill wallet={address} source={user} followers={followersCount} />
-            {!!createdAtFormatted && (
-              <Text className="text-zinc-400 text-xs">{t("profile.joined")} {createdAtFormatted}</Text>
-            )}
+            <JoinedInfo date={createdAtFormatted} />
             <ProfileLinksPill source={user} />
           </View>
 
