@@ -106,6 +106,10 @@ const CutLeaderboard = ({ size = 24, color = "currentColor", strokeWidth = 2, fi
 const CutFeaturerequests = ({ size = 24, color = "currentColor", strokeWidth = 2, fill, ...props }: CutProps) => (
   <Svg width={size} height={size} viewBox="0 0 32 32" {...props}><Path d="M11 23V21C11 18 6 16 6 11A10 10 0 0 1 26 11C26 16 21 18 21 21V23Z" fill="none" stroke={color} strokeWidth={Number(strokeWidth) * 1.2} strokeLinejoin="round" /><Path d="M13.3920 29.2000L20.0000 29.2000L20.0000 28.1920Q20.0000 26.8000 18.6080 26.8000L12.0000 26.8000L12.0000 27.8080Q12.0000 29.2000 13.3920 29.2000Z" fill={color} fillRule="evenodd" /><Path d="M14.9500 10.2180L14.9500 17.0000L15.8320 17.0000Q17.0500 17.0000 17.0500 15.7820L17.0500 9.0000L16.1680 9.0000Q14.9500 9.0000 14.9500 10.2180Z" fill={color} fillRule="evenodd" /><Path d="M13.2180 14.0500L20.0000 14.0500L20.0000 13.1680Q20.0000 11.9500 18.7820 11.9500L12.0000 11.9500L12.0000 12.8320Q12.0000 14.0500 13.2180 14.0500Z" fill={color} fillRule="evenodd" /></Svg>
 );
+/** Build: a tilted Thor-style hammer, matching the Early builder badge. */
+const CutBuild = ({ size = 24, color = "currentColor", strokeWidth = 2, fill, ...props }: CutProps) => (
+  <Svg width={size} height={size} viewBox="0 0 32 32" {...props}><G transform="translate(16 16) scale(0.869) translate(-20.078 0.072) rotate(-40)"><Path d="M6 3H22Q26 3 26 7V12H10Q6 12 6 8Z" fill="none" stroke={color} strokeWidth={Number(strokeWidth) * 1.2} strokeLinejoin="round" /><Path d="M14.6000 13.3920L14.6000 26.2000L16.0080 26.2000Q17.4000 26.2000 17.4000 24.8080L17.4000 12.0000L15.9920 12.0000Q14.6000 12.0000 14.6000 13.3920Z" fill={color} fillRule="evenodd" /><Path d="M13.7920 29.4000L19.6000 29.4000L19.6000 27.9920Q19.6000 26.6000 18.2080 26.6000L12.4000 26.6000L12.4000 28.0080Q12.4000 29.4000 13.7920 29.4000Z" fill={color} fillRule="evenodd" /></G></Svg>
+);
 const CutApps = ({ size = 24, color = "currentColor", strokeWidth = 2, fill, ...props }: CutProps) => (
   <Svg width={size} height={size} viewBox="0 0 32 32" {...props}><Path d="M4 4H14V10Q14 14 10 14H4Z M18 4H28V14H22Q18 14 18 10Z M4 18H10Q14 18 14 22V28H4Z M22 18H28V28H18V22Q18 18 22 18Z" fill="none" stroke={color} strokeWidth={Number(strokeWidth) * 1.2} strokeLinejoin="miter" /></Svg>
 );
@@ -496,6 +500,7 @@ export const cutIcons = {
   CalendarDays: CutEvents,
   Trophy: CutLeaderboard,
   Lightbulb: CutFeaturerequests,
+  BuildHammer: CutBuild,
   Blocks: CutApps,
   LayoutGrid: CutApps,
   Image: CutImages,
