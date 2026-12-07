@@ -293,6 +293,7 @@ export type AppStackParamList = {
   [ScreenNames.StreamWich]: undefined;
   [ScreenNames.Gratitude]: { game?: string } | undefined;
   [ScreenNames.Debates]: { debate?: string } | undefined;
+  [ScreenNames.NftMarketPro]: { c?: string; tab?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;
   [ScreenNames.Chestard]: undefined;
   [ScreenNames.Splurge]: undefined;
