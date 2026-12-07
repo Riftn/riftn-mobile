@@ -137,6 +137,22 @@ export const COLOURFUL_GROUPS = {
 /** Colourful's signature gradient: Create key, Join buttons. */
 export const COLOURFUL_GRADIENT = ['#8b5cff', '#ff4fa3'] as const;
 
+/**
+ * Colourful's page: midnight indigo, violet-lit panels and lavender greys
+ * instead of System's black and zinc (web colourful.css "page paint").
+ */
+export const COLOURFUL_PAGE = '#110D33';
+export const colourfulColors: ThemeColors = {
+  ...systemColors,
+  background: COLOURFUL_PAGE,
+  card: '#1E1848',
+  border: 'rgba(167,139,250,0.28)',
+  muted: '#271F5C',
+  mutedForeground: '#C4BDF0',
+  accentSecondary: '#C4BDF0',
+  neutrals: { ...systemColors.neutrals, 700: '#3E3282', 800: '#1E1848', 900: COLOURFUL_PAGE },
+};
+
 /** The theme the app runs a saved choice as: System Light and Colourful run as System. */
 export function effectiveTheme(choice: AppThemeName): AppThemeName {
   return choice === SYSTEM_LIGHT || choice === COLOURFUL ? 'system' : choice;
@@ -221,7 +237,7 @@ export const horrorColors = canvasColors('#070506', {
 const palettes: Record<AppThemeName, ThemeColors> = {
   system: systemColors,
   'system-light': systemLightColors,
-  colourful: systemColors,
+  colourful: colourfulColors,
   immersive: systemColors,
   minimal: minimalColors,
   glass: canvasColors('#082a30', { card: '#103940', border: 'rgba(225,255,255,0.4)', accent: '#d7ffff' }),
@@ -276,7 +292,7 @@ export function getActiveTheme(): AppThemeName {
  * are driven by the matching CSS variables in global.css.
  */
 export const colors = new Proxy(systemColors, {
-  get: (_target, property) => Reflect.get(palettes[activeTheme], property),
+  get: (_target, property) => Reflect.get(activeChoice === COLOURFUL ? colourfulColors : palettes[activeTheme], property),
 }) as ThemeColors;
 
 /**

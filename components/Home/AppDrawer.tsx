@@ -331,7 +331,7 @@ const MAIN_TILE_TINT = "#6586a9";
 // Colourful tiles: one glossy colour block per group (top, bottom, rim),
 // with every icon drawn white so a group never mixes colours.
 const COLOURFUL_TILES: Record<string, [string, string, string]> = {
-  [MAIN_TILE_TINT]: ["#2b3d5a", "#111a2b", "#96b4e1"],
+  [MAIN_TILE_TINT]: ["#3d4fb0", "#1b2066", "#a5b2ff"],
   [COLOURFUL_GROUPS.create]: ["#8b3dff", "#4a14a6", "#cda0ff"],
   [COLOURFUL_GROUPS.discover]: ["#b8812c", "#5a380c", "#ffcd6e"],
   [COLOURFUL_GROUPS.money]: ["#1fa85a", "#0a4f27", "#78ffaa"],
@@ -1534,8 +1534,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           styles.sheet,
           {
             height: SHEET_HEIGHT,
-            backgroundColor: androidGlass ? "transparent" : skin?.page ?? "#0B0B0E",
-            borderColor: hairline,
+            backgroundColor: androidGlass ? "transparent" : skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E"),
+            borderColor: colourful ? "rgba(167,139,250,0.45)" : hairline,
             elevation: androidGlass ? 0 : 12,
           },
           square && styles.square,
@@ -1543,7 +1543,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
         ]}
       >
         {androidGlass ? (
-          <FrostedPill tint={glassTint(skin?.page ?? "#0B0B0E", 0.18)} borderRadius={0} live={false} />
+          <FrostedPill tint={glassTint(skin?.page ?? (colourful ? "#1A1446" : "#0B0B0E"), colourful ? 0.7 : 0.18)} borderRadius={0} live={false} />
         ) : null}
         {/* Jungle's plank grain and War's HUD corners, as on the feed chrome. */}
         {!androidGlass && skin?.grain ? (

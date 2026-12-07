@@ -4,6 +4,8 @@ import * as SystemUI from 'expo-system-ui';
 import { colorScheme, vars } from 'nativewind';
 import { getAppPrefs, setAppPref, useAppPrefs } from '../hooks/useAppPrefs';
 import {
+  COLOURFUL,
+  COLOURFUL_PAGE,
   effectiveTheme,
   getThemeColors,
   setActiveTheme,
@@ -175,6 +177,35 @@ export const SYSTEM_ROOT_VARS = vars({
   '--color-zinc-950': '9 9 11',
 });
 
+/**
+ * Colourful: System's layout on a midnight indigo page. Blacks and zinc
+ * panels become indigo, text greys lavender (web colourful.css).
+ */
+export const COLOURFUL_ROOT_VARS = vars({
+  ...DARK_COLOR_VARS,
+  '--radius-sm': 4,
+  '--radius': 3.5,
+  '--radius-md': 6,
+  '--radius-lg': 8,
+  '--radius-xl': 10.5,
+  '--radius-2xl': 14,
+  '--radius-3xl': 21,
+  '--radius-full': 9999,
+  '--color-black': '17 13 51',
+  '--color-zinc-400': '196 189 240',
+  '--color-zinc-500': '154 146 209',
+  '--color-zinc-600': '120 110 190',
+  '--color-zinc-700': '62 50 130',
+  '--color-zinc-800': '44 35 100',
+  '--color-zinc-900': '30 24 74',
+  '--color-zinc-950': '21 16 61',
+  '--color-theme-neutrals-700': '62 50 130',
+  '--color-theme-neutrals-800': '30 24 74',
+  '--color-theme-background': '17 13 51',
+  '--color-theme-neutrals-900': '17 13 51',
+  '--color-theme-accent-secondary': '196 189 240',
+});
+
 export const MINIMAL_ROOT_VARS = vars({
   ...DARK_COLOR_VARS,
   '--radius-sm': 0,
@@ -252,7 +283,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // greys around as they render (libs/jsx/tone.js), so they get System's
   // colours here. `pageColors` is for what paints outside React: the status
   // bar, the window behind the app, the navigator's theme.
-  const colors = getThemeColors(theme);
+  const colors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : theme);
   const pageColors = getThemeColors(themeChoice);
   const { themeHues, brandColors } = prefs;
   const accent = useMemo(() => themeAccent(theme, themeHues, brandColors), [theme, themeHues, brandColors]);
@@ -306,6 +337,8 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // stack dark rectangles over the scene. Cards keep their own materials;
   // modal surfaces retain their solid fill (libs/jsx/surface.js).
   else if (skin) setThemePass(skin.square, skin.material === 'glass' ? 'transparent' : canvasPageBackground(skin.page, Platform.OS), true, skin.page);
+  // Colourful: near-black page fills and page classes become midnight indigo.
+  else if (themeChoice === COLOURFUL) setThemePass(false, COLOURFUL_PAGE, true);
   else setThemePass(false, null);
 
   useEffect(() => {
@@ -369,7 +402,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       themeHues, brandColors, setThemeHue, setBrandColors, accent,
     };
     // What a dark room (the live viewer) reads: System Light seen as System.
-    const darkRoom = isLight ? { ...own, themeChoice: 'system' as AppThemeName, isLight: false, pageColors: colors } : own;
+    const darkRoom = isLight ? { ...own, themeChoice: 'system' as AppThemeName, isLight: false, pageColors: colors }
+      : themeChoice === COLOURFUL ? { ...own, themeChoice: 'system' as AppThemeName, colors: getThemeColors('system'), pageColors: getThemeColors('system') }
+      : own;
     return { ...own, darkRoom };
   }, [colors, pageColors, setTheme, skin, theme, themeChoice, isLight, themeHues, brandColors, setThemeHue, setBrandColors, accent]);
 
@@ -408,8 +443,9 @@ export const DarkRoomProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
 /** Style for the app's root view: always a set of variables — see SYSTEM_ROOT_VARS. */
 export function useThemeRootStyle() {
-  const { isMinimal, isLight, skin, theme } = useAppTheme();
+  const { isMinimal, isLight, skin, theme, themeChoice } = useAppTheme();
   if (isMinimal) return MINIMAL_ROOT_VARS;
+  if (themeChoice === COLOURFUL) return COLOURFUL_ROOT_VARS;
   // iPhone runs System Light on the dark values: the colour pass
   // (libs/jsx/tone.js) turns class colours light as React Native draws them,
   // so light values here came out turned around twice (white page drawn
