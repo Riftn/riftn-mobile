@@ -47,8 +47,18 @@ export const MENU_GROUPS = menuGroupsFor(IS_APP_STORE_BUILD);
 /** Never in a group (Home is a bottom tab; it only shows in the search). */
 export const MENU_UNGROUPED = new Set(["nav.home"]);
 
+/**
+ * Rows that are off by default: no tile in their group until the person adds
+ * them (Edit favorites, or moved to a group). The search still finds them.
+ * NFT Market lives on the Fractions screen (its NFTs part), so it no longer
+ * needs a button of its own. Same list on riftn-web (menu-groups.ts).
+ */
+export const MENU_OFF_BY_DEFAULT = new Set(["nav.nfts"]);
+
 export interface MenuGroup<T> extends MenuGroupDef {
   items: T[];
+  /** Off-by-default rows that belong here: listed in Edit favorites only. */
+  extras?: T[];
 }
 
 /** The group a row sits in by default, if any. */
@@ -90,14 +100,16 @@ export function groupMenuItems<T extends { labelKey: string }>(
   const placed = new Set<string>(MENU_UNGROUPED);
   const groups = MENU_GROUPS.map((def) => {
     const groupItems: T[] = [];
+    const extras: T[] = [];
     for (const key of def.keys) {
       const item = byKey.get(key);
       if (!item) continue;
       const target = movedTo(key);
       if (target && target !== def.id) continue;
+      if (!target && MENU_OFF_BY_DEFAULT.has(key)) { extras.push(item); placed.add(key); continue; }
       groupItems.push(item); placed.add(key);
     }
-    return { ...def, items: groupItems };
+    return extras.length ? { ...def, items: groupItems, extras } : { ...def, items: groupItems };
   });
   for (const item of items) {
     if (placed.has(item.labelKey)) continue;
