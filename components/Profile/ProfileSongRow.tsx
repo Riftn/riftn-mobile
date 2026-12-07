@@ -9,7 +9,7 @@
  * profile closes, the app goes to the background, or anything else plays.
  */
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AppState, Animated, Easing, PanResponder, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
+import { AppState, Animated, Easing, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
@@ -21,7 +21,6 @@ import { hasAudioFocus, releaseAudioFocus, requestAudioFocus } from "../../libs/
 import { getAudioPostPlaybackState, pauseAudioPost } from "../../libs/audio-post-playback";
 import { ProfileSongVisibleContext } from "../../libs/visualActivity";
 import { getCachedMuted } from "../../libs/videoMutedState";
-import { clock } from "../../libs/soundWindow";
 import {
   profileSongAutoplayAllowed,
   readProfileSong,
@@ -120,7 +119,6 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
   const auto = useRef(false);
   const startedAt = useRef(0);
   const fade = useRef<ReturnType<typeof setInterval> | null>(null);
-  const progress = useRef(new Animated.Value(0)).current;
 
   const stopFade = () => {
     if (fade.current) clearInterval(fade.current);
@@ -183,49 +181,6 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
     }
   }, [player, song.start, song.end, onFocusLost, navigation, pause]);
 
-  // The bar under the row: drag (or tap) anywhere inside the picked part.
-  const [barWidth, setBarWidth] = useState(0);
-  const [dragAt, setDragAt] = useState<number | null>(null);
-  const scrub = useRef({ barWidth, playing, start, player, song });
-  scrub.current = { barWidth, playing, start, player, song };
-  const originX = useRef(0);
-  const scrubMoved = useRef(false);
-  const atFor = (x: number) => {
-    const { barWidth: w, song: sg } = scrub.current;
-    const k = w ? Math.max(0, Math.min(1, x / w)) : 0;
-    return { k, at: sg.start + k * (sg.end - sg.start) };
-  };
-  const scrubber = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > Math.abs(g.dy),
-    onPanResponderTerminationRequest: () => !scrubMoved.current,
-    onShouldBlockNativeResponder: () => true,
-    onPanResponderGrant: (e) => {
-      progress.stopAnimation();
-      originX.current = e.nativeEvent.locationX;
-      scrubMoved.current = false;
-      const { k, at } = atFor(e.nativeEvent.locationX);
-      progress.setValue(k);
-      setDragAt(at);
-    },
-    onPanResponderMove: (_, g) => {
-      if (Math.abs(g.dx) > 4) scrubMoved.current = true;
-      const { k, at } = atFor(originX.current + g.dx);
-      progress.setValue(k);
-      setDragAt(at);
-    },
-    onPanResponderRelease: (_, g) => {
-      const { at } = atFor(originX.current + g.dx);
-      setDragAt(null);
-      const { playing: on, start: play, player: p } = scrub.current;
-      startedAt.current = Date.now();
-      if (on) { try { void p?.seekTo(at); } catch { /* released */ } }
-      else play(false, at);
-    },
-    onPanResponderTerminate: () => setDragAt(null),
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [progress]);
-
   // Plays by itself for visitors, a moment after the profile opens.
   useEffect(() => {
     if (!visible || !player || !autoStart || isOwn || !song.autoplay) return;
@@ -249,35 +204,30 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
     };
   }, [navigation, player, onFocusLost]);
 
-  // Progress, soft ending and stop at the end of the part.
+  // Soft ending and stop at the end of the part.
   useEffect(() => {
     if (!playing) return;
     // Right after a start or a seek the status can still hold the old position.
-    if (Date.now() - startedAt.current < 600 || dragAt != null) return;
+    if (Date.now() - startedAt.current < 600) return;
     const at = status.currentTime || 0;
-    const k = Math.max(0, Math.min(1, (at - song.start) / (song.end - song.start)));
-    Animated.timing(progress, { toValue: k, duration: 250, easing: Easing.linear, useNativeDriver: false }).start();
     const left = song.end - at;
     if (left < FADE_OUT_S && left > 0 && !fade.current) {
       try { if (player) player.volume = Math.max(0, left / FADE_OUT_S); } catch { /* released */ }
     }
     if (at >= song.end || status.didJustFinish) {
       pause(false);
-      progress.setValue(0);
       try { void player?.seekTo(song.start); } catch { /* released */ }
     }
-  }, [status.currentTime, status.didJustFinish, playing, song.start, song.end, player, pause, progress, dragAt]);
+  }, [status.currentTime, status.didJustFinish, playing, song.start, song.end, player, pause]);
 
   const label = playing
     ? t("profileSong.pause", { defaultValue: "Pause {{title}}", title: song.title })
     : t("profileSong.play", { defaultValue: "Play {{title}}", title: song.title });
 
-  const shownAt = dragAt ?? (playing ? Math.max(song.start, Math.min(song.end, status.currentTime || song.start)) : null);
-
   return (
-    // At rest the row hugs the name so the play button sits right after it;
-    // while playing it stretches to make room for the position bar.
-    <View style={{ marginTop: 10, alignSelf: playing || dragAt != null ? "stretch" : "flex-start", maxWidth: "100%", borderRadius: 12, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.field, overflow: "hidden" }}>
+    // Same size playing or not (poster ask): the name, the bars while it
+    // plays, and one button that turns from play into pause. No time bar.
+    <View style={{ marginTop: 10, alignSelf: "flex-start", maxWidth: "100%", borderRadius: 12, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.field, overflow: "hidden" }}>
       <TouchableOpacity
         testID="profile-song"
         accessibilityRole="button"
@@ -296,45 +246,6 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
           <Ionicons name={playing ? "pause" : "play"} size={12} color={playing ? c.activeInk : c.ink} />
         </View>
       </TouchableOpacity>
-      {/* Drag or tap the bar to jump anywhere in the picked part. Only
-          while it plays, so the row stays small at rest. */}
-      {playing || dragAt != null ? (
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 10, height: 32 }}>
-        <View
-          testID="profile-song-bar"
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel={t("profileSong.seek", { defaultValue: "Song position" })}
-          accessibilityValue={{ min: Math.floor(song.start), max: Math.ceil(song.end), now: Math.round(shownAt ?? song.start), text: clock(shownAt ?? song.start) }}
-          accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-          onAccessibilityAction={(e) => {
-            const from = (shownAt ?? song.start) + (e.nativeEvent.actionName === "increment" ? 5 : -5);
-            const at = Math.max(song.start, Math.min(song.end - 0.5, from));
-            startedAt.current = Date.now();
-            if (playing) { try { void player?.seekTo(at); } catch { /* released */ } } else start(false, at);
-          }}
-          onLayout={(e: LayoutChangeEvent) => setBarWidth(e.nativeEvent.layout.width)}
-          style={{ flex: 1, height: 32, justifyContent: "center" }}
-          {...scrubber.panHandlers}
-        >
-          <View pointerEvents="none" style={{ height: 3, borderRadius: 2, backgroundColor: c.hairline, overflow: "hidden" }}>
-            <Animated.View style={{ height: 3, backgroundColor: c.ink, width: progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }} />
-          </View>
-          {barWidth > 0 ? (
-            <Animated.View
-              pointerEvents="none"
-              style={{
-                position: "absolute", left: -6, width: 12, height: 12, borderRadius: 6, backgroundColor: c.ink,
-                transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, barWidth] }) }, { scale: dragAt != null ? 1.35 : playing ? 1 : 0.85 }],
-              }}
-            />
-          ) : null}
-        </View>
-        <Text testID="profile-song-time" style={{ color: dragAt != null ? c.ink : c.ink2, fontSize: 11.5, fontWeight: dragAt != null ? "700" : "500", fontVariant: ["tabular-nums"], minWidth: 40, textAlign: "right" }}>
-          {clock(shownAt ?? song.start)}
-        </Text>
-      </View>
-      ) : null}
     </View>
   );
 }

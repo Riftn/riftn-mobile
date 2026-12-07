@@ -2,17 +2,18 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import * as DocumentPicker from "expo-document-picker";
 import { getPostQuota } from "../../services/post-quota.service";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, TextInput, ActivityIndicator, Pressable, Text, StyleSheet, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { Alert, View, TextInput, ActivityIndicator, Pressable, Text, StyleSheet, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
+import { formatCount } from "../../libs/format-count";
 import Icon from "../ui/Icon";
 import FeedCard from "../Home/FeedCard";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import { useFeedCardVisibility } from "../../hooks/useFeedCardVisibility";
 import ProfileEmptyState from "./ProfileEmptyState";
-import { createFolder, removeItemFromFolder } from "../../services/bookmark.service";
-import { toastError } from "../../libs/toast";
+import { createFolder, deleteFolder, removeItemFromFolder } from "../../services/bookmark.service";
+import { toastError, toastSuccess } from "../../libs/toast";
 import { getImageUrl } from "../../libs/misc";
 import PlaylistPlayRow from "./PlaylistPlayRow";
 import PlaylistSongPicker from "./PlaylistSongPicker";
@@ -156,6 +157,39 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
 
   const closePlaylist = () => setOpenId(null);
 
+  // Owner only, always behind a confirm: the playlist goes, its posts stay.
+  const [deleting, setDeleting] = useState(false);
+  const confirmDelete = () => {
+    if (!isOwnProfile || !open || deleting) return;
+    const target = open;
+    Alert.alert(
+      t("bookmarks.playlist.deleteTitle"),
+      t("bookmarks.playlist.deleteBody", { name: target.name }),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("common.delete"),
+          style: "destructive",
+          onPress: async () => {
+            setDeleting(true);
+            try {
+              const res = await deleteFolder(target.id);
+              if (res?.status === false) throw new Error();
+              client.setQueryData<PublicPlaylist[]>(key, old => (old ?? []).filter(item => item.id !== target.id));
+              setOpenId(null);
+              toastSuccess(t("bookmarks.playlist.deleted"));
+              void client.invalidateQueries({ queryKey: key });
+            } catch {
+              toastError(t("bookmarks.playlist.deleteFailed"));
+            } finally {
+              setDeleting(false);
+            }
+          },
+        },
+      ],
+    );
+  };
+
   const itemKeyExtractor = useCallback(
     (item: UnifiedFeedItem, idx: number) => `${item.tokenId ?? idx}`,
     [],
@@ -186,7 +220,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
             </View>
           )}
           <View style={styles.countPill}>
-            <Text style={styles.countText}>{t("bookmarks.playlist.itemsCount", { count: item.itemCount })}</Text>
+            <Text style={styles.countText}>{t("bookmarks.playlist.itemsCount", { count: formatCount(item.itemCount) as any })}</Text>
           </View>
         </View>
         <View style={styles.cardBody}>
@@ -201,9 +235,8 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
 
   // ── One playlist ───────────────────────────────────────────────────────
   if (open) {
-    const header = (
+    const openHeader = (
       <View>
-        {listHeader}
         <View style={styles.backRow}>
           <Pressable
             onPress={closePlaylist}
@@ -218,7 +251,20 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
             <Text style={styles.openTitle} numberOfLines={1}>{open.name}</Text>
             {!!open.description && <Text style={styles.openDesc} numberOfLines={1}>{open.description}</Text>}
           </View>
-          <Text style={styles.openCount}>{t("bookmarks.playlist.itemsCount", { count: open.itemCount })}</Text>
+          <Text style={styles.openCount} numberOfLines={1}>{t("bookmarks.playlist.itemsCount", { count: formatCount(open.itemCount) as any })}</Text>
+          {isOwnProfile && (
+            <Pressable
+              onPress={confirmDelete}
+              disabled={deleting}
+              hitSlop={8}
+              style={styles.backBtn}
+              accessibilityRole="button"
+              accessibilityLabel={t("bookmarks.playlist.delete")}
+              testID="playlist-delete"
+            >
+              {deleting ? <ActivityIndicator size="small" color="#A1A1AA" /> : <Icon name="Trash2" size={18} color="#A1A1AA" />}
+            </Pressable>
+          )}
         </View>
         {/* Two sources: a file from this phone (posted as audio first), or a song already on Riftn. */}
         {isOwnProfile && page.isSuccess && (
@@ -248,20 +294,25 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         />
       </View>
     );
+    const header = <View>{listHeader}{openHeader}</View>;
 
     if (itemsLoading || itemsError || items.length === 0) {
       return (
         <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
-          {header}
-          {itemsLoading ? (
-            <View style={styles.center}><ActivityIndicator color="#fff" /></View>
-          ) : (
-            <ProfileEmptyState
-              kind="playlists"
-              title={open.name}
-              subtitle={itemsError ? t("bookmarks.playlist.unavailable") : t("bookmarks.playlist.noPosts")}
-            />
-          )}
+          {listHeader}
+          {/* Same side gap as the filled list below (its contentContainerStyle). */}
+          <View style={styles.openPad}>
+            {openHeader}
+            {itemsLoading ? (
+              <View style={styles.center}><ActivityIndicator color="#fff" /></View>
+            ) : (
+              <ProfileEmptyState
+                kind="playlists"
+                title={open.name}
+                subtitle={itemsError ? t("bookmarks.playlist.unavailable") : t("bookmarks.playlist.noPosts")}
+              />
+            )}
+          </View>
         </PaneAnimatedScrollView>
       );
     }
@@ -481,6 +532,7 @@ const styles = StyleSheet.create({
   retryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
   addRow: { flexDirection: "row", gap: 8, marginHorizontal: 8, marginBottom: 8 },
   addBtn: { flex: 1 },
+  openPad: { paddingHorizontal: 8, paddingTop: 8 },
 });
 
 // Memoised: the tabs component re-renders while you scroll (its tab bar pins
