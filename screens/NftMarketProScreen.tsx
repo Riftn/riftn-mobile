@@ -46,6 +46,9 @@ function useInk() {
   const { isLight } = useAppTheme();
   return {
     ink: "#FFFFFF",
+    /** For native props (slider, borders) the tone pass never sees. */
+    solid: isLight ? "#111114" : "#FFFFFF",
+    track: isLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.16)",
     muted: "rgba(255,255,255,0.68)",
     muted2: "rgba(255,255,255,0.55)",
     wash: "rgba(255,255,255,0.05)",
@@ -446,7 +449,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
             return (
               <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => toggle(l)} onLongPress={() => open(l)}
                 style={({ pressed }) => [{ width: tile, opacity: pressed ? 0.85 : 1 }]}>
-                <View style={[styles.tile, { backgroundColor: c.wash, borderColor: on ? c.ink : "transparent" }]}>
+                <View style={[styles.tile, { backgroundColor: c.wash, borderColor: on ? c.solid : "transparent" }]}>
                   <NftArt uri={l.image} postTokenId={l.postTokenId} width={tile} style={{ width: "100%", aspectRatio: 1 }} />
                   <View style={{ paddingHorizontal: 8, paddingVertical: 6 }}>
                     <Text numberOfLines={1} style={[styles.tileName, { color: c.ink }]}>{l.name}</Text>
@@ -454,7 +457,7 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
                       {l.price != null ? `${priceText(l.price)} ${l.unit}` : t("nftPro.notListed", { defaultValue: "Not listed" })}
                     </Text>
                   </View>
-                  {on ? <View style={[styles.check, { backgroundColor: c.ink }]}><Icon name="Check" size={12} color="#0B0B0C" strokeWidth={3} /></View> : null}
+                  {on ? <View style={[styles.check, { backgroundColor: c.solid }]}><Icon name="Check" size={12} color={c.solid === "#FFFFFF" ? "#0B0B0C" : "#FFFFFF"} strokeWidth={3} /></View> : null}
                 </View>
               </Pressable>
             );
@@ -518,9 +521,9 @@ function CollectionPane({ slug, fallback, period, signer, chainId, chains, setCh
                 value={Math.min(chosen.length, sweepMax)}
                 onValueChange={(n) => setPicked(pickSweep(shown, Math.round(n)).map((l) => l.key))}
                 accessibilityLabel={t("nftPro.sweep", { defaultValue: "Sweep" })}
-                minimumTrackTintColor={c.ink}
-                maximumTrackTintColor={c.hairline}
-                thumbTintColor={c.ink}
+                minimumTrackTintColor={c.solid}
+                maximumTrackTintColor={c.track}
+                thumbTintColor={c.solid}
               />
               <KitButton
                 label={buying ?? t("nftPro.buyN", { defaultValue: "Buy {{n}}", n: chosen.length })}
