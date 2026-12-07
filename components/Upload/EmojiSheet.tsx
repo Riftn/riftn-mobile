@@ -127,6 +127,7 @@ function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiShe
   const [active, setActive] = useState<SectionKey>("dehub");
   const [local, setLocal] = useState<EmojiKeywords | null>(null);
   const [preview, setPreview] = useState<EmojiEntry | null>(null);
+  const previewing = useRef<EmojiEntry | null>(null);
   // Custom emoji (the shared :shortcode: image set) and the inline add form.
   // Kids Mode: no rude emoji, and no custom ones — those are unreviewed uploads.
   const kids = useKidsModeLock();
@@ -410,9 +411,19 @@ function EmojiSheet({ visible, onClose, onSelect, selected, keepOpen }: EmojiShe
             <Pressable
               key={e.i}
               onPress={() => choose(e)}
-              onLongPress={() => setPreview(e)}
-              onPressOut={() => setPreview(null)}
-              delayLongPress={250}
+              onLongPress={() => {
+                previewing.current = e;
+                setPreview(e);
+              }}
+              onPressOut={() => {
+                // Letting go of the big preview picks that emoji, like a phone
+                // keyboard; a slow tap used to show the preview and insert nothing.
+                const held = previewing.current;
+                previewing.current = null;
+                setPreview(null);
+                if (held === e) choose(e);
+              }}
+              delayLongPress={400}
               accessibilityLabel={labelFor(e) || ch}
               style={({ pressed }) => [styles.cell, on && styles.cellOn, pressed && styles.cellPressed]}
             >
