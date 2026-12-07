@@ -13,7 +13,7 @@
 import FocusAnchor from "../common/FocusAnchor";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ActivityIndicator, Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "../ui/Icon";
@@ -67,6 +67,11 @@ interface Props {
   isPrivate?: boolean;
 }
 
+/** Build threads hold long write-ups, so a reply can run well past a post comment. */
+const MAX_REPLY_LENGTH = 5000;
+/** Photos one reply can carry; past the first they post as replies under it. */
+const MAX_REPLY_PHOTOS = 6;
+
 const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddress, isAuthed, highlightCommentId, onHighlightMeasured, isPrivate = false }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -106,12 +111,16 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     translator.closePicker();
     void translator.translate(code);
   }, [translator]);
-  const mentions = useMentions(text, (value) => setText(value.slice(0, 500)));
+  const mentions = useMentions(text, (value) => setText(value.slice(0, MAX_REPLY_LENGTH)));
   const growing = useGrowingTextInput(text, 22, 140);
   const inputRef = useRef<TextInput>(null);
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const [editing, setEditing] = useState<Comment | null>(null);
   const [media, setMedia] = useState<MediaAttachment | null>(null);
+  /** Photos after the first, when several were picked. */
+  const [extraPhotos, setExtraPhotos] = useState<MediaAttachment[]>([]);
+  const mediaRef = useRef<MediaAttachment | null>(null);
+  mediaRef.current = media;
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [gifOpen, setGifOpen] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -157,6 +166,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     setEditing(comment);
     setReplyTo(null);
     setMedia(null);
+    setExtraPhotos([]);
     setText(comment.content || "");
     inputRef.current?.focus();
   }, [setText]);
@@ -213,8 +223,22 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
   // ── Composer ──────────────────────────────────────────────────────────────
 
   const { openAttachPicker, attachSheet } = useCommentAttachPicker(
-    useCallback((picked: MediaAttachment) => setMedia(picked), []),
+    useCallback((picked: MediaAttachment) => {
+      const current = mediaRef.current;
+      if (current?.type === "image" && picked.type === "image") {
+        setExtraPhotos((list) => (list.length < MAX_REPLY_PHOTOS - 1 ? [...list, picked] : list));
+        return;
+      }
+      mediaRef.current = picked;
+      setMedia(picked);
+    }, []),
+    { maxPhotos: MAX_REPLY_PHOTOS },
   );
+  const removeMedia = useCallback(() => {
+    // The next picked photo moves up into the main slot.
+    setMedia(extraPhotos[0] ?? null);
+    setExtraPhotos((list) => list.slice(1));
+  }, [extraPhotos]);
   const recorder = useVoiceRecorder({
     onRecordingComplete: useCallback((result: VoiceNoteResult) => {
       setMedia({ type: "audio", uri: result.uri, durationMs: result.durationMs });
@@ -235,8 +259,18 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
     }
     if (!content && !media) return;
     const parent = replyTo ? rowFor(replyTo) : null;
+    const extras = media?.type === "image" ? extraPhotos : [];
     submit.mutate({ content, parent, media }, {
-      onSuccess: () => {
+      onSuccess: (saved) => {
+        // Extra photos follow as replies under the reply just sent (or in
+        // the same thread when it was itself a reply), in the order picked.
+        const extraParent = parent ?? saved ?? null;
+        setExtraPhotos([]);
+        void (async () => {
+          for (const photo of extras) {
+            await submit.mutateAsync({ content: "", parent: extraParent, media: photo }).catch(() => {});
+          }
+        })();
         if (replyTo) {
           const root = replyTo.parentId ?? replyTo.id;
           setExpanded((prev) => new Set(prev).add(Number(root)));
@@ -247,7 +281,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         setMedia(null);
       },
     });
-  }), [requireAuth, text, submit, edit, editing, rowFor, setText, media, replyTo, mentions, translator.busy]);
+  }), [requireAuth, text, submit, edit, editing, rowFor, setText, media, extraPhotos, replyTo, mentions, translator.busy]);
 
   const busy = submit.isPending || edit.isPending;
   const canSend = !busy && !translator.busy && (!!text.trim() || (!!media && !editing));
@@ -342,7 +376,40 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
         {/* A picked photo, GIF or video sits above the text box instead of
             replacing it, so it can go out with a message. */}
         {media && (
-          <CommentMediaPreview media={media} onRemove={() => setMedia(null)} onSend={send} sending={submit.isPending} hideSend onChange={setMedia} />
+          <CommentMediaPreview media={media} onRemove={removeMedia} onSend={send} sending={submit.isPending} hideSend onChange={setMedia} />
+        )}
+        {media?.type === "image" && (extraPhotos.length > 0 || !editing) && (
+          <View style={styles.extraRow}>
+            {extraPhotos.map((photo, i) => (
+              <View key={`${"uri" in photo ? photo.uri : i}-${i}`} style={styles.extraThumb}>
+                <Image source={{ uri: "uri" in photo ? photo.uri : undefined }} style={styles.extraImage} />
+                <Pressable
+                  onPress={() => setExtraPhotos((list) => list.filter((_, at) => at !== i))}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.remove")}
+                  style={styles.extraRemoveSeat}
+                >
+                  <View style={styles.extraRemove}>
+                    <Icon name="X" size={10} color="#FFFFFF" />
+                  </View>
+                </Pressable>
+              </View>
+            ))}
+            {extraPhotos.length < MAX_REPLY_PHOTOS - 1 && (
+              <Pressable
+                onPress={() => requireAuth(openAttachPicker)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
+                style={styles.extraThumb}
+              >
+                <View style={[styles.extraImage, styles.extraAdd]}>
+                  <Icon name="Plus" size={18} color="#8B8D90" />
+                </View>
+              </Pressable>
+            )}
+          </View>
         )}
         <View style={styles.composer}>
           {!editing && !media && (
@@ -382,7 +449,7 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
               placeholder={editing ? t("comments.editPlaceholder") : media ? t("dm.addCaption") : replyTo ? t("comments.replyPlaceholder") : t("features.addComment")}
               placeholderTextColor="#6F7174"
               style={[styles.input, growing.sizeStyle()]}
-              maxLength={500}
+              maxLength={MAX_REPLY_LENGTH}
               multiline
             />
             </View>
@@ -522,6 +589,15 @@ const RequestComments: React.FC<Props> = ({ featureId, featureTitle, authorAddre
 };
 
 const styles = StyleSheet.create({
+  extraRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
+  extraThumb: { width: 52, height: 52, borderRadius: 10, overflow: "hidden" },
+  extraImage: { width: "100%", height: "100%" },
+  extraRemoveSeat: { position: "absolute", top: 3, right: 3 },
+  extraRemove: {
+    width: 18, height: 18, borderRadius: 9,
+    backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center",
+  },
+  extraAdd: { alignItems: "center", justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.06)" },
   wrap: { marginTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.06)", paddingTop: 4 },
   empty: { color: "#808089", fontSize: 12, textAlign: "center", paddingVertical: 8 },
   rowWrap: { position: "relative" },

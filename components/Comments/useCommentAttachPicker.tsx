@@ -21,7 +21,12 @@ export const COMMENT_ATTACH_LIMITS = {
   audio: 20 * 1024 * 1024,
 } as const;
 
-export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => void) {
+/**
+ * `maxPhotos` above 1 lets the gallery pick several photos at once (Requests
+ * replies); each one comes back through `onPicked` in the order chosen.
+ */
+export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => void, options?: { maxPhotos?: number }) {
+  const maxPhotos = options?.maxPhotos ?? 1;
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -40,11 +45,22 @@ export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => voi
         const result = await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ImagePicker.MediaTypeOptions.All,
           quality: 0.85,
+          ...(maxPhotos > 1 ? { allowsMultipleSelection: true, selectionLimit: maxPhotos, orderedSelection: true } : {}),
           videoMaxDuration: 600,
           // iPhone photos come back as JPEG rather than HEIC.
           preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
         });
         if (result.canceled || !result.assets?.[0]) return;
+        const photos = result.assets.filter((a) => a.type !== "video" && !(a.mimeType || "").startsWith("video/"));
+        if (result.assets.length > 1 && photos.length) {
+          // Several at once: photos only (a video goes on its own).
+          for (const photo of photos.slice(0, maxPhotos)) {
+            if (tooBig(photo.fileSize, COMMENT_ATTACH_LIMITS.image)) continue;
+            onPicked({ type: "image", uri: photo.uri, mimeType: photo.mimeType || undefined });
+          }
+          Keyboard.dismiss();
+          return;
+        }
         const asset = result.assets[0];
         if (asset.type === "video" || (asset.mimeType || "").startsWith("video/")) {
           if (tooBig(asset.fileSize, COMMENT_ATTACH_LIMITS.video)) return;
@@ -67,7 +83,7 @@ export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => voi
         }
       }
     });
-  }, [onPicked, tooBig, t]);
+  }, [onPicked, tooBig, t, maxPhotos]);
 
   const pickAudio = useCallback(async () => {
     try {
