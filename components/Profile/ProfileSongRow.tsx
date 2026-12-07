@@ -275,7 +275,9 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
   const shownAt = dragAt ?? (playing ? Math.max(song.start, Math.min(song.end, status.currentTime || song.start)) : null);
 
   return (
-    <View style={{ marginTop: 10, alignSelf: "stretch", borderRadius: 12, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.field, overflow: "hidden" }}>
+    // At rest the row hugs the name so the play button sits right after it;
+    // while playing it stretches to make room for the position bar.
+    <View style={{ marginTop: 10, alignSelf: playing || dragAt != null ? "stretch" : "flex-start", maxWidth: "100%", borderRadius: 12, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.field, overflow: "hidden" }}>
       <TouchableOpacity
         testID="profile-song"
         accessibilityRole="button"
@@ -287,7 +289,8 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
       >
         {/* Compact at rest: just the name and a small play button. */}
         <Ionicons name="musical-notes" size={13} color={c.ink2} />
-        <Text style={{ flex: 1, minWidth: 0, color: c.ink, fontSize: 13.5, fontWeight: "600" }} numberOfLines={1}>{song.title}</Text>
+        {/* A long name ends in "…" before the play button. */}
+        <Text style={{ flexShrink: 1, minWidth: 0, color: c.ink, fontSize: 13.5, fontWeight: "600" }} numberOfLines={1} ellipsizeMode="tail">{song.title}</Text>
         {playing ? <Bars color={c.ink} /> : null}
         <View style={{ width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: playing ? c.activeBg : c.square }}>
           <Ionicons name={playing ? "pause" : "play"} size={12} color={playing ? c.activeInk : c.ink} />

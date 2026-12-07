@@ -5231,6 +5231,7 @@
     "mustHoldTokens": "Je moet Riftn tokens hebben om te stemmen op governance-voorstellen."
   },
   "sidebar": {
+    "menuSettings": "Menu-instellingen",
     "talkOfTheTown": "Onderwerp van de dag",
     "nothingTrending": "Nog niets trending",
     "posts": "Onderwerpen",

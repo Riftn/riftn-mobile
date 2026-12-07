@@ -157,28 +157,22 @@ it('shows agent management to any signed-in account, including menu search', () 
   expect(view.queryByLabelText('nav.agents')).not.toBeNull();
 });
 
-it('routes the profile header, balance chip, and Post through App', () => {
+it('routes the profile header and balance chip through App', () => {
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
   fireEvent.press(view.getByText('member'));
   expect(mockDispatch).toHaveBeenLastCalledWith({ type: 'NAVIGATE', payload: { name: 'App', params: { screen: 'Profile', params: undefined } } });
   fireEvent.press(view.getByLabelText('nav.wallet 500'));
   expect(mockDispatch).toHaveBeenLastCalledWith({ type: 'NAVIGATE', payload: { name: 'App', params: { screen: 'Dpay', params: { initialTab: 'wallet' } } } });
-  fireEvent.press(view.getByLabelText('sidebar.post'));
-  expect(mockDispatch).toHaveBeenLastCalledWith({ type: 'NAVIGATE', payload: { name: 'App', params: { screen: 'Upload', params: undefined } } });
 });
 
-it.each(['Work', 'WorkJobDetail', 'WorkPost', 'WorkEdit', 'WorkHistory', 'WorkDisputes'])(
-  'opens bounty creation from %s and closes the drawer', (screen) => {
-    mockActiveScreen = screen;
-    const close = jest.fn();
-    const view = render(<AppDrawer visible onClose={close} />);
-    fireEvent.press(view.getByLabelText('sidebar.post'));
-    expect(close).toHaveBeenCalledTimes(1);
-    expect(mockDispatch).toHaveBeenCalledWith({ type: 'NAVIGATE', payload: {
-      name: 'App', params: { screen: 'WorkPost', params: undefined },
-    } });
-  },
-);
+it('keeps Move a shortcut and Reset behind the footer gear, not under the tiles', () => {
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  expect(view.queryByTestId('menu-move-shortcut')).toBeNull();
+  expect(view.queryByLabelText('sidebar.post')).toBeNull();
+  fireEvent.press(view.getByTestId('menu-settings'));
+  expect(view.getByTestId('menu-move-shortcut')).toBeTruthy();
+  expect(view.getByTestId('menu-reset')).toBeTruthy();
+});
 
 it('hides the balance chip when the wallet holds no DHB', () => {
   mockBalance = 0;

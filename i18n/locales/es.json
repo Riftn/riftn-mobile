@@ -5044,6 +5044,7 @@
     "mustHoldTokens": "Debes tener tokens Riftn para votar en las propuestas de gobernanza."
   },
   "sidebar": {
+    "menuSettings": "Ajustes del menú",
     "talkOfTheTown": "Lo más comentado",
     "nothingTrending": "Nada en tendencia aún",
     "posts": "Temas",

@@ -6416,6 +6416,7 @@
     "optionPickOne": "Выберите один ответ"
   },
   "sidebar": {
+    "menuSettings": "Настройки меню",
     "talkOfTheTown": "Обсуждаемое",
     "nothingTrending": "Пока нет трендов",
     "posts": "Темы",

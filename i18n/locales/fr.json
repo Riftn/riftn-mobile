@@ -5048,6 +5048,7 @@
     "mustHoldTokens": "Vous devez détenir des jetons Riftn pour voter sur les propositions de gouvernance."
   },
   "sidebar": {
+    "menuSettings": "Réglages du menu",
     "talkOfTheTown": "Tendances",
     "nothingTrending": "Rien de tendance pour l'instant",
     "posts": "Sujets",
