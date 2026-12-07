@@ -412,7 +412,11 @@ export default function UploadScreen() {
   // home-indicator band off left the Post row that far under the keys.
   const safeBottom = useSafeAreaInsets().bottom;
   const kbLiftValue = useKeyboardLiftValue(Platform.OS === "ios" ? 0 : safeBottom);
-  const toolbarLiftStyle = useAnimatedStyle(() => ({ marginBottom: kbLiftValue.value }));
+  // With the keys down the iPhone bar still sits clear of the home-indicator
+  // band: flush against the bottom edge, the round screen corners shaved the
+  // camera and Post buttons at either end.
+  const restBottom = Platform.OS === "ios" ? safeBottom : 0;
+  const toolbarLiftStyle = useAnimatedStyle(() => ({ marginBottom: Math.max(kbLiftValue.value, restBottom) }));
   // The composer lifts its own bar and its editor scrolls to the caret, so the
   // app-wide keyboard pan must leave it alone. On a long post the text box runs
   // past the bottom of the editor, the pan read that as "covered by the keys"

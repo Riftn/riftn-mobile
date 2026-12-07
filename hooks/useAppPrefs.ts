@@ -177,7 +177,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   halloweenOptOut: false,
   chatOwnBubble: false,
   messagesPills: false,
-  postHeart: false,
+  postHeart: true,
 };
 
 let cache: AppPrefs = { ...DEFAULT_APP_PREFS };
