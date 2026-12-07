@@ -67,4 +67,12 @@ describe("menu groups", () => {
     expect(new Set(iosKeys).size).toBe(iosKeys.length);
     expect(iosKeys.length).toBe(android.flatMap((g) => g.keys).length);
   });
+  it("keeps NFT Market off the menu until someone adds it", () => {
+    const rows = restingKeys.map((labelKey) => ({ labelKey }));
+    const groups = groupMenuItems(rows);
+    expect(groups.flatMap((g) => g.items).map((i) => i.labelKey)).not.toContain("nav.nfts");
+    expect(groups.find((g) => g.id === "money")?.extras?.map((i) => i.labelKey)).toEqual(["nav.nfts"]);
+    const moved = groupMenuItems(rows, { "nav.nfts": "main" });
+    expect(moved.find((g) => g.id === "main")?.items.map((i) => i.labelKey)).toContain("nav.nfts");
+  });
 });

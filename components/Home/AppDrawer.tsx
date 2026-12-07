@@ -1964,7 +1964,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="my-2 text-sm font-semibold">
                     {t(group.labelKey, group.fallback)}
                   </Text>
-                  {group.items.map((item) => {
+                  {[...group.items, ...(group.extras ?? [])].map((item) => {
                     const id = navOrderId(item.labelKey);
                     const on = favoriteIds.includes(id);
                     return (
