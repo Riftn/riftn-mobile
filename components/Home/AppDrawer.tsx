@@ -323,37 +323,21 @@ interface TileProps {
   tint?: string;
 }
 
-const COLOURFUL_ICON_SWAP: Record<string, string> = { "nav.wallet": "wallet", "nav.playcoins": "buy" };
 
 /** Tile artwork URLs that have been on screen at least once. */
 const shownTileArt = new Set<string>();
 
 const MAIN_TILE_TINT = "#6586a9";
-// Shared artwork picks up the palette of the group where the tile is shown.
-const TILE_ART_FILTERS: Record<string, Partial<Record<IconName, string>>> = {
-  [MAIN_TILE_TINT]: {
-    User: "grayscale(1)",
-    Users: "grayscale(1)",
-    Sparkles: "grayscale(1)",
-    Wallet: "grayscale(1)",
-    SettingsCog: "grayscale(1)",
-    Search: "hue-rotate(170deg) saturate(0.7)",
-    MessageSquare: "hue-rotate(170deg) saturate(0.7)",
-  },
-  [COLOURFUL_GROUPS.discover]: {
-    Bot: "hue-rotate(-15deg) saturate(1.2)",
-    Star: "hue-rotate(-105deg)",
-  },
-  [COLOURFUL_GROUPS.money]: {
-    ChartColumn: "hue-rotate(105deg)",
-    Activity: "hue-rotate(105deg)",
-    Store: "hue-rotate(105deg)",
-  },
-  [COLOURFUL_GROUPS.riftn]: {
-    MessageSquare: "hue-rotate(165deg) saturate(1.3)",
-    Plug: "hue-rotate(-70deg)",
-  },
+// Colourful tiles: one glossy colour block per group (top, bottom, rim),
+// with every icon drawn white so a group never mixes colours.
+const COLOURFUL_TILES: Record<string, [string, string, string]> = {
+  [MAIN_TILE_TINT]: ["#2b3d5a", "#111a2b", "#96b4e1"],
+  [COLOURFUL_GROUPS.create]: ["#8b3dff", "#4a14a6", "#cda0ff"],
+  [COLOURFUL_GROUPS.discover]: ["#b8812c", "#5a380c", "#ffcd6e"],
+  [COLOURFUL_GROUPS.money]: ["#1fa85a", "#0a4f27", "#78ffaa"],
+  [COLOURFUL_GROUPS.riftn]: ["#2366c4", "#0b2a5e", "#82c3ff"],
 };
+const COLOURFUL_ART_FILTER = "grayscale(1) brightness(1.9) contrast(1.05)";
 
 const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
   const glyphColor = iconColor ?? (hud
@@ -374,7 +358,8 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
     setArtShown(!!iconUrl && shownTileArt.has(iconUrl));
   }, [iconUrl]);
   const artWasShown = !!iconUrl && shownTileArt.has(iconUrl);
-  const artFilter = tint ? TILE_ART_FILTERS[tint]?.[icon] : undefined;
+  const cfTile = tint ? COLOURFUL_TILES[tint] : undefined;
+  const artFilter = cfTile ? COLOURFUL_ART_FILTER : undefined;
   const artwork = iconUrl && !artFailed ? (
     <Image
       source={{ uri: iconUrl }}
@@ -404,17 +389,34 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
         square && styles.square,
         disabled ? { opacity: 0.45 } : null,
         lifted && styles.tileLifted,
-        tint ? { backgroundColor: "transparent", borderColor: tint + (active ? "cc" : "73") } : null,
+        cfTile ? {
+          backgroundColor: cfTile[1],
+          borderColor: cfTile[2] + (active ? "f2" : "73"),
+          borderRadius: square ? 0 : 16,
+          shadowColor: active ? cfTile[2] : "#000",
+          shadowOpacity: active ? 0.55 : 0.4,
+          shadowRadius: active ? 12 : 8,
+          shadowOffset: { width: 0, height: active ? 0 : 4 },
+        } : null,
       ]}
     >
-      {tint ? (
-        <LinearGradient
-          pointerEvents="none"
-          colors={[tint + (active ? "8c" : "57"), tint + (active ? "33" : "1a")]}
-          start={{ x: 0.2, y: 0 }}
-          end={{ x: 0.8, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: square ? 0 : 13 }]}
-        />
+      {cfTile ? (
+        <>
+          <LinearGradient
+            pointerEvents="none"
+            colors={[cfTile[0], cfTile[1]]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={[StyleSheet.absoluteFill, { borderRadius: square ? 0 : 15 }]}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={["rgba(255,255,255,0.22)", "rgba(255,255,255,0)"]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 0.6 }}
+            style={[StyleSheet.absoluteFill, { borderRadius: square ? 0 : 15 }]}
+          />
+        </>
       ) : null}
       {Platform.OS !== "android" && skin?.grain ? (
         <RNImage
@@ -426,7 +428,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
       {skin?.brackets ? <HudBrackets color={skin.brackets} length={8} width={1} /> : null}
       <View style={[styles.tileIcon, big && styles.tileIconBig]}>
         {!(iconUrl && !artFailed && artShown) ? (
-          <Icon name={icon} size={big ? 34 : 26} color={glyphColor} strokeWidth={1.6} />
+          <Icon name={icon} size={big ? 34 : 26} color={cfTile ? "#ffffff" : glyphColor} strokeWidth={1.6} />
         ) : null}
         {artFilter && artwork ? (
           <View style={[StyleSheet.absoluteFill, { filter: artFilter }]}>{artwork}</View>
@@ -440,7 +442,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
         )}
       </View>
       <Text
-        style={[styles.tileLabel, big ? { fontSize: 13 } : labelSize ? { fontSize: labelSize } : null, active && styles.tileLabelActive, skin?.tabIcon ? { color: active ? skin.tabIconActive ?? skin.tabIcon : skin.tabIcon } : null]}
+        style={[styles.tileLabel, big ? { fontSize: 13 } : labelSize ? { fontSize: labelSize } : null, active && styles.tileLabelActive, skin?.tabIcon ? { color: active ? skin.tabIconActive ?? skin.tabIcon : skin.tabIcon } : null, cfTile ? { color: "#ffffff", fontWeight: "600", textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } } : null]}
         // Two-word names wrap onto two lines; single words share the grid's
         // size (useTileLabelSize). Fit-to-width stays as a backstop for the
         // bolder active label.
@@ -628,7 +630,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
   );
   return (
     <View accessibilityRole="tablist" style={[styles.tabsBar, surface, square && styles.square]}>
-      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: pillTint + "4d", borderColor: pillTint + "8c", borderWidth: 1 } : null, pillStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.tabsPill, square && styles.square, pillTint ? { backgroundColor: pillTint + "8c", borderColor: pillTint, borderWidth: 1.5, shadowColor: pillTint, shadowOpacity: 0.6, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } } : null, pillStyle]} />
       {starFirst && tab(ids[0], 0, false)}
       {reorder.order.map((id) => {
         const i = ids.indexOf(id);
@@ -1353,9 +1355,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   );
 
   const colourful = appTheme.themeChoice === COLOURFUL;
-  // Colourful draws each icon in its group's colour: Wallet (Main) takes the gold
-  // wallet and PlayCoins (Discover) the orange bag, so each matches its tab.
-  const iconKeyFor = (labelKey: string) => colourful ? COLOURFUL_ICON_SWAP[labelKey] ?? ICON_KEYS[labelKey] : ICON_KEYS[labelKey];
+  // Colourful draws Wallet with the wallet artwork (the default key is a bag).
+  const iconKeyFor = (labelKey: string) => colourful && labelKey === "nav.wallet" ? "wallet" : ICON_KEYS[labelKey];
   const groupTint = (item: DrawerItem): string | undefined => {
     if (!colourful) return undefined;
     const group = groupMoves[navOrderId(item.labelKey)] ?? defaultMenuGroupOf(item.labelKey);
