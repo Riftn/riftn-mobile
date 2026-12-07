@@ -19,7 +19,7 @@
  */
 import React, { FC, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable, Text, View } from "react-native";
-import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { PROFILE_BADGE_SIZE } from "../../libs/misc";
@@ -151,7 +151,7 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
   );
 };
 
-/** The badge itself: a glossy figure inside a glowing gradient ring. */
+/** The badge itself: a glossy hammer inside a glowing gradient ring. */
 export const EarlySupporterBadgeArt: FC<{ size: number }> = ({ size }) => {
   const glow = Math.round(size * 1.5);
   return (
@@ -175,19 +175,33 @@ export const EarlySupporterBadgeArt: FC<{ size: number }> = ({ size }) => {
             <Stop offset="0.65" stopColor="hsla(258, 90%, 66%, 1)" />
             <Stop offset="1" stopColor="hsla(188, 86%, 53%, 1)" />
           </LinearGradient>
-          <RadialGradient id="esp" cx="35%" cy="25%" r="85%">
-            <Stop offset="0" stopColor="hsla(206, 100%, 87%, 1)" />
-            <Stop offset="0.45" stopColor="hsla(226, 100%, 65%, 1)" />
-            <Stop offset="1" stopColor="hsla(263, 70%, 50%, 1)" />
-          </RadialGradient>
+          <LinearGradient id="esm" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="hsla(209, 100%, 94%, 1)" />
+            <Stop offset="0.45" stopColor="hsla(225, 100%, 74%, 1)" />
+            <Stop offset="1" stopColor="hsla(252, 61%, 53%, 1)" />
+          </LinearGradient>
+          <LinearGradient id="esh" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="hsla(32, 95%, 44%, 1)" />
+            <Stop offset="1" stopColor="hsla(15, 75%, 28%, 1)" />
+          </LinearGradient>
           <ClipPath id="esc">
             <Circle cx="12" cy="12" r="9.2" />
           </ClipPath>
         </Defs>
         <Circle cx="12" cy="12" r="10.4" fill="hsla(246, 43%, 8%, 1)" />
         <G clipPath="url(#esc)">
-          <Circle cx="12" cy="9.2" r="3.4" fill="url(#esp)" />
-          <Path d="M5.4 20.5C5.8 15.6 8.4 13.6 12 13.6S18.2 15.6 18.6 20.5Z" fill="url(#esp)" />
+          {/* A tilted Thor-style hammer (Requests 991013dd: @usd's pick). */}
+          <G transform="rotate(-35 12 12) translate(12 12.3) scale(0.86) translate(-12 -12.6)">
+            <Path d="M11.4 19.2c-1.5.2-1.5 2 .6 2s2.1-1.8.6-2" fill="none" stroke="hsla(15, 75%, 28%, 1)" strokeWidth={0.55} strokeLinecap="round" />
+            <Rect x="11.05" y="10" width="1.9" height="8.2" rx="0.5" fill="url(#esh)" />
+            <Path d="M11.05 11.7 12.95 11.1M11.05 13.1 12.95 12.5M11.05 14.5 12.95 13.9M11.05 15.9 12.95 15.3M11.05 17.3 12.95 16.7" stroke="hsla(22, 69%, 14%, 1)" strokeWidth={0.4} />
+            <Rect x="10.55" y="17.9" width="2.9" height="1.4" rx="0.45" fill="url(#esm)" />
+            <Path d="M6.9 4H17.1L18.1 5V9.6L17.1 10.6H6.9L5.9 9.6V5Z" fill="url(#esm)" />
+            <Path d="M6.9 4H17.1L18.1 5H5.9Z" fill="hsla(0, 0%, 100%, 1)" fillOpacity={0.55} />
+            <Path d="M5.9 9.6H18.1L17.1 10.6H6.9Z" fill="hsla(246, 43%, 8%, 1)" fillOpacity={0.35} />
+            <Rect x="10.3" y="5.6" width="3.4" height="3.4" rx="0.5" fill="none" stroke="hsla(246, 43%, 8%, 1)" strokeOpacity={0.45} strokeWidth={0.5} />
+            <Path d="M12 6.3 12.9 7.3 12 8.3 11.1 7.3Z" fill="hsla(246, 43%, 8%, 1)" fillOpacity={0.45} />
+          </G>
         </G>
         <Circle cx="12" cy="12" r="10.4" fill="none" stroke="url(#esr)" strokeWidth={2} />
         {/* The glint on the ring's top left, as in the poster's example. */}
