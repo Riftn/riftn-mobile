@@ -3289,7 +3289,17 @@
       "audioRequired": "Elige una publicación de audio pública para esta lista.",
       "create": "Crear lista",
       "name": "Nombre de la lista",
-      "new": "Nueva lista"
+      "new": "Nueva lista",
+      "fromDeviceShort": "Añadir desde el dispositivo",
+      "fromRiftnShort": "Añadir desde Riftn",
+      "fromRiftnTitle": "Añadir canciones desde Riftn",
+      "scopeAll": "Todos",
+      "scopeMine": "Mis publicaciones",
+      "searchSongs": "Busca canciones, videoclips o artistas",
+      "noSongs": "No se encontraron canciones ni videoclips.",
+      "kindSong": "Canción",
+      "kindVideo": "Videoclip",
+      "addFailed": "No se pudo añadir la canción. Inténtalo de nuevo."
     }
   },
   "notifications": {

@@ -4144,7 +4144,17 @@
       "audioRequired": "Bu çalma listesi için herkese açık bir ses gönderisi seç.",
       "create": "Çalma listesi oluştur",
       "name": "Çalma listesi adı",
-      "new": "Yeni çalma listesi"
+      "new": "Yeni çalma listesi",
+      "fromDeviceShort": "Cihazdan ekle",
+      "fromRiftnShort": "Riftn'den ekle",
+      "fromRiftnTitle": "Riftn'den şarkı ekle",
+      "scopeAll": "Herkes",
+      "scopeMine": "Gönderilerim",
+      "searchSongs": "Şarkı, müzik videosu veya sanatçı ara",
+      "noSongs": "Şarkı veya müzik videosu bulunamadı.",
+      "kindSong": "Şarkı",
+      "kindVideo": "Müzik videosu",
+      "addFailed": "Bu şarkı eklenemedi. Tekrar dene."
     }
   },
   "notifications": {
