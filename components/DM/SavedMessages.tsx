@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
@@ -10,20 +10,19 @@ import { setSavedMessage, useSavedMessages } from '../../services/dm/saved-messa
 interface Props {
   address: string;
   chats: { id: string; name: string }[];
+  /** Opened from the "Saved messages" chip in the chat tabs row. */
+  open: boolean;
+  onClose: () => void;
   onMessage: (id: string, messageId: string) => void;
 }
 
-export default function SavedMessages({ address, chats, onMessage }: Props) {
+export default function SavedMessages({ address, chats, open, onClose, onMessage }: Props) {
   const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState(false);
   const list = useSavedMessages(address, open);
   const items = list.data?.pages.flatMap(page => page.items) ?? [];
   const title = t('dm.savedMessages', { defaultValue: 'Saved messages' });
   return <>
-    <TouchableOpacity accessibilityRole="button" className="flex-row items-center gap-2 px-4 py-3" onPress={() => setOpen(true)}>
-      <Ionicons name="bookmark-outline" color="#888" size={18}/><Text className="text-theme-neutrals-100">{title}</Text>
-    </TouchableOpacity>
-    <GlassModal visible={open} onClose={() => setOpen(false)} presentation="bottom" surface="theme">
+    <GlassModal visible={open} onClose={onClose} presentation="bottom" surface="theme">
       <Text className="px-4 py-2 text-lg font-semibold text-theme-neutrals-100">{title}</Text>
       <SheetScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ padding: 16 }}>
         {list.isLoading && <Text className="text-theme-neutrals-100">{t('common.loading', { defaultValue: 'Loading…' })}</Text>}
@@ -34,7 +33,7 @@ export default function SavedMessages({ address, chats, onMessage }: Props) {
             <Text className="font-semibold text-theme-neutrals-100">{chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' })}</Text>
             {items.filter(item => item.conversationId === id).map(({ messageId }) =>
               <View key={messageId} className="flex-row items-center">
-                <TouchableOpacity accessibilityRole="button" className="flex-1 py-3" onPress={() => { setOpen(false); onMessage(id, messageId); }}>
+                <TouchableOpacity accessibilityRole="button" className="flex-1 py-3" onPress={() => { onClose(); onMessage(id, messageId); }}>
                   <Text className="text-theme-neutrals-100">{new Date(parseInt(messageId.slice(0, 8), 16) * 1000).toLocaleString(i18n.language)}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.remove', { defaultValue: 'Remove' })} className="p-3" onPress={async () => {

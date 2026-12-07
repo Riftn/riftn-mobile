@@ -183,6 +183,7 @@ const DirectMessagesInner: React.FC = () => {
   const blockedVersion = useBlockedAuthorsVersion();
 
   const [showRequests, setShowRequests] = useState(false);
+  const [savedOpen, setSavedOpen] = useState(false);
   const requestChats = useMemo(
     () => conversations.filter((c) => c.isRequest && !pendingDeletes.has(c._id)
       && !isAuthorBlocked(getOtherParticipant(c, myUserId, myAddress)?.address)),
@@ -724,6 +725,8 @@ const DirectMessagesInner: React.FC = () => {
     id: "archived", name: t("settings.archivedChats", { defaultValue: "Archived chats" }), emoji: "", chats: [],
     builtin: true, hidden: !showingArchive && !inbox.some(archivedDm) && !groupChats.some(archivedRoom),
   };
+  // Saved messages sits in the tabs row after your own tabs; it opens a sheet, not a filter.
+  const savedTab = { id: "saved", name: t("dm.savedMessages", { defaultValue: "Saved messages" }), emoji: "", chats: [], builtin: true, hidden: false };
   const tabCandidates = useMemo<TabCandidate[]>(() => [
     { id: PUBLIC_CHAT_TAB_ID, name: t("publicChat.title"), source: require("../assets/web-icons/dehub-island-logo.png"), kind: t("chatTabs.kindPublic", { defaultValue: "Public" }) },
     ...chatsFromMemberships(memberships, (id) => !!chatPrefs.get(roomChatId(id))?.listedAt).map((c) => ({
@@ -822,10 +825,6 @@ const DirectMessagesInner: React.FC = () => {
       {!!myAddress && !showingArchive && !query.trim() && (
         <StatusRow me={statusMe} onOpen={openNotes} bottomSpacing={SEPARATOR.height} />
       )}
-      {!!myAddress && !showingArchive && !query.trim() && activeTab === "all" && <SavedMessages key={myAddress} address={myAddress} chats={tabCandidates} onMessage={(id, messageId) => {
-        setPendingChatLink({ kind: "dm", conversationId: id }, messageId);
-        navigation.navigate(ScreenNames.Chat as any, { conversationId: id, title: tabCandidates.find(chat => chat.id === id)?.name });
-      }} />}
       {(tabFilter === "all" || (tabFilter === "unread" && (publicUnread > 0 || !!publicReactions))) && publicInTab && (
       <>
       <ChatCard unread={publicUnread > 0 || !!publicReactions}>
@@ -987,13 +986,13 @@ const DirectMessagesInner: React.FC = () => {
             <View testID="dm-tabs-row" style={{ flexDirection: "row", marginTop: 8, paddingBottom: 2 }}>
               <ChatTabBar
                 bare
-                tabs={[...tabRowTabs, archiveTab]}
+                tabs={[...tabRowTabs, savedTab, archiveTab]}
                 active={activeTab}
                 unread={tabUnread}
-                onSelect={(id) => { setShowRequests(false); setActiveTab(id); }}
+                onSelect={(id) => { if (id === "saved") { setSavedOpen(true); return; } setShowRequests(false); setActiveTab(id); }}
                 onNew={() => setTabEditor({})}
                 onManage={() => setTabManager(true)}
-                onHold={(tab) => { if (tab.id !== "archived") setTabActions({ kind: "tab", id: tab.id }); }}
+                onHold={(tab) => { if (tab.id !== "archived" && tab.id !== "saved") setTabActions({ kind: "tab", id: tab.id }); }}
               />
             </View>
           ) : <View style={{ height: 8 }} />}
@@ -1111,6 +1110,13 @@ const DirectMessagesInner: React.FC = () => {
           open={dmSettingsVisible}
           onOpenChange={setDmSettingsVisible}
         />
+
+        {!!myAddress && (
+          <SavedMessages key={myAddress} address={myAddress} chats={tabCandidates} open={savedOpen} onClose={() => setSavedOpen(false)} onMessage={(id, messageId) => {
+            setPendingChatLink({ kind: "dm", conversationId: id }, messageId);
+            navigation.navigate(ScreenNames.Chat as any, { conversationId: id, title: tabCandidates.find(chat => chat.id === id)?.name });
+          }} />
+        )}
 
         <ChatTabEditor
           visible={!!tabEditor}
