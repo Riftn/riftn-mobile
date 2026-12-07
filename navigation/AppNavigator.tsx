@@ -402,6 +402,11 @@ function AppNavigatorContent() {
           name={ScreenNames.Debates}
           getComponent={() => deferredScreen('../screens/DebatesScreen#default', () => require("../screens/DebatesScreen").default)}
         />
+        {/* riftn.com/nftmarket: the trader desk (rankings, live tape, sweep). */}
+        <Stack.Screen
+          name={ScreenNames.NftMarketPro}
+          getComponent={() => deferredScreen('../screens/NftMarketProScreen#default', () => require("../screens/NftMarketProScreen").default)}
+        />
         <Stack.Screen
           name={ScreenNames.Spend}
           getComponent={() => deferredScreen('../screens/SpendScreen#default', () => require("../screens/SpendScreen").default)}
