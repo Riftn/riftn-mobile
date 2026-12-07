@@ -888,6 +888,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // Tabs: search is a button beside the group words until tapped, then that
   // row is the search field (X turns it back).
   const [movePickerOpen, setMovePickerOpen] = useState(false);
+  const [menuSettingsOpen, setMenuSettingsOpen] = useState(false);
   const [moveItemId, setMoveItemId] = useState<string | null>(null);
   const moveSource = menuGroups.find((group) => group.items.some((item) => navOrderId(item.labelKey) === moveItemId));
   const moveItem = moveSource?.items.find((item) => navOrderId(item.labelKey) === moveItemId);
@@ -1328,10 +1329,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     }
   }, [onClose, signOut, t]);
 
-  const handlePost = useCallback(() => {
-    navigate(activeRouteName?.startsWith('Work') ? ScreenNames.WorkPost : ScreenNames.Upload);
-  }, [activeRouteName, navigate]);
-
   const handleSignIn = useCallback(() => {
     // The same sign-in sheet as a signed-out like or follow.
     onClose();
@@ -1465,8 +1462,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       {menuReorder.order.map((id) => itemsById.get(id)).filter((item): item is DrawerItem => !!item).map((item) => renderItem(item, big))}
     </View>
   );
-  // Under the tiles: Move a shortcut and, once anything was rearranged, Reset
-  // (every tile and tab back in place). Two quiet chips side by side.
+  // The gear in the footer opens Move a shortcut and Reset (every tile and
+  // tab back in place), so nothing floats under the tiles.
   const menuCustomised = savedMenuOrder.length > 0 || Object.keys(groupMoves).length > 0 || groupOrder.length > 0;
   const resetMenu = () => menuReorder.animateChange(
     () => {
@@ -1478,24 +1475,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       }
     },
     reorderPool.map((item) => navOrderId(item.labelKey)),
-  );
-  // The page kit's quiet chip: a faint wash and the sheet's hairline.
-  const chip = [styles.menuChip, { backgroundColor: appTheme.isMinimal ? "transparent" : "rgba(255, 255, 255, 0.07)", borderColor: hairline }, square && styles.square];
-  const editActions = (withMove: boolean) => (withMove || menuCustomised) && (
-    <View style={styles.menuActions}>
-      {withMove && (
-        <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => setMovePickerOpen(true)} style={chip} testID="menu-move-shortcut">
-          <Icon name="ArrowLeftRight" size={16} color="#E4E4E7" strokeWidth={2} />
-          <Text style={styles.menuChipText}>{t("nav.shortcutPicker.title")}</Text>
-        </TouchableOpacity>
-      )}
-      {menuCustomised && (
-        <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={resetMenu} style={chip} testID="menu-reset">
-          <Icon name="RotateCcw" size={16} color="#E4E4E7" strokeWidth={2} />
-          <Text style={styles.menuChipText}>{t("nav.reorderReset", { defaultValue: "Reset" })}</Text>
-        </TouchableOpacity>
-      )}
-    </View>
   );
   // Every tab as tall as the longest, so the sheet holds still between them.
   const longestGroup = Math.max(0, ...menuGroups.map((group) => group.items.length));
@@ -1710,7 +1689,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             <>
               {/* Search results, ranked: one grid whatever the layout. */}
               {orderedItems.length > 0 && dragGrid(bigTiles)}
-              {!searching && editActions(menuGroups.length > 0)}
             </>
           ) : menuLayout === "sections" ? (
             menuGroups.map((group, i) => (
@@ -1772,7 +1750,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   </View>
                 );
               })()}
-              {editActions(true)}
             </>
           ) : (
             <>
@@ -1862,7 +1839,6 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <View key={group.id} style={[styles.dot, i === tabIndex && styles.dotOn, i === tabIndex && colourful && group.id in COLOURFUL_GROUPS ? { backgroundColor: COLOURFUL_GROUPS[group.id as keyof typeof COLOURFUL_GROUPS], opacity: 1 } : null]} />
                 ))}
               </View>
-              {editActions(true)}
             </>
           )}
 
@@ -1941,12 +1917,13 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             <View style={styles.footerSide}>
               <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel={t("sidebar.post")}
+                accessibilityLabel={t("sidebar.menuSettings")}
                 activeOpacity={0.7}
-                onPress={handlePost}
+                onPress={() => setMenuSettingsOpen(true)}
                 style={styles.postButton}
+                testID="menu-settings"
               >
-                <Icon name="SquarePen" size={20} color="#FFFFFF" strokeWidth={2} />
+                <Icon name="SettingsCog" size={20} color="#FFFFFF" strokeWidth={2} />
               </TouchableOpacity>
             </View>
           </View>
@@ -1987,6 +1964,44 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                 </View>
               ))}
               <PrimaryButton title={t("common.done", "Done")} onPress={() => setFavoritesEditOpen(false)} style={{ marginTop: 8 }} />
+            </View>
+          </GlassModal>
+        )}
+      </WhenOpened>
+      <WhenOpened open={visible && menuSettingsOpen}>
+        {() => (
+          <GlassModal visible={visible && menuSettingsOpen} onClose={() => setMenuSettingsOpen(false)}>
+            <View className="gap-1 px-2 py-3">
+              <Text accessibilityRole="header" style={{ color: appTheme.colors.foreground }} className="mb-1 text-lg font-semibold">
+                {t("sidebar.menuSettings")}
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                testID="menu-move-shortcut"
+                style={[styles.favoriteRow, { gap: 12 }]}
+                onPress={() => {
+                  setMenuSettingsOpen(false);
+                  // One sheet at a time: open the picker once this one has gone.
+                  setTimeout(() => setMovePickerOpen(true), 320);
+                }}
+              >
+                <Icon name="ArrowLeftRight" size={18} color={appTheme.colors.foreground} strokeWidth={2} />
+                <Text style={{ color: appTheme.colors.foreground, flex: 1, fontSize: 15, fontWeight: "600" }} numberOfLines={1}>{t("nav.shortcutPicker.title")}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !menuCustomised }}
+                disabled={!menuCustomised}
+                testID="menu-reset"
+                style={[styles.favoriteRow, { gap: 12 }, !menuCustomised && { opacity: 0.4 }]}
+                onPress={() => {
+                  setMenuSettingsOpen(false);
+                  resetMenu();
+                }}
+              >
+                <Icon name="RotateCcw" size={18} color={appTheme.colors.foreground} strokeWidth={2} />
+                <Text style={{ color: appTheme.colors.foreground, flex: 1, fontSize: 15, fontWeight: "600" }} numberOfLines={1}>{t("nav.reorderReset", { defaultValue: "Reset" })}</Text>
+              </TouchableOpacity>
             </View>
           </GlassModal>
         )}
@@ -2406,27 +2421,6 @@ const styles = StyleSheet.create({
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 10 },
     elevation: 10,
-  },
-  menuActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 14,
-  },
-  menuChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    height: 34,
-    paddingHorizontal: 13,
-    borderRadius: 10,
-    borderWidth: 1,
-  },
-  menuChipText: {
-    color: "#E4E4E7",
-    fontSize: 13,
-    fontWeight: "600",
   },
   edgeGlow: {
     position: "absolute",

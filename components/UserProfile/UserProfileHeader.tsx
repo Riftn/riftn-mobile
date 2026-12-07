@@ -515,8 +515,6 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 followers={followersItem.value}
               />
             )}
-            <JoinedInfo date={joinedDate} />
-            <ProfileLinksPill source={socials as Record<string, unknown> | undefined} />
             {!!bio && showBioTranslate && (
               <TranslateButton
                 isTranslated={isBioTranslated}
@@ -526,6 +524,11 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 inline
               />
             )}
+          </View>
+          {/* Joined (i) and the social links get their own line under the counts. */}
+          <View className="flex-row flex-wrap items-center" style={{ marginTop: 6, columnGap: 12, rowGap: 4 }}>
+            <JoinedInfo date={joinedDate} />
+            <ProfileLinksPill source={socials as Record<string, unknown> | undefined} />
           </View>
         </View>
 
