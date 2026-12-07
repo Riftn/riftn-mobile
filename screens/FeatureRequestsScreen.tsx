@@ -1296,7 +1296,7 @@ function FeatureRequestsBoard() {
         <View style={styles.bentoTop}>
           {iconFailed ? (
             <View style={styles.headerIconFallback}>
-              <Icon name="Lightbulb" size={26} color="#FAFAFA" />
+              <Icon name="BuildHammer" size={26} color="#FAFAFA" />
             </View>
           ) : (
             <Image
@@ -1573,7 +1573,7 @@ function FeatureRequestsBoard() {
               <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />
             </ThemePanel>
           ) : <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
-              <Icon name="Lightbulb" size={44} color="#3F3F46" />
+              <Icon name="BuildHammer" size={44} color="#3F3F46" />
               <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
               {!!emptyCopy.body && <Text style={styles.emptyBody}>{emptyCopy.body}</Text>}
               {tab === "requests" && !debouncedSearch && (

@@ -2,7 +2,7 @@ import { WEBSITE_LINK } from '../config/links';
 import { isColourful } from './colors';
 
 /** Shared artwork revision used by the website and the native disk cache. */
-export const THEME_ICON_REVISION = '13';
+export const THEME_ICON_REVISION = '14';
 const RASTER_THEMES = new Set([
   'system', 'minimal', 'light', 'cosmic', 'hazy', 'swarms', 'lavalamp', 'winter', 'osaka', 'jungle',
   'war', 'hacker', 'island', 'horror',
