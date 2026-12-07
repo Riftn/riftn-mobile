@@ -2,9 +2,10 @@
  * Early supporter badge (mobile)
  * ==============================
  * Beside the name on a profile, for anyone with at least one request on the
- * Requests board that shipped (Requests 4dbc2296). Tapping it slides out
- * what it means (Requests f4227ed5: a bare icon that jumped to Build made no
- * sense); tapping that line opens their latest shipped request. Twin of web's components/app/EarlySupporterChip.tsx.
+ * Requests board that shipped (Requests 4dbc2296). Tapping it opens a sheet
+ * that says what it means (Requests f4227ed5) at the top; tapping that line
+ * opens their latest shipped request. Nothing slides out beside the badge any
+ * more (Requests 4f382bc0: the line sat next to the name). Twin of web's components/app/EarlySupporterChip.tsx.
  *
  * It used to be a grey "Early supporter" text chip; it is now one special
  * badge by the name's badge, in the look the poster sent (Requests
@@ -17,8 +18,8 @@
  * The chip came out with a one-day head start for the person who asked for
  * it, so it rides useEarlyAccess like any feature built from a request.
  */
-import React, { FC, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, Text, View } from "react-native";
+import React, { FC, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -42,20 +43,9 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
   const navigation = useNavigation<any>();
   const open = useEarlyAccess(EARLY_SUPPORTER_REQUEST_ID, EARLY_SUPPORTER_OPEN_BY);
   const { data } = useEarlySupporter(address, username, open);
-  const [shown, setShown] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
-  const top = useTopSupporters(open && (shown || boardOpen));
+  const top = useTopSupporters(open && boardOpen);
   const { showUserProfile } = useUserProfileSheet();
-  const fade = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(fade, {
-      toValue: shown ? 1 : 0,
-      duration: shown ? 280 : 200,
-      easing: shown ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [fade, shown]);
-
   if (!open || !data || data.shipped < 1) return null;
 
   const label = t("features.earlySupporter.title", {
@@ -74,35 +64,30 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
       <Pressable
-        onPress={() => {
-          setShown((v) => !v);
-          if (!shown) setBoardOpen(true);
-        }}
+        onPress={() => setBoardOpen(true)}
         hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityState={{ expanded: shown }}
+        accessibilityState={{ expanded: boardOpen }}
         style={({ pressed }) => ({ height: 30, justifyContent: "center", opacity: pressed ? 0.85 : 1 })}
       >
         <EarlySupporterBadgeArt size={PROFILE_BADGE_SIZE} />
       </Pressable>
-      {shown ? (
-        <Animated.View style={{ flexShrink: 1, opacity: fade, transform: [{ translateX: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>
-          <Text
-            onPress={openRequest}
-            accessibilityRole="link"
-            numberOfLines={1}
-            style={{ marginLeft: 5, fontSize: 13, fontWeight: "600", color: isLight ? "hsla(285, 60%, 32%, 1)" : "hsla(285, 90%, 82%, 1)" }}
-          >
-            {myPlace >= 0 ? `${label} · ${placeLabel(myPlace)}` : label}
-          </Text>
-        </Animated.View>
-      ) : null}
       <GlassModal visible={boardOpen} onClose={() => setBoardOpen(false)} presentation="bottom" dragFromContent blurIntensity={50}>
         <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 28, gap: 6 }}>
           <View style={{ alignItems: "center", paddingBottom: 6 }}>
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: isLight ? "hsla(0, 0%, 0%, 0.15)" : "hsla(0, 0%, 100%, 0.2)" }} />
           </View>
+          <Text
+            onPress={() => {
+              setBoardOpen(false);
+              openRequest();
+            }}
+            accessibilityRole="link"
+            style={{ fontSize: 15, fontWeight: "600", color: isLight ? "hsla(285, 60%, 32%, 1)" : "hsla(285, 90%, 82%, 1)", paddingHorizontal: 4, paddingBottom: 10 }}
+          >
+            {myPlace >= 0 ? `${label} · ${placeLabel(myPlace)}` : label}
+          </Text>
           <Text style={{ fontSize: 13, fontWeight: "700", letterSpacing: 0.4, color: sub, paddingHorizontal: 4, paddingBottom: 4 }}>
             {t("features.earlySupporter.top", { defaultValue: "Top supporters" }).toUpperCase()}
           </Text>
@@ -115,7 +100,6 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
                 onPress={() => {
                   if (!row) return;
                   setBoardOpen(false);
-                  setShown(false);
                   showUserProfile(row.key);
                 }}
                 style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
