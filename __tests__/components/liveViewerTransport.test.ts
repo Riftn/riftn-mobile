@@ -72,11 +72,20 @@ describe('live viewer transport handover', () => {
     const hook = readSource('hooks', 'useWhepStream.ts');
 
     expect(player).toContain('isSharedLivePlayerPlaying(iosLiveUrl)');
-    expect(player).toContain('&& !keepSharedHls');
+    expect(player).toContain('((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere)');
     expect(player).toContain('(whepLive.pending || (whepLive.stream && !whepLive.hasPicture)) ? iosLiveUrl : null');
     expect(player).toContain('whepLive.pending && !isPausedEffective ? (');
     expect(player).toContain('suppressLoadingFeedback={isPausedEffective}');
     expect(hook).toContain('pending: !!endpoint && !media && !failed');
+  });
+
+  it('moves an iPhone to WebRTC once the HLS player fails to load the live', () => {
+    const player = readSource('components', 'VideoPlayer', 'LiveStreamPlayer.tsx');
+    const core = readSource('components', 'VideoPlayerCore', 'index.tsx');
+
+    expect(player).toContain('onPlaybackTrouble={isPlayingReplay ? undefined : onHlsTrouble}');
+    expect(player).toContain('const hlsFailedHere = !!iosLiveUrl && hlsTroubleUrl === iosLiveUrl');
+    expect(core).toContain("if (playbackPhase === 'retrying' || playbackPhase === 'failed') troubleRef.current?.();");
   });
 
   it('never leaves a Livepeer stream or a replay waiting on a session it will not open', () => {
