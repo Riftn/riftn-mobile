@@ -37,13 +37,15 @@ function formatDuration(sec: number | null): string {
 const Checkbox: React.FC<{ checked: boolean }> = ({ checked }) => (
   <View
     className="w-5 h-5 rounded items-center justify-center"
+    // hsla so System Light's grey pass leaves it alone: it kept the black
+    // fill but turned the white tick to ink, so a ticked box read as a square.
     style={{
-      backgroundColor: checked ? '#000000' : '#ffffff',
+      backgroundColor: checked ? 'hsla(0,0%,0%,1)' : 'hsla(0,0%,100%,1)',
       borderWidth: 2.5,
-      borderColor: '#000000',
+      borderColor: 'hsla(0,0%,0%,1)',
     }}
   >
-    {checked && <Icon name="Check" size={12} color="#ffffff" />}
+    {checked && <Icon name="Check" size={12} color="hsla(0,0%,100%,1)" />}
   </View>
 );
 

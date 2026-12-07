@@ -607,13 +607,15 @@ export default function ConverterScreen() {
         >
           <View
             className="w-5 h-5 rounded items-center justify-center"
+            // hsla so System Light's grey pass leaves it alone: the same black
+            // box with a white tick in every theme, as on the website.
             style={{
-              backgroundColor: ownershipConfirmed ? '#000000' : '#ffffff',
+              backgroundColor: ownershipConfirmed ? 'hsla(0,0%,0%,1)' : 'hsla(0,0%,100%,1)',
               borderWidth: 2.5,
-              borderColor: '#000000',
+              borderColor: 'hsla(0,0%,0%,1)',
             }}
           >
-            {ownershipConfirmed && <Icon name="Check" size={12} color="#ffffff" />}
+            {ownershipConfirmed && <Icon name="Check" size={12} color="hsla(0,0%,100%,1)" />}
           </View>
           <Text className="flex-1 text-theme-neutrals-400 text-sm">{t('converter.ownership')}</Text>
         </Pressable>
