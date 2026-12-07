@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Image, type ImageProps, type ImageContentFit } from "expo-image";
 import type { ImageStyle, StyleProp } from "react-native";
-import { cdnImage, cdnImageSource, isImageTransformUrl, probeTransformOrigin, useTransformReachable, withStorageImageHeaders } from "../../libs/cdnImage";
+import { cdnImage, cdnImageSource, directMediaUrl, isImageTransformUrl, isMediaCdnUrl, probeMediaCdn, probeTransformOrigin, useMediaCdnReachable, useTransformReachable, withStorageImageHeaders } from "../../libs/cdnImage";
 import { isLowEndDevice } from "../../libs/deviceTier";
 import { AndroidBlurredImage, needsSafeBlur } from "./BlurSafeImage";
 
@@ -119,18 +119,24 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   const transformReachable = useTransformReachable();
   const viaTransform = isImageTransformUrl(uri);
   const useOriginal = !!uri && original !== uri && (failedUri === uri || (viaTransform && !transformReachable));
-  const resolvedSource = useMemo(() => withStorageImageHeaders(useOriginal
-    ? typeof source === 'object' ? { ...source, uri: original } : { uri: original }
-    : source), [source, useOriginal, original]);
+  // The CDN host itself out of reach (it is Cloudflare too): the bucket's direct address.
+  const cdnReachable = useMediaCdnReachable();
+  const onCdn = isMediaCdnUrl(uri);
+  const direct = onCdn && !cdnReachable ? directMediaUrl(uri) : undefined;
+  const resolvedUri = direct ?? (useOriginal ? original : uri);
+  const resolvedSource = useMemo(() => withStorageImageHeaders(resolvedUri !== uri
+    ? typeof source === 'object' ? { ...source, uri: resolvedUri } : { uri: resolvedUri }
+    : source), [source, resolvedUri, uri]);
   const handleError = useCallback(() => {
-    if (uri && original !== uri && !useOriginal) {
-      // One bad file is a 404; a blocked dehub.io fails them all. Let the probe decide.
+    // One bad file is a 404; a blocked CDN fails them all. Let the probe decide.
+    if (onCdn && !direct) void probeMediaCdn();
+    if (uri && original !== uri && !useOriginal && !direct) {
       if (viaTransform) void probeTransformOrigin();
       setFailedUri(uri);
       return;
     }
     onError?.();
-  }, [uri, original, useOriginal, viaTransform, onError]);
+  }, [uri, original, useOriginal, viaTransform, onError, onCdn, direct]);
   const animatedRef = useRef(false);
   const syncAnimation = useCallback(() => {
     if (!animatedRef.current || autoplay === undefined) return;
@@ -147,13 +153,14 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   // instead of each one waiting out its own timer.
   const stallRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
-    if (!uri || !viaTransform || useOriginal || original === uri) return;
+    if (!uri || !viaTransform || useOriginal || original === uri || direct) return;
     stallRef.current = setTimeout(() => {
       void probeTransformOrigin();
+      void probeMediaCdn();
       setFailedUri(uri);
     }, TRANSFORM_STALL_MS);
     return () => clearTimeout(stallRef.current);
-  }, [uri, viaTransform, useOriginal, original]);
+  }, [uri, viaTransform, useOriginal, original, direct]);
   const handleLoad = useCallback<NonNullable<ImageProps['onLoad']>>((event) => {
     clearTimeout(stallRef.current);
     animatedRef.current = event.source.isAnimated ?? false;

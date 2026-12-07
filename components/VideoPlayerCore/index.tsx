@@ -76,6 +76,7 @@ import { createLogger } from '../../libs/logger';
 import { getCachedMuted, setMutedState } from '../../libs/videoMutedState';
 import { useVolumeUpUnmute } from '../../libs/volumeKeyUnmute';
 import { trackPlayerWatchTime } from '../../libs/watch-time';
+import { cdnMediaUrl, isMediaCdnUrl, probeMediaCdn, useMediaCdnReachable } from '../../libs/cdnImage';
 
 const logger = createLogger('VideoPlayerCore');
 
@@ -137,7 +138,7 @@ interface VideoPlayerCoreProps {
 }
 
 const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
-  sourceUrl,
+  sourceUrl: requestedSourceUrl,
   autoplay = true,
   loop,
   initialMuted = false,
@@ -163,6 +164,10 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
   onClose,
   onError,
 }) => {
+  // While the Spaces CDN host is out of reach, files play from the bucket's
+  // direct address (see cdnMediaUrl); the player follows when that changes.
+  useMediaCdnReachable();
+  const sourceUrl = cdnMediaUrl(requestedSourceUrl) ?? null;
   const liveStartRef = useRef(liveMode ? liveStart ?? null : null);
   /** Opened from a pause or a rewind: stand that far back from live, once. */
   const applyLiveStartRef = useRef<() => void>(() => {});
@@ -325,6 +330,11 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
     sourceUrl, firstFrameSource === sourceUrl ? player : undefined,
   );
   const hasError = playbackPhase === 'failed';
+  // A failing CDN file asks whether the CDN host answers at all; if not, every
+  // player moves to the direct address (sourceUrl above) instead of failing.
+  useEffect(() => {
+    if ((playbackPhase === 'retrying' || playbackPhase === 'failed') && isMediaCdnUrl(sourceUrl)) void probeMediaCdn();
+  }, [playbackPhase, sourceUrl]);
   useEffect(() => {
     if (hasError) { setIsBuffering(false); onError?.(new Error('Playback unavailable')); }
   }, [hasError, onError]);
