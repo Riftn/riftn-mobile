@@ -18917,7 +18917,6 @@
     "unavailable": "RIFT bahşiş kredileri şu anda kullanılamıyor."
   },
   "appTokens": {
-    "sendAbout": "Başka bir Riftn hesabına jeton gönderir. Anında ve ücretsiz.",
     "reviewTransfer": "Transferi incele",
     "transferComplete": "Transfer tamamlandı",
     "balanceAfterSend": "Gönderimden sonra: {{amount}} {{symbol}}",

@@ -18301,7 +18301,6 @@
     "unavailable": "RIFT-fooicredits zijn momenteel niet beschikbaar."
   },
   "appTokens": {
-    "sendAbout": "Stuurt tokens naar een ander Riftn-account. Direct en gratis.",
     "reviewTransfer": "Overdracht controleren",
     "transferComplete": "Overdracht voltooid",
     "balanceAfterSend": "Na verzenden: {{amount}} {{symbol}}",

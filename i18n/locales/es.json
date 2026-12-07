@@ -18051,7 +18051,6 @@
     "unavailable": "Por el momento, los créditos de propinas RIFT no están disponibles."
   },
   "appTokens": {
-    "sendAbout": "Envía tokens a otra cuenta de Riftn. Instantáneo y gratis.",
     "reviewTransfer": "Revisar transferencia",
     "transferComplete": "Transferencia completada",
     "balanceAfterSend": "Después del envío: {{amount}} {{symbol}}",
