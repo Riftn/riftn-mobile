@@ -5905,6 +5905,7 @@
     "mustHoldTokens": "Yönetişim teklifleri üzerinde oy kullanmak için Riftn tokeni tutmanız gerekir."
   },
   "sidebar": {
+    "menuSettings": "Menü ayarları",
     "talkOfTheTown": "Gündem",
     "nothingTrending": "Henüz trend yok",
     "posts": "Konular",
