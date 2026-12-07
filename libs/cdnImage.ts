@@ -262,9 +262,113 @@ export function watchTransformOrigin(): void {
   if (watching) return;
   watching = true;
   void probeTransformOrigin();
+  void probeMediaCdn();
   AppState.addEventListener("change", (state) => {
-    if (state === "active") void probeTransformOrigin();
+    if (state !== "active") return;
+    void probeTransformOrigin();
+    void probeMediaCdn();
   });
+}
+
+// ── The Spaces CDN itself ───────────────────────────────────────────────────
+//
+// The CDN host sits behind Cloudflare too, so a network that cannot reach
+// Cloudflare at all (an ISP blocking its ranges, a short edge outage) lost
+// every avatar, photo and video while the posts' text, from our own API, still
+// loaded. The bucket's own address answers from DigitalOcean directly with the
+// same files, so while the CDN host does not answer, media is read from there.
+// It is slower and uncached: only a fallback, re-checked on every foreground.
+
+const SPACES_CDN = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com";
+const SPACES_DIRECT = "https://dehubcdn.ams3.digitaloceanspaces.com";
+
+let mediaCdnReachable = true;
+const mediaCdnListeners = new Set<() => void>();
+
+function setMediaCdnReachable(ok: boolean): void {
+  if (mediaCdnReachable === ok) return;
+  mediaCdnReachable = ok;
+  mediaCdnListeners.forEach((l) => {
+    try {
+      l();
+    } catch {
+      /* a bad listener must not stop the rest */
+    }
+  });
+}
+
+/** False while the Spaces CDN host is known to be out of reach from this network. */
+export function isMediaCdnReachable(): boolean {
+  return mediaCdnReachable;
+}
+
+export function markMediaCdnUnreachable(): void {
+  setMediaCdnReachable(false);
+}
+
+export function markMediaCdnReachable(): void {
+  setMediaCdnReachable(true);
+}
+
+/** Re-renders the caller when the CDN host becomes reachable or unreachable. */
+export function useMediaCdnReachable(): boolean {
+  const [, force] = useState(0);
+  const onChange = useCallback(() => force((n) => n + 1), []);
+  useEffect(() => {
+    mediaCdnListeners.add(onChange);
+    return () => {
+      mediaCdnListeners.delete(onChange);
+    };
+  }, [onChange]);
+  return mediaCdnReachable;
+}
+
+/** The CDN host behind a URL: a CDN file, or a transform of one. */
+function cdnFilePath(url: string): string | undefined {
+  const source = cdnImageSource(url);
+  const prefix = CDN_PREFIXES.find((p) => source.startsWith(p + "/"));
+  return prefix ? source.slice(prefix.length) : undefined;
+}
+
+/** True for a Spaces CDN file or a transform of one. */
+export function isMediaCdnUrl(url: string | undefined | null): boolean {
+  return !!url && cdnFilePath(url) !== undefined;
+}
+
+/**
+ * The same file on the bucket's direct address. A transform gives its
+ * original (the direct address cannot resize). Anything else is untouched.
+ */
+export function directMediaUrl(url: string): string;
+export function directMediaUrl(url: string | undefined | null): string | undefined;
+export function directMediaUrl(url: string | undefined | null): string | undefined {
+  if (!url) return url ?? undefined;
+  const path = cdnFilePath(url);
+  return path === undefined ? url : SPACES_DIRECT + path;
+}
+
+/** A media URL as it should be loaded now: the direct address while the CDN host is out of reach. */
+export function cdnMediaUrl(url: string): string;
+export function cdnMediaUrl(url: string | undefined | null): string | undefined;
+export function cdnMediaUrl(url: string | undefined | null): string | undefined {
+  if (!url) return url ?? undefined;
+  return mediaCdnReachable ? url : directMediaUrl(url);
+}
+
+let probingCdn: Promise<void> | null = null;
+
+/** Any HTTP answer (even 403) counts as reachable; only a network failure or timeout does not. */
+export function probeMediaCdn(): Promise<void> {
+  if (probingCdn) return probingCdn;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+  probingCdn = fetch(`${SPACES_CDN}/reachability`, { method: "HEAD", signal: controller.signal })
+    .then(markMediaCdnReachable, markMediaCdnUnreachable)
+    .finally(() => {
+      clearTimeout(timer);
+      probingCdn = null;
+    });
+  return probingCdn;
 }
 
 // ── The transform ───────────────────────────────────────────────────────────
@@ -303,6 +407,7 @@ export function cdnImage(
   if (url.startsWith(STORAGE_OBJECT_PREFIX)) return storageImage(url, opts.width, opts.quality);
   // Rule 2 (and the local-file / data-uri / third-party guard).
   if (!CDN_PREFIXES.some((prefix) => url.startsWith(prefix))) return url;
+  if (!mediaCdnReachable) return directMediaUrl(url);
   if (NON_TRANSFORMABLE.test(url)) return url;
   if (isHighQualityImages()) return url;
   if (!isTransformReachable()) return url;
