@@ -17,10 +17,10 @@ describe("app drawer scope", () => {
     expect(bottomTabs).not.toContain("<AppDrawer");
   });
 
-  it("keeps Post opposite Log out in the signed-in drawer footer", () => {
+  it("keeps the menu settings gear opposite Log out in the signed-in drawer footer", () => {
     const drawer = readSource("components/Home/AppDrawer.tsx");
 
-    expect(drawer).toContain("onPress={handlePost}");
+    expect(drawer).toContain("onPress={() => setMenuSettingsOpen(true)}");
     expect(drawer).toContain('justifyContent: "space-between"');
   });
 
