@@ -168,7 +168,9 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
           {personFirst && otherText ? <>{" "}{otherText}</> : null}
           {showItem ? (
             <>
-              {personFirst || ON_POST.has(e.verb) ? ` ${t("fractions.feed.on", { defaultValue: "on" })} ` : " "}
+              {e.commentId
+                ? ` ${t("fractions.feed.onComment", { defaultValue: "for a comment on" })} `
+                : personFirst || ON_POST.has(e.verb) ? ` ${t("fractions.feed.on", { defaultValue: "on" })} ` : " "}
               <Text style={styles.strong} onPress={() => open(e.item)}>
                 {itemTitle(e.item, t)}
               </Text>
