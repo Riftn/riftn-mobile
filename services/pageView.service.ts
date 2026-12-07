@@ -1,5 +1,6 @@
 import { AppState } from "react-native";
 
+import { screen } from "../libs/analytics";
 import { getAnonViewerId } from "./anonView.service";
 import { supabase } from "./supabase";
 
@@ -82,6 +83,7 @@ export function recordScreenView(routeName: string | undefined): void {
   lastPath = path;
 
   QUEUE.push({ path, ...(prevPath ? { prevPath } : {}) });
+  screen(routeName);
 
   ensureTimer();
   if (QUEUE.length >= MAX_BATCH) void flush();
