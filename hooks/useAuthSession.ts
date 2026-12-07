@@ -290,11 +290,13 @@ export function useAuthSession({
       // device; 'global' would revoke the user's web sessions too.
       try {
         const { supabase } = await import('../services/supabase');
-        await supabase.auth.signOut({ scope: 'local' });
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+        if (error) log.warn('signOut:supabaseSignOut:error', error);
       } catch (e) {
         log.warn('signOut:supabaseSignOut:error', e as any);
       }
-      await clearAuthData();
+      const { clearIdentitySessions } = await import('../libs/storage-full');
+      await Promise.all([clearIdentitySessions(), clearAuthData()]);
       setUser(null);
       setIsSignedIn(false);
       setNeedsUsername(false);

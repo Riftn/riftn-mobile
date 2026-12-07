@@ -19,7 +19,7 @@
  * per-address in SecureStore (@/libs/wallets.local), and switching locks the
  * signing provider away so each profile starts sealed and unlocks on demand.
  */
-import { clearFallbackKeys, resilientAsyncStorage } from "./storage-full";
+import { clearIdentitySessions, resilientAsyncStorage, sessionKeys } from "./storage-full";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import {
@@ -416,14 +416,10 @@ function withoutStaleDuplicates(profiles: StoredProfile[]): StoredProfile[] {
 }
 
 /** The Supabase client persists its session under one of these keys. */
-const SB_KEY_PATTERN = /^sb-.+-auth-token$/;
-
 async function readSupabaseSession(ownerUid: string | null): Promise<StoredProfileSession['supabase']> {
   try {
-    const keys = await AsyncStorage.getAllKeys();
-    for (const key of keys) {
-      if (!SB_KEY_PATTERN.test(key)) continue;
-      const raw = await AsyncStorage.getItem(key);
+    for (const key of await sessionKeys()) {
+      const raw = await resilientAsyncStorage.getItem(key);
       if (!raw) continue;
       const parsed = JSON.parse(raw);
       // A Google sign-in lands its session before the outgoing account's keys
@@ -664,31 +660,7 @@ export async function stageIncomingIdentity(preserveSupabaseUserId?: string): Pr
     }
     // The keys were cleared directly: requests must not keep the old token.
     forgetAuthTokenCopy();
-    try {
-      const keys = await AsyncStorage.getAllKeys();
-      const doomed: string[] = [];
-      for (const key of keys.filter((k) => SB_KEY_PATTERN.test(k))) {
-        // A verified exchange may correct the profile address while keeping
-        // the same Google identity. Preserve only that incoming session.
-        if (preserveSupabaseUserId) {
-          try {
-            const raw = await AsyncStorage.getItem(key);
-            if (raw && JSON.parse(raw)?.user?.id === preserveSupabaseUserId) continue;
-          } catch {}
-        }
-        doomed.push(key);
-      }
-      if (doomed.length) await AsyncStorage.multiRemove(doomed);
-    } catch {}
-    clearFallbackKeys((key, raw) => {
-      if (!SB_KEY_PATTERN.test(key)) return false;
-      if (!preserveSupabaseUserId) return true;
-      try {
-        return JSON.parse(raw)?.user?.id !== preserveSupabaseUserId;
-      } catch {
-        return true;
-      }
-    });
+    await clearIdentitySessions(preserveSupabaseUserId);
     // Per-account caches die with the displaced session — engagement overlays,
     // link-copy floors, PPV unlocks and viewer-shaped query caches would all
     // otherwise paint the outgoing account's state for the incoming one.
@@ -789,12 +761,7 @@ async function applyStash(session: StoredProfileSession | null): Promise<void> {
   // The token keys are written directly here, so the in-memory token is
   // dropped once the old ones are gone and again once the new ones are in.
   forgetAuthTokenCopy();
-  try {
-    const keys = await AsyncStorage.getAllKeys();
-    const doomed = keys.filter((k) => SB_KEY_PATTERN.test(k));
-    if (doomed.length) await AsyncStorage.multiRemove(doomed);
-  } catch {}
-  clearFallbackKeys((key) => SB_KEY_PATTERN.test(key));
+  await clearIdentitySessions();
   try {
     clearAllEngagement();
   } catch {}
@@ -816,15 +783,13 @@ async function applyStash(session: StoredProfileSession | null): Promise<void> {
     );
     forgetAuthTokenCopy();
     if (session.supabase) {
-      try {
-        await resilientAsyncStorage.setItem(
-          session.supabase.storageKey,
-          JSON.stringify({
-            access_token: session.supabase.access_token,
-            refresh_token: session.supabase.refresh_token,
-          }),
-        );
-      } catch {}
+      await resilientAsyncStorage.setItem(
+        session.supabase.storageKey,
+        JSON.stringify({
+          access_token: session.supabase.access_token,
+          refresh_token: session.supabase.refresh_token,
+        }),
+      );
     }
   }
 }
