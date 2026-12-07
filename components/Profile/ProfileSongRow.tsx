@@ -14,7 +14,6 @@ import { useTranslation } from "react-i18next";
 import { NavigationContext } from "@react-navigation/native";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import SmartImage from "../common/SmartImage";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useKitColors } from "../page/PageKit";
 import { KeepDark } from "../../libs/jsx/tone";
@@ -276,7 +275,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
   const shownAt = dragAt ?? (playing ? Math.max(song.start, Math.min(song.end, status.currentTime || song.start)) : null);
 
   return (
-    <View style={{ marginTop: 12, alignSelf: "stretch", borderRadius: 14, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.field, overflow: "hidden" }}>
+    <View style={{ marginTop: 10, alignSelf: "stretch", borderRadius: 12, borderWidth: 1, borderColor: c.hairline, backgroundColor: c.field, overflow: "hidden" }}>
       <TouchableOpacity
         testID="profile-song"
         accessibilityRole="button"
@@ -284,22 +283,20 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
         accessibilityState={{ selected: playing }}
         activeOpacity={0.85}
         onPress={() => (playing ? pause(true) : start(false))}
-        style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 2 }}
+        style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 6, paddingVertical: 6 }}
       >
-        {song.artwork
-          ? <SmartImage source={{ uri: song.artwork }} style={{ width: 38, height: 38, borderRadius: 9 }} contentFit="cover" />
-          : <View style={{ width: 38, height: 38, borderRadius: 9, backgroundColor: c.square, alignItems: "center", justifyContent: "center" }}><Ionicons name="musical-notes" size={16} color={c.ink} /></View>}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: c.ink, fontSize: 14, fontWeight: "600" }} numberOfLines={1}>{song.title}</Text>
-          {!!song.artist && <Text style={{ color: c.ink2, fontSize: 12.5, marginTop: 1 }} numberOfLines={1}>{song.artist}</Text>}
-        </View>
+        {/* Compact at rest: just the name and a small play button. */}
+        <Ionicons name="musical-notes" size={13} color={c.ink2} />
+        <Text style={{ flex: 1, minWidth: 0, color: c.ink, fontSize: 13.5, fontWeight: "600" }} numberOfLines={1}>{song.title}</Text>
         {playing ? <Bars color={c.ink} /> : null}
-        <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: playing ? c.activeBg : c.square }}>
-          <Ionicons name={playing ? "pause" : "play"} size={15} color={playing ? c.activeInk : c.ink} />
+        <View style={{ width: 26, height: 26, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: playing ? c.activeBg : c.square }}>
+          <Ionicons name={playing ? "pause" : "play"} size={12} color={playing ? c.activeInk : c.ink} />
         </View>
       </TouchableOpacity>
-      {/* Drag or tap the bar to jump anywhere in the picked part. */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 10, height: 40 }}>
+      {/* Drag or tap the bar to jump anywhere in the picked part. Only
+          while it plays, so the row stays small at rest. */}
+      {playing || dragAt != null ? (
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 10, height: 32 }}>
         <View
           testID="profile-song-bar"
           accessible
@@ -314,7 +311,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
             if (playing) { try { void player?.seekTo(at); } catch { /* released */ } } else start(false, at);
           }}
           onLayout={(e: LayoutChangeEvent) => setBarWidth(e.nativeEvent.layout.width)}
-          style={{ flex: 1, height: 40, justifyContent: "center" }}
+          style={{ flex: 1, height: 32, justifyContent: "center" }}
           {...scrubber.panHandlers}
         >
           <View pointerEvents="none" style={{ height: 3, borderRadius: 2, backgroundColor: c.hairline, overflow: "hidden" }}>
@@ -334,6 +331,7 @@ export function SongRow({ song, isOwn, autoStart = true }: { song: Song; isOwn: 
           {clock(shownAt ?? song.start)}
         </Text>
       </View>
+      ) : null}
     </View>
   );
 }
