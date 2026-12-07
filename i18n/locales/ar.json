@@ -18078,7 +18078,6 @@
     "unavailable": "أرصدة إكراميات RIFT غير متاحة حاليًا."
   },
   "appTokens": {
-    "sendAbout": "يرسل عملات إلى حساب Riftn آخر. فوري ومجاني.",
     "reviewTransfer": "مراجعة التحويل",
     "transferComplete": "اكتمل التحويل",
     "balanceAfterSend": "بعد الإرسال: {{amount}} {{symbol}}",

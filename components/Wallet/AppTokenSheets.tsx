@@ -127,7 +127,6 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
       <View className="gap-4 px-5 pb-4 pt-2">
         <Text accessibilityRole="header" className="text-2xl font-bold text-white">{stepTitle}</Text>
         {step === "details" && <>
-        <Text className="text-sm text-white/60">{t("appTokens.sendAbout")}</Text>
         <View>
           <Text className="text-white text-base font-semibold mb-2">{t("appTokens.to")}</Text>
           <TextInput
