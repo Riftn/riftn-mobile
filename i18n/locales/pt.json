@@ -16417,7 +16417,6 @@
   "appTokens": {
     "title": "tokens no Riftn",
     "rowHint": "Saldo no aplicativo",
-    "explainer": "Seu tokens agora está dentro do Riftn. Você começou com o que tinha e fez stake onchain no lançamento. Enviar, dar gorjeta e gastar o movem instantaneamente, sem taxas e nada onchain. Os saldos são transferidos para o novo token no airdrop.",
     "history": "Histórico",
     "noHistory": "Nenhuma atividade ainda",
     "kindOpening": "Saldo inicial",
@@ -16428,7 +16427,6 @@
     "kindDeposit": "Depósito",
     "kindAdjust": "Ajuste pelo Riftn",
     "sendTitle": "Enviar tokens",
-    "sendHint": "Envia tokens dentro do Riftn para outra conta. Instantâneo e gratuito, nada vai onchain.",
     "to": "Para",
     "toPlaceholder": "@username ou endereço 0x",
     "looking": "Procurando…",

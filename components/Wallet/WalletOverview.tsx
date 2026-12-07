@@ -29,7 +29,6 @@ import { FIELD_TEXT } from '../../theme/inputs';
 import TradeSheet from './TradeSheet';
 import ArcSendSheet from './ArcSendSheet';
 import { AppTokenHistorySheet, AppTokenSendSheet } from './AppTokenSheets';
-import { AppTokenPreview } from './AppTokenPreview';
 import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
 import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
@@ -146,7 +145,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <Pressable accessibilityRole="button" accessibilityLabel={t('wallet.copyAddress')} onPress={() => setReceive(true)} hitSlop={10}><Icon name="Copy" size={18} color="#aaa" /></Pressable>
         </View>
         <Text style={s.muted}>{t('wallet.totalWalletValue')}: {!wallet.loading && wallet.tokens.length && Object.keys(wallet.prices).length && !(wallet.failedChains.length && usd === 0) ? `${wallet.failedChains.length ? '≈ ' : ''}$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}</Text>
-        {breakdown && appTokensOn && <View style={s.sectionGap}><Text style={s.muted}>{t('appTokens.explainer')}</Text></View>}
+        {breakdown && appTokensOn && <View style={s.sectionGap}><Text style={s.muted}>{t('appTokens.about')}</Text></View>}
         {breakdown && !appTokensOn && <View style={s.sectionGap}>
           <Text style={s.muted}>{t('assets.dhbPositionNote')}</Text>
           {rows.map(row => <View key={row.chain} style={s.listRow}><Text style={s.label}>{row.chain}</Text><Text style={s.muted}>{format(row.wallet)} {t('assets.held')} · {format(row.staked)} {t('assets.staked')}</Text></View>)}
@@ -171,7 +170,6 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
           </>}
         </View>
-        {showAppTokens && <AppTokenPreview key={user?.walletAddress || user?.address} />}
         {DIGITAL_PURCHASES_ENABLED && !!riftCredits && (riftCredits.balance > 0 || riftCredits.received > 0) && (
           <View style={s.sectionGap}>
             <Text style={s.label}>{t('riftTipCredits.title', { defaultValue: 'RIFT tip credits' })}</Text>
