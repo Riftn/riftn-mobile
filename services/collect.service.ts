@@ -181,6 +181,8 @@ export interface MarketActivityEvent {
   amount: number | null;
   symbol: string | null;
   dropNumber: number | null;
+  /** Set when a tip went to a comment on the post, not the post itself. */
+  commentId?: string | null;
 }
 
 export const collect = {
