@@ -16660,7 +16660,9 @@
     "errorRateLimit": "Shumë dërgesa në orën e fundit. Provo përsëri më vonë.",
     "errorNoRecipient": "Nuk u gjet asnjë llogari Riftn",
     "errorSelf": "Nuk mund t'i dërgosh vetes",
-    "errorGeneric": "Nuk u dërgua. Provo përsëri."
+    "errorGeneric": "Nuk u dërgua. Provo përsëri.",
+    "about": "Tokenet tuaja jetojnë brenda Riftn. Dërgimi, dhënia i këshillave dhe shpenzimi janë të menjëhershëm dhe falas.",
+    "sendAbout": "Dërgon tokenë në një llogari tjetër Riftn. I shpejtë dhe i lirë."
   },
   "avatarPrompt": {
     "notNow": "Jo tani",

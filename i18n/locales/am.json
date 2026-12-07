@@ -16695,7 +16695,9 @@
     "errorRateLimit": "ባለፈው ሰዓት ውስጥ በጣም ብዙ ዝውውሮች። ቆይተው እንደገና ይሞክሩ።",
     "errorNoRecipient": "ምንም የRiftn መለያ አልተገኘም",
     "errorSelf": "ለራስዎ መላክ አይችሉም",
-    "errorGeneric": "መላክ አልተቻለም። እንደገና ይሞክሩ።"
+    "errorGeneric": "መላክ አልተቻለም። እንደገና ይሞክሩ።",
+    "about": "የእርስዎ ቶከኖች በRiftn ውስጥ ይኖራሉ። መላክ፣ ቲፕ መስጠት እና ማውጣት ፈጣንና ነፃ ናቸው።",
+    "sendAbout": "ቶከኖችን ወደ ሌላ የRiftn መለያ ይልካል። ፈጣንና ነፃ።"
   },
   "avatarPrompt": {
     "notNow": "አሁን አይደለም",

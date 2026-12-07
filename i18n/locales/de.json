@@ -16772,7 +16772,9 @@
     "errorRateLimit": "Zu viele Sendungen in der letzten Stunde. Versuch es später erneut.",
     "errorNoRecipient": "Kein Riftn-Konto gefunden",
     "errorSelf": "Du kannst nicht an dich selbst senden",
-    "errorGeneric": "Senden fehlgeschlagen. Versuch es erneut."
+    "errorGeneric": "Senden fehlgeschlagen. Versuch es erneut.",
+    "about": "Ihre Token befinden sich in Riftn. Senden, Trinkgelder geben und Ausgeben erfolgen sofort und kostenlos.",
+    "sendAbout": "Sende Tokens an ein anderes Riftn-Konto. Sofort und kostenlos."
   },
   "avatarPrompt": {
     "notNow": "Nicht jetzt",

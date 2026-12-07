@@ -16660,7 +16660,9 @@
     "errorRateLimit": "Pēdējā stundā pārāk daudz sūtījumu. Mēģiniet vēlāk.",
     "errorNoRecipient": "Riftn konts nav atrasts",
     "errorSelf": "Jūs nevarat sūtīt sev",
-    "errorGeneric": "Neizdevās nosūtīt. Mēģiniet vēlreiz."
+    "errorGeneric": "Neizdevās nosūtīt. Mēģiniet vēlreiz.",
+    "about": "Tavi žetoni dzīvo Riftn. Nosūtīšana, dāvāšana un iztērēšana ir tūlītēja un bez maksas.",
+    "sendAbout": "Nosūta žetonus uz citu Riftn kontu. Īpaši un bez maksas."
   },
   "avatarPrompt": {
     "notNow": "Tagad nav",

@@ -16732,7 +16732,9 @@
     "errorRateLimit": "Troppi invii nell'ultima ora. Riprova più tardi.",
     "errorNoRecipient": "Nessun account Riftn trovato",
     "errorSelf": "Non puoi inviare a te stesso",
-    "errorGeneric": "Invio non riuscito. Riprova."
+    "errorGeneric": "Invio non riuscito. Riprova.",
+    "about": "I tuoi token si trovano all'interno di Riftn. Inviare, dare mance e spendere è immediato e gratuito.",
+    "sendAbout": "Invia token a un altro account Riftn. Istantaneo e gratuito."
   },
   "avatarPrompt": {
     "notNow": "Non ora",

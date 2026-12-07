@@ -16686,7 +16686,9 @@
     "errorRateLimit": "Z vill Überwisige i de letschte Stund. Probier s spöter nomol.",
     "errorNoRecipient": "Kei Riftn-Konto gfunde",
     "errorSelf": "Du chasch dir nöd sälber schicke",
-    "errorGeneric": "Het nöd chönne gschickt wärde. Probier s nomol."
+    "errorGeneric": "Het nöd chönne gschickt wärde. Probier s nomol.",
+    "about": "De Tokens sitzä im Riftn. Sendä, Tippä und Ausgäbä gäbe instant und umsonst.",
+    "sendAbout": "Sends Tokens an aandere Riftn-Konti. Sofortig und umsonst."
   },
   "avatarPrompt": {
     "notNow": "Jetzt nöd",

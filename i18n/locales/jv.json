@@ -16667,7 +16667,9 @@
     "errorRateLimit": "Kakehan ngirim ing sejam pungkasan. Coba maneh mengko.",
     "errorNoRecipient": "Akun Riftn ora ketemu",
     "errorSelf": "Sampeyan ora bisa ngirim menyang dhewe",
-    "errorGeneric": "Ora bisa ngirim. Coba maneh."
+    "errorGeneric": "Ora bisa ngirim. Coba maneh.",
+    "about": "Tokenmu ana ing njero Riftn. Ngirim, menehi tip, lan mbuwang iku langsung lan gratis.",
+    "sendAbout": "Ngirim token menyang akun Riftn liyane. Sakcepete lan gratis."
   },
   "avatarPrompt": {
     "notNow": "Ora saiki",

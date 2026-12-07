@@ -16660,7 +16660,9 @@
     "errorRateLimit": "He maha rawa ngā tuku i te haora kua pahure. Whakamātauria anō ā muri ake.",
     "errorNoRecipient": "Kāore he pūkete Riftn i kitea",
     "errorSelf": "Kāore e taea te tuku ki a koe anō",
-    "errorGeneric": "Kāore i taea te tuku. Whakamātauria anō."
+    "errorGeneric": "Kāore i taea te tuku. Whakamātauria anō.",
+    "about": "Ko ngā tohu o tōu kei roto i Riftn. Mā te tuku, te tuku ki te tangata, me te whakanui, he wā poto, he utu kore.",
+    "sendAbout": "Ka tuku tohu ki tētahi pūkete Riftn anō. Tika, ā, kore utu."
   },
   "avatarPrompt": {
     "notNow": "Kāore i tēnei wā",

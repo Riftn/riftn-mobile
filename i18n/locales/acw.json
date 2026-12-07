@@ -16668,7 +16668,8 @@
     "errorRateLimit": "إرسالات كثيرة في آخر ساعة. حاول بعدين.",
     "errorNoRecipient": "ما لقينا حساب Riftn",
     "errorSelf": "ما تقدر ترسل لنفسك",
-    "errorGeneric": "ما قدرنا نرسل. حاول مرة ثانية."
+    "errorGeneric": "ما قدرنا نرسل. حاول مرة ثانية.",
+    "sendAbout": "بعتو توكنات لحساب تاني من ريفت. فوري و مجاني."
   },
   "avatarPrompt": {
     "notNow": "مو الآن",

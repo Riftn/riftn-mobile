@@ -16759,7 +16759,9 @@
     "errorRateLimit": "Be loatra ny fandefasana tao anatin'ny ora farany. Andramo indray any aoriana.",
     "errorNoRecipient": "Tsy nisy kaonty Riftn hita",
     "errorSelf": "Tsy afaka mandefa ho an'ny tenanao ianao",
-    "errorGeneric": "Tsy lasa. Andramo indray."
+    "errorGeneric": "Tsy lasa. Andramo indray.",
+    "about": "Ny token-nao dia ao anatin'ny Riftn. Ny fandefasana, fanomezana kely, ary fandaniana dia haingana sy maimaim-poana.",
+    "sendAbout": "Mandefa token amin'ny kaonty Riftn hafa. Haingana sy maimaim-poana."
   },
   "avatarPrompt": {
     "notNow": "Tsy izao",

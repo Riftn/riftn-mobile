@@ -16679,7 +16679,9 @@
     "errorRateLimit": "För många överföringar den senaste timmen. Försök igen senare.",
     "errorNoRecipient": "Inget Riftn-konto hittades",
     "errorSelf": "Du kan inte skicka till dig själv",
-    "errorGeneric": "Kunde inte skicka. Försök igen."
+    "errorGeneric": "Kunde inte skicka. Försök igen.",
+    "about": "Dina tokens finns inuti Riftn. Skicka, tippa och spendera är omedelbart och kostnadsfritt.",
+    "sendAbout": "Skickar tokens till ett annat Riftn-konto. Omedelbart och gratis."
   },
   "avatarPrompt": {
     "notNow": "Inte nu",

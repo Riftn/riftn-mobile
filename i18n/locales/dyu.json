@@ -16659,7 +16659,8 @@
     "errorRateLimit": "Ciliwali ka ca kojugu lɛri laban kɔnɔ. A lajɛ tugun kɔfɛ.",
     "errorNoRecipient": "Riftn konti si ma sɔrɔ",
     "errorSelf": "I tɛ se ka ci i yɛrɛ ma",
-    "errorGeneric": "A ma se ka ci. A lajɛ tugun."
+    "errorGeneric": "A ma se ka ci. A lajɛ tugun.",
+    "about": "I ka tokenw ye Riftn kɔnɔ. Ka ci, ka dɔnniya di ani ka wari bila, o bɛ kɛ kabako la ani foroko tɛ."
   },
   "avatarPrompt": {
     "notNow": "O ma kɛ halibi.",

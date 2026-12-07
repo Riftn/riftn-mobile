@@ -16660,7 +16660,9 @@
     "errorRateLimit": "Fífiránṣẹ́ ti pọ̀ jù ní wákàtí tó kọjá. Gbìyànjú lẹ́yìn náà.",
     "errorNoRecipient": "A kò rí àkọọ́lẹ̀ Riftn kankan",
     "errorSelf": "O kò lè fi ránṣẹ́ sí ara rẹ",
-    "errorGeneric": "Kò ṣeé ṣe láti fi ránṣẹ́. Gbìyànjú lẹ́ẹ̀kan sí i."
+    "errorGeneric": "Kò ṣeé ṣe láti fi ránṣẹ́. Gbìyànjú lẹ́ẹ̀kan sí i.",
+    "about": "Awọn token rẹ wa ninu Riftn. Fifiranṣẹ, fifunni ati inawo jẹ lẹsẹkẹsẹ ati ọfẹ.",
+    "sendAbout": "Gba awọn token ranṣẹ si akọọlẹ Riftn miiran. Iyara ati ọfẹ."
   },
   "avatarPrompt": {
     "notNow": "Kì í ṣe ní báyìí",

@@ -16941,7 +16941,9 @@
     "errorRateLimit": "Terlalu banyak penghantaran dalam sejam lepas. Cuba lagi nanti.",
     "errorNoRecipient": "Tiada akaun Riftn ditemui",
     "errorSelf": "Anda tidak boleh menghantar kepada diri sendiri",
-    "errorGeneric": "Tidak dapat menghantar. Cuba lagi."
+    "errorGeneric": "Tidak dapat menghantar. Cuba lagi.",
+    "about": "Token anda berada dalam Riftn. Menghantar, memberi tip dan berbelanja adalah serta-merta dan percuma.",
+    "sendAbout": "Hantar token kepada akaun Riftn lain. Cepat dan percuma."
   },
   "avatarPrompt": {
     "notNow": "Tidak sekarang",

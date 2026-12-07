@@ -16689,7 +16689,9 @@
     "errorRateLimit": "Prea multe trimiteri în ultima oră. Încearcă mai târziu.",
     "errorNoRecipient": "Nu s-a găsit niciun cont Riftn",
     "errorSelf": "Nu îți poți trimite ție",
-    "errorGeneric": "Nu s-a putut trimite. Încearcă din nou."
+    "errorGeneric": "Nu s-a putut trimite. Încearcă din nou.",
+    "about": "Token-urile tale trăiesc în Riftn. Trimiterea, bacșișul și cheltuirea sunt instantanee și gratuite.",
+    "sendAbout": "Trimite token-uri către un cont Riftn diferit. Instant și gratuit."
   },
   "avatarPrompt": {
     "notNow": "Nu acum",

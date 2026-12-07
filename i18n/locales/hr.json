@@ -16668,7 +16668,9 @@
     "errorRateLimit": "Previše slanja u zadnjih sat vremena. Pokušajte ponovno kasnije.",
     "errorNoRecipient": "Riftn račun nije pronađen",
     "errorSelf": "Ne možete slati sami sebi",
-    "errorGeneric": "Slanje nije uspjelo. Pokušajte ponovno."
+    "errorGeneric": "Slanje nije uspjelo. Pokušajte ponovno.",
+    "about": "Vaši tokeni žive unutar Riftn. Slanje, davanje napojnica i trošenje trenutačni su i besplatni.",
+    "sendAbout": "Šalje tokene na drugi Riftn račun. Trenutačno i besplatno."
   },
   "avatarPrompt": {
     "notNow": "Ne sada",

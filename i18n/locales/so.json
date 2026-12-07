@@ -16658,7 +16658,9 @@
     "errorRateLimit": "Diris aad u badan saacaddii u dambeysay. Isku day goor dambe.",
     "errorNoRecipient": "Lama helin akoon Riftn ah",
     "errorSelf": "Naftaada uma diri kartid",
-    "errorGeneric": "Lama diri karin. Isku day mar kale."
+    "errorGeneric": "Lama diri karin. Isku day mar kale.",
+    "about": "Tokens-kaaga waxay ku jiraan Riftn. Dirista, tip-ga iyo kharashka waa degdeg ah oo bilaash ah.",
+    "sendAbout": "Guriyaal tokens akoonka Riftn kale. Degdeg ah oo bilaash."
   },
   "avatarPrompt": {
     "notNow": "Maya hadda",

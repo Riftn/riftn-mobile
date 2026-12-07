@@ -16660,7 +16660,9 @@
     "errorRateLimit": "Per daug siuntimų per pastarąją valandą. Bandykite vėliau.",
     "errorNoRecipient": "„Riftn“ paskyra nerasta",
     "errorSelf": "Negalite siųsti sau",
-    "errorGeneric": "Nepavyko išsiųsti. Bandykite dar kartą."
+    "errorGeneric": "Nepavyko išsiųsti. Bandykite dar kartą.",
+    "about": "Jūsų žetonai gyvena Riftn. Siuntimas, dovanų siuntimas ir išleidimas yra greiti ir nemokami.",
+    "sendAbout": "Siūlo žetonus kitam Riftn sąskaitai. Greitas ir nemokamas."
   },
   "avatarPrompt": {
     "notNow": "Ne dabar",

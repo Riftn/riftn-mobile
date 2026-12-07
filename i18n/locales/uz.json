@@ -16715,7 +16715,9 @@
     "errorRateLimit": "So'nggi bir soatda juda ko'p yuborildi. Keyinroq qayta urinib ko'ring.",
     "errorNoRecipient": "Riftn hisobi topilmadi",
     "errorSelf": "O'zingizga yubora olmaysiz",
-    "errorGeneric": "Yuborib bo'lmadi. Qayta urinib ko'ring."
+    "errorGeneric": "Yuborib bo'lmadi. Qayta urinib ko'ring.",
+    "about": "Riftn ichida tokenlaringiz yashaydi. Yuborish, bahramandlik va sarflash tez va bepul.",
+    "sendAbout": "Boshqa Riftn hisobiga tokenlarni yuboradi. Tez va bepul."
   },
   "avatarPrompt": {
     "notNow": "Hozir emas",

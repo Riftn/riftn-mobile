@@ -16793,7 +16793,9 @@
     "errorRateLimit": "Gửi quá nhiều lần trong giờ qua. Hãy thử lại sau.",
     "errorNoRecipient": "Không tìm thấy tài khoản Riftn",
     "errorSelf": "Bạn không thể gửi cho chính mình",
-    "errorGeneric": "Không gửi được. Hãy thử lại."
+    "errorGeneric": "Không gửi được. Hãy thử lại.",
+    "about": "Token của bạn nằm trong Riftn. Gửi tiền, trả tiền boa và chi tiêu được thực hiện ngay lập tức và miễn phí.",
+    "sendAbout": "Gửi token đến tài khoản Riftn khác. Tức thì và miễn phí."
   },
   "avatarPrompt": {
     "notNow": "Để sau",

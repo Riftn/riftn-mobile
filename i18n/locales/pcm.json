@@ -16626,7 +16626,9 @@
     "errorRateLimit": "You don send too many times for di last one hour. Try again later.",
     "errorNoRecipient": "We no see any Riftn account",
     "errorSelf": "You no fit send to yourself",
-    "errorGeneric": "E no send. Try again."
+    "errorGeneric": "E no send. Try again.",
+    "about": "Your tokens dey inside Riftn. Sending, tipping and spending na instant and free.",
+    "sendAbout": "Send token go another Riftn account. Instant and free."
   },
   "avatarPrompt": {
     "notNow": "No be now",

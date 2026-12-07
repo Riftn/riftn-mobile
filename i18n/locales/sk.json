@@ -16827,7 +16827,9 @@
     "errorRateLimit": "Príliš veľa odoslaní za poslednú hodinu. Skúste neskôr.",
     "errorNoRecipient": "Nenašiel sa žiadny účet Riftn",
     "errorSelf": "Nemôžete posielať sami sebe",
-    "errorGeneric": "Nepodarilo sa odoslať. Skúste znova."
+    "errorGeneric": "Nepodarilo sa odoslať. Skúste znova.",
+    "about": "Vaše tokeny žijú v Riftn. Odosielanie, tipovanie a výdavky sú okamžité a zadarmo.",
+    "sendAbout": "Posiela tokeny na iný účet Riftn. Okamžite a zadarmo."
   },
   "avatarPrompt": {
     "notNow": "Teraz nie",

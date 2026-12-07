@@ -16658,7 +16658,9 @@
     "errorRateLimit": "Massa enviaments en l'última hora. Torna-ho a provar més tard.",
     "errorNoRecipient": "No s'ha trobat cap compte de Riftn",
     "errorSelf": "No et pots enviar tokens a tu mateix",
-    "errorGeneric": "No s'ha pogut enviar. Torna-ho a provar."
+    "errorGeneric": "No s'ha pogut enviar. Torna-ho a provar.",
+    "about": "Els teus tokens viuen dins de Riftn. Enviar, donar propines i gastar és instantani i gratuït.",
+    "sendAbout": "Envia tokens a un altre compte de Riftn. Instantani i gratuït."
   },
   "avatarPrompt": {
     "notNow": "Ara no",
