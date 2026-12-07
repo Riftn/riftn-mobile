@@ -81,6 +81,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
   const [creating, setCreating] = useState(false);
   const busy = useRef(false);
   const [picking, setPicking] = useState(false);
+  const pickedRef = useRef(false);
 
   const createPlaylist = async () => {
     if (!isOwnProfile || !address || !name.trim() || busy.current) return;
@@ -270,15 +271,6 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
             </Pressable>
           </View>
         )}
-        {isOwnProfile && address && picking && (
-          <PlaylistSongPicker
-            visible
-            playlistId={open.id}
-            address={address}
-            onClose={() => setPicking(false)}
-            onAdded={() => void client.invalidateQueries({ queryKey: key })}
-          />
-        )}
         {/* Music to the corner player, videos one after another (libs/playlistPlay). */}
         <PlaylistPlayRow
           items={items}
@@ -288,9 +280,28 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
       </View>
     );
     const header = <View>{listHeader}{openHeader}</View>;
+    // The picker sits outside both lists below, so adding the first song (the
+    // empty view turning into the list) can't remount it and close it. The
+    // playlist refreshes once it closes, so + can be tapped again and again.
+    const picker = isOwnProfile && address && picking ? (
+      <PlaylistSongPicker
+        visible
+        playlistId={open.id}
+        address={address}
+        onClose={() => {
+          setPicking(false);
+          if (pickedRef.current) {
+            pickedRef.current = false;
+            void client.invalidateQueries({ queryKey: key });
+          }
+        }}
+        onAdded={() => { pickedRef.current = true; }}
+      />
+    ) : null;
 
     if (itemsLoading || itemsError || items.length === 0) {
       return (
+        <>
         <PaneAnimatedScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}>
           {listHeader}
           {/* Same side gap as the filled list below (its contentContainerStyle). */}
@@ -307,10 +318,13 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
             )}
           </View>
         </PaneAnimatedScrollView>
+        {picker}
+        </>
       );
     }
 
     return (
+      <>
       <PaneAnimatedFlatList
         // Keyed so closing the playlist mounts the grid below as a new list.
         // Reused in place, FlatList throws on the numColumns and
@@ -367,6 +381,8 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         }
         showsVerticalScrollIndicator={false}
       />
+      {picker}
+      </>
     );
   }
 
