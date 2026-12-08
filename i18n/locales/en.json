@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Collected", "walletTitle": "NFTs", "all": "All", "chains": "Chains", "showOnProfile": "Show on my profile", "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.", "showOnProfileOff": "Only you can see your Collected tab.", "private": "Collected is private", "privateBody": "This person keeps the NFTs they hold to themselves.", "error": "Could not read NFTs right now", "emptyOwn": "No NFTs in your wallet yet", "empty": "No NFTs yet", "emptyBody": "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.", "someFailed": "Could not read {{chains}} right now.", "more": "Show more", "settingsTitle": "Show my NFTs on my profile", "settingsDesc": "Your Collected tab lists the NFTs your wallet holds on every chain."},
   "feedView": {
     "label": "View",
     "posts": "Posts",
@@ -1955,6 +1956,18 @@
     "postHeartDesc": "Tap to send Love on posts and Shorts. Hold to pick another reaction.",
     "messagesPills": "Pill tabs in Messages",
     "messagesPillsDesc": "The open tab is a filled pill and unread counts are round",
+    "navBarColour": "Bottom bar colour",
+    "navBarColourDesc": "The bar at the bottom of the screen on phones",
+    "navBarTheme": "Theme",
+    "navBarThemeDesc": "Follows your theme",
+    "navBarGold": "Gold",
+    "navBarGoldDesc": "Gold edge, gold icons and a soft glow",
+    "navCentre": "Middle button",
+    "navCentreDesc": "The Create button in the middle of the bottom bar",
+    "navCentrePlus": "Plus",
+    "navCentrePlusDesc": "A + sign",
+    "navCentreCamera": "Camera",
+    "navCentreCameraDesc": "A camera. Tapping it still opens Create",
     "menuLayout": "Menu layout",
     "menuLayoutDesc": "How the menu groups its pages",
     "menuLayoutTabs": "Tabs",
@@ -2502,6 +2515,11 @@
     "profiles": "Profiles",
     "profilesDesc": "Accounts saved on this device",
     "profileSignedOut": "sign in to switch",
+    "muteAccountAlerts": "Mute alerts for {{name}}",
+    "unmuteAccountAlerts": "Turn on alerts for {{name}}",
+    "accountAlertsOff": "Alerts for {{name}} are off on this phone",
+    "accountAlertsOn": "Alerts for {{name}} are on",
+    "accountAlertsMuted": "alerts off",
     "addProfile": "Add profile",
     "exportFailed": "Could not build that export.",
     "importFailed": "The import stopped early. What had already applied is kept.",
@@ -3751,6 +3769,10 @@
     "directReferrals_other": "{{count}} direct",
     "secondaryReferrals_one": "{{count}} secondary",
     "secondaryReferrals_other": "{{count}} secondary",
+    "joined": "Joined",
+    "linkViews": "Link views",
+    "linkViewsCount_one": "{{views}} view",
+    "linkViewsCount_other": "{{views}} views",
     "retry": "Retry",
     "tokenAmount": "{{amount}} tokens",
     "provisional": "provisional"
@@ -9802,6 +9824,9 @@
     "holdNote": "Once a badge is unlocked, it is yours for as long as you hold your tokens. The number of tokens needed to unlock a new badge can change with the token price."
   },
   "badgeShowcase": {
+    "sourceOwn": "Own holdings",
+    "sourceTeam": "Team: {{name}}",
+    "sourceLent": "Lent by {{name}}",
     "dialogLabel": "{{tier}} badge",
     "close": "Close",
     "badges": "Badges",
@@ -10471,7 +10496,9 @@
     "streamWillEnd": "Stream will end if not reconnected",
     "endStreamConfirmTitle": "End Stream?",
     "endStreamConfirmBody": "Closing now will end your live stream for all viewers. You can continue streaming or end it permanently.",
-    "cameraReconnecting": "Welcome back — your camera is reconnecting"
+    "cameraReconnecting": "Welcome back — your camera is reconnecting",
+    "encoderChip": "Streaming from your encoder",
+    "backToStream": "Back to my stream"
   },
   "nearBuy": {
     "otherCurrencies": "Other currencies",
@@ -18875,6 +18902,11 @@
     "rowDesc": "Lost your wallet, or someone else has its key? Move your account to a new wallet. Your username, posts and followers come with you."
   },
   "chatTabs": {
+    "groupChats": "Group chats",
+    "groupsHideHint": "Hide group chats from this list",
+    "groupsShowHint": "Show group chats in this list",
+    "groupsShown": "Group chats shown",
+    "groupsHidden": "Group chats hidden. The Groups tab still has them",
     "addChats": "Add chats",
     "addToTab": "Add to tab",
     "addedTo": "Added to {{name}}",
@@ -19863,6 +19895,8 @@
     }
   },
   "badgeOrder": {
+    "asWord": "Show {{name}} as a word",
+    "asWordHint": "A small grey word after your name instead of the badge.",
     "title": "Arrange your badges",
     "hint": "Hold a badge and drag it. Drop it below the line to show it under your name.",
     "open": "Arrange badges by my name",

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -23,7 +23,45 @@ const PILL = { ...CHIP, height: 34, borderRadius: 17, paddingHorizontal: 16, mar
 const BEAM = { position: "absolute" as const, left: 12, right: 12, bottom: 0, height: 2, borderRadius: 2 };
 const SHEET_BG = "#0e0e10";
 
-export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, onHold, bare }: {
+/**
+ * Groups on/off at the start of the tab row (Requests 14565c2a). Off, the
+ * list keeps one-to-one chats only and groups stay under the Groups tab.
+ * Written dark; System Light turns it around as it renders.
+ */
+export function ChatGroupsSwitch({ on, onChange }: { on: boolean; onChange: (next: boolean) => void }) {
+  const { t } = useTranslation();
+  const accent = useChatCardAccent();
+  const x = useRef(new Animated.Value(on ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(x, { toValue: on ? 1 : 0, duration: 160, useNativeDriver: true }).start();
+  }, [on, x]);
+  return (
+    <Pressable
+      testID="chat-groups-switch"
+      accessibilityRole="switch"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={t("chatTabs.groupChats", { defaultValue: "Group chats" })}
+      onPress={() => onChange(!on)}
+      hitSlop={6}
+      style={({ pressed }) => [GROUPS_SWITCH, pressed && { opacity: 0.85 }]}
+    >
+      <Text style={{ color: on ? "#fff" : "#A1A1AA", fontSize: 13, fontWeight: "600" }} numberOfLines={1}>
+        {t("chatTabs.groupChats", { defaultValue: "Group chats" })}
+      </Text>
+      <View style={[GROUPS_TRACK, on ? { backgroundColor: accent, borderColor: accent } : null]}>
+        <Animated.View style={[GROUPS_KNOB, { backgroundColor: on ? "#0b0b0c" : "#A1A1AA", transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 12] }) }] }]} />
+      </View>
+      <View pointerEvents="none" style={GROUPS_RULE} />
+    </Pressable>
+  );
+}
+
+const GROUPS_SWITCH = { height: 32, flexDirection: "row" as const, alignItems: "center" as const, gap: 8, paddingLeft: 2, paddingRight: 12, marginRight: 4 };
+const GROUPS_TRACK = { width: 28, height: 16, borderRadius: 8, borderWidth: 1, borderColor: "#A1A1AA", backgroundColor: "rgba(255,255,255,0.09)" };
+const GROUPS_KNOB = { position: "absolute" as const, top: 2, left: 2, width: 10, height: 10, borderRadius: 5 };
+const GROUPS_RULE = { position: "absolute" as const, right: 0, top: 8, bottom: 8, width: 1, backgroundColor: "rgba(255,255,255,0.12)" };
+
+export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, onHold, bare, leading }: {
   tabs: ChatTabView[];
   active: string;
   unread: Record<string, number>;
@@ -33,6 +71,8 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
   onHold: (tab: ChatTabView) => void;
   /** Only the chips: new tab and edit tabs live in the Messages menu, pinned beside the row. */
   bare?: boolean;
+  /** Before the first tab (the Groups on/off switch). */
+  leading?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const accent = useChatCardAccent();
@@ -58,6 +98,7 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
       style={bare ? { flex: 1 } : { flexGrow: 0 }}
       testID="chat-tabs"
     >
+      {leading}
       {tabs.filter((x) => !x.hidden).map((tab) => {
         const on = tab.id === active;
         const n = unread[tab.id] || 0;

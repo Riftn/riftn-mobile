@@ -15,6 +15,7 @@ import {
   isValidExpoPushToken,
   clearBadge,
   getNotificationPermissionStatus,
+  watchDeviceAccounts,
 } from './push.service';
 import NotificationPermissionPrompt from '../../components/NotificationPermissionPrompt';
 import WhenOpened from '../../components/ui/WhenOpened';
@@ -832,6 +833,13 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       isRegisteringRef.current = false;
     }
   }, [isFullySignedIn, userAddress]);
+
+  // Every signed-in account on this phone gets its alerts here; adding,
+  // removing or muting one re-registers so the server stays in step.
+  useEffect(() => {
+    if (!isFullySignedIn) return;
+    return watchDeviceAccounts();
+  }, [isFullySignedIn]);
 
   /**
    * Decide whether to raise the branded pre-prompt.

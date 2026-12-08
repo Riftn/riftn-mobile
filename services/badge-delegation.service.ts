@@ -133,6 +133,21 @@ export async function setDelegationAcceptance(
   return response.result;
 }
 
+/** Where someone's badge comes from, for the line on the badge card (Requests 17c8bcf7). */
+export interface BadgeSourceInfo {
+  source: 'own' | 'team' | 'lent';
+  team: { id: string; name: string; ownerAddress: string; avatarImageUrl: string | null; memberCount: number } | null;
+  grantor: { address: string; username?: string | null; displayName?: string | null; avatarImageUrl?: string | null } | null;
+}
+
+export async function fetchBadgeSource(idOrAddress: string): Promise<BadgeSourceInfo | null> {
+  const response = await apiClient.fetch<{ result: BadgeSourceInfo | null }>(
+    `/badge/source/${encodeURIComponent(idOrAddress)}`,
+    { method: 'GET', isAuthRequired: false },
+  );
+  return response?.result ?? null;
+}
+
 /**
  * Who lent this account its badge, for the line on their profile.
  *

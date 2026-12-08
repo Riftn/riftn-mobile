@@ -31,6 +31,7 @@ import PinnedRoute from "./PinnedRoute";
 import PlaylistsRoute from "./PlaylistsRoute";
 import DislikesRoute from "./DislikesRoute";
 import FractionsRoute from "./FractionsRoute";
+import CollectedRoute from "./CollectedRoute";
 import ProfileTabBar, { type ProfileTabItem } from "./ProfileTabBar";
 import ProfileContentToolbar from "./ProfileContentToolbar";
 import ProfileArrangeSheet from "./ProfileArrangeSheet";
@@ -172,6 +173,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
       { key: "live", title: t("profile.tabLive", "Live"), icon: "Radio" },
       { key: "fractions", title: _copy("cards.tab", { defaultValue: "Cards" }), icon: "ChartPie" },
       { key: "pinned", title: t("profile.tabPinned", "Pinned"), icon: "Pin" },
+      { key: "collected", title: _copy("collected.tab", { defaultValue: "Collected" }), icon: "Gem" },
       { key: "playlists", title: t("profile.tabPlaylists"), icon: "ListVideo" },
     ];
     // Articles too: the tab shows once there is a published article.
@@ -317,6 +319,8 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
         return <LivestreamsRoute address={address} listHeader={listHeader} onScroll={workletScroll} />;
       case "fractions":
         return <FractionsRoute address={address} isOwnProfile listHeader={listHeader} onScroll={workletScroll} />;
+      case "collected":
+        return <CollectedRoute address={address} isOwnProfile listHeader={listHeader} onScroll={workletScroll} />;
       case "pinned":
         return <PinnedRoute address={address} listHeader={listHeader} onScroll={workletScroll} />;
       case "articles":

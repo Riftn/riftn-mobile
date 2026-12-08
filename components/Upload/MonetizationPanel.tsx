@@ -29,6 +29,7 @@ import { useCreatorPlans } from "../../hooks/useCreatorPlans";
 import { useUser } from "../../context/AuthContext";
 import { parsePpvPreviewSeconds } from "../../libs/ppv-preview";
 import { FIELD_TEXT } from "../../theme/inputs";
+import { useAppTokensEnabled } from "../../hooks/useAppTokens";
 
 
 export type PpvData = {
@@ -175,9 +176,14 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
   const evmChainLabel = EVM_CHAIN_LABELS[evmGateChainId] || "Base";
   // EVM posts can be priced in DHB or, where the chain's controller takes
   // them, USDC/USDT (paid straight to the creator, no swap).
+  // With app tokens on, pay-per-view is priced and paid in RIFT from the
+  // in-app balance only (DHB is RIFT one for one, so the stored symbol stays DHB).
+  const riftOnlyPpv = useAppTokensEnabled() && !isSolana;
   const evmPpvSymbols = React.useMemo(
-    () => ["DHB", ...DIRECT_TIP_TOKENS.filter((tk) => tk.chainId === evmGateChainId).map((tk) => tk.symbol)],
-    [evmGateChainId],
+    () => riftOnlyPpv
+      ? ["DHB"]
+      : ["DHB", ...DIRECT_TIP_TOKENS.filter((tk) => tk.chainId === evmGateChainId).map((tk) => tk.symbol)],
+    [evmGateChainId, riftOnlyPpv],
   );
   // Custom (off-list) token-gating on EVM chains (#43)
   const [gateUseCustom, setGateUseCustom] = useState(false);
@@ -189,7 +195,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
   const [ppvDraft, setPpvDraft] = useSurfaceDraft<PpvData>("components/Upload/MonetizationPanel.tsx:ppvDraft", state.ppvData, draftScope);
   const [previewFocused, setPreviewFocused] = useState(false);
   const previewInvalid = canConfigurePpvPreview && parsePpvPreviewSeconds(ppvDraft.previewSeconds) === null;
-  const ppvStable = !isSolana && (ppvDraft.tokenSymbol === "USDC" || ppvDraft.tokenSymbol === "USDT")
+  const ppvStable = !isSolana && !riftOnlyPpv && (ppvDraft.tokenSymbol === "USDC" || ppvDraft.tokenSymbol === "USDT")
     ? ppvDraft.tokenSymbol
     : null;
   const ppvCurrency = isSolana
@@ -238,9 +244,11 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
 
   const confirmPpv = useCallback(() => {
     if (previewInvalid) return;
-    onChange({ ...state, ppvEnabled: true, ppvData: ppvDraft });
+    // A stablecoin price left in an old draft is RIFT once only RIFT is offered.
+    const ppvData = riftOnlyPpv && ppvDraft.tokenSymbol ? { ...ppvDraft, tokenSymbol: undefined } : ppvDraft;
+    onChange({ ...state, ppvEnabled: true, ppvData });
     setExpandedSection(null);
-  }, [state, onChange, ppvDraft, previewInvalid]);
+  }, [state, onChange, ppvDraft, previewInvalid, riftOnlyPpv]);
 
   const cancelPpv = useCallback(() => {
     if (!state.ppvEnabled) onChange({ ...state, ppvEnabled: false });
@@ -452,6 +460,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             keyboardType="decimal-pad"
             className="h-11 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
           />
+          {!riftOnlyPpv && (
           <Text className="text-theme-neutrals-500 text-xs mt-1.5">
             {isSolana
               ? t("monetization.paymentsSolana", { currency: ppvCurrency })
@@ -459,6 +468,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
                 ? t("monetization.paymentsStable", { symbol: ppvStable })
                 : t("monetization.paymentsBase")}
           </Text>
+          )}
           {canConfigurePpvPreview && (
             <View className="mt-3 gap-1.5">
               <Text className="text-theme-neutrals-100 text-sm">

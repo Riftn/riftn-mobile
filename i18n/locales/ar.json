@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "المقتنيات", "walletTitle": "NFTs", "all": "الكل", "chains": "الشبكات", "showOnProfile": "إظهار في ملفي الشخصي", "showOnProfileOn": "يمكن للجميع رؤية NFTs الخاصة بك في تبويب المقتنيات.", "showOnProfileOff": "أنت فقط من يرى تبويب المقتنيات.", "private": "المقتنيات خاصة", "privateBody": "هذا الشخص يحتفظ بـ NFTs التي يملكها لنفسه.", "error": "تعذرت قراءة NFTs الآن", "emptyOwn": "لا توجد NFTs في محفظتك بعد", "empty": "لا توجد NFTs بعد", "emptyBody": "تظهر هنا NFTs على BNB وBase وEthereum وPolygon وRobinhood.", "someFailed": "تعذرت قراءة {{chains}} الآن.", "more": "عرض المزيد", "settingsTitle": "إظهار NFTs الخاصة بي في ملفي الشخصي", "settingsDesc": "يعرض تبويب المقتنيات NFTs التي تملكها محفظتك على كل الشبكات."},
   "feedView": {
     "label": "العرض",
     "posts": "المنشورات",
@@ -2284,6 +2285,11 @@
     "profiles": "الملفات الشخصية",
     "profilesDesc": "الحسابات المحفوظة على هذا الجهاز",
     "profileSignedOut": "سجّل الدخول للتبديل",
+    "muteAccountAlerts": "كتم تنبيهات {{name}}",
+    "unmuteAccountAlerts": "تشغيل تنبيهات {{name}}",
+    "accountAlertsOff": "تنبيهات {{name}} متوقفة على هذا الهاتف",
+    "accountAlertsOn": "تنبيهات {{name}} مفعّلة",
+    "accountAlertsMuted": "التنبيهات متوقفة",
     "addProfile": "إضافة ملف شخصي",
     "exportFailed": "تعذّر إنشاء هذا التصدير.",
     "importFailed": "توقّف الاستيراد مبكرًا. ما تم تطبيقه بالفعل محفوظ.",
@@ -2477,6 +2483,18 @@
     "chatOwnBubbleDesc": "تظهر رسائلك داخل فقاعة، كما في المحادثات الخاصة",
     "messagesPills": "علامات تبويب كبسولية في الرسائل",
     "messagesPillsDesc": "علامة التبويب المفتوحة كبسولة ممتلئة وأعداد غير المقروء دائرية",
+    "navBarColour": "لون الشريط السفلي",
+    "navBarColourDesc": "الشريط أسفل الشاشة على الهاتف",
+    "navBarTheme": "السمة",
+    "navBarThemeDesc": "يتبع السمة",
+    "navBarGold": "ذهبي",
+    "navBarGoldDesc": "حافة ذهبية وأيقونات ذهبية وتوهج خفيف",
+    "navCentre": "الزر الأوسط",
+    "navCentreDesc": "زر الإنشاء في منتصف الشريط السفلي",
+    "navCentrePlus": "زائد",
+    "navCentrePlusDesc": "علامة +",
+    "navCentreCamera": "كاميرا",
+    "navCentreCameraDesc": "كاميرا. النقر عليها يفتح الإنشاء كالمعتاد",
     "chatTextSizeDesc": "رسائل أكبر أو أصغر في كل الدردشات. يُضاف إلى حجم نص هاتفك.",
     "chatCards": "الدردشات كبطاقات",
     "chatCardsDesc": "كل دردشة في بطاقتها. أوقفه لقائمة بسيطة بخط بين الدردشات.",
@@ -3579,6 +3597,10 @@
     "directReferrals_other": "{{count}} مباشر",
     "secondaryReferrals_one": "{{count}} من المستوى الثاني",
     "secondaryReferrals_other": "{{count}} من المستوى الثاني",
+    "joined": "انضموا",
+    "linkViews": "مشاهدات الرابط",
+    "linkViewsCount_one": "{{views}} مشاهدة",
+    "linkViewsCount_other": "{{views}} مشاهدة",
     "retry": "إعادة المحاولة",
     "addedToLeaderboard": "تمت إضافتك! الرصيد: {{balance}} رمز مميز",
     "balanceTooLow": "الرصيد منخفض جدًا ({{balance}} رمز مميز)",
@@ -9645,6 +9667,9 @@
     "holdNote": "بمجرد فتح شارة، فإنها تكون لك طالما احتفظت برموزك. يمكن أن يتغير عدد الرموز المطلوبة لفتح شارة جديدة مع سعر الرمز."
   },
   "badgeShowcase": {
+    "sourceOwn": "ممتلكاته الخاصة",
+    "sourceTeam": "الفريق: {{name}}",
+    "sourceLent": "أعارها {{name}}",
     "dialogLabel": "{{tier}} شارة",
     "close": "إغلاق",
     "badges": "الشارات",
@@ -9825,7 +9850,9 @@
     "streamWillEnd": "سينتهي البث إذا لم تتم إعادة الاتصال",
     "endStreamConfirmBody": "سيؤدي الإغلاق الآن إلى إنهاء البث المباشر لجميع المشاهدين. يمكنك متابعة البث أو إنهائه بشكل دائم.",
     "endStreamConfirmTitle": "إنهاء البث؟",
-    "cameraReconnecting": "مرحبًا بعودتك — تم إعادة توصيل الكاميرا"
+    "cameraReconnecting": "مرحبًا بعودتك — تم إعادة توصيل الكاميرا",
+    "encoderChip": "البث من برنامج البث الخاص بك",
+    "backToStream": "العودة إلى بثي"
   },
   "nearBuy": {
     "otherCurrencies": "عملات أخرى",
@@ -18824,6 +18851,11 @@
     "linkTo": "ربط {{name}}"
   },
   "chatTabs": {
+    "groupChats": "محادثات المجموعات",
+    "groupsHideHint": "إخفاء محادثات المجموعات من هذه القائمة",
+    "groupsShowHint": "إظهار محادثات المجموعات في هذه القائمة",
+    "groupsShown": "محادثات المجموعات ظاهرة",
+    "groupsHidden": "تم إخفاء محادثات المجموعات. ما زالت في تبويب المجموعات",
     "addChats": "إضافة دردشات",
     "addToTab": "إضافة إلى علامة تبويب",
     "addedTo": "أُضيفت إلى {{name}}",
@@ -19922,6 +19954,8 @@
     }
   },
   "badgeOrder": {
+    "asWord": "إظهار {{name}} ككلمة",
+    "asWordHint": "كلمة رمادية صغيرة بعد اسمك بدلاً من الشارة.",
     "title": "رتّب شاراتك",
     "hint": "اضغط مطولاً على شارة واسحبها. أفلتها تحت الخط لتظهر تحت اسمك.",
     "open": "رتّب الشارات بجانب اسمي",

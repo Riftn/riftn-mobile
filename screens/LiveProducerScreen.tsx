@@ -35,6 +35,9 @@ import {
   type VideoLookId,
 } from "../components/LiveProducer/videoLooks";
 import ExternalStreamingOverlay, { useProducerCredentials } from "../components/LiveProducer/ExternalStreamingOverlay";
+import LiveFeedPreview from "../components/common/LiveFeedPreview";
+import Wifi from "lucide-react-native/dist/esm/icons/wifi";
+import { hlsUrlFor } from "../libs/live-ingest";
 import TipAnimationsOverlay from "../components/LiveProducer/TipAnimationsOverlay";
 import ReactionOverlay from "../components/LiveProducer/ReactionOverlay";
 import LiveEventBanner from "../components/LiveViewer/LiveEventBanner";
@@ -133,6 +136,8 @@ const LiveProducerScreen: React.FC = () => {
   // Sharing the phone's screen instead of the camera (only while live).
   const [screenSharing, setScreenSharing] = useState(false);
   const [externalMode, setExternalMode] = useState(!!startExternal);
+  // The encoder setup card, reopened from the chip while streaming from OBS.
+  const [encoderCardOpen, setEncoderCardOpen] = useState(false);
   // The camera waits for this: a stream already on air from OBS is only being
   // watched over here, and asking for the camera looked like a new broadcast.
   const [streamChecked, setStreamChecked] = useState(false);
@@ -165,6 +170,7 @@ const LiveProducerScreen: React.FC = () => {
     publisherFailed,
     setPublisherConnected,
     publisherConnected,
+    markLive,
   } = useLive({
     livepeerId: streamEntity?.livepeerId,
     // The self-hosted ingest is invisible to Livepeer, so the hook needs to
@@ -823,8 +829,9 @@ const LiveProducerScreen: React.FC = () => {
   }, [end, navigation, stage, streamId, socketEmitAuthed]);
 
   const requestClose = useCallback(() => {
-    // End stream immediately if live-ish; do not wait
-    if (stage === "starting" || stage === "live" || stage === "ending") {
+    // End stream immediately if live-ish; do not wait. Not when the encoder is
+    // sending it: leaving this screen must not cut an OBS stream off (End does).
+    if (!externalMode && (stage === "starting" || stage === "live" || stage === "ending")) {
       console.log(
         "[LiveProducer] requestClose -> immediate end without waiting"
       );
@@ -837,7 +844,7 @@ const LiveProducerScreen: React.FC = () => {
     }
     discardDeadLaunchRef.current();
     navigation.goBack();
-  }, [navigation, stage, end, streamId, socketEmitAuthed]);
+  }, [navigation, stage, end, streamId, socketEmitAuthed, externalMode]);
 
   useSwipeBackAction(requestClose);
 
@@ -1315,6 +1322,7 @@ const LiveProducerScreen: React.FC = () => {
         setStartedAt(realStart);
         setExternalMode(true);
         setPublisherConnected(true);
+        markLive();
       }
     }
     setStreamChecked(true);
@@ -1325,6 +1333,7 @@ const LiveProducerScreen: React.FC = () => {
     tokenId,
     streamKey,
     navigation,
+    markLive,
   ]);
 
   // Network offline detection: show warning but do NOT end the stream.
@@ -1350,6 +1359,10 @@ const LiveProducerScreen: React.FC = () => {
   // blinks, so they don't end the stream thinking it froze.
   const liveOnCameraRef = useRef(false);
   liveOnCameraRef.current = stage === "live" && !externalMode;
+  const externalLivePicture =
+    externalMode && stage === "live"
+      ? hlsUrlFor({ playbackId: streamEntity?.playbackId, provider: (streamEntity as any)?.provider } as any)
+      : null;
   useEffect(() => {
     let wasLiveInBackground = false;
     const sub = AppState.addEventListener("change", (state) => {
@@ -1423,19 +1436,31 @@ const LiveProducerScreen: React.FC = () => {
               onError={handlePublisherError}
               debug={true}
             />
+          ) : externalLivePicture ? (
+            // On air from an encoder: the owner watches their own stream here,
+            // the same way it shows on their feed card.
+            <LiveFeedPreview
+              url={externalLivePicture}
+              active
+              isOwner
+              streamId={streamEntity?._id}
+              thumbnail={(streamEntity as any)?.thumbnail}
+            />
           ) : (
             <View className="flex-1 bg-zinc-900" />
           )}
         </View>
 
-        {/* External streaming overlay */}
-        {externalMode ? (
+        {/* External streaming overlay: the full setup card before going live;
+            once live it folds into a chip so the stream, chat and controls show. */}
+        {externalMode && (stage !== "live" || encoderCardOpen) ? (
           <View className="absolute inset-0 bg-zinc-900 items-center justify-center z-10">
             <ExternalStreamingOverlay
               {...credentials}
               streamKeyLoading={streamKeyLoading}
               onExitExternal={handleExitExternal}
               isLive={stage === "live"}
+              onHide={stage === "live" ? () => setEncoderCardOpen(false) : undefined}
             />
           </View>
         ) : null}
@@ -1533,6 +1558,23 @@ const LiveProducerScreen: React.FC = () => {
                   onShowViewers={() => setViewersOpen(true)}
                   onRequestEndConfirmation={openEndConfirm}
                 />
+              ) : null}
+
+              {/* Streaming from an encoder: its key and setup stay one tap away. */}
+              {externalMode && stage === "live" && !uiHidden ? (
+                <View className="items-center mt-2" pointerEvents="box-none">
+                  <TouchableOpacity
+                    onPress={() => setEncoderCardOpen(true)}
+                    className="flex-row items-center gap-2 px-3 h-8 rounded-full bg-black/60"
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                  >
+                    <Wifi color="#FFFFFF" size={14} />
+                    <Text className="text-white text-xs font-medium">
+                      {t("goLive.encoderChip", "Streaming from your encoder")}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               ) : null}
 
               {/* Scheduled banner */}

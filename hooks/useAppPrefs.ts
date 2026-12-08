@@ -84,6 +84,11 @@ const KEYS = {
   // Messages tabs as filled pills + round unread counts, web's key (lib/messages-pills).
   messagesPills: 'riftn.messages.pills',
   postHeart: 'riftn.posts.heart',
+  // Bottom bar look, web's keys (lib/nav-bar-style): 'theme' | 'gold' and 'plus' | 'camera'.
+  navBarColour: 'riftn.nav.barColour',
+  navCentre: 'riftn.nav.centre',
+  // Groups switch at the top of Messages, web's key (lib/messages-groups).
+  messagesGroups: 'riftn.messages.groups',
   // Menu drawer grouping (libs/menuLayout), web's key.
   menuLayout: 'menu-layout',
 } as const;
@@ -133,6 +138,12 @@ export interface AppPrefs {
   /** Messages: filled pill tabs, round unread counts, no lit bar. Off by default. */
   messagesPills: boolean;
   postHeart: boolean;
+  /** Bottom bar in the theme's colours, or gold (rim, icons, glow). Theme by default. */
+  navBarColour: 'theme' | 'gold';
+  /** The bottom bar's middle Create button shows a + or a camera. Plus by default. */
+  navCentre: 'plus' | 'camera';
+  /** Group, channel and community chats listed in Messages. On by default. */
+  messagesGroups: boolean;
 }
 
 /** Same defaults web falls back to when a key is absent. */
@@ -180,6 +191,9 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   // Off for everyone: 👍 is the standard one-tap reaction; the heart is a
   // personal preference in Settings > Appearance, never a platform-wide default.
   postHeart: false,
+  navBarColour: 'theme',
+  navCentre: 'plus',
+  messagesGroups: true,
 };
 
 let cache: AppPrefs = { ...DEFAULT_APP_PREFS };
@@ -263,6 +277,9 @@ function init() {
         chatOwnBubble: parseBool(get('chatOwnBubble'), DEFAULT_APP_PREFS.chatOwnBubble),
         messagesPills: parseBool(get('messagesPills'), DEFAULT_APP_PREFS.messagesPills),
         postHeart: parseBool(get('postHeart'), DEFAULT_APP_PREFS.postHeart),
+        navBarColour: get('navBarColour') === 'gold' ? 'gold' : 'theme',
+        navCentre: get('navCentre') === 'camera' ? 'camera' : 'plus',
+        messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
         postLanding: (() => {
           const stored = get('postLanding');
           return isPostLandingStyle(stored) ? stored : DEFAULT_APP_PREFS.postLanding;
