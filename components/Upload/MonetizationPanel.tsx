@@ -276,6 +276,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
   const bountyValid = Number.isFinite(bountyPool) && bountyPool > 0 && !validateMonetization({
     ...state, ppvEnabled: false, tokenGatedEnabled: false, bountyEnabled: true, bountyData: bountyDraft,
   }, postChainId);
+  const bountyShort = appBounty && bountyValid && !!appTokens && Number(bountyPool.toPrecision(15)) > Number(appTokens.balance);
   const confirmBounty = useCallback(() => {
     onChange({ ...state, bountyEnabled: true, bountyData: bountyDraft });
     setExpandedSection(null);
@@ -589,7 +590,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
               {appTokens && (
                 <Text className="text-white text-xs">{t("nearBuy.balanceAmount", { amount: Number(appTokens.balance).toLocaleString(undefined, { maximumFractionDigits: 6 }), symbol: ppvTokenLabel("DHB") })}</Text>
               )}
-              {bountyValid && appTokens && Number(bountyPool.toPrecision(15)) > Number(appTokens.balance) && (
+              {bountyShort && (
                 <Text className="text-white text-xs">{t("appTokens.errorInsufficient")}</Text>
               )}
               <Text className="text-theme-neutrals-400 text-xs">{t("appTokens.bountyAutoPay")}</Text>
