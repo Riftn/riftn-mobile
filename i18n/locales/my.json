@@ -6440,6 +6440,7 @@
     "turnedOff": "ဤပို့စ်အတွက် မှတ်ချက်များကို ပိတ်ထားသည်။",
     "noQuotesYet": "ယခုထိ ကိုးကားချက်များ မရှိပါ။",
     "noRepostsYet": "ယခုထိ ပြန်လည်တင်ပို့မှုများ မရှိပါ။",
+    "timeNow": "ယခုပင်",
     "timeSeconds": "{{count}} စက္ကန့်",
     "timeMinutes": "{{count}} မိနစ်",
     "timeHours": "{{count}} နာရီ",

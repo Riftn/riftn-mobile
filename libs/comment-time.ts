@@ -19,5 +19,7 @@ export function formatCommentTime(date: Date | string | undefined, t: TFunction)
   if (diffDay > 0) return t("communities.time.days", { count: diffDay });
   if (diffHour > 0) return t("comments.timeHours", { count: diffHour });
   if (diffMin > 0) return t("comments.timeMinutes", { count: diffMin });
-  return t("comments.timeSeconds", { count: Math.max(1, diffSec) });
+  // Under a minute reads "just now": a bare seconds count looked like a
+  // stray badge next to the name, worst in Arabic ("41 ث").
+  return t("comments.timeNow");
 }

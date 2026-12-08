@@ -6427,6 +6427,7 @@
     "turnedOff": "د دې پوسټ لپاره تبصرې بندې دي",
     "noQuotesYet": "تر اوسه هیڅ اقتباس نشته.",
     "noRepostsYet": "تر اوسه هیڅ بیا پوسټ نشته.",
+    "timeNow": "همدا اوس",
     "timeSeconds": "{{count}} ثانیې",
     "timeMinutes": "{{count}} دقیقې",
     "timeHours": "{{count}} ساعته",

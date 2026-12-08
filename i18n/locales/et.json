@@ -6427,6 +6427,7 @@
     "turnedOff": "Selle postituse kommentaarid on välja lülitatud",
     "noQuotesYet": "Veel pole tsitaate.",
     "noRepostsYet": "Veel pole repostimisi.",
+    "timeNow": "just praegu",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} t",

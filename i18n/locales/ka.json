@@ -6472,6 +6472,7 @@
     "turnedOff": "ამ პოსტისთვის კომენტარები გამორთულია",
     "noQuotesYet": "ჯერ არ არის ციტატები.",
     "noRepostsYet": "ჯერ არ არის რეპოსტები.",
+    "timeNow": "ახლახან",
     "timeSeconds": "{{count}} წმ",
     "timeMinutes": "{{count}} წთ",
     "timeHours": "{{count}} სთ",

@@ -6457,6 +6457,7 @@
     "turnedOff": "A hozzászólások ki vannak kapcsolva ehhez a bejegyzéshez",
     "noQuotesYet": "Még nincsenek idézetek.",
     "noRepostsYet": "Még nincsenek repostok.",
+    "timeNow": "épp most",
     "timeSeconds": "{{count}} mp",
     "timeMinutes": "{{count}} p",
     "timeHours": "{{count}} ó",

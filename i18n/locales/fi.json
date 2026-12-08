@@ -6427,6 +6427,7 @@
     "turnedOff": "Kommentointi on poistettu käytöstä tässä julkaisussa",
     "noQuotesYet": "Ei vielä lainauksia.",
     "noRepostsYet": "Ei vielä uudelleenjulkaisuja.",
+    "timeNow": "juuri nyt",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} t",

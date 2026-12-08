@@ -6427,6 +6427,7 @@
     "turnedOff": "Els comentaris estan desactivats per a aquesta publicació",
     "noQuotesYet": "Encara no hi ha cites.",
     "noRepostsYet": "Encara no hi ha reposteos.",
+    "timeNow": "ara mateix",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} h",

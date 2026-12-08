@@ -6422,6 +6422,7 @@
     "assistantReplying": "Riftn Assistant dey reply…",
     "noneYetBeFirst": "No comment dey yet. Make you be the first!",
     "turnedOff": "Dem don off comments for this post",
+    "timeNow": "just now",
     "timeSeconds": "{{count}}s",
     "timeMinutes": "{{count}}m",
     "timeHours": "{{count}}h",

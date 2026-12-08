@@ -6428,6 +6428,7 @@
     "turnedOff": "Энэ постонд сэтгэгдэл хаалттай байна",
     "noQuotesYet": "Одоогоор эшлэл байхгүй байна.",
     "noRepostsYet": "Одоогоор дахин нийтлэл байхгүй байна.",
+    "timeNow": "дөнгөж сая",
     "timeSeconds": "{{count}} сек",
     "timeMinutes": "{{count}} мин",
     "timeHours": "{{count}} цаг",

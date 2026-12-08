@@ -6428,6 +6428,7 @@
     "turnedOff": "ነዚ ጽሑፍ እዚ ዝምልከት ርእይቶታት ተቛሪጹ ኣሎ",
     "noQuotesYet": "ገለ መግለጺታት ኣይርከብን እዩ ።",
     "noRepostsYet": "ደጊም ኣይምለስን እየ ።",
+    "timeNow": "ሕጂ",
     "timeSeconds": "{{count}} ካልኢት",
     "timeMinutes": "{{count}} ደቒቕ",
     "timeHours": "{{count}} ሰዓት",

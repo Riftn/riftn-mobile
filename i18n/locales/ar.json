@@ -5222,9 +5222,10 @@
     "turnedOff": "تم إيقاف التعليقات لهذا المنشور",
     "noQuotesYet": "لا توجد اقتباسات بعد.",
     "noRepostsYet": "لا توجد إعادة نشر بعد.",
+    "timeNow": "الآن",
     "timeSeconds": "{{count}} ث",
-    "timeMinutes": "{{count}} د",
-    "timeHours": "{{count}} س",
+    "timeMinutes": "{{count}} دقيقة",
+    "timeHours": "{{count}} ساعة",
     "seeWhoLiked": "عرض من أعجبه",
     "holdToReact": "{{reaction}} — اضغط مطولاً للتفاعل",
     "holdToChangeReaction": "{{reaction}} — اضغط مطولاً لتغيير تفاعلك",
@@ -5900,7 +5901,7 @@
     "time": {
       "today": "اليوم",
       "yesterday": "أمس",
-      "days": "{{count}} ي",
+      "days": "{{count}} يوم",
       "weeks": "{{count}} أسبوع",
       "months": "{{count}} شهر",
       "years": "{{count}} سنة"

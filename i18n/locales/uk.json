@@ -6831,6 +6831,7 @@
     "turnedOff": "Коментарі до цього допису вимкнено",
     "noQuotesYet": "Цитат ще немає.",
     "noRepostsYet": "Репостів ще немає.",
+    "timeNow": "щойно",
     "timeSeconds": "{{count}} с",
     "timeMinutes": "{{count}} хв",
     "timeHours": "{{count}} год",

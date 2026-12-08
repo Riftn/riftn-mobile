@@ -6440,6 +6440,7 @@
     "turnedOff": "यो पोस्टको लागि टिप्पणीहरू बन्द छन्",
     "noQuotesYet": "अझै उद्धरण छैन।",
     "noRepostsYet": "अझै रिपोस्ट छैन।",
+    "timeNow": "भर्खरै",
     "timeSeconds": "{{count}} से.",
     "timeMinutes": "{{count}} मि.",
     "timeHours": "{{count}} घं.",

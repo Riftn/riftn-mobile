@@ -6451,6 +6451,7 @@
     "turnedOff": "Kommentarer är avstängda för det här inlägget",
     "noQuotesYet": "Inga citat än.",
     "noRepostsYet": "Inga reposts än.",
+    "timeNow": "just nu",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} tim",

@@ -6432,6 +6432,7 @@
     "turnedOff": "Коментарите са изключени за тази публикация",
     "noQuotesYet": "Няма цитати все още.",
     "noRepostsYet": "Няма репостове все още.",
+    "timeNow": "току-що",
     "timeSeconds": "{{count}} сек",
     "timeMinutes": "{{count}} мин",
     "timeHours": "{{count}} ч",

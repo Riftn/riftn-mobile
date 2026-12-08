@@ -6441,6 +6441,7 @@
     "turnedOff": "මෙම සටහන සඳහා අදහස් අක්‍රිය කර ඇත",
     "noQuotesYet": "තවම උපුටා ගැනීම් නැත.",
     "noRepostsYet": "තවම නැවත පළ කිරීම් නැත.",
+    "timeNow": "දැන්මම",
     "timeSeconds": "තත්. {{count}}",
     "timeMinutes": "මිනි. {{count}}",
     "timeHours": "පැය {{count}}",

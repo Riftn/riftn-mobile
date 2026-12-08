@@ -6349,6 +6349,7 @@
     "turnedOff": "この投稿ではコメントが無効になっています",
     "noQuotesYet": "引用がまだありません。",
     "noRepostsYet": "リポストがまだありません。",
+    "timeNow": "たった今",
     "timeSeconds": "{{count}}秒",
     "timeMinutes": "{{count}}分",
     "timeHours": "{{count}}時間",

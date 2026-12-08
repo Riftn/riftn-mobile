@@ -6427,6 +6427,7 @@
     "turnedOff": "Kommentarer er deaktivert for dette innlegget",
     "noQuotesYet": "Ingen sitater ennå.",
     "noRepostsYet": "Ingen reposts ennå.",
+    "timeNow": "akkurat nå",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} t",

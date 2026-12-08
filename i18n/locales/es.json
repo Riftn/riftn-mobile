@@ -5202,6 +5202,7 @@
     "turnedOff": "Los comentarios están desactivados para esta publicación",
     "noQuotesYet": "Aún no hay citas.",
     "noRepostsYet": "Aún no hay reposts.",
+    "timeNow": "ahora mismo",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} h",
