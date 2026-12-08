@@ -1,5 +1,6 @@
 import BadgeArtwork from "../common/BadgeArtwork";
 import React from "react";
+import { formatCount } from "../../libs/format-count";
 import { View, Text, TouchableOpacity, ImageSourcePropType } from "react-native";
 import SmartImage from "../common/SmartImage";
 import { useTranslation } from "react-i18next";
@@ -26,6 +27,8 @@ export interface LBRow {
   subscribers: number;
   directReferrals?: number;
   secondaryReferrals?: number;
+  /** Affiliates board, "Link views" switch: visitors who opened the invite link. */
+  linkViews?: number;
   /** OG challenge: DHB the brought-back holders hold. */
   ogDhb?: number;
   delta?: number;
@@ -83,6 +86,8 @@ const LeaderboardRowItem: React.FC<Props> = ({ item, sort, period, onPress }) =>
     valueText = holders;
     // Two lines so the DHB total never squeezes the name on a phone.
     valueSub = item.ogDhb ? t("leaderboard.tokenAmount", { amount: formatCompactNumber(item.ogDhb) }) : null;
+  } else if (sort === "affiliates" && typeof item.linkViews === "number") {
+    valueText = t("leaderboard.linkViewsCount", { count: item.linkViews, views: formatCount(item.linkViews) });
   } else if (sort === "affiliates") {
     const direct = t("leaderboard.directReferrals", { count: item.directReferrals ?? 0 });
     // Tier 2 is only meaningful once someone has it, so it stays off the row
