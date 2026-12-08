@@ -38,7 +38,8 @@ import ExternalStreamingOverlay, { useProducerCredentials } from "../components/
 import LiveFeedPreview from "../components/common/LiveFeedPreview";
 import Wifi from "lucide-react-native/dist/esm/icons/wifi";
 import { hlsUrlFor } from "../libs/live-ingest";
-import TipAnimationsOverlay from "../components/LiveProducer/TipAnimationsOverlay";
+import TipCoinFlight from "../components/LiveProducer/TipCoinFlight";
+import { coinFlightPlan } from "../libs/coin-flight";
 import ReactionOverlay from "../components/LiveProducer/ReactionOverlay";
 import LiveEventBanner from "../components/LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../components/LiveViewer/LiveEventBanner";
@@ -93,6 +94,8 @@ type RouteParams = {
  * the voice, which is what WebRTC gives up first. Deliberately far below
  * "not great" — this is for a broadcast that is failing, not a soft one.
  */
+/** A tip stays for as long as its coins take to reach the streamer. */
+const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 const STARVED_FPS = 5;
 const STARVED_KBPS = 150;
 /** Consecutive bad samples before it is called (2s each — see WebRTCPublisher). */
@@ -195,7 +198,7 @@ const LiveProducerScreen: React.FC = () => {
     items: tipEffects,
     enqueueFromGift,
     clearAll,
-  } = useTipAnimations({ maxConcurrent: 2 });
+  } = useTipAnimations({ maxConcurrent: 2, durationMs: coinFlightDuration });
   const { flow: reactionFlow, addReaction, clearReactions } = useReactions();
   // Stream paused/resumed state
   const [streamPaused, setStreamPaused] = useState(false);
@@ -1734,7 +1737,7 @@ const LiveProducerScreen: React.FC = () => {
           <ReactionOverlay flow={reactionFlow} />
 
           {/* Tip Animations Overlay */}
-          <TipAnimationsOverlay items={tipEffects} />
+          <TipCoinFlight items={tipEffects} />
 
           {/* Stream paused overlay with countdown */}
           {streamPaused && stage === "live" ? (
