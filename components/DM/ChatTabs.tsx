@@ -24,7 +24,7 @@ const BEAM = { position: "absolute" as const, left: 12, right: 12, bottom: 0, he
 const SHEET_BG = "#0e0e10";
 
 /**
- * Groups on/off at the start of the tab row (Requests 14565c2a). Off, the
+ * Groups on/off in the tab row, right after Saved (Requests 14565c2a). Off, the
  * list keeps one-to-one chats only and groups stay under the Groups tab.
  * Written dark; System Light turns it around as it renders.
  */
@@ -56,12 +56,12 @@ export function ChatGroupsSwitch({ on, onChange }: { on: boolean; onChange: (nex
   );
 }
 
-const GROUPS_SWITCH = { height: 32, flexDirection: "row" as const, alignItems: "center" as const, gap: 8, paddingLeft: 2, paddingRight: 12, marginRight: 4 };
+const GROUPS_SWITCH = { height: 32, flexDirection: "row" as const, alignItems: "center" as const, gap: 8, paddingLeft: 12, paddingRight: 2, marginLeft: 4 };
 const GROUPS_TRACK = { width: 28, height: 16, borderRadius: 8, borderWidth: 1, borderColor: "#A1A1AA", backgroundColor: "rgba(255,255,255,0.09)" };
 const GROUPS_KNOB = { position: "absolute" as const, top: 2, left: 2, width: 10, height: 10, borderRadius: 5 };
-const GROUPS_RULE = { position: "absolute" as const, right: 0, top: 8, bottom: 8, width: 1, backgroundColor: "rgba(255,255,255,0.12)" };
+const GROUPS_RULE = { position: "absolute" as const, left: 0, top: 8, bottom: 8, width: 1, backgroundColor: "rgba(255,255,255,0.12)" };
 
-export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, onHold, bare, leading }: {
+export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, onHold, bare, leading, after }: {
   tabs: ChatTabView[];
   active: string;
   unread: Record<string, number>;
@@ -71,8 +71,10 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
   onHold: (tab: ChatTabView) => void;
   /** Only the chips: new tab and edit tabs live in the Messages menu, pinned beside the row. */
   bare?: boolean;
-  /** Before the first tab (the Groups on/off switch). */
+  /** Before the first tab. */
   leading?: React.ReactNode;
+  /** Shown right after the tab with this id (the Group chats switch after Saved). */
+  after?: { id: string; node: React.ReactNode };
 }) {
   const { t } = useTranslation();
   const accent = useChatCardAccent();
@@ -103,8 +105,8 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
         const on = tab.id === active;
         const n = unread[tab.id] || 0;
         return (
+          <React.Fragment key={tab.id}>
           <Pressable
-            key={tab.id}
             testID={`chat-tab-${tab.id}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
@@ -124,6 +126,8 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
               </View>
             )}
           </Pressable>
+          {after?.id === tab.id && after.node}
+          </React.Fragment>
         );
       })}
       {!bare && (<>

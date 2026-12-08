@@ -993,12 +993,12 @@ const DirectMessagesInner: React.FC = () => {
             <View testID="dm-tabs-row" style={{ flexDirection: "row", marginTop: 8, paddingBottom: 2 }}>
               <ChatTabBar
                 bare
-                leading={<ChatGroupsSwitch on={groupsShown} onChange={(next) => {
+                after={{ id: "saved", node: <ChatGroupsSwitch on={groupsShown} onChange={(next) => {
                   setAppPref("messagesGroups", next);
                   toastSuccess(next
                     ? t("chatTabs.groupsShown", { defaultValue: "Group chats shown" })
                     : t("chatTabs.groupsHidden", { defaultValue: "Group chats hidden. The Groups tab still has them" }));
-                }} />}
+                }} /> }}
                 tabs={[...tabRowTabs, savedTab, archiveTab]}
                 active={activeTab}
                 unread={tabUnread}
