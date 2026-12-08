@@ -1,13 +1,8 @@
+import * as SecureStore from "expo-secure-store";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { storage } from "./storage";
 
-/**
- * Android keeps AsyncStorage in one SQLite file capped at 6 MB. When it is full
- * every write throws "database or disk is full (code 13 SQLITE_FULL)", and the
- * first write that matters is the login session. These helpers make sure a full
- * store never blocks sign-in: free our own disposable caches, retry, and as a
- * last resort keep the value in MMKV (a plain file with no size cap).
- */
+/** Recognise a full Android cache so disposable entries can be cleared. */
 export function isStorageFullError(error: unknown): boolean {
   const message =
     typeof error === "string"
@@ -49,64 +44,73 @@ export function freeAsyncStorageSpace(): Promise<number> {
 
 const FALLBACK_PREFIX = "asfallback:";
 
-/**
- * AsyncStorage-shaped store for values that must always save (the Supabase
- * session). Writes that AsyncStorage refuses land in MMKV instead.
- */
+// Index only the key names. A signed-out marker in SecureStore prevents
+// interrupted cleanup from resurrecting a legacy session after restart.
+const SECURE_PREFIX = "identity.";
+const INDEX_PREFIX = "identity-index:";
+let pending: Promise<void> = Promise.resolve();
+
+function serialized<T>(operation: () => Promise<T>): Promise<T> {
+  const result = pending.then(operation);
+  pending = result.then(() => undefined, () => undefined);
+  return result;
+}
+
+async function saveSession(key: string, value: string): Promise<void> {
+  await SecureStore.setItemAsync(SECURE_PREFIX + key, value);
+  storage.set(INDEX_PREFIX + key, "1");
+  storage.delete(FALLBACK_PREFIX + key);
+  await AsyncStorage.removeItem(key);
+}
+
+async function readSession(key: string): Promise<string | null> {
+  // Keychain values may outlive an iOS installation. Only use a session
+  // published by this installation, even if its key name is predictable.
+  if (storage.getString(INDEX_PREFIX + key)) {
+    const secure = await SecureStore.getItemAsync(SECURE_PREFIX + key);
+    return secure || null;
+  }
+  const legacy = storage.getString(FALLBACK_PREFIX + key) ?? await AsyncStorage.getItem(key);
+  if (legacy != null) await saveSession(key, legacy);
+  return legacy;
+}
+
 export const resilientAsyncStorage = {
-  async getItem(key: string): Promise<string | null> {
-    // The MMKV copy only exists while AsyncStorage refused the newest write,
-    // so it is always the fresher one.
-    const fallback = storage.getString(FALLBACK_PREFIX + key);
-    if (fallback !== undefined) return fallback;
-    try {
-      return await AsyncStorage.getItem(key);
-    } catch {
-      return null;
-    }
+  getItem(key: string) {
+    return serialized(() => readSession(key));
   },
-  async setItem(key: string, value: string): Promise<void> {
-    try {
-      await AsyncStorage.setItem(key, value);
-      storage.delete(FALLBACK_PREFIX + key);
-      return;
-    } catch (error) {
-      if (isStorageFullError(error)) {
-        await freeAsyncStorageSpace();
-        try {
-          await AsyncStorage.setItem(key, value);
-          storage.delete(FALLBACK_PREFIX + key);
-          return;
-        } catch {
-          // still full: keep it in MMKV below
-        }
-      }
-    }
-    storage.set(FALLBACK_PREFIX + key, value);
+  setItem(key: string, value: string) {
+    return serialized(() => saveSession(key, value));
   },
-  async removeItem(key: string): Promise<void> {
-    storage.delete(FALLBACK_PREFIX + key);
-    try {
-      await AsyncStorage.removeItem(key);
-    } catch {
-      // nothing left to remove
-    }
+  removeItem(key: string) {
+    return serialized(() => saveSession(key, ""));
   },
 };
 
-/** Drop MMKV fallback copies whose original key matches, e.g. on sign-out. */
-export function clearFallbackKeys(
-  match: (key: string, value: string) => boolean,
-): void {
-  try {
-    for (const full of storage.getAllKeys()) {
-      if (!full.startsWith(FALLBACK_PREFIX)) continue;
-      const key = full.slice(FALLBACK_PREFIX.length);
-      if (match(key, storage.getString(full) ?? "")) storage.delete(full);
+export async function sessionKeys(): Promise<string[]> {
+  const keys = new Set<string>(await AsyncStorage.getAllKeys());
+  for (const name of storage.getAllKeys()) {
+    for (const prefix of [INDEX_PREFIX, FALLBACK_PREFIX]) {
+      if (name.startsWith(prefix)) keys.add(name.slice(prefix.length));
     }
-  } catch {
-    // nothing to clear
   }
+  return [...keys].filter(key => /^sb-.+-auth-token$/.test(key));
+}
+
+export function clearIdentitySessions(preserveUid?: string): Promise<void> {
+  return serialized(async () => {
+    for (const key of await sessionKeys()) {
+      if (preserveUid) {
+        const raw = await readSession(key);
+        try {
+          if (raw && JSON.parse(raw)?.user?.id === preserveUid) continue;
+        } catch {
+          // An unreadable record cannot prove ownership.
+        }
+      }
+      await saveSession(key, "");
+    }
+  });
 }
 
 /**

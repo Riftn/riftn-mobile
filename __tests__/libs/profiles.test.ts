@@ -1,3 +1,5 @@
+import { resilientAsyncStorage } from '../../libs/storage-full';
+import { storage } from '../../libs/storage';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -80,6 +82,7 @@ async function seedAccountB(): Promise<void> {
 describe('libs/profiles', () => {
   beforeEach(async () => {
     mockStore.__clear();
+    storage.delete('identity-index:sb-example-auth-token');
     await AsyncStorage.clear();
     jest.clearAllMocks();
   });
@@ -123,7 +126,8 @@ describe('libs/profiles', () => {
     const session = JSON.stringify({ user: { id: 'uid-a' }, access_token: 'identity-token', refresh_token: 'identity-refresh' });
     await AsyncStorage.setItem(key, session);
     await stageIncomingIdentity('uid-a');
-    expect(await AsyncStorage.getItem(key)).toBe(session);
+    expect(await resilientAsyncStorage.getItem(key)).toBe(session);
+    expect(await AsyncStorage.getItem(key)).toBeNull();
     expect(await SecureStore.getItemAsync('auth_token')).toBeNull();
   });
 
@@ -141,7 +145,7 @@ describe('libs/profiles', () => {
     await AsyncStorage.setItem(key, JSON.stringify({ user: { id: 'uid-a' }, access_token: 'a-access', refresh_token: 'a-refresh' }));
     await adoptCurrentProfile();
     // Google lands the next account's session before A's keys are cleared.
-    await AsyncStorage.setItem(key, JSON.stringify({ user: { id: 'uid-b' }, access_token: 'b-access', refresh_token: 'b-refresh' }));
+    await resilientAsyncStorage.setItem(key, JSON.stringify({ user: { id: 'uid-b' }, access_token: 'b-access', refresh_token: 'b-refresh' }));
     await stageIncomingIdentity('uid-b');
     const saved = await getProfile('uid-a');
     expect(saved?.session?.supabase?.refresh_token).toBe('a-refresh');

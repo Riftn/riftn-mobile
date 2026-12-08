@@ -10,8 +10,7 @@ import { createSupabaseRelayFetch } from "../libs/supabaseRelayFetch";
 
 export const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    // Never AsyncStorage directly: on Android it is a 6 MB SQLite file, and a
-    // full one made every sign-in fail with SQLITE_FULL.
+    // SecureStore also migrates sessions saved by earlier app versions.
     storage: resilientAsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
