@@ -103,9 +103,7 @@
     "loading": "Hledáme sponzora…",
     "noAds": "Žádné sponzorované videa nejsou k dispozici v současné době. Můžete stále poslat tokenový tip.",
     "progress": "{{seconds}} / 30 sekund ověřeno · Tvůrce sdílí ${{amount}}",
-    "receipt": "${{amount}} přidáno do příjmů tvůrce z reklamy. Splacení tokenů je v pořádku.",
     "revenue": "Vaše příjmy z reklamy · ${{amount}}",
-    "revenueDescription": "Příjmy z reklamy a podpora tvůrce, čeká se na splacení tokenů.",
     "sponsoredBy": "Sponzorováno {{advertiser}}",
     "watch": "Zhlédněte reklamu, abyste podpořili tohoto tvůrce"
   },

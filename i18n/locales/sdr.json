@@ -82,10 +82,8 @@
     "step": "अकाउंट कंट्रोल ले https://riftn.com/mcp के OAuth कनेक्टर जइसन जोड़ा, Riftn में साइन इन करा आउर पहुँच देवेक पहिले अनुमति देखा।"
   },
   "creatorSupport": {
-    "receipt": "${{amount}} creator ad geliriye eklendi. token anlaşması bekliyor.",
     "sponsoredBy": "Sponsored by {{advertiser}}",
     "campaignLabel": "क्रिएटर सपोर्ट विज्ञापन",
-    "revenueDescription": "विज्ञापन आउर क्रिएटर सपोर्ट से कमाई, टोकन निपटारा कर इंतजार में।",
     "noAds": "अभी कोनो स्पॉन्सर वीडियो नखे। तोयँ फिर भी टोकन टिप भेज सकबे।",
     "explanation": "30 सेकंड देखा। स्पॉन्सर क्रिएटर कर हिस्सा देवेला; तोयं कुछो नाय देबे।",
     "loadError": "विज्ञापन लोड नी होय पारलक।",

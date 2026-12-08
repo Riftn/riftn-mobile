@@ -17592,13 +17592,12 @@
     "close": "Ad afsluiten",
     "progress": "{{seconds}} / 30 seconden geverifieerd · Creator-aandeel ${{amount}}",
     "revenue": "Uw adverteren opbrengst · ${{amount}}",
-    "revenueDescription": "Inkomsten uit advertenties en ondersteuning van makers, in afwachting van afwikkeling van tokens.",
     "noAds": "Geen gesponsorde video’s beschikbaar op dit moment. U kunt nog steeds een token-tip sturen.",
     "loadError": "Kon advertentie niet laden.",
     "loading": "Een sponsor zoeken…",
     "campaignDescription": "Laat bezoekers creators steunen door 30 seconden te bekijken. Vereist een goedgekeurde video van minimaal 30 seconden, geüpload via het webadverteringsportaal.",
     "watch": "Kijk een advertentie om deze creator te ondersteunen",
-    "receipt": "${{amount}} toegevoegd aan de advertentie-inkomsten van de maker. tokenafrekening is in behandeling."
+    "added": "${{amount}} toegevoegd aan de advertentie-inkomsten van de maker."
   },
   "liveOverlay": {
     "showCreatorChat": "De chat van de maker in beeld tonen",

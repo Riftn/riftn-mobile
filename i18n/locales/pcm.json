@@ -90,7 +90,6 @@
   "creatorSupport": {
     "explanation": "Watch for 30 seconds. Di sponsor dey pay di creator revenue share; you no go pay anything.",
     "noAds": "No sponsor video dey now. You fit still send token tip.",
-    "receipt": "${{amount}} don enter di creator ad revenue. Token settlement still dey wait.",
     "revenue": "Your ad money · ${{amount}}",
     "campaignDescription": "Make pipo watch 30 seconds. Need video wey get approval, wey be 30 seconds, upload am for web advertising portal.",
     "campaignLabel": "Creator support ads",
@@ -98,7 +97,6 @@
     "loadError": "Ad no fit load.",
     "loading": "Finding a sponsor…",
     "progress": "{{seconds}} / 30 seconds verified · Creator share ${{amount}}",
-    "revenueDescription": "Revenue from ad wey dey come and creator support, we dey wait for token settlement.",
     "sponsoredBy": "Sponsored by {{advertiser}}",
     "watch": "Watach ad to support dis creator"
   },

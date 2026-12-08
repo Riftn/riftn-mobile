@@ -103,9 +103,7 @@
     "loading": "Mencari sponsor…",
     "noAds": "Tiada video penaja tersedia buat masa ini. Anda masih boleh menghantar tip token.",
     "progress": "{{seconds}} / 30 saat disahkan · Perkongsian pengkarya ${{amount}}",
-    "receipt": "${{amount}} ditambah kepada pendapatan iklan pembuat. penyelesaian token masih menunggu.",
     "revenue": "Pendapatan iklan anda · ${{amount}}",
-    "revenueDescription": "Hasil daripada iklan dan sokongan pengkarya, menunggu penyelesaian token.",
     "sponsoredBy": "Ditaja oleh {{advertiser}}",
     "watch": "Tonton iklan untuk menyokong pencipta ini"
   },

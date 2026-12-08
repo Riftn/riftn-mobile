@@ -103,9 +103,7 @@
     "loading": "Å finne en sponsor …",
     "noAds": "Ingen sponsorvideoer er tilgjengelige akkurat nå. Du kan fortsatt sende et symbolsk tips.",
     "progress": "{{seconds}} / 30 sekunder verifisert · Skaper deler ${{amount}}",
-    "receipt": "${{amount}} lagt til skaperens annonseinntekter. Tokenoppgjør venter.",
     "revenue": "Annonseinntektene dine · ${{amount}}",
-    "revenueDescription": "Inntekter fra annonser og støtte for skapere, avventer tokenoppgjør.",
     "sponsoredBy": "Sponset av {{advertiser}}",
     "watch": "Se en reklame for å støtte denne skaperen"
   },

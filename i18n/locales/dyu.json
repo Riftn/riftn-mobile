@@ -88,7 +88,6 @@
     "what": "Posti ani profil minnu bɛ kɛnɛ kan, olu kalan. Ni OAuth kɔnti sirili bɛ, i bɛ se ka i ka profil ani siraba mara, ka posti ani kɔmentɛri kɛ, ka mɔgɔw tugu, ka notifikasɔnw kalan, ka bukmarkw mara ani ka imaji, videwo, odiyo ani 3D fɛnw kɛ. Kɛli bɛ Riftn ka sɔrɔ kɛli sariya kɔrɔw kɛ."
   },
   "creatorSupport": {
-    "receipt": "${{amount}} farala dabɔbaga ka reklamu sɔrɔ kan. Tokɛn sarali bɛ makɔnɔni na.",
     "campaignDescription": "A to mɔgɔ minw be filɛli kɛ, olu ka dɛmɛ don u ka danfɛnw na miniti 30 kɔnɔ. O kama, a ka ɲi ka videwo dɔ bila sen kan min be se ka kɛ sekɔnti 30 ye.",
     "campaignLabel": "Ka dɛmɛ don piblisitew la",
     "close": "O kɔ, a ye n' ka soow lɔ",
@@ -98,7 +97,6 @@
     "noAds": "O kama, a ma fɔ ko mɔgɔ si tɛna se ka sinsin o filimu la. I be se ka to ka taga dogo yɔrɔ dɔ la.",
     "progress": "{{seconds}} / 30 segindi verified · Danbaga be ${{amount}}",
     "revenue": "I ka reklame saraba · ${{amount}}",
-    "revenueDescription": "O kama, u ye wari caaman sɔrɔ u ka piblisitew la ani u ye dɛmɛ don u danbaga fɛ.",
     "sponsoredBy": "A ka dɛmɛ don {{advertiser}}",
     "watch": "A filɛ, an be se ka dɛmɛ don o danbaga fɛ cogo min na"
   },

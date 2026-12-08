@@ -103,9 +103,7 @@
     "loading": "Mahanap ang isang tagapondado...",
     "noAds": "Walang available na mga video ng sponsor sa ngayon. Maaari ka pa ring magpadala ng tip sa token.",
     "progress": "{{seconds}}/ 30 segundo ang beripikado · Ibinahagi ng creator ang $ {{amount}}",
-    "receipt": "Ang ${{amount}} ay idinagdag sa kita sa ad ng tagagawa. ang pagtutugon sa token ay nakapaloob na.",
     "revenue": "Ang iyong kita sa ad · $ {{amount}}",
-    "revenueDescription": "Kita mula sa mga ad at suporta ng tagalikha, naghihintay ng pag - areglo ng token.",
     "sponsoredBy": "Na - sponsor ni {{advertiser}}",
     "watch": "Manood ng ad para suportahan ang tagalikha na ito"
   },

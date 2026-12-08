@@ -104,9 +104,7 @@
     "loading": "Ịchọta onye nkwado...",
     "noAds": "Enweghị vidiyo nkwado dị ugbu a. Ị ka nwere ike iziga akara ngosi.",
     "progress": "{{seconds}} / 30 sekọnd kwupụtara · Onye kere òkè ${{amount}}",
-    "receipt": "${{amount}} gbakwunyere na ego mgbasa ozi nke onye okike. Ndozi mgbaàmà na-echere.",
     "revenue": "Ego mgbasa ozi gị · ${{amount}}",
-    "revenueDescription": "Inweta ego site na mgbasa ozi na nkwado ndị na-emepụta ihe, na-echere mmezi mgbaàmà.",
     "watch": "Lelee mgbasa ozi iji kwado onye mmepụta a"
   },
   "maboroshiShowcase": {

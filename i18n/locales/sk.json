@@ -103,9 +103,7 @@
     "loading": "Hľadá sa sponzor...",
     "noAds": "Momentálne nie sú k dispozícii žiadne sponzorské videá. Stále môžeš poslať prepitné v podobe tokenu.",
     "progress": "{{seconds}} / 30 sekúnd overené · Podiel tvorcu ${{amount}}",
-    "receipt": "${{amount}} pridaný do príjmového príjmu tvorcu. Rozhodnutie o tokenoch je v priebehu.",
     "revenue": "Vaše príjmy z reklamy · ${{amount}}",
-    "revenueDescription": "Príjmy z reklám a podpory tvorcov čakajúce na zúčtovanie tokenu.",
     "sponsoredBy": "Sponzoruje: {{advertiser}}",
     "watch": "Pozrite si reklamu na podporu tohto tvorcu"
   },

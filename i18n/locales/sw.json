@@ -129,9 +129,7 @@
     "loading": "Inatafuta mdhamini...",
     "noAds": "Hakuna video za mdhamini zinazopatikana kwa sasa. Bado unaweza kutuma kidokezi cha tokeni.",
     "progress": "{{seconds}} /sekunde 30 zimethibitishwa · Kushiriki kwa muundaji ${{amount}}",
-    "receipt": "${{amount}} imeongezwa kwenye mapato ya tangazo la mtengenezaji. Malipo ya ishara yanasubiri.",
     "revenue": "Mapato yako ya matangazo · ${{amount}}",
-    "revenueDescription": "Mapato kutoka kwa matangazo na usaidizi wa waundaji, wakisubiri malipo ya ishara.",
     "sponsoredBy": "Imefadhiliwa na {{advertiser}}",
     "watch": "Tazama tangazo ili kumsaidia mtengenezaji huyu"
   },

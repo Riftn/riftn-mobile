@@ -103,9 +103,7 @@
     "loading": "Etsitään sponsoria...",
     "noAds": "Sponsorivideoita ei ole juuri nyt saatavilla. Voit silti lähettää polettivihjeen.",
     "progress": "{{seconds}} / 30 sekuntia vahvistettu · Luoja jakaa ${{amount}}",
-    "receipt": "${{amount}} lisättiin tekijän mainostuloihin. tokenin ratkaisu on vireillä.",
     "revenue": "Mainostulosi · ${{amount}}",
-    "revenueDescription": "Mainoksista ja luoja tukea, odottaa tokenin maksamista.",
     "sponsoredBy": "Tuettu {{advertiser}}",
     "watch": "Katso mainos tukeaksesi tätä tekijää"
   },

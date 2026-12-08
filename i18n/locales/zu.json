@@ -103,9 +103,7 @@
     "loading": "Kutholakala umxhasi…",
     "noAds": "Awekho amavidiyo abaxhasi atholakalayo njengamanje. Usengathumela ithokheni yethiphu.",
     "progress": "{{seconds}} / 30 imizuzwana iqinisekisiwe · Isabelo somdali ${{amount}}",
-    "receipt": "${{amount}} yengezwe emalini yezikhangiso yomdali. ukuxazululwa kwethokheni kulindile.",
     "revenue": "Imali yakho yezikhangiso · ${{amount}}",
-    "revenueDescription": "Imali evela ezikhangisweni nasekusekelweni komdali, ilinde ukuxazululwa kwethokheni.",
     "sponsoredBy": "Ixhaswe ngu {{advertiser}}",
     "watch": "Buka isikhangiso ukuze usekele lo msunguli"
   },

@@ -104,9 +104,7 @@
     "loading": "寻找赞助商…",
     "noAds": "暂时没有可用的赞助视频。您仍然可以发送一个token小费。",
     "progress": "{{seconds}} / 30 秒认证 · 作者分享 ${{amount}}",
-    "receipt": "${{amount}}已添加到创作者的广告收入中。token settlement待处理。",
     "revenue": "您的广告收入 · ${{amount}}",
-    "revenueDescription": "广告收入和创作者支持，等待代币结算。",
     "sponsoredBy": "由{{advertiser}}赞助"
   },
   "maboroshiShowcase": {

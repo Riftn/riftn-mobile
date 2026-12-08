@@ -129,9 +129,7 @@
     "loading": "Szukam sponsora…",
     "noAds": "W tej chwili nie są dostępne żadne filmy ze sponsorami. Nadal możesz wysłać wskazówkę dotyczącą tokena.",
     "progress": "{{seconds}} / 30 sekund zweryfikowane · Udostępnianie przez twórcę ${{amount}}",
-    "receipt": "${{amount}} dodano do przychodów twórcy z reklam. rozliczenie tokena jest w toku.",
     "revenue": "Twoje przychody z reklam · ${{amount}}",
-    "revenueDescription": "Przychody z reklam i wsparcia twórców, oczekiwanie na rozliczenie tokenów.",
     "sponsoredBy": "Sponsorowane przez {{advertiser}}",
     "watch": "Obejrzyj reklamę wspierającą tego twórcę"
   },
