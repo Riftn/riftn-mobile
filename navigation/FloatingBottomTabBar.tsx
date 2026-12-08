@@ -59,6 +59,8 @@ import { COLOURFUL, COLOURFUL_GRADIENT } from "../theme/colors";
 import { LinearGradient } from "expo-linear-gradient";
 import { useKidsMode } from "../hooks/useKidsMode";
 import { useAppPrefs } from "../hooks/useAppPrefs";
+import { GOLD_TINT, navTintFor, type NavTint } from "../libs/navBadgeColours";
+import { getBadgeName, resolveBadgeBalance, resolveBadgeLock, resolveBadgeUsername } from "../libs/misc";
 import StageMiniPlayer from "../components/Stages/StageMiniPlayer";
 import { useStages } from "../context/StageContext";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../components/common/Reorder";
@@ -73,14 +75,45 @@ const SCROLL_HINT_SEEN_KEY = "dehub:navScrollHintSeen";
 
 const NAV_EDGE_PAD = 4; // matches web's pl-1/pr-1
 
-// Settings > Appearance > "Bottom bar colour: Gold" (web styles/nav-gold.css):
-// a dark bar with a gold rim, gold icons and a soft gold glow, the same in
-// every theme. A personal choice, off by default.
-const GOLD = "#E8B647";
-const GOLD_ACTIVE = "#FFD56E";
-const GOLD_RIM = "#E2AD35";
-const GOLD_CENTRE = "#FFD36A";
-const useNavGold = () => useAppPrefs().navBarColour === "gold";
+// Settings > Appearance > "Bottom bar colour: Gold / My badge colour" (web
+// styles/nav-gold.css): a dark bar with a coloured rim, coloured icons and a
+// soft glow, the same in every theme. Gold, or the colour of the badge tier
+// you hold (libs/navBadgeColours). A personal choice, off by default.
+interface NavTintStyles {
+  ink: string;
+  hi: string;
+  dock: ViewStyle;
+  surface: ViewStyle;
+  centre: ViewStyle;
+  glyph: ViewStyle;
+  active: ViewStyle;
+}
+const tintCache = new Map<string, NavTintStyles>();
+function tintStyles(t: NavTint): NavTintStyles {
+  let s = tintCache.get(t.ink);
+  if (!s) {
+    s = {
+      ink: t.ink,
+      hi: t.hi,
+      dock: { boxShadow: `0px 0px 4px rgba(${t.glow},0.55), 0px 0px 18px rgba(${t.glow},0.42)` },
+      surface: { ...StyleSheet.absoluteFillObject, borderRadius: NAV_PILL_RADIUS, backgroundColor: t.fill, borderWidth: 1.5, borderColor: t.ink },
+      centre: { backgroundColor: `rgba(${t.glow},0.10)`, borderWidth: 1.5, borderColor: t.ink, boxShadow: `0px 0px 12px rgba(${t.glow},0.6), inset 0px 0px 8px rgba(${t.glow},0.22)` },
+      glyph: glowIcon(t.hi, 8, 0.7),
+      active: glowIcon(t.hi, 10, 0.9),
+    };
+    tintCache.set(t.ink, s);
+  }
+  return s;
+}
+/** The bar's tint, or null when it follows the theme. */
+function useNavTint(): NavTintStyles | null {
+  const colour = useAppPrefs().navBarColour;
+  const user = useUser();
+  if (colour === "theme") return null;
+  if (colour === "gold" || !user) return tintStyles(GOLD_TINT);
+  const tier = getBadgeName(resolveBadgeBalance(user as any), { lock: resolveBadgeLock(user as any), username: resolveBadgeUsername(user as any) });
+  return tintStyles(navTintFor(tier));
+}
 const useCentreIcon = (): IconName => (useAppPrefs().navCentre === "camera" ? "Camera" : "Plus");
 
 interface TabDef {
@@ -289,11 +322,11 @@ const NavButton = memo<{
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, isLight, themeChoice } = useAppTheme();
   const colourful = themeChoice === COLOURFUL;
-  const gold = useNavGold();
+  const tint = useNavTint();
   const centreIcon = useCentreIcon();
   const scale = useRef(new NativeAnimated.Value(1)).current;
-  const iconColor = gold
-    ? isActive ? GOLD_ACTIVE : GOLD
+  const iconColor = tint
+    ? isActive ? tint.hi : tint.ink
     : isMinimal
     ? isActive ? MINIMAL_TAB_TEXT_ACTIVE : MINIMAL_TAB_TEXT
     : skin
@@ -328,7 +361,7 @@ const NavButton = memo<{
     };
   }, [animProgress, index, scale]);
 
-  if (isCenter && gold) {
+  if (isCenter && tint) {
     return (
       <NativeAnimatedPressable
         accessibilityRole="button"
@@ -339,9 +372,9 @@ const NavButton = memo<{
         style={[styles.centerButton, { width: tabW }, animatedStyle]}
       >
         <KeepDarkScope>
-          <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerGold]}>
-            <View style={styles.goldGlyph}>
-              <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color={GOLD_CENTRE} />
+          <View pointerEvents="none" style={[styles.centerIconWrap, tint.centre]}>
+            <View style={tint.glyph}>
+              <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color={tint.hi} />
             </View>
           </View>
         </KeepDarkScope>
@@ -437,8 +470,8 @@ const NavButton = memo<{
       <View
         style={[
           styles.iconWrap,
-          gold
-            ? isActive ? styles.activeGold : undefined
+          tint
+            ? isActive ? tint.active : undefined
             : isActive && !isMinimal && !(isLight && !skin)
               ? skin?.glow ? glowStyle(skin.glow) : colourful ? styles.activeColourful : styles.activeGlow
               : undefined,
@@ -479,7 +512,7 @@ const ScrollNavButton = memo<{
   const { t: _copy } = _useCopy();
     // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin } = useAppTheme();
-    const gold = useNavGold();
+    const tint = useNavTint();
     const scale = useRef(new NativeAnimated.Value(1)).current;
     useEffect(() => () => scale.stopAnimation(), [scale]);
 
@@ -527,7 +560,7 @@ const ScrollNavButton = memo<{
         <Icon
           name={icon}
           size={20}
-          color={gold ? GOLD : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
+          color={tint ? tint.ink : isMinimal ? MINIMAL_TAB_TEXT : skin ? skin.barIcon : "rgba(255, 255, 255, 0.72)"}
           strokeWidth={1.75}
         />
         {badgeCount > 0 && (
@@ -626,7 +659,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean 
   const { t: _copyNav } = _useCopy();
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, isLight } = useAppTheme();
-  const gold = useNavGold();
+  const tint = useNavTint();
   const insets = useSafeAreaInsets();
   // Recalculate equal slots when the window or attached stage chip changes.
   const { width: screenW } = useWindowDimensions();
@@ -978,15 +1011,15 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean 
         style={[
           styles.navContainer,
           { width: pillWidth },
-          skin ? { borderRadius: skin.barBorder.borderRadius } : isLight && !isMinimal && !gold ? LIGHT_BOTTOM_PILL_SHADOW : null,
+          skin ? { borderRadius: skin.barBorder.borderRadius } : isLight && !isMinimal && !tint ? LIGHT_BOTTOM_PILL_SHADOW : null,
           isLight && !skin && !isMinimal ? styles.noLegacyShadow : null,
-          gold ? styles.goldDock : null,
+          tint ? tint.dock : null,
         ]}
       >
         <NavPillSurface />
-        {gold ? (
+        {tint ? (
           <KeepDarkScope>
-            <View pointerEvents="none" style={[styles.goldSurface, skin ? { borderRadius: skin.square ? 0 : skin.barBorder.borderRadius } : null]} />
+            <View pointerEvents="none" style={[tint.surface, skin ? { borderRadius: skin.square ? 0 : skin.barBorder.borderRadius } : null]} />
           </KeepDarkScope>
         ) : null}
         <Reanimated.ScrollView
@@ -1141,25 +1174,6 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
     boxShadow: "0px 2px 8px rgba(0,0,0,0.18)",
   },
-  // Gold bar (web styles/nav-gold.css): dark fill, gold rim, soft gold glow.
-  goldDock: {
-    boxShadow: "0px 0px 4px rgba(255,200,80,0.55), 0px 0px 18px rgba(255,176,32,0.42)",
-  },
-  goldSurface: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: NAV_PILL_RADIUS,
-    backgroundColor: "rgba(14,10,2,0.78)",
-    borderWidth: 1.5,
-    borderColor: GOLD_RIM,
-  },
-  centerGold: {
-    backgroundColor: "rgba(255,190,60,0.10)",
-    borderWidth: 1.5,
-    borderColor: "#F0BF4C",
-    boxShadow: "0px 0px 12px rgba(255,176,32,0.6), inset 0px 0px 8px rgba(255,200,80,0.22)",
-  },
-  goldGlyph: glowIcon(GOLD_CENTRE, 8, 0.7),
-  activeGold: glowIcon(GOLD_ACTIVE, 10, 0.9),
   // Web: drop-shadow only on the active icon — inactive tabs stay flat/dim.
   activeGlow: glowIcon("#FFFFFF", 8, 0.55),
   // Colourful: the lit tab glows pink.

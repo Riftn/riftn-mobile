@@ -139,7 +139,7 @@ export interface AppPrefs {
   messagesPills: boolean;
   postHeart: boolean;
   /** Bottom bar in the theme's colours, or gold (rim, icons, glow). Theme by default. */
-  navBarColour: 'theme' | 'gold';
+  navBarColour: 'theme' | 'gold' | 'badge';
   /** The bottom bar's middle Create button shows a + or a camera. Plus by default. */
   navCentre: 'plus' | 'camera';
   /** Group, channel and community chats listed in Messages. On by default. */
@@ -277,7 +277,7 @@ function init() {
         chatOwnBubble: parseBool(get('chatOwnBubble'), DEFAULT_APP_PREFS.chatOwnBubble),
         messagesPills: parseBool(get('messagesPills'), DEFAULT_APP_PREFS.messagesPills),
         postHeart: parseBool(get('postHeart'), DEFAULT_APP_PREFS.postHeart),
-        navBarColour: get('navBarColour') === 'gold' ? 'gold' : 'theme',
+        navBarColour: get('navBarColour') === 'gold' ? 'gold' : get('navBarColour') === 'badge' ? 'badge' : 'theme',
         navCentre: get('navCentre') === 'camera' ? 'camera' : 'plus',
         messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
         postLanding: (() => {

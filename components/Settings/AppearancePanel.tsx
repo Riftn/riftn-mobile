@@ -145,6 +145,7 @@ const AppearancePanel: React.FC = () => {
   const navColourOptions = [
     { value: 'theme', label: t('settings.navBarTheme', 'Theme'), description: t('settings.navBarThemeDesc', 'Follows your theme') },
     { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
+    { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
   ];
   const navCentreOptions = [
     { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
@@ -566,7 +567,7 @@ const AppearancePanel: React.FC = () => {
         value={prefs.navBarColour}
         options={navColourOptions}
         onSelect={(value) => {
-          if (value === 'theme' || value === 'gold') setAppPref('navBarColour', value);
+          if (value === 'theme' || value === 'gold' || value === 'badge') setAppPref('navBarColour', value);
         }}
       />
 
