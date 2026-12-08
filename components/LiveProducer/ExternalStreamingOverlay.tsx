@@ -11,6 +11,7 @@ import Wifi from 'lucide-react-native/dist/esm/icons/wifi';
 import { useUser } from '../../context/AuthContext';
 import { copyToClipboard, copySecretToClipboard } from '../../libs/clipboard.utils';
 import { encoderKeyService, type EncoderCredentials } from '../../services/encoder-key.service';
+import SlowKeyframeNotice from './SlowKeyframeNotice';
 
 interface ExternalStreamingOverlayProps {
   encoderKey: string | null;
@@ -19,6 +20,8 @@ interface ExternalStreamingOverlayProps {
   streamKeyLoading: boolean;
   onExitExternal: () => void;
   isLive?: boolean;
+  /** The live this screen belongs to; lets it warn about slow encoder keyframes. */
+  streamId?: string | null;
 }
 
 export function useProducerCredentials(
@@ -81,6 +84,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
   isLive = false,
   serverUrl,
   permanent,
+  streamId,
 }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -117,6 +121,8 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
               'Connect your streaming software using the details below, then start broadcasting.',
             )}
       </Text>
+
+      {isLive ? <SlowKeyframeNotice streamId={streamId} /> : null}
 
       <View className="w-full max-w-xs">
         <View className="flex-row items-center mb-3 bg-white/5 rounded-xl px-3 py-2">

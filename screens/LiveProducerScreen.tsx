@@ -1436,6 +1436,7 @@ const LiveProducerScreen: React.FC = () => {
               streamKeyLoading={streamKeyLoading}
               onExitExternal={handleExitExternal}
               isLive={stage === "live"}
+              streamId={(streamEntity as any)?._id || streamId}
             />
           </View>
         ) : null}
