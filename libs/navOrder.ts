@@ -35,7 +35,7 @@ const SHARED_IDS: Record<string, string> = {
   "screens.accounts": "accounts.title",
   "nav.ads": "nav.advertising",
   "nav.tv": "nav.liveTv",
-  "nav.fractions": "fractions.title",
+  "nav.market": "fractions.title", // The Fractions row, called Market since 2026-12-08: same saved spot.
   "nav.nfts": "nftMarket.title",
   "nav.migrate": "migrate.title",
   "nav.superpowers": "superpowers.title",

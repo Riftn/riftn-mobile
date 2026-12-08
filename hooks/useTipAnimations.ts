@@ -28,6 +28,8 @@ export type GiftMeta = {
 
 type UseTipAnimationsOpts = {
   maxConcurrent?: number;
+  /** How long a gift stays on screen, when it is not the tier's own length. */
+  durationMs?: (amount: number, tier: TipTierKey) => number;
 };
 
 const nowId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -48,6 +50,8 @@ const specFromGift = (gift?: GiftMeta): GiftTierSpec => tierFromGift(gift);
 
 export const useTipAnimations = (opts?: UseTipAnimationsOpts) => {
   const maxConcurrent = opts?.maxConcurrent ?? 2;
+  const durationFor = useRef(opts?.durationMs);
+  durationFor.current = opts?.durationMs;
 
   const [active, setActive] = useState<TipAnimationItem[]>([]);
   const queueRef = useRef<TipAnimationItem[]>([]);
@@ -72,7 +76,7 @@ export const useTipAnimations = (opts?: UseTipAnimationsOpts) => {
   const enqueue = useCallback(
     (item: Omit<TipAnimationItem, "id" | "startedAt" | "durationMs">) => {
       const id = nowId();
-      const durationMs = durationFromTier(item.tier);
+      const durationMs = durationFor.current?.(item.amount, item.tier) ?? durationFromTier(item.tier);
       const full: TipAnimationItem = {
         ...item,
         id,

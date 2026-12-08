@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Bộ sưu tập", "walletTitle": "NFT", "all": "Tất cả", "chains": "Mạng", "showOnProfile": "Hiện trên hồ sơ của tôi", "showOnProfileOn": "Mọi người có thể xem NFT của bạn trong tab Bộ sưu tập.", "showOnProfileOff": "Chỉ bạn mới xem được tab Bộ sưu tập.", "private": "Bộ sưu tập đang ẩn", "privateBody": "Người này giữ riêng các NFT họ sở hữu.", "error": "Hiện không đọc được NFT", "emptyOwn": "Ví của bạn chưa có NFT nào", "empty": "Chưa có NFT nào", "emptyBody": "NFT trên BNB, Base, Ethereum, Polygon và Robinhood sẽ hiện ở đây.", "someFailed": "Hiện không đọc được {{chains}}.", "more": "Xem thêm", "settingsTitle": "Hiện NFT của tôi trên hồ sơ", "settingsDesc": "Tab Bộ sưu tập liệt kê các NFT ví của bạn có trên mọi mạng."},
   "dmVideo": {
     "cover": "Ảnh bìa",
     "trim": "Cắt",
@@ -3032,6 +3033,7 @@
     "webOnlyHint": "Hoàn tất việc này trên riftn.com. Trang sẽ mở trong Safari."
   },
   "nav": {
+    "market": "Chợ",
     "earnings": "Thu nhập",
     "activity": "Hoạt động",
     "playcoins": "Xu chơi",

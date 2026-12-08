@@ -43,6 +43,7 @@ import { getDefaultProfileTab } from "../../libs/profile-default-tab";
 import { getProfileViewDefault } from "../../libs/profileViewMode";
 import { dislikesArePublic } from '../../libs/disliked-posts-store';
 import { likesArePublic } from '../../libs/profile-privacy';
+import { collectedIsPublic } from '../../hooks/useCollectedNfts';
 
 const FallbackAvatar = require("../../assets/default-avatar.png");
 
@@ -526,6 +527,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         defaultView={getProfileViewDefault(data)}
         showDislikesTab={dislikesArePublic((data as any)?.customs)}
         showLikesTab={likesArePublic((data as any)?.customs)}
+        showCollectedTab={collectedIsPublic((data as any)?.customs)}
         likesReceived={likesReceivedOf(data)}
         hasCustomOrder={!!(data as any)?.profileOrderAt}
         onPendingTabConsumed={handlePendingTabConsumed}

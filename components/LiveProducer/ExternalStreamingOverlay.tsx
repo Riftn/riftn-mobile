@@ -11,6 +11,7 @@ import Wifi from 'lucide-react-native/dist/esm/icons/wifi';
 import { useUser } from '../../context/AuthContext';
 import { copyToClipboard, copySecretToClipboard } from '../../libs/clipboard.utils';
 import { encoderKeyService, type EncoderCredentials } from '../../services/encoder-key.service';
+import SlowKeyframeNotice from './SlowKeyframeNotice';
 
 interface ExternalStreamingOverlayProps {
   encoderKey: string | null;
@@ -19,6 +20,10 @@ interface ExternalStreamingOverlayProps {
   streamKeyLoading: boolean;
   onExitExternal: () => void;
   isLive?: boolean;
+  /** The live this screen belongs to; lets it warn about slow encoder keyframes. */
+  streamId?: string | null;
+  /** While live: folds the card back so the stream shows. */
+  onHide?: () => void;
 }
 
 export function useProducerCredentials(
@@ -81,6 +86,8 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
   isLive = false,
   serverUrl,
   permanent,
+  streamId,
+  onHide,
 }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -117,6 +124,8 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
               'Connect your streaming software using the details below, then start broadcasting.',
             )}
       </Text>
+
+      {isLive ? <SlowKeyframeNotice streamId={streamId} /> : null}
 
       <View className="w-full max-w-xs">
         <View className="flex-row items-center mb-3 bg-white/5 rounded-xl px-3 py-2">
@@ -186,6 +195,18 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
         </View>
         <Text className="text-white text-xs font-semibold">{t('liveStudio.open')}</Text>
       </TouchableOpacity>
+
+      {isLive && onHide ? (
+        <TouchableOpacity
+          onPress={onHide}
+          className="mt-5 self-center px-5 h-10 rounded-xl bg-white/10 items-center justify-center"
+          activeOpacity={0.85}
+        >
+          <Text className="text-white/80 text-xs font-semibold">
+            {t('goLive.backToStream', 'Back to my stream')}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
 
       {!isLive && (
         <TouchableOpacity
