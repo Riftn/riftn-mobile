@@ -145,9 +145,7 @@
     "loading": "Mencari sponsor…",
     "noAds": "Tidak ada video sponsor yang tersedia saat ini. Anda masih bisa mengirimkan tip token.",
     "progress": "{{seconds}} / 30 detik diverifikasi · Pembuat berbagi ${{amount}}",
-    "receipt": "${{amount}} ditambahkan ke pendapatan iklan kreator. penyelesaian token tertunda.",
     "revenue": "Pendapatan iklan Anda · ${{amount}}",
-    "revenueDescription": "Pendapatan dari iklan dan dukungan kreator, menunggu penyelesaian token.",
     "sponsoredBy": "Disponsori oleh {{advertiser}}",
     "watch": "Tonton iklan untuk mendukung kreator ini"
   },

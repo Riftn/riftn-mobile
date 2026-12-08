@@ -103,9 +103,7 @@
     "loading": "Homiy topish…",
     "noAds": "Hozirda homiylik videolari mavjud emas. Siz baribir token chayqovini yuborishingiz mumkin.",
     "progress": "{{seconds}} / 30 soniya tasdiqlandi · Ijodkor ulushi ${{amount}}",
-    "receipt": "Ijodkorning reklama daromadiga ${{amount}} qo'shildi. Token bo'yicha hisob-kitob kutilmoqda.",
     "revenue": "Reklama daromadingiz · ${{amount}}",
-    "revenueDescription": "Reklama va ijodkorlarni qo'llab-quvvatlashdan tushgan daromad, tokenlar bo'yicha hisob-kitob kutilmoqda.",
     "sponsoredBy": "{{advertiser}} homiyligida",
     "watch": "Buning uchun reklama ko'rishdan rahmat."
   },

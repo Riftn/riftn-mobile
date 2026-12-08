@@ -55,7 +55,7 @@ function SupportVideo({ ad, wallet, onMessage }: { ad: SupportAd; wallet: string
             setWatched(Number(data.watchedSeconds || 0));
             if (data.credited) {
               player.pause(); setCredited(true);
-              onMessage(t('creatorSupport.receipt', { amount: Number(data.creatorShareUsd).toFixed(4) }));
+              onMessage(t('creatorSupport.added', { amount: Number(data.creatorShareUsd).toFixed(4) }));
             }
           })
           .catch(error => { p.sent = Math.max(0, p.sent - 4); try { player.pause(); } catch {} onMessage(error.message); })

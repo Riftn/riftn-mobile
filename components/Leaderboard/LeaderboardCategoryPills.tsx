@@ -18,12 +18,8 @@ export type SortCategory =
   | "affiliates"
   | "ogChallenge";
 
-/**
- * "assets" is not a leaderboard sort — it's a jump to the Top 100 market table,
- * exactly as on web (LeaderboardPage routes to /app/top-100 on this key). Kept
- * out of SortCategory so it can never reach the leaderboard API as a sort.
- */
-export type PillKey = SortCategory | "assets";
+// Every pill ranks Riftn members; the Top 100 market table is not a leaderboard.
+export type PillKey = SortCategory;
 
 interface CategoryDef {
   key: PillKey;
@@ -43,7 +39,6 @@ const CATEGORIES: CategoryDef[] = [
   { key: "affiliates", label: "leaderboard.affiliates", icon: "share-social-outline" },
   // Invites that brought back original DHB holders (services/og-challenge-leaderboard).
   { key: "ogChallenge", label: "leaderboard.ogChallenge", icon: "trophy-outline" },
-  { key: "assets", label: "leaderboard.assets", icon: "stats-chart-outline" },
 ];
 
 // The iPhone app ranks people by follows, likes and subscribers only: token
@@ -66,8 +61,7 @@ const LeaderboardCategoryPills: React.FC<Props> = ({ active, onSelect }) => {
   const flat = useFlatPage();
   const activeInk = !flat && BRIGHT_INK_THEMES.has(theme) ? "#FFFFFF" : "#0B0B0C";
 
-  // Reorder so the active category is always first. "assets" never becomes
-  // active (it navigates away), so it stays where it is in the list.
+  // Reorder so the active category is always first.
   const ordered = useMemo(() => {
     const idx = VISIBLE_CATEGORIES.findIndex((c) => c.key === active);
     if (idx <= 0) return VISIBLE_CATEGORIES;

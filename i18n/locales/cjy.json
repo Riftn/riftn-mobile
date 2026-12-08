@@ -103,9 +103,7 @@
     "loading": "找赞助商…",
     "noAds": "暂时没有可用的赞助视频。您仍然可以发送一个token小费。",
     "progress": "{{seconds}} / 30 秒认证 · 作者分享 ${{amount}}",
-    "receipt": "${{amount}} 添加到创作者的广告收入中。代币结算待处理。",
     "revenue": "广告收入 · ${{amount}}",
-    "revenueDescription": "广告收入和创作者支持，等待代币结算。",
     "sponsoredBy": "由{{advertiser}}赞助",
     "watch": "看一个广告来支持这位创作者"
   },

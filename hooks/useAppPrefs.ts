@@ -177,7 +177,9 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   halloweenOptOut: false,
   chatOwnBubble: false,
   messagesPills: false,
-  postHeart: true,
+  // Off for everyone: 👍 is the standard one-tap reaction; the heart is a
+  // personal preference in Settings > Appearance, never a platform-wide default.
+  postHeart: false,
 };
 
 let cache: AppPrefs = { ...DEFAULT_APP_PREFS };

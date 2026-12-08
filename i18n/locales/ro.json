@@ -103,9 +103,7 @@
     "loading": "Găsirea unui sponsor...",
     "noAds": "Momentan nu sunt disponibile videoclipuri cu sponsori. Poți trimite în continuare o recompensă sub formă de jeton.",
     "progress": "{{seconds}} / 30 de secunde verificate · Distribuire creator ${{amount}}",
-    "receipt": "${{amount}} adăugat la venitul publicitar al creatorului. decontarea jetoanelor este în așteptare.",
     "revenue": "Veniturile din publicitate · ${{amount}}",
-    "revenueDescription": "Venituri din anunțuri și asistență pentru creatori, în așteptarea decontării tokenului.",
     "sponsoredBy": "Sponsorizat de {{advertiser}}",
     "watch": "Urmărește un anunț pentru a sprijini acest creator"
   },

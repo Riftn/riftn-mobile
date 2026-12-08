@@ -129,9 +129,7 @@
     "loading": "Đang tìm nhà tài trợ…",
     "noAds": "Hiện không có video nhà tài trợ nào. Bạn vẫn có thể gửi tiền boa mã thông báo.",
     "progress": "{{seconds}} / 30 giây đã xác minh · Người sáng tạo chia sẻ ${{amount}}",
-    "receipt": "${{amount}} đã được thêm vào doanh thu quảng cáo của người sáng tạo. Thanh toán bằng mã thông báo đang chờ xử lý.",
     "revenue": "Doanh thu quảng cáo của bạn · ${{amount}}",
-    "revenueDescription": "Doanh thu từ quảng cáo và hỗ trợ người sáng tạo, đang chờ thanh toán token.",
     "sponsoredBy": "Được tài trợ bởi {{advertiser}}",
     "watch": "Xem quảng cáo để ủng hộ người sáng tạo này"
   },

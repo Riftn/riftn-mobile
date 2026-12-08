@@ -103,9 +103,7 @@
     "loading": "Sponsor tapmaq...",
     "noAds": "Hesabatlı sponsorlu videolar bu an əlçatmazdır. Lakin siz token qənaət göndərə bilərsiniz.",
     "progress": "{{seconds}} / 30 saniyə təsdiq olunub · Yaradıcı paylaşma ${{amount}}",
-    "receipt": "${{amount}} yaradıcı şəxsin reklam gəlirinə əlavə edildi. Mötəbər hesablaşma gözləmədədir.",
     "revenue": "Reklam gəliri · ${{amount}}",
-    "revenueDescription": "Reklam və yaradıcı dəstəyindən gələn gəlir, token hesablaşması gözləyir.",
     "sponsoredBy": "{{advertiser}} tərəfindən sponsorluq",
     "watch": "Bu yaradıcıya dəstək olmaq üçün reklama baxın"
   },

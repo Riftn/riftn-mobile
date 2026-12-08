@@ -96,7 +96,6 @@
   },
   "creatorSupport": {
     "explanation": "观看30秒。赞助方支付创作者的收入分成；您不用支付任何费用。",
-    "receipt": "${{amount}}增加了创作者的广告收入。代币结算正在等待处理。",
     "watch": "观看广告支持这个创作者",
     "campaignDescription": "請觀眾通過觀看30秒的視頻來支持創作者。需要至少30秒的已經審核過的視頻，於網路廣告入口上傳。",
     "campaignLabel": "創作者支持廣告",
@@ -106,7 +105,6 @@
     "noAds": "目前沒有贊助影片可用。你仍然可以發送代幣小費。",
     "progress": "{{seconds}}/30秒認證 · 創作者分享${{amount}}",
     "revenue": "你的廣告收入 · ${{amount}}",
-    "revenueDescription": "廣告和創作者支持的收入，等待代幣結算。",
     "sponsoredBy": "由{{advertiser}}贊助"
   },
   "maboroshiShowcase": {

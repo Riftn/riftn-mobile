@@ -129,9 +129,7 @@
     "loading": "Duke kërkuar një sponsor…",
     "noAds": "Nuk ka video sponsorizuese në dispozicion për momentin. Mund të dërgosh ende një bakshish me shenjë (token).",
     "progress": "{{seconds}} / 30 sekonda të verifikuara · Pjesa e krijuesit ${{amount}}",
-    "receipt": "${{amount}} u shtua në të ardhurat nga reklamat të krijuesit. Shlyerja e shenjës (token) është në pritje.",
     "revenue": "Të ardhurat e tua nga reklamat · ${{amount}}",
-    "revenueDescription": "Të ardhurat nga reklamat dhe mbështetja e krijuesit, në pritje të shlyerjes së shenjës (token).",
     "sponsoredBy": "Sponsorizuar nga {{advertiser}}",
     "watch": "Shiko një reklamë për të mbështetur këtë krijues"
   },
