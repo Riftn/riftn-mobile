@@ -28,19 +28,19 @@ const RTL_LANGUAGES = new Set([
 export const isRtlLanguage = (lang: string): boolean => RTL_LANGUAGES.has(lang);
 
 /**
- * Point the native layout direction at the app language, not the phone's.
+ * Keep the layout left to right in every language, Arabic included.
  *
- * React Native only reads the direction at startup, so a change takes effect
- * on the next launch; returns true when it changed so the caller can reload.
- * Without this, choosing Arabic in the app left every screen laid out left to
- * right, and an English choice on an Arabic phone came out mirrored.
+ * Mirroring the whole app for Arabic moved names and avatars to the right and
+ * pushed the side menu off screen. Readers asked for the English layout with
+ * only the words in Arabic: text still lines up right to left by itself
+ * because Text uses its natural alignment. React Native reads the direction
+ * at startup, so this returns true when a mirrored phone needs one reload.
  */
-export function applyLayoutDirection(lang: string): boolean {
-  const rtl = isRtlLanguage(lang);
-  if (I18nManager.isRTL === rtl) return false;
-  I18nManager.allowRTL(rtl);
-  I18nManager.forceRTL(rtl);
-  return true;
+export function applyLayoutDirection(_lang: string): boolean {
+  const wasRtl = I18nManager.isRTL;
+  I18nManager.allowRTL(false);
+  I18nManager.forceRTL(false);
+  return wasRtl;
 }
 
 import en from './locales/en.json';
