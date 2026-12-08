@@ -1,5 +1,4 @@
-
-import { ReactionFlowQueue, liveReactionType, REACTION_STEP_MS, LIVE_REACTION_EMOJI, REACTION_MOTION, reactionPose, MAX_ACTIVE, type LiveReactionType } from '../../libs/live-reaction-flow';
+import { ReactionFlowQueue, liveReactionType, REACTION_STEP_MS, MAX_ACTIVE, MAX_PENDING, fountainPose, fountainDuration, fountainSize, REACTION_SIZE_OWN, type FountainLane } from '../../libs/live-reaction-flow';
 
 function drain(queue: ReactionFlowQueue) {
   const seen = new Map<string, string>();
@@ -12,26 +11,37 @@ function drain(queue: ReactionFlowQueue) {
   return [...seen.values()];
 }
 
+const LANE: FountainLane = { w: 120, h: 400, fromX: 90, fromY: 440 };
+
 describe('live reaction flow', () => {
-  it('paces every click into several particles without replacing another viewer', () => {
+  it('plays one emoji per reaction, in the order they came', () => {
     const queue = new ReactionFlowQueue();
     queue.enqueue('love');
     queue.enqueue('LIKE');
     expect(queue.tick(0).map(item => item.type)).toEqual(['HEART']);
-    expect(drain(queue)).toEqual(['HEART', 'HEART', 'HEART', 'LIKE', 'LIKE', 'LIKE']);
+    expect(drain(queue)).toEqual(['HEART', 'LIKE']);
   });
-  it('gives badge holders more particles while keeping their size and lifetime unchanged', () => {
+  it('gives badge holders a small cluster', () => {
     const ordinary = new ReactionFlowQueue();
     const badge = new ReactionFlowQueue();
     ordinary.enqueue('HEART');
     badge.enqueue('HEART', 14);
-    expect(drain(ordinary)).toHaveLength(3);
-    expect(drain(badge)).toHaveLength(11);
+    expect(drain(ordinary)).toHaveLength(1);
+    expect(drain(badge)).toHaveLength(5);
   });
-  it('handles a busy audience with bounded simultaneous particles and no lost normal clicks', () => {
+  it('keeps up with a busy room: a burst plays out while it is happening', () => {
     const queue = new ReactionFlowQueue();
-    for (let i = 0; i < 100; i++) queue.enqueue(i % 2 ? 'LIKE' : 'HEART');
-    expect(drain(queue)).toHaveLength(300);
+    for (let i = 0; i < 21; i++) queue.enqueue(i % 2 ? 'LIKE' : 'HEART');
+    let now = 0;
+    const seen = new Set<string>();
+    for (; now <= 1500; now += REACTION_STEP_MS) queue.tick(now).forEach(item => seen.add(item.id));
+    // All 21 are in the air within a second and a half, none still waiting.
+    expect(seen.size).toBe(21);
+  });
+  it('never builds a backlog that outlives the moment', () => {
+    const queue = new ReactionFlowQueue();
+    for (let i = 0; i < 500; i++) queue.enqueue('HOT');
+    expect(drain(queue).length).toBeLessThanOrEqual(MAX_PENDING);
   });
   it('clears pending and flying particles when the room ends or changes', () => {
     const queue = new ReactionFlowQueue();
@@ -49,31 +59,43 @@ describe('live reaction flow', () => {
     queue.enqueue('bad');
     expect(queue.busy).toBe(false);
     queue.enqueue('CRY', NaN);
-    expect(drain(queue)).toHaveLength(3);
+    expect(drain(queue)).toHaveLength(1);
   });
-  it('gives every reaction a climb that pops in, rises and fades out', () => {
-    for (const type of Object.keys(LIVE_REACTION_EMOJI) as LiveReactionType[]) {
-      expect(REACTION_MOTION[type].duration).toBeGreaterThanOrEqual(2000);
-      const start = reactionPose(type, 3, 0);
-      const pop = reactionPose(type, 3, 0.07);
-      const end = reactionPose(type, 3, 1);
-      expect(start.rise).toBe(0);
+  it('bursts out of the button, climbs the lane and fades out', () => {
+    for (const own of [true, false]) for (let seed = 1; seed <= 40; seed++) {
+      const start = fountainPose(seed, own, 0, LANE);
+      const swell = fountainPose(seed, own, 0.1, LANE);
+      const end = fountainPose(seed, own, 1, LANE);
+      expect(Math.abs(start.x)).toBeLessThan(1e-9);
+      expect(Math.abs(start.y)).toBeLessThan(1e-9);
       expect(start.opacity).toBe(0);
-      expect(pop.scale).toBeGreaterThan(1.1);
-      expect(end.rise).toBe(1);
+      expect(swell.scale).toBeGreaterThan(1.1);
+      // Ends up the lane, inside its width, and gone.
+      expect(end.y).toBeLessThan(-LANE.h * 0.7);
+      expect(LANE.fromX + end.x).toBeGreaterThan(0);
+      expect(LANE.fromX + end.x).toBeLessThan(LANE.w);
       expect(end.opacity).toBe(0);
     }
   });
-  it('keeps a particle alive for its own reaction\'s duration', () => {
+  it('draws your own reaction bigger and quicker than the room\'s', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      expect(fountainSize(seed, true)).toBe(REACTION_SIZE_OWN);
+      expect(fountainSize(seed, false)).toBeLessThan(REACTION_SIZE_OWN);
+      expect(fountainDuration(seed, true)).toBeLessThan(fountainDuration(seed, false));
+    }
+  });
+  it('keeps a particle alive for its own climb', () => {
     const queue = new ReactionFlowQueue();
     queue.enqueue('SAD');
     const [first] = queue.tick(0);
-    expect(first.expiresAt).toBe(REACTION_MOTION.SAD.duration);
+    expect(first.expiresAt).toBe(fountainDuration(Number(first.id), false));
+    expect(first.own).toBeFalsy();
   });
   it('puts every own tap up at once, one per tap, never more than the lane holds', () => {
     const queue = new ReactionFlowQueue();
     expect(queue.launch('LIKE', 1, 0)).toBe(true);
     expect(queue.tick(0)).toHaveLength(1);
+    expect(queue.tick(0)[0].own).toBe(true);
     for (let i = 1; i < 60; i++) queue.launch('LIKE', 1, i * 20);
     const air = queue.tick(60 * 20);
     expect(air).toHaveLength(MAX_ACTIVE);
@@ -86,22 +108,19 @@ describe('live reaction flow', () => {
     for (let i = 0; i < 50; i++) queue.launch('HEART', 14, i);
     expect(drain(queue).length).toBeLessThanOrEqual(50 + 12);
   });
-  it('moves without jumps: size, fade and tilt change a little per step', () => {
-    for (const type of Object.keys(LIVE_REACTION_EMOJI) as LiveReactionType[]) {
-      let prev = reactionPose(type, 5, 0);
+  it('moves without jumps: place, size, fade and tilt change a little per step', () => {
+    for (const own of [true, false]) for (let seed = 1; seed <= 12; seed++) {
+      let prev = fountainPose(seed, own, 0, LANE);
+      expect(Math.abs(prev.rotate)).toBeLessThan(1e-9);
       for (let i = 1; i <= 1000; i++) {
-        const next = reactionPose(type, 5, i / 1000);
+        const next = fountainPose(seed, own, i / 1000, LANE);
         expect(Math.abs(next.scale - prev.scale)).toBeLessThan(0.05);
         expect(Math.abs(next.opacity - prev.opacity)).toBeLessThan(0.05);
         expect(Math.abs(next.rotate - prev.rotate)).toBeLessThan(2);
-        expect(Math.abs(next.x - prev.x)).toBeLessThan(1);
+        expect(Math.abs(next.x - prev.x)).toBeLessThan(2);
+        expect(Math.abs(next.y - prev.y)).toBeLessThan(2.5);
         prev = next;
       }
-      // It leaves the button from its own column, upright.
-      const start = reactionPose(type, 5, 0);
-      expect(Math.abs(start.x)).toBeLessThan(1e-9);
-      expect(Math.abs(start.rotate)).toBeLessThan(1e-9);
     }
   });
 });
-

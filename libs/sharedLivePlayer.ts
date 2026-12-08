@@ -217,6 +217,46 @@ function settleBehindLiveOnStallIOS(player: VideoPlayer, url: string): () => voi
   return () => subs.forEach((sub) => sub.remove());
 }
 
+/**
+ * Who wants to hear that a live stopped to buffer after it had started (the
+ * viewer uses it to move a struggling phone to the light copy, see
+ * libs/liveLightCopy.ts).
+ */
+const stallListeners = new Map<string, Set<() => void>>();
+
+export function onLiveStall(url: string | null | undefined, listener: () => void): () => void {
+  if (!url) return () => undefined;
+  let set = stallListeners.get(url);
+  if (!set) {
+    set = new Set();
+    stallListeners.set(url, set);
+  }
+  set.add(listener);
+  return () => {
+    set!.delete(listener);
+    if (set!.size === 0 && stallListeners.get(url) === set) stallListeners.delete(url);
+  };
+}
+
+function reportStalls(player: VideoPlayer, url: string): () => void {
+  let played = false;
+  const subs = [
+    player.addListener("playingChange", (event) => {
+      if (event?.isPlaying) played = true;
+    }),
+    player.addListener("statusChange", (event) => {
+      if (event?.status !== "loading" || !played) return;
+      stallListeners.get(url)?.forEach((listener) => {
+        try { listener(); } catch { /* A listener's own problem. */ }
+      });
+    }),
+    player.addListener("sourceChange", () => {
+      played = false;
+    }),
+  ];
+  return () => subs.forEach((sub) => sub.remove());
+}
+
 function scheduleRelease(url: string, entry: Entry) {
   clearTimeout(entry.timer);
   entry.timer = setTimeout(() => {
@@ -238,7 +278,9 @@ function entryFor(url: string, source?: VideoSource): Entry {
     player.muted = true;
     shareAudioWhenSilent(player);
     tuneForLatency(player, url);
-    entry = { player, refs: 0, unwatch: settleBehindLiveOnStall(player, url) };
+    const unsettle = settleBehindLiveOnStall(player, url);
+    const unreport = reportStalls(player, url);
+    entry = { player, refs: 0, unwatch: () => { unsettle(); unreport(); } };
     entries.set(url, entry);
     // Nobody may claim it (the render that asked was thrown away); the grace
     // cleans it up rather than leaking a native player.

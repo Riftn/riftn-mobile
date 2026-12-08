@@ -1499,6 +1499,7 @@
     "webOnlyHint": "Terminez ceci sur riftn.com. Le site s'ouvre dans Safari."
   },
   "nav": {
+    "market": "Marché",
     "earnings": "Gains",
     "activity": "Activité",
     "playcoins": "Pièces de jeu",
@@ -9804,6 +9805,8 @@
     "ingestUrl": "URL d'ingestion",
     "encoderPermanentHint": "Cette touche ne change jamais. Configurez votre encodeur une fois — la prochaine fois, appuyez simplement sur Démarrer là et Riftn crée la publication pour vous.",
     "encoderSettingsTip": "Pour que votre live s’ouvre vite pour les spectateurs, réglez l’intervalle d’images clés (Keyframe Interval) sur 2 secondes dans votre encodeur (OBS : Paramètres → Sortie), et les B-frames sur 0 si ce réglage existe. Laissé sur auto, les spectateurs peuvent attendre jusqu’à 8 secondes avant de voir l’image.",
+    "slowKeyframesTitle": "Les spectateurs attendent environ {{secs}} s avant de voir l’image",
+    "slowKeyframesBody": "Votre encodeur n’envoie une image clé que toutes les {{secs}} secondes, et les spectateurs ne peuvent démarrer que sur l’une d’elles. Dans OBS : Paramètres → Sortie → Mode de sortie Avancé → Intervalle d’images clés 2 (B-frames 0 si vous le voyez), puis relancez le live.",
     "externalLiveTitle": "STREAMING À PARTIR D'UN APPAREIL EXTERNE",
     "externalTitle": "Mode de streaming externe",
     "externalLiveHint": "Votre flux est en direct via un logiciel externe. La caméra intégrée à l'application est désactivée.",
@@ -17392,6 +17395,9 @@
     "d14064f80f52": "Ajouter un son",
     "noTranslationFound": "Impossible de traduire ce message. C'est peut-être de l'argot ou un nom.",
     "3129e320b599": "Nous n'avons pas encore pu créer de transcription pour cette vidéo."
+  },
+  "liveQuality": {
+    "lighter": "Vidéo plus légère (économise les données)"
   },
   "liveOverlay": {
     "showCreatorChat": "Afficher le chat du créateur à l'écran",

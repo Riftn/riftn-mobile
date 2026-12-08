@@ -6,7 +6,7 @@
 import React from 'react';
 import { act, render } from '@testing-library/react-native';
 import { createReactionFlow, useReactionParticles, useReactions, type ReactionFlow } from '../../hooks/useReactions';
-import { REACTION_MOTION, REACTION_STEP_MS } from '../../libs/live-reaction-flow';
+import { REACTION_STEP_MS } from '../../libs/live-reaction-flow';
 
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 
@@ -20,6 +20,8 @@ describe('reaction flow', () => {
     const heard = jest.fn();
     flow.subscribe(heard);
 
+    flow.add('HEART');
+    flow.add('HEART');
     flow.add('HEART');
     expect(flow.current()).toHaveLength(1);
     expect(heard).toHaveBeenCalledTimes(1);
@@ -40,8 +42,8 @@ describe('reaction flow', () => {
     expect(heard).toHaveBeenCalledTimes(3);
 
     // Once the last one has finished, the flow stops stepping.
-    clock += REACTION_MOTION.HEART.duration;
-    jest.advanceTimersByTime(REACTION_MOTION.HEART.duration);
+    clock += 5000;
+    jest.advanceTimersByTime(5000);
     expect(flow.current()).toEqual([]);
     expect(jest.getTimerCount()).toBe(0);
   });
@@ -92,7 +94,7 @@ describe('a live screen with reactions flying', () => {
     }
 
     expect(renders.screen).toBe(1);
-    expect(renders.overlay).toBeGreaterThan(20);
+    expect(renders.overlay).toBeGreaterThan(10);
 
     // Leaving the screen stops the flow's clock.
     screen.unmount();
