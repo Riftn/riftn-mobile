@@ -6480,6 +6480,7 @@
     "turnedOff": "इस पोस्ट के लिए टिप्पणियाँ बंद हैं",
     "noQuotesYet": "अभी तक कोई उद्धरण नहीं।",
     "noRepostsYet": "अभी तक कोई रीपोस्ट नहीं।",
+    "timeNow": "अभी-अभी",
     "timeSeconds": "{{count}} से",
     "timeMinutes": "{{count}} मि",
     "timeHours": "{{count}} घं",

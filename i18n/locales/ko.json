@@ -6477,6 +6477,7 @@
     "turnedOff": "이 게시물에 대한 댓글이 비활성화되었습니다.",
     "noQuotesYet": "아직 인용이 없습니다.",
     "noRepostsYet": "아직 리포스트가 없습니다.",
+    "timeNow": "방금",
     "timeSeconds": "{{count}}초",
     "timeMinutes": "{{count}}분",
     "timeHours": "{{count}}시간",

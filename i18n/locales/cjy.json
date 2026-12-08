@@ -6428,6 +6428,7 @@
     "turnedOff": "此帖评论已关闭",
     "noQuotesYet": "还没有引用。",
     "noRepostsYet": "还没有转推。",
+    "timeNow": "刚刚",
     "timeSeconds": "{{count}} 秒",
     "timeMinutes": "{{count}} 分钟",
     "timeHours": "{{count}} 小时",

@@ -6428,6 +6428,7 @@
     "anchorFailed": "无法置顶该评论",
     "noQuotesYet": "还没有引用。",
     "noRepostsYet": "还没有转帖。",
+    "timeNow": "拄拄",
     "timeSeconds": "{{count}} 秒",
     "timeMinutes": "{{count}} 分钟",
     "timeHours": "{{count}} 点钟",

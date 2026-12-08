@@ -6453,6 +6453,7 @@
     "turnedOff": "Այս գրառման համար մեկնաբանությունները անջատված են",
     "noQuotesYet": "Դեռ մեջբերումներ չկան։",
     "noRepostsYet": "Դեռ վերաբեռնումներ չկան։",
+    "timeNow": "հենց նոր",
     "timeSeconds": "{{count}} վրկ",
     "timeMinutes": "{{count}} ր",
     "timeHours": "{{count}} ժ",

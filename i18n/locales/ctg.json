@@ -6535,6 +6535,7 @@
     "turnedOff": "এই পোস্টের জন্য মন্তব্য বন্ধ আছে",
     "noQuotesYet": "এখনও কোনো উদ্ধৃতি নেই।",
     "noRepostsYet": "এখনও কোনো রিপোস্ট নেই।",
+    "timeNow": "এহনি",
     "timeSeconds": "{{count}} সেকেন্ড",
     "timeMinutes": "{{count}} মিনিট",
     "timeHours": "{{count}} ঘণ্টা",

@@ -5389,6 +5389,7 @@
     "turnedOff": "Reacties zijn uitgeschakeld voor dit bericht",
     "noQuotesYet": "Nog geen citaten.",
     "noRepostsYet": "Nog geen reposts.",
+    "timeNow": "zojuist",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} u",

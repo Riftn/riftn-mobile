@@ -6491,6 +6491,7 @@
     "turnedOff": "I commenti sono disattivati per questo post",
     "noQuotesYet": "Nessuna citazione ancora.",
     "noRepostsYet": "Nessun repost ancora.",
+    "timeNow": "proprio ora",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} h",

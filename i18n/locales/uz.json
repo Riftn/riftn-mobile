@@ -6445,6 +6445,7 @@
     "turnedOff": "Ushbu post uchun izohlar o'chirilgan",
     "noQuotesYet": "Hozircha iqtiboslar yo'q.",
     "noRepostsYet": "Hozircha qayta joylashtirishlar yo'q.",
+    "timeNow": "hozirgina",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} daq",
     "timeHours": "{{count}} soat",

@@ -150,6 +150,16 @@ const CreateCommunitySheet: React.FC<Props> = ({ kind, visible, walletAddress, o
             </TouchableOpacity>
           </View>
 
+          {/* Says what sets a group apart from a channel before anything is filled in:
+              both land in the communities list, so the difference was invisible. */}
+          {kind ? (
+            <Text style={styles.kindNote} testID={`new-chat-kind-note-${kind}`}>
+              {isChannel
+                ? t("communities.newChat.channelNote", { defaultValue: "Only you and your admins can post. Members read and react." })
+                : t("communities.newChat.groupDetail", { defaultValue: "Chat with many people, public or private" })}
+            </Text>
+          ) : null}
+
           <View style={styles.row}>
             <TouchableOpacity
               style={styles.avatarPick}
@@ -251,9 +261,6 @@ const CreateCommunitySheet: React.FC<Props> = ({ kind, visible, walletAddress, o
                       </View>
                     </View>
                   )}
-                  <Text style={styles.note}>
-                    {t("communities.newChat.channelNote", { defaultValue: "Only you and your admins can post. Members read and react." })}
-                  </Text>
                 </>
               )}
             </View>
@@ -337,12 +344,12 @@ const styles = StyleSheet.create({
   quickActive: { borderColor: "rgba(255,255,255,0.6)", backgroundColor: "rgba(255,255,255,0.1)" },
   quickText: { color: "#a1a1aa", fontSize: 12 },
   quickTextActive: { color: "#fff" },
-  note: { color: "#808089", fontSize: 11, marginTop: 10 },
   sheet: {
     padding: 20,
     paddingBottom: 12,
   },
   header: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 16 },
+  kindNote: { color: "hsla(240, 5%, 72%, 1)", fontSize: 13, lineHeight: 18, marginTop: -6, marginBottom: 14 },
   title: { flex: 1, color: "#fff", fontSize: 16, fontWeight: "600" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
   avatarPick: {

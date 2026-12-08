@@ -5381,6 +5381,7 @@
     "turnedOff": "Comments are turned off for this post",
     "noQuotesYet": "No quotes yet.",
     "noRepostsYet": "No reposts yet.",
+    "timeNow": "just now",
     "timeSeconds": "{{count}}s",
     "timeMinutes": "{{count}}m",
     "timeHours": "{{count}}h",

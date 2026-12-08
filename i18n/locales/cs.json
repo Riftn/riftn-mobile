@@ -6451,6 +6451,7 @@
     "turnedOff": "Komentáře jsou pro tento příspěvek vypnuty",
     "noQuotesYet": "Žádné citace ještě nejsou.",
     "noRepostsYet": "Žádné přeposlání ještě nejsou.",
+    "timeNow": "právě teď",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} h",

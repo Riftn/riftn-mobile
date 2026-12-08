@@ -6460,6 +6460,7 @@
     "turnedOff": "Opmerkings is afgeskakel vir hierdie plasing",
     "noQuotesYet": "Nog geen aanhalings nie.",
     "noRepostsYet": "Nog geen herplasings nie.",
+    "timeNow": "sopas",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} m",
     "timeHours": "{{count}} u",

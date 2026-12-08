@@ -6063,6 +6063,7 @@
     "turnedOff": "Bu gönderi için yorumlar kapalı",
     "noQuotesYet": "Henüz alıntı yok.",
     "noRepostsYet": "Henüz tekrar paylaşım yok.",
+    "timeNow": "az önce",
     "timeSeconds": "{{count}} sn",
     "timeMinutes": "{{count}} dk",
     "timeHours": "{{count}} sa",

@@ -6453,6 +6453,7 @@
     "turnedOff": "Komentari su isključeni za ovu objavu",
     "noQuotesYet": "Nema citata.",
     "noRepostsYet": "Nema repostova.",
+    "timeNow": "upravo sad",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} h",

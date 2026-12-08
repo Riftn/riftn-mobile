@@ -6427,6 +6427,7 @@
     "turnedOff": "Šim ierakstam komentāri ir izslēgti",
     "noQuotesYet": "Vēl nav citātu.",
     "noRepostsYet": "Vēl nav atkārtotu ierakstu.",
+    "timeNow": "tikko",
     "timeSeconds": "{{count}} s",
     "timeMinutes": "{{count}} min",
     "timeHours": "{{count}} st",

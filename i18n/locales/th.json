@@ -6497,6 +6497,7 @@
     "turnedOff": "ปิดความคิดเห็นสำหรับโพสต์นี้แล้ว",
     "noQuotesYet": "ยังไม่มีการอ้างอิง",
     "noRepostsYet": "ยังไม่มีการรีโพสต์",
+    "timeNow": "เมื่อสักครู่",
     "timeSeconds": "{{count}} วิ",
     "timeMinutes": "{{count}} นาที",
     "timeHours": "{{count}} ชม.",

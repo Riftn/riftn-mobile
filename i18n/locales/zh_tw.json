@@ -6350,6 +6350,7 @@
     "turnedOff": "此帖評論已關閉",
     "noQuotesYet": "還沒有引用。",
     "noRepostsYet": "還沒有轉帖。",
+    "timeNow": "剛剛",
     "timeSeconds": "{{count}} 秒",
     "timeMinutes": "{{count}} 分鐘",
     "timeHours": "{{count}} 小時",

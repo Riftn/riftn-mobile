@@ -6427,6 +6427,7 @@
     "turnedOff": "التعليقات مقفولة على البوست ده",
     "noQuotesYet": "مفيش اقتباسات لسه.",
     "noRepostsYet": "مفيش إعادة نشر لسه.",
+    "timeNow": "دلوقتي",
     "timeSeconds": "{{count}} ث",
     "timeMinutes": "{{count}} د",
     "timeHours": "{{count}} س",

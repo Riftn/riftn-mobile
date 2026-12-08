@@ -6428,6 +6428,7 @@
     "turnedOff": "Бул пост үчүн комментарийлер өчүрүлгөн",
     "noQuotesYet": "Азырынча цитаталар жок.",
     "noRepostsYet": "Азырынча репосттор жок.",
+    "timeNow": "азыр эле",
     "timeSeconds": "{{count}} сек",
     "timeMinutes": "{{count}} мүн",
     "timeHours": "{{count}} саат",

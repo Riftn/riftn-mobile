@@ -6497,6 +6497,7 @@
     "turnedOff": "Комментарии к этой публикации отключены",
     "noQuotesYet": "Цитат пока нет.",
     "noRepostsYet": "Репостов пока нет.",
+    "timeNow": "только что",
     "timeSeconds": "{{count}} с",
     "timeMinutes": "{{count}} мин",
     "timeHours": "{{count}} ч",

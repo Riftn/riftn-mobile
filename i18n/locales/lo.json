@@ -6426,6 +6426,7 @@
     "turnedOff": "ປິດຄຳເຫັນສຳລັບໂພສນີ້ແລ້ວ",
     "noQuotesYet": "ຍັງບໍ່ມີຄຳເວົ້າ.",
     "noRepostsYet": "ຍັງບໍ່ມີການລົງໂພສຄືນ.",
+    "timeNow": "ຫາກໍ່",
     "timeSeconds": "{{count}} ວິ",
     "timeMinutes": "{{count}} ນທ",
     "timeHours": "{{count}} ຊມ",
