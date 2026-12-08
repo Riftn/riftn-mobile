@@ -40,6 +40,7 @@ import PlanCard from "../Subscription/PlanCard";
 import VideosRoute from "../Profile/VideosRoute";
 import LivestreamsRoute from "../Profile/LivestreamsRoute";
 import FractionsRoute from "../Profile/FractionsRoute";
+import CollectedRoute from "../Profile/CollectedRoute";
 import PinnedRoute from "../Profile/PinnedRoute";
 import DislikesRoute from "../Profile/DislikesRoute";
 import PlaylistsRoute from "../Profile/PlaylistsRoute";
@@ -103,6 +104,8 @@ interface UserProfileBottomContentTabsProps {
   showDislikesTab?: boolean;
   /** Someone else's profile whose owner made their Likes tab public (private by default). */
   showLikesTab?: boolean;
+  /** The owner left their Collected tab (NFTs on every chain) on. Absent means shown. */
+  showCollectedTab?: boolean;
   /**
    * Likes this account's posts got from other people (the leaderboard number,
    * updated daily). The Likes tab shows it as its count.
@@ -135,6 +138,7 @@ type ContentTab =
   | "songs"
   | "live"
   | "fractions"
+  | "collected"
   | "subscribers"
   | "pinned"
   | "playlists"
@@ -152,6 +156,7 @@ const BASE_TAB_ITEMS: ProfileTabItem<ContentTab>[] = [
   { key: "live", get label() { return _translateCopy("copy.b64ac05f17e6", { defaultValue: "Live" }); }, icon: "Radio" },
   { key: "fractions", get label() { return _translateCopy("cards.tab", { defaultValue: "Cards" }); }, icon: "ChartPie" },
   { key: "pinned", get label() { return _translateCopy("copy.f20c87946555", { defaultValue: "Pinned" }); }, icon: "Pin" },
+  { key: "collected", get label() { return _translateCopy("collected.tab", { defaultValue: "Collected" }); }, icon: "Gem" },
   { key: "playlists", get label() { return _translateCopy("copy.dcd0a4d2c65a", { defaultValue: "Playlists" }); }, icon: "ListVideo" },
   { key: "articles", get label() { return _translateCopy("profile.tabArticles", { defaultValue: "Articles" }); }, icon: "Blog" },
 ];
@@ -190,6 +195,7 @@ const UserProfileBottomContentTabsInner: React.FC<
   defaultTab = DEFAULT_PROFILE_TAB,
   showDislikesTab = false,
   showLikesTab = false,
+  showCollectedTab = true,
   likesReceived,
   hasCustomOrder = false,
 }) => {
@@ -276,11 +282,12 @@ const UserProfileBottomContentTabsInner: React.FC<
     const withCounts = BASE_TAB_ITEMS.map((item) => ({
       ...item,
       label: item.key === "playlists" ? t("profile.tabPlaylists") : item.key === "articles" ? t("profile.tabArticles") : item.label,
-      count: (counts as Record<string, number | undefined>)[item.key] ?? (item.key === "fractions" || !counts.loaded ? undefined : 0),
+      count: (counts as Record<string, number | undefined>)[item.key] ?? (item.key === "fractions" || item.key === "collected" || !counts.loaded ? undefined : 0),
     }))
       // Owners can create their first playlist here.
       .filter((item) => (item.key !== "articles" && (item.key !== "playlists" || isOwnProfile)) || (item.count ?? 0) > 0)
       .filter((item) => !(subsHidden && item.key === "subscribers"))
+      .filter((item) => item.key !== "collected" || isOwnProfile || showCollectedTab)
       // Fractions are shares of minted posts, bought and sold: not in the iPhone app (App Store 3.1.1).
       .filter((item) => !(IS_APP_STORE_BUILD && item.key === "fractions"));
     const home = withCounts.find((item) => item.key === "home")!;
@@ -295,7 +302,7 @@ const UserProfileBottomContentTabsInner: React.FC<
       ? [{ key: "likes", label: t("profile.tabLikes"), icon: "ThumbsUp", count: likesReceived ?? likesCount }]
       : [];
     return [home, ...rest, ...likes, ...dislikes];
-  }, [counts, t, isOwnProfile, showDislikesTab, dislikesCount, showLikesTab, likesCount, likesReceived, subsHidden]);
+  }, [counts, t, isOwnProfile, showDislikesTab, dislikesCount, showLikesTab, showCollectedTab, likesCount, likesReceived, subsHidden]);
 
   // A timer can land in the middle of the first fling. On Android only
   // mount a tab when selected, then retain it for the same fast return.
@@ -774,6 +781,12 @@ const UserProfileBottomContentTabsInner: React.FC<
         return (
           <View style={{ flex: 1, marginTop: mt }}>
             <LivestreamsRoute listRef={listRefFor(tab)} address={address} onBeforeNavigate={onClose} onScroll={scrollHandler} listHeader={isFullScreen ? fullScreenListHeader : undefined} />
+          </View>
+        );
+      case "collected":
+        return (
+          <View style={{ flex: 1, marginTop: mt }}>
+            <CollectedRoute address={address} isOwnProfile={isOwnProfile} onScroll={scrollHandler} listHeader={isFullScreen ? fullScreenListHeader : undefined} />
           </View>
         );
       case "fractions":
