@@ -57,6 +57,10 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { storefrontSheet } from "../common/StorefrontGate";
+import { useQueryClient } from "@tanstack/react-query";
+import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { payPpvWithAppTokens } from "../../services/app-tokens.service";
+import { isDhbSymbol } from "../../libs/dhb-symbols";
 
 const PPV_CHAIN_NAMES: Record<number, string> = { 8453: "Base", 56: "BNB Chain" };
 
@@ -113,10 +117,15 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
 
 
   const isSolanaPpv = isSolanaChain(paymentChainId);
+  // RIFT-priced posts are paid from the in-app balance: nothing goes on chain.
+  const appTokensOn = useAppTokensEnabled();
+  const payFromApp = appTokensOn && !isSolanaPpv && (!tokenSymbol || isDhbSymbol(tokenSymbol));
+  const queryClient = useQueryClient();
   const numericAmount = Number(amount) || 0;
   const userTokenBal = (user?.tokenBalances?.[tokenSymbol] ?? 0) as number;
-  // Solana balance is enforced on-chain by the transfer itself.
-  const insufficient = !isSolanaPpv && numericAmount > userTokenBal;
+  // Solana balance is enforced on-chain by the transfer itself; the app
+  // balance by the server.
+  const insufficient = !isSolanaPpv && !payFromApp && numericAmount > userTokenBal;
   // ETH → DHB auto-swap available only for tokens PPV on Base (#44)
   const canAutoSwap = tokenSymbol === "DHB" && chainId === 8453;
   const isSelf =
@@ -194,6 +203,31 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
       // A retry after a top-up starts clean: the balance has moved, so the
       // last attempt's gap says nothing about this one.
       setShortfall(null);
+
+      if (payFromApp) {
+        if (isSelf) { setPpvError(t("ppv.cantPaySelf")); return; }
+        setPhase("sending");
+        try {
+          const res = await payPpvWithAppTokens(tokenId);
+          const address = (user?.walletAddress || (user as any)?.address)?.toLowerCase() ?? null;
+          queryClient.setQueryData([APP_TOKENS_QUERY_KEY, address], (old: any) => (old ? { ...old, balance: res.balance } : old));
+          void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+          setPhase("sent");
+          const idStr = String(tokenId);
+          await patchUser((prev) => ({
+            unlocked: Array.from(new Set([...(prev.unlocked || []), idStr])),
+          } as any));
+        } catch (e: any) {
+          setPhase("error");
+          const code = e?.code;
+          setPpvError(
+            code === "INSUFFICIENT" ? t("appTokens.errorInsufficient")
+              : code === "RATE_LIMIT" ? t("appTokens.errorRateLimit")
+              : t("appTokens.errorGeneric"),
+          );
+        }
+        return;
+      }
 
       // Solana PPV (#41): pay the creator in SOL/SPL via the backend-built tx.
       if (isSolanaPpv) {
@@ -328,7 +362,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
     tokenMeta, tokenAddress,
     controllerAddress, isSelf, numericAmount, tokenDecimals,
     tokenId, toAddress, patchUser, tokenSymbol,
-    isSolanaPpv, paymentChainId,
+    isSolanaPpv, paymentChainId, payFromApp, queryClient, user, t,
   ]);
 
   const handleSuccessContinue = useCallback(() => {
