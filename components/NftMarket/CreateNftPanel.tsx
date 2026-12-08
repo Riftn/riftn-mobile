@@ -64,6 +64,8 @@ interface Props {
   onSignIn: () => void;
   /** Bottom padding so the last row clears the tab bar. */
   bottomInset?: number;
+  /** "Earned NFT": open the earned NFT maker (free to claim for people who join, like or buy). */
+  onEarn?: () => void;
   /** Override for previews. */
   preview?: { creations: Creation[]; making?: boolean; kind?: NftKind | null; art?: string; text?: string; made?: boolean; quotes?: Record<number, MintFeeQuoteResponse> };
 }
@@ -75,7 +77,7 @@ function Chip({ label, on, onPress, disabled }: { label: string; on: boolean; on
   return <GlowTabButton label={label} on={on} disabled={disabled} onPress={onPress} />;
 }
 
-export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomInset = 120, preview }: Props) {
+export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomInset = 120, onEarn, preview }: Props) {
   const { t } = useTranslation();
   const kit = useKitColors();
   const { width } = useWindowDimensions();
@@ -397,8 +399,8 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
 
   // 1. What to make.
   if (!kind && !made) {
-    const choice = (id: NftKind, icon: "nfts" | "fractions", title: string, hint: string, last?: boolean) => (
-      <Pressable key={id} onPress={() => setKind(id)} accessibilityRole="button" testID={`nft-kind-${id}`}
+    const choice = (id: NftKind | "earn", icon: "nfts" | "fractions", title: string, hint: string, last?: boolean) => (
+      <Pressable key={id} onPress={() => (id === "earn" ? onEarn?.() : setKind(id))} accessibilityRole="button" testID={`nft-kind-${id}`}
         style={({ pressed }) => [styles.kindRow, !last && styles.rowDivider, { opacity: pressed ? 0.85 : 1 }]}>
         <ThemeIcon icon={icon} size={40} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -415,7 +417,8 @@ export default function CreateNftPanel({ onOpen, onSignIn, start = null, bottomI
         <View>
           <View style={[styles.group, { borderColor: kit.hairline }]}>
             {choice("nft", "nfts", t("nftCreate.kindNft", { defaultValue: "Normal NFT" }), t("nftCreate.kindNftHint", { defaultValue: "1 of 1, or as many copies as you like" }))}
-            {choice("fraction", "fractions", t("nftCreate.kindFraction", { defaultValue: "Fraction" }), t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" }), true)}
+            {choice("fraction", "fractions", t("nftCreate.kindFraction", { defaultValue: "Fraction" }), t("nftCreate.kindFractionHint", { defaultValue: "Split into 1K pieces people can buy and sell" }), !onEarn)}
+            {onEarn ? choice("earn", "nfts", t("earnNft.kind", { defaultValue: "Earned NFT" }), t("earnNft.kindHint", { defaultValue: "Free for people who join your group, like a post or buy a product" }), true) : null}
           </View>
           <Text style={styles.note}>{t("nftCreate.notPosted", { defaultValue: "It is not posted to your feed. You can post it after it is made." })}</Text>
         </View>
