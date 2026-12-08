@@ -16732,7 +16732,9 @@
     "errorRateLimit": "Terlalu banyak pengiriman dalam satu jam terakhir. Coba lagi nanti.",
     "errorNoRecipient": "Akun Riftn tidak ditemukan",
     "errorSelf": "Anda tidak dapat mengirim ke diri sendiri",
-    "errorGeneric": "Tidak dapat mengirim. Coba lagi."
+    "errorGeneric": "Tidak dapat mengirim. Coba lagi.",
+    "about": "Token Anda berada di dalam Riftn. Mengirim, memberi tip, dan membelanjakan dana dilakukan secara instan dan gratis.",
+    "sendAbout": "Mengirim token ke akun Riftn lain. Instan dan gratis."
   },
   "avatarPrompt": {
     "notNow": "Nanti saja",

@@ -16668,7 +16668,9 @@
     "errorRateLimit": "Viimase tunni jooksul liiga palju saatmisi. Proovi hiljem uuesti.",
     "errorNoRecipient": "Riftni kontot ei leitud",
     "errorSelf": "Iseendale ei saa saata",
-    "errorGeneric": "Saatmine ebaõnnestus. Proovi uuesti."
+    "errorGeneric": "Saatmine ebaõnnestus. Proovi uuesti.",
+    "about": "Sinu tokenid elavad Riftnis. Saatmine, jootmine ja kulutamine on kohesed ja tasuta.",
+    "sendAbout": "Saadab tokeneid teisele Rifti kontole. Kiire ja tasuta."
   },
   "avatarPrompt": {
     "notNow": "Mitte praegu",

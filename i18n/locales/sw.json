@@ -16686,7 +16686,9 @@
     "errorRateLimit": "Utumaji mwingi sana ndani ya saa iliyopita. Jaribu tena baadaye.",
     "errorNoRecipient": "Hakuna akaunti ya Riftn iliyopatikana",
     "errorSelf": "Huwezi kujitumia mwenyewe",
-    "errorGeneric": "Imeshindwa kutuma. Jaribu tena."
+    "errorGeneric": "Imeshindwa kutuma. Jaribu tena.",
+    "about": "Tokeni zako zinaishi ndani ya Riftn. Kutuma, kutoa bakshishi na kutumia ni papo hapo na bila malipo.",
+    "sendAbout": "Hutuma tokeni kwa akaunti nyingine ya Riftn. Papo hapo na bila malipo."
   },
   "avatarPrompt": {
     "notNow": "Sio sasa",

@@ -16667,7 +16667,9 @@
     "errorRateLimit": "For mange overførsler den sidste time. Prøv igen senere.",
     "errorNoRecipient": "Ingen Riftn-konto fundet",
     "errorSelf": "Du kan ikke sende til dig selv",
-    "errorGeneric": "Kunne ikke sende. Prøv igen."
+    "errorGeneric": "Kunne ikke sende. Prøv igen.",
+    "about": "Dine tokens ligger i Riftn. Det er øjeblikkeligt og gratis at sende, give drikkepenge og bruge dem.",
+    "sendAbout": "Sender tokens til en anden Riftn-konto. Øjeblikkeligt og gratis."
   },
   "avatarPrompt": {
     "notNow": "Ikke nu",

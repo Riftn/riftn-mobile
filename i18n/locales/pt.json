@@ -16440,7 +16440,9 @@
     "errorRateLimit": "Muitos envios na última hora. Tente novamente mais tarde.",
     "errorNoRecipient": "Nenhuma conta Riftn encontrada",
     "errorSelf": "Você não pode enviar para si mesmo",
-    "errorGeneric": "Não foi possível enviar. Tente novamente."
+    "errorGeneric": "Não foi possível enviar. Tente novamente.",
+    "about": "Seus tokens ficam dentro do Riftn. Enviar, dar gorjetas e gastar é instantâneo e gratuito.",
+    "sendAbout": "Envia tokens para outra conta do Riftn. Instantâneo e gratuito."
   },
   "avatarPrompt": {
     "title": "Adicione uma foto de perfil",

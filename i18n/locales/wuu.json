@@ -16660,7 +16660,9 @@
     "errorRateLimit": "最近一个钟头发送太多。晏一点再试。",
     "errorNoRecipient": "寻勿着 Riftn 账号",
     "errorSelf": "勿好发拨自家",
-    "errorGeneric": "发送勿了。再试一次。"
+    "errorGeneric": "发送勿了。再试一次。",
+    "about": "你个代币住在Riftn里。发送、打赏和消费都即时且免费。",
+    "sendAbout": "发币到另一个Riftn账户。即时且免费。"
   },
   "avatarPrompt": {
     "notNow": "现在不用",

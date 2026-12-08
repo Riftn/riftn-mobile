@@ -16718,7 +16718,9 @@
     "errorRateLimit": "1時間あたりの送金回数が多すぎます。後でもう一度試してください。",
     "errorNoRecipient": "Riftnアカウントが見つかりません",
     "errorSelf": "自分自身には送金できません",
-    "errorGeneric": "送金できませんでした。もう一度試してください。"
+    "errorGeneric": "送金できませんでした。もう一度試してください。",
+    "about": "あなたのトークンはRiftn内にあります。送金、チップの贈呈、支出は即時に行われ、手数料はかかりません。",
+    "sendAbout": "別のRiftnアカウントにトークンを送信します。即時で無料。"
   },
   "avatarPrompt": {
     "notNow": "あとで",

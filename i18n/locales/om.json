@@ -16710,7 +16710,9 @@
     "errorRateLimit": "Sa'aatii darbe keessatti ergiin baay'ee ta'eera. Booda ammas yaali.",
     "errorNoRecipient": "Herregni Riftn hin argamne",
     "errorSelf": "Ofii keetiif erguu hin dandeessu",
-    "errorGeneric": "Erguu hin dandeenye. Ammas yaali."
+    "errorGeneric": "Erguu hin dandeenye. Ammas yaali.",
+    "about": "Tokenni kee Riftn keessatti jira. Erguun, tippii fi qarshiin yeroo ammaa fi bilisa.",
+    "sendAbout": "Tokenota gara account Riftn biraatti ergaa. Irra deddeebi'aa fi bilisa."
   },
   "avatarPrompt": {
     "notNow": "Amma hin ta'in",

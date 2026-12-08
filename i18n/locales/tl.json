@@ -16865,7 +16865,9 @@
     "errorRateLimit": "Masyadong maraming padala sa huling oras. Subukan ulit mamaya.",
     "errorNoRecipient": "Walang nahanap na Riftn account",
     "errorSelf": "Hindi ka puwedeng magpadala sa sarili mo",
-    "errorGeneric": "Hindi maipadala. Subukan ulit."
+    "errorGeneric": "Hindi maipadala. Subukan ulit.",
+    "about": "Naninirahan ang mga token mo sa Riftn. Agad at libre ang pagpapadala, pagbibigay ng tip, at paggastos.",
+    "sendAbout": "Nagpapadala ng mga token sa ibang Riftn account. Agaran at libre."
   },
   "avatarPrompt": {
     "notNow": "Hindi ngayon",

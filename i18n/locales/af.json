@@ -16793,7 +16793,9 @@
     "errorRateLimit": "Te veel versendings in die laaste uur. Probeer later weer.",
     "errorNoRecipient": "Geen Riftn-rekening gevind nie",
     "errorSelf": "Jy kan nie aan jouself stuur nie",
-    "errorGeneric": "Kon nie stuur nie. Probeer weer."
+    "errorGeneric": "Kon nie stuur nie. Probeer weer.",
+    "about": "Jou tokens leef binne Riftn. Stuur, fooitjies gee en bestee is onmiddellik en gratis.",
+    "sendAbout": "Stuur tokens na ’n ander Riftn-rekening. Onmiddellik en gratis."
   },
   "avatarPrompt": {
     "notNow": "Nie nou nie",

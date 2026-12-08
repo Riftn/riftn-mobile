@@ -16715,7 +16715,9 @@
     "errorRateLimit": "过去一小时发送次数过多，请稍后再试。",
     "errorNoRecipient": "未找到 Riftn 账户",
     "errorSelf": "你不能发送给自己",
-    "errorGeneric": "无法发送，请重试。"
+    "errorGeneric": "无法发送，请重试。",
+    "about": "你的代币存在 Riftn 里。发送、打赏和消费都即时到账，而且免费。",
+    "sendAbout": "发送代币到另一个 Riftn 账户。即时到账，免费。"
   },
   "avatarPrompt": {
     "notNow": "现在不行",

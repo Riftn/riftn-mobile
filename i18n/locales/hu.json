@@ -16676,7 +16676,9 @@
     "errorRateLimit": "Túl sok küldés az elmúlt órában. Próbáld később.",
     "errorNoRecipient": "Nem található Riftn fiók",
     "errorSelf": "Magadnak nem küldhetsz",
-    "errorGeneric": "Nem sikerült elküldeni. Próbáld újra."
+    "errorGeneric": "Nem sikerült elküldeni. Próbáld újra.",
+    "about": "A tokenjaid a Riftnben vannak. A küldés, a borravaló adása és a költés azonnali és ingyenes.",
+    "sendAbout": "Tokeneket küld egy másik Riftn-fióknak. Azonnali és ingyenes."
   },
   "avatarPrompt": {
     "notNow": "Most nem",

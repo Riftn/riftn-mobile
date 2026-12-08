@@ -16673,7 +16673,9 @@
     "errorRateLimit": "Liian monta lähetystä viimeisen tunnin aikana. Yritä myöhemmin uudelleen.",
     "errorNoRecipient": "Riftn-tiliä ei löytynyt",
     "errorSelf": "Et voi lähettää itsellesi",
-    "errorGeneric": "Lähetys epäonnistui. Yritä uudelleen."
+    "errorGeneric": "Lähetys epäonnistui. Yritä uudelleen.",
+    "about": "Tokenisi ovat Riftnissä. Lähettäminen, tippaaminen ja käyttäminen on välitöntä ja ilmaista.",
+    "sendAbout": "Lähettää tokeneita toiselle Riftn-tilille. Heti ja ilmaiseksi."
   },
   "avatarPrompt": {
     "notNow": "Ei nyt",

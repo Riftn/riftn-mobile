@@ -16668,7 +16668,9 @@
     "errorRateLimit": "Son bir saatda çox göndərmə olub. Sonra yenidən cəhd edin.",
     "errorNoRecipient": "Riftn hesabı tapılmadı",
     "errorSelf": "Özünüzə göndərə bilməzsiniz",
-    "errorGeneric": "Göndərmək alınmadı. Yenidən cəhd edin."
+    "errorGeneric": "Göndərmək alınmadı. Yenidən cəhd edin.",
+    "about": "Tokenləriniz Riftn-də saxlanılır. Göndərmək, bəxşiş vermək və xərcləmək ani və pulsuzdur.",
+    "sendAbout": "Tokenləri başqa Riftn hesabına göndərir. Dərhal və pulsuz."
   },
   "avatarPrompt": {
     "notNow": "İndi yox",

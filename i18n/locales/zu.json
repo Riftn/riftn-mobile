@@ -16691,7 +16691,9 @@
     "errorRateLimit": "Ukuthumela okuningi kakhulu ehoreni eledlule. Zama futhi kamuva.",
     "errorNoRecipient": "Ayikho i-akhawunti ye-Riftn etholakele",
     "errorSelf": "Awukwazi ukuzithumelela",
-    "errorGeneric": "Ayikwazanga ukuthumela. Zama futhi."
+    "errorGeneric": "Ayikwazanga ukuthumela. Zama futhi.",
+    "about": "Amathokheni akho akhona ngaphakathi kweRiftn. Ukuthumela, ukunikeza amathiphu nokusebenzisa kuyashesha futhi kwamahhala.",
+    "sendAbout": "Ithumela amathokheni ku-akhawunti yeRiftn eyodwa. Ngokushesha futhi mahhala."
   },
   "avatarPrompt": {
     "notNow": "Hhayi manje",

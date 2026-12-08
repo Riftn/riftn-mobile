@@ -16632,7 +16632,9 @@
     "errorRateLimit": "You don send too much fo di last hour. Try again later.",
     "errorNoRecipient": "No Riftn account dey",
     "errorSelf": "You no fit send give ya self",
-    "errorGeneric": "E no fit send. Try again."
+    "errorGeneric": "E no fit send. Try again.",
+    "about": "Your tokens dey inside Riftn. Sending, tipping and spending dey instant and free.",
+    "sendAbout": "Send token dem to oda Riftn account. Quick and free."
   },
   "avatarPrompt": {
     "notNow": "No be now",

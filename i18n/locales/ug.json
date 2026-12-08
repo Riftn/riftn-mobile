@@ -16659,7 +16659,9 @@
     "errorRateLimit": "ئاخىرقى بىر سائەتتە بەك كۆپ ئەۋەتىلدى. كېيىنرەك قايتا سىناڭ.",
     "errorNoRecipient": "Riftn ھېساباتى تېپىلمىدى",
     "errorSelf": "ئۆزىڭىزگە ئەۋەتەلمەيسىز",
-    "errorGeneric": "ئەۋەتكىلى بولمىدى. قايتا سىناڭ."
+    "errorGeneric": "ئەۋەتكىلى بولمىدى. قايتا سىناڭ.",
+    "about": "Riftn ichidä tokenlaringiz yashaydu. Yuburush, bahs beriş we sarp qilish tez va pulsiz.",
+    "sendAbout": "باشقا Riftn ھېساباتىغا توكەنلەرنى ئەۋەتىدۇ. توغرى ۋە ھەقسىز."
   },
   "avatarPrompt": {
     "notNow": "ھازىر ئەمەس",

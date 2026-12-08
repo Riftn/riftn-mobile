@@ -16667,7 +16667,9 @@
     "errorRateLimit": "Iziga dị ukwuu n'otu awa gara aga. Nwalee ọzọ emesịa.",
     "errorNoRecipient": "Ahụghị akaụntụ Riftn",
     "errorSelf": "Ị nweghị ike iziga onwe gị",
-    "errorGeneric": "Enweghị ike iziga. Nwalee ọzọ."
+    "errorGeneric": "Enweghị ike iziga. Nwalee ọzọ.",
+    "about": "Token gị dị n’ime Riftn. Izipụ, inye ntụnye na imefu ha na-adị ozugbo, ọ dịghịkwa akwụ ụgwọ.",
+    "sendAbout": "Na-eziga akara na akaụntụ Riftn ọzọ. Ngwa ngwa na akwụghị ụgwọ."
   },
   "avatarPrompt": {
     "notNow": "Ọ bụghị ugbu a",

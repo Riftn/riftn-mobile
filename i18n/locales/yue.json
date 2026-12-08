@@ -16685,7 +16685,9 @@
     "errorRateLimit": "過去一個鐘發送太多次。稍後再試。",
     "errorNoRecipient": "搵唔到 Riftn 帳戶",
     "errorSelf": "你唔可以發送俾自己",
-    "errorGeneric": "發送唔到。再試一次。"
+    "errorGeneric": "發送唔到。再試一次。",
+    "about": "你嘅代幣喺 Riftn 入面。發送、打賞同消費都即時完成，而且免費。",
+    "sendAbout": "即時免費咁將代幣轉畀另一個 Riftn 帳戶。"
   },
   "avatarPrompt": {
     "notNow": "而家唔使",

@@ -16778,7 +16778,9 @@
     "errorRateLimit": "Za dużo przelewów w ostatniej godzinie. Spróbuj później.",
     "errorNoRecipient": "Nie znaleziono konta Riftn",
     "errorSelf": "Nie możesz wysłać do siebie",
-    "errorGeneric": "Nie udało się wysłać. Spróbuj ponownie."
+    "errorGeneric": "Nie udało się wysłać. Spróbuj ponownie.",
+    "about": "Twoje tokeny znajdują się w Riftn. Wysyłanie, dawanie napiwków i wydawanie środków odbywa się natychmiastowo i bezpłatnie.",
+    "sendAbout": "Wysyła tokeny na inne konto Riftn. Natychmiastowo i bezpłatnie."
   },
   "avatarPrompt": {
     "notNow": "Nie teraz",

@@ -16691,7 +16691,8 @@
     "errorRateLimit": "Qhipa horapi ancha achkha apachiykuna. Qhipaman hukmanta kallpachakuy.",
     "errorNoRecipient": "Mana Riftn cuenta tarikurqanchu",
     "errorSelf": "Mana kikiykiman apachiyta atinkichu",
-    "errorGeneric": "Mana apachiyta atikurqanchu. Hukmanta kallpachakuy."
+    "errorGeneric": "Mana apachiyta atikurqanchu. Hukmanta kallpachakuy.",
+    "sendAbout": "Riftn nisqapi tokenkuna ruwasqayki. Chaymi qhipa."
   },
   "avatarPrompt": {
     "notNow": "Mana chaymi",

@@ -16654,7 +16654,9 @@
     "errorRateLimit": "Di saeta dawî de pir şandin hene. Paşê dîsa biceribîne.",
     "errorNoRecipient": "Tu hesabê Riftn nehat dîtin",
     "errorSelf": "Tu nikarî ji xwe re bişînî",
-    "errorGeneric": "Nehat şandin. Dîsa biceribîne."
+    "errorGeneric": "Nehat şandin. Dîsa biceribîne.",
+    "about": "Tokenên te di nav Riftn de dijîn. Şandin, tîpîn û xerc kirin bi demekê û belaş in.",
+    "sendAbout": "Tokenan di hesabeke din a Riftn de dike. Xweser û bela."
   },
   "avatarPrompt": {
     "notNow": "Nêzîkî",

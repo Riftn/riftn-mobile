@@ -16664,7 +16664,9 @@
     "errorRateLimit": "Aikawa da yawa a cikin awa ta ƙarshe. Sake gwadawa daga baya.",
     "errorNoRecipient": "Ba a sami asusun Riftn ba",
     "errorSelf": "Ba za ka iya aika wa kanka ba",
-    "errorGeneric": "Ba a iya aikawa ba. Sake gwadawa."
+    "errorGeneric": "Ba a iya aikawa ba. Sake gwadawa.",
+    "about": "Alamominka suna cikin Riftn. Aika su, bayar da tukwici da kashe su na faruwa nan take kuma kyauta ne.",
+    "sendAbout": "Yana aika alamomi zuwa wani asusun Riftn. Nan take kuma kyauta."
   },
   "avatarPrompt": {
     "notNow": "Ba yanzu",

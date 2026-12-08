@@ -16657,7 +16657,9 @@
     "errorRateLimit": "Soňky sagatda gaty köp iberiş. Soňra gaýtadan synanyşyň.",
     "errorNoRecipient": "Riftn hasaby tapylmady",
     "errorSelf": "Özüňize iberip bilmeýärsiňiz",
-    "errorGeneric": "Iberip bolmady. Gaýtadan synanyşyň."
+    "errorGeneric": "Iberip bolmady. Gaýtadan synanyşyň.",
+    "about": "Siziň tokenlaryňyz Riftn içinde ýaşaýar. Göndermek, bahalamak we sarp etmek derhal we pulsyz.",
+    "sendAbout": "Başga bir Riftn hesabyna tokenler iberýär. Şaýat we mugt."
   },
   "avatarPrompt": {
     "notNow": "Häzir däl",

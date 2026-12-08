@@ -16655,7 +16655,9 @@
     "errorRateLimit": "For mange sendinger den siste timen. Prøv igjen senere.",
     "errorNoRecipient": "Fant ingen Riftn-konto",
     "errorSelf": "Du kan ikke sende til deg selv",
-    "errorGeneric": "Kunne ikke sende. Prøv igjen."
+    "errorGeneric": "Kunne ikke sende. Prøv igjen.",
+    "about": "Dine tokens lever i Riftn. Sending, tipping og bruk er umiddelbare og gratis.",
+    "sendAbout": "Sender tokens til en annen Riftn-konto. Umiddelbart og gratis."
   },
   "avatarPrompt": {
     "notNow": "Ikke nå",

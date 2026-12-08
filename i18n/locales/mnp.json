@@ -16708,7 +16708,9 @@
     "errorRateLimit": "过去一小时发送次数过多。请稍后再试。",
     "errorNoRecipient": "没有找到 Riftn 账号",
     "errorSelf": "你不能发送给自己",
-    "errorGeneric": "发送失败。请再试一次。"
+    "errorGeneric": "发送失败。请再试一次。",
+    "about": "你的代币保存在 Riftn 内。发送、打赏和消费都是即时且免费的。",
+    "sendAbout": "发送代币到另一个Riftn账户。即时且免费。"
   },
   "avatarPrompt": {
     "notNow": "现在不",

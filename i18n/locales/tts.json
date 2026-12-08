@@ -16659,7 +16659,8 @@
     "errorRateLimit": "ส่งหลายเกินไปในชั่วโมงที่ผ่านมา ลองใหม่ภายหลัง",
     "errorNoRecipient": "บ่พบบัญชี Riftn",
     "errorSelf": "เจ้าส่งให้ตัวเองบ่ได้",
-    "errorGeneric": "ส่งบ่ได้ ลองใหม่"
+    "errorGeneric": "ส่งบ่ได้ ลองใหม่",
+    "sendAbout": "ส่งโทเคนไปยังบัญชี Riftn อื่น ๆ ได้ทันทีแล้วฟรี"
   },
   "avatarPrompt": {
     "notNow": "ไว้ก่อน",
