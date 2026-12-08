@@ -309,12 +309,6 @@ const LeaderboardScreen = () => {
 
   const handleCategoryChange = useCallback(
     (cat: PillKey) => {
-      // "Assets" is a jump to the Top 100 market table, not a leaderboard
-      // sort — same behaviour as web's LeaderboardPage.
-      if (cat === "assets") {
-        navigation.navigate(ScreenNames.Top100);
-        return;
-      }
       if (cat === pendingCategoryRef.current && !error) return;
       pendingCategoryRef.current = cat;
       setSelectedPill(cat); // instant visual feedback on pills

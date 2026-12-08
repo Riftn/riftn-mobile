@@ -104,8 +104,6 @@
     "loading": "Won dey go find a sponsor...",
     "noAds": "Na dey no go dey video wey sponsor no dey for now. You still go send small money wey you go dey for me.",
     "progress": "{{seconds}} / 30 seconds verified · Creator share ${{amount}}",
-    "receipt": "${{amount}} na go add wey creator dey get for ad. Settlement wey token dey go, still pending.",
-    "revenueDescription": "Revenu from adz and kreator support, dey dey wait for tokun settlement.",
     "sponsoredBy": "Sponsored by {{advertiser}}"
   },
   "maboroshiShowcase": {

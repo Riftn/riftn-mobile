@@ -103,9 +103,7 @@
     "loading": "I kitea e ia he kaitautoko...",
     "noAds": "Karekau he ataata tautoko i tēnei wā. Ka taea tonu e koe te tuku tohu hei koha.",
     "progress": "{{seconds}} / 30 hēkona kua manatoko · Wāhanga kaihanga ${{amount}}",
-    "receipt": "${{amount}} kua tāpirihia ki ngā moni whiwhi pānui a te kaihanga. E tatari ana te whakataunga tohu.",
     "revenue": "Ō moni whiwhi pānui · ${{amount}}",
-    "revenueDescription": "Ngā moni whiwhi mai i ngā pānui me te tautoko kaihanga, e tatari ana ki te whakataunga tohu.",
     "sponsoredBy": "Nā {{advertiser}} i tautoko",
     "watch": "Tirohia he panui hei tautoko i tenei Kaihanga"
   },

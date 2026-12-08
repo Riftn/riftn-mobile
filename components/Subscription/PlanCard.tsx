@@ -3,7 +3,15 @@ import { Trans, useTranslation } from "react-i18next";
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import { DhbCoin } from "../common/DhbCoin";
 import React, { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigation } from "@react-navigation/native";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import {
+  createSubscriberGroup,
+  fetchSubscriberGroups,
+  subscriberPlanKey,
+  type SubscriberGroup,
+} from "../../services/subscriber-groups.service";
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../ui/Icon";
@@ -69,6 +77,38 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
   const { requireAuth, switchChain } = useAuthActions();
   const { account, chainId, provider } = useWeb3Provider();
+  const navigation = useNavigation<any>();
+  // One group chat per plan: subscribers are added while subscribed and taken
+  // out when it ends (services/subscriber-groups.service.ts).
+  const planKey = subscriberPlanKey(plan);
+  const creatorAddress = String(plan.address || plan.creatorAddress || (isOwner ? account : "") || "").toLowerCase();
+  const groupsQuery = useQuery({
+    queryKey: ["subscriber-groups", creatorAddress],
+    queryFn: () => fetchSubscriberGroups(creatorAddress),
+    enabled: !!planKey && /^0x[0-9a-f]{40}$/.test(creatorAddress),
+    staleTime: 60_000,
+  });
+  const group = planKey ? groupsQuery.data?.[planKey] : undefined;
+  const [makingGroup, setMakingGroup] = useState(false);
+  const openGroup = (slug: string) => navigation.navigate(ScreenNames.CommunityDetail as any, { slug, tab: "chat" });
+  const handleGroup = async () => {
+    if (group) return openGroup(group.slug);
+    if (!account || makingGroup) return;
+    setMakingGroup(true);
+    try {
+      const made = await createSubscriberGroup(account, plan, t("subscriptions.groupChatDescription", { plan: plan.name }));
+      queryClient.setQueryData<Record<string, SubscriberGroup>>(["subscriber-groups", creatorAddress], (prev) => ({
+        ...(prev ?? {}),
+        [made.subscriber_plan_id]: made,
+      }));
+      toastSuccess(t("subscriptions.groupChatMade"));
+      openGroup(made.slug);
+    } catch {
+      toastError(null, t("subscriptions.groupChatFailed"));
+    } finally {
+      setMakingGroup(false);
+    }
+  };
 
   const price = planPrice(plan);
   const chainEntry = primaryPlanChain(plan);
@@ -245,6 +285,14 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
             </View>
           )}
 
+          {/* Subscribers are let into the plan's group chat, so it reads as a perk. */}
+          {group && !isOwner ? (
+            <View style={s.benefitRow}>
+              <Icon name="Users" size={14} color="#D4D4D8" />
+              <Text style={s.benefitText}>{t("subscriptions.groupChatBenefit")}</Text>
+            </View>
+          ) : null}
+
           {/* Subscriber count */}
           {typeof plan.subscriberCount === "number" && (
             <View style={s.subCountRow}>
@@ -256,6 +304,18 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
           )}
 
           {/* Actions */}
+          {isOwner && planKey ? (
+            <TouchableOpacity
+              onPress={handleGroup}
+              disabled={makingGroup}
+              activeOpacity={0.7}
+              style={[s.editBtn, { opacity: makingGroup ? 0.5 : 1 }]}
+              accessibilityRole="button"
+            >
+              {makingGroup ? <ActivityIndicator color="#fff" size="small" /> : <Icon name="Users" size={16} color="#fff" />}
+              <Text style={s.editBtnText}>{group ? t("subscriptions.openGroupChat") : t("subscriptions.makeGroupChat")}</Text>
+            </TouchableOpacity>
+          ) : null}
           {isOwner && (
             <TouchableOpacity
               onPress={handlePin}
@@ -272,9 +332,17 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isOwner, isSubscribed, onEdit
               <Text style={s.editBtnText}>{t("subscriptions.editPlan")}</Text>
             </TouchableOpacity>
           ) : isSubscribed ? (
-            <View style={[s.editBtn, { opacity: 0.5 }]}>
-              <Icon name="Check" size={16} color="#808089" />
-              <Text style={[s.editBtnText, { color: "#808089" }]}>{t("filters.subscribed")}</Text>
+            <View style={{ gap: 8 }}>
+              <View style={[s.editBtn, { opacity: 0.5 }]}>
+                <Icon name="Check" size={16} color="#808089" />
+                <Text style={[s.editBtnText, { color: "#808089" }]}>{t("filters.subscribed")}</Text>
+              </View>
+              {group ? (
+                <TouchableOpacity onPress={() => openGroup(group.slug)} activeOpacity={0.7} style={s.editBtn} accessibilityRole="button">
+                  <Icon name="Users" size={16} color="#fff" />
+                  <Text style={s.editBtnText}>{t("subscriptions.openGroupChat")}</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
           ) : !DIGITAL_PURCHASES_ENABLED ? (
             /* The App Store build shows the plan but cannot sell it (3.1.1). */

@@ -482,7 +482,6 @@ export default function AdsScreen() {
       >
           {revenue.data !== undefined ? <View style={styles.card}>
             <Text style={styles.campaignName}>{t('creatorSupport.revenue', { amount: revenue.data.toFixed(4) })}</Text>
-            <Text style={styles.dim}>{t('creatorSupport.revenueDescription')}</Text>
           </View> : null}
           {account.isLoading ? (
           <DeHubLoader size={56} style={{ marginTop: 40 }} />

@@ -103,8 +103,6 @@
     "loading": "Sponsor wird gesucht…",
     "noAds": "Keini Sponsor-Video si sind momente verfügbar. Du kannst immer noch e e Tipp sende.",
     "progress": "{{seconds}} / 30 Sekunde verifiziert · Creator-Aateil ${{amount}}",
-    "receipt": "${{amount}} wurden dem Werbeeinkommen des Erschaffers hinzugefügt. Die Token-Abrechnung ist noch offen.",
-    "revenueDescription": "Einnahmen vo Ads und Creator-Unterstützung, wartend auf Token-Abwicklung.",
     "sponsoredBy": "Sponsored by {{advertiser}}",
     "watch": "Eine Werbung schauen, um diesen Erschaffer zu unterstützen"
   },

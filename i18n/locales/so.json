@@ -101,9 +101,7 @@
     "loading": "Raadinta kafaala-qaade…",
     "noAds": "Ma jiraan fiidiyowyo kafaala-qaade ah oo hadda la heli karo. Weli waad diri kartaa gunno calaamad ah.",
     "progress": "{{seconds}} / 30 ilbiriqsi waa la xaqiijiyay · Saami-qaybsiga abuuraha ${{amount}}",
-    "receipt": "${{amount}} ayaa lagu daray dakhliga xayeysiiska ee abuuraha. Xallinta calaamadda ayaa socota.",
     "revenue": "Dakhligaaga xayeysiiska · ${{amount}}",
-    "revenueDescription": "Dakhliga ka soo xarooda xayeysiisyada iyo taageerada abuuraha, oo sugaya xallinta calaamadda (token).",
     "sponsoredBy": "Waxaa kafaala qaaday {{advertiser}}",
     "watch": "Daawo xayeysiis si aad u taageerto abuurahan"
   },

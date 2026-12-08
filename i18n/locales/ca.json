@@ -103,9 +103,7 @@
     "loading": "Cercant un patrocinador…",
     "noAds": "No hi ha vídeos patrocinats disponibles en aquest moment. Pots enviar una donació de tokens en qualsevol cas.",
     "progress": "{{seconds}} / 30 segons verificat · Comparteix el creador ${{amount}}",
-    "receipt": "${{amount}} afegit als ingressos per anuncis del creador. La liquidació de tokens està pendent.",
     "revenue": "La teva ingressa per anuncis · ${{amount}}",
-    "revenueDescription": "Ingressos per anuncis i suport del creador, esperant la liquidació de tokens.",
     "sponsoredBy": "Patrocinat per {{advertiser}}",
     "watch": "Mira un anunci per suportar aquest creador"
   },

@@ -103,9 +103,7 @@
     "loading": "Sponsori leidmine…",
     "noAds": "Sponsorvideod pole praegu saadaval. Saad siiski jootraha saata.",
     "progress": "{{seconds}} / 30 sekundit kinnitatud · Autori jagamine ${{amount}}",
-    "receipt": "${{amount}} lisati looja reklaamitulule. tokeni arveldus on ootel.",
     "revenue": "Sinu reklaamitulu · ${{amount}}",
-    "revenueDescription": "Reklaamidest ja loojatoest saadav tulu, mis ootab sümboolset arveldust.",
     "sponsoredBy": "Sponsor: {{advertiser}}",
     "watch": "Vaata reklaami selle looja toetamiseks"
   },

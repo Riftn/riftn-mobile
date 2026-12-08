@@ -144,8 +144,6 @@
     "loading": "Li sponsorekê tê gerîn…",
     "noAds": "Niha tu vîdyoyên sponsor tune ne. Tu hîn dikarî bexşîşeke tokenê bişînî.",
     "progress": "{{seconds}} / 30 çirke hatin piştrastkirin · Para afirîner ${{amount}}",
-    "receipt": "${{amount}} li dahata reklamê ya afirîner hat zêdekirin. Dayîna tokenan li bendê ye.",
-    "revenueDescription": "Dahata ji reklaman û piştgiriya afirîneran, li benda hesabkirina tokenê.",
     "sponsoredBy": "Sponsorkirî ji hêla {{advertiser}} ve",
     "watch": "Ji bo piştgiriya vî afirînerî reklamekê temaşe bike"
   },

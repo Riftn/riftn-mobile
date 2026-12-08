@@ -103,9 +103,7 @@
     "loading": "Yanapaq maskay…",
     "noAds": "Kunanqa manam kanchu yanapaq videokuna. Atinkim ichaqa token propinata kachayta.",
     "progress": "{{seconds}} / 30 sikundu qhawasqa · Kamaqpa rakiynin ${{amount}}",
-    "receipt": "${{amount}} kamaqpa willay qullqinman yapasqa. Token ch'uyanchayqa suyakuchkanmi.",
     "revenue": "Willayniykimanta qullqi · ${{amount}}",
-    "revenueDescription": "Willaykunamanta hinaspa kamaqpa yanapayninmanta qullqi, token ch'uyanchayta suyakuchkan.",
     "sponsoredBy": "{{advertiser}}-pa yanapasqan",
     "watch": "Kay kamaqta yanapanaykipaq willayta qhaway"
   },
