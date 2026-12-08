@@ -115,10 +115,10 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
                   <Icon name="Check" size={18} color="#F4F4F5" />
                 ) : null}
               </TouchableOpacity>
-              {canAlert && profiles.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
               {!!activeAddress && !isActive && (
                 <RemoveSavedProfileButton profile={profile} disabled={busy} onRemovingChange={setRemoving} />
               )}
+              {canAlert && profiles.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
             </View>
           </React.Fragment>
         );

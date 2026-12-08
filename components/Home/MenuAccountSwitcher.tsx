@@ -211,10 +211,10 @@ export default function MenuAccountSwitcher({
                     <Icon name="Check" size={18} color="#FFFFFF" />
                   ) : null}
                 </TouchableOpacity>
-                {canAlert && rows.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
                 {!!active && !isActive && (
                   <RemoveSavedProfileButton profile={profile} disabled={busy} onRemovingChange={setRemoving} />
                 )}
+                {canAlert && rows.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
               </View>
             );
           })}
