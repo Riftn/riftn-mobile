@@ -15,6 +15,8 @@ import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import { formatCompactNumber, toastError, toastSuccess } from "../../libs";
 import { getClaimBountySignature, type BountySignature } from "../../services/nft.service";
+import { getAppBountyStatus, type AppBountyStatus } from "../../services/app-tokens.service";
+import { formatCount } from "../../libs/format-count";
 import { useStreamControllerContract, useWeb3Provider } from "../../hooks/use-web3";
 import { isV3Chain } from "../../config/constants";
 import { ethers } from "ethers";
@@ -46,6 +48,8 @@ interface ClaimState {
   commentorClaimed: boolean;
   loading: boolean;
   error?: string;
+  /** A bounty held from the poster's app balance: paid out on its own, nothing to claim. */
+  auto?: AppBountyStatus;
 }
 
 type SheetView = "info" | "confirming" | "claiming" | "success";
@@ -94,6 +98,11 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
     setClaimState((prev) => ({ ...prev, loading: true, error: undefined }));
     try {
       const response = await getClaimBountySignature(tokenId);
+      if ((response as any).autoPaid) {
+        const auto = await getAppBountyStatus(tokenId, true);
+        setClaimState({ viewerClaimed: auto.viewer.mine, commentorClaimed: auto.commentor.mine, loading: false, auto });
+        return;
+      }
       if (response.error === "Not Eligible") {
         setClaimState((prev) => ({
           ...prev,
@@ -251,8 +260,19 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
       return (
         <View style={styles.claimedBadge}>
           <Icon name="CircleCheck" size={12} color="#F4F4F5" />
-          <Text style={styles.claimedText}>{t("bounty.claimed")}</Text>
+          <Text style={styles.claimedText}>{t(claimState.auto ? "appTokens.bountyYouGotPaid" : "bounty.claimed")}</Text>
         </View>
+      );
+    }
+    // Paid automatically: no button, just how many seats are taken.
+    if (claimState.auto) {
+      const slot = claimState.auto[type];
+      return (
+        <Text style={styles.ineligibleText}>
+          {t(type === "viewer" ? "appTokens.bountyViewersPaid" : "appTokens.bountyCommentersPaid", {
+            paid: formatCount(slot.paid), seats: formatCount(slot.seats),
+          })}
+        </Text>
       );
     }
     if (canClaim) {
@@ -334,7 +354,9 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
           )}
 
           <Text style={styles.footerText}>
-            {t("drawers.bountyDescription")}
+            {claimState.auto
+              ? t(claimState.auto.ended ? "appTokens.bountyEnded" : "appTokens.bountyAutoPay")
+              : t("drawers.bountyDescription")}
           </Text>
         </>
       )}

@@ -18,6 +18,8 @@ jest.mock('../../libs/wallet-core/smart-account', () => ({ isChainAASupported: (
 jest.mock('../../config/solana.constants', () => ({ isSolanaChain: (id: number) => id === 101 }));
 jest.mock('../../store/upload.store', () => ({ uploadActions: { enqueue: jest.fn(() => true) }, MAX_QUEUE_SIZE: 10 }));
 jest.mock('../../services/draftVideo', () => ({ claimDraftVideo: () => undefined }));
+let mockAppTokensOn = false;
+jest.mock('../../hooks/useAppTokens', () => ({ useAppTokensEnabled: () => mockAppTokensOn, useAppTokens: () => ({ data: { balance: '100' } }) }));
 
 import { useUploadPost, type UploadPayload } from '../../hooks/useUploadPost';
 import { uploadActions } from '../../store/upload.store';
@@ -30,7 +32,7 @@ const payload = (extra: Partial<UploadPayload> = {}): UploadPayload => ({
 });
 const queued = () => { const calls = (uploadActions.enqueue as jest.Mock).mock.calls; return calls[calls.length - 1][0]; };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => { jest.clearAllMocks(); mockAppTokensOn = false; });
 
 it('queues a quote without a wallet mint choice or a required signing leg', () => {
   const hook = useUploadPost();
@@ -68,4 +70,15 @@ it('retains the mint requirement for a funded bounty', () => {
   const monetization: UploadPayload['monetization'] = { ...payload().monetization, bountyEnabled: true, bountyData: { rewardPerPerson: '1', viewers: '2', commenters: '2' } };
   expect(useUploadPost().enqueueJob(payload({ monetization }))).toBe(true);
   expect(queued()).toMatchObject({ isBounty: true, mintOptOut: false });
+});
+
+it('holds a bounty from the app balance without forcing a mint when app tokens are on', () => {
+  mockAppTokensOn = true;
+  const hook = useUploadPost();
+  const bounty = payload({
+    bodyText: 'Bounty post',
+    monetization: { ...payload().monetization, bountyEnabled: true, bountyData: { rewardPerPerson: '5', viewers: '2', commenters: '0' } },
+  });
+  expect(hook.enqueueJob(bounty)).toBe(true);
+  expect(queued()).toMatchObject({ isBounty: true, mintOptOut: true, bountyConfig: { paidWith: 'app' } });
 });

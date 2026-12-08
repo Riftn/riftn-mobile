@@ -29,7 +29,8 @@ export function useMintExistingPost() {
         const post = (await getNFT(tokenId)).result as any;
         chainId = Number(chosenChainId || post.chainId || chainId);
         const info = post.streamInfo;
-        const hasBounty = !!info?.isAddBounty;
+        // A bounty held from the app balance is already paid for: a plain mint.
+        const hasBounty = !!info?.isAddBounty && info?.addBountyPaidWith !== "app";
         const amount = Number(info?.addBountyAmount);
         const viewers = Number(info?.addBountyFirstXViewers ?? 0);
         const commenters = Number(info?.addBountyFirstXComments ?? 0);

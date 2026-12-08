@@ -9,6 +9,7 @@ import { getFileName, guessMime } from "../libs/assets.util";
 import type { ShopLink } from "../services/nft.service";
 import { mergeHashtagCategories } from "../libs/strings.util";
 import { filteredStreamInfo, isValidDataForMinting, getTotalBountyAmount } from "../libs/validators.util";
+import { useAppTokens, useAppTokensEnabled } from "./useAppTokens";
 import { toastError } from "../libs/toast";
 import { buildStreamInfo as buildStreamInfoShared, validateMonetization } from "../libs/monetization";
 import {
@@ -164,6 +165,10 @@ export function useUploadPost() {
     return Number.isFinite(n) ? n : 0;
   }, [user?.tokenBalances?.ETH, tokenBalances?.ETH]);
 
+  // With app tokens on, a bounty is held from the in-app RIFT balance.
+  const appTokensOn = useAppTokensEnabled();
+  const appTokenBalance = useAppTokens(appTokensOn).data?.balance;
+
   const activeChainId = useMemo(() => chainId || DEFAULT_CHAIN_ID, [chainId]);
   const activeNetworkLabel = useMemo(() => getActiveNetworkLabel(chainId), [chainId]);
 
@@ -229,9 +234,10 @@ export function useUploadPost() {
   const preUploadCheck = useCallback(
     (p: UploadPayload): ValidationResult => {
       const postingOnSolana = isSolanaChain(p.postChainId);
+      const appBounty = p.monetization.bountyEnabled && appTokensOn && !postingOnSolana;
 
       // Solana posts sign a partial tx with the embedded ed25519 wallet — no EVM gas.
-      if ((p.shouldMint !== false || p.monetization.bountyEnabled) && !postingOnSolana && authMethod === "local" && ethBalance <= 0) {
+      if ((p.shouldMint !== false || (p.monetization.bountyEnabled && !appBounty)) && !postingOnSolana && authMethod === "local" && ethBalance <= 0) {
         // Local wallets on a chain with Safe/Pimlico support (Base, BNB) are gasless --
         // no ETH needed regardless of balance. Only chains without an AA setup still
         // fall back to a plain EOA transaction, which does need ETH for gas.
@@ -262,6 +268,19 @@ export function useUploadPost() {
         return { valid: false, error: _copy("copy.4df4dd5fc0be", { defaultValue: "Bounty is not available on Solana posts." }) };
       }
 
+      // A bounty from the in-app balance: the balance must cover reward x people.
+      // While the balance is still loading the server has the final say.
+      if (appBounty) {
+        const needed = getTotalBountyAmount(buildStreamInfo(p.monetization));
+        if (!(needed > 0)) {
+          return { valid: false, error: _copy("copy.96f1ccf71438", { defaultValue: "You need to input correct bounty amount!" }) };
+        }
+        if (appTokenBalance != null && Number(appTokenBalance) < Number(needed.toPrecision(15))) {
+          return { valid: false, error: _copy("appTokens.errorInsufficient", { defaultValue: "Not enough tokens" }) };
+        }
+        return { valid: true };
+      }
+
       // For bounty, verify the user has enough tokens
       if (p.monetization.bountyEnabled) {
         const streamInfo = buildStreamInfo(p.monetization);
@@ -279,7 +298,7 @@ export function useUploadPost() {
 
       return { valid: true };
     },
-    [authMethod, activeChainId, ethBalance, buildStreamInfo, user, tokenBalances, _copy],
+    [authMethod, activeChainId, ethBalance, buildStreamInfo, user, tokenBalances, appTokensOn, appTokenBalance, _copy],
   );
 
 
@@ -382,6 +401,9 @@ export function useUploadPost() {
       };
 
       const isBounty = p.monetization.bountyEnabled;
+      // With app tokens on, the bounty is held from the in-app balance once
+      // the post exists, so the post doesn't have to go on chain to carry one.
+      const appBounty = isBounty && appTokensOn && !isSolanaChain(p.postChainId);
       let bountyConfig: BountyConfig | undefined;
       if (isBounty) {
         bountyConfig = {
@@ -389,6 +411,7 @@ export function useUploadPost() {
           rewardPerPerson: p.monetization.bountyData.rewardPerPerson,
           viewers: p.monetization.bountyData.viewers,
           commenters: p.monetization.bountyData.commenters,
+          ...(appBounty ? { paidWith: "app" as const } : {}),
         };
       }
 
@@ -396,7 +419,7 @@ export function useUploadPost() {
 
       // Solana post (#41): mints on Solana via the user's base58 wallet as `minter`.
       // The EVM `address` (auth/owner identity) is kept in walletAddress.
-      const postingOnSolana = (p.shouldMint !== false || isBounty) && isSolanaChain(p.postChainId);
+      const postingOnSolana = (p.shouldMint !== false || (isBounty && !appBounty)) && isSolanaChain(p.postChainId);
       const isSolanaPost = postingOnSolana && !!p.solanaAddress;
 
       if (postingOnSolana && !p.solanaAddress) {
@@ -424,12 +447,12 @@ export function useUploadPost() {
         solanaAddress: isSolanaPost ? (p.solanaAddress as string) : undefined,
         // Bounty locks tokens through the mint transaction, so a bounty post
         // has to go on-chain whatever the toggle says.
-        mintOptOut: p.shouldMint === false && !isBounty,
+        mintOptOut: p.shouldMint === false && !(isBounty && !appBounty),
       };
 
       return job;
     },
-    [buildStreamInfo, user?.walletAddress, user?.address, activeChainId, myPlanIds, plansReady, _copy],
+    [buildStreamInfo, user?.walletAddress, user?.address, activeChainId, myPlanIds, plansReady, appTokensOn, _copy],
   );
 
   const enqueueJobs = useCallback((payloads: readonly UploadPayload[]): boolean => {
