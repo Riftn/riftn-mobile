@@ -65,7 +65,8 @@ import { useFarcasterHost } from "../libs/miniapp/farcaster-host";
 
 /** How long the splash waits for ready() before stepping aside anyway. */
 const READY_CAP_MS = 8000;
-const CONSENT_KEY = (domain: string) => `dehub:miniapp:signin:${domain}`;
+const consentKey = (origin: string, wallet: string) =>
+  ['dehub:miniapp:signin:v2', wallet.toLowerCase(), origin].join(':');
 
 type Badge = "verified" | "unreviewed" | "dev" | null;
 
@@ -115,6 +116,8 @@ export default function MiniAppScreen() {
   const [ready, setReady] = useState(false);
   const last = useRef<Record<string, number>>({});
   const signingIn = useRef(false);
+  const currentIdentity = useRef({ wallet: user?.walletAddress, origin: app?.url.origin });
+  currentIdentity.current = { wallet: user?.walletAddress, origin: app?.url.origin };
   // One confirmation at a time: a second pay while the first is in the wallet
   // is the classic double charge.
   const busy = useRef(false);
@@ -314,14 +317,23 @@ export default function MiniAppScreen() {
           if (signingIn.current) return fail("busy", "A sign-in request is already open.");
           signingIn.current = true;
           try {
-            const consented = (await AsyncStorage.getItem(CONSENT_KEY(host))) === "1";
-            if (!consented) {
-              if (!(await askSignIn(host, app.name))) return fail("rejected", "The user declined to sign in.");
-              await AsyncStorage.setItem(CONSENT_KEY(host), "1");
-            }
+            const wallet = context.user.wallet;
+            const origin = app.url.origin;
+            const key = consentKey(origin, wallet);
             const session = await getAuthToken();
+            const current = async () => session === await getAuthToken() &&
+              currentIdentity.current.wallet?.toLowerCase() === wallet && currentIdentity.current.origin === origin;
             if (!session) return fail("signin", "Sign in to Riftn first.");
-            return ok(await mintMiniAppToken(session, host, env.SUPABASE_URL));
+            const consented = (await AsyncStorage.getItem(key)) === "1";
+            if (!consented) {
+              if (!(await askSignIn(origin, app.name))) return fail("rejected", "The user declined to sign in.");
+              if (!(await current())) return fail("signin", "Sign in again to continue.");
+              await AsyncStorage.setItem(key, "1");
+            }
+            if (!(await current())) return fail("signin", "Sign in again to continue.");
+            const result = await mintMiniAppToken(session, host, env.SUPABASE_URL);
+            if (!(await current())) return fail("signin", "Sign in again to continue.");
+            return ok(result);
           } catch (error) {
             const err = error as Error & { code?: string };
             return fail(err.code || "failed", err.message);
