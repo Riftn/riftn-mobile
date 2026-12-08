@@ -216,6 +216,8 @@ export interface PostOptionsMenuProps {
   /** Live streams: hands the live to the phone's floating window. */
   onFloat?: () => void;
   chatOverlay?: { visible: boolean; onToggle: () => void };
+  /** Live streams: switch between the light (about 480p) copy and the full stream. */
+  lighterVideo?: { on: boolean; onToggle: () => void };
   onRemix?: (mode: 'green-screen' | 'collab' | 'sound' | 'cut') => void;
   /** Open the post's info page. Hosts that can navigate pass this. */
   onInfoPress?: () => void;
@@ -477,6 +479,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   onClip,
   onFloat,
   chatOverlay,
+  lighterVideo,
   onRemix,
   onInfoPress,
   onAskAi,
@@ -872,6 +875,14 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               label={t("liveOverlay.showCreatorChat", { defaultValue: "Show creator’s chat overlay" })}
               checked={chatOverlay.visible}
               onPress={chatOverlay.onToggle}
+            />
+          ) : null}
+          {lighterVideo ? (
+            <OptionSwitchRow
+              icon="Gauge"
+              label={t("liveQuality.lighter", { defaultValue: "Lighter video (saves data)" })}
+              checked={lighterVideo.on}
+              onPress={lighterVideo.onToggle}
             />
           ) : null}
           {player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}

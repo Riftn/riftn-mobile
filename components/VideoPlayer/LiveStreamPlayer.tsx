@@ -85,7 +85,8 @@ import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
 import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
-import { isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { isSharedLivePlayerPlaying, markBigEventLive, onLiveStall, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, onWeakConnection, setLightChoice, stallCounter, waitForLightCopy } from "../../libs/liveLightCopy";
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
 import LiveWebRtcView from "../LiveViewer/LiveWebRtcView";
@@ -615,13 +616,62 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const isPlayingReplay = !isLiveEffective && !!replayUrl;
   // A big event plays HLS from deep behind the live edge, never WebRTC.
   const bigEvent = isBigEvent(streamEntity as any);
+  /*
+   * The light copy (about 480p, 1 Mbps) for weak connections. The full
+   * stream keeps playing while the server starts it; the viewer swaps over
+   * once its playlist answers (libs/liveLightCopy.ts). Wanted on mobile data
+   * or Data Saver, after two stalls in 30 seconds, or when the viewer picks
+   * it in the options sheet.
+   */
+  const lightUrl = useMemo(
+    () => (isPlayable && !isPlayingReplay && !bigEvent && streamEntity?.provider === "mediamtx"
+      ? lightCopyUrlFor(buildHlsFromPlayback(playbackId, streamEntity?.provider))
+      : null),
+    [isPlayable, isPlayingReplay, bigEvent, playbackId, streamEntity?.provider],
+  );
+  const [lightPick, setLightPick] = useState(lightChoice);
+  useEffect(() => onLightChoice(setLightPick), []);
+  const [weakConnection, setWeakConnection] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void onWeakConnection().then((weak) => { if (live) setWeakConnection(weak); });
+    return () => { live = false; };
+  }, []);
+  const [stalledOut, setStalledOut] = useState(false);
+  const wantLight = !!lightUrl && (lightPick === "light" || (lightPick === "auto" && (weakConnection || stalledOut)));
+  const [lightOn, setLightOn] = useState(false);
+  useEffect(() => {
+    if (!wantLight || !lightUrl) {
+      setLightOn(false);
+      return;
+    }
+    if (lightOn) return;
+    let cancelled = false;
+    void waitForLightCopy(lightUrl, () => cancelled).then((ready) => {
+      if (ready && !cancelled) setLightOn(true);
+    });
+    return () => { cancelled = true; };
+  }, [wantLight, lightUrl, lightOn]);
+  // The server runs the copy only while someone keeps asking for it.
+  useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
+
   const effectiveVideoUrl = useMemo(() => {
     if (!isPlayable) return null;
     if (isPlayingReplay) return replayUrl;
+    if (lightOn && lightUrl) return lightUrl;
     const liveUrl = buildHlsFromPlayback(playbackId, streamEntity?.provider);
     markBigEventLive(liveUrl, bigEvent);
     return liveUrl || null;
-  }, [isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent]);
+  }, [isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
+  // Two stops to buffer within 30 seconds: this connection cannot carry the
+  // full stream, so the light copy is asked for.
+  const stallsRef = useRef(stallCounter());
+  useEffect(() => {
+    if (lightOn || stalledOut || lightPick !== "auto" || !lightUrl) return;
+    return onLiveStall(effectiveVideoUrl, () => {
+      if (stallsRef.current.note()) setStalledOut(true);
+    });
+  }, [effectiveVideoUrl, lightOn, stalledOut, lightPick, lightUrl]);
 
   const isScheduledEffective =
     !isLiveEffective && !isEndedEffective && isScheduledStatus;
@@ -1612,6 +1662,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     // A big event skips it on every platform: one WebRTC session per viewer
     // is the cost that mode exists to avoid.
     enabled: Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
+      // The light copy carries AAC, which WebRTC cannot; it plays over HLS.
+      && !lightOn
       && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere) && !bigEvent,
     focused: viewerFocused,
     stream: { playbackId, provider: streamEntity?.provider },
@@ -1655,7 +1707,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     const handle = (creator?.username as string | undefined) || "";
     return {
       streamId,
-      url: effectiveVideoUrl,
+      // The light copy is kept running by this screen's asks, which stop
+      // when it closes, so the small window takes the full stream.
+      url: lightOn ? buildHlsFromPlayback(playbackId, streamEntity?.provider) || effectiveVideoUrl : effectiveVideoUrl,
       title: resolvedTitle,
       host: handle ? `@${handle}` : ((creator?.displayName as string | undefined) || ""),
       avatar: getAvatarUrl(creator?.avatarImageUrl) || undefined,
@@ -2857,6 +2911,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           onClip={isLiveEffective && !isEndedEffective ? startClip : undefined}
           onFloat={canMinimise ? floatLive : undefined}
           chatOverlay={canToggleChatOverlay ? { visible: showChatOverlay, onToggle: () => setShowChatOverlay((visible) => !visible) } : undefined}
+          lighterVideo={lightUrl && isLiveEffective && !isEndedEffective
+            ? { on: lightOn || lightPick === "light", onToggle: () => setLightChoice(lightOn || lightPick === "light" ? "source" : "light") }
+            : undefined}
           onFollowChange={(following) => setIsFollowing(following)}
           onDeleteSuccess={() => {
             if (navigation.canGoBack()) navigation.goBack();

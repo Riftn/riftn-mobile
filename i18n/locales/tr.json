@@ -18256,6 +18256,9 @@
     "campaignDescription": "İzleyicilerin 30 saniye izleyerek yaratıcıları desteklemesine izin ver. Web reklam portalına yüklenen en az 30 saniyelik onaylı bir video gerektirir.",
     "watch": "Bu yaratıcıyı desteklemek için bir reklam izleyin"
   },
+  "liveQuality": {
+    "lighter": "Daha hafif video (veri tasarrufu)"
+  },
   "liveOverlay": {
     "showCreatorChat": "İçerik üreticisinin sohbet katmanını göster",
     "eyebrow": {

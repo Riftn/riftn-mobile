@@ -17640,6 +17640,9 @@
     "watch": "Kijk een advertentie om deze creator te ondersteunen",
     "added": "${{amount}} toegevoegd aan de advertentie-inkomsten van de maker."
   },
+  "liveQuality": {
+    "lighter": "Lichtere video (bespaart data)"
+  },
   "liveOverlay": {
     "showCreatorChat": "De chat van de maker in beeld tonen",
     "eyebrow": {
