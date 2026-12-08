@@ -92,7 +92,6 @@
     "what": "Halkara postlary we profilleri barlaň. OAuth hasabat baglanyşygy bilen, profilyňyzy we gizlinligiňizi bejermek, postlary we pikirleri çap etmek, adamlary diňlemek, habarlamalary okamak, kitapçalary saklamak we suratlar, video, ses we 3D serişdelerini ýaratmak. Nesiller Riftn-yň häzirki töleg kadalaryny ulanýarlar."
   },
   "creatorSupport": {
-    "revenueDescription": "Reklamalardan we dörediji goldawyndan gelen girdeji, token şerti garaşýar.",
     "campaignDescription": "Görkeşleri görkeşçi tərəfindən 30 saniyə izləməyə kömək et. 30 saniyəlik və ya daha uzun müddətli video ilə təsdiq olunmuş video, web reklam portalına yüklənməlidir.",
     "campaignLabel": "Ýaradyjy goldaw reklamalary",
     "close": "Ady ýap",
@@ -101,7 +100,6 @@
     "loading": "Sponsor tapylanmag",
     "noAds": "Häzirki ýaly, bu filmiň CD-si taýýar däl. Siz henizem bir token tüýsini iberip bilersiňiz.",
     "progress": "{{seconds}} / 30 seconds verified · Ýaradyjynyň paýy ${{amount}}",
-    "receipt": "${{amount}} Ýaradyjynyň reklama gelişi bilen goşuldy. token çözülmegi garaşylýar.",
     "revenue": "Reklama gelişiňiz · ${{amount}}",
     "sponsoredBy": "Çykyş: {{advertiser}}",
     "watch": "Bunyadyna bu yaratıcı üçün reklamdan keçe bol!"

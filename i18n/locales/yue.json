@@ -103,9 +103,7 @@
     "loading": "搵緊個贊助商 …",
     "noAds": "而家冇贊助商影片可以用。你仲可以傳送個代幣小費。",
     "progress": "{{seconds}} / 30 秒已驗證 · 創作者分享 $ {{amount}}",
-    "receipt": "$ {{amount}} 加入咗創作者嘅廣告收益。代幣結算待處理。",
     "revenue": "你嘅廣告收入 · $ {{amount}}",
-    "revenueDescription": "廣告同創作者支援嘅收入，等待代幣結算。",
     "sponsoredBy": "由 {{advertiser}} 贊助",
     "watch": "睇廣告嚟支持呢個創作者"
   },

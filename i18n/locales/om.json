@@ -103,9 +103,7 @@
     "loading": "Ispoonsara argachuu...",
     "noAds": "Yeroo ammaa kana viidiyoon ispoonsara hin jiru. Ammas gorsa mallattoo erguu dandeessu.",
     "progress": "{{seconds}} / Sekondii 30 mirkanaa'e · Uumaan qooda ${{amount}}",
-    "receipt": "${{amount}} galii beeksisa uumaa irratti dabalameera. qubsuma mallattoo (token qubsuma) eegamaa jira.",
     "revenue": "Galii beeksisa keessanii · ${{amount}}",
-    "revenueDescription": "Galii beeksisaafi deeggarsa uumaa irraa argamu, qubsuma mallattoo eegaa.",
     "sponsoredBy": "Kan ispoonsara ta'e {{advertiser}}",
     "watch": "Uumaa kana deeggaruuf beeksisa tokko ilaalaa"
   },

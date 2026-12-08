@@ -104,9 +104,7 @@
     "loading": "Miara-miombon'antoka amin'ny mpanohana...",
     "noAds": "Tsy ampy ny video feno fanasaziana anao amin'izao fotoana izao. Azonao atao koa ny mampiditra filtre maro.",
     "progress": "{{seconds}} / 30 segondra voamarina · Mpamorona mizara ${{amount}}",
-    "receipt": "${{amount}} nanampy tamin'ny vola miditra amin'ny dokambarotry ny mpamorona. Mbola miantona ny fametrahana mari-pamantarana.",
     "revenue": "Ny fidiram-bolanao · ${{amount}}",
-    "revenueDescription": "Fidiram-bola avy amin'ny dokam-barotra sy ny mpamorona fanohanana, miandry famantarana ponenana.",
     "watch": "Jereo ny fanontaniana eo anoloan'ny izany fanampiana."
   },
   "maboroshiShowcase": {

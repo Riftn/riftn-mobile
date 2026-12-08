@@ -103,9 +103,7 @@
     "loading": "Wiwa onigbowo…",
     "noAds": "Kò sí fídíò olùrànlọ́wọ́ tí ó wà ní ìsinsin yìí. O ṣì lè fi ìmọ̀ràn àfihàn ránṣẹ́.",
     "progress": "{{seconds}} / 30 seconds verified · Ẹlẹ́dàá pín ${{amount}}",
-    "receipt": "${{amount}} ni a fi kun owo-ori ipolowo ti ẹlẹda. Isanwo token n duro de ifọwọsi.",
     "revenue": "Owó ìpolówó ọjà rẹ · ${{amount}}",
-    "revenueDescription": "Owó tó ń wọlé láti ìpolówó ọjà àti àtìlẹyìn ẹlẹ́dàá, ń dúró de ìgbẹ́kẹ̀lé àfihàn.",
     "sponsoredBy": "Onigbọwọ nipasẹ {{advertiser}}",
     "watch": "Wo ìpolówó kan láti ṣe àtìlẹyìn fún ẹlẹ́dàá yìí."
   },

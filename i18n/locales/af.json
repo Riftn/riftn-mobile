@@ -103,9 +103,7 @@
     "loading": "Vind 'n borg...",
     "noAds": "No sponsoring videos now. Jy kan nog steeds 'n teken tip stuur.",
     "progress": "{{seconds}} / 30 sekondes geverifieer · Skepper deel ${{amount}}",
-    "receipt": "${{amount}} bygevoeg tot die skepper se advertensierekeninge. Tokensetelings is in die wagtone.",
     "revenue": "Jou advertensie-inkomste · ${{amount}}",
-    "revenueDescription": "Inkomste van advertensies en skeppersteun, wagend vir tokensettelings.",
     "sponsoredBy": "Geborg deur {{advertiser}}",
     "watch": "Kyk na 'n advertensie om hierdie skepper te ondersteun"
   },

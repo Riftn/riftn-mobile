@@ -129,9 +129,7 @@
     "loading": "Rasti sponsorų…",
     "noAds": "Nėra sponzorinių video. Galite vis tiek išsiųsti tokenų nuotolinę auką.",
     "progress": "{{seconds}} / 30 sekundžių patvirtintas · Kūrėjo dalis ${{amount}}",
-    "receipt": "${{amount}} pridėta į kūrėjo reklamų pajamų. Tokenų sutartis yra laukianti.",
     "revenue": "Jūsų reklamos pajamas · ${{amount}}",
-    "revenueDescription": "Pajamos iš reklamų ir kūrėjo paramos, laukia tokenų apmokėjimo.",
     "sponsoredBy": "Prašo {{advertiser}}",
     "watch": "Žr. reklamą, kad palaikytumėte šį kūrėją"
   },

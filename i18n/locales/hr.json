@@ -130,8 +130,6 @@
     "loading": "Pronalaženje sponzora…",
     "noAds": "Trenutačno nisu dostupni videozapisi sponzora. I dalje možeš poslati napojnicu.",
     "progress": "{{seconds}} / 30 sekundi verificirano · Kreator dijeli ${{amount}}",
-    "receipt": "${{amount}} dodano u kreatorov prihod od oglasa. Obračun tokena je u tijeku.",
-    "revenueDescription": "Prihod od oglasa i podrške stvaratelja, čekajući tokenizaciju.",
     "sponsoredBy": "Sponzor: {{advertiser}}",
     "watch": "Pogledaj oglas za podršku ovom kreatoru"
   },

@@ -103,9 +103,7 @@
     "loading": "Meklē sponsoru...",
     "noAds": "Pašlaik nav pieejams neviens sponsoru videoklips. Jūs joprojām varat nosūtīt marķiera padomu.",
     "progress": "{{seconds}} / 30 sekundes pārbaudīts · Radītāja koplietošana ${{amount}}",
-    "receipt": "${{amount}} pievienoti veidotāja reklāmas ieņēmumiem. marķiera apmaksa gaida apstiprinājumu.",
     "revenue": "Jūsu ieņēmumi no reklāmas · ${{amount}}",
-    "revenueDescription": "Ieņēmumi no reklāmām un veidotāju atbalsta, gaidot marķiera apmaksu.",
     "sponsoredBy": "Sponsors: {{advertiser}}",
     "watch": "Noskaties reklāmu, lai atbalstītu šo radītāju"
   },

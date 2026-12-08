@@ -129,9 +129,7 @@
     "loading": "Szponzor keresése…",
     "noAds": "Jelenleg nincsenek elérhető szponzori videók. Tokenes borravalót továbbra is küldhetsz.",
     "progress": "30 másodpercenként {{seconds}} ellenőrizve · Alkotói megosztás ${{amount}}",
-    "receipt": "${{amount}} hozzáadva az alkotó hirdetési bevételéhez. A tokenelszámolás függőben van.",
     "revenue": "Jövedelme a hirdetések alapján · ${{amount}}",
-    "revenueDescription": "Hirdetésekből és alkotói támogatásból származó bevétel, tokenelszámolásra várva.",
     "sponsoredBy": "Szponzorálta: {{advertiser}}",
     "watch": "Nézd meg az alkotót támogató hirdetést"
   },

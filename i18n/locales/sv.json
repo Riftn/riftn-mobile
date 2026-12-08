@@ -103,9 +103,7 @@
     "loading": "Hitta en sponsor...",
     "noAds": "Inga sponsrade videor är tillgängliga just nu. Du kan fortfarande skicka en token-tips.",
     "progress": "{{seconds}} / 30 sekunder verifierad · Skaparens delning ${{amount}}",
-    "receipt": "${{amount}} läggs till skaparens annonsintäkter. Tokenförsäljningen är pågående.",
     "revenue": "Din annonsintäkter · ${{amount}}",
-    "revenueDescription": "Intäkter från annonser och skaparens stöd, väntar på tokenförsäljning.",
     "sponsoredBy": "Sponsrat av {{advertiser}}",
     "watch": "Titta på en annons för att stödja denna kreatör"
   },

@@ -99,9 +99,7 @@
     "loading": "Ana neman mai tallafi…",
     "noAds": "Babu bidiyon tallafi a yanzu. Har yanzu za ka iya aika kyautar alama (token tip).",
     "progress": "{{seconds}} / daƙiƙa 30 an tabbatar · rabon mahalicci ${{amount}}",
-    "receipt": "An ƙara ${{amount}} a kudin shigar tallar mahalicci. Ana jiran daidaita alamar (token).",
     "revenue": "Kudin shigarka daga talla · ${{amount}}",
-    "revenueDescription": "Kudin shiga daga talla da tallafin mahalicci, ana jiran daidaita alamar (token).",
     "sponsoredBy": "{{advertiser}} ne ya ɗauki nauyin",
     "watch": "Kalli talla don tallafa wa wannan mahalicci"
   },

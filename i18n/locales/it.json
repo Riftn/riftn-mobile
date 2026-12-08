@@ -145,9 +145,7 @@
     "loading": "Trovare uno sponsor...",
     "noAds": "Al momento non sono disponibili video degli sponsor. Puoi comunque inviare una mancia in token.",
     "progress": "{{seconds}} / 30 secondi verificati · Condivisione creator ${{amount}}",
-    "receipt": "${{amount}} aggiunto alle entrate pubblicitarie del creator. La liquidazione dei token è in sospeso.",
     "revenue": "Le tue entrate pubblicitarie · ${{amount}}",
-    "revenueDescription": "Entrate da annunci e supporto ai creator, in attesa di regolamento dei token.",
     "sponsoredBy": "Sponsorizzato da {{advertiser}}",
     "watch": "Guarda un annuncio per supportare questo creator"
   },
