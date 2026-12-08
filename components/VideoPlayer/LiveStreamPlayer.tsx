@@ -115,6 +115,7 @@ import { speakTipMessage, setTipTtsEnabled } from "../../libs/tipTts";
 import { tierFromAmount } from "../../config/gift-tiers";
 import ViewerScrubBar from "../common/ViewerScrubBar";
 import LiveClipSheet from "../LiveViewer/LiveClipSheet";
+import { liveFirstPicture, liveViewerClosed, liveViewerHandedOver, liveViewerOpened } from "../../libs/liveStartClock";
 import StreamPetCorner from "../Pet/StreamPetCorner";
 import StreamWichMeterChip from "../games/StreamWichMeterChip";
 import HypeTrainBar from "../LiveViewer/HypeTrainBar";
@@ -1614,6 +1615,25 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     muted: playbackMuted,
     paused: isPausedEffective,
   });
+  // Time to the first picture of this room, whichever transport shows it.
+  // The room's id often arrives after the screen has opened; only a swipe to
+  // a different room starts the clock again.
+  const clockRoomRef = useRef<string | null>(null);
+  useEffect(() => {
+    liveViewerOpened();
+    return liveViewerClosed;
+  }, []);
+  useEffect(() => {
+    if (!streamId) return;
+    if (clockRoomRef.current && clockRoomRef.current !== streamId) liveViewerOpened();
+    clockRoomRef.current = streamId;
+  }, [streamId]);
+  useEffect(() => {
+    if (keepSharedHls) liveViewerHandedOver();
+  }, [keepSharedHls]);
+  useEffect(() => {
+    if (whepLive.hasPicture) liveFirstPicture("webrtc");
+  }, [whepLive.hasPicture]);
   // Give AVPlayer a head start on the AAC ladder, without starting playback.
   // VideoArea acquires this same player if WebRTC gives up. If WebRTC shows a
   // frame, release the standby.

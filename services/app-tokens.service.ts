@@ -22,7 +22,7 @@ export interface AppTokenPerson {
 }
 
 export interface AppTokenEntry {
-  kind: "opening" | "send" | "receive" | "spend" | "refund" | "deposit" | "adjust" | "stake" | "unstake";
+  kind: "opening" | "send" | "receive" | "spend" | "refund" | "deposit" | "adjust" | "reward" | "stake" | "unstake";
   /** Signed decimal string: "-12.5" left, "12.5" arrived. */
   amount: string;
   purpose?: string;

@@ -37,6 +37,7 @@ import {
 import { VideoView, useVideoPlayer, VideoPlayer } from 'expo-video';
 import { FULLSCREEN_BUFFER_OPTIONS, LIVE_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import { useSharedLivePlayer } from '../../libs/sharedLivePlayer';
+import { liveFirstPicture } from '../../libs/liveStartClock';
 import { liveMiniOwnsPlayer } from '../../libs/live-mini';
 import type { LiveControl } from '../../libs/liveTimeshift';
 import { useCallInProgress, visualActivity } from '../../libs/visualActivity';
@@ -973,7 +974,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
             viewRef.current = r as VideoView | null;
           }}
           player={player}
-          onFirstFrameRender={() => { setFirstFrameSource(sourceUrl); recovery.progress(); }}
+          onFirstFrameRender={() => { setFirstFrameSource(sourceUrl); recovery.progress(); if (liveMode) liveFirstPicture('hls'); }}
           focusable={false}
           style={styles.video}
           contentFit={pictureFit}
