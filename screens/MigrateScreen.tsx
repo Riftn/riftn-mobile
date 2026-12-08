@@ -622,9 +622,18 @@ export default function MigrateScreen() {
                   <Text className="text-theme-neutrals-400 text-sm">
                     {t('migrate.videosCount', { videos: formatCount(count) })}
                   </Text>
-                  <Text className="text-theme-neutrals-50 text-sm">
-                    {tier.priceUsd === 0 ? t('migrate.free') : <>{tier.priceDhb.toLocaleString()} <DhbCoin size={14} /></>}
-                  </Text>
+                  {tier.priceUsd === 0 ? (
+                    <Text className="text-theme-neutrals-50 text-sm">{t('migrate.free')}</Text>
+                  ) : (
+                    // A coin inside Text wraps under long amounts; a row keeps
+                    // every coin in one column with the numbers right-aligned.
+                    <View className="flex-row items-center" style={{ gap: 6 }}>
+                      <Text className="text-theme-neutrals-50 text-sm" style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+                        {tier.priceDhb.toLocaleString()}
+                      </Text>
+                      <DhbCoin size={14} />
+                    </View>
+                  )}
                 </View>
               );
             })}

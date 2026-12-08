@@ -10,6 +10,7 @@ import GlassModal from "../ui/GlassModal";
 import { SheetScrollView } from "../ui/DraggableSheet";
 import Icon, { type IconName } from "../ui/Icon";
 import { clampInt, WARN } from "./fractionFormat";
+import { useOptionalIsLight } from "../../context/ThemeContext";
 
 export const FractionSheet: React.FC<{
   visible: boolean;
@@ -58,12 +59,18 @@ export const PanelRow: React.FC<{ label: string; children: React.ReactNode; stro
   </View>
 );
 
-export const Note: React.FC<{ text: string; warn?: boolean; icon?: IconName }> = ({ text, warn, icon }) => (
-  <View style={[styles.note, warn && styles.noteWarn]}>
-    <Icon name={icon || (warn ? "TriangleAlert" : "Info")} size={14} color={warn ? WARN : "#808089"} />
-    <Text style={[styles.noteText, warn && styles.noteTextWarn]}>{text}</Text>
-  </View>
-);
+/** Pale yellow is unreadable on a light sheet, so light themes get dark amber. */
+const WARN_LIGHT = "#B45309";
+
+export const Note: React.FC<{ text: string; warn?: boolean; icon?: IconName }> = ({ text, warn, icon }) => {
+  const isLight = useOptionalIsLight();
+  return (
+    <View style={[styles.note, warn && (isLight ? styles.noteWarnLight : styles.noteWarn)]}>
+      <Icon name={icon || (warn ? "TriangleAlert" : "Info")} size={14} color={warn ? (isLight ? WARN_LIGHT : WARN) : "#808089"} />
+      <Text style={[styles.noteText, warn && (isLight ? styles.noteTextWarnLight : styles.noteTextWarn)]}>{text}</Text>
+    </View>
+  );
+};
 
 export const PrimaryButton: React.FC<{
   label: string;
@@ -206,6 +213,8 @@ const styles = StyleSheet.create({
   noteWarn: { backgroundColor: "rgba(252,211,77,0.08)", borderColor: "rgba(252,211,77,0.22)" },
   noteText: { flex: 1, color: "#A1A1AA", fontSize: 12, lineHeight: 17 },
   noteTextWarn: { color: "#FDE68A" },
+  noteWarnLight: { backgroundColor: "rgba(245,158,11,0.12)", borderColor: "rgba(217,119,6,0.35)" },
+  noteTextWarnLight: { color: WARN_LIGHT },
 
   btn: {
     flexDirection: "row",
