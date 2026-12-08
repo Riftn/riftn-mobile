@@ -12,7 +12,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import Animated from "react-native-reanimated";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import { CollapsibleHeader } from "../components/common/CollapsibleHeader";
 import { useCollapsibleScreen } from "../hooks/useCollapsibleScreen";
 import LeaderboardCategoryPills, {
@@ -32,7 +32,7 @@ import {
   refreshMyLeaderboardPosition,
   type LeaderboardUser,
 } from "../services/leaderboard.service";
-import { getAffiliateLeaderboard } from "../services/affiliate-leaderboard";
+import { getAffiliateLeaderboard, getAffiliateLinkViewsLeaderboard } from "../services/affiliate-leaderboard";
 import { getOgChallengeLeaderboard } from "../services/og-challenge-leaderboard";
 import { applyLeaderboardRules } from "../libs/leaderboard-rules";
 import { getAvatarUrl } from "../libs/misc";
@@ -48,6 +48,8 @@ const ROW_HEIGHT = 68;
 const REFRESH_ME_COOLDOWN_MS = 30_000;
 
 type SortDirection = "desc" | "asc";
+/** What the Affiliates board ranks on: people who joined, or visits to the invite link. */
+type AffiliateMetric = "joined" | "views";
 
 interface ListHeaderContentProps {
   sortCategory: SortCategory;
@@ -63,6 +65,8 @@ interface ListHeaderContentProps {
   refreshMeBusy: boolean;
   refreshMeCooldown: boolean;
   showRefreshMe: boolean;
+  affiliateMetric: AffiliateMetric;
+  onAffiliateMetricChange: (metric: AffiliateMetric) => void;
 }
 
 /** What the OG Challenge board counts, with the way to an invite link. */
@@ -109,12 +113,26 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
     refreshMeBusy,
     refreshMeCooldown,
     showRefreshMe,
+    affiliateMetric,
+    onAffiliateMetricChange,
   }) => {
     const { t } = useTranslation();
     const refreshDisabled = refreshMeBusy || refreshMeCooldown;
     return (
       <View>
         <LeaderboardCategoryPills active={sortCategory} onSelect={onCategoryChange} />
+        {sortCategory === "affiliates" ? (
+          <PageTabs<AffiliateMetric>
+            size="sm"
+            value={affiliateMetric}
+            onChange={onAffiliateMetricChange}
+            style={{ paddingHorizontal: 16, paddingTop: 2 }}
+            tabs={[
+              { id: "joined", label: t("leaderboard.joined") },
+              { id: "views", label: t("leaderboard.linkViews") },
+            ]}
+          />
+        ) : null}
         <LeaderboardTimePills active={period} onSelect={onPeriodChange} />
         {sortCategory === "ogChallenge" ? <OgChallengeNote /> : null}
         <LeaderboardSearchBar value={searchQuery} onChangeText={onSearchChange} onFocus={onSearchFocus} />
@@ -168,7 +186,7 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
   }
 );
 
-const toRow = (u: LeaderboardUser & { directReferrals?: number; secondaryReferrals?: number; ogDhb?: number; rank?: number }): LBRow => ({
+const toRow = (u: LeaderboardUser & { directReferrals?: number; secondaryReferrals?: number; linkViews?: number; ogDhb?: number; rank?: number }): LBRow => ({
   rank: u.rank ?? 0,
   account: u.account,
   username: u.username || "",
@@ -182,6 +200,7 @@ const toRow = (u: LeaderboardUser & { directReferrals?: number; secondaryReferra
   subscribers: u.subscribers ?? 0,
   directReferrals: u.directReferrals,
   secondaryReferrals: u.secondaryReferrals,
+  linkViews: u.linkViews,
   ogDhb: u.ogDhb,
   delta: u.delta,
   badgeBalance: u.badgeBalance,
@@ -218,6 +237,8 @@ const LeaderboardScreen = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [switching, setSwitching] = useState(false);
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  const [affiliateMetric, setAffiliateMetric] = useState<AffiliateMetric>("joined");
+  const affiliateMetricRef = useRef<AffiliateMetric>("joined");
   const [refreshMeBusy, setRefreshMeBusy] = useState(false);
   const [refreshMeCooldown, setRefreshMeCooldown] = useState(false);
   const hasLoadedOnce = useRef(!!kept);
@@ -237,11 +258,13 @@ const LeaderboardScreen = () => {
       // Only show skeleton on very first load
       if (!hasLoadedOnce.current && !isRefresh) setLoading(true);
       try {
-        let entries: Array<LeaderboardUser & { directReferrals?: number; secondaryReferrals?: number; ogDhb?: number }>;
+        let entries: Array<LeaderboardUser & { directReferrals?: number; secondaryReferrals?: number; linkViews?: number; ogDhb?: number }>;
         if (sort === "ogChallenge") {
           entries = await getOgChallengeLeaderboard(nextPeriod);
         } else if (sort === "affiliates") {
-          entries = await getAffiliateLeaderboard(nextPeriod);
+          entries = affiliateMetricRef.current === "views"
+            ? await getAffiliateLinkViewsLeaderboard(nextPeriod)
+            : await getAffiliateLeaderboard(nextPeriod);
         } else {
           const res = await getLeaderboard({ sort, period: nextPeriod, force });
           if (!res.success || !res.data?.result?.byWalletBalance) {
@@ -330,6 +353,20 @@ const LeaderboardScreen = () => {
       loadData(pendingCategoryRef.current, next);
     },
     [loadData, error]
+  );
+
+  const handleAffiliateMetricChange = useCallback(
+    (next: AffiliateMetric) => {
+      if (next === affiliateMetricRef.current) return;
+      affiliateMetricRef.current = next;
+      setAffiliateMetric(next);
+      setSearchQuery("");
+      setSortDirection("desc");
+      setError(false);
+      setSwitching(true);
+      loadData(pendingCategoryRef.current, pendingPeriodRef.current);
+    },
+    [loadData]
   );
 
   const onRefresh = useCallback(() => {
@@ -453,9 +490,13 @@ const LeaderboardScreen = () => {
         refreshMeBusy={refreshMeBusy}
         refreshMeCooldown={refreshMeCooldown}
         showRefreshMe={Boolean(authUser) && selectedPill === "holdings"}
+        affiliateMetric={affiliateMetric}
+        onAffiliateMetricChange={handleAffiliateMetricChange}
       />
     ),
     [
+      affiliateMetric,
+      handleAffiliateMetricChange,
       selectedPill,
       handleCategoryChange,
       selectedPeriod,

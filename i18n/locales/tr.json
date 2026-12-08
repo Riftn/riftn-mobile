@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler."},
   "feedView": {
     "label": "Görünüm",
     "posts": "Gönderiler",
@@ -3138,6 +3139,11 @@
     "profiles": "Profiller",
     "profilesDesc": "Bu cihazda kayıtlı hesaplar",
     "profileSignedOut": "geçmek için oturum açın",
+    "muteAccountAlerts": "{{name}} bildirimlerini sessize al",
+    "unmuteAccountAlerts": "{{name}} bildirimlerini aç",
+    "accountAlertsOff": "{{name}} bildirimleri bu telefonda kapalı",
+    "accountAlertsOn": "{{name}} bildirimleri açık",
+    "accountAlertsMuted": "bildirimler kapalı",
     "addProfile": "Profil ekle",
     "exportFailed": "Bu dışa aktarma oluşturulamadı.",
     "importFailed": "İçe aktarma erken durdu. Zaten uygulananlar korunur.",
@@ -4429,6 +4435,10 @@
     "directReferrals_other": "{{count}} doğrudan",
     "secondaryReferrals_one": "{{count}} ikinci seviye",
     "secondaryReferrals_other": "{{count}} ikinci seviye",
+    "joined": "Katılan",
+    "linkViews": "Bağlantı görüntüleme",
+    "linkViewsCount_one": "{{views}} görüntüleme",
+    "linkViewsCount_other": "{{views}} görüntüleme",
     "retry": "Tekrar Dene",
     "addedToLeaderboard": "Eklendiniz! Bakiye: {{balance}} token",
     "balanceTooLow": "Bakiye çok düşük ({{balance}} token)",
@@ -10657,7 +10667,9 @@
     "streamWillEnd": "Yeniden bağlanılmazsa akış sona erecek",
     "endStreamConfirmTitle": "Akış Sonlandırılsın mı",
     "endStreamConfirmBody": "Şimdi kapanış, tüm izleyiciler için canlı akışınızı sonlandıracaktır. Akışa devam edebilir veya kalıcı olarak sonlandırabilirsiniz.",
-    "cameraReconnecting": "Tekrar hoş geldiniz — kameranız yeniden bağlanıyor"
+    "cameraReconnecting": "Tekrar hoş geldiniz — kameranız yeniden bağlanıyor",
+    "encoderChip": "Yayın kodlayıcından yapılıyor",
+    "backToStream": "Yayınıma dön"
   },
   "nearBuy": {
     "otherCurrencies": "Diğer para birimleri",

@@ -19,6 +19,8 @@ interface ExternalStreamingOverlayProps {
   streamKeyLoading: boolean;
   onExitExternal: () => void;
   isLive?: boolean;
+  /** While live: folds the card back so the stream shows. */
+  onHide?: () => void;
 }
 
 export function useProducerCredentials(
@@ -81,6 +83,7 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
   isLive = false,
   serverUrl,
   permanent,
+  onHide,
 }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
@@ -186,6 +189,18 @@ const ExternalStreamingOverlay: React.FC<ExternalStreamingOverlayProps> = ({
         </View>
         <Text className="text-white text-xs font-semibold">{t('liveStudio.open')}</Text>
       </TouchableOpacity>
+
+      {isLive && onHide ? (
+        <TouchableOpacity
+          onPress={onHide}
+          className="mt-5 self-center px-5 h-10 rounded-xl bg-white/10 items-center justify-center"
+          activeOpacity={0.85}
+        >
+          <Text className="text-white/80 text-xs font-semibold">
+            {t('goLive.backToStream', 'Back to my stream')}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
 
       {!isLive && (
         <TouchableOpacity

@@ -13,6 +13,8 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'rea
 import Icon from '../ui/Icon';
 import Avatar from '../common/Avatar';
 import RemoveSavedProfileButton from '../common/RemoveSavedProfileButton';
+import MuteAccountAlertsButton from '../common/MuteAccountAlertsButton';
+import { useMutedAccounts } from '../../services/push/device-accounts';
 import SavedProfileName from '../common/SavedProfileName';
 import GlassModal from '../ui/GlassModal';
 import { useAuthActions, useUser } from '../../context/AuthContext';
@@ -53,6 +55,7 @@ export default function MenuAccountSwitcher({
   const busy = !!switchingId || removing;
   const { switchToProfile, openAddProfile } = useAuthActions();
   const user = useUser();
+  const mutedAccounts = useMutedAccounts();
   // Accounts this person helps run that aren't on this phone yet. Only asked
   // for once the sheet opens, and never from inside a team session.
   const [teams, setTeams] = useState<TeamMembershipRow[]>([]);
@@ -172,6 +175,8 @@ export default function MenuAccountSwitcher({
           {rows.map((profile) => {
             const isActive = profile === me;
             const label = profile.name || profile.username || undefined;
+            const canAlert = !profile.team && (isActive || !!profile.session);
+            const alertsOff = canAlert && mutedAccounts.includes(profile.address.toLowerCase());
             return (
               <View key={profile.id} style={styles.accountRow}>
                 <TouchableOpacity
@@ -189,11 +194,12 @@ export default function MenuAccountSwitcher({
                   />
                   <View style={styles.rowText}>
                     <SavedProfileName profile={profile} rows={rows} style={styles.rowName} />
-                    {(profile.username || profile.team || (!profile.session && !isActive)) && (
+                    {(profile.username || profile.team || alertsOff || (!profile.session && !isActive)) && (
                       <Text style={styles.rowSub} numberOfLines={1}>
                         {[
                           profile.username && `@${profile.username}`,
                           profile.team && t('teamAccess.switcherTeam'),
+                          alertsOff && t('settings.accountAlertsMuted', { defaultValue: 'alerts off' }),
                           !profile.session && !isActive && t('settings.profileSignedOut'),
                         ].filter(Boolean).join(' · ')}
                       </Text>
@@ -208,6 +214,7 @@ export default function MenuAccountSwitcher({
                 {!!active && !isActive && (
                   <RemoveSavedProfileButton profile={profile} disabled={busy} onRemovingChange={setRemoving} />
                 )}
+                {canAlert && rows.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
               </View>
             );
           })}

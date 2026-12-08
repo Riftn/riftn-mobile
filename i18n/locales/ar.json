@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "المقتنيات", "walletTitle": "NFTs", "all": "الكل", "chains": "الشبكات", "showOnProfile": "إظهار في ملفي الشخصي", "showOnProfileOn": "يمكن للجميع رؤية NFTs الخاصة بك في تبويب المقتنيات.", "showOnProfileOff": "أنت فقط من يرى تبويب المقتنيات.", "private": "المقتنيات خاصة", "privateBody": "هذا الشخص يحتفظ بـ NFTs التي يملكها لنفسه.", "error": "تعذرت قراءة NFTs الآن", "emptyOwn": "لا توجد NFTs في محفظتك بعد", "empty": "لا توجد NFTs بعد", "emptyBody": "تظهر هنا NFTs على BNB وBase وEthereum وPolygon وRobinhood.", "someFailed": "تعذرت قراءة {{chains}} الآن.", "more": "عرض المزيد", "settingsTitle": "إظهار NFTs الخاصة بي في ملفي الشخصي", "settingsDesc": "يعرض تبويب المقتنيات NFTs التي تملكها محفظتك على كل الشبكات."},
   "feedView": {
     "label": "العرض",
     "posts": "المنشورات",
@@ -2283,6 +2284,11 @@
     "profiles": "الملفات الشخصية",
     "profilesDesc": "الحسابات المحفوظة على هذا الجهاز",
     "profileSignedOut": "سجّل الدخول للتبديل",
+    "muteAccountAlerts": "كتم تنبيهات {{name}}",
+    "unmuteAccountAlerts": "تشغيل تنبيهات {{name}}",
+    "accountAlertsOff": "تنبيهات {{name}} متوقفة على هذا الهاتف",
+    "accountAlertsOn": "تنبيهات {{name}} مفعّلة",
+    "accountAlertsMuted": "التنبيهات متوقفة",
     "addProfile": "إضافة ملف شخصي",
     "exportFailed": "تعذّر إنشاء هذا التصدير.",
     "importFailed": "توقّف الاستيراد مبكرًا. ما تم تطبيقه بالفعل محفوظ.",
@@ -3578,6 +3584,10 @@
     "directReferrals_other": "{{count}} مباشر",
     "secondaryReferrals_one": "{{count}} من المستوى الثاني",
     "secondaryReferrals_other": "{{count}} من المستوى الثاني",
+    "joined": "انضموا",
+    "linkViews": "مشاهدات الرابط",
+    "linkViewsCount_one": "{{views}} مشاهدة",
+    "linkViewsCount_other": "{{views}} مشاهدة",
     "retry": "إعادة المحاولة",
     "addedToLeaderboard": "تمت إضافتك! الرصيد: {{balance}} رمز مميز",
     "balanceTooLow": "الرصيد منخفض جدًا ({{balance}} رمز مميز)",
@@ -9824,7 +9834,9 @@
     "streamWillEnd": "سينتهي البث إذا لم تتم إعادة الاتصال",
     "endStreamConfirmBody": "سيؤدي الإغلاق الآن إلى إنهاء البث المباشر لجميع المشاهدين. يمكنك متابعة البث أو إنهائه بشكل دائم.",
     "endStreamConfirmTitle": "إنهاء البث؟",
-    "cameraReconnecting": "مرحبًا بعودتك — تم إعادة توصيل الكاميرا"
+    "cameraReconnecting": "مرحبًا بعودتك — تم إعادة توصيل الكاميرا",
+    "encoderChip": "البث من برنامج البث الخاص بك",
+    "backToStream": "العودة إلى بثي"
   },
   "nearBuy": {
     "otherCurrencies": "عملات أخرى",

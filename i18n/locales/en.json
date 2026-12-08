@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Collected", "walletTitle": "NFTs", "all": "All", "chains": "Chains", "showOnProfile": "Show on my profile", "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.", "showOnProfileOff": "Only you can see your Collected tab.", "private": "Collected is private", "privateBody": "This person keeps the NFTs they hold to themselves.", "error": "Could not read NFTs right now", "emptyOwn": "No NFTs in your wallet yet", "empty": "No NFTs yet", "emptyBody": "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.", "someFailed": "Could not read {{chains}} right now.", "more": "Show more", "settingsTitle": "Show my NFTs on my profile", "settingsDesc": "Your Collected tab lists the NFTs your wallet holds on every chain."},
   "feedView": {
     "label": "View",
     "posts": "Posts",
@@ -2501,6 +2502,11 @@
     "profiles": "Profiles",
     "profilesDesc": "Accounts saved on this device",
     "profileSignedOut": "sign in to switch",
+    "muteAccountAlerts": "Mute alerts for {{name}}",
+    "unmuteAccountAlerts": "Turn on alerts for {{name}}",
+    "accountAlertsOff": "Alerts for {{name}} are off on this phone",
+    "accountAlertsOn": "Alerts for {{name}} are on",
+    "accountAlertsMuted": "alerts off",
     "addProfile": "Add profile",
     "exportFailed": "Could not build that export.",
     "importFailed": "The import stopped early. What had already applied is kept.",
@@ -3750,6 +3756,10 @@
     "directReferrals_other": "{{count}} direct",
     "secondaryReferrals_one": "{{count}} secondary",
     "secondaryReferrals_other": "{{count}} secondary",
+    "joined": "Joined",
+    "linkViews": "Link views",
+    "linkViewsCount_one": "{{views}} view",
+    "linkViewsCount_other": "{{views}} views",
     "retry": "Retry",
     "tokenAmount": "{{amount}} tokens",
     "provisional": "provisional"
@@ -10470,7 +10480,9 @@
     "streamWillEnd": "Stream will end if not reconnected",
     "endStreamConfirmTitle": "End Stream?",
     "endStreamConfirmBody": "Closing now will end your live stream for all viewers. You can continue streaming or end it permanently.",
-    "cameraReconnecting": "Welcome back — your camera is reconnecting"
+    "cameraReconnecting": "Welcome back — your camera is reconnecting",
+    "encoderChip": "Streaming from your encoder",
+    "backToStream": "Back to my stream"
   },
   "nearBuy": {
     "otherCurrencies": "Other currencies",
