@@ -315,7 +315,7 @@ async function doRegisterForPushNotifications(): Promise<string | null> {
     const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId });
     const token = tokenResponse.data;
 
-    logger.info('Expo push token obtained', { token: token.substring(0, 20) + '...' });
+    logger.info('Expo push token obtained');
 
     // Set up Android notification channels (only once)
     if (Platform.OS === 'android' && !androidChannelsConfigured) {
@@ -499,7 +499,7 @@ let registrationGeneration = 0;
 export async function registerPushTokenWithBackend(token: string): Promise<boolean> {
   // Validate token format before sending to backend
   if (!isValidExpoPushToken(token)) {
-    logger.error('Invalid Expo push token format', { token: token?.substring(0, 30) });
+    logger.error('Invalid Expo push token format');
     throw new Error('Invalid Expo push token format');
   }
 
@@ -542,7 +542,7 @@ async function savePushRegistration(token: string, generation: number): Promise<
       return true;
     }
     
-    logger.warn('Backend rejected push token registration', response);
+    logger.warn('Backend rejected push token registration');
     return false;
   } catch (error) {
     logger.error('Failed to register push token with backend', error);
