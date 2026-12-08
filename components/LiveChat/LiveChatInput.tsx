@@ -67,6 +67,8 @@ interface LiveChatInputProps {
   onCancelEdit: () => void;
   isBanned: boolean;
   canSend: boolean;
+  /** False while the chat is still connecting. Typing stays open; only send waits. */
+  connected?: boolean;
   onTyping: (isTyping: boolean) => void;
   slowMode?: boolean;
   slowModeSeconds?: number;
@@ -92,6 +94,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   onCancelEdit,
   isBanned,
   canSend,
+  connected = true,
   onTyping,
   slowMode,
   slowModeSeconds = 5,
@@ -212,7 +215,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   const isOverLimit = remaining < 0;
 
   const canSubmit = (!!text.trim() || !!attachmentUri) && !attachmentBusy;
-  const sendDisabled = isBanned || !canSend || !canSubmit || cooldown || isOverLimit || enhancing;
+  const sendDisabled = isBanned || !canSend || !connected || !canSubmit || cooldown || isOverLimit || enhancing;
   const sendInFlight = useRef(false);
   const handleSend = useCallback(async () => {
     const trimmed = text.trim();
@@ -308,7 +311,10 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     [mentions, onTyping],
   );
 
-  const disabled = isBanned || !canSend;
+  const disabled = isBanned || !canSend || !connected;
+  // On a slow connection the room can take a while to join. Let people write
+  // in the meantime; the send button waits for the connection instead.
+  const typingLocked = isBanned || (connected && !canSend);
   const placeholder = isBanned
     ? t("liveChat.banned")
     : cooldown
@@ -463,7 +469,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
               submitBehavior={Platform.OS === "ios" ? "submit" : "newline"}
               onSubmitEditing={Platform.OS === "ios" ? handleSend : undefined}
               maxLength={MAX_LENGTH}
-              editable={!disabled && !enhancing}
+              editable={!typingLocked && !enhancing}
               className="text-white text-[14px] leading-5"
               style={INPUT_TEXT}
             />

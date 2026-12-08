@@ -13,6 +13,7 @@ const { tone, isLightToneOn } = require("./tone");
 const { readableTextProps } = require("./readability");
 const { modalProps } = require("./modal");
 const { caretProps } = require("./caret");
+const { rtlTextProps } = require("./rtl-text");
 
 // This runs for every element the app creates, React Native's own included,
 // so the usual case (a dark theme, not a Modal) is kept free of garbage:
@@ -27,7 +28,7 @@ function wrap(fn) {
     let p = pressProps(type, modalProps(type, props));
     // Dark themes only; it hands the props back under System Light.
     if (!light) p = readableTextProps(type, p);
-    p = controlProps(p);
+    p = rtlTextProps(type, controlProps(p));
     if (light) {
       // caretProps hands the props back in the dark themes, and so does tone().
       const toned = tone(type, caretProps(type, p));
