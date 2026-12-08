@@ -15,7 +15,10 @@
  * All twelve powers are listed in unlock order. Great White Shark remains a badge
  * tier with a stronger allowance, but it does not add a separate power.
  */
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
+import type { AppStackParamList } from "../navigation/types";
+import { ScreenNames } from "../navigation/ScreenNames";
 import {
   View,
   Text,
@@ -96,6 +99,17 @@ export default function SuperPowersScreen() {
   const [spending, setSpending] = useState<SuperPowerInfo | null>(null);
   const [historyPower, setHistoryPower] = useState<SuperPowerInfo | null>(null);
   const [teamUpOpen, setTeamUpOpen] = useState(false);
+  // A badge card's "Team: <name>" line lands here with { team }.
+  const route = useRoute<RouteProp<AppStackParamList, ScreenNames.SuperPowers>>();
+  const navigation = useNavigation();
+  const linkedTeam = route.params?.team;
+  const [teamUpSearch, setTeamUpSearch] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (!linkedTeam) return;
+    setTeamUpSearch(linkedTeam);
+    setTeamUpOpen(true);
+    (navigation as { setParams?: (p: object) => void }).setParams?.({ team: undefined });
+  }, [linkedTeam, navigation]);
   const [buyOpen, setBuyOpen] = useState(false);
 
   const { width } = useWindowDimensions();
@@ -321,7 +335,7 @@ export default function SuperPowersScreen() {
           <SpendPowerSheet power={spending} address={myAddress} onClose={() => setSpending(null)} />
         </>
       ) : null}
-      <TeamUpSheet visible={teamUpOpen} onClose={() => setTeamUpOpen(false)} address={myAddress} />
+      <TeamUpSheet visible={teamUpOpen} onClose={() => { setTeamUpOpen(false); setTeamUpSearch(undefined); }} address={myAddress} initialSearch={teamUpSearch} />
 
       <GlassModal
         visible={!!historyPower}

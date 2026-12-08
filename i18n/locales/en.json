@@ -9823,6 +9823,9 @@
     "holdNote": "Once a badge is unlocked, it is yours for as long as you hold your tokens. The number of tokens needed to unlock a new badge can change with the token price."
   },
   "badgeShowcase": {
+    "sourceOwn": "Own holdings",
+    "sourceTeam": "Team: {{name}}",
+    "sourceLent": "Lent by {{name}}",
     "dialogLabel": "{{tier}} badge",
     "close": "Close",
     "badges": "Badges",
@@ -19891,6 +19894,8 @@
     }
   },
   "badgeOrder": {
+    "asWord": "Show {{name}} as a word",
+    "asWordHint": "A small grey word after your name instead of the badge.",
     "title": "Arrange your badges",
     "hint": "Hold a badge and drag it. Drop it below the line to show it under your name.",
     "open": "Arrange badges by my name",

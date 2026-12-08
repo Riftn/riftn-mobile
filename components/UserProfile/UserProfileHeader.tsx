@@ -191,7 +191,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
     switch (id) {
       case "nft":
         return badge && badgeImage ? (
-          <Pressable key={id} ref={badgeRef} style={{ height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current)}>
+          <Pressable key={id} ref={badgeRef} style={{ height: 30, justifyContent: "center" }} hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }} onPress={() => openBadgeShowcase(badge, badgeRef.current, address || username)}>
             <BadgeArtwork source={badgeImage} style={getProfileBadgeStyle(badgeImage)} contentFit="contain" />
           </Pressable>
         ) : null;

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import Icon from "../ui/Icon";
 import AutoSaveStatus from "../ui/AutoSaveStatus";
+import CustomSwitch from "../ui/CustomSwitch";
 import BadgeArtwork from "../common/BadgeArtwork";
 import StreamerBadge from "../Live/StreamerBadge";
 import { EarlySupporterBadgeArt } from "../common/EarlySupporterChip";
@@ -26,6 +27,8 @@ import {
   UNDER_NAME_MARK,
   customsWithBadgeLayout,
   isDefaultBadgeLayout,
+  layoutForCategoryWord,
+  readCategoryAsWord,
   layoutToList,
   listToLayout,
   readBadgeLayout,
@@ -68,7 +71,8 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
   const address = user?.address || user?.walletAddress || "";
   const [customs, setCustoms] = useState<Record<string, unknown> | null>(preview ?? null);
   const [layout, setLayout] = useState<BadgeLayout>(() => readBadgeLayout(preview));
-  const [saved, setSaved] = useState(() => writeBadgeLayout(readBadgeLayout(preview)));
+  const [asWord, setAsWord] = useState<boolean>(() => readCategoryAsWord(preview));
+  const [saved, setSaved] = useState(() => `${writeBadgeLayout(readBadgeLayout(preview))}#${readCategoryAsWord(preview) ? "word" : "badge"}`);
 
   useEffect(() => {
     if (!visible || preview || !address) return;
@@ -80,7 +84,8 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
         const stored = readBadgeLayout(loaded);
         setCustoms(loaded);
         setLayout(stored);
-        setSaved(writeBadgeLayout(stored));
+        setAsWord(readCategoryAsWord(loaded));
+        setSaved(`${writeBadgeLayout(stored)}#${readCategoryAsWord(loaded) ? "word" : "badge"}`);
       })
       .catch(() => { if (live) setCustoms((user?.customs as Record<string, unknown> | undefined) ?? {}); });
     return () => { live = false; };
@@ -110,10 +115,10 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
   const commit = useCallback((next: string[]) => setLayout((prev) => listToLayout(next, prev)), []);
   const reorder = useReorder({ ids, onCommit: commit, disabled: !customs, liftScale: 1.02 });
 
-  const key = writeBadgeLayout(layout);
+  const key = `${writeBadgeLayout(layout)}#${asWord ? "word" : "badge"}`;
   const save = async (): Promise<boolean> => {
     if (!customs) return false;
-    const next = customsWithBadgeLayout(customs, layout);
+    const next = customsWithBadgeLayout(customs, layout, asWord);
     if (preview) { setCustoms(next); setSaved(key); onPreviewSave?.(next); return true; }
     try {
       await AuthService.updateProfile({ customs: JSON.stringify(next) });
@@ -132,7 +137,7 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
       case "nft": return badgeImage ? <BadgeArtwork source={badgeImage as any} contentFit="contain" style={getProfileBadgeStyle(badgeImage as number, ART, ART)} /> : null;
       case "streamer": return <StreamerBadge address={address || (preview ? PREVIEW_STREAMER : "")} size={ART} />;
       case "early": return <EarlySupporterBadgeArt size={ART} />;
-      case "category": return <CategoryBadge customs={customs} />;
+      case "category": return <CategoryBadge customs={customs} as="badge" />;
       default: return null;
     }
   };
@@ -206,6 +211,23 @@ const BadgeOrderSheet: React.FC<BadgeOrderSheetProps> = ({ visible, onClose, pre
                   );
                 })}
               </View>
+              {!!category && (
+                <View testID="badge-order-category-word" style={[styles.switchRow, { backgroundColor: rowFill, borderColor: rowLine }]}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.label, { color: ink }]}>{t("badgeOrder.asWord", { name: t(category.labelKey) })}</Text>
+                    <Text style={[styles.switchHint, { color: muted }]}>{t("badgeOrder.asWordHint")}</Text>
+                  </View>
+                  <CustomSwitch
+                    accessibilityLabel={t("badgeOrder.asWord", { name: t(category.labelKey) })}
+                    value={asWord}
+                    disabled={!customs}
+                    onValueChange={(on) => {
+                      setAsWord(on);
+                      if (on) setLayout((prev) => layoutForCategoryWord(prev));
+                    }}
+                  />
+                </View>
+              )}
             </>
           )}
         </Animated.ScrollView>
@@ -246,6 +268,8 @@ const styles = StyleSheet.create({
   chip: { height: 32, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   chipText: { fontSize: 13, fontWeight: "600" },
   disabled: { opacity: 0.45 },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4, marginBottom: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1 },
+  switchHint: { fontSize: 12, lineHeight: 16, marginTop: 2 },
 });
 
 export default BadgeOrderSheet;
