@@ -558,7 +558,9 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         </Field>
       ) : null}
 
-      {initialDescription ? (
+      {/* A titled post (an import, a video) can get a description later,
+          even when it was published without one. */}
+      {initialDescription || initialTitle || alwaysShowTitle ? (
         <Field label={t("work.fields.description")} count={`${formatCharCount(description.length)}/${formatCharCount(descriptionMax)}`}>
           <TextInput
             ref={descriptionRef}
