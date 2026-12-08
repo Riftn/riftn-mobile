@@ -1,3 +1,4 @@
+import { redactDiagnostic } from './redactDiagnostic';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import * as Application from 'expo-application';
@@ -194,7 +195,7 @@ function buildRow(
 /** A cyclic or huge object must not take the whole report down with it. */
 function safeDetail(detail: unknown[]): string {
   try {
-    return JSON.stringify(detail.length === 1 ? detail[0] : detail).slice(0, 2000);
+    return JSON.stringify(redactDiagnostic(detail.length === 1 ? detail[0] : detail)).slice(0, 2000);
   } catch {
     return "[unserialisable]";
   }
@@ -208,7 +209,7 @@ export function reportError(
   if (rowsThisSession >= SESSION_ROW_BUDGET) return;
   let row: Row | null = null;
   try {
-    row = buildRow(component, args);
+    row = redactDiagnostic(buildRow(component, args));
   } catch {
     return;
   }
@@ -221,7 +222,7 @@ export function reportError(
     });
     if (recentErrors.length > RECENT_MAX) recentErrors.shift();
   }
-  if (options?.metadata) row.metadata = { ...row.metadata, ...options.metadata };
+  if (options?.metadata) row.metadata = { ...row.metadata, ...redactDiagnostic(options.metadata) };
 
   rowsThisSession += 1;
   queue.push(row);
@@ -243,7 +244,7 @@ async function post(rows: Row[]): Promise<boolean> {
     const res = await fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ logs: rows }),
+      body: JSON.stringify({ logs: redactDiagnostic(rows) }),
     });
     return res.ok;
   } catch {
@@ -310,7 +311,7 @@ async function persist(rows: Row[]): Promise<void> {
     const existing = await AsyncStorage.getItem(PENDING_KEY);
     const prev: Row[] = existing ? JSON.parse(existing) : [];
     const merged = [...prev, ...rows].slice(-BATCH_MAX);
-    await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(merged));
+    await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(redactDiagnostic(merged)));
   } catch {
     /* nothing left to try */
   }
@@ -366,7 +367,7 @@ export function installGlobalErrorHandler(): void {
       // The device log is the only place a fault that restarts the app before
       // anything renders can be read (Xcode console, simulator runs).
       // eslint-disable-next-line no-console
-      console.error(isFatal ? "[FatalJS]" : "[UncaughtJS]", error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error));
+      console.error(isFatal ? "[FatalJS]" : "[UncaughtJS]", redactDiagnostic(error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error)));
     } catch {
       /* logging must not add a second crash */
     }
@@ -393,7 +394,7 @@ export function installGlobalErrorHandler(): void {
     // expo-updates restarts JS with a clean cache. If that is refused (dev,
     // budget spent, not available) the fault goes to the default handler as
     // before, so a broken restart path can never hide a crash.
-    const message = error instanceof Error ? error.message : String(error);
+    const message = redactDiagnostic(error instanceof Error ? error.message : String(error));
     void (async () => {
       await persist(rows);
       const restarted = await restartApp("fatal", message);
