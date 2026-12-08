@@ -9791,7 +9791,9 @@
     "endStreamConfirmTitle": "¿Finalizar transmisión?",
     "endStreamConfirmBody": "Cerrar ahora finalizará tu transmisión en vivo para todos los espectadores. Puedes continuar con la transmisión o finalizarla de forma permanente.",
     "scheduledAt": "{{date}} a las {{time}}",
-    "cameraReconnecting": "Te damos la bienvenida de nuevo: tu cámara se está volviendo a conectar"
+    "cameraReconnecting": "Te damos la bienvenida de nuevo: tu cámara se está volviendo a conectar",
+    "encoderChip": "Transmitiendo desde tu codificador",
+    "backToStream": "Volver a mi directo"
   },
   "nearBuy": {
     "otherCurrencies": "Otras divisas",

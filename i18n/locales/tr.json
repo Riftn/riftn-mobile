@@ -10651,7 +10651,9 @@
     "streamWillEnd": "Yeniden bağlanılmazsa akış sona erecek",
     "endStreamConfirmTitle": "Akış Sonlandırılsın mı",
     "endStreamConfirmBody": "Şimdi kapanış, tüm izleyiciler için canlı akışınızı sonlandıracaktır. Akışa devam edebilir veya kalıcı olarak sonlandırabilirsiniz.",
-    "cameraReconnecting": "Tekrar hoş geldiniz — kameranız yeniden bağlanıyor"
+    "cameraReconnecting": "Tekrar hoş geldiniz — kameranız yeniden bağlanıyor",
+    "encoderChip": "Yayın kodlayıcından yapılıyor",
+    "backToStream": "Yayınıma dön"
   },
   "nearBuy": {
     "otherCurrencies": "Diğer para birimleri",
