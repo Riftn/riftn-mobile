@@ -167,7 +167,8 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           {DIGITAL_PURCHASES_ENABLED && <>
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={onBuy} />
             <Action label={t('wallet.stake')} icon="Lock" onPress={onStake} />
-            <Action label={t('nav.bridge')} icon="ArrowLeftRight" onPress={() => navigation.navigate(ScreenNames.Bridge)} />
+            {/* Tokens are one in-app balance while app tokens are on: nothing to bridge. */}
+            {!appTokensOn && <Action label={t('nav.bridge')} icon="ArrowLeftRight" onPress={() => navigation.navigate(ScreenNames.Bridge)} />}
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
           </>}
         </View>

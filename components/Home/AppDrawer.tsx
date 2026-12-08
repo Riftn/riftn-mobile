@@ -205,7 +205,6 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Map", labelKey: "nav.guide", screen: ScreenNames.Guide },
   { icon: "Scroll", labelKey: "nav.glossary", screen: ScreenNames.Glossary },
   { icon: "Plug", labelKey: "nav.connectAi", screen: ScreenNames.Connect },
-  { icon: "ArrowLeftRight", labelKey: "nav.bridge", screen: ScreenNames.Bridge, searchOnly: true, storefrontHidden: true },
   { icon: "BookOpen", labelKey: "nav.docs", url: `${WEBSITE_LINK}/docs`, storefrontHidden: true },
   { icon: "Blog", labelKey: "nav.blog", url: `${WEBSITE_LINK}/docs/blog`, storefrontHidden: true },
   // Search-only on web too. Hidden on iOS: both pages exist to sell a plan.
