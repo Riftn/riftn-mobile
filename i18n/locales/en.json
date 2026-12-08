@@ -3750,6 +3750,10 @@
     "directReferrals_other": "{{count}} direct",
     "secondaryReferrals_one": "{{count}} secondary",
     "secondaryReferrals_other": "{{count}} secondary",
+    "joined": "Joined",
+    "linkViews": "Link views",
+    "linkViewsCount_one": "{{views}} view",
+    "linkViewsCount_other": "{{views}} views",
     "retry": "Retry",
     "tokenAmount": "{{amount}} tokens",
     "provisional": "provisional"
