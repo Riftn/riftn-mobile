@@ -9,8 +9,8 @@ export function deriveAddressFromPrivateKey(privKey?: string | null): string | n
   try {
     const normalized = privKey.startsWith("0x") ? privKey : `0x${privKey}`;
     return new Wallet(normalized).address;
-  } catch (e) {
-    log.warn("deriveAddressFromPrivateKey:error", e);
+  } catch {
+    log.warn("deriveAddressFromPrivateKey:error");
     return null;
   }
 }

@@ -1,3 +1,4 @@
+import { redactDiagnostic } from './redactDiagnostic';
 import { DEBUG as ENV_DEBUG } from '@env';
 import { advanceAuthTrace, readAuthTrace } from './auth-trace';
 
@@ -22,10 +23,11 @@ function formatPrefix(scope?: string, level?: LogLevel) {
 
 export function createLogger(scope?: string) {
   const logAt = (level: LogLevel) => (...args: any[]) => {
+    const safe = () => { try { return redactDiagnostic(args); } catch { return ["[unavailable]"]; } };
     if (level === "error") {
       // Always show errors
       // eslint-disable-next-line no-console
-      console.error(formatPrefix(scope, level), ...args);
+      console.error(formatPrefix(scope, level), ...safe());
       // ...and ship them, which nothing did before: a console line on a
       // tester's phone is not readable by anyone. Required lazily so the
       // reporter's own imports stay out of this module's init, which runs
@@ -44,9 +46,9 @@ export function createLogger(scope?: string) {
     if (!isDebug) return;
     // eslint-disable-next-line no-console
     const prefix = formatPrefix(scope, level);
-    if (level === "warn") console.warn(prefix, ...args);
-    else if (level === "info") console.info(prefix, ...args);
-    else console.log(prefix, ...args);
+    if (level === "warn") console.warn(prefix, ...safe());
+    else if (level === "info") console.info(prefix, ...safe());
+    else console.log(prefix, ...safe());
   };
 
   return {
