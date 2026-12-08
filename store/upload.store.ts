@@ -14,6 +14,8 @@ export interface BountyConfig {
   rewardPerPerson: string;
   viewers: string;
   commenters: string;
+  /** 'app': held from the in-app RIFT balance once the post exists, no on-chain escrow. */
+  paidWith?: "app";
 }
 
 export interface SerializedMedia {

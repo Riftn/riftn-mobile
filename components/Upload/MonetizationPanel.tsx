@@ -29,7 +29,7 @@ import { useCreatorPlans } from "../../hooks/useCreatorPlans";
 import { useUser } from "../../context/AuthContext";
 import { parsePpvPreviewSeconds } from "../../libs/ppv-preview";
 import { FIELD_TEXT } from "../../theme/inputs";
-import { useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { useAppTokens, useAppTokensEnabled } from "../../hooks/useAppTokens";
 
 
 export type PpvData = {
@@ -179,6 +179,9 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
   // With app tokens on, pay-per-view is priced and paid in RIFT from the
   // in-app balance only (DHB is RIFT one for one, so the stored symbol stays DHB).
   const riftOnlyPpv = useAppTokensEnabled() && !isSolana;
+  // With app tokens on, a bounty is held from the in-app RIFT balance.
+  const appBounty = riftOnlyPpv;
+  const { data: appTokens } = useAppTokens(appBounty);
   const evmPpvSymbols = React.useMemo(
     () => riftOnlyPpv
       ? ["DHB"]
@@ -273,6 +276,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
   const bountyValid = Number.isFinite(bountyPool) && bountyPool > 0 && !validateMonetization({
     ...state, ppvEnabled: false, tokenGatedEnabled: false, bountyEnabled: true, bountyData: bountyDraft,
   }, postChainId);
+  const bountyShort = appBounty && bountyValid && !!appTokens && Number(bountyPool.toPrecision(15)) > Number(appTokens.balance);
   const confirmBounty = useCallback(() => {
     onChange({ ...state, bountyEnabled: true, bountyData: bountyDraft });
     setExpandedSection(null);
@@ -580,9 +584,20 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             className="h-10 px-3 rounded-xl bg-theme-neutrals-900 border border-theme-neutrals-700 text-white text-sm"
             style={FIELD_TEXT}
           />
-          {!isSolana && expandedSection === "bounty" && (
+          {!isSolana && expandedSection === "bounty" && (appBounty ? (
+            <View className="my-2 gap-1">
+              <Text className="text-white text-xs">{t("appTokens.bountyFromBalance")}</Text>
+              {appTokens && (
+                <Text className="text-white text-xs">{t("nearBuy.balanceAmount", { amount: Number(appTokens.balance).toLocaleString(undefined, { maximumFractionDigits: 6 }), symbol: ppvTokenLabel("DHB") })}</Text>
+              )}
+              {bountyShort && (
+                <Text className="text-white text-xs">{t("appTokens.errorInsufficient")}</Text>
+              )}
+              <Text className="text-theme-neutrals-400 text-xs">{t("appTokens.bountyAutoPay")}</Text>
+            </View>
+          ) : (
             <PaymentBalance wallet={user?.walletAddress || user?.address || ""} chainId={evmGateChainId} network={evmChainLabel} />
-          )}
+          ))}
           {bountyValid && (
             <Text className="text-white text-xs">{t("drawers.totalBountyPool")} · {bountyPool.toLocaleString(undefined, { maximumSignificantDigits: 15 })} {ppvTokenLabel("DHB")}</Text>
           )}

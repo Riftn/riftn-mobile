@@ -21,6 +21,7 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { attachShopListings } from "../libs/attach-shop-listings";
 import { parseTxError } from "../libs/web3.util";
 import { queryClient } from "../config/queryClient";
+import { fundBountyWithAppTokens } from "./app-tokens.service";
 import { addItemToFolder } from "./bookmark.service";
 import { feedEvents } from "../libs/eventBus";
 import { postLandingActions } from "../libs/postLanding";
@@ -529,6 +530,20 @@ async function processJob(job: UploadJob): Promise<void> {
       }
     }
 
+    // Hold the bounty from the in-app balance. The server reads the reward
+    // and the number of people from the post and switches the bounty off on
+    // the post if it can't be paid, so a failure here keeps the post.
+    if (job.isBounty && job.bountyConfig?.paidWith === "app" && Number.isFinite(mintParams.createdTokenId)) {
+      try {
+        await fundBountyWithAppTokens(mintParams.createdTokenId);
+        void queryClient.invalidateQueries({ queryKey: ["app-tokens-me"] });
+      } catch (e: any) {
+        toastError(e?.code === "INSUFFICIENT"
+          ? _translateCopy("appTokens.bountyShort", { defaultValue: "Posted without the bounty: not enough RIFT in your balance." })
+          : _translateCopy("appTokens.bountyFailed", { defaultValue: "Posted, but the bounty could not be added." }));
+      }
+    }
+
     const listingIds = job.payload.shopListingIds;
     if (listingIds?.length && !result?.duplicate) {
       void attachShopListings(mintParams.createdTokenId, listingIds, job.walletAddress ?? null).then(
@@ -591,7 +606,7 @@ async function processJob(job: UploadJob): Promise<void> {
 
         let tx: any;
 
-        if (job.isBounty && job.bountyConfig) {
+        if (job.isBounty && job.bountyConfig && job.bountyConfig.paidWith !== "app") {
           const bountyToken = supportedTokens.find(
             (t) => t.symbol === job.bountyConfig!.tokenSymbol && t.chainId === job.chainId,
           );
