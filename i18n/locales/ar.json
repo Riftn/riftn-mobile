@@ -9830,7 +9830,9 @@
     "streamWillEnd": "سينتهي البث إذا لم تتم إعادة الاتصال",
     "endStreamConfirmBody": "سيؤدي الإغلاق الآن إلى إنهاء البث المباشر لجميع المشاهدين. يمكنك متابعة البث أو إنهائه بشكل دائم.",
     "endStreamConfirmTitle": "إنهاء البث؟",
-    "cameraReconnecting": "مرحبًا بعودتك — تم إعادة توصيل الكاميرا"
+    "cameraReconnecting": "مرحبًا بعودتك — تم إعادة توصيل الكاميرا",
+    "encoderChip": "البث من برنامج البث الخاص بك",
+    "backToStream": "العودة إلى بثي"
   },
   "nearBuy": {
     "otherCurrencies": "عملات أخرى",

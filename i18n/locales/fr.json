@@ -9807,7 +9807,9 @@
     "streamWillEnd": "Le flux se terminera s'il n'est pas reconnecté",
     "endStreamConfirmTitle": "End Stream ?",
     "endStreamConfirmBody": "Fermer maintenant mettra fin à votre diffusion en direct pour tous les téléspectateurs. Vous pouvez continuer la diffusion en continu ou y mettre fin définitivement.",
-    "cameraReconnecting": "Heureux de vous revoir — votre appareil photo est en train de se reconnecter"
+    "cameraReconnecting": "Heureux de vous revoir — votre appareil photo est en train de se reconnecter",
+    "encoderChip": "Diffusion depuis ton encodeur",
+    "backToStream": "Retour à mon live"
   },
   "nearBuy": {
     "otherCurrencies": "Autres devises",

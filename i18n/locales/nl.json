@@ -9940,7 +9940,9 @@
     "streamWillEnd": "De stream wordt beëindigd als deze niet opnieuw wordt verbonden",
     "endStreamConfirmTitle": "Stroom beëindigen?",
     "endStreamConfirmBody": "Als je nu sluit, wordt je livestream voor alle kijkers beëindigd. Je kunt doorgaan met streamen of het permanent beëindigen.",
-    "cameraReconnecting": "Welkom terug — uw camera maakt opnieuw verbinding"
+    "cameraReconnecting": "Welkom terug — uw camera maakt opnieuw verbinding",
+    "encoderChip": "Je streamt vanaf je encoder",
+    "backToStream": "Terug naar mijn stream"
   },
   "nearBuy": {
     "otherCurrencies": "Andere valuta",
