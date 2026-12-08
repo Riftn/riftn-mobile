@@ -102,11 +102,12 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
   );
 }
 
-function Total({ label, value }: { label: string; value: string }) {
+function Total({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <View style={styles.total}>
       <Text style={styles.totalLabel} numberOfLines={1}>{label}</Text>
       <Text style={styles.totalValue} numberOfLines={1}>{value}</Text>
+      {unit ? <Text style={styles.totalLabel} numberOfLines={1}>{unit}</Text> : null}
     </View>
   );
 }
@@ -176,9 +177,10 @@ export default function FractionEarningsScreen() {
               label={role === "holder"
                 ? t("fractionEarnings.totalReceived", { defaultValue: "Paid to you" })
                 : t("fractionEarnings.totalPaidOut", { defaultValue: "Paid to holders" })}
-              value={`${exactTokens(first.totals.paid)} ${unit}`}
+              value={exactTokens(first.totals.paid)}
+              unit={unit}
             />
-            <Total label={t("fractionEarnings.totalOwed", { defaultValue: "Owed" })} value={`${exactTokens(first.totals.owed)} ${unit}`} />
+            <Total label={t("fractionEarnings.totalOwed", { defaultValue: "Owed" })} value={exactTokens(first.totals.owed)} unit={unit} />
             <Total label={t("fractionEarnings.totalShares", { defaultValue: "Shares" })} value={formatCount(first.totals.shares)} />
           </View>
           {first.totals.owed !== "0" ? (
