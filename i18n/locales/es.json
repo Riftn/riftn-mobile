@@ -1472,6 +1472,38 @@
     "captionLabel": "Pie de foto de la imagen {{n}}",
     "removeInlineImage": "Quitar la imagen {{n}}"
   },
+  "fractionEarnings": {
+    "title": "Ganancias de fracciones",
+    "subtitle": "Partes de las ganancias de publicaciones",
+    "seoTitle": "Ganancias de fracciones | Riftn",
+    "seoDescription": "Cada parte de las ganancias de publicaciones pagada a los titulares de fracciones en Riftn: la publicación, las fracciones, el importe y si está pagada.",
+    "signIn": "Inicia sesión para ver tus ganancias de fracciones",
+    "signInAction": "Iniciar sesión",
+    "tabReceived": "Recibido",
+    "tabPaidOut": "Pagado",
+    "loadFailed": "No se pudieron cargar tus ganancias de fracciones",
+    "totalReceived": "Pagado a ti",
+    "totalPaidOut": "Pagado a titulares",
+    "totalOwed": "Pendiente",
+    "totalShares": "Partes",
+    "owedNote": "Las partes pendientes se pagan en cuanto el creador tenga los tokens. Reintentamos cada 5 minutos.",
+    "emptyHolderTitle": "Aún no hay ganancias de fracciones",
+    "emptyHolderBody": "Cuando una publicación de la que tienes fracciones reciba una propina, tu parte aparecerá aquí.",
+    "emptyCreatorTitle": "Aún no se ha pagado nada",
+    "emptyCreatorBody": "Cuando otras personas tengan fracciones de tu publicación, su parte de las propinas aparecerá aquí.",
+    "howItWorks": "Cómo funcionan las fracciones",
+    "listTitle": "Cada parte",
+    "loadMore": "Cargar más",
+    "removedPost": "Publicación eliminada",
+    "fromWho": "{{fractions}} de {{supply}} · de {{name}}",
+    "toWho": "{{fractions}} de {{supply}} · para {{name}}",
+    "sourceTip": "Propina",
+    "sourcePpv": "Pago por ver",
+    "sourceAd": "Anuncio",
+    "statusPaid": "Pagado",
+    "statusOwed": "Pendiente",
+    "portfolioHint": "Cada parte de ganancias de publicaciones que te pagaron"
+  },
   "myWeek": {
     "title": "Ganancias",
     "subtitle": "Tu semana",
@@ -14023,6 +14055,27 @@
           "1": "Poseer fracciones de una publicación significa que usted posee una parte de ese NFT en cadena.",
           "2": "Consulte a los titulares de una publicación en el mercado web para ver la distribución de la propiedad antes de comprar.",
           "3": "Como creador, vender fracciones permite a los fans ser copropietarios de tu contenido."
+        }
+      },
+      "fraction-ownership": {
+        "title": "Cómo funcionan las fracciones",
+        "intro": "Cómo funcionan hoy exactamente la propiedad, los pagos, las transferencias y los archivos duplicados. Lo que aún no está decidido se indica.",
+        "steps": {
+          "1": "Prueba de propiedad: cada fracción es un token real en la cadena (ERC-1155, el tipo estándar para ediciones) guardado en tu billetera. Una publicación acuñada tiene 1.000 fracciones salvo que su creador eligiera otro número al acuñar, y el creador empieza con todas.",
+          "2": "Qué ocurre en la cadena: el acuñado y cada movimiento de una fracción entre billeteras (una venta en el mercado de Riftn, un regalo o una venta en otro sitio como OpenSea) es una transacción en la cadena. Las propinas y las partes pagadas a los titulares son pagos en tokens dentro de Riftn.",
+          "3": "Transferencias, regalos y ventas externas: puedes enviar, regalar o vender fracciones en cualquier sitio compatible con ERC-1155. Leemos quién las tiene en la cadena, así que un nuevo dueño se detecta automáticamente, sea donde sea la venta.",
+          "4": "Quién cobra: quien tenga las fracciones en el momento en que la publicación gana. Cada propina se reparte en ese instante: los titulares reciben la propina × fracciones que tienen ÷ fracciones totales, y el creador se queda el resto. No hay nada pendiente de reclamar. Tras una venta o un regalo, el antiguo titular conserva lo ya pagado y el nuevo recibe todo a partir de entonces.",
+          "5": "Billeteras fuera de Riftn: la parte va a la dirección de billetera que tiene las fracciones. Si esa billetera aún no tiene cuenta en Riftn, los tokens estarán ahí en cuanto alguien inicie sesión con ella.",
+          "6": "Ver tus ganancias: abre Ganancias de fracciones desde tu Portafolio de fracciones. Recibido muestra cada parte que te pagaron: la publicación, cuántas fracciones tenías, el importe y si está pagada. Pagado muestra a los creadores lo que recibieron sus titulares.",
+          "7": "Errores y saldos insuficientes: cada parte se guarda como un registro propio con una clave única, así que nunca se paga dos veces. Si el saldo del creador no alcanza cuando llega una propina, la parte aparece como Pendiente y se reintenta cada 5 minutos hasta pagarla.",
+          "8": "Archivos duplicados: un archivo solo puede acuñarlo una cuenta. Si el mismo archivo, o la misma imagen o vídeo guardado de nuevo, redimensionado o recodificado, ya lo acuñó otra persona, el acuñado se rechaza. Aun así puedes publicarlo sin acuñar.",
+          "9": "Publicaciones eliminadas: las fracciones siguen en las billeteras de los titulares, porque los tokens en la cadena no se pueden retirar. Una publicación eliminada no gana nada nuevo, así que no se pagan partes nuevas, y las ya pagadas se mantienen. Un creador no puede borrar su propia publicación mientras otra persona tenga fracciones de ella."
+        },
+        "tips": {
+          "1": "Las reglas para retiradas y acuñados fraudulentos (reembolsos y a quién se compensa) aún no están decididas. Esta guía se actualizará cuando lo estén.",
+          "2": "Solo se reparten las propinas pagadas en tokens dentro de Riftn. Una propina enviada de billetera a billetera en la cadena va solo al creador.",
+          "3": "Las ganancias anteriores al 7 de diciembre de 2026 no se repartieron.",
+          "4": "Tu parte se calcula sobre la propina completa, antes de que se descuente al creador la comisión de propinas de Riftn."
         }
       },
       "minting-posts": {

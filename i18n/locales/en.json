@@ -1646,6 +1646,38 @@
     "captionLabel": "Caption for image {{n}}",
     "removeInlineImage": "Remove image {{n}}"
   },
+  "fractionEarnings": {
+    "title": "Fraction earnings",
+    "subtitle": "Shares of post earnings",
+    "seoTitle": "Fraction earnings | Riftn",
+    "seoDescription": "Every share of post earnings paid to fraction holders on Riftn: the post, the fractions held, the amount, and whether it is paid.",
+    "signIn": "Sign in to see your fraction earnings",
+    "signInAction": "Sign in",
+    "tabReceived": "Received",
+    "tabPaidOut": "Paid out",
+    "loadFailed": "Couldn't load your fraction earnings",
+    "totalReceived": "Paid to you",
+    "totalPaidOut": "Paid to holders",
+    "totalOwed": "Owed",
+    "totalShares": "Shares",
+    "owedNote": "Owed shares are paid as soon as the creator has the tokens. We retry every 5 minutes.",
+    "emptyHolderTitle": "No fraction earnings yet",
+    "emptyHolderBody": "When a post you hold fractions of earns a tip, your share shows up here.",
+    "emptyCreatorTitle": "Nothing paid out yet",
+    "emptyCreatorBody": "When people hold fractions of your post, their share of its tips shows up here.",
+    "howItWorks": "How fractions work",
+    "listTitle": "Every share",
+    "loadMore": "Load more",
+    "removedPost": "Removed post",
+    "fromWho": "{{fractions}} of {{supply}} · from {{name}}",
+    "toWho": "{{fractions}} of {{supply}} · to {{name}}",
+    "sourceTip": "Tip",
+    "sourcePpv": "Pay-per-view",
+    "sourceAd": "Ad",
+    "statusPaid": "Paid",
+    "statusOwed": "Owed",
+    "portfolioHint": "Every share of post earnings paid to you"
+  },
   "myWeek": {
     "title": "Earnings",
     "subtitle": "Your week",
@@ -14696,6 +14728,27 @@
           "1": "Owning fractions of a post means you hold a share of that on-chain NFT.",
           "2": "Check a post's holders on the web marketplace to see ownership distribution before buying.",
           "3": "As a creator, selling fractions lets fans co-own your content."
+        }
+      },
+      "fraction-ownership": {
+        "title": "How Fractions Work",
+        "intro": "Exactly how ownership, payouts, transfers and duplicate files work today. Anything that is not decided yet says so.",
+        "steps": {
+          "1": "Proof of ownership: each fraction is a real on-chain token (ERC-1155, the standard type for editions) held in your wallet. A minted post has 1,000 fractions unless its creator picked another number when minting, and the creator starts with all of them.",
+          "2": "What happens on-chain: the mint, and every move of a fraction between wallets (a sale in the Riftn market, a gift, or a sale elsewhere such as OpenSea), is an on-chain transaction. Tips and the shares paid to holders are token payments inside Riftn.",
+          "3": "Transfers, gifts and outside sales: you can send, gift or sell fractions anywhere that supports ERC-1155. We read who holds them from the chain, so a new owner is picked up automatically, wherever the sale happened.",
+          "4": "Who gets paid: whoever holds the fractions at the moment the post earns. Each tip is split right then: holders get the tip × fractions held ÷ total fractions, and the creator keeps the rest. Nothing waits to be claimed. After a sale or gift, the old holder keeps what was already paid and the new holder gets everything from then on.",
+          "5": "Wallets outside Riftn: the share goes to the wallet address that holds the fractions. If that wallet has no Riftn account yet, the tokens are there the moment someone signs in with it.",
+          "6": "Checking your earnings: open Fraction earnings from your fractions Portfolio. Received lists every share paid to you: the post, how many fractions you held, the amount and whether it is paid. Paid out shows creators what went to their holders.",
+          "7": "Mistakes and short balances: each share is saved as its own record with a unique key, so it can never be paid twice. If the creator's balance is short when a tip lands, the share shows as Owed and is retried every 5 minutes until it is paid.",
+          "8": "Duplicate files: a file can be minted by one account only. If the same file, or the same picture or video saved again, resized or re-encoded, is already minted by someone else, minting is refused. You can still post it without minting.",
+          "9": "Removed posts: fractions stay in holders' wallets, because on-chain tokens can't be taken back. A removed post earns nothing new, so no new shares are paid, and shares already paid stay paid. A creator can't delete their own post while anyone else holds its fractions."
+        },
+        "tips": {
+          "1": "Rules for takedowns and fraudulent mints (refunds, and who is compensated) are not decided yet. This guide will be updated when they are.",
+          "2": "Only tips paid in tokens inside Riftn are split. A tip sent wallet to wallet on-chain goes to the creator only.",
+          "3": "Earnings from before 7 December 2026 were not split.",
+          "4": "Your share is worked out on the full tip, before Riftn's tip fee is taken from the creator."
         }
       },
       "minting-posts": {

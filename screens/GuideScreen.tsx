@@ -15,6 +15,7 @@ import type { TFunction } from "i18next";
 import Icon, { type IconName } from "../components/ui/Icon";
 import { GlossaryContent } from "./GlossaryScreen";
 import ScreenHeader from "../components/ScreenHeader";
+import { useRoute } from "@react-navigation/native";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -71,6 +72,7 @@ const SECTION_DEFS: GuideSectionDef[] = [
   { id: "music-tv", icon: "Music", steps: 6, tips: 2 },
   { id: "post-info", icon: "BookOpen", steps: 6, tips: 3 },
   { id: "trading-fractions", icon: "ShoppingCart", steps: 4, tips: 3 },
+  { id: "fraction-ownership", icon: "BookOpen", steps: 9, tips: 4 },
   { id: "minting-posts", icon: "SquarePen", steps: 6, tips: 4 },
   { id: "glossary", icon: "BookOpen", steps: 0 },
 ];
@@ -82,7 +84,7 @@ const numbered = (n = 0) => Array.from({ length: n }, (_, i) => i + 1);
  * about what tokens and badges unlock, which the App Store build does not offer.
  */
 const STOREFRONT_HIDDEN_SECTIONS = new Set([
-  "staking", "command-centre", "bounties-stores", "buying-dhb", "bridge", "trading-fractions", "minting-posts",
+  "staking", "command-centre", "bounties-stores", "buying-dhb", "bridge", "trading-fractions", "fraction-ownership", "minting-posts",
   "wallet", "creator-studio", "posting-allowance", "post-info", "leaderboard",
 ]);
 
@@ -126,14 +128,22 @@ export default function GuideScreen() {
   const sections = useMemo(() => buildSections(t), [t, i18n.language]);
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useSurfaceDraft("screens/GuideScreen.tsx:query", "");
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set([SECTION_DEFS[0].id]));
+  // Opened for one section (e.g. from Fraction earnings): that one first, open.
+  const focus = (useRoute() as { params?: { section?: string } }).params?.section;
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set([
+    focus && SECTION_DEFS.some((d) => d.id === focus) ? focus : SECTION_DEFS[0].id,
+  ]));
 
   const tokens = useMemo(
     () => query.trim().toLowerCase().split(/\s+/).filter(Boolean),
     [query],
   );
 
-  const filtered = useMemo(() => sections.filter((s) => sectionMatches(s, tokens)), [sections, tokens]);
+  const filtered = useMemo(() => {
+    const matching = sections.filter((s) => sectionMatches(s, tokens));
+    if (!focus || tokens.length > 0) return matching;
+    return [...matching.filter((s) => s.id === focus), ...matching.filter((s) => s.id !== focus)];
+  }, [sections, tokens, focus]);
 
   const toggle = useCallback((id: string) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);

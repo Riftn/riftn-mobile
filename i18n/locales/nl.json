@@ -1472,6 +1472,38 @@
     "captionLabel": "Bijschrift voor afbeelding {{n}}",
     "removeInlineImage": "Afbeelding {{n}} verwijderen"
   },
+  "fractionEarnings": {
+    "title": "Fractie-inkomsten",
+    "subtitle": "Aandelen in postverdiensten",
+    "seoTitle": "Fractie-inkomsten | Riftn",
+    "seoDescription": "Elk aandeel in postverdiensten dat naar fractiehouders op Riftn ging: de post, de gehouden fracties, het bedrag en of het betaald is.",
+    "signIn": "Log in om je fractie-inkomsten te zien",
+    "signInAction": "Inloggen",
+    "tabReceived": "Ontvangen",
+    "tabPaidOut": "Uitbetaald",
+    "loadFailed": "Je fractie-inkomsten konden niet geladen worden",
+    "totalReceived": "Aan jou betaald",
+    "totalPaidOut": "Aan houders betaald",
+    "totalOwed": "Openstaand",
+    "totalShares": "Aandelen",
+    "owedNote": "Openstaande aandelen worden betaald zodra de maker de tokens heeft. We proberen het elke 5 minuten opnieuw.",
+    "emptyHolderTitle": "Nog geen fractie-inkomsten",
+    "emptyHolderBody": "Als een post waarvan je fracties hebt een fooi krijgt, verschijnt jouw aandeel hier.",
+    "emptyCreatorTitle": "Nog niets uitbetaald",
+    "emptyCreatorBody": "Als anderen fracties van je post hebben, verschijnt hun aandeel in de fooien hier.",
+    "howItWorks": "Hoe fracties werken",
+    "listTitle": "Elk aandeel",
+    "loadMore": "Meer laden",
+    "removedPost": "Verwijderde post",
+    "fromWho": "{{fractions}} van {{supply}} · van {{name}}",
+    "toWho": "{{fractions}} van {{supply}} · aan {{name}}",
+    "sourceTip": "Fooi",
+    "sourcePpv": "Betalen per weergave",
+    "sourceAd": "Advertentie",
+    "statusPaid": "Betaald",
+    "statusOwed": "Openstaand",
+    "portfolioHint": "Elk aandeel in postverdiensten dat jij kreeg"
+  },
   "myWeek": {
     "title": "Inkomsten",
     "subtitle": "Jouw week",
@@ -14273,6 +14305,27 @@
           "1": "Het bezitten van fracties van een bericht betekent dat je een deel van die on-chain NFT bezit.",
           "2": "Controleer de houders van een bericht op de webmarktplaats om de eigendomsdistributie te zien voordat u koopt.",
           "3": "Als maker kunnen fans mede-eigenaar worden van je content door fracties te verkopen."
+        }
+      },
+      "fraction-ownership": {
+        "title": "Hoe fracties werken",
+        "intro": "Precies hoe eigendom, uitbetalingen, overdrachten en dubbele bestanden vandaag werken. Wat nog niet besloten is, staat erbij.",
+        "steps": {
+          "1": "Bewijs van eigendom: elke fractie is een echte on-chain token (ERC-1155, het standaardtype voor edities) in je wallet. Een geminte post heeft 1.000 fracties, tenzij de maker bij het minten een ander aantal koos, en de maker begint met alle fracties.",
+          "2": "Wat er on-chain gebeurt: de mint en elke verplaatsing van een fractie tussen wallets (een verkoop op de Riftn-markt, een cadeau of een verkoop elders, zoals op OpenSea) is een on-chain transactie. Fooien en de aandelen die naar houders gaan, zijn tokenbetalingen binnen Riftn.",
+          "3": "Overdrachten, cadeaus en verkopen elders: je kunt fracties versturen, cadeau doen of verkopen overal waar ERC-1155 werkt. We lezen de houders van de chain, dus een nieuwe eigenaar wordt automatisch opgepikt, waar de verkoop ook plaatsvond.",
+          "4": "Wie wordt betaald: wie de fracties houdt op het moment dat de post verdient. Elke fooi wordt meteen verdeeld: houders krijgen de fooi × gehouden fracties ÷ totaal aantal fracties, en de maker houdt de rest. Er blijft niets liggen om te claimen. Na een verkoop of cadeau houdt de oude houder wat al betaald is en krijgt de nieuwe houder alles vanaf dat moment.",
+          "5": "Wallets buiten Riftn: het aandeel gaat naar het walletadres dat de fracties houdt. Heeft die wallet nog geen Riftn-account, dan staan de tokens klaar zodra iemand ermee inlogt.",
+          "6": "Je verdiensten bekijken: open Fractie-inkomsten vanuit je fractie-Portfolio. Ontvangen toont elk aandeel dat jij kreeg: de post, hoeveel fracties je hield, het bedrag en of het betaald is. Uitbetaald laat makers zien wat naar hun houders ging.",
+          "7": "Fouten en een te laag saldo: elk aandeel wordt apart opgeslagen met een unieke sleutel, dus het kan nooit twee keer betaald worden. Is het saldo van de maker te laag als er een fooi binnenkomt, dan staat het aandeel op Openstaand en wordt het elke 5 minuten opnieuw geprobeerd tot het betaald is.",
+          "8": "Dubbele bestanden: een bestand kan maar door één account gemint worden. Is hetzelfde bestand, of dezelfde foto of video opnieuw opgeslagen, verkleind of opnieuw gecodeerd, al door iemand anders gemint, dan wordt minten geweigerd. Je kunt het nog steeds posten zonder te minten.",
+          "9": "Verwijderde posts: fracties blijven in de wallets van houders, want on-chain tokens kunnen niet worden teruggenomen. Een verwijderde post verdient niets nieuws, dus er worden geen nieuwe aandelen betaald, en al betaalde aandelen blijven betaald. Een maker kan zijn eigen post niet verwijderen zolang iemand anders er fracties van heeft."
+        },
+        "tips": {
+          "1": "Regels voor verwijderingen en frauduleuze mints (terugbetalingen, en wie gecompenseerd wordt) zijn nog niet besloten. Deze gids wordt bijgewerkt zodra dat zo is.",
+          "2": "Alleen fooien die in tokens binnen Riftn betaald zijn, worden verdeeld. Een fooi die on-chain van wallet naar wallet gaat, is alleen voor de maker.",
+          "3": "Verdiensten van vóór 7 december 2026 zijn niet verdeeld.",
+          "4": "Je aandeel wordt berekend over de volledige fooi, voordat de fooikosten van Riftn bij de maker worden ingehouden."
         }
       },
       "minting-posts": {
