@@ -33,6 +33,7 @@
  * (PGRST202), so the counter simply falls back to reposts alone.
  */
 
+import { withWalletHeader } from "./supabase-wallet-client";
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../services/supabase";
@@ -157,11 +158,11 @@ export async function trackPostLinkCopy(
   raiseLinkCopyFloor(String(tokenId), currentCount);
 
   try {
-    await (supabase.rpc as any)("track_post_link_copy", {
+    await withWalletHeader((supabase.rpc as any)("track_post_link_copy", {
       p_token_id: id,
       p_actor: await actorIdFor(walletAddress),
       p_wallet: walletAddress?.toLowerCase() ?? null,
-    });
+    }), walletAddress ?? null);
   } catch {
     // Fire and forget: the floor already moved the number, and a lost row only
     // means the count reverts to the server total on the next refetch.
