@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler."},
   "feedView": {
     "label": "Görünüm",
     "posts": "Gönderiler",
@@ -9402,6 +9403,12 @@
     "calculating": "Toplam hesaplanıyor…",
     "editPlan": "Planı düzenle",
     "notAvailableYet": "Henüz kullanılamıyor",
+    "makeGroupChat": "Grup sohbeti oluştur",
+    "openGroupChat": "Grup sohbetini aç",
+    "groupChatBenefit": "Diğer abonelerle grup sohbeti",
+    "groupChatDescription": "{{plan}} aboneleri için",
+    "groupChatMade": "Grup sohbeti oluşturuldu. Aboneler bir dakika içinde eklenir.",
+    "groupChatFailed": "Grup sohbeti oluşturulamadı. Tekrar dene.",
     "subscribe": "Abone ol",
     "subscriberCount_one": "{{count}} abone",
     "subscriberCount_other": "{{count}} abone",

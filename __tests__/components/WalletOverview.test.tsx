@@ -6,6 +6,7 @@ jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Path: '
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: mockNavigate }) }));
+jest.mock('../../components/NftMarket/CollectedGrid', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../components/ScreenHeader', () => 'ScreenHeader');
 jest.mock('../../components/ui/Icon', () => 'Icon');
 jest.mock('../../components/ui/ChromeSurface', () => 'ChromeSurface');

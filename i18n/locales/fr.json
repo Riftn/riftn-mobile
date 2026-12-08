@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Collection", "walletTitle": "NFTs", "all": "Tous", "chains": "Réseaux", "showOnProfile": "Afficher sur mon profil", "showOnProfileOn": "Tout le monde peut voir vos NFTs dans l'onglet Collection.", "showOnProfileOff": "Vous seul voyez votre onglet Collection.", "private": "La collection est privée", "privateBody": "Cette personne garde pour elle les NFTs qu'elle possède.", "error": "Impossible de lire les NFTs pour le moment", "emptyOwn": "Aucun NFT dans votre portefeuille pour l'instant", "empty": "Aucun NFT pour l'instant", "emptyBody": "Les NFTs sur BNB, Base, Ethereum, Polygon et Robinhood s'affichent ici.", "someFailed": "Impossible de lire {{chains}} pour le moment.", "more": "Voir plus", "settingsTitle": "Afficher mes NFTs sur mon profil", "settingsDesc": "Votre onglet Collection liste les NFTs de votre portefeuille sur tous les réseaux."},
   "feedView": {
     "label": "Vue",
     "posts": "Publications",
@@ -8546,6 +8547,12 @@
     "calculating": "Calcul du total…",
     "editPlan": "Modifier l'abonnement",
     "notAvailableYet": "Pas encore disponible",
+    "makeGroupChat": "Créer un chat de groupe",
+    "openGroupChat": "Ouvrir le chat de groupe",
+    "groupChatBenefit": "Chat de groupe avec les autres abonnés",
+    "groupChatDescription": "Pour les abonnés de {{plan}}",
+    "groupChatMade": "Chat de groupe créé. Les abonnés sont ajoutés en une minute.",
+    "groupChatFailed": "Impossible de créer le chat de groupe. Réessayez.",
     "subscribe": "S'abonner",
     "subscriberCount_one": "{{count}} abonné",
     "subscriberCount_other": "{{count}} abonnés",

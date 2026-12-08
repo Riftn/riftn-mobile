@@ -25,7 +25,7 @@ import {
 } from "../libs/market/seaport";
 
 export const MARKET_CHAINS = [56, 8453, 1, 4663] as const;
-export const CHAIN_LABEL: Record<number, string> = { 56: "BNB", 8453: "Base", 1: "Ethereum", 4663: "Robinhood" };
+export const CHAIN_LABEL: Record<number, string> = { 56: "BNB", 8453: "Base", 1: "Ethereum", 4663: "Robinhood", 137: "Polygon" };
 
 /** Read-only RPCs for the market's chains (receiptRpcUrls covers BNB and Base). */
 const MARKET_RPC: Record<number, string> = {
@@ -210,6 +210,22 @@ export interface ShowcaseNft {
   minter: string | null;
 }
 
+/** One NFT a wallet holds, from the all-chains Collected read. */
+export interface CollectedNft extends WalletNft {
+  chainId: number;
+  /** A Riftn post minted as an NFT: tokenId is the post. */
+  riftnPost?: boolean;
+}
+
+export interface CollectedPage {
+  /** The owner hid their Collected tab (visitors get no items). */
+  hidden: boolean;
+  items: CollectedNft[];
+  /** Next page key per chain that still has more. */
+  more: Record<string, string>;
+  failed: number[];
+}
+
 // ─── Reads ───────────────────────────────────────────────────────────────
 
 const open = { isAuthRequired: false, quiet: true } as const;
@@ -243,6 +259,9 @@ export const nftMarket = {
     apiClient.fetch<{ hidden: string[] }>("/market/hidden-posts", { ...(await asViewer()), params: { tokenIds: tokenIds.join(",") } }),
   wallet: (address: string, chainId: number, pageKey?: string) =>
     apiClient.fetch<{ items: WalletNft[]; pageKey: string | null }>(`/market/wallet/${address}`, { ...open, params: { chainId, pageKey } }),
+  /** Every NFT a wallet holds on every chain incl. Polygon (Wallet NFTs, profile Collected). chainId + pageKey = next page of one chain. */
+  collected: async (address: string, chainId?: number, pageKey?: string) =>
+    apiClient.fetch<CollectedPage>(`/market/collected/${address.toLowerCase()}`, { ...(await asViewer()), params: { chainId, pageKey } }),
   terms: (params: { chainId: number; contract: string; tokenId: string; price: string; currency: string }) =>
     apiClient.fetch<FeeTerms & { fee: string }>("/market/terms", { ...open, params }),
   sync: (orderHash: string, txHash?: string) =>
