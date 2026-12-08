@@ -458,6 +458,12 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       // An announcement carrying a link goes to the link. Notifications first,
       // so dismissing the in-app browser leaves the user on the row that sent
       // them there rather than on whatever screen the tap interrupted.
+      // The TV asked to approve a tip: open the approve / cancel screen.
+      if ((data as any).subtype === 'tv_request') {
+        navigation.navigate(ScreenNames.TvRequests);
+        return;
+      }
+
       const articleUrl = announcementUrl(data);
       if (articleUrl) {
         navigation.navigate(ScreenNames.Notifications);
@@ -1033,6 +1039,11 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
             notificationCount: incrementUnreadCount(current.notificationCount),
           }));
           void noteNotificationMoment(data?.type);
+          // Someone just pressed Tip on their TV: put Approve / Cancel on
+          // screen now rather than waiting for them to tap the banner.
+          if ((data as any)?.subtype === 'tv_request') {
+            whenNavigatorReady(() => (navigationLatestRef.current?.navigate as any)?.(ScreenNames.TvRequests));
+          }
         }
         // Notification will be shown by the OS based on setNotificationHandler config
       }
