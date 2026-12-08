@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "المقتنيات", "walletTitle": "NFTs", "all": "الكل", "chains": "الشبكات", "showOnProfile": "إظهار في ملفي الشخصي", "showOnProfileOn": "يمكن للجميع رؤية NFTs الخاصة بك في تبويب المقتنيات.", "showOnProfileOff": "أنت فقط من يرى تبويب المقتنيات.", "private": "المقتنيات خاصة", "privateBody": "هذا الشخص يحتفظ بـ NFTs التي يملكها لنفسه.", "error": "تعذرت قراءة NFTs الآن", "emptyOwn": "لا توجد NFTs في محفظتك بعد", "empty": "لا توجد NFTs بعد", "emptyBody": "تظهر هنا NFTs على BNB وBase وEthereum وPolygon وRobinhood.", "someFailed": "تعذرت قراءة {{chains}} الآن.", "more": "عرض المزيد", "settingsTitle": "إظهار NFTs الخاصة بي في ملفي الشخصي", "settingsDesc": "يعرض تبويب المقتنيات NFTs التي تملكها محفظتك على كل الشبكات."},
   "feedView": {
     "label": "العرض",
     "posts": "المنشورات",
