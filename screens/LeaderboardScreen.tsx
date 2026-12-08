@@ -186,7 +186,7 @@ const ListHeaderContent = React.memo<ListHeaderContentProps>(
   }
 );
 
-const toRow = (u: LeaderboardUser & { directReferrals?: number; secondaryReferrals?: number; ogDhb?: number; rank?: number }): LBRow => ({
+const toRow = (u: LeaderboardUser & { directReferrals?: number; secondaryReferrals?: number; linkViews?: number; ogDhb?: number; rank?: number }): LBRow => ({
   rank: u.rank ?? 0,
   account: u.account,
   username: u.username || "",
@@ -200,6 +200,7 @@ const toRow = (u: LeaderboardUser & { directReferrals?: number; secondaryReferra
   subscribers: u.subscribers ?? 0,
   directReferrals: u.directReferrals,
   secondaryReferrals: u.secondaryReferrals,
+  linkViews: u.linkViews,
   ogDhb: u.ogDhb,
   delta: u.delta,
   badgeBalance: u.badgeBalance,
@@ -257,7 +258,7 @@ const LeaderboardScreen = () => {
       // Only show skeleton on very first load
       if (!hasLoadedOnce.current && !isRefresh) setLoading(true);
       try {
-        let entries: Array<LeaderboardUser & { directReferrals?: number; secondaryReferrals?: number; ogDhb?: number }>;
+        let entries: Array<LeaderboardUser & { directReferrals?: number; secondaryReferrals?: number; linkViews?: number; ogDhb?: number }>;
         if (sort === "ogChallenge") {
           entries = await getOgChallengeLeaderboard(nextPeriod);
         } else if (sort === "affiliates") {
