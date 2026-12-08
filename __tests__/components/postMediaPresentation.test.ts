@@ -135,8 +135,10 @@ describe('post media presentation', () => {
     const video = readSource('components', 'Home', 'FeedVideoPlayer.tsx');
 
     expect(containedImage).toContain('postPageMaxHeightFor(screenHeight),');
-    // Whole photo, never cropped, except a shorter photo filling a framed gallery.
-    expect(containedImage).toContain('contentFit={fills ? "cover" : "contain"}');
+    // Whole photo, except a shorter photo filling a framed gallery, and a very
+    // tall feed photo filling the column at the cap (the post page shows it whole).
+    expect(containedImage).toContain('contentFit={fills || tallCrop ? "cover" : "contain"}');
+    expect(containedImage).toContain('const tallCrop = !postPage && !compact');
     expect(containedImage).toContain('alignItems: postPage ? "center" : "flex-start"');
     expect(containedImage).toContain('screenHeight * 0.55');
     expect(video).toContain('const INLINE_MAX_SCREEN = 0.55;');
