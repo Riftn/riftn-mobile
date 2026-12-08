@@ -108,6 +108,7 @@ export enum ScreenNames {
   SillyCoin = 'SillyCoin',
   PlayCoins = 'PlayCoins',
   MyWeek = 'MyWeek',
+  FractionEarnings = 'FractionEarnings',
   PlayCoin = 'PlayCoin',
   StreamWich = 'StreamWich',
   Gratitude = 'Gratitude',

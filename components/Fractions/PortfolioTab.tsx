@@ -18,7 +18,9 @@ import { DhbCoin } from "../common/DhbCoin";
 import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl } from "../Feed/DeHubRefreshControl";
 import SettlementRail from "./SettlementRail";
-import { KitButton, PageEmpty, PageSection } from "../page/PageKit";
+import { KitButton, PageEmpty, PageSection, ThemeIcon } from "../page/PageKit";
+import { useNavigation } from "@react-navigation/native";
+import { ScreenNames } from "../../navigation/ScreenNames";
 import FractionPositionGrid from "./FractionPositionGrid";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { useFractionPortfolio, livePositions, type PortfolioPosition } from "../../hooks/useFractionPortfolio";
@@ -89,6 +91,7 @@ const OrderRow: React.FC<{
 const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<any>();
   const wallet = useFractionWallet();
   const portfolio = useFractionPortfolio(wallet);
   const listings = useMyListings(wallet);
@@ -129,6 +132,22 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost })
     >
       <View style={styles.rail}>
         <SettlementRail />
+      </View>
+
+      {/* Every share of post earnings paid for the fractions held here. */}
+      <View style={styles.rail}>
+        <Pressable
+          onPress={() => navigation.navigate(ScreenNames.FractionEarnings)}
+          style={({ pressed }) => [styles.earnings, pressed && styles.earningsPressed]}
+          accessibilityRole="button"
+        >
+          <ThemeIcon icon="fractions" size={28} />
+          <View style={styles.earningsMain}>
+            <Text style={styles.orderTitle} numberOfLines={1}>{t("fractionEarnings.title", { defaultValue: "Fraction earnings" })}</Text>
+            <Text style={styles.orderMeta} numberOfLines={1}>{t("fractionEarnings.portfolioHint", { defaultValue: "Every share of post earnings paid to you" })}</Text>
+          </View>
+          <Icon name="ChevronRight" size={16} color="#808089" />
+        </Pressable>
       </View>
 
       <PageSection
@@ -285,6 +304,19 @@ const styles = StyleSheet.create({
   retryBusy: { opacity: 0.5 },
   retryText: { color: "#F4F4F5", fontSize: 13, fontWeight: "600" },
 
+  earnings: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)",
+  },
+  earningsPressed: { opacity: 0.85 },
+  earningsMain: { flex: 1, minWidth: 0, gap: 2 },
   order: {
     flexDirection: "row",
     alignItems: "center",

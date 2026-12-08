@@ -369,6 +369,11 @@ function AppNavigatorContent() {
           name={ScreenNames.MyWeek}
           getComponent={() => deferredScreen('../screens/MyWeekScreen#default', () => require("../screens/MyWeekScreen").default)}
         />
+        {/* Fraction earnings (Fractions > Portfolio): every share of post earnings paid to holders. */}
+        <Stack.Screen
+          name={ScreenNames.FractionEarnings}
+          getComponent={() => deferredScreen('../screens/FractionEarningsScreen#default', () => require("../screens/FractionEarningsScreen").default)}
+        />
         <Stack.Screen
           name={ScreenNames.PlayCoin}
           getComponent={() => deferredScreen('../screens/PlayCoinScreen#default', () => require("../screens/PlayCoinScreen").default)}

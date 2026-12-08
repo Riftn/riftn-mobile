@@ -2329,6 +2329,38 @@
     "captionLabel": "{{n}}. görselin açıklaması",
     "removeInlineImage": "{{n}}. görseli kaldır"
   },
+  "fractionEarnings": {
+    "title": "Fraksiyon kazançları",
+    "subtitle": "Gönderi kazançlarından paylar",
+    "seoTitle": "Fraksiyon kazançları | Riftn",
+    "seoDescription": "Riftn'de fraksiyon sahiplerine ödenen her gönderi kazancı payı: gönderi, tutulan fraksiyonlar, tutar ve ödenip ödenmediği.",
+    "signIn": "Fraksiyon kazançlarını görmek için giriş yap",
+    "signInAction": "Giriş yap",
+    "tabReceived": "Alınan",
+    "tabPaidOut": "Ödenen",
+    "loadFailed": "Fraksiyon kazançların yüklenemedi",
+    "totalReceived": "Sana ödenen",
+    "totalPaidOut": "Sahiplere ödenen",
+    "totalOwed": "Borç",
+    "totalShares": "Paylar",
+    "owedNote": "Borç kalan paylar, yaratıcının tokenleri olur olmaz ödenir. 5 dakikada bir yeniden deniyoruz.",
+    "emptyHolderTitle": "Henüz fraksiyon kazancı yok",
+    "emptyHolderBody": "Fraksiyonlarını tuttuğun bir gönderi bahşiş aldığında payın burada görünür.",
+    "emptyCreatorTitle": "Henüz ödeme yapılmadı",
+    "emptyCreatorBody": "Başkaları gönderinin fraksiyonlarını tuttuğunda, bahşişlerdeki payları burada görünür.",
+    "howItWorks": "Fraksiyonlar nasıl çalışır",
+    "listTitle": "Her pay",
+    "loadMore": "Daha fazla",
+    "removedPost": "Kaldırılan gönderi",
+    "fromWho": "{{supply}} içinden {{fractions}} · {{name}} ödedi",
+    "toWho": "{{supply}} içinden {{fractions}} · {{name}} aldı",
+    "sourceTip": "Bahşiş",
+    "sourcePpv": "İzleme başına ödeme",
+    "sourceAd": "Reklam",
+    "statusPaid": "Ödendi",
+    "statusOwed": "Borç",
+    "portfolioHint": "Sana ödenen her gönderi kazancı payı"
+  },
   "myWeek": {
     "title": "Kazançlar",
     "subtitle": "Haftan",
@@ -14926,6 +14958,27 @@
           "1": "Bir gönderinin kesirlerine sahip olmak, o zincir içi NFT'den bir paya sahip olduğunuz anlamına gelir.",
           "2": "Satın almadan önce sahiplik dağılımını görmek için bir gönderinin web pazarındaki sahiplerini kontrol edin.",
           "3": "Bir yaratıcı olarak kesirleri satmak, hayranların içeriğine ortak sahip olmasını sağlar."
+        }
+      },
+      "fraction-ownership": {
+        "title": "Fraksiyonlar nasıl çalışır",
+        "intro": "Sahiplik, ödemeler, transferler ve kopya dosyalar bugün tam olarak nasıl işliyor. Henüz karar verilmemiş konular belirtilmiştir.",
+        "steps": {
+          "1": "Sahiplik kanıtı: her fraksiyon cüzdanında duran gerçek bir zincir üstü tokendir (ERC-1155, sürümler için standart tür). Mintlenmiş bir gönderinin 1.000 fraksiyonu vardır; yaratıcı mintlerken başka bir sayı seçtiyse o sayı geçerlidir. Yaratıcı hepsiyle başlar.",
+          "2": "Zincir üstünde ne olur: mint ve bir fraksiyonun cüzdanlar arasındaki her hareketi (Riftn pazarında satış, hediye ya da OpenSea gibi başka bir yerde satış) zincir üstü bir işlemdir. Bahşişler ve sahiplere ödenen paylar Riftn içindeki token ödemeleridir.",
+          "3": "Transferler, hediyeler ve dış satışlar: fraksiyonları ERC-1155 destekleyen her yerde gönderebilir, hediye edebilir ya da satabilirsin. Sahipleri zincirden okuruz, bu yüzden satış nerede olursa olsun yeni sahip otomatik olarak algılanır.",
+          "4": "Kim ödeme alır: gönderi kazandığı anda fraksiyonları elinde tutan kişi. Her bahşiş o anda bölünür: sahipler bahşiş × tuttukları fraksiyon ÷ toplam fraksiyon kadar alır, kalanı yaratıcıda kalır. Talep edilmeyi bekleyen bir şey yoktur. Satış ya da hediyeden sonra eski sahip önceden ödenenleri korur, yeni sahip o andan itibaren her şeyi alır.",
+          "5": "Riftn dışındaki cüzdanlar: pay, fraksiyonları tutan cüzdan adresine gider. O cüzdanın henüz Riftn hesabı yoksa, biri o cüzdanla giriş yaptığı anda tokenler orada olur.",
+          "6": "Kazançlarını görme: fraksiyon Portföyünden Fraksiyon kazançları'nı aç. Alınan, sana ödenen her payı gösterir: gönderi, kaç fraksiyon tuttuğun, tutar ve ödenip ödenmediği. Ödenen, yaratıcılara sahiplerine ne gittiğini gösterir.",
+          "7": "Hatalar ve yetersiz bakiye: her pay benzersiz bir anahtarla ayrı bir kayıt olarak saklanır, bu yüzden asla iki kez ödenemez. Bir bahşiş geldiğinde yaratıcının bakiyesi yetmezse pay Borç olarak görünür ve ödenene kadar 5 dakikada bir yeniden denenir.",
+          "8": "Kopya dosyalar: bir dosya yalnızca tek bir hesap tarafından mintlenebilir. Aynı dosya ya da yeniden kaydedilmiş, boyutu değiştirilmiş veya yeniden kodlanmış aynı fotoğraf veya video başka biri tarafından zaten mintlendiyse mint reddedilir. Yine de mintlemeden paylaşabilirsin.",
+          "9": "Kaldırılan gönderiler: fraksiyonlar sahiplerin cüzdanında kalır, çünkü zincir üstü tokenler geri alınamaz. Kaldırılan bir gönderi yeni bir şey kazanmaz, bu yüzden yeni pay ödenmez; önceden ödenen paylar ödenmiş kalır. Başka biri fraksiyonlarını tuttuğu sürece yaratıcı kendi gönderisini silemez."
+        },
+        "tips": {
+          "1": "Kaldırmalar ve sahte mintler için kurallar (iadeler ve kimin tazmin edileceği) henüz kararlaştırılmadı. Karara bağlandığında bu rehber güncellenecek.",
+          "2": "Yalnızca Riftn içinde tokenle ödenen bahşişler bölünür. Zincir üstünde cüzdandan cüzdana gönderilen bahşiş yalnızca yaratıcıya gider.",
+          "3": "7 Aralık 2026'dan önceki kazançlar bölünmedi.",
+          "4": "Payın, Riftn'in bahşiş ücreti yaratıcıdan kesilmeden önce, bahşişin tamamı üzerinden hesaplanır."
         }
       },
       "minting-posts": {

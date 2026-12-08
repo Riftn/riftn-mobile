@@ -1474,6 +1474,38 @@
     "captionLabel": "Légende de l'image {{n}}",
     "removeInlineImage": "Retirer l'image {{n}}"
   },
+  "fractionEarnings": {
+    "title": "Gains de fractions",
+    "subtitle": "Parts des gains des posts",
+    "seoTitle": "Gains de fractions | Riftn",
+    "seoDescription": "Chaque part des gains des posts versée aux détenteurs de fractions sur Riftn : le post, les fractions détenues, le montant et s'il est payé.",
+    "signIn": "Connectez-vous pour voir vos gains de fractions",
+    "signInAction": "Se connecter",
+    "tabReceived": "Reçu",
+    "tabPaidOut": "Versé",
+    "loadFailed": "Impossible de charger vos gains de fractions",
+    "totalReceived": "Versé à vous",
+    "totalPaidOut": "Versé aux détenteurs",
+    "totalOwed": "Dû",
+    "totalShares": "Parts",
+    "owedNote": "Les parts dues sont versées dès que le créateur a les jetons. Nouvel essai toutes les 5 minutes.",
+    "emptyHolderTitle": "Pas encore de gains de fractions",
+    "emptyHolderBody": "Quand un post dont vous détenez des fractions reçoit un pourboire, votre part apparaît ici.",
+    "emptyCreatorTitle": "Rien de versé pour l'instant",
+    "emptyCreatorBody": "Quand d'autres détiennent des fractions de votre post, leur part des pourboires apparaît ici.",
+    "howItWorks": "Comment fonctionnent les fractions",
+    "listTitle": "Chaque part",
+    "loadMore": "Voir plus",
+    "removedPost": "Post supprimé",
+    "fromWho": "{{fractions}} sur {{supply}} · de {{name}}",
+    "toWho": "{{fractions}} sur {{supply}} · à {{name}}",
+    "sourceTip": "Pourboire",
+    "sourcePpv": "Paiement à la vue",
+    "sourceAd": "Pub",
+    "statusPaid": "Payé",
+    "statusOwed": "Dû",
+    "portfolioHint": "Chaque part des gains des posts qui vous a été versée"
+  },
   "myWeek": {
     "title": "Gains",
     "subtitle": "Ta semaine",
@@ -14064,6 +14096,27 @@
           "1": "Posséder des fractions d'un message signifie que vous détenez une part de ce NFT sur la chaîne.",
           "2": "Vérifiez les détenteurs d'une publication sur le marché en ligne pour voir la répartition de la propriété avant d'acheter.",
           "3": "En tant que créateur, vendre des fractions permet aux fans de copropriété de votre contenu."
+        }
+      },
+      "fraction-ownership": {
+        "title": "Comment fonctionnent les fractions",
+        "intro": "Comment fonctionnent aujourd'hui la propriété, les paiements, les transferts et les fichiers en double. Ce qui n'est pas encore décidé est indiqué.",
+        "steps": {
+          "1": "Preuve de propriété : chaque fraction est un vrai jeton on-chain (ERC-1155, le type standard pour les éditions) détenu dans votre portefeuille. Un post minté compte 1 000 fractions, sauf si son créateur a choisi un autre nombre au mint, et le créateur commence avec toutes.",
+          "2": "Ce qui se passe on-chain : le mint et chaque mouvement d'une fraction entre portefeuilles (une vente sur le marché Riftn, un cadeau ou une vente ailleurs, par exemple sur OpenSea) sont des transactions on-chain. Les pourboires et les parts versées aux détenteurs sont des paiements en jetons dans Riftn.",
+          "3": "Transferts, cadeaux et ventes externes : vous pouvez envoyer, offrir ou vendre des fractions partout où l'ERC-1155 est accepté. Nous lisons les détenteurs sur la chaîne, donc un nouveau propriétaire est pris en compte automatiquement, où que la vente ait eu lieu.",
+          "4": "Qui est payé : celui qui détient les fractions au moment où le post gagne. Chaque pourboire est partagé sur-le-champ : les détenteurs reçoivent le pourboire × fractions détenues ÷ fractions totales, et le créateur garde le reste. Rien n'attend d'être réclamé. Après une vente ou un cadeau, l'ancien détenteur garde ce qui a déjà été versé et le nouveau reçoit tout à partir de là.",
+          "5": "Portefeuilles hors Riftn : la part va à l'adresse du portefeuille qui détient les fractions. Si ce portefeuille n'a pas encore de compte Riftn, les jetons y sont dès que quelqu'un se connecte avec.",
+          "6": "Voir vos gains : ouvrez Gains de fractions depuis votre Portefeuille de fractions. Reçu liste chaque part qui vous a été versée : le post, le nombre de fractions détenues, le montant et s'il est payé. Versé montre aux créateurs ce qui est allé à leurs détenteurs.",
+          "7": "Erreurs et soldes insuffisants : chaque part est enregistrée séparément avec une clé unique, elle ne peut donc jamais être payée deux fois. Si le solde du créateur est insuffisant quand un pourboire arrive, la part apparaît Due et est retentée toutes les 5 minutes jusqu'à son paiement.",
+          "8": "Fichiers en double : un fichier ne peut être minté que par un seul compte. Si le même fichier, ou la même image ou vidéo réenregistrée, redimensionnée ou réencodée, est déjà minté par quelqu'un d'autre, le mint est refusé. Vous pouvez quand même le publier sans le minter.",
+          "9": "Posts supprimés : les fractions restent dans les portefeuilles des détenteurs, car les jetons on-chain ne peuvent pas être repris. Un post supprimé ne gagne plus rien, donc aucune nouvelle part n'est versée, et les parts déjà versées restent acquises. Un créateur ne peut pas supprimer son propre post tant que quelqu'un d'autre en détient des fractions."
+        },
+        "tips": {
+          "1": "Les règles pour les retraits et les mints frauduleux (remboursements, et qui est indemnisé) ne sont pas encore décidées. Ce guide sera mis à jour quand elles le seront.",
+          "2": "Seuls les pourboires payés en jetons dans Riftn sont partagés. Un pourboire envoyé de portefeuille à portefeuille on-chain va au créateur seul.",
+          "3": "Les gains antérieurs au 7 décembre 2026 n'ont pas été partagés.",
+          "4": "Votre part est calculée sur le pourboire entier, avant que les frais de pourboire de Riftn ne soient prélevés au créateur."
         }
       },
       "minting-posts": {

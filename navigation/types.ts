@@ -271,7 +271,8 @@ export type AppStackParamList = {
   [ScreenNames.Migrate]: undefined;
   [ScreenNames.Glossary]: undefined;
   [ScreenNames.Compare]: { platform?: string; category?: string; q?: string; view?: string } | undefined;
-  [ScreenNames.Guide]: undefined;
+  /** `section` opens that guide section first, e.g. fraction-ownership. */
+  [ScreenNames.Guide]: { section?: string } | undefined;
   [ScreenNames.Connect]: undefined;
   [ScreenNames.ConnectChatGPT]: undefined;
   [ScreenNames.ConnectClaude]: undefined;
@@ -288,6 +289,7 @@ export type AppStackParamList = {
   [ScreenNames.PlayCoins]: undefined;
   /** Your week: tips, likes and views on your posts over the last 7 days (Money > Earnings). */
   [ScreenNames.MyWeek]: undefined;
+  [ScreenNames.FractionEarnings]: undefined;
   /** One PlayCoin's game, by symbol. */
   [ScreenNames.PlayCoin]: { symbol: string };
   [ScreenNames.StreamWich]: undefined;

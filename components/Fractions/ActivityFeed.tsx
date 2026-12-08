@@ -143,7 +143,7 @@ export const ActivityRow = memo(function ActivityRow({ event: e, onOpenPost, onO
   const art = !e.item.postId && !e.item.image ? (
     <Image source={COIN} style={styles.coin} resizeMode="contain" />
   ) : e.item.postId ? (
-    <FractionArt tokenId={e.item.postId} title={e.item.name} imageUrl={e.item.image ? cdnImage(e.item.image, { width: 120 }) : null} />
+    <FractionArt compact tokenId={e.item.postId} title={e.item.name} imageUrl={e.item.image ? cdnImage(e.item.image, { width: 120 }) : null} />
   ) : (
     <NftArt uri={e.item.image} style={styles.artFill} width={120} />
   );
