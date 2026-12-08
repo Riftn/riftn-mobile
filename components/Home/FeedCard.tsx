@@ -989,8 +989,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // pay-per-view, and the creator's own post is warned about too — the warning
   // is for whoever is holding the phone.
   const matureGate = useMatureGate(localContentRating, postKey);
-  const contentWarning = useContentWarning(edits.spoilerText ?? item.spoilerText, postKey);
-  const canDownloadImage = postImage && !isActuallyGated && (!isBounty || isOwnerPost) && !matureGate.isGated && !contentWarning.hidden;
+  const rawContentWarning = useContentWarning(edits.spoilerText ?? item.spoilerText, postKey);
+  const canDownloadImage = postImage && !isActuallyGated && (!isBounty || isOwnerPost) && !matureGate.isGated && !rawContentWarning.hidden;
   // Copy image / video in the hold menu: the same open-post rule as Download.
   // A video copies its file link (no phone clipboard holds a video); a
   // private or paid one is left out so its file never gets passed around.
@@ -1002,11 +1002,11 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         url: () => cdnImageSource(galleryImages[Math.min(galleryIndex(String(tokenId)), galleryImages.length - 1)] || ""),
       };
     }
-    if (isVideo && !isLive && !requiresVideoAccess && !isActuallyGated && !matureGate.isGated && !contentWarning.hidden && postFileUrl) {
+    if (isVideo && !isLive && !requiresVideoAccess && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden && postFileUrl) {
       return { kind: "video", url: () => postFileUrl };
     }
     return undefined;
-  }, [canDownloadImage, galleryImages, tokenId, isVideo, isLive, requiresVideoAccess, isActuallyGated, matureGate.isGated, contentWarning.hidden, postFileUrl]);
+  }, [canDownloadImage, galleryImages, tokenId, isVideo, isLive, requiresVideoAccess, isActuallyGated, matureGate.isGated, rawContentWarning.hidden, postFileUrl]);
   const isHidden = edits.hidden ?? !!(item as any).isHidden;
   const [follow, setFollow] = useKeyedState<{ following: boolean; pending: boolean } | null>(followKey, null);
   const isFollowingCreator = follow ? follow.following : !!(item as any).isFollowing;
@@ -1020,9 +1020,17 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const translationTexts = useMemo(() => ({
     title: localTitle || '',
     description: localDescription || '',
-  }), [localTitle, localDescription]);
+    // The creator's warning line translates with the post, so a reader sees
+    // the warning in their own language before deciding to open it.
+    spoiler: rawContentWarning.text,
+  }), [localTitle, localDescription, rawContentWarning.text]);
   const { isTranslated, translatedTexts, isLoading: translating, handleTranslate, handleShowOriginal, shouldShow: showTranslate, sourceLang: translationSourceLang } =
     useTranslation(translationTexts, item.detectedLanguage, true, true, postKey);
+  const contentWarning = useMemo(() => (
+    isTranslated && translatedTexts.spoiler
+      ? { ...rawContentWarning, text: translatedTexts.spoiler }
+      : rawContentWarning
+  ), [rawContentWarning, isTranslated, translatedTexts.spoiler]);
   // Riftn links in the caption become entity cards, and the URLs that became
   // cards come out of the text — the same contract the DM, comment and
   // community-chat surfaces already follow, and the same one web's PostCard
@@ -1770,7 +1778,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     && isVideo && !fullContent && !immersive && !flat && !stageProp && !localArticleBody;
   const tabletAspect = useMediaAspect(tabletCandidate ? thumbnail : null, tabletCandidate ? tokenId : undefined);
   const tabletPortrait = tabletCandidate && tabletAspect < 1 && !!postVideoUrl
-    && !isActuallyGated && !matureGate.isGated && !contentWarning.hidden;
+    && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden;
   // A Music chart pick spans the chart's width at the video's own shape, like web.
   const tabletVideoWidth = desk ? SCREEN_WIDTH - 2 * FEED_SIDE
     : tabletPortrait ? Math.min((tabletColumnWidth - 24) * 0.44, SCREEN_HEIGHT * 0.65 * tabletAspect) : undefined;
@@ -2421,7 +2429,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
   // Duet / stitch / reaction credit and counts, as on web's video card.
   const lyricSongs = textOnly && streamInfo?.allowLyricSongs === true && tokenId != null && isPublicPost
-    && !isHidden && !isActuallyGated && !matureGate.isGated && !contentWarning.hidden
+    && !isHidden && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden
     && (edits.quotePolicy ?? item.quotePolicy ?? "public") === "public" ? (
     <LyricSongs key={postKey} tokenId={tokenId} viewer={userAddress}
       onMakeSong={() => requireAuth(() => navigation.navigate(ScreenNames.Root, {
@@ -2617,7 +2625,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           currentTitle={localTitle}
           currentDescription={localDescription}
           currentArticleBody={localArticleBody}
-          canListen={!isActuallyGated && !matureGate.isGated && !contentWarning.hidden && !isHidden &&
+          canListen={!isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden && !isHidden &&
             (!!isOwnerPost || (!isLocked && !isBounty && (!streamInfo?.isPayPerView || ppvUnlocked)))}
           linkText={captionText}
           currentCategories={localCategories}
@@ -2678,7 +2686,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onDownloadVideo={isVideo && !isLive && !isActuallyGated && !matureGate.isGated
             ? () => { const url = postFileUrl; if (url) void downloadVideo({ url, title: localTitle || "video", username: minterUser?.username || item.minterUsername }); }
             : undefined}
-          onRemix={isVideo && !isLive && isPublicPost && !isHidden && !requiresVideoAccess && !isActuallyGated && !matureGate.isGated && !contentWarning.hidden && !!postFileUrl && tokenId != null && (!(edits.quotePolicy ?? item.quotePolicy) || (edits.quotePolicy ?? item.quotePolicy) === "public" || !!isOwnerPost)
+          onRemix={isVideo && !isLive && isPublicPost && !isHidden && !requiresVideoAccess && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden && !!postFileUrl && tokenId != null && (!(edits.quotePolicy ?? item.quotePolicy) || (edits.quotePolicy ?? item.quotePolicy) === "public" || !!isOwnerPost)
             ? mode => requireAuth(() => navigation.navigate(ScreenNames.VideoRemix, { mode, tokenId, videoUrl: postFileUrl, sourceUrl: shareUrl, title: localTitle || "Remix", creator: minterUser?.username || item.minterUsername || displayName }))
             : undefined}
           canDub={isVideo && !isLive && !isActuallyGated}
