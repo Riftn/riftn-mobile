@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
   payoutRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   payoutRowLine: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.10)" },
   payoutDay: { color: "#D4D4D8", fontSize: 14 },
-  payoutAmount: { color: "#34D399", fontSize: 14, fontWeight: "600" },
+  payoutAmount: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   primaryBtn: {
     marginTop: 16,
     alignSelf: "flex-start",
