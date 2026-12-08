@@ -17349,6 +17349,9 @@
     "noTranslationFound": "No se pudo traducir. Puede ser jerga o un nombre.",
     "3129e320b599": "Aún no pudimos crear una transcripción de este video."
   },
+  "liveQuality": {
+    "lighter": "Vídeo más ligero (ahorra datos)"
+  },
   "liveOverlay": {
     "showCreatorChat": "Mostrar el chat del creador en pantalla",
     "eyebrow": {

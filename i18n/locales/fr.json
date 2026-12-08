@@ -17353,6 +17353,9 @@
     "noTranslationFound": "Impossible de traduire ce message. C'est peut-être de l'argot ou un nom.",
     "3129e320b599": "Nous n'avons pas encore pu créer de transcription pour cette vidéo."
   },
+  "liveQuality": {
+    "lighter": "Vidéo plus légère (économise les données)"
+  },
   "liveOverlay": {
     "showCreatorChat": "Afficher le chat du créateur à l'écran",
     "eyebrow": {

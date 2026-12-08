@@ -10352,6 +10352,9 @@
       }
     }
   },
+  "liveQuality": {
+    "lighter": "Lighter video (saves data)"
+  },
   "liveOverlay": {
     "showCreatorChat": "Show creator’s chat overlay",
     "eyebrow": {
