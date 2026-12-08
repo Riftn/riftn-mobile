@@ -329,6 +329,13 @@ export const useLive = (opts?: UseLiveOptions) => {
     };
   }, [stage, streamId]);
 
+  // A stream already on air when the producer opens (started from OBS or
+  // another phone) is live now: nothing on this device will send the start
+  // event again, so without this the owner sat on the pre-live setup screen.
+  const markLive = useCallback(() => {
+    setStage((s) => (s === "ending" || s === "ended" ? s : "live"));
+  }, []);
+
   // Cleanup all timers on unmount
   useEffect(() => {
     return () => {
@@ -353,6 +360,7 @@ export const useLive = (opts?: UseLiveOptions) => {
     setPublisherConnected,
     publisherConnected,
     hydrate,
+    markLive,
   };
 };
 

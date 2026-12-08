@@ -65,6 +65,7 @@ export default function BadgeShowcaseHost() {
       key={request.id}
       tier={request.tier}
       promotedFrom={request.promotedFrom}
+      holder={request.holder ?? null}
       anchor={request.anchor}
       onClose={closeBadgeShowcase}
     />

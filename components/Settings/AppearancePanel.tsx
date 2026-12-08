@@ -103,6 +103,8 @@ const AppearancePanel: React.FC = () => {
   const [landingModalVisible, setLandingModalVisible] = useState(false);
   const [separatorModalVisible, setSeparatorModalVisible] = useState(false);
   const [shareIconModalVisible, setShareIconModalVisible] = useState(false);
+  const [navColourModalVisible, setNavColourModalVisible] = useState(false);
+  const [navCentreModalVisible, setNavCentreModalVisible] = useState(false);
   const [deleteChoiceVisible, setDeleteChoiceVisible] = useState(false);
   const [reactionStyleVisible, setReactionStyleVisible] = useState(false);
   const [chatTextModalVisible, setChatTextModalVisible] = useState(false);
@@ -138,6 +140,15 @@ const AppearancePanel: React.FC = () => {
   const shareIconOptions = [
     { value: 'classic', label: t('settings.shareIconClassic', 'Classic'), description: t('settings.shareIconClassicDesc', 'Three linked dots') },
     { value: 'distribute', label: t('settings.shareIconDistribute', 'Distribute'), description: t('settings.shareIconDistributeDesc', 'A person in a circle with arrows pointing out') },
+  ];
+  // The bottom bar's colour and middle button: personal choices, theme and + by default.
+  const navColourOptions = [
+    { value: 'theme', label: t('settings.navBarTheme', 'Theme'), description: t('settings.navBarThemeDesc', 'Follows your theme') },
+    { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
+  ];
+  const navCentreOptions = [
+    { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
+    { value: 'camera', label: t('settings.navCentreCamera', 'Camera'), description: t('settings.navCentreCameraDesc', 'A camera. Tapping it still opens Create') },
   ];
   const separatorOptions = [
     { value: 'bento', label: t('settings.feedSeparatorBento', 'Bento cards') },
@@ -325,6 +336,26 @@ const AppearancePanel: React.FC = () => {
             description={t('settings.shareIconDesc', 'The icon on the Share button under posts')}
             value={shareIconOptions.find((o) => o.value === prefs.shareIconStyle)?.label}
             onPress={() => setShareIconModalVisible(true)}
+          />
+        </SettingsAnchor>
+        <Divider />
+        <SettingsAnchor id="bottom-bar-colour">
+          <SettingsLinkRow
+            icon="Palette"
+            label={t('settings.navBarColour', 'Bottom bar colour')}
+            description={t('settings.navBarColourDesc', 'The bar at the bottom of the screen on phones')}
+            value={navColourOptions.find((o) => o.value === prefs.navBarColour)?.label}
+            onPress={() => setNavColourModalVisible(true)}
+          />
+        </SettingsAnchor>
+        <Divider />
+        <SettingsAnchor id="bottom-bar-middle">
+          <SettingsLinkRow
+            icon={prefs.navCentre === 'camera' ? 'Camera' : 'Plus'}
+            label={t('settings.navCentre', 'Middle button')}
+            description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
+            value={navCentreOptions.find((o) => o.value === prefs.navCentre)?.label}
+            onPress={() => setNavCentreModalVisible(true)}
           />
         </SettingsAnchor>
         <Divider />
@@ -525,6 +556,28 @@ const AppearancePanel: React.FC = () => {
         options={shareIconOptions}
         onSelect={(value) => {
           if (isShareIconStyle(value)) setAppPref('shareIconStyle', value);
+        }}
+      />
+
+      <SettingsOptionModal
+        visible={navColourModalVisible}
+        onClose={() => setNavColourModalVisible(false)}
+        title={t('settings.navBarColour', 'Bottom bar colour')}
+        value={prefs.navBarColour}
+        options={navColourOptions}
+        onSelect={(value) => {
+          if (value === 'theme' || value === 'gold') setAppPref('navBarColour', value);
+        }}
+      />
+
+      <SettingsOptionModal
+        visible={navCentreModalVisible}
+        onClose={() => setNavCentreModalVisible(false)}
+        title={t('settings.navCentre', 'Middle button')}
+        value={prefs.navCentre}
+        options={navCentreOptions}
+        onSelect={(value) => {
+          if (value === 'plus' || value === 'camera') setAppPref('navCentre', value);
         }}
       />
 

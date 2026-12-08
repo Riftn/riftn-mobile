@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler."},
   "feedView": {
     "label": "Görünüm",
     "posts": "Gönderiler",
@@ -3138,6 +3139,11 @@
     "profiles": "Profiller",
     "profilesDesc": "Bu cihazda kayıtlı hesaplar",
     "profileSignedOut": "geçmek için oturum açın",
+    "muteAccountAlerts": "{{name}} bildirimlerini sessize al",
+    "unmuteAccountAlerts": "{{name}} bildirimlerini aç",
+    "accountAlertsOff": "{{name}} bildirimleri bu telefonda kapalı",
+    "accountAlertsOn": "{{name}} bildirimleri açık",
+    "accountAlertsMuted": "bildirimler kapalı",
     "addProfile": "Profil ekle",
     "exportFailed": "Bu dışa aktarma oluşturulamadı.",
     "importFailed": "İçe aktarma erken durdu. Zaten uygulananlar korunur.",
@@ -3331,6 +3337,18 @@
     "chatOwnBubbleDesc": "Kendi mesajların özel sohbetlerdeki gibi bir baloncuk içinde görünür",
     "messagesPills": "Mesajlarda hap sekmeler",
     "messagesPillsDesc": "Açık sekme dolu bir hap olur, okunmamış sayılar yuvarlak görünür",
+    "navBarColour": "Alt menü rengi",
+    "navBarColourDesc": "Telefonda ekranın altındaki menü",
+    "navBarTheme": "Tema",
+    "navBarThemeDesc": "Temanı izler",
+    "navBarGold": "Altın",
+    "navBarGoldDesc": "Altın kenar, altın simgeler ve hafif bir parıltı",
+    "navCentre": "Ortadaki düğme",
+    "navCentreDesc": "Alt menünün ortasındaki Oluştur düğmesi",
+    "navCentrePlus": "Artı",
+    "navCentrePlusDesc": "Bir + işareti",
+    "navCentreCamera": "Kamera",
+    "navCentreCameraDesc": "Bir kamera. Dokununca yine Oluştur açılır",
     "chatTextSizeDesc": "Tüm sohbetlerde daha büyük veya küçük mesajlar. Telefonunuzun metin boyutuna eklenir.",
     "chatCards": "Sohbetler kart olarak",
     "chatCardsDesc": "Her sohbet kendi kartında. Kapatınca sohbetler arasında çizgi olan sade bir liste olur.",
@@ -4429,6 +4447,10 @@
     "directReferrals_other": "{{count}} doğrudan",
     "secondaryReferrals_one": "{{count}} ikinci seviye",
     "secondaryReferrals_other": "{{count}} ikinci seviye",
+    "joined": "Katılan",
+    "linkViews": "Bağlantı görüntüleme",
+    "linkViewsCount_one": "{{views}} görüntüleme",
+    "linkViewsCount_other": "{{views}} görüntüleme",
     "retry": "Tekrar Dene",
     "addedToLeaderboard": "Eklendiniz! Bakiye: {{balance}} token",
     "balanceTooLow": "Bakiye çok düşük ({{balance}} token)",
@@ -9401,6 +9423,12 @@
     "calculating": "Toplam hesaplanıyor…",
     "editPlan": "Planı düzenle",
     "notAvailableYet": "Henüz kullanılamıyor",
+    "makeGroupChat": "Grup sohbeti oluştur",
+    "openGroupChat": "Grup sohbetini aç",
+    "groupChatBenefit": "Diğer abonelerle grup sohbeti",
+    "groupChatDescription": "{{plan}} aboneleri için",
+    "groupChatMade": "Grup sohbeti oluşturuldu. Aboneler bir dakika içinde eklenir.",
+    "groupChatFailed": "Grup sohbeti oluşturulamadı. Tekrar dene.",
     "subscribe": "Abone ol",
     "subscriberCount_one": "{{count}} abone",
     "subscriberCount_other": "{{count}} abone",
@@ -10471,6 +10499,9 @@
     "holdNote": "Bir rozet kilidi açıldığında, jetonlarınızı tuttuğunuz sürece sizindir. Yeni bir rozet kilidini açmak için gereken jeton sayısı, jeton fiyatıyla değişebilir."
   },
   "badgeShowcase": {
+    "sourceOwn": "Kendi varlıkları",
+    "sourceTeam": "Takım: {{name}}",
+    "sourceLent": "{{name}} ödünç verdi",
     "dialogLabel": "{{tier}} rozeti",
     "close": "Kapat",
     "badges": "Rozetler",
@@ -10653,7 +10684,9 @@
     "streamWillEnd": "Yeniden bağlanılmazsa akış sona erecek",
     "endStreamConfirmTitle": "Akış Sonlandırılsın mı",
     "endStreamConfirmBody": "Şimdi kapanış, tüm izleyiciler için canlı akışınızı sonlandıracaktır. Akışa devam edebilir veya kalıcı olarak sonlandırabilirsiniz.",
-    "cameraReconnecting": "Tekrar hoş geldiniz — kameranız yeniden bağlanıyor"
+    "cameraReconnecting": "Tekrar hoş geldiniz — kameranız yeniden bağlanıyor",
+    "encoderChip": "Yayın kodlayıcından yapılıyor",
+    "backToStream": "Yayınıma dön"
   },
   "nearBuy": {
     "otherCurrencies": "Diğer para birimleri",
@@ -19658,6 +19691,11 @@
     "linkTo": "{{name}} bağlantısı ekle"
   },
   "chatTabs": {
+    "groupChats": "Grup sohbetleri",
+    "groupsHideHint": "Grup sohbetlerini bu listeden gizle",
+    "groupsShowHint": "Grup sohbetlerini bu listede göster",
+    "groupsShown": "Grup sohbetleri gösteriliyor",
+    "groupsHidden": "Grup sohbetleri gizlendi. Gruplar sekmesinde duruyorlar",
     "addChats": "Sohbet ekle",
     "addToTab": "Sekmeye ekle",
     "addedTo": "{{name}} sekmesine eklendi",
@@ -20732,6 +20770,8 @@
     }
   },
   "badgeOrder": {
+    "asWord": "{{name}} rozetini yazı olarak göster",
+    "asWordHint": "Rozet yerine adının yanında küçük gri bir yazı.",
     "title": "Rozetlerini düzenle",
     "hint": "Bir rozeti basılı tut ve sürükle. Adının altında görünmesi için çizginin altına bırak.",
     "open": "Adımın yanındaki rozetleri düzenle",

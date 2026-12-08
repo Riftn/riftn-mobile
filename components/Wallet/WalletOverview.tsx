@@ -34,6 +34,7 @@ import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hoo
 import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
 import AddressInputTools from '../common/AddressInputTools';
 import { tokenLabel } from '../../libs/token-label';
+import CollectedGrid from '../NftMarket/CollectedGrid';
 
 const ICONS: Record<string, any> = {
   DHB: require('../../assets/web-icons/dehub-coin.png'),
@@ -79,6 +80,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const user = useUser();
+  const walletAddress = ((user as any)?.walletAddress || (user as any)?.address || '') as string;
   const wallet = useWalletTokens();
   const { data: credits } = useSubscriptionCredits();
   // The app-token ledger supplies the in-app balance and Send action.
@@ -202,6 +204,11 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           <TokenIcon symbol="DHB" /><View style={s.tokenName}><Text style={s.label}>{t('credits.subscriptionTokens')}</Text><Text style={s.muted}>{t('credits.subscriptionTokensOnly')}</Text></View><Text style={s.label}>{format(credits.tokens)}</Text>
         </Pressable>}
         <KitButton label={t('wallet.importCustomToken')} variant="quiet" icon={<Icon name="Plus" size={18} color="#fff" />} onPress={() => setImporting(true)} />
+        {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
+        {!!walletAddress && <View style={s.sectionGap}>
+          <Text style={s.nftTitle}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
+          <CollectedGrid address={walletAddress} own showSwitch horizontalInset={16} />
+        </View>}
       </View>
     </ScrollView>
 
@@ -329,7 +336,7 @@ const s = StyleSheet.create({
   eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
   total: { flex: 1, color: '#fff', fontSize: 30, fontWeight: '700' }, title: { color: '#fff', fontSize: 20, fontWeight: '600' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { flexGrow: 1, flexBasis: '30%', minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
-  actionLabel: { color: '#fff', fontSize: 12, fontWeight: '500' }, label: { color: '#fff', fontSize: 15, fontWeight: '500' }, muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 },
+  actionLabel: { color: '#fff', fontSize: 12, fontWeight: '500' }, label: { color: '#fff', fontSize: 15, fontWeight: '500' }, nftTitle: { color: '#fff', fontSize: 15, fontWeight: '600' }, muted: { color: '#9b9ba3', fontSize: 12, lineHeight: 18 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   searchInput: { flex: 1, color: '#fff', minHeight: 44, fontSize: 14, paddingVertical: 8 },
   tokenRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 }, tokenIcon: { width: 32, height: 32, borderRadius: 16 }, unknownIcon: { backgroundColor: '#303034', alignItems: 'center', justifyContent: 'center' },

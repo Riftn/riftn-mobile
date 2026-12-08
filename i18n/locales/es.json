@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Coleccionados", "walletTitle": "NFTs", "all": "Todos", "chains": "Redes", "showOnProfile": "Mostrar en mi perfil", "showOnProfileOn": "Cualquiera puede ver tus NFTs en la pestaña Coleccionados.", "showOnProfileOff": "Solo tú puedes ver tu pestaña Coleccionados.", "private": "Coleccionados es privado", "privateBody": "Esta persona guarda para sí los NFTs que tiene.", "error": "No se pudieron leer los NFTs ahora", "emptyOwn": "Aún no hay NFTs en tu billetera", "empty": "Aún no hay NFTs", "emptyBody": "Aquí aparecen los NFTs en BNB, Base, Ethereum, Polygon y Robinhood.", "someFailed": "No se pudo leer {{chains}} ahora.", "more": "Mostrar más", "settingsTitle": "Mostrar mis NFTs en mi perfil", "settingsDesc": "Tu pestaña Coleccionados lista los NFTs que tiene tu billetera en todas las redes."},
   "feedView": {
     "label": "Vista",
     "posts": "Publicaciones",
@@ -2283,6 +2284,11 @@
     "profiles": "Perfiles",
     "profilesDesc": "Cuentas guardadas en este dispositivo",
     "profileSignedOut": "inicia sesión para cambiar",
+    "muteAccountAlerts": "Silenciar avisos de {{name}}",
+    "unmuteAccountAlerts": "Activar avisos de {{name}}",
+    "accountAlertsOff": "Los avisos de {{name}} están desactivados en este teléfono",
+    "accountAlertsOn": "Los avisos de {{name}} están activados",
+    "accountAlertsMuted": "avisos desactivados",
     "addProfile": "Añadir perfil",
     "exportFailed": "No se pudo generar esa exportación.",
     "importFailed": "La importación se detuvo antes de tiempo. Lo que ya se había aplicado se conserva.",
@@ -2476,6 +2482,18 @@
     "chatOwnBubbleDesc": "Tus mensajes aparecen en una burbuja, como en los chats privados",
     "messagesPills": "Pestañas en píldora en Mensajes",
     "messagesPillsDesc": "La pestaña abierta es una píldora rellena y los no leídos van en círculos",
+    "navBarColour": "Color de la barra inferior",
+    "navBarColourDesc": "La barra de abajo de la pantalla en el móvil",
+    "navBarTheme": "Tema",
+    "navBarThemeDesc": "Sigue tu tema",
+    "navBarGold": "Dorado",
+    "navBarGoldDesc": "Borde dorado, iconos dorados y un brillo suave",
+    "navCentre": "Botón central",
+    "navCentreDesc": "El botón Crear en el centro de la barra inferior",
+    "navCentrePlus": "Más",
+    "navCentrePlusDesc": "Un signo +",
+    "navCentreCamera": "Cámara",
+    "navCentreCameraDesc": "Una cámara. Al tocarla se sigue abriendo Crear",
     "chatTextSizeDesc": "Mensajes más grandes o más pequeños en todos los chats. Se suma al tamaño de texto de tu teléfono.",
     "chatCards": "Chats como tarjetas",
     "chatCardsDesc": "Cada chat en su propia tarjeta. Desactívalo para una lista simple con una línea entre chats.",
@@ -3574,6 +3592,10 @@
     "directReferrals_other": "{{count}} directos",
     "secondaryReferrals_one": "{{count}} secundarios",
     "secondaryReferrals_other": "{{count}} secundarios",
+    "joined": "Unidos",
+    "linkViews": "Visitas al enlace",
+    "linkViewsCount_one": "{{views}} visita",
+    "linkViewsCount_other": "{{views}} visitas",
     "retry": "Reintentar",
     "addedToLeaderboard": "¡Has sido añadido! Saldo: {{balance}} tokens",
     "balanceTooLow": "Saldo bajo ({{balance}} tokens)",
@@ -8541,6 +8563,12 @@
     "calculating": "Calculando el total…",
     "editPlan": "Editar plan",
     "notAvailableYet": "Aún no está disponible",
+    "makeGroupChat": "Crear un chat de grupo",
+    "openGroupChat": "Abrir chat de grupo",
+    "groupChatBenefit": "Chat de grupo con otros suscriptores",
+    "groupChatDescription": "Para suscriptores de {{plan}}",
+    "groupChatMade": "Chat de grupo creado. Los suscriptores se añaden en un minuto.",
+    "groupChatFailed": "No se pudo crear el chat de grupo. Inténtalo de nuevo.",
     "subscribe": "Suscribirse",
     "subscriberCount_one": "{{count}} suscriptor",
     "subscriberCount_other": "{{count}} suscriptores",
@@ -9611,6 +9639,9 @@
     "holdNote": "Una vez que se desbloquea una insignia, es tuya mientras poseas tus tokens. El número de tokens necesarios para desbloquear una nueva insignia puede cambiar con el precio del token."
   },
   "badgeShowcase": {
+    "sourceOwn": "Fondos propios",
+    "sourceTeam": "Equipo: {{name}}",
+    "sourceLent": "Prestada por {{name}}",
     "dialogLabel": "{{tier}} insignia",
     "close": "Cerrar",
     "badges": "Insignias",
@@ -9793,7 +9824,9 @@
     "endStreamConfirmTitle": "¿Finalizar transmisión?",
     "endStreamConfirmBody": "Cerrar ahora finalizará tu transmisión en vivo para todos los espectadores. Puedes continuar con la transmisión o finalizarla de forma permanente.",
     "scheduledAt": "{{date}} a las {{time}}",
-    "cameraReconnecting": "Te damos la bienvenida de nuevo: tu cámara se está volviendo a conectar"
+    "cameraReconnecting": "Te damos la bienvenida de nuevo: tu cámara se está volviendo a conectar",
+    "encoderChip": "Transmitiendo desde tu codificador",
+    "backToStream": "Volver a mi directo"
   },
   "nearBuy": {
     "otherCurrencies": "Otras divisas",
@@ -18792,6 +18825,11 @@
     "linkTo": "Enlazar {{name}}"
   },
   "chatTabs": {
+    "groupChats": "Chats de grupo",
+    "groupsHideHint": "Ocultar los chats de grupo de esta lista",
+    "groupsShowHint": "Mostrar los chats de grupo en esta lista",
+    "groupsShown": "Chats de grupo visibles",
+    "groupsHidden": "Chats de grupo ocultos. Siguen en la pestaña Grupos",
     "addChats": "Añadir chats",
     "addToTab": "Añadir a pestaña",
     "addedTo": "Añadido a {{name}}",
@@ -19866,6 +19904,8 @@
     }
   },
   "badgeOrder": {
+    "asWord": "Mostrar {{name}} como palabra",
+    "asWordHint": "Una pequeña palabra gris después de tu nombre en lugar de la insignia.",
     "title": "Ordena tus insignias",
     "hint": "Mantén pulsada una insignia y arrástrala. Suéltala bajo la línea para mostrarla debajo de tu nombre.",
     "open": "Ordenar las insignias junto a mi nombre",
