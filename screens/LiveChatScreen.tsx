@@ -1532,7 +1532,8 @@ const LiveChatScreen: React.FC = () => {
             editingMessage={editingMessage}
             onCancelEdit={() => setEditingMessage(null)}
             isBanned={isBanned}
-            canSend={canSend && connected}
+            canSend={canSend}
+            connected={connected}
             onTyping={setTyping}
             slowMode={room?.slowMode}
             slowModeSeconds={room?.slowModeSeconds}
