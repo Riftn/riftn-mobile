@@ -142,6 +142,16 @@ export default function FractionsScreen() {
     setView("nfts");
     setNftKey((k) => k + 1);
   };
+  // Selling a handle or a whole account opens that part's Sell tab.
+  const startSale = (part: "usernames" | "accounts") => {
+    setCreateOpen(false);
+    navigation.setParams({ tab: undefined, scope: undefined, ...NFT_PARAMS });
+    setNftOpen(undefined);
+    if (part === "usernames") setUsernameTab("sell");
+    else setAccountTab("sell");
+    setView(part);
+  };
+  const canSell = (part: Tab) => TABS.some((x) => x.key === part);
   const startFraction = () => startMaker("fraction");
   const startNft = () => startMaker("nft");
   const [buying, setBuying] = useState<FractionListing | null>(null);
@@ -326,6 +336,26 @@ export default function FractionsScreen() {
           </View>
           <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
         </Pressable>
+        {canSell("usernames") ? (
+          <Pressable onPress={() => startSale("usernames")} accessibilityRole="button" style={styles.createRow}>
+            <Icon name="AtSign" size={20} color="#fff" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.createTitle}>{t("fractions.createUsername", { defaultValue: "Username" })}</Text>
+              <Text style={styles.createHint}>{t("fractions.createUsernameHint", { defaultValue: "Put a handle you own up for sale" })}</Text>
+            </View>
+            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
+          </Pressable>
+        ) : null}
+        {canSell("accounts") ? (
+          <Pressable onPress={() => startSale("accounts")} accessibilityRole="button" style={styles.createRow}>
+            <Icon name="UserRound" size={20} color="#fff" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.createTitle}>{t("fractions.createAccount", { defaultValue: "Account" })}</Text>
+              <Text style={styles.createHint}>{t("fractions.createAccountHint", { defaultValue: "Sell your whole account" })}</Text>
+            </View>
+            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
+          </Pressable>
+        ) : null}
       </GlassModal>
     </View>
   );
