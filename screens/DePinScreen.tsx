@@ -45,6 +45,16 @@ const TRANSCODE_IMAGE = require("../assets/depin/transcode-workstation.webp");
 const DEPIN_WEB_URL = `${WEBSITE_LINK}/depin`;
 const DEPIN_DOCS_URL = `${WEBSITE_LINK}/docs/dapps#depin`;
 
+/** Token amounts are money: exact, never shortened. Tiny daily rewards keep their decimals. */
+function formatTokens(tokens: number): string {
+  return Number(tokens || 0).toLocaleString(undefined, { maximumFractionDigits: tokens >= 1 ? 2 : 6 });
+}
+
+/** A UTC day (YYYY-MM-DD) in the reader's own date format. */
+function formatDay(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+}
+
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
   const units = ["B", "KB", "MB", "GB", "TB"];
@@ -166,7 +176,9 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
         {[
           ["verifiedBytes", ledger ? formatBytes(ledger.verifiedBytes) : null],
           ["totalStoredLedger", ledger ? formatBytes(ledger.storedBytes) : null],
-          ["dhbEarnedThisPeriod", ledger ? String(ledger.dhbEarnedThisPeriod) : null],
+          ["earnedToday", ledger ? formatTokens(ledger.dhbEarnedThisPeriod) : null],
+          ["tokensPaid", ledger ? formatTokens(ledger.tokensPaid ?? 0) : null],
+          ["tokensWaiting", ledger ? formatTokens(ledger.tokensWaiting ?? 0) : null],
         ].map(([key, v]) => (
           <View key={key as string} style={styles.ledgerCell}>
             <Text style={styles.eyebrow}>{t(`depin.${key}`)}</Text>
@@ -174,6 +186,19 @@ function NodePanel({ me }: { me?: DepinMeResponse }) {
           </View>
         ))}
       </View>
+
+      <Text style={styles.payoutsTitle}>{t("depin.payoutsTitle")}</Text>
+      <Text style={styles.payoutsNote}>{t("depin.payoutsNote")}</Text>
+      {!!ledger?.payouts?.length && (
+        <View style={styles.payoutList}>
+          {ledger.payouts.map((p, i) => (
+            <View key={p.day} style={[styles.payoutRow, i > 0 && styles.payoutRowLine]}>
+              <Text style={styles.payoutDay}>{formatDay(p.day)}</Text>
+              <Text style={styles.payoutAmount}>+{formatTokens(p.tokens)}</Text>
+            </View>
+          ))}
+        </View>
+      )}
 
       {DIGITAL_PURCHASES_ENABLED && (
         <>
@@ -485,6 +510,19 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.03)",
   },
   ledgerValue: { color: "#FFFFFF", fontSize: 17, fontWeight: "600", marginTop: 4 },
+  payoutsTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "600", marginTop: 18 },
+  payoutsNote: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, marginTop: 4 },
+  payoutList: {
+    marginTop: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.10)",
+    backgroundColor: "rgba(255,255,255,0.03)",
+  },
+  payoutRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  payoutRowLine: { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.10)" },
+  payoutDay: { color: "#D4D4D8", fontSize: 14 },
+  payoutAmount: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   primaryBtn: {
     marginTop: 16,
     alignSelf: "flex-start",
