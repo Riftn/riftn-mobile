@@ -1961,6 +1961,8 @@
     "navBarThemeDesc": "Follows your theme",
     "navBarGold": "Gold",
     "navBarGoldDesc": "Gold edge, gold icons and a soft glow",
+    "navBarBadge": "My badge colour",
+    "navBarBadgeDesc": "The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge",
     "navCentre": "Middle button",
     "navCentreDesc": "The Create button in the middle of the bottom bar",
     "navCentrePlus": "Plus",
