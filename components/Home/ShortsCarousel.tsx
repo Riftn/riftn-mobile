@@ -49,7 +49,7 @@ const historyStore: ShortsHistoryStore = {
 const REDRAW_AFTER_AWAY_MS = 10 * 60 * 1000;
 
 export function useHomeShortsCarousel(enabled: boolean, postCount: number, active: boolean, primaryFeedSettled: boolean) {
-  const shortsEnabled = useAppPrefs().shorts;
+  const { shorts: shortsEnabled, shortsPhotos: photosOn } = useAppPrefs();
   const user = useUser();
   const viewer = user?.walletAddress || user?.id || 'guest';
   const isFocused = useIsFocusedLazy();
@@ -117,24 +117,24 @@ export function useHomeShortsCarousel(enabled: boolean, postCount: number, activ
     queryFn: ({ pageParam }) => getUnifiedFeed({ postType: 'feed-images', search: 'soundtrack', sortBy: 'views', sortOrder: 'desc', range: 'month', limit: 20, page: pageParam, status: 'all' }),
     initialPageParam: 1,
     getNextPageParam: page => page.pagination.hasMore ? page.pagination.page + 1 : undefined,
-    enabled: queryEnabled,
+    enabled: queryEnabled && photosOn,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
   const candidates = useMemo(() => [
     ...(videos.data?.pages.flatMap(page => page.result) ?? EMPTY_ITEMS).filter(item => !item.streamInfo?.isPayPerView),
-    ...(photos.data?.pages.flatMap(page => page.result) ?? EMPTY_ITEMS).filter(photo => isShortsPhoto(photo)),
-  ], [videos.data, photos.data]);
+    ...(photosOn ? photos.data?.pages.flatMap(page => page.result) ?? EMPTY_ITEMS : EMPTY_ITEMS).filter(photo => isShortsPhoto(photo)),
+  ], [videos.data, photos.data, photosOn]);
   const count = enabled && shortsEnabled ? shortsBatchCount(postCount) : 0;
   const rotation = useShortsRotation(candidates, count, `${viewer}:${visit}`, `home-shorts-recent:${viewer}`,
-    historyStore, queryEnabled && (!!videos.data || videos.isError) && (!!photos.data || photos.isError),
-    (!videos.hasNextPage || videos.isError) && (!photos.hasNextPage || photos.isError));
+    historyStore, queryEnabled && (!!videos.data || videos.isError) && (!photosOn || !!photos.data || photos.isError),
+    (!videos.hasNextPage || videos.isError) && (!photosOn || !photos.hasNextPage || photos.isError));
   useEffect(() => {
     if (!queryEnabled || !count || rotation.batches.length >= count) return;
     if (videos.hasNextPage && !videos.isFetching && !videos.isError) void videos.fetchNextPage();
-    if (photos.hasNextPage && !photos.isFetching && !photos.isError) void photos.fetchNextPage();
+    if (photosOn && photos.hasNextPage && !photos.isFetching && !photos.isError) void photos.fetchNextPage();
   }, [queryEnabled, count, rotation.batches.length, videos.hasNextPage, videos.isFetching, videos.isError,
-    videos.fetchNextPage, photos.hasNextPage, photos.isFetching, photos.isError, photos.fetchNextPage]);
+    videos.fetchNextPage, photos.hasNextPage, photos.isFetching, photos.isError, photos.fetchNextPage, photosOn]);
   return { ...rotation, batches: enabled && shortsEnabled ? rotation.batches : EMPTY_BATCHES,
     // The rail's rows are in the feed from its first frame, empty tiles first.
     holdSeats: enabled && shortsEnabled && rotation.pending, refresh, onViewerOpen, offsets };

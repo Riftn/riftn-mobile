@@ -148,6 +148,14 @@ const ContentPanel: React.FC<{ onOpenPrivacy: () => void; defaultPostVisibility:
           onValueChange={(v) => setAppPref('hideWatched', v)}
         />
         <Divider />
+        <SettingsToggleRow
+          icon="Images"
+          label={t('settings.shortsPhotos', 'Photos with music in Shorts')}
+          description={t('settings.shortsPhotosDesc', 'Mix photo posts that have a song into Shorts. Turn off to see only videos.')}
+          value={prefs.shortsPhotos}
+          onValueChange={(v) => setAppPref('shortsPhotos', v)}
+        />
+        <Divider />
         {/* Off by default, and deliberately so: skipping a sponsor read is a
             decision about someone else's income, so it is one the viewer makes
             rather than one they find has been made for them. Every skip offers

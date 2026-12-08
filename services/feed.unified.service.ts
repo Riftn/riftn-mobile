@@ -1,3 +1,4 @@
+import { getAppPrefs } from "../hooks/useAppPrefs";
 import { isShortsPhoto, interleaveShorts } from "../libs/shortsPhotos";
 import { apiClient } from "../libs";
 
@@ -447,6 +448,8 @@ async function getShortVideos(
 }
 
 export async function getShortsFeed(params?: ShortsFeedParams): Promise<ShortsFeedResponse> {
+  // Settings > Content > "Photos with music in Shorts" off: videos only.
+  if (getAppPrefs().shortsPhotos === false) return getShortVideos(params);
   const [videos, photos] = await Promise.all([
     getShortVideos(params),
     getUnifiedFeed({ page: params?.page, limit: params?.limit, postType: "feed-images",
