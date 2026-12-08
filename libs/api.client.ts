@@ -207,6 +207,9 @@ export const apiClient = {
      * of the first one's.
      */
     const withTimeout = async (init: RequestInit, allowFallback = true): Promise<Response> => {
+      if ((typeof __DEV__ === 'undefined' || !__DEV__) && !/^https:\/\//i.test(url)) {
+        throw new Error('The API requires a secure connection');
+      }
       const isSessionRequest = retrySession && !isAuthRequired && method === 'POST' &&
         (endpoint === '/mobile/auth' || endpoint === '/web/auth/supabase' || endpoint === '/auth/wallet-challenge');
       if (isSessionRequest) sessionLog.trace?.('session-request-start', { endpoint, route: url.startsWith(API_RELAY_BASE_URL) ? 'relay' : 'direct' });
