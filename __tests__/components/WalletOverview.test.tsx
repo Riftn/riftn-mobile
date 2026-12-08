@@ -67,6 +67,15 @@ it('offers no buying, staking, bridging or trading in the App Store build', () =
   act(() => tree.unmount());
 });
 
+it('offers no Bridge while tokens are one in-app balance', () => {
+  mockAppTokens.enabled = true; let tree!: ReactTestRenderer;
+  act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
+  const labels = tree.root.findAll(node => node.type === 'Pressable').map(node => node.props.accessibilityLabel);
+  expect(labels).not.toContain('nav.bridge');
+  expect(labels).toEqual(expect.arrayContaining(['wallet.send', 'wallet.receive']));
+  act(() => tree.unmount());
+});
+
 it('opens the wallet actions immediately even when balances have not loaded', () => {
   const buy = jest.fn(); const stake = jest.fn(); let tree!: ReactTestRenderer;
   act(() => { tree = create(<WalletOverview onBuy={buy} onStake={stake} />); });

@@ -9,7 +9,7 @@
  * wallet plumbing of its own. That tab hides the send controls in the App
  * Store build; balances and history stay readable.
  */
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, KeyboardAvoidingView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -23,6 +23,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import { useAuthState } from "../context/AuthContext";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { useAppTokensEnabled } from "../hooks/useAppTokens";
 
 export default function BridgeScreen() {
   const { t } = useTranslation();
@@ -31,6 +32,12 @@ export default function BridgeScreen() {
   const queryClient = useQueryClient();
   const keyboardOffset = useKeyboardOffset();
   const { isSignedIn } = useAuthState();
+  // Tokens are one in-app balance while app tokens are on: no Base or BNB
+  // Chain balance to show or move, so an old link opens the wallet instead.
+  const appTokensOn = useAppTokensEnabled();
+  useEffect(() => {
+    if (appTokensOn) navigation.replace(ScreenNames.Dpay, { initialTab: "wallet" });
+  }, [appTokensOn, navigation]);
   // BridgeTab loads its balances on mount; remounting it is its refresh.
   const [tabKey, setTabKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -55,7 +62,7 @@ export default function BridgeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
-        {isSignedIn ? (
+        {appTokensOn ? null : isSignedIn ? (
           <PageSection>
             <BridgeTab key={tabKey} />
           </PageSection>

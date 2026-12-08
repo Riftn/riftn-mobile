@@ -2,7 +2,7 @@ import { translateCopy as _translateCopy } from '../i18n/copy';
 import React, { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { APP_TOKENS_QUERY_KEY } from "../hooks/useAppTokens";
+import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "../hooks/useAppTokens";
 import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
@@ -63,6 +63,14 @@ const TABS: { key: WalletTab; label: string; labelKey?: string; icon: IconName }
 /** The tabs the bar offers: all of them, or in the App Store build the wallet views. */
 const VISIBLE_TABS = TABS.filter((tab) => storefrontTab(tab.key) === tab.key);
 
+/**
+ * While app tokens are on, tokens are one in-app balance: there is no Base or
+ * BNB Chain balance to move, so the Bridge tab goes and asking for it opens
+ * the wallet.
+ */
+const APP_TOKEN_TABS = VISIBLE_TABS.filter((tab) => tab.key !== "bridge");
+const withoutBridge = (tab: WalletTab, appTokensOn: boolean): WalletTab => (appTokensOn && tab === "bridge" ? "wallet" : tab);
+
 const DpayScreen: React.FC = () => {
   const { t } = useTranslation();
   // The KeyboardAvoidingView wraps the ScreenHeader too, so there is no chrome
@@ -74,9 +82,12 @@ const DpayScreen: React.FC = () => {
 
   // Wallet opens its overview; purchase and staking shortcuts remain explicit.
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Dpay>>();
-  const [activeTab, setActiveTabState] = useState<WalletTab>(
+  const appTokensOn = useAppTokensEnabled();
+  const tabs = appTokensOn ? APP_TOKEN_TABS : VISIBLE_TABS;
+  const [chosenTab, setActiveTabState] = useState<WalletTab>(
     storefrontTab(route.params?.initialTab),
   );
+  const activeTab = withoutBridge(chosenTab, appTokensOn);
   const setActiveTab = useCallback((tab: WalletTab) => setActiveTabState(storefrontTab(tab)), []);
 
   // Re-select the tab when the drawer navigates to Dpay while it is already
@@ -227,11 +238,11 @@ const DpayScreen: React.FC = () => {
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
         {/* Tab switcher */}
-        {VISIBLE_TABS.length > 1 && (
+        {tabs.length > 1 && (
           <PageTabs<WalletTab>
             value={activeTab}
             onChange={setActiveTab}
-            tabs={VISIBLE_TABS.map((tab) => ({ id: tab.key, label: tab.labelKey ? t(tab.labelKey) : tab.label }))}
+            tabs={tabs.map((tab) => ({ id: tab.key, label: tab.labelKey ? t(tab.labelKey) : tab.label }))}
             style={{ paddingHorizontal: 16, paddingBottom: 16 }}
           />
         )}
