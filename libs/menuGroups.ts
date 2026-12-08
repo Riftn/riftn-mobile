@@ -50,11 +50,11 @@ export const MENU_UNGROUPED = new Set(["nav.home"]);
 /**
  * Rows that are off by default: no tile in their group until the person adds
  * them (Edit favorites, or moved to a group). The search still finds them.
- * NFT Market and Usernames live on the Market screen (its NFTs and Usernames
- * parts), so neither needs a button of its own. Same list on riftn-web
- * (menu-groups.ts).
+ * NFT Market, Usernames and Accounts live on the Market screen (its NFTs,
+ * Usernames and Accounts parts), so none of them needs a button of its own.
+ * Same list on riftn-web (menu-groups.ts).
  */
-export const MENU_OFF_BY_DEFAULT = new Set(["nav.nfts", "screens.usernames"]);
+export const MENU_OFF_BY_DEFAULT = new Set(["nav.nfts", "screens.usernames", "screens.accounts"]);
 
 export interface MenuGroup<T> extends MenuGroupDef {
   items: T[];

@@ -1,8 +1,8 @@
 import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * The main view of the Fractions screen: every part of the market on one
- * scrolling page, in tab order (Fractions, NFTs, Drops, Usernames, Portfolio,
- * Activity).
+ * scrolling page, in tab order (Fractions, NFTs, Drops, Accounts, Usernames,
+ * Portfolio, Activity).
  *
  * Each part gets the same fixed space, one sideways row of square tiles, so a
  * busy market never pushes the next part down and nothing moves when the data
@@ -47,8 +47,15 @@ import type { UsernameListing } from "../../services/username-market.service";
 import BuyUsernameSheet from "../Usernames/BuyUsernameSheet";
 import { useAuthState } from "../../context/AuthContext";
 import { appLocale } from "../../libs/date.util";
+import { Image } from "expo-image";
+import { useBrowseAccounts } from "../../hooks/useAccountMarket";
+import type { AccountListing } from "../../services/account-market.service";
+import BuyAccountSheet from "../Accounts/BuyAccountSheet";
+import { getAvatarUrl } from "../../libs/misc";
+import { formatCount } from "../../libs/format-count";
+import { tokenLabel } from "../../libs/token-label";
 
-export type OverviewSection = "browse" | "nfts" | "drops" | "usernames" | "portfolio" | "activity";
+export type OverviewSection = "browse" | "nfts" | "drops" | "accounts" | "usernames" | "portfolio" | "activity";
 
 export interface FractionsOverviewHandle {
   scrollTo: (id: OverviewSection, animated: boolean) => void;
@@ -309,6 +316,64 @@ function handleTileSize(length: number): number {
   return Math.max(11, Math.min(24, Math.floor(180 / (length + 1))));
 }
 
+const AccountsRow = memo(function AccountsRow({ onSignIn }: { onSignIn: () => void }) {
+  const { t } = useTranslation();
+  const { isSignedIn, needsUsername } = useAuthState();
+  // Same query (and cache) as the full Browse view's first load.
+  const { data, isLoading } = useBrowseAccounts({ search: "", sort: "newest" });
+  const [selected, setSelected] = useState<AccountListing | null>(null);
+  const rows = (data?.listings ?? []).slice(0, ROW_MAX);
+  return (
+    <>
+      {isLoading ? (
+        <RowFrame loading />
+      ) : !rows.length ? (
+        <RowFrame icon="Users" text={t("accounts.noListings")} />
+      ) : (
+        <Row>
+          {rows.map((l) => (
+            <Tile
+              key={l.id}
+              onPress={() => setSelected(l)}
+              // The account's face is the art. No picture: the account's name
+              // on a dark plate (the handle is on the strip below).
+              art={
+                l.seller.avatarUrl ? (
+                  <Image source={{ uri: getAvatarUrl(l.seller.avatarUrl, TILE) }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                ) : (
+                  <View style={styles.handleArt}>
+                    <Text style={[styles.handleText, { fontSize: handleTileSize((l.seller.displayName?.trim() || l.username).length) }]} numberOfLines={3}>
+                      {l.seller.displayName?.trim() ? l.seller.displayName.trim() : (
+                        <>
+                          <Text style={styles.handleAt}>@</Text>
+                          {l.username}
+                        </>
+                      )}
+                    </Text>
+                  </View>
+                )
+              }
+              chip={t("accounts.followersCount", { compact: formatCount(l.seller.followers) })}
+              title={`@${l.username}`}
+              sub={`${l.priceDhb.toLocaleString(appLocale())} ${tokenLabel()}`}
+            />
+          ))}
+        </Row>
+      )}
+      <BuyAccountSheet
+        listing={selected}
+        visible={!!selected}
+        onClose={() => setSelected(null)}
+        isAuthed={isSignedIn && !needsUsername}
+        onSignIn={() => {
+          setSelected(null);
+          onSignIn();
+        }}
+      />
+    </>
+  );
+});
+
 const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => void }) {
   const { t } = useTranslation();
   const { isSignedIn, needsUsername } = useAuthState();
@@ -497,6 +562,7 @@ const FractionsOverview = forwardRef<FractionsOverviewHandle, Props>(function Fr
     browse: <FractionsRow onOpenListing={openListing} />,
     nfts: <NftsRow onOpenNft={openNft} />,
     drops: <DropsRow onOpenPost={openPost} onOpenNft={openNft} />,
+    accounts: <AccountsRow onSignIn={signIn} />,
     usernames: <UsernamesRow onSignIn={signIn} />,
     portfolio: <PortfolioRow onOpenPost={openPost} onSignIn={signIn} />,
     activity: <ActivityPart onOpenPost={openPost} onOpenNft={openNft} />,
