@@ -161,24 +161,35 @@ function shortAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
-type UsernamesTab = "browse" | "mine" | "sell" | "offers";
+export type UsernamesTab = "browse" | "mine" | "sell" | "offers";
 
 // The tab param also arrives from deep-link query strings, so anything that is
 // not a real tab is ignored rather than rendering the Sell panel unhighlighted.
-function asUsernamesTab(value: unknown): UsernamesTab | null {
+export function asUsernamesTab(value: unknown): UsernamesTab | null {
   return value === "browse" || value === "mine" || value === "sell" || value === "offers"
     ? value
     : null;
 }
 
-export default function UsernamesScreen() {
-  const searchMaterial = useSearchFieldMaterial();
+/**
+ * The four parts as tabs. "Mine" sits next to Browse rather than inside Sell,
+ * because owning a handle and selling one stopped being the same thing the
+ * moment an account could hold more than one.
+ */
+export function useUsernamesTabs() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const navigation = useNavigation<any>();
+  return [
+    { id: "browse" as const, label: t("usernames.browse"), icon: "search" },
+    { id: "mine" as const, label: t("usernames.tabMine"), icon: "usernames" },
+    { id: "sell" as const, label: t("usernames.sell"), icon: "usernames" },
+    { id: "offers" as const, label: t("usernames.tabOffers"), icon: "stores" },
+  ];
+}
+
+export default function UsernamesScreen() {
+  const { t } = useTranslation();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Usernames>>();
-  const { isSignedIn, needsUsername } = useAuthState();
-  const isAuthed = isSignedIn && !needsUsername;
+  const tabs = useUsernamesTabs();
 
   const [tab, setTab] = useState<UsernamesTab>(() => asUsernamesTab(route.params?.tab) ?? "browse");
   // navigate() reuses a Usernames screen that is already open, so the initial
@@ -189,13 +200,48 @@ export default function UsernamesScreen() {
     const next = asUsernamesTab(routeParams?.tab);
     if (next) setTab(next);
   }, [routeParams]);
+
+  return (
+    <View style={styles.root}>
+      <ScreenHeader
+        title={t("screens.usernames")}
+        subtitle={t("usernames.subtitle")}
+        icon="usernames"
+        tabs={<PageTabs value={tab} onChange={setTab} tabs={tabs} />}
+      />
+      <UsernamesBody tab={tab} onTab={setTab} initialHandle={String(route.params?.handle || "")} />
+    </View>
+  );
+}
+
+/**
+ * Everything under the tabs: the browse list, Mine, Sell and Offers, and the
+ * buy and offer sheets. The Usernames screen and the Usernames part of the
+ * Market screen both draw this, so the two never drift apart.
+ */
+export function UsernamesBody({
+  tab,
+  onTab,
+  initialHandle = "",
+}: {
+  tab: UsernamesTab;
+  onTab: (tab: UsernamesTab) => void;
+  initialHandle?: string;
+}) {
+  const searchMaterial = useSearchFieldMaterial();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<any>();
+  const { isSignedIn, needsUsername } = useAuthState();
+  const isAuthed = isSignedIn && !needsUsername;
+  const setTab = onTab;
   // Which of your names the sell form should open on. The vault hands it over
   // when you press "sell" on a row.
   const [sellingUsername, setSellingUsername] = useState<string | null>(null);
   const [sort, setSort] = useState<UsernameSort>("newest");
   // A shared listing link (dehub.io/usernames?handle=x) lands here with the
   // handle already in the box, the same as web's ?handle= param.
-  const [search, setSearch] = useSurfaceDraft("screens/UsernamesScreen.tsx:search", () => String(route.params?.handle || ""));
+  const [search, setSearch] = useSurfaceDraft("screens/UsernamesScreen.tsx:search", () => initialHandle);
   const [band, setBand] = useState<string | null>(null);
   const [selected, setSelected] = useState<UsernameListing | null>(null);
   // The handle a bid is being made for. Set from the "somebody holds this"
@@ -261,28 +307,7 @@ export default function UsernamesScreen() {
   }, [data?.exact, listings, navigation, t]);
 
   return (
-    <View style={styles.root}>
-      <ScreenHeader
-        title={t("screens.usernames")}
-        subtitle={t("usernames.subtitle")}
-        icon="usernames"
-        tabs={
-          /* "Mine" sits next to Browse rather than inside Sell, because owning a
-          handle and selling one stopped being the same thing the moment an
-          account could hold more than one. */
-          <PageTabs
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { id: "browse", label: t("usernames.browse"), icon: "search" },
-              { id: "mine", label: t("usernames.tabMine"), icon: "usernames" },
-              { id: "sell", label: t("usernames.sell"), icon: "usernames" },
-              { id: "offers", label: t("usernames.tabOffers"), icon: "stores" },
-            ]}
-          />
-        }
-      />
-
+    <View style={styles.body}>
       {tab === "browse" ? (
         <>
           <View style={[styles.searchWrap, searchMaterial.surface]}>
@@ -443,6 +468,7 @@ export default function UsernamesScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
+  body: { flex: 1 },
 
   tabsWrap: { marginBottom: 8, flexGrow: 0 },
   bannerAction: { color: "#F4F4F5", fontSize: 12, fontWeight: "700", flexShrink: 0 },

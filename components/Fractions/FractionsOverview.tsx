@@ -1,7 +1,8 @@
 import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * The main view of the Fractions screen: every part of the market on one
- * scrolling page, in tab order (Fractions, NFTs, Drops, Portfolio, Activity).
+ * scrolling page, in tab order (Fractions, NFTs, Drops, Usernames, Portfolio,
+ * Activity).
  *
  * Each part gets the same fixed space, one sideways row of square tiles, so a
  * busy market never pushes the next part down and nothing moves when the data
@@ -9,7 +10,7 @@ import { ppvTokenLabel } from '../../libs/token-label';
  * exactly that space. "See all" opens the part's full view. The header's tab
  * bar follows the scroll, and a tab tap scrolls to its part (`scrollTo`).
  */
-import React, { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import React, { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -41,8 +42,13 @@ import {
 } from "../../hooks/useFractionMarket";
 import { useFractionPortfolio, livePositions } from "../../hooks/useFractionPortfolio";
 import { ACTIVITY_ROW_H, ActivityRow as ActivityFeedRow, ActivityRowSkeleton, useMarketActivity } from "./ActivityFeed";
+import { useBrowseUsernames } from "../../hooks/useUsernameMarket";
+import type { UsernameListing } from "../../services/username-market.service";
+import BuyUsernameSheet from "../Usernames/BuyUsernameSheet";
+import { useAuthState } from "../../context/AuthContext";
+import { appLocale } from "../../libs/date.util";
 
-export type OverviewSection = "browse" | "nfts" | "drops" | "portfolio" | "activity";
+export type OverviewSection = "browse" | "nfts" | "drops" | "usernames" | "portfolio" | "activity";
 
 export interface FractionsOverviewHandle {
   scrollTo: (id: OverviewSection, animated: boolean) => void;
@@ -295,6 +301,63 @@ const DropsRow = memo(function DropsRow({ onOpenPost, onOpenNft }: { onOpenPost:
   return <RowFrame icon="Sparkles" text={t("collect.emptyDrop", { defaultValue: "Nothing in this drop yet" })} />;
 });
 
+/**
+ * Handle type size on a tile: as big as the whole name fits on one line of
+ * the tile (about 112pt of text), never under 11.
+ */
+function handleTileSize(length: number): number {
+  return Math.max(11, Math.min(24, Math.floor(180 / (length + 1))));
+}
+
+const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => void }) {
+  const { t } = useTranslation();
+  const { isSignedIn, needsUsername } = useAuthState();
+  // Same query (and cache) as the full Browse view's first load.
+  const { data, isLoading } = useBrowseUsernames({ search: "", sort: "newest" });
+  const [selected, setSelected] = useState<UsernameListing | null>(null);
+  const rows = (data?.listings ?? []).slice(0, ROW_MAX);
+  return (
+    <>
+      {isLoading ? (
+        <RowFrame loading />
+      ) : !rows.length ? (
+        <RowFrame icon="AtSign" text={t("usernames.noListings")} />
+      ) : (
+        <Row>
+          {rows.map((l) => (
+            <Tile
+              key={l.id}
+              onPress={() => setSelected(l)}
+              // A handle has no picture: the name itself is the art, on a dark
+              // plate so the white type reads in every theme.
+              art={
+                <View style={styles.handleArt}>
+                  <Text style={[styles.handleText, { fontSize: handleTileSize(l.username.length) }]} numberOfLines={3}>
+                    <Text style={styles.handleAt}>@</Text>
+                    {l.username}
+                  </Text>
+                </View>
+              }
+              title={`$${l.priceUsd.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+              sub={l.seller.displayName || `${l.seller.address.slice(0, 6)}…${l.seller.address.slice(-4)}`}
+            />
+          ))}
+        </Row>
+      )}
+      <BuyUsernameSheet
+        listing={selected}
+        visible={!!selected}
+        onClose={() => setSelected(null)}
+        isAuthed={isSignedIn && !needsUsername}
+        onSignIn={() => {
+          setSelected(null);
+          onSignIn();
+        }}
+      />
+    </>
+  );
+});
+
 const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOpenPost: (id: string) => void; onSignIn: () => void }) {
   const { t } = useTranslation();
   const wallet = useFractionWallet();
@@ -434,6 +497,7 @@ const FractionsOverview = forwardRef<FractionsOverviewHandle, Props>(function Fr
     browse: <FractionsRow onOpenListing={openListing} />,
     nfts: <NftsRow onOpenNft={openNft} />,
     drops: <DropsRow onOpenPost={openPost} onOpenNft={openNft} />,
+    usernames: <UsernamesRow onSignIn={signIn} />,
     portfolio: <PortfolioRow onOpenPost={openPost} onSignIn={signIn} />,
     activity: <ActivityPart onOpenPost={openPost} onOpenNft={openNft} />,
   };
@@ -470,6 +534,9 @@ const styles = StyleSheet.create({
   frameRow: { flexDirection: "row", overflow: "hidden" },
   tile: { width: TILE, height: TILE, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
   tileInner: { flex: 1 },
+  handleArt: { ...StyleSheet.absoluteFillObject, backgroundColor: "#141416", alignItems: "center", justifyContent: "center", paddingHorizontal: 12, paddingBottom: 36 },
+  handleText: { color: "#FFFFFF", fontWeight: "700", textAlign: "center" },
+  handleAt: { color: "rgba(255,255,255,0.45)" },
   skeleton: { backgroundColor: "rgba(255,255,255,0.08)" },
   chip: {
     position: "absolute",

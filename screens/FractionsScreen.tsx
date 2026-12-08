@@ -9,7 +9,9 @@
  * buying from a listing, settling an open trade and answering an offer all
  * sign from the wallet the app already holds, so they belong here.
  *
- * The NFT market is the NFTs tab here (route param `tab: "nfts"`). iOS keeps
+ * The menu calls this screen Market. The username market is its Usernames
+ * tab (route param `tab: "usernames"`); the Usernames screen still exists for
+ * links. The NFT market is the NFTs tab here (route param `tab: "nfts"`). iOS keeps
  * only that tab: fraction trading is left out of the App Store build, and the
  * market is view only there.
  *
@@ -41,6 +43,7 @@ import { ShareLinks } from "../navigation/linking.config";
 import { theme } from "../theme";
 import { PageTabs } from "../components/page/PageKit";
 import { NftMarketView } from "./NftMarketScreen";
+import { UsernamesBody, useUsernamesTabs, asUsernamesTab, type UsernamesTab } from "./UsernamesScreen";
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import {
   DEFAULT_FRACTION_CHAIN,
@@ -49,13 +52,14 @@ import {
   type FractionListing,
 } from "../hooks/useFractionMarket";
 
-type Tab = "browse" | "nfts" | "drops" | "portfolio" | "activity";
+type Tab = "browse" | "nfts" | "drops" | "usernames" | "portfolio" | "activity";
 
 /** Tab artwork: theme icon keys (theme/icons.ts). */
 const ALL_TABS: { key: Tab; icon: string; labelKey: string; fallback?: string }[] = [
   { key: "browse", icon: "search", labelKey: "fractions.title" },
   { key: "nfts", icon: "nfts", labelKey: "nftMarket.shortTitle", fallback: "NFTs" },
   { key: "drops", icon: "events", labelKey: "collect.dropsTab", fallback: "Drops" },
+  { key: "usernames", icon: "usernames", labelKey: "screens.usernames" },
   { key: "portfolio", icon: "fractions", labelKey: "fractions.tabPortfolio" },
   { key: "activity", icon: "stats", labelKey: "fractions.tabActivity" },
 ];
@@ -88,6 +92,9 @@ export default function FractionsScreen() {
   const overviewRef = useRef<FractionsOverviewHandle>(null);
   const pendingSection = useRef<Tab | null>(null);
   const [nftOpen, setNftOpen] = useState<NftTarget | undefined>(undefined);
+  // The Usernames part's own tabs (Browse, Mine, Sell, Offers).
+  const usernameTabs = useUsernamesTabs();
+  const [usernameTab, setUsernameTab] = useState<UsernamesTab>(() => asUsernamesTab(route.params?.sub) ?? "browse");
   const openFull = (next: Tab) => {
     setNftOpen(undefined);
     setView(next);
@@ -157,8 +164,8 @@ export default function FractionsScreen() {
   return (
     <View style={styles.root}>
       <ScreenHeader
-        title={tab === "nfts" ? t("market.title", { defaultValue: "Market" }) : t("fractions.title")}
-        subtitle={tab === "nfts" ? undefined : t("fractions.perUpload")}
+        title={t("nav.market", { defaultValue: "Market" })}
+        subtitle={tab === "browse" ? t("fractions.perUpload") : tab === "usernames" ? t("usernames.subtitle") : undefined}
         icon={nftsOnly ? "nfts" : "fractions"}
         onBackPress={tab && !nftsOnly ? () => backToOverview(tab) : undefined}
         rightContent={
@@ -203,6 +210,7 @@ export default function FractionsScreen() {
               browse: t("fractions.title"),
               nfts: t("nftMarket.shortTitle", { defaultValue: "NFTs" }),
               drops: t("collect.dropsTab", { defaultValue: "Drops" }),
+              usernames: t("screens.usernames"),
               portfolio: needsAction > 0 ? t("fractions.tabPortfolioCount", { count: needsAction }) : t("fractions.tabPortfolio"),
               activity: t("fractions.tabActivity"),
             }}
@@ -215,6 +223,14 @@ export default function FractionsScreen() {
           />
         ) : tab === "nfts" ? (
           <NftMarketView key={nftKey} embedded initialOpen={nftOpen} />
+        ) : tab === "usernames" ? (
+          <>
+            {/* flexGrow: 0, or the sideways tab row stretches down the screen. */}
+            <View style={styles.tabsWrap}>
+              <PageTabs value={usernameTab} onChange={setUsernameTab} tabs={usernameTabs} size="sm" />
+            </View>
+            <UsernamesBody tab={usernameTab} onTab={setUsernameTab} />
+          </>
         ) : tab === "drops" ? (
           <DropsTab signedIn={!!wallet} onOpenPost={openPost} />
         ) : tab === "browse" ? (

@@ -18,53 +18,39 @@ export interface ReactionParticle {
   expiresAt: number;
   /** Sent by a badge holder: drawn a size up. */
   big?: boolean;
+  /** The viewer's own tap: the big one in front. */
+  own?: boolean;
 }
 
-export const REACTION_STEP_MS = 140;
+/** How often the room's queue lets more emoji go. */
+export const REACTION_STEP_MS = 70;
 
 /**
- * How each reaction moves. One table drives web and app, so a 🔥 looks the
- * same on every screen. The old flow was one 22px emoji drifting 120px for
- * 1.5s in a small corner box, which on a phone read as nothing happening.
+ * The fountain. Every reaction bursts out of the like button and climbs its
+ * own curved path up the side of the picture, so no two take the same line.
+ * One set of numbers drives web and app, so it looks the same on every screen.
  *
- * - duration: ms from pop-in to gone
- * - sway: px of side-to-side drift at the top of the climb
- * - waves: how many side-to-side swings over the climb
- * - pop: scale at the peak of the pop-in
- * - spin: full turn(s) over the climb (degrees), or 0
- * - wobble: degrees of rock either way, when it doesn't spin
- * - pulse: beats over the climb (a heart beating, a flame flickering), or 0
+ * Your own tap is the big one in front: full size, full colour, quick off the
+ * button. The room's are smaller and sit at a depth of their own; the far
+ * ones are smaller still, a little fainter and slower, which is what makes a
+ * busy room read as a crowd rather than a column.
  */
-export interface ReactionMotion {
-  duration: number; sway: number; waves: number; pop: number;
-  spin: number; wobble: number; pulse: number; pulseDepth: number;
-}
-
-export const REACTION_MOTION: Record<LiveReactionType, ReactionMotion> = {
-  LIKE:      { duration: 2400, sway: 12, waves: 1,   pop: 1.45, spin: 0,   wobble: 8,  pulse: 0, pulseDepth: 0 },
-  HEART:     { duration: 2800, sway: 22, waves: 1.5, pop: 1.35, spin: 0,   wobble: 6,  pulse: 4, pulseDepth: 0.14 },
-  CELEBRATE: { duration: 2300, sway: 18, waves: 1,   pop: 1.5,  spin: 360, wobble: 0,  pulse: 0, pulseDepth: 0 },
-  SUPPORT:   { duration: 2400, sway: 8,  waves: 1,   pop: 1.55, spin: 0,   wobble: 10, pulse: 2, pulseDepth: 0.1 },
-  LAUGH:     { duration: 2600, sway: 16, waves: 2,   pop: 1.4,  spin: 0,   wobble: 22, pulse: 0, pulseDepth: 0 },
-  HOT:       { duration: 2000, sway: 7,  waves: 2.5, pop: 1.4,  spin: 0,   wobble: 6,  pulse: 8, pulseDepth: 0.1 },
-  HUNDRED:   { duration: 2400, sway: 12, waves: 1,   pop: 1.65, spin: 0,   wobble: 12, pulse: 0, pulseDepth: 0 },
-  SAD:       { duration: 3200, sway: 10, waves: 1,   pop: 1.2,  spin: 0,   wobble: 5,  pulse: 0, pulseDepth: 0 },
-  CRY:       { duration: 3200, sway: 14, waves: 1.5, pop: 1.25, spin: 0,   wobble: 8,  pulse: 3, pulseDepth: 0.08 },
-  POO:       { duration: 2600, sway: 14, waves: 2,   pop: 1.45, spin: 0,   wobble: 18, pulse: 0, pulseDepth: 0 },
-  DISLIKE:   { duration: 2400, sway: 8,  waves: 1,   pop: 1.3,  spin: 0,   wobble: 8,  pulse: 0, pulseDepth: 0 },
-};
-
-/** Emoji size in px; badge holders' reactions are drawn a size up. */
-export const REACTION_SIZE = 32;
-export const REACTION_SIZE_BIG = 40;
+export const REACTION_SIZE_OWN = 38;
 /** Width of the lane the reactions climb, on the right edge of the picture. */
 export const REACTION_LANE_WIDTH = 120;
 
+/**
+ * The lane a particle climbs, in px, measured from the lane's top-left corner
+ * with y running down. `fromX`/`fromY` is the point it bursts out of (the
+ * like button), which may sit below or beside the lane itself.
+ */
+export interface FountainLane { w: number; h: number; fromX: number; fromY: number }
+
 export interface ReactionPose {
-  /** px from the particle's start column, positive is right */
+  /** px from the point it burst out of, positive is right */
   x: number;
-  /** 0 at the bottom of the lane, 1 at the top */
-  rise: number;
+  /** px from the point it burst out of, negative is up */
+  y: number;
   /** degrees */
   rotate: number;
   scale: number;
@@ -78,58 +64,85 @@ function smooth(u: number): number {
   return v * v * (3 - 2 * v);
 }
 
-/**
- * How far past full size the pop goes. The table's figures read as a jolt on
- * a phone (a 32px emoji jumping to 53px in a tenth of a second), so the pop is
- * a softer swell of a bit under half of that.
- */
-function popPeak(m: ReactionMotion): number {
+/** The same 0..1 number for the same particle and slot, on web and app. */
+function spread(seed: number, slot: number): number {
   'worklet';
-  return 1 + (m.pop - 1) * 0.6;
+  const v = Math.sin(seed * 12.9898 + slot * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** 0.55 (far) to 1 (near). Your own are always nearest. */
+export function fountainDepth(seed: number, own: boolean): number {
+  'worklet';
+  return own ? 1 : 0.55 + 0.45 * spread(seed, 1);
+}
+
+/** Emoji size in px. Badge holders' reactions are drawn a size up. */
+export function fountainSize(seed: number, own: boolean, big = false): number {
+  'worklet';
+  const base = own ? REACTION_SIZE_OWN : Math.round(20 + fountainDepth(seed, false) * 12);
+  return big ? base + 6 : base;
+}
+
+/** ms from the burst to gone. Far ones take longer over it. */
+export function fountainDuration(seed: number, own: boolean): number {
+  'worklet';
+  if (own) return 1900;
+  return Math.round(2100 + (1 - fountainDepth(seed, false)) * 1600 + spread(seed, 2) * 400);
+}
+
+function cubic(a: number, b: number, c: number, d: number, p: number): number {
+  'worklet';
+  const q = 1 - p;
+  return q * q * q * a + 3 * q * q * p * b + 3 * q * p * p * c + p * p * p * d;
 }
 
 /** Where a particle sits `t` (0..1) of the way through its climb. */
-export function reactionPose(type: LiveReactionType, seed: number, t: number): ReactionPose {
+export function fountainPose(seed: number, own: boolean, t: number, lane: FountainLane): ReactionPose {
   // The app runs this on the UI thread inside an animated style.
   'worklet';
-  const m = REACTION_MOTION[type] ?? REACTION_MOTION.LIKE;
-  const p = Math.max(0, Math.min(1, t));
-  const phase = (seed * 2.39996) % (Math.PI * 2);
-  const side = seed % 2 ? 1 : -1;
-  const peak = popPeak(m);
-  // Swell in (fast out of the button, easing into the peak), settle to full
-  // size, then shrink a little as it fades near the top. Every leg is eased,
-  // so there is no corner where the size changes speed all at once.
-  let scale = p < 0.08 ? 0.4 + (peak - 0.4) * (1 - Math.pow(1 - p / 0.08, 3))
-    : p < 0.22 ? peak + (1 - peak) * smooth((p - 0.08) / 0.14)
-    : p > 0.72 ? 1 - 0.2 * smooth((p - 0.72) / 0.28)
+  const u = Math.max(0, Math.min(1, t));
+  const depth = fountainDepth(seed, own);
+  // Up the lane and a little past where the button sits below it.
+  const climb = lane.h * (0.74 + 0.26 * spread(seed, 3)) + Math.max(0, lane.fromY - lane.h);
+  const dx = lane.w - 18 - spread(seed, 4) * Math.min(80, lane.w * 0.66) - lane.fromX;
+  const bend = (spread(seed, 5) - 0.5) * (own ? 70 : 110);
+  const power = own ? 2.4 : 1.9;
+  // Quick off the button, easing out as it nears the top.
+  const p = 1 - Math.pow(1 - u, power);
+  const x = cubic(0, bend * 0.4, dx + bend, dx, p);
+  const y = -cubic(0, climb * 0.38, climb * 0.78, climb, p);
+  // Lean into the curve it is on.
+  const ahead = 1 - Math.pow(1 - Math.min(1, u + 0.02), power);
+  // It leaves the button upright and tips over as the curve takes it.
+  const lean = smooth(u / 0.15) * Math.max(-16, Math.min(16, (cubic(0, bend * 0.4, dx + bend, dx, ahead) - x) * 14));
+  // Swell out of the button, settle, then shrink a little as it fades. Every
+  // leg is eased, so there is no corner where the size changes speed at once.
+  const scale = u < 0.1 ? 0.45 + 0.8 * (1 - Math.pow(1 - u / 0.1, 3))
+    : u < 0.26 ? 1.25 - 0.25 * smooth((u - 0.1) / 0.16)
+    : u > 0.7 ? 1 - 0.35 * smooth((u - 0.7) / 0.3)
     : 1;
-  // The beat (a heart, a flame) fades in after the pop rather than fighting it.
-  if (m.pulse) scale *= 1 + m.pulseDepth * smooth((p - 0.15) / 0.15) * Math.sin(p * Math.PI * 2 * m.pulse);
-  // The rock also eases in from upright, so a particle never starts tilted.
-  const rotate = m.spin
-    ? side * m.spin * (1 - Math.pow(1 - p, 2))
-    : m.wobble * smooth(p / 0.2) * Math.sin(p * Math.PI * 2 * 1.5 + phase);
-  return {
-    x: m.sway * (0.25 + 0.75 * p) * Math.sin(p * Math.PI * 2 * m.waves + phase) - m.sway * 0.25 * Math.sin(phase),
-    // Quick off the button, easing out as it nears the top.
-    rise: 1 - Math.pow(1 - p, 1.7),
-    rotate,
-    scale,
-    opacity: p < 0.06 ? smooth(p / 0.06) : p > 0.68 ? 1 - smooth((p - 0.68) / 0.32) : 1,
-  };
+  const fade = u < 0.05 ? smooth(u / 0.05) : u > 0.66 ? 1 - smooth((u - 0.66) / 0.34) : 1;
+  return { x, y, rotate: lean, scale, opacity: fade * (own ? 1 : 0.62 + 0.38 * depth) };
 }
 
-/** The column a particle starts in, px from the lane's right edge. */
-export function reactionColumn(seed: number): number {
-  return 6 + (seed * 37 % 5) * 14;
-}
+/**
+ * Taps this close together count as one run, shown as "x5" by the button.
+ * A run of one shows nothing: the count only appears from the second tap.
+ */
+export const COMBO_GAP_MS = 1100;
 
 /**
  * The most emoji in the air at once. Past about two dozen a phone's lane is a
  * smear rather than applause, and every extra one is another layer to move.
  */
-export const MAX_ACTIVE = 24;
+export const MAX_ACTIVE = 28;
+/**
+ * The most reactions waiting their turn. The room's applause has to land
+ * while the moment is still on screen: a backlog longer than this would keep
+ * playing seconds after the room went quiet, so the oldest give way.
+ */
+export const MAX_PENDING = 48;
 
 /** A small FIFO fountain. Bound both the picture and the backlog during a raid. */
 export class ReactionFlowQueue {
@@ -141,10 +154,11 @@ export class ReactionFlowQueue {
     const type = liveReactionType(value);
     if (!type) return;
     const safeWeight = Number.isFinite(weight) ? Math.max(1, Math.min(14, weight)) : 1;
-    const count = safeWeight > 1 ? 5 + Math.floor(Math.log2(safeWeight)) * 2 : 3;
+    // One reaction, one emoji. A badge holder's sends a small cluster.
+    const count = safeWeight > 1 ? 2 + Math.floor(Math.log2(safeWeight)) : 1;
     for (let i = 0; i < count; i++) this.pending.push({ type, big: safeWeight > 1 });
-    // Keep recent applause rather than replaying minutes of stale reactions.
-    if (this.pending.length > 600) this.pending.splice(0, this.pending.length - 600);
+    // Keep recent applause rather than replaying stale reactions.
+    if (this.pending.length > MAX_PENDING) this.pending.splice(0, this.pending.length - MAX_PENDING);
   }
 
   /**
@@ -159,7 +173,8 @@ export class ReactionFlowQueue {
     const big = Number.isFinite(weight) && weight > 1;
     this.active = this.active.filter(item => item.expiresAt > now);
     if (this.active.length >= MAX_ACTIVE) this.active.shift();
-    this.active.push({ id: String(++this.sequence), type, big, expiresAt: now + REACTION_MOTION[type].duration });
+    const seed = ++this.sequence;
+    this.active.push({ id: String(seed), type, big, own: true, expiresAt: now + fountainDuration(seed, true) });
     // A badge holder's tap trails one more, never a backlog of them.
     if (big && this.pending.length < 12) this.pending.push({ type, big });
     return true;
@@ -167,10 +182,12 @@ export class ReactionFlowQueue {
 
   tick(now: number): ReactionParticle[] {
     this.active = this.active.filter(item => item.expiresAt > now);
-    const count = Math.min(MAX_ACTIVE - this.active.length, this.pending.length > 30 ? 3 : 1);
+    // A busy room lets go faster, so a burst plays out while it is happening.
+    const count = Math.min(MAX_ACTIVE - this.active.length, this.pending.length > 12 ? 3 : 1);
     for (let i = 0; i < count && this.pending.length; i++) {
       const next = this.pending.shift()!;
-      this.active.push({ id: String(++this.sequence), type: next.type, big: next.big, expiresAt: now + REACTION_MOTION[next.type].duration });
+      const seed = ++this.sequence;
+      this.active.push({ id: String(seed), type: next.type, big: next.big, expiresAt: now + fountainDuration(seed, false) });
     }
     return [...this.active];
   }

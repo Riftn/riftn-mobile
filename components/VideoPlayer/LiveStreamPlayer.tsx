@@ -31,7 +31,8 @@ import {
 } from "../../services/user.service";
 import { LinearGradient } from "expo-linear-gradient";
 import ReactionOverlay from "../LiveProducer/ReactionOverlay";
-import TipAnimationsOverlay from "../LiveProducer/TipAnimationsOverlay";
+import TipCoinFlight from "../LiveProducer/TipCoinFlight";
+import { coinFlightPlan } from "../../libs/coin-flight";
 import LiveOverlayLayer from "../LiveOverlay/LiveOverlayLayer";
 import ReplayOverlayLayer from "../LiveOverlay/ReplayOverlayLayer";
 import { useStreamOverlay } from "../../hooks/useStreamOverlay";
@@ -132,6 +133,8 @@ import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../DM/Del
 import { hideLineForMe, useHiddenLines } from "../../libs/public-chat-hidden";
 
 /** Swipe-to-clear distances, the shorts viewer's numbers. */
+/** A tip stays for as long as its coins take to reach the streamer. */
+const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 const LIVE_DRAG_CLAIM = 16;
 const LIVE_DRAG_RELEASE = 6;
 const LIVE_HIDE_SWIPE = 40;
@@ -399,7 +402,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const [activities, setActivities] = useState<Activity[]>([]);
 
   // Tip animations (viewer sees same tiered effects as producer)
-  const { items: tipEffects, enqueueFromGift, clearAll: clearTipEffects } = useTipAnimations({ maxConcurrent: 2 });
+  const { items: tipEffects, enqueueFromGift, clearAll: clearTipEffects } = useTipAnimations({ maxConcurrent: 2, durationMs: coinFlightDuration });
   // Floating reaction bubbles
   const { flow: reactionFlow, addReaction, launchReaction, clearReactions } = useReactions();
   /** Tx hashes of the gifts this viewer sent, so their echo off the room
@@ -2848,7 +2851,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
         {/* Tip Animations Overlay — the built-in one, unless the creator's
             overlay has its own tip alert. */}
-        {!overlayOwnsCelebration && <TipAnimationsOverlay items={tipEffects} />}
+        {!overlayOwnsCelebration && <TipCoinFlight items={tipEffects} />}
 
         {/* Status overlays: paused/ended/scheduled/offline/loading */}
         <LiveViewerStatusOverlay
