@@ -368,7 +368,8 @@ export type AppStackParamList = {
    *  notification was about, opened and lit inside the thread. */
   [ScreenNames.GovernanceProposal]: { proposalId: string; commentId?: string };
   [ScreenNames.Dao]: { proposalId?: string } | undefined;
-  [ScreenNames.SuperPowers]: undefined;
+  /** `team`: open Team up searching that team (a badge card's team line). */
+  [ScreenNames.SuperPowers]: { team?: string } | undefined;
 };
 
 export type AppStackScreenProps<T extends keyof AppStackParamList> = CompositeScreenProps<

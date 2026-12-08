@@ -77,12 +77,37 @@ export function listToLayout(list: string[], previous: BadgeLayout): BadgeLayout
 }
 
 /** Customs with the new order merged in (the server replaces the whole blob). */
-export function customsWithBadgeLayout(customs: Record<string, unknown> | null | undefined, layout: BadgeLayout): Record<string, string | number | boolean> {
+export function customsWithBadgeLayout(
+  customs: Record<string, unknown> | null | undefined,
+  layout: BadgeLayout,
+  categoryAsWord?: boolean,
+): Record<string, string | number | boolean> {
   const next: Record<string, string | number | boolean> = {};
   for (const [key, value] of Object.entries(customs ?? {})) {
     if (key === BADGE_ORDER_KEY) continue;
+    if (key === CATEGORY_STYLE_KEY && categoryAsWord !== undefined) continue;
     if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') next[key] = value;
   }
   if (!isDefaultBadgeLayout(layout)) next[BADGE_ORDER_KEY] = writeBadgeLayout(layout);
+  if (categoryAsWord) next[CATEGORY_STYLE_KEY] = CATEGORY_STYLE_WORD;
   return next;
+}
+
+/**
+ * Creator / Business as a word (Requests 4de45632). The owner of a profile can
+ * show their category as a small grey word after the name instead of the
+ * glossy badge. Off by default: the badge stays for everyone else.
+ * Stored as `customs.categoryStyle = "word"`; same key on web.
+ */
+export const CATEGORY_STYLE_KEY = 'categoryStyle';
+export const CATEGORY_STYLE_WORD = 'word';
+
+export function readCategoryAsWord(customs: Record<string, unknown> | null | undefined): boolean {
+  return customs?.[CATEGORY_STYLE_KEY] === CATEGORY_STYLE_WORD;
+}
+
+/** Turning the word on puts it after the name, where a word reads best. */
+export function layoutForCategoryWord(layout: BadgeLayout): BadgeLayout {
+  if (!layout.under.includes('category')) return layout;
+  return { beside: [...layout.beside, 'category'], under: layout.under.filter((id) => id !== 'category') };
 }

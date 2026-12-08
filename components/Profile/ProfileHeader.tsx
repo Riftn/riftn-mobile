@@ -161,7 +161,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             collapsable={false}
             style={{ height: 30, justifyContent: "center" }}
             hitSlop={{ top: 6, bottom: 6, left: 3, right: 3 }}
-            onPress={() => openBadgeShowcase(badge, badgeSlotRef.current)}
+            onPress={() => openBadgeShowcase(badge, badgeSlotRef.current, address || username)}
           >
             <BadgeArtwork
               source={badgeImage as any}

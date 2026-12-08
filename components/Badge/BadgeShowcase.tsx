@@ -11,7 +11,7 @@ import { useBadgeTierLabel } from '../../i18n/badge-tier-label';
 import { openWebPurchase } from "../common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Image, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
@@ -40,6 +40,10 @@ import { badgePerksForIndex, formatBytes } from "../../libs/badgePerks";
 import { fetchVoiceClonePrice } from "../../libs/voiceClonePrice";
 import type { MeasurableAnchor } from "../../libs/badgeShowcase";
 import { navigationRef } from "../../App";
+import { useQuery } from "@tanstack/react-query";
+import Avatar from "../common/Avatar";
+import { getAvatarUrl } from "../../libs";
+import { fetchBadgeSource } from "../../services/badge-delegation.service";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config/links";
 import { openInApp } from "../../libs/links.utils";
@@ -54,6 +58,8 @@ interface Props {
    * for a first badge. Undefined for an ordinary tap.
    */
   promotedFrom?: string | null;
+  /** Whose badge was tapped, when known: the card says where it comes from. */
+  holder?: string | null;
   anchor: MeasurableAnchor | null;
   onClose: () => void;
 }
@@ -99,7 +105,7 @@ function holderArt(tier: string): StickerArt {
   };
 }
 
-export default function BadgeShowcase({ tier, promotedFrom, anchor, onClose }: Props) {
+export default function BadgeShowcase({ tier, promotedFrom, holder, anchor, onClose }: Props) {
   const { t } = useTranslation();
   const tierLabel = useBadgeTierLabel();
   const user = useUser();
@@ -171,6 +177,7 @@ export default function BadgeShowcase({ tier, promotedFrom, anchor, onClose }: P
           scale={scale}
           owned={owned}
           promotedTo={intro ? originIndex : null}
+          source={holder && promotedFrom === undefined && api.index === originIndex ? <BadgeSourceLine holder={holder} api={api} /> : null}
         />
       )}
     </ShowcaseShell>
@@ -188,7 +195,10 @@ function HolderDetails({
   scale,
   owned,
   promotedTo,
+  source,
 }: {
+  /** The tapped person's "Own holdings" / "Team: name" line, on their own tier. */
+  source?: React.ReactNode;
   /** Ladder index just reached, when the showcase opened as a promotion. */
   promotedTo: number | null;
   api: ShowcaseApi;
@@ -346,6 +356,7 @@ function HolderDetails({
             : t("badgeShowcase.holdToUnlock")}
           {price ? <Text style={{ color: "rgba(255,255,255,0.35)" }}>{` (≈ ${formatUsd(threshold * price)})`}</Text> : null}
         </Text>
+        {source}
       </View>
 
       {/* Token slider */}
@@ -579,4 +590,67 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   thumbArt: { width: 14, height: 14 },
+});
+
+/**
+ * One line under the tier name (Requests 17c8bcf7): where the tapped
+ * person's badge comes from. "Own holdings", or "Team: <name>" with the
+ * team's picture, which opens the team. A lent badge names who lent it.
+ * Web twin: BadgeSourceLine in components/app/badge-showcase/BadgeShowcase.tsx.
+ */
+function BadgeSourceLine({ holder, api }: { holder: string; api: ShowcaseApi }) {
+  const { t } = useTranslation();
+  const { data } = useQuery({
+    queryKey: ["badge-source", holder.toLowerCase()],
+    queryFn: () => fetchBadgeSource(holder),
+    staleTime: 60_000,
+    retry: false,
+  });
+  // Same height while loading, so nothing below jumps when the line lands.
+  if (!data) return <View style={{ height: 28, marginTop: 6 }} />;
+
+  if (data.source === "team" && data.team) {
+    const team = data.team;
+    const open = () =>
+      api.close(() => {
+        if (navigationRef.isReady()) (navigationRef.navigate as (s: string, p?: object) => void)(ScreenNames.SuperPowers, { team: team.name });
+      });
+    return (
+      <Pressable testID="badge-source-team" accessibilityRole="button" onPress={open} style={({ pressed }) => ({ alignSelf: "center", marginTop: 6, opacity: pressed ? 0.85 : 1 })}>
+        <View style={[sourceStyles.chip, { paddingLeft: 4 }]}>
+          <Avatar uri={getAvatarUrl(team.avatarImageUrl || "")} size={20} name={team.name} />
+          <Text numberOfLines={1} style={sourceStyles.text}>{t("badgeShowcase.sourceTeam", { name: team.name })}</Text>
+        </View>
+      </Pressable>
+    );
+  }
+  if (data.source === "lent" && data.grantor) {
+    const who = data.grantor.displayName || (data.grantor.username ? `@${data.grantor.username}` : `${data.grantor.address.slice(0, 6)}…`);
+    return (
+      <View testID="badge-source-lent" style={[sourceStyles.chip, { alignSelf: "center", marginTop: 6 }]}>
+        <Text numberOfLines={1} style={sourceStyles.text}>{t("badgeShowcase.sourceLent", { name: who })}</Text>
+      </View>
+    );
+  }
+  return (
+    <View testID="badge-source-own" style={[sourceStyles.chip, { alignSelf: "center", marginTop: 6 }]}>
+      <Text numberOfLines={1} style={sourceStyles.text}>{t("badgeShowcase.sourceOwn")}</Text>
+    </View>
+  );
+}
+
+const sourceStyles = StyleSheet.create({
+  chip: {
+    height: 28,
+    maxWidth: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.15)",
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  text: { flexShrink: 1, fontSize: 12, fontWeight: "600", color: "rgba(255,255,255,0.85)" },
 });

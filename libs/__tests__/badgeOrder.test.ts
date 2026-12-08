@@ -1,5 +1,7 @@
 import {
   DEFAULT_BADGE_LAYOUT,
+  layoutForCategoryWord,
+  readCategoryAsWord,
   UNDER_NAME_MARK,
   customsWithBadgeLayout,
   layoutToList,
@@ -42,5 +44,17 @@ describe('badge order', () => {
   it('removes the key when the order is back to the default', () => {
     expect(customsWithBadgeLayout({ badgeOrder: 'nft|', bio: 'x' }, DEFAULT_BADGE_LAYOUT)).toEqual({ bio: 'x' });
     expect(customsWithBadgeLayout({}, { beside: ['category'], under: ['nft', 'streamer', 'early'] })).toEqual({ badgeOrder: 'category|nft,streamer,early' });
+  });
+
+  it('keeps the Creator word switch off unless the owner turned it on', () => {
+    expect(readCategoryAsWord({})).toBe(false);
+    expect(readCategoryAsWord({ categoryStyle: 'word' })).toBe(true);
+    expect(customsWithBadgeLayout({ categoryStyle: 'word' }, DEFAULT_BADGE_LAYOUT)).toEqual({ categoryStyle: 'word' });
+    expect(customsWithBadgeLayout({ categoryStyle: 'word' }, DEFAULT_BADGE_LAYOUT, false)).toEqual({});
+    expect(customsWithBadgeLayout({}, DEFAULT_BADGE_LAYOUT, true)).toEqual({ categoryStyle: 'word' });
+  });
+
+  it('moves the word after the name when it was under it', () => {
+    expect(layoutForCategoryWord(DEFAULT_BADGE_LAYOUT)).toEqual({ beside: ['nft', 'streamer', 'early', 'category'], under: [] });
   });
 });

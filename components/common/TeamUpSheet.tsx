@@ -99,10 +99,13 @@ export default function TeamUpSheet({
   visible,
   onClose,
   address,
+  initialSearch,
 }: {
   visible: boolean;
   onClose: () => void;
   address: string | null;
+  /** Opened from a badge card's team line: browse with this team's name searched. */
+  initialSearch?: string;
 }) {
   const { t } = useTranslation();
   const badgeLabel = useBadgeTierLabel();
@@ -135,6 +138,14 @@ export default function TeamUpSheet({
   const myAddress = address?.toLowerCase() ?? '';
   const team = mine.data;
   useEffect(() => { setBrowsing(false); }, [visible, team?.id]);
+  // A linked team that isn't yours: show it in the list, searched by name.
+  useEffect(() => {
+    if (!visible || !initialSearch) return;
+    if (team && team.name.toLowerCase() === initialSearch.toLowerCase()) return;
+    setSearch(initialSearch);
+    setBrowsing(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, initialSearch, team?.id]);
   const [editDescription, setEditDescription] = useSurfaceDraft("components/common/TeamUpSheet.tsx:editDescription", '', team?.id ?? null);
   const [editName, setEditName] = useState('');
   const isOwner = !!team && team.ownerAddress.toLowerCase() === myAddress;

@@ -18,6 +18,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { PROFILE_BADGE_SIZE as DISC } from "../../libs/misc";
 import { readAccountCategory, readAccountType } from "../../libs/account-type";
 import { BLACK, WHITE, categoryColour, faceStops, glyphOn, hsla, mixRgb } from "../../libs/badgeColours";
+import { readCategoryAsWord } from "../../libs/badgeOrder";
 
 /** One glyph per category; the same names as web. */
 const CATEGORY_ICONS: Record<string, IconName> = {
@@ -59,8 +60,12 @@ export function categoryBadgeFor(customs: Record<string, unknown> | null | undef
   return { id: type, labelKey: `accountType.type.${type}` };
 }
 
-/** The category badge: a glossy disc; its name slides out on tap. */
-export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undefined }> = ({ customs }) => {
+/**
+ * The category badge: a glossy disc; its name slides out on tap. When the
+ * owner switched it to a word (Requests 4de45632), just the small grey word.
+ * `as` forces one look (the Arrange badges editor always shows the disc).
+ */
+export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undefined; as?: "badge" | "word" }> = ({ customs, as }) => {
   const { t } = useTranslation();
   const { isLight } = useAppTheme();
   const [open, setOpen] = useState(false);
@@ -76,6 +81,15 @@ export const CategoryBadge: FC<{ customs: Record<string, unknown> | null | undef
 
   const badge = categoryBadgeFor(customs);
   if (!badge) return null;
+  if ((as ?? (readCategoryAsWord(customs) ? "word" : "badge")) === "word") {
+    return (
+      <View style={{ height: 30, justifyContent: "center", flexShrink: 1 }}>
+        <Text className="text-zinc-400" numberOfLines={1} style={{ fontSize: 15, lineHeight: 21, fontWeight: "500" }}>
+          {t(badge.labelKey)}
+        </Text>
+      </View>
+    );
+  }
   const colour = categoryColour(badge.id);
   const [hi, mid, lo] = faceStops(colour);
   const label = t(badge.labelKey);

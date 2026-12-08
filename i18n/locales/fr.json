@@ -9615,6 +9615,9 @@
     "holdNote": "Une fois qu'un badge est débloqué, il est à vous tant que vous détenez vos tokens. Le nombre de tokens nécessaires pour débloquer un nouveau badge peut changer avec le prix du token."
   },
   "badgeShowcase": {
+    "sourceOwn": "Ses propres avoirs",
+    "sourceTeam": "Équipe : {{name}}",
+    "sourceLent": "Prêté par {{name}}",
     "dialogLabel": "Badge {{tier}}",
     "close": "Fermer",
     "badges": "Badges",
@@ -19862,6 +19865,8 @@
     }
   },
   "badgeOrder": {
+    "asWord": "Afficher {{name}} en texte",
+    "asWordHint": "Un petit mot gris après ton nom au lieu du badge.",
     "title": "Organiser vos badges",
     "hint": "Maintenez un badge et faites-le glisser. Déposez-le sous la ligne pour l'afficher sous votre nom.",
     "open": "Organiser les badges à côté de mon nom",
