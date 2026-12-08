@@ -15,6 +15,7 @@ import { listenForReplies, registerMessageReplyCategory } from './message-reply'
 import { setCategoryInTurn } from './category-queue';
 import { showMessageBanner } from '../../libs/message-banner';
 import { readNotificationData } from '../../libs/push-tap-data';
+import { deviceAccountAddresses, getMutedAccounts, subscribeMutedAccounts, usableSavedToken } from './device-accounts';
 
 const logger = createLogger('PushService');
 
@@ -87,6 +88,12 @@ export interface PushTokenPayload {
   voipToken?: string;
   /** This build shows incoming calls on the phone's own call screen. */
   callScreen?: boolean;
+  /** Every account signed in on this phone; each one gets its alerts here. */
+  deviceAccounts?: string[];
+  /** Accounts this phone stays quiet for (mute in the account switcher). */
+  mutedAccounts?: string[];
+  /** False when a saved account that is not on screen registers. */
+  activeOnDevice?: boolean;
 }
 
 export interface NotificationData {
@@ -511,11 +518,65 @@ export async function registerPushTokenWithBackend(token: string): Promise<boole
   return backendRegistration;
 }
 
+/** The accounts on this phone, or null when they cannot be read (sent as before). */
+async function readDeviceAccounts(): Promise<{
+  profiles: import('../../libs/profiles').StoredProfile[];
+  current: string | null;
+  accounts: string[];
+  muted: string[];
+} | null> {
+  try {
+    const { listProfiles, currentIdentity } = await import('../../libs/profiles');
+    const [profiles, me] = await Promise.all([listProfiles(), currentIdentity()]);
+    const current = me?.address?.toLowerCase() ?? null;
+    const accounts = deviceAccountAddresses(profiles, current);
+    const muted = getMutedAccounts().filter((address) => accounts.includes(address)).sort();
+    return { profiles, current, accounts, muted };
+  } catch {
+    return null;
+  }
+}
+
+/** Saved accounts already registered this run, by account and registration. */
+const savedAccountRegistrations = new Set<string>();
+
+/**
+ * The phone's other saved accounts register too, each with its own sign-in,
+ * so their alerts reach this phone without switching to them first.
+ */
+async function registerSavedAccounts(
+  payload: PushTokenPayload,
+  device: NonNullable<Awaited<ReturnType<typeof readDeviceAccounts>>>,
+  registrationKey: string,
+  generation: number,
+): Promise<void> {
+  for (const profile of device.profiles) {
+    if (generation !== registrationGeneration) return;
+    const address = profile.address?.toLowerCase();
+    if (!address || profile.team || address === device.current || !device.accounts.includes(address)) continue;
+    const key = `${address}|${registrationKey}`;
+    if (savedAccountRegistrations.has(key)) continue;
+    const bearer = usableSavedToken(profile);
+    if (!bearer) continue;
+    try {
+      const response = await apiClient.post('/push/token', { ...payload, activeOnDevice: false }, {
+        isAuthRequired: false,
+        quiet: true,
+        headers: { Authorization: `Bearer ${bearer}` },
+      });
+      if (response?.success) savedAccountRegistrations.add(key);
+    } catch {
+      // Registered the next time this account is switched to.
+    }
+  }
+}
+
 async function savePushRegistration(token: string, generation: number): Promise<boolean> {
   if (generation !== registrationGeneration) return false;
   try {
     const voipToken = Platform.OS === 'ios' ? await getVoipToken() : null;
-    const registrationKey = `${token}|${voipToken ?? ''}`;
+    const device = await readDeviceAccounts();
+    const registrationKey = `${token}|${voipToken ?? ''}|${device ? `${device.accounts.join(',')}|${device.muted.join(',')}` : ''}`;
     if (lastBackendRegisteredToken === registrationKey) return true;
     // Use the same persisted native identifier as auth sessions and request
     // headers. A display name is neither unique nor stable, and changing it
@@ -531,6 +592,7 @@ async function savePushRegistration(token: string, generation: number): Promise<
       callRingtone: nativeCarriesCallRingtone(),
       callScreen: callScreenSupported(),
       ...(voipToken ? { voipToken } : {}),
+      ...(device ? { deviceAccounts: device.accounts, mutedAccounts: device.muted, activeOnDevice: true } : {}),
     };
 
     const response = await apiClient.post('/push/token', payload, { isAuthRequired: true });
@@ -539,6 +601,7 @@ async function savePushRegistration(token: string, generation: number): Promise<
     if (response?.success) {
       logger.info('Push token registered with backend');
       lastBackendRegisteredToken = registrationKey;
+      if (device) void registerSavedAccounts(payload, device, registrationKey, generation);
       return true;
     }
     
@@ -558,6 +621,35 @@ export async function refreshPushRegistration(): Promise<boolean> {
   const token = cachedExpoPushToken ?? lastBackendRegisteredToken?.split('|')[0] ?? null;
   if (!token || !isValidExpoPushToken(token)) return false;
   return registerPushTokenWithBackend(token);
+}
+
+/**
+ * Register again whenever an account is added to or removed from this phone,
+ * or muted in the switcher, so the server always knows who the phone is for.
+ */
+export function watchDeviceAccounts(): () => void {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let stopped = false;
+  const stops: Array<() => void> = [];
+  const changed = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      if (!stopped) void refreshPushRegistration();
+    }, 1500);
+  };
+  stops.push(subscribeMutedAccounts(changed));
+  void import('../../libs/profiles')
+    .then(({ subscribeProfilesChanged }) => {
+      if (stopped) return;
+      stops.push(subscribeProfilesChanged(changed));
+    })
+    .catch(() => {});
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+    stops.forEach((stop) => stop());
+  };
 }
 
 /**

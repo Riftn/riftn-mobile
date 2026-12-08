@@ -14,6 +14,8 @@ import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import Icon from '../ui/Icon';
 import Avatar from '../common/Avatar';
 import RemoveSavedProfileButton from '../common/RemoveSavedProfileButton';
+import MuteAccountAlertsButton from '../common/MuteAccountAlertsButton';
+import { useMutedAccounts } from '../../services/push/device-accounts';
 import SavedProfileName from '../common/SavedProfileName';
 import { getAvatarUrl } from '../../libs/misc';
 import { SettingsSection, Divider } from './SettingsPrimitives';
@@ -27,6 +29,7 @@ import {
 export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
   const { t } = useTranslation();
   const user = useUser();
+  const mutedAccounts = useMutedAccounts();
   const { switchToProfile, openAddProfile } = useAuthActions();
   const [profiles, setProfiles] = useState<StoredProfile[]>([]);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
@@ -73,6 +76,8 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
     >
       {profiles.map((profile, index) => {
         const isActive = profile.address.toLowerCase() === activeAddress;
+        const canAlert = !profile.team && (isActive || !!profile.session);
+        const alertsOff = canAlert && mutedAccounts.includes(profile.address.toLowerCase());
         return (
           <React.Fragment key={profile.id}>
             {index > 0 ? <Divider /> : null}
@@ -94,10 +99,11 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
                 </View>
                 <View className="flex-1 mr-2">
                   <SavedProfileName profile={profile} rows={profiles} className="text-white text-base leading-5 font-medium" />
-                  {(profile.username || (!profile.session && !isActive)) && (
+                  {(profile.username || alertsOff || (!profile.session && !isActive)) && (
                     <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" numberOfLines={1}>
                       {[
                         profile.username && `@${profile.username}`,
+                        alertsOff && t('settings.accountAlertsMuted', { defaultValue: 'alerts off' }),
                         !profile.session && !isActive && t('settings.profileSignedOut', 'sign in to switch'),
                       ].filter(Boolean).join(' · ')}
                     </Text>
@@ -109,6 +115,7 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
                   <Icon name="Check" size={18} color="#F4F4F5" />
                 ) : null}
               </TouchableOpacity>
+              {canAlert && profiles.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
               {!!activeAddress && !isActive && (
                 <RemoveSavedProfileButton profile={profile} disabled={busy} onRemovingChange={setRemoving} />
               )}
