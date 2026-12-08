@@ -35,6 +35,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused } from "@react-navigation/native";
 import NftSheet, { priceNow } from "../components/NftMarket/NftSheet";
 import CreateNftPanel, { type NftMakeStart } from "../components/NftMarket/CreateNftPanel";
+import { EarnTab } from "../components/Earn/EarnNft";
+import CreateEarnNft from "../components/Earn/CreateEarnNft";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { ShareLinks } from "../navigation/linking.config";
 import { shareWithRef } from "../libs/shareRef";
@@ -45,7 +47,7 @@ import { CHAIN_LABEL, MARKET_CHAINS, OPENSEA_CHAINS, WrongChainError, buyOpenSea
 import { useOpenSignIn } from "../hooks/useOpenSignIn";
 import { GlowTabButton, GlowTabs } from "../components/ui/GlowTabs";
 
-type Tab = "rankings" | "browse" | "create" | "mine" | "activity";
+type Tab = "rankings" | "browse" | "create" | "earn" | "mine" | "activity";
 type ActivityKind = "all" | "sale" | "listing" | "offer";
 
 /** How long ago, short: 5m, 3h, 2d. */
@@ -67,6 +69,7 @@ const TABS: { key: Tab; icon: string; labelKey: string; fallback: string }[] = [
   { key: "rankings", icon: "stats", labelKey: "market.rankings", fallback: "Rankings" },
   { key: "browse", icon: "search", labelKey: "nftMarket.tabBrowse", fallback: "Browse" },
   { key: "create", icon: "nfts", labelKey: "nftMarket.tabCreate", fallback: "Create" },
+  { key: "earn", icon: "nfts", labelKey: "nftMarket.tabEarn", fallback: "Earn" },
   { key: "mine", icon: "nfts", labelKey: "nftMarket.tabMine", fallback: "Yours" },
   { key: "activity", icon: "stats", labelKey: "nftMarket.tabRecent", fallback: "Recent" },
 ];
@@ -122,13 +125,16 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
     const v = route.params?.view;
     if (v === "rankings" || (!v && !initialOpen && !route.params?.contract && !route.params?.chain && !route.params?.make)) return "rankings";
     if (v === "sales" || v === "activity") return "activity";
+    if (v === "earn" || route.params?.make === "earn") return "earn";
     return v === "mine" || (v === "create" && DIGITAL_PURCHASES_ENABLED) ? v : "browse";
   });
   // "Create NFT" from the + menu opens the maker at once (make: pick | nft | fraction).
   const [makeStart] = useState<NftMakeStart | null>(() => {
     const m = route.params?.make;
-    return m === "nft" || m === "fraction" ? m : m ? "pick" : null;
+    return m === "nft" || m === "fraction" ? m : m && m !== "earn" ? "pick" : null;
   });
+  // Earn tab: the list, or the earned NFT maker.
+  const [earnMaking, setEarnMaking] = useState(() => route.params?.make === "earn");
   useEffect(() => {
     if (route.params?.make) navigation.setParams({ make: undefined });
     // Once, on arrival.
@@ -720,7 +726,7 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       )}
     </View>
   );
-  const subTabs = <GlowTabs value={tab} onChange={setTab} tabs={TABS.filter(({ key }) => key !== "create" || canTrade).map(({ key, labelKey, fallback }) => ({ id: key, label: t(labelKey, { defaultValue: fallback }) }))} />;
+  const subTabs = <GlowTabs value={tab} onChange={(v) => { setTab(v); if (v !== "earn") setEarnMaking(false); }} tabs={TABS.filter(({ key }) => key !== "create" || canTrade).map(({ key, labelKey, fallback }) => ({ id: key, label: t(labelKey, { defaultValue: fallback }) }))} />;
 
   return (
     <View style={styles.root}>
@@ -739,7 +745,11 @@ export function NftMarketView({ embedded = false, initialOpen }: { embedded?: bo
       )}
       <View style={styles.body}>
         {tab === "create" && canTrade
-          ? <CreateNftPanel onOpen={setOpen} onSignIn={signIn} start={makeStart} bottomInset={insets.bottom + 120} />
+          ? <CreateNftPanel onOpen={setOpen} onSignIn={signIn} start={makeStart} bottomInset={insets.bottom + 120} onEarn={() => { setEarnMaking(true); setTab("earn"); }} />
+          : tab === "earn"
+            ? earnMaking
+              ? <CreateEarnNft onBack={() => setEarnMaking(false)} onDone={() => setEarnMaking(false)} onSignIn={signIn} bottomInset={insets.bottom + 120} />
+              : <EarnTab onMake={() => setEarnMaking(true)} bottomInset={insets.bottom + 120} />
           : tab === "rankings"
             ? <Discovery viewer={me} focused={focused} canTrade={canTrade} bottom={insets.bottom + 96} onBuy={buyFromOpenSea}
                 onNative={r => setOpen({ chainId: r.chainId!, contract: r.contract!, tokenId: r.tokenId!, postTokenId: r.tokenId, image: r.image })} />

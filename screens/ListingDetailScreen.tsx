@@ -32,6 +32,7 @@ import { storageImageSource } from "../libs/cdnImage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import EarnNftStrip from "../components/Earn/EarnNft";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
 import { CheckoutSheet } from "../components/LiveViewer/StreamShopOverlay";
@@ -373,6 +374,7 @@ export default function ListingDetailScreen() {
               <Text style={styles.buyBtnText}>{t("liveShop.buyNow")}</Text>
             </Pressable>
           )}
+          <EarnNftStrip action="buy_product" targetId={listing.id} style={{ marginTop: 16 }} />
           {/* Reviews */}
           <Text style={styles.sectionTitle}>
             {t("stores.detail.reviewCount", { count })}

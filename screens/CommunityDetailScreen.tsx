@@ -85,6 +85,7 @@ import { supportedTokens } from "../config/constants";
 import * as ethersImport from "ethers";
 import { useRegisterOwnTabBar } from "../libs/tab-bar-presence";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import EarnNftStrip from "../components/Earn/EarnNft";
 
 const DEHUB_COIN = require("../assets/web-icons/dehub-coin.png");
 
@@ -800,6 +801,7 @@ const CommunityDetailScreen: React.FC = () => {
         </View>
       </View>
 
+      <EarnNftStrip action="join_community" targetId={community.id} refreshKey={isMember} style={styles.earnStrip} />
       {TabBar}
       {tab==='posts' && walletAddress && abilities.can('send_messages') && abilities.can('embed_links') && (
         <View className="px-4"><AddExistingPost communityId={community.id} wallet={walletAddress} /></View>
@@ -1114,6 +1116,7 @@ const CommunityDetailScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  earnStrip: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
   holderChip: {
     flexDirection: "row",
     alignItems: "center",

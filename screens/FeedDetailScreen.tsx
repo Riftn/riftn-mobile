@@ -85,6 +85,7 @@ import FrostedPill from "../components/ui/FrostedPill";
 import { FrostedContent } from "../components/ui/FrostedBackdrop";
 import { peekProfileFeedOrigin } from "../libs/profileFeedOrigin";
 import { avatarRadius } from "../libs/avatar-shape";
+import EarnNftStrip from "../components/Earn/EarnNft";
 
 /** The post page's phone layout ("Stage") applies below web's sm breakpoint. */
 export const POST_STAGE_MAX_WIDTH = 640;
@@ -1852,6 +1853,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       {/* The author's thread is comment rows: it joins the post once the push
           has finished, with the rest of the comments, even when the comments
           arrived during the slide. */}
+      {!!item && !leanPost && (transitionSettled || embedded) && /^\d+$/.test(String(tokenId ?? "")) ? (
+        <EarnNftStrip action="like_post" targetId={String(tokenId)} style={{ paddingHorizontal: 12, paddingTop: 12 }} />
+      ) : null}
       {!!item && !leanPost && (transitionSettled || embedded) && (
         <AuthorThreadBlock
           entries={authorThreadEntries}
@@ -1878,7 +1882,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
         </View>
       )}
     </View>
-  ), [item, authorThreadEntries, authorThreadTools, renderCommentItem, immersive, stage, loading, privateError, loadError, postUnavailable, fetchData, openCommentSheet, isMinimal, t, renderCommentTabs, handleTabRowLayout, handleStageAnchor, handleStageComment, handlePostBack, commentSort, commentSearchOpen, commentQuery, toggleCommentSearch, comments.length, setCommentQuery, noComments, leanPost, transitionSettled, embedded]);
+  ), [item, authorThreadEntries, authorThreadTools, renderCommentItem, immersive, stage, loading, privateError, loadError, postUnavailable, fetchData, openCommentSheet, isMinimal, t, renderCommentTabs, handleTabRowLayout, handleStageAnchor, handleStageComment, handlePostBack, commentSort, commentSearchOpen, commentQuery, toggleCommentSearch, comments.length, setCommentQuery, noComments, leanPost, transitionSettled, embedded, tokenId]);
 
   // The list is a pure component: it redraws its rows whenever one of its
   // props is a new object. Built inline, the header, footer, empty state and
