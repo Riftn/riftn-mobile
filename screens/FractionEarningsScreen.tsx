@@ -24,6 +24,7 @@ import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
 import { tokenLabel } from "../libs/token-label";
 import { theme } from "../theme";
+import { useAppTheme } from "../context/ThemeContext";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
   getFractionEarnings,
@@ -69,6 +70,9 @@ function shortDate(iso: string): string {
 
 function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: FractionEarningsRole; onOpen: () => void }) {
   const { t } = useTranslation();
+  const { isLight } = useAppTheme();
+  // Light themes need the deep shades to stay readable on white.
+  const statusColor = item.paid ? (isLight ? "hsla(163, 94%, 24%, 1)" : "#34D399") : (isLight ? "hsla(23, 83%, 31%, 1)" : "#FBBF24");
   const title = item.post?.deleted
     ? t("fractionEarnings.removedPost", { defaultValue: "Removed post" })
     : item.post?.name?.trim() || t("fractions.postNumber", { id: item.tokenId });
@@ -79,7 +83,7 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
   return (
     <Pressable onPress={onOpen} style={({ pressed }) => [styles.row, pressed && styles.pressed]} accessibilityRole="button">
       <View style={styles.thumb}>
-        <FractionArt tokenId={String(item.tokenId)} title={item.post?.name} postType={item.post?.postType} />
+        <FractionArt compact tokenId={String(item.tokenId)} title={item.post?.name} postType={item.post?.postType} />
       </View>
       <View style={styles.rowMain}>
         <Text style={styles.rowTitle} numberOfLines={1}>{title}</Text>
@@ -90,7 +94,7 @@ function EarningRow({ item, role, onOpen }: { item: FractionEarning; role: Fract
           {exactTokens(item.amount)} <Text style={styles.unit}>{tokenLabel()}</Text>
         </Text>
         <Text style={styles.rowMeta} numberOfLines={1}>
-          <Text style={{ color: item.paid ? "#34D399" : "#FBBF24", fontWeight: "600" }}>
+          <Text style={{ color: statusColor, fontWeight: "600" }}>
             {item.paid
               ? t("fractionEarnings.statusPaid", { defaultValue: "Paid" })
               : t("fractionEarnings.statusOwed", { defaultValue: "Owed" })}

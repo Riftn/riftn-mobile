@@ -64,11 +64,13 @@ interface Props {
  * Just the picture part of a tile: the post's image, or for picture-less
  * posts (text, audio) a small text card. Fills its parent.
  */
-export const FractionArt = memo(function FractionArt({ tokenId, title, imageUrl, postType }: {
+export const FractionArt = memo(function FractionArt({ tokenId, title, imageUrl, postType, compact }: {
   tokenId: string;
   title?: string | null;
   imageUrl?: string | null;
   postType?: string | null;
+  /** Small row thumbnails: the full card's top gap pushed the words below the edge. */
+  compact?: boolean;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const needsPost = !imageUrl || failed === imageUrl;
@@ -78,6 +80,19 @@ export const FractionArt = memo(function FractionArt({ tokenId, title, imageUrl,
   const heading = (title || "").trim() || post?.title || "";
   const body = post?.text || "";
   const isAudio = /audio/.test(postType || post?.postType || "");
+  if (!src && compact) {
+    return (
+      <View style={styles.compactCard}>
+        {isAudio ? (
+          <Icon name="Music" size={18} color="rgba(255,255,255,0.6)" />
+        ) : (
+          <Text style={styles.compactText} numberOfLines={3}>
+            {heading || body || `#${tokenId}`}
+          </Text>
+        )}
+      </View>
+    );
+  }
   return src ? (
     <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} onError={() => setFailed(src)} />
   ) : (
@@ -201,6 +216,14 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: "rgba(255,255,255,0.06)",
   },
+  compactCard: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 4,
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  compactText: { fontFamily: SERIF, color: "rgba(255,255,255,0.85)", fontSize: 9, lineHeight: 11, fontWeight: "600", textAlign: "center" },
   cardTitle: { fontFamily: SERIF, color: "rgba(255,255,255,0.92)", fontSize: 14, lineHeight: 19, fontWeight: "700" },
   cardBody: { fontFamily: SERIF, color: "rgba(255,255,255,0.55)", fontSize: 10.5, lineHeight: 15 },
   chip: {
