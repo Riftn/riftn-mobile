@@ -56,6 +56,8 @@ const KEYS = {
   // Hide watched videos in the feeds. Same key web writes, so the two clients
   // mean the same thing by it if these ever move to a synced store.
   hideWatched: 'feed-hide-watched',
+  // Photo posts with a song mixed into Shorts. Web's key name.
+  shortsPhotos: 'dehub.shortsPhotos',
   // Skip crowdsourced sponsor reads and intros. Web's key, same meaning.
   skipSegments: 'skip-video-segments',
   geoBlockedCountries: 'dehub_geo_blocked',
@@ -112,6 +114,7 @@ export interface AppPrefs {
   autoSaveDrafts: boolean;
   postingChainId: number;
   hideWatched: boolean;
+  shortsPhotos: boolean;
   skipSegments: boolean;
   geoBlockedCountries: string[];
   leftHanded: boolean;
@@ -170,6 +173,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   // Base tokens (libs/defaultChain).
   postingChainId: 56,
   hideWatched: false,
+  shortsPhotos: true,
   // Off by default: skipping a sponsor read is a decision about someone
   // else's income, so it is one the viewer makes deliberately rather than one
   // they discover has been made for them.
@@ -271,6 +275,7 @@ function init() {
           return postingChainExplicit ? Number(stored) : getDefaultChainId();
         })(),
         hideWatched: parseBool(get('hideWatched'), DEFAULT_APP_PREFS.hideWatched),
+        shortsPhotos: parseBool(get('shortsPhotos'), DEFAULT_APP_PREFS.shortsPhotos),
         skipSegments: parseBool(get('skipSegments'), DEFAULT_APP_PREFS.skipSegments),
         leftHanded: parseBool(get('leftHanded'), DEFAULT_APP_PREFS.leftHanded),
         halloweenOptOut: parseBool(get('halloweenOptOut'), DEFAULT_APP_PREFS.halloweenOptOut),

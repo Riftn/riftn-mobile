@@ -3168,6 +3168,8 @@
     "storiesSaveFailed": "Hikâye ayarınız kaydedilemedi.",
     "hideWatched": "İzlenen videoları gizle",
     "hideWatchedDesc": "Zaten oynattığınız videoları akışlarınızın dışında tutun. Varsayılan olarak kapalı.",
+    "shortsPhotos": "Shorts'ta müzikli fotoğraflar",
+    "shortsPhotosDesc": "Şarkılı fotoğraf gönderilerini Shorts'a karıştır. Sadece video görmek için kapat.",
     "skipSegments": "Sponsorları ve introları atla",
     "skipSegmentsDesc": "Diğer izleyicilerin sponsor, intro veya outro olarak işaretlediği bölümleri atlayın. Her atlama geri alınabilir. Varsayılan olarak kapalı.",
     "profiles": "Profiller",

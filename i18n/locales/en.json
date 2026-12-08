@@ -2543,6 +2543,8 @@
     "storiesSaveFailed": "Could not save your Stories setting.",
     "hideWatched": "Hide watched videos",
     "hideWatchedDesc": "Keep videos you have already played out of your feeds. Off by default.",
+    "shortsPhotos": "Photos with music in Shorts",
+    "shortsPhotosDesc": "Mix photo posts that have a song into Shorts. Turn off to see only videos.",
     "blurMoments": "Blur Moment previews",
     "blurMomentsDesc": "Other people's Moments stay blurred on Home until you open them.",
     "skipSegments": "Skip sponsors and intros",
