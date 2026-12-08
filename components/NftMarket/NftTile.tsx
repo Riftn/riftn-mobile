@@ -54,7 +54,7 @@ export function formatPrice(amount: string, decimals: number): string {
 }
 
 // One dot per chain so a mixed grid reads at a glance without a label on every tile.
-const CHAIN_DOT: Record<number, string> = { 56: "#F0B90B", 8453: "#0052FF", 1: "#8A92B2", 4663: "#CCFF00" };
+const CHAIN_DOT: Record<number, string> = { 56: "#F0B90B", 8453: "#0052FF", 1: "#8A92B2", 4663: "#CCFF00", 137: "#8247E5" };
 
 /**
  * `width` is the art's on-screen width in points: our own CDN pictures are

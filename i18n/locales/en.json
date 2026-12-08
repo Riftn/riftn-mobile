@@ -1,4 +1,5 @@
 {
+  "collected": {"tab": "Collected", "walletTitle": "NFTs", "all": "All", "chains": "Chains", "showOnProfile": "Show on my profile", "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.", "showOnProfileOff": "Only you can see your Collected tab.", "private": "Collected is private", "privateBody": "This person keeps the NFTs they hold to themselves.", "error": "Could not read NFTs right now", "emptyOwn": "No NFTs in your wallet yet", "empty": "No NFTs yet", "emptyBody": "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.", "someFailed": "Could not read {{chains}} right now.", "more": "Show more", "settingsTitle": "Show my NFTs on my profile", "settingsDesc": "Your Collected tab lists the NFTs your wallet holds on every chain."},
   "feedView": {
     "label": "View",
     "posts": "Posts",
