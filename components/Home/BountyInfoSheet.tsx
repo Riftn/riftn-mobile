@@ -355,7 +355,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
 
           <Text style={styles.footerText}>
             {claimState.auto
-              ? t(claimState.auto.ended ? "appTokens.bountyEnded" : "appTokens.bountyAutoPay")
+              ? t(claimState.auto.ended ? "appTokens.bountyEnded" : "appTokens.bountyAutoPayViewer")
               : t("drawers.bountyDescription")}
           </Text>
         </>
