@@ -33,7 +33,21 @@ export interface DepinMe {
   status: DepinNodeStatus;
   storedBytes: number;
   verifiedBytes: number;
+  /** Tokens earned so far today (UTC). */
   dhbEarnedThisPeriod: number;
+  /** Tokens paid out so far, all days. Missing on older servers. */
+  tokensPaid?: number;
+  /** Closed days not paid yet. */
+  tokensWaiting?: number;
+  /** Latest paid days, newest first. */
+  payouts?: DepinPayout[];
+}
+
+export interface DepinPayout {
+  /** UTC day, YYYY-MM-DD. */
+  day: string;
+  tokens: number;
+  paidAt: string;
 }
 
 export type DepinMeResponse = DepinMe | DepinUnavailable;
