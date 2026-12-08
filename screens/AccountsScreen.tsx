@@ -28,7 +28,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import { DeHubLoader } from "../components/DeHubLoader";
 import { Image } from "expo-image";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
+import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
@@ -151,20 +151,57 @@ const AccountCard: React.FC<{
   );
 };
 
+export type AccountsTab = "browse" | "sell";
+
+/** Deep links and the Market screen's `sub` param: anything else is ignored. */
+export function asAccountsTab(value: unknown): AccountsTab | null {
+  return value === "browse" || value === "sell" ? value : null;
+}
+
+/** Browse and Sell as tabs, shared by this screen and the Market screen. */
+export function useAccountsTabs() {
+  const { t } = useTranslation();
+  return [
+    { id: "browse" as const, label: t("accounts.browse"), icon: "search" },
+    { id: "sell" as const, label: t("accounts.sell"), icon: "accounts" },
+  ];
+}
+
 export default function AccountsScreen() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const navigation = useNavigation<any>();
-  const openSignIn = useOpenSignIn();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Accounts>>();
+  const tabs = useAccountsTabs();
+  const [tab, setTab] = useState<AccountsTab>("browse");
+
+  return (
+    <View style={styles.root}>
+      <ScreenHeader
+        title={t("screens.accounts")}
+        subtitle={t("accounts.subtitle")}
+        icon="accounts"
+        tabs={<PageTabs value={tab} onChange={setTab} tabs={tabs} />}
+      />
+      <AccountsBody tab={tab} initialHandle={String(route.params?.handle || "")} />
+    </View>
+  );
+}
+
+/**
+ * Everything under the tabs: the browse list, the Sell panel and the buy
+ * sheet. The Accounts screen and the Accounts part of the Market screen both
+ * draw this, so the two never drift apart.
+ */
+export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; initialHandle?: string }) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const openSignIn = useOpenSignIn();
   const { isSignedIn, needsUsername } = useAuthState();
   const isAuthed = isSignedIn && !needsUsername;
 
-  const [tab, setTab] = useState<"browse" | "sell">("browse");
   const [sort, setSort] = useState<AccountSort>("newest");
   // A shared listing link (dehub.io/accounts?handle=x) lands here with the
   // handle already in the box, the same as web's ?handle= param.
-  const [search, setSearch] = useSurfaceDraft("screens/AccountsScreen.tsx:search", () => String(route.params?.handle || ""));
+  const [search, setSearch] = useSurfaceDraft("screens/AccountsScreen.tsx:search", () => initialHandle);
   const searchMaterial = useSearchFieldMaterial();
   const [band, setBand] = useState<string | null>(null);
   const [selected, setSelected] = useState<AccountListing | null>(null);
@@ -185,23 +222,7 @@ export default function AccountsScreen() {
   }, []);
 
   return (
-    <View style={styles.root}>
-      <ScreenHeader
-        title={t("screens.accounts")}
-        subtitle={t("accounts.subtitle")}
-        icon="accounts"
-        tabs={
-          <PageTabs
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { id: "browse", label: t("accounts.browse"), icon: "search" },
-              { id: "sell", label: t("accounts.sell"), icon: "accounts" },
-            ]}
-          />
-        }
-      />
-
+    <View style={styles.body}>
       {tab === "browse" ? (
         <>
           <View style={[styles.searchWrap, searchMaterial.surface]}>
@@ -335,6 +356,7 @@ export default function AccountsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
+  body: { flex: 1 },
 
   tabsWrap: { marginBottom: 8, flexGrow: 0 },
 
