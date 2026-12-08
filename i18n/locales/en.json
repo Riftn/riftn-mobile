@@ -10464,7 +10464,9 @@
     "streamWillEnd": "Stream will end if not reconnected",
     "endStreamConfirmTitle": "End Stream?",
     "endStreamConfirmBody": "Closing now will end your live stream for all viewers. You can continue streaming or end it permanently.",
-    "cameraReconnecting": "Welcome back — your camera is reconnecting"
+    "cameraReconnecting": "Welcome back — your camera is reconnecting",
+    "encoderChip": "Streaming from your encoder",
+    "backToStream": "Back to my stream"
   },
   "nearBuy": {
     "otherCurrencies": "Other currencies",
