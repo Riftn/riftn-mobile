@@ -51,6 +51,7 @@ import { preloadPublicLiveChatHistory } from "../services/livechat.service";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { truncateAddress } from "../libs/strings.util";
 import { toastInfo, toastSuccess, toastError } from "../libs/toast";
+import { setAppPref, useAppPrefs } from "../hooks/useAppPrefs";
 import { toast } from "sonner-native";
 import NotesSheet, { StatusRow } from "../components/DM/NotesSheet";
 import type { NoteEntry } from "../services/notes.service";
@@ -81,7 +82,7 @@ import { useTabBarHide } from "../context/TabBarHideContext";
 import { useChatTabs } from "../hooks/useChatTabs";
 import SavedMessages from "../components/DM/SavedMessages";
 import { setPendingChatLink } from "../libs/chatMessageLink";
-import { ChatTabActions, ChatTabBar, ChatTabEditor, ChatTabsManager, confirmDeleteTab, type TabCandidate } from "../components/DM/ChatTabs";
+import { ChatGroupsSwitch, ChatTabActions, ChatTabBar, ChatTabEditor, ChatTabsManager, confirmDeleteTab, type TabCandidate } from "../components/DM/ChatTabs";
 import { PUBLIC_CHAT_TAB_ID } from "../services/dm/dm.api";
 import { getAvatarUrl } from "../libs/misc";
 const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollView>) => <PullRefreshScrollView {...props} />;
@@ -201,6 +202,7 @@ const DirectMessagesInner: React.FC = () => {
    * looks through everything, so the tabs step aside while one is typed.
    */
   const chatTabs = useChatTabs(!!myAddress);
+  const appPrefs = useAppPrefs();
   const [activeTabRaw, setActiveTab] = useState("all");
   const tabsOn = !!myAddress && !query.trim();
   const activeTabView = chatTabs.tabs.find((x) => x.id === activeTabRaw && !x.hidden);
@@ -221,11 +223,16 @@ const DirectMessagesInner: React.FC = () => {
   const tabFilter: "all" | "unread" | "groups" = !query.trim() && !inRequests
     ? (activeTab === "unread" ? "unread" : activeTab === "communities" ? "groups" : "all")
     : "all";
+  // Groups switched off at the top of the list (web lib/messages-groups): All
+  // and Unread keep one-to-one chats only. the Groups tab and your own tabs still
+  // show groups, and a search still looks through everything.
+  const groupsShown = appPrefs.messagesGroups;
+  const groupsOff = !groupsShown && tabsOn && (activeTab === "all" || activeTab === "unread" || activeTab === "direct");
   const convInTab = useCallback((c: DmConversation) =>
     customTab ? customTab.chats.includes(c._id) : true, [customTab]);
   const roomInTab = useCallback((c: { id: string }) =>
-    activeTab === "direct" ? false : customTab ? customTab.chats.includes(roomChatId(c.id)) : true, [activeTab, customTab]);
-  const publicInTab = showingArchive || activeTab === "direct" || activeTab === "communities" ? false : customTab ? customTab.chats.includes(PUBLIC_CHAT_TAB_ID) : true;
+    activeTab === "direct" || groupsOff ? false : customTab ? customTab.chats.includes(roomChatId(c.id)) : true, [activeTab, customTab, groupsOff]);
+  const publicInTab = showingArchive || activeTab === "direct" || activeTab === "communities" || groupsOff ? false : customTab ? customTab.chats.includes(PUBLIC_CHAT_TAB_ID) : true;
 
   const archivedDm = useCallback((c: DmConversation) => isPrefArchived(
     chatPrefs.get(c._id), c.messages?.[0]?.createdAt || c.lastMessageAt || c.updatedAt,
@@ -705,8 +712,8 @@ const DirectMessagesInner: React.FC = () => {
   const tabUnread = useMemo(() => {
     const sum = (list: DmConversation[]) => list.reduce((n, c) => n + (c.unreadCount || 0), 0);
     const out: Record<string, number> = {
-      all: sum(inboxActive) + publicUnread + roomsUnread,
-      unread: sum(inboxActive) + publicUnread + roomsUnread,
+      all: sum(inboxActive) + (groupsShown ? publicUnread + roomsUnread : 0),
+      unread: sum(inboxActive) + (groupsShown ? publicUnread + roomsUnread : 0),
       direct: sum(inboxActive),
       communities: roomsUnread,
       requests: requestUnread,
@@ -716,7 +723,7 @@ const DirectMessagesInner: React.FC = () => {
       out[tab.id] = sum(inboxActive.filter((c) => tab.chats.includes(c._id))) + (tab.chats.includes(PUBLIC_CHAT_TAB_ID) ? publicUnread : 0);
     }
     return out;
-  }, [inboxActive, publicUnread, requestUnread, chatTabs.tabs, roomsUnread]);
+  }, [inboxActive, publicUnread, requestUnread, chatTabs.tabs, roomsUnread, groupsShown]);
   // An empty Requests tab stays out of the row.
   const tabRowTabs = requestChats.length
     ? chatTabs.tabs
@@ -986,6 +993,12 @@ const DirectMessagesInner: React.FC = () => {
             <View testID="dm-tabs-row" style={{ flexDirection: "row", marginTop: 8, paddingBottom: 2 }}>
               <ChatTabBar
                 bare
+                leading={<ChatGroupsSwitch on={groupsShown} onChange={(next) => {
+                  setAppPref("messagesGroups", next);
+                  toastSuccess(next
+                    ? t("chatTabs.groupsShown", { defaultValue: "Group chats shown" })
+                    : t("chatTabs.groupsHidden", { defaultValue: "Group chats hidden. The Groups tab still has them" }));
+                }} />}
                 tabs={[...tabRowTabs, savedTab, archiveTab]}
                 active={activeTab}
                 unread={tabUnread}
