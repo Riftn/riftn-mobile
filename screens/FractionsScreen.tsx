@@ -182,7 +182,7 @@ export default function FractionsScreen() {
       <ScreenHeader
         title={t("nav.market", { defaultValue: "Market" })}
         subtitle={tab === "browse" ? t("fractions.perUpload") : tab === "usernames" ? t("usernames.subtitle") : tab === "accounts" ? t("accounts.subtitle") : undefined}
-        icon={nftsOnly ? "nfts" : "fractions"}
+        icon={nftsOnly ? "nfts" : "market"}
         onBackPress={tab && !nftsOnly ? () => backToOverview(tab) : undefined}
         rightContent={
           <View style={styles.actions}>

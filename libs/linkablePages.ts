@@ -65,7 +65,7 @@ export const LINKABLE_PAGES: LinkablePage[] = [
   { path: '/app/stake', labelKey: 'nav.staking', icon: 'Vault', storefrontHidden: true },
   { path: '/app/buy', labelKey: 'buyCoins.title', icon: 'Wallet', storefrontHidden: true },
   { path: '/app/bridge', labelKey: 'nav.bridge', icon: 'ArrowLeftRight', storefrontHidden: true },
-  { path: '/app/fractions', labelKey: 'nav.market', icon: 'ChartPie', storefrontHidden: true },
+  { path: '/app/fractions', labelKey: 'nav.market', icon: 'MarketBasket', storefrontHidden: true },
   { path: '/usernames', labelKey: 'screens.usernames', icon: 'AtSign', storefrontHidden: true },
   { path: '/accounts', labelKey: 'screens.accounts', icon: 'IdCard', storefrontHidden: true },
   { path: '/app/ads', labelKey: 'nav.ads', icon: 'Megaphone', storefrontHidden: true },
