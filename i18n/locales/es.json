@@ -2313,6 +2313,8 @@
     "storiesSaveFailed": "No se pudo guardar tu preferencia de historias.",
     "hideWatched": "Ocultar videos vistos",
     "hideWatchedDesc": "Mantén fuera de tus feeds los videos que ya reprodujiste. Desactivado por defecto.",
+    "shortsPhotos": "Fotos con música en Shorts",
+    "shortsPhotosDesc": "Mezcla en Shorts las publicaciones de fotos con canción. Desactívalo para ver solo vídeos.",
     "skipSegments": "Saltar patrocinadores e intros",
     "skipSegmentsDesc": "Salta las partes que otros espectadores marcaron como patrocinios, intros o cierres. Cada salto se puede deshacer. Desactivado por defecto.",
     "profiles": "Perfiles",

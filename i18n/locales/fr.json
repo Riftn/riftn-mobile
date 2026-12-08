@@ -2313,6 +2313,8 @@
     "storiesSaveFailed": "Impossible d’enregistrer votre préférence pour les stories.",
     "hideWatched": "Masquer les vidéos déjà vues",
     "hideWatchedDesc": "Gardez hors de vos flux les vidéos déjà lues. Désactivé par défaut.",
+    "shortsPhotos": "Photos avec musique dans Shorts",
+    "shortsPhotosDesc": "Mélange les publications photo avec une chanson dans Shorts. Désactive pour ne voir que des vidéos.",
     "skipSegments": "Passer les sponsors et les intros",
     "skipSegmentsDesc": "Sautez les passages que d'autres spectateurs ont signalés comme sponsors, intros ou outros. Chaque saut peut être annulé. Désactivé par défaut.",
     "profiles": "Profils",
