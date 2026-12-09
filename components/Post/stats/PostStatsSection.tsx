@@ -9,6 +9,7 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import Avatar from "../../common/Avatar";
 import { getAvatarUrl } from "../../../libs/misc";
 import { getBestTimes, type PostStats, type PostWatchSummary } from "../../../services/post-stats.service";
@@ -106,11 +107,55 @@ function RangeSummary({ daily, postedAt, range, part }: { daily: NonNullable<Pos
   );
 }
 
+/** Total time like "42h 10m", "12m" or "40s". */
+function fmtTotalTime(seconds: number): string {
+  const sec = Math.max(0, Math.round(seconds || 0));
+  if (sec < 60) return `${sec}s`;
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+/**
+ * Overview's top card: the post itself and the six numbers a creator wants
+ * first, so nobody has to open other tabs to know how it did.
+ */
+function AtAGlance({ data, views, post }: { data: PostStats; views?: number; post?: { title?: string | null; imageUrl?: string | null } }) {
+  const { t, i18n } = useTranslation();
+  const { reach, engagement, followers, money, usual } = data;
+  const reactors = engagement.likers ?? engagement.likes;
+  const rate = reach.people > 0 ? ((reactors + engagement.comments) / reach.people) * 100 : 0;
+  const earned = (money.tips || 0) + (money.ppvRevenue || 0);
+  const posted = formatPostDate(new Date(data.postedAt), i18n.language, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+  return (
+    <StatsCard title={t("postStats.atAGlance")}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        {post?.imageUrl ? <Image source={{ uri: post.imageUrl }} style={{ width: 56, height: 56, borderRadius: 8 }} contentFit="cover" /> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {post?.title ? <Text style={[s.muted, s.strong, { fontSize: 14, lineHeight: 19 }]} numberOfLines={2}>{post.title}</Text> : null}
+          <Text style={s.sub}>{t("postStats.postedOn", { date: posted })}</Text>
+        </View>
+      </View>
+      <TileGrid cols={2}>
+        <StatTile label={t("postStats.totalViews")} value={fmt(Math.max(views ?? 0, reach.plays))} sub={weightedPeople(t, reach.people)} />
+        <StatTile label={t("postStats.uniqueReach")} value={fmt(reach.people)} sub={<VsUsual value={reach.people} usual={usual?.people} />} />
+        <StatTile label={t("postStats.peopleReacted")} value={fmt(reactors)} sub={engagement.likers != null ? t("postStats.weightedLikes", { n: fmt(engagement.likes) }) : undefined} />
+        <StatTile label={t("postStats.engagementRate")} value={`${rate >= 10 ? Math.round(rate) : rate.toFixed(1)}%`} sub={t("postStats.engagementRateSub")} />
+        <StatTile label={t("postStats.newFollowers")} value={`+${fmt(followers.gained)}`} sub={t("postStats.afterWatching")} />
+        <StatTile label={t("postInfo.comments")} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
+      </TileGrid>
+      {DIGITAL_PURCHASES_ENABLED ? (
+        <StatTile label={t("postStats.totalEarned")} value={<>{earned.toLocaleString()} <TokenWord size={16} /></>} sub={t("postStats.totalEarnedSub")} />
+      ) : null}
+    </StatsCard>
+  );
+}
+
 /** Plain words on what each number counts. Tap to open. */
-function HowCounted() {
+function HowCounted({ opens = false }: { opens?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
-  const rows = ["howViews", "howWeighted", "howPlays", "howLikes", "howWatch", "howTaps", "howTips", "howDays"];
+  const rows = ["howViews", "howWeighted", opens ? "howOpens" : "howPlays", "howLikes", "howWatch", "howTaps", "howTips", "howDays"];
   return (
     <View style={s.card}>
       <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
@@ -124,8 +169,10 @@ function HowCounted() {
   );
 }
 
-export default function PostStatsSection({ tokenId, views, part = "all", range = "30" }: {
+export default function PostStatsSection({ tokenId, views, post, part = "all", range = "30" }: {
   tokenId: string | number;
+  /** Title and picture for the Overview's post preview. */
+  post?: { title?: string | null; imageUrl?: string | null };
   /** The post's view count, the same number its card shows. */
   views?: number;
   /** Which Post Info tab this is drawn on; "all" stacks every card. */
@@ -155,12 +202,15 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
   }
   const day = (d: number) => t(`postStats.day.${DAY_KEYS[d]}`);
   const likers = engagement.likers ?? null;
+  const playable = !!data.duration || ["video", "audio", "music", "live"].includes(String(data.postType || ""));
   const likeBoost = likers != null ? Math.max(0, engagement.likes - likers) : 0;
   const viewBoost = Math.max(0, reach.badgeWeight || 0);
   const inOut = (v: { signedIn: number; signedOut: number }) => t("postStats.inOut", { in: fmt(v.signedIn), out: fmt(v.signedOut) });
 
   return (
     <View style={{ gap: 16 }} testID="post-stats-section">
+      {part === "overview" ? <AtAGlance data={data} views={views} post={post} /> : null}
+
       {data.daily && (part === "overview" || part === "earnings") ? (
         <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
       ) : null}
@@ -176,9 +226,9 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
           )}
           <StatTile label={t("postStats.members")} value={fmt(reach.signedIn)} sub={t("postStats.signedIn")} />
           <StatTile label={t("postStats.visitors")} value={fmt(reach.signedOut)} sub={t("postStats.noAccount")} />
-          <StatTile label={t("postStats.plays")} value={fmt(reach.plays)} sub={t("postStats.withRepeats", { n: fmt(reach.repeats) })} />
-          <StatTile label={t("postStats.playsMembers")} value={fmt(reach.playsSignedIn)} />
-          <StatTile label={t("postStats.playsVisitors")} value={fmt(reach.playsSignedOut)} />
+          <StatTile label={t(playable ? "postStats.plays" : "postStats.opens")} value={fmt(reach.plays)} sub={t("postStats.withRepeats", { n: fmt(reach.repeats) })} />
+          <StatTile label={t(playable ? "postStats.playsMembers" : "postStats.opensMembers")} value={fmt(reach.playsSignedIn)} />
+          <StatTile label={t(playable ? "postStats.playsVisitors" : "postStats.opensVisitors")} value={fmt(reach.playsSignedOut)} />
         </TileGrid>
       </StatsCard>
 
@@ -207,6 +257,7 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
                   sub={watch.biggestDropPct ? t("postStats.leave", { pct: watch.biggestDropPct }) : undefined}
                 />
               </TileGrid>
+              <StatTile label={t("postStats.totalWatch")} value={fmtTotalTime(watch.avgSeconds * watch.plays)} sub={t("postStats.totalWatchSub", { n: fmt(watch.plays) })} />
               <View style={s.inner}>
                 <Text style={s.muted}>{t("postStats.stillWatching")}</Text>
                 <AreaChart series={[watch.retention]} height={80} marker={watch.biggestDropAt != null ? Math.round(watch.biggestDropAt / 5) : null} />
@@ -232,7 +283,7 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
           )}
         </StatsCard>
       ) : null}
-      {part === "reach" ? <HowCounted /> : null}
+      {part === "reach" ? <HowCounted opens={!playable} /> : null}
       </>
       ) : null}
 
