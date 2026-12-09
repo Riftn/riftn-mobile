@@ -65,6 +65,8 @@ import ProfileBio from "./ProfileBio";
 import ProfileSongRow from "./ProfileSongRow";
 import ListeningCard from "./ListeningCard";
 import JoinedInfo from "./JoinedInfo";
+import { ColourfulAvatarRing } from "./ColourfulProfile";
+import { useColourful } from "../DM/ColourfulChat";
 import TotalReachPill from "./TotalReachPill";
 import MomentArchive from "./MomentArchive";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
@@ -93,6 +95,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const navigation = useNavigation<any>();
   const { t } = useTranslation();
   const { isMinimal, colors } = useAppTheme();
+  const colourful = useColourful();
   const coverHidden = useProfileCoverHidden();
   const avatarPop = useProfileAvatarPop();
   const cinematicPhone = useCinematicPhone();
@@ -415,12 +418,13 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
           <Animated.View ref={imageMenu.avatarRef as any} collapsable={false} style={avatarPop}>
             <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} color={colors.accent} />
             <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>
+            {colourful && <ColourfulAvatarRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} />}
             <Avatar
               uri={avatarUrl === "default-avatar" ? undefined : avatarUrl}
               name={displayName}
               size={PROFILE_AVATAR_SIZE}
               radius={PROFILE_AVATAR_RADIUS}
-              style={{ borderWidth: 1.5, borderColor: "#18181b", backgroundColor: "#18181b" }}
+              style={{ borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
               live={live}
               liveOrbit
               onLongPress={() => imageMenu.open("avatar")}
@@ -613,10 +617,12 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
             {/* Riftn followers plus the creator's own figures for their linked
                 socials. Absent until a social carries a count. */}
             <TotalReachPill wallet={address} source={user} followers={followersCount} />
+            {/* Colourful: the joined date joins the counts as one slim line (still plain text). */}
+            {colourful && <JoinedInfo date={createdAtFormatted} />}
           </View>
           {/* The joined date and the social links get their own line under the counts. */}
           <View className="flex-row flex-wrap items-center" style={{ marginTop: 6, columnGap: 12, rowGap: 4 }}>
-            <JoinedInfo date={createdAtFormatted} />
+            {!colourful && <JoinedInfo date={createdAtFormatted} />}
             <ProfileLinksPill source={user} />
           </View>
 
