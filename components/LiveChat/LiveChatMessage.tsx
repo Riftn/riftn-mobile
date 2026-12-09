@@ -35,6 +35,8 @@ import { InlineEmoji, expandEmojiTokens } from "../common/EmojiText";
 import { DehubLinkCards, MAX_CARDS_PER_MESSAGE } from "../common/DehubLinkCard";
 import LinkPreviewCard from "../common/LinkPreviewCard";
 import { renderLinkEmojis } from "../common/LinkEmoji";
+import { createPostLinkRegex, safePostLinkUrl } from "../../libs/post-text-format";
+import { openInApp } from "../../libs/links.utils";
 import { findDehubLinks, stripDehubLinkMatches } from "../../libs/dehub-links";
 import { stripBold } from "../../libs/bold-markup";
 import { formatCount } from "../../libs/format-count";
@@ -60,9 +62,40 @@ interface LiveChatMessageProps {
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 
+/**
+ * Linked words (`[label](https://…)`) read as their label, tappable, like web
+ * Public Chat. Shared X posts use them for X handles, so an @handle from X opens
+ * X instead of whoever holds that name on Riftn.
+ */
+const renderLinkedWords = (text: string, onHold?: () => void): React.ReactNode[] => {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(createPostLinkRegex())) {
+    const url = safePostLinkUrl(m[2]);
+    if (!url) continue;
+    if (m.index! > last) out.push(text.slice(last, m.index));
+    out.push(
+      <Text
+        key={`word-link-${m.index}`}
+        accessibilityRole="link"
+        style={{ color: "#fff", fontWeight: "600", textDecorationLine: "underline" }}
+        onPress={(event) => { event.stopPropagation(); openInApp(url); }}
+        onLongPress={onHold}
+      >
+        {m[1]}
+      </Text>
+    );
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+};
+
 const renderLinkedText = (text: string, openProfile: (username: string) => void, onHold?: () => void, fontSize = 15) => {
   // Links read as a tappable 🔗 like web Public Chat; the card below says where it goes.
-  const parts = renderLinkEmojis(text, { onLongPress: onHold, textLinkStyle: { color: "#D4D4D8" } });
+  const parts = renderLinkedWords(text, onHold).flatMap((part, index) => typeof part === "string"
+    ? renderLinkEmojis(part, { onLongPress: onHold, textLinkStyle: { color: "#D4D4D8" }, keyPrefix: `link-${index}` })
+    : [part]);
   const linked = parts.flatMap((part, partIndex): React.ReactNode[] => {
     if (typeof part !== "string") return [part];
     const nodes: React.ReactNode[] = [];
