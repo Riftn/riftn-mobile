@@ -84,6 +84,14 @@ export const ownLandingMessage = (raw: string | null | undefined) =>
 export const ownLandingCtaLabel = (raw: string | null | undefined) =>
   ownLandingText(raw, STOCK_LANDING_TITLES, DEFAULT_AFFILIATE_LANDING.ctaLabel);
 
+/**
+ * Share of link visitors who joined, never above 100%. Some joins arrive
+ * without a counted visit (the visit was before visits were counted), so the
+ * raw ratio could read 133%.
+ */
+export const joinedPercent = (joined: number, visitors: number): string =>
+  visitors > 0 ? Math.min(100, (joined / visitors) * 100).toFixed(1) : "0.0";
+
 export type AffiliateCtaClickStat = { destination: string; clicks: number; uniqueVisitors: number };
 
 const randomCode = (len = 8) => {

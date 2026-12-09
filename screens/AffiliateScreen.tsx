@@ -65,7 +65,9 @@ import {
   type AffiliateLandingCta,
   type AffiliateStats,
   type AffiliateReferralEntry,
+  joinedPercent,
 } from "../libs/affiliate";
+import { formatCount } from "../libs/format-count";
 import { useAppTheme } from "../context/ThemeContext";
 import { minimalRow } from "../theme/minimal";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
@@ -443,19 +445,19 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           <StatCard
             icon="ExternalLink"
             label={t("affiliate.pageViews")}
-            value={statValue((s) => String(s.totalViews))}
+            value={statValue((s) => formatCount(s.totalViews))}
             hint={statsMissing ? undefined : t("affiliate.inLast30Days", { count: stats?.views30d ?? 0 })}
           />
           <StatCard
             icon="Users"
             label={t("affiliate.uniqueVisitors")}
-            value={statValue((s) => String(s.uniqueVisitors))}
+            value={statValue((s) => formatCount(s.uniqueVisitors))}
             hint={
               statsMissing
                 ? undefined
                 : stats?.uniqueVisitors
                   ? t("affiliate.percentJoined", {
-                      pct: ((stats.referrals / stats.uniqueVisitors) * 100).toFixed(1),
+                      pct: joinedPercent(stats.referrals, stats.uniqueVisitors),
                     })
                   : t("affiliate.noVisits")
             }
@@ -463,13 +465,13 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           <StatCard
             icon="Users"
             label={t("affiliate.direct", "Direct")}
-            value={statValue((s) => String(s.referrals))}
+            value={statValue((s) => formatCount(s.referrals))}
             hint={`${AFFILIATE_L1_COMMISSION_PCT}%`}
           />
           <StatCard
             icon="Users"
             label={t("affiliate.secondary", "Secondary")}
-            value={statValue((s) => String(s.l2Referrals))}
+            value={statValue((s) => formatCount(s.l2Referrals))}
             hint={`${AFFILIATE_L2_COMMISSION_PCT}%`}
           />
           <StatCard
