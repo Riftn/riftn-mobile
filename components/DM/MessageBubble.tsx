@@ -6,6 +6,8 @@ import { ReactionChips } from "./MessageReactions";
 import { useReactionHost } from "../ChatReactions/ReactionArrival";
 import CallNoteCard from "./CallNoteCard";
 import { sentBubbleColor } from "./sentBubbleColor";
+import { CF_ME, CF_THEM_BG, CF_THEM_LINE, GradientFill } from "./ColourfulChat";
+import { COLOURFUL } from "../../theme/colors";
 import { useAppTheme } from "../../context/ThemeContext";
 import { formatMessageTime } from "../../libs/date.util";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -914,6 +916,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   const mineFill = isMine && (!isMediaOnly || isPaidMsg)
     ? { backgroundColor: sentBubbleColor(bubbleTheme) }
     : undefined;
+  // Colourful: yours in the violet gradient, theirs indigo glass with a violet rim.
+  const colourfulBubble = bubbleTheme.themeChoice === COLOURFUL && (!isMediaOnly || isPaidMsg);
+  const bubbleFill = colourfulBubble
+    ? (isMine ? { backgroundColor: "#7A4CFF" } : { backgroundColor: CF_THEM_BG, borderWidth: 1, borderColor: CF_THEM_LINE })
+    : mineFill;
 
   // These two returns sit below every hook above deliberately.
   //
@@ -1033,8 +1040,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
           <View
             collapsable={false}
             className={`max-w-[75%] ${activeBubbleBg} overflow-hidden`}
-            style={mineFill}
+            style={bubbleFill}
           >
+            {colourfulBubble && isMine ? <GradientFill colors={CF_ME} /> : null}
             {/* Forwarded tag */}
             {message.isForwarded && !publicQuote && (
               <View className="flex-row items-center gap-1 px-3 pt-1.5">
