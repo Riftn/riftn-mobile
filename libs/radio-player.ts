@@ -232,3 +232,12 @@ export function useRadioPlayer(): RadioPlayerState {
   }, []);
   return snapshot;
 }
+
+/** Every change, outside React (the "Listening on Riftn" reporter). */
+export function subscribeRadioState(fn: (next: RadioPlayerState) => void): () => void {
+  subscribers.add(fn);
+  fn(state);
+  return () => {
+    subscribers.delete(fn);
+  };
+}

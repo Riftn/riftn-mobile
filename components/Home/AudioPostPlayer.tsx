@@ -55,6 +55,7 @@ import { STYLE_PREVIEW_IMAGES } from "./stylePreviewImages";
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
 import { configureForBackgroundPlayback } from "../../libs/audioSession";
 import { claimLockScreen, releaseLockScreen } from "../../libs/lockScreen";
+import { listenPosition, listenStart, listenStop } from "../../libs/now-playing";
 import { stopActivePreview } from "../../libs/previewRegistry";
 import { recordListen } from "../../services/audio.service";
 import {
@@ -698,6 +699,28 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   const shownLoading = isPoppedOut ? shared.isLoading : isLoading;
   const shownProgress = isPoppedOut ? shared.progress : progress;
   const shownTime = isPoppedOut ? shared.currentTime : currentTime;
+
+  /* "Listening on Riftn": a real post playing on its card shows on the
+     listener's profile. Popped out, the corner player reports it instead. */
+  const listenOwner = `audio-card:${seed}`;
+  const listenTimeRef = useRef(0);
+  listenTimeRef.current = currentTime;
+  const listenOn = !isPoppedOut && isPlaying && /^\d+$/.test(seed);
+  useEffect(() => {
+    if (!listenOn) {
+      listenStop(listenOwner);
+      return;
+    }
+    listenStart(
+      listenOwner,
+      { kind: 'song', id: seed, title: resolvedTitle, artist: resolvedArtist, artwork: artworkUrl || null },
+      { position: listenTimeRef.current, duration: totalDuration },
+    );
+  }, [listenOn, listenOwner, seed, resolvedTitle, resolvedArtist, artworkUrl, totalDuration]);
+  useEffect(() => {
+    if (listenOn) listenPosition(listenOwner, currentTime, totalDuration);
+  }, [listenOn, listenOwner, currentTime, totalDuration]);
+  useEffect(() => () => listenStop(listenOwner), [listenOwner]);
   const shownDuration = isPoppedOut && shared.duration > 0 ? shared.duration : totalDuration;
   const totalDurationRef = useRef(duration);
   totalDurationRef.current = shownDuration;
