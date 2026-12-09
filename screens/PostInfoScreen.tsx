@@ -115,6 +115,8 @@ export default function PostInfoScreen() {
   // Owner only: Post Info is split into tabs; one date range across them.
   const [infoTab, setInfoTab] = useState<StatsPart | "ownership">("overview");
   const [statsRange, setStatsRange] = useState<StatsRange>("30");
+  // 24 hours is a Reach-only range (the other tabs count by the day).
+  const shownRange: StatsRange = statsRange === "24h" && infoTab !== "reach" ? "7" : statsRange;
   const [savingVisibility, setSavingVisibility] = useState(false);
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
@@ -304,13 +306,16 @@ export default function PostInfoScreen() {
                 { id: "ownership", label: t("postStats.tabOwnership") },
               ]}
             />
-            {infoTab === "overview" || infoTab === "earnings" ? (
+            {infoTab === "overview" || infoTab === "earnings" || infoTab === "reach" ? (
               <GlowTabs<StatsRange>
-                value={statsRange}
+                value={shownRange}
                 onChange={setStatsRange}
                 tabs={[
+                  // Reach counts by the hour, so it can say "last 24 hours".
+                  ...(infoTab === "reach" ? [{ id: "24h" as const, label: t("postStats.range24h") }] : []),
                   { id: "7", label: t("postStats.range7") },
                   { id: "30", label: t("postStats.range30") },
+                  { id: "90", label: t("postStats.range90") },
                   { id: "all", label: t("postStats.rangeAll") },
                 ]}
               />
@@ -383,7 +388,7 @@ export default function PostInfoScreen() {
         )}
 
         {/* The creator's own stats: reach, badges, watch time, signed in vs out */}
-        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} part={infoTab} range={statsRange} />}
+        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} part={infoTab} range={shownRange} />}
 
         {isLive && onTab("overview") && (
           <Section title={t("postInfo.streamInfo")}>
