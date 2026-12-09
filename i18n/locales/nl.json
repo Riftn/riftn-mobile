@@ -8396,6 +8396,19 @@
     }
   },
   "upload": {
+    "suggest": {
+      "menu": "Titel en hashtags voorstellen",
+      "working": "Je video bekijken…",
+      "titles": "Titels",
+      "description": "Beschrijving",
+      "hashtags": "Hashtags",
+      "use": "Gebruiken",
+      "addAllTags": "Alle hashtags toevoegen",
+      "again": "Opnieuw proberen",
+      "failed": "Kon geen suggesties maken. Probeer het opnieuw.",
+      "covers": "Kies een cover",
+      "useFrame": "Dit beeld als cover gebruiken"
+    },
     "liveTiming": {
       "later": "Plannen voor later",
       "laterHint": "Volgers krijgen een herinnering voordat je begint.",

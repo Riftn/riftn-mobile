@@ -9119,6 +9119,19 @@
     }
   },
   "upload": {
+    "suggest": {
+      "menu": "Başlık ve etiket öner",
+      "working": "Videon izleniyor…",
+      "titles": "Başlıklar",
+      "description": "Açıklama",
+      "hashtags": "Etiketler",
+      "use": "Kullan",
+      "addAllTags": "Tüm etiketleri ekle",
+      "again": "Tekrar dene",
+      "failed": "Öneri oluşturulamadı. Tekrar dene.",
+      "covers": "Kapak seç",
+      "useFrame": "Bu kareyi kapak yap"
+    },
     "liveTiming": {
       "later": "Daha sonraya planla",
       "laterHint": "Takipçilerin başlamadan önce bir hatırlatma alır.",

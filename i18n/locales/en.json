@@ -8450,6 +8450,19 @@
     }
   },
   "upload": {
+    "suggest": {
+      "menu": "Suggest title & tags",
+      "working": "Watching your video…",
+      "titles": "Titles",
+      "description": "Description",
+      "hashtags": "Hashtags",
+      "use": "Use",
+      "addAllTags": "Add all hashtags",
+      "again": "Try again",
+      "failed": "Couldn’t make suggestions. Try again.",
+      "covers": "Pick a cover",
+      "useFrame": "Use this frame as the cover"
+    },
     "liveTiming": {
       "later": "Schedule for later",
       "laterHint": "Followers get a reminder before you start.",

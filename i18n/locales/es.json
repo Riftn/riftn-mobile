@@ -8259,6 +8259,19 @@
     }
   },
   "upload": {
+    "suggest": {
+      "menu": "Sugerir título y hashtags",
+      "working": "Viendo tu video…",
+      "titles": "Títulos",
+      "description": "Descripción",
+      "hashtags": "Hashtags",
+      "use": "Usar",
+      "addAllTags": "Añadir todos los hashtags",
+      "again": "Reintentar",
+      "failed": "No se pudieron crear sugerencias. Inténtalo de nuevo.",
+      "covers": "Elige una portada",
+      "useFrame": "Usar este fotograma como portada"
+    },
     "liveTiming": {
       "later": "Programar para más tarde",
       "laterHint": "Tus seguidores reciben un aviso antes de empezar.",

@@ -7,6 +7,7 @@ import Icon from "../ui/Icon";
 import { AI_STYLE_OPTIONS } from "../../config/ai-styles.constants";
 import type { EnhanceMode } from "../../services/ai.service";
 import { orderedTranslateLanguages, rememberedTranslateLang, translateLanguageName } from "../../libs/post-translate";
+import VideoSuggestPanel, { type VideoSuggestProps } from "./VideoSuggestPanel";
 
 interface EnhanceSheetProps {
   visible: boolean;
@@ -17,6 +18,8 @@ interface EnhanceSheetProps {
   onGenerateContent: () => void;
   /** Translate > language: turns the draft into that language. */
   onTranslate?: (lang: string) => void;
+  /** Suggest title & tags; only with a video attached. */
+  videoSuggest?: VideoSuggestProps;
 }
 
 /**
@@ -30,10 +33,12 @@ export default function EnhanceSheet({
   onEnhance,
   onGenerateContent,
   onTranslate,
+  videoSuggest,
 }: EnhanceSheetProps) {
   const { t, i18n } = useTranslation();
   const [styleView, setStyleView] = useState(false);
   const [langView, setLangView] = useState(false);
+  const [suggestView, setSuggestView] = useState(false);
   const [query, setQuery] = useState("");
   const lastLang = rememberedTranslateLang();
   const languages = useMemo(
@@ -47,7 +52,7 @@ export default function EnhanceSheet({
 
   // Always reopen on the root menu, matching web's handleCloseEnhance reset.
   useEffect(() => {
-    if (!visible) { setStyleView(false); setLangView(false); setQuery(""); }
+    if (!visible) { setStyleView(false); setLangView(false); setSuggestView(false); setQuery(""); }
   }, [visible]);
 
   const pickLanguage = useCallback(
@@ -79,9 +84,9 @@ export default function EnhanceSheet({
     >
       <View className="pt-4 pb-2">
         <View className="px-4 pb-3 border-b border-white/10">
-          {(styleView || langView) && (
+          {(styleView || langView || suggestView) && (
             <TouchableOpacity
-              onPress={() => { setStyleView(false); setLangView(false); setQuery(""); }}
+              onPress={() => { setStyleView(false); setLangView(false); setSuggestView(false); setQuery(""); }}
               activeOpacity={0.7}
               className="flex-row items-center mb-2"
               accessibilityRole="button"
@@ -94,7 +99,7 @@ export default function EnhanceSheet({
           <View className="flex-row items-center">
             <Icon name={langView ? "Languages" : "Sparkles"} size={20} color="#fff" />
             <Text className="text-white text-base font-semibold ml-2">
-              {langView ? t("upload.translateTo") : styleView ? t("upload.chooseStyle") : t("upload.enhance")}
+              {suggestView ? t("upload.suggest.menu") : langView ? t("upload.translateTo") : styleView ? t("upload.chooseStyle") : t("upload.enhance")}
             </Text>
           </View>
           {langView && (
@@ -117,7 +122,9 @@ export default function EnhanceSheet({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 16 }}
         >
-          {langView ? (
+          {suggestView && videoSuggest ? (
+            <VideoSuggestPanel {...videoSuggest} />
+          ) : langView ? (
             shownLanguages.map((lang) => (
               <TouchableOpacity
                 key={lang.code}
@@ -149,6 +156,26 @@ export default function EnhanceSheet({
             ))
           ) : (
             <>
+              {videoSuggest ? (
+                <TouchableOpacity
+                  onPress={() => {
+                    setSuggestView(true);
+                    // Open straight on the last answer; ask again only from Try again.
+                    if (!videoSuggest.result && !videoSuggest.loading) videoSuggest.onSuggest();
+                  }}
+                  activeOpacity={0.7}
+                  className="flex-row items-center justify-between px-4 py-3"
+                  accessibilityRole="button"
+                  testID="enhance-suggest-video"
+                >
+                  <View className="flex-row items-center">
+                    <Icon name="Hash" size={20} color="#fff" />
+                    <Text className="text-white text-sm ml-3">{t("upload.suggest.menu")}</Text>
+                  </View>
+                  <Icon name="ChevronRight" size={16} color="#6F7174" />
+                </TouchableOpacity>
+              ) : null}
+
               <TouchableOpacity
                 onPress={() => pick("spellcheck")}
                 activeOpacity={0.7}
