@@ -569,8 +569,13 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   // released — with FlatList's render window this is the difference between 1
   // and 10+ live players and was causing OutOfMemoryError on Android.
   const { player, session: videoSession, ownsPlayer, active: ownsVideo } = usePostVideoPlayer(canPlay ? videoUrl : null, (p) => {
-    p.staysActiveInBackground = true;
-    p.showNowPlayingNotification = true;
+    // Only the post page starts out as the lock-screen player. On iOS, expo-video
+    // refuses to mix with other apps while ANY player has the Now Playing flag,
+    // even a muted one, so a feed card created with it on stopped the viewer's
+    // own music the moment the app opened and the first clip autoplayed.
+    // Feed cards get the flag once they play with sound (backgroundVideoAudio).
+    p.staysActiveInBackground = postPageRef.current;
+    p.showNowPlayingNotification = postPageRef.current;
     p.loop = getIsLooping();
     p.muted = getCachedMuted();
     applyVideoVolume(p, getVolume());
