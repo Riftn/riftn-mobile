@@ -72,10 +72,10 @@ export default function RiftTipCreditSheet({ visible, onClose, target }: {
         <Text className="text-xl font-bold text-white">
           {target?.name
             ? t("riftTipCredits.tipTo", { defaultValue: "Tip {{name}}", name: target.name })
-            : t("riftTipCredits.title", { defaultValue: "RIFT tip credits" })}
+            : t("riftTipCredits.title", { defaultValue: "Tip credits" })}
         </Text>
         {!wallet.signedIn ? (
-          <Text className="text-white/70">{t("riftTipCredits.signIn", { defaultValue: "Sign in to use RIFT tip credits." })}</Text>
+          <Text className="text-white/70">{t("riftTipCredits.signIn", { defaultValue: "Sign in to use tip credits." })}</Text>
         ) : data ? (
           <>
             <Text className="text-white/80">
@@ -114,7 +114,7 @@ export default function RiftTipCreditSheet({ visible, onClose, target }: {
         ) : (
           <Text className="text-white/70">
             {wallet.isError || wallet.environmentFailed
-              ? t("riftTipCredits.unavailable", { defaultValue: "RIFT tip credits are currently unavailable." })
+              ? t("riftTipCredits.unavailable", { defaultValue: "Tip credits are currently unavailable." })
               : t("common.loading", { defaultValue: "Loading…" })}
           </Text>
         )}

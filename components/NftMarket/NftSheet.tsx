@@ -1,3 +1,4 @@
+import { TokenWord } from "../common/TokenAmount";
 import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * One NFT: its live listing and offers, and what the viewer can do with it.
@@ -262,7 +263,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
       {best ? (
         <Panel>
           <PanelRow strong label={t("nftMarket.price", { defaultValue: "Price" })}>
-            <Text style={sheetStyles.valueStrong}>{formatPrice(priceNow(best), best.currencyDecimals)} {ppvTokenLabel(best.currencySymbol)}</Text>
+            <Text style={sheetStyles.valueStrong}>{formatPrice(priceNow(best), best.currencyDecimals)} <TokenWord symbol={best.currencySymbol} /></Text>
           </PanelRow>
           {best.endPrice && best.endPrice !== best.price ? (
             <Text style={styles.offerMeta}>
@@ -320,7 +321,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             return (
               <View key={o.orderHash} style={styles.offerRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={sheetStyles.value}>{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</Text>
+                  <Text style={sheetStyles.value}>{formatPrice(o.price, o.currencyDecimals)} <TokenWord symbol={o.currencySymbol} /></Text>
                   <Text style={styles.offerMeta}>
                     {o.makerProfile?.username ? `@${o.makerProfile.username}` : shortAddress(o.maker)}
                     {o.isCollection ? ` · ${t("nftMarket.anyInCollection", { defaultValue: "Any in collection" })}` : ""}

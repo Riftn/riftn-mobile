@@ -1,3 +1,4 @@
+import { TokenWord } from "../common/TokenAmount";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -38,7 +39,7 @@ function Analytics({ book }: { book: MarketBook }) {
           {levels.map(([amount, n]) => (
             <View key={amount} style={s.line}>
               <View style={[s.depth, { width: `${100 * n / max}%` }]} />
-              <Text style={[s.text, s.grow]}>{formatPrice(amount, top.currencyDecimals)} {ppvTokenLabel(top.currencySymbol)}</Text>
+              <Text style={[s.text, s.grow]}>{formatPrice(amount, top.currencyDecimals)} <TokenWord symbol={top.currencySymbol} /></Text>
               <Text style={s.text}>{t("market.bidCount", { defaultValue: "{{n}} bids", n })}</Text>
             </View>
           ))}

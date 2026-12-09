@@ -33,7 +33,7 @@ import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
 import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
 import AddressInputTools from '../common/AddressInputTools';
-import { tokenLabel } from '../../libs/token-label';
+import { tokenLabel, tokensWord } from '../../libs/token-label';
 import CollectedGrid from '../NftMarket/CollectedGrid';
 
 const ICONS: Record<string, any> = {
@@ -90,7 +90,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const showAppTokens = appTokensOn || (!DIGITAL_PURCHASES_ENABLED && appTokens?.symbol === 'RIFT');
   const appDhb = Number(appTokens?.balance ?? 0);
   const appPosition = appDhb + Number(appTokens?.staked ?? 0);
-  const appTokenLabel = appTokens?.symbol === 'RIFT' ? '$RIFT' : tokenLabel();
+  const appTokenLabel = tokensWord();
   const [appSend, setAppSend] = useState(false);
   const [appHistory, setAppHistory] = useState(false);
   const [search, setSearch] = useSurfaceDraft('wallet:search', '');
@@ -159,7 +159,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
           {/* Buying, staking, bridging and trading are not offered in the App
               Store build (config/storefront, guideline 3.1.1). */}
           {RIFT_TIP_PURCHASES_AVAILABLE && (
-            <Action label={t('riftTipCredits.title', { defaultValue: 'RIFT tip credits' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
+            <Action label={t('riftTipCredits.title', { defaultValue: 'Tip credits' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
           )}
           {!DIGITAL_PURCHASES_ENABLED && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => { openWebPurchase('/app/buy'); }} />
@@ -174,7 +174,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         </View>
         {DIGITAL_PURCHASES_ENABLED && !!riftCredits && (riftCredits.balance > 0 || riftCredits.received > 0) && (
           <View style={s.sectionGap}>
-            <Text style={s.label}>{t('riftTipCredits.title', { defaultValue: 'RIFT tip credits' })}</Text>
+            <Text style={s.label}>{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</Text>
             <Text style={s.muted}>{t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: format(riftCredits.balance) })}</Text>
             <Text style={s.muted}>{t('riftTipCredits.received', { defaultValue: '{{amount}} credits received as tips', amount: format(riftCredits.received) })}</Text>
           </View>

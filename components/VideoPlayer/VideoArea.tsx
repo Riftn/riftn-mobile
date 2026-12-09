@@ -1,4 +1,5 @@
-import { ppvTokenLabel } from '../../libs/token-label';
+import { TokenText } from "../common/TokenAmount";
+import { ppvTokenLabel, tokenSlot } from '../../libs/token-label';
 import { openWebPurchase } from "../common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import React, { useMemo, useState, useCallback } from "react";
@@ -273,7 +274,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
             className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
             numberOfLines={3}
           >
-            {t("player.holdAtLeast", { amount: formatCompactNumber(neededAmt), symbol: ppvTokenLabel(neededSymbol) })}
+            <TokenText text={t("player.holdAtLeast", { amount: formatCompactNumber(neededAmt), symbol: tokenSlot(neededSymbol) })} />
           </Text>
           <Text className="text-theme-neutrals-400 mt-2 text-[11px]">
             {t("player.yourDhbBalance", { amount: formatCompactNumber(userDhbBalance) })}
@@ -355,7 +356,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
             className="text-theme-neutrals-200 mt-3 text-center text-sm leading-5"
             numberOfLines={3}
           >
-            {t("player.unlockPpvWith", { amount: formatCompactNumber(ppvAmt), symbol: ppvTokenLabel(ppvSymbol) })}
+            <TokenText text={t("player.unlockPpvWith", { amount: formatCompactNumber(ppvAmt), symbol: tokenSlot(ppvSymbol) })} />
           </Text>
           <PPVModal
             open={ppvOpen}

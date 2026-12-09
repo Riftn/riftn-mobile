@@ -1,3 +1,4 @@
+import { TokenWord } from "./TokenAmount";
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -36,9 +37,9 @@ export function PaymentBalance({ wallet, chainId, network }: {
           <Text className="text-white text-xs underline">{t('nearBuy.balanceUnknown')} · {t('common.retry')}</Text>
         </Pressable>
       ) : (
-        <Text className="text-white text-xs">{balance.data ?? '…'} {ppvTokenLabel('DHB')}</Text>
+        <Text className="text-white text-xs">{balance.data ?? '…'} <TokenWord symbol={'DHB'} /></Text>
       )}
-      {enabled && credits && <Text className="text-zinc-300 text-xs">{t('appTokens.rowHint')} · {credits.balance} {ppvTokenLabel('DHB')}</Text>}
+      {enabled && credits && <Text className="text-zinc-300 text-xs">{t('appTokens.rowHint')} · {credits.balance} <TokenWord symbol={'DHB'} /></Text>}
     </View>
   );
 }

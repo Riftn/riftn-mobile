@@ -1,3 +1,5 @@
+import { TokenText, TokenWord } from "../common/TokenAmount";
+import { tokenSlot, tokensWord } from "../../libs/token-label";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, ScrollView, Keyboard } from "react-native";
 import Animated, { FadeInDown, ReduceMotion, ZoomIn } from "react-native-reanimated";
@@ -55,8 +57,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
   const tooMuch = value > balance;
   const canSend = !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
   const remaining = (Math.round(balance * 1_000_000) - Math.round(value * 1_000_000)) / 1_000_000;
-  const tokenSymbol = data?.symbol === "RIFT" ? "RIFT" : t("staking.tokensUnit", "tokens");
-  const stepTitle = step === "review" ? t("appTokens.reviewTransfer", "Review transfer")
+    const stepTitle = step === "review" ? t("appTokens.reviewTransfer", "Review transfer")
     : step === "sent" ? t("appTokens.transferComplete", "Transfer complete")
     : t("appTokens.sendTitle");
 
@@ -177,7 +178,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
             className="border border-theme-neutrals-700 rounded-lg px-3 h-12 text-white text-base"
           />
           {tooMuch && <Text className="text-xs text-white/80 mt-1">{t("appTokens.errorInsufficient")}</Text>}
-          {value > 0 && value < 1 && <Text className="mt-1 text-xs text-white/60">{t("appTokens.minimumTransfer", "Minimum transfer is 1 RIFT.")}</Text>}
+          {value > 0 && value < 1 && <Text className="mt-1 text-xs text-white/60">{t("appTokens.minimumTransfer", "Minimum transfer is 1 token.")}</Text>}
           {showNote ? <TextInput
             accessibilityLabel={t("appTokens.notePlaceholder")}
             placeholder={t("appTokens.notePlaceholder")}
@@ -207,11 +208,11 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
             {recipient.avatarImageUrl
               ? <Image source={{ uri: recipient.avatarImageUrl }} className="h-11 w-11 rounded-full" />
               : <Ionicons name="person-circle-outline" size={39} color="#aaa" />}
-            <Text className="text-center text-3xl font-semibold text-white">{fmt(amount)} {tokenSymbol}</Text>
+            <Text className="text-center text-3xl font-semibold text-white">{fmt(amount)} <TokenWord size={26} /></Text>
             <Text className="text-center text-sm text-white/65">{recipient.displayName || personName(recipient)}{recipient.displayName && recipient.username ? " · " + personName(recipient) : ""}</Text>
           </View>
           {!!note.trim() && <Text className="text-sm text-white/65">{note.trim()}</Text>}
-          <Text className="text-sm text-white/65">{t("appTokens.balanceAfterSend", { amount: fmt(remaining), symbol: tokenSymbol, defaultValue: "After sending: {{amount}} {{symbol}}" })}</Text>
+          <Text className="text-sm text-white/65"><TokenText text={t("appTokens.balanceAfterSend", { amount: fmt(remaining), symbol: tokenSlot(), defaultValue: "After sending: {{amount}} {{symbol}}" })} /></Text>
           {!!sendError && <Text accessibilityRole="alert" className="text-sm text-red-300">{sendError}</Text>}
           <AccentButtonGradient>
             <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: sending, busy: sending }} disabled={sending}
@@ -233,7 +234,7 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
               <Ionicons name="checkmark" size={41} color="#6ee7b7" />
             </Animated.View>
             <View accessibilityLiveRegion="polite" className="items-center gap-1">
-              <Text className="text-center text-3xl font-semibold text-white">{fmt(receipt.amount)} {tokenSymbol}</Text>
+              <Text className="text-center text-3xl font-semibold text-white">{fmt(receipt.amount)} <TokenWord size={26} /></Text>
               <Text className="text-center text-sm text-white/65">{t("appTokens.sent", { amount: fmt(receipt.amount), name: personName(receipt.to) })}</Text>
             </View>
             <Text className="text-center text-sm text-white/65">{t("appTokens.available", { amount: fmt(receipt.balance) })}</Text>
@@ -286,9 +287,9 @@ export const AppTokenHistorySheet: React.FC<{ open: boolean; onClose: () => void
   return (
     <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
       <View className="p-5 gap-4">
-        <Text className="text-white font-bold text-xl">{data?.symbol === "RIFT" ? "$RIFT" : t("appTokens.title")}</Text>
+        <Text className="text-white font-bold text-xl">{tokensWord()}</Text>
         <View className="rounded-xl bg-white/5 border border-white/10 p-4">
-          <Text className="text-2xl font-bold text-white">{fmt(data?.balance ?? 0)} <DhbCoin /></Text>
+          <Text className="text-2xl font-bold text-white">{fmt(data?.balance ?? 0)} <TokenWord size={22} /></Text>
           {Number(data?.staked) > 0 && (
             <Text className="text-sm text-white/70 mt-2">{t("appTokens.stakedBalance", { amount: fmt(data?.staked ?? "0"), defaultValue: "{{amount}} staked" })}</Text>
           )}

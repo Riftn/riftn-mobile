@@ -1,6 +1,7 @@
+import { TokenText, TokenWord } from "../common/TokenAmount";
 import { PaymentBalance } from '../common/PaymentBalance';
 import { validateMonetization } from '../../libs/monetization';
-import { ppvTokenLabel } from '../../libs/token-label';
+import { ppvTokenLabel, tokenSlot } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '../../hooks/useSurfaceDraft';
 /**
@@ -588,7 +589,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             <View className="my-2 gap-1">
               <Text className="text-white text-xs">{t("appTokens.bountyFromBalance")}</Text>
               {appTokens && (
-                <Text className="text-white text-xs">{t("nearBuy.balanceAmount", { amount: Number(appTokens.balance).toLocaleString(undefined, { maximumFractionDigits: 6 }), symbol: ppvTokenLabel("DHB") })}</Text>
+                <Text className="text-white text-xs"><TokenText size={12} text={t("nearBuy.balanceAmount", { amount: Number(appTokens.balance).toLocaleString(undefined, { maximumFractionDigits: 6 }), symbol: tokenSlot("DHB") })} /></Text>
               )}
               {bountyShort && (
                 <Text className="text-white text-xs">{t("appTokens.errorInsufficient")}</Text>
@@ -599,7 +600,7 @@ const MonetizationPanel: React.FC<MonetizationPanelProps> = ({
             <PaymentBalance wallet={user?.walletAddress || user?.address || ""} chainId={evmGateChainId} network={evmChainLabel} />
           ))}
           {bountyValid && (
-            <Text className="text-white text-xs">{t("drawers.totalBountyPool")} · {bountyPool.toLocaleString(undefined, { maximumSignificantDigits: 15 })} {ppvTokenLabel("DHB")}</Text>
+            <Text className="text-white text-xs">{t("drawers.totalBountyPool")} · {bountyPool.toLocaleString(undefined, { maximumSignificantDigits: 15 })} <TokenWord symbol={"DHB"} /></Text>
           )}
           <View className="flex-row justify-end mt-2 gap-3">
             <TouchableOpacity onPress={cancelBounty} className="px-4 py-2">

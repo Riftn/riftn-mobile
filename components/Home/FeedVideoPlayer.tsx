@@ -1,3 +1,4 @@
+import { TokenWord } from "../common/TokenAmount";
 import { GateWatermarks } from './FeedGatePreview';
 import { PpvPreviewButton, PpvPreviewSheet } from "./PpvFreePreview";
 import { ppvTokenLabel } from '../../libs/token-label';
@@ -1692,7 +1693,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
             resizeMode="contain"
           />
           <Text style={styles.bountyPillText}>
-            {formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyCurrency)}
+            {formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyCurrency} />
           </Text>
         </TouchableOpacity>
       )}
