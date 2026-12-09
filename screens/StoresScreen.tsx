@@ -30,6 +30,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import { podProviderLabel } from "../libs/pod-providers";
+import { fromPrice, readVariants } from "../libs/store-variants";
 import ScreenHeader from "../components/ScreenHeader";
 import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
@@ -108,7 +109,12 @@ const ListingCard: React.FC<{ listing: StoreListing; width: number; onPress: () 
         <Text style={styles.cardTitle} numberOfLines={2}>
           {listing.title}
         </Text>
-        <Text style={styles.cardPrice}>{money(listing.price)}</Text>
+        <Text style={styles.cardPrice}>
+          {(() => {
+            const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
+            return lowest != null ? `${t("stores.fromPrice", "From")} ${money(lowest)}` : money(listing.price);
+          })()}
+        </Text>
         {!!listing.stores?.name && (
           <Text style={styles.cardStore} numberOfLines={1}>
             {listing.stores.name}

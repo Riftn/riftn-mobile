@@ -58,6 +58,8 @@ import { sanitizeAmountInput } from "../../libs/amount-input";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import SheetGlass, { GLASS_PANEL_CLEAR, useDrawerGlass } from "../ui/SheetGlass";
 import WhenOpened from "../ui/WhenOpened";
+import ListingOptionsEditor from "./ListingOptionsEditor";
+import { MAX_LISTING_PHOTOS, fromDrafts, toDrafts, type VariantDraft } from "../../libs/store-variants";
 import { shareWithRef } from "../../libs/shareRef";
 import { ShareLinks } from "../../navigation/linking.config";
 
@@ -66,7 +68,7 @@ type SubTab = "listings" | "orders" | "purchases";
 const LISTING_CATEGORIES = ["digital", "merch", "art", "service", "other"];
 
 const CONDITIONS = ["new", "used", "refurbished"];
-const MAX_IMAGES = 5;
+const MAX_IMAGES = MAX_LISTING_PHOTOS;
 
 // One formatter per language: toLocaleString builds a new one on every call,
 // which is slow on Hermes, and every listing and order row prints a price.
@@ -97,6 +99,24 @@ async function pickImage(): Promise<string | null> {
     if (!pick.canceled && pick.assets?.[0]?.uri) uri = pick.assets[0].uri;
   });
   return uri;
+}
+
+/** Several product photos in one go (no crop step: the gallery shows them square). */
+async function pickImages(limit: number): Promise<string[]> {
+  let uris: string[] = [];
+  await runWithPermissions(["photos"], async () => {
+    const mediaTypesCompat: any = (ImagePicker as any).MediaType
+      ? [(ImagePicker as any).MediaType.image]
+      : ImagePicker.MediaTypeOptions.Images;
+    const pick = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: mediaTypesCompat,
+      allowsMultipleSelection: limit > 1,
+      selectionLimit: limit,
+      quality: 0.85,
+    });
+    if (!pick.canceled) uris = (pick.assets ?? []).map((a) => a.uri).filter(Boolean).slice(0, limit);
+  });
+  return uris;
 }
 
 // ── Store setup / edit ──────────────────────────────────────────────────────
@@ -296,6 +316,7 @@ const ListingForm: React.FC<{
   const [shippingInfo, setShippingInfo] = useSurfaceDraft("components/Stores/MyStoreTab.tsx:shippingInfo", "", draftId);
   const [stockQty, setStockQty] = useSurfaceDraft("components/Stores/MyStoreTab.tsx:stockQty", "", draftId);
   const [images, setImages] = useState<string[]>([]);
+  const [options, setOptions] = useState<VariantDraft[]>([]);
   const [uploading, setUploading] = useState(false);
   const [isPod, setIsPod] = useState(false);
   const [podUrl, setPodUrl] = useSurfaceDraft("components/Stores/MyStoreTab.tsx:podUrl", "", draftId);
@@ -314,6 +335,7 @@ const ListingForm: React.FC<{
     setShippingInfo.complete(shippingInfo, "");
     setStockQty.complete(stockQty, "");
     setImages([]);
+    setOptions([]);
   }, [setDescription, setPodUrl, setPrice, setShippingInfo, setStockQty, setTitle, description, podUrl, price, shippingInfo, stockQty, title]);
 
   useEffect(() => {
@@ -327,6 +349,7 @@ const ListingForm: React.FC<{
     setShippingInfo.initialize(editing.shipping_info || "");
     setStockQty.initialize(editing.stock_quantity != null ? String(editing.stock_quantity) : "");
     setImages(Array.isArray(editing.images) ? (editing.images as string[]) : []);
+    setOptions(toDrafts(editing.variants));
     setIsPod(!!editing.external_url);
     setPodUrl.initialize(editing.external_url || "");
     setPodProvider(((editing.pod_provider as PodProvider) || "other"));
@@ -334,12 +357,14 @@ const ListingForm: React.FC<{
 
   const addImage = useCallback(async () => {
     if (images.length >= MAX_IMAGES) return;
-    const uri = await pickImage();
-    if (!uri) return;
+    const uris = await pickImages(MAX_IMAGES - images.length);
+    if (uris.length === 0) return;
     setUploading(true);
     try {
-      const url = await uploadStoreMedia(uri, "listings");
-      setImages((prev) => [...prev, url]);
+      for (const uri of uris) {
+        const url = await uploadStoreMedia(uri, "listings");
+        setImages((prev) => (prev.length >= MAX_IMAGES ? prev : [...prev, url]));
+      }
     } catch (e: any) {
       toastError(e, t("stores.uploadFailed"));
     } finally {
@@ -365,6 +390,7 @@ const ListingForm: React.FC<{
           price: Number(price),
           category,
           images,
+          variants: isPod ? [] : fromDrafts(options),
           stock_quantity: stockQty ? Number(stockQty) : null,
           is_digital: isDigital,
           condition,
@@ -391,6 +417,7 @@ const ListingForm: React.FC<{
         price: Number(price),
         category,
         images,
+        variants: isPod ? [] : fromDrafts(options),
         stock_quantity: stockQty ? Number(stockQty) : null,
         is_digital: isDigital,
         condition,
@@ -412,6 +439,7 @@ const ListingForm: React.FC<{
     description,
     category,
     images,
+    options,
     stockQty,
     isDigital,
     condition,
@@ -511,6 +539,8 @@ const ListingForm: React.FC<{
                 keyboardType="decimal-pad"
                 style={styles.input}
               />
+
+              {!isPod && <ListingOptionsEditor value={options} onChange={setOptions} />}
 
               <Text style={styles.label}>{t("stores.category")}</Text>
               <View style={styles.chipWrap}>

@@ -67,6 +67,8 @@ export interface StoreListing {
   price: number;
   category: string;
   images: string[] | null;
+  /** Options (size, colour...) with their own price/stock; see libs/store-variants. */
+  variants?: unknown;
   stock_quantity: number | null;
   is_digital: boolean;
   condition: string | null;
@@ -305,6 +307,7 @@ export function useCreateListing() {
       price: number;
       category: string;
       images: string[];
+      variants?: { id: string; label: string; price: number | null; stock: number | null }[];
       stock_quantity?: number | null;
       is_digital: boolean;
       condition: string;
