@@ -35,6 +35,7 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { DrawerOpenOverride, useDrawerActions } from "../context/DrawerContext";
 import CommentMediaPreview from "../components/Comments/CommentMediaPreview";
 import CommentTabRow, { type CommentSort } from "../components/Comments/CommentTabRow";
+import { readCommentSort, saveCommentSort } from "../libs/comment-sort-pref";
 import { COMPOSER, composerStyles } from "../components/Comments/composerLayout";
 import { useGrowingTextInput } from "../hooks/useGrowingTextInput";
 import type { MediaAttachment } from "../components/Comments/CommentMediaPreview";
@@ -420,7 +421,12 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   const [expandedThreads, setExpandedThreads] = useState<Set<string>>(() => new Set());
   // The comment tab row, laid out the way web's post page has it: replies,
   // quotes, reposts, search and a sort that cycles Recent, Oldest and Liked.
-  const [commentSort, setCommentSort] = useState<CommentSort>("recent");
+  // Opens in the order the reader last picked on this device (Requests ff357def).
+  const [commentSort, setCommentSortState] = useState<CommentSort>(readCommentSort);
+  const setCommentSort = useCallback((next: CommentSort) => {
+    saveCommentSort(next);
+    setCommentSortState(next);
+  }, []);
   const [commentSearchOpen, setCommentSearchOpen] = useState(false);
   const [commentQuery, setCommentQuery] = useDraftState(`comment:${tokenId}:search`, "");
   /**
