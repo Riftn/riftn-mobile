@@ -18345,6 +18345,8 @@
     "rangeViewers": "Nuevos espectadores",
     "rangeTips": "Propinas",
     "rangeNoData": "Todavía no hay nuevos espectadores en este rango.",
+    "rangeTotals": "totales",
+    "perDayChart": "Espectadores por día",
     "range90Note": "Los números por día cubren los últimos 90 días.",
     "howCounted": "Cómo se cuenta cada número",
     "howViews": "Vistas: cada persona con sesión iniciada una vez, y cada dispositivo sin sesión una vez.",

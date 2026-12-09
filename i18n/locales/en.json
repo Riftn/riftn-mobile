@@ -18517,6 +18517,8 @@
     "rangeViewers": "New viewers",
     "rangeTips": "Tips",
     "rangeNoData": "No new viewers in this range yet.",
+    "rangeTotals": "totals",
+    "perDayChart": "Viewers per day",
     "range90Note": "Per-day numbers cover the last 90 days.",
     "howCounted": "How each number is counted",
     "howViews": "Views: each signed-in person once, and each signed-out device once.",
