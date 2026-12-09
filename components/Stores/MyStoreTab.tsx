@@ -58,6 +58,8 @@ import { sanitizeAmountInput } from "../../libs/amount-input";
 import { SHEET_GLASS_FILL, SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import SheetGlass, { GLASS_PANEL_CLEAR, useDrawerGlass } from "../ui/SheetGlass";
 import WhenOpened from "../ui/WhenOpened";
+import { shareWithRef } from "../../libs/shareRef";
+import { ShareLinks } from "../../navigation/linking.config";
 
 type SubTab = "listings" | "orders" | "purchases";
 
@@ -652,9 +654,20 @@ const ListingForm: React.FC<{
 
 // ── Tab ─────────────────────────────────────────────────────────────────────
 
-const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
+/** What the Shop page's + asked for. `at` makes a repeat tap a new request. */
+export type StoreIntent = { kind: "store" | "product"; at: number };
+
+function shareLink(url: string, title?: string) {
+  // iOS reads `url`, Android reads `message`: send both (see ShareLinkButton).
+  shareWithRef({ message: url, url, ...(title ? { title } : {}) }, { dialogTitle: title }).catch(() => {
+    // Dismissing the sheet rejects on some Android targets; nothing to say.
+  });
+}
+
+const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: StoreIntent | null }> = ({
   isAuthed,
   onSignIn,
+  intent,
 }) => {
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
@@ -680,6 +693,9 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
   const [editingStore, setEditingStore] = useState<Store | null>(null);
   const [listingFormOpen, setListingFormOpen] = useState(false);
   const [editingListing, setEditingListing] = useState<StoreListing | null>(null);
+  // "Add a product" with no store yet: the store form opens first and the
+  // product form follows as soon as the new store exists.
+  const [productAfterStore, setProductAfterStore] = useState(false);
 
   const activeStore = useMemo(
     () => stores.find((s) => s.id === selectedStoreId) || stores[0] || null,
@@ -689,6 +705,29 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
     () => (activeStore ? listings.filter((l) => l.store_id === activeStore.id) : listings),
     [listings, activeStore],
   );
+
+  const handledIntent = useRef<number | null>(null);
+  useEffect(() => {
+    if (!intent || !isAuthed || loadingStores || handledIntent.current === intent.at) return;
+    handledIntent.current = intent.at;
+    if (intent.kind === "product" && stores.length > 0) {
+      setEditingListing(null);
+      setListingFormOpen(true);
+      return;
+    }
+    setProductAfterStore(intent.kind === "product");
+    setEditingStore(null);
+    setStoreFormOpen(true);
+  }, [intent, isAuthed, loadingStores, stores.length]);
+
+  useEffect(() => {
+    if (!productAfterStore || storeFormOpen || !activeStore) return;
+    setProductAfterStore(false);
+    setEditingListing(null);
+    // Give the store sheet time to finish sliding away (iOS presents one modal at a time).
+    const timer = setTimeout(() => setListingFormOpen(true), 350);
+    return () => clearTimeout(timer);
+  }, [productAfterStore, storeFormOpen, activeStore]);
 
   const archive = useCallback(
     (id: string) =>
@@ -727,10 +766,15 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
     setListingFormOpen(true);
   }, []);
   const runListingAction = useCallback(
-    (action: "edit" | "archive" | "sold") => {
+    (action: "edit" | "archive" | "sold" | "share") => {
       const l = menuListing;
       setMenuOpen(false);
       if (!l) return;
+      if (action === "share") {
+        // The OS share sheet can't open while this sheet is still closing on iOS.
+        setTimeout(() => shareLink(ShareLinks.listing(l.store_id, l.id), l.title), 300);
+        return;
+      }
       if (action === "archive") return archive(l.id);
       if (action === "sold") return markSold(l.id);
       pendingEdit.current = l;
@@ -839,7 +883,9 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
             contentFit="cover"
           />
         )}
-        <View style={styles.storeHeaderScrim} />
+        {/* The scrim only exists to keep text readable over a banner photo. Without
+            one it turned into a mid-grey slab under dark text in System Light. */}
+        {!!activeStore?.banner_url && <View style={styles.storeHeaderScrim} />}
         <View style={styles.storeHeaderRow}>
           <Avatar
             uri={storageImage(activeStore?.avatar_url, 48)}
@@ -854,6 +900,17 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
               {t("stores.listingCount", { count: storeListings.length })}
             </Text>
           </View>
+          {!!activeStore && (
+            <Pressable
+              onPress={() => shareLink(ShareLinks.store(activeStore.id), activeStore.name || undefined)}
+              hitSlop={8}
+              style={styles.iconBtn}
+              accessibilityRole="button"
+              accessibilityLabel={t("stores.shareStore")}
+            >
+              <Icon name="Share2" size={16} color="#FFFFFF" />
+            </Pressable>
+          )}
           <Pressable
             onPress={() => {
               setEditingStore(activeStore);
@@ -1049,10 +1106,11 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void }> = ({
             {(
               [
                 { action: "edit", icon: "Pencil", label: t("stores.edit") },
+                { action: "share", icon: "Share2", label: t("stores.shareItem") },
                 { action: "archive", icon: "Archive", label: t("stores.archive") },
                 { action: "sold", icon: "CircleCheck", label: t("stores.markSold") },
               ] as const
-            ).map((item) => (
+            ).filter((item) => item.action !== "share" || menuListing?.status === "active").map((item) => (
               <Pressable
                 key={item.action}
                 style={styles.menuRow}

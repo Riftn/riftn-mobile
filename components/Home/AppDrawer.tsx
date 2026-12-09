@@ -54,6 +54,7 @@ import { useAppTokens, useAppTokensConfig } from "../../hooks/useAppTokens";
 import { canManageAgents } from '../../libs/agent-access';
 import { useTotalUnreadMessagesCount } from "../../store/dm.store";
 import { usePublicChatUnreadCount } from "../../hooks/usePublicChatUnread";
+import { usePublicChatOnBar } from "../../libs/publicChatOnBar";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { WEBSITE_LINK } from "../../config/links";
 import { getAvatarUrl, getBadgeUrlFor, getBadgeHoverOpticalStyle as getBadgeOpticalStyle } from "../../libs/misc";
@@ -706,7 +707,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const { signOut, requireAuth } = useAuthActions();
   const user = useUser();
   const myUserId = user?.id;
-  const messagesUnread = useTotalUnreadMessagesCount(myUserId) + usePublicChatUnreadCount();
+  // Same rule as the bottom bar's envelope: once Public Chat has its own icon
+  // on the bar, Messages counts direct messages only.
+  const dmUnread = useTotalUnreadMessagesCount(myUserId);
+  const publicChatUnread = usePublicChatUnreadCount();
+  const publicChatOnBar = usePublicChatOnBar();
+  const messagesUnread = dmUnread + (publicChatOnBar ? 0 : publicChatUnread);
   const { t } = useTranslation();
   const appTheme = useAppTheme();
   const searchField = useSearchFieldMaterial();

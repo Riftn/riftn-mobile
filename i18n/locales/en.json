@@ -6754,6 +6754,15 @@
     "boughtToVaultToast": "@{{handle}} is now in your usernames"
   },
   "stores": {
+    "plusLabel": "Open a store or add a product",
+    "create": "Create",
+    "openStore": "Open a store",
+    "openStoreHint": "Your own shop with one link to share",
+    "addProduct": "Add a product",
+    "addProductHint": "Photos, price and stock",
+    "addProductNoStoreHint": "Set up your store first, then add it",
+    "shareStore": "Share store",
+    "shareItem": "Share item",
     "edit": "Edit",
     "listingUpdated": "Listing updated!",
     "saveListing": "Save Changes",

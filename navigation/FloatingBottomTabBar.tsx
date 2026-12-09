@@ -47,6 +47,7 @@ import { useTabBarHide } from "../context/TabBarHideContext";
 import { useAuthActions, useAuthState, useUser } from "../context/AuthContext";
 import { useTotalUnreadMessagesCount } from "../store/dm.store";
 import { usePublicChatUnreadCount } from "../hooks/usePublicChatUnread";
+import { setPublicChatOnBar } from "../libs/publicChatOnBar";
 import { storage } from "../libs/storage";
 import { mirrorDurable, restoreDurable } from "../libs/durable-setting";
 import { bootRevealed } from "../libs/bootReveal";
@@ -725,6 +726,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean 
     return at >= 0 && at < TABS.length;
   }, [barSlots]);
   const messagesUnread = dmUnread + (publicChatOnBar ? 0 : publicChatUnread);
+  useEffect(() => { setPublicChatOnBar(publicChatOnBar); }, [publicChatOnBar]);
 
   // Forty-odd slots, each a drag handle, a natively animated button and a layout
   // listener: building them all took ~130ms on a Galaxy S24+, and every copy of

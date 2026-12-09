@@ -6567,6 +6567,15 @@
     "priceRange": "Entre {{min}} et {{max}} jetons."
   },
   "stores": {
+    "plusLabel": "Ouvrir une boutique ou ajouter un produit",
+    "create": "Créer",
+    "openStore": "Ouvrir une boutique",
+    "openStoreHint": "Ta propre boutique avec un lien à partager",
+    "addProduct": "Ajouter un produit",
+    "addProductHint": "Photos, prix et stock",
+    "addProductNoStoreHint": "Crée d'abord ta boutique, puis ajoute-le",
+    "shareStore": "Partager la boutique",
+    "shareItem": "Partager l'article",
     "edit": "Modifier",
     "listingUpdated": "Annonce mise à jour !",
     "saveListing": "Enregistrer les modifications",

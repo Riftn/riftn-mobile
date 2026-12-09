@@ -7423,6 +7423,15 @@
     "priceRange": "{{min}} ile {{max}} jeton arasında."
   },
   "stores": {
+    "plusLabel": "Mağaza aç veya ürün ekle",
+    "create": "Oluştur",
+    "openStore": "Mağaza aç",
+    "openStoreHint": "Paylaşmak için tek bağlantılı kendi mağazan",
+    "addProduct": "Ürün ekle",
+    "addProductHint": "Fotoğraflar, fiyat ve stok",
+    "addProductNoStoreHint": "Önce mağazanı kur, sonra ürünü ekle",
+    "shareStore": "Mağazayı paylaş",
+    "shareItem": "Ürünü paylaş",
     "edit": "Düzenle",
     "listingUpdated": "İlan güncellendi!",
     "saveListing": "Değişiklikleri Kaydet",

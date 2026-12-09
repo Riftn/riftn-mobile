@@ -6563,6 +6563,15 @@
     "priceRange": "Entre {{min}} y {{max}} tokens."
   },
   "stores": {
+    "plusLabel": "Abrir una tienda o añadir un producto",
+    "create": "Crear",
+    "openStore": "Abrir una tienda",
+    "openStoreHint": "Tu propia tienda con un enlace para compartir",
+    "addProduct": "Añadir un producto",
+    "addProductHint": "Fotos, precio y existencias",
+    "addProductNoStoreHint": "Primero crea tu tienda y luego añádelo",
+    "shareStore": "Compartir tienda",
+    "shareItem": "Compartir artículo",
     "edit": "Editar",
     "listingUpdated": "¡Anuncio actualizado!",
     "saveListing": "Guardar cambios",
