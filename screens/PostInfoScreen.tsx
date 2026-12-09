@@ -50,7 +50,8 @@ import { DhbCoin } from "../components/common/DhbCoin";
 import TranscriptSection from "../components/Post/TranscriptSection";
 import PostReactorsSection from "../components/Post/PostReactorsSection";
 import PostEditHistoryLine from "../components/Post/PostEditHistory";
-import PostStatsSection from "../components/Post/stats/PostStatsSection";
+import PostStatsSection, { type StatsPart, type StatsRange } from "../components/Post/stats/PostStatsSection";
+import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
 import { Image } from "expo-image";
 import { getTokenHolders } from "../libs/token-holders";
@@ -110,6 +111,9 @@ export default function PostInfoScreen() {
   const { mint, isMinting } = useMintExistingPost();
 
   const [editing, setEditing] = useState(false);
+  // Owner only: Post Info is split into tabs; one date range across them.
+  const [infoTab, setInfoTab] = useState<StatsPart | "ownership">("overview");
+  const [statsRange, setStatsRange] = useState<StatsRange>("30");
   const [savingVisibility, setSavingVisibility] = useState(false);
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
@@ -273,6 +277,8 @@ export default function PostInfoScreen() {
   const creatorName = post.minterDisplayName || post.mintername || shortAddress(minter);
   const isLive = post.postType === "live" || post.isLive !== undefined;
   const showStatsPanel = isOwner && !!tokenId && !isLive;
+  /** Visitors see every section in one list; the owner sees the picked tab. */
+  const onTab = (...tabs: (StatsPart | "ownership")[]) => !showStatsPanel || tabs.includes(infoTab);
   const txUrl = post.mintTxHash ? getTransactionLink(chainId, post.mintTxHash) : null;
   const created = parsePostTimestamp(post.createdAt);
   const floor = listings[0];
@@ -281,9 +287,36 @@ export default function PostInfoScreen() {
     <View style={styles.root}>
       <ScreenHeader title={t("postInfo.title")} />
       <ScrollView contentContainerStyle={styles.body}>
+        {showStatsPanel ? (
+          <View style={{ gap: 4 }}>
+            <GlowTabs<StatsPart | "ownership">
+              value={infoTab}
+              onChange={setInfoTab}
+              tabs={[
+                { id: "overview", label: t("postStats.tabOverview") },
+                { id: "reach", label: t("postStats.reach") },
+                { id: "audience", label: t("postStats.audience") },
+                { id: "earnings", label: t("postStats.tabEarnings") },
+                { id: "ownership", label: t("postStats.tabOwnership") },
+              ]}
+            />
+            {infoTab === "overview" || infoTab === "earnings" ? (
+              <GlowTabs<StatsRange>
+                value={statsRange}
+                onChange={setStatsRange}
+                tabs={[
+                  { id: "7", label: t("postStats.range7") },
+                  { id: "30", label: t("postStats.range30") },
+                  { id: "all", label: t("postStats.rangeAll") },
+                ]}
+              />
+            ) : null}
+          </View>
+        ) : null}
+
         {/* On-chain block — the only part that needs a mint. The iPhone app
             can't mint (App Store 3.1.1), so an unminted post leaves it out. */}
-        {!(isUnminted && !DIGITAL_PURCHASES_ENABLED) && (
+        {onTab("ownership") && !(isUnminted && !DIGITAL_PURCHASES_ENABLED) && (
         <Section>
           <View style={styles.rowBetween}>
             <View>
@@ -346,9 +379,9 @@ export default function PostInfoScreen() {
         )}
 
         {/* The creator's own stats: reach, badges, watch time, signed in vs out */}
-        {showStatsPanel && <PostStatsSection tokenId={tokenId} />}
+        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} part={infoTab} range={statsRange} />}
 
-        {isLive && (
+        {isLive && onTab("overview") && (
           <Section title={t("postInfo.streamInfo")}>
             <View style={styles.rowCenter}>
               <Icon name="Radio" size={20} color={post.isLive ? "#F87171" : "#71717A"} />
@@ -360,6 +393,7 @@ export default function PostInfoScreen() {
           </Section>
         )}
 
+        {onTab("overview") && (
         <Section title={t("postInfo.creator")}>
           <Pressable style={styles.rowCenter} onPress={() => minter && showUserProfile(post.minterUsername || post.mintername || minter)}>
             <Avatar uri={getAvatarUrl(post.minterAvatarUrl || "")} size={44} name={creatorName} />
@@ -372,8 +406,9 @@ export default function PostInfoScreen() {
             </Pressable>
           </Pressable>
         </Section>
+        )}
 
-        {isOwner && (
+        {isOwner && onTab("overview") && (
           <Section>
             <Pressable style={styles.rowCenter} onPress={() => setEditing(true)}>
               <Icon name="Pencil" size={18} color="#FFFFFF" />
@@ -382,7 +417,7 @@ export default function PostInfoScreen() {
           </Section>
         )}
 
-        {isOwner && (
+        {isOwner && onTab("overview") && (
           <Section title={t("postInfo.visibility")} right={savingVisibility ? <ActivityIndicator color="#FFFFFF" size="small" /> : null}>
             {([false, true] as const).map((hidden) => {
               const active = !!post.isHidden === hidden;
@@ -402,12 +437,18 @@ export default function PostInfoScreen() {
 
         {/* Copies, royalties and owner extras belong to NFTs made in the
             market's Create tab; a post's mint is its 1,000 fractions. */}
-        {isMinted && tokenId && (post as any)?.nftOnly ? <CollectorPanel tokenId={tokenId} /> : null}
+        {showStatsPanel && infoTab === "ownership" && isMinted && !(post as any)?.nftOnly ? (
+          <Section title={t("postStats.holdersEarnTitle")}>
+            <Text style={styles.muted}>{t("postStats.holdersEarnBody", { n: formatCount(editionSupply) })}</Text>
+          </Section>
+        ) : null}
 
-        {!DIGITAL_PURCHASES_ENABLED && (isMinted || (isUnminted && isOwner)) && (
+        {onTab("ownership") && isMinted && tokenId && (post as any)?.nftOnly ? <CollectorPanel tokenId={tokenId} /> : null}
+
+        {onTab("ownership") && !DIGITAL_PURCHASES_ENABLED && (isMinted || (isUnminted && isOwner)) && (
           <WebPurchaseLink path={`/app/post/${tokenId}/info`} style={{ marginHorizontal: 16, marginTop: 12 }} />
         )}
-        {isMinted && DIGITAL_PURCHASES_ENABLED && (
+        {onTab("ownership") && isMinted && DIGITAL_PURCHASES_ENABLED && (
           <Section
             title={t("postInfo.fractionOwnership")}
             right={<Text style={styles.faint}>{t("postInfo.total", { count: editionSupply })}</Text>}
@@ -508,8 +549,8 @@ export default function PostInfoScreen() {
             (likes, dislikes, comments, like ratio) and views under Reach, so the
             owner only gets the post's tips here. */}
         {showStatsPanel ? (
-          DIGITAL_PURCHASES_ENABLED ? (
-            <Section title={t("tip.railTitle")}>
+          DIGITAL_PURCHASES_ENABLED && infoTab === "earnings" ? (
+            <Section title={t("postStats.tipsAllTime")}>
               <View style={styles.grid}>
                 <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />
               </View>
@@ -537,9 +578,9 @@ export default function PostInfoScreen() {
         )}
 
         {/* Who reacted - only the author gets person rows */}
-        {isOwner && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
+        {isOwner && onTab("audience") && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
 
-        {isPPV && DIGITAL_PURCHASES_ENABLED && (
+        {isPPV && DIGITAL_PURCHASES_ENABLED && onTab("earnings") && (
           <Section title={t("postInfo.payPerView")}>
             <View style={styles.grid}>
               <Stat icon="Ticket" value={String(ppvSales ?? 0)} label={t("postInfo.ppvSales")} />
@@ -558,7 +599,7 @@ export default function PostInfoScreen() {
           </Section>
         )}
 
-        {!!(post.name || post.description) && (
+        {onTab("overview") && !!(post.name || post.description) && (
           <Section title={t("postInfo.content")}>
             {!!post.name && <Text style={styles.value}>{post.name}</Text>}
             {!!post.description && <Text style={styles.muted}><PostStyledText text={post.description} /></Text>}
@@ -566,7 +607,7 @@ export default function PostInfoScreen() {
           </Section>
         )}
 
-        {!!post.videoUrl && (
+        {onTab("overview") && !!post.videoUrl && (
           <TranscriptSection
             key={tokenId}
             tokenId={post.tokenId ?? tokenId}
@@ -578,7 +619,7 @@ export default function PostInfoScreen() {
           />
         )}
 
-        {categories.length > 0 && (
+        {onTab("overview") && categories.length > 0 && (
           <Section title={t("postInfo.categories")}>
             <View style={styles.chips}>
               {categories.map((c) => (
