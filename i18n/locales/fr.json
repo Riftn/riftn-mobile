@@ -20556,7 +20556,17 @@
     "failed": "Impossible de mettre à jour vos dossiers",
     "empty": "Ce dossier est vide. Utilisez le bouton dossier sur un message enregistré pour le déplacer ici",
     "noFolders": "Aucun dossier pour l’instant. Créez-en un avec Nouveau dossier",
-    "back": "Retour"
+    "back": "Retour",
+    "saveTo": "Enregistrer dans",
+    "savedTo": "Enregistré dans {{name}}",
+    "you": "Vous",
+    "openInChat": "Ouvrir dans la discussion",
+    "gone": "Ce message n’est plus disponible",
+    "encrypted": "Message chiffré. Ouvrez la discussion pour le lire",
+    "locked": "Verrouillé. Ouvrez la discussion pour le débloquer",
+    "voice": "Message vocal",
+    "poll": "Sondage",
+    "file": "Fichier"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",
