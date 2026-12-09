@@ -3101,6 +3101,11 @@
   },
   "assistant": {
     "title": "AI Assistent",
+    "voiceNoteStart": "Spraakbericht opnemen",
+    "voiceNoteSend": "Spraakbericht versturen",
+    "voiceNoteCancel": "Spraakbericht annuleren",
+    "voiceNoteWorking": "Je spraakbericht wordt uitgeschreven…",
+    "voiceNoteNoSpeech": "Niets gehoord. Probeer opnieuw of typ het.",
     "welcome": "Gebruik het tekstveld of deze actieknoppen om te beginnen.",
     "welcomeAlt": "Hoi! Vraag me wat je wilt, of het nu over Riftn gaat of niet, ik kan helpen.",
     "thinking": "Aan het denken...",

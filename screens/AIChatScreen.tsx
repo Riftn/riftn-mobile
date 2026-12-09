@@ -2007,6 +2007,12 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
     void handleSend();
   }, [autoSendText, isLoading, restoring, input, setInput, handleSend]);
 
+  // A voice note is sent like a typed message, after anything already typed.
+  const sendVoiceNote = useCallback((spoken: string) => {
+    const typed = input.trim();
+    setAutoSendText(typed ? `${typed} ${spoken}` : spoken);
+  }, [input]);
+
   const handleHistoryOpen = useCallback(() => {
     refreshConversations();
     setHistoryVisible(true);
@@ -2343,6 +2349,8 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
             placeholder={studio ? t(studioSettings.mode === 'image' && IMAGE_MODELS[studioSettings.model]?.outpaint ? 'creator.expandPromptHint' : 'creator.studioPrompt') : undefined}
           sendLabel={studio ? t('creator.studioCreate') : undefined}
           onVoicePress={studio || showStage || !DIGITAL_PURCHASES_ENABLED ? undefined : toggleVoice}
+          onVoiceNote={studio || effectMode ? undefined : sendVoiceNote}
+          voiceNoteWallet={walletAddress}
           voiceActive={voice.isVoiceMode}
         />}
       </View>

@@ -2914,6 +2914,11 @@
   },
   "assistant": {
     "title": "Assistante",
+    "voiceNoteStart": "Enregistrer un message vocal",
+    "voiceNoteSend": "Envoyer le message vocal",
+    "voiceNoteCancel": "Annuler le message vocal",
+    "voiceNoteWorking": "Transcription de votre message vocal…",
+    "voiceNoteNoSpeech": "Rien entendu. Réessayez ou tapez-le.",
     "welcome": "Utilisez la zone de texte ci-dessous ou ces boutons pour commencer.",
     "welcomeAlt": "Salut ! Posez-moi n'importe quelle question, que ce soit lié à Riftn ou non, je peux aider.",
     "thinking": "Réflexion...",

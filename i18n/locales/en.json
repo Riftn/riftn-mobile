@@ -3088,6 +3088,11 @@
   },
   "assistant": {
     "title": "Assistant",
+    "voiceNoteStart": "Record a voice note",
+    "voiceNoteSend": "Send voice note",
+    "voiceNoteCancel": "Cancel voice note",
+    "voiceNoteWorking": "Writing up your voice note…",
+    "voiceNoteNoSpeech": "Didn't catch that. Try again or type it.",
     "welcome": "Use the text box below or these action buttons to get started.",
     "welcomeAlt": "Hi! Ask me anything, whether it's Riftn related or not, I can help.",
     "thinking": "Thinking...",
