@@ -12,7 +12,7 @@ import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
  * proven on-chain write path in this app.
  */
 import { appLocale } from "../libs/date.util";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -40,6 +40,7 @@ import ShareLinkButton from "../components/common/ShareLinkButton";
 import { ShareLinks } from "../navigation/linking.config";
 import Avatar from "../components/common/Avatar";
 import { theme } from "../theme";
+import { useKitColors } from "../components/page/PageKit";
 import { getAvatarUrl } from "../libs/misc";
 import { toastError } from "../libs/toast";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -47,6 +48,8 @@ import { useUserProfileSheet } from "../context/UserProfileSheetContext";
 import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { DhbCoin } from "../components/common/DhbCoin";
+import { readVariants, variantPrice } from "../libs/store-variants";
+import { useSellerTakesMessages } from "../hooks/useSellerTakesMessages";
 import {
   useStoreListing,
   useTokenPrices,
@@ -115,6 +118,7 @@ const ReviewRow: React.FC<{ review: StoreReview }> = ({ review }) => (
 
 export default function ListingDetailScreen() {
   const { t } = useTranslation();
+  const kit = useKitColors();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.ListingDetail>>();
@@ -134,12 +138,20 @@ export default function ListingDetailScreen() {
   const createReview = useCreateReview();
 
   const [imgIdx, setImgIdx] = useState(0);
+  const [variantId, setVariantId] = useState<string | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [rating, setRating] = useState(0);
   const [reviewText, setReviewText] = useSurfaceDraft("screens/ListingDetailScreen.tsx:reviewText", "");
 
   const dhbPrice = prices?.DHB ?? 0;
-  const priceUsd = Number(listing?.price ?? 0);
+  const variants = useMemo(() => readVariants(listing?.variants), [listing?.variants]);
+  const variant = variants.find((v) => v.id === variantId) ?? null;
+  // Pre-pick the first option in stock so Buy works straight away.
+  useEffect(() => {
+    if (variants.length === 0) return;
+    setVariantId((cur) => (cur && variants.some((v) => v.id === cur) ? cur : (variants.find((v) => v.stock !== 0) ?? variants[0]).id));
+  }, [variants]);
+  const priceUsd = variantPrice(Number(listing?.price ?? 0), variant);
   // Round up so a fractional DHB price never underpays the seller.
   const priceDhb = dhbPrice > 0 ? Math.ceil(priceUsd / dhbPrice) : 0;
 
@@ -149,7 +161,19 @@ export default function ListingDetailScreen() {
   );
   const sellerAddress = (listing?.wallet_address || listing?.stores?.wallet_address || "").toLowerCase();
   const isSelf = !!myWallet && myWallet === sellerAddress;
-  const soldOut = listing?.stock_quantity === 0;
+  const soldOut = variant ? variant.stock === 0 : listing?.stock_quantity === 0;
+  const takesMessages = useSellerTakesMessages(sellerAddress);
+  const messageSeller = () => {
+    if (!isAuthed) {
+      navigation.navigate(ScreenNames.SignIn);
+      return;
+    }
+    navigation.navigate(ScreenNames.Chat, {
+      targetAddress: sellerAddress,
+      title: listing?.stores?.name || shortAddr(sellerAddress),
+      targetUser: { address: sellerAddress, displayName: listing?.stores?.name },
+    });
+  };
   // Print-on-demand listings are bought on the provider's site, never through DHB checkout.
   const podUrl = listing?.external_url ? parsePodUrl(listing.external_url) : null;
   const { avg, count } = averageRating(reviews.data);
@@ -289,14 +313,45 @@ export default function ListingDetailScreen() {
                 {listing.is_digital ? t("stores.digital") : t("stores.detail.physical")}
               </Text>
             </View>
-            {typeof listing.stock_quantity === "number" && (
+            {typeof (variant ? variant.stock : listing.stock_quantity) === "number" && (
               <View style={styles.tag}>
                 <Text style={styles.tagText}>
-                  {t("stores.detail.inStock", { count: listing.stock_quantity })}
+                  {t("stores.detail.inStock", { count: (variant ? variant.stock : listing.stock_quantity) as number })}
                 </Text>
               </View>
             )}
           </View>
+
+          {variants.length > 0 && (
+            <View style={{ marginTop: 14 }}>
+              <Text style={styles.optionsTitle}>{t("stores.pickOption", "Pick an option")}</Text>
+              <View style={styles.optionWrap} accessibilityRole="radiogroup">
+                {variants.map((v) => {
+                  const selected = v.id === variantId;
+                  const out = v.stock === 0;
+                  return (
+                    <Pressable
+                      key={v.id}
+                      onPress={() => setVariantId(v.id)}
+                      disabled={out}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected, disabled: out }}
+                      style={out ? { opacity: 0.45 } : undefined}
+                    >
+                      {/* Fill sits on an inner View: Pressable fills get repainted by the theme pass. */}
+                      <View style={[styles.option, selected && { backgroundColor: kit.activeBg, borderColor: kit.activeBg }]}>
+                        <Text style={[styles.optionText, selected && { color: kit.activeInk }]}>
+                          {v.label}
+                          {v.price != null ? `  ${money(v.price)}` : ""}
+                          {out ? ` · ${t("stores.soldOut")}` : ""}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )}
 
           {count > 0 && (
             <View style={styles.ratingRow}>
@@ -374,6 +429,12 @@ export default function ListingDetailScreen() {
               <Text style={styles.buyBtnText}>{t("liveShop.buyNow")}</Text>
             </Pressable>
           )}
+          {takesMessages && (
+            <Pressable onPress={messageSeller} style={styles.messageBtn} accessibilityRole="button">
+              <Icon name="MessageSquare" size={16} color="#FFFFFF" />
+              <Text style={styles.messageBtnText}>{t("stores.messageSeller", "Message seller")}</Text>
+            </Pressable>
+          )}
           <EarnNftStrip action="buy_product" targetId={listing.id} style={{ marginTop: 16 }} />
           {/* Reviews */}
           <Text style={styles.sectionTitle}>
@@ -416,6 +477,7 @@ export default function ListingDetailScreen() {
       <CheckoutSheet
         tokenId={null}
         listing={listing}
+        variantId={variant?.id ?? null}
         visible={checkoutOpen}
         onClose={() => {
           setCheckoutOpen(false);
@@ -520,6 +582,31 @@ const styles = StyleSheet.create({
   },
   buyBtnDisabled: { opacity: 0.45 },
   buyBtnText: { color: "#000000", fontSize: 15, fontWeight: "700" },
+  optionsTitle: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", marginBottom: 8 },
+  optionWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  option: {
+    minHeight: 36,
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.14)",
+    backgroundColor: "rgba(255,255,255,0.06)",
+  },
+  optionText: { color: "#E4E4E7", fontSize: 13, fontWeight: "600" },
+  messageBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 10,
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
+    backgroundColor: "rgba(255,255,255,0.06)",
+  },
+  messageBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   buyHint: { color: "#808089", fontSize: 12, textAlign: "center", marginTop: 8 },
 
   sectionTitle: {

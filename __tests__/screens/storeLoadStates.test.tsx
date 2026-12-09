@@ -1,6 +1,7 @@
 import { storage as draftStorage } from '../../libs/storage';
 import { __resetDraftCacheForTests } from '../../libs/draft-cache';
-jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'draft-test' }) }));
+jest.mock('../../context/AuthContext', () => ({ useUser: () => ({ address: 'draft-test' }), useAuthState: () => ({ isSignedIn: true, needsUsername: false }) }));
+jest.mock('../../hooks/useSellerTakesMessages', () => ({ useSellerTakesMessages: () => false }));
 import React from 'react';
 import { readdirSync, readFileSync } from 'fs';
 import { join, resolve } from 'path';

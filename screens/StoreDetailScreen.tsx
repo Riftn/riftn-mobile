@@ -5,13 +5,14 @@
  * banner, identity and its active listings.
  */
 import { appLocale } from "../libs/date.util";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   FlatList,
+  ScrollView,
   useWindowDimensions,
 } from "react-native";
 
@@ -28,6 +29,12 @@ import ScreenHeader from "../components/ScreenHeader";
 import ShareLinkButton from "../components/common/ShareLinkButton";
 import { ShareLinks } from "../navigation/linking.config";
 import Avatar from "../components/common/Avatar";
+import { fromPrice, readVariants } from "../libs/store-variants";
+import { useSellerTakesMessages } from "../hooks/useSellerTakesMessages";
+import { useAuthState } from "../context/AuthContext";
+
+/** Category slugs in the order a store page lists them. */
+const CATEGORY_ORDER = ["merch", "art", "digital", "service", "other"] as const;
 import { theme } from "../theme";
 import { getAvatarUrl } from "../libs/misc";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -108,6 +115,32 @@ export default function StoreDetailScreen() {
   }, [linkedListingId, navigation]);
 
   const cardWidth = (screenW - H_PADDING * 2 - GRID_GAP) / 2;
+  // Two or more categories: one sideways row of cards per category.
+  const groups = useMemo(
+    () =>
+      CATEGORY_ORDER.map((category) => ({
+        category,
+        items: listings.filter((l) => ((CATEGORY_ORDER as readonly string[]).includes(l.category) ? l.category : "other") === category),
+      })).filter((g) => g.items.length > 0),
+    [listings],
+  );
+  const grouped = groups.length > 1;
+  const rowCardWidth = Math.round(cardWidth * 0.9);
+
+  const { isSignedIn, needsUsername } = useAuthState();
+  const sellerAddress = String(store?.wallet_address || "").toLowerCase();
+  const takesMessages = useSellerTakesMessages(sellerAddress);
+  const messageSeller = () => {
+    if (!isSignedIn || needsUsername) {
+      navigation.navigate(ScreenNames.SignIn);
+      return;
+    }
+    navigation.navigate(ScreenNames.Chat, {
+      targetAddress: sellerAddress,
+      title: store?.name || t("stores.store"),
+      targetUser: { address: sellerAddress, displayName: store?.name },
+    });
+  };
 
   const header = (
     // The page's gutter is cancelled so the section runs as wide as the kit
@@ -132,22 +165,30 @@ export default function StoreDetailScreen() {
         </View>
       </View>
       {!!store?.description && <Text style={styles.storeDesc}>{store.description}</Text>}
+      {takesMessages && (
+        <Pressable onPress={messageSeller} style={styles.messageBtn} accessibilityRole="button">
+          <Icon name="MessageSquare" size={16} color="#FFFFFF" />
+          <Text style={styles.messageBtnText}>{t("stores.messageSeller", "Message seller")}</Text>
+        </Pressable>
+      )}
       <View style={{ height: 16 }} />
     </PageSection>
   );
 
-  const renderItem = ({ item }: { item: StoreListing }) => {
+  const renderCard = (item: StoreListing, width: number) => {
     const imgs = Array.isArray(item.images) ? item.images : [];
     const img = imgs[0] ?? null;
+    const lowest = fromPrice(Number(item.price), readVariants(item.variants));
     return (
       <Pressable
-        style={[styles.card, { width: cardWidth }]}
+        key={item.id}
+        style={[styles.card, { width }]}
         onPress={() =>
           navigation.navigate(ScreenNames.ListingDetail, { listingId: item.id, listing: item })
         }
       >
-        <View style={[styles.thumbWrap, { height: cardWidth }]}>
-          <StoreThumbnail uri={img} width={cardWidth} />
+        <View style={[styles.thumbWrap, { height: width }]}>
+          <StoreThumbnail uri={img} width={width} />
           {!!item.external_url && (
             <View className="dark-surface" style={styles.podPill}>
               <Text style={styles.podText} numberOfLines={1}>
@@ -165,11 +206,31 @@ export default function StoreDetailScreen() {
           <Text style={styles.cardTitle} numberOfLines={2}>
             {item.title}
           </Text>
-          <Text style={styles.cardPrice}>{money(item.price)}</Text>
+          <Text style={styles.cardPrice}>
+            {lowest != null ? `${t("stores.fromPrice", "From")} ${money(lowest)}` : money(item.price)}
+          </Text>
         </View>
       </Pressable>
     );
   };
+  const renderItem = ({ item }: { item: StoreListing }) => renderCard(item, cardWidth);
+  const renderGroup = ({ item: group }: { item: (typeof groups)[number] }) => (
+    <View>
+      <Text style={styles.groupTitle}>
+        {t(`stores.categories.${group.category}`, { defaultValue: group.category })} · {group.items.length}
+      </Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -H_PADDING }}
+        contentContainerStyle={{ gap: GRID_GAP, paddingHorizontal: H_PADDING }}
+        snapToInterval={rowCardWidth + GRID_GAP}
+        decelerationRate="fast"
+      >
+        {group.items.map((item) => renderCard(item, rowCardWidth))}
+      </ScrollView>
+    </View>
+  );
 
   return (
     <View style={styles.root}>
@@ -203,13 +264,14 @@ export default function StoreDetailScreen() {
           action={<KitButton variant="quiet" label={t("common.goBack")} onPress={leave} />}
         />
       ) : (
-        <FlatList
-          data={listings}
-          keyExtractor={(l) => l.id}
-          numColumns={2}
-          columnWrapperStyle={{ gap: GRID_GAP }}
+        <FlatList<any>
+          key={grouped ? "rows" : "grid"}
+          data={grouped ? groups : listings}
+          keyExtractor={(row: any) => (grouped ? row.category : row.id)}
+          numColumns={grouped ? 1 : 2}
+          columnWrapperStyle={grouped ? undefined : { gap: GRID_GAP }}
           ListHeaderComponent={header}
-          renderItem={renderItem}
+          renderItem={grouped ? (renderGroup as any) : (renderItem as any)}
           contentContainerStyle={{
             paddingHorizontal: H_PADDING,
             paddingBottom: insets.bottom + 24,
@@ -246,6 +308,23 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 60 },
 
   headerSection: { marginBottom: 4 },
+  groupTitle: { color: "#D4D4D8", fontSize: 12, fontWeight: "600", marginBottom: 8, marginTop: 4 },
+  messageBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "flex-start",
+    gap: 8,
+    marginTop: 12,
+    marginHorizontal: 16,
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
+    backgroundColor: "rgba(255,255,255,0.06)",
+  },
+  messageBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   islandBtn: {
     width: 36,
     height: 36,

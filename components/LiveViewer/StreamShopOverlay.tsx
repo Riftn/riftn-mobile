@@ -131,11 +131,14 @@ function CheckoutSheetInner({
   listing,
   visible,
   onClose,
+  variantId,
 }: {
   tokenId: string | number | null | undefined;
   listing: StreamProductListing | null;
   visible: boolean;
   onClose: () => void;
+  /** The option (size, colour...) picked on the product screen, if it has options. */
+  variantId?: string | null;
 }) {
   const { t } = useTranslation();
   const yielded = useYieldToWalletUnlock(visible);
@@ -187,7 +190,7 @@ function CheckoutSheetInner({
     // A new quote is a new purchase; any hash held for the old one is spent.
     setPaidHash(null);
     getQuote
-      .mutateAsync(listing.id)
+      .mutateAsync({ listingId: listing.id, variantId: variantId ?? null })
       .then((q) => {
         if (!cancelled) setQuote(q);
       })
@@ -198,7 +201,7 @@ function CheckoutSheetInner({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, listing?.id, setNotes, setShipping]);
+  }, [visible, listing?.id, variantId, setNotes, setShipping]);
 
   if (!listing) return null;
 
@@ -250,7 +253,7 @@ function CheckoutSheetInner({
         >
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-white font-semibold text-base flex-1 mr-3" numberOfLines={1}>
-              {listing.title}
+              {quote?.variantLabel ? `${listing.title} · ${quote.variantLabel}` : listing.title}
             </Text>
             <TouchableOpacity onPress={onClose} hitSlop={10}>
               <X size={20} color="#a1a1aa" />

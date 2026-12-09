@@ -71,6 +71,9 @@ export interface LiveQuote {
   chainId: number;
   isDigital: boolean;
   stockRemaining: number | null;
+  /** The option (size, colour...) this quote is for, when the listing has options. */
+  variantId?: string | null;
+  variantLabel?: string | null;
   /** DHB is ERC20Pausable and currently paused; a transfer would revert. */
   paymentsFrozen: boolean;
 }
@@ -309,8 +312,14 @@ export function useLiveCheckout(
   const key = tokenId == null ? null : String(tokenId);
 
   const getQuote = useMutation({
-    mutationFn: (listingId: string) =>
-      callFn<LiveQuote>("live-checkout", { action: "quote", tokenId: key, listingId }, wallet),
+    mutationFn: (target: string | { listingId: string; variantId?: string | null }) => {
+      const { listingId, variantId } = typeof target === "string" ? { listingId: target, variantId: null } : target;
+      return callFn<LiveQuote>("live-checkout", { action: "quote", tokenId: key, listingId, variantId: variantId ?? undefined }, wallet).then((quote) => {
+        // A checkout that doesn't know options yet would charge the base price and drop the pick.
+        if (variantId && !quote?.variantId) throw new Error(i18n.t("stores.optionsCheckoutSoon", "Buying with options opens shortly. Please try again in a little while."));
+        return quote;
+      });
+    },
   });
 
   const buy = useMutation({
@@ -348,6 +357,7 @@ export function useLiveCheckout(
               action: "confirm",
               tokenId: key,
               listingId: quote.listingId,
+              variantId: quote.variantId ?? undefined,
               txHash: hash,
               shippingAddress,
               notes,
