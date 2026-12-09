@@ -4,6 +4,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { MINIMAL_HAIRLINE } from "../../theme/colors";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { avatarRadius } from "../../libs/avatar-shape";
+import { ColourfulChatCard, useColourful } from "./ColourfulChat";
 
 /*
  * Messages: the clean list (picked 2026-11-24, replaces the glass cards).
@@ -46,6 +47,9 @@ function ChatCardComponent({
   const { isMinimal } = useAppTheme();
   const accent = useChatCardAccent();
   const { messagesPills } = useAppPrefs();
+  // Colourful: each chat is its own rounded glowing card (karincatraders' mocks).
+  const colourful = useColourful();
+  if (colourful) return <ColourfulChatCard unread={unread} checked={checked} testID={testID}>{children}</ColourfulChatCard>;
   // Pill look: the round count says it, no dot on the edge.
   if (messagesPills) unread = false;
   // The clean list (2026-11-24, phones): no card, a hairline that starts

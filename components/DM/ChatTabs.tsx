@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import { glowLine } from "../ui/glow";
 import { useChatCardAccent } from "./ChatCard";
+import { CF_CHIP, CF_INK_2, CF_ME, CF_TAB_LINE, CF_TAB_OFF, GradientFill, useColourful } from "./ColourfulChat";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { MAX_CHAT_TAB_NAME } from "../../services/dm/dm.api";
 import type { ChatTabView } from "../../hooks/useChatTabs";
@@ -22,6 +23,12 @@ const PILL = { ...CHIP, height: 34, borderRadius: 17, paddingHorizontal: 16, mar
 // same as the web tabs on Messages and /chat (no filled pill).
 const BEAM = { position: "absolute" as const, left: 12, right: 12, bottom: 0, height: 2, borderRadius: 2 };
 const SHEET_BG = "#0e0e10";
+// Colourful tabs: glossy pills with button corners (web styles/colourful-chat.css).
+const CF_TAB = { ...CHIP, height: 34, borderRadius: 10, paddingHorizontal: 14, marginRight: 2 };
+const CF_TAB_FILL = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0, borderRadius: 10, borderWidth: 1, overflow: "hidden" as const };
+const CF_TAB_OFF_EDGE = { backgroundColor: CF_TAB_OFF, borderColor: CF_TAB_LINE };
+const CF_TAB_ON_EDGE = { borderColor: "rgba(214,190,255,0.6)", boxShadow: "0px 0px 16px rgba(139,92,255,0.55)" };
+const CF_COUNT = { minWidth: 18, height: 18, borderRadius: 6, paddingHorizontal: 5, alignItems: "center" as const, justifyContent: "center" as const, overflow: "hidden" as const };
 
 /**
  * Groups on/off in the tab row, right after Saved (Requests 14565c2a). Off, the
@@ -82,6 +89,8 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
   // Settings → Appearance → "Pill tabs in Messages": the open tab is a filled
   // pill (white on dark, black on light), the others a soft grey pill.
   const { messagesPills: pills } = useAppPrefs();
+  // Colourful: glossy pills, the open one in the violet gradient (karincatraders' mocks).
+  const cf = useColourful();
   const scroller = useRef<ScrollView>(null);
   const xs = useRef<Record<string, number>>({});
   useEffect(() => {
@@ -114,17 +123,27 @@ export function ChatTabBar({ tabs, active, unread, onSelect, onNew, onManage, on
             onPress={() => onSelect(tab.id)}
             onLongPress={() => onHold(tab)}
             delayLongPress={350}
-            style={pills ? PILL : CHIP}
+            style={cf ? CF_TAB : pills ? PILL : CHIP}
           >
-            {pills && <View pointerEvents="none" testID="chat-tab-pill" style={[StyleSheet.absoluteFill, { borderRadius: 17, backgroundColor: on ? "#FFFFFF" : "rgba(255,255,255,0.09)" }]} />}
-            {on && !pills && <View pointerEvents="none" testID="chat-tab-beam" style={[BEAM, glowLine(accent)]} />}
+            {cf && (
+              <View pointerEvents="none" testID="chat-tab-cf" style={[CF_TAB_FILL, on ? CF_TAB_ON_EDGE : CF_TAB_OFF_EDGE]}>
+                {on ? <GradientFill colors={CF_ME} /> : null}
+              </View>
+            )}
+            {!cf && pills && <View pointerEvents="none" testID="chat-tab-pill" style={[StyleSheet.absoluteFill, { borderRadius: 17, backgroundColor: on ? "#FFFFFF" : "rgba(255,255,255,0.09)" }]} />}
+            {on && !pills && !cf && <View pointerEvents="none" testID="chat-tab-beam" style={[BEAM, glowLine(accent)]} />}
             {!!tab.emoji && <Text style={{ fontSize: 13 }}>{tab.emoji}</Text>}
-            <Text style={{ color: pills ? (on ? "#0b0b0c" : "#FFFFFF") : on ? "#fff" : "#A1A1AA", fontSize: 13, fontWeight: "600" }} numberOfLines={1}>{tab.name}</Text>
-            {n > 0 && (
+            <Text style={{ color: cf ? (on ? "#fff" : CF_INK_2) : pills ? (on ? "#0b0b0c" : "#FFFFFF") : on ? "#fff" : "#A1A1AA", fontSize: 13, fontWeight: "600" }} numberOfLines={1}>{tab.name}</Text>
+            {n > 0 && (cf ? (
+              <View style={[CF_COUNT, on ? { backgroundColor: "#FFFFFF" } : null]}>
+                {on ? null : <GradientFill colors={CF_CHIP} />}
+                <Text style={{ color: on ? "#5B2FD6" : "#FFFFFF", fontSize: 11, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{n > 99 ? "99+" : String(n)}</Text>
+              </View>
+            ) : (
               <View style={{ minWidth: 18, height: 18, borderRadius: pills ? 9 : 6, paddingHorizontal: 5, alignItems: "center", justifyContent: "center", backgroundColor: pills ? (on ? "#0b0b0c" : "#FFFFFF") : on ? accent : "rgba(255,255,255,0.09)" }}>
                 <Text style={{ color: pills ? (on ? "#FFFFFF" : "#0b0b0c") : on ? accentInk : "#D4D4D8", fontSize: 11, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{n > 99 ? "99+" : String(n)}</Text>
               </View>
-            )}
+            ))}
           </Pressable>
           {after?.id === tab.id && after.node}
           </React.Fragment>

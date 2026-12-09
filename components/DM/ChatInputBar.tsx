@@ -69,6 +69,7 @@ import type { StudioResult } from "../Upload/PhotoStudio";
 import type { StudioEdits } from "../Upload/studioPaint";
 import { stripBold } from "../../libs/bold-markup";
 import { localizeDmCallPreview } from "../../libs/callNote";
+import { CF_ME, ColourfulComposerFrame, GradientFill, useColourful } from "./ColourfulChat";
 
 // The post composer's photo editor (crop, looks, adjust, draw, text). Skia,
 // so only on builds that carry it.
@@ -179,6 +180,9 @@ const TYPING_HEARTBEAT_MS = 2000;
 const CONTROL = 38;
 const CONTROL_BOX = { width: CONTROL, height: CONTROL } as const;
 const INPUT_BOX = { minHeight: 52, maxHeight: 128 } as const;
+/** Colourful's send key: the violet gradient, button corners, a soft glow. */
+const ICON_ABOVE = { zIndex: 1 } as const;
+const CF_SEND_KEY = { position: "absolute" as const, top: 3, left: 3, right: 3, bottom: 3, borderRadius: 10, overflow: "hidden" as const, boxShadow: "0px 0px 12px rgba(139,92,255,0.55)" };
 /* Dark values in every theme: System Light's tone pass turns greys around. */
 const ICON = "#A1A1AA";
 const ICON_ACTIVE = "#F4F4F5";
@@ -237,6 +241,8 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
   usePerfProbe("ChatInputBar");
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
+  // Colourful: the composer is one rounded glass bar with a lit send key.
+  const colourful = useColourful();
   const inputRef = useRef<TextInput>(null);
   const keyboardSwap = useKeyboardSwap(inputRef);
   // Once, the first time the box is typeable: a new chat starts disabled
@@ -877,7 +883,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
 
   return (
     <>
-      <View className="border-t border-white/25">
+      <View className={colourful ? undefined : "border-t border-white/25"}>
         {/* Reply-to preview */}
         {replyTo && (
           <Animated.View
@@ -1163,6 +1169,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
               row of tools under them (+, emoji, photo, mic, translate, AI,
               send). What a DM has on top of that (files, tip, poll, schedule,
               note) lives in the drawer the + opens. */}
+          <ColourfulComposerFrame>
           <View className="mx-3 mt-3" style={INPUT_BOX}>
             <TextInput
               // A fresh field per edit: iOS keeps the old content height
@@ -1290,14 +1297,20 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
                 accessibilityState={{ disabled: !showSendButton || sending || enhancing }}
                 testID="dm-send"
               >
+                {colourful && showSendButton && !sending ? (
+                  <View pointerEvents="none" style={CF_SEND_KEY}><GradientFill colors={CF_ME} /></View>
+                ) : null}
                 {sending ? (
                   <ActivityIndicator size={18} color={ICON_ACTIVE} />
                 ) : (
-                  <Icon name={editingMessage ? "Check" : "Send"} size={22} color={showSendButton ? ICON_ACTIVE : ICON_OFF} />
+                  <View style={ICON_ABOVE}>
+                    <Icon name={editingMessage ? "Check" : "Send"} size={colourful && showSendButton ? 18 : 22} color={showSendButton ? ICON_ACTIVE : ICON_OFF} />
+                  </View>
                 )}
               </TouchableOpacity>
             )}
           </View>
+          </ColourfulComposerFrame>
           {trayOpen ? (
             <Animated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(100)} style={TRAY} testID="dm-tray">
               {trayOptions.map((o) => (

@@ -6,8 +6,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useAppTheme } from '../../context/ThemeContext';
 import { useAppPrefs } from '../../hooks/useAppPrefs';
+import { CF_CHIP, GradientFill, useColourful } from './ColourfulChat';
 
 const RING_MS = 1500;
+const CF_CHIP_BOX = { overflow: 'hidden' as const, boxShadow: '0px 0px 10px rgba(255,79,163,0.45)' };
 
 function SideLine({ progress, side, echo, color }: { progress: SharedValue<number>; side: number; echo: number; color: string }) {
   const style = useAnimatedStyle(() => {
@@ -43,6 +45,8 @@ export default memo(function UnreadCountChip({ count }: { count: number }) {
 function Chip({ count }: { count: number }) {
   const { isLight } = useAppTheme();
   const { messagesPills: pills } = useAppPrefs();
+  // Colourful: the pink-violet chip with a white number.
+  const cf = useColourful();
   const reduced = useReducedMotion();
   const progress = useSharedValue(1);
   const last = useRef(0);
@@ -69,8 +73,9 @@ function Chip({ count }: { count: number }) {
       <Animated.View pointerEvents="none" style={[{
         position: 'absolute', left: -2, right: -2, top: -2, bottom: -2, borderRadius: 8, backgroundColor: red,
       }, rim]} />
-      <View className="bg-white rounded-[6px] min-w-[18px] h-[18px] items-center justify-center px-1" style={pills ? { borderRadius: 9, minWidth: 20, height: 20 } : undefined}>
-        <Text className="text-[10px] text-black font-bold">{label}</Text>
+      <View className="bg-white rounded-[6px] min-w-[18px] h-[18px] items-center justify-center px-1" style={[pills ? { borderRadius: 9, minWidth: 20, height: 20 } : null, cf ? CF_CHIP_BOX : null]}>
+        {cf ? <GradientFill colors={CF_CHIP} /> : null}
+        <Text className="text-[10px] text-black font-bold" style={cf ? { color: '#fff' } : undefined}>{label}</Text>
       </View>
       <Animated.View pointerEvents="none" style={[{
         position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 6, backgroundColor: red,
