@@ -883,7 +883,9 @@ const MyStoreTab: React.FC<{ isAuthed: boolean; onSignIn: () => void; intent?: S
             contentFit="cover"
           />
         )}
-        <View style={styles.storeHeaderScrim} />
+        {/* The scrim only exists to keep text readable over a banner photo. Without
+            one it turned into a mid-grey slab under dark text in System Light. */}
+        {!!activeStore?.banner_url && <View style={styles.storeHeaderScrim} />}
         <View style={styles.storeHeaderRow}>
           <Avatar
             uri={storageImage(activeStore?.avatar_url, 48)}
