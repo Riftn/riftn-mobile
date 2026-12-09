@@ -73,6 +73,20 @@ export function getMyAppTokens(): Promise<AppTokensAccount> {
   return apiClient.get<AppTokensAccount>("/app-tokens/me");
 }
 
+/** What the signed-in affiliate has been paid from their invites' fees (20% direct, 5% secondary). */
+export interface AffiliateTokenEarnings {
+  symbol: string;
+  l1: string;
+  l2: string;
+  total: string;
+  l1UsdCents: number;
+  l2UsdCents: number;
+}
+
+export function getMyAffiliateEarnings(): Promise<AffiliateTokenEarnings> {
+  return apiClient.fetch<AffiliateTokenEarnings>("/app-tokens/affiliate-earnings", { quiet: true });
+}
+
 export function findAppTokenRecipient(to: string): Promise<AppTokenPerson> {
   return apiClient.fetch<AppTokenPerson>("/app-tokens/recipient", { params: { to }, quiet: true });
 }

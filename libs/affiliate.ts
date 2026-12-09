@@ -10,6 +10,7 @@ import { shareProfile } from "./misc";
 import { withWalletHeader } from "./supabase-wallet-client";
 import { setShareRefCode } from "./shareRef";
 import { translateCopy as _translateCopy } from "../i18n/copy";
+import { getMyAffiliateEarnings } from "../services/app-tokens.service";
 
 export const AFFILIATE_COMMISSION_PCT = 20;
 /** Direct (tier 1) commission — you invited them. */
@@ -225,8 +226,8 @@ export async function resolveInviteCode(
 
 // ── Stats ───────────────────────────────────────────────────────────────────
 // Ported from the web app's lib/affiliate.ts so both clients read the same
-// Supabase tables (affiliate_referrals / affiliate_earnings) with identical
-// tier maths.
+// Supabase tables (affiliate_referrals) with identical tier maths. Earnings
+// come from the server, which pays them in app tokens.
 
 /** A single account you referred — the "who", not just the count. */
 export type AffiliateReferralEntry = {
@@ -300,13 +301,12 @@ export async function loadAffiliateStats(
       .ilike("l2_owner_address", addr)
       .order("created_at", { ascending: false })
       .limit(REFERRAL_LIST_CAP) as unknown as Promise<{ data: ReferralRow[] | null; count: number | null }>,
-    withWalletHeader(
-      // @ts-ignore
-      supabase
-        .from("affiliate_earnings" as never)
-        .select("commission_cents,currency,tier"),
-      addr,
-    ) as unknown as Promise<{ data: Array<{ commission_cents: number; currency: string; tier: number }> | null }>,
+    // Commissions are paid in app tokens by the server; a failed read shows
+    // nothing earned rather than blocking the page.
+    Promise.resolve()
+      .then(() => getMyAffiliateEarnings())
+      .then((data) => ({ data, error: null }))
+      .catch(() => ({ data: null, error: null })) as Promise<{ data: { l1UsdCents: number; l2UsdCents: number } | null; error: null }>,
     withWalletHeader(
       // @ts-ignore - RPC is introduced by the shared affiliate migration
       supabase.rpc("get_affiliate_page_stats" as never),
@@ -337,9 +337,8 @@ export async function loadAffiliateStats(
   const l1List = mapReferralRows(refRes.data).map(row => ({ ...row, subId: subByAddress.get(row.address) ?? null }));
   const l2List = mapReferralRows(l2RefRes.data);
 
-  const rows = earnRes.data ?? [];
-  const l1EarnedCents = rows.filter((r) => r.tier !== 2).reduce((s, r) => s + (r.commission_cents ?? 0), 0);
-  const l2EarnedCents = rows.filter((r) => r.tier === 2).reduce((s, r) => s + (r.commission_cents ?? 0), 0);
+  const l1EarnedCents = Math.max(0, Number(earnRes.data?.l1UsdCents) || 0);
+  const l2EarnedCents = Math.max(0, Number(earnRes.data?.l2UsdCents) || 0);
   const code = codeRes?.code ?? null;
   if (code) setShareRefCode(code);
   // @ts-ignore - customization columns are introduced by the shared migration
@@ -362,7 +361,7 @@ export async function loadAffiliateStats(
     totalEarnedCents: l1EarnedCents + l2EarnedCents,
     l1EarnedCents,
     l2EarnedCents,
-    currency: (rows[0]?.currency || "usd").toUpperCase(),
+    currency: "USD",
     totalViews: Number(view?.total_views ?? 0),
     uniqueVisitors: Number(view?.unique_visitors ?? 0),
     views30d: Number(view?.views_30d ?? 0),
