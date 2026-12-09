@@ -10,6 +10,9 @@ import { ensureWalletSession } from './wallet-session';
 const KEY = 'dehub-affiliate-first-touch';
 const INSTALL_REFERRER_READ_KEY = 'dehub-install-referrer-read';
 const TTL = 90 * 86400_000;
+const VISITOR_KEY = 'dehub-affiliate-visitor';
+// Server and phone clocks can disagree a little.
+const CLOCK_GRACE_MS = 10 * 60_000;
 let writes: Promise<unknown> = Promise.resolve();
 const attributed = new Set<string>();
 
@@ -30,7 +33,33 @@ async function readTouch(): Promise<(ReferralTouch & { expiresAt: number }) | nu
   } catch { return null; }
 }
 
-export function captureAffiliateUrl(url: string): Promise<void> {
+async function visitorId(): Promise<string> {
+  const existing = await AsyncStorage.getItem(VISITOR_KEY);
+  if (existing) return existing;
+  const fresh = typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  await AsyncStorage.setItem(VISITOR_KEY, fresh);
+  return fresh;
+}
+
+/**
+ * Count an invite link that opened in the app as a link visit, the same as
+ * web does for riftn.com/r/CODE. Without it, people who joined from the app
+ * showed up as joins with no visit and the joined share went over 100%.
+ */
+async function recordAppVisit(code: string, viewer?: string | null): Promise<void> {
+  try {
+    await supabase.rpc('record_affiliate_page_view' as never, {
+      p_code: code,
+      p_visitor_id: await visitorId(),
+      p_source: 'app',
+      p_viewer_address: viewer?.toLowerCase() || null,
+    } as never);
+  } catch { /* counting a visit must never block the link */ }
+}
+
+export function captureAffiliateUrl(url: string, viewer?: string | null): Promise<void> {
   const touch = referralFromUrl(url);
   if (!touch) return Promise.resolve();
   const expiresAt = Date.now() + TTL;
@@ -40,6 +69,7 @@ export function captureAffiliateUrl(url: string): Promise<void> {
   const next = writes.catch(() => undefined).then(async () => {
     if (await readTouch()) return;
     await AsyncStorage.setItem(KEY, JSON.stringify(stored));
+    if (!touch.liveShare) void recordAppVisit(touch.code, viewer);
   });
   writes = next;
   return next;
@@ -63,7 +93,12 @@ export async function attributePendingReferral(wallet: string, accountCreatedAt?
   await writes.catch(() => undefined);
   const touch = await readTouch();
   if (!touch) return;
-  if (touch.liveShare && !(Date.parse(accountCreatedAt ?? '') > touch.expiresAt - TTL)) return;
+  // Only a new account counts: one created after the link first opened.
+  // Someone who already had an account and taps a link is a visitor, not a join.
+  const arrival = touch.expiresAt - TTL;
+  const created = Date.parse(accountCreatedAt ?? '');
+  if (!Number.isFinite(created)) return;
+  if (!(created > (touch.liveShare ? arrival : arrival - CLOCK_GRACE_MS))) return;
   const key = `${wallet.toLowerCase()}:${touch.code}:${touch.subId ?? ''}`;
   if (attributed.has(key)) return;
   if (!await ensureWalletSession(wallet)) throw new Error('Sign in to attribute a referral');
@@ -81,7 +116,7 @@ export function watchAffiliateAttribution(wallet: string | null, accountCreatedA
   const handle = async (url?: string | null, attempt = 0) => {
     try {
       if (!active) return;
-      if (url) await captureAffiliateUrl(url);
+      if (url) await captureAffiliateUrl(url, wallet);
       if (active && wallet) await attributePendingReferral(wallet, accountCreatedAt);
     } catch {
       if (active && attempt < 3) {

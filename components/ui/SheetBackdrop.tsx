@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { BlurView } from "expo-blur";
+import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useFeedSurfaceActive } from "../../libs/visualActivity";
 import { useDrawerBlurSource } from "./FrostedBackdrop";
@@ -26,6 +27,8 @@ import { useDrawerBlurSource } from "./FrostedBackdrop";
  * into a white veil.
  */
 export const SHEET_BACKDROP_INTENSITY = 30;
+/** How long the iPhone blur takes to come in, matching the sheet window's fade. */
+export const IOS_BLUR_IN_MS = 220;
 const SCRIM = {
   blurred: { dark: "rgba(0,0,0,0.3)", light: "rgba(0,0,0,0.2)" },
   plain: { dark: "rgba(0,0,0,0.55)", light: "rgba(0,0,0,0.35)" },
@@ -72,7 +75,9 @@ export default function SheetBackdrop({ backdrop }: { backdrop: SheetBackdropSta
   const { blur, source, scrim, light } = backdrop;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {blur ? (
+      {blur === "ios" ? (
+        <IosBlurIn tint={light ? "light" : "dark"} />
+      ) : blur ? (
         <BlurView
           {...(blur === "android" ? { blurTarget: source, blurMethod: "dimezisBlurViewSdk31Plus" as const } : null)}
           intensity={SHEET_BACKDROP_INTENSITY}
@@ -83,4 +88,21 @@ export default function SheetBackdrop({ backdrop }: { backdrop: SheetBackdropSta
       <View style={[StyleSheet.absoluteFill, { backgroundColor: scrim }]} />
     </View>
   );
+}
+
+const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
+
+/**
+ * iPhone's system blur ignores the fade of the window it sits in: the sheet's
+ * window faded in, but the blur under it snapped on at full strength in the
+ * first frame, so every popup looked like it flashed (Requests board). The
+ * blur now grows in with the window instead.
+ */
+function IosBlurIn({ tint }: { tint: "light" | "dark" }) {
+  const intensity = useSharedValue(0);
+  useEffect(() => {
+    intensity.value = withTiming(SHEET_BACKDROP_INTENSITY, { duration: IOS_BLUR_IN_MS, easing: Easing.out(Easing.quad) });
+  }, [intensity]);
+  const animatedProps = useAnimatedProps(() => ({ intensity: intensity.value }));
+  return <AnimatedBlurView intensity={0} animatedProps={animatedProps} tint={tint} style={StyleSheet.absoluteFill} />;
 }

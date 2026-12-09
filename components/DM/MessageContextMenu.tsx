@@ -36,6 +36,9 @@ import { openTranslateTo } from "./TranslateToHost";
 import { stripBold } from "../../libs/bold-markup";
 import { localizeDmCallPreview } from "../../libs/callNote";
 import type { MessageLayout } from "../Chat/measureMessageRow";
+
+/** iPhone fades the whole menu window in and out (see the Modal below). */
+const IOS_WINDOW_FADE = Platform.OS === "ios";
 export type { MessageLayout } from "../Chat/measureMessageRow";
 
 interface MessageContextMenuProps {
@@ -890,7 +893,9 @@ function FloatingMenu({ message, layout, isMine, senderInfo, onClose, estimatedA
     <Modal
       presentationStyle="fullScreen"
       transparent={false}
-      animationType="none"
+      // iPhone: the window fades in and out as one piece. A hard cut to the
+      // menu, then its parts fading in a frame later, read as a flash.
+      animationType={IOS_WINDOW_FADE ? "fade" : "none"}
       statusBarTranslucent
       onRequestClose={onClose}
       navigationBarTranslucent
@@ -902,8 +907,8 @@ function FloatingMenu({ message, layout, isMine, senderInfo, onClose, estimatedA
 
       {/* Floating message — aligned to original position */}
       <Animated.View
-        entering={FadeIn.duration(200)}
-        exiting={FadeOut.duration(120)}
+        entering={IOS_WINDOW_FADE ? undefined : FadeIn.duration(200)}
+        exiting={IOS_WINDOW_FADE ? undefined : FadeOut.duration(120)}
         pointerEvents="box-none"
         style={{
           position: "absolute",
@@ -928,8 +933,8 @@ function FloatingMenu({ message, layout, isMine, senderInfo, onClose, estimatedA
 
       {/* Actions card — aligned same side as message */}
       <Animated.View
-        entering={FadeIn.duration(180).delay(60)}
-        exiting={FadeOut.duration(120)}
+        entering={IOS_WINDOW_FADE ? undefined : FadeIn.duration(180).delay(60)}
+        exiting={IOS_WINDOW_FADE ? undefined : FadeOut.duration(120)}
         pointerEvents="box-none"
         style={{
           position: "absolute",
