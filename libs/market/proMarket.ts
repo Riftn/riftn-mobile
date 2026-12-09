@@ -1,3 +1,4 @@
+import { tokensWord } from "../token-label";
 /**
  * Pro NFT market (riftn.com/nftmarket on web, the NftMarketPro screen here):
  * the trader desk. Same data and rules as web src/lib/market/proMarket.ts.
@@ -83,7 +84,7 @@ export function priceText(v: number | null | undefined): string {
   if (a >= 1) return fmt(() => (three ??= new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 })), v);
   return fmt(() => (sig ??= new Intl.NumberFormat(undefined, { maximumSignificantDigits: 3 })), v);
 }
-export const unitText = (u?: string | null) => (!u ? "" : isDhbSymbol(u) ? "RIFT" : u);
+export const unitText = (u?: string | null) => (!u ? "" : isDhbSymbol(u) ? tokensWord() : u);
 export const changeText = (v?: number | null) => (v == null || !Number.isFinite(v) ? "—" : `${v > 0 ? "+" : ""}${Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1)}%`);
 
 /** The cheapest `n` buyable lots, in one chain and one coin, at or under `maxEach`. */

@@ -1,5 +1,6 @@
+import { TokenText, TokenWord } from "../common/TokenAmount";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
-import { ppvTokenLabel, tokenLabel } from '../../libs/token-label';
+import { ppvTokenLabel, tokenLabel, tokenSlot } from '../../libs/token-label';
 import { useIsNotInterested } from "../../libs/not-interested-store";
 import { usePerfProbe, perfMark, perfPropsEqual } from "../../libs/perfTrace";
 import { useClockLabel } from "../../libs/minuteClock";
@@ -1924,13 +1925,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <View className="flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1">
                 <Icon name="Ticket" size={12} color="#fff" />
                 <Text className="text-white text-xs font-medium">
-                  {formatCompactNumber(payPerViewAmount)} {ppvTokenLabel(payPerViewTokenSymbol)}
+                  {formatCompactNumber(payPerViewAmount)} <TokenWord symbol={payPerViewTokenSymbol} size={12} />
                 </Text>
               </View>
               <View className="flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1">
                 <Icon name="Lock" size={12} color="#fff" />
                 <Text className="text-white text-xs font-medium">
-                  {formatCompactNumber(lockContentAmount)} {ppvTokenLabel(lockContentTokenSymbol)}
+                  {formatCompactNumber(lockContentAmount)} <TokenWord symbol={lockContentTokenSymbol} size={12} />
                 </Text>
               </View>
             </View>
@@ -1944,7 +1945,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             </View>
             <Text className="text-white font-semibold text-sm mb-1">{t("ppv.title")}</Text>
             <Text className="text-white/70 text-xs">
-              {t("feedCard.unlockForAndHold", { price: formatCompactNumber(payPerViewAmount), symbol: ppvTokenLabel(payPerViewTokenSymbol), hold: formatCompactNumber(lockContentAmount), holdSymbol: ppvTokenLabel(lockContentTokenSymbol) })}
+              <TokenText size={12} text={t("feedCard.unlockForAndHold", { price: formatCompactNumber(payPerViewAmount), symbol: tokenSlot(payPerViewTokenSymbol), hold: formatCompactNumber(lockContentAmount), holdSymbol: tokenSlot(lockContentTokenSymbol) })} />
             </Text>
           </View>
         </Pressable>
@@ -1980,7 +1981,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <View className="absolute top-3 left-3 flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1" style={lockBadgeTop}>
               <Icon name="Ticket" size={12} color="#fff" />
               <Text className="text-white text-xs font-medium">
-                {formatCompactNumber(payPerViewAmount)} {ppvTokenLabel(payPerViewTokenSymbol)}
+                {formatCompactNumber(payPerViewAmount)} <TokenWord symbol={payPerViewTokenSymbol} size={12} />
               </Text>
             </View>
             <View className="w-16 h-16 rounded-xl dark-surface bg-black/40 border border-white/10 items-center justify-center mb-3">
@@ -1988,7 +1989,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             </View>
             <Text className="text-white font-semibold text-sm mb-1">{t("ppv.title")}</Text>
             <Text className="text-white/70 text-xs">
-              {t("feedCard.unlockFor", { price: formatCompactNumber(payPerViewAmount), symbol: ppvTokenLabel(payPerViewTokenSymbol) })}
+              <TokenText size={12} text={t("feedCard.unlockFor", { price: formatCompactNumber(payPerViewAmount), symbol: tokenSlot(payPerViewTokenSymbol) })} />
             </Text>
           </View>
         </Pressable>
@@ -2041,7 +2042,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <View className="absolute top-3 left-3 flex-row items-center gap-1 dark-surface bg-black/60 rounded-full px-2.5 py-1" style={lockBadgeTop}>
               <Icon name="Lock" size={12} color="#fff" />
               <Text className="text-white text-xs font-medium">
-                {formatCompactNumber(lockContentAmount)} {ppvTokenLabel(lockContentTokenSymbol)}
+                {formatCompactNumber(lockContentAmount)} <TokenWord symbol={lockContentTokenSymbol} size={12} />
               </Text>
             </View>
             <View className="w-16 h-16 rounded-xl dark-surface bg-black/40 border border-white/10 items-center justify-center mb-3">
@@ -2049,7 +2050,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             </View>
             <Text className="text-white font-semibold text-sm mb-1">{t("feedCard.holdingsRequired")}</Text>
             <Text className="text-white/70 text-xs">
-              {t("feedCard.mustHold", { amount: formatCompactNumber(lockContentAmount), symbol: ppvTokenLabel(lockContentTokenSymbol) })}
+              <TokenText size={12} text={t("feedCard.mustHold", { amount: formatCompactNumber(lockContentAmount), symbol: tokenSlot(lockContentTokenSymbol) })} />
             </Text>
           </View>
         </Pressable>
@@ -2285,7 +2286,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             paddingVertical: 2,
           }}
         >
-          <Text className="text-white text-[10px] font-bold text-center">{_copy("copy.90e98b380307", { defaultValue: "Watch2Earn: " })}{formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyTokenSymbol)}
+          <Text className="text-white text-[10px] font-bold text-center">{_copy("copy.90e98b380307", { defaultValue: "Watch2Earn: " })}{formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} size={10} />
           </Text>
         </View>
       )}
@@ -2300,7 +2301,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             paddingVertical: 2,
           }}
         >
-          <Text className="text-white text-[10px] font-bold text-center">{_copy("copy.2f51108189d2", { defaultValue: "PPV: " })}{payPerViewAmount} {ppvTokenLabel(payPerViewTokenSymbol)}
+          <Text className="text-white text-[10px] font-bold text-center">{_copy("copy.2f51108189d2", { defaultValue: "PPV: " })}{payPerViewAmount} <TokenWord symbol={payPerViewTokenSymbol} size={10} />
             {isOwnerPost && ppvSalesCount != null ? _copy("copy.2e15e7cebe72", { defaultValue: "  ·  {{value1}} sold", value1: ppvSalesCount }) : ""}
           </Text>
         </View>
@@ -2316,7 +2317,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             paddingVertical: 2,
           }}
         >
-          <Text className="text-white text-[10px] font-bold text-center">{_copy("copy.f35fec044f76", { defaultValue: "Lock: " })}{lockContentAmount} {ppvTokenLabel(lockContentTokenSymbol)}
+          <Text className="text-white text-[10px] font-bold text-center">{_copy("copy.f35fec044f76", { defaultValue: "Lock: " })}{lockContentAmount} <TokenWord symbol={lockContentTokenSymbol} size={10} />
           </Text>
         </View>
       )}
@@ -2364,7 +2365,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                     className="flex-row items-center gap-1 rounded-xl bg-white/10 px-2 py-1"
                   >
                     <Icon name="Gift" size={12} color="#fff" />
-                    <Text className="text-white text-xs font-medium">{formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyTokenSymbol)}</Text>
+                    <Text className="text-white text-xs font-medium">{formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} size={12} /></Text>
                   </TouchableOpacity>
                 ) : undefined}
                 firstFeedPost={cinematicFeed && topChromeInset > 0}

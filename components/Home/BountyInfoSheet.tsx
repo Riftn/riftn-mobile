@@ -1,3 +1,4 @@
+import { TokenWord } from "../common/TokenAmount";
 import { ppvTokenLabel } from '../../libs/token-label';
 import { useTranslation } from "react-i18next";
 import React, { memo, useCallback, useEffect, useState } from "react";
@@ -381,7 +382,7 @@ const BountyInfoSheetComponent: React.FC<BountyInfoSheetProps> = ({
       <View style={styles.detailRow}>
         <Text style={styles.detailLabel}>{t("commandCentre.amount")}</Text>
         <Text style={[styles.detailValue, { color: "#F4F4F5" }]}>
-          {formatCompactNumber(bountyAmount)} {ppvTokenLabel(bountyTokenSymbol)}
+          {formatCompactNumber(bountyAmount)} <TokenWord symbol={bountyTokenSymbol} />
         </Text>
       </View>
       <View style={[styles.detailRow, { marginBottom: 16 }]}>

@@ -1,3 +1,4 @@
+import { TokenWord } from "../common/TokenAmount";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import { DhbCoin } from "../common/DhbCoin";
@@ -553,7 +554,7 @@ const GiftModal: React.FC<GiftModalProps> = ({
                   )}
                   {appTokensOn && appTokens && (
                     <Text className="text-[11px] text-white/60">
-                      {t("appTokens.rowHint")} · {formatNumber(Number(appTokens.balance), 6)} {appTokens.symbol === "RIFT" ? "$RIFT" : tokenLabel()}
+                      {t("appTokens.rowHint")} · {formatNumber(Number(appTokens.balance), 6)} <TokenWord size={11} />
                     </Text>
                   )}
                 </View>

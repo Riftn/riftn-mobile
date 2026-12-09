@@ -539,7 +539,7 @@ async function processJob(job: UploadJob): Promise<void> {
         void queryClient.invalidateQueries({ queryKey: ["app-tokens-me"] });
       } catch (e: any) {
         toastError(e?.code === "INSUFFICIENT"
-          ? _translateCopy("appTokens.bountyShort", { defaultValue: "Posted without the bounty: not enough RIFT in your balance." })
+          ? _translateCopy("appTokens.bountyShort", { defaultValue: "Posted without the bounty: not enough tokens in your balance." })
           : _translateCopy("appTokens.bountyFailed", { defaultValue: "Posted, but the bounty could not be added." }));
       }
     }

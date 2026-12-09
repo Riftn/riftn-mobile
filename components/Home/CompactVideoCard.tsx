@@ -1,3 +1,4 @@
+import { TokenWord } from "../common/TokenAmount";
 import { ppvTokenLabel } from '../../libs/token-label';
 import { LiveDot } from "../common/LiveDot";
 import { isStreamLive } from "../../libs/live-status";
@@ -419,20 +420,20 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
               )}
               {DIGITAL_PURCHASES_ENABLED && isPayPerView && (
                 <View className={chipClass}>
-                  <Text className={chipTextClass}>{_copy("copy.1226cd46b31a", { defaultValue: "PPV " })}{payPerViewAmount} {ppvTokenLabel(payPerViewTokenSymbol)}
+                  <Text className={chipTextClass}>{_copy("copy.1226cd46b31a", { defaultValue: "PPV " })}{payPerViewAmount} <TokenWord symbol={payPerViewTokenSymbol} size={10} />
                   </Text>
                 </View>
               )}
               {DIGITAL_PURCHASES_ENABLED && isBounty && (
                 <View className={chipClass}>
                   <Text className={chipTextClass}>
-                    W2E {bountyAmount} {ppvTokenLabel(bountyTokenSymbol)}
+                    W2E {bountyAmount} <TokenWord symbol={bountyTokenSymbol} size={10} />
                   </Text>
                 </View>
               )}
               {DIGITAL_PURCHASES_ENABLED && isLocked && (
                 <View className={chipClass}>
-                  <Text className={chipTextClass}>{_copy("copy.92452ecd3d29", { defaultValue: "LOCK " })}{lockContentAmount} {ppvTokenLabel(lockContentTokenSymbol)}
+                  <Text className={chipTextClass}>{_copy("copy.92452ecd3d29", { defaultValue: "LOCK " })}{lockContentAmount} <TokenWord symbol={lockContentTokenSymbol} size={10} />
                   </Text>
                 </View>
               )}

@@ -93,7 +93,7 @@ it('opens RIFT history without offering an app-token transfer on iOS', () => {
   mockAppTokens.symbol = 'RIFT';
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
-  press(tree, '$RIFT, 1,500');
+  press(tree, 'Tokens, 1,500');
   const history = tree.root.findByType('AppTokenHistorySheet' as any);
   expect(history.props.open).toBe(true);
   expect(history.props.onSend).toBeUndefined();
@@ -112,7 +112,7 @@ it('offers retry for failed networks without hiding the action buttons', () => {
 it('sends app tokens only, never onchain, once app tokens are on', () => {
   mockAppTokens.enabled = true; let tree!: ReactTestRenderer;
   act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
-  expect(tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === 'tokens, 1,500')).toHaveLength(1);
+  expect(tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === 'Tokens, 1,500')).toHaveLength(1);
   press(tree, 'wallet.send');
   expect(tree.root.findByType('AppTokenSendSheet' as any).props.open).toBe(true);
   expect(tree.root.findAll(node => (node.type as any) === 'SendTokenSheet')).toHaveLength(0);
@@ -123,6 +123,6 @@ it('hides legacy holdings while showing the app balance', () => {
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<WalletOverview onBuy={jest.fn()} onStake={jest.fn()} />); });
   expect(tree.root.findAll(node => node.type === 'Text' && node.props.children === 'wallet.legacyDhb')).toHaveLength(0);
-  expect(tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === 'tokens, 1,500')).toHaveLength(1);
+  expect(tree.root.findAll(node => node.type === 'Pressable' && node.props.accessibilityLabel === 'Tokens, 1,500')).toHaveLength(1);
   act(() => tree.unmount());
 });

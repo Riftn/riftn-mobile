@@ -1,3 +1,4 @@
+import { TokenWord } from "../common/TokenAmount";
 import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * PPV Top-Up Step
@@ -107,20 +108,20 @@ const PPVTopUpStep: React.FC<PPVTopUpStepProps> = ({
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>{t("ppv.unlockPrice")}</Text>
           <Text style={styles.summaryValue}>
-            {formatCompactNumber(shortfall.priceDhb)} {ppvTokenLabel(shortfall.symbol)}
+            {formatCompactNumber(shortfall.priceDhb)} <TokenWord symbol={shortfall.symbol} />
           </Text>
         </View>
         <View style={styles.summaryRow}>
           <Text style={styles.summaryLabel}>{t("ppv.yourBalance")}</Text>
           <Text style={styles.summaryValue}>
-            {formatCompactNumber(shortfall.balanceDhb)} {ppvTokenLabel(shortfall.symbol)}
+            {formatCompactNumber(shortfall.balanceDhb)} <TokenWord symbol={shortfall.symbol} />
           </Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.summaryRow}>
           <Text style={styles.needLabel}>{t("ppv.youNeed")}</Text>
           <Text style={styles.needValue}>
-            {formatCompactNumber(shortfall.needDhb)} {ppvTokenLabel(shortfall.symbol)}
+            {formatCompactNumber(shortfall.needDhb)} <TokenWord symbol={shortfall.symbol} />
           </Text>
         </View>
       </View>

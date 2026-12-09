@@ -1,3 +1,4 @@
+import { TokenWord } from "../common/TokenAmount";
 import { ppvTokenLabel } from '../../libs/token-label';
 /**
  * The weekly drop: picked minted posts, this week's market numbers, live
@@ -86,7 +87,7 @@ const AuctionCard = memo(function AuctionCard({ auction, timeLabel, onOpen }: { 
       </View>
       <View style={styles.cardBody}>
         <Text style={styles.name} numberOfLines={1}>{auction.nftName || `#${auction.tokenId}`}</Text>
-        <Text style={styles.muted} numberOfLines={1}>{formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} {ppvTokenLabel(auction.currencySymbol)}</Text>
+        <Text style={styles.muted} numberOfLines={1}>{formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} <TokenWord symbol={auction.currencySymbol} /></Text>
         <Text style={styles.faint}>
           {timeLabel != null ? t("collect.endsInShort", { time: timeLabel, defaultValue: "{{time}} left" }) : t("collect.auctionEnded", { defaultValue: "Ended" })}
         </Text>

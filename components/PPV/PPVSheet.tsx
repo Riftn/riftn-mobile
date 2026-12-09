@@ -1,4 +1,5 @@
-import { ppvTokenLabel } from '../../libs/token-label';
+import { TokenText, TokenWord } from "../common/TokenAmount";
+import { ppvTokenLabel, tokenSlot } from '../../libs/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSheetClosed } from '../../hooks/useSheetClosed';
 import React, {
@@ -447,7 +448,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
               <View style={styles.priceRow}>
                 <Text style={styles.priceLabel}>{t("ppv.unlockPrice")}</Text>
                 <Text style={styles.priceValue}>
-                  {formatCompactNumber(numericAmount)} {ppvTokenLabel(tokenSymbol)}
+                  {formatCompactNumber(numericAmount)} <TokenWord symbol={tokenSymbol} />
                 </Text>
               </View>
 
@@ -498,7 +499,7 @@ const PPVSheetComponent: React.FC<PPVSheetProps> = ({
                     <Text style={styles.payBtnText}>
                       {phase === "error"
                         ? _copy("copy.942087cc2d41", { defaultValue: "Retry" })
-                        : _copy("copy.f082eb679e6b", { defaultValue: "Pay {{value1}} {{value2}}", value1: formatCompactNumber(numericAmount), value2: ppvTokenLabel(tokenSymbol) })}
+                        : <TokenText size={15} text={_copy("copy.f082eb679e6b", { defaultValue: "Pay {{value1}} {{value2}}", value1: formatCompactNumber(numericAmount), value2: tokenSlot(tokenSymbol) })} />}
                     </Text>
                   )}
                 </TouchableOpacity>
