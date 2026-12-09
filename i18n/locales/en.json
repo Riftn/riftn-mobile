@@ -20578,7 +20578,16 @@
     "locked": "Locked. Open the chat to unlock it",
     "voice": "Voice message",
     "poll": "Poll",
-    "file": "File"
+    "file": "File",
+    "messageOptions": "Message options",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinned": "Pinned",
+    "pinnedToast": "Pinned to the top",
+    "unpinnedToast": "Unpinned",
+    "deletedTop": "Folder deleted. What was inside is back in Saved messages",
+    "emptyFolder": "This folder is empty. Use the message menu on a saved message to move it here",
+    "move": "Move"
   },
   "msgMenu": {
     "markUnreadFromHere": "Mark unread from here",

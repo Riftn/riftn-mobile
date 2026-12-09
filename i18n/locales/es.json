@@ -20586,7 +20586,16 @@
     "locked": "Bloqueado. Abre el chat para desbloquearlo",
     "voice": "Mensaje de voz",
     "poll": "Encuesta",
-    "file": "Archivo"
+    "file": "Archivo",
+    "messageOptions": "Opciones del mensaje",
+    "pin": "Fijar",
+    "unpin": "Desfijar",
+    "pinned": "Fijados",
+    "pinnedToast": "Fijado arriba",
+    "unpinnedToast": "Desfijado",
+    "deletedTop": "Carpeta eliminada. Lo que había dentro volvió a Mensajes guardados",
+    "emptyFolder": "Esta carpeta está vacía. Usa el menú de un mensaje guardado para moverlo aquí",
+    "move": "Mover"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marcar no leído desde aquí",

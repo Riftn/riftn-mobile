@@ -20837,7 +20837,16 @@
     "locked": "Vergrendeld. Open de chat om het te ontgrendelen",
     "voice": "Spraakbericht",
     "poll": "Peiling",
-    "file": "Bestand"
+    "file": "Bestand",
+    "messageOptions": "Berichtopties",
+    "pin": "Vastzetten",
+    "unpin": "Losmaken",
+    "pinned": "Vastgezet",
+    "pinnedToast": "Bovenaan vastgezet",
+    "unpinnedToast": "Losgemaakt",
+    "deletedTop": "Map verwijderd. Wat erin zat staat weer in Opgeslagen berichten",
+    "emptyFolder": "Deze map is leeg. Gebruik het menu van een opgeslagen bericht om het hierheen te verplaatsen",
+    "move": "Verplaatsen"
   },
   "msgMenu": {
     "markUnreadFromHere": "Markeer als ongelezen vanaf hier",
