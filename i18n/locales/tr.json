@@ -3769,6 +3769,11 @@
   },
   "assistant": {
     "title": "Asistan",
+    "voiceNoteStart": "Sesli not kaydet",
+    "voiceNoteSend": "Sesli notu gönder",
+    "voiceNoteCancel": "Sesli notu iptal et",
+    "voiceNoteWorking": "Sesli notun yazıya dökülüyor…",
+    "voiceNoteNoSpeech": "Bir şey duyulmadı. Tekrar dene ya da yaz.",
     "welcome": "Başlamak için aşağıdaki metin kutusunu veya bu işlem düğmelerini kullanın.",
     "welcomeAlt": "Merhaba! Bana her şeyi sorabilirsiniz, Riftn ile ilgili olsun ya da olmasın, yardımcı olabilirim.",
     "thinking": "Düşünüyor...",

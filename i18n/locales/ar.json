@@ -2914,6 +2914,11 @@
   },
   "assistant": {
     "title": "المساعد",
+    "voiceNoteStart": "تسجيل رسالة صوتية",
+    "voiceNoteSend": "إرسال الرسالة الصوتية",
+    "voiceNoteCancel": "إلغاء الرسالة الصوتية",
+    "voiceNoteWorking": "جارٍ كتابة رسالتك الصوتية…",
+    "voiceNoteNoSpeech": "لم نسمع شيئًا. حاول مرة أخرى أو اكتبها.",
     "welcome": "استخدم الحقل أدناه أو الأزرار للبدء.",
     "welcomeAlt": "مرحباً! اسألني أي شيء.",
     "thinking": "أفكر...",

@@ -2914,6 +2914,11 @@
   },
   "assistant": {
     "title": "Asistente IA",
+    "voiceNoteStart": "Grabar nota de voz",
+    "voiceNoteSend": "Enviar nota de voz",
+    "voiceNoteCancel": "Cancelar nota de voz",
+    "voiceNoteWorking": "Escribiendo tu nota de voz…",
+    "voiceNoteNoSpeech": "No se oyó nada. Inténtalo de nuevo o escríbelo.",
     "welcome": "Usa el cuadro de texto o estos botones de acción para comenzar.",
     "welcomeAlt": "¡Hola! Pregúntame lo que quieras, ya sea sobre Riftn o no, puedo ayudar.",
     "thinking": "Pensando...",
