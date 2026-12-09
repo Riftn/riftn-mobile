@@ -12,7 +12,7 @@ import type { PostEarnings, PostEarningsMove } from "../../../services/post-stat
 import { TokenWord } from "../../common/TokenAmount";
 import { StatsCard, TileGrid, fmt, s } from "./StatsParts";
 
-export type EarningsRange = "7" | "30" | "all";
+export type EarningsRange = "7" | "30" | "90" | "all";
 
 /** Exact token figure, at most 2 decimals. */
 export const fmtTokens = (n: number) => (Number.isFinite(n) ? n : 0).toLocaleString(undefined, { maximumFractionDigits: 2 });

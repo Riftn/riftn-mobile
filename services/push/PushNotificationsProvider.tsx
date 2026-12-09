@@ -36,6 +36,7 @@ import { noteNotificationMoment } from '../../libs/review-prompt';
 import { useOnboarding } from '../../context/OnboardingChecklistContext';
 import { listProfiles } from '../../libs/profiles';
 import { openMomentById } from '../../libs/open-moment';
+import { markNextOpenFrom } from '../viewSource.service';
 
 const logger = createLogger('PushProvider');
 
@@ -389,6 +390,8 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       logger.debug('Skipping navigation - no notification type', { data });
       return;
     }
+    // A post opened from here counts its views under Notifications (Post Info > Reach).
+    markNextOpenFrom('notification');
 
     // Guard: Avoid double-processing the same notification
     if (responseId && lastProcessedIdRef.current === responseId) {

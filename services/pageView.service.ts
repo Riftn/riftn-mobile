@@ -2,6 +2,7 @@ import { AppState } from "react-native";
 
 import { screen } from "../libs/analytics";
 import { getAnonViewerId } from "./anonView.service";
+import { noteScreen } from "./viewSource.service";
 import { supabase } from "./supabase";
 
 /**
@@ -75,6 +76,8 @@ function ensureTimer(): void {
 /** Record one screen change. Repeats of the same screen are not a second visit. */
 export function recordScreenView(routeName: string | undefined): void {
   if (!routeName) return;
+  // Post Info's "Where views came from" needs the screen before a post.
+  noteScreen(routeName);
 
   const path = `/m/${routeName}`.replace(/[^A-Za-z0-9/:_.-]/g, "").toLowerCase();
   if (path === lastPath) return;
