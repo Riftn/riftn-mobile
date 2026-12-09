@@ -54,6 +54,7 @@ import { IS_APP_STORE_BUILD } from "../config/storefront";
 import FreeDmAccessSheet from "../components/Settings/FreeDmAccessSheet";
 import Avatar from "../components/common/Avatar";
 import { getAvatarUrl } from "../libs/misc";
+import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
 import NotificationSettingsScreen from "./NotificationSettingsScreen";
 import PrivacySettingsScreen from "./PrivacySettingsScreen";
 import AppearancePanel from "../components/Settings/AppearancePanel";
@@ -138,6 +139,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const [reviewModalVisible, setReviewModalVisible] = useState(false);
   const [freeDmModalVisible, setFreeDmModalVisible] = useState(false);
   const { t } = useTranslation();
+  const rtl = useRtlRows();
   const { theme, themeChoice, isLight, setTheme, pageColors } = useAppTheme();
   const toggleMode = () => {
     if (!isLight) previousDark = themeChoice;
@@ -280,7 +282,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
         className="mt-4"
         anchor="profile-settings"
       >
-        <View className="px-4 py-2 flex-row items-center">
+        <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}>
           <Avatar
             uri={(() => {
               const raw = (user as any)?.avatarImageUrl;
@@ -290,11 +292,11 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
             size={40}
             name={user?.displayName || user?.username}
           />
-          <View className="flex-1 ml-3">
-            <Text className="text-white text-base leading-5 font-medium">
+          <View className={rtl ? "flex-1 mr-3" : "flex-1 ml-3"}>
+            <Text className="text-white text-base leading-5 font-medium" style={rtl ? RTL_ALIGN : undefined}>
               {user?.displayName || user?.username || _copy("copy.e7a8aa2df7e5", { defaultValue: "Anonymous" })}
             </Text>
-            <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">
+            <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" style={rtl ? RTL_ALIGN : undefined}>
               @{user?.username || "—"}
             </Text>
           </View>

@@ -48,8 +48,8 @@ export const PROFILE_SORT_PARAMS: Record<
 
 /** The Quiet Row's menu says each sort in full; there is room for it. */
 const SORT_MENU_LABELS: { key: ProfileSortMode; labelKey: string; fallback: string }[] = [
-  { key: "newest", labelKey: "profile.sort.newest", fallback: "Newest" },
-  { key: "oldest", labelKey: "profile.sort.oldest", fallback: "Oldest" },
+  { key: "newest", labelKey: "profile.sortNewest", fallback: "Newest" },
+  { key: "oldest", labelKey: "profile.sortOldest", fallback: "Oldest" },
   { key: "views", labelKey: "profile.sortMostViewed", fallback: "Most viewed" },
   { key: "likes", labelKey: "profile.sortMostLiked", fallback: "Most liked" },
 ];

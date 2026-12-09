@@ -6,8 +6,10 @@ import { useAccountBadge } from '../../hooks/useAccountBadge';
 import { truncateAddress } from '../../libs/strings.util';
 import type { StoredProfile } from '../../libs/profiles';
 
-export default function SavedProfileName({ profile, rows, className, style, badgeSize = 14 }: {
+export default function SavedProfileName({ profile, rows, className, style, badgeSize = 14, alignEnd = false }: {
   profile: StoredProfile;
+  /** Sit at the right end of the line (rows flipped for Arabic). */
+  alignEnd?: boolean;
   rows: readonly StoredProfile[];
   className?: string;
   style?: TextStyle;
@@ -26,7 +28,7 @@ export default function SavedProfileName({ profile, rows, className, style, badg
   const lookedUpBadge = useAccountBadge(profile.hideBadgeAndBalance === undefined ? profile.address : undefined);
   const badge = profile.hideBadgeAndBalance === false ? getBadgeUrlFor(profile) : lookedUpBadge;
   return (
-    <View className="flex-row items-center gap-1">
+    <View className={`flex-row items-center gap-1 ${alignEnd ? 'justify-end' : ''}`}>
       <Text className={className} style={[{ flexShrink: 1 }, style]} numberOfLines={1}>
         {label}
       </Text>
