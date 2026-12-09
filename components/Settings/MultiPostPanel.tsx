@@ -93,7 +93,7 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
       // payment method..."); show our own words in the reader's language.
       console.warn("[multipost] connect failed", platform, e);
       toastError(null, e instanceof MultipostError && e.data?.code === "MULTIPOST_PAYMENT_REQUIRED"
-        ? t("multiPost.purchaseRequired", { defaultValue: "Buy Multi-Posting credits to connect your accounts." })
+        ? t("multiPost.buy")
         : t("multiPost.connectFailed", { platform: PLATFORM_NAMES[platform] }));
     } finally {
       setConnecting(null);
@@ -243,7 +243,7 @@ const MultiPostPanel: React.FC = () => {
       </SettingsSection>
 
       <SettingsSection label={t("multiPost.connectMore")} icon="Plus" note={status.data?.hasPaidAccess === false
-        ? t("multiPost.purchaseRequired", { defaultValue: "Buy Multi-Posting credits to connect your accounts." })
+        ? t("multiPost.buy")
         : `${t("multiPost.platformNotes")} ${t("multiPost.farcasterNote")}`}>
         {MULTIPOST_PLATFORMS.map((platform, i) => (
           <View key={platform}>
