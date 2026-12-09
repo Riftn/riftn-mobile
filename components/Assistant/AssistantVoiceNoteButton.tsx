@@ -145,6 +145,6 @@ const s = StyleSheet.create({
   disabled: { opacity: 0.45 },
   timer: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 4 },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'hsl(0, 84%, 60%)' },
-  time: { color: 'hsl(0, 91%, 71%)', fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  time: { color: '#E4E4E7', fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   working: { color: '#A1A1AA', fontSize: 13, paddingRight: 4, flexShrink: 1 },
 });
