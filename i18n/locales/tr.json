@@ -19211,6 +19211,8 @@
     "rangeViewers": "Yeni izleyiciler",
     "rangeTips": "Bahşişler",
     "rangeNoData": "Bu aralıkta henüz yeni izleyici yok.",
+    "rangeTotals": "toplam",
+    "perDayChart": "Günlük izleyici",
     "range90Note": "Günlük sayılar son 90 günü kapsar.",
     "howCounted": "Her sayı nasıl hesaplanır",
     "howViews": "Görüntülenme: giriş yapmış her kişi bir kez, giriş yapmamış her cihaz bir kez.",

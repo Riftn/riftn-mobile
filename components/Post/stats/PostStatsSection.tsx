@@ -68,7 +68,7 @@ function RangeSummary({ daily, postedAt, range }: { daily: NonNullable<PostStats
   const olderThanSeries = Date.now() - new Date(postedAt).getTime() > 90 * 86_400_000;
   const title = range === "all" ? t("postStats.rangeTitleAll") : t("postStats.rangeTitleDays", { n: range });
   return (
-    <StatsCard title={title} aside={t("postStats.perDay")}>
+    <StatsCard title={title} aside={t("postStats.rangeTotals")}>
       <TileGrid cols={2}>
         <StatTile label={t("postStats.rangeViewers")} value={fmt(views)} />
         <StatTile label={t("postInfo.likes")} value={fmt(likes)} />
@@ -76,12 +76,13 @@ function RangeSummary({ daily, postedAt, range }: { daily: NonNullable<PostStats
       {DIGITAL_PURCHASES_ENABLED ? <StatTile label={t("postStats.rangeTips")} value={<>{tips.toLocaleString()} <TokenWord size={16} /></>} /> : null}
       {views > 0 && signedIn.length > 1 ? (
         <>
+          <Text style={s.muted}>{t("postStats.perDayChart")}</Text>
           <AreaChart series={[signedIn, signedOut]} height={80} />
           <ChartLegend items={[{ label: t("postStats.members") }, { label: t("postStats.visitors"), faint: true }]} />
         </>
-      ) : (
+      ) : views === 0 ? (
         <Text style={s.muted}>{t("postStats.rangeNoData")}</Text>
-      )}
+      ) : null}
       {range === "all" && olderThanSeries ? <Text style={s.sub}>{t("postStats.range90Note")}</Text> : null}
     </StatsCard>
   );

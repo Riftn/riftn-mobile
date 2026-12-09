@@ -18595,6 +18595,8 @@
     "rangeViewers": "Nieuwe kijkers",
     "rangeTips": "Fooien",
     "rangeNoData": "Nog geen nieuwe kijkers in deze periode.",
+    "rangeTotals": "totalen",
+    "perDayChart": "Kijkers per dag",
     "range90Note": "Cijfers per dag gaan 90 dagen terug.",
     "howCounted": "Hoe elk getal geteld wordt",
     "howViews": "Weergaven: elke ingelogde persoon één keer, en elk niet-ingelogd apparaat één keer.",
