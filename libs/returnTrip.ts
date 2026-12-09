@@ -33,7 +33,33 @@ let lastAction: string | null = null;
 let lastLeaf: string | undefined;
 /** Set when Back brings the menu up again: it shows at once, as it was left. */
 let menuRestorePending = false;
+/**
+ * iPhone: a swipe back from the page the menu opened has started. The page
+ * leaves under the finger and Home showed through it until the swipe was
+ * over and the menu popped up (Requests: Menu > Build and back). The menu
+ * comes up as the swipe starts instead, and goes again if it is let go.
+ */
+let menuPeek = false;
+let peekCancelled = false;
 const listeners = new Set<() => void>();
+
+export type PageEvent =
+  /** The page a tile opened is in place: the menu can go. */
+  | { kind: "shown"; key: string }
+  /** A swipe back from that page started: bring the menu up under it. */
+  | { kind: "back-start"; key: string }
+  /** That swipe was let go: the page stays, the menu goes. */
+  | { kind: "back-cancel"; key: string };
+const pageListeners = new Set<(event: PageEvent) => void>();
+
+export function subscribePageEvents(fn: (event: PageEvent) => void): () => void {
+  pageListeners.add(fn);
+  return () => pageListeners.delete(fn);
+}
+
+function emitPage(event: PageEvent) {
+  pageListeners.forEach((fn) => fn(event));
+}
 
 function emit() {
   listeners.forEach((fn) => fn());
@@ -87,7 +113,48 @@ export function inBackPath(state: NavState | undefined, key: string): boolean {
 
 export function armReturnTrip(origin: ReturnOrigin, currentLeaf?: string, now = Date.now()): void {
   trip = { origin, originKey: currentLeaf ?? lastLeaf, armedAt: now };
+  menuPeek = false;
   emit();
+}
+
+/** The menu trip's page, once it is open. */
+export function menuTripTarget(): string | undefined {
+  return trip?.origin.kind === "menu" ? trip.target : undefined;
+}
+
+/** A page finished sliding in. */
+export function notePageShown(key: string): void {
+  emitPage({ kind: "shown", key });
+}
+
+/**
+ * A page started to leave. When it is the menu trip's page and the app has
+ * not moved on yet (a Back button or a new page changes the state first), it
+ * is the system's swipe back: the menu comes up at once, as it was left.
+ */
+export function notePageLeaving(key: string, state: NavState | undefined): boolean {
+  if (menuPeek || !key || menuTripTarget() !== key) return false;
+  if (focusedLeafKey(state) !== key) return false;
+  menuPeek = true;
+  menuRestorePending = true;
+  emitPage({ kind: "back-start", key });
+  return true;
+}
+
+/** The swipe back was let go: the page stays and the trip goes on. */
+export function notePageBackCancelled(key: string): void {
+  if (!menuPeek || menuTripTarget() !== key) return;
+  menuPeek = false;
+  menuRestorePending = false;
+  peekCancelled = true;
+  emitPage({ kind: "back-cancel", key });
+}
+
+/** Read once by the menu as it closes: true when a let-go swipe closes it. */
+export function takePeekCancel(): boolean {
+  const cancelled = peekCancelled;
+  peekCancelled = false;
+  return cancelled;
 }
 
 export function noteNavigationAction(type: string | undefined, noop?: boolean): void {
@@ -121,7 +188,9 @@ export function onNavigationState(state: NavState | undefined, now = Date.now())
   if (previous === target && action && BACK_ACTIONS.has(action)) {
     const origin = trip.origin;
     trip = null;
-    if (origin.kind === "menu") menuRestorePending = true;
+    // After a swipe the menu is already up: nothing left to restore.
+    if (origin.kind === "menu") menuRestorePending = !menuPeek;
+    menuPeek = false;
     emit();
     // A route trip only needs restoring when that page is gone.
     if (origin.kind === "route" && state && hasRouteNamed(state, origin.name)) return null;
@@ -129,6 +198,7 @@ export function onNavigationState(state: NavState | undefined, now = Date.now())
   }
   if (!inBackPath(state, target)) {
     trip = null;
+    menuPeek = false;
     emit();
   }
   return null;
@@ -146,5 +216,7 @@ export function resetReturnTrip(): void {
   lastAction = null;
   lastLeaf = undefined;
   menuRestorePending = false;
+  menuPeek = false;
+  peekCancelled = false;
   emit();
 }

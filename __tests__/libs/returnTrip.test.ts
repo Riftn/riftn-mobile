@@ -1,4 +1,4 @@
-import { armReturnTrip, menuRestoreComing, noteNavigationAction, onNavigationState, resetReturnTrip, returnTargetKey, returnTripActive, takeMenuRestore } from "../../libs/returnTrip";
+import { armReturnTrip, menuRestoreComing, menuTripTarget, noteNavigationAction, notePageBackCancelled, notePageLeaving, onNavigationState, resetReturnTrip, returnTargetKey, returnTripActive, subscribePageEvents, takeMenuRestore, takePeekCancel, type PageEvent } from "../../libs/returnTrip";
 
 const tabs = (index: number) => ({
   type: "tab",
@@ -69,5 +69,57 @@ describe("returnTrip", () => {
     onNavigationState(app([root(0), { key: "packs", name: "Packs" }]) as any, 5000);
     noteNavigationAction("POP");
     expect(onNavigationState(app([root(0)]) as any, 5010)).toBeNull();
+  });
+
+  describe("swipe back to the menu", () => {
+    const onBuild = app([root(0), { key: "build", name: "FeatureRequests" }]);
+    const open = () => {
+      armReturnTrip({ kind: "menu" }, undefined, 0);
+      noteNavigationAction("NAVIGATE");
+      onNavigationState(onBuild as any, 10);
+    };
+
+    it("brings the menu up as the swipe starts, once", () => {
+      const events: PageEvent[] = [];
+      const off = subscribePageEvents((e) => events.push(e));
+      open();
+      expect(menuTripTarget()).toBe("build");
+      expect(notePageLeaving("build", onBuild as any)).toBe(true);
+      expect(notePageLeaving("build", onBuild as any)).toBe(false);
+      expect(events).toEqual([{ kind: "back-start", key: "build" }]);
+      expect(takeMenuRestore()).toBe(true);
+      // The swipe ends: the trip is over and there is nothing left to restore.
+      noteNavigationAction("POP");
+      expect(onNavigationState(app([root(0)]) as any, 20)).toEqual({ kind: "menu" });
+      expect(menuRestoreComing()).toBe(false);
+      expect(returnTripActive()).toBe(false);
+      off();
+    });
+
+    it("ignores a page leaving after the app moved on (Back button, new page)", () => {
+      open();
+      const pushed = app([root(0), { key: "build", name: "FeatureRequests" }, { key: "post", name: "FeedDetail" }]);
+      expect(notePageLeaving("build", pushed as any)).toBe(false);
+      expect(notePageLeaving("other", onBuild as any)).toBe(false);
+      expect(menuRestoreComing()).toBe(false);
+    });
+
+    it("lets go: the menu goes and the trip stays", () => {
+      const events: PageEvent[] = [];
+      const off = subscribePageEvents((e) => events.push(e));
+      open();
+      notePageLeaving("build", onBuild as any);
+      takeMenuRestore();
+      notePageBackCancelled("build");
+      expect(events.map((e) => e.kind)).toEqual(["back-start", "back-cancel"]);
+      expect(takePeekCancel()).toBe(true);
+      expect(takePeekCancel()).toBe(false);
+      expect(returnTripActive()).toBe(true);
+      // A later Back still brings the menu back.
+      noteNavigationAction("GO_BACK");
+      expect(onNavigationState(app([root(0)]) as any, 30)).toEqual({ kind: "menu" });
+      expect(menuRestoreComing()).toBe(true);
+      off();
+    });
   });
 });
