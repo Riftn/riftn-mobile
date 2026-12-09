@@ -15,8 +15,6 @@
  * Never changes a view count; a lost batch only loses a tally.
  */
 import { AppState, Linking } from "react-native";
-import { apiClient } from "../libs";
-import { getAnonViewerId } from "./anonView.service";
 
 export type ViewSource =
   | "feed"
@@ -127,6 +125,12 @@ let listening = false;
 async function send(events: ReachEvent[]): Promise<void> {
   if (!events.length) return;
   try {
+    // Loaded on first send, so lists that import this for impressions don't
+    // pull the API client into their module graph (and their tests).
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { apiClient } = require("../libs") as typeof import("../libs");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { getAnonViewerId } = require("./anonView.service") as typeof import("./anonView.service");
     const viewerId = await getAnonViewerId().catch(() => "");
     await apiClient.post("/post-stats/reach", { events }, { quiet: true, timeoutMs: 10_000, headers: viewerId ? { "x-viewer-id": viewerId } : {} });
   } catch {
