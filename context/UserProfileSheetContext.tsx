@@ -65,8 +65,20 @@ type ProfileReturn = { id: string; opts: ProfileOpenOptions | null; routeKey: st
  * video's own black stage, with its poster, in that gap instead.
  */
 type VideoHandoff = { thumb: string | null };
-/** After the video closes, how long the stage waits for the profile to come back. */
-const HANDOFF_RELEASE_MS = 600;
+/**
+ * After the video closes, the most the stage waits for the profile to come
+ * back. It normally goes the moment the profile is back in place.
+ */
+const HANDOFF_RELEASE_MS = 3_500;
+/**
+ * iPhone: the video or photo window is still sliding away when the app is
+ * already back on the page under it, and a profile window put up during that
+ * slide is turned down by the system. It then only came up ~2.5 s later on
+ * the retry, so closing a video showed Home in between (Requests board).
+ * The profile comes back once the slide has ended.
+ */
+const IOS_RETURN_AFTER_MEDIA_MS = 420;
+const MEDIA_ROUTES: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.ImageFeed];
 
 export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { theme } = useAppTheme();
@@ -105,6 +117,13 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     handoffTimerRef.current = setTimeout(() => { handoffTimerRef.current = null; setHandoff(null); }, afterMs);
   }, []);
   const returnToProfileRef = useRef<ProfileReturn | null>(null);
+  const returnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The page left for the profile was a video or photo window.
+  const returnFromMediaRef = useRef(false);
+  const cancelReturn = useCallback(() => {
+    if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
+    returnTimerRef.current = null;
+  }, []);
   const dropKept = useCallback(() => {
     if (keptTimerRef.current) clearTimeout(keptTimerRef.current);
     keptTimerRef.current = null;
@@ -144,6 +163,8 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     }
     closingProfileRef.current = null;
     returnToProfileRef.current = null;
+    if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
+    returnTimerRef.current = null;
     // Set all state together to prevent flicker
     dropKept();
     setIdentifier(id);
@@ -189,12 +210,16 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       let route: { name?: string; params?: any } | undefined;
       try { route = nav.getCurrentRoute(); key = (route as any)?.key; } catch { return; }
       const onVideo = route?.name === ScreenNames.ShortsViewer;
+      const onMedia = !!route?.name && MEDIA_ROUTES.includes(route.name);
+      // Left the page again before the profile came back: it stays closed.
+      if (returnTimerRef.current && key !== returnToProfileRef.current?.routeKey) cancelReturn();
       const closing = closingProfileRef.current;
       if (closing) {
         closingProfileRef.current = null;
         // Something was opened from the profile: come back to it.
         if (key && key !== closing.routeKey && Date.now() - closing.at < OPENED_FROM_PROFILE_MS) {
           returnToProfileRef.current = closing;
+          returnFromMediaRef.current = onMedia;
           if (Platform.OS === 'ios' && onVideo) {
             if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);
             handoffTimerRef.current = null;
@@ -209,12 +234,29 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       if (!onVideo) endHandoff(returnToProfileRef.current && key === returnToProfileRef.current.routeKey ? HANDOFF_RELEASE_MS : 0);
       const back = returnToProfileRef.current;
       if (back && key === back.routeKey && !visibleRef.current) {
+        if (Platform.OS === 'ios' && returnFromMediaRef.current) {
+          if (returnTimerRef.current) return;
+          returnTimerRef.current = setTimeout(() => {
+            returnTimerRef.current = null;
+            const pending = returnToProfileRef.current;
+            if (!pending || visibleRef.current) return;
+            let now: string | undefined;
+            try { now = nav.getCurrentRoute()?.key; } catch {}
+            if (now !== pending.routeKey) { endHandoff(); return; }
+            returnToProfileRef.current = null;
+            showUserProfile(pending.id, pending.opts ?? undefined);
+          }, IOS_RETURN_AFTER_MEDIA_MS);
+          return;
+        }
         returnToProfileRef.current = null;
         showUserProfile(back.id, back.opts ?? undefined);
       }
     });
-  }, [nav, showUserProfile, endHandoff]);
-  useEffect(() => () => { if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current); }, []);
+  }, [nav, showUserProfile, endHandoff, cancelReturn]);
+  useEffect(() => () => {
+    if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);
+    if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
+  }, []);
   // The profile is back in place over its page: the video stage can go.
   const handleProfileBack = useCallback(() => {
     handleOpenComplete();
