@@ -57,7 +57,10 @@
       "view": "1 dîtin"
     },
     "destructSecs": "{{n}} çirk",
-    "destructShortSecs": "{{n}}ç"
+    "destructShortSecs": "{{n}}ç",
+    "tapToReveal": "Bikirtîne da eşkere bibe",
+    "revealAria": "Vîdyoya veşartî eşkere bike",
+    "hiddenTag": "Veşartî"
   },
   "comic": {
     "showAll": "Hemû {{count}} rûpelan nîşan bide",
@@ -2774,7 +2777,8 @@
     "ebebdc70335b": "Barikên Camî",
     "5ff272ba7871": "Xetên Hevirmîşî",
     "a941e90ca93d": "Haleya Bergê",
-    "04dbbe4dff7a": "Pêla Rastîn"
+    "04dbbe4dff7a": "Pêla Rastîn",
+    "removeTickerCard": "Karta tickerê rake"
   },
   "dehubLinks": {
     "kind": {
@@ -3974,7 +3978,15 @@
     "messagesShowCount": "Hejmarê li ser Peyaman nîşan bide",
     "messagesShowCountDesc": "Li şûna tenê ronahiyê bibîne çend peyam nexwendî ne",
     "pushNotRegisteredDescIos": "Dema sepan girtî be agahdarî nagihîjin te: ev iPhone qet ji bo push tomar nebûye. Kontrol bike ku di Mîhengan de destûra agahdariyan ji bo Riftn heye, paşê sepanê dîsa veke.",
-    "tipsOffNote": "Dema ev vekirî be, bexşîş û şandinên ji te re girtî ne. Wê bigire da ku dîsa bexşîş bistînî."
+    "tipsOffNote": "Dema ev vekirî be, bexşîş û şandinên ji te re girtî ne. Wê bigire da ku dîsa bexşîş bistînî.",
+    "cacheCleared": "Cache hate paqij kirin. Dîsa biceribîne.",
+    "clearCache": "Cache paqij bike",
+    "walletDeviceUnlockUnknown": "Nikare vekirina walletê li ser vê telefonê kontrol bike. Bikirtîne da dîsa biceribîne.",
+    "walletDeviceUnlockError": "Nikare vekirina walletê li ser vê telefonê saz bike",
+    "walletDeviceUnlockReady": "Vekirina amûrê li ser vê telefonê amade ye",
+    "walletDeviceUnlockVerified": "Vekirina amûrê hate piştrastkirin",
+    "walletDeviceUnlockSetup": "Vekirina walletê li ser vê telefonê saz bike",
+    "walletDeviceUnlock": "Vekirina walletê bi amûrê"
   },
   "common": {
     "refresh": "Nû bike",
@@ -4709,7 +4721,8 @@
       "openBookmarks": "Nîşankiriyên min veke",
       "back": "Hemû lîsteyên lêdanê",
       "noPosts": "Hîn tu şandî di vê lîsteya lêdanê de tune.",
-      "loadMore": "Şandiyên zêdetir nîşan bide"
+      "loadMore": "Şandiyên zêdetir nîşan bide",
+      "saveFailed": "Deng hate parvekirin. Li ser postê Save bikar bîne da wê li lîsteya playlistê zêde bike."
     }
   },
   "notifications": {
@@ -5152,7 +5165,8 @@
     "accountDeletedHours_other": "Ev hesab hat jêbirin. Tu dikarî bi heman e-name an telefonê di nêzîkî {{count}} saetan de dîsa tomar bibî.",
     "accountDeletedDays_one": "Ev hesab hat jêbirin. Tu dikarî bi heman e-name an telefonê di nêzîkî {{count}} rojê de dîsa tomar bibî.",
     "accountDeletedDays_other": "Ev hesab hat jêbirin. Tu dikarî bi heman e-name an telefonê di nêzîkî {{count}} rojan de dîsa tomar bibî.",
-    "signInPageWouldNotOpen": "Rûpela têketinê berî vebûnê hat girtin. Dîsa biceribîne, an bi e-nameyê bidomîne."
+    "signInPageWouldNotOpen": "Rûpela têketinê berî vebûnê hat girtin. Dîsa biceribîne, an bi e-nameyê bidomîne.",
+    "storageFull": "Cihê vala li ser telefona te nemaye. Hin cih vala bike, paşê dîsa biceribîne."
   },
   "messages": {
     "encryptionSetupFailed": "Sazkirina şîfrekirinê bi ser neket. Ji kerema xwe dîsa biceribîne.",
@@ -5410,7 +5424,11 @@
     "likesEmptyOwn": "Şandiyên ku tu diecibînî li vir xuya dibin. Tenê tu dikarî wan bibînî heta ku tu di Mîhengan de Ecibandinên min nîşan bide vekî.",
     "likesEmptyOther": "Hêj tiştek nehatiye ecibandin.",
     "likesPrivateDesc": "Ev hesab ecibandinên xwe ji xwe re dihêle.",
-    "unavailable": "Profîl ne berdest e"
+    "unavailable": "Profîl ne berdest e",
+    "sortMostLiked": "Herî zêde hezkirî",
+    "sortMostViewed": "Herî zêde temaşekirî",
+    "sortOldest": "Yên herî kevn",
+    "sortNewest": "Yên herî nû"
   },
   "tv": {
     "title": "TV",
@@ -17151,7 +17169,8 @@
     "password": "Şîfreya berîka nû (herî kêm {{count}} tîp)",
     "twoFactorPlaceholder": "Koda rastkirinê",
     "submit": "Berîkê ji nû ve saz bike",
-    "rowDesc": "Berîka te winda bû, an mifteya wê li cem kesekî din e? Hesabê xwe biguhezîne berîkeke nû. Navê bikarhêner, şandî û şopînerên te bi te re tên."
+    "rowDesc": "Berîka te winda bû, an mifteya wê li cem kesekî din e? Hesabê xwe biguhezîne berîkeke nû. Navê bikarhêner, şandî û şopînerên te bi te re tên.",
+    "needsLogin": "Pêşî bi e-name, telefon an Google-a vê hesabê têkeve, paşê dîsa biceribîne."
   },
   "chatTabs": {
     "all": "Hemû",
@@ -17285,5 +17304,13 @@
     "promptCatchUp": "Min agahdar bike ka {{handle}} di van demên dawî de çi parve kiriye",
     "promptMessage": "Alîkariya min bike ku peyamekê ji {{handle}} re binivîsim",
     "promptAbout": "Derbarê {{handle}} de: {{question}}"
+  },
+  "postSpacing": {
+    "spacedTitle": "Têkçûyî"
+  },
+  "lyricSongs": {
+    "unavailable": "Ev gotinên stranê êdî tune ne.",
+    "credit": "Gotinên stranê ji @{{author}}",
+    "allow": "Bihêle kesên din bi van peyvan stranên AI çêkin û parve bikin, û navê te binivîsin."
   }
 }

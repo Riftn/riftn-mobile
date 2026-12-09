@@ -57,7 +57,10 @@
       "view": "1 visning"
     },
     "destructSecs": "{{n}} sek",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Tryck för att visa",
+    "revealAria": "Visa dold video",
+    "hiddenTag": "Dold"
   },
   "comicBorder": {
     "title": "Kant",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Glasstaplar",
     "5ff272ba7871": "Sidenlinjer",
     "a941e90ca93d": "Omslagsgloria",
-    "04dbbe4dff7a": "Sann våg"
+    "04dbbe4dff7a": "Sann våg",
+    "removeTickerCard": "Ta bort tickerkort"
   },
   "dehubLinks": {
     "kind": {
@@ -3954,7 +3958,15 @@
     "messagesShowCountDesc": "Se hur många meddelanden som är olästa i stället för bara ljuspunkten",
     "pushNotRegisteredDescIos": "Aviseringar kan inte nå dig när appen är stängd: den här iPhonen registrerades aldrig för push. Kontrollera att aviseringar är tillåtna för Riftn i Inställningar och öppna sedan appen igen.",
     "tipsOffNote": "Dricks och överföringar till dig är avstängda medan detta är på. Stäng av det för att få dricks igen.",
-    "themeBuilding": "Kommer snart"
+    "themeBuilding": "Kommer snart",
+    "cacheCleared": "Cachen har rensats. Försök igen.",
+    "clearCache": "Rensa cache",
+    "walletDeviceUnlockUnknown": "Det gick inte att kontrollera om plånboken kan låsas upp på den här telefonen. Tryck för att försöka igen.",
+    "walletDeviceUnlockError": "Det gick inte att konfigurera upplåsning av plånboken på den här telefonen",
+    "walletDeviceUnlockReady": "Enhetsupplåsning är redo på den här telefonen",
+    "walletDeviceUnlockVerified": "Enhetsupplåsning har verifierats",
+    "walletDeviceUnlockSetup": "Konfigurera upplåsning av plånboken på den här telefonen",
+    "walletDeviceUnlock": "Upplåsning av plånboken på enheten"
   },
   "common": {
     "refresh": "Uppdatera",
@@ -4689,7 +4701,8 @@
       "back": "Alla spellistor",
       "noPosts": "Den här spellistan har inga inlägg ännu.",
       "unavailable": "Den här spellistan är inte längre tillgänglig.",
-      "loadMore": "Visa fler inlägg"
+      "loadMore": "Visa fler inlägg",
+      "saveFailed": "Ljudet har publicerats. Använd Spara på inlägget för att lägga till det i spellistan."
     }
   },
   "notifications": {
@@ -5132,7 +5145,8 @@
     "accountDeletedHours_other": "Det här kontot raderades. Du kan registrera dig igen med samma e-post eller telefon om ungefär {{count}} timmar.",
     "accountDeletedDays_one": "Det här kontot raderades. Du kan registrera dig igen med samma e-post eller telefon om ungefär {{count}} dag.",
     "accountDeletedDays_other": "Det här kontot raderades. Du kan registrera dig igen med samma e-post eller telefon om ungefär {{count}} dagar.",
-    "signInPageWouldNotOpen": "Inloggningssidan stängdes innan den öppnades. Försök igen eller fortsätt med e-post."
+    "signInPageWouldNotOpen": "Inloggningssidan stängdes innan den öppnades. Försök igen eller fortsätt med e-post.",
+    "storageFull": "Telefonen har inte tillräckligt med utrymme. Frigör lagringsutrymme och försök igen."
   },
   "messages": {
     "encryptionSetupFailed": "Krypteringsinställningen misslyckades. Försök igen.",
@@ -5390,7 +5404,11 @@
     "likesEmptyOwn": "Inlägg du gillar visas här. Bara du kan se dem om du inte slår på Visa mina gillamarkeringar i Inställningar.",
     "likesEmptyOther": "Inget gillat än.",
     "likesPrivateDesc": "Det här kontot håller sina gillamarkeringar för sig själv.",
-    "unavailable": "Profilen är inte tillgänglig"
+    "unavailable": "Profilen är inte tillgänglig",
+    "sortMostLiked": "Mest gillade",
+    "sortMostViewed": "Mest visade",
+    "sortOldest": "Äldst",
+    "sortNewest": "Nyast"
   },
   "tv": {
     "title": "TV",
@@ -17172,7 +17190,8 @@
     "password": "Nytt plånbokslösenord (minst {{count}} tecken)",
     "twoFactorPlaceholder": "Autentiseringskod",
     "submit": "Återställ plånbok",
-    "rowDesc": "Har du förlorat din plånbok, eller har någon annan dess nyckel? Flytta ditt konto till en ny plånbok. Ditt användarnamn, dina inlägg och följare följer med."
+    "rowDesc": "Har du förlorat din plånbok, eller har någon annan dess nyckel? Flytta ditt konto till en ny plånbok. Ditt användarnamn, dina inlägg och följare följer med.",
+    "needsLogin": "Logga först in med den här kontots e-postadress, telefonnummer eller Google-konto och försök sedan igen."
   },
   "chatTabs": {
     "all": "Alla",
@@ -17318,5 +17337,13 @@
   },
   "notes": {
     "replyTo": "Svara till {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Borta i tankar"
+  },
+  "lyricSongs": {
+    "unavailable": "Den här låttexten är inte längre tillgänglig.",
+    "credit": "Låttext av @{{author}}",
+    "allow": "Tillåt andra att skapa och publicera AI-låtar med de här orden och ange dig som upphovsperson."
   }
 }

@@ -55,7 +55,10 @@
       "view": "1 daawasho"
     },
     "destructSecs": "{{n}} ilbiriqsi",
-    "destructShortSecs": "{{n}}ilb"
+    "destructShortSecs": "{{n}}ilb",
+    "tapToReveal": "Taabo si aad u muujiso",
+    "revealAria": "Muuji muuqaalka qarsoon",
+    "hiddenTag": "Qarsoon"
   },
   "comicBorder": {
     "title": "Xuduud",
@@ -2732,7 +2735,8 @@
     "ae6a0ffbe609": "Loo calaamadeeyay Safka",
     "366cb56b38ce": "Loo calaamadeeyay La sii daayay",
     "9db7b5ba03bb": "La wareegay dib ugu noqoshada Tilmaamaha",
-    "bb2be752e079": "Xaaladda lama beddeli karin"
+    "bb2be752e079": "Xaaladda lama beddeli karin",
+    "removeTickerCard": "Ka saar kaarka calaamadeeyaha"
   },
   "dehubLinks": {
     "kind": {
@@ -3932,7 +3936,15 @@
     "pushNotRegisteredDescIos": "Ogeysiisyadu kuma soo gaari karaan marka app-ku xiran yahay: iPhone-kan weligii iskama diiwaangelin push. Hubi in ogeysiisyada loo oggol yahay Riftn ee Dejinta, kadib mar kale fur app-ka.",
     "publicChatInBar": "Sheekaysiga Guud ee barta hoose",
     "publicChatInBarDesc": "Hal taabasho ku gal Sheekaysiga Guud adigoo ka imanaya barta hoose ee shaashadda",
-    "themeBuilding": "Dhawaan imanaya"
+    "themeBuilding": "Dhawaan imanaya",
+    "cacheCleared": "Kaydka ku-meelgaarka ah waa la nadiifiyey. Mar kale isku day.",
+    "clearCache": "Nadiifi kaydka ku-meelgaarka ah",
+    "walletDeviceUnlockUnknown": "Lama hubin karin furitaanka boorsada dijitaalka ah ee taleefankan. Taabo si aad mar kale isugu daydo.",
+    "walletDeviceUnlockError": "Lama dejin karin furitaanka boorsada dijitaalka ah ee taleefankan",
+    "walletDeviceUnlockReady": "Furitaanka qalabka waa diyaar taleefankan",
+    "walletDeviceUnlockVerified": "Furitaanka qalabka waa la xaqiijiyey",
+    "walletDeviceUnlockSetup": "Deji furitaanka boorsada dijitaalka ah ee taleefankan",
+    "walletDeviceUnlock": "Furitaanka qalabka ee boorsada dijitaalka ah"
   },
   "common": {
     "remove": "Ka saar",
@@ -4667,7 +4679,8 @@
       "back": "Dhamaan Liisaska Ciyaarta",
       "noPosts": "Liiskan playlist-ka weli ma laha wax qoraal ah.",
       "unavailable": "Liiskan ciyaarta mar dambe lama heli karo.",
-      "loadMore": "Muuji qoraallo dheeraad ah"
+      "loadMore": "Muuji qoraallo dheeraad ah",
+      "saveFailed": "Maqalka waa la soo dhejiyey. Isticmaal Kaydi oo ku yaal qoraalka si aad ugu darto liiska heesaha."
     }
   },
   "notifications": {
@@ -5110,7 +5123,8 @@
     "accountDeletedHours_other": "Akoonkan waa la tirtiray. Waxaad mar kale isku diiwaangelin kartaa isla iimaylka ama taleefanka qiyaastii {{count}} saacadood kadib.",
     "accountDeletedDays_one": "Akoonkan waa la tirtiray. Waxaad mar kale isku diiwaangelin kartaa isla iimaylka ama taleefanka qiyaastii {{count}} maalin kadib.",
     "accountDeletedDays_other": "Akoonkan waa la tirtiray. Waxaad mar kale isku diiwaangelin kartaa isla iimaylka ama taleefanka qiyaastii {{count}} maalmood kadib.",
-    "signInPageWouldNotOpen": "Bogga galitaanka wuu xirmay intuusan furmin. Isku day mar kale, ama ku sii wad email."
+    "signInPageWouldNotOpen": "Bogga galitaanka wuu xirmay intuusan furmin. Isku day mar kale, ama ku sii wad email.",
+    "storageFull": "Taleefankaagu boos ma laha. Meel kayd ah bannee, dabadeed mar kale isku day."
   },
   "messages": {
     "encryptionSetupFailed": "Dejinta sirta ayaa fashilantay. Fadlan isku day mar kale.",
@@ -5368,7 +5382,11 @@
     "likesPrivateDesc": "Akoonkani jeclaysigiisa wuu qariyaa.",
     "unavailable": "Bogga lama heli karo",
     "articleViews": "{{views}} daawasho",
-    "sortBy": "U kala saar"
+    "sortBy": "U kala saar",
+    "sortMostLiked": "Kuwa ugu like-yo badan",
+    "sortMostViewed": "Kuwa ugu daawasho badan",
+    "sortOldest": "Kuwa ugu da'da weyn",
+    "sortNewest": "Kuwa ugu cusub"
   },
   "tv": {
     "title": "TV",
@@ -17155,7 +17173,8 @@
     "password": "Furaha sirta boorsada cusub (ugu yaraan {{count}} xaraf)",
     "twoFactorPlaceholder": "Koodhka xaqiijinta",
     "submit": "Dib u deji boorsada",
-    "rowDesc": "Boorsadaadii ma lumisay, mise qof kale ayaa haysta furaheeda? U wareeji akoonkaaga boorso cusub. Magacaaga isticmaale, qoraallada iyo raacayaashu way kula socdaan."
+    "rowDesc": "Boorsadaadii ma lumisay, mise qof kale ayaa haysta furaheeda? U wareeji akoonkaaga boorso cusub. Magacaaga isticmaale, qoraallada iyo raacayaashu way kula socdaan.",
+    "needsLogin": "Marka hore ku gal iimaylka, taleefanka ama Google-ka akoonkan, dabadeed mar kale isku day."
   },
   "chatTabs": {
     "all": "Dhammaan",
@@ -17289,5 +17308,13 @@
     "promptCatchUp": "I war geli waxa {{handle}} dhowaan soo dhigay",
     "promptMessage": "I caawi inaan fariin u qoro {{handle}}",
     "promptAbout": "Ku saabsan {{handle}}: {{question}}"
+  },
+  "postSpacing": {
+    "spacedTitle": "Maskaxdu way maqan tahay"
+  },
+  "lyricSongs": {
+    "unavailable": "Erayadan heestu hadda lama heli karo.",
+    "credit": "Erayada heesta waxaa qoray @{{author}}",
+    "allow": "U oggolow dadka kale inay erayadan ku abuuraan oo ku soo dhejiyaan heeso AI ah, iyagoo magacaaga xusaya."
   }
 }

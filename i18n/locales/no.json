@@ -57,7 +57,10 @@
       "view": "1 visning"
     },
     "destructSecs": "{{n}} sek",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Trykk for å vise",
+    "revealAria": "Vis skjult video",
+    "hiddenTag": "Skjult"
   },
   "comicBorder": {
     "title": "Kant",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Glasstolper",
     "5ff272ba7871": "Silkelinjer",
     "a941e90ca93d": "Coverglorie",
-    "04dbbe4dff7a": "Ekte bølge"
+    "04dbbe4dff7a": "Ekte bølge",
+    "removeTickerCard": "Fjern tickerkort"
   },
   "dehubLinks": {
     "kind": {
@@ -3934,7 +3938,15 @@
     "messagesShowCountDesc": "Se hvor mange meldinger som er uleste i stedet for bare gløden",
     "pushNotRegisteredDescIos": "Varsler når deg ikke mens appen er lukket: denne iPhonen registrerte seg aldri for push. Sjekk at varsler er tillatt for Riftn i Innstillinger, og åpne appen igjen.",
     "tipsOffNote": "Tips og overføringer til deg er av mens dette er på. Slå det av for å få tips igjen.",
-    "themeBuilding": "Kommer snart"
+    "themeBuilding": "Kommer snart",
+    "cacheCleared": "Bufferen er tømt. Prøv igjen.",
+    "clearCache": "Tøm bufferen",
+    "walletDeviceUnlockUnknown": "Kunne ikke kontrollere om lommeboken kan låses opp på denne telefonen. Trykk for å prøve igjen.",
+    "walletDeviceUnlockError": "Kunne ikke konfigurere opplåsing av lommeboken på denne telefonen",
+    "walletDeviceUnlockReady": "Opplåsing av enheten er klar på denne telefonen",
+    "walletDeviceUnlockVerified": "Opplåsing av enheten bekreftet",
+    "walletDeviceUnlockSetup": "Konfigurer opplåsing av lommeboken på denne telefonen",
+    "walletDeviceUnlock": "Opplåsing av lommeboken på enheten"
   },
   "common": {
     "refresh": "Oppdater",
@@ -4669,7 +4681,8 @@
       "back": "Alle spillelister",
       "noPosts": "Denne spillelisten har ingen innlegg ennå.",
       "unavailable": "Denne spillelisten er ikke lenger tilgjengelig.",
-      "loadMore": "Vis flere innlegg"
+      "loadMore": "Vis flere innlegg",
+      "saveFailed": "Lyd lagt ut. Bruk Lagre på innlegget for å legge den til i spillelisten."
     }
   },
   "notifications": {
@@ -5112,7 +5125,8 @@
     "accountDeletedHours_other": "Denne kontoen ble slettet. Du kan registrere deg på nytt med samme e-post eller telefon om omtrent {{count}} timer.",
     "accountDeletedDays_one": "Denne kontoen ble slettet. Du kan registrere deg på nytt med samme e-post eller telefon om omtrent {{count}} dag.",
     "accountDeletedDays_other": "Denne kontoen ble slettet. Du kan registrere deg på nytt med samme e-post eller telefon om omtrent {{count}} dager.",
-    "signInPageWouldNotOpen": "Innloggingssiden lukket seg før den åpnet. Prøv igjen, eller fortsett med e-post."
+    "signInPageWouldNotOpen": "Innloggingssiden lukket seg før den åpnet. Prøv igjen, eller fortsett med e-post.",
+    "storageFull": "Telefonen din har ikke mer lagringsplass. Frigjør litt plass, og prøv igjen."
   },
   "messages": {
     "encryptionSetupFailed": "Krypteringsoppsettet mislyktes. Prøv på nytt.",
@@ -5370,7 +5384,11 @@
     "likesEmptyOwn": "Innlegg du liker vises her. Bare du kan se dem, med mindre du slår på Vis likerklikkene mine i Innstillinger.",
     "likesEmptyOther": "Ingenting likt ennå.",
     "likesPrivateDesc": "Denne kontoen holder likerklikkene sine for seg selv.",
-    "unavailable": "Profilen er ikke tilgjengelig"
+    "unavailable": "Profilen er ikke tilgjengelig",
+    "sortMostLiked": "Mest likt",
+    "sortMostViewed": "Mest vist",
+    "sortOldest": "Eldste",
+    "sortNewest": "Nyeste"
   },
   "tv": {
     "title": "TV",
@@ -17152,7 +17170,8 @@
     "password": "Nytt lommebokpassord (min. {{count}} tegn)",
     "twoFactorPlaceholder": "Autentiseringskode",
     "submit": "Tilbakestill lommebok",
-    "rowDesc": "Mistet lommeboken, eller har noen andre nøkkelen? Flytt kontoen din til en ny lommebok. Brukernavnet, innleggene og følgerne dine blir med."
+    "rowDesc": "Mistet lommeboken, eller har noen andre nøkkelen? Flytt kontoen din til en ny lommebok. Brukernavnet, innleggene og følgerne dine blir med.",
+    "needsLogin": "Logg først på med e-postadressen, telefonnummeret eller Google-kontoen til denne kontoen, og prøv igjen."
   },
   "chatTabs": {
     "all": "Alle",
@@ -17294,5 +17313,13 @@
   },
   "notes": {
     "replyTo": "Svar på {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Fraværende"
+  },
+  "lyricSongs": {
+    "unavailable": "Disse sangtekstene er ikke lenger tilgjengelige.",
+    "credit": "Sangtekst av @{{author}}",
+    "allow": "La andre lage og legge ut AI-sanger med disse ordene, med kreditering til deg."
   }
 }

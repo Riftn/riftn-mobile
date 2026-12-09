@@ -57,7 +57,10 @@
       "view": "1 qhawasqa"
     },
     "destructSecs": "{{n}} sikundu",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Tupay rikuchinapaq",
+    "revealAria": "Pakaykusqa video rikuchiy",
+    "hiddenTag": "Pakaykusqa"
   },
   "comicBorder": {
     "title": "Patan",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Q'ispi Barrakuna",
     "5ff272ba7871": "Seda Siq'ikuna",
     "a941e90ca93d": "Tapa Halo",
-    "04dbbe4dff7a": "Chiqan Ola"
+    "04dbbe4dff7a": "Chiqan Ola",
+    "removeTickerCard": "Ticker tarjeta hurquy"
   },
   "dehubLinks": {
     "kind": {
@@ -3934,7 +3938,15 @@
     "messagesShowCountDesc": "Hayk'a willakuykuna mana leesqa kasqanta rikuy, mana k'anchaylla",
     "pushNotRegisteredDescIos": "Willakuykunaqa app wisq'asqa kachkaptin mana chayamusunkichu: kay iPhoneqa mana hayk'appas pushpaq qillqakurqanchu. Churanapi Riftnpaq willakuykuna saqisqa kasqanta qhaway, chaymanta appta hukmanta kichay.",
     "tipsOffNote": "Kay kichasqa kachkaptinqa, propinakuna, apachiykunapas qamman wisq'asqa kanku. Wisq'ay hukmanta propinata chaskinaykipaq.",
-    "themeBuilding": "Ña chayamuspa"
+    "themeBuilding": "Ña chayamuspa",
+    "cacheCleared": "Cache pichasqa. Watiqmanta ruway.",
+    "clearCache": "Cache pichay",
+    "walletDeviceUnlockUnknown": "Kay celularpi qullqi waqaychana kichayta mana chiqanchayta atirqanchu. Watiqmanta ruwaypaq tupay.",
+    "walletDeviceUnlockError": "Kay celularpi qullqi waqaychana kichayta mana allichayta atirqanchu",
+    "walletDeviceUnlockReady": "Kay celularpi dispositivu kichayña listu",
+    "walletDeviceUnlockVerified": "Dispositivu kichay chiqanchasqa",
+    "walletDeviceUnlockSetup": "Kay celularpi qullqi waqaychana kichayta allichay",
+    "walletDeviceUnlock": "Qullqi waqaychanapaq dispositivu kichay"
   },
   "common": {
     "refresh": "Musuqchay",
@@ -4670,7 +4682,8 @@
       "back": "Tupanachiykuna tukuy",
       "noPosts": "Kay tupanachiykunaqa manan kachkanchu.",
       "unavailable": "Kay tupanachiyqa manañan kachkanchu.",
-      "loadMore": "Astawan kaqkunata rikuchiy"
+      "loadMore": "Astawan kaqkunata rikuchiy",
+      "saveFailed": "Takiyta postearqanki. Takiykunaman yapayta munaspayki, postpi «Waqaychay» nisqata llamk'achiy."
     }
   },
   "notifications": {
@@ -5113,7 +5126,8 @@
     "accountDeletedHours_other": "Kay cuentaqa pichasqañam. Kikin email utaq telefonowan hukmanta qillqakuyta atinki yaqa {{count}} horakunamanta.",
     "accountDeletedDays_one": "Kay cuentaqa pichasqañam. Kikin email utaq telefonowan hukmanta qillqakuyta atinki yaqa {{count}} p'unchawmanta.",
     "accountDeletedDays_other": "Kay cuentaqa pichasqañam. Kikin email utaq telefonowan hukmanta qillqakuyta atinki yaqa {{count}} p'unchawkunamanta.",
-    "signInPageWouldNotOpen": "Yaykuna p'anqaqa manaraq kichakuspa wisq'akurqan. Hukmanta kallpachakuy, utaq email nisqawan qatiy."
+    "signInPageWouldNotOpen": "Yaykuna p'anqaqa manaraq kichakuspa wisq'akurqan. Hukmanta kallpachakuy, utaq email nisqawan qatiy.",
+    "storageFull": "Celularniykiqa espacio mana kanchu. Waqaychana espaciota kachariy, chaymanta watiqmanta ruway."
   },
   "messages": {
     "encryptionSetupFailed": "Encryption nisqaqa manam atikunchu. Ama hina kaspa, yapamanta haykuy.",
@@ -5371,7 +5385,11 @@
     "likesEmptyOwn": "Munasqayki churasqakunaqa kaypim rikhurin. Qamllam rikunki, Churanapi Munasqaykunata rikuchiy kichaptiykiqa manam.",
     "likesEmptyOther": "Manaraqmi imapas munasqa kanchu.",
     "likesPrivateDesc": "Kay cuentaqa munasqankunata pakan.",
-    "unavailable": "Perfilqa mana kanchu"
+    "unavailable": "Perfilqa mana kanchu",
+    "sortMostLiked": "Aswan munasqa",
+    "sortMostViewed": "Aswan qhawasqa",
+    "sortOldest": "Ñawpaq p'unchawkunamanta",
+    "sortNewest": "Musuq"
   },
   "tv": {
     "title": "TV",
@@ -17187,7 +17205,8 @@
     "password": "Musuq qullqi wasip pakasqa siminin (pisiqa {{count}} qillqa)",
     "twoFactorPlaceholder": "Autenticador codigo",
     "submit": "Qullqi wasita musuqyachiy",
-    "rowDesc": "¿Qullqi wasiyki chinkarqanchu, utaq huk runachu llaventa hapin? Cuentaykita musuq qullqi wasiman kuyuchiy. Usuario sutiyki, churasqaykikuna, qatiqniykikunapas qanwan hamunku."
+    "rowDesc": "¿Qullqi wasiyki chinkarqanchu, utaq huk runachu llaventa hapin? Cuentaykita musuq qullqi wasiman kuyuchiy. Usuario sutiyki, churasqaykikuna, qatiqniykikunapas qanwan hamunku.",
+    "needsLogin": "Kay cuentawan ñawpaqta correo electrónico, teléfono otaq Google kaqwan yaykuy, chaymanta watiqmanta ruway."
   },
   "chatTabs": {
     "all": "Llapan",
@@ -17324,5 +17343,13 @@
   },
   "notes": {
     "replyTo": "{{name}}…man kutichiy"
+  },
+  "postSpacing": {
+    "spacedTitle": "Yuyay chinkasqa"
+  },
+  "lyricSongs": {
+    "unavailable": "Kay takiykunapa siminkunaña manam tarikunchu.",
+    "credit": "Takiq @{{author}}",
+    "allow": "Kay simikunawan hukkunaman AI takiykunata ruwachiy, posteachiy ima, qanman yupaychayta quspa."
   }
 }

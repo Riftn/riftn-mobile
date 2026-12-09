@@ -57,7 +57,10 @@
       "view": "1 skatījums"
     },
     "destructSecs": "{{n}} sek",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Pieskaries, lai atklātu",
+    "revealAria": "Atklāt slēpto videoklipu",
+    "hiddenTag": "Slēpts"
   },
   "comicBorder": {
     "title": "Apmale",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Stikla joslas",
     "5ff272ba7871": "Zīda līnijas",
     "a941e90ca93d": "Vāka oreols",
-    "04dbbe4dff7a": "Īstais vilnis"
+    "04dbbe4dff7a": "Īstais vilnis",
+    "removeTickerCard": "Noņemt birkas kartīti"
   },
   "dehubLinks": {
     "kind": {
@@ -3934,7 +3938,15 @@
     "messagesShowCountDesc": "Redzēt, cik ziņu ir nelasītas, nevis tikai spīdumu",
     "pushNotRegisteredDescIos": "Paziņojumi nevar jūs sasniegt, kamēr lietotne ir aizvērta: šis iPhone nekad nav reģistrējies push paziņojumiem. Pārbaudiet, vai Iestatījumos Riftn ir atļauti paziņojumi, pēc tam atveriet lietotni vēlreiz.",
     "tipsOffNote": "Kamēr tas ir ieslēgts, dzeramnauda un sūtījumi jums ir izslēgti. Izslēdziet to, lai atkal saņemtu dzeramnaudu.",
-    "themeBuilding": "Drīzumā būs pieejams"
+    "themeBuilding": "Drīzumā būs pieejams",
+    "cacheCleared": "Kešatmiņa notīrīta. Mēģini vēlreiz.",
+    "clearCache": "Notīrīt kešatmiņu",
+    "walletDeviceUnlockUnknown": "Neizdevās pārbaudīt maka atbloķēšanu šajā tālrunī. Pieskaries, lai mēģinātu vēlreiz.",
+    "walletDeviceUnlockError": "Neizdevās iestatīt maka atbloķēšanu šajā tālrunī",
+    "walletDeviceUnlockReady": "Ierīces atbloķēšana šajā tālrunī ir gatava",
+    "walletDeviceUnlockVerified": "Ierīces atbloķēšana verificēta",
+    "walletDeviceUnlockSetup": "Iestatīt maka atbloķēšanu šajā tālrunī",
+    "walletDeviceUnlock": "Maka atbloķēšana ar ierīci"
   },
   "common": {
     "refresh": "Atsvaidzināt",
@@ -4669,7 +4681,8 @@
       "back": "Visi atskaņošanas saraksti",
       "noPosts": "Šajā atskaņošanas sarakstā vēl nav ziņu.",
       "unavailable": "Šis atskaņošanas saraksts vairs nav pieejams.",
-      "loadMore": "Rādīt vairāk ziņu"
+      "loadMore": "Rādīt vairāk ziņu",
+      "saveFailed": "Audio publicēts. Izmanto ieraksta opciju “Saglabāt”, lai pievienotu to atskaņošanas sarakstam."
     }
   },
   "notifications": {
@@ -5112,7 +5125,8 @@
     "accountDeletedHours_other": "Šis konts tika dzēsts. Ar to pašu e-pastu vai tālruni varēsiet atkal reģistrēties pēc aptuveni {{count}} stundām.",
     "accountDeletedDays_one": "Šis konts tika dzēsts. Ar to pašu e-pastu vai tālruni varēsiet atkal reģistrēties pēc aptuveni {{count}} dienas.",
     "accountDeletedDays_other": "Šis konts tika dzēsts. Ar to pašu e-pastu vai tālruni varēsiet atkal reģistrēties pēc aptuveni {{count}} dienām.",
-    "signInPageWouldNotOpen": "Pieteikšanās lapa aizvērās, pirms atvērās. Mēģiniet vēlreiz vai turpiniet ar e-pastu."
+    "signInPageWouldNotOpen": "Pieteikšanās lapa aizvērās, pirms atvērās. Mēģiniet vēlreiz vai turpiniet ar e-pastu.",
+    "storageFull": "Tālrunī vairs nav vietas. Atbrīvo vietu krātuvē un mēģini vēlreiz."
   },
   "messages": {
     "encryptionSetupFailed": "Šifrēšanas iestatīšana neizdevās. Lūdzu, mēģiniet vēlreiz.",
@@ -5370,7 +5384,11 @@
     "likesEmptyOwn": "Šeit parādās ieraksti, kas jums patīk. Tos redzat tikai jūs, ja vien neieslēdzat Iestatījumos „Rādīt manus „Patīk” visiem”.",
     "likesEmptyOther": "Vēl nekas nav atzīmēts ar „Patīk”.",
     "likesPrivateDesc": "Šis konts savus „Patīk” patur pie sevis.",
-    "unavailable": "Profils nav pieejams"
+    "unavailable": "Profils nav pieejams",
+    "sortMostLiked": "Visvairāk atzīmju “Patīk”",
+    "sortMostViewed": "Visvairāk skatītais",
+    "sortOldest": "Vecākais",
+    "sortNewest": "Jaunākais"
   },
   "tv": {
     "title": "TV",
@@ -17157,7 +17175,8 @@
     "password": "Jaunā maka parole (vismaz {{count}} rakstzīmes)",
     "twoFactorPlaceholder": "Autentifikatora kods",
     "submit": "Atiestatīt maku",
-    "rowDesc": "Pazaudējāt maku vai kādam citam ir tā atslēga? Pārvietojiet kontu uz jaunu maku. Jūsu lietotājvārds, ieraksti un sekotāji pāriet līdzi."
+    "rowDesc": "Pazaudējāt maku vai kādam citam ir tā atslēga? Pārvietojiet kontu uz jaunu maku. Jūsu lietotājvārds, ieraksti un sekotāji pāriet līdzi.",
+    "needsLogin": "Vispirms pieraksties, izmantojot šī konta e-pastu, tālruņa numuru vai Google kontu, un pēc tam mēģini vēlreiz."
   },
   "chatTabs": {
     "all": "Viss",
@@ -17294,5 +17313,13 @@
   },
   "notes": {
     "replyTo": "Atbildēt uz {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Izklaidīgs"
+  },
+  "lyricSongs": {
+    "unavailable": "Šie dziesmas vārdi vairs nav pieejami.",
+    "credit": "Dziesmas vārdu autors: @{{author}}",
+    "allow": "Ļauj citiem veidot un publicēt AI dziesmas ar šiem vārdiem, norādot tevi kā autoru."
   }
 }

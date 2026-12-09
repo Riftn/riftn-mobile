@@ -57,7 +57,10 @@
       "view": "1 peržiūra"
     },
     "destructSecs": "{{n}} sek.",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Bakstelėkite, kad būtų parodyta",
+    "revealAria": "Rodyti paslėptą vaizdo įrašą",
+    "hiddenTag": "Paslėpta"
   },
   "comic": {
     "showAll": "Rodyti visus {{count}} puslapius",
@@ -2760,7 +2763,8 @@
     "ebebdc70335b": "Stiklo juostos",
     "5ff272ba7871": "Šilko linijos",
     "a941e90ca93d": "Viršelio aureolė",
-    "04dbbe4dff7a": "Tikra banga"
+    "04dbbe4dff7a": "Tikra banga",
+    "removeTickerCard": "Pašalinti akcijų kortelę"
   },
   "dehubLinks": {
     "kind": {
@@ -3960,7 +3964,15 @@
     "messagesShowCountDesc": "Matykite, kiek žinučių neperskaityta, o ne tik švytėjimą",
     "pushNotRegisteredDescIos": "Pranešimai negali jūsų pasiekti, kai programėlė uždaryta: šis iPhone niekada neužsiregistravo tiesioginiams pranešimams. Patikrinkite, ar nustatymuose „Riftn“ leidžiami pranešimai, tada vėl atidarykite programėlę.",
     "tipsOffNote": "Kol tai įjungta, arbatpinigiai ir pervedimai jums išjungti. Išjunkite, kad vėl gautumėte arbatpinigių.",
-    "themeBuilding": "Jau netrukus"
+    "themeBuilding": "Jau netrukus",
+    "cacheCleared": "Talpykla išvalyta. Bandykite dar kartą.",
+    "clearCache": "Išvalyti talpyklą",
+    "walletDeviceUnlockUnknown": "Nepavyko patikrinti, ar šiame telefone galima atrakinti piniginę. Bakstelėkite, kad bandytumėte dar kartą.",
+    "walletDeviceUnlockError": "Nepavyko šiame telefone nustatyti piniginės atrakinimo",
+    "walletDeviceUnlockReady": "Šiame telefone galima atrakinti įrenginį",
+    "walletDeviceUnlockVerified": "Įrenginio atrakinimas patvirtintas",
+    "walletDeviceUnlockSetup": "Nustatyti piniginės atrakinimą šiame telefone",
+    "walletDeviceUnlock": "Piniginės atrakinimas įrenginyje"
   },
   "common": {
     "refresh": "Atnaujinti",
@@ -4695,7 +4707,8 @@
       "back": "Visi grojaraščiai",
       "noPosts": "Šiame grojaraštyje dar nėra įrašų.",
       "unavailable": "Šis grojaraštis nebepasiekiamas.",
-      "loadMore": "Rodyti daugiau įrašų"
+      "loadMore": "Rodyti daugiau įrašų",
+      "saveFailed": "Garso įrašas paskelbtas. Naudokite įrašo parinktį „Išsaugoti“, kad pridėtumėte jį prie grojaraščio."
     }
   },
   "notifications": {
@@ -5138,7 +5151,8 @@
     "accountDeletedHours_other": "Ši paskyra ištrinta. Vėl užsiregistruoti tuo pačiu el. paštu ar telefonu galėsite maždaug po {{count}} val.",
     "accountDeletedDays_one": "Ši paskyra ištrinta. Vėl užsiregistruoti tuo pačiu el. paštu ar telefonu galėsite maždaug po {{count}} dienos.",
     "accountDeletedDays_other": "Ši paskyra ištrinta. Vėl užsiregistruoti tuo pačiu el. paštu ar telefonu galėsite maždaug po {{count}} d.",
-    "signInPageWouldNotOpen": "Prisijungimo puslapis užsidarė dar neatsidaręs. Bandykite dar kartą arba tęskite su el. paštu."
+    "signInPageWouldNotOpen": "Prisijungimo puslapis užsidarė dar neatsidaręs. Bandykite dar kartą arba tęskite su el. paštu.",
+    "storageFull": "Telefone baigėsi vieta. Atlaisvinkite saugyklos vietos ir bandykite dar kartą."
   },
   "messages": {
     "encryptionSetupFailed": "Šifravimo sąranka nepavyko. Bandykite dar kartą.",
@@ -5396,7 +5410,11 @@
     "likesEmptyOwn": "Čia rodomi jums patikę įrašai. Juos matote tik jūs, nebent nustatymuose įjungsite Rodyti mano patiktukus.",
     "likesEmptyOther": "Dar niekas nepatiko.",
     "likesPrivateDesc": "Ši paskyra savo patiktukų nerodo.",
-    "unavailable": "Profilis nepasiekiamas"
+    "unavailable": "Profilis nepasiekiamas",
+    "sortMostLiked": "Labiausiai patikę",
+    "sortMostViewed": "Daugiausia peržiūrų",
+    "sortOldest": "Seniausi",
+    "sortNewest": "Naujausi"
   },
   "tv": {
     "title": "TV",
@@ -17157,7 +17175,8 @@
     "password": "Naujos piniginės slaptažodis (min. {{count}} simb.)",
     "twoFactorPlaceholder": "Autentifikavimo kodas",
     "submit": "Atkurti piniginę",
-    "rowDesc": "Praradote piniginę arba kažkas kitas turi jos raktą? Perkelkite paskyrą į naują piniginę. Jūsų naudotojo vardas, įrašai ir sekėjai keliauja kartu."
+    "rowDesc": "Praradote piniginę arba kažkas kitas turi jos raktą? Perkelkite paskyrą į naują piniginę. Jūsų naudotojo vardas, įrašai ir sekėjai keliauja kartu.",
+    "needsLogin": "Pirmiausia prisijunkite naudodami šios paskyros el. pašto adresą, telefono numerį arba „Google“ paskyrą, tada bandykite dar kartą."
   },
   "chatTabs": {
     "all": "Visi",
@@ -17294,5 +17313,13 @@
   },
   "notes": {
     "replyTo": "Atsakykite į {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Išsiblaškęs"
+  },
+  "lyricSongs": {
+    "unavailable": "Šio teksto žodžių nebėra.",
+    "credit": "Žodžiai: @{{author}}",
+    "allow": "Leiskite kitiems kurti ir skelbti dirbtinio intelekto dainas su šiais žodžiais, nurodant jus kaip autorių."
   }
 }

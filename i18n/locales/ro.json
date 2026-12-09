@@ -57,7 +57,10 @@
       "view": "1 vizionare"
     },
     "destructSecs": "{{n}} sec",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Atinge pentru a dezvălui",
+    "revealAria": "Dezvăluie videoclipul ascuns",
+    "hiddenTag": "Ascuns"
   },
   "comicBorder": {
     "title": "Chenar",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Bare de sticlă",
     "5ff272ba7871": "Linii de mătase",
     "a941e90ca93d": "Halou copertă",
-    "04dbbe4dff7a": "Undă pură"
+    "04dbbe4dff7a": "Undă pură",
+    "removeTickerCard": "Elimină cardul cu tickerul"
   },
   "dehubLinks": {
     "kind": {
@@ -3954,7 +3958,15 @@
     "messagesShowCountDesc": "Vezi câte mesaje sunt necitite, nu doar strălucirea",
     "pushNotRegisteredDescIos": "Notificările nu ajung la tine cât aplicația este închisă: acest iPhone nu s-a înregistrat niciodată pentru push. Verifică dacă notificările sunt permise pentru Riftn în Setări, apoi redeschide aplicația.",
     "tipsOffNote": "Bacșișurile și trimiterile către tine sunt oprite cât timp asta e activă. Dezactiveaz-o ca să primești din nou bacșișuri.",
-    "themeBuilding": "În curând"
+    "themeBuilding": "În curând",
+    "cacheCleared": "Memoria cache a fost ștearsă. Încearcă din nou.",
+    "clearCache": "Șterge memoria cache",
+    "walletDeviceUnlockUnknown": "Nu s-a putut verifica deblocarea portofelului pe acest telefon. Atinge pentru a încerca din nou.",
+    "walletDeviceUnlockError": "Nu s-a putut configura deblocarea portofelului pe acest telefon",
+    "walletDeviceUnlockReady": "Deblocarea dispozitivului este gata pe acest telefon",
+    "walletDeviceUnlockVerified": "Deblocarea dispozitivului a fost verificată",
+    "walletDeviceUnlockSetup": "Configurează deblocarea portofelului pe acest telefon",
+    "walletDeviceUnlock": "Deblocarea portofelului cu dispozitivul"
   },
   "common": {
     "remove": "Ștergere",
@@ -4689,7 +4701,8 @@
       "back": "Toate listele de redare",
       "noPosts": "Această listă de redare nu are încă postări.",
       "unavailable": "Această listă de redare nu mai este disponibilă.",
-      "loadMore": "Afișează mai multe postări"
+      "loadMore": "Afișează mai multe postări",
+      "saveFailed": "Audio publicat. Folosește opțiunea Salvează din postare pentru a-l adăuga la lista de redare."
     }
   },
   "notifications": {
@@ -5132,7 +5145,8 @@
     "accountDeletedHours_other": "Acest cont a fost șters. Te poți înscrie din nou cu același e-mail sau telefon în aproximativ {{count}} ore.",
     "accountDeletedDays_one": "Acest cont a fost șters. Te poți înscrie din nou cu același e-mail sau telefon în aproximativ {{count}} zi.",
     "accountDeletedDays_other": "Acest cont a fost șters. Te poți înscrie din nou cu același e-mail sau telefon în aproximativ {{count}} zile.",
-    "signInPageWouldNotOpen": "Pagina de autentificare s-a închis înainte să se deschidă. Încearcă din nou sau continuă cu emailul."
+    "signInPageWouldNotOpen": "Pagina de autentificare s-a închis înainte să se deschidă. Încearcă din nou sau continuă cu emailul.",
+    "storageFull": "Telefonul tău nu mai are spațiu. Eliberează spațiu de stocare, apoi încearcă din nou."
   },
   "messages": {
     "encryptionSetupFailed": "Configurarea criptării a eșuat. Vă rugăm să încercați din nou.",
@@ -5390,7 +5404,11 @@
     "likesEmptyOwn": "Postările pe care le apreciezi apar aici. Doar tu le poți vedea, dacă nu activezi Arată aprecierile mele în Setări.",
     "likesEmptyOther": "Încă nu a apreciat nimic.",
     "likesPrivateDesc": "Acest cont își păstrează aprecierile pentru sine.",
-    "unavailable": "Profil indisponibil"
+    "unavailable": "Profil indisponibil",
+    "sortMostLiked": "Cele mai apreciate",
+    "sortMostViewed": "Cele mai vizualizate",
+    "sortOldest": "Cele mai vechi",
+    "sortNewest": "Cele mai noi"
   },
   "tv": {
     "title": "TV",
@@ -17186,7 +17204,8 @@
     "password": "Parola noului portofel (min. {{count}} caractere)",
     "twoFactorPlaceholder": "Cod de autentificare",
     "submit": "Resetează portofelul",
-    "rowDesc": "Ți-ai pierdut portofelul sau altcineva are cheia lui? Mută-ți contul pe un portofel nou. Numele de utilizator, postările și urmăritorii vin cu tine."
+    "rowDesc": "Ți-ai pierdut portofelul sau altcineva are cheia lui? Mută-ți contul pe un portofel nou. Numele de utilizator, postările și urmăritorii vin cu tine.",
+    "needsLogin": "Mai întâi conectează-te cu e-mailul, numărul de telefon sau contul Google asociat acestui cont, apoi încearcă din nou."
   },
   "chatTabs": {
     "all": "Toate",
@@ -17328,5 +17347,13 @@
   },
   "notes": {
     "replyTo": "Răspunde la {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Cu mintea în nori"
+  },
+  "lyricSongs": {
+    "unavailable": "Aceste versuri nu mai sunt disponibile.",
+    "credit": "Versuri de @{{author}}",
+    "allow": "Permite-le altora să creeze și să publice melodii cu AI folosind aceste cuvinte, menționându-te ca autor."
   }
 }

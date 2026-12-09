@@ -57,7 +57,10 @@
       "view": "1 ko‘rish"
     },
     "destructSecs": "{{n}} soniya",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Ochish uchun bosing",
+    "revealAria": "Yashirin videoni ochish",
+    "hiddenTag": "Yashirin"
   },
   "comicBorder": {
     "title": "Hoshiya",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Shisha ustunlar",
     "5ff272ba7871": "Ipak chiziqlar",
     "a941e90ca93d": "Muqova halosi",
-    "04dbbe4dff7a": "Haqiqiy to'lqin"
+    "04dbbe4dff7a": "Haqiqiy to'lqin",
+    "removeTickerCard": "Tiker kartasini olib tashlash"
   },
   "dehubLinks": {
     "kind": {
@@ -3934,7 +3938,15 @@
     "messagesShowCountDesc": "Faqat yorug'lik o'rniga nechta xabar o'qilmaganini ko'ring",
     "pushNotRegisteredDescIos": "Ilova yopiqligida bildirishnomalar sizga yetib bormaydi: bu iPhone push uchun ro'yxatdan o'tmagan. Sozlamalarda Riftn uchun bildirishnomalarga ruxsat berilganini tekshiring, so'ng ilovani qayta oching.",
     "tipsOffNote": "Bu yoqilganda sizga tiplar va o'tkazmalar o'chiq bo'ladi. Yana tip olish uchun buni o'chiring.",
-    "themeBuilding": "Tez orada"
+    "themeBuilding": "Tez orada",
+    "cacheCleared": "Kesh tozalandi. Yana urinib ko‘ring.",
+    "clearCache": "Keshni tozalash",
+    "walletDeviceUnlockUnknown": "Bu telefonda hamyon qulfini ochishni tekshirib bo‘lmadi. Qayta urinish uchun bosing.",
+    "walletDeviceUnlockError": "Bu telefonda hamyon qulfini ochishni sozlab bo‘lmadi",
+    "walletDeviceUnlockReady": "Bu telefonda qurilma qulfini ochish tayyor",
+    "walletDeviceUnlockVerified": "Qurilma qulfini ochish tasdiqlandi",
+    "walletDeviceUnlockSetup": "Bu telefonda hamyon qulfini ochishni sozlash",
+    "walletDeviceUnlock": "Hamyon qurilmasi qulfini ochish"
   },
   "common": {
     "refresh": "Yangilash",
@@ -4687,7 +4699,8 @@
       "noPosts": "Bu pleylistda hali postlar yo'q.",
       "unavailable": "Bu pleylist endi mavjud emas.",
       "loadMore": "Ko'proq postlarni ko'rsatish",
-      "itemsCount": "{{count}} postlar"
+      "itemsCount": "{{count}} postlar",
+      "saveFailed": "Audio joylandi. Uni pleylistga qo‘shish uchun postdagi Saqlash tugmasidan foydalaning."
     }
   },
   "notifications": {
@@ -5130,7 +5143,8 @@
     "accountDeletedHours_other": "Bu hisob o'chirilgan. Taxminan {{count}} soatdan keyin xuddi shu email yoki telefon bilan qayta ro'yxatdan o'tishingiz mumkin.",
     "accountDeletedDays_one": "Bu hisob o'chirilgan. Taxminan {{count}} kundan keyin xuddi shu email yoki telefon bilan qayta ro'yxatdan o'tishingiz mumkin.",
     "accountDeletedDays_other": "Bu hisob o'chirilgan. Taxminan {{count}} kundan keyin xuddi shu email yoki telefon bilan qayta ro'yxatdan o'tishingiz mumkin.",
-    "signInPageWouldNotOpen": "Kirish sahifasi ochilishidan oldin yopildi. Qayta urinib ko'ring yoki email bilan davom eting."
+    "signInPageWouldNotOpen": "Kirish sahifasi ochilishidan oldin yopildi. Qayta urinib ko'ring yoki email bilan davom eting.",
+    "storageFull": "Telefoningizda joy qolmadi. Xotirada joy bo‘shating, so‘ngra yana urinib ko‘ring."
   },
   "messages": {
     "encryptionSetupFailed": "Shifrlash sozlanmadi. Qaytadan urinib ko'ring.",
@@ -5388,7 +5402,11 @@
     "likesEmptyOwn": "Yoqtirgan postlaringiz shu yerda ko'rinadi. Sozlamalarda Yoqtirganlarimni ko'rsatish ni yoqmaguningizcha ularni faqat siz ko'rasiz.",
     "likesEmptyOther": "Hali hech narsa yoqtirilmagan.",
     "likesPrivateDesc": "Bu hisob yoqtirganlarini yashiradi.",
-    "unavailable": "Profil mavjud emas"
+    "unavailable": "Profil mavjud emas",
+    "sortMostLiked": "Eng ko‘p yoqtirilgan",
+    "sortMostViewed": "Eng ko‘p ko‘rilgan",
+    "sortOldest": "Eng eskisi",
+    "sortNewest": "Eng yangisi"
   },
   "tv": {
     "title": "Televizor",
@@ -17212,7 +17230,8 @@
     "password": "Yangi hamyon paroli (kamida {{count}} belgi)",
     "twoFactorPlaceholder": "Autentifikator kodi",
     "submit": "Hamyonni tiklash",
-    "rowDesc": "Hamyoningizni yo'qotdingizmi yoki uning kaliti boshqa birovdami? Hisobingizni yangi hamyonga ko'chiring. Foydalanuvchi nomingiz, postlaringiz va obunachilaringiz siz bilan birga o'tadi."
+    "rowDesc": "Hamyoningizni yo'qotdingizmi yoki uning kaliti boshqa birovdami? Hisobingizni yangi hamyonga ko'chiring. Foydalanuvchi nomingiz, postlaringiz va obunachilaringiz siz bilan birga o'tadi.",
+    "needsLogin": "Avval ushbu hisobning emaili, telefon raqami yoki Google hisobi bilan kiring, so‘ngra yana urinib ko‘ring."
   },
   "chatTabs": {
     "all": "Hammasi",
@@ -17349,5 +17368,13 @@
   },
   "notes": {
     "replyTo": "Javob bering {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Xayoli boshqa joyda"
+  },
+  "lyricSongs": {
+    "unavailable": "Bu qo‘shiq matni endi mavjud emas.",
+    "credit": "Qo‘shiq matni muallifi: @{{author}}",
+    "allow": "Boshqalarga sizni muallif sifatida ko‘rsatgan holda, bu so‘zlardan foydalanib, AI qo‘shiqlar yaratish va joylashga ruxsat bering."
   }
 }

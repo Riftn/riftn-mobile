@@ -50,7 +50,10 @@
       "view": "1 view"
     },
     "destructSecs": "{{n}} sec",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Tap to reveal",
+    "revealAria": "Reveal hidden video",
+    "hiddenTag": "Hidden"
   },
   "comicBorder": {
     "title": "Border",
@@ -2727,7 +2730,8 @@
     "ae6a0ffbe609": "Don mark am Queued",
     "366cb56b38ce": "Don mark am Shipped",
     "9db7b5ba03bb": "Moved back to Prompts",
-    "bb2be752e079": "We no fit change the status"
+    "bb2be752e079": "We no fit change the status",
+    "removeTickerCard": "Remove ticker card"
   },
   "dehubLinks": {
     "kind": {
@@ -3927,7 +3931,12 @@
     "pushNotRegisteredDescIos": "Notifications no fit reach you when the app close: this iPhone never register for push. Check say notifications dey allowed for Riftn for Settings, then open the app again.",
     "publicChatInBar": "Public Chat for di bottom bar",
     "publicChatInBarDesc": "One tap enter Public Chat from di bar for bottom of di screen",
-    "themeBuilding": "E go soon come"
+    "themeBuilding": "E go soon come",
+    "cacheCleared": "Cache cleared. Try again.",
+    "clearCache": "Clear cache",
+    "walletDeviceUnlockUnknown": "No fit check wallet unlock on phone wey dey. Tap make you try again.",
+    "walletDeviceUnlockVerified": "Device unlock verified",
+    "walletDeviceUnlock": "Wallet device unlock"
   },
   "common": {
     "refresh": "Refresh",
@@ -5364,7 +5373,11 @@
     "articleShort": "Article",
     "articleMinRead": "{{count}} min read",
     "articleViews": "{{views}} views",
-    "sortBy": "Arrange by"
+    "sortBy": "Arrange by",
+    "sortMostLiked": "Most liked",
+    "sortMostViewed": "Most viewed",
+    "sortOldest": "Oldest",
+    "sortNewest": "Newest"
   },
   "tv": {
     "title": "TV",
@@ -17286,5 +17299,13 @@
   },
   "notes": {
     "replyTo": "Reply to {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Spaced out"
+  },
+  "lyricSongs": {
+    "unavailable": "Dis lyrics no dey available again.",
+    "credit": "Lyrics by @{{author}}",
+    "allow": "Allow other people make and post AI songs wey get these words, and give you credit."
   }
 }

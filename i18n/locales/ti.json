@@ -57,7 +57,10 @@
       "view": "1 ምርኢት"
     },
     "destructSecs": "{{n}} ሰከንድ",
-    "destructShortSecs": "{{n}}ሰ"
+    "destructShortSecs": "{{n}}ሰ",
+    "tapToReveal": "ንምግላጽ ጠውቕ",
+    "revealAria": "እቲ ሕቡእ ቪድዮ ግለጽ",
+    "hiddenTag": "ሕቡእ"
   },
   "comicBorder": {
     "title": "ደረት",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "ናይ መስተዋት ባራት",
     "5ff272ba7871": "ናይ ሓሪር መስመራት",
     "a941e90ca93d": "ሃሎ ሽፋን",
-    "04dbbe4dff7a": "ሓቀኛ ማዕበል"
+    "04dbbe4dff7a": "ሓቀኛ ማዕበል",
+    "removeTickerCard": "ካርድ ቲከር ኣልግስ"
   },
   "dehubLinks": {
     "kind": {
@@ -3934,7 +3938,15 @@
     "messagesShowCountDesc": "ብርሃን ጥራይ ዘይኮነስ ክንደይ መልእኽትታት ከም ዘይተነበቡ ርአ",
     "pushNotRegisteredDescIos": "ኣፕ ዕጹው ከሎ ምልክታታት ክበጽሑኻ ኣይክእሉን፦ እዚ iPhone ንpush ፈጺሙ ኣይተመዝገበን። ኣብ ቅጥዒታት ን Riftn ምልክታታት ከም ዝተፈቕዱ ኣረጋግጽ፣ ድሕሪኡ ኣፕ እንደገና ክፈት።",
     "tipsOffNote": "እዚ ክፉት ክሳብ ዘሎ ጉርሻታትን ናባኻ ዝለኣኹን ተዓጽዮም ኣለዉ። እንደገና ጉርሻ ንምቕባል ኣጥፍኦ።",
-    "themeBuilding": "ቀረብ ኢሉ ኣሎ"
+    "themeBuilding": "ቀረብ ኢሉ ኣሎ",
+    "cacheCleared": "መኽዘን ተጸሪጉ። እንደገና ፈትን።",
+    "clearCache": "መኽዘን ጽረግ",
+    "walletDeviceUnlockUnknown": "ኣብዚ ስልኪ መኽፈቲ ቦርሳ ምርግጋጽ ኣይተኻእለን። እንደገና ንምፍታን ጠውቕ።",
+    "walletDeviceUnlockError": "ኣብዚ ስልኪ መኽፈቲ ቦርሳ ምትካል ኣይተኻእለን",
+    "walletDeviceUnlockReady": "መኽፈቲ መሳርሒ ኣብዚ ስልኪ ድሉው እዩ",
+    "walletDeviceUnlockVerified": "መኽፈቲ መሳርሒ ተረጋጊጹ",
+    "walletDeviceUnlockSetup": "መኽፈቲ ቦርሳ ኣብዚ ስልኪ ኣቐምጥ",
+    "walletDeviceUnlock": "መኽፈቲ መሳርሒ ቦርሳ"
   },
   "common": {
     "refresh": "ተሐድሶ",
@@ -4669,7 +4681,8 @@
       "back": "ኩሉ መዝገብ",
       "noPosts": "እዚ መዝገብ ገና ጽሑፋት የብሉን።",
       "unavailable": "እዚ መዝገብ ኣይርከብን።",
-      "loadMore": "ተወሳኺ ጽሑፋት ኣርእዮ"
+      "loadMore": "ተወሳኺ ጽሑፋት ኣርእዮ",
+      "saveFailed": "ድምጺ ተለጢፉ። ናብቲ ዝርዝር መዝሙራት ንምውሳኽ፡ ኣብቲ ፖስት ዘሎ ኣቐምጥ ተጠቐም።"
     }
   },
   "notifications": {
@@ -5112,7 +5125,8 @@
     "accountDeletedHours_other": "እዚ ሕሳብ ተደምሲሱ እዩ። ብተመሳሳሊ ኢመይል ወይ ስልኪ ኣብ ዳርጋ {{count}} ሰዓታት እንደገና ክትምዝገብ ትኽእል ኢኻ።",
     "accountDeletedDays_one": "እዚ ሕሳብ ተደምሲሱ እዩ። ብተመሳሳሊ ኢመይል ወይ ስልኪ ኣብ ዳርጋ {{count}} መዓልቲ እንደገና ክትምዝገብ ትኽእል ኢኻ።",
     "accountDeletedDays_other": "እዚ ሕሳብ ተደምሲሱ እዩ። ብተመሳሳሊ ኢመይል ወይ ስልኪ ኣብ ዳርጋ {{count}} መዓልታት እንደገና ክትምዝገብ ትኽእል ኢኻ።",
-    "signInPageWouldNotOpen": "ገጽ ምእታው ቅድሚ ምኽፋቱ ተዓጽዩ። እንደገና ፈትን፣ ወይ ብኢመይል ቀጽል።"
+    "signInPageWouldNotOpen": "ገጽ ምእታው ቅድሚ ምኽፋቱ ተዓጽዩ። እንደገና ፈትን፣ ወይ ብኢመይል ቀጽል።",
+    "storageFull": "ስልክኻ ቦታ የብሉን። ገለ ቦታ ኣልቅቕ፣ ድሕሪኡ እንደገና ፈትን።"
   },
   "messages": {
     "encryptionSetupFailed": "ናይ ኢንክሪፕሽን ምውቃር ተዓዊቱ። በጃኻ እንደገና ፈትን።",
@@ -5370,7 +5384,11 @@
     "likesEmptyOwn": "ዝፈተኻዮም ጽሑፋት ኣብዚ ይረኣዩ። ኣብ ቅጥዕታት ፈተውተይ ኣርኢ እንተዘይከፈትካ፡ ንስኻ ጥራይ ትርእዮም።",
     "likesEmptyOther": "ገና ዝተፈተወ የለን።",
     "likesPrivateDesc": "እዚ ሕሳብ ፈተውቱ ንባዕሉ ይሕዞም።",
-    "unavailable": "ፕሮፋይል ኣይርከብን"
+    "unavailable": "ፕሮፋይል ኣይርከብን",
+    "sortMostLiked": "ዝያዳ ፍቱው",
+    "sortMostViewed": "ዝያዳ ዝተራእየ",
+    "sortOldest": "ዝኣረገ",
+    "sortNewest": "ሓድሽ"
   },
   "tv": {
     "title": "ቲቪ",
@@ -17157,7 +17175,8 @@
     "password": "ፓስዎርድ ሓድሽ ዋሌት (ዝተሓተ {{count}} ፊደላት)",
     "twoFactorPlaceholder": "ኮድ authenticator",
     "submit": "ዋሌት ዳግማይ ጀምር",
-    "rowDesc": "ዋሌትካ ጠፊኡ፣ ወይ ካልእ ሰብ መፍትሑ ሒዙ? ሕሳብካ ናብ ሓድሽ ዋሌት ኣሰጋግር። ስም ተጠቃሚኻ፣ ጽሑፋትካን ተኸተልትኻን ምሳኻ ይመጹ።"
+    "rowDesc": "ዋሌትካ ጠፊኡ፣ ወይ ካልእ ሰብ መፍትሑ ሒዙ? ሕሳብካ ናብ ሓድሽ ዋሌት ኣሰጋግር። ስም ተጠቃሚኻ፣ ጽሑፋትካን ተኸተልትኻን ምሳኻ ይመጹ።",
+    "needsLogin": "መጀመርታ በዚ ኣካውንት እዚ ኢመይል፡ ቁጽሪ ስልኪ ወይ Google እተኣቱ፣ ድሕሪኡ እንደገና ፈትን።"
   },
   "chatTabs": {
     "all": "ኩሉ",
@@ -17294,5 +17313,13 @@
   },
   "notes": {
     "replyTo": "ን{{name}}… መልሲ ሃብ"
+  },
+  "postSpacing": {
+    "spacedTitle": "ብዝርግሑ"
+  },
+  "lyricSongs": {
+    "unavailable": "እዚ ግጥሚ መዝሙር ደጊም ኣይርከብን እዩ።",
+    "credit": "ግጥሚ መዝሙር ብ @{{author}}",
+    "allow": "ካልኦት እዞም ቃላት ተጠቒሞም፣ ንኣኻ ክሬዲት ብምሃብ፣ ብAI ዝተሰርሑ መዝሙራት ክሰርሑን ክለጥፉን ፍቐደሎም።"
   }
 }
