@@ -402,6 +402,8 @@ export function cdnImage(
   if (!url) return url;
   // Rule 1: unsized call sites keep the original.
   if (!opts.width || opts.width <= 0) return url;
+  // A saved transform or copy starts again from its original, so the width asked for here wins.
+  if (isImageTransformUrl(url) || isImageCopyUrl(url)) url = cdnImageSource(url);
   // Supabase Storage has its own resizer (see storageImage below), so a sized
   // avatar or cover that lives there is resized too instead of passing through.
   if (url.startsWith(STORAGE_OBJECT_PREFIX)) return storageImage(url, opts.width, opts.quality);
@@ -410,19 +412,37 @@ export function cdnImage(
   if (!mediaCdnReachable) return directMediaUrl(url);
   if (NON_TRANSFORMABLE.test(url)) return url;
   if (isHighQualityImages()) return url;
-  if (!isTransformReachable()) return url;
+  return imageCopyUrl(url, snapWidth(toDevicePx(opts.width)));
+}
 
-  const params = [
-    "format=webp",
-    `quality=${opts.quality ?? 80}`,
-    `width=${snapWidth(toDevicePx(opts.width))}`,
-  ];
-  // Cloudflare never upscales past the source, so a small original stays small
-  // and `scale-down` behaviour is already the default for a width-only
-  // transform. `fit` is only worth sending when a caller asks for something else.
-  if (opts.fit) params.push(`fit=${opts.fit}`);
+// ── Ready-made smaller copies ───────────────────────────────────────────────
+//
+// Cloudflare bills every distinct picture-and-width once a month, every month
+// (59K resizes, $27.50 in Nov 2026, growing with every picture ever viewed).
+// The backend now stores three WebP copies next to every picture, made once:
+// `<key>.w160.webp`, `<key>.w400.webp`, `<key>.w800.webp` (riftn-backend
+// common/util/image-variants.ts). Pictures on our CDN are read from those,
+// and from the original past 800 device px; nothing is resized on the fly.
+// A copy that fails to load falls back to its original (SmartImage), never to
+// a paid resize. Same rule as web's src/lib/media-url.ts.
+export const IMAGE_COPY_WIDTHS = [160, 400, 800] as const;
+const COPY_SUFFIX = /\.w\d+\.webp(?=[?#]|$)/i;
+const COPY_SOURCE = /\.(?:jpe?g|png|webp)$/i;
 
-  return `${TRANSFORM_PREFIX}${params.join(",")}/${url}`;
+/** True for a ready-made copy on our CDN. */
+export function isImageCopyUrl(url: string | undefined | null): boolean {
+  return !!url && CDN_PREFIXES.some((prefix) => url.startsWith(prefix)) && COPY_SUFFIX.test(url);
+}
+
+/** The ready-made copy of a CDN picture for `devicePx`, or the picture itself where none fits. */
+function imageCopyUrl(url: string, devicePx: number): string {
+  const rung = IMAGE_COPY_WIDTHS.find((w) => w >= devicePx);
+  if (!rung || isImageCopyUrl(url)) return url;
+  const cut = url.search(/[?#]/);
+  const path = cut === -1 ? url : url.slice(0, cut);
+  const rest = cut === -1 ? "" : url.slice(cut);
+  if (!COPY_SOURCE.test(path)) return url;
+  return `${path}.w${rung}.webp${rest}`;
 }
 
 /**
@@ -446,6 +466,7 @@ export function cdnImageSource(url: string | undefined): string | undefined {
       url.slice(STORAGE_RENDER_PREFIX.length).replace(STORAGE_RESIZE_PARAMS, "")
     );
   }
+  if (isImageCopyUrl(url)) return url.replace(COPY_SUFFIX, "");
   if (!isImageTransformUrl(url)) return url;
   const prefix = url.startsWith(TRANSFORM_PREFIX) ? TRANSFORM_PREFIX : LEGACY_TRANSFORM_PREFIX;
   const rest = url.slice(prefix.length);

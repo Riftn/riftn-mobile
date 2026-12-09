@@ -36,7 +36,7 @@ describe('direct Spaces address when the CDN host is out of reach', () => {
     await probeMediaCdn();
     expect(isMediaCdnReachable()).toBe(true);
     expect(cdnMediaUrl(`${CDN}videos/1.mp4`)).toBe(`${CDN}videos/1.mp4`);
-    expect(cdnImage(`${CDN}images/1.jpg`, { width: 100 })).toContain('/cdn-cgi/image/');
+    expect(cdnImage(`${CDN}images/1.jpg`, { width: 100 })).toBe(`${CDN}images/1.jpg.w400.webp`);
   });
 
   it('serves direct originals once the CDN host does not answer', async () => {

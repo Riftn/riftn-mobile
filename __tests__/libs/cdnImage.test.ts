@@ -16,8 +16,7 @@ jest.mock('../../config/env', () => ({
 }));
 
 const CDN = 'https://cdn.test.dehub.io/images/1.jpg';
-const transformed = (width: number, url = CDN, quality = 80) =>
-  `https://origin.dehub.io/cdn-cgi/image/format=webp,quality=${quality},width=${width}/${url}`;
+const copy = (width: number, url = CDN) => `${url}.w${width}.webp`;
 
 describe('libs/cdnImage', () => {
   // The module caches the preference on first read, and these tests flip it.
@@ -65,7 +64,7 @@ describe('libs/cdnImage', () => {
       // CDN_BASE_URL comes from .env; an unset value must not silently disable
       // transforms for every build that forgot it.
       const prod = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/avatars/a.png';
-      expect(cdnImage(prod, { width: 32 })).toBe(transformed(64, prod));
+      expect(cdnImage(prod, { width: 32 })).toBe(copy(160, prod));
     });
   });
 
@@ -86,23 +85,26 @@ describe('libs/cdnImage', () => {
       expect(toDevicePx(48)).toBe(96);
     });
 
-    it('snaps to the width ladder rather than emitting one variant per device', () => {
-      // 100pt -> 200px -> the 256 rung; 90pt -> 180px -> the 192 rung.
-      expect(cdnImage(CDN, { width: 100 })).toBe(transformed(256));
-      expect(cdnImage(CDN, { width: 90 })).toBe(transformed(192));
+    it('picks the smallest ready-made copy that covers the slot', () => {
+      // 32pt -> 64px -> 160 copy; 100pt -> 200px -> 256 rung -> 400 copy; 300pt -> 600px -> 640 rung -> 800 copy.
+      expect(cdnImage(CDN, { width: 32 })).toBe(copy(160));
+      expect(cdnImage(CDN, { width: 100 })).toBe(copy(400));
+      expect(cdnImage(CDN, { width: 300 })).toBe(copy(800));
     });
 
-    it('clamps to the top of the ladder', () => {
-      expect(cdnImage(CDN, { width: 4000 })).toBe(transformed(2048));
+    it('serves the original past the largest copy', () => {
+      expect(cdnImage(CDN, { width: 4000 })).toBe(CDN);
+      expect(cdnImage(CDN, { width: 500 })).toBe(CDN);
     });
 
-    it('honours an explicit quality', () => {
-      expect(cdnImage(CDN, { width: 32, quality: 60 })).toBe(transformed(64, CDN, 60));
+    it('keeps a query string after the copy name and never builds a paid resize', () => {
+      expect(cdnImage(`${CDN}?v=2`, { width: 32 })).toBe(`${CDN}.w160.webp?v=2`);
+      for (const width of [16, 48, 100, 200, 400, 1000]) expect(cdnImage(CDN, { width })).not.toContain('/cdn-cgi/');
     });
 
-    it('only emits fit when asked', () => {
-      expect(cdnImage(CDN, { width: 32 })).not.toContain('fit=');
-      expect(cdnImage(CDN, { width: 32, fit: 'contain' })).toContain('fit=contain');
+    it('starts again from the original when handed a copy or a saved transform', () => {
+      expect(cdnImage(copy(800), { width: 32 })).toBe(copy(160));
+      expect(cdnImage(`https://origin.dehub.io/cdn-cgi/image/format=webp,quality=80,width=1080/${CDN}`, { width: 32 })).toBe(copy(160));
     });
   });
 
@@ -147,6 +149,11 @@ describe('libs/cdnImage', () => {
   // The fullscreen viewer's half of the deal: everything upstream hands it a
   // URL sized for a feed card, and it has to get back to the upload to zoom.
   describe('cdnImageSource', () => {
+    it('steps back from a ready-made copy to the file that was uploaded', () => {
+      expect(cdnImageSource(copy(400))).toBe(CDN);
+      expect(cdnImageSource(`${CDN}.w160.webp?v=2`)).toBe(`${CDN}?v=2`);
+    });
+
     it('unwraps a transform back to the file that was uploaded', () => {
       expect(cdnImageSource(cdnImage(CDN, { width: 180 }))).toBe(CDN);
       expect(cdnImageSource(cdnImage(CDN, { width: 360, quality: 70, fit: 'cover' }))).toBe(CDN);
@@ -176,12 +183,11 @@ describe('libs/cdnImage transform reachability', () => {
     markTransformReachable();
   });
 
-  it('serves originals while the resizer is unreachable', () => {
+  it('keeps serving copies while the old resizer is unreachable (copies never touch it)', () => {
     markTransformUnreachable();
     expect(isTransformReachable()).toBe(false);
-    expect(cdnImage(CDN, { width: 100 })).toBe(CDN);
+    expect(cdnImage(CDN, { width: 100 })).toBe(`${CDN}.w400.webp`);
     markTransformReachable();
-    expect(cdnImage(CDN, { width: 100 })).toMatch(/^https:\/\/origin\.dehub\.io\/cdn-cgi\/image\//);
   });
 
   it('a failed probe marks transforms unreachable, any answer marks them reachable', async () => {
