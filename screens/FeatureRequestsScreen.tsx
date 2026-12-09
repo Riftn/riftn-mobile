@@ -367,6 +367,8 @@ const FeatureCard: React.FC<{
   // Attachments while editing: the saved ones still kept, plus new picks.
   const [editKeep, setEditKeep] = useState<string[]>(() => featureAttachments(feature));
   const [editNew, setEditNew] = useState<FeatureAttachment[]>([]);
+  // Who sees it, changeable while editing too (Requests 1f66279c).
+  const [editPrivate, setEditPrivate] = useState(!!feature.is_private);
   const editCount = editKeep.length + editNew.length;
   const pickEditMedia = useCallback(async () => {
     if (editMutation.isPending || editCount >= MAX_FEATURE_ATTACHMENTS) return;
@@ -475,6 +477,7 @@ const FeatureCard: React.FC<{
           setEditCategory(feature.category);
           setEditKeep(featureAttachments(feature));
           setEditNew([]);
+          setEditPrivate(!!feature.is_private);
           setEditing(true);
         },
       },
@@ -654,6 +657,19 @@ const FeatureCard: React.FC<{
               <Text style={styles.promptAttachText}>{t("features.promptAttach", "Attach images")}</Text>
             </Pressable>
           </View>
+          {(isAuthor || canSetStatus) && (
+            <View testID="feature-edit-private" style={styles.privateRow}>
+              <CustomSwitch value={editPrivate} onValueChange={setEditPrivate} disabled={editMutation.isPending}
+                accessibilityLabel={t("features.private.switchLabel", "Private: only you and the team see it")} />
+              <Icon name="Lock" size={16} color="#A1A1AA" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
+                <Text style={styles.promptCount}>{editPrivate
+                  ? t("features.private.hint", "Only you and the team will see it. Make it public on Build whenever you want.")
+                  : t("features.private.switchLabel", "Private: only you and the team see it")}</Text>
+              </View>
+            </View>
+          )}
           <View style={{ flexDirection: "row", gap: 8 }}>
             <PrimaryButton
               size="sm"
@@ -668,7 +684,13 @@ const FeatureCard: React.FC<{
                     keepUrls: editKeep,
                     newFiles: editNew,
                   },
-                  { onSuccess: () => { setEditNew([]); setEditing(false); } },
+                  {
+                    onSuccess: () => {
+                      setEditNew([]);
+                      setEditing(false);
+                      if (editPrivate !== !!feature.is_private) privacyMutation.mutate({ id: feature.id, isPrivate: editPrivate });
+                    },
+                  },
                 )
               }
               disabled={!editTitle.trim() || !editDescription.trim() || editDescription.length > editDescriptionLimit}

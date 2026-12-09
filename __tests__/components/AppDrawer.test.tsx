@@ -93,7 +93,9 @@ jest.mock('../../libs/misc', () => ({ getAvatarUrl: () => '', getBadgeUrlFor: ()
 jest.mock('../../libs', () => ({ toastError: jest.fn(), toastInfo: jest.fn() }));
 jest.mock('../../libs/links.utils', () => ({ openInApp: (url: string) => mockOpenLink(url) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('../../components/FanBadge/FanBadgeEntry', () => ({ FanBadgeEntry: () => null }));
+jest.mock('../../components/FanBadge/FanBadgeEntry', () => ({
+  FanBadgeEntry: () => require('react').createElement(require('react-native').View, { testID: 'fan-badge-entry', accessibilityLabel: 'fanBadge.title' }),
+}));
 jest.mock('../../components/FanBadge/FanBadgeArt', () => ({ FanBadgeArt: () => null, FlagArt: () => null }));
 
 const destinations = [
@@ -275,6 +277,13 @@ describe('tabs layout (the default)', () => {
     fireEvent.press(view.getByText('nav.groups.riftn'));
     expect(view.queryByLabelText('nav.dao', shown)).not.toBeNull();
     expect(view.queryByLabelText('nav.profile', shown)).toBeNull();
+  });
+
+  it('keeps the fan badge row on the Money page once it is on show', () => {
+    const view = render(<AppDrawer visible onClose={jest.fn()} />);
+    const shown = { includeHiddenElements: false };
+    fireEvent.press(view.getByText('nav.groups.money'));
+    expect(view.queryByLabelText('fanBadge.title', shown)).not.toBeNull();
   });
 
   it('turns the tab row into the search field, and the X back into tabs', () => {

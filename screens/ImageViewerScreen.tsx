@@ -39,6 +39,10 @@ import Animated, {
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 
 const DISMISS_THRESHOLD = 150;
+/** A quick flick closes it before the drag gets that far. */
+const DISMISS_FLICK = 900;
+/** Swipe back: a sideways drag a quarter of the way across closes it. */
+const BACK_SWIPE_SHARE = 0.25;
 
 const normalizeImageUri = (item: any): string => {
   if (!item) return "";
@@ -354,8 +358,11 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 
   const mainListRef = useRef<FlatList<any>>(null);
 
+  const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
   const opacity = useSharedValue(1);
+  // Which way the drag that is closing the viewer goes: 1 down, 2 sideways.
+  const dragAxis = useSharedValue(0);
   const isDismissing = useSharedValue(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const isZoomedRef = useRef(false);
@@ -387,35 +394,56 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 
   useBackPress(closeViewer);
 
+  // Drag down closes the viewer, and so does a swipe back (left to right, as
+  // on every other page) on a single photo, where sideways turns no page. A
+  // single photo has no pager at all (scrollEnabled below): its scroll view
+  // took the drag on iPhone, so only the X closed it (Requests: Public Chat
+  // photos).
   const panGesture = Gesture.Pan()
     .activeOffsetY(15)
-    .failOffsetX([-10, 10])
-    .enabled(!isZoomed)
+    .enabled(!isZoomed);
+  if (images.length <= 1) panGesture.activeOffsetX([-10_000, 15]);
+  else panGesture.failOffsetX([-10, 10]);
+  panGesture
+    .onStart((e) => {
+      dragAxis.value = Math.abs(e.translationX) > Math.abs(e.translationY) ? 2 : 1;
+    })
     .onUpdate((e) => {
       if (isDismissing.value) return;
+      if (dragAxis.value === 2) {
+        const dx = Math.max(0, e.translationX);
+        translateX.value = dx;
+        opacity.value = interpolate(dx, [0, SCREEN_W], [1, 0.3], Extrapolation.CLAMP);
+        return;
+      }
       const dy = Math.max(0, e.translationY);
       translateY.value = dy;
       opacity.value = interpolate(dy, [0, DISMISS_THRESHOLD * 2], [1, 0.3], Extrapolation.CLAMP);
     })
     .onEnd((e) => {
       if (isDismissing.value) return;
-      if (e.translationY > DISMISS_THRESHOLD) {
-        isDismissing.value = true;
-        translateY.value = withTiming(SCREEN_H, { duration: 200 });
-        opacity.value = withTiming(0, { duration: 200 }, (finished) => {
-          if (finished) runOnJS(closeViewer)();
-        });
-      }
+      const sideways = dragAxis.value === 2;
+      const close = sideways
+        ? e.translationX > SCREEN_W * BACK_SWIPE_SHARE || (e.velocityX > DISMISS_FLICK && e.translationX > 0)
+        : e.translationY > DISMISS_THRESHOLD || (e.velocityY > DISMISS_FLICK && e.translationY > 0);
+      if (!close) return;
+      isDismissing.value = true;
+      if (sideways) translateX.value = withTiming(SCREEN_W, { duration: 200 });
+      else translateY.value = withTiming(SCREEN_H, { duration: 200 });
+      opacity.value = withTiming(0, { duration: 200 }, (finished) => {
+        if (finished) runOnJS(closeViewer)();
+      });
     })
     .onFinalize(() => {
-      if (isDismissing.value || translateY.value === 0) return;
+      if (isDismissing.value || (translateY.value === 0 && translateX.value === 0)) return;
+      translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
       translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
       opacity.value = withSpring(1, { overshootClamping: true });
     });
 
   const animatedContainer = useAnimatedStyle(() => ({
     opacity: 0.5 + opacity.value * 0.5,
-    transform: [{ translateY: translateY.value }],
+    transform: [{ translateX: translateX.value }, { translateY: translateY.value }],
   }));
 
   const animatedBg = useAnimatedStyle(() => ({
@@ -527,7 +555,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
             keyExtractor={keyExtractor}
             horizontal
             pagingEnabled
-            scrollEnabled={!isZoomed}
+            scrollEnabled={!isZoomed && images.length > 1}
             showsHorizontalScrollIndicator={false}
             initialScrollIndex={safeStartIndex}
             getItemLayout={getItemLayout}
