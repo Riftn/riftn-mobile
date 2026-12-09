@@ -611,7 +611,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
                 socials. Absent until a social carries a count. */}
             <TotalReachPill wallet={address} source={user} followers={followersCount} />
           </View>
-          {/* Joined (i) and the social links get their own line under the counts. */}
+          {/* The joined date and the social links get their own line under the counts. */}
           <View className="flex-row flex-wrap items-center" style={{ marginTop: 6, columnGap: 12, rowGap: 4 }}>
             <JoinedInfo date={createdAtFormatted} />
             <ProfileLinksPill source={user} />
