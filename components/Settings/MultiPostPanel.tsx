@@ -17,7 +17,7 @@ import {
 } from "../../libs/social-pricing";
 import {
   MULTIPOST_PLATFORMS, MULTIPOST_REDIRECT, PLATFORM_NAMES,
-  buyCredits, disconnectAccount, getMultipostStatus, startConnect,
+  MultipostError, buyCredits, disconnectAccount, getMultipostStatus, startConnect,
 } from "../../services/multipost.service";
 import { selectCrossPostAccount } from "../../libs/crosspost-store";
 
@@ -92,7 +92,9 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
       // The provider's reason comes back in English ("X (Twitter) requires a
       // payment method..."); show our own words in the reader's language.
       console.warn("[multipost] connect failed", platform, e);
-      toastError(null, t("multiPost.connectFailed", { platform: PLATFORM_NAMES[platform] }));
+      toastError(null, e instanceof MultipostError && e.data?.code === "MULTIPOST_PAYMENT_REQUIRED"
+        ? t("multiPost.purchaseRequired", { defaultValue: "Buy Multi-Posting credits to connect your accounts." })
+        : t("multiPost.connectFailed", { platform: PLATFORM_NAMES[platform] }));
     } finally {
       setConnecting(null);
     }
@@ -240,11 +242,13 @@ const MultiPostPanel: React.FC = () => {
         )}
       </SettingsSection>
 
-      <SettingsSection label={t("multiPost.connectMore")} icon="Plus" note={`${t("multiPost.platformNotes")} ${t("multiPost.farcasterNote")}`}>
+      <SettingsSection label={t("multiPost.connectMore")} icon="Plus" note={status.data?.hasPaidAccess === false
+        ? t("multiPost.purchaseRequired", { defaultValue: "Buy Multi-Posting credits to connect your accounts." })
+        : `${t("multiPost.platformNotes")} ${t("multiPost.farcasterNote")}`}>
         {MULTIPOST_PLATFORMS.map((platform, i) => (
           <View key={platform}>
             {i > 0 && <Divider />}
-            <TouchableOpacity onPress={() => handleConnect(platform)} disabled={connecting !== null} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => handleConnect(platform)} disabled={connecting !== null || status.data?.hasPaidAccess === false} activeOpacity={0.7}>
               <SettingsInfoRow
                 icon={platformIcon(platform)}
                 label={PLATFORM_NAMES[platform]}

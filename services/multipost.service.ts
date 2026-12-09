@@ -20,7 +20,7 @@ export const PLATFORM_NAMES: Record<string, string> = {
 export const MULTIPOST_REDIRECT = "dehub://multipost";
 
 export interface SocialAccount { id: string; platform: string; username: string; pending?: boolean; approvalUrl?: string }
-export interface MultipostStatus { credits: number; accounts: SocialAccount[] }
+export interface MultipostStatus { credits: number; accounts: SocialAccount[]; hasPaidAccess?: boolean }
 
 export class MultipostError extends Error {
   constructor(message: string, public status?: number, public data?: Record<string, any>) { super(message); }
