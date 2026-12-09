@@ -63,6 +63,7 @@ import { useMilestones } from "../../hooks/useMilestones";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import ProfileBio from "./ProfileBio";
 import ProfileSongRow from "./ProfileSongRow";
+import ListeningCard from "./ListeningCard";
 import JoinedInfo from "./JoinedInfo";
 import { ColourfulAvatarRing } from "./ColourfulProfile";
 import { useColourful } from "../DM/ColourfulChat";
@@ -584,6 +585,8 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
 
           {/* The song under the bio: tap to play. */}
           <ProfileSongRow customs={user?.customs as Record<string, unknown> | undefined} isOwn />
+          {/* What you're playing on Riftn right now (others see it with Listen along). */}
+          <ListeningCard address={(user as any)?.address} isOwn customs={user?.customs as Record<string, unknown> | undefined} />
 
           <ProfileFieldsList fields={(user as any)?.profileFields} />
           {/* Where you work: company logos, tap for every job and its dates. */}

@@ -1017,6 +1017,13 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const localArticleBody = edits.articleBody ?? item.articleBody;
   const localCommentsDisabled = edits.commentsDisabled ?? !!(item as any).commentsDisabled;
   const localCategories = edits.category ?? item.category ?? NO_CATEGORIES;
+  // A Music video post shows as "Listening on Riftn" on the viewer's profile while it plays with sound.
+  const musicVideoListen = useMemo(
+    () => (localCategories.some((c: string) => String(c).toLowerCase() === 'music')
+      ? { title: localTitle || '', artist: displayName, artwork: thumbnail || undefined }
+      : undefined),
+    [localCategories, localTitle, displayName, thumbnail],
+  );
 
   const translationTexts = useMemo(() => ({
     title: localTitle || '',
@@ -2132,6 +2139,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       // A recycled Home cell keeps the card but gets a fresh player per post.
       key={postKey}
       thumbnail={thumbnail}
+      listen={musicVideoListen}
       inlineWidth={tabletVideoWidth}
       postPage={fullContent}
       onBack={postVideo && !retainFeedNav ? onBack : undefined}

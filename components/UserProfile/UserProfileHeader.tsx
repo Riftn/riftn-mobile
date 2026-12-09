@@ -35,6 +35,7 @@ import { formatCount } from "../../libs/format-count";
 import type { FollowListItem } from "../../services/user.service";
 import ProfileBio from "../Profile/ProfileBio";
 import ProfileSongRow from "../Profile/ProfileSongRow";
+import ListeningCard from "../Profile/ListeningCard";
 import JoinedInfo from "../Profile/JoinedInfo";
 import { ColourfulAvatarRing, CF_FOLLOW } from "../Profile/ColourfulProfile";
 import { CF_CARD, GradientFill, useColourful } from "../DM/ColourfulChat";
@@ -483,6 +484,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
           {/* The song under the bio: tap to play; may start by itself for visitors. */}
           <ProfileSongRow customs={customs} isOwn={!!isOwnProfile} />
+          {/* What they're playing on Riftn right now, with Listen along. */}
+          <ListeningCard address={address} isOwn={!!isOwnProfile} customs={customs} />
 
           <ProfileFieldsList fields={profileFields} />
           <ProfileExperience experience={experience} />

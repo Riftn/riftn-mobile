@@ -109,6 +109,7 @@ import {
 } from "../../libs/tap-gesture";
 import { showTapBurst } from "../../libs/tap-reaction-layer";
 import { trackPlayerWatchTime } from "../../libs/watch-time";
+import { listenStart, listenStop } from "../../libs/now-playing";
 import { FEED_LINE_SIDE_GAIN, useFeedLineMode } from "../../libs/feedSeparator";
 
 /** Card content width — mirrors FeedCard, which lays this player out. */
@@ -156,6 +157,8 @@ const pipSupported = () => {
 
 interface FeedVideoPlayerProps {
   thumbnail: string;
+  /** A music video: shown as "Listening on Riftn" on the viewer's profile while it plays with sound. */
+  listen?: { title: string; artist: string; artwork?: string };
   /** Measured portrait column on a wide tablet feed; poster and player share it. */
   inlineWidth?: number;
   /** Post page uses the available width while keeping the inline height cap. */
@@ -321,6 +324,7 @@ const LOVE_BLOOM = [
 
 const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   thumbnail,
+  listen,
   inlineWidth,
   postPage = false,
   onBack,
@@ -430,6 +434,26 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const { liteMode } = useDataSaver();
   const { autoplay: autoplayEnabled, skipSegments: skipSegmentsPref } = useAppPrefs();
   const playerRef = useRef<VideoPlayer | null>(null);
+  /* "Listening on Riftn": a music video playing with sound. */
+  const listenOwner = `music-video:${String(tokenId ?? '')}`;
+  const listenOn = !!listen && isPlaying && !isMuted && /^\d+$/.test(String(tokenId ?? ''));
+  const listenTitle = listen?.title;
+  const listenArtist = listen?.artist;
+  const listenArtwork = listen?.artwork;
+  useEffect(() => {
+    if (!listenOn) {
+      listenStop(listenOwner);
+      return;
+    }
+    const p = playerRef.current;
+    listenStart(
+      listenOwner,
+      { kind: 'video', id: String(tokenId), title: listenTitle, artist: listenArtist, artwork: listenArtwork || null },
+      { position: p?.currentTime, duration: p?.duration },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listenOn, listenOwner, listenTitle, listenArtist, listenArtwork]);
+  useEffect(() => () => listenStop(listenOwner), [listenOwner]);
   const videoViewRef = useRef<VideoView>(null);
   // The box the picture is drawn in, measured to tell when it has left the screen.
   const videoFrameRef = useRef<View>(null);
