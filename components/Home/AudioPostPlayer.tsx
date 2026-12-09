@@ -846,9 +846,23 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     return () => { cancelled = true; clearTimeout(settleTimer); };
   }, [isVisible, isFocused, audioUrl, isPoppedOut, attachStatusListener, applyPendingSeek, ownsAudio, audioSession]);
 
+  // Feed cards play on the card, with the animation. A song still playing when
+  // its card scrolls away moves to the corner player instead of stopping, so
+  // it keeps going with its controls on screen. Leaving the screen (another
+  // tab or page) still stops it, as before.
+  const popOutRef = useRef<() => void>(() => {});
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+  const isFullscreenRef = useRef(isFullscreen);
+  isFullscreenRef.current = isFullscreen;
+
   useEffect(() => {
     if (isVisible && isFocused) return;
     if (!ownsPlayerRef.current() || postMediaIsTransferring(audioSession)) return;
+    if (!isVisible && isFocused && !postPage && isPlayingRef.current && !isFullscreenRef.current && playerRef.current) {
+      popOutRef.current();
+      return;
+    }
 
     // A hidden card cannot be heard or interacted with, so keeping its native
     // decoder and OkHttp buffers buys nothing. Home deliberately keeps every
@@ -871,7 +885,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     preloadedRef.current = false;
     setIsPlaying(false);
     setIsLoading(false);
-  }, [isVisible, isFocused, stopPositionTracking, detachStatusListener, lockScreenId, ownsAudio, audioSession]);
+  }, [isVisible, isFocused, postPage, stopPositionTracking, detachStatusListener, lockScreenId, ownsAudio, audioSession]);
 
   useEffect(() => {
     const stopFn = focusStopRef.current;
@@ -909,21 +923,12 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     pendingSeekRef.current = resting > 0 ? resting : null;
   }, [isPoppedOut]);
 
-  // Starting a song from a feed card brings up the corner player at once, and
-  // it stays (paused or playing) until its X, so the controls are never lost
-  // on scroll. The post page keeps its own pinned mini player instead.
-  const popOutRef = useRef<() => void>(() => {});
   const handlePlayPause = useCallback(async () => {
     if (isPoppedOutRef.current) {
       toggleAudioPost();
       return;
     }
     if (!ownsPlayerRef.current()) return;
-    if (!isPlaying && !postPage && !isFullscreen) {
-      stopActivePreview();
-      popOutRef.current();
-      return;
-    }
     try {
       if (isPlaying && playerRef.current) {
         playerRef.current.pause();
@@ -1001,7 +1006,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
       setIsLoading(false);
       releaseAudioFocus(focusStopRef.current);
     }
-  }, [isPlaying, postPage, isFullscreen, audioUrl, startPositionTracking, stopPositionTracking, applyPendingSeek, attachStatusListener, detachStatusListener, recordListenOnce, lockScreenId, lockScreenTrack]);
+  }, [isPlaying, audioUrl, startPositionTracking, stopPositionTracking, applyPendingSeek, attachStatusListener, detachStatusListener, recordListenOnce, lockScreenId, lockScreenTrack]);
 
   // The post page's mini player mirrors this one and can toggle it.
   const playPauseRef = useRef(handlePlayPause);
