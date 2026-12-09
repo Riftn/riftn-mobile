@@ -6586,6 +6586,15 @@
     "priceRange": "بين {{min}} و {{max}} رموز."
   },
   "stores": {
+    "plusLabel": "افتح متجرًا أو أضف منتجًا",
+    "create": "إنشاء",
+    "openStore": "افتح متجرًا",
+    "openStoreHint": "متجرك الخاص برابط واحد للمشاركة",
+    "addProduct": "أضف منتجًا",
+    "addProductHint": "الصور والسعر والمخزون",
+    "addProductNoStoreHint": "أنشئ متجرك أولًا ثم أضف المنتج",
+    "shareStore": "مشاركة المتجر",
+    "shareItem": "مشاركة المنتج",
     "edit": "تعديل",
     "listingUpdated": "تم تحديث الإعلان!",
     "saveListing": "حفظ التغييرات",

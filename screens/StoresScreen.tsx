@@ -31,7 +31,7 @@ import { useTranslation } from "react-i18next";
 import Icon from "../components/ui/Icon";
 import { podProviderLabel } from "../libs/pod-providers";
 import ScreenHeader from "../components/ScreenHeader";
-import MyStoreTab from "../components/Stores/MyStoreTab";
+import MyStoreTab, { type StoreIntent } from "../components/Stores/MyStoreTab";
 import { theme } from "../theme";
 import { useAuthState } from "../context/AuthContext";
 import { useAppTheme } from "../context/ThemeContext";
@@ -39,6 +39,7 @@ import { minimalFlat } from "../theme/minimal";
 import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import {
+  useMyStores,
   useBrowseListings,
   STORE_CATEGORIES,
   STORE_SORTS,
@@ -157,6 +158,23 @@ export default function StoresScreen() {
   // My Store as sub-tabs, same as web's MyStoreTab.
   const [tab, setTab] = useState<"browse" | "my-store">("browse");
   const [preview, setPreview] = useState<StoreListing | null>(null);
+  // The + opens one sheet for both jobs; My Store does the work.
+  const [plusOpen, setPlusOpen] = useState(false);
+  const [intent, setIntent] = useState<StoreIntent | null>(null);
+  const { data: myStores = [] } = useMyStores();
+  const startCreate = useCallback((kind: StoreIntent["kind"]) => {
+    setPlusOpen(false);
+    setTab("my-store");
+    // Let the sheet slide away first: iOS shows one modal at a time.
+    setTimeout(() => setIntent({ kind, at: Date.now() }), 320);
+  }, []);
+  const onPlus = useCallback(() => {
+    if (!isAuthed) {
+      navigation.navigate(ScreenNames.SignIn);
+      return;
+    }
+    setPlusOpen(true);
+  }, [isAuthed, navigation]);
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<string>("newest");
   // Not debounced — web's BrowseTab passes `search` straight to the query and
@@ -194,6 +212,18 @@ export default function StoresScreen() {
         title={t("screens.stores")}
         subtitle={browseOnly ? t("stores.physicalCatalog", "Browse physical products") : t("stores.subtitle")}
         icon="stores"
+        rightContent={browseOnly ? undefined : (
+          <Pressable
+            onPress={onPlus}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("stores.plusLabel", "Open a store or add a product")}
+          >
+            <View style={styles.islandBtn}>
+              <Icon name="Plus" size={18} color={theme.colors.accent} />
+            </View>
+          </Pressable>
+        )}
         tabs={browseOnly ? undefined : (
           <PageTabs
             value={tab}
@@ -312,7 +342,33 @@ export default function StoresScreen() {
         <MyStoreTab
           isAuthed={isAuthed}
           onSignIn={() => navigation.navigate(ScreenNames.SignIn)}
+          intent={intent}
         />
+      )}
+      {!browseOnly && (
+        <GlassModal visible={plusOpen} onClose={() => setPlusOpen(false)} presentation="bottom" dragFromContent>
+          <Text style={styles.sheetTitle}>{t("stores.create", "Create")}</Text>
+          <Pressable onPress={() => startCreate("store")} accessibilityRole="button" style={styles.createRow}>
+            <Icon name="Store" size={20} color="#fff" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.createTitle}>{t("stores.openStore", "Open a store")}</Text>
+              <Text style={styles.createHint}>{t("stores.openStoreHint", "Your own shop with one link to share")}</Text>
+            </View>
+            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
+          </Pressable>
+          <Pressable onPress={() => startCreate("product")} accessibilityRole="button" style={styles.createRow}>
+            <Icon name="Package" size={20} color="#fff" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.createTitle}>{t("stores.addProduct", "Add a product")}</Text>
+              <Text style={styles.createHint}>
+                {myStores.length > 0
+                  ? t("stores.addProductHint", "Photos, price and stock")
+                  : t("stores.addProductNoStoreHint", "Set up your store first, then add it")}
+              </Text>
+            </View>
+            <Icon name="ChevronRight" size={18} color="rgba(255,255,255,0.4)" />
+          </Pressable>
+        </GlassModal>
       )}
       {browseOnly && preview && <ProductPreview item={preview} close={() => setPreview(null)} />}
       <DeHubRefreshMark refreshing={isRefetching} />
@@ -324,6 +380,18 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#010305" },
 
   tabsWrap: { marginBottom: 8, flexGrow: 0 },
+  islandBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.07)",
+  },
+  sheetTitle: { color: "#fff", fontSize: 17, fontWeight: "700", paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
+  createRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 14 },
+  createTitle: { color: "#fff", fontSize: 15, fontWeight: "600" },
+  createHint: { color: "rgba(255,255,255,0.55)", fontSize: 12, marginTop: 2 },
 
   searchWrap: {
     flexDirection: "row",

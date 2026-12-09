@@ -6748,6 +6748,15 @@
     "priceRange": "Tussen {{min}} en {{max}} tokens."
   },
   "stores": {
+    "plusLabel": "Open een winkel of voeg een product toe",
+    "create": "Maken",
+    "openStore": "Open een winkel",
+    "openStoreHint": "Je eigen winkel met één link om te delen",
+    "addProduct": "Product toevoegen",
+    "addProductHint": "Foto's, prijs en voorraad",
+    "addProductNoStoreHint": "Maak eerst je winkel, voeg het daarna toe",
+    "shareStore": "Winkel delen",
+    "shareItem": "Item delen",
     "edit": "Bewerken",
     "listingUpdated": "Aanbieding bijgewerkt!",
     "saveListing": "Wijzigingen opslaan",
