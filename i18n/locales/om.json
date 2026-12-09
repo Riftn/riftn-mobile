@@ -57,7 +57,10 @@
       "view": "ilaallii 1"
     },
     "destructSecs": "{{n}} sek",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Mul'isuuf tuqi",
+    "revealAria": "Viidiyoo dhokataa mul'isi",
+    "hiddenTag": "Dhokataa"
   },
   "comicBorder": {
     "title": "Daangaa",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Sararoota Galaasaa",
     "5ff272ba7871": "Sararoota Hariiraa",
     "a941e90ca93d": "Halo Haguuggii",
-    "04dbbe4dff7a": "Dalga Dhugaa"
+    "04dbbe4dff7a": "Dalga Dhugaa",
+    "removeTickerCard": "Kaardii mallattoo gatii balleessi"
   },
   "dehubLinks": {
     "kind": {
@@ -3934,7 +3938,15 @@
     "messagesShowCountDesc": "Ifa qofa osoo hin taane ergaawwan hammam akka hin dubbifamne ilaali",
     "pushNotRegisteredDescIos": "Yeroo appiin cufamee jiru beeksisni si bira gahuu hin danda'u: iPhone kun push'f hin galmoofne. Qindaa'ina keessatti beeksisni Riftn'f hayyamamuu isaa mirkaneessiitii appii irra deebi'ii bani.",
     "tipsOffNote": "Yeroo kun banaa ta'etti kennaa fi ergaan siif dhufu cufaa dha. Ammas kennaa argachuuf cufi.",
-    "themeBuilding": "Dhiheenyatti ni dhufa."
+    "themeBuilding": "Dhiheenyatti ni dhufa.",
+    "cacheCleared": "Kuusaan yeroo qulqullaa'e. Irra deebi'ii yaali.",
+    "clearCache": "Kuusaa yeroo qulqulleessi",
+    "walletDeviceUnlockUnknown": "Bilbila kana irratti banamuu boorsaa mirkaneessuu hin dandeenye. Irra deebi'ii yaaluuf tuqi.",
+    "walletDeviceUnlockError": "Bilbila kana irratti banamuu boorsaa qopheessuu hin dandeenye",
+    "walletDeviceUnlockReady": "Bilbila kana irratti banamuun meeshaa qophaa'eera",
+    "walletDeviceUnlockVerified": "Banamuun meeshaa mirkanaa'eera",
+    "walletDeviceUnlockSetup": "Bilbila kana irratti banamuu boorsaa qopheessi",
+    "walletDeviceUnlock": "Banamuu boorsaa meeshaatiin"
   },
   "common": {
     "refresh": "Akkamii deebisu",
@@ -4682,7 +4694,8 @@
       "noPosts": "Akaakayyuun kun guyyaa ammayyaa hin qabu.",
       "unavailable": "Akaakayyuun kunuunsaaf hin danda'amu.",
       "loadMore": "Maxxansa dabalataa agarsiisi",
-      "emptyOwnerHint": "Galfata mallattoo (bookmark) uummataaf godhi asitti agarsiisuuf."
+      "emptyOwnerHint": "Galfata mallattoo (bookmark) uummataaf godhi asitti agarsiisuuf.",
+      "saveFailed": "Sagaleen maxxanfameera. Tarree muuziqaa keessatti dabaluuf maxxansa irratti Save fayyadami."
     }
   },
   "notifications": {
@@ -5125,7 +5138,8 @@
     "accountDeletedHours_other": "Herregni kun haqameera. Imeelii ykn bilbila wal fakkaatuun sa'aatii {{count}} booda ammas galmaa'uu dandeessa.",
     "accountDeletedDays_one": "Herregni kun haqameera. Imeelii ykn bilbila wal fakkaatuun guyyaa {{count}} booda ammas galmaa'uu dandeessa.",
     "accountDeletedDays_other": "Herregni kun haqameera. Imeelii ykn bilbila wal fakkaatuun guyyaa {{count}} booda ammas galmaa'uu dandeessa.",
-    "signInPageWouldNotOpen": "Fuulli seensaa osoo hin banamin cufame. Irra deebi'ii yaali, yookaan imeeliin itti fufi."
+    "signInPageWouldNotOpen": "Fuulli seensaa osoo hin banamin cufame. Irra deebi'ii yaali, yookaan imeeliin itti fufi.",
+    "storageFull": "Bilbilli kee bakka duwwaa hin qabu. Kuusaa muraasa bilisa baasi, achiis irra deebi'ii yaali."
   },
   "messages": {
     "encryptionSetupFailed": "Encryption saaxiluu hin danda'amne. Maaloo irra deebi'ii yaali.",
@@ -5383,7 +5397,11 @@
     "likesEmptyOwn": "Barreeffamoonni ati jaalatte asitti mul'atu. Yoo Qindaa'ina keessatti Jaalatamoota koo agarsiisi hin banne, ati qofatu arga.",
     "likesEmptyOther": "Ammaaf wanti jaalatame hin jiru.",
     "likesPrivateDesc": "Herregni kun jaalatamoota isaa ofii isaatiif qabata.",
-    "unavailable": "Piroofaayiliin hin argamu"
+    "unavailable": "Piroofaayiliin hin argamu",
+    "sortMostLiked": "Kan jaalatame baay'ee",
+    "sortMostViewed": "Kan ilaalame baay'ee",
+    "sortOldest": "Isa durii",
+    "sortNewest": "Isa haaraa"
   },
   "tv": {
     "title": "TV",
@@ -17207,7 +17225,8 @@
     "password": "Jecha icciitii baallama haaraa (xiqqaate qubee {{count}})",
     "twoFactorPlaceholder": "Koodii mirkaneessaa",
     "submit": "Baallama haaromsi",
-    "rowDesc": "Baallama kee dhabdee, yookaan namni biraa furtuu isaa qabaa? Herrega kee gara baallama haaraatti socho'si. Maqaan fayyadamaa, barreeffamoonnii fi hordoftoonni kee si waliin dhufu."
+    "rowDesc": "Baallama kee dhabdee, yookaan namni biraa furtuu isaa qabaa? Herrega kee gara baallama haaraatti socho'si. Maqaan fayyadamaa, barreeffamoonnii fi hordoftoonni kee si waliin dhufu.",
+    "needsLogin": "Jalqaba emailii, bilbila ykn Google herrega kanaa fayyadamuun seeni, achiis irra deebi'ii yaali."
   },
   "chatTabs": {
     "all": "Hunda",
@@ -17344,5 +17363,13 @@
   },
   "notes": {
     "replyTo": "{{name}}’f deebisi…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Yaadaan ala"
+  },
+  "lyricSongs": {
+    "unavailable": "Jechoonni sirbaa kun amma hin argaman.",
+    "credit": "Jechoota sirbaa @{{author}}",
+    "allow": "Namoonni biroon jechoota kanaan sirboota AI hojjechuu fi maxxansuu akka danda'an hayyami; maqaa kees akka galchan."
   }
 }

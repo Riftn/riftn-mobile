@@ -57,7 +57,10 @@
       "view": "1 zobrazenie"
     },
     "destructSecs": "{{n}} sek",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Ťuknutím odkryjete",
+    "revealAria": "Odkryť skryté video",
+    "hiddenTag": "Skryté"
   },
   "comicBorder": {
     "title": "Okraj",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Sklenené pruhy",
     "5ff272ba7871": "Hodvábne línie",
     "a941e90ca93d": "Svätožiara obalu",
-    "04dbbe4dff7a": "Pravá vlna"
+    "04dbbe4dff7a": "Pravá vlna",
+    "removeTickerCard": "Odstrániť kartu so symbolom burzy"
   },
   "dehubLinks": {
     "kind": {
@@ -3938,7 +3942,15 @@
     "messagesShowCountDesc": "Zobrazí počet neprečítaných správ namiesto iba svietenia",
     "pushNotRegisteredDescIos": "Upozornenia sa k vám nedostanú, kým je aplikácia zatvorená: tento iPhone sa nikdy nezaregistroval na push. V Nastaveniach skontrolujte, či sú upozornenia pre Riftn povolené, a potom aplikáciu znova otvorte.",
     "tipsOffNote": "Kým je toto zapnuté, prepitné a platby pre vás sú vypnuté. Vypnite to, ak chcete znova dostávať prepitné.",
-    "themeBuilding": "Už čoskoro"
+    "themeBuilding": "Už čoskoro",
+    "cacheCleared": "Vyrovnávacia pamäť bola vymazaná. Skúste to znova.",
+    "clearCache": "Vymazať vyrovnávaciu pamäť",
+    "walletDeviceUnlockUnknown": "Nepodarilo sa overiť odomknutie peňaženky na tomto telefóne. Ťuknutím to skúste znova.",
+    "walletDeviceUnlockError": "Nepodarilo sa nastaviť odomykanie peňaženky na tomto telefóne",
+    "walletDeviceUnlockReady": "Odomykanie zariadenia je na tomto telefóne pripravené",
+    "walletDeviceUnlockVerified": "Odomknutie zariadenia bolo overené",
+    "walletDeviceUnlockSetup": "Nastaviť odomykanie peňaženky na tomto telefóne",
+    "walletDeviceUnlock": "Odomykanie peňaženky zariadením"
   },
   "common": {
     "refresh": "Obnoviť",
@@ -4706,7 +4718,8 @@
       "back": "Všetky zoznamy skladieb",
       "noPosts": "Tento zoznam skladieb zatiaľ nemá žiadne príspevky.",
       "unavailable": "Tento zoznam skladieb už nie je k dispozícii.",
-      "loadMore": "Zobraziť viac príspevkov"
+      "loadMore": "Zobraziť viac príspevkov",
+      "saveFailed": "Zvuk bol zverejnený. Pridajte ho do playlistu pomocou možnosti Uložiť v príspevku."
     },
     "noBookmarks": "Zatiaľ žiadne záložky",
     "removeBookmark": "Odstrániť záložku",
@@ -5167,7 +5180,8 @@
     "accountDeletedHours_other": "Tento účet bol zmazaný. S rovnakým e-mailom alebo telefónom sa môžete znova zaregistrovať približne o {{count}} hodín.",
     "accountDeletedDays_one": "Tento účet bol zmazaný. S rovnakým e-mailom alebo telefónom sa môžete znova zaregistrovať približne o {{count}} deň.",
     "accountDeletedDays_other": "Tento účet bol zmazaný. S rovnakým e-mailom alebo telefónom sa môžete znova zaregistrovať približne o {{count}} dní.",
-    "signInPageWouldNotOpen": "Prihlasovacia stránka sa zavrela skôr, ako sa otvorila. Skúste znova alebo pokračujte e-mailom."
+    "signInPageWouldNotOpen": "Prihlasovacia stránka sa zavrela skôr, ako sa otvorila. Skúste znova alebo pokračujte e-mailom.",
+    "storageFull": "V telefóne nemáte dosť miesta. Uvoľnite úložisko a skúste to znova."
   },
   "messages": {
     "encryptionSetupFailed": "Nastavenie šifrovania zlyhalo. Skúste to znova.",
@@ -5447,7 +5461,11 @@
     "likesEmptyOwn": "Príspevky, ktoré sa vám páčia, sa zobrazia tu. Vidíte ich len vy, pokiaľ v Nastaveniach nezapnete Zobraziť moje páči sa mi.",
     "likesEmptyOther": "Zatiaľ sa nič nepáčilo.",
     "likesPrivateDesc": "Tento účet si svoje páči sa mi necháva pre seba.",
-    "unavailable": "Profil nie je dostupný"
+    "unavailable": "Profil nie je dostupný",
+    "sortMostLiked": "Najviac lajkov",
+    "sortMostViewed": "Najviac pozretí",
+    "sortOldest": "Najstaršie",
+    "sortNewest": "Najnovšie"
   },
   "tv": {
     "title": "TV",
@@ -17324,7 +17342,8 @@
     "password": "Heslo novej peňaženky (min. {{count}} znakov)",
     "twoFactorPlaceholder": "Overovací kód",
     "submit": "Obnoviť peňaženku",
-    "rowDesc": "Stratili ste peňaženku alebo jej kľúč má niekto iný? Presuňte svoj účet na novú peňaženku. Vaše používateľské meno, príspevky a sledujúci pôjdu s vami."
+    "rowDesc": "Stratili ste peňaženku alebo jej kľúč má niekto iný? Presuňte svoj účet na novú peňaženku. Vaše používateľské meno, príspevky a sledujúci pôjdu s vami.",
+    "needsLogin": "Najprv sa prihláste pomocou e-mailu, telefónu alebo účtu Google pre tento účet a potom to skúste znova."
   },
   "chatTabs": {
     "all": "Všetko",
@@ -17455,5 +17474,13 @@
   },
   "notes": {
     "replyTo": "Odpovedz na {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Rozptýlený"
+  },
+  "lyricSongs": {
+    "unavailable": "Tieto texty piesne už nie sú k dispozícii.",
+    "credit": "Text piesne od @{{author}}",
+    "allow": "Umožnite ostatným vytvárať a zverejňovať piesne s umelou inteligenciou s použitím týchto slov a uvádzať vás ako autora."
   }
 }

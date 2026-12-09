@@ -56,7 +56,10 @@
       "view": "1 view"
     },
     "destructSecs": "{{n}} sec",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Tok for make e show",
+    "revealAria": "Make video wey dem hide show",
+    "hiddenTag": "Dem hide am"
   },
   "comicBorder": {
     "title": "Border",
@@ -2733,7 +2736,8 @@
     "ae6a0ffbe609": "Dem mark am Queued",
     "366cb56b38ce": "Dem mark am Shipped",
     "9db7b5ba03bb": "Move am back for Prompts",
-    "bb2be752e079": "We no fit change the status"
+    "bb2be752e079": "We no fit change the status",
+    "removeTickerCard": "Remove ticker card"
   },
   "dehubLinks": {
     "kind": {
@@ -3933,7 +3937,15 @@
     "pushNotRegisteredDescIos": "Notification no fit reach you when app close: this iPhone never register for push. Check say notification dey allowed for Riftn for Settings, then open the app again.",
     "publicChatInBar": "Chat fo pablik fo di bar fo down",
     "publicChatInBarDesc": "One tap go Chat fo pablik from di bar fo down fo di screen",
-    "themeBuilding": "E go soon come"
+    "themeBuilding": "E go soon come",
+    "cacheCleared": "Dem don clear cache. Try again.",
+    "clearCache": "Clear cache",
+    "walletDeviceUnlockUnknown": "We no fit check if wallet unlock di work for this phone. Tok for try again.",
+    "walletDeviceUnlockError": "We no fit set up wallet unlock for this phone",
+    "walletDeviceUnlockReady": "Device unlock don ready for this phone",
+    "walletDeviceUnlockVerified": "Dem don verify device unlock",
+    "walletDeviceUnlockSetup": "Set up wallet unlock for this phone",
+    "walletDeviceUnlock": "Wallet device unlock"
   },
   "common": {
     "refresh": "Lod-am again",
@@ -4668,7 +4680,8 @@
       "back": "Ol playlist dem",
       "noPosts": "Dis playlist no get any posts yet.",
       "unavailable": "Dis playlist no dey again.",
-      "loadMore": "Show more post dem"
+      "loadMore": "Show more post dem",
+      "saveFailed": "Dem don post audio. Use Save for the post to add am to the playlist."
     }
   },
   "notifications": {
@@ -5111,7 +5124,8 @@
     "accountDeletedHours_other": "Dem don delete dis account. Yu fit sign up again wit di same email or phone afta like {{count}} hours.",
     "accountDeletedDays_one": "Dem don delete dis account. Yu fit sign up again wit di same email or phone afta like {{count}} day.",
     "accountDeletedDays_other": "Dem don delete dis account. Yu fit sign up again wit di same email or phone afta like {{count}} days.",
-    "signInPageWouldNotOpen": "Sign-in page close before e open. Try again, or continue with email."
+    "signInPageWouldNotOpen": "Sign-in page close before e open. Try again, or continue with email.",
+    "storageFull": "Your phone don full. Free up some storage, then try again."
   },
   "messages": {
     "encryptionSetupFailed": "Enkripshon set up no go wey. Try again, please.",
@@ -5369,7 +5383,11 @@
     "unavailable": "Profile no dey",
     "articleMinRead": "{{count}} min read",
     "articleViews": "{{views}} views",
-    "sortBy": "Sort by"
+    "sortBy": "Sort by",
+    "sortMostLiked": "Wetin get most likes",
+    "sortMostViewed": "Wetin dem don view pass",
+    "sortOldest": "Wetin old pass",
+    "sortNewest": "Wetin new pass"
   },
   "tv": {
     "title": "TV",
@@ -17110,7 +17128,8 @@
     "password": "New wallet password (min {{count}} chars)",
     "twoFactorPlaceholder": "Authenticator code",
     "submit": "Reset wallet",
-    "rowDesc": "You don lose your wallet, or another person get yi key? Move your account go new wallet. Your username, post and follower dem go follow you."
+    "rowDesc": "You don lose your wallet, or another person get yi key? Move your account go new wallet. Your username, post and follower dem go follow you.",
+    "needsLogin": "First sign in with email, phone or Google wey dey this account, then try again."
   },
   "chatTabs": {
     "all": "Ol",
@@ -17289,5 +17308,13 @@
     "promptCatchUp": "Tɛl mi wetin {{handle}} don post nau nau",
     "promptMessage": "Hɛlp mi rait mesej gi {{handle}}",
     "promptAbout": "Bɔt {{handle}}: {{question}}"
+  },
+  "postSpacing": {
+    "spacedTitle": "Kwaya"
+  },
+  "lyricSongs": {
+    "unavailable": "These lyrics no dey available again.",
+    "credit": "Lyrics na for @{{author}}",
+    "allow": "Allow oda people to make and post AI songs with these words, and give you credit."
   }
 }

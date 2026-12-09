@@ -57,7 +57,10 @@
       "view": "१ व्यू"
     },
     "destructSecs": "{{n}} सेकंड",
-    "destructShortSecs": "{{n}}से"
+    "destructShortSecs": "{{n}}से",
+    "tapToReveal": "देखेक ला टैप करा",
+    "revealAria": "लुकाइल वीडियो देखावा",
+    "hiddenTag": "लुकाइल"
   },
   "accountConnect": {
     "allow": "Allow connection",
@@ -2706,7 +2709,8 @@
     "ba85bf0351d5": "{{value1}} सेकेंड पीछे जाऊ",
     "e4ee35029d20": "{{value1}} सेकेंड आगे जाऊ",
     "3f817964c0a8": "अभी क जगह: {{value1}}",
-    "8912e65bf642": "फोटो {{value1}} / {{value2}} क क्रम बदले ले खींचू"
+    "8912e65bf642": "फोटो {{value1}} / {{value2}} क क्रम बदले ले खींचू",
+    "removeTickerCard": "टिकर कार्ड हटावा"
   },
   "dehubLinks": {
     "kind": {
@@ -3723,7 +3727,15 @@
     "languageLoadFailed": "भासा नी बदललक। फिर कोसिस करा।",
     "publicChatInBar": "नीचे बार में पब्लिक चैट",
     "publicChatInBarDesc": "स्क्रीन कर नीचे वाला बार से एके टैप में पब्लिक चैट",
-    "themeBuilding": "जल्दी आवत हे"
+    "themeBuilding": "जल्दी आवत हे",
+    "cacheCleared": "कैश साफ हो गेल। फेर से कोसिस करा।",
+    "clearCache": "कैश साफ करा",
+    "walletDeviceUnlockUnknown": "ए फोन मं वॉलेट अनलॉक जांचे नइ होलक। फेर से कोसिस करे बर टैप करा।",
+    "walletDeviceUnlockError": "ए फोन मं वॉलेट अनलॉक सेटअप नइ हो पाइल",
+    "walletDeviceUnlockReady": "ए फोन मं डिवाइस अनलॉक तैयार हे",
+    "walletDeviceUnlockVerified": "डिवाइस अनलॉक सत्यापित हो गेल",
+    "walletDeviceUnlockSetup": "ए फोन मं वॉलेट अनलॉक सेटअप करा",
+    "walletDeviceUnlock": "वॉलेट डिवाइस अनलॉक"
   },
   "common": {
     "mute": "आवाज बंद करा",
@@ -4804,7 +4816,8 @@
     "continueExploringA11y": "Riftn देखते रहा",
     "importSecretPlaceholder": "12 या 24 सब्द, या प्राइवेट की",
     "invalidImportSecret": "ई सही 12/24 सब्द कर फ्रेज या प्राइवेट की नखे",
-    "signInPageWouldNotOpen": "साइन इन पेज खुलेक पहिले बंद होय गेलक। फिर कोसिस करा, या ईमेल से आगे बढ़ा।"
+    "signInPageWouldNotOpen": "साइन इन पेज खुलेक पहिले बंद होय गेलक। फिर कोसिस करा, या ईमेल से आगे बढ़ा।",
+    "storageFull": "तोहर फोन मं जगह नइ बांचल हे। कुछ स्टोरेज खाली करा, फेर से कोसिस करा।"
   },
   "messages": {
     "lockedBody": "आपके चैट {{name}} संग एन्ड-टु-एन्ड एन्क्रिप्टेड हे। ए डिवाइस में आपन वॉलेट अनलॉक करूँ, त ओखर खोल सकी।",
@@ -5058,7 +5071,11 @@
     "refreshFailed": "रिफ्रेस नी होलक",
     "noRepliesYet": "अभी तक कोनो जवाब नखे",
     "noRepliesYetSub": "जब ई यूजर पोस्ट में जवाब देवी, ऊ इहाँ देखाई।",
-    "noMoreReplies": "आउर जवाब नखे"
+    "noMoreReplies": "आउर जवाब नखे",
+    "sortMostLiked": "सबसे जादा पसंद कइल गेल",
+    "sortMostViewed": "सबसे जादा देखल गेल",
+    "sortOldest": "सबसे पुराना",
+    "sortNewest": "सबसे नया"
   },
   "tv": {
     "pairIntro": "Aapke television mein Riftn kholiye aur jo code dikhata hai woh yahan type kijiye.",
@@ -15918,7 +15935,8 @@
       "back": "सब प्लेलिस्ट",
       "noPosts": "ई प्लेलिस्ट में अभी तक कोनो पोस्ट नखे।",
       "unavailable": "ई प्लेलिस्ट अब नी मिलेला।",
-      "loadMore": "आउर पोस्ट देखावा"
+      "loadMore": "आउर पोस्ट देखावा",
+      "saveFailed": "ऑडियो पोस्ट हो गेल। प्लेलिस्ट मं जोड़े बर पोस्ट मं सेव इस्तेमाल करा।"
     },
     "videos": "Videolar",
     "liked": "पसंद करल",
@@ -16890,7 +16908,8 @@
     "password": "नावा वॉलेट पासवर्ड (कम से कम {{count}} अक्षर)",
     "twoFactorPlaceholder": "ऑथेंटिकेटर कोड",
     "submit": "वॉलेट रीसेट करू",
-    "rowDesc": "वॉलेट खोय गेलक, या केकरो आउर ठीन ओकर की हय? अपन खाता नावा वॉलेट में ले जाऊ। तोहर यूजरनेम, पोस्ट आउर फॉलोअर तोहर संग आवयँ।"
+    "rowDesc": "वॉलेट खोय गेलक, या केकरो आउर ठीन ओकर की हय? अपन खाता नावा वॉलेट में ले जाऊ। तोहर यूजरनेम, पोस्ट आउर फॉलोअर तोहर संग आवयँ।",
+    "needsLogin": "पहिले ए अकाउंट के ईमेल, फोन या Google से साइन इन करा, फेर से कोसिस करा।"
   },
   "chatTabs": {
     "all": "सब",
@@ -17286,5 +17305,13 @@
   },
   "notes": {
     "replyTo": "{{name}} ला जवाब दे…"
+  },
+  "postSpacing": {
+    "spacedTitle": "धियान भटकल"
+  },
+  "lyricSongs": {
+    "unavailable": "ई बोल अब नइ मिलत।",
+    "credit": "@{{author}} के बोल",
+    "allow": "दोसर मन के ए बोल से AI गाना बनाय अउ पोस्ट करे के इजाजत देव, अउ तोहर नाम श्रेय मं देवेक।"
   }
 }

@@ -57,7 +57,10 @@
       "view": "1 tirohanga"
     },
     "destructSecs": "{{n}} hēkona",
-    "destructShortSecs": "{{n}}h"
+    "destructShortSecs": "{{n}}h",
+    "tapToReveal": "Pāwhiria kia kitea",
+    "revealAria": "Whakaaturia te ataata huna",
+    "hiddenTag": "Huna"
   },
   "comicBorder": {
     "title": "Tapa",
@@ -2734,7 +2737,8 @@
     "ebebdc70335b": "Pae Karaehe",
     "5ff272ba7871": "Rārangi Hiraka",
     "a941e90ca93d": "Kōpaki Halo",
-    "04dbbe4dff7a": "Ngaru Pono"
+    "04dbbe4dff7a": "Ngaru Pono",
+    "removeTickerCard": "Tangohia te kāri tohu tākare"
   },
   "dehubLinks": {
     "kind": {
@@ -3934,7 +3938,15 @@
     "messagesShowCountDesc": "Tirohia te maha o ngā karere kāore anō kia pānuitia, kaua ko te kānapanapa anake",
     "pushNotRegisteredDescIos": "Kāore e tae atu ngā whakamōhio ki a koe i te wā e kati ana te taupānga: kāore rawa tēnei iPhone i rēhita mō te pana. Tirohia kua whakaaetia ngā whakamōhio mō Riftn i ngā Tautuhinga, kātahi ka huaki anō i te taupānga.",
     "tipsOffNote": "Kua weto ngā koha me ngā tuku ki a koe i te wā e kā ana tēnei. Wetohia kia whiwhi koha anō.",
-    "themeBuilding": "Kāore e roa ka tae mai"
+    "themeBuilding": "Kāore e roa ka tae mai",
+    "cacheCleared": "Kua whakawāteatia te keteroki. Ngana anō.",
+    "clearCache": "Whakawāteatia te keteroki",
+    "walletDeviceUnlockUnknown": "Kāore i taea te tirotiro mēnā kua wetekina te pūtea tākoha i tēnei waea. Pāwhiria kia ngana anō.",
+    "walletDeviceUnlockError": "Kāore i taea te whakarite i te wetekanga o te pūtea tākoha i tēnei waea",
+    "walletDeviceUnlockReady": "Kua rite te wetekanga o te pūrere i tēnei waea",
+    "walletDeviceUnlockVerified": "Kua manatoko te wetekanga o te pūrere",
+    "walletDeviceUnlockSetup": "Whakaritea te wetekanga o te pūtea tākoha i tēnei waea",
+    "walletDeviceUnlock": "Wetekanga pūrere pūtea tākoha"
   },
   "common": {
     "refresh": "Whakahou",
@@ -4669,7 +4681,8 @@
       "back": "Ngā rārangi tākaro katoa",
       "noPosts": "Kāore anō tēnei rārangi tākaro i ngā pou.",
       "unavailable": "E kore e wātea ana tēnei rārangi tākaro.",
-      "loadMore": "Whakaatuhia etahi atu pou"
+      "loadMore": "Whakaatuhia etahi atu pou",
+      "saveFailed": "Kua whakairihia te oro. Whakamahia te Tiaki i runga i te whakairinga hei tāpiri atu ki te rārangipāpāho."
     }
   },
   "notifications": {
@@ -5112,7 +5125,8 @@
     "accountDeletedHours_other": "Kua mukua tēnei pūkete. Ka taea e koe te rēhita anō me te īmēra, waea rānei ōrite i roto i ngā {{count}} haora pea.",
     "accountDeletedDays_one": "Kua mukua tēnei pūkete. Ka taea e koe te rēhita anō me te īmēra, waea rānei ōrite i roto i te {{count}} rā pea.",
     "accountDeletedDays_other": "Kua mukua tēnei pūkete. Ka taea e koe te rēhita anō me te īmēra, waea rānei ōrite i roto i ngā {{count}} rā pea.",
-    "signInPageWouldNotOpen": "I kati te whārangi takiuru i mua i tōna huakitanga. Whakamātauria anō, haere tonu rānei mā te īmēra."
+    "signInPageWouldNotOpen": "I kati te whārangi takiuru i mua i tōna huakitanga. Whakamātauria anō, haere tonu rānei mā te īmēra.",
+    "storageFull": "Kua pau te wāhi o tō waea. Whakawāteatia ētahi mokowā, kātahi ka ngana anō."
   },
   "messages": {
     "encryptionSetupFailed": "Kua kore te whakatakotoranga whakamunatanga. tēnā tamata ano.",
@@ -5370,7 +5384,11 @@
     "likesEmptyOwn": "Ka puta mai ki konei ngā pānui e manako ana koe. Ko koe anake ka kite, ki te kore koe e whakakā i Whakaatu aku manako i ngā Tautuhinga.",
     "likesEmptyOther": "Kāore anō he mea i manakohia.",
     "likesPrivateDesc": "Ka puritia e tēnei pūkete ōna manako ki a ia anake.",
-    "unavailable": "Kāore e wātea ana te kōtaha"
+    "unavailable": "Kāore e wātea ana te kōtaha",
+    "sortMostLiked": "He tino pai rawa atu",
+    "sortMostViewed": "He tino mātakihia rawa atu",
+    "sortOldest": "Tawhito rawa",
+    "sortNewest": "Hou rawa"
   },
   "tv": {
     "title": "Pouaka whakaata",
@@ -17157,7 +17175,8 @@
     "password": "Kupuhipa pūkoro moni hou (iti rawa {{count}} pūāhua)",
     "twoFactorPlaceholder": "Waehere motuhēhēnga",
     "submit": "Tautuhi anō pūkoro moni",
-    "rowDesc": "Kua ngaro tō pūkoro moni, kei tētahi atu rānei tōna kī? Nekehia tō pūkete ki tētahi pūkoro moni hou. Ka haere tahi tō ingoa kaiwhakamahi, ō pānui me ō kaiwhai."
+    "rowDesc": "Kua ngaro tō pūkoro moni, kei tētahi atu rānei tōna kī? Nekehia tō pūkete ki tētahi pūkoro moni hou. Ka haere tahi tō ingoa kaiwhakamahi, ō pānui me ō kaiwhai.",
+    "needsLogin": "Takiuru mā te īmēra, te waea, te pūkete Google rānei o tēnei pūkete i te tuatahi, kātahi ka ngana anō."
   },
   "chatTabs": {
     "all": "Katoa",
@@ -17294,5 +17313,13 @@
   },
   "notes": {
     "replyTo": "Whakautu ki {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Kua pororaru"
+  },
+  "lyricSongs": {
+    "unavailable": "Kua kore e wātea ēnei kupu waiata.",
+    "credit": "Nā @{{author}} ngā kupu waiata",
+    "allow": "Whakaaetia ētahi atu kia waihanga, kia whakairi hoki i ngā waiata AI mā ēnei kupu, me te tuku mihi ki a koe."
   }
 }

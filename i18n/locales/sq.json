@@ -57,7 +57,10 @@
       "view": "1 shikim"
     },
     "destructSecs": "{{n}} sek",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Prek për ta zbuluar",
+    "revealAria": "Zbulo videon e fshehur",
+    "hiddenTag": "I fshehur"
   },
   "comic": {
     "showAll": "Shfaq të gjitha {{count}} faqet",
@@ -2760,7 +2763,8 @@
     "ebebdc70335b": "Shirita xhami",
     "5ff272ba7871": "Vija mëndafshi",
     "a941e90ca93d": "Halo kopertine",
-    "04dbbe4dff7a": "Valë e vërtetë"
+    "04dbbe4dff7a": "Valë e vërtetë",
+    "removeTickerCard": "Hiq kartën me treguesin e aksionit"
   },
   "dehubLinks": {
     "kind": {
@@ -3960,7 +3964,15 @@
     "messagesShowCountDesc": "Shiko sa mesazhe janë të palexuara në vend të vetëm shkëlqimit",
     "pushNotRegisteredDescIos": "Njoftimet nuk të arrijnë ndërsa aplikacioni është i mbyllur: ky iPhone nuk u regjistrua kurrë për push. Kontrollo që njoftimet të jenë të lejuara për Riftn te Cilësimet, pastaj hap sërish aplikacionin.",
     "tipsOffNote": "Bakshishet dhe dërgesat për ty janë joaktive ndërsa kjo është aktive. Çaktivizoje për të marrë sërish bakshishe.",
-    "themeBuilding": "Së shpejti"
+    "themeBuilding": "Së shpejti",
+    "cacheCleared": "Memoria e përkohshme u pastrua. Provo përsëri.",
+    "clearCache": "Pastro memorien e përkohshme",
+    "walletDeviceUnlockUnknown": "Nuk mund të kontrollohej zhbllokimi i portofolit në këtë telefon. Prek për të provuar sërish.",
+    "walletDeviceUnlockError": "Nuk u arrit të konfigurohej zhbllokimi i portofolit në këtë telefon",
+    "walletDeviceUnlockReady": "Shkyçja e pajisjes është gati në këtë telefon.",
+    "walletDeviceUnlockVerified": "Zhbllokimi i pajisjes u verifikua",
+    "walletDeviceUnlockSetup": "Konfiguro zhbllokimin e portofolit në këtë telefon.",
+    "walletDeviceUnlock": "Zhbllokimi i pajisjes së portofolit"
   },
   "common": {
     "refresh": "Rifresko",
@@ -4695,7 +4707,8 @@
       "back": "Të gjitha listat e luajtjes",
       "noPosts": "Kjo listë luajtjeje nuk ka ende postime.",
       "unavailable": "Kjo listë lojërash nuk është më e disponueshme.",
-      "loadMore": "Shfaq më shumë postime"
+      "loadMore": "Shfaq më shumë postime",
+      "saveFailed": "Audioja u publikua. Shtyp «Ruaj» te postimi për ta shtuar në listën e dëgjimit."
     }
   },
   "notifications": {
@@ -5138,7 +5151,8 @@
     "accountDeletedHours_other": "Kjo llogari u fshi. Mund të regjistrohesh sërish me të njëjtin email ose telefon pas rreth {{count}} orësh.",
     "accountDeletedDays_one": "Kjo llogari u fshi. Mund të regjistrohesh sërish me të njëjtin email ose telefon pas rreth {{count}} dite.",
     "accountDeletedDays_other": "Kjo llogari u fshi. Mund të regjistrohesh sërish me të njëjtin email ose telefon pas rreth {{count}} ditësh.",
-    "signInPageWouldNotOpen": "Faqja e hyrjes u mbyll para se të hapej. Provo përsëri, ose vazhdo me email."
+    "signInPageWouldNotOpen": "Faqja e hyrjes u mbyll para se të hapej. Provo përsëri, ose vazhdo me email.",
+    "storageFull": "Telefonit tënd i ka mbaruar hapësira. Liro pak hapësirë ruajtjeje dhe provo përsëri."
   },
   "messages": {
     "encryptionSetupFailed": "Konfigurimi i kriptimit dështoi. Provo përsëri.",
@@ -5396,7 +5410,11 @@
     "likesEmptyOwn": "Postimet që pëlqen shfaqen këtu. Vetëm ti mund t'i shohësh, përveç nëse aktivizon Shfaq pëlqimet e mia te Cilësimet.",
     "likesEmptyOther": "Ende nuk është pëlqyer asgjë.",
     "likesPrivateDesc": "Kjo llogari i mban pëlqimet për vete.",
-    "unavailable": "Profili nuk është i disponueshëm"
+    "unavailable": "Profili nuk është i disponueshëm",
+    "sortMostLiked": "Më të pëlqyerat",
+    "sortMostViewed": "Më të shikuarat",
+    "sortOldest": "Më i vjetri",
+    "sortNewest": "Më i riu"
   },
   "tv": {
     "title": "Televizor",
@@ -17157,7 +17175,8 @@
     "password": "Fjalëkalimi i portofolit të ri (min {{count}} karaktere)",
     "twoFactorPlaceholder": "Kodi i vërtetimit",
     "submit": "Rivendos portofolin",
-    "rowDesc": "Humbe portofolin, apo dikush tjetër ka çelësin e tij? Zhvendos llogarinë në një portofol të ri. Emri i përdoruesit, postimet dhe ndjekësit vijnë me ty."
+    "rowDesc": "Humbe portofolin, apo dikush tjetër ka çelësin e tij? Zhvendos llogarinë në një portofol të ri. Emri i përdoruesit, postimet dhe ndjekësit vijnë me ty.",
+    "needsLogin": "Regjistroheuni me email-in, telefonin ose Google të kësaj lloj llogari, pastaj provoni përsëri."
   },
   "chatTabs": {
     "all": "Të gjitha",
@@ -17294,5 +17313,13 @@
   },
   "notes": {
     "replyTo": "Përgjigje për {{name}}…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Përplasur me mendje"
+  },
+  "lyricSongs": {
+    "unavailable": "Kënga këtu nuk është më disponueshme.",
+    "credit": "Teksti i këngës nga @{{author}}",
+    "allow": "Lejoju të tjerëve të krijojnë dhe publikojnë këngë me inteligjencë artificiale duke përdorur këto fjalë, duke të përmendur si autor."
   }
 }

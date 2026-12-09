@@ -54,7 +54,10 @@
       "view": "1 görlüş"
     },
     "destructSecs": "{{n}} sekunt",
-    "destructShortSecs": "{{n}}s"
+    "destructShortSecs": "{{n}}s",
+    "tapToReveal": "Açmak üçin basyň",
+    "revealAria": "Gizlin wideony aç",
+    "hiddenTag": "Gizlin"
   },
   "comicBorder": {
     "title": "Serhet",
@@ -2731,7 +2734,8 @@
     "ebebdc70335b": "Aýna zolaklar",
     "5ff272ba7871": "Ýüpek çyzyklar",
     "a941e90ca93d": "Örtük halo",
-    "04dbbe4dff7a": "Hakyky tolkun"
+    "04dbbe4dff7a": "Hakyky tolkun",
+    "removeTickerCard": "Tiker karty aýyr"
   },
   "dehubLinks": {
     "kind": {
@@ -3931,7 +3935,15 @@
     "messagesShowCountDesc": "Diňe ýagtylyk däl-de, näçe habaryň okalmandygyny görüň",
     "pushNotRegisteredDescIos": "Programma ýapyk wagty bildirişler size ýetip bilmeýär: bu iPhone push üçin hiç haçan hasaba alynmady. Sazlamalarda Riftn üçin bildirişleriň rugsat berlendigini barlaň, soňra programmany gaýtadan açyň.",
     "tipsOffNote": "Bu açyk wagty size sylaglar we iberişler öçük. Gaýtadan sylag almak üçin muny öçüriň.",
-    "themeBuilding": "Ýakyn wagtda"
+    "themeBuilding": "Ýakyn wagtda",
+    "cacheCleared": "Keş arassalandy. Täzeden synanyşyň.",
+    "clearCache": "Keşi arassala",
+    "walletDeviceUnlockUnknown": "Bu telefonda gapjygyň gulpuny açyp bolýandygyny barlap bolmady. Täzeden synanyşmak üçin basyň.",
+    "walletDeviceUnlockError": "Bu telefonda gapjygyň gulpuny açmak sazlap bolmady",
+    "walletDeviceUnlockReady": "Bu telefonda enjamyň gulpuny açmak taýýar",
+    "walletDeviceUnlockVerified": "Enjamyň gulpuny açmak tassyklanyldy",
+    "walletDeviceUnlockSetup": "Bu telefonda gapjygyň gulpuny açmagy sazlaň",
+    "walletDeviceUnlock": "Gapjygyň enjam gulpuny açmagy"
   },
   "common": {
     "refresh": "Täzelemek",
@@ -4666,7 +4678,8 @@
       "back": "Ähli oýun listeleri",
       "noPosts": "Häzirki ýaly, bu mekdepde boşadylmagymy öňünden yglan etmedim.",
       "unavailable": "Désolé, bu CD indi ýok.",
-      "loadMore": "Gowrak postlary görkeziň"
+      "loadMore": "Gowrak postlary görkeziň",
+      "saveFailed": "Ses ýazgysy paýlaşyldy. Ony sanaw sanawyna goşmak üçin ýazgydaky Ýatda sakla düwmesini ulanyň."
     }
   },
   "notifications": {
@@ -5109,7 +5122,8 @@
     "accountDeletedHours_other": "Bu hasap pozuldy. Takmynan {{count}} sagatdan şol bir e-poçta ýa-da telefon bilen gaýtadan hasaba alnyp bilersiňiz.",
     "accountDeletedDays_one": "Bu hasap pozuldy. Takmynan {{count}} günden şol bir e-poçta ýa-da telefon bilen gaýtadan hasaba alnyp bilersiňiz.",
     "accountDeletedDays_other": "Bu hasap pozuldy. Takmynan {{count}} günden şol bir e-poçta ýa-da telefon bilen gaýtadan hasaba alnyp bilersiňiz.",
-    "signInPageWouldNotOpen": "Giriş sahypasy açylmanka ýapyldy. Gaýtadan synanyşyň ýa-da email bilen dowam ediň."
+    "signInPageWouldNotOpen": "Giriş sahypasy açylmanka ýapyldy. Gaýtadan synanyşyň ýa-da email bilen dowam ediň.",
+    "storageFull": "Telefonyňyzda ýer gutardy. Saklama ýerini boşadyň-da, täzeden synanyşyň."
   },
   "messages": {
     "encryptionSetupFailed": "Kriptografýa ýagdalaryň bilen baþarysyz oldý. Tekrar deneýin.",
@@ -5367,7 +5381,11 @@
     "likesEmptyOwn": "Halan ýazgylaryňyz şu ýerde görünýär. Sazlamalarda Halanlarymy görkez açmasaňyz, olary diňe siz görýärsiňiz.",
     "likesEmptyOther": "Entek halanan zat ýok.",
     "likesPrivateDesc": "Bu hasap halanlaryny gizlin saklaýar.",
-    "unavailable": "Profil elýeterli däl"
+    "unavailable": "Profil elýeterli däl",
+    "sortMostLiked": "Iň köp halanýanlar",
+    "sortMostViewed": "Iň köp görülýänler",
+    "sortOldest": "Iň könesi",
+    "sortNewest": "Iň täzesi"
   },
   "tv": {
     "title": "TV",
@@ -17154,7 +17172,8 @@
     "password": "Täze gapjyk paroly (iň az {{count}} nyşan)",
     "twoFactorPlaceholder": "Tassyklaýjy kod",
     "submit": "Gapjygy täzeden düz",
-    "rowDesc": "Gapjygyňyz ýitdimi ýa-da onuň açary başga birindemi? Hasabyňyzy täze gapjyga geçiriň. Ulanyjy adyňyz, ýazgylaryňyz we yzarlaýjylaryňyz siz bilen gelýär."
+    "rowDesc": "Gapjygyňyz ýitdimi ýa-da onuň açary başga birindemi? Hasabyňyzy täze gapjyga geçiriň. Ulanyjy adyňyz, ýazgylaryňyz we yzarlaýjylaryňyz siz bilen gelýär.",
+    "needsLogin": "Ilki bilen şu hasabyň e-poçtasy, telefon belgisi ýa-da Google arkaly giriň, soňra täzeden synanyşyň."
   },
   "chatTabs": {
     "all": "Ehli",
@@ -17291,5 +17310,13 @@
   },
   "notes": {
     "replyTo": "{{name}}-a jogap ber…"
+  },
+  "postSpacing": {
+    "spacedTitle": "Ünsli däl"
+  },
+  "lyricSongs": {
+    "unavailable": "Bu sözler indi elýeterli däl.",
+    "credit": "Sözleriň awtory: @{{author}}",
+    "allow": "Başgalara bu sözleri ulanyp, size salgylanyp, AI aýdymlaryny döretmäge we paýlaşmaga rugsat beriň."
   }
 }
