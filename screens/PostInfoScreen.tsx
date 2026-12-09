@@ -379,7 +379,7 @@ export default function PostInfoScreen() {
         )}
 
         {/* The creator's own stats: reach, badges, watch time, signed in vs out */}
-        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} part={infoTab} range={statsRange} />}
+        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} part={infoTab} range={statsRange} />}
 
         {isLive && onTab("overview") && (
           <Section title={t("postInfo.streamInfo")}>

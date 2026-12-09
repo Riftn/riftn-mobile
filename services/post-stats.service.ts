@@ -57,10 +57,22 @@ export interface PostStats {
   devices: { ios: number; android: number; web: number; unknown: number };
   hourly: { start: string; signedIn: number[]; signedOut: number[] };
   /** Per UTC day since posting (last 90 at most), oldest first. Missing on older API builds. */
-  daily?: { days: string[]; signedIn: number[]; signedOut: number[]; likes: number[]; tips: number[] };
+  daily?: {
+    days: string[];
+    signedIn: number[];
+    signedOut: number[];
+    /** People who liked that day. */
+    likes: number[];
+    /** The same likes at badge weight. Missing on older API builds. */
+    likesWeighted?: number[];
+    tips: number[];
+  };
   watching: { all: PostWatchSummary | null; signedIn: PostWatchSummary | null; signedOut: PostWatchSummary | null };
   engagement: {
+    /** At badge weight, the number the post's card shows. */
     likes: number;
+    /** People who like it, each once. Missing on older API builds. */
+    likers?: number | null;
     dislikes: number;
     comments: number;
     saves: number;
