@@ -270,6 +270,7 @@
     "equivalentUnverified": "Aucune fonctionnalité équivalente n’a été vérifiée dans cette comparaison. La plateforme peut néanmoins la proposer."
   },
   "postSpacing": {
+    "spacedTitle": "Espacé",
     "minutes": "{{n}} min",
     "oneDay": "1 jour",
     "days": "{{n}} jours",
@@ -614,6 +615,9 @@
     "momentOpenFailed": "Impossible d'ouvrir ce Moment"
   },
   "dmVideo": {
+    "tapToReveal": "Touchez pour afficher",
+    "revealAria": "Afficher la vidéo masquée",
+    "hiddenTag": "Masqué",
     "text": "Texte",
     "textPlaceholder": "Écris ici",
     "split": "Couper",
@@ -1781,6 +1785,16 @@
     "postCount_other": "{{count}} publications"
   },
   "settings": {
+    "cacheCleared": "Cache vidé. Réessayez.",
+    "clearCache": "Vider le cache",
+    "walletScreenLockActive": "Ce portefeuille utilise le verrouillage de l'écran de votre téléphone. Ajoutez une empreinte ou la reconnaissance faciale dans les réglages pour utiliser la biométrie.",
+    "walletBiometricDeviceLockActive": "Ce portefeuille utilise l'empreinte, le visage ou le verrouillage de l'écran sur ce téléphone. Les clés d'accès du navigateur se configurent séparément.",
+    "walletDeviceUnlockUnknown": "Impossible de vérifier le déverrouillage du portefeuille sur ce téléphone. Touchez pour réessayer.",
+    "walletDeviceUnlockError": "Impossible de configurer le déverrouillage du portefeuille sur ce téléphone",
+    "walletDeviceUnlockReady": "Le déverrouillage de l'appareil est prêt sur ce téléphone",
+    "walletDeviceUnlockVerified": "Déverrouillage de l'appareil vérifié",
+    "walletDeviceUnlockSetup": "Configurez le déverrouillage du portefeuille sur ce téléphone",
+    "walletDeviceUnlock": "Déverrouillage du portefeuille par l'appareil",
     "todayBar": "Afficher « Quoi de neuf aujourd’hui ? »",
     "todayBarDesc": "Balayez la barre pour changer son fond. Appuyez longuement pour choisir un style ou la masquer.",
     "notifyLikedRequestCompletion": "Me prévenir lorsqu’une demande que j’ai aimée est terminée.",
@@ -2914,6 +2928,11 @@
   },
   "assistant": {
     "title": "Assistante",
+    "voiceNoteStart": "Enregistrer un message vocal",
+    "voiceNoteSend": "Envoyer le message vocal",
+    "voiceNoteCancel": "Annuler le message vocal",
+    "voiceNoteWorking": "Transcription de votre message vocal…",
+    "voiceNoteNoSpeech": "Rien entendu. Réessayez ou tapez-le.",
     "welcome": "Utilisez la zone de texte ci-dessous ou ces boutons pour commencer.",
     "welcomeAlt": "Salut ! Posez-moi n'importe quelle question, que ce soit lié à Riftn ou non, je peux aider.",
     "thinking": "Réflexion...",
@@ -3340,6 +3359,7 @@
     "reachedEnd": "Vous avez atteint la fin de vos signets",
     "loginDescription": "Connectez-vous pour voir et gérer vos signets.",
     "playlist": {
+      "saveFailed": "Audio publié. Utilisez Enregistrer sur la publication pour l'ajouter à la playlist.",
       "makePublic": "Liste de lecture publique",
       "makePublicHint": "Tout le monde peut voir ce dossier sur votre profil.",
       "remove": "Retirer de la playlist",
@@ -3883,6 +3903,7 @@
     "voiceWorking": "Rédaction…"
   },
   "auth": {
+    "storageFull": "Votre téléphone est plein. Libérez de l'espace, puis réessayez.",
     "loginRequired": "Connexion requise",
     "walletImported": "Portefeuille importé",
     "importWallet": "Importer un portefeuille",
@@ -4051,6 +4072,10 @@
     "returnHome": "Retour à l'accueil"
   },
   "profile": {
+    "sortMostLiked": "Plus aimés",
+    "sortMostViewed": "Plus vus",
+    "sortOldest": "Plus anciens",
+    "sortNewest": "Plus récents",
     "videoOptions": "Options vidéo",
     "localTime": "Heure locale {{time}}",
     "lastSeen": "Vu {{when}}",
@@ -15006,6 +15031,7 @@
     "watch": "Regarder une publicité pour soutenir ce créateur"
   },
   "copy": {
+    "removeTickerCard": "Retirer la carte du ticker",
     "0f8fed0dc99b": "Vidéo uniquement",
     "dce6eb4447ef": "Mix",
     "5405fb40dded": "Chanson uniquement",
@@ -18355,6 +18381,31 @@
     "rangeTips": "Pourboires",
     "rangeNoData": "Pas encore de nouveaux spectateurs sur cette période.",
     "rangeTotals": "totaux",
+    "srcTips": "Pourboires",
+    "srcPpv": "Paiement à la vue",
+    "srcFractionSales": "Ventes de fractions",
+    "srcAds": "Publicités",
+    "earnTotal": "Total gagné",
+    "earnTotalSub": "toutes sources",
+    "earnNet": "Net pour toi",
+    "earnNetSub": "après frais et détenteurs",
+    "earnPerFraction": "Par fraction",
+    "earnPerFractionSub": "chacune, {{n}} fractions",
+    "earnSupporters": "Soutiens",
+    "earnSupportersValue": "{{n}} sur {{people}}",
+    "earnSupportersSub": "{{pct}}% des gens ont payé",
+    "earnSources": "D'où ça vient",
+    "earnFee": "Frais Riftn",
+    "earnHolders": "Versé aux détenteurs de fractions",
+    "earnMoves": "Derniers mouvements",
+    "earnSeeAll": "Tout voir",
+    "earnSeeLess": "Voir moins",
+    "earnNoMoves": "Aucun mouvement sur cette période pour l'instant.",
+    "moveTip": "{{name}} a donné un pourboire",
+    "movePpv": "{{name}} l'a débloqué",
+    "moveFractionSale": "Fractions vendues à {{name}}",
+    "moveAd": "Revenus publicitaires",
+    "moveHolders": "Versé à {{n}} détenteurs",
     "perDayChart": "Spectateurs par jour",
     "range90Note": "Les chiffres par jour couvrent les 90 derniers jours.",
     "howCounted": "Comment chaque chiffre est compté",
@@ -19015,6 +19066,7 @@
     "view": "Voir la photo"
   },
   "resetWallet": {
+    "needsLogin": "Connectez-vous d'abord avec l'e-mail, le téléphone ou le compte Google de ce compte, puis réessayez.",
     "mismatch": "Les mots de passe ne correspondent pas",
     "tooShort": "Le mot de passe doit contenir au moins {{count}} caractères",
     "breached": "Ce mot de passe est apparu dans une fuite de données. Choisissez-en un autre",
@@ -20606,7 +20658,16 @@
     "locked": "Verrouillé. Ouvrez la discussion pour le débloquer",
     "voice": "Message vocal",
     "poll": "Sondage",
-    "file": "Fichier"
+    "file": "Fichier",
+    "messageOptions": "Options du message",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "pinned": "Épinglés",
+    "pinnedToast": "Épinglé en haut",
+    "unpinnedToast": "Désépinglé",
+    "deletedTop": "Dossier supprimé. Son contenu est revenu dans Messages enregistrés",
+    "emptyFolder": "Ce dossier est vide. Utilisez le menu d’un message enregistré pour le déplacer ici",
+    "move": "Déplacer"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",
@@ -20650,6 +20711,9 @@
     "shown": "De retour sur ton profil"
   },
   "lyricSongs": {
+    "unavailable": "Ces paroles ne sont plus disponibles.",
+    "credit": "Paroles de @{{author}}",
+    "allow": "Autoriser les autres à créer et publier des chansons IA avec ces paroles, en vous créditant.",
     "make": "Créer une chanson",
     "more": "Trouver d’autres chansons",
     "retry": "Réessayer les chansons",

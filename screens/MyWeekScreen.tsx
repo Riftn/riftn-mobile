@@ -24,6 +24,7 @@ import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
 import { theme } from "../theme";
 import { getMyWeek, type WeekDay, type WeekTotals } from "../services/post-stats.service";
+import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
 
 type Metric = "views" | "likes" | "tips";
 const METRICS: Metric[] = ["views", "likes", "tips"];
@@ -67,7 +68,7 @@ function exactAmount(n: number): string {
   }
 }
 
-function Change({ now, before }: { now: number; before: number }) {
+function Change({ now, before, end = false }: { now: number; before: number; end?: boolean }) {
   const { t } = useTranslation();
   let text: string;
   let color = "#A1A1AA";
@@ -85,16 +86,20 @@ function Change({ now, before }: { now: number; before: number }) {
       color = "#F87171";
     }
   }
-  return <Text style={[styles.change, { color }]} numberOfLines={1}>{text}</Text>;
+  return <Text style={[styles.change, { color }, end && RTL_ALIGN]} numberOfLines={1}>{text}</Text>;
 }
 
+/* Arabic labels line up on the right of their column by themselves, so the
+   number, the tip note and the weekly change follow them there; otherwise
+   a number sat under the next column's label. */
 function Total({ label, value, sub, now, before }: { label: string; value: string; sub?: string; now: number; before: number }) {
+  const end = useRtlRows();
   return (
     <View style={styles.total}>
-      <Text style={styles.totalLabel} numberOfLines={1}>{label}</Text>
-      <Text style={styles.totalValue} numberOfLines={1}>{value}</Text>
-      {sub ? <Text style={styles.totalSub} numberOfLines={1}>{sub}</Text> : null}
-      <Change now={now} before={before} />
+      <Text style={[styles.totalLabel, end && RTL_ALIGN]} numberOfLines={1}>{label}</Text>
+      <Text style={[styles.totalValue, end && RTL_ALIGN]} numberOfLines={1}>{value}</Text>
+      {sub ? <Text style={[styles.totalSub, end && RTL_ALIGN]} numberOfLines={1}>{sub}</Text> : null}
+      <Change now={now} before={before} end={end} />
     </View>
   );
 }

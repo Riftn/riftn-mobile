@@ -16,6 +16,7 @@ import SmartImage from '../common/SmartImage';
 import Icon from '../ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { useDeferredTextField } from '../../hooks/useDeferredTextField';
+import AssistantVoiceNoteButton from './AssistantVoiceNoteButton';
 
 interface AssistantInputBarProps {
   readOnly?: boolean;
@@ -35,6 +36,9 @@ interface AssistantInputBarProps {
   /** Starts or ends voice chat with the ball. */
   onVoicePress?: () => void;
   voiceActive?: boolean;
+  /** Shows the mic: a voice note is written up and handed over to send. */
+  onVoiceNote?: (text: string) => void;
+  voiceNoteWallet?: string | null;
 }
 
 const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
@@ -54,6 +58,8 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
   controls,
   onVoicePress,
   voiceActive,
+  onVoiceNote,
+  voiceNoteWallet,
 }) => {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -134,6 +140,10 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
               )}
             </View>
           )}
+          <View style={s.sendGroup}>
+          {onVoiceNote && !readOnly && (
+            <AssistantVoiceNoteButton walletAddress={voiceNoteWallet} onText={onVoiceNote} disabled={disabled || loading} />
+          )}
           <TouchableOpacity
             onPress={handleSubmit}
             style={sendLabel
@@ -152,6 +162,7 @@ const AssistantInputBar: React.FC<AssistantInputBarProps> = ({
             )}
             {sendLabel && <Text style={{ color: canSend ? '#0B0C0D' : '#8B8D90', fontSize: 13, fontWeight: '700' }}>{sendLabel}</Text>}
           </TouchableOpacity>
+          </View>
         </View>
       </View>
     </View>
@@ -232,6 +243,12 @@ const s = StyleSheet.create({
   },
   toolBtnActive: {
     backgroundColor: '#F9FBFF',
+  },
+  sendGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 1,
   },
   sendBtn: {
     width: 36,

@@ -51,6 +51,7 @@ import TranscriptSection from "../components/Post/TranscriptSection";
 import PostReactorsSection from "../components/Post/PostReactorsSection";
 import PostEditHistoryLine from "../components/Post/PostEditHistory";
 import PostStatsSection, { type StatsPart, type StatsRange } from "../components/Post/stats/PostStatsSection";
+import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
 import { Image } from "expo-image";
@@ -220,6 +221,9 @@ export default function PostInfoScreen() {
     creatorAddress: post?.minter || undefined,
     creatorUsername: post?.minterUsername || post?.mintername || undefined,
   };
+
+  // Same query the owner's stats panel reads, so this costs no extra request.
+  const { data: ownerStats } = usePostStats(tokenId, isOwner && !!tokenId);
 
   if (isLoading && !post) {
     // Cold open from a link: the page's shape right away, not a loader.
@@ -549,7 +553,8 @@ export default function PostInfoScreen() {
             (likes, dislikes, comments, like ratio) and views under Reach, so the
             owner only gets the post's tips here. */}
         {showStatsPanel ? (
-          DIGITAL_PURCHASES_ENABLED && infoTab === "earnings" ? (
+          // Once the stats carry the money breakdown, tips are in it.
+          DIGITAL_PURCHASES_ENABLED && infoTab === "earnings" && !ownerStats?.earnings ? (
             <Section title={t("postStats.tipsAllTime")}>
               <View style={styles.grid}>
                 <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />

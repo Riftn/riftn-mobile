@@ -270,6 +270,7 @@
     "equivalentUnverified": "No se ha verificado ninguna función equivalente en esta comparación. Esto no implica que la plataforma carezca de ella."
   },
   "postSpacing": {
+    "spacedTitle": "Espaciado",
     "minutes": "{{n}} min",
     "oneDay": "1 día",
     "days": "{{n}} días",
@@ -614,6 +615,9 @@
     "momentOpenFailed": "No se pudo abrir ese Momento"
   },
   "dmVideo": {
+    "tapToReveal": "Toca para ver",
+    "revealAria": "Mostrar vídeo oculto",
+    "hiddenTag": "Oculto",
     "text": "Texto",
     "textPlaceholder": "Escribe aquí",
     "split": "Dividir",
@@ -1781,6 +1785,16 @@
     "postCount_other": "{{count}} publicaciones"
   },
   "settings": {
+    "cacheCleared": "Caché borrada. Inténtalo de nuevo.",
+    "clearCache": "Borrar caché",
+    "walletScreenLockActive": "Esta cartera usa el bloqueo de pantalla de tu teléfono para verificar. Añade huella o desbloqueo facial en los ajustes del teléfono para usar biometría.",
+    "walletBiometricDeviceLockActive": "Esta cartera usa huella, rostro o bloqueo de pantalla para verificar en este teléfono. Las llaves de acceso del navegador se configuran aparte.",
+    "walletDeviceUnlockUnknown": "No se pudo comprobar el desbloqueo de la cartera en este teléfono. Toca para reintentar.",
+    "walletDeviceUnlockError": "No se pudo configurar el desbloqueo de la cartera en este teléfono",
+    "walletDeviceUnlockReady": "El desbloqueo del dispositivo está listo en este teléfono",
+    "walletDeviceUnlockVerified": "Desbloqueo del dispositivo verificado",
+    "walletDeviceUnlockSetup": "Configura el desbloqueo de la cartera en este teléfono",
+    "walletDeviceUnlock": "Desbloqueo de la cartera con el dispositivo",
     "notifyLikedRequestCompletion": "Avísame cuando se complete una solicitud que me gustó.",
     "arrivalLook": {
       "title": "Al iniciar sesión",
@@ -2914,6 +2928,11 @@
   },
   "assistant": {
     "title": "Asistente IA",
+    "voiceNoteStart": "Grabar nota de voz",
+    "voiceNoteSend": "Enviar nota de voz",
+    "voiceNoteCancel": "Cancelar nota de voz",
+    "voiceNoteWorking": "Escribiendo tu nota de voz…",
+    "voiceNoteNoSpeech": "No se oyó nada. Inténtalo de nuevo o escríbelo.",
     "welcome": "Usa el cuadro de texto o estos botones de acción para comenzar.",
     "welcomeAlt": "¡Hola! Pregúntame lo que quieras, ya sea sobre Riftn o no, puedo ayudar.",
     "thinking": "Pensando...",
@@ -3340,6 +3359,7 @@
     "reachedEnd": "Has llegado al final de tus marcadores",
     "loginDescription": "Inicia sesión para ver y gestionar tus marcadores guardados.",
     "playlist": {
+      "saveFailed": "Audio publicado. Usa Guardar en la publicación para añadirlo a la lista.",
       "makePublic": "Lista de reproducción pública",
       "makePublicHint": "Cualquiera puede ver esta carpeta en tu perfil.",
       "remove": "Quitar de la lista",
@@ -3883,6 +3903,7 @@
     "voiceWorking": "Escribiéndolo…"
   },
   "auth": {
+    "storageFull": "Tu teléfono no tiene espacio. Libera algo de almacenamiento e inténtalo de nuevo.",
     "loginRequired": "Inicio de sesión requerido",
     "walletImported": "Cartera importada",
     "importWallet": "Importar cartera",
@@ -4051,6 +4072,10 @@
     "returnHome": "Volver al inicio"
   },
   "profile": {
+    "sortMostLiked": "Más gustados",
+    "sortMostViewed": "Más vistos",
+    "sortOldest": "Más antiguos",
+    "sortNewest": "Más recientes",
     "videoOptions": "Opciones de video",
     "localTime": "Hora local {{time}}",
     "lastSeen": "Últ. vez {{when}}",
@@ -15002,6 +15027,7 @@
     "watch": "Ver un anuncio para apoyar a este creador"
   },
   "copy": {
+    "removeTickerCard": "Quitar tarjeta del ticker",
     "0f8fed0dc99b": "Solo video",
     "dce6eb4447ef": "Mezcla",
     "5405fb40dded": "Solo canción",
@@ -18351,6 +18377,31 @@
     "rangeTips": "Propinas",
     "rangeNoData": "Todavía no hay nuevos espectadores en este rango.",
     "rangeTotals": "totales",
+    "srcTips": "Propinas",
+    "srcPpv": "Pago por ver",
+    "srcFractionSales": "Ventas de fracciones",
+    "srcAds": "Anuncios",
+    "earnTotal": "Total ganado",
+    "earnTotalSub": "todas las fuentes",
+    "earnNet": "Neto para ti",
+    "earnNetSub": "tras comisiones y titulares",
+    "earnPerFraction": "Por fracción",
+    "earnPerFractionSub": "cada una, {{n}} fracciones",
+    "earnSupporters": "Seguidores que pagaron",
+    "earnSupportersValue": "{{n}} de {{people}}",
+    "earnSupportersSub": "pagó el {{pct}}% de la gente",
+    "earnSources": "De dónde vino",
+    "earnFee": "Comisión de Riftn",
+    "earnHolders": "Pagado a titulares de fracciones",
+    "earnMoves": "Últimos movimientos",
+    "earnSeeAll": "Ver todo",
+    "earnSeeLess": "Ver menos",
+    "earnNoMoves": "Aún no hay movimientos en este periodo.",
+    "moveTip": "{{name}} dio propina",
+    "movePpv": "{{name}} lo desbloqueó",
+    "moveFractionSale": "Fracciones vendidas a {{name}}",
+    "moveAd": "Ganancias por anuncios",
+    "moveHolders": "Pagado a {{n}} titulares",
     "perDayChart": "Espectadores por día",
     "range90Note": "Los números por día cubren los últimos 90 días.",
     "howCounted": "Cómo se cuenta cada número",
@@ -19011,6 +19062,7 @@
     "view": "Ver foto"
   },
   "resetWallet": {
+    "needsLogin": "Primero inicia sesión con el correo, el teléfono o Google de esta cuenta y vuelve a intentarlo.",
     "mismatch": "Las contraseñas no coinciden",
     "tooShort": "La contraseña debe tener al menos {{count}} caracteres",
     "breached": "Esta contraseña ha aparecido en una filtración de datos. Elige otra",
@@ -20602,7 +20654,16 @@
     "locked": "Bloqueado. Abre el chat para desbloquearlo",
     "voice": "Mensaje de voz",
     "poll": "Encuesta",
-    "file": "Archivo"
+    "file": "Archivo",
+    "messageOptions": "Opciones del mensaje",
+    "pin": "Fijar",
+    "unpin": "Desfijar",
+    "pinned": "Fijados",
+    "pinnedToast": "Fijado arriba",
+    "unpinnedToast": "Desfijado",
+    "deletedTop": "Carpeta eliminada. Lo que había dentro volvió a Mensajes guardados",
+    "emptyFolder": "Esta carpeta está vacía. Usa el menú de un mensaje guardado para moverlo aquí",
+    "move": "Mover"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marcar no leído desde aquí",
@@ -20646,6 +20707,9 @@
     "shown": "De vuelta en tu perfil"
   },
   "lyricSongs": {
+    "unavailable": "Esta letra ya no está disponible.",
+    "credit": "Letra de @{{author}}",
+    "allow": "Permite que otros creen y publiquen canciones con IA con esta letra, mencionándote.",
     "make": "Crear una canción",
     "more": "Buscar más canciones",
     "retry": "Reintentar canciones",

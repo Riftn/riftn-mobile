@@ -270,6 +270,7 @@
     "equivalentUnverified": "An equivalent has not been verified in this comparison. This does not mean the platform lacks the feature."
   },
   "postSpacing": {
+    "spacedTitle": "Spaced out",
     "minutes": "{{n}} min",
     "oneDay": "1 day",
     "days": "{{n}} days",
@@ -700,6 +701,9 @@
     "momentOpenFailed": "Couldn't open that Moment"
   },
   "dmVideo": {
+    "tapToReveal": "Tap to reveal",
+    "revealAria": "Reveal hidden video",
+    "hiddenTag": "Hidden",
     "text": "Text",
     "textPlaceholder": "Type here",
     "split": "Split",
@@ -1955,6 +1959,16 @@
     "postCount_other": "{{count}} posts"
   },
   "settings": {
+    "cacheCleared": "Cache cleared. Try again.",
+    "clearCache": "Clear cache",
+    "walletScreenLockActive": "This wallet uses your phone’s screen lock for verification. Add a fingerprint or face unlock in your phone settings to use biometrics.",
+    "walletBiometricDeviceLockActive": "This wallet uses fingerprint, face or screen lock verification on this phone. Browser passkeys are set up separately.",
+    "walletDeviceUnlockUnknown": "Couldn’t check wallet unlock on this phone. Tap to try again.",
+    "walletDeviceUnlockError": "Could not set up wallet unlock on this phone",
+    "walletDeviceUnlockReady": "Device unlock is ready on this phone",
+    "walletDeviceUnlockVerified": "Device unlock verified",
+    "walletDeviceUnlockSetup": "Set up wallet unlock on this phone",
+    "walletDeviceUnlock": "Wallet device unlock",
     "notifyLikedRequestCompletion": "Notify me when a liked request is completed.",
     "arrivalLook": {
       "title": "After you sign in",
@@ -3088,6 +3102,11 @@
   },
   "assistant": {
     "title": "Assistant",
+    "voiceNoteStart": "Record a voice note",
+    "voiceNoteSend": "Send voice note",
+    "voiceNoteCancel": "Cancel voice note",
+    "voiceNoteWorking": "Writing up your voice note…",
+    "voiceNoteNoSpeech": "Didn't catch that. Try again or type it.",
     "welcome": "Use the text box below or these action buttons to get started.",
     "welcomeAlt": "Hi! Ask me anything, whether it's Riftn related or not, I can help.",
     "thinking": "Thinking...",
@@ -3514,6 +3533,7 @@
     "reachedEnd": "You've reached the end of your bookmarks",
     "loginDescription": "Log in to view and manage your saved bookmarks.",
     "playlist": {
+      "saveFailed": "Audio posted. Use Save on the post to add it to the playlist.",
       "addSongs": "Add songs",
       "audioRequired": "Choose a public audio post for this playlist.",
       "create": "Create playlist",
@@ -4057,6 +4077,7 @@
     }
   },
   "auth": {
+    "storageFull": "Your phone is out of space. Free up some storage, then try again.",
     "accountDeleted": "This account was deleted. You can sign up again as a new account.",
     "accountDeletedHours_one": "This account was deleted. You can sign up again with the same email or phone in about {{count}} hour.",
     "accountDeletedHours_other": "This account was deleted. You can sign up again with the same email or phone in about {{count}} hours.",
@@ -4225,6 +4246,10 @@
     "returnHome": "Return Home"
   },
   "profile": {
+    "sortMostLiked": "Most liked",
+    "sortMostViewed": "Most viewed",
+    "sortOldest": "Oldest",
+    "sortNewest": "Newest",
     "videoOptions": "Video options",
     "localTime": "Local time {{time}}",
     "lastSeen": "Last seen {{when}}",
@@ -15684,6 +15709,7 @@
     "openToUnlock": "Open to unlock"
   },
   "copy": {
+    "removeTickerCard": "Remove ticker card",
     "0f8fed0dc99b": "Video only",
     "dce6eb4447ef": "Mix",
     "5405fb40dded": "Song only",
@@ -18523,6 +18549,31 @@
     "rangeTips": "Tips",
     "rangeNoData": "No new viewers in this range yet.",
     "rangeTotals": "totals",
+    "srcTips": "Tips",
+    "srcPpv": "Pay-per-view",
+    "srcFractionSales": "Fraction sales",
+    "srcAds": "Ads",
+    "earnTotal": "Total earned",
+    "earnTotalSub": "all sources",
+    "earnNet": "Net to you",
+    "earnNetSub": "after fees + holders",
+    "earnPerFraction": "Per fraction",
+    "earnPerFractionSub": "each, {{n}} fractions",
+    "earnSupporters": "Supporters",
+    "earnSupportersValue": "{{n}} of {{people}}",
+    "earnSupportersSub": "{{pct}}% of people paid",
+    "earnSources": "Where it came from",
+    "earnFee": "Riftn fee",
+    "earnHolders": "Paid to fraction holders",
+    "earnMoves": "Latest money moves",
+    "earnSeeAll": "See all",
+    "earnSeeLess": "See less",
+    "earnNoMoves": "No money moves in this range yet.",
+    "moveTip": "{{name}} tipped",
+    "movePpv": "{{name}} unlocked it",
+    "moveFractionSale": "Fractions sold to {{name}}",
+    "moveAd": "Ad earnings",
+    "moveHolders": "Paid to {{n}} holders",
     "perDayChart": "Viewers per day",
     "range90Note": "Per-day numbers cover the last 90 days.",
     "howCounted": "How each number is counted",
@@ -19095,6 +19146,7 @@
     "view": "View photo"
   },
   "resetWallet": {
+    "needsLogin": "Sign in with this account's email, phone or Google first, then try again.",
     "mismatch": "Passwords don't match",
     "tooShort": "Password must be at least {{count}} characters",
     "breached": "This password has appeared in a data breach. Choose a different one",
@@ -20594,7 +20646,16 @@
     "locked": "Locked. Open the chat to unlock it",
     "voice": "Voice message",
     "poll": "Poll",
-    "file": "File"
+    "file": "File",
+    "messageOptions": "Message options",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinned": "Pinned",
+    "pinnedToast": "Pinned to the top",
+    "unpinnedToast": "Unpinned",
+    "deletedTop": "Folder deleted. What was inside is back in Saved messages",
+    "emptyFolder": "This folder is empty. Use the message menu on a saved message to move it here",
+    "move": "Move"
   },
   "msgMenu": {
     "markUnreadFromHere": "Mark unread from here",
@@ -20638,6 +20699,9 @@
     "shown": "Back on your profile"
   },
   "lyricSongs": {
+    "unavailable": "These lyrics are no longer available.",
+    "credit": "Lyrics by @{{author}}",
+    "allow": "Allow others to make and post AI songs with these words, crediting you.",
     "make": "Make a song",
     "more": "Find more songs",
     "retry": "Retry songs",
