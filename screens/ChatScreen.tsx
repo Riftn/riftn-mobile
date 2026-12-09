@@ -2908,6 +2908,12 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               onReply={() => handleSwipeToReply(held.message)}
               onEdit={() => setEditingMessage(held.message)}
               onForward={() => { setForwardMessage(held.message); setForwardVisible(true); }}
+              onSaveMessage={currentConvId ? async () => {
+                try {
+                  await setSavedMessage(String(currentConvId), String(held.message._id), true);
+                  toastSuccess(t("dm.messageSaved", { defaultValue: "Message saved" }));
+                } catch { toastError(t("dm.saveFailed", { defaultValue: "Could not save this message" })); }
+              } : undefined}
               onMarkUnread={readChatId ? handleMarkUnreadFrom : undefined}
               onCopyLink={linkableConv ? () => handleCopyLink(held.message) : undefined}
               onSelect={() => setPickedMsgs(new Set([held.message._id]))}
