@@ -6566,6 +6566,7 @@
     "priceRange": "Entre {{min}} et {{max}} jetons."
   },
   "stores": {
+    "optionsCheckoutSoon": "L'achat avec options arrive très bientôt. Réessaie dans un petit moment.",
     "optionsLabel": "Options (taille, couleur…)",
     "optionsHint": "Chaque option peut avoir son propre prix et son stock. Laisse le prix vide pour utiliser le prix principal.",
     "optionNamePlaceholder": "ex. M / Rouge",

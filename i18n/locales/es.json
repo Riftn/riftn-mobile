@@ -6562,6 +6562,7 @@
     "priceRange": "Entre {{min}} y {{max}} tokens."
   },
   "stores": {
+    "optionsCheckoutSoon": "La compra con opciones estará disponible en breve. Vuelve a intentarlo dentro de un rato.",
     "optionsLabel": "Opciones (talla, color…)",
     "optionsHint": "Cada opción puede tener su propio precio y existencias. Deja el precio vacío para usar el precio principal.",
     "optionNamePlaceholder": "p. ej. M / Rojo",

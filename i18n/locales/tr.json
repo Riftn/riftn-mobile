@@ -7422,6 +7422,7 @@
     "priceRange": "{{min}} ile {{max}} jeton arasında."
   },
   "stores": {
+    "optionsCheckoutSoon": "Seçenekli satın alma kısa süre içinde açılıyor. Lütfen biraz sonra tekrar dene.",
     "optionsLabel": "Seçenekler (beden, renk…)",
     "optionsHint": "Her seçeneğin kendi fiyatı ve stoğu olabilir. Ana fiyatı kullanmak için fiyatı boş bırak.",
     "optionNamePlaceholder": "ör. M / Kırmızı",

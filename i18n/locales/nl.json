@@ -6748,6 +6748,7 @@
     "priceRange": "Tussen {{min}} en {{max}} tokens."
   },
   "stores": {
+    "optionsCheckoutSoon": "Kopen met opties komt er zo aan. Probeer het over een poosje opnieuw.",
     "optionsLabel": "Opties (maat, kleur…)",
     "optionsHint": "Elke optie kan een eigen prijs en voorraad hebben. Laat de prijs leeg voor de hoofdprijs.",
     "optionNamePlaceholder": "bijv. M / Rood",

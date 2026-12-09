@@ -6753,6 +6753,7 @@
     "boughtToVaultToast": "@{{handle}} is now in your usernames"
   },
   "stores": {
+    "optionsCheckoutSoon": "Buying with options opens shortly. Please try again in a little while.",
     "optionsLabel": "Options (size, colour…)",
     "optionsHint": "Each option can have its own price and stock. Leave price empty to use the main price.",
     "optionNamePlaceholder": "e.g. M / Red",
