@@ -1,7 +1,15 @@
 import { apiClient } from "../../libs/api.client";
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import type { DmMessage } from './dm.types';
 
-export interface SavedMessage { conversationId: string; messageId: string }
+export interface SavedMessage {
+  conversationId: string;
+  messageId: string;
+  /** The line as the chat shows it; null when it was deleted or you can no longer see it. */
+  message?: DmMessage | null;
+  /** The other person in a 1:1 chat, for opening encrypted lines. */
+  peer?: string | null;
+}
 interface SavedPage { items: SavedMessage[]; next: string | null }
 
 /** A Saved messages folder. `parent` null = top level. */
@@ -19,7 +27,7 @@ export function useSavedMessages(address: string, open: boolean, folder: string 
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => {
       const before = pageParam ? `&before=${encodeURIComponent(pageParam)}` : '';
-      return apiClient.get<SavedPage>(`/dm/saved-messages?folder=${encodeURIComponent(folder ?? 'root')}${before}`, { isAuthRequired: true });
+      return apiClient.get<SavedPage>(`/dm/saved-messages?full=1&folder=${encodeURIComponent(folder ?? 'root')}${before}`, { isAuthRequired: true });
     },
     getNextPageParam: page => page.next ?? undefined,
     staleTime: 0,
@@ -88,7 +96,8 @@ export function savedFolderTree(folders: SavedFolder[]): { folder: SavedFolder; 
   return out;
 }
 
-export async function setSavedMessage(conversationId: string, messageId: string, saved: boolean) {
+/** Save (into `folderId` when given, else the top level) or unsave a message. */
+export async function setSavedMessage(conversationId: string, messageId: string, saved: boolean, folderId?: string | null) {
   const path = `/dm/saved-messages/${encodeURIComponent(conversationId)}/${encodeURIComponent(messageId)}`;
-  await apiClient.post(path, { saved }, { isAuthRequired: true });
+  await apiClient.post(path, saved && folderId ? { saved, folderId } : { saved }, { isAuthRequired: true });
 }

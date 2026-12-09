@@ -8,6 +8,8 @@ import { SheetScrollView } from '../ui/DraggableSheet';
 import { KitButton } from '../page/PageKit';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { formatCount } from '../../libs/format-count';
+import { SavedFolderPickList } from './SavedFolderPicker';
+import SavedMessageLine from './SavedMessageLine';
 import {
   MAX_SAVED_FOLDER_DEPTH, MAX_SAVED_FOLDER_NAME, moveSavedMessages, newSavedFolderId, putSavedFolders,
   savedFolderDepth, savedFolderPath, savedFolderTree, savedFoldersKey, setSavedMessage, useSavedFolders, useSavedMessages,
@@ -30,7 +32,7 @@ const ROW = { flexDirection: 'row' as const, alignItems: 'center' as const, gap:
 const ICON_BTN = { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const };
 
 export default function SavedMessages({ address, chats, open, onClose, onMessage }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   /** The folder being looked at; null = the top level. */
   const [folderId, setFolderId] = useState<string | null>(null);
@@ -99,7 +101,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
       if (next) store(next);
       await refreshLists();
       setMoving(null);
-      toastSuccess(t('savedFolders.moved', { defaultValue: 'Moved to {{name}}', name: target ? folders.find(f => f.id === target)?.name : title }));
+      toastSuccess(t('savedFolders.moved', { defaultValue: 'Moved to {{name}}', name: target ? queryClient.getQueryData<SavedFolders>(savedFoldersKey(address))?.folders.find(f => f.id === target)?.name : title }));
     } catch { failed(); }
     finally { setBusy(false); }
   };
@@ -130,25 +132,14 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   );
 
   const picker = moving && (
-    <View testID="saved-folder-picker">
+    <View>
       <View style={ROW}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.back', { defaultValue: 'Back' })} style={[ICON_BTN, { marginLeft: -12 }]} onPress={() => setMoving(null)}>
           <Icon name="ChevronLeft" size={18} color={MUTED} />
         </TouchableOpacity>
         <Text style={{ color: INK, fontSize: 14, fontWeight: '600' }}>{t('savedFolders.moveTo', { defaultValue: 'Move to folder' })}</Text>
       </View>
-      <TouchableOpacity accessibilityRole="button" disabled={busy || !placements[moving]} onPress={() => void moveTo(null)} style={[ROW, { opacity: !placements[moving] ? 0.45 : 1 }]}>
-        <Icon name="Bookmark" size={18} color={MUTED} />
-        <Text style={{ color: INK, fontSize: 14 }} numberOfLines={1}>{title}</Text>
-      </TouchableOpacity>
-      {savedFolderTree(folders).map(({ folder, depth }) => (
-        <TouchableOpacity key={folder.id} accessibilityRole="button" disabled={busy || placements[moving] === folder.id} onPress={() => void moveTo(folder.id)}
-          style={[ROW, { paddingLeft: depth * 20, opacity: placements[moving] === folder.id ? 0.45 : 1 }]}>
-          <Icon name="Folder" size={18} color={MUTED} />
-          <Text style={{ color: INK, fontSize: 14, flex: 1 }} numberOfLines={1}>{folder.name}</Text>
-        </TouchableOpacity>
-      ))}
-      {!folders.length && <Text style={{ color: MUTED, fontSize: 13, paddingVertical: 8 }}>{t('savedFolders.noFolders', { defaultValue: 'No folders yet. Make one with New folder' })}</Text>}
+      <SavedFolderPickList address={address} folders={folders} current={placements[moving] ?? null} busy={busy} onPick={id => void moveTo(id)} />
     </View>
   );
 
@@ -223,22 +214,18 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           )}
           {Array.from(new Set(items.map(item => item.conversationId))).map(id =>
             <View key={id} style={{ marginTop: 8 }}>
-              <Text style={{ color: MUTED, fontSize: 12, fontWeight: '600', paddingBottom: 2 }}>{chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' })}</Text>
-              {items.filter(item => item.conversationId === id).map(({ messageId }) =>
-                <View key={messageId} testID="saved-message" style={ROW}>
-                  <TouchableOpacity accessibilityRole="button" style={{ flex: 1, paddingVertical: 10 }} onPress={() => { close(); onMessage(id, messageId); }}>
-                    <Text style={{ color: INK, fontSize: 14 }} numberOfLines={1}>
-                      {new Date(parseInt(messageId.slice(0, 8), 16) * 1000).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.moveTo', { defaultValue: 'Move to folder' })} style={ICON_BTN} onPress={() => { setMoving(messageId); setMenu(null); }}>
-                    <Icon name="FolderInput" size={17} color={MUTED} />
-                  </TouchableOpacity>
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.remove', { defaultValue: 'Remove' })} style={[ICON_BTN, { marginRight: -12 }]} onPress={async () => {
-                    try { await setSavedMessage(id, messageId, false); await Promise.all([list.refetch(), foldersQuery.refetch()]); }
+              <Text style={{ color: INK, fontSize: 13, fontWeight: '600', paddingBottom: 2 }}>{chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' })}</Text>
+              {items.filter(item => item.conversationId === id).map(item =>
+                <SavedMessageLine
+                  key={item.messageId}
+                  item={item}
+                  onOpen={() => { close(); onMessage(id, item.messageId); }}
+                  onMove={() => { setMoving(item.messageId); setMenu(null); }}
+                  onRemove={async () => {
+                    try { await setSavedMessage(id, item.messageId, false); await Promise.all([list.refetch(), foldersQuery.refetch()]); }
                     catch { toastError(t('dm.removeSaveFailed', { defaultValue: 'Could not remove saved message' })); }
-                  }}><Icon name="Trash2" size={17} color={MUTED} /></TouchableOpacity>
-                </View>)}
+                  }}
+                />)}
             </View>)}
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
         </>}

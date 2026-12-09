@@ -20544,7 +20544,17 @@
     "failed": "Could not update your folders",
     "empty": "This folder is empty. Use the folder button on a saved message to move it here",
     "noFolders": "No folders yet. Make one with New folder",
-    "back": "Back"
+    "back": "Back",
+    "saveTo": "Save to",
+    "savedTo": "Saved to {{name}}",
+    "you": "You",
+    "openInChat": "Open in chat",
+    "gone": "This message is no longer available",
+    "encrypted": "Encrypted message. Open the chat to read it",
+    "locked": "Locked. Open the chat to unlock it",
+    "voice": "Voice message",
+    "poll": "Poll",
+    "file": "File"
   },
   "msgMenu": {
     "markUnreadFromHere": "Mark unread from here",

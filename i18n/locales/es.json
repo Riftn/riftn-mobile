@@ -20552,7 +20552,17 @@
     "failed": "No se pudieron actualizar tus carpetas",
     "empty": "Esta carpeta está vacía. Usa el botón de carpeta en un mensaje guardado para moverlo aquí",
     "noFolders": "Aún no hay carpetas. Crea una con Nueva carpeta",
-    "back": "Atrás"
+    "back": "Atrás",
+    "saveTo": "Guardar en",
+    "savedTo": "Guardado en {{name}}",
+    "you": "Tú",
+    "openInChat": "Abrir en el chat",
+    "gone": "Este mensaje ya no está disponible",
+    "encrypted": "Mensaje cifrado. Abre el chat para leerlo",
+    "locked": "Bloqueado. Abre el chat para desbloquearlo",
+    "voice": "Mensaje de voz",
+    "poll": "Encuesta",
+    "file": "Archivo"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marcar no leído desde aquí",
