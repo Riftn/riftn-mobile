@@ -20670,7 +20670,15 @@
     "unpinnedToast": "Desfijado",
     "deletedTop": "Carpeta eliminada. Lo que había dentro volvió a Mensajes guardados",
     "emptyFolder": "Esta carpeta está vacía. Usa el menú de un mensaje guardado para moverlo aquí",
-    "move": "Mover"
+    "move": "Mover",
+    "copyText": "Copiar texto",
+    "copied": "Copiado",
+    "pinnedFolders": "Carpetas fijadas",
+    "folders": "Carpetas",
+    "pinnedMessages": "Mensajes fijados",
+    "pinFolder": "Fijar carpeta",
+    "unpinFolder": "Desfijar carpeta",
+    "emptyHint": "Para guardar un mensaje, abre su menú en cualquier chat y elige Guardar mensaje"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marcar no leído desde aquí",

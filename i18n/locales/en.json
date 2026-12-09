@@ -20662,7 +20662,15 @@
     "unpinnedToast": "Unpinned",
     "deletedTop": "Folder deleted. What was inside is back in Saved messages",
     "emptyFolder": "This folder is empty. Use the message menu on a saved message to move it here",
-    "move": "Move"
+    "move": "Move",
+    "copyText": "Copy text",
+    "copied": "Copied",
+    "pinnedFolders": "Pinned folders",
+    "folders": "Folders",
+    "pinnedMessages": "Pinned messages",
+    "pinFolder": "Pin folder",
+    "unpinFolder": "Unpin folder",
+    "emptyHint": "To save a message, open its menu in any chat and pick Save message"
   },
   "msgMenu": {
     "markUnreadFromHere": "Mark unread from here",
