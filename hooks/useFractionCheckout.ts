@@ -37,7 +37,12 @@ import { toastError, toastSuccess } from "../libs/toast";
 import { createLogger } from "../libs/logger";
 import { DHB_TOKEN_ADDRESSES } from "../config/web3.constants";
 import { ChainId } from "../config/constants";
+import { holdFractionOffer, payFractionTradeWithAppTokens } from "../services/app-tokens.service";
+import { withWalletHeader } from "../libs/supabase-wallet-client";
+import { APP_TOKENS_QUERY_KEY } from "./useAppTokens";
 import {
+  assertTokensCover,
+  fractionTokensOn,
   DEFAULT_FRACTION_CHAIN,
   invalidateFractionQueries,
   useFractionWallet,
@@ -74,6 +79,12 @@ export interface FractionQuote {
   free?: boolean;
   /** DHB is ERC20Pausable; a transfer would revert while this is true. */
   paymentsFrozen: boolean;
+  /**
+   * Paid from the in-app token balance. Buying sends the seller a buy request
+   * at the listed price (an offer made to them); the buyer's tokens are held
+   * when the seller accepts and paid when the fractions arrive.
+   */
+  payWithTokens?: boolean;
 }
 
 export interface PostSnapshot {
@@ -237,15 +248,39 @@ export function useFractionPurchase() {
   const signer = useFractionSigner();
 
   const getQuote = useMutation({
-    mutationFn: (params: { listingId: string; quantity: number }) =>
-      callFraction<FractionQuote>(
+    mutationFn: async (params: { listingId: string; quantity: number }) => {
+      const quote = await callFraction<FractionQuote>(
         { action: "quote", listingId: params.listingId, quantity: params.quantity },
         wallet,
-      ),
+      );
+      if (quote.free || !(await fractionTokensOn(queryClient))) return quote;
+      // Tokens don't touch the chain, so a paused token contract no longer blocks buying.
+      return { ...quote, paymentsFrozen: false, payWithTokens: true };
+    },
   });
 
   const buy = useMutation({
-    mutationFn: async (quote: FractionQuote) => {
+    mutationFn: async (quote: FractionQuote): Promise<{ trade?: FractionTrade; tokenId?: string; viaOffer?: boolean }> => {
+      if (quote.payWithTokens) {
+        if (!wallet) throw new Error(t("fractions.signInFirst"));
+        await assertTokensCover(quote.dhbAmount);
+        const query = supabase
+          .from("fraction_offers")
+          .insert({
+            token_id: quote.tokenId,
+            chain_id: quote.chainId || DEFAULT_FRACTION_CHAIN,
+            buyer_address: wallet.toLowerCase(),
+            quantity: quote.quantity,
+            price_per_fraction: quote.pricePerFraction,
+            target_seller: quote.sellerAddress.toLowerCase(),
+            listing_id: quote.listingId,
+          })
+          .select()
+          .single();
+        const { error } = await withWalletHeader(query as any, wallet) as any;
+        if (error) throw error;
+        return { tokenId: quote.tokenId, viaOffer: true };
+      }
       return confirmTransfer(
         ["fraction", wallet.toLowerCase(), "confirm", quote.chainId, quote.listingId, quote.quantity],
         () => {
@@ -261,8 +296,8 @@ export function useFractionPurchase() {
       );
     },
     onSuccess: (data) => {
-      invalidateFractionQueries(queryClient, data.trade?.token_id);
-      toastSuccess(t("fractions.toastPaidAwaitingDelivery"));
+      invalidateFractionQueries(queryClient, data.trade?.token_id ?? data.tokenId);
+      toastSuccess(data.viaOffer ? t("fractions.buyRequestSent") : t("fractions.toastPaidAwaitingDelivery"));
     },
     onError: (e: Error) => toastError(e),
   });
@@ -327,7 +362,13 @@ export function useSettleTrade() {
 
   /** Buyer side: pay for fractions a seller has already delivered. */
   const pay = useMutation({
-    mutationFn: async (trade: FractionTrade) => {
+    mutationFn: async (trade: FractionTrade): Promise<{ trade?: FractionTrade; tokenId?: string; tokens?: boolean }> => {
+      // Paid from the in-app balance: the token contract can be paused, the
+      // balance can't. The server pays the seller once per trade.
+      if (await fractionTokensOn(queryClient)) {
+        await payFractionTradeWithAppTokens(trade.id);
+        return { tokenId: trade.token_id, tokens: true };
+      }
       return confirmTransfer(
         ["fraction", wallet.toLowerCase(), "pay-trade", trade.chain_id, trade.id],
         () => signer.sendDhb(
@@ -344,8 +385,9 @@ export function useSettleTrade() {
       );
     },
     onSuccess: (data) => {
-      invalidateFractionQueries(queryClient, data.trade?.token_id);
-      toastSuccess(t("fractions.toastPaidSettled"));
+      invalidateFractionQueries(queryClient, data.trade?.token_id ?? data.tokenId);
+      if (data.tokens) queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+      toastSuccess(data.tokens ? t("fractions.tradePaidTokens") : t("fractions.toastPaidSettled"));
     },
     onError: (e: Error) => toastError(e),
   });
@@ -379,9 +421,13 @@ export function useOfferResponse() {
   const signer = useFractionSigner();
 
   const accept = useMutation({
-    mutationFn: async (offer: FractionOffer) => {
+    mutationFn: async (offer: FractionOffer): Promise<TradeResult & { tokens?: boolean }> => {
       if (!wallet) throw new Error(t("fractions.signInFirst"));
-      return confirmTransfer(
+      // Paid in tokens: hold the buyer's tokens BEFORE sending anything, so a
+      // seller never hands over fractions to someone who can't pay.
+      const tokens = Number(offer.price_per_fraction) > 0 && (await fractionTokensOn(queryClient));
+      if (tokens) await holdFractionOffer(offer.id);
+      const accepted = await confirmTransfer(
         ["fraction", wallet.toLowerCase(), "accept-offer", offer.chain_id, offer.id],
         () => signer.sendFractions(wallet, offer.buyer_address, offer.token_id, offer.quantity, offer.chain_id),
         hash => confirmWithRetry<TradeResult>(
@@ -391,10 +437,15 @@ export function useOfferResponse() {
           t("fractions.strandedDelivery"),
         ),
       );
+      // Release the hold to the seller now; the server's settle job does it
+      // within a minute anyway if this call is missed.
+      if (tokens && accepted?.trade?.id) await payFractionTradeWithAppTokens(accepted.trade.id).catch(() => undefined);
+      return { ...accepted, tokens };
     },
     onSuccess: (data) => {
       invalidateFractionQueries(queryClient, data.trade?.token_id);
-      toastSuccess(t("fractions.toastOfferAccepted"));
+      if (data.tokens) queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+      toastSuccess(data.tokens ? t("fractions.offerAcceptedPaid") : t("fractions.toastOfferAccepted"));
     },
     onError: (e: Error) => toastError(e),
   });

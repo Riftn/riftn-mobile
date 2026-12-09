@@ -187,7 +187,11 @@ const BuyFractionSheet: React.FC<Props> = ({ listing, onClose, onSignIn, onMakeO
       </Panel>
 
       <Note
-        text={free ? t("fractions.claimNote") : t("fractions.settlementNote", { hours: quote?.settleWindowHours ?? 24 })}
+        text={free
+          ? t("fractions.claimNote")
+          : quote?.payWithTokens
+            ? t("fractions.tokensSettlementNote")
+            : t("fractions.settlementNote", { hours: quote?.settleWindowHours ?? 24 })}
       />
       {quote?.paymentsFrozen && <Note warn text={t("fractions.paymentsFrozen")} />}
       {!!quote && quote.sellerBalance !== null && quote.sellerBalance < quantity && (

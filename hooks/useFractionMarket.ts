@@ -20,6 +20,30 @@ import { useUser } from "../context/AuthContext";
 import { withWalletHeader } from "../libs/supabase-wallet-client";
 import { getAccount } from "../services/user.service";
 import { nftMarket } from "../services/nft-market.service";
+import i18n from "i18next";
+import { IS_APP_STORE_BUILD } from "../config/storefront";
+import { getAppTokensConfig, getMyAppTokens, getPaidFractionTrades } from "../services/app-tokens.service";
+
+/** Whether fraction trades are paid from the in-app token balance (the server's switch; never in the App Store build). */
+export async function fractionTokensOn(queryClient: ReturnType<typeof useQueryClient>): Promise<boolean> {
+  if (IS_APP_STORE_BUILD) return false;
+  try {
+    const config = await queryClient.fetchQuery({ queryKey: ["app-tokens-config"], queryFn: getAppTokensConfig, staleTime: 5 * 60_000 });
+    return config?.enabled === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Refuse up front when the signed-in balance can't cover `amount`, so nobody starts a trade they can't pay. */
+export async function assertTokensCover(amount: number): Promise<void> {
+  const me = await getMyAppTokens();
+  const balance = Number(me?.balance ?? 0);
+  if (!(balance + 1e-9 >= amount)) {
+    const money = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 6 });
+    throw new Error(i18n.t("fractions.tokensShort", { amount: money(amount), balance: money(balance) }));
+  }
+}
 
 /**
  * Drops rows for posts this viewer must not see: mature posts (and posts of
@@ -369,7 +393,18 @@ export function useOpenTrades(address: string) {
         .in("status", ["awaiting_delivery", "awaiting_payment"])
         .order("settle_by", { ascending: true });
       if (error) throw error;
-      const trades = (data || []) as FractionTrade[];
+      let trades = (data || []) as FractionTrade[];
+      // Paid in tokens: the payment lives on the Riftn API, and the row here
+      // catches up a moment later. Never show a paid trade as still owed.
+      const owed = trades.filter((t) => t.status === "awaiting_payment").map((t) => t.id);
+      if (owed.length) {
+        try {
+          const { paid } = await getPaidFractionTrades(owed);
+          if (Object.keys(paid || {}).length) trades = trades.filter((t) => !paid[t.id]);
+        } catch {
+          // The API being away must not hide the rail.
+        }
+      }
       const isSeller = (t: FractionTrade) => t.seller_address.toLowerCase() === address;
       const isBuyer = (t: FractionTrade) => t.buyer_address.toLowerCase() === address;
       return {
@@ -490,6 +525,11 @@ export function useCreateOffer() {
       chainId?: number;
     }) => {
       if (!wallet) throw new Error("Sign in first");
+      // Paid from the in-app balance: an offer the buyer can't cover would only
+      // end with a seller delivering and never being paid.
+      if (await fractionTokensOn(queryClient)) {
+        await assertTokensCover(params.quantity * params.pricePerFraction);
+      }
       const query = supabase
         .from("fraction_offers")
         .insert({

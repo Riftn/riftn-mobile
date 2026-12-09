@@ -14147,6 +14147,11 @@
     "toastOfferAccepted": "Sent — the buyer has been asked to pay",
     "toastPaidAwaitingDelivery": "Paid — the seller has been asked to send your fractions",
     "toastPaidSettled": "Paid — the trade is settled",
+    "tokensShort": "You need {{amount}} Tokens for this. You have {{balance}}.",
+    "buyRequestSent": "Buy request sent. Your Tokens are paid to the seller when they send the fractions.",
+    "offerAcceptedPaid": "Sent. The buyer's Tokens are on their way to you.",
+    "tradePaidTokens": "Paid with Tokens. The trade is settled.",
+    "tokensSettlementNote": "This sends the seller a buy request. Your Tokens are only taken when they send the fractions, and come back if they don't.",
     "walletNotReady": "Your wallet is not ready yet — try again in a moment.",
     "wrongChain": "This trade settles on {{chain}}. Switch to {{chain}} in Settings, then try again."
   },
