@@ -1,4 +1,4 @@
-export const FEATURE_PROMPT_MAX_LENGTH = 10_000;
+export const FEATURE_PROMPT_MAX_LENGTH = 50_000;
 
 /** Scroll just enough to expose the input frame above the keyboard. */
 export function featureInputScrollOffset(current: number, viewport: number, y: number, height: number) {

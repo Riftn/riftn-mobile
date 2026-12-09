@@ -68,7 +68,7 @@ interface Props {
 }
 
 /** Build threads hold long write-ups, so a reply can run well past a post comment. */
-const MAX_REPLY_LENGTH = 5000;
+const MAX_REPLY_LENGTH = 20_000;
 /** Photos one reply can carry; past the first they post as replies under it. */
 const MAX_REPLY_PHOTOS = 6;
 

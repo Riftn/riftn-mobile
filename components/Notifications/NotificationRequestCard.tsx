@@ -293,7 +293,7 @@ function NotificationRequestCardBase({ item, onOpen, onEngaged, translate = fals
             value={draft}
             onChangeText={setDraft}
             multiline
-            maxLength={5000}
+            maxLength={20_000}
             placeholder={replyTo
               ? t("governance.discussion.replyingTo", { name: `@${replyTo}` })
               : t("comments.replyPlaceholder")}

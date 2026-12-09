@@ -270,9 +270,9 @@ export default function PostInfoScreen() {
   const comments = post.commentCount ?? post.comment_count ?? 0;
   const likeRatio = likes + dislikes > 0 ? Math.round((likes / (likes + dislikes)) * 100) : 100;
   const postTips = Math.max(recordedTips, Number(post.totalTips) || 0);
-  const creatorTips = Number(post.minterUser?.receivedTips) || 0;
   const creatorName = post.minterDisplayName || post.mintername || shortAddress(minter);
   const isLive = post.postType === "live" || post.isLive !== undefined;
+  const showStatsPanel = isOwner && !!tokenId && !isLive;
   const txUrl = post.mintTxHash ? getTransactionLink(chainId, post.mintTxHash) : null;
   const created = parsePostTimestamp(post.createdAt);
   const floor = listings[0];
@@ -346,7 +346,7 @@ export default function PostInfoScreen() {
         )}
 
         {/* The creator's own stats: reach, badges, watch time, signed in vs out */}
-        {isOwner && !!tokenId && !isLive && <PostStatsSection tokenId={tokenId} />}
+        {showStatsPanel && <PostStatsSection tokenId={tokenId} />}
 
         {isLive && (
           <Section title={t("postInfo.streamInfo")}>
@@ -504,27 +504,37 @@ export default function PostInfoScreen() {
           </Section>
         )}
 
-        <Section title={t("postInfo.engagement")}>
-          <View style={styles.ratio}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.muted}>{t("postInfo.likeRatio")}</Text>
-              <Text style={styles.statValue}>{likeRatio}%</Text>
-            </View>
-            <View style={styles.bar}><View style={[styles.barFill, { width: `${likeRatio}%` }]} /></View>
-          </View>
-          <View style={styles.grid}>
-            <Stat icon="ThumbsUp" value={formatCount(likes)} label={t("postInfo.likes")} />
-            <Stat icon="ThumbsDown" value={formatCount(dislikes)} label={t("postInfo.dislikes")} />
-            <Stat icon="Eye" value={formatCount(views)} label={t("postInfo.views")} />
-            <Stat icon="MessageSquare" value={Number(comments).toLocaleString()} label={t("postInfo.comments")} />
-            {DIGITAL_PURCHASES_ENABLED && (
-              <>
+        {/* The owner's stats panel above already has the full Engagement block
+            (likes, dislikes, comments, like ratio) and views under Reach, so the
+            owner only gets the post's tips here. */}
+        {showStatsPanel ? (
+          DIGITAL_PURCHASES_ENABLED ? (
+            <Section title={t("tip.railTitle")}>
+              <View style={styles.grid}>
                 <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />
-                <Stat icon="Wallet" value={creatorTips.toLocaleString()} label={t("postInfo.totalTipsCreator")} wide />
-              </>
-            )}
-          </View>
-        </Section>
+              </View>
+            </Section>
+          ) : null
+        ) : (
+          <Section title={t("postInfo.engagement")}>
+            <View style={styles.ratio}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.muted}>{t("postInfo.likeRatio")}</Text>
+                <Text style={styles.statValue}>{likeRatio}%</Text>
+              </View>
+              <View style={styles.bar}><View style={[styles.barFill, { width: `${likeRatio}%` }]} /></View>
+            </View>
+            <View style={styles.grid}>
+              <Stat icon="ThumbsUp" value={formatCount(likes)} label={t("postInfo.likes")} />
+              <Stat icon="ThumbsDown" value={formatCount(dislikes)} label={t("postInfo.dislikes")} />
+              <Stat icon="Eye" value={formatCount(views)} label={t("postInfo.views")} />
+              <Stat icon="MessageSquare" value={formatCount(Number(comments) || 0)} label={t("postInfo.comments")} />
+              {DIGITAL_PURCHASES_ENABLED && (
+                <Stat icon="Coins" value={postTips.toLocaleString()} label={t("postInfo.tipsOnPost")} wide />
+              )}
+            </View>
+          </Section>
+        )}
 
         {/* Who reacted - only the author gets person rows */}
         {isOwner && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
