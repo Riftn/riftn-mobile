@@ -21457,7 +21457,16 @@
     "locked": "Kilitli. Açmak için sohbeti aç",
     "voice": "Sesli mesaj",
     "poll": "Anket",
-    "file": "Dosya"
+    "file": "Dosya",
+    "messageOptions": "Mesaj seçenekleri",
+    "pin": "Sabitle",
+    "unpin": "Sabitlemeyi kaldır",
+    "pinned": "Sabitlenenler",
+    "pinnedToast": "En üste sabitlendi",
+    "unpinnedToast": "Sabitleme kaldırıldı",
+    "deletedTop": "Klasör silindi. İçindekiler Kaydedilen mesajlara geri döndü",
+    "emptyFolder": "Bu klasör boş. Buraya taşımak için kayıtlı bir mesajın menüsünü kullan",
+    "move": "Taşı"
   },
   "msgMenu": {
     "markUnreadFromHere": "Buradan itibaren okunmadı yap",

@@ -10,13 +10,15 @@ export interface SavedMessage {
   /** The other person in a 1:1 chat, for opening encrypted lines. */
   peer?: string | null;
 }
-interface SavedPage { items: SavedMessage[]; next: string | null }
+/** `pinned`: this folder's pinned messages, first page only, left out of `items`. */
+interface SavedPage { items: SavedMessage[]; next: string | null; pinned?: SavedMessage[] }
 
-/** A Saved messages folder. `parent` null = top level. */
+/** A Saved messages folder. One level: `parent` is always null. */
 export interface SavedFolder { id: string; name: string; parent: string | null }
-export interface SavedFolders { folders: SavedFolder[]; placements: Record<string, string> }
+export interface SavedFolders { folders: SavedFolder[]; placements: Record<string, string>; pins?: string[] }
 
-export const MAX_SAVED_FOLDER_DEPTH = 5;
+/** Folders sit at the top of Saved messages, never inside each other. */
+export const MAX_SAVED_FOLDER_DEPTH = 1;
 export const MAX_SAVED_FOLDER_NAME = 40;
 
 /** One level of Saved messages: `folder` null = the top level (nothing filed). */
@@ -27,7 +29,7 @@ export function useSavedMessages(address: string, open: boolean, folder: string 
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => {
       const before = pageParam ? `&before=${encodeURIComponent(pageParam)}` : '';
-      return apiClient.get<SavedPage>(`/dm/saved-messages?full=1&folder=${encodeURIComponent(folder ?? 'root')}${before}`, { isAuthRequired: true });
+      return apiClient.get<SavedPage>(`/dm/saved-messages?full=1&pins=1&folder=${encodeURIComponent(folder ?? 'root')}${before}`, { isAuthRequired: true });
     },
     getNextPageParam: page => page.next ?? undefined,
     staleTime: 0,
@@ -43,8 +45,15 @@ export function useSavedFolders(address: string, open: boolean) {
     queryKey: savedFoldersKey(address),
     enabled: open && !!address,
     queryFn: () => apiClient.get<SavedFolders>('/dm/saved-folders', { isAuthRequired: true }),
+    // One level: anything still nested from before reads as a top-level folder.
+    select: (data: SavedFolders) => ({ ...data, folders: data.folders.map(f => ({ ...f, parent: null })), pins: data.pins ?? [] }),
     staleTime: 0,
   });
+}
+
+/** Pin or unpin a saved message: pinned ones sit at the top of their folder. */
+export function pinSavedMessage(messageId: string, pinned: boolean) {
+  return apiClient.post<SavedFolders>('/dm/saved-folders/pin', { messageId, pinned }, { isAuthRequired: true });
 }
 
 export function putSavedFolders(folders: SavedFolder[]) {
