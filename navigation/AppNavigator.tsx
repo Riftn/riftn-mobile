@@ -21,7 +21,7 @@ import { storefrontRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
-import { noteNavigationAction, onNavigationState } from "../libs/returnTrip";
+import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents } from "../libs/returnTrip";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 
@@ -216,6 +216,7 @@ function AppNavigatorContent() {
       <Stack.Navigator
         initialRouteName={ScreenNames.Root}
         screenLayout={withScreenBoundary}
+        screenListeners={MENU_TRIP_LISTENERS}
         screenOptions={{
           headerShown: false,
           // App resources give this native transition the same centre
@@ -928,10 +929,30 @@ function AppNavigatorContent() {
 }
 
 /**
+ * Pages tell the menu when they are in place (it can fade away) and when a
+ * swipe back from the page it opened starts or is let go (it comes up under
+ * the finger, or goes again): see libs/returnTrip.
+ */
+const MENU_TRIP_LISTENERS = ({ route }: { route: { key: string } }) => ({
+  transitionStart: (e: { data?: { closing?: boolean } }) => {
+    if (!e?.data?.closing || !navigationRef.isReady()) return;
+    notePageLeaving(route.key, navigationRef.getRootState() as any);
+  },
+  transitionEnd: (e: { data?: { closing?: boolean } }) => {
+    if (!e?.data?.closing) notePageShown(route.key);
+  },
+  gestureCancel: () => notePageBackCancelled(route.key),
+});
+
+/**
  * Back from a page the menu (or the nav bar over Settings) opened goes back
  * there instead of Home: see libs/returnTrip.
  */
-function useReturnTrips(openDrawer: () => void) {
+function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
+  useEffect(() => subscribePageEvents((event) => {
+    if (event.kind === "back-start") openDrawer();
+    else if (event.kind === "back-cancel") closeDrawer();
+  }), [openDrawer, closeDrawer]);
   useEffect(() => {
     const offAction = navigationRef.addListener("__unsafe_action__", (e: any) => {
       noteNavigationAction(e?.data?.action?.type, e?.data?.noop);
@@ -956,7 +977,7 @@ function useReturnTrips(openDrawer: () => void) {
  */
 function AppDrawerHost() {
   const { drawerOpen, closeDrawer, openDrawer } = useDrawer();
-  useReturnTrips(openDrawer);
+  useReturnTrips(openDrawer, closeDrawer);
   return <AppDrawer visible={drawerOpen} onClose={closeDrawer} />;
 }
 

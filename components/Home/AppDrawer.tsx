@@ -67,7 +67,7 @@ import { COLOURFUL, COLOURFUL_GROUPS } from "../../theme/colors";
 import { themeIconUrl } from "../../theme/icons";
 import { ReorderItem, justDropped, useReorder, type ReorderCtx } from "../common/Reorder";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
-import { armReturnTrip, menuRestoreComing, returnTripActive, subscribeReturnTrip, takeMenuRestore } from "../../libs/returnTrip";
+import { armReturnTrip, menuRestoreComing, returnTripActive, subscribePageEvents, subscribeReturnTrip, takeMenuRestore, takePeekCancel } from "../../libs/returnTrip";
 import { applyNavOrder, navOrderId, resetNavOrder, saveNavOrder, useNavOrder, toggleHomeShortcut } from "../../libs/navOrder";
 import SearchRequestPrompt from "../Search/SearchRequestPrompt";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
@@ -85,6 +85,13 @@ import { applyMenuGroupOrder, saveMenuGroupOrder, useMenuGroupOrder } from "../.
 const OPEN_TIMING = { duration: 300, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
 const CLOSE_TIMING = { duration: 220, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
 const TAB_TIMING = { duration: 280, easing: Easing.bezier(0.16, 1, 0.3, 1) };
+/**
+ * A tile that opens a page keeps the menu up until that page has slid in
+ * under it, then the menu fades: sliding it away at once showed Home between
+ * the two (Requests: Menu > Build flashed Home). The most it waits.
+ */
+const HANDOFF_MAX_MS = 700;
+const HANDOFF_FADE = { duration: 160, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
 
 const VELOCITY_THRESHOLD = 500;
 // Fraction of the sheet height a downward drag has to cover to count as a close.
@@ -752,6 +759,12 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
 
   const progress = useSharedValue(0);
   const dragging = useSharedValue(false);
+  // The whole menu's opacity: it only moves while handing over to a page.
+  const handoffFade = useSharedValue(1);
+  // A tile opened a page: the close that follows waits for it (HANDOFF_MAX_MS).
+  const handoffNext = useRef(false);
+  const handoffWaiting = useRef(false);
+  const handoffTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // The menu stays mounted while closed. Its backdrop blur lives only from
   // opening until the close slide has finished, so nothing samples the feed
@@ -773,7 +786,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     const timer = setTimeout(() => {
       closingLive.current = false;
       endClosing((n) => n + 1);
-    }, CLOSE_TIMING.duration + 40);
+    }, (handoffWaiting.current ? HANDOFF_MAX_MS + HANDOFF_FADE.duration : CLOSE_TIMING.duration) + 40);
     return () => clearTimeout(timer);
   }, [visible]);
   // One Android BlurView, even one outside the scroller, samples the
@@ -785,11 +798,51 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   // first frame of an open is already moving instead of a still sheet.
   // Back from a page the menu opened brings it back already open, as it was
   // left: no slide up.
+  //
+  // A swipe back from that page brings it up as the swipe starts; if the
+  // swipe is let go, it goes again at once and keeps its place for the next.
+  // A tile that opened a page keeps it up until the page is in (see
+  // HANDOFF_MAX_MS), then it fades instead of sliding down over Home.
+  const fadeAway = useCallback(() => {
+    if (!handoffWaiting.current) return;
+    handoffWaiting.current = false;
+    if (handoffTimer.current) clearTimeout(handoffTimer.current);
+    handoffTimer.current = null;
+    handoffFade.value = withTiming(0, HANDOFF_FADE, (finished) => {
+      if (!finished) return;
+      progress.value = 0;
+      handoffFade.value = 1;
+    });
+  }, [handoffFade, progress]);
+  useEffect(() => subscribePageEvents((event) => {
+    if (event.kind === "shown") fadeAway();
+  }), [fadeAway]);
+  useEffect(() => () => { if (handoffTimer.current) clearTimeout(handoffTimer.current); }, []);
   useLayoutEffect(() => {
     const restore = visible && takeMenuRestore();
-    if (!dragging.value) {
-      progress.value = restore ? 1 : withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
+    const letGo = !visible && takePeekCancel();
+    const handoff = !visible && handoffNext.current;
+    handoffNext.current = false;
+    if (visible || letGo) {
+      handoffWaiting.current = false;
+      if (handoffTimer.current) clearTimeout(handoffTimer.current);
+      handoffTimer.current = null;
+      // Setting it stops a fade under way (its end step then does nothing).
+      handoffFade.value = 1;
     }
+    if (dragging.value) return;
+    if (letGo) {
+      keepOnClose.current = true;
+      progress.value = 0;
+      return;
+    }
+    if (handoff && progress.value > 0.5) {
+      progress.value = 1;
+      handoffWaiting.current = true;
+      handoffTimer.current = setTimeout(fadeAway, HANDOFF_MAX_MS);
+      return;
+    }
+    progress.value = restore ? 1 : withTiming(visible ? 1 : 0, visible ? OPEN_TIMING : CLOSE_TIMING);
   }, [visible]);
 
   useEffect(() => {
@@ -804,6 +857,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
   }));
+  const handoffStyle = useAnimatedStyle(() => ({ opacity: handoffFade.value }));
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [
@@ -823,6 +877,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       // underneath instead of pushing a second one.
       // Back from the page it opens brings the menu up again.
       keepOnClose.current = true;
+      // A page slides in under the menu first; a tab is there at once.
+      handoffNext.current = !tab;
       armReturnTrip({ kind: "menu" });
       navigation.dispatch(menuRoute(screen, params, tab));
     },
@@ -1487,8 +1543,8 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const tabsMinHeight = tabRows * BIG_TILE_HEIGHT + Math.max(0, tabRows - 1) * GRID_GAP;
 
   return (
-    <View
-      style={[StyleSheet.absoluteFill, { zIndex: 999 }]}
+    <Animated.View
+      style={[StyleSheet.absoluteFill, { zIndex: 999 }, handoffStyle]}
       pointerEvents={visible ? "auto" : "none"}
     >
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
@@ -1813,7 +1869,15 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                               </View>
                             )
                             : dragHere
-                            ? dragGrid(true)
+                            // The page on show draws its own grid: the Money
+                            // tab's fan badge row goes under it too, or it was
+                            // there mid-swipe and gone once the page settled.
+                            ? (
+                              <>
+                                {dragGrid(true)}
+                                {moneyExtra(group.id)}
+                              </>
+                            )
                             // The tab a held tile was carried to: a gap opens where it will land.
                             : carry && carry.to === i
                             ? carryPage(group)
@@ -2084,7 +2148,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
           </GlassModal>
         )}
       </WhenOpened>
-    </View>
+    </Animated.View>
   );
 };
 

@@ -3088,6 +3088,11 @@
   },
   "assistant": {
     "title": "Assistant",
+    "voiceNoteStart": "Record a voice note",
+    "voiceNoteSend": "Send voice note",
+    "voiceNoteCancel": "Cancel voice note",
+    "voiceNoteWorking": "Writing up your voice note…",
+    "voiceNoteNoSpeech": "Didn't catch that. Try again or type it.",
     "welcome": "Use the text box below or these action buttons to get started.",
     "welcomeAlt": "Hi! Ask me anything, whether it's Riftn related or not, I can help.",
     "thinking": "Thinking...",
@@ -20601,7 +20606,16 @@
     "locked": "Locked. Open the chat to unlock it",
     "voice": "Voice message",
     "poll": "Poll",
-    "file": "File"
+    "file": "File",
+    "messageOptions": "Message options",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinned": "Pinned",
+    "pinnedToast": "Pinned to the top",
+    "unpinnedToast": "Unpinned",
+    "deletedTop": "Folder deleted. What was inside is back in Saved messages",
+    "emptyFolder": "This folder is empty. Use the message menu on a saved message to move it here",
+    "move": "Move"
   },
   "msgMenu": {
     "markUnreadFromHere": "Mark unread from here",

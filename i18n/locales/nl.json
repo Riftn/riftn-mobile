@@ -3101,6 +3101,11 @@
   },
   "assistant": {
     "title": "AI Assistent",
+    "voiceNoteStart": "Spraakbericht opnemen",
+    "voiceNoteSend": "Spraakbericht versturen",
+    "voiceNoteCancel": "Spraakbericht annuleren",
+    "voiceNoteWorking": "Je spraakbericht wordt uitgeschreven…",
+    "voiceNoteNoSpeech": "Niets gehoord. Probeer opnieuw of typ het.",
     "welcome": "Gebruik het tekstveld of deze actieknoppen om te beginnen.",
     "welcomeAlt": "Hoi! Vraag me wat je wilt, of het nu over Riftn gaat of niet, ik kan helpen.",
     "thinking": "Aan het denken...",
@@ -20860,7 +20865,16 @@
     "locked": "Vergrendeld. Open de chat om het te ontgrendelen",
     "voice": "Spraakbericht",
     "poll": "Peiling",
-    "file": "Bestand"
+    "file": "Bestand",
+    "messageOptions": "Berichtopties",
+    "pin": "Vastzetten",
+    "unpin": "Losmaken",
+    "pinned": "Vastgezet",
+    "pinnedToast": "Bovenaan vastgezet",
+    "unpinnedToast": "Losgemaakt",
+    "deletedTop": "Map verwijderd. Wat erin zat staat weer in Opgeslagen berichten",
+    "emptyFolder": "Deze map is leeg. Gebruik het menu van een opgeslagen bericht om het hierheen te verplaatsen",
+    "move": "Verplaatsen"
   },
   "msgMenu": {
     "markUnreadFromHere": "Markeer als ongelezen vanaf hier",

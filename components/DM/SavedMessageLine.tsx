@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { KitButton } from '../page/PageKit';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
@@ -105,13 +106,17 @@ function LineBody({ message }: { message: DmMessage }) {
 }
 
 /** One saved message, laid out like a line in a chat: avatar, name, time, bubble. */
-export default function SavedMessageLine({ item, onOpen, onMove, onRemove }: {
+export default function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, onRemove }: {
   item: SavedMessage;
+  pinned?: boolean;
   onOpen: () => void;
+  onPin: () => void;
   onMove: () => void;
   onRemove: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  /** The Pin / Move / Remove row under the line. */
+  const [menu, setMenu] = useState(false);
   const message = useOpenedMessage(item);
   const sentAt = new Date(message?.createdAt || parseInt(item.messageId.slice(0, 8), 16) * 1000)
     .toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
@@ -120,25 +125,36 @@ export default function SavedMessageLine({ item, onOpen, onMove, onRemove }: {
   const name = mine ? t('savedFolders.you', { defaultValue: 'You' })
     : sender?.displayName || sender?.username || (sender?.address ? `${sender.address.slice(0, 6)}…${sender.address.slice(-4)}` : '');
   const actions = (
-    <View style={{ flexDirection: 'row', alignSelf: 'center' }}>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.moveTo', { defaultValue: 'Move to folder' })} style={ICON_BTN} onPress={onMove}>
-        <Icon name="FolderInput" size={17} color={MUTED} />
-      </TouchableOpacity>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('common.remove', { defaultValue: 'Remove' })} style={ICON_BTN} onPress={onRemove}>
-        <Icon name="Trash2" size={17} color={MUTED} />
-      </TouchableOpacity>
+    <TouchableOpacity testID="saved-line-menu" accessibilityRole="button" accessibilityLabel={t('savedFolders.messageOptions', { defaultValue: 'Message options' })}
+      style={[ICON_BTN, { alignSelf: 'center' }]} onPress={() => setMenu(open => !open)}>
+      <Icon name="Ellipsis" size={18} color={MUTED} />
+    </TouchableOpacity>
+  );
+  const menuRow = menu && (
+    <View testID="saved-line-actions" style={{ flexDirection: 'row', gap: 8, paddingTop: 6, paddingBottom: 4 }}>
+      <KitButton variant="quiet" style={{ flex: 1 }} icon={<Icon name={pinned ? 'PinOff' : 'Pin'} size={15} color="#fff" />}
+        label={pinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' })}
+        onPress={() => { setMenu(false); onPin(); }} />
+      <KitButton variant="quiet" style={{ flex: 1 }} icon={<Icon name="FolderInput" size={15} color="#fff" />}
+        label={t('savedFolders.move', { defaultValue: 'Move' })} onPress={() => { setMenu(false); onMove(); }} />
+      <KitButton variant="quiet" style={{ flex: 1 }} icon={<Icon name="Trash2" size={15} color="#F87171" />}
+        label={t('common.remove', { defaultValue: 'Remove' })} onPress={() => { setMenu(false); onRemove(); }} />
     </View>
   );
   if (message === null) {
     return (
-      <View testID="saved-message" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
-        <Text style={{ color: MUTED, fontSize: 13, flex: 1 }}>{t('savedFolders.gone', { defaultValue: 'This message is no longer available' })} · {sentAt}</Text>
-        {actions}
+      <View testID="saved-message">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
+          <Text style={{ color: MUTED, fontSize: 13, flex: 1 }}>{t('savedFolders.gone', { defaultValue: 'This message is no longer available' })} · {sentAt}</Text>
+          {actions}
+        </View>
+        {menuRow}
       </View>
     );
   }
   return (
-    <View testID="saved-message" style={{ flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8, paddingVertical: 6 }}>
+    <View testID="saved-message">
+    <View style={{ flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8, paddingVertical: 6 }}>
       {!mine && (
         <Avatar uri={sender?.avatarImageUrl ? getAvatarUrl(sender.avatarImageUrl, 32) : undefined} size={32} name={name || '?'} />
       )}
@@ -146,6 +162,7 @@ export default function SavedMessageLine({ item, onOpen, onMove, onRemove }: {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4, paddingHorizontal: 4, maxWidth: '100%' }}>
           <Text style={{ color: '#E4E4E7', fontSize: 12, fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{name}</Text>
           <Text style={{ color: MUTED, fontSize: 12 }}>{sentAt}</Text>
+          {pinned && <Icon name="Pin" size={12} color={MUTED} />}
         </View>
         <TouchableOpacity
           testID="saved-bubble"
@@ -167,6 +184,8 @@ export default function SavedMessageLine({ item, onOpen, onMove, onRemove }: {
         </TouchableOpacity>
       </View>
       {actions}
+    </View>
+    {menuRow}
     </View>
   );
 }

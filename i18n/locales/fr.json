@@ -2914,6 +2914,11 @@
   },
   "assistant": {
     "title": "Assistante",
+    "voiceNoteStart": "Enregistrer un message vocal",
+    "voiceNoteSend": "Envoyer le message vocal",
+    "voiceNoteCancel": "Annuler le message vocal",
+    "voiceNoteWorking": "Transcription de votre message vocal…",
+    "voiceNoteNoSpeech": "Rien entendu. Réessayez ou tapez-le.",
     "welcome": "Utilisez la zone de texte ci-dessous ou ces boutons pour commencer.",
     "welcomeAlt": "Salut ! Posez-moi n'importe quelle question, que ce soit lié à Riftn ou non, je peux aider.",
     "thinking": "Réflexion...",
@@ -20613,7 +20618,16 @@
     "locked": "Verrouillé. Ouvrez la discussion pour le débloquer",
     "voice": "Message vocal",
     "poll": "Sondage",
-    "file": "Fichier"
+    "file": "Fichier",
+    "messageOptions": "Options du message",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "pinned": "Épinglés",
+    "pinnedToast": "Épinglé en haut",
+    "unpinnedToast": "Désépinglé",
+    "deletedTop": "Dossier supprimé. Son contenu est revenu dans Messages enregistrés",
+    "emptyFolder": "Ce dossier est vide. Utilisez le menu d’un message enregistré pour le déplacer ici",
+    "move": "Déplacer"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",
