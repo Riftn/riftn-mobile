@@ -20766,6 +20766,21 @@
     "notifySet": "Je hebt de set van {{name}} voltooid",
     "notifySetSized": "Je hebt de set van {{name}} voltooid ({{size}} kaarten)"
   },
+  "savedFolders": {
+    "newFolder": "Nieuwe map",
+    "folderName": "Mapnaam",
+    "create": "Maken",
+    "rename": "Naam wijzigen",
+    "delete": "Map verwijderen",
+    "options": "Mapopties",
+    "moveTo": "Naar map verplaatsen",
+    "moved": "Verplaatst naar {{name}}",
+    "deleted": "Map verwijderd. De inhoud is een niveau omhoog gegaan",
+    "failed": "Je mappen konden niet worden bijgewerkt",
+    "empty": "Deze map is leeg. Gebruik de mapknop bij een opgeslagen bericht om het hierheen te verplaatsen",
+    "noFolders": "Nog geen mappen. Maak er een met Nieuwe map",
+    "back": "Terug"
+  },
   "msgMenu": {
     "markUnreadFromHere": "Markeer als ongelezen vanaf hier",
     "saveMessage": "Bericht opslaan",

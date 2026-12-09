@@ -20515,6 +20515,21 @@
     "notifySet": "Completaste la colección de {{name}}",
     "notifySetSized": "Completaste la colección de {{name}} ({{size}} cartas)"
   },
+  "savedFolders": {
+    "newFolder": "Nueva carpeta",
+    "folderName": "Nombre de la carpeta",
+    "create": "Crear",
+    "rename": "Renombrar",
+    "delete": "Eliminar carpeta",
+    "options": "Opciones de carpeta",
+    "moveTo": "Mover a carpeta",
+    "moved": "Movido a {{name}}",
+    "deleted": "Carpeta eliminada. Su contenido subió un nivel",
+    "failed": "No se pudieron actualizar tus carpetas",
+    "empty": "Esta carpeta está vacía. Usa el botón de carpeta en un mensaje guardado para moverlo aquí",
+    "noFolders": "Aún no hay carpetas. Crea una con Nueva carpeta",
+    "back": "Atrás"
+  },
   "msgMenu": {
     "markUnreadFromHere": "Marcar no leído desde aquí",
     "saveMessage": "Guardar mensaje",

@@ -20507,6 +20507,21 @@
     "notifySet": "You completed {{name}}'s card set",
     "notifySetSized": "You completed {{name}}'s card set ({{size}} cards)"
   },
+  "savedFolders": {
+    "newFolder": "New folder",
+    "folderName": "Folder name",
+    "create": "Create",
+    "rename": "Rename",
+    "delete": "Delete folder",
+    "options": "Folder options",
+    "moveTo": "Move to folder",
+    "moved": "Moved to {{name}}",
+    "deleted": "Folder deleted. What was inside moved up a level",
+    "failed": "Could not update your folders",
+    "empty": "This folder is empty. Use the folder button on a saved message to move it here",
+    "noFolders": "No folders yet. Make one with New folder",
+    "back": "Back"
+  },
   "msgMenu": {
     "markUnreadFromHere": "Mark unread from here",
     "saveMessage": "Save message",
