@@ -20937,7 +20937,15 @@
     "unpinnedToast": "Losgemaakt",
     "deletedTop": "Map verwijderd. Wat erin zat staat weer in Opgeslagen berichten",
     "emptyFolder": "Deze map is leeg. Gebruik het menu van een opgeslagen bericht om het hierheen te verplaatsen",
-    "move": "Verplaatsen"
+    "move": "Verplaatsen",
+    "copyText": "Tekst kopiëren",
+    "copied": "Gekopieerd",
+    "pinnedFolders": "Vastgezette mappen",
+    "folders": "Mappen",
+    "pinnedMessages": "Vastgezette berichten",
+    "pinFolder": "Map vastzetten",
+    "unpinFolder": "Map losmaken",
+    "emptyHint": "Om een bericht op te slaan, open je het menu ervan in een chat en kies je Bericht opslaan"
   },
   "msgMenu": {
     "markUnreadFromHere": "Markeer als ongelezen vanaf hier",
