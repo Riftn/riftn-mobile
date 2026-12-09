@@ -53,6 +53,8 @@ jest.mock('../../config/env', () => ({
   default: { APP_ORIGIN: 'https://dehub.io', SUPABASE_URL: 'https://db.test' },
 }));
 jest.mock('../../libs/misc', () => ({ shareProfile: jest.fn() }));
+const mockEarnings = jest.fn();
+jest.mock('../../services/app-tokens.service', () => ({ getMyAffiliateEarnings: () => mockEarnings() }));
 
 const WALLET = '0x1111111111111111111111111111111111111111';
 
@@ -107,5 +109,30 @@ describe('loadAffiliateStats', () => {
     };
 
     await expect(loadAffiliateStats(WALLET)).rejects.toThrow('affiliate stats unavailable');
+  });
+});
+
+describe('affiliate earnings', () => {
+  const ok = {
+    codes: { data: [{ code: 'ABCD2345', share_name: null }], error: null },
+    insert: { data: null, error: null },
+    referrals: { data: [], error: null, count: 0 },
+    earnings: { data: [], error: null },
+    rpc: { data: [], error: null },
+  };
+
+  it('shows what the server paid, per tier', async () => {
+    mockResults = ok;
+    mockEarnings.mockResolvedValue({ symbol: 'RIFT', l1: '200', l2: '50', total: '250', l1UsdCents: 20, l2UsdCents: 5 });
+    const stats = await loadAffiliateStats(WALLET);
+    expect([stats.l1EarnedCents, stats.l2EarnedCents, stats.totalEarnedCents, stats.currency]).toEqual([20, 5, 25, 'USD']);
+  });
+
+  it('shows nothing earned instead of failing when the server is unreachable', async () => {
+    mockResults = ok;
+    mockEarnings.mockRejectedValue(new Error('offline'));
+    const stats = await loadAffiliateStats(WALLET);
+    expect(stats.totalEarnedCents).toBe(0);
+    expect(stats.code).toBe('ABCD2345');
   });
 });
