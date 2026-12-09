@@ -55,6 +55,8 @@ interface MessageContextMenuProps {
   onReply?: () => void;
   onEdit?: () => void;
   onForward?: () => void;
+  /** "Save message": puts this message in Saved messages. */
+  onSaveMessage?: () => void;
   /** "Mark unread from here": the chat shows unread from this message on. */
   onMarkUnread?: (message: DmMessage) => void;
   /** Translate this message and every earlier one. Absent: translate just this one. */
@@ -441,6 +443,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   onReply,
   onEdit,
   onForward,
+  onSaveMessage,
   onMarkUnread,
   onCopyLink,
   onSelect,
@@ -651,6 +654,8 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     }
     if (onForward && !unsent && !isPrivatePhoto(message))
       rows.push({ icon: "Forward", label: t("dm.forwardMessage"), onPress: handleForward });
+    if (onSaveMessage && !unsent && !isPrivatePhoto(message) && !message.destruct && /^[a-f0-9]{24}$/i.test(String(message._id)))
+      rows.push({ icon: "Bookmark", label: t("msgMenu.saveMessage", { defaultValue: "Save message" }), onPress: () => run(onSaveMessage) });
     if (onMarkUnread && !unsent && message._id) {
       const picked = message;
       rows.push({
@@ -701,6 +706,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
     isPinned,
     onReply,
     onForward,
+    onSaveMessage,
     onMarkUnread,
     onCopyLink,
     onSelect,

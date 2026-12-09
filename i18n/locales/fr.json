@@ -20521,6 +20521,7 @@
   },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",
+    "saveMessage": "Enregistrer le message",
     "markedUnread": "Marqué non lu à partir d'ici"
   },
   "chatMedia": {
