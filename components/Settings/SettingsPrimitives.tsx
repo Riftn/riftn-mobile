@@ -23,6 +23,7 @@ import { InSettingsBento, SettingsAnchor } from './SettingsAnchor';
 import { toastInfo } from '../../libs';
 import { useAppTheme, useThemeRootStyle } from '../../context/ThemeContext';
 import { MINIMAL_HAIRLINE } from '../../theme/colors';
+import { useRtlRows, RTL_ALIGN, onwardChevron } from '../../libs/rtl-rows';
 
 /**
  * Web's section heading (`font-medium text-zinc-400 text-sm`). `icon` is
@@ -97,8 +98,11 @@ export const SettingsSection: React.FC<{
     <View className={`mt-6 ${inBento ? '' : 'mx-4'} ${className ?? ''}`}>
       <SectionLabel label={label} icon={icon} />
       <SectionCard>{children}</SectionCard>
+      {/* Small, so it reads as a footnote of the rows above and not as the
+          heading of the next section (both are grey and right-aligned in
+          Arabic). */}
       {note ? (
-        <Text className="text-theme-neutrals-500 text-sm mt-2">{note}</Text>
+        <Text className="text-theme-neutrals-500 text-xs mt-1.5">{note}</Text>
       ) : null}
     </View>
   );
@@ -125,22 +129,30 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
 }) => {
   const { colors } = useAppTheme();
   const inBento = useContext(InSettingsBento);
+  const rtl = useRtlRows();
   const resolvedIconColor = iconColor === '#A6A9AC' ? colors.neutrals[500] : iconColor;
   // Web's grid: icon on the title's line, text column, control centred.
+  // Right-to-left languages flip the row: icon beside the words on the
+  // right, the control at the left end (libs/rtl-rows).
   return (
-    <View className={`px-4 ${inBento ? 'py-2' : 'py-3.5'} flex-row items-start ${disabled ? 'opacity-40' : ''}`}>
-      <View className="mr-3 w-5 h-5 items-center justify-center">
+    <View className={`px-4 ${inBento ? 'py-2' : 'py-3.5'} ${rtl ? 'flex-row-reverse' : 'flex-row'} items-start ${disabled ? 'opacity-40' : ''}`}>
+      <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 h-5 items-center justify-center`}>
         <Icon name={icon} size={20} color={destructive ? colors.foreground : resolvedIconColor} />
       </View>
-      <View className="flex-1 mr-2">
-        <Text className={`text-base leading-5 font-medium ${destructive ? 'text-white/80' : 'text-white'}`}>
+      <View className={`flex-1 ${rtl ? 'ml-2' : 'mr-2'}`}>
+        <Text
+          className={`text-base leading-5 font-medium ${destructive ? 'text-white/80' : 'text-white'}`}
+          style={rtl ? RTL_ALIGN : undefined}
+        >
           {label}
         </Text>
         {description ? (
-          <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{description}</Text>
+          <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" style={rtl ? RTL_ALIGN : undefined}>
+            {description}
+          </Text>
         ) : null}
       </View>
-      {right ? <View className="ml-2 self-center">{right}</View> : null}
+      {right ? <View className={`${rtl ? 'mr-2' : 'ml-2'} self-center`}>{right}</View> : null}
     </View>
   );
 };
@@ -156,9 +168,10 @@ export const SettingsLinkRow: React.FC<
   }
 > = ({ onPress, value, external, dot, ...rest }) => {
   const { colors } = useAppTheme();
+  const rtl = useRtlRows();
   const chevron = (
     <Icon
-      name={external ? 'ExternalLink' : 'ChevronRight'}
+      name={external ? 'ExternalLink' : onwardChevron(rtl)}
       size={18}
       color={rest.destructive ? colors.foreground : colors.neutrals[500]}
     />
@@ -172,7 +185,7 @@ export const SettingsLinkRow: React.FC<
             // Web's select trigger (SETTINGS_CONTROL_CLASS): the value in a
             // 36px pill with a chevron, not loose grey text.
             <View
-              className="h-9 px-3 rounded-xl flex-row items-center bg-white/5 border border-theme-neutrals-700"
+              className={`h-9 px-3 rounded-xl ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center bg-white/5 border border-theme-neutrals-700`}
               style={{ gap: 6, maxWidth: 160 }}
             >
               <Text numberOfLines={1} className="text-white text-sm font-medium flex-shrink">
@@ -181,7 +194,7 @@ export const SettingsLinkRow: React.FC<
               <Icon name="ChevronDown" size={16} color={colors.neutrals[400]} />
             </View>
           ) : dot ? (
-            <View className="flex-row items-center" style={{ gap: 8 }}>
+            <View className={rtl ? 'flex-row-reverse items-center' : 'flex-row items-center'} style={{ gap: 8 }}>
               <View
                 style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }}
                 accessibilityElementsHidden

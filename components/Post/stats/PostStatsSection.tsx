@@ -16,6 +16,7 @@ import { DIGITAL_PURCHASES_ENABLED } from "../../../config/storefront";
 import { TokenWord } from "../../common/TokenAmount";
 import { usePostStats } from "./PostStatsSheet";
 import ReachSources from "./ReachSources";
+import EarningsDashboard from "./EarningsDashboard";
 import { AreaChart, BadgeBreakdown, ChartLegend, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
@@ -164,7 +165,9 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
 
   return (
     <View style={{ gap: 16 }} testID="post-stats-section">
-      {data.daily && (part === "overview" || part === "earnings") ? (
+      {part === "earnings" && data.earnings ? (
+        DIGITAL_PURCHASES_ENABLED ? <EarningsDashboard earnings={data.earnings} range={range === "24h" ? "7" : range} people={reach.people} /> : null
+      ) : data.daily && (part === "overview" || part === "earnings") ? (
         <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
       ) : null}
 

@@ -60,6 +60,7 @@ import {
 } from '../libs/public-chat-alerts';
 import { SettingsOptionModal, Divider } from '../components/Settings/SettingsPrimitives';
 import { revealSetting } from '../libs/settings-search';
+import { useRtlRows } from '../libs/rtl-rows';
 
 const logger = createLogger('NotificationSettings');
 
@@ -145,6 +146,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
   const { t } = useTranslation();
+  const rtl = useRtlRows();
   const isFocused = useIsFocused();
   const queryClient = useQueryClient();
   const completionWallet = userAddress.toLowerCase();
@@ -479,9 +481,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
           <View className="mt-4">
             <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{t('settings.masterControls')}</Text>
             <View className="-mx-4">
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="Bell" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -492,9 +494,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 <CustomSwitch value={prefs.inAppEnabled} onValueChange={(v) => updatePrefs({ inAppEnabled: v })} />
               </View>
               <Divider />
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="Smartphone" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -509,9 +511,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                 />
               </View>
               <Divider />
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="Mail" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -546,7 +548,7 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                   activeOpacity={0.7}
                   onPress={() => setSmsSheetOpen(true)}
                 >
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="MessageSquare" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -574,8 +576,8 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
                     activeOpacity={0.7}
                     onPress={() => setSmsScopePicker(true)}
                   >
-                    <View className="flex-row items-center flex-1 pr-3">
-                      <View className="mr-3 w-5 h-5 items-center justify-center">
+                    <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                      <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                         <Icon name="ListFilter" size={20} color="#8B8D90" />
                       </View>
                       <View className="flex-1">
@@ -790,9 +792,9 @@ const NotificationSettingsScreen: React.FC<any> = ({ navigation, embedded }) => 
           <View className="mt-6">
             <Text className="text-theme-neutrals-400 text-sm font-medium mb-2">{t('settings.quietHours')}</Text>
             <View className="-mx-4">
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="Moon" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">

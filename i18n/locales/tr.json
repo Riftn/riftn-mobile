@@ -1125,6 +1125,7 @@
     }
   },
   "postSpacing": {
+    "spacedTitle": "Aralıklı",
     "minutes": "{{n}} dk",
     "oneDay": "1 gün",
     "days": "{{n}} gün",
@@ -1469,6 +1470,9 @@
     "momentOpenFailed": "O An açılamadı"
   },
   "dmVideo": {
+    "tapToReveal": "Görmek için dokun",
+    "revealAria": "Gizli videoyu göster",
+    "hiddenTag": "Gizli",
     "text": "Metin",
     "textPlaceholder": "Buraya yaz",
     "split": "Böl",
@@ -2636,6 +2640,16 @@
     "postCount_other": "{{count}} gönderi"
   },
   "settings": {
+    "cacheCleared": "Önbellek temizlendi. Tekrar dene.",
+    "clearCache": "Önbelleği temizle",
+    "walletScreenLockActive": "Bu cüzdan doğrulama için telefonunun ekran kilidini kullanır. Biyometri kullanmak için telefon ayarlarından parmak izi veya yüz tanıma ekle.",
+    "walletBiometricDeviceLockActive": "Bu cüzdan bu telefonda parmak izi, yüz veya ekran kilidiyle doğrulama kullanır. Tarayıcı geçiş anahtarları ayrıca kurulur.",
+    "walletDeviceUnlockUnknown": "Bu telefonda cüzdan kilidi açma kontrol edilemedi. Tekrar denemek için dokun.",
+    "walletDeviceUnlockError": "Bu telefonda cüzdan kilidi açma kurulamadı",
+    "walletDeviceUnlockReady": "Cihaz kilidi açma bu telefonda hazır",
+    "walletDeviceUnlockVerified": "Cihaz kilidi açma doğrulandı",
+    "walletDeviceUnlockSetup": "Bu telefonda cüzdan kilidi açmayı kur",
+    "walletDeviceUnlock": "Cihazla cüzdan kilidi açma",
     "todayBar": "“Bugün neler var?” çubuğunu göster",
     "todayBarDesc": "Arka planı değiştirmek için çubuğu kaydır. Stil seçmek veya çubuğu gizlemek için basılı tut.",
     "notifyLikedRequestCompletion": "Beğendiğim bir istek tamamlandığında bana bildir.",
@@ -4200,6 +4214,7 @@
     "reachedEnd": "Yer imlerinizin sonuna ulaştınız",
     "loginDescription": "Kayıtlı yer imlerinizi görüntülemek ve yönetmek için giriş yapın.",
     "playlist": {
+      "saveFailed": "Ses paylaşıldı. Çalma listesine eklemek için gönderideki Kaydet'i kullan.",
       "makePublic": "Herkese açık çalma listesi",
       "makePublicHint": "Bu klasörü profilinizde herkes görebilir.",
       "remove": "Oynatma listesinden çıkar",
@@ -4743,6 +4758,7 @@
     "voiceWorking": "Yazıya dökülüyor…"
   },
   "auth": {
+    "storageFull": "Telefonunda yer kalmadı. Biraz alan aç ve tekrar dene.",
     "loginRequired": "Giriş yapılması gerekiyor",
     "walletImported": "Cüzdan içe aktarıldı",
     "importWallet": "Cüzdan içe aktar",
@@ -4911,6 +4927,8 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
+    "sortOldest": "En eski",
+    "sortNewest": "En yeni",
     "videoOptions": "Video seçenekleri",
     "localTime": "Yerel saat {{time}}",
     "lastSeen": "Son görülme {{when}}",
@@ -15859,6 +15877,7 @@
     "update": "Şimdi güncelle"
   },
   "copy": {
+    "removeTickerCard": "Sembol kartını kaldır",
     "0f8fed0dc99b": "Sadece video",
     "dce6eb4447ef": "Miks",
     "5405fb40dded": "Sadece şarkı",
@@ -19245,6 +19264,31 @@
       "other": "Diğer"
     },
     "rangeTotals": "toplam",
+    "srcTips": "Bahşişler",
+    "srcPpv": "İzleme başına ödeme",
+    "srcFractionSales": "Parça satışları",
+    "srcAds": "Reklamlar",
+    "earnTotal": "Toplam kazanç",
+    "earnTotalSub": "tüm kaynaklar",
+    "earnNet": "Sana kalan",
+    "earnNetSub": "ücretler ve sahipler sonrası",
+    "earnPerFraction": "Parça başına",
+    "earnPerFractionSub": "parça başına, {{n}} parça",
+    "earnSupporters": "Destekçiler",
+    "earnSupportersValue": "{{people}} kişiden {{n}}",
+    "earnSupportersSub": "insanların %{{pct}}'i ödedi",
+    "earnSources": "Nereden geldi",
+    "earnFee": "Riftn ücreti",
+    "earnHolders": "Parça sahiplerine ödenen",
+    "earnMoves": "Son para hareketleri",
+    "earnSeeAll": "Tümünü gör",
+    "earnSeeLess": "Daha az gör",
+    "earnNoMoves": "Bu aralıkta henüz para hareketi yok.",
+    "moveTip": "{{name}} bahşiş verdi",
+    "movePpv": "{{name}} kilidini açtı",
+    "moveFractionSale": "Parçalar {{name}} kullanıcısına satıldı",
+    "moveAd": "Reklam kazancı",
+    "moveHolders": "{{n}} sahibe ödendi",
     "perDayChart": "Günlük izleyici",
     "range90Note": "Günlük sayılar son 90 günü kapsar.",
     "howCounted": "Her sayı nasıl hesaplanır",
@@ -19889,6 +19933,7 @@
     "view": "Fotoğrafı gör"
   },
   "resetWallet": {
+    "needsLogin": "Önce bu hesabın e-postası, telefonu veya Google ile giriş yap, sonra tekrar dene.",
     "mismatch": "Şifreler eşleşmiyor",
     "tooShort": "Şifre en az {{count}} karakter olmalı",
     "breached": "Bu şifre bir veri sızıntısında görüldü. Başka bir şifre seç",
@@ -21533,6 +21578,9 @@
     "shown": "Profiline geri eklendi"
   },
   "lyricSongs": {
+    "unavailable": "Bu sözler artık mevcut değil.",
+    "credit": "Söz: @{{author}}",
+    "allow": "Başkalarının bu sözlerle yapay zekâ şarkıları yapıp seni anarak paylaşmasına izin ver.",
     "make": "Şarkı yap",
     "more": "Daha fazla şarkı bul",
     "retry": "Şarkıları yeniden dene",
