@@ -21381,6 +21381,21 @@
     "notifySet": "{{name}} setini tamamladın",
     "notifySetSized": "{{name}} setini tamamladın ({{size}} kart)"
   },
+  "savedFolders": {
+    "newFolder": "Yeni klasör",
+    "folderName": "Klasör adı",
+    "create": "Oluştur",
+    "rename": "Yeniden adlandır",
+    "delete": "Klasörü sil",
+    "options": "Klasör seçenekleri",
+    "moveTo": "Klasöre taşı",
+    "moved": "{{name}} klasörüne taşındı",
+    "deleted": "Klasör silindi. İçindekiler bir üst seviyeye taşındı",
+    "failed": "Klasörlerin güncellenemedi",
+    "empty": "Bu klasör boş. Kaydedilen bir mesajdaki klasör düğmesiyle onu buraya taşı",
+    "noFolders": "Henüz klasör yok. Yeni klasör ile bir tane oluştur",
+    "back": "Geri"
+  },
   "msgMenu": {
     "markUnreadFromHere": "Buradan itibaren okunmadı yap",
     "saveMessage": "Mesajı kaydet",
