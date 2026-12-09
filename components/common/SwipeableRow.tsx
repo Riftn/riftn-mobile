@@ -160,7 +160,10 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
   const pan = useMemo(() => Gesture.Pan()
     .enabled(panEnabled)
     // Horizontal intent only; a vertical move hands the touch to the list.
-    .activeOffsetX([-12, 12])
+    // A closed row only opens leftward, so a rightward drag is left to the
+    // page's swipe back instead of being taken here and dropped.
+    .activeOffsetX(open ? [-12, 12] : -12)
+    .failOffsetX(open ? Number.MAX_SAFE_INTEGER : 12)
     .failOffsetY([-10, 10])
     .onBegin(() => {
       start.value = translateX.value;
@@ -193,7 +196,7 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
         e.velocityX < -FLING_VELOCITY || (e.velocityX <= FLING_VELOCITY && -translateX.value > total / 2);
       translateX.value = withSpring(shouldOpen ? -total : 0, SPRING);
       runOnJS(shouldOpen ? markOpen : markClosed)();
-    }), [panEnabled, total, stretches, start, translateX, rowWidth, armed, closeOthers, runFullSwipe, markOpen, markClosed]);
+    }), [open, panEnabled, total, stretches, start, translateX, rowWidth, armed, closeOthers, runFullSwipe, markOpen, markClosed]);
 
   const rowStyle = useAnimatedStyle(() => ({
     height: rowHeight.value < 0 ? undefined : rowHeight.value,

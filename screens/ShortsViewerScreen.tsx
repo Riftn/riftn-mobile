@@ -376,6 +376,9 @@ interface ActionButtonProps {
  * content-sized children, which let a count growing from "9" to "12.4K" shove
  * every icon beside it sideways.
  */
+/** A liked heart is red on every theme. */
+const LIKED_HEART = "#FF2D55";
+
 const ActionButton: React.FC<ActionButtonProps> = ({
   icon,
   iconNode,
@@ -452,9 +455,9 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             <Icon
               name={icon}
               size={20}
-              color={ICON_COLOR}
+              color={active && icon === "Heart" ? LIKED_HEART : ICON_COLOR}
               strokeWidth={1.8}
-              fill={active ? ICON_COLOR : "none"}
+              fill={active ? (icon === "Heart" ? LIKED_HEART : ICON_COLOR) : "none"}
             />
           </ThumbNodIf>
         )}

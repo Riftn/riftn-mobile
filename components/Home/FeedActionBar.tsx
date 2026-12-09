@@ -360,7 +360,8 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   // the lead shows as its emoji, moving when it is yours.
   const thumbDown = resolvedThumb === "dislike";
   const thumbGlyph = resolvedThumb && !thumbDown && !heartTap ? resolvedThumb : undefined;
-  const activeInk = heartTap && themeValue.isLight ? "#111113" : ICON_ACTIVE;
+  // A liked heart is red on every theme (white or black read as "not liked").
+  const activeInk = heartTap ? "#FF2D55" : ICON_ACTIVE;
   const thumbMine = thumbDown ? disliked || myReaction === "dislike" : liked;
   const thumbCount = resolveThumbCount(likeCount, dislikeCount ?? reactionCounts?.dislike ?? 0, resolvedThumb ?? undefined);
 
