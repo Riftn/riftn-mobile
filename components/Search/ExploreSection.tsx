@@ -10,6 +10,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ThemeIcon } from "../page/PageKit";
 import Icon from "../ui/Icon";
+import { useRtlRows, onwardChevron } from "../../libs/rtl-rows";
 
 export const EXPLORE_GUTTER = 16;
 
@@ -31,16 +32,19 @@ export function ExploreSection({
   first?: boolean;
   children: React.ReactNode;
 }) {
+  // Arabic and the other right-to-left languages: icon and title on the
+  // right, the "See all" action at the left end (libs/rtl-rows).
+  const rtl = useRtlRows();
   return (
     <View style={styles.section}>
       {first ? null : <View className="bg-theme-neutrals-800" style={styles.hairline} />}
-      <View style={styles.header}>
+      <View style={[styles.header, rtl && styles.reverse]}>
         <ThemeIcon icon={icon} size={24} />
-        <Text className="text-white" style={styles.title} numberOfLines={1}>{title}</Text>
+        <Text className="text-white" style={[styles.title, rtl && styles.end]} numberOfLines={1}>{title}</Text>
         {action && onAction ? (
-          <Pressable onPress={onAction} hitSlop={10} style={styles.action} accessibilityRole="button">
+          <Pressable onPress={onAction} hitSlop={10} style={[styles.action, rtl && styles.reverse]} accessibilityRole="button">
             <Text className="text-theme-neutrals-400" style={styles.actionText}>{action}</Text>
-            {chevron ? <Icon name="ChevronRight" size={14} color="#A1A1AA" /> : null}
+            {chevron ? <Icon name={onwardChevron(rtl)} size={14} color="#A1A1AA" /> : null}
           </Pressable>
         ) : null}
       </View>
@@ -64,4 +68,6 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontSize: 17, fontWeight: "700", letterSpacing: -0.2 },
   action: { flexDirection: "row", alignItems: "center", gap: 2 },
   actionText: { fontSize: 13, fontWeight: "500" },
+  reverse: { flexDirection: "row-reverse" },
+  end: { textAlign: "right" },
 });

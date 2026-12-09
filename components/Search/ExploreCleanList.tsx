@@ -32,6 +32,7 @@ import NewMembersRail from "../common/NewMembersRail";
 import ExploreRadioShows from "./ExploreRadioShows";
 import SkeletonBlock from "../Feed/SkeletonBlock";
 import { useRouteBusy } from "../../context/RouteBusyContext";
+import { useRtlRows, onwardChevron } from "../../libs/rtl-rows";
 
 const TOPICS_COLLAPSED = 5;
 const TOPICS_EXPANDED = 10;
@@ -163,6 +164,8 @@ function ExploreCleanList({
   useRouteBusy(weekLoading || allLoading || tickersLoading);
   const { items: live, open: openLive } = useLiveNowItems();
 
+  // Trending rows read right to left in Arabic, under a right-hand heading.
+  const rtl = useRtlRows();
   const seeAll = t("stages.seeAll", { defaultValue: "See all" });
   const showLess = t("copy.94ea9b1d33a0", { defaultValue: "Show less" });
   let first = true;
@@ -246,19 +249,19 @@ function ExploreCleanList({
           chevron={!topicsOpen}
         >
           {shownTopics.map((topic, i) => (
-            <Pressable key={topic.name} onPress={() => onTopic(topic.name)} style={row.row}>
-              <Text className="text-theme-neutrals-500" style={row.rank}>{i + 1}</Text>
+            <Pressable key={topic.name} onPress={() => onTopic(topic.name)} style={[row.row, rtl && styles.reverse]}>
+              <Text className="text-theme-neutrals-500" style={[row.rank, rtl && styles.end]}>{i + 1}</Text>
               <View style={row.flex}>
-                <Text className="text-white" style={row.name} numberOfLines={1}>
+                <Text className="text-white" style={[row.name, rtl && styles.end]} numberOfLines={1}>
                   #{topic.name.charAt(0).toUpperCase() + topic.name.slice(1)}
                 </Text>
                 {/* A paid spot says so; the count stays the real one. */}
-                <Text className="text-theme-neutrals-500" style={row.sub} numberOfLines={1}>
+                <Text className="text-theme-neutrals-500" style={[row.sub, rtl && styles.end]} numberOfLines={1}>
                   {topic.boosted ? `${t("work.boosted", { defaultValue: "Boosted" })} · ` : ""}
                   {t("explore.postCount", { defaultValue: "{{count}} posts", count: Number(topic.post_count) || 0 })}
                 </Text>
               </View>
-              <Icon name="ChevronRight" size={16} color="#52525B" />
+              <Icon name={onwardChevron(rtl)} size={16} color="#52525B" />
             </Pressable>
           ))}
         </ExploreSection>
@@ -362,6 +365,8 @@ const styles = StyleSheet.create({
   tokenGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
   token: { width: "47%", flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
   tokenRank: { width: 16, fontSize: 12, fontWeight: "600" },
+  reverse: { flexDirection: "row-reverse" },
+  end: { textAlign: "right" },
   seatBars: { ...StyleSheet.absoluteFillObject, justifyContent: "center", gap: 7 },
 });
 

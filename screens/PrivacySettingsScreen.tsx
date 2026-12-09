@@ -65,6 +65,7 @@ import { DEFAULT_PROFILE_TAB, PROFILE_DEFAULT_TAB_OPTIONS, parseDefaultProfileTa
 import ProfileCardsSection from '../components/Settings/ProfileCardsSection';
 import { DISLIKES_VISIBILITY_KEY, dislikesArePublic } from '../libs/disliked-posts-store';
 import { FOLLOWERS_LIST_VISIBILITY_KEY, FOLLOWING_LIST_VISIBILITY_KEY, LIKES_VISIBILITY_KEY, followListsUpdate, likesArePublic, parseFollowLists } from '../libs/profile-privacy';
+import { useRtlRows } from '../libs/rtl-rows';
 
 const logger = createLogger('PrivacySettings');
 
@@ -88,6 +89,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
   const { t } = useTranslation();
+  const rtl = useRtlRows();
 
   const {
     isNewMember,
@@ -536,9 +538,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               {t('settings.accountVisibility')}
             </Text>
             <View className="-mx-4">
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="Lock" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -552,9 +554,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
                 <CustomSwitch value={isPrivate} onValueChange={handleTogglePrivate} disabled={saving} accessibilityLabel={t('settings.privateAccount')} />
               </View>
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="EyeOff" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -579,9 +581,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
               )}
               <SettingsAnchor id="show-online">
-                <View className="px-4 py-2 flex-row items-center justify-between">
-                  <View className="flex-row items-center flex-1 pr-3">
-                    <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                       <Icon name="Radio" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
@@ -595,9 +597,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-last-seen">
-                <View className="px-4 py-2 flex-row items-center justify-between">
-                  <View className="flex-row items-center flex-1 pr-3">
-                    <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                       <Icon name="History" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
@@ -611,9 +613,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-listening">
-                <View className="px-4 py-2 flex-row items-center justify-between">
-                  <View className="flex-row items-center flex-1 pr-3">
-                    <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                       <Icon name="Music" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
@@ -627,9 +629,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-likes">
-                <View className="px-4 py-2 flex-row items-center justify-between">
-                  <View className="flex-row items-center flex-1 pr-3">
-                    <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                       <Icon name="ThumbsUp" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
@@ -643,9 +645,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
               </SettingsAnchor>
               <SettingsAnchor id="show-dislikes">
-                <View className="px-4 py-2 flex-row items-center justify-between">
-                  <View className="flex-row items-center flex-1 pr-3">
-                    <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                  <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                       <Icon name="ThumbsDown" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1">
@@ -664,9 +666,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                   <TouchableOpacity
                     onPress={handleOpenRequests}
                     activeOpacity={0.7}
-                    className="px-4 py-2 flex-row items-center"
+                    className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
                   >
-                    <View className="mr-3 w-5 h-5 items-center justify-center">
+                    <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                       <Icon name="UserPlus" size={20} color="#8B8D90" />
                     </View>
                     <View className="flex-1 mr-2">
@@ -703,10 +705,10 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               <TouchableOpacity
                 onPress={() => setShowPostVisModal(true)}
                 activeOpacity={0.7}
-                className="px-4 py-2 flex-row items-center"
+                className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
                 disabled={saving}
               >
-                <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                   <Icon name="Eye" size={20} color="#8B8D90" />
                 </View>
                 <View className="flex-1 mr-2">
@@ -734,10 +736,10 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               <TouchableOpacity
                 onPress={() => setShowProfileTabModal(true)}
                 activeOpacity={0.7}
-                className="px-4 py-2 flex-row items-center"
+                className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
                 disabled={saving}
               >
-                <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                   <Icon name="LayoutGrid" size={20} color="#8B8D90" />
                 </View>
                 <View className="flex-1 mr-2">
@@ -757,10 +759,10 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               <TouchableOpacity
                 onPress={() => setShowProfileViewModal(true)}
                 activeOpacity={0.7}
-                className="px-4 py-2 flex-row items-center"
+                className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
                 disabled={saving}
               >
-                <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                   <Icon name={defaultProfileView === 'list' ? 'List' : 'LayoutGrid'} size={20} color="#8B8D90" />
                 </View>
                 <View className="flex-1 mr-2">
@@ -781,10 +783,10 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               <TouchableOpacity
                 onPress={() => setShowReaderViewModal(true)}
                 activeOpacity={0.7}
-                className="px-4 py-2 flex-row items-center"
+                className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
                 disabled={saving}
               >
-                <View className="mr-3 w-5 h-5 items-center justify-center">
+                <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                   <Icon name={readerProfileView === 'list' ? 'List' : 'LayoutGrid'} size={20} color="#8B8D90" />
                 </View>
                 <View className="flex-1 mr-2">
@@ -812,9 +814,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               {t('settings.aiScraping.section')}
             </Text>
             <View className="-mx-4">
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="Bot" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -837,9 +839,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               {t('settings.followerVisibilitySection')}
             </Text>
             <View className="-mx-4">
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="Users" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -851,9 +853,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
                 <CustomSwitch value={followLists.followers} onValueChange={(v: boolean) => handleFollowListToggle('followers', v)} disabled={saving} />
               </View>
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="UserCheck" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -865,9 +867,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
                 <CustomSwitch value={followLists.following} onValueChange={(v: boolean) => handleFollowListToggle('following', v)} disabled={saving} />
               </View>
-              <View className="px-4 py-2 flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 pr-3">
-                  <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+                <View className={rtl ? "flex-row-reverse items-center flex-1 pl-3" : "flex-row items-center flex-1 pr-3"}>
+                  <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                     <Icon name="Hash" size={20} color="#8B8D90" />
                   </View>
                   <View className="flex-1">
@@ -1202,9 +1204,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               key={opt.value}
               onPress={() => handleProfileTabChange(opt.value)}
               activeOpacity={0.7}
-              className="flex-row items-center px-5 py-3.5"
+              className={`${rtl ? "flex-row-reverse" : "flex-row"} items-center px-5 py-3.5`}
             >
-              <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                 <Icon name={opt.icon} size={18} color="#8B8D90" />
               </View>
               <Text className="flex-1 text-white text-[15px] font-medium">{opt.label}</Text>
@@ -1235,9 +1237,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               key={opt.value}
               onPress={() => handleProfileViewChange(opt.value)}
               activeOpacity={0.7}
-              className="flex-row items-center px-5 py-3.5"
+              className={`${rtl ? "flex-row-reverse" : "flex-row"} items-center px-5 py-3.5`}
             >
-              <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                 <Icon name={opt.icon} size={18} color="#8B8D90" />
               </View>
               <Text className="flex-1 text-white text-[15px] font-medium">{opt.label}</Text>
@@ -1269,9 +1271,9 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
               key={opt.value}
               onPress={() => handleReaderViewChange(opt.value)}
               activeOpacity={0.7}
-              className="flex-row items-center px-5 py-3.5"
+              className={`${rtl ? "flex-row-reverse" : "flex-row"} items-center px-5 py-3.5`}
             >
-              <View className="mr-3 w-5 h-5 items-center justify-center">
+              <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
                 <Icon name={opt.icon} size={18} color="#8B8D90" />
               </View>
               <Text className="flex-1 text-white text-[15px] font-medium">{opt.label}</Text>
@@ -1290,6 +1292,7 @@ export default PrivacySettingsScreen;
 
 function ActivityPrivacyToggle({ address }: { address: string }) {
   const { t } = useTranslation();
+  const rtl = useRtlRows();
   const client = useQueryClient();
   const queryKey = ['activity-privacy', address.toLowerCase()];
   const path = '/market/activity/privacy';
@@ -1311,8 +1314,8 @@ function ActivityPrivacyToggle({ address }: { address: string }) {
   if (typeof preference.data?.hidden !== 'boolean') return null;
   const title = t('settings.activityPrivacy', 'Hide transactions from Activity');
   return (
-    <View className="px-4 py-2 flex-row items-center justify-between">
-      <View className="mr-3 w-5 h-5 items-center justify-center">
+    <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center justify-between`}>
+      <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
         <Icon name="EyeOff" size={20} color="#8B8D90" />
       </View>
       <View className="flex-1 pr-3">

@@ -28,6 +28,7 @@ import {
   unlinkEmailLogin,
   type EmailLinkStatus,
 } from '../../services/email-link.service';
+import { useRtlRows } from '../../libs/rtl-rows';
 
 const EMAIL_SHAPE = /.+@.+\..+/;
 
@@ -41,6 +42,7 @@ function maskLocal(email: string): string {
 export function EmailSignInSection() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
+  const rtl = useRtlRows();
   const user = useUser();
 
   // `undefined` while the status is still being read, so nothing flashes a
@@ -159,11 +161,11 @@ export function EmailSignInSection() {
 
   return (
     <SettingsSection label={t('settings.signIn', 'Sign-in')} icon="Mail">
-      <View className="px-4 py-2 flex-row items-center">
-        <View className="mr-3 w-5 h-5 items-center justify-center">
+      <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}>
+        <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
           <Icon name="Mail" size={18} color="#A6A9AC" />
         </View>
-        <View className="flex-1 mr-2">
+        <View className={rtl ? "flex-1 ml-2" : "flex-1 mr-2"}>
           <Text className="text-white text-base leading-5 font-medium">
             {t('settings.emailSignIn', 'Sign-in email')}
           </Text>

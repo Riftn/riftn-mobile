@@ -18,6 +18,7 @@ import MuteAccountAlertsButton from '../common/MuteAccountAlertsButton';
 import { useMutedAccounts } from '../../services/push/device-accounts';
 import SavedProfileName from '../common/SavedProfileName';
 import { getAvatarUrl } from '../../libs/misc';
+import { useRtlRows, RTL_ALIGN } from '../../libs/rtl-rows';
 import { SettingsSection, Divider } from './SettingsPrimitives';
 import { useAuthActions, useUser } from '../../context/AuthContext';
 import {
@@ -28,6 +29,7 @@ import {
 
 export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
   const { t } = useTranslation();
+  const rtl = useRtlRows();
   const user = useUser();
   const mutedAccounts = useMutedAccounts();
   const { switchToProfile, openAddProfile } = useAuthActions();
@@ -81,26 +83,26 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
         return (
           <React.Fragment key={profile.id}>
             {index > 0 ? <Divider /> : null}
-            <View className="flex-row items-center pr-2">
+            <View className={rtl ? 'flex-row-reverse items-center pl-2' : 'flex-row items-center pr-2'}>
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityState={{ selected: isActive }}
                 onPress={() => handleSwitch(profile.id)}
                 disabled={isActive || busy}
                 activeOpacity={0.7}
-                className="flex-1 px-4 py-3 flex-row items-center"
+                className={`flex-1 px-4 py-3 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`}
               >
-                <View className="mr-3">
+                <View className={rtl ? 'ml-3' : 'mr-3'}>
                   <Avatar
                     uri={profile.avatarUrl ? getAvatarUrl(profile.avatarUrl) : undefined}
                     size={36}
                     name={profile.name || profile.username || undefined}
                   />
                 </View>
-                <View className="flex-1 mr-2">
-                  <SavedProfileName profile={profile} rows={profiles} className="text-white text-base leading-5 font-medium" />
+                <View className={rtl ? 'flex-1 ml-2' : 'flex-1 mr-2'}>
+                  <SavedProfileName profile={profile} rows={profiles} className="text-white text-base leading-5 font-medium" alignEnd={rtl} />
                   {(profile.username || alertsOff || (!profile.session && !isActive)) && (
-                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" numberOfLines={1}>
+                    <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5" numberOfLines={1} style={rtl ? RTL_ALIGN : undefined}>
                       {[
                         profile.username && `@${profile.username}`,
                         alertsOff && t('settings.accountAlertsMuted', { defaultValue: 'alerts off' }),
@@ -128,9 +130,9 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
         onPress={() => { onSelect?.(); openAddProfile(); }}
         disabled={busy}
         activeOpacity={0.7}
-        className="px-4 py-3 flex-row items-center"
+        className={`px-4 py-3 ${rtl ? 'flex-row-reverse' : 'flex-row'} items-center`}
       >
-        <View className="mr-3 w-9 h-9 rounded-md border border-dashed border-theme-neutrals-500 items-center justify-center">
+        <View className={`${rtl ? 'ml-3' : 'mr-3'} w-9 h-9 rounded-md border border-dashed border-theme-neutrals-500 items-center justify-center`}>
           <Icon name="Plus" size={16} color="#9ca3af" />
         </View>
         <View className="flex-1">

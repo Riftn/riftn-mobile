@@ -270,6 +270,7 @@
     "equivalentUnverified": "In deze vergelijking is geen gelijkwaardige functie geverifieerd. Het platform kan de functie wel aanbieden."
   },
   "postSpacing": {
+    "spacedTitle": "Ruim",
     "minutes": "{{n}} min",
     "oneDay": "1 dag",
     "days": "{{n}} dagen",
@@ -614,6 +615,9 @@
     "momentOpenFailed": "Kon dat Moment niet openen"
   },
   "dmVideo": {
+    "tapToReveal": "Tik om te tonen",
+    "revealAria": "Verborgen video tonen",
+    "hiddenTag": "Verborgen",
     "text": "Tekst",
     "textPlaceholder": "Typ hier",
     "split": "Splitsen",
@@ -1781,6 +1785,16 @@
     "postCount_other": "{{count}} berichten"
   },
   "settings": {
+    "cacheCleared": "Cache gewist. Probeer het opnieuw.",
+    "clearCache": "Cache wissen",
+    "walletScreenLockActive": "Deze wallet gebruikt de schermvergrendeling van je telefoon. Voeg een vingerafdruk of gezichtsontgrendeling toe in je telefooninstellingen om biometrie te gebruiken.",
+    "walletBiometricDeviceLockActive": "Deze wallet gebruikt vingerafdruk, gezicht of schermvergrendeling op deze telefoon. Passkeys in de browser stel je apart in.",
+    "walletDeviceUnlockUnknown": "Kon wallet-ontgrendeling op deze telefoon niet controleren. Tik om opnieuw te proberen.",
+    "walletDeviceUnlockError": "Kon wallet-ontgrendeling niet instellen op deze telefoon",
+    "walletDeviceUnlockReady": "Toestelontgrendeling is klaar op deze telefoon",
+    "walletDeviceUnlockVerified": "Toestelontgrendeling geverifieerd",
+    "walletDeviceUnlockSetup": "Stel wallet-ontgrendeling in op deze telefoon",
+    "walletDeviceUnlock": "Wallet ontgrendelen met toestel",
     "todayBar": "‘Wat is er vandaag?’ tonen",
     "todayBarDesc": "Veeg over de balk om de achtergrond te veranderen. Houd de balk ingedrukt om een stijl te kiezen of de balk te verbergen.",
     "notifyLikedRequestCompletion": "Laat het me weten wanneer een verzoek dat ik leuk vond is afgerond.",
@@ -3532,6 +3546,7 @@
     "reachedEnd": "Je hebt het einde van je bladwijzers bereikt",
     "loginDescription": "Log in om je opgeslagen bladwijzers te bekijken en beheren.",
     "playlist": {
+      "saveFailed": "Audio geplaatst. Gebruik Opslaan op de post om hem aan de afspeellijst toe te voegen.",
       "makePublic": "Openbare afspeellijst",
       "makePublicHint": "Iedereen kan deze map op je profiel zien.",
       "remove": "Uit afspeellijst halen",
@@ -4075,6 +4090,7 @@
     "voiceWorking": "Wordt uitgeschreven…"
   },
   "auth": {
+    "storageFull": "Je telefoon is vol. Maak wat ruimte vrij en probeer het opnieuw.",
     "loginRequired": "Inloggen vereist",
     "walletImported": "Wallet geïmporteerd",
     "importWallet": "Wallet importeren",
@@ -4243,6 +4259,10 @@
     "returnHome": "Terug naar home"
   },
   "profile": {
+    "sortMostLiked": "Meest geliked",
+    "sortMostViewed": "Meest bekeken",
+    "sortOldest": "Oudste",
+    "sortNewest": "Nieuwste",
     "videoOptions": "Video-opties",
     "localTime": "Lokale tijd {{time}}",
     "lastSeen": "Laatst gezien {{when}}",
@@ -15243,6 +15263,7 @@
     "update": "Nu bijwerken"
   },
   "copy": {
+    "removeTickerCard": "Tickerkaart verwijderen",
     "0f8fed0dc99b": "Alleen video",
     "dce6eb4447ef": "Mix",
     "5405fb40dded": "Alleen nummer",
@@ -19275,6 +19296,7 @@
     "view": "Foto bekijken"
   },
   "resetWallet": {
+    "needsLogin": "Log eerst in met het e-mailadres, telefoonnummer of Google van dit account en probeer het opnieuw.",
     "mismatch": "Wachtwoorden komen niet overeen",
     "tooShort": "Wachtwoord moet minstens {{count}} tekens hebben",
     "breached": "Dit wachtwoord is in een datalek verschenen. Kies een ander",
@@ -20920,6 +20942,9 @@
     "shown": "Weer op je profiel"
   },
   "lyricSongs": {
+    "unavailable": "Deze tekst is niet meer beschikbaar.",
+    "credit": "Tekst door @{{author}}",
+    "allow": "Laat anderen AI-nummers maken en posten met deze tekst, met vermelding van jou.",
     "make": "Maak een nummer",
     "more": "Meer nummers zoeken",
     "retry": "Nummers opnieuw proberen",

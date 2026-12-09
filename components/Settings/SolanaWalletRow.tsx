@@ -17,6 +17,7 @@ import Icon from '../ui/Icon';
 import { useUser, useAuthActions } from '../../context/AuthContext';
 import { copyToClipboard, toastError, toastSuccess, truncateAddress } from '../../libs';
 import { connectPurchaseSolanaWallet, unlinkSolanaWallet } from '../../services/solana-purchase';
+import { useRtlRows } from '../../libs/rtl-rows';
 
 const SOL_ICON = require('../../assets/tokens/SOL.png');
 
@@ -25,6 +26,7 @@ const COPY_HIT_SLOP = { top: 8, bottom: 10, left: 8, right: 8 } as const;
 
 const SolanaWalletRow: React.FC = () => {
   const { t } = useTranslation();
+  const rtl = useRtlRows();
   const user = useUser();
   const { refreshUser } = useAuthActions();
   const [busy, setBusy] = useState(false);
@@ -61,11 +63,11 @@ const SolanaWalletRow: React.FC = () => {
   }, [busy, refreshUser, t]);
 
   return (
-    <View className="px-4 py-2 flex-row items-center">
-      <View className="mr-3 w-5 h-5 items-center justify-center">
+    <View className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}>
+      <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
         <Image source={SOL_ICON} className="w-5 h-5 rounded-full" />
       </View>
-      <View className="flex-1 mr-2">
+      <View className={rtl ? "flex-1 ml-2" : "flex-1 mr-2"}>
         <Text className="text-white text-base leading-5 font-medium">{t('settings.solanaWallet')}</Text>
         {linked ? (
           <TouchableOpacity
@@ -75,7 +77,7 @@ const SolanaWalletRow: React.FC = () => {
             }}
             accessibilityLabel={t('solana.copyAddressA11y')}
             activeOpacity={0.7}
-            className="flex-row items-center mt-0.5"
+            className={`flex-row items-center mt-0.5 ${rtl ? "self-end" : ""}`}
             hitSlop={COPY_HIT_SLOP}
           >
             <Text className="text-theme-neutrals-500 text-xs font-mono mr-1">
