@@ -2,6 +2,14 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { ViewToken } from "react-native";
 import { isVideoItem, isLiveItem } from "../services/feed.unified.service";
 import type { FeedVisibilityStore } from "../libs/feedVisibility";
+import { queueReach } from "../services/viewSource.service";
+
+/** The post a list row shows, for impressions. Rows that aren't one post give null. */
+function impressionTokenId(item: any): number | null {
+  const raw = item?.tokenId ?? item?.post?.tokenId ?? null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
 
 function getListItemKey(item: unknown): string | null {
   if (!item || typeof item !== "object") return null;
@@ -69,6 +77,9 @@ export function useFeedCardVisibility(keyExtractor?: KeyExtractor, store?: FeedV
           if (!prev.has(key)) {
             next.add(key);
             membershipChanged = true;
+            // Coming on screen is an impression of the post (Post Info > Reach).
+            const tokenId = impressionTokenId(entry.item);
+            if (tokenId) queueReach("imp", tokenId);
           }
         } else if (prev.has(key)) {
           next.delete(key);

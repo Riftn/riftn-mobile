@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "license": "0BSD",
   "private": true,
-  "main": "index.ts",
+  "main": ".shot/entry.tsx",
   "scripts": {
     "start": "npx expo start",
     "dev": "expo start",
