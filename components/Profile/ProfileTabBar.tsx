@@ -10,6 +10,7 @@ import { formatCompactNumber } from "../../libs/numbers.util";
 import { useAppTheme } from "../../context/ThemeContext";
 import { minimalTab, minimalTabActive, minimalTabStrip } from "../../theme/minimal";
 import { resolveEdgeFadeMask } from "../../libs/edgeFadeMask";
+import { CF_CARD, CF_RIM, GradientFill, useColourful } from "../DM/ColourfulChat";
 
 export interface ProfileTabItem<Key extends string = string> {
   key: Key;
@@ -59,6 +60,11 @@ function tabIconSize(name: IconName) {
 function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pinned = false, embedded = false }: ProfileTabBarProps<Key>) {
   const { isMinimal, colors, skin } = useAppTheme();
   const compact = pinned || embedded;
+  // Colourful (Requests 58430b4a): the open row names each tab beside its
+  // icon, with a violet-to-pink line under the open one. Tabs then size to
+  // their names, so their places are measured instead of worked out.
+  const named = useColourful() && !compact;
+  const tabPlaces = useRef<Record<string, { x: number; width: number }>>({});
   const scrollRef = useRef<ScrollView>(null);
   const [railWidth, setRailWidth] = useState(0);
   // Where the rail is scrolled to. Only the two edge fades are drawn from it,
@@ -75,7 +81,8 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   const tabWidth = !compact && railWidth > 0 && items.length > 0
     ? Math.max(TAB_WIDTH, railWidth / items.length)
     : TAB_WIDTH;
-  const contentWidth = items.length * tabWidth;
+  const namedWidth = named ? items.reduce((sum, item) => sum + (tabPlaces.current[item.key]?.width ?? 0), 0) : 0;
+  const contentWidth = named ? namedWidth : items.length * tabWidth;
   const maxOffset = Math.max(0, contentWidth - railWidth);
   const startHidden = offset > 1;
   const endHidden = maxOffset - offset > 1;
@@ -87,19 +94,51 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   useEffect(() => {
     if (!railWidth) return;
     const index = Math.max(0, items.findIndex(item => item.key === activeKey));
-    const left = index * tabWidth;
-    const right = left + tabWidth;
+    const place = named ? tabPlaces.current[activeKey] : undefined;
+    if (named && !place) return;
+    const left = place ? place.x : index * tabWidth;
+    const right = place ? place.x + place.width : left + tabWidth;
     const at = offsetRef.current;
     const next = left < at ? left : right > at + railWidth ? right - railWidth : at;
     if (next !== at) scrollRef.current?.scrollTo({ x: next, animated: false });
     // Re-seat the selection when the row changes width or tab, without
     // pulling it back while the user browses the rail.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeKey, railWidth, items, tabWidth]);
+  }, [activeKey, railWidth, items, tabWidth, named, namedWidth]);
 
   const tabButtons = items.map(item => {
     const focused = item.key === activeKey;
     const iconColor = skin ? focused ? skin.barIconActive : skin.barIcon : colors.foreground;
+    if (named) {
+      return (
+        <TouchableOpacity
+          key={item.key}
+          accessibilityRole="tab"
+          accessibilityLabel={item.label}
+          accessibilityState={{ selected: focused }}
+          onPress={() => onChange(item.key)}
+          onLayout={event => {
+            const { x, width } = event.nativeEvent.layout;
+            const was = tabPlaces.current[item.key];
+            tabPlaces.current[item.key] = { x, width };
+            if (!was || was.width !== width || was.x !== x) redraw();
+          }}
+          activeOpacity={0.72}
+          style={[styles.namedTab, !focused && styles.tabIdle]}
+        >
+          {focused && (
+            <View pointerEvents="none" style={styles.namedBeam}>
+              <LinearGradient colors={["#8B5CFF", "#FF4FA3"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.namedBeamFill} />
+            </View>
+          )}
+          <Icon name={item.icon} size={16} color="#fff" strokeWidth={2} />
+          <Text numberOfLines={1} style={styles.namedLabel}>{item.label}</Text>
+          {typeof item.count === "number" ? (
+            <Text numberOfLines={1} style={[styles.namedCount, focused && styles.namedCountOn]}>{formatCompactNumber(item.count)}</Text>
+          ) : null}
+        </TouchableOpacity>
+      );
+    }
     return (
       <TouchableOpacity
         key={item.key}
@@ -124,7 +163,14 @@ function ProfileTabBarInner<Key extends string>({ items, activeKey, onChange, pi
   return (
     <View style={[styles.outerWrap, isMinimal && styles.minimalOuterWrap, pinned && styles.pinnedOuterWrap, embedded && styles.embeddedOuterWrap]}>
       <View style={[styles.container, isMinimal && styles.minimalContainer, embedded && styles.embeddedContainer]}>
-        {!embedded && <NavPillSurface borderRadius={12} />}
+        {named ? (
+          <View pointerEvents="none" style={styles.namedSurface}>
+            <GradientFill colors={CF_RIM} />
+            <View style={styles.namedSurfaceBody}>
+              <GradientFill colors={CF_CARD} down />
+            </View>
+          </View>
+        ) : !embedded && <NavPillSurface borderRadius={12} />}
         {/* Hardware rendering on purpose: the Android mask re-applies its
             layer paint on every draw, and a software layer invalidates itself
             when that happens, so the pinned profile bar redrew every frame
@@ -177,6 +223,14 @@ const styles = StyleSheet.create({
   iconBox: { width: ICON_BOX, height: ICON_BOX, alignItems: 'center', justifyContent: 'center' },
   beam: { position: 'absolute', bottom: 2, left: '30%', right: '30%', height: 3, borderRadius: 3 },
   count: { textAlign: 'center', fontSize: 10, lineHeight: 12, marginTop: 1, fontWeight: '500' },
+  namedTab: { height: TAB_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 },
+  namedBeam: { position: 'absolute', bottom: 4, left: 8, right: 8, height: 3, borderRadius: 3, backgroundColor: '#C13FD9', boxShadow: '0px 0px 10px rgba(255,79,163,0.7)' },
+  namedBeamFill: { flex: 1, borderRadius: 3 },
+  namedSurface: { ...StyleSheet.absoluteFillObject, borderRadius: 12, padding: 1, overflow: 'hidden' },
+  namedSurfaceBody: { flex: 1, borderRadius: 11, overflow: 'hidden' },
+  namedLabel: { color: '#fff', fontSize: 14, lineHeight: 18, fontWeight: '600' },
+  namedCount: { color: '#C9C2F2', fontSize: 12, lineHeight: 16, fontWeight: '500' },
+  namedCountOn: { color: '#fff' },
   minimalOuterWrap: { paddingHorizontal: 0 },
   minimalContainer: { ...minimalTabStrip, paddingVertical: 0, alignItems: 'flex-end' },
 });

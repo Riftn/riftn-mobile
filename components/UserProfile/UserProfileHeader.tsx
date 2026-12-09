@@ -36,6 +36,8 @@ import type { FollowListItem } from "../../services/user.service";
 import ProfileBio from "../Profile/ProfileBio";
 import ProfileSongRow from "../Profile/ProfileSongRow";
 import JoinedInfo from "../Profile/JoinedInfo";
+import { ColourfulAvatarRing, CF_FOLLOW } from "../Profile/ColourfulProfile";
+import { CF_CARD, GradientFill, useColourful } from "../DM/ColourfulChat";
 import TotalReachPill from "../Profile/TotalReachPill";
 import ProfileLinksPill from "../Profile/ProfileLinksPill";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -171,6 +173,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { isMinimal, skin, colors } = useAppTheme();
+  const colourful = useColourful();
   const coverHidden = useProfileCoverHidden();
   const avatarPop = useProfileAvatarPop();
   const cinematicPhone = useCinematicPhone();
@@ -238,7 +241,12 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   // The glass fill every header button is painted with. Minimal drops it for a
   // 1px outline (s.minimalBtn), and grows the box to 44pt so the tap target
   // does not shrink with the slab.
-  const glassLayers = isMinimal ? null : skin ? (
+  // Colourful: the round actions are indigo glass with a violet rim, not grey.
+  const glassLayers = colourful ? (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.cfGlass]}>
+      <GradientFill colors={CF_CARD} down />
+    </View>
+  ) : isMinimal ? null : skin ? (
     <View style={[StyleSheet.absoluteFill, skin.centre]} />
   ) : (
     <>
@@ -273,15 +281,17 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
 
     const disabled = disableActions || followLoading;
     const action = isFollowing || isFollowRequestPending ? onOpenUnfollow : onFollow;
+    // Colourful: Follow is the gradient key (Following / Requested stay glass).
+    const gradientFollow = colourful && !isFollowing && !isFollowRequestPending;
     return (
       <TouchableOpacity
         onPress={disabled ? undefined : action}
         disabled={disabled}
         accessibilityState={{ disabled, busy: followLoading }}
         activeOpacity={0.7}
-        style={[btn, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
+        style={[btn, gradientFollow && s.cfFollow, disabled && { opacity: followLoading ? 0.6 : 0.4 }]}
       >
-        {glassLayers}
+        {gradientFollow ? <GradientFill colors={CF_FOLLOW} style={{ borderRadius: BTN_RADIUS }} /> : glassLayers}
         <View style={s.glassBtnContent}>
           {followLoading ? (
             <ActivityIndicator size="small" color="#fff" />
@@ -353,12 +363,13 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         <PinnedCommunityWash community={featuredCommunity} />
         <View className="flex-row items-start justify-between" style={{ marginTop: -48 }}>
           <Animated.View ref={imageMenu.avatarRef as any} collapsable={false} style={avatarPop}>
+          {colourful && <ColourfulAvatarRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} />}
           <Avatar
             uri={avatarUrl || undefined}
             name={displayName}
             size={PROFILE_AVATAR_SIZE}
             radius={PROFILE_AVATAR_RADIUS}
-            style={{ borderWidth: 1.5, borderColor: "#18181b", backgroundColor: "#18181b" }}
+            style={{ borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
             live={live}
             liveOrbit
             onPress={moment ? () => void openMoments() : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar")}
@@ -515,6 +526,8 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 followers={followersItem.value}
               />
             )}
+            {/* Colourful: the joined date joins the counts as one slim line (still plain text). */}
+            {colourful && <JoinedInfo date={joinedDate} />}
             {!!bio && showBioTranslate && (
               <TranslateButton
                 isTranslated={isBioTranslated}
@@ -527,7 +540,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
           </View>
           {/* The joined date and the social links get their own line under the counts. */}
           <View className="flex-row flex-wrap items-center" style={{ marginTop: 6, columnGap: 12, rowGap: 4 }}>
-            <JoinedInfo date={joinedDate} />
+            {!colourful && <JoinedInfo date={joinedDate} />}
             <ProfileLinksPill source={socials as Record<string, unknown> | undefined} />
           </View>
         </View>
@@ -604,6 +617,16 @@ const s = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 0,
     backgroundColor: "rgba(255,255,255,0.06)",
+  },
+  cfGlass: {
+    borderRadius: BTN_RADIUS,
+    borderWidth: 1,
+    borderColor: "rgba(167,139,250,0.45)",
+    overflow: "hidden",
+  },
+  cfFollow: {
+    borderWidth: 0,
+    boxShadow: "0px 6px 18px rgba(193,63,217,0.45)",
   },
   iconBtn: {
     width: BTN_H,
