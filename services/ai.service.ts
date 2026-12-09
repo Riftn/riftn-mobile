@@ -238,6 +238,39 @@ export async function enhanceText(
   return enhanced.trim();
 }
 
+export interface VideoSuggestions {
+  titles: string[];
+  description: string;
+  hashtags: string[];
+}
+
+/**
+ * Composer AI menu > "Suggest title & tags" for a video post: a few small
+ * frames (JPEG data URLs) and the draft go to `enhance-text` mode video-meta,
+ * the same call web makes, and 3 titles, a description and hashtags come back
+ * in the poster's language.
+ */
+export async function suggestVideoMeta(
+  draft: string,
+  frames: string[],
+  lang: string,
+  signal?: AbortSignal,
+): Promise<VideoSuggestions> {
+  await requireAiConsent();
+  const res = await fetch(`${EDGE_BASE}/enhance-text`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await ownKeyHeaders()) },
+    body: JSON.stringify({ mode: 'video-meta', text: draft.trim(), frames, lang }),
+    signal,
+  });
+  const data: any = await res.json().catch(() => null);
+  if (!res.ok || !data || data.error) throw new Error(data?.error || `Failed to make suggestions (${res.status})`);
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!x.trim()) : []);
+  const out = { titles: list(data.titles), description: typeof data.description === 'string' ? data.description : '', hashtags: list(data.hashtags) };
+  if (!out.titles.length && !out.description && !out.hashtags.length) throw new Error('Failed to make suggestions');
+  return out;
+}
+
 export type CoachFlagKind = 'ad_hominem' | 'straw_man' | 'false_dilemma' | 'overgeneralisation' | 'hostile_tone';
 
 export interface CoachFlag {

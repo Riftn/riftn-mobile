@@ -7,7 +7,7 @@ import { readDraft } from "../libs/draft-cache";
 import { accountDraftKey, useDraftState } from '../hooks/useDraftState';
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, MATURE_CONTENT_ENABLED } from "../config/storefront";
 import { normalizeCategoryName } from "../libs/strings.util";
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLingering } from "../hooks/useLingering";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -154,8 +154,10 @@ import type { PostLandingStyle } from "../libs/postLandingStyle";
 import CrossPostPicker, { CrossPostButton, useCrossPostDestinations } from "../components/Upload/CrossPostPicker";
 import MultiPostSheet from "../components/Upload/MultiPostSheet";
 import QuotedPostEmbed from "../components/common/QuotedPostEmbed";
-import { enhanceText } from "../services/ai.service";
-import type { EnhanceMode } from "../services/ai.service";
+import { enhanceText, suggestVideoMeta } from "../services/ai.service";
+import type { EnhanceMode, VideoSuggestions } from "../services/ai.service";
+import { coverSuggestionTimes, frameDataUrls, grabFrames, hasHashtag, withHashtags, withoutHashtag } from "../libs/video-suggest";
+import SuggestedCovers from "../components/Upload/SuggestedCovers";
 import PlanFormSheet from "../components/Subscription/PlanFormSheet";
 import { useQueryClient } from "@tanstack/react-query";
 import { POST_TITLE_MAX, splitTitleFromText } from "../libs/post-title-split";
@@ -1271,6 +1273,35 @@ export default function UploadScreen() {
     [bodyText, isEnhancing, DESCRIPTION_MAX, setBodyText],
   );
 
+  // AI menu > Suggest title & tags (video posts). Nothing goes into the post
+  // until a suggestion is tapped.
+  const [videoSuggestions, setVideoSuggestions] = useState<VideoSuggestions | null>(null);
+  const [videoSuggestLoading, setVideoSuggestLoading] = useState(false);
+  const suggestRun = useRef(0);
+  useEffect(() => {
+    suggestRun.current++;
+    setVideoSuggestions(null);
+    setVideoSuggestLoading(false);
+  }, [pickedVideo?.uri]);
+  const handleSuggestVideo = useCallback(async () => {
+    if (!pickedVideo) return;
+    const id = ++suggestRun.current;
+    setVideoSuggestLoading(true);
+    try {
+      const dur = (pickedVideo.duration ?? 0) / 1000;
+      const times = dur >= 1 ? coverSuggestionTimes(dur, videoTrim?.start, videoTrim?.end) : [0];
+      const shots = await grabFrames(pickedVideo.uri, times, Math.max(dur, 1), 0.7);
+      const frames = await frameDataUrls(shots.filter((x): x is string => !!x));
+      const draft = [titleText.trim(), bodyText.trim()].filter(Boolean).join("\n\n");
+      const result = await suggestVideoMeta(draft, frames, (i18next.language || "en").split("-")[0]);
+      if (id === suggestRun.current) setVideoSuggestions(result);
+    } catch {
+      if (id === suggestRun.current) toastError(t("upload.suggest.failed"));
+    } finally {
+      if (id === suggestRun.current) setVideoSuggestLoading(false);
+    }
+  }, [pickedVideo, videoTrim, titleText, bodyText]);
+
   const handleTranslateDraft = useCallback(
     async (lang: string) => {
       const text = bodyText.trim();
@@ -2141,6 +2172,40 @@ export default function UploadScreen() {
       console.warn("[UploadScreen] thumbnail generation failed:", err);
     }
   }, []);
+
+  // A tap on one of the three suggested frames under the video: the same as
+  // picking that frame in the editor and confirming.
+  const applySuggestedCover = useCallback((frame: string, at: number) => {
+    const revision = ++coverRevision.current;
+    rawThumbRef.current = frame;
+    setVideoCoverAt(at);
+    setCoverUri(null);
+    setCoverPictureDraft(null);
+    setThumbnailUri(frame);
+    const e = videoEdits && videoEditsPayload(videoEdits) ? videoEdits : null;
+    if (e && studioPaintLib) {
+      const base = studioPaintLib.defaultEdits();
+      void studioPaintLib.bakeStudio(frame, {
+        ...base,
+        crop: { ...base.crop, quarter: (e.rotate ?? 0) / 90, flipX: !!e.mirror, ...(e.crop ? { ratio: "free" as const, rect: e.crop } : null) },
+        lookId: e.look ?? "normal",
+        strength: e.strength ?? 100,
+        adjust: e.adjust ?? base.adjust,
+      }, "image/jpeg").then((r) => {
+        if (revision !== coverRevision.current) return;
+        bakedThumbs.current.add(r.uri);
+        setThumbnailUri(r.uri);
+      }).catch(() => undefined);
+    }
+  }, [videoEdits]);
+  const suggestedCoverAspect = useMemo(() => {
+    const w = pickedVideo?.width || 9;
+    const h = pickedVideo?.height || 16;
+    const side = videoEdits?.rotate === 90 || videoEdits?.rotate === 270;
+    const crop = videoEdits?.crop;
+    const base = side ? h / w : w / h;
+    return crop && crop.w > 0 && crop.h > 0 ? base * (crop.w / crop.h) : base;
+  }, [pickedVideo?.width, pickedVideo?.height, videoEdits?.rotate, videoEdits?.crop]);
 
   // Sized from the plain frame: a turned cover must not turn the preview box.
   const videoBox = useVideoPreviewBox(rawThumbRef.current ?? thumbnailUri, videoEdits);
@@ -3708,6 +3773,18 @@ export default function UploadScreen() {
             )}
 
             {!isLiveMode && mediaMode === "video" && pickedVideo && (
+              <SuggestedCovers
+                uri={pickedVideo.uri}
+                duration={pickedVideo.duration ? pickedVideo.duration / 1000 : undefined}
+                trimStart={videoTrim?.start}
+                trimEnd={videoTrim?.end}
+                aspect={suggestedCoverAspect}
+                coverAt={coverUri ? undefined : videoCoverAt}
+                onPick={applySuggestedCover}
+              />
+            )}
+
+            {!isLiveMode && mediaMode === "video" && pickedVideo && (
               <DraftVideoProgress draftKey={draftVideoKey} />
             )}
 
@@ -4215,11 +4292,11 @@ export default function UploadScreen() {
 
           <TouchableOpacity
             onPress={() => setShowEnhanceSheet(true)}
-            disabled={!bodyText.trim() || isEnhancing}
+            disabled={(!bodyText.trim() && !pickedVideo) || isEnhancing}
             activeOpacity={0.7}
             className="h-8 px-3 mr-2 rounded-xl flex-row items-center justify-center border border-white/20 bg-white/5"
             hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-            style={{ opacity: !bodyText.trim() || isEnhancing ? 0.5 : 1 }}
+            style={{ opacity: (!bodyText.trim() && !pickedVideo) || isEnhancing ? 0.5 : 1 }}
             accessibilityRole="button"
             accessibilityLabel={t("upload.enhanceText")}
           >
@@ -4605,6 +4682,18 @@ export default function UploadScreen() {
             onEnhance={handleEnhanceText}
             onGenerateContent={handleGenerateContent}
             onTranslate={handleTranslateDraft}
+            videoSuggest={pickedVideo && !isLiveMode ? {
+              loading: videoSuggestLoading,
+              result: videoSuggestions,
+              onSuggest: handleSuggestVideo,
+              title: titleText,
+              text: bodyText,
+              onUseTitle: (s) => setTitleText(s.slice(0, TITLE_MAX)),
+              // An empty draft takes the description; words already typed stay, with it below.
+              onUseDescription: (d) => setBodyText((cur) => (cur.trim() ? `${cur.replace(/\s+$/, "")}\n\n${d}` : d).slice(0, DESCRIPTION_MAX)),
+              onToggleHashtag: (tag) => setBodyText((cur) => (hasHashtag(cur, tag) ? withoutHashtag(cur, tag) : withHashtags(cur, [tag])).slice(0, DESCRIPTION_MAX)),
+              onAddAllHashtags: (tags) => setBodyText((cur) => withHashtags(cur, tags).slice(0, DESCRIPTION_MAX)),
+            } : undefined}
           />
         )}
       </WhenOpened>

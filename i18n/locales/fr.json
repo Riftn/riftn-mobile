@@ -8263,6 +8263,19 @@
     }
   },
   "upload": {
+    "suggest": {
+      "menu": "Suggérer titre et hashtags",
+      "working": "Analyse de votre vidéo…",
+      "titles": "Titres",
+      "description": "Description",
+      "hashtags": "Hashtags",
+      "use": "Utiliser",
+      "addAllTags": "Ajouter tous les hashtags",
+      "again": "Réessayer",
+      "failed": "Impossible de faire des suggestions. Réessayez.",
+      "covers": "Choisir une miniature",
+      "useFrame": "Utiliser cette image comme miniature"
+    },
     "liveTiming": {
       "later": "Programmer pour plus tard",
       "laterHint": "Vos abonnés reçoivent un rappel avant le début.",
