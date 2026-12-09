@@ -100,6 +100,12 @@ export interface ArcadeGame {
    */
   bootTauMs: number;
   /**
+   * The game can be played against other signed-in people. The player then
+   * sees a lobby first and the screen carries the room's messages to the page:
+   * see libs/arena-session.
+   */
+  online?: boolean;
+  /**
    * `postMessage({ source })` value the game's own page uses to announce that
    * its engine is up, for the games whose boot is long enough to need one.
    *
@@ -237,6 +243,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     // crash, which is exactly how it was first reported on the web.
     bootTauMs: 22000,
     readySource: 'war-game',
+    online: true,
   },
   {
     slug: 'jungle-trail',

@@ -46,6 +46,8 @@ import Icon from "../components/ui/Icon";
 import { TrenchstarIcon } from "../components/trenchstar/TrenchstarIcon";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getArcadeGame } from "../config/arcade-games";
+import { ArenaLobby } from "../components/games/ArenaLobby";
+import { cleanRoomCode, useArenaSession, type ArenaChoice } from "../libs/arena-session";
 import { openInApp } from "../libs/links.utils";
 // Games are served from dehub.io (see config/arcade-games.ts), not riftn.com.
 const WEBSITE_LINK = "https://dehub.io";
@@ -93,7 +95,9 @@ const BOOT_CAP_MS = 180000;
  *
  * Only messages carrying a `source` are forwarded, so the channel stays as
  * narrow as the one the host listens on and cannot be widened by anything else
- * the page happens to post at itself.
+ * the page happens to post at itself. Messages this screen posted INTO the page
+ * (`war-host`, the online match feed) land on the same window, so they are
+ * left out rather than sent straight back.
  *
  * The trailing `true;` is required rather than stylistic: react-native-webview
  * warns when injected script evaluates to a non-primitive, and on iOS the
@@ -106,7 +110,7 @@ const READY_BRIDGE = `
   window.addEventListener('message', function (e) {
     try {
       var d = e && e.data;
-      if (!d || !d.source) return;
+      if (!d || !d.source || d.source === 'war-host') return;
       window.ReactNativeWebView.postMessage(JSON.stringify(d));
     } catch (err) {}
   });
@@ -214,14 +218,36 @@ const ArcadeGameScreen = () => {
   const route = useRoute<any>();
   const slug: string | undefined = route.params?.slug;
   const game = getArcadeGame(slug);
+  const webRef = useRef<WebView>(null);
+  const { user, isSignedIn, requireAuth } = useAuth();
+
+  // Online play, for the one game that has it. The player picks a way in on
+  // the lobby; the WebView is only mounted once that is settled, because the
+  // room's seed is part of the game's address and a new address restarts a
+  // boot that takes the better part of a minute.
+  const online = game?.online === true;
+  const invitedTo = online ? cleanRoomCode(route.params?.room) : null;
+  const [arenaChoice, setArenaChoice] = useState<ArenaChoice | null>(null);
+  const [solo, setSolo] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const arena = useArenaSession(webRef, online ? arenaChoice : null);
+  // A private room its host just made waits on the invite panel; every other
+  // way in goes straight to the game.
+  const hostingRoom = arenaChoice?.mode === 'private' && !arenaChoice.code && !invitedTo;
+  const inLobby = online && !solo && !(arena.room && (entered || !hostingRoom));
+  const arenaSeed = arena.room?.seed ?? null;
+
   const gameUrl = React.useMemo(() => {
+    if (game?.online) {
+      // The game shows its own name on its pause menu; it is handed the listing's.
+      const named = `${game.url}&title=${encodeURIComponent(game.title)}`;
+      return arenaSeed !== null && !solo ? `${named}&mp=1&seed=${arenaSeed}` : named;
+    }
     if (!game || slug !== 'trenchstar') return game?.url;
     const query = ['room', 'symbol'].filter(key => typeof route.params?.[key] === 'string')
       .map(key => `${key}=${encodeURIComponent(route.params[key])}`).join('&');
     return `${game.url}${query ? '&' + query : ''}`;
-  }, [game, slug, route.params]);
-  const webRef = useRef<WebView>(null);
-  const { user } = useAuth();
+  }, [game, slug, route.params, arenaSeed, solo]);
   const presenceBusy = useRef(false);
   const presenceLifetime = useRef(new AbortController());
   useEffect(() => {
@@ -250,7 +276,7 @@ const ArcadeGameScreen = () => {
     setFault("");
     setAttempt((n) => n + 1);
   }, []);
-  const { pct, showBoot, dismiss } = useBootProgress(ready || failed, game?.bootTauMs ?? 8000);
+  const { pct, showBoot, dismiss } = useBootProgress(ready || failed || inLobby, game?.bootTauMs ?? 8000);
 
   // react-native-webview never pauses the Android WebView on host pause, so a
   // backgrounded game kept its own loop, WebAudio and GL burning CPU in a
@@ -268,6 +294,13 @@ const ArcadeGameScreen = () => {
       // including the iOS app switcher before the WebView is unmounted.
       if (state !== 'active') lockTradingWallet();
       setSuspended(state === "background");
+      // The page is unmounted while backgrounded and the room gives a silent
+      // seat away, so an online match ends here and the lobby is what returns.
+      if (state === "background") {
+        setArenaChoice(null);
+        setEntered(false);
+        setReady(false);
+      }
     });
     // Android's notification drawer blurs the app without changing AppState.
     const blur = AppState.addEventListener('blur', lockTradingWallet);
@@ -298,10 +331,10 @@ const ArcadeGameScreen = () => {
   }, [gameTitle, ready, failed, navigation, t]);
 
   useEffect(() => {
-    if (ready) return;
+    if (ready || inLobby) return;
     const id = setTimeout(() => setReady(true), BOOT_CAP_MS);
     return () => clearTimeout(id);
-  }, [ready]);
+  }, [ready, inLobby]);
 
   const landscape = game?.landscape === true;
   useEffect(() => {
@@ -333,6 +366,7 @@ const ArcadeGameScreen = () => {
    * Unknown types are ignored rather than asserted on, so a stale vendored
    * page can never break this screen.
    */
+  const arenaFromGame = arena.fromGame;
   const onFrameMessage = useCallback(
     async (e: WebViewMessageEvent) => {
       try {
@@ -404,6 +438,13 @@ const ArcadeGameScreen = () => {
           }
           return;
         }
+        if (game?.online && d.source === 'war-game' && d.type === 'net') {
+          // Only the game's own page may speak to the room as this player.
+          const origin = new URL(e.nativeEvent.url);
+          if (!GAME_ORIGINS.includes(origin.origin) || !origin.pathname.startsWith('/war-game/')) return;
+          arenaFromGame(d as { source?: string; type?: string; ev?: unknown; data?: unknown });
+          return;
+        }
         if (d.source !== game?.readySource) return;
         if (d.type === 'ready') setReady(true);
         else if (d.type === 'error') setFault(d.text || 'unknown');
@@ -411,7 +452,7 @@ const ArcadeGameScreen = () => {
         // Not our JSON. A page is free to post whatever it likes at itself.
       }
     },
-    [game?.readySource, game?.socialPresence, user, slug, t],
+    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, user, slug, t],
   );
 
   /**
@@ -459,6 +500,22 @@ const ArcadeGameScreen = () => {
             <Text style={styles.panelButtonLabel}>{t("arcade.backToArcade")}</Text>
           </Pressable>
         </View>
+      ) : inLobby ? (
+        <ArenaLobby
+          slug={game.slug}
+          title={game.title}
+          art={game.art}
+          signedIn={isSignedIn}
+          invitedTo={invitedTo}
+          choice={arenaChoice}
+          status={arena.status}
+          error={arena.error}
+          room={arena.room}
+          onChoose={setArenaChoice}
+          onSolo={() => { setArenaChoice(null); setSolo(true); }}
+          onEnter={() => setEntered(true)}
+          onSignIn={() => requireAuth(() => undefined)}
+        />
       ) : suspended ? (
         <View style={styles.web} />
       ) : (
