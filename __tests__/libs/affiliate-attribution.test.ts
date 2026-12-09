@@ -14,6 +14,8 @@ import { attributePendingReferral, captureAffiliateUrl, captureInstallReferrer }
 import { ensureWalletSession } from '../../libs/wallet-session';
 
 const stored = new Map<string, string>();
+const justNow = () => new Date(Date.now() + 1000).toISOString();
+const attributeCalls = () => (supabase.rpc as jest.Mock).mock.calls.filter(([name]) => name === 'attribute_affiliate_referral');
 beforeEach(() => {
   stored.clear();
   (AsyncStorage.getItem as jest.Mock).mockImplementation(async key => stored.get(key) ?? null);
@@ -26,22 +28,24 @@ it('serializes competing arrivals and attributes the original tag after signup',
     captureAffiliateUrl('https://riftn.com/r/PARENT?sub=john'),
     captureAffiliateUrl('https://riftn.com/r/OTHER?sub=sarah'),
   ]);
-  await attributePendingReferral('0x1111111111111111111111111111111111111111');
+  await attributePendingReferral('0x1111111111111111111111111111111111111111', justNow());
   expect(supabase.rpc).toHaveBeenCalledWith('attribute_affiliate_referral', { p_code: 'PARENT', p_sub_id: 'john' });
 });
 it('leaves failed attribution retryable without changing the saved parent', async () => {
   await captureAffiliateUrl('https://riftn.com/r/PARENT?sub=team');
+  await new Promise(resolve => setImmediate(resolve));
+  (supabase.rpc as jest.Mock).mockClear();
   (supabase.rpc as jest.Mock).mockResolvedValueOnce({ error: new Error('offline') });
-  await expect(attributePendingReferral('0x2222222222222222222222222222222222222222')).rejects.toThrow('offline');
-  await attributePendingReferral('0x2222222222222222222222222222222222222222');
-  expect(supabase.rpc).toHaveBeenCalledTimes(2);
+  await expect(attributePendingReferral('0x2222222222222222222222222222222222222222', justNow())).rejects.toThrow('offline');
+  await attributePendingReferral('0x2222222222222222222222222222222222222222', justNow());
+  expect(attributeCalls()).toHaveLength(2);
 });
 it('waits for a signed session and preserves attribution when signing is unavailable', async () => {
   await captureAffiliateUrl('https://riftn.com/r/PARENT?sub=crew');
   (ensureWalletSession as jest.Mock).mockResolvedValueOnce(null);
-  await expect(attributePendingReferral('0x3333333333333333333333333333333333333333')).rejects.toThrow('Sign in');
-  expect(supabase.rpc).not.toHaveBeenCalled();
-  await attributePendingReferral('0x3333333333333333333333333333333333333333');
+  await expect(attributePendingReferral('0x3333333333333333333333333333333333333333', justNow())).rejects.toThrow('Sign in');
+  expect(attributeCalls()).toHaveLength(0);
+  await attributePendingReferral('0x3333333333333333333333333333333333333333', justNow());
   expect(supabase.rpc).toHaveBeenCalledWith('attribute_affiliate_referral', { p_code: 'PARENT', p_sub_id: 'crew' });
 });
 
@@ -70,7 +74,7 @@ describe('Play install referrer', () => {
     await captureInstallReferrer();
     await captureInstallReferrer();
     expect(Application.getInstallReferrerAsync).toHaveBeenCalledTimes(1);
-    await attributePendingReferral('0x4444444444444444444444444444444444444444');
+    await attributePendingReferral('0x4444444444444444444444444444444444444444', justNow());
     expect(supabase.rpc).toHaveBeenCalledWith('attribute_affiliate_referral', { p_code: 'INVITER', p_sub_id: 'promo' });
   });
 
@@ -85,7 +89,34 @@ describe('Play install referrer', () => {
   it('ignores organic installs', async () => {
     (Application.getInstallReferrerAsync as jest.Mock).mockResolvedValue('utm_source=google-play&utm_medium=organic');
     await captureInstallReferrer();
-    await attributePendingReferral('0x5555555555555555555555555555555555555555');
+    await attributePendingReferral('0x5555555555555555555555555555555555555555', justNow());
     expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('only new accounts count as joins', () => {
+  const wallet = '0x7777777777777777777777777777777777777777';
+  it('does not credit an account that existed before the link opened', async () => {
+    await captureAffiliateUrl('https://riftn.com/r/INVITER');
+    await attributePendingReferral(wallet, '2024-01-01T00:00:00.000Z');
+    await attributePendingReferral(wallet, new Date(Date.now() - 3600_000).toISOString());
+    await attributePendingReferral(wallet);
+    expect(attributeCalls()).toHaveLength(0);
+  });
+
+  it('credits an account made after the link opened', async () => {
+    await captureAffiliateUrl('https://riftn.com/r/INVITER');
+    await attributePendingReferral(wallet, justNow());
+    expect(attributeCalls()).toEqual([['attribute_affiliate_referral', { p_code: 'INVITER', p_sub_id: null }]]);
+  });
+
+  it('counts the first invite link opened in the app as a visit', async () => {
+    await captureAffiliateUrl('https://riftn.com/r/INVITER', '0xABCDEFabcdefABCDEFabcdefABCDEFabcdefABCD');
+    await captureAffiliateUrl('https://riftn.com/r/OTHER');
+    await new Promise(resolve => setImmediate(resolve));
+    const visits = (supabase.rpc as jest.Mock).mock.calls.filter(([name]) => name === 'record_affiliate_page_view');
+    expect(visits).toHaveLength(1);
+    expect(visits[0][1]).toMatchObject({ p_code: 'INVITER', p_source: 'app', p_viewer_address: '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd' });
+    expect(typeof visits[0][1].p_visitor_id).toBe('string');
   });
 });
