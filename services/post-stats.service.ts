@@ -56,6 +56,8 @@ export interface PostStats {
   badges: PostStatsBadge[];
   devices: { ios: number; android: number; web: number; unknown: number };
   hourly: { start: string; signedIn: number[]; signedOut: number[] };
+  /** Per UTC day since posting (last 90 at most), oldest first. Missing on older API builds. */
+  daily?: { days: string[]; signedIn: number[]; signedOut: number[]; likes: number[]; tips: number[] };
   watching: { all: PostWatchSummary | null; signedIn: PostWatchSummary | null; signedOut: PostWatchSummary | null };
   engagement: {
     likes: number;

@@ -5,13 +5,15 @@ import { tokenLabel } from '../../../libs/token-label';
  * sections as web's PostStatsPanel.
  */
 import React from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import { useQuery } from "@tanstack/react-query";
 import Avatar from "../../common/Avatar";
 import { getAvatarUrl } from "../../../libs/misc";
-import { getBestTimes, type PostWatchSummary } from "../../../services/post-stats.service";
+import { getBestTimes, type PostStats, type PostWatchSummary } from "../../../services/post-stats.service";
+import { DIGITAL_PURCHASES_ENABLED } from "../../../config/storefront";
+import { TokenWord } from "../../common/TokenAmount";
 import { usePostStats } from "./PostStatsSheet";
 import { AreaChart, BadgeBreakdown, ChartLegend, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
 
@@ -45,10 +47,75 @@ function WatchRow({ label, w }: { label: string; w: PostWatchSummary | null }) {
   );
 }
 
-export default function PostStatsSection({ tokenId }: { tokenId: string | number }) {
+export type StatsPart = "all" | "overview" | "reach" | "audience" | "earnings";
+export type StatsRange = "7" | "30" | "all";
+
+/** Last `range` days of a per-day series (the whole series for "all"). */
+export function sliceRange(values: number[] | undefined, range: StatsRange): number[] {
+  const list = values ?? [];
+  return range === "all" ? list : list.slice(-Number(range));
+}
+const sum = (list: number[]) => list.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+
+/** Views, likes and tips in the picked date range, with a per-day chart. */
+function RangeSummary({ daily, postedAt, range }: { daily: NonNullable<PostStats["daily"]>; postedAt: string; range: StatsRange }) {
+  const { t } = useTranslation();
+  const signedIn = sliceRange(daily.signedIn, range);
+  const signedOut = sliceRange(daily.signedOut, range);
+  const views = sum(signedIn) + sum(signedOut);
+  const likes = sum(sliceRange(daily.likes, range));
+  const tips = sum(sliceRange(daily.tips, range));
+  const olderThanSeries = Date.now() - new Date(postedAt).getTime() > 90 * 86_400_000;
+  const title = range === "all" ? t("postStats.rangeTitleAll") : t("postStats.rangeTitleDays", { n: range });
+  return (
+    <StatsCard title={title} aside={t("postStats.perDay")}>
+      <TileGrid cols={2}>
+        <StatTile label={t("postStats.rangeViewers")} value={fmt(views)} />
+        <StatTile label={t("postInfo.likes")} value={fmt(likes)} />
+      </TileGrid>
+      {DIGITAL_PURCHASES_ENABLED ? <StatTile label={t("postStats.rangeTips")} value={<>{tips.toLocaleString()} <TokenWord size={16} /></>} /> : null}
+      {views > 0 && signedIn.length > 1 ? (
+        <>
+          <AreaChart series={[signedIn, signedOut]} height={80} />
+          <ChartLegend items={[{ label: t("postStats.members") }, { label: t("postStats.visitors"), faint: true }]} />
+        </>
+      ) : (
+        <Text style={s.muted}>{t("postStats.rangeNoData")}</Text>
+      )}
+      {range === "all" && olderThanSeries ? <Text style={s.sub}>{t("postStats.range90Note")}</Text> : null}
+    </StatsCard>
+  );
+}
+
+/** Plain words on what each number counts. Tap to open. */
+function HowCounted() {
+  const { t } = useTranslation();
+  const [open, setOpen] = React.useState(false);
+  const rows = ["howViews", "howPlays", "howLikes", "howWatch", "howTaps", "howTips", "howDays"];
+  return (
+    <View style={s.card}>
+      <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <View style={s.cardHead}>
+          <Text style={s.cardTitle}>{t("postStats.howCounted")}</Text>
+          <Text style={s.cardAside}>{open ? "▴" : "▾"}</Text>
+        </View>
+      </Pressable>
+      {open ? rows.map((k) => <Text key={k} style={[s.muted, { color: "rgba(255,255,255,0.7)", lineHeight: 18 }]}>{t(`postStats.${k}`)}</Text>) : null}
+    </View>
+  );
+}
+
+export default function PostStatsSection({ tokenId, part = "all", range = "30" }: {
+  tokenId: string | number;
+  /** Which Post Info tab this is drawn on; "all" stacks every card. */
+  part?: StatsPart;
+  /** Date range for the per-day numbers. */
+  range?: StatsRange;
+}) {
   const { t, i18n } = useTranslation();
   const { data, isLoading, isError } = usePostStats(tokenId);
-  const best = useQuery({ queryKey: ["post-stats-best-times"], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false });
+  const best = useQuery({ queryKey: ["post-stats-best-times"], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false, enabled: part === "all" || part === "audience" });
+  const show = (...parts: StatsPart[]) => part === "all" || parts.includes(part);
 
   if (isLoading) return <ActivityIndicator color="#8B8D90" style={{ paddingVertical: 24 }} />;
   if (isError || !data) return null;
@@ -70,6 +137,12 @@ export default function PostStatsSection({ tokenId }: { tokenId: string | number
 
   return (
     <View style={{ gap: 16 }} testID="post-stats-section">
+      {data.daily && (part === "overview" || part === "earnings") ? (
+        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} />
+      ) : null}
+
+      {show("reach") ? (
+      <>
       <StatsCard title={t("postStats.reach")}>
         <TileGrid cols={3}>
           <StatTile label={t("postStats.people")} value={fmt(reach.people)} sub={<VsUsual value={reach.people} usual={usual?.people} />} />
@@ -131,7 +204,11 @@ export default function PostStatsSection({ tokenId }: { tokenId: string | number
           )}
         </StatsCard>
       ) : null}
+      {part === "reach" ? <HowCounted /> : null}
+      </>
+      ) : null}
 
+      {show("overview") ? (
       <StatsCard title={t("postStats.engagement")}>
         <TileGrid cols={3}>
           <StatTile label={t("postInfo.likes")} value={fmt(engagement.likes)} sub={<VsUsual value={engagement.likes} usual={usual?.likes} />} />
@@ -146,7 +223,9 @@ export default function PostStatsSection({ tokenId }: { tokenId: string | number
         <StatTile label={t("postStats.linkClicks")} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
         <StatTile label={t("postStats.profileTaps")} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
       </StatsCard>
+      ) : null}
 
+      {show("audience") ? (
       <StatsCard title={t("postStats.audience")}>
         <StatTile label={t("postStats.newFollowers")} value={`+${fmt(followers.gained)}`} sub={t("postStats.afterWatching")} />
         {followers.viewersWhoFollow + followers.viewersNew > 0 ? (
@@ -168,8 +247,9 @@ export default function PostStatsSection({ tokenId }: { tokenId: string | number
           </View>
         ) : null}
       </StatsCard>
+      ) : null}
 
-      {money.topSupporters.length ? (
+      {show("earnings") && money.topSupporters.length ? (
         <StatsCard title={t("postStats.topSupporters")} aside={`${fmt(money.tips)} ${tokenLabel()}`}>
           {money.topSupporters.map((p) => {
             const name = p.displayName || p.username || `${p.address.slice(0, 6)}…`;
@@ -184,7 +264,7 @@ export default function PostStatsSection({ tokenId }: { tokenId: string | number
         </StatsCard>
       ) : null}
 
-      {blocks ? (
+      {show("audience") && blocks ? (
         <StatsCard title={t("postStats.bestTime")} aside={t("postStats.last30")}>
           <View style={{ gap: 3 }}>
             <View style={{ flexDirection: "row", gap: 3 }}>
