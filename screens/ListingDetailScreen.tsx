@@ -40,6 +40,7 @@ import ShareLinkButton from "../components/common/ShareLinkButton";
 import { ShareLinks } from "../navigation/linking.config";
 import Avatar from "../components/common/Avatar";
 import { theme } from "../theme";
+import { useKitColors } from "../components/page/PageKit";
 import { getAvatarUrl } from "../libs/misc";
 import { toastError } from "../libs/toast";
 import { useUser, useAuthState } from "../context/AuthContext";
@@ -117,6 +118,7 @@ const ReviewRow: React.FC<{ review: StoreReview }> = ({ review }) => (
 
 export default function ListingDetailScreen() {
   const { t } = useTranslation();
+  const kit = useKitColors();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.ListingDetail>>();
@@ -334,13 +336,16 @@ export default function ListingDetailScreen() {
                       disabled={out}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: selected, disabled: out }}
-                      style={[styles.option, selected && styles.optionActive, out && { opacity: 0.45 }]}
+                      style={out ? { opacity: 0.45 } : undefined}
                     >
-                      <Text style={[styles.optionText, selected && styles.optionTextActive]}>
-                        {v.label}
-                        {v.price != null ? `  ${money(v.price)}` : ""}
-                        {out ? ` · ${t("stores.soldOut")}` : ""}
-                      </Text>
+                      {/* Fill sits on an inner View: Pressable fills get repainted by the theme pass. */}
+                      <View style={[styles.option, selected && { backgroundColor: kit.activeBg, borderColor: kit.activeBg }]}>
+                        <Text style={[styles.optionText, selected && { color: kit.activeInk }]}>
+                          {v.label}
+                          {v.price != null ? `  ${money(v.price)}` : ""}
+                          {out ? ` · ${t("stores.soldOut")}` : ""}
+                        </Text>
+                      </View>
                     </Pressable>
                   );
                 })}
@@ -588,9 +593,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.14)",
     backgroundColor: "rgba(255,255,255,0.06)",
   },
-  optionActive: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
   optionText: { color: "#E4E4E7", fontSize: 13, fontWeight: "600" },
-  optionTextActive: { color: "#000000" },
   messageBtn: {
     flexDirection: "row",
     alignItems: "center",
