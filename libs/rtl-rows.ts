@@ -8,13 +8,19 @@
    icon sits beside its words and the switch, picker or arrow ends the row on
    the left, the way a native Arabic settings list reads. */
 import { useTranslation } from "react-i18next";
-import { isRtlLanguage } from "../i18n";
+
+/* Same list as i18n/index.ts RTL_LANGUAGES, kept here so a row component does
+   not pull the whole i18n setup (and its native modules) in with it. */
+const RTL_LANGUAGES = new Set([
+  "ar", "acm", "acw", "aec", "ajp", "apd", "ary", "arz", "ayn",
+  "dcc", "fa", "he", "pbt", "ps", "sd", "skr", "ug", "ur",
+]);
 
 /** True while the app language is written right to left. */
 export function useRtlRows(): boolean {
   const { i18n } = useTranslation();
   const lang = String(i18n.resolvedLanguage || i18n.language || "en").split("-")[0].toLowerCase();
-  return isRtlLanguage(lang);
+  return RTL_LANGUAGES.has(lang);
 }
 
 /** Every line of a flipped row lines up on the right, names and numbers too. */
