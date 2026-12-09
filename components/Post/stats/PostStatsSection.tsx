@@ -141,6 +141,7 @@ export default function PostStatsSection({ tokenId }: { tokenId: string | number
           <StatTile label={t("postStats.quotes")} value={fmt(engagement.quotes)} />
           <StatTile label={t("postInfo.dislikes")} value={fmt(engagement.dislikes)} />
         </TileGrid>
+        <StatTile label={t("postInfo.likeRatio")} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
         <StatTile label={t("postStats.shares")} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
         <StatTile label={t("postStats.linkClicks")} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
         <StatTile label={t("postStats.profileTaps")} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
