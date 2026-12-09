@@ -306,6 +306,16 @@
     "failed": "Couldn't add that photo. Try another one.",
     "credit": "Photo: {{creator}} ({{license}})"
   },
+  "listening": {
+    "label": "Listening on Riftn",
+    "paused": "Paused",
+    "live": "Live radio",
+    "along": "Listen along",
+    "alongNow": "Listening along",
+    "open": "Open {{title}}",
+    "hiddenOwn": "Only you can see this.",
+    "turnOn": "Show it on my profile"
+  },
   "profileSong": {
     "title": "Profile song",
     "hint": "A song under your bio. People tap it to listen.",
@@ -2026,6 +2036,8 @@
     "showOnlineDesc": "People you message see a green dot next to your name while you're using Riftn",
     "showLastSeen": "Show when I was last seen",
     "showLastSeenDesc": "People you chat with see when you were last on Riftn, like \"Last seen 5 min ago\"",
+    "showListening": "Show what I'm listening to",
+    "showListeningDesc": "Your profile shows the song, music video or radio station you're playing on Riftn, with a Listen along button",
     "showDislikes": "Show my dislikes to everyone",
     "showDislikesDesc": "Anyone can open the Dislikes tab on your profile. When this is off, only you can see it.",
     "showLikes": "Show my likes to everyone",

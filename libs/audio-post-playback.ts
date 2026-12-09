@@ -666,3 +666,12 @@ export function useAudioPostPlaybackFor(tokenId: string): AudioPostPlaybackState
 export function getAudioPostPlaybackState(): AudioPostPlaybackState {
   return state;
 }
+
+/** Every change, outside React (the "Listening on Riftn" reporter). */
+export function subscribeAudioPostState(fn: (next: AudioPostPlaybackState) => void): () => void {
+  subscribers.add(fn);
+  fn(state);
+  return () => {
+    subscribers.delete(fn);
+  };
+}

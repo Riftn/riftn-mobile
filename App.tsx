@@ -73,6 +73,7 @@ import NewMemberRegistrar from "./components/common/NewMemberRegistrar";
 import ShippedFeatureNotice from "./components/FeatureRequests/ShippedFeatureNotice";
 import MessageBannerHost from "./components/Notifications/MessageBannerHost";
 import OnlinePresenceHost from "./components/common/OnlinePresenceHost";
+import ListeningHost from "./components/common/ListeningHost";
 import RootNavigator from "./navigation/RootNavigator";
 import StageNavFallback from "./components/Stages/StageNavFallback";
 import { MessagingProvider } from "./context/MessagingContext";
@@ -843,6 +844,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
                         <NewMemberRegistrar />
                         <ShippedFeatureNotice />
                         <OnlinePresenceHost />
+                        <ListeningHost />
                         <CallModalsHost />
                         <CallMiniPlayer />
                         {/* New messages while the app is open: pull down to reply. */}

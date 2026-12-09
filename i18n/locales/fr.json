@@ -306,6 +306,16 @@
     "failed": "Impossible d'ajouter cette photo. Essaie-en une autre.",
     "credit": "Photo : {{creator}} ({{license}})"
   },
+  "listening": {
+    "label": "Écoute sur Riftn",
+    "paused": "En pause",
+    "live": "Radio en direct",
+    "along": "Écouter ensemble",
+    "alongNow": "Écoute en cours",
+    "open": "Ouvrir {{title}}",
+    "hiddenOwn": "Toi seul peux voir ceci.",
+    "turnOn": "Le montrer sur mon profil"
+  },
   "profileSong": {
     "title": "Chanson du profil",
     "hint": "Une chanson sous ta bio. On la touche pour l'écouter.",
@@ -1812,6 +1822,8 @@
     "showOnlineDesc": "Les personnes que vous envoyez un message voient un point vert à côté de votre nom lorsque vous utilisez Riftn",
     "showLastSeen": "Afficher ma dernière connexion",
     "showLastSeenDesc": "Les personnes avec qui tu discutes voient quand tu étais sur Riftn pour la dernière fois, par exemple « Vu il y a 5 min »",
+    "showListening": "Montrer ce que j'écoute",
+    "showListeningDesc": "Ton profil montre la chanson, le clip ou la station de radio que tu écoutes sur Riftn, avec un bouton Écouter ensemble",
     "smartReplies": "Réponses suggérées",
     "smartRepliesDesc": "Rédige deux réponses à toucher dans une discussion. La × sur les suggestions désactive l'option.",
     "signIn": "Connexion",
