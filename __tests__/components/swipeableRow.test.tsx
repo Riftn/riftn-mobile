@@ -19,7 +19,7 @@ jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: 'GestureDetector',
   Gesture: { Pan: () => {
     const pan: Record<string, any> = {};
-    for (const name of ['enabled', 'activeOffsetX', 'failOffsetY', 'onBegin', 'onStart', 'onUpdate', 'onEnd']) {
+    for (const name of ['enabled', 'activeOffsetX', 'failOffsetX', 'failOffsetY', 'onBegin', 'onStart', 'onUpdate', 'onEnd']) {
       pan[name] = (value: any) => { if (typeof value === 'function') mockHandlers[name] = value; return pan; };
     }
     return pan;

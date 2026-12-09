@@ -174,7 +174,10 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   // A tab has no stack to swipe back through, except one the menu or the nav
   // bar over Settings just opened: Back there returns to where it came from.
   if (state.type === 'tab') {
-    return <TabSwipeBack routeKey={route.key} navigation={navigation} photoSurface={photoSurface}>{body}</TabSwipeBack>;
+    // Every tab but Home can swipe back to Home (the tabs' back), as Messages
+    // and Explore show the arrow; Home's own edge swipe opens the menu.
+    const backToHome = route.name !== ScreenNames.Home && !photoSurface && navigation.canGoBack();
+    return <TabSwipeBack routeKey={route.key} navigation={navigation} photoSurface={photoSurface} backToHome={backToHome}>{body}</TabSwipeBack>;
   }
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
@@ -184,14 +187,15 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
 >{body}</SwipeBackBoundary>;
 }
 
-function TabSwipeBack({ routeKey, navigation, photoSurface, children }: {
+function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, children }: {
   routeKey: string;
   navigation: { isFocused: () => boolean; goBack: () => void };
   photoSurface: boolean;
+  backToHome: boolean;
   children: ReactNode;
 }) {
   const target = useSyncExternalStore(subscribeReturnTrip, returnTargetKey, returnTargetKey);
-  const armed = target === routeKey;
+  const armed = target === routeKey || backToHome;
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
     onBack={armed ? () => navigation.goBack() : undefined}
