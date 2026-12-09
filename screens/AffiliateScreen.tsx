@@ -37,6 +37,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import AffiliateGuideCard from "../components/Affiliate/AffiliateGuideCard";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import { PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
+import PodcasterKitRow from "../components/Affiliate/PodcasterKitRow";
 import Avatar from "../components/common/Avatar";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -437,6 +438,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
               {t("affiliate.noCode", "Could not generate a code. Pull down to refresh.")}
             </Text>
           )}
+          <PodcasterKitRow />
         </PageSection>
 
         {/* Stats */}
