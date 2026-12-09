@@ -20803,7 +20803,17 @@
     "failed": "Je mappen konden niet worden bijgewerkt",
     "empty": "Deze map is leeg. Gebruik de mapknop bij een opgeslagen bericht om het hierheen te verplaatsen",
     "noFolders": "Nog geen mappen. Maak er een met Nieuwe map",
-    "back": "Terug"
+    "back": "Terug",
+    "saveTo": "Opslaan in",
+    "savedTo": "Opgeslagen in {{name}}",
+    "you": "Jij",
+    "openInChat": "Openen in chat",
+    "gone": "Dit bericht is niet meer beschikbaar",
+    "encrypted": "Versleuteld bericht. Open de chat om het te lezen",
+    "locked": "Vergrendeld. Open de chat om het te ontgrendelen",
+    "voice": "Spraakbericht",
+    "poll": "Peiling",
+    "file": "Bestand"
   },
   "msgMenu": {
     "markUnreadFromHere": "Markeer als ongelezen vanaf hier",

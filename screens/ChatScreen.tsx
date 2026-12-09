@@ -50,6 +50,7 @@ import MessageContextMenu, {
   type MessageLayout,
 } from "../components/DM/MessageContextMenu";
 import { setSavedMessage } from "../services/dm/saved-messages";
+import { SaveToFolderSheet } from "../components/DM/SavedFolderPicker";
 import ForwardPickerModal from "../components/DM/ForwardPickerModal";
 import MessageSelectBar from "../components/DM/MessageSelectBar";
 import DeleteMessageSheet, { resolveDelete, type DeleteRequest } from "../components/DM/DeleteMessageSheet";
@@ -374,6 +375,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
 
   // Forward
   const [forwardVisible, setForwardVisible] = useState(false);
+  /** "Save message" picked: the Save to sheet asks which folder. */
+  const [saveTarget, setSaveTarget] = useState<{ conversationId: string; messageId: string } | null>(null);
   const [forwardMessage, setForwardMessage] = useState<DmMessage | null>(null);
 
   // Menu / block
@@ -2908,11 +2911,8 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
               onReply={() => handleSwipeToReply(held.message)}
               onEdit={() => setEditingMessage(held.message)}
               onForward={() => { setForwardMessage(held.message); setForwardVisible(true); }}
-              onSaveMessage={currentConvId ? async () => {
-                try {
-                  await setSavedMessage(String(currentConvId), String(held.message._id), true);
-                  toastSuccess(t("dm.messageSaved", { defaultValue: "Message saved" }));
-                } catch { toastError(t("dm.saveFailed", { defaultValue: "Could not save this message" })); }
+              onSaveMessage={currentConvId && address ? () => {
+                setSaveTarget({ conversationId: String(currentConvId), messageId: String(held.message._id) });
               } : undefined}
               onMarkUnread={readChatId ? handleMarkUnreadFrom : undefined}
               onCopyLink={linkableConv ? () => handleCopyLink(held.message) : undefined}
@@ -2930,6 +2930,9 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
             />
           )}
         </MessageMenuHost>
+        <WhenOpened open={!!saveTarget}>
+          {() => <SaveToFolderSheet address={address} target={saveTarget} onClose={() => setSaveTarget(null)} />}
+        </WhenOpened>
         <WhenOpened open={!!reactorsOf}>
           {() => (
             <CommentLikersSheet
