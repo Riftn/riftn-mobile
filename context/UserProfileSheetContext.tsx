@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useDeferredValue, useRef, useState, useMemo, useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
+import { ScreenNames } from '../navigation/ScreenNames';
 import { NavigationContainerRefContext } from '@react-navigation/core';
 import { FeedPlaybackActiveContext } from '../libs/visualActivity';
 import UserProfileBottomSheet from '../components/UserProfile/UserProfileBottomSheet';
@@ -42,6 +43,7 @@ interface FeedProfileCtxValue {
 
 const SHOWN_PAGE = { flex: 1 } as const;
 const COVERED_PAGE = { flex: 1, transform: [{ translateX: 100000 }] } as const;
+const HANDOFF_STAGE = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#000' } as const;
 
 const UserProfileSheetContext = createContext<CtxValue | undefined>(undefined);
 const UserProfilePresentationContext = createContext<PresentationCtxValue | undefined>(undefined);
@@ -54,6 +56,17 @@ const KEEP_PROFILE_MS = 45_000;
 const OPENED_FROM_PROFILE_MS = 1500;
 
 type ProfileReturn = { id: string; opts: ProfileOpenOptions | null; routeKey: string | undefined; at: number };
+
+/**
+ * iPhone: a video opened from a profile is its own window over the app, and
+ * the profile's window has to go before it can come up. In between, the page
+ * the profile was opened over (usually Home) showed for a moment, so it looked
+ * like the app jumped to Home before playing (Requests board). This holds the
+ * video's own black stage, with its poster, in that gap instead.
+ */
+type VideoHandoff = { thumb: string | null };
+/** After the video closes, how long the stage waits for the profile to come back. */
+const HANDOFF_RELEASE_MS = 600;
 
 export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { theme } = useAppTheme();
@@ -83,6 +96,14 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   // back into focus.
   const nav = useContext(NavigationContainerRefContext);
   const closingProfileRef = useRef<ProfileReturn | null>(null);
+  const [handoff, setHandoff] = useState<VideoHandoff | null>(null);
+  const handoffTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const endHandoff = useCallback((afterMs = 0) => {
+    if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);
+    handoffTimerRef.current = null;
+    if (afterMs <= 0) { setHandoff(null); return; }
+    handoffTimerRef.current = setTimeout(() => { handoffTimerRef.current = null; setHandoff(null); }, afterMs);
+  }, []);
   const returnToProfileRef = useRef<ProfileReturn | null>(null);
   const dropKept = useCallback(() => {
     if (keptTimerRef.current) clearTimeout(keptTimerRef.current);
@@ -165,23 +186,40 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     if (!nav) return;
     return nav.addListener('state', () => {
       let key: string | undefined;
-      try { key = nav.getCurrentRoute()?.key; } catch { return; }
+      let route: { name?: string; params?: any } | undefined;
+      try { route = nav.getCurrentRoute(); key = (route as any)?.key; } catch { return; }
+      const onVideo = route?.name === ScreenNames.ShortsViewer;
       const closing = closingProfileRef.current;
       if (closing) {
         closingProfileRef.current = null;
         // Something was opened from the profile: come back to it.
         if (key && key !== closing.routeKey && Date.now() - closing.at < OPENED_FROM_PROFILE_MS) {
           returnToProfileRef.current = closing;
+          if (Platform.OS === 'ios' && onVideo) {
+            if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);
+            handoffTimerRef.current = null;
+            const thumb = route?.params?.initialThumbnail;
+            setHandoff({ thumb: typeof thumb === 'string' && thumb ? thumb : null });
+          }
           return;
         }
       }
+      // The video has gone. Back on the page it came from, the stage waits for
+      // the profile to come back over it; anywhere else it goes at once.
+      if (!onVideo) endHandoff(returnToProfileRef.current && key === returnToProfileRef.current.routeKey ? HANDOFF_RELEASE_MS : 0);
       const back = returnToProfileRef.current;
       if (back && key === back.routeKey && !visibleRef.current) {
         returnToProfileRef.current = null;
         showUserProfile(back.id, back.opts ?? undefined);
       }
     });
-  }, [nav, showUserProfile]);
+  }, [nav, showUserProfile, endHandoff]);
+  useEffect(() => () => { if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current); }, []);
+  // The profile is back in place over its page: the video stage can go.
+  const handleProfileBack = useCallback(() => {
+    handleOpenComplete();
+    endHandoff();
+  }, [handleOpenComplete, endHandoff]);
   const handleCloseComplete = useCallback(() => {
     // Reopened before the fade ended: that profile keeps its identifier.
     if (visibleRef.current) return;
@@ -300,13 +338,18 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
             {children}
             </View>
           </FeedPlaybackActiveContext.Provider>
+          {handoff ? (
+            <View pointerEvents="none" style={HANDOFF_STAGE}>
+              {handoff.thumb ? <Image source={{ uri: handoff.thumb }} resizeMode="contain" style={StyleSheet.absoluteFill} /> : null}
+            </View>
+          ) : null}
         <LinkedPlaylistContext.Provider value={options?.playlistId}>
           <UserProfileBottomSheet
             visible={visible && presentation === 'modal'}
             usernameOrAddress={identifier ?? kept}
             parked={identifier === null && kept !== null}
             onClose={hideUserProfile}
-            onOpenComplete={handleOpenComplete}
+            onOpenComplete={handleProfileBack}
             onCloseComplete={handleCloseComplete}
             initialHeightPct={options?.initialHeightPct}
           />
