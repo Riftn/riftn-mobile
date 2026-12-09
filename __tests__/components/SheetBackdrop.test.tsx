@@ -8,6 +8,14 @@ jest.mock('react-native', () => ({
   StyleSheet: { absoluteFill: { position: 'absolute' } },
 }));
 jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { createAnimatedComponent: (c: unknown) => c },
+  Easing: { out: (e: unknown) => e, quad: 'quad' },
+  useSharedValue: (value: number) => ({ value }),
+  useAnimatedProps: (fn: () => object) => fn(),
+  withTiming: (to: number) => to,
+}));
 let mockSource: unknown = { current: {} };
 let mockSurfaceActive = true;
 jest.mock('../../components/ui/FrostedBackdrop', () => ({ useDrawerBlurSource: () => mockSource }));
@@ -53,7 +61,9 @@ it('uses the system material on iOS, light in System Light', () => {
   mockTheme = { isLight: true, isMinimal: false, skin: null };
   const { blur, scrim } = draw();
   expect(blur.blurTarget).toBeUndefined();
-  expect(blur).toMatchObject({ intensity: SHEET_BACKDROP_INTENSITY, tint: 'light' });
+  // Starts clear and grows in with the window's fade, never snapping on.
+  expect(blur).toMatchObject({ intensity: 0, tint: 'light' });
+  expect(blur.animatedProps).toBeDefined();
   // Pure black, so System Light's colour pass leaves it alone.
   expect(scrim).toBe('rgba(0,0,0,0.2)');
 });
