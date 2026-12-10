@@ -261,6 +261,10 @@
     "on": "Aan",
     "off": "Uit"
   },
+  "feedPostBg": {
+    "title": "Postachtergronden in feeds",
+    "desc": "Toon de achtergrond die een maker voor zijn tekstposts koos op Home en andere feeds, niet alleen op zijn profiel."
+  },
   "readLanguages": {
     "title": "Talen die ik lees",
     "desc": "Berichten, reacties en chats in deze talen blijven zoals ze geschreven zijn. Maximaal 5.",
@@ -7197,6 +7201,7 @@
     "coopInviteText": "Vecht naast mij in {{title}} op Riftn"
   },
   "arcade": {
+    "goLive": {"button": "Ga live", "playing": "Speelt {{game}}", "backToGame": "Terug naar game", "live": "LIVE", "showStream": "Stream tonen"},
     "riftnOriginals": "Originele Riftn-games",
     "otherGames": "Andere games",
     "hideListing": "Verbergen in Arcade",

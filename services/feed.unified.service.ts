@@ -74,6 +74,8 @@ export interface MinterUser {
   badgeBalance?: number;
   hideBadgeAndBalance?: boolean;
   createdAt?: string;
+  /** Only the public keys the API sends (aiScraping, postBg, postBgColors, postBgImage). */
+  customs?: Record<string, unknown>;
 }
 
 export interface PlanDetail {
@@ -188,6 +190,8 @@ export interface UnifiedFeedItem {
   minterFollowings?: number;
   minterStaked?: number;
   minterUser?: MinterUser;
+  /** A text post's own backdrop ("id|colours|key"), libs/postBackgrounds postBgFromStored. */
+  postBg?: string;
   
   // Monetization
   streamInfo?: StreamInfo;

@@ -4,6 +4,7 @@ import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { clock, soundMix, soundWindow, withSoundMix } from "../libs/soundWindow";
 import { readDraft } from "../libs/draft-cache";
+import { GAME_LIVE_CATEGORIES, gameCoverFile, type LiveGame } from '../libs/arcade-live';
 import { accountDraftKey, useDraftState } from '../hooks/useDraftState';
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, MATURE_CONTENT_ENABLED } from "../config/storefront";
 import { normalizeCategoryName } from "../libs/strings.util";
@@ -156,7 +157,7 @@ import MultiPostSheet from "../components/Upload/MultiPostSheet";
 import QuotedPostEmbed from "../components/common/QuotedPostEmbed";
 import { enhanceText, suggestVideoMeta } from "../services/ai.service";
 import type { EnhanceMode, VideoSuggestions } from "../services/ai.service";
-import { coverSuggestionTimes, frameDataUrls, grabFrames, hasHashtag, withHashtags, withoutHashtag } from "../libs/video-suggest";
+import { frameDataUrls, suggestFrameTimes, grabFrames, hasHashtag, withHashtags, withoutHashtag } from "../libs/video-suggest";
 import SuggestedCovers from "../components/Upload/SuggestedCovers";
 import PlanFormSheet from "../components/Subscription/PlanFormSheet";
 import { useQueryClient } from "@tanstack/react-query";
@@ -356,6 +357,7 @@ export default function UploadScreen() {
   const incomingQuotedTokenId = route.params?.quotedTokenId;
   const incomingQuotedPost = route.params?.quotedPost as Record<string, any> | undefined;
   const incomingInitialText = route.params?.initialText;
+  const liveGame = route.params?.liveGame as LiveGame | undefined;
   const incomingImages = route.params?.images;
   const incomingVideo = route.params?.video;
   const incomingAudio = route.params?.audio;
@@ -447,7 +449,7 @@ export default function UploadScreen() {
   // for everything else via the "Title" switch in the extras section.
   const sharedVideoId = route.params?.sharedVideoId;
   const sharedPhotoId = route.params?.sharedPhotoId;
-  const newPostScope = playlistUpload ? `playlist:${playlistUpload.id}:${incomingAudio?.name}` : sharedPhotoId ? `shared-photo:${sharedPhotoId}` : sharedVideoId ? `shared-video:${sharedVideoId}` : "new";
+  const newPostScope = liveGame ? `live-game:${liveGame.slug}` : playlistUpload ? `playlist:${playlistUpload.id}:${incomingAudio?.name}` : sharedPhotoId ? `shared-photo:${sharedPhotoId}` : sharedVideoId ? `shared-video:${sharedVideoId}` : "new";
   const draftScope = `post:${incomingDraft?.id ?? (incomingQuotedTokenId ? `${route.params?.lyricSong ? "song" : "quote"}:${incomingQuotedTokenId}` : newPostScope)}`;
   const [bodyText, setBodyText] = useDraftState(draftScope + ":bodyText", "");
   const bodyMentions = useMentions(bodyText, setBodyText);
@@ -1061,6 +1063,21 @@ export default function UploadScreen() {
     setBodyText.initialize((prev) => (prev ? prev : incomingInitialText));
   }, [incomingInitialText, setBodyText]);
 
+  // Live from an arcade game: its name, its category and its cover are filled
+  // in, so going live is one tap. A draft for this game keeps what was typed.
+  const liveGameTitle = liveGame ? t('arcade.goLive.playing', { defaultValue: 'Playing {{game}}', game: liveGame.title }) : '';
+  useEffect(() => {
+    if (!liveGame) return;
+    setTitleText.initialize((prev) => (prev ? prev : liveGameTitle));
+    setCategories.initialize((prev) => (prev.length ? prev : GAME_LIVE_CATEGORIES));
+    let cancelled = false;
+    void gameCoverFile(liveGame.slug).then((uri) => {
+      if (!cancelled && uri) setLiveThumbnailUri((prev) => prev ?? uri);
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveGame?.slug]);
+
   // Pictures handed over by another surface, e.g. a design finished in the
   // editor. Same rule as the text above: they only fill an empty composer.
   useEffect(() => {
@@ -1289,11 +1306,13 @@ export default function UploadScreen() {
     setVideoSuggestLoading(true);
     try {
       const dur = (pickedVideo.duration ?? 0) / 1000;
-      const times = dur >= 1 ? coverSuggestionTimes(dur, videoTrim?.start, videoTrim?.end) : [0];
+      const times = dur >= 1 ? suggestFrameTimes(dur, videoTrim?.start, videoTrim?.end) : [0];
       const shots = await grabFrames(pickedVideo.uri, times, Math.max(dur, 1), 0.7);
-      const frames = await frameDataUrls(shots.filter((x): x is string => !!x));
+      const kept = times.map((at, i) => ({ at, uri: shots[i] })).filter((x): x is { at: number; uri: string } => !!x.uri);
+      const frames = await frameDataUrls(kept.map((x) => x.uri));
+      const frameTimes = frames.length === kept.length ? kept.map((x) => x.at) : undefined;
       const draft = [titleText.trim(), bodyText.trim()].filter(Boolean).join("\n\n");
-      const result = await suggestVideoMeta(draft, frames, (i18next.language || "en").split("-")[0]);
+      const result = await suggestVideoMeta(draft, frames, (i18next.language || "en").split("-")[0], undefined, frameTimes);
       if (id === suggestRun.current) setVideoSuggestions(result);
     } catch {
       if (id === suggestRun.current) toastError(t("upload.suggest.failed"));
@@ -1658,6 +1677,7 @@ export default function UploadScreen() {
 
   const getLivePayload = useCallback((): LiveUploadPayload => ({
     title: titleText,
+    game: liveGame,
     description: bodyText,
     categories,
     thumbnailUri: liveThumbnailUri,
@@ -1675,7 +1695,7 @@ export default function UploadScreen() {
     shopListingIds,
     postChainId: effectivePostChainId,
   }), [
-    titleText, bodyText, categories, liveThumbnailUri, liveSettings,
+    titleText, bodyText, categories, liveThumbnailUri, liveSettings, liveGame,
     monetization, effectiveShouldMint, isMature, shopLinks, shopListingIds, effectivePostChainId,
   ]);
 

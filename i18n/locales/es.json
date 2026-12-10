@@ -261,6 +261,10 @@
     "on": "Activada",
     "off": "Desactivada"
   },
+  "feedPostBg": {
+    "title": "Fondos de publicaciones en los feeds",
+    "desc": "Muestra el fondo que un creador eligió para sus publicaciones de texto en Inicio y otros feeds, no solo en su perfil."
+  },
   "readLanguages": {
     "title": "Idiomas que leo",
     "desc": "Las publicaciones, comentarios y chats en estos idiomas se quedan como se escribieron. Hasta 5.",
@@ -7011,6 +7015,7 @@
     "coopInviteText": "Lucha a mi lado en {{title}} en Riftn"
   },
   "arcade": {
+    "goLive": {"button": "Transmitir en vivo", "playing": "Jugando a {{game}}", "backToGame": "Volver al juego", "live": "EN VIVO", "showStream": "Ver directo"},
     "riftnOriginals": "Originales de Riftn",
     "otherGames": "Otros juegos",
     "hideListing": "Ocultar del Arcade",
