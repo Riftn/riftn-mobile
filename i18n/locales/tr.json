@@ -261,6 +261,10 @@
     "on": "Açık",
     "off": "Kapalı"
   },
+  "feedPostBg": {
+    "title": "Akışlarda gönderi arka planları",
+    "desc": "Bir içerik üreticisinin yazı gönderileri için seçtiği arka planı yalnızca profilinde değil, Ana Sayfa ve diğer akışlarda da göster."
+  },
   "readLanguages": {
     "title": "Okuduğum diller",
     "desc": "Bu dillerdeki gönderiler, yorumlar ve sohbetler yazıldığı gibi kalır. En fazla 5.",
@@ -7870,6 +7874,7 @@
     "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
+    "goLive": {"button": "Canlı yayına geç", "playing": "{{game}} oynuyor", "backToGame": "Oyuna dön", "live": "CANLI", "showStream": "Yayını göster"},
     "riftnOriginals": "Riftn orijinalleri",
     "otherGames": "Diğer oyunlar",
     "hideListing": "Arcade’de gizle",

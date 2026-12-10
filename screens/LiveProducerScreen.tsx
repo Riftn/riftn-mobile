@@ -11,7 +11,10 @@ import {
   StatusBar,
   AppState,
   Linking,
+  StyleSheet,
 } from "react-native";
+import Icon from "../components/ui/Icon";
+import type { LiveGame } from "../libs/arcade-live";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import NetInfo from "@react-native-community/netinfo";
 import { LinearGradient } from "expo-linear-gradient";
@@ -39,6 +42,7 @@ import LiveFeedPreview from "../components/common/LiveFeedPreview";
 import Wifi from "lucide-react-native/dist/esm/icons/wifi";
 import { hlsUrlFor } from "../libs/live-ingest";
 import TipCoinFlight from "../components/LiveProducer/TipCoinFlight";
+import GiftShowOverlay from "../components/LiveProducer/GiftShowOverlay";
 import { coinFlightPlan } from "../libs/coin-flight";
 import ReactionOverlay from "../components/LiveProducer/ReactionOverlay";
 import LiveEventBanner from "../components/LiveViewer/LiveEventBanner";
@@ -84,6 +88,8 @@ type RouteParams = {
    * stranding a dead live card in the feed.
    */
   discardIfNeverLive?: boolean;
+  /** Started from an arcade game: share the screen once on air, offer "Back to game". */
+  game?: LiveGame;
 };
 
 /*
@@ -119,7 +125,7 @@ const LiveProducerScreen: React.FC = () => {
   );
   const allow = isSignedIn && !needsUsername;
   useGateToHome(allow);
-  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive } =
+  const { streamId, tokenId, ingestUrl, streamKey, startExternal, discardIfNeverLive, game } =
     (route.params || {}) as RouteParams;
   const {
     on: socketOn,
@@ -1037,6 +1043,20 @@ const LiveProducerScreen: React.FC = () => {
   useEffect(() => {
     if (stage !== "live") setScreenSharing(false);
   }, [stage]);
+  // From an arcade game the game is the picture: ask for the screen share as
+  // soon as the stream is on air, once (turning it off afterwards sticks).
+  const gameShareAskedRef = useRef(false);
+  useEffect(() => {
+    if (!game || stage !== "live" || externalMode || !canShareScreen || gameShareAskedRef.current) return;
+    gameShareAskedRef.current = true;
+    setScreenSharing(true);
+  }, [game, stage, externalMode, canShareScreen]);
+  const backToGame = useCallback(() => {
+    if (!game) return;
+    // Pushed on top: this screen stays mounted underneath and keeps the
+    // stream going; the game's LIVE pill comes back here.
+    navigation.navigate(ScreenNames.ArcadeGame, { slug: game.slug, onAir: true });
+  }, [game, navigation]);
   const toggleExternal = useCallback(() => {
     setExternalMode((prev) => {
       const next = !prev;
@@ -1641,6 +1661,22 @@ const LiveProducerScreen: React.FC = () => {
                 </TouchableOpacity>
               ) : null}
 
+              {game && stage === "live" && !uiHidden ? (
+                <View className="px-3 mt-2 flex-row" pointerEvents="box-none">
+                  <Pressable
+                    onPress={backToGame}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("arcade.goLive.backToGame", { defaultValue: "Back to game" })}
+                    style={({ pressed }) => [liveGameStyles.backToGame, pressed && { opacity: 0.85 }]}
+                  >
+                    <Icon name="Gamepad2" size={16} color="#0B0B0D" />
+                    <Text style={liveGameStyles.backToGameLabel} numberOfLines={1}>
+                      {t("arcade.goLive.backToGame", { defaultValue: "Back to game" })}
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
+
               {/* Middle spacer */}
               <View className="flex-1" pointerEvents="box-none" />
 
@@ -1738,6 +1774,7 @@ const LiveProducerScreen: React.FC = () => {
           <ReactionOverlay flow={reactionFlow} />
 
           {/* Tip Animations Overlay */}
+          <GiftShowOverlay items={tipEffects} />
           <TipCoinFlight items={tipEffects} />
 
           {/* Stream paused overlay with countdown */}
@@ -1859,3 +1896,16 @@ const LiveProducerScreen: React.FC = () => {
 };
 
 export default LiveProducerScreen;
+
+const liveGameStyles = StyleSheet.create({
+  backToGame: {
+    height: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+  },
+  backToGameLabel: { color: "#0B0B0D", fontSize: 13, fontWeight: "600" },
+});

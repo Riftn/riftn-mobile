@@ -261,6 +261,10 @@
     "on": "On",
     "off": "Off"
   },
+  "feedPostBg": {
+    "title": "Post backgrounds in feeds",
+    "desc": "Show the background a creator picked for their text posts on Home and other feeds, not just on their profile."
+  },
   "readLanguages": {
     "title": "Languages I read",
     "desc": "Posts, comments and chats in these stay as written. Up to 5.",
@@ -7203,6 +7207,7 @@
     "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
+    "goLive": {"button": "Go live", "playing": "Playing {{game}}", "backToGame": "Back to game", "live": "LIVE", "showStream": "Show stream"},
     "riftnOriginals": "Riftn originals",
     "otherGames": "Other games",
     "hideListing": "Hide from Arcade",

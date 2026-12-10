@@ -34,6 +34,7 @@ import { feedRenderBudget } from "../../libs/feed-render-budget";
 import Animated from "react-native-reanimated";
 import EmptyFeedState from "./EmptyFeedState";
 import FeedCard, { resolveContentType } from "./FeedCard";
+import FeedPostBgHost from "./FeedPostBgHost";
 import { firstExternalUrl } from "../common/LinkPreviewCard";
 import { prefetchLinkPreviews } from "../../libs/link-preview";
 import { runWhenSettled } from "../../libs/run-when-settled";
@@ -339,6 +340,7 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
         native views) every time FlashList recycled a cell, which was most of
         the slow frames while scrolling Home. */}
     <DislikeVanish tokenId={(item as any).tokenId ?? (item as any).id}>
+    <FeedPostBgHost item={item} active={isVisible} topChromeInset={topChromeInset}>
     <FeedCard
       item={item}
       onCategorySelect={onCategorySelect}
@@ -353,6 +355,7 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
       topChromeInset={topChromeInset}
       hideDivider={hideDivider}
     />
+    </FeedPostBgHost>
     </DislikeVanish>
     </View>
     </FeedSplitCommentsContext.Provider>
