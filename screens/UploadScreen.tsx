@@ -156,7 +156,7 @@ import MultiPostSheet from "../components/Upload/MultiPostSheet";
 import QuotedPostEmbed from "../components/common/QuotedPostEmbed";
 import { enhanceText, suggestVideoMeta } from "../services/ai.service";
 import type { EnhanceMode, VideoSuggestions } from "../services/ai.service";
-import { coverSuggestionTimes, frameDataUrls, grabFrames, hasHashtag, withHashtags, withoutHashtag } from "../libs/video-suggest";
+import { frameDataUrls, suggestFrameTimes, grabFrames, hasHashtag, withHashtags, withoutHashtag } from "../libs/video-suggest";
 import SuggestedCovers from "../components/Upload/SuggestedCovers";
 import PlanFormSheet from "../components/Subscription/PlanFormSheet";
 import { useQueryClient } from "@tanstack/react-query";
@@ -1289,11 +1289,13 @@ export default function UploadScreen() {
     setVideoSuggestLoading(true);
     try {
       const dur = (pickedVideo.duration ?? 0) / 1000;
-      const times = dur >= 1 ? coverSuggestionTimes(dur, videoTrim?.start, videoTrim?.end) : [0];
+      const times = dur >= 1 ? suggestFrameTimes(dur, videoTrim?.start, videoTrim?.end) : [0];
       const shots = await grabFrames(pickedVideo.uri, times, Math.max(dur, 1), 0.7);
-      const frames = await frameDataUrls(shots.filter((x): x is string => !!x));
+      const kept = times.map((at, i) => ({ at, uri: shots[i] })).filter((x): x is { at: number; uri: string } => !!x.uri);
+      const frames = await frameDataUrls(kept.map((x) => x.uri));
+      const frameTimes = frames.length === kept.length ? kept.map((x) => x.at) : undefined;
       const draft = [titleText.trim(), bodyText.trim()].filter(Boolean).join("\n\n");
-      const result = await suggestVideoMeta(draft, frames, (i18next.language || "en").split("-")[0]);
+      const result = await suggestVideoMeta(draft, frames, (i18next.language || "en").split("-")[0], undefined, frameTimes);
       if (id === suggestRun.current) setVideoSuggestions(result);
     } catch {
       if (id === suggestRun.current) toastError(t("upload.suggest.failed"));

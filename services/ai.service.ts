@@ -255,12 +255,14 @@ export async function suggestVideoMeta(
   frames: string[],
   lang: string,
   signal?: AbortSignal,
+  /** Seconds into the video for each frame, so the helper reads them in order. */
+  frameTimes?: number[],
 ): Promise<VideoSuggestions> {
   await requireAiConsent();
   const res = await fetch(`${EDGE_BASE}/enhance-text`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await ownKeyHeaders()) },
-    body: JSON.stringify({ mode: 'video-meta', text: draft.trim(), frames, lang }),
+    body: JSON.stringify({ mode: 'video-meta', text: draft.trim(), frames, frameTimes, lang }),
     signal,
   });
   const data: any = await res.json().catch(() => null);
