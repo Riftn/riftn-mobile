@@ -59,5 +59,7 @@ to is kept in a registry that is re-applied on each later commit of the tree,
 and a scroll commits the tree every frame: about 200 idle views on Home, 2 to
 4 ms of each scroll frame on Android. With the patch a style is first written
 when its values differ from the rendered ones; after that it behaves as before.
-JavaScript only (`hook/useAnimatedStyle`, source and built copies), so it ships
-in an update. Recreate it when react-native-reanimated is upgraded.
+A style attached to a view after its first render is now rendered with its
+values as well (`createAnimatedComponent/PropsFilter`), since nothing else
+would give them to the view any more.
+JavaScript only (source and built copies), so it ships in an update. Recreate it when react-native-reanimated is upgraded.
