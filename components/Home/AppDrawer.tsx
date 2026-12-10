@@ -1,7 +1,7 @@
 /** The key useSurfaceDraft gave this field on the App screen, so a saved query survives the switch. */
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/storefront";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, memo } from "react";
 import {
   View,
@@ -171,9 +171,10 @@ const NAV_ITEMS: DrawerItem[] = [
   // Staking lives as a tab inside the wallet (Dpay) screen rather than its own
   // route, so it deep-links there. Web has it as a separate sidebar entry.
   { icon: "Vault", labelKey: "nav.staking", screen: ScreenNames.Dpay, params: { initialTab: "stake" }, requiresAuth: true, storefrontHidden: true },
-  // Your week of tips, likes and views. Counts only on iPhone, so it stays
-  // in the App Store build and Money is never left with one row there.
-  { icon: "ChartColumn", labelKey: "nav.earnings", screen: ScreenNames.MyWeek, requiresAuth: true },
+  // Earnings: every income source in tokens (EarningsScreen). The iPhone build
+  // keeps Your week (counts only) here instead, so Money is never left with
+  // one row there and shows no token amounts (App Store 3.1.1).
+  { icon: "ChartColumn", labelKey: "nav.earnings", screen: IS_APP_STORE_BUILD ? ScreenNames.MyWeek : ScreenNames.Earnings, requiresAuth: true },
   // Menu Activity includes payments alongside NFT and fraction trades.
   { icon: "Activity", labelKey: "nav.activity", screen: ScreenNames.Fractions, params: { tab: "activity", scope: "all" }, storefrontHidden: true },
   // Powers unlocked by holding DHB: hidden in the App Store build, where
