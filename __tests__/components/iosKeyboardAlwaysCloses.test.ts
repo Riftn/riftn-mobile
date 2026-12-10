@@ -36,8 +36,11 @@ describe("the iPhone keyboard can always be closed", () => {
   });
 
   it("has an X in the Explore search pill while the keyboard is up", () => {
+    // Text in the box: the X empties it (Requests board a2d7ccb4); empty, the
+    // next X closes the keyboard.
     expect(search).toContain('testID="explore-close-keyboard"');
-    expect(search).toMatch(/\{inputFocused \? \(\s+<TouchableOpacity\s+testID="explore-close-keyboard"/);
+    expect(search).toMatch(/\{searchQuery \? \(\s+<TouchableOpacity\s+testID="explore-clear-search"/);
+    expect(search).toMatch(/\{inputFocused && !searchQuery \? \(\s+<TouchableOpacity\s+testID="explore-close-keyboard"/);
     expect(search).toContain("Keyboard.dismiss();");
   });
 });

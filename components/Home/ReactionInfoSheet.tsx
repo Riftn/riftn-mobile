@@ -214,9 +214,12 @@ const ReactionInfoSheetComponent: React.FC<ReactionInfoSheetProps> = ({
     showUserProfile(address);
   }, [onClose, showUserProfile]);
 
+  // Android slides out in JS and sends no onDismiss. iPhone waits for
+  // onDismiss, with a backstop in case it never arrives, so a tapped name
+  // always opens its profile (Requests board 17a853f0).
   useEffect(() => {
-    if (!sheetHidden || Platform.OS === "ios") return;
-    const timer = setTimeout(openPendingProfile, 220);
+    if (!sheetHidden) return;
+    const timer = setTimeout(openPendingProfile, Platform.OS === "ios" ? 700 : 220);
     return () => clearTimeout(timer);
   }, [sheetHidden, openPendingProfile]);
 
