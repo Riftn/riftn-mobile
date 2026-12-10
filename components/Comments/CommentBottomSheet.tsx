@@ -34,6 +34,7 @@ import {
 } from "../../theme/minimal";
 import { SHEET_GLASS_BORDER } from "../../theme/sheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
+import { topGestureGap } from "../../libs/system-edges";
 
 const SHEET_FRACTION = 0.82;
 // The split sheet on post pages: half the screen, like Shorts.
@@ -291,7 +292,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
           style={[
             glassStyles.sheet,
             expandForKeyboard
-              ? { top: insets.top, paddingBottom: insets.bottom }
+              ? { top: insets.top + topGestureGap(insets.top), paddingBottom: insets.bottom }
               : { height: SHEET_HEIGHT, paddingBottom: inline ? 0 : insets.bottom },
           ]}
         >

@@ -2659,10 +2659,63 @@ async function runLiveChat(): Promise<void> {
   console.error(`[perf-tour] livechat done: stream ${streamId || "none"}, box ${String(extra.box)}, signed in ${String(signedIn)}`);
 }
 
+/**
+ * Edge swipes: a live (its timeline should sit clear of the home bar) and the
+ * notifications drawer (its handle clear of the status bar), pictured so main
+ * and this branch can be laid side by side.
+ */
+async function runEdges(): Promise<void> {
+  extra = { startedAt: Date.now(), mode: "edges" };
+  const root = nav.getRootState();
+  if (root?.routes[root.index]?.name !== ScreenNames.App) {
+    nav.navigate(ScreenNames.App);
+    await sleep(1500);
+  }
+  await sleep(12000);
+  const signedIn = await hasSession();
+  extra.signedIn = signedIn;
+  let asks = 0;
+  const ask = async (request: string, waitMs: number) => {
+    asks += 1;
+    await AsyncStorage.setItem(SWIPE_KEY, request.replace("#", String(asks)));
+    await sleep(waitMs);
+  };
+  if (signedIn) {
+    await sleep(14000);
+    await ask("tap:not-now-photo-#:201:802", 9000);
+    await ask("tap:not-now-notifications-#:201:649", 9000);
+  }
+  let streamId = "";
+  try {
+    const { getLiveVideos } = require("../../services/live.service") as { getLiveVideos(p: object): Promise<any> };
+    const res = await getLiveVideos({ unit: 50, sortMode: "recent" });
+    const rows: any[] = Array.isArray(res) ? res : Array.isArray(res?.result) ? res.result : [];
+    const onAir = rows.find((r) => r?.status === "live" || r?.isLive) ?? rows[0];
+    streamId = String(onAir?._id ?? onAir?.id ?? "");
+    extra.onAir = !!rows.find((r) => r?.status === "live" || r?.isLive);
+  } catch (error) {
+    console.error(`[perf-tour] live list failed ${String(error)}`);
+  }
+  extra.streamId = streamId;
+  nav.navigate(ScreenNames.LiveViewer, { streamId });
+  await sleep(14000);
+  await shot("edges-1-live");
+  await sleep(3000);
+  nav.goBack();
+  await sleep(4000);
+  nav.navigate(ScreenNames.Notifications);
+  await sleep(6000);
+  await shot("edges-2-notifications");
+  await sleep(3000);
+  extra.finishedAt = Date.now();
+  await save(true);
+  console.error(`[perf-tour] edges done: stream ${streamId || "none"}, signed in ${String(signedIn)}`);
+}
+
 void (async () => {
   try {
     const mode = await AsyncStorage.getItem(FLAG_KEY);
-    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "livechat") return;
+    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "livechat" && mode !== "edges") return;
     // One walk per launch the script asked for.
     await AsyncStorage.removeItem(FLAG_KEY);
     for (let i = 0; i < 300 && !nav.isReady(); i++) await sleep(200);
@@ -2690,6 +2743,7 @@ void (async () => {
     else if (mode === "moments") await runMoments();
     else if (mode === "profiletabs") await runProfileTabs();
     else if (mode === "livechat") await runLiveChat();
+    else if (mode === "edges") await runEdges();
     else await run();
   } catch (error) {
     console.error(`[perf-tour] failed ${String(error)}`);

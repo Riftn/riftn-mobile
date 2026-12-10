@@ -116,6 +116,7 @@ import { EDGE } from "../common/ViewerChrome";
 import { speakTipMessage, setTipTtsEnabled } from "../../libs/tipTts";
 import { tierFromAmount } from "../../config/gift-tiers";
 import ViewerScrubBar from "../common/ViewerScrubBar";
+import { bottomGestureGap } from "../../libs/system-edges";
 import LiveClipSheet from "../LiveViewer/LiveClipSheet";
 import { liveFirstPicture, liveViewerClosed, liveViewerHandedOver, liveViewerOpened } from "../../libs/liveStartClock";
 import StreamPetCorner from "../Pet/StreamPetCorner";
@@ -1847,6 +1848,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const handleSeek = useCallback((ratio: number) => {
     seekRef.current?.(ratio);
   }, []);
+  // The timeline at the foot (replay scrubber or live timeshift) sits clear of
+  // the home bar swipe (ViewerScrubBar); the room above it moves up with it.
+  const hasTimeline = isPlayable && (isPlayingReplay || (isLiveEffective && !isEndedEffective && !isPausedEffective));
+  const timelineLift = hasTimeline ? bottomGestureGap(insets.bottom) : 0;
   const jumpReplay = useCallback((seconds: number) => {
     if (scrubbingRef.current || replayDurationMs <= 0) return;
     handleSeek(getProgressRatio(progress.value * replayDurationMs + seconds * 1000, replayDurationMs));
@@ -2709,7 +2714,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               </View>
   
               {/* Bottom section: shop + chat + reactions + input */}
-              <View pointerEvents="box-none" style={{ paddingBottom: EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10), flexShrink: 1, minHeight: 0 }}>
+              <View pointerEvents="box-none" style={{ paddingBottom: EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10) + timelineLift, flexShrink: 1, minHeight: 0 }}>
                 {/* Whatever the host has put "on air", above the chat so a busy
                     room cannot scroll it away. Renders nothing when the stream
                     has no products attached. */}
