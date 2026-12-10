@@ -153,3 +153,39 @@ diff --git a/node_modules/react-native-reanimated/lib/module/hook/useAnimatedSty
        updateProps(viewDescriptors, newValues, isAnimatedProps);
      }
    }
+diff --git a/node_modules/react-native-reanimated/src/createAnimatedComponent/PropsFilter.tsx b/node_modules/react-native-reanimated/src/createAnimatedComponent/PropsFilter.tsx
+--- a/node_modules/react-native-reanimated/src/createAnimatedComponent/PropsFilter.tsx
++++ b/node_modules/react-native-reanimated/src/createAnimatedComponent/PropsFilter.tsx
+@@ -40,7 +40,13 @@ export class PropsFilter implements IPropsFilter {
+           if (style?.viewDescriptors) {
+             const handle = style as AnimatedStyleHandle;
+ 
+-            if (component._isFirstRender) {
++            // A style attached after the first render is rendered with its
++            // values too: useAnimatedStyle no longer writes values a view
++            // already has, so React has to have given them to the view.
++            if (
++              component._isFirstRender ||
++              !this._initialPropsMap.has(handle)
++            ) {
+               this._initialPropsMap.set(handle, {
+                 ...handle.initial.value,
+                 ...initialUpdaterRun(handle.initial.updater),
+diff --git a/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/PropsFilter.js b/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/PropsFilter.js
+--- a/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/PropsFilter.js
++++ b/node_modules/react-native-reanimated/lib/module/createAnimatedComponent/PropsFilter.js
+@@ -22,7 +22,13 @@ export class PropsFilter {
+         const processedStyle = styles.map(style => {
+           if (style?.viewDescriptors) {
+             const handle = style;
+-            if (component._isFirstRender) {
++            // A style attached after the first render is rendered with its
++            // values too: useAnimatedStyle no longer writes values a view
++            // already has, so React has to have given them to the view.
++            if (
++              component._isFirstRender ||
++              !this._initialPropsMap.has(handle)
++            ) {
+               this._initialPropsMap.set(handle, {
+                 ...handle.initial.value,
+                 ...initialUpdaterRun(handle.initial.updater)
