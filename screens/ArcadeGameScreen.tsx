@@ -110,7 +110,7 @@ const READY_BRIDGE = `
   window.addEventListener('message', function (e) {
     try {
       var d = e && e.data;
-      if (!d || !d.source || d.source === 'war-host') return;
+      if (!d || !d.source || d.source === 'war-host' || d.source === 'chartopia-host') return;
       window.ReactNativeWebView.postMessage(JSON.stringify(d));
     } catch (err) {}
   });
@@ -244,7 +244,7 @@ const ArcadeGameScreen = () => {
       return arenaSeed !== null && !solo ? `${named}&mp=1&seed=${arenaSeed}` : named;
     }
     if (!game || slug !== 'trenchstar') return game?.url;
-    const query = ['room', 'symbol'].filter(key => typeof route.params?.[key] === 'string')
+    const query = ['room', 'symbol', 'lobby'].filter(key => typeof route.params?.[key] === 'string')
       .map(key => `${key}=${encodeURIComponent(route.params[key])}`).join('&');
     return `${game.url}${query ? '&' + query : ''}`;
   }, [game, slug, route.params, arenaSeed, solo]);
@@ -374,6 +374,17 @@ const ArcadeGameScreen = () => {
           source?: string; type?: string; text?: string; latitude?: number; longitude?: number;
           key?: string; body?: Record<string, unknown>; requestId?: string;
         };
+        if (slug === 'trenchstar' && d.source === 'chartopia-online' && d.type === 'auth') {
+          // Chartopia's online floor signs its socket in as this account. Only the
+          // game's own page on our site is answered.
+          const origin = new URL(e.nativeEvent.url);
+          if (origin.origin !== new URL(WEBSITE_LINK).origin || !origin.pathname.startsWith('/trenchstar-game/')) return;
+          const token = (await getAuthToken()) || '';
+          webRef.current?.injectJavaScript(
+            `window.dispatchEvent(new MessageEvent('message',{data:${JSON.stringify({ source: 'chartopia-host', type: 'auth', token })},source:window,origin:location.origin})); true;`,
+          );
+          return;
+        }
         if (slug === 'trenchstar' && d.source === 'trenchstar-connected' && d.type === 'request') {
           // Only the trusted game document can invoke this account-bound relay.
           const origin = new URL(e.nativeEvent.url);
