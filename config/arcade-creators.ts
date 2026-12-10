@@ -25,6 +25,12 @@ function creatorGroup(game: GameAttribution): CreatorGroup {
     return { id: `riftn:${username}`, name: `@${username}`, username };
   }
 
+  // Games credited to Riftn itself belong on the Originals shelf, not on a
+  // second shelf named after the GitHub organisation.
+  if (game.credit?.author?.toLowerCase() === 'riftn' || /^https:\/\/github\.com\/riftn\//i.test(game.credit?.url ?? '')) {
+    return { id: 'riftn', avatarUrl: RIFTN_LOGO };
+  }
+
   const github = game.credit?.url?.match(/^https:\/\/github\.com\/([a-z\d-]+)\//i)?.[1];
   const author = game.credit?.author;
   if (github) {
