@@ -27,7 +27,7 @@ import { makeMutable } from 'react-native-reanimated';
 export const FLING_SETTLE_PLATFORM = Platform.OS === 'android';
 
 /** Off until it has been tuned on real phones. */
-const DEFAULT_ON = false;
+const DEFAULT_ON: boolean = false;
 export const DEFAULT_SETTLE_SPEED = 1370;
 export const DEFAULT_SETTLE_POWER = 1.1;
 
