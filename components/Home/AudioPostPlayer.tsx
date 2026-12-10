@@ -47,6 +47,7 @@ import type { EventSubscription } from "expo-modules-core";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path, Rect } from "react-native-svg";
 import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
+import { useAppForeground, visualActivity } from "../../libs/visualActivity";
 import Icon from "../ui/Icon";
 import { MediaControlIcon, MediaControlText } from "../common/MediaControlGlyph";
 import { VideoScrubZone, VideoScrubButton } from "./VideoScrubZone";
@@ -65,6 +66,7 @@ import {
   takeBackAudioPost,
   toggleAudioPost,
   useAudioPostPlaybackFor,
+  STATUS_TICK_MS,
 } from "../../libs/audio-post-playback";
 import { patchPostStage } from "../../libs/postStage";
 import {
@@ -96,6 +98,12 @@ const CONTROL_SIZE = 32;
  * played in a letterbox strip while the rest of the card sat black around it.
  */
 const MEDIA_ASPECT = 16 / 9;
+/**
+ * How often a card playing its own song reads the playhead. Each read
+ * re-renders the whole card, so twice a second, with the bar gliding between
+ * reads, rather than four times.
+ */
+const POSITION_TICK_MS = 500;
 
 export const fmtDuration = (seconds: number): string => {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -668,6 +676,9 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   const isSeekingRef = useRef(false);
   const lastSeekTimeRef = useRef(0);
   const isFocused = useIsFocusedLazy();
+  // Phone locked or app switched away: the song plays on, but nothing on
+  // screen moves, so the visualizer and the playhead stop costing anything.
+  const appForeground = useAppForeground();
   const preloadedRef = useRef(false);
   // A seek asked for before the track finished loading. Applied once it does,
   // instead of being dropped on the floor as it used to be.
@@ -686,9 +697,12 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
      and this card is a view onto it: every number below comes from there, and
      play, seek and volume are forwarded rather than applied to a player of
      its own. The card owns nothing until it takes the player back. */
-  // Only this card's own track: the playhead is published ten times a second,
-  // and every other audio card on screen used to re-render with each tick.
-  const shared = useAudioPostPlaybackFor(seed);
+  // Only this card's own track: the playhead is published four times a
+  // second, and every other audio card on screen used to re-render with each
+  // tick. Scrolled away or on a screen that is not showing (the usual case
+  // once a song has popped out to the corner) the card takes play state
+  // only, not the ticks.
+  const shared = useAudioPostPlaybackFor(seed, appForeground && ((isVisible && isFocused) || isFullscreen));
   const isPoppedOut = shared.tokenId === seed;
   const isPoppedOutRef = useRef(isPoppedOut);
   isPoppedOutRef.current = isPoppedOut;
@@ -736,14 +750,20 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     releaseAudioFocus(focusStopRef.current);
   });
 
+  // Playing, the bar glides across one tick to the next instead of hopping
+  // every tick; anything else (a pause, a seek landing) snaps quickly.
+  const glideMs = shownPlaying ? (isPoppedOut ? STATUS_TICK_MS : POSITION_TICK_MS) : 100;
   useEffect(() => {
     if (isDraggingRef.current) return;
-    position.value = withTiming(clamp01(shownProgress), { duration: 100, easing: Easing.linear });
-  }, [shownProgress, position]);
+    position.value = withTiming(clamp01(shownProgress), { duration: glideMs, easing: Easing.linear });
+  }, [shownProgress, position, glideMs]);
 
   const startPositionTracking = useCallback(() => {
     if (positionIntervalRef.current) return;
     positionIntervalRef.current = setInterval(async () => {
+      // Nobody sees the playhead with the screen off; a render of this whole
+      // card per tick was most of what a locked phone spent on a song.
+      if (!visualActivity.isAppForeground()) return;
       // Suppress stale position reads during seek or right after
       if (isSeekingRef.current || Date.now() - lastSeekTimeRef.current < 600) return;
       try {
@@ -760,7 +780,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
           setTotalDuration(dur);
         }
       } catch {}
-    }, 250);
+    }, POSITION_TICK_MS);
   }, [duration]);
 
   const stopPositionTracking = useCallback(() => {
@@ -841,7 +861,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     // time now — preloading with shouldPlay: false doesn't need the session.
     const settleTimer = setTimeout(async () => {
       try {
-        const player = createAudioPlayer({ uri: audioUrl }, { updateInterval: 250 });
+        const player = createAudioPlayer({ uri: audioUrl }, { updateInterval: POSITION_TICK_MS });
         // `cancelled` only covers the card going away — the effect's deps are
         // isVisible/isFocused/audioUrl. A play tap changes none of them, so
         // without the playerRef check below this assignment could land AFTER
@@ -1004,7 +1024,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
       }
 
       setIsLoading(true);
-      const player = createAudioPlayer({ uri: audioUrl }, { updateInterval: 250 });
+      const player = createAudioPlayer({ uri: audioUrl }, { updateInterval: POSITION_TICK_MS });
       // The mirror of the preload guard: if the settle timer's player landed
       // while this one was loading, release it rather than dropping the
       // reference on the floor — an unreferenced player is never freed.
@@ -1315,12 +1335,18 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
     );
   }
 
-  const renderVisualizer = (height: number) => (
+  // The animation runs only where someone can see it: not on a card scrolled
+  // off screen or left behind on another tab or page (a popped-out song keeps
+  // playing, and its card used to keep drawing every frame), not under the
+  // fullscreen window, not with the phone locked.
+  const animateInline = shownPlaying && appForeground && isVisible && isFocused && !isFullscreen;
+  const animateFullscreen = shownPlaying && appForeground && isFullscreen;
+  const renderVisualizer = (height: number, mode: "inline" | "fullscreen" = "inline") => (
     <ScrubSurface surface={artworkSurface}>
       <AudioVisualizer
         style={vizStyle}
         seed={seed}
-        isPlaying={shownPlaying}
+        isPlaying={mode === "fullscreen" ? animateFullscreen : animateInline}
         hue={hue}
         position={position}
         height={height}
@@ -1490,7 +1516,10 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
               mirrored, faded copy bleeds its colour into the frosted glass. */}
           <View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, top: animationHeight, height: STUDIO_BLEED + STUDIO_ANIMATION_CLEARANCE, overflow: 'hidden' }, Platform.OS === 'android' && Platform.Version >= 31 && { filter: [{ blur: 6 }] }]}>
             <View style={{ height: animationHeight, opacity: .55, transform: [{ scaleY: -1 }] }}>
-              <AudioVisualizer style={vizStyle} seed={seed} isPlaying={shownPlaying} hue={hue} position={position} height={animationHeight} />
+              {/* Held still: a second live copy under a blur re-rendered the
+                  blur every frame, which on Android is the GPU's whole budget.
+                  Faded and frosted, the held shape reads the same. */}
+              <AudioVisualizer style={vizStyle} seed={seed} isPlaying={false} hue={hue} position={position} height={animationHeight} />
             </View>
             {/* Frost: a pale haze at the line that melts into the deck. */}
             <LinearGradient colors={material === 'light' ? ['rgba(245,248,250,.1)', '#e9eef3'] : material === 'glass' ? ['rgba(220,255,255,.05)', 'rgba(0,20,24,.35)'] : ['rgba(255,255,255,.07)', 'rgba(11,13,16,.9)']} style={StyleSheet.absoluteFill} />
@@ -1536,7 +1565,7 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
         style={mode === "inline" ? styles.windowInline : styles.windowFull}
         onLayout={mode === "inline" ? onInlineLayout : onFullLayout}
       >
-        <View style={StyleSheet.absoluteFill}>{height > 0 && renderVisualizer(height)}</View>
+        <View style={StyleSheet.absoluteFill}>{height > 0 && renderVisualizer(height, mode)}</View>
         {showLyrics && <AudioLyrics tokenId={seed} currentTime={shownTime} />}
         {renderTopChrome(mode)}
         {renderBottomChrome()}
