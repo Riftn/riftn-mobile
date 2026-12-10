@@ -77,6 +77,7 @@ import SmartImage from "../common/SmartImage";
 import { useAppTheme } from "../../context/ThemeContext";
 import ComicDeck from "./ComicDeck";
 import { useMetaGrey } from "../../theme/metaGrey";
+import { PostLicensePill } from "./PostLicensePill";
 import { MINIMAL_HAIRLINE } from "../../theme/colors";
 import ArticleCover from "../article/ArticleCover";
 import ArticleReaderBody from "../article/ArticleReaderBody";
@@ -264,6 +265,8 @@ type PostEdits = {
   hiddenLinkPreviews?: string[];
   quotePolicy?: "public" | "followers" | "nobody";
   replyPolicy?: "public" | "followers" | "following" | "mentioned";
+  /** License id, changed from the edit sheet. */
+  license?: string;
   /** Who can see it, changed from the edit sheet ("self" = Only me). */
   visibility?: "public" | "followers" | "self";
   /** Comic or carousel, switched from the menu. null = carousel. */
@@ -387,8 +390,10 @@ function PostTime({ createdAt, color }: { createdAt: string; color: string }) {
 // Memoised: every prop is a primitive or the card's memoised openStats, so the
 // card's own re-renders (visibility flips while scrolling) skip the row. Theme
 // and language still reach it through its own hooks.
-const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress }: {
+const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress, license }: {
   createdAt?: string;
+  /** The post's license id. A Creative Commons one shows a pill that opens its deed. */
+  license?: string;
   /** Your own post: the count becomes a pill that opens its stats. */
   onStatsPress?: () => void;
   /** Paid boost slot: says so in words, right after the time. */
@@ -439,6 +444,7 @@ const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visi
           </Text>
         </>
       ) : null}
+      <PostLicensePill license={license} color={iconColor} />
     </>
   );
 });
@@ -2644,6 +2650,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           currentForKids={localForKids}
           currentSpoilerText={edits.spoilerText ?? item.spoilerText}
           currentQuotePolicy={edits.quotePolicy ?? item.quotePolicy}
+          currentLicense={edits.license ?? item.license}
           currentReplyPolicy={edits.replyPolicy ?? item.replyPolicy}
           currentVisibility={edits.visibility ?? ((item as any).justMe ? "self" : (item.visibility as any))}
           currentLayout={postLayout === "comic" ? "comic" : null}
@@ -2864,7 +2871,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <ShopBoard key={postKey} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-                  <PostMetaItems createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+                  <PostMetaItems license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
                   {showTranslate && <TranslateButton isTranslated={isTranslated} isLoading={translating} detectedLanguage={translationSourceLang} onTranslate={handleTranslate} onShowOriginal={handleShowOriginal} inline />}
                 </View>
                 {actionBar}
@@ -2993,7 +3000,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           />
         )}
         <View className="flex-row flex-wrap items-center gap-3 pt-2" testID="post-stage-meta">
-          <PostMetaItems createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"} count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+          <PostMetaItems license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"} count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
           {showTranslate && (
             <TranslateButton
               isTranslated={isTranslated}
@@ -3351,7 +3358,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         </View>
         {(
           <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 8, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-            <PostMetaItems createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+            <PostMetaItems license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
             {translateButton}
           </View>
         )}
@@ -3625,6 +3632,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             labelled; printed here it read as the view count and undercounted
             by an order of magnitude. */}
         <PostMetaItems
+          license={edits.license ?? item.license}
           createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats}
           visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)}
           icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"}

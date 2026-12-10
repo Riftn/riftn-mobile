@@ -1370,6 +1370,8 @@ export interface EditPostInput {
   quotePolicy?: 'public' | 'followers' | 'nobody';
   /** Who may reply from now on. Replies already made stay. */
   replyPolicy?: 'public' | 'followers' | 'following' | 'mentioned';
+  /** How others may reuse it from now on. 'all-rights-reserved' takes a Creative Commons license off. */
+  license?: string;
   // Opens a followers-only or mentioned-only post up to everyone. Only 'public' is accepted.
   visibility?: 'public';
   articleBody?: string;

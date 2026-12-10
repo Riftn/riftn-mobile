@@ -1331,6 +1331,21 @@
     "noticeMentioned": "Alleen mensen die in het bericht genoemd worden kunnen reageren",
     "refused": "De auteur heeft beperkt wie op dit bericht kan reageren"
   },
+  "postLicense": {
+    "label": "Licentie",
+    "allRightsReserved": "Alle rechten voorbehouden",
+    "desc": {
+      "all-rights-reserved": "Anderen hebben je toestemming nodig om het te hergebruiken",
+      "cc-by": "Iedereen mag het delen en bewerken als ze jou vermelden",
+      "cc-by-sa": "Iedereen mag het delen en bewerken als ze jou vermelden en dezelfde licentie gebruiken",
+      "cc-by-nc": "Iedereen mag het niet-commercieel delen en bewerken als ze jou vermelden",
+      "cc0": "Iedereen mag het overal voor gebruiken, zonder vermelding"
+    },
+    "view": "Lees de licentie",
+    "default": "Standaardlicentie",
+    "defaultDesc": "Nieuwe posts beginnen hiermee. Je kunt het per post aanpassen.",
+    "badge": "Gelicentieerd onder {{license}}. Open om te zien wat is toegestaan."
+  },
   "quotePolicy": {
     "label": "Wie kan citeren",
     "public": "Iedereen",

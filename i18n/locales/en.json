@@ -1505,6 +1505,21 @@
     "noticeMentioned": "Only people mentioned in the post can reply",
     "refused": "The author limited who can reply to this post"
   },
+  "postLicense": {
+    "label": "License",
+    "allRightsReserved": "All rights reserved",
+    "desc": {
+      "all-rights-reserved": "Others need your OK to reuse it",
+      "cc-by": "Anyone can share and adapt it if they credit you",
+      "cc-by-sa": "Anyone can share and adapt it if they credit you and use the same license",
+      "cc-by-nc": "Anyone can share and adapt it for non-commercial use if they credit you",
+      "cc0": "Anyone can use it for anything, no credit needed"
+    },
+    "view": "Read the license",
+    "default": "Default license",
+    "defaultDesc": "New posts start with this. You can change it on each post.",
+    "badge": "Licensed {{license}}. Open to read what it allows."
+  },
   "quotePolicy": {
     "label": "Who can quote",
     "public": "Anyone",

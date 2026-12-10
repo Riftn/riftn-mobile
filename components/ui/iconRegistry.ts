@@ -86,6 +86,7 @@ import CookieIcon from "lucide-react-native/dist/esm/icons/cookie";
 import CopyIcon from "lucide-react-native/dist/esm/icons/copy";
 import CornerDownLeftIcon from "lucide-react-native/dist/esm/icons/corner-down-left";
 import CpuIcon from "lucide-react-native/dist/esm/icons/cpu";
+import CreativeCommonsIcon from "lucide-react-native/dist/esm/icons/creative-commons";
 import CreditCardIcon from "lucide-react-native/dist/esm/icons/credit-card";
 import CropIcon from "lucide-react-native/dist/esm/icons/crop";
 import CrossIcon from "lucide-react-native/dist/esm/icons/cross";
@@ -428,6 +429,7 @@ export const iconRegistry = {
   Copy: CopyIcon,
   CornerDownLeft: CornerDownLeftIcon,
   Cpu: CpuIcon,
+  CreativeCommons: CreativeCommonsIcon,
   CreditCard: CreditCardIcon,
   Crop: CropIcon,
   Cross: CrossIcon,

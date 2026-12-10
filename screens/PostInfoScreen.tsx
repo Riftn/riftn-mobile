@@ -11,7 +11,8 @@ import { tokenLabel } from '../libs/token-label';
  */
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import React, { useMemo, useState } from "react";
-import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking } from "react-native";
+import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "../libs/post-license";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { formatPostDate, parsePostTimestamp } from "../i18n/post-timestamp";
@@ -626,6 +627,28 @@ export default function PostInfoScreen() {
           </Section>
         )}
 
+        {/* License: how others may reuse it. Shown to everyone, same as web. */}
+        {onTab("overview") && (() => {
+          const license = parsePostLicense((post as { license?: string }).license);
+          const cc = ccLicense(license);
+          return (
+            <Section title={t("postLicense.label")}>
+              <Text style={styles.value} testID="post-info-license">{cc ? CC_LICENSE_NAMES[cc] : t("postLicense.allRightsReserved")}</Text>
+              <Text style={[styles.muted, { marginTop: 4 }]}>{t(`postLicense.desc.${license}`)}</Text>
+              {cc ? (
+                <Pressable
+                  onPress={() => { Linking.openURL(CC_LICENSE_URLS[cc]).catch(() => {}); }}
+                  accessibilityRole="link"
+                  hitSlop={8}
+                  style={({ pressed }) => [{ marginTop: 8, alignSelf: "flex-start" }, pressed && { opacity: 0.85 }]}
+                >
+                  <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "600", textDecorationLine: "underline" }}>{t("postLicense.view")}</Text>
+                </Pressable>
+              ) : null}
+            </Section>
+          );
+        })()}
+
         {onTab("overview") && !!post.videoUrl && (
           <TranscriptSection
             key={tokenId}
@@ -661,6 +684,7 @@ export default function PostInfoScreen() {
           initialForKids={post.forKids}
           initialSpoilerText={post.spoilerText}
           initialQuotePolicy={post.quotePolicy}
+          initialLicense={(post as { license?: string }).license}
           initialReplyPolicy={post.replyPolicy}
           initialVisibility={(post as any).justMe ? "self" : (post as any).visibility}
           initialShopLinks={post.shopLinks}
