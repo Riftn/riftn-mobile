@@ -408,7 +408,7 @@ if [ "$MODE" = keys ]; then
     run after "keys-$theme" "" keys "$theme"
   done
   kill "$LOG_PID" 2>/dev/null
-  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]|\[AudioTrace\]' "$OUT/logs/app.log" | cut -c1-1500 > "$OUT/logs/tour.txt" || true
   cat "$OUT/logs/tour.txt"
   exit 0
 fi

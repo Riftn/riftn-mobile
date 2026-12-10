@@ -146,6 +146,7 @@ public class MediaBridgeModule: Module {
     // Watched from the moment the module loads, not only once JS subscribes,
     // so the first press after launch is not missed.
     OnCreate {
+      AudioSessionTrace.install()
       self.sharedVideoObserver = NotificationCenter.default.addObserver(forName: SharedVideoImport.changed, object: nil, queue: .main) { [weak self] _ in
         self?.sendEvent("onSharedVideo", [:])
       }

@@ -120,9 +120,21 @@ export interface UseCallReturn {
 }
 /** A shared screen in a group call: its own uid in the room, and whose it is once the roster says. */
 export interface GroupScreen { uid: number; wallet: string | null }
-const LOCAL_CANVAS: VideoCanvas = {
-  uid: 0, sourceType: VideoSourceType.VideoSourceCamera, renderMode: RenderModeType.RenderModeHidden,
-};
+/**
+ * Plain numbers on purpose (VideoSourceCamera = 0, RenderModeHidden = 1): the
+ * enums would load react-native-agora as the app opens, and on iPhone its
+ * native module switches the audio session to non-mixing playback and
+ * activates it, which stopped the viewer's Spotify, Apple Music or YouTube
+ * Music every time the app opened (Requests board df1f68f6). Agora now loads
+ * only when a call, stage or game voice actually starts, so nothing that runs
+ * while the hook renders may touch its enums (checked in
+ * __tests__/libs/agoraLoadsLate.test.ts).
+ */
+const CAMERA = 0 as VideoSourceType.VideoSourceCamera;
+const REMOTE = 9 as VideoSourceType.VideoSourceRemote;
+const HIDDEN = 1 as RenderModeType.RenderModeHidden;
+const FIT = 2 as RenderModeType.RenderModeFit;
+const LOCAL_CANVAS: VideoCanvas = { uid: 0, sourceType: CAMERA, renderMode: HIDDEN };
 type GroupRemote = { audio: boolean; video: boolean; silenced?: boolean };
 type CallMedia = {
   engine: IRtcEngine; handler: IRtcEngineEventHandler; closed: boolean;
@@ -1055,10 +1067,10 @@ export function useCall(): UseCallReturn {
   const peerAddress = currentCall
     ? currentCall.caller_address === userAddress ? currentCall.recipient_address : currentCall.caller_address : "";
   const remoteCanvas = useMemo<VideoCanvas>(() => ({
-    uid: remoteUid ?? 0, sourceType: VideoSourceType.VideoSourceRemote, renderMode: RenderModeType.RenderModeFit,
+    uid: remoteUid ?? 0, sourceType: REMOTE, renderMode: FIT,
   }), [remoteUid]);
   const peerScreenCanvas = useMemo<VideoCanvas>(() => ({
-    uid: peerScreenUid ?? 0, sourceType: VideoSourceType.VideoSourceRemote, renderMode: RenderModeType.RenderModeFit,
+    uid: peerScreenUid ?? 0, sourceType: REMOTE, renderMode: FIT,
   }), [peerScreenUid]);
   const isRinging = !!currentCall && isConnecting && !isCallActive && currentCall.status === "ringing"
     && currentCall.caller_address === userAddress;
@@ -1105,7 +1117,7 @@ export function useCall(): UseCallReturn {
   const screenShown = peerScreenOn && peerScreenUid != null && isCallActive;
   const groupScreenShown = isCallActive ? groupScreen : null;
   const groupScreenCanvas = useMemo<VideoCanvas>(() => ({
-    uid: groupScreen?.uid ?? 0, sourceType: VideoSourceType.VideoSourceRemote, renderMode: RenderModeType.RenderModeFit,
+    uid: groupScreen?.uid ?? 0, sourceType: REMOTE, renderMode: FIT,
   }), [groupScreen?.uid]);
   return useMemo(() => ({
     peerScreenOn: screenShown, peerScreenCanvas, peerScreenEpoch,
