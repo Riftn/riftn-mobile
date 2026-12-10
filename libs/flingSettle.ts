@@ -31,10 +31,10 @@ const DEFAULT_ON: boolean = false;
 export const DEFAULT_SETTLE_SPEED = 1370;
 export const DEFAULT_SETTLE_POWER = 1.1;
 
-export const settleOn = makeMutable(FLING_SETTLE_PLATFORM && DEFAULT_ON);
+export const settleOn = makeMutable<boolean>(FLING_SETTLE_PLATFORM && DEFAULT_ON);
 export const settleSpeed = makeMutable(DEFAULT_SETTLE_SPEED);
 export const settlePower = makeMutable(DEFAULT_SETTLE_POWER);
-export const settleLog = makeMutable(false);
+export const settleLog = makeMutable<boolean>(false);
 
 type Tune = { on: boolean; rate: number | undefined };
 let tune: Tune = { on: FLING_SETTLE_PLATFORM && DEFAULT_ON, rate: undefined };
