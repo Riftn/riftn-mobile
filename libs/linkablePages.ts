@@ -38,7 +38,7 @@ export const LINKABLE_PAGES: LinkablePage[] = [
   { path: '/stages', labelKey: 'nav.stages', icon: 'Mic' },
   { path: '/arcade', labelKey: 'nav.arcade', icon: 'Gamepad2' },
   { path: '/app/assistant', labelKey: 'nav.assistant', icon: 'Sparkles' },
-  { path: '/prompt', labelKey: 'nav.prompt', icon: 'Wand' },
+  { path: '/feedbuilder', labelKey: 'nav.feedBuilder', icon: 'Wand' },
   { path: '/editor', labelKey: 'creator.editor', icon: 'Film' },
   { path: '/creator', labelKey: 'commandCentre.creator', icon: 'Creator' },
   { path: '/creators', labelKey: 'nav.creators', icon: 'Star' },
