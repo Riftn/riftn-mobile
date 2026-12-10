@@ -28,6 +28,8 @@ import { useUser } from "../context/AuthContext";
 import { dehubAuthHeaders } from "../services/ai.service";
 import { toastError, toastSuccess } from "../libs/toast";
 import { createLogger } from "../libs/logger";
+import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "./useAppTokens";
+import { buyShopItemWithAppTokens } from "../services/app-tokens.service";
 
 const log = createLogger("useStreamShopping");
 
@@ -76,6 +78,17 @@ export interface LiveQuote {
   variantLabel?: string | null;
   /** DHB is ERC20Pausable and currently paused; a transfer would revert. */
   paymentsFrozen: boolean;
+  /** The checkout can write orders paid from the app balance. */
+  tokensCheckout?: boolean;
+  /** Set here, not by the server: this purchase is paid from the app balance. */
+  payWithTokens?: boolean;
+  /** App tokens are on but the checkout can't take them yet: say "opens shortly". */
+  tokensSoon?: boolean;
+}
+
+/** A fresh key per press, so the server turns a double submit into one order. */
+function orderKey(): string {
+  return `shop-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
 function useWallet(): string | null {
@@ -310,6 +323,8 @@ export function useLiveCheckout(
   const wallet = useWallet();
   const queryClient = useQueryClient();
   const key = tokenId == null ? null : String(tokenId);
+  // App tokens on: Shop items are paid from the app balance, not a wallet transfer.
+  const tokensOn = useAppTokensEnabled();
 
   const getQuote = useMutation({
     mutationFn: (target: string | { listingId: string; variantId?: string | null }) => {
@@ -317,7 +332,11 @@ export function useLiveCheckout(
       return callFn<LiveQuote>("live-checkout", { action: "quote", tokenId: key, listingId, variantId: variantId ?? undefined }, wallet).then((quote) => {
         // A checkout that doesn't know options yet would charge the base price and drop the pick.
         if (variantId && !quote?.variantId) throw new Error(i18n.t("stores.optionsCheckoutSoon", "Buying with options opens shortly. Please try again in a little while."));
-        return quote;
+        if (!tokensOn) return quote;
+        const ready = quote.tokensCheckout === true;
+        // The chain freeze doesn't apply to the app balance; a checkout that
+        // can't take tokens yet blocks Buy instead, with its own calm note.
+        return { ...quote, payWithTokens: ready, tokensSoon: !ready, paymentsFrozen: !ready };
       });
     },
   });
@@ -336,6 +355,25 @@ export function useLiveCheckout(
       paidTxHash?: string;
     }) => {
       const { quote, shippingAddress, notes, paidTxHash } = params;
+
+      if (quote.payWithTokens && !paidTxHash) {
+        const paid = await buyShopItemWithAppTokens({
+          listingId: quote.listingId,
+          variantId: quote.variantId,
+          tokenId: key,
+          shippingAddress,
+          notes,
+          tokens: quote.dhbAmount,
+          key: orderKey(),
+        });
+        return {
+          success: true,
+          order: paid.orderId ? { id: paid.orderId } : null,
+          warning: paid.state === "pending"
+            ? i18n.t("stores.orderPending", "Your order is being placed. Your tokens are held and come back if it can't go through.")
+            : undefined,
+        };
+      }
 
       if (quote.paymentsFrozen && !paidTxHash) {
         throw new Error(i18n.t("liveShop.transfersPausedError"));
@@ -383,6 +421,7 @@ export function useLiveCheckout(
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["stream-products", key] });
       queryClient.invalidateQueries({ queryKey: ["store-orders"] });
+      queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       toastSuccess(data.warning || _copy("copy.494c28566f1e", { defaultValue: "Order placed" }));
     },
     onError: (e: any) => {
