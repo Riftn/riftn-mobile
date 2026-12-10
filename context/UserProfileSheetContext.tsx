@@ -79,12 +79,19 @@ const HANDOFF_RELEASE_MS = 3_500;
  */
 const IOS_RETURN_AFTER_MEDIA_MS = 420;
 const MEDIA_ROUTES: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.ImageFeed];
+/** The viewer's own way out, with room to spare, before the profile goes up. */
+const IOS_PROFILE_AFTER_VIEWER_MS = 650;
 
 export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { theme } = useAppTheme();
   const [visible, setVisible] = useState(false);
   const [openComplete, setOpenComplete] = useState(false);
   const handleOpenComplete = useCallback(() => setOpenComplete(true), []);
+  // iPhone: whether the profile's window is really up. UIKit can turn it down
+  // (a video or photo viewer presented over the app), and covering the page
+  // for a window that never came left a blank backdrop that took every tap.
+  const [windowShown, setWindowShown] = useState(Platform.OS !== 'ios');
+  const handleWindowShown = useCallback(() => setWindowShown(true), []);
   const [identifier, setIdentifier] = useState<string | null>(null);
   const [options, setOptions] = useState<ProfileOpenOptions | null>(null);
   const [presentation, setPresentation] = useState<ProfilePresentation>('modal');
@@ -142,6 +149,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     }
     setIdentifier(null);
     setOptions(null);
+    if (Platform.OS === 'ios') setWindowShown(false);
   }, []);
   const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The covered page comes back the moment the profile has slid away: the old
@@ -257,6 +265,29 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
     if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);
     if (returnTimerRef.current) clearTimeout(returnTimerRef.current);
   }, []);
+  // iPhone: the profile window was turned down twice over a video or photo
+  // viewer (a commenter tapped in an old post's comments). Leave the viewer,
+  // then open the profile over the page underneath, instead of nothing.
+  const neverShownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleNeverShown = useCallback(() => {
+    const id = identifierRef.current;
+    const opts = optionsRef.current;
+    hideUserProfile();
+    setWindowShown(false);
+    let route: { name?: string } | undefined;
+    try { route = nav?.isReady() ? nav.getCurrentRoute() : undefined; } catch {}
+    if (!id || !nav || !route?.name || !MEDIA_ROUTES.includes(route.name) || !nav.canGoBack()) return;
+    closingProfileRef.current = null;
+    nav.goBack();
+    if (neverShownTimerRef.current) clearTimeout(neverShownTimerRef.current);
+    neverShownTimerRef.current = setTimeout(() => {
+      neverShownTimerRef.current = null;
+      showUserProfile(id, opts ?? undefined);
+    }, IOS_PROFILE_AFTER_VIEWER_MS);
+  }, [hideUserProfile, nav, showUserProfile]);
+  useEffect(() => () => {
+    if (neverShownTimerRef.current) clearTimeout(neverShownTimerRef.current);
+  }, []);
   // The profile is back in place over its page: the video stage can go.
   const handleProfileBack = useCallback(() => {
     handleOpenComplete();
@@ -350,7 +381,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
   //
   // iPhone too: its profile is a see-through window over this page, and a
   // canvas theme's backdrop has to show through it, not the page underneath.
-  const coverNow = visible && openComplete && presentation === 'modal';
+  const coverNow = visible && openComplete && windowShown && presentation === 'modal';
   const coverLater = useDeferredValue(coverNow);
   const covered = coverNow && coverLater;
   const pageActiveNow = identifier === null || presentation !== 'modal' || (visible && !openComplete);
@@ -393,6 +424,8 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
             onClose={hideUserProfile}
             onOpenComplete={handleProfileBack}
             onCloseComplete={handleCloseComplete}
+            onWindowShown={handleWindowShown}
+            onNeverShown={handleNeverShown}
             initialHeightPct={options?.initialHeightPct}
           />
         </LinkedPlaylistContext.Provider>
