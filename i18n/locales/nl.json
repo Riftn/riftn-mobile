@@ -175,6 +175,14 @@
     "arcadeHint": "Tevreden? Zet het op de Arcade zodat iedereen kan spelen. Dit maakt het openbaar.",
     "shelfTitle": "Gemaakt met Builder"
   },
+  "autoTranslate": {
+    "title": "Automatisch vertalen",
+    "desc": "Vertaalt posts, reacties en chats vanzelf naar jouw taal. Staat het uit, tik dan op Vertalen waar je wilt.",
+    "nudge": "Je ging twee keer terug naar het origineel. Automatisch vertalen uitzetten?",
+    "offNote": "Uit. Tik op Vertalen bij een post als je dat wilt. Zet het weer aan via Instellingen > Weergave.",
+    "on": "Aan",
+    "off": "Uit"
+  },
   "readLanguages": {
     "title": "Talen die ik lees",
     "desc": "Berichten, reacties en chats in deze talen blijven zoals ze geschreven zijn. Maximaal 5.",

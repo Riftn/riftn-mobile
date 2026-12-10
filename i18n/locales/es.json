@@ -175,6 +175,14 @@
     "arcadeHint": "¿Te gusta? Ponlo en el Arcade para que cualquiera pueda jugar. Esto lo hace público.",
     "shelfTitle": "Hecho con Builder"
   },
+  "autoTranslate": {
+    "title": "Traducción automática",
+    "desc": "Traduce publicaciones, comentarios y chats a tu idioma automáticamente. Si está desactivada, toca Traducir en lo que quieras.",
+    "nudge": "Volviste al original dos veces. ¿Desactivar la traducción automática?",
+    "offNote": "Desactivada. Toca Traducir en cualquier publicación cuando quieras. Actívala de nuevo en Ajustes > Apariencia.",
+    "on": "Activada",
+    "off": "Desactivada"
+  },
   "readLanguages": {
     "title": "Idiomas que leo",
     "desc": "Las publicaciones, comentarios y chats en estos idiomas se quedan como se escribieron. Hasta 5.",

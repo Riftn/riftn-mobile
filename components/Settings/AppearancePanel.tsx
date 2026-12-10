@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import Slider from '@react-native-community/slider';
 import LanguageSelectModal from './LanguageSelectModal';
 import ReadLanguagesRows from './ReadLanguagesRows';
+import AutoTranslateRow from './AutoTranslateRow';
 import { SettingsAnchor, SettingsScrollView } from './SettingsAnchor';
 import {
   SectionLabel,
@@ -267,6 +268,9 @@ const AppearancePanel: React.FC = () => {
             setLanguageModalVisible(true);
           }}
         />
+        <SettingsAnchor id="auto-translate">
+          <AutoTranslateRow />
+        </SettingsAnchor>
         <SettingsAnchor id="read-languages">
           <ReadLanguagesRows />
         </SettingsAnchor>

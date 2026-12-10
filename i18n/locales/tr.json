@@ -175,6 +175,14 @@
     "arcadeHint": "Memnun musun? Herkes oynayabilsin diye Arcade'e koy. Bu onu herkese açar.",
     "shelfTitle": "Builder ile yapıldı"
   },
+  "autoTranslate": {
+    "title": "Otomatik çeviri",
+    "desc": "Gönderileri, yorumları ve sohbetleri kendiliğinden dilinize çevirir. Kapalıyken istediğinizde Çevir'e dokunun.",
+    "nudge": "İki kez orijinale döndünüz. Otomatik çeviri kapatılsın mı?",
+    "offNote": "Kapalı. İstediğinizde bir gönderide Çevir'e dokunun. Ayarlar > Görünüm'den tekrar açabilirsiniz.",
+    "on": "Açık",
+    "off": "Kapalı"
+  },
   "readLanguages": {
     "title": "Okuduğum diller",
     "desc": "Bu dillerdeki gönderiler, yorumlar ve sohbetler yazıldığı gibi kalır. En fazla 5.",

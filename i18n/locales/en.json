@@ -175,6 +175,14 @@
     "arcadeHint": "Happy with it? Put it on the Arcade so anyone can play. This makes it public.",
     "shelfTitle": "Made with Builder"
   },
+  "autoTranslate": {
+    "title": "Auto-translate",
+    "desc": "Translate posts, comments and chats into your language by themselves. When off, tap Translate on any one you want.",
+    "nudge": "You went back to the original twice. Turn auto-translate off?",
+    "offNote": "Off. Tap Translate on any post when you want one. Turn it back on in Settings > Appearance.",
+    "on": "On",
+    "off": "Off"
+  },
   "readLanguages": {
     "title": "Languages I read",
     "desc": "Posts, comments and chats in these stay as written. Up to 5.",
