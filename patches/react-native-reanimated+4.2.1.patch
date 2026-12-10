@@ -24,3 +24,132 @@ diff --git a/node_modules/react-native-reanimated/lib/module/common/constants/pl
  /** @knipIgnore */
  export const IS_WINDOWS = Platform.OS === 'windows';
  export const IS_WINDOW_AVAILABLE = isWindowAvailable();
+diff --git a/node_modules/react-native-reanimated/src/hook/useAnimatedStyle.ts b/node_modules/react-native-reanimated/src/hook/useAnimatedStyle.ts
+--- a/node_modules/react-native-reanimated/src/hook/useAnimatedStyle.ts
++++ b/node_modules/react-native-reanimated/src/hook/useAnimatedStyle.ts
+@@ -194,6 +194,36 @@ function runAnimations(
+   }
+ }
+ 
++/**
++ * Same values, arrays and plain objects compared by content. A transform is a
++ * new array on every run, so comparing by reference reads every transform as
++ * changed.
++ */
++function sameStyleValue(a: unknown, b: unknown): boolean {
++  'worklet';
++  if (a === b) {
++    return true;
++  }
++  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) {
++    return false;
++  }
++  if (Array.isArray(a) !== Array.isArray(b)) {
++    return false;
++  }
++  const first = a as Record<string, unknown>;
++  const second = b as Record<string, unknown>;
++  const keys = Object.keys(first);
++  if (keys.length !== Object.keys(second).length) {
++    return false;
++  }
++  for (let i = 0; i < keys.length; i++) {
++    if (!sameStyleValue(first[keys[i]], second[keys[i]])) {
++      return false;
++    }
++  }
++  return true;
++}
++
+ function styleUpdater(
+   viewDescriptors: SharedValue<Descriptor[]>,
+   updater: WorkletFunction<[], AnimatedStyle<any>> | (() => AnimatedStyle<any>),
+@@ -282,6 +312,7 @@ function styleUpdater(
+     };
+ 
+     state.animations = animations;
++    (state as AnimatedState & { hasMoved?: boolean }).hasMoved = true;
+     if (!state.isAnimationRunning) {
+       state.isAnimationCancelled = false;
+       state.isAnimationRunning = true;
+@@ -295,7 +326,16 @@ function styleUpdater(
+     state.isAnimationCancelled = true;
+     state.animations = [];
+ 
+-    if (!shallowEqual(oldValues, newValues) || forceUpdate) {
++    // A style that still holds the values React rendered it with has nothing
++    // to write. Writing them anyway enters every such view in the registry
++    // that is re-applied on each later commit of the tree, scroll frames
++    // included. Once a style has moved it is written as before.
++    const settled = state as AnimatedState & { hasMoved?: boolean };
++    const changed = !sameStyleValue(oldValues, newValues);
++    if (changed) {
++      settled.hasMoved = true;
++    }
++    if (changed || (forceUpdate && settled.hasMoved)) {
+       updateProps(viewDescriptors, newValues, isAnimatedProps);
+     }
+   }
+diff --git a/node_modules/react-native-reanimated/lib/module/hook/useAnimatedStyle.js b/node_modules/react-native-reanimated/lib/module/hook/useAnimatedStyle.js
+--- a/node_modules/react-native-reanimated/lib/module/hook/useAnimatedStyle.js
++++ b/node_modules/react-native-reanimated/lib/module/hook/useAnimatedStyle.js
+@@ -107,6 +107,34 @@ function runAnimations(animation, timestamp, key, result, animationsActive, forc
+     return true;
+   }
+ }
++/**
++ * Same values, arrays and plain objects compared by content. A transform is a
++ * new array on every run, so comparing by reference reads every transform as
++ * changed.
++ */
++function sameStyleValue(a, b) {
++  'worklet';
++
++  if (a === b) {
++    return true;
++  }
++  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) {
++    return false;
++  }
++  if (Array.isArray(a) !== Array.isArray(b)) {
++    return false;
++  }
++  const keys = Object.keys(a);
++  if (keys.length !== Object.keys(b).length) {
++    return false;
++  }
++  for (let i = 0; i < keys.length; i++) {
++    if (!sameStyleValue(a[keys[i]], b[keys[i]])) {
++      return false;
++    }
++  }
++  return true;
++}
+ function styleUpdater(viewDescriptors, updater, state, animationsActive, isAnimatedProps = false, forceUpdate) {
+   'worklet';
+ 
+@@ -180,6 +208,7 @@ function styleUpdater(viewDescriptors, updater, state, animationsActive, isAnima
+       }
+     };
+     state.animations = animations;
++    state.hasMoved = true;
+     if (!state.isAnimationRunning) {
+       state.isAnimationCancelled = false;
+       state.isAnimationRunning = true;
+@@ -191,7 +220,15 @@ function styleUpdater(viewDescriptors, updater, state, animationsActive, isAnima
+   } else {
+     state.isAnimationCancelled = true;
+     state.animations = [];
+-    if (!shallowEqual(oldValues, newValues) || forceUpdate) {
++    // A style that still holds the values React rendered it with has nothing
++    // to write. Writing them anyway enters every such view in the registry
++    // that is re-applied on each later commit of the tree, scroll frames
++    // included. Once a style has moved it is written as before.
++    const changed = !sameStyleValue(oldValues, newValues);
++    if (changed) {
++      state.hasMoved = true;
++    }
++    if (changed || forceUpdate && state.hasMoved) {
+       updateProps(viewDescriptors, newValues, isAnimatedProps);
+     }
+   }
