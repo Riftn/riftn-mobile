@@ -29,6 +29,12 @@ describe('pull to refresh answers every pull', () => {
     expect(src('components/Feed/PullRefreshArea.tsx')).toContain('refreshControl={undefined}');
   });
 
+  it('the list in a pull area is linked to the page swipe back (iOS would cancel it)', () => {
+    const area = src('components/Feed/PullRefreshArea.tsx');
+    expect(area).toMatch(/useContext\(SwipeBackPan\)/);
+    expect(area).toMatch(/simultaneousWithExternalGesture\(backPan\)/);
+  });
+
   it('Messages pulls through PullRefreshArea, not the hidden native spinner', () => {
     const dm = src('screens/DirectMessagesScreen.tsx');
     expect(dm).toContain('<PullRefreshArea');

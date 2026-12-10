@@ -3,6 +3,7 @@ import React, { createContext, forwardRef, useCallback, useContext, useEffect, u
 import { ScrollView, StyleSheet, View, type ScrollViewProps } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { SwipeBackPan } from "../../hooks/useSwipeBack";
 import PullRefreshMark, { PULL_HOLD, PULL_HOLD_MAX_MS } from "./PullRefreshMark";
 import { PULL_CANCEL_MS, PULL_RETURN_MS, pullForDrag, pullShouldRefresh, pullSpringProgress } from "../../libs/pill-pull-motion";
 
@@ -40,7 +41,15 @@ export default function PullRefreshArea({ refreshing, onRefresh, enabled = true,
 }) {
   const scrollY = useSharedValue(0);
   const lastScrollAt = useSharedValue(0);
-  const native = useMemo(() => Gesture.Native(), []);
+  // Linked to the page's swipe back (if any): on iOS the list's own pan
+  // otherwise cancels the back pan, so a sideways drag only went back after
+  // several tries (Messages, Explore). Same link as SwipeBackScroll.
+  const backPan = useContext(SwipeBackPan);
+  const native = useMemo(() => {
+    const gesture = Gesture.Native();
+    if (backPan) gesture.shouldCancelWhenOutside(false).simultaneousWithExternalGesture(backPan);
+    return gesture;
+  }, [backPan]);
   const area = useMemo(() => ({ gesture: native, scrollY, lastScrollAt }), [native, scrollY, lastScrollAt]);
 
   const pull = useSharedValue(0);
