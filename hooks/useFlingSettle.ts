@@ -1,0 +1,270 @@
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
+import { runOnJS, scrollTo, useAnimatedRef, useEvent, useSharedValue } from 'react-native-reanimated';
+import {
+  FLING_SETTLE_PLATFORM,
+  settleDistance,
+  settleLog,
+  settleOn,
+  settlePower,
+  settleSpeed,
+  settleTime,
+  useFlingTune,
+} from '../libs/flingSettle';
+
+const IDLE = 0;
+/** The finger is up and the system scroller is gliding. */
+const GLIDE = 1;
+/** The last stretch, placed frame by frame from here. */
+const SETTLE = 2;
+/** This fling is left to the system all the way (it ends at an edge). */
+const LEFT = 3;
+
+const EVENTS = ['onScroll', 'onScrollBeginDrag', 'onScrollEndDrag', 'onMomentumScrollEnd'];
+/** Slower than this (dp/s) there is nothing left to shape. */
+const MIN_SPEED = 30;
+/** A glide with no scroll event for this long (ms) has ended. */
+const GLIDE_SILENCE_MS = 400;
+/** A placed offset and the offset reported back agree within this (dp). */
+const SAME_OFFSET = 0.6;
+/** A move this large (dp) that was not ours is a jump, not a correction. */
+const JUMP = 150;
+
+function logSettle(speed: number, seconds: number, distance: number) {
+  console.warn(`[settle] ${Math.round(speed)} dp/s, rests in ${seconds.toFixed(2)}s over ${Math.round(distance)} dp`);
+}
+
+type ScrollHandle = { getNativeScrollRef?: () => unknown } | null;
+
+/**
+ * Brings a vertical list's fling to rest along libs/flingSettle's curve.
+ *
+ * The system scroller runs the fling until it has slowed to the settle speed.
+ * From there the offset is placed every frame on the UI thread, which stops
+ * the system scroller, so the two never drive the list together. A row that
+ * changes height above the viewport still moves the offset under us (the
+ * list's own position keeping): that move is read back from the next scroll
+ * event and carried, so the post being read stays put.
+ *
+ * A finger on the list ends it: `cancel` from the list's onTouchStart, and the
+ * drag itself on the UI thread. Momentum-end still comes from the scroll view,
+ * a few frames after the last placed offset.
+ */
+export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
+  const tune = useFlingTune();
+  const scrollRef = useAnimatedRef<any>();
+  const attached = useRef<unknown>(null);
+
+  const phase = useSharedValue(IDLE);
+  const looping = useSharedValue(false);
+  /** Timestamp of the frame being built, 0 while no loop runs. */
+  const frameAt = useSharedValue(0);
+  const eventAt = useSharedValue(0);
+  const maxY = useSharedValue(0);
+  // The last three glide samples, newest first.
+  const y0 = useSharedValue(0);
+  const y1 = useSharedValue(0);
+  const y2 = useSharedValue(0);
+  const t0 = useSharedValue(0);
+  const t1 = useSharedValue(0);
+  const t2 = useSharedValue(0);
+  const samples = useSharedValue(0);
+  const wasFast = useSharedValue(false);
+  // The settle: where it rests, when it began, how long it takes.
+  const restY = useSharedValue(0);
+  const direction = useSharedValue(1);
+  const beganAt = useSharedValue(0);
+  const duration = useSharedValue(0);
+  const placed = useSharedValue(NaN);
+  const placedBefore = useSharedValue(NaN);
+  const confirmed = useSharedValue(false);
+  const reportedY = useSharedValue(0);
+
+  const handler = useEvent<any>((event: any) => {
+    'worklet';
+    if (!settleOn.value) return;
+    const name: string = event.eventName;
+
+    const loop = () => {
+      if (looping.value) return;
+      looping.value = true;
+      const step = (now: number) => {
+        const before = frameAt.value;
+        frameAt.value = now;
+        if (eventAt.value < 0) eventAt.value = now;
+        if (phase.value === SETTLE) {
+          // An offset placed in this frame is on screen in the next one.
+          const ahead = before > 0 ? Math.min(34, Math.max(4, now - before)) : 8;
+          const left = duration.value - (now + ahead - beganAt.value) / 1000;
+          let y = restY.value - direction.value * settleDistance(left, settleSpeed.value, settlePower.value);
+          let done = left <= 0;
+          if (y <= 0) {
+            y = 0;
+            done = true;
+          } else if (maxY.value > 0 && y >= maxY.value) {
+            y = maxY.value;
+            done = true;
+          }
+          placedBefore.value = placed.value;
+          placed.value = y;
+          scrollTo(scrollRef, 0, y, false);
+          if (done) phase.value = IDLE;
+        } else if (phase.value === GLIDE && now - eventAt.value > GLIDE_SILENCE_MS) {
+          phase.value = IDLE;
+        }
+        if (phase.value === GLIDE || phase.value === SETTLE) {
+          requestAnimationFrame(step);
+        } else {
+          looping.value = false;
+          frameAt.value = 0;
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    if (name.endsWith('onScrollBeginDrag')) {
+      phase.value = IDLE;
+      return;
+    }
+    if (name.endsWith('onScrollEndDrag')) {
+      phase.value = GLIDE;
+      samples.value = 0;
+      wasFast.value = false;
+      eventAt.value = -1;
+      loop();
+      return;
+    }
+    if (name.endsWith('onMomentumScrollEnd')) {
+      if (phase.value !== SETTLE) phase.value = IDLE;
+      return;
+    }
+    if (!name.endsWith('onScroll')) return;
+
+    const y: number = event.contentOffset.y;
+    maxY.value = event.contentSize.height - event.layoutMeasurement.height;
+
+    if (phase.value === GLIDE) {
+      const t = frameAt.value;
+      if (t <= 0) return;
+      eventAt.value = t;
+      if (t === t0.value && samples.value > 0) {
+        y0.value = y;
+        return;
+      }
+      y2.value = y1.value;
+      t2.value = t1.value;
+      y1.value = y0.value;
+      t1.value = t0.value;
+      y0.value = y;
+      t0.value = t;
+      samples.value += 1;
+      if (samples.value < 3) return;
+      const newer = (t0.value - t1.value) / 1000;
+      const older = (t1.value - t2.value) / 1000;
+      if (newer <= 0 || older <= 0 || newer + older > 0.12) return;
+      const speedNew = (y0.value - y1.value) / newer;
+      const speedOld = (y1.value - y2.value) / older;
+      const speed = (y0.value - y2.value) / (newer + older);
+      const fast = Math.abs(speed);
+      const limit = settleSpeed.value;
+      if (fast > limit) {
+        wasFast.value = true;
+        return;
+      }
+      if (fast < MIN_SPEED) return;
+      // Two steady readings in one direction: a height correction above the
+      // viewport moves the offset too, and reads as a speed that is not real.
+      if (speedNew * speedOld <= 0) return;
+      if (Math.abs(speedNew - speedOld) > Math.max(0.25 * fast, 130)) return;
+      // A fling that began faster is taken as it crosses the line, not later.
+      if (wasFast.value && fast < 0.8 * limit) {
+        phase.value = LEFT;
+        return;
+      }
+      const seconds = settleTime(fast, limit, settlePower.value);
+      const distance = settleDistance(seconds, limit, settlePower.value);
+      const sign = speed > 0 ? 1 : -1;
+      const rest = y + sign * distance;
+      // Ending at an edge: the system's own edge effect finishes it.
+      if (rest <= 0 || rest >= maxY.value) {
+        phase.value = LEFT;
+        return;
+      }
+      restY.value = rest;
+      direction.value = sign;
+      beganAt.value = t;
+      duration.value = seconds;
+      placed.value = NaN;
+      placedBefore.value = NaN;
+      confirmed.value = false;
+      reportedY.value = y;
+      phase.value = SETTLE;
+      if (settleLog.value) runOnJS(logSettle)(speed, seconds, distance);
+      return;
+    }
+
+    if (phase.value === SETTLE) {
+      const ours =
+        Math.abs(y - placed.value) <= SAME_OFFSET || Math.abs(y - placedBefore.value) <= SAME_OFFSET;
+      if (ours) {
+        confirmed.value = true;
+        reportedY.value = y;
+        return;
+      }
+      // Until the first placed offset comes back, the system is still moving it.
+      if (!confirmed.value) {
+        reportedY.value = y;
+        return;
+      }
+      const moved = y - reportedY.value;
+      reportedY.value = y;
+      if (Math.abs(moved) > JUMP) {
+        phase.value = IDLE;
+        return;
+      }
+      restY.value += moved;
+    }
+  }, EVENTS) as unknown as { workletEventHandler?: { registerForEvents(tag: number): void; unregisterFromEvents(tag: number): void } };
+
+  const active = FLING_SETTLE_PLATFORM && tune.on;
+
+  // The list's scroll view can arrive after the first render (a skeleton
+  // stands in for the list while it loads), so look on every render.
+  useEffect(() => {
+    if (!active) return;
+    const handle = listRef.current as ScrollHandle;
+    const node = handle?.getNativeScrollRef?.() ?? handle;
+    if (!node || node === attached.current) return;
+    try {
+      scrollRef(node as never);
+      attached.current = node;
+    } catch {
+      /* not a scroll view yet */
+    }
+  });
+
+  useEffect(() => {
+    if (!active) return;
+    const events = handler.workletEventHandler;
+    const observe = (scrollRef as unknown as { observe?: (fn: (tag: number | null) => (() => void) | void) => () => void }).observe;
+    if (!events || !observe) return;
+    return observe((tag) => {
+      if (!tag) return;
+      events.registerForEvents(tag);
+      return () => events.unregisterFromEvents(tag);
+    });
+  }, [active, handler, scrollRef]);
+
+  useEffect(() => {
+    if (!active) phase.value = IDLE;
+  }, [active, phase]);
+
+  const cancel = useCallback(() => {
+    if (phase.value === SETTLE) phase.value = IDLE;
+  }, [phase]);
+  const isSettling = useCallback(() => phase.value === SETTLE, [phase]);
+
+  return useMemo(
+    () => ({ active, rate: FLING_SETTLE_PLATFORM ? tune.rate : undefined, cancel, isSettling }),
+    [active, tune.rate, cancel, isSettling],
+  );
+}

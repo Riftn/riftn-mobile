@@ -1,5 +1,6 @@
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
+import { useFlingSettle } from "../../hooks/useFlingSettle";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
 import { useLaunchMotionStarted } from "../../libs/bootReveal";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -412,6 +413,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const visibleKeysRef = useRef<Set<string>>(new Set());
   const visibleCountIdsRef = useRef<number[]>([]);
   const listRef = useRef<FlashListRef<FeedRow>>(null);
+  // The last stretch of a fling, brought to rest cleanly (hooks/useFlingSettle).
+  const flingSettle = useFlingSettle(listRef);
   // Posts (not videos) currently reported to their view tracker, by list key.
   const visibleTokensRef = useRef<Map<string, TokenId>>(new Map());
   const prevYRef = useRef(0);
@@ -1525,8 +1528,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   // Handle touch start to close filter panel immediately
   const handleTouchStart = useCallback(() => {
+    flingSettle.cancel();
     onScrollBegin?.();
-  }, [onScrollBegin]);
+  }, [onScrollBegin, flingSettle]);
 
   // HomeScreen draws the bead over the header, joined to the pill.
   const beadOwner = useRef(Symbol("new-posts-bead")).current;
@@ -1625,7 +1629,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         onMomentumScrollEnd={handleMomentumScrollEnd}
         // The Home header follows native scrolling on the UI thread, including on 120 Hz phones.
         // Standalone lists use the less frequent JS offset callback.
-        scrollEventThrottle={scrollHandler ? 16 : 24}
+        // A settling fling reads every offset back (hooks/useFlingSettle).
+        scrollEventThrottle={scrollHandler || flingSettle.active ? 16 : 24}
+        decelerationRate={flingSettle.rate}
         // Visibility, autoplay and view tracking for feed posts
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
