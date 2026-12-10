@@ -35,7 +35,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { toastError } from "../libs";
 import { requestAccountDeactivation, requestAccountErasure } from "../services/accountErasure.service";
 import { Image } from "expo-image";
-import type { AppThemeName } from "../theme/colors";
+import { colors, type AppThemeName } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs } from '../components/page/PageKit';
@@ -140,7 +140,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const [freeDmModalVisible, setFreeDmModalVisible] = useState(false);
   const { t } = useTranslation();
   const rtl = useRtlRows();
-  const { theme, themeChoice, isLight, setTheme, pageColors } = useAppTheme();
+  const { theme, themeChoice, isLight, setTheme } = useAppTheme();
   const toggleMode = () => {
     if (!isLight) previousDark = themeChoice;
     setTheme(isLight ? previousDark : "system-light");
@@ -249,7 +249,9 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           onPress={toggleMode}
           className="w-11 h-11 items-center justify-center"
         >
-          <Icon name={isLight ? "Moon" : "Sun"} size={20} color={pageColors.foreground} />
+          {/* Same ink as the header's back arrow. pageColors.foreground stayed
+              white on System Light, so the moon drew white on the light pill. */}
+          <Icon name={isLight ? "Moon" : "Sun"} size={20} color={colors.neutrals[100]} />
         </Pressable>
       }
       leftContent={<Image source={themePageIcon(theme, 'settings')} style={{ width: 24, height: 24, marginRight: 2 }} contentFit="contain" />}
