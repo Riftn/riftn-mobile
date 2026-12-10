@@ -773,8 +773,13 @@ const styles = StyleSheet.create({
 const ImageViewerScreen = () => {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
+  // Once only: a swipe and a tap on X (or a late second call) must never pop
+  // the page under the viewer too.
+  const closed = useRef(false);
   const close = useCallback(() => {
-    if (navigation.canGoBack()) navigation.goBack();
+    if (closed.current || !navigation.canGoBack()) return;
+    closed.current = true;
+    navigation.goBack();
   }, [navigation]);
   return <ImageViewer params={route?.params} onClose={close} />;
 };
