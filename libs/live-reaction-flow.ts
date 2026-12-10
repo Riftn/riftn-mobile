@@ -44,7 +44,15 @@ export const REACTION_LANE_WIDTH = 120;
  * with y running down. `fromX`/`fromY` is the point it bursts out of (the
  * like button), which may sit below or beside the lane itself.
  */
-export interface FountainLane { w: number; h: number; fromX: number; fromY: number }
+export interface FountainLane {
+  w: number; h: number; fromX: number; fromY: number;
+  /**
+   * The like counter, when one is on screen, in the same coordinates. Each
+   * reaction rises as usual and is then pulled into it, shrinking and going
+   * see-through on the way, as if the counter drew it in.
+   */
+  toX?: number; toY?: number;
+}
 
 export interface ReactionPose {
   /** px from the point it burst out of, positive is right */
@@ -91,6 +99,9 @@ export function fountainDuration(seed: number, own: boolean): number {
   return Math.round(2100 + (1 - fountainDepth(seed, false)) * 1600 + spread(seed, 2) * 400);
 }
 
+/** How far through its climb a reaction is when the like counter starts to pull it. */
+export const COUNTER_PULL_FROM = 0.34;
+
 function cubic(a: number, b: number, c: number, d: number, p: number): number {
   'worklet';
   const q = 1 - p;
@@ -122,8 +133,24 @@ export function fountainPose(seed: number, own: boolean, t: number, lane: Founta
     : u < 0.26 ? 1.25 - 0.25 * smooth((u - 0.1) / 0.16)
     : u > 0.7 ? 1 - 0.35 * smooth((u - 0.7) / 0.3)
     : 1;
+  const tone = own ? 1 : 0.62 + 0.38 * depth;
+  if (lane.toX != null && lane.toY != null) {
+    // The pull starts gently part way up and is strongest at the counter.
+    const k = u <= COUNTER_PULL_FROM ? 0 : Math.pow((u - COUNTER_PULL_FROM) / (1 - COUNTER_PULL_FROM), 2.4);
+    const swell = u < 0.1 ? 0.45 + 0.8 * (1 - Math.pow(1 - u / 0.1, 3))
+      : u < 0.26 ? 1.25 - 0.25 * smooth((u - 0.1) / 0.16)
+      : 1;
+    const arrive = u < 0.05 ? smooth(u / 0.05) : u > 0.94 ? 1 - smooth((u - 0.94) / 0.06) : 1;
+    return {
+      x: x + (lane.toX - lane.fromX - x) * k,
+      y: y + (lane.toY - lane.fromY - y) * k,
+      rotate: lean * (1 - k),
+      scale: swell * (1 - 0.76 * k),
+      opacity: arrive * tone * (1 - 0.8 * smooth(k)),
+    };
+  }
   const fade = u < 0.05 ? smooth(u / 0.05) : u > 0.66 ? 1 - smooth((u - 0.66) / 0.34) : 1;
-  return { x, y, rotate: lean, scale, opacity: fade * (own ? 1 : 0.62 + 0.38 * depth) };
+  return { x, y, rotate: lean, scale, opacity: fade * tone };
 }
 
 /**
