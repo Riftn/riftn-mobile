@@ -764,6 +764,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
       transparent
       animationType="none"
       statusBarTranslucent
+      // Without it the Modal window stops short of the nav bar and paints
+      // that strip light grey under the sheet.
+      navigationBarTranslucent
       onRequestClose={isBusy ? undefined : closeSheet}
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
