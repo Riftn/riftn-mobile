@@ -28,6 +28,8 @@ const GLIDE_SILENCE_MS = 400;
 const SAME_OFFSET = 0.6;
 /** A move this large (dp) that was not ours is a jump, not a correction. */
 const JUMP = 150;
+/** Placed offsets kept to recognise our own scroll events, which trail by a few frames. */
+const KEPT = 8;
 
 function logSettle(speed: number, seconds: number, distance: number) {
   console.warn(`[settle] ${Math.round(speed)} dp/s, rests in ${seconds.toFixed(2)}s over ${Math.round(distance)} dp`);
@@ -74,10 +76,11 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
   const direction = useSharedValue(1);
   const beganAt = useSharedValue(0);
   const duration = useSharedValue(0);
-  const placed = useSharedValue(NaN);
-  const placedBefore = useSharedValue(NaN);
+  // Placed offsets, newest first, and how many were placed since the one last reported back.
+  const placed = useSharedValue<number[]>([]);
+  const unreported = useSharedValue(0);
   const confirmed = useSharedValue(false);
-  const reportedY = useSharedValue(0);
+  const lastWasOurs = useSharedValue(false);
 
   const handler = useEvent<any>((event: any) => {
     'worklet';
@@ -104,8 +107,8 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
             y = maxY.value;
             done = true;
           }
-          placedBefore.value = placed.value;
-          placed.value = y;
+          placed.value = [y].concat(placed.value.slice(0, KEPT - 1));
+          unreported.value += 1;
           scrollTo(scrollRef, 0, y, false);
           if (done) phase.value = IDLE;
         } else if (phase.value === GLIDE && now - eventAt.value > GLIDE_SILENCE_MS) {
@@ -193,30 +196,35 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
       direction.value = sign;
       beganAt.value = t;
       duration.value = seconds;
-      placed.value = NaN;
-      placedBefore.value = NaN;
+      placed.value = [];
+      unreported.value = 0;
       confirmed.value = false;
-      reportedY.value = y;
+      lastWasOurs.value = false;
       phase.value = SETTLE;
       if (settleLog.value) runOnJS(logSettle)(speed, seconds, distance);
       return;
     }
 
     if (phase.value === SETTLE) {
-      const ours =
-        Math.abs(y - placed.value) <= SAME_OFFSET || Math.abs(y - placedBefore.value) <= SAME_OFFSET;
-      if (ours) {
-        confirmed.value = true;
-        reportedY.value = y;
-        return;
+      const kept = placed.value;
+      for (let i = 0; i < kept.length; i++) {
+        if (Math.abs(y - kept[i]) <= SAME_OFFSET) {
+          confirmed.value = true;
+          lastWasOurs.value = true;
+          unreported.value = i;
+          return;
+        }
       }
       // Until the first placed offset comes back, the system is still moving it.
-      if (!confirmed.value) {
-        reportedY.value = y;
-        return;
-      }
-      const moved = y - reportedY.value;
-      reportedY.value = y;
+      if (!confirmed.value || kept.length === 0) return;
+      // Not one of ours: the content moved under the offset. Measure the move
+      // from the offset that was due to be reported next. Only right after one
+      // of ours, so a run of strangers can never feed on itself.
+      if (!lastWasOurs.value) return;
+      lastWasOurs.value = false;
+      const due = Math.min(kept.length - 1, Math.max(0, unreported.value - 1));
+      const moved = y - kept[due];
+      unreported.value = due;
       if (Math.abs(moved) > JUMP) {
         phase.value = IDLE;
         return;
