@@ -7202,6 +7202,7 @@
     "coopInviteText": "Vecht naast mij in {{title}} op Riftn"
   },
   "arcade": {
+    "voice": {"people": "Voicechat", "micOn": "Microfoon aan", "micOff": "Microfoon uit", "everyone": "Iedereen in de kamer hoort je", "nearby": "Spelers dicht bij je horen je", "joining": "Voice wordt verbonden…", "soon": "Voicechat gaat binnenkort aan", "failed": "Voice kon niet verbinden. Tik op de microfoon om het opnieuw te proberen.", "signIn": "Log in om voice te gebruiken", "signInButton": "Inloggen", "micBlockedApp": "Geef Riftn toegang tot de microfoon in je telefooninstellingen", "micBlocked": "Geef deze site toegang tot je microfoon om te praten", "tapToHear": "Tik om stemmen te horen", "empty": "Er is hier nog niemand anders", "talking": "Praat", "tooFar": "Te ver weg om te horen", "notInVoice": "Niet in voice", "mutedByYou": "Gedempt", "mutePlayer": "{{name}} dempen", "unmutePlayer": "{{name}} niet meer dempen", "hint": "Tik op de microfoon om hem aan te laten. Houd hem ingedrukt om alleen te praten zolang je drukt."},
     "goLive": {"button": "Ga live", "playing": "Speelt {{game}}", "backToGame": "Terug naar game", "live": "LIVE", "showStream": "Stream tonen"},
     "riftnOriginals": "Originele Riftn-games",
     "otherGames": "Andere games",

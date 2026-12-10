@@ -7207,6 +7207,7 @@
     "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
+    "voice": {"people": "Voice chat", "micOn": "Mic on", "micOff": "Mic off", "everyone": "Everyone in the room can hear you", "nearby": "Players near you can hear you", "joining": "Joining voice…", "soon": "Voice chat switches on soon", "failed": "Voice could not connect. Tap the mic to try again.", "signIn": "Sign in to use voice", "signInButton": "Sign in", "micBlockedApp": "Allow Riftn to use the microphone in your phone settings", "micBlocked": "Allow the microphone for this site to talk", "tapToHear": "Tap to hear voices", "empty": "Nobody else is here yet", "talking": "Talking", "tooFar": "Too far to hear", "notInVoice": "Not in voice", "mutedByYou": "Muted", "mutePlayer": "Mute {{name}}", "unmutePlayer": "Unmute {{name}}", "hint": "Tap the mic to leave it on. Hold it to talk only while pressed."},
     "goLive": {"button": "Go live", "playing": "Playing {{game}}", "backToGame": "Back to game", "live": "LIVE", "showStream": "Show stream"},
     "riftnOriginals": "Riftn originals",
     "otherGames": "Other games",

@@ -13,6 +13,7 @@ import type { WebView } from 'react-native-webview';
 import { io, type Socket } from 'socket.io-client';
 import env from '../config/env';
 import { getAuthToken } from './auth.utils';
+import { gameVoice, type VoiceRoster, type VoiceVolumes } from './game-voice';
 
 export type ArenaChoice = { mode: 'quick' } | { mode: 'private'; code?: string };
 
@@ -190,6 +191,10 @@ export function useArenaSession(webRef: RefObject<WebView | null>, choice: Arena
         if (seat) toGame('closed', GONE);
       });
       for (const ev of link.toGame) socket.on(ev, (data: unknown) => toGame(ev, data));
+      // Voice is this screen's business, not the game's: who is in the room and
+      // how loud each of them is for this player (libs/game-voice).
+      socket.on('voice', (data: VoiceRoster) => gameVoice.roster(data));
+      socket.on('vol', (data: VoiceVolumes) => gameVoice.volumes(data));
     });
 
     return () => {
@@ -197,6 +202,7 @@ export function useArenaSession(webRef: RefObject<WebView | null>, choice: Arena
       socket?.emit('leave');
       socket?.disconnect();
       socketRef.current = null;
+      gameVoice.roster(null);
     };
   }, [mode, code, webRef, link]);
 
