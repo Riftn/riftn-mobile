@@ -7873,6 +7873,7 @@
     "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
+    "goLive": {"button": "Canlı yayına geç", "playing": "{{game}} oynuyor", "backToGame": "Oyuna dön", "live": "CANLI", "showStream": "Yayını göster"},
     "riftnOriginals": "Riftn orijinalleri",
     "otherGames": "Diğer oyunlar",
     "hideListing": "Arcade’de gizle",

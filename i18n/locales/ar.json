@@ -7039,6 +7039,7 @@
     "coopInviteText": "قاتل بجانبي في {{title}} على Riftn"
   },
   "arcade": {
+    "goLive": {"button": "ابدأ بثًا مباشرًا", "playing": "ألعب {{game}}", "backToGame": "العودة إلى اللعبة", "live": "مباشر", "showStream": "عرض البث"},
     "riftnOriginals": "ألعاب Riftn الأصلية",
     "otherGames": "ألعاب أخرى",
     "hideListing": "إخفاء من الأركيد",

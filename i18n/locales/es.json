@@ -7015,6 +7015,7 @@
     "coopInviteText": "Lucha a mi lado en {{title}} en Riftn"
   },
   "arcade": {
+    "goLive": {"button": "Transmitir en vivo", "playing": "Jugando a {{game}}", "backToGame": "Volver al juego", "live": "EN VIVO", "showStream": "Ver directo"},
     "riftnOriginals": "Originales de Riftn",
     "otherGames": "Otros juegos",
     "hideListing": "Ocultar del Arcade",
