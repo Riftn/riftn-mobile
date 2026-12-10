@@ -5,6 +5,17 @@
  */
 export function handleScrollTuneLink(url: string | null | undefined): boolean {
   if (!/^dehub:\/\/scroll-tune\//i.test(url ?? '')) return false;
+  const probe = /^dehub:\/\/scroll-tune\/props(-dump)?$/i.exec(url ?? '');
+  if (probe) {
+    try {
+      const { startAnimatedPropsProbe, dumpAnimatedPropsProbe } = require('./animatedPropsProbe') as typeof import('./animatedPropsProbe');
+      if (probe[1]) dumpAnimatedPropsProbe();
+      else startAnimatedPropsProbe();
+    } catch {
+      /* the probe is optional */
+    }
+    return true;
+  }
   try {
     const { applyScrollTuneLink } = require('./flingSettle') as typeof import('./flingSettle');
     applyScrollTuneLink(url);
