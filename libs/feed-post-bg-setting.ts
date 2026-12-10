@@ -1,0 +1,37 @@
+/**
+ * "Post backgrounds in feeds" (Settings > Appearance > Layout). Off by default.
+ *
+ * Creators pick a backdrop for their text posts (hold your profile header). It
+ * always shows on their profile and on an opened post; this switch lets a
+ * reader see it on Home too. Per device, same key as web's
+ * src/lib/feed-post-bg-setting.ts. MMKV so the feed reads it during render.
+ *
+ * @module libs/feed-post-bg-setting
+ */
+
+import { storage } from './storage';
+
+const KEY = 'riftn.feedPostBg';
+const listeners = new Set<() => void>();
+
+export function subscribeFeedPostBg(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export function feedPostBgEnabled(): boolean {
+  try {
+    return storage.getString(KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function setFeedPostBgEnabled(enabled: boolean): void {
+  try {
+    storage.set(KEY, enabled ? 'on' : 'off');
+  } catch {
+    // Storage unavailable; the choice just will not persist.
+  }
+  listeners.forEach((listener) => listener());
+}
