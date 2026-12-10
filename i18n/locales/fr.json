@@ -8488,6 +8488,12 @@
       "covers": "Choisir une miniature",
       "useFrame": "Utiliser cette image comme miniature"
     },
+    "expand": {
+      "menu": "Développer",
+      "done": "Brouillon développé. Relisez-le avant de publier.",
+      "undo": "Annuler",
+      "soon": "Développer arrive bientôt. Réessayez plus tard."
+    },
     "liveTiming": {
       "later": "Programmer pour plus tard",
       "laterHint": "Vos abonnés reçoivent un rappel avant le début.",

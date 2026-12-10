@@ -8675,6 +8675,12 @@
       "covers": "Pick a cover",
       "useFrame": "Use this frame as the cover"
     },
+    "expand": {
+      "menu": "Expand",
+      "done": "Draft expanded. Check it before you post.",
+      "undo": "Undo",
+      "soon": "Expand is coming shortly. Try again later."
+    },
     "liveTiming": {
       "later": "Schedule for later",
       "laterHint": "Followers get a reminder before you start.",

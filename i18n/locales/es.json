@@ -8484,6 +8484,12 @@
       "covers": "Elige una portada",
       "useFrame": "Usar este fotograma como portada"
     },
+    "expand": {
+      "menu": "Ampliar",
+      "done": "Borrador ampliado. Revísalo antes de publicar.",
+      "undo": "Deshacer",
+      "soon": "Ampliar llegará pronto. Inténtalo más tarde."
+    },
     "liveTiming": {
       "later": "Programar para más tarde",
       "laterHint": "Tus seguidores reciben un aviso antes de empezar.",
