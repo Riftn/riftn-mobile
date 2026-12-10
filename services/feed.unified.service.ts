@@ -116,6 +116,8 @@ export interface UnifiedFeedItem {
   hiddenLinkPreviews?: string[];
   /** Who may quote it; absent means anyone. */
   quotePolicy?: "public" | "followers" | "nobody";
+  /** Creative Commons license id (libs/post-license); absent means all rights reserved. */
+  license?: string;
   /** A quote whose quoted author took their post back out of it. */
   quoteRevoked?: boolean;
   /** Who may reply; absent means anyone. */

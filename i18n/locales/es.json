@@ -1331,6 +1331,21 @@
     "noticeMentioned": "Solo la gente mencionada en la publicación puede responder",
     "refused": "El autor limitó quién puede responder a esta publicación"
   },
+  "postLicense": {
+    "label": "Licencia",
+    "allRightsReserved": "Todos los derechos reservados",
+    "desc": {
+      "all-rights-reserved": "Otros necesitan tu permiso para reutilizarlo",
+      "cc-by": "Cualquiera puede compartirlo y adaptarlo si te da crédito",
+      "cc-by-sa": "Cualquiera puede compartirlo y adaptarlo si te da crédito y usa la misma licencia",
+      "cc-by-nc": "Cualquiera puede compartirlo y adaptarlo sin fines comerciales si te da crédito",
+      "cc0": "Cualquiera puede usarlo para lo que sea, sin dar crédito"
+    },
+    "view": "Leer la licencia",
+    "default": "Licencia predeterminada",
+    "defaultDesc": "Las publicaciones nuevas empiezan con esta. Puedes cambiarla en cada publicación.",
+    "badge": "Con licencia {{license}}. Ábrelo para ver lo que permite."
+  },
   "quotePolicy": {
     "label": "Quién puede citar",
     "public": "Cualquiera",

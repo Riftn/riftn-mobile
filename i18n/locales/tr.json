@@ -2186,6 +2186,21 @@
     "noticeMentioned": "Yalnızca gönderide bahsedilen kişiler yanıtlayabilir",
     "refused": "Yazar bu gönderiyi kimlerin yanıtlayabileceğini sınırladı"
   },
+  "postLicense": {
+    "label": "Lisans",
+    "allRightsReserved": "Tüm hakları saklıdır",
+    "desc": {
+      "all-rights-reserved": "Başkalarının yeniden kullanmak için iznine ihtiyacı var",
+      "cc-by": "Herkes seni kaynak göstererek paylaşabilir ve uyarlayabilir",
+      "cc-by-sa": "Herkes seni kaynak göstererek ve aynı lisansla paylaşabilir ve uyarlayabilir",
+      "cc-by-nc": "Herkes seni kaynak göstererek ticari olmayan amaçla paylaşabilir ve uyarlayabilir",
+      "cc0": "Herkes istediği gibi kullanabilir, kaynak göstermeye gerek yok"
+    },
+    "view": "Lisansı oku",
+    "default": "Varsayılan lisans",
+    "defaultDesc": "Yeni gönderiler bununla başlar. Her gönderide değiştirebilirsin.",
+    "badge": "{{license}} lisanslı. Neye izin verdiğini görmek için aç."
+  },
   "quotePolicy": {
     "label": "Kimler alıntılayabilir",
     "public": "Herkes",

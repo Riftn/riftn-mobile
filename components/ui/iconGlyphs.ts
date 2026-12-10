@@ -86,6 +86,7 @@ export const iconGlyphs: Partial<Record<string, string>> = {
   Copy: "\ue0a2",
   CornerDownLeft: "\ue0a5",
   Cpu: "\ue0ad",
+  CreativeCommons: "\ue3b6",
   CreditCard: "\ue0ae",
   Crop: "\ue0af",
   Cross: "\ue1e5",

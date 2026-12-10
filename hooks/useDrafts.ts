@@ -81,6 +81,8 @@ export interface Draft {
   visibility?: "public" | "followers" | "direct" | "self";
   contentWarning?: string | null;
   quotePolicy?: "public" | "followers" | "nobody";
+  /** The license picked for this post; absent follows the account default. */
+  license?: string;
   replyPolicy?: "public" | "followers" | "following" | "mentioned";
   /** Alt text per image, in `imageUris` order, and for the video. */
   imageAlts?: (string | null)[];
@@ -166,6 +168,7 @@ const fromRow = (row: any): Draft => ({
   visibility: row.metadata?.payload?.visibility,
   contentWarning: row.metadata?.payload?.contentWarning,
   quotePolicy: row.metadata?.payload?.quotePolicy,
+  license: row.metadata?.payload?.license,
   replyPolicy: row.metadata?.payload?.replyPolicy,
   createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
   remoteId: row.id,
@@ -235,6 +238,7 @@ const pushRemote = async (draft: Draft, address?: string): Promise<string | null
               contentWarning: draft.contentWarning ?? null,
               quotePolicy: draft.quotePolicy ?? "public",
               replyPolicy: draft.replyPolicy ?? "public",
+              ...(draft.license ? { license: draft.license } : {}),
             },
             source: "mobile",
           },

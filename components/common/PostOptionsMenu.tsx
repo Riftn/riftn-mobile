@@ -130,6 +130,8 @@ export interface PostOptionsMenuProps {
   currentSpoilerText?: string;
   /** Who may quote the post, for the edit sheet. */
   currentQuotePolicy?: "public" | "followers" | "nobody";
+  /** The post's license id; absent means all rights reserved. */
+  currentLicense?: string;
   /** Who may reply to the post, for the edit sheet. */
   currentReplyPolicy?: "public" | "followers" | "following" | "mentioned";
   /** Who may see the post; the edit sheet can open a narrower one up to everyone. */
@@ -450,6 +452,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   currentForKids,
   currentSpoilerText,
   currentQuotePolicy,
+  currentLicense,
   currentReplyPolicy,
   currentVisibility,
   currentLayout,
@@ -1322,6 +1325,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
         initialForKids={currentForKids}
         initialSpoilerText={currentSpoilerText}
         initialQuotePolicy={currentQuotePolicy}
+        initialLicense={currentLicense}
         initialReplyPolicy={currentReplyPolicy}
         initialVisibility={currentVisibility}
         canReplaceVideo={canReplaceVideo}

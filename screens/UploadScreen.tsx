@@ -134,6 +134,7 @@ import DraftVideoProgress from "../components/Upload/DraftVideoProgress";
 import { startDraftVideo, cancelDraftVideo } from "../services/draftVideo";
 import { startDraftImage } from "../services/draftImage";
 import ChoiceRow from "../components/Upload/ChoiceRow";
+import { CC_LICENSE_NAMES, getDefaultLicense, parsePostLicense, type CcLicense, type PostLicense } from "../libs/post-license";
 import type { StudioResult, StudioTab } from "../components/Upload/PhotoStudio";
 import type { StudioEdits } from "../components/Upload/studioPaint";
 import type { FilterSettings } from "../libs/imageFilters";
@@ -563,6 +564,10 @@ export default function UploadScreen() {
   const [quotePolicy, setQuotePolicy] = useState<"public" | "followers" | "nobody">("public");
   // Who may reply. Anyone, unless the creator narrows it.
   const [replyPolicy, setReplyPolicy] = useState<"public" | "followers" | "following" | "mentioned">("public");
+  // How others may reuse it. null follows the account's default license
+  // (Settings > Privacy), so a change there reaches an open composer.
+  const [licenseChoice, setLicense] = useState<PostLicense | null>(null);
+  const license: PostLicense = licenseChoice ?? getDefaultLicense(authUser?.customs as Record<string, unknown> | undefined);
   // Who may see the post. Everyone, unless the creator narrows it; fixed once posted.
   const [visibility, setVisibility] = useState<"public" | "followers" | "direct" | "self">("public");
   // Hold menu on a photo tile (index), or null.
@@ -1148,6 +1153,7 @@ export default function UploadScreen() {
     if (incomingDraft.contentWarning !== undefined) setContentWarning(incomingDraft.contentWarning);
     if (incomingDraft.quotePolicy) setQuotePolicy(incomingDraft.quotePolicy);
     if (incomingDraft.replyPolicy) setReplyPolicy(incomingDraft.replyPolicy);
+    if (incomingDraft.license) setLicense(parsePostLicense(incomingDraft.license));
 
     // Restore images (we can only restore URIs — they may be stale)
     if (incomingDraft.imageUris.length > 0) {
@@ -1626,10 +1632,12 @@ export default function UploadScreen() {
       hiddenLinkPreviews: closedLinksIn(hiddenLinkPreviews, bodyText),
       quotePolicy: quotePolicy !== "public" ? quotePolicy : undefined,
       replyPolicy: replyPolicy !== "public" ? replyPolicy : undefined,
+      // A live has nothing lasting to license.
+      license: license !== "all-rights-reserved" && !isLiveMode ? license : undefined,
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
+  }, [allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -1651,6 +1659,7 @@ export default function UploadScreen() {
         setContentWarning(null);
         setQuotePolicy("public");
         setReplyPolicy("public");
+        setLicense(null);
         setVisibility("public");
         setPickedAudio(null);
         setThumbnailUri(null);
@@ -2034,6 +2043,7 @@ export default function UploadScreen() {
         setContentWarning(null);
         setQuotePolicy("public");
         setReplyPolicy("public");
+        setLicense(null);
         setVisibility("public");
         setPickedVideo(null);
         setThumbnailUri(null);
@@ -2138,9 +2148,10 @@ export default function UploadScreen() {
     contentWarning,
     quotePolicy,
     replyPolicy,
+    license: licenseChoice ?? undefined,
     imageAlts: pickedImages.map((img) => img.description ?? null),
     videoAlt: pickedVideo?.description ?? null,
-  }), [bodyText, titleText, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy]);
+  }), [bodyText, titleText, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
 
   /** "Draft" button in top bar */
   const handleDraftButton = useCallback(() => {
@@ -3247,6 +3258,21 @@ export default function UploadScreen() {
             { value: "mentioned", label: t("replyPolicy.mentioned") },
           ]}
           onChange={setReplyPolicy}
+        />
+      )}
+
+      {/* License: off is all rights reserved, on offers Creative Commons.
+          Starts at the account's default, same as web. */}
+      {!isLiveMode && (
+        <ChoiceRow
+          icon="CreativeCommons"
+          label={t("postLicense.label")}
+          value={license}
+          offValue="all-rights-reserved"
+          offLabel={t("postLicense.allRightsReserved")}
+          options={(Object.keys(CC_LICENSE_NAMES) as CcLicense[]).map((id) => ({ value: id, label: CC_LICENSE_NAMES[id] }))}
+          onChange={(v) => setLicense(v as PostLicense)}
+          hint={t(`postLicense.desc.${license}`)}
         />
       )}
 

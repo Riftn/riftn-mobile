@@ -1,4 +1,5 @@
 import { IS_APP_STORE_BUILD } from '../config/storefront';
+import { CC_LICENSE_NAMES, DEFAULT_LICENSE_KEY, POST_LICENSES, getDefaultLicense, type PostLicense } from '../libs/post-license';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -124,6 +125,8 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
   const [hideBadgeAndBalance, setHideBadgeAndBalance] = useState(false);
   const [followerVisibility, setFollowerVisibility] = useState<FollowerVisibility>('public');
   const [defaultPostVisibility, setDefaultPostVisibility] = useState<PostVisibility>('public');
+  const [defaultLicense, setDefaultLicense] = useState<PostLicense>('all-rights-reserved');
+  const [showLicenseModal, setShowLicenseModal] = useState(false);
   const [defaultProfileTab, setDefaultProfileTab] = useState<ProfileDefaultTab>(DEFAULT_PROFILE_TAB);
   const defaultProfileView = getProfileViewDefault(user);
   const readerProfileView = getProfileViewReaderPref(user);
@@ -204,10 +207,11 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       return { followers: lists.showFollowersList, following: lists.showFollowingList, counts: lists.showCounts };
     })(),
     defaultProfileTab: parseDefaultProfileTab(customs.defaultProfileTab),
+    defaultLicense: getDefaultLicense(customs),
   }), [user, customs]);
 
   const userKey = useMemo(() => {
-    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}`;
+    return `${(user as any)?.hideFollowers}|${(user as any)?.isPrivate}|${(user as any)?.hideBadgeAndBalance}|${customs.followVisibility}|${customs.defaultPostVisibility}|${(user as any)?.hideFollowerCounts}|${(user as any)?.showFollowersFollowing}|${(user as any)?.defaultPostVisibility}|${customs.aiScraping}|${customs.showOnline}|${customs.showLastSeen}|${customs.showListening}|${customs.defaultProfileTab}|${customs[DISLIKES_VISIBILITY_KEY]}|${customs[LIKES_VISIBILITY_KEY]}|${customs[FOLLOWERS_LIST_VISIBILITY_KEY]}|${customs[FOLLOWING_LIST_VISIBILITY_KEY]}|${customs[DEFAULT_LICENSE_KEY]}`;
   }, [user, customs]);
 
   /**
@@ -254,6 +258,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     setHideBadgeAndBalance(initial.hideBadgeAndBalance);
     setFollowerVisibility(initial.followerVisibility);
     setDefaultPostVisibility(initial.defaultPostVisibility);
+    setDefaultLicense(initial.defaultLicense);
     setAiScraping(initial.aiScraping);
     setShowOnline(initial.showOnline);
     setShowLastSeen(initial.showLastSeen);
@@ -312,6 +317,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       setHideBadgeAndBalance(initial.hideBadgeAndBalance);
       setFollowerVisibility(initial.followerVisibility);
       setDefaultPostVisibility(initial.defaultPostVisibility);
+    setDefaultLicense(initial.defaultLicense);
       setAiScraping(initial.aiScraping);
       setShowOnline(initial.showOnline);
       setShowLastSeen(initial.showLastSeen);
@@ -348,6 +354,13 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
     setDefaultPostVisibility(vis);
     setShowPostVisModal(false);
     saveSetting({}, { defaultPostVisibility: vis });
+  }, [saveSetting]);
+
+  // Same customs key and values as web (lib/post-license). New posts start with it.
+  const handleLicenseChange = useCallback((license: PostLicense) => {
+    setDefaultLicense(license);
+    setShowLicenseModal(false);
+    saveSetting({}, { [DEFAULT_LICENSE_KEY]: license });
   }, [saveSetting]);
 
   const handleProfileTabChange = useCallback((tab: ProfileDefaultTab) => {
@@ -721,6 +734,27 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 </View>
                 <View className="flex-row items-center">
                   <Text className="text-theme-neutrals-400 text-xs mr-2">{postVisLabel[defaultPostVisibility]}</Text>
+                  <Icon name="ChevronRight" size={18} color="#6b7280" />
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShowLicenseModal(true)}
+                activeOpacity={0.7}
+                className={`px-4 py-2 ${rtl ? "flex-row-reverse" : "flex-row"} items-center`}
+                disabled={saving}
+                testID="settings-default-license"
+              >
+                <View className={`${rtl ? "ml-3" : "mr-3"} w-5 h-5 items-center justify-center`}>
+                  <Icon name="CreativeCommons" size={20} color="#8B8D90" />
+                </View>
+                <View className="flex-1 mr-2">
+                  <Text className="text-white text-base leading-5 font-medium">{t('postLicense.default')}</Text>
+                  <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t('postLicense.defaultDesc')}</Text>
+                </View>
+                <View className="flex-row items-center">
+                  <Text className="text-theme-neutrals-400 text-xs mr-2">
+                    {defaultLicense === 'all-rights-reserved' ? t('postLicense.allRightsReserved') : CC_LICENSE_NAMES[defaultLicense]}
+                  </Text>
                   <Icon name="ChevronRight" size={18} color="#6b7280" />
                 </View>
               </TouchableOpacity>
@@ -1194,6 +1228,39 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
                 <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{opt.desc}</Text>
               </View>
               {defaultPostVisibility === opt.value && (
+                <Icon name="Check" size={18} color="#D4D4D8" />
+              )}
+            </TouchableOpacity>
+          ))}
+        </View>
+      </GlassModal>
+
+      {/* Default License Picker */}
+      <GlassModal scrollable
+        visible={showLicenseModal}
+        onClose={() => setShowLicenseModal(false)}
+        presentation="bottom"
+        maxHeight="70%"
+        blurIntensity={30}
+      >
+        <View className="pb-4 pt-2">
+          <Text className="text-theme-neutrals-400 text-xs text-center py-3 font-semibold uppercase tracking-widest">
+            {t('postLicense.default')}
+          </Text>
+          {POST_LICENSES.map(id => (
+            <TouchableOpacity
+              key={id}
+              onPress={() => handleLicenseChange(id)}
+              activeOpacity={0.7}
+              className="flex-row items-center px-5 py-3.5"
+            >
+              <View className="flex-1">
+                <Text className="text-white text-[15px] font-medium">
+                  {id === 'all-rights-reserved' ? t('postLicense.allRightsReserved') : CC_LICENSE_NAMES[id]}
+                </Text>
+                <Text className="text-theme-neutrals-500 text-sm leading-5 mt-0.5">{t(`postLicense.desc.${id}`)}</Text>
+              </View>
+              {defaultLicense === id && (
                 <Icon name="Check" size={18} color="#D4D4D8" />
               )}
             </TouchableOpacity>
