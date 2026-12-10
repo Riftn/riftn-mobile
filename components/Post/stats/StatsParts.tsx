@@ -47,7 +47,14 @@ export function VsUsual({ value, usual }: { value: number; usual: number | null 
 export function StatTile({ label, value, sub, style, icon }: { label: string; value: React.ReactNode; sub?: React.ReactNode; style?: StyleProp<ViewStyle>; icon?: string }) {
   return (
     <View style={[s.tile, style]}>
-      <Text style={s.tileLabel}>{icon ? <Text style={{ fontSize: 13 }}>{`${icon} `}</Text> : null}{label}</Text>
+      {icon ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+          <Text style={{ fontSize: 13, lineHeight: 15 }}>{icon}</Text>
+          <Text style={[s.tileLabel, { flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
+        </View>
+      ) : (
+        <Text style={s.tileLabel}>{label}</Text>
+      )}
       <Text style={s.tileValue} numberOfLines={1}>{value}</Text>
       {sub ? (typeof sub === "string" ? <Text style={s.sub}>{sub}</Text> : sub) : null}
     </View>
