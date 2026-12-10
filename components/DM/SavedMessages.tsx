@@ -4,6 +4,8 @@ import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import SwipeBackBoundary from '../common/SwipeBackBoundary';
 import GlassModal from '../ui/GlassModal';
 import Icon, { type IconName } from '../ui/Icon';
 import { SheetScrollView } from '../ui/DraggableSheet';
@@ -241,6 +243,10 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
 
   return (
     <Modal visible={open} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent onRequestClose={back}>
+      {/* A Modal is its own window: give it its own swipe back (left to right),
+          which steps out of a folder first, then closes, like the arrow. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+      <SwipeBackBoundary onBack={back} enabled={open && !sheet && !moving && !naming} allowIOS>
       <View testID="saved-messages" style={{ flex: 1, paddingTop: insets.top, backgroundColor: isLight ? LIGHT_PAGE_FILL : pageColors.background }}>
         {/* Title drawn here with inline colours: class colours lose the theme inside a Modal on System Light. */}
         <ScreenHeader appearance="flat" title="" canGoBack onBackPress={back} rightContent={headerRight}
@@ -318,6 +324,8 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           </SheetScrollView>
         </GlassModal>
       </View>
+      </SwipeBackBoundary>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
