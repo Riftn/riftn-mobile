@@ -19,6 +19,7 @@ import { usePostStats } from "./PostStatsSheet";
 import ReachSources from "./ReachSources";
 import { rangeForDays, type StatsRange } from "../../../libs/reach-sources";
 import EarningsDashboard from "./EarningsDashboard";
+import { asReaction, reactionMeta } from "../../../libs/reactions";
 import { AreaChart, BadgeBreakdown, ChartLegend, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
@@ -129,7 +130,10 @@ function AtAGlance({ data, views, post }: { data: PostStats; views?: number; pos
   const { t, i18n } = useTranslation();
   const { reach, engagement, followers, money, usual } = data;
   const reactors = engagement.likers ?? engagement.likes;
-  const rate = reach.people > 0 ? ((reactors + engagement.comments) / reach.people) * 100 : 0;
+  // Every action counts: reactions, comments, saves, reposts, quotes, shares.
+  const actions = reactors + engagement.comments + (engagement.saves || 0) + (engagement.reposts || 0) + (engagement.quotes || 0)
+    + (engagement.shares ? engagement.shares.signedIn + engagement.shares.signedOut : 0);
+  const rate = reach.people > 0 ? (actions / reach.people) * 100 : 0;
   const earned = (money.tips || 0) + (money.ppvRevenue || 0);
   const posted = formatPostDate(new Date(data.postedAt), i18n.language, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
   return (
@@ -298,7 +302,7 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
       {show("overview") ? (
       <StatsCard title={t("postStats.engagement")}>
         <TileGrid cols={3}>
-          <StatTile
+          <StatTile icon="👍"
             label={t("postInfo.likes")}
             value={fmt(engagement.likes)}
             sub={likers != null ? (
@@ -308,23 +312,37 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
               </View>
             ) : <VsUsual value={engagement.likes} usual={usual?.likes} />}
           />
-          <StatTile label={t("postInfo.comments")} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
-          <StatTile label={t("postStats.saves")} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
-          <StatTile label={t("postStats.reposts")} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
-          <StatTile label={t("postStats.quotes")} value={fmt(engagement.quotes)} />
-          <StatTile label={t("postInfo.dislikes")} value={fmt(engagement.dislikes)} />
+          <StatTile icon="💬" label={t("postInfo.comments")} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
+          <StatTile icon="🔖" label={t("postStats.saves")} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
+          <StatTile icon="🔁" label={t("postStats.reposts")} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
+          <StatTile icon="💭" label={t("postStats.quotes")} value={fmt(engagement.quotes)} />
+          <StatTile icon="👎" label={t("postInfo.dislikes")} value={fmt(engagement.dislikes)} />
         </TileGrid>
         {likeBoost + viewBoost > 0 ? (
-          <StatTile
+          <StatTile icon="⚡"
             label={t("postStats.badgeBoost")}
             value={t("postStats.badgeBoostValue", { likes: fmt(likeBoost), views: fmt(viewBoost) })}
             sub={t("postStats.badgeBoostSub")}
           />
         ) : null}
-        <StatTile label={t("postInfo.likeRatio")} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
-        <StatTile label={t("postStats.shares")} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
-        <StatTile label={t("postStats.linkClicks")} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
-        <StatTile label={t("postStats.profileTaps")} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
+        <StatTile icon="❤️" label={t("postInfo.likeRatio")} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
+        <StatTile icon="📤" label={t("postStats.shares")} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
+        <StatTile icon="🔗" label={t("postStats.linkClicks")} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
+        <StatTile icon="👤" label={t("postStats.profileTaps")} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
+        {Object.values(engagement.reactions || {}).some((n) => n > 0) ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {Object.entries(engagement.reactions).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => {
+              const r = asReaction(k);
+              const meta = r ? reactionMeta(r) : null;
+              return (
+                <View key={k} accessibilityLabel={`${meta?.label ?? k} ${fmt(n)}`} style={[s.tile, { flexGrow: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6, paddingHorizontal: 10 }]}>
+                  <Text style={{ fontSize: 15 }}>{meta ? meta.emoji : k}</Text>
+                  <Text style={[s.tileLabel, s.strong]}>{fmt(n)}</Text>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
       </StatsCard>
       ) : null}
 

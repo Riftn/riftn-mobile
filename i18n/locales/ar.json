@@ -18491,7 +18491,7 @@
     "peopleReacted": "الأشخاص الذين تفاعلوا",
     "weightedLikes": "{{n}} إعجاب مرجّح",
     "engagementRate": "معدل التفاعل",
-    "engagementRateSub": "التفاعلات + التعليقات ÷ الوصول",
+    "engagementRateSub": "الإعجابات والتعليقات والحفظ وإعادة النشر والمشاركات ÷ الوصول",
     "totalEarned": "إجمالي الأرباح",
     "totalEarnedSub": "الإكراميات + الدفع مقابل المشاهدة",
     "weightedPeople": "مرجّح · {{n}} شخص",

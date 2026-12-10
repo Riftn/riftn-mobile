@@ -18468,7 +18468,7 @@
     "peopleReacted": "Personnes qui ont réagi",
     "weightedLikes": "{{n}} likes pondérés",
     "engagementRate": "Taux d'engagement",
-    "engagementRateSub": "réactions + commentaires ÷ portée",
+    "engagementRateSub": "j’aime, commentaires, enregistrements, reposts, partages ÷ portée",
     "totalEarned": "Total gagné",
     "totalEarnedSub": "pourboires + pay-per-view",
     "weightedPeople": "pondéré · {{n}} personnes",

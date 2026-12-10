@@ -18714,7 +18714,7 @@
     "peopleReacted": "Mensen die reageerden",
     "weightedLikes": "{{n}} gewogen likes",
     "engagementRate": "Engagement rate",
-    "engagementRateSub": "reacties + comments ÷ bereik",
+    "engagementRateSub": "likes, comments, opgeslagen, reposts, gedeeld ÷ bereik",
     "totalEarned": "Totaal verdiend",
     "totalEarnedSub": "tips + pay-per-view",
     "weightedPeople": "gewogen · {{n}} mensen",
