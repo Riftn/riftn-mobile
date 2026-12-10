@@ -1,4 +1,5 @@
 import { usePurchaseOfferVisible } from "../../config/storefront";
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useMentions } from "../../hooks/useMentions";
 import MentionSuggestions from "../common/MentionSuggestions";
@@ -156,7 +157,9 @@ const LiveViewerActionBar: React.FC<Props> = ({
   actionsDisabled,
   commands,
 }) => {
-  const showPurchaseOffer = usePurchaseOfferVisible();
+  // On iPhone tips go through Apple: tip credits, where the App Store build
+  // has them (the same switch as posts and comments).
+  const showPurchaseOffer = usePurchaseOfferVisible() || RIFT_TIP_PURCHASES_AVAILABLE;
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [draft, setDraft] = useDraftState(draftScope, "");

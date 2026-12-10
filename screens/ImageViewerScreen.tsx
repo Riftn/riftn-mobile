@@ -39,11 +39,16 @@ import Animated, {
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { topGestureGap } from "../libs/system-edges";
 
-const DISMISS_THRESHOLD = 150;
+/**
+ * A drag down this far closes it. 150 asked for most of a thumb's travel: a
+ * normal swipe on an iPhone stopped short, sprang back and the photo stayed
+ * (Requests: photo viewer swipe to exit).
+ */
+const DISMISS_THRESHOLD = 90;
 /** A quick flick closes it before the drag gets that far. */
-const DISMISS_FLICK = 900;
-/** Swipe back: a sideways drag a quarter of the way across closes it. */
-const BACK_SWIPE_SHARE = 0.25;
+const DISMISS_FLICK = 500;
+/** Swipe back: a sideways drag a fifth of the way across closes it. */
+const BACK_SWIPE_SHARE = 0.2;
 
 const normalizeImageUri = (item: any): string => {
   if (!item) return "";
@@ -403,46 +408,64 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
   // A drag from the status bar strip is the phone's swipe down for
   // Notification Centre, not a close.
   const edgeTop = insets.top + topGestureGap(insets.top);
+  // The photo follows the finger. Which way the drag closes is read from the
+  // whole drag, not its first 15 points: a swipe right with a little downward
+  // drift used to start as a drag down, kept the photo still sideways and
+  // never closed it.
+  const sidewaysCloses = images.length <= 1;
+  // Closing is asked for on the JS side straight from the gesture, never from
+  // the end of the fade: on the iPhone simulator that callback did not always
+  // arrive, which left an invisible viewer over the page.
+  const closeAfterFade = useCallback(() => {
+    setTimeout(closeViewer, 190);
+  }, [closeViewer]);
+  // One chain, so every callback below is a worklet on the UI thread.
   const panGesture = Gesture.Pan()
     .activeOffsetY(15)
+    // A single photo has no pager: a drag right closes it. With several, a
+    // sideways drag turns the page instead.
+    .activeOffsetX(sidewaysCloses ? [-10_000, 15] : [-10_000, 10_000])
+    .failOffsetX(sidewaysCloses ? [-10_000, 10_000] : [-10, 10])
     .enabled(!isZoomed)
     .onTouchesDown((e, manager) => {
+      'worklet';
       const touch = e.allTouches[0];
       if (touch && touch.absoluteY < edgeTop) manager.fail();
-    });
-  if (images.length <= 1) panGesture.activeOffsetX([-10_000, 15]);
-  else panGesture.failOffsetX([-10, 10]);
-  panGesture
-    .onStart((e) => {
-      dragAxis.value = Math.abs(e.translationX) > Math.abs(e.translationY) ? 2 : 1;
+    })
+    .onStart(() => {
+      'worklet';
+      dragAxis.value = 0;
     })
     .onUpdate((e) => {
+      'worklet';
       if (isDismissing.value) return;
-      if (dragAxis.value === 2) {
-        const dx = Math.max(0, e.translationX);
-        translateX.value = dx;
-        opacity.value = interpolate(dx, [0, SCREEN_W], [1, 0.3], Extrapolation.CLAMP);
-        return;
-      }
+      const dx = sidewaysCloses ? Math.max(0, e.translationX) : 0;
       const dy = Math.max(0, e.translationY);
+      translateX.value = dx;
       translateY.value = dy;
-      opacity.value = interpolate(dy, [0, DISMISS_THRESHOLD * 2], [1, 0.3], Extrapolation.CLAMP);
+      opacity.value = Math.min(
+        interpolate(dx, [0, SCREEN_W], [1, 0.3], Extrapolation.CLAMP),
+        interpolate(dy, [0, DISMISS_THRESHOLD * 2], [1, 0.3], Extrapolation.CLAMP),
+      );
     })
     .onEnd((e) => {
+      'worklet';
       if (isDismissing.value) return;
-      const sideways = dragAxis.value === 2;
-      const close = sideways
-        ? e.translationX > SCREEN_W * BACK_SWIPE_SHARE || (e.velocityX > DISMISS_FLICK && e.translationX > 0)
-        : e.translationY > DISMISS_THRESHOLD || (e.velocityY > DISMISS_FLICK && e.translationY > 0);
-      if (!close) return;
+      const right = sidewaysCloses
+        && (e.translationX > SCREEN_W * BACK_SWIPE_SHARE || (e.velocityX > DISMISS_FLICK && e.translationX > 0));
+      const down = e.translationY > DISMISS_THRESHOLD || (e.velocityY > DISMISS_FLICK && e.translationY > 0);
+      if (!right && !down) return;
+      // Leave the way the finger was going most.
+      const sideways = right && (!down || Math.abs(e.translationX) > Math.abs(e.translationY));
+      dragAxis.value = sideways ? 2 : 1;
       isDismissing.value = true;
-      if (sideways) translateX.value = withTiming(SCREEN_W, { duration: 200 });
-      else translateY.value = withTiming(SCREEN_H, { duration: 200 });
-      opacity.value = withTiming(0, { duration: 200 }, (finished) => {
-        if (finished) runOnJS(closeViewer)();
-      });
+      if (sideways) translateX.value = withTiming(SCREEN_W, { duration: 180 });
+      else translateY.value = withTiming(SCREEN_H, { duration: 180 });
+      opacity.value = withTiming(0, { duration: 180 });
+      runOnJS(closeAfterFade)();
     })
     .onFinalize(() => {
+      'worklet';
       if (isDismissing.value || (translateY.value === 0 && translateX.value === 0)) return;
       translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
       translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
@@ -557,6 +580,11 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 
       <GestureDetector gesture={panGesture}>
         <Animated.View style={[{ flex: 1 }, animatedContainer]}>
+          {/* One photo: no scroll view under the finger at all. A horizontal
+              list, even with scrolling off, kept the drag right on iPhone. */}
+          {images.length <= 1 ? (
+            images.length ? renderItem({ item: images[0], index: 0 }) : null
+          ) : (
           <FlatList
             ref={mainListRef}
             data={images}
@@ -574,6 +602,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
             maxToRenderPerBatch={3}
             removeClippedSubviews={false}
           />
+          )}
         </Animated.View>
       </GestureDetector>
 
@@ -744,8 +773,13 @@ const styles = StyleSheet.create({
 const ImageViewerScreen = () => {
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
+  // Once only: a swipe and a tap on X (or a late second call) must never pop
+  // the page under the viewer too.
+  const closed = useRef(false);
   const close = useCallback(() => {
-    if (navigation.canGoBack()) navigation.goBack();
+    if (closed.current || !navigation.canGoBack()) return;
+    closed.current = true;
+    navigation.goBack();
   }, [navigation]);
   return <ImageViewer params={route?.params} onClose={close} />;
 };
