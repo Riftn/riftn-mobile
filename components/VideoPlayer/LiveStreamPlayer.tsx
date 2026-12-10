@@ -1686,9 +1686,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     enabled: Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
       // The light copy carries AAC, which WebRTC cannot; it plays over HLS.
       && !lightOn
-      && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere) && !bigEvent
+      && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere)
       // Slow keyframes: HLS first, unless AVPlayer has refused it here.
-      && (!skipWhep || hlsFailedHere),
+      && (!skipWhep || hlsFailedHere)
+      && !bigEvent,
     focused: viewerFocused,
     stream: { playbackId, provider: streamEntity?.provider },
     muted: playbackMuted,
