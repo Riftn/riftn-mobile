@@ -2552,6 +2552,73 @@ async function runBlend(): Promise<void> {
 }
 
 /**
+ * Back from a bottom-bar page on iPhone: Explore, the Assistant and Messages
+ * each opened from Home and left with a slow finger swipe from the edge,
+ * pictured a third and two thirds of the way. The page should move with the
+ * finger with Home already drawn under it. Then a moment holding a shared
+ * post is opened and the post tapped: the post should be there as the viewer
+ * fades, with no Home in between. Filmed.
+ */
+async function runTabBack(): Promise<void> {
+  extra = { startedAt: Date.now(), mode: "tabback" };
+  const root = nav.getRootState();
+  if (root?.routes[root.index]?.name !== ScreenNames.App) {
+    nav.navigate(ScreenNames.App);
+    await sleep(1500);
+  }
+  await sleep(12000);
+  const steps: { step: string; route: string | undefined }[] = [];
+  extra.tabBackSteps = steps;
+  let n = 0;
+  const step = async (label: string, request = "", waitMs = 4000) => {
+    n += 1;
+    const name = `${String(n).padStart(2, "0")}-${label}`;
+    if (request) {
+      await AsyncStorage.setItem(SWIPE_KEY, request.replace("@", name));
+      await sleep(waitMs);
+    }
+    await sleep(900);
+    await shot(name);
+    await sleep(900);
+    steps.push({ step: name, route: nav.getCurrentRoute()?.name });
+    console.error(`[perf-tour] ${name}: on ${nav.getCurrentRoute()?.name}`);
+    await save(false);
+  };
+  await step("home");
+  for (const [label, name] of [["explore", ScreenNames.Explore], ["assistant", ScreenNames.AIChat], ["messages", ScreenNames.DM]] as const) {
+    tab(name)();
+    await sleep(3000);
+    await step(label);
+    await step(`${label}-swiped-back`, "bswipe:@", 5000);
+  }
+  // A moment that shares a post, then a tap on the post.
+  const tokenId = Number(await AsyncStorage.getItem(`${FLAG_KEY}.token`)) || 7444;
+  const store = require("../../store/stories.store") as typeof import("../../store/stories.store");
+  const now = Date.now();
+  const address = `0x${"1".repeat(40)}`;
+  const entry = {
+    author: { address, username: "araf", displayName: "Araf", avatarImageUrl: "https://picsum.photos/id/64/128/128" },
+    own: false, following: true, seen: false, latestAt: new Date(now - 60000).toISOString(),
+    items: [{
+      id: "1".padStart(24, "0"), address, type: "photo" as const, status: "ready" as const,
+      mediaUrl: "https://picsum.photos/id/1018/1080/1920", posterUrl: "https://picsum.photos/id/1018/1080/1920",
+      overlayUrl: null, width: 1080, height: 1920, durationMs: 15000, muted: false, caption: null, mentions: [],
+      song: null, audience: "everyone" as const, allowReplies: true, postTokenId: tokenId,
+      createdAt: new Date(now - 60000).toISOString(), expiresAt: new Date(now + 20 * 3600000).toISOString(),
+      viewed: false, liked: false,
+    }],
+  };
+  store.openStoryViewer([entry] as never, 0);
+  await sleep(4000);
+  await step("moment-with-post");
+  await step("moment-post-tapped", "tap:@:196:430", 2500);
+  await AsyncStorage.removeItem(SWIPE_KEY);
+  extra.finishedAt = Date.now();
+  await save(true);
+  console.error("[perf-tour] tabback done");
+}
+
+/**
  * Photo viewer closed by real swipes: a short drag down, a swipe right and a
  * long slow drag down, each on a freshly opened single photo. After each the
  * route says whether the viewer closed.
@@ -2816,7 +2883,7 @@ async function runEdges(): Promise<void> {
 void (async () => {
   try {
     const mode = await AsyncStorage.getItem(FLAG_KEY);
-    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "blend" && mode !== "livechat" && mode !== "edges" && mode !== "photoclose") return;
+    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "blend" && mode !== "livechat" && mode !== "edges" && mode !== "photoclose" && mode !== "tabback") return;
     // One walk per launch the script asked for.
     await AsyncStorage.removeItem(FLAG_KEY);
     for (let i = 0; i < 300 && !nav.isReady(); i++) await sleep(200);
@@ -2826,6 +2893,7 @@ void (async () => {
     else if (mode === "touch") await runTouch();
     else if (mode === "barsback") await runBarsBack();
     else if (mode === "blend") await runBlend();
+    else if (mode === "tabback") await runTabBack();
     else if (mode === "photoclose") await runPhotoClose();
     else if (mode === "shorts") await runShorts();
     else if (mode === "shells") await runShells();

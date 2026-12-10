@@ -566,6 +566,20 @@ if [ "$MODE" = photoclose ]; then
   exit 0
 fi
 
+if [ "$MODE" = tabback ]; then
+  # Swipe back from bottom-bar pages and a moment's shared post tapped,
+  # filmed: main's code, then this checkout's, on each theme.
+  for theme in ${TABBACK_THEMES:-system hazy}; do
+    run before "tabback-main-$theme" record tabback "$theme"
+    run after "tabback-$theme" record tabback "$theme"
+  done
+  kill "$LOG_PID" 2>/dev/null
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  grep -E 'tabback|swiped-back|moment' "$OUT/logs/tour.txt" | tee "$OUT/nav/summary.md" || true
+  [ -n "${GITHUB_STEP_SUMMARY:-}" ] && cat "$OUT/nav/summary.md" >> "$GITHUB_STEP_SUMMARY"
+  exit 0
+fi
+
 if [ "$MODE" = blend ]; then
   # Page over page on canvas themes, filmed: main's code, then this
   # checkout's, on each theme.

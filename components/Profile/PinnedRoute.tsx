@@ -10,6 +10,7 @@ import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { profileHeaderBleed } from "./profileHeaderBleed";
 
 interface PinnedRouteProps {
   address?: string;
@@ -97,6 +98,7 @@ const PinnedRoute: React.FC<PinnedRouteProps> = ({ address, listRef, onScroll, l
         </View>
       )}
       ListHeaderComponent={listHeader}
+      ListHeaderComponentStyle={profileHeaderBleed(cinematic ? 0 : 16, cinematic ? 0 : 8)}
       contentContainerStyle={{ paddingHorizontal: cinematic ? 0 : 16, paddingTop: cinematic ? 0 : 8, paddingBottom: 80 }}
       windowSize={7}
       maxToRenderPerBatch={4}

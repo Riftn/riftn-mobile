@@ -12,6 +12,7 @@ import { useProfileRefresh } from "../hooks/useProfileRefresh";
 import { ScreenNames } from "../navigation/ScreenNames";
 import UserProfileSkeleton from "../components/UserProfile/UserProfileSkeleton";
 import { getAvatarUrl } from "../libs/misc";
+import { useTabSlideBack } from "../hooks/useSwipeBack";
 
 const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -27,7 +28,12 @@ const ProfileScreen: React.FC = () => {
   // A notification can ask for one tab (the Cards tab after a card trade).
   const openTab = typeof route.params?.tab === "string" ? route.params.tab : undefined;
 
-  const goBack = useCallback(() => navigation.goBack(), [navigation]);
+  // As a tab on iPhone the arrow slides the page off over Home, like the swipe.
+  const slideBack = useTabSlideBack();
+  const goBack = useCallback(() => {
+    if (slideBack?.()) return;
+    navigation.goBack();
+  }, [navigation, slideBack]);
 
   // The full profile (header, tabs, grid, pinned communities) took ~0.7s to
   // build on a Galaxy S24+, and native-stack only starts the slide once the

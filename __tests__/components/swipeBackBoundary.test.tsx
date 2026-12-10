@@ -3,7 +3,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 jest.mock('react-native-css-interop/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({ View: 'View', Platform: { OS: 'android' }, I18nManager: { isRTL: false }, Keyboard: { dismiss: jest.fn() }, Dimensions: { get: () => ({ width: 400, height: 800 }) }, StyleSheet: { create: (s: object) => s } }));
-jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'Animated.View' }, useSharedValue: (value: unknown) => jest.requireActual('react').useRef({ value }).current, useAnimatedStyle: () => ({}), withTiming: (value: number) => value, runOnJS: (fn: (...args: unknown[]) => unknown) => fn }));
+jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'Animated.View' }, useSharedValue: (value: unknown) => jest.requireActual('react').useRef({ value }).current, useAnimatedStyle: () => ({}), withTiming: (value: number) => value, withSpring: (value: number, _config: unknown, done?: (finished: boolean) => void) => { done?.(true); return value; }, makeMutable: (value: unknown) => ({ value }), Easing: { out: (f: unknown) => f, cubic: (x: number) => x }, runOnJS: (fn: (...args: unknown[]) => unknown) => fn }));
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 const mockGesture = {
   withRef: jest.fn().mockReturnThis(),
@@ -16,6 +16,7 @@ const mockGesture = {
 jest.mock('react-native-gesture-handler', () => ({ Gesture: { Pan: () => mockGesture }, GestureDetector: ({ children }: any) => children }));
 import SwipeBackBoundary from '../../components/common/SwipeBackBoundary';
 import { useOwnEdgeSwipe, useSwipeBackAction } from '../../hooks/useSwipeBack';
+import { subscribeTabPeek, tabPeekKey, tabPeekReveal } from '../../navigation/tabPeek';
 function Local({ back }: { back?: () => void }) { useSwipeBackAction(back); return null; }
 const swipe = (success = true) => act(() => mockGesture.onEnd.mock.calls[mockGesture.onEnd.mock.calls.length - 1][0]({ translationX: 90, translationY: 4, velocityX: 200 }, success));
 let tree: ReactTestRenderer;
@@ -65,4 +66,34 @@ test('a drag away from the edge claims back only over plain page', () => {
   expect(move(190).fail).toHaveBeenCalled();
   down(10);
   expect(move(40).activate).toHaveBeenCalled();
+});
+test('a tab page slides off with Home kept under it, then goes back once it has left', () => {
+  const pop = jest.fn();
+  const peeks: (string | null)[] = [];
+  const stop = subscribeTabPeek(() => peeks.push(tabPeekKey()));
+  act(() => { tree = create(<SwipeBackBoundary onBack={pop} allowIOS slide peekKey="home-1" focused><Local /></SwipeBackBoundary>); });
+  const last = <T,>(fn: jest.Mock) => fn.mock.calls[fn.mock.calls.length - 1][0] as T;
+  act(() => last<(e: object) => void>(mockGesture.onStart)({ translationX: 20, y: 300 }));
+  expect(tabPeekKey()).toBe('home-1');
+  expect(tabPeekReveal.value).toBe(0);
+  act(() => last<(e: object) => void>(mockGesture.onUpdate)({ translationX: 240, y: 300 }));
+  expect(pop).not.toHaveBeenCalled();
+  act(() => last<(e: object, ok: boolean) => void>(mockGesture.onEnd)({ translationX: 240, translationY: 4, velocityX: 300 }, true));
+  expect(pop).toHaveBeenCalledTimes(1);
+  expect(tabPeekKey()).toBeNull();
+  act(() => { jest.advanceTimersByTime(400); });
+  expect(tabPeekReveal.value).toBe(1);
+  expect(peeks).toEqual(['home-1', null]);
+  stop();
+});
+test('a tab page let go early stays, and Home is put away again', () => {
+  const pop = jest.fn();
+  act(() => { tree = create(<SwipeBackBoundary onBack={pop} allowIOS slide peekKey="home-1" focused><Local /></SwipeBackBoundary>); });
+  const last = <T,>(fn: jest.Mock) => fn.mock.calls[fn.mock.calls.length - 1][0] as T;
+  act(() => last<(e: object) => void>(mockGesture.onStart)({ translationX: 20, y: 300 }));
+  act(() => last<(e: object, ok: boolean) => void>(mockGesture.onEnd)({ translationX: 40, translationY: 4, velocityX: -400 }, true));
+  expect(pop).not.toHaveBeenCalled();
+  expect(tabPeekKey()).toBeNull();
+  act(() => { jest.advanceTimersByTime(200); });
+  expect(tabPeekReveal.value).toBe(1);
 });

@@ -34,7 +34,12 @@ export default function StoriesHost() {
       visible={!!viewer || !!creator}
       onDismiss={showPendingProfile}
       animationType={creator && !creator.remixSource && creator.postTokenId == null ? "slide" : "fade"}
-      presentationStyle="fullScreen"
+      // iPhone: a full-screen modal takes the app's pages out of the window
+      // while it is up, so a post opened from a moment (pushed under the
+      // viewer) could not slide in until the viewer had gone, and Home showed
+      // in between. Over-full-screen keeps the pages live underneath, so the
+      // post is already in place when the viewer fades away.
+      presentationStyle={Platform.OS === "ios" && !creator ? "overFullScreen" : "fullScreen"}
       statusBarTranslucent
       onRequestClose={creator ? closeStoryCreator : closeStoryViewer}
     >

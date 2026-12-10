@@ -33,3 +33,13 @@ export function useOwnEdgeSwipe(enabled = true) {
     return claim();
   }, [claim, enabled]);
 }
+
+/**
+ * iPhone tab pages that go back to Home (your profile): run the back arrow as
+ * the same slide as the swipe, with Home drawn under the page as it leaves.
+ * Null, or a call that answers false, means: go back the plain way.
+ */
+export const TabSlideBack = createContext<(() => boolean) | null>(null);
+export function useTabSlideBack() {
+  return useContext(TabSlideBack);
+}
