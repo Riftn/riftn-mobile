@@ -2552,6 +2552,54 @@ async function runBlend(): Promise<void> {
 }
 
 /**
+ * Photo viewer closed by real swipes: a short drag down, a swipe right and a
+ * long slow drag down, each on a freshly opened single photo. After each the
+ * route says whether the viewer closed.
+ */
+async function runPhotoClose(): Promise<void> {
+  extra = { startedAt: Date.now(), mode: "photoclose" };
+  const root = nav.getRootState();
+  if (root?.routes[root.index]?.name !== ScreenNames.App) {
+    nav.navigate(ScreenNames.App);
+    await sleep(1500);
+  }
+  await sleep(10000);
+  const photoSteps: { step: string; route: string | undefined; closed: boolean }[] = [];
+  extra.photoSteps = photoSteps;
+  const swipes: [string, string][] = [
+    ["short-down", "200:400:200:530:0.35"],
+    ["right", "80:420:260:440:0.35"],
+    ["long-down", "200:350:200:650:1.2"],
+  ];
+  let n = 0;
+  for (const [label, path] of swipes) {
+    n += 1;
+    const name = `${String(n).padStart(2, "0")}-${label}`;
+    nav.navigate(ScreenNames.ImageViewer, { images: ["https://riftn.com/og-image.png"], initialIndex: 0 });
+    await sleep(2500);
+    await shot(`${name}-open`);
+    await sleep(900);
+    await AsyncStorage.setItem(SWIPE_KEY, `pswipe:${name}:${path}`);
+    await sleep(4000);
+    const route = nav.getCurrentRoute()?.name;
+    const closed = route !== ScreenNames.ImageViewer;
+    photoSteps.push({ step: name, route, closed });
+    console.error(`[perf-tour] photoclose ${name}: ${closed ? "closed" : "STILL OPEN"} (on ${route})`);
+    await shot(`${name}-after`);
+    await sleep(900);
+    if (!closed) {
+      nav.goBack();
+      await sleep(1500);
+    }
+    await save(false);
+  }
+  await AsyncStorage.removeItem(SWIPE_KEY);
+  extra.finishedAt = Date.now();
+  await save(true);
+  console.error("[perf-tour] photoclose done");
+}
+
+/**
  * Bars after Back: scroll Home down until its header and the bottom nav
  * hide, open something, scroll it, go back with a real finger swipe, and
  * picture what Home looks like. Three ways in: a profile from the feed, a
@@ -2768,7 +2816,7 @@ async function runEdges(): Promise<void> {
 void (async () => {
   try {
     const mode = await AsyncStorage.getItem(FLAG_KEY);
-    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "blend" && mode !== "livechat" && mode !== "edges") return;
+    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "blend" && mode !== "livechat" && mode !== "edges" && mode !== "photoclose") return;
     // One walk per launch the script asked for.
     await AsyncStorage.removeItem(FLAG_KEY);
     for (let i = 0; i < 300 && !nav.isReady(); i++) await sleep(200);
@@ -2778,6 +2826,7 @@ void (async () => {
     else if (mode === "touch") await runTouch();
     else if (mode === "barsback") await runBarsBack();
     else if (mode === "blend") await runBlend();
+    else if (mode === "photoclose") await runPhotoClose();
     else if (mode === "shorts") await runShorts();
     else if (mode === "shells") await runShells();
     else if (mode === "bones") await runBones();
