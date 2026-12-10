@@ -27,6 +27,11 @@ export interface TownHallProps {
   readGroupLevels: () => Map<number, number>;
   /** Set for the chat's moderators: open the menu for someone. */
   onModerate?: (participant: GroupParticipant) => void;
+  /**
+   * Someone's shared screen. It takes the stage and everyone sits in the
+   * strip; tapping a person still pins them up, and Unpin goes back to it.
+   */
+  screen?: React.ReactNode;
 }
 
 const TICK_MS = 90;
@@ -34,7 +39,7 @@ const FADE_MS = 240;
 const TILE_W = 76;
 const TILE_H = 96;
 
-export function TownHall({ topInset, bottomInset, isVideo, self, localCanvas, participants, readGroupLevels, onModerate }: TownHallProps) {
+export function TownHall({ topInset, bottomInset, isVideo, self, localCanvas, participants, readGroupLevels, onModerate, screen }: TownHallProps) {
   const { t } = useTranslation();
   const { palette } = useStage();
   const [pinned, setPinned] = React.useState<TownHallKey | null>(null);
@@ -78,7 +83,8 @@ export function TownHall({ topInset, bottomInset, isVideo, self, localCanvas, pa
   const onStage = stage === 0 ? null : participants.find(person => person.uid === stage) ?? null;
   // Stable, so the strip's tiles can skip a render when nothing about them changed.
   const togglePin = React.useCallback((key: TownHallKey) => setPinned(current => (current === key ? null : key)), []);
-  const stageTalking = talking.has(stage);
+  const showScreen = !!screen && pinned == null;
+  const stageTalking = !showScreen && talking.has(stage);
 
   return (
     <View style={[styles.root, { paddingTop: topInset, paddingBottom: bottomInset }]}>
@@ -88,8 +94,8 @@ export function TownHall({ topInset, bottomInset, isVideo, self, localCanvas, pa
           { backgroundColor: palette.glass, borderColor: stageTalking ? palette.ring : palette.line, borderWidth: stageTalking ? 2 : 1 },
         ]}
       >
-        <FadeIn key={`${stage}-${state.cut}`}>
-          {stage === 0 ? (
+        <FadeIn key={showScreen ? "screen" : `${stage}-${state.cut}`}>
+          {showScreen ? screen : stage === 0 ? (
             <StageShot name={self.name} avatarUrl={self.avatarUrl} level={level}>
               {isVideo && self.camera ? <RtcSurfaceView style={StyleSheet.absoluteFill} canvas={localCanvas} /> : null}
             </StageShot>
@@ -97,8 +103,10 @@ export function TownHall({ topInset, bottomInset, isVideo, self, localCanvas, pa
             <RemoteStageShot participant={onStage} level={level} />
           ) : null}
         </FadeIn>
-        <StageName participant={onStage} selfName={stage === 0 ? t("calls.you", { defaultValue: "You" }) : null} muted={stage === 0 ? self.muted : !onStage?.audio} talking={stageTalking} />
-        {onModerate && onStage?.wallet ? (
+        {showScreen ? null : (
+          <StageName participant={onStage} selfName={stage === 0 ? t("calls.you", { defaultValue: "You" }) : null} muted={stage === 0 ? self.muted : !onStage?.audio} talking={stageTalking} />
+        )}
+        {!showScreen && onModerate && onStage?.wallet ? (
           <CallModButton onPress={() => onModerate(onStage)} label={t("calls.modMenu", { name: "", defaultValue: "Moderate" }).trim()} />
         ) : null}
         {pinned != null ? (
@@ -115,18 +123,18 @@ export function TownHall({ topInset, bottomInset, isVideo, self, localCanvas, pa
           avatarUrl={self.avatarUrl}
           muted={self.muted}
           talking={talking.has(0)}
-          onStage={stage === 0}
+          onStage={!showScreen && stage === 0}
           pinned={pinned === 0}
           onPress={() => togglePin(0)}
         >
-          {isVideo && self.camera && stage !== 0 ? <RtcSurfaceView style={StyleSheet.absoluteFill} canvas={localCanvas} zOrderMediaOverlay /> : null}
+          {isVideo && self.camera && (showScreen || stage !== 0) ? <RtcSurfaceView style={StyleSheet.absoluteFill} canvas={localCanvas} zOrderMediaOverlay /> : null}
         </StripTile>
         {participants.map(person => (
           <RemoteStripTile
             key={person.uid}
             participant={person}
             talking={talking.has(person.uid)}
-            onStage={stage === person.uid}
+            onStage={!showScreen && stage === person.uid}
             pinned={pinned === person.uid}
             onPin={togglePin}
           />
