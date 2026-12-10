@@ -214,6 +214,8 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
   const playable = !!data.duration || ["video", "audio", "music", "live"].includes(String(data.postType || ""));
   const likeBoost = likers != null ? Math.max(0, engagement.likes - likers) : 0;
   const viewBoost = Math.max(0, reach.badgeWeight || 0);
+  // Photo posts, or anything someone has saved a picture of.
+  const downloads = engagement.downloads && (data.postType === "feed-images" || engagement.downloads.people > 0) ? engagement.downloads : null;
   const inOut = (v: { signedIn: number; signedOut: number }) => t("postStats.inOut", { in: fmt(v.signedIn), out: fmt(v.signedOut) });
 
   return (
@@ -242,6 +244,9 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
           <StatTile label={t(playable ? "postStats.playsMembers" : "postStats.opensMembers")} value={fmt(reach.playsSignedIn)} />
           <StatTile label={t(playable ? "postStats.playsVisitors" : "postStats.opensVisitors")} value={fmt(reach.playsSignedOut)} />
         </TileGrid>
+        {downloads ? (
+          <StatTile icon="📥" label={t("postStats.downloads")} value={fmt(downloads.people)} sub={t("postStats.downloadsSub")} />
+        ) : null}
       </StatsCard>
 
       <StatsCard title={t("postStats.whoSawIt")} aside={t("postStats.byBadge")}>
@@ -327,6 +332,9 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
         ) : null}
         <StatTile icon="❤️" label={t("postInfo.likeRatio")} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
         <StatTile icon="📤" label={t("postStats.shares")} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
+        {downloads ? (
+          <StatTile icon="📥" label={t("postStats.downloads")} value={fmt(downloads.people)} sub={inOut(downloads)} />
+        ) : null}
         <StatTile icon="🔗" label={t("postStats.linkClicks")} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
         <StatTile icon="👤" label={t("postStats.profileTaps")} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
         {Object.values(engagement.reactions || {}).some((n) => n > 0) ? (

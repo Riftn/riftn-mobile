@@ -198,7 +198,7 @@ import { hideDislikedPost, restoreDislikedPost } from "../../libs/disliked-posts
 import KeywordFilterGate from "./KeywordFilterGate";
 import { useIsAuthorBlocked } from "../../libs/blocked-authors";
 import { storedVideoAspect } from "../../libs/video-aspect";
-import { reportPostEvent } from "../../services/post-stats.service";
+import { reportPostDownload, reportPostEvent } from "../../services/post-stats.service";
 import { maxImageDensity } from "../../libs/deviceTier";
 
 import { formatCount } from '../../libs/format-count';
@@ -390,10 +390,12 @@ function PostTime({ createdAt, color }: { createdAt: string; color: string }) {
 // Memoised: every prop is a primitive or the card's memoised openStats, so the
 // card's own re-renders (visibility flips while scrolling) skip the row. Theme
 // and language still reach it through its own hooks.
-const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress, license }: {
+export const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress, license, downloads }: {
   createdAt?: string;
   /** The post's license id. A Creative Commons one shows a pill that opens its deed. */
   license?: string;
+  /** People who saved its photo, each once. Shown once anyone has. */
+  downloads?: number;
   /** Your own post: the count becomes a pill that opens its stats. */
   onStatsPress?: () => void;
   /** Paid boost slot: says so in words, right after the time. */
@@ -442,6 +444,12 @@ const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visi
           <Text style={label} testID="post-visibility-label">
             {visibility === "direct" ? t("postVisibility.direct") : t("postVisibility.followers")}
           </Text>
+        </>
+      ) : null}
+      {typeof downloads === "number" && downloads > 0 ? (
+        <>
+          <Icon name="Download" size={13} color={iconColor} />
+          <Text style={label} accessibilityLabel={t("postStats.downloadsAria", { n: formatCount(downloads) })} testID="post-downloads">{formatCount(downloads)}</Text>
         </>
       ) : null}
       <PostLicensePill license={license} color={iconColor} />
@@ -2698,7 +2706,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onTranslatePress={handleTranslate}
           onTranslateImagePress={hasImages ? handleTranslateImage : undefined}
           canCast={isVideo && !isLive && !isActuallyGated && !matureGate.isGated}
-          onDownloadImage={canDownloadImage ? () => void downloadGalleryImage(galleryImages, String(tokenId)) : undefined}
+          onDownloadImage={canDownloadImage ? () => void downloadGalleryImage(galleryImages, String(tokenId)).then((saved) => { if (saved) reportPostDownload(tokenId); }) : undefined}
           onDownloadVideo={isVideo && !isLive && !isActuallyGated && !matureGate.isGated
             ? () => { const url = postFileUrl; if (url) void downloadVideo({ url, title: localTitle || "video", username: minterUser?.username || item.minterUsername }); }
             : undefined}
@@ -2871,7 +2879,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <ShopBoard key={postKey} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-                  <PostMetaItems license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+                  <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
                   {showTranslate && <TranslateButton isTranslated={isTranslated} isLoading={translating} detectedLanguage={translationSourceLang} onTranslate={handleTranslate} onShowOriginal={handleShowOriginal} inline />}
                 </View>
                 {actionBar}
@@ -3000,7 +3008,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           />
         )}
         <View className="flex-row flex-wrap items-center gap-3 pt-2" testID="post-stage-meta">
-          <PostMetaItems license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"} count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+          <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"} count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
           {showTranslate && (
             <TranslateButton
               isTranslated={isTranslated}
@@ -3358,7 +3366,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         </View>
         {(
           <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 8, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-            <PostMetaItems license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+            <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
             {translateButton}
           </View>
         )}
@@ -3632,6 +3640,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             labelled; printed here it read as the view count and undercounted
             by an order of magnitude. */}
         <PostMetaItems
+          downloads={item.downloads}
           license={edits.license ?? item.license}
           createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats}
           visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)}
