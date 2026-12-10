@@ -390,7 +390,7 @@ function PostTime({ createdAt, color }: { createdAt: string; color: string }) {
 // Memoised: every prop is a primitive or the card's memoised openStats, so the
 // card's own re-renders (visibility flips while scrolling) skip the row. Theme
 // and language still reach it through its own hooks.
-const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress, license, downloads }: {
+export const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress, license, downloads }: {
   createdAt?: string;
   /** The post's license id. A Creative Commons one shows a pill that opens its deed. */
   license?: string;
@@ -447,15 +447,10 @@ const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visi
         </>
       ) : null}
       {typeof downloads === "number" && downloads > 0 ? (
-        <View
-          style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-          accessible
-          accessibilityLabel={t("postStats.downloadsAria", { n: formatCount(downloads) })}
-          testID="post-downloads"
-        >
+        <>
           <Icon name="Download" size={13} color={iconColor} />
-          <Text style={label}>{formatCount(downloads)}</Text>
-        </View>
+          <Text style={label} accessibilityLabel={t("postStats.downloadsAria", { n: formatCount(downloads) })} testID="post-downloads">{formatCount(downloads)}</Text>
+        </>
       ) : null}
       <PostLicensePill license={license} color={iconColor} />
     </>
