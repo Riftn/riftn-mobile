@@ -1237,10 +1237,23 @@ export async function removeBioTag(ownerAddress: string): Promise<{ removed: boo
 
 /**
  * "Not interested" on a post: hides it from your feeds and shows fewer like it.
+ * The answer lists the post's topics for the follow-up choices; a second call
+ * with `choice` narrows it: fewer from the creator, or fewer about one topic.
  * Endpoint (POST, AuthGuard): /api/not_interested
  */
-export async function setNotInterested(tokenId: number, undo = false): Promise<void> {
-  const res = await apiClient.post<any>("/not_interested", { tokenId, undo }, { isAuthRequired: true });
+export async function setNotInterested(
+  tokenId: number,
+  undo = false,
+  choice?: { scope: "post" | "creator" | "topic"; topic?: string },
+): Promise<{ topics: string[] }> {
+  const body: Record<string, unknown> = { tokenId, undo };
+  if (choice) {
+    body.scope = choice.scope;
+    if (choice.topic) body.topic = choice.topic;
+  }
+  const res = await apiClient.post<any>("/not_interested", body, { isAuthRequired: true });
   const payload = res?.data || res;
   if (payload?.result === false) throw new Error(payload?.error || "Could not save that");
+  const topics = Array.isArray(payload?.topics) ? payload.topics : [];
+  return { topics: topics.filter((x: unknown): x is string => typeof x === "string" && !!x.trim()).slice(0, 2) };
 }

@@ -3051,6 +3051,12 @@
     "copyVideo": "Video kopiëren",
     "notInterestedHint": "Verberg dit bericht en zie er minder zoals dit",
     "notInterestedDone": "Begrepen. Je ziet minder berichten zoals deze.",
+    "notInterestedAsk": "Waar heb je geen interesse in?",
+    "notInterestedJustPost": "Alleen dit bericht",
+    "notInterestedFewerFrom": "Minder berichten van {{name}}",
+    "notInterestedFewerAbout": "Minder berichten over {{topic}}",
+    "notInterestedCreatorDone": "Begrepen. Je ziet minder berichten van {{name}}.",
+    "notInterestedTopicDone": "Begrepen. Je ziet minder berichten over {{topic}}.",
     "notInterested": "Niet geïnteresseerd",
     "embed": "Insluiten",
     "copyEmbedCode": "Insluitcode kopiëren",
@@ -8635,6 +8641,12 @@
       "failed": "Kon geen suggesties maken. Probeer het opnieuw.",
       "covers": "Kies een cover",
       "useFrame": "Dit beeld als cover gebruiken"
+    },
+    "expand": {
+      "menu": "Uitbreiden",
+      "done": "Concept uitgebreid. Controleer het voor je plaatst.",
+      "undo": "Ongedaan maken",
+      "soon": "Uitbreiden komt binnenkort. Probeer het later opnieuw."
     },
     "liveTiming": {
       "later": "Plannen voor later",

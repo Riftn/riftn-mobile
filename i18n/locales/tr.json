@@ -3719,6 +3719,12 @@
     "copyVideo": "Videoyu kopyala",
     "notInterestedHint": "Bu gönderiyi gizle, benzerlerini daha az gör",
     "notInterestedDone": "Anlaşıldı. Bunun gibi daha az gönderi göreceksin.",
+    "notInterestedAsk": "Neyle ilgilenmiyorsun?",
+    "notInterestedJustPost": "Sadece bu gönderi",
+    "notInterestedFewerFrom": "{{name}} kişisinden daha az gönderi",
+    "notInterestedFewerAbout": "{{topic}} hakkında daha az gönderi",
+    "notInterestedCreatorDone": "Anlaşıldı. {{name}} kişisinden daha az gönderi göreceksin.",
+    "notInterestedTopicDone": "Anlaşıldı. {{topic}} hakkında daha az gönderi göreceksin.",
     "notInterested": "İlgilenmiyorum",
     "embed": "Yerleştir",
     "copyEmbedCode": "Yerleştirme kodunu kopyala",
@@ -9356,6 +9362,12 @@
       "failed": "Öneri oluşturulamadı. Tekrar dene.",
       "covers": "Kapak seç",
       "useFrame": "Bu kareyi kapak yap"
+    },
+    "expand": {
+      "menu": "Genişlet",
+      "done": "Taslak genişletildi. Paylaşmadan önce kontrol et.",
+      "undo": "Geri al",
+      "soon": "Genişlet çok yakında. Daha sonra tekrar dene."
     },
     "liveTiming": {
       "later": "Daha sonraya planla",

@@ -193,7 +193,7 @@ export type AIStyle =
   | 'communist';
 
 /** Text-enhancement modes accepted by the shared `enhance-text` edge function. */
-export type EnhanceMode = 'spellcheck' | 'grammar' | 'style' | 'build-request';
+export type EnhanceMode = 'spellcheck' | 'grammar' | 'style' | 'build-request' | 'expand';
 
 /**
  * Enhance post copy through the same `enhance-text` edge function dehubweb's
@@ -230,7 +230,11 @@ export async function enhanceText(
   }
 
   // Older deployments silently spellcheck unknown modes.
-  if (mode === 'build-request' && data?.mode !== mode) throw new Error('Expansion unavailable');
+  if ((mode === 'build-request' || mode === 'expand') && data?.mode !== mode) {
+    const err = new Error('Expansion unavailable');
+    (err as Error & { code?: string }).code = 'expand-unavailable';
+    throw err;
+  }
   const enhanced = data?.enhancedText;
   if (typeof enhanced !== 'string' || !enhanced.trim()) {
     throw new Error('Failed to process text');

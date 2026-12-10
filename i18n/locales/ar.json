@@ -2864,6 +2864,12 @@
     "copyVideo": "نسخ الفيديو",
     "notInterestedHint": "إخفاء هذا المنشور ورؤية عدد أقل مثله",
     "notInterestedDone": "تم. سترى منشورات أقل مثل هذا.",
+    "notInterestedAsk": "ما الذي لا يهمك؟",
+    "notInterestedJustPost": "هذا المنشور فقط",
+    "notInterestedFewerFrom": "منشورات أقل من {{name}}",
+    "notInterestedFewerAbout": "منشورات أقل عن {{topic}}",
+    "notInterestedCreatorDone": "تم. سترى منشورات أقل من {{name}}.",
+    "notInterestedTopicDone": "تم. سترى منشورات أقل عن {{topic}}.",
     "notInterested": "غير مهتم",
     "embed": "تضمين",
     "copyEmbedCode": "نسخ رمز التضمين",
@@ -8525,6 +8531,12 @@
       "failed": "تعذّر إنشاء اقتراحات. حاول مرة أخرى.",
       "covers": "اختر صورة الغلاف",
       "useFrame": "استخدم هذا الإطار كغلاف"
+    },
+    "expand": {
+      "menu": "توسيع",
+      "done": "تم توسيع المسودة. راجعها قبل النشر.",
+      "undo": "تراجع",
+      "soon": "التوسيع قادم قريبًا. حاول لاحقًا."
     },
     "liveTiming": {
       "later": "جدولة لوقت لاحق",

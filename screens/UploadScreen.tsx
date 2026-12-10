@@ -1294,9 +1294,20 @@ export default function UploadScreen() {
       setIsEnhancing(true);
       try {
         const enhanced = await enhanceText(text, mode, styleId);
+        if (mode === "expand") {
+          // Expand rewrites the whole draft, so it can be taken back.
+          const before = bodyText;
+          setBodyText(enhanced.slice(0, DESCRIPTION_MAX));
+          toastWithAction("success", t("upload.expand.done"), t("upload.expand.undo"), () => setBodyText(before));
+          return;
+        }
         setBodyText(enhanced.slice(0, DESCRIPTION_MAX));
         toastSuccess(mode === "style" ? t("upload.styleApplied") : t("upload.textUpdated"));
       } catch (e: any) {
+        if (e?.code === "expand-unavailable") {
+          toastInfo(t("upload.expand.soon"));
+          return;
+        }
         toastError(e?.message || t("upload.textFailed"));
       } finally {
         setIsEnhancing(false);

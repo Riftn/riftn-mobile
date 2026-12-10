@@ -2864,6 +2864,12 @@
     "copyVideo": "Copier la vidéo",
     "notInterestedHint": "Masquer cette publication et en voir moins comme elle",
     "notInterestedDone": "Compris. Vous verrez moins de publications comme celle-ci.",
+    "notInterestedAsk": "Qu'est-ce qui ne vous intéresse pas ?",
+    "notInterestedJustPost": "Seulement cette publication",
+    "notInterestedFewerFrom": "Moins de publications de {{name}}",
+    "notInterestedFewerAbout": "Moins de publications sur {{topic}}",
+    "notInterestedCreatorDone": "Compris. Vous verrez moins de publications de {{name}}.",
+    "notInterestedTopicDone": "Compris. Vous verrez moins de publications sur {{topic}}.",
     "notInterested": "Pas intéressé",
     "embed": "Intégrer",
     "copyEmbedCode": "Copier le code d'intégration",
@@ -8502,6 +8508,12 @@
       "failed": "Impossible de faire des suggestions. Réessayez.",
       "covers": "Choisir une miniature",
       "useFrame": "Utiliser cette image comme miniature"
+    },
+    "expand": {
+      "menu": "Développer",
+      "done": "Brouillon développé. Relisez-le avant de publier.",
+      "undo": "Annuler",
+      "soon": "Développer arrive bientôt. Réessayez plus tard."
     },
     "liveTiming": {
       "later": "Programmer pour plus tard",

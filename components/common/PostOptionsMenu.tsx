@@ -763,22 +763,50 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
     });
   }, [requireAuth, onClose, creatorIdentifier, creatorKey, isMuted, creatorDisplayName, onMuteChange, t]);
 
-  /** "Not interested": the card leaves now, and Home shows fewer like it. */
+  /**
+   * "Not interested": saved at once, then the sheet turns into the follow-up
+   * choices in place (just this post, fewer from @name, fewer about #topic).
+   * The card leaves when one is picked, or when the sheet is closed (= just
+   * this post).
+   */
+  const [niLoading, setNiLoading] = useState(false);
+  const [niTopics, setNiTopics] = useState<string[] | null>(null);
+  const niDone = useRef(false);
   const handleNotInterested = useCallback(() => {
     requireAuth?.(async () => {
       const id = Number(tokenId);
       if (!Number.isFinite(id) || id <= 0) return;
-      onClose();
+      setNiLoading(true);
       try {
-        await setNotInterested(id);
-        markNotInterested(id);
-        toastSuccess(t("postOptions.notInterestedDone"));
+        const { topics } = await setNotInterested(id);
+        niDone.current = false;
+        setNiTopics(topics);
       } catch (e) {
         console.error("[PostOptionsMenu] not interested error", e);
+        onClose();
         toastError(t("common.tryAgain"));
+      } finally {
+        setNiLoading(false);
       }
     });
   }, [requireAuth, onClose, tokenId, t]);
+
+  const finishNotInterested = useCallback((choice: { scope: "post" } | { scope: "creator" } | { scope: "topic"; topic: string }) => {
+    if (niDone.current) return;
+    niDone.current = true;
+    const id = Number(tokenId);
+    onClose();
+    markNotInterested(id);
+    const done = () => toastSuccess(choice.scope === "creator"
+      ? t("postOptions.notInterestedCreatorDone", { name: creatorDisplayName })
+      : choice.scope === "topic"
+        ? t("postOptions.notInterestedTopicDone", { topic: `#${choice.topic}` })
+        : t("postOptions.notInterestedDone"));
+    if (choice.scope === "post") { done(); return; }
+    setNotInterested(id, false, choice)
+      .then(done)
+      .catch(() => toastError(t("common.tryAgain")));
+  }, [tokenId, onClose, creatorDisplayName, t]);
 
   const handleConfirmBlock = useCallback(async () => {
     if (!creatorIdentifier) return;
@@ -844,7 +872,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
       {/* Main options sheet */}
       <GlassModal
         visible={visible && !sheetHidden}
-        onClose={() => openSubModal(closeAll)}
+        onClose={() => (niTopics ? finishNotInterested({ scope: "post" }) : openSubModal(closeAll))}
         onDismiss={openPendingSubModal}
         presentation="bottom"
         scrollable
@@ -856,7 +884,29 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
           <View className="w-10 h-1 rounded-full bg-white/20" />
         </View>
 
-        {/* Options list */}
+        {niTopics ? (
+          <View className="pb-6">
+            <Text style={{ color: "#A1A1AA" }} className="mx-6 mb-1 mt-1 text-[13px] font-semibold">
+              {t("postOptions.notInterestedAsk")}
+            </Text>
+            <OptionRow icon="Check" label={t("postOptions.notInterestedJustPost")} onPress={() => finishNotInterested({ scope: "post" })} />
+            {!isOwner && !!creatorDisplayName && (
+              <OptionRow
+                icon="User"
+                label={t("postOptions.notInterestedFewerFrom", { name: creatorDisplayName })}
+                onPress={() => finishNotInterested({ scope: "creator" })}
+              />
+            )}
+            {niTopics.map((topic) => (
+              <OptionRow
+                key={topic}
+                icon="Hash"
+                label={t("postOptions.notInterestedFewerAbout", { topic: `#${topic}` })}
+                onPress={() => finishNotInterested({ scope: "topic", topic })}
+              />
+            ))}
+          </View>
+        ) : (
         <View className="pb-6">
           {/* First row: any public post can go on a Moment straight from its card; the server refuses private accounts' posts. */}
           {numericTokenId != null && !Number.isNaN(numericTokenId) && canShareToMoment(post) && (
@@ -1223,6 +1273,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                   icon="EyeOff"
                   label={t("postOptions.notInterested")}
                   sublabel={t("postOptions.notInterestedHint")}
+                  loading={niLoading}
                   onPress={handleNotInterested}
                 />
               )}
@@ -1261,6 +1312,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             />
           )}
         </View>
+        )}
       </GlassModal>
 
       {canMarkSegments && tokenId != null && segmentsOpened && (

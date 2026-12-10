@@ -2864,6 +2864,12 @@
     "copyVideo": "Copiar video",
     "notInterestedHint": "Ocultar esta publicación y ver menos como esta",
     "notInterestedDone": "Entendido. Verás menos publicaciones como esta.",
+    "notInterestedAsk": "¿Qué no te interesa?",
+    "notInterestedJustPost": "Solo esta publicación",
+    "notInterestedFewerFrom": "Menos publicaciones de {{name}}",
+    "notInterestedFewerAbout": "Menos publicaciones sobre {{topic}}",
+    "notInterestedCreatorDone": "Entendido. Verás menos publicaciones de {{name}}.",
+    "notInterestedTopicDone": "Entendido. Verás menos publicaciones sobre {{topic}}.",
     "notInterested": "No me interesa",
     "embed": "Insertar",
     "copyEmbedCode": "Copiar código de inserción",
@@ -8498,6 +8504,12 @@
       "failed": "No se pudieron crear sugerencias. Inténtalo de nuevo.",
       "covers": "Elige una portada",
       "useFrame": "Usar este fotograma como portada"
+    },
+    "expand": {
+      "menu": "Ampliar",
+      "done": "Borrador ampliado. Revísalo antes de publicar.",
+      "undo": "Deshacer",
+      "soon": "Ampliar llegará pronto. Inténtalo más tarde."
     },
     "liveTiming": {
       "later": "Programar para más tarde",
