@@ -437,6 +437,15 @@ export default function UploadScreen() {
   const [writing, setWriting] = useState(false);
   const startWriting = useCallback(() => setWriting(true), []);
   const stopWriting = useCallback(() => setWriting(false), []);
+  // Only while the keys are up: Android's back key hides the keyboard but
+  // leaves the cursor in the text, and the options stayed squeezed into one
+  // row on a mostly empty screen (Requests board).
+  const [keysUp, setKeysUp] = useState(() => Keyboard.isVisible?.() ?? false);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", () => setKeysUp(true));
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setKeysUp(false));
+    return () => { shown.remove(); hidden.remove(); };
+  }, []);
   const { drafts, saveDraft, deleteDraft } = useDrafts(authUser?.address);
 
   const avatarUri = useMemo(
@@ -4053,7 +4062,7 @@ export default function UploadScreen() {
       {!articleOptionsInline && (
         <View className="border-t border-white/10">
           <ScrollView
-            style={{ maxHeight: writing ? 72 : 180 }}
+            style={{ maxHeight: writing && keysUp ? 72 : 180 }}
             contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 4 }}
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"
