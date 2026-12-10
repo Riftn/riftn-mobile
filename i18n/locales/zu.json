@@ -1380,7 +1380,7 @@
     "c43f56b9807e": "UKhisimusi",
     "c46b4f8cd3f8": "I-oda ye-{{value1}} ayiqinisekiswanga",
     "c46d35c14eac": "Indlu ekhule ngokweqile yesimanjemanje ethathwe kabusha amaferns",
-    "c4e568f92ce6": "Umuntu wokuqala ubuka phansi isikhali endaweni ekhiqizwa ngenqubo ka-Claude of Duty",
+    "c4e568f92ce6": "Umuntu wokuqala ubuka phansi isikhali endaweni ekhiqizwa ngenqubo ka-Riftoff",
     "c4f2afd3b81d": "isitshalo esisebhodweni odongeni oluthambile",
     "c520795421e6": "Ayikwazanga ukuqedela ISENZO SE-DEX",
     "c52709757760": "Denmáki",
@@ -1998,7 +1998,7 @@
     "5f39eb0d1c20": "I-tencent, i-geometry ebukhali esithombeni esisodwa",
     "60232c175e02": "Phosta isithombe",
     "602a5e69c302": "okunamathiselwe",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Ukuqinisekisa kukhanseliwe",
     "6157bb4bd99f": "Izizathu ezihamba phambili $$",
     "621b82d1da33": "Imininingwane eyinkimbinkimbi nokuhlelwa kwesithombe okulawulwayo",
@@ -14744,12 +14744,12 @@
         "intro": "Imidlalo emihlanu idlala ngaphakathi kwe-Riftn kuthebhu yesiphequluli — akukho okufanele kufakwe, akukho okufanele kuthengwe.",
         "steps": {
           "1": "Vula 'I-Arcade' kubha eseceleni.",
-          "2": "Khetha umdlalo: King's Gambit (i-chess ye-3D enomugqa we-Elo online), Claude of Duty (isidubuli esakha ubuciko sayo njengoba ilayisha), Jungle Trail (uhambo lwehlathi elenziwe ngendlela), Street Slayer (i-beat 'em up eyenziwe nge-Riftn) noma i-Chartopia (indawo yokuhweba engahamba).",
+          "2": "Khetha umdlalo: King's Gambit (i-chess ye-3D enomugqa we-Elo online), Riftoff (isidubuli esakha ubuciko sayo njengoba ilayisha), Jungle Trail (uhambo lwehlathi elenziwe ngendlela), Street Slayer (i-beat 'em up eyenziwe nge-Riftn) noma i-Chartopia (indawo yokuhweba engahamba).",
           "3": "Dlala kuthebhu. I-King's Gambit ne-Street Slayer zigcina amabhodi wabaphambili.",
           "4": "I-Chartopia iphinde idlale kusibonisi se-VR nge-WebXR."
         },
         "tips": {
-          "1": "Ezimbili zazo zifihle ngaphakathi kwezindikimba zokubukeka — setha uhlelo lokusebenza ku-War ye-Claude of Duty, noma i-Jungle ye-Jungle Trail.",
+          "1": "Ezimbili zazo zifihle ngaphakathi kwezindikimba zokubukeka — setha uhlelo lokusebenza ku-War ye-Riftoff, noma i-Jungle ye-Jungle Trail.",
           "2": "Umdlalo ngamunye unekhadi lawo lokwabelana, ngakho-ke isixhumanisi esinye siyavuleka kahle noma ngabe usithumela kuphi."
         }
       },

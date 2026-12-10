@@ -787,7 +787,7 @@ const ARCADE_TITLES: Record<string, [string, string]> = {
 /** Arcade games named by their brand, the same in every language. */
 const ARCADE_BRANDS: Record<string, string> = {
   'kings-gambit': "King's Gambit", 'street-slayer': 'Street Slayer', 'gods-eye': "God's Eye", trenchstar: 'Chartopia',
-  'jungle-trail': 'Jungle Trail', 'claude-of-duty': 'Claude of Duty', 'love-lock-bridge': 'Love Lock Bridge',
+  'jungle-trail': 'Jungle Trail', 'claude-of-duty': 'Riftoff', 'love-lock-bridge': 'Love Lock Bridge',
 };
 const humanize = (slug: string) => slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 

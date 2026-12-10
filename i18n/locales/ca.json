@@ -493,7 +493,7 @@
     "5f39eb0d1c20": "Tencent, geometria neta des d'una imatge",
     "60232c175e02": "Imatge de l'entrada",
     "602a5e69c302": "adjunt",
-    "60b676c3ea06": "Claude de Servei",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Cancel·la la verificació",
     "6157bb4bd99f": "Millor raonament $$",
     "621b82d1da33": "Detall intricat i edició d'imatges controlada",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} comandament no es va confirmar",
     "c46d35c14eac": "Casa modernista abandonada coberta de ferns",
-    "c4e568f92ce6": "Vista en primera persona d'un arma a través del terreny generat proceduralment de *Claude of Duty*",
+    "c4e568f92ce6": "Vista en primera persona d'un arma a través del terreny generat proceduralment de *Riftoff*",
     "c4f2afd3b81d": "Una planta en maceta contra una paret plana",
     "c520795421e6": "No s'ha pogut completar l'acció del DEX",
     "c52709757760": "Dinamarca",
@@ -14721,12 +14721,12 @@
         "intro": "Cinc jocs s'executen dins de Riftn en una pestanya del navegador: res a instal·lar, res a comprar.",
         "steps": {
           "1": "Obre 'Arcade' a la barra lateral.",
-          "2": "Tria un joc: King's Gambit (escacs 3D amb una escala Elo en línia), Claude of Duty (un shooter que genera el seu propi art mentre es carrega), Jungle Trail (un passeig per la selva procedural), Street Slayer (un beat 'em up fet per a Riftn) o Chartopia (un terra de negociació transitable).",
+          "2": "Tria un joc: King's Gambit (escacs 3D amb una escala Elo en línia), Riftoff (un shooter que genera el seu propi art mentre es carrega), Jungle Trail (un passeig per la selva procedural), Street Slayer (un beat 'em up fet per a Riftn) o Chartopia (un terra de negociació transitable).",
           "3": "Juga a la pestanya. King's Gambit i Street Slayer mantenen taules de classificació.",
           "4": "Chartopia també s'executa en un casc de RV a través de WebXR."
         },
         "tips": {
-          "1": "Dos d'ells s'amaguen dins dels temes d'aparença: estableix l'aplicació a War per a Claude of Duty, o Jungle per a Jungle Trail.",
+          "1": "Dos d'ells s'amaguen dins dels temes d'aparença: estableix l'aplicació a War per a Riftoff, o Jungle per a Jungle Trail.",
           "2": "Cada joc té la seva pròpia targeta per compartir, de manera que un enllaç a un es desplega correctament allà on el publiquis."
         }
       },

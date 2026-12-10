@@ -518,7 +518,7 @@
     "5f39eb0d1c20": "„Tencent“, aštri geometrija iš vieno vaizdo",
     "60232c175e02": "Skelbti paveikslėlį",
     "602a5e69c302": "priedas",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Patvirtinimas atšauktas",
     "6157bb4bd99f": "Geriausi argumentai $$",
     "621b82d1da33": "Sudėtingos detalės ir kontroliuojamas vaizdų redagavimas",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Liepa",
     "c46b4f8cd3f8": "{{value1}} užsakymas nepatvirtintas",
     "c46d35c14eac": "Apsodintas modernistas namas, užėmęs fernų",
-    "c4e568f92ce6": "Pirmojo asmens vaizdas per ginklą per proceduriškai sukurtą Claude of Duty reljefą",
+    "c4e568f92ce6": "Pirmojo asmens vaizdas per ginklą per proceduriškai sukurtą Riftoff reljefą",
     "c4f2afd3b81d": "Pilnas augalas prieš paprastą sieną",
     "c520795421e6": "Negalima atlikti DEX veiksmų",
     "c52709757760": "Danija",
@@ -14739,12 +14739,12 @@
         "intro": "Penki žaidimai veikia „Riftn“ naršyklės skirtuke – nieko nereikia diegti, nieko pirkti.",
         "steps": {
           "1": "Atidarykite „Arkada“ šoninėje juostoje.",
-          "2": "Pasirinkite žaidimą: „King's Gambit“ (3D šachmatai su internetiniu Elo reitingu), „Claude of Duty“ (šaudyklė, kuri generuoja savo meną kraunantis), „Jungle Trail“ (procedūrinis atogrąžų miško pasivaikščiojimas), „Street Slayer“ (muštynių žaidimas sukurtas „Riftn“) arba „Chartopia“ (prekybos aukštas, kuriame galima vaikščioti).",
+          "2": "Pasirinkite žaidimą: „King's Gambit“ (3D šachmatai su internetiniu Elo reitingu), „Riftoff“ (šaudyklė, kuri generuoja savo meną kraunantis), „Jungle Trail“ (procedūrinis atogrąžų miško pasivaikščiojimas), „Street Slayer“ (muštynių žaidimas sukurtas „Riftn“) arba „Chartopia“ (prekybos aukštas, kuriame galima vaikščioti).",
           "3": "Žaiskite skirtuke. „King's Gambit“ ir „Street Slayer“ palaiko lyderių lenteles.",
           "4": "„Chartopia“ taip pat veikia VR ausinėse per WebXR."
         },
         "tips": {
-          "1": "Du iš jų paslėpti išvaizdos temose – nustatykite programėlę į „War“ „Claude of Duty“ arba „Jungle“ „Jungle Trail“.",
+          "1": "Du iš jų paslėpti išvaizdos temose – nustatykite programėlę į „War“ „Riftoff“ arba „Jungle“ „Jungle Trail“.",
           "2": "Kiekvienas žaidimas turi savo bendrinimo kortelę, todėl nuoroda į jį tinkamai atsiskleidžia, kur ją paskelbsite."
         }
       },

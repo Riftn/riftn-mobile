@@ -1359,7 +1359,7 @@
     "c43f56b9807e": "Hūrae",
     "c46b4f8cd3f8": "Kāore i whakaūhia te tono {{value1}}",
     "c46d35c14eac": "He whare hou kua kapi i te ponga me te otaota",
-    "c4e568f92ce6": "He tirohanga tuatahi ki raro i tētahi pū ki te whenua i hangaia e te hōtaka o Claude of Duty",
+    "c4e568f92ce6": "He tirohanga tuatahi ki raro i tētahi pū ki te whenua i hangaia e te hōtaka o Riftoff",
     "c4f2afd3b81d": "he tipu i roto i te ipu ki te taha o te pakitara kau",
     "c520795421e6": "Kāore i taea te whakaoti i te mahi DEX",
     "c52709757760": "Tenemāka",
@@ -1981,7 +1981,7 @@
     "5f39eb0d1c20": "Tencent, te āhuahanga koi mai i te whakaahua kotahi",
     "60232c175e02": "Whakaahua pou",
     "602a5e69c302": "āpitihanga",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Kua whakakorea te manatokotanga",
     "6157bb4bd99f": "Ko te whakaaro pai rawa atu $$",
     "621b82d1da33": "Ngā taipitopito matatini me ngā whakatika whakaahua e whakahaeretia ana",
@@ -14713,12 +14713,12 @@
         "intro": "E rima ngā kēmu e rere ana i roto i te Riftn i roto i tētahi ripa pūtirotiro — kāore he mea hei whakauru, kāore he mea hei hoko.",
         "steps": {
           "1": "Whakatuwheratia te 'Arcade' i te taha taha.",
-          "2": "Kōwhiria tētahi kēmu: King's Gambit (chess 3D me tētahi arawhata Elo ipurangi), Claude of Duty (he kaikōkiri e whakaputa ana i āna ake toi i te wa e utaina ana), Jungle Trail (he hikoi ngāherehere ngāherehere), Street Slayer (he beat 'em up i hangaia mō Riftn) rānei Chartopia (he papa hokohoko ka taea te hikoi).",
+          "2": "Kōwhiria tētahi kēmu: King's Gambit (chess 3D me tētahi arawhata Elo ipurangi), Riftoff (he kaikōkiri e whakaputa ana i āna ake toi i te wa e utaina ana), Jungle Trail (he hikoi ngāherehere ngāherehere), Street Slayer (he beat 'em up i hangaia mō Riftn) rānei Chartopia (he papa hokohoko ka taea te hikoi).",
           "3": "Tākaro i te ripa. Ka mau a King's Gambit me Street Slayer i ngā papa kēmu.",
           "4": "Ka rere anō a Chartopia i roto i tētahi pane VR mā WebXR."
         },
         "tips": {
-          "1": "E rua o ēnei ka huna ki roto i ngā kaupapa ahua — whakaritea te taupānga ki te War mō Claude of Duty, ki te Jungle rānei mō Jungle Trail.",
+          "1": "E rua o ēnei ka huna ki roto i ngā kaupapa ahua — whakaritea te taupānga ki te War mō Riftoff, ki te Jungle rānei mō Jungle Trail.",
           "2": "He kaari tiritiri tō ia kēmu, nō reira ka tika te whakatuwhera o tētahi hono ki a ia ki hea koe e tuku ai."
         }
       },

@@ -519,7 +519,7 @@
     "5f39eb0d1c20": "Tencent, uchoro wa kina kutoka kwa picha moja",
     "60232c175e02": "Chapisha picha",
     "602a5e69c302": "kiambatisho",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Uthibitisho lililofungwa",
     "6157bb4bd99f": "Sababu bora $$",
     "621b82d1da33": "Maelezo tata na uhariri wa picha uliodhibitiwa",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} orodha haikufanyika",
     "c46d35c14eac": "Nyumba ya kijiji cha kijani iliyozunguka na mifupa ya mchanga",
-    "c4e568f92ce6": "Kutazama kwenye mchezo wa kwanza kwa mchezo wa silaha katika mazingira ya kijamii ya Claude of Duty",
+    "c4e568f92ce6": "Kutazama kwenye mchezo wa kwanza kwa mchezo wa silaha katika mazingira ya kijamii ya Riftoff",
     "c4f2afd3b81d": "Mchanga mchanga kwenye picha ya picha",
     "c520795421e6": "Hakuna faida ya kufanya kazi ya DEX",
     "c52709757760": "Denmark",
@@ -14760,12 +14760,12 @@
         "intro": "Michezo mitano huendeshwa ndani ya Riftn kwenye kichupo cha kivinjari — hakuna cha kusakinisha, hakuna cha kununua.",
         "steps": {
           "1": "Fungua 'Arcade' kwenye upande wa pembeni.",
-          "2": "Chagua mchezo: King's Gambit (chess ya 3D yenye ngazi ya Elo mtandaoni), Claude of Duty (mchezaji anayezalisha sanaa yake mwenyewe wakati wa kupakia), Jungle Trail (safari ya msitu wa procedurally), Street Slayer (mchezo wa kupigana uliofanywa kwa Riftn) au Chartopia (sakafu ya biashara inayoweza kutembea).",
+          "2": "Chagua mchezo: King's Gambit (chess ya 3D yenye ngazi ya Elo mtandaoni), Riftoff (mchezaji anayezalisha sanaa yake mwenyewe wakati wa kupakia), Jungle Trail (safari ya msitu wa procedurally), Street Slayer (mchezo wa kupigana uliofanywa kwa Riftn) au Chartopia (sakafu ya biashara inayoweza kutembea).",
           "3": "Cheza kwenye kichupo. King's Gambit na Street Slayer huweka bao za wanaoongoza.",
           "4": "Chartopia pia huendeshwa kwenye kifaa cha kichwa cha VR kupitia WebXR."
         },
         "tips": {
-          "1": "Wawili wao hufichwa ndani ya mandhari ya mwonekano — weka programu kuwa Vita kwa Claude of Duty, au Msitu kwa Jungle Trail.",
+          "1": "Wawili wao hufichwa ndani ya mandhari ya mwonekano — weka programu kuwa Vita kwa Riftoff, au Msitu kwa Jungle Trail.",
           "2": "Kila mchezo una kadi yake ya kushiriki, kwa hivyo kiungo cha moja huenea vizuri popote unapoichapisha."
         }
       },

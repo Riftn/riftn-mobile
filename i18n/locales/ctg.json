@@ -241,7 +241,7 @@
     "450683b66da4": "এসআরটি / ভিটিটি",
     "4df4ce91fa85": "চীনা",
     "5dc85dbc155e": "BNB Chain",
-    "60b676c3ea06": "ক্লোড অফ ডিউটি",
+    "60b676c3ea06": "Riftoff",
     "655546c00fb5": "সেই অফারটি গ্রহণ করা যায়নি",
     "655743463642": "অর্ডার সফলভাবে স্থাপন করা হয়েছে!",
     "65f9597a741f": "আপনার নিজের পে-পার-ভিউ পোস্টগুলির জন্য, লাইভ রিবন দেখায় যে কতজন দর্শক অ্যাক্সেস কিনেছেন ।",
@@ -1488,7 +1488,7 @@
     "c43f56b9807e": "জুল",
     "c46b4f8cd3f8": "{{value1}} অর্ডার নিশ্চিত হয়নি",
     "c46d35c14eac": "আধুনিক বাড়ি ফার্ন দ্বারা পুনরুদ্ধার করা হয়েছে",
-    "c4e568f92ce6": "প্রথম-ব্যক্তি দৃষ্টিভঙ্গি একটি অস্ত্র দিয়ে ক্লোড অফ ডিউটির প্রক্রিয়াকৃত ভূখণ্ড",
+    "c4e568f92ce6": "প্রথম-ব্যক্তি দৃষ্টিভঙ্গি একটি অস্ত্র দিয়ে Riftoffর প্রক্রিয়াকৃত ভূখণ্ড",
     "c4f2afd3b81d": "একটি পট্টি প্লান্ট একটি সাদা দেয়ালের বিপরীতে",
     "c520795421e6": "ডেক্স অ্যাকশন সম্পূর্ণ করা যায়নি",
     "c52709757760": "ডেনমার্ক",
@@ -14754,12 +14754,12 @@
         "intro": "Five Games Riftn-এর ভিতরে Browser Tab-এ চলে — Install করার কিছু নাই, Buy করার কিছু নাই।",
         "steps": {
           "1": "Sidebar-এ 'Arcade' Open করি।",
-          "2": "একটা Game Pick করি: King's Gambit (Online Elo Ladder সহ 3D Chess), Claude of Duty (Shooter যেটা Load হওয়ার সময় নিজের Art Generate করে), Jungle Trail (Procedural Rainforest Walk), Street Slayer (Riftn-এর জন্য বানানো Beat 'em up) অথবা Chartopia (Walkable Trading Floor)।",
+          "2": "একটা Game Pick করি: King's Gambit (Online Elo Ladder সহ 3D Chess), Riftoff (Shooter যেটা Load হওয়ার সময় নিজের Art Generate করে), Jungle Trail (Procedural Rainforest Walk), Street Slayer (Riftn-এর জন্য বানানো Beat 'em up) অথবা Chartopia (Walkable Trading Floor)।",
           "3": "Tab-এ Play করি। King's Gambit আর Street Slayer Leaderboards রাখে।",
           "4": "Chartopia WebXR দিয়ে VR Headset-এও চলে।"
         },
         "tips": {
-          "1": "Two of them Appearance Themes-এর ভিতরে লুকানো — Claude of Duty-র জন্য App-টাকে War সেট করি, অথবা Jungle Trail-এর জন্য Jungle।",
+          "1": "Two of them Appearance Themes-এর ভিতরে লুকানো — Riftoff-র জন্য App-টাকে War সেট করি, অথবা Jungle Trail-এর জন্য Jungle।",
           "2": "Every Game-এর নিজের Share Card আছে, তাই সেটার Link যেখানেই Post করি না কেন Properly Unfurl হয়।"
         },
         "title": "আর্কেড"

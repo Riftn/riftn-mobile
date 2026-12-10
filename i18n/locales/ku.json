@@ -270,7 +270,7 @@
     "3d393bf19a86": "Bersiv ji bo ",
     "50e7258dccec": "@{{value1}} parve dike",
     "56acc0370df9": "Vebijarkên hesabê xwe, ziman, mîhengên nepenîtiyê û xuyangê birêve bibe.",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6c6b4f33bb99": "Aboriya xwedîtiyê tê wateya ku dane, mal û temaşevanên te her û her yên te ne. Tewra tora Riftn jî ya bikarhênerên wê ye, ango ya te.",
     "6da707c478f8": "日本語 (Japonî)",
     "7242e3ca17b3": "Lîstikeke çekan a kesê yekem ku qet hunerê bi xwe re nayne: her mesh, tekstur, çek û deng dema ku ast tê barkirin bi JavaScript li ser makîneya te tê çêkirin.",
@@ -1424,7 +1424,7 @@
     "c43f56b9807e": "Tîrmeh",
     "c46b4f8cd3f8": "Siparîşa {{value1}} nehat piştrastkirin",
     "c46d35c14eac": "Xaniyekî modernîst ê bi giya dagirtî ku fernan ew dagir kiriye",
-    "c4e568f92ce6": "Dîmena kesê yekem a li pişt çekekê, li ser erdên Claude of Duty ên ku bi awayekî prosedurel hatine çêkirin",
+    "c4e568f92ce6": "Dîmena kesê yekem a li pişt çekekê, li ser erdên Riftoff ên ku bi awayekî prosedurel hatine çêkirin",
     "c4f2afd3b81d": "giyayekî di guldankê de li ber dîwarekî sade",
     "c520795421e6": "Kiryara DEX nehat temamkirin",
     "c52709757760": "Danîmark",
@@ -14747,12 +14747,12 @@
         "intro": "Pênc lîstik di nav Riftn de di tabeke gerokê de dixebitin — ne tiştek ji bo sazkirinê heye, ne jî tiştek ji bo kirînê.",
         "steps": {
           "1": "Di darika kêlekê de 'Arkad' veke.",
-          "2": "Lîstikekê hilbijêre: King's Gambit (kişika 3D bi rêzbendiya Elo ya serhêl), Claude of Duty (lîstikeke teqandinê ku dema bar dibe hunera xwe bi xwe çêdike), Jungle Trail (meşeke prosedurel di daristana baranê de), Street Slayer (lîstikeke şerê destan ku ji bo Riftn hatiye çêkirin) an Chartopia (salona bazirganiyê ya ku tê de dikarî bimeşî).",
+          "2": "Lîstikekê hilbijêre: King's Gambit (kişika 3D bi rêzbendiya Elo ya serhêl), Riftoff (lîstikeke teqandinê ku dema bar dibe hunera xwe bi xwe çêdike), Jungle Trail (meşeke prosedurel di daristana baranê de), Street Slayer (lîstikeke şerê destan ku ji bo Riftn hatiye çêkirin) an Chartopia (salona bazirganiyê ya ku tê de dikarî bimeşî).",
           "3": "Di tabê de bilîze. King's Gambit û Street Slayer tabloyên pêşengan digirin.",
           "4": "Chartopia bi rêya WebXR di serika VR de jî dixebite."
         },
         "tips": {
-          "1": "Du ji wan di nav rûkarên xuyangê de veşartî ne — ji bo Claude of Duty sepanê bike War, an ji bo Jungle Trail bike Jungle.",
+          "1": "Du ji wan di nav rûkarên xuyangê de veşartî ne — ji bo Riftoff sepanê bike War, an ji bo Jungle Trail bike Jungle.",
           "2": "Her lîstik karta xwe ya parvekirinê heye, ji ber vê girêdana wê li her derê ku tu biweşînî bi rêkûpêk xuya dibe."
         }
       },

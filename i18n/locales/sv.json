@@ -491,7 +491,7 @@
     "5f39eb0d1c20": "Tencent, skarp geometri från en bild",
     "60232c175e02": "Publicera bild",
     "602a5e69c302": "Bilaga",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifiering avbruten",
     "6157bb4bd99f": "Bästa resonemang $$",
     "621b82d1da33": "Intrikata detalj och kontrollerade bildredigeringar",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Juli",
     "c46b4f8cd3f8": "{{value1}} beställning bekräftades inte",
     "c46d35c14eac": "Ett överväxt modernistiskt hus återfångat av ferns",
-    "c4e568f92ce6": "Första-persons vy nerför ett vapen över den procedurerade terrängen av Claude of Duty",
+    "c4e568f92ce6": "Första-persons vy nerför ett vapen över den procedurerade terrängen av Riftoff",
     "c4f2afd3b81d": "en kruka med en planta mot en enkel vägg",
     "c520795421e6": "Kunde inte slutföra DEX-åtgärden",
     "c52709757760": "Danmark",
@@ -14737,12 +14737,12 @@
         "intro": "Fem spel körs inuti Riftn i en webbläsarflik — inget att installera, inget att köpa.",
         "steps": {
           "1": "Öppna 'Arkadhall' i sidomenyn.",
-          "2": "Välj ett spel: King's Gambit (3D-schack med en online Elo-stege), Claude of Duty (en shooter som genererar sin egen grafik när den laddas), Jungle Trail (en procedurell regnskogsvandring), Street Slayer (en beat 'em up gjord för Riftn) eller Chartopia (en promenadvänlig handelsgolv).",
+          "2": "Välj ett spel: King's Gambit (3D-schack med en online Elo-stege), Riftoff (en shooter som genererar sin egen grafik när den laddas), Jungle Trail (en procedurell regnskogsvandring), Street Slayer (en beat 'em up gjord för Riftn) eller Chartopia (en promenadvänlig handelsgolv).",
           "3": "Spela i fliken. King's Gambit och Street Slayer har topplistor.",
           "4": "Chartopia körs också i ett VR-headset via WebXR."
         },
         "tips": {
-          "1": "Två av dem gömmer sig inuti utseendesteman — ställ in appen på War för Claude of Duty, eller Jungle för Jungle Trail.",
+          "1": "Två av dem gömmer sig inuti utseendesteman — ställ in appen på War för Riftoff, eller Jungle för Jungle Trail.",
           "2": "Varje spel har sitt eget delningskort, så en länk till ett vecklas ut ordentligt var du än postar den."
         }
       },

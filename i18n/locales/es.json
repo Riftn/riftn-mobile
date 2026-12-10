@@ -14090,12 +14090,12 @@
         "intro": "Cinco juegos se ejecutan dentro de Riftn en una pestaña del navegador: nada que instalar, nada que comprar.",
         "steps": {
           "1": "Abre 'Arcade' en la barra lateral.",
-          "2": "Elige un juego: King's Gambit (ajedrez 3D con una escalera Elo en línea), Claude of Duty (un shooter que genera su propio arte mientras carga), Jungle Trail (un paseo procedural por la selva tropical), Street Slayer (un beat 'em up hecho para Riftn) o Chartopia (un piso de negociación transitable).",
+          "2": "Elige un juego: King's Gambit (ajedrez 3D con una escalera Elo en línea), Riftoff (un shooter que genera su propio arte mientras carga), Jungle Trail (un paseo procedural por la selva tropical), Street Slayer (un beat 'em up hecho para Riftn) o Chartopia (un piso de negociación transitable).",
           "3": "Juega en la pestaña. King's Gambit y Street Slayer mantienen tablas de clasificación.",
           "4": "Chartopia también se ejecuta en un casco de RV a través de WebXR."
         },
         "tips": {
-          "1": "Dos de ellos se esconden dentro de los temas de apariencia: configura la aplicación en War para Claude of Duty, o Jungle para Jungle Trail.",
+          "1": "Dos de ellos se esconden dentro de los temas de apariencia: configura la aplicación en War para Riftoff, o Jungle para Jungle Trail.",
           "2": "Cada juego tiene su propia tarjeta para compartir, por lo que un enlace a uno se despliega correctamente dondequiera que lo publiques."
         }
       },
@@ -16224,7 +16224,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "La orden de {{value1}} no se confirmó",
     "c46d35c14eac": "Casa modernista cubierta de vegetación, invadida por helechos",
-    "c4e568f92ce6": "Vista en primera persona tras un arma sobre el terreno generado procedimentalmente de Claude of Duty",
+    "c4e568f92ce6": "Vista en primera persona tras un arma sobre el terreno generado procedimentalmente de Riftoff",
     "c4f2afd3b81d": "Una planta en maceta contra una pared lisa",
     "c520795421e6": "No se pudo completar la acción DEX",
     "c52709757760": "Dinamarca",
@@ -16892,7 +16892,7 @@
     "a7248eeb45eb": "Normal",
     "925917aad5b0": "El ojo de Dios",
     "f0052e2e699b": "Gambito de rey",
-    "60b676c3ea06": "Claude de la Diligencia",
+    "60b676c3ea06": "Riftoff",
     "b4c84bb16148": "Jungla Sendero",
     "d9bac180ccc1": "Chartopia",
     "71b386d38529": "Street Slayer",

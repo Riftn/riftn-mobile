@@ -493,7 +493,7 @@
     "5f39eb0d1c20": "Tencent, ühe pildist tugev geomeetria",
     "60232c175e02": "Postita pilt",
     "602a5e69c302": "manus",
-    "60b676c3ea06": "Claude on Vastutustundlikkust",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Kinnitamine tühistatud",
     "6157bb4bd99f": "Parim arutluskäik $$",
     "621b82d1da33": "Keerukas detail ja kontrollitud piltide redigeerimine",
@@ -14721,12 +14721,12 @@
         "intro": "Viis mängu töötavad Riftnis brauseri vahekaardil – pole vaja installida ega osta.",
         "steps": {
           "1": "Ava külgribal \"Arkade\".",
-          "2": "Vali mäng: King's Gambit (3D malemäng koos online Elo edetabeliga), Claude of Duty (laskemäng, mis loob laadimisel oma graafika), Jungle Trail (protseduuriline vihmametsa jalutuskäik), Street Slayer (Riftni jaoks loodud beat 'em up) või Chartopia (käideldav kauplemispõrand).",
+          "2": "Vali mäng: King's Gambit (3D malemäng koos online Elo edetabeliga), Riftoff (laskemäng, mis loob laadimisel oma graafika), Jungle Trail (protseduuriline vihmametsa jalutuskäik), Street Slayer (Riftni jaoks loodud beat 'em up) või Chartopia (käideldav kauplemispõrand).",
           "3": "Mängi vahekaardil. King's Gambit ja Street Slayer hoiavad edetabeleid.",
           "4": "Chartopia töötab ka VR-peakomplektis WebXR kaudu."
         },
         "tips": {
-          "1": "Kaks neist on peidetud välimuse teemade sisse – seadista rakendus War Claude of Duty jaoks või Jungle Jungle Traili jaoks.",
+          "1": "Kaks neist on peidetud välimuse teemade sisse – seadista rakendus War Riftoff jaoks või Jungle Jungle Traili jaoks.",
           "2": "Igal mängul on oma jagamiskaart, nii et link ühele avaneb korralikult kõikjal, kus sa seda postitad."
         }
       },

@@ -14340,12 +14340,12 @@
         "intro": "Vijf games draaien binnen Riftn in een browsertabblad — niets te installeren, niets te koop.",
         "steps": {
           "1": "Open 'Arcade' in de zijbalk.",
-          "2": "Kies een game: King's Gambit (3D-schaak met een online Elo-ladder), Claude of Duty (een shooter die zijn eigen kunst genereert tijdens het laden), Jungle Trail (een procedurele regenwoudwandeling), Street Slayer (een beat 'em up gemaakt voor Riftn) of Chartopia (een bewandelbare handelsvloer).",
+          "2": "Kies een game: King's Gambit (3D-schaak met een online Elo-ladder), Riftoff (een shooter die zijn eigen kunst genereert tijdens het laden), Jungle Trail (een procedurele regenwoudwandeling), Street Slayer (een beat 'em up gemaakt voor Riftn) of Chartopia (een bewandelbare handelsvloer).",
           "3": "Speel in het tabblad. King's Gambit en Street Slayer houden klassementen bij.",
           "4": "Chartopia draait ook in een VR-headset via WebXR."
         },
         "tips": {
-          "1": "Twee ervan verscholen in de weergavethema's — zet de app op War voor Claude of Duty, of Jungle voor Jungle Trail.",
+          "1": "Twee ervan verscholen in de weergavethema's — zet de app op War voor Riftoff, of Jungle voor Jungle Trail.",
           "2": "Elke game heeft zijn eigen deikkaart, zodat een link naar een game correct wordt uitgevouwen waar je hem ook plaatst."
         }
       },
@@ -16460,7 +16460,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} bestelling is niet bevestigd",
     "c46d35c14eac": "Overwoekerd modernistisch huis, heroverd door varens",
-    "c4e568f92ce6": "Eerstepersoonsperspectief langs een wapen over het procedureel gegenereerde terrein van Claude of Duty",
+    "c4e568f92ce6": "Eerstepersoonsperspectief langs een wapen over het procedureel gegenereerde terrein van Riftoff",
     "c4f2afd3b81d": "een potplant tegen een kale muur",
     "c520795421e6": "Kon de DEX-actie niet voltooien",
     "c52709757760": "Denemarken",
@@ -17128,7 +17128,7 @@
     "a7248eeb45eb": "Normaal",
     "925917aad5b0": "God’s Eye",
     "f0052e2e699b": "Koningsgambiet",
-    "60b676c3ea06": "Claude van plicht",
+    "60b676c3ea06": "Riftoff",
     "b4c84bb16148": "Jungle Trail",
     "71b386d38529": "Straatmoordenaar",
     "91647badc37b": "1 jaar",

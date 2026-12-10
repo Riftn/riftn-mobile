@@ -1275,7 +1275,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} pedido não foi confirmado",
     "c46d35c14eac": "Casa modernista abandonada, repleta de samambaias",
-    "c4e568f92ce6": "Visão em primeira pessoa por uma arma através do terreno procedimental de *Claude of Duty*",
+    "c4e568f92ce6": "Visão em primeira pessoa por uma arma através do terreno procedimental de *Riftoff*",
     "c4f2afd3b81d": "Uma planta em vaso contra uma parede simples",
     "c520795421e6": "Não foi possível completar a ação DEX",
     "c52709757760": "Dinamarca",
@@ -2351,7 +2351,7 @@
     "9cc9f71c23f2": "Explore um globo de inteligência espacial ao vivo e, se quiser, coloque uma versão deliberadamente aproximada de si mesmo entre a comunidade Riftn.",
     "f0052e2e699b": "Gambito do Rei",
     "81631a8fce75": "Xadrez com um exército por trás de cada peça. Três civilizações manipuladas marcham, atacam e caem sobre uma tábua de mármore em quatro campos de batalha, com três forças de motor.",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "7242e3ca17b3": "Um jogo de tiro em primeira pessoa que não envia nenhuma arte: cada malha, textura, arma e som é gerado em JavaScript em sua máquina enquanto o nível é carregado.",
     "b4c84bb16148": "Jungle Trail",
     "96b3207d2940": "Uma caminhada em primeira pessoa por uma floresta tropical processualmente gerada — cem mil plantas, clima e um ciclo de um dia, todos cultivados em sua máquina à medida que você chega.",
@@ -14715,12 +14715,12 @@
         "intro": "Cinco jogos rodam dentro do Riftn em uma aba do navegador — nada para instalar, nada para comprar.",
         "steps": {
           "1": "Abra 'Arcade' na barra lateral.",
-          "2": "Escolha um jogo: King's Gambit (xadrez 3D com uma escada Elo online), Claude of Duty (um jogo de tiro que gera sua própria arte enquanto carrega), Jungle Trail (uma caminhada procedural pela floresta tropical), Street Slayer (um beat 'em up feito para Riftn) ou Chartopia (um pregão navegável).",
+          "2": "Escolha um jogo: King's Gambit (xadrez 3D com uma escada Elo online), Riftoff (um jogo de tiro que gera sua própria arte enquanto carrega), Jungle Trail (uma caminhada procedural pela floresta tropical), Street Slayer (um beat 'em up feito para Riftn) ou Chartopia (um pregão navegável).",
           "3": "Jogue na aba. King's Gambit e Street Slayer mantêm placares.",
           "4": "Chartopia também roda em um headset VR através de WebXR."
         },
         "tips": {
-          "1": "Dois deles se escondem nos temas de aparência — defina o aplicativo para War para Claude of Duty, ou Jungle para Jungle Trail.",
+          "1": "Dois deles se escondem nos temas de aparência — defina o aplicativo para War para Riftoff, ou Jungle para Jungle Trail.",
           "2": "Cada jogo tem seu próprio card de compartilhamento, para que um link para um se desdobre corretamente onde quer que você o poste."
         }
       },

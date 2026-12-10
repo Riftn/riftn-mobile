@@ -14954,12 +14954,12 @@
         "intro": "Riftn içinde bir tarayıcı sekmesinde beş oyun çalışır — yükleyecek bir şey yok, satın alacak bir şey yok.",
         "steps": {
           "1": "Kenar çubuğunda 'Arcade'yi açın.",
-          "2": "Bir oyun seçin: King's Gambit (çevrimiçi bir Elo merdivenli 3D satranç), Claude of Duty (yüklenirken kendi sanatını üreten bir nişancı), Jungle Trail (prosedürel bir yağmur ormanı yürüyüşü), Street Slayer (Riftn için yapılmış bir dövüş oyunu) veya Chartopia (yürünebilir bir ticaret katı).",
+          "2": "Bir oyun seçin: King's Gambit (çevrimiçi bir Elo merdivenli 3D satranç), Riftoff (yüklenirken kendi sanatını üreten bir nişancı), Jungle Trail (prosedürel bir yağmur ormanı yürüyüşü), Street Slayer (Riftn için yapılmış bir dövüş oyunu) veya Chartopia (yürünebilir bir ticaret katı).",
           "3": "Sekmede oynayın. King's Gambit ve Street Slayer liderlik tablolarını tutar.",
           "4": "Chartopia ayrıca WebXR aracılığıyla bir VR başlıkta da çalışır."
         },
         "tips": {
-          "1": "İkisi görünüm temalarının içine gizlenmiştir — Claude of Duty için uygulamayı Savaş olarak ayarlayın veya Jungle Trail için Orman olarak ayarlayın.",
+          "1": "İkisi görünüm temalarının içine gizlenmiştir — Riftoff için uygulamayı Savaş olarak ayarlayın veya Jungle Trail için Orman olarak ayarlayın.",
           "2": "Her oyunun kendi paylaşım kartı vardır, bu nedenle birine giden bir bağlantı, nereye gönderirseniz gönderin düzgün bir şekilde açılır."
         }
       },
@@ -17074,7 +17074,7 @@
     "c43f56b9807e": "Tem",
     "c46b4f8cd3f8": "{{value1}} siparişi onaylanmadı",
     "c46d35c14eac": "Eğrelti otlarının sardığı, bakımsız modernist ev",
-    "c4e568f92ce6": "Claude of Duty'nin prosedürel olarak üretilmiş arazisi boyunca bir silahın ilk şahıs bakışı",
+    "c4e568f92ce6": "Riftoff'nin prosedürel olarak üretilmiş arazisi boyunca bir silahın ilk şahıs bakışı",
     "c4f2afd3b81d": "Düz bir duvara dayalı bir süs bitkisi",
     "c520795421e6": "DEX işlemi tamamlanamadı",
     "c52709757760": "Danimarka",
@@ -17742,7 +17742,7 @@
     "a7248eeb45eb": "Normal",
     "925917aad5b0": "Tanrı'nın Gözü",
     "f0052e2e699b": "King's Gambit",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "b4c84bb16148": "Jungle Trail",
     "d9bac180ccc1": "Chartopia",
     "71b386d38529": "Street Slayer",

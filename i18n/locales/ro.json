@@ -494,7 +494,7 @@
     "5f39eb0d1c20": "Tencent, geometrie ascuțită dintr-o singură imagine",
     "60232c175e02": "Imagine postare",
     "602a5e69c302": "atașament",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verificarea a fost anulată",
     "6157bb4bd99f": "Cel mai bun raționament $$",
     "621b82d1da33": "Detalii intricate și editări controlate ale imaginilor",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Iul",
     "c46b4f8cd3f8": "{{value1}} comandă nu a fost confirmată",
     "c46d35c14eac": "O casă modernistă supraîncărcată de feri",
-    "c4e568f92ce6": "Vedere de primă persoană în josul unui armament prin terenul procedural de generare a lui Claude of Duty",
+    "c4e568f92ce6": "Vedere de primă persoană în josul unui armament prin terenul procedural de generare a lui Riftoff",
     "c4f2afd3b81d": "o plantă într-un vas împotriva unei pereți simpli",
     "c520795421e6": "Nu a putut completa acțiunea DEX",
     "c52709757760": "Danemarca",
@@ -14747,12 +14747,12 @@
         "intro": "Cinci jocuri rulează în Riftn într-o filă de browser — nimic de instalat, nimic de cumpărat.",
         "steps": {
           "1": "Deschide 'Arcade' în bara laterală.",
-          "2": "Alege un joc: King's Gambit (șah 3D cu o scară Elo online), Claude of Duty (un shooter care își generează propria artă pe măsură ce se încarcă), Jungle Trail (o plimbare procedurală prin junglă), Street Slayer (un beat 'em up creat pentru Riftn) sau Chartopia (un etaj de tranzacționare parcurs).",
+          "2": "Alege un joc: King's Gambit (șah 3D cu o scară Elo online), Riftoff (un shooter care își generează propria artă pe măsură ce se încarcă), Jungle Trail (o plimbare procedurală prin junglă), Street Slayer (un beat 'em up creat pentru Riftn) sau Chartopia (un etaj de tranzacționare parcurs).",
           "3": "Joacă în filă. King's Gambit și Street Slayer păstrează clasamente.",
           "4": "Chartopia rulează și într-un set VR prin WebXR."
         },
         "tips": {
-          "1": "Două dintre ele se ascund în temele de aspect — setează aplicația la War pentru Claude of Duty sau Jungle pentru Jungle Trail.",
+          "1": "Două dintre ele se ascund în temele de aspect — setează aplicația la War pentru Riftoff sau Jungle pentru Jungle Trail.",
           "2": "Fiecare joc are propriul card de partajare, astfel încât un link către unul se desfășoară corect oriunde îl postezi."
         }
       },

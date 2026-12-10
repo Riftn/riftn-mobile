@@ -533,7 +533,7 @@
     "5f39eb0d1c20": "Tencent, geometria nitida da un'immagine",
     "60232c175e02": "Immagine del post",
     "602a5e69c302": "allegato",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifica annullata",
     "6157bb4bd99f": "Ragionamento migliore $$",
     "621b82d1da33": "Dettagli intricati e modifiche dell'immagine controllate",
@@ -14823,12 +14823,12 @@
         "intro": "Cinque giochi vengono eseguiti all'interno di Riftn in una scheda del browser — niente da installare, niente da comprare.",
         "steps": {
           "1": "Apri 'Arcade' nella barra laterale.",
-          "2": "Scegli un gioco: King's Gambit (scacchi 3D con una scala Elo online), Claude of Duty (uno sparatutto che genera la propria arte durante il caricamento), Jungle Trail (una passeggiata procedurale nella foresta pluviale), Street Slayer (un picchiaduro creato per Riftn) o Chartopia (un piano di trading percorribile).",
+          "2": "Scegli un gioco: King's Gambit (scacchi 3D con una scala Elo online), Riftoff (uno sparatutto che genera la propria arte durante il caricamento), Jungle Trail (una passeggiata procedurale nella foresta pluviale), Street Slayer (un picchiaduro creato per Riftn) o Chartopia (un piano di trading percorribile).",
           "3": "Gioca nella scheda. King's Gambit e Street Slayer mantengono le classifiche.",
           "4": "Chartopia funziona anche in un visore VR tramite WebXR."
         },
         "tips": {
-          "1": "Due di essi sono nascosti nei temi dell'aspetto — imposta l'app su War per Claude of Duty, o Jungle per Jungle Trail.",
+          "1": "Due di essi sono nascosti nei temi dell'aspetto — imposta l'app su War per Riftoff, o Jungle per Jungle Trail.",
           "2": "Ogni gioco ha la propria card di condivisione, quindi un link a uno si espande correttamente ovunque tu lo pubblichi."
         }
       },

@@ -14094,12 +14094,12 @@
         "intro": "Cinq jeux s'exécutent dans Riftn dans un onglet de navigateur — rien à installer, rien à acheter.",
         "steps": {
           "1": "Ouvrez 'Arcade' dans la barre latérale.",
-          "2": "Choisissez un jeu : King's Gambit (échecs 3D avec un classement Elo en ligne), Claude of Duty (un jeu de tir qui génère son propre art lors du chargement), Jungle Trail (une promenade procédurale dans la jungle), Street Slayer (un beat 'em up créé pour Riftn) ou Chartopia (un marché boursier navigable).",
+          "2": "Choisissez un jeu : King's Gambit (échecs 3D avec un classement Elo en ligne), Riftoff (un jeu de tir qui génère son propre art lors du chargement), Jungle Trail (une promenade procédurale dans la jungle), Street Slayer (un beat 'em up créé pour Riftn) ou Chartopia (un marché boursier navigable).",
           "3": "Jouez dans l'onglet. King's Gambit et Street Slayer conservent des classements.",
           "4": "Chartopia s'exécute également dans un casque VR via WebXR."
         },
         "tips": {
-          "1": "Deux d'entre eux se cachent dans les thèmes d'apparence — réglez l'application sur War pour Claude of Duty, ou Jungle pour Jungle Trail.",
+          "1": "Deux d'entre eux se cachent dans les thèmes d'apparence — réglez l'application sur War pour Riftoff, ou Jungle pour Jungle Trail.",
           "2": "Chaque jeu a sa propre carte de partage, de sorte qu'un lien vers l'un d'eux se déplie correctement où que vous le postiez."
         }
       },
@@ -16228,7 +16228,7 @@
     "c43f56b9807e": "Juil",
     "c46b4f8cd3f8": "La commande {{value1}} n'a pas été confirmée",
     "c46d35c14eac": "Maison moderniste envahie par les fougères",
-    "c4e568f92ce6": "Vue à la première personne le long d'une arme sur le terrain généré de manière procédurale de Claude of Duty",
+    "c4e568f92ce6": "Vue à la première personne le long d'une arme sur le terrain généré de manière procédurale de Riftoff",
     "c4f2afd3b81d": "Une plante en pot contre un mur uni",
     "c520795421e6": "Impossible d'exécuter l'action DEX",
     "c52709757760": "Danemark",
@@ -16896,7 +16896,7 @@
     "a7248eeb45eb": "Normale",
     "925917aad5b0": "L'œil de Dieu",
     "f0052e2e699b": "Le Gambit du Roi",
-    "60b676c3ea06": "Claude du Devoir",
+    "60b676c3ea06": "Riftoff",
     "b4c84bb16148": "Jungle Trail",
     "d9bac180ccc1": "Chartopia",
     "71b386d38529": "Street Slayer",

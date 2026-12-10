@@ -282,7 +282,7 @@
     "5c3ce8d496e2": "离线",
     "5d2d039efd84": "竖起大拇指（赞）",
     "60232c175e02": "文章图片",
-    "60b676c3ea06": "克劳德的使命",
+    "60b676c3ea06": "Riftoff",
     "699830e56105": "钱包连接中断。轻触“连接钱包”以重新连接。",
     "6bdf24e0e55f": "每小时旋转数",
     "6f6cd0967266": "密集的布局，多语言文本和精确的编辑",
@@ -14713,12 +14713,12 @@
         "intro": "五个游戏在 Riftn 的浏览器标签页里运行——无需安装，无需购买。",
         "steps": {
           "1": "在侧边栏打开“游戏厅”。",
-          "2": "选择一个游戏：King's Gambit（3D 国际象棋，有在线 Elo 排行榜）、Claude of Duty（一个在加载时生成自己艺术的射击游戏）、Jungle Trail（一个程序生成的雨林漫步游戏）、Street Slayer（一个为 Riftn 定制的格斗游戏）或 Chartopia（一个可步行的交易大厅）。",
+          "2": "选择一个游戏：King's Gambit（3D 国际象棋，有在线 Elo 排行榜）、Riftoff（一个在加载时生成自己艺术的射击游戏）、Jungle Trail（一个程序生成的雨林漫步游戏）、Street Slayer（一个为 Riftn 定制的格斗游戏）或 Chartopia（一个可步行的交易大厅）。",
           "3": "在标签页里玩。King's Gambit 和 Street Slayer 保留排行榜。",
           "4": "Chartopia 也通过 WebXR 在 VR 头显中运行。"
         },
         "tips": {
-          "1": "其中两个隐藏在外观主题里——将应用设置为 War 可以玩 Claude of Duty，或设置为 Jungle 可以玩 Jungle Trail。",
+          "1": "其中两个隐藏在外观主题里——将应用设置为 War 可以玩 Riftoff，或设置为 Jungle 可以玩 Jungle Trail。",
           "2": "每个游戏都有自己的分享卡片，所以指向一个游戏的链接无论在哪里发布都会正确展开。"
         }
       },

@@ -520,7 +520,7 @@
     "5f39eb0d1c20": "Tencent, hình học sắc nét từ một hình ảnh",
     "60232c175e02": "Đăng hình ảnh",
     "602a5e69c302": "tập tin đính kèm",
-    "60b676c3ea06": "Claude của Trách nhiệm",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Xác minh bị hủy bỏ",
     "6157bb4bd99f": "Lý do tốt nhất $$",
     "621b82d1da33": "Chi tiết phức tạp và chỉnh sửa hình ảnh có kiểm soát",
@@ -2174,7 +2174,7 @@
     "c43f56b9807e": "Giáng sinh",
     "c46b4f8cd3f8": "Đơn hàng {{value1}} không xác nhận",
     "c46d35c14eac": "Ngôi nhà hiện đại mọc um tùm được khai hoang bởi dương xỉ",
-    "c4e568f92ce6": "Góc nhìn thứ nhất xuống một vũ khí trên địa hình được tạo theo thủ tục của Claude of Duty",
+    "c4e568f92ce6": "Góc nhìn thứ nhất xuống một vũ khí trên địa hình được tạo theo thủ tục của Riftoff",
     "c4f2afd3b81d": "Một cây thực vật trong chậu đứng trước một bức tường trắng đơn giản.",
     "c520795421e6": "Không thể hoàn tất thao tác DEX",
     "c52709757760": "Đan Mạch",
@@ -14885,12 +14885,12 @@
         "intro": "Năm trò chơi chạy bên trong Riftn trong một tab trình duyệt — không cần cài đặt, không cần mua.",
         "steps": {
           "1": "Mở 'Arcade' trong thanh bên.",
-          "2": "Chọn một trò chơi: King's Gambit (cờ vua 3D với thang xếp hạng Elo trực tuyến), Claude of Duty (một game bắn súng tự tạo nghệ thuật của riêng nó khi tải), Jungle Trail (một chuyến đi bộ trong rừng nhiệt đới theo quy trình), Street Slayer (một game đối kháng được tạo cho Riftn) hoặc Chartopia (một sàn giao dịch có thể đi bộ).",
+          "2": "Chọn một trò chơi: King's Gambit (cờ vua 3D với thang xếp hạng Elo trực tuyến), Riftoff (một game bắn súng tự tạo nghệ thuật của riêng nó khi tải), Jungle Trail (một chuyến đi bộ trong rừng nhiệt đới theo quy trình), Street Slayer (một game đối kháng được tạo cho Riftn) hoặc Chartopia (một sàn giao dịch có thể đi bộ).",
           "3": "Chơi trong tab. King's Gambit và Street Slayer giữ bảng xếp hạng.",
           "4": "Chartopia cũng chạy trên tai nghe VR thông qua WebXR."
         },
         "tips": {
-          "1": "Hai trong số chúng ẩn trong các chủ đề giao diện — đặt ứng dụng thành War cho Claude of Duty, hoặc Jungle cho Jungle Trail.",
+          "1": "Hai trong số chúng ẩn trong các chủ đề giao diện — đặt ứng dụng thành War cho Riftoff, hoặc Jungle cho Jungle Trail.",
           "2": "Mỗi trò chơi có thẻ chia sẻ riêng, vì vậy một liên kết đến một trò chơi sẽ hiển thị đúng ở bất kỳ đâu bạn đăng nó."
         }
       },

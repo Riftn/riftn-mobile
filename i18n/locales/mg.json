@@ -1362,7 +1362,7 @@
     "c43f56b9807e": "Jol",
     "c46b4f8cd3f8": "Tsy nanamarina ny baiko {{value1}}",
     "c46d35c14eac": "Trano maoderina efa rakotra ahitra sy fern",
-    "c4e568f92ce6": "Fomba fijery avy amin'ny olona voalohany mijery fitaovam-piadiana manerana ny tany novokarina tamin'ny fomba fiasa ao amin'ny Claude of Duty",
+    "c4e568f92ce6": "Fomba fijery avy amin'ny olona voalohany mijery fitaovam-piadiana manerana ny tany novokarina tamin'ny fomba fiasa ao amin'ny Riftoff",
     "c4f2afd3b81d": "zavamaniry an-vilany eo amin'ny rindrina tsotra",
     "c520795421e6": "Tsy afaka nahavita ny hetsika DEX",
     "c52709757760": "Danemark",
@@ -1986,7 +1986,7 @@
     "5f39eb0d1c20": "Tencent, jeometria maranitra avy amin'ny sary iray",
     "60232c175e02": "Jean-Michel Folon",
     "602a5e69c302": "firaiketam-peo",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Nofoanana ny fanamarinana",
     "6157bb4bd99f": "Fandinihana tsara indrindra $$",
     "621b82d1da33": "Antsipiriany be pitsiny sy fanovana sary voafehy",
@@ -14812,12 +14812,12 @@
         "intro": "Lalao dimy no mandeha ao anatin'ny Riftn ao anaty tabilao navigateur — tsy misy tokony hapetraka, tsy misy tokony hovidiana.",
         "steps": {
           "1": "Sokafy ny 'Arcade' eo amin'ny sidebar.",
-          "2": "Mifidiana lalao: King's Gambit (chess 3D miaraka amin'ny ladder Elo an-tserasera), Claude of Duty (mpitifitra mamorona ny zavakantony manokana rehefa mavesatra), Jungle Trail (dia anaty ala tropikaly procedural), Street Slayer (beat 'em up natao ho an'ny Riftn) na Chartopia (tany ara-barotra azo aleha).",
+          "2": "Mifidiana lalao: King's Gambit (chess 3D miaraka amin'ny ladder Elo an-tserasera), Riftoff (mpitifitra mamorona ny zavakantony manokana rehefa mavesatra), Jungle Trail (dia anaty ala tropikaly procedural), Street Slayer (beat 'em up natao ho an'ny Riftn) na Chartopia (tany ara-barotra azo aleha).",
           "3": "Milalao ao anaty tabilao. King's Gambit sy Street Slayer dia mitazona leaderboard.",
           "4": "Chartopia dia mandeha ihany koa amin'ny headset VR amin'ny alàlan'ny WebXR."
         },
         "tips": {
-          "1": "Roa amin'izy ireo no miafina ao anatin'ny lohahevitra fisehoana — apetraho amin'ny Ady ny fampiharana ho an'ny Claude of Duty, na ala ho an'ny Jungle Trail.",
+          "1": "Roa amin'izy ireo no miafina ao anatin'ny lohahevitra fisehoana — apetraho amin'ny Ady ny fampiharana ho an'ny Riftoff, na ala ho an'ny Jungle Trail.",
           "2": "Ny lalao tsirairay dia manana ny karatra fizarana azy manokana, ka ny rohy mankany amin'ny iray dia mipoitra tsara na aiza na aiza ametrahanao azy."
         }
       },

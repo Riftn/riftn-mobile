@@ -534,7 +534,7 @@
     "5f39eb0d1c20": "Tencent, geometri tajam dari satu gambar",
     "60232c175e02": "Posting gambar",
     "602a5e69c302": "lampiran",
-    "60b676c3ea06": "Claude dari Tugas",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikasi dibatalkan",
     "6157bb4bd99f": "Penalaran terbaik $$",
     "621b82d1da33": "Detail yang kompleks dan edit gambar yang terkendali",
@@ -2189,7 +2189,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} pesanan tidak dikonfirmasi",
     "c46d35c14eac": "Rumah modernist yang tumbuh liar yang direklamasi oleh pakis",
-    "c4e568f92ce6": "Pandangan pertama dari senjata ke bawah medan yang dihasilkan secara prosedural dari *Claude of Duty*",
+    "c4e568f92ce6": "Pandangan pertama dari senjata ke bawah medan yang dihasilkan secara prosedural dari *Riftoff*",
     "c4f2afd3b81d": "Tumbuhan dalam pot di depan dinding sederhana",
     "c520795421e6": "Tidak dapat menyelesaikan tindakan DEX",
     "c52709757760": "Denmark",
@@ -14822,12 +14822,12 @@
         "intro": "Lima game berjalan di dalam Riftn di tab peramban — tidak perlu menginstal, tidak perlu membeli.",
         "steps": {
           "1": "Buka 'Arkade' di bilah sisi.",
-          "2": "Pilih game: King's Gambit (catur 3D dengan tangga Elo online), Claude of Duty (penembak yang menghasilkan seninya sendiri saat dimuat), Jungle Trail (jalan-jalan hutan hujan prosedural), Street Slayer (beat 'em up yang dibuat untuk Riftn) atau Chartopia (lantai perdagangan yang dapat dijelajahi).",
+          "2": "Pilih game: King's Gambit (catur 3D dengan tangga Elo online), Riftoff (penembak yang menghasilkan seninya sendiri saat dimuat), Jungle Trail (jalan-jalan hutan hujan prosedural), Street Slayer (beat 'em up yang dibuat untuk Riftn) atau Chartopia (lantai perdagangan yang dapat dijelajahi).",
           "3": "Bermain di tab. King's Gambit dan Street Slayer menyimpan papan peringkat.",
           "4": "Chartopia juga berjalan di headset VR melalui WebXR."
         },
         "tips": {
-          "1": "Dua di antaranya tersembunyi di dalam tema tampilan — atur aplikasi ke War untuk Claude of Duty, atau Jungle untuk Jungle Trail.",
+          "1": "Dua di antaranya tersembunyi di dalam tema tampilan — atur aplikasi ke War untuk Riftoff, atau Jungle untuk Jungle Trail.",
           "2": "Setiap game memiliki kartu bagikan sendiri, sehingga tautan ke salah satunya akan terbuka dengan benar di mana pun Anda mempostingnya."
         }
       },

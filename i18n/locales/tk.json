@@ -1379,7 +1379,7 @@
     "c43f56b9807e": "Yul",
     "c46b4f8cd3f8": "{{value1}} sipariş tapýlmadý",
     "c46d35c14eac": "Fernlerle alýp bittirilen modernist ev",
-    "c4e568f92ce6": "Claude of Duty-da procedurally yaratýlan terrenin üstünde silahýn üstünden birinci şahýs görünüşü",
+    "c4e568f92ce6": "Riftoff-da procedurally yaratýlan terrenin üstünde silahýn üstünden birinci şahýs görünüşü",
     "c4f2afd3b81d": "Düz duga karþý bir çiçekli çanaq",
     "c520795421e6": "DEX eylemý tamamlanmadi",
     "c52709757760": "Daniya",
@@ -1995,7 +1995,7 @@
     "5f39eb0d1c20": "Tencent, bir resimden keskin geometri",
     "60232c175e02": "Resimi ewez et",
     "602a5e69c302": "Bağlantı",
-    "60b676c3ea06": "Claude of Duty iňlisçe",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Tasdiqlash boýdýrýldy",
     "6157bb4bd99f": "Gowy pikirlenmek $$",
     "621b82d1da33": "Kompleks detaylar ve kontrol edilebilir resim düzenlemeleri",
@@ -14710,12 +14710,12 @@
         "intro": "Riftn-yň içinde brauzer penjiresinde bäş oýun işleýär — hiç zat ýüklemeli, hiç zat satyn almaly däl.",
         "steps": {
           "1": "Gabyň içindäki 'Arkada' düwmesine basyň.",
-          "2": "Oýun saýlaň: King's Gambit (online Elo basgançagy bilen 3D şahmat), Claude of Duty (ýüklenende öz suratyny döredýän atyjy), Jungle Trail (prosedura ýagmyr tokaýynda gezelenç), Street Slayer (Riftn üçin döredilen uruş oýny) ýa-da Chartopia (gezip bolýan söwda meýdançasy).",
+          "2": "Oýun saýlaň: King's Gambit (online Elo basgançagy bilen 3D şahmat), Riftoff (ýüklenende öz suratyny döredýän atyjy), Jungle Trail (prosedura ýagmyr tokaýynda gezelenç), Street Slayer (Riftn üçin döredilen uruş oýny) ýa-da Chartopia (gezip bolýan söwda meýdançasy).",
           "3": "Penjirde oýnaň. King's Gambit we Street Slayer lider tablisalaryny saklaýar.",
           "4": "Chartopia WebXR arkaly VR başlygynda hem işleýär."
         },
         "tips": {
-          "1": "Olaryň ikisi görünýiş temalarynyň içinde gizlenýär — Claude of Duty üçin War ýa-da Jungle Trail üçin Jungle ýaly programmany sazlaň.",
+          "1": "Olaryň ikisi görünýiş temalarynyň içinde gizlenýär — Riftoff üçin War ýa-da Jungle Trail üçin Jungle ýaly programmany sazlaň.",
           "2": "Her oýnuň öz paýlaşma kartasy bar, şonuň üçin birine baglanyşyk, ony nirede ýazsaňyz hem dogry açylýar."
         }
       },

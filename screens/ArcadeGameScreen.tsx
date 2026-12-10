@@ -79,7 +79,7 @@ const SETTLE_MS = 320;
  * by the bridge itself for the two that have one. Neither is guaranteed: a
  * request can stall behind a captive portal, and a bridge can go stale on a
  * re-vendor — and a progress bar with no way to end is worse than no bar. Well
- * past the slowest boot measured, which is Claude of Duty's procedural bake.
+ * past the slowest boot measured, which is Riftoff's procedural bake.
  */
 const BOOT_CAP_MS = 180000;
 
