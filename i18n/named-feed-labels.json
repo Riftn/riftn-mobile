@@ -2,556 +2,667 @@
   "acm": {
     "pulse": "نُبْض",
     "motion": "الحركة",
-    "echo": "إيكو"
+    "echo": "إيكو",
+    "moderate": "إشراف"
   },
   "acw": {
     "pulse": "بيض",
     "motion": "حركة",
-    "echo": "إيكو"
+    "echo": "إيكو",
+    "moderate": "إشراف"
   },
   "aec": {
     "pulse": "بيض",
     "motion": "حركة",
-    "echo": "إيكو"
+    "echo": "إيكو",
+    "moderate": "إشراف"
   },
   "af": {
     "pulse": "Puls",
     "motion": "Beweging",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Modereer"
   },
   "ajp": {
     "pulse": "الضرب",
     "motion": "حركة",
-    "echo": "إكو"
+    "echo": "إكو",
+    "moderate": "إشراف"
   },
   "am": {
     "pulse": "ምት",
     "motion": "እንቅስቃሴ",
-    "echo": "ኢኮ (Echo)"
+    "echo": "ኢኮ (Echo)",
+    "moderate": "Moderate"
   },
   "apd": {
     "pulse": "نُبْض",
     "motion": "حركة",
-    "echo": "إيكو"
+    "echo": "إيكو",
+    "moderate": "إشراف"
   },
   "ar": {
     "pulse": "النبض",
     "motion": "الحركة",
-    "echo": "إيكو"
+    "echo": "إيكو",
+    "moderate": "إشراف"
   },
   "ary": {
     "pulse": "النبض",
     "motion": "الحركة",
-    "echo": "إيكو"
+    "echo": "إيكو",
+    "moderate": "إشراف"
   },
   "arz": {
     "pulse": "النبض",
     "motion": "الحركة",
-    "echo": "إيكو"
+    "echo": "إيكو",
+    "moderate": "إشراف"
   },
   "ayn": {
     "pulse": "الضرب (Pulse)",
     "motion": "حركة",
-    "echo": "إيكو"
+    "echo": "إيكو",
+    "moderate": "إشراف"
   },
   "az": {
     "pulse": "Nəbz",
     "motion": "Hərəkət",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderasiya"
   },
   "be": {
     "pulse": "Пульс",
     "motion": "Рух",
-    "echo": "Эха"
+    "echo": "Эха",
+    "moderate": "Мадэрацыя"
   },
   "bg": {
     "pulse": "Пулс",
     "motion": "Движение",
-    "echo": "Ехо"
+    "echo": "Ехо",
+    "moderate": "Модерация"
   },
   "bho": {
     "pulse": "धड़कन, धड़कन",
     "motion": "प्रस्ताव की खातिर",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "bn": {
     "pulse": "নাড়ি",
     "motion": "গতি",
-    "echo": "প্রতিধ্বনি"
+    "echo": "প্রতিধ্বনি",
+    "moderate": "মডারেট"
   },
   "ca": {
     "pulse": "Pols",
     "motion": "Moviment",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderar"
   },
   "cjy": {
     "pulse": "脉冲",
     "motion": "动画",
-    "echo": "回声"
+    "echo": "回声",
+    "moderate": "审核"
   },
   "cs": {
     "pulse": "Pulz",
     "motion": "Hnutí",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderovat"
   },
   "ctg": {
     "pulse": "পাল্স",
     "motion": "মোশন",
-    "echo": "ইকো"
+    "echo": "ইকো",
+    "moderate": "Moderate"
   },
   "da": {
     "pulse": "Puls",
     "motion": "Bevægelse",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderér"
   },
   "dcc": {
     "pulse": "پالس",
     "motion": "موشن",
-    "echo": "ایکو"
+    "echo": "ایکو",
+    "moderate": "Moderate"
   },
   "de": {
     "pulse": "Puls",
     "motion": "Bewegung",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderieren"
   },
   "dyu": {
     "pulse": "Fanga be mɔgɔ la",
     "motion": "Mɔɔn",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "el": {
     "pulse": "Σφυγμός",
     "motion": "Κίνηση",
-    "echo": "Ηχώ"
+    "echo": "Ηχώ",
+    "moderate": "Εποπτεία"
   },
   "en": {
     "pulse": "Pulse",
     "motion": "Motion",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "es": {
     "pulse": "Pulso",
     "motion": "Movimiento",
-    "echo": "Eco"
+    "echo": "Eco",
+    "moderate": "Moderar"
   },
   "et": {
     "pulse": "Impulss",
     "motion": "Liikumine",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Modereeri"
   },
   "fa": {
     "pulse": "نبض",
     "motion": "حرکت",
-    "echo": "ایکو"
+    "echo": "ایکو",
+    "moderate": "نظارت"
   },
   "fi": {
     "pulse": "Pulssi",
     "motion": "Liike",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderoi"
   },
   "fr": {
     "pulse": "Pouls",
     "motion": "Mouvement",
-    "echo": "Écho"
+    "echo": "Écho",
+    "moderate": "Modérer"
   },
   "gsw": {
     "pulse": "Puls",
     "motion": "Bewegung",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderiere"
   },
   "gu": {
     "pulse": "પલ્સ",
     "motion": "ગતિ",
-    "echo": "ઇકો"
+    "echo": "ઇકો",
+    "moderate": "મોડરેટ"
   },
   "ha": {
     "pulse": "Bugun zuciya",
     "motion": "Motsin",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "he": {
     "pulse": "דופק",
     "motion": "תנועה",
-    "echo": "אקו"
+    "echo": "אקו",
+    "moderate": "ניהול"
   },
   "hi": {
     "pulse": "नाड़ी",
     "motion": "मोशन",
-    "echo": "एको"
+    "echo": "एको",
+    "moderate": "मॉडरेट"
   },
   "hne": {
     "pulse": "पल्स",
     "motion": "गति",
-    "echo": "एको"
+    "echo": "एको",
+    "moderate": "Moderate"
   },
   "hr": {
     "pulse": "Puls",
     "motion": "Kretanje",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderiraj"
   },
   "hu": {
     "pulse": "Pulzus",
     "motion": "Mozgás",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderálás"
   },
   "hy": {
     "pulse": "Զարկերակ",
     "motion": "Շարժում",
-    "echo": "Էխո"
+    "echo": "Էխո",
+    "moderate": "Մոդերացիա"
   },
   "id": {
     "pulse": "Denyut nadi",
     "motion": "Gerakan",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderasi"
   },
   "ig": {
     "pulse": "Pulse",
     "motion": "Mmegharị",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "it": {
     "pulse": "Impulso",
     "motion": "Movimento",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderare"
   },
   "ja": {
     "pulse": "パルス",
     "motion": "モーション",
-    "echo": "エコー"
+    "echo": "エコー",
+    "moderate": "モデレート"
   },
   "jv": {
     "pulse": "Pulse",
     "motion": "Goyong",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "ka": {
     "pulse": "პულსი",
     "motion": "მოძრაობა",
-    "echo": "ექო"
+    "echo": "ექო",
+    "moderate": "მოდერაცია"
   },
   "kk": {
     "pulse": "Импульс",
     "motion": "Анимация",
-    "echo": "Эхо"
+    "echo": "Эхо",
+    "moderate": "Модерация"
   },
   "km": {
     "pulse": "ជីពចរ",
     "motion": "ចលនា",
-    "echo": "អាចស្រាយក្រសួងនេះ"
+    "echo": "អាចស្រាយក្រសួងនេះ",
+    "moderate": "Moderate"
   },
   "kn": {
     "pulse": "ನಾಡಿ",
     "motion": "ಚಲನೆ",
-    "echo": "ಪ್ರತಿಧ್ವನಿ"
+    "echo": "ಪ್ರತಿಧ್ವನಿ",
+    "moderate": "ಮಾಡರೇಟ್"
   },
   "ko": {
     "pulse": "펄스",
     "motion": "모션",
-    "echo": "에코"
+    "echo": "에코",
+    "moderate": "모더레이트"
   },
   "ku": {
     "pulse": "Nebz",
     "motion": "Tevger",
-    "echo": "Olan"
+    "echo": "Olan",
+    "moderate": "Moderate"
   },
   "ky": {
     "pulse": "Импульс",
     "motion": "Кыймыл",
-    "echo": "Эхо"
+    "echo": "Эхо",
+    "moderate": "Модерация"
   },
   "lo": {
     "pulse": "ກຳມະຈອນ",
     "motion": "ການເຄື່ອນໄຫວ",
-    "echo": "ອັກສອນ"
+    "echo": "ອັກສອນ",
+    "moderate": "Moderate"
   },
   "lt": {
     "pulse": "Pulsas",
     "motion": "Judesys",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderuoti"
   },
   "lv": {
     "pulse": "Pulss",
     "motion": "Kustība",
-    "echo": "Atbalss"
+    "echo": "Atbalss",
+    "moderate": "Moderēt"
   },
   "mag": {
     "pulse": "धड़कन, गले लगाना, गले लगाना",
     "motion": "हलचल, हलचल",
-    "echo": "एको"
+    "echo": "एको",
+    "moderate": "Moderate"
   },
   "mg": {
     "pulse": "Pulse",
     "motion": "hetsika",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "mi": {
     "pulse": "Pouaka",
     "motion": "Mōtion",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "ml": {
     "pulse": "പൾസ്",
     "motion": "ചലനം",
-    "echo": "എക്കോ"
+    "echo": "എക്കോ",
+    "moderate": "മോഡറേറ്റ്"
   },
   "mn": {
     "pulse": "Пульс",
     "motion": "Хөдөлгөөн",
-    "echo": "Цуурай"
+    "echo": "Цуурай",
+    "moderate": "Модераци"
   },
   "mnp": {
     "pulse": "脉动",
     "motion": "运动",
-    "echo": "回声"
+    "echo": "回声",
+    "moderate": "Moderate"
   },
   "mr": {
     "pulse": "पल्स",
     "motion": "गती",
-    "echo": "प्रतिध्वनी"
+    "echo": "प्रतिध्वनी",
+    "moderate": "मॉडरेट"
   },
   "ms": {
     "pulse": "Denyutan nadi",
     "motion": "Gerakan",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderasi"
   },
   "my": {
     "pulse": "သွေးခုန်နှုန်း",
     "motion": "လှုပ်ရှားမှု",
-    "echo": "ပဲ့တင်သံ"
+    "echo": "ပဲ့တင်သံ",
+    "moderate": "Moderate"
   },
   "ne": {
     "pulse": "नाडी",
     "motion": "चाल",
-    "echo": "प्रतिध्वनि"
+    "echo": "प्रतिध्वनि",
+    "moderate": "मोडरेट"
   },
   "nl": {
     "pulse": "Puls",
     "motion": "Beweging",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Modereren"
   },
   "no": {
     "pulse": "Puls",
     "motion": "Bevegelse",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderer"
   },
   "om": {
     "pulse": "Pulse jedhamuun beekama",
     "motion": "Sochii",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "or": {
     "pulse": "PulseName",
     "motion": "ମୋସନ",
-    "echo": "ଏଲିନା କହିଲ"
+    "echo": "ଏଲିନା କହିଲ",
+    "moderate": "Moderate"
   },
   "pa": {
     "pulse": "ਪਲਸ",
     "motion": "ਗਤੀ",
-    "echo": "ਗੂੰਜ"
+    "echo": "ਗੂੰਜ",
+    "moderate": "ਮੋਡਰੇਟ"
   },
   "pbt": {
     "pulse": "د نبض په اړه",
     "motion": "د حرکت په اړه",
-    "echo": "ایکو (Echo)"
+    "echo": "ایکو (Echo)",
+    "moderate": "Moderate"
   },
   "pcm": {
     "pulse": "Pulse",
     "motion": "Movement",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "pl": {
     "pulse": "Tętno",
     "motion": "Ruch",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderuj"
   },
   "pt": {
     "pulse": "Pulso",
     "motion": "Movimento",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderar"
   },
   "qu": {
     "pulse": "Pulso",
     "motion": "Kuyuy",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "rkt": {
     "pulse": "পাল্স",
     "motion": "মোশন",
-    "echo": "ইকো"
+    "echo": "ইকো",
+    "moderate": "Moderate"
   },
   "ro": {
     "pulse": "Impuls",
     "motion": "Mișcare",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderează"
   },
   "ru": {
     "pulse": "Пульс",
     "motion": "Движение",
-    "echo": "Эхо"
+    "echo": "Эхо",
+    "moderate": "Модерация"
   },
   "sa": {
     "pulse": "ध्रुवम्",
     "motion": "गतिविधि",
-    "echo": "पुनः"
+    "echo": "पुनः",
+    "moderate": "Moderate"
   },
   "sd": {
     "pulse": "نبض",
     "motion": "حرڪت",
-    "echo": "ايڪو"
+    "echo": "ايڪو",
+    "moderate": "Moderate"
   },
   "sdr": {
     "pulse": "धड़कन",
     "motion": "चाल",
-    "echo": "इको"
+    "echo": "इको",
+    "moderate": "Moderate"
   },
   "si": {
     "pulse": "ප්‍රතිචර්මය",
     "motion": "යෝජනාව",
-    "echo": "ප්‍රතිබිම්භන"
+    "echo": "ප්‍රතිබිම්භන",
+    "moderate": "Moderate"
   },
   "sk": {
     "pulse": "Pulz",
     "motion": "Pohyb",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderovať"
   },
   "skr": {
     "pulse": "ڈھڈھ",
     "motion": "حرکت",
-    "echo": "ایکو"
+    "echo": "ایکو",
+    "moderate": "Moderate"
   },
   "so": {
     "pulse": "Garaaca Wadnaha",
     "motion": "Mooshin",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "sq": {
     "pulse": "Pulsi",
     "motion": "Lëvizja",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderim"
   },
   "sr": {
     "pulse": "Пулс",
     "motion": "Кретање",
-    "echo": "Ецхо"
+    "echo": "Ецхо",
+    "moderate": "Модерација"
   },
   "sv": {
     "pulse": "Puls",
     "motion": "Rörelse",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderera"
   },
   "sw": {
     "pulse": "Mapigo ya moyo",
     "motion": "Mwendo",
-    "echo": "Mwivuno"
+    "echo": "Mwivuno",
+    "moderate": "Simamia"
   },
   "syl": {
     "pulse": "পালস",
     "motion": "গতি",
-    "echo": "একচেও"
+    "echo": "একচেও",
+    "moderate": "Moderate"
   },
   "ta": {
     "pulse": "துடிப்பு",
     "motion": "இயக்கம்",
-    "echo": "எதிரொலி"
+    "echo": "எதிரொலி",
+    "moderate": "மதிப்பாய்வு"
   },
   "te": {
     "pulse": "పల్స్",
     "motion": "కదలిక",
-    "echo": "ఎకో"
+    "echo": "ఎకో",
+    "moderate": "మోడరేట్"
   },
   "tg": {
     "pulse": "Пулс",
     "motion": "Ҳаракат",
-    "echo": "Эхо"
+    "echo": "Эхо",
+    "moderate": "Модератсия"
   },
   "th": {
     "pulse": "ชีพจร",
     "motion": "การเคลื่อนไหว",
-    "echo": "เสียงสะท้อน"
+    "echo": "เสียงสะท้อน",
+    "moderate": "ตรวจสอบ"
   },
   "ti": {
     "pulse": "ግራኝ",
     "motion": "ምንቅስቓስ",
-    "echo": "አንድንግድ"
+    "echo": "አንድንግድ",
+    "moderate": "Moderate"
   },
   "tk": {
     "pulse": "Pulse",
     "motion": "Hareket",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderasiýa"
   },
   "tl": {
     "pulse": "Pulso",
     "motion": "Paggalaw",
-    "echo": "Pagsusulat"
+    "echo": "Pagsusulat",
+    "moderate": "Moderate"
   },
   "tr": {
     "pulse": "Nabız",
     "motion": "Hareket",
-    "echo": "Yankı"
+    "echo": "Yankı",
+    "moderate": "Denetle"
   },
   "tts": {
     "pulse": "พัลส์",
     "motion": "การเคลื่อนไหว",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "ug": {
     "pulse": "Pulse",
     "motion": "ھەرىكەت",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "uk": {
     "pulse": "Пульс",
     "motion": "Рух",
-    "echo": "Ехо"
+    "echo": "Ехо",
+    "moderate": "Модерація"
   },
   "ur": {
     "pulse": "پالس",
     "motion": "تحریک",
-    "echo": "بازگشت"
+    "echo": "بازگشت",
+    "moderate": "نگرانی"
   },
   "uz": {
     "pulse": "Puls",
     "motion": "Harakat",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderatsiya"
   },
   "vi": {
     "pulse": "Mạch",
     "motion": "Chuyển động",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Kiểm duyệt"
   },
   "wes": {
     "pulse": "Pulse",
     "motion": "Muvment",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "wuu": {
     "pulse": "脉冲",
     "motion": "動態",
-    "echo": "回音"
+    "echo": "回音",
+    "moderate": "审核"
   },
   "yo": {
     "pulse": "Pulse",
     "motion": "Ìgbésẹ̀",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   },
   "yue": {
     "pulse": "脈搏",
     "motion": "移動",
-    "echo": "回音"
+    "echo": "回音",
+    "moderate": "審核"
   },
   "zh": {
     "pulse": "脉搏",
     "motion": "运动",
-    "echo": "回声"
+    "echo": "回声",
+    "moderate": "审核"
   },
   "zh-tw": {
     "pulse": "脈搏",
     "motion": "運動",
-    "echo": "回聲"
+    "echo": "回聲",
+    "moderate": "審核"
   },
   "zu": {
     "pulse": "I-pulse",
     "motion": "Ukunyakaza",
-    "echo": "Echo"
+    "echo": "Echo",
+    "moderate": "Moderate"
   }
 }

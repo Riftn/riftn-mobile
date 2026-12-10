@@ -338,6 +338,7 @@ export const DeepLinkPaths = {
   ARCADE_STREAMWICH: 'arcade/streamwich',
   ARCADE_GRATITUDE: 'arcade/gratitude',
   DEBATES: 'debates',
+  MODERATION: 'moderation',
   NFT_MARKET_PRO: 'nftmarket',
   ARCADE_SPEND: 'arcade/spend',
   ARCADE_CHESTARD: 'arcade/chestard',
@@ -592,6 +593,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Gratitude]: {
             path: DeepLinkPaths.ARCADE_GRATITUDE,
             parse: { game: (game: string) => game },
+          },
+          [ScreenNames.Moderation]: {
+            path: DeepLinkPaths.MODERATION,
+            parse: { tab: (tab: string) => tab },
           },
           [ScreenNames.Debates]: {
             path: DeepLinkPaths.DEBATES,

@@ -45,7 +45,11 @@ export const NAMED_FEEDS = [
   { value: 'pulse', name: 'Pulse', purposeKey: 'filters.namedPulse', apiPostType: 'feed-simple,feed-images' },
   { value: 'motion', name: 'Motion', purposeKey: 'filters.namedMotion', apiPostType: 'video,short' },
   { value: 'echo', name: 'Echo', purposeKey: 'filters.namedEcho', apiPostType: 'feed-audio' },
+  // Not a set of post types: Home shows the moderation hub (appeals to vote
+  // on, downvoted posts, voted-out chat lines, bans) in place of posts.
+  { value: 'moderate', name: 'Moderate', purposeKey: 'filters.namedModerate', apiPostType: undefined },
 ] as const;
+export const MODERATE_FEED = 'moderate';
 export type NamedFeed = (typeof NAMED_FEEDS)[number];
 export type NamedFeedValue = NamedFeed['value'];
 

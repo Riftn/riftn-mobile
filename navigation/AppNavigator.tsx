@@ -408,6 +408,11 @@ function AppNavigatorContent() {
           name={ScreenNames.Debates}
           getComponent={() => deferredScreen('../screens/DebatesScreen#default', () => require("../screens/DebatesScreen").default)}
         />
+        {/* riftn.com/moderation: downvoted posts, bans and community ban appeals. */}
+        <Stack.Screen
+          name={ScreenNames.Moderation}
+          getComponent={() => deferredScreen('../screens/ModerationScreen#default', () => require("../screens/ModerationScreen").default)}
+        />
         {/* riftn.com/nftmarket: the trader desk (rankings, live tape, sweep). */}
         <Stack.Screen
           name={ScreenNames.NftMarketPro}

@@ -173,8 +173,9 @@ export default function FeedFilterLine({
 }
 
 /**
- * Pulse · Read & discuss, Motion · Watch, Echo · Listen: the named Home
- * filters, three chips at the top of the Home filter panel. Tap one to show
+ * Pulse · Read & discuss, Motion · Watch, Echo · Listen, Moderate · Vote on
+ * bans: the named Home filters, four chips in two rows at the top of the Home
+ * filter panel. Tap one to show
  * only its post types; tap it again to go back to everything. Same as web's
  * NamedFeedsRow. Fills sit on an inner View so the controls pass leaves them be.
  */
@@ -190,7 +191,7 @@ export function NamedFeedsRow({
   return (
     <View testID="named-feeds-row" style={{ marginBottom: 14 }}>
       <Text style={{ fontSize: 11, letterSpacing: 1, color: c.muted, marginBottom: 8 }}>{t("filters.namedFeeds", "Feeds").toUpperCase()}</Text>
-      <View style={{ flexDirection: "row", gap: 6 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 6 }}>
         {NAMED_FEEDS.map((feed) => {
           const name = namedFeedLabel(feed.value, i18n.language);
           const active = feed.value === value;
@@ -204,7 +205,7 @@ export function NamedFeedsRow({
               accessibilityState={{ selected: active }}
               accessibilityLabel={active ? t("filters.namedClear", { name, defaultValue: "Clear {{name}}" }) : `${name} · ${purpose}`}
               activeOpacity={0.7}
-              style={{ flex: 1, minWidth: 0 }}
+              style={{ width: "49%", minWidth: 0 }}
             >
               <View style={{ borderRadius: 12, borderWidth: 1, borderColor: active ? c.openBorder : c.border, backgroundColor: active ? c.bg : "transparent", paddingHorizontal: 10, paddingVertical: 6 }}>
                 <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: active ? "700" : "600", color: active ? c.text : c.muted }}>{name}</Text>
