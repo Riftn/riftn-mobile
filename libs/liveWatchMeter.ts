@@ -124,14 +124,15 @@ export function measureLiveWatch(player: VideoPlayer, url: string): () => void {
       if (event?.status === "loading") meter.buffering(Date.now());
     }),
   ];
-  const app = AppState.addEventListener("change", (next) => {
+  // Optional: the player must work wherever the app's state cannot be read.
+  const app = AppState?.addEventListener?.("change", (next) => {
     if (next === "active") return;
     meter.idle(Date.now());
     report();
   });
   return () => {
-    subs.forEach((sub) => sub.remove());
-    app.remove();
+    subs.forEach((sub) => sub?.remove?.());
+    app?.remove?.();
     report();
   };
 }
