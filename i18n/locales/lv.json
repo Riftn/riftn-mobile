@@ -492,7 +492,7 @@
     "5f39eb0d1c20": "Tencents, stingri geometrija no viena attēla",
     "60232c175e02": "Publicēt attēlu",
     "602a5e69c302": "pielikums",
-    "60b676c3ea06": "Claude no Brīvības",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikācija atcelta",
     "6157bb4bd99f": "Labākā argumentācija $$",
     "621b82d1da33": "Iekšēji detalizēti attēli un kontrolēta attēlu rediģēšana",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} komandas apstākļi neapstiprināti",
     "c46d35c14eac": "Pāraugusi modernisma māja, kuru apaugusi zāles",
-    "c4e568f92ce6": "Pirmtiesu skats uz ieroči, kas virzās cauri procedurāli radītajai teritorijai \"Claude of Duty\"",
+    "c4e568f92ce6": "Pirmtiesu skats uz ieroči, kas virzās cauri procedurāli radītajai teritorijai \"Riftoff\"",
     "c4f2afd3b81d": "Ziedkopā uz plāna sienas",
     "c520795421e6": "Nepārākusi DEX darbība",
     "c52709757760": "Dānija",
@@ -14713,12 +14713,12 @@
         "intro": "Piecas spēles darbojas Riftn iekšienē pārlūkprogrammas cilnē — nekas nav jāinstalē, nekas nav jāpērk.",
         "steps": {
           "1": "Atveriet \"Arkāde\" sānu joslā.",
-          "2": "Izvēlieties spēli: King's Gambit (3D šahs ar tiešsaistes Elo reitingu), Claude of Duty (šāvējs, kas ģenerē savu mākslu, kad tiek ielādēts), Jungle Trail (procedurāla lietus meža pastaiga), Street Slayer (beat 'em up spēle, kas izveidota Riftn) vai Chartopia (tirdzniecības grīda, pa kuru var staigāt).",
+          "2": "Izvēlieties spēli: King's Gambit (3D šahs ar tiešsaistes Elo reitingu), Riftoff (šāvējs, kas ģenerē savu mākslu, kad tiek ielādēts), Jungle Trail (procedurāla lietus meža pastaiga), Street Slayer (beat 'em up spēle, kas izveidota Riftn) vai Chartopia (tirdzniecības grīda, pa kuru var staigāt).",
           "3": "Spēlējiet cilnē. King's Gambit un Street Slayer uztur līderu sarakstus.",
           "4": "Chartopia darbojas arī VR austiņās, izmantojot WebXR."
         },
         "tips": {
-          "1": "Divas no tām ir paslēptas izskata tēmās — iestatiet lietotni uz War, lai spēlētu Claude of Duty, vai Jungle, lai spēlētu Jungle Trail.",
+          "1": "Divas no tām ir paslēptas izskata tēmās — iestatiet lietotni uz War, lai spēlētu Riftoff, vai Jungle, lai spēlētu Jungle Trail.",
           "2": "Katrai spēlei ir sava kopīgošanas karte, tāpēc saite uz vienu pareizi atvērsies, lai kur jūs to publicētu."
         }
       },

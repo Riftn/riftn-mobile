@@ -518,7 +518,7 @@
     "5f39eb0d1c20": "Tencent, oštro geometrijsko iz jedne slike",
     "60232c175e02": "Objavi sliku",
     "602a5e69c302": "privitak",
-    "60b676c3ea06": "Claude od Dobra",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikacija otkazana",
     "6157bb4bd99f": "Najbolje rasuđivanje $$",
     "621b82d1da33": "Zamršeni detalji i kontrolirano uređivanje slike",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} narudžba nije potvrđena",
     "c46d35c14eac": "Prekomjerno rastegnuta modernistička kuća preuzeta od strane paprati",
-    "c4e568f92ce6": "Prva osoba pogledom niz oružje preko proceduralno generiranog terena *Claude of Duty*",
+    "c4e568f92ce6": "Prva osoba pogledom niz oružje preko proceduralno generiranog terena *Riftoff*",
     "c4f2afd3b81d": "Zastavljeni biljni spremnik uz ravnu zidnu površinu",
     "c520795421e6": "Nije moguće izvršiti DEX radnju",
     "c52709757760": "Danska",
@@ -14747,12 +14747,12 @@
         "intro": "Pet igara se pokreće unutar Riftn-a u kartici preglednika — ništa za instalirati, ništa za kupiti.",
         "steps": {
           "1": "Otvorite 'Arkadu' u bočnoj traci.",
-          "2": "Odaberite igru: King's Gambit (3D šah s online Elo ljestvicom), Claude of Duty (pucačina koja generira vlastitu grafiku dok se učitava), Jungle Trail (proceduralna šetnja prašumom), Street Slayer (beat 'em up napravljen za Riftn) ili Chartopia (trgovački pod koji se može prošetati).",
+          "2": "Odaberite igru: King's Gambit (3D šah s online Elo ljestvicom), Riftoff (pucačina koja generira vlastitu grafiku dok se učitava), Jungle Trail (proceduralna šetnja prašumom), Street Slayer (beat 'em up napravljen za Riftn) ili Chartopia (trgovački pod koji se može prošetati).",
           "3": "Igrajte u kartici. King's Gambit i Street Slayer vode ljestvice.",
           "4": "Chartopia se također pokreće u VR slušalicama putem WebXR-a."
         },
         "tips": {
-          "1": "Dvoje od njih skriveno je unutar tema izgleda — postavite aplikaciju na Rat za Claude of Duty, ili Džungla za Jungle Trail.",
+          "1": "Dvoje od njih skriveno je unutar tema izgleda — postavite aplikaciju na Rat za Riftoff, ili Džungla za Jungle Trail.",
           "2": "Svaka igra ima vlastitu karticu za dijeljenje, tako da se link na nju pravilno otvara gdje god je objavite."
         }
       },

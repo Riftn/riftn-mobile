@@ -1419,7 +1419,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} wata ya kasa da taɓa",
     "c46d35c14eac": "Gida mai zamanin da aka kasa da ferns",
-    "c4e568f92ce6": "Makaranta ta farko na kasa da aiki na kaiwa na wasa a Claude of Duty",
+    "c4e568f92ce6": "Makaranta ta farko na kasa da aiki na kaiwa na wasa a Riftoff",
     "c4f2afd3b81d": "a potted plant da kasa da wall",
     "c520795421e6": "Ba zaɓi ko DEX ba",
     "c52709757760": "Daniyar",
@@ -2018,7 +2018,7 @@
     "5f39eb0d1c20": "Tencent, geometry mai kaifi daga hoto ɗaya",
     "60232c175e02": "Post Image",
     "602a5e69c302": "haɗe-haɗe",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "An soke tabbatarwa",
     "6157bb4bd99f": "Mafi kyawun dalili $$",
     "621b82d1da33": "Cikakken bayani da gyaran hoto da aka sarrafa",
@@ -14717,12 +14717,12 @@
         "intro": "Wasanni biyar suna gudana a cikin Riftn a cikin shafin burauza — babu abin da za a shigar, babu abin da za a saya.",
         "steps": {
           "1": "Bude 'Arcade' a gefen hagu.",
-          "2": "Zaɓi wasa: King's Gambit (3D chess tare da kan layi Elo ladder), Claude of Duty (mai harbi wanda ke samar da nasa fasaha yayin da yake lodawa), Jungle Trail (procedural rainforest walk), Street Slayer (beat 'em up da aka yi don Riftn) ko Chartopia (wurin ciniki mai tafiya).",
+          "2": "Zaɓi wasa: King's Gambit (3D chess tare da kan layi Elo ladder), Riftoff (mai harbi wanda ke samar da nasa fasaha yayin da yake lodawa), Jungle Trail (procedural rainforest walk), Street Slayer (beat 'em up da aka yi don Riftn) ko Chartopia (wurin ciniki mai tafiya).",
           "3": "Yi wasa a cikin shafin. King's Gambit da Street Slayer suna riƙe da jadawalin jagoranci.",
           "4": "Chartopia kuma yana gudana a cikin VR headset ta hanyar WebXR."
         },
         "tips": {
-          "1": "Biyu daga cikinsu suna ɓoye a cikin jigogin bayyanar — saita aikace-aikacen zuwa War don Claude of Duty, ko Jungle don Jungle Trail.",
+          "1": "Biyu daga cikinsu suna ɓoye a cikin jigogin bayyanar — saita aikace-aikacen zuwa War don Riftoff, ko Jungle don Jungle Trail.",
           "2": "Kowane wasa yana da nasa katin raba, don haka hanyar haɗi zuwa ɗaya yana buɗewa yadda ya kamata a duk inda ka aika shi."
         }
       },

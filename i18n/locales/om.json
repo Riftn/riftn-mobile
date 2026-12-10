@@ -1371,7 +1371,7 @@
     "c43f56b9807e": "Ayyaana Qillee",
     "c46b4f8cd3f8": "{{value1}} ajajni hin mirkaneessine",
     "c46d35c14eac": "Manni ammayyaa garmalee guddate kan ferns tiin deebifame",
-    "c4e568f92ce6": "Meeshaa waraanaa lafa hojimaataan maddisiifame Claude of Duty qaxxaamuree gadi ilaaluu nama jalqabaa",
+    "c4e568f92ce6": "Meeshaa waraanaa lafa hojimaataan maddisiifame Riftoff qaxxaamuree gadi ilaaluu nama jalqabaa",
     "c4f2afd3b81d": "biqiltuu qodaa keessa jiru dallaa diriiraa irratti",
     "c520795421e6": "Tarkaanfii DEX xumuruu hin dandeenye",
     "c52709757760": "Deenmaark",
@@ -1990,7 +1990,7 @@
     "5f39eb0d1c20": "Tencent, ji'oomeetirii qara qabu suuraa tokko irraa",
     "60232c175e02": "Suuraa maxxansi",
     "602a5e69c302": "qabannoo",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Mirkaneessi haqame",
     "6157bb4bd99f": "Yaada gaarii $$",
     "621b82d1da33": "Bal'ina walxaxaa fi sirreeffama suuraa to'atame",
@@ -14763,12 +14763,12 @@
         "intro": "Taphoota shan Riftn keessaa caancala biraawzari keessatti fiigu — waan fe'amu, waan bitamu hin qabu.",
         "steps": {
           "1": "'Arcade' barruu cinaa keessatti banaa.",
-          "2": "Tapha tokko filadhu: King's Gambit (cheezii 3D kan sadarkaa Elo onlaayinii qabu), Claude of Duty (dhukaasa yeroo fe'u aartii mataa isaa maddisiisu), Jungle Trail (deemsa bosona roobaa hojimaataa), Street Slayer (beat 'em up Riftn'f hojjetame) ykn Chartopia (bakka daldalaa miilaan deemuu danda'u).",
+          "2": "Tapha tokko filadhu: King's Gambit (cheezii 3D kan sadarkaa Elo onlaayinii qabu), Riftoff (dhukaasa yeroo fe'u aartii mataa isaa maddisiisu), Jungle Trail (deemsa bosona roobaa hojimaataa), Street Slayer (beat 'em up Riftn'f hojjetame) ykn Chartopia (bakka daldalaa miilaan deemuu danda'u).",
           "3": "Caancala keessatti taphadhu. King's Gambit fi Street Slayer gabatee dursaa eegu.",
           "4": "Chartopia karaa WebXR headset VR keessattis hojjeta."
         },
         "tips": {
-          "1": "Isaan keessaa lama mata dureewwan mul'ataa keessa dhokatu — appii kana War for Claude of Duty, ykn Jungle for Jungle Trail tti saagi.",
+          "1": "Isaan keessaa lama mata dureewwan mul'ataa keessa dhokatu — appii kana War for Riftoff, ykn Jungle for Jungle Trail tti saagi.",
           "2": "Taphni hundi kaardii qooda mataa isaa waan qabuuf bakka maxxansitu hundatti liinkii tokkoo sirriitti ni banama."
         }
       },

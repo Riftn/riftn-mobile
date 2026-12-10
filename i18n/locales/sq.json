@@ -519,7 +519,7 @@
     "5f39eb0d1c20": "Tencent, gjeometri e mprehtë nga një imazh",
     "60232c175e02": "Imazhi i postimit",
     "602a5e69c302": "bashkëngjitur",
-    "60b676c3ea06": "Klaudha e Detyrës",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Nuk mund të setoja kartelën biometrike të portofolit të biometrikës",
     "6157bb4bd99f": "Arsyetimi më i mirë $$",
     "621b82d1da33": "Detaj të ngjitshëm dhe editim i kontrolluar i imazhit",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Kor",
     "c46b4f8cd3f8": "Porosia {{value1}} nuk u konfirmua",
     "c46d35c14eac": "Shtëpi moderniste e mbipopulluar nga fierët",
-    "c4e568f92ce6": "Pamje nga veta e parë poshtë një arme përgjatë terrenit të gjeneruar në mënyrë procedurale të Claude of Duty",
+    "c4e568f92ce6": "Pamje nga veta e parë poshtë një arme përgjatë terrenit të gjeneruar në mënyrë procedurale të Riftoff",
     "c4f2afd3b81d": "një bimë në vazo kundër një muri të thjeshtë",
     "c520795421e6": "Nuk mund të përfundohej veprimi DEX",
     "c52709757760": "Danimarkë",
@@ -14739,12 +14739,12 @@
         "intro": "Pesë lojëra funksionojnë brenda Riftn në një skedë shfletuesi — asgjë për të instaluar, asgjë për të blerë.",
         "steps": {
           "1": "Hapni 'Argëtim' në shiritin anësor.",
-          "2": "Zgjidhni një lojë: King's Gambit (shahu 3D me një shkallë Elo në internet), Claude of Duty (një qitës që gjeneron artin e vet ndërsa ngarkohet), Jungle Trail (një shëtitje procedurale në xhungël), Street Slayer (një lojë rrahjeje e bërë për Riftn) ose Chartopia (një treg i kthyeshëm).",
+          "2": "Zgjidhni një lojë: King's Gambit (shahu 3D me një shkallë Elo në internet), Riftoff (një qitës që gjeneron artin e vet ndërsa ngarkohet), Jungle Trail (një shëtitje procedurale në xhungël), Street Slayer (një lojë rrahjeje e bërë për Riftn) ose Chartopia (një treg i kthyeshëm).",
           "3": "Luani në skedë. King's Gambit dhe Street Slayer mbajnë tabelat e rezultateve.",
           "4": "Chartopia gjithashtu funksionon në një kufje VR përmes WebXR."
         },
         "tips": {
-          "1": "Dy prej tyre fshihen brenda temave të pamjes — vendoseni aplikacionin në Luftë për Claude of Duty, ose Xhungël për Jungle Trail.",
+          "1": "Dy prej tyre fshihen brenda temave të pamjes — vendoseni aplikacionin në Luftë për Riftoff, ose Xhungël për Jungle Trail.",
           "2": "Çdo lojë ka kartën e saj të ndarjes, kështu që një lidhje për njërin shpaloset siç duhet kudo që ta postoni atë."
         }
       },

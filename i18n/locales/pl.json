@@ -518,7 +518,7 @@
     "5f39eb0d1c20": "Tencent, ostrzejsza geometria z jednego obrazu",
     "60232c175e02": "Obraz posta",
     "602a5e69c302": "załącznik",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Weryfikacja anulowana",
     "6157bb4bd99f": "Najlepsze powody $$",
     "621b82d1da33": "Skomplikowane szczegóły i kontrolowana edycja obrazu",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Boże Narodzenie",
     "c46b4f8cd3f8": "Zamówienie {{value1}} nie zostało potwierdzone",
     "c46d35c14eac": "Zarośnięty modernistyczny dom odzyskany przez paprocie",
-    "c4e568f92ce6": "Pierwsza osoba, strzelając z broni przez tereny proceduralnie generowane w *Claude of Duty*.",
+    "c4e568f92ce6": "Pierwsza osoba, strzelając z broni przez tereny proceduralnie generowane w *Riftoff*.",
     "c4f2afd3b81d": "roślina doniczkowa pod gładką ścianą",
     "c520795421e6": "Nie można ukończyć akcji DEX",
     "c52709757760": "Danii",
@@ -14868,12 +14868,12 @@
         "intro": "Pięć gier działa w Riftn w karcie przeglądarki — nic do zainstalowania, nic do kupienia.",
         "steps": {
           "1": "Otwórz \"Salon Gier\" w menu bocznym.",
-          "2": "Wybierz grę: Gambit Królewski (szachy 3D z internetową drabinką Elo), Claude of Duty (strzelanka, która generuje własną grafikę podczas ładowania), Jungle Trail (proceduralny spacer po deszczowym lesie), Street Slayer (gra typu beat 'em up stworzona dla Riftn) lub Chartopia (chodząca podłoga handlowa).",
+          "2": "Wybierz grę: Gambit Królewski (szachy 3D z internetową drabinką Elo), Riftoff (strzelanka, która generuje własną grafikę podczas ładowania), Jungle Trail (proceduralny spacer po deszczowym lesie), Street Slayer (gra typu beat 'em up stworzona dla Riftn) lub Chartopia (chodząca podłoga handlowa).",
           "3": "Graj w karcie. Gambit Królewski i Street Slayer prowadzą tabele wyników.",
           "4": "Chartopia działa również w zestawie VR przez WebXR."
         },
         "tips": {
-          "1": "Dwie z nich ukryte są w motywach wyglądu — ustaw aplikację na Wojnę dla Claude of Duty lub Dżunglę dla Jungle Trail.",
+          "1": "Dwie z nich ukryte są w motywach wyglądu — ustaw aplikację na Wojnę dla Riftoff lub Dżunglę dla Jungle Trail.",
           "2": "Każda gra ma swoją własną kartę udostępniania, więc link do niej poprawnie się rozwija, gdziekolwiek ją opublikujesz."
         }
       },

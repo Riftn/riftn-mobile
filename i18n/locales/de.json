@@ -1271,7 +1271,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} Bestellung wurde nicht bestätigt",
     "c46d35c14eac": "Ein verwilderter modernistischer Haus, zurückerobert von Farnen",
-    "c4e568f92ce6": "Erste-Person-Ansicht über ein Waffenrohr durch die prozedural generierte Landschaft von *Claude of Duty*",
+    "c4e568f92ce6": "Erste-Person-Ansicht über ein Waffenrohr durch die prozedural generierte Landschaft von *Riftoff*",
     "c4f2afd3b81d": "Eine Topfpflanze vor einer einfachen Wand",
     "c520795421e6": "DEX-Aktion konnte nicht abgeschlossen werden",
     "c52709757760": "Dänemark",
@@ -2347,7 +2347,7 @@
     "9cc9f71c23f2": "Erkunden Sie ein lebendiges globales Intelligenz-Globus und legen Sie, wenn Sie möchten, eine absichtlich ungefähre Version von sich selbst in die Riftn-Gemeinschaft.",
     "f0052e2e699b": "Königsgambit",
     "81631a8fce75": "Schach mit einer Armee hinter jedem Stück. Drei manipulierte Zivilisationen marschieren, schlagen und fallen auf einem Marmor-Board in vier Schlachtfeldern, bei drei Motorstärken.",
-    "60b676c3ea06": "Call of Duty",
+    "60b676c3ea06": "Riftoff",
     "7242e3ca17b3": "Ein Ego-Shooter, der keine Kunst sendet: alle Mesh, Texturen, Waffen und Sounds werden in JavaScript auf Ihrem Gerät generiert, während das Level lädt.",
     "b4c84bb16148": "Dschungelpfad",
     "96b3207d2940": "Ein Spaziergang in der ersten Person durch einen prozedural erzeugten Regenwald — hunderttausend Pflanzen, Wetter und ein Tageszyklus, die alle bei Ihrer Ankunft auf Ihrer Maschine wachsen.",
@@ -14762,12 +14762,12 @@
         "intro": "Fünf Spiele laufen in Riftn in einem Browser-Tab – nichts zu installieren, nichts zu kaufen.",
         "steps": {
           "1": "Öffne 'Arcade' in der Seitenleiste.",
-          "2": "Wähle ein Spiel: King's Gambit (3D-Schach mit einer Online-Elo-Leiter), Claude of Duty (ein Shooter, der beim Laden seine eigene Grafik generiert), Jungle Trail (ein prozeduraler Regenwaldspaziergang), Street Slayer (ein Beat 'em up, das für Riftn gemacht wurde) oder Chartopia (ein begehbarer Handelsplatz).",
+          "2": "Wähle ein Spiel: King's Gambit (3D-Schach mit einer Online-Elo-Leiter), Riftoff (ein Shooter, der beim Laden seine eigene Grafik generiert), Jungle Trail (ein prozeduraler Regenwaldspaziergang), Street Slayer (ein Beat 'em up, das für Riftn gemacht wurde) oder Chartopia (ein begehbarer Handelsplatz).",
           "3": "Spiele im Tab. King's Gambit und Street Slayer führen Bestenlisten.",
           "4": "Chartopia läuft auch in einem VR-Headset über WebXR."
         },
         "tips": {
-          "1": "Zwei davon verstecken sich in den Erscheinungsbild-Themen – stelle die App auf War für Claude of Duty oder Jungle für Jungle Trail ein.",
+          "1": "Zwei davon verstecken sich in den Erscheinungsbild-Themen – stelle die App auf War für Riftoff oder Jungle für Jungle Trail ein.",
           "2": "Jedes Spiel hat seine eigene Share-Karte, sodass ein Link zu einem Spiel überall, wo du ihn postest, richtig entfaltet wird."
         }
       },

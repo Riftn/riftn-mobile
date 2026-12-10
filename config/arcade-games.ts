@@ -215,12 +215,12 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
   },
   {
     slug: 'claude-of-duty',
-    get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Claude of Duty" }); },
+    get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Riftoff" }); },
     get tagline() { return _translateCopy("copy.c35def1a8ba2", { defaultValue: "A browser FPS with every asset generated at boot." }); },
     get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
     art: `${WEBSITE_LINK}/arcade/claude-of-duty.webp`,
-    get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Claude of Duty" }); },
+    get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Riftoff" }); },
     credit: {
       name: 'Claude of Duty',
       url: 'https://github.com/mshumer/Claude-of-Duty',
@@ -370,7 +370,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
  * link or a notification lands on the "no such game" panel instead:
  *  - Chartopia (`trenchstar`) is a live trading floor — exchange keys, real
  *    orders and swaps — which is not a game Apple will list as one.
- *  - Claude of Duty's name borrows a trademark.
+ *  - Riftoff was left out under its old name, which borrowed a trademark. It
+ *    stays out until the renamed game has been through a store review.
  * Android and the web keep both.
  */
 const APP_STORE_EXCLUDED = new Set(['trenchstar', 'claude-of-duty']);

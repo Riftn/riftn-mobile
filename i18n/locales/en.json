@@ -14766,12 +14766,12 @@
         "intro": "Five games run inside Riftn in a browser tab — nothing to install, nothing to buy.",
         "steps": {
           "1": "Open 'Arcade' in the sidebar.",
-          "2": "Pick a game: King's Gambit (3D chess with an online Elo ladder), Claude of Duty (a shooter that generates its own art as it loads), Jungle Trail (a procedural rainforest walk), Street Slayer (a beat 'em up made for Riftn) or Chartopia (a walkable trading floor).",
+          "2": "Pick a game: King's Gambit (3D chess with an online Elo ladder), Riftoff (a shooter that generates its own art as it loads), Jungle Trail (a procedural rainforest walk), Street Slayer (a beat 'em up made for Riftn) or Chartopia (a walkable trading floor).",
           "3": "Play in the tab. King's Gambit and Street Slayer keep leaderboards.",
           "4": "Chartopia also runs in a VR headset through WebXR."
         },
         "tips": {
-          "1": "Two of them hide inside the appearance themes — set the app to War for Claude of Duty, or Jungle for Jungle Trail.",
+          "1": "Two of them hide inside the appearance themes — set the app to War for Riftoff, or Jungle for Jungle Trail.",
           "2": "Every game has its own share card, so a link to one unfurls properly wherever you post it."
         }
       },
@@ -16922,7 +16922,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} order did not confirm",
     "c46d35c14eac": "Overgrown modernist house reclaimed by ferns",
-    "c4e568f92ce6": "First-person view down a weapon across the procedurally generated terrain of Claude of Duty",
+    "c4e568f92ce6": "First-person view down a weapon across the procedurally generated terrain of Riftoff",
     "c4f2afd3b81d": "a potted plant against a plain wall",
     "c520795421e6": "Could not complete the DEX action",
     "c52709757760": "Denmark",
@@ -18014,7 +18014,7 @@
     "9cc9f71c23f2": "Explore a live spatial-intelligence globe and, if you choose, place a deliberately approximate version of yourself among the Riftn community.",
     "f0052e2e699b": "King's Gambit",
     "81631a8fce75": "Chess with an army behind every piece. Three rigged civilisations march, strike and fall across a marble board in four battlegrounds, at three engine strengths.",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "7242e3ca17b3": "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads.",
     "b4c84bb16148": "Jungle Trail",
     "96b3207d2940": "A first-person walk through a procedurally generated rainforest — a hundred thousand plants, weather and a day cycle, all grown on your machine as you arrive.",

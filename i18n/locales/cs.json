@@ -492,7 +492,7 @@
     "5f39eb0d1c20": "Tencent, ostrá geometrie z jednoho obrázku",
     "60232c175e02": "Zveřejnit obrázek",
     "602a5e69c302": "příloha",
-    "60b676c3ea06": "Claude z Povinnosti",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikace zrušena",
     "6157bb4bd99f": "Nejlepší úvaha $$",
     "621b82d1da33": "Intrikátní detaily a kontrolované editace obrázků",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Juli",
     "c46b4f8cd3f8": "Objednávka {{value1}} nebyla potvrzena",
     "c46d35c14eac": "Přerostlý modernistický dům rekultivovaný kapradinami",
-    "c4e568f92ce6": "Pohled z první osoby na zbraň v procedurálně generovaném terénu Claude of Duty",
+    "c4e568f92ce6": "Pohled z první osoby na zbraň v procedurálně generovaném terénu Riftoff",
     "c4f2afd3b81d": "rostlina v květináči u obyčejné zdi",
     "c520795421e6": "Akci DEX se nepodařilo dokončit",
     "c52709757760": "Dánsko",
@@ -14745,12 +14745,12 @@
         "intro": "Pět her běží uvnitř Riftn v záložce prohlížeče — nic k instalaci, nic k nákupu.",
         "steps": {
           "1": "Otevřete 'Arkádu' v postranním panelu.",
-          "2": "Vyberte si hru: King's Gambit (3D šachy s online Elo žebříčkem), Claude of Duty (střílečka, která generuje vlastní grafiku při načítání), Jungle Trail (procedurální procházka deštným pralesem), Street Slayer (beat 'em up vytvořený pro Riftn) nebo Chartopia (obchodní podlaha, po které lze chodit).",
+          "2": "Vyberte si hru: King's Gambit (3D šachy s online Elo žebříčkem), Riftoff (střílečka, která generuje vlastní grafiku při načítání), Jungle Trail (procedurální procházka deštným pralesem), Street Slayer (beat 'em up vytvořený pro Riftn) nebo Chartopia (obchodní podlaha, po které lze chodit).",
           "3": "Hrajte v záložce. King's Gambit a Street Slayer udržují žebříčky.",
           "4": "Chartopia také běží ve VR headsetu přes WebXR."
         },
         "tips": {
-          "1": "Dvě z nich se skrývají v tématech vzhledu — nastavte aplikaci na War pro Claude of Duty, nebo Jungle pro Jungle Trail.",
+          "1": "Dvě z nich se skrývají v tématech vzhledu — nastavte aplikaci na War pro Riftoff, nebo Jungle pro Jungle Trail.",
           "2": "Každá hra má svou vlastní sdílenou kartu, takže odkaz na jednu se správně rozbalí kdekoli ji zveřejníte."
         }
       },

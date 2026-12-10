@@ -491,7 +491,7 @@
     "5f39eb0d1c20": "Tencent, tarkka geometria yhdestä kuvasta",
     "60232c175e02": "Julkaise kuva",
     "602a5e69c302": "Lisäosa",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Vahvistus peruutettu",
     "6157bb4bd99f": "Paras päättely $$",
     "621b82d1da33": "Monimutkaiset yksityiskohdat ja hallittu kuvankäsittely",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Hei",
     "c46b4f8cd3f8": "{{value1}} tilaus ei vahvistunut",
     "c46d35c14eac": "Yli kasvattanut modernistinen talo, joka on vallannut sammalet",
-    "c4e568f92ce6": "Ensöön näkökulma aseesta läpi Claude of Duty -pelimaailman",
+    "c4e568f92ce6": "Ensöön näkökulma aseesta läpi Riftoff -pelimaailman",
     "c4f2afd3b81d": "Kukka-astia yksinkertaisen seinän edessä",
     "c520795421e6": "Ei voitu suorittaa DEX-toimintoa",
     "c52709757760": "Tanska",
@@ -14721,12 +14721,12 @@
         "intro": "Viisi peliä pyörii Riftnissa selainvälilehdessä – ei asennettavaa, ei ostettavaa.",
         "steps": {
           "1": "Avaa 'Peliareena' sivupalkista.",
-          "2": "Valitse peli: King's Gambit (3D-shakki online-Elo-listalla), Claude of Duty (ampuja, joka luo oman taiteensa latautuessaan), Jungle Trail (proseduraalinen sademetsäkävely), Street Slayer (Riftnille tehty beat 'em up) tai Chartopia (käveltävä kauppalattia).",
+          "2": "Valitse peli: King's Gambit (3D-shakki online-Elo-listalla), Riftoff (ampuja, joka luo oman taiteensa latautuessaan), Jungle Trail (proseduraalinen sademetsäkävely), Street Slayer (Riftnille tehty beat 'em up) tai Chartopia (käveltävä kauppalattia).",
           "3": "Pelaa välilehdellä. King's Gambit ja Street Slayer pitävät yllä tulostaulukoita.",
           "4": "Chartopia pyörii myös VR-lasien kautta WebXR:llä."
         },
         "tips": {
-          "1": "Kaksi niistä piiloutuu ulkoasuteemojen sisään – aseta sovellus War-teemaan Claude of Dutyä varten tai Jungle-teemaan Jungle Trailia varten.",
+          "1": "Kaksi niistä piiloutuu ulkoasuteemojen sisään – aseta sovellus War-teemaan Riftoffä varten tai Jungle-teemaan Jungle Trailia varten.",
           "2": "Jokaisella pelillä on oma jakokorttinsa, joten linkki yhteen niistä avautuu oikein missä tahansa julkaisetkin sen."
         }
       },

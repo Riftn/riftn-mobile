@@ -224,7 +224,7 @@
     "9eb64cb30346": "Ano ang ginagawa natin?",
     "10d878fbdf00": "العربية (Arabe)",
     "4a9fd15a895c": "Modelong sinanay ng Riftn",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "785e2d61b11e": "Likidong Kromo",
     "ea81bf0fd464": "Русский (Ruso)",
     "bf640b85d499": "riftn.com · ",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Pasko",
     "c46b4f8cd3f8": "Hindi nakumpirma ang {{value1}} order",
     "c46d35c14eac": "Overgrown modernist house reclaimed sa pamamagitan ng ferns",
-    "c4e568f92ce6": "Ang pananaw sa unang tao sa ilalim ng armamento sa mga lupain na lumilikha ng sarili sa *Claude of Duty*",
+    "c4e568f92ce6": "Ang pananaw sa unang tao sa ilalim ng armamento sa mga lupain na lumilikha ng sarili sa *Riftoff*",
     "c4f2afd3b81d": "isang potted plant laban sa isang plain wall",
     "c520795421e6": "Hindi makumpleto ang pagkilos ng DEX",
     "c52709757760": "Dinamarka",
@@ -14913,12 +14913,12 @@
         "intro": "Limang laro ang tumatakbo sa loob ng Riftn sa isang browser tab — walang kailangang i-install, walang kailangang bilhin.",
         "steps": {
           "1": "Buksan ang 'Arcade' sa sidebar.",
-          "2": "Pumili ng laro: King's Gambit (3D chess na may online Elo ladder), Claude of Duty (isang shooter na bumubuo ng sarili nitong sining habang naglo-load), Jungle Trail (isang procedural rainforest walk), Street Slayer (isang beat 'em up na ginawa para sa Riftn) o Chartopia (isang walkable trading floor).",
+          "2": "Pumili ng laro: King's Gambit (3D chess na may online Elo ladder), Riftoff (isang shooter na bumubuo ng sarili nitong sining habang naglo-load), Jungle Trail (isang procedural rainforest walk), Street Slayer (isang beat 'em up na ginawa para sa Riftn) o Chartopia (isang walkable trading floor).",
           "3": "Maglaro sa tab. Ang King's Gambit at Street Slayer ay nagpapanatili ng mga leaderboard.",
           "4": "Ang Chartopia ay tumatakbo rin sa isang VR headset sa pamamagitan ng WebXR."
         },
         "tips": {
-          "1": "Dalawa sa mga ito ay nakatago sa loob ng mga appearance theme — itakda ang app sa War para sa Claude of Duty, o Jungle para sa Jungle Trail.",
+          "1": "Dalawa sa mga ito ay nakatago sa loob ng mga appearance theme — itakda ang app sa War para sa Riftoff, o Jungle para sa Jungle Trail.",
           "2": "Bawat laro ay may sariling share card, kaya ang isang link sa isa ay maayos na nagbubukas saanman mo ito i-post."
         }
       },

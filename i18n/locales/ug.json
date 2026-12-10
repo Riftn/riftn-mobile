@@ -1375,7 +1375,7 @@
     "c43f56b9807e": "Iyul",
     "c46b4f8cd3f8": "{{value1}} buyurtma tasdiqlanmadi",
     "c46d35c14eac": "Yerni egallagan modernist uy",
-    "c4e568f92ce6": "Birinchi shaxs ko'rinishi bilan qurolni qo'yish va procedural ravishda yaratilgan maydoni bo'yicha Claude of Duty",
+    "c4e568f92ce6": "Birinchi shaxs ko'rinishi bilan qurolni qo'yish va procedural ravishda yaratilgan maydoni bo'yicha Riftoff",
     "c4f2afd3b81d": "Qopqoq o'simlik qurbon qilingan devor ustida",
     "c520795421e6": "Javob berish uchun DEX harakati tugatilishi mumkin emas",
     "c52709757760": "Daniya",
@@ -1992,7 +1992,7 @@
     "5f39eb0d1c20": "Tencent, bir rasmdan bir mesh",
     "60232c175e02": "سۈرەتنى يوللاش",
     "602a5e69c302": "attachment",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "تەستىقلاش ئەمەلدىن قالدۇرۇلدى",
     "6157bb4bd99f": "ئەڭ ياخشى مۇلاھىزە $$",
     "621b82d1da33": "مۇرەككەپ تەپسىلات ۋە كونترول قىلىنغان سۈرەت تەھرىرلەش",
@@ -14712,12 +14712,12 @@
         "intro": "Riftn ئىچىدىكى بەش ئويۇننى بىر برائۇزېر بېتىدە قويغىلى بولىدۇ - ھېچقانداق نەرسە ئورنىتىش ياكى سېتىۋېلىش كېرەك ئەمەس.",
         "steps": {
           "1": "يان تەرەپتىكى «Arcade» نى ئېچىڭ.",
-          "2": "بىر ئويۇننى تاللاڭ: King's Gambit (3D شاھمات، تور Elo قاتارى بىلەن)، Claude of Duty (ئۆزىنىڭ سۈرىتىنى بارلىققا كەلتۈرىدىغان ئېتىش ئويۇنى)، Jungle Trail (پروگراممىلاشقان ياۋا ياغىچىدا مېڭىش)، Street Slayer (Riftn ئۈچۈن ياسالغان بىر قېتىملىق جەڭ ئويۇنى) ياكى Chartopia (سودا قەۋىتىدە مېڭىش).",
+          "2": "بىر ئويۇننى تاللاڭ: King's Gambit (3D شاھمات، تور Elo قاتارى بىلەن)، Riftoff (ئۆزىنىڭ سۈرىتىنى بارلىققا كەلتۈرىدىغان ئېتىش ئويۇنى)، Jungle Trail (پروگراممىلاشقان ياۋا ياغىچىدا مېڭىش)، Street Slayer (Riftn ئۈچۈن ياسالغان بىر قېتىملىق جەڭ ئويۇنى) ياكى Chartopia (سودا قەۋىتىدە مېڭىش).",
           "3": "بېتىدە ئويناڭ. King's Gambit ۋە Street Slayer رەھبەرلەر تاختىسىنى ساقلايدۇ.",
           "4": "Chartopia WebXR ئارقىلىق VR كۆزەينىكىدەمۇ ئىجرا قىلىنىدۇ."
         },
         "tips": {
-          "1": "ئۇلارنىڭ ئىككىسى سىرتقى كۆرۈنۈش تېمىسىغا يوشۇرۇلغان - Claude of Duty ئۈچۈن ئۇرۇشقا، ياكى Jungle Trail ئۈچۈن ياۋا ياغىچىغا قوللىنىشچان پروگراممىنى تەڭشەڭ.",
+          "1": "ئۇلارنىڭ ئىككىسى سىرتقى كۆرۈنۈش تېمىسىغا يوشۇرۇلغان - Riftoff ئۈچۈن ئۇرۇشقا، ياكى Jungle Trail ئۈچۈن ياۋا ياغىچىغا قوللىنىشچان پروگراممىنى تەڭشەڭ.",
           "2": "ھەر بىر ئويۇننىڭ ئۆزىنىڭ ھەمبەھىرلىنىش كارتىسى بار، شۇڭا ئۇنىڭغا ئۇلىنىش قەيەردە بولسا شۇ يەردە توغرا ئېچىلىدۇ."
         }
       },

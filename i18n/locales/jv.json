@@ -1422,7 +1422,7 @@
     "c43f56b9807e": "Siji",
     "c46b4f8cd3f8": "Pesenan {{value1}} ora dikonfirmasi",
     "c46d35c14eac": "Rumah modernis yén kanggo ngrowes nganggo tumbuhan fern yén nganggo",
-    "c4e568f92ce6": "Kanggo wiwitan ing ngisor saking senjata nganggo pandangan pribadi di saka ngaranan ing ngisor ing ngarani \"Claude of Duty\" saking ngisor ing ngarani ing ngarani.",
+    "c4e568f92ce6": "Kanggo wiwitan ing ngisor saking senjata nganggo pandangan pribadi di saka ngaranan ing ngisor ing ngarani \"Riftoff\" saking ngisor ing ngarani ing ngarani.",
     "c4f2afd3b81d": "tanduran pot ing ngarep tembok polos",
     "c520795421e6": "Gak bisa ngelakuin aksi DEX.",
     "c52709757760": "Dhènemarken",
@@ -2021,7 +2021,7 @@
     "5f39eb0d1c20": "Tencent, geometri tajam dari satu gambar",
     "60232c175e02": "Iring-irang gambar",
     "602a5e69c302": "lampiran",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikasi dibatalkan",
     "6157bb4bd99f": "Pemikiran terbaik $$",
     "621b82d1da33": "Detail intrikat dan editan gambar yang dikontrol",
@@ -14720,12 +14720,12 @@
         "intro": "Lima game mlaku ing Riftn ing tab browser — ora ana sing kudu diinstal, ora ana sing kudu dituku.",
         "steps": {
           "1": "Buka 'Arkade' ing sidebar.",
-          "2": "Pilih game: King's Gambit (catur 3D kanthi tangga Elo online), Claude of Duty (shooter sing ngasilake seni dhewe nalika dimuat), Jungle Trail (mlaku-mlaku ing alas udan prosedural), Street Slayer (beat 'em up sing digawe kanggo Riftn) utawa Chartopia (lantai dagang sing bisa dilakoni).",
+          "2": "Pilih game: King's Gambit (catur 3D kanthi tangga Elo online), Riftoff (shooter sing ngasilake seni dhewe nalika dimuat), Jungle Trail (mlaku-mlaku ing alas udan prosedural), Street Slayer (beat 'em up sing digawe kanggo Riftn) utawa Chartopia (lantai dagang sing bisa dilakoni).",
           "3": "Main ing tab. King's Gambit lan Street Slayer nyimpen papan pimpinan.",
           "4": "Chartopia uga mlaku ing headset VR liwat WebXR."
         },
         "tips": {
-          "1": "Rong wong ndhelik ing tema tampilan — atur app dadi War kanggo Claude of Duty, utawa Jungle kanggo Jungle Trail.",
+          "1": "Rong wong ndhelik ing tema tampilan — atur app dadi War kanggo Riftoff, utawa Jungle kanggo Jungle Trail.",
           "2": "Saben game duwe kertu share dhewe, supaya link menyang siji unfurls kanthi bener ing ngendi wae sampeyan posting."
         }
       },

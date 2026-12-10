@@ -715,7 +715,7 @@
     "5f0f908b54ed": "स्कैम या धोखाधड़ी",
     "60232c175e02": "Post image",
     "602a5e69c302": "अटैचमेंट",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6157bb4bd99f": "सर्वश्रेष्ठ तर्क $$",
     "62707c181b12": "बायोमेट्रिक वॉलेट अनलॉक सेट नी होए सकलक",
     "6300ef800bb8": "कभू नइखे",
@@ -1259,7 +1259,7 @@
     "c3782c86d809": "Filipino",
     "c3efb7db2987_one": "{{count}} महीना",
     "c3efb7db2987_other": "{{count}} महीना",
-    "c4e568f92ce6": "Claude of Duty ke procedurally generated terrain par weapon se pehle-person view",
+    "c4e568f92ce6": "Riftoff ke procedurally generated terrain par weapon se pehle-person view",
     "c54cf53e7876": "The price changed. New quote ko review karein.",
     "c653104b4b35": "Poll banae mein fail ho gelo",
     "c6e54a2ced80": "\"{{value1}}\" support kare wala file type na hai.",
@@ -14014,12 +14014,12 @@
         "intro": "पाँच गो खेल Riftn भीतर ब्राउजर टैब मे चलेना — कुछ इंस्टॉल नी, कुछ खरीदेक नी।",
         "steps": {
           "1": "साइडबार मे 'आर्केड' खोला।",
-          "2": "एगो खेल चुना: King's Gambit (ऑनलाइन Elo सीढ़ी वाला 3D सतरंज), Claude of Duty (लोड होत आपन चित्र बनावेक वाला सूटर), Jungle Trail (अपने से बनल बरसाती जंगल कर सैर), Street Slayer (Riftn ले बनल मार-धाड़ खेल) या Chartopia (घूमे वाला ट्रेडिंग फ्लोर)।",
+          "2": "एगो खेल चुना: King's Gambit (ऑनलाइन Elo सीढ़ी वाला 3D सतरंज), Riftoff (लोड होत आपन चित्र बनावेक वाला सूटर), Jungle Trail (अपने से बनल बरसाती जंगल कर सैर), Street Slayer (Riftn ले बनल मार-धाड़ खेल) या Chartopia (घूमे वाला ट्रेडिंग फ्लोर)।",
           "3": "टैब मे खेला। King's Gambit आउर Street Slayer लीडरबोर्ड रखथे।",
           "4": "Chartopia WebXR से VR हेडसेट मे भी चलेला।"
         },
         "tips": {
-          "1": "दुइ गो रूप थीम मे लुकल हय — Claude of Duty ले ऐप के War मे, या Jungle Trail ले Jungle मे सेट करा।",
+          "1": "दुइ गो रूप थीम मे लुकल हय — Riftoff ले ऐप के War मे, या Jungle Trail ले Jungle मे सेट करा।",
           "2": "हर खेल कर आपन सेयर कार्ड हय, से ओकर लिंक जहाँ भी पोस्ट करबे ठीक से खुली।"
         }
       },

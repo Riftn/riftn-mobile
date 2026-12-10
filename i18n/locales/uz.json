@@ -498,7 +498,7 @@
     "5f39eb0d1c20": "Tencent, bitta tasvirdan aniq geometriya",
     "60232c175e02": "Rasmni joylash",
     "602a5e69c302": "ilova",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Tasdiqlash bekor qilindi",
     "6157bb4bd99f": "Eng yaxshi mantiqiy xulosa $$",
     "621b82d1da33": "Murakkab tafsilotlar va boshqariladigan tasvir tahrirlari",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Iyul",
     "c46b4f8cd3f8": "{{value1}} buyurtmasi tasdiqlanmadi",
     "c46d35c14eac": "Fernlar bilan qamrab olingan zamonaviy uslubdagi uy",
-    "c4e568f92ce6": "Claude of Dutyning protsedural ravishda yaratilgan maydonida qurolni koʻzdan kechirishning birinchi shaxs nazarasi",
+    "c4e568f92ce6": "Riftoffning protsedural ravishda yaratilgan maydonida qurolni koʻzdan kechirishning birinchi shaxs nazarasi",
     "c4f2afd3b81d": "Tuproqda oʻsimlik va tekis qidirdakli qidirdak",
     "c520795421e6": "DEX amaliyotini yakunlay olmadi",
     "c52709757760": "Daniya",
@@ -14768,12 +14768,12 @@
         "intro": "Beshta oʻyin Riftn ichida brauzer yorligʻida ishlaydi — oʻrnatish uchun hech narsa yoʻq, sotib olish uchun hech narsa yoʻq.",
         "steps": {
           "1": "Yon panelda \"Arcade\" ni oching.",
-          "2": "Oʻyin tanlang: King's Gambit (onlayn Elo narvonli 3D shaxmat), Claude of Duty (yuklanayotganda oʻz sanʼatini yaratadigan otishma), Jungle Trail (yomgʻir oʻrmonida sayr qilish), Street Slayer (Riftn uchun yaratilgan beat-up) yoki Chartopia (piyoda yurish mumkin boʻlgan savdo maydonchasi).",
+          "2": "Oʻyin tanlang: King's Gambit (onlayn Elo narvonli 3D shaxmat), Riftoff (yuklanayotganda oʻz sanʼatini yaratadigan otishma), Jungle Trail (yomgʻir oʻrmonida sayr qilish), Street Slayer (Riftn uchun yaratilgan beat-up) yoki Chartopia (piyoda yurish mumkin boʻlgan savdo maydonchasi).",
           "3": "Yorliqda o'ynang. King's Gambit va Street Slayer peshqadamlar jadvalida o'z o'rnini saqlab qoladi.",
           "4": "Chartopia shuningdek, WebXR orqali VR garniturasida ishlaydi."
         },
         "tips": {
-          "1": "Ulardan ikkitasi tashqi ko'rinish mavzulari ichida yashiringan — ilovani Claude of Duty uchun War yoki Jungle Trail uchun Jungle ga sozlang.",
+          "1": "Ulardan ikkitasi tashqi ko'rinish mavzulari ichida yashiringan — ilovani Riftoff uchun War yoki Jungle Trail uchun Jungle ga sozlang.",
           "2": "Har bir o'yinning o'z ulashish kartasi bor, shuning uchun uni qayerga joylashtirsangiz ham, unga havola to'g'ri ochiladi."
         }
       },

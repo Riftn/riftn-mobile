@@ -525,7 +525,7 @@
     "5f39eb0d1c20": "Tencent, éles geometria egy képről",
     "60232c175e02": "Bejegyzés képe",
     "602a5e69c302": "melléklet",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Hitelesítés megszakítva",
     "6157bb4bd99f": "Legjobb érvelés $$",
     "621b82d1da33": "Intrikus részletesség és kontrollált képszerkesztés",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} rendelés nem erősített meg",
     "c46d35c14eac": "Elterjedt modernista ház, amit fűzöldek foglaltak el",
-    "c4e568f92ce6": "Első személyi nézet egy fegyveren keresztül a procedurálisan generált területen a Claude of Duty-nál",
+    "c4e568f92ce6": "Első személyi nézet egy fegyveren keresztül a procedurálisan generált területen a Riftoff-nál",
     "c4f2afd3b81d": "Egy ültetőedényben lévő növény egy sima fal előtt",
     "c520795421e6": "Nem sikerült elvégezni a DEX akciót",
     "c52709757760": "Dánia",
@@ -14750,12 +14750,12 @@
         "intro": "Öt játék fut a Riftnon belül egy böngésző lapon – nincs mit telepíteni, nincs mit vásárolni.",
         "steps": {
           "1": "Nyissa meg a \"Játékterem\" lehetőséget az oldalsávban.",
-          "2": "Válasszon egy játékot: King's Gambit (3D sakk online Elo ranglistával), Claude of Duty (egy lövöldözős játék, amely betöltés közben generálja saját grafikáját), Jungle Trail (egy procedurális esőerdei séta), Street Slayer (egy Riftnra készült beat 'em up) vagy Chartopia (egy járható kereskedési emelet).",
+          "2": "Válasszon egy játékot: King's Gambit (3D sakk online Elo ranglistával), Riftoff (egy lövöldözős játék, amely betöltés közben generálja saját grafikáját), Jungle Trail (egy procedurális esőerdei séta), Street Slayer (egy Riftnra készült beat 'em up) vagy Chartopia (egy járható kereskedési emelet).",
           "3": "Játsszon a lapon. A King's Gambit és a Street Slayer ranglistákat vezet.",
           "4": "A Chartopia VR headsetben is fut WebXR-en keresztül."
         },
         "tips": {
-          "1": "Kettő el van rejtve a megjelenési témákban – állítsa az alkalmazást War-ra a Claude of Duty-hoz, vagy Jungle-ra a Jungle Trail-hez.",
+          "1": "Kettő el van rejtve a megjelenési témákban – állítsa az alkalmazást War-ra a Riftoff-hoz, vagy Jungle-ra a Jungle Trail-hez.",
           "2": "Minden játéknak megvan a saját megosztási kártyája, így egy link hozzá megfelelően kibontakozik, bárhol is tegye közzé."
         }
       },

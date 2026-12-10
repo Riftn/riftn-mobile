@@ -246,7 +246,7 @@
     "56acc0370df9": "Афзалиятҳои ҳисоб, забон, танзимоти махфият ва намуди зоҳириро идора кунед.",
     "5ce4aeba4357": "Паём нест карда нашуд",
     "5dd6e0396c9d": "Релеф",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6818215dba2d": "💳 Аз фиат ба крипто",
     "6aad3f5a25b5": "Зикр кардани @{{value1}}",
     "6da707c478f8": "日本語 (Ҷопонӣ)",
@@ -1489,7 +1489,7 @@
     "c43f56b9807e": "Мавлуди Исо",
     "c46b4f8cd3f8": "Фармоиши {{value1}} тасдиқ нашуд",
     "c46d35c14eac": "Хонаи модернизатсияи аз ҳад зиёд аз ҷониби ferns",
-    "c4e568f92ce6": "First person view down a gun across the procedureically generated terrain of Claude of Duty (англ. First person view down a gun over the procedureically generated terrain of Claude of Duty)",
+    "c4e568f92ce6": "First person view down a gun across the procedureically generated terrain of Riftoff (англ. First person view down a gun over the procedureically generated terrain of Riftoff)",
     "c4f2afd3b81d": "гиёҳи хушкшудае бар девори равшан",
     "c520795421e6": "Амали DEX ба итмом нарасид",
     "c52709757760": "Дания",
@@ -14713,12 +14713,12 @@
         "intro": "Панҷ бозӣ дар браузери Riftn дар ҷадвали браузер кор мекунанд — ҳеҷ чиз барои насб кардан, ҳеҷ чиз барои харидан лозим нест.",
         "steps": {
           "1": "'Аркада'-ро дар панели паҳлӯӣ кушоед.",
-          "2": "Бозиро интихоб кунед: King's Gambit (шашкаи 3D бо шабакаи онлайн Elo), Claude of Duty (тирандоз, ки ҳангоми боркунӣ санъати худро тавлид мекунад), Jungle Trail (сайри равандии ҷангали борон), Street Slayer (як бозии зарбазанӣ, ки барои Riftn сохта шудааст) ё Chartopia (як фарши савдои сайёр).",
+          "2": "Бозиро интихоб кунед: King's Gambit (шашкаи 3D бо шабакаи онлайн Elo), Riftoff (тирандоз, ки ҳангоми боркунӣ санъати худро тавлид мекунад), Jungle Trail (сайри равандии ҷангали борон), Street Slayer (як бозии зарбазанӣ, ки барои Riftn сохта шудааст) ё Chartopia (як фарши савдои сайёр).",
           "3": "Дар ҷадвал бозӣ кунед. King's Gambit ва Street Slayer ҷадвалҳои пешсафро нигоҳ медоранд.",
           "4": "Chartopia инчунин дар сари VR тавассути WebXR кор мекунад."
         },
         "tips": {
-          "1": "Ду нафари онҳо дар зери мавзӯъҳои намуди зоҳирӣ пинҳон шудаанд — барномаро барои Claude of Duty ба War ё барои Jungle Trail ба Jungle таъин кунед.",
+          "1": "Ду нафари онҳо дар зери мавзӯъҳои намуди зоҳирӣ пинҳон шудаанд — барномаро барои Riftoff ба War ё барои Jungle Trail ба Jungle таъин кунед.",
           "2": "Ҳар як бозӣ корти мубодилаи худро дорад, аз ин рӯ истинод ба яке аз онҳо дар ҳар ҷое, ки шумо онро мегузоред, дуруст кушода мешавад."
         }
       },
