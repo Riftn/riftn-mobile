@@ -699,9 +699,10 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
      its own. The card owns nothing until it takes the player back. */
   // Only this card's own track: the playhead is published four times a
   // second, and every other audio card on screen used to re-render with each
-  // tick. Scrolled away (the usual case once a song has popped out to the
-  // corner) the card takes play state only, not the ticks.
-  const shared = useAudioPostPlaybackFor(seed, appForeground && (isVisible || isFullscreen));
+  // tick. Scrolled away or on a screen that is not showing (the usual case
+  // once a song has popped out to the corner) the card takes play state
+  // only, not the ticks.
+  const shared = useAudioPostPlaybackFor(seed, appForeground && ((isVisible && isFocused) || isFullscreen));
   const isPoppedOut = shared.tokenId === seed;
   const isPoppedOutRef = useRef(isPoppedOut);
   isPoppedOutRef.current = isPoppedOut;
@@ -1335,10 +1336,10 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   }
 
   // The animation runs only where someone can see it: not on a card scrolled
-  // off screen (a popped-out song keeps playing, and its card used to keep
-  // drawing every frame), not under the fullscreen window, not with the
-  // phone locked.
-  const animateInline = shownPlaying && appForeground && isVisible && !isFullscreen;
+  // off screen or left behind on another tab or page (a popped-out song keeps
+  // playing, and its card used to keep drawing every frame), not under the
+  // fullscreen window, not with the phone locked.
+  const animateInline = shownPlaying && appForeground && isVisible && isFocused && !isFullscreen;
   const animateFullscreen = shownPlaying && appForeground && isFullscreen;
   const renderVisualizer = (height: number, mode: "inline" | "fullscreen" = "inline") => (
     <ScrubSurface surface={artworkSurface}>
