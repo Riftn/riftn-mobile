@@ -2,7 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useRef, useMemo, useEffect, useSyncExternalStore } from 'react';
 import { translateText, getUserLanguage } from '../services/translation.service';
 import { normalizeLanguageCode } from '../i18n/language-code';
-import { autoTranslateEnabled, subscribeAutoTranslate } from '../libs/auto-translate-setting';
+import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, subscribeAutoTranslate } from '../libs/auto-translate-setting';
 import { ensureAiConsent, hasAiConsent } from '../libs/ai-consent';
 import { queueAutoTranslate } from '../libs/auto-translate-queue';
 import { takeAutoTranslateSlot } from '../libs/auto-translate-budget';
@@ -101,6 +101,8 @@ export function useTranslation(
   // a beat after mount.
   const inFlightRef = useRef(false);
   const isTranslatedRef = useRef(false);
+  // Whether the translation on screen came without being asked (auto-translate).
+  const shownByAutoRef = useRef(false);
   // The (text, language) auto-translate last ran for; see the effect below.
   const autoDoneRef = useRef<string | null>(null);
 
@@ -175,6 +177,7 @@ export function useTranslation(
       const gen = genRef.current;
       const current = () => gen === genRef.current;
       inFlightRef.current = true;
+      shownByAutoRef.current = silent;
       if (!silent) setIsLoading(true);
 
       const toastId = silent ? null : toastLoading(_copy("copy.f21771ab7856", { defaultValue: "Translating..." }));
@@ -259,6 +262,8 @@ export function useTranslation(
   );
 
   const handleTranslate = useCallback(() => {
+    resetAutoOriginalStreak();
+    shownByAutoRef.current = false;
     if (translatedTexts !== NO_TEXTS) {
       isTranslatedRef.current = true;
       setIsTranslated(true);
@@ -267,7 +272,7 @@ export function useTranslation(
     void runTranslate(false);
   }, [runTranslate, translatedTexts, setIsTranslated]);
 
-  const handleShowOriginal = useCallback(() => {
+  const revertToOriginal = useCallback(() => {
     genRef.current += 1;
     inFlightRef.current = false;
     autoDoneRef.current = translationKey;
@@ -275,6 +280,18 @@ export function useTranslation(
     setIsTranslated(false);
     setIsLoading(false);
   }, [translationKey]);
+
+  // A tap on "See original". Undoing auto-translate on two posts in a row
+  // offers the off switch.
+  const handleShowOriginal = useCallback(() => {
+    if (isTranslatedRef.current && shownByAutoRef.current && noteAutoOriginalTap()) {
+      // Loaded on first use: the toast pulls in UI the hook itself doesn't need.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      require('../components/ui/AutoTranslateOffToast').showAutoTranslateOffToast();
+    }
+    shownByAutoRef.current = false;
+    revertToOriginal();
+  }, [revertToOriginal]);
 
   // Auto-translate.
   //
@@ -338,7 +355,7 @@ export function useTranslation(
   // "Don't translate <language>" (or the settings list) took this text's
   // language: lines on screen in it go back to the original at once.
   useEffect(() => {
-    if (isTranslatedRef.current && isReadLanguage(textLang)) handleShowOriginal();
+    if (isTranslatedRef.current && isReadLanguage(textLang)) revertToOriginal();
     // Only a change to the list should undo a translation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readLanguages]);
