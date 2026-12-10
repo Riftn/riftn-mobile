@@ -445,6 +445,19 @@ if [ "$MODE" = menu ]; then
   exit 0
 fi
 
+if [ "$MODE" = edges ]; then
+  # Edge swipes: a live's timeline over the home bar and the notifications
+  # drawer's handle under the status bar, main's code then this checkout's.
+  for theme in ${EDGE_THEMES:-system hazy system-light}; do
+    run before "edges-main-$theme" "" edges "$theme"
+    run after "edges-$theme" "" edges "$theme"
+  done
+  kill "$LOG_PID" 2>/dev/null
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  cat "$OUT/logs/tour.txt"
+  exit 0
+fi
+
 if [ "$MODE" = livechat ]; then
   # Typing on a live: buttons fold into the box, it grows, a line flies in,
   # it shrinks, the buttons come back. Pictured in four themes.
