@@ -51,6 +51,7 @@ import TranscriptSection from "../components/Post/TranscriptSection";
 import PostReactorsSection from "../components/Post/PostReactorsSection";
 import PostEditHistoryLine from "../components/Post/PostEditHistory";
 import PostStatsSection, { type StatsPart, type StatsRange } from "../components/Post/stats/PostStatsSection";
+import { rangeForDays } from "../libs/reach-sources";
 import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
@@ -115,8 +116,8 @@ export default function PostInfoScreen() {
   // Owner only: Post Info is split into tabs; one date range across them.
   const [infoTab, setInfoTab] = useState<StatsPart | "ownership">("overview");
   const [statsRange, setStatsRange] = useState<StatsRange>("30");
-  // 24 hours is a Reach-only range (the other tabs count by the day).
-  const shownRange: StatsRange = statsRange === "24h" && infoTab !== "reach" ? "7" : statsRange;
+  // 24 hours and Custom are Reach-only ranges (the other tabs count by the day).
+  const shownRange: StatsRange = infoTab === "reach" ? statsRange : rangeForDays(statsRange);
   const [savingVisibility, setSavingVisibility] = useState(false);
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
@@ -310,9 +311,16 @@ export default function PostInfoScreen() {
               <GlowTabs<StatsRange>
                 value={shownRange}
                 onChange={setStatsRange}
-                tabs={[
-                  // Reach counts by the hour, so it can say "last 24 hours".
-                  ...(infoTab === "reach" ? [{ id: "24h" as const, label: t("postStats.range24h") }] : []),
+                tabs={infoTab === "reach" ? [
+                  // Reach counts by the hour, so it can say "last 24 hours";
+                  // six ranges there, so short labels keep them on one line.
+                  { id: "24h", label: t("postStats.rangeShort24h") },
+                  { id: "7", label: t("postStats.rangeShort7") },
+                  { id: "30", label: t("postStats.rangeShort30") },
+                  { id: "90", label: t("postStats.rangeShort90") },
+                  { id: "all", label: t("postStats.rangeShortAll") },
+                  { id: "custom", label: t("postStats.rangeCustom") },
+                ] : [
                   { id: "7", label: t("postStats.range7") },
                   { id: "30", label: t("postStats.range30") },
                   { id: "90", label: t("postStats.range90") },

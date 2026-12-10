@@ -22,6 +22,7 @@ import FeedCard, { resolveContentType } from "../components/Home/FeedCard";
 import { FEED_BENTO_RADIUS } from "../libs/feed-image-layout";
 import { PostBgLayer, ProfilePostBgArtContext } from "../components/Profile/PostBackground";
 import { gridTileKind } from "../components/Profile/ProfileGridTile";
+import { seenPercent, useReadTime } from "../libs/read-time";
 import { useAuthorPostBg } from "../components/Profile/useAuthorPostBg";
 import { authorThreadFirst, byThreadOrder, isAuthorThreadRoot, selectAuthorThreadIds } from "../libs/author-thread";
 import AuthorThreadBlock from "../components/Comments/AuthorThreadBlock";
@@ -612,6 +613,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   // Where that section starts is worked out from the end of the list: it is the
   // last thing in the footer, above only the bottom padding.
   const scrollGeom = useRef({ y: 0, viewport: 0, content: 0, continuation: 0 });
+  // Set once the read-time hook below exists; scrolling counts as reading.
+  const markReadActiveRef = useRef<() => void>(() => {});
   const stageLayoutRef = useRef(stageLayout);
   stageLayoutRef.current = stageLayout;
   // Where the tab row sits in the list, and whether it has scrolled under the
@@ -642,6 +645,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   }, [listBottomPadding, morePostsGate]);
   const handleListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollGeom.current.y = e.nativeEvent.contentOffset.y;
+    markReadActiveRef.current();
     updatePastComments();
     const y = e.nativeEvent.contentOffset.y;
     if (stageLayoutRef.current) {
@@ -929,6 +933,22 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     const minter = (item?.minter || (item as any)?.minterUser?.address || "").toLowerCase();
     return !!address && !!minter && minter === address.toLowerCase();
   }, [item, address]);
+
+  // Text and photo posts: time on this screen and how far down the post the
+  // reader got, for the creator's Post Info. Never the creator's own visits.
+  const screenFocused = useIsFocused();
+  const readKind = item && !(item as any).isRepost ? gridTileKind(item) : null;
+  const readTracked = screenFocused && !isOwnThread && (readKind === "text" || readKind === "photo" || readKind === "article");
+  const markReadActive = useReadTime(item?.tokenId ?? tokenId, readTracked, () => {
+    const g = scrollGeom.current;
+    // The post ends where the comment tabs start; with no comments, where
+    // "More posts" starts.
+    const bodyEnd = tabRowY.current > 0
+      ? tabRowY.current
+      : g.content > 0 ? g.content - listBottomPadding - g.continuation : 0;
+    return seenPercent(g.y, g.viewport, bodyEnd);
+  });
+  markReadActiveRef.current = markReadActive;
 
   /**
    * Pin a comment to the top of your own thread, or take the pin off.

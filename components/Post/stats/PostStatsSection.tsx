@@ -17,6 +17,7 @@ import { DIGITAL_PURCHASES_ENABLED } from "../../../config/storefront";
 import { TokenWord } from "../../common/TokenAmount";
 import { usePostStats } from "./PostStatsSheet";
 import ReachSources from "./ReachSources";
+import { rangeForDays, type StatsRange } from "../../../libs/reach-sources";
 import EarningsDashboard from "./EarningsDashboard";
 import { asReaction, reactionMeta } from "../../../libs/reactions";
 import { AreaChart, BadgeBreakdown, ChartLegend, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
@@ -52,7 +53,7 @@ function WatchRow({ label, w }: { label: string; w: PostWatchSummary | null }) {
 }
 
 export type StatsPart = "all" | "overview" | "reach" | "audience" | "earnings";
-export type StatsRange = "24h" | "7" | "30" | "90" | "all";
+export type { StatsRange };
 
 /** Last `range` days of a per-day series (the whole series for "all"). */
 export function sliceRange(values: number[] | undefined, range: StatsRange): number[] {
@@ -220,14 +221,14 @@ export default function PostStatsSection({ tokenId, views, post, part = "all", r
       {part === "overview" ? <AtAGlance data={data} views={views} post={post} /> : null}
 
       {part === "earnings" && data.earnings ? (
-        DIGITAL_PURCHASES_ENABLED ? <EarningsDashboard earnings={data.earnings} range={range === "24h" ? "7" : range} people={reach.people} /> : null
+        DIGITAL_PURCHASES_ENABLED ? <EarningsDashboard earnings={data.earnings} range={rangeForDays(range)} people={reach.people} /> : null
       ) : data.daily && (part === "overview" || part === "earnings") ? (
-        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
+        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={rangeForDays(range)} part={part} />
       ) : null}
 
       {show("reach") ? (
       <>
-      {part === "reach" && data.sources ? <ReachSources sources={data.sources} range={range} /> : null}
+      {part === "reach" && data.sources ? <ReachSources stats={data} range={range} /> : null}
       <StatsCard title={t("postStats.reach")}>
         <TileGrid cols={3}>
           {views != null ? (

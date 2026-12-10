@@ -1,4 +1,6 @@
-/** Pure helpers for Post Info > Reach "Where views came from". */
+/** Pure helpers for Post Info > Reach: "Where views came from" and date ranges. */
+import type { PostEngagedTotals, PostReachRange, PostStats } from "../services/post-stats.service";
+
 
 /** How many named places to list before the rest fold into Other. */
 const TOP = 4;
@@ -26,4 +28,84 @@ export function sourceRows(bySource: Record<string, number>): SourceRow[] {
     .sort((a, b) => b[0] - a[0])
     .forEach(([, i]) => { if (left > 0) { pct[i] += 1; left -= 1; } });
   return rows.map((r, i) => ({ ...r, pct: pct[i] }));
+}
+
+// ── Date ranges ─────────────────────────────────────────────────────────
+
+/** Post Info date ranges. "24h" and "custom" are Reach-only. */
+export type StatsRange = "24h" | "7" | "30" | "90" | "all" | "custom";
+
+/** The range a by-the-day tab (Overview, Earnings) shows for a Reach-only pick. */
+export function rangeForDays(range: StatsRange): Exclude<StatsRange, "24h" | "custom"> {
+  return range === "24h" ? "7" : range === "custom" ? "30" : range;
+}
+
+/** A custom range: first and last UTC day, both included (YYYY-MM-DD). */
+export interface CustomDays { from: string; to: string }
+
+export interface ReachWindow {
+  reach: PostReachRange;
+  engaged: PostEngagedTotals | null;
+  /** New viewers (members + signed out) in the range, or null without per-day numbers. */
+  people: number | null;
+}
+
+const total = (list: number[]) => list.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+
+/** Everything the Reach card shows for one range. Custom ranges add up the per-day numbers. */
+export function reachWindow(stats: Pick<PostStats, "sources" | "engaged" | "daily">, range: StatsRange, custom?: CustomDays | null): ReachWindow | null {
+  const { sources, engaged, daily } = stats;
+  if (!sources) return null;
+  if (range === "custom") {
+    if (!custom || !daily || !sources.daily) return null;
+    const idx: number[] = [];
+    daily.days.forEach((d, i) => { if (d >= custom.from && d <= custom.to) idx.push(i); });
+    const pick = (list: number[] | undefined) => idx.map(i => list?.[i] ?? 0);
+    const bySource: Record<string, number> = {};
+    for (const [k, list] of Object.entries(sources.daily.src || {})) {
+      const n = total(pick(list));
+      if (n > 0) bySource[k] = n;
+    }
+    let engagedTotals: PostEngagedTotals | null = null;
+    if (engaged?.daily) {
+      const sessions = total(pick(engaged.daily.sessions));
+      const seconds = total(pick(engaged.daily.seconds));
+      const finished = total(pick(engaged.daily.finished));
+      engagedTotals = {
+        sessions,
+        seconds,
+        avgSeconds: sessions ? Math.round(seconds / sessions) : 0,
+        finishedPct: sessions ? Math.round((finished / sessions) * 100) : 0,
+      };
+    }
+    return {
+      reach: { impressions: total(pick(sources.daily.imp)), views: total(Object.values(bySource)), bySource },
+      engaged: engagedTotals,
+      people: total(pick(daily.signedIn)) + total(pick(daily.signedOut)),
+    };
+  }
+  const reach = sources.ranges?.[range] ?? sources.ranges?.all;
+  if (!reach) return null;
+  const last = (list: number[] | undefined) => {
+    const l = list ?? [];
+    return range === "all" ? l : l.slice(-(range === "24h" ? 1 : Number(range)));
+  };
+  return {
+    reach,
+    engaged: engaged?.ranges?.[range] ?? null,
+    people: daily ? total(last(daily.signedIn)) + total(last(daily.signedOut)) : null,
+  };
+}
+
+/** Last `n` UTC days up to today, or from the post's first day if it is younger. */
+export function defaultCustomDays(days: string[], n = 14): CustomDays {
+  const to = days[days.length - 1] ?? new Date().toISOString().slice(0, 10);
+  const from = days[Math.max(0, days.length - n)] ?? to;
+  return { from, to };
+}
+
+/** One UTC day before or after `day` (YYYY-MM-DD). */
+export function shiftDay(day: string, by: number): string {
+  const t = Date.parse(`${day}T00:00:00Z`) + by * 86_400_000;
+  return new Date(t).toISOString().slice(0, 10);
 }
