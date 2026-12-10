@@ -1,417 +1,561 @@
-import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
-import { useTranslation as _useCopy } from 'react-i18next';
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+/**
+ * EarningsScreen (Money > Earnings in the menu)
+ * ==============
+ * The money you earned, from every source, over any range: gross, Riftn's
+ * fee, what went to your posts' fraction holders, and net, per source, per
+ * day or month, per post and per payment, with the whole statement as CSV.
+ * Same screen as riftn.com/app/earnings, from /api/earnings.
+ *
+ * Token amounts, so the iPhone build keeps MyWeekScreen in the menu instead
+ * (App Store 3.1.1) and this route stays behind the storefront gate.
+ */
+import React, { useMemo, useState } from "react";
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  KeyboardAvoidingView,
-} from "react-native";
-import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import { DeHubLoader } from "../components/DeHubLoader";
-import Svg, { Path, G, Circle } from "react-native-svg";
+import type { TFunction } from "i18next";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ScreenHeader from "../components/ScreenHeader";
-import { KitButton, PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
-import Icon from "../components/ui/Icon";
-import InviteFriendsCard from "../components/common/InviteFriendsCard";
-import EarningsComparisonCard from "../components/Earnings/EarningsComparisonCard";
-import { supabase } from "../services/supabase";
-import { useUser, useAuthState } from "../context/AuthContext";
-import { useGateToHome } from "../hooks/useGateToHome";
-import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
+import { KitButton, PageEmpty, PageSection, PageTabs, useKitColors } from "../components/page/PageKit";
+import { DeHubLoader } from "../components/DeHubLoader";
+import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
+import { FractionArt } from "../components/Fractions/FractionTile";
+import { TokenAmount } from "../components/common/TokenAmount";
+import { DayStepper } from "../components/Post/stats/ReachSources";
+import { useAuthState } from "../context/AuthContext";
+import { useOpenSignIn } from "../hooks/useOpenSignIn";
+import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
-import { DhbCoin } from "../components/common/DhbCoin";
+import { useRtlRows, RTL_ALIGN } from "../libs/rtl-rows";
+import { theme } from "../theme";
+import { ScreenNames } from "../navigation/ScreenNames";
+import {
+  EARNING_SOURCES,
+  getEarnings,
+  getEarningsCsv,
+  getEarningsTransactions,
+  type EarningSource,
+  type EarningsRangeQuery,
+  type EarningsSummary,
+  type EarningsTx,
+} from "../services/earnings.service";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-interface TipRecord {
-  amount: number;
-  created_at: string;
-  sender_address: string;
-  token_id: string | null;
+type Preset = "today" | "yesterday" | "7" | "30" | "90" | "month" | "year" | "all" | "custom";
+const PRESETS: Preset[] = ["today", "yesterday", "7", "30", "90", "month", "year", "all", "custom"];
+type Tab = "overview" | "sources" | "posts" | "transactions";
+const CHART_HEIGHT = 140;
+const MUTED = "#A1A1AA";
+
+function deviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
 }
 
-interface PpvRecord {
-  amount: number;
-  created_at: string;
-  buyer_address: string;
-  token_id: string;
-}
-
-type TimeFilter = "1d" | "1w" | "1m" | "all";
-
-const TIME_FILTERS: { key: TimeFilter; labelKey: string }[] = [
-  { key: "1d", labelKey: "earnings.filter24h" },
-  { key: "1w", labelKey: "earnings.filter7d" },
-  { key: "1m", labelKey: "earnings.filter30d" },
-  { key: "all", labelKey: "earnings.filterAll" },
-];
-
-const SOURCE_COLORS = {
-  tips: "#F4F4F5",
-  ppv: "#D4D4D8",
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const daysAgo = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return localDay(d);
 };
 
-function filterByTime<T extends { created_at: string }>(
-  records: T[],
-  filter: TimeFilter,
-): T[] {
-  if (filter === "all") return records;
-  const now = Date.now();
-  const ms = filter === "1d" ? 86400000 : filter === "1w" ? 604800000 : 2592000000;
-  return records.filter((r) => now - new Date(r.created_at).getTime() <= ms);
-}
-
-function fmtAmount(n: number): string {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
-  return n.toFixed(2);
-}
-
-function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(appLocale(), { month: "short", day: "numeric" });
-}
-
-// ─── Pie chart (SVG) ─────────────────────────────────────────────────────────
-function PieChart({ tips, ppv }: { tips: number; ppv: number }) {
-  const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
-  const total = tips + ppv;
-  const R = 60, CX = 70, CY = 70;
-
-  if (total === 0) {
-    return (
-      <View style={{ width: 140, height: 140, alignItems: "center", justifyContent: "center" }}>
-        <Svg width={140} height={140}>
-          <Circle cx={CX} cy={CY} r={R} fill="none" stroke="#27272A" strokeWidth={20} />
-        </Svg>
-        <View style={StyleSheet.absoluteFill as any}>
-          <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ color: "#6F7174", fontSize: 11 }}>{t("earnings.noData")}</Text>
-          </View>
-        </View>
-      </View>
-    );
+function presetRange(preset: Preset, custom: { from: string; to: string }): EarningsRangeQuery {
+  const today = localDay(new Date());
+  switch (preset) {
+    case "today": return { from: today, to: today };
+    case "yesterday": return { from: daysAgo(1), to: daysAgo(1) };
+    case "7": return { from: daysAgo(6), to: today };
+    case "90": return { from: daysAgo(89), to: today };
+    case "month": return { from: `${today.slice(0, 8)}01`, to: today };
+    case "year": return { from: `${today.slice(0, 4)}-01-01`, to: today };
+    case "all": return { all: true };
+    case "custom": return custom.from <= custom.to ? { from: custom.from, to: custom.to } : { from: daysAgo(29), to: today };
+    default: return { from: daysAgo(29), to: today };
   }
+}
 
-  // Build arcs
-  const slices: { pct: number; color: string; label: string }[] = [
-    { pct: tips / total, color: SOURCE_COLORS.tips, label: _copy("copy.3838a4d8cb8c", { defaultValue: "Tips" }) },
-    { pct: ppv / total, color: SOURCE_COLORS.ppv, label: _copy("copy.bd9e3879bc60", { defaultValue: "PPV" }) },
-  ].filter((s) => s.pct > 0);
+function presetLabel(t: TFunction, p: Preset): string {
+  switch (p) {
+    case "today": return t("earnings.today", { defaultValue: "Today" });
+    case "yesterday": return t("earnings.yesterday", { defaultValue: "Yesterday" });
+    case "7": return t("earnings.last7", { defaultValue: "7 days" });
+    case "30": return t("earnings.last30", { defaultValue: "30 days" });
+    case "90": return t("earnings.last90", { defaultValue: "90 days" });
+    case "month": return t("earnings.thisMonth", { defaultValue: "This month" });
+    case "year": return t("earnings.thisYear", { defaultValue: "This year" });
+    case "all": return t("earnings.allTime", { defaultValue: "All time" });
+    default: return t("earnings.custom", { defaultValue: "Custom" });
+  }
+}
 
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const ir = R - 18; // inner radius for donut
+/** Written out, not built from a template, so the language packs carry them. */
+function sourceLabel(t: TFunction, s: EarningSource): string {
+  switch (s) {
+    case "tips": return t("earnings.srcTips", { defaultValue: "Tips" });
+    case "ppv": return t("earnings.srcPpv", { defaultValue: "Pay-per-view" });
+    case "subscriptions": return t("earnings.srcSubscriptions", { defaultValue: "Subscriptions" });
+    case "ads": return t("earnings.srcAds", { defaultValue: "Ads" });
+    case "fractionSales": return t("earnings.srcFractionSales", { defaultValue: "Fraction sales" });
+    case "fractionShares": return t("earnings.srcFractionShares", { defaultValue: "Fractions you hold" });
+    case "shop": return t("earnings.srcShop", { defaultValue: "Shop sales" });
+    case "affiliate": return t("earnings.srcAffiliate", { defaultValue: "Affiliate" });
+    case "bounties": return t("earnings.srcBounties", { defaultValue: "Bounties" });
+    case "storage": return t("earnings.srcStorage", { defaultValue: "Storage node" });
+    default: return t("earnings.srcRewards", { defaultValue: "Rewards" });
+  }
+}
 
-  let startAngle = -90;
-  const paths: { d: string; color: string }[] = slices.map((s) => {
-    const sweep = s.pct * 360;
-    const end = startAngle + sweep;
-    const largeArc = sweep > 180 ? 1 : 0;
+/** Money keeps exact numbers: grouped, at most 2 decimals on screen (the CSV has all 6). */
+function money(n: number): string {
+  const v = Number.isFinite(n) ? n : 0;
+  try {
+    return v.toLocaleString(appLocale() || "en", { maximumFractionDigits: 2 });
+  } catch {
+    return String(Math.round(v * 100) / 100);
+  }
+}
 
-    const x1 = CX + R * Math.cos(toRad(startAngle));
-    const y1 = CY + R * Math.sin(toRad(startAngle));
-    const x2 = CX + R * Math.cos(toRad(end));
-    const y2 = CY + R * Math.sin(toRad(end));
+function shortDay(day: string): string {
+  try {
+    return new Date(`${day}T12:00:00Z`).toLocaleDateString(appLocale() || "en", { day: "numeric", month: "short", timeZone: "UTC" });
+  } catch {
+    return day;
+  }
+}
 
-    const ix1 = CX + ir * Math.cos(toRad(startAngle));
-    const iy1 = CY + ir * Math.sin(toRad(startAngle));
-    const ix2 = CX + ir * Math.cos(toRad(end));
-    const iy2 = CY + ir * Math.sin(toRad(end));
+function Change({ now, before }: { now: number; before: number | null | undefined }) {
+  const { t } = useTranslation();
+  if (before == null) return null;
+  let text: string;
+  let color = MUTED;
+  if (before <= 0) {
+    if (now <= 0) return null;
+    text = t("earnings.newThisPeriod", { defaultValue: "New this period" });
+  } else {
+    const pct = Math.round(((now - before) / before) * 100);
+    if (pct === 0) text = t("earnings.same", { defaultValue: "Same as before" });
+    else {
+      text = `${pct > 0 ? "▲" : "▼"} ${t("earnings.vsBefore", { pct: Math.abs(pct) > 999 ? "999+" : Math.abs(pct), defaultValue: "{{pct}}% vs previous period" })}`;
+      color = pct > 0 ? "#34D399" : "#F87171";
+    }
+  }
+  return <Text style={[styles.change, { color }]} numberOfLines={1}>{text}</Text>;
+}
 
-    const d = [
-      `M ${x1} ${y1}`,
-      `A ${R} ${R} 0 ${largeArc} 1 ${x2} ${y2}`,
-      `L ${ix2} ${iy2}`,
-      `A ${ir} ${ir} 0 ${largeArc} 0 ${ix1} ${iy1}`,
-      "Z",
-    ].join(" ");
-
-    startAngle = end;
-    return { d, color: s.color };
-  });
-
+function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
+  const end = useRtlRows();
   return (
-    <View style={{ width: 140, height: 140 }}>
-      <Svg width={140} height={140}>
-        <G>
-          {slices.length === 1 ? (
-            // A full 360° arc ends where it starts, and react-native-svg's
-            // path parser turns such an arc into a line, so a single-source
-            // donut painted nothing. Draw the full ring as a stroked circle.
-            <Circle cx={CX} cy={CY} r={R - 9} fill="none" stroke={slices[0].color} strokeWidth={18} />
-          ) : (
-            paths.map((p, i) => <Path key={i} d={p.d} fill={p.color} />)
-          )}
-        </G>
-      </Svg>
-      <View style={[StyleSheet.absoluteFill as any, { alignItems: "center", justifyContent: "center" }]}>
-        <Text style={{ color: "#F9FBFF", fontSize: 14, fontWeight: "700" }}>
-          {fmtAmount(total)}
-        </Text>
-        <DhbCoin size={12} />
+    <View style={styles.tile}>
+      <Text style={[styles.tileLabel, end && RTL_ALIGN]} numberOfLines={1}>{label}</Text>
+      {typeof value === "string" ? <Text style={[styles.tileValue, end && RTL_ALIGN]} numberOfLines={1}>{value}</Text> : value}
+      {sub ? <Text style={[styles.tileSub, end && RTL_ALIGN]} numberOfLines={1}>{sub}</Text> : null}
+    </View>
+  );
+}
+
+function bucketLabel(key: string, month: boolean): string {
+  try {
+    if (month) return new Date(`${key}-15T12:00:00Z`).toLocaleDateString(appLocale() || "en", { month: "short", timeZone: "UTC" });
+    return new Date(`${key}T12:00:00Z`).toLocaleDateString(appLocale() || "en", { day: "numeric", month: "short", timeZone: "UTC" });
+  } catch {
+    return key;
+  }
+}
+
+function Chart({ data }: { data: EarningsSummary }) {
+  const { t } = useTranslation();
+  const c = useKitColors();
+  const max = Math.max(0, ...data.buckets.map((b) => b.net));
+  if (max <= 0) return <Text style={styles.emptyLine}>{t("earnings.chartEmpty", { defaultValue: "Nothing earned in this range yet." })}</Text>;
+  const month = data.granularity === "month";
+  const first = data.buckets[0].key;
+  const last = data.buckets[data.buckets.length - 1].key;
+  return (
+    <View>
+      <View style={styles.chart}>
+        {data.buckets.map((b) => {
+          const h = b.net > 0 ? Math.max(4, Math.round((b.net / max) * CHART_HEIGHT)) : 2;
+          return (
+            <View key={b.key} style={styles.barCol} accessible accessibilityLabel={`${bucketLabel(b.key, month)}: ${money(b.net)}`}>
+              <View style={[styles.bar, { height: h, backgroundColor: b.net > 0 ? c.activeBg : "rgba(255,255,255,0.28)" }]} />
+            </View>
+          );
+        })}
+      </View>
+      <View style={styles.chartAxis}>
+        <Text style={styles.axisText}>{bucketLabel(first, month)}</Text>
+        <Text style={styles.axisText}>{bucketLabel(last, month)}</Text>
       </View>
     </View>
   );
 }
 
-// ─── Main Screen ─────────────────────────────────────────────────────────────
-const EarningsScreen: React.FC = () => {
+const SHADES = [1, 0.7, 0.5, 0.35, 0.2];
+
+function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: EarningSource) => void }) {
   const { t } = useTranslation();
-  const { isSignedIn, needsUsername } = useAuthState();
-  useGateToHome(isSignedIn && !needsUsername);
-  const user = useUser() as any;
-  const insets = useSafeAreaInsets();
-  // The KeyboardAvoidingView is the screen's outermost element, so the header
-  // inside it is already measured: no SCREEN_HEADER_HEIGHT here.
-  const keyboardOffset = useKeyboardOffset();
-
-  const address = useMemo(
-    () => (user?.walletAddress || user?.address || "").toLowerCase(),
-    [user],
+  const c = useKitColors();
+  const earned = data.sources.filter((s) => s.gross > 0).sort((a, b) => b.gross - a.gross).slice(0, 5);
+  const gross = data.totals.gross;
+  if (!earned.length || gross <= 0) return <Text style={styles.emptyLine}>{t("earnings.noSources", { defaultValue: "No income in this range yet." })}</Text>;
+  return (
+    <View>
+      <View style={styles.mixBar}>
+        {earned.map((s, i) => (
+          <View key={s.source} style={{ flex: s.gross / gross, backgroundColor: c.activeBg, opacity: SHADES[i] }} />
+        ))}
+      </View>
+      {earned.map((s, i) => (
+        <Pressable key={s.source} onPress={() => onPick(s.source)} style={({ pressed }) => [styles.mixRow, pressed && styles.pressed]} accessibilityRole="button">
+          <View style={styles.mixLead}>
+            <View style={[styles.dot, { backgroundColor: c.activeBg, opacity: SHADES[i] }]} />
+            <Text style={styles.rowTitle} numberOfLines={1}>{sourceLabel(t, s.source)}</Text>
+            <Text style={styles.rowMeta}>{Math.round((s.gross / gross) * 100)}%</Text>
+          </View>
+          <Text style={styles.amountStrong} numberOfLines={1}>{money(s.gross)}</Text>
+        </Pressable>
+      ))}
+    </View>
   );
+}
 
-  const [tips, setTips] = useState<TipRecord[]>([]);
-  const [ppv, setPpv] = useState<PpvRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-  const [timeFilter, setTimeFilter] = useState<TimeFilter>("1m");
+function Overview({ data, onSource, onWallet }: { data: EarningsSummary; onSource: (s: EarningSource) => void; onWallet: () => void }) {
+  const { t } = useTranslation();
+  const perDay = data.range.days > 0 ? data.totals.net / data.range.days : 0;
+  return (
+    <>
+      <PageSection>
+        <Text style={styles.tileLabel}>{t("earnings.netEarned", { defaultValue: "Net earned" })}</Text>
+        <TokenAmount amount={money(data.totals.net)} size={22} style={styles.hero} numberOfLines={1} />
+        <Change now={data.totals.net} before={data.previous?.net} />
+        <View style={styles.grid}>
+          <Tile label={t("earnings.gross", { defaultValue: "Gross" })} value={money(data.totals.gross)} sub={t("earnings.payments", { n: formatCount(data.totals.count), defaultValue: "{{n}} payments" })} />
+          <Tile label={t("earnings.fees", { defaultValue: "Riftn fees" })} value={`−${money(data.totals.fees)}`} sub={t("earnings.feesSub", { defaultValue: "by your badge tier" })} />
+          <Tile label={t("earnings.holders", { defaultValue: "To fraction holders" })} value={`−${money(data.totals.holders)}`} sub={t("earnings.holdersSub", { defaultValue: "their share of your posts" })} />
+          <Tile label={t("earnings.pending", { defaultValue: "Pending" })} value={money(data.totals.pending)} sub={t("earnings.pendingSub", { defaultValue: "not sent to you yet" })} />
+          <Tile label={t("earnings.perDay", { defaultValue: "Average per day" })} value={money(perDay)} sub={t("earnings.perMonth", { amount: money(perDay * 30), defaultValue: "{{amount}} per 30 days" })} />
+          <Tile label={t("earnings.supporters", { defaultValue: "People who paid" })} value={formatCount(data.totals.payers)} />
+          <Tile label={t("earnings.lifetime", { defaultValue: "Lifetime net" })} value={money(data.lifetime.net)} sub={t("earnings.lifetimeGross", { amount: money(data.lifetime.gross), defaultValue: "{{amount}} gross" })} />
+          <Pressable onPress={onWallet} style={({ pressed }) => [styles.tilePress, pressed && styles.pressed]} accessibilityRole="button">
+            <Tile label={t("earnings.available", { defaultValue: "Available balance" })} value={money(data.balance.available)} sub={t("earnings.availableSub", { defaultValue: "separate from earnings" })} />
+          </Pressable>
+        </View>
+      </PageSection>
+      <PageSection title={data.granularity === "month" ? t("earnings.byMonth", { defaultValue: "Net per month" }) : t("earnings.byDay", { defaultValue: "Net per day" })}>
+        <Chart data={data} />
+      </PageSection>
+      <PageSection title={t("earnings.whereFrom", { defaultValue: "Where it came from" })}>
+        <SourceMix data={data} onPick={onSource} />
+      </PageSection>
+    </>
+  );
+}
 
-  const load = useCallback(async (silent = false) => {
-    if (!address) { setLoading(false); return; }
-    if (!silent) setLoading(true);
+function Sources({ data, onSource, onFractions }: { data: EarningsSummary; onSource: (s: EarningSource) => void; onFractions: () => void }) {
+  const { t } = useTranslation();
+  const rows = [...data.sources].sort((a, b) => b.gross - a.gross || EARNING_SOURCES.indexOf(a.source) - EARNING_SOURCES.indexOf(b.source));
+  return (
+    <PageSection flush title={t("earnings.allSources", { defaultValue: "Every income source" })}>
+      {rows.map((s, i) => (
+        <Pressable key={s.source} onPress={() => onSource(s.source)} style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && styles.pressed]} accessibilityRole="button">
+          <View style={styles.rowMain}>
+            <Text style={[styles.rowTitle, s.gross <= 0 && { color: MUTED }]} numberOfLines={1}>{sourceLabel(t, s.source)}</Text>
+            <Text style={styles.rowMeta} numberOfLines={1}>
+              {s.gross > 0
+                ? t("earnings.sourceLine", { n: formatCount(s.count), gross: money(s.gross), fees: money(s.fees), holders: money(s.holders), defaultValue: "{{n}} payments · gross {{gross}} · fees {{fees}} · holders {{holders}}" })
+                : t("earnings.sourceNone", { defaultValue: "Nothing in this range" })}
+            </Text>
+          </View>
+          <Text style={[styles.amountStrong, s.net <= 0 && { color: MUTED }]} numberOfLines={1}>{money(s.net)}</Text>
+        </Pressable>
+      ))}
+      <Pressable onPress={onFractions} style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]} accessibilityRole="link">
+        <Text style={styles.link}>{t("earnings.fractionDetail", { defaultValue: "Fraction earnings, share by share" })}</Text>
+      </Pressable>
+    </PageSection>
+  );
+}
 
-    const [{ data: tipData, error: tipErr }, { data: ppvData, error: ppvErr }] = await Promise.all([
-      supabase
-        .from("tip_records")
-        .select("amount, created_at, sender_address, token_id")
-        .eq("receiver_address", address)
-        .order("created_at", { ascending: false })
-        .limit(200),
-      supabase
-        .from("ppv_purchases")
-        .select("amount, created_at, buyer_address, token_id")
-        .eq("creator_address", address)
-        .order("created_at", { ascending: false })
-        .limit(200),
-    ]);
+function Posts({ data, onPost }: { data: EarningsSummary; onPost: (tokenId: number) => void }) {
+  const { t } = useTranslation();
+  if (!data.topContent.length) return <PageEmpty icon="stats" title={t("earnings.postsEmpty", { defaultValue: "No post earned in this range yet" })} />;
+  return (
+    <PageSection flush title={t("earnings.topPosts", { defaultValue: "Top earning posts" })}>
+      {data.topContent.map((c, i) => {
+        const sources = (Object.keys(c.sources) as EarningSource[]).map((s) => sourceLabel(t, s)).join(" · ");
+        const canOpen = !!c.post?.mine && !c.post.deleted;
+        return (
+          <Pressable
+            key={c.tokenId}
+            disabled={!canOpen}
+            onPress={() => onPost(c.tokenId)}
+            style={({ pressed }) => [styles.row, i > 0 && styles.rowLine, pressed && styles.pressed]}
+            accessibilityRole="button"
+          >
+            <View style={styles.thumb}>
+              <FractionArt compact tokenId={String(c.tokenId)} title={c.post?.name} postType={c.post?.postType} />
+            </View>
+            <View style={styles.rowMain}>
+              <Text style={styles.rowTitle} numberOfLines={1}>{c.post?.name || t("earnings.untitled", { defaultValue: "Untitled post" })}</Text>
+              <Text style={styles.rowMeta} numberOfLines={1}>
+                {c.post && !c.post.mine ? `${t("earnings.youHold", { defaultValue: "You hold fractions" })} · ` : ""}{sources}
+              </Text>
+            </View>
+            <View style={styles.rowSide}>
+              <Text style={styles.amountStrong} numberOfLines={1}>{money(c.net)}</Text>
+              <Text style={styles.rowMeta} numberOfLines={1}>{t("earnings.grossShort", { amount: money(c.gross), defaultValue: "{{amount}} gross" })}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </PageSection>
+  );
+}
 
-    // A failed read keeps whatever was on screen instead of replacing it with
-    // zero totals, which a creator would read as "never paid".
-    if (tipErr || ppvErr) {
-      setLoadError(true);
-    } else {
-      setLoadError(false);
-      setTips((tipData as TipRecord[]) || []);
-      setPpv((ppvData as PpvRecord[]) || []);
+function TxRow({ tx, first }: { tx: EarningsTx; first: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const who = tx.from ? (tx.from.username ? `@${tx.from.username}` : `${tx.from.address.slice(0, 6)}…`) : null;
+  const what = [tx.post?.name || tx.note, who].filter(Boolean).join(" · ");
+  let when = tx.at;
+  try {
+    when = new Date(tx.at).toLocaleString(appLocale() || "en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  } catch { /* keep ISO */ }
+  const line = (label: string, value: string, strong = false) => (
+    <View style={styles.detailLine}>
+      <Text style={styles.rowMeta}>{label}</Text>
+      <Text style={[styles.detailValue, strong && { fontWeight: "700" }]} numberOfLines={1}>{value}</Text>
+    </View>
+  );
+  return (
+    <View style={!first && styles.rowLine}>
+      <Pressable onPress={() => setOpen((v) => !v)} style={({ pressed }) => [styles.row, pressed && styles.pressed]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <View style={styles.rowMain}>
+          <View style={styles.titleLine}>
+            <Text style={styles.rowTitle} numberOfLines={1}>{sourceLabel(t, tx.source)}</Text>
+            {tx.status === "pending" ? (
+              <View style={styles.pendingChip}><Text style={styles.pendingText}>{t("earnings.statusPending", { defaultValue: "Pending" })}</Text></View>
+            ) : null}
+          </View>
+          <Text style={styles.rowMeta} numberOfLines={1}>{what ? `${what} · ${when}` : when}</Text>
+        </View>
+        <Text style={styles.amountStrong} numberOfLines={1}>+{money(tx.net)}</Text>
+      </Pressable>
+      {open ? (
+        <View style={styles.details}>
+          {line(t("earnings.gross", { defaultValue: "Gross" }), money(tx.gross))}
+          {line(t("earnings.fees", { defaultValue: "Riftn fees" }), `−${money(tx.fee)}`)}
+          {line(t("earnings.holders", { defaultValue: "To fraction holders" }), `−${money(tx.holders)}`)}
+          {line(t("earnings.net", { defaultValue: "Net" }), money(tx.net), true)}
+          {line(t("earnings.paidTo", { defaultValue: "Paid to" }), tx.paidTo === "wallet" ? t("earnings.paidWallet", { defaultValue: "Your wallet" }) : t("earnings.paidBalance", { defaultValue: "Your Tokens balance" }))}
+          {line(t("earnings.reference", { defaultValue: "Reference" }), tx.id)}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Transactions({ range, tz, source, setSource }: { range: EarningsRangeQuery; tz: string; source: EarningSource | null; setSource: (s: EarningSource | null) => void }) {
+  const { t } = useTranslation();
+  const list = useInfiniteQuery({
+    queryKey: ["earnings-tx", range, tz, source],
+    queryFn: ({ pageParam }) => getEarningsTransactions(range, tz, { source, offset: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => last.nextOffset ?? undefined,
+    staleTime: 60_000,
+  });
+  const items = list.data?.pages.flatMap((p) => p.items) ?? [];
+  const total = list.data?.pages[0]?.total ?? 0;
+  return (
+    <PageSection flush>
+      <PageTabs
+        size="sm"
+        value={(source ?? "all") as string}
+        onChange={(id) => setSource(id === "all" ? null : (id as EarningSource))}
+        tabs={[{ id: "all", label: t("earnings.allSourcesShort", { defaultValue: "All" }) }, ...EARNING_SOURCES.map((s) => ({ id: s, label: sourceLabel(t, s) }))]}
+        style={{ paddingHorizontal: 16, paddingTop: 16 }}
+      />
+      <Text style={[styles.rowMeta, { paddingHorizontal: 16, paddingTop: 8 }]}>{t("earnings.txCount", { n: formatCount(total), defaultValue: "{{n}} payments" })}</Text>
+      {list.isLoading ? (
+        <View style={styles.center}><DeHubLoader size={40} /></View>
+      ) : list.isError ? (
+        <View style={{ padding: 16 }}><KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => list.refetch()} /></View>
+      ) : items.length ? (
+        <View style={{ marginTop: 4 }}>{items.map((tx, i) => <TxRow key={tx.id} tx={tx} first={i === 0} />)}</View>
+      ) : (
+        <Text style={[styles.emptyLine, { padding: 16 }]}>{t("earnings.txEmpty", { defaultValue: "No payments match." })}</Text>
+      )}
+      {list.hasNextPage ? (
+        <View style={{ padding: 16 }}>
+          <KitButton variant="quiet" disabled={list.isFetchingNextPage} label={t("earnings.loadMore", { defaultValue: "Load more" })} onPress={() => list.fetchNextPage()} />
+        </View>
+      ) : <View style={{ height: 8 }} />}
+    </PageSection>
+  );
+}
+
+export default function EarningsScreen() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<any>();
+  const { isSignedIn } = useAuthState();
+  const openSignIn = useOpenSignIn();
+  const tz = useMemo(deviceTimeZone, []);
+  const [tab, setTab] = useState<Tab>("overview");
+  const [preset, setPreset] = useState<Preset>("30");
+  const [custom, setCustom] = useState({ from: daysAgo(29), to: localDay(new Date()) });
+  const [source, setSource] = useState<EarningSource | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const range = useMemo(() => presetRange(preset, custom), [preset, custom]);
+
+  const { data, isLoading, isError, refetch, isRefetching } = useQuery({
+    queryKey: ["earnings", range, tz],
+    queryFn: () => getEarnings(range, tz),
+    enabled: !!isSignedIn,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData,
+  });
+
+  const openSource = (s: EarningSource) => {
+    setSource(s);
+    setTab("transactions");
+  };
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const csv = await getEarningsCsv(range, tz, tab === "transactions" ? source : null);
+      const name = range.all ? "riftn-earnings-all-time.csv" : `riftn-earnings-${range.from}-to-${range.to}.csv`;
+      await Share.share({ title: name, message: csv });
+    } catch {
+      /* closed the share sheet, or the download failed: nothing to undo */
+    } finally {
+      setExporting(false);
     }
-    setLoading(false);
-    setRefreshing(false);
-  }, [address]);
+  };
 
-  useEffect(() => { load(); }, [load]);
+  const tabs = [
+    { id: "overview" as const, label: t("earnings.tabOverview", { defaultValue: "Overview" }) },
+    { id: "sources" as const, label: t("earnings.tabSources", { defaultValue: "Sources" }) },
+    { id: "posts" as const, label: t("earnings.tabPosts", { defaultValue: "Posts" }) },
+    { id: "transactions" as const, label: t("earnings.tabTransactions", { defaultValue: "Transactions" }) },
+  ];
+  const today = localDay(new Date());
 
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    load(true);
-  }, [load]);
-
-  const filteredTips = useMemo(() => filterByTime(tips, timeFilter), [tips, timeFilter]);
-  const filteredPpv = useMemo(() => filterByTime(ppv, timeFilter), [ppv, timeFilter]);
-
-  const tipsTotal = useMemo(() => filteredTips.reduce((s, r) => s + Number(r.amount), 0), [filteredTips]);
-  const ppvTotal = useMemo(() => filteredPpv.reduce((s, r) => s + Number(r.amount), 0), [filteredPpv]);
-  const totalEarned = tipsTotal + ppvTotal;
-
-  // Merge recent transactions
-  const recentTx = useMemo(() => {
-    const tx = [
-      ...filteredTips.map((t) => ({
-        type: "tip" as const,
-        amount: Number(t.amount),
-        from: t.sender_address,
-        date: t.created_at,
-        tokenId: t.token_id,
-      })),
-      ...filteredPpv.map((p) => ({
-        type: "ppv" as const,
-        amount: Number(p.amount),
-        from: p.buyer_address,
-        date: p.created_at,
-        tokenId: p.token_id,
-      })),
-    ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    return tx.slice(0, 50);
-  }, [filteredTips, filteredPpv]);
-
-  // Earlier numbers stay up through a failed refresh; the failure card only
-  // replaces the chart when there is nothing to show.
-  const showLoadError = loadError && tips.length === 0 && ppv.length === 0;
+  let body: React.ReactNode;
+  if (!isSignedIn) {
+    body = (
+      <PageEmpty
+        icon="stats"
+        title={t("earnings.signIn", { defaultValue: "Sign in to see your earnings" })}
+        action={<KitButton label={t("myWeek.signInAction", { defaultValue: "Sign in" })} onPress={() => openSignIn()} />}
+      />
+    );
+  } else {
+    body = (
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingTop: 4 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<DeHubRefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.accent} />}
+      >
+        <PageTabs size="sm" value={preset} onChange={setPreset} tabs={PRESETS.map((p) => ({ id: p, label: presetLabel(t, p) }))} style={{ paddingHorizontal: 16 }} />
+        {preset === "custom" ? (
+          <View style={styles.customRow}>
+            <DayStepper label={t("earnings.from", { defaultValue: "From" })} value={custom.from} min="2023-01-01" max={custom.to} onChange={(from) => setCustom((c) => ({ ...c, from }))} />
+            <DayStepper label={t("earnings.to", { defaultValue: "To" })} value={custom.to} min={custom.from} max={today} onChange={(to) => setCustom((c) => ({ ...c, to }))} />
+          </View>
+        ) : null}
+        <View style={styles.toolbar}>
+          <Text style={[styles.rowMeta, { flex: 1 }]} numberOfLines={2}>
+            {data?.previousRange
+              ? t("earnings.comparedWith", { from: shortDay(data.previousRange.from), to: shortDay(data.previousRange.to), defaultValue: "Compared with {{from}} – {{to}}" })
+              : data?.range.all ? t("earnings.sinceStart", { defaultValue: "Everything since your first payment" }) : ""}
+          </Text>
+          <KitButton variant="quiet" label={t("earnings.downloadCsv", { defaultValue: "Download CSV" })} disabled={exporting || !data} onPress={exportCsv} />
+        </View>
+        {isLoading ? (
+          <View style={styles.center}><DeHubLoader size={56} /></View>
+        ) : isError || !data ? (
+          <PageEmpty
+            icon="stats"
+            title={t("earnings.loadFailed", { defaultValue: "Couldn't load your earnings" })}
+            action={<KitButton label={t("common.retry", { defaultValue: "Retry" })} onPress={() => refetch()} />}
+          />
+        ) : tab === "overview" ? (
+          <Overview data={data} onSource={openSource} onWallet={() => navigation.navigate(ScreenNames.Dpay, { initialTab: "wallet" })} />
+        ) : tab === "sources" ? (
+          <Sources data={data} onSource={openSource} onFractions={() => navigation.navigate(ScreenNames.FractionEarnings)} />
+        ) : tab === "posts" ? (
+          <Posts data={data} onPost={(id) => navigation.navigate(ScreenNames.PostInfo, { tokenId: String(id) })} />
+        ) : (
+          <Transactions range={range} tz={tz} source={source} setSource={setSource} />
+        )}
+        {data?.truncated ? (
+          <Text style={[styles.note, { textAlign: "center" }]}>{t("earnings.truncated", { defaultValue: "Showing the latest 20K payments. Pick a shorter range for the rest." })}</Text>
+        ) : null}
+        <Text style={styles.note}>
+          {t("earnings.howCounted", { defaultValue: "Counted from your payment history: transfers, refunds, deposits and staking are not earnings. Amounts are in Tokens; the CSV has every payment to 6 decimals." })}{" "}
+          <Text style={styles.link} onPress={() => navigation.navigate(ScreenNames.MyWeek)}>{t("earnings.viewsLink", { defaultValue: "Views and likes: Your week" })}</Text>
+        </Text>
+      </ScrollView>
+    );
+  }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: "#010305" }}
-      behavior="padding"
-      keyboardVerticalOffset={keyboardOffset}
-    >
-      <ScreenHeader title={t("settings.categoryEarnings")} canGoBack icon="subscriptions" />
-
-      {loading ? (
-        <View style={styles.center}>
-          <DeHubLoader size={56} />
-        </View>
-      ) : (
-        <ScrollView
-          contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 80 }}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
-        >
-          {/* Time filter */}
-          <PageTabs
-            value={timeFilter}
-            onChange={setTimeFilter}
-            tabs={TIME_FILTERS.map((f) => ({ id: f.key, label: t(f.labelKey) }))}
-            style={{ paddingBottom: 10 }}
-          />
-
-          {/* Invite & earn. Token rewards for referrals stay off the App Store build (3.1.5, 3.2.2). */}
-          {DIGITAL_PURCHASES_ENABLED && <InviteFriendsCard address={address} shareName={user?.username} />}
-
-          {showLoadError ? (
-            <PageSection flush>
-              <PageEmpty
-                icon="subscriptions"
-                title={t("common.failedToLoad")}
-                action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => load()} />}
-              />
-            </PageSection>
-          ) : (
-            <>
-              {/* Chart + summary */}
-              <PageSection title={t("earnings.incomeBreakdown")}>
-                <View style={styles.chartRow}>
-                  <PieChart tips={tipsTotal} ppv={ppvTotal} />
-                  <View style={{ flex: 1, gap: 12 }}>
-                    <View style={styles.legend}>
-                      <View style={[styles.dot, { backgroundColor: SOURCE_COLORS.tips }]} />
-                      <View>
-                        <Text style={styles.legendLabel}>{t("earnings.tips")}</Text>
-                        <Text style={styles.legendValue}>{fmtAmount(tipsTotal)} <DhbCoin size={14} /></Text>
-                      </View>
-                    </View>
-                    <View style={styles.legend}>
-                      <View style={[styles.dot, { backgroundColor: SOURCE_COLORS.ppv }]} />
-                      <View>
-                        <Text style={styles.legendLabel}>{t("earnings.ppvSales")}</Text>
-                        <Text style={styles.legendValue}>{fmtAmount(ppvTotal)} <DhbCoin size={14} /></Text>
-                      </View>
-                    </View>
-                    <View style={styles.totalBox}>
-                      <Text style={styles.totalLabel}>{t("earnings.total")}</Text>
-                      <Text style={styles.totalValue}>{fmtAmount(totalEarned)} <DhbCoin size={16} /></Text>
-                    </View>
-                  </View>
-                </View>
-              </PageSection>
-
-              {/* Stats row */}
-              <PageSection>
-              <View style={styles.statsRow}>
-                <View style={styles.statBox}>
-                  <Icon name="Gem" size={18} color="#F4F4F5" />
-                  <Text style={styles.statNum}>{filteredTips.length}</Text>
-                  <Text style={styles.statLabel}>{t("earnings.tipsReceived")}</Text>
-                </View>
-                <View style={styles.statBox}>
-                  <Icon name="Ticket" size={18} color="#D4D4D8" />
-                  <Text style={styles.statNum}>{filteredPpv.length}</Text>
-                  <Text style={styles.statLabel}>{t("earnings.ppvUnlocks")}</Text>
-                </View>
-              </View>
-              </PageSection>
-            </>
-          )}
-
-          {/* Earnings vs other platforms */}
-          <EarningsComparisonCard />
-
-          {/* Recent transactions */}
-          {recentTx.length > 0 && (
-            <PageSection title={t("earnings.recentTransactions")}>
-              {recentTx.map((tx, i) => (
-                <View key={i} style={[styles.txRow, i > 0 && styles.txBorder]}>
-                  <View
-                    style={[
-                      styles.txIcon,
-                      { backgroundColor: tx.type === "tip" ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.12)" },
-                    ]}
-                  >
-                    <Icon
-                      name={tx.type === "tip" ? "Gem" : "Ticket"}
-                      size={14}
-                      color={tx.type === "tip" ? SOURCE_COLORS.tips : SOURCE_COLORS.ppv}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.txType}>{tx.type === "tip" ? t("earnings.tipReceived") : t("earnings.ppvUnlock")}</Text>
-                    <Text style={styles.txFrom} numberOfLines={1}>
-                      {tx.from.slice(0, 6)}…{tx.from.slice(-4)}
-                    </Text>
-                  </View>
-                  <View style={{ alignItems: "flex-end" }}>
-                    <Text style={[styles.txAmount, { color: tx.type === "tip" ? SOURCE_COLORS.tips : SOURCE_COLORS.ppv }]}>
-                      +{fmtAmount(tx.amount)} <DhbCoin />
-                    </Text>
-                    <Text style={styles.txDate}>{fmtDate(tx.date)}</Text>
-                  </View>
-                </View>
-              ))}
-            </PageSection>
-          )}
-
-          {recentTx.length === 0 && !loading && !showLoadError && (
-            <PageEmpty icon="subscriptions" title={t("earnings.noEarningsYet")} body={t("earnings.noEarningsDesc")} />
-          )}
-        </ScrollView>
-      )}
-      <DeHubRefreshMark refreshing={refreshing} />
-    </KeyboardAvoidingView>
+    <View style={styles.root}>
+      <ScreenHeader
+        title={t("earnings.title", { defaultValue: "Earnings" })}
+        subtitle={t("earnings.subtitle", { defaultValue: "Money you earned" })}
+        icon="stats"
+        tabs={isSignedIn ? <PageTabs value={tab} onChange={setTab} tabs={tabs} /> : undefined}
+      />
+      {body}
+      <DeHubRefreshMark refreshing={isRefetching} />
+    </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
-  chartRow: { flexDirection: "row", alignItems: "center", gap: 16 },
-  legend: { flexDirection: "row", alignItems: "center", gap: 10 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  legendLabel: { color: "#8B8D90", fontSize: 12 },
-  legendValue: { color: "#F9FBFF", fontSize: 14, fontWeight: "600" },
-  totalBox: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.07)", paddingTop: 8 },
-  totalLabel: { color: "#A6A9AC", fontSize: 12 },
-  totalValue: { color: "#D4D4D8", fontSize: 16, fontWeight: "700" },
-  statsRow: { flexDirection: "row", gap: 10 },
-  statBox: {
-    flex: 1,
-    backgroundColor: "rgba(255,255,255,0.03)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
-    borderRadius: 14,
-    padding: 14,
-    alignItems: "center",
-    gap: 6,
-  },
-  statNum: { color: "#F9FBFF", fontSize: 22, fontWeight: "700" },
-  statLabel: { color: "#A6A9AC", fontSize: 12 },
-  txRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, gap: 12 },
-  txBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.05)" },
-  txIcon: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  txType: { color: "#F9FBFF", fontSize: 13, fontWeight: "600" },
-  txFrom: { color: "#A6A9AC", fontSize: 12, fontFamily: "monospace", marginTop: 2 },
-  txAmount: { fontSize: 13, fontWeight: "700" },
-  txDate: { color: "#A6A9AC", fontSize: 12, marginTop: 2 },
+  root: { flex: 1, backgroundColor: "#010305" },
+  center: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },
+  customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },
+  toolbar: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  hero: { color: "#FFFFFF", fontSize: 30, fontWeight: "700", lineHeight: 38, marginTop: 2 },
+  change: { color: MUTED, fontSize: 12, fontWeight: "600", marginTop: 2 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  tile: { flexGrow: 1, flexBasis: "45%", minWidth: 0, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.05)", padding: 12, gap: 2 },
+  tilePress: { flexGrow: 1, flexBasis: "45%", minWidth: 0, flexDirection: "row" },
+  tileLabel: { color: MUTED, fontSize: 12, fontWeight: "600" },
+  tileValue: { color: "#FFFFFF", fontSize: 17, fontWeight: "700", lineHeight: 24 },
+  tileSub: { color: MUTED, fontSize: 12 },
+  chart: { flexDirection: "row", alignItems: "flex-end", gap: 3, height: CHART_HEIGHT },
+  barCol: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "flex-end", height: CHART_HEIGHT },
+  bar: { width: "100%", maxWidth: 28, borderRadius: 4 },
+  chartAxis: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
+  axisText: { color: MUTED, fontSize: 11.5 },
+  emptyLine: { color: MUTED, fontSize: 13, paddingVertical: 8 },
+  mixBar: { flexDirection: "row", height: 8, borderRadius: 4, overflow: "hidden", gap: 2, marginBottom: 8, backgroundColor: "rgba(255,255,255,0.1)" },
+  mixRow: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  mixLead: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.1)" },
+  rowMain: { flex: 1, minWidth: 0, gap: 2 },
+  rowSide: { alignItems: "flex-end", gap: 2 },
+  titleLine: { flexDirection: "row", alignItems: "center", gap: 8 },
+  rowTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", flexShrink: 1 },
+  rowMeta: { color: MUTED, fontSize: 12 },
+  amountStrong: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  thumb: { width: 48, height: 48, borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)" },
+  pendingChip: { borderRadius: 6, backgroundColor: "rgba(255,255,255,0.1)", paddingHorizontal: 6, paddingVertical: 2 },
+  pendingText: { color: "#FFFFFF", fontSize: 11, fontWeight: "600" },
+  details: { paddingHorizontal: 16, paddingBottom: 12, gap: 4 },
+  detailLine: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
+  detailValue: { color: "#FFFFFF", fontSize: 12.5, flexShrink: 1, textAlign: "right" },
+  linkRow: { paddingHorizontal: 16, paddingVertical: 12 },
+  link: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
+  note: { color: MUTED, fontSize: 12, lineHeight: 17, paddingHorizontal: 16, paddingTop: 12 },
+  pressed: { opacity: 0.85 },
 });
-
-export default EarningsScreen;

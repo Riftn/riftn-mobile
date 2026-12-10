@@ -36,7 +36,7 @@ function fmtTotal(seconds: number, t: (k: string, o?: Record<string, unknown>) =
 }
 
 /** One end of a custom range: day back, the date (tap for a calendar), day forward. */
-function DayStepper({ label, value, min, max, onChange }: { label: string; value: string; min: string; max: string; onChange: (d: string) => void }) {
+export function DayStepper({ label, value, min, max, onChange }: { label: string; value: string; min: string; max: string; onChange: (d: string) => void }) {
   const { i18n } = useTranslation();
   const [picking, setPicking] = useState(false);
   const shown = formatPostDate(new Date(`${value}T12:00:00Z`), i18n.language, { day: "numeric", month: "short" });
