@@ -757,6 +757,11 @@ const SearchScreen: React.FC = () => {
     lastQuery.current = "";
   }, [showHeader, setSearchQuery, searchQuery, invalidateSearch]);
 
+  const clearSearchText = useCallback(() => {
+    if (hasSearched) resetSearch();
+    else setSearchQuery.complete(searchQuery, "");
+  }, [hasSearched, resetSearch, setSearchQuery, searchQuery]);
+
   const handleReplaceSearchBox = useCallback((term: string) => {
     setSearchQuery(term);
     inputRef.current?.focus();
@@ -1276,13 +1281,28 @@ const SearchScreen: React.FC = () => {
                 autoCapitalize="none"
                 autoCorrect={false}
               />
-              {/* No clear button: the keyboard's own clear does the job. */}
               {loading ? (
                 <ActivityIndicator size="small" color="#9CA3AF" style={styles.fieldAction} />
               ) : null}
-              {/* Keyboard up: an X closes it, so the tab bar and the page are
-                  never stuck under the keyboard. What was typed stays. */}
-              {inputFocused ? (
+              {/* Text in the box: the X is always there and empties it, back to
+                  Explore if a search had run. iPhone keyboards have no clear key. */}
+              {searchQuery ? (
+                <TouchableOpacity
+                  testID="explore-clear-search"
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.clear")}
+                  onPress={clearSearchText}
+                  hitSlop={6}
+                  style={styles.fieldAction}
+                >
+                  <View style={[styles.closeKeyboard, isLight && styles.closeKeyboardLight]}>
+                    <Icon name="X" size={13} color={isLight ? "#3F3F46" : "#E4E4E7"} strokeWidth={2.6} />
+                  </View>
+                </TouchableOpacity>
+              ) : null}
+              {/* Keyboard up with an empty box: an X closes it, so the tab bar
+                  and the page are never stuck under the keyboard. */}
+              {inputFocused && !searchQuery ? (
                 <TouchableOpacity
                   testID="explore-close-keyboard"
                   accessibilityRole="button"
