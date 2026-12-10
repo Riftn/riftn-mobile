@@ -172,10 +172,13 @@ export default function FeedFilterLine({
   );
 }
 
+/** Width of one named feed chip: about two and a half fit on a phone. */
+const CHIP_W = 136;
+
 /**
  * Pulse · Read & discuss, Motion · Watch, Echo · Listen, Moderate · Vote on
- * bans: the named Home filters, four chips in two rows at the top of the Home
- * filter panel. Tap one to show
+ * bans: the named Home filters, one row of chips at the top of the Home
+ * filter panel that scrolls sideways (the picked one starts in view). Tap one to show
  * only its post types; tap it again to go back to everything. Same as web's
  * NamedFeedsRow. Fills sit on an inner View so the controls pass leaves them be.
  */
@@ -188,10 +191,30 @@ export function NamedFeedsRow({
 }) {
   const { t, i18n } = useTranslation();
   const c = useLineColors();
+  const scrollRef = useRef<ScrollView>(null);
+  const chipX = useRef<Record<string, { x: number; w: number }>>({});
+  const rowWidth = useRef(0);
+  // Bring the picked feed into view (Moderate is past the edge on phones).
+  const reveal = () => {
+    const chip = chipX.current[value];
+    if (!chip || !rowWidth.current) return;
+    const over = chip.x + chip.w - rowWidth.current;
+    if (over > 0) scrollRef.current?.scrollTo({ x: over, animated: false });
+  };
   return (
     <View testID="named-feeds-row" style={{ marginBottom: 14 }}>
       <Text style={{ fontSize: 11, letterSpacing: 1, color: c.muted, marginBottom: 8 }}>{t("filters.namedFeeds", "Feeds").toUpperCase()}</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 6 }}>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        decelerationRate="fast"
+        snapToInterval={CHIP_W + 6}
+        snapToAlignment="start"
+        contentContainerStyle={{ gap: 6 }}
+        onLayout={(e) => { rowWidth.current = e.nativeEvent.layout.width; reveal(); }}
+      >
         {NAMED_FEEDS.map((feed) => {
           const name = namedFeedLabel(feed.value, i18n.language);
           const active = feed.value === value;
@@ -205,7 +228,8 @@ export function NamedFeedsRow({
               accessibilityState={{ selected: active }}
               accessibilityLabel={active ? t("filters.namedClear", { name, defaultValue: "Clear {{name}}" }) : `${name} · ${purpose}`}
               activeOpacity={0.7}
-              style={{ width: "49%", minWidth: 0 }}
+              style={{ width: CHIP_W }}
+              onLayout={(e) => { chipX.current[feed.value] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }; if (active) reveal(); }}
             >
               <View style={{ borderRadius: 12, borderWidth: 1, borderColor: active ? c.openBorder : c.border, backgroundColor: active ? c.bg : "transparent", paddingHorizontal: 10, paddingVertical: 6 }}>
                 <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: active ? "700" : "600", color: active ? c.text : c.muted }}>{name}</Text>
@@ -214,7 +238,7 @@ export function NamedFeedsRow({
             </TouchableOpacity>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 }
