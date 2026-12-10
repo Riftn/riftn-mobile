@@ -201,7 +201,7 @@ export type AppStackParamList = {
   [ScreenNames.FollowList]: {
     address: string;
     username?: string;
-    initialTab?: 'followers' | 'following';
+    initialTab?: 'friends' | 'followers' | 'following' | 'lists';
     hideFollowers?: boolean;
     isOwnProfile?: boolean;
   };
