@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { formatCount } from '../../libs/format-count';
+import { registerNavigationOverlay } from '../../libs/clear-for-navigation';
 import { SavedFolderPickList } from './SavedFolderPicker';
 import SavedMessageLine from './SavedMessageLine';
 import {
@@ -147,6 +148,27 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   };
 
   const close = () => { setFolderId(null); setNaming(null); setMoving(null); setSheet(null); onClose(); };
+  /**
+   * Runs once this full-screen window has gone. On iPhone a page pushed while
+   * it is still up (or while its menu sheet is still leaving) is placed under
+   * it, and "Open in chat" left a black window that took no taps until the
+   * app was closed. Android has no such wait.
+   */
+  const afterClose = useRef<(() => void) | null>(null);
+  const runAfterClose = () => {
+    const next = afterClose.current;
+    afterClose.current = null;
+    next?.();
+  };
+  const closeThen = (next: () => void) => {
+    if (Platform.OS !== 'ios') { close(); next(); return; }
+    afterClose.current = next;
+    close();
+    // Backstop in case the window never reports that it went.
+    setTimeout(runAfterClose, 900);
+  };
+  // A notification tap closes Saved messages first, like the arrow does.
+  useEffect(() => (open ? registerNavigationOverlay(onClose) : undefined), [open, onClose]);
   const back = () => { if (folderId) go(null); else close(); };
   const chatName = (id: string) => chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
 
@@ -160,7 +182,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
     setSheet({
       title: t('savedFolders.messageOptions', { defaultValue: 'Message options' }),
       actions: [
-        ...(!gone ? [{ key: 'open', icon: 'MessageSquare' as IconName, label: t('savedFolders.openInChat', { defaultValue: 'Open in chat' }), onPress: () => { close(); onMessage(item.conversationId, item.messageId); } }] : []),
+        ...(!gone ? [{ key: 'open', icon: 'MessageSquare' as IconName, label: t('savedFolders.openInChat', { defaultValue: 'Open in chat' }), onPress: () => closeThen(() => onMessage(item.conversationId, item.messageId)), later: true }] : []),
         ...(text ? [{ key: 'copy', icon: 'Copy' as IconName, label: t('savedFolders.copyText', { defaultValue: 'Copy text' }),
           onPress: () => { void Clipboard.setStringAsync(text).then(() => toastSuccess(t('savedFolders.copied', { defaultValue: 'Copied' }))); } }] : []),
         { key: 'pin', icon: isPinned ? 'PinOff' : 'Pin', label: isPinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' }), onPress: () => void togglePin(item) },
@@ -243,7 +265,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const empty = list.isSuccess && !items.length && !pinned.length;
 
   return (
-    <Modal visible={open} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent onRequestClose={back}>
+    <Modal visible={open} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent onRequestClose={back} onDismiss={runAfterClose}>
       {/* A Modal is its own window: give it its own swipe back (left to right),
           which steps out of a folder first, then closes, like the arrow. */}
       <GestureHandlerRootView style={{ flex: 1 }}>

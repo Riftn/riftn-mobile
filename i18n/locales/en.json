@@ -6916,6 +6916,12 @@
   },
   "stores": {
     "optionsCheckoutSoon": "Buying with options opens shortly. Please try again in a little while.",
+    "payWithTokens": "Pay with tokens",
+    "tokensSoon": "Paying with tokens opens shortly",
+    "tokensSoonHint": "Nothing has been charged. Please try again in a little while.",
+    "yourBalance": "Your balance",
+    "needMoreTokens": "You need {{amount}} more tokens",
+    "orderPending": "Your order is being placed. Your tokens are held and come back if it can't go through.",
     "optionsLabel": "Options (size, colour…)",
     "optionsHint": "Each option can have its own price and stock. Leave price empty to use the main price.",
     "optionNamePlaceholder": "e.g. M / Red",
