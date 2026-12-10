@@ -39,11 +39,16 @@ import Animated, {
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { topGestureGap } from "../libs/system-edges";
 
-const DISMISS_THRESHOLD = 150;
+/**
+ * A drag down this far closes it. 150 asked for most of a thumb's travel: a
+ * normal swipe on an iPhone stopped short, sprang back and the photo stayed
+ * (Requests: photo viewer swipe to exit).
+ */
+const DISMISS_THRESHOLD = 90;
 /** A quick flick closes it before the drag gets that far. */
-const DISMISS_FLICK = 900;
-/** Swipe back: a sideways drag a quarter of the way across closes it. */
-const BACK_SWIPE_SHARE = 0.25;
+const DISMISS_FLICK = 500;
+/** Swipe back: a sideways drag a fifth of the way across closes it. */
+const BACK_SWIPE_SHARE = 0.2;
 
 const normalizeImageUri = (item: any): string => {
   if (!item) return "";
@@ -412,29 +417,35 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
     });
   if (images.length <= 1) panGesture.activeOffsetX([-10_000, 15]);
   else panGesture.failOffsetX([-10, 10]);
+  // The photo follows the finger. Which way the drag closes is read from the
+  // whole drag, not its first 15 points: a swipe right with a little downward
+  // drift used to start as a drag down, kept the photo still sideways and
+  // never closed it.
+  const sidewaysCloses = images.length <= 1;
   panGesture
-    .onStart((e) => {
-      dragAxis.value = Math.abs(e.translationX) > Math.abs(e.translationY) ? 2 : 1;
+    .onStart(() => {
+      dragAxis.value = 0;
     })
     .onUpdate((e) => {
       if (isDismissing.value) return;
-      if (dragAxis.value === 2) {
-        const dx = Math.max(0, e.translationX);
-        translateX.value = dx;
-        opacity.value = interpolate(dx, [0, SCREEN_W], [1, 0.3], Extrapolation.CLAMP);
-        return;
-      }
+      const dx = sidewaysCloses ? Math.max(0, e.translationX) : 0;
       const dy = Math.max(0, e.translationY);
+      translateX.value = dx;
       translateY.value = dy;
-      opacity.value = interpolate(dy, [0, DISMISS_THRESHOLD * 2], [1, 0.3], Extrapolation.CLAMP);
+      opacity.value = Math.min(
+        interpolate(dx, [0, SCREEN_W], [1, 0.3], Extrapolation.CLAMP),
+        interpolate(dy, [0, DISMISS_THRESHOLD * 2], [1, 0.3], Extrapolation.CLAMP),
+      );
     })
     .onEnd((e) => {
       if (isDismissing.value) return;
-      const sideways = dragAxis.value === 2;
-      const close = sideways
-        ? e.translationX > SCREEN_W * BACK_SWIPE_SHARE || (e.velocityX > DISMISS_FLICK && e.translationX > 0)
-        : e.translationY > DISMISS_THRESHOLD || (e.velocityY > DISMISS_FLICK && e.translationY > 0);
-      if (!close) return;
+      const right = sidewaysCloses
+        && (e.translationX > SCREEN_W * BACK_SWIPE_SHARE || (e.velocityX > DISMISS_FLICK && e.translationX > 0));
+      const down = e.translationY > DISMISS_THRESHOLD || (e.velocityY > DISMISS_FLICK && e.translationY > 0);
+      if (!right && !down) return;
+      // Leave the way the finger was going most.
+      const sideways = right && (!down || Math.abs(e.translationX) > Math.abs(e.translationY));
+      dragAxis.value = sideways ? 2 : 1;
       isDismissing.value = true;
       if (sideways) translateX.value = withTiming(SCREEN_W, { duration: 200 });
       else translateY.value = withTiming(SCREEN_H, { duration: 200 });

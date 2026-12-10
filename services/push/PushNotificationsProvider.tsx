@@ -29,6 +29,7 @@ import { getNotifications, markNotificationAsRead } from '../user.service';
 import { prefetchNotifications } from '../../libs/notifications-cache';
 import { countUnreadNotifications, extractNotificationItems, incrementUnreadCount, notificationsMatchingTap } from '../../libs/notifications.unread';
 import { emitProfileDeepLink } from '../../libs/deeplink.events';
+import { clearForNavigationThen } from '../../libs/clear-for-navigation';
 import { openCustomPush } from '../../libs/custom-notification-route';
 import { readNotificationData as readTapData } from '../../libs/push-tap-data';
 import { isReplyAction } from './message-reply';
@@ -414,10 +415,16 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     const current = userAddressRef.current?.toLowerCase();
     const recipient = typeof data.recipient === 'string' ? data.recipient.toLowerCase() : '';
     const owner = recipient || current;
+    const stillThisTap = () => tap === latestTapRef.current && isFullySignedInRef.current && !!owner && userAddressRef.current?.toLowerCase() === owner;
     const route = () => whenNavigatorReady(() => {
-      if (tap !== latestTapRef.current || !isFullySignedInRef.current || !owner || userAddressRef.current?.toLowerCase() !== owner) return;
-      routeNotificationTapRef.current?.(data, !!opts?.coldStart);
-      markTappedReadRef.current(data, owner);
+      if (!stillThisTap()) return;
+      // A photo, Shorts or profile open on iPhone would sit over the page the
+      // tap opens, so it looked like nothing happened: close them first.
+      clearForNavigationThen(appNavigationRef(), () => {
+        if (!stillThisTap()) return;
+        routeNotificationTapRef.current?.(data, !!opts?.coldStart);
+        markTappedReadRef.current(data, owner!);
+      });
     });
 
     // A push to another saved account is routed only after that account

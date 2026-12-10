@@ -1,5 +1,8 @@
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
 import { hasStreamEnded, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
+import { usePurchaseOfferVisible } from "../../config/storefront";
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
+import RiftTipCreditSheet from "../Tip/RiftTipCreditSheet";
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkHighlight, useLinkedMessage } from "../../libs/chatMessageLink";
 import React, {
   useCallback,
@@ -2201,6 +2204,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const [giveTarget, setGiveTarget] = useState<GiveTarget | null>(null);
   const [giveOpen, setGiveOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  // On iPhone, without the regular tip offer, a tip is paid with tip credits
+  // bought through Apple.
+  const showPurchaseOffer = usePurchaseOfferVisible();
+  const creditTips = !showPurchaseOffer && RIFT_TIP_PURCHASES_AVAILABLE;
   const handleGiftPress = useCallback(() => {
     if (!isLiveEffective) return;
     requireAuth?.(() => setGiftOpen(true));
@@ -3026,7 +3033,19 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       />
 
       {/* Gift Modal */}
-      <GiftModal
+      {creditTips ? (
+        giftOpen ? (
+          <RiftTipCreditSheet
+            visible={giftOpen}
+            onClose={() => setGiftOpen(false)}
+            target={{
+              to: ((streamEntity?.address as string) || (minterProp as string) || "") as string,
+              tokenId: ((streamEntity?.tokenId as number) || (tokenId as number)) || undefined,
+              name: (streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined,
+            }}
+          />
+        ) : null
+      ) : <GiftModal
         open={giftOpen}
         onOpenChange={setGiftOpen}
         tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || 0}
@@ -3038,7 +3057,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           } catch {}
         }}
         onGiftSubs={ownerStatus === "viewer" && giftCreatorAddress ? () => setGiftSubsOpen(true) : undefined}
-      />
+      />}
       {rewardsOpen && streamId && pointsQuery.data ? (
         <RewardsSheet
           visible={rewardsOpen}

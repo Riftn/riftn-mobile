@@ -1380,7 +1380,8 @@ export default function GlassTipSheet(props: GlassTipSheetProps) {
     onClose={props.onClose}
     target={{
       to: props.toAddress,
-      tokenId: props.tipContext === "user" ? undefined : props.tokenId,
+      // A comment is named by its post too: the server finds it by both.
+      tokenId: props.tipContext === "user" && props.commentId === undefined ? undefined : props.tokenId,
       commentId: props.commentId === undefined ? undefined : String(props.commentId),
       name: props.recipientName,
     }}
