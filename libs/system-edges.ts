@@ -10,7 +10,7 @@
  */
 
 /** Below the status bar, before a drawer's grab area starts. */
-export const TOP_GESTURE_GAP = 12;
+export const TOP_GESTURE_GAP = 16;
 /** Above the home bar, before a timeline or other bottom drag target starts. */
 export const BOTTOM_GESTURE_GAP = 16;
 
