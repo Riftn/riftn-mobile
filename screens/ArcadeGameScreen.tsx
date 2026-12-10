@@ -47,6 +47,8 @@ import { TrenchstarIcon } from "../components/trenchstar/TrenchstarIcon";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getArcadeGame } from "../config/arcade-games";
 import { ArenaLobby } from "../components/games/ArenaLobby";
+import { GameVoiceBar } from "../components/games/GameVoiceBar";
+import { gameVoice, type VoiceRoster, type VoiceVolumes } from "../libs/game-voice";
 import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from "../libs/arena-session";
 import { openInApp } from "../libs/links.utils";
 // Games are served from dehub.io (see config/arcade-games.ts), not riftn.com.
@@ -284,6 +286,14 @@ const ArcadeGameScreen = () => {
   // cached process. There is no pause API, so unmount it while backgrounded
   // and let it reload on return.
   const [suspended, setSuspended] = useState(false);
+
+  // Voice: Riftoff and Street Slayer get it over this screen's socket
+  // (libs/arena-session); Chartopia's page hands it over (onFrameMessage).
+  const voiceGame = (online || slug === 'trenchstar') && !solo;
+  useEffect(() => {
+    gameVoice.setWallet(user?.walletAddress || user?.address || null);
+  }, [user?.walletAddress, user?.address]);
+  useEffect(() => () => gameVoice.roster(null), []);
   useEffect(() => {
     const lockTradingWallet = () => {
       if (slug === 'trenchstar') {
@@ -373,8 +383,16 @@ const ArcadeGameScreen = () => {
       try {
         const d = JSON.parse(e.nativeEvent.data) as {
           source?: string; type?: string; text?: string; latitude?: number; longitude?: number;
-          key?: string; body?: Record<string, unknown>; requestId?: string;
+          key?: string; body?: Record<string, unknown>; requestId?: string; ev?: string; data?: unknown;
         };
+        if (slug === 'trenchstar' && d.source === 'chartopia-online' && d.type === 'voice') {
+          // Who is in the lobby's voice and how loud each is; the talking happens here.
+          const origin = new URL(e.nativeEvent.url);
+          if (origin.origin !== new URL(WEBSITE_LINK).origin || !origin.pathname.startsWith('/trenchstar-game/')) return;
+          if (d.ev === 'voice') gameVoice.roster((d.data as VoiceRoster | null) ?? null);
+          else if (d.ev === 'vol') gameVoice.volumes(d.data as VoiceVolumes);
+          return;
+        }
         if (slug === 'trenchstar' && d.source === 'chartopia-online' && d.type === 'auth') {
           // Chartopia's online floor signs its socket in as this account. Only the
           // game's own page on our site is answered.
@@ -605,6 +623,10 @@ const ArcadeGameScreen = () => {
         </Pressable>
       ) : null}
 
+      {voiceGame && !failed ? (
+        <GameVoiceBar style={styles.voice} onSignIn={() => requireAuth(() => undefined)} />
+      ) : null}
+
       {/* The way out. Always visible: an edge-swipe belongs to the board and on
           iOS there is no hardware back, so this is the only exit and must not
           be something the player has to discover.
@@ -698,6 +720,8 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.16)",
   },
   exitLeft: { left: 10 },
+  // Opposite the exit, in the same top strip.
+  voice: { top: 10, right: 10 },
   // `left: 50%` on a 36-wide control, pulled back by half its width. RN has
   // no `translateX(-50%)`, so the width is fixed above and halved here.
   exitCenter: { left: "50%", marginLeft: -18 },

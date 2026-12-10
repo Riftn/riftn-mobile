@@ -7015,6 +7015,7 @@
     "coopInviteText": "Bats-toi à mes côtés dans {{title}} sur Riftn"
   },
   "arcade": {
+    "voice": {"people": "Chat vocal", "micOn": "Micro activé", "micOff": "Micro coupé", "everyone": "Tout le monde dans la salle vous entend", "nearby": "Les joueurs proches de vous vous entendent", "joining": "Connexion au vocal…", "soon": "Le chat vocal arrive bientôt", "failed": "Le vocal n’a pas pu se connecter. Touchez le micro pour réessayer.", "signIn": "Connectez-vous pour utiliser le vocal", "signInButton": "Se connecter", "micBlockedApp": "Autorisez Riftn à utiliser le micro dans les réglages du téléphone", "micBlocked": "Autorisez le micro pour ce site pour parler", "tapToHear": "Touchez pour entendre les voix", "empty": "Personne d’autre ici pour l’instant", "talking": "Parle", "tooFar": "Trop loin pour l’entendre", "notInVoice": "Pas dans le vocal", "mutedByYou": "En sourdine", "mutePlayer": "Couper {{name}}", "unmutePlayer": "Réactiver {{name}}", "hint": "Touchez le micro pour le laisser ouvert. Maintenez-le pour parler seulement pendant l’appui."},
     "riftnOriginals": "Jeux originaux de Riftn",
     "otherGames": "Autres jeux",
     "hideListing": "Masquer dans l’Arcade",

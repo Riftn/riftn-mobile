@@ -7869,6 +7869,7 @@
     "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
+    "voice": {"people": "Sesli sohbet", "micOn": "Mikrofon açık", "micOff": "Mikrofon kapalı", "everyone": "Odadaki herkes seni duyabilir", "nearby": "Yakınındaki oyuncular seni duyabilir", "joining": "Sesliye bağlanılıyor…", "soon": "Sesli sohbet yakında açılıyor", "failed": "Sesli sohbete bağlanılamadı. Tekrar denemek için mikrofona dokun.", "signIn": "Sesli sohbet için giriş yap", "signInButton": "Giriş yap", "micBlockedApp": "Telefon ayarlarından Riftn'e mikrofon izni ver", "micBlocked": "Konuşmak için bu siteye mikrofon izni ver", "tapToHear": "Sesleri duymak için dokun", "empty": "Henüz burada başka kimse yok", "talking": "Konuşuyor", "tooFar": "Duymak için çok uzak", "notInVoice": "Seslide değil", "mutedByYou": "Sessizde", "mutePlayer": "{{name}} sesini kapat", "unmutePlayer": "{{name}} sesini aç", "hint": "Açık kalması için mikrofona dokun. Sadece basılıyken konuşmak için basılı tut."},
     "riftnOriginals": "Riftn orijinalleri",
     "otherGames": "Diğer oyunlar",
     "hideListing": "Arcade’de gizle",
