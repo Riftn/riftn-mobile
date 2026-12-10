@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import SwipeBackBoundary from '../common/SwipeBackBoundary';
+import SwipeBackScroll from '../common/SwipeBackScroll';
 import GlassModal from '../ui/GlassModal';
 import Icon, { type IconName } from '../ui/Icon';
 import { SheetScrollView } from '../ui/DraggableSheet';
@@ -256,7 +257,9 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               {folder ? <Text numberOfLines={1} style={{ color: MUTED, fontSize: 11.5, marginTop: 1 }}>{title}</Text> : null}
             </View>
           } />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
+        {/* Linked to the swipe back: on iOS the list's own pan would cancel it. */}
+        <SwipeBackScroll>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
           {naming && nameRow}
           {!folderId && (
             <View testID="saved-folders" style={{ gap: 12, paddingBottom: 4 }}>
@@ -304,6 +307,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
             </View>)}
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
         </ScrollView>
+        </SwipeBackScroll>
         <GlassModal visible={!!sheet} onClose={() => setSheet(null)} presentation="bottom" surface="theme">
           <View testID="saved-sheet" style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 12 }}>
             {!!sheet && <Text style={{ color: MUTED, fontSize: 13, fontWeight: '600', paddingBottom: 4 }} numberOfLines={1}>{sheet.title}</Text>}
