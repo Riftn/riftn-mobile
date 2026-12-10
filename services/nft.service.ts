@@ -1,4 +1,5 @@
 import { apiClient } from "../libs";
+import { markPostCommented } from "../hooks/useViewerCommentedPost";
 import i18n from "i18next";
 import { normalizeCategoryList } from "../libs/strings.util";
 import { loadFeedInterests, orderByInterests } from "../libs/feed-interests";
@@ -425,6 +426,7 @@ export async function postComment(input: PostCommentInput): Promise<PostCommentR
       { isAuthRequired: true }
     );
     assertCommentAccepted(res);
+    markPostCommented(streamTokenId);
     return res;
   } catch (e) {
     console.error('[NFTService] postComment error', e);
@@ -965,6 +967,7 @@ export async function postImageComment(input: PostImageCommentInput): Promise<Po
       { isAuthRequired: true }
     );
     assertCommentAccepted(res);
+    markPostCommented(streamTokenId);
     return res;
   } catch (e) {
     console.error('[NFTService] postImageComment error', e);
@@ -1005,6 +1008,7 @@ export async function postMediaComment(input: {
     { isAuthRequired: true, timeoutMs: 5 * 60_000 }
   );
   assertCommentAccepted(res);
+  markPostCommented(streamTokenId);
   return res;
 }
 
@@ -1038,6 +1042,7 @@ export async function postGifComment(input: PostGifCommentInput): Promise<PostGi
       { isAuthRequired: true }
     );
     assertCommentAccepted(res);
+    markPostCommented(streamTokenId);
     return res;
   } catch (e) {
     console.error('[NFTService] postGifComment error', e);
@@ -1086,6 +1091,7 @@ export async function postAudioComment(input: PostAudioCommentInput): Promise<Po
       { isAuthRequired: true }
     );
     assertCommentAccepted(res);
+    markPostCommented(streamTokenId);
     return res;
   } catch (e) {
     console.error('[NFTService] postAudioComment error', e);
