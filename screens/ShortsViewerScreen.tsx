@@ -100,6 +100,7 @@ import type { GestureType, NativeGesture } from "react-native-gesture-handler";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { downloadGalleryImage } from "../libs/downloadGalleryImage";
+import { reportPostDownload } from "../services/post-stats.service";
 import { galleryIndex } from "../libs/media-presentation";
 import { cdnImageSource } from "../libs/cdnImage";
 import { isShortsPhoto, shortsPhotoMedia } from "../libs/shortsPhotos";
@@ -4233,7 +4234,7 @@ const ShortsViewerScreen = () => {
           onDownloadImage={activeItem.postType === "feed-images" && !activeItem.spoilerText && !(activeItem as any).is_w2e && !reelStillOf(activeItem) && isShortsPhoto(activeItem, true)
             ? () => {
                 const media = shortsPhotoMedia(activeItem, true);
-                if (media) void downloadGalleryImage(media.imageUrls, String(activeTokenId));
+                if (media) void downloadGalleryImage(media.imageUrls, String(activeTokenId)).then((saved) => { if (saved) reportPostDownload(activeTokenId); });
               }
             : undefined}
           copyMedia={activeItem.postType === "feed-images" && !activeItem.spoilerText && !(activeItem as any).is_w2e && !reelStillOf(activeItem) && isShortsPhoto(activeItem, true)

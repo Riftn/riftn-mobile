@@ -84,6 +84,8 @@ export interface PostStats {
     /** The same likes at badge weight. Missing on older API builds. */
     likesWeighted?: number[];
     tips: number[];
+    /** People who first saved its photo that day. Missing on older API builds. */
+    downloads?: number[];
   };
   /** Impressions and where views came from, per date range, counted since `since`. Missing on older API builds. */
   sources?: {
@@ -114,6 +116,8 @@ export interface PostStats {
     shares: InOut;
     linkClicks: InOut;
     profileTaps: InOut;
+    /** People who saved its photo, each once. Missing on older API builds. */
+    downloads?: InOut & { people: number };
   };
   followers: { gained: number; viewersWhoFollow: number; viewersNew: number };
   money: { tips: number; tippers: number; ppvBuyers: number; ppvRevenue: number; topSupporters: PostStatsSupporter[] };
@@ -214,4 +218,24 @@ export interface MyWeek {
 export async function getMyWeek(timeZone: string): Promise<MyWeek> {
   const res = await apiClient.get<{ result: MyWeek }>(`/post-stats/week?tz=${encodeURIComponent(timeZone)}`, { quiet: true });
   return res.result;
+}
+
+/**
+ * Someone saved a post's photo. The server counts each person once (signed out:
+ * this phone's anonymous id) and skips the creator's own saves.
+ */
+export function reportPostDownload(tokenId: string | number | null | undefined): void {
+  const id = Number(tokenId);
+  if (!Number.isInteger(id) || id <= 0) return;
+  void (async () => {
+    try {
+      // Lazy, like the reach beacon: keeps the anon id module out of tests that never save.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { getAnonViewerId } = require("./anonView.service") as typeof import("./anonView.service");
+      const viewerId = await getAnonViewerId().catch(() => "");
+      await apiClient.post("/post-stats/download", { tokenId: id }, { quiet: true, timeoutMs: 10_000, headers: viewerId ? { "x-viewer-id": viewerId } : {} });
+    } catch {
+      /* a lost tally, never the viewer's problem */
+    }
+  })();
 }
