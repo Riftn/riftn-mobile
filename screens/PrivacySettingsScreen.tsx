@@ -43,6 +43,7 @@ import {
 import { getAvatarUrl } from '../libs/misc';
 import { ScreenNames } from '../navigation/ScreenNames';
 import BlockedAccountsModal from '../components/Settings/BlockedAccountsModal';
+import MutedAccountsModal from '../components/Settings/MutedAccountsModal';
 import KeywordFiltersModal from '../components/Settings/KeywordFiltersModal';
 import { getAiScrapingPreference, type AiScrapingPreference } from '../libs/ai-scraping';
 import { getShowOnline } from '../libs/online-presence';
@@ -153,6 +154,7 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
 
   // Blocked accounts (web keeps this on the Privacy tab — `BlockedUsersSection`)
   const [blockedModalVisible, setBlockedModalVisible] = useState(false);
+  const [mutedModalVisible, setMutedModalVisible] = useState(false);
   const [mutedWordsVisible, setMutedWordsVisible] = useState(false);
   const blockedCount = ((user as any)?.blocklist?.blocked?.length || 0) as number;
 
@@ -976,6 +978,13 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
           />
           <Divider />
           <SettingsLinkRow
+            icon="VolumeX"
+            label={t('settings.mutedAccounts')}
+            description={t('settings.mutedAccountsRowDesc')}
+            onPress={() => setMutedModalVisible(true)}
+          />
+          <Divider />
+          <SettingsLinkRow
             icon="Funnel"
             label={t('keywordFilters.title')}
             description={t('keywordFilters.description')}
@@ -1003,6 +1012,11 @@ const PrivacySettingsScreen: React.FC<any> = ({ navigation, embedded }) => {
       <BlockedAccountsModal
         visible={blockedModalVisible}
         onClose={() => setBlockedModalVisible(false)}
+      />
+
+      <MutedAccountsModal
+        visible={mutedModalVisible}
+        onClose={() => setMutedModalVisible(false)}
       />
 
       <KeywordFiltersModal visible={mutedWordsVisible} onClose={() => setMutedWordsVisible(false)} />
