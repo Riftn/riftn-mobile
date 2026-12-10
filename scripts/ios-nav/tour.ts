@@ -2499,6 +2499,59 @@ async function runProfileTabs(): Promise<void> {
 }
 
 /**
+ * Page over page on a canvas theme: from Home push Post Info, then Public
+ * Chat over it, Back with the button, then a slow finger swipe back (pictured
+ * part way) to Home. The run is filmed; the page underneath must not show
+ * through the one sliding over it.
+ */
+async function runBlend(): Promise<void> {
+  extra = { startedAt: Date.now(), mode: "blend" };
+  const root = nav.getRootState();
+  if (root?.routes[root.index]?.name !== ScreenNames.App) {
+    nav.navigate(ScreenNames.App);
+    await sleep(1500);
+  }
+  await sleep(12000);
+  const tokenId = Number(await AsyncStorage.getItem(`${FLAG_KEY}.token`)) || 7444;
+  const steps: { step: string; route: string | undefined }[] = [];
+  extra.blendSteps = steps;
+  let n = 0;
+  const step = async (label: string, request = "", waitMs = 4000) => {
+    n += 1;
+    const name = `${String(n).padStart(2, "0")}-${label}`;
+    if (request) {
+      await AsyncStorage.setItem(SWIPE_KEY, request.replace("@", name));
+      await sleep(waitMs);
+    }
+    await sleep(900);
+    await shot(name);
+    await sleep(900);
+    steps.push({ step: name, route: nav.getCurrentRoute()?.name });
+    console.error(`[perf-tour] ${name}: on ${nav.getCurrentRoute()?.name}`);
+    await save(false);
+  };
+  await step("home");
+  nav.navigate(ScreenNames.PostInfo, { tokenId: String(tokenId) });
+  await sleep(3000);
+  await step("post-info");
+  nav.navigate(ScreenNames.LiveChat);
+  await sleep(3000);
+  await step("public-chat");
+  nav.goBack();
+  await sleep(2000);
+  await step("post-info-again");
+  await step("home-swiped-back", "bswipe:@", 5000);
+  nav.navigate(ScreenNames.Leaderboard);
+  await sleep(3000);
+  await step("leaderboard");
+  await step("home-after-leaderboard", "bswipe:@", 5000);
+  await AsyncStorage.removeItem(SWIPE_KEY);
+  extra.finishedAt = Date.now();
+  await save(true);
+  console.error("[perf-tour] blend done");
+}
+
+/**
  * Bars after Back: scroll Home down until its header and the bottom nav
  * hide, open something, scroll it, go back with a real finger swipe, and
  * picture what Home looks like. Three ways in: a profile from the feed, a
@@ -2715,7 +2768,7 @@ async function runEdges(): Promise<void> {
 void (async () => {
   try {
     const mode = await AsyncStorage.getItem(FLAG_KEY);
-    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "livechat" && mode !== "edges") return;
+    if (mode !== "1" && mode !== "pages" && mode !== "probe" && mode !== "login" && mode !== "touch" && mode !== "shorts" && mode !== "wide" && mode !== "keys" && mode !== "shells" && mode !== "bones" && mode !== "wallet" && mode !== "loginsheet" && mode !== "player" && mode !== "menu" && mode !== "speed" && mode !== "livetheme" && mode !== "reactions" && mode !== "rowreactions" && mode !== "freeze" && mode !== "feedline" && mode !== "moments" && mode !== "sharelink" && mode !== "profiletabs" && mode !== "barsback" && mode !== "blend" && mode !== "livechat" && mode !== "edges") return;
     // One walk per launch the script asked for.
     await AsyncStorage.removeItem(FLAG_KEY);
     for (let i = 0; i < 300 && !nav.isReady(); i++) await sleep(200);
@@ -2724,6 +2777,7 @@ void (async () => {
     else if (mode === "probe") await runProbe();
     else if (mode === "touch") await runTouch();
     else if (mode === "barsback") await runBarsBack();
+    else if (mode === "blend") await runBlend();
     else if (mode === "shorts") await runShorts();
     else if (mode === "shells") await runShells();
     else if (mode === "bones") await runBones();

@@ -24,6 +24,7 @@ import { navigationRef } from "../App";
 import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents } from "../libs/returnTrip";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
+import CoveredPageFade from "./CoveredPageFade";
 
 /**
  * Native stack, not @react-navigation/stack.
@@ -122,6 +123,15 @@ const UPLOAD_OPTIONS = Platform.OS === 'android'
     };
 
 /**
+ * Every page of the main stack. On iPhone it also fades out while a pushed
+ * page covers it on a canvas theme (see CoveredPageFade); sheets and modals
+ * keep withSolidScreenBoundary and never fade.
+ */
+const withPageLayout: typeof withScreenBoundary = (args) => Platform.OS === "ios"
+  ? <CoveredPageFade navigation={args.navigation}>{withScreenBoundary(args)}</CoveredPageFade>
+  : withScreenBoundary(args);
+
+/**
  * Load the pages a tap opens, one per idle moment, a few seconds after the
  * app settles: WARM_SCREENS and WARM_MODULES signed in, GUEST_WARM_SCREENS
  * signed out.
@@ -215,7 +225,7 @@ function AppNavigatorContent() {
       {isAuthed ? <WarmOwnProfile /> : null}
       <Stack.Navigator
         initialRouteName={ScreenNames.Root}
-        screenLayout={withScreenBoundary}
+        screenLayout={withPageLayout}
         screenListeners={MENU_TRIP_LISTENERS}
         screenOptions={{
           headerShown: false,
