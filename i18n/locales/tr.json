@@ -19306,7 +19306,7 @@
     "peopleReacted": "Tepki veren kişiler",
     "weightedLikes": "{{n}} ağırlıklı beğeni",
     "engagementRate": "Etkileşim oranı",
-    "engagementRateSub": "tepkiler + yorumlar ÷ erişim",
+    "engagementRateSub": "beğeni, yorum, kaydetme, yeniden paylaşım, paylaşım ÷ erişim",
     "totalEarned": "Toplam kazanç",
     "totalEarnedSub": "bahşişler + izle-öde",
     "weightedPeople": "ağırlıklı · {{n}} kişi",

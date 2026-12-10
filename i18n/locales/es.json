@@ -18442,7 +18442,7 @@
     "peopleReacted": "Personas que reaccionaron",
     "weightedLikes": "{{n}} me gusta ponderados",
     "engagementRate": "Tasa de interacción",
-    "engagementRateSub": "reacciones + comentarios ÷ alcance",
+    "engagementRateSub": "me gusta, comentarios, guardados, reposts, compartidos ÷ alcance",
     "totalEarned": "Total ganado",
     "totalEarnedSub": "propinas + pago por ver",
     "weightedPeople": "ponderado · {{n}} personas",

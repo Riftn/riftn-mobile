@@ -44,10 +44,10 @@ export function VsUsual({ value, usual }: { value: number; usual: number | null 
   );
 }
 
-export function StatTile({ label, value, sub, style }: { label: string; value: React.ReactNode; sub?: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+export function StatTile({ label, value, sub, style, icon }: { label: string; value: React.ReactNode; sub?: React.ReactNode; style?: StyleProp<ViewStyle>; icon?: string }) {
   return (
     <View style={[s.tile, style]}>
-      <Text style={s.tileLabel}>{label}</Text>
+      <Text style={s.tileLabel}>{icon ? <Text style={{ fontSize: 13 }}>{`${icon} `}</Text> : null}{label}</Text>
       <Text style={s.tileValue} numberOfLines={1}>{value}</Text>
       {sub ? (typeof sub === "string" ? <Text style={s.sub}>{sub}</Text> : sub) : null}
     </View>

@@ -18614,7 +18614,7 @@
     "peopleReacted": "People who reacted",
     "weightedLikes": "{{n}} weighted likes",
     "engagementRate": "Engagement rate",
-    "engagementRateSub": "reactions + comments ÷ reach",
+    "engagementRateSub": "likes, comments, saves, reposts, shares ÷ reach",
     "totalEarned": "Total earned",
     "totalEarnedSub": "tips + pay-per-view",
     "weightedPeople": "weighted · {{n}} people",
