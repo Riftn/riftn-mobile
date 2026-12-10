@@ -411,7 +411,7 @@ export default function EarningsScreen() {
   const [exporting, setExporting] = useState(false);
   const range = useMemo(() => presetRange(preset, custom), [preset, custom]);
 
-  const { data, isLoading, isError, refetch, isRefetching } = useQuery({
+  const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ["earnings", range, tz],
     queryFn: () => getEarnings(range, tz),
     enabled: !!isSignedIn,
@@ -477,7 +477,7 @@ export default function EarningsScreen() {
         </View>
         {isLoading ? (
           <View style={styles.center}><DeHubLoader size={56} /></View>
-        ) : isError || !data ? (
+        ) : !data ? (
           <PageEmpty
             icon="stats"
             title={t("earnings.loadFailed", { defaultValue: "Couldn't load your earnings" })}
