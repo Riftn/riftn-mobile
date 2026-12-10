@@ -474,6 +474,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
 
           [ScreenNames.FeatureRequests]: DeepLinkPaths.FEATURES,
           [ScreenNames.Feedback]: 'feedback',
+          // riftn.com/feedbuilder (was /prompt; folded in below).
+          [ScreenNames.Prompt]: 'feedbuilder',
           [ScreenNames.Compare]: 'compare',
           [ScreenNames.Planned]: 'app/planned',
           // dehub.io/live-studio — the same page on the web.
@@ -776,6 +778,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     }
     if (appSegs.length === 1 && ['wallet', 'buy', 'stake'].includes(appSegs[0])) {
       return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${appSegs[0]}`, options));
+    }
+    // The Feed Builder lived at /prompt; both, with or without /app, open it.
+    if (['prompt', 'feedbuilder'].includes(appSegs[0]) && appSegs.length === 1) {
+      return orOpenOnWeb(getStateFromPath(`/feedbuilder${queryString ? `?${queryString}` : ''}`, options));
     }
     if (['build', 'features', 'requests'].includes(appSegs[0]) && appSegs.length === 1) {
       const query = renameQueryParams(queryString, {
