@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { TipAnimationItem } from "../../hooks/useTipAnimations";
 
 /** Bump with the page on riftn.com, so nobody plays a stale copy. */
-export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/index.html?v=1";
+export const GIFT_SHOW_PAGE = "https://riftn.com/gift-show/?v=1";
 /** The most gifts waiting for the layer to come up. Older ones give way. */
 const MAX_WAITING = 3;
 
