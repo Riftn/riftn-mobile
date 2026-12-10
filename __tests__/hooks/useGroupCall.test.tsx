@@ -45,6 +45,7 @@ import { useCall } from '../../hooks/useCall';
 import { visualActivity } from '../../libs/visualActivity';
 import { AppState } from 'react-native';
 import { groupCallUid, GROUP_CALL_MAX_PEOPLE, GROUP_CALL_MAX_CAMERAS } from '../../libs/groupCall';
+import { callScreenUid } from '../../libs/callScreenShare';
 
 
 const GROUP = '11111111-2222-3333-4444-555555555555';
@@ -97,6 +98,28 @@ it('stays up while others remain and ends when the last one leaves', async () =>
   expect(result.current.currentCall).toBeNull();
   expect(result.current.callSummary).toMatchObject({ outcome: 'ended', groupName: 'Friends' });
   expect(mockUpdate).not.toHaveBeenCalled();
+});
+
+it('shows a screen shared from a computer on its own, never as a person, and drops it when it stops', async () => {
+  const sharer = '0x00000000000000000000000000000000000000b7';
+  mockPresence = { k: [{ uid: groupCallUid(sharer), wallet: sharer, type: 'audio', cam: false }] };
+  engine.updateChannelMediaOptions = jest.fn(() => 0); engine.muteRemoteVideoStream = jest.fn(() => 0);
+  const { result } = renderHook(useCall);
+  await join(result, 'audio');
+  act(() => { handler.onUserJoined({}, groupCallUid(sharer)); });
+  const screenUid = callScreenUid(sharer);
+  act(() => { handler.onUserJoined({}, screenUid); });
+  // A voice call turns receiving video on for it, with the camera still off.
+  expect(engine.enableVideo).toHaveBeenCalled();
+  expect(engine.updateChannelMediaOptions).toHaveBeenCalledWith({ autoSubscribeVideo: true, publishCameraTrack: false });
+  act(() => { handler.onRemoteVideoStateChanged({}, screenUid, 2); });
+  expect(result.current.groupParticipants.map(p => p.uid)).toEqual([groupCallUid(sharer)]);
+  expect(result.current.groupScreen).toEqual({ uid: screenUid, wallet: sharer });
+  expect(result.current.groupScreenCanvas.uid).toBe(screenUid);
+  // The screen leaving is not the last person leaving.
+  act(() => { handler.onUserOffline({}, screenUid); });
+  expect(result.current.groupScreen).toBeNull();
+  expect(result.current.currentCall).not.toBeNull();
 });
 
 it('stops every ringing phone when nobody answers', async () => {

@@ -10067,6 +10067,8 @@
     "callFullHint": "It already has the most people a call can take. You can join once someone leaves.",
     "camerasFull": "Cameras full",
     "peerSharing": "{{name}} is sharing",
+    "roomChat": "Chat",
+    "screenShare": "Screen share",
     "townHall": "Town hall",
     "gridView": "Grid",
     "unpin": "Unpin",

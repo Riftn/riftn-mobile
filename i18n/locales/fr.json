@@ -9887,6 +9887,8 @@
     "callFullHint": "Il a déjà le maximum de personnes possible. Vous pourrez rejoindre quand quelqu'un partira.",
     "camerasFull": "Caméras au complet",
     "peerSharing": "{{name}} partage son écran",
+    "roomChat": "Chat",
+    "screenShare": "Partage d'écran",
     "townHall": "Assemblée",
     "gridView": "Grille",
     "unpin": "Désépingler",

@@ -10741,6 +10741,8 @@
     "callFullHint": "Bir aramanın alabileceği en fazla kişiye ulaştı. Biri ayrılınca katılabilirsin.",
     "camerasFull": "Kameralar dolu",
     "peerSharing": "{{name}} ekran paylaşıyor",
+    "roomChat": "Sohbet",
+    "screenShare": "Ekran paylaşımı",
     "townHall": "Meclis",
     "gridView": "Izgara",
     "unpin": "Sabitlemeyi kaldır",

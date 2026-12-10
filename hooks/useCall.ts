@@ -18,7 +18,7 @@ import { revokeAllFeedVideo } from "../libs/feedVideoFocus";
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from "../libs/groupCallModeration";
 import { holdGroupCallPresence, sendGroupCallMod, updateGroupCallPresence, readGroupCallRoster, groupCallLoad, groupCallChannel, groupCallUid, GROUP_CALL_MAX_RING, PUBLIC_CHAT_CALL_ID } from "../libs/groupCall";
 import { stopCallRingtone } from "../libs/call-ringtone";
-import { isCallScreenUid } from "../libs/callScreenShare";
+import { isCallScreenUid, isScreenUid, screenOwnerUid } from "../libs/callScreenShare";
 import { toastError, toastInfo, toastWarning } from "../libs/toast";
 import i18n from "i18next";
 
@@ -111,7 +111,15 @@ export interface UseCallReturn {
   peerScreenCanvas: VideoCanvas;
   /** Bumped when their screen starts decoding, so the surface redraws. */
   peerScreenEpoch: number;
+  /** A screen someone shares into this group call from a computer: the newest one when several do. */
+  groupScreen: GroupScreen | null;
+  /** Where that group screen draws: fitted, never cropped. */
+  groupScreenCanvas: VideoCanvas;
+  /** Bumped when that screen starts decoding, so the surface redraws. */
+  groupScreenEpoch: number;
 }
+/** A shared screen in a group call: its own uid in the room, and whose it is once the roster says. */
+export interface GroupScreen { uid: number; wallet: string | null }
 const LOCAL_CANVAS: VideoCanvas = {
   uid: 0, sourceType: VideoSourceType.VideoSourceCamera, renderMode: RenderModeType.RenderModeHidden,
 };
@@ -125,6 +133,8 @@ type CallMedia = {
   channelJoining?: boolean;
   /** A voice call turned video receiving on to show a shared screen. */
   screenVideoOn?: boolean;
+  /** Screens shared into a group call with a picture right now, oldest first. */
+  screens?: number[];
 };
 /** The starter's own side of a group call has no row of its own. */
 const isSessionId = (id: string) => id !== "pending" && !id.startsWith("group:");
@@ -152,6 +162,8 @@ export function useCall(): UseCallReturn {
   const [peerScreenUid, setPeerScreenUid] = useState<number | null>(null);
   const [peerScreenOn, setPeerScreenOn] = useState(false);
   const [peerScreenEpoch, setPeerScreenEpoch] = useState(0);
+  const [groupScreen, setGroupScreen] = useState<GroupScreen | null>(null);
+  const [groupScreenEpoch, setGroupScreenEpoch] = useState(0);
   const [localVideoEpoch, setLocalVideoEpoch] = useState(0);
   const [isMinimized, setMinimized] = useState(false);
   const [callSummary, setCallSummary] = useState<CallSummary | null>(null);
@@ -268,7 +280,7 @@ export function useCall(): UseCallReturn {
     disposeMedia(media);
     startedAtRef.current = null;
     setCallStartedAt(null); setRemoteUid(null); setIsCallActive(false);
-    setPeerScreenUid(null); setPeerScreenOn(false);
+    setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null);
     setIsIncoming(false); setIsConnecting(false); setMinimized(false);
     setIsCameraOff(true);
     setGroupParticipants([]); setSelfSpeaking(false); setGroupCamerasFull(false);
@@ -343,6 +355,11 @@ export function useCall(): UseCallReturn {
       });
     }
     setGroupParticipants(people);
+    // The newest shared screen goes on the big stage; its owner is the person uid under it.
+    const screens = media.screens ?? [];
+    const screenUid = screens.length ? screens[screens.length - 1] : null;
+    const screen = screenUid == null ? null : { uid: screenUid, wallet: roster.get(screenOwnerUid(screenUid)) ?? null };
+    setGroupScreen(previous => (previous?.uid === screen?.uid && previous?.wallet === screen?.wallet ? previous : screen));
   }, []);
 
   /**
@@ -414,6 +431,8 @@ export function useCall(): UseCallReturn {
     /** A screen shared into this 1:1 call: theirs (shown big) or ours from a computer (ignored). */
     const peerScreen = (uid: number) => !groupId && isCallScreenUid(uid, peerWallet);
     const ownScreen = (uid: number) => !groupId && isCallScreenUid(uid, me);
+    /** A screen shared into a group call from a computer: never a person, never a tile of its own. */
+    const groupScreenUid = (uid: number) => !!groupId && isScreenUid(uid);
     let media: CallMedia | null = null;
     try {
       // The token does not depend on the moderation read below, so a group
@@ -475,12 +494,34 @@ export function useCall(): UseCallReturn {
         },
         onUserJoined: (_connection, uid) => {
           if (!current() || !media || media.closed) return;
+          if (groupScreenUid(uid)) {
+            // Your own screen (shared from a computer) is never shown back to you.
+            if (isCallScreenUid(uid, me)) return;
+            // A voice call never received video: turn receiving on, camera still off.
+            const owned = media;
+            if (call.call_type !== "video" && !owned.screenVideoOn) {
+              owned.screenVideoOn = true;
+              try {
+                owned.engine.enableLocalVideo(false);
+                owned.engine.enableVideo();
+                owned.engine.enableLocalVideo(false);
+                owned.engine.updateChannelMediaOptions({ autoSubscribeVideo: true, publishCameraTrack: false });
+              } catch (error) { log.warn("Screen share receive failed", error); }
+            }
+            try { owned.engine.muteRemoteVideoStream(uid, false); } catch { /* engine gone */ }
+            return;
+          }
           remoteOf(uid);
           syncGroup(media);
           markLive();
         },
         onUserOffline: (_connection, uid) => {
           if (!current() || !media || media.closed) return;
+          if (groupScreenUid(uid)) {
+            media.screens = (media.screens ?? []).filter(other => (other >>> 0) !== (uid >>> 0));
+            syncGroup(media);
+            return;
+          }
           media.remotes.delete(uid);
           speakingRef.current.delete(uid);
           syncGroup(media);
@@ -489,12 +530,24 @@ export function useCall(): UseCallReturn {
         },
         onUserMuteAudio: (_connection, uid, muted) => {
           if (!current() || !media || media.closed) return;
+          if (groupScreenUid(uid)) return;
           remoteOf(uid).audio = !muted;
           syncGroup(media);
         },
         // Stopped (0) and failed (4) are off; starting, decoding and a frozen frame are on.
         onRemoteVideoStateChanged: (_connection, uid, state) => {
           if (!current() || !media || media.closed) return;
+          if (groupScreenUid(uid)) {
+            if (isCallScreenUid(uid, me)) return;
+            const on = state === 1 || state === 2 || state === 3;
+            const others = (media.screens ?? []).filter(other => (other >>> 0) !== (uid >>> 0));
+            // Already showing stays in its place; a new one goes on top.
+            const was = (media.screens ?? []).some(other => (other >>> 0) === (uid >>> 0));
+            media.screens = on ? (was ? media.screens! : [...others, uid]) : others;
+            if (state === 2) setGroupScreenEpoch(n => n + 1);
+            syncGroup(media);
+            return;
+          }
           remoteOf(uid).video = state === 1 || state === 2 || state === 3;
           syncGroup(media);
         },
@@ -712,7 +765,7 @@ export function useCall(): UseCallReturn {
     joiningRef.current = false;
     startedAtRef.current = null;
     setCallStartedAt(null); setRemoteUid(null); setIsCallActive(false);
-    setPeerScreenUid(null); setPeerScreenOn(false);
+    setPeerScreenUid(null); setPeerScreenOn(false); setGroupScreen(null);
     setIsIncoming(false); setIsConnecting(false); setMinimized(false);
     setIsCameraOff(true);
     return () => {
@@ -1050,8 +1103,13 @@ export function useCall(): UseCallReturn {
     try { mediaRef.current?.engine.adjustPlaybackSignalVolume(volume); } catch { /* call already over */ }
   }, []);
   const screenShown = peerScreenOn && peerScreenUid != null && isCallActive;
+  const groupScreenShown = isCallActive ? groupScreen : null;
+  const groupScreenCanvas = useMemo<VideoCanvas>(() => ({
+    uid: groupScreen?.uid ?? 0, sourceType: VideoSourceType.VideoSourceRemote, renderMode: RenderModeType.RenderModeFit,
+  }), [groupScreen?.uid]);
   return useMemo(() => ({
     peerScreenOn: screenShown, peerScreenCanvas, peerScreenEpoch,
+    groupScreen: groupScreenShown, groupScreenCanvas, groupScreenEpoch,
     captionRoom, captionSpeakers, tapMicrophone, setCallVolume,
     isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, startGroupCall, joinGroupCall, readGroupLevels,
     groupModeration, modMuted, moderateGroupMember,
@@ -1061,7 +1119,7 @@ export function useCall(): UseCallReturn {
     startCall, endCall, acceptCall, rejectCall: endCall, acceptCallById, declineCallById, setNativeMute, toggleMute, toggleSpeaker, toggleCamera,
     switchCamera, setCallMessageHandler, isMinimized, setMinimized,
     callBackground, callBackgroundSupported, setCallBackground,
-  }), [screenShown, peerScreenCanvas, peerScreenEpoch, callBackground, callBackgroundSupported, setCallBackground, captionRoom, captionSpeakers, tapMicrophone, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, startGroupCall, joinGroupCall, readGroupLevels,
+  }), [screenShown, peerScreenCanvas, peerScreenEpoch, groupScreenShown, groupScreenCanvas, groupScreenEpoch, callBackground, callBackgroundSupported, setCallBackground, captionRoom, captionSpeakers, tapMicrophone, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, startGroupCall, joinGroupCall, readGroupLevels,
     groupModeration, modMuted, moderateGroupMember,
     isRinging, callSummary, dismissCallSummary, isCallActive, isIncoming, currentCall, isConnecting, isMuted, isSpeakerOn, isCameraOff,
     callStartedAt, remoteUid, peerAddress, remoteCanvas, localVideoEpoch, remoteVideoEpoch, startCall, endCall, acceptCall, acceptCallById, declineCallById,
