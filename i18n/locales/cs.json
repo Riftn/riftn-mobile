@@ -8856,6 +8856,28 @@
     "loadFailed": "Akce se nepodařilo načíst"
   },
   "stats": {
+    "ledger": {
+      "allTime": "celkově",
+      "title": "Účetní kniha příjmů",
+      "subtitle": "Každý záznam za příjmovou částkou, s odkazem na jeho ověření",
+      "error": "Účetní kniha se právě nedaří načíst.",
+      "all": "Vše",
+      "summary": "{{entries}} záznamů · {{total}} · {{proven}} s transakcí na řetězci · {{range}}",
+      "empty": "Žádné záznamy příjmů v tomto období.",
+      "payments": "{{n}} platby ten den",
+      "paymentOne": "1 platba v daný den",
+      "private": "mimořetězcový záznam",
+      "more": "Zobrazit více (zbývá {{left}})",
+      "addresses": "Adresy ke kontrole",
+      "footnote": "Záznamy v řetězci odkazují na samotnou transakci. Platby kartou a plánované faktury nemají žádný veřejný záznam, takže se zobrazují jako součet za každý den a kolik plateb je tvořilo. Částky v USD používají cenu v daný den pro historii a dnešní cenu pro živé platby tokenů, jak je popsáno v části „Co se počítá“.",
+      "missing": "Momentálně nejsou v této knize, protože je nelze přečíst: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token tax ledger",
+      "subtitle": "Každá vypálená výplata, výplata držitele a provozní výplata z let 2021–23 s odkazem na kontrolu",
+      "summary": "{{entries}} linek · {{total}} za cenu BNB každý den · každý řádek lze zkontrolovat na BscScan",
+      "empty": "Tady není nic k zobrazení."
+    },
     "agents": {
       "title": "Agenti MCP",
       "total": "Celkem",

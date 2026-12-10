@@ -8804,6 +8804,28 @@
     "loadFailed": "無法載入活動"
   },
   "stats": {
+    "ledger": {
+      "allTime": "所有時間",
+      "title": "收入賬簿",
+      "subtitle": "每個收入數字後的每個條目，帶有檢視連結",
+      "error": "賬簿無法載入。",
+      "all": "所有",
+      "summary": "{{entries}} 條目 · {{total}} · {{proven}} 有一個鏈上交易 · {{range}}",
+      "empty": "本視窗內沒有收入條目。",
+      "payments": "{{n}} 支付",
+      "paymentOne": "1 筆支付",
+      "private": "離線記錄",
+      "more": "顯示更多 ({{left}})",
+      "addresses": "檢視地址",
+      "footnote": "鏈上條目連結到交易本身。卡支付和計劃發票沒有公開記錄，因此它們以每天的總額和支付的數量顯示。美元金額使用每筆支付的價格顯示歷史金額，使用今天的價格顯示即時 代幣 支付金額，如“什麼被計算入賬”部分所述。",
+      "missing": "不在此賬簿中，因為它們無法讀取： {{sources}}。"
+    },
+    "taxLedger": {
+      "title": "Token 稅收日誌",
+      "subtitle": "2021-23年間的每個燒燬、持有者付款和運營付款，帶有檢視的連結",
+      "summary": "{{entries}}行 · {{total}}每天在BNB價格 · 每行可在BscScan檢視",
+      "empty": "這裡什麼都沒有顯示。"
+    },
     "agents": {
       "title": "MCP 代理程式",
       "total": "總計",

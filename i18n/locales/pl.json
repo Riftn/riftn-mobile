@@ -8881,6 +8881,28 @@
     "loadFailed": "Nie udało się wczytać wydarzeń"
   },
   "stats": {
+    "ledger": {
+      "allTime": "wszystkie czas",
+      "title": "Księga przychodów",
+      "subtitle": "Wszystkie wpisy za tą liczbą przychodu, z linkiem do sprawdzenia",
+      "error": "Księga nie mogła zostać załadowana w tej chwili.",
+      "all": "Wszystko",
+      "summary": "{{entries}} wpisów · {{total}} · {{proven}} z transakcją w blockchainie · {{range}}",
+      "empty": "Brak wpisów przychodowych w tym oknie.",
+      "payments": "{{n}} płatności tego dnia",
+      "paymentOne": "1 wpłata w tym dniu",
+      "private": "rejestru zewnętrzny",
+      "more": "Pokaż więcej ({{left}} pozostało)",
+      "addresses": "Adresy do sprawdzenia",
+      "footnote": "Wpisy na łańcuchu blockchain odnoszą się do samej transakcji. Płatności kartowe i faktury planowe nie mają publicznej rejestru, więc pojawiają się jako dzienny bilans i ilość wpłat, które go tworzyły. Kwoty w USD używają ceny z dnia na dzień dla historii i ceny z dnia dzisiejszego dla żywych płatności tokenów, jak opisano w „Co jest liczone”.",
+      "missing": "Nie ma tego wpisu w tym dzienniku, ponieważ nie mogło być przeczytane: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Dziennik podatku tokenowego",
+      "subtitle": "Wszystkie spalanie, wypłaty dla posiadaczy i wypłaty operacyjne od 2021–23, z linkiem do sprawdzenia na BscScan",
+      "summary": "{{entries}} wierszy · {{total}} na BNB na każdy dzień · każdy wiersz sprawdzalny na BscScan",
+      "empty": "Nic do pokazania tutaj."
+    },
     "agents": {
       "title": "Agenci MCP",
       "total": "Razem",

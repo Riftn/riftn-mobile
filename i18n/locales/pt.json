@@ -8845,6 +8845,28 @@
     "loadFailed": "Não foi possível carregar os eventos"
   },
   "stats": {
+    "ledger": {
+      "allTime": "todo o tempo",
+      "title": "Lançador de receita",
+      "subtitle": "Cada entrada por trás da figura de receita, com um link para verificar",
+      "error": "O lançador de receita não pode ser carregado agora.",
+      "all": "Tudo",
+      "summary": "{{entries}} entradas · {{total}} · {{proven}} com uma transação em cadeia · {{range}}",
+      "empty": "Nenhuma entrada de receita nessa janela.",
+      "payments": "{{n}} pagamentos aquele dia",
+      "paymentOne": "1 pagamento naquele dia",
+      "private": "registro off-chain",
+      "more": "Mostrar mais ({{left}} restantes)",
+      "addresses": "Endereços para verificar",
+      "footnote": "As entradas na cadeia vinculam-se à própria transação. Os pagamentos com cartão e as faturas do plano não têm registro público, por isso aparecem como o total de cada dia e quantos pagamentos foram feitos. Os valores em USD usam o preço no dia do histórico e o preço de hoje para pagamentos ao vivo do tokens, conforme descrito em \"O que é contado\".",
+      "missing": "Não estão neste livro-razão agora porque não puderam ser lidos: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Razão fiscal do token",
+      "subtitle": "Todas as queimadas, pagamentos de titulares e pagamentos de operações de 2021–23, com um link para conferir",
+      "summary": "{{entries}} linhas · {{total}} ao preço do BNB em cada dia · todas as linhas verificáveis no BscScan",
+      "empty": "Nada para mostrar aqui."
+    },
     "agents": {
       "title": "Agentes MCP",
       "total": "Total",

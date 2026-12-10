@@ -8824,6 +8824,28 @@
     "loadFailed": "Kow ma se ka doni"
   },
   "stats": {
+    "ledger": {
+      "allTime": "waati bɛɛ",
+      "title": "Revenue ledger",
+      "subtitle": "Kɔntɔli bɛɛ min bɛ revenue kɔfɛ, n’a ka linki ka a filɛ",
+      "error": "Ledger tɛ se ka load sisan.",
+      "all": "Bɛɛ",
+      "summary": "{{entries}} entries · {{total}} · {{proven}} n’a ka on-chain transaction · {{range}}",
+      "empty": "Revenue entries tɛ yan sisan.",
+      "payments": "{{n}} payments o tile la",
+      "paymentOne": "Sarali 1 tile o tile",
+      "private": "off-chain record",
+      "more": "Jira ka tɛmɛ ({{left}} bɛ a tɔ)",
+      "addresses": "Addresses ka filɛ",
+      "footnote": "On-chain kɔnɔko dɔw bɛ a ka transaction yɛrɛ la. Card saraliw ani plan invoice-w tɛ ni jama ka kɔnɔko ye, o kama u bɛ bɔ a bɛɛ la tile kelen-kelen bɛɛ la ani sarali jateminɛ minw bɛ o kɔnɔ. USD ka kɔrɔw bɛ baara kɛ ni sarako ye tile min na, kɔrɔw kɔrɔw kama, ani bi sarako o ye koo ɲuman ye. saraliw kama, i n’a fɔ a bɛ “What is counted” kɔnɔ cogo min na.",
+      "missing": "A tɛ ledger in kɔnɔ sisan barisa u tun tɛ se ka kalan: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token tax ledger",
+      "subtitle": "Burn bɛɛ, holder payout ani operations payout 2021–23, ni link ye ka a filɛ",
+      "summary": "{{entries}} lines · {{total}} BNB sarako la tile kelen-kelen bɛɛ la · line bɛɛ bɛ se ka filɛ BscScan kan",
+      "empty": "Fɛn si tɛ yan ka jira."
+    },
     "agents": {
       "title": "MCP agents",
       "total": "Bɛɛ gbogbo",

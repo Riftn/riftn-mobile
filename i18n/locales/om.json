@@ -8845,6 +8845,28 @@
     "loadFailed": "Taateewwan fe'uun hin dandaʼamne"
   },
   "stats": {
+    "ledger": {
+      "allTime": "yeroo hunda",
+      "title": "Ledger galii",
+      "subtitle": "Galmee galii keessatti seera galii tokkoon tokkoon, geessituu isa sakatta'uuf waliin.",
+      "error": "Ledger yeroo ammaa seensa hin dandeenye.",
+      "all": "Hundaa",
+      "summary": "{{entries}} galmee · {{total}} · {{proven}} waliin hojii chain irratti · {{range}}",
+      "empty": "Ledger keessatti galmee galii hin jiru.",
+      "payments": "{{n}} kaffalti guyyaa sanaa",
+      "paymentOne": "1 kaffaltii guyyaa sana",
+      "private": "galmee off-chain",
+      "more": "Dabalata mul'isi ({{left}} hafe)",
+      "addresses": "Teessoo sakatta'uuf",
+      "footnote": "Galmee on-chain hojii ofii isaaniitti geessitu. Kaffalti kaardaa fi gaafatamtoonni plana galmee hawaasaa hin qabu, kanaafuu guyyaa tokkoon tokkoon walitti qabamee fi kaffalti meeqa itti hirmaate mul'ata. Hamma USD keessatti guyyaa galmee keessatti gatii guyyaa sanaa fi guyyaa ammaa kaffalti mallattoolee on-chain keessatti gatii ammaa fayyadama, akka \"Maal jedhamee jira\" jala ibsame.",
+      "missing": "Ledger kana keessatti yeroo ammaa hin jiru sababiin isaa dubbii hin dandeenye: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token tax ledger",
+      "subtitle": "Gubachuu, kaffaltii abbaa qabeenyaa fi kaffaltii hojii hunda bara 2021–23 irraa eegalee, hidhaa ilaaluuf",
+      "summary": "Sararoota {{entries}} · {{total}} gatii BNB guyyaa tokkoon tokkoon · sarara hunda BscScan irratti sakatta&#39;amuu danda&#39;u",
+      "empty": "Asitti waan agarsiisu hin jiru."
+    },
     "agents": {
       "title": "MCP agents",
       "total": "Waliigala",

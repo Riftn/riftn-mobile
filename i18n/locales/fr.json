@@ -8091,6 +8091,28 @@
     "loadFailed": "Impossible de charger les événements"
   },
   "stats": {
+    "ledger": {
+      "allTime": "depuis le début",
+      "title": "Registre des revenus",
+      "subtitle": "Chaque entrée derrière le chiffre des revenus, avec un lien pour la vérifier",
+      "error": "Le registre n’a pas pu être chargé pour le moment.",
+      "all": "Tout",
+      "summary": "{{entries}} entrées · {{total}} · {{proven}} avec une transaction on-chain · {{range}}",
+      "empty": "Aucune entrée de revenus sur cette période.",
+      "payments": "{{n}} paiements ce jour-là",
+      "paymentOne": "1 paiement ce jour-là",
+      "private": "enregistrement hors chaîne",
+      "more": "Afficher plus ({{left}} restants)",
+      "addresses": "Adresses à vérifier",
+      "footnote": "Les entrées on-chain renvoient à la transaction elle-même. Les paiements par carte et les factures d’abonnement n’ont pas de trace publique : ils apparaissent comme le total de chaque jour et le nombre de paiements qui le composent. Les montants en USD utilisent le prix du jour pour l’historique et le prix actuel pour les paiements jetons en direct, comme expliqué dans « Ce qui est compté ».",
+      "missing": "Absents de ce registre pour le moment car illisibles : {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Registre de la taxe du token",
+      "subtitle": "Chaque brûlage, versement aux détenteurs et versement aux opérations de 2021–23, avec un lien pour le vérifier",
+      "summary": "{{entries}} lignes · {{total}} au prix du BNB de chaque jour · chaque ligne vérifiable sur BscScan",
+      "empty": "Rien à afficher ici."
+    },
     "agents": {
       "title": "Agents MCP",
       "total": "Totalement",

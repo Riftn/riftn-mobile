@@ -8352,6 +8352,28 @@
     "addCoverPhoto": "कवर फोटो जोड़ा"
   },
   "stats": {
+    "ledger": {
+      "allTime": "सब समय",
+      "title": "कमाई खाता",
+      "subtitle": "Hər bir gəlir rəqəmini ardıcıllığındakı linkə baxmaq üçün.",
+      "error": "अभी खाता लोड नी होए सकलक।",
+      "all": "सब",
+      "summary": "{{entries}} एंट्री · {{total}} · {{proven}} ऑन-चेन लेनदेन संग · {{range}}",
+      "empty": "ई अवधि में कोनो कमाई एंट्री नखे।",
+      "payments": "{{n}} paimentlarin o günü",
+      "paymentOne": "ओ दिन 1 भुगतान",
+      "private": "off-chain record",
+      "more": "{{left}}",
+      "addresses": "Addresses to check",
+      "footnote": "ऑन-चेन एंट्री सीधा लेनदेन से लिंक हय। कार्ड भुगतान आउर प्लान बिल के कोनो पब्लिक रिकॉर्ड नखे, एकरले ऊ मन हर दिन के कुल आउर कतना भुगतान से बनल ओहे रूप में देखाबीं। USD में रकम इतिहास ले ओ दिन के दाम आउर लाइव टोकन भुगतान ले आइज के दाम उपयोग करेला, जइसन “का गिनल जाएला” में बताएल हय।",
+      "missing": "अभी ई खाता में नखे काहे कि पढ़ल नी जाए सकलक: {{sources}}।"
+    },
+    "taxLedger": {
+      "title": "Token tax ledger",
+      "subtitle": "Hər bir yanğın, tutmaçı ödəniş və əməliyyat ödənişinin 2021-23-cü illərə aid məlumatı, yoxlamaq üçün link.",
+      "summary": "{{entries}} satosha · {{total}} her satosha kila siku · kila satosha inaweza kuchunguzwa kwenye BscScan",
+      "empty": "assistant"
+    },
     "agents": {
       "title": "MCP एजेंटमन",
       "total": "कुल",

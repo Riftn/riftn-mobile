@@ -8938,6 +8938,28 @@
     "loadFailed": "Podujatia sa nepodarilo načítať"
   },
   "stats": {
+    "ledger": {
+      "allTime": "vždy",
+      "title": "Príjmový denník",
+      "subtitle": "Každá vstup do príjmového čísla, s odkazom na jeho preverenie",
+      "error": "Denník sa v momente nedokázal načítať.",
+      "all": "Všetko",
+      "summary": "{{entries}} vstupov · {{total}} · {{proven}} s transakciou v blockchaine · {{range}}",
+      "empty": "V tomto okne sa stále neobjavili žiadne príjmy.",
+      "payments": "{{n}} platby denne",
+      "paymentOne": "1 platba za deň",
+      "private": "Off-chain záznam",
+      "more": "Zobraziť viac ({{left}} ľavý)",
+      "addresses": "Adresy k overeniu",
+      "footnote": "Záznamy v reťazci sú odkazujúce na samotnú transakciu. Platby kartou a faktúry za plánované platby nemajú verejné záznamy, preto sa zobrazujú ako celková suma za deň a počet platbách, ktoré ju tvorili. Sumy v USD sa používajú aktuálna cena za históriu a cena za dnešné platby tokenov, ako je uvedené pod „Čo sa počíta“.",
+      "missing": "Nie sú v tomto zápisníku momentálne pretože nemohli byť prečítaní: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Záznamník tokenovej dane",
+      "subtitle": "Každá zničenie, odmena držiteľom a operácie od 2021–23, s odkazom na kontrolu",
+      "summary": "{{entries}} riadky · {{total}} na BNB na každý deň · každá riadok kontrolná na BscScan",
+      "empty": "Žiadne údaje k zobrazení."
+    },
     "agents": {
       "title": "Agenti MCP",
       "total": "Celkom",

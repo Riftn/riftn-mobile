@@ -8856,6 +8856,28 @@
     "loadFailed": "Det gick inte att läsa in evenemang"
   },
   "stats": {
+    "ledger": {
+      "allTime": "alltid",
+      "title": "Intäktsbokföring",
+      "subtitle": "Varje post bakom intäktsfiguren, med en länk för att kontrollera den",
+      "error": "Bokföringen kunde inte laddas just nu.",
+      "all": "Alla",
+      "summary": "{{entries}} poster · {{total}} · {{proven}} med en on-chain-transaktion · {{range}}",
+      "empty": "Inga intäktsposter i detta fönster.",
+      "payments": "{{n}} betalningar den dagen",
+      "paymentOne": "1 betalning den dagen",
+      "private": "off-chain-register",
+      "more": "Vis mer ({{left}} kvar)",
+      "addresses": "Adresser att kontrollera",
+      "footnote": "On-chain-posterna länkar till transaktionen själv. Kreditkortbetalningar och planinvoicer har inget offentligt register, så de visas som varje dags total och hur många betalningar som uppgjorde den. Belopp i USD använder priset den dagen för historik och dagens pris för live tokens, som beskrivs under ”Vad som räknas”.",
+      "missing": "Inte i denna bokföring just nu eftersom de inte kunde läsas: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-skattens bokföring",
+      "subtitle": "Varje bränning, innehavarinbetalning och driftsbetalning från 2021–23, med en länk för att kontrollera det",
+      "summary": "{{entries}} rader · {{total}} till BNB-priset varje dag · varje rad kontrollerbar på BscScan",
+      "empty": "Inget att visa här."
+    },
     "agents": {
       "title": "MCP-agenter",
       "total": "Totalt",

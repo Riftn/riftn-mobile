@@ -8815,6 +8815,28 @@
     "loadFailed": "We no fit load di events"
   },
   "stats": {
+    "ledger": {
+      "allTime": "all time",
+      "title": "Revenue ledger",
+      "subtitle": "Every entry behind di revenue figure, wit link fo check am",
+      "error": "Di ledger no fit load now.",
+      "all": "Ol",
+      "summary": "{{entries}} entris · {{total}} · {{proven}} wit on-chain transaksion · {{range}}",
+      "empty": "No revu entry in dis window.",
+      "payments": "{{n}} payment dat day",
+      "paymentOne": "Wen payment dat day",
+      "private": "off-chain record",
+      "more": "Show more ({{left}} remain)",
+      "addresses": "Addresses to check",
+      "footnote": "On-chain entry dem di link to di transaction yi sef. Card payment and plan invoice no get public record, so dem di show as each day yi total and how many payment make am. Amount fo USD di use di price fo dat day fo history and today price fo live token payment, as dem explain under “Weti dem di count”.",
+      "missing": "No dey for dis ledger now, because dem no fit read am: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token tax ledger",
+      "subtitle": "Every burn, holder payout and operations payout from 2021–23, wit link fo check am",
+      "summary": "{{entries}} line · {{total}} fo di BNB price fo each day · you fit check every line fo BscScan",
+      "empty": "Den no go show anyfing a here."
+    },
     "agents": {
       "title": "MCP agents",
       "total": "Total",

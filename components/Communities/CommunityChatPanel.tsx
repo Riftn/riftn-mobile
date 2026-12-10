@@ -91,6 +91,9 @@ import { findAssetRefs, stripAssetRefs } from "../../libs/asset-refs";
 import MentionSuggestions from "../common/MentionSuggestions";
 import EmojiSheet from "../Upload/EmojiSheet";
 import WhenOpened from "../ui/WhenOpened";
+import LanguageSelectModal from "../Settings/LanguageSelectModal";
+import { useComposeTranslate } from "../../hooks/useComposeTranslate";
+import { sendAIChat } from "../../services/ai.service";
 import { InlineEmoji, expandEmojiTokens } from "../common/EmojiText";
 import { ReactionArrivalScope, ReactionGlyph, RollingCount, useReactionHost } from "../ChatReactions/ReactionArrival";
 import { useMentions } from "../../hooks/useMentions";
@@ -126,6 +129,9 @@ import { stripBold } from "../../libs/bold-markup";
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const MAX_LEN = 500;
+const COMPOSER_ICON = "#A1A1AA";
+const COMPOSER_ACTIVE = "#F4F4F5";
+const COMPOSER_ICON_OFF = "#52525B";
 /** Rendered window, oldest end trimmed. Grown by the "show earlier" header. */
 const PAGE = 30;
 /** History pages a chat may pull in at open to reach where you left off. */
@@ -565,6 +571,29 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
     return pool;
   }, [messages, myAddress]);
   const mentions = useMentions(text, setText, mentionPool);
+  // Translate and Enhance, the same two buttons Public Chat's bar carries.
+  const translator = useComposeTranslate(text, setText, undefined, "chat");
+  const [enhancing, setEnhancing] = useState(false);
+  const handleEnhance = useCallback(async () => {
+    const trimmed = text.trim();
+    if (!trimmed || enhancing) return;
+    setEnhancing(true);
+    try {
+      const res = await sendAIChat({
+        messages: [
+          {
+            role: "user" as const,
+            content: `Enhance this message to be more engaging, clear, and well-written while keeping the same meaning and tone. Return ONLY the enhanced message text, nothing else.\n\nMessage: ${trimmed}`,
+          },
+        ],
+      });
+      if (res?.response) setText(res.response.trim());
+    } catch (e) {
+      console.error("[CommunityChatPanel] enhance error", e);
+    } finally {
+      setEnhancing(false);
+    }
+  }, [text, enhancing, setText]);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${community.id}:reply`, null);
   const [sending, setSending] = useState(false);
   const messageMenu = useMessageMenu<HeldLine>();
@@ -1473,50 +1502,13 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
             </View>
           )
         ) : (recorder.isRecording || recorder.isStopping) && !noteHold.current ? (
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, paddingHorizontal: 12 }}>
             <VoiceNoteRecordingOverlay recorder={recorder} />
           </View>
         ) : (
-          <>
-            {canSendMedia && !editing && (
-              <View style={styles.mediaBtns}>
-                <Pressable
-                  {...gifPress}
-                  disabled={sending || cooldown > 0}
-                  style={styles.mediaBtn}
-                  hitSlop={4}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("comments.addGif")}
-                >
-                  <Text style={styles.gifText}>{t("liveChat.attachGif")}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => void handlePickPhoto()}
-                  disabled={sending || cooldown > 0}
-                  style={styles.mediaBtn}
-                  hitSlop={4}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("liveChat.attachPhoto")}
-                  testID="community-chat-photo"
-                >
-                  <Icon name="Image" size={17} color="#A1A1AA" />
-                </Pressable>
-                {!text.trim() && (
-                  <View
-                    {...noteHandlers}
-                    style={[styles.mediaBtn, (sending || cooldown > 0) && { opacity: 0.45 }]}
-                    hitSlop={4}
-                    accessible
-                    accessibilityRole="button"
-                    accessibilityLabel={noteMode === "video"
-                      ? t("dm.videoNoteButton", { defaultValue: "Video note. Hold to record, tap for voice" })
-                      : t("dm.voiceNoteButton", { defaultValue: "Voice note. Hold to record, tap for video" })}
-                  >
-                    <Icon name={noteMode === "video" ? "Video" : "Mic"} size={17} color="#A1A1AA" />
-                  </View>
-                )}
-              </View>
-            )}
+          // Public Chat's bar: the words on top, one row of buttons under
+          // them (emoji/GIF, photo, voice, translate, enhance, send).
+          <View style={{ flex: 1 }} testID="community-chat-bar">
             <TextInput
               ref={inputRef}
               value={text}
@@ -1529,24 +1521,94 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
               style={styles.input}
               multiline
               maxLength={MAX_LEN}
+              editable={!enhancing}
             />
-            <Pressable
-              onPress={() => void handleSend()}
-              disabled={sendDisabled}
-              style={[styles.sendBtn, sendDisabled && { opacity: 0.4 }]}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel={t("dm.sendMessage")}
-            >
-              {sending ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : cooldown > 0 ? (
-                <Text style={styles.cooldownText}>{mmss(cooldown)}</Text>
-              ) : (
-                <Icon name="Send" size={15} color="#FFFFFF" />
-              )}
-            </Pressable>
-          </>
+            <View style={styles.composerRow}>
+              {canSendMedia && !editing ? (
+                <>
+                  <Pressable
+                    {...gifPress}
+                    disabled={sending || cooldown > 0}
+                    style={styles.mediaBtn}
+                    hitSlop={4}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("liveChat.attachGif")}
+                  >
+                    <Icon name="Smile" size={20} color={COMPOSER_ICON} />
+                  </Pressable>
+                  <Pressable
+                    onPress={() => void handlePickPhoto()}
+                    disabled={sending || cooldown > 0}
+                    style={styles.mediaBtn}
+                    hitSlop={4}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("liveChat.attachPhoto")}
+                    testID="community-chat-photo"
+                  >
+                    <Icon name="Image" size={20} color={COMPOSER_ICON} />
+                  </Pressable>
+                  {!text.trim() ? (
+                    <View
+                      {...noteHandlers}
+                      style={[styles.mediaBtn, (sending || cooldown > 0) && { opacity: 0.45 }]}
+                      hitSlop={4}
+                      accessible
+                      accessibilityRole="button"
+                      accessibilityLabel={noteMode === "video"
+                        ? t("dm.videoNoteButton", { defaultValue: "Video note. Hold to record, tap for voice" })
+                        : t("dm.voiceNoteButton", { defaultValue: "Voice note. Hold to record, tap for video" })}
+                    >
+                      <Icon name={noteMode === "video" ? "Video" : "Mic"} size={20} color={COMPOSER_ICON} />
+                    </View>
+                  ) : (
+                    // Typing: the mic rests (a hold would drop the words), its seat stays.
+                    <View style={styles.mediaBtn} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                      <Icon name={noteMode === "video" ? "Video" : "Mic"} size={20} color={COMPOSER_ICON_OFF} />
+                    </View>
+                  )}
+                </>
+              ) : null}
+              <Pressable
+                onPress={() => void translator.translate()}
+                onLongPress={translator.openPicker}
+                disabled={translator.busy || !text.trim()}
+                style={styles.mediaBtn}
+                hitSlop={4}
+                accessibilityRole="button"
+                accessibilityLabel={t("common.translate")}
+              >
+                {translator.busy ? <ActivityIndicator size="small" color={COMPOSER_ACTIVE} /> : <Icon name="Languages" size={20} color={text.trim() ? COMPOSER_ICON : COMPOSER_ICON_OFF} />}
+              </Pressable>
+              <Pressable
+                onPress={() => void handleEnhance()}
+                disabled={!text.trim() || enhancing}
+                style={styles.mediaBtn}
+                hitSlop={4}
+                accessibilityRole="button"
+                accessibilityLabel={t("liveChat.enhanceMessage")}
+                accessibilityState={{ disabled: !text.trim() || enhancing }}
+              >
+                {enhancing ? <ActivityIndicator size="small" color={COMPOSER_ACTIVE} /> : <Icon name="Sparkles" size={22} color={text.trim() ? COMPOSER_ACTIVE : COMPOSER_ICON_OFF} />}
+              </Pressable>
+              <Pressable
+                onPress={() => void handleSend()}
+                disabled={sendDisabled}
+                style={styles.mediaBtn}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel={t("dm.sendMessage")}
+                accessibilityState={{ disabled: sendDisabled }}
+              >
+                {sending ? (
+                  <ActivityIndicator size="small" color={COMPOSER_ACTIVE} />
+                ) : cooldown > 0 ? (
+                  <Text style={styles.cooldownText}>{mmss(cooldown)}</Text>
+                ) : (
+                  <Icon name={editing ? "Check" : "Send"} size={22} color={sendDisabled ? COMPOSER_ICON_OFF : COMPOSER_ACTIVE} />
+                )}
+              </Pressable>
+            </View>
+          </View>
         )}
         {(recorder.isRecording || recorder.isStopping) && noteHold.current ? (
           // A held voice note: the bar covers the row, which stays mounted
@@ -1573,6 +1635,19 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
           }}
         />
       )}
+
+      <WhenOpened open={translator.pickerOpen}>
+        {() => (
+          <LanguageSelectModal
+            visible={translator.pickerOpen}
+            onClose={translator.closePicker}
+            onSelect={translator.choose}
+            selected={translator.lang}
+            title={t("common.translate")}
+            subtitle=""
+          />
+        )}
+      </WhenOpened>
 
       {/* Only moderators ever open this; until then its hooks stay out of every render. */}
       <WhenOpened open={!!memberActions}>
@@ -1999,54 +2074,45 @@ const styles = StyleSheet.create({
   composer: {
     flexDirection: "row",
     alignItems: "flex-end",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingTop: 8,
+    paddingTop: 4,
     paddingBottom: 8,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.06)",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(255,255,255,0.1)",
   },
+  // Public Chat's metrics (components/LiveChat/LiveChatInput.tsx): a 52pt
+  // box for the words with no frame, then 38pt buttons spread over one row.
   input: {
-    flex: 1,
-    minHeight: 44,
-    maxHeight: 96,
+    minHeight: 52,
+    maxHeight: 128,
+    marginHorizontal: 12,
+    marginTop: 8,
+    padding: 0,
+    paddingTop: 4,
     color: "#FFFFFF",
     fontSize: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
+    lineHeight: 20,
+    includeFontPadding: false,
+    textAlignVertical: "top",
   },
-  mediaBtns: { flexDirection: "row", gap: 6 },
-  mediaBtn: {
-    minWidth: 36,
-    height: 36,
-    paddingHorizontal: 6,
+  composerRow: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.06)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-  },
-  gifText: { color: "#A1A1AA", fontSize: 11, fontWeight: "700", letterSpacing: 0.5 },
-  sendBtn: {
-    minWidth: 36,
-    height: 36,
+    justifyContent: "space-between",
     paddingHorizontal: 8,
+    paddingTop: 4,
+  },
+  mediaBtn: {
+    width: 38,
+    height: 38,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
   },
   cooldownText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
 
   noticeRow: {
     flex: 1,
+    marginHorizontal: 12,
+    marginTop: 4,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

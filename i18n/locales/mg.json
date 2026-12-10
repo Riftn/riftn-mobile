@@ -8855,6 +8855,28 @@
     "loadFailed": "Tsy voaraikitra ny hetsika"
   },
   "stats": {
+    "ledger": {
+      "allTime": "amin'ny fotoana rehetra",
+      "title": "Ny karatn'ny vola miditra",
+      "subtitle": "Ny bawaka aorian'ny tarehimarika fidiram-bola, misy rohy hitsapana azy",
+      "error": "Tsy afaka naloha ny karazan-tsoratra.",
+      "all": "Rehetra",
+      "summary": "{{entries}} fidirana · {{total}} · {{proven}} misy fifampitsarana amin'ny rindranasa · {{range}}",
+      "empty": "Tsy misy fidirana fidiram-bola amin'ity varavarankely ity.",
+      "payments": "{{n}} fandoavam-bola amin'izany andro izany",
+      "paymentOne": "1 fandoavam-bola amin'izany andro izany",
+      "private": "firaketana tsy amin'ny rindranasa",
+      "more": "Asehoy bebe kokoa ({{left}} sisa)",
+      "addresses": "Adiresy hitsapana",
+      "footnote": "Ny fidirana amin'ny rindranasa dia mifandraika amin'ny fifampitsarana mihitsy. Ny fandoavam-bola amin'ny karata sy ny faktiora amin'ny drafitra dia tsy misy firaketana ivelany, kaya dia miseho ho toy ny totalin'ny andro tsirairay sy hoe firy ny fandoavam-bola nahatonga azy. Ny vola amin'ny USD dia mampiasa ny vidiny amin'ny andro ho an'ny tantara sy ny vidiny androany ho an'ny fandoavam-bola marika mivantana, araka ny voalaza eo ambanin'ny \"Inona no isaina\".",
+      "missing": "Tsy amin'ity karazan-tsoratra ity amin'izao fotoana izao satria tsy afaka novakina: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Karazan-tsoratra ny fisarana token",
+      "subtitle": "Ny nodorana, ny fandoavam-bola tompon-daka ary ny fandoavam-bola fiasan'ny 2021–23 rehetra, misy rohy hitsapana azy",
+      "summary": "{{entries}} bawaka · {{total}} amin'ny vidiny BNB amin'ny andro tsirairay · ny bawaka rehetra azo tsapain-tanana amin'ny BscScan",
+      "empty": "Tsy misy haseho eto."
+    },
     "agents": {
       "title": "Mpandraharaha MCP",
       "total": "Total",

@@ -8224,6 +8224,28 @@
     "loadFailed": "Kon evenementen niet laden"
   },
   "stats": {
+    "ledger": {
+      "allTime": "sinds het begin",
+      "title": "Inkomstenregister",
+      "subtitle": "Elke post achter het inkomstencijfer, met een link om die te controleren",
+      "error": "Het register kon nu niet worden geladen.",
+      "all": "Alles",
+      "summary": "{{entries}} posten · {{total}} · {{proven}} met een on-chain transactie · {{range}}",
+      "empty": "Geen inkomstenposten in deze periode.",
+      "payments": "{{n}} betalingen die dag",
+      "paymentOne": "1 betaling die dag",
+      "private": "off-chain registratie",
+      "more": "Meer tonen (nog {{left}})",
+      "addresses": "Adressen om te controleren",
+      "footnote": "On-chain posten linken naar de transactie zelf. Kaartbetalingen en abonnementsfacturen hebben geen openbaar spoor, dus die verschijnen als het totaal per dag en het aantal betalingen daarin. Bedragen in USD gebruiken de prijs van die dag voor de geschiedenis en de prijs van vandaag voor live tokens, zoals beschreven onder ‘Wat wordt meegeteld’.",
+      "missing": "Nu niet in dit register omdat ze niet konden worden gelezen: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Register van de tokenbelasting",
+      "subtitle": "Elke verbranding, uitbetaling aan houders en uitbetaling aan operaties van 2021–23, met een link om die te controleren",
+      "summary": "{{entries}} regels · {{total}} tegen de BNB-prijs van elke dag · elke regel te controleren op BscScan",
+      "empty": "Hier is niets te tonen."
+    },
     "agents": {
       "title": "MCP agenten",
       "total": "Totaal",

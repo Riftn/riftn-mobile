@@ -8852,6 +8852,28 @@
     "loadFailed": "Evenimentele nu au putut fi încărcate"
   },
   "stats": {
+    "ledger": {
+      "allTime": "toate timpurile",
+      "title": "Ladirea de venit",
+      "subtitle": "Fiecare intrare din spatele cifrei de venit, cu o legătură pentru a verifica",
+      "error": "Ladirea nu a putut fi încărcată în prezent.",
+      "all": "Toate",
+      "summary": "{{entries}} intrări · {{total}} · {{proven}} cu o tranzacție în lanț · {{range}}",
+      "empty": "Nu există intrări de venit în această fereastră.",
+      "payments": "{{n}} plăți pentru ziua aceea",
+      "paymentOne": "1 plată pentru ziua aceea",
+      "private": "înregistrare off-chain",
+      "more": "Arată mai multe ({{left}} rămase)",
+      "addresses": "Adrese pentru verificare",
+      "footnote": "Intrările în lanț linkhează la tranzacția însăși. Plățile cu card și facturile de plan nu au un înregistrare publică, astfel că apar ca totalul zilei și numărul de plăți care l-au format. Sumele în USD folosesc prețul din ziua respectivă pentru istoric și prețul de astăzi pentru plățile tokenuri în timp real, cum se descrie sub „Ce se numără”.",
+      "missing": "Nu sunt în acest registru în momentul de față deoarece nu au putut fi citite: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Registru de taxă de token",
+      "subtitle": "Fiecare ardere, plata deținătorilor și plata operațiunilor din 2021–23, cu un link pentru a verifica",
+      "summary": "{{entries}} linii · {{total}} la prețul BNB din fiecare zi · fiecare linie verificabilă pe BscScan",
+      "empty": "Nu există nimic de arătat aici."
+    },
     "agents": {
       "title": "Agenți MCP",
       "total": "Total",

@@ -8087,6 +8087,28 @@
     "loadFailed": "No se pudieron cargar los eventos"
   },
   "stats": {
+    "ledger": {
+      "allTime": "desde el inicio",
+      "title": "Libro de ingresos",
+      "subtitle": "Cada entrada detrás de la cifra de ingresos, con un enlace para comprobarla",
+      "error": "No se ha podido cargar el libro ahora mismo.",
+      "all": "Todo",
+      "summary": "{{entries}} entradas · {{total}} · {{proven}} con una transacción en cadena · {{range}}",
+      "empty": "No hay entradas de ingresos en este periodo.",
+      "payments": "{{n}} pagos ese día",
+      "paymentOne": "1 pago ese día",
+      "private": "registro fuera de la cadena",
+      "more": "Mostrar más (quedan {{left}})",
+      "addresses": "Direcciones para comprobar",
+      "footnote": "Las entradas en cadena enlazan a la propia transacción. Los pagos con tarjeta y las facturas de planes no tienen registro público, así que aparecen como el total de cada día y cuántos pagos lo forman. Los importes en USD usan el precio del día para el historial y el precio de hoy para los pagos en tokens en vivo, como se explica en «Qué se cuenta».",
+      "missing": "No están en este libro ahora mismo porque no se pudieron leer: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Libro del impuesto del token",
+      "subtitle": "Cada quema, pago a holders y pago a operaciones de 2021–23, con un enlace para comprobarlo",
+      "summary": "{{entries}} líneas · {{total}} al precio del BNB de cada día · cada línea se puede comprobar en BscScan",
+      "empty": "No hay nada que mostrar aquí."
+    },
     "agents": {
       "title": "Agentes MCP",
       "total": "Total",

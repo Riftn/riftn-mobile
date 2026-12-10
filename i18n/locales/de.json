@@ -8884,6 +8884,28 @@
     "loadFailed": "Events konnten nicht geladen werden"
   },
   "stats": {
+    "ledger": {
+      "allTime": "jederzeit",
+      "title": "Erlös-Ledger",
+      "subtitle": "Jeder Eintrag hinter der Umsatzzahl, mit einem Link zur Überprüfung",
+      "error": "Das Hauptbuch konnte im Moment nicht geladen werden.",
+      "all": "Alle",
+      "summary": "{{entries}} Einträge · {{total}} · {{proven}} mit einer On-Chain-Transaktion · {{range}}",
+      "empty": "Keine Umsatzeinträge in diesem Fenster.",
+      "payments": "{{n}} Zahlungen an diesem Tag",
+      "paymentOne": "1 Zahlung an diesem Tag",
+      "private": "off-Chain-Datensatz",
+      "more": "Mehr anzeigen ({{left}} links)",
+      "addresses": "Zu überprüfende Adressen",
+      "footnote": "On-Chain-Einträge verweisen auf die Transaktion selbst. Kartenzahlungen und Planrechnungen haben keine öffentlichen Aufzeichnungen, daher erscheinen sie als Gesamtsumme für jeden Tag und wie viele Zahlungen sie getätigt haben. Beträge in USD verwenden den Preis am Tag für die Historie und den heutigen Preis für Live-Tokens, wie unter „Was gezählt wird“ beschrieben.",
+      "missing": "Im Moment nicht in diesem Hauptbuch, da sie nicht gelesen werden konnten: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-Tax-Ledger",
+      "subtitle": "Jeder Burn, Haltedividende und Betriebsdividende von 2021–23, mit einem Link, um es zu überprüfen",
+      "summary": "{{entries}} Zeilen · {{total}} am BNB-Preis pro Tag · jeder Eintrag überprüfbar auf BscScan",
+      "empty": "Hier ist nichts zu sehen."
+    },
     "agents": {
       "title": "MCP-Agenten",
       "total": "Gesamt",

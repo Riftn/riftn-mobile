@@ -8832,6 +8832,28 @@
     "loadFailed": "Üritusi ei õnnestunud laadida"
   },
   "stats": {
+    "ledger": {
+      "allTime": "kogu aeg",
+      "title": "Tulude register",
+      "subtitle": "Iga tulunumbri taga olev kanne koos lingiga selle kontrollimiseks",
+      "error": "Registrit ei õnnestunud hetkel laadida.",
+      "all": "Kõik",
+      "summary": "{{entries}} kannet · {{total}} · {{proven}} ahelasisese tehinguga · {{range}}",
+      "empty": "Selles ajavahemikus tulukandeid pole.",
+      "payments": "{{n}} makset sel päeval",
+      "paymentOne": "1 makse sel päeval",
+      "private": "ahelaväline kirje",
+      "more": "Kuva rohkem ({{left}} jäänud)",
+      "addresses": "Kontrollitavad aadressid",
+      "footnote": "Ahelasisesed kanded viitavad tehingule endale. Kaardimaksetel ja arvetel puudub avalik kirje, seega kuvatakse need iga päeva kogusummana ja maksete arvuna. USD-summade puhul kasutatakse ajalooliste andmete jaoks maksepäeva kurssi ja reaalajas žetooni puhul tänast kurssi, nagu on kirjeldatud jaotises „Mida arvestatakse“.",
+      "missing": "Hetkel selles registris ei ole, kuna neid ei õnnestunud lugeda: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Tokeni maksude raamat",
+      "subtitle": "Iga põletamine, hoidja makse ja operatsiooni makse aastatel 2021–23, linki kontrollida",
+      "summary": "{{entries}} reid · {{total}} iga päev BNB hinnaga · iga rea kontrollitav BscScan",
+      "empty": "Ei ole midagi näha."
+    },
     "agents": {
       "title": "MCP-agendid",
       "total": "Kokku",
