@@ -24,6 +24,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { VIDEO_SPEEDS } from "../../libs/post-video-edits";
 import { setPlayerProp } from "../../libs/playerProps";
 import { MediaControlIcon } from "../common/MediaControlGlyph";
@@ -256,6 +257,7 @@ function DmVideoStudio({
 
   const held = useRef(false);
   const player = useVideoPlayer(visible && isVideo ? uri : null, (p) => {
+    mixWhileSilent(p);
     p.loop = false;
     p.muted = true;
     p.timeUpdateEventInterval = 0.1;

@@ -574,8 +574,10 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     // even a muted one, so a feed card created with it on stopped the viewer's
     // own music the moment the app opened and the first clip autoplayed.
     // Feed cards get the flag once they play with sound (backgroundVideoAudio).
+    // The post page too gets the flag only once it plays with sound: a muted
+    // post page opened from the feed stopped music the same way.
     p.staysActiveInBackground = postPageRef.current;
-    p.showNowPlayingNotification = postPageRef.current;
+    p.showNowPlayingNotification = false;
     p.loop = getIsLooping();
     p.muted = getCachedMuted();
     applyVideoVolume(p, getVolume());
@@ -1361,7 +1363,9 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
     if (!ownsVideo || !player) return;
     const keep = postPage || isPictureInPicturePlayer(player);
     player.staysActiveInBackground = keep;
-    player.showNowPlayingNotification = keep;
+    // Now Playing only for picture in picture here; sound sets it otherwise
+    // (libs/backgroundVideoAudio). A muted player with it on stops other apps' music.
+    if (isPictureInPicturePlayer(player)) player.showNowPlayingNotification = true;
   }, [player, ownsVideo, postPage]);
 
   const isLooping = useMediaLooping();

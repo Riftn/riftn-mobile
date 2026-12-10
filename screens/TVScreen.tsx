@@ -35,7 +35,6 @@ import { DeHubLoader } from "../components/DeHubLoader";
 import { Image } from "expo-image";
 import { VideoView, useVideoPlayer, type VideoPlayer } from "expo-video";
 import PictureInPictureButton from "../components/common/PictureInPictureButton";
-import { configureForBackgroundPlayback, releaseBackgroundPlayback } from "../libs/audioSession";
 import { FULLSCREEN_BUFFER_OPTIONS } from "../libs/videoBuffering";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
@@ -86,7 +85,6 @@ const ChannelPlayer: React.FC<{ channel: TVChannel | null; onClose: () => void }
 
   const player: VideoPlayer = usePersistentVideoPlayer(channel?.streamUrl ?? null, (p) => {
     p.staysActiveInBackground = true;
-    p.showNowPlayingNotification = true;
     p.loop = false;
     p.bufferOptions = FULLSCREEN_BUFFER_OPTIONS;
     if (canStartVideo(p)) p.play();
@@ -98,11 +96,8 @@ const ChannelPlayer: React.FC<{ channel: TVChannel | null; onClose: () => void }
     return () => sub.remove();
   }, [player]);
 
-  useEffect(() => {
-    if (!channel) return;
-    configureForBackgroundPlayback().catch(() => {});
-    return () => { releaseBackgroundPlayback().catch(() => {}); };
-  }, [channel]);
+  // The sound session and lock-screen controls follow the sound
+  // (libs/backgroundVideoAudio), so a muted channel never stops other apps' music.
 
   // A dead stream is the normal failure here — surface it and tell the backend,
   // which is how web keeps the verified channel list clean.

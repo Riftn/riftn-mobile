@@ -8,6 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Modal, PanResponder, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import * as VideoThumbnails from "expo-video-thumbnails";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
@@ -55,6 +56,7 @@ export default function VideoTrimSheet({ uri, duration, initial, onClose, onAppl
   range.current = { start, end };
 
   const player = useVideoPlayer(uri, (p) => {
+    mixWhileSilent(p);
     p.loop = false;
     p.muted = false;
     p.timeUpdateEventInterval = 0.1;

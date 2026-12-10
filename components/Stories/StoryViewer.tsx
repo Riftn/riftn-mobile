@@ -27,6 +27,7 @@ import { Image } from "expo-image";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useAudioPlayer } from "expo-audio";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -265,6 +266,7 @@ export default function StoryViewer({
   // Video.
   const videoUri = item?.type === "video" ? item.mediaUrl : null;
   const player = useVideoPlayer(videoUri, (p) => {
+    mixWhileSilent(p);
     p.loop = false;
     p.timeUpdateEventInterval = 0.1;
   });

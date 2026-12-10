@@ -109,7 +109,6 @@ import { LIGHT_PAGE_FILL } from "../theme/colors";
 import { useSettledVideoSource } from "../hooks/useSettledVideoSource";
 import { useSettledPagerIndex } from "../hooks/useSettledPagerIndex";
 import PictureInPictureButton from "../components/common/PictureInPictureButton";
-import { configureForBackgroundPlayback, releaseBackgroundPlayback } from "../libs/audioSession";
 import { setPlayerProp } from "../libs/playerProps";
 import { setThemeBackdropVisible } from "../libs/themeBackdrop";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
@@ -3174,11 +3173,8 @@ const ShortsViewerScreen = () => {
   // that was already playing, which froze it for a beat on every swipe.
   const viewerPlaybackAllowed = useFeedPlaybackAllowed();
   const prefetchNearby = viewerPlaybackAllowed && !isThermallyConstrained();
-  useEffect(() => {
-    if (!viewerPlaybackAllowed) return;
-    configureForBackgroundPlayback().catch(() => {});
-    return () => { releaseBackgroundPlayback().catch(() => {}); };
-  }, [viewerPlaybackAllowed]);
+  // libs/backgroundVideoAudio takes it once a short plays with sound and holds
+  // it across swipes; a muted viewer leaves other apps' music playing.
   // The viewer is opaque black, so a live theme scene behind it (a WebGL
   // page under the navigator) was drawing every frame for nobody. Pause it
   // while the viewer is in front; it carries on from where it was.

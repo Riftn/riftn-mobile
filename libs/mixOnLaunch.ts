@@ -1,5 +1,6 @@
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { releaseBackgroundPlayback } from "./audioSession";
+import { mixWhenSilent } from "./mixWhenSilent";
 
 /**
  * Open the app without stopping the viewer's music.
@@ -21,6 +22,15 @@ export function mixWithOtherAppsOnLaunch(): void {
   if (done || Platform.OS !== "ios") return;
   done = true;
   void releaseBackgroundPlayback().catch(() => {});
+  // Coming back to the app is an "open" too: a session something took before
+  // the app was left must not stop the music the viewer started meanwhile.
+  try {
+    AppState?.addEventListener?.("change", (state) => {
+      if (state === "active") mixWhenSilent();
+    });
+  } catch {
+    // No AppState (tests that mock react-native partly).
+  }
 }
 
 mixWithOtherAppsOnLaunch();

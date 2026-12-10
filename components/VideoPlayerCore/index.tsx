@@ -47,10 +47,6 @@ import { useVideoSegments, segmentAt } from '../../hooks/useVideoSegments';
 import { registerVideoClock } from '../../libs/video-clock';
 import { useTranslation } from 'react-i18next';
 import { toastInfo } from '../../libs';
-import {
-  configureForBackgroundPlayback,
-  releaseBackgroundPlayback,
-} from '../../libs/audioSession';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import TopControls from './TopControls';
 import PictureInPictureButton from '../common/PictureInPictureButton';
@@ -296,7 +292,10 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
     // purpose — the live-stream viewer — never on a feed card. Backgrounding
     // it should move the sound to the lock screen, not end it.
     p.staysActiveInBackground = true;
-    p.showNowPlayingNotification = true;
+    // No Now Playing flag here: the lock-screen controls come from
+    // libs/backgroundVideoAudio once this plays with sound. On iPhone a muted
+    // player carrying the flag keeps the whole session from mixing, which
+    // stopped other apps' music.
     p.bufferOptions = liveMode ? LIVE_BUFFER_OPTIONS : FULLSCREEN_BUFFER_OPTIONS;
   });
   const player = sharedLivePlayer ?? ownPlayer;
@@ -360,7 +359,6 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       sharedLivePlayer.muted = muted ?? getCachedMuted();
       sharedLivePlayer.timeUpdateEventInterval = PLAYER_CONSTANTS.TIME_UPDATE_INTERVAL;
       sharedLivePlayer.staysActiveInBackground = true;
-      sharedLivePlayer.showNowPlayingNotification = true;
       if (sharedLivePlayer.playing && sourceUrl) setFirstFrameSource(sourceUrl);
     } catch {}
     // `muted` changes are applied by the mute handlers below.
@@ -871,26 +869,9 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
     };
   }, [showAndScheduleHide, clearHideTimer, player, liveMode, sourceUrl]);
 
-  // Configure audio to play even if device is on silent (iOS), and to keep
-  // playing once the app is backgrounded.
-  //
-  // This used to pass `shouldPlayInBackground: fullscreen`, which meant the
-  // sound survived leaving the app only if you happened to be in fullscreen at
-  // that moment — the same stream, watched inline, stopped dead. Nothing about
-  // the fullscreen flag says anything about whether the user wants to keep
-  // listening, so it never should have been the condition.
-  useEffect(() => {
-    configureForBackgroundPlayback().catch((error) => {
-      logger.warn('[VideoPlayerCore] configureForBackgroundPlayback failed:', error);
-    });
-
-    return () => {
-      // Hand the category back on the way out. It is global to the process and
-      // the last writer wins, so leaving it background-capable would quietly
-      // change the terms for whatever plays next.
-      releaseBackgroundPlayback().catch(() => {});
-    };
-  }, []);
+  // The sound session is taken by libs/backgroundVideoAudio the moment this
+  // plays with sound, and handed back once it stops. Taking it on mount, even
+  // while muted, stopped the viewer's own music on iPhone.
 
   // Progress bar press handler
   const handleProgressBarPress = useCallback(
