@@ -872,7 +872,8 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   // Feed cards play on the card, with the animation. A song still playing when
   // its card scrolls away moves to the corner player instead of stopping, so
   // it keeps going with its controls on screen. Leaving the screen (another
-  // tab or page) still stops it, as before.
+  // tab, Search, a page) does the same: the song carries on in the corner
+  // instead of stopping (Requests board fee75d4e).
   const popOutRef = useRef<() => void>(() => {});
   const isPlayingRef = useRef(isPlaying);
   isPlayingRef.current = isPlaying;
@@ -882,7 +883,9 @@ const AudioPostPlayerComponent: React.FC<AudioPostPlayerProps> = ({
   useEffect(() => {
     if (isVisible && isFocused) return;
     if (!ownsPlayerRef.current() || postMediaIsTransferring(audioSession)) return;
-    if (!isVisible && isFocused && !postPage && isPlayingRef.current && !isFullscreenRef.current && playerRef.current) {
+    const leftScreen = !isFocused;
+    const scrolledAway = !isVisible && !postPage;
+    if ((leftScreen || scrolledAway) && isPlayingRef.current && !isFullscreenRef.current && playerRef.current) {
       popOutRef.current();
       return;
     }

@@ -595,8 +595,9 @@ export default function PostInfoScreen() {
           </Section>
         )}
 
-        {/* Who reacted - only the author gets person rows */}
-        {isOwner && onTab("audience") && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
+        {/* Who reacted - only the author gets person rows. On the first tab
+            too, so the likes are there the moment Info opens. */}
+        {isOwner && onTab("overview", "audience") && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
 
         {isPPV && DIGITAL_PURCHASES_ENABLED && onTab("earnings") && (
           <Section title={t("postInfo.payPerView")}>
