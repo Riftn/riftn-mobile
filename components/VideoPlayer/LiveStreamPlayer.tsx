@@ -118,7 +118,8 @@ import { tierFromAmount } from "../../config/gift-tiers";
 import ViewerScrubBar from "../common/ViewerScrubBar";
 import { bottomGestureGap } from "../../libs/system-edges";
 import LiveClipSheet from "../LiveViewer/LiveClipSheet";
-import { liveFirstPicture, liveViewerClosed, liveViewerHandedOver, liveViewerOpened } from "../../libs/liveStartClock";
+import { liveFirstPicture, liveViewerClosed, liveViewerFellBack, liveViewerHandedOver, liveViewerOpened } from "../../libs/liveStartClock";
+import { useSlowLiveKeyframes } from "../../libs/liveKeyframeGap";
 import StreamPetCorner from "../Pet/StreamPetCorner";
 import StreamWichMeterChip from "../games/StreamWichMeterChip";
 import HypeTrainBar from "../LiveViewer/HypeTrainBar";
@@ -1656,6 +1657,26 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (Platform.OS === "ios" && iosLiveUrl) setHlsTroubleUrl(iosLiveUrl);
   }, [iosLiveUrl]);
   const hlsFailedHere = !!iosLiveUrl && hlsTroubleUrl === iosLiveUrl;
+  // An encoder that sends a keyframe every four seconds or more (OBS on
+  // "auto") leaves WebRTC waiting that long for a picture, with HLS only
+  // tried after the wait runs out. The server knows the gap: on such a live
+  // HLS goes first. Decided before WebRTC has a picture and then kept, so a
+  // late answer never takes a playing picture away.
+  const slowKeyframeSec = useSlowLiveKeyframes(
+    Platform.OS === "ios" && isLiveEffective && !isEndedEffective && !isPlayingReplay
+      && streamEntity?.provider === "mediamtx" ? streamId : null,
+  );
+  const whepPicturedRef = useRef(false);
+  const [skipWhepFor, setSkipWhepFor] = useState<string | null>(null);
+  useEffect(() => {
+    whepPicturedRef.current = false;
+  }, [streamId]);
+  useEffect(() => {
+    if (slowKeyframeSec == null || !streamId || whepPicturedRef.current) return;
+    liveViewerFellBack("slow keyframes", slowKeyframeSec);
+    setSkipWhepFor(streamId);
+  }, [slowKeyframeSec, streamId]);
+  const skipWhep = !!streamId && skipWhepFor === streamId;
   const whepLive = useWhepStream({
     // Android plays this same HLS ladder in the home card. Prefer that proven
     // path here too: an attached WHEP track can negotiate without rendering a
@@ -1665,7 +1686,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     enabled: Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
       // The light copy carries AAC, which WebRTC cannot; it plays over HLS.
       && !lightOn
-      && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere) && !bigEvent,
+      && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere) && !bigEvent
+      // Slow keyframes: HLS first, unless AVPlayer has refused it here.
+      && (!skipWhep || hlsFailedHere),
     focused: viewerFocused,
     stream: { playbackId, provider: streamEntity?.provider },
     muted: playbackMuted,
@@ -1676,19 +1699,22 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // a different room starts the clock again.
   const clockRoomRef = useRef<string | null>(null);
   useEffect(() => {
+    if (!viewerFocused) return;
     liveViewerOpened();
     return liveViewerClosed;
-  }, []);
+  }, [viewerFocused]);
   useEffect(() => {
     if (!streamId) return;
-    if (clockRoomRef.current && clockRoomRef.current !== streamId) liveViewerOpened();
+    if (viewerFocused && clockRoomRef.current && clockRoomRef.current !== streamId) liveViewerOpened();
     clockRoomRef.current = streamId;
-  }, [streamId]);
+  }, [streamId, viewerFocused]);
   useEffect(() => {
     if (keepSharedHls) liveViewerHandedOver();
   }, [keepSharedHls]);
   useEffect(() => {
-    if (whepLive.hasPicture) liveFirstPicture("webrtc");
+    if (!whepLive.hasPicture) return;
+    whepPicturedRef.current = true;
+    liveFirstPicture("webrtc");
   }, [whepLive.hasPicture]);
   // Give AVPlayer a head start on the AAC ladder, without starting playback.
   // VideoArea acquires this same player if WebRTC gives up. If WebRTC shows a
