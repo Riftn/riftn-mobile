@@ -184,6 +184,9 @@ const NAV_ITEMS: DrawerItem[] = [
   // the other things staking buys. Browsing and adding packs is open to all.
   { icon: "Smile", labelKey: "creatorPacks.title", screen: ScreenNames.Packs },
   { icon: "Vote", labelKey: "nav.governance", screen: ScreenNames.Governance, storefrontHidden: true },
+  // Downvoted posts, bans and ban appeals. Votes are left out of the App
+  // Store build inside the screen, so the page itself stays.
+  { icon: "Scale", labelKey: "nav.moderation", screen: ScreenNames.Moderation },
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao, storefrontHidden: true },
   { icon: "Hammer", labelKey: "screens.work", screen: ScreenNames.Work, storefrontHidden: true },
   { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate, requiresAuth: true, storefrontHidden: true },
@@ -245,7 +248,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.assistant": "assistant", "nav.settings": "settings", "nav.leaderboard": "trophy",
   "nav.stats": "stats", "nav.earnings": "buy", "nav.activity": "live", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
   "stats.feedback.title": "messages", "nav.stages": "stages", "nav.featureRequests": "features", "nav.staking": "staking",
-  "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.dao": "dao",
+  "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.moderation": "moderation", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",
   "nav.market": "market", "nav.nfts": "nfts", "screens.usernames": "usernames", "screens.accounts": "accounts",
   "nav.ads": "ads", "nav.tv": "tv", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary", "nav.bridge": "bridge",

@@ -163,6 +163,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" } },
   { icon: "Vault", labelKey: "nav.staking", screen: ScreenNames.Dpay, params: { initialTab: "stake" } },
   { icon: "Vote", labelKey: "nav.governance", screen: ScreenNames.Governance },
+  { icon: "Scale", labelKey: "nav.moderation", screen: ScreenNames.Moderation },
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao },
   { icon: "Trophy", labelKey: "nav.leaderboard", screen: ScreenNames.Leaderboard },
   { icon: "Bookmark", labelKey: "nav.bookmarks", screen: ScreenNames.MyLibrary, params: { initialTab: "saved" } },

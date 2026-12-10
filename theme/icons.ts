@@ -15,7 +15,7 @@ export const THEME_ICON_KEYS = [
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'bounties',
   'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao',
   'debates', 'deep-current', 'email', 'events', 'features', 'flak-jacket', 'fractions', 'front-row',
-  'glossary', 'governance', 'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'nftmarket', 'nfts',
+  'glossary', 'governance', 'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'nfts',
   'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'precision-strike', 'profile', 'search',
   'second-wind', 'settings', 'signal-flare', 'stages', 'staking', 'stats', 'stores',
   'subscriptions', 'superpowers', 'team-up', 'timeline-bomber', 'trend-jacker',
@@ -28,7 +28,7 @@ const COLOURFUL_KEYS = new Set<string>([
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'bounties', 'bridge',
   'buy', 'careers', 'command', 'communities', 'dao', 'debates', 'email', 'events',
   'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'live', 'lock',
-  'market', 'messages', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'profile', 'search',
+  'market', 'messages', 'moderation', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'profile', 'search',
   'settings', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
   'tv', 'usernames', 'videos', 'wallet', 'wand',
 ]);

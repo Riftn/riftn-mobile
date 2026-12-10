@@ -37,6 +37,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/app/stake',
   '/app/superpowers',
   '/governance',
+  '/moderation',
   '/dao',
   '/work',
   '/affiliate',

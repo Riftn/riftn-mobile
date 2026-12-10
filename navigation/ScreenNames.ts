@@ -113,6 +113,7 @@ export enum ScreenNames {
   StreamWich = 'StreamWich',
   Gratitude = 'Gratitude',
   Debates = 'Debates',
+  Moderation = 'Moderation',
   NftMarketPro = 'NftMarketPro',
   Spend = 'Spend',
   Chestard = 'Chestard',

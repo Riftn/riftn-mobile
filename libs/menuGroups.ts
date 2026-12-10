@@ -22,7 +22,7 @@ const BASE_MENU_GROUPS: readonly (MenuGroupDef & { id: HomeMenuGroupId })[] = [
   { id: "create", labelKey: "nav.groups.create", fallback: "Create", keys: ["commandCentre.creator", "creator.editor", "nav.stages", "nav.tv", "nav.prompt", "nav.command", "nav.converter", "nav.migrate", "creatorPacks.title"] },
   { id: "discover", labelKey: "nav.groups.discover", fallback: "Discover", keys: ["nav.events", "nav.arcade", "nav.playcoins", "miniApps.store.title", "nav.leaderboard", "nav.stats", "nav.agents", "nav.creators"] },
   { id: "money", labelKey: "nav.groups.money", fallback: "Money", keys: ["nav.earnings", "nav.activity", "nav.staking", "nav.superpowers", "nav.market", "nav.nfts", "screens.usernames", "screens.accounts", "screens.work", "nav.affiliate", "nav.ads", "screens.stores"] },
-  { id: "riftn", labelKey: "nav.groups.riftn", fallback: "Riftn", keys: ["nav.featureRequests", "stats.feedback.title", "nav.governance", "nav.dao", "nav.careers", "nav.guide", "nav.glossary", "comparison.title", "nav.docs", "nav.blog", "nav.connectAi"] },
+  { id: "riftn", labelKey: "nav.groups.riftn", fallback: "Riftn", keys: ["nav.featureRequests", "stats.feedback.title", "nav.governance", "nav.moderation", "nav.dao", "nav.careers", "nav.guide", "nav.glossary", "comparison.title", "nav.docs", "nav.blog", "nav.connectAi"] },
 ];
 
 /**
