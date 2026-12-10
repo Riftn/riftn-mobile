@@ -21,7 +21,8 @@ import { Platform } from "react-native";
 const SETTLE_MS = 1200;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
-function somethingAudible(): boolean {
+/** True while anything in the app plays sound, records, broadcasts or is on a call. */
+export function somethingAudible(): boolean {
   try {
     const { hasAudioFocus } = require("./audioFocus") as typeof import("./audioFocus");
     if (hasAudioFocus()) return true;

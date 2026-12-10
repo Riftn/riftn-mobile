@@ -40,7 +40,8 @@ bundle() {
   local label="$1" dir="$WORK/$1"
   rm -rf "$dir" && mkdir -p "$dir/app"
   cp index.ts "$WORK/index.ts.orig"
-  printf '\nimport "./scripts/ios-nav/tour";\n' >> index.ts
+  # First import of all, so it sees every native module the app asks for.
+  { printf 'import "./scripts/ios-nav/native-load-probe";\n'; cat "$WORK/index.ts.orig"; printf '\nimport "./scripts/ios-nav/tour";\n'; } > index.ts
   local entry
   entry="$(node -e "require('expo/scripts/resolveAppEntry')" "$PWD" ios absolute | tail -n 1)"
   cat > "$WORK/bundle.sh" <<SH
