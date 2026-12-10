@@ -85,6 +85,9 @@ interface CommentBottomSheetProps {
    *  above it with no scrim or blur over it (or over the logo and the pill).
    *  A tap up there closes the sheet. */
   split?: boolean;
+  /** Split only: window y where the post above ends. The sheet grows up to
+   *  meet it (up to the full sheet height), so nothing shows in between. */
+  splitTopY?: number;
 }
 
 /**
@@ -123,6 +126,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   bottomOffset = 0,
   slideOffset,
   split = false,
+  splitTopY,
   placeholder,
 }) => {
   const insets = useSafeAreaInsets();
@@ -130,7 +134,10 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
   const { isMinimal, theme, skin } = useAppTheme();
   const inline = inlineHeight !== undefined;
   const { height: screenHeight } = useWindowDimensions();
-  const SHEET_HEIGHT = inlineHeight ?? screenHeight * (split ? SPLIT_FRACTION : SHEET_FRACTION);
+  const splitHeight = splitTopY !== undefined && splitTopY > 0
+    ? Math.min(screenHeight * SHEET_FRACTION, Math.max(screenHeight * SPLIT_FRACTION, screenHeight - splitTopY))
+    : screenHeight * SPLIT_FRACTION;
+  const SHEET_HEIGHT = inlineHeight ?? (split ? splitHeight : screenHeight * SHEET_FRACTION);
   const ownTranslateY = useSharedValue(SHEET_HEIGHT);
   const translateY = slideOffset ?? ownTranslateY;
   const backdropOpacity = useSharedValue(0);
