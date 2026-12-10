@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../ui/Icon';
 import { formatCount } from '../../libs/format-count';
 import { shareWithRef } from '../../libs/shareRef';
+import { KeepDarkScope } from '../../libs/jsx/tone';
 import {
   arenaInviteLink, cleanRoomCode, fetchArenaBoard,
   type ArenaBoard, type ArenaChoice, type ArenaError, type ArenaRoomInfo, type ArenaStatus,
@@ -96,7 +97,10 @@ export function ArenaLobby({
         : error ? t('arena.errorFailed')
           : '';
 
+  // The game's stage is black on every theme, so a light theme must not turn
+  // this white text dark.
   return (
+    <KeepDarkScope>
     <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Image source={art} style={styles.art} contentFit="cover" accessibilityElementsHidden importantForAccessibility="no" />
       <View style={styles.artShade} pointerEvents="none" />
@@ -220,6 +224,7 @@ export function ArenaLobby({
         </View>
       )}
     </ScrollView>
+    </KeepDarkScope>
   );
 }
 
