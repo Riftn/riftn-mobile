@@ -28,8 +28,8 @@ import { useUser } from "../context/AuthContext";
 import { dehubAuthHeaders } from "../services/ai.service";
 import { toastError, toastSuccess } from "../libs/toast";
 import { createLogger } from "../libs/logger";
-import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "./useAppTokens";
-import { buyShopItemWithAppTokens } from "../services/app-tokens.service";
+import { APP_TOKENS_QUERY_KEY } from "./useAppTokens";
+import { buyShopItemWithAppTokens, getAppTokensConfig } from "../services/app-tokens.service";
 
 const log = createLogger("useStreamShopping");
 
@@ -323,8 +323,6 @@ export function useLiveCheckout(
   const wallet = useWallet();
   const queryClient = useQueryClient();
   const key = tokenId == null ? null : String(tokenId);
-  // App tokens on: Shop items are paid from the app balance, not a wallet transfer.
-  const tokensOn = useAppTokensEnabled();
 
   const getQuote = useMutation({
     mutationFn: (target: string | { listingId: string; variantId?: string | null }) => {
@@ -332,6 +330,15 @@ export function useLiveCheckout(
       return callFn<LiveQuote>("live-checkout", { action: "quote", tokenId: key, listingId, variantId: variantId ?? undefined }, wallet).then((quote) => {
         // A checkout that doesn't know options yet would charge the base price and drop the pick.
         if (variantId && !quote?.variantId) throw new Error(i18n.t("stores.optionsCheckoutSoon", "Buying with options opens shortly. Please try again in a little while."));
+        return quote;
+      }).then(async (quote) => {
+        // App tokens on: Shop items are paid from the app balance, not a wallet
+        // transfer. Read the switch here (cached), so a drawer opened before it
+        // loaded still prices in tokens.
+        const config = await queryClient
+          .fetchQuery({ queryKey: ["app-tokens-config"], queryFn: getAppTokensConfig, staleTime: 5 * 60_000 })
+          .catch(() => null);
+        const tokensOn = !IS_APP_STORE_BUILD && config?.enabled === true;
         if (!tokensOn) return quote;
         const ready = quote.tokensCheckout === true;
         // The chain freeze doesn't apply to the app balance; a checkout that
