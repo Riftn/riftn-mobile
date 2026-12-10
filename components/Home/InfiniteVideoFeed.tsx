@@ -328,10 +328,17 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
   // covers the bottom half, so the post stays in view above it.
   const rowRef = useRef<View>(null);
   const split = useMemo<FeedSplitComments | null>(() => scrollFeed ? {
-    bringToTop: () => rowRef.current?.measureInWindow((_x, y) => {
-      const dy = y - scrollFeed.topTarget();
-      if (Math.abs(dy) > 2) scrollFeed.scrollBy(dy);
-    }),
+    bringToTop: (onPlaced) => {
+      const row = rowRef.current;
+      if (!row) { onPlaced?.(undefined); return; }
+      row.measureInWindow((_x, y, _w, h) => {
+        const dy = y - scrollFeed.topTarget();
+        // The list can't scroll above its top, so a post near the top of the
+        // feed lands lower than the chrome; report where it really ends up.
+        const moved = Math.abs(dy) > 2 ? scrollFeed.scrollBy(dy) : 0;
+        onPlaced?.(Number.isFinite(y) && Number.isFinite(h) ? y - moved + h : undefined);
+      });
+    },
   } : null, [scrollFeed]);
   return (
     <FeedSplitCommentsContext.Provider value={split}>
@@ -364,7 +371,8 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
 
 /** Scrolls the Home list for split comments; one stable object per list. */
 interface FeedScroller {
-  scrollBy: (dy: number) => void;
+  /** Scrolls by dy, clamped at the top; returns how far it really moved. */
+  scrollBy: (dy: number) => number;
   /** Window y the post's top should land on: just under the top chrome. */
   topTarget: () => number;
 }
@@ -443,7 +451,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // Where the first post sits under the chrome, read at tap time.
   const chromeInsetRef = useRef(0);
   const feedScroller = useMemo<FeedScroller>(() => ({
-    scrollBy: (dy) => listRef.current?.scrollToOffset({ offset: Math.max(0, readOffset() + dy), animated: true }),
+    scrollBy: (dy) => {
+      const from = readOffset();
+      const to = Math.max(0, from + dy);
+      listRef.current?.scrollToOffset({ offset: to, animated: true });
+      return to - from;
+    },
     topTarget: () => chromeInsetRef.current,
   }), [readOffset]);
   // Set for the life of a drag or fling. Count patches that would rewrite

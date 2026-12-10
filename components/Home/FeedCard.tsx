@@ -1510,6 +1510,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // the feed, the post slid up into the top half (see feedSplitComments).
   const feedSplit = useFeedSplitComments();
   const splitComments = !!feedSplit && !desk;
+  // Window y of the post's bottom while its split comments are open.
+  const [splitTopY, setSplitTopY] = useState<number | undefined>(undefined);
   const handleCommentPress = useCallback(() => {
     if (onCommentPressProp) {
       onCommentPressProp();
@@ -1520,8 +1522,16 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     } else if (tokenId != null) {
       // Feed comment taps open the comments over the feed; the post page
       // only opens when the post itself is tapped.
-      if (splitComments) feedSplit?.bringToTop();
-      setShowComments(true);
+      if (splitComments && feedSplit) {
+        // Open once the post's landing spot is known, so the sheet starts
+        // right under it and the next post never peeks through the gap.
+        feedSplit.bringToTop((bottomY) => {
+          setSplitTopY(bottomY);
+          setShowComments(true);
+        });
+      } else {
+        setShowComments(true);
+      }
     }
   }, [tokenId, onCommentPressProp, isLive, handleCardPress, setShowComments, splitComments, feedSplit]);
 
@@ -2552,6 +2562,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           forKids={localForKids}
           postCreator={{ address: minterAddress, displayName, username }}
           split={splitComments}
+          splitTopY={splitComments ? splitTopY : undefined}
         />
       )}
 
