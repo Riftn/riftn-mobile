@@ -7583,6 +7583,12 @@
   },
   "stores": {
     "optionsCheckoutSoon": "Seçenekli satın alma kısa süre içinde açılıyor. Lütfen biraz sonra tekrar dene.",
+    "payWithTokens": "Token ile öde",
+    "tokensSoon": "Token ile ödeme kısa süre içinde açılıyor",
+    "tokensSoonHint": "Hiçbir ücret alınmadı. Lütfen biraz sonra tekrar dene.",
+    "yourBalance": "Bakiyen",
+    "needMoreTokens": "{{amount}} token daha gerekiyor",
+    "orderPending": "Siparişin oluşturuluyor. Token'ların ayrıldı; sipariş tamamlanamazsa geri gelir.",
     "optionsLabel": "Seçenekler (beden, renk…)",
     "optionsHint": "Her seçeneğin kendi fiyatı ve stoğu olabilir. Ana fiyatı kullanmak için fiyatı boş bırak.",
     "optionNamePlaceholder": "ör. M / Kırmızı",

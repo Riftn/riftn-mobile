@@ -6911,6 +6911,12 @@
   },
   "stores": {
     "optionsCheckoutSoon": "Kopen met opties komt er zo aan. Probeer het over een poosje opnieuw.",
+    "payWithTokens": "Betalen met tokens",
+    "tokensSoon": "Betalen met tokens komt er zo aan",
+    "tokensSoonHint": "Er is niets afgeschreven. Probeer het over een poosje opnieuw.",
+    "yourBalance": "Je saldo",
+    "needMoreTokens": "Je hebt nog {{amount}} tokens nodig",
+    "orderPending": "Je bestelling wordt geplaatst. Je tokens staan apart en komen terug als het niet lukt.",
     "optionsLabel": "Opties (maat, kleur…)",
     "optionsHint": "Elke optie kan een eigen prijs en voorraad hebben. Laat de prijs leeg voor de hoofdprijs.",
     "optionNamePlaceholder": "bijv. M / Rood",
