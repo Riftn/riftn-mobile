@@ -883,7 +883,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
 
         {niTopics ? (
           <View className="pb-6">
-            <Text className="mx-6 mb-1 mt-1 text-[13px] font-semibold text-theme-neutrals-400">
+            <Text style={{ color: "#A1A1AA" }} className="mx-6 mb-1 mt-1 text-[13px] font-semibold">
               {t("postOptions.notInterestedAsk")}
             </Text>
             <OptionRow icon="Check" label={t("postOptions.notInterestedJustPost")} onPress={() => finishNotInterested({ scope: "post" })} />
