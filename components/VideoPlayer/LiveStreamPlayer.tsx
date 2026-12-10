@@ -33,6 +33,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import ReactionOverlay from "../LiveProducer/ReactionOverlay";
 import TipCoinFlight from "../LiveProducer/TipCoinFlight";
 import GiftShowOverlay from "../LiveProducer/GiftShowOverlay";
+import { bumpLiveLikes, setLiveLikes as setLiveTapTotal, useLiveLikes } from "../../libs/live-like-count";
 import { coinFlightPlan } from "../../libs/coin-flight";
 import LiveOverlayLayer from "../LiveOverlay/LiveOverlayLayer";
 import ReplayOverlayLayer from "../LiveOverlay/ReplayOverlayLayer";
@@ -1106,11 +1107,16 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     // the echo of their own reaction is dropped here rather than shown twice.
     bind(LivestreamEvents.StreamReaction as any, (data: any) => {
       if (data?.streamId !== streamId) return;
+      if (data?.likeCount != null) setLiveTapTotal(streamId, data.likeCount);
       // Suppress this device's optimistic echo, not another device on the same account.
       const type = data?.reactionType as ReactionType;
       if (data?.isOwnReaction) return;
       const rUsername = data?.user?.displayName || data?.user?.username;
       if (type) addReaction(type, rUsername, data?.weight);
+    });
+    // The live's like total, sent as this viewer joins the room.
+    bind("stream.likes" as any, (data: any) => {
+      if (data?.streamId === streamId && data?.likeCount != null) setLiveTapTotal(streamId, data.likeCount);
     });
     // Settings updates from streamer (e.g. chat toggled)
     bind(LivestreamEvents.SettingsUpdate as any, (data: any) => {
@@ -1409,15 +1415,32 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // The room hears at most one reaction from you every 350 ms: tapping is
   // applause and floats on your own screen every time, but the server keeps
   // 30 per 10 s and drops the rest, so more only wasted the socket.
+  const liveLikeTotal = useLiveLikes(streamId);
   const lastReactionSentRef = useRef(0);
+  const unsentTapsRef = useRef(0);
+  const unsentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSendReaction = useCallback((type: ReactionType) => {
     if (!streamId || !isLiveEffective || !isSignedIn || !connected) return;
     const now = Date.now();
-    if (now - lastReactionSentRef.current < 350) return;
-    lastReactionSentRef.current = now;
-    // Render the room echo once, with the sender's server-resolved badge weight.
-    socketEmitAuthed(LivestreamEvents.StreamReaction as any, { streamId, reactionType: type });
+    // Every tap counts toward the live's likes: the ones between two sends
+    // ride along with the next, up to the limit the server holds too.
+    unsentTapsRef.current += 1;
+    const send = () => {
+      if (unsentTimerRef.current) clearTimeout(unsentTimerRef.current);
+      unsentTimerRef.current = null;
+      const taps = Math.min(6, unsentTapsRef.current);
+      unsentTapsRef.current = 0;
+      if (!taps) return;
+      lastReactionSentRef.current = Date.now();
+      // Render the room echo once, with the sender's server-resolved badge weight.
+      socketEmitAuthed(LivestreamEvents.StreamReaction as any, { streamId, reactionType: type, taps });
+    };
+    const wait = 350 - (now - lastReactionSentRef.current);
+    if (wait <= 0) send();
+    // The last taps of a run go out once the gap has passed, so none are lost.
+    else if (!unsentTimerRef.current) unsentTimerRef.current = setTimeout(send, wait);
   }, [streamId, isLiveEffective, isSignedIn, connected, socketEmitAuthed]);
+  useEffect(() => () => { if (unsentTimerRef.current) clearTimeout(unsentTimerRef.current); }, []);
 
   // First-load redirect: if not ended and current user is owner, go to LiveProducer
   // Uses isOwner from streamEntity (set by backend) — no extra checkIfBroadcastOwner call needed
@@ -1469,6 +1492,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       // it is no longer the ONLY source: a viewer whose socket had dropped, or
       // who was never in the room, tapped and saw nothing at all.
       launchReaction('LIKE', liveReactionWeight);
+      if (streamId && isLiveEffective) bumpLiveLikes(streamId);
       handleSendReaction('LIKE');
     });
     // Tapping again is applause, never an unlike: the post's like is cast on
@@ -1490,6 +1514,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const handleStripReaction = useCallback((type: ReactionType) => {
     requireAuth(() => {
       launchReaction(type, liveReactionWeight);
+      if (streamId && isLiveEffective) bumpLiveLikes(streamId);
       handleSendReaction(type);
     });
     const post = STRIP_TO_POST_REACTION[type];
@@ -2683,6 +2708,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 // A viewer watching a live is one of its audience, so never "0 here".
                 viewerCount={Math.max(liveViewers ?? 0, audience?.watching ?? 0, ownerStatus === "viewer" && isLiveEffective ? 1 : 0)}
                 giftTotal={resolvedTotalTips}
+                likeTotal={liveLikeTotal}
+                likesFor={streamId || undefined}
                 pointsBalance={pointsBalance}
                 onPointsPress={openRewards}
                 faces={audienceFaces}
@@ -2833,7 +2860,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         )}
 
         {/* Floating Reaction Bubbles - right side */}
-        <ReactionOverlay flow={reactionFlow} />
+        <ReactionOverlay flow={reactionFlow} counterFor={streamId || undefined} />
 
         {/* The creator's widgets, placed against the picture. Mounted only for
             a creator who has saved an overlay at least once (version > 0), so a
