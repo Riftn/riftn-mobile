@@ -37,6 +37,7 @@ import {
   toggleAudioPost,
   toggleAudioQueueShuffle,
   useAudioPostPlayback,
+  STATUS_TICK_MS,
 } from "../../libs/audio-post-playback";
 import { formatCount } from "../../libs/format-count";
 import { ScrubSurface, SeekBar, fmtDuration, useSeekSurface } from "./AudioPostPlayer";
@@ -57,10 +58,13 @@ const AudioPostMiniPlayer: React.FC = () => {
   const progressRef = useRef(0);
   progressRef.current = progress;
 
+  // Ticks come four times a second; playing, the bar glides from one to the
+  // next rather than hopping.
+  const glideMs = isPlaying ? STATUS_TICK_MS : 100;
   useEffect(() => {
     if (draggingRef.current) return;
-    position.value = withTiming(progress, { duration: 100, easing: Easing.linear });
-  }, [progress, position]);
+    position.value = withTiming(progress, { duration: glideMs, easing: Easing.linear });
+  }, [progress, position, glideMs]);
 
   // Identity-stable, every one: they feed a PanResponder built in a useMemo.
   const onScrubStart = useCallback(() => {

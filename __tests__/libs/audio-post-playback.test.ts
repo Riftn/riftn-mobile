@@ -11,6 +11,7 @@ import {
   takeBackAudioPost,
   toggleAudioPost,
 } from "../../libs/audio-post-playback";
+import { visualActivity } from "../../libs/visualActivity";
 
 const mockCreateAudioPlayer = jest.fn();
 
@@ -120,7 +121,7 @@ describe("libs/audio-post-playback", () => {
     popOutAudioPost({ track, player: null, volume: 1, startAt: 0.4 });
     await flush();
 
-    expect(mockCreateAudioPlayer).toHaveBeenCalledWith({ uri: track.audioUrl }, { updateInterval: 100 });
+    expect(mockCreateAudioPlayer).toHaveBeenCalledWith({ uri: track.audioUrl }, { updateInterval: 250 });
     expect(getAudioPostPlaybackState().isLoading).toBe(true);
     expect(getAudioPostPlaybackState().progress).toBeCloseTo(0.4);
 
@@ -194,11 +195,38 @@ describe("libs/audio-post-playback", () => {
 
     player.playing = false;
     player.tick();
-    player.tick();
-    player.tick();
     expect(getAudioPostPlaybackState().isPlaying).toBe(true);
     player.tick();
     expect(getAudioPostPlaybackState().isPlaying).toBe(false);
+  });
+
+  it("publishes no playhead ticks while the app is in the background", async () => {
+    // Clear of the settle window a seek in an earlier test left behind.
+    const later = Date.now() + 10_000;
+    const clock = jest.spyOn(Date, "now").mockReturnValue(later);
+    const player = fakePlayer();
+    popOutAudioPost({ track, player: player as any, volume: 1 });
+    await flush();
+    player.tick({ currentTime: 30 });
+    expect(getAudioPostPlaybackState().currentTime).toBe(30);
+
+    visualActivity.setForeground(false);
+    player.currentTime = 40;
+    player.tick();
+    player.tick({ currentTime: 45 });
+    expect(getAudioPostPlaybackState().currentTime).toBe(30);
+    // Play state still goes through: the lock screen can pause it.
+    player.playing = false;
+    player.tick();
+    player.tick();
+    expect(getAudioPostPlaybackState().isPlaying).toBe(false);
+
+    // Back on screen: the playhead jumps to where the track really is.
+    player.currentTime = 50;
+    visualActivity.setForeground(true);
+    expect(getAudioPostPlaybackState().currentTime).toBe(50);
+    expect(getAudioPostPlaybackState().progress).toBe(0.5);
+    clock.mockRestore();
   });
 
   it("seeks through the player and holds the published position until it settles", async () => {
