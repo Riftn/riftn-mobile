@@ -30,6 +30,7 @@ export { SETTLED_LIVE_OFFSET_SEC, startReloadedLiveBehindEdge } from "./videoBuf
 import { releaseAfterPictureInPicture } from './pictureInPicture';
 import { shareAudioWhenSilent } from "./videoAudioMixing";
 import { perfMark } from "./perfTrace";
+import { measureLiveWatch } from "./liveWatchMeter";
 
 interface Entry {
   player: VideoPlayer;
@@ -280,7 +281,8 @@ function entryFor(url: string, source?: VideoSource): Entry {
     tuneForLatency(player, url);
     const unsettle = settleBehindLiveOnStall(player, url);
     const unreport = reportStalls(player, url);
-    entry = { player, refs: 0, unwatch: () => { unsettle(); unreport(); } };
+    const unmeasure = measureLiveWatch(player, url);
+    entry = { player, refs: 0, unwatch: () => { unsettle(); unreport(); unmeasure(); } };
     entries.set(url, entry);
     // Nobody may claim it (the render that asked was thrown away); the grace
     // cleans it up rather than leaking a native player.
