@@ -100,7 +100,7 @@ jest.mock('../../components/FanBadge/FanBadgeArt', () => ({ FanBadgeArt: () => n
 
 const destinations = [
   ['nav.profile', 'Profile'], ['nav.explore', 'Explore', true],
-  ['nav.prompt', 'Prompt'], ['nav.notifications', 'Notifications'], ['nav.messages', 'DM', true],
+  ['nav.notifications', 'Notifications'], ['nav.messages', 'DM', true],
   ['nav.communities', 'Communities'], ['nav.assistant', 'AIChat', true], ['nav.settings', 'AccountSettings'],
   ['nav.leaderboard', 'Leaderboard'], ['nav.stats', 'Stats'], ['nav.bookmarks', 'MyLibrary', false, { initialTab: 'saved' }],
   ['nav.command', 'CommandCentre'], ['nav.wallet', 'Dpay', false, { initialTab: 'wallet' }],
@@ -114,6 +114,12 @@ const destinations = [
 ] as const;
 
 beforeEach(() => { jest.clearAllMocks(); mockSignedIn = true; mockWallet = '0xmember'; mockBalance = 500; mockDigitalPurchasesEnabled = true; mockActiveScreen = 'DM'; mockMenuLayout = 'sections'; mockLedger.enabled = false; mockLedger.balance = '0'; });
+
+it('keeps the Feed Builder out of the menu for now', () => {
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  expect(view.queryByLabelText('nav.prompt')).toBeNull();
+  expect(view.queryByLabelText('nav.feedBuilder')).toBeNull();
+});
 
 it.each(['nav.governance', 'nav.tv', 'nav.converter'])('leaves %s out of the App Store build', (label) => {
   mockDigitalPurchasesEnabled = false;

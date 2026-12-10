@@ -81,8 +81,8 @@
   "collected": {"tab": "Collected", "walletTitle": "NFTs", "all": "All", "chains": "Chains", "showOnProfile": "Show on my profile", "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.", "showOnProfileOff": "Only you can see your Collected tab.", "private": "Collected is private", "privateBody": "This person keeps the NFTs they hold to themselves.", "error": "Could not read NFTs right now", "emptyOwn": "No NFTs in your wallet yet", "empty": "No NFTs yet", "emptyBody": "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.", "someFailed": "Could not read {{chains}} right now.", "more": "Show more", "settingsTitle": "Show my NFTs on my profile", "settingsDesc": "Your Collected tab lists the NFTs your wallet holds on every chain."},
   "feedView": {
     "label": "View",
-    "posts": "Posts",
-    "list": "List",
+    "posts": "Focused",
+    "list": "Wide",
     "grid": "Grid",
     "views": "{{views}} views",
     "live": "LIVE",
@@ -260,6 +260,10 @@
     "offNote": "Off. Tap Translate on any post when you want one. Turn it back on in Settings > Appearance.",
     "on": "On",
     "off": "Off"
+  },
+  "feedPostBg": {
+    "title": "Post backgrounds in feeds",
+    "desc": "Show the background a creator picked for their text posts on Home and other feeds, not just on their profile."
   },
   "readLanguages": {
     "title": "Languages I read",
@@ -1936,6 +1940,7 @@
     "affiliate": "Affiliate",
     "ads": "Ads",
     "prompt": "Prompt",
+    "feedBuilder": "Feed Builder",
     "tv": "Live TV",
     "arcade": "Arcade",
     "converter": "Converter",
@@ -7203,6 +7208,7 @@
   },
   "arcade": {
     "voice": {"people": "Voice chat", "micOn": "Mic on", "micOff": "Mic off", "everyone": "Everyone in the room can hear you", "nearby": "Players near you can hear you", "joining": "Joining voice…", "soon": "Voice chat switches on soon", "failed": "Voice could not connect. Tap the mic to try again.", "signIn": "Sign in to use voice", "signInButton": "Sign in", "micBlockedApp": "Allow Riftn to use the microphone in your phone settings", "micBlocked": "Allow the microphone for this site to talk", "tapToHear": "Tap to hear voices", "empty": "Nobody else is here yet", "talking": "Talking", "tooFar": "Too far to hear", "notInVoice": "Not in voice", "mutedByYou": "Muted", "mutePlayer": "Mute {{name}}", "unmutePlayer": "Unmute {{name}}", "hint": "Tap the mic to leave it on. Hold it to talk only while pressed."},
+    "goLive": {"button": "Go live", "playing": "Playing {{game}}", "backToGame": "Back to game", "live": "LIVE", "showStream": "Show stream"},
     "riftnOriginals": "Riftn originals",
     "otherGames": "Other games",
     "hideListing": "Hide from Arcade",

@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   postBgHost: { borderRadius: FEED_BENTO_RADIUS, overflow: "hidden" },
   // The flat text post spans the screen; on a backdrop it gets the feed's gutter.
   postBgHostFlat: { marginHorizontal: 8, marginTop: 4 },
-  postBgVeil: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.42)" },
+  postBgVeil: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.6)" },
 });
 
 const threadLineStyles = StyleSheet.create({

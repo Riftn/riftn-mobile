@@ -81,8 +81,8 @@
   "collected": {"tab": "Verzameld", "walletTitle": "NFT's", "all": "Alles", "chains": "Netwerken", "showOnProfile": "Tonen op mijn profiel", "showOnProfileOn": "Iedereen kan je NFT's zien in het tabblad Verzameld.", "showOnProfileOff": "Alleen jij ziet je tabblad Verzameld.", "private": "Verzameld is privé", "privateBody": "Deze persoon houdt de NFT's die ze hebben voor zichzelf.", "error": "NFT's konden nu niet worden gelezen", "emptyOwn": "Nog geen NFT's in je wallet", "empty": "Nog geen NFT's", "emptyBody": "NFT's op BNB, Base, Ethereum, Polygon en Robinhood verschijnen hier.", "someFailed": "{{chains}} kon nu niet worden gelezen.", "more": "Meer tonen", "settingsTitle": "Mijn NFT's tonen op mijn profiel", "settingsDesc": "Je tabblad Verzameld toont de NFT's die je wallet op elk netwerk heeft."},
   "feedView": {
     "label": "Weergave",
-    "posts": "Berichten",
-    "list": "Lijst",
+    "posts": "Gefocust",
+    "list": "Breed",
     "grid": "Raster",
     "views": "{{views}} weergaven",
     "live": "LIVE",
@@ -260,6 +260,10 @@
     "offNote": "Uit. Tik op Vertalen bij een post als je dat wilt. Zet het weer aan via Instellingen > Weergave.",
     "on": "Aan",
     "off": "Uit"
+  },
+  "feedPostBg": {
+    "title": "Postachtergronden in feeds",
+    "desc": "Toon de achtergrond die een maker voor zijn tekstposts koos op Home en andere feeds, niet alleen op zijn profiel."
   },
   "readLanguages": {
     "title": "Talen die ik lees",
@@ -1741,6 +1745,7 @@
     "affiliate": "Partner",
     "ads": "Advertenties",
     "prompt": "Prompt",
+    "feedBuilder": "Feedbouwer",
     "tv": "Live-tv",
     "arcade": "Arcade",
     "converter": "Omvormer",
@@ -7198,6 +7203,7 @@
   },
   "arcade": {
     "voice": {"people": "Voicechat", "micOn": "Microfoon aan", "micOff": "Microfoon uit", "everyone": "Iedereen in de kamer hoort je", "nearby": "Spelers dicht bij je horen je", "joining": "Voice wordt verbonden…", "soon": "Voicechat gaat binnenkort aan", "failed": "Voice kon niet verbinden. Tik op de microfoon om het opnieuw te proberen.", "signIn": "Log in om voice te gebruiken", "signInButton": "Inloggen", "micBlockedApp": "Geef Riftn toegang tot de microfoon in je telefooninstellingen", "micBlocked": "Geef deze site toegang tot je microfoon om te praten", "tapToHear": "Tik om stemmen te horen", "empty": "Er is hier nog niemand anders", "talking": "Praat", "tooFar": "Te ver weg om te horen", "notInVoice": "Niet in voice", "mutedByYou": "Gedempt", "mutePlayer": "{{name}} dempen", "unmutePlayer": "{{name}} niet meer dempen", "hint": "Tik op de microfoon om hem aan te laten. Houd hem ingedrukt om alleen te praten zolang je drukt."},
+    "goLive": {"button": "Ga live", "playing": "Speelt {{game}}", "backToGame": "Terug naar game", "live": "LIVE", "showStream": "Stream tonen"},
     "riftnOriginals": "Originele Riftn-games",
     "otherGames": "Andere games",
     "hideListing": "Verbergen in Arcade",

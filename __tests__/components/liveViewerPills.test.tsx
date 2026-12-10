@@ -14,6 +14,7 @@ jest.mock("../../components/common/Avatar", () => "Avatar");
 jest.mock("../../components/common/DhbCoin", () => ({ DhbCoin: "DhbCoin" }));
 jest.mock("../../components/ui/Icon", () => "Icon");
 jest.mock("../../components/LiveViewer/PointsIcon", () => ({ PointsIcon: "PointsIcon" }));
+jest.mock("../../components/LiveViewer/LikesPill", () => ({ LikesPill: "LikesPill" }));
 
 it("keeps the coin count and spendable points outside the scrolling stream details", () => {
   const onPointsPress = jest.fn();

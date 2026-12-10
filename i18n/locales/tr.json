@@ -81,8 +81,8 @@
   "collected": {"tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler."},
   "feedView": {
     "label": "Görünüm",
-    "posts": "Gönderiler",
-    "list": "Liste",
+    "posts": "Odaklı",
+    "list": "Geniş",
     "grid": "Izgara",
     "views": "{{views}} görüntüleme",
     "live": "CANLI",
@@ -260,6 +260,10 @@
     "offNote": "Kapalı. İstediğinizde bir gönderide Çevir'e dokunun. Ayarlar > Görünüm'den tekrar açabilirsiniz.",
     "on": "Açık",
     "off": "Kapalı"
+  },
+  "feedPostBg": {
+    "title": "Akışlarda gönderi arka planları",
+    "desc": "Bir içerik üreticisinin yazı gönderileri için seçtiği arka planı yalnızca profilinde değil, Ana Sayfa ve diğer akışlarda da göster."
   },
   "readLanguages": {
     "title": "Okuduğum diller",
@@ -2596,6 +2600,7 @@
     "affiliate": "Satış Ortaklığı",
     "ads": "Reklamlar",
     "prompt": "Yapay Zekâ",
+    "feedBuilder": "Akış Oluşturucu",
     "tv": "Canlı TV",
     "arcade": "Oyun Salonu",
     "converter": "Dönüştürücü",
@@ -7870,6 +7875,7 @@
   },
   "arcade": {
     "voice": {"people": "Sesli sohbet", "micOn": "Mikrofon açık", "micOff": "Mikrofon kapalı", "everyone": "Odadaki herkes seni duyabilir", "nearby": "Yakınındaki oyuncular seni duyabilir", "joining": "Sesliye bağlanılıyor…", "soon": "Sesli sohbet yakında açılıyor", "failed": "Sesli sohbete bağlanılamadı. Tekrar denemek için mikrofona dokun.", "signIn": "Sesli sohbet için giriş yap", "signInButton": "Giriş yap", "micBlockedApp": "Telefon ayarlarından Riftn'e mikrofon izni ver", "micBlocked": "Konuşmak için bu siteye mikrofon izni ver", "tapToHear": "Sesleri duymak için dokun", "empty": "Henüz burada başka kimse yok", "talking": "Konuşuyor", "tooFar": "Duymak için çok uzak", "notInVoice": "Seslide değil", "mutedByYou": "Sessizde", "mutePlayer": "{{name}} sesini kapat", "unmutePlayer": "{{name}} sesini aç", "hint": "Açık kalması için mikrofona dokun. Sadece basılıyken konuşmak için basılı tut."},
+    "goLive": {"button": "Canlı yayına geç", "playing": "{{game}} oynuyor", "backToGame": "Oyuna dön", "live": "CANLI", "showStream": "Yayını göster"},
     "riftnOriginals": "Riftn orijinalleri",
     "otherGames": "Diğer oyunlar",
     "hideListing": "Arcade’de gizle",

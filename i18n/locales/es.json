@@ -81,8 +81,8 @@
   "collected": {"tab": "Coleccionados", "walletTitle": "NFTs", "all": "Todos", "chains": "Redes", "showOnProfile": "Mostrar en mi perfil", "showOnProfileOn": "Cualquiera puede ver tus NFTs en la pestaña Coleccionados.", "showOnProfileOff": "Solo tú puedes ver tu pestaña Coleccionados.", "private": "Coleccionados es privado", "privateBody": "Esta persona guarda para sí los NFTs que tiene.", "error": "No se pudieron leer los NFTs ahora", "emptyOwn": "Aún no hay NFTs en tu billetera", "empty": "Aún no hay NFTs", "emptyBody": "Aquí aparecen los NFTs en BNB, Base, Ethereum, Polygon y Robinhood.", "someFailed": "No se pudo leer {{chains}} ahora.", "more": "Mostrar más", "settingsTitle": "Mostrar mis NFTs en mi perfil", "settingsDesc": "Tu pestaña Coleccionados lista los NFTs que tiene tu billetera en todas las redes."},
   "feedView": {
     "label": "Vista",
-    "posts": "Publicaciones",
-    "list": "Lista",
+    "posts": "Enfocada",
+    "list": "Amplia",
     "grid": "Cuadrícula",
     "views": "{{views}} vistas",
     "live": "EN VIVO",
@@ -260,6 +260,10 @@
     "offNote": "Desactivada. Toca Traducir en cualquier publicación cuando quieras. Actívala de nuevo en Ajustes > Apariencia.",
     "on": "Activada",
     "off": "Desactivada"
+  },
+  "feedPostBg": {
+    "title": "Fondos de publicaciones en los feeds",
+    "desc": "Muestra el fondo que un creador eligió para sus publicaciones de texto en Inicio y otros feeds, no solo en su perfil."
   },
   "readLanguages": {
     "title": "Idiomas que leo",
@@ -1741,6 +1745,7 @@
     "affiliate": "Afiliados",
     "ads": "Anuncios",
     "prompt": "Solicitar",
+    "feedBuilder": "Creador de feed",
     "tv": "TV en Vivo",
     "arcade": "Arcade",
     "converter": "Conversión",
@@ -7012,6 +7017,7 @@
   },
   "arcade": {
     "voice": {"people": "Chat de voz", "micOn": "Micro activado", "micOff": "Micro apagado", "everyone": "Todos en la sala te oyen", "nearby": "Los jugadores cerca de ti te oyen", "joining": "Entrando al chat de voz…", "soon": "El chat de voz se activa pronto", "failed": "No se pudo conectar la voz. Toca el micro para reintentar.", "signIn": "Inicia sesión para usar la voz", "signInButton": "Iniciar sesión", "micBlockedApp": "Permite que Riftn use el micrófono en los ajustes del teléfono", "micBlocked": "Permite el micrófono en este sitio para hablar", "tapToHear": "Toca para oír las voces", "empty": "Aún no hay nadie más aquí", "talking": "Hablando", "tooFar": "Demasiado lejos para oírle", "notInVoice": "No está en la voz", "mutedByYou": "Silenciado", "mutePlayer": "Silenciar a {{name}}", "unmutePlayer": "Activar a {{name}}", "hint": "Toca el micro para dejarlo abierto. Mantenlo pulsado para hablar solo mientras lo pulsas."},
+    "goLive": {"button": "Transmitir en vivo", "playing": "Jugando a {{game}}", "backToGame": "Volver al juego", "live": "EN VIVO", "showStream": "Ver directo"},
     "riftnOriginals": "Originales de Riftn",
     "otherGames": "Otros juegos",
     "hideListing": "Ocultar del Arcade",

@@ -18,6 +18,7 @@ import Slider from '@react-native-community/slider';
 import LanguageSelectModal from './LanguageSelectModal';
 import ReadLanguagesRows from './ReadLanguagesRows';
 import AutoTranslateRow from './AutoTranslateRow';
+import FeedPostBgRow from './FeedPostBgRow';
 import { SettingsAnchor, SettingsScrollView } from './SettingsAnchor';
 import {
   SectionLabel,
@@ -321,6 +322,11 @@ const AppearancePanel: React.FC = () => {
             value={separatorOptions.find((o) => o.value === prefs.feedSeparator)?.label}
             onPress={() => setSeparatorModalVisible(true)}
           />
+        </SettingsAnchor>
+        <Divider />
+        {/* Creators' text-post backdrops on Home too (libs/feed-post-bg-setting). */}
+        <SettingsAnchor id="feed-post-backgrounds">
+          <FeedPostBgRow />
         </SettingsAnchor>
         <Divider />
         <SettingsAnchor id="post-heart">
