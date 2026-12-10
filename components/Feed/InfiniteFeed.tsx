@@ -38,6 +38,7 @@ import { tabPressIntentOf } from "../../navigation/tabPressIntent";
 import { feedEvents } from "../../libs/eventBus";
 import { createFeedVisibilityStore, useRowVisibility, type FeedVisibilityStore } from "../../libs/feedVisibility";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
+import { useFlingSettle } from "../../hooks/useFlingSettle";
 
 const noop = () => {};
 
@@ -231,6 +232,8 @@ const InfiniteFeedBase: React.FC<
   // feed moves (the frosted pills' live blur, the theme backdrop) pauses on
   // profiles and communities too. It kept sampling every frame there.
   const scrollLifecycle = useFeedScrollLifecycle(noop, noop, isFocused ?? true);
+  // The last stretch of a fling, brought to rest cleanly (hooks/useFlingSettle).
+  const flingSettle = useFlingSettle(listRef);
   const loadMoreCooldownRef = useRef(0);
   const prevYRef = useRef(0);
 
@@ -619,7 +622,8 @@ const InfiniteFeedBase: React.FC<
   );
 
   return (
-    <View className="flex-1">
+    // A touch on a settling list stops it, and is not a tap on the post under it.
+    <View className="flex-1" onTouchStart={flingSettle.cancel} onStartShouldSetResponderCapture={flingSettle.isSettling}>
       {/* FlashList, as Home has been since #1419: a cell that scrolls off is
           handed the next post. Under FlatList every row mounted a whole new
           FeedCard as it entered the window and unmounted one as it left, in
@@ -647,7 +651,8 @@ const InfiniteFeedBase: React.FC<
         scrollEnabled={scrollEnabled ?? true}
         onScroll={onScroll ?? (enableBackToTop ? handleScroll : undefined)}
         // See InfiniteVideoFeed: 16 is below Android's 17ms throttle floor.
-        scrollEventThrottle={pane.contentOffset && onScroll ? 16 : 24}
+        scrollEventThrottle={(pane.contentOffset && onScroll) || flingSettle.active ? 16 : 24}
+        decelerationRate={flingSettle.rate}
         onScrollBeginDrag={scrollLifecycle.begin}
         onScrollEndDrag={scrollLifecycle.endDrag}
         onMomentumScrollBegin={scrollLifecycle.momentumBegin}
