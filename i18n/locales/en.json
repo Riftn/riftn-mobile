@@ -261,6 +261,10 @@
     "on": "On",
     "off": "Off"
   },
+  "feedPostBg": {
+    "title": "Post backgrounds in feeds",
+    "desc": "Show the background a creator picked for their text posts on Home and other feeds, not just on their profile."
+  },
   "readLanguages": {
     "title": "Languages I read",
     "desc": "Posts, comments and chats in these stay as written. Up to 5.",
