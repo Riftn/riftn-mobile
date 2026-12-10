@@ -1,5 +1,6 @@
 /**
- * The host half of the arcade shooter's online play (native).
+ * The host half of the arcade's online play (native): the Riftoff shooter and
+ * Street Slayer co-op.
  *
  * The game is a web page in a WebView and holds no session of its own. This
  * side signs a socket in as the player, takes a seat in a room, and carries the
@@ -39,13 +40,46 @@ export interface ArenaBoard {
   online: { players: number; rooms: number; max: number };
 }
 
-/** What the room may say to the game. */
-const TO_GAME = ['welcome', 'snap', 'join', 'left', 'fire', 'dmg', 'kill', 'spawn', 'end', 'start', 'closed'] as const;
-/** What the game may say to the room. */
-const TO_ROOM = new Set(['ready', 's', 'fire', 'hit', 'self']);
+/**
+ * One online game's wiring: the socket it talks to, the names its page and
+ * this screen sign their messages with, which messages may pass each way, and
+ * the page path that may speak for the player. Mirrors the web app's.
+ */
+export interface OnlineLink {
+  namespace: string;
+  gameSource: string;
+  hostSource: string;
+  path: string;
+  toGame: readonly string[];
+  toRoom: ReadonlySet<string>;
+}
 
-export const ARENA_GAME_SOURCE = 'war-game';
-export const ARENA_HOST_SOURCE = 'war-host';
+/** Riftoff: free for all, up to 8. */
+export const ARENA_LINK: OnlineLink = {
+  namespace: '/arena',
+  gameSource: 'war-game',
+  hostSource: 'war-host',
+  path: '/war-game/',
+  toGame: ['welcome', 'snap', 'join', 'left', 'fire', 'dmg', 'kill', 'spawn', 'end', 'start', 'closed'],
+  toRoom: new Set(['ready', 's', 'fire', 'hit', 'self']),
+};
+
+/** Street Slayer: two players walk the street together. */
+export const BRAWL_LINK: OnlineLink = {
+  namespace: '/brawl',
+  gameSource: 'street-slayer',
+  hostSource: 'street-slayer-host',
+  path: '/street-slayer-game/',
+  toGame: ['welcome', 'join', 'left', 'hi', 'in', 's', 'ev', 'closed'],
+  toRoom: new Set(['ready', 'hi', 'in', 's', 'ev']),
+};
+
+export function onlineLink(kind: 'arena' | 'coop' | undefined): OnlineLink {
+  return kind === 'coop' ? BRAWL_LINK : ARENA_LINK;
+}
+
+/** Sources this screen posts into a game page, which the page must not echo back. */
+export const HOST_SOURCES = [ARENA_LINK.hostSource, BRAWL_LINK.hostSource];
 
 const API_ORIGIN = (env.WEBSOCKET_URL || 'https://api.dehub.io').replace(/\/socket\.io\/?$/i, '').replace(/\/api\/?$/i, '');
 const GONE = { reason: 'Leave and rejoin to get back in' };
@@ -69,7 +103,7 @@ export async function fetchArenaBoard(signal?: AbortSignal): Promise<ArenaBoard>
   return res.json();
 }
 
-export function useArenaSession(webRef: RefObject<WebView | null>, choice: ArenaChoice | null) {
+export function useArenaSession(webRef: RefObject<WebView | null>, choice: ArenaChoice | null, link: OnlineLink = ARENA_LINK) {
   const [room, setRoom] = useState<ArenaRoomInfo | null>(null);
   const [status, setStatus] = useState<ArenaStatus>('idle');
   const [error, setError] = useState<ArenaError>('');
@@ -95,7 +129,7 @@ export function useArenaSession(webRef: RefObject<WebView | null>, choice: Arena
     const toGame = (ev: string, data: unknown) => {
       // JSON is a subset of JS once the two line separators it allows raw are
       // escaped, so the payload can be written straight into the call.
-      const payload = JSON.stringify({ source: ARENA_HOST_SOURCE, type: 'net', ev, data })
+      const payload = JSON.stringify({ source: link.hostSource, type: 'net', ev, data })
         .replace(/\u2028/g, '\\u2028')
         .replace(/\u2029/g, '\\u2029');
       webRef.current?.injectJavaScript(`window.postMessage(${payload}, '*'); true;`);
@@ -108,7 +142,7 @@ export function useArenaSession(webRef: RefObject<WebView | null>, choice: Arena
         setError('signin');
         return;
       }
-      socket = io(`${API_ORIGIN}/arena`, {
+      socket = io(`${API_ORIGIN}${link.namespace}`, {
         // Read at every handshake: logins rotate, and a reconnect must not
         // offer the token this socket was built with.
         auth: (cb) => {
@@ -155,7 +189,7 @@ export function useArenaSession(webRef: RefObject<WebView | null>, choice: Arena
       socket.io.on('reconnect_failed', () => {
         if (seat) toGame('closed', GONE);
       });
-      for (const ev of TO_GAME) socket.on(ev, (data: unknown) => toGame(ev, data));
+      for (const ev of link.toGame) socket.on(ev, (data: unknown) => toGame(ev, data));
     });
 
     return () => {
@@ -164,15 +198,15 @@ export function useArenaSession(webRef: RefObject<WebView | null>, choice: Arena
       socket?.disconnect();
       socketRef.current = null;
     };
-  }, [mode, code, webRef]);
+  }, [mode, code, webRef, link]);
 
   /** A message the game page posted, already checked to come from the game. */
   const fromGame = useCallback((m: { source?: string; type?: string; ev?: unknown; data?: unknown }) => {
-    if (m.source !== ARENA_GAME_SOURCE || m.type !== 'net' || typeof m.ev !== 'string') return;
-    if (!TO_ROOM.has(m.ev)) return;
+    if (m.source !== link.gameSource || m.type !== 'net' || typeof m.ev !== 'string') return;
+    if (!link.toRoom.has(m.ev)) return;
     if (m.ev === 'ready') gameReady.current = true;
     socketRef.current?.emit(m.ev, m.data);
-  }, []);
+  }, [link]);
 
   return { room, status, error, fromGame };
 }

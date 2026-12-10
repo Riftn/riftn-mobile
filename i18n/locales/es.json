@@ -6914,7 +6914,20 @@
     "noScores": "Aún no se ha jugado ninguna partida. La primera victoria se lleva el primer puesto.",
     "kills_one": "{{shown}} baja",
     "kills_other": "{{shown}} bajas",
-    "inviteText": "Juega contra mí a {{title}} en Riftn"
+    "inviteText": "Juega contra mí a {{title}} en Riftn",
+    "coopKicker": "Cooperativo · 2 jugadores",
+    "coopPitch": "Únete a un compañero y limpiad la calle juntos.",
+    "coopInviteHint": "Envía este enlace. Quien lo abra luchará a tu lado.",
+    "coopEnter": "Empezar la pelea",
+    "coopSignInPitch": "Inicia sesión para luchar junto a otro jugador en línea.",
+    "coopFinding": "Buscando compañero",
+    "coopQuick": "Buscar compañero",
+    "coopNote": "Tu compañero puede unirse en cualquier punto de la calle.",
+    "coopHowTitle": "Cómo funciona el cooperativo",
+    "coopHow1": "Cada uno elige un luchador y recorréis la misma calle.",
+    "coopHow2": "A una pareja le llegan más matones, así que cubríos las espaldas.",
+    "coopHow3": "¿Noqueado? Ponte junto a tu compañero para levantarlo.",
+    "coopInviteText": "Lucha a mi lado en {{title}} en Riftn"
   },
   "arcade": {
     "riftnOriginals": "Originales de Riftn",

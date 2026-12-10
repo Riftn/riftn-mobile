@@ -21,6 +21,8 @@ interface Props {
   slug: string;
   title: string;
   art: string;
+  /** Two players on the same side (Street Slayer) rather than free for all. */
+  coop?: boolean;
   signedIn: boolean;
   invitedTo: string | null;
   choice: ArenaChoice | null;
@@ -54,7 +56,7 @@ function LobbyButton({ label, onPress, primary, busy, disabled, icon }: {
 }
 
 export function ArenaLobby({
-  slug, title, art, signedIn, invitedTo, choice, status, error, room, onChoose, onSolo, onEnter, onSignIn,
+  slug, title, art, coop = false, signedIn, invitedTo, choice, status, error, room, onChoose, onSolo, onEnter, onSignIn,
 }: Props) {
   const { t } = useTranslation();
   const [board, setBoard] = useState<ArenaBoard | null>(null);
@@ -64,9 +66,10 @@ export function ArenaLobby({
 
   useEffect(() => {
     const stop = new AbortController();
-    fetchArenaBoard(stop.signal).then(setBoard).catch(() => undefined);
+    // Co-op has no kills to rank.
+    if (!coop) fetchArenaBoard(stop.signal).then(setBoard).catch(() => undefined);
     return () => stop.abort();
-  }, []);
+  }, [coop]);
 
   useEffect(() => {
     if (!copied) return;
@@ -83,7 +86,8 @@ export function ArenaLobby({
     Clipboard.setStringAsync(link).then(() => setCopied(true)).catch(() => undefined);
   };
   const share = () => {
-    void shareWithRef({ url: link, message: `${t('arena.inviteText', { title })} ${link}` }).catch(() => undefined);
+    const text = coop ? t('arena.coopInviteText', { title }) : t('arena.inviteText', { title });
+    void shareWithRef({ url: link, message: `${text} ${link}` }).catch(() => undefined);
   };
 
   const problem =
@@ -98,10 +102,12 @@ export function ArenaLobby({
       <View style={styles.artShade} pointerEvents="none" />
 
       <View style={styles.head}>
-        <Text style={styles.kicker}>{t('arena.kicker')}</Text>
+        <Text style={styles.kicker}>{coop ? t('arena.coopKicker') : t('arena.kicker')}</Text>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.sub}>
-          {board && board.online.players > 0
+          {coop
+            ? t('arena.coopPitch')
+            : board && board.online.players > 0
             ? t('arena.onlineNow', { count: board.online.players, shown: formatCount(board.online.players) })
             : t('arena.beFirst')}
         </Text>
@@ -112,7 +118,7 @@ export function ArenaLobby({
           <>
             <Text style={styles.label}>{t('arena.yourRoom')}</Text>
             <Text style={styles.roomCode} selectable>{room.code}</Text>
-            <Text style={styles.body}>{t('arena.inviteHint')}</Text>
+            <Text style={styles.body}>{coop ? t('arena.coopInviteHint') : t('arena.inviteHint')}</Text>
             <Text style={styles.link} numberOfLines={1} selectable>{link.replace(/^https:\/\//, '')}</Text>
             <View style={styles.row}>
               <View style={styles.grow}>
@@ -122,13 +128,13 @@ export function ArenaLobby({
                 <LobbyButton label={t('arena.share')} icon="Share2" onPress={share} />
               </View>
             </View>
-            <LobbyButton primary label={t('arena.enter')} onPress={onEnter} />
+            <LobbyButton primary label={coop ? t('arena.coopEnter') : t('arena.enter')} onPress={onEnter} />
             <LobbyButton label={t('arena.back')} onPress={() => onChoose(null)} />
           </>
         ) : !signedIn ? (
           <>
             <Text style={styles.body}>
-              {invitedTo ? t('arena.signInInvite', { code: invitedTo }) : t('arena.signInPitch')}
+              {invitedTo ? t('arena.signInInvite', { code: invitedTo }) : coop ? t('arena.coopSignInPitch') : t('arena.signInPitch')}
             </Text>
             <LobbyButton primary label={t('arena.signIn')} onPress={onSignIn} />
             <LobbyButton label={t('arena.solo')} icon="User" onPress={onSolo} />
@@ -173,7 +179,11 @@ export function ArenaLobby({
               busy={busy && choice?.mode === 'quick'}
               disabled={busy}
               icon="Zap"
-              label={busy && choice?.mode === 'quick' ? t('arena.finding') : t('arena.quick')}
+              label={
+                busy && choice?.mode === 'quick'
+                  ? coop ? t('arena.coopFinding') : t('arena.finding')
+                  : coop ? t('arena.coopQuick') : t('arena.quick')
+              }
               onPress={() => onChoose({ mode: 'quick' })}
             />
             <LobbyButton label={t('arena.friend')} icon="Users" disabled={busy} onPress={() => setFriend(true)} />
@@ -181,23 +191,34 @@ export function ArenaLobby({
           </>
         )}
         {problem ? <Text style={styles.problem} accessibilityRole="alert">{problem}</Text> : null}
-        <Text style={styles.note}>{t('arena.loadNote')}</Text>
+        <Text style={styles.note}>{coop ? t('arena.coopNote') : t('arena.loadNote')}</Text>
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.label}>{t('arena.topPlayers')}</Text>
-        {board && board.top.length > 0 ? (
-          board.top.slice(0, 10).map((row, i) => (
-            <View key={`${row.username ?? row.name}-${i}`} style={styles.boardRow}>
-              <Text style={styles.rank}>{row.rank ?? i + 1}</Text>
-              <Text style={styles.player} numberOfLines={1}>{row.name}</Text>
-              <Text style={styles.kills}>{t('arena.kills', { count: row.kills, shown: formatCount(row.kills) })}</Text>
+      {coop ? (
+        <View style={styles.card}>
+          <Text style={styles.label}>{t('arena.coopHowTitle')}</Text>
+          {[t('arena.coopHow1'), t('arena.coopHow2'), t('arena.coopHow3')].map((line) => (
+            <View key={line} style={styles.boardRow}>
+              <Text style={styles.player}>{line}</Text>
             </View>
-          ))
-        ) : (
-          <Text style={styles.body}>{t('arena.noScores')}</Text>
-        )}
-      </View>
+          ))}
+        </View>
+      ) : (
+        <View style={styles.card}>
+          <Text style={styles.label}>{t('arena.topPlayers')}</Text>
+          {board && board.top.length > 0 ? (
+            board.top.slice(0, 10).map((row, i) => (
+              <View key={`${row.username ?? row.name}-${i}`} style={styles.boardRow}>
+                <Text style={styles.rank}>{row.rank ?? i + 1}</Text>
+                <Text style={styles.player} numberOfLines={1}>{row.name}</Text>
+                <Text style={styles.kills}>{t('arena.kills', { count: row.kills, shown: formatCount(row.kills) })}</Text>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.body}>{t('arena.noScores')}</Text>
+          )}
+        </View>
+      )}
     </ScrollView>
   );
 }

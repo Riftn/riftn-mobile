@@ -7100,7 +7100,20 @@
     "noScores": "Nog geen wedstrijden gespeeld. De eerste winst pakt de eerste plek.",
     "kills_one": "{{shown}} kill",
     "kills_other": "{{shown}} kills",
-    "inviteText": "Speel tegen mij in {{title}} op Riftn"
+    "inviteText": "Speel tegen mij in {{title}} op Riftn",
+    "coopKicker": "Co-op · 2 spelers",
+    "coopPitch": "Werk samen met een partner en maak de straat samen schoon.",
+    "coopInviteHint": "Stuur deze link. Wie hem opent, vecht aan jouw zijde.",
+    "coopEnter": "Start het gevecht",
+    "coopSignInPitch": "Log in om online naast een andere speler te vechten.",
+    "coopFinding": "Partner zoeken",
+    "coopQuick": "Zoek een partner",
+    "coopNote": "Je partner kan op elk punt in de straat instappen.",
+    "coopHowTitle": "Zo werkt co-op",
+    "coopHow1": "Jullie kiezen allebei een vechter en lopen dezelfde straat.",
+    "coopHow2": "Een duo krijgt meer boeven op zich af, dus dek elkaar.",
+    "coopHow3": "Knock-out? Ga naast je partner staan om hem weer overeind te helpen.",
+    "coopInviteText": "Vecht naast mij in {{title}} op Riftn"
   },
   "arcade": {
     "riftnOriginals": "Originele Riftn-games",

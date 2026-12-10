@@ -7772,7 +7772,20 @@
     "noScores": "Henüz maç oynanmadı. İlk galibiyet zirveyi alır.",
     "kills_one": "{{shown}} öldürme",
     "kills_other": "{{shown}} öldürme",
-    "inviteText": "Riftn'de {{title}} oyununda bana karşı oyna"
+    "inviteText": "Riftn'de {{title}} oyununda bana karşı oyna",
+    "coopKicker": "Ortak oyun · 2 oyuncu",
+    "coopPitch": "Bir ortakla takım olun ve sokağı birlikte temizleyin.",
+    "coopInviteHint": "Bu bağlantıyı gönder. Açan kişi senin yanında savaşır.",
+    "coopEnter": "Dövüşü başlat",
+    "coopSignInPitch": "Çevrimiçi başka bir oyuncunun yanında savaşmak için giriş yap.",
+    "coopFinding": "Ortak aranıyor",
+    "coopQuick": "Ortak bul",
+    "coopNote": "Ortağın sokağın herhangi bir noktasında katılabilir.",
+    "coopHowTitle": "Ortak oyun nasıl işler",
+    "coopHow1": "İkiniz de bir dövüşçü seçip aynı sokakta yürürsünüz.",
+    "coopHow2": "İkiliye daha çok kötü adam gelir, birbirinizi kollayın.",
+    "coopHow3": "Nakavt mı oldun? Ortağının yanında durarak onu ayağa kaldır.",
+    "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
     "riftnOriginals": "Riftn orijinalleri",
