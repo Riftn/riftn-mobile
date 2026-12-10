@@ -35,6 +35,20 @@ function logSettle(speed: number, seconds: number, distance: number) {
   console.warn(`[settle] ${Math.round(speed)} dp/s, rests in ${seconds.toFixed(2)}s over ${Math.round(distance)} dp`);
 }
 
+/** With the log switch on: what was placed and what came back, one settle per report. */
+function logTrace(steps: number[]) {
+  const names = ['take', 'put', 'ours', 'other', 'drag', 'end', 'glide'];
+  let line = '[settle]';
+  for (let i = 0; i + 2 < steps.length; i += 3) {
+    line += ` ${names[steps[i]]}:${steps[i + 1].toFixed(1)}@${Math.round(steps[i + 2])}`;
+    if (line.length > 700) {
+      console.warn(line);
+      line = '[settle]';
+    }
+  }
+  console.warn(line);
+}
+
 type ScrollHandle = { getNativeScrollRef?: () => unknown } | null;
 
 /**
@@ -81,11 +95,22 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
   const unreported = useSharedValue(0);
   const confirmed = useSharedValue(false);
   const lastWasOurs = useSharedValue(false);
+  const trace = useSharedValue<number[]>([]);
+  const traceFrom = useSharedValue(0);
 
   const handler = useEvent<any>((event: any) => {
     'worklet';
     if (!settleOn.value) return;
     const name: string = event.eventName;
+    const note = (kind: number, value: number) => {
+      if (!settleLog.value || trace.value.length > 1800) return;
+      const at = frameAt.value - traceFrom.value;
+      trace.modify((steps) => {
+        'worklet';
+        steps.push(kind, value, at);
+        return steps;
+      });
+    };
 
     const loop = () => {
       if (looping.value) return;
@@ -110,6 +135,7 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
           placed.value = [y].concat(placed.value.slice(0, KEPT - 1));
           unreported.value += 1;
           scrollTo(scrollRef, 0, y, false);
+          note(1, y);
           if (done) phase.value = IDLE;
         } else if (phase.value === GLIDE && now - eventAt.value > GLIDE_SILENCE_MS) {
           phase.value = IDLE;
@@ -118,6 +144,10 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
           requestAnimationFrame(step);
         } else {
           looping.value = false;
+          if (trace.value.length > 0) {
+            runOnJS(logTrace)(trace.value);
+            trace.value = [];
+          }
           frameAt.value = 0;
         }
       };
@@ -125,6 +155,7 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
     };
 
     if (name.endsWith('onScrollBeginDrag')) {
+      if (phase.value === SETTLE) note(4, 0);
       phase.value = IDLE;
       return;
     }
@@ -137,7 +168,8 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
       return;
     }
     if (name.endsWith('onMomentumScrollEnd')) {
-      if (phase.value !== SETTLE) phase.value = IDLE;
+      if (phase.value === SETTLE) note(5, 0);
+      else phase.value = IDLE;
       return;
     }
     if (!name.endsWith('onScroll')) return;
@@ -201,7 +233,14 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
       confirmed.value = false;
       lastWasOurs.value = false;
       phase.value = SETTLE;
-      if (settleLog.value) runOnJS(logSettle)(speed, seconds, distance);
+      if (settleLog.value) {
+        runOnJS(logSettle)(speed, seconds, distance);
+        trace.value = [];
+        traceFrom.value = t;
+        note(6, y2.value);
+        note(6, y1.value);
+        note(0, y);
+      }
       return;
     }
 
@@ -212,9 +251,11 @@ export function useFlingSettle(listRef: RefObject<ScrollHandle | unknown>) {
           confirmed.value = true;
           lastWasOurs.value = true;
           unreported.value = i;
+          note(2, y);
           return;
         }
       }
+      note(3, y);
       // Until the first placed offset comes back, the system is still moving it.
       if (!confirmed.value || kept.length === 0) return;
       // Not one of ours: the content moved under the offset. Measure the move
