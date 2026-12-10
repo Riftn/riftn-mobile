@@ -15,7 +15,7 @@ export async function switchAutoTranslate(next: boolean): Promise<void> {
   setAutoTranslateEnabled(next);
 }
 
-const AutoTranslateOffCard: React.FC = () => {
+export const AutoTranslateOffCard: React.FC = () => {
   const { t } = useTranslation();
   const on = useSyncExternalStore(subscribeAutoTranslate, autoTranslateEnabled);
   const [touched, setTouched] = useState(false);
