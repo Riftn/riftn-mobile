@@ -11,6 +11,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  *   3. On-chain mint via streamCollectionContract.mint()
  *   4. Navigate to LiveProducer screen with stream data from step 2
  */
+import type { LiveGame } from '../libs/arcade-live';
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigation, CommonActions } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
@@ -46,6 +47,8 @@ export type LiveValidationResult = {
 
 export type LiveUploadPayload = {
   title: string;
+  /** Set when the live was started from an arcade game. */
+  game?: LiveGame;
   description: string;
   categories: string[];
   thumbnailUri: string | null;
@@ -374,6 +377,8 @@ export function useUploadLive() {
                   tokenId: createdTokenId,
                   ingestUrl: stream.ingestUrl,
                   streamKey: stream.streamKey,
+                  // From an arcade game: share the screen, offer "Back to game".
+                  game: p.settings.scheduleEnabled ? undefined : p.game,
                   // Picked in the live menu, before any of this ran.
                   startExternal: !!p.settings.useEncoder,
                   // A producer left without ever airing should take its dead

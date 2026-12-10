@@ -7197,6 +7197,7 @@
     "coopInviteText": "Vecht naast mij in {{title}} op Riftn"
   },
   "arcade": {
+    "goLive": {"button": "Ga live", "playing": "Speelt {{game}}", "backToGame": "Terug naar game", "live": "LIVE", "showStream": "Stream tonen"},
     "riftnOriginals": "Originele Riftn-games",
     "otherGames": "Andere games",
     "hideListing": "Verbergen in Arcade",

@@ -309,6 +309,21 @@ const ArcadeGameScreen = () => {
     return () => { sub.remove(); blur.remove(); removeNavigationBlur(); };
   }, [slug, navigation]);
 
+  // Go live with this game: the composer opens on Live with the game's name,
+  // cover and category; the producer shares the screen and brings you back.
+  const onAir = route.params?.onAir === true;
+  // Going live swaps the whole stack for the producer, which removes this
+  // screen; that is not the player walking out of a match, so no prompt.
+  const leavingForLiveRef = useRef(false);
+  useEffect(() => navigation.addListener("focus", () => { leavingForLiveRef.current = false; }), [navigation]);
+  const goLive = useCallback(() => {
+    if (!game) return;
+    requireAuth(() => {
+      leavingForLiveRef.current = true;
+      navigation.navigate(ScreenNames.Upload, { live: true, liveGame: { slug: game.slug, title: game.title } });
+    });
+  }, [game, navigation, requireAuth]);
+
   // A deep link opens the player with nothing beneath it, so "back" has to mean
   // the grid rather than an empty stack the app cannot pop.
   const goBack = useCallback(() => {
@@ -323,6 +338,7 @@ const ArcadeGameScreen = () => {
   useEffect(() => {
     if (!gameTitle || !ready || failed) return;
     return navigation.addListener("beforeRemove", (e: any) => {
+      if (leavingForLiveRef.current) return;
       e.preventDefault();
       Alert.alert(gameTitle, undefined, [
         { text: t("common.cancel"), style: "cancel" },
@@ -627,6 +643,21 @@ const ArcadeGameScreen = () => {
         {game.slug === "trenchstar" ? <TrenchstarIcon name="exit" size={26} /> : <Icon name="ChevronLeft" size={20} color="#FFFFFF" />}
       </Pressable>
 
+      {/* Stream this game, next to the exit so it stays out of the game's own
+          HUD. Opened from a live already on air, it is the way back to it. */}
+      <Pressable
+        onPress={onAir ? goBack : goLive}
+        accessibilityRole="button"
+        accessibilityLabel={onAir ? t("arcade.goLive.showStream", { defaultValue: "Show stream" }) : t("arcade.goLive.button", { defaultValue: "Go live" })}
+        hitSlop={8}
+        style={({ pressed }) => [styles.goLive, game.exitPlacement === "center" ? styles.goLiveCenter : styles.goLiveLeft, pressed && { opacity: 0.85 }]}
+      >
+        {onAir ? <View style={styles.liveDot} /> : <Icon name="Radio" size={16} color="#FFFFFF" />}
+        <Text style={[styles.goLiveLabel, onAir && styles.goLiveLabelOn]} numberOfLines={1}>
+          {onAir ? t("arcade.goLive.live", { defaultValue: "LIVE" }) : t("arcade.goLive.button", { defaultValue: "Go live" })}
+        </Text>
+      </Pressable>
+
       {/* Boot readout. A percentage and a bar, nothing else: the only question
           somebody staring at a black screen has is "is this doing anything". */}
       {!failed && showBoot ? (
@@ -698,6 +729,25 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.16)",
   },
   exitLeft: { left: 10 },
+  goLive: {
+    position: "absolute",
+    top: 10,
+    height: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.16)",
+  },
+  // Beside the exit: 10 + 36 + 8.
+  goLiveLeft: { left: 54 },
+  goLiveCenter: { left: "50%", marginLeft: 26 },
+  goLiveLabel: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
+  goLiveLabelOn: { color: "#F87171", letterSpacing: 0.5 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#EF4444" },
   // `left: 50%` on a 36-wide control, pulled back by half its width. RN has
   // no `translateX(-50%)`, so the width is fixed above and halved here.
   exitCenter: { left: "50%", marginLeft: -18 },

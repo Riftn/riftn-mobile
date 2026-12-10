@@ -7202,6 +7202,7 @@
     "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
+    "goLive": {"button": "Go live", "playing": "Playing {{game}}", "backToGame": "Back to game", "live": "LIVE", "showStream": "Show stream"},
     "riftnOriginals": "Riftn originals",
     "otherGames": "Other games",
     "hideListing": "Hide from Arcade",
