@@ -44,6 +44,7 @@
             "LSItemContentTypes": ["public.movie", "public.video"]
           }
         ],
+        "CFBundleLocalizations": ["af", "am", "ar", "az", "be", "bg", "bn", "ca", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "gu", "ha", "he", "hi", "hr", "hu", "hy", "id", "ig", "it", "ja", "jv", "ka", "kk", "km", "kn", "ko", "ku", "ky", "lo", "lt", "lv", "mg", "mi", "ml", "mn", "mr", "ms", "my", "nb", "ne", "nl", "om", "or", "pa", "pl", "pt", "qu", "ro", "ru", "sa", "sd", "si", "sk", "so", "sq", "sr", "sv", "sw", "ta", "te", "tg", "th", "ti", "tk", "tl", "tr", "ug", "uk", "ur", "uz", "vi", "yo", "zh-Hans", "zh-Hant", "zu"],
         "LSSupportsOpeningDocumentsInPlace": true,
         "UIBackgroundModes": ["audio", "voip"],
         "RTCAppGroupIdentifier": "group.io.dehub.mobile.screen-capture",
