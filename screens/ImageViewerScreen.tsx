@@ -408,25 +408,36 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
   // A drag from the status bar strip is the phone's swipe down for
   // Notification Centre, not a close.
   const edgeTop = insets.top + topGestureGap(insets.top);
-  const panGesture = Gesture.Pan()
-    .activeOffsetY(15)
-    .enabled(!isZoomed)
-    .onTouchesDown((e, manager) => {
-      const touch = e.allTouches[0];
-      if (touch && touch.absoluteY < edgeTop) manager.fail();
-    });
-  if (images.length <= 1) panGesture.activeOffsetX([-10_000, 15]);
-  else panGesture.failOffsetX([-10, 10]);
   // The photo follows the finger. Which way the drag closes is read from the
   // whole drag, not its first 15 points: a swipe right with a little downward
   // drift used to start as a drag down, kept the photo still sideways and
   // never closed it.
   const sidewaysCloses = images.length <= 1;
-  panGesture
+  // Closing is asked for on the JS side straight from the gesture, never from
+  // the end of the fade: on the iPhone simulator that callback did not always
+  // arrive, which left an invisible viewer over the page.
+  const closeAfterFade = useCallback(() => {
+    setTimeout(closeViewer, 190);
+  }, [closeViewer]);
+  // One chain, so every callback below is a worklet on the UI thread.
+  const panGesture = Gesture.Pan()
+    .activeOffsetY(15)
+    // A single photo has no pager: a drag right closes it. With several, a
+    // sideways drag turns the page instead.
+    .activeOffsetX(sidewaysCloses ? [-10_000, 15] : [-10_000, 10_000])
+    .failOffsetX(sidewaysCloses ? [-10_000, 10_000] : [-10, 10])
+    .enabled(!isZoomed)
+    .onTouchesDown((e, manager) => {
+      'worklet';
+      const touch = e.allTouches[0];
+      if (touch && touch.absoluteY < edgeTop) manager.fail();
+    })
     .onStart(() => {
+      'worklet';
       dragAxis.value = 0;
     })
     .onUpdate((e) => {
+      'worklet';
       if (isDismissing.value) return;
       const dx = sidewaysCloses ? Math.max(0, e.translationX) : 0;
       const dy = Math.max(0, e.translationY);
@@ -438,6 +449,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
       );
     })
     .onEnd((e) => {
+      'worklet';
       if (isDismissing.value) return;
       const right = sidewaysCloses
         && (e.translationX > SCREEN_W * BACK_SWIPE_SHARE || (e.velocityX > DISMISS_FLICK && e.translationX > 0));
@@ -447,13 +459,13 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
       const sideways = right && (!down || Math.abs(e.translationX) > Math.abs(e.translationY));
       dragAxis.value = sideways ? 2 : 1;
       isDismissing.value = true;
-      if (sideways) translateX.value = withTiming(SCREEN_W, { duration: 200 });
-      else translateY.value = withTiming(SCREEN_H, { duration: 200 });
-      opacity.value = withTiming(0, { duration: 200 }, (finished) => {
-        if (finished) runOnJS(closeViewer)();
-      });
+      if (sideways) translateX.value = withTiming(SCREEN_W, { duration: 180 });
+      else translateY.value = withTiming(SCREEN_H, { duration: 180 });
+      opacity.value = withTiming(0, { duration: 180 });
+      runOnJS(closeAfterFade)();
     })
     .onFinalize(() => {
+      'worklet';
       if (isDismissing.value || (translateY.value === 0 && translateX.value === 0)) return;
       translateX.value = withSpring(0, { damping: 20, stiffness: 200 });
       translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
@@ -568,6 +580,11 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
 
       <GestureDetector gesture={panGesture}>
         <Animated.View style={[{ flex: 1 }, animatedContainer]}>
+          {/* One photo: no scroll view under the finger at all. A horizontal
+              list, even with scrolling off, kept the drag right on iPhone. */}
+          {images.length <= 1 ? (
+            images.length ? renderItem({ item: images[0], index: 0 }) : null
+          ) : (
           <FlatList
             ref={mainListRef}
             data={images}
@@ -585,6 +602,7 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
             maxToRenderPerBatch={3}
             removeClippedSubviews={false}
           />
+          )}
         </Animated.View>
       </GestureDetector>
 
