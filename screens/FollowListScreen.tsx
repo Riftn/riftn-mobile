@@ -1634,13 +1634,15 @@ const FollowListScreen: React.FC = () => {
           </View>
 
           {filterOptions && (
-            <PageTabs
-              tabs={filterOptions}
-              value={listFilter}
-              onChange={(id) => setListFilter(id)}
-              size="sm"
-              style={{ paddingTop: 0, paddingBottom: 8 }}
-            />
+            <View style={{ flexGrow: 0, flexShrink: 0, paddingBottom: 8 }}>
+              <PageTabs
+                tabs={filterOptions}
+                value={listFilter}
+                onChange={(id) => setListFilter(id)}
+                size="sm"
+                style={{ paddingTop: 0, paddingBottom: 0, paddingHorizontal: 16 }}
+              />
+            </View>
           )}
 
           {followBackButtonVisible && (
