@@ -215,6 +215,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
   },
   {
     slug: 'claude-of-duty',
+    creator: 'riftn',
     get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Riftoff" }); },
     get tagline() { return _translateCopy("copy.c35def1a8ba2", { defaultValue: "A browser FPS with every asset generated at boot." }); },
     get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
@@ -237,7 +238,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
      * `prewarm=0` is not an optimisation but a hang fix — see the long note in
      * dehubweb's WarGameLauncher, which owns this URL's history.
      */
-    url: `${WEBSITE_LINK}/war-game/index.html?q=low&prewarm=0`,
+    // `phone` is the low tier with a shorter shadow range, made for mobile GPUs.
+    url: `${WEBSITE_LINK}/war-game/index.html?q=phone&prewarm=0`,
     // 25-60s of procedural baking with no loading UI of its own, and it renders
     // black throughout. Without a readout that is indistinguishable from a
     // crash, which is exactly how it was first reported on the web.
