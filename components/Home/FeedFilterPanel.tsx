@@ -252,7 +252,7 @@ const GlassFilterRow: React.FC<GlassFilterRowProps> = memo(({ title, children })
   </View>
 ));
 
-/** View: Posts (default) / List / Grid for Home, under Post type, kept per account (libs/feedViewMode). */
+/** View: Focused (default) / Wide / Grid for Home, under Post type, kept per account (libs/feedViewMode). */
 const FeedViewFilterRow = memo(function FeedViewFilterRow({ tab, chipRadius, inactiveTextColor }: {
   tab: FeedViewTab;
   chipRadius?: number;
@@ -263,8 +263,8 @@ const FeedViewFilterRow = memo(function FeedViewFilterRow({ tab, chipRadius, ina
   const user = useUser() as any;
   const wallet = ((user?.walletAddress || user?.address || "") as string).toLowerCase() || null;
   const options: { id: FeedViewMode; label: string }[] = [
-    { id: "posts", label: t("feedView.posts", "Posts") },
-    { id: "list", label: t("feedView.list", "List") },
+    { id: "posts", label: t("feedView.posts", "Focused") },
+    { id: "list", label: t("feedView.list", "Wide") },
     { id: "grid", label: t("feedView.grid", "Grid") },
   ];
   return (
