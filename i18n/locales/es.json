@@ -81,8 +81,8 @@
   "collected": {"tab": "Coleccionados", "walletTitle": "NFTs", "all": "Todos", "chains": "Redes", "showOnProfile": "Mostrar en mi perfil", "showOnProfileOn": "Cualquiera puede ver tus NFTs en la pestaña Coleccionados.", "showOnProfileOff": "Solo tú puedes ver tu pestaña Coleccionados.", "private": "Coleccionados es privado", "privateBody": "Esta persona guarda para sí los NFTs que tiene.", "error": "No se pudieron leer los NFTs ahora", "emptyOwn": "Aún no hay NFTs en tu billetera", "empty": "Aún no hay NFTs", "emptyBody": "Aquí aparecen los NFTs en BNB, Base, Ethereum, Polygon y Robinhood.", "someFailed": "No se pudo leer {{chains}} ahora.", "more": "Mostrar más", "settingsTitle": "Mostrar mis NFTs en mi perfil", "settingsDesc": "Tu pestaña Coleccionados lista los NFTs que tiene tu billetera en todas las redes."},
   "feedView": {
     "label": "Vista",
-    "posts": "Publicaciones",
-    "list": "Lista",
+    "posts": "Enfocada",
+    "list": "Amplia",
     "grid": "Cuadrícula",
     "views": "{{views}} vistas",
     "live": "EN VIVO",
