@@ -118,6 +118,8 @@ export interface UnifiedFeedItem {
   quotePolicy?: "public" | "followers" | "nobody";
   /** Creative Commons license id (libs/post-license); absent means all rights reserved. */
   license?: string;
+  /** People who saved its photo, each once. Shown next to the views once anyone has. */
+  downloads?: number;
   /** A quote whose quoted author took their post back out of it. */
   quoteRevoked?: boolean;
   /** Who may reply; absent means anyone. */
