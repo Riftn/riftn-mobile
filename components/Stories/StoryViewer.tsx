@@ -169,6 +169,12 @@ export default function StoryViewer({
   const [reply, setReply] = useState("");
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [openingOriginal, setOpeningOriginal] = useState(false);
+  /** A tap on a shared post is opening it under the viewer; the viewer closes once it is there. */
+  const openingPost = useRef(false);
+  const postTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (postTimer.current) clearTimeout(postTimer.current);
+  }, []);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [bursts, setBursts] = useState<number[]>([]);
   const [sending, setSending] = useState(false);
@@ -534,9 +540,28 @@ export default function StoryViewer({
       onOpenProfile(author);
       return;
     }
+    if (openingPost.current) return;
     const tokenId = String(item.postTokenId);
-    onClose();
-    navigation.navigate(ScreenNames.PostResolver as never, { tokenId } as never);
+    openingPost.current = true;
+    setHeld(true);
+    // Open the post UNDER the viewer first and close the viewer once it is
+    // there, so the screen behind (Home) never flashes in between. A video
+    // still goes through the resolver for its Shorts player; anything else
+    // goes straight to the post page with no lookup first.
+    if (linkedKind === "video") navigation.navigate(ScreenNames.PostResolver as never, { tokenId } as never);
+    else navigation.navigate(ScreenNames.FeedDetail as never, { tokenId } as never);
+    const startedAt = Date.now();
+    const settle = () => {
+      const top = focusedRouteName(navigation.getState?.());
+      const landed = top != null && top !== ScreenNames.PostResolver && Date.now() - startedAt >= 280;
+      if (landed || Date.now() - startedAt >= 1600) {
+        postTimer.current = null;
+        onClose();
+        return;
+      }
+      postTimer.current = setTimeout(settle, 60);
+    };
+    postTimer.current = setTimeout(settle, 60);
   };
   const media = item.type === "video" && videoUri ? (
     <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={mediaFit} nativeControls={false} surfaceType="textureView" />
@@ -1176,3 +1201,16 @@ const styles = StyleSheet.create({
   viewerName: { flex: 1, minWidth: 0, overflow: "hidden", color: "#fff", fontSize: 14 },
   sheetRowDisabled: { opacity: 0.65 },
 });
+
+/** The name of the screen on top, through nested navigators. */
+function focusedRouteName(state: any): string | null {
+  let current = state;
+  let name: string | null = null;
+  while (current && Array.isArray(current.routes)) {
+    const route = current.routes[current.index ?? current.routes.length - 1];
+    if (!route) break;
+    name = route.name ?? name;
+    current = route.state;
+  }
+  return name;
+}
