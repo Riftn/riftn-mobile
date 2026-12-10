@@ -159,6 +159,7 @@ import {
 import { voteOnNFT, reactToNFT, getNFT } from "../services/nft.service";
 import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import ReactionPicker from "../components/Home/ReactionPicker";
+import ShortsTimeLabel from "../components/Shorts/ShortsTimeLabel";
 import ReactionInfoSheet from "../components/Home/ReactionInfoSheet";
 import ShareSheet from "../components/Home/ShareSheet";
 import ShareToDmSheet from "../components/DM/ShareToDmSheet";
@@ -1424,6 +1425,8 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     yieldsVertical: true,
     blocks: scrubBlocks,
   });
+
+  const getClipDuration = useCallback(() => durationRef.current || player.duration || 0, [player]);
 
   const scrubFillStyle = {
     transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-trackWidth, 0] }) }],
@@ -2810,6 +2813,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
             bottom={SCRUB_HEIGHT / 2 + 24}
             timeOnly
           />
+          {/* Where the clip is and how long it runs; the lens shows the
+              exact time while dragging, so this steps aside then. */}
+          {scrubbing ? null : <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
         </View>
       </Animated.View>
 

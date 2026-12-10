@@ -18,6 +18,7 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useSheetClosed } from "../../hooks/useSheetClosed";
+import { DarkRoom, KeepDark } from "../../libs/jsx/tone";
 
 export type UnlockPhase = "idle" | "paying" | "confirming" | "done";
 
@@ -60,11 +61,17 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
   const close = () => { if (!busy) onClose(); };
+  // Opened from the locked photo, which is a dark media surface. Its KeepDark
+  // flag reached the sheet through the Modal, so in System Light the pale
+  // glass kept white text on it. A sheet follows the theme, as GlassModal does.
+  const inDarkRoom = React.useContext(DarkRoom);
+  const keepDark = React.useContext(KeepDark);
 
   if (!visible && isFullyClosed) return null;
 
   return (
     <Modal visible={visible || !isFullyClosed} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+      <KeepDark.Provider value={inDarkRoom && keepDark}>
       <GestureHandlerRootView style={{ flex: 1 }}>
       <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
         <SheetBackdrop backdrop={backdrop} />
@@ -129,6 +136,7 @@ export default function UnlockConfirmSheet({ visible, onClose, title, who, sub, 
         )}
       </DraggableSheet>
       </GestureHandlerRootView>
+      </KeepDark.Provider>
     </Modal>
   );
 }
