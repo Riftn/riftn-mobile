@@ -87,8 +87,8 @@ import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
 import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
-import { isSharedLivePlayerPlaying, markBigEventLive, onLiveStall, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
-import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, onWeakConnection, setLightChoice, stallCounter, waitForLightCopy } from "../../libs/liveLightCopy";
+import { isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from "../../libs/liveLightCopy";
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
 import LiveWebRtcView from "../LiveViewer/LiveWebRtcView";
@@ -623,9 +623,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   /*
    * The light copy (about 480p, 1 Mbps) for weak connections. The full
    * stream keeps playing while the server starts it; the viewer swaps over
-   * once its playlist answers (libs/liveLightCopy.ts). Wanted on mobile data
-   * or Data Saver, after two stalls in 30 seconds, or when the viewer picks
-   * it in the options sheet.
+   * once its playlist answers (libs/liveLightCopy.ts). Only when the viewer
+   * picks it in the options sheet.
    */
   const lightUrl = useMemo(
     () => (isPlayable && !isPlayingReplay && !bigEvent && streamEntity?.provider === "mediamtx"
@@ -635,14 +634,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   );
   const [lightPick, setLightPick] = useState(lightChoice);
   useEffect(() => onLightChoice(setLightPick), []);
-  const [weakConnection, setWeakConnection] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void onWeakConnection().then((weak) => { if (live) setWeakConnection(weak); });
-    return () => { live = false; };
-  }, []);
-  const [stalledOut, setStalledOut] = useState(false);
-  const wantLight = !!lightUrl && (lightPick === "light" || (lightPick === "auto" && (weakConnection || stalledOut)));
+  // Only the viewer turns the light copy on, from the options sheet. It
+  // never switches itself on (mobile data or stalls), so a live always opens
+  // at full quality.
+  const wantLight = !!lightUrl && lightPick === "light";
   const [lightOn, setLightOn] = useState(false);
   useEffect(() => {
     if (!wantLight || !lightUrl) {
@@ -667,16 +662,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     markBigEventLive(liveUrl, bigEvent);
     return liveUrl || null;
   }, [isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
-  // Two stops to buffer within 30 seconds: this connection cannot carry the
-  // full stream, so the light copy is asked for.
-  const stallsRef = useRef(stallCounter());
-  useEffect(() => {
-    if (lightOn || stalledOut || lightPick !== "auto" || !lightUrl) return;
-    return onLiveStall(effectiveVideoUrl, () => {
-      if (stallsRef.current.note()) setStalledOut(true);
-    });
-  }, [effectiveVideoUrl, lightOn, stalledOut, lightPick, lightUrl]);
-
   const isScheduledEffective =
     !isLiveEffective && !isEndedEffective && isScheduledStatus;
   // Offline when not live, not ended, and not scheduled
