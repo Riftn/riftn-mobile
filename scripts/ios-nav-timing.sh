@@ -263,6 +263,17 @@ run() {
               || idb screenshot --udid "$UDID" "$OUT/pages/$name-hswipe-mid.png" >/dev/null 2>&1 \
               || echo "$name: mid-swipe picture failed"
             wait "$hswipe_pid" || echo "$name: idb swipe failed" ;;
+          bswipe:*)
+            # "bswipe:<label>": a slow finger swipe back from the left edge,
+            # pictured a third and two thirds of the way (<name>-bswipe-1/2).
+            idb ui swipe --udid "$UDID" --duration 2.4 1 430 360 430 >/dev/null 2>&1 &
+            bswipe_pid=$!
+            mkdir -p "$OUT/pages"
+            sleep 0.9
+            xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/pages/$name-bswipe-1.jpg" >/dev/null 2>&1 || echo "$name: mid-swipe picture failed"
+            sleep 0.6
+            xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/pages/$name-bswipe-2.jpg" >/dev/null 2>&1 || echo "$name: mid-swipe picture failed"
+            wait "$bswipe_pid" || echo "$name: idb swipe failed" ;;
           drag:*)
             # A finger pulling the page down, above where a keyboard sits.
             idb ui swipe --udid "$UDID" --duration 0.5 200 250 200 400 >/dev/null 2>&1 || echo "$name: idb swipe failed" ;;
@@ -527,6 +538,18 @@ if [ "$MODE" = barsback ]; then
   run before "barsback-main-system" "" barsback system
   for theme in ${BARS_THEMES:-system system-light hazy osaka}; do
     run after "barsback-$theme" "" barsback "$theme"
+  done
+  kill "$LOG_PID" 2>/dev/null
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  exit 0
+fi
+
+if [ "$MODE" = blend ]; then
+  # Page over page on canvas themes, filmed: main's code, then this
+  # checkout's, on each theme.
+  for theme in ${BLEND_THEMES:-hazy osaka}; do
+    run before "blend-main-$theme" record blend "$theme"
+    run after "blend-$theme" record blend "$theme"
   done
   kill "$LOG_PID" 2>/dev/null
   grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true

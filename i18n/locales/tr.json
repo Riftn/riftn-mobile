@@ -9348,6 +9348,12 @@
       "covers": "Kapak seç",
       "useFrame": "Bu kareyi kapak yap"
     },
+    "expand": {
+      "menu": "Genişlet",
+      "done": "Taslak genişletildi. Paylaşmadan önce kontrol et.",
+      "undo": "Geri al",
+      "soon": "Genişlet çok yakında. Daha sonra tekrar dene."
+    },
     "liveTiming": {
       "later": "Daha sonraya planla",
       "laterHint": "Takipçilerin başlamadan önce bir hatırlatma alır.",

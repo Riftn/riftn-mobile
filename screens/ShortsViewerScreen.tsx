@@ -3348,6 +3348,14 @@ const ShortsViewerScreen = () => {
 
   const activeItem = items[activeIndex];
   const activeTokenId = activeItem?.tokenId ?? activeItem?.id;
+  // Post Info, same page the feed card's Info button opens. Profile grids
+  // open posts here, so without it there was no way in from a profile.
+  const handleInfoPress = useCallback(() => {
+    if (activeTokenId == null || !activeItem) return;
+    seedPostDetail(activeTokenId, activeItem);
+    warmRequest(`info:${activeTokenId}`, () => getNFT(activeTokenId));
+    navigation.navigate(ScreenNames.PostInfo, { tokenId: String(activeTokenId) });
+  }, [navigation, activeTokenId, activeItem]);
   const activeEngagement = useEngagement(activeItem);
   const activeMinter = activeItem?.minter || activeItem?.minterUser?.address || "";
   const activeUsername = activeItem?.minterUser?.username || activeItem?.minterUsername || "";
@@ -4148,6 +4156,21 @@ const ShortsViewerScreen = () => {
               </Pressable>
             </ChromeTouchTarget>
           )}
+          {activeTokenId != null && (
+            <ChromeTouchTarget>
+              <Pressable
+                onPress={handleInfoPress}
+                className="dark-surface"
+                style={styles.topButton}
+                hitSlop={CHROME_HIT_SLOP}
+                accessibilityLabel={t("postInfo.title", "Post info")}
+                testID="viewer-post-info"
+              >
+                <ChromeFill top />
+                <Icon name="Info" size={20} color="#fff" />
+              </Pressable>
+            </ChromeTouchTarget>
+          )}
           <ChromeTouchTarget>
             <Pressable
               onPress={() => setShowOptionsMenu(true)}
@@ -4234,6 +4257,7 @@ const ShortsViewerScreen = () => {
               })(); }
             : undefined}
           onToggleSave={handleToggleSave}
+          onInfoPress={activeTokenId != null ? handleInfoPress : undefined}
           onBoostPress={canBoostActive && isOwnerOfActive ? () => setShowBoost(true) : undefined}
           onGiftBoostPress={canBoostActive && !isOwnerOfActive && canGiftBoost ? () => setShowBoost(true) : undefined}
           onRemix={activeItem.postType === "short" && !activeItem.imageUrls?.length && !videoNeedsAccess(activeItem) && !activeIsHidden && activeTokenId != null &&

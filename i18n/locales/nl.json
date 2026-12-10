@@ -8627,6 +8627,12 @@
       "covers": "Kies een cover",
       "useFrame": "Dit beeld als cover gebruiken"
     },
+    "expand": {
+      "menu": "Uitbreiden",
+      "done": "Concept uitgebreid. Controleer het voor je plaatst.",
+      "undo": "Ongedaan maken",
+      "soon": "Uitbreiden komt binnenkort. Probeer het later opnieuw."
+    },
     "liveTiming": {
       "later": "Plannen voor later",
       "laterHint": "Volgers krijgen een herinnering voordat je begint.",
