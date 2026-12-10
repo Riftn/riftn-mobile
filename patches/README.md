@@ -50,3 +50,14 @@ comes from `global.__keyboardDoneLabel`, set in `i18n/index.ts`. And
 `Libraries/Components/ScrollView/ScrollView.js` defaults `keyboardDismissMode`
 to `on-drag` for up-and-down lists on iOS, so dragging any page closes the
 keyboard; a list that sets its own mode keeps it. JavaScript only.
+
+`react-native-reanimated+4.2.1.patch` stops an animated style from writing
+values it already has. `useAnimatedStyle` wrote its values to every view it was
+attached to, even when they were exactly what React had rendered (a transform
+is a new array on each run, so it always read as changed). Every view written
+to is kept in a registry that is re-applied on each later commit of the tree,
+and a scroll commits the tree every frame: about 200 idle views on Home, 2 to
+4 ms of each scroll frame on Android. With the patch a style is first written
+when its values differ from the rendered ones; after that it behaves as before.
+JavaScript only (`hook/useAnimatedStyle`, source and built copies), so it ships
+in an update. Recreate it when react-native-reanimated is upgraded.
