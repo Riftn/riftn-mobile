@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useDeferredValue, useRef, useState, useMemo, useEffect } from 'react';
+import { mediaHandoffThumb } from '../libs/mediaHandoffThumb';
 import { Image, Platform, StyleSheet, View } from 'react-native';
 import { ScreenNames } from '../navigation/ScreenNames';
 import { NavigationContainerRefContext } from '@react-navigation/core';
@@ -78,7 +79,8 @@ const HANDOFF_RELEASE_MS = 3_500;
  * The profile comes back once the slide has ended.
  */
 const IOS_RETURN_AFTER_MEDIA_MS = 420;
-const MEDIA_ROUTES: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.ImageFeed];
+const MEDIA_ROUTES: readonly string[] = [ScreenNames.ShortsViewer, ScreenNames.ImageFeed, ScreenNames.ImageViewer];
+
 /** The viewer's own way out, with room to spare, before the profile goes up. */
 const IOS_PROFILE_AFTER_VIEWER_MS = 650;
 
@@ -217,7 +219,6 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
       let key: string | undefined;
       let route: { name?: string; params?: any } | undefined;
       try { route = nav.getCurrentRoute(); key = (route as any)?.key; } catch { return; }
-      const onVideo = route?.name === ScreenNames.ShortsViewer;
       const onMedia = !!route?.name && MEDIA_ROUTES.includes(route.name);
       // Left the page again before the profile came back: it stays closed.
       if (returnTimerRef.current && key !== returnToProfileRef.current?.routeKey) cancelReturn();
@@ -228,18 +229,19 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
         if (key && key !== closing.routeKey && Date.now() - closing.at < OPENED_FROM_PROFILE_MS) {
           returnToProfileRef.current = closing;
           returnFromMediaRef.current = onMedia;
-          if (Platform.OS === 'ios' && onVideo) {
+          // Photos too: a post opened from a profile over Public Chat showed
+          // the chat for a moment on the way in and out (Requests board).
+          if (Platform.OS === 'ios' && onMedia) {
             if (handoffTimerRef.current) clearTimeout(handoffTimerRef.current);
             handoffTimerRef.current = null;
-            const thumb = route?.params?.initialThumbnail;
-            setHandoff({ thumb: typeof thumb === 'string' && thumb ? thumb : null });
+            setHandoff({ thumb: mediaHandoffThumb(route?.params) });
           }
           return;
         }
       }
       // The video has gone. Back on the page it came from, the stage waits for
       // the profile to come back over it; anywhere else it goes at once.
-      if (!onVideo) endHandoff(returnToProfileRef.current && key === returnToProfileRef.current.routeKey ? HANDOFF_RELEASE_MS : 0);
+      if (!onMedia) endHandoff(returnToProfileRef.current && key === returnToProfileRef.current.routeKey ? HANDOFF_RELEASE_MS : 0);
       const back = returnToProfileRef.current;
       if (back && key === back.routeKey && !visibleRef.current) {
         if (Platform.OS === 'ios' && returnFromMediaRef.current) {

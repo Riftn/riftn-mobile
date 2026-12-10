@@ -1,3 +1,4 @@
+import "./libs/mixOnLaunch";
 import { interruptScrolling } from "./libs/scrollActivity";
 import { pendingTransfers } from "./libs/confirmed-transfer";
 import { EscapedMusicNotesHost } from './components/Home/EscapedMusicNotesHost';
