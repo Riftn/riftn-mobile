@@ -32,6 +32,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import ReactionOverlay from "../LiveProducer/ReactionOverlay";
 import TipCoinFlight from "../LiveProducer/TipCoinFlight";
+import GiftShowOverlay from "../LiveProducer/GiftShowOverlay";
 import { coinFlightPlan } from "../../libs/coin-flight";
 import LiveOverlayLayer from "../LiveOverlay/LiveOverlayLayer";
 import ReplayOverlayLayer from "../LiveOverlay/ReplayOverlayLayer";
@@ -2856,6 +2857,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
         {/* Tip Animations Overlay — the built-in one, unless the creator's
             overlay has its own tip alert. */}
+        {!overlayOwnsCelebration && <GiftShowOverlay items={tipEffects} />}
         {!overlayOwnsCelebration && <TipCoinFlight items={tipEffects} />}
 
         {/* Status overlays: paused/ended/scheduled/offline/loading */}

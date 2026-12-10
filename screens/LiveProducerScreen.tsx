@@ -39,6 +39,7 @@ import LiveFeedPreview from "../components/common/LiveFeedPreview";
 import Wifi from "lucide-react-native/dist/esm/icons/wifi";
 import { hlsUrlFor } from "../libs/live-ingest";
 import TipCoinFlight from "../components/LiveProducer/TipCoinFlight";
+import GiftShowOverlay from "../components/LiveProducer/GiftShowOverlay";
 import { coinFlightPlan } from "../libs/coin-flight";
 import ReactionOverlay from "../components/LiveProducer/ReactionOverlay";
 import LiveEventBanner from "../components/LiveViewer/LiveEventBanner";
@@ -1738,6 +1739,7 @@ const LiveProducerScreen: React.FC = () => {
           <ReactionOverlay flow={reactionFlow} />
 
           {/* Tip Animations Overlay */}
+          <GiftShowOverlay items={tipEffects} />
           <TipCoinFlight items={tipEffects} />
 
           {/* Stream paused overlay with countdown */}
