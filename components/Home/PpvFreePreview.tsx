@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import { mixWhileSilent } from '../../libs/videoAudioMixing';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '../../libs/api.client';
 import GlassModal from '../ui/GlassModal';
@@ -76,7 +77,7 @@ function PreviewPlayer({ tokenId, signedIn }: { tokenId: string; signedIn: boole
 }
 
 function Clip({ url, onError }: { url: string; onError: () => void }) {
-  const player = useVideoPlayer(url, instance => { instance.play(); });
+  const player = useVideoPlayer(url, instance => { mixWhileSilent(instance); instance.play(); });
   useEffect(() => {
     if (player.status === 'error') onError();
     const status = player.addListener('statusChange', event => {

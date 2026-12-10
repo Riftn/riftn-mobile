@@ -11,6 +11,8 @@ export function throwIfImportAborted(signal?: AbortSignal): void {
 export async function probeGeneratedMedia(uri: string, kind: GeneratedMediaKind, signal?: AbortSignal): Promise<{ width: number; height: number; duration?: number }> {
   throwIfImportAborted(signal);
   const video = kind === "video" ? createVideoPlayer(uri) : null;
+  // Never plays, but a doNotMix player would stop other apps' music if it did.
+  if (video) { try { video.audioMixingMode = "auto"; } catch {} }
   const audio = kind === "audio" ? createAudioPlayer({ uri }, { updateInterval: 100 }) : null;
   const subscriptions: { remove(): void }[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;

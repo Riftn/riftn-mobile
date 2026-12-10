@@ -55,6 +55,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import { DeHubLoader } from "../components/DeHubLoader";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../libs/videoAudioMixing";
 import * as ImagePicker from "expo-image-picker";
 import { captureVideoCover } from "../libs/videoCover";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -257,7 +258,7 @@ const RequestVideo: React.FC<{ url: string; badge: number }> = ({ url, badge }) 
 };
 
 const RequestVideoPlayer: React.FC<{ url: string }> = ({ url }) => {
-  const player = useVideoPlayer(url, p => { p.play(); });
+  const player = useVideoPlayer(url, p => { mixWhileSilent(p); p.play(); });
   return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls />;
 };
 

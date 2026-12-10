@@ -20,6 +20,18 @@ import { followSoundInBackground } from "./backgroundVideoAudio";
  * corrected pitch). Every app player passes through here before its rate is
  * set, and the property is plain JS, so this needs no new build.
  */
+/**
+ * Only the mixing part of shareAudioWhenSilent, for players that should keep
+ * expo-video's own background behaviour (stories, DM clips, request videos,
+ * editors). Left on expo-video's iOS default of `doNotMix`, any of them
+ * playing, even muted, forced the session non-mixing and stopped the
+ * viewer's Spotify or Apple Music.
+ */
+export function mixWhileSilent(player: VideoPlayer | null | undefined): void {
+  if (!player) return;
+  try { player.audioMixingMode = "auto"; } catch {}
+}
+
 export function shareAudioWhenSilent(player: VideoPlayer | null | undefined): void {
   if (!player) return;
   try { player.audioMixingMode = "auto"; } catch {}

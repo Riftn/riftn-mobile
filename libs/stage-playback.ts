@@ -43,6 +43,7 @@ import { useEffect, useState } from "react";
 
 
 import { configureForBackgroundPlayback } from "./audioSession";
+import { mixWhenSilent } from "./mixWhenSilent";
 import { claimLockScreen, releaseLockScreen } from "./lockScreen";
 import { createLogger } from "./logger";
 import { storage } from "./storage";
@@ -393,6 +394,7 @@ export function stopStageRecording() {
   seekTarget = null;
   ending = false;
   publish(IDLE);
+  mixWhenSilent();
 }
 
 // ── Old browser recordings on iPhone ─────────────────────────────────────────
@@ -509,6 +511,7 @@ export function pauseStageRecording() {
     log.warn("Pause failed", e);
   }
   publish({ paused: true });
+  mixWhenSilent();
 }
 
 /** Pick up where a pause left off. */

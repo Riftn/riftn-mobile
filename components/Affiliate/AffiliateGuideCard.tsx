@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
@@ -21,6 +22,7 @@ function GuidePlayer({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const player = useVideoPlayer(AFFILIATE_GUIDE_VIDEO, (p) => {
+    mixWhileSilent(p);
     p.loop = false;
     p.play();
   });

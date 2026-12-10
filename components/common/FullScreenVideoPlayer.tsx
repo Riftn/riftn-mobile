@@ -11,7 +11,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from "../ui/Icon";
 import { VideoView, useVideoPlayer, type VideoPlayer } from 'expo-video';
 import PictureInPictureButton from "./PictureInPictureButton";
-import { configureForBackgroundPlayback, releaseBackgroundPlayback } from "../../libs/audioSession";
 import { FULLSCREEN_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import * as ScreenOrientation from 'expo-screen-orientation';
 import Slider from '@react-native-community/slider';
@@ -58,7 +57,6 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
   const sessionKey = session.key;
   const player: VideoPlayer = usePersistentVideoPlayer(null, (p) => {
     p.staysActiveInBackground = true;
-    p.showNowPlayingNotification = true;
     p.loop = getIsLooping();
     p.muted = false;
     p.timeUpdateEventInterval = 0.5; // ensure frequent progress updates
@@ -146,11 +144,8 @@ const FullScreenVideoPlayer: React.FC<FullScreenVideoPlayerProps> = ({ visible, 
     return () => subs.forEach((s) => s.remove());
   }, [player, visible]);
 
-  useEffect(() => {
-    if (!visible) return;
-    configureForBackgroundPlayback().catch(() => {});
-    return () => { releaseBackgroundPlayback().catch(() => {}); };
-  }, [visible]);
+  // The sound session and lock-screen controls follow the sound itself
+  // (libs/backgroundVideoAudio), so a muted clip never stops other apps' music.
 
   const handleClose = useCallback(async () => {
     recovery.stop();
