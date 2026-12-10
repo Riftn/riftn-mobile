@@ -6918,7 +6918,20 @@
     "noScores": "Aucune partie jouée pour l'instant. La première victoire prend la tête.",
     "kills_one": "{{shown}} élimination",
     "kills_other": "{{shown}} éliminations",
-    "inviteText": "Affronte-moi sur {{title}} sur Riftn"
+    "inviteText": "Affronte-moi sur {{title}} sur Riftn",
+    "coopKicker": "Coopération · 2 joueurs",
+    "coopPitch": "Faites équipe avec un partenaire et nettoyez la rue ensemble.",
+    "coopInviteHint": "Envoie ce lien. Celui qui l’ouvre se bat à tes côtés.",
+    "coopEnter": "Lancer le combat",
+    "coopSignInPitch": "Connecte-toi pour te battre aux côtés d’un autre joueur en ligne.",
+    "coopFinding": "Recherche d’un partenaire",
+    "coopQuick": "Trouver un partenaire",
+    "coopNote": "Ton partenaire peut te rejoindre à tout moment dans la rue.",
+    "coopHowTitle": "Comment marche la coop",
+    "coopHow1": "Chacun choisit un combattant et parcourt la même rue.",
+    "coopHow2": "Un duo attire plus de voyous, alors couvrez-vous mutuellement.",
+    "coopHow3": "K.O. ? Reste près de ton partenaire pour le relever.",
+    "coopInviteText": "Bats-toi à mes côtés dans {{title}} sur Riftn"
   },
   "arcade": {
     "riftnOriginals": "Jeux originaux de Riftn",

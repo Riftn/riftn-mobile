@@ -106,6 +106,11 @@ export interface ArcadeGame {
    */
   online?: boolean;
   /**
+   * What kind of online play: 'arena' (the default) is free for all up to 8;
+   * 'coop' is two players on the same side (Street Slayer).
+   */
+  onlineKind?: 'arena' | 'coop';
+  /**
    * `postMessage({ source })` value the game's own page uses to announce that
    * its engine is up, for the games whose boot is long enough to need one.
    *
@@ -337,30 +342,20 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
       licenceFile: 'LICENSE-StreetSlayer',
     },
     /*
-     * A Construct 2 export, and the only 2D game here. It reads nothing from
-     * the URL: the project is fixed at 854x480 with "Letterbox scale", so it
-     * fills whatever it is given, and there is no quality tier to pin.
+     * The only 2D game here: dehubweb's own engine on the commissioned art and
+     * sound (packages/street-slayer there). It draws its own touch stick and
+     * buttons, reads `mp` and `seed` once this screen holds a co-op seat, and
+     * paints its own loading bar, so this bar only covers the gap before the
+     * WebView's first paint.
      *
-     * Touch-native out of the box — the Touch plugin is in its plugin list and
-     * the layout draws its own directional pad bottom-left and six action
-     * buttons bottom-right on any touchscreen — so, like Trenchstar, it needed
-     * no adapter from dehubweb's `public/arcade-touch/` to be playable here.
-     *
-     * Two things the other entries do not ask of the host, both because the
-     * layout is a fixed landscape shape rather than a resizable 3D viewport:
-     * the screen is locked to landscape for the visit (see `landscape` on the
-     * interface), and the exit control moves to the top centre because the
-     * player's portrait and life bar own the top-left corner. Top centre is the
-     * one empty strip in the HUD — the same reasoning that put the web build's
-     * own exit chip there.
+     * The layout is a fixed landscape shape, so the screen is locked to
+     * landscape for the visit (see `landscape` on the interface), and the exit
+     * control moves to the top centre because the two players' panels own the
+     * top corners.
      */
-    url: `${WEBSITE_LINK}/street-slayer-game/index.html`,
-    // "Loader style: Percentage text" in the project, wrapped by dehubweb in a
-    // boot screen carrying the game's own wordmark and a bar driven by the
-    // runtime's real `loadingprogress`. That readout is better than anything
-    // modelled here, so this bar only covers the gap before the WebView's
-    // first paint and retires at `onLoadEnd`. No readySource: the page has no
-    // readiness bridge, its boot screen retires itself.
+    url: `${WEBSITE_LINK}/street-slayer-game/play.html`,
+    online: true,
+    onlineKind: 'coop',
     bootTauMs: 6000,
     landscape: true,
     exitPlacement: 'center',

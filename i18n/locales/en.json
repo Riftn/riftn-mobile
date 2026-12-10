@@ -7105,7 +7105,20 @@
     "noScores": "No matches played yet. The first win takes the top spot.",
     "kills_one": "{{shown}} kill",
     "kills_other": "{{shown}} kills",
-    "inviteText": "Play me at {{title}} on Riftn"
+    "inviteText": "Play me at {{title}} on Riftn",
+    "coopKicker": "Co-op · 2 players",
+    "coopPitch": "Team up with a partner and clear the street together.",
+    "coopInviteHint": "Send this link. Whoever opens it fights by your side.",
+    "coopEnter": "Start the fight",
+    "coopSignInPitch": "Sign in to fight next to another player online.",
+    "coopFinding": "Finding a partner",
+    "coopQuick": "Find a partner",
+    "coopNote": "Your partner can drop in at any point on the street.",
+    "coopHowTitle": "How co-op works",
+    "coopHow1": "Both of you pick a fighter and walk the same street.",
+    "coopHow2": "More baddies come at a pair, so watch each other’s backs.",
+    "coopHow3": "Knocked out? Stand next to your partner to pick them back up.",
+    "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
     "riftnOriginals": "Riftn originals",

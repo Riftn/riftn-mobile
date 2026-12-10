@@ -47,7 +47,7 @@ import { TrenchstarIcon } from "../components/trenchstar/TrenchstarIcon";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getArcadeGame } from "../config/arcade-games";
 import { ArenaLobby } from "../components/games/ArenaLobby";
-import { cleanRoomCode, useArenaSession, type ArenaChoice } from "../libs/arena-session";
+import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from "../libs/arena-session";
 import { openInApp } from "../libs/links.utils";
 // Games are served from dehub.io (see config/arcade-games.ts), not riftn.com.
 const WEBSITE_LINK = "https://dehub.io";
@@ -96,7 +96,7 @@ const BOOT_CAP_MS = 180000;
  * Only messages carrying a `source` are forwarded, so the channel stays as
  * narrow as the one the host listens on and cannot be widened by anything else
  * the page happens to post at itself. Messages this screen posted INTO the page
- * (`war-host`, the online match feed) land on the same window, so they are
+ * (`war-host` and `street-slayer-host`, the online match feeds) land on the same window, so they are
  * left out rather than sent straight back.
  *
  * The trailing `true;` is required rather than stylistic: react-native-webview
@@ -110,7 +110,7 @@ const READY_BRIDGE = `
   window.addEventListener('message', function (e) {
     try {
       var d = e && e.data;
-      if (!d || !d.source || d.source === 'war-host' || d.source === 'chartopia-host') return;
+      if (!d || !d.source || d.source === 'war-host' || d.source === 'street-slayer-host' || d.source === 'chartopia-host') return;
       window.ReactNativeWebView.postMessage(JSON.stringify(d));
     } catch (err) {}
   });
@@ -230,7 +230,8 @@ const ArcadeGameScreen = () => {
   const [arenaChoice, setArenaChoice] = useState<ArenaChoice | null>(null);
   const [solo, setSolo] = useState(false);
   const [entered, setEntered] = useState(false);
-  const arena = useArenaSession(webRef, online ? arenaChoice : null);
+  const link = onlineLink(game?.onlineKind);
+  const arena = useArenaSession(webRef, online ? arenaChoice : null, link);
   // A private room its host just made waits on the invite panel; every other
   // way in goes straight to the game.
   const hostingRoom = arenaChoice?.mode === 'private' && !arenaChoice.code && !invitedTo;
@@ -240,7 +241,7 @@ const ArcadeGameScreen = () => {
   const gameUrl = React.useMemo(() => {
     if (game?.online) {
       // The game shows its own name on its pause menu; it is handed the listing's.
-      const named = `${game.url}&title=${encodeURIComponent(game.title)}`;
+      const named = `${game.url}${game.url.includes('?') ? '&' : '?'}title=${encodeURIComponent(game.title)}`;
       return arenaSeed !== null && !solo ? `${named}&mp=1&seed=${arenaSeed}` : named;
     }
     if (!game || slug !== 'trenchstar') return game?.url;
@@ -449,10 +450,10 @@ const ArcadeGameScreen = () => {
           }
           return;
         }
-        if (game?.online && d.source === 'war-game' && d.type === 'net') {
+        if (game?.online && d.source === link.gameSource && d.type === 'net') {
           // Only the game's own page may speak to the room as this player.
           const origin = new URL(e.nativeEvent.url);
-          if (!GAME_ORIGINS.includes(origin.origin) || !origin.pathname.startsWith('/war-game/')) return;
+          if (!GAME_ORIGINS.includes(origin.origin) || !origin.pathname.startsWith(link.path)) return;
           arenaFromGame(d as { source?: string; type?: string; ev?: unknown; data?: unknown });
           return;
         }
@@ -463,7 +464,7 @@ const ArcadeGameScreen = () => {
         // Not our JSON. A page is free to post whatever it likes at itself.
       }
     },
-    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, user, slug, t],
+    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, link, user, slug, t],
   );
 
   /**
@@ -516,6 +517,7 @@ const ArcadeGameScreen = () => {
           slug={game.slug}
           title={game.title}
           art={game.art}
+          coop={game.onlineKind === 'coop'}
           signedIn={isSignedIn}
           invitedTo={invitedTo}
           choice={arenaChoice}
