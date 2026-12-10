@@ -37,7 +37,6 @@ import Animated, {
   Extrapolation,
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { topGestureGap } from "../libs/system-edges";
 
 const DISMISS_THRESHOLD = 150;
 /** A quick flick closes it before the drag gets that far. */
@@ -400,16 +399,9 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
   // single photo has no pager at all (scrollEnabled below): its scroll view
   // took the drag on iPhone, so only the X closed it (Requests: Public Chat
   // photos).
-  // A drag from the status bar strip is the phone's swipe down for
-  // Notification Centre, not a close.
-  const edgeTop = insets.top + topGestureGap(insets.top);
   const panGesture = Gesture.Pan()
     .activeOffsetY(15)
-    .enabled(!isZoomed)
-    .onTouchesDown((e, manager) => {
-      const touch = e.allTouches[0];
-      if (touch && touch.absoluteY < edgeTop) manager.fail();
-    });
+    .enabled(!isZoomed);
   if (images.length <= 1) panGesture.activeOffsetX([-10_000, 15]);
   else panGesture.failOffsetX([-10, 10]);
   panGesture

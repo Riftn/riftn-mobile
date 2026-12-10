@@ -21,7 +21,6 @@ import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { PinDrawerBlurSource } from "../ui/FrostedBackdrop";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL } from "../../theme/sheetGlass";
-import { topGestureGap } from "../../libs/system-edges";
 
 /** Share of the screen the sheet sits lowered by when part open. */
 const PART_OPEN_DROP = 0.2;
@@ -109,13 +108,10 @@ function Sheet({ onClose, grab, refresh, children }: PageDrawerProps) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const mid = Math.round(height * PART_OPEN_DROP);
-  // Full, the sheet stops a little under the status bar instead of running
-  // up behind it: its rounded top and handle are in view, and the header's
-  // own 8pt top inset is then the whole gap above the pill, matching its
-  // sides. The extra gap keeps the handle and header (the pull that closes
-  // it) out of the strip where iPhone's swipe down for Notification Centre
-  // and Control Centre starts: flush under the status bar, one swipe did both.
-  const top = insets.top + topGestureGap(insets.top);
+  // Full, the sheet stops just under the status bar instead of running up
+  // behind it: its rounded top and handle are in view, and the header's own
+  // 8pt top inset is then the whole gap above the pill, matching its sides.
+  const top = insets.top;
   const sheetHeight = height - top;
   const translateY = useSharedValue(height);
   const backdrop = useSharedValue(0);

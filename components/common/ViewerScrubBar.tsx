@@ -17,12 +17,10 @@ import { GestureDetector } from "react-native-gesture-handler";
 import type { GestureType } from "react-native-gesture-handler";
 import Reanimated, { runOnJS, useAnimatedReaction, useAnimatedStyle } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SharedValue } from "react-native-reanimated";
 import { useScrubGesture } from "../../hooks/useScrubGesture";
 import { EDGE, TEXT_SHADOW } from "./ViewerChrome";
 import { formatTime } from "../VideoPlayerCore/utils";
-import { bottomGestureGap } from "../../libs/system-edges";
 
 interface Props {
   /** 0..1 of the timeline. Owned by the caller, read on the UI thread. */
@@ -54,9 +52,6 @@ const ViewerScrubBar: React.FC<Props> = ({
   replayDurationMs = 0,
 }) => {
   const { t } = useTranslation();
-  // The window already stops above the home bar, but iPhone's swipe Home
-  // starts a little above it: keep the line clear of that thumb.
-  const lift = bottomGestureGap(useSafeAreaInsets().bottom);
   const [scrubbing, setScrubbing] = useState(false);
   const [progressPercent, setProgressPercent] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -112,9 +107,6 @@ const ViewerScrubBar: React.FC<Props> = ({
     // A dedicated target at the foot of the screen: it takes the touch straight
     // away instead of waiting for travel.
     immediate: true,
-    // A thumb going up from here is on its way Home (or to the app
-    // switcher), not seeking: let it go instead of jumping the stream.
-    yieldsVertical: true,
     blocks: blockList,
   });
 
@@ -126,7 +118,7 @@ const ViewerScrubBar: React.FC<Props> = ({
   }));
 
   return (
-    <View style={[styles.track, lift ? { bottom: lift } : null]} pointerEvents={enabled ? "box-none" : "none"}>
+    <View style={styles.track} pointerEvents={enabled ? "box-none" : "none"}>
       {clock ? <Text style={styles.clock} accessible={false}>{clock}</Text> : null}
       <GestureDetector gesture={gesture}>
         <View

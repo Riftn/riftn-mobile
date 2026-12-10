@@ -70,7 +70,6 @@ import MomentCaption from "./MomentCaption";
 import { MomentComment, MomentHeart, MomentShare } from "./MomentIcons";
 import { FloatHearts, StoryRoomChat, TEXT_SHADOW, useMomentComments } from "./StoryRoom";
 import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
-import { bottomGestureGap, topGestureGap } from "../../libs/system-edges";
 
 /** Themes with their own key colour wear it on the MOMENT tag and Send, as on web. */
 const ACCENT_THEMES = new Set(["hazy", "osaka", "jungle", "cosmic", "glass", "lavalamp", "swarms", "winter", "island", "horror", "hacker"]);
@@ -347,17 +346,11 @@ export default function StoryViewer({
     void queryClient.invalidateQueries({ queryKey: ["story-shelf"] });
   }, [queryClient]);
 
-  const edgeTop = insets.top + topGestureGap(insets.top);
-  const edgeBottom = insets.bottom + bottomGestureGap(insets.bottom);
   // Swipe up on your moment for viewers, down to close, or sideways to change person.
   const pan = useMemo(
     () =>
       PanResponder.create({
-        // A drag that starts in the status bar strip or on the home bar is
-        // the phone's own swipe (Notification Centre, Home): leave it be.
-        onMoveShouldSetPanResponder: (_e, g) => !sheet && !typing && !openingOriginal
-          && g.y0 > edgeTop && g.y0 < Dimensions.get("window").height - edgeBottom
-          && (Math.abs(g.dy) > 14 || Math.abs(g.dx) > 14),
+        onMoveShouldSetPanResponder: (_e, g) => !sheet && !typing && !openingOriginal && (Math.abs(g.dy) > 14 || Math.abs(g.dx) > 14),
         onPanResponderGrant: () => setHeld(true),
         onPanResponderRelease: (_e, g) => {
           setHeld(false);
@@ -368,7 +361,7 @@ export default function StoryViewer({
         },
         onPanResponderTerminate: () => setHeld(false),
       }),
-    [onClose, goAuthor, own, sheet, typing, openingOriginal, edgeTop, edgeBottom],
+    [onClose, goAuthor, own, sheet, typing, openingOriginal],
   );
 
   if (!entry || !item) return null;
