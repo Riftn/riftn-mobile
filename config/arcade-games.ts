@@ -219,7 +219,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
     get tagline() { return _translateCopy("copy.c35def1a8ba2", { defaultValue: "A browser FPS with every asset generated at boot." }); },
     get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
-    art: `${WEBSITE_LINK}/arcade/claude-of-duty.webp`,
+    art: `${WEBSITE_LINK}/arcade/riftoff.webp`,
     get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Riftoff" }); },
     credit: {
       name: 'Claude of Duty',
