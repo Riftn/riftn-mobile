@@ -1,5 +1,8 @@
 export type ArcadeCreator = 'riftn' | { username: string };
 
+/** The Riftn mark, shown beside the Riftn Originals shelf. */
+export const RIFTN_LOGO = 'https://riftn.com/icon-192.png';
+
 export const COCHRANIZ3R = { username: 'c0chraniz3r' } as const;
 
 type GameAttribution = {
@@ -16,10 +19,16 @@ type CreatorGroup = {
 };
 
 function creatorGroup(game: GameAttribution): CreatorGroup {
-  if (game.creator === 'riftn') return { id: 'riftn' };
+  if (game.creator === 'riftn') return { id: 'riftn', avatarUrl: RIFTN_LOGO };
   if (game.creator) {
     const username = game.creator.username.toLowerCase();
     return { id: `riftn:${username}`, name: `@${username}`, username };
+  }
+
+  // Games credited to Riftn itself belong on the Originals shelf, not on a
+  // second shelf named after the GitHub organisation.
+  if (game.credit?.author?.toLowerCase() === 'riftn' || /^https:\/\/github\.com\/riftn\//i.test(game.credit?.url ?? '')) {
+    return { id: 'riftn', avatarUrl: RIFTN_LOGO };
   }
 
   const github = game.credit?.url?.match(/^https:\/\/github\.com\/([a-z\d-]+)\//i)?.[1];
