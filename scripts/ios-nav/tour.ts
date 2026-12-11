@@ -2596,7 +2596,7 @@ async function runTabBack(): Promise<void> {
     await step(label);
     console.error(`[tab-back] tour ${label} reveal=${peekMod.tabPeekReveal.value} tabs=${JSON.stringify((nav.getRootState() as any)?.routes?.find((r: any) => r.name === ScreenNames.App)?.state?.routes?.[0]?.state?.index ?? "?")}`);
     if (nav.getCurrentRoute()?.name !== name) continue;
-    await step(`${label}-swiped-back`, "pswipe:@:2:250:360:250:2.4", 5000);
+    await step(`${label}-swiped-back`, "pswipe:@:2:250:360:250:1.2", 12000);
   }
   // A moment that shares a post, then a tap on the post.
   const tokenId = Number(await AsyncStorage.getItem(`${FLAG_KEY}.token`)) || 7444;

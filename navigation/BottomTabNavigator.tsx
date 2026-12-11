@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useSyncExternalStore } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -15,7 +15,7 @@ import { homeTabEvents } from "../libs/eventBus";
 import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
 import { perfMark } from "../libs/perfTrace";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { SLIDING_TAB_BACK, tabBackTrace, tabPeekReveal, traceTabBack } from "./tabPeek";
+import { setTabPeekAwake, SLIDING_TAB_BACK, subscribeTabPeekAwake, tabBackTrace, tabPeekAwake, tabPeekReveal, traceTabBack } from "./tabPeek";
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -39,15 +39,18 @@ function BottomTabNavigator() {
   // iPhone: Home stays drawn (hidden, frozen) under every other tab, so the
   // swipe back to it only moves the page (navigation/tabPeek).
   const [peekRouteKey, setPeekRouteKey] = useState<string | null>(null);
-  if (tabBackTrace.value) traceTabBack("render peekRouteKey=", peekRouteKey);
+  const peekAwake = useSyncExternalStore(subscribeTabPeekAwake, tabPeekAwake, tabPeekAwake);
+  if (tabBackTrace.value) traceTabBack("render peekRouteKey=", peekRouteKey, "awake=", peekAwake);
   const screenListeners = useCallback(({ navigation: tabNav, route }: { navigation: any; route: { name: string } }) => ({
     focus: () => {
       if (!SLIDING_TAB_BACK) return;
       if (route.name === ScreenNames.Home) {
         tabPeekReveal.value = 1;
+        setTabPeekAwake(false);
         return;
       }
       tabPeekReveal.value = 0;
+      setTabPeekAwake(false);
       const home = tabNav.getState?.()?.routes?.find((tab: { name: string }) => tab.name === ScreenNames.Home)?.key ?? null;
       setPeekRouteKey(home);
       if (tabBackTrace.value) traceTabBack("focus", route.name, "peek=", home);
@@ -64,7 +67,7 @@ function BottomTabNavigator() {
       tabBar={renderTabBar}
       screenLayout={withTabScreenBoundary}
       // Read by the patched tab view (patches/@react-navigation+bottom-tabs).
-      {...({ peekRouteKey } as object)}
+      {...({ peekRouteKey, peekAwake } as object)}
       screenListeners={screenListeners}
       screenOptions={{
         headerShown: false,

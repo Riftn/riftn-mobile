@@ -4,7 +4,7 @@ import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { completesSwipeBack, pageSwipeAllowed, settlesSwipeBack, SWIPE_BACK_EDGE, SWIPE_BACK_PAGE_DISTANCE, SWIPE_BACK_SPRING, swipeBackProgress } from '../../libs/swipe-back';
-import { tabBackTrace, tabPeekReveal, traceTabBack } from '../../navigation/tabPeek';
+import { setTabPeekAwake, tabBackTrace, tabPeekReveal, traceTabBack } from '../../navigation/tabPeek';
 import { SwipeBackActions, SwipeBackEdgeOwner, SwipeBackPan, TabSlideBack, type BackAction, type ClaimEdgeSwipe, type RegisterBackAction } from '../../hooks/useSwipeBack';
 import { PagerGestureProvider } from '../../context/PagerGestureContext';
 
@@ -96,6 +96,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     if (!went) {
       drag.value = withSpring(0, SWIPE_BACK_SPRING);
       tabPeekReveal.value = withTiming(0, { duration: 160 });
+      setTabPeekAwake(false);
       return;
     }
     if (resetTimer.current) clearTimeout(resetTimer.current);
@@ -105,6 +106,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
   const slideBack = useCallback((): boolean => {
     if (!slides || sliding.value || locked.current || isFocusedRef.current?.() === false) return false;
     sliding.value = true;
+    setTabPeekAwake(true);
     tabPeekReveal.value = withTiming(1, { duration: 200 });
     drag.value = withTiming(screenWidth, { duration: 260, easing: Easing.out(Easing.cubic) }, (finished) => {
       'worklet';
@@ -184,6 +186,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
       'worklet';
       if (slides) {
         if (tabBackTrace.value) runOnJS(traceTabBack)('start', event.translationX);
+        runOnJS(setTabPeekAwake)(true);
         sliding.value = true;
         held.value = true;
         drag.value = Math.max(0, event.translationX * direction);
@@ -221,6 +224,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
         } else {
           tabPeekReveal.value = withTiming(0, { duration: 160 });
           drag.value = withSpring(0, { ...SWIPE_BACK_SPRING, velocity: Math.min(0, velocity) });
+          runOnJS(setTabPeekAwake)(false);
         }
         return;
       }
@@ -236,6 +240,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
         sliding.value = false;
         tabPeekReveal.value = withTiming(0, { duration: 160 });
         drag.value = withSpring(0, SWIPE_BACK_SPRING);
+        runOnJS(setTabPeekAwake)(false);
       }
       cueShown.value = withTiming(0, { duration: 160 });
       cueX.value = withTiming(0, { duration: 160 });

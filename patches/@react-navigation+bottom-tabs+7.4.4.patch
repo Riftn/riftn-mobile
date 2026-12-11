@@ -1,5 +1,5 @@
 diff --git a/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js b/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
-index 39d48b8..5f2632e 100644
+index 39d48b8..cca91d6 100644
 --- a/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
 +++ b/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
 @@ -52,6 +52,9 @@ export function BottomTabView(props) {
@@ -25,8 +25,8 @@ index 39d48b8..5f2632e 100644
            enabled: detachInactiveScreens,
            freezeOnBlur: freezeOnBlur,
 -          shouldFreeze: activityState === STATE_INACTIVE && !isPreloaded,
-+          // app patch: the page kept under stays frozen (drawn, not re-rendered)
-+          shouldFreeze: (activityState === STATE_INACTIVE || !isFocused && route.key === peekRouteKey) && !isPreloaded,
++          // app patch: the page kept under stays frozen until a swipe wakes it
++          shouldFreeze: (activityState === STATE_INACTIVE || !isFocused && route.key === peekRouteKey && !props.peekAwake) && !isPreloaded,
            children: /*#__PURE__*/_jsx(BottomTabBarHeightContext.Provider, {
              value: tabBarPosition === 'bottom' ? tabBarHeight : 0,
              children: /*#__PURE__*/_jsx(Screen, {

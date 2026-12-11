@@ -22,6 +22,28 @@ export const SLIDING_TAB_BACK = Platform.OS === "ios" && !Platform.isPad;
  */
 export const tabPeekReveal = makeMutable(1);
 
+/**
+ * Home under another tab stays frozen (no re-renders) until a swipe back
+ * starts: then it is woken, which changes nothing on screen but lets it
+ * draw and fade in. Put back to sleep if the swipe is let go early.
+ */
+let awake = false;
+const listeners = new Set<() => void>();
+export function setTabPeekAwake(next: boolean) {
+  if (awake === next) return;
+  awake = next;
+  listeners.forEach((fn) => fn());
+}
+export function tabPeekAwake() {
+  return awake;
+}
+export function subscribeTabPeekAwake(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
 // TEMP trace for the simulator tour (removed before merge).
 export const tabBackTrace = makeMutable(0);
 export function traceTabBack(...parts: unknown[]) {
