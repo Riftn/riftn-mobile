@@ -8858,6 +8858,28 @@
     "loadFailed": "Ngjarjet nuk u ngarkuan dot"
   },
   "stats": {
+    "ledger": {
+      "allTime": "të gjitha kohët",
+      "title": "Llogaria e fitimeve",
+      "subtitle": "Secila hyrje mbrapa figurës së fitimeve, me një lidhje për të kontrolluar",
+      "error": "Llogaria nuk mund të ngarkohet në këtë moment.",
+      "all": "Të gjitha",
+      "summary": "{{entries}} hyrje · {{total}} · {{proven}} me një transaksion në blockchain · {{range}}",
+      "empty": "Asgjë fitim në këtë dritare.",
+      "payments": "{{n}} pages të paguara atë ditë",
+      "paymentOne": "1 pagë atë ditë",
+      "private": "Regjistri i jashtë-marrës",
+      "more": "Shfaq më tepër ({{left}} e mbetur)",
+      "addresses": "Adresat për të kontrolluar",
+      "footnote": "Shënime të lidhura me blockchain janë lidhje për vetë transaksionin. Pagatimet me kartë dhe fakturat e planit nuk kanë regjistrim publik, kështu që shfaqen si totali i çdo dite dhe sa pagatime e bënë atë. Vlerat në USD përdorin çmimin e ditës për historinë dhe çmimin e sotëm për pagatimet e gjallë tokena, si shpjegohet nën \"Çfarë numërtohet\".",
+      "missing": "Nuk është në këtë regjistër sot për shkak se nuk mund të lexohet: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Regjistri i taksave të tokenit",
+      "subtitle": "Çdo shfrytëzim, shpërblim për mbajtës dhe shpërblim për operacione nga viti 2021-2023, me një lidhje për të kontrolluar atë",
+      "summary": "{{entries}} linja · {{total}} në çmimin e BNB në çdo ditë · çdo linjë kontrollues në BscScan",
+      "empty": "Asnjë gjë për të shfaqur aty."
+    },
     "agents": {
       "title": "Agjentë MCP",
       "total": "Totali",

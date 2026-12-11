@@ -8861,6 +8861,28 @@
     "loadFailed": "D Events hend nid chönne glade werde"
   },
   "stats": {
+    "ledger": {
+      "allTime": "aller Zeit",
+      "title": "Einnahmenblatt",
+      "subtitle": "Jede Einnahme hinter der Einnahmezahl, mit einem Link zum Überprüfen",
+      "error": "Das Blatt konnte nicht geladen werden.",
+      "all": "Alle",
+      "summary": "{{entries}} Einträge · {{total}} · {{proven}} mit einer on-chain-Transaktion · {{range}}",
+      "empty": "Keine Einnahmen-Einträge in diesem Fenster.",
+      "payments": "{{n}} Zahlungen an diesem Tag",
+      "paymentOne": "1 Zahlung an diesem Tag",
+      "private": "off-line-Eintrag",
+      "more": "Weitere Einträge anzeigen ({{left}} links)",
+      "addresses": "Adressen zum Überprüfen",
+      "footnote": "On-chain-Einträge verlinken auf die Transaktion selbst. Kartenzahlungen und Planrechnungen haben keine öffentliche Aufzeichnung, daher erscheinen sie als Gesamtbetrag für den Tag und wie viele Zahlungen ihn aufgebaut haben. Beträge in USD verwenden den Kurs für den Tag der Zahlung für die Geschichte und den heutigen Kurs für live Tokens, wie unter „Was wird gezählt“ beschrieben.",
+      "missing": "Nicht in diesem Blatt derzeit, weil sie nicht gelesen werden konnten: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-Steuerblatt",
+      "subtitle": "Jeder Verbrennung, Inhaberpayout und Betriebspayout von 2021–23, mit einem Link zum Überprüfen",
+      "summary": "{{entries}} Zeilen · {{total}} am BNB-Kurs für jeden Tag · jede Zeile überprüfbar auf BscScan",
+      "empty": "Käi nüt uf däne Sache."
+    },
     "agents": {
       "title": "MCP-Agente",
       "total": "Total",

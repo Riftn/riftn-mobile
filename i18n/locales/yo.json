@@ -8832,6 +8832,28 @@
     "loadFailed": "Kò lè gbé àwọn ìṣẹ̀lẹ̀ wọlé"
   },
   "stats": {
+    "ledger": {
+      "allTime": "gbogbo àkókò",
+      "title": "Ìwé àkọsílẹ̀ owó tí ó wọlé",
+      "subtitle": "Gbogbo àkọsílẹ̀ tí ó wà lẹ́yìn iye owó tí ó wọlé, pẹ̀lú ọ̀nà láti ṣàyẹ̀wò rẹ̀",
+      "error": "A kò lè ṣí ìwé àkọsílẹ̀ náà ní báyìí.",
+      "all": "Gbogbo rẹ̀",
+      "summary": "{{entries}} àwọn àkọsílẹ̀ · {{total}} · {{proven}} pẹ̀lú ìṣòwò lórí ẹ̀wọ̀n (on-chain) · {{range}}",
+      "empty": "Kò sí àkọsílẹ̀ owó tí ó wọlé nínú àkókò yìí.",
+      "payments": "{{n}} àwọn ìsanhó ní ọjọ́ yẹn",
+      "paymentOne": "1 ìsanhó ní ọjọ́ yẹn",
+      "private": "àkọsílẹ̀ tí kò wà lórí ẹ̀wọ̀n (off-chain)",
+      "more": "Fi kún un ({{left}} ló kù)",
+      "addresses": "Àwọn àdírẹ́sì láti ṣàyẹ̀wò",
+      "footnote": "Àwọn àkọsílẹ̀ lórí ẹ̀wọ̀n (on-chain) ń tọ́ka sí ìṣòwò náà gan-an. Àwọn ìsanhó káàdì àti àwọn ìwé owó ètò kò ní àkọsílẹ̀ gbangba, nítorí náà wọ́n hàn gẹ́gẹ́ bí àpapọ̀ ọjọ́ kọ̀ọ̀kan àti iye ìsanhó tí ó wà nínú rẹ̀. Àwọn iye owó ní USD ń lo iye owó ọjọ́ náà fún ìtàn àti iye owó òní fún àwọn ìsanhó àmì tí ó wà lọ́wọ́lọ́wọ́, gẹ́gẹ́ bí a ṣe ṣàlàyé rẹ̀ lábẹ́ “Kí ni a kà sí”.",
+      "missing": "Kò sí nínú ìwé àkọsílẹ̀ yìí ní báyìí nítorí pé a kò lè kà wọ́n: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Ìwé àkọsílẹ̀ owó orí tóòkìn",
+      "subtitle": "Gbogbo iná, ìsanwó fún àwọn tó ní tóòkìn, àti ìsanwó fún iṣẹ́ láti ọdún 2021–23, pẹ̀lú ọ̀nà láti ṣàyẹ̀wò rẹ̀",
+      "summary": "{{entries}} àwọn ìlà · {{total}} ní iye owó BNB ní ọjọ́ kọ̀ọ̀kan · gbogbo ìlà ni ó ṣeé ṣàyẹ̀wò lórí BscScan",
+      "empty": "Kò sí ohun tó wà níbí láti fi hàn."
+    },
     "agents": {
       "title": "Àwọn aṣojú MCP",
       "total": "Lapapọ",

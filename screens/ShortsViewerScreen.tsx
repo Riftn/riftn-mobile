@@ -1,4 +1,6 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
+import { canShareToMoment } from "../components/Stories/post-moment";
+import { openPostMoment } from "../store/stories.store";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
 import { tokenLabel } from '../libs/token-label';
 import { usePurchaseOfferVisible } from "../config/storefront";
@@ -3080,6 +3082,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
           onCopyLink={handleCopyLink}
           // As on a feed post: send this short straight into a conversation.
           onSendToDm={viewerSignedIn && isPublicShort ? () => setShowShareToDm(true) : undefined}
+          // Same first row as the ⋯ menu: put this short on a Moment.
+          onShareToMoment={isPublicShort && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
+            ? () => requireAuth(() => openPostMoment(Number(tokenId)))
+            : undefined}
           embedTokenId={isPublicShort ? tokenId : undefined}
           shareUrl={tokenId != null ? ShareLinks.post((typeof (item as any)?.articleSlug === "string" && (item as any).articleSlug) || String(tokenId)) : undefined}
         />

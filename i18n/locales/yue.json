@@ -8852,6 +8852,28 @@
     "loadFailed": "無法載入活動"
   },
   "stats": {
+    "ledger": {
+      "allTime": "所有時間",
+      "title": "收入分帳",
+      "subtitle": "每個收入數據後面都有連結可以查詢",
+      "error": "記錄不能正確載入",
+      "all": "全部",
+      "summary": "{{entries}}記錄 · {{total}} · {{proven}} 有鏈上交易 · {{range}}",
+      "empty": "本窗口內沒有收入記錄。",
+      "payments": "{{n}}筆交易",
+      "paymentOne": "1筆交易",
+      "private": "離線記錄",
+      "more": "顯示更多 ({{left}})",
+      "addresses": "查詢地址",
+      "footnote": "鏈上記錄連結到交易本身。卡支付和計畫發票沒有公開記錄，所以顯示每天的總計和每筆交易的數量。美元金額使用當日價格顯示歷史數據，而今天的DHB支付使用當日價格，詳情見“被計算的內容”。",
+      "missing": "不在本記錄中，因為無法讀取：{{sources}}。"
+    },
+    "taxLedger": {
+      "title": "代幣稅收記錄",
+      "subtitle": "2021-23 年間的每筆銷毀、持有人付款和運營付款，連結查詢",
+      "summary": "{{entries}} 行 · {{total}} 每日以 BNB 價格 · 每行可查詢 BscScan",
+      "empty": "這裡沒有東西。"
+    },
     "agents": {
       "title": "MCP 代理人",
       "total": "總計",

@@ -24,13 +24,14 @@ import {
   type OrderComponents,
 } from "../libs/market/seaport";
 
-export const MARKET_CHAINS = [56, 8453, 1, 4663] as const;
+export const MARKET_CHAINS = [56, 8453, 1, 4663, 137] as const;
 export const CHAIN_LABEL: Record<number, string> = { 56: "BNB", 8453: "Base", 1: "Ethereum", 4663: "Robinhood", 137: "Polygon" };
 
 /** Read-only RPCs for the market's chains (receiptRpcUrls covers BNB and Base). */
 const MARKET_RPC: Record<number, string> = {
   1: "https://ethereum-rpc.publicnode.com",
   4663: "https://rpc.mainnet.chain.robinhood.com",
+  137: "https://polygon-bor-rpc.publicnode.com",
 };
 
 export interface MarketCurrency {
@@ -177,7 +178,7 @@ export interface OpenSeaListing {
 }
 
 /** Chains OpenSea lists that the market also runs on. */
-export const OPENSEA_CHAINS = [8453, 1] as const;
+export const OPENSEA_CHAINS = [8453, 1, 137] as const;
 
 // toLocaleString with options builds a number formatter on every call, which is
 // slow on Hermes; this runs for each collection row, so the two are kept.

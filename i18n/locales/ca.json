@@ -8832,6 +8832,28 @@
     "loadFailed": "No s'han pogut carregar els esdeveniments"
   },
   "stats": {
+    "ledger": {
+      "allTime": "tota la història",
+      "title": "Llibre de registres de ingressos",
+      "subtitle": "Cada entrada darrere de la xifra d'ingressos, amb un enllaç per verificar-la",
+      "error": "No s'ha pogut carregar el llibre de registres ara mateix.",
+      "all": "Tots",
+      "summary": "{{entries}} entrades · {{total}} · {{proven}} amb una transacció en cadena de blocs · {{range}}",
+      "empty": "No hi ha entrades d'ingressos en aquesta finestra.",
+      "payments": "{{n}} pagaments aquell dia",
+      "paymentOne": "1 pagament aquell dia",
+      "private": "registre fora de cadena",
+      "more": "Mostra més ({{left}} queden)",
+      "addresses": "Adreces per verificar",
+      "footnote": "Les entrades en cadena de blocs enllaçen a la transacció mateixa. Els pagaments amb targeta i les factures de pla no tenen registre públic, per això apareixen com el total de cada dia i quant de pagaments els van formar. Les quantitats en USD utilitzen el preu del dia per a la història i el preu d'avui per als pagaments en fitxes en directe, com es descriu sota “Què es compta”.",
+      "missing": "No està en aquest llibre de registres ara mateix perquè no es van poder llegir: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Llibre d'impostos de fitxes",
+      "subtitle": "Cada cremada, cobrament del titular i cobrament de les operacions del 2021-23, amb un enllaç per comprovar-ho",
+      "summary": "{{entries}} línies · {{total}} al preu BNB de cada dia · totes les línies que es poden comprovar a BscScan",
+      "empty": "No hi ha res a mostrar."
+    },
     "agents": {
       "title": "Agents MCP",
       "total": "Total",

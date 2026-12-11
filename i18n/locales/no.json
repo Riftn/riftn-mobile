@@ -8832,6 +8832,28 @@
     "loadFailed": "Kunne ikke laste arrangementer"
   },
   "stats": {
+    "ledger": {
+      "allTime": "alle tid",
+      "title": "Inntektsregnskap",
+      "subtitle": "Hver inngang bak inntektsfiguren, med en lenke til å sjekke det",
+      "error": "Regnskapet kunne ikke lastes inn i øyeblikket.",
+      "all": "Alle",
+      "summary": "{{entries}} innganger · {{total}} · {{proven}} med en påkjørt transaksjon · {{range}}",
+      "empty": "Ingen inntektsinnganger i dette vinduet.",
+      "payments": "{{n}} betalinger den dagen",
+      "paymentOne": "1 betaling den dagen",
+      "private": "Off-chain-registrering",
+      "more": "Vis mer ({{left}} tilbake)",
+      "addresses": "Adresseer å se",
+      "footnote": "On-chain-innlegg linker til selve transaksjonen. Kortbetalinger og planinnskudd har ingen offentlig registrering, så de fremstår som hver dags total og hvor mange betalinger som gjorde det opp. Beløp i USD brukes prisen på dagen for historikk og dagens pris for live tokens, som beskrevet under \"Hva som regnes\".",
+      "missing": "Ikke i denne regnskapsboken nå fordi de ikke kunne leses: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-skatteregnskapsboken",
+      "subtitle": "Hver ødelagning, eierutbetaling og driftsutbetaling fra 2021–23, med en lenke til å sjekke det",
+      "summary": "{{entries}} linjer · {{total}} ved BNB-prisen hver dag · hver linje sjekkbart på BscScan",
+      "empty": "Ingenting å vise her."
+    },
     "agents": {
       "title": "MCP-agenter",
       "total": "Totalt",

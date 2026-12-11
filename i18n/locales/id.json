@@ -8944,6 +8944,28 @@
     "loadFailed": "Tidak dapat memuat acara"
   },
   "stats": {
+    "ledger": {
+      "allTime": "semua waktu",
+      "title": "Buku penerimaan",
+      "subtitle": "Setiap entri di belakang angka penerimaan, dengan tautan untuk memeriksa",
+      "error": "Buku penerimaan tidak dapat dimuat sekarang.",
+      "all": "Semua",
+      "summary": "{{entries}} entri · {{total}} · {{proven}} dengan transaksi on-chain · {{range}}",
+      "empty": "Tidak ada entri penerimaan dalam jendela ini.",
+      "payments": "{{n}} pembayaran pada hari itu",
+      "paymentOne": "1 pembayaran pada hari itu",
+      "private": "rekaman off-chain",
+      "more": "Tampilkan lebih banyak ({{left}} kiri)",
+      "addresses": "Alamat untuk memeriksa",
+      "footnote": "Entri on-chain terkait ke transaksi itu sendiri. Pembayaran kartu dan faktur rekening memiliki catatan publik, sehingga muncul sebagai total setiap hari dan berapa banyak pembayaran yang membentuknya. Jumlah dalam USD menggunakan harga pada hari itu untuk sejarah dan harga hari ini untuk pembayaran token hidup, seperti yang dijelaskan di bawah \"Apa yang dihitung\".",
+      "missing": "Tidak ada dalam buku penerimaan ini sekarang karena mereka tidak dapat dibaca: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Buku besar pajak token",
+      "subtitle": "Setiap pembayaran burn, holder, dan operasi dari 2021 -23, dengan tautan untuk memeriksanya",
+      "summary": "{{entries}} lines · {{total}} dengan harga BNB setiap hari · setiap baris dapat diperiksa di BscScan",
+      "empty": "Tidak ada yang ditampilkan di sini."
+    },
     "agents": {
       "title": "agen MCP",
       "total": "Total",

@@ -8831,6 +8831,28 @@
     "loadFailed": "پائالىيەتلەرنى يۈكلىگىلى بولمىدى"
   },
   "stats": {
+    "ledger": {
+      "allTime": "ھەر ۋاقىت",
+      "title": "كىرىم كىتابى",
+      "subtitle": "Har bir daromad raqamining orqa tomonida uni tekshirish uchun havola bor.",
+      "error": "Ro'yxat hozir yuklanmadi.",
+      "all": "Barcha",
+      "summary": "{{entries}} kirish · {{total}} · {{proven}} blokcha transaksiyasi bilan · {{range}}",
+      "empty": "Bu vaqt ichida daromad kirishlari yo'q.",
+      "payments": "{{n}} kunlik to'lovlar",
+      "paymentOne": "Kunlik 1 to'lov",
+      "private": "Blokcha tashqi ro'yxatidan",
+      "more": "Ko'proq ko'rish ({{left}} qoldi)",
+      "addresses": "Tekshirish uchun manzillar",
+      "footnote": "Blokcha kirishlari transaksiyaga havola beradi. Kartalar to'lovlari va planda hisoblari umumiy ro'yxatga ega emas, shuning uchun har bir kuni jami miqdori va nechta to'lovlar uni tashkil etgani ko'rsatiladi. USD miqdorlari tarixiy va hozirgi Riftn to'lovlari uchun kunlik narxdan foydalaniladi, \"Nima hisoblanadi\" bo'limida tavsiflanganidek.",
+      "missing": "Hozir ro'yxatda emas, chunki o'qilmas edi: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token soliq ro'yxati",
+      "subtitle": "2021-23 يىللىرىدىكى ھەر بىر كۆيدۈرمە، خوجايىننىڭ تۆلەم ۋە مەشغۇلات ھەققى، ئۇنى تەكشۈرۈش ئۈچۈن ئۇلانما بار",
+      "summary": "{{entries}}line {{total}} ھەر كۈنى BNB باھاسىدا ~ BscScan دىكى ھەر بىر سىزىقنى تەكشۈرگىلى بولىدۇ",
+      "empty": "بۇ يەردە كۆرسىتىدىغان ھېچنېمە يوق."
+    },
     "agents": {
       "title": "MCP ۋاكالەتچىلىرى",
       "total": "جەمئىي",

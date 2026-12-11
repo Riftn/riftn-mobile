@@ -8832,6 +8832,28 @@
     "loadFailed": "Чорабиниҳо бор нашуданд"
   },
   "stats": {
+    "ledger": {
+      "allTime": "tamomi vaqt",
+      "title": "Daftari daromad",
+      "subtitle": "Har yak vurudi pas az raqami daromad, ba peyvastan baroi tekshirish",
+      "error": "Daftari nametavonist hozir bar zamin shavad.",
+      "all": "Ҳама",
+      "summary": "{{entries}} vurudi · {{total}} · {{proven}} ba tranzaksiyai zanjiri · {{range}}",
+      "empty": "Hech yak vurudi daromad dar in deraaza nist.",
+      "payments": "{{n}} parchegi an ruz",
+      "paymentOne": "1 parchegi an ruz",
+      "private": "rekord off-chain",
+      "more": "Nishon dihad beshtar ({{left}} baki)",
+      "addresses": "Nishonihoi baroi tekshirish",
+      "footnote": "Vurudhoi zanjiri ba tranzaksiyai khud peyvastan dand. Parchegihoi kart va hisob-kitobhoi naqsha hech yak rekord jumhuri nadand, pis ular ba jummai har ruz va chand parchegi an ruz tarkib yaftand. Miqdori dar USD az qiymati an ruz baroi tarix va qiymati imruz baroi parchegihoi нишонаҳо zinda istifoda shavand, tafsiloti zir \"Chi hisob shavad\".",
+      "missing": "Dar in daftar hozir nist, zira nametavonist khonda shavand: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Daftari maliyai token",
+      "subtitle": "Har sukhtan, parchegi sohibi hissa va parchegi amaliyot az 2021–23, ba peyvastan baroi tekshirish",
+      "summary": "{{entries}} satr · {{total}} ba qiymati BNB dar har ruz · har satr tekshirshavanda dar BscScan",
+      "empty": "Hech chi nishon dihad nist."
+    },
     "agents": {
       "title": "Агентҳои MCP",
       "total": "Ҳамагӣ",

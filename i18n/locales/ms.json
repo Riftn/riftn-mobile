@@ -9108,6 +9108,28 @@
     "loadFailed": "Tidak dapat memuatkan acara"
   },
   "stats": {
+    "ledger": {
+      "allTime": "semua masa",
+      "title": "Ledger pendapatan",
+      "subtitle": "Setiap entri di belakang jumlah pendapatan, dengan pautan untuk memeriksa",
+      "error": "Ledger tidak dapat dimuat turun pada masa ini.",
+      "all": "Semua",
+      "summary": "{{entries}} entri · {{total}} · {{proven}} dengan transaksi on-chain · {{range}}",
+      "empty": "Tiada entri pendapatan dalam jendela ini.",
+      "payments": "{{n}} pembayaran pada hari itu",
+      "paymentOne": "1 bayaran pada hari itu",
+      "private": "rekod luar talian",
+      "more": "Tunjukkan lebih banyak ({{left}} kiri)",
+      "addresses": "Alamat untuk diperiksa",
+      "footnote": "Pengenalan talian memautkan ke transaksi itu sendiri. Bayaran kad dan nota pembayaran rancangan tidak ada rekod awam, jadi mereka muncul sebagai jumlah harian dan berapa bayaran yang membentuknya. Jumlah dalam USD menggunakan harga pada hari itu untuk sejarah dan harga hari ini untuk pembayaran token, seperti yang dijelaskan di bawah \"Apa yang dihitung\".",
+      "missing": "Tidak ada dalam buku ini pada masa ini kerana mereka tidak dapat dibaca: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Buku ledger cukai token",
+      "subtitle": "Setiap pembakaran, pembayaran penerima dan pembayaran operasi dari 2021-23, dengan pautan untuk memeriksa",
+      "summary": "{{entries}} garis · {{total}} pada harga BNB pada setiap hari · setiap garis boleh diperiksa di BscScan",
+      "empty": "Tiada apa untuk ditunjukkan di sini."
+    },
     "agents": {
       "title": "Ejen MCP",
       "total": "Jumlah",

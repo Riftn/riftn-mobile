@@ -35,7 +35,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { toastError } from "../libs";
 import { requestAccountDeactivation, requestAccountErasure } from "../services/accountErasure.service";
 import { Image } from "expo-image";
-import type { AppThemeName } from "../theme/colors";
+import { colors, type AppThemeName } from "../theme/colors";
 import { useAppTheme } from "../context/ThemeContext";
 import ScreenHeader from '../components/ScreenHeader';
 import { PageTabs } from '../components/page/PageKit';
@@ -64,6 +64,11 @@ import MessagesPanel from "../components/Settings/MessagesPanel";
 import TeamPanel from "../components/Settings/TeamPanel";
 import ProfilesSection from "../components/Settings/ProfilesSection";
 import BadgeMuseumSection from "../components/Settings/BadgeMuseumSection";
+import AccountTypeSection from "../components/Profile/AccountTypeSection";
+import GithubLinkRow from "../components/Profile/GithubLinkRow";
+
+// Brand name, the same in every language.
+const GITHUB_BRAND = "GitHub";
 import EnsHandleSection from "../components/Settings/EnsHandleSection";
 import FediverseHandleSection from "../components/Settings/FediverseHandleSection";
 import SignedFollowsSection from "../components/Settings/SignedFollowsSection";
@@ -140,7 +145,7 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
   const [freeDmModalVisible, setFreeDmModalVisible] = useState(false);
   const { t } = useTranslation();
   const rtl = useRtlRows();
-  const { theme, themeChoice, isLight, setTheme, pageColors } = useAppTheme();
+  const { theme, themeChoice, isLight, setTheme } = useAppTheme();
   const toggleMode = () => {
     if (!isLight) previousDark = themeChoice;
     setTheme(isLight ? previousDark : "system-light");
@@ -249,7 +254,9 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
           onPress={toggleMode}
           className="w-11 h-11 items-center justify-center"
         >
-          <Icon name={isLight ? "Moon" : "Sun"} size={20} color={pageColors.foreground} />
+          {/* Same ink as the header's back arrow. pageColors.foreground stayed
+              white on System Light, so the moon drew white on the light pill. */}
+          <Icon name={isLight ? "Moon" : "Sun"} size={20} color={colors.neutrals[100]} />
         </Pressable>
       }
       leftContent={<Image source={themePageIcon(theme, 'settings')} style={{ width: 24, height: 24, marginRight: 2 }} contentFit="contain" />}
@@ -322,6 +329,25 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
       {/* Badge Museum: off by default, so this is its home until it is
           switched on for the profile. Saves on its own. */}
       {isSignedIn ? <BadgeMuseumSection /> : null}
+
+      {/* Personal, Creator or Business, right under the Badge Museum as on
+          web Settings. Also on Edit profile; both save the same way. */}
+      {isSignedIn ? (
+        <SettingsSection label={t("accountType.title")} icon="Briefcase" anchor="account-type">
+          <View className="px-4 pt-1 pb-1">
+            <AccountTypeSection showTitle={false} />
+          </View>
+        </SettingsSection>
+      ) : null}
+
+      {/* GitHub, proven by signing in to it (never typed). Also on Edit profile. */}
+      {isSignedIn ? (
+        <SettingsSection label={GITHUB_BRAND} icon="Link2" anchor="github-link">
+          <View className="px-4 py-3">
+            <GithubLinkRow />
+          </View>
+        </SettingsSection>
+      ) : null}
 
       {/* Between the profile rows and ENS, where web puts it: an email a
           wallet account can log in with instead of a signature. */}

@@ -8832,6 +8832,28 @@
     "loadFailed": "Tədbirlər yüklənmədi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "bütün zaman",
+      "title": "Gəlir dəftəri",
+      "subtitle": "Gəlir rəqəminin arkasındakı hər bir qeyd, onu nəzarət etmək üçün bir linklə",
+      "error": "Dəftər şimdi yüklənə bilmədi.",
+      "all": "Hamısı",
+      "summary": "{{entries}} qeyd · {{total}} · {{proven}}da blockchain transaksiyası olan · {{range}}",
+      "empty": "Bu zaman çərçivəsində gəlir qeydləri yoxdur.",
+      "payments": "{{n}} ödənişi həmin gün",
+      "paymentOne": "Həmin gün 1 ödəniş",
+      "private": "off-chain qeydlər",
+      "more": "Daha çox göstər ({{left}} qalmışdır)",
+      "addresses": "Yoxlamaq üçün ünvanlar",
+      "footnote": "Şəbəkədaxili girişlər əməliyyatın özü ilə əlaqələndirilir. Kart ödənişləri və plan fakturalarının heç bir ictimai qeydi yoxdur, buna görə də onlar hər günün cəmi kimi görünür və nə qədər ödəniş edib. ABŞ dolları ilə olan məbləğlər \"Hesablananlar\" bölməsində təsvir edildiyi kimi, tokenlər ödənişlərinin tarixçəsi və bugünkü qiymətindən istifadə edir.",
+      "missing": "Hazırda bu kitabçada deyil, çünki onları oxumaq mümkün deyil: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token vergi şnuru",
+      "subtitle": "2021-23-cü illərdə hər yandırma, sahib ödəməsi və əməliyyatlar üzrə ödəməni yoxlamaq üçün linki olan",
+      "summary": "{{entries}} sətir · hər günün BNB qiymətinə görə {{total}} · hər sətir BscScan-da yoxlanıla bilər",
+      "empty": "Burada göstəriləcək heç nə yoxdur."
+    },
     "agents": {
       "title": "MCP agentləri",
       "total": "Cəmi",

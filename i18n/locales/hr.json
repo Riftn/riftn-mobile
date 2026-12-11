@@ -8858,6 +8858,28 @@
     "loadFailed": "Učitavanje događaja nije uspjelo"
   },
   "stats": {
+    "ledger": {
+      "allTime": "sve vrijeme",
+      "title": "Dnevnik prihoda",
+      "subtitle": "Svaka ulaznica iza cifre prihoda, s vezom za provjeru",
+      "error": "Dnevnik nije mogao biti učitan pravog trenutka.",
+      "all": "Svi",
+      "summary": "{{entries}} ulaznica · {{total}} · {{proven}} s on-chain transakcijom · {{range}}",
+      "empty": "Nema ulaznica prihoda u ovom prozoru.",
+      "payments": "{{n}} plaćanja tog dana",
+      "paymentOne": "1 uplata tog dana",
+      "private": "vanlančani zapis",
+      "more": "Prikaži više ({{left}} ostalo)",
+      "addresses": "Adrese za provjeru",
+      "footnote": "On-chain ulaznice povezuju se na transakciju samu po sebi. Transakcije karticama i računi planova nemaju javni zapis, pa se pojavljuju kao ukupni iznos svaki dan i koliko plaćanja ga je činilo. Iznos u USD koristi cijenu tog dana za historiju i danasnju cijenu za live tokena plaćanja, kao što je opisano pod “Što se broji”.",
+      "missing": "Nisu u ovom dnevniku pravog trenutka jer nisu mogli biti pročitani: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Knjiga poreza na tokene",
+      "subtitle": "Svaka opeklina, isplata nositelju i isplata za operacije od 2021. do 2023. godine, s poveznicom za provjeru",
+      "summary": "{{entries}} lines · {{total}} po BNB cijeni svakog dana · svaka linija koja se može provjeriti na BscScanu",
+      "empty": "Ovdje nema ništa za pokazati."
+    },
     "agents": {
       "title": "MCP agenti",
       "total": "Ukupno",

@@ -8891,6 +8891,28 @@
     "loadFailed": "Không tải được sự kiện"
   },
   "stats": {
+    "ledger": {
+      "allTime": "mọi lúc",
+      "title": "Sổ cái doanh thu",
+      "subtitle": "Mỗi mục nhập đằng sau con số doanh thu, với một liên kết để kiểm tra nó",
+      "error": "Không thể tải sổ cái ngay bây giờ.",
+      "all": "Tất cả",
+      "summary": "{{entries}} mục · {{total}} · {{proven}} với giao dịch trên chuỗi · {{range}}",
+      "empty": "Không có mục nhập doanh thu trong cửa sổ này.",
+      "payments": "{{n}} thanh toán ngày hôm đó",
+      "paymentOne": "1 giao dịch trong ngày",
+      "private": "bản ghi ngoài chuỗi",
+      "more": "Hiển thị thêm ({{left}} trái)",
+      "addresses": "Địa chỉ kiểm tra",
+      "footnote": "Các mục ghi trên blockchain liên kết đến giao dịch chính mình. Các giao dịch thẻ và hóa đơn kế hoạch không có hồ sơ công khai, vì vậy chúng xuất hiện như tổng số tiền mỗi ngày và số lượng giao dịch đã tạo ra nó. Số lượng trong USD sử dụng giá trên ngày cho lịch sử và giá ngày hôm nay cho các giao dịch token trực tuyến, như mô tả ở \"Điều gì được tính\".",
+      "missing": "Không có trong sổ cái này lúc này vì chúng không thể đọc được: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Sổ cái thuế token",
+      "subtitle": "Mỗi lần tiêu hủy, thanh toán cho người nắm giữ và hoạt động từ năm 2021-23, với liên kết để kiểm tra",
+      "summary": "{{entries}} dòng · {{total}} tại giá BNB trên mỗi ngày · mỗi dòng có thể kiểm tra trên BscScan",
+      "empty": "Không có gì để hiển thị ở đây."
+    },
     "agents": {
       "title": "Các tác nhân MCP",
       "total": "Tổng cộng",

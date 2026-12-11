@@ -153,8 +153,20 @@ export function getStory(id: string, signedIn: boolean): Promise<{ author: Story
   return apiClient.get(`/stories/${enc(id)}`, { isAuthRequired: signedIn, quiet: true });
 }
 
-export function getStoryArchive(cursor?: string): Promise<{ items: StoryItem[]; next: string | null }> {
-  return apiClient.get("/stories/archive", { isAuthRequired: true, quiet: true, params: { cursor } });
+/** Your own moments, newest first. The first page also carries `cover`: the moment you picked for the archive bubble (null = newest). */
+export function getStoryArchive(cursor?: string, limit?: number): Promise<{ items: StoryItem[]; next: string | null; cover?: StoryItem | null }> {
+  return apiClient.get("/stories/archive", { isAuthRequired: true, quiet: true, params: { cursor, limit } });
+}
+
+/** Pick one of your moments as the archive bubble's cover, or null for the newest. */
+export function setArchiveCover(storyId: string | null): Promise<{ cover: StoryItem | null }> {
+  return apiClient.put("/stories/archive/cover", { storyId });
+}
+
+/** The picture a moment shows as a still: the video's poster, or the photo itself. */
+export function momentStill(item: Pick<StoryItem, "type" | "mediaUrl" | "posterUrl"> | null | undefined): string | null {
+  if (!item) return null;
+  return (item.type === "video" ? item.posterUrl : item.mediaUrl || item.posterUrl) || null;
 }
 
 export function deleteStory(id: string): Promise<{ ok: boolean }> {

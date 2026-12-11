@@ -8832,6 +8832,28 @@
     "loadFailed": "Tapahtumia ei voitu ladata"
   },
   "stats": {
+    "ledger": {
+      "allTime": "kaikki aika",
+      "title": "Tulotilinpäätös",
+      "subtitle": "Jokainen tulos, joka on tuloslukemassa, linkki tarkistaa",
+      "error": "Tilinpäätös ei saatu lataettua heti.",
+      "all": "Kaikki",
+      "summary": "{{entries}} sisältöjä · {{total}} · {{proven}} on-chaintilinpäätöksellä · {{range}}",
+      "empty": "Tätä ikkunassa ei ole vielä tuloja.",
+      "payments": "{{n}} maksua päivässä",
+      "paymentOne": "1 maksu päivässä",
+      "private": "Off-chain-tiedot",
+      "more": "Näytä lisää ({{left}} jätetty)",
+      "addresses": "Osoitteet tarkistaa",
+      "footnote": "On-chaintilinpäätöksellä linkki itse tilinpäätökseen. Korttimaksut ja suunnitelman laskut eivät ole julkisia, joten ne näkyvät jokaisen päivän yhteensä ja niiden määrä, jotka muodostivat sen. Arvot Yhdysvaltain dollareissa käytetään historiaa varten päivän hintaa ja tokenia maksuja varten tänään hintaa, kuten kuvataan \"Mitä lasketaan\".",
+      "missing": "Ei ole tässä kirjanpitoa nyt, koska ne eivät voineet luettavaksi: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-verotuskirja",
+      "subtitle": "Jokainen polttaminen, omistajapalkkio ja toimintapalkkio vuosilta 2021–23, linkki tarkistaa sen",
+      "summary": "{{entries}} rivit · {{total}} BNB-arvolla jokaisella päivällä · jokainen rivi tarkistettavissa BscScanissa",
+      "empty": "Ei ole mitään näytettävää tässä."
+    },
     "agents": {
       "title": "MCP-agentit",
       "total": "Yhteensä",

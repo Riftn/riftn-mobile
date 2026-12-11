@@ -8831,6 +8831,28 @@
     "loadFailed": "Enweghị ike ibubata mmemme"
   },
   "stats": {
+    "ledger": {
+      "allTime": "oge niile",
+      "title": "Akwụkwọ ndekọ ego nwetara",
+      "subtitle": "Ntinye ọ bụla n'azụ ọnụ ọgụgụ ego nwetara, ya na njikọ iji lelee ya",
+      "error": "Enweghị ike ibunye akwụkwọ ndekọ ego a ugbu a.",
+      "all": "Niile",
+      "summary": "{{entries}} ntinye · {{total}} · {{proven}} ya na azụmahịa dị na on-chain · {{range}}",
+      "empty": "Enweghị ntinye ego nwetara na windo a.",
+      "payments": "{{n}} ịkwụ ụgwọ n'ụbọchị ahụ",
+      "paymentOne": "1 ịkwụ ụgwọ n'ụbọchị ahụ",
+      "private": "ndekọ off-chain",
+      "more": "Gosi ihe ọzọ ({{left}} fọdụrụ)",
+      "addresses": "Adreesị ndị a ga-enyocha",
+      "footnote": "Ntinye on-chain na-ejikọ na azụmahịa ahụ n'onwe ya. Ịkwụ ụgwọ site na kaadị na akwụkwọ ọnụahịa atụmatụ enweghị ndekọ ọha, ya mere ha na-apụta dị ka ngụkọta nke ụbọchị ọ bụla na ole ịkwụ ụgwọ mejupụtara ya. Ego ndị dị na USD na-eji ọnụahịa nke ụbọchị ahụ maka akụkọ ihe mere eme na ọnụahịa nke taa maka ịkwụ ụgwọ akara dị ndụ, dị ka akọwara n'okpuru \"Ihe a na-agụ\".",
+      "missing": "Ọ nọghị n'akwụkwọ ndekọ ego a ugbu a n'ihi na enweghị ike ịgụ ha: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Akwụkwọ ndekọ ụtụ isi token",
+      "subtitle": "Mkpọkọ ọ bụla, nkwụghachi ndị nwe ya na nkwụghachi ọrụ site na 2021–23, yana njikọ iji lelee ya",
+      "summary": "{{entries}} ahịrị · {{total}} na ọnụahịa BNB n'ụbọchị ọ bụla · ahịrị ọ bụla enwere ike ịlele na BscScan",
+      "empty": "Ọ dịghị ihe ọ bụla ebe a."
+    },
     "agents": {
       "title": "Ndị ọrụ MCP",
       "total": "Ngụkọtaahịa",

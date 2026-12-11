@@ -8829,6 +8829,28 @@
     "loadFailed": "Çäreler ýüklenip bilmedi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "her wagt",
+      "title": "Garawul diňi",
+      "subtitle": "Giriş sanynyň arkasyndaky her bir giriş, ony barlamak üçin bir baglaýyş bilen",
+      "error": "Bu kitapçany şu wagt ýükläp bolmaýar.",
+      "all": "Ehli",
+      "summary": "{{entries}} ýazgy · {{total}} · {{proven}} zincir-içi operasiýasy bilen · {{range}}",
+      "empty": "Bu äpişgede hiç hili girizme ýok.",
+      "payments": "{{n}} şol gün tölegleri",
+      "paymentOne": "1 Şol günki hasabat",
+      "private": "zincir-daşy ýazgy",
+      "more": "Mundan artyk görkez ({{left}} çep)",
+      "addresses": "Barlamak üçin salgylar",
+      "footnote": "Zynjyrda ýazylan entrikalar işlemäniň özi bilen baglanyşykly. Kart tölegleri we plan fakturalary hiç hili jemagat rekordy ýokdur, şonuň üçin olar gündelik töleg hökmünde görünýär we näçe tölegler alnyp barylýar. USD-de berilýän sadakalar taryhy günüň bahasyny we tokenler berilýän sadakalary ulanýar.",
+      "missing": "Häzir bu kitapçada ýok, sebäbi olar okalmady: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token salgyt kitapçasy",
+      "subtitle": "2021-23 ýyllary aralygynda her bir ýanyp duran, eýeleýän we işleýän töleg, ony barlamak üçin bir baglanyşyk bilen",
+      "summary": "{{entries}} setir · {{total}} her gün BNB bahasynda · her setir BscScan -da barlanýar",
+      "empty": "Bu ýerde hiç zat görkezilmeýär."
+    },
     "agents": {
       "title": "MCP agentleri",
       "total": "Jemi",

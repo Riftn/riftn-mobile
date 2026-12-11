@@ -8832,6 +8832,28 @@
     "loadFailed": "Kāore i taea te uta i ngā huihuinga"
   },
   "stats": {
+    "ledger": {
+      "allTime": "nga wa katoa",
+      "title": "Whārangi o te moni",
+      "subtitle": "Ko ia whakauru i muri i te tau o te moni whiwhi, me te hono ki te tirotiro",
+      "error": "Kaore e taea te utaina i tenei wa.",
+      "all": "Katoa",
+      "summary": "{{entries}} tāurunga · {{total}} · {{proven}} me tētahi tauwhitinga i runga i te mekameka · {{range}}",
+      "empty": "Karekau he tāurunga moni whiwhi i tēnei matapihi.",
+      "payments": "{{n}} ngā utu i taua rā",
+      "paymentOne": "1 te utu i taua rā",
+      "private": "pūkete off-chain",
+      "more": "Whakaatu atu anō (e {{left}} e toe ana)",
+      "addresses": "Ngā wāhitau hei tirotiro",
+      "footnote": "Ko ngā tāurunga on-chain e hono ana ki te tauwhitinga ake. Kāore he pūkete tūmatanui mō ngā utu kāri me ngā nama nama o te mahere, nō reira ka puta mai hei tapeke mō ia rā me te maha o ngā utu i whakatutukihia. Ko ngā moni i roto i te USD e whakamahi ana i te utu o te rā mō te hītori me te utu o tēnei rā mō ngā utu tohu ora, e ai ki te whakamārama i raro i te \"He aha te mea e tātaitia ana\".",
+      "missing": "Kāore i roto i tēnei pukapuka pūkete i tēnei wā nā te mea kāore i taea te pānui: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Pukapuka pūkete tāke tohu",
+      "subtitle": "Ia tahunga, ia utunga ki te kaipupuri me ia utunga whakahaere mai i te 2021–23, me tētahi hononga hei tirotiro",
+      "summary": "{{entries}} ngā rārangi · {{total}} i te utu BNB i ia rā · ia rārangi ka taea te tirotiro i runga i te BscScan",
+      "empty": "Kāore he mea hei whakaatu i konei."
+    },
     "agents": {
       "title": "Ngā kaihoko MCP",
       "total": "Tapeke",

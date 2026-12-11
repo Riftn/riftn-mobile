@@ -8945,6 +8945,28 @@
     "loadFailed": "Impossibile caricare gli eventi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "tutti i tempi",
+      "title": "Registro delle entrate",
+      "subtitle": "Ogni voce dietro la figura delle entrate, con un link per verificarla",
+      "error": "Il registro non è stato caricato in questo momento.",
+      "all": "Tutti",
+      "summary": "{{entries}} voci · {{total}} · {{proven}} con un'operazione on-chain · {{range}}",
+      "empty": "Nessuna voce di entrate in questa finestra.",
+      "payments": "{{n}} pagamenti quel giorno",
+      "paymentOne": "1 pagamento quel giorno",
+      "private": "registro fuori rete",
+      "more": "Mostra di più ({{left}} rimanenti)",
+      "addresses": "Indirizzi per verificare",
+      "footnote": "Le voci on-chain si collegano alla transazione stessa. I pagamenti con carta e le fatture del piano non hanno un registro pubblico, quindi vengono visualizzati come il totale di ogni giorno e il numero di pagamenti effettuati. Gli importi in USD utilizzano il prezzo del giorno per la cronologia e il prezzo di oggi per i pagamenti token in tempo reale, come descritto in \"Cosa viene conteggiato\".",
+      "missing": "Non in questo libro mastro in questo momento perché non è stato possibile leggerli: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Libro mastro fiscale dei token",
+      "subtitle": "Ogni pagamento di masterizzazione, titolare e operazioni dal 2021 al 23, con un link per verificarlo",
+      "summary": "{{entries}} linee · {{total}} al prezzo BNB ogni giorno · ogni linea controllabile su BscScan",
+      "empty": "Niente da mostrare qui."
+    },
     "agents": {
       "title": "Agenti MCP",
       "total": "Totale",
