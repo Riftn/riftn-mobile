@@ -1,4 +1,5 @@
 {
+  "tokenStore": {"title": "Buy Tokens", "balance": "Balance: {{amount}}", "added": "{{amount}} Tokens added", "pending": "Waiting for the payment to go through. Your Tokens arrive as soon as it does.", "held": "Test purchases are limited to 3 a day.", "failed": "Couldn’t finish this purchase. If you were charged, your Tokens arrive the next time you open Riftn.", "unavailable": "Tokens can’t be bought right now. Try again later.", "terms": "Tokens are for use inside Riftn: tips, unlocks, the shop and more. They are not cryptocurrency, do not expire and can’t be cashed out."},
   "moderationPage": {
     "title": "Decentralized moderation",
     "menuLabel": "Moderation",

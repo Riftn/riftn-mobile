@@ -26,7 +26,7 @@ public class MediaBridgeModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("RiftnMediaBridge")
-    Events("onVolumeKey", "onStorefrontChange", "onSharedVideo", "onRiftPurchase")
+    Events("onVolumeKey", "onStorefrontChange", "onSharedVideo", "onRiftPurchase", "onTokenPurchase")
 
     AsyncFunction("riftPurchaseEnvironment") { () async throws -> String in
       guard #available(iOS 16.0, *), case .verified(let app) = try await AppTransaction.shared else {
@@ -36,6 +36,38 @@ public class MediaBridgeModule: Module {
       case .production: return "Production"
       case .sandbox: return "Sandbox"
       default: throw RiftPurchaseError.unverified
+      }
+    }
+
+    // Token packs (io.dehub.mobile.tokens.*): consumables that add to the
+    // Riftn Tokens balance once the server has checked Apple's signed
+    // transaction. Unfinished ones stay with StoreKit until then.
+    AsyncFunction("tokenPackPrices") { (productIDs: [String]) async throws -> [String: String] in
+      let ids = productIDs.filter { $0.hasPrefix(Self.tokenPackPrefix) }
+      var prices: [String: String] = [:]
+      for product in try await Product.products(for: ids) { prices[product.id] = product.displayPrice }
+      return prices
+    }
+
+    AsyncFunction("buyTokenPack") { (productID: String, token: String) async throws -> [String: String] in
+      try await Self.buyTokenPack(productID, token: token)
+    }
+
+    AsyncFunction("unfinishedTokenPurchases") { () async -> [[String: String]] in
+      var transactions: [[String: String]] = []
+      for await result in StoreKit.Transaction.unfinished {
+        if let purchase = Self.tokenPurchase(result) { transactions.append(purchase) }
+      }
+      return transactions
+    }
+
+    AsyncFunction("finishTokenPurchase") { (id: String) async in
+      for await result in StoreKit.Transaction.unfinished {
+        if case .verified(let transaction) = result,
+           transaction.productID.hasPrefix(Self.tokenPackPrefix), String(transaction.id) == id {
+          await transaction.finish()
+          return
+        }
       }
     }
 
@@ -160,6 +192,7 @@ public class MediaBridgeModule: Module {
         for await result in StoreKit.Transaction.updates {
           if Task.isCancelled { return }
           if let purchase = Self.riftPurchase(result) { self?.sendEvent("onRiftPurchase", purchase) }
+          if let purchase = Self.tokenPurchase(result) { self?.sendEvent("onTokenPurchase", purchase) }
         }
       }
       self.startObserving()
@@ -202,6 +235,36 @@ public class MediaBridgeModule: Module {
     return [
       "id": String(transaction.id),
       "token": token.uuidString.lowercased(),
+      "signedTransaction": result.jwsRepresentation,
+    ]
+  }
+
+  private static let tokenPackPrefix = "io.dehub.mobile.tokens."
+
+  @MainActor
+  private static func buyTokenPack(_ productID: String, token: String) async throws -> [String: String] {
+    guard productID.hasPrefix(tokenPackPrefix), let account = UUID(uuidString: token),
+      let product = try await Product.products(for: [productID]).first else {
+      throw RiftPurchaseError.unavailable
+    }
+    switch try await product.purchase(options: [.appAccountToken(account)]) {
+    case .success(let verification):
+      guard var purchase = tokenPurchase(verification) else { throw RiftPurchaseError.unverified }
+      purchase["status"] = "purchased"
+      return purchase
+    case .pending: return ["status": "pending"]
+    case .userCancelled: return ["status": "cancelled"]
+    @unknown default: throw RiftPurchaseError.unavailable
+    }
+  }
+
+  private static func tokenPurchase(_ result: VerificationResult<StoreKit.Transaction>) -> [String: String]? {
+    guard case .verified(let transaction) = result, transaction.productID.hasPrefix(tokenPackPrefix),
+      let token = transaction.appAccountToken else { return nil }
+    return [
+      "id": String(transaction.id),
+      "token": token.uuidString.lowercased(),
+      "productId": transaction.productID,
       "signedTransaction": result.jwsRepresentation,
     ]
   }

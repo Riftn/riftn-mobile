@@ -1,4 +1,5 @@
 {
+  "tokenStore": {"title": "Tokens kopen", "balance": "Saldo: {{amount}}", "added": "{{amount}} Tokens toegevoegd", "pending": "Wachten tot de betaling rond is. Je Tokens komen zodra dat zo is.", "held": "Testaankopen zijn beperkt tot 3 per dag.", "failed": "Deze aankoop kon niet worden afgerond. Als je hebt betaald, komen je Tokens de volgende keer dat je Riftn opent.", "unavailable": "Tokens kunnen nu niet worden gekocht. Probeer het later opnieuw.", "terms": "Tokens zijn voor gebruik binnen Riftn: fooien, ontgrendelingen, de winkel en meer. Het is geen cryptovaluta, ze verlopen niet en kunnen niet worden uitbetaald."},
   "moderationPage": {
     "title": "Gedecentraliseerde moderatie",
     "menuLabel": "Moderatie",

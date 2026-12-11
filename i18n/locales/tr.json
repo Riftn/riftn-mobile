@@ -1,4 +1,5 @@
 {
+  "tokenStore": {"title": "Token satın al", "balance": "Bakiye: {{amount}}", "added": "{{amount}} Token eklendi", "pending": "Ödemenin tamamlanması bekleniyor. Tokenların ödeme geçer geçmez gelir.", "held": "Test satın alımları günde 3 ile sınırlı.", "failed": "Bu satın alma tamamlanamadı. Ücret alındıysa Tokenların Riftn’i bir sonraki açışında gelir.", "unavailable": "Şu anda Token satın alınamıyor. Daha sonra tekrar dene.", "terms": "Tokenlar Riftn içinde kullanılır: bahşiş, kilit açma, mağaza ve daha fazlası. Kripto para değildir, süresi dolmaz ve nakde çevrilemez."},
   "moderationPage": {
     "title": "Merkeziyetsiz moderasyon",
     "menuLabel": "Moderasyon",

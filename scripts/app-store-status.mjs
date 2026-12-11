@@ -15,6 +15,7 @@ import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
 import { configureRiftTipPack } from './app-store-rift-tip-pack.mjs';
+import { configureTokenPacks, submitTokenPacks } from './app-store-token-packs.mjs';
 
 const APP_ID = '6770382811';
 const PROJECT = '@dehubapp/dehubmobile';
@@ -82,6 +83,13 @@ const say = (s = '') => { lines.push(s); console.log(s); };
 const riftTipPackMode = process.env.RIFT_TIP_PACK;
 if (['inspect', 'prepare', 'notifications'].includes(riftTipPackMode)) {
   await configureRiftTipPack({ get, appId: APP_ID, mode: riftTipPackMode, say });
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+  process.exit(0);
+}
+
+const tokenPacksMode = process.env.TOKEN_PACKS;
+if (['inspect', 'prepare', 'notifications'].includes(tokenPacksMode)) {
+  await configureTokenPacks({ get, appId: APP_ID, mode: tokenPacksMode, say });
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
   process.exit(0);
 }
@@ -362,6 +370,25 @@ if (submitVersion) {
       if (done.error) return fail(`What's New for ${l.attributes.locale}: ${done.error}`);
     }
     say(`- What's New set for ${locs.data.length} language(s)`);
+
+    const reviewNotes = (process.env.REVIEW_NOTES ?? '').trim();
+    if (reviewNotes) {
+      const detail = await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`);
+      if (detail.error && !detail.error.startsWith('HTTP 404')) return fail(`review details: ${detail.error}`);
+      const saved = detail.data?.id
+        ? await get(`/v1/appStoreReviewDetails/${detail.data.id}`, 'PATCH', {
+          data: { type: 'appStoreReviewDetails', id: detail.data.id, attributes: { notes: reviewNotes } },
+        })
+        : await get('/v1/appStoreReviewDetails', 'POST', {
+          data: {
+            type: 'appStoreReviewDetails', attributes: { notes: reviewNotes },
+            relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } },
+          },
+        });
+      if (saved.error) return fail(`review notes: ${saved.error}`);
+      say('- review notes set');
+    }
+    if (process.env.SUBMIT_TOKEN_PACKS === 'true') await submitTokenPacks({ get, appId: APP_ID, say });
 
     // One open submission per platform: reuse it if an earlier try left one.
     const open = await get(`/v1/apps/${APP_ID}/reviewSubmissions?filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=1`);

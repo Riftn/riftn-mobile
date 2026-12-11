@@ -1,4 +1,5 @@
 {
+  "tokenStore": {"title": "Acheter des Tokens", "balance": "Solde : {{amount}}", "added": "{{amount}} Tokens ajoutés", "pending": "En attente du paiement. Vos Tokens arrivent dès qu’il est validé.", "held": "Les achats de test sont limités à 3 par jour.", "failed": "Impossible de finaliser cet achat. Si vous avez été débité, vos Tokens arriveront à la prochaine ouverture de Riftn.", "unavailable": "Impossible d’acheter des Tokens pour le moment. Réessayez plus tard.", "terms": "Les Tokens s’utilisent dans Riftn : pourboires, déblocages, boutique et plus. Ce ne sont pas des cryptomonnaies, ils n’expirent pas et ne peuvent pas être encaissés."},
   "moderationPage": {
     "title": "Modération décentralisée",
     "menuLabel": "Modération",

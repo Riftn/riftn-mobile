@@ -5,7 +5,7 @@ import type { useProfileCollapse } from '../Profile/useProfileCollapse';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, View, Text, TouchableOpacity, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
-import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import UserProfileSkeleton from "./UserProfileSkeleton";
@@ -576,7 +576,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
 
             <View className="mx-5 my-1 h-px bg-white/10" />
 
-            {(showPurchaseOffer || RIFT_TIP_PURCHASES_AVAILABLE) && (
+            {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
             <TouchableOpacity
               onPress={handleMenuTip}
               disabled={paymentsHidden}

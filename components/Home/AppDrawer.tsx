@@ -1,7 +1,7 @@
 /** The key useSurfaceDraft gave this field on the App screen, so a saved query survives the switch. */
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
-import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, memo } from "react";
 import {
   View,
@@ -130,6 +130,8 @@ interface DrawerItem {
   requiresAuth?: boolean;
   /** Left out of the App Store build — see config/storefront. */
   storefrontHidden?: boolean;
+  /** Paid only in in-app Tokens: shown on iOS once Tokens are sold through Apple. */
+  tokenFeature?: boolean;
   /** Screen lives inside the bottom-tab navigator (Root), so it needs nested navigation. */
   tab?: boolean;
   /**
@@ -160,17 +162,17 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Trophy", labelKey: "nav.leaderboard", screen: ScreenNames.Leaderboard },
   { icon: "ChartColumn", labelKey: "nav.stats", screen: ScreenNames.Stats },
   { icon: "Bookmark", labelKey: "nav.bookmarks", screen: ScreenNames.MyLibrary, params: { initialTab: "saved" }, requiresAuth: true },
-  { icon: "LayoutDashboard", labelKey: "nav.command", screen: ScreenNames.CommandCentre, requiresAuth: true, storefrontHidden: true },
+  { icon: "LayoutDashboard", labelKey: "nav.command", screen: ScreenNames.CommandCentre, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   // Passes initialTab explicitly so returning here from the Staking entry
   // (same screen, different tab) resets to Buy instead of keeping Stake.
-  { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" }, requiresAuth: true, storefrontHidden: true },
+  { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" }, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   { icon: "CalendarDays", labelKey: "nav.events", screen: ScreenNames.Events },
   { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages, searchOnly: true },
   { icon: "BuildHammer", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
   { icon: "MessageSquare", labelKey: "stats.feedback.title", screen: ScreenNames.Feedback },
   // Staking lives as a tab inside the wallet (Dpay) screen rather than its own
   // route, so it deep-links there. Web has it as a separate sidebar entry.
-  { icon: "Vault", labelKey: "nav.staking", screen: ScreenNames.Dpay, params: { initialTab: "stake" }, requiresAuth: true, storefrontHidden: true },
+  { icon: "Vault", labelKey: "nav.staking", screen: ScreenNames.Dpay, params: { initialTab: "stake" }, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   // Earnings: every income source in tokens (EarningsScreen). The iPhone build
   // keeps Your week (counts only) here instead, so Money is never left with
   // one row there and shows no token amounts (App Store 3.1.1).
@@ -189,7 +191,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Scale", labelKey: "nav.moderation", screen: ScreenNames.Moderation },
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao, storefrontHidden: true },
   { icon: "Hammer", labelKey: "screens.work", screen: ScreenNames.Work, storefrontHidden: true },
-  { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate, requiresAuth: true, storefrontHidden: true },
+  { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   { icon: "Briefcase", labelKey: "nav.careers", screen: ScreenNames.Careers },
   // Search-only on the web sidebar; here it sits beside Careers, which links
   // to it for the ambassador role.
@@ -659,7 +661,7 @@ function useAllowedMenuItems() {
   const { isSignedIn } = useAuthState();
   const user = useUser();
   return useMemo(() => NAV_ITEMS.filter(
-    (item) => (isSignedIn || !item.requiresAuth) && (DIGITAL_PURCHASES_ENABLED || !item.storefrontHidden)
+    (item) => (isSignedIn || !item.requiresAuth) && (DIGITAL_PURCHASES_ENABLED || !item.storefrontHidden || (TOKEN_SPENDING_ENABLED && !!item.tokenFeature))
       && (item.screen !== ScreenNames.Agents || canManageAgents(user?.walletAddress || user?.address)),
   ), [isSignedIn, user?.walletAddress, user?.address]);
 }
@@ -1959,7 +1961,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             </View>
             {/* Your balance, in the middle between Log out and Post. */}
             <View style={styles.footerMiddle} pointerEvents="box-none">
-            {DIGITAL_PURCHASES_ENABLED && Number.isFinite(walletBalance) && (walletBalance > 0 || legacyBalance > 0) && (
+            {TOKEN_SPENDING_ENABLED && Number.isFinite(walletBalance) && (walletBalance > 0 || legacyBalance > 0) && (
               <View style={styles.balanceControls}>
                 <TouchableOpacity
                   accessibilityRole="button"

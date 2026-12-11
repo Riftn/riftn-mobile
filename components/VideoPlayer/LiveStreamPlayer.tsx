@@ -1,6 +1,7 @@
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
 import { hasStreamEnded, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
-import { usePurchaseOfferVisible } from "../../config/storefront";
+import { IOS_TOKEN_STORE, usePurchaseOfferVisible } from "../../config/storefront";
+import GlassTipSheet from "../Tip/GlassTipSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import RiftTipCreditSheet from "../Tip/RiftTipCreditSheet";
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkHighlight, useLinkedMessage } from "../../libs/chatMessageLink";
@@ -3017,8 +3018,20 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         wallet={(user?.walletAddress || user?.address || null) as string | null}
       />
 
-      {/* Gift Modal */}
-      {creditTips ? (
+      {/* Gift Modal. Live gifts still pay on chain, so the iPhone build that
+          sells Tokens through Apple tips the streamer in Tokens instead. */}
+      {IOS_TOKEN_STORE ? (
+        giftOpen ? (
+          <GlassTipSheet
+            visible={giftOpen}
+            onClose={() => setGiftOpen(false)}
+            toAddress={((streamEntity?.address as string) || (minterProp as string) || "") as string}
+            tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || undefined}
+            recipientName={(streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined}
+            tipContext={((streamEntity?.tokenId as number) || (tokenId as number)) ? "content" : "user"}
+          />
+        ) : null
+      ) : creditTips ? (
         giftOpen ? (
           <RiftTipCreditSheet
             visible={giftOpen}

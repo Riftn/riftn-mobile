@@ -58,6 +58,7 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { storefrontSheet } from "../common/StorefrontGate";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { useQueryClient } from "@tanstack/react-query";
 import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from "../../hooks/useAppTokens";
 import { payPpvWithAppTokens } from "../../services/app-tokens.service";
@@ -685,4 +686,14 @@ const styles = StyleSheet.create({
   },
 });
 
-export default storefrontSheet(memo(PPVSheetComponent), (p) => ({ visible: p.visible, onClose: p.onClose, path: `/app/post/${p.tokenId}` }));
+const PPVSheetMemo = memo(PPVSheetComponent);
+const PPVSheetWebOnly = storefrontSheet(() => null, (p: React.ComponentProps<typeof PPVSheetComponent>) => ({ visible: p.visible, onClose: p.onClose, path: `/app/post/${p.tokenId}` }));
+
+/** Tokens-priced posts unlock in the App Store build once Tokens are sold through Apple; others stay on the web. */
+function PPVSheetGate(props: React.ComponentProps<typeof PPVSheetComponent>) {
+  const tokensOn = useAppTokensEnabled();
+  const inTokens = !isSolanaChain(props.paymentChainId) && (!props.tokenSymbol || isDhbSymbol(props.tokenSymbol));
+  return tokensOn && inTokens ? <PPVSheetMemo {...props} /> : <PPVSheetWebOnly {...props} />;
+}
+
+export default DIGITAL_PURCHASES_ENABLED ? PPVSheetMemo : TOKEN_SPENDING_ENABLED ? PPVSheetGate : PPVSheetWebOnly;
