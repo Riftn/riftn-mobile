@@ -24,6 +24,7 @@ import {
   type PublicPlaylist,
 } from "../../services/bookmark.service";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { ProfileHeaderBleed } from "./profileHeaderBleed";
 
 /**
  * Playlists tab — the profile's public bookmark folders.
@@ -279,7 +280,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
         />
       </View>
     );
-    const header = <View>{listHeader}{openHeader}</View>;
+    const header = <View><ProfileHeaderBleed side={8} top={8}>{listHeader}</ProfileHeaderBleed>{openHeader}</View>;
     // The picker sits outside both lists below, so adding the first song (the
     // empty view turning into the list) can't remount it and close it. The
     // playlist refreshes once it closes, so + can be tapped again and again.
@@ -413,7 +414,7 @@ const PlaylistsRoute: React.FC<PlaylistsRouteProps> = ({ address, initialPlaylis
 
   const gridHeader = (
     <View>
-      {listHeader}
+      <ProfileHeaderBleed side={8} top={8}>{listHeader}</ProfileHeaderBleed>
       {isOwnProfile && (
         <View style={styles.createRow}>
           {editing ? (

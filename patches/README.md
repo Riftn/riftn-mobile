@@ -63,3 +63,19 @@ A style attached to a view after its first render is now rendered with its
 values as well (`createAnimatedComponent/PropsFilter`), since nothing else
 would give them to the view any more.
 JavaScript only (source and built copies), so it ships in an update. Recreate it when react-native-reanimated is upgraded.
+
+`@react-navigation+bottom-tabs+7.4.4.patch` adds `peekRouteKey` and
+`peekAwake` props to the tab view. The tab `peekRouteKey` names stays attached
+(activity state "below top") under the focused tab, frozen unless `peekAwake`.
+On iPhone that is Home under every other tab, so a swipe back from Messages,
+the Assistant, Explore or your profile drags the page off with Home already
+behind it, like a stack page's swipe back (`navigation/tabPeek.ts`,
+`components/common/SwipeBackBoundary.tsx`); the swipe wakes Home as it starts.
+Three things it has to get right: Home is attached before the finger goes down
+(attaching a screen makes the container take the open page off the window and
+put it back, which cancels the touch); while the prop is given the tab view
+uses the plain screen container, since iOS's two-state container only ever
+draws the top screen; and a page kept under must not be re-rendered while
+idle. JavaScript only (`lib/module`, the copy Metro bundles), so it ships in an
+update. Recreate it
+when @react-navigation/bottom-tabs is upgraded.

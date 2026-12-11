@@ -1,6 +1,6 @@
 import React, { FC, ReactNode, useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Dimensions, View, Text, Pressable, Platform, type LayoutChangeEvent } from "react-native";
-import { useNavigation, type ScreenLayoutArgs } from "@react-navigation/native";
+import { useIsFocused, useNavigation, type ScreenLayoutArgs } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import ErrorBoundary from "../ErrorBoundary";
@@ -175,9 +175,11 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
   // bar over Settings just opened: Back there returns to where it came from.
   if (state.type === 'tab') {
     // Every tab but Home can swipe back to Home (the tabs' back), as Messages
-    // and Explore show the arrow; Home's own edge swipe opens the menu.
-    const backToHome = route.name !== ScreenNames.Home && !photoSurface && navigation.canGoBack();
-    return <TabSwipeBack routeKey={route.key} navigation={navigation} photoSurface={photoSurface} backToHome={backToHome}>{body}</TabSwipeBack>;
+    // and Explore show the arrow; Home's own edge swipe opens the menu. Your
+    // own profile too: its swipe used to do nothing unless the menu opened it.
+    const backToHome = route.name !== ScreenNames.Home && (!photoSurface || Platform.OS === "ios") && navigation.canGoBack();
+    const homeKey = state.routes.find((tab) => tab.name === ScreenNames.Home)?.key ?? null;
+    return <TabSwipeBack routeKey={route.key} navigation={navigation} photoSurface={photoSurface} backToHome={backToHome} homeKey={route.name === ScreenNames.Home ? null : homeKey}>{body}</TabSwipeBack>;
   }
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
@@ -187,22 +189,35 @@ export function withScreenBoundary({ route, navigation, options, children }: Scr
 >{body}</SwipeBackBoundary>;
 }
 
-function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, children }: {
+function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey, children }: {
   routeKey: string;
   navigation: { isFocused: () => boolean; goBack: () => void };
   photoSurface: boolean;
   backToHome: boolean;
+  homeKey: string | null;
   children: ReactNode;
 }) {
   const target = useSyncExternalStore(subscribeReturnTrip, returnTargetKey, returnTargetKey);
-  const armed = target === routeKey || backToHome;
+  const returnTrip = target === routeKey;
+  const armed = returnTrip || backToHome;
+  const focused = useIsFocused();
+  // iPhone: back to Home drags the page off with Home already under it, as a
+  // pushed page does (navigation/tabPeek). A trip back to the menu or another
+  // page keeps the release-to-go-back swipe (what is under it is not Home).
+  const slide = SLIDING_TAB_BACK && homeKey != null;
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
     onBack={armed ? () => navigation.goBack() : undefined}
     allowIOS={photoSurface || armed}
     protectSideways
+    slide={slide}
+    peekKey={slide && backToHome && !returnTrip ? homeKey : null}
+    focused={focused}
   >{children}</SwipeBackBoundary>;
 }
+
+// Same as navigation/tabPeek (not imported: that module loads reanimated).
+const SLIDING_TAB_BACK = Platform.OS === "ios" && !Platform.isPad;
 
 // Plain JS shared with the JSX runtime (libs/jsx/surface.js).
 // eslint-disable-next-line @typescript-eslint/no-var-requires

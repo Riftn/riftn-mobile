@@ -1,0 +1,43 @@
+diff --git a/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js b/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
+index 39d48b8..9213fa4 100644
+--- a/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
++++ b/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
+@@ -52,6 +52,9 @@ export function BottomTabView(props) {
+     safeAreaInsets,
+     detachInactiveScreens = Platform.OS === 'web' || Platform.OS === 'android' || Platform.OS === 'ios'
+   } = props;
++  // App patch: the tab a swipe back lands on stays attached (frozen) under the
++  // focused one, so the page can follow the finger with it already behind.
++  const peekRouteKey = props.peekRouteKey;
+   const focusedRouteKey = state.routes[state.index].key;
+ 
+   /**
+@@ -152,7 +155,9 @@ export function BottomTabView(props) {
+   } = state;
+ 
+   // If there is no animation, we only have 2 states: visible and invisible
+-  const hasTwoStates = !routes.some(route => hasAnimation(descriptors[route.key].options));
++  // App patch: with a page kept under (peekRouteKey given) the container must
++  // draw more than the top screen; iOS's two-state container shows only the top.
++  const hasTwoStates = !('peekRouteKey' in props) && !routes.some(route => hasAnimation(descriptors[route.key].options));
+   const {
+     tabBarPosition = 'bottom'
+   } = descriptors[focusedRouteKey].options;
+@@ -205,6 +210,7 @@ export function BottomTabView(props) {
+         }) ?? {};
+         const animationEnabled = hasAnimation(descriptor.options);
+         const activityState = isFocused ? STATE_ON_TOP // the screen is on top after the transition
++        : route.key === peekRouteKey ? STATE_TRANSITIONING_OR_BELOW_TOP // app patch: kept under for a swipe back
+         : animationEnabled // is animation is not enabled, immediately move to inactive state
+         ? tabAnims[route.key].interpolate({
+           inputRange: [0, 1 - EPSILON, 1],
+@@ -221,7 +227,8 @@ export function BottomTabView(props) {
+           active: activityState,
+           enabled: detachInactiveScreens,
+           freezeOnBlur: freezeOnBlur,
+-          shouldFreeze: activityState === STATE_INACTIVE && !isPreloaded,
++          // app patch: the page kept under stays frozen until a swipe wakes it
++          shouldFreeze: (activityState === STATE_INACTIVE || !isFocused && route.key === peekRouteKey && !props.peekAwake) && !isPreloaded,
+           children: /*#__PURE__*/_jsx(BottomTabBarHeightContext.Provider, {
+             value: tabBarPosition === 'bottom' ? tabBarHeight : 0,
+             children: /*#__PURE__*/_jsx(Screen, {

@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState, useSyncExternalStore } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -14,12 +14,21 @@ import { TabBarHideProvider } from "../context/TabBarHideContext";
 import { homeTabEvents } from "../libs/eventBus";
 import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
 import { perfMark } from "../libs/perfTrace";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { setTabPeekAwake, SLIDING_TAB_BACK, subscribeTabPeekAwake, tabPeekAwake, tabPeekReveal } from "./tabPeek";
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
+/** Home fading in under a tab page being swiped back on iPhone (navigation/tabPeek). */
+function HomePeekReveal({ children }: { children: React.ReactNode }) {
+  const style = useAnimatedStyle(() => ({ opacity: tabPeekReveal.value }));
+  return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
+}
+
 function withTabScreenBoundary(args: ScreenLayoutArgs<any, any, any, any>) {
   const scene = withScreenBoundary(args);
-  return Platform.OS === 'android' ? <AndroidTabScene>{scene}</AndroidTabScene> : scene;
+  if (Platform.OS === 'android') return <AndroidTabScene>{scene}</AndroidTabScene>;
+  return args.route.name === ScreenNames.Home ? <HomePeekReveal>{scene}</HomePeekReveal> : scene;
 }
 
 function BottomTabNavigator() {
@@ -27,6 +36,24 @@ function BottomTabNavigator() {
   const { isSignedIn, needsUsername } = useAuthState();
   const { requireAuth } = useAuthActions();
   const isAuthed = isSignedIn && !needsUsername;
+  // iPhone: Home stays drawn (hidden, frozen) under every other tab, so the
+  // swipe back to it only moves the page (navigation/tabPeek).
+  const [peekRouteKey, setPeekRouteKey] = useState<string | null>(null);
+  const peekAwake = useSyncExternalStore(subscribeTabPeekAwake, tabPeekAwake, tabPeekAwake);
+  const screenListeners = useCallback(({ navigation: tabNav, route }: { navigation: any; route: { name: string } }) => ({
+    focus: () => {
+      if (!SLIDING_TAB_BACK) return;
+      if (route.name === ScreenNames.Home) {
+        tabPeekReveal.value = 1;
+        setTabPeekAwake(false);
+        return;
+      }
+      tabPeekReveal.value = 0;
+      setTabPeekAwake(false);
+      const home = tabNav.getState?.()?.routes?.find((tab: { name: string }) => tab.name === ScreenNames.Home)?.key ?? null;
+      setPeekRouteKey(home);
+    },
+  }), []);
 
   const renderTabBar = useCallback(
     (props: any) => <FloatingBottomTabBar {...props} />,
@@ -37,6 +64,11 @@ function BottomTabNavigator() {
     <Tab.Navigator
       tabBar={renderTabBar}
       screenLayout={withTabScreenBoundary}
+      // Read by the patched tab view (patches/@react-navigation+bottom-tabs).
+      // Given at all, the tab view uses the screen container that can draw a
+      // page under the open one (iPhone only).
+      {...((SLIDING_TAB_BACK ? { peekRouteKey, peekAwake } : {}) as object)}
+      screenListeners={screenListeners}
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: false,
