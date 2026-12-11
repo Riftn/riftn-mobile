@@ -75,7 +75,7 @@ export const NETWORK_URLS: {
     : "https://ethereum-rpc.publicnode.com",
   [ChainId.BSC_MAINNET]: "https://binance.nodereal.io",
   [ChainId.BSC_TESTNET]: `https://data-seed-prebsc-1-s2.binance.org:8545`, //'https://bsc-testnet-rpc.publicnode.com',//`
-  [ChainId.POLYGON_MAINNET]: "https://polygon-rpc.co",
+  [ChainId.POLYGON_MAINNET]: "https://polygon-bor-rpc.publicnode.com",
   // Prefer the public Base RPC for broad compatibility; avoids Alchemy key/timeouts for local providers
   [ChainId.BASE_MAINNET]: `https://mainnet.base.org`,
   // Public sequencer RPC, same reasoning as Base.

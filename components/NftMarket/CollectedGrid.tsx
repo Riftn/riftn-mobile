@@ -25,7 +25,7 @@ import { toastError } from "../../libs/toast";
 import { CHAIN_LABEL, type CollectedNft, type NftTarget, type Signer } from "../../services/nft-market.service";
 
 /** Chains the in-app sheet trades on; others open where they are listed. */
-const TRADED = new Set([56, 8453, 1, 4663]);
+const TRADED = new Set([56, 8453, 1, 4663, 137]);
 const OPENSEA_SLUG: Record<number, string> = { 137: "matic", 1: "ethereum", 8453: "base", 56: "bsc" };
 const GAP = 10;
 
