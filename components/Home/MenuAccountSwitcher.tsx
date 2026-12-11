@@ -78,6 +78,7 @@ export default function MenuAccountSwitcher({
   const active = activeAddress?.toLowerCase();
   const inTeam = profiles.some((p) => p.team && p.address.toLowerCase() === active);
   useEffect(() => {
+    setTeams([]);
     if (!open || inTeam || !active) return;
     let cancelled = false;
     import('../../services/team.service')

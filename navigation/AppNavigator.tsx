@@ -993,7 +993,9 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
 function AppDrawerHost() {
   const { drawerOpen, closeDrawer, openDrawer } = useDrawer();
   useReturnTrips(openDrawer, closeDrawer);
-  return <AppDrawer visible={drawerOpen} onClose={closeDrawer} />;
+  const user = useUser();
+  const account = (user?.walletAddress || user?.address)?.toLowerCase();
+  return <AppDrawer key={account} visible={drawerOpen} onClose={closeDrawer} />;
 }
 
 export default function AppNavigator() {
