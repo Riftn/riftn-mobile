@@ -1,3 +1,4 @@
+import { publicReplyUrl } from "../../config/links";
 import { outsideImage } from "../../libs/outside-image";
 import SkeletonBlock from '../Feed/SkeletonBlock';
 import BadgeArtwork from "../common/BadgeArtwork";
@@ -409,7 +410,7 @@ const UserReplyCardComponent: React.FC<UserReplyCardProps> = ({
   const handleShare = useCallback(async () => {
     try {
       const shareUrl = item.tokenId
-        ? `${WEBSITE_LINK}/app/post/${item.tokenId}?c=${item.id}`
+        ? publicReplyUrl(item.tokenId, item.id)
         : WEBSITE_LINK;
       await shareWithRef({ message: t("copy.08a0e069dc15", { defaultValue: "Check this out: {{value1}}", value1: shareUrl }), url: shareUrl }, undefined, "comment");
     } catch (e) {

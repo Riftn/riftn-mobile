@@ -1,3 +1,4 @@
+import { publicReplyUrl } from "../config/links";
 import * as Linking from 'expo-linking';
 import { parseChatMessageLink, setPendingChatLink } from '../libs/chatMessageLink';
 import { LinkingOptions, getStateFromPath } from '@react-navigation/native';
@@ -1071,7 +1072,7 @@ export const ShareLinks = {
   },
   /** Comment on a post — dehub.io/app/post/:tokenId?c=commentId */
   comment: (tokenId: string | number, commentId: string | number) =>
-    `${SHARE_BASE}/app/post/${encodeURIComponent(String(tokenId))}?c=${encodeURIComponent(String(commentId))}`,
+    publicReplyUrl(tokenId, commentId),
   /** Notifications */
   notifications: () => `${SHARE_BASE}/app/notifications`,
   /** Leaderboard */
