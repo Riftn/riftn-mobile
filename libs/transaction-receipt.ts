@@ -12,7 +12,9 @@ export function receiptRpcUrls(chainId: number, preferred?: string): string[] {
     ? ['https://mainnet.base.org', 'https://base-rpc.publicnode.com']
     : chainId === 56
       ? ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com']
-      : [];
+      : chainId === 137
+        ? ['https://polygon-bor-rpc.publicnode.com', 'https://polygon-rpc.com']
+        : [];
   return [...new Set([...(preferred ? [preferred] : []), ...publicUrls])];
 }
 
