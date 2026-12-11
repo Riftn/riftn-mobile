@@ -14,7 +14,7 @@ jest.mock('@expo/vector-icons/Ionicons', () => () => null);
 jest.mock('react-native', () => ({ Text: 'Text', View: 'View', Pressable: 'Pressable', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator' }));
 jest.mock('@tanstack/react-query', () => ({
   useInfiniteQuery: () => mockArchive,
-  useQuery: () => ({ data: { picked: null, newest: { ...mockItem, mediaUrl: '/newest.jpg' } } }),
+  useQuery: () => ({ data: { hasItems: mockWallet === 'owner', picked: null, newest: { ...mockItem, mediaUrl: '/newest.jpg' } } }),
   useMutation: (o: any) => ({ isPending: false, mutate: (id: any) => mockSave(id, o) }),
   useQueryClient: () => ({ setQueryData: jest.fn() }),
 }));
@@ -54,7 +54,7 @@ it('opens an expired personal Moment after confirming ownership and closes it on
   mockWallet = 'second';
   act(() => tree.update(<MomentArchive />));
   expect(closeStoryViewer).toHaveBeenCalledTimes(1);
-  expect(tree.root.findAllByType(Pressable)).toHaveLength(1);
+  expect(tree.toJSON()).toBeNull();
   act(() => tree.unmount());
 });
 
