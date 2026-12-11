@@ -15,7 +15,7 @@ import { homeTabEvents } from "../libs/eventBus";
 import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
 import { perfMark } from "../libs/perfTrace";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { setTabPeekAwake, SLIDING_TAB_BACK, subscribeTabPeekAwake, tabBackTrace, tabPeekAwake, tabPeekReveal, traceTabBack } from "./tabPeek";
+import { setTabPeekAwake, SLIDING_TAB_BACK, subscribeTabPeekAwake, tabPeekAwake, tabPeekReveal } from "./tabPeek";
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -40,7 +40,6 @@ function BottomTabNavigator() {
   // swipe back to it only moves the page (navigation/tabPeek).
   const [peekRouteKey, setPeekRouteKey] = useState<string | null>(null);
   const peekAwake = useSyncExternalStore(subscribeTabPeekAwake, tabPeekAwake, tabPeekAwake);
-  if (tabBackTrace.value) traceTabBack("render peekRouteKey=", peekRouteKey, "awake=", peekAwake);
   const screenListeners = useCallback(({ navigation: tabNav, route }: { navigation: any; route: { name: string } }) => ({
     focus: () => {
       if (!SLIDING_TAB_BACK) return;
@@ -53,7 +52,6 @@ function BottomTabNavigator() {
       setTabPeekAwake(false);
       const home = tabNav.getState?.()?.routes?.find((tab: { name: string }) => tab.name === ScreenNames.Home)?.key ?? null;
       setPeekRouteKey(home);
-      if (tabBackTrace.value) traceTabBack("focus", route.name, "peek=", home);
     },
   }), []);
 

@@ -43,9 +43,3 @@ export function subscribeTabPeekAwake(fn: () => void) {
     listeners.delete(fn);
   };
 }
-
-// TEMP trace for the simulator tour (removed before merge).
-export const tabBackTrace = makeMutable(0);
-export function traceTabBack(...parts: unknown[]) {
-  console.error(`[tab-back] ${parts.map((p) => (typeof p === "number" ? Math.round(p) : String(p))).join(" ")}`);
-}

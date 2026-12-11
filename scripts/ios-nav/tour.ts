@@ -2584,9 +2584,6 @@ async function runTabBack(): Promise<void> {
     console.error(`[perf-tour] ${name}: on ${nav.getCurrentRoute()?.name}`);
     await save(false);
   };
-  // TEMP: trace the tab swipe back (removed before merge).
-  const peekMod = require("../../navigation/tabPeek") as typeof import("../../navigation/tabPeek");
-  peekMod.tabBackTrace.value = 1;
   await step("home");
   // A slow drag from the very edge, over plain rows (a sideways list there
   // keeps its own drag), pictured half way.
@@ -2594,7 +2591,6 @@ async function runTabBack(): Promise<void> {
     tab(name)();
     await sleep(3000);
     await step(label);
-    console.error(`[tab-back] tour ${label} reveal=${peekMod.tabPeekReveal.value} tabs=${JSON.stringify((nav.getRootState() as any)?.routes?.find((r: any) => r.name === ScreenNames.App)?.state?.routes?.[0]?.state?.index ?? "?")}`);
     if (nav.getCurrentRoute()?.name !== name) continue;
     await step(`${label}-swiped-back`, "pswipe:@:2:250:360:250:1.2", 12000);
   }
