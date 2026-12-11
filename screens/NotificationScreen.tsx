@@ -534,7 +534,7 @@ function resolveNotificationThumbnail(item: NotificationItem, width = THUMB_PT):
 
 /** Liked-post tiles under a row that groups one person's likes. */
 const LIKED_POST_PT = 40;
-const LIKED_POSTS_SHOWN = 6;
+const LIKED_POSTS_SHOWN = 5;
 
 /** Height of the post picture on a repost row. */
 const BIG_PICTURE_PT = 132;
@@ -1155,7 +1155,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           )}
 
           {/* Aggregation indicator */}
-          {item.aggregatedCount && item.aggregatedCount > 1 && item.latestActorNames && (item.type as string) !== 'community_chat' && (
+          {item.aggregatedCount && item.aggregatedCount > 1 && item.latestActorNames && (item.type as string) !== 'community_chat' && likedPosts.length === 0 && (
             <Text className="text-theme-neutrals-500" style={{ fontSize: 13, marginTop: 2 }}>
               {/* Handles, so the names read as people (Requests debc4c69). */}
               {item.latestActorNames.slice(0, 3).map((n) => (n.startsWith('@') || n.includes(' ') ? n : `@${n}`)).join(', ')}
