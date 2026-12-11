@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   dayName: { color: "#FFFFFF", fontSize: 11, fontWeight: "500" },
   dayNum: { color: "#FFFFFF", fontSize: 18, fontWeight: "600" },
   dayNumActive: { fontWeight: "800" },
-  beam: { position: "absolute", bottom: 2, left: "30%", right: "30%", height: 3, borderRadius: 3 },
+  beam: { position: "absolute", bottom: 2, left: "30%", right: "30%", height: 2, borderRadius: 2 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: "rgba(255,255,255,0.12)" },
   note: { color: "rgba(255,255,255,0.6)", fontSize: 12, textAlign: "center", marginTop: -6 },
   actions: { gap: 8, marginTop: 4 },

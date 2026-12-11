@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
   word: { paddingTop: 6, paddingBottom: 10 },
   wordText: { fontSize: 15, fontWeight: "500" },
   wordTextActive: { fontWeight: "600" },
-  underline: { position: "absolute", left: 0, right: 0, bottom: 0, height: 3, borderRadius: 2, zIndex: 1 },
+  underline: { position: "absolute", left: 0, right: 0, bottom: 0, height: 2, borderRadius: 2, zIndex: 1 },
   hairline: { height: StyleSheet.hairlineWidth },
 });
