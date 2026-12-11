@@ -189,3 +189,17 @@ diff --git a/node_modules/react-native-reanimated/lib/module/createAnimatedCompo
                this._initialPropsMap.set(handle, {
                  ...handle.initial.value,
                  ...initialUpdaterRun(handle.initial.updater)
+diff --git a/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java b/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java
+--- a/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java
++++ b/node_modules/react-native-reanimated/android/src/main/java/com/swmansion/reanimated/NodesManager.java
+@@ -189,7 +189,9 @@
+       // the UI thread.
+       if (UiThreadUtil.isOnUiThread()) {
+         handleEvent(event);
+-        performOperations(true);
++        // A scroll or transition event can arrive while Android is traversing children.
++        // Flush Fabric mounts in the animation callback, before the next traversal.
++        startUpdatingOnAnimationFrame();
+       } else {
+         String eventName = mCustomEventNamesResolver.resolveCustomEventName(event.getEventName());
+         int viewTag = event.getViewTag();

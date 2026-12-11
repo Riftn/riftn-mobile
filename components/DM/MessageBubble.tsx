@@ -76,7 +76,7 @@ import { photoMediaKey } from "../../libs/dm-e2ee/media";
 import { encryptedMediaLabel } from "../../libs/dm-e2ee/media-label";
 import { dmSendQueue } from "../../services/dm/dm.send";
 import { useDmTranslation, toggleDmTranslation, autoTranslateDm, shouldAutoTranslateDm, primeDmPair, noteDmSpeaker } from "../../libs/dm-translation-store";
-import { speakerLanguagesVersion, subscribeSpeakerLanguages } from "../../libs/chat-speaker-language";
+import { speakerLanguage, subscribeSpeakerLanguages } from "../../libs/chat-speaker-language";
 import { languageName } from "../../libs/dm-translate-out";
 import { targetLanguageLabel } from "../../libs/translate-target-label";
 import { useMetaGrey } from "../../theme/metaGrey";
@@ -619,19 +619,22 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   // language (live chat rules). Queued behind the screen's own work, a few at a
   // time. Your own messages stay as you wrote them.
   const autoEnabled = React.useSyncExternalStore(subscribeAutoTranslate, autoTranslateEnabled);
-  const { i18n: autoI18n } = useTranslation();
   // Who wrote it: once one of their lines shows the language they write in,
   // their short lines translate too, so two messages in a row both change.
   const speaker = senderUser?.address || senderUser?._id || (typeof message.sender === "string" ? message.sender : null);
-  const speakerVersion = React.useSyncExternalStore(subscribeSpeakerLanguages, speakerLanguagesVersion);
+  const speakerLang = React.useSyncExternalStore(subscribeSpeakerLanguages, () => speakerLanguage(speaker));
+  const learnFromLine = !isMine && !isCallMsg && autoEnabled && !!message._id && !sentPair &&
+    (msgType === "msg" || (msgType === "media" && !!message.content));
+  const readerLang = getUserLanguage();
+  // Two mounted messages can identify different languages for the same sender.
+  // Reconsider translation when the hint changes, but only learn from a changed line.
   useEffect(() => {
-    if (isMine || isCallMsg || !autoEnabled || !message._id || sentPair) return;
-    if (msgType !== "msg" && !(msgType === "media" && message.content)) return;
-    const readerLang = getUserLanguage();
-    noteDmSpeaker(speaker, message.content, readerLang);
-    if (!shouldAutoTranslateDm(message.content, readerLang, speaker)) return;
+    if (learnFromLine) noteDmSpeaker(speaker, message.content, readerLang);
+  }, [learnFromLine, speaker, message.content, readerLang]);
+  useEffect(() => {
+    if (!learnFromLine || !message._id || !shouldAutoTranslateDm(message.content, readerLang, speaker)) return;
     return queueAutoTranslate(() => autoTranslateDm(message._id, message.content, speaker));
-  }, [isMine, isCallMsg, autoEnabled, message._id, message.content, msgType, autoI18n.language, sentPair, speaker, speakerVersion]);
+  }, [learnFromLine, message._id, message.content, readerLang, speaker, speakerLang]);
   const metaGrey = useMetaGrey();
   const pairShown = translation?.status === "shown";
   // The small note under a line sent in their language: which version this is.
