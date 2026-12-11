@@ -67,7 +67,9 @@ function BottomTabNavigator() {
       tabBar={renderTabBar}
       screenLayout={withTabScreenBoundary}
       // Read by the patched tab view (patches/@react-navigation+bottom-tabs).
-      {...({ peekRouteKey, peekAwake } as object)}
+      // Given at all, the tab view uses the screen container that can draw a
+      // page under the open one (iPhone only).
+      {...((SLIDING_TAB_BACK ? { peekRouteKey, peekAwake } : {}) as object)}
       screenListeners={screenListeners}
       screenOptions={{
         headerShown: false,
