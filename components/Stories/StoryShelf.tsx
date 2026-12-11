@@ -21,7 +21,7 @@ import { openStoryCreator, openStoryViewer, storiesState, type PendingMoment } f
 import { avatarOf, nameOf, playable } from "./story-utils";
 import { useBadgeAccount } from "../../hooks/useAccountBadge";
 import { getAvatarUrl, getBadgeUrlFor } from "../../libs/misc";
-import StoryCreateBar, { StoryCreateTile } from "./StoryCreateBar";
+import StoryCreateBar, { StoryCreateTile, useStoryFeedLineMode } from "./StoryCreateBar";
 import { useCreateBackground } from "../../libs/today-bar";
 import { storage } from "../../libs/storage";
 import { formatCount } from "../../libs/format-count";
@@ -123,6 +123,7 @@ const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
 function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const { t } = useTranslation();
+  const thinLine = useStoryFeedLineMode();
   const { requireAuth } = useAuthActions();
   const { user, me, live, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
@@ -201,7 +202,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       overScrollMode="never"
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={[styles.row, single && styles.singleRow]}
-      style={styles.wrap}
+      style={[styles.wrap, thinLine && styles.thinLineGap]}
     >
       {(storiesEnabled || holding) && me ? <CreateTile index={createIndex} paused={holding || !!menu || (!single && !createInView)} /> : null}
       {showMe ? (
@@ -467,6 +468,7 @@ function PersonTile({ entry, single, onOpen, onMenu }: { entry: ShelfEntry; sing
 
 const styles = StyleSheet.create({
   wrap: { marginTop: 6, marginBottom: 8, flexGrow: 0 },
+  thinLineGap: { marginBottom: 0 },
   // Same size as the ringed faces in the pills, like the web row (Requests c6031b59).
   createKey: { width: FACE_SIZE + 7, height: FACE_SIZE + 7, borderRadius: FACE_RADIUS + 3.5, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   row: { flexGrow: 1, gap: 6, paddingVertical: 2, alignItems: "center" },
