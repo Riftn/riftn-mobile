@@ -5533,6 +5533,16 @@
     "hideContent": "Oculta su contenido y limita las interacciones",
     "a11yLabel": "Opciones de perfil"
   },
+  "votedOff": {
+    "title": "Tu publicación fue retirada de Inicio por votos",
+    "first": "Tu publicación ya no aparece en el feed de inicio, a la comunidad no le gusta tu contenido. Riftn usa moderación descentralizada donde cada me gusta y no me gusta cuenta. Para consejos sobre cómo crear mejor contenido, ¡habla con tu asistente!",
+    "second": "Es la segunda vez que tu publicación es retirada del feed de inicio por votos. Los usuarios pueden dar no me gusta automático a tus publicaciones con su asistente y podría costarte volver al feed de inicio",
+    "third": "Las cosas no pintan bien, pero no te preocupes: mientras tu contenido sea legal y no dañe a nadie ni la integridad de la plataforma, puedes seguir usando la app y llegar a tus seguidores. Las publicaciones que acuñas en la blockchain también son resistentes a la censura y nunca se pueden eliminar.",
+    "askAssistant": "Preguntar a mi asistente",
+    "seePost": "Ver publicación",
+    "ok": "OK",
+    "assistantPrompt": "Mi publicación fue retirada del feed de inicio por votos. ¿Cómo puedo crear mejor contenido?"
+  },
   "toasts": {
     "saved_to_bookmarks": "Guardado en marcadores",
     "removed_from_bookmarks": "Eliminado de marcadores",

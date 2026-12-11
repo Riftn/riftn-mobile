@@ -6392,6 +6392,16 @@
     "hideContent": "İçeriklerini gizle ve etkileşimleri sınırla",
     "a11yLabel": "Profil seçenekleri"
   },
+  "votedOff": {
+    "title": "Gönderin oylarla Ana Sayfa'dan kaldırıldı",
+    "first": "Gönderin artık ana sayfa akışında görünmüyor, topluluk içeriğini beğenmedi. Riftn, her beğeni ve beğenmemenin sayıldığı merkeziyetsiz moderasyonla çalışır. Daha iyi içerik üretmek için ipuçları almak istersen asistanınla konuş!",
+    "second": "Gönderin ikinci kez oylarla ana sayfa akışından kaldırıldı. Kullanıcılar asistanlarıyla gönderilerini otomatik beğenmeyebilir ve ana sayfa akışına geri dönmekte zorlanabilirsin",
+    "third": "Durum pek iyi görünmüyor ama endişelenme: içeriğin yasal olduğu ve kimseye ya da platformun bütünlüğüne zarar vermediği sürece uygulamayı kullanmaya ve takipçilerine ulaşmaya devam edebilirsin. Blokzincire mint ettiğin gönderiler de sansüre dayanıklıdır ve asla kaldırılamaz!",
+    "askAssistant": "Asistanıma sor",
+    "seePost": "Gönderiyi gör",
+    "ok": "Tamam",
+    "assistantPrompt": "Gönderim oylarla ana sayfa akışından kaldırıldı. Nasıl daha iyi içerik üretebilirim?"
+  },
   "toasts": {
     "saved_to_bookmarks": "Yer imlerine kaydedildi",
     "removed_from_bookmarks": "Yer imlerinden kaldırıldı",
