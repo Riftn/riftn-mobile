@@ -4559,6 +4559,7 @@
     "live": "LIVE",
     "notBroadcasting": "This channel isn't broadcasting right now",
     "reportedAutomatically": "It's been reported automatically.",
+    "shareChannel": "Share channel",
     "loadFailed": "Couldn't load channels",
     "noSearchResults": "No channels match your search",
     "noChannels": "No channels available",

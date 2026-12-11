@@ -1,4 +1,4 @@
-import { MenuViewport, useMenuBack } from "../components/Chat/MenuViewport";
+import { MenuViewport } from "../components/Chat/MenuViewport";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { usePersistentVideoPlayer } from '../hooks/usePersistentVideoPlayer';
@@ -7,8 +7,10 @@ import { isPictureInPicturePlayer, canStartVideo } from '../libs/pictureInPictur
 /**
  * TVScreen
  * ========
- * Native port of web's TVPage (/app/tv) + LiveTVSection: browse free live
- * channels by country, search by name, tap to watch.
+ * Live TV: one channel plays at the top and a sideways swipe changes channel.
+ * A strip of channel logos sits under the picture, live chat under that.
+ * There is no header bar: a back icon and a search icon sit on the picture,
+ * and search opens the channel finder (search, country tabs, Your channels).
  *
  * Streams are HLS (.m3u8) — the service filters out DRM and embed-only hosts
  * exactly as web does, so everything reaching this screen is playable by
@@ -17,7 +19,7 @@ import { isPictureInPicturePlayer, canStartVideo } from '../libs/pictureInPictur
  *
  * The channel player supports native picture-in-picture and background audio.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -27,28 +29,33 @@ import {
   TextInput,
   Modal,
   Platform,
+  Animated,
+  Easing,
+  PanResponder,
   useWindowDimensions,
 } from "react-native";
 
-import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
 import { Image } from "expo-image";
-import { VideoView, useVideoPlayer, type VideoPlayer } from "expo-video";
+import { VideoView, type VideoPlayer } from "expo-video";
 import PictureInPictureButton from "../components/common/PictureInPictureButton";
+import { MediaControlIcon } from "../components/common/MediaControlGlyph";
 import { FULLSCREEN_BUFFER_OPTIONS } from "../libs/videoBuffering";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
-import ScreenHeader from "../components/ScreenHeader";
 import { openExternalLink } from "../libs/links.utils";
 import { TV_APP_URL } from "../libs/tvApp";
 import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import useKeyboard from "../hooks/useKeyboard";
 import TVChatPanel from "../components/TV/TVChatPanel";
 import { theme } from "../theme";
-import { toastError } from "../libs/toast";
+import { MOTION } from "../theme/motion";
+import { track } from "../libs/analytics";
+import { shareWithRef } from "../libs/shareRef";
+import { KeepDarkScope } from "../libs/jsx/tone";
 import { useTranslation } from "react-i18next";
-import { useAppTheme } from '../context/ThemeContext';
 import {
   getTVChannelsByCountry,
   searchTVChannels,
@@ -61,140 +68,38 @@ import {
 } from "../services/liveTv.service";
 import { toggleChannelStar, useStarredChannelIds } from "../libs/tvStarred";
 
-const PAGE_LIMIT = 200;
-const GRID_GAP = 10;
-const H_PADDING = 16;
+const PAGE_LIMIT = 1000;
+const H_PADDING = 12;
+const STRIP_ITEM = 56;
+const ROW_HEIGHT = 52;
+const SLIDE_EASING = Easing.bezier(0.45, 0, 0.1, 1);
 
-// ── Player ──────────────────────────────────────────────────────────────────
+// Sound carries from one channel to the next once it has been turned off or on.
+let soundOff = false;
 
-const ChannelPlayer: React.FC<{ channel: TVChannel | null; onClose: () => void }> = ({
-  channel,
-  onClose,
-}) => {
-  const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const [failed, setFailed] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const videoRef = useRef<VideoView>(null);
-  const menuBack = useMenuBack(onClose);
-  // Edge-to-edge Android ignores adjustResize, so the window does not shrink
-  // when the keyboard opens — lift manually on both platforms, same as
-  // LiveChatScreen/CommentSection.
-  const { height: kbHeight, isVisible: kbVisible } = useKeyboard();
+// ── Small parts ─────────────────────────────────────────────────────────────
 
-  const player: VideoPlayer = usePersistentVideoPlayer(channel?.streamUrl ?? null, (p) => {
-    p.staysActiveInBackground = true;
-    p.loop = false;
-    p.bufferOptions = FULLSCREEN_BUFFER_OPTIONS;
-    if (canStartVideo(p)) p.play();
-  });
+const ChannelLogo: React.FC<{ channel: TVChannel; size: number; dim?: boolean }> = ({ channel, size, dim }) => (
+  <View style={[styles.logo, { width: size, height: size, opacity: dim ? 0.45 : 1 }]}>
+    {channel.logo ? (
+      <Image source={{ uri: channel.logo }} style={StyleSheet.absoluteFill} contentFit="contain" transition={150} />
+    ) : (
+      <Icon name="Tv" size={Math.round(size * 0.45)} color={theme.colors.neutrals[500]} />
+    )}
+  </View>
+);
 
-  useEffect(() => {
-    setIsPlaying(player.playing);
-    const sub = player.addListener("playingChange", ({ isPlaying }) => setIsPlaying(isPlaying));
-    return () => sub.remove();
-  }, [player]);
-
-  // The sound session and lock-screen controls follow the sound
-  // (libs/backgroundVideoAudio), so a muted channel never stops other apps' music.
-
-  // A dead stream is the normal failure here — surface it and tell the backend,
-  // which is how web keeps the verified channel list clean.
-  useEffect(() => {
-    if (!channel) {
-      setFailed(false);
-      return;
-    }
-    const sub = player.addListener("statusChange", ({ status, error }) => {
-      if (status === "error" || error) {
-        setFailed(true);
-        void reportBrokenChannel(channel.id);
-      }
-    });
-    return () => sub.remove();
-  }, [channel, player]);
-
-  return (
-    <Modal
-      visible={!!channel}
-      animationType="slide"
-      onRequestClose={menuBack.onRequestClose}
-      supportedOrientations={["portrait", "landscape"]}
-    >
-      <View
-        style={[
-          styles.playerRoot,
-          { paddingTop: insets.top, marginBottom: kbVisible ? kbHeight : 0 },
-        ]}
-      >
-        <View style={styles.playerHeader}>
-          <Pressable
-            onPress={onClose}
-            hitSlop={10}
-            style={styles.backBtn}
-            accessibilityRole="button"
-            accessibilityLabel={t("tv.closePlayer")}
-          >
-            <Icon name="ChevronDown" size={24} color="#FFFFFF" />
-          </Pressable>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.playerTitle} numberOfLines={1}>
-              {channel?.name}
-            </Text>
-            <Text style={styles.playerCountry} numberOfLines={1}>
-              {channel?.country}
-            </Text>
-          </View>
-          {!!channel && <StarButton channelId={channel.id} name={channel.name} size={22} />}
-          <PictureInPictureButton videoRef={videoRef} />
-        </View>
-
-        <View style={[styles.videoWrap, { height: Math.round((width * 9) / 16) }]}>
-          {failed ? (
-            <View style={styles.videoFallback}>
-              <Icon name="TriangleAlert" size={30} color={theme.colors.destructive} />
-              <Text style={styles.playerError}>{t("tv.notBroadcasting")}</Text>
-              <Text style={styles.dim}>{t("tv.reportedAutomatically")}</Text>
-            </View>
-          ) : (
-            <PersistentVideoView
-              ref={videoRef}
-              allowsPictureInPicture
-              startsPictureInPictureAutomatically={!!channel && isPlaying}
-              player={player}
-              style={StyleSheet.absoluteFill}
-              contentFit="contain"
-              fullscreenOptions={{ enable: true }}
-              nativeControls
-            />
-          )}
-        </View>
-
-        {/* Live chat fills the space under the 16:9 box. Mounted only while a
-            channel is open so the realtime subscription follows the modal.
-            expo-video's native fullscreen presents its own view controller, so
-            this is portrait-only by construction.
-            The modal runs edge to edge, and on Android the keyboard height
-            leaves out the nav bar, so the composer keeps its nav-bar padding
-            while typing. iOS counts the home indicator in the keyboard height,
-            so only there is the padding dropped. */}
-        {!!channel && (
-          <MenuViewport backRef={menuBack.backRef}>
-            <TVChatPanel
-              channelId={channel.id}
-              enabled={!!channel}
-              bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}
-              onClosePlayer={onClose}
-            />
-          </MenuViewport>
-        )}
-      </View>
-    </Modal>
-  );
-};
-
-// ── Star ("Your channels") ─────────────────────────────────────────────────
+/** What a channel shows before its picture arrives, and while it slides in. */
+const ChannelPoster: React.FC<{ channel: TVChannel | null; width: number; height: number }> = ({ channel, width, height }) => (
+  <View style={[styles.poster, { width, height }]}>
+    {!!channel && (
+      <KeepDarkScope>
+        <ChannelLogo channel={channel} size={64} />
+        <Text style={styles.posterName} numberOfLines={1}>{channel.name}</Text>
+      </KeepDarkScope>
+    )}
+  </View>
+);
 
 const StarButton: React.FC<{ channelId: string; name: string; size: number }> = ({ channelId, name, size }) => {
   const { t } = useTranslation();
@@ -207,85 +112,181 @@ const StarButton: React.FC<{ channelId: string; name: string; size: number }> = 
       accessibilityRole="button"
       accessibilityState={{ selected: starred }}
       accessibilityLabel={label}
-      style={styles.starBtn}
+      style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
     >
-      <View style={styles.starInner}>
-        <Icon
-          name="Star"
-          size={size}
-          color={starred ? "#FFFFFF" : "rgba(255,255,255,0.7)"}
-          fill={starred ? "#FFFFFF" : "none"}
-        />
-      </View>
+      <Icon
+        name="Star"
+        size={size}
+        color={starred ? "#FFFFFF" : theme.colors.neutrals[400]}
+        fill={starred ? "#FFFFFF" : "none"}
+      />
     </Pressable>
   );
 };
 
-// ── Channel card ────────────────────────────────────────────────────────────
+// ── Picture ─────────────────────────────────────────────────────────────────
 
-const ChannelCard: React.FC<{ channel: TVChannel; width: number; onPress: () => void }> = ({
-  channel,
-  width,
-  onPress,
-}) => {
+const ChannelPicture: React.FC<{
+  channel: TVChannel;
+  width: number;
+  height: number;
+  onNext?: () => void;
+}> = ({ channel, width, height, onNext }) => {
   const { t } = useTranslation();
-  const { skin } = useAppTheme();
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [muted, setMuted] = useState(soundOff);
+  const [fullscreen, setFullscreen] = useState(false);
+  const videoRef = useRef<VideoView>(null);
+  const startedAt = useRef(Date.now());
+
+  const player: VideoPlayer = usePersistentVideoPlayer(channel.streamUrl, (p) => {
+    p.staysActiveInBackground = true;
+    p.loop = false;
+    p.muted = soundOff;
+    p.bufferOptions = FULLSCREEN_BUFFER_OPTIONS;
+    if (canStartVideo(p)) p.play();
+  });
+
+  useEffect(() => {
+    startedAt.current = Date.now();
+    setIsPlaying(player.playing);
+    const sub = player.addListener("playingChange", ({ isPlaying: now }) => {
+      setIsPlaying(now);
+      if (now) {
+        setReady((was) => {
+          if (!was) track("tv_channel_play", { channel_id: channel.id, ms: Date.now() - startedAt.current });
+          return true;
+        });
+      }
+    });
+    return () => sub.remove();
+  }, [player, channel.id]);
+
+  // Another screen on top: the channel waits, unless it is in picture-in-picture.
+  const focused = useIsFocused();
+  useEffect(() => {
+    try {
+      if (!focused) {
+        if (!isPictureInPicturePlayer(player)) player.pause();
+      } else if (canStartVideo(player)) player.play();
+    } catch {}
+  }, [focused, player]);
+
+  // The sound session and lock-screen controls follow the sound
+  // (libs/backgroundVideoAudio), so a muted channel never stops other apps' music.
+
+  // A dead stream is the normal failure here — surface it and tell the backend,
+  // which is how web keeps the verified channel list clean.
+  useEffect(() => {
+    const sub = player.addListener("statusChange", ({ status, error }) => {
+      if (status === "error" || error) {
+        setFailed(true);
+        track("tv_channel_error", { channel_id: channel.id });
+        void reportBrokenChannel(channel.id);
+      }
+    });
+    return () => sub.remove();
+  }, [channel.id, player]);
+
+  const toggleMute = useCallback(() => {
+    soundOff = !soundOff;
+    player.muted = soundOff;
+    setMuted(soundOff);
+  }, [player]);
+
+  const retry = useCallback(() => {
+    setFailed(false);
+    setReady(false);
+    startedAt.current = Date.now();
+    void player.replaceAsync(channel.streamUrl).then(() => player.play()).catch(() => setFailed(true));
+  }, [player, channel.streamUrl]);
+
+  // Native fullscreen brings its own controls, so they are on only there.
+  const enterFullscreen = useCallback(() => {
+    setFullscreen(true);
+    requestAnimationFrame(() => {
+      videoRef.current?.enterFullscreen().catch(() => setFullscreen(false));
+    });
+  }, []);
+
   return (
-  <Pressable
-    style={({ pressed }) => [styles.card, skin?.material === 'glass' && skin.card, { width }, pressed && { opacity: 0.85 }]}
-    onPress={onPress}
-  >
-    <View style={[styles.logoWrap, { height: Math.round(width * 0.62) }]}>
-      {channel.logo ? (
-        <Image
-          source={{ uri: channel.logo }}
-          style={StyleSheet.absoluteFill}
-          contentFit="contain"
-          transition={150}
-        />
+    <View style={{ width, height, backgroundColor: "#000000" }}>
+      {failed ? (
+        <View style={styles.videoFallback}>
+          <KeepDarkScope>
+            <Text style={styles.playerError}>{t("tv.notBroadcasting")}</Text>
+            <Text style={styles.dim}>{t("tv.reportedAutomatically")}</Text>
+          </KeepDarkScope>
+          <View style={styles.fallbackActions}>
+            <KitButton variant="quiet" label={t("common.retry")} onPress={retry} />
+            {!!onNext && <KitButton label={t("common.next")} onPress={onNext} />}
+          </View>
+        </View>
       ) : (
-        <Icon name="Tv" size={26} color={theme.colors.neutrals[700]} />
+        <>
+          <PersistentVideoView
+            ref={videoRef}
+            allowsPictureInPicture
+            startsPictureInPictureAutomatically={isPlaying}
+            player={player}
+            style={StyleSheet.absoluteFill}
+            contentFit="contain"
+            fullscreenOptions={{ enable: true }}
+            nativeControls={fullscreen}
+            onFullscreenExit={() => setFullscreen(false)}
+          />
+          {!ready && (
+            <View style={StyleSheet.absoluteFill} pointerEvents="none">
+              <ChannelPoster channel={channel} width={width} height={height} />
+            </View>
+          )}
+          <View style={styles.pictureControls}>
+            <Pressable
+              onPress={toggleMute}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={t(muted ? "common.unmute" : "common.mute")}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+            >
+              <MediaControlIcon name={muted ? "VolumeX" : "Volume2"} size={18} plain />
+            </Pressable>
+            <PictureInPictureButton videoRef={videoRef} plain size={36} />
+            <Pressable
+              onPress={enterFullscreen}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={t("player.enterFullscreen")}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+            >
+              <MediaControlIcon name="Maximize" size={18} plain />
+            </Pressable>
+          </View>
+        </>
       )}
-      <View style={styles.livePill}>
-        <View style={styles.liveDot} />
-        <Text style={styles.liveText}>{t("tv.live")}</Text>
-      </View>
-      <View style={styles.cardStar}>
-        <StarButton channelId={channel.id} name={channel.name} size={18} />
-      </View>
     </View>
-    <View style={{ padding: 8 }}>
-      <Text style={styles.channelName} numberOfLines={1}>
-        {channel.name}
-      </Text>
-      <Text style={styles.channelCountry} numberOfLines={1}>
-        {channel.country}
-      </Text>
-    </View>
-  </Pressable>
   );
 };
 
-// ── Screen ──────────────────────────────────────────────────────────────────
+// ── Channel finder ──────────────────────────────────────────────────────────
 
-export default function TVScreen() {
+const ChannelFinder: React.FC<{
+  visible: boolean;
+  filter: string;
+  currentId: string | null;
+  onPick: (channel: TVChannel, filter: string | null) => void;
+  onClose: () => void;
+}> = ({ visible, filter, currentId, onPick, onClose }) => {
   const { t } = useTranslation();
-  const { skin } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { width: screenW } = useWindowDimensions();
-
-  const [picked, setCountry] = useState<string | null>(null);
   const starred = useStarredChannelIds();
-  // Opens on "Your channels" for anyone who has starred some; falls back to
-  // All once the last star is gone.
-  const country =
-    picked === null
-      ? starred.ids.length ? TV_FILTER_STARRED : "all"
-      : picked === TV_FILTER_STARRED && !starred.ids.length ? "all" : picked;
+  const [browse, setBrowse] = useState(filter);
   const [search, setSearch] = useSurfaceDraft("screens/TVScreen.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial();
   const [debounced, setDebounced] = useState("");
-  const [playing, setPlaying] = useState<TVChannel | null>(null);
+
+  useEffect(() => { if (visible) setBrowse(filter); }, [visible, filter]);
 
   // Searching hits the whole channel set, so debounce it — unlike the country
   // filter, which is a cheap in-memory partition.
@@ -300,24 +301,17 @@ export default function TVScreen() {
     staleTime: 5 * 60_000,
   });
 
+  const searching = !!debounced.trim();
   const channels = useQuery({
-    queryKey: ["tv-channels", country, debounced, country === TV_FILTER_STARRED ? starred.ids.join(",") : ""],
+    queryKey: ["tv-channels", browse, debounced, browse === TV_FILTER_STARRED ? starred.ids.join(",") : ""],
     queryFn: () =>
-      debounced.trim()
-        ? searchTVChannels(debounced, PAGE_LIMIT)
-        : getTVChannelsByCountry(country, PAGE_LIMIT, starred.ids),
+      searching
+        ? searchTVChannels(debounced, 200)
+        : getTVChannelsByCountry(browse, PAGE_LIMIT, starred.ids),
     staleTime: 5 * 60_000,
-    // Wait for the stars to load so the first list is the right one.
-    enabled: starred.loaded,
+    enabled: visible && starred.loaded,
     placeholderData: (prev) => prev,
   });
-
-  const cardWidth = (screenW - H_PADDING * 2 - GRID_GAP) / 2;
-
-  const onRefresh = useCallback(() => {
-    void countries.refetch();
-    void channels.refetch();
-  }, [countries, channels]);
 
   // All, then Your channels (once anything is starred), Movies, Sports, then
   // the countries. Country names come from the data; the pinned ones are ours.
@@ -336,121 +330,413 @@ export default function TVScreen() {
   }, [countries.data, starred.ids.length, t]);
 
   return (
-    <View className="bg-theme-neutrals-900" style={styles.root}>
-      <ScreenHeader
-        icon="tv"
-        title={t("nav.tv")}
-        rightContent={
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <View className="bg-theme-neutrals-900" style={[styles.root, { paddingTop: insets.top + 8 }]}>
+        <View style={styles.finderTop}>
+          <View style={[styles.searchWrap, searchMaterial.surface]}>
+            <Icon name="Search" size={15} color={theme.colors.neutrals[400]} />
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder={t("tv.searchPlaceholder")}
+              placeholderTextColor={theme.colors.neutrals[500]}
+              style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
+              onFocus={searchMaterial.onFocus}
+              onBlur={searchMaterial.onBlur}
+              returnKeyType="search"
+            />
+            {search.length > 0 && (
+              <Pressable
+                onPress={() => setSearch.complete(search, "")}
+                hitSlop={14}
+                accessibilityRole="button"
+                accessibilityLabel={t("sidebar.clearSearch")}
+              >
+                <Icon name="X" size={15} color={theme.colors.neutrals[400]} />
+              </Pressable>
+            )}
+          </View>
           <Pressable
+            onPress={onClose}
+            hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={t("settings.tvApp")}
-            onPress={() => { void openExternalLink(TV_APP_URL); }}
-            hitSlop={10}
-            style={styles.headerBtn}
+            accessibilityLabel={t("common.close")}
+            style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
           >
-            <Icon name="Download" size={20} color="#FFFFFF" />
+            <Icon name="X" size={20} color="#FFFFFF" />
           </Pressable>
-        }
-        subtitle={
-          countries.data?.[0]?.count
-            ? t("tv.channelCount", { count: countries.data[0].count })
-            : t("tv.subtitle")
-        }
-      />
+        </View>
 
-      <View style={[styles.searchWrap, skin?.material === 'glass' && skin.card, searchMaterial.surface]}>
-        <Icon name="Search" size={15} color={theme.colors.neutrals[400]} />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder={t("tv.searchPlaceholder")}
-          placeholderTextColor={theme.colors.neutrals[500]}
-          style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
-          onFocus={searchMaterial.onFocus}
-          onBlur={searchMaterial.onBlur}
-          returnKeyType="search"
-        />
-        {search.length > 0 && (
-          <Pressable
-            onPress={() => setSearch.complete(search, "")}
-            hitSlop={14}
-            accessibilityRole="button"
-            accessibilityLabel={t("sidebar.clearSearch")}
-          >
-            <Icon name="X" size={15} color={theme.colors.neutrals[400]} />
-          </Pressable>
+        {/* Wrapped in a plain View: RN gives horizontal scrollers flexGrow 1,
+            so the strip would otherwise take height from the loader and list. */}
+        {!searching && (
+          <View style={styles.chipScroll}>
+            <PageTabs
+              size="sm"
+              value={browse}
+              onChange={setBrowse}
+              tabs={countryPills.map((c) => ({ id: c.id, label: c.label, count: c.count }))}
+              style={{ paddingVertical: 10 }}
+            />
+          </View>
+        )}
+
+        {channels.isPending ? (
+          <View style={styles.center}>
+            <DeHubLoader size={56} />
+          </View>
+        ) : channels.isError ? (
+          <PageEmpty
+            title={t("tv.loadFailed")}
+            action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => channels.refetch()} />}
+          />
+        ) : (
+          <FlatList
+            data={channels.data ?? []}
+            keyExtractor={(c) => c.id}
+            keyboardShouldPersistTaps="handled"
+            getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={() => onPick(item, searching ? null : browse)}
+                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+              >
+                <ChannelLogo channel={item} size={36} />
+                <View style={styles.rowText}>
+                  <Text style={styles.channelName} numberOfLines={1}>{item.name}</Text>
+                  <Text style={styles.channelCountry} numberOfLines={1}>{item.country}</Text>
+                </View>
+                {item.id === currentId && <View style={styles.liveDot} />}
+                <StarButton channelId={item.id} name={item.name} size={18} />
+              </Pressable>
+            )}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <PageEmpty icon="tv" title={searching ? t("tv.noSearchResults") : t("tv.noChannels")} />
+            }
+            ListFooterComponent={
+              <Pressable
+                onPress={() => { void openExternalLink(TV_APP_URL); }}
+                accessibilityRole="link"
+                style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
+              >
+                <Text style={styles.footerLinkText}>{t("settings.tvApp")}</Text>
+              </Pressable>
+            }
+          />
         )}
       </View>
+    </Modal>
+  );
+};
 
-      {/* Wrapped in a plain View: RN gives horizontal scrollers flexGrow 1,
-          so the strip would otherwise take height from the loader and grid. */}
-      {!debounced.trim() && (
-        <View style={styles.chipScroll}>
-          <PageTabs
-            size="sm"
-            value={country}
-            onChange={setCountry}
-            tabs={countryPills.map((c) => ({ id: c.id, label: c.label, count: c.count }))}
-            style={{ paddingVertical: 10 }}
-          />
-        </View>
-      )}
+// ── Screen ──────────────────────────────────────────────────────────────────
 
-      {channels.isPending ? (
-        <View style={styles.center}>
-          <DeHubLoader size={56} />
-        </View>
+export default function TVScreen() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
+  const { width } = useWindowDimensions();
+  const height = Math.round((width * 9) / 16);
+  // Edge-to-edge Android ignores adjustResize, so the window does not shrink
+  // when the keyboard opens — lift manually on both platforms, same as
+  // LiveChatScreen/CommentSection.
+  const { height: kbHeight, isVisible: kbVisible } = useKeyboard();
+
+  const [picked, setCountry] = useState<string | null>(null);
+  const starred = useStarredChannelIds();
+  // Opens on "Your channels" for anyone who has starred some; falls back to
+  // All once the last star is gone.
+  const country =
+    picked === null
+      ? starred.ids.length ? TV_FILTER_STARRED : "all"
+      : picked === TV_FILTER_STARRED && !starred.ids.length ? "all" : picked;
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  // A channel picked from search that the current list does not hold.
+  const [pinned, setPinned] = useState<TVChannel | null>(null);
+  const [finderOpen, setFinderOpen] = useState(false);
+
+  const channels = useQuery({
+    queryKey: ["tv-channels", country, "", country === TV_FILTER_STARRED ? starred.ids.join(",") : ""],
+    queryFn: () => getTVChannelsByCountry(country, PAGE_LIMIT, starred.ids),
+    staleTime: 5 * 60_000,
+    // Wait for the stars to load so the first list is the right one.
+    enabled: starred.loaded,
+    placeholderData: (prev) => prev,
+  });
+
+  const list = useMemo(() => {
+    const data = channels.data ?? [];
+    return pinned && !data.some((c) => c.id === pinned.id) ? [pinned, ...data] : data;
+  }, [channels.data, pinned]);
+  const found = currentId ? list.findIndex((c) => c.id === currentId) : -1;
+  const index = found < 0 ? 0 : found;
+  const channel = list[index] ?? null;
+  const previous = index > 0 ? list[index - 1] : null;
+  const next = index < list.length - 1 ? list[index + 1] : null;
+
+  // The picture, with the channels either side of it, on one sliding track.
+  const x = useRef(new Animated.Value(0)).current;
+  const sliding = useRef(false);
+  const latest = useRef({ previous, next, width });
+  latest.current = { previous, next, width };
+
+  useLayoutEffect(() => {
+    x.setValue(0);
+    sliding.current = false;
+  }, [channel?.id, x]);
+
+  const go = useCallback((dir: 1 | -1) => {
+    const target = dir === 1 ? latest.current.next : latest.current.previous;
+    if (!target || sliding.current) return;
+    sliding.current = true;
+    Animated.timing(x, {
+      toValue: -dir * latest.current.width,
+      duration: MOTION.open,
+      easing: SLIDE_EASING,
+      useNativeDriver: true,
+    }).start(() => setCurrentId(target.id));
+  }, [x]);
+
+  const settle = useCallback(() => {
+    Animated.timing(x, { toValue: 0, duration: MOTION.quick, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [x]);
+
+  const pan = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) =>
+      !sliding.current && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+    onPanResponderMove: (_, g) => {
+      const { previous: before, next: after } = latest.current;
+      // Nothing that way: the picture gives a little, then holds.
+      const open = g.dx > 0 ? !!before : !!after;
+      x.setValue(open ? g.dx : g.dx * 0.25);
+    },
+    onPanResponderRelease: (_, g) => {
+      const far = Math.abs(g.dx) > latest.current.width * 0.22 || Math.abs(g.vx) > 0.5;
+      const dir = g.dx < 0 ? 1 : -1;
+      const target = dir === 1 ? latest.current.next : latest.current.previous;
+      if (far && target) go(dir);
+      else settle();
+    },
+    onPanResponderTerminate: settle,
+  }), [go, settle, x]);
+
+  // The strip follows the channel on screen.
+  const stripRef = useRef<FlatList<TVChannel>>(null);
+  useEffect(() => {
+    if (!list.length) return;
+    stripRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true });
+  }, [index, list.length]);
+
+  const onPick = useCallback((picked: TVChannel, filter: string | null) => {
+    if (filter !== null) {
+      setCountry(filter);
+      setPinned(null);
+    } else {
+      setPinned(picked);
+    }
+    setCurrentId(picked.id);
+    setFinderOpen(false);
+  }, []);
+
+  const share = useCallback(() => {
+    if (!channel) return;
+    const url = `https://riftn.com/tv?c=${channel.id}`;
+    void shareWithRef(Platform.OS === "ios" ? { message: channel.name, url } : { message: `${channel.name} ${url}` });
+  }, [channel]);
+
+  const goBack = useCallback(() => {
+    if (navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
+
+  return (
+    <View
+      className="bg-theme-neutrals-900"
+      style={[styles.root, { paddingTop: insets.top, marginBottom: kbVisible ? kbHeight : 0 }]}
+    >
+      <View style={[styles.videoWrap, { height }]} {...pan.panHandlers}>
+        {channel ? (
+          <Animated.View style={[styles.track, { width: width * 3, marginLeft: -width, transform: [{ translateX: x }] }]}>
+            <ChannelPoster channel={previous} width={width} height={height} />
+            <ChannelPicture
+              key={channel.id}
+              channel={channel}
+              width={width}
+              height={height}
+              onNext={next ? () => go(1) : undefined}
+            />
+            <ChannelPoster channel={next} width={width} height={height} />
+          </Animated.View>
+        ) : channels.isPending ? (
+          <View style={styles.center}>
+            <DeHubLoader size={56} />
+          </View>
+        ) : null}
+
+        <Pressable
+          onPress={goBack}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.goBack")}
+          style={({ pressed }) => [styles.iconBtn, styles.topLeft, pressed && styles.pressed]}
+        >
+          <MediaControlIcon name="ArrowLeft" size={20} plain />
+        </Pressable>
+        <Pressable
+          onPress={() => setFinderOpen(true)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.search")}
+          style={({ pressed }) => [styles.iconBtn, styles.topRight, pressed && styles.pressed]}
+        >
+          <MediaControlIcon name="Search" size={20} plain />
+        </Pressable>
+      </View>
+
+      {channel ? (
+        <>
+          <View style={styles.meta}>
+            <ChannelLogo channel={channel} size={40} />
+            <View style={styles.rowText}>
+              <Text style={styles.playerTitle} numberOfLines={1}>{channel.name}</Text>
+              <View style={styles.liveLine}>
+                <View style={styles.liveDot} />
+                <Text style={styles.liveText}>{t("tv.live")}</Text>
+                <Text style={styles.channelCountry} numberOfLines={1}>{channel.country}</Text>
+              </View>
+            </View>
+            <StarButton channelId={channel.id} name={channel.name} size={20} />
+            <Pressable
+              onPress={share}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("tv.shareChannel")}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+            >
+              <Icon name="Share2" size={20} color={theme.colors.neutrals[400]} />
+            </Pressable>
+          </View>
+
+          <View style={styles.strip}>
+            <FlatList
+              ref={stripRef}
+              data={list}
+              horizontal
+              keyExtractor={(c) => c.id}
+              showsHorizontalScrollIndicator={false}
+              initialNumToRender={8}
+              getItemLayout={(_, i) => ({ length: STRIP_ITEM, offset: STRIP_ITEM * i, index: i })}
+              contentContainerStyle={{ paddingHorizontal: H_PADDING - 6 }}
+              renderItem={({ item }) => (
+                <Pressable
+                  onPress={() => setCurrentId(item.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.name}
+                  accessibilityState={{ selected: item.id === channel.id }}
+                  style={({ pressed }) => [styles.stripItem, pressed && styles.pressed]}
+                >
+                  <ChannelLogo channel={item} size={44} dim={item.id !== channel.id} />
+                </Pressable>
+              )}
+            />
+          </View>
+
+          {/* Live chat fills the space under the strip, one room per channel.
+              The screen runs edge to edge, and on Android the keyboard height
+              leaves out the nav bar, so the composer keeps its nav-bar padding
+              while typing. iOS counts the home indicator in the keyboard
+              height, so only there is the padding dropped. */}
+          <MenuViewport>
+            <TVChatPanel
+              key={channel.id}
+              channelId={channel.id}
+              enabled
+              bottomInset={kbVisible && Platform.OS === "ios" ? 0 : insets.bottom}
+            />
+          </MenuViewport>
+        </>
       ) : channels.isError ? (
         <PageEmpty
           title={t("tv.loadFailed")}
           action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => channels.refetch()} />}
         />
-      ) : (
-        <FlatList
-          data={channels.data ?? []}
-          keyExtractor={(c) => c.id}
-          numColumns={2}
-          columnWrapperStyle={{ gap: GRID_GAP }}
-          renderItem={({ item }) => (
-            <ChannelCard channel={item} width={cardWidth} onPress={() => setPlaying(item)} />
-          )}
-          contentContainerStyle={{
-            paddingHorizontal: H_PADDING,
-            paddingBottom: insets.bottom + 24,
-            gap: GRID_GAP,
-          }}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <DeHubRefreshControl
-              refreshing={channels.isRefetching}
-              onRefresh={onRefresh}
-              tintColor={theme.colors.accent}
-            />
-          }
-          ListEmptyComponent={
-            <PageEmpty icon="tv" title={debounced ? t("tv.noSearchResults") : t("tv.noChannels")} />
-          }
+      ) : !channels.isPending ? (
+        <PageEmpty
+          icon="tv"
+          title={t("tv.noChannels")}
+          action={<KitButton variant="quiet" label={t("common.search")} onPress={() => setFinderOpen(true)} />}
         />
-      )}
+      ) : null}
 
-      <ChannelPlayer channel={playing} onClose={() => setPlaying(null)} />
-      <DeHubRefreshMark refreshing={channels.isRefetching} />
+      <ChannelFinder
+        visible={finderOpen}
+        filter={country}
+        currentId={channel?.id ?? null}
+        onPick={onPick}
+        onClose={() => setFinderOpen(false)}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  headerBtn: { padding: 6 },
   chipScroll: { flexGrow: 0, flexShrink: 0 },
-  backBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  iconBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  pressed: { opacity: 0.85 },
+  topLeft: { position: "absolute", top: 6, left: 6 },
+  topRight: { position: "absolute", top: 6, right: 6 },
 
+  videoWrap: { width: "100%", backgroundColor: "#000000", overflow: "hidden" },
+  track: { flexDirection: "row" },
+  poster: { alignItems: "center", justifyContent: "center", gap: 10, backgroundColor: "#000000" },
+  posterName: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "600" },
+  pictureControls: { position: "absolute", right: 6, bottom: 6, flexDirection: "row", alignItems: "center" },
+  videoFallback: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 24,
+  },
+  fallbackActions: { flexDirection: "row", gap: 8, marginTop: 8 },
+  playerError: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", textAlign: "center" },
+  dim: { color: theme.colors.neutrals[400], fontSize: 12, textAlign: "center" },
+
+  logo: {
+    borderRadius: 10,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.06)",
+    flexShrink: 0,
+  },
+  meta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingLeft: H_PADDING,
+    paddingRight: H_PADDING - 8,
+    paddingTop: 12,
+  },
+  rowText: { flex: 1, minWidth: 0 },
+  playerTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  liveLine: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 },
+  liveDot: { width: 6, height: 6, borderRadius: 999, backgroundColor: theme.colors.destructive },
+  liveText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  channelName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  channelCountry: { color: theme.colors.neutrals[400], fontSize: 12, flexShrink: 1 },
+
+  strip: { flexGrow: 0, flexShrink: 0, paddingVertical: 12 },
+  stripItem: { width: STRIP_ITEM, alignItems: "center" },
+
+  finderTop: { flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: H_PADDING, paddingRight: H_PADDING - 8 },
   searchWrap: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginTop: 8,
-    marginHorizontal: H_PADDING,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 12,
@@ -459,69 +745,16 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.08)",
   },
   searchInput: { flex: 1, color: "#FFFFFF", fontSize: 14, padding: 0 },
-
-
-  cardStar: { position: "absolute", top: 4, right: 4 },
-  starBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  starInner: {
-    width: 28,
-    height: 28,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.45)",
-  },
-  card: {
-    borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.08)",
-    overflow: "hidden",
-  },
-  logoWrap: {
-    width: "100%",
-    backgroundColor: "#0A0A0A",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 12,
-  },
-  livePill: {
-    position: "absolute",
-    top: 6,
-    left: 6,
+  row: {
+    height: ROW_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 999,
-    backgroundColor: "rgba(0,0,0,0.65)",
+    gap: 12,
+    paddingLeft: H_PADDING,
+    paddingRight: H_PADDING - 8,
   },
-  liveDot: { width: 5, height: 5, borderRadius: 999, backgroundColor: theme.colors.destructive },
-  liveText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
-  channelName: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
-  channelCountry: { color: theme.colors.neutrals[400], fontSize: 12, marginTop: 2 },
+  footerLink: { alignItems: "center", paddingVertical: 16 },
+  footerLinkText: { color: theme.colors.neutrals[400], fontSize: 13, fontWeight: "600" },
 
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 60, gap: 10 },
-  dim: { color: theme.colors.neutrals[400], fontSize: 12, textAlign: "center" },
-
-  playerRoot: { flex: 1, backgroundColor: "#000000" },
-  playerHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingBottom: 10,
-  },
-  playerTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
-  playerCountry: { color: theme.colors.neutrals[400], fontSize: 12, marginTop: 1 },
-  videoWrap: { width: "100%", backgroundColor: "#000000" },
-  videoFallback: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingHorizontal: 24,
-  },
-  playerError: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", textAlign: "center" },
 });
