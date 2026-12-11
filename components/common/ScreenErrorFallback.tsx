@@ -3,7 +3,6 @@ import { Dimensions, View, Text, Pressable, Platform, type LayoutChangeEvent } f
 import { useIsFocused, useNavigation, type ScreenLayoutArgs } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { SLIDING_TAB_BACK } from "../../navigation/tabPeek";
 import ErrorBoundary from "../ErrorBoundary";
 import { restartApp } from "../../libs/crashRecovery";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -216,6 +215,9 @@ function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey,
     focused={focused}
   >{children}</SwipeBackBoundary>;
 }
+
+// Same as navigation/tabPeek (not imported: that module loads reanimated).
+const SLIDING_TAB_BACK = Platform.OS === "ios" && !Platform.isPad;
 
 // Plain JS shared with the JSX runtime (libs/jsx/surface.js).
 // eslint-disable-next-line @typescript-eslint/no-var-requires
