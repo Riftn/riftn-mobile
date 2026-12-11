@@ -52,7 +52,7 @@ import { storage } from "../libs/storage";
 import { mirrorDurable, restoreDurable } from "../libs/durable-setting";
 import { bootRevealed } from "../libs/bootReveal";
 import { arrivalPlaying } from "../libs/signInHandoff";
-import { TAB_BAR_PILL_HEIGHT } from "./tabBarLayout";
+import { TAB_BAR_DROP, TAB_BAR_PILL_HEIGHT, tabBarBottomPadding } from "./tabBarLayout";
 import type { TabPressIntent } from "./tabPressIntent";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../context/ThemeContext";
@@ -653,8 +653,12 @@ const BarSlot = memo(function BarSlot({
  * StandaloneTabBar). The bar is already on screen when that copy mounts, so
  * replaying the slide-up and icon stagger there read as the bar flashing and
  * redrawing every time a profile or post opened.
+ *
+ * `docked`: the copy held under the Shorts viewer. It is always there: no
+ * swipe puts it away there, and the strip that brings a put-away bar back is
+ * left out so it can never take a tap meant for the player above it.
  */
-const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean }> = ({ state, navigation, noEntrance = false }) => {
+const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean; docked?: boolean }> = ({ state, navigation, noEntrance = false, docked = false }) => {
   usePerfProbe("TabBar");
   const { t } = useTranslation();
   const { t: _copyNav } = _useCopy();
@@ -895,10 +899,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean 
   // the lower part of a tab could start a system gesture instead. There it now
   // clears the whole inset. The 48dp three-button bar keeps the old maths
   // (pill at 14dp), which it was laid out against.
-  const androidGestureNav = Platform.OS === "android" && insets.bottom > 0 && insets.bottom < 40;
-  const bottomPadding = androidGestureNav
-    ? insets.bottom + 12
-    : Math.max(Platform.OS === "android" ? 6 : 2, insets.bottom - 22);
+  const bottomPadding = tabBarBottomPadding(insets.bottom, Platform.OS);
   const TAB_BAR_SLIDE = 110; // distance to push off-screen (matches web's 110%)
 
   // Mirror header hide: slide tab bar down when header hides.
@@ -932,7 +933,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean 
   // Dragged away by hand: a downward swipe on the bar puts it away on every
   // page until an upward swipe in the strip at the bottom brings it back.
   const dragSlide = useSharedValue(tabBarDraggedAway.value);
-  const [draggedAway, setDraggedAway] = useState(tabBarDraggedAway.value === 1);
+  const [draggedAwayShared, setDraggedAway] = useState(tabBarDraggedAway.value === 1);
+  const draggedAway = draggedAwayShared && !docked;
   useAnimatedReaction(
     () => tabBarDraggedAway.value,
     (away, prev) => {
@@ -947,10 +949,11 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean 
         // Vertical only: the pill's own horizontal scroll keeps working.
         .activeOffsetY(12)
         .failOffsetX([-14, 14])
+        .enabled(!docked)
         .onEnd((e) => {
           if (e.translationY > 22 || e.velocityY > 500) tabBarDraggedAway.value = 1;
         }),
-    [],
+    [docked],
   );
   const bringBack = useMemo(
     () => {
@@ -973,13 +976,13 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean 
     // Snapped to exactly 1 at rest for the same reason as entranceStyle: this
     // view is a superview of the center button's UIVisualEffectView, and any
     // alpha below 1 anywhere above it kills the blur.
-    const slide = Math.max(tabSlide.value, dragSlide.value);
+    const slide = docked ? 0 : Math.max(tabSlide.value, dragSlide.value);
     const o = interpolate(slide, [0, 0.5], [1, 0], "clamp");
     return {
       transform: [{ translateY: slide * TAB_BAR_SLIDE }],
       opacity: o > 0.999 ? 1 : o,
     };
-  });
+  }, [docked]);
   // Faint on purpose: a hint that the bar can come back, not a control.
   const handleStyle = useAnimatedStyle(() => ({ opacity: dragSlide.value * 0.3 }));
 
@@ -1127,7 +1130,7 @@ const styles = StyleSheet.create({
   },
   outerWrap: {
     position: "absolute",
-    bottom: -12,
+    bottom: -TAB_BAR_DROP,
     left: 0,
     right: 0,
     alignItems: "center",
