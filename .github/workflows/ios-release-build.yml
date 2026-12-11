@@ -30,6 +30,8 @@ jobs:
         with:
           ruby-version: '3.3'
       - name: Prepare recording extension targets before credential discovery
+        env:
+          RIFTN_PHOTO_SHARE: 'off'
         run: |
           gem install xcodeproj --version 1.27.0 --no-document
           ruby scripts/configure-screen-capture-targets.rb

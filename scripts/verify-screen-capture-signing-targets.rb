@@ -11,6 +11,7 @@ definitions = {
   'DeHubCaptureUpload' => 'io.dehub.mobile.screen-capture-upload',
   'DeHubPhotoShare' => 'io.dehub.mobile.photo-share'
 }
+definitions.delete('DeHubPhotoShare') if ENV['RIFTN_PHOTO_SHARE'] == 'off'
 definitions.each do |name, identifier|
   matches = project.targets.select { |target| target.name == name }
   raise "Expected one signing target: #{name}" unless matches.length == 1
