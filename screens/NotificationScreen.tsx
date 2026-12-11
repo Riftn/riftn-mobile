@@ -1082,7 +1082,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               })}
               {likedPostTotal > LIKED_POSTS_SHOWN && (
                 <View style={{ height: LIKED_POST_PT, minWidth: LIKED_POST_PT, paddingHorizontal: 6, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' }}>
-                  <Text style={{ color: 'hsla(240, 5%, 84%, 1)', fontSize: 13, fontWeight: '600' }}>+{formatCount(likedPostTotal - LIKED_POSTS_SHOWN)}</Text>
+                  <Text style={{ color: 'hsla(240, 5%, 84%, 1)', fontSize: 13, fontWeight: '600' }}>{`+${formatCount(likedPostTotal - LIKED_POSTS_SHOWN)}`}</Text>
                 </View>
               )}
             </View>
