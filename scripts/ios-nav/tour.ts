@@ -2585,11 +2585,14 @@ async function runTabBack(): Promise<void> {
     await save(false);
   };
   await step("home");
-  for (const [label, name] of [["explore", ScreenNames.Explore], ["assistant", ScreenNames.AIChat], ["messages", ScreenNames.DM]] as const) {
+  // A slow drag from the very edge, over plain rows (a sideways list there
+  // keeps its own drag), pictured half way.
+  for (const [label, name] of [["explore", ScreenNames.Explore], ["assistant", ScreenNames.AIChat], ["messages", ScreenNames.DM], ["profile", ScreenNames.ProfileTab]] as const) {
     tab(name)();
     await sleep(3000);
     await step(label);
-    await step(`${label}-swiped-back`, "bswipe:@", 5000);
+    if (nav.getCurrentRoute()?.name !== name) continue;
+    await step(`${label}-swiped-back`, "pswipe:@:2:250:360:250:2.4", 5000);
   }
   // A moment that shares a post, then a tap on the post.
   const tokenId = Number(await AsyncStorage.getItem(`${FLAG_KEY}.token`)) || 7444;
@@ -2609,9 +2612,10 @@ async function runTabBack(): Promise<void> {
     }],
   };
   store.openStoryViewer([entry] as never, 0);
-  await sleep(4000);
+  await sleep(6000);
   await step("moment-with-post");
-  await step("moment-post-tapped", "tap:@:196:430", 2500);
+  // The shared post's card, found by its title text and tapped.
+  await step("moment-post-tapped", "find:@:LEGACY", 3000);
   await AsyncStorage.removeItem(SWIPE_KEY);
   extra.finishedAt = Date.now();
   await save(true);

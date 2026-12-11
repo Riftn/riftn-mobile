@@ -276,13 +276,15 @@ run() {
             wait "$bswipe_pid" || echo "$name: idb swipe failed" ;;
           pswipe:*)
             # "pswipe:<label>:<x1>:<y1>:<x2>:<y2>:<seconds>": any one finger
-            # swipe, pictured half way (<name>-pswipe-mid).
-            IFS=: read -r _ _ px1 py1 px2 py2 pdur <<< "$touch"
+            # swipe, pictured half way (<name>-pswipe-mid, and
+            # <name>-<label>-mid so each swipe of a run keeps its picture).
+            IFS=: read -r _ plabel px1 py1 px2 py2 pdur <<< "$touch"
             idb ui swipe --udid "$UDID" --duration "${pdur:-0.4}" "$px1" "$py1" "$px2" "$py2" >/dev/null 2>&1 &
             pswipe_pid=$!
             mkdir -p "$OUT/pages"
             sleep "$(python3 -c 'import sys; print(max(0.05, float(sys.argv[1]) / 2))' "${pdur:-0.4}")"
             xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/pages/$name-pswipe-mid.jpg" >/dev/null 2>&1 || true
+            [ -f "$OUT/pages/$name-pswipe-mid.jpg" ] && cp "$OUT/pages/$name-pswipe-mid.jpg" "$OUT/pages/$name-$plabel-mid.jpg" 2>/dev/null || true
             wait "$pswipe_pid" || echo "$name: idb swipe failed" ;;
           drag:*)
             # A finger pulling the page down, above where a keyboard sits.
