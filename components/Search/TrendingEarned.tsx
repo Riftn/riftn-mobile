@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   word: { paddingTop: 4, paddingBottom: 8 },
   wordText: { fontSize: 14, fontWeight: "500" },
   wordTextOn: { fontSize: 14, fontWeight: "600" },
-  underline: { position: "absolute", left: 0, right: 0, bottom: 0, height: 3, borderRadius: 2 },
+  underline: { position: "absolute", left: 0, right: 0, bottom: 0, height: 2, borderRadius: 2 },
   line: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: EXPLORE_GUTTER, paddingTop: 10, paddingBottom: 4 },
   rank: { fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"], marginRight: 2 },
   amount: { fontSize: 12.5, fontWeight: "600", fontVariant: ["tabular-nums"] },
