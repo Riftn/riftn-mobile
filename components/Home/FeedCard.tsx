@@ -338,6 +338,8 @@ interface FeedCardProps {
    *  this post. Set on the feed's first row, which starts under the floating
    *  capsule; its author and buttons are pushed below it. */
   topChromeInset?: number;
+  /** First post under the Home activity row, where there is no preceding divider. */
+  firstInFeed?: boolean;
   /** Cinematic only: no hairline under this post (the row after it draws its own). */
   hideDivider?: boolean;
   /**
@@ -518,6 +520,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   flat = false,
   cinematic = false,
   topChromeInset = 0,
+  firstInFeed = false,
   hideDivider = false,
   stage: stageProp = false,
   onStageAnchor,
@@ -3432,8 +3435,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         // Thin line mode: no bento in any theme. The card keeps the bento's
         // outer box (the width of the feed's top pill), drops its 12pt side
         // inset so the content reaches where the bento edge was, and draws one
-        // line along its bottom with 18pt of room either side.
-        paddingTop: 18,
+        // line along its bottom. The first post needs less space above it.
+        paddingTop: firstInFeed ? 10 : 18,
         paddingHorizontal: 0,
         paddingBottom: 18,
         borderBottomWidth: hideDivider ? 0 : 1,
