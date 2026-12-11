@@ -79,7 +79,7 @@ export default function BuyTokensSheet({ open, onClose }: { open: boolean; onClo
   return (
     <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
       <View className="gap-3 p-5">
-        <Text className="text-xl font-bold text-white">{t("tokenStore.title", { defaultValue: "Buy Tokens" })}</Text>
+        <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700" }}>{t("tokenStore.title", { defaultValue: "Buy Tokens" })}</Text>
         {balance.data && (
           <TokenAmount
             style={{ color: "rgba(255,255,255,0.76)", fontSize: 14 }}
@@ -106,14 +106,14 @@ export default function BuyTokensSheet({ open, onClose }: { open: boolean; onClo
         ))}
         {!loading && forSale.length === 0 && (
           <>
-            <Text className="text-white/70">{t("tokenStore.unavailable", { defaultValue: "Tokens can’t be bought right now. Try again later." })}</Text>
+            <Text style={{ color: "rgba(255,255,255,0.76)", fontSize: 14 }}>{t("tokenStore.unavailable", { defaultValue: "Tokens can’t be bought right now. Try again later." })}</Text>
             <KitButton variant="quiet" label={t("common.retry", { defaultValue: "Retry" })} onPress={() => { void catalogue.refetch(); void prices.refetch(); }} />
           </>
         )}
-        <Text className="text-sm text-white/70">
+        <Text style={{ color: "rgba(255,255,255,0.76)", fontSize: 13, lineHeight: 18 }}>
           {t("tokenStore.terms", { defaultValue: "Tokens are for use inside Riftn: tips, unlocks, the shop and more. They are not cryptocurrency, do not expire and can’t be cashed out." })}
         </Text>
-        {!!message && <Text accessibilityLiveRegion="polite" className="text-white/80">{message}</Text>}
+        {!!message && <Text accessibilityLiveRegion="polite" style={{ color: "rgba(255,255,255,0.86)", fontSize: 14 }}>{message}</Text>}
       </View>
     </GlassModal>
   );
