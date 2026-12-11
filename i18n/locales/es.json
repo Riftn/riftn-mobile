@@ -1,4 +1,5 @@
 {
+  "tokenStore": {"title": "Comprar Tokens", "balance": "Saldo: {{amount}}", "added": "{{amount}} Tokens añadidos", "pending": "Esperando a que se complete el pago. Tus Tokens llegan en cuanto se complete.", "held": "Las compras de prueba están limitadas a 3 al día.", "failed": "No se pudo completar la compra. Si se te cobró, tus Tokens llegarán la próxima vez que abras Riftn.", "unavailable": "Ahora no se pueden comprar Tokens. Inténtalo más tarde.", "terms": "Los Tokens se usan dentro de Riftn: propinas, desbloqueos, la tienda y más. No son criptomonedas, no caducan y no se pueden canjear por dinero."},
   "moderationPage": {
     "title": "Moderación descentralizada",
     "menuLabel": "Moderación",

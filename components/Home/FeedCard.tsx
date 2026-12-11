@@ -119,7 +119,7 @@ import AskAISheet from "./AskAISheet";
 import AddToFolderSheet from "./AddToFolderSheet";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import BoostSheet from "../common/BoostSheet";
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { isPostHiddenByStorefront } from "../../libs/storefront-content";
 import { useFeedSuperpowers } from "../../context/FeedSuperpowersContext";
 import ShareSheet from "./ShareSheet";
@@ -2185,7 +2185,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       downloadTitle={localTitle || "video"}
       isContentGated={isActuallyGated}
       isPPVLocked={isActuallyLockedPPV}
-      ppvPreviewReady={DIGITAL_PURCHASES_ENABLED && item.ppvPreview?.ready === true}
+      ppvPreviewReady={TOKEN_SPENDING_ENABLED && item.ppvPreview?.ready === true}
       isHoldingsLocked={isActuallyLockedHoldings}
       isBountyLocked={false}
       isSubLocked={isActuallySubGated}
@@ -2207,7 +2207,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       onPress={handleCardPress}
       onOpenViewer={videoViewerReady ? handleVideoViewerPress : undefined}
       onTapReaction={handleVideoTapReaction}
-      onPPVPress={DIGITAL_PURCHASES_ENABLED ? handlePPVPress : undefined}
+      onPPVPress={TOKEN_SPENDING_ENABLED ? handlePPVPress : undefined}
       onLockPress={openHoldGate}
       onBountyPress={handleBountyBadgePress}
     />
@@ -2322,7 +2322,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           </Text>
         </View>
       )}
-      {DIGITAL_PURCHASES_ENABLED && isPayPerView && (
+      {TOKEN_SPENDING_ENABLED && isPayPerView && (
         <View
           className="absolute z-10 bg-blue-600"
           style={{
@@ -2456,7 +2456,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
   // Owners and already-entitled viewers can still read their PPV content.
   // Only unavailable purchases and reward entries are omitted on iOS.
-  if (isPostHiddenByStorefront(DIGITAL_PURCHASES_ENABLED, accessInfo, isBounty, ppvUnlocked)) {
+  if (isPostHiddenByStorefront(DIGITAL_PURCHASES_ENABLED, accessInfo, isBounty, ppvUnlocked, TOKEN_SPENDING_ENABLED)) {
     return null;
   }
 
@@ -2500,7 +2500,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onInfo: handleInfoPress,
           onComment: handleCommentPress,
           onShare: handleOpenShare,
-          onTip: (DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
+          onTip: (TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
           onShowReactionInfo: isOwnerPost ? handleShowReactionInfo : undefined,
           onUserPress: handleUserPress,
         };
@@ -2524,7 +2524,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       onComment={handleCommentPress}
       onCommentPressIn={handleCommentPressIn}
       onShare={handleOpenShare}
-      onTip={(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
+      onTip={(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
       tokenId={tokenId}
       viewerAddress={userAddress}
       onSave={handleSavePress}
@@ -2578,7 +2578,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       )}
 
-      {(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && showTipModal && minterAddress && !minterUser?.hideBadgeAndBalance ? (
+      {(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && showTipModal && minterAddress && !minterUser?.hideBadgeAndBalance ? (
         <GlassTipSheet
           visible={showTipModal}
           onClose={() => setShowTipModal(false)}
@@ -2590,7 +2590,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       ) : null}
 
-      {DIGITAL_PURCHASES_ENABLED && showPPVModal && isPayPerView && tokenId != null && minterAddress ? (
+      {TOKEN_SPENDING_ENABLED && showPPVModal && isPayPerView && tokenId != null && minterAddress ? (
         <PPVSheet
           visible={showPPVModal}
           onClose={() => setShowPPVModal(false)}
@@ -2604,7 +2604,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       ) : null}
 
-      {DIGITAL_PURCHASES_ENABLED && showBountyModal && isBounty && tokenId != null && (
+      {TOKEN_SPENDING_ENABLED && showBountyModal && isBounty && tokenId != null && (
         <BountyInfoSheet
           chainId={(item as any).chainId || streamInfo?.addBountyChainId || 56}
           visible={showBountyModal}
@@ -2696,7 +2696,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             onRepost: isPublicPost ? handleConfirmRepost : undefined,
             onUndoRepost: handleUndoRepost,
             onQuote: isPublicPost && ((edits.quotePolicy ?? item.quotePolicy) !== "nobody" || !!isOwnerPost) ? handleQuotePress : undefined,
-            onTip: !isOwnerPost && (DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
+            onTip: !isOwnerPost && (TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
             text: [localTitle, captionText].filter(Boolean).join("\n\n"),
             look: menuHost?.look,
           } : undefined}
@@ -2707,10 +2707,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           // Boosts spend badge allowances, which come from holding tokens, so
           // the iPhone app leaves them out (App Store 3.1.1).
           onBoostPress={
-            DIGITAL_PURCHASES_ENABLED && isOwnerPost && isSignedIn ? () => setShowBoost(true) : undefined
+            TOKEN_SPENDING_ENABLED && isOwnerPost && isSignedIn ? () => setShowBoost(true) : undefined
           }
           onGiftBoostPress={
-            DIGITAL_PURCHASES_ENABLED && !isOwnerPost && isSignedIn && canGiftBoost
+            TOKEN_SPENDING_ENABLED && !isOwnerPost && isSignedIn && canGiftBoost
               ? () => setShowBoost(true)
               : undefined
           }
@@ -2871,7 +2871,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 onBoostedPress={goToSuperPowers}
                 avatarUrl={avatar} displayName={displayName} username={username} address={minterAddress}
                 badgeImage={badgeImg} onUserPress={handleUserPress} onMenuPress={handleOpenOptions}
-                onBoostPress={DIGITAL_PURCHASES_ENABLED && isOwnerPost && isSignedIn && tokenId != null ? handleBoostPress : undefined}
+                onBoostPress={TOKEN_SPENDING_ENABLED && isOwnerPost && isSignedIn && tokenId != null ? handleBoostPress : undefined}
                 isHidden={isHidden}
               />
               <PostTapSurface resetKey={postKey} immediatePress={!textOnly} onPressIntent={warmPost} onReaction={handleVideoTapReaction} onPress={disablePress ? undefined : handleCaptionPress} onHold={holdMenu}>
@@ -3054,7 +3054,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             reactionCounts={reactionCounts}
             onComment={handleCommentPress}
             onShare={handleOpenRepostSheet}
-            onTip={(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
+            onTip={(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
             tokenId={tokenId}
             viewerAddress={userAddress}
             onSave={handleSavePress}
@@ -3144,7 +3144,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 onUserPress={handleUserPress}
                 onMenuPress={handleOpenOptions}
                 onBoostPress={
-                  DIGITAL_PURCHASES_ENABLED && isOwnerPost && isSignedIn && tokenId != null
+                  TOKEN_SPENDING_ENABLED && isOwnerPost && isSignedIn && tokenId != null
                     ? handleBoostPress
                     : undefined
                 }
@@ -3264,7 +3264,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               onUserPress={handleUserPress}
               onMenuPress={handleOpenOptions}
               onBoostPress={
-                DIGITAL_PURCHASES_ENABLED && isOwnerPost && isSignedIn && tokenId != null
+                TOKEN_SPENDING_ENABLED && isOwnerPost && isSignedIn && tokenId != null
                   ? handleBoostPress
                   : undefined
               }
@@ -3502,7 +3502,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         onUserPress={handleUserPress}
         onMenuPress={postVideo ? undefined : handleOpenOptions}
         onBoostPress={
-          DIGITAL_PURCHASES_ENABLED && !postVideo && isOwnerPost && isSignedIn && tokenId != null
+          TOKEN_SPENDING_ENABLED && !postVideo && isOwnerPost && isSignedIn && tokenId != null
             ? handleBoostPress
             : undefined
         }

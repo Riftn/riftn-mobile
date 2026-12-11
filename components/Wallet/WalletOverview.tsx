@@ -30,6 +30,8 @@ import TradeSheet from './TradeSheet';
 import ArcSendSheet from './ArcSendSheet';
 import { AppTokenHistorySheet, AppTokenSendSheet } from './AppTokenSheets';
 import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
+import BuyTokensSheet from './BuyTokensSheet';
+import { TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
 import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
 import AddressInputTools from '../common/AddressInputTools';
@@ -93,6 +95,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const appTokenLabel = tokensWord();
   const [appSend, setAppSend] = useState(false);
   const [appHistory, setAppHistory] = useState(false);
+  const [buyTokens, setBuyTokens] = useState(false);
   const [search, setSearch] = useSurfaceDraft('wallet:search', '');
   const [group, setGroup] = useState<WalletGroup | null>(null);
   const [receive, setReceive] = useState(false);
@@ -156,17 +159,23 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         <View style={s.actions}>
           <Action label={t('wallet.receive')} icon="ArrowDownToLine" onPress={() => setReceive(true)} />
           <Action label={t('wallet.send')} icon="Send" onPress={() => (appTokensOn ? setAppSend(true) : openSend(funded))} />
-          {/* Buying, staking, bridging and trading are not offered in the App
+          {/* Tokens are bought with the phone's own store (App Store / Google
+              Play). Crypto buying, bridging and trading stay off in the App
               Store build (config/storefront, guideline 3.1.1). */}
-          {RIFT_TIP_PURCHASES_AVAILABLE && (
+          {appTokensOn && TOKEN_STORE_AVAILABLE && (
+            <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => setBuyTokens(true)} />
+          )}
+          {!appTokensOn && RIFT_TIP_PURCHASES_AVAILABLE && (
             <Action label={t('riftTipCredits.title', { defaultValue: 'Tip credits' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
           )}
-          {!DIGITAL_PURCHASES_ENABLED && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
+          {!DIGITAL_PURCHASES_ENABLED && !appTokensOn && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => { openWebPurchase('/app/buy'); }} />
           )}
-          {DIGITAL_PURCHASES_ENABLED && <>
+          {DIGITAL_PURCHASES_ENABLED && !(appTokensOn && TOKEN_STORE_AVAILABLE) && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={onBuy} />
-            <Action label={t('wallet.stake')} icon="Lock" onPress={onStake} />
+          )}
+          {(DIGITAL_PURCHASES_ENABLED || appTokensOn) && <Action label={t('wallet.stake')} icon="Lock" onPress={onStake} />}
+          {DIGITAL_PURCHASES_ENABLED && <>
             {/* Tokens are one in-app balance while app tokens are on: nothing to bridge. */}
             {!appTokensOn && <Action label={t('nav.bridge')} icon="ArrowLeftRight" onPress={() => navigation.navigate(ScreenNames.Bridge)} />}
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
@@ -243,6 +252,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
     <TradeSheet visible={trade} onClose={() => setTrade(false)} address={wallet.address} />
     <ArcSendSheet open={!!arc} onClose={() => setArc(null)} address={wallet.address} balance={Number(arc?.balance || 0)} onSent={() => { void wallet.refresh(); }} />
     {appTokensOn && <AppTokenSendSheet open={appSend} onClose={() => setAppSend(false)} />}
+    {appTokensOn && TOKEN_STORE_AVAILABLE && <BuyTokensSheet open={buyTokens} onClose={() => setBuyTokens(false)} />}
     {RIFT_TIP_PURCHASES_AVAILABLE && riftCreditsOpen && <RiftTipCreditSheet visible onClose={() => setRiftCreditsOpen(false)} />}
     {showAppTokens && <AppTokenHistorySheet
       open={appHistory}

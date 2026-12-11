@@ -1,6 +1,6 @@
 import { outsideImage } from "../../libs/outside-image";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
-import { usePurchaseOfferVisible } from "../../config/storefront";
+import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import { COMMENT_ICON_SIZE } from '../Home/feed-icon-size';
 import { useReplyDelivery } from '../../libs/reply-delivery';
 import BadgeArtwork from "../common/BadgeArtwork";
@@ -542,7 +542,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   const hasMedia = !!(comment.imageUrl || comment.gifUrl || comment.audioUrl || comment.videoUrl);
   // iPhone tips go through Apple: tip credits bought in the app, where the
   // App Store build has them (the same switch as posts).
-  const canTip = !!onTip && (showPurchaseOffer || RIFT_TIP_PURCHASES_AVAILABLE) && !!(comment.user?.address || comment.address);
+  const canTip = !!onTip && (showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !!(comment.user?.address || comment.address);
   const showRepliesToggle = !!onToggleReplies && (hiddenReplyCount > 0 || repliesExpanded);
   const repliesToggleLabel = repliesExpanded
     ? t("comments.hideReplies")

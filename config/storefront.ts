@@ -44,6 +44,30 @@ export const MATURE_CONTENT_ENABLED = !IS_APP_STORE_BUILD;
 export const DIGITAL_PURCHASES_ENABLED = !IS_APP_STORE_BUILD;
 
 /**
+ * The iOS build that sells Token packs through Apple's own In-App Purchase
+ * (StoreKit `buyTokenPack`, native code from 1.21.0). There, Tokens are an
+ * in-app currency bought through Apple, so features paid in Tokens (tips,
+ * unlocks, shop, staking, bounties...) are allowed under guideline 3.1.1.
+ * Older iOS binaries reached by an OTA lack the function and stay gated.
+ */
+export const IOS_TOKEN_STORE: boolean = IS_APP_STORE_BUILD && (() => {
+  try {
+    const bridge = require("expo-modules-core").requireOptionalNativeModule("RiftnMediaBridge");
+    return typeof bridge?.buyTokenPack === "function";
+  } catch {
+    return false;
+  }
+})();
+
+/**
+ * Whether features paid in in-app Tokens are offered: everywhere but iOS, and
+ * on iOS once Tokens can be bought through Apple. Crypto (on-chain buying,
+ * trading, bridging, NFT minting) and paying on the website stay behind
+ * DIGITAL_PURCHASES_ENABLED.
+ */
+export const TOKEN_SPENDING_ENABLED = !IS_APP_STORE_BUILD || IOS_TOKEN_STORE;
+
+/**
  * Whether the App Store build may point at the website to pay. Apple allows
  * that link-out on the United States storefront only; everywhere else an iOS
  * screen must not offer an outside purchase at all, not even as a button.

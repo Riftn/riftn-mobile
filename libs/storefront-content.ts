@@ -6,9 +6,12 @@ export function isPostHiddenByStorefront(
   access: StreamAccessResult,
   hasBounty: boolean,
   locallyUnlocked = false,
+  tokensEnabled = false,
 ): boolean {
   if (purchasesEnabled) return false;
-  return hasBounty || !!access.streamStatus?.isLockedWithSubscription ||
+  // Bounties and pay-per-view are paid in in-app Tokens, which the App Store
+  // build sells through Apple once it can (TOKEN_SPENDING_ENABLED).
+  return (hasBounty && !tokensEnabled) || !!access.streamStatus?.isLockedWithSubscription ||
     !!access.streamStatus?.isLockedWithLockContent ||
-    (!!access.streamStatus?.isLockedWithPPV && !locallyUnlocked);
+    (!!access.streamStatus?.isLockedWithPPV && !locallyUnlocked && !tokensEnabled);
 }

@@ -2,6 +2,8 @@ import { TokenText } from "../common/TokenAmount";
 import { ppvTokenLabel, tokenSlot } from '../../libs/token-label';
 import { openWebPurchase } from "../common/WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
+import { useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { isDhbSymbol } from "../../libs/dhb-symbols";
 import React, { useMemo, useState, useCallback } from "react";
 import { View, Text, ActivityIndicator, TouchableOpacity } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -129,8 +131,13 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   const hasSupportedPPVChain = ppvChainIds.length === 0 || isSolanaPpv
     ? true
     : ppvChainIds.some((id) => supportedChainIds.includes(Number(id)));
+  // Posts priced in our Tokens are paid from the in-app balance while Tokens
+  // are on: no chain, wallet network or App Store purchase gate applies.
+  const appTokensOn = useAppTokensEnabled();
+  const ppvSymbolRaw = (streamInfo as any)?.payPerViewTokenSymbol as string | undefined;
+  const ppvPaysInTokens = appTokensOn && !isSolanaPpv && (!ppvSymbolRaw || isDhbSymbol(ppvSymbolRaw));
   const isWrongChainForPPV = Boolean(
-    !isSolanaPpv && isLockedOrPPV && ppvChainIds.length > 0 && chainId != null && !ppvChainIds.includes(Number(chainId))
+    !ppvPaysInTokens && !isSolanaPpv && isLockedOrPPV && ppvChainIds.length > 0 && chainId != null && !ppvChainIds.includes(Number(chainId))
   );
 
   const requiredChainLabel = useMemo(() => {
@@ -254,7 +261,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
   if (missingPlayable) {
     // The App Store build offers no way through a holdings or PPV gate
     // (config/storefront, guideline 3.1.1), so it only says the post is locked.
-    if (!DIGITAL_PURCHASES_ENABLED && (isLockedWithLockContent || isLockedWithPPV)) {
+    if (!DIGITAL_PURCHASES_ENABLED && (isLockedWithLockContent || (isLockedWithPPV && !ppvPaysInTokens))) {
       return (
         <View className={gateClass}>
           <Ionicons name="lock-closed" size={46} color="#8B8D90" />
@@ -310,7 +317,7 @@ const VideoArea: React.FC<VideoAreaProps> = ({
       const ppvAmt = streamInfo?.payPerViewAmount ?? "—";
       const ppvSymbol = streamInfo?.payPerViewTokenSymbol || "";
       // If the PPV network(s) are not supported by this app, inform the user and block unlock
-      if (ppvChainIds.length > 0 && !hasSupportedPPVChain) {
+      if (!ppvPaysInTokens && ppvChainIds.length > 0 && !hasSupportedPPVChain) {
         return (
           <View className={gateClass}>
             <Ionicons name="warning" size={46} color="#8B8D90" />

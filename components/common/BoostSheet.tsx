@@ -43,7 +43,8 @@ import { toastError, toastPromise, toastSuccess } from "../../libs";
 import SuperPowerIcon from "./SuperPowerIcon";
 import { appLocale } from "../../libs/date.util";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
+import BuyTokensSheet from "../Wallet/BuyTokensSheet";
 
 export interface BoostSheetProps {
   visible: boolean;
@@ -188,9 +189,9 @@ export default function BoostSheet({
             {/* The App Store build does not pitch holding or pooling tokens
                 for a badge (config/storefront, guideline 3.1.1). */}
             <Text className="text-center text-sm text-white">
-              {DIGITAL_PURCHASES_ENABLED ? t("superpowers.intro") : t("storefront.unavailable")}
+              {TOKEN_SPENDING_ENABLED ? t("superpowers.intro") : t("storefront.unavailable")}
             </Text>
-            {DIGITAL_PURCHASES_ENABLED && <Pressable
+            {TOKEN_SPENDING_ENABLED && <Pressable
               onPress={() => setBuyOpen(true)}
               className="rounded-xl border border-white/20 px-5 py-3"
             >
@@ -342,6 +343,7 @@ export default function BoostSheet({
       </View>
     </GlassModal>
     {DIGITAL_PURCHASES_ENABLED && <BuyDhbSheet visible={visible && buyOpen} onClose={() => setBuyOpen(false)} />}
+    {!DIGITAL_PURCHASES_ENABLED && TOKEN_SPENDING_ENABLED && <BuyTokensSheet open={visible && buyOpen} onClose={() => setBuyOpen(false)} />}
     </>
   );
 }

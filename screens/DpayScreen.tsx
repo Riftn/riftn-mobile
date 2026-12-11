@@ -7,7 +7,7 @@ import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { useFocusedInterval } from "../hooks/useFocusedInterval";
-import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, IOS_TOKEN_STORE } from "../config/storefront";
 import {
   View,
   ScrollView,
@@ -37,8 +37,12 @@ import TokenLaunchNotify from "../components/TokenLaunch/TokenLaunchNotify";
 
 type WalletTab = "wallet" | "buy" | "stake" | "bridge" | "solana";
 
-/** The tabs the App Store build keeps: the wallet views, nothing to buy. */
-const STOREFRONT_TABS: readonly WalletTab[] = ["wallet", "solana"];
+/**
+ * The tabs the App Store build keeps: the wallet views, plus staking Tokens
+ * once Tokens are sold through Apple (Tokens are bought from the wallet's
+ * Buy sheet there, never the crypto Buy tab).
+ */
+const STOREFRONT_TABS: readonly WalletTab[] = IOS_TOKEN_STORE ? ["wallet", "solana", "stake"] : ["wallet", "solana"];
 
 /**
  * The App Store build offers no buying, staking or bridging (config/storefront,

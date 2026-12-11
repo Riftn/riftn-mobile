@@ -44,6 +44,8 @@ const mockStorefront = { DIGITAL_PURCHASES_ENABLED: true };
 // A getter: the factory runs when WalletOverview is imported, before this
 // file's own variables exist.
 jest.mock('../../config/storefront', () => ({ get DIGITAL_PURCHASES_ENABLED() { return mockStorefront.DIGITAL_PURCHASES_ENABLED; }, useWebPurchaseLinkAllowed: () => false }));
+jest.mock('../../components/Wallet/BuyTokensSheet', () => ({ __esModule: true, default: () => null }));
+jest.mock('../../libs/token-store', () => ({ TOKEN_STORE_AVAILABLE: false }));
 const mockRefresh = jest.fn();
 const mockWallet = { address: '0x1111111111111111111111111111111111111111', solanaAddress: null, prices: {}, tokens: [], loading: false, refreshing: false, failedChains: [] as Array<{ id: number; name: string }>, refresh: mockRefresh };
 jest.mock('../../hooks/useWalletTokens', () => ({ useWalletTokens: () => mockWallet }));

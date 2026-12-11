@@ -60,7 +60,7 @@ import { WEBSITE_LINK } from "../../config";
 import { markPostDeleted } from "../../libs/deleted-posts-store";
 import { useMintExistingPost } from "../../hooks/useMintExistingPost";
 import MintChainSheet from "./MintChainSheet";
-import { DIGITAL_PURCHASES_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import { openWebPurchase } from "./WebPurchaseLink";
 import { useIsPostPinned, useTogglePin } from "../../hooks/usePinnedPosts";
 import { openCoAuthorSheet, useCoAuthorState } from "../../libs/coAuthors";
@@ -1197,7 +1197,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
                   holders: the sheet explains what a badge buys and links to
                   staking, which is worth more than hiding the row from the
                   people who have not staked yet. */}
-              {DIGITAL_PURCHASES_ENABLED && !!onBoostPress && tokenId != null && (
+              {TOKEN_SPENDING_ENABLED && !!onBoostPress && tokenId != null && (
                 <OptionRow
                   icon="Zap"
                   label={t("feedCard.boostPost")}
@@ -1236,7 +1236,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
           {/* Report — for non-owners */}
           {!isOwner && (
             <>
-              {DIGITAL_PURCHASES_ENABLED && !!onGiftBoostPress && tokenId != null && (
+              {TOKEN_SPENDING_ENABLED && !!onGiftBoostPress && tokenId != null && (
                 <OptionRow
                   icon="Gift"
                   label={t("postOptions.giftBoost")}

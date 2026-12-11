@@ -25,7 +25,10 @@ type CreditWallet = {
 const bridge: StoreBridge | null = Platform?.OS === "ios"
   ? require("expo-modules-core").requireOptionalNativeModule("RiftnMediaBridge")
   : null;
-export const RIFT_TIP_PURCHASES_AVAILABLE = Boolean(bridge?.purchaseRiftPack) && parseInt(String(Platform?.Version), 10) >= 16;
+// Retired by Token packs: a build that can sell Tokens through Apple (it has
+// buyTokenPack) tips from the Tokens balance instead of separate credits.
+export const RIFT_TIP_PURCHASES_AVAILABLE = Boolean(bridge?.purchaseRiftPack) && !(bridge as any)?.buyTokenPack
+  && parseInt(String(Platform?.Version), 10) >= 16;
 const WALLET_QUERY = "rift-tip-credit-wallet";
 
 function useCreditAddress() {

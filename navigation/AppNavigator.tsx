@@ -17,7 +17,7 @@ import AppDrawer from "../components/Home/AppDrawer";
 import { useAppTheme } from "../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../theme/colors";
 import { deferredScreen, preloadDeferredScreen } from "./deferredScreen";
-import { storefrontRoute } from "../components/common/StorefrontGate";
+import { storefrontRoute, tokenRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
@@ -803,7 +803,7 @@ function AppNavigatorContent() {
             />
             <Stack.Screen
               name={ScreenNames.CommandCentre}
-              getComponent={() => storefrontRoute(deferredScreen('../screens/CommandCentreScreen#default', () => require("../screens/CommandCentreScreen").default), "/app/command-centre")}
+              getComponent={() => tokenRoute(deferredScreen('../screens/CommandCentreScreen#default', () => require("../screens/CommandCentreScreen").default), "/app/command-centre")}
             />
             <Stack.Screen
               name={ScreenNames.Ads}
@@ -893,7 +893,7 @@ function AppNavigatorContent() {
             />
             <Stack.Screen
               name={ScreenNames.Affiliate}
-              getComponent={() => storefrontRoute(deferredScreen('../screens/AffiliateScreen#default', () => require("../screens/AffiliateScreen").default), "/app/affiliate")}
+              getComponent={() => tokenRoute(deferredScreen('../screens/AffiliateScreen#default', () => require("../screens/AffiliateScreen").default), "/app/affiliate")}
             />
             <Stack.Screen
               name={ScreenNames.MyLibrary}

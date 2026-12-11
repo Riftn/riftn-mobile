@@ -11,7 +11,7 @@ import { useVideoDownload } from "../context/VideoDownloadContext";
 import { soundWindowCorrection } from "../libs/soundWindow";
 import { isHoldGated, cheapestSubscriberQuote, formatSubscriberTokens } from "../libs/content-gate";
 import { useStreamAccessInfo } from "../libs/validators.util";
-import { DIGITAL_PURCHASES_ENABLED, MATURE_CONTENT_ENABLED } from "../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, MATURE_CONTENT_ENABLED, TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useBackPress } from "../hooks/useBackPress";
 import { fetchVideoAccess, isVideoAccessExpiring, useVideoAccess, videoNeedsAccess } from "../libs/video-access";
 import { usePostVideoPlayer } from '../hooks/usePostVideoPlayer';
@@ -3004,7 +3004,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                 </Text>
               </View>
 
-              {(showPurchaseOffer || RIFT_TIP_PURCHASES_AVAILABLE) && (
+              {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
               <ActionButton
                 icon="Gem"
                 label={formatCompactNumber(tipCount)}
@@ -3411,7 +3411,7 @@ const ShortsViewerScreen = () => {
   const canGiftBoost = !!superpowerStatus?.powers.some(
     p => p.key === 'deep_current' && p.unlocked && p.available,
   );
-  const canBoostActive = DIGITAL_PURCHASES_ENABLED && isSignedIn && activeTokenId != null && !!activeItem && !isLiveSlide(activeItem);
+  const canBoostActive = TOKEN_SPENDING_ENABLED && isSignedIn && activeTokenId != null && !!activeItem && !isLiveSlide(activeItem);
   const activeIsFollowing =
     followOverrides[activeMinter.toLowerCase()] ?? !!(activeItem as any)?.isFollowing;
   const activeIsHidden =

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { IS_APP_STORE_BUILD } from "../config/storefront";
+import { TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useAuthState, useUser } from "../context/AuthContext";
 import { getAppTokensConfig, getAppTokenStakingStats, getMyAppTokens } from "../services/app-tokens.service";
 
@@ -8,9 +8,8 @@ export const APP_TOKEN_STAKING_STATS_KEY = "app-token-staking-stats";
 
 /**
  * Whether app tokens are switched on. The server decides, for web and the app
- * at once, except in the App Store build: an in-app balance people send and
- * spend is an in-app currency, which there would have to be sold through
- * Apple (App Store 3.1.1), so a server switch can't turn it on.
+ * at once. In the App Store build only once Tokens are sold through Apple's
+ * In-App Purchase (App Store 3.1.1), see TOKEN_SPENDING_ENABLED.
  */
 export function useAppTokensConfig(enabled = true) {
   return useQuery({
@@ -18,12 +17,12 @@ export function useAppTokensConfig(enabled = true) {
     queryFn: getAppTokensConfig,
     staleTime: 5 * 60_000,
     retry: false,
-    enabled: enabled && !IS_APP_STORE_BUILD,
+    enabled: enabled && TOKEN_SPENDING_ENABLED,
   });
 }
 
 export function useAppTokensEnabled(): boolean {
-  return useAppTokensConfig().data?.enabled === true && !IS_APP_STORE_BUILD;
+  return useAppTokensConfig().data?.enabled === true && TOKEN_SPENDING_ENABLED;
 }
 
 /** The signed-in account's app-token balance and latest movements. */
@@ -45,7 +44,7 @@ export function useAppTokenStakingStats(enabled = true) {
   return useQuery({
     queryKey: [APP_TOKEN_STAKING_STATS_KEY],
     queryFn: getAppTokenStakingStats,
-    enabled: enabled && !IS_APP_STORE_BUILD,
+    enabled: enabled && TOKEN_SPENDING_ENABLED,
     staleTime: 60_000,
     retry: 1,
   });

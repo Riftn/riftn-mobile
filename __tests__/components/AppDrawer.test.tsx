@@ -78,7 +78,11 @@ jest.mock('../../components/ui/SheetBackdrop', () => ({
   __esModule: true, default: 'SheetBackdrop',
   useSheetBackdrop: () => ({ blur: null, blurred: false, scrim: 'rgba(0,0,0,0.55)', light: false }),
 }));
-jest.mock('../../config/storefront', () => ({ get DIGITAL_PURCHASES_ENABLED() { return mockDigitalPurchasesEnabled; } }));
+jest.mock('../../config/storefront', () => ({
+  get DIGITAL_PURCHASES_ENABLED() { return mockDigitalPurchasesEnabled; },
+  // Off the App Store build, Tokens are spendable wherever purchases are.
+  get TOKEN_SPENDING_ENABLED() { return mockDigitalPurchasesEnabled; },
+}));
 jest.mock('../../context/AuthContext', () => ({
   useAuthState: () => ({ isSignedIn: mockSignedIn }),
   useAuthActions: () => ({ signOut: jest.fn(), requireAuth: mockRequireAuth }),

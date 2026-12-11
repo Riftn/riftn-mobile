@@ -22,7 +22,7 @@ import { buildCdnPath, toastError, toastSuccess } from "../../libs";
 import { postComment, reactComment } from "../../services/nft.service";
 import { useGrowingTextInput } from "../../hooks/useGrowingTextInput";
 import { useAppTheme } from "../../context/ThemeContext";
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import type { NotificationItem } from "../../services/user.service";
 
 import { formatCount } from '../../libs/format-count';
@@ -205,7 +205,7 @@ function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, t
             <Icon name="ThumbsUp" size={17} color={liked ? activeInk : MUTED} fill={liked ? activeInk : undefined} strokeWidth={1.8} />
             {likes > 0 && <Text style={{ fontSize: 13, color: liked ? activeInk : MUTED }}>{formatCount(likes)}</Text>}
           </Pressable>
-          {DIGITAL_PURCHASES_ENABLED && !!author && (
+          {TOKEN_SPENDING_ENABLED && !!author && (
             <Pressable
               onPress={() => { engaged(); setTipOpen(true); }}
               hitSlop={{ top: 8, bottom: 8 }}
@@ -269,7 +269,7 @@ function NotificationCommentCardBase({ item, viewerAddress, onOpen, onEngaged, t
         </View>
       )}
 
-      {(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && actionable && tipOpen && (
+      {(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && actionable && tipOpen && (
         <GlassTipSheet
           visible={tipOpen}
           onClose={() => setTipOpen(false)}

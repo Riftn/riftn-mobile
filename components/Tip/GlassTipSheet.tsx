@@ -91,7 +91,8 @@ import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useOpenedOnce } from "../ui/WhenOpened";
-import { storefrontSheet } from "../common/StorefrontGate";
+import { storefrontSheet, tokenSheet } from "../common/StorefrontGate";
+import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD } from "../../config/storefront";
 import RiftTipCreditSheet from "./RiftTipCreditSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 
@@ -285,7 +286,9 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
     return () => { cancelled = true; };
   }, [visible, toAddress]);
 
-  const isSolanaTip = isSolanaChain(paymentChainId);
+  // The App Store build never pays on chain: a tip on a Solana post is paid
+  // in Tokens there like any other.
+  const isSolanaTip = isSolanaChain(paymentChainId) && !IS_APP_STORE_BUILD;
   // Tips can be paid in USDC/USDT on the wallet's chain (Base or BNB Chain),
   // straight to the creator through the tip contract. The typed amount is
   // then in that token.
@@ -299,7 +302,7 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   const queryClient = useQueryClient();
   /** One key per tip attempt, kept across a retry so the tip can't be paid twice. */
   const appTipKey = useRef<string | null>(null);
-  const canPayWithOther = !useApp && !isSolanaTip && !isLocked && (chainId === 8453 || chainId === 56) && !!account;
+  const canPayWithOther = DIGITAL_PURCHASES_ENABLED && !useApp && !isSolanaTip && !isLocked && (chainId === 8453 || chainId === 56) && !!account;
   const directToken = canPayWithOther && payWith?.chainId === chainId ? directTipToken(payWith) : null;
   const directBalance = directToken && payWith ? Number(((ethersImport as any).ethers || ethersImport).utils.formatUnits(payWith.balance.toString(), payWith.decimals)) : null;
   const coinImage = directToken ? (directToken.symbol === "USDT" ? USDT_COIN : USDC_COIN) : DEHUB_COIN;
@@ -1365,7 +1368,12 @@ const styles = StyleSheet.create({
   },
 });
 
-const StandardTipSheet = storefrontSheet(memo(GlassTipSheetComponent), (p) => ({ visible: p.visible, onClose: p.onClose, path: p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" }));
+const tipGate = (p: GlassTipSheetProps) => ({ visible: p.visible, onClose: p.onClose, path: p.tokenId != null ? `/app/post/${p.tokenId}` : "/app" });
+// Tips are paid from the Tokens balance, so they open wherever Tokens can be
+// spent (on iOS once Tokens are sold through Apple). Locked-amount tips pay on
+// chain and stay off the App Store build.
+const StandardTipSheet = tokenSheet(memo(GlassTipSheetComponent), tipGate);
+const LockedTipSheet = storefrontSheet(memo(GlassTipSheetComponent), tipGate);
 
 export default function GlassTipSheet(props: GlassTipSheetProps) {
   // Held back until it is first opened. Post detail, Shorts and the profile
@@ -1374,7 +1382,8 @@ export default function GlassTipSheet(props: GlassTipSheetProps) {
   // and ran all its hooks on every render of the page.
   const opened = useOpenedOnce(props.visible);
   if (!opened) return null;
-  if (!RIFT_TIP_PURCHASES_AVAILABLE || props.lockedAmount !== undefined) return <StandardTipSheet {...props} />;
+  if (props.lockedAmount !== undefined) return <LockedTipSheet {...props} />;
+  if (!RIFT_TIP_PURCHASES_AVAILABLE) return <StandardTipSheet {...props} />;
   return <RiftTipCreditSheet
     visible={props.visible}
     onClose={props.onClose}
