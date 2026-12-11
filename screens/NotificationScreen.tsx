@@ -724,6 +724,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     ? item.metadata!.likedPosts!
     : [];
   const likedPostTotal = Math.max(item.aggregatedCount ?? likedPosts.length, likedPosts.length);
+  const morePosts = Math.max(0, likedPostTotal - LIKED_POSTS_SHOWN);
   const postId = item.tokenId ?? item.comment?.tokenId;
   const isPostEngagement = item.type === NotificationType.LIKE ||
     item.type === NotificationType.COMMENT || item.type === NotificationType.COMMENT_REPLY ||
@@ -1080,9 +1081,9 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                   </TouchableOpacity>
                 );
               })}
-              {likedPostTotal > LIKED_POSTS_SHOWN && (
+              {!!morePosts && (
                 <View style={{ height: LIKED_POST_PT, minWidth: LIKED_POST_PT, paddingHorizontal: 6, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' }}>
-                  <Text style={{ color: 'hsla(240, 5%, 84%, 1)', fontSize: 13, fontWeight: '600' }}>{`+${formatCount(likedPostTotal - LIKED_POSTS_SHOWN)}`}</Text>
+                  <Text style={{ color: 'hsla(240, 5%, 84%, 1)', fontSize: 13, fontWeight: '600' }}>{`+${formatCount(morePosts)}`}</Text>
                 </View>
               )}
             </View>
