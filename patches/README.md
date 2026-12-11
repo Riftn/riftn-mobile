@@ -65,11 +65,13 @@ would give them to the view any more.
 JavaScript only (source and built copies), so it ships in an update. Recreate it when react-native-reanimated is upgraded.
 
 `@react-navigation+bottom-tabs+7.4.4.patch` adds a `peekRouteKey` prop to the
-tab view. The tab it names stays attached and unfrozen under the focused tab
-(activity state "below top"), so on iPhone a swipe back from Messages, the
-Assistant, Explore or your profile drags the page off with Home already drawn
-behind it, like a stack page's swipe back (`navigation/tabPeek.ts`,
-`components/common/SwipeBackBoundary.tsx`). Without it Home was detached and
-frozen until the swipe ended, then had to wake up and draw. JavaScript only
-(`lib/module`, the copy Metro bundles), so it ships in an update. Recreate it
+tab view. The tab it names stays attached (activity state "below top", still
+frozen) under the focused tab. On iPhone that is Home under every other tab, so
+a swipe back from Messages, the Assistant, Explore or your profile drags the
+page off with Home already drawn behind it, like a stack page's swipe back
+(`navigation/tabPeek.ts`, `components/common/SwipeBackBoundary.tsx`). It has to
+be attached before the finger goes down: attaching a screen makes the screen
+container take the open page off the window and put it back, which cancels
+the touch. JavaScript only (`lib/module`, the copy Metro bundles), so it ships
+in an update. Recreate it
 when @react-navigation/bottom-tabs is upgraded.

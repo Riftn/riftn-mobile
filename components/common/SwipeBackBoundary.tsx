@@ -4,7 +4,7 @@ import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { completesSwipeBack, pageSwipeAllowed, settlesSwipeBack, SWIPE_BACK_EDGE, SWIPE_BACK_PAGE_DISTANCE, SWIPE_BACK_SPRING, swipeBackProgress } from '../../libs/swipe-back';
-import { setTabPeek, tabPeekReveal } from '../../navigation/tabPeek';
+import { tabPeekReveal } from '../../navigation/tabPeek';
 import { SwipeBackActions, SwipeBackEdgeOwner, SwipeBackPan, TabSlideBack, type BackAction, type ClaimEdgeSwipe, type RegisterBackAction } from '../../hooks/useSwipeBack';
 import { PagerGestureProvider } from '../../context/PagerGestureContext';
 
@@ -23,8 +23,8 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
    */
   slide?: boolean;
   /**
-   * With `slide`: the tab route Back lands on. It is kept drawn under the
-   * page while the swipe is held, and the page goes with the finger.
+   * With `slide`: the tab route Back lands on, already drawn under the page
+   * (navigation/tabPeek). Set: the page goes with the finger.
    */
   peekKey?: string | null;
   /** With `slide`: whether the page is the one on screen (puts it back in place on return). */
@@ -78,59 +78,39 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
   const direction = I18nManager.isRTL ? -1 : 1;
   const screenWidth = Dimensions.get('window').width;
   // The page following the finger (slide + peekKey). `drag` is how far it
-  // has gone; `sliding` is set once Home has been asked to stay under it.
+  // has gone; `sliding` while a drag or the back arrow moves it. Home is
+  // already attached under the page, so nothing is added to or taken out of
+  // the screen while the finger is down (doing that cancelled the touch).
   const drag = useSharedValue(0);
   const sliding = useSharedValue(false);
-  const peekRef = useRef(peekKey);
-  peekRef.current = peekKey;
+  const held = useSharedValue(false);
   const slides = slide && !!peekKey;
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (resetTimer.current) clearTimeout(resetTimer.current); }, []);
-  const startSlide = useCallback(() => {
-    if (peekRef.current) setTabPeek(peekRef.current);
-  }, []);
-  // Let go far enough: the page is off screen with Home drawn under it, so
-  // the tab switch itself shows nothing new. The page goes back in place only
-  // once it has been taken off screen by the switch.
+  // The page is off screen with Home showing under it, so the tab switch
+  // itself shows nothing new. The page goes back in place only once the
+  // switch has taken it off screen.
   const finishSlide = useCallback(() => {
     if (!back()) {
       drag.value = withSpring(0, SWIPE_BACK_SPRING);
       tabPeekReveal.value = withTiming(0, { duration: 160 });
-      setTabPeek(null);
-      if (resetTimer.current) clearTimeout(resetTimer.current);
-      resetTimer.current = setTimeout(() => { tabPeekReveal.value = 1; }, 320);
       return;
     }
-    setTabPeek(null);
     if (resetTimer.current) clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => { drag.value = 0; tabPeekReveal.value = 1; }, 320);
+    resetTimer.current = setTimeout(() => { drag.value = 0; }, 320);
   }, [back, drag]);
-  // Let go too early: Home is taken away again once the page is back, and
-  // only shown fully again once it is no longer drawn.
-  const cancelSlide = useCallback(() => {
-    setTabPeek(null);
-    if (resetTimer.current) clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => { tabPeekReveal.value = 1; }, 160);
-  }, []);
-  // The back arrow, as the same slide: Home is asked to stay under the page,
-  // and once it has had a frame to draw the page leaves.
+  // The back arrow, as the same slide.
   const slideBack = useCallback((): boolean => {
-    const key = peekRef.current;
-    if (!key || sliding.value || locked.current || isFocusedRef.current?.() === false) return false;
+    if (!slides || sliding.value || locked.current || isFocusedRef.current?.() === false) return false;
     sliding.value = true;
-    tabPeekReveal.value = 0;
-    setTabPeek(key);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      tabPeekReveal.value = withTiming(1, { duration: 200 });
-      drag.value = withTiming(screenWidth, { duration: 260, easing: Easing.out(Easing.cubic) }, (finished) => {
-        'worklet';
-        sliding.value = false;
-        if (finished) runOnJS(finishSlide)();
-        else runOnJS(cancelSlide)();
-      });
-    }));
+    tabPeekReveal.value = withTiming(1, { duration: 200 });
+    drag.value = withTiming(screenWidth, { duration: 260, easing: Easing.out(Easing.cubic) }, (finished) => {
+      'worklet';
+      sliding.value = false;
+      if (finished) runOnJS(finishSlide)();
+    });
     return true;
-  }, [drag, sliding, screenWidth, finishSlide, cancelSlide]);
+  }, [slides, drag, sliding, screenWidth, finishSlide]);
   // Back on this page: it is in place, whatever a hidden page missed.
   useEffect(() => {
     if (!slide || !focused) return;
@@ -201,11 +181,9 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     .onStart((event) => {
       'worklet';
       if (slides) {
-        // Home is drawn under the page from here on, faded out at first.
         sliding.value = true;
-        tabPeekReveal.value = 0;
+        held.value = true;
         drag.value = Math.max(0, event.translationX * direction);
-        runOnJS(startSlide)();
         return;
       }
       cueY.value = Math.max(20, event.y - 22);
@@ -213,7 +191,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     })
     .onUpdate((event) => {
       'worklet';
-      if (sliding.value) {
+      if (held.value) {
         const distance = Math.max(0, event.translationX * direction);
         drag.value = distance;
         tabPeekReveal.value = Math.min(1, swipeBackProgress(distance, screenWidth) * 2.5);
@@ -225,7 +203,8 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     })
     .onEnd((event, success) => {
       'worklet';
-      if (sliding.value) {
+      if (held.value) {
+        held.value = false;
         sliding.value = false;
         const velocity = event.velocityX * direction;
         if (success && !multi.value && settlesSwipeBack(drag.value, velocity, screenWidth)) {
@@ -236,10 +215,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
           });
         } else {
           tabPeekReveal.value = withTiming(0, { duration: 160 });
-          drag.value = withSpring(0, { ...SWIPE_BACK_SPRING, velocity: Math.min(0, velocity) }, () => {
-            'worklet';
-            runOnJS(cancelSlide)();
-          });
+          drag.value = withSpring(0, { ...SWIPE_BACK_SPRING, velocity: Math.min(0, velocity) });
         }
         return;
       }
@@ -248,9 +224,16 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     })
     .onFinalize(() => {
       'worklet';
+      // Ended without onEnd (taken by the system): put the page back.
+      if (held.value) {
+        held.value = false;
+        sliding.value = false;
+        tabPeekReveal.value = withTiming(0, { duration: 160 });
+        drag.value = withSpring(0, SWIPE_BACK_SPRING);
+      }
       cueShown.value = withTiming(0, { duration: 160 });
       cueX.value = withTiming(0, { duration: 160 });
-    }), [active, direction, screenWidth, back, pageOk, startX, startY, fromEdge, multi, cueX, cueY, cueShown, protectSideways, slides, sliding, drag, startSlide, finishSlide, cancelSlide]);
+    }), [active, direction, screenWidth, back, pageOk, startX, startY, fromEdge, multi, cueX, cueY, cueShown, protectSideways, slides, sliding, held, drag, finishSlide]);
   return <TabSlideBack.Provider value={slides ? slideBack : null}>
   <SwipeBackActions.Provider value={register}>
     <SwipeBackEdgeOwner.Provider value={claimEdge}>

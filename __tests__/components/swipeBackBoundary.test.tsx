@@ -16,7 +16,7 @@ const mockGesture = {
 jest.mock('react-native-gesture-handler', () => ({ Gesture: { Pan: () => mockGesture }, GestureDetector: ({ children }: any) => children }));
 import SwipeBackBoundary from '../../components/common/SwipeBackBoundary';
 import { useOwnEdgeSwipe, useSwipeBackAction } from '../../hooks/useSwipeBack';
-import { subscribeTabPeek, tabPeekKey, tabPeekReveal } from '../../navigation/tabPeek';
+import { tabPeekReveal } from '../../navigation/tabPeek';
 function Local({ back }: { back?: () => void }) { useSwipeBackAction(back); return null; }
 const swipe = (success = true) => act(() => mockGesture.onEnd.mock.calls[mockGesture.onEnd.mock.calls.length - 1][0]({ translationX: 90, translationY: 4, velocityX: 200 }, success));
 let tree: ReactTestRenderer;
@@ -67,33 +67,36 @@ test('a drag away from the edge claims back only over plain page', () => {
   down(10);
   expect(move(40).activate).toHaveBeenCalled();
 });
-test('a tab page slides off with Home kept under it, then goes back once it has left', () => {
+test('a tab page slides off over Home, then goes back once it has left', () => {
   const pop = jest.fn();
-  const peeks: (string | null)[] = [];
-  const stop = subscribeTabPeek(() => peeks.push(tabPeekKey()));
   act(() => { tree = create(<SwipeBackBoundary onBack={pop} allowIOS slide peekKey="home-1" focused><Local /></SwipeBackBoundary>); });
   const last = <T,>(fn: jest.Mock) => fn.mock.calls[fn.mock.calls.length - 1][0] as T;
+  tabPeekReveal.value = 0;
   act(() => last<(e: object) => void>(mockGesture.onStart)({ translationX: 20, y: 300 }));
-  expect(tabPeekKey()).toBe('home-1');
-  expect(tabPeekReveal.value).toBe(0);
   act(() => last<(e: object) => void>(mockGesture.onUpdate)({ translationX: 240, y: 300 }));
+  expect(tabPeekReveal.value).toBeGreaterThan(0);
   expect(pop).not.toHaveBeenCalled();
   act(() => last<(e: object, ok: boolean) => void>(mockGesture.onEnd)({ translationX: 240, translationY: 4, velocityX: 300 }, true));
+  act(() => last<() => void>(mockGesture.onFinalize)());
   expect(pop).toHaveBeenCalledTimes(1);
-  expect(tabPeekKey()).toBeNull();
-  act(() => { jest.advanceTimersByTime(400); });
   expect(tabPeekReveal.value).toBe(1);
-  expect(peeks).toEqual(['home-1', null]);
-  stop();
 });
-test('a tab page let go early stays, and Home is put away again', () => {
+test('a tab page let go early stays, and Home is hidden again', () => {
   const pop = jest.fn();
   act(() => { tree = create(<SwipeBackBoundary onBack={pop} allowIOS slide peekKey="home-1" focused><Local /></SwipeBackBoundary>); });
   const last = <T,>(fn: jest.Mock) => fn.mock.calls[fn.mock.calls.length - 1][0] as T;
   act(() => last<(e: object) => void>(mockGesture.onStart)({ translationX: 20, y: 300 }));
   act(() => last<(e: object, ok: boolean) => void>(mockGesture.onEnd)({ translationX: 40, translationY: 4, velocityX: -400 }, true));
   expect(pop).not.toHaveBeenCalled();
-  expect(tabPeekKey()).toBeNull();
-  act(() => { jest.advanceTimersByTime(200); });
-  expect(tabPeekReveal.value).toBe(1);
+  expect(tabPeekReveal.value).toBe(0);
+});
+test('a tab swipe the system takes over puts the page back', () => {
+  const pop = jest.fn();
+  act(() => { tree = create(<SwipeBackBoundary onBack={pop} allowIOS slide peekKey="home-1" focused><Local /></SwipeBackBoundary>); });
+  const last = <T,>(fn: jest.Mock) => fn.mock.calls[fn.mock.calls.length - 1][0] as T;
+  act(() => last<(e: object) => void>(mockGesture.onStart)({ translationX: 20, y: 300 }));
+  act(() => last<(e: object) => void>(mockGesture.onUpdate)({ translationX: 200, y: 300 }));
+  act(() => last<() => void>(mockGesture.onFinalize)());
+  expect(pop).not.toHaveBeenCalled();
+  expect(tabPeekReveal.value).toBe(0);
 });

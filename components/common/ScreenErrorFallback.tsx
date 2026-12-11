@@ -3,6 +3,7 @@ import { Dimensions, View, Text, Pressable, Platform, type LayoutChangeEvent } f
 import { useIsFocused, useNavigation, type ScreenLayoutArgs } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { SLIDING_TAB_BACK } from "../../navigation/tabPeek";
 import ErrorBoundary from "../ErrorBoundary";
 import { restartApp } from "../../libs/crashRecovery";
 import { ScreenNames } from "../../navigation/ScreenNames";
@@ -202,8 +203,8 @@ function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey,
   const armed = returnTrip || backToHome;
   const focused = useIsFocused();
   // iPhone: back to Home drags the page off with Home already under it, as a
-  // pushed page does. A trip back to the menu or another page keeps the
-  // release-to-go-back swipe (what is under the page there is not Home).
+  // pushed page does (navigation/tabPeek). A trip back to the menu or another
+  // page keeps the release-to-go-back swipe (what is under it is not Home).
   const slide = SLIDING_TAB_BACK && homeKey != null;
   return <SwipeBackBoundary
     isFocused={() => navigation.isFocused()}
@@ -215,8 +216,6 @@ function TabSwipeBack({ routeKey, navigation, photoSurface, backToHome, homeKey,
     focused={focused}
   >{children}</SwipeBackBoundary>;
 }
-
-const SLIDING_TAB_BACK = Platform.OS === "ios" && !Platform.isPad;
 
 // Plain JS shared with the JSX runtime (libs/jsx/surface.js).
 // eslint-disable-next-line @typescript-eslint/no-var-requires

@@ -1,4 +1,4 @@
-import React, { useCallback, useSyncExternalStore } from "react";
+import React, { useCallback, useState } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -15,7 +15,7 @@ import { homeTabEvents } from "../libs/eventBus";
 import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
 import { perfMark } from "../libs/perfTrace";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { subscribeTabPeek, tabPeekKey, tabPeekReveal } from "./tabPeek";
+import { SLIDING_TAB_BACK, tabPeekReveal } from "./tabPeek";
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -31,15 +31,26 @@ function withTabScreenBoundary(args: ScreenLayoutArgs<any, any, any, any>) {
   return args.route.name === ScreenNames.Home ? <HomePeekReveal>{scene}</HomePeekReveal> : scene;
 }
 
-const noPeek = () => null;
-
 function BottomTabNavigator() {
   const navigation = useNavigation<AppStackNavigationProp<typeof ScreenNames.Root>>();
   const { isSignedIn, needsUsername } = useAuthState();
   const { requireAuth } = useAuthActions();
   const isAuthed = isSignedIn && !needsUsername;
-  // iPhone: the tab a held swipe back is going to stays drawn under the page.
-  const peekRouteKey = useSyncExternalStore(subscribeTabPeek, Platform.OS === "ios" ? tabPeekKey : noPeek, noPeek);
+  // iPhone: Home stays drawn (hidden, frozen) under every other tab, so the
+  // swipe back to it only moves the page (navigation/tabPeek).
+  const [peekRouteKey, setPeekRouteKey] = useState<string | null>(null);
+  const screenListeners = useCallback(({ navigation: tabNav, route }: { navigation: any; route: { name: string } }) => ({
+    focus: () => {
+      if (!SLIDING_TAB_BACK) return;
+      if (route.name === ScreenNames.Home) {
+        tabPeekReveal.value = 1;
+        return;
+      }
+      tabPeekReveal.value = 0;
+      const home = tabNav.getState?.()?.routes?.find((tab: { name: string }) => tab.name === ScreenNames.Home)?.key ?? null;
+      setPeekRouteKey(home);
+    },
+  }), []);
 
   const renderTabBar = useCallback(
     (props: any) => <FloatingBottomTabBar {...props} />,
@@ -52,6 +63,7 @@ function BottomTabNavigator() {
       screenLayout={withTabScreenBoundary}
       // Read by the patched tab view (patches/@react-navigation+bottom-tabs).
       {...({ peekRouteKey } as object)}
+      screenListeners={screenListeners}
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: false,

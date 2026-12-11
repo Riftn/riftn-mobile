@@ -1,13 +1,13 @@
 diff --git a/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js b/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
-index 39d48b8..51f3171 100644
+index 39d48b8..5f2632e 100644
 --- a/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
 +++ b/node_modules/@react-navigation/bottom-tabs/lib/module/views/BottomTabView.js
 @@ -52,6 +52,9 @@ export function BottomTabView(props) {
      safeAreaInsets,
      detachInactiveScreens = Platform.OS === 'web' || Platform.OS === 'android' || Platform.OS === 'ios'
    } = props;
-+  // App patch: a tab the app is swiping back to stays attached (and unfrozen)
-+  // under the focused one, so the page can follow the finger with it behind.
++  // App patch: the tab a swipe back lands on stays attached (frozen) under the
++  // focused one, so the page can follow the finger with it already behind.
 +  const peekRouteKey = props.peekRouteKey;
    const focusedRouteKey = state.routes[state.index].key;
  
@@ -20,3 +20,13 @@ index 39d48b8..51f3171 100644
          : animationEnabled // is animation is not enabled, immediately move to inactive state
          ? tabAnims[route.key].interpolate({
            inputRange: [0, 1 - EPSILON, 1],
+@@ -221,7 +225,8 @@ export function BottomTabView(props) {
+           active: activityState,
+           enabled: detachInactiveScreens,
+           freezeOnBlur: freezeOnBlur,
+-          shouldFreeze: activityState === STATE_INACTIVE && !isPreloaded,
++          // app patch: the page kept under stays frozen (drawn, not re-rendered)
++          shouldFreeze: (activityState === STATE_INACTIVE || !isFocused && route.key === peekRouteKey) && !isPreloaded,
+           children: /*#__PURE__*/_jsx(BottomTabBarHeightContext.Provider, {
+             value: tabBarPosition === 'bottom' ? tabBarHeight : 0,
+             children: /*#__PURE__*/_jsx(Screen, {
