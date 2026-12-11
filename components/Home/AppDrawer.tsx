@@ -943,9 +943,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const tabLabels = useMemo(() => menuGroups.map((group) => t(group.labelKey, group.fallback)), [menuGroups, t]);
   // Opens on Favorites once it has something in it, otherwise on Main.
   const firstTab = withFavorites && menuGroups[0]?.items.length === 0 ? 1 : 0;
-  const [menuTab, setMenuTab] = useState(firstTab);
+  const [menuTab, setMenuTab] = useState<number | null>(null);
   const [favoritesEditOpen, setFavoritesEditOpen] = useState(false);
-  const tabIndex = Math.min(menuTab, Math.max(0, menuGroups.length - 1));
+  const tabIndex = Math.min(menuTab ?? firstTab, Math.max(0, menuGroups.length - 1));
   // The tab a held tile was lifted on. Its grid keeps the drag while the tile
   // is carried to another tab, so the finger never loses it.
   const [heldTab, setHeldTab] = useState<number | null>(null);
@@ -1235,7 +1235,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     if (!visible && !keepOnClose.current) {
       setMenuQuery("");
       setSearchOpen(false);
-      setMenuTab(firstTab);
+      setMenuTab(null);
       setOpenFolder(null);
       setFavoritesEditOpen(false);
       setMovePickerOpen(false);

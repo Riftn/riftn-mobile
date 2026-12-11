@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import AppDrawer, { HomeShortcuts } from '../../components/Home/AppDrawer';
 import { toggleHomeShortcut, writeNavOrder } from '../../libs/navOrder';
+import { writeMenuFavorites } from '../../libs/menuFavorites';
 import { storage } from '../../libs/storage';
 
 const mockDispatch = jest.fn();
@@ -118,6 +119,16 @@ const destinations = [
 ] as const;
 
 beforeEach(() => { jest.clearAllMocks(); mockSignedIn = true; mockWallet = '0xmember'; mockBalance = 500; mockDigitalPurchasesEnabled = true; mockActiveScreen = 'DM'; mockMenuLayout = 'sections'; mockLedger.enabled = false; mockLedger.balance = '0'; });
+
+it('falls back to Main when the active profile hydrates without favorites', () => {
+  mockMenuLayout = 'tabs';
+  writeMenuFavorites(['nav.profile']);
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  act(() => writeMenuFavorites([]));
+  expect(view.queryByTestId('menu-favorites-empty')).toBeNull();
+  fireEvent.press(view.getByLabelText('nav.groups.favorites'));
+  expect(view.getByTestId('menu-favorites-empty')).toBeTruthy();
+});
 
 it('keeps the Feed Builder out of the menu for now', () => {
   const view = render(<AppDrawer visible onClose={jest.fn()} />);
