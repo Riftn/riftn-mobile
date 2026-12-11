@@ -4385,6 +4385,7 @@
     "live": "EN DIRECT",
     "notBroadcasting": "Cette chaîne n'émet pas en ce moment",
     "reportedAutomatically": "Cela a été signalé automatiquement.",
+    "shareChannel": "Partager la chaîne",
     "loadFailed": "Impossible de charger les chaînes",
     "noSearchResults": "Aucune chaîne ne correspond à votre recherche",
     "noChannels": "Aucune chaîne disponible",

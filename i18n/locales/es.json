@@ -4385,6 +4385,7 @@
     "live": "EN VIVO",
     "notBroadcasting": "Este canal no está emitiendo ahora mismo",
     "reportedAutomatically": "Se ha reportado automáticamente.",
+    "shareChannel": "Compartir canal",
     "loadFailed": "No se pudieron cargar los canales",
     "noSearchResults": "Ningún canal coincide con tu búsqueda",
     "noChannels": "No hay canales disponibles",
