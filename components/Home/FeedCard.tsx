@@ -138,7 +138,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useCopy } from "react-i18next";
 import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
-import { useMediaAspect } from "../../hooks/useMediaAspect";
+import { clampAspect, rememberVideoAspect, useMediaAspect } from "../../hooks/useMediaAspect";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { isTabletPortraitFeed } from "../../libs/tablet-portrait-feed";
 import { resolveViewCount } from "../../libs/numbers.util";
@@ -873,6 +873,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     () => (isLive ? extractReplayUrl(stream) : undefined),
     [isLive, stream],
   );
+  const replayKey = !isCurrentlyLive && replayUrl ? replayUrl : undefined;
+  const posterAspect = useMediaAspect(replayKey && hasThumb ? thumbnail : undefined, replayKey);
+  const [replaySize, setReplaySize] = useState<{ url: string; ratio: number }>();
+  const onReplayAspect = useCallback((url: string, ratio: number) => {
+    rememberVideoAspect(url, ratio);
+    setReplaySize({ url, ratio });
+  }, []);
+  const replayAspect = replaySize && replaySize.url === replayKey ? clampAspect(replaySize.ratio) : posterAspect;
   const livePlayableUrl = isCurrentlyLive ? livePreviewUrl : replayUrl || null;
 
   // --- Live stats ---
@@ -2245,8 +2253,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       // The grey backing is a plain view inside: as the pressable's own fill,
       // the theme pass that styles neutral pressables as buttons gave the
       // whole screen the theme's control frame, a border around the picture.
-      className={cinematicMedia ? "relative w-full overflow-hidden" : "relative w-full h-48 rounded-xl overflow-hidden"}
-      style={cinematicMedia ? { height: Math.round((SCREEN_WIDTH * 9) / 16) } : undefined}
+      className={cinematicMedia ? "relative w-full overflow-hidden" : "relative w-full rounded-xl overflow-hidden"}
+      style={replayKey ? { aspectRatio: replayAspect } : { height: liveMediaHeight }}
     >
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#27272a" }]} />
       {livePlayableUrl && !isActuallyGated ? (
@@ -2260,6 +2268,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           isOwner={!!isOwnerPost}
           paused={livePaused}
           onViewerCount={onLiveViewerCount}
+          onReplayAspect={replayKey ? onReplayAspect : undefined}
           url={livePlayableUrl}
           thumbnail={hasThumb ? thumbnail : undefined}
           active={isVisible && isAutoplayActive && !livePaused}
