@@ -61,7 +61,7 @@ it('lets the first post supply the gap below the activity row in thin-line mode'
 
   mockThinLine = true;
   try {
-    act(() => tree.update(<StoryShelf />));
+    act(() => tree.update(<StoryShelf key="thin-line" />));
     expect(tree.root.findByType(ScrollView).props.style).toContainEqual({ marginBottom: 0 });
   } finally {
     mockThinLine = false;
