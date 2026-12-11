@@ -211,6 +211,8 @@ import { profileFeedParams } from "../libs/profileFeedOrigin";
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { ScreenNames } from "../navigation/ScreenNames";
+import StandaloneTabBar from "../navigation/StandaloneTabBar";
+import { tabBarPillTop } from "../navigation/tabBarLayout";
 import { useQuery } from "@tanstack/react-query";
 import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
@@ -303,6 +305,8 @@ const PAUSE_ZONE_END = 2 / 3;
 /** The player's button row along the bottom, and the scrubber row above it. */
 const TOOLS_HEIGHT = CHROME_SIZE;
 const SCRUB_HEIGHT = 44;
+/** Clear space between the bottom bar's pill and the viewer above it. */
+const BAR_GAP = 8;
 const EDGE_BACK_CLAIM = 20;
 const EDGE_BACK_FAIL_Y = 12;
 // iPhone too: the viewer is a transparent modal, which has no sideways pop
@@ -837,8 +841,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const [showComments, setShowComments] = useState(false);
   const { height: keyboardHeight } = useKeyboard();
   // Android resizes the screen; iOS overlays the keyboard.
+  // The viewport is taller than a page only while the bottom bar's strip has
+  // made way for the keyboard; the keyboard then covers that strip first.
   const keyboardOffset = showComments
-    ? Math.max(0, itemHeight - viewportHeight) + (Platform.OS === "ios" ? keyboardHeight : 0)
+    ? Math.max(0, itemHeight - viewportHeight + (Platform.OS === "ios" ? keyboardHeight : 0))
     : 0;
   // Comments take 75%: at half height the sheet held barely two comments.
   const splitHeight = Math.max(0, itemHeight - keyboardOffset) * 0.75;
@@ -3257,6 +3263,25 @@ const ShortsViewerScreen = () => {
   const backScrimStyle = useAnimatedStyle(() => ({
     opacity: backDrag.value > 0 ? 0.3 * (1 - swipeBackProgress(backDrag.value, SCREEN_WIDTH)) : 0,
   }));
+  // The bottom bar stays under the viewer, as in other short-video apps. The
+  // pager ends a gap above the pill, so the clip, caption, Follow and the
+  // player's buttons never sit under it, and the two never share a touch. Open
+  // comments take the whole height, as before. The strip under the pill is the
+  // viewer's own black and leaves with it; the bar itself stays put, because
+  // the page underneath has its bar in the same place.
+  const barInsets = useSafeAreaInsets();
+  const barStrip = tabBarPillTop(barInsets.bottom, Platform.OS) + BAR_GAP;
+  const barStripStyle = useAnimatedStyle(() => {
+    const leaving = Math.max(
+      miniReveal.value,
+      Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT)),
+      backDrag.value > 0 ? swipeBackProgress(backDrag.value, SCREEN_WIDTH) : 0,
+    );
+    return { opacity: leaving > 0 ? 1 - leaving : 1 };
+  }, [SCREEN_HEIGHT, SCREEN_WIDTH]);
+  const closeForBar = useCallback(() => {
+    if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
   const backReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (backReturnTimer.current) clearTimeout(backReturnTimer.current); }, []);
   const onSwipeBackSettled = useCallback(() => {
@@ -3338,6 +3363,10 @@ const ShortsViewerScreen = () => {
     setActiveClean(clean);
   }, []);
   const [commentsVisible, setCommentsVisible] = useState(false);
+  const { height: screenKeyboard } = useKeyboard();
+  // Typing a comment: the strip makes way for the keyboard. Every other time,
+  // comments included, the bar stays under the viewer.
+  const barShown = !(commentsVisible && screenKeyboard > 0);
   const topChromeOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -4294,6 +4323,23 @@ const ShortsViewerScreen = () => {
         />
       )}
       </Reanimated.View>
+      <View
+        testID="shorts-bar-strip"
+        style={[styles.barStrip, { height: barShown ? barStrip : 0 }]}
+        pointerEvents={barShown ? "box-none" : "none"}
+      >
+        <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }, barStripStyle]} />
+        {/* Kept built and only hidden while comments are open: building the
+            bar costs a noticeable moment on a phone. */}
+        <View
+          style={barShown ? StyleSheet.absoluteFill : styles.barAway}
+          pointerEvents={barShown ? "box-none" : "none"}
+          accessibilityElementsHidden={!barShown}
+          importantForAccessibility={barShown ? "auto" : "no-hide-descendants"}
+        >
+          <StandaloneTabBar docked onBeforeNavigate={closeForBar} />
+        </View>
+      </View>
     </View>
   );
 };
@@ -4301,6 +4347,8 @@ const ShortsViewerScreen = () => {
 export default ShortsViewerScreen;
 
 const styles = StyleSheet.create({
+  barStrip: { overflow: "visible" },
+  barAway: { ...StyleSheet.absoluteFillObject, display: "none" },
   playerFrame: { position: "absolute", top: 0, left: 0, right: 0 },
   matureSlide: { width: "100%", backgroundColor: "#000", justifyContent: "center", paddingHorizontal: 20 },
   container: {
