@@ -15,7 +15,7 @@ import { homeTabEvents } from "../libs/eventBus";
 import { useEdgeToEdgeMedia } from "../libs/edgeToEdgeMedia";
 import { perfMark } from "../libs/perfTrace";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
-import { SLIDING_TAB_BACK, tabPeekReveal } from "./tabPeek";
+import { SLIDING_TAB_BACK, tabBackTrace, tabPeekReveal, traceTabBack } from "./tabPeek";
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
@@ -39,6 +39,7 @@ function BottomTabNavigator() {
   // iPhone: Home stays drawn (hidden, frozen) under every other tab, so the
   // swipe back to it only moves the page (navigation/tabPeek).
   const [peekRouteKey, setPeekRouteKey] = useState<string | null>(null);
+  if (tabBackTrace.value) traceTabBack("render peekRouteKey=", peekRouteKey);
   const screenListeners = useCallback(({ navigation: tabNav, route }: { navigation: any; route: { name: string } }) => ({
     focus: () => {
       if (!SLIDING_TAB_BACK) return;
@@ -49,6 +50,7 @@ function BottomTabNavigator() {
       tabPeekReveal.value = 0;
       const home = tabNav.getState?.()?.routes?.find((tab: { name: string }) => tab.name === ScreenNames.Home)?.key ?? null;
       setPeekRouteKey(home);
+      if (tabBackTrace.value) traceTabBack("focus", route.name, "peek=", home);
     },
   }), []);
 

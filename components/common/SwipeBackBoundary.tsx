@@ -4,7 +4,7 @@ import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { completesSwipeBack, pageSwipeAllowed, settlesSwipeBack, SWIPE_BACK_EDGE, SWIPE_BACK_PAGE_DISTANCE, SWIPE_BACK_SPRING, swipeBackProgress } from '../../libs/swipe-back';
-import { tabPeekReveal } from '../../navigation/tabPeek';
+import { tabBackTrace, tabPeekReveal, traceTabBack } from '../../navigation/tabPeek';
 import { SwipeBackActions, SwipeBackEdgeOwner, SwipeBackPan, TabSlideBack, type BackAction, type ClaimEdgeSwipe, type RegisterBackAction } from '../../hooks/useSwipeBack';
 import { PagerGestureProvider } from '../../context/PagerGestureContext';
 
@@ -91,7 +91,9 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
   // itself shows nothing new. The page goes back in place only once the
   // switch has taken it off screen.
   const finishSlide = useCallback(() => {
-    if (!back()) {
+    const went = back();
+    if (tabBackTrace.value) traceTabBack('finish back()=', went, 'focused=', isFocusedRef.current?.());
+    if (!went) {
       drag.value = withSpring(0, SWIPE_BACK_SPRING);
       tabPeekReveal.value = withTiming(0, { duration: 160 });
       return;
@@ -181,6 +183,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     .onStart((event) => {
       'worklet';
       if (slides) {
+        if (tabBackTrace.value) runOnJS(traceTabBack)('start', event.translationX);
         sliding.value = true;
         held.value = true;
         drag.value = Math.max(0, event.translationX * direction);
@@ -203,6 +206,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     })
     .onEnd((event, success) => {
       'worklet';
+      if (tabBackTrace.value) runOnJS(traceTabBack)('end success=', success, 'held=', held.value, 'drag=', drag.value, 'v=', event.velocityX, 'reveal=', tabPeekReveal.value);
       if (held.value) {
         held.value = false;
         sliding.value = false;
@@ -211,6 +215,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
           tabPeekReveal.value = withTiming(1, { duration: 160 });
           drag.value = withSpring(screenWidth, { ...SWIPE_BACK_SPRING, velocity: Math.max(0, velocity) }, (finished) => {
             'worklet';
+            if (tabBackTrace.value) runOnJS(traceTabBack)('spring off finished=', !!finished);
             if (finished) runOnJS(finishSlide)();
           });
         } else {
@@ -224,6 +229,7 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
     })
     .onFinalize(() => {
       'worklet';
+      if (tabBackTrace.value) runOnJS(traceTabBack)('finalize held=', held.value, 'drag=', drag.value);
       // Ended without onEnd (taken by the system): put the page back.
       if (held.value) {
         held.value = false;

@@ -21,3 +21,9 @@ export const SLIDING_TAB_BACK = Platform.OS === "ios" && !Platform.isPad;
  * rising as the page is swiped off, 1 whenever Home is the open tab.
  */
 export const tabPeekReveal = makeMutable(1);
+
+// TEMP trace for the simulator tour (removed before merge).
+export const tabBackTrace = makeMutable(0);
+export function traceTabBack(...parts: unknown[]) {
+  console.error(`[tab-back] ${parts.map((p) => (typeof p === "number" ? Math.round(p) : String(p))).join(" ")}`);
+}
