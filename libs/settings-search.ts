@@ -42,6 +42,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'profile', anchor: 'profile-settings', label: 'Profile Settings', labelKey: 'settings.profileSettings', keywords: 'edit avatar picture display name username bio' },
   { tab: 'profile', anchor: 'profile-settings', label: 'Social Links', labelKey: 'settings.socialLinks', keywords: 'twitter x instagram tiktok youtube discord telegram' },
   { tab: 'profile', anchor: 'badge-museum', label: 'Badge Museum', labelKey: 'badgeMuseum.title', keywords: 'badges milestones museum medals trophies achievements show on my profile hide view my badges progress' },
+  { tab: 'profile', anchor: 'account-type', label: 'Account type', labelKey: 'accountType.title', keywords: 'personal creator business category contact email professional brand shop' },
+  { tab: 'profile', anchor: 'github-link', label: 'GitHub', keywords: 'github git code developer connect verify link account' },
   { tab: 'profile', anchor: 'sign-in', label: 'Sign-in email', labelKey: 'settings.emailSignIn', keywords: 'email login log in sign in code password without wallet' },
   { tab: 'profile', anchor: 'ens',label: 'ENS name', labelKey: 'settings.ensHandle', keywords: 'ens domain eth alias verified handle' },
   { tab: 'profile', anchor: 'fediverse', label: 'Fediverse', labelKey: 'fediverse.title', keywords: 'mastodon activitypub federation handle follow decentralised' },

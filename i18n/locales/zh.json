@@ -8805,6 +8805,28 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "ledger": {
+      "allTime": "所有时间",
+      "title": "收入账簿",
+      "subtitle": "每个收入数字后的每个条目，带有查看链接",
+      "error": "账簿无法加载。",
+      "all": "所有",
+      "summary": "{{entries}} 条目 · {{total}} · {{proven}} 有一个链上交易 · {{range}}",
+      "empty": "本窗口内没有收入条目。",
+      "payments": "{{n}} 支付",
+      "paymentOne": "1 笔支付",
+      "private": "离线记录",
+      "more": "显示更多 ({{left}})",
+      "addresses": "查看地址",
+      "footnote": "链上条目链接到交易本身。卡支付和计划发票没有公开记录，因此它们以每天的总额和支付的数量显示。美元金额使用每笔支付的价格显示历史金额，使用今天的价格显示实时 代币 支付金额，如“什么被计算入账”部分所述。",
+      "missing": "不在此账簿中，因为它们无法读取： {{sources}}。"
+    },
+    "taxLedger": {
+      "title": "Token 税收日志",
+      "subtitle": "2021-23年间的每个烧毁、持有者付款和运营付款，带有查看的链接",
+      "summary": "{{entries}}行 · {{total}}每天在BNB价格 · 每行可在BscScan查看",
+      "empty": "这里什么都没有显示。"
+    },
     "agents": {
       "title": "MCP 智能体",
       "total": "总计",

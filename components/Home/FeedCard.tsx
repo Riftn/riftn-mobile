@@ -2781,7 +2781,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             ? () => requireAuth(() => navigation.navigate(ScreenNames.LiveChat, { sharedLiveTokenId: String(tokenId) }))
             : undefined}
           onShareAsImage={handleSharePress}
-          onShareToMoment={isLive && isPublicPost && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
+          // Any public post the ⋯ menu could put on a Moment, not just lives.
+          onShareToMoment={isPublicPost && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
             ? () => requireAuth(() => openPostMoment(Number(tokenId)))
             : undefined}
           embedTokenId={isPublicPost ? tokenId : undefined}

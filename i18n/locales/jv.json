@@ -8832,6 +8832,28 @@
     "loadFailed": "Ora bisa ngemot acara"
   },
   "stats": {
+    "ledger": {
+      "allTime": "saben wanci",
+      "title": "Ledger omzet",
+      "subtitle": "Saben entri ing balik omzet, karo link kanggo ngecek",
+      "error": "Ledger ora bisa diisi saiki.",
+      "all": "Saben",
+      "summary": "{{entries}} entri · {{total}} · {{proven}} karo entri transaksi on-chain · {{range}}",
+      "empty": "Tidak ada entri omzet ing jendela iki.",
+      "payments": "{{n}} pembayaran ing dina iku",
+      "paymentOne": "1 pembayaran ing dina iku",
+      "private": "rekaman off-chain",
+      "more": "Tampilan luwih ({{left}})",
+      "addresses": "Alamat kanggo diuji",
+      "footnote": "Entri on-chain nyambung marang transaksi dhewe. Pembayaran karcis lan faktur rekening ora ana rekaman publik, jadi muncul minangka total dina lan jumlah pembayaran sing ngisi. Jumlah ing USD nggunakake harga ing dina kanggo sejarah lan harga saiki kanggo pembayaran token, sawise dijabarkan ing \"Apa sing dihitung\".",
+      "missing": "Ora ana ing ledger iki saiki amarga ora bisa dibaca: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Buku tabungan pajak token",
+      "subtitle": "Setiap bakar, pembayaran pambayang lan pembayaran operasi saka 2021-23, karo tautan kanggo ngecek",
+      "summary": "{{entries}} bar · {{total}} ing harga BNB ing setiap dina · setiap bar bisa dicek ing BscScan",
+      "empty": "Ora ana kanggo ditampilkeun."
+    },
     "agents": {
       "title": "agen MCP",
       "totalHint": "wis digawe nganti saiki",

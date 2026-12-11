@@ -8863,6 +8863,28 @@
     "loadFailed": "Ruwaykunata mana chaqnayta atikunchu"
   },
   "stats": {
+    "ledger": {
+      "allTime": "llapa pacha",
+      "title": "Qullqimanta imakunamanta",
+      "subtitle": "Qullqimanta sapaq rikuq, linkiwan rikuyta atispa",
+      "error": "Qullqimanta kargayta atisqachu mana.",
+      "all": "Llapan",
+      "summary": "{{entries}} rikuq · {{total}} · {{proven}} blockchain transaksyuwan · {{range}}",
+      "empty": "Mana qullqi rikuq kay ventanapi.",
+      "payments": "{{n}} pagukuna chay punchawpi",
+      "paymentOne": "1 pagu chay punchawpi",
+      "private": "blockchain mana kaypi",
+      "more": "Aswan rikuy ({{left}} llaqtaq)",
+      "addresses": "Seña rikuyta atispa",
+      "footnote": "Blockchain rikuqkuna transaksyuman linkisqa. Tarjeta pagukuna asnakuna plankunapas mana publiku rikuqchu, chaymi sapaq punchawpa llapa asnakuna asnakuna pagukunapas rikurinkuña. Dolarkunapi qullqikuna punchawpa presyuwan historyapaq asnakuna hoy presyuwan fichas nisqakuna pagukuna, \"Imakunata qatisqa\" abajopi rikuq.",
+      "missing": "Mana kay qullqipi kunan pacha chayta rikuyta atisqachu: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token impuesto qullqimanta",
+      "subtitle": "Sapaq quema, apachiq pagukuna asnakuna operasyon pagukuna 2021–23 manta, linkiwan rikuyta atispa",
+      "summary": "{{entries}} linea · {{total}} BNB presyuwan sapaq punchawpi · sapaq linea BscScan pi rikuyta atispa",
+      "empty": "Mana rikuyta atispa."
+    },
     "agents": {
       "title": "Agentes MCP",
       "total": "Tukuy",

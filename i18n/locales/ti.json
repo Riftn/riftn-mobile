@@ -8832,6 +8832,28 @@
     "loadFailed": "ዝግጅታት ክጽዓኑ ኣይከኣሉን"
   },
   "stats": {
+    "ledger": {
+      "allTime": "ሙሉእ ግዜ",
+      "title": "ናይ ኣታዊ መራሒ",
+      "subtitle": "ሓንቲ ሓንቲ ምዝገባ ኣብ ሓድሕድ ምስ ሊንክ ንምርካብ",
+      "error": "Ledger ሕጂ ክሕመል ኣይክኢሉን።",
+      "all": "ኩሉ",
+      "summary": "{{entries}} ምዝገባ · {{total}} · {{proven}} ምስ on-chain transaction · {{range}}",
+      "empty": "ኣብዚ ሓይሊ ምንም revenue entries የለን።",
+      "payments": "{{n}} ክፍሊት ዚ መዓልቲ",
+      "paymentOne": "1 ክፍያ ያ ቀን",
+      "private": "ናይ ምስሊ መግለጺ",
+      "more": "ሕቅ ተወሳኺ ({{left}} ተሪፈ)",
+      "addresses": "ስያፍ ምርመራ",
+      "footnote": "On-chain entries ናብ ሕግዋ ሥራሕ ራሕዋ ይሕብር። Card payments እና plan invoices ህዝባዊ መዝገብ የላቸውም፣ ስለዚህ እንደ ሕግዋ ጠቅላላ እና ምን ያህል ክፍያዎች ተሰራ ይታያሉ። በዩኤስዲ ውስጥ ያሉ መጠኖች ታሪክ ላይ ያለውን ዋጋ እና ዛሬ ዋጋ ለ live ምልክታት ክፍያዎች ይጠቀማሉ፣ በ \"ምን ይቆጠራል\" ስር እንደተገለጸው።",
+      "missing": "በዚህ ሊዝገር ውስጥ አሁን ስላልነበሩ ሊነበቡ አልቻሉም: {{sources}}።"
+    },
+    "taxLedger": {
+      "title": "ናይ ቶከን ግብሪ LEDger",
+      "subtitle": "ሁሉም burn፣ holder payout እና operations payout ከ 2021–23፣ በ BscScan ላይ ለመፈተሽ ሊንክ ጋር",
+      "summary": "{{entries}} መስመሮች · {{total}} በ BNB ዋጋ በእያንዳንዱ ቀን · ሁሉም መስመር በ BscScan ላይ ሊፈተሽ ይችላል",
+      "empty": "እዚህ ለማሳየት ምንም ነገር የለም።"
+    },
     "agents": {
       "title": "MCP ወከልቲ",
       "total": "ጠቕላላ",

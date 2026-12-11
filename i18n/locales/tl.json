@@ -8898,6 +8898,28 @@
     "loadFailed": "Hindi ma-load ang mga event"
   },
   "stats": {
+    "ledger": {
+      "allTime": "sa buong oras",
+      "title": "Ang ledger ng kita",
+      "subtitle": "Ang bawat entry sa likod ng figure ng kita, na may link para sa pagtatanong",
+      "error": "Ang ledger ay hindi maaaring mag-load ngayon.",
+      "all": "Ang lahat",
+      "summary": "{{entries}} entries · {{total}} · {{proven}} na may on-chain transaction · {{range}}",
+      "empty": "Walang entry ng kita sa window na ito.",
+      "payments": "{{n}} na bayad bawat araw",
+      "paymentOne": "1 pagbabayad sa araw na iyon",
+      "private": "off - chain na rekord",
+      "more": "Magpakita pa ({{left}} pakaliwa)",
+      "addresses": "Mga address na susuriin",
+      "footnote": "Ang mga on - chain na entry ay nagli - link sa mismong transaksyon. Ang mga pagbabayad ng card at mga invoice ng plano ay walang pampublikong rekord, kaya lumilitaw ang mga ito bilang kabuuan ng bawat araw at kung gaano karaming mga pagbabayad ang gumawa nito. Ang mga halaga sa USD ay gumagamit ng presyo sa araw para sa kasaysayan at presyo ngayon para sa mga live na pagbabayad ng token, tulad ng inilarawan sa ilalim ng \"Ano ang binibilang\".",
+      "missing": "Hindi sa ledger na ito ngayon dahil hindi sila mabasa:{{sources}}."
+    },
+    "taxLedger": {
+      "title": "Ledger ng buwis sa token",
+      "subtitle": "Bawat paso, payout ng may - ari at payout ng operasyon mula 2021 -23, na may link para suriin ito",
+      "summary": "{{entries}}line · {{total}} sa presyong BNB kada araw · bawat linya na puwedeng i - check sa BscScan",
+      "empty": "Walang maipakita dito."
+    },
     "agents": {
       "title": "Mga ahente ng MCP",
       "total": "Kabuuan",

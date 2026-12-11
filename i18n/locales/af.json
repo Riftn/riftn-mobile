@@ -8865,6 +8865,28 @@
     "loadFailed": "Kon nie geleenthede laai nie"
   },
   "stats": {
+    "ledger": {
+      "allTime": "al die tyd",
+      "title": "Inkomste ledger",
+      "subtitle": "Elke inskrywing agter die inkomste figuur, met 'n skakel om dit te kontrolear",
+      "error": "Die ledger kon nie gelas word nie.",
+      "all": "Almal",
+      "summary": "{{entries}} inskrywings · {{total}} · {{proven}} met 'n on-lyn transaksie · {{range}}",
+      "empty": "Geen inkomste-inskrywings in hierdie venster.",
+      "payments": "{{n}} betalings daardie dag",
+      "paymentOne": "1 betaling daardie dag",
+      "private": "Off-chain rekord",
+      "more": "Toon meer ({{left}} oorblyfs)",
+      "addresses": "Adressse om te kontrolear",
+      "footnote": "On-chain inskrywings skakel na die transaksie self. Kaartbetaling en plan fakture het geen openbare rekord nie, dus verskyn hulle as elke dag se totaal en hoeveel betalings dit opgebou het. Bedrae in VSA gebruik die prys op daardie dag vir geskiedenis en vandag se prys vir lewende tokens, soos beskryf onder “Wat word gereken”.",
+      "missing": "Nie in hierdie rekord nou omdat hulle nie gelees kon word nie: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token belastingrekord",
+      "subtitle": "Elke verbranding, houeruitkering en operasionele uitkering van 2021–23, met 'n skakel om dit te kontrolear",
+      "summary": "{{entries}} lynne · {{total}} by die BNB-pries op elke dag · elke lyn kontrooleerbaar op BscScan",
+      "empty": "Niks om hier te wys nie."
+    },
     "agents": {
       "title": "MCP-agente",
       "total": "Totaal",

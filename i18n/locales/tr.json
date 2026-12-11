@@ -9024,6 +9024,28 @@
     "loadFailed": "Etkinlikler yüklenemedi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "tüm zamanlar",
+      "title": "Gelir defteri",
+      "subtitle": "Gelir rakamının arkasındaki her kayıt, kontrol etmek için bir bağlantıyla",
+      "error": "Defter şu anda yüklenemedi.",
+      "all": "Tümü",
+      "summary": "{{entries}} kayıt · {{total}} · {{proven}} tanesi zincir üstü işlemli · {{range}}",
+      "empty": "Bu dönemde gelir kaydı yok.",
+      "payments": "O gün {{n}} ödeme",
+      "paymentOne": "O gün 1 ödeme",
+      "private": "zincir dışı kayıt",
+      "more": "Daha fazla göster ({{left}} kaldı)",
+      "addresses": "Kontrol edilecek adresler",
+      "footnote": "Zincir üstü kayıtlar doğrudan işlemin kendisine bağlanır. Kart ödemeleri ve plan faturalarının herkese açık bir kaydı yoktur, bu yüzden her günün toplamı ve bunu oluşturan ödeme sayısı olarak görünürler. USD tutarları, “Neler sayılıyor” bölümünde anlatıldığı gibi geçmiş için o günün fiyatını, canlı jeton ödemeleri için bugünün fiyatını kullanır.",
+      "missing": "Okunamadıkları için şu anda bu defterde yok: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token vergisi defteri",
+      "subtitle": "2021–23 arasındaki her yakım, sahip ödemesi ve operasyon ödemesi, kontrol etmek için bir bağlantıyla",
+      "summary": "{{entries}} satır · her günün BNB fiyatıyla {{total}} · her satır BscScan’de kontrol edilebilir",
+      "empty": "Burada gösterilecek bir şey yok."
+    },
     "agents": {
       "title": "MCP ajanları",
       "total": "Toplam",

@@ -8832,6 +8832,28 @@
     "loadFailed": "Neizdevās ielādēt pasākumus"
   },
   "stats": {
+    "ledger": {
+      "allTime": "visu laiku",
+      "title": "Ieņēmumu Virsgrāmata",
+      "subtitle": "Katrs ieraksts aiz ieņēmumu rādītāja ar saiti, lai to pārbaudītu",
+      "error": "Virsgrāmatu pašlaik nevarēja ielādēt.",
+      "all": "Viss",
+      "summary": "{{entries}} ieraksti · {{total}} · {{proven}} ar ķēdes transakciju · {{range}}",
+      "empty": "Šajā logā nav ieņēmumu ierakstu.",
+      "payments": "{{n}} maksājumi tajā dienā",
+      "paymentOne": "1 maksājums tajā dienā",
+      "private": "ārpusķēdes ieraksts",
+      "more": "Rādīt vairāk ({{left}} pa kreisi)",
+      "addresses": "Pārbaudāmās adreses",
+      "footnote": "Ķēdē esošie ieraksti ir saistīti ar pašu darījumu. Karšu maksājumiem un plāna rēķiniem nav publiska ieraksta, tāpēc tie tiek parādīti kā katras dienas kopsumma un cik daudz maksājumu tika veikti. Summas ASV dolāros izmanto dienas cenu par vēsturi un šodienas cenu tiešajiem žetoni maksājumiem, kā aprakstīts sadaļā \"Kas tiek skaitīts\".",
+      "missing": "Pašlaik nav šajā virsgrāmatā, jo tos nevarēja lasīt: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Marķiera nodokļu Virsgrāmata",
+      "subtitle": "Katra sadegšana, īpašnieka izmaksa un darbības izmaksa no 2021. līdz 23. gadam ar saiti, lai to pārbaudītu",
+      "summary": "{{entries}} līnijas · {{total}} par BNB cenu katru dienu · katra līnija, kas pārbaudāma vietnē BscScan",
+      "empty": "Šeit nav ko rādīt."
+    },
     "agents": {
       "title": "MCP aģenti",
       "total": "Kopā",

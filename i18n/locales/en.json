@@ -8357,6 +8357,28 @@
     "loadFailed": "Couldn't load events"
   },
   "stats": {
+    "ledger": {
+      "allTime": "all time",
+      "title": "Revenue ledger",
+      "subtitle": "Every entry behind the revenue figure, with a link to check it",
+      "error": "The ledger could not be loaded right now.",
+      "all": "All",
+      "summary": "{{entries}} entries · {{total}} · {{proven}} with an on-chain transaction · {{range}}",
+      "empty": "No revenue entries in this window.",
+      "payments": "{{n}} payments that day",
+      "paymentOne": "1 payment that day",
+      "private": "off-chain record",
+      "more": "Show more ({{left}} left)",
+      "addresses": "Addresses to check",
+      "footnote": "On-chain entries link to the transaction itself. Card payments and plan invoices have no public record, so they appear as each day’s total and how many payments made it up. Amounts in USD use the price on the day for history and today’s price for live token payments, as described under “What is counted”.",
+      "missing": "Not in this ledger right now because they could not be read: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token tax ledger",
+      "subtitle": "Every burn, holder payout and operations payout from 2021–23, with a link to check it",
+      "summary": "{{entries}} lines · {{total}} at the BNB price on each day · every line checkable on BscScan",
+      "empty": "Nothing to show here."
+    },
     "chart": {
       "daily": "Visitors per day",
       "dailyHint": "unique visitors per day",

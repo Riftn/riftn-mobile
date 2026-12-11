@@ -8863,6 +8863,28 @@
     "loadFailed": "Ayikwazanga ukulayisha imicimbi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "lonke isikhathi",
+      "title": "Ilebhisi lomvuzo",
+      "subtitle": "Okufakwe ngasinye ngemuva kwenani lomvuzo, kunesikhonkwane sokuyihlola",
+      "error": "Ilebhisi ayikwazanga ukuloada ngalesi sikhathi.",
+      "all": "Konke",
+      "summary": "{{entries}} okufakwe · {{total}} · {{proven}} kunomsebenzi we-on-chain · {{range}}",
+      "empty": "Hakuna mifumo ya mapato kwenye hii.",
+      "payments": "{{n}} mapato ya siku hiyo",
+      "paymentOne": "1 mapato ya siku hiyo",
+      "private": "rekodi ya kinyume cha mifumo",
+      "more": "Ona zaidi ({{left}} iliyobaki)",
+      "addresses": "Mawasiliano ya kufikia",
+      "footnote": "Mifumo ya kufikia inaonyesha mwenyewe. Mapato ya kadi na mapato ya mpango hayana rekodi ya umma, kwa hivyo huonekana kama jumla ya siku ya leo na idadi ya mapato yaliyofanya kazi. Mapato katika Dola za Marekani yanatumika kwa ajili ya historia na bei ya leo kwa mapato ya amathokheni ya sasa, kama ilivyoelezwa chini ya “Nini kinachojumuishwa”.",
+      "missing": "Si katika hii kwa sasa kwa sababu haikuweza kurekodiwa: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Ledger ya kodi ya token",
+      "subtitle": "Kila uondoaji, mapato ya wafanyakazi na mapato ya shughuli kutoka 2021-23, na linki ya kuchunguza",
+      "summary": "{{entries}} mwelekeo · {{total}} kwa bei ya BNB kwenye kila siku · kila mwelekeo kinachunguzwa kwenye BscScan",
+      "empty": "Hakuna kitu kinachoonyesha hapa."
+    },
     "agents": {
       "title": "Ama-ejenti e-MCP",
       "total": "Ingqikithi",

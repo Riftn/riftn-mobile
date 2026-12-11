@@ -64,6 +64,11 @@ import MessagesPanel from "../components/Settings/MessagesPanel";
 import TeamPanel from "../components/Settings/TeamPanel";
 import ProfilesSection from "../components/Settings/ProfilesSection";
 import BadgeMuseumSection from "../components/Settings/BadgeMuseumSection";
+import AccountTypeSection from "../components/Profile/AccountTypeSection";
+import GithubLinkRow from "../components/Profile/GithubLinkRow";
+
+// Brand name, the same in every language.
+const GITHUB_BRAND = "GitHub";
 import EnsHandleSection from "../components/Settings/EnsHandleSection";
 import FediverseHandleSection from "../components/Settings/FediverseHandleSection";
 import SignedFollowsSection from "../components/Settings/SignedFollowsSection";
@@ -324,6 +329,25 @@ const AccountSettingsScreen: React.FC<any> = ({ navigation, route }) => {
       {/* Badge Museum: off by default, so this is its home until it is
           switched on for the profile. Saves on its own. */}
       {isSignedIn ? <BadgeMuseumSection /> : null}
+
+      {/* Personal, Creator or Business, right under the Badge Museum as on
+          web Settings. Also on Edit profile; both save the same way. */}
+      {isSignedIn ? (
+        <SettingsSection label={t("accountType.title")} icon="Briefcase" anchor="account-type">
+          <View className="px-4 pt-1 pb-1">
+            <AccountTypeSection showTitle={false} />
+          </View>
+        </SettingsSection>
+      ) : null}
+
+      {/* GitHub, proven by signing in to it (never typed). Also on Edit profile. */}
+      {isSignedIn ? (
+        <SettingsSection label={GITHUB_BRAND} icon="Link2" anchor="github-link">
+          <View className="px-4 py-3">
+            <GithubLinkRow />
+          </View>
+        </SettingsSection>
+      ) : null}
 
       {/* Between the profile rows and ENS, where web puts it: an email a
           wallet account can log in with instead of a signature. */}

@@ -8858,6 +8858,28 @@
     "loadFailed": "Nepavyko įkelti renginių"
   },
   "stats": {
+    "ledger": {
+      "allTime": "visos laiko",
+      "title": "Pajamų sąskaita",
+      "subtitle": "Kiekvienas įrašas už pajamų rodiklį, su nuoroda, kaip jį peržiūrėti",
+      "error": "Sąskaita negali būti įkelta dabar.",
+      "all": "Visi",
+      "summary": "{{entries}} įrašai · {{total}} · {{proven}} su sąmonės sąlygojimo transakcija · {{range}}",
+      "empty": "Šiame lange nėra pajamų įrašų.",
+      "payments": "{{n}} mokėjimai dieną",
+      "paymentOne": "1 mokėjimas dieną",
+      "private": "išorinė sąskaita",
+      "more": "Rodyti daugiau ({{left}})",
+      "addresses": "Sąrašas, kurį peržiūrėti",
+      "footnote": "Sąmonės įrašai nuoroda tiesiogiai link transakcijos.  Kortelės mokėjimai ir planų faktūros neturi viešosios sąrašo, todėl jie atrodo kaip dienos suma ir kiek mokėjimų sudarė ją.  USD sumos naudoja dienos kainą istorijoje ir šiandienos kainą žetonų mokėjimams, kaip aprašyta „Ką skaitoma“.",
+      "missing": "Šiame sąraše dabar nėra, nes jie negalėjo būti peržiūrėti: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Tokeno mokesčių sąrašas",
+      "subtitle": "Visi sudegimai, savininkų mokėjimai ir operacijų mokėjimai nuo 2021–23, su nuoroda, kaip patikrinti",
+      "summary": "{{entries}} eilutės · {{total}} kiekvieną dieną BNB kainoje · kiekvieną eilutę galima peržiūrėti BscScan",
+      "empty": "Čia nieko nėra."
+    },
     "agents": {
       "title": "MCP agentai",
       "total": "Iš viso",

@@ -8828,6 +8828,28 @@
     "loadFailed": "An kasa loda abubuwan"
   },
   "stats": {
+    "ledger": {
+      "allTime": "duk lokacin",
+      "title": "Kudin shiga ledger",
+      "subtitle": "Kowane shigarwa a bayan adadin kudaden shiga, tare da hanyar haɗi don duba shi",
+      "error": "Ba za a iya ɗora ledger ba a yanzu.",
+      "all": "Duka",
+      "summary": "{{entries}} shigarwa · {{total}} · {{proven}} tare da ma'amala ta kan sarkar (on-chain) · {{range}}",
+      "empty": "Babu shigarwar kudaden shiga a wannan lokacin.",
+      "payments": "{{n}} biya a waccan rana",
+      "paymentOne": "Biyan kuɗi 1 a waccan rana",
+      "private": "bayanan da ba su kan sarkar ba (off-chain)",
+      "more": "Nuna ƙari ({{left}} ne suka rage)",
+      "addresses": "Adiresoshin da za a duba",
+      "footnote": "Shigarwar kan sarkar tana nuna hanyar haɗi zuwa ma'amalar kanta. Biyan kuɗi ta kati da takardun kuɗi na tsari ba su da bayanan jama'a, don haka suna bayyana a matsayin jimillar kowace rana da adadin biyan kuɗin da aka yi. Adadin da ke cikin USD suna amfani da farashin ranar don tarihi da kuma farashin yau don biyan kuɗin isassun na kai tsaye, kamar yadda aka bayyana a ƙarƙashin \"Abin da ake ƙidaya\".",
+      "missing": "Ba sa cikin wannan littafin a yanzu saboda ba a iya karanta su ba: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Littafin harajin token",
+      "subtitle": "Kowane ƙonewa, biyan kuɗin masu riƙe da token, da biyan kuɗin ayyuka daga 2021–23, tare da hanyar haɗi don duba shi",
+      "summary": "{{entries}} layuka · {{total}} a farashin BNB a kowace rana · kowane layi ana iya duba shi a BscScan",
+      "empty": "Babu abin da za a nuna a nan."
+    },
     "agents": {
       "title": "Wakilan MCP",
       "total": "Jimilla",

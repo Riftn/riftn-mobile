@@ -8836,6 +8836,28 @@
     "loadFailed": "Kunne ikke indlæse arrangementer"
   },
   "stats": {
+    "ledger": {
+      "allTime": "alle tid",
+      "title": "Indtægtsbog",
+      "subtitle": "Hver indgang bagved indtægtsfiguren, med en link til at tjekke det",
+      "error": "Bogen kunne ikke lastes nu.",
+      "all": "Alle",
+      "summary": "{{entries}} indgange · {{total}} · {{proven}} med en on-chain transaktion · {{range}}",
+      "empty": "Ingen indtægtsindgange i dette vindue.",
+      "payments": "{{n}} betalinger den dag",
+      "paymentOne": "1 betaling den dag",
+      "private": "Off-chain-registrering",
+      "more": "Vis mere ({{left}} tilbage)",
+      "addresses": "Omdiriger til at kontrollere",
+      "footnote": "Transaktioner på blockchain er tilgængelige. Kortbetalinger og planer har ingen offentlig registrering, så de fremgår kun som dagens samlede beløb og hvor mange betalinger, der har bidraget til det. Beløb i USD bruger prisen på den pågældende dag for historiske oplysninger og dagens pris for live tokens, som beskrives under \"Hvad der tælles\".",
+      "missing": "Intet i denne regnskab nu, fordi det ikke kunne læses: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-skatteregnskab",
+      "subtitle": "Hver ødelæggelse, ejerbelønning og driftsbetaling fra 2021-23, med en link til at kontrollere det",
+      "summary": "{{entries}} linjer · {{total}} på BNB-prisen på hver dag · hver linje kan kontrolleres på BscScan",
+      "empty": "Intet at vise her."
+    },
     "agents": {
       "title": "MCP-agenter",
       "total": "I alt",

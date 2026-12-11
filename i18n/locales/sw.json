@@ -8879,6 +8879,28 @@
     "loadFailed": "Imeshindwa kupakia matukio"
   },
   "stats": {
+    "ledger": {
+      "allTime": "wote wakati",
+      "title": "Ledger ya mapato",
+      "subtitle": "Kila kazi iliyofuata kwa mapato, na link ili kujua zaidi",
+      "error": "Ledger haikuweza kukatwa sasa.",
+      "all": "Wote",
+      "summary": "{{entries}} maingi · {{total}} · {{proven}} kwa mkataba wa kijiometri · {{range}}",
+      "empty": "Hakuna maingizo ya mapato katika mwelekeo huu.",
+      "payments": "{{n}} mapato ya siku hiyo",
+      "paymentOne": "1 mapato ya siku hiyo",
+      "private": "rekodi ya kinyume",
+      "more": "Tangaza zaidi ({{left}} iliyobaki)",
+      "addresses": "Wima za kuchunguza",
+      "footnote": "Maingizo ya kijiometri yanayohusiana yanahusiana na mkataba wake mwenyewe. Mapato ya kadi na mapato ya mkopo ya mkopo hayana rekodi ya umma, kwa hivyo hutokea kama jumla ya siku moja na ni mapato yote yaliyofanya kazi. Maadili katika Dola za Marekani yanatumika kwa ajili ya historia na bei ya sasa ya tokeni kwa mapato ya sasa, kama ilivyoelezwa chini ya “Nini kinachojadiliwa?”.",
+      "missing": "Haijatokea katika ledgani hii sasa kwa sababu haikuweza kurejea: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Ledgani la kodi ya token",
+      "subtitle": "Kila kuchemka, mapato ya wafanyikazi na mapato ya shughuli kutoka 2021-23, na linki ya kujaribu",
+      "summary": "{{entries}} safu · {{total}} kwa bei ya BNB kwa kila siku · kila safu inaweza kujaribiwa kwenye BscScan",
+      "empty": "Hakuna kitu kinachowezekana kufichua hapa."
+    },
     "agents": {
       "title": "Ajenti za MCP",
       "total": "Jumla",

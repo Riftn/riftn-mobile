@@ -8862,6 +8862,28 @@
     "loadFailed": "Az események betöltése sikertelen"
   },
   "stats": {
+    "ledger": {
+      "allTime": "mindig",
+      "title": "Bevétel könyvelése",
+      "subtitle": "Mindaz, ami a bevétel számának mögött van, egy linkkel a megtekintéséhez",
+      "error": "A könyvelő most nem tudódott betölteni.",
+      "all": "Összes",
+      "summary": "{{entries}} bejegyzés · {{total}} · {{proven}} az on-chain transzakcióval · {{range}}",
+      "empty": "Ebben az időszakban nincs bevételbejegyzés.",
+      "payments": "{{n}} fizetés aznap",
+      "paymentOne": "1 fizetés aznap",
+      "private": "off-chain feljegyzés",
+      "more": "Továbbiak megjelenítése ({{left}} maradt)",
+      "addresses": "Ellenőrizendő címek",
+      "footnote": "A láncban szereplő bejegyzések magához a tranzakcióhoz kapcsolódnak. A kártyás fizetéseknek és a tervszámláknak nincs nyilvános nyilvántartása, így az egyes napok teljes összegeként és a befizetések számaként jelennek meg. Az USD-ben megadott összegek a napi árat használják az előzményekhez és a mai árat az élő tokenek, a „Mi számít” részben leírtak szerint.",
+      "missing": "Jelenleg nincs ebben a főkönyvben, mert nem lehet olvasni őket: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token adó főkönyv",
+      "subtitle": "Minden égési sérülésért, tulajdonosért és műveletért járó kifizetés 2021-23 között, egy hivatkozással ellenőrizve",
+      "summary": "{{entries}} lines · {{total}} a BNB áron minden nap · minden sor ellenőrizhető a BscScan-en",
+      "empty": "Semmi nincs itt."
+    },
     "agents": {
       "title": "MCP ügynökök",
       "total": "Összesen",

@@ -8865,6 +8865,28 @@
     "loadFailed": "Bûyer nehatin barkirin"
   },
   "stats": {
+    "ledger": {
+      "allTime": "hemû dem",
+      "title": "Deftera dahatê",
+      "subtitle": "Her tomara li pişt hejmara dahatê, bi girêdanekê ji bo kontrolkirinê",
+      "error": "Defter niha nehat barkirin.",
+      "all": "Hemû",
+      "summary": "{{entries}} tomar · {{total}} · {{proven}} bi danûstendineke li ser zincîrê · {{range}}",
+      "empty": "Di vê navberê de tu tomara dahatê tune ye.",
+      "payments": "Wê rojê {{n}} dravdan",
+      "paymentOne": "Wê rojê 1 dravdan",
+      "private": "tomara derveyî zincîrê",
+      "more": "Zêdetir nîşan bide ({{left}} man)",
+      "addresses": "Navnîşanên ji bo kontrolê",
+      "footnote": "Tomarên li ser zincîrê rasterast bi danûstendinê ve girêdayî ne. Dravdanên bi kartê û fatûreyên planê qeyda giştî tune ne, ji ber vê ew wekî tevahiya her rojê û hejmara dravdanên ku ew pêk anîn xuya dibin. Mîqdarên bi USD ji bo dîrokê bihaya wê rojê û ji bo dravdanên token yên zindî bihaya îro bi kar tînin, wekî ku di bin “Çi tê hesibandin” de hatiye ravekirin.",
+      "missing": "Niha ne di vê defterê de ne ji ber ku nehatin xwendin: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Deftera baca tokenê",
+      "subtitle": "Her şewitandin, dravdana xwedanan û dravdana xebitandinê ji 2021–23, bi girêdanekê ji bo kontrolkirinê",
+      "summary": "{{entries}} rêz · {{total}} bi bihaya BNB ya her rojê · her rêz li ser BscScan tê kontrolkirin",
+      "empty": "Li vir tiştek tune ku were nîşandan."
+    },
     "agents": {
       "title": "Ajantên MCP",
       "total": "Hemû",

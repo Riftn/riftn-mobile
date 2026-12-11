@@ -8850,6 +8850,28 @@
     "loadFailed": "Tadbirlarni yuklab bo‘lmadi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "barcha vaqtlar",
+      "title": "Daromad hisobi",
+      "subtitle": "Daromad hisobining orqali har bir kirish, uni tekshirish uchun link",
+      "error": "Hisob kitobi yuklanishda muammolar mavjud.",
+      "all": "Barcha",
+      "summary": "{{entries}} kirishlar · {{total}} · {{proven}} on-chain transaction bilan · {{range}}",
+      "empty": "Bu oynada ma'lumotlar mavjud emas.",
+      "payments": "{{n}} o&#39;sha kuni to&#39;lovlar",
+      "paymentOne": "1 to'lov kuni",
+      "private": "off-chain yozuv",
+      "more": "Batafsil ma&#39;lumot ({{left}} left)",
+      "addresses": "Tasdiqlash qilish uchun manzillar",
+      "footnote": "On-chain ma'lumotlar o'z-o'zidan to'lovga link qiladi. Kart to'lovlar va reja hisobotlari jamoatchilikka ma'lum emas, shuning uchun ular har kuni bo'lgan umumiy miqdor va uni tashkil etgan to'lovlar sonini ko'rsatadi. USD miqdorlar tarixda har kuni uchun narxga asoslanadi, bugungi kunda esa tokenlar to'lovlar uchun bugungi narxga asoslanadi, \"Nima hisobga olinadi\" bo'yicha tavsifga qarang.",
+      "missing": "Hozir bu daftarda yo&#39;q, chunki ularni o&#39;qib bo&#39;lmadi: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token soliq qaydnomasi",
+      "subtitle": "2021-23 yillardagi har bir yoqib yuborish, egalariga to'lov va ishlab chiqarish to'lovlaridan foydalanish uchun link mavjud",
+      "summary": "{{entries}} satrlar · {{total}} kuni har bir kuni BNB narxi · har bir satrni BscScan'da tekshirish mumkin",
+      "empty": "Hozirga hech narsa ko'rsatilmaydi."
+    },
     "agents": {
       "title": "MCP agentlari",
       "total": "Jami",

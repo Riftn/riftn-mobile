@@ -8830,6 +8830,28 @@
     "loadFailed": "Lama soo rarin karin munaasabadaha"
   },
   "stats": {
+    "ledger": {
+      "allTime": "waqtiga oo dhan",
+      "title": "Diiwaanka dakhliga",
+      "subtitle": "Gelitaan kasta oo ka dambeeya tirakoobka dakhliga, oo leh isku xirka si loo hubiyo",
+      "error": "Ledger hadda laguma soo dejin karo.",
+      "all": "Dhammaan",
+      "summary": "{{entries}} entries · {{total}} {{proven}} la macaamilka on-chain · {{range}}",
+      "empty": "Ma jiraan wax dakhli ah oo ku jira daaqaddan.",
+      "payments": "{{n}} lacagaha maalintaas",
+      "paymentOne": "1 bixinta maalintaas",
+      "private": "diiwaanka off-chain",
+      "more": "Muuji wax badan ({{left}} left)",
+      "addresses": "Cinwaanada si aad u hubiso",
+      "footnote": "Gelitaanka on-chain isku xira macaamilka laftiisa. Bixinta kaarka iyo qaansheegashada qorshaynta ma laha diiwaanka dadweynaha, sidaa darteed waxay u muuqdaan inay yihiin wadarta maalin kasta iyo inta lacag bixin ee ay sameeyeen. Qiyaasaha ku jira USD waxay isticmaalaan qiimaha maalinta taariikhda iyo qiimaha maanta ee lacag bixinta tooska ah ee calaamado, sida lagu sharaxay “Waxa la tiriyaa”.",
+      "missing": "Ma aha in this ledger hadda maxaa yeelay, waxaa laga yaabaa in aan la akhriyi karin: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token Ledger Canshuuraha",
+      "subtitle": "Gubasho kasta, mushaharka hayaha iyo hawlgallada ayaa bixinaya laga bilaabo 2021–23, oo leh isku xirka si loo hubiyo",
+      "summary": "{{entries}} line · {{total}} at qiimaha BNB ee maalin kasta · line kasta checkable on BscScan",
+      "empty": "Wax aan halkan ku soo bandhigno ma jiraan."
+    },
     "agents": {
       "title": "Wakiillada MCP",
       "total": "Wadarta guud",
