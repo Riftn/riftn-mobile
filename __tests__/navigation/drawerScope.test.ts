@@ -11,7 +11,7 @@ describe("app drawer scope", () => {
 
     expect(appNavigator).toContain("<DrawerProvider>");
     expect(appNavigator).toContain(
-      "<AppDrawer visible={drawerOpen} onClose={closeDrawer} />",
+      "<AppDrawer key={account} visible={drawerOpen} onClose={closeDrawer} />",
     );
     expect(bottomTabs).not.toContain("<DrawerProvider>");
     expect(bottomTabs).not.toContain("<AppDrawer");
