@@ -17479,5 +17479,15 @@
   },
   "notes": {
     "replyTo": "Odpovedz na {{name}}…"
+  },
+  "votedOff": {
+    "title": "Váš príspevok bol z úvodnej stránky odstránený hlasovaním",
+    "first": "Váš príspevok sa už nezobrazuje v domovskom kanáli, komunite sa váš obsah nepáči. Riftn funguje na decentralizovanej moderácii, kde sa počíta každý lajk aj dislajk. Ak chcete tipy, ako vytvárať lepší obsah, obráťte sa na svojho asistenta!",
+    "second": "Toto je už druhýkrát, čo bol váš príspevok odhlasovaný z hlavného feedu. Používatelia môžu vaše príspevky automaticky označovať ako „nepáči sa mi“ pomocou svojho asistenta a môže byť pre vás ťažké dostať sa späť do hlavného feedu.",
+    "third": "Vonku to nevyzerá najlepšie, ale nebojte sa, ak je váš obsah legálny a nikomu neubližuje ani neohrozuje integritu platformy, stále môžete používať aplikáciu a osloviť svojich sledovateľov. Príspevky, ktoré uložíte na blockchaine, sú tiež odolné voči cenzúre a nikdy sa nedajú odstrániť!",
+    "askAssistant": "Opýtaj sa môjho asistenta.",
+    "seePost": "Pozri príspevok",
+    "ok": "OK",
+    "assistantPrompt": "Môj príspevok bol odhlasovaný z hlavného feedu. Ako môžem vytvárať lepší obsah?"
   }
 }

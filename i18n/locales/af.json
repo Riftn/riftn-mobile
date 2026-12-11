@@ -17593,5 +17593,15 @@
     "donePlan": "{{count}} beplan. Sien Beplan",
     "doneSpacingOn": "“Spasieer my plasings” is aan",
     "doneSpacingOff": "“Spasieer my plasings” is af"
+  },
+  "votedOff": {
+    "title": "Jou plasing is van die tuisblad afgestem",
+    "first": "Jou plasing verskyn nie meer op die tuisvoer nie; die gemeenskap hou nie van jou inhoud nie. Riftn gebruik gedesentraliseerde moderering, waar elke like en dislike tel. Praat met jou assistent vir wenke oor hoe om beter inhoud te maak!",
+    "second": "Dit is die tweede keer dat jou plasing van die tuisvoer afgestem is. Gebruikers kan hul assistent instel om outomaties van jou plasings te dislike, en jy sal dalk sukkel om weer op die tuisvoer te verskyn.",
+    "third": "Dit lyk nie juis goed daar buite nie, maar moenie bekommerd wees nie: solank jou inhoud wettig is en niemand of die platform se integriteit benadeel nie, kan jy steeds die toepassing gebruik en jou volgelinge bereik. Plasings wat jy op die blokketting munt, is ook bestand teen sensuur en kan nooit verwyder word nie!",
+    "askAssistant": "Vra my assistent",
+    "seePost": "Sien plasing",
+    "ok": "OK",
+    "assistantPrompt": "My plasing is van die tuisvoer afgestem. Hoe kan ek beter inhoud maak?"
   }
 }

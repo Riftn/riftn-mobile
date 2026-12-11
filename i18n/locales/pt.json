@@ -17383,5 +17383,15 @@
   },
   "notes": {
     "replyTo": "Responda a {{name}}…"
+  },
+  "votedOff": {
+    "title": "Sua publicação foi removida da página inicial",
+    "first": "Sua publicação não está mais aparecendo no feed da página inicial; a comunidade não gosta do seu conteúdo. A Riftn opera com moderação descentralizada, na qual cada curtida e cada não curtida contam. Para receber dicas sobre como criar conteúdo melhor, fale com seu assistente!",
+    "second": "Esta é a segunda vez que sua publicação é removida do feed da página inicial. Os usuários podem configurar o assistente para não curtir automaticamente suas publicações, e você talvez tenha dificuldade para voltar ao feed da página inicial.",
+    "third": "As coisas não parecem muito boas por aí, mas não se preocupe: desde que seu conteúdo seja legal e não prejudique ninguém nem a integridade da plataforma, você ainda pode usar o aplicativo e alcançar seus seguidores. As publicações que você cunhar na blockchain também são resistentes à censura e nunca poderão ser removidas!",
+    "askAssistant": "Perguntar ao meu assistente",
+    "seePost": "Ver publicação",
+    "ok": "OK",
+    "assistantPrompt": "Minha publicação foi removida do feed da página inicial. Como posso criar conteúdo melhor?"
   }
 }

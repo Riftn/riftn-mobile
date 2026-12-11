@@ -17420,5 +17420,14 @@
   },
   "notes": {
     "replyTo": "Kasih tau {{name}}…"
+  },
+  "votedOff": {
+    "title": "Kirimanmu dicopot saka Beranda amarga asil voting.",
+    "first": "Kirimanmu wis ora katon maneh ing feed beranda, komunitas ora seneng karo kontenmu. Riftn nganggo moderasi desentralisasi, saben seneng lan ora seneng diétung. Kanggo tips supaya bisa nggawe konten sing luwih apik, omong-omongan karo asistenmu!",
+    "second": "Iki kaping pindho kirimanmu dibusak saka feed utama amarga dipilih liwat voting. Pangguna bisa otomatis ora seneng karo kirimanmu nganggo asistene, lan kowe bisa uga kangelan supaya bisa bali menyang feed utama.",
+    "askAssistant": "Takon asistenku",
+    "seePost": "Delengen kiriman",
+    "ok": "OK",
+    "assistantPrompt": "Kiriman aku dicopot saka feed utama. Kepiye carane supaya kontenku luwih apik?"
   }
 }

@@ -17472,5 +17472,15 @@
     "donePlan": "{{count}} planlagte opslag. Se Planlagt",
     "doneSpacingOn": "Placér mine opslag med mellemrum er slået til",
     "doneSpacingOff": "Placér mine opslag med mellemrum er slået fra"
+  },
+  "votedOff": {
+    "title": "Dit opslag blev stemt væk fra forsiden",
+    "first": "Dit opslag vises ikke længere i hjemmefeedet. Fællesskabet kan ikke lide dit indhold. Riftn bruger decentraliseret moderering, hvor hvert like og dislike tæller. Tal med din assistent for at få tips til at lave bedre indhold!",
+    "second": "Det er anden gang, dit opslag er blevet stemt væk fra hjemmefeedet. Brugere kan indstille deres assistent til automatisk at give dine opslag dislikes, og du får måske svært ved at komme tilbage i hjemmefeedet",
+    "third": "Det ser ikke så godt ud, men bare rolig: Så længe dit indhold er lovligt og ikke skader nogen eller platformens integritet, kan du stadig bruge appen og nå ud til dine følgere. Opslag, du præger på blockchainen, er også modstandsdygtige over for censur og kan aldrig fjernes!",
+    "askAssistant": "Spørg min assistent",
+    "seePost": "Se opslag",
+    "ok": "OK",
+    "assistantPrompt": "Mit opslag blev stemt væk fra hjemmefeedet. Hvordan kan jeg lave bedre indhold?"
   }
 }

@@ -17349,5 +17349,15 @@
   },
   "notes": {
     "replyTo": "Phendula ku-{{name}}…"
+  },
+  "votedOff": {
+    "title": "Okuthunyelwe kwakho kuvotelwe kwasuswa ku-Home",
+    "first": "Okuthunyelwe kwakho akusaboniswa kokuphakelayo kwasekhaya, umphakathi awukuthandi okuqukethwe kwakho. I-Riftn isebenzisa ukulinganisela okungabi ngaphansi kwesiphathimandla esisodwa, lapho konke ukuthanda nokungathandi kubalwa khona. Ukuze uthole amathiphu okwenza okuqukethwe okungcono, khuluma nomsizi wakho!",
+    "second": "Sekungokwesibili ukuthi okuthunyelwe kwakho kuvotelwe kususwa kokuphakelayo kwasekhaya. Abasebenzisi bangasebenzisa umsizi wabo ukuze bangakuthandi ngokuzenzakalela okuthunyelwe kwakho, futhi ungase ukuthole kunzima ukubuyela kokuphakelayo kwasekhaya",
+    "third": "Izinto azibukeki zizinhle laphaya, kodwa ungakhathazeki, inqobo nje uma okuqukethwe kwakho kusemthethweni futhi kungalimazi muntu noma ukwethembeka kwenkundla, usengasebenzisa uhlelo lokusebenza futhi ufinyelele abalandeli bakho. Okuthunyelwe okufaka ku-blockchain nakho akukwazi ukuvinjelwa futhi ngeke kususwe!",
+    "askAssistant": "Buza umsizi wami",
+    "seePost": "Bona okuthunyelwe",
+    "ok": "KULUNGILE",
+    "assistantPrompt": "Okuthunyelwe kwami kuvotelwe kwasuswa kokuphakelayo kwasekhaya. Ngingakwenza kanjani okuqukethwe okungcono?"
   }
 }

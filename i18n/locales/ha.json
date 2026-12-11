@@ -17464,5 +17464,15 @@
     "donePlan": "An tsara saƙonnin {{count}}. Duba waɗanda aka tsara",
     "doneSpacingOn": "An kunna raba saƙonnina da tazara",
     "doneSpacingOff": "An kashe raba saƙonnina da tazara"
+  },
+  "votedOff": {
+    "title": "An kada kuri’ar cire sakonka daga Shafin Farko",
+    "first": "Ba a sake nuna sakonka a jerin abubuwan da ke Shafin Farko ba; al’umma ba ta son abubuwan da kake wallafawa. Riftn na amfani da tsarin tantancewa na rarrabawa, inda kowace alama ta so da ta ƙi take da tasiri. Don samun shawarwari kan yadda za ka ƙirƙiri abubuwa mafi kyau, ka tattauna da mataimakinka!",
+    "second": "Wannan ne karo na biyu da aka ƙirƙiri ƙuri’ar cire sakonka daga jerin abubuwan Shafin Farko. Masu amfani za su iya saita mataimakansu su ƙi sakonninka kai tsaye, kuma ƙila za ka sha wahala wajen sake komawa Shafin Farko.",
+    "third": "Abubuwan ba su yi kyau ba, amma kada ka damu; muddin abubuwan da kake wallafawa na doka ne, ba sa cutar da kowa ko mutuncin dandalin, za ka iya ci gaba da amfani da manhajar ka kuma kai wa mabiyanka. Sakonnin da ka ƙirƙira a kan blockchain su ma ba sa fuskantar takunkumin tantancewa, kuma ba za a taɓa iya cire su ba!",
+    "askAssistant": "Tambayi mataimakina",
+    "seePost": "Duba sako",
+    "ok": "TO",
+    "assistantPrompt": "An ƙirƙiri ƙuri’ar cire sakona daga jerin abubuwan Shafin Farko. Ta yaya zan iya ƙirƙirar abubuwa mafi kyau?"
   }
 }

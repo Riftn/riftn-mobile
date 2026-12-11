@@ -17409,5 +17409,15 @@
   },
   "notes": {
     "replyTo": "Odpowiedz na {{name}}…"
+  },
+  "votedOff": {
+    "title": "Twój post został usunięty z głównego feedu",
+    "first": "Twój post nie jest już widoczny w głównym feedzie — społeczności nie podoba się Twoja treść. Riftn stosuje zdecentralizowaną moderację, w której liczy się każda polubienie i każda łapka w dół. Jeśli chcesz dowiedzieć się, jak tworzyć lepsze treści, porozmawiaj ze swoim asystentem!",
+    "second": "To już drugi raz, gdy Twój post został usunięty z głównego feedu. Użytkownicy mogą automatycznie dawać łapkę w dół Twoim postom za pomocą swojego asystenta, więc możesz mieć trudności z powrotem na główny feed.",
+    "third": "Nie wygląda to najlepiej, ale nie martw się — dopóki Twoje treści są zgodne z prawem i nie szkodzą nikomu ani integralności platformy, nadal możesz korzystać z aplikacji i docierać do swoich obserwujących. Postów opublikowanych przez Ciebie na blockchainie nie da się też ocenzurować i nigdy nie można ich usunąć!",
+    "askAssistant": "Zapytaj mojego asystenta",
+    "seePost": "Zobacz post",
+    "ok": "OK",
+    "assistantPrompt": "Mój post został usunięty z głównego feedu. Jak mogę tworzyć lepsze treści?"
   }
 }
