@@ -5,7 +5,7 @@ import type { useProfileCollapse } from '../Profile/useProfileCollapse';
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, View, Text, TouchableOpacity, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
-import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import UserProfileSkeleton from "./UserProfileSkeleton";
@@ -595,12 +595,9 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
             </TouchableOpacity>
             )}
 
-            {/* Lending a badge is not offered in the App Store build: its slots
-                come from staking. Its divider goes with it unless a tip row sits above. */}
-            {(!IS_APP_STORE_BUILD || showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && <View className="mx-5 my-1 h-px bg-white/10" />}
+            {/* Lending a badge is on every platform: badges come from in-app tokens. */}
+            <View className="mx-5 my-1 h-px bg-white/10" />
 
-            {!IS_APP_STORE_BUILD && (
-            <>
             <TouchableOpacity
               onPress={handleMenuLendBadge}
               activeOpacity={0.7}
@@ -618,8 +615,6 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
             </TouchableOpacity>
 
             <View className="mx-5 my-1 h-px bg-white/10" />
-            </>
-            )}
 
             <TouchableOpacity
               onPress={handleMenuShare}
@@ -825,14 +820,12 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
         )}
       </WhenOpened>
 
-      {!IS_APP_STORE_BUILD && (
-        <LendBadgeSheet
-          visible={showLendBadge}
-          onClose={() => setShowLendBadge(false)}
-          address={profileData?.address}
-          displayName={profileData?.displayName || profileData?.username}
-        />
-      )}
+      <LendBadgeSheet
+        visible={showLendBadge}
+        onClose={() => setShowLendBadge(false)}
+        address={profileData?.address}
+        displayName={profileData?.displayName || profileData?.username}
+      />
 
       {/* Built on the first Send tip, like the other sheets here: closed, it
           still ran its hooks and set up its payment contract on every profile. */}
