@@ -131,6 +131,7 @@ import OnboardingChoicesApplier from "./components/Onboarding/OnboardingChoicesA
 import AvatarPromptHost from "./components/Onboarding/AvatarPromptHost";
 import NonFollowerOfferHost from "./components/Follow/NonFollowerOfferHost";
 import FollowAllOfferHost from "./components/Follow/FollowAllOfferHost";
+import VotedOffToastHost from "./components/VotedOff/VotedOffToastHost";
 import PostBgPickerHost from "./components/Profile/PostBgPicker";
 import CoAuthorSheetHost from "./components/common/CoAuthorSheet";
 import ArticleTilePickerHost from "./components/Profile/ArticleTile";
@@ -416,6 +417,8 @@ export default function App() {
               {/* After two unfollows of non-followers in a row, offers to clear the rest. */}
               <NonFollowerOfferHost />
               <FollowAllOfferHost />
+              {/* Once per post the community votes off Home: a warning toast. */}
+              <VotedOffToastHost />
               {/* Your profile's text-post background, opened by holding your profile. */}
               <PostBgPickerHost />
               <CoAuthorSheetHost />

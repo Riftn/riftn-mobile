@@ -5538,6 +5538,16 @@
     "hideContent": "Masquer leur contenu et limiter les interactions",
     "a11yLabel": "Options du profil"
   },
+  "votedOff": {
+    "title": "Ta publication a été retirée de l'accueil par les votes",
+    "first": "Ta publication n'apparaît plus dans le fil d'accueil, la communauté n'aime pas ton contenu. Riftn applique une modération décentralisée où chaque j'aime et je n'aime pas compte. Pour des conseils pour créer un meilleur contenu, parle à ton assistant !",
+    "second": "C'est la deuxième fois que ta publication est retirée du fil d'accueil par les votes. Les utilisateurs peuvent ne pas aimer automatiquement tes publications avec leur assistant et tu pourrais avoir du mal à revenir dans le fil d'accueil",
+    "third": "Ça ne se présente pas bien, mais pas d'inquiétude : tant que ton contenu est légal et ne nuit à personne ni à l'intégrité de la plateforme, tu peux continuer à utiliser l'app et toucher tes abonnés. Les publications que tu mintes sur la blockchain résistent aussi à la censure et ne peuvent jamais être supprimées !",
+    "askAssistant": "Demander à mon assistant",
+    "seePost": "Voir la publication",
+    "ok": "OK",
+    "assistantPrompt": "Ma publication a été retirée du fil d'accueil par les votes. Comment créer un meilleur contenu ?"
+  },
   "toasts": {
     "saved_to_bookmarks": "Ajouté aux favoris",
     "removed_from_bookmarks": "Retiré des favoris",

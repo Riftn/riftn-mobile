@@ -255,18 +255,16 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
       {kind === 'react' && status === 'pending' && (
         <View style={s.chips} accessibilityRole="radiogroup" accessibilityLabel={t('assistantCards.pickReaction', { defaultValue: 'Pick a reaction' })}>
           {[...POST_REACTIONS, 'fitting' as const].map((c) => {
-            const disabled = c === 'dislike' && count > 1;
             const selected = picked === c;
             const label = c === 'fitting' ? t('assistantCards.fitting', { defaultValue: 'Fitting' }) : reactionMeta(c).label;
             return (
               <TouchableOpacity
                 key={c}
-                disabled={disabled}
                 onPress={() => setChoice(c)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected, disabled }}
+                accessibilityState={{ selected }}
                 accessibilityLabel={label}
-                style={[s.chip, selected ? s.chipOn : s.chipIdle, disabled && s.chipOff]}
+                style={[s.chip, selected ? s.chipOn : s.chipIdle]}
               >
                 <Text style={c === 'fitting' ? s.chipWord : s.chipEmoji}>{c === 'fitting' ? label : reactionMeta(c).emoji}</Text>
               </TouchableOpacity>
@@ -358,7 +356,6 @@ const s = StyleSheet.create({
   chipOn: { borderColor: 'rgba(255,255,255,0.92)', borderWidth: 2, backgroundColor: 'rgba(255,255,255,0.22)', transform: [{ scale: 1.08 }] },
   // Opacity carries the pick: theme colour remapping can flatten a border.
   chipIdle: { opacity: 0.5 },
-  chipOff: { opacity: 0.2 },
   chipEmoji: { fontSize: 17 },
   chipWord: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
   track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },

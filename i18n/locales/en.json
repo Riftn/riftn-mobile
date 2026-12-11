@@ -5726,6 +5726,16 @@
     "hideContent": "Hide their content and restrict interactions",
     "a11yLabel": "Profile options"
   },
+  "votedOff": {
+    "title": "Your post was voted off Home",
+    "first": "Your post is no longer showing on the home feed, the community don't like your content. Riftn operates decentralized moderation where every like and dislike counts. For tips on making better content, speak with your assistant!",
+    "second": "This is the second time your post has been voted off the home feed. Users can auto-dislike your posts using their assistant and you might struggle getting back on the home feed",
+    "third": "Not looking great out there but don't worry, as long as your content is legal and doesn't harm anyone or the integrity of the platform you can still use the app and reach your followers. Posts you mint onto the blockchain are also censorship resistant and can never be removed!",
+    "askAssistant": "Ask my assistant",
+    "seePost": "See post",
+    "ok": "OK",
+    "assistantPrompt": "My post was voted off the home feed. How can I make better content?"
+  },
   "toasts": {
     "saved_to_bookmarks": "Saved to bookmarks",
     "removed_from_bookmarks": "Removed from bookmarks",

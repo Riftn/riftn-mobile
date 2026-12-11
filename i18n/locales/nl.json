@@ -5721,6 +5721,16 @@
     "hideContent": "Verberg hun inhoud en beperk interacties",
     "a11yLabel": "Profielopties"
   },
+  "votedOff": {
+    "title": "Je post is van Home weggestemd",
+    "first": "Je post staat niet meer in de homefeed, de community vindt je content niet leuk. Riftn werkt met gedecentraliseerde moderatie waarbij elke like en dislike telt. Voor tips om betere content te maken, praat met je assistent!",
+    "second": "Dit is de tweede keer dat je post van de homefeed is weggestemd. Gebruikers kunnen je posts automatisch disliken met hun assistent en het kan lastig worden om terug te komen in de homefeed",
+    "third": "Het ziet er niet goed uit, maar geen zorgen: zolang je content legaal is en niemand of de integriteit van het platform schaadt, kun je de app blijven gebruiken en je volgers bereiken. Posts die je op de blockchain mint zijn ook censuurbestendig en kunnen nooit worden verwijderd!",
+    "askAssistant": "Vraag mijn assistent",
+    "seePost": "Bekijk post",
+    "ok": "OK",
+    "assistantPrompt": "Mijn post is van de homefeed weggestemd. Hoe maak ik betere content?"
+  },
   "toasts": {
     "saved_to_bookmarks": "Opgeslagen in bladwijzers",
     "removed_from_bookmarks": "Verwijderd uit bladwijzers",
