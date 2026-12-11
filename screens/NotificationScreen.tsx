@@ -532,6 +532,10 @@ function resolveNotificationThumbnail(item: NotificationItem, width = THUMB_PT):
   return undefined;
 }
 
+/** Liked-post tiles under a row that groups one person's likes. */
+const LIKED_POST_PT = 40;
+const LIKED_POSTS_SHOWN = 6;
+
 /** Height of the post picture on a repost row. */
 const BIG_PICTURE_PT = 132;
 
@@ -716,6 +720,10 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const bigPicture = item.type === NotificationType.REPOST;
   const thumbnailWidth = bigPicture ? BIG_PICTURE_PT * 2 : THUMB_PT;
   const directThumbnail = resolveNotificationThumbnail(item, thumbnailWidth);
+  const likedPosts = item.type === NotificationType.LIKE && Array.isArray(item.metadata?.likedPosts)
+    ? item.metadata!.likedPosts!
+    : [];
+  const likedPostTotal = Math.max(item.aggregatedCount ?? likedPosts.length, likedPosts.length);
   const postId = item.tokenId ?? item.comment?.tokenId;
   const isPostEngagement = item.type === NotificationType.LIKE ||
     item.type === NotificationType.COMMENT || item.type === NotificationType.COMMENT_REPLY ||
@@ -1046,6 +1054,38 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               onEngaged={item.read ? undefined : onMarkRead}
               translate={translateOn}
             />
+          )}
+
+          {/* One person's likes over a day, grouped: the posts they liked,
+              each opening that post. */}
+          {likedPosts.length > 1 && (
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+              {likedPosts.slice(0, LIKED_POSTS_SHOWN).map((post) => {
+                const uri = resolveNotificationThumbnail(
+                  { ...item, tokenId: post.tokenId, tokenThumbnail: post.thumbnail, postType: post.postType as NotificationItem['postType'] },
+                  LIKED_POST_PT,
+                );
+                return (
+                  <TouchableOpacity
+                    key={post.tokenId}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel={post.title}
+                    onPress={() => onPress({ ...item, tokenId: post.tokenId, postType: post.postType as NotificationItem['postType'], metadata: { ...item.metadata, likedPosts: undefined } })}
+                    style={{ width: LIKED_POST_PT, height: LIKED_POST_PT, borderRadius: 8, overflow: 'hidden', backgroundColor: 'hsla(240, 6%, 10%, 1)' }}
+                  >
+                    {!!uri && (
+                      <SmartImage source={{ uri }} style={{ width: LIKED_POST_PT, height: LIKED_POST_PT }} contentFit="cover" recyclingKey={uri} transition={0} />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+              {likedPostTotal > LIKED_POSTS_SHOWN && (
+                <View style={{ height: LIKED_POST_PT, minWidth: LIKED_POST_PT, paddingHorizontal: 6, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' }}>
+                  <Text style={{ color: 'hsla(240, 5%, 84%, 1)', fontSize: 13, fontWeight: '600' }}>+{formatCount(likedPostTotal - LIKED_POSTS_SHOWN)}</Text>
+                </View>
+              )}
+            </View>
           )}
 
           {bigPicture && !!thumbnail && !thumbFailed && (

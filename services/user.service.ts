@@ -193,6 +193,8 @@ export interface NotificationItem {
   bountyType?: 'viewer' | 'commentor';
   // Metadata with deep link and external URLs
   metadata?: {
+    /** like: one person's likes over a day, grouped into this row (newest first). */
+    likedPosts?: Array<{ tokenId: number; thumbnail?: string; title?: string; postType?: string }>;
     kind?: string;
     ownerUsername?: string;
     game?: string;
