@@ -14,10 +14,7 @@ import {
   EARLY_ACCESS_OWNER_WALLETS,
   earlyAccessOpen,
   posterFilter,
-  rankSupporters,
   type EarlyAccessRow,
-  type SupporterRow,
-  type TopSupporter,
   type EarlyAccessViewer,
 } from "../libs/early-access";
 
@@ -76,31 +73,6 @@ export function useEarlySupporter(wallet?: string | null, username?: string | nu
         .limit(1);
       if (error) throw error;
       return { shipped: count ?? data?.length ?? 0, latestId: (data?.[0] as { id?: string } | undefined)?.id ?? null };
-    },
-    staleTime: 10 * 60_000,
-    gcTime: 30 * 60_000,
-  });
-}
-
-/** The three posters with the most shipped requests (read only when asked). */
-export function useTopSupporters(enabled = true) {
-  return useQuery({
-    queryKey: ["early-supporter", "top"],
-    enabled,
-    queryFn: async (): Promise<TopSupporter[]> => {
-      const rows: SupporterRow[] = [];
-      for (let from = 0; from < 20_000; from += 1000) {
-        const { data, error } = await supabase
-          .from("feature_requests")
-          .select("author_wallet_address,author_username")
-          .in("status", ["shipped", "completed"])
-          .order("id")
-          .range(from, from + 999);
-        if (error) throw error;
-        rows.push(...((data ?? []) as SupporterRow[]));
-        if (!data || data.length < 1000) break;
-      }
-      return rankSupporters(rows);
     },
     staleTime: 10 * 60_000,
     gcTime: 30 * 60_000,

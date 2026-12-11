@@ -39,6 +39,9 @@ jest.mock('react-native-svg', () => ({
 }));
 jest.mock('../../libs/api.client', () => ({ apiClient: { get: jest.fn() } }));
 
+jest.mock('../../hooks/useTopBuilders', () => ({ useMuseumBuilder: () => null }));
+jest.mock('../../components/Profile/BuilderExhibit', () => ({ BuilderExhibit: () => null }));
+
 let mockData: any = null;
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: mockData }) }));
 
@@ -69,11 +72,11 @@ it('is off until the owner switches it on', () => {
   expect(badgeMuseumIsShown({ badgeMuseumVisibility: 'public' })).toBe(true);
 });
 
-it('puts the four rarest earned medals in the profile strip when switched on', () => {
+it('puts the three rarest earned medals on the shelf when switched on', () => {
   mockData = museum();
   render(<BadgeMuseumPanel address="0xabc" />);
-  expect(medalIcons()).toEqual(['Users', 'Heart', 'Clapperboard', 'Eye']);
-  expect(screen.getByText(/badgeMuseum\.seeAll/)).toBeTruthy();
+  expect(medalIcons()).toEqual(['Heart', 'Users', 'Clapperboard']);
+  expect(screen.getByText(/badgeMuseum\.open/)).toBeTruthy();
 });
 
 it('renders nothing until a badge is earned', () => {

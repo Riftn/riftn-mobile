@@ -1,3 +1,4 @@
+import { BuilderPin } from './BuilderPin';
 /**
  * Top builders — "Score Bars" on the Requests Shipped tab (same as web's
  * TopBuildersCard). Each person's bar is split into Shipped / Votes /
@@ -8,9 +9,8 @@ import React, { memo, useCallback, useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet, Platform, Modal } from "react-native";
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useQuery } from "@tanstack/react-query";
+import { useTopBuilders } from "../../hooks/useTopBuilders";
 import { useTranslation } from "react-i18next";
-import { supabase } from "../../services/supabase";
 import { useAppTheme } from "../../context/ThemeContext";
 import { useUser } from "../../context/AuthContext";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
@@ -24,10 +24,9 @@ import Icon from "../ui/Icon";
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL_UNBLURRED } from "../../theme/sheetGlass";
-import { getAccountSummaries } from "../../services/user.service";
 import {
-  fetchBuilderRows, rankBuilders, periodStart, SHIPPED_POINTS, VOTE_POINTS, COMMENT_POINTS, COMMENT_CAP,
-  type BuilderPeriod, type BuilderRequestRow, type BuilderCommentRow, type TopBuilder,
+  SHIPPED_POINTS, VOTE_POINTS, COMMENT_POINTS, COMMENT_CAP,
+  type BuilderPeriod, type TopBuilder,
 } from "../../libs/top-builders";
 
 import { formatCount } from '../../libs/format-count';
@@ -86,58 +85,6 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
   );
 }
 
-function useTopBuilderRows(since: number) {
-  return useQuery({
-    queryKey: ["feature-top-builders", "activity", since],
-    queryFn: async () => {
-      // Older database deployments still serve the board during rollout.
-      let legacy = false;
-      const [requests, commentRows]: [BuilderRequestRow[], BuilderCommentRow[]] = await Promise.all([
-        fetchBuilderRows<BuilderRequestRow>(async (limit, afterId) => {
-          if (!legacy) {
-            const activity = supabase.rpc('builder_request_activity', {
-              p_since: since ? new Date(since).toISOString() : null,
-            }).order('id').limit(limit);
-            const result = await (afterId === null ? activity : activity.gt('id', afterId));
-            if (result.error?.code !== 'PGRST202') return result;
-            legacy = true;
-          }
-          const query = supabase
-            .from("feature_requests")
-            .select("id,author_wallet_address,status,vote_count,created_at,updated_at")
-            .order("id")
-            .limit(limit);
-          return afterId === null ? query : query.gt("id", afterId);
-        }),
-        fetchBuilderRows((limit, afterId) => {
-          const query = supabase
-            .from("feature_request_comments")
-            .select("id,wallet_address,feature_request_id,created_at")
-            .order("id")
-            .limit(limit);
-          return afterId === null ? query : query.gt("id", afterId);
-        }),
-      ]);
-      const profiles = await getAccountSummaries([
-        ...requests.map(row => row.author_wallet_address),
-        ...commentRows.map(row => row.wallet_address),
-      ]).catch(() => []);
-      return { requests, comments: commentRows, profiles };
-    },
-    staleTime: 5 * 60_000,
-  });
-}
-
-function useTopBuilders(period: BuilderPeriod) {
-  const since = periodStart(period);
-  const q = useTopBuilderRows(since);
-  const builders = useMemo(
-    () => (q.data ? rankBuilders(q.data.requests, q.data.comments, since, q.data.profiles) : []),
-    [q.data, since],
-  );
-  return { builders, isLoading: q.isLoading, refetch: q.refetch };
-}
-
 function useShippedColor() {
   const { accent, theme } = useAppTheme();
   if (theme === "system" || theme === "minimal") return "rgb(228,228,231)";
@@ -165,15 +112,15 @@ function pinFor(builders: TopBuilder[], me: string | null) {
 }
 
 /** Shared between the card and the pin so both read one ranking. */
-const PeriodContext = React.createContext<[BuilderPeriod, (p: BuilderPeriod) => void]>(["month", () => {}]);
+const PeriodContext = React.createContext<[BuilderPeriod, (p: BuilderPeriod) => void]>(["all", () => {}]);
 export function TopBuildersProvider({ children }: { children: React.ReactNode }) {
-  const state = useState<BuilderPeriod>("month");
+  const state = useState<BuilderPeriod>("all");
   return <PeriodContext.Provider value={state}>{children}</PeriodContext.Provider>;
 }
 
 // Memoised, with one shared toggle: a tap on one row used to rebuild every row
 // on the board, each formatting its exact score whether it showed it or not.
-const Row = memo(function Row({ b, rank, max, open, onToggle }: { b: TopBuilder; rank: number; max: number; open: boolean; onToggle: (wallet: string) => void }) {
+const Row = memo(function Row({ b, rank, period, max, open, onToggle }: { b: TopBuilder; rank: number; period: BuilderPeriod; max: number; open: boolean; onToggle: (wallet: string) => void }) {
   const { t } = useTranslation();
   // exact-number: the expanded leaderboard row shows the full score.
   const exactScore = open ? b.points.toLocaleString() : "";
@@ -182,7 +129,7 @@ const Row = memo(function Row({ b, rank, max, open, onToggle }: { b: TopBuilder;
   const pct = (n: number) => `${(n / b.points) * 100}%` as const;
   return (
     <Pressable onPress={() => onToggle(b.wallet)} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
-      <Text style={styles.rank}>{rank}</Text>
+      {period === 'all' ? <BuilderPin rank={rank} /> : <Text style={styles.rank}>{rank}</Text>}
       <Avatar uri={b.avatar ? getAvatarUrl(b.avatar) : undefined} size={30} name={name(b)} />
       <View style={styles.mid}>
         <View style={styles.topLine}>
@@ -258,7 +205,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
       {isLoading
         ? [0, 1, 2, 3].map((i) => <View key={i} style={styles.skeleton} />)
         : builders.slice(0, limit).map((b, i) => (
-          <Row key={b.wallet} b={b} rank={i + 1} max={max} open={openKey === b.wallet} onToggle={toggleRow} />
+          <Row key={b.wallet} b={b} rank={i + 1} period={period} max={max} open={openKey === b.wallet} onToggle={toggleRow} />
         ))}
       {!isLoading && builders.length === 0 && (
         <Text style={styles.emptyText}>{t("features.topBuilders.join", "Post a prompt that ships to join the board")}</Text>

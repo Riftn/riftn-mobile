@@ -1,3 +1,4 @@
+import { useTopBuilders } from '../../hooks/useTopBuilders';
 /**
  * Early supporter badge (mobile)
  * ==============================
@@ -25,7 +26,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { PROFILE_BADGE_SIZE } from "../../libs/misc";
 import { ScreenNames } from "../../navigation/ScreenNames";
-import { useEarlyAccess, useEarlySupporter, useTopSupporters } from "../../hooks/useEarlyAccess";
+import { useEarlyAccess, useEarlySupporter } from "../../hooks/useEarlyAccess";
 import GlassModal from "../ui/GlassModal";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { EARLY_SUPPORTER_OPEN_BY, EARLY_SUPPORTER_REQUEST_ID } from "../../libs/early-access";
@@ -44,7 +45,7 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
   const open = useEarlyAccess(EARLY_SUPPORTER_REQUEST_ID, EARLY_SUPPORTER_OPEN_BY);
   const { data } = useEarlySupporter(address, username, open);
   const [boardOpen, setBoardOpen] = useState(false);
-  const top = useTopSupporters(open && boardOpen);
+  const top = useTopBuilders('all', open && boardOpen);
   const { showUserProfile } = useUserProfileSheet();
   if (!open || !data || data.shipped < 1) return null;
 
@@ -53,7 +54,7 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
     value: formatCount(data.shipped),
   });
   const me = (address || "").toLowerCase();
-  const myPlace = top.data ? top.data.findIndex((row) => row.key === me) : -1;
+  const myPlace = top.builders.slice(0, 3).findIndex((row) => row.wallet === me);
   const placeLabel = (i: number) =>
     t(`features.earlySupporter.place${i + 1}`, { defaultValue: ["1st", "2nd", "3rd"][i] });
   const ink = isLight ? "hsla(240, 10%, 10%, 1)" : "hsla(0, 0%, 100%, 1)";
@@ -89,18 +90,18 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
             {myPlace >= 0 ? `${label} · ${placeLabel(myPlace)}` : label}
           </Text>
           <Text style={{ fontSize: 13, fontWeight: "700", letterSpacing: 0.4, color: sub, paddingHorizontal: 4, paddingBottom: 4 }}>
-            {t("features.earlySupporter.top", { defaultValue: "Top supporters" }).toUpperCase()}
+            {t("badgeMuseum.allTimeLeaders", { defaultValue: "Top builders · All time" }).toUpperCase()}
           </Text>
-          {(top.data ?? [null, null, null]).map((row, i) => {
-            const mine = !!row && row.key === me;
+          {(top.isLoading ? [null, null, null] : top.builders.slice(0, 3)).map((row, i) => {
+            const mine = !!row && row.wallet === me;
             return (
               <Pressable
-                key={row?.key ?? i}
+                key={row?.wallet ?? i}
                 disabled={!row}
                 onPress={() => {
                   if (!row) return;
                   setBoardOpen(false);
-                  showUserProfile(row.key);
+                  showUserProfile(row.wallet);
                 }}
                 style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
               >
@@ -117,12 +118,12 @@ const EarlySupporterChip: FC<EarlySupporterChipProps> = ({ address, username }) 
                 >
                   <Text style={{ width: 28, fontSize: 20, textAlign: "center" }}>{["👑", "🥈", "🥉"][i]}</Text>
                   <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, fontWeight: mine ? "700" : "600", color: ink }}>
-                    {row ? `@${row.username ?? row.key.slice(0, 6)}` : "…"}
+                    {row ? `@${row.username ?? row.wallet.slice(0, 6)}` : "…"}
                     <Text style={{ fontSize: 12, fontWeight: "500", color: sub }}>{`  ${placeLabel(i)}`}</Text>
                   </Text>
                   {row ? (
                     <Text style={{ fontSize: 13, fontWeight: "600", color: sub }}>
-                      {t("features.earlySupporter.shipped", { defaultValue: "{{value}} shipped", value: formatCount(row.shipped) })}
+                      {t("features.topBuilders.pts", { defaultValue: "{{n}} pts", n: formatCount(row.points) })}
                     </Text>
                   ) : null}
                 </View>

@@ -36,7 +36,9 @@ import { useMyFanBadge } from "../../hooks/useFanBadge";
 import { fanCountryName, isFanBadge, type FanBadge } from "../../libs/fanBadge";
 import { FanBadgeArt } from "../FanBadge/FanBadgeArt";
 import { FanBadgeEntry } from "../FanBadge/FanBadgeEntry";
-import { GradientFill, useColourful } from "../DM/ColourfulChat";
+import { BuilderExhibit } from "./BuilderExhibit";
+import { BuilderPin } from "../FeatureRequests/BuilderPin";
+import { useMuseumBuilder } from "../../hooks/useTopBuilders";
 import { faceStops, glyphOn, hsla as rgbHsla, milestoneColour, mixRgb, rosettePath } from "../../libs/badgeColours";
 
 /** One glyph per step, so each medal reads apart from its neighbours. */
@@ -323,6 +325,18 @@ function useShownFanBadge(address: string | null | undefined, data: { address?: 
   return isFanBadge(data?.fanBadge) ? data!.fanBadge! : null;
 }
 
+function DisplayShelf({ medals, fanBadge, rank }: { medals: Milestone[]; fanBadge: FanBadge | null; rank?: number }) {
+  const ink = useMedalInk();
+  const { t } = useTranslation();
+  const [first, second, third] = medals;
+  return <View style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 16, minHeight: 110, borderRadius: 10, borderWidth: 1, borderColor: '#675a49', borderBottomWidth: 5, backgroundColor: '#292622' }}>
+    {!rank && !fanBadge && second && <Medal m={second} size={48} ink={ink} />}
+    {first && <Medal m={first} size={rank ? 52 : 60} ink={ink} />}
+    {rank && <View style={{ alignItems: 'center' }}><BuilderPin rank={rank} size={68} /><Text style={{ color: '#eee8de', fontSize: 11 }}>{t('features.topBuilders.allTime', 'All time')}</Text></View>}
+    {fanBadge ? <FanBadgeArt badge={fanBadge} size={52} /> : (rank ? second : third) && <Medal m={(rank ? second : third)!} size={48} ink={ink} />}
+  </View>;
+}
+
 export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void }> = ({ address, onClose }) => {
   const { t } = useTranslation();
   const rootStyle = useThemeRootStyle();
@@ -337,14 +351,9 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
   const fanBadge = useShownFanBadge(address, data);
 
   const earned = earnedByRarity(data?.milestones ?? []);
-  const podium = earned.slice(0, 3);
-  // The rest of the wall: earned ones (rarest first), then locked ones closest to done.
-  const wall = [
-    ...earned.slice(3),
-    ...(data?.milestones ?? [])
-      .filter((m) => !m.earned)
-      .sort((a, b) => b.value / b.goal - a.value / a.goal || a.rarity - b.rarity),
-  ];
+  const entry = useMuseumBuilder(data?.address);
+  const locked = (data?.milestones ?? []).filter(m => !m.earned)
+    .sort((a, b) => b.value / b.goal - a.value / a.goal || a.rarity - b.rarity);
 
   return (
     <GlassModal visible onClose={onClose} presentation="bottom" maxHeight="88%">
@@ -383,23 +392,13 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
               </Text>
             </View>
           ) : null}
-          {podium.length ? (
-            <View style={{ paddingTop: 8 }}>
-              <MedalPodium medals={podium} sizes={[64, 80]} labels stagger breathe />
-            </View>
-          ) : null}
-          {wall.length ? (
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                rowGap: 16,
-                paddingTop: podium.length ? 16 : 0,
-                borderTopWidth: podium.length ? 1 : 0,
-                borderTopColor: ink.line,
-              }}
-            >
-              {wall.map((m, i) => (
+          <DisplayShelf medals={earned} fanBadge={fanBadge} rank={entry?.rank} />
+          {entry && <BuilderExhibit entry={entry} onClose={onClose} />}
+          {([['collection', earned], ['withinReach', locked]] as const).map(([key, group]) => group.length > 0 && (
+            <View key={key}>
+              <Text className="text-white font-semibold" style={{ marginBottom: 12 }}>{key === 'collection' ? t('badgeMuseum.collection', 'Collection') : t('badgeMuseum.withinReach', 'Within reach')}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 }}>
+              {group.map((m, i) => (
                 <View key={m.id} style={{ width: `${100 / columns}%`, alignItems: "center", gap: 6, paddingHorizontal: 2 }}>
                   <Medal m={m} size={54} ring ink={ink} index={i + 3} />
                   <Text
@@ -422,8 +421,9 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
                   ) : null}
                 </View>
               ))}
+              </View>
             </View>
-          ) : null}
+          ))}
         </ScrollView>
         <Text className="text-white/40 text-[11px]" style={{ textAlign: "center" }}>
           {t("badgeMuseum.footer")}
@@ -444,93 +444,19 @@ interface BadgeMuseumPanelProps {
  */
 export const BadgeMuseumPanel: FC<BadgeMuseumPanelProps> = ({ address }) => {
   const { t } = useTranslation();
-  const { isLight } = useAppTheme();
-  const ink = useMedalInk();
-  const { width } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const { data } = useMilestones(address);
   const fanBadge = useShownFanBadge(address, data);
-  const colourful = useColourful();
-
+  const entry = useMuseumBuilder(data && !data.hidden ? data.address : null);
   if (!data || data.hidden) return null;
   const earned = earnedByRarity(data.milestones);
-  if (!earned.length && !fanBadge) return null;
-  // Colourful (Requests 58430b4a): one glowing card, a gold crown, the title
-  // on the left and the first four earned badges on the right.
-  if (colourful) {
-    // Small phones show three badges, so the title keeps its whole name.
-    const size = width < 380 ? 24 : Math.max(22, Math.min(26, Math.floor((width - 270) / 4)));
-    return (
-      <View style={{ marginTop: 16, borderRadius: 16, boxShadow: "0px 0px 22px rgba(139,92,255,0.45)" }}>
-        <TouchableOpacity activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={t("badgeMuseum.open")} onPress={() => setOpen(true)} testID="badge-museum-colourful">
-          <View style={{ borderRadius: 16, padding: 1, overflow: "hidden" }}>
-            <GradientFill colors={["#A78BFA", "#6A5CFF", "#FF4FA3"]} />
-            <View style={{ borderRadius: 15, overflow: "hidden", flexDirection: "row", alignItems: "center", gap: 12, padding: 12 }}>
-              <GradientFill colors={["rgba(52,38,124,0.96)", "rgba(30,22,80,0.97)"]} down />
-              <View style={{ width: 40, height: 40, borderRadius: 12, overflow: "hidden", alignItems: "center", justifyContent: "center", boxShadow: "0px 0px 14px rgba(245,185,66,0.55)" }}>
-                <GradientFill colors={["#FFD36B", "#F5A623", "#FF8A3C"]} down />
-                <View style={{ zIndex: 1 }}>
-                  <Icon name="Crown" size={20} color="#fff" strokeWidth={2.2} />
-                </View>
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={{ color: "#fff", fontSize: 15, lineHeight: 20, fontWeight: "600" }}>{t("badgeMuseum.title")}</Text>
-                <Text numberOfLines={1} style={{ color: "#C9C2F2", fontSize: 12, lineHeight: 16, marginTop: 2 }}>
-                  {t("badgeMuseum.earnedCount", { value: formatCount(earned.length) })}
-                </Text>
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 3, flexShrink: 0 }}>
-                {fanBadge ? <FanBadgeArt badge={fanBadge} size={size} /> : null}
-                {earned.slice(0, (width < 380 ? 3 : 4) - (fanBadge ? 1 : 0)).map((m, index) => (
-                  <Medal key={m.id} m={m} size={size} ink={ink} index={index} />
-                ))}
-              </View>
-              <View style={{ zIndex: 1 }}>
-                <Icon name="ChevronRight" size={16} color="#C9C2F2" />
-              </View>
-            </View>
-          </View>
-        </TouchableOpacity>
-        {open && <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} />}
-      </View>
-    );
-  }
-  const medalSize = Math.max(22, Math.min(36, Math.floor((width - 224) / (fanBadge ? 5 : 4))));
-
-  return (
-    <View style={{ marginTop: 16 }}>
-      <TouchableOpacity activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={t("badgeMuseum.open")} onPress={() => setOpen(true)}>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 8,
-            paddingHorizontal: 12,
-            paddingTop: 12,
-            paddingBottom: 12,
-            borderRadius: 18,
-            borderWidth: 1,
-            borderColor: isLight ? "hsla(240, 8%, 5%, 0.1)" : "hsla(0, 0%, 100%, 0.1)",
-            backgroundColor: isLight ? "hsla(0, 0%, 100%, 0.6)" : "hsla(0, 0%, 100%, 0.04)",
-          }}
-        >
-          <View style={{ flexGrow: 1, flexBasis: 102 }}>
-            <Text className="text-white" style={{ fontSize: 14, fontWeight: "600" }}>{t("badgeMuseum.title")}</Text>
-            <Text className="text-white/50" style={{ fontSize: 12, marginTop: 2 }}>
-              {t("badgeMuseum.earnedCount", { value: formatCount(earned.length) })} · {t("badgeMuseum.seeAll")}
-            </Text>
-          </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-            {fanBadge ? <FanBadgeArt badge={fanBadge} size={medalSize} /> : null}
-            {earned.slice(0, 4).map((m, index) => (
-              <Medal key={m.id} m={m} size={medalSize} ink={ink} index={index} />
-            ))}
-            <Icon name="ChevronRight" size={16} color={isLight ? "#52525B" : "#A1A1AA"} />
-          </View>
-        </View>
-      </TouchableOpacity>
-      {open && <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} />}
-    </View>
-  );
+  if (!earned.length && !fanBadge && !entry) return null;
+  return <View style={{ marginTop: 14 }}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('badgeMuseum.open', 'Open Badge Museum')} onPress={() => setOpen(true)} className="rounded-2xl border border-white/10 p-3">
+      <Text className="text-white font-semibold" style={{ marginBottom: 8 }}>{t('badgeMuseum.title')}</Text>
+      <DisplayShelf medals={earned} fanBadge={fanBadge} rank={entry?.rank} />
+      <Text className="text-white/70 text-xs" style={{ marginTop: 8 }}>{t('badgeMuseum.open', 'Open Badge Museum')}  ›</Text>
+    </TouchableOpacity>
+    {open && <BadgeMuseumSheet address={address} onClose={() => setOpen(false)} />}
+  </View>;
 };
