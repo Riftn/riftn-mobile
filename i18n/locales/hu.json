@@ -17471,5 +17471,15 @@
     "donePlan": "{{count}} tervezett bejegyzés. Lásd: Tervezett",
     "doneSpacingOn": "A bejegyzéseim időköze be van kapcsolva",
     "doneSpacingOff": "A bejegyzéseim időköze ki van kapcsolva"
+  },
+  "votedOff": {
+    "title": "A posztodot hazai versenyből kiütötték.",
+    "first": "A bejegyzésed már nem jelenik meg a hírfolyamban, a közösségnek nem tetszik a tartalmad. A Riftn decentralizált moderálást alkalmaz, ahol minden tetszik és nem tetszik szavazat számít. Ha tippekre van szükséged ahhoz, hogyan készíts jobb tartalmat, beszélj az asszisztenseddel!",
+    "second": "Ez már a második alkalom, hogy a bejegyzésedet leszavazták a főoldalról. A felhasználók az asszisztensükkel automatikusan lepontozhatják a bejegyzéseidet, így nehéz lehet visszakerülnöd a főoldalra.",
+    "third": "Nem fest túl jól a helyzet, de ne aggódj: amíg a tartalmad legális, és nem árt senkinek, illetve nem veszélyezteti a platform integritását, továbbra is használhatod az alkalmazást, és elérheted a követőidet. A blokkláncra felvitt bejegyzéseid ráadásul cenzúraállók, és soha nem lehet őket eltávolítani!",
+    "askAssistant": "Kérdezd meg az asszisztensemet.",
+    "seePost": "Lásd a bejegyzést",
+    "ok": "Rendben",
+    "assistantPrompt": "A bejegyzésemet leszavazták a főoldali hírfolyamról. Hogyan készíthetnék jobb tartalmat?"
   }
 }

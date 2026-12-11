@@ -17318,5 +17318,15 @@
   },
   "notes": {
     "replyTo": "Atsakykite į {{name}}…"
+  },
+  "votedOff": {
+    "title": "Jūsų įrašo naudotojai nebeįtraukė į pagrindinį srautą",
+    "first": "Jūsų įrašas nebebus rodomas pagrindiniame sraute, bendruomenei nepatinka jūsų turinys. „Riftn“ veikia decentralizuotas moderavimas, kuriame skaičiuojamas kiekvienas patiktukas ir nepatiktukas. Patarimų, kaip kurti geresnį turinį, paprašykite savo asistento!",
+    "second": "Tai jau antras kartas, kai naudotojai nebeįtraukia jūsų įrašo į pagrindinį srautą. Naudotojai gali nustatyti, kad jų asistentas automatiškai nepatiktų jūsų įrašų, todėl jums gali būti sunku vėl patekti į pagrindinį srautą.",
+    "third": "Kol kas neatrodo labai gerai, bet nesijaudinkite: jei jūsų turinys teisėtas, niekam nekenkia ir nepažeidžia platformos vientisumo, vis tiek galite naudotis programėle ir pasiekti savo sekėjus. Įrašai, kuriuos išleidžiate į blokų grandinę, taip pat yra apsaugoti nuo cenzūros ir niekada negali būti pašalinti!",
+    "askAssistant": "Paklausti mano asistento",
+    "seePost": "Peržiūrėti įrašą",
+    "ok": "GERAI",
+    "assistantPrompt": "Naudotojai nebeįtraukė mano įrašo į pagrindinį srautą. Kaip galiu kurti geresnį turinį?"
   }
 }

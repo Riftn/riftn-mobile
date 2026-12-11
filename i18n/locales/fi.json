@@ -17468,5 +17468,15 @@
     "donePlan": "{{count}} julkaisua ajastettiin. Katso Ajastettu",
     "doneSpacingOn": "Julkaisujeni väli on käytössä",
     "doneSpacingOff": "Julkaisujeni väli ei ole käytössä"
+  },
+  "votedOff": {
+    "title": "Julkaisusi äänestettiin pois etusivulta",
+    "first": "Julkaisusi ei enää näy etusivulla, sillä yhteisö ei pidä sisällöstäsi. Riftnissä moderointi on hajautettua, ja jokaisella tykkäyksellä ja ei-tykkäyksellä on merkitystä. Jos kaipaat vinkkejä parempaan sisältöön, kysy avustajaltasi!",
+    "second": "Tämä on jo toinen kerta, kun julkaisusi äänestetään pois etusivulta. Käyttäjät voivat laittaa avustajansa automaattisesti antamaan julkaisuillesi ei-tykkäyksiä, ja sinun voi olla vaikea päästä takaisin etusivulle",
+    "third": "Tilanne ei näytä kovin hyvältä, mutta älä huoli: niin kauan kuin sisältösi on laillista eikä vahingoita ketään tai alustan toimintaa, voit yhä käyttää sovellusta ja tavoittaa seuraajasi. Lohkoketjuun luomiasi julkaisuja ei myöskään voi sensuroida eikä koskaan poistaa!",
+    "askAssistant": "Kysy avustajaltani",
+    "seePost": "Näytä julkaisu",
+    "ok": "OK",
+    "assistantPrompt": "Julkaisuni äänestettiin pois etusivulta. Miten voin tehdä parempaa sisältöä?"
   }
 }

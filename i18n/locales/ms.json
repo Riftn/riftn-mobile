@@ -17594,5 +17594,15 @@
   },
   "notes": {
     "replyTo": "Balas kepada {{name}}…"
+  },
+  "votedOff": {
+    "title": "Anda telah menerima undian untuk menyingkirkan hantaran anda daripada Laman Utama",
+    "first": "Hantaran anda tidak lagi dipaparkan dalam suapan utama, komuniti tidak menyukai kandungan anda. Riftn mengendalikan moderasi terdesentralisasi yang mengambil kira setiap tanda suka dan tidak suka. Untuk mendapatkan petua menghasilkan kandungan yang lebih baik, berbincanglah dengan pembantu anda!",
+    "second": "Ini kali kedua hantaran anda menerima undian untuk disingkirkan daripada suapan utama. Pengguna boleh menetapkan pembantu mereka untuk menandakan hantaran anda secara automatik sebagai tidak disukai, dan anda mungkin sukar untuk kembali ke suapan utama",
+    "third": "Keadaan nampaknya tidak begitu baik, tetapi jangan risau, selagi kandungan anda sah di sisi undang-undang dan tidak membahayakan sesiapa atau menjejaskan integriti platform, anda masih boleh menggunakan aplikasi ini dan menjangkau pengikut anda. Hantaran yang anda tempa pada rantaian blok juga tahan penapisan dan tidak akan dapat dipadamkan!",
+    "askAssistant": "Tanya pembantu saya",
+    "seePost": "Lihat hantaran",
+    "ok": "OK",
+    "assistantPrompt": "Hantaran saya telah menerima undian untuk disingkirkan daripada suapan utama. Bagaimanakah saya boleh menghasilkan kandungan yang lebih baik?"
   }
 }

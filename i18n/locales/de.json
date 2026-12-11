@@ -17556,5 +17556,15 @@
     "donePlan": "{{count}} geplant. Siehe „Geplant“",
     "doneSpacingOn": "„Meine Beiträge zeitlich verteilen“ ist aktiviert",
     "doneSpacingOff": "„Meine Beiträge zeitlich verteilen“ ist deaktiviert"
+  },
+  "votedOff": {
+    "title": "Dein Beitrag wurde von der Startseite gewählt",
+    "first": "Dein Beitrag wird nicht mehr im Home-Feed angezeigt; der Community gefällt dein Inhalt nicht. Riftn setzt auf dezentrale Moderation, bei der jedes Like und Dislike zählt. Wenn du Tipps dazu möchtest, wie du bessere Inhalte erstellen kannst, sprich mit deinem Assistenten!",
+    "second": "Dein Beitrag wurde zum zweiten Mal aus dem Home-Feed gewählt. Nutzer können deinen Beiträgen mithilfe ihres Assistenten automatisch ein Dislike geben, und es könnte dir schwerfallen, wieder in den Home-Feed zu kommen.",
+    "third": "Das sieht nicht gut aus, aber keine Sorge: Solange deine Inhalte legal sind, niemandem schaden und die Integrität der Plattform nicht beeinträchtigen, kannst du die App weiterhin nutzen und deine Follower erreichen. Beiträge, die du auf der Blockchain prägst, sind außerdem zensurresistent und können niemals entfernt werden!",
+    "askAssistant": "Meinen Assistenten fragen",
+    "seePost": "Beitrag ansehen",
+    "ok": "OK",
+    "assistantPrompt": "Mein Beitrag wurde aus dem Home-Feed gewählt. Wie kann ich bessere Inhalte erstellen?"
   }
 }

@@ -17315,5 +17315,15 @@
   },
   "notes": {
     "replyTo": "{{name}}-a jogap ber…"
+  },
+  "votedOff": {
+    "title": "Siziň ýazgyňyz öý sahypasyndan aýryldy",
+    "first": "Siziň ýazgyňyz eýýäm öý akymynda görkezilmeýär, jemgyýet mazmunyňyzy halamaýar. Riftn merkeziýäsiz moderasiýany işledýär, her bir halypa we halypa däl ses hasaba alynýar. Has gowy mazmun döretmek üçin maslahat almak isleseňiz, kömekçiňiz bilen gürleşiň!",
+    "second": "Bu, siziň ýazgyňyz öý akymyndan aýrylan ikinji gezekdir. Ulanyjylar kömekçileri arkaly awtomatiki halypa däl ses berip bilerler we siz öý akymyna gaýdyp gelmekde kynçylyk çekip bilersiňiz",
+    "third": "Görünüşi gowy däl, emma alada etmäň, mazmunyňyz kanuny we hiç kimä ýa-da platformanyň integritetine zeýär gelmeýän bolsa, programma ulanyp, yzarlaýjylaryňyza ýetip bilersiňiz. Blokçeine ýazylan ýazgylaryňyz hem senzorlaşdyrmaga garşy durýar we hiç haçan aýyrylyp bilinmez!",
+    "askAssistant": "Kömekçimden sorag",
+    "seePost": "Ýazgyy gör",
+    "ok": "Bolýar",
+    "assistantPrompt": "Meniň ýazgyma öý akymyndan aýryldy. Näme edip has gowy mazmun döretmelim?"
   }
 }

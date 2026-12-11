@@ -1,5 +1,23 @@
 {
-  "collected": {"tab": "Bộ sưu tập", "walletTitle": "NFT", "all": "Tất cả", "chains": "Mạng", "showOnProfile": "Hiện trên hồ sơ của tôi", "showOnProfileOn": "Mọi người có thể xem NFT của bạn trong tab Bộ sưu tập.", "showOnProfileOff": "Chỉ bạn mới xem được tab Bộ sưu tập.", "private": "Bộ sưu tập đang ẩn", "privateBody": "Người này giữ riêng các NFT họ sở hữu.", "error": "Hiện không đọc được NFT", "emptyOwn": "Ví của bạn chưa có NFT nào", "empty": "Chưa có NFT nào", "emptyBody": "NFT trên BNB, Base, Ethereum, Polygon và Robinhood sẽ hiện ở đây.", "someFailed": "Hiện không đọc được {{chains}}.", "more": "Xem thêm", "settingsTitle": "Hiện NFT của tôi trên hồ sơ", "settingsDesc": "Tab Bộ sưu tập liệt kê các NFT ví của bạn có trên mọi mạng."},
+  "collected": {
+    "tab": "Bộ sưu tập",
+    "walletTitle": "NFT",
+    "all": "Tất cả",
+    "chains": "Mạng",
+    "showOnProfile": "Hiện trên hồ sơ của tôi",
+    "showOnProfileOn": "Mọi người có thể xem NFT của bạn trong tab Bộ sưu tập.",
+    "showOnProfileOff": "Chỉ bạn mới xem được tab Bộ sưu tập.",
+    "private": "Bộ sưu tập đang ẩn",
+    "privateBody": "Người này giữ riêng các NFT họ sở hữu.",
+    "error": "Hiện không đọc được NFT",
+    "emptyOwn": "Ví của bạn chưa có NFT nào",
+    "empty": "Chưa có NFT nào",
+    "emptyBody": "NFT trên BNB, Base, Ethereum, Polygon và Robinhood sẽ hiện ở đây.",
+    "someFailed": "Hiện không đọc được {{chains}}.",
+    "more": "Xem thêm",
+    "settingsTitle": "Hiện NFT của tôi trên hồ sơ",
+    "settingsDesc": "Tab Bộ sưu tập liệt kê các NFT ví của bạn có trên mọi mạng."
+  },
   "dmVideo": {
     "cover": "Ảnh bìa",
     "trim": "Cắt",
@@ -17426,5 +17444,15 @@
   },
   "notes": {
     "replyTo": "Trả lời {{name}}…"
+  },
+  "votedOff": {
+    "title": "Bài đăng của bạn đã bị loại khỏi Trang chủ",
+    "first": "Bài đăng của bạn không còn hiển thị trên bảng tin trang chủ nữa; cộng đồng không thích nội dung của bạn. Riftn vận hành hệ thống kiểm duyệt phi tập trung, trong đó mỗi lượt thích và không thích đều được tính. Để biết mẹo tạo nội dung tốt hơn, hãy trao đổi với trợ lý của bạn!",
+    "second": "Đây là lần thứ hai bài đăng của bạn bị loại khỏi bảng tin trang chủ. Người dùng có thể dùng trợ lý của họ để tự động không thích bài đăng của bạn và bạn có thể sẽ khó xuất hiện lại trên bảng tin trang chủ",
+    "third": "Tình hình có vẻ không khả quan lắm, nhưng đừng lo: miễn là nội dung của bạn hợp pháp, không gây hại cho ai và không làm ảnh hưởng đến tính toàn vẹn của nền tảng, bạn vẫn có thể dùng ứng dụng và tiếp cận những người theo dõi mình. Các bài đăng bạn đúc lên blockchain cũng có khả năng chống kiểm duyệt và không bao giờ bị xóa!",
+    "askAssistant": "Hỏi trợ lý của tôi",
+    "seePost": "Xem bài đăng",
+    "ok": "Được",
+    "assistantPrompt": "Bài đăng của tôi đã bị loại khỏi bảng tin trang chủ. Làm thế nào để tôi tạo nội dung tốt hơn?"
   }
 }

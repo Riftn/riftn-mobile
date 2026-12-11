@@ -17496,5 +17496,15 @@
     "donePlan": "{{count}} Bricht plant. «Plant» aluege",
     "doneSpacingOn": "Mini Bricht sind uf Abstand gsetzt",
     "doneSpacingOff": "Mini Bricht sind nüm uf Abstand gsetzt"
+  },
+  "votedOff": {
+    "title": "Din Biitrag isch vo de Startsiite abgwählt worde",
+    "first": "Din Biitrag wird nümme im Start-Feed aazeigt, d Community mag din Inhalt nöd. Riftn setzt uf dezentrali Moderation, wo jedes Like und Dislike zählt. Für Tipps, wie du besseri Inhalt machsch, red mit dim Assistent!",
+    "second": "Das isch s zweite Mal, dass din Biitrag vom Start-Feed abgwählt worde isch. Nutzer chönd dini Biiträg automatisch mit dim Assistent disliken, und es chönnt schwierig für dich werde, wieder im Start-Feed z lande.",
+    "third": "Es gseht grad nöd so guet uus, aber kei Sorg: Solang din Inhalt legal isch und niemerem oder de Integrität vo de Plattform schadet, chasch d App witerhin nutze und dini Follower erreiche. Biiträg, wo du uf d Blockchain prägsch, sind au resistent gege Zensur und chönd nie entfernt werde!",
+    "askAssistant": "Min Assistent fröge",
+    "seePost": "Biitrag aaluege",
+    "ok": "OK",
+    "assistantPrompt": "Min Biitrag isch vom Start-Feed abgwählt worde. Wie chan ich besseri Inhalt mache?"
   }
 }

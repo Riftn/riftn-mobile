@@ -17342,5 +17342,15 @@
   },
   "notes": {
     "replyTo": "Svara till {{name}}…"
+  },
+  "votedOff": {
+    "title": "Ditt inlägg röstades bort från startsidan",
+    "first": "Ditt inlägg visas inte längre i flödet på startsidan, communityn gillar inte ditt innehåll. Riftn använder decentraliserad moderering där varje gilla- och ogilla-markering räknas. Be din assistent om tips på hur du kan skapa bättre innehåll!",
+    "second": "Det här är andra gången ditt inlägg har röstats bort från flödet på startsidan. Användare kan automatiskt ogilla dina inlägg med hjälp av sin assistent, och det kan bli svårt för dig att komma tillbaka till startsidan",
+    "third": "Det ser inte så bra ut, men oroa dig inte: så länge ditt innehåll är lagligt och inte skadar någon eller plattformens integritet kan du fortfarande använda appen och nå dina följare. Inlägg som du myntar på blockkedjan är dessutom censurresistenta och kan aldrig tas bort!",
+    "askAssistant": "Fråga min assistent",
+    "seePost": "Visa inlägg",
+    "ok": "OK",
+    "assistantPrompt": "Mitt inlägg röstades bort från flödet på startsidan. Hur kan jag skapa bättre innehåll?"
   }
 }

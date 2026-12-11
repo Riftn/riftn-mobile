@@ -17458,5 +17458,14 @@
     "donePlan": "Planned {{count}}. Yɛrɛ lajɛ Planned kɔnɔ",
     "doneSpacingOn": "A bɛ n ka postuw cɛ",
     "doneSpacingOff": "A bɛ n ka postuw cɛ tɛ"
+  },
+  "votedOff": {
+    "title": "Aw bɔlɔfɔlɔw b’a la ka a bɔ Home la.",
+    "first": "I ka post tɛ ye fɔlɔ fɛ sisan; jamanakulu tɛ i ka kunnafoniw fɛ. Riftn bɛ sɔrɔya kɔnɔtɔgɔ la, wa yɔrɔ bɛɛ ka nɔgɔya ni tɔgɔya bɛ kɛ waati kelen na. Ni i b’a fɛ ka kunnafoniw ɲuman dɔw da, kuma i ka dɛmɛbaga fɛ!",
+    "second": "Kɔni nin ye waati filanan ye min na i ka post bɔlen don home feed la. Bɛɛ se ka i ka posts kɔnɔya dɔgɔya la ni u ka assistant ye, ani i bɛ se ka jɔya ka segin home feed la.",
+    "third": "A fɛɛra ko ɲi waati in na, nka i kana hakili tɔɔrɔ. Ni i ka kunnafoniw ye sariyatigiya la, ani u ma mɔgɔ si ni platformɛ ka ɲɛtaa si tɔrɔ, i bɛ se ka app in kɛ ka taa i ka followers fɛ. Posts minnu bɛ ɲɛsin blockchain kan, u fana tɛ se ka censurer, ani u tɛ se ka bɔ yen abada!",
+    "askAssistant": "Ne ɲinɛ ye n ka baarakɛla ɲininka",
+    "seePost": "Post lajɛ",
+    "ok": "OK"
   }
 }

@@ -17318,5 +17318,15 @@
   },
   "notes": {
     "replyTo": "Whakautu ki {{name}}…"
+  },
+  "votedOff": {
+    "title": "I riro i te rōpū o te Whare",
+    "first": "Kāore anō te whakaatu i tō kōnae i te rārangi o te Whare, kāore te hapori i te pai ki tō ihirangi. Ka whakahaere a Riftn i te rongoā ā-āhua, ā, ka nui te āhua o te pai me te kino. Mō ngā tohutohu mō te hanga ihirangi pai ake, kōrero ki tō ārahi!",
+    "second": "Ko te wā tuarua ka riro i te rōpū o te Whare. Ka taea e ngā kaiwhakamahi te whakakore i ā rātou kōnae mā te ārahi, ā, ka raru koe ki te hoki ki te rārangi o te Whare.",
+    "third": "Kāore i te pai i reira, engari kaua e āwangawanga, kia pai tō ihirangi, kia kore e kino i tētahi, ā, kia mau tonu te rangatiratanga o te papa, ka taea tonu te whakamahi i te taupānga, ā, ka tae ki ō rangatira. Ko ngā kōnae e whakatū i runga i te blockchain he ātaahua hoki, ā, kāore e taea te whakakore!",
+    "askAssistant": "Tukua ki taku ārahi",
+    "seePost": "Tirohia te kōnae",
+    "ok": "Āe",
+    "assistantPrompt": "I riro i te rōpū o te Whare tō kōnae. Me pēhea au ki te hanga ihirangi pai ake?"
   }
 }

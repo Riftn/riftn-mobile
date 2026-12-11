@@ -17352,5 +17352,15 @@
   },
   "notes": {
     "replyTo": "Răspunde la {{name}}…"
+  },
+  "votedOff": {
+    "title": "Postarea ta a fost eliminată de pe Pagina principală",
+    "first": "Postarea ta nu mai apare în fluxul de pe pagina principală, comunității nu-i place conținutul tău. Riftn folosește moderarea descentralizată, unde fiecare apreciere și neapreciere contează. Pentru sfaturi despre cum să creezi conținut mai bun, vorbește cu asistentul tău!",
+    "second": "Este a doua oară când postarea ta este eliminată din fluxul de pe pagina principală. Utilizatorii pot seta asistentul să nu-ți aprecieze automat postările și s-ar putea să-ți fie greu să revii în fluxul de pe pagina principală.",
+    "third": "Nu arată prea bine, dar nu-ți face griji: atât timp cât conținutul tău este legal și nu face rău nimănui și nici nu afectează integritatea platformei, poți folosi în continuare aplicația și poți ajunge la urmăritorii tăi. Postările pe care le publici pe blockchain sunt, de asemenea, rezistente la cenzură și nu pot fi niciodată șterse!",
+    "askAssistant": "Întreabă-mi asistentul",
+    "seePost": "Vezi postarea",
+    "ok": "OK",
+    "assistantPrompt": "Postarea mea a fost eliminată din fluxul de pe pagina principală. Cum pot crea conținut mai bun?"
   }
 }

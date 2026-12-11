@@ -17373,5 +17373,15 @@
   },
   "notes": {
     "replyTo": "Javob bering {{name}}…"
+  },
+  "votedOff": {
+    "title": "Postingiz Bosh sahifadagi lentadan ovoz berib olib tashlandi",
+    "first": "Postingiz endi bosh sahifadagi lentada ko‘rinmaydi, hamjamiyatga kontentingiz yoqmadi. Riftn markazlashmagan moderatsiya tizimida ishlaydi, unda har bir yoqtirish va yoqtirmaslik ovozi hisobga olinadi. Yaxshiroq kontent yaratish bo‘yicha maslahatlar uchun yordamchingiz bilan gaplashing!",
+    "second": "Bu postingiz bosh sahifadagi lentadan ovoz berib olib tashlangan ikkinchi holat. Foydalanuvchilar yordamchisi orqali postlaringizni avtomatik yoqtirmasliklari mumkin, shuning uchun bosh sahifadagi lentaga qaytishingiz qiyinlashishi mumkin.",
+    "third": "Vaziyat unchalik yaxshi ko‘rinmayapti, lekin xavotir olmang: kontentingiz qonuniy bo‘lsa, hech kimga yoki platformaning yaxlitligiga zarar yetkazmasa, ilovadan foydalanishda va obunachilaringizga yetib borishda davom etishingiz mumkin. Blokcheynga zarb qilgan postlaringiz ham senzura ta’siriga chidamli bo‘lib, ularni hech qachon olib tashlab bo‘lmaydi!",
+    "askAssistant": "Yordamchimdan so‘rash",
+    "seePost": "Postni ko‘rish",
+    "ok": "OK",
+    "assistantPrompt": "Postim bosh sahifadagi lentadan ovoz berib olib tashlandi. Qanday qilib yaxshiroq kontent yarata olaman?"
   }
 }

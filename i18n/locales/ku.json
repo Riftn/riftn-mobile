@@ -17309,5 +17309,15 @@
     "promptCatchUp": "Min agahdar bike ka {{handle}} di van demên dawî de çi parve kiriye",
     "promptMessage": "Alîkariya min bike ku peyamekê ji {{handle}} re binivîsim",
     "promptAbout": "Derbarê {{handle}} de: {{question}}"
+  },
+  "votedOff": {
+    "title": "Postê te ji ser Home ve hat hilbijartin",
+    "first": "Postê te nabe dîsa li ser feedê homeê xuya bibe, civak naverokê te ne hez dike. Riftn modereasyona decentralîzê dike ku her like û dislike yekê dike. Ji bo şîretên çêkirina naveroka baştir, bi alîkarê xwe re biaxivin!",
+    "second": "Ev carê duyemîn e ku postê te ji feedê homeê hat hilbijartin. Bikarhêner dikarin bi alîkarê xwe postên te auto-dislike bikin û tu dikarî li ser feedê homeê vegerîninê bi kêşeyê reş bibe.",
+    "third": "Nexweş xuya dike lê ne bifikirin, heke naveroka te qanûnî be û kesekî ne xelat bike an jî rastiyê platformê ne xweş bike, hîn jî dikarî sepanê bikar bînî û şopînerên xwe bigihîjin. Postên ku tu li ser blockchainê mint dikî jî berêzîya cenzûrê ne û qet nayên rakirin!",
+    "askAssistant": "Alîkarê min bipirse",
+    "seePost": "Postê bibîne",
+    "ok": "OK",
+    "assistantPrompt": "Postê min ji feedê homeê hat hilbijartin. Ez çawa dikarim naveroka baştir çêbikim?"
   }
 }

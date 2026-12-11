@@ -17505,5 +17505,15 @@
     "donePlan": "{{count}} Terjadwal. Lihat Terjadwal",
     "doneSpacingOn": "Beri jeda antara postingan saya diaktifkan",
     "doneSpacingOff": "Beri jeda antara postingan saya dinonaktifkan"
+  },
+  "votedOff": {
+    "title": "Postingan Anda dicoret dari Beranda",
+    "first": "Postingan Anda tidak lagi muncul di beranda karena komunitas tidak menyukai konten Anda. Riftn menjalankan moderasi terdesentralisasi, tempat setiap suka dan tidak suka diperhitungkan. Untuk mendapatkan tips tentang cara membuat konten yang lebih baik, bicaralah dengan asisten Anda!",
+    "second": "Ini kedua kalinya postingan Anda dicoret dari beranda. Pengguna dapat mengatur agar asisten mereka otomatis tidak menyukai postingan Anda, dan Anda mungkin akan kesulitan untuk kembali ke beranda.",
+    "third": "Situasinya tampak kurang baik, tetapi jangan khawatir. Selama konten Anda legal dan tidak membahayakan siapa pun atau merusak integritas platform, Anda tetap bisa menggunakan aplikasi dan menjangkau pengikut Anda. Postingan yang Anda cetak ke blockchain juga tahan sensor dan tidak akan pernah bisa dihapus!",
+    "askAssistant": "Tanya asisten saya",
+    "seePost": "Lihat postingan",
+    "ok": "OKE",
+    "assistantPrompt": "Postingan saya dicoret dari beranda. Bagaimana cara membuat konten yang lebih baik?"
   }
 }
