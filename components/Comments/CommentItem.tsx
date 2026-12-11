@@ -1,3 +1,4 @@
+import { publicReplyUrl } from "../../config/links";
 import { outsideImage } from "../../libs/outside-image";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
@@ -531,7 +532,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   const handleSharePress = useCallback(async () => {
     try {
       const shareUrl = tokenId
-        ? `${WEBSITE_LINK}/app/post/${tokenId}?c=${comment.id}`
+        ? publicReplyUrl(tokenId, comment.id)
         : WEBSITE_LINK;
       await shareWithRef({ message: t("comments.shareMessage", { url: shareUrl }), url: shareUrl }, undefined, "comment");
     } catch (e) {
