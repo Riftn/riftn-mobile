@@ -5244,6 +5244,7 @@
     "live": "CANLI",
     "notBroadcasting": "Bu kanal şu anda yayın yapmıyor",
     "reportedAutomatically": "Sorun otomatik olarak bildirildi.",
+    "shareChannel": "Kanalı paylaş",
     "loadFailed": "Kanallar yüklenemedi",
     "noSearchResults": "Aramanızla eşleşen kanal yok",
     "noChannels": "Kullanılabilir kanal yok",
