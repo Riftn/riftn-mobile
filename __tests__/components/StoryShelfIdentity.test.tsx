@@ -1,4 +1,5 @@
 import React from 'react';
+import { ScrollView } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import StoryCreateBar, { StoryCreateTile } from '../../components/Stories/StoryCreateBar';
 import StoryShelf from '../../components/Stories/StoryShelf';
@@ -11,6 +12,7 @@ const mockOpenStory = jest.fn();
 const mockOpenCreator = jest.fn();
 const mockLive = { id: 'live-room', kind: 'stream', wallet: 'host', title: 'Trail watch', displayName: 'Maya Chen', cover: 'broadcast.jpg' };
 let mockIsLight = false;
+let mockThinLine = false;
 const mockAccount = { hideBadgeAndBalance: false };
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
@@ -22,6 +24,7 @@ jest.mock('react-native', () => ({
 }));
 jest.mock('../../components/Stories/StoryCreateBar', () => ({
   __esModule: true, default: () => null, StoryCreateTile: ({ children }: { children: React.ReactNode }) => children,
+  useStoryFeedLineMode: () => mockThinLine,
 }));
 jest.mock('react-native-gesture-handler', () => ({ GestureDetector: 'GestureDetector' }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
@@ -50,6 +53,21 @@ jest.mock('../../components/ui/HoldSheet', () => 'HoldSheet');
 jest.mock('../../libs/toast', () => ({ toastSuccess: jest.fn() }));
 jest.mock('../../services/block.service', () => ({ blockUser: jest.fn() }));
 jest.mock('../../services/mute.service', () => ({ muteUser: jest.fn() }));
+
+it('lets the first post supply the gap below the activity row in thin-line mode', () => {
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<StoryShelf />); });
+  expect(tree.root.findByType(ScrollView).props.style).toContainEqual(expect.objectContaining({ marginBottom: 8 }));
+
+  mockThinLine = true;
+  try {
+    act(() => tree.update(<StoryShelf key="thin-line" />));
+    expect(tree.root.findByType(ScrollView).props.style).toContainEqual({ marginBottom: 0 });
+  } finally {
+    mockThinLine = false;
+    act(() => tree.unmount());
+  }
+});
 
 it('names each pill and respects badge visibility', () => {
   let tree!: ReactTestRenderer;
