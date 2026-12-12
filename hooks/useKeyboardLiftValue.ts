@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { Keyboard, Platform, type KeyboardEvent } from "react-native";
-import { Easing, useAnimatedKeyboard, useDerivedValue, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import { AppState, Keyboard, Platform, type KeyboardEvent } from "react-native";
+import { Easing, KeyboardState, useAnimatedReaction, useAnimatedKeyboard, useDerivedValue, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 
 /**
  * useKeyboardLift (hooks/useKeyboardLayout.ts) as a shared value, for a
@@ -22,7 +22,32 @@ const ANDROID_KEYS = { duration: 220, easing: Easing.bezier(0.2, 0, 0, 1) };
 
 function useAndroidLift(bottomInset: number): SharedValue<number> {
   const keyboard = useAnimatedKeyboard();
-  return useDerivedValue(() => Math.max(0, keyboard.height.value - bottomInset), [bottomInset]);
+  const hidden = useSharedValue(!Keyboard.isVisible());
+
+  // Android can leave a nonzero animated inset behind after dismissal.
+  // Resume on the first opening frame, before keyboardDidShow reaches JS.
+  useAnimatedReaction(
+    () => keyboard.state.value,
+    (state, previous) => {
+      if (state === KeyboardState.OPENING && state !== previous) hidden.value = false;
+    },
+  );
+
+  useEffect(() => {
+    const sync = () => { hidden.value = !Keyboard.isVisible(); };
+    const show = Keyboard.addListener("keyboardDidShow", () => { hidden.value = false; });
+    const hide = Keyboard.addListener("keyboardDidHide", () => { hidden.value = true; });
+    const resume = AppState.addEventListener("change", state => {
+      if (state === "active") sync();
+    });
+    sync();
+    return () => { show.remove(); hide.remove(); resume.remove(); };
+  }, [hidden]);
+
+  return useDerivedValue(() => {
+    if (hidden.value || keyboard.state.value === KeyboardState.CLOSED) return 0;
+    return Math.max(0, keyboard.height.value - bottomInset);
+  }, [bottomInset, hidden, keyboard]);
 }
 
 export const useKeyboardLiftValue = Platform.OS === "android" ? useAndroidLift : useEventLift;
