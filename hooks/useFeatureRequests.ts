@@ -339,7 +339,7 @@ async function fetchStatusRows(statuses: FeatureStatus[], authorWallet?: string)
   for (let offset = 0; ; offset += pageSize) {
     let query = supabase.from("feature_requests").select("*").in("status", statuses);
     if (authorWallet) query = query.ilike("author_wallet_address", authorWallet);
-    const { data, error } = await query.order("updated_at", { ascending: false })
+    const { data, error } = await query.order(statuses.includes("shipped") ? "created_at" : "updated_at", { ascending: false })
       .order("id", { ascending: false }).range(offset, offset + pageSize - 1);
     if (error) throw error;
     const page = (data ?? []) as FeatureRequest[];

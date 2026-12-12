@@ -1524,6 +1524,7 @@ const LiveChatScreen: React.FC = () => {
             <CommunityMuteNotice until={communityMute.until} />
           ) : (
           <LiveChatInput
+            maxLength={isPublicRoom && isModerator ? 5000 : 500}
             onSend={handleSend}
             incomingLink={sharedLiveUrl}
             onIncomingLinkApplied={clearSharedLive}

@@ -1221,7 +1221,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
               <NoteButton gesture={noteGesture} disabled={enhancing || insufficientBalance || !!editingMessage} />
             ) : (
               <TouchableOpacity
-                onPress={onStartVoice}
+                delayLongPress={380} onLongPress={onStartVoice} onAccessibilityTap={onStartVoice}
                 disabled={enhancing || insufficientBalance || !!editingMessage}
                 style={CONTROL_BOX}
                 className="items-center justify-center"

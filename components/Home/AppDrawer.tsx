@@ -173,6 +173,7 @@ const NAV_ITEMS: DrawerItem[] = [
   // Passes initialTab explicitly so returning here from the Staking entry
   // (same screen, different tab) resets to Buy instead of keeping Stake.
   { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" }, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
+  { icon: "Users", labelKey: "network.friends", screen: ScreenNames.FollowList, requiresAuth: true },
   { icon: "CalendarDays", labelKey: "nav.events", screen: ScreenNames.Events },
   { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages, searchOnly: true },
   { icon: "BuildHammer", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
@@ -671,7 +672,9 @@ function useAllowedMenuItems() {
   return useMemo(() => NAV_ITEMS.filter(
     (item) => (isSignedIn || !item.requiresAuth) && (DIGITAL_PURCHASES_ENABLED || !item.storefrontHidden || (TOKEN_SPENDING_ENABLED && !!item.tokenFeature))
       && (item.screen !== ScreenNames.Agents || canManageAgents(user?.walletAddress || user?.address)),
-  ), [isSignedIn, user?.walletAddress, user?.address]);
+  ).map(item => item.screen === ScreenNames.FollowList
+    ? { ...item, params: { address: user?.walletAddress || user?.address, initialTab: "friends" } }
+    : item), [isSignedIn, user?.walletAddress, user?.address]);
 }
 
 function menuRoute(screen: string, params?: Record<string, any>, tab?: boolean) {
