@@ -38,6 +38,7 @@ export const iconGlyphs: Partial<Record<string, string>> = {
   BookOpen: "\ue063",
   Bookmark: "\ue064",
   Bot: "\ue1bb",
+  Brain: "\ue3ca",
   Briefcase: "\ue066",
   Bug: "\ue20c",
   Cake: "\ue348",

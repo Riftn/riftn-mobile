@@ -725,6 +725,7 @@ const FeatureCard: React.FC<{
             note={statusNote}
             earlyAccessUntil={feature.early_access_until}
             isPoster={isAuthor}
+            shippedModel={feature.shipped_model}
             categoryChip={
               <View style={styles.catBadge}>
                 <Text style={styles.catBadgeText}>{categoryLabel(t, feature.category)}</Text>

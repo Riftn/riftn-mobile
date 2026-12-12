@@ -38,6 +38,7 @@ import BoldIcon from "lucide-react-native/dist/esm/icons/bold";
 import BookOpenIcon from "lucide-react-native/dist/esm/icons/book-open";
 import BookmarkIcon from "lucide-react-native/dist/esm/icons/bookmark";
 import BotIcon from "lucide-react-native/dist/esm/icons/bot";
+import BrainIcon from "lucide-react-native/dist/esm/icons/brain";
 import BriefcaseIcon from "lucide-react-native/dist/esm/icons/briefcase";
 import BugIcon from "lucide-react-native/dist/esm/icons/bug";
 import CakeIcon from "lucide-react-native/dist/esm/icons/cake";
@@ -381,6 +382,7 @@ export const iconRegistry = {
   BookOpen: BookOpenIcon,
   Bookmark: BookmarkIcon,
   Bot: BotIcon,
+  Brain: BrainIcon,
   Briefcase: BriefcaseIcon,
   Bug: BugIcon,
   Cake: CakeIcon,
