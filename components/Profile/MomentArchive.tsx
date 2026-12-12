@@ -37,7 +37,7 @@ export default function MomentArchive() {
     queryFn: async () => {
       const page = await getStoryArchive(undefined, 1);
       const usable = (item?: StoryItem | null) => item && item.address.toLowerCase() === address && (!item.isMature || canSeeMature) ? item : null;
-      return { picked: usable(page.cover), newest: usable(page.items?.[0]) };
+      return { hasItems: page.items.length > 0, picked: usable(page.cover), newest: usable(page.items?.[0]) };
     },
     staleTime: 60_000,
     retry: false,
@@ -45,13 +45,13 @@ export default function MomentArchive() {
   const pick = useMutation({
     mutationFn: (id: string | null) => setArchiveCover(id),
     onSuccess: ({ cover: picked }: { cover: StoryItem | null }) => {
-      queryClient.setQueryData(coverKey, { picked, newest: cover.data?.newest ?? null });
+      queryClient.setQueryData(coverKey, { ...cover.data, picked });
       setPicking(false);
       toastSuccess(t('stories.archiveCoverSaved', { defaultValue: 'Archive cover saved' }));
     },
     onError: () => toastError(t('stories.archiveCoverFailed', { defaultValue: "Couldn't save the cover. Try again." })),
   });
-  if (!address) return null;
+  if (!address || !cover.data?.hasItems) return null;
   const shown = cover.data?.picked ?? cover.data?.newest ?? null;
   const still = momentStill(shown);
   const title = t('stories.momentArchive', { defaultValue: 'Moment archive' });
