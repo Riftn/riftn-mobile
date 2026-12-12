@@ -17,6 +17,7 @@ import {
 
 type ProfileOpenOptions = { initialHeightPct?: number; source?: string; playlistId?: string };
 
+export const SubscriptionDestinationContext = createContext(false);
 export const LinkedPlaylistContext = createContext<string | undefined>(undefined);
 
 interface CtxValue {
@@ -418,6 +419,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
               {handoff.thumb ? <Image source={{ uri: handoff.thumb }} resizeMode="contain" style={StyleSheet.absoluteFill} /> : null}
             </View>
           ) : null}
+        <SubscriptionDestinationContext.Provider value={options?.source === "subscription-gate"}>
         <LinkedPlaylistContext.Provider value={options?.playlistId}>
           <UserProfileBottomSheet
             visible={visible && presentation === 'modal'}
@@ -431,6 +433,7 @@ export const UserProfileSheetProvider: React.FC<{ children: React.ReactNode }> =
             initialHeightPct={options?.initialHeightPct}
           />
         </LinkedPlaylistContext.Provider>
+        </SubscriptionDestinationContext.Provider>
         </UserProfilePresentationContext.Provider>
         </FeedProfileContext.Provider>
       </View>

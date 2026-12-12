@@ -1105,7 +1105,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const handleSubscribePress = useCallback(() => {
     const id = username || minterAddress;
     if (!id) return;
-    showUserProfile(id);
+    showUserProfile(id, DIGITAL_PURCHASES_ENABLED ? { source: "subscription-gate" } : undefined);
   }, [username, minterAddress, showUserProfile]);
 
   // Stable handlers so the memo'd header, caption and action bar keep their
