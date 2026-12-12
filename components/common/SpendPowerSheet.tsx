@@ -346,17 +346,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                     ? t("superpowers.searchToGift", {
                         defaultValue: "Search for a post, or paste a link to one.",
                       })
-                    : power?.key === "boost"
-                      ? t("superpowers.noRecentPosts14", {
-                          defaultValue:
-                            "Nothing here from the last 14 days. Anything older takes a Second Wind.",
-                        })
-                      : power?.key === "second_wind"
-                        ? t("superpowers.noOlderPosts14", {
-                            defaultValue:
-                              "Nothing here older than 14 days. Anything newer takes a Boost.",
-                          })
-                        : t("superpowers.noPostsFound", { defaultValue: "No posts found." })}
+                    : t("superpowers.noPostsFound", { defaultValue: "No posts found." })}
                 </Text>
               ) : null}
 
