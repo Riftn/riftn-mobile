@@ -437,21 +437,26 @@ export default function TVScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { width } = useWindowDimensions();
-  const height = Math.round((width * 9) / 16);
+  const { width, height: screenHeight } = useWindowDimensions();
   // Edge-to-edge Android ignores adjustResize, so the window does not shrink
   // when the keyboard opens — lift manually on both platforms, same as
   // LiveChatScreen/CommentSection.
   const { height: kbHeight, isVisible: kbVisible } = useKeyboard();
 
+  const available = screenHeight - insets.top - (kbVisible ? kbHeight : 0);
+  // Preserve room for the channel row and the composer on short screens.
+  const height = Math.max(84, Math.min(Math.round(width * 9 / 16), available - 248));
   const [picked, setCountry] = useState<string | null>(null);
   const starred = useStarredChannelIds();
-  // Opens on "Your channels" for anyone who has starred some; falls back to
-  // All once the last star is gone.
-  const country =
-    picked === null
-      ? starred.ids.length ? TV_FILTER_STARRED : "all"
-      : picked === TV_FILTER_STARRED && !starred.ids.length ? "all" : picked;
+  // Choose the initial list once. Starring the first channel while
+  // browsing All should never switch the entire strip to Favorites.
+  useEffect(() => {
+    if (!starred.loaded) return;
+    setCountry(current => current === null
+      ? (starred.ids.length ? TV_FILTER_STARRED : "all")
+      : current === TV_FILTER_STARRED && !starred.ids.length ? "all" : current);
+  }, [starred.loaded, starred.ids.length]);
+  const country = picked ?? (starred.ids.length ? TV_FILTER_STARRED : "all");
   const [currentId, setCurrentId] = useState<string | null>(null);
   // A channel picked from search that the current list does not hold.
   const [pinned, setPinned] = useState<TVChannel | null>(null);
@@ -618,7 +623,7 @@ export default function TVScreen() {
             </Pressable>
           </View>
 
-          <View style={styles.strip}>
+          <View style={[styles.strip, { minHeight: Math.max(68, available - height - 64 - screenHeight * 0.44) }]}>
             <FlatList
               ref={stripRef}
               data={list}
@@ -634,9 +639,10 @@ export default function TVScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={item.name}
                   accessibilityState={{ selected: item.id === channel.id }}
-                  style={({ pressed }) => [styles.stripItem, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.stripItem, { justifyContent: "center" }, pressed && styles.pressed]}
                 >
                   <ChannelLogo channel={item} size={44} dim={item.id !== channel.id} />
+                  {!kbVisible && available - height > 360 && <Text numberOfLines={1} style={{ maxWidth: STRIP_ITEM - 4, fontSize: 11, marginTop: 4, color: "#fff" }}>{item.name}</Text>}
                 </Pressable>
               )}
             />
