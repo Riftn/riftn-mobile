@@ -150,7 +150,7 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
       {own && showSwitch ? <HideSwitch /> : null}
       {canEdit && q.items.length > 0 ? (
         <View style={styles.switchRow}>
-          <Text style={styles.switchText}><Text style={styles.muted}>{t("wallet.title")} · {t("settings.thisDevice", { defaultValue: "This device" })}</Text></Text>
+          <Text style={styles.switchText}><Text style={styles.muted}>{t("wallet.title")} · {t("sessions.thisDevice", { defaultValue: "This device" })}</Text></Text>
           <KitButton variant="quiet" label={editing ? t("common.done") : t("common.edit")} onPress={() => setEditing(!editing)} />
         </View>
       ) : null}
