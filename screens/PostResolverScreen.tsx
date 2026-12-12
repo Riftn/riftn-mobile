@@ -42,7 +42,7 @@ const PostResolverScreen: React.FC = () => {
   const goHome = useCallback(() => {
     if (navigation.canGoBack()) navigation.goBack();
     else navigation.replace(ScreenNames.Root);
-  }, [navigation]);
+  }, [navigation, route.params?.fromStory]);
 
   /**
    * The post page, and for a playable video the Shorts viewer on top of it,
@@ -70,6 +70,10 @@ const PostResolverScreen: React.FC = () => {
       return;
     }
     logger.info("Opening shared video in the Shorts viewer", { tokenId: target });
+    if (route.params?.fromStory) {
+      navigation.replace(ScreenNames.ShortsViewer, postVideoViewerParams(post, target));
+      return;
+    }
     // One step, so the post page is always the screen under the viewer.
     navigation.dispatch((state: any) => {
       const below = state.routes.slice(0, state.index);

@@ -47,9 +47,10 @@ export default function StoriesHost() {
         <StoryCreator onClose={closeStoryCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} filter={creator.filter as MadeFilter | undefined} />
       ) : viewer ? (
         <StoryViewer
-          key={`${viewer.entries[viewer.index]?.items[0]?.id}-${viewer.standalone}-${viewer.openComments}`}
+          key={`${viewer.entries[viewer.index]?.items[0]?.id}-${viewer.standalone}-${viewer.resumeItem}-${viewer.openComments}`}
           entries={viewer.entries as ShelfEntry[]}
           index={viewer.index}
+          resumeItem={viewer.resumeItem}
           openComments={viewer.openComments}
           onOpenProfile={openProfile}
           onClose={closeStoryViewer}

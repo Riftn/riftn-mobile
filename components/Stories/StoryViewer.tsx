@@ -62,7 +62,8 @@ import {
   type ShelfEntry,
   type StoryItem,
 } from "../../services/stories.service";
-import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
+import { focusedRouteKey } from "../../libs/nav-chrome-reveal";
+import { rememberStoryPost, storiesState, openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
 import { getFilter } from "../../services/made-filters.service";
 import { ageLabel, avatarOf, nameOf, startIndex } from "./story-utils";
 import StoryComments from "./StoryComments";
@@ -105,12 +106,14 @@ type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "sha
 export default function StoryViewer({
   entries,
   index: firstIndex,
+  resumeItem,
   openComments = false,
   onOpenProfile,
   onClose,
 }: {
   entries: ShelfEntry[];
   index: number;
+  resumeItem?: number;
   openComments?: boolean;
   onOpenProfile: (address: string) => void;
   onClose: () => void;
@@ -128,7 +131,7 @@ export default function StoryViewer({
 
   const [list, setList] = useState(entries);
   const [authorIdx, setAuthorIdx] = useState(firstIndex);
-  const [itemIdx, setItemIdx] = useState(() => (entries[firstIndex] ? startIndex(entries[firstIndex]) : 0));
+  const [itemIdx, setItemIdx] = useState(() => resumeItem ?? (entries[firstIndex] ? startIndex(entries[firstIndex]) : 0));
   const entry = list[authorIdx];
   const snapshot: StoryItem | undefined = entry?.items[itemIdx];
   // An archived thread was opened under its owner's session.
@@ -544,13 +547,15 @@ export default function StoryViewer({
     }
     if (openingPost.current) return;
     const tokenId = String(item.postTokenId);
+    const originalViewer = storiesState.viewer;
+    rememberStoryPost(focusedRouteKey(navigation.getState?.()), me, list, authorIdx, itemIdx);
     openingPost.current = true;
     setHeld(true);
     // Open the post UNDER the viewer first and close the viewer once it is
     // there, so the screen behind (Home) never flashes in between. A video
     // still goes through the resolver for its Shorts player; anything else
     // goes straight to the post page with no lookup first.
-    if (linkedKind === "video") navigation.navigate(ScreenNames.PostResolver as never, { tokenId } as never);
+    if (linkedKind === "video") navigation.navigate(ScreenNames.PostResolver as never, { tokenId, fromStory: true } as never);
     else navigation.navigate(ScreenNames.FeedDetail as never, { tokenId } as never);
     const startedAt = Date.now();
     const settle = () => {
@@ -558,7 +563,7 @@ export default function StoryViewer({
       const landed = top != null && top !== ScreenNames.PostResolver && Date.now() - startedAt >= 280;
       if (landed || Date.now() - startedAt >= 1600) {
         postTimer.current = null;
-        onClose();
+        if (storiesState.viewer === originalViewer) onClose();
         return;
       }
       postTimer.current = setTimeout(settle, 60);
