@@ -33,7 +33,7 @@ import type { VoiceNoteResult } from "../Comments/VoiceNoteRecorder";
 import { useComposeTranslate } from "../../hooks/useComposeTranslate";
 import LanguageSelectModal from "../Settings/LanguageSelectModal";
 
-const MAX_LENGTH = 500;
+
 const WARN_THRESHOLD = 50;
 
 /**
@@ -66,6 +66,7 @@ interface LiveChatInputProps {
   editingMessage: LiveChatMessageData | null;
   onCancelEdit: () => void;
   isBanned: boolean;
+  maxLength?: number;
   canSend: boolean;
   /** False while the chat is still connecting. Typing stays open; only send waits. */
   connected?: boolean;
@@ -93,6 +94,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   editingMessage,
   onCancelEdit,
   isBanned,
+  maxLength = 500,
   canSend,
   connected = true,
   onTyping,
@@ -210,7 +212,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     }
   }, [editingMessage, setText]);
 
-  const remaining = MAX_LENGTH - text.length;
+  const remaining = maxLength - text.length;
   const showCounter = remaining <= WARN_THRESHOLD;
   const isOverLimit = remaining < 0;
 
@@ -468,7 +470,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
               returnKeyType={Platform.OS === "ios" ? "send" : undefined}
               submitBehavior={Platform.OS === "ios" ? "submit" : "newline"}
               onSubmitEditing={Platform.OS === "ios" ? handleSend : undefined}
-              maxLength={MAX_LENGTH}
+              maxLength={maxLength}
               editable={!typingLocked && !enhancing}
               className="text-white text-[14px] leading-5"
               style={INPUT_TEXT}

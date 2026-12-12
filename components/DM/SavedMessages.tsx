@@ -326,7 +326,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
             </View>
           )}
           {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={ROW} onPress={() => setSortByDate(v => !v)}>
-            <Text style={{ color: INK, fontSize: 14 }}>{sortByDate ? t('savedFolders.byChat', { defaultValue: 'Group by chat' }) : t('savedFolders.byDate', { defaultValue: 'Newest first' })}</Text>
+            <Text style={{ color: INK, fontSize: 14 }}>{sortByDate ? t('assistant.chats', { defaultValue: 'Group by chat' }) : t('profile.sortNewest', { defaultValue: 'Newest first' })}</Text>
           </TouchableOpacity>}
           {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(item => item.conversationId))).map(id =>
             <View key={id} style={{ marginTop: 12 }}>
