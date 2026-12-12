@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, DeviceEventEmitter } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, DeviceEventEmitter, useWindowDimensions } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as VideoThumbnails from 'expo-video-thumbnails';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -12,6 +12,7 @@ import { MAX_IMAGE_UPLOAD_BYTES } from '../../libs/post-image-allowance';
 import { prepareImageForUpload } from '../../libs/assets.util';
 
 const FRAME_COUNT = 8;
+type Frame = Awaited<ReturnType<typeof VideoThumbnails.getThumbnailAsync>>;
 
 /**
  * Pick a still from the published video, or upload one, as the post's cover.
@@ -22,7 +23,9 @@ export default function EditPostCover({ tokenId, disabled, onBusyChange }: {
 }) {
   const { t } = useTranslation();
   const [cover, setCover] = useState<string | null>(null);
-  const [frames, setFrames] = useState<string[]>([]);
+  const { height } = useWindowDimensions();
+  const [coverRatio, setCoverRatio] = useState(1);
+  const [frames, setFrames] = useState<Frame[]>([]);
   const [loadingFrames, setLoadingFrames] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -35,12 +38,12 @@ export default function EditPostCover({ tokenId, disabled, onBusyChange }: {
       const src = result.videoUrl?.startsWith('http') ? result.videoUrl : buildCdnPath(result.videoUrl);
       const duration = Number(result.videoDuration) || 0;
       if (!src || duration <= 0) return;
-      const grabbed: string[] = [];
+      const grabbed: Frame[] = [];
       for (let i = 0; i < FRAME_COUNT && active; i++) {
         const time = Math.round((duration / FRAME_COUNT) * (i + 0.5) * 1000);
-        // Lighter stills: they are shown as 80x48 tiles.
+        // The frame strip only needs small stills.
         const shot = await VideoThumbnails.getThumbnailAsync(src, { time, quality: 0.5 }).catch(() => null);
-        if (shot?.uri) grabbed.push(shot.uri);
+        if (shot?.uri) grabbed.push(shot);
         // Every second frame lands together, so the strip redraws four times, not eight.
         if (active && (grabbed.length % 2 === 0 || i === FRAME_COUNT - 1)) setFrames([...grabbed]);
       }
@@ -79,19 +82,23 @@ export default function EditPostCover({ tokenId, disabled, onBusyChange }: {
   return <View className="mb-4">
     <Text className="text-zinc-300 text-sm mb-2">{t('editPost.coverTitle')}</Text>
     <Text className="text-zinc-400 text-xs mb-3">{t('editPost.coverHint')}</Text>
-    <View className="rounded-xl border border-white/10 overflow-hidden bg-black mb-3" style={{ aspectRatio: 16 / 9 }}>
-      {cover ? <SmartImage source={{ uri: cover }} recyclingKey={cover} style={{ width: '100%', height: '100%' }} contentFit="contain" /> : null}
+    {cover ? <View className="rounded-xl overflow-hidden mb-3 self-center"
+      style={{ width: '100%', maxWidth: Math.min(height * 0.4, 320) * coverRatio, aspectRatio: coverRatio }}>
+      <SmartImage key={cover} source={{ uri: cover }} recyclingKey={cover} style={{ width: '100%', height: '100%' }} contentFit="contain"
+        onLoad={({ source }) => {
+          if (source.width && source.height) setCoverRatio(source.width / source.height);
+        }} />
       {busy ? <View className="absolute inset-0 items-center justify-center bg-black/60"><ActivityIndicator color="white" /></View> : null}
-    </View>
+    </View> : null}
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('editPost.coverUpload')} disabled={busy || disabled}
         onPress={() => void upload()} className="rounded-lg border border-white/20 bg-white/5 items-center justify-center"
         style={{ width: 80, height: 48, opacity: busy || disabled ? 0.5 : 1 }}>
         <Ionicons name="cloud-upload-outline" size={18} color="rgba(255,255,255,0.7)" />
       </TouchableOpacity>
-      {frames.map(uri => <TouchableOpacity key={uri} accessibilityRole="button" disabled={busy || disabled}
+      {frames.map(({ uri, width, height }) => <TouchableOpacity key={uri} accessibilityRole="button" disabled={busy || disabled}
         onPress={() => void save(uri)} className="rounded-lg overflow-hidden bg-black"
-        style={{ width: 80, height: 48, opacity: busy || disabled ? 0.5 : 1 }}>
+        style={{ width: width && height ? 48 * width / height : 48, height: 48, opacity: busy || disabled ? 0.5 : 1 }}>
         <SmartImage source={{ uri }} recyclingKey={uri} style={{ width: '100%', height: '100%' }} contentFit="contain" />
       </TouchableOpacity>)}
       {loadingFrames ? <View className="items-center justify-center" style={{ width: 80, height: 48 }}><ActivityIndicator color="white" /></View> : null}
