@@ -366,7 +366,7 @@ export async function fetchBoostQueue(): Promise<QueuedBoost[]> {
 /**
  * Spend a boost on one of your posts.
  *
- * `power` must suit the post's age — Boost under a week, Second Wind over it.
+ * `power` must suit the post's age — Boost up to 14 days, Second Wind over it.
  * The server refuses the wrong one rather than silently correcting it, because
  * the two cost the same boost and mean different things.
  */
@@ -489,10 +489,10 @@ export function powerForPostAge(createdAt: string | Date | undefined): SuperPowe
   if (!createdAt) return null;
   const age = Date.now() - new Date(createdAt).getTime();
   if (!Number.isFinite(age) || age < 0) return 'boost';
-  return age > 7 * 24 * 60 * 60 * 1000 ? 'second_wind' : 'boost';
+  return age > 14 * 24 * 60 * 60 * 1000 ? 'second_wind' : 'boost';
 }
 
-// Refusals carry the server's own sentence — "That post is over a week old —
+// Refusals carry the server's own sentence — "That post is over 14 days old —
 // use Second Wind to bring it back", "You have used all 2 of your boosts this
 // cycle". Show it. Mapping it back to a code to look up a second wording only
 // gives the two places to disagree.

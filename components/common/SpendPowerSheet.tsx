@@ -20,7 +20,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * **Only offer what the server will accept.** Every refusal in the API's
  * `superpower.service.ts` runs before the allowance is taken, so a bad pick
  * costs nothing — but it still reads as broken, which is the thing being
- * fixed. Boost lists only posts under a week old and Second Wind only older
+ * fixed. Boost lists only posts under 14 days old and Second Wind only older
  * ones, Deep Current hides your own, Front Row lists only Stages you host that
  * have not ended. One rule stays with the server: Comment Anchor's "somebody
  * else's thread", because the comments endpoint does not return the post's
@@ -251,7 +251,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
           onClose();
         },
         // The server writes these sentences for a person to read — "Post in
-        // that category first", "That post is over a week old". Show them.
+        // that category first", "That post is over 14 days old". Show them.
         onError: (error: any) =>
           toastError(error?.message || t("superpowers.boostFailed", { defaultValue: "Could not spend that" })),
       },
@@ -346,17 +346,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                     ? t("superpowers.searchToGift", {
                         defaultValue: "Search for a post, or paste a link to one.",
                       })
-                    : power?.key === "boost"
-                      ? t("superpowers.noRecentPosts", {
-                          defaultValue:
-                            "Nothing here from the last week. Anything older takes a Second Wind.",
-                        })
-                      : power?.key === "second_wind"
-                        ? t("superpowers.noOlderPosts", {
-                            defaultValue:
-                              "Nothing here older than a week. Anything newer takes a Boost.",
-                          })
-                        : t("superpowers.noPostsFound", { defaultValue: "No posts found." })}
+                    : t("superpowers.noPostsFound", { defaultValue: "No posts found." })}
                 </Text>
               ) : null}
 

@@ -14,7 +14,7 @@
 import type { SuperPowerKey } from "../services/superpower.service";
 
 /** The Boost/Second Wind line, and the only age rule on the ladder. */
-export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+export const BOOST_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
 /**
  * Stages that still have a rail to be the top of. Mirrors
@@ -52,5 +52,5 @@ export function ageSuits(key: SuperPowerKey | undefined, createdAt: string | und
   if (!createdAt) return true;
   const age = Date.now() - new Date(createdAt).getTime();
   if (!Number.isFinite(age)) return true;
-  return key === "second_wind" ? age > WEEK_MS : age <= WEEK_MS;
+  return key === "second_wind" ? age > BOOST_WINDOW_MS : age <= BOOST_WINDOW_MS;
 }
