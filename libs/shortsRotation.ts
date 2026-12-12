@@ -1,6 +1,4 @@
-// One reel always follows the opening post; the regular schedule then runs
-// from SHORTS_FIRST_POST every SHORTS_POST_INTERVAL posts.
-export const SHORTS_LEAD_POST = 1;
+// Keep the opening posts clear. Insert a reel after six posts, then every twelve.
 export const SHORTS_FIRST_POST = 6;
 export const SHORTS_POST_INTERVAL = 12;
 export const SHORTS_BATCH_SIZE = 10;
@@ -36,14 +34,12 @@ export function uniqueShortsCreators<T extends ShortsCandidate>(items: readonly 
 }
 
 export function shortsBatchCount(posts: number): number {
-  if (posts < SHORTS_LEAD_POST) return 0;
-  return 1 + (posts < SHORTS_FIRST_POST ? 0 : 1 + Math.floor((posts - SHORTS_FIRST_POST) / SHORTS_POST_INTERVAL));
+  return posts < SHORTS_FIRST_POST ? 0 : 1 + Math.floor((posts - SHORTS_FIRST_POST) / SHORTS_POST_INTERVAL);
 }
 
 export function shortsBatchIndex(posts: number): number {
-  if (posts === SHORTS_LEAD_POST) return 0;
   return posts >= SHORTS_FIRST_POST && (posts - SHORTS_FIRST_POST) % SHORTS_POST_INTERVAL === 0
-    ? 1 + (posts - SHORTS_FIRST_POST) / SHORTS_POST_INTERVAL : -1;
+    ? (posts - SHORTS_FIRST_POST) / SHORTS_POST_INTERVAL : -1;
 }
 
 export function readShortsHistory(raw: string | null): string[] {
