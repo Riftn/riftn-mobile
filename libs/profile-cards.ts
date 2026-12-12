@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useAuthActions, useUser } from "../context/AuthContext";
 import { AuthService } from "../services/auth.service";
 import { getMyPet, saveMyPet } from "../services/stream-pet.service";
+import { getAccount } from "../services/user.service";
 import { toastError, toastSuccess, toastWithAction } from "./toast";
 
 export const STREAMER_LEVEL_VISIBILITY_KEY = "streamerLevelVisibility";
@@ -29,7 +30,16 @@ export function useStreamerLevelVisibility() {
   const save = useMutation({
     mutationKey: ["streamer-level-visibility"],
     mutationFn: async (show: boolean) => {
-      const merged = { ...customs, [STREAMER_LEVEL_VISIBILITY_KEY]: show ? "shown" : "hidden" };
+      // Merge into the account's latest customs, not this phone's cached copy:
+      // writing the cached copy dropped settings saved elsewhere, and a later
+      // save from elsewhere dropped this one, so the card kept coming back.
+      let base: Record<string, unknown> = customs;
+      try {
+        const res: any = await getAccount((user as any)?.username || (user as any)?.address);
+        const core = res?.data?.result || res?.result;
+        if (core?.customs && typeof core.customs === "object") base = core.customs;
+      } catch { /* use the cached copy */ }
+      const merged = { ...base, [STREAMER_LEVEL_VISIBILITY_KEY]: show ? "shown" : "hidden" };
       await patchUser(() => ({ customs: merged } as any)).catch(() => {});
       try {
         await AuthService.updateProfile({ customs: JSON.stringify(merged) });

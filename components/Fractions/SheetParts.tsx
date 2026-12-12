@@ -104,7 +104,10 @@ export const QuantityPicker: React.FC<{
   max: number;
   onChange: (n: number) => void;
   disabled?: boolean;
-}> = ({ label, hint, value, max, onChange, disabled }) => (
+}> = ({ label, hint, value, max, onChange, disabled }) => {
+  // White track and thumb vanished on the light themes' white sheet.
+  const light = useOptionalIsLight();
+  return (
   <View style={styles.qty}>
     <View style={styles.qtyHead}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -119,9 +122,9 @@ export const QuantityPicker: React.FC<{
         value={value}
         onValueChange={(v) => onChange(Math.round(v))}
         disabled={disabled || max <= 1}
-        minimumTrackTintColor="#F4F4F5"
-        maximumTrackTintColor="rgba(255,255,255,0.18)"
-        thumbTintColor="#FFFFFF"
+        minimumTrackTintColor={light ? "hsla(240, 6%, 10%, 1)" : "#F4F4F5"}
+        maximumTrackTintColor={light ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.18)"}
+        thumbTintColor={light ? "hsla(240, 6%, 10%, 1)" : "#FFFFFF"}
       />
       <TextInput
         value={value ? String(value) : ""}
@@ -133,7 +136,8 @@ export const QuantityPicker: React.FC<{
       />
     </View>
   </View>
-);
+  );
+};
 
 /** A labelled number box with a unit on the right. */
 export const NumberField: React.FC<{

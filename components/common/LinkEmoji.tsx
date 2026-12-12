@@ -14,7 +14,7 @@
  * (web lib/link-display): it stays tappable, shown short, without brackets.
  */
 import React from "react";
-import { Text, type StyleProp, type TextStyle } from "react-native";
+import { Platform, Text, type StyleProp, type TextStyle } from "react-native";
 import { tokenizeChatText, type ChatTextToken } from "../../libs/chat-links";
 import { openInApp } from "../../libs/links.utils";
 import { Link as CutLinkIcon } from "../ui/cut-icons";
@@ -59,6 +59,13 @@ interface LinkEmojiOptions {
 
 const UNDERLINE: TextStyle = { textDecorationLine: "underline" };
 
+/**
+ * iOS draws an icon that sits inside a line of text at the wrong place once the
+ * text is cut short ("see more"): it landed on top of the words at the start of
+ * a line (Requests b8bc0b48). iOS keeps the 🔗 as text, which always flows.
+ */
+const INLINE_ICON_SAFE = Platform?.OS !== "ios";
+
 // The link scan runs the big TLD pattern over every word with a dot in it
 // ("ok." counts). Chat lines and comments call this on each render with the
 // same words, so the split is kept for the texts drawn most recently. The
@@ -100,7 +107,7 @@ export function renderLinkEmojis(text: string | null | undefined, options: LinkE
         suppressHighlighting
         style={token.asText ? [UNDERLINE, textLinkStyle] : undefined}
       >
-        {token.asText ? abbreviateUrl(token.value) : <LinkGlyph />}
+        {token.asText ? abbreviateUrl(token.value) : INLINE_ICON_SAFE ? <LinkGlyph /> : LINK_EMOJI}
       </Text>
     );
   });

@@ -147,6 +147,13 @@ interface DrawerItem {
 // Mirrors the web sidebar (NAV_ITEMS in cosmic-echo-hero's app.constants) —
 // same order, labels and icons. Items with a native screen navigate in-app;
 // the rest open the corresponding page on the website.
+/**
+ * iPhone Larger Text grew the menu header and group tabs until the counts
+ * wrapped over each other and the last tab ran off (Requests 121cc168).
+ * They still grow, up to this much.
+ */
+const MENU_TEXT_MAX_SCALE = 1.15;
+
 const NAV_ITEMS: DrawerItem[] = [
   // Search-only: Home and its feed tabs are already on the main screen twice.
   { icon: "House", labelKey: "nav.home", screen: ScreenNames.Home, tab: true, searchOnly: true },
@@ -629,6 +636,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
               <Icon name={CATEGORY_ICONS[id]} size={15} color={i === index || lifted ? "#FFFFFF" : "#A1A1AA"} />
             )}
             <Text
+              maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}
               style={[styles.tabText, styles.categoryLabel, (i === index || lifted) && styles.tabTextActive]}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -637,7 +645,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
               {labels[i]}
             </Text>
           </>
-        ) : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1}>{labels[i]}</Text>}
+        ) : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>{labels[i]}</Text>}
     </TouchableOpacity>
   );
   return (
@@ -1611,7 +1619,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <Avatar uri={avatarUrl} size={44} name={displayName || handle} />
                   <View style={styles.headerText}>
                     <View style={styles.headerNameRow}>
-                      <Text style={[styles.headerName, styles.headerNameText]} numberOfLines={1}>{displayName}</Text>
+                      <Text style={[styles.headerName, styles.headerNameText]} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>{displayName}</Text>
                       {badgeImg && (
                         <BadgeArtwork
                           source={badgeImg}
@@ -1630,7 +1638,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           accessibilityRole="button"
                           testID="drawer-followers"
                         >
-                          <Text style={styles.headerCountText} numberOfLines={1}>
+                          <Text style={styles.headerCountText} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>
                             <Text style={styles.headerCountNumber}>{formatCompactNumber(user.followers ?? 0)}</Text> {t("profile.followers")}
                           </Text>
                         </TouchableOpacity>
@@ -1642,7 +1650,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           accessibilityRole="button"
                           testID="drawer-following"
                         >
-                          <Text style={styles.headerCountText} numberOfLines={1}>
+                          <Text style={styles.headerCountText} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>
                             <Text style={styles.headerCountNumber}>{formatCompactNumber(user.followings ?? 0)}</Text> {t("profile.following")}
                           </Text>
                         </TouchableOpacity>
@@ -2230,7 +2238,7 @@ const styles = StyleSheet.create({
   // line next to the balance chip (Requests eaf824e2).
   headerCounts: {
     flexDirection: "row",
-    flexWrap: "wrap",
+    flexWrap: "nowrap",
     alignItems: "center",
     columnGap: 12,
     marginTop: 3,

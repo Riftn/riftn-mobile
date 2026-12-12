@@ -24,13 +24,15 @@ type Props = {
   radius?: number;
   /** A draggable reaction drawer moves as one piece, including its surface. */
   drawerStyle?: React.ComponentProps<typeof Animated.View>["style"];
+  /** Extra room kept under a bottom-docked drawer, e.g. for the floating tab bar. */
+  bottomInset?: number;
 };
 
 export default function MessageActionLayer(props: Props) {
   return <MenuInViewport close={props.onClose}><Actions {...props} /></MenuInViewport>;
 }
 
-function Actions({ row, keyboardInset, onClose, children, side, radius = 20, drawerStyle }: Props) {
+function Actions({ row, keyboardInset, onClose, children, side, radius = 20, drawerStyle, bottomInset = 0 }: Props) {
   const { t } = useTranslation();
   const root = useRef<View>(null);
   const [viewport, setViewport] = useState<(MessageBox & { covered: number }) | null>(null);
@@ -77,7 +79,7 @@ function Actions({ row, keyboardInset, onClose, children, side, radius = 20, dra
             drawerStyle ? { alignSelf: "center", width: "94%", maxWidth: 520 } :
             side ? { [side]: 12, width: "72%", maxWidth: 310 } : { left: 8, right: 8 },
             drawerStyle,
-            "bottom" in placement ? { ...placement, bottom: placement.bottom + viewport.covered } : placement,
+            "bottom" in placement ? { ...placement, bottom: placement.bottom + Math.max(viewport.covered, bottomInset) } : placement,
           ]}>
             {/* The base stays opaque even while the controls fade in. */}
             <MessageSurface radius={radius} material={false} />
