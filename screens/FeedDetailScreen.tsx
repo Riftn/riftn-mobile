@@ -1721,7 +1721,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   // Opened from a profile tab: the posts under this one are that tab's next
   // posts, and they keep loading as the reader scrolls.
   const profileFeed = useMemo(() => peekProfileFeedOrigin(tokenId), [tokenId]);
-  const autoMorePosts = leanPost || !!profileFeed;
+  // Every post: more posts load as the reader nears the end (a spinner shows
+  // while they come), never behind a "Load more posts" button.
+  const autoMorePosts = !!item;
   const [morePostsSignal, setMorePostsSignal] = useState(0);
   const handleEndReached = useCallback(() => {
     if (autoMorePosts) setMorePostsSignal(n => n + 1);

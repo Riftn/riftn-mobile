@@ -16,6 +16,7 @@ import { useUser } from "../../context/AuthContext";
 import { markReactionTipSeen } from "../../libs/reaction-tip";
 import { useTranslation } from "react-i18next";
 import { Keyboard, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { tabBarPillTop } from "../../navigation/tabBarLayout";
 import Animated, {
   Easing,
   runOnJS,
@@ -264,7 +265,8 @@ const ReactionSheet: React.FC<ReactionPickerProps & { onClosed: () => void }> = 
 
   if (inline) {
     return open ? (
-      <MessageActionLayer keyboardInset="auto" onClose={requestClose} radius={SHEET_RADIUS} drawerStyle={sheetStyle}>
+      <MessageActionLayer keyboardInset="auto" onClose={requestClose} radius={SHEET_RADIUS} drawerStyle={sheetStyle}
+        bottomInset={tabBarPillTop(insets.bottom, Platform.OS)}>
         <View accessibilityRole="menu" accessibilityLabel={t("reactionInfo.title")} style={styles.drawer}>
           {controls}
         </View>

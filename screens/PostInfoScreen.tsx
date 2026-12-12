@@ -12,6 +12,7 @@ import { tokenLabel } from '../libs/token-label';
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import React, { useMemo, useState } from "react";
 import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking } from "react-native";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "../libs/post-license";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -736,7 +737,8 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
   // Same 8pt side inset as the ScreenHeader island above, so the cards and
   // the top pill share their left and right edges.
-  body: { paddingHorizontal: 8, paddingTop: 16, gap: 16, paddingBottom: 48 },
+  // Last card (Categories) clears the floating tab bar with a gap under it.
+  body: { paddingHorizontal: 8, paddingTop: 16, gap: 16, paddingBottom: TAB_BAR_CONTENT_INSET + 16 },
   section: {
     backgroundColor: "rgba(255,255,255,0.05)",
     borderColor: "rgba(255,255,255,0.1)",

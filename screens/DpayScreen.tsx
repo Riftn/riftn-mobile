@@ -14,6 +14,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import type { IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
@@ -238,7 +239,7 @@ const DpayScreen: React.FC = () => {
       <ScrollView
         className="flex-1 px-0"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: TAB_BAR_CONTENT_INSET + 16 }}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
         {/* Tab switcher */}
