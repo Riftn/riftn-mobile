@@ -17,6 +17,7 @@ import { useIsFocusedLazy } from "../../hooks/useIsFocusedLazy";
 import { STATUS_LABELS, type FeatureStatus } from "../../hooks/useFeatureRequests";
 import { earlyAccessHoursLeft } from "../../libs/early-access";
 import { BoldText } from "../../libs/bold-markup";
+import Icon from "../ui/Icon";
 
 /**
  * Category, where the request is (Asked > In progress > Shipped) and the
@@ -48,6 +49,7 @@ export default function RequestStatusRow({
   categoryChip,
   earlyAccessUntil,
   isPoster = false,
+  shippedModel,
 }: {
   status: FeatureStatus;
   note: string;
@@ -55,15 +57,26 @@ export default function RequestStatusRow({
   /** Shipped with a head start for its poster until this time. */
   earlyAccessUntil?: string | null;
   isPoster?: boolean;
+  /** Model that built it, shown on Shipped rows beside a brain icon. */
+  shippedModel?: string | null;
 }) {
   const { t } = useTranslation();
+  const { skin, accent } = useAppTheme();
   const earlyHours = status === "shipped" || status === "completed" ? earlyAccessHoursLeft(earlyAccessUntil) : null;
   const tracked = TRACKED.includes(status);
   const liveNote = status !== "declined" ? note : "";
+  const model = status === "shipped" || status === "completed" ? shippedModel?.trim() || "" : "";
+  const modelTint = skin ? lift(accent as unknown as number[], 0.45) : INK;
   return (
     <View style={s.col}>
       <View style={s.row}>
         {categoryChip}
+        {!!model && (
+          <View style={s.model} accessibilityLabel={model}>
+            <Icon name="Brain" size={12} color={modelTint} strokeWidth={2.2} />
+            <Text style={s.modelText} numberOfLines={1}>{model}</Text>
+          </View>
+        )}
         {status === "declined" && (
           <View style={s.flat}>
             <View style={s.dot} />
@@ -197,6 +210,8 @@ const s = StyleSheet.create({
   flat: { flexDirection: "row", alignItems: "center", gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: MUTED },
   flatText: { color: INK, fontSize: 11, fontWeight: "600" },
+  model: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 },
+  modelText: { color: INK, fontSize: 10, fontWeight: "600", flexShrink: 1 },
   note: { color: MUTED, fontSize: 12, lineHeight: 17 },
   track: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", rowGap: 6 },
   seg: { width: SEG, height: 1, marginHorizontal: 8, backgroundColor: LINE, overflow: "hidden" },

@@ -71,6 +71,8 @@ export interface FeatureRequest {
   image_urls?: string[] | null;
   /** Short tag shown next to the status, e.g. "Future review". */
   status_note?: string | null;
+  /** Model that built it, set when the row is marked Shipped. */
+  shipped_model?: string | null;
   /** Shipped with a head start for its poster until this time (libs/early-access). */
   early_access_until?: string | null;
   /** Seen only by its poster and the team until the poster makes it public. */
