@@ -88,3 +88,7 @@ export function handleStoryPostRoute(key: string | undefined, isPost: boolean, w
   visualActivity.setStoryViewerOpen(true);
   storiesState.viewer = ref({ entries, index, resumeItem, standalone, openComments: false });
 }
+
+export function cancelStoryPostReturn() {
+  postReturn = null;
+}
