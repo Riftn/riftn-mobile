@@ -536,6 +536,31 @@ function resolveNotificationThumbnail(item: NotificationItem, width = THUMB_PT):
 const LIKED_POST_PT = 40;
 const LIKED_POSTS_SHOWN = 5;
 
+function LikedThumbnail({ viewer, tokenId, uri, audio }: {
+  viewer: string; tokenId: number; uri?: string; audio: boolean;
+}) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const { data: cover } = useQuery({
+    queryKey: ['notification-post-thumbnail', viewer, tokenId],
+    enabled: !!viewer && audio && (!uri || failed.includes(uri)),
+    queryFn: async () => {
+      const { result } = await getNFT(tokenId);
+      if ((result.is_locked || result.streamInfo?.isLockContent) && !result.isUnlocked && !result.isOwner) return null;
+      return resolveReplyPostThumbnail(nftToReplyPost(result, tokenId), tokenId) ?? null;
+    },
+    staleTime: 300_000,
+    retry: false,
+  });
+  const image = uri && !failed.includes(uri) ? uri : cover ? cdnImage(cover, { width: LIKED_POST_PT * 2 }) : undefined;
+  return (
+    <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={audio ? 'Music' : 'FileText'} size={19} color="#D4D4D8" />
+      {image && !failed.includes(image) && <SmartImage source={{ uri: image }} style={{ position: 'absolute', width: LIKED_POST_PT, height: LIKED_POST_PT }}
+        contentFit="cover" recyclingKey={image} transition={0} onError={() => setFailed(prev => [...prev, image])} />}
+    </View>
+  );
+}
+
 /** Height of the post picture on a repost row. */
 const BIG_PICTURE_PT = 132;
 
@@ -1075,9 +1100,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                     onPress={() => onPress({ ...item, tokenId: post.tokenId, postType: post.postType as NotificationItem['postType'], metadata: { ...item.metadata, likedPosts: undefined } })}
                     style={{ width: LIKED_POST_PT, height: LIKED_POST_PT, borderRadius: 8, overflow: 'hidden', backgroundColor: 'hsla(240, 6%, 10%, 1)' }}
                   >
-                    {!!uri && (
-                      <SmartImage source={{ uri }} style={{ width: LIKED_POST_PT, height: LIKED_POST_PT }} contentFit="cover" recyclingKey={uri} transition={0} />
-                    )}
+                    <LikedThumbnail viewer={viewer} tokenId={post.tokenId} uri={uri} audio={/audio|music|song/i.test(post.postType ?? '')} />
                   </TouchableOpacity>
                 );
               })}
