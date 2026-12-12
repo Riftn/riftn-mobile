@@ -1,6 +1,6 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { canShareToMoment } from "../components/Stories/post-moment";
-import { openPostMoment } from "../store/stories.store";
+import { cancelStoryPostReturn, openPostMoment } from "../store/stories.store";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
 import { tokenLabel } from '../libs/token-label';
 import { usePurchaseOfferVisible } from "../config/storefront";
@@ -3090,7 +3090,28 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
           onSendToDm={viewerSignedIn && isPublicShort ? () => setShowShareToDm(true) : undefined}
           // Same first row as the ⋯ menu: put this short on a Moment.
           onShareToMoment={isPublicShort && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
-            ? () => requireAuth(() => openPostMoment(Number(tokenId)))
+            ? () => requireAuth(() => {
+                if (!navigation.isFocused()) return;
+                const start = () => openPostMoment(Number(tokenId));
+                if (!navigation.canGoBack()) return start();
+                // The native transparent viewer can cover the global Moments
+                // host on iOS. Remove it before presenting the composer.
+                cancelStoryPostReturn();
+                stopPlayback();
+                let done = false;
+                const finish = () => {
+                  if (done) return;
+                  done = true;
+                  clearTimeout(timer);
+                  unsubscribe();
+                  start();
+                };
+                const unsubscribe = navigation.addListener("transitionEnd", (event: { data: { closing: boolean } }) => {
+                  if (event.data.closing) finish();
+                });
+                const timer = setTimeout(finish, 450);
+                navigation.goBack();
+              })
             : undefined}
           embedTokenId={isPublicShort ? tokenId : undefined}
           shareUrl={tokenId != null ? ShareLinks.post((typeof (item as any)?.articleSlug === "string" && (item as any).articleSlug) || String(tokenId)) : undefined}
