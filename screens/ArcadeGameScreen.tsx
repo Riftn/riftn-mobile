@@ -220,6 +220,7 @@ const ArcadeGameScreen = () => {
   const route = useRoute<any>();
   const slug: string | undefined = route.params?.slug;
   const game = getArcadeGame(slug);
+  const riftoff = game?.slug === 'claude-of-duty';
   const webRef = useRef<WebView>(null);
   const { user, isSignedIn, requireAuth } = useAuth();
 
@@ -683,8 +684,13 @@ const ArcadeGameScreen = () => {
       {/* Boot readout. A percentage and a bar, nothing else: the only question
           somebody staring at a black screen has is "is this doing anything". */}
       {!failed && showBoot ? (
-        <View style={styles.boot} pointerEvents="box-none">
-          {game.brand ? (
+        <View style={[styles.boot, riftoff && styles.riftBoot]} pointerEvents="box-none">
+          {riftoff ? (
+            <>
+              <Image source={{ uri: game.art }} style={styles.riftScene} contentFit="cover" contentPosition="top" accessible={false} />
+              <Text style={styles.riftTitle}>{game.title}</Text>
+            </>
+          ) : game.brand ? (
             <Image source={game.brand} style={styles.bootBrand} contentFit="contain" accessibilityLabel={game.title} />
           ) : (
             <Text style={styles.bootTitle}>{game.title}</Text>
@@ -695,17 +701,17 @@ const ArcadeGameScreen = () => {
             accessibilityValue={{ min: 0, max: 100, now: pct }}
             style={styles.bootTrack}
           >
-            <View style={[styles.bootFill, { width: `${pct}%` }]} />
+            <View style={[styles.bootFill, riftoff && styles.riftFill, { width: `${pct}%` }]} />
           </View>
           {/* Hidden from the accessibility tree: the progressbar above already
               carries the number, and announcing a value that moves every 120ms
               would have a screen reader read the panel over and over. */}
-          <Text style={styles.bootPct} accessibilityElementsHidden importantForAccessibility="no">
+          <Text style={[styles.bootPct, riftoff && styles.riftText]} accessibilityElementsHidden importantForAccessibility="no">
             {pct}%
           </Text>
           {fault ? <Text style={styles.bootFault}>{fault}</Text> : null}
           <Pressable onPress={dismiss} hitSlop={10}>
-            <Text style={styles.bootHide}>{t("arcade.hideThis")}</Text>
+            <Text style={[styles.bootHide, riftoff && styles.riftText]}>{t("arcade.hideThis")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -714,6 +720,16 @@ const ArcadeGameScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  riftBoot: { backgroundColor: "#080e14", overflow: "hidden" },
+  // Keep the cover's baked-in lettering below the viewport.
+  riftScene: { position: "absolute", top: 0, width: "100%", height: "135%", opacity: 0.46 },
+  riftTitle: {
+    color: "#fff", fontSize: 38, fontWeight: "900", textTransform: "uppercase",
+    letterSpacing: 6, textShadowColor: "#000", textShadowRadius: 12,
+    textShadowOffset: { width: 0, height: 2 },
+  },
+  riftFill: { backgroundColor: "#ffbf32" },
+  riftText: { color: "#fff", fontSize: 14, fontWeight: "600" },
   bootBrand: { width: "80%", maxWidth: 320, aspectRatio: 1.5 },
   screen: { flex: 1, backgroundColor: "#000" },
   web: { flex: 1, backgroundColor: "#000" },
