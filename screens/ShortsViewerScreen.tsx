@@ -2646,7 +2646,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
               ? (subQuote ? `${t("feedCard.subscribeFrom")} ${formatSubscriberTokens(subQuote.tokens)} ${tokenLabel()}` : username ? t("feedCard.subscribeTo", { name: username }) : t("feedCard.subscribeToCreator"))
               : undefined}
             onPress={subLocked
-              ? () => { const id = username || minterAddress; if (id) showUserProfile(id); }
+              ? () => { const id = username || minterAddress; if (id) showUserProfile(id, DIGITAL_PURCHASES_ENABLED ? { source: "subscription-gate" } : undefined); }
               : openPostPage}
           />
         )}
