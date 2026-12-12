@@ -3364,9 +3364,8 @@ const ShortsViewerScreen = () => {
   }, []);
   const [commentsVisible, setCommentsVisible] = useState(false);
   const { height: screenKeyboard } = useKeyboard();
-  // Typing a comment: the strip makes way for the keyboard. Every other time,
-  // comments included, the bar stays under the viewer.
-  const barShown = !(commentsVisible && screenKeyboard > 0);
+  // Keep the pager dimensions stable when controls fade during playback.
+  const barShown = !commentsVisible && chromeVisible;
   const topChromeOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -4325,20 +4324,18 @@ const ShortsViewerScreen = () => {
       </Reanimated.View>
       <View
         testID="shorts-bar-strip"
-        style={[styles.barStrip, { height: barShown ? barStrip : 0 }]}
+        style={[styles.barStrip, { height: commentsVisible && screenKeyboard > 0 ? 0 : barStrip }]}
         pointerEvents={barShown ? "box-none" : "none"}
       >
         <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }, barStripStyle]} />
-        {/* Kept built and only hidden while comments are open: building the
-            bar costs a noticeable moment on a phone. */}
-        <View
-          style={barShown ? StyleSheet.absoluteFill : styles.barAway}
+        <Animated.View
+          style={[StyleSheet.absoluteFill, { opacity: topChromeOpacity }]}
           pointerEvents={barShown ? "box-none" : "none"}
           accessibilityElementsHidden={!barShown}
           importantForAccessibility={barShown ? "auto" : "no-hide-descendants"}
         >
           <StandaloneTabBar docked onBeforeNavigate={closeForBar} />
-        </View>
+        </Animated.View>
       </View>
     </View>
   );
@@ -4348,7 +4345,6 @@ export default ShortsViewerScreen;
 
 const styles = StyleSheet.create({
   barStrip: { overflow: "visible" },
-  barAway: { ...StyleSheet.absoluteFillObject, display: "none" },
   playerFrame: { position: "absolute", top: 0, left: 0, right: 0 },
   matureSlide: { width: "100%", backgroundColor: "#000", justifyContent: "center", paddingHorizontal: 20 },
   container: {
