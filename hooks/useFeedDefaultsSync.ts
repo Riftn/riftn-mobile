@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getAccount } from '../services/user.service';
 import { useAuthActions, useAuthState, useUser } from '../context/AuthContext';
 import { AuthService } from '../services/auth.service';
 import { createLogger } from '../libs/logger';
@@ -30,9 +31,12 @@ export function useFeedDefaultsSync(onAdopted: () => void) {
   const onAdoptedRef = useRef(onAdopted);
   onAdoptedRef.current = onAdopted;
   const adoptedFor = useRef<string | null>(null);
+  const identRef = useRef('');
   const userKey = (user as { address?: string; _id?: string } | null)?.address
     ?? (user as { _id?: string } | null)?._id
     ?? null;
+
+  identRef.current = (user as { username?: string } | null)?.username || userKey || '';
 
   // Account in: once per signed-in account.
   useEffect(() => {
@@ -52,7 +56,15 @@ export function useFeedDefaultsSync(onAdopted: () => void) {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const save = async () => {
       timer = null;
-      const existing = { ...(customsRef.current ?? {}) };
+      let existing: Record<string, string> = { ...(customsRef.current ?? {}) };
+      // Merge over the account's saved customs, not this phone's cached copy:
+      // at launch the cache can be older than the account, and writing it back
+      // undid settings saved since (a hidden profile card came back each time).
+      try {
+        const res: any = await getAccount(identRef.current);
+        const core = res?.data?.result || res?.result;
+        if (core?.customs && typeof core.customs === 'object') existing = { ...existing, ...core.customs };
+      } catch { /* use the cached copy */ }
       const next = { ...feedDefaultsCustoms(), ...feedPresetsCustoms() };
       if (Object.entries(next).every(([k, v]) => existing[k] === v)) return;
       const merged = { ...existing, ...next };

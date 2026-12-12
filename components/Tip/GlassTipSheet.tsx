@@ -111,7 +111,7 @@ const presetLabels = new Map<number, string>();
 const formatPreset = (n: number): string => {
   let label = presetLabels.get(n);
   if (label === undefined) {
-    label = n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString()}` : n.toLocaleString();
+    label = n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString()}M` : n.toLocaleString();
     presetLabels.set(n, label);
   }
   return label;

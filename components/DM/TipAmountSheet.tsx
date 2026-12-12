@@ -50,7 +50,7 @@ const SELECTED_BORDER = "rgba(245,158,11,0.5)";
 const SHEET_HEIGHT = 420;
 
 const formatPreset = (n: number): string => {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString()}`;
+  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString()}M`;
   return n.toLocaleString();
 };
 
