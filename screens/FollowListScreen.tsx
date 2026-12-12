@@ -1465,7 +1465,7 @@ const FollowListScreen: React.FC = () => {
     return !!relationship?.followsYou && !relationship.isFollowing && !relationship.isPending;
   });
 
-  const followBackButtonVisible = isOwnFollowersList && showFollowBackAll
+  const followBackButtonVisible = isOwnFollowersList && (listFilter === "notFollowedBack" || showFollowBackAll)
     && (hasVisibleFollowBacks || hasMore || isFollowingBackAll || isFindingFollowBacks);
 
 
