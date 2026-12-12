@@ -44,6 +44,8 @@ export default function CommentMenuHost({ controller, tokenId, keyboardInset, on
         const bind = (fn?: Action) => held && fn ? () => fn(held.comment) : undefined;
         const meta = held?.extra;
         const mine = meta?.isOwnComment ?? false;
+        // Post owners get the moderation handler. Editing stays author-only.
+        const canDelete = mine || !!onHide;
         return (
           <CommentContextMenu
             visible={!!held}
@@ -54,11 +56,11 @@ export default function CommentMenuHost({ controller, tokenId, keyboardInset, on
             isOwnComment={mine}
             liked={meta?.liked}
             disliked={meta?.disliked}
-            canDelete={mine}
+            canDelete={canDelete}
             onClose={close}
             onReply={bind(onReply)}
             onEdit={mine ? bind(onEdit) : undefined}
-            onDelete={mine ? bind(onDelete) : undefined}
+            onDelete={canDelete ? bind(onDelete) : undefined}
             onReport={mine ? undefined : bind(onReport)}
             onAnchor={mine && !meta?.isReply ? bind(onAnchor) : undefined}
             onPin={meta?.isReply ? undefined : bind(onPin)}
