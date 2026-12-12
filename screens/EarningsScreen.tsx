@@ -198,22 +198,24 @@ const SHADES = [1, 0.7, 0.5, 0.35, 0.2];
 function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: EarningSource) => void }) {
   const { t } = useTranslation();
   const c = useKitColors();
-  const earned = data.sources.filter((s) => s.gross > 0).sort((a, b) => b.gross - a.gross).slice(0, 5);
   const gross = data.totals.gross;
-  if (!earned.length || gross <= 0) return <Text style={styles.emptyLine}>{t("earnings.noSources", { defaultValue: "No income in this range yet." })}</Text>;
+  const earned = data.sources
+    .filter(s => s.gross > 0 || s.source === "tips" || s.source === "ppv")
+    .sort((a, b) => b.gross - a.gross);
+  const fraction = (value: number) => gross > 0 ? value / gross : 0;
   return (
     <View>
       <View style={styles.mixBar}>
         {earned.map((s, i) => (
-          <View key={s.source} style={{ flex: s.gross / gross, backgroundColor: c.activeBg, opacity: SHADES[i] }} />
+          <View key={s.source} style={{ flex: fraction(s.gross), backgroundColor: c.activeBg, opacity: SHADES[Math.min(i, SHADES.length - 1)] }} />
         ))}
       </View>
       {earned.map((s, i) => (
         <Pressable key={s.source} onPress={() => onPick(s.source)} style={({ pressed }) => [styles.mixRow, pressed && styles.pressed]} accessibilityRole="button">
           <View style={styles.mixLead}>
-            <View style={[styles.dot, { backgroundColor: c.activeBg, opacity: SHADES[i] }]} />
+            <View style={[styles.dot, { backgroundColor: c.activeBg, opacity: SHADES[Math.min(i, SHADES.length - 1)] }]} />
             <Text style={styles.rowTitle} numberOfLines={1}>{sourceLabel(t, s.source)}</Text>
-            <Text style={styles.rowMeta}>{Math.round((s.gross / gross) * 100)}%</Text>
+            <Text style={styles.rowMeta}>{Math.round((fraction(s.gross)) * 100)}%</Text>
           </View>
           <Text style={styles.amountStrong} numberOfLines={1}>{money(s.gross)}</Text>
         </Pressable>

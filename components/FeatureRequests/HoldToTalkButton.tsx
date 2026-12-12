@@ -106,7 +106,11 @@ function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
     <Pressable testID="request-hold-to-talk" accessibilityRole="button" accessibilityLabel={label}
       accessibilityState={{ busy: working, selected: recording }}
       disabled={(disabled && !recording) || working}
-      onPressIn={onPressIn} onPressOut={onPressOut} hitSlop={6}
+      delayLongPress={380}
+        onLongPress={onPressIn}
+        onPress={recording || locked ? onPressIn : undefined}
+        onAccessibilityTap={onPressIn}
+        onPressOut={onPressOut} hitSlop={6}
       style={(disabled && !recording) ? styles.disabled : undefined}>
       <View style={[styles.pill, recording && styles.pillLive]}>
         {working

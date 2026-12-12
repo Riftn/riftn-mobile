@@ -77,6 +77,9 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const placements = useMemo(() => foldersQuery.data?.placements ?? {}, [foldersQuery.data]);
   const pins = useMemo(() => new Set(foldersQuery.data?.pins ?? []), [foldersQuery.data]);
   const pinned = list.data?.pages[0]?.pinned ?? [];
+  const [sortByDate, setSortByDate] = useState(false);
+  const sentTime = (item: SavedMessage) =>
+    Date.parse(item.message?.createdAt ?? '') || parseInt(item.messageId.slice(0, 8), 16) * 1000 || 0;
   const items = list.data?.pages.flatMap(page => page.items) ?? [];
   const title = t('dm.savedMessages', { defaultValue: 'Saved messages' });
   const folder = folders.find(f => f.id === folderId) ?? null;
@@ -322,7 +325,10 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               {pinned.map(line)}
             </View>
           )}
-          {Array.from(new Set(items.map(item => item.conversationId))).map(id =>
+          {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={ROW} onPress={() => setSortByDate(v => !v)}>
+            <Text style={{ color: INK, fontSize: 14 }}>{sortByDate ? t('savedFolders.byChat', { defaultValue: 'Group by chat' }) : t('savedFolders.byDate', { defaultValue: 'Newest first' })}</Text>
+          </TouchableOpacity>}
+          {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(item => item.conversationId))).map(id =>
             <View key={id} style={{ marginTop: 12 }}>
               <Text style={{ color: '#D4D4D8', fontSize: 12, fontWeight: '600', paddingBottom: 2 }}>{chatName(id)}</Text>
               {items.filter(item => item.conversationId === id).map(line)}

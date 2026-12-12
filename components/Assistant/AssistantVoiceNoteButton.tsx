@@ -118,7 +118,11 @@ function VoiceNoteControl({ walletAddress, onText, disabled }: Props) {
       <Pressable testID="assistant-voice-note" accessibilityRole="button" accessibilityLabel={label}
         accessibilityState={{ busy: working, selected: recording, disabled: (disabled && !recording) || working }}
         disabled={(disabled && !recording) || working}
-        onPressIn={onPressIn} onPressOut={onPressOut} hitSlop={SLOP}
+        delayLongPress={380}
+        onLongPress={onPressIn}
+        onPress={recording || locked ? onPressIn : undefined}
+        onAccessibilityTap={onPressIn}
+        onPressOut={onPressOut} hitSlop={SLOP}
         style={({ pressed }) => [s.btn, pressed && s.pressed, disabled && !recording && s.disabled]}>
         {/* The wash sits on an inner View so the control repaint leaves it alone. */}
         <View style={[s.fill, recording && s.fillLive]}>
