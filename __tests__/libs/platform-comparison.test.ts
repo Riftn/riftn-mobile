@@ -81,3 +81,9 @@ describe('platform comparison catalogue', () => {
     expect(markFor({ status: 'announced', note: 'Future pilot.' })).toBe('partial');
   });
 });
+
+it('distinguishes Bluesky Live Now links from hosted video', () => {
+  const live = FEATURES.find(feature => feature.id === 'live')!;
+  expect(entryFor(live, 'bluesky')).toMatchObject({ source: 'bsky2026', status: 'ecosystem' });
+  expect(SOURCES.bsky2026.url).toMatch(/^https:\/\/bsky\.social\//);
+});
