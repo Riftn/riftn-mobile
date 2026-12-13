@@ -20,10 +20,18 @@ describe("Command Centre load errors", () => {
   it("checks the income error after loading and before the empty state", () => {
     const loading = screen.indexOf("{incomeLoading ? (");
     const error = screen.indexOf(") : incomeError ? (");
-    const empty = screen.indexOf(") : slices.length === 0 ? (");
+    const empty = screen.indexOf('t("commandCentre.noIncomeInPeriod")');
     expect(loading).toBeGreaterThan(-1);
     expect(error).toBeGreaterThan(loading);
     expect(empty).toBeGreaterThan(error);
+  });
+
+  it("keeps zero-income sources in the legend and out of the donut", () => {
+    expect(screen).toContain("slices: INCOME_SOURCES.map(");
+    expect(screen).toContain("<IncomeDonut slices={slices.filter((s) => s.raw > 0)}");
+    expect(screen.indexOf("{slices.map((s) =>")).toBeGreaterThan(
+      screen.indexOf('t("commandCentre.noIncomeInPeriod")'),
+    );
   });
 
   it("checks the activity error before the no-transactions copy", () => {
