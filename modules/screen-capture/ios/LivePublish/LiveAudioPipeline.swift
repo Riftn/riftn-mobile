@@ -22,8 +22,10 @@ final class LiveAudioMixer {
   private static let channels = 2
   /// A queue holding more than this has fallen behind the clock; the oldest audio is dropped.
   private static let maxQueued = Int(sampleRate * 0.35)
-  /// After running dry a source waits for this much before playing again, so jitter does not crackle.
-  private static let primeFrames = 2048
+  /// Keep three AAC packets in reserve after the first pull. ReplayKit can
+  /// deliver several buffers together after a busy frame. Prime both inputs
+  /// equally so the mic stays aligned with shared music.
+  private static let primeFrames = 4 * LiveAacEncoder.framesPerPacket
 
   private var queues: [[Float]] = Array(repeating: [], count: Source.allCases.count)
   private var heads: [Int] = Array(repeating: 0, count: Source.allCases.count)
