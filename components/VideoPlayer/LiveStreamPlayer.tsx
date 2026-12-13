@@ -84,6 +84,8 @@ import LiveChatFlyer from "../LiveViewer/LiveChatFlyer";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import HoldSheet, { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING, type HoldTile } from "../ui/HoldSheet";
 import { copyToClipboard } from "../../libs/clipboard.utils";
+import { useAppPrefs } from "../../hooks/useAppPrefs";
+import { appendReaction, confirmChatTip } from "../../libs/live-chat-moments";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
@@ -999,6 +1001,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     });
     // Dedupe optimistic gifts with server TipStreamer confirmation
     bind(LivestreamEvents.TipStreamer, (payload: any) => {
+      if (String(payload?.gift?.streamId ?? payload?.streamId) !== String(streamId)) return;
       const amt = Number(payload?.gift?.meta?.amount || 0);
       const username = payload?.gift?.meta?.username || payload?.gift?.meta?.displayName;
       // Prefer nested user/account ref for rich profile data
@@ -1053,7 +1056,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               address: sender,
               createdAt: now,
               user: tipUserRef,
-              meta: { username, amount: amt },
+              meta: { username, amount: amt, transactionHash: txHash, message: payload?.gift?.meta?.message },
             } as Activity)
             .slice(-400);
         });
@@ -1066,7 +1069,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         status: StreamActivityType.TIP,
         address: sender,
         user: tipUserRef,
-        meta: { username, amount: amt },
+        meta: { username, amount: amt, transactionHash: txHash, message: payload?.gift?.meta?.message },
       });
       // Update gift banner
       setGiftEvent({ id: `${Date.now()}-${sender}`, displayName: username || sender, avatarUrl: tipUserRef?.avatarImageUrl, amount: amt, message: payload?.gift?.meta?.message });
@@ -1086,6 +1089,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     bind(LivestreamEvents.TipConfirmed, (payload: any) => {
       if (payload?.streamId && String(payload.streamId) !== String(streamId)) return;
       if (!(Number(payload?.paidAmount) > 0)) return;
+      setActivities(prev => confirmChatTip(prev, payload));
       const txHash = String(payload?.transactionHash || "").toLowerCase();
       const sender = String(payload?.address || "").toLowerCase();
       const me = String((user?.walletAddress || user?.address || "")).toLowerCase();
@@ -1100,6 +1104,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       if (data?.likeCount != null) setLiveTapTotal(streamId, data.likeCount);
       // Suppress this device's optimistic echo, not another device on the same account.
       const type = data?.reactionType as ReactionType;
+      setActivities(prev => appendReaction(prev, data));
       if (data?.isOwnReaction) return;
       const rUsername = data?.user?.displayName || data?.user?.username;
       if (type) addReaction(type, rUsername, data?.weight);
@@ -1408,16 +1413,19 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const liveLikeTotal = useLiveLikes(streamId);
   const lastReactionSentRef = useRef(0);
   const unsentTapsRef = useRef(0);
+  const flushPrevious = useRef<{ type: ReactionType; send: () => void } | null>(null);
   const unsentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSendReaction = useCallback((type: ReactionType) => {
     if (!streamId || !isLiveEffective || !isSignedIn || !connected) return;
     const now = Date.now();
     // Every tap counts toward the live's likes: the ones between two sends
     // ride along with the next, up to the limit the server holds too.
+    if (flushPrevious.current && flushPrevious.current.type !== type) flushPrevious.current.send();
     unsentTapsRef.current += 1;
     const send = () => {
       if (unsentTimerRef.current) clearTimeout(unsentTimerRef.current);
       unsentTimerRef.current = null;
+      flushPrevious.current = null;
       const taps = Math.min(6, unsentTapsRef.current);
       unsentTapsRef.current = 0;
       if (!taps) return;
@@ -1425,12 +1433,18 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       // Render the room echo once, with the sender's server-resolved badge weight.
       socketEmitAuthed(LivestreamEvents.StreamReaction as any, { streamId, reactionType: type, taps });
     };
+    flushPrevious.current = { type, send };
     const wait = 350 - (now - lastReactionSentRef.current);
     if (wait <= 0) send();
     // The last taps of a run go out once the gap has passed, so none are lost.
     else if (!unsentTimerRef.current) unsentTimerRef.current = setTimeout(send, wait);
   }, [streamId, isLiveEffective, isSignedIn, connected, socketEmitAuthed]);
-  useEffect(() => () => { if (unsentTimerRef.current) clearTimeout(unsentTimerRef.current); }, []);
+  useEffect(() => () => {
+    if (unsentTimerRef.current) clearTimeout(unsentTimerRef.current);
+    unsentTimerRef.current = null;
+    unsentTapsRef.current = 0;
+    flushPrevious.current = null;
+  }, [streamId]);
 
   // First-load redirect: if not ended and current user is owner, go to LiveProducer
   // Uses isOwner from streamEntity (set by backend) — no extra checkIfBroadcastOwner call needed
@@ -1475,20 +1489,21 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   });
   // A reaction on a live post is a post reaction, allowed whenever the post
   // exists — an ended stream is still a post, exactly as on web.
+  const { postHeart } = useAppPrefs();
   const handleLiveLike = useCallback(() => {
     requireAuth(() => {
       // The thumb floats the moment it is tapped, the way a tip's celebration
       // plays on submission. The room's copy still rides the socket echo, but
       // it is no longer the ONLY source: a viewer whose socket had dropped, or
       // who was never in the room, tapped and saw nothing at all.
-      launchReaction('LIKE', liveReactionWeight);
+      launchReaction(postHeart ? 'HEART' : 'LIKE', liveReactionWeight);
       if (streamId && isLiveEffective) bumpLiveLikes(streamId);
-      handleSendReaction('LIKE');
+      handleSendReaction(postHeart ? 'HEART' : 'LIKE');
     });
     // Tapping again is applause, never an unlike: the post's like is cast on
     // the first tap and kept. Taking it back is the hold strip's Unlike.
-    if (!postReactions.isLiked) postReactions.toggle(true);
-  }, [postReactions, requireAuth, handleSendReaction, launchReaction, liveReactionWeight]);
+    if (!postReactions.isLiked) postReactions.react(postHeart ? "love" : "like");
+  }, [postHeart, streamId, isLiveEffective, postReactions, requireAuth, handleSendReaction, launchReaction, liveReactionWeight]);
 
   // The hold strip's Unlike: the only way a live's like comes off.
   const handleLiveUnlike = useCallback(() => {
@@ -2844,6 +2859,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                   onSaveEdit={handleSaveEdit}
                   onCancelEdit={() => setEditingLine(null)}
                   onReact={handleStripReaction}
+                  postHeart={postHeart}
                   onLike={handleLiveLike}
                   onUnlike={handleLiveUnlike}
                   onShare={handleShare}

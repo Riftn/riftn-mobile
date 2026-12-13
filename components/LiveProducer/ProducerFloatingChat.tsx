@@ -128,6 +128,7 @@ const onVideo = {
 /** Visible message types (filter join/leave noise) */
 const VISIBLE_TYPES = new Set<string>([
   StreamActivityType.MESSAGE,
+  StreamActivityType.REACTION,
   StreamActivityType.TIP,
   StreamActivityType.START,
   StreamActivityType.END,
@@ -465,6 +466,13 @@ const ChatBubble: React.FC<{
           </Pressable>
         );
       }
+      case StreamActivityType.REACTION:
+        return (
+          <Text className="text-white/90 text-[12px] mb-1.5" onPress={handlePress}>
+            <Text className="font-semibold">{displayName}</Text>{" "}
+            {t("liveViewer.sentAmount", { amount: `${item.meta?.taps}x ${item.meta?.emoji}` })}
+          </Text>
+        );
       case StreamActivityType.TIP: {
         return (
           <View className="flex-row items-center mb-1.5 bg-white/10 rounded-xl px-2.5 py-1.5 self-start max-w-[85%] border border-white/20">

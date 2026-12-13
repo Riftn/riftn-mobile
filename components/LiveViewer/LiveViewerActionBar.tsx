@@ -111,6 +111,7 @@ interface Props {
   onCancelEdit?: () => void;
   /** Actions */
   onReact: (type: ReactionType) => void;
+  postHeart: boolean;
   onLike: () => void;
   /** Takes the like (or held reaction) off. Only offered in the hold strip:
    *  a tap on the thumb always sends another. */
@@ -147,6 +148,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
   onSaveEdit,
   onCancelEdit,
   onReact,
+  postHeart,
   onLike,
   onUnlike,
   onShare,
@@ -550,7 +552,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             hitSlop={CHROME_HIT_SLOP}
             accessibilityRole="button"
             /* A tap always sends another like; hold for the strip (and Unlike). */
-            accessibilityLabel={_copy("copy.64f915cb8bfc", { defaultValue: "Like" })}
+            accessibilityLabel={postHeart ? t("reactionInfo.labels.love", { defaultValue: "Love" }) : _copy("copy.64f915cb8bfc", { defaultValue: "Like" })}
             accessibilityHint={isLive ? t("liveViewer.likeHint", { defaultValue: "Hold for more reactions" }) : undefined}
             style={styles.circle}
           >
@@ -558,7 +560,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             {/* Every tap is a like that floats up, so the thumb never
                 latches white: it pops on each tap instead. */}
             <Animated.View style={likePopStyle}>
-              <Icon name="ThumbsUp" size={19} color="#fff" strokeWidth={1.8} fill="none" />
+              <Icon name={postHeart ? "Heart" : "ThumbsUp"} size={19} color="#fff" strokeWidth={1.8} fill="none" />
             </Animated.View>
             {/* No tally. The icon is the control, and a number hung off
                 each of three buttons is three more figures on somebody
