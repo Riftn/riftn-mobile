@@ -79,12 +79,12 @@ const LIBRARY_TABS: { key: LibraryTab; labelKey: string; icon: IconName }[] = [
 const SWIPE_DISTANCE = 50;
 const SWIPE_RATIO = 1.5;
 
-// Web's bookmark filters (BookmarksPage): search plus Recent / Images /
-// Videos / Music / Text, applied to what has loaded, as web does.
-type SavedKind = "all" | "recent" | "images" | "videos" | "music" | "text";
+// Date order applies before pagination. Search and media filters narrow loaded posts.
+type SavedKind = "all" | "newest" | "oldest" | "images" | "videos" | "music" | "text";
 const SAVED_KINDS: { id: SavedKind; label: string }[] = [
   { id: "all", label: "bookmarks.all" },
-  { id: "recent", label: "bookmarks.recent" },
+  { id: "newest", label: "profile.sortNewest" },
+  { id: "oldest", label: "profile.sortOldest" },
   { id: "images", label: "bookmarks.images" },
   { id: "videos", label: "bookmarks.videos" },
   { id: "music", label: "bookmarks.music" },
@@ -106,9 +106,6 @@ function savedMatches(item: GetNFTsResult, q: string): boolean {
     .some((v) => typeof v === "string" && v.toLowerCase().includes(q));
 }
 
-const byNewest = (a: GetNFTsResult, b: GetNFTsResult) =>
-  new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-
 const SavedPostsScreen: React.FC = () => {
   const searchMaterial = useSearchFieldMaterial();
   const { t: _copy } = _useCopy();
@@ -122,15 +119,16 @@ const SavedPostsScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState<LibraryTab>(route?.params?.initialTab ?? "saved");
   const [historyKey, setHistoryKey] = useState(0);
   const [savedKind, setSavedKind] = useState<SavedKind>("all");
+  const postOrder = savedKind === "newest" || savedKind === "oldest" ? savedKind : undefined;
   const [savedSearch, setSavedSearch] = useState("");
   const savedFilter = useMemo(() => {
     const q = savedSearch.trim().toLowerCase();
-    if (savedKind !== "all" && savedKind !== "recent") {
+    if (savedKind !== "all" && !postOrder) {
       return (item: GetNFTsResult) =>
         savedKindOf(item) === savedKind && (!q || savedMatches(item, q));
     }
     return q ? (item: GetNFTsResult) => savedMatches(item, q) : undefined;
-  }, [savedKind, savedSearch]);
+  }, [savedKind, savedSearch, postOrder]);
   const [selectedFolder, setSelectedFolder] = useState<BookmarkFolder | null>(null);
 
   // Folders list state
@@ -658,10 +656,11 @@ const SavedPostsScreen: React.FC = () => {
           <GestureDetector gesture={tabSwipe}>
             <View ref={listSurface} collapsable={false} style={styles.list} onTouchStart={markSwipeTarget}>
               <PostsInfiniteList
+                key={postOrder ?? "default"}
                 variant="saved"
                 bottomPadding={80}
                 filter={savedFilter}
-                sort={savedKind === "recent" ? byNewest : undefined}
+                postOrder={postOrder}
                 filteredEmptyMessage={
                   savedSearch.trim()
                     ? t("bookmarks.noMatchSearch", { query: savedSearch.trim() })
