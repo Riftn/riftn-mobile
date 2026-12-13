@@ -17468,5 +17468,15 @@
     "donePlan": "Planlaşdırılmış {{count}}. Planlaşdırılmışı gör",
     "doneSpacingOn": "Mənim postlarımı boşaltmaq açıqdır",
     "doneSpacingOff": "Mənim postlarımı boşaltmaq söndürülüb"
+  },
+  "votedOff": {
+    "title": "Paylaşımınız Ana səhifədən çıxarıldı",
+    "first": "Paylaşımınız artıq ana lentdə görünmür, icma məzmununuzu bəyənmir. Riftn mərkəzləşdirilməmiş moderasiya sistemindən istifadə edir və hər bəyənmə və bəyənməmə səs sayılır. Daha yaxşı məzmun hazırlamaqla bağlı məsləhətlər üçün köməkçinizlə danışın!",
+    "second": "Bu, paylaşımınızın ana lentdən çıxarılmasına ikinci dəfə səs verilməsidir. İstifadəçilər köməkçilərindən istifadə edərək paylaşımlarınızı avtomatik olaraq bəyənməyə bilər və ana lentə qayıtmaqda çətinlik çəkə bilərsiniz.",
+    "third": "İşlər yaxşı görünmür, amma narahat olmayın: məzmununuz qanuni olduğu, heç kimə və ya platformanın bütövlüyünə zərər vurmadığı müddətcə tətbiqdən istifadə etməyə və izləyicilərinizə çatmağa davam edə bilərsiniz. Blokçeynə zərb etdiyiniz paylaşımlar da senzura qarşı davamlıdır və heç vaxt silinə bilməz!",
+    "askAssistant": "Köməkçimə soruş",
+    "seePost": "Paylaşıma bax",
+    "ok": "Oldu",
+    "assistantPrompt": "Paylaşımım ana lentdən çıxarılmasına səs verildi. Daha yaxşı məzmunu necə hazırlaya bilərəm?"
   }
 }

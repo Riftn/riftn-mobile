@@ -17468,5 +17468,15 @@
     "donePlan": "Zakazivanje {{count}}. Pogledaj odjeljak Planirano",
     "doneSpacingOn": "Razmak između mojih objava je uključen",
     "doneSpacingOff": "Razmak između mojih objava je isključen"
+  },
+  "votedOff": {
+    "title": "Vaša objava je izbačena s početne stranice",
+    "first": "Vaša se objava više ne prikazuje u glavnom sadržaju početne stranice jer se zajednici ne sviđa vaš sadržaj. Riftn koristi decentraliziranu moderaciju u kojoj se računa svaki lajk i dislajk. Za savjete o tome kako stvarati bolji sadržaj, obratite se svom asistentu!",
+    "second": "Ovo je drugi put da je vaša objava izbačena iz glavnog sadržaja početne stranice. Korisnici mogu postaviti svog asistenta da automatski dislajka vaše objave pa bi vam moglo biti teško vratiti se u glavni sadržaj početne stranice.",
+    "third": "Ne izgleda baš dobro, ali ne brinite: sve dok je vaš sadržaj legalan i nikome ne nanosi štetu niti ugrožava integritet platforme, i dalje možete koristiti aplikaciju i doprijeti do svojih pratitelja. Objave koje iskovate na blockchainu također su otporne na cenzuru i nikad se ne mogu ukloniti!",
+    "askAssistant": "Pitaj mog asistenta",
+    "seePost": "Pogledaj objavu",
+    "ok": "U redu",
+    "assistantPrompt": "Moja je objava izbačena iz glavnog sadržaja početne stranice. Kako mogu stvarati bolji sadržaj?"
   }
 }

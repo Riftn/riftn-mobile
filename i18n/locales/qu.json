@@ -17348,5 +17348,15 @@
   },
   "notes": {
     "replyTo": "{{name}}…man kutichiy"
+  },
+  "votedOff": {
+    "title": "Publicasqaykiqa Wasi qhawaymanta uraykachisqa karun",
+    "first": "Publicasqaykiqa manañam wasi qhawaypi rikurichkanñachu; ayllu runakunaqa amañan imaynachus ruwasqaykita munankuchu. Riftnqa sapa munaywan mana munaywan qhawariyta yupaspa, chawpi mana kamachiyta rurachin. Aswan allin nisqa rurasqaykipaq yachachiykunata munaspaqa, yanapakuqniykiwan rimay!",
+    "second": "Kayqa ñañaqmi publicasqaykiqa wasi qhawaymanta iskay kutin uraykachisqa. Runaqkunaqa yanapakuqninkuwan publicasqaykikunata kikinkumanta mana munayta akllachiwankuman, chayrayku wasi qhawayman kutiyqa sasa kanman",
+    "third": "Chaypiqa manam allin rikuchkanchu, ichaqa ama llakikuychu: publicasqaykiqa kamachikuykunaman hina kaspa, pipas mana waqayachispa, chaymanta plataformaq allin kayninta mana waqllichispaqa, aplicación-ta llamk'achiyta hinallataq qatiqnikikunaman chayayta atinkiraqmi. Blockchain-man churaykusqayki publicasqakunaqa censuraman mana atipayniyuqmi, manamá imaynamanta chinkachiyta atinkuchu!",
+    "askAssistant": "Yanapakuqniyta mañay",
+    "seePost": "Publicasqata qhaway",
+    "ok": "ALLINMI",
+    "assistantPrompt": "Publicasqayqa wasi qhawaymanta uraykachisqa karun. ¿Imaynatataq aswan allin nisqa rurasqaykuna kanman?"
   }
 }

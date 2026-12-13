@@ -17417,5 +17417,15 @@
   },
   "notes": {
     "replyTo": "Valio amin'i {{name}}…"
+  },
+  "votedOff": {
+    "title": "Noesorina tao amin’ny pejy fandraisana ny lahatsoratrao",
+    "first": "Tsy miseho eo amin’ny pejy fandraisana intsony ny lahatsoratrao, tsy tian’ny vondrom-piarahamonina ny votoatinao. Mampiasa rafitra fanamafisana na fandavana itsinjaram-pahefana ny Riftn, ka zava-dehibe ny tia sy ny tsy tia rehetra. Raha mila torohevitra momba ny famoronana votoaty tsara kokoa ianao dia miresaha amin’ny mpanampy anao!",
+    "second": "Fanindroany izao no nesorina teo amin’ny pejy fandraisana ny lahatsoratrao. Afaka mampiasa ny mpanampy azy ny mpampiasa mba tsy hankasitrahany ho azy ny lahatsoratrao, ka mety ho sarotra aminao ny hiverina eo amin’ny pejy fandraisana.",
+    "third": "Tsy dia tsara loatra ny zava-misy, nefa aza manahy: raha mbola ara-dalàna ny votoatinao ary tsy manimba olona na ny fahamarinan’ny sehatra, dia mbola afaka mampiasa ny rindranasa sy manatona ireo mpanaraka anao ianao. Tsy azo anaovana sivana koa ireo lahatsoratrao apetrakao ao amin’ny blockchain, ary tsy azo esorina mihitsy!",
+    "askAssistant": "Anontanio ny mpanampy ahy",
+    "seePost": "Jereo ny lahatsoratra",
+    "ok": "OK",
+    "assistantPrompt": "Nesorina teo amin’ny pejy fandraisana ny lahatsoratro. Ahoana no hamoronako votoaty tsara kokoa?"
   }
 }

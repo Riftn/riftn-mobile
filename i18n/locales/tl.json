@@ -17518,5 +17518,15 @@
   },
   "notes": {
     "replyTo": "Sumagot kay {{name}}…"
+  },
+  "votedOff": {
+    "title": "Binoto para alisin sa Home ang post mo",
+    "first": "Hindi na ipinapakita ang post mo sa home feed; hindi nagustuhan ng komunidad ang content mo. Gumagamit ang Riftn ng desentralisadong moderation kung saan may epekto ang bawat like at dislike. Para sa mga tip kung paano gumawa ng mas magandang content, kausapin ang assistant mo!",
+    "second": "Ito na ang ikalawang beses na binoto para alisin ang post mo sa home feed. Maaaring awtomatikong i-dislike ng mga user ang mga post mo gamit ang assistant nila, at baka mahirapan kang makabalik sa home feed",
+    "third": "Hindi maganda ang lagay mo sa ngayon, pero huwag mag-alala—hangga't legal ang content mo at hindi ito nakapipinsala kaninuman o sa integridad ng platform, magagamit mo pa rin ang app at maaabot ang mga tagasubaybay mo. Hindi rin puwedeng i-censor o alisin ang mga post na inilalagay mo sa blockchain!",
+    "askAssistant": "Tanungin ang assistant ko",
+    "seePost": "Tingnan ang post",
+    "ok": "OK",
+    "assistantPrompt": "Binoto para alisin ang post ko sa home feed. Paano ako makakagawa ng mas magandang content?"
   }
 }

@@ -17467,5 +17467,15 @@
     "donePlan": "E mere atụmatụ {{count}}. Lee Nke e haziri",
     "doneSpacingOn": "Hapụ oghere n’etiti akwụkwọ ozi m agbanyere",
     "doneSpacingOff": "Hapụ oghere n’etiti akwụkwọ ozi m agbanyụrụ"
+  },
+  "votedOff": {
+    "title": "A tụrụ vootu ka ewepụ post gị na Home",
+    "first": "Post gị apụkwaghị na ndepụta Home; ndị obodo ahụ enweghị mmasị na ọdịnaya gị. Riftn na-arụ ọrụ nlekọta ọdịnaya a na-emeghị n’otu ebe, ebe mmasị na enweghị mmasị ọ bụla bara uru. Maka ndụmọdụ banyere otu esi emepụta ọdịnaya ka mma, gwa onye enyemaka gị okwu!",
+    "second": "Nke a bụ oge nke abụọ e ji votu wepụ post gị na ndepụta Home. Ndị ọrụ nwere ike iji onye enyemaka ha mee ka post gị ghara amasị ha na-akpaghị aka, ọ pụkwara isiri gị ike ịlaghachi na ndepụta Home",
+    "third": "Ọ dị ka ihe adịghị aga nke ọma n’ebe ahụ, ma echegbula onwe gị; ọ bụrụhaala na ọdịnaya gị bụ nke iwu kwadoro, ọ naghị emerụ onye ọ bụla ahụ ma ọ bụ mebie ntụkwasị obi nke ikpo okwu a, ị ka nwere ike iji ngwa ahụ ma ruo ndị na-eso gị. Post ndị ị tinyere na blockchain enweghịkwa ike ịbụ ndị a ga-egbochi, a pụghịkwa iwepụ ha!",
+    "askAssistant": "Jụọ onye enyemaka m",
+    "seePost": "Lee post",
+    "ok": "Ọ dị mma",
+    "assistantPrompt": "E ji votu wepụ post m na ndepụta Home. Kedu ka m ga-esi mepụta ọdịnaya ka mma?"
   }
 }

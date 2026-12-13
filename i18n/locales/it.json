@@ -17506,5 +17506,15 @@
     "donePlan": "{{count}} programmato. Vedi Programmati",
     "doneSpacingOn": "L'opzione \"Distribuisci i miei post\" è attiva",
     "doneSpacingOff": "L'opzione \"Intervalla i miei post\" è disattivata"
+  },
+  "votedOff": {
+    "title": "Il tuo post è stato rimosso dalla home",
+    "first": "Il tuo post non viene più mostrato nel feed principale, alla community non piace il tuo contenuto. Riftn utilizza un sistema di moderazione decentralizzata in cui ogni like e dislike conta. Per qualche consiglio su come creare contenuti migliori, parla con il tuo assistente!",
+    "second": "È la seconda volta che il tuo post viene rimosso dal feed principale. Gli utenti possono usare il proprio assistente per mettere automaticamente dislike ai tuoi post e potresti avere difficoltà a tornare nel feed principale",
+    "third": "La situazione non sembra delle migliori, ma non preoccuparti: finché i tuoi contenuti sono legali e non danneggiano nessuno né compromettono l’integrità della piattaforma, puoi continuare a usare l’app e raggiungere i tuoi follower. Inoltre, i post che pubblichi sulla blockchain sono resistenti alla censura e non possono mai essere rimossi!",
+    "askAssistant": "Chiedi al mio assistente",
+    "seePost": "Vedi post",
+    "ok": "OK",
+    "assistantPrompt": "Il mio post è stato rimosso dal feed principale. Come posso creare contenuti migliori?"
   }
 }

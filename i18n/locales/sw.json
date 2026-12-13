@@ -17339,5 +17339,15 @@
   },
   "notes": {
     "replyTo": "Jibu kwa {{name}}…"
+  },
+  "votedOff": {
+    "title": "Chapisho lako limeondolewa kwenye Ukurasa wa Mwanzo",
+    "first": "Chapisho lako halionekani tena kwenye mtiririko wa ukurasa wa mwanzo; jumuiya haipendi maudhui yako. Riftn hutumia usimamizi wa maudhui uliogatuliwa ambapo kila alama ya kupenda na ya kutopenda huhesabiwa. Ili kupata vidokezo vya kutengeneza maudhui bora zaidi, zungumza na msaidizi wako!",
+    "second": "Hii ni mara ya pili chapisho lako limeondolewa kwenye mtiririko wa ukurasa wa mwanzo. Watumiaji wanaweza kuweka msaidizi wao atoe alama ya kutopenda kiotomatiki kwenye machapisho yako, na huenda ukapata shida kurudi kwenye mtiririko wa ukurasa wa mwanzo.",
+    "third": "Hali haionekani kuwa nzuri, lakini usijali: mradi tu maudhui yako ni halali na hayamdhuru mtu yeyote wala kuathiri uadilifu wa jukwaa, bado unaweza kutumia programu na kuwafikia wafuasi wako. Machapisho unayochapisha kwenye blockchain pia hayawezi kudhibitiwa kwa kuyazuia na hayawezi kamwe kuondolewa!",
+    "askAssistant": "Muulize msaidizi wangu",
+    "seePost": "Tazama chapisho",
+    "ok": "Sawa",
+    "assistantPrompt": "Chapisho langu limeondolewa kwenye mtiririko wa ukurasa wa mwanzo. Ninawezaje kutengeneza maudhui bora zaidi?"
   }
 }

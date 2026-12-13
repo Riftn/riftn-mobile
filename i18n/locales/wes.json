@@ -17313,5 +17313,15 @@
     "promptCatchUp": "Tɛl mi wetin {{handle}} don post nau nau",
     "promptMessage": "Hɛlp mi rait mesej gi {{handle}}",
     "promptAbout": "Bɔt {{handle}}: {{question}}"
+  },
+  "votedOff": {
+    "title": "Dem vote against your post for commot am for Home",
+    "first": "Your post no dey show again for home feed, di community no like wetin you post. Riftn dey use decentralized moderation, wey every like and dislike dey count. For tips on how for make better content, talk to your assistant!",
+    "second": "Na the second time dem don vote your post comot for home feed. Users fit use their assistant set am make e automatically dislike your posts, and e fit hard for you for enter back for home feed",
+    "third": "E no dey look fine for there, but no worry, as long as your content dey legal and e no dey harm anybody or the platform integrity, you still fit use the app and reach your followers. Posts wey you mint onto the blockchain too, dem no fit censor and nobody fit ever remove dem!",
+    "askAssistant": "Ask my assistant",
+    "seePost": "See post",
+    "ok": "OK",
+    "assistantPrompt": "Dem vote against my post for comot am for home feed. How I fit make better content?"
   }
 }

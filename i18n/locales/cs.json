@@ -17492,5 +17492,15 @@
     "donePlan": "Naplánováno {{count}}. Podívejte se do sekce Naplánované",
     "doneSpacingOn": "Rozestup mezi mými příspěvky je zapnutý",
     "doneSpacingOff": "Rozestup mezi mými příspěvky je vypnutý"
+  },
+  "votedOff": {
+    "title": "Tvůj příspěvek byl odhlasován z domovské sekce",
+    "first": "Tvůj příspěvek již není vidět na domovské sekci, komunita nemá tvůj obsah v lásce. Riftn funguje s decentralizovanou moderací, kde každý like i dislike má význam. Pro tipy, jak vytvořit lepší obsah, mluv se svým asistentem!",
+    "second": "Jedná se o druhé odhlasování tvého příspěvku z domovské sekce. Uživatelé mohou automaticky odhlasovat tvé příspěvky pomocí svého asistentu a může ti být obtížné se vrátit zpět na domovskou sekci.",
+    "third": "Není to nejlepší situace, ale neboj se, dokud tvůj obsah není nelegální a nedochází k poškození nikoho nebo integrity platformy, můžeš nadále používat aplikaci a dosahovat svých následovníků. Příspěvky, které umíníš na blockchain, jsou také odolné vůči cenzuře a nikdy je nelze odstranit!",
+    "askAssistant": "Ptej se svého asistentu",
+    "seePost": "Zobraz příspěvek",
+    "ok": "OK",
+    "assistantPrompt": "Můj příspěvek byl odhlasován z domovské sekce. Jak mohu vytvořit lepší obsah?"
   }
 }

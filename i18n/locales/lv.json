@@ -17318,5 +17318,15 @@
   },
   "notes": {
     "replyTo": "Atbildēt uz {{name}}…"
+  },
+  "votedOff": {
+    "title": "Jūsu ziņa tika izbalota no mājaslapas",
+    "first": "Jūsu ziņa vairs neparādās mājas plūsmā, kopiena nepatīk jūsu saturs. Riftn darbojas decentralizētā moderācijā, kur katrs patīk un nepatīk skaitās. Lai saņemtu padomus, kā radīt labāku saturu, runājiet ar savu asistentu!",
+    "second": "Šī ir otrā reize, kad jūsu ziņa tika izbalota no mājas plūsmas. Lietotāji var automātiski izteikt nepatiku jūsu ziņām, izmantojot savu asistentu, un jums var būt grūti atgriezties mājas plūsmā.",
+    "third": "Izskatās ne vislabāk, bet neuztraucieties, kamēr jūsu saturs ir likumīgs un neapdraud nevienu vai platformas integritāti, jūs joprojām varat izmantot lietotni un sasniegt savus sekotājus. Ziņas, kuras jūs izveidojat blokķēdē, ir arī cenzūras izturīgas un nekad nevar tikt noņemtas!",
+    "askAssistant": "Uzdodiet jautājumu manam asistentam",
+    "seePost": "Skatīt ziņu",
+    "ok": "Labi",
+    "assistantPrompt": "Mana ziņa tika izbalota no mājas plūsmas. Kā es varu radīt labāku saturu?"
   }
 }

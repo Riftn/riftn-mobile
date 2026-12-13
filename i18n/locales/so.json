@@ -17313,5 +17313,15 @@
     "promptCatchUp": "I war geli waxa {{handle}} dhowaan soo dhigay",
     "promptMessage": "I caawi inaan fariin u qoro {{handle}}",
     "promptAbout": "Ku saabsan {{handle}}: {{question}}"
+  },
+  "votedOff": {
+    "title": "Boostadaada waxaa laga tirtiray Bogga Guriga",
+    "first": "Boostadaada hadda ma muuqato feed-ka guriga, bulshada ma jecla nuxurkaaga. Riftn waxay ku shaqeysaa maamul degaanka ah oo ay muhiim u yihiin dhammaan like iyo dislike. Talooyin ku saabsan sida loo sameeyo nuxur ka wanaagsan, la hadal kaaliyahaaga!",
+    "second": "Tani waa markii labaad ee boostadaada laga tirtiray feed-ka guriga. Isticmaalayaasha waxay si otomaatig ah u diidi karaan boostadaada iyagoo adeegsanaya kaaliyahooda waxaana laga yaabaa inaad ku dhibtooto inaad dib ugu soo noqoto feed-ka guriga",
+    "third": "Ma muuqato mid wanaagsan halkaas, laakiin ha welwelin, ilaa nuxurkaagu sharci yahay oo uusan waxyeello u geysan qof ama daacadnimada madasha, weli waad isticmaali kartaa app-ka oo gaari kartaa raacayaashaada. Boostada aad ku qortay blockchain-ka sidoo kale waa mid ka caagan censure-ka mana la tirtiri karo!",
+    "askAssistant": "Waydii kaaliyahayga",
+    "seePost": "Eeg boostada",
+    "ok": "OK",
+    "assistantPrompt": "Boostadeyda waxaa laga tirtiray feed-ka guriga. Sideen u samayn karaa nuxur ka wanaagsan?"
   }
 }

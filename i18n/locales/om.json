@@ -17368,5 +17368,15 @@
   },
   "notes": {
     "replyTo": "{{name}}’f deebisi…"
+  },
+  "votedOff": {
+    "title": "Postiin kee mana keessaa filatamee hin turre",
+    "first": "Postiin kee amma feedii mana irratti hin mul’atu, hawaasni wanta kee hin jaallanne. Riftn sirna to’annoo decentralizeed fayyadama kan bakka filannoo fi mormii hunda galchuu danda’u. Akkaataa wanta gaarii uumuuf gorsa barbaaddan, gargaaraa kee waliin haasayi!",
+    "second": "Kun yeroo lammataa postiin kee feedii mana irraa filatame. Fayyadamtoonni gargaaraa isaanii fayyadamuun postii kee ofiin mormuu danda’u, akkasumas feedii mana irra deebi’uuf rakkina qabaachuu dandeessa.",
+    "third": "Maaloo, haalli kun gaarii hin fakkaatu garuu yaaddoo hin qabin, yoo wanti kee seera qabeessa ta’ee fi namoota ykn sirna platformii miidhuu hin dandeenye ta’e, appii itti fufuu dandeessa akkasumas hordoftoota kee ga’uuf. Postiiwwan blockchain irratti maxxanfaman immoo ittisa cimsaa qabu; yeroo kamiyyuu hin haqaman!",
+    "askAssistant": "Gargaaraa koo gaafadhu",
+    "seePost": "Postii ilaali",
+    "ok": "TOLE",
+    "assistantPrompt": "Postiin koo feedii mana irraa filatame. Akka wanta gaarii uumuuf maal gochuu danda’a?"
   }
 }

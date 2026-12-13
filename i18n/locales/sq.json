@@ -17318,5 +17318,15 @@
   },
   "notes": {
     "replyTo": "Përgjigje për {{name}}…"
+  },
+  "votedOff": {
+    "title": "Posti juaj u votua të larguar nga shtëpia.",
+    "first": "Postimi yt nuk shfaqet më në faqen kryesore, komunitetit nuk i pëlqen përmbajtja jote. Riftn përdor moderim të decentralizuar, ku çdo pëlqim dhe mospëlqim ka rëndësi. Për këshilla se si të krijosh përmbajtje më të mirë, fol me asistentin tënd!",
+    "second": "Kjo është hera e dytë që postimi yt është votuar për t’u hequr nga faqja kryesore. Përdoruesit mund t’i japin automatikisht mospëlqim postimeve të tua përmes asistentit të tyre dhe mund ta kesh të vështirë të rikthehesh në faqen kryesore.",
+    "third": "Gjërat nuk duken fort mirë atje, por mos u shqetëso: për sa kohë që përmbajtja jote është e ligjshme dhe nuk i bën dëm askujt apo integritetit të platformës, mund ta përdorësh ende aplikacionin dhe të arrish ndjekësit e tu. Postimet që hedh në blockchain janë gjithashtu rezistente ndaj censurës dhe nuk mund të hiqen kurrë!",
+    "askAssistant": "Pyet asistentin tim",
+    "seePost": "Shiko postimin",
+    "ok": "OK",
+    "assistantPrompt": "Postimi im u hoq nga faqja kryesore me vota. Si mund të krijoj përmbajtje më të mirë?"
   }
 }

@@ -17468,5 +17468,15 @@
     "donePlan": "Planeeritud {{count}}. Vaata jaotist „Planeeritud”",
     "doneSpacingOn": "Mu postituste vahele ruumi jätmine on sisse lülitatud",
     "doneSpacingOff": "Mu postituste vahele ruumi jätmine on välja lülitatud"
+  },
+  "votedOff": {
+    "title": "Sinu post hääletati avalehelt maha",
+    "first": "Sinu postitust enam avalehe voos ei näidata, kogukonnale ei meeldi su sisu. Riftn kasutab detsentraliseeritud modereerimist, kus iga meeldimine ja mittemeeldimine loeb. Nõuannete saamiseks parema sisu loomiseks räägi oma assistendiga!",
+    "second": "See on juba teine kord, kui sinu postitus hääletatakse avalehe voost maha. Kasutajad saavad sinu postitused oma assistendi abil automaatselt mittemeeldinuks märkida ning sul võib olla keeruline avalehe voogu tagasi pääseda.",
+    "third": "Asjad ei paista just kõige paremad, aga ära muretse: seni, kuni su sisu on seaduslik ega kahjusta kedagi ega platvormi terviklikkust, saad rakendust endiselt kasutada ja oma jälgijateni jõuda. Plokiahelasse vermitud postitused on ka tsensuurikindlad ja neid ei saa kunagi eemaldada!",
+    "askAssistant": "Küsi minu assistendilt",
+    "seePost": "Vaata postitust",
+    "ok": "OK",
+    "assistantPrompt": "Minu postitus hääletati avalehe voost maha. Kuidas saan paremat sisu luua?"
   }
 }

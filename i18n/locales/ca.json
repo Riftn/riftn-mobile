@@ -17468,5 +17468,15 @@
     "donePlan": "Planejat {{count}}. Veure Planejat",
     "doneSpacingOn": "Espaiar les meves publicacions està activat",
     "doneSpacingOff": "Espaiar les meves publicacions està desactivat"
+  },
+  "votedOff": {
+    "title": "El teu post ha estat votat per a fora de casa.",
+    "first": "La teva publicació ja no es mostra al feed d'inici; a la comunitat no li agrada el teu contingut. Riftn gestiona la moderació de manera descentralitzada, on cada m'agrada i cada no m'agrada compten. Per rebre consells per crear contingut millor, parla amb el teu assistent!",
+    "second": "És la segona vegada que la teva publicació és expulsada del feed principal per votació. Els usuaris poden fer que el seu assistent li posi automàticament un «No m’agrada» a les teves publicacions, i potser et costarà tornar al feed principal.",
+    "third": "No pinta gaire bé, però no et preocupis: mentre el teu contingut sigui legal i no faci mal a ningú ni perjudiqui la integritat de la plataforma, encara pots fer servir l’aplicació i arribar als teus seguidors. Les publicacions que encunyes a la cadena de blocs també són resistents a la censura i no es poden eliminar mai!",
+    "askAssistant": "Pregunta-ho al meu assistent",
+    "seePost": "Mira la publicació",
+    "ok": "D’acord",
+    "assistantPrompt": "La meva publicació ha desaparegut del feed principal per votació. Com puc crear contingut millor?"
   }
 }

@@ -17318,5 +17318,15 @@
   },
   "notes": {
     "replyTo": "Svar på {{name}}…"
+  },
+  "votedOff": {
+    "title": "Din post ble stemt bort fra Hjem",
+    "first": "Din post vises ikke lenger i hjemfeedet, fellesskapet liker ikke innholdet ditt. Riftn opererer med desentralisert moderering der hver like og dislike teller. For tips om å lage bedre innhold, snakk med assistenten din!",
+    "second": "Dette er andre gang posten din har blitt stemt bort fra hjemfeedet. Brukere kan automatisk dislike‑e postene dine ved hjelp av assistenten sin, og du kan ha vanskeligheter med å komme tilbake på hjemfeedet.",
+    "third": "Det ser ikke bra ut der ute, men ikke bekymre deg, så lenge innholdet ditt er lovlig og ikke skader noen eller integriteten til plattformen, kan du fortsatt bruke appen og nå følgere. Poster du mintes på blokkjeden er også motstandsdyktige mot sensur og kan aldri fjernes!",
+    "askAssistant": "Spør min assistent",
+    "seePost": "Se post",
+    "ok": "OK",
+    "assistantPrompt": "Min post ble stemt bort fra hjemfeedet. Hvordan kan jeg lage bedre innhold?"
   }
 }

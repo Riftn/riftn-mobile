@@ -17318,5 +17318,15 @@
   },
   "notes": {
     "replyTo": "Fèsì sí {{name}}…"
+  },
+  "votedOff": {
+    "title": "Wọ́n dìbò fún àtẹ̀jáde rẹ láti kúrò lójúlé",
+    "first": "Àtẹ̀jáde rẹ kò tún hàn lórí ìkójọpọ̀ àkóónú ojúlé mọ́; àwọn ọmọ àwùjọ kò fẹ́ràn àkóónú rẹ. Riftn ń ṣiṣẹ́ pẹ̀lú ìṣàkóso àkóónú tí a pín káàkiri, níbi tí gbogbo ìfẹ́ àti àìfẹ́ ti ní ipa. Tí o bá fẹ́ mọ bí o ṣe lè ṣẹ̀dá àkóónú tó dára sí i, bá olùrànlọ́wọ́ rẹ sọ̀rọ̀!",
+    "second": "Èyí ni ìgbà kejì tí wọ́n ti dìbò fún àtẹ̀jáde rẹ láti kúrò lórí ìkójọpọ̀ àkóónú ojúlé. Àwọn olùlò lè ṣètò olùrànlọ́wọ́ wọn láti máa fi àìfẹ́ hàn sí àwọn àtẹ̀jáde rẹ láìsí ìgbésẹ̀ ọwọ́, ó sì lè ṣòro fún ọ láti padà sí ojúlé",
+    "third": "Àwọn nǹkan ò dà bíi pé wọ́n ń lọ dáadáa níbẹ̀, ṣùgbọ́n má ṣe yọ ara rẹ lẹ́nu; bí àkóónú rẹ bá jẹ́ òfin, tí kò sì ṣe ẹnikẹ́ni ní ìpalára tàbí ba ìgbẹ́kẹ̀lé pẹpẹ náà jẹ́, o ṣì lè lo ìṣàfilọ́lẹ̀ náà kí o sì dé ọ̀dọ̀ àwọn ọmọlẹ́yìn rẹ. Àwọn àtẹ̀jáde tí o bá ṣẹ̀dá sórí blockchain náà kò lè ṣe àyípadà sí tàbí ṣàkóso wọn, a kò sì lè yọ wọ́n kúrò láéláé!",
+    "askAssistant": "Béèrè lọ́wọ́ olùrànlọ́wọ́ mi",
+    "seePost": "Wo àtẹ̀jáde",
+    "ok": "Ó DÁA",
+    "assistantPrompt": "Wọ́n dìbò fún àtẹ̀jáde mi láti kúrò lórí ìkójọpọ̀ àkóónú ojúlé. Báwo ni mo ṣe lè ṣẹ̀dá àkóónú tó dára sí i?"
   }
 }

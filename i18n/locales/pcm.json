@@ -17310,5 +17310,15 @@
   },
   "notes": {
     "replyTo": "Reply to {{name}}…"
+  },
+  "votedOff": {
+    "title": "Dem vote your post commot for Home",
+    "first": "Your post no dey show for home feed again, community no like wetin you post. Riftn dey use decentralized moderation, wey every like and dislike count. To get tips on how to make better content, talk to your assistant!",
+    "second": "Na the second time dem don vote your post commot for home feed. Users fit use their assistant make dem automatically dislike your posts, and e fit hard for you to enter home feed again",
+    "third": "E no dey look too good for your side, but no worry, as long as your content legal and e no harm anybody or the platform integrity, you fit still use the app and reach your followers. Posts wey you mint onto the blockchain no dey easy to censor too, and nobody fit ever remove dem!",
+    "askAssistant": "Ask my assistant",
+    "seePost": "See post",
+    "ok": "OK",
+    "assistantPrompt": "Dem vote my post commot for home feed. How I fit make better content?"
   }
 }
