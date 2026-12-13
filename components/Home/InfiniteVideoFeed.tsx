@@ -1,3 +1,4 @@
+import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { useFlingSettle } from "../../hooks/useFlingSettle";
@@ -836,8 +837,13 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   const cappedItems = useMemo<FeedItem[]>(() => {
     if (capExempt) return items;
-    return capFeedByAuthorAllowance(items as any[]) as FeedItem[];
-  }, [items, capExempt]);
+    const eligible = capFeedByAuthorAllowance(items as any[]);
+    const sort = params?.sortBy ?? "createdAt";
+    if (viewModeTab !== "home" || (sort !== "createdAt" && sort !== "score")) return eligible;
+    return spaceHomeAuthors(eligible, item =>
+      item.author?.id ?? item.creatorId ?? item.minterUser?.address ?? item.minter
+    );
+  }, [items, capExempt, viewModeTab, params?.sortBy]);
 
   // ── The boost slot ────────────────────────────────────────────────────
   // A badge holder spends an allowance to put one of their posts at the top of
