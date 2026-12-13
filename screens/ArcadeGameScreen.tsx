@@ -34,6 +34,7 @@
  * real, always-visible control rather than one that fades out: on iOS it would
  * otherwise be the only exit, and a hidden only-exit is a trap.
  */
+import { saveGameFrame } from '../libs/arcade-live';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, StatusBar, AppState, Alert } from "react-native";
 import { WebView } from "react-native-webview";
@@ -296,6 +297,20 @@ const ArcadeGameScreen = () => {
   }, [user?.walletAddress, user?.address]);
   useEffect(() => () => gameVoice.roster(null), []);
   useEffect(() => {
+    if (slug !== 'trenchstar') return;
+    let last = '';
+    const syncSpeakers = () => {
+      const state = gameVoice.getState();
+      const uids = state.people.filter(p => p.here && p.speaking && !p.muted && p.gain > 0.02).map(p => p.uid);
+      const message = { source: 'chartopia-speakers', uids, self: state.live && state.speaking };
+      const payload = JSON.stringify(message);
+      if (last === payload) return;
+      last = payload;
+      webRef.current?.injectJavaScript(`window.postMessage(${payload}, location.origin);true;`);
+    };
+    return gameVoice.subscribe(syncSpeakers);
+  }, [slug]);
+  useEffect(() => {
     const lockTradingWallet = () => {
       if (slug === 'trenchstar') {
         webRef.current?.injectJavaScript("window.dispatchEvent(new Event('trenchstar:wallet-lock')); true;");
@@ -327,11 +342,32 @@ const ArcadeGameScreen = () => {
   // screen; that is not the player walking out of a match, so no prompt.
   const leavingForLiveRef = useRef(false);
   useEffect(() => navigation.addListener("focus", () => { leavingForLiveRef.current = false; }), [navigation]);
+  const pendingFrame = useRef<{ key: string; finish: (data?: unknown) => void } | null>(null);
+  useEffect(() => () => { pendingFrame.current?.finish(); }, []);
   const goLive = useCallback(() => {
     if (!game) return;
     requireAuth(() => {
       leavingForLiveRef.current = true;
-      navigation.navigate(ScreenNames.Upload, { live: true, liveGame: { slug: game.slug, title: game.title } });
+      const open = (coverUri?: string) => {
+        if (navigation.isFocused()) {
+          navigation.navigate(ScreenNames.Upload, { live: true, liveGame: { slug: game.slug, title: game.title, coverUri } });
+        }
+      };
+      if (game.slug !== 'trenchstar' || !webRef.current) return open();
+      if (pendingFrame.current) return;
+      const key = String(Date.now());
+      const finish = (data?: unknown) => {
+        if (pendingFrame.current?.key !== key) return;
+        pendingFrame.current = null;
+        clearTimeout(timer);
+        void saveGameFrame(data).then(open, () => open());
+      };
+      const timer = setTimeout(finish, 2200);
+      pendingFrame.current = { key, finish };
+      webRef.current.injectJavaScript(`
+        Promise.resolve(window.TRENCHSTAR?.captureCover?.()).then(data =>
+          window.ReactNativeWebView.postMessage(JSON.stringify({source:'chartopia-cover',key:'${key}',data})));
+        true;`);
     });
   }, [game, navigation, requireAuth]);
 
@@ -402,6 +438,13 @@ const ArcadeGameScreen = () => {
           source?: string; type?: string; text?: string; latitude?: number; longitude?: number;
           key?: string; body?: Record<string, unknown>; requestId?: string; ev?: string; data?: unknown;
         };
+        if (slug === 'trenchstar' && d.source === 'chartopia-cover') {
+          const page = new URL(e.nativeEvent.url);
+          const pending = pendingFrame.current;
+          if (pending && d.key === pending.key && page.origin === new URL(WEBSITE_LINK).origin
+              && page.pathname.startsWith('/trenchstar-game/')) pending.finish(d.data);
+          return;
+        }
         if (slug === 'trenchstar' && d.source === 'chartopia-online' && d.type === 'voice') {
           // Who is in the lobby's voice and how loud each is; the talking happens here.
           const origin = new URL(e.nativeEvent.url);

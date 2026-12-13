@@ -1085,12 +1085,16 @@ export default function UploadScreen() {
     setTitleText.initialize((prev) => (prev ? prev : liveGameTitle));
     setCategories.initialize((prev) => (prev.length ? prev : GAME_LIVE_CATEGORIES));
     let cancelled = false;
+    if (liveGame.coverUri) {
+      setLiveThumbnailUri(liveGame.coverUri);
+      return;
+    }
     void gameCoverFile(liveGame.slug).then((uri) => {
       if (!cancelled && uri) setLiveThumbnailUri((prev) => prev ?? uri);
     });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveGame?.slug]);
+  }, [liveGame?.slug, liveGame?.coverUri]);
 
   // Pictures handed over by another surface, e.g. a design finished in the
   // editor. Same rule as the text above: they only fill an empty composer.
