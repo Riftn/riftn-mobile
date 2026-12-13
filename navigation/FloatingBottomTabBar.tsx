@@ -20,6 +20,7 @@ import { LIGHT_BOTTOM_PILL_SHADOW } from "../components/ui/FrostedPill";
 import { glowIcon } from "../components/ui/glow";
 import { KeepDarkScope } from "../libs/jsx/tone";
 import Reanimated, {
+  useReducedMotion,
   useSharedValue,
   useAnimatedStyle,
   useAnimatedReaction,
@@ -972,17 +973,46 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     [headerTranslateY],
   );
 
+  // Keep the Home shortcut in reach while the feed scrolls. Manual dismissal
+  // still moves the entire dock away, including the shortcut.
+  const foldHome = focusedRouteName === ScreenNames.Home && !docked &&
+    !hasStageChip && !barReorder.draggingId;
+  const reducedMotion = useReducedMotion();
+  const [compact, setCompact] = useState(false);
+  useAnimatedReaction(
+    () => foldHome && tabSlide.value >= 0.5,
+    (next, previous) => {
+      if (next !== previous) runOnJS(setCompact)(next);
+    },
+    [foldHome],
+  );
+  const foldStyle = useAnimatedStyle(() => {
+    const progress = foldHome ? (reducedMotion ? tabSlideTarget.value : tabSlide.value) : 0;
+    const removed = (pillWidth - TAB_BAR_PILL_HEIGHT) * progress;
+    return {
+      width: pillWidth - removed,
+      transform: [{ translateX: -removed / 2 }],
+    };
+  }, [foldHome, reducedMotion, pillWidth]);
+  const rowStyle = useAnimatedStyle(() => ({
+    opacity: foldHome ? interpolate(reducedMotion ? tabSlideTarget.value : tabSlide.value, [0, 0.5], [1, 0], "clamp") : 1,
+  }), [foldHome, reducedMotion]);
+  const shortcutStyle = useAnimatedStyle(() => ({
+    opacity: reducedMotion ? tabSlideTarget.value : interpolate(tabSlide.value, [0.5, 1], [0, 1], "clamp"),
+  }), [reducedMotion]);
+  const showShortcut = foldHome && compact;
+
   const hideStyle = useAnimatedStyle(() => {
     // Snapped to exactly 1 at rest for the same reason as entranceStyle: this
     // view is a superview of the center button's UIVisualEffectView, and any
     // alpha below 1 anywhere above it kills the blur.
-    const slide = docked ? 0 : Math.max(tabSlide.value, dragSlide.value);
+    const slide = docked ? 0 : Math.max(foldHome ? 0 : tabSlide.value, dragSlide.value);
     const o = interpolate(slide, [0, 0.5], [1, 0], "clamp");
     return {
       transform: [{ translateY: slide * TAB_BAR_SLIDE }],
       opacity: o > 0.999 ? 1 : o,
     };
-  }, [docked]);
+  }, [docked, foldHome]);
   // Faint on purpose: a hint that the bar can come back, not a control.
   const handleStyle = useAnimatedStyle(() => ({ opacity: dragSlide.value * 0.3 }));
 
@@ -1012,10 +1042,10 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       pointerEvents={draggedAway ? "none" : "box-none"}
     >
       <Reanimated.View style={[styles.dock, entranceStyle]}>
-      <View
+      <Reanimated.View
         style={[
           styles.navContainer,
-          { width: pillWidth },
+          foldStyle,
           skin ? { borderRadius: skin.barBorder.borderRadius } : isLight && !isMinimal && !tint ? LIGHT_BOTTOM_PILL_SHADOW : null,
           isLight && !skin && !isMinimal ? styles.noLegacyShadow : null,
           tint ? tint.dock : null,
@@ -1029,6 +1059,11 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
         ) : null}
         <Reanimated.ScrollView
           ref={scrollRef}
+          // A fixed viewport preserves horizontal offset and slot geometry.
+          style={[{ width: pillWidth, alignSelf: "flex-start" }, rowStyle]}
+          pointerEvents={showShortcut ? "none" : "auto"}
+          accessibilityElementsHidden={showShortcut}
+          importantForAccessibility={showShortcut ? "no-hide-descendants" : "auto"}
           onLayout={barReorder.onViewportLayout}
           horizontal
           scrollEnabled={!barReorder.draggingId}
@@ -1084,7 +1119,21 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
             );
           })}
         </Reanimated.ScrollView>
-      </View>
+        {showShortcut && (
+          <Reanimated.View style={[StyleSheet.absoluteFill, shortcutStyle]}>
+            <NavButton
+              icon="House"
+              label={t("nav.home")}
+              isActive
+              routeName={ScreenNames.Home}
+              onPress={handlePress}
+              index={0}
+              tabW={TAB_BAR_PILL_HEIGHT}
+              animProgress={animProgress}
+            />
+          </Reanimated.View>
+        )}
+      </Reanimated.View>
       {hasStageChip && <StageMiniPlayer />}
       </Reanimated.View>
     </Reanimated.View>
