@@ -56,7 +56,7 @@ export function isBigEvent(stream: { settings?: { latencyMode?: string } | null 
 /** HLS ladder — what the player pulls. */
 export function hlsUrlFor(stream: LiveStreamRef | null | undefined): string | null {
   const playbackId = stream?.playbackId;
-  if (!playbackId) return null;
+  if (!playbackId || stream?.provider === 'external' || playbackId.startsWith('external-')) return null;
   if (liveProviderOf(stream) !== 'mediamtx') {
     return `https://livepeercdn.studio/hls/${playbackId}/index.m3u8`;
   }
@@ -82,7 +82,7 @@ export function hlsUrlFor(stream: LiveStreamRef | null | undefined): string | nu
  */
 export function liveThumbnailFor(stream: LiveStreamRef | null | undefined): string | null {
   const playbackId = stream?.playbackId;
-  if (!playbackId) return null;
+  if (!playbackId || stream?.provider === 'external' || playbackId.startsWith('external-')) return null;
   if (liveProviderOf(stream) === 'mediamtx') return null;
   return `https://livepeercdn.studio/hls/${playbackId}/thumbnail.jpg`;
 }

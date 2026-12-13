@@ -1172,7 +1172,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   }, [videoViewerReady, tokenId, postVideoUrl, onBeforeNavigate, hideUserProfile, navigation, item, thumbnail, scrubBoundary.claimed, profileFeed, isSignedIn]);
 
   const openLive = useCallback(() => {
-    const target = isOwnerPost ? ScreenNames.LiveProducer : ScreenNames.LiveViewer;
+    const target = isOwnerPost && stream?.provider !== "external" ? ScreenNames.LiveProducer : ScreenNames.LiveViewer;
     const streamId = stream?._id || stream?.id || (item as any)._id;
     navigation.navigate(target as never, {
       isLive: isCurrentlyLive,
