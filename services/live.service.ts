@@ -125,7 +125,7 @@ export async function recordLiveGift(streamId: string, data: any) {
 // Update stream settings while live (PATCH /live/:streamId/settings)
 export async function updateStreamSettings(
   streamId: string,
-  settings: { chat?: { enabled: boolean }; minTip?: number }
+  settings: { chat?: { enabled: boolean }; minTip?: number; status?: "ended" }
 ) {
   if (!streamId) throw new Error('streamId required');
   return apiClient.patch<any>(

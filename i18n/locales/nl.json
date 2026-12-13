@@ -1,4 +1,18 @@
 {
+  "externalLive": {
+    "privacy": "Deze video maakt rechtstreeks verbinding met {{host}}. De aanbieder kan je IP-adres zien.",
+    "watch": "Stream bekijken",
+    "confirm": "Liveruimte sluiten?",
+    "keep": "Je externe server blijft uitzenden.",
+    "end": "Ruimte sluiten",
+    "failed": "Sluiten is mislukt. Probeer het opnieuw.",
+    "source": "Openbare Owncast-server of HLS-afspeellijst",
+    "url": "Owncast- of HLS-URL",
+    "hint": "Start eerst de uitzending. Gebruik een openbaar HTTPS-adres dat afspelen vanaf andere domeinen toestaat. Plak nooit een streamsleutel. Sluit de ruimte hier als je klaar bent. Ruimtes verlopen na 24 uur en zijn niet terug te kijken op Riftn.",
+    "own": "Gebruik je eigen streamingserver",
+    "invalid": "Voer een HTTPS-adres van Owncast of een .m3u8-afspeellijst zonder queryparameters in.",
+    "publicOnly": "Externe streams moeten openbaar zijn en direct starten. Schakel planning en toegangsbeperkingen uit."
+  },
   "tokenStore": {"title": "Tokens kopen", "balance": "Saldo: {{amount}}", "added": "{{amount}} Tokens toegevoegd", "pending": "Wachten tot de betaling rond is. Je Tokens komen zodra dat zo is.", "held": "Testaankopen zijn beperkt tot 3 per dag.", "failed": "Deze aankoop kon niet worden afgerond. Als je hebt betaald, komen je Tokens de volgende keer dat je Riftn opent.", "unavailable": "Tokens kunnen nu niet worden gekocht. Probeer het later opnieuw.", "terms": "Tokens zijn voor gebruik binnen Riftn: fooien, ontgrendelingen, de winkel en meer. Het is geen cryptovaluta, ze verlopen niet en kunnen niet worden uitbetaald."},
   "moderationPage": {
     "title": "Gedecentraliseerde moderatie",

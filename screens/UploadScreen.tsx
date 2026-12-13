@@ -3524,6 +3524,16 @@ export default function UploadScreen() {
                 />
               </View>
             )}
+            {isLiveMode && liveSettings.externalHls !== undefined && (
+              <View className="mb-3 gap-2">
+                <Text className="text-white font-semibold">{t("externalLive.source")}</Text>
+                <TextInput accessibilityLabel={t("externalLive.url")} keyboardType="url" autoCapitalize="none" autoCorrect={false}
+                  value={liveSettings.externalHls} onChangeText={externalHls => setLiveSettings(prev => ({ ...prev, externalHls }))}
+                  placeholder="https://live.example.com" placeholderTextColor="#999"
+                  className="rounded-xl bg-white/10 p-3 text-white" />
+                <Text className="text-xs text-zinc-400">{t("externalLive.hint")}</Text>
+              </View>
+            )}
             {showTitleInput && !articleMode && (
               <TextInput
                 ref={titleRef}
@@ -4790,7 +4800,7 @@ export default function UploadScreen() {
             visible={showLiveOptions}
             onClose={() => setShowLiveOptions(false)}
             presentation="bottom"
-            maxHeight="46%"
+            maxHeight="65%"
             blurIntensity={40}
           >
             <View className="p-5">
@@ -4802,7 +4812,7 @@ export default function UploadScreen() {
                 activeOpacity={0.8}
                 onPress={() => {
                   setShowLiveOptions(false);
-                  setLiveSettings((prev) => ({ ...prev, useEncoder: false }));
+                  setLiveSettings((prev) => ({ ...prev, externalHls: undefined, useEncoder: false }));
                   handleToggleLiveMode();
                 }}
                 className="flex-row items-center gap-3 py-4 px-4 rounded-xl mb-3"
@@ -4820,7 +4830,7 @@ export default function UploadScreen() {
                 activeOpacity={0.8}
                 onPress={() => {
                   setShowLiveOptions(false);
-                  setLiveSettings((prev) => ({ ...prev, useEncoder: true }));
+                  setLiveSettings((prev) => ({ ...prev, externalHls: undefined, useEncoder: true }));
                   handleToggleLiveMode();
                 }}
                 className="flex-row items-center gap-3 py-4 px-4 rounded-xl mb-3"
@@ -4830,6 +4840,23 @@ export default function UploadScreen() {
                 <View className="flex-1">
                   <Text className="text-white font-semibold text-sm">{t("upload.encoderTitle")}</Text>
                   <Text className="text-theme-neutrals-400 text-xs mt-0.5">{t("upload.encoderHint")}</Text>
+                </View>
+                <Icon name="ChevronRight" size={18} color="#6F7174" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => {
+                  setShowLiveOptions(false);
+                  setLiveSettings(prev => ({ ...prev, useEncoder: false, externalHls: '', scheduleEnabled: false, scheduledDate: null }));
+                  handleToggleLiveMode();
+                }}
+                className="flex-row items-center gap-3 py-4 px-4 rounded-xl mb-3 bg-white/10"
+              >
+                <Icon name="Radio" size={22} color="#F4F4F5" />
+                <View className="flex-1">
+                  <Text className="text-white font-semibold text-sm">{t("externalLive.source")}</Text>
+                  <Text className="text-theme-neutrals-400 text-xs">{t("externalLive.own")}</Text>
                 </View>
                 <Icon name="ChevronRight" size={18} color="#6F7174" />
               </TouchableOpacity>

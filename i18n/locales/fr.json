@@ -1,4 +1,18 @@
 {
+  "externalLive": {
+    "privacy": "Cette vidéo se connecte directement à {{host}}. Le fournisseur peut voir votre adresse IP.",
+    "watch": "Regarder le direct",
+    "confirm": "Fermer la salle en direct ?",
+    "keep": "Votre serveur externe continuera à diffuser.",
+    "end": "Fermer la salle",
+    "failed": "Impossible de fermer la salle. Réessayez.",
+    "source": "Serveur Owncast public ou liste de lecture HLS",
+    "url": "URL Owncast ou HLS",
+    "hint": "Lancez la diffusion au préalable. Utilisez une adresse HTTPS publique autorisant la lecture entre origines. Ne collez jamais de clé de diffusion. Fermez la salle ici à la fin. Les salles expirent après 24 heures sans rediffusion sur Riftn.",
+    "own": "Utilisez votre propre serveur de diffusion",
+    "invalid": "Saisissez une adresse HTTPS Owncast ou une liste .m3u8 sans paramètres de requête.",
+    "publicOnly": "Les diffusions externes doivent être publiques et démarrer immédiatement. Désactivez la planification et les restrictions d’accès."
+  },
   "tokenStore": {"title": "Acheter des Tokens", "balance": "Solde : {{amount}}", "added": "{{amount}} Tokens ajoutés", "pending": "En attente du paiement. Vos Tokens arrivent dès qu’il est validé.", "held": "Les achats de test sont limités à 3 par jour.", "failed": "Impossible de finaliser cet achat. Si vous avez été débité, vos Tokens arriveront à la prochaine ouverture de Riftn.", "unavailable": "Impossible d’acheter des Tokens pour le moment. Réessayez plus tard.", "terms": "Les Tokens s’utilisent dans Riftn : pourboires, déblocages, boutique et plus. Ce ne sont pas des cryptomonnaies, ils n’expirent pas et ne peuvent pas être encaissés."},
   "moderationPage": {
     "title": "Modération décentralisée",

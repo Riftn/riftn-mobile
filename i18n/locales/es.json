@@ -1,4 +1,18 @@
 {
+  "externalLive": {
+    "privacy": "Este vídeo se conecta directamente a {{host}}. El proveedor puede ver tu dirección IP.",
+    "watch": "Ver emisión",
+    "confirm": "¿Cerrar la sala en directo?",
+    "keep": "Tu servidor externo seguirá emitiendo.",
+    "end": "Cerrar sala",
+    "failed": "No se pudo cerrar la sala. Inténtalo de nuevo.",
+    "source": "Servidor público de Owncast o lista HLS",
+    "url": "URL de Owncast o HLS",
+    "hint": "Empieza a emitir primero. Usa una dirección HTTPS pública que permita la reproducción entre orígenes. Nunca pegues una clave de emisión. Cierra la sala aquí al terminar. Las salas caducan a las 24 horas y no tienen repetición en Riftn.",
+    "own": "Usa tu propio servidor de emisión",
+    "invalid": "Introduce la dirección HTTPS de Owncast o una lista .m3u8 sin parámetros de consulta.",
+    "publicOnly": "Las emisiones externas deben ser públicas y empezar de inmediato. Desactiva la programación y las restricciones de acceso."
+  },
   "tokenStore": {"title": "Comprar Tokens", "balance": "Saldo: {{amount}}", "added": "{{amount}} Tokens añadidos", "pending": "Esperando a que se complete el pago. Tus Tokens llegan en cuanto se complete.", "held": "Las compras de prueba están limitadas a 3 al día.", "failed": "No se pudo completar la compra. Si se te cobró, tus Tokens llegarán la próxima vez que abras Riftn.", "unavailable": "Ahora no se pueden comprar Tokens. Inténtalo más tarde.", "terms": "Los Tokens se usan dentro de Riftn: propinas, desbloqueos, la tienda y más. No son criptomonedas, no caducan y no se pueden canjear por dinero."},
   "moderationPage": {
     "title": "Moderación descentralizada",
