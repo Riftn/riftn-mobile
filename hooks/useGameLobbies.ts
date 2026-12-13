@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Socket } from 'socket.io-client';
+import { isAuthorBlocked, useBlockedAuthorsVersion } from '../libs/blocked-authors';
 import { AppState } from 'react-native';
 import { getArcadeGame } from '../config/arcade-games';
 import { useKidsModeLock } from './useKidsModeLock';
@@ -85,5 +86,7 @@ const getEmpty = () => empty;
 export function useGameLobbies(enabled = true) {
   const kidsMode = useKidsModeLock();
   const show = enabled && !kidsMode && !!getArcadeGame('trenchstar');
-  return useSyncExternalStore(show ? subscribe : disabled, show ? getSnapshot : getEmpty, getEmpty);
+  useBlockedAuthorsVersion();
+  const rooms = useSyncExternalStore(show ? subscribe : disabled, show ? getSnapshot : getEmpty, getEmpty);
+  return rooms.filter(room => !isAuthorBlocked(room.hostAddress));
 }
