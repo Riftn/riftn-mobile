@@ -300,7 +300,14 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ a, onUserPress, onHold, on
         </View>
       );
 
-    case StreamActivityType.TIP: {
+    case StreamActivityType.REACTION:
+        return (
+          <Text className="text-white/90 text-[12px] mb-1.5" onPress={handlePress}>
+            <Text className="font-semibold">{displayName}</Text>{" "}
+            {t("liveViewer.sentAmount", { amount: `${a.meta?.taps}x ${a.meta?.emoji}` })}
+          </Text>
+        );
+      case StreamActivityType.TIP: {
       const amt = a.meta?.amount || 0;
       return (
         <View className="mb-1.5 bg-white/10 rounded-2xl px-2.5 py-2 self-start max-w-[85%] flex-row items-start">
@@ -467,6 +474,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
       }
       return (
         a.status === StreamActivityType.MESSAGE ||
+        a.status === StreamActivityType.REACTION ||
         a.status === StreamActivityType.TIP ||
         (a.status === "SYSTEM" && (a.meta?.kind === "reward" || a.meta?.kind === "pointsGift")) ||
         a.status === StreamActivityType.START ||

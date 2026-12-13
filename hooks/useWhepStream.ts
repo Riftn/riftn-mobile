@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { liveViewerFellBack } from '../libs/liveStartClock';
 import { AppState, Platform } from 'react-native';
 import type { MediaStream } from 'react-native-webrtc';
 import { whepEndpointFor, type LiveStreamRef } from '../libs/live-ingest';
@@ -171,6 +172,7 @@ export function useWhepStream({ enabled, focused = true, stream, muted = false, 
       stopAttempt();
       // Latch HLS for this visit so the picture cannot flap between transports.
       setResult({ attempt, media: null });
+      if (!pictured) liveViewerFellBack(reason);
       if (pictured) {
         require('../libs/errorReporter').reportError('LiveStreamPlayer', ['WebRTC playback fell back to HLS'], {
           level: 'info',

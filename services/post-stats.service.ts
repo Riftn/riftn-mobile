@@ -35,6 +35,24 @@ export interface PostStatsSupporter {
 
 interface InOut { signedIn: number; signedOut: number }
 
+/** Plays (video, audio) or post opens someone stayed on (text, photo). */
+export interface PostEngagedTotals {
+  sessions: number;
+  seconds: number;
+  avgSeconds: number;
+  /** Share that reached the end, 0-100. */
+  finishedPct: number;
+}
+
+export interface PostReachRange {
+  /** Times the post was on someone's screen. */
+  impressions: number;
+  /** Views with a known place, the sum of bySource. */
+  views: number;
+  /** feed, shorts, profile, search, link, notification, chat, community, other. */
+  bySource: Record<string, number>;
+}
+
 export interface PostStats {
   tokenId: number;
   postedAt: string;
@@ -66,6 +84,22 @@ export interface PostStats {
     /** The same likes at badge weight. Missing on older API builds. */
     likesWeighted?: number[];
     tips: number[];
+    /** People who first saved its photo that day. Missing on older API builds. */
+    downloads?: number[];
+  };
+  /** Impressions and where views came from, per date range, counted since `since`. Missing on older API builds. */
+  sources?: {
+    since: string;
+    ranges: Record<"24h" | "7" | "30" | "90" | "all", PostReachRange>;
+    /** Per UTC day, lined up with `daily.days`, for a custom range. Missing on older API builds. */
+    daily?: { imp: number[]; src: Record<string, number[]> };
+  };
+  /** Watch time (video, audio) or read time (text, photo) per range and per day. Missing on older API builds. */
+  engaged?: {
+    kind: "watch" | "read";
+    since: string | null;
+    ranges: Record<"24h" | "7" | "30" | "90" | "all", PostEngagedTotals>;
+    daily: { sessions: number[]; seconds: number[]; finished: number[] };
   };
   watching: { all: PostWatchSummary | null; signedIn: PostWatchSummary | null; signedOut: PostWatchSummary | null };
   engagement: {
@@ -82,6 +116,8 @@ export interface PostStats {
     shares: InOut;
     linkClicks: InOut;
     profileTaps: InOut;
+    /** People who saved its photo, each once. Missing on older API builds. */
+    downloads?: InOut & { people: number };
   };
   followers: { gained: number; viewersWhoFollow: number; viewersNew: number };
   money: { tips: number; tippers: number; ppvBuyers: number; ppvRevenue: number; topSupporters: PostStatsSupporter[] };
@@ -146,7 +182,7 @@ function send(path: "watch-time" | "event", body: Record<string, unknown>): void
   apiClient.post(`/post-stats/${path}`, body, { quiet: true, timeoutMs: 10_000 }).catch(() => {});
 }
 
-export function sendWatchTime(body: { tokenId: number; sessionId: string; seconds: number; position: number; duration: number }): void {
+export function sendWatchTime(body: { tokenId: number; sessionId: string; seconds: number; position: number; duration: number; kind?: "read" }): void {
   send("watch-time", body);
 }
 
@@ -182,4 +218,24 @@ export interface MyWeek {
 export async function getMyWeek(timeZone: string): Promise<MyWeek> {
   const res = await apiClient.get<{ result: MyWeek }>(`/post-stats/week?tz=${encodeURIComponent(timeZone)}`, { quiet: true });
   return res.result;
+}
+
+/**
+ * Someone saved a post's photo. The server counts each person once (signed out:
+ * this phone's anonymous id) and skips the creator's own saves.
+ */
+export function reportPostDownload(tokenId: string | number | null | undefined): void {
+  const id = Number(tokenId);
+  if (!Number.isInteger(id) || id <= 0) return;
+  void (async () => {
+    try {
+      // Lazy, like the reach beacon: keeps the anon id module out of tests that never save.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { getAnonViewerId } = require("./anonView.service") as typeof import("./anonView.service");
+      const viewerId = await getAnonViewerId().catch(() => "");
+      await apiClient.post("/post-stats/download", { tokenId: id }, { quiet: true, timeoutMs: 10_000, headers: viewerId ? { "x-viewer-id": viewerId } : {} });
+    } catch {
+      /* a lost tally, never the viewer's problem */
+    }
+  })();
 }

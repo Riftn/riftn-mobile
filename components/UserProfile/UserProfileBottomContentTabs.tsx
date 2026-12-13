@@ -32,7 +32,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import Icon from "../ui/Icon";
-import { LinkedPlaylistContext, useUserProfileSheet } from "../../context/UserProfileSheetContext";
+import { SubscriptionDestinationContext, LinkedPlaylistContext, useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import AccentButtonGradient from "../ui/AccentButtonGradient";
 import { theme } from "../../theme";
 import ImagesRoute from "../Profile/ImagesRoute";
@@ -203,7 +203,8 @@ const UserProfileBottomContentTabsInner: React.FC<
   // creator's Subs tab, and a profile that opens on it, are left out.
   const subsHidden = IS_APP_STORE_BUILD && !isOwnProfile;
   const linkedPlaylistId = React.useContext(LinkedPlaylistContext);
-  const startTab: ContentTab = linkedPlaylistId ? "playlists" : subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
+  const openPlans = React.useContext(SubscriptionDestinationContext) && !subsHidden;
+  const startTab: ContentTab = linkedPlaylistId ? "playlists" : openPlans ? "subscribers" : subsHidden && defaultTab === "subscribers" ? DEFAULT_PROFILE_TAB : defaultTab;
   const { t } = useTranslation();
   const { isMinimal } = useAppTheme();
   const { hideUserProfile } = useUserProfileSheet();
@@ -247,11 +248,11 @@ const UserProfileBottomContentTabsInner: React.FC<
   // taps afterwards must not be undone when the account record refreshes.
   const appliedDefaultFor = useRef<string | null>(null);
   useEffect(() => {
-    const destination = JSON.stringify([address, linkedPlaylistId]);
+    const destination = JSON.stringify([address, linkedPlaylistId, openPlans]);
     if (!address || appliedDefaultFor.current === destination) return;
     appliedDefaultFor.current = destination;
     setActiveTab(startTab);
-  }, [address, startTab, linkedPlaylistId]);
+  }, [address, startTab, linkedPlaylistId, openPlans]);
 
   // The header's Subscribe CTA lives one level up, so it asks for a tab rather
   // than owning one. Cleared immediately so a second press still works.

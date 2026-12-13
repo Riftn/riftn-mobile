@@ -27,10 +27,6 @@ import { useVideoSoundtrack } from "../hooks/useVideoSoundtrack";
 import { hasHlsFailed, markHlsFailed, useHlsFallback } from "../libs/hls-fallback";
 import PictureInPictureButton from "../components/common/PictureInPictureButton";
 import { FULLSCREEN_BUFFER_OPTIONS } from "../libs/videoBuffering";
-import {
-  configureForBackgroundPlayback,
-  releaseBackgroundPlayback,
-} from "../libs/audioSession";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { noteFullscreenClosedUpright } from "../libs/turned-fullscreen";
 import Animated, {
@@ -184,15 +180,10 @@ const FullscreenVideoScreen = () => {
   // writing the global category by hand — and so it stops passing
   // `interruptionModeAndroid`, which expo-audio deprecated in favour of
   // `interruptionMode` working on both platforms.
-  useEffect(() => {
-    configureForBackgroundPlayback().catch((error) => {
-      console.warn('[FullscreenVideoScreen] configureForBackgroundPlayback failed:', error);
-    });
-
-    return () => {
-      releaseBackgroundPlayback().catch(() => {});
-    };
-  }, []);
+  //
+  // Since then the session follows the sound itself (libs/backgroundVideoAudio):
+  // taken once the video plays with sound, handed back once it stops, so a
+  // muted clip opened full screen never stops other apps' music on iPhone.
 
   const { width: screenW, height: screenH } = useWindowDimensions();
   const winW = useSharedValue(screenW);
@@ -225,11 +216,9 @@ const FullscreenVideoScreen = () => {
     // grants permission — the player still opts in per instance, and without
     // this it pauses the moment the app is backgrounded regardless.
     p.staysActiveInBackground = true;
-    // Lock-screen artwork and transport controls. Background audio with no way
-    // to pause it without reopening the app is half a feature; this is the
-    // other half. iOS only surfaces it while the session is doNotMix or auto,
-    // which is what the effect above sets.
-    p.showNowPlayingNotification = true;
+    // Lock-screen artwork and transport controls arrive once the video plays
+    // with sound (libs/backgroundVideoAudio). Set here, on a muted player, the
+    // flag kept iOS from mixing and stopped other apps' music.
     p.bufferOptions = FULLSCREEN_BUFFER_OPTIONS;
   });
   useVideoSoundtrack(videoUrl ? player : null, soundtrackUrl);
@@ -238,7 +227,6 @@ const FullscreenVideoScreen = () => {
   useEffect(() => {
     if (!ownsVideo) return;
     player.staysActiveInBackground = true;
-    player.showNowPlayingNotification = true;
   }, [player, ownsVideo]);
 
   const isLooping = useMediaLooping();

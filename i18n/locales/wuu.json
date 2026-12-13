@@ -282,7 +282,7 @@
     "5c3ce8d496e2": "离线",
     "5d2d039efd84": "竖起大拇指（赞）",
     "60232c175e02": "文章图片",
-    "60b676c3ea06": "克劳德的使命",
+    "60b676c3ea06": "Riftoff",
     "699830e56105": "钱包连接中断。轻触“连接钱包”以重新连接。",
     "6bdf24e0e55f": "每小时旋转数",
     "6f6cd0967266": "密集的布局，多语言文本和精确的编辑",
@@ -3034,6 +3034,7 @@
     "staking": "质押",
     "superpowers": "超能力",
     "governance": "治理",
+    "moderation": "审核",
     "careers": "招聘",
     "glossary": "术语表",
     "create": "创建",
@@ -3047,6 +3048,7 @@
     "affiliate": "推广联盟",
     "ads": "广告",
     "prompt": "提示词",
+    "feedBuilder": "动态构建器",
     "tv": "直播电视",
     "arcade": "街机",
     "converter": "转换器",
@@ -7940,7 +7942,7 @@
     "participants": "参与者",
     "moderators": "管理员",
     "bannedUsers": "已封禁用户",
-    "work": "工作",
+    "work": "赏金",
     "usernames": "用户名",
     "accounts": "账号",
     "stores": "商店",
@@ -8830,6 +8832,28 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "ledger": {
+      "allTime": "全時候",
+      "title": "收入帳目",
+      "subtitle": "每個收入數字後面都有鏈接可以查詢",
+      "error": "Ledger 不能現在載入。",
+      "all": "全部",
+      "summary": "{{entries}} 項目 · {{total}} · {{proven}} 以在鏈上交易 · {{range}}",
+      "empty": "無收入記錄。",
+      "payments": "{{n}} 的付款",
+      "paymentOne": "1 個該天的付款",
+      "private": "離鏈記錄",
+      "more": "顯示更多 ({{left}} 左)",
+      "addresses": "地址檢查",
+      "footnote": "鏈上記錄連結到交易本身。卡支付和計畫帳單沒有公開記錄，所以顯示每天的總額和該總額的支付數量。美元金額使用當天的價格計算歷史記錄，今天的DHB支付使用當前的價格，如“什麼是計入的”中所述。",
+      "missing": "唔係呢個帳目入面嘅，因為佢哋唔係可以睇得清：{{sources}}。"
+    },
+    "taxLedger": {
+      "title": "Token 税务账本",
+      "subtitle": "2021-23 年的每个烧毁、持有者付款和操作付款，查看链接",
+      "summary": "{{entries}} 行 · {{total}} 在每个日子的 BNB 价格 · 每一行都可以在 BscScan 上查看",
+      "empty": "这里没有任何内容。"
+    },
     "agents": {
       "title": "MCP 代理人",
       "total": "总计",
@@ -14713,12 +14737,12 @@
         "intro": "五个游戏在 Riftn 的浏览器标签页里运行——无需安装，无需购买。",
         "steps": {
           "1": "在侧边栏打开“游戏厅”。",
-          "2": "选择一个游戏：King's Gambit（3D 国际象棋，有在线 Elo 排行榜）、Claude of Duty（一个在加载时生成自己艺术的射击游戏）、Jungle Trail（一个程序生成的雨林漫步游戏）、Street Slayer（一个为 Riftn 定制的格斗游戏）或 Chartopia（一个可步行的交易大厅）。",
+          "2": "选择一个游戏：King's Gambit（3D 国际象棋，有在线 Elo 排行榜）、Riftoff（一个在加载时生成自己艺术的射击游戏）、Jungle Trail（一个程序生成的雨林漫步游戏）、Street Slayer（一个为 Riftn 定制的格斗游戏）或 Chartopia（一个可步行的交易大厅）。",
           "3": "在标签页里玩。King's Gambit 和 Street Slayer 保留排行榜。",
           "4": "Chartopia 也通过 WebXR 在 VR 头显中运行。"
         },
         "tips": {
-          "1": "其中两个隐藏在外观主题里——将应用设置为 War 可以玩 Claude of Duty，或设置为 Jungle 可以玩 Jungle Trail。",
+          "1": "其中两个隐藏在外观主题里——将应用设置为 War 可以玩 Riftoff，或设置为 Jungle 可以玩 Jungle Trail。",
           "2": "每个游戏都有自己的分享卡片，所以指向一个游戏的链接无论在哪里发布都会正确展开。"
         }
       },

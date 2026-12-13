@@ -494,7 +494,7 @@
     "5f39eb0d1c20": "Tencent, ostrá geometria z jedného obrázka",
     "60232c175e02": "Obrázok príspevku",
     "602a5e69c302": "príloha",
-    "60b676c3ea06": "Claude z Povinnosti",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Overenie zrušené",
     "6157bb4bd99f": "Najlepšie uvažovanie $$",
     "621b82d1da33": "Zložité detaily a kontrolované úpravy obrázkov",
@@ -2150,7 +2150,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} objednávka sa nepotvrdila",
     "c46d35c14eac": "Zanedbaný modernistický dom s kapradím",
-    "c4e568f92ce6": "Prvá osoba po zbrane cez procedurálne generovanú terénu Claude of Duty",
+    "c4e568f92ce6": "Prvá osoba po zbrane cez procedurálne generovanú terénu Riftoff",
     "c4f2afd3b81d": "Zahradná rastlina pred jednoduchou stenou",
     "c520795421e6": "Nepodarilo sa dokončiť DEX akciu",
     "c52709757760": "Dánsko",
@@ -3037,6 +3037,7 @@
     "staking": "Stakovanie",
     "superpowers": "SuperSchopnosti",
     "governance": "Správa",
+    "moderation": "Moderovanie",
     "dao": "DAO)",
     "careers": "Kariéra",
     "glossary": "Slovník",
@@ -3051,6 +3052,7 @@
     "affiliate": "Partnerský program",
     "ads": "Reklamy",
     "prompt": "Výzva",
+    "feedBuilder": "Tvorca feedu",
     "tv": "Živá TV",
     "arcade": "Arkáda",
     "converter": "Konvertor",
@@ -8064,7 +8066,7 @@
     "participants": "Účastníci",
     "moderators": "Moderátori",
     "bannedUsers": "Zabanovaní používatelia",
-    "work": "Práca",
+    "work": "Odmeny",
     "usernames": "Používateľské mená",
     "accounts": "Účty",
     "stores": "Obchody",
@@ -8954,6 +8956,28 @@
     "loadFailed": "Podujatia sa nepodarilo načítať"
   },
   "stats": {
+    "ledger": {
+      "allTime": "vždy",
+      "title": "Príjmový denník",
+      "subtitle": "Každá vstup do príjmového čísla, s odkazom na jeho preverenie",
+      "error": "Denník sa v momente nedokázal načítať.",
+      "all": "Všetko",
+      "summary": "{{entries}} vstupov · {{total}} · {{proven}} s transakciou v blockchaine · {{range}}",
+      "empty": "V tomto okne sa stále neobjavili žiadne príjmy.",
+      "payments": "{{n}} platby denne",
+      "paymentOne": "1 platba za deň",
+      "private": "Off-chain záznam",
+      "more": "Zobraziť viac ({{left}} ľavý)",
+      "addresses": "Adresy k overeniu",
+      "footnote": "Záznamy v reťazci sú odkazujúce na samotnú transakciu. Platby kartou a faktúry za plánované platby nemajú verejné záznamy, preto sa zobrazujú ako celková suma za deň a počet platbách, ktoré ju tvorili. Sumy v USD sa používajú aktuálna cena za históriu a cena za dnešné platby tokenov, ako je uvedené pod „Čo sa počíta“.",
+      "missing": "Nie sú v tomto zápisníku momentálne pretože nemohli byť prečítaní: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Záznamník tokenovej dane",
+      "subtitle": "Každá zničenie, odmena držiteľom a operácie od 2021–23, s odkazom na kontrolu",
+      "summary": "{{entries}} riadky · {{total}} na BNB na každý deň · každá riadok kontrolná na BscScan",
+      "empty": "Žiadne údaje k zobrazení."
+    },
     "agents": {
       "title": "Agenti MCP",
       "total": "Celkom",
@@ -14898,12 +14922,12 @@
         "intro": "Päť hier beží v Riftn v prehliadačovej karte — nič na inštaláciu, nič na kúpu.",
         "steps": {
           "1": "Otvorte \"Arkádu\" v postrannom paneli.",
-          "2": "Vyberte si hru: King's Gambit (3D šach s online Elo rebríčkom), Claude of Duty (strieľačka, ktorá generuje vlastné umenie pri načítaní), Jungle Trail (procedurálna prechádzka dažďovým pralesom), Street Slayer (beat 'em up vytvorený pre Riftn) alebo Chartopia (prechodná obchodná podlaha).",
+          "2": "Vyberte si hru: King's Gambit (3D šach s online Elo rebríčkom), Riftoff (strieľačka, ktorá generuje vlastné umenie pri načítaní), Jungle Trail (procedurálna prechádzka dažďovým pralesom), Street Slayer (beat 'em up vytvorený pre Riftn) alebo Chartopia (prechodná obchodná podlaha).",
           "3": "Hrajte v karte. King's Gambit a Street Slayer si udržiavajú rebríčky.",
           "4": "Chartopia beží aj v VR náhlavnej súprave cez WebXR."
         },
         "tips": {
-          "1": "Dve z nich sa skrývajú v témach vzhľadu — nastavte aplikáciu na War pre Claude of Duty, alebo Jungle pre Jungle Trail.",
+          "1": "Dve z nich sa skrývajú v témach vzhľadu — nastavte aplikáciu na War pre Riftoff, alebo Jungle pre Jungle Trail.",
           "2": "Každá hra má svoju vlastnú kartu zdieľania, takže odkaz na jednu sa správne rozbalí všade, kde ho zverejníte."
         }
       },
@@ -17474,6 +17498,16 @@
   },
   "notes": {
     "replyTo": "Odpovedz na {{name}}…"
+  },
+  "votedOff": {
+    "title": "Váš príspevok bol z úvodnej stránky odstránený hlasovaním",
+    "first": "Váš príspevok sa už nezobrazuje v domovskom kanáli, komunite sa váš obsah nepáči. Riftn funguje na decentralizovanej moderácii, kde sa počíta každý lajk aj dislajk. Ak chcete tipy, ako vytvárať lepší obsah, obráťte sa na svojho asistenta!",
+    "second": "Toto je už druhýkrát, čo bol váš príspevok odhlasovaný z hlavného feedu. Používatelia môžu vaše príspevky automaticky označovať ako „nepáči sa mi“ pomocou svojho asistenta a môže byť pre vás ťažké dostať sa späť do hlavného feedu.",
+    "third": "Vonku to nevyzerá najlepšie, ale nebojte sa, ak je váš obsah legálny a nikomu neubližuje ani neohrozuje integritu platformy, stále môžete používať aplikáciu a osloviť svojich sledovateľov. Príspevky, ktoré uložíte na blockchaine, sú tiež odolné voči cenzúre a nikdy sa nedajú odstrániť!",
+    "askAssistant": "Opýtaj sa môjho asistenta.",
+    "seePost": "Pozri príspevok",
+    "ok": "OK",
+    "assistantPrompt": "Môj príspevok bol odhlasovaný z hlavného feedu. Ako môžem vytvárať lepší obsah?"
   },
   "postSpacing": {
     "spacedTitle": "Rozptýlený"

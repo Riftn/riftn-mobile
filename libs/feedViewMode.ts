@@ -3,7 +3,7 @@
  * lib/feed-view-mode).
  *
  * - `posts`: full posts one under the other (the look the feed always had).
- * - `list`: a big thumbnail with the title, the channel, views and age under it.
+ * - `list` (shown as "Wide"): a big thumbnail with the title, the channel, views and age under it.
  * - `grid`: small tiles three across, like a profile grid.
  *
  * One choice per tab ("home" and "videos"; the app has Home only, web has
@@ -70,9 +70,12 @@ export function useFeedViewMode(tab: FeedViewTab): FeedViewMode {
   return useSyncExternalStore(subscribe, () => getFeedViewModes()[tab], () => "posts");
 }
 
-/** Sets one tab's view here and on the account. */
-export async function setFeedViewMode(tab: FeedViewTab, mode: FeedViewMode, wallet?: string | null): Promise<void> {
-  const next = { ...getFeedViewModes(), [tab]: mode };
+/**
+ * Sets the feed's view here and on the account. One pick covers every tab
+ * (web applies it to all its feed tabs), so both keys always carry it.
+ */
+export async function setFeedViewMode(_tab: FeedViewTab, mode: FeedViewMode, wallet?: string | null): Promise<void> {
+  const next: FeedViewModes = { home: mode, videos: mode };
   writeFeedViewModes(next);
   if (!wallet) return;
   try {

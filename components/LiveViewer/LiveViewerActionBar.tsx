@@ -1,4 +1,5 @@
-import { usePurchaseOfferVisible } from "../../config/storefront";
+import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useMentions } from "../../hooks/useMentions";
 import MentionSuggestions from "../common/MentionSuggestions";
@@ -110,6 +111,7 @@ interface Props {
   onCancelEdit?: () => void;
   /** Actions */
   onReact: (type: ReactionType) => void;
+  postHeart: boolean;
   onLike: () => void;
   /** Takes the like (or held reaction) off. Only offered in the hold strip:
    *  a tap on the thumb always sends another. */
@@ -146,6 +148,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
   onSaveEdit,
   onCancelEdit,
   onReact,
+  postHeart,
   onLike,
   onUnlike,
   onShare,
@@ -156,7 +159,9 @@ const LiveViewerActionBar: React.FC<Props> = ({
   actionsDisabled,
   commands,
 }) => {
-  const showPurchaseOffer = usePurchaseOfferVisible();
+  // On iPhone tips go through Apple: tip credits, where the App Store build
+  // has them (the same switch as posts and comments).
+  const showPurchaseOffer = usePurchaseOfferVisible() || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE;
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [draft, setDraft] = useDraftState(draftScope, "");
@@ -547,7 +552,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             hitSlop={CHROME_HIT_SLOP}
             accessibilityRole="button"
             /* A tap always sends another like; hold for the strip (and Unlike). */
-            accessibilityLabel={_copy("copy.64f915cb8bfc", { defaultValue: "Like" })}
+            accessibilityLabel={postHeart ? t("reactionInfo.labels.love", { defaultValue: "Love" }) : _copy("copy.64f915cb8bfc", { defaultValue: "Like" })}
             accessibilityHint={isLive ? t("liveViewer.likeHint", { defaultValue: "Hold for more reactions" }) : undefined}
             style={styles.circle}
           >
@@ -555,7 +560,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
             {/* Every tap is a like that floats up, so the thumb never
                 latches white: it pops on each tap instead. */}
             <Animated.View style={likePopStyle}>
-              <Icon name="ThumbsUp" size={19} color="#fff" strokeWidth={1.8} fill="none" />
+              <Icon name={postHeart ? "Heart" : "ThumbsUp"} size={19} color="#fff" strokeWidth={1.8} fill="none" />
             </Animated.View>
             {/* No tally. The icon is the control, and a number hung off
                 each of three buttons is three more figures on somebody

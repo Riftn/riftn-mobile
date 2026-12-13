@@ -1380,7 +1380,7 @@
     "c43f56b9807e": "UKhisimusi",
     "c46b4f8cd3f8": "I-oda ye-{{value1}} ayiqinisekiswanga",
     "c46d35c14eac": "Indlu ekhule ngokweqile yesimanjemanje ethathwe kabusha amaferns",
-    "c4e568f92ce6": "Umuntu wokuqala ubuka phansi isikhali endaweni ekhiqizwa ngenqubo ka-Claude of Duty",
+    "c4e568f92ce6": "Umuntu wokuqala ubuka phansi isikhali endaweni ekhiqizwa ngenqubo ka-Riftoff",
     "c4f2afd3b81d": "isitshalo esisebhodweni odongeni oluthambile",
     "c520795421e6": "Ayikwazanga ukuqedela ISENZO SE-DEX",
     "c52709757760": "Denmáki",
@@ -1998,7 +1998,7 @@
     "5f39eb0d1c20": "I-tencent, i-geometry ebukhali esithombeni esisodwa",
     "60232c175e02": "Phosta isithombe",
     "602a5e69c302": "okunamathiselwe",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Ukuqinisekisa kukhanseliwe",
     "6157bb4bd99f": "Izizathu ezihamba phambili $$",
     "621b82d1da33": "Imininingwane eyinkimbinkimbi nokuhlelwa kwesithombe okulawulwayo",
@@ -3033,6 +3033,7 @@
     "staking": "Ukubeka",
     "superpowers": "Amandla aphezulu",
     "governance": "Ukuphatha",
+    "moderation": "Moderation",
     "dao": "I-DAO",
     "careers": "Thuba Lomsebenzi",
     "glossary": "Uhlu lwamagama",
@@ -3047,6 +3048,7 @@
     "affiliate": "Umlingani",
     "ads": "Izikhangiso",
     "prompt": "Umbuzo",
+    "feedBuilder": "Feed Builder",
     "tv": "I-TV Ebukhoma",
     "arcade": "I-Arcade",
     "converter": "Isiguquli",
@@ -7971,7 +7973,7 @@
     "participants": "Ababambiqhaza",
     "moderators": "Abalawuli",
     "bannedUsers": "Abasebenzisi Abavinjelwe",
-    "work": "Umsebenzi",
+    "work": "Imiklomelo",
     "usernames": "Amagama Omsebenzisi",
     "accounts": "Ama-akhawunti",
     "stores": "Izitolo",
@@ -8861,6 +8863,28 @@
     "loadFailed": "Ayikwazanga ukulayisha imicimbi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "lonke isikhathi",
+      "title": "Ilebhisi lomvuzo",
+      "subtitle": "Okufakwe ngasinye ngemuva kwenani lomvuzo, kunesikhonkwane sokuyihlola",
+      "error": "Ilebhisi ayikwazanga ukuloada ngalesi sikhathi.",
+      "all": "Konke",
+      "summary": "{{entries}} okufakwe · {{total}} · {{proven}} kunomsebenzi we-on-chain · {{range}}",
+      "empty": "Hakuna mifumo ya mapato kwenye hii.",
+      "payments": "{{n}} mapato ya siku hiyo",
+      "paymentOne": "1 mapato ya siku hiyo",
+      "private": "rekodi ya kinyume cha mifumo",
+      "more": "Ona zaidi ({{left}} iliyobaki)",
+      "addresses": "Mawasiliano ya kufikia",
+      "footnote": "Mifumo ya kufikia inaonyesha mwenyewe. Mapato ya kadi na mapato ya mpango hayana rekodi ya umma, kwa hivyo huonekana kama jumla ya siku ya leo na idadi ya mapato yaliyofanya kazi. Mapato katika Dola za Marekani yanatumika kwa ajili ya historia na bei ya leo kwa mapato ya amathokheni ya sasa, kama ilivyoelezwa chini ya “Nini kinachojumuishwa”.",
+      "missing": "Si katika hii kwa sasa kwa sababu haikuweza kurekodiwa: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Ledger ya kodi ya token",
+      "subtitle": "Kila uondoaji, mapato ya wafanyakazi na mapato ya shughuli kutoka 2021-23, na linki ya kuchunguza",
+      "summary": "{{entries}} mwelekeo · {{total}} kwa bei ya BNB kwenye kila siku · kila mwelekeo kinachunguzwa kwenye BscScan",
+      "empty": "Hakuna kitu kinachoonyesha hapa."
+    },
     "agents": {
       "title": "Ama-ejenti e-MCP",
       "total": "Ingqikithi",
@@ -14744,12 +14768,12 @@
         "intro": "Imidlalo emihlanu idlala ngaphakathi kwe-Riftn kuthebhu yesiphequluli — akukho okufanele kufakwe, akukho okufanele kuthengwe.",
         "steps": {
           "1": "Vula 'I-Arcade' kubha eseceleni.",
-          "2": "Khetha umdlalo: King's Gambit (i-chess ye-3D enomugqa we-Elo online), Claude of Duty (isidubuli esakha ubuciko sayo njengoba ilayisha), Jungle Trail (uhambo lwehlathi elenziwe ngendlela), Street Slayer (i-beat 'em up eyenziwe nge-Riftn) noma i-Chartopia (indawo yokuhweba engahamba).",
+          "2": "Khetha umdlalo: King's Gambit (i-chess ye-3D enomugqa we-Elo online), Riftoff (isidubuli esakha ubuciko sayo njengoba ilayisha), Jungle Trail (uhambo lwehlathi elenziwe ngendlela), Street Slayer (i-beat 'em up eyenziwe nge-Riftn) noma i-Chartopia (indawo yokuhweba engahamba).",
           "3": "Dlala kuthebhu. I-King's Gambit ne-Street Slayer zigcina amabhodi wabaphambili.",
           "4": "I-Chartopia iphinde idlale kusibonisi se-VR nge-WebXR."
         },
         "tips": {
-          "1": "Ezimbili zazo zifihle ngaphakathi kwezindikimba zokubukeka — setha uhlelo lokusebenza ku-War ye-Claude of Duty, noma i-Jungle ye-Jungle Trail.",
+          "1": "Ezimbili zazo zifihle ngaphakathi kwezindikimba zokubukeka — setha uhlelo lokusebenza ku-War ye-Riftoff, noma i-Jungle ye-Jungle Trail.",
           "2": "Umdlalo ngamunye unekhadi lawo lokwabelana, ngakho-ke isixhumanisi esinye siyavuleka kahle noma ngabe usithumela kuphi."
         }
       },
@@ -17325,5 +17349,15 @@
   },
   "notes": {
     "replyTo": "Phendula ku-{{name}}…"
+  },
+  "votedOff": {
+    "title": "Okuthunyelwe kwakho kuvotelwe kwasuswa ku-Home",
+    "first": "Okuthunyelwe kwakho akusaboniswa kokuphakelayo kwasekhaya, umphakathi awukuthandi okuqukethwe kwakho. I-Riftn isebenzisa ukulinganisela okungabi ngaphansi kwesiphathimandla esisodwa, lapho konke ukuthanda nokungathandi kubalwa khona. Ukuze uthole amathiphu okwenza okuqukethwe okungcono, khuluma nomsizi wakho!",
+    "second": "Sekungokwesibili ukuthi okuthunyelwe kwakho kuvotelwe kususwa kokuphakelayo kwasekhaya. Abasebenzisi bangasebenzisa umsizi wabo ukuze bangakuthandi ngokuzenzakalela okuthunyelwe kwakho, futhi ungase ukuthole kunzima ukubuyela kokuphakelayo kwasekhaya",
+    "third": "Izinto azibukeki zizinhle laphaya, kodwa ungakhathazeki, inqobo nje uma okuqukethwe kwakho kusemthethweni futhi kungalimazi muntu noma ukwethembeka kwenkundla, usengasebenzisa uhlelo lokusebenza futhi ufinyelele abalandeli bakho. Okuthunyelwe okufaka ku-blockchain nakho akukwazi ukuvinjelwa futhi ngeke kususwe!",
+    "askAssistant": "Buza umsizi wami",
+    "seePost": "Bona okuthunyelwe",
+    "ok": "KULUNGILE",
+    "assistantPrompt": "Okuthunyelwe kwami kuvotelwe kwasuswa kokuphakelayo kwasekhaya. Ngingakwenza kanjani okuqukethwe okungcono?"
   }
 }

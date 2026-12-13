@@ -31,6 +31,8 @@ import {
   SUPABASE_UID_KEY,
   TEAM_SESSION_KEY,
   forgetAuthTokenCopy,
+  tokenAddress,
+  userAddresses,
 } from './auth.utils';
 import { clearAllEngagement } from './engagementCache';
 import { clearLinkCopyFloors } from './link-copy-floors';
@@ -162,6 +164,23 @@ interface CachedUser {
   badgeBalance?: number | string | null;
   badgeLock?: StoredProfile['badgeLock'];
   hideBadgeAndBalance?: boolean;
+}
+
+function safeParse(raw: string | null | undefined): CachedUser | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as CachedUser;
+  } catch {
+    return null;
+  }
+}
+
+/** True unless the cached user is plainly a different account than the session. */
+function userBelongsTo(user: CachedUser | null, address: string, token?: string): boolean {
+  const own = userAddresses(user);
+  if (!own.length) return true;
+  const issued = tokenAddress(token);
+  return own.includes(address.toLowerCase()) || (!!issued && own.includes(issued));
 }
 
 function profileName(value: unknown, user: CachedUser | null): string | null {
@@ -328,6 +347,10 @@ export async function currentIdentity(): Promise<{
 } | null> {
   try {
     let address = await SecureStore.getItemAsync(AUTH_METHOD_ADDR_KEY);
+    // The token says whose session this is. The cached user can be another
+    // account's for a moment after a switch, and trusting it filed this
+    // account's tokens under that account's saved row.
+    if (!address) address = tokenAddress(await SecureStore.getItemAsync(AUTH_TOKEN_KEY));
     if (!address) {
       const rawUser = await SecureStore.getItemAsync('auth_user');
       if (rawUser) {
@@ -465,6 +488,7 @@ async function saveSessionSnapshot(adopt: boolean): Promise<void> {
   const existingIndex = profiles.findIndex((p) => p.id === identity.id);
   if (!adopt && existingIndex < 0) return;
 
+  const existing = existingIndex >= 0 ? profiles[existingIndex] : null;
   let user: CachedUser | null = null;
   const tokens: Record<string, string> = {};
   // Read the live keys together rather than one keychain round trip after
@@ -484,6 +508,16 @@ async function saveSessionSnapshot(adopt: boolean): Promise<void> {
     }
   } catch {}
 
+  // A cached user for another account (written by a fetch that finished after
+  // a switch) must not name this row or ride along in its stash: switching
+  // back would show that other person on this account's token.
+  if (user && !userBelongsTo(user, identity.address, tokens[AUTH_TOKEN_KEY])) {
+    user = null;
+    const kept = existing?.session?.tokens?.auth_user;
+    if (kept && userBelongsTo(safeParse(kept), identity.address, tokens[AUTH_TOKEN_KEY])) tokens.auth_user = kept;
+    else delete tokens.auth_user;
+  }
+
   // A switch can start while this was reading (a token refresh fires a
   // snapshot, then the switch writes the next account's keys). Filing what was
   // read here under the outgoing account would hand it the incoming one's
@@ -493,7 +527,6 @@ async function saveSessionSnapshot(adopt: boolean): Promise<void> {
   if (!stillLive || stillLive.id !== identity.id) return;
 
   const now = Date.now();
-  const existing = existingIndex >= 0 ? profiles[existingIndex] : null;
 
   const entry: StoredProfile = {
     id: identity.id,

@@ -89,7 +89,7 @@ export default memo(function CreatorReferenceAssets({ assets, mode, onChange, on
                 // A library video needs its metadata before the payment quote is prepared.
                 try {
                   const info = await import('expo-video');
-                  const player = info.createVideoPlayer(job.url!);
+                  const player = info.createVideoPlayer(job.url!); player.audioMixingMode = 'auto';
                   try {
                     const seconds = await new Promise<number>((resolve, reject) => {
                       const timer = setTimeout(() => { subscription.remove(); reject(new Error('No duration')); }, 10000);

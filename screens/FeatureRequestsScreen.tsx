@@ -55,6 +55,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubR
 import { DeHubLoader } from "../components/DeHubLoader";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../libs/videoAudioMixing";
 import * as ImagePicker from "expo-image-picker";
 import { captureVideoCover } from "../libs/videoCover";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -257,7 +258,7 @@ const RequestVideo: React.FC<{ url: string; badge: number }> = ({ url, badge }) 
 };
 
 const RequestVideoPlayer: React.FC<{ url: string }> = ({ url }) => {
-  const player = useVideoPlayer(url, p => { p.play(); });
+  const player = useVideoPlayer(url, p => { mixWhileSilent(p); p.play(); });
   return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls />;
 };
 
@@ -724,6 +725,7 @@ const FeatureCard: React.FC<{
             note={statusNote}
             earlyAccessUntil={feature.early_access_until}
             isPoster={isAuthor}
+            shippedModel={feature.shipped_model}
             categoryChip={
               <View style={styles.catBadge}>
                 <Text style={styles.catBadgeText}>{categoryLabel(t, feature.category)}</Text>
@@ -1318,7 +1320,7 @@ function FeatureRequestsBoard() {
         <View style={styles.bentoTop}>
           {iconFailed ? (
             <View style={styles.headerIconFallback}>
-              <Icon name="BuildHammer" size={26} color="#FAFAFA" />
+              <Icon name="Lightbulb" size={26} color="#FAFAFA" />
             </View>
           ) : (
             <Image
@@ -1595,7 +1597,7 @@ function FeatureRequestsBoard() {
               <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />
             </ThemePanel>
           ) : <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
-              <Icon name="BuildHammer" size={44} color="#3F3F46" />
+              <Icon name="Lightbulb" size={44} color="#3F3F46" />
               <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
               {!!emptyCopy.body && <Text style={styles.emptyBody}>{emptyCopy.body}</Text>}
               {tab === "requests" && !debouncedSearch && (

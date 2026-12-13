@@ -4,7 +4,8 @@
  * from, so taps inside it never reach a feed card or profile row.
  */
 import React, { useEffect, useState } from "react";
-import { InteractionManager, Platform, StatusBar } from "react-native";
+import { InteractionManager, Platform, StatusBar, StyleSheet, View } from "react-native";
+import { WebView } from "react-native-webview";
 import { assetDataUrl, loadBadgePage } from "./StickerStage";
 import { BADGE_ORDER, badgeImage } from "../../libs/misc";
 import BadgeShowcase from "./BadgeShowcase";
@@ -13,10 +14,28 @@ import { closeBadgeShowcase, useBadgeShowcaseRequest } from "../../libs/badgeSho
 import { useAppTheme } from "../../context/ThemeContext";
 import { setNavigationBarDarkIcons } from "../../modules/system-bars";
 
+/**
+ * A blank page kept alive off screen. With no WebView open the system shuts
+ * its web process down, so every badge tap paid for starting it again before
+ * the sticker could draw (Requests 545f4525: "every badge opens slowly").
+ * One tiny page held open keeps that process warm for the next tap.
+ */
+const WARM_PAGE = { html: "<!doctype html><html><head></head><body></body></html>" };
+
+function WarmWebView() {
+  return (
+    <View pointerEvents="none" style={styles.warm} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <WebView source={WARM_PAGE} originWhitelist={["*"]} javaScriptEnabled scrollEnabled={false} style={styles.warmWeb} containerStyle={styles.warmWeb} />
+    </View>
+  );
+}
+
 export default function BadgeShowcaseHost() {
   const request = useBadgeShowcaseRequest();
+  const [warm, setWarm] = useState(false);
   useEffect(() => {
     const work = InteractionManager.runAfterInteractions(() => {
+      setWarm(true);
       void loadBadgePage().catch(() => {});
       // Read local assets while idle, before a tap needs the WebView payload.
       void (async () => {
@@ -47,27 +66,39 @@ export default function BadgeShowcaseHost() {
       if (Platform.OS === "android") void setNavigationBarDarkIcons(true);
     };
   }, [open, isLight]);
-  if (!request || (isLight && !barsReady)) return null;
+  const warmer = warm ? <WarmWebView /> : null;
+  if (!request || (isLight && !barsReady)) return warmer;
   if (request.kind === "streamer") {
     return (
-      <StreamerShowcase
-        key={request.id}
-        badgeId={request.badgeId}
-        address={request.address}
-        canSelect={request.canSelect}
-        anchor={request.anchor}
-        onClose={closeBadgeShowcase}
-      />
+      <>
+        {warmer}
+        <StreamerShowcase
+          key={request.id}
+          badgeId={request.badgeId}
+          address={request.address}
+          canSelect={request.canSelect}
+          anchor={request.anchor}
+          onClose={closeBadgeShowcase}
+        />
+      </>
     );
   }
   return (
-    <BadgeShowcase
-      key={request.id}
-      tier={request.tier}
-      promotedFrom={request.promotedFrom}
-      holder={request.holder ?? null}
-      anchor={request.anchor}
-      onClose={closeBadgeShowcase}
-    />
+    <>
+      {warmer}
+      <BadgeShowcase
+        key={request.id}
+        tier={request.tier}
+        promotedFrom={request.promotedFrom}
+        holder={request.holder ?? null}
+        anchor={request.anchor}
+        onClose={closeBadgeShowcase}
+      />
+    </>
   );
 }
+
+const styles = StyleSheet.create({
+  warm: { position: "absolute", left: -10, top: -10, width: 1, height: 1, opacity: 0.01, overflow: "hidden" },
+  warmWeb: { width: 1, height: 1, backgroundColor: "transparent" },
+});

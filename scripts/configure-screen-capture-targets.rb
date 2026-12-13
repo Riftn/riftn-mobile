@@ -14,6 +14,9 @@ def configure_screen_capture_targets(ios_directory)
     ['DeHubCaptureUpload', 'io.dehub.mobile.screen-capture-upload', 'BroadcastUpload', ['CaptureLedger.swift', 'Shared/CaptureGeometry.swift', 'Shared/CaptureMovieWriter.swift', 'BroadcastUpload/CaptureSampleHandler.swift', 'BroadcastUpload/LiveShareUploader.swift', 'BroadcastUpload/LiveBroadcastSession.swift', 'LivePublish/Amf0.swift', 'LivePublish/RtmpPublisher.swift', 'LivePublish/LiveVideoEncoder.swift', 'LivePublish/LiveFrameRenderer.swift', 'LivePublish/LiveAudioPipeline.swift', 'LivePublish/LiveScreenPublisher.swift']],
     ['DeHubPhotoShare', 'io.dehub.mobile.photo-share', 'PhotoShare', ['SharedPhotoImport.swift', 'PhotoShare/PhotoShareViewController.swift'], 'media-bridge']
   ]
+  # The photo share extension needs the recording App Group on its App ID, which
+  # only the developer portal can assign. Store builds leave it out until then.
+  definitions.reject! { |definition| definition[0] == 'DeHubPhotoShare' } if ENV['RIFTN_PHOTO_SHARE'] == 'off'
   definitions.each do |name, identifier, folder, sources, mod|
     module_path = "../modules/#{mod || 'screen-capture'}/ios"
 

@@ -17,6 +17,7 @@
 import React, { memo, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useTranslation } from "react-i18next";
 import SmartImage from "../common/SmartImage";
 import Icon from "../ui/Icon";
@@ -205,7 +206,7 @@ const OpenMedia: React.FC<{ kind: "image" | "video"; uri: string | null }> = ({ 
 };
 
 const OpenVideo: React.FC<{ uri: string }> = ({ uri }) => {
-  const player = useVideoPlayer(uri, (p) => { p.loop = false; p.play(); });
+  const player = useVideoPlayer(uri, (p) => { mixWhileSilent(p); p.loop = false; p.play(); });
   return <VideoView player={player} style={{ flex: 1 }} contentFit="contain" nativeControls={false} />;
 };
 

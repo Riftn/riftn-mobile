@@ -1,4 +1,5 @@
 import { useDraftState } from '../../hooks/useDraftState';
+import { CC_LICENSE_NAMES, POST_LICENSES, parsePostLicense, type PostLicense } from "../../libs/post-license";
 /**
  * EditPostModal - the post editor: a tall sheet with three tabs.
  *
@@ -75,6 +76,8 @@ interface EditPostModalProps {
   initialQuotePolicy?: "public" | "followers" | "nobody";
   /** Who may reply to the post; absent means anyone. */
   initialReplyPolicy?: "public" | "followers" | "following" | "mentioned";
+  /** The post's license id; absent means all rights reserved. */
+  initialLicense?: string | null;
   /** Who may see the post; absent means everyone. "self" = Only me. */
   initialVisibility?: "public" | "followers" | "direct" | "self" | null;
   /** Offer the "replace the file" row — creator, video post, not live. */
@@ -92,6 +95,8 @@ interface EditPostModalProps {
     spoilerText?: string;
     quotePolicy?: "public" | "followers" | "nobody";
     replyPolicy?: "public" | "followers" | "following" | "mentioned";
+    /** Set when the edit changed the license. */
+    license?: PostLicense;
     /** Set when the edit changed who can see the post. */
     visibility?: "public" | "followers" | "self";
     shopLinks?: ShopLink[];
@@ -114,6 +119,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
   initialSpoilerText = "",
   initialQuotePolicy = "public",
   initialReplyPolicy = "public",
+  initialLicense,
   initialVisibility,
   canReplaceVideo = false,
   alwaysShowTitle = false,
@@ -126,6 +132,8 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
   const [spoilerText, setSpoilerText] = useState(initialSpoilerText);
   const [quotePolicy, setQuotePolicy] = useState(initialQuotePolicy);
   const [replyPolicy, setReplyPolicy] = useState(initialReplyPolicy);
+  const startLicense = parsePostLicense(initialLicense);
+  const [license, setLicense] = useState<PostLicense>(startLicense);
   // Who can see it, changeable after posting: Everyone, Followers only, or
   // Only me (hides it without deleting it). Mentioned-only stays a choice for
   // new posts, so it is only listed for a post that already has it.
@@ -291,6 +299,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     setSpoilerText(initialSpoilerText);
     setQuotePolicy(initialQuotePolicy);
     setReplyPolicy(initialReplyPolicy);
+    setLicense(startLicense);
     setVisibility(startVisibility);
     setPickedIds(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -386,6 +395,9 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       if (replyPolicy !== initialReplyPolicy) {
         payload.replyPolicy = replyPolicy;
       }
+      if (license !== startLicense) {
+        payload.license = license;
+      }
       if (audienceChanged) {
         payload.visibility = visibility;
       }
@@ -448,6 +460,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         spoilerText: payload.spoilerText,
         quotePolicy: payload.quotePolicy,
         replyPolicy: payload.replyPolicy,
+        license: payload.license as PostLicense | undefined,
         visibility: audienceChanged ? (visibility as "public" | "followers" | "self") : undefined,
         shopLinks: payload.shopLinks,
         shopListingCount: payload.shopListingCount as number | undefined,
@@ -490,6 +503,8 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     quotePolicy,
     initialReplyPolicy,
     replyPolicy,
+    startLicense,
+    license,
     audienceChanged,
     visibility,
     onSuccess,
@@ -503,6 +518,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     spoilerText.trim() !== initialSpoilerText.trim() ||
     quotePolicy !== initialQuotePolicy ||
     replyPolicy !== initialReplyPolicy ||
+    license !== startLicense ||
     audienceChanged ||
     commonGroundChanged ||
     (isMature ? "mature" : "safe") !== (initialContentRating ?? "safe") ||
@@ -633,6 +649,15 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         value={quotePolicy}
         options={(["public", "followers", "nobody"] as const).map((option) => ({ value: option, label: t(`quotePolicy.${option}`) }))}
         onChange={(v) => setQuotePolicy(v as typeof quotePolicy)}
+      />
+      <Choices
+        label={t("postLicense.label")}
+        value={license}
+        options={POST_LICENSES.map((option) => ({
+          value: option,
+          label: option === "all-rights-reserved" ? t("postLicense.allRightsReserved") : CC_LICENSE_NAMES[option],
+        }))}
+        onChange={(v) => setLicense(v as PostLicense)}
       />
       <Hairline />
       <SwitchRow

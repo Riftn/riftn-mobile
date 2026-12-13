@@ -12,9 +12,8 @@
  * couple at a time. The viewer keeps playing the full stream while it starts
  * and swaps over once its playlist answers.
  *
- * When to swap: on mobile data or Data Saver, or after two stalls within 30
- * seconds. The viewer can always pick the full stream ("Lighter video" off)
- * or the light one. The web app does the same in src/lib/live/light-copy.ts.
+ * When to swap: only when the viewer turns "Lighter video" on in the live's
+ * options sheet. It never switches itself on (owner call 2026-12-10). The web app does the same in src/lib/live/light-copy.ts.
  */
 
 import NetInfo from "@react-native-community/netinfo";

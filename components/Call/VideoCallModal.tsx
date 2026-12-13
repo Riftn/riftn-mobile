@@ -12,7 +12,9 @@ import type { PeerIdentity } from "./usePeerIdentity";
 import { CallBackgroundPanel, CallFxButton } from "./CallBackgroundPicker";
 import { CallPeerScreen } from "./CallPeerScreen";
 
-const LocalVideoView = Platform.OS === "android" ? RtcTextureView : RtcSurfaceView;
+// Picked at render, not when this file loads, so opening the app never loads
+// react-native-agora (its iPhone module stops other apps' music; see hooks/useCall).
+const localVideoView = () => (Platform.OS === "android" ? RtcTextureView : RtcSurfaceView);
 
 const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = ({ peer, onMessage }) => {
   const {
@@ -53,6 +55,7 @@ const VideoCallModal: React.FC<{ peer: PeerIdentity; onMessage: () => void }> = 
   const [fxOpen, setFxOpen] = React.useState(false);
 
   if (!isVisible || isMinimized) return null;
+  const LocalVideoView = localVideoView();
 
   const live = !!remoteUid;
   const status = isRinging

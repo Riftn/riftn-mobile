@@ -9,7 +9,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import * as VideoThumbnails from "expo-video-thumbnails";
 import { useTranslation } from "react-i18next";
-import ChatAttachSheet from "../DM/ChatAttachSheet";
+import ChatAttachSheet, { type ChatAttachOption } from "../DM/ChatAttachSheet";
 import WhenOpened from "../ui/WhenOpened";
 import { runWithPermissions } from "../../libs/permissions.util";
 import { toastError } from "../../libs/toast";
@@ -24,8 +24,11 @@ export const COMMENT_ATTACH_LIMITS = {
 /**
  * `maxPhotos` above 1 lets the gallery pick several photos at once (Requests
  * replies); each one comes back through `onPicked` in the order chosen.
+ * `extra` rows go under the file rows: the comment box keeps GIF and emoji
+ * here too, so its tool row is one paperclip instead of three buttons.
  */
-export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => void, options?: { maxPhotos?: number }) {
+export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => void, options?: { maxPhotos?: number; extra?: ChatAttachOption[] }) {
+  const extra = options?.extra;
   const maxPhotos = options?.maxPhotos ?? 1;
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -123,6 +126,7 @@ export function useCommentAttachPicker(onPicked: (media: MediaAttachment) => voi
               label: t("comments.attachAudioFile", { defaultValue: "Audio file" }),
               onPress: () => { setOpen(false); void pickAudio(); },
             },
+            ...(extra ?? []).map((option) => ({ ...option, onPress: () => { setOpen(false); option.onPress(); } })),
           ]}
         />
       )}

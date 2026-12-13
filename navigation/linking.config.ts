@@ -1,3 +1,4 @@
+import { publicReplyUrl } from "../config/links";
 import * as Linking from 'expo-linking';
 import { parseChatMessageLink, setPendingChatLink } from '../libs/chatMessageLink';
 import { LinkingOptions, getStateFromPath } from '@react-navigation/native';
@@ -11,6 +12,7 @@ import { hasHeldCallback, holdLaunchCallback, withoutFragment } from '../libs/oa
 import { Linking as RNLinking } from 'react-native';
 import { DIGITAL_PURCHASES_ENABLED, iosWebPurchaseLinkAllowed } from '../config/storefront';
 import { handlePerfTraceLink } from '../libs/perfTrace';
+import { handleScrollTuneLink } from '../libs/scrollTuneLink';
 import { handleEarlyDockLink } from '../libs/earlyDock';
 
 const logger = createLogger('DeepLink');
@@ -337,6 +339,7 @@ export const DeepLinkPaths = {
   ARCADE_STREAMWICH: 'arcade/streamwich',
   ARCADE_GRATITUDE: 'arcade/gratitude',
   DEBATES: 'debates',
+  MODERATION: 'moderation',
   NFT_MARKET_PRO: 'nftmarket',
   ARCADE_SPEND: 'arcade/spend',
   ARCADE_CHESTARD: 'arcade/chestard',
@@ -472,6 +475,8 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
 
           [ScreenNames.FeatureRequests]: DeepLinkPaths.FEATURES,
           [ScreenNames.Feedback]: 'feedback',
+          // riftn.com/feedbuilder (was /prompt; folded in below).
+          [ScreenNames.Prompt]: 'feedbuilder',
           [ScreenNames.Compare]: 'compare',
           [ScreenNames.Planned]: 'app/planned',
           // dehub.io/live-studio — the same page on the web.
@@ -591,6 +596,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Gratitude]: {
             path: DeepLinkPaths.ARCADE_GRATITUDE,
             parse: { game: (game: string) => game },
+          },
+          [ScreenNames.Moderation]: {
+            path: DeepLinkPaths.MODERATION,
+            parse: { tab: (tab: string) => tab },
           },
           [ScreenNames.Debates]: {
             path: DeepLinkPaths.DEBATES,
@@ -770,6 +779,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     }
     if (appSegs.length === 1 && ['wallet', 'buy', 'stake'].includes(appSegs[0])) {
       return orOpenOnWeb(getStateFromPath(`/app/wallet?initialTab=${appSegs[0]}`, options));
+    }
+    // The Feed Builder lived at /prompt; both, with or without /app, open it.
+    if (['prompt', 'feedbuilder'].includes(appSegs[0]) && appSegs.length === 1) {
+      return orOpenOnWeb(getStateFromPath(`/feedbuilder${queryString ? `?${queryString}` : ''}`, options));
     }
     if (['build', 'features', 'requests'].includes(appSegs[0]) && appSegs.length === 1) {
       const query = renameQueryParams(queryString, {
@@ -972,7 +985,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     const subscription = Linking.addEventListener('url', ({ url }) => {
       // The profiling switch (libs/perfTrace) is not a page: it must not close
       // an open profile or move the app.
-      if (handlePerfTraceLink(url) || handleEarlyDockLink(url)) return;
+      if (handlePerfTraceLink(url) || handleScrollTuneLink(url) || handleEarlyDockLink(url)) return;
       logger.info('Received deep link while app open', { url: withoutFragment(url) });
       closeProfileSheetForLink();
       // Rewrite username.dehub.io → dehub.io/:username so getStateFromPath handles it
@@ -994,7 +1007,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
   getInitialURL: async () => {
     const url = await Linking.getInitialURL();
     if (!url) return url;
-    if (handlePerfTraceLink(url) || handleEarlyDockLink(url)) return null;
+    if (handlePerfTraceLink(url) || handleScrollTuneLink(url) || handleEarlyDockLink(url)) return null;
 
     logger.info('App launched with deep link', { url: withoutFragment(url) });
     await holdLaunchCallback(url);
@@ -1059,7 +1072,7 @@ export const ShareLinks = {
   },
   /** Comment on a post — dehub.io/app/post/:tokenId?c=commentId */
   comment: (tokenId: string | number, commentId: string | number) =>
-    `${SHARE_BASE}/app/post/${encodeURIComponent(String(tokenId))}?c=${encodeURIComponent(String(commentId))}`,
+    publicReplyUrl(tokenId, commentId),
   /** Notifications */
   notifications: () => `${SHARE_BASE}/app/notifications`,
   /** Leaderboard */

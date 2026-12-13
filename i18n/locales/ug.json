@@ -1378,7 +1378,7 @@
     "c43f56b9807e": "Iyul",
     "c46b4f8cd3f8": "{{value1}} buyurtma tasdiqlanmadi",
     "c46d35c14eac": "Yerni egallagan modernist uy",
-    "c4e568f92ce6": "Birinchi shaxs ko'rinishi bilan qurolni qo'yish va procedural ravishda yaratilgan maydoni bo'yicha Claude of Duty",
+    "c4e568f92ce6": "Birinchi shaxs ko'rinishi bilan qurolni qo'yish va procedural ravishda yaratilgan maydoni bo'yicha Riftoff",
     "c4f2afd3b81d": "Qopqoq o'simlik qurbon qilingan devor ustida",
     "c520795421e6": "Javob berish uchun DEX harakati tugatilishi mumkin emas",
     "c52709757760": "Daniya",
@@ -1995,7 +1995,7 @@
     "5f39eb0d1c20": "Tencent, bir rasmdan bir mesh",
     "60232c175e02": "سۈرەتنى يوللاش",
     "602a5e69c302": "attachment",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "تەستىقلاش ئەمەلدىن قالدۇرۇلدى",
     "6157bb4bd99f": "ئەڭ ياخشى مۇلاھىزە $$",
     "621b82d1da33": "مۇرەككەپ تەپسىلات ۋە كونترول قىلىنغان سۈرەت تەھرىرلەش",
@@ -3037,6 +3037,7 @@
     "staking": "تىزما قويۇش",
     "superpowers": "ئالاھىدە كۈچلەر",
     "governance": "باشقۇرۇش",
+    "moderation": "Moderation",
     "dao": "DAO",
     "careers": "خىزمەت",
     "glossary": "لۇغەت",
@@ -3051,6 +3052,7 @@
     "affiliate": "شېرىكلىك",
     "ads": "ئېلانلار",
     "prompt": "تەلەپ",
+    "feedBuilder": "Feed Builder",
     "tv": "جانلىق TV",
     "arcade": "ئويۇن",
     "converter": "ئۆزگەرتكۈچ",
@@ -7957,7 +7959,7 @@
     "participants": "قاتناشقۇچىلار",
     "moderators": "باشقۇرغۇچىلار",
     "bannedUsers": "چەكلەنگەن ئىشلەتكۈچىلەر",
-    "work": "ئىش",
+    "work": "مۇكاپاتلار",
     "usernames": "ئىشلەتكۈچى ئىسمى",
     "accounts": "ھېساباتلار",
     "stores": "دۇكانلار",
@@ -8847,6 +8849,28 @@
     "loadFailed": "پائالىيەتلەرنى يۈكلىگىلى بولمىدى"
   },
   "stats": {
+    "ledger": {
+      "allTime": "ھەر ۋاقىت",
+      "title": "كىرىم كىتابى",
+      "subtitle": "Har bir daromad raqamining orqa tomonida uni tekshirish uchun havola bor.",
+      "error": "Ro'yxat hozir yuklanmadi.",
+      "all": "Barcha",
+      "summary": "{{entries}} kirish · {{total}} · {{proven}} blokcha transaksiyasi bilan · {{range}}",
+      "empty": "Bu vaqt ichida daromad kirishlari yo'q.",
+      "payments": "{{n}} kunlik to'lovlar",
+      "paymentOne": "Kunlik 1 to'lov",
+      "private": "Blokcha tashqi ro'yxatidan",
+      "more": "Ko'proq ko'rish ({{left}} qoldi)",
+      "addresses": "Tekshirish uchun manzillar",
+      "footnote": "Blokcha kirishlari transaksiyaga havola beradi. Kartalar to'lovlari va planda hisoblari umumiy ro'yxatga ega emas, shuning uchun har bir kuni jami miqdori va nechta to'lovlar uni tashkil etgani ko'rsatiladi. USD miqdorlari tarixiy va hozirgi Riftn to'lovlari uchun kunlik narxdan foydalaniladi, \"Nima hisoblanadi\" bo'limida tavsiflanganidek.",
+      "missing": "Hozir ro'yxatda emas, chunki o'qilmas edi: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token soliq ro'yxati",
+      "subtitle": "2021-23 يىللىرىدىكى ھەر بىر كۆيدۈرمە، خوجايىننىڭ تۆلەم ۋە مەشغۇلات ھەققى، ئۇنى تەكشۈرۈش ئۈچۈن ئۇلانما بار",
+      "summary": "{{entries}}line {{total}} ھەر كۈنى BNB باھاسىدا ~ BscScan دىكى ھەر بىر سىزىقنى تەكشۈرگىلى بولىدۇ",
+      "empty": "بۇ يەردە كۆرسىتىدىغان ھېچنېمە يوق."
+    },
     "agents": {
       "title": "MCP ۋاكالەتچىلىرى",
       "total": "جەمئىي",
@@ -14730,12 +14754,12 @@
         "intro": "Riftn ئىچىدىكى بەش ئويۇننى بىر برائۇزېر بېتىدە قويغىلى بولىدۇ - ھېچقانداق نەرسە ئورنىتىش ياكى سېتىۋېلىش كېرەك ئەمەس.",
         "steps": {
           "1": "يان تەرەپتىكى «Arcade» نى ئېچىڭ.",
-          "2": "بىر ئويۇننى تاللاڭ: King's Gambit (3D شاھمات، تور Elo قاتارى بىلەن)، Claude of Duty (ئۆزىنىڭ سۈرىتىنى بارلىققا كەلتۈرىدىغان ئېتىش ئويۇنى)، Jungle Trail (پروگراممىلاشقان ياۋا ياغىچىدا مېڭىش)، Street Slayer (Riftn ئۈچۈن ياسالغان بىر قېتىملىق جەڭ ئويۇنى) ياكى Chartopia (سودا قەۋىتىدە مېڭىش).",
+          "2": "بىر ئويۇننى تاللاڭ: King's Gambit (3D شاھمات، تور Elo قاتارى بىلەن)، Riftoff (ئۆزىنىڭ سۈرىتىنى بارلىققا كەلتۈرىدىغان ئېتىش ئويۇنى)، Jungle Trail (پروگراممىلاشقان ياۋا ياغىچىدا مېڭىش)، Street Slayer (Riftn ئۈچۈن ياسالغان بىر قېتىملىق جەڭ ئويۇنى) ياكى Chartopia (سودا قەۋىتىدە مېڭىش).",
           "3": "بېتىدە ئويناڭ. King's Gambit ۋە Street Slayer رەھبەرلەر تاختىسىنى ساقلايدۇ.",
           "4": "Chartopia WebXR ئارقىلىق VR كۆزەينىكىدەمۇ ئىجرا قىلىنىدۇ."
         },
         "tips": {
-          "1": "ئۇلارنىڭ ئىككىسى سىرتقى كۆرۈنۈش تېمىسىغا يوشۇرۇلغان - Claude of Duty ئۈچۈن ئۇرۇشقا، ياكى Jungle Trail ئۈچۈن ياۋا ياغىچىغا قوللىنىشچان پروگراممىنى تەڭشەڭ.",
+          "1": "ئۇلارنىڭ ئىككىسى سىرتقى كۆرۈنۈش تېمىسىغا يوشۇرۇلغان - Riftoff ئۈچۈن ئۇرۇشقا، ياكى Jungle Trail ئۈچۈن ياۋا ياغىچىغا قوللىنىشچان پروگراممىنى تەڭشەڭ.",
           "2": "ھەر بىر ئويۇننىڭ ئۆزىنىڭ ھەمبەھىرلىنىش كارتىسى بار، شۇڭا ئۇنىڭغا ئۇلىنىش قەيەردە بولسا شۇ يەردە توغرا ئېچىلىدۇ."
         }
       },
@@ -17312,6 +17336,16 @@
   },
   "notes": {
     "replyTo": "{{name}}… غا جاۋاب قايتۇرۇڭ"
+  },
+  "votedOff": {
+    "title": "يازماڭىز باش بەتتىن چىقىرىۋېتىشكە بېلەت تاشلاندى",
+    "first": "يازماڭىز ئەمدى باش بەتتىكى مەزمۇنلار ئېقىمىدا كۆرۈنمەيدۇ، جامائەت مەزمۇنلىرىڭىزنى ياقتۇرمىدى. Riftn نىڭ باشقۇرۇشى تارقاقلاشتۇرۇلغان بولۇپ، ھەر بىر ياقتۇرۇش ۋە ياقتۇرماسلىق بېلىتى ھېسابلىنىدۇ. تېخىمۇ ياخشى مەزمۇن يارىتىش توغرىسىدا مەسلىھەت ئېلىش ئۈچۈن ياردەمچىڭىز بىلەن پاراڭلىشىڭ!",
+    "second": "يازماڭىزنىڭ باش بەتتىكى مەزمۇنلار ئېقىمىدىن چىقىرىۋېتىلىشىگە بۇ ئىككىنچى قېتىم بېلەت تاشلىنىشى. ئىشلەتكۈچىلەر ياردەمچىلىرى ئارقىلىق يازمىلىرىڭىزغا ئاپتوماتىك ياقتۇرماسلىق بېلىتى تاشلىيالايدۇ، شۇڭا باش بەتكە قايتىشىڭىز تەسكە توختىشى مۇمكىن.",
+    "third": "ئۇنداق ياخشى كۆرۈنمەيدۇ، ئەمما ئەنسىرىمەڭ، مەزمۇنلىرىڭىز قانۇنلۇق بولۇپ، ھېچكىمگە ياكى بۇ سۇپىنىڭ پۈتۈنلۈكىگە زىيان يەتكۈزمىسىلا، بۇ ئەپنى يەنىلا ئىشلىتىپ، ئەگەشكۈچىلىرىڭىز بىلەن ئالاقە قىلالايسىز. سىز بلاكتە زەنجىرىگە چىقارغان يازمىلارمۇ سېنزۇراغا قارشى تۇرالايدۇ، ئۇلارنى ھەرگىز ئۆچۈرگىلى بولمايدۇ!",
+    "askAssistant": "ياردەمچىمدىن سورا",
+    "seePost": "يازما كۆرۈش",
+    "ok": "ماقۇل",
+    "assistantPrompt": "يازماي باش بەتتىكى مەزمۇنلار ئېقىمىدىن چىقىرىۋېتىشكە بېلەت تاشلاندى. قانداق قىلغاندا تېخىمۇ ياخشى مەزمۇن يارىتالايمەن؟"
   },
   "postSpacing": {
     "spacedTitle": "كاللىڭىز باشقا ياقتا"

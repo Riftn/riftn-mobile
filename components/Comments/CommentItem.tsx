@@ -1,5 +1,7 @@
+import { publicReplyUrl } from "../../config/links";
 import { outsideImage } from "../../libs/outside-image";
-import { usePurchaseOfferVisible } from "../../config/storefront";
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
+import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import { COMMENT_ICON_SIZE } from '../Home/feed-icon-size';
 import { useReplyDelivery } from '../../libs/reply-delivery';
 import BadgeArtwork from "../common/BadgeArtwork";
@@ -530,7 +532,7 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   const handleSharePress = useCallback(async () => {
     try {
       const shareUrl = tokenId
-        ? `${WEBSITE_LINK}/app/post/${tokenId}?c=${comment.id}`
+        ? publicReplyUrl(tokenId, comment.id)
         : WEBSITE_LINK;
       await shareWithRef({ message: t("comments.shareMessage", { url: shareUrl }), url: shareUrl }, undefined, "comment");
     } catch (e) {
@@ -539,7 +541,9 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   }, [tokenId, comment.id, t]);
 
   const hasMedia = !!(comment.imageUrl || comment.gifUrl || comment.audioUrl || comment.videoUrl);
-  const canTip = !!onTip && showPurchaseOffer && !!(comment.user?.address || comment.address);
+  // iPhone tips go through Apple: tip credits bought in the app, where the
+  // App Store build has them (the same switch as posts).
+  const canTip = !!onTip && (showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !!(comment.user?.address || comment.address);
   const showRepliesToggle = !!onToggleReplies && (hiddenReplyCount > 0 || repliesExpanded);
   const repliesToggleLabel = repliesExpanded
     ? t("comments.hideReplies")

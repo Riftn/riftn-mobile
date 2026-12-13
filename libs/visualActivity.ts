@@ -61,6 +61,12 @@ export const useFeedSurfaceActive = () => {
   const appActive = useSyncExternalStore(visualActivity.subscribe, visualActivity.isFeedSurfaceActive, () => true);
   return surfaceActive && appActive;
 };
+/**
+ * The app is on screen. Animations and playhead ticks gate on this: a song
+ * keeps playing with the phone locked, and nobody sees its visualizer then.
+ */
+export const useAppForeground = () =>
+  useSyncExternalStore(visualActivity.subscribe, visualActivity.isAppForeground, () => true);
 export const useCallInProgress = () =>
   useSyncExternalStore(visualActivity.subscribe, visualActivity.isCallBusy, () => false);
 

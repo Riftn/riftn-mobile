@@ -17,13 +17,14 @@ import AppDrawer from "../components/Home/AppDrawer";
 import { useAppTheme } from "../context/ThemeContext";
 import { LIGHT_PAGE_FILL } from "../theme/colors";
 import { deferredScreen, preloadDeferredScreen } from "./deferredScreen";
-import { storefrontRoute } from "../components/common/StorefrontGate";
+import { storefrontRoute, tokenRoute } from "../components/common/StorefrontGate";
 import AppWideTabBar from "./AppWideTabBar";
 import TeamSessionPill from "../components/TeamSessionPill";
 import { navigationRef } from "../App";
 import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageShown, onNavigationState, subscribePageEvents } from "../libs/returnTrip";
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
+import CoveredPageFade from "./CoveredPageFade";
 
 /**
  * Native stack, not @react-navigation/stack.
@@ -122,6 +123,15 @@ const UPLOAD_OPTIONS = Platform.OS === 'android'
     };
 
 /**
+ * Every page of the main stack. On iPhone it also fades out while a pushed
+ * page covers it on a canvas theme (see CoveredPageFade); sheets and modals
+ * keep withSolidScreenBoundary and never fade.
+ */
+const withPageLayout: typeof withScreenBoundary = (args) => Platform.OS === "ios"
+  ? <CoveredPageFade navigation={args.navigation}>{withScreenBoundary(args)}</CoveredPageFade>
+  : withScreenBoundary(args);
+
+/**
  * Load the pages a tap opens, one per idle moment, a few seconds after the
  * app settles: WARM_SCREENS and WARM_MODULES signed in, GUEST_WARM_SCREENS
  * signed out.
@@ -215,7 +225,7 @@ function AppNavigatorContent() {
       {isAuthed ? <WarmOwnProfile /> : null}
       <Stack.Navigator
         initialRouteName={ScreenNames.Root}
-        screenLayout={withScreenBoundary}
+        screenLayout={withPageLayout}
         screenListeners={MENU_TRIP_LISTENERS}
         screenOptions={{
           headerShown: false,
@@ -407,6 +417,11 @@ function AppNavigatorContent() {
         <Stack.Screen
           name={ScreenNames.Debates}
           getComponent={() => deferredScreen('../screens/DebatesScreen#default', () => require("../screens/DebatesScreen").default)}
+        />
+        {/* riftn.com/moderation: downvoted posts, bans and community ban appeals. */}
+        <Stack.Screen
+          name={ScreenNames.Moderation}
+          getComponent={() => deferredScreen('../screens/ModerationScreen#default', () => require("../screens/ModerationScreen").default)}
         />
         {/* riftn.com/nftmarket: the trader desk (rankings, live tape, sweep). */}
         <Stack.Screen
@@ -788,7 +803,7 @@ function AppNavigatorContent() {
             />
             <Stack.Screen
               name={ScreenNames.CommandCentre}
-              getComponent={() => storefrontRoute(deferredScreen('../screens/CommandCentreScreen#default', () => require("../screens/CommandCentreScreen").default), "/app/command-centre")}
+              getComponent={() => tokenRoute(deferredScreen('../screens/CommandCentreScreen#default', () => require("../screens/CommandCentreScreen").default), "/app/command-centre")}
             />
             <Stack.Screen
               name={ScreenNames.Ads}
@@ -878,7 +893,7 @@ function AppNavigatorContent() {
             />
             <Stack.Screen
               name={ScreenNames.Affiliate}
-              getComponent={() => storefrontRoute(deferredScreen('../screens/AffiliateScreen#default', () => require("../screens/AffiliateScreen").default), "/app/affiliate")}
+              getComponent={() => tokenRoute(deferredScreen('../screens/AffiliateScreen#default', () => require("../screens/AffiliateScreen").default), "/app/affiliate")}
             />
             <Stack.Screen
               name={ScreenNames.MyLibrary}
@@ -978,7 +993,9 @@ function useReturnTrips(openDrawer: () => void, closeDrawer: () => void) {
 function AppDrawerHost() {
   const { drawerOpen, closeDrawer, openDrawer } = useDrawer();
   useReturnTrips(openDrawer, closeDrawer);
-  return <AppDrawer visible={drawerOpen} onClose={closeDrawer} />;
+  const user = useUser();
+  const account = (user?.walletAddress || user?.address)?.toLowerCase();
+  return <AppDrawer key={account} visible={drawerOpen} onClose={closeDrawer} />;
 }
 
 export default function AppNavigator() {

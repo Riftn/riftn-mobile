@@ -98,18 +98,22 @@ export function useAuthBoot<User>({
     const loadAuthState = async () => {
       markLaunchPhase('authStarted');
       try {
-        const [userData, token, seenAuth] = await Promise.all([
+        const [cachedUser, token, seenAuth] = await Promise.all([
           getAuthUser<User>(),
           getAuthToken(),
           hasSeenAuth(),
         ]);
         markLaunchPhase('authStorageReady');
+        let userData = cachedUser;
         // A token issued to another wallet than the cached account cannot
         // write anything; restoring it leaves the person stuck half signed in.
         if (userData && token && await tokenRefreshManager.dropBlendedSession?.()) {
           log.warn('boot:blended-session:signed-out');
           return;
         }
+        // The check can put back this account's own saved profile in place of
+        // another account's that was cached over it.
+        if (userData && token) userData = (await getAuthUser<User>()) ?? userData;
         
         if (seenAuth) setIsFirstTimeUser(false);
         const verifiedCache = !!(userData && token && await canRestoreCachedProfile?.(userData, token));

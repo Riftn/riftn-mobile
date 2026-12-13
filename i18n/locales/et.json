@@ -493,7 +493,7 @@
     "5f39eb0d1c20": "Tencent, ühe pildist tugev geomeetria",
     "60232c175e02": "Postita pilt",
     "602a5e69c302": "manus",
-    "60b676c3ea06": "Claude on Vastutustundlikkust",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Kinnitamine tühistatud",
     "6157bb4bd99f": "Parim arutluskäik $$",
     "621b82d1da33": "Keerukas detail ja kontrollitud piltide redigeerimine",
@@ -3033,6 +3033,7 @@
     "staking": "Panustamine",
     "superpowers": "SuperVõimed",
     "governance": "Valitsemine",
+    "moderation": "Modereerimine",
     "dao": "DAO",
     "careers": "Karjäär",
     "glossary": "Sõnastik",
@@ -3047,6 +3048,7 @@
     "affiliate": "Partnerid",
     "ads": "Reklaamid",
     "prompt": "Vihje",
+    "feedBuilder": "Feed Builder",
     "tv": "Otse-TV",
     "arcade": "Arkaad",
     "converter": "Konverter",
@@ -7940,7 +7942,7 @@
     "participants": "Osalejad",
     "moderators": "Moderaatorid",
     "bannedUsers": "Keelatud kasutajad",
-    "work": "Töö",
+    "work": "Preemiad",
     "usernames": "Kasutajanimed",
     "accounts": "Kontod",
     "stores": "Poed",
@@ -8830,6 +8832,28 @@
     "loadFailed": "Üritusi ei õnnestunud laadida"
   },
   "stats": {
+    "ledger": {
+      "allTime": "kogu aeg",
+      "title": "Tulude register",
+      "subtitle": "Iga tulunumbri taga olev kanne koos lingiga selle kontrollimiseks",
+      "error": "Registrit ei õnnestunud hetkel laadida.",
+      "all": "Kõik",
+      "summary": "{{entries}} kannet · {{total}} · {{proven}} ahelasisese tehinguga · {{range}}",
+      "empty": "Selles ajavahemikus tulukandeid pole.",
+      "payments": "{{n}} makset sel päeval",
+      "paymentOne": "1 makse sel päeval",
+      "private": "ahelaväline kirje",
+      "more": "Kuva rohkem ({{left}} jäänud)",
+      "addresses": "Kontrollitavad aadressid",
+      "footnote": "Ahelasisesed kanded viitavad tehingule endale. Kaardimaksetel ja arvetel puudub avalik kirje, seega kuvatakse need iga päeva kogusummana ja maksete arvuna. USD-summade puhul kasutatakse ajalooliste andmete jaoks maksepäeva kurssi ja reaalajas žetooni puhul tänast kurssi, nagu on kirjeldatud jaotises „Mida arvestatakse“.",
+      "missing": "Hetkel selles registris ei ole, kuna neid ei õnnestunud lugeda: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Tokeni maksude raamat",
+      "subtitle": "Iga põletamine, hoidja makse ja operatsiooni makse aastatel 2021–23, linki kontrollida",
+      "summary": "{{entries}} reid · {{total}} iga päev BNB hinnaga · iga rea kontrollitav BscScan",
+      "empty": "Ei ole midagi näha."
+    },
     "agents": {
       "title": "MCP-agendid",
       "total": "Kokku",
@@ -14721,12 +14745,12 @@
         "intro": "Viis mängu töötavad Riftnis brauseri vahekaardil – pole vaja installida ega osta.",
         "steps": {
           "1": "Ava külgribal \"Arkade\".",
-          "2": "Vali mäng: King's Gambit (3D malemäng koos online Elo edetabeliga), Claude of Duty (laskemäng, mis loob laadimisel oma graafika), Jungle Trail (protseduuriline vihmametsa jalutuskäik), Street Slayer (Riftni jaoks loodud beat 'em up) või Chartopia (käideldav kauplemispõrand).",
+          "2": "Vali mäng: King's Gambit (3D malemäng koos online Elo edetabeliga), Riftoff (laskemäng, mis loob laadimisel oma graafika), Jungle Trail (protseduuriline vihmametsa jalutuskäik), Street Slayer (Riftni jaoks loodud beat 'em up) või Chartopia (käideldav kauplemispõrand).",
           "3": "Mängi vahekaardil. King's Gambit ja Street Slayer hoiavad edetabeleid.",
           "4": "Chartopia töötab ka VR-peakomplektis WebXR kaudu."
         },
         "tips": {
-          "1": "Kaks neist on peidetud välimuse teemade sisse – seadista rakendus War Claude of Duty jaoks või Jungle Jungle Traili jaoks.",
+          "1": "Kaks neist on peidetud välimuse teemade sisse – seadista rakendus War Riftoff jaoks või Jungle Jungle Traili jaoks.",
           "2": "Igal mängul on oma jagamiskaart, nii et link ühele avaneb korralikult kõikjal, kus sa seda postitad."
         }
       },
@@ -17444,5 +17468,15 @@
     "donePlan": "Planeeritud {{count}}. Vaata jaotist „Planeeritud”",
     "doneSpacingOn": "Mu postituste vahele ruumi jätmine on sisse lülitatud",
     "doneSpacingOff": "Mu postituste vahele ruumi jätmine on välja lülitatud"
+  },
+  "votedOff": {
+    "title": "Sinu post hääletati avalehelt maha",
+    "first": "Sinu postitust enam avalehe voos ei näidata, kogukonnale ei meeldi su sisu. Riftn kasutab detsentraliseeritud modereerimist, kus iga meeldimine ja mittemeeldimine loeb. Nõuannete saamiseks parema sisu loomiseks räägi oma assistendiga!",
+    "second": "See on juba teine kord, kui sinu postitus hääletatakse avalehe voost maha. Kasutajad saavad sinu postitused oma assistendi abil automaatselt mittemeeldinuks märkida ning sul võib olla keeruline avalehe voogu tagasi pääseda.",
+    "third": "Asjad ei paista just kõige paremad, aga ära muretse: seni, kuni su sisu on seaduslik ega kahjusta kedagi ega platvormi terviklikkust, saad rakendust endiselt kasutada ja oma jälgijateni jõuda. Plokiahelasse vermitud postitused on ka tsensuurikindlad ja neid ei saa kunagi eemaldada!",
+    "askAssistant": "Küsi minu assistendilt",
+    "seePost": "Vaata postitust",
+    "ok": "OK",
+    "assistantPrompt": "Minu postitus hääletati avalehe voost maha. Kuidas saan paremat sisu luua?"
   }
 }

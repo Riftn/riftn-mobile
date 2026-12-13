@@ -1,5 +1,9 @@
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
 import { hasStreamEnded, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
+import { IOS_TOKEN_STORE, usePurchaseOfferVisible } from "../../config/storefront";
+import GlassTipSheet from "../Tip/GlassTipSheet";
+import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
+import RiftTipCreditSheet from "../Tip/RiftTipCreditSheet";
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkHighlight, useLinkedMessage } from "../../libs/chatMessageLink";
 import React, {
   useCallback,
@@ -32,6 +36,8 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import ReactionOverlay from "../LiveProducer/ReactionOverlay";
 import TipCoinFlight from "../LiveProducer/TipCoinFlight";
+import GiftShowOverlay from "../LiveProducer/GiftShowOverlay";
+import { bumpLiveLikes, setLiveLikes as setLiveTapTotal, useLiveLikes } from "../../libs/live-like-count";
 import { coinFlightPlan } from "../../libs/coin-flight";
 import LiveOverlayLayer from "../LiveOverlay/LiveOverlayLayer";
 import ReplayOverlayLayer from "../LiveOverlay/ReplayOverlayLayer";
@@ -78,6 +84,8 @@ import LiveChatFlyer from "../LiveViewer/LiveChatFlyer";
 import CommentLikersSheet from "../Comments/CommentLikersSheet";
 import HoldSheet, { HOLD_LIFT_TIMING, HOLD_SETTLE_TIMING, type HoldTile } from "../ui/HoldSheet";
 import { copyToClipboard } from "../../libs/clipboard.utils";
+import { useAppPrefs } from "../../hooks/useAppPrefs";
+import { appendReaction, confirmChatTip } from "../../libs/live-chat-moments";
 import LiveViewerActionBar from "../LiveViewer/LiveViewerActionBar";
 import LiveViewerPills from "../LiveViewer/LiveViewerPills";
 import LiveViewerStatusOverlay from "../LiveViewer/LiveViewerStatusOverlay";
@@ -85,8 +93,8 @@ import LiveLoadingPoster from "../LiveViewer/LiveLoadingPoster";
 import LiveEventBanner from "../LiveViewer/LiveEventBanner";
 import type { EventBannerData } from "../LiveViewer/LiveEventBanner";
 import { hlsUrlFor, isBigEvent, liveThumbnailFor } from "../../libs/live-ingest";
-import { isSharedLivePlayerPlaying, markBigEventLive, onLiveStall, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
-import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, onWeakConnection, setLightChoice, stallCounter, waitForLightCopy } from "../../libs/liveLightCopy";
+import { isSharedLivePlayerPlaying, markBigEventLive, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
+import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from "../../libs/liveLightCopy";
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
 import LiveWebRtcView from "../LiveViewer/LiveWebRtcView";
@@ -116,8 +124,10 @@ import { EDGE } from "../common/ViewerChrome";
 import { speakTipMessage, setTipTtsEnabled } from "../../libs/tipTts";
 import { tierFromAmount } from "../../config/gift-tiers";
 import ViewerScrubBar from "../common/ViewerScrubBar";
+import { bottomGestureGap } from "../../libs/system-edges";
 import LiveClipSheet from "../LiveViewer/LiveClipSheet";
-import { liveFirstPicture, liveViewerClosed, liveViewerHandedOver, liveViewerOpened } from "../../libs/liveStartClock";
+import { liveFirstPicture, liveViewerClosed, liveViewerFellBack, liveViewerHandedOver, liveViewerOpened } from "../../libs/liveStartClock";
+import { useSlowLiveKeyframes } from "../../libs/liveKeyframeGap";
 import StreamPetCorner from "../Pet/StreamPetCorner";
 import StreamWichMeterChip from "../games/StreamWichMeterChip";
 import HypeTrainBar from "../LiveViewer/HypeTrainBar";
@@ -619,9 +629,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   /*
    * The light copy (about 480p, 1 Mbps) for weak connections. The full
    * stream keeps playing while the server starts it; the viewer swaps over
-   * once its playlist answers (libs/liveLightCopy.ts). Wanted on mobile data
-   * or Data Saver, after two stalls in 30 seconds, or when the viewer picks
-   * it in the options sheet.
+   * once its playlist answers (libs/liveLightCopy.ts). Only when the viewer
+   * picks it in the options sheet.
    */
   const lightUrl = useMemo(
     () => (isPlayable && !isPlayingReplay && !bigEvent && streamEntity?.provider === "mediamtx"
@@ -631,14 +640,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   );
   const [lightPick, setLightPick] = useState(lightChoice);
   useEffect(() => onLightChoice(setLightPick), []);
-  const [weakConnection, setWeakConnection] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void onWeakConnection().then((weak) => { if (live) setWeakConnection(weak); });
-    return () => { live = false; };
-  }, []);
-  const [stalledOut, setStalledOut] = useState(false);
-  const wantLight = !!lightUrl && (lightPick === "light" || (lightPick === "auto" && (weakConnection || stalledOut)));
+  // Only the viewer turns the light copy on, from the options sheet. It
+  // never switches itself on (mobile data or stalls), so a live always opens
+  // at full quality.
+  const wantLight = !!lightUrl && lightPick === "light";
   const [lightOn, setLightOn] = useState(false);
   useEffect(() => {
     if (!wantLight || !lightUrl) {
@@ -663,16 +668,6 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     markBigEventLive(liveUrl, bigEvent);
     return liveUrl || null;
   }, [isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
-  // Two stops to buffer within 30 seconds: this connection cannot carry the
-  // full stream, so the light copy is asked for.
-  const stallsRef = useRef(stallCounter());
-  useEffect(() => {
-    if (lightOn || stalledOut || lightPick !== "auto" || !lightUrl) return;
-    return onLiveStall(effectiveVideoUrl, () => {
-      if (stallsRef.current.note()) setStalledOut(true);
-    });
-  }, [effectiveVideoUrl, lightOn, stalledOut, lightPick, lightUrl]);
-
   const isScheduledEffective =
     !isLiveEffective && !isEndedEffective && isScheduledStatus;
   // Offline when not live, not ended, and not scheduled
@@ -1006,6 +1001,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     });
     // Dedupe optimistic gifts with server TipStreamer confirmation
     bind(LivestreamEvents.TipStreamer, (payload: any) => {
+      if (String(payload?.gift?.streamId ?? payload?.streamId) !== String(streamId)) return;
       const amt = Number(payload?.gift?.meta?.amount || 0);
       const username = payload?.gift?.meta?.username || payload?.gift?.meta?.displayName;
       // Prefer nested user/account ref for rich profile data
@@ -1060,7 +1056,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               address: sender,
               createdAt: now,
               user: tipUserRef,
-              meta: { username, amount: amt },
+              meta: { username, amount: amt, transactionHash: txHash, message: payload?.gift?.meta?.message },
             } as Activity)
             .slice(-400);
         });
@@ -1073,7 +1069,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         status: StreamActivityType.TIP,
         address: sender,
         user: tipUserRef,
-        meta: { username, amount: amt },
+        meta: { username, amount: amt, transactionHash: txHash, message: payload?.gift?.meta?.message },
       });
       // Update gift banner
       setGiftEvent({ id: `${Date.now()}-${sender}`, displayName: username || sender, avatarUrl: tipUserRef?.avatarImageUrl, amount: amt, message: payload?.gift?.meta?.message });
@@ -1093,6 +1089,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     bind(LivestreamEvents.TipConfirmed, (payload: any) => {
       if (payload?.streamId && String(payload.streamId) !== String(streamId)) return;
       if (!(Number(payload?.paidAmount) > 0)) return;
+      setActivities(prev => confirmChatTip(prev, payload));
       const txHash = String(payload?.transactionHash || "").toLowerCase();
       const sender = String(payload?.address || "").toLowerCase();
       const me = String((user?.walletAddress || user?.address || "")).toLowerCase();
@@ -1104,11 +1101,17 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     // the echo of their own reaction is dropped here rather than shown twice.
     bind(LivestreamEvents.StreamReaction as any, (data: any) => {
       if (data?.streamId !== streamId) return;
+      if (data?.likeCount != null) setLiveTapTotal(streamId, data.likeCount);
       // Suppress this device's optimistic echo, not another device on the same account.
       const type = data?.reactionType as ReactionType;
+      setActivities(prev => appendReaction(prev, data));
       if (data?.isOwnReaction) return;
       const rUsername = data?.user?.displayName || data?.user?.username;
       if (type) addReaction(type, rUsername, data?.weight);
+    });
+    // The live's like total, sent as this viewer joins the room.
+    bind("stream.likes" as any, (data: any) => {
+      if (data?.streamId === streamId && data?.likeCount != null) setLiveTapTotal(streamId, data.likeCount);
     });
     // Settings updates from streamer (e.g. chat toggled)
     bind(LivestreamEvents.SettingsUpdate as any, (data: any) => {
@@ -1407,15 +1410,41 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // The room hears at most one reaction from you every 350 ms: tapping is
   // applause and floats on your own screen every time, but the server keeps
   // 30 per 10 s and drops the rest, so more only wasted the socket.
+  const liveLikeTotal = useLiveLikes(streamId);
   const lastReactionSentRef = useRef(0);
+  const unsentTapsRef = useRef(0);
+  const flushPrevious = useRef<{ type: ReactionType; send: () => void } | null>(null);
+  const unsentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSendReaction = useCallback((type: ReactionType) => {
     if (!streamId || !isLiveEffective || !isSignedIn || !connected) return;
     const now = Date.now();
-    if (now - lastReactionSentRef.current < 350) return;
-    lastReactionSentRef.current = now;
-    // Render the room echo once, with the sender's server-resolved badge weight.
-    socketEmitAuthed(LivestreamEvents.StreamReaction as any, { streamId, reactionType: type });
+    // Every tap counts toward the live's likes: the ones between two sends
+    // ride along with the next, up to the limit the server holds too.
+    if (flushPrevious.current && flushPrevious.current.type !== type) flushPrevious.current.send();
+    unsentTapsRef.current += 1;
+    const send = () => {
+      if (unsentTimerRef.current) clearTimeout(unsentTimerRef.current);
+      unsentTimerRef.current = null;
+      flushPrevious.current = null;
+      const taps = Math.min(6, unsentTapsRef.current);
+      unsentTapsRef.current = 0;
+      if (!taps) return;
+      lastReactionSentRef.current = Date.now();
+      // Render the room echo once, with the sender's server-resolved badge weight.
+      socketEmitAuthed(LivestreamEvents.StreamReaction as any, { streamId, reactionType: type, taps });
+    };
+    flushPrevious.current = { type, send };
+    const wait = 350 - (now - lastReactionSentRef.current);
+    if (wait <= 0) send();
+    // The last taps of a run go out once the gap has passed, so none are lost.
+    else if (!unsentTimerRef.current) unsentTimerRef.current = setTimeout(send, wait);
   }, [streamId, isLiveEffective, isSignedIn, connected, socketEmitAuthed]);
+  useEffect(() => () => {
+    if (unsentTimerRef.current) clearTimeout(unsentTimerRef.current);
+    unsentTimerRef.current = null;
+    unsentTapsRef.current = 0;
+    flushPrevious.current = null;
+  }, [streamId]);
 
   // First-load redirect: if not ended and current user is owner, go to LiveProducer
   // Uses isOwner from streamEntity (set by backend) — no extra checkIfBroadcastOwner call needed
@@ -1460,19 +1489,21 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   });
   // A reaction on a live post is a post reaction, allowed whenever the post
   // exists — an ended stream is still a post, exactly as on web.
+  const { postHeart } = useAppPrefs();
   const handleLiveLike = useCallback(() => {
     requireAuth(() => {
       // The thumb floats the moment it is tapped, the way a tip's celebration
       // plays on submission. The room's copy still rides the socket echo, but
       // it is no longer the ONLY source: a viewer whose socket had dropped, or
       // who was never in the room, tapped and saw nothing at all.
-      launchReaction('LIKE', liveReactionWeight);
-      handleSendReaction('LIKE');
+      launchReaction(postHeart ? 'HEART' : 'LIKE', liveReactionWeight);
+      if (streamId && isLiveEffective) bumpLiveLikes(streamId);
+      handleSendReaction(postHeart ? 'HEART' : 'LIKE');
     });
     // Tapping again is applause, never an unlike: the post's like is cast on
     // the first tap and kept. Taking it back is the hold strip's Unlike.
-    if (!postReactions.isLiked) postReactions.toggle(true);
-  }, [postReactions, requireAuth, handleSendReaction, launchReaction, liveReactionWeight]);
+    if (!postReactions.isLiked) postReactions.react(postHeart ? "love" : "like");
+  }, [postHeart, streamId, isLiveEffective, postReactions, requireAuth, handleSendReaction, launchReaction, liveReactionWeight]);
 
   // The hold strip's Unlike: the only way a live's like comes off.
   const handleLiveUnlike = useCallback(() => {
@@ -1488,6 +1519,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const handleStripReaction = useCallback((type: ReactionType) => {
     requireAuth(() => {
       launchReaction(type, liveReactionWeight);
+      if (streamId && isLiveEffective) bumpLiveLikes(streamId);
       handleSendReaction(type);
     });
     const post = STRIP_TO_POST_REACTION[type];
@@ -1655,6 +1687,26 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (Platform.OS === "ios" && iosLiveUrl) setHlsTroubleUrl(iosLiveUrl);
   }, [iosLiveUrl]);
   const hlsFailedHere = !!iosLiveUrl && hlsTroubleUrl === iosLiveUrl;
+  // An encoder that sends a keyframe every four seconds or more (OBS on
+  // "auto") leaves WebRTC waiting that long for a picture, with HLS only
+  // tried after the wait runs out. The server knows the gap: on such a live
+  // HLS goes first. Decided before WebRTC has a picture and then kept, so a
+  // late answer never takes a playing picture away.
+  const slowKeyframeSec = useSlowLiveKeyframes(
+    Platform.OS === "ios" && isLiveEffective && !isEndedEffective && !isPlayingReplay
+      && streamEntity?.provider === "mediamtx" ? streamId : null,
+  );
+  const whepPicturedRef = useRef(false);
+  const [skipWhepFor, setSkipWhepFor] = useState<string | null>(null);
+  useEffect(() => {
+    whepPicturedRef.current = false;
+  }, [streamId]);
+  useEffect(() => {
+    if (slowKeyframeSec == null || !streamId || whepPicturedRef.current) return;
+    liveViewerFellBack("slow keyframes", slowKeyframeSec);
+    setSkipWhepFor(streamId);
+  }, [slowKeyframeSec, streamId]);
+  const skipWhep = !!streamId && skipWhepFor === streamId;
   const whepLive = useWhepStream({
     // Android plays this same HLS ladder in the home card. Prefer that proven
     // path here too: an attached WHEP track can negotiate without rendering a
@@ -1664,7 +1716,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     enabled: Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
       // The light copy carries AAC, which WebRTC cannot; it plays over HLS.
       && !lightOn
-      && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere) && !bigEvent,
+      && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere)
+      // Slow keyframes: HLS first, unless AVPlayer has refused it here.
+      && (!skipWhep || hlsFailedHere)
+      && !bigEvent,
     focused: viewerFocused,
     stream: { playbackId, provider: streamEntity?.provider },
     muted: playbackMuted,
@@ -1675,19 +1730,22 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // a different room starts the clock again.
   const clockRoomRef = useRef<string | null>(null);
   useEffect(() => {
+    if (!viewerFocused) return;
     liveViewerOpened();
     return liveViewerClosed;
-  }, []);
+  }, [viewerFocused]);
   useEffect(() => {
     if (!streamId) return;
-    if (clockRoomRef.current && clockRoomRef.current !== streamId) liveViewerOpened();
+    if (viewerFocused && clockRoomRef.current && clockRoomRef.current !== streamId) liveViewerOpened();
     clockRoomRef.current = streamId;
-  }, [streamId]);
+  }, [streamId, viewerFocused]);
   useEffect(() => {
     if (keepSharedHls) liveViewerHandedOver();
   }, [keepSharedHls]);
   useEffect(() => {
-    if (whepLive.hasPicture) liveFirstPicture("webrtc");
+    if (!whepLive.hasPicture) return;
+    whepPicturedRef.current = true;
+    liveFirstPicture("webrtc");
   }, [whepLive.hasPicture]);
   // Give AVPlayer a head start on the AAC ladder, without starting playback.
   // VideoArea acquires this same player if WebRTC gives up. If WebRTC shows a
@@ -1847,6 +1905,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const handleSeek = useCallback((ratio: number) => {
     seekRef.current?.(ratio);
   }, []);
+  // The timeline at the foot (replay scrubber or live timeshift) sits clear of
+  // the home bar swipe (ViewerScrubBar); the room above it moves up with it.
+  const hasTimeline = isPlayable && (isPlayingReplay || (isLiveEffective && !isEndedEffective && !isPausedEffective));
+  const timelineLift = hasTimeline ? bottomGestureGap(insets.bottom) : 0;
   const jumpReplay = useCallback((seconds: number) => {
     if (scrubbingRef.current || replayDurationMs <= 0) return;
     handleSeek(getProgressRatio(progress.value * replayDurationMs + seconds * 1000, replayDurationMs));
@@ -2143,6 +2205,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const [giveTarget, setGiveTarget] = useState<GiveTarget | null>(null);
   const [giveOpen, setGiveOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  // On iPhone, without the regular tip offer, a tip is paid with tip credits
+  // bought through Apple.
+  const showPurchaseOffer = usePurchaseOfferVisible();
+  const creditTips = !showPurchaseOffer && RIFT_TIP_PURCHASES_AVAILABLE;
   const handleGiftPress = useCallback(() => {
     if (!isLiveEffective) return;
     requireAuth?.(() => setGiftOpen(true));
@@ -2677,6 +2743,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 // A viewer watching a live is one of its audience, so never "0 here".
                 viewerCount={Math.max(liveViewers ?? 0, audience?.watching ?? 0, ownerStatus === "viewer" && isLiveEffective ? 1 : 0)}
                 giftTotal={resolvedTotalTips}
+                likeTotal={liveLikeTotal}
+                likesFor={streamId || undefined}
                 pointsBalance={pointsBalance}
                 onPointsPress={openRewards}
                 faces={audienceFaces}
@@ -2709,7 +2777,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
               </View>
   
               {/* Bottom section: shop + chat + reactions + input */}
-              <View pointerEvents="box-none" style={{ paddingBottom: EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10), flexShrink: 1, minHeight: 0 }}>
+              <View pointerEvents="box-none" style={{ paddingBottom: EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10) + timelineLift, flexShrink: 1, minHeight: 0 }}>
                 {/* Whatever the host has put "on air", above the chat so a busy
                     room cannot scroll it away. Renders nothing when the stream
                     has no products attached. */}
@@ -2791,6 +2859,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                   onSaveEdit={handleSaveEdit}
                   onCancelEdit={() => setEditingLine(null)}
                   onReact={handleStripReaction}
+                  postHeart={postHeart}
                   onLike={handleLiveLike}
                   onUnlike={handleLiveUnlike}
                   onShare={handleShare}
@@ -2827,7 +2896,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         )}
 
         {/* Floating Reaction Bubbles - right side */}
-        <ReactionOverlay flow={reactionFlow} />
+        <ReactionOverlay flow={reactionFlow} counterFor={streamId || undefined} />
 
         {/* The creator's widgets, placed against the picture. Mounted only for
             a creator who has saved an overlay at least once (version > 0), so a
@@ -2851,6 +2920,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
         {/* Tip Animations Overlay — the built-in one, unless the creator's
             overlay has its own tip alert. */}
+        {!overlayOwnsCelebration && <GiftShowOverlay items={tipEffects} />}
         {!overlayOwnsCelebration && <TipCoinFlight items={tipEffects} />}
 
         {/* Status overlays: paused/ended/scheduled/offline/loading */}
@@ -2964,8 +3034,32 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         wallet={(user?.walletAddress || user?.address || null) as string | null}
       />
 
-      {/* Gift Modal */}
-      <GiftModal
+      {/* Gift Modal. Live gifts still pay on chain, so the iPhone build that
+          sells Tokens through Apple tips the streamer in Tokens instead. */}
+      {IOS_TOKEN_STORE ? (
+        giftOpen ? (
+          <GlassTipSheet
+            visible={giftOpen}
+            onClose={() => setGiftOpen(false)}
+            toAddress={((streamEntity?.address as string) || (minterProp as string) || "") as string}
+            tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || undefined}
+            recipientName={(streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined}
+            tipContext={((streamEntity?.tokenId as number) || (tokenId as number)) ? "content" : "user"}
+          />
+        ) : null
+      ) : creditTips ? (
+        giftOpen ? (
+          <RiftTipCreditSheet
+            visible={giftOpen}
+            onClose={() => setGiftOpen(false)}
+            target={{
+              to: ((streamEntity?.address as string) || (minterProp as string) || "") as string,
+              tokenId: ((streamEntity?.tokenId as number) || (tokenId as number)) || undefined,
+              name: (streamEntity as any)?.user?.displayName || (streamEntity as any)?.user?.username || undefined,
+            }}
+          />
+        ) : null
+      ) : <GiftModal
         open={giftOpen}
         onOpenChange={setGiftOpen}
         tokenId={((streamEntity?.tokenId as number) || (tokenId as number)) || 0}
@@ -2977,7 +3071,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           } catch {}
         }}
         onGiftSubs={ownerStatus === "viewer" && giftCreatorAddress ? () => setGiftSubsOpen(true) : undefined}
-      />
+      />}
       {rewardsOpen && streamId && pointsQuery.data ? (
         <RewardsSheet
           visible={rewardsOpen}

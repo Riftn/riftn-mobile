@@ -214,7 +214,10 @@ const FractionsRoute: React.FC<FractionsRouteProps> = ({ address, listRef, isOwn
 
   const header = (
     <>
-      {listHeader}
+      {/* The grid's side and top padding must not move the profile header:
+          it sits at the same spot on every tab, so switching tabs never
+          shifts it sideways or down. */}
+      {listHeader ? <View style={styles.headerBleed}>{listHeader}</View> : null}
       <View style={styles.summary}>
         <Text style={styles.count}>
           {t("cards.cardCount", { count: everything.length, value: formatCount(everything.length), defaultValue: "{{value}} cards" })}
@@ -352,6 +355,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
   pad: { paddingHorizontal: 16, paddingTop: 16 },
   grid: { padding: 16, paddingBottom: 80, gap: 12 },
+  headerBleed: { marginHorizontal: -16, marginTop: -16 },
   row: { gap: 12 },
   cell: { flex: 1, gap: 8 },
   summary: { gap: 8, marginBottom: 14 },

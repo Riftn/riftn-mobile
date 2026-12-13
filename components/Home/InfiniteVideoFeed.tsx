@@ -1,5 +1,6 @@
 import { MenuViewport } from "../Chat/MenuViewport";
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
+import { useFlingSettle } from "../../hooks/useFlingSettle";
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
 import { useLaunchMotionStarted } from "../../libs/bootReveal";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -33,6 +34,7 @@ import { feedRenderBudget } from "../../libs/feed-render-budget";
 import Animated from "react-native-reanimated";
 import EmptyFeedState from "./EmptyFeedState";
 import FeedCard, { resolveContentType } from "./FeedCard";
+import FeedPostBgHost from "./FeedPostBgHost";
 import { firstExternalUrl } from "../common/LinkPreviewCard";
 import { prefetchLinkPreviews } from "../../libs/link-preview";
 import { runWhenSettled } from "../../libs/run-when-settled";
@@ -311,6 +313,7 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
   store,
   onCategorySelect,
   topChromeInset,
+  firstInFeed,
   hideDivider,
   scrollFeed,
 }: {
@@ -318,6 +321,7 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
   store: FeedVisibilityStore;
   onCategorySelect?: (category: string) => void;
   topChromeInset?: number;
+  firstInFeed: boolean;
   hideDivider?: boolean;
   scrollFeed?: FeedScroller;
 }) {
@@ -326,10 +330,17 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
   // covers the bottom half, so the post stays in view above it.
   const rowRef = useRef<View>(null);
   const split = useMemo<FeedSplitComments | null>(() => scrollFeed ? {
-    bringToTop: () => rowRef.current?.measureInWindow((_x, y) => {
-      const dy = y - scrollFeed.topTarget();
-      if (Math.abs(dy) > 2) scrollFeed.scrollBy(dy);
-    }),
+    bringToTop: (onPlaced) => {
+      const row = rowRef.current;
+      if (!row) { onPlaced?.(undefined); return; }
+      row.measureInWindow((_x, y, _w, h) => {
+        const dy = y - scrollFeed.topTarget();
+        // The list can't scroll above its top, so a post near the top of the
+        // feed lands lower than the chrome; report where it really ends up.
+        const moved = Math.abs(dy) > 2 ? scrollFeed.scrollBy(dy) : 0;
+        onPlaced?.(Number.isFinite(y) && Number.isFinite(h) ? y - moved + h : undefined);
+      });
+    },
   } : null, [scrollFeed]);
   return (
     <FeedSplitCommentsContext.Provider value={split}>
@@ -338,6 +349,7 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
         native views) every time FlashList recycled a cell, which was most of
         the slow frames while scrolling Home. */}
     <DislikeVanish tokenId={(item as any).tokenId ?? (item as any).id}>
+    <FeedPostBgHost item={item} active={isVisible} topChromeInset={topChromeInset}>
     <FeedCard
       item={item}
       onCategorySelect={onCategorySelect}
@@ -350,8 +362,10 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
       // Home's own feed: under the system theme its posts go cinematic.
       cinematic
       topChromeInset={topChromeInset}
+      firstInFeed={firstInFeed}
       hideDivider={hideDivider}
     />
+    </FeedPostBgHost>
     </DislikeVanish>
     </View>
     </FeedSplitCommentsContext.Provider>
@@ -360,7 +374,8 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
 
 /** Scrolls the Home list for split comments; one stable object per list. */
 interface FeedScroller {
-  scrollBy: (dy: number) => void;
+  /** Scrolls by dy, clamped at the top; returns how far it really moved. */
+  scrollBy: (dy: number) => number;
   /** Window y the post's top should land on: just under the top chrome. */
   topTarget: () => number;
 }
@@ -412,6 +427,8 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   const visibleKeysRef = useRef<Set<string>>(new Set());
   const visibleCountIdsRef = useRef<number[]>([]);
   const listRef = useRef<FlashListRef<FeedRow>>(null);
+  // The last stretch of a fling, brought to rest cleanly (hooks/useFlingSettle).
+  const flingSettle = useFlingSettle(listRef);
   // Posts (not videos) currently reported to their view tracker, by list key.
   const visibleTokensRef = useRef<Map<string, TokenId>>(new Map());
   const prevYRef = useRef(0);
@@ -437,7 +454,12 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
   // Where the first post sits under the chrome, read at tap time.
   const chromeInsetRef = useRef(0);
   const feedScroller = useMemo<FeedScroller>(() => ({
-    scrollBy: (dy) => listRef.current?.scrollToOffset({ offset: Math.max(0, readOffset() + dy), animated: true }),
+    scrollBy: (dy) => {
+      const from = readOffset();
+      const to = Math.max(0, from + dy);
+      listRef.current?.scrollToOffset({ offset: to, animated: true });
+      return to - from;
+    },
     topTarget: () => chromeInsetRef.current,
   }), [readOffset]);
   // Set for the life of a drag or fling. Count patches that would rewrite
@@ -1462,6 +1484,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
           store={visibilityStore}
           onCategorySelect={onCategorySelect}
           topChromeInset={item.__listKey === firstRowKey ? firstCardInset : undefined}
+          firstInFeed={item.__listKey === firstRowKey && !!headerComponent}
           hideDivider={item.__listKey === beforeSuggestedKey || beforeShortsKeys.has(item.__listKey)}
           scrollFeed={feedScroller}
         />
@@ -1469,7 +1492,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     },
     // Stable across a tab switch on purpose: `active` and focus reach the rows
     // through the store (see setLive above), never through this callback.
-    [visibilityStore, feedScroller, onCategorySelect, headerBlock, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem, screenWidth],
+    [visibilityStore, feedScroller, onCategorySelect, headerBlock, headerComponent, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem, screenWidth],
   );
 
   // One fixed-height slot for all three footer states. Previously the footer
@@ -1525,8 +1548,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
 
   // Handle touch start to close filter panel immediately
   const handleTouchStart = useCallback(() => {
+    flingSettle.cancel();
     onScrollBegin?.();
-  }, [onScrollBegin]);
+  }, [onScrollBegin, flingSettle]);
 
   // HomeScreen draws the bead over the header, joined to the pill.
   const beadOwner = useRef(Symbol("new-posts-bead")).current;
@@ -1625,7 +1649,9 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
         onMomentumScrollEnd={handleMomentumScrollEnd}
         // The Home header follows native scrolling on the UI thread, including on 120 Hz phones.
         // Standalone lists use the less frequent JS offset callback.
-        scrollEventThrottle={scrollHandler ? 16 : 24}
+        // A settling fling reads every offset back (hooks/useFlingSettle).
+        scrollEventThrottle={scrollHandler || flingSettle.active ? 16 : 24}
+        decelerationRate={flingSettle.rate}
         // Visibility, autoplay and view tracking for feed posts
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}

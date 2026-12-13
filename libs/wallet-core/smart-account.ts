@@ -83,6 +83,16 @@ const AA_CHAIN_CONFIGS: Record<number, AAChainInfo> = {
     ticker: "USDC",
     tickerName: "USD Coin",
   },
+  // Polygon, for the NFT market (list, offer, buy). Safe 1.4.1 and EntryPoint
+  // 0.7 are at the canonical addresses; buys pay gas in POL from the Safe.
+  137: {
+    chainId: "0x89",
+    rpcTarget: "https://polygon-bor-rpc.publicnode.com",
+    displayName: "Polygon",
+    blockExplorerUrl: "https://polygonscan.com",
+    ticker: "POL",
+    tickerName: "Polygon",
+  },
 };
 
 /** Why a gasless setup attempt for a chain ended the way it did. */

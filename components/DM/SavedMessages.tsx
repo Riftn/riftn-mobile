@@ -1,10 +1,14 @@
-import React, { useMemo, useState } from 'react';
-import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import SwipeBackBoundary from '../common/SwipeBackBoundary';
+import SwipeBackScroll from '../common/SwipeBackScroll';
 import GlassModal from '../ui/GlassModal';
-import Icon from '../ui/Icon';
+import Icon, { type IconName } from '../ui/Icon';
 import { SheetScrollView } from '../ui/DraggableSheet';
 import { KitButton } from '../page/PageKit';
 import ScreenHeader, { SCREEN_HEADER_TITLE_FONT_SIZE } from '../ScreenHeader';
@@ -12,6 +16,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { LIGHT_PAGE_FILL } from '../../theme/colors';
 import { toastError, toastSuccess } from '../../libs/toast';
 import { formatCount } from '../../libs/format-count';
+import { registerNavigationOverlay } from '../../libs/clear-for-navigation';
 import { SavedFolderPickList } from './SavedFolderPicker';
 import SavedMessageLine from './SavedMessageLine';
 import {
@@ -33,12 +38,23 @@ const MUTED = '#A1A1AA';
 /** Written dark: System Light's tone pass turns it to ink. */
 const INK = '#FFFFFF';
 const ROW = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: 44 };
+const SECTION = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6, paddingBottom: 6 };
+const SECTION_TEXT = { color: '#D4D4D8', fontSize: 12, fontWeight: '600' as const };
+const GRID = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 8 };
+/** Three tiles a row on phones: (100% - 2 gaps of 8) / 3. */
+const TILE = { width: '31.5%' as const, aspectRatio: 1 };
+const byName = (a: SavedFolder, b: SavedFolder) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
+
+/** One row of the menu sheet (a saved message's or a folder's). */
+/** `later`: it opens another sheet, so wait for this one to close first (iOS shows one at a time). */
+interface SheetAction { key: string; icon: IconName; label: string; onPress: () => void; danger?: boolean; later?: boolean }
 const ICON_BTN = { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const };
 
 /**
  * Saved messages as a full screen of its own, solid like an open chat:
- * folders (one level) on the top level, pinned messages first, then each
- * saved line as the chat shows it.
+ * folder tiles (A to Z, pinned folders first) on the top level, pinned
+ * messages, then each saved line as the chat shows it. Every message and
+ * folder has one menu (⋯ or long-press) in a sheet.
  */
 export default function SavedMessages({ address, chats, open, onClose, onMessage }: Props) {
   const { t } = useTranslation();
@@ -50,8 +66,8 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   /** Naming a new folder (`new`) or renaming one (its id). */
   const [naming, setNaming] = useState<string | null>(null);
   const [name, setName] = useState('');
-  /** The folder whose Rename / Delete row is showing. */
-  const [menu, setMenu] = useState<string | null>(null);
+  /** The menu sheet that is open: a saved message's or a folder's. */
+  const [sheet, setSheet] = useState<{ title: string; actions: SheetAction[] } | null>(null);
   /** The saved message being moved: shows the folder picker. */
   const [moving, setMoving] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,10 +77,15 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const placements = useMemo(() => foldersQuery.data?.placements ?? {}, [foldersQuery.data]);
   const pins = useMemo(() => new Set(foldersQuery.data?.pins ?? []), [foldersQuery.data]);
   const pinned = list.data?.pages[0]?.pinned ?? [];
+  const [sortByDate, setSortByDate] = useState(false);
+  const sentTime = (item: SavedMessage) =>
+    Date.parse(item.message?.createdAt ?? '') || parseInt(item.messageId.slice(0, 8), 16) * 1000 || 0;
   const items = list.data?.pages.flatMap(page => page.items) ?? [];
   const title = t('dm.savedMessages', { defaultValue: 'Saved messages' });
   const folder = folders.find(f => f.id === folderId) ?? null;
-  const here = folderId ? [] : [...folders].sort((a, b) => a.name.localeCompare(b.name));
+  const here = folderId ? [] : [...folders].sort(byName);
+  const pinnedFolders = here.filter(f => f.pinned);
+  const otherFolders = here.filter(f => !f.pinned);
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
     for (const id of Object.values(placements)) out[id] = (out[id] ?? 0) + 1;
@@ -74,7 +95,7 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
   const failed = () => toastError(t('savedFolders.failed', { defaultValue: 'Could not update your folders' }));
   const store = (next: SavedFolders) => queryClient.setQueryData(savedFoldersKey(address), next);
   const refreshLists = () => queryClient.invalidateQueries({ queryKey: ['saved-dm-messages', address.toLowerCase()] });
-  const go = (id: string | null) => { setFolderId(id); setNaming(null); setMenu(null); };
+  const go = (id: string | null) => { setFolderId(id); setNaming(null); setSheet(null); };
 
   const submitName = async () => {
     const clean = name.replace(/\s+/g, ' ').trim();
@@ -94,10 +115,16 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
     try {
       store(await putSavedFolders(folders.filter(f => f.id !== target.id)));
       await refreshLists();
-      setMenu(null);
       if (folderId === target.id) setFolderId(null);
       toastSuccess(t('savedFolders.deletedTop', { defaultValue: 'Folder deleted. What was inside is back in Saved messages' }));
     } catch { failed(); }
+    finally { setBusy(false); }
+  };
+
+  const toggleFolderPin = async (target: SavedFolder) => {
+    setBusy(true);
+    try { store(await putSavedFolders(folders.map(f => (f.id === target.id ? { ...f, pinned: !target.pinned } : f)))); }
+    catch { failed(); }
     finally { setBusy(false); }
   };
 
@@ -123,23 +150,89 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
     } catch { failed(); }
   };
 
-  const close = () => { setFolderId(null); setNaming(null); setMoving(null); setMenu(null); onClose(); };
+  const close = () => { setFolderId(null); setNaming(null); setMoving(null); setSheet(null); onClose(); };
+  /**
+   * Runs once this full-screen window has gone. On iPhone a page pushed while
+   * it is still up (or while its menu sheet is still leaving) is placed under
+   * it, and "Open in chat" left a black window that took no taps until the
+   * app was closed. Android has no such wait.
+   */
+  const afterClose = useRef<(() => void) | null>(null);
+  const runAfterClose = () => {
+    const next = afterClose.current;
+    afterClose.current = null;
+    next?.();
+  };
+  const closeThen = (next: () => void) => {
+    if (Platform.OS !== 'ios') { close(); next(); return; }
+    afterClose.current = next;
+    close();
+    // Backstop in case the window never reports that it went.
+    setTimeout(runAfterClose, 900);
+  };
+  // A notification tap closes Saved messages first, like the arrow does.
+  useEffect(() => (open ? registerNavigationOverlay(onClose) : undefined), [open, onClose]);
   const back = () => { if (folderId) go(null); else close(); };
   const chatName = (id: string) => chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
 
+  const removeSaved = async (item: SavedMessage) => {
+    try { await setSavedMessage(item.conversationId, item.messageId, false); await Promise.all([list.refetch(), foldersQuery.refetch()]); }
+    catch { toastError(t('dm.removeSaveFailed', { defaultValue: 'Could not remove saved message' })); }
+  };
+
+  const messageMenu = (item: SavedMessage, text: string, gone: boolean) => {
+    const isPinned = pins.has(item.messageId);
+    setSheet({
+      title: t('savedFolders.messageOptions', { defaultValue: 'Message options' }),
+      actions: [
+        ...(!gone ? [{ key: 'open', icon: 'MessageSquare' as IconName, label: t('savedFolders.openInChat', { defaultValue: 'Open in chat' }), onPress: () => closeThen(() => onMessage(item.conversationId, item.messageId)), later: true }] : []),
+        ...(text ? [{ key: 'copy', icon: 'Copy' as IconName, label: t('savedFolders.copyText', { defaultValue: 'Copy text' }),
+          onPress: () => { void Clipboard.setStringAsync(text).then(() => toastSuccess(t('savedFolders.copied', { defaultValue: 'Copied' }))); } }] : []),
+        { key: 'pin', icon: isPinned ? 'PinOff' : 'Pin', label: isPinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' }), onPress: () => void togglePin(item) },
+        { key: 'move', icon: 'FolderInput', label: t('savedFolders.moveTo', { defaultValue: 'Move to folder' }), onPress: () => setMoving(item.messageId), later: true },
+        { key: 'remove', icon: 'Trash2', label: t('common.remove', { defaultValue: 'Remove' }), onPress: () => void removeSaved(item), danger: true },
+      ],
+    });
+  };
+
+  const folderMenu = (target: SavedFolder) => setSheet({
+    title: target.name,
+    actions: [
+      { key: 'pin', icon: target.pinned ? 'PinOff' : 'Pin',
+        label: target.pinned ? t('savedFolders.unpinFolder', { defaultValue: 'Unpin folder' }) : t('savedFolders.pinFolder', { defaultValue: 'Pin folder' }),
+        onPress: () => void toggleFolderPin(target) },
+      { key: 'rename', icon: 'Pencil', label: t('savedFolders.rename', { defaultValue: 'Rename' }), onPress: () => { setNaming(target.id); setName(target.name); } },
+      { key: 'delete', icon: 'Trash2', label: t('savedFolders.delete', { defaultValue: 'Delete folder' }), onPress: () => void deleteFolder(target), danger: true },
+    ],
+  });
+
   const line = (item: SavedMessage) => (
-    <SavedMessageLine
-      key={item.messageId}
-      item={item}
-      pinned={pins.has(item.messageId)}
-      onOpen={() => { close(); onMessage(item.conversationId, item.messageId); }}
-      onPin={() => void togglePin(item)}
-      onMove={() => { setMoving(item.messageId); setMenu(null); }}
-      onRemove={async () => {
-        try { await setSavedMessage(item.conversationId, item.messageId, false); await Promise.all([list.refetch(), foldersQuery.refetch()]); }
-        catch { toastError(t('dm.removeSaveFailed', { defaultValue: 'Could not remove saved message' })); }
-      }}
-    />
+    <SavedMessageLine key={item.messageId} item={item} pinned={pins.has(item.messageId)} onMenu={(text, gone) => messageMenu(item, text, gone)} />
+  );
+
+  /** A folder as a small rounded tile: icon, name, count; ⋯ or long-press for its menu. */
+  const tile = (f: SavedFolder) => (
+    <Pressable key={f.id} testID="saved-folder" accessibilityRole="button" accessibilityLabel={f.name} style={TILE}
+      onPress={() => go(f.id)} onLongPress={() => folderMenu(f)} delayLongPress={300}>
+      {/* Fill on an inner View: Pressable fills get repainted by the controls pass. */}
+      <View style={{ flex: 1, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.04)', padding: 10, justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Icon name="Folder" size={20} color="#D4D4D8" />
+          {f.pinned && <Icon name="Pin" size={12} color={MUTED} />}
+        </View>
+        <View>
+          <Text style={{ color: INK, fontSize: 13, fontWeight: '600', lineHeight: 16 }} numberOfLines={2}>{f.name}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+            <Icon name="Bookmark" size={11} color={MUTED} />
+            <Text style={{ color: MUTED, fontSize: 11 }}>{formatCount(counts[f.id] ?? 0)}</Text>
+          </View>
+        </View>
+      </View>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.options', { defaultValue: 'Folder options' })}
+        style={{ position: 'absolute', top: 0, right: 0, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }} onPress={() => folderMenu(f)}>
+        <Icon name="Ellipsis" size={16} color={MUTED} />
+      </TouchableOpacity>
+    </Pressable>
   );
 
   const nameRow = (
@@ -165,31 +258,21 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
     </View>
   );
 
-  const folderActions = (target: SavedFolder) => (
-    <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 8 }}>
-      <KitButton variant="quiet" style={{ flex: 1 }} icon={<Icon name="Pencil" size={15} color="#fff" />} label={t('savedFolders.rename', { defaultValue: 'Rename' })}
-        onPress={() => { setNaming(target.id); setName(target.name); setMenu(null); }} />
-      <KitButton variant="quiet" style={{ flex: 1 }} disabled={busy} icon={<Icon name="Trash2" size={15} color="#F87171" />} label={t('savedFolders.delete', { defaultValue: 'Delete folder' })}
-        onPress={() => void deleteFolder(target)} />
-    </View>
-  );
-
   const headerRight = folder ? (
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.options', { defaultValue: 'Folder options' })} style={ICON_BTN}
-      onPress={() => setMenu(menu === folder.id ? null : folder.id)}>
+      onPress={() => folderMenu(folder)}>
       <Icon name="Ellipsis" size={20} color={INK} />
     </TouchableOpacity>
-  ) : (
-    <TouchableOpacity testID="saved-folder-new" accessibilityRole="button" accessibilityLabel={t('savedFolders.newFolder', { defaultValue: 'New folder' })} style={ICON_BTN}
-      onPress={() => { setNaming('new'); setName(''); setMenu(null); }}>
-      <Icon name="FolderPlus" size={20} color={INK} />
-    </TouchableOpacity>
-  );
+  ) : null;
 
-  const empty = list.isSuccess && !items.length && !pinned.length && !here.length;
+  const empty = list.isSuccess && !items.length && !pinned.length;
 
   return (
-    <Modal visible={open} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent onRequestClose={back}>
+    <Modal visible={open} animationType="slide" presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent onRequestClose={back} onDismiss={runAfterClose}>
+      {/* A Modal is its own window: give it its own swipe back (left to right),
+          which steps out of a folder first, then closes, like the arrow. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+      <SwipeBackBoundary onBack={back} enabled={open && !sheet && !moving && !naming} allowIOS>
       <View testID="saved-messages" style={{ flex: 1, paddingTop: insets.top, backgroundColor: isLight ? LIGHT_PAGE_FILL : pageColors.background }}>
         {/* Title drawn here with inline colours: class colours lose the theme inside a Modal on System Light. */}
         <ScreenHeader appearance="flat" title="" canGoBack onBackPress={back} rightContent={headerRight}
@@ -199,53 +282,71 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
               {folder ? <Text numberOfLines={1} style={{ color: MUTED, fontSize: 11.5, marginTop: 1 }}>{title}</Text> : null}
             </View>
           } />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
-          {naming === 'new' && nameRow}
-          {folder && naming === folder.id && nameRow}
-          {folder && menu === folder.id && folderActions(folder)}
-          {here.map(f => naming === f.id ? <View key={f.id}>{nameRow}</View> : (
-            <View key={f.id} testID="saved-folder">
-              <View style={ROW}>
-                <TouchableOpacity accessibilityRole="button" style={[ROW, { flex: 1, paddingVertical: 6 }]} onPress={() => go(f.id)}>
-                  <Icon name="Folder" size={20} color="#D4D4D8" />
-                  <Text style={{ color: INK, fontSize: 14, fontWeight: '500', flex: 1 }} numberOfLines={1}>{f.name}</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Icon name="Bookmark" size={12} color={MUTED} />
-                    <Text style={{ color: MUTED, fontSize: 12 }}>{formatCount(counts[f.id] ?? 0)}</Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('savedFolders.options', { defaultValue: 'Folder options' })} style={[ICON_BTN, { marginRight: -12 }]}
-                  onPress={() => setMenu(menu === f.id ? null : f.id)}>
-                  <Icon name="Ellipsis" size={18} color={MUTED} />
-                </TouchableOpacity>
+        {/* Linked to the swipe back: on iOS the list's own pan would cancel it. */}
+        <SwipeBackScroll>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" directionalLockEnabled>
+          {naming && nameRow}
+          {!folderId && (
+            <View testID="saved-folders" style={{ gap: 12, paddingBottom: 4 }}>
+              {!!pinnedFolders.length && (
+                <View>
+                  <View style={SECTION}><Icon name="Pin" size={14} color="#D4D4D8" /><Text style={SECTION_TEXT}>{t('savedFolders.pinnedFolders', { defaultValue: 'Pinned folders' })}</Text></View>
+                  <View style={GRID}>{pinnedFolders.map(tile)}</View>
+                </View>
+              )}
+              <View>
+                <View style={SECTION}><Icon name="Folder" size={14} color="#D4D4D8" /><Text style={SECTION_TEXT}>{t('savedFolders.folders')}</Text></View>
+                <View style={GRID}>
+                  {otherFolders.map(tile)}
+                  <Pressable testID="saved-folder-new" accessibilityRole="button" style={TILE} onPress={() => { setNaming('new'); setName(''); }}>
+                    <View style={{ flex: 1, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 8 }}>
+                      <Icon name="FolderPlus" size={20} color="#D4D4D8" />
+                      <Text style={{ color: '#D4D4D8', fontSize: 12, fontWeight: '500', textAlign: 'center' }}>{t('savedFolders.newFolder', { defaultValue: 'New folder' })}</Text>
+                    </View>
+                  </Pressable>
+                </View>
               </View>
-              {menu === f.id && folderActions(f)}
             </View>
-          ))}
+          )}
           {list.isLoading && <Text style={{ color: MUTED, fontSize: 13, paddingVertical: 8 }}>{t('common.loading', { defaultValue: 'Loading…' })}</Text>}
           {list.isError && <Text style={{ color: INK, paddingVertical: 8 }} onPress={() => void list.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</Text>}
           {empty && (
             <Text style={{ color: MUTED, fontSize: 13, paddingVertical: 24, textAlign: 'center' }}>
               {folderId ? t('savedFolders.emptyFolder', { defaultValue: 'This folder is empty. Use the message menu on a saved message to move it here' })
-                : t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}
+                : `${t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}\n${t('savedFolders.emptyHint', { defaultValue: 'To save a message, open its menu in any chat and pick Save message' })}`}
             </Text>
           )}
           {!!pinned.length && (
             <View testID="saved-pins" style={{ marginTop: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 2 }}>
                 <Icon name="Pin" size={14} color="#D4D4D8" />
-                <Text style={{ color: '#D4D4D8', fontSize: 12, fontWeight: '600' }}>{t('savedFolders.pinned', { defaultValue: 'Pinned' })}</Text>
+                <Text style={SECTION_TEXT}>{t('savedFolders.pinnedMessages', { defaultValue: 'Pinned messages' })}</Text>
               </View>
               {pinned.map(line)}
             </View>
           )}
-          {Array.from(new Set(items.map(item => item.conversationId))).map(id =>
+          {items.length > 0 && <TouchableOpacity accessibilityRole="button" style={ROW} onPress={() => setSortByDate(v => !v)}>
+            <Text style={{ color: INK, fontSize: 14 }}>{sortByDate ? t('assistant.chats', { defaultValue: 'Group by chat' }) : t('profile.sortNewest', { defaultValue: 'Newest first' })}</Text>
+          </TouchableOpacity>}
+          {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(item => item.conversationId))).map(id =>
             <View key={id} style={{ marginTop: 12 }}>
               <Text style={{ color: '#D4D4D8', fontSize: 12, fontWeight: '600', paddingBottom: 2 }}>{chatName(id)}</Text>
               {items.filter(item => item.conversationId === id).map(line)}
             </View>)}
           {list.hasNextPage && <Text style={{ color: INK, paddingVertical: 8 }} disabled={list.isFetchingNextPage} onPress={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</Text>}
         </ScrollView>
+        </SwipeBackScroll>
+        <GlassModal visible={!!sheet} onClose={() => setSheet(null)} presentation="bottom" surface="theme">
+          <View testID="saved-sheet" style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 12 }}>
+            {!!sheet && <Text style={{ color: MUTED, fontSize: 13, fontWeight: '600', paddingBottom: 4 }} numberOfLines={1}>{sheet.title}</Text>}
+            {sheet?.actions.map(a => (
+              <TouchableOpacity key={a.key} accessibilityRole="button" style={ROW} disabled={busy} onPress={() => { setSheet(null); if (a.later) setTimeout(a.onPress, 320); else a.onPress(); }}>
+                <Icon name={a.icon} size={20} color={a.danger ? '#F87171' : INK} />
+                <Text style={{ color: a.danger ? '#F87171' : INK, fontSize: 15, fontWeight: '500' }}>{a.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </GlassModal>
         <GlassModal visible={!!moving} onClose={() => setMoving(null)} presentation="bottom" surface="theme">
           <View style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
             <Text style={{ color: INK, fontSize: 17, fontWeight: '600' }}>{t('savedFolders.moveTo', { defaultValue: 'Move to folder' })}</Text>
@@ -255,6 +356,8 @@ export default function SavedMessages({ address, chats, open, onClose, onMessage
           </SheetScrollView>
         </GlassModal>
       </View>
+      </SwipeBackBoundary>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

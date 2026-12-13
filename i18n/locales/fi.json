@@ -491,7 +491,7 @@
     "5f39eb0d1c20": "Tencent, tarkka geometria yhdestä kuvasta",
     "60232c175e02": "Julkaise kuva",
     "602a5e69c302": "Lisäosa",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Vahvistus peruutettu",
     "6157bb4bd99f": "Paras päättely $$",
     "621b82d1da33": "Monimutkaiset yksityiskohdat ja hallittu kuvankäsittely",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Hei",
     "c46b4f8cd3f8": "{{value1}} tilaus ei vahvistunut",
     "c46d35c14eac": "Yli kasvattanut modernistinen talo, joka on vallannut sammalet",
-    "c4e568f92ce6": "Ensöön näkökulma aseesta läpi Claude of Duty -pelimaailman",
+    "c4e568f92ce6": "Ensöön näkökulma aseesta läpi Riftoff -pelimaailman",
     "c4f2afd3b81d": "Kukka-astia yksinkertaisen seinän edessä",
     "c520795421e6": "Ei voitu suorittaa DEX-toimintoa",
     "c52709757760": "Tanska",
@@ -3033,6 +3033,7 @@
     "staking": "Panostus",
     "superpowers": "Supervoimat",
     "governance": "Hallinto",
+    "moderation": "Moderointi",
     "dao": "DAO",
     "careers": "Urat",
     "glossary": "Sanasto",
@@ -3047,6 +3048,7 @@
     "affiliate": "Kumppanuus",
     "ads": "Mainokset",
     "prompt": "Kehote",
+    "feedBuilder": "Syötteen rakentaja",
     "tv": "Suora TV",
     "arcade": "Pelihalli",
     "converter": "Muunnin",
@@ -7940,7 +7942,7 @@
     "participants": "Osallistujat",
     "moderators": "Moderaattorit",
     "bannedUsers": "Estetyt käyttäjät",
-    "work": "Työ",
+    "work": "Palkkiot",
     "usernames": "Käyttäjänimet",
     "accounts": "Tilit",
     "stores": "Kaupat",
@@ -8830,6 +8832,28 @@
     "loadFailed": "Tapahtumia ei voitu ladata"
   },
   "stats": {
+    "ledger": {
+      "allTime": "kaikki aika",
+      "title": "Tulotilinpäätös",
+      "subtitle": "Jokainen tulos, joka on tuloslukemassa, linkki tarkistaa",
+      "error": "Tilinpäätös ei saatu lataettua heti.",
+      "all": "Kaikki",
+      "summary": "{{entries}} sisältöjä · {{total}} · {{proven}} on-chaintilinpäätöksellä · {{range}}",
+      "empty": "Tätä ikkunassa ei ole vielä tuloja.",
+      "payments": "{{n}} maksua päivässä",
+      "paymentOne": "1 maksu päivässä",
+      "private": "Off-chain-tiedot",
+      "more": "Näytä lisää ({{left}} jätetty)",
+      "addresses": "Osoitteet tarkistaa",
+      "footnote": "On-chaintilinpäätöksellä linkki itse tilinpäätökseen. Korttimaksut ja suunnitelman laskut eivät ole julkisia, joten ne näkyvät jokaisen päivän yhteensä ja niiden määrä, jotka muodostivat sen. Arvot Yhdysvaltain dollareissa käytetään historiaa varten päivän hintaa ja tokenia maksuja varten tänään hintaa, kuten kuvataan \"Mitä lasketaan\".",
+      "missing": "Ei ole tässä kirjanpitoa nyt, koska ne eivät voineet luettavaksi: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-verotuskirja",
+      "subtitle": "Jokainen polttaminen, omistajapalkkio ja toimintapalkkio vuosilta 2021–23, linkki tarkistaa sen",
+      "summary": "{{entries}} rivit · {{total}} BNB-arvolla jokaisella päivällä · jokainen rivi tarkistettavissa BscScanissa",
+      "empty": "Ei ole mitään näytettävää tässä."
+    },
     "agents": {
       "title": "MCP-agentit",
       "total": "Yhteensä",
@@ -14721,12 +14745,12 @@
         "intro": "Viisi peliä pyörii Riftnissa selainvälilehdessä – ei asennettavaa, ei ostettavaa.",
         "steps": {
           "1": "Avaa 'Peliareena' sivupalkista.",
-          "2": "Valitse peli: King's Gambit (3D-shakki online-Elo-listalla), Claude of Duty (ampuja, joka luo oman taiteensa latautuessaan), Jungle Trail (proseduraalinen sademetsäkävely), Street Slayer (Riftnille tehty beat 'em up) tai Chartopia (käveltävä kauppalattia).",
+          "2": "Valitse peli: King's Gambit (3D-shakki online-Elo-listalla), Riftoff (ampuja, joka luo oman taiteensa latautuessaan), Jungle Trail (proseduraalinen sademetsäkävely), Street Slayer (Riftnille tehty beat 'em up) tai Chartopia (käveltävä kauppalattia).",
           "3": "Pelaa välilehdellä. King's Gambit ja Street Slayer pitävät yllä tulostaulukoita.",
           "4": "Chartopia pyörii myös VR-lasien kautta WebXR:llä."
         },
         "tips": {
-          "1": "Kaksi niistä piiloutuu ulkoasuteemojen sisään – aseta sovellus War-teemaan Claude of Dutyä varten tai Jungle-teemaan Jungle Trailia varten.",
+          "1": "Kaksi niistä piiloutuu ulkoasuteemojen sisään – aseta sovellus War-teemaan Riftoffä varten tai Jungle-teemaan Jungle Trailia varten.",
           "2": "Jokaisella pelillä on oma jakokorttinsa, joten linkki yhteen niistä avautuu oikein missä tahansa julkaisetkin sen."
         }
       },
@@ -17444,5 +17468,15 @@
     "donePlan": "{{count}} julkaisua ajastettiin. Katso Ajastettu",
     "doneSpacingOn": "Julkaisujeni väli on käytössä",
     "doneSpacingOff": "Julkaisujeni väli ei ole käytössä"
+  },
+  "votedOff": {
+    "title": "Julkaisusi äänestettiin pois etusivulta",
+    "first": "Julkaisusi ei enää näy etusivulla, sillä yhteisö ei pidä sisällöstäsi. Riftnissä moderointi on hajautettua, ja jokaisella tykkäyksellä ja ei-tykkäyksellä on merkitystä. Jos kaipaat vinkkejä parempaan sisältöön, kysy avustajaltasi!",
+    "second": "Tämä on jo toinen kerta, kun julkaisusi äänestetään pois etusivulta. Käyttäjät voivat laittaa avustajansa automaattisesti antamaan julkaisuillesi ei-tykkäyksiä, ja sinun voi olla vaikea päästä takaisin etusivulle",
+    "third": "Tilanne ei näytä kovin hyvältä, mutta älä huoli: niin kauan kuin sisältösi on laillista eikä vahingoita ketään tai alustan toimintaa, voit yhä käyttää sovellusta ja tavoittaa seuraajasi. Lohkoketjuun luomiasi julkaisuja ei myöskään voi sensuroida eikä koskaan poistaa!",
+    "askAssistant": "Kysy avustajaltani",
+    "seePost": "Näytä julkaisu",
+    "ok": "OK",
+    "assistantPrompt": "Julkaisuni äänestettiin pois etusivulta. Miten voin tehdä parempaa sisältöä?"
   }
 }

@@ -379,7 +379,14 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
         ) : (
           <>
             {!!shownBody && (
-              <Text className="text-white/80" style={{ fontSize: bodySize, lineHeight: Math.round(bodySize * 1.42) }}>
+              // Keyed by what it shows: on iPhone a line swapped to its translation in
+              // place kept the old text frame and drew one long line off the screen.
+              // A fresh Text lays the new words out (and wraps them) from scratch.
+              <Text
+                key={isTranslated ? `tr-${(translatedTexts.content || "").length}` : "orig"}
+                className="text-white/80"
+                style={{ fontSize: bodySize, lineHeight: Math.round(bodySize * 1.42), flexShrink: 1, alignSelf: "stretch" }}
+              >
                 {renderLinkedText(
                   isTranslated
                     ? stripDehubLinkMatches(translatedTexts.content || bodyText, dehubLinks).trim()

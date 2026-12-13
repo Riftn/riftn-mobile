@@ -1,9 +1,10 @@
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { tokenRefreshManager, setRefreshRetryDelaysForTests } from '../../libs/token-refresh';
 import {
   setRefreshToken, setTokenExpiresAt, setAuthToken,
   getAuthToken, getRefreshToken,
-  setAuthUser, setStoredSupabaseUserId, rememberVerifiedProfile, isVerifiedCachedProfile,
+  setAuthUser, getAuthUser, forgetAuthTokenCopy, setStoredSupabaseUserId, rememberVerifiedProfile, isVerifiedCachedProfile,
 } from '../../libs/auth.utils';
 
 const mockStore = SecureStore as jest.Mocked<typeof SecureStore> & {
@@ -18,6 +19,7 @@ const mockFetch = jest.fn();
 describe('libs/token-refresh', () => {
   beforeEach(() => {
     mockStore.__clear();
+    forgetAuthTokenCopy();
     mockFetch.mockReset();
     jest.clearAllMocks();
     setRefreshRetryDelaysForTests([]);
@@ -47,6 +49,27 @@ describe('libs/token-refresh', () => {
       await setAuthToken('opaque-token');
       expect(await tokenRefreshManager.dropBlendedSession()).toBe(false);
       expect(await getAuthToken()).toBe('opaque-token');
+    });
+
+    it('never stores another account over the live token', async () => {
+      await setAuthToken(jwtFor(B));
+      await setAuthUser({ address: B, username: 'bob' });
+      await setAuthUser({ address: A, username: 'alice' });
+      expect((await getAuthUser<any>())?.username).toBe('bob');
+    });
+
+    it('puts back the saved profile for the token instead of signing out', async () => {
+      await setAuthUser({ address: A, username: 'alice' });
+      await setAuthToken(jwtFor(B));
+      await AsyncStorage.setItem('@dehub_profiles_v1', JSON.stringify([{
+        id: 'addr:' + B, uid: null, address: B, name: null, username: 'bob', avatarUrl: null,
+        addedAt: 1, lastActiveAt: 1, badgeBalance: null,
+        session: { tokens: { auth_user: JSON.stringify({ address: B, username: 'bob' }) } },
+      }]));
+      expect(await tokenRefreshManager.dropBlendedSession()).toBe(false);
+      expect(await getAuthToken()).toBe(jwtFor(B));
+      expect((await getAuthUser<any>())?.username).toBe('bob');
+      await AsyncStorage.removeItem('@dehub_profiles_v1');
     });
   });
 

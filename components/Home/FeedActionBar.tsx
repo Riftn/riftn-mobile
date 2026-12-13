@@ -23,6 +23,8 @@ import { maybeShowReactionTip } from "../../libs/reaction-tip";
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { subscribePostTipped } from "../../libs/tip-events";
 import { TipGemIcon } from "./TipGemIcon";
+import { CommentedIcon } from "./CommentedIcon";
+import { useViewerCommentedPost } from "../../hooks/useViewerCommentedPost";
 import { DistributeIcon } from "../ui/DistributeIcon";
 import { getActiveTheme } from "../../theme/colors";
 import { useMetaGrey } from "../../theme/metaGrey";
@@ -290,6 +292,8 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   const heartTap = heartTapReaction(postHeart && reactionsEnabled, myReaction, liked, disliked);
 
   const viewerTipped = useViewerTippedPost(tokenId, viewerAddress);
+  // Lit like a liked thumb once this viewer has commented here.
+  const [viewerCommented, commentBurst] = useViewerCommentedPost(tokenId, viewerAddress);
   // Bumps each time this viewer tips this post, replaying the gem's swirl.
   // Per post: a tip on one post must not leave the gem lit on the next.
   const [tipBurst, setTipBurst] = useCellState(0, [tokenId]);
@@ -331,8 +335,12 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
   }, [heartTap, onReact, trayOpen, setTrayOpen, liked, disliked, reactionsEnabled, viewerAddress, onLike]);
   const tipIconLit = viewerTipped || tipBurst > 0;
   const tipIconNode = useMemo(
-    () => (tipIconLit ? <TipGemIcon tipped quiet burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={grey} /> : undefined),
+    () => (tipIconLit ? <TipGemIcon tipped burstKey={tipBurst} size={FEED_ICON_SIZE.tip} color={ICON_ACTIVE} /> : undefined),
     [tipIconLit, tipBurst, grey, themeValue],
+  );
+  const commentIconNode = useMemo(
+    () => (viewerCommented && tokenId != null ? <CommentedIcon size={FEED_ICON_SIZE.comment} color={ICON_ACTIVE} playKey={commentBurst} postId={String(tokenId)} /> : undefined),
+    [viewerCommented, commentBurst, tokenId, themeValue],
   );
   const shareIconNode = useMemo(
     () => (shareIconStyle === "distribute" ? <DistributeIcon size={FEED_ICON_SIZE.share} color={reposted ? ICON_ACTIVE : grey} strokeWidth={reposted ? 2.6 : 2} /> : undefined),
@@ -405,6 +413,8 @@ const FeedActionBarComponent: React.FC<FeedActionBarProps> = ({
         accessibilityLabel={t("postInfo.comments")}
         iconName="MessageSquare"
           iconSize={FEED_ICON_SIZE.comment}
+        iconNode={commentIconNode}
+        active={viewerCommented}
         inactiveColor={grey}
         countColor={grey}
         count={commentCount}

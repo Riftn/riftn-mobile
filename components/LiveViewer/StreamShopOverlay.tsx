@@ -18,7 +18,6 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
  * the live-checkout quote taken when the sheet opens.
  */
 
-import { DhbCoin } from "../common/DhbCoin";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import React, { memo, useCallback, useEffect, useState } from "react";
@@ -54,6 +53,8 @@ import { DHB_ADDRESSESS, ChainId } from "../../config/constants";
 import { useUser } from "../../context/AuthContext";
 import { storefrontSheet } from "../common/StorefrontGate";
 import WhenOpened from "../ui/WhenOpened";
+import { TokenAmount } from "../common/TokenAmount";
+import { useAppTokens } from "../../hooks/useAppTokens";
 
 /** Below this, say how many are left — urgency is only fair when it's true. */
 const LOW_STOCK_THRESHOLD = 10;
@@ -177,6 +178,13 @@ function CheckoutSheetInner({
   );
 
   const { getQuote, buy } = useLiveCheckout(tokenId, sendTransfer);
+  // Paying from the app balance: show it, and how many more tokens are needed.
+  const { data: appTokens } = useAppTokens(!!quote?.payWithTokens);
+  const tokenBalance = quote?.payWithTokens && appTokens ? Number(appTokens.balance) : null;
+  const tokensShort =
+    tokenBalance !== null && Number.isFinite(tokenBalance) && quote
+      ? Math.max(0, Math.ceil(quote.dhbAmount - tokenBalance))
+      : 0;
 
   // Re-quote on every open: a stream runs for hours and the host can re-price
   // or sell out mid-broadcast, so a stale quote is not one to charge against.
@@ -212,6 +220,7 @@ function CheckoutSheetInner({
     // A freeze must not strand a buyer who has already paid: confirming an
     // existing transfer moves no money, so it stays available.
     (!quote.paymentsFrozen || !!paidHash) &&
+    tokensShort === 0 &&
     !isSelf &&
     (!needsShipping || shipping.trim().length > 0) &&
     !buy.isPending;
@@ -266,9 +275,11 @@ function CheckoutSheetInner({
               <View className="flex-1 ml-3 justify-center">
                 {quote ? (
                   <>
-                    <Text className="text-white text-2xl font-bold">
-                      {money(quote.dhbAmount)} <DhbCoin />
-                    </Text>
+                    <TokenAmount
+                      amount={money(quote.dhbAmount)}
+                      size={20}
+                      style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "700" }}
+                    />
                     <Text className="text-zinc-500 text-xs mt-0.5">
                       ${money(quote.priceUsd)} USD
                     </Text>
@@ -293,7 +304,18 @@ function CheckoutSheetInner({
             {/* DHB is ERC20Pausable and paused right now. Saying so beats
                 opening a wallet to spend gas on a guaranteed revert. Read per
                 quote, so it clears itself once the token is unpaused. */}
-            {quote?.paymentsFrozen ? (
+            {quote?.tokensSoon ? (
+              <View className="rounded-2xl border border-white/10 bg-white/5 p-3 mb-4">
+                <Text className="text-white font-semibold text-xs">
+                  {t("stores.tokensSoon", "Paying with tokens opens shortly")}
+                </Text>
+                <Text className="text-zinc-400 text-xs mt-1">
+                  {t("stores.tokensSoonHint", "Nothing has been charged. Please try again in a little while.")}
+                </Text>
+              </View>
+            ) : null}
+
+            {quote?.paymentsFrozen && !quote.tokensSoon ? (
               <View className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 mb-4">
                 <Text className="text-amber-300 font-semibold text-xs">
                   {t("liveShop.transfersPaused")}
@@ -336,6 +358,19 @@ function CheckoutSheetInner({
                     className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm"
                   />
                 </View>
+                {tokenBalance !== null && Number.isFinite(tokenBalance) ? (
+                  <View className="flex-row flex-wrap items-center justify-between mb-4" style={{ gap: 6 }}>
+                    <Text className="text-zinc-400 text-xs">
+                      {t("stores.yourBalance", "Your balance")}{" "}
+                      <TokenAmount amount={money(tokenBalance)} size={12} style={{ color: "#D4D4D8", fontSize: 12 }} />
+                    </Text>
+                    {tokensShort > 0 ? (
+                      <Text className="text-red-400 text-xs font-semibold">
+                        {t("stores.needMoreTokens", { defaultValue: "You need {{amount}} more tokens", amount: money(tokensShort) })}
+                      </Text>
+                    ) : null}
+                  </View>
+                ) : null}
               </>
             ) : null}
           </ScrollView>
@@ -354,12 +389,16 @@ function CheckoutSheetInner({
               </>
             ) : (
               <Text className={canBuy ? "text-[#09090B] font-semibold" : "text-white/50 font-semibold"}>
-                {paidHash ? t("liveShop.retryConfirmation") : t("liveShop.buyNow")}
+                {paidHash
+                  ? t("liveShop.retryConfirmation")
+                  : quote?.payWithTokens
+                    ? t("stores.payWithTokens", "Pay with tokens")
+                    : t("liveShop.buyNow")}
               </Text>
             )}
           </TouchableOpacity>
 
-          {buy.isPending ? (
+          {buy.isPending && !quote?.payWithTokens ? (
             <Text className="text-zinc-500 text-[11px] text-center mt-2">
               {t("liveShop.dontClose")}
             </Text>

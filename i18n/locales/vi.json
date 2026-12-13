@@ -1,5 +1,23 @@
 {
-  "collected": {"tab": "Bộ sưu tập", "walletTitle": "NFT", "all": "Tất cả", "chains": "Mạng", "showOnProfile": "Hiện trên hồ sơ của tôi", "showOnProfileOn": "Mọi người có thể xem NFT của bạn trong tab Bộ sưu tập.", "showOnProfileOff": "Chỉ bạn mới xem được tab Bộ sưu tập.", "private": "Bộ sưu tập đang ẩn", "privateBody": "Người này giữ riêng các NFT họ sở hữu.", "error": "Hiện không đọc được NFT", "emptyOwn": "Ví của bạn chưa có NFT nào", "empty": "Chưa có NFT nào", "emptyBody": "NFT trên BNB, Base, Ethereum, Polygon và Robinhood sẽ hiện ở đây.", "someFailed": "Hiện không đọc được {{chains}}.", "more": "Xem thêm", "settingsTitle": "Hiện NFT của tôi trên hồ sơ", "settingsDesc": "Tab Bộ sưu tập liệt kê các NFT ví của bạn có trên mọi mạng."},
+  "collected": {
+    "tab": "Bộ sưu tập",
+    "walletTitle": "NFT",
+    "all": "Tất cả",
+    "chains": "Mạng",
+    "showOnProfile": "Hiện trên hồ sơ của tôi",
+    "showOnProfileOn": "Mọi người có thể xem NFT của bạn trong tab Bộ sưu tập.",
+    "showOnProfileOff": "Chỉ bạn mới xem được tab Bộ sưu tập.",
+    "private": "Bộ sưu tập đang ẩn",
+    "privateBody": "Người này giữ riêng các NFT họ sở hữu.",
+    "error": "Hiện không đọc được NFT",
+    "emptyOwn": "Ví của bạn chưa có NFT nào",
+    "empty": "Chưa có NFT nào",
+    "emptyBody": "NFT trên BNB, Base, Ethereum, Polygon và Robinhood sẽ hiện ở đây.",
+    "someFailed": "Hiện không đọc được {{chains}}.",
+    "more": "Xem thêm",
+    "settingsTitle": "Hiện NFT của tôi trên hồ sơ",
+    "settingsDesc": "Tab Bộ sưu tập liệt kê các NFT ví của bạn có trên mọi mạng."
+  },
   "dmVideo": {
     "cover": "Ảnh bìa",
     "trim": "Cắt",
@@ -520,7 +538,7 @@
     "5f39eb0d1c20": "Tencent, hình học sắc nét từ một hình ảnh",
     "60232c175e02": "Đăng hình ảnh",
     "602a5e69c302": "tập tin đính kèm",
-    "60b676c3ea06": "Claude của Trách nhiệm",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Xác minh bị hủy bỏ",
     "6157bb4bd99f": "Lý do tốt nhất $$",
     "621b82d1da33": "Chi tiết phức tạp và chỉnh sửa hình ảnh có kiểm soát",
@@ -2174,7 +2192,7 @@
     "c43f56b9807e": "Giáng sinh",
     "c46b4f8cd3f8": "Đơn hàng {{value1}} không xác nhận",
     "c46d35c14eac": "Ngôi nhà hiện đại mọc um tùm được khai hoang bởi dương xỉ",
-    "c4e568f92ce6": "Góc nhìn thứ nhất xuống một vũ khí trên địa hình được tạo theo thủ tục của Claude of Duty",
+    "c4e568f92ce6": "Góc nhìn thứ nhất xuống một vũ khí trên địa hình được tạo theo thủ tục của Riftoff",
     "c4f2afd3b81d": "Một cây thực vật trong chậu đứng trước một bức tường trắng đơn giản.",
     "c520795421e6": "Không thể hoàn tất thao tác DEX",
     "c52709757760": "Đan Mạch",
@@ -3122,6 +3140,7 @@
     "staking": "Đặt cọc (hoặc \"Staking\")",
     "superpowers": "Cháu nghĩ cháu có... siêu năng lực.",
     "governance": "Quản trị",
+    "moderation": "Kiểm duyệt",
     "dao": "DAO",
     "careers": "Tuyển dụng",
     "glossary": "Bảng thuật ngữ",
@@ -3136,6 +3155,7 @@
     "affiliate": "Tiếp thị liên kết",
     "ads": "Quảng cáo",
     "prompt": "Lời nhắc",
+    "feedBuilder": "Trình tạo bảng tin",
     "tv": "TV Trực tiếp",
     "arcade": "Arcade",
     "converter": "Bộ chuyển đổi",
@@ -7999,7 +8019,7 @@
     "participants": "Người tham gia",
     "moderators": "Người kiểm duyệt",
     "bannedUsers": "Người dùng bị cấm",
-    "work": "Việc làm",
+    "work": "Tiền thưởng",
     "usernames": "Tên người dùng",
     "accounts": "Tài khoản",
     "stores": "Cửa hàng",
@@ -8889,6 +8909,28 @@
     "loadFailed": "Không tải được sự kiện"
   },
   "stats": {
+    "ledger": {
+      "allTime": "mọi lúc",
+      "title": "Sổ cái doanh thu",
+      "subtitle": "Mỗi mục nhập đằng sau con số doanh thu, với một liên kết để kiểm tra nó",
+      "error": "Không thể tải sổ cái ngay bây giờ.",
+      "all": "Tất cả",
+      "summary": "{{entries}} mục · {{total}} · {{proven}} với giao dịch trên chuỗi · {{range}}",
+      "empty": "Không có mục nhập doanh thu trong cửa sổ này.",
+      "payments": "{{n}} thanh toán ngày hôm đó",
+      "paymentOne": "1 giao dịch trong ngày",
+      "private": "bản ghi ngoài chuỗi",
+      "more": "Hiển thị thêm ({{left}} trái)",
+      "addresses": "Địa chỉ kiểm tra",
+      "footnote": "Các mục ghi trên blockchain liên kết đến giao dịch chính mình. Các giao dịch thẻ và hóa đơn kế hoạch không có hồ sơ công khai, vì vậy chúng xuất hiện như tổng số tiền mỗi ngày và số lượng giao dịch đã tạo ra nó. Số lượng trong USD sử dụng giá trên ngày cho lịch sử và giá ngày hôm nay cho các giao dịch token trực tuyến, như mô tả ở \"Điều gì được tính\".",
+      "missing": "Không có trong sổ cái này lúc này vì chúng không thể đọc được: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Sổ cái thuế token",
+      "subtitle": "Mỗi lần tiêu hủy, thanh toán cho người nắm giữ và hoạt động từ năm 2021-23, với liên kết để kiểm tra",
+      "summary": "{{entries}} dòng · {{total}} tại giá BNB trên mỗi ngày · mỗi dòng có thể kiểm tra trên BscScan",
+      "empty": "Không có gì để hiển thị ở đây."
+    },
     "agents": {
       "title": "Các tác nhân MCP",
       "total": "Tổng cộng",
@@ -14885,12 +14927,12 @@
         "intro": "Năm trò chơi chạy bên trong Riftn trong một tab trình duyệt — không cần cài đặt, không cần mua.",
         "steps": {
           "1": "Mở 'Arcade' trong thanh bên.",
-          "2": "Chọn một trò chơi: King's Gambit (cờ vua 3D với thang xếp hạng Elo trực tuyến), Claude of Duty (một game bắn súng tự tạo nghệ thuật của riêng nó khi tải), Jungle Trail (một chuyến đi bộ trong rừng nhiệt đới theo quy trình), Street Slayer (một game đối kháng được tạo cho Riftn) hoặc Chartopia (một sàn giao dịch có thể đi bộ).",
+          "2": "Chọn một trò chơi: King's Gambit (cờ vua 3D với thang xếp hạng Elo trực tuyến), Riftoff (một game bắn súng tự tạo nghệ thuật của riêng nó khi tải), Jungle Trail (một chuyến đi bộ trong rừng nhiệt đới theo quy trình), Street Slayer (một game đối kháng được tạo cho Riftn) hoặc Chartopia (một sàn giao dịch có thể đi bộ).",
           "3": "Chơi trong tab. King's Gambit và Street Slayer giữ bảng xếp hạng.",
           "4": "Chartopia cũng chạy trên tai nghe VR thông qua WebXR."
         },
         "tips": {
-          "1": "Hai trong số chúng ẩn trong các chủ đề giao diện — đặt ứng dụng thành War cho Claude of Duty, hoặc Jungle cho Jungle Trail.",
+          "1": "Hai trong số chúng ẩn trong các chủ đề giao diện — đặt ứng dụng thành War cho Riftoff, hoặc Jungle cho Jungle Trail.",
           "2": "Mỗi trò chơi có thẻ chia sẻ riêng, vì vậy một liên kết đến một trò chơi sẽ hiển thị đúng ở bất kỳ đâu bạn đăng nó."
         }
       },
@@ -17402,5 +17444,15 @@
   },
   "notes": {
     "replyTo": "Trả lời {{name}}…"
+  },
+  "votedOff": {
+    "title": "Bài đăng của bạn đã bị loại khỏi Trang chủ",
+    "first": "Bài đăng của bạn không còn hiển thị trên bảng tin trang chủ nữa; cộng đồng không thích nội dung của bạn. Riftn vận hành hệ thống kiểm duyệt phi tập trung, trong đó mỗi lượt thích và không thích đều được tính. Để biết mẹo tạo nội dung tốt hơn, hãy trao đổi với trợ lý của bạn!",
+    "second": "Đây là lần thứ hai bài đăng của bạn bị loại khỏi bảng tin trang chủ. Người dùng có thể dùng trợ lý của họ để tự động không thích bài đăng của bạn và bạn có thể sẽ khó xuất hiện lại trên bảng tin trang chủ",
+    "third": "Tình hình có vẻ không khả quan lắm, nhưng đừng lo: miễn là nội dung của bạn hợp pháp, không gây hại cho ai và không làm ảnh hưởng đến tính toàn vẹn của nền tảng, bạn vẫn có thể dùng ứng dụng và tiếp cận những người theo dõi mình. Các bài đăng bạn đúc lên blockchain cũng có khả năng chống kiểm duyệt và không bao giờ bị xóa!",
+    "askAssistant": "Hỏi trợ lý của tôi",
+    "seePost": "Xem bài đăng",
+    "ok": "Được",
+    "assistantPrompt": "Bài đăng của tôi đã bị loại khỏi bảng tin trang chủ. Làm thế nào để tôi tạo nội dung tốt hơn?"
   }
 }

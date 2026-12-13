@@ -20,7 +20,7 @@ import { KeepDarkScope } from "../../libs/jsx/tone";
  */
 export type NoteMode = "voice" | "video";
 const MODE_KEY = "chat-note-mode";
-const HOLD_MS = 220;
+const HOLD_MS = 380;
 const LOCK_PX = 64;
 export const VIDEO_NOTE_MS = 60_000;
 

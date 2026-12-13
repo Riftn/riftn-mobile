@@ -494,7 +494,7 @@
     "5f39eb0d1c20": "Tencent, skarp geometri från en bild",
     "60232c175e02": "Publicera bild",
     "602a5e69c302": "Bilaga",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifiering avbruten",
     "6157bb4bd99f": "Bästa resonemang $$",
     "621b82d1da33": "Intrikata detalj och kontrollerade bildredigeringar",
@@ -2150,7 +2150,7 @@
     "c43f56b9807e": "Juli",
     "c46b4f8cd3f8": "{{value1}} beställning bekräftades inte",
     "c46d35c14eac": "Ett överväxt modernistiskt hus återfångat av ferns",
-    "c4e568f92ce6": "Första-persons vy nerför ett vapen över den procedurerade terrängen av Claude of Duty",
+    "c4e568f92ce6": "Första-persons vy nerför ett vapen över den procedurerade terrängen av Riftoff",
     "c4f2afd3b81d": "en kruka med en planta mot en enkel vägg",
     "c520795421e6": "Kunde inte slutföra DEX-åtgärden",
     "c52709757760": "Danmark",
@@ -3037,6 +3037,7 @@
     "staking": "Insats",
     "superpowers": "Superkrafter",
     "governance": "Styrning",
+    "moderation": "Moderering",
     "dao": "DAO",
     "careers": "Karriär",
     "glossary": "Ordlista",
@@ -3051,6 +3052,7 @@
     "affiliate": "Partner",
     "ads": "Annonser",
     "prompt": "Styr",
+    "feedBuilder": "Flödesbyggare",
     "tv": "Live-TV",
     "arcade": "Arkad",
     "converter": "Omvandlare",
@@ -7982,7 +7984,7 @@
     "participants": "Deltagare",
     "moderators": "Moderatorer",
     "bannedUsers": "Bannlysta användare",
-    "work": "Arbete",
+    "work": "Belöningar",
     "usernames": "Användarnamn",
     "accounts": "Konton",
     "stores": "Butiker",
@@ -8872,6 +8874,28 @@
     "loadFailed": "Det gick inte att läsa in evenemang"
   },
   "stats": {
+    "ledger": {
+      "allTime": "alltid",
+      "title": "Intäktsbokföring",
+      "subtitle": "Varje post bakom intäktsfiguren, med en länk för att kontrollera den",
+      "error": "Bokföringen kunde inte laddas just nu.",
+      "all": "Alla",
+      "summary": "{{entries}} poster · {{total}} · {{proven}} med en on-chain-transaktion · {{range}}",
+      "empty": "Inga intäktsposter i detta fönster.",
+      "payments": "{{n}} betalningar den dagen",
+      "paymentOne": "1 betalning den dagen",
+      "private": "off-chain-register",
+      "more": "Vis mer ({{left}} kvar)",
+      "addresses": "Adresser att kontrollera",
+      "footnote": "On-chain-posterna länkar till transaktionen själv. Kreditkortbetalningar och planinvoicer har inget offentligt register, så de visas som varje dags total och hur många betalningar som uppgjorde den. Belopp i USD använder priset den dagen för historik och dagens pris för live tokens, som beskrivs under ”Vad som räknas”.",
+      "missing": "Inte i denna bokföring just nu eftersom de inte kunde läsas: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-skattens bokföring",
+      "subtitle": "Varje bränning, innehavarinbetalning och driftsbetalning från 2021–23, med en länk för att kontrollera det",
+      "summary": "{{entries}} rader · {{total}} till BNB-priset varje dag · varje rad kontrollerbar på BscScan",
+      "empty": "Inget att visa här."
+    },
     "agents": {
       "title": "MCP-agenter",
       "total": "Totalt",
@@ -14755,12 +14779,12 @@
         "intro": "Fem spel körs inuti Riftn i en webbläsarflik — inget att installera, inget att köpa.",
         "steps": {
           "1": "Öppna 'Arkadhall' i sidomenyn.",
-          "2": "Välj ett spel: King's Gambit (3D-schack med en online Elo-stege), Claude of Duty (en shooter som genererar sin egen grafik när den laddas), Jungle Trail (en procedurell regnskogsvandring), Street Slayer (en beat 'em up gjord för Riftn) eller Chartopia (en promenadvänlig handelsgolv).",
+          "2": "Välj ett spel: King's Gambit (3D-schack med en online Elo-stege), Riftoff (en shooter som genererar sin egen grafik när den laddas), Jungle Trail (en procedurell regnskogsvandring), Street Slayer (en beat 'em up gjord för Riftn) eller Chartopia (en promenadvänlig handelsgolv).",
           "3": "Spela i fliken. King's Gambit och Street Slayer har topplistor.",
           "4": "Chartopia körs också i ett VR-headset via WebXR."
         },
         "tips": {
-          "1": "Två av dem gömmer sig inuti utseendesteman — ställ in appen på War för Claude of Duty, eller Jungle för Jungle Trail.",
+          "1": "Två av dem gömmer sig inuti utseendesteman — ställ in appen på War för Riftoff, eller Jungle för Jungle Trail.",
           "2": "Varje spel har sitt eget delningskort, så en länk till ett vecklas ut ordentligt var du än postar den."
         }
       },
@@ -17337,6 +17361,16 @@
   },
   "notes": {
     "replyTo": "Svara till {{name}}…"
+  },
+  "votedOff": {
+    "title": "Ditt inlägg röstades bort från startsidan",
+    "first": "Ditt inlägg visas inte längre i flödet på startsidan, communityn gillar inte ditt innehåll. Riftn använder decentraliserad moderering där varje gilla- och ogilla-markering räknas. Be din assistent om tips på hur du kan skapa bättre innehåll!",
+    "second": "Det här är andra gången ditt inlägg har röstats bort från flödet på startsidan. Användare kan automatiskt ogilla dina inlägg med hjälp av sin assistent, och det kan bli svårt för dig att komma tillbaka till startsidan",
+    "third": "Det ser inte så bra ut, men oroa dig inte: så länge ditt innehåll är lagligt och inte skadar någon eller plattformens integritet kan du fortfarande använda appen och nå dina följare. Inlägg som du myntar på blockkedjan är dessutom censurresistenta och kan aldrig tas bort!",
+    "askAssistant": "Fråga min assistent",
+    "seePost": "Visa inlägg",
+    "ok": "OK",
+    "assistantPrompt": "Mitt inlägg röstades bort från flödet på startsidan. Hur kan jag skapa bättre innehåll?"
   },
   "postSpacing": {
     "spacedTitle": "Borta i tankar"

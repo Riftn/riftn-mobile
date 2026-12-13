@@ -132,9 +132,9 @@ describe('home feed on FlashList: rows', () => {
 
   // The shorts rail is a row of its own too, so a recycled post cell never
   // grows a carousel it did not have. Home 'all' tab only.
-  it('keeps the opening shorts rail and adds the scheduled sixth-post row', () => {
+  it('skips the opening rail and keeps the scheduled sixth-post row', () => {
     expect([...build([0, 1, 2, 3, 4, 5].map(post), true, [[{}], [{}]])].map((r: any) => r.__listKey)).toEqual([
-      '__feed-header', 'k0', '__shorts-0-0', 'k1', 'k2', 'k3', 'k4', '__suggested-accounts', 'k5', '__shorts-0-1',
+      '__feed-header', 'k0', 'k1', 'k2', 'k3', 'k4', '__suggested-accounts', 'k5', '__shorts-0-0',
     ]);
     expect([...build([0, 1, 2].map(post))].some((r: any) => r.__synthetic === 'shorts')).toBe(false);
     expect([...build([0, 1, 2, 3, 4, 5].map(post), true, [])].some((r: any) => r.__synthetic === 'shorts')).toBe(false);
@@ -144,10 +144,10 @@ describe('home feed on FlashList: rows', () => {
   // as empty tiles, so the posts under them are never pushed down.
   it('holds the shorts rows while the rail is on its way', () => {
     expect([...build([0, 1, 2, 3, 4, 5].map(post), true, [], true)].map((r: any) => r.__listKey)).toEqual([
-      '__feed-header', 'k0', '__shorts-seat-0', 'k1', 'k2', 'k3', 'k4', '__suggested-accounts', 'k5', '__shorts-seat-1',
+      '__feed-header', 'k0', 'k1', 'k2', 'k3', 'k4', '__suggested-accounts', 'k5', '__shorts-seat-0',
     ]);
     expect([...build([0, 1, 2, 3, 4, 5].map(post), true, [[{}]], true)].map((r: any) => r.__listKey)).toEqual([
-      '__feed-header', 'k0', '__shorts-0-0', 'k1', 'k2', 'k3', 'k4', '__suggested-accounts', 'k5', '__shorts-seat-1',
+      '__feed-header', 'k0', 'k1', 'k2', 'k3', 'k4', '__suggested-accounts', 'k5', '__shorts-0-0',
     ]);
     expect([...build([0, 1, 2].map(post), false, [], true)].some((r: any) => r.__synthetic === 'shorts')).toBe(false);
     const renderItem = slice(feed, '  const renderItem = useCallback<ListRenderItem<FeedRow>>(', '  // One fixed-height slot');

@@ -34,6 +34,7 @@ import { claimLockScreen, releaseLockScreen, type LockScreenTrack } from "./lock
 import { createLogger } from "./logger";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { stopActivePreview } from "./previewRegistry";
+import { visualActivity } from "./visualActivity";
 
 const log = createLogger("audio-post-playback");
 
@@ -47,14 +48,21 @@ const LOCK_SCREEN_CONTROLS = { showSeekForward: true, showSeekBackward: true };
 const SEEK_SETTLE_MS = 600;
 
 /**
+ * How often the native player reports its playhead. Every tick wakes the
+ * JavaScript thread and re-renders the corner player, so this is the price of
+ * a song per second of listening: four a second keeps the scrubber moving
+ * (it glides between ticks) at a fraction of the ten it used to be.
+ */
+export const STATUS_TICK_MS = 250;
+
+/**
  * How many consecutive status ticks may disagree with the published play
  * state before it is corrected. The lock screen pauses the native player
  * without going through here, so `status.playing` has to be believed — but a
  * player reports not-playing while it buffers, so a single sample means
- * nothing. Ticks are 100ms apart; four of them is the same 400ms the stage
- * engine settled on.
+ * nothing. Two ticks 250ms apart is about the 400ms the stage engine settled on.
  */
-const PLAYING_DISAGREE_SAMPLES = 4;
+const PLAYING_DISAGREE_SAMPLES = 2;
 
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0);
 
@@ -109,21 +117,57 @@ const IDLE: AudioPostPlaybackState = {
 
 let crossfadeSeconds = 0;
 let state: AudioPostPlaybackState = IDLE;
+/**
+ * The same state without the playhead ticks: it only changes when something
+ * other than the position does. A card that is scrolled away, or a phone with
+ * the screen off, reads this one and is not re-rendered four times a second.
+ */
+let coarse: AudioPostPlaybackState = IDLE;
 const subscribers = new Set<(next: AudioPostPlaybackState) => void>();
+const coarseSubscribers = new Set<() => void>();
+
+const TICK_KEYS = new Set<keyof AudioPostPlaybackState>(["progress", "currentTime"]);
 
 function publish(patch: Partial<AudioPostPlaybackState>) {
   const next = { ...state, ...patch };
   let changed = false;
+  let coarseChanged = false;
   for (const key of Object.keys(next) as (keyof AudioPostPlaybackState)[]) {
     if (next[key] !== state[key]) {
       changed = true;
-      break;
+      if (!TICK_KEYS.has(key)) {
+        coarseChanged = true;
+        break;
+      }
     }
   }
   if (!changed) return;
   state = next;
+  if (coarseChanged) {
+    coarse = state;
+    for (const notify of coarseSubscribers) notify();
+  }
   for (const notify of subscribers) notify(state);
 }
+
+/**
+ * Off screen nothing shows the playhead, so the ticks are not published at
+ * all: no corner-player render, no card render, no profile listener. The
+ * native player still plays, and the lock screen reads its own position.
+ * Coming back publishes where the track is now.
+ */
+let appForeground = visualActivity.isAppForeground();
+visualActivity.subscribe(() => {
+  const next = visualActivity.isAppForeground();
+  if (next === appForeground) return;
+  appForeground = next;
+  if (!next || !player || !state.tokenId) return;
+  try {
+    if (player.isLoaded && player.duration > 0) {
+      publish({ currentTime: player.currentTime, progress: clamp01(player.currentTime / player.duration) });
+    }
+  } catch {}
+});
 
 let player: AudioPlayer | null = null;
 let statusSub: EventSubscription | null = null;
@@ -184,8 +228,10 @@ function onStatus(status: AudioStatus) {
   }
 
   if (status.duration > 0 && Date.now() - lastSeekAt > SEEK_SETTLE_MS) {
-    patch.currentTime = status.currentTime;
-    patch.progress = clamp01(status.currentTime / status.duration);
+    if (appForeground) {
+      patch.currentTime = status.currentTime;
+      patch.progress = clamp01(status.currentTime / status.duration);
+    }
     maybeStartCrossfade(status);
   }
 
@@ -295,7 +341,7 @@ function startTrack(handover: AudioPostHandover) {
   let p = handover.player;
   if (!p) {
     try {
-      p = createAudioPlayer({ uri: track.audioUrl }, { updateInterval: 100 });
+      p = createAudioPlayer({ uri: track.audioUrl }, { updateInterval: STATUS_TICK_MS });
     } catch (e) {
       log.error("Could not create the player", e);
       stopAudioPost();
@@ -580,7 +626,7 @@ function maybeStartCrossfade(status: AudioStatus) {
   const track = queue[order[nextPos]];
   let to: AudioPlayer;
   try {
-    to = createAudioPlayer({ uri: track.audioUrl }, { updateInterval: 100 });
+    to = createAudioPlayer({ uri: track.audioUrl }, { updateInterval: STATUS_TICK_MS });
   } catch (e) {
     log.warn("Could not start the next track early", e);
     return;
@@ -652,14 +698,28 @@ function subscribeToPlayback(notify: () => void) {
   };
 }
 
+function subscribeToCoarse(notify: () => void) {
+  coarseSubscribers.add(notify);
+  return () => {
+    coarseSubscribers.delete(notify);
+  };
+}
+
 /**
  * The popped-out post as one card sees it: the live state while the corner
  * player holds this card's track, the idle state otherwise. The playhead is
- * published ten times a second, and a card whose track is not the one playing
- * has no use for those ticks, so it is not re-rendered by them.
+ * published four times a second, and a card whose track is not the one
+ * playing has no use for those ticks, so it is not re-rendered by them.
+ * Neither is a card that is off screen (`live` false): it gets play state,
+ * track and duration, and the playhead from the moment it comes back.
  */
-export function useAudioPostPlaybackFor(tokenId: string): AudioPostPlaybackState {
-  return useSyncExternalStore(subscribeToPlayback, () => (state.tokenId === tokenId ? state : IDLE));
+export function useAudioPostPlaybackFor(tokenId: string, live = true): AudioPostPlaybackState {
+  return useSyncExternalStore(
+    live ? subscribeToPlayback : subscribeToCoarse,
+    live
+      ? () => (state.tokenId === tokenId ? state : IDLE)
+      : () => (coarse.tokenId === tokenId ? coarse : IDLE),
+  );
 }
 
 /** The current state, for code that is not a component. */

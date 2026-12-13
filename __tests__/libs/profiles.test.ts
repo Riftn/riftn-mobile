@@ -239,6 +239,18 @@ describe('libs/profiles', () => {
       );
     });
 
+    it("never files another account's cached profile under this one", async () => {
+      await seedAccountB();
+      await adoptCurrentProfile();
+      // A profile fetch for A lands after the switch to B.
+      await SecureStore.setItemAsync('auth_user', JSON.stringify({ address: ADDR_A, username: 'alice', displayName: 'Alice' }));
+      await snapshotCurrentSession();
+      const saved = await getProfile(`addr:${ADDR_B.toLowerCase()}`);
+      expect(saved?.username).not.toBe('alice');
+      expect(saved?.name).not.toBe('Alice');
+      expect(JSON.parse(saved?.session?.tokens['auth_user'] ?? '{}').address).toBe(ADDR_B);
+    });
+
     it('ignores a half-established flow with no token', async () => {
       await setAuthMethod('local', ADDR_A);
       await adoptCurrentProfile();

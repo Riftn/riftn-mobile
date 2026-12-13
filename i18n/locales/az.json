@@ -494,7 +494,7 @@
     "5f39eb0d1c20": "Tencent, şəkillərin birindən tərtibat",
     "60232c175e02": "Təsvir yerləşdirin",
     "602a5e69c302": "qoşma",
-    "60b676c3ea06": "Vəzifə Klod",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Təsdiqləmə ləğv edildi",
     "6157bb4bd99f": "Ən yaxşı əsaslandırıcı $$",
     "621b82d1da33": "Mürəkkəb detallar və nəzarət olunan şəkillərin redaktəsi",
@@ -3033,6 +3033,7 @@
     "staking": "Mərc",
     "superpowers": "Super Güclər",
     "governance": "İdarəetmə",
+    "moderation": "Moderasiya",
     "dao": "DAO",
     "careers": "Karyera",
     "glossary": "Lüğət",
@@ -3047,6 +3048,7 @@
     "affiliate": "Tərəfdaş",
     "ads": "Reklamlar",
     "prompt": "Tənzimlə",
+    "feedBuilder": "Lent qurucusu",
     "tv": "Canlı TV",
     "arcade": "Arkada",
     "converter": "Konvertor",
@@ -7940,7 +7942,7 @@
     "participants": "İştirakçılar",
     "moderators": "Moderatorlar",
     "bannedUsers": "Bloklanmış istifadəçilər",
-    "work": "İş",
+    "work": "Mükafatlar",
     "usernames": "İstifadəçi adları",
     "accounts": "Hesablar",
     "stores": "Mağazalar",
@@ -8830,6 +8832,28 @@
     "loadFailed": "Tədbirlər yüklənmədi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "bütün zaman",
+      "title": "Gəlir dəftəri",
+      "subtitle": "Gəlir rəqəminin arkasındakı hər bir qeyd, onu nəzarət etmək üçün bir linklə",
+      "error": "Dəftər şimdi yüklənə bilmədi.",
+      "all": "Hamısı",
+      "summary": "{{entries}} qeyd · {{total}} · {{proven}}da blockchain transaksiyası olan · {{range}}",
+      "empty": "Bu zaman çərçivəsində gəlir qeydləri yoxdur.",
+      "payments": "{{n}} ödənişi həmin gün",
+      "paymentOne": "Həmin gün 1 ödəniş",
+      "private": "off-chain qeydlər",
+      "more": "Daha çox göstər ({{left}} qalmışdır)",
+      "addresses": "Yoxlamaq üçün ünvanlar",
+      "footnote": "Şəbəkədaxili girişlər əməliyyatın özü ilə əlaqələndirilir. Kart ödənişləri və plan fakturalarının heç bir ictimai qeydi yoxdur, buna görə də onlar hər günün cəmi kimi görünür və nə qədər ödəniş edib. ABŞ dolları ilə olan məbləğlər \"Hesablananlar\" bölməsində təsvir edildiyi kimi, tokenlər ödənişlərinin tarixçəsi və bugünkü qiymətindən istifadə edir.",
+      "missing": "Hazırda bu kitabçada deyil, çünki onları oxumaq mümkün deyil: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token vergi şnuru",
+      "subtitle": "2021-23-cü illərdə hər yandırma, sahib ödəməsi və əməliyyatlar üzrə ödəməni yoxlamaq üçün linki olan",
+      "summary": "{{entries}} sətir · hər günün BNB qiymətinə görə {{total}} · hər sətir BscScan-da yoxlanıla bilər",
+      "empty": "Burada göstəriləcək heç nə yoxdur."
+    },
     "agents": {
       "title": "MCP agentləri",
       "total": "Cəmi",
@@ -17444,5 +17468,15 @@
     "donePlan": "Planlaşdırılmış {{count}}. Planlaşdırılmışı gör",
     "doneSpacingOn": "Mənim postlarımı boşaltmaq açıqdır",
     "doneSpacingOff": "Mənim postlarımı boşaltmaq söndürülüb"
+  },
+  "votedOff": {
+    "title": "Paylaşımınız Ana səhifədən çıxarıldı",
+    "first": "Paylaşımınız artıq ana lentdə görünmür, icma məzmununuzu bəyənmir. Riftn mərkəzləşdirilməmiş moderasiya sistemindən istifadə edir və hər bəyənmə və bəyənməmə səs sayılır. Daha yaxşı məzmun hazırlamaqla bağlı məsləhətlər üçün köməkçinizlə danışın!",
+    "second": "Bu, paylaşımınızın ana lentdən çıxarılmasına ikinci dəfə səs verilməsidir. İstifadəçilər köməkçilərindən istifadə edərək paylaşımlarınızı avtomatik olaraq bəyənməyə bilər və ana lentə qayıtmaqda çətinlik çəkə bilərsiniz.",
+    "third": "İşlər yaxşı görünmür, amma narahat olmayın: məzmununuz qanuni olduğu, heç kimə və ya platformanın bütövlüyünə zərər vurmadığı müddətcə tətbiqdən istifadə etməyə və izləyicilərinizə çatmağa davam edə bilərsiniz. Blokçeynə zərb etdiyiniz paylaşımlar da senzura qarşı davamlıdır və heç vaxt silinə bilməz!",
+    "askAssistant": "Köməkçimə soruş",
+    "seePost": "Paylaşıma bax",
+    "ok": "Oldu",
+    "assistantPrompt": "Paylaşımım ana lentdən çıxarılmasına səs verildi. Daha yaxşı məzmunu necə hazırlaya bilərəm?"
   }
 }

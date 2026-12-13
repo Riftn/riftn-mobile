@@ -11,7 +11,9 @@ import { tokenLabel } from '../libs/token-label';
  */
 import WebPurchaseLink from "../components/common/WebPurchaseLink";
 import React, { useMemo, useState } from "react";
-import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, Pressable, StyleSheet, ActivityIndicator, Linking } from "react-native";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
+import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "../libs/post-license";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { formatPostDate, parsePostTimestamp } from "../i18n/post-timestamp";
@@ -51,6 +53,7 @@ import TranscriptSection from "../components/Post/TranscriptSection";
 import PostReactorsSection from "../components/Post/PostReactorsSection";
 import PostEditHistoryLine from "../components/Post/PostEditHistory";
 import PostStatsSection, { type StatsPart, type StatsRange } from "../components/Post/stats/PostStatsSection";
+import { rangeForDays } from "../libs/reach-sources";
 import { usePostStats } from "../components/Post/stats/PostStatsSheet";
 import { GlowTabs } from "../components/ui/GlowTabs";
 import { setPostStartTime } from "../libs/post-start-time";
@@ -115,6 +118,8 @@ export default function PostInfoScreen() {
   // Owner only: Post Info is split into tabs; one date range across them.
   const [infoTab, setInfoTab] = useState<StatsPart | "ownership">("overview");
   const [statsRange, setStatsRange] = useState<StatsRange>("30");
+  // 24 hours and Custom are Reach-only ranges (the other tabs count by the day).
+  const shownRange: StatsRange = infoTab === "reach" ? statsRange : rangeForDays(statsRange);
   const [savingVisibility, setSavingVisibility] = useState(false);
   const [buying, setBuying] = useState<FractionListing | null>(null);
   const [selling, setSelling] = useState<SellTarget | null>(null);
@@ -304,13 +309,23 @@ export default function PostInfoScreen() {
                 { id: "ownership", label: t("postStats.tabOwnership") },
               ]}
             />
-            {infoTab === "overview" || infoTab === "earnings" ? (
+            {infoTab === "overview" || infoTab === "earnings" || infoTab === "reach" ? (
               <GlowTabs<StatsRange>
-                value={statsRange}
+                value={shownRange}
                 onChange={setStatsRange}
-                tabs={[
+                tabs={infoTab === "reach" ? [
+                  // Reach counts by the hour, so it can say "last 24 hours";
+                  // six ranges there, so short labels keep them on one line.
+                  { id: "24h", label: t("postStats.rangeShort24h") },
+                  { id: "7", label: t("postStats.rangeShort7") },
+                  { id: "30", label: t("postStats.rangeShort30") },
+                  { id: "90", label: t("postStats.rangeShort90") },
+                  { id: "all", label: t("postStats.rangeShortAll") },
+                  { id: "custom", label: t("postStats.rangeCustom") },
+                ] : [
                   { id: "7", label: t("postStats.range7") },
                   { id: "30", label: t("postStats.range30") },
+                  { id: "90", label: t("postStats.range90") },
                   { id: "all", label: t("postStats.rangeAll") },
                 ]}
               />
@@ -383,7 +398,7 @@ export default function PostInfoScreen() {
         )}
 
         {/* The creator's own stats: reach, badges, watch time, signed in vs out */}
-        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} part={infoTab} range={statsRange} />}
+        {showStatsPanel && infoTab !== "ownership" && <PostStatsSection tokenId={tokenId} views={views} post={postSnapshot} part={infoTab} range={shownRange} />}
 
         {isLive && onTab("overview") && (
           <Section title={t("postInfo.streamInfo")}>
@@ -582,8 +597,9 @@ export default function PostInfoScreen() {
           </Section>
         )}
 
-        {/* Who reacted - only the author gets person rows */}
-        {isOwner && onTab("audience") && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
+        {/* Who reacted - only the author gets person rows. On the first tab
+            too, so the likes are there the moment Info opens. */}
+        {isOwner && onTab("overview", "audience") && tokenId != null && <PostReactorsSection tokenId={tokenId} />}
 
         {isPPV && DIGITAL_PURCHASES_ENABLED && onTab("earnings") && (
           <Section title={t("postInfo.payPerView")}>
@@ -611,6 +627,28 @@ export default function PostInfoScreen() {
             {!!tokenId && <PostEditHistoryLine tokenId={tokenId} />}
           </Section>
         )}
+
+        {/* License: how others may reuse it. Shown to everyone, same as web. */}
+        {onTab("overview") && (() => {
+          const license = parsePostLicense((post as { license?: string }).license);
+          const cc = ccLicense(license);
+          return (
+            <Section title={t("postLicense.label")}>
+              <Text style={styles.value} testID="post-info-license">{cc ? CC_LICENSE_NAMES[cc] : t("postLicense.allRightsReserved")}</Text>
+              <Text style={[styles.muted, { marginTop: 4 }]}>{t(`postLicense.desc.${license}`)}</Text>
+              {cc ? (
+                <Pressable
+                  onPress={() => { Linking.openURL(CC_LICENSE_URLS[cc]).catch(() => {}); }}
+                  accessibilityRole="link"
+                  hitSlop={8}
+                  style={({ pressed }) => [{ marginTop: 8, alignSelf: "flex-start" }, pressed && { opacity: 0.85 }]}
+                >
+                  <Text style={{ color: "#FFFFFF", fontSize: 13, fontWeight: "600", textDecorationLine: "underline" }}>{t("postLicense.view")}</Text>
+                </Pressable>
+              ) : null}
+            </Section>
+          );
+        })()}
 
         {onTab("overview") && !!post.videoUrl && (
           <TranscriptSection
@@ -647,6 +685,7 @@ export default function PostInfoScreen() {
           initialForKids={post.forKids}
           initialSpoilerText={post.spoilerText}
           initialQuotePolicy={post.quotePolicy}
+          initialLicense={(post as { license?: string }).license}
           initialReplyPolicy={post.replyPolicy}
           initialVisibility={(post as any).justMe ? "self" : (post as any).visibility}
           initialShopLinks={post.shopLinks}
@@ -698,7 +737,8 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
   // Same 8pt side inset as the ScreenHeader island above, so the cards and
   // the top pill share their left and right edges.
-  body: { paddingHorizontal: 8, paddingTop: 16, gap: 16, paddingBottom: 48 },
+  // Last card (Categories) clears the floating tab bar with a gap under it.
+  body: { paddingHorizontal: 8, paddingTop: 16, gap: 16, paddingBottom: TAB_BAR_CONTENT_INSET + 16 },
   section: {
     backgroundColor: "rgba(255,255,255,0.05)",
     borderColor: "rgba(255,255,255,0.1)",

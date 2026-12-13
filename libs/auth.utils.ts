@@ -210,6 +210,11 @@ const ESSENTIAL_USER_FIELDS = [
  * Only stores essential fields to stay under the 2KB limit
  */
 export async function setAuthUser<T = any>(user: T): Promise<void> {
+  // A profile fetch or balance update started for one account can finish after
+  // a switch put another account's token in place. Writing it then filed the
+  // old account's profile under the new token: the switcher showed the same
+  // person on two rows, and the next launch signed the account out.
+  if (user && typeof user === 'object' && !(await userMatchesLiveSession(user))) return;
   if (!user || typeof user !== 'object') {
     return SecureStore.setItemAsync(AUTH_USER_KEY, JSON.stringify(user));
   }
@@ -360,6 +365,29 @@ export function isTokenForCachedUser(user: any, token: string): boolean {
 }
 
 /** The wallet a Riftn access token was issued to, or null when it names none. */
+/** Addresses a cached user can be signed in as (smart account and owner wallet). */
+export function userAddresses(user: unknown): string[] {
+  const u = user as { address?: unknown; walletAddress?: unknown } | null;
+  return [u?.walletAddress, u?.address]
+    .filter((a): a is string => typeof a === 'string' && !!a)
+    .map((a) => a.toLowerCase());
+}
+
+/**
+ * False only when the live token names a wallet and the user is a different
+ * account. No token, or a token with no wallet claim, cannot disagree.
+ */
+export async function userMatchesLiveSession(user: unknown): Promise<boolean> {
+  try {
+    const issued = tokenAddress(await getAuthToken());
+    if (!issued) return true;
+    const addresses = userAddresses(user);
+    return !addresses.length || addresses.includes(issued);
+  } catch {
+    return true;
+  }
+}
+
 export function tokenAddress(token: string | null | undefined): string | null {
   if (!token) return null;
   const claimed = String(readTokenClaims(token)?.address || '').toLowerCase();

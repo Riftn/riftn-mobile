@@ -1,6 +1,6 @@
 import { ppvTokenLabel } from '../../libs/token-label';
 import WebPurchaseLink from "../common/WebPurchaseLink";
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import React, {
   useCallback,
   useEffect,
@@ -561,4 +561,15 @@ function PPVWebOnly(props: PPVModalProps) {
   return <WebPurchaseLink path={`/app/post/${props.tokenId}`} style={{ marginTop: 16 }} />;
 }
 
-export default DIGITAL_PURCHASES_ENABLED ? PPVModal : PPVWebOnly;
+/**
+ * The App Store build that sells Tokens through Apple unlocks posts priced in
+ * Tokens from the Tokens balance; anything priced in another coin or on
+ * Solana stays on the web.
+ */
+function PPVTokensOnly(props: PPVModalProps) {
+  const tokensOn = useAppTokensEnabled();
+  const inTokens = !isSolanaChain(props.paymentChainId) && (!props.tokenSymbol || isDhbSymbol(props.tokenSymbol));
+  return tokensOn && inTokens ? <PPVModal {...props} /> : <PPVWebOnly {...props} />;
+}
+
+export default DIGITAL_PURCHASES_ENABLED ? PPVModal : TOKEN_SPENDING_ENABLED ? PPVTokensOnly : PPVWebOnly;

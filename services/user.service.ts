@@ -62,12 +62,25 @@ export interface FollowListResponse {
 /** Params for getting follow list */
 export interface GetFollowListParams {
   address: string;
-  type: 'followers' | 'following';
+  /** `friends` = people who follow each other. */
+  type: 'followers' | 'following' | 'friends';
   page?: number;
   limit?: number;
   search?: string;
-  sortBy?: 'createdAt' | 'username' | 'displayName';
+  /** `joined` sorts by when the account joined Riftn. */
+  sortBy?: 'createdAt' | 'username' | 'displayName' | 'joined';
   sortOrder?: 'asc' | 'desc';
+  /** Own lists only: following who don't follow back, or followers you don't follow back. */
+  filter?: 'notFollowingBack' | 'notFollowedBack';
+  /** Only these addresses (max 100), used to page a saved list's members. */
+  only?: string[];
+}
+
+/** My Network tab counts. A list hidden from the viewer is null. */
+export interface NetworkCounts {
+  friends: number | null;
+  following: number | null;
+  followers: number | null;
 }
 
 /** Post type for notification content */
@@ -180,6 +193,8 @@ export interface NotificationItem {
   bountyType?: 'viewer' | 'commentor';
   // Metadata with deep link and external URLs
   metadata?: {
+    /** like: one person's likes over a day, grouped into this row (newest first). */
+    likedPosts?: Array<{ tokenId: number; thumbnail?: string; title?: string; postType?: string }>;
     kind?: string;
     ownerUsername?: string;
     game?: string;
@@ -624,7 +639,7 @@ export async function clearWatchHistory(): Promise<{ result: boolean; deleted: n
  * Endpoint (GET): /follow_list/{address}
  */
 export async function getFollowList(params: GetFollowListParams): Promise<FollowListResponse> {
-  const { address, type, page = 1, limit = 20, search, sortBy, sortOrder } = params;
+  const { address, type, page = 1, limit = 20, search, sortBy, sortOrder, filter, only } = params;
   const queryParams = new URLSearchParams();
   queryParams.set('type', type);
   queryParams.set('page', String(page));
@@ -632,9 +647,21 @@ export async function getFollowList(params: GetFollowListParams): Promise<Follow
   if (search) queryParams.set('search', search);
   if (sortBy) queryParams.set('sortBy', sortBy);
   if (sortOrder) queryParams.set('sortOrder', sortOrder);
+  if (filter) queryParams.set('filter', filter);
+  if (only?.length) queryParams.set('only', only.slice(0, 100).join(','));
 
   const url = `/follow_list/${encodeURIComponent(address)}?${queryParams.toString()}`;
   return apiClient.get<FollowListResponse>(url, { isAuthRequired: true });
+}
+
+/** Friends, following and followers counts for the My Network tabs. */
+export async function getNetworkCounts(address: string): Promise<NetworkCounts> {
+  const res = await apiClient.get<{ result?: NetworkCounts }>(
+    `/network_counts/${encodeURIComponent(address)}`,
+    { isAuthRequired: true },
+  );
+  if (!res?.result || typeof res.result !== 'object') throw new Error('network_counts unavailable');
+  return res.result;
 }
 
 /**
@@ -1237,10 +1264,23 @@ export async function removeBioTag(ownerAddress: string): Promise<{ removed: boo
 
 /**
  * "Not interested" on a post: hides it from your feeds and shows fewer like it.
+ * The answer lists the post's topics for the follow-up choices; a second call
+ * with `choice` narrows it: fewer from the creator, or fewer about one topic.
  * Endpoint (POST, AuthGuard): /api/not_interested
  */
-export async function setNotInterested(tokenId: number, undo = false): Promise<void> {
-  const res = await apiClient.post<any>("/not_interested", { tokenId, undo }, { isAuthRequired: true });
+export async function setNotInterested(
+  tokenId: number,
+  undo = false,
+  choice?: { scope: "post" | "creator" | "topic"; topic?: string },
+): Promise<{ topics: string[] }> {
+  const body: Record<string, unknown> = { tokenId, undo };
+  if (choice) {
+    body.scope = choice.scope;
+    if (choice.topic) body.topic = choice.topic;
+  }
+  const res = await apiClient.post<any>("/not_interested", body, { isAuthRequired: true });
   const payload = res?.data || res;
   if (payload?.result === false) throw new Error(payload?.error || "Could not save that");
+  const topics = Array.isArray(payload?.topics) ? payload.topics : [];
+  return { topics: topics.filter((x: unknown): x is string => typeof x === "string" && !!x.trim()).slice(0, 2) };
 }

@@ -29,6 +29,7 @@ import { getNotifications, markNotificationAsRead } from '../user.service';
 import { prefetchNotifications } from '../../libs/notifications-cache';
 import { countUnreadNotifications, extractNotificationItems, incrementUnreadCount, notificationsMatchingTap } from '../../libs/notifications.unread';
 import { emitProfileDeepLink } from '../../libs/deeplink.events';
+import { clearForNavigationThen } from '../../libs/clear-for-navigation';
 import { openCustomPush } from '../../libs/custom-notification-route';
 import { readNotificationData as readTapData } from '../../libs/push-tap-data';
 import { isReplyAction } from './message-reply';
@@ -36,6 +37,7 @@ import { noteNotificationMoment } from '../../libs/review-prompt';
 import { useOnboarding } from '../../context/OnboardingChecklistContext';
 import { listProfiles } from '../../libs/profiles';
 import { openMomentById } from '../../libs/open-moment';
+import { markNextOpenFrom } from '../viewSource.service';
 
 const logger = createLogger('PushProvider');
 
@@ -389,6 +391,8 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
       logger.debug('Skipping navigation - no notification type', { data });
       return;
     }
+    // A post opened from here counts its views under Notifications (Post Info > Reach).
+    markNextOpenFrom('notification');
 
     // Guard: Avoid double-processing the same notification
     if (responseId && lastProcessedIdRef.current === responseId) {
@@ -411,10 +415,16 @@ export const PushNotificationsProvider: React.FC<PushNotificationsProviderProps>
     const current = userAddressRef.current?.toLowerCase();
     const recipient = typeof data.recipient === 'string' ? data.recipient.toLowerCase() : '';
     const owner = recipient || current;
+    const stillThisTap = () => tap === latestTapRef.current && isFullySignedInRef.current && !!owner && userAddressRef.current?.toLowerCase() === owner;
     const route = () => whenNavigatorReady(() => {
-      if (tap !== latestTapRef.current || !isFullySignedInRef.current || !owner || userAddressRef.current?.toLowerCase() !== owner) return;
-      routeNotificationTapRef.current?.(data, !!opts?.coldStart);
-      markTappedReadRef.current(data, owner);
+      if (!stillThisTap()) return;
+      // A photo, Shorts or profile open on iPhone would sit over the page the
+      // tap opens, so it looked like nothing happened: close them first.
+      clearForNavigationThen(appNavigationRef(), () => {
+        if (!stillThisTap()) return;
+        routeNotificationTapRef.current?.(data, !!opts?.coldStart);
+        markTappedReadRef.current(data, owner!);
+      });
     });
 
     // A push to another saved account is routed only after that account

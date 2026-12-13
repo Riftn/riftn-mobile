@@ -522,7 +522,7 @@
     "5f39eb0d1c20": "Tencent, gjeometri e mprehtë nga një imazh",
     "60232c175e02": "Imazhi i postimit",
     "602a5e69c302": "bashkëngjitur",
-    "60b676c3ea06": "Klaudha e Detyrës",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Nuk mund të setoja kartelën biometrike të portofolit të biometrikës",
     "6157bb4bd99f": "Arsyetimi më i mirë $$",
     "621b82d1da33": "Detaj të ngjitshëm dhe editim i kontrolluar i imazhit",
@@ -2176,7 +2176,7 @@
     "c43f56b9807e": "Kor",
     "c46b4f8cd3f8": "Porosia {{value1}} nuk u konfirmua",
     "c46d35c14eac": "Shtëpi moderniste e mbipopulluar nga fierët",
-    "c4e568f92ce6": "Pamje nga veta e parë poshtë një arme përgjatë terrenit të gjeneruar në mënyrë procedurale të Claude of Duty",
+    "c4e568f92ce6": "Pamje nga veta e parë poshtë një arme përgjatë terrenit të gjeneruar në mënyrë procedurale të Riftoff",
     "c4f2afd3b81d": "një bimë në vazo kundër një muri të thjeshtë",
     "c520795421e6": "Nuk mund të përfundohej veprimi DEX",
     "c52709757760": "Danimarkë",
@@ -3063,6 +3063,7 @@
     "staking": "Pushtimi",
     "superpowers": "SuperFuqi",
     "governance": "Qeverisja",
+    "moderation": "Moderim",
     "dao": "DAO",
     "careers": "Karriera",
     "glossary": "Fjalorth",
@@ -3077,6 +3078,7 @@
     "affiliate": "Afiliat",
     "ads": "Reklama",
     "prompt": "Kërkesë",
+    "feedBuilder": "Feed Builder",
     "tv": "TV Live",
     "arcade": "Argëtim",
     "converter": "KONVERTER",
@@ -7984,7 +7986,7 @@
     "participants": "Pjesëmarrësit",
     "moderators": "Moderatorët",
     "bannedUsers": "Përdorues të përjashtuar",
-    "work": "Punë",
+    "work": "Shpërblime",
     "usernames": "Emrat e përdoruesve",
     "accounts": "Llogaritë",
     "stores": "Dyqanet",
@@ -8874,6 +8876,28 @@
     "loadFailed": "Ngjarjet nuk u ngarkuan dot"
   },
   "stats": {
+    "ledger": {
+      "allTime": "të gjitha kohët",
+      "title": "Llogaria e fitimeve",
+      "subtitle": "Secila hyrje mbrapa figurës së fitimeve, me një lidhje për të kontrolluar",
+      "error": "Llogaria nuk mund të ngarkohet në këtë moment.",
+      "all": "Të gjitha",
+      "summary": "{{entries}} hyrje · {{total}} · {{proven}} me një transaksion në blockchain · {{range}}",
+      "empty": "Asgjë fitim në këtë dritare.",
+      "payments": "{{n}} pages të paguara atë ditë",
+      "paymentOne": "1 pagë atë ditë",
+      "private": "Regjistri i jashtë-marrës",
+      "more": "Shfaq më tepër ({{left}} e mbetur)",
+      "addresses": "Adresat për të kontrolluar",
+      "footnote": "Shënime të lidhura me blockchain janë lidhje për vetë transaksionin. Pagatimet me kartë dhe fakturat e planit nuk kanë regjistrim publik, kështu që shfaqen si totali i çdo dite dhe sa pagatime e bënë atë. Vlerat në USD përdorin çmimin e ditës për historinë dhe çmimin e sotëm për pagatimet e gjallë tokena, si shpjegohet nën \"Çfarë numërtohet\".",
+      "missing": "Nuk është në këtë regjistër sot për shkak se nuk mund të lexohet: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Regjistri i taksave të tokenit",
+      "subtitle": "Çdo shfrytëzim, shpërblim për mbajtës dhe shpërblim për operacione nga viti 2021-2023, me një lidhje për të kontrolluar atë",
+      "summary": "{{entries}} linja · {{total}} në çmimin e BNB në çdo ditë · çdo linjë kontrollues në BscScan",
+      "empty": "Asnjë gjë për të shfaqur aty."
+    },
     "agents": {
       "title": "Agjentë MCP",
       "total": "Totali",
@@ -14757,12 +14781,12 @@
         "intro": "Pesë lojëra funksionojnë brenda Riftn në një skedë shfletuesi — asgjë për të instaluar, asgjë për të blerë.",
         "steps": {
           "1": "Hapni 'Argëtim' në shiritin anësor.",
-          "2": "Zgjidhni një lojë: King's Gambit (shahu 3D me një shkallë Elo në internet), Claude of Duty (një qitës që gjeneron artin e vet ndërsa ngarkohet), Jungle Trail (një shëtitje procedurale në xhungël), Street Slayer (një lojë rrahjeje e bërë për Riftn) ose Chartopia (një treg i kthyeshëm).",
+          "2": "Zgjidhni një lojë: King's Gambit (shahu 3D me një shkallë Elo në internet), Riftoff (një qitës që gjeneron artin e vet ndërsa ngarkohet), Jungle Trail (një shëtitje procedurale në xhungël), Street Slayer (një lojë rrahjeje e bërë për Riftn) ose Chartopia (një treg i kthyeshëm).",
           "3": "Luani në skedë. King's Gambit dhe Street Slayer mbajnë tabelat e rezultateve.",
           "4": "Chartopia gjithashtu funksionon në një kufje VR përmes WebXR."
         },
         "tips": {
-          "1": "Dy prej tyre fshihen brenda temave të pamjes — vendoseni aplikacionin në Luftë për Claude of Duty, ose Xhungël për Jungle Trail.",
+          "1": "Dy prej tyre fshihen brenda temave të pamjes — vendoseni aplikacionin në Luftë për Riftoff, ose Xhungël për Jungle Trail.",
           "2": "Çdo lojë ka kartën e saj të ndarjes, kështu që një lidhje për njërin shpaloset siç duhet kudo që ta postoni atë."
         }
       },
@@ -17313,6 +17337,16 @@
   },
   "notes": {
     "replyTo": "Përgjigje për {{name}}…"
+  },
+  "votedOff": {
+    "title": "Posti juaj u votua të larguar nga shtëpia.",
+    "first": "Postimi yt nuk shfaqet më në faqen kryesore, komunitetit nuk i pëlqen përmbajtja jote. Riftn përdor moderim të decentralizuar, ku çdo pëlqim dhe mospëlqim ka rëndësi. Për këshilla se si të krijosh përmbajtje më të mirë, fol me asistentin tënd!",
+    "second": "Kjo është hera e dytë që postimi yt është votuar për t’u hequr nga faqja kryesore. Përdoruesit mund t’i japin automatikisht mospëlqim postimeve të tua përmes asistentit të tyre dhe mund ta kesh të vështirë të rikthehesh në faqen kryesore.",
+    "third": "Gjërat nuk duken fort mirë atje, por mos u shqetëso: për sa kohë që përmbajtja jote është e ligjshme dhe nuk i bën dëm askujt apo integritetit të platformës, mund ta përdorësh ende aplikacionin dhe të arrish ndjekësit e tu. Postimet që hedh në blockchain janë gjithashtu rezistente ndaj censurës dhe nuk mund të hiqen kurrë!",
+    "askAssistant": "Pyet asistentin tim",
+    "seePost": "Shiko postimin",
+    "ok": "OK",
+    "assistantPrompt": "Postimi im u hoq nga faqja kryesore me vota. Si mund të krijoj përmbajtje më të mirë?"
   },
   "postSpacing": {
     "spacedTitle": "Përplasur me mendje"

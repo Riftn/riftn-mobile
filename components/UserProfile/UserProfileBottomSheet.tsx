@@ -12,6 +12,10 @@ export interface UserProfileBottomSheetProps {
   onOpenComplete?: () => void;
   /** The closing page is fully gone, so its content can be dropped. */
   onCloseComplete?: () => void;
+  /** iPhone: the profile's window is really on screen. */
+  onWindowShown?: () => void;
+  /** iPhone: the window could not be put up over the current page. */
+  onNeverShown?: () => void;
   usernameOrAddress?: string | null;
   /** Closed but kept built for a quick return: drawn nowhere, plays nothing. */
   parked?: boolean;
@@ -28,7 +32,7 @@ function content() {
 /** Paint and move the light page before evaluating the profile's feed and hooks. */
 export default function UserProfileBottomSheet(props: UserProfileBottomSheetProps) {
   usePerfProbe("ProfileSheet");
-  const { visible, usernameOrAddress, embedded, onClose, onOpenComplete, onCloseComplete, parked = false } = props;
+  const { visible, usernameOrAddress, embedded, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, parked = false } = props;
   const [readyIdentifier, setReadyIdentifier] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visibleRef = useRef(visible);
@@ -77,7 +81,7 @@ export default function UserProfileBottomSheet(props: UserProfileBottomSheetProp
     </View>
   ) : null;
   return <>
-    <ProfileSurface visible={visible} keepMounted={!!usernameOrAddress} onClose={onClose} onOpenComplete={complete} onCloseComplete={onCloseComplete}>
+    <ProfileSurface visible={visible} keepMounted={!!usernameOrAddress} onClose={onClose} onOpenComplete={complete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>
       {/* A parked profile holds no players and runs no ambient motion. */}
       <FeedPlaybackActiveContext.Provider value={!parked}>
         <ProfileSongVisibleContext.Provider value={visible && !parked}>

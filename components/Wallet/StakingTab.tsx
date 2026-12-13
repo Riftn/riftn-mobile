@@ -3,7 +3,7 @@ import { DhbCoin } from "../common/DhbCoin";
 import StakingHistory from "./StakingHistory";
 import { AppStakingPage } from "./AppStakingPage";
 import { useAppTokensConfig } from "../../hooks/useAppTokens";
-import { IS_APP_STORE_BUILD } from "../../config/storefront";
+import { TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { KitButton } from "../page/PageKit";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
@@ -127,7 +127,7 @@ function fmt(val: number): string {
 function StakingTab() {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
-  if (IS_APP_STORE_BUILD) return <LegacyStakingTab />;
+  if (!TOKEN_SPENDING_ENABLED) return <LegacyStakingTab />;
   if (config.isPending) return <ActivityIndicator color="#fff" />;
   if (config.isError && !config.data) {
     return <KitButton label={t("staking.retryConfig", "Retry loading staking")} onPress={() => void config.refetch()} />;

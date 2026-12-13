@@ -13,6 +13,7 @@ import { LiveDot } from "../common/LiveDot";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { LikesPill } from "./LikesPill";
 import Avatar from "../common/Avatar";
 import { DhbCoin } from "../common/DhbCoin";
 import Icon from "../ui/Icon";
@@ -34,6 +35,10 @@ interface Props {
   title?: string;
   /** DHB gifted to this stream, all told. */
   giftTotal?: number;
+  /** Every like and reaction tapped on this live, by anyone. Drawn beside the coins while it is on air. */
+  likeTotal?: number;
+  /** The live the likes belong to, so its reactions know where the counter is. */
+  likesFor?: string;
   pointsBalance?: number | null;
   onPointsPress?: () => void;
   /** The latest faces in the room, newest first, for the "who's here" pill. */
@@ -85,6 +90,8 @@ const LiveViewerPills: React.FC<Props> = ({
   viewerCount,
   title,
   giftTotal,
+  likeTotal,
+  likesFor,
   pointsBalance,
   onPointsPress,
   faces,
@@ -165,6 +172,7 @@ const LiveViewerPills: React.FC<Props> = ({
             <Text style={styles.value}>{formatCompactNumber(Math.max(0, giftTotal))}</Text>
           </Pill>
         ) : null}
+        {isLive && likeTotal != null && likesFor ? <LikesPill count={likeTotal} streamId={likesFor} /> : null}
         {pointsBalance != null && onPointsPress ? (
           <Pressable
             onPress={onPointsPress}

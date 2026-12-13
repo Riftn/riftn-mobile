@@ -501,7 +501,7 @@
     "5f39eb0d1c20": "Tencent, bitta tasvirdan aniq geometriya",
     "60232c175e02": "Rasmni joylash",
     "602a5e69c302": "ilova",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Tasdiqlash bekor qilindi",
     "6157bb4bd99f": "Eng yaxshi mantiqiy xulosa $$",
     "621b82d1da33": "Murakkab tafsilotlar va boshqariladigan tasvir tahrirlari",
@@ -2150,7 +2150,7 @@
     "c43f56b9807e": "Iyul",
     "c46b4f8cd3f8": "{{value1}} buyurtmasi tasdiqlanmadi",
     "c46d35c14eac": "Fernlar bilan qamrab olingan zamonaviy uslubdagi uy",
-    "c4e568f92ce6": "Claude of Dutyning protsedural ravishda yaratilgan maydonida qurolni koʻzdan kechirishning birinchi shaxs nazarasi",
+    "c4e568f92ce6": "Riftoffning protsedural ravishda yaratilgan maydonida qurolni koʻzdan kechirishning birinchi shaxs nazarasi",
     "c4f2afd3b81d": "Tuproqda oʻsimlik va tekis qidirdakli qidirdak",
     "c520795421e6": "DEX amaliyotini yakunlay olmadi",
     "c52709757760": "Daniya",
@@ -3037,6 +3037,7 @@
     "staking": "Steyking",
     "superpowers": "Super Kuchlar",
     "governance": "Boshqaruv",
+    "moderation": "Moderatsiya",
     "dao": "DAO",
     "careers": "Karyera",
     "glossary": "Lug'at",
@@ -3051,6 +3052,7 @@
     "affiliate": "Hamkorlik",
     "ads": "Reklamalar",
     "prompt": "Sozlash",
+    "feedBuilder": "Feed Builder",
     "tv": "Jonli TV",
     "arcade": "Arkada",
     "converter": "Konverter",
@@ -7976,7 +7978,7 @@
     "participants": "Ishtirokchilar",
     "moderators": "Moderatorlar",
     "bannedUsers": "Bloklangan foydalanuvchilar",
-    "work": "Ish",
+    "work": "Mukofotlar",
     "usernames": "Foydalanuvchi nomlari",
     "accounts": "Hisoblar",
     "stores": "Do'konlar",
@@ -8866,6 +8868,28 @@
     "loadFailed": "Tadbirlarni yuklab bo‘lmadi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "barcha vaqtlar",
+      "title": "Daromad hisobi",
+      "subtitle": "Daromad hisobining orqali har bir kirish, uni tekshirish uchun link",
+      "error": "Hisob kitobi yuklanishda muammolar mavjud.",
+      "all": "Barcha",
+      "summary": "{{entries}} kirishlar · {{total}} · {{proven}} on-chain transaction bilan · {{range}}",
+      "empty": "Bu oynada ma'lumotlar mavjud emas.",
+      "payments": "{{n}} o&#39;sha kuni to&#39;lovlar",
+      "paymentOne": "1 to'lov kuni",
+      "private": "off-chain yozuv",
+      "more": "Batafsil ma&#39;lumot ({{left}} left)",
+      "addresses": "Tasdiqlash qilish uchun manzillar",
+      "footnote": "On-chain ma'lumotlar o'z-o'zidan to'lovga link qiladi. Kart to'lovlar va reja hisobotlari jamoatchilikka ma'lum emas, shuning uchun ular har kuni bo'lgan umumiy miqdor va uni tashkil etgan to'lovlar sonini ko'rsatadi. USD miqdorlar tarixda har kuni uchun narxga asoslanadi, bugungi kunda esa tokenlar to'lovlar uchun bugungi narxga asoslanadi, \"Nima hisobga olinadi\" bo'yicha tavsifga qarang.",
+      "missing": "Hozir bu daftarda yo&#39;q, chunki ularni o&#39;qib bo&#39;lmadi: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token soliq qaydnomasi",
+      "subtitle": "2021-23 yillardagi har bir yoqib yuborish, egalariga to'lov va ishlab chiqarish to'lovlaridan foydalanish uchun link mavjud",
+      "summary": "{{entries}} satrlar · {{total}} kuni har bir kuni BNB narxi · har bir satrni BscScan'da tekshirish mumkin",
+      "empty": "Hozirga hech narsa ko'rsatilmaydi."
+    },
     "agents": {
       "title": "MCP agentlari",
       "total": "Jami",
@@ -14786,12 +14810,12 @@
         "intro": "Beshta oʻyin Riftn ichida brauzer yorligʻida ishlaydi — oʻrnatish uchun hech narsa yoʻq, sotib olish uchun hech narsa yoʻq.",
         "steps": {
           "1": "Yon panelda \"Arcade\" ni oching.",
-          "2": "Oʻyin tanlang: King's Gambit (onlayn Elo narvonli 3D shaxmat), Claude of Duty (yuklanayotganda oʻz sanʼatini yaratadigan otishma), Jungle Trail (yomgʻir oʻrmonida sayr qilish), Street Slayer (Riftn uchun yaratilgan beat-up) yoki Chartopia (piyoda yurish mumkin boʻlgan savdo maydonchasi).",
+          "2": "Oʻyin tanlang: King's Gambit (onlayn Elo narvonli 3D shaxmat), Riftoff (yuklanayotganda oʻz sanʼatini yaratadigan otishma), Jungle Trail (yomgʻir oʻrmonida sayr qilish), Street Slayer (Riftn uchun yaratilgan beat-up) yoki Chartopia (piyoda yurish mumkin boʻlgan savdo maydonchasi).",
           "3": "Yorliqda o'ynang. King's Gambit va Street Slayer peshqadamlar jadvalida o'z o'rnini saqlab qoladi.",
           "4": "Chartopia shuningdek, WebXR orqali VR garniturasida ishlaydi."
         },
         "tips": {
-          "1": "Ulardan ikkitasi tashqi ko'rinish mavzulari ichida yashiringan — ilovani Claude of Duty uchun War yoki Jungle Trail uchun Jungle ga sozlang.",
+          "1": "Ulardan ikkitasi tashqi ko'rinish mavzulari ichida yashiringan — ilovani Riftoff uchun War yoki Jungle Trail uchun Jungle ga sozlang.",
           "2": "Har bir o'yinning o'z ulashish kartasi bor, shuning uchun uni qayerga joylashtirsangiz ham, unga havola to'g'ri ochiladi."
         }
       },
@@ -17368,6 +17392,16 @@
   },
   "notes": {
     "replyTo": "Javob bering {{name}}…"
+  },
+  "votedOff": {
+    "title": "Postingiz Bosh sahifadagi lentadan ovoz berib olib tashlandi",
+    "first": "Postingiz endi bosh sahifadagi lentada ko‘rinmaydi, hamjamiyatga kontentingiz yoqmadi. Riftn markazlashmagan moderatsiya tizimida ishlaydi, unda har bir yoqtirish va yoqtirmaslik ovozi hisobga olinadi. Yaxshiroq kontent yaratish bo‘yicha maslahatlar uchun yordamchingiz bilan gaplashing!",
+    "second": "Bu postingiz bosh sahifadagi lentadan ovoz berib olib tashlangan ikkinchi holat. Foydalanuvchilar yordamchisi orqali postlaringizni avtomatik yoqtirmasliklari mumkin, shuning uchun bosh sahifadagi lentaga qaytishingiz qiyinlashishi mumkin.",
+    "third": "Vaziyat unchalik yaxshi ko‘rinmayapti, lekin xavotir olmang: kontentingiz qonuniy bo‘lsa, hech kimga yoki platformaning yaxlitligiga zarar yetkazmasa, ilovadan foydalanishda va obunachilaringizga yetib borishda davom etishingiz mumkin. Blokcheynga zarb qilgan postlaringiz ham senzura ta’siriga chidamli bo‘lib, ularni hech qachon olib tashlab bo‘lmaydi!",
+    "askAssistant": "Yordamchimdan so‘rash",
+    "seePost": "Postni ko‘rish",
+    "ok": "OK",
+    "assistantPrompt": "Postim bosh sahifadagi lentadan ovoz berib olib tashlandi. Qanday qilib yaxshiroq kontent yarata olaman?"
   },
   "postSpacing": {
     "spacedTitle": "Xayoli boshqa joyda"

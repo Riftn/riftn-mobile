@@ -1,4 +1,6 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
+import { canShareToMoment } from "../components/Stories/post-moment";
+import { cancelStoryPostReturn, openPostMoment } from "../store/stories.store";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
 import { tokenLabel } from '../libs/token-label';
 import { usePurchaseOfferVisible } from "../config/storefront";
@@ -9,7 +11,7 @@ import { useVideoDownload } from "../context/VideoDownloadContext";
 import { soundWindowCorrection } from "../libs/soundWindow";
 import { isHoldGated, cheapestSubscriberQuote, formatSubscriberTokens } from "../libs/content-gate";
 import { useStreamAccessInfo } from "../libs/validators.util";
-import { DIGITAL_PURCHASES_ENABLED, MATURE_CONTENT_ENABLED } from "../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, MATURE_CONTENT_ENABLED, TOKEN_SPENDING_ENABLED } from "../config/storefront";
 import { useBackPress } from "../hooks/useBackPress";
 import { fetchVideoAccess, isVideoAccessExpiring, useVideoAccess, videoNeedsAccess } from "../libs/video-access";
 import { usePostVideoPlayer } from '../hooks/usePostVideoPlayer';
@@ -100,6 +102,7 @@ import type { GestureType, NativeGesture } from "react-native-gesture-handler";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { downloadGalleryImage } from "../libs/downloadGalleryImage";
+import { reportPostDownload } from "../services/post-stats.service";
 import { galleryIndex } from "../libs/media-presentation";
 import { cdnImageSource } from "../libs/cdnImage";
 import { isShortsPhoto, shortsPhotoMedia } from "../libs/shortsPhotos";
@@ -109,7 +112,6 @@ import { LIGHT_PAGE_FILL } from "../theme/colors";
 import { useSettledVideoSource } from "../hooks/useSettledVideoSource";
 import { useSettledPagerIndex } from "../hooks/useSettledPagerIndex";
 import PictureInPictureButton from "../components/common/PictureInPictureButton";
-import { configureForBackgroundPlayback, releaseBackgroundPlayback } from "../libs/audioSession";
 import { setPlayerProp } from "../libs/playerProps";
 import { setThemeBackdropVisible } from "../libs/themeBackdrop";
 import { FEED_BUFFER_OPTIONS } from "../libs/videoBuffering";
@@ -159,6 +161,7 @@ import {
 import { voteOnNFT, reactToNFT, getNFT } from "../services/nft.service";
 import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
 import ReactionPicker from "../components/Home/ReactionPicker";
+import ShortsTimeLabel from "../components/Shorts/ShortsTimeLabel";
 import ReactionInfoSheet from "../components/Home/ReactionInfoSheet";
 import ShareSheet from "../components/Home/ShareSheet";
 import ShareToDmSheet from "../components/DM/ShareToDmSheet";
@@ -208,6 +211,8 @@ import { profileFeedParams } from "../libs/profileFeedOrigin";
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { ScreenNames } from "../navigation/ScreenNames";
+import StandaloneTabBar from "../navigation/StandaloneTabBar";
+import { tabBarPillTop } from "../navigation/tabBarLayout";
 import { useQuery } from "@tanstack/react-query";
 import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
@@ -300,6 +305,8 @@ const PAUSE_ZONE_END = 2 / 3;
 /** The player's button row along the bottom, and the scrubber row above it. */
 const TOOLS_HEIGHT = CHROME_SIZE;
 const SCRUB_HEIGHT = 44;
+/** Clear space between the bottom bar's pill and the viewer above it. */
+const BAR_GAP = 8;
 const EDGE_BACK_CLAIM = 20;
 const EDGE_BACK_FAIL_Y = 12;
 // iPhone too: the viewer is a transparent modal, which has no sideways pop
@@ -834,8 +841,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const [showComments, setShowComments] = useState(false);
   const { height: keyboardHeight } = useKeyboard();
   // Android resizes the screen; iOS overlays the keyboard.
+  // The viewport is taller than a page only while the bottom bar's strip has
+  // made way for the keyboard; the keyboard then covers that strip first.
   const keyboardOffset = showComments
-    ? Math.max(0, itemHeight - viewportHeight) + (Platform.OS === "ios" ? keyboardHeight : 0)
+    ? Math.max(0, itemHeight - viewportHeight + (Platform.OS === "ios" ? keyboardHeight : 0))
     : 0;
   // Comments take 75%: at half height the sheet held barely two comments.
   const splitHeight = Math.max(0, itemHeight - keyboardOffset) * 0.75;
@@ -1424,6 +1433,8 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     yieldsVertical: true,
     blocks: scrubBlocks,
   });
+
+  const getClipDuration = useCallback(() => durationRef.current || player.duration || 0, [player]);
 
   const scrubFillStyle = {
     transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-trackWidth, 0] }) }],
@@ -2635,7 +2646,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
               ? (subQuote ? `${t("feedCard.subscribeFrom")} ${formatSubscriberTokens(subQuote.tokens)} ${tokenLabel()}` : username ? t("feedCard.subscribeTo", { name: username }) : t("feedCard.subscribeToCreator"))
               : undefined}
             onPress={subLocked
-              ? () => { const id = username || minterAddress; if (id) showUserProfile(id); }
+              ? () => { const id = username || minterAddress; if (id) showUserProfile(id, DIGITAL_PURCHASES_ENABLED ? { source: "subscription-gate" } : undefined); }
               : openPostPage}
           />
         )}
@@ -2810,6 +2821,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
             bottom={SCRUB_HEIGHT / 2 + 24}
             timeOnly
           />
+          {/* Where the clip is and how long it runs; the lens shows the
+              exact time while dragging, so this steps aside then. */}
+          {scrubbing ? null : <ShortsTimeLabel progress={progress} getDuration={getClipDuration} />}
         </View>
       </Animated.View>
 
@@ -2990,7 +3004,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                 </Text>
               </View>
 
-              {(showPurchaseOffer || RIFT_TIP_PURCHASES_AVAILABLE) && (
+              {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
               <ActionButton
                 icon="Gem"
                 label={formatCompactNumber(tipCount)}
@@ -3074,6 +3088,31 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
           onCopyLink={handleCopyLink}
           // As on a feed post: send this short straight into a conversation.
           onSendToDm={viewerSignedIn && isPublicShort ? () => setShowShareToDm(true) : undefined}
+          // Same first row as the ⋯ menu: put this short on a Moment.
+          onShareToMoment={isPublicShort && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
+            ? () => requireAuth(() => {
+                if (!navigation.isFocused()) return;
+                const start = () => openPostMoment(Number(tokenId));
+                if (!navigation.canGoBack()) return start();
+                // The native transparent viewer can cover the global Moments
+                // host on iOS. Remove it before presenting the composer.
+                cancelStoryPostReturn();
+                stopPlayback();
+                let done = false;
+                const finish = () => {
+                  if (done) return;
+                  done = true;
+                  clearTimeout(timer);
+                  unsubscribe();
+                  start();
+                };
+                const unsubscribe = navigation.addListener("transitionEnd", (event: { data: { closing: boolean } }) => {
+                  if (event.data.closing) finish();
+                });
+                const timer = setTimeout(finish, 450);
+                navigation.goBack();
+              })
+            : undefined}
           embedTokenId={isPublicShort ? tokenId : undefined}
           shareUrl={tokenId != null ? ShareLinks.post((typeof (item as any)?.articleSlug === "string" && (item as any).articleSlug) || String(tokenId)) : undefined}
         />
@@ -3168,11 +3207,8 @@ const ShortsViewerScreen = () => {
   // that was already playing, which froze it for a beat on every swipe.
   const viewerPlaybackAllowed = useFeedPlaybackAllowed();
   const prefetchNearby = viewerPlaybackAllowed && !isThermallyConstrained();
-  useEffect(() => {
-    if (!viewerPlaybackAllowed) return;
-    configureForBackgroundPlayback().catch(() => {});
-    return () => { releaseBackgroundPlayback().catch(() => {}); };
-  }, [viewerPlaybackAllowed]);
+  // libs/backgroundVideoAudio takes it once a short plays with sound and holds
+  // it across swipes; a muted viewer leaves other apps' music playing.
   // The viewer is opaque black, so a live theme scene behind it (a WebGL
   // page under the navigator) was drawing every frame for nobody. Pause it
   // while the viewer is in front; it carries on from where it was.
@@ -3248,6 +3284,25 @@ const ShortsViewerScreen = () => {
   const backScrimStyle = useAnimatedStyle(() => ({
     opacity: backDrag.value > 0 ? 0.3 * (1 - swipeBackProgress(backDrag.value, SCREEN_WIDTH)) : 0,
   }));
+  // The bottom bar stays under the viewer, as in other short-video apps. The
+  // pager ends a gap above the pill, so the clip, caption, Follow and the
+  // player's buttons never sit under it, and the two never share a touch. Open
+  // comments take the whole height, as before. The strip under the pill is the
+  // viewer's own black and leaves with it; the bar itself stays put, because
+  // the page underneath has its bar in the same place.
+  const barInsets = useSafeAreaInsets();
+  const barStrip = tabBarPillTop(barInsets.bottom, Platform.OS) + BAR_GAP;
+  const barStripStyle = useAnimatedStyle(() => {
+    const leaving = Math.max(
+      miniReveal.value,
+      Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT)),
+      backDrag.value > 0 ? swipeBackProgress(backDrag.value, SCREEN_WIDTH) : 0,
+    );
+    return { opacity: leaving > 0 ? 1 - leaving : 1 };
+  }, [SCREEN_HEIGHT, SCREEN_WIDTH]);
+  const closeForBar = useCallback(() => {
+    if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
   const backReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (backReturnTimer.current) clearTimeout(backReturnTimer.current); }, []);
   const onSwipeBackSettled = useCallback(() => {
@@ -3329,6 +3384,9 @@ const ShortsViewerScreen = () => {
     setActiveClean(clean);
   }, []);
   const [commentsVisible, setCommentsVisible] = useState(false);
+  const { height: screenKeyboard } = useKeyboard();
+  // Keep the pager dimensions stable when controls fade during playback.
+  const barShown = !commentsVisible && chromeVisible;
   const topChromeOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -3346,6 +3404,14 @@ const ShortsViewerScreen = () => {
 
   const activeItem = items[activeIndex];
   const activeTokenId = activeItem?.tokenId ?? activeItem?.id;
+  // Post Info, same page the feed card's Info button opens. Profile grids
+  // open posts here, so without it there was no way in from a profile.
+  const handleInfoPress = useCallback(() => {
+    if (activeTokenId == null || !activeItem) return;
+    seedPostDetail(activeTokenId, activeItem);
+    warmRequest(`info:${activeTokenId}`, () => getNFT(activeTokenId));
+    navigation.navigate(ScreenNames.PostInfo, { tokenId: String(activeTokenId) });
+  }, [navigation, activeTokenId, activeItem]);
   const activeEngagement = useEngagement(activeItem);
   const activeMinter = activeItem?.minter || activeItem?.minterUser?.address || "";
   const activeUsername = activeItem?.minterUser?.username || activeItem?.minterUsername || "";
@@ -3365,7 +3431,7 @@ const ShortsViewerScreen = () => {
   const canGiftBoost = !!superpowerStatus?.powers.some(
     p => p.key === 'deep_current' && p.unlocked && p.available,
   );
-  const canBoostActive = DIGITAL_PURCHASES_ENABLED && isSignedIn && activeTokenId != null && !!activeItem && !isLiveSlide(activeItem);
+  const canBoostActive = TOKEN_SPENDING_ENABLED && isSignedIn && activeTokenId != null && !!activeItem && !isLiveSlide(activeItem);
   const activeIsFollowing =
     followOverrides[activeMinter.toLowerCase()] ?? !!(activeItem as any)?.isFollowing;
   const activeIsHidden =
@@ -4146,6 +4212,21 @@ const ShortsViewerScreen = () => {
               </Pressable>
             </ChromeTouchTarget>
           )}
+          {activeTokenId != null && (
+            <ChromeTouchTarget>
+              <Pressable
+                onPress={handleInfoPress}
+                className="dark-surface"
+                style={styles.topButton}
+                hitSlop={CHROME_HIT_SLOP}
+                accessibilityLabel={t("postInfo.title", "Post info")}
+                testID="viewer-post-info"
+              >
+                <ChromeFill top />
+                <Icon name="Info" size={20} color="#fff" />
+              </Pressable>
+            </ChromeTouchTarget>
+          )}
           <ChromeTouchTarget>
             <Pressable
               onPress={() => setShowOptionsMenu(true)}
@@ -4208,7 +4289,7 @@ const ShortsViewerScreen = () => {
           onDownloadImage={activeItem.postType === "feed-images" && !activeItem.spoilerText && !(activeItem as any).is_w2e && !reelStillOf(activeItem) && isShortsPhoto(activeItem, true)
             ? () => {
                 const media = shortsPhotoMedia(activeItem, true);
-                if (media) void downloadGalleryImage(media.imageUrls, String(activeTokenId));
+                if (media) void downloadGalleryImage(media.imageUrls, String(activeTokenId)).then((saved) => { if (saved) reportPostDownload(activeTokenId); });
               }
             : undefined}
           copyMedia={activeItem.postType === "feed-images" && !activeItem.spoilerText && !(activeItem as any).is_w2e && !reelStillOf(activeItem) && isShortsPhoto(activeItem, true)
@@ -4232,6 +4313,7 @@ const ShortsViewerScreen = () => {
               })(); }
             : undefined}
           onToggleSave={handleToggleSave}
+          onInfoPress={activeTokenId != null ? handleInfoPress : undefined}
           onBoostPress={canBoostActive && isOwnerOfActive ? () => setShowBoost(true) : undefined}
           onGiftBoostPress={canBoostActive && !isOwnerOfActive && canGiftBoost ? () => setShowBoost(true) : undefined}
           onRemix={activeItem.postType === "short" && !activeItem.imageUrls?.length && !videoNeedsAccess(activeItem) && !activeIsHidden && activeTokenId != null &&
@@ -4261,6 +4343,21 @@ const ShortsViewerScreen = () => {
         />
       )}
       </Reanimated.View>
+      <View
+        testID="shorts-bar-strip"
+        style={[styles.barStrip, { height: commentsVisible && screenKeyboard > 0 ? 0 : barStrip }]}
+        pointerEvents={barShown ? "box-none" : "none"}
+      >
+        <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }, barStripStyle]} />
+        <Animated.View
+          style={[StyleSheet.absoluteFill, { opacity: topChromeOpacity }]}
+          pointerEvents={barShown ? "box-none" : "none"}
+          accessibilityElementsHidden={!barShown}
+          importantForAccessibility={barShown ? "auto" : "no-hide-descendants"}
+        >
+          <StandaloneTabBar docked onBeforeNavigate={closeForBar} />
+        </Animated.View>
+      </View>
     </View>
   );
 };
@@ -4268,6 +4365,7 @@ const ShortsViewerScreen = () => {
 export default ShortsViewerScreen;
 
 const styles = StyleSheet.create({
+  barStrip: { overflow: "visible" },
   playerFrame: { position: "absolute", top: 0, left: 0, right: 0 },
   matureSlide: { width: "100%", backgroundColor: "#000", justifyContent: "center", paddingHorizontal: 20 },
   container: {

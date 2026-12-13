@@ -7,6 +7,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, PanResponder, Pressable, Text, TextInput, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
@@ -40,6 +41,7 @@ function Preview({ uri, loopFrom, loopTo, tall }: { uri: string; loopFrom?: numb
   const range = useRef({ loopFrom, loopTo });
   range.current = { loopFrom, loopTo };
   const player = useVideoPlayer(uri, (p) => {
+    mixWhileSilent(p);
     p.loop = loopFrom == null;
     p.timeUpdateEventInterval = 0.25;
     p.play();

@@ -14,6 +14,7 @@ import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { PaneAnimatedFlatList } from "./profilePaneScroll";
 import { hintedImageRatio } from "../../libs/image-size-hints";
 import { profilePhotoRows } from "../../libs/profile-photo-rows";
+import { profileHeaderBleed } from "./profileHeaderBleed";
 
 const imagePath = (post: ImagePost) => post.imageUrls?.[0] || post.imageUrl || post.thumbnailUrl || "";
 
@@ -185,6 +186,7 @@ const ProfileImageGrid: React.FC<ProfileImageGridProps> = ({ images, listRef, on
       getItemLayout={ListHeaderComponent ? undefined : getItemLayout}
       onLayout={onLayout}
       contentContainerStyle={{ paddingHorizontal: padding, paddingBottom: TAB_BAR_CONTENT_INSET }}
+      ListHeaderComponentStyle={profileHeaderBleed(padding, 0)}
       showsVerticalScrollIndicator={false}
       initialNumToRender={6}
       maxToRenderPerBatch={6}

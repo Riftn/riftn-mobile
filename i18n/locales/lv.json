@@ -495,7 +495,7 @@
     "5f39eb0d1c20": "Tencents, stingri geometrija no viena attēla",
     "60232c175e02": "Publicēt attēlu",
     "602a5e69c302": "pielikums",
-    "60b676c3ea06": "Claude no Brīvības",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikācija atcelta",
     "6157bb4bd99f": "Labākā argumentācija $$",
     "621b82d1da33": "Iekšēji detalizēti attēli un kontrolēta attēlu rediģēšana",
@@ -2150,7 +2150,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} komandas apstākļi neapstiprināti",
     "c46d35c14eac": "Pāraugusi modernisma māja, kuru apaugusi zāles",
-    "c4e568f92ce6": "Pirmtiesu skats uz ieroči, kas virzās cauri procedurāli radītajai teritorijai \"Claude of Duty\"",
+    "c4e568f92ce6": "Pirmtiesu skats uz ieroči, kas virzās cauri procedurāli radītajai teritorijai \"Riftoff\"",
     "c4f2afd3b81d": "Ziedkopā uz plāna sienas",
     "c520795421e6": "Nepārākusi DEX darbība",
     "c52709757760": "Dānija",
@@ -3037,6 +3037,7 @@
     "staking": "Likšana",
     "superpowers": "SuperSpējas",
     "governance": "Pārvaldība",
+    "moderation": "Moderācija",
     "dao": "DAO",
     "careers": "Karjera",
     "glossary": "Glosārijs",
@@ -3051,6 +3052,7 @@
     "affiliate": "Partneri",
     "ads": "Reklāmas",
     "prompt": "Pamudinājums",
+    "feedBuilder": "Feed Builder",
     "tv": "Tiešraides TV",
     "arcade": "Arkāde",
     "converter": "pārveidotājs",
@@ -7958,7 +7960,7 @@
     "participants": "Dalībnieki",
     "moderators": "Moderatori",
     "bannedUsers": "Bloķētie lietotāji",
-    "work": "Darbs",
+    "work": "Atlīdzības",
     "usernames": "Lietotājvārdi",
     "accounts": "Konti",
     "stores": "Veikali",
@@ -8848,6 +8850,28 @@
     "loadFailed": "Neizdevās ielādēt pasākumus"
   },
   "stats": {
+    "ledger": {
+      "allTime": "visu laiku",
+      "title": "Ieņēmumu Virsgrāmata",
+      "subtitle": "Katrs ieraksts aiz ieņēmumu rādītāja ar saiti, lai to pārbaudītu",
+      "error": "Virsgrāmatu pašlaik nevarēja ielādēt.",
+      "all": "Viss",
+      "summary": "{{entries}} ieraksti · {{total}} · {{proven}} ar ķēdes transakciju · {{range}}",
+      "empty": "Šajā logā nav ieņēmumu ierakstu.",
+      "payments": "{{n}} maksājumi tajā dienā",
+      "paymentOne": "1 maksājums tajā dienā",
+      "private": "ārpusķēdes ieraksts",
+      "more": "Rādīt vairāk ({{left}} pa kreisi)",
+      "addresses": "Pārbaudāmās adreses",
+      "footnote": "Ķēdē esošie ieraksti ir saistīti ar pašu darījumu. Karšu maksājumiem un plāna rēķiniem nav publiska ieraksta, tāpēc tie tiek parādīti kā katras dienas kopsumma un cik daudz maksājumu tika veikti. Summas ASV dolāros izmanto dienas cenu par vēsturi un šodienas cenu tiešajiem žetoni maksājumiem, kā aprakstīts sadaļā \"Kas tiek skaitīts\".",
+      "missing": "Pašlaik nav šajā virsgrāmatā, jo tos nevarēja lasīt: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Marķiera nodokļu Virsgrāmata",
+      "subtitle": "Katra sadegšana, īpašnieka izmaksa un darbības izmaksa no 2021. līdz 23. gadam ar saiti, lai to pārbaudītu",
+      "summary": "{{entries}} līnijas · {{total}} par BNB cenu katru dienu · katra līnija, kas pārbaudāma vietnē BscScan",
+      "empty": "Šeit nav ko rādīt."
+    },
     "agents": {
       "title": "MCP aģenti",
       "total": "Kopā",
@@ -14731,12 +14755,12 @@
         "intro": "Piecas spēles darbojas Riftn iekšienē pārlūkprogrammas cilnē — nekas nav jāinstalē, nekas nav jāpērk.",
         "steps": {
           "1": "Atveriet \"Arkāde\" sānu joslā.",
-          "2": "Izvēlieties spēli: King's Gambit (3D šahs ar tiešsaistes Elo reitingu), Claude of Duty (šāvējs, kas ģenerē savu mākslu, kad tiek ielādēts), Jungle Trail (procedurāla lietus meža pastaiga), Street Slayer (beat 'em up spēle, kas izveidota Riftn) vai Chartopia (tirdzniecības grīda, pa kuru var staigāt).",
+          "2": "Izvēlieties spēli: King's Gambit (3D šahs ar tiešsaistes Elo reitingu), Riftoff (šāvējs, kas ģenerē savu mākslu, kad tiek ielādēts), Jungle Trail (procedurāla lietus meža pastaiga), Street Slayer (beat 'em up spēle, kas izveidota Riftn) vai Chartopia (tirdzniecības grīda, pa kuru var staigāt).",
           "3": "Spēlējiet cilnē. King's Gambit un Street Slayer uztur līderu sarakstus.",
           "4": "Chartopia darbojas arī VR austiņās, izmantojot WebXR."
         },
         "tips": {
-          "1": "Divas no tām ir paslēptas izskata tēmās — iestatiet lietotni uz War, lai spēlētu Claude of Duty, vai Jungle, lai spēlētu Jungle Trail.",
+          "1": "Divas no tām ir paslēptas izskata tēmās — iestatiet lietotni uz War, lai spēlētu Riftoff, vai Jungle, lai spēlētu Jungle Trail.",
           "2": "Katrai spēlei ir sava kopīgošanas karte, tāpēc saite uz vienu pareizi atvērsies, lai kur jūs to publicētu."
         }
       },
@@ -17313,6 +17337,16 @@
   },
   "notes": {
     "replyTo": "Atbildēt uz {{name}}…"
+  },
+  "votedOff": {
+    "title": "Jūsu ziņa tika izbalota no mājaslapas",
+    "first": "Jūsu ziņa vairs neparādās mājas plūsmā, kopiena nepatīk jūsu saturs. Riftn darbojas decentralizētā moderācijā, kur katrs patīk un nepatīk skaitās. Lai saņemtu padomus, kā radīt labāku saturu, runājiet ar savu asistentu!",
+    "second": "Šī ir otrā reize, kad jūsu ziņa tika izbalota no mājas plūsmas. Lietotāji var automātiski izteikt nepatiku jūsu ziņām, izmantojot savu asistentu, un jums var būt grūti atgriezties mājas plūsmā.",
+    "third": "Izskatās ne vislabāk, bet neuztraucieties, kamēr jūsu saturs ir likumīgs un neapdraud nevienu vai platformas integritāti, jūs joprojām varat izmantot lietotni un sasniegt savus sekotājus. Ziņas, kuras jūs izveidojat blokķēdē, ir arī cenzūras izturīgas un nekad nevar tikt noņemtas!",
+    "askAssistant": "Uzdodiet jautājumu manam asistentam",
+    "seePost": "Skatīt ziņu",
+    "ok": "Labi",
+    "assistantPrompt": "Mana ziņa tika izbalota no mājas plūsmas. Kā es varu radīt labāku saturu?"
   },
   "postSpacing": {
     "spacedTitle": "Izklaidīgs"

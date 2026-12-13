@@ -127,6 +127,8 @@ export type UploadPayload = {
   quotePolicy?: "followers" | "nobody";
   /** Who may reply. Absent means anyone. */
   replyPolicy?: "followers" | "following" | "mentioned";
+  /** How others may reuse it (libs/post-license). Absent means all rights reserved. */
+  license?: string;
   /**
    * Who may see it. Absent means everyone; fixed once posted. "self" (Only me)
    * is only sent when making a post: the server keeps it as a direct post
@@ -397,6 +399,7 @@ export function useUploadPost() {
         hiddenLinkPreviews: p.hiddenLinkPreviews,
         quotePolicy: p.quotePolicy,
         replyPolicy: p.replyPolicy,
+        license: p.license,
         visibility: p.visibility,
       };
 

@@ -33,6 +33,7 @@ import { isTabListFresh, readTabList, writeTabList } from "../../libs/tab-list-c
 import { useFeedScrollLifecycle } from "../../hooks/useFeedScrollLifecycle";
 import { ProfileFeedOriginContext, useProvidedProfileFeed } from "../../libs/profileFeedOrigin";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { profileHeaderBleed } from "./profileHeaderBleed";
 
 const noopScroll = () => {};
 
@@ -362,6 +363,7 @@ const PostsRoute: React.FC<PostsRouteProps> = ({
         data={merged}
         keyExtractor={rowKeyExtractor}
         ListHeaderComponent={headerElement}
+        ListHeaderComponentStyle={profileHeaderBleed(0, cinematic ? 0 : 8)}
         scrollEnabled={scrollEnabled}
         renderItem={renderRow}
         contentContainerStyle={{

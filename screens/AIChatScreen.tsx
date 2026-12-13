@@ -1890,7 +1890,7 @@ function AIChatScreenInner({ studio = false, embedded = false, editorDraft: requ
           setTemplatesVisible(true);
           break;
         case 'builder':
-          navigation.navigate(ScreenNames.Builder);
+          navigation.navigate(ScreenNames.FeatureRequests);
           break;
       }
     },

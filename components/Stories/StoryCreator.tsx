@@ -27,6 +27,7 @@ import {
 import Slider from "@react-native-community/slider";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import * as ImagePicker from "expo-image-picker";
 import { pickWithVideoExport } from "../../libs/video-pick-export";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -403,6 +404,7 @@ function Editor({ picked, onBack, onClose, remixSourceId, remixLabel, customLife
   const isCloseFriends = audience === "close_friends";
   const audienceBlocked = (restrictPeople && !audiencePeople.length) || (isCloseFriends && !closeFriends?.length);
   const player = useVideoPlayer(picked.kind === "video" ? picked.uri : null, (p) => {
+    mixWhileSilent(p);
     p.loop = true;
     p.timeUpdateEventInterval = 0.1;
     p.play();

@@ -1,3 +1,4 @@
+import "./libs/mixOnLaunch";
 import { interruptScrolling } from "./libs/scrollActivity";
 import { pendingTransfers } from "./libs/confirmed-transfer";
 import { EscapedMusicNotesHost } from './components/Home/EscapedMusicNotesHost';
@@ -22,7 +23,7 @@ import { createToastTheme } from "./theme/toastTheme";
 import { LIGHT_PAGE_FILL } from "./theme/colors";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { IsRestoringProvider, QueryClientProvider } from "@tanstack/react-query";
-import { RiftPurchaseRecovery } from "./hooks/useRiftTipCredits";
+import { TokenPurchaseRecovery } from "./components/Wallet/BuyTokensSheet";
 import {
   queryClient,
   restoreQueryCache,
@@ -130,6 +131,7 @@ import OnboardingChoicesApplier from "./components/Onboarding/OnboardingChoicesA
 import AvatarPromptHost from "./components/Onboarding/AvatarPromptHost";
 import NonFollowerOfferHost from "./components/Follow/NonFollowerOfferHost";
 import FollowAllOfferHost from "./components/Follow/FollowAllOfferHost";
+import VotedOffToastHost from "./components/VotedOff/VotedOffToastHost";
 import PostBgPickerHost from "./components/Profile/PostBgPicker";
 import CoAuthorSheetHost from "./components/common/CoAuthorSheet";
 import ArticleTilePickerHost from "./components/Profile/ArticleTile";
@@ -140,6 +142,7 @@ import { watchTransformOrigin } from "./libs/cdnImage";
 import { setEdgeToEdgeMedia as publishEdgeToEdgeMedia, useEdgeToEdgeMedia } from "./libs/edgeToEdgeMedia";
 import DarkRoomStrips from "./components/DarkRoomStrips";
 import { FIRST_SCREEN_MAX_WAIT_MS, whenFirstScreenReady } from "./libs/firstScreenReady";
+import { handleStoryPostRoute } from "./store/stories.store";
 import { focusedRouteKey, revealNavChrome } from "./libs/nav-chrome-reveal";
 
 const logger = createLogger("App");
@@ -381,7 +384,7 @@ export default function App() {
             <ThemeVarsLayer>
             <MaintenanceGate>
             <AuthProvider hasInternet={hasInternet}>
-              <RiftPurchaseRecovery />
+              <TokenPurchaseRecovery />
               <FeedSuperpowersProvider>
               <WebSocketProvider>
                 {/* Someone going live (or ending) shows on every live surface at once. */}
@@ -415,6 +418,8 @@ export default function App() {
               {/* After two unfollows of non-followers in a row, offers to clear the rest. */}
               <NonFollowerOfferHost />
               <FollowAllOfferHost />
+              {/* Once per post the community votes off Home: a warning toast. */}
+              <VotedOffToastHost />
               {/* Your profile's text-post background, opened by holding your profile. */}
               <PostBgPickerHost />
               <CoAuthorSheetHost />
@@ -664,6 +669,9 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
         if (focusedKey !== focusedKeyRef.current) {
           // Retained screens can lose their native drag-end when covered.
           if (focusedKeyRef.current) interruptScrolling();
+          const name = navigationRef.getCurrentRoute()?.name;
+          handleStoryPostRoute(focusedKey, name === ScreenNames.PostResolver || name === ScreenNames.FeedDetail ||
+            name === ScreenNames.ShortsViewer, (user?.walletAddress || user?.address || "").toLowerCase());
           focusedKeyRef.current = focusedKey;
           revealNavChrome();
         }
@@ -674,7 +682,7 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
         logger.error("Navigation state change error", error);
       }
     },
-    [onStateChange, syncMediaInsets]
+    [onStateChange, syncMediaInsets, user?.walletAddress, user?.address]
   );
 
   // The navigator only mounts once boot is genuinely done — RootNavigator

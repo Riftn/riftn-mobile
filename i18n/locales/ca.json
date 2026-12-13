@@ -493,7 +493,7 @@
     "5f39eb0d1c20": "Tencent, geometria neta des d'una imatge",
     "60232c175e02": "Imatge de l'entrada",
     "602a5e69c302": "adjunt",
-    "60b676c3ea06": "Claude de Servei",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Cancel·la la verificació",
     "6157bb4bd99f": "Millor raonament $$",
     "621b82d1da33": "Detall intricat i edició d'imatges controlada",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} comandament no es va confirmar",
     "c46d35c14eac": "Casa modernista abandonada coberta de ferns",
-    "c4e568f92ce6": "Vista en primera persona d'un arma a través del terreny generat proceduralment de *Claude of Duty*",
+    "c4e568f92ce6": "Vista en primera persona d'un arma a través del terreny generat proceduralment de *Riftoff*",
     "c4f2afd3b81d": "Una planta en maceta contra una paret plana",
     "c520795421e6": "No s'ha pogut completar l'acció del DEX",
     "c52709757760": "Dinamarca",
@@ -3033,6 +3033,7 @@
     "staking": "Revestiment",
     "superpowers": "Superpoders",
     "governance": "Governança",
+    "moderation": "Moderació",
     "dao": "DAO",
     "careers": "Carreres",
     "glossary": "Glossari",
@@ -3047,6 +3048,7 @@
     "affiliate": "Afiliats",
     "ads": "Anuncis",
     "prompt": "Demana",
+    "feedBuilder": "Creador de feed",
     "tv": "TV en Directe",
     "arcade": "Arcade",
     "converter": "Convertidor",
@@ -7940,7 +7942,7 @@
     "participants": "Participants",
     "moderators": "Moderadors",
     "bannedUsers": "Usuaris bloquejats",
-    "work": "Feina",
+    "work": "Recompenses",
     "usernames": "Noms d'usuari",
     "accounts": "Comptes",
     "stores": "Botigues",
@@ -8830,6 +8832,28 @@
     "loadFailed": "No s'han pogut carregar els esdeveniments"
   },
   "stats": {
+    "ledger": {
+      "allTime": "tota la història",
+      "title": "Llibre de registres de ingressos",
+      "subtitle": "Cada entrada darrere de la xifra d'ingressos, amb un enllaç per verificar-la",
+      "error": "No s'ha pogut carregar el llibre de registres ara mateix.",
+      "all": "Tots",
+      "summary": "{{entries}} entrades · {{total}} · {{proven}} amb una transacció en cadena de blocs · {{range}}",
+      "empty": "No hi ha entrades d'ingressos en aquesta finestra.",
+      "payments": "{{n}} pagaments aquell dia",
+      "paymentOne": "1 pagament aquell dia",
+      "private": "registre fora de cadena",
+      "more": "Mostra més ({{left}} queden)",
+      "addresses": "Adreces per verificar",
+      "footnote": "Les entrades en cadena de blocs enllaçen a la transacció mateixa. Els pagaments amb targeta i les factures de pla no tenen registre públic, per això apareixen com el total de cada dia i quant de pagaments els van formar. Les quantitats en USD utilitzen el preu del dia per a la història i el preu d'avui per als pagaments en fitxes en directe, com es descriu sota “Què es compta”.",
+      "missing": "No està en aquest llibre de registres ara mateix perquè no es van poder llegir: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Llibre d'impostos de fitxes",
+      "subtitle": "Cada cremada, cobrament del titular i cobrament de les operacions del 2021-23, amb un enllaç per comprovar-ho",
+      "summary": "{{entries}} línies · {{total}} al preu BNB de cada dia · totes les línies que es poden comprovar a BscScan",
+      "empty": "No hi ha res a mostrar."
+    },
     "agents": {
       "title": "Agents MCP",
       "total": "Total",
@@ -14721,12 +14745,12 @@
         "intro": "Cinc jocs s'executen dins de Riftn en una pestanya del navegador: res a instal·lar, res a comprar.",
         "steps": {
           "1": "Obre 'Arcade' a la barra lateral.",
-          "2": "Tria un joc: King's Gambit (escacs 3D amb una escala Elo en línia), Claude of Duty (un shooter que genera el seu propi art mentre es carrega), Jungle Trail (un passeig per la selva procedural), Street Slayer (un beat 'em up fet per a Riftn) o Chartopia (un terra de negociació transitable).",
+          "2": "Tria un joc: King's Gambit (escacs 3D amb una escala Elo en línia), Riftoff (un shooter que genera el seu propi art mentre es carrega), Jungle Trail (un passeig per la selva procedural), Street Slayer (un beat 'em up fet per a Riftn) o Chartopia (un terra de negociació transitable).",
           "3": "Juga a la pestanya. King's Gambit i Street Slayer mantenen taules de classificació.",
           "4": "Chartopia també s'executa en un casc de RV a través de WebXR."
         },
         "tips": {
-          "1": "Dos d'ells s'amaguen dins dels temes d'aparença: estableix l'aplicació a War per a Claude of Duty, o Jungle per a Jungle Trail.",
+          "1": "Dos d'ells s'amaguen dins dels temes d'aparença: estableix l'aplicació a War per a Riftoff, o Jungle per a Jungle Trail.",
           "2": "Cada joc té la seva pròpia targeta per compartir, de manera que un enllaç a un es desplega correctament allà on el publiquis."
         }
       },
@@ -17444,5 +17468,15 @@
     "donePlan": "Planejat {{count}}. Veure Planejat",
     "doneSpacingOn": "Espaiar les meves publicacions està activat",
     "doneSpacingOff": "Espaiar les meves publicacions està desactivat"
+  },
+  "votedOff": {
+    "title": "El teu post ha estat votat per a fora de casa.",
+    "first": "La teva publicació ja no es mostra al feed d'inici; a la comunitat no li agrada el teu contingut. Riftn gestiona la moderació de manera descentralitzada, on cada m'agrada i cada no m'agrada compten. Per rebre consells per crear contingut millor, parla amb el teu assistent!",
+    "second": "És la segona vegada que la teva publicació és expulsada del feed principal per votació. Els usuaris poden fer que el seu assistent li posi automàticament un «No m’agrada» a les teves publicacions, i potser et costarà tornar al feed principal.",
+    "third": "No pinta gaire bé, però no et preocupis: mentre el teu contingut sigui legal i no faci mal a ningú ni perjudiqui la integritat de la plataforma, encara pots fer servir l’aplicació i arribar als teus seguidors. Les publicacions que encunyes a la cadena de blocs també són resistents a la censura i no es poden eliminar mai!",
+    "askAssistant": "Pregunta-ho al meu assistent",
+    "seePost": "Mira la publicació",
+    "ok": "D’acord",
+    "assistantPrompt": "La meva publicació ha desaparegut del feed principal per votació. Com puc crear contingut millor?"
   }
 }

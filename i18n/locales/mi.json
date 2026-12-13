@@ -1362,7 +1362,7 @@
     "c43f56b9807e": "Hūrae",
     "c46b4f8cd3f8": "Kāore i whakaūhia te tono {{value1}}",
     "c46d35c14eac": "He whare hou kua kapi i te ponga me te otaota",
-    "c4e568f92ce6": "He tirohanga tuatahi ki raro i tētahi pū ki te whenua i hangaia e te hōtaka o Claude of Duty",
+    "c4e568f92ce6": "He tirohanga tuatahi ki raro i tētahi pū ki te whenua i hangaia e te hōtaka o Riftoff",
     "c4f2afd3b81d": "he tipu i roto i te ipu ki te taha o te pakitara kau",
     "c520795421e6": "Kāore i taea te whakaoti i te mahi DEX",
     "c52709757760": "Tenemāka",
@@ -1984,7 +1984,7 @@
     "5f39eb0d1c20": "Tencent, te āhuahanga koi mai i te whakaahua kotahi",
     "60232c175e02": "Whakaahua pou",
     "602a5e69c302": "āpitihanga",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Kua whakakorea te manatokotanga",
     "6157bb4bd99f": "Ko te whakaaro pai rawa atu $$",
     "621b82d1da33": "Ngā taipitopito matatini me ngā whakatika whakaahua e whakahaeretia ana",
@@ -3037,6 +3037,7 @@
     "staking": "Takahanga",
     "superpowers": "Māramatanga Nui",
     "governance": "Kāwanatanga",
+    "moderation": "Moderation",
     "dao": "DAO",
     "careers": "Mahi",
     "glossary": "Papakupu",
@@ -3051,6 +3052,7 @@
     "affiliate": "Hoa Piri",
     "ads": "Pānui",
     "prompt": "Tono",
+    "feedBuilder": "Feed Builder",
     "tv": "Pouaka Whakaata Ora",
     "arcade": "Arcade",
     "converter": "Converter",
@@ -7958,7 +7960,7 @@
     "participants": "Ngā Kaiuru",
     "moderators": "Ngā Kaiwhakahaere",
     "bannedUsers": "Ngā Kaiwhakamahi Aukati",
-    "work": "Mahi",
+    "work": "Ngā utu whakawhiwhi",
     "usernames": "Ngā Ingoa Kaiwhakamahi",
     "accounts": "Ngā Pūkete",
     "stores": "Ngā Toa",
@@ -8848,6 +8850,28 @@
     "loadFailed": "Kāore i taea te uta i ngā huihuinga"
   },
   "stats": {
+    "ledger": {
+      "allTime": "nga wa katoa",
+      "title": "Whārangi o te moni",
+      "subtitle": "Ko ia whakauru i muri i te tau o te moni whiwhi, me te hono ki te tirotiro",
+      "error": "Kaore e taea te utaina i tenei wa.",
+      "all": "Katoa",
+      "summary": "{{entries}} tāurunga · {{total}} · {{proven}} me tētahi tauwhitinga i runga i te mekameka · {{range}}",
+      "empty": "Karekau he tāurunga moni whiwhi i tēnei matapihi.",
+      "payments": "{{n}} ngā utu i taua rā",
+      "paymentOne": "1 te utu i taua rā",
+      "private": "pūkete off-chain",
+      "more": "Whakaatu atu anō (e {{left}} e toe ana)",
+      "addresses": "Ngā wāhitau hei tirotiro",
+      "footnote": "Ko ngā tāurunga on-chain e hono ana ki te tauwhitinga ake. Kāore he pūkete tūmatanui mō ngā utu kāri me ngā nama nama o te mahere, nō reira ka puta mai hei tapeke mō ia rā me te maha o ngā utu i whakatutukihia. Ko ngā moni i roto i te USD e whakamahi ana i te utu o te rā mō te hītori me te utu o tēnei rā mō ngā utu tohu ora, e ai ki te whakamārama i raro i te \"He aha te mea e tātaitia ana\".",
+      "missing": "Kāore i roto i tēnei pukapuka pūkete i tēnei wā nā te mea kāore i taea te pānui: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Pukapuka pūkete tāke tohu",
+      "subtitle": "Ia tahunga, ia utunga ki te kaipupuri me ia utunga whakahaere mai i te 2021–23, me tētahi hononga hei tirotiro",
+      "summary": "{{entries}} ngā rārangi · {{total}} i te utu BNB i ia rā · ia rārangi ka taea te tirotiro i runga i te BscScan",
+      "empty": "Kāore he mea hei whakaatu i konei."
+    },
     "agents": {
       "title": "Ngā kaihoko MCP",
       "total": "Tapeke",
@@ -14731,12 +14755,12 @@
         "intro": "E rima ngā kēmu e rere ana i roto i te Riftn i roto i tētahi ripa pūtirotiro — kāore he mea hei whakauru, kāore he mea hei hoko.",
         "steps": {
           "1": "Whakatuwheratia te 'Arcade' i te taha taha.",
-          "2": "Kōwhiria tētahi kēmu: King's Gambit (chess 3D me tētahi arawhata Elo ipurangi), Claude of Duty (he kaikōkiri e whakaputa ana i āna ake toi i te wa e utaina ana), Jungle Trail (he hikoi ngāherehere ngāherehere), Street Slayer (he beat 'em up i hangaia mō Riftn) rānei Chartopia (he papa hokohoko ka taea te hikoi).",
+          "2": "Kōwhiria tētahi kēmu: King's Gambit (chess 3D me tētahi arawhata Elo ipurangi), Riftoff (he kaikōkiri e whakaputa ana i āna ake toi i te wa e utaina ana), Jungle Trail (he hikoi ngāherehere ngāherehere), Street Slayer (he beat 'em up i hangaia mō Riftn) rānei Chartopia (he papa hokohoko ka taea te hikoi).",
           "3": "Tākaro i te ripa. Ka mau a King's Gambit me Street Slayer i ngā papa kēmu.",
           "4": "Ka rere anō a Chartopia i roto i tētahi pane VR mā WebXR."
         },
         "tips": {
-          "1": "E rua o ēnei ka huna ki roto i ngā kaupapa ahua — whakaritea te taupānga ki te War mō Claude of Duty, ki te Jungle rānei mō Jungle Trail.",
+          "1": "E rua o ēnei ka huna ki roto i ngā kaupapa ahua — whakaritea te taupānga ki te War mō Riftoff, ki te Jungle rānei mō Jungle Trail.",
           "2": "He kaari tiritiri tō ia kēmu, nō reira ka tika te whakatuwhera o tētahi hono ki a ia ki hea koe e tuku ai."
         }
       },
@@ -17313,6 +17337,16 @@
   },
   "notes": {
     "replyTo": "Whakautu ki {{name}}…"
+  },
+  "votedOff": {
+    "title": "I riro i te rōpū o te Whare",
+    "first": "Kāore anō te whakaatu i tō kōnae i te rārangi o te Whare, kāore te hapori i te pai ki tō ihirangi. Ka whakahaere a Riftn i te rongoā ā-āhua, ā, ka nui te āhua o te pai me te kino. Mō ngā tohutohu mō te hanga ihirangi pai ake, kōrero ki tō ārahi!",
+    "second": "Ko te wā tuarua ka riro i te rōpū o te Whare. Ka taea e ngā kaiwhakamahi te whakakore i ā rātou kōnae mā te ārahi, ā, ka raru koe ki te hoki ki te rārangi o te Whare.",
+    "third": "Kāore i te pai i reira, engari kaua e āwangawanga, kia pai tō ihirangi, kia kore e kino i tētahi, ā, kia mau tonu te rangatiratanga o te papa, ka taea tonu te whakamahi i te taupānga, ā, ka tae ki ō rangatira. Ko ngā kōnae e whakatū i runga i te blockchain he ātaahua hoki, ā, kāore e taea te whakakore!",
+    "askAssistant": "Tukua ki taku ārahi",
+    "seePost": "Tirohia te kōnae",
+    "ok": "Āe",
+    "assistantPrompt": "I riro i te rōpū o te Whare tō kōnae. Me pēhea au ki te hanga ihirangi pai ake?"
   },
   "postSpacing": {
     "spacedTitle": "Kua pororaru"

@@ -533,7 +533,7 @@
     "5f39eb0d1c20": "Tencent, geometria nitida da un'immagine",
     "60232c175e02": "Immagine del post",
     "602a5e69c302": "allegato",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifica annullata",
     "6157bb4bd99f": "Ragionamento migliore $$",
     "621b82d1da33": "Dettagli intricati e modifiche dell'immagine controllate",
@@ -3137,6 +3137,7 @@
     "staking": "Staking",
     "superpowers": "Superpoteri",
     "governance": "Governanza",
+    "moderation": "Moderazione",
     "dao": "DAO",
     "careers": "Carriere",
     "glossary": "Glossario",
@@ -3151,6 +3152,7 @@
     "affiliate": "Affiliazione",
     "ads": "Annunci",
     "prompt": "Personalizza",
+    "feedBuilder": "Crea il feed",
     "tv": "TV in Diretta",
     "arcade": "Arcade",
     "converter": "Convertitore",
@@ -8004,7 +8006,7 @@
     "participants": "Partecipanti",
     "moderators": "Moderatori",
     "bannedUsers": "Utenti bannati",
-    "work": "Lavoro",
+    "work": "Taglie",
     "usernames": "Nomi utente",
     "accounts": "Account",
     "stores": "Negozi",
@@ -8943,6 +8945,28 @@
     "loadFailed": "Impossibile caricare gli eventi"
   },
   "stats": {
+    "ledger": {
+      "allTime": "tutti i tempi",
+      "title": "Registro delle entrate",
+      "subtitle": "Ogni voce dietro la figura delle entrate, con un link per verificarla",
+      "error": "Il registro non è stato caricato in questo momento.",
+      "all": "Tutti",
+      "summary": "{{entries}} voci · {{total}} · {{proven}} con un'operazione on-chain · {{range}}",
+      "empty": "Nessuna voce di entrate in questa finestra.",
+      "payments": "{{n}} pagamenti quel giorno",
+      "paymentOne": "1 pagamento quel giorno",
+      "private": "registro fuori rete",
+      "more": "Mostra di più ({{left}} rimanenti)",
+      "addresses": "Indirizzi per verificare",
+      "footnote": "Le voci on-chain si collegano alla transazione stessa. I pagamenti con carta e le fatture del piano non hanno un registro pubblico, quindi vengono visualizzati come il totale di ogni giorno e il numero di pagamenti effettuati. Gli importi in USD utilizzano il prezzo del giorno per la cronologia e il prezzo di oggi per i pagamenti token in tempo reale, come descritto in \"Cosa viene conteggiato\".",
+      "missing": "Non in questo libro mastro in questo momento perché non è stato possibile leggerli: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Libro mastro fiscale dei token",
+      "subtitle": "Ogni pagamento di masterizzazione, titolare e operazioni dal 2021 al 23, con un link per verificarlo",
+      "summary": "{{entries}} linee · {{total}} al prezzo BNB ogni giorno · ogni linea controllabile su BscScan",
+      "empty": "Niente da mostrare qui."
+    },
     "agents": {
       "title": "Agenti MCP",
       "total": "Totale",
@@ -14823,12 +14847,12 @@
         "intro": "Cinque giochi vengono eseguiti all'interno di Riftn in una scheda del browser — niente da installare, niente da comprare.",
         "steps": {
           "1": "Apri 'Arcade' nella barra laterale.",
-          "2": "Scegli un gioco: King's Gambit (scacchi 3D con una scala Elo online), Claude of Duty (uno sparatutto che genera la propria arte durante il caricamento), Jungle Trail (una passeggiata procedurale nella foresta pluviale), Street Slayer (un picchiaduro creato per Riftn) o Chartopia (un piano di trading percorribile).",
+          "2": "Scegli un gioco: King's Gambit (scacchi 3D con una scala Elo online), Riftoff (uno sparatutto che genera la propria arte durante il caricamento), Jungle Trail (una passeggiata procedurale nella foresta pluviale), Street Slayer (un picchiaduro creato per Riftn) o Chartopia (un piano di trading percorribile).",
           "3": "Gioca nella scheda. King's Gambit e Street Slayer mantengono le classifiche.",
           "4": "Chartopia funziona anche in un visore VR tramite WebXR."
         },
         "tips": {
-          "1": "Due di essi sono nascosti nei temi dell'aspetto — imposta l'app su War per Claude of Duty, o Jungle per Jungle Trail.",
+          "1": "Due di essi sono nascosti nei temi dell'aspetto — imposta l'app su War per Riftoff, o Jungle per Jungle Trail.",
           "2": "Ogni gioco ha la propria card di condivisione, quindi un link a uno si espande correttamente ovunque tu lo pubblichi."
         }
       },
@@ -17482,5 +17506,15 @@
     "donePlan": "{{count}} programmato. Vedi Programmati",
     "doneSpacingOn": "L'opzione \"Distribuisci i miei post\" è attiva",
     "doneSpacingOff": "L'opzione \"Intervalla i miei post\" è disattivata"
+  },
+  "votedOff": {
+    "title": "Il tuo post è stato rimosso dalla home",
+    "first": "Il tuo post non viene più mostrato nel feed principale, alla community non piace il tuo contenuto. Riftn utilizza un sistema di moderazione decentralizzata in cui ogni like e dislike conta. Per qualche consiglio su come creare contenuti migliori, parla con il tuo assistente!",
+    "second": "È la seconda volta che il tuo post viene rimosso dal feed principale. Gli utenti possono usare il proprio assistente per mettere automaticamente dislike ai tuoi post e potresti avere difficoltà a tornare nel feed principale",
+    "third": "La situazione non sembra delle migliori, ma non preoccuparti: finché i tuoi contenuti sono legali e non danneggiano nessuno né compromettono l’integrità della piattaforma, puoi continuare a usare l’app e raggiungere i tuoi follower. Inoltre, i post che pubblichi sulla blockchain sono resistenti alla censura e non possono mai essere rimossi!",
+    "askAssistant": "Chiedi al mio assistente",
+    "seePost": "Vedi post",
+    "ok": "OK",
+    "assistantPrompt": "Il mio post è stato rimosso dal feed principale. Come posso creare contenuti migliori?"
   }
 }

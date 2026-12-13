@@ -534,7 +534,7 @@
     "5f39eb0d1c20": "Tencent, geometri tajam dari satu gambar",
     "60232c175e02": "Posting gambar",
     "602a5e69c302": "lampiran",
-    "60b676c3ea06": "Claude dari Tugas",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikasi dibatalkan",
     "6157bb4bd99f": "Penalaran terbaik $$",
     "621b82d1da33": "Detail yang kompleks dan edit gambar yang terkendali",
@@ -2189,7 +2189,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} pesanan tidak dikonfirmasi",
     "c46d35c14eac": "Rumah modernist yang tumbuh liar yang direklamasi oleh pakis",
-    "c4e568f92ce6": "Pandangan pertama dari senjata ke bawah medan yang dihasilkan secara prosedural dari *Claude of Duty*",
+    "c4e568f92ce6": "Pandangan pertama dari senjata ke bawah medan yang dihasilkan secara prosedural dari *Riftoff*",
     "c4f2afd3b81d": "Tumbuhan dalam pot di depan dinding sederhana",
     "c520795421e6": "Tidak dapat menyelesaikan tindakan DEX",
     "c52709757760": "Denmark",
@@ -3137,6 +3137,7 @@
     "staking": "ID Transaksi",
     "superpowers": "SuperPowers",
     "governance": "Tata Kelola",
+    "moderation": "Moderasi",
     "dao": "DAO",
     "careers": "Karir",
     "glossary": "Glosarium",
@@ -3151,6 +3152,7 @@
     "affiliate": "Afiliasi",
     "ads": "Iklan",
     "prompt": "Prompt",
+    "feedBuilder": "Pembuat Feed",
     "tv": "TV Langsung",
     "arcade": "Arkade",
     "converter": "Konverter",
@@ -8003,7 +8005,7 @@
     "participants": "Peserta",
     "moderators": "Moderator",
     "bannedUsers": "Pengguna Diblokir",
-    "work": "Kerja",
+    "work": "Bounty",
     "usernames": "Nama Pengguna",
     "accounts": "Akun",
     "stores": "Toko",
@@ -8942,6 +8944,28 @@
     "loadFailed": "Tidak dapat memuat acara"
   },
   "stats": {
+    "ledger": {
+      "allTime": "semua waktu",
+      "title": "Buku penerimaan",
+      "subtitle": "Setiap entri di belakang angka penerimaan, dengan tautan untuk memeriksa",
+      "error": "Buku penerimaan tidak dapat dimuat sekarang.",
+      "all": "Semua",
+      "summary": "{{entries}} entri · {{total}} · {{proven}} dengan transaksi on-chain · {{range}}",
+      "empty": "Tidak ada entri penerimaan dalam jendela ini.",
+      "payments": "{{n}} pembayaran pada hari itu",
+      "paymentOne": "1 pembayaran pada hari itu",
+      "private": "rekaman off-chain",
+      "more": "Tampilkan lebih banyak ({{left}} kiri)",
+      "addresses": "Alamat untuk memeriksa",
+      "footnote": "Entri on-chain terkait ke transaksi itu sendiri. Pembayaran kartu dan faktur rekening memiliki catatan publik, sehingga muncul sebagai total setiap hari dan berapa banyak pembayaran yang membentuknya. Jumlah dalam USD menggunakan harga pada hari itu untuk sejarah dan harga hari ini untuk pembayaran token hidup, seperti yang dijelaskan di bawah \"Apa yang dihitung\".",
+      "missing": "Tidak ada dalam buku penerimaan ini sekarang karena mereka tidak dapat dibaca: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Buku besar pajak token",
+      "subtitle": "Setiap pembayaran burn, holder, dan operasi dari 2021 -23, dengan tautan untuk memeriksanya",
+      "summary": "{{entries}} lines · {{total}} dengan harga BNB setiap hari · setiap baris dapat diperiksa di BscScan",
+      "empty": "Tidak ada yang ditampilkan di sini."
+    },
     "agents": {
       "title": "agen MCP",
       "total": "Total",
@@ -14822,12 +14846,12 @@
         "intro": "Lima game berjalan di dalam Riftn di tab peramban — tidak perlu menginstal, tidak perlu membeli.",
         "steps": {
           "1": "Buka 'Arkade' di bilah sisi.",
-          "2": "Pilih game: King's Gambit (catur 3D dengan tangga Elo online), Claude of Duty (penembak yang menghasilkan seninya sendiri saat dimuat), Jungle Trail (jalan-jalan hutan hujan prosedural), Street Slayer (beat 'em up yang dibuat untuk Riftn) atau Chartopia (lantai perdagangan yang dapat dijelajahi).",
+          "2": "Pilih game: King's Gambit (catur 3D dengan tangga Elo online), Riftoff (penembak yang menghasilkan seninya sendiri saat dimuat), Jungle Trail (jalan-jalan hutan hujan prosedural), Street Slayer (beat 'em up yang dibuat untuk Riftn) atau Chartopia (lantai perdagangan yang dapat dijelajahi).",
           "3": "Bermain di tab. King's Gambit dan Street Slayer menyimpan papan peringkat.",
           "4": "Chartopia juga berjalan di headset VR melalui WebXR."
         },
         "tips": {
-          "1": "Dua di antaranya tersembunyi di dalam tema tampilan — atur aplikasi ke War untuk Claude of Duty, atau Jungle untuk Jungle Trail.",
+          "1": "Dua di antaranya tersembunyi di dalam tema tampilan — atur aplikasi ke War untuk Riftoff, atau Jungle untuk Jungle Trail.",
           "2": "Setiap game memiliki kartu bagikan sendiri, sehingga tautan ke salah satunya akan terbuka dengan benar di mana pun Anda mempostingnya."
         }
       },
@@ -17481,5 +17505,15 @@
     "donePlan": "{{count}} Terjadwal. Lihat Terjadwal",
     "doneSpacingOn": "Beri jeda antara postingan saya diaktifkan",
     "doneSpacingOff": "Beri jeda antara postingan saya dinonaktifkan"
+  },
+  "votedOff": {
+    "title": "Postingan Anda dicoret dari Beranda",
+    "first": "Postingan Anda tidak lagi muncul di beranda karena komunitas tidak menyukai konten Anda. Riftn menjalankan moderasi terdesentralisasi, tempat setiap suka dan tidak suka diperhitungkan. Untuk mendapatkan tips tentang cara membuat konten yang lebih baik, bicaralah dengan asisten Anda!",
+    "second": "Ini kedua kalinya postingan Anda dicoret dari beranda. Pengguna dapat mengatur agar asisten mereka otomatis tidak menyukai postingan Anda, dan Anda mungkin akan kesulitan untuk kembali ke beranda.",
+    "third": "Situasinya tampak kurang baik, tetapi jangan khawatir. Selama konten Anda legal dan tidak membahayakan siapa pun atau merusak integritas platform, Anda tetap bisa menggunakan aplikasi dan menjangkau pengikut Anda. Postingan yang Anda cetak ke blockchain juga tahan sensor dan tidak akan pernah bisa dihapus!",
+    "askAssistant": "Tanya asisten saya",
+    "seePost": "Lihat postingan",
+    "ok": "OKE",
+    "assistantPrompt": "Postingan saya dicoret dari beranda. Bagaimana cara membuat konten yang lebih baik?"
   }
 }

@@ -19,7 +19,7 @@ import { FlatList } from "react-native-gesture-handler";
 import { DeHubLoader } from "../DeHubLoader";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshControl";
 import Icon from "../ui/Icon";
-import { COMPOSER, composerStyles } from "./composerLayout";
+import { COMPOSER } from "./composerLayout";
 import { useGrowingTextInput } from "../../hooks/useGrowingTextInput";
 import { useKeyboardSwap } from "../../hooks/useKeyboardSwap";
 import CommentItem from "./CommentItem";
@@ -27,7 +27,7 @@ import type { TranslateToggle } from "../ui/TranslateButton";
 import CommentMenuHost, { useCommentMenu } from "./CommentMenuHost";
 import CommentLikersSheet from "./CommentLikersSheet";
 import { useHoldLift } from "../ui/HoldSheet";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import CommentMediaPreview from "./CommentMediaPreview";
 import type { MediaAttachment } from "./CommentMediaPreview";
 import {
@@ -106,6 +106,7 @@ import { enhanceText } from "../../services/ai.service";
 import CommonGroundSheet from "./CommonGroundSheet";
 import KeywordFilterGate from "../Home/KeywordFilterGate";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
+import { focusWithKeys } from "../../libs/focusWithKeys";
 
 // Extended comment type for flat list with reply info
 const EMPTY_TIP_WALL: Comment[] = [];
@@ -204,9 +205,11 @@ export function warmCommentThread(
 /** How many replies a thread shows before it needs a tap to open up. */
 const REPLIES_SHOWN_COLLAPSED = 1;
 
-// Tool buttons inside the open composer's bottom row: a touch smaller than the
-// 40 standalone controls, so the row tucks inside the box.
-const toolControl = { ...composerStyles.iconControl, width: 36, height: 36, borderRadius: 10 };
+// Tools inside the comment box: no tile of their own, the box is the surface.
+// Only Send is filled, so it reads as the one action.
+const bareTool = { width: 36, height: 36, borderRadius: 10, alignItems: "center" as const, justifyContent: "center" as const };
+// The box and its tool row ease to each new height as lines are added.
+const COMPOSER_GROW = LinearTransition.duration(160);
 
 // Avatar column: 32px wide, so its centre — and the thread line — sits at 16.
 const threadLineStyles = StyleSheet.create({
@@ -264,7 +267,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   const { isMinimal, theme, skin } = useAppTheme();
   const [editingComment, setEditingComment] = useState<Comment | null>(null);
   const [inputText, setInputText] = useDraftState(editingComment ? `comment:${tokenId}:edit:${editingComment.id}` : `comment:${tokenId}:text`, editingComment?.content ?? restoredDraft?.text ?? "");
-  const growingInput = useGrowingTextInput(inputText);
+  const growingInput = useGrowingTextInput(inputText, 20, 100);
   const [composerHeight, setComposerHeight] = useState(76);
   const mentions = useMentions(inputText, setInputText);
   // Translate what you typed (English unless you picked another language:
@@ -830,7 +833,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   const handleStartEdit = useCallback((comment: Comment) => {
     setEditingComment(comment);
     setReplyingTo(null);
-    inputRef.current?.focus();
+    focusWithKeys(() => inputRef.current);
   }, []);
 
   // Reply to any comment (top-level or nested reply)
@@ -841,7 +844,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
     // box. Aiming a half-written comment at someone must not overwrite it.
     const mentionName = comment.user?.username || comment.user?.displayName || "user";
     if (!editingComment) setInputText((current) => (current.length ? current : `@${mentionName} `));
-    inputRef.current?.focus();
+    focusWithKeys(() => inputRef.current);
   }, [editingComment, setInputText]);
 
   // Cancel reply or edit
@@ -861,14 +864,6 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
 
   // Pick image → open cropper → set preview
   // The paperclip: a photo, a video or an audio file.
-  const { openAttachPicker, attachSheet } = useCommentAttachPicker(
-    useCallback((media: MediaAttachment) => setMediaAttachment(media), []),
-  );
-  const handlePickImage = useCallback(async () => {
-    if (!requireAuth) return;
-    // Typed text is kept — see handleVoiceRecordingComplete.
-    requireAuth(async () => openAttachPicker());
-  }, [requireAuth, openAttachPicker]);
 
   // Open GIF picker
   const handleOpenGifPicker = useCallback(() => {
@@ -917,7 +912,22 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
   }, [recorder]);
 
   // GIF selected from picker
-  const gifPress = useMemo(() => keyboardSwap.pressProps(handleOpenGifPicker), [keyboardSwap, handleOpenGifPicker]);
+
+  // The paperclip holds everything you can add: a photo, video or audio file,
+  // a GIF or an emoji. One button in the box instead of three.
+  const attachExtras = useMemo(() => [
+    { key: "gif", icon: "Film" as const, label: t("comments.addGif"), onPress: handleOpenGifPicker },
+    { key: "emoji", icon: "Smile" as const, label: t("comments.addEmoji"), onPress: handleOpenEmojiPicker },
+  ], [t, handleOpenGifPicker, handleOpenEmojiPicker]);
+  const { openAttachPicker, attachSheet } = useCommentAttachPicker(
+    useCallback((media: MediaAttachment) => setMediaAttachment(media), []),
+    { extra: attachExtras },
+  );
+  const handlePickImage = useCallback(async () => {
+    if (!requireAuth) return;
+    // Typed text is kept — see handleVoiceRecordingComplete.
+    requireAuth(async () => openAttachPicker());
+  }, [requireAuth, openAttachPicker]);
 
   const handleGifPicked = useCallback((url: string) => {
     setGifPickerVisible(false);
@@ -2050,28 +2060,29 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             sending={mediaPosting}
           />
         ) : (
-          <View className="flex-row items-end" style={{ gap: COMPOSER.gap, padding: COMPOSER.gutter }}>
-            {/* One layout for comments, replies and edits: once anything is
-                typed (or a reply is aimed), the text gets the full width on
-                top and the tools sit in one row along the bottom of the box,
-                the same as phone web. The TextInput keeps its place in the
-                tree in both states, so switching never drops the keyboard. */}
-            <View
+          <View style={{ padding: COMPOSER.gutter }}>
+            {/* One box. Empty: one row, the field then paperclip and mic.
+                Typing (or aiming a reply/edit): the text gets the full width
+                on top, growing a line at a time up to five lines and then
+                scrolling, with one tool row along the bottom of the box:
+                paperclip (photo, video, audio, GIF, emoji) on the left,
+                translate, AI and Send on the right. The box eases to each new
+                height instead of jumping, and the TextInput keeps its place
+                in the tree in both states, so switching never drops the keys. */}
+            <Animated.View
+              layout={COMPOSER_GROW}
               style={{
-                flex: 1,
-                minWidth: 0,
-                flexDirection: "column",
-                // `center`: a single line of 14px text is ~18 tall inside a 40
-                // box, and flex-end pinned it to the bottom edge.
-                justifyContent: "center",
-                backgroundColor: isMinimal ? "transparent" : "rgba(255,255,255,0.06)",
+                flexDirection: composerOpen ? "column" : "row",
+                alignItems: composerOpen ? "stretch" : "center",
+                backgroundColor: isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
                 borderRadius: COMPOSER.radius,
                 borderWidth: 1,
-                borderColor: isMinimal ? MINIMAL_INPUT_LINE : "rgba(255,255,255,0.08)",
-                paddingHorizontal: 12,
-                paddingTop: 8,
-                paddingBottom: composerOpen ? 6 : 8,
-                minHeight: COMPOSER.control,
+                borderColor: isMinimal ? MINIMAL_INPUT_LINE : "rgba(255,255,255,0.10)",
+                paddingLeft: 12,
+                paddingRight: composerOpen ? 12 : 4,
+                paddingTop: composerOpen ? 10 : 2,
+                paddingBottom: composerOpen ? 6 : 2,
+                minHeight: COMPOSER.control + 4,
               }}
             >
               <TextInput
@@ -2090,16 +2101,14 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                 }
                 placeholderTextColor="#6F7174"
                 style={{
-                  // No flex: 1 here: in this column a zero flex basis pinned
-                  // the iPhone field to its minimum height.
-                  alignSelf: "stretch",
+                  // Beside the tools it takes the rest of the row; on top of
+                  // them it spans the box. No flex basis when open: in a
+                  // column a zero basis pinned the iPhone field to its floor.
+                  ...(composerOpen ? { alignSelf: "stretch" as const } : { flex: 1, minWidth: 0 }),
                   color: "#F9FBFF",
-                  fontSize: 14,
-                  // Seven lines of 14px text before it starts scrolling. The
-                  // Post control is a sibling, not an overlay, so the box is
-                  // free to grow into the row.
-                  // Two lines tall once open, so the text sits above the tool
-                  // row instead of beside a stack of buttons.
+                  fontSize: 15,
+                  lineHeight: 20,
+                  // Two lines tall once open, five lines before it scrolls.
                   ...growingInput.sizeStyle(composerOpen ? 40 : 0),
                   paddingVertical: 0,
                   // Android multiline inputs default to top-aligned text regardless
@@ -2109,144 +2118,112 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
                 maxLength={500}
                 multiline
               />
-              {composerOpen && (
-                <View key="text-actions" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: COMPOSER.gap / 2, marginTop: 6, marginHorizontal: -6 }}>
-                {!editingComment && (
+              {composerOpen ? (
+                <Animated.View
+                  key="text-actions"
+                  layout={COMPOSER_GROW}
+                  style={{ flexDirection: "row", alignItems: "center", marginTop: 6, marginHorizontal: -6 }}
+                >
+                  {editingComment ? (
+                    <Pressable
+                      onPress={handleEmojiPress}
+                      onTouchStart={handleEmojiTouchStart}
+                      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("comments.addEmoji")}
+                      style={bareTool}
+                    >
+                      <Icon name="Smile" size={20} color="#8B8D90" />
+                    </Pressable>
+                  ) : (
+                    <Pressable
+                      onPress={handlePickImage}
+                      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
+                      style={bareTool}
+                    >
+                      <Icon name="Paperclip" size={20} color="#8B8D90" />
+                    </Pressable>
+                  )}
+                  <View style={{ flex: 1 }} />
+                  {inputText.trim().length > 0 && (
+                    <Animated.View entering={TOOL_FADE_IN} exiting={TOOL_FADE_OUT}>
+                      <Pressable
+                        onPress={() => void translator.translate()}
+                        onLongPress={translator.openPicker}
+                        disabled={translator.busy}
+                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("common.translate")}
+                        testID="comment-translate"
+                        style={bareTool}
+                      >
+                        {translator.busy ? <ActivityIndicator size="small" color="#A6A9AC" /> : <Icon name="Languages" size={19} color="#8B8D90" />}
+                      </Pressable>
+                    </Animated.View>
+                  )}
+                  {!editingComment && inputText.trim().length > 0 && (
+                    <Animated.View entering={TOOL_FADE_IN} exiting={TOOL_FADE_OUT}>
+                      <Pressable
+                        onPress={() => setAiMenu(aiMenu === "closed" ? "open" : "closed")}
+                        disabled={aiRewriting}
+                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("conversation.coach.aiMenu")}
+                        testID="comment-ai-menu"
+                        style={bareTool}
+                      >
+                        {aiRewriting ? <ActivityIndicator size="small" color="#A6A9AC" /> : <Icon name={aiMenu === "closed" ? "Sparkles" : "X"} size={18} color="#8B8D90" />}
+                      </Pressable>
+                    </Animated.View>
+                  )}
+                  <Pressable
+                    onPress={handlePostPress}
+                    // Raw touch-start arrives before the keyboard/sheet responder
+                    // negotiation that can swallow onPressIn and onPress.
+                    onTouchStart={handlePostTouchStart}
+                    disabled={posting || !inputText.trim()}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("comments.postComment")}
+                    style={[
+                      bareTool,
+                      { marginLeft: 4, backgroundColor: inputText.trim() ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
+                    ]}
+                  >
+                    {posting ? (
+                      <ActivityIndicator size="small" color="#010305" />
+                    ) : (
+                      <Icon name="Send" size={17} color={inputText.trim() ? "#010305" : "#6F7174"} />
+                    )}
+                  </Pressable>
+                </Animated.View>
+              ) : (
+                // Keep each mode's native controls separate: Android submits on
+                // touch-down and clears the text before touch-up. Reusing the
+                // Send Pressable as the mic would deliver that release here.
+                <View key="attachment-actions" style={{ flexDirection: "row", alignItems: "center" }}>
                   <Pressable
                     onPress={handlePickImage}
-                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                    hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                     accessibilityRole="button"
                     accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
-                    style={toolControl}
+                    style={bareTool}
                   >
                     <Icon name="Paperclip" size={20} color="#8B8D90" />
                   </Pressable>
-                )}
-                {!editingComment && (
                   <Pressable
-                    {...gifPress}
+                    onPress={handleStartRecording}
+                    hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
                     accessibilityRole="button"
-                    accessibilityLabel={t("comments.addGif")}
-                    style={toolControl}
+                    accessibilityLabel={t("comments.recordVoice")}
+                    style={bareTool}
                   >
-                    <Text style={{ color: "#8B8D90", fontSize: 12, fontWeight: "700" }}>GIF</Text>
+                    <Icon name="Mic" size={20} color="#8B8D90" />
                   </Pressable>
-                )}
-              <Pressable
-                  onPress={handleEmojiPress}
-                  onTouchStart={handleEmojiTouchStart}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("comments.addEmoji")}
-                  style={toolControl}
-                >
-                <Text style={{ fontSize: 18 }}>🙂</Text>
-              </Pressable>
-                  <View style={{ flex: 1 }} />
-                {inputText.trim().length > 0 && (
-                  <Animated.View entering={TOOL_FADE_IN} exiting={TOOL_FADE_OUT}>
-                  <Pressable
-                    onPress={() => void translator.translate()}
-                    onLongPress={translator.openPicker}
-                    disabled={translator.busy}
-                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("common.translate")}
-                    testID="comment-translate"
-                    style={toolControl}
-                  >
-                    {translator.busy ? <ActivityIndicator size="small" color="#A6A9AC" /> : <Icon name="Languages" size={19} color="#8B8D90" />}
-                  </Pressable>
-                  </Animated.View>
-                )}
-                {!editingComment && inputText.trim().length > 0 && (
-                  <Animated.View entering={TOOL_FADE_IN} exiting={TOOL_FADE_OUT}>
-                  <Pressable
-                    onPress={() => setAiMenu(aiMenu === "closed" ? "open" : "closed")}
-                    disabled={aiRewriting}
-                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("conversation.coach.aiMenu")}
-                    testID="comment-ai-menu"
-                    className="flex-row items-center"
-                    style={toolControl}
-                  >
-                    {aiRewriting ? <ActivityIndicator size="small" color="#A6A9AC" /> : <Icon name={aiMenu === "closed" ? "Sparkles" : "X"} size={18} color="#8B8D90" />}
-                  </Pressable>
-                  </Animated.View>
-                )}
-              <Pressable
-                onPress={handlePostPress}
-                // Raw touch-start arrives before the keyboard/sheet responder
-                // negotiation that can swallow onPressIn and onPress.
-                onTouchStart={handlePostTouchStart}
-                disabled={posting || !inputText.trim()}
-                accessibilityRole="button"
-                accessibilityLabel={t("comments.postComment")}
-                style={[
-                  toolControl,
-                  { backgroundColor: inputText.trim() ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
-                ]}
-              >
-                {posting ? (
-                  <ActivityIndicator size="small" color="#010305" />
-                ) : (
-                  <Icon name="Send" size={18} color={inputText.trim() ? "#010305" : "#6F7174"} />
-                )}
-              </Pressable>
                 </View>
               )}
-            </View>
-
-            {/* Keep each mode's native controls separate: Android submits on
-                touch-down and clears the text before touch-up. Reusing the
-                Send Pressable as GIF would deliver that release to the picker. */}
-            {!composerOpen && (
-              <View key="attachment-actions" style={{ flexDirection: "row", alignItems: "center", gap: COMPOSER.gap / 2 }}>
-                <Pressable
-                  onPress={handlePickImage}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
-                  style={composerStyles.iconControl}
-                >
-                  <Icon name="Paperclip" size={20} color="#8B8D90" />
-                </Pressable>
-                <Pressable
-                  {...gifPress}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("comments.addGif")}
-                  style={composerStyles.iconControl}
-                >
-                  {/* A text glyph, not an icon — it only lines up with its neighbours
-                      because the box is sized explicitly rather than by padding. */}
-                  <Text style={{ color: "#8B8D90", fontSize: 12, fontWeight: "700" }}>GIF</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleEmojiPress}
-                  onTouchStart={handleEmojiTouchStart}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("comments.addEmoji")}
-                  style={composerStyles.iconControl}
-                >
-                  {/* A text glyph, not an icon — same reasoning as GIF above: a
-                      thin line-art face reads smaller and washed-out next to a
-                      solid rectangle and a solid capsule in identical boxes. */}
-                  <Text style={{ fontSize: 18 }}>🙂</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleStartRecording}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("comments.recordVoice")}
-                  style={composerStyles.iconControl}
-                >
-                  <Icon name="Mic" size={20} color="#8B8D90" />
-                </Pressable>
-              </View>
-            )}
+            </Animated.View>
           </View>
         )}
       </View>

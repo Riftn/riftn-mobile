@@ -243,9 +243,74 @@ function inDisplayOrder(all: TVChannel[]): TVChannel[] {
   return sortedChannels;
 }
 
+// Region or language code to the country names the channel list uses. Same
+// table as web (src/lib/api/live-tv.ts).
+const REGION_COUNTRY: Record<string, string> = {
+  GB: "UK", US: "USA", AU: "Australia", CA: "Canada", IE: "Ireland", NZ: "New Zealand", IN: "India",
+  IT: "Italy", GR: "Greece", HU: "Hungary", TR: "Turkey", ES: "Spain", FR: "France", DE: "Germany",
+  NL: "Netherlands", PL: "Poland", PT: "Portugal", BR: "Brazil", RU: "Russia", UA: "Ukraine",
+  AE: "United Arab Emirates", SA: "Saudi Arabia", EG: "Egypt", CL: "Chile", AR: "Argentina",
+  FI: "Finland", SE: "Sweden", CZ: "Czech Republic", KR: "Korea", JP: "日本 / Japan", AT: "Austria",
+  MK: "North Macedonia", AL: "Albania", IQ: "Iraq", QA: "Qatar", IL: "Israel", MX: "Mexico",
+};
+const LANGUAGE_COUNTRY: Record<string, string> = {
+  it: "Italy", el: "Greece", hu: "Hungary", tr: "Turkey", es: "Spain", fr: "France", de: "Germany",
+  nl: "Netherlands", pl: "Poland", pt: "Portugal", ru: "Russia", uk: "Ukraine", fi: "Finland",
+  sv: "Sweden", cs: "Czech Republic", ko: "Korea", ja: "日本 / Japan", ar: "News (AR)",
+};
+const ENGLISH_GROUPS = ["News", "UK", "USA", "Australia", "Canada", "Ireland", "Documentaries (EN)", "Business"];
+
+/**
+ * Country groups to lead the list for this viewer, best first: where the
+ * phone says they are, then groups in a language they read.
+ */
+export function viewerCountryOrder(languages: readonly string[]): string[] {
+  const out: string[] = [];
+  const add = (c?: string) => { if (c && !out.includes(c)) out.push(c); };
+  for (const tag of languages) {
+    const [language, ...rest] = tag.split("-");
+    const region = rest.find((part) => /^[A-Za-z]{2}$/.test(part))?.toUpperCase();
+    add(region ? REGION_COUNTRY[region] : undefined);
+    add(LANGUAGE_COUNTRY[language.toLowerCase()]);
+  }
+  if (languages.some((tag) => tag.toLowerCase().startsWith("en"))) ENGLISH_GROUPS.forEach(add);
+  return out;
+}
+
+function viewerLanguages(): string[] {
+  try {
+    const Localization = require("expo-localization") as typeof import("expo-localization");
+    const tags = (Localization.getLocales?.() ?? []).map((l) => l.languageTag).filter(Boolean);
+    return tags.length ? tags : ["en"];
+  } catch {
+    return ["en"];
+  }
+}
+
+/**
+ * Display order with the viewer's own groups first. The sort keeps equal rows
+ * in place, so inside a group it is still logos first, then by name.
+ */
+let viewerSource: TVChannel[] | null = null;
+let viewerChannels: TVChannel[] = [];
+function inViewerOrder(all: TVChannel[]): TVChannel[] {
+  const ordered = inDisplayOrder(all);
+  if (viewerSource !== ordered) {
+    const order = viewerCountryOrder(viewerLanguages());
+    const rank = (c: TVChannel) => {
+      const at = order.indexOf(c.country);
+      return at < 0 ? order.length : at;
+    };
+    viewerChannels = [...ordered].sort((x, y) => rank(x) - rank(y));
+    viewerSource = ordered;
+  }
+  return viewerChannels;
+}
+
 /**
  * Channels for a filter: 'all', a country, Movies, Sports, or "Your channels"
- * (starred, in the order they were starred). Logos first, then by name.
+ * (starred, in the order they were starred). All, Movies and Sports lead with
+ * the viewer's own country and language; then logos first, then by name.
  */
 export async function getTVChannelsByCountry(
   country: string,
@@ -258,13 +323,12 @@ export async function getTVChannelsByCountry(
     return starredIds.map((id) => byId.get(id)).filter((c): c is TVChannel => !!c).slice(0, limit);
   }
   const genre = GENRE_FILTERS[country];
-  const ordered = inDisplayOrder(all);
   const filtered =
     country === "all"
-      ? ordered
+      ? inViewerOrder(all)
       : genre
-        ? ordered.filter((c) => c.genre === genre)
-        : ordered.filter((c) => c.country === country);
+        ? inViewerOrder(all).filter((c) => c.genre === genre)
+        : inDisplayOrder(all).filter((c) => c.country === country);
 
   return filtered.slice(0, limit);
 }

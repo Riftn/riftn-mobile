@@ -1375,7 +1375,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} dalabku ma xaqiijin",
     "c46d35c14eac": "Guri casri ah oo aad u koray oo ay dib u qabsadeen ferns",
-    "c4e568f92ce6": "Aragtida qofka koowaad ee hoos u eegaya hubka oo ku dul yaal dhul si habaysan loo soo saaray ee Claude of Duty",
+    "c4e568f92ce6": "Aragtida qofka koowaad ee hoos u eegaya hubka oo ku dul yaal dhul si habaysan loo soo saaray ee Riftoff",
     "c4f2afd3b81d": "geed dheri ah oo ku tiirsan darbi bannaan",
     "c520795421e6": "Suurtagal ma noqon in la dhammaystiro ficilka DEX",
     "c52709757760": "Danmark",
@@ -1992,7 +1992,7 @@
     "5f39eb0d1c20": "Tencent, joomatari fiiqan oo ka yimid hal sawir",
     "60232c175e02": "Post image",
     "602a5e69c302": "lifaaq",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Xaqiijintii waa la baajiyay",
     "6157bb4bd99f": "Sababta ugu Fiican $$",
     "621b82d1da33": "Faahfaahin adag iyo tafatir sawir oo la xakameeyey",
@@ -3035,6 +3035,7 @@
     "staking": "Dhigaal",
     "superpowers": "SuperPowers",
     "governance": "Maamulidda",
+    "moderation": "Moderation",
     "dao": "DAO",
     "careers": "Shaqada",
     "glossary": "Eraykoob",
@@ -3049,6 +3050,7 @@
     "affiliate": "Iskaashi",
     "ads": "Xayeysiin",
     "prompt": "Dejiso",
+    "feedBuilder": "Feed Builder",
     "tv": "TV Toos ah",
     "arcade": "Arcade",
     "converter": "Converter",
@@ -7956,7 +7958,7 @@
     "participants": "Ka Qaybgalayaasha",
     "moderators": "Maamulayaasha",
     "bannedUsers": "Isticmaalayaasha La Mamnuucay",
-    "work": "Shaqo",
+    "work": "Abaalmarino",
     "usernames": "Magacyada Isticmaalaha",
     "accounts": "Xisaabaadka",
     "stores": "Dukaamada",
@@ -8846,6 +8848,28 @@
     "loadFailed": "Lama soo rarin karin munaasabadaha"
   },
   "stats": {
+    "ledger": {
+      "allTime": "waqtiga oo dhan",
+      "title": "Diiwaanka dakhliga",
+      "subtitle": "Gelitaan kasta oo ka dambeeya tirakoobka dakhliga, oo leh isku xirka si loo hubiyo",
+      "error": "Ledger hadda laguma soo dejin karo.",
+      "all": "Dhammaan",
+      "summary": "{{entries}} entries · {{total}} {{proven}} la macaamilka on-chain · {{range}}",
+      "empty": "Ma jiraan wax dakhli ah oo ku jira daaqaddan.",
+      "payments": "{{n}} lacagaha maalintaas",
+      "paymentOne": "1 bixinta maalintaas",
+      "private": "diiwaanka off-chain",
+      "more": "Muuji wax badan ({{left}} left)",
+      "addresses": "Cinwaanada si aad u hubiso",
+      "footnote": "Gelitaanka on-chain isku xira macaamilka laftiisa. Bixinta kaarka iyo qaansheegashada qorshaynta ma laha diiwaanka dadweynaha, sidaa darteed waxay u muuqdaan inay yihiin wadarta maalin kasta iyo inta lacag bixin ee ay sameeyeen. Qiyaasaha ku jira USD waxay isticmaalaan qiimaha maalinta taariikhda iyo qiimaha maanta ee lacag bixinta tooska ah ee calaamado, sida lagu sharaxay “Waxa la tiriyaa”.",
+      "missing": "Ma aha in this ledger hadda maxaa yeelay, waxaa laga yaabaa in aan la akhriyi karin: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token Ledger Canshuuraha",
+      "subtitle": "Gubasho kasta, mushaharka hayaha iyo hawlgallada ayaa bixinaya laga bilaabo 2021–23, oo leh isku xirka si loo hubiyo",
+      "summary": "{{entries}} line · {{total}} at qiimaha BNB ee maalin kasta · line kasta checkable on BscScan",
+      "empty": "Wax aan halkan ku soo bandhigno ma jiraan."
+    },
     "agents": {
       "title": "Wakiillada MCP",
       "total": "Wadarta guud",
@@ -14729,12 +14753,12 @@
         "intro": "Shan ciyaarood ayaa ka socda Riftn gudahiisa tab biraawer – waxba ma jiraan wax la rakibo, waxna ma jiraan wax la iibsado.",
         "steps": {
           "1": "Fur 'Arcade' dhinaca.",
-          "2": "Dooro ciyaar: King's Gambit (chess 3D oo leh darajo Elo ah oo online ah), Claude of Duty (mid toogte ah oo soo saarta fankooda iyada oo la rarayo), Jungle Trail (socod roob-da' ah oo dabiici ah), Street Slayer (mid garaac ah oo loo sameeyay Riftn) ama Chartopia (meel ganacsi oo la socon karo).",
+          "2": "Dooro ciyaar: King's Gambit (chess 3D oo leh darajo Elo ah oo online ah), Riftoff (mid toogte ah oo soo saarta fankooda iyada oo la rarayo), Jungle Trail (socod roob-da' ah oo dabiici ah), Street Slayer (mid garaac ah oo loo sameeyay Riftn) ama Chartopia (meel ganacsi oo la socon karo).",
           "3": "Kula ciyaar tab-ka. King's Gambit iyo Street Slayer waxay haystaan darajooyin.",
           "4": "Chartopia sidoo kale wuxuu ka shaqeeyaa madaxa VR iyada oo loo marayo WebXR."
         },
         "tips": {
-          "1": "Laba ka mid ah waxay ku qarsan yihiin gudaha mawduucyada muuqaalka – u dhig app-ka Dagaal si aad u ciyaarto Claude of Duty, ama Jungle si aad u ciyaarto Jungle Trail.",
+          "1": "Laba ka mid ah waxay ku qarsan yihiin gudaha mawduucyada muuqaalka – u dhig app-ka Dagaal si aad u ciyaarto Riftoff, ama Jungle si aad u ciyaarto Jungle Trail.",
           "2": "Ciyaar kasta waxay leedahay kaarka wadaagista u gaarka ah, markaa xiriirka mid ka mid ah wuxuu si habboon u furanayaa meel kasta oo aad ku qorto."
         }
       },
@@ -17308,6 +17332,16 @@
     "promptCatchUp": "I war geli waxa {{handle}} dhowaan soo dhigay",
     "promptMessage": "I caawi inaan fariin u qoro {{handle}}",
     "promptAbout": "Ku saabsan {{handle}}: {{question}}"
+  },
+  "votedOff": {
+    "title": "Boostadaada waxaa laga tirtiray Bogga Guriga",
+    "first": "Boostadaada hadda ma muuqato feed-ka guriga, bulshada ma jecla nuxurkaaga. Riftn waxay ku shaqeysaa maamul degaanka ah oo ay muhiim u yihiin dhammaan like iyo dislike. Talooyin ku saabsan sida loo sameeyo nuxur ka wanaagsan, la hadal kaaliyahaaga!",
+    "second": "Tani waa markii labaad ee boostadaada laga tirtiray feed-ka guriga. Isticmaalayaasha waxay si otomaatig ah u diidi karaan boostadaada iyagoo adeegsanaya kaaliyahooda waxaana laga yaabaa inaad ku dhibtooto inaad dib ugu soo noqoto feed-ka guriga",
+    "third": "Ma muuqato mid wanaagsan halkaas, laakiin ha welwelin, ilaa nuxurkaagu sharci yahay oo uusan waxyeello u geysan qof ama daacadnimada madasha, weli waad isticmaali kartaa app-ka oo gaari kartaa raacayaashaada. Boostada aad ku qortay blockchain-ka sidoo kale waa mid ka caagan censure-ka mana la tirtiri karo!",
+    "askAssistant": "Waydii kaaliyahayga",
+    "seePost": "Eeg boostada",
+    "ok": "OK",
+    "assistantPrompt": "Boostadeyda waxaa laga tirtiray feed-ka guriga. Sideen u samayn karaa nuxur ka wanaagsan?"
   },
   "postSpacing": {
     "spacedTitle": "Maskaxdu way maqan tahay"

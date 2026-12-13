@@ -1,7 +1,7 @@
 /** The key useSurfaceDraft gave this field on the App screen, so a saved query survives the switch. */
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { SEARCH_INPUT_CLEAR, useSearchFieldMaterial } from '../../hooks/useSearchFieldMaterial';
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, memo } from "react";
 import {
   View,
@@ -130,6 +130,8 @@ interface DrawerItem {
   requiresAuth?: boolean;
   /** Left out of the App Store build — see config/storefront. */
   storefrontHidden?: boolean;
+  /** Paid only in in-app Tokens: shown on iOS once Tokens are sold through Apple. */
+  tokenFeature?: boolean;
   /** Screen lives inside the bottom-tab navigator (Root), so it needs nested navigation. */
   tab?: boolean;
   /**
@@ -145,12 +147,18 @@ interface DrawerItem {
 // Mirrors the web sidebar (NAV_ITEMS in cosmic-echo-hero's app.constants) —
 // same order, labels and icons. Items with a native screen navigate in-app;
 // the rest open the corresponding page on the website.
+/**
+ * iPhone Larger Text grew the menu header and group tabs until the counts
+ * wrapped over each other and the last tab ran off (Requests 121cc168).
+ * They still grow, up to this much.
+ */
+const MENU_TEXT_MAX_SCALE = 1.15;
+
 const NAV_ITEMS: DrawerItem[] = [
   // Search-only: Home and its feed tabs are already on the main screen twice.
   { icon: "House", labelKey: "nav.home", screen: ScreenNames.Home, tab: true, searchOnly: true },
   { icon: "User", labelKey: "nav.profile", screen: ScreenNames.Profile, requiresAuth: true },
   { icon: "Search", labelKey: "nav.explore", screen: ScreenNames.Explore, tab: true },
-  { icon: "Wand", labelKey: "nav.prompt", screen: ScreenNames.Prompt },
   { icon: "Bell", labelKey: "nav.notifications", screen: ScreenNames.Notifications, requiresAuth: true },
   { icon: "MessageSquare", labelKey: "nav.messages", screen: ScreenNames.DM, requiresAuth: true, tab: true },
   { icon: "Users", labelKey: "nav.communities", screen: ScreenNames.Communities },
@@ -161,20 +169,22 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Trophy", labelKey: "nav.leaderboard", screen: ScreenNames.Leaderboard },
   { icon: "ChartColumn", labelKey: "nav.stats", screen: ScreenNames.Stats },
   { icon: "Bookmark", labelKey: "nav.bookmarks", screen: ScreenNames.MyLibrary, params: { initialTab: "saved" }, requiresAuth: true },
-  { icon: "LayoutDashboard", labelKey: "nav.command", screen: ScreenNames.CommandCentre, requiresAuth: true, storefrontHidden: true },
+  { icon: "LayoutDashboard", labelKey: "nav.command", screen: ScreenNames.CommandCentre, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   // Passes initialTab explicitly so returning here from the Staking entry
   // (same screen, different tab) resets to Buy instead of keeping Stake.
-  { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" }, requiresAuth: true, storefrontHidden: true },
+  { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" }, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
+  { icon: "Users", labelKey: "network.friends", screen: ScreenNames.FollowList, requiresAuth: true },
   { icon: "CalendarDays", labelKey: "nav.events", screen: ScreenNames.Events },
   { icon: "Mic", labelKey: "nav.stages", screen: ScreenNames.Stages, searchOnly: true },
-  { icon: "BuildHammer", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
+  { icon: "Lightbulb", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
   { icon: "MessageSquare", labelKey: "stats.feedback.title", screen: ScreenNames.Feedback },
   // Staking lives as a tab inside the wallet (Dpay) screen rather than its own
   // route, so it deep-links there. Web has it as a separate sidebar entry.
-  { icon: "Vault", labelKey: "nav.staking", screen: ScreenNames.Dpay, params: { initialTab: "stake" }, requiresAuth: true, storefrontHidden: true },
-  // Your week of tips, likes and views. Counts only on iPhone, so it stays
-  // in the App Store build and Money is never left with one row there.
-  { icon: "ChartColumn", labelKey: "nav.earnings", screen: ScreenNames.MyWeek, requiresAuth: true },
+  { icon: "Vault", labelKey: "nav.staking", screen: ScreenNames.Dpay, params: { initialTab: "stake" }, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
+  // Earnings: every income source in tokens (EarningsScreen). The iPhone build
+  // keeps Your week (counts only) here instead, so Money is never left with
+  // one row there and shows no token amounts (App Store 3.1.1).
+  { icon: "ChartColumn", labelKey: "nav.earnings", screen: IS_APP_STORE_BUILD ? ScreenNames.MyWeek : ScreenNames.Earnings, requiresAuth: true },
   // Menu Activity includes payments alongside NFT and fraction trades.
   { icon: "Activity", labelKey: "nav.activity", screen: ScreenNames.Fractions, params: { tab: "activity", scope: "all" }, storefrontHidden: true },
   // Powers unlocked by holding DHB: hidden in the App Store build, where
@@ -184,9 +194,12 @@ const NAV_ITEMS: DrawerItem[] = [
   // the other things staking buys. Browsing and adding packs is open to all.
   { icon: "Smile", labelKey: "creatorPacks.title", screen: ScreenNames.Packs },
   { icon: "Vote", labelKey: "nav.governance", screen: ScreenNames.Governance, storefrontHidden: true },
+  // Downvoted posts, bans and ban appeals. Votes are left out of the App
+  // Store build inside the screen, so the page itself stays.
+  { icon: "Scale", labelKey: "nav.moderation", screen: ScreenNames.Moderation },
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao, storefrontHidden: true },
   { icon: "Hammer", labelKey: "screens.work", screen: ScreenNames.Work, storefrontHidden: true },
-  { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate, requiresAuth: true, storefrontHidden: true },
+  { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   { icon: "Briefcase", labelKey: "nav.careers", screen: ScreenNames.Careers },
   // Search-only on the web sidebar; here it sits beside Careers, which links
   // to it for the ambassador role.
@@ -245,7 +258,7 @@ const ICON_KEYS: Record<string, string> = {
   "nav.assistant": "assistant", "nav.settings": "settings", "nav.leaderboard": "trophy",
   "nav.stats": "stats", "nav.earnings": "buy", "nav.activity": "live", "nav.bookmarks": "bookmarks", "nav.command": "command", "nav.events": "events",
   "stats.feedback.title": "messages", "nav.stages": "stages", "nav.featureRequests": "features", "nav.staking": "staking",
-  "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.dao": "dao",
+  "nav.superpowers": "superpowers", "nav.governance": "governance", "nav.moderation": "moderation", "nav.dao": "dao",
   "screens.work": "bounties", "nav.careers": "careers", "screens.stores": "stores",
   "nav.market": "market", "nav.nfts": "nfts", "screens.usernames": "usernames", "screens.accounts": "accounts",
   "nav.ads": "ads", "nav.tv": "tv", "nav.arcade": "arcade", "nav.playcoins": "wallet", "miniApps.store.title": "stores", "nav.glossary": "glossary", "nav.bridge": "bridge",
@@ -624,6 +637,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
               <Icon name={CATEGORY_ICONS[id]} size={15} color={i === index || lifted ? "#FFFFFF" : "#A1A1AA"} />
             )}
             <Text
+              maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}
               style={[styles.tabText, styles.categoryLabel, (i === index || lifted) && styles.tabTextActive]}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -632,7 +646,7 @@ function MenuTabs({ ids, labels, pos, onChange, onReorder, square, surface, tabR
               {labels[i]}
             </Text>
           </>
-        ) : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1}>{labels[i]}</Text>}
+        ) : <Text style={[styles.tabText, (i === index || lifted) && styles.tabTextActive]} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>{labels[i]}</Text>}
     </TouchableOpacity>
   );
   return (
@@ -656,9 +670,11 @@ function useAllowedMenuItems() {
   const { isSignedIn } = useAuthState();
   const user = useUser();
   return useMemo(() => NAV_ITEMS.filter(
-    (item) => (isSignedIn || !item.requiresAuth) && (DIGITAL_PURCHASES_ENABLED || !item.storefrontHidden)
+    (item) => (isSignedIn || !item.requiresAuth) && (DIGITAL_PURCHASES_ENABLED || !item.storefrontHidden || (TOKEN_SPENDING_ENABLED && !!item.tokenFeature))
       && (item.screen !== ScreenNames.Agents || canManageAgents(user?.walletAddress || user?.address)),
-  ), [isSignedIn, user?.walletAddress, user?.address]);
+  ).map(item => item.screen === ScreenNames.FollowList
+    ? { ...item, params: { address: user?.walletAddress || user?.address, initialTab: "friends" } }
+    : item), [isSignedIn, user?.walletAddress, user?.address]);
 }
 
 function menuRoute(screen: string, params?: Record<string, any>, tab?: boolean) {
@@ -938,9 +954,9 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
   const tabLabels = useMemo(() => menuGroups.map((group) => t(group.labelKey, group.fallback)), [menuGroups, t]);
   // Opens on Favorites once it has something in it, otherwise on Main.
   const firstTab = withFavorites && menuGroups[0]?.items.length === 0 ? 1 : 0;
-  const [menuTab, setMenuTab] = useState(firstTab);
+  const [menuTab, setMenuTab] = useState<number | null>(null);
   const [favoritesEditOpen, setFavoritesEditOpen] = useState(false);
-  const tabIndex = Math.min(menuTab, Math.max(0, menuGroups.length - 1));
+  const tabIndex = Math.min(menuTab ?? firstTab, Math.max(0, menuGroups.length - 1));
   // The tab a held tile was lifted on. Its grid keeps the drag while the tile
   // is carried to another tab, so the finger never loses it.
   const [heldTab, setHeldTab] = useState<number | null>(null);
@@ -1230,7 +1246,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
     if (!visible && !keepOnClose.current) {
       setMenuQuery("");
       setSearchOpen(false);
-      setMenuTab(firstTab);
+      setMenuTab(null);
       setOpenFolder(null);
       setFavoritesEditOpen(false);
       setMovePickerOpen(false);
@@ -1606,7 +1622,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                   <Avatar uri={avatarUrl} size={44} name={displayName || handle} />
                   <View style={styles.headerText}>
                     <View style={styles.headerNameRow}>
-                      <Text style={[styles.headerName, styles.headerNameText]} numberOfLines={1}>{displayName}</Text>
+                      <Text style={[styles.headerName, styles.headerNameText]} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>{displayName}</Text>
                       {badgeImg && (
                         <BadgeArtwork
                           source={badgeImg}
@@ -1625,7 +1641,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           accessibilityRole="button"
                           testID="drawer-followers"
                         >
-                          <Text style={styles.headerCountText} numberOfLines={1}>
+                          <Text style={styles.headerCountText} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>
                             <Text style={styles.headerCountNumber}>{formatCompactNumber(user.followers ?? 0)}</Text> {t("profile.followers")}
                           </Text>
                         </TouchableOpacity>
@@ -1637,7 +1653,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
                           accessibilityRole="button"
                           testID="drawer-following"
                         >
-                          <Text style={styles.headerCountText} numberOfLines={1}>
+                          <Text style={styles.headerCountText} numberOfLines={1} maxFontSizeMultiplier={MENU_TEXT_MAX_SCALE}>
                             <Text style={styles.headerCountNumber}>{formatCompactNumber(user.followings ?? 0)}</Text> {t("profile.following")}
                           </Text>
                         </TouchableOpacity>
@@ -1956,7 +1972,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
             </View>
             {/* Your balance, in the middle between Log out and Post. */}
             <View style={styles.footerMiddle} pointerEvents="box-none">
-            {DIGITAL_PURCHASES_ENABLED && Number.isFinite(walletBalance) && (walletBalance > 0 || legacyBalance > 0) && (
+            {TOKEN_SPENDING_ENABLED && Number.isFinite(walletBalance) && (walletBalance > 0 || legacyBalance > 0) && (
               <View style={styles.balanceControls}>
                 <TouchableOpacity
                   accessibilityRole="button"
@@ -2225,7 +2241,7 @@ const styles = StyleSheet.create({
   // line next to the balance chip (Requests eaf824e2).
   headerCounts: {
     flexDirection: "row",
-    flexWrap: "wrap",
+    flexWrap: "nowrap",
     alignItems: "center",
     columnGap: 12,
     marginTop: 3,

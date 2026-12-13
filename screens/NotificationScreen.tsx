@@ -147,7 +147,7 @@ const TYPE_TABS: { key: NotificationTypeFilter; icon: string; label: string }[] 
   { key: 'follows', icon: 'UserPlus', label: "notifications.follows" },
   { key: 'comments', icon: 'MessageSquareText', label: "notifications.comments" },
   { key: 'reposts', icon: 'Repeat2', label: "notifications.reposts" },
-  { key: 'features', icon: 'BuildHammer', label: "notifications.features" },
+  { key: 'features', icon: 'Lightbulb', label: "notifications.features" },
   { key: 'communities', icon: 'UsersRound', label: "nav.communities" },
   { key: 'stores', icon: 'Store', label: "notifications.stores" },
   { key: 'subscriptions', icon: 'Users', label: "notifications.subs" },
@@ -532,6 +532,35 @@ function resolveNotificationThumbnail(item: NotificationItem, width = THUMB_PT):
   return undefined;
 }
 
+/** Liked-post tiles under a row that groups one person's likes. */
+const LIKED_POST_PT = 40;
+const LIKED_POSTS_SHOWN = 5;
+
+function LikedThumbnail({ viewer, tokenId, uri, audio }: {
+  viewer: string; tokenId: number; uri?: string; audio: boolean;
+}) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const { data: cover } = useQuery({
+    queryKey: ['notification-post-thumbnail', viewer, tokenId],
+    enabled: !!viewer && audio && (!uri || failed.includes(uri)),
+    queryFn: async () => {
+      const { result } = await getNFT(tokenId);
+      if ((result.is_locked || result.streamInfo?.isLockContent) && !result.isUnlocked && !result.isOwner) return null;
+      return resolveReplyPostThumbnail(nftToReplyPost(result, tokenId), tokenId) ?? null;
+    },
+    staleTime: 300_000,
+    retry: false,
+  });
+  const image = uri && !failed.includes(uri) ? uri : cover ? cdnImage(cover, { width: LIKED_POST_PT * 2 }) : undefined;
+  return (
+    <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={audio ? 'Music' : 'FileText'} size={19} color="#D4D4D8" />
+      {image && !failed.includes(image) && <SmartImage source={{ uri: image }} style={{ position: 'absolute', width: LIKED_POST_PT, height: LIKED_POST_PT }}
+        contentFit="cover" recyclingKey={image} transition={0} onError={() => setFailed(prev => [...prev, image])} />}
+    </View>
+  );
+}
+
 /** Height of the post picture on a repost row. */
 const BIG_PICTURE_PT = 132;
 
@@ -716,6 +745,11 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
   const bigPicture = item.type === NotificationType.REPOST;
   const thumbnailWidth = bigPicture ? BIG_PICTURE_PT * 2 : THUMB_PT;
   const directThumbnail = resolveNotificationThumbnail(item, thumbnailWidth);
+  const likedPosts = item.type === NotificationType.LIKE && Array.isArray(item.metadata?.likedPosts)
+    ? item.metadata!.likedPosts!
+    : [];
+  const likedPostTotal = Math.max(item.aggregatedCount ?? likedPosts.length, likedPosts.length);
+  const morePosts = Math.max(0, likedPostTotal - LIKED_POSTS_SHOWN);
   const postId = item.tokenId ?? item.comment?.tokenId;
   const isPostEngagement = item.type === NotificationType.LIKE ||
     item.type === NotificationType.COMMENT || item.type === NotificationType.COMMENT_REPLY ||
@@ -1048,6 +1082,36 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             />
           )}
 
+          {/* One person's likes over a day, grouped: the posts they liked,
+              each opening that post. */}
+          {likedPosts.length > 1 && (
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+              {likedPosts.slice(0, LIKED_POSTS_SHOWN).map((post) => {
+                const uri = resolveNotificationThumbnail(
+                  { ...item, tokenId: post.tokenId, tokenThumbnail: post.thumbnail, postType: post.postType as NotificationItem['postType'] },
+                  LIKED_POST_PT,
+                );
+                return (
+                  <TouchableOpacity
+                    key={post.tokenId}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel={post.title}
+                    onPress={() => onPress({ ...item, tokenId: post.tokenId, postType: post.postType as NotificationItem['postType'], metadata: { ...item.metadata, likedPosts: undefined } })}
+                    style={{ width: LIKED_POST_PT, height: LIKED_POST_PT, borderRadius: 8, overflow: 'hidden', backgroundColor: 'hsla(240, 6%, 10%, 1)' }}
+                  >
+                    <LikedThumbnail viewer={viewer} tokenId={post.tokenId} uri={uri} audio={/audio|music|song/i.test(post.postType ?? '')} />
+                  </TouchableOpacity>
+                );
+              })}
+              {!!morePosts && (
+                <View style={{ height: LIKED_POST_PT, minWidth: LIKED_POST_PT, paddingHorizontal: 6, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: 'hsla(240, 4%, 16%, 1)' }}>
+                  <Text style={{ color: 'hsla(240, 5%, 84%, 1)', fontSize: 13, fontWeight: '600' }}>{`+${formatCount(morePosts)}`}</Text>
+                </View>
+              )}
+            </View>
+          )}
+
           {bigPicture && !!thumbnail && !thumbFailed && (
             <TouchableOpacity activeOpacity={0.85} onPress={() => onPress(item)} style={{ marginTop: 8, alignSelf: 'flex-start' }}>
               <SmartImage
@@ -1115,7 +1179,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           )}
 
           {/* Aggregation indicator */}
-          {item.aggregatedCount && item.aggregatedCount > 1 && item.latestActorNames && (item.type as string) !== 'community_chat' && (
+          {item.aggregatedCount && item.aggregatedCount > 1 && item.latestActorNames && (item.type as string) !== 'community_chat' && likedPosts.length === 0 && (
             <Text className="text-theme-neutrals-500" style={{ fontSize: 13, marginTop: 2 }}>
               {/* Handles, so the names read as people (Requests debc4c69). */}
               {item.latestActorNames.slice(0, 3).map((n) => (n.startsWith('@') || n.includes(' ') ? n : `@${n}`)).join(', ')}

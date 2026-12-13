@@ -2007,7 +2007,7 @@
     "5f29db2f7ae5": "Staking-Badges",
     "5f39eb0d1c20": "Tencent, scharfe Geometrie aus einem Bild",
     "60232c175e02": "Bild posten",
-    "60b676c3ea06": "Claude von der Pflicht",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Überprüfung abgebrochen",
     "6157bb4bd99f": "Beste Logik $$",
     "621b82d1da33": "Feine Details und kontrollierte Bildbearbeitungen",
@@ -3032,6 +3032,7 @@
     "staking": "Transaktions-ID",
     "superpowers": "SuperChrafte",
     "governance": "Verwaltig",
+    "moderation": "Moderation",
     "dao": "DAO",
     "careers": "Stellene",
     "glossary": "Glossar",
@@ -3046,6 +3047,7 @@
     "affiliate": "Partnerprogramm",
     "ads": "Wärbig",
     "prompt": "Aazäig",
+    "feedBuilder": "Feed Builder",
     "tv": "Live-TV",
     "arcade": "Arcade",
     "converter": "Converter",
@@ -7969,7 +7971,7 @@
     "participants": "Teilnehmer",
     "moderators": "Moderatoren",
     "bannedUsers": "Gesperrte Benutzer",
-    "work": "Arbeit",
+    "work": "Prämie",
     "usernames": "Benutzernäme",
     "accounts": "Konte",
     "stores": "Shops",
@@ -8859,6 +8861,28 @@
     "loadFailed": "D Events hend nid chönne glade werde"
   },
   "stats": {
+    "ledger": {
+      "allTime": "aller Zeit",
+      "title": "Einnahmenblatt",
+      "subtitle": "Jede Einnahme hinter der Einnahmezahl, mit einem Link zum Überprüfen",
+      "error": "Das Blatt konnte nicht geladen werden.",
+      "all": "Alle",
+      "summary": "{{entries}} Einträge · {{total}} · {{proven}} mit einer on-chain-Transaktion · {{range}}",
+      "empty": "Keine Einnahmen-Einträge in diesem Fenster.",
+      "payments": "{{n}} Zahlungen an diesem Tag",
+      "paymentOne": "1 Zahlung an diesem Tag",
+      "private": "off-line-Eintrag",
+      "more": "Weitere Einträge anzeigen ({{left}} links)",
+      "addresses": "Adressen zum Überprüfen",
+      "footnote": "On-chain-Einträge verlinken auf die Transaktion selbst. Kartenzahlungen und Planrechnungen haben keine öffentliche Aufzeichnung, daher erscheinen sie als Gesamtbetrag für den Tag und wie viele Zahlungen ihn aufgebaut haben. Beträge in USD verwenden den Kurs für den Tag der Zahlung für die Geschichte und den heutigen Kurs für live Tokens, wie unter „Was wird gezählt“ beschrieben.",
+      "missing": "Nicht in diesem Blatt derzeit, weil sie nicht gelesen werden konnten: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-Steuerblatt",
+      "subtitle": "Jeder Verbrennung, Inhaberpayout und Betriebspayout von 2021–23, mit einem Link zum Überprüfen",
+      "summary": "{{entries}} Zeilen · {{total}} am BNB-Kurs für jeden Tag · jede Zeile überprüfbar auf BscScan",
+      "empty": "Käi nüt uf däne Sache."
+    },
     "agents": {
       "title": "MCP-Agente",
       "total": "Total",
@@ -14749,12 +14773,12 @@
         "intro": "Füf Spiel laufed i de Riftn i aim Browser-Tab – nüt zum installiere, nüt zum choufe.",
         "steps": {
           "1": "Öffne 'Arcade' i de Sytelischte.",
-          "2": "Wähle aim Spiel: King's Gambit (3D-Schach mit aim Online-Elo-Ladder), Claude of Duty (aim Shooter, wo sich eigeti Art generiert, während er lade), Jungle Trail (aim prozedurale Regenwald-Spaziergang), Street Slayer (aim Beat 'em up für Riftn gmacht) oder Chartopia (aim begehbari Handelsplatz).",
+          "2": "Wähle aim Spiel: King's Gambit (3D-Schach mit aim Online-Elo-Ladder), Riftoff (aim Shooter, wo sich eigeti Art generiert, während er lade), Jungle Trail (aim prozedurale Regenwald-Spaziergang), Street Slayer (aim Beat 'em up für Riftn gmacht) oder Chartopia (aim begehbari Handelsplatz).",
           "3": "Im Tab spiele. King's Gambit und Street Slayer halte Rangliste.",
           "4": "Chartopia läuft au i aim VR-Headset über WebXR."
         },
         "tips": {
-          "1": "Zwei devo verstecked sich i de Appearance-Themes – stell d'App uf War für Claude of Duty, oder Jungle für Jungle Trail.",
+          "1": "Zwei devo verstecked sich i de Appearance-Themes – stell d'App uf War für Riftoff, oder Jungle für Jungle Trail.",
           "2": "Jedes Spiel het sini eigeti Share-Card, so dass aim Link zu aim richtig entfaltet, wo du ihn au postisch."
         }
       },
@@ -17472,5 +17496,15 @@
     "donePlan": "{{count}} Bricht plant. «Plant» aluege",
     "doneSpacingOn": "Mini Bricht sind uf Abstand gsetzt",
     "doneSpacingOff": "Mini Bricht sind nüm uf Abstand gsetzt"
+  },
+  "votedOff": {
+    "title": "Din Biitrag isch vo de Startsiite abgwählt worde",
+    "first": "Din Biitrag wird nümme im Start-Feed aazeigt, d Community mag din Inhalt nöd. Riftn setzt uf dezentrali Moderation, wo jedes Like und Dislike zählt. Für Tipps, wie du besseri Inhalt machsch, red mit dim Assistent!",
+    "second": "Das isch s zweite Mal, dass din Biitrag vom Start-Feed abgwählt worde isch. Nutzer chönd dini Biiträg automatisch mit dim Assistent disliken, und es chönnt schwierig für dich werde, wieder im Start-Feed z lande.",
+    "third": "Es gseht grad nöd so guet uus, aber kei Sorg: Solang din Inhalt legal isch und niemerem oder de Integrität vo de Plattform schadet, chasch d App witerhin nutze und dini Follower erreiche. Biiträg, wo du uf d Blockchain prägsch, sind au resistent gege Zensur und chönd nie entfernt werde!",
+    "askAssistant": "Min Assistent fröge",
+    "seePost": "Biitrag aaluege",
+    "ok": "OK",
+    "assistantPrompt": "Min Biitrag isch vom Start-Feed abgwählt worde. Wie chan ich besseri Inhalt mache?"
   }
 }

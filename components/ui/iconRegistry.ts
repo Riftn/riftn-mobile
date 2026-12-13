@@ -38,6 +38,7 @@ import BoldIcon from "lucide-react-native/dist/esm/icons/bold";
 import BookOpenIcon from "lucide-react-native/dist/esm/icons/book-open";
 import BookmarkIcon from "lucide-react-native/dist/esm/icons/bookmark";
 import BotIcon from "lucide-react-native/dist/esm/icons/bot";
+import BrainIcon from "lucide-react-native/dist/esm/icons/brain";
 import BriefcaseIcon from "lucide-react-native/dist/esm/icons/briefcase";
 import BugIcon from "lucide-react-native/dist/esm/icons/bug";
 import CakeIcon from "lucide-react-native/dist/esm/icons/cake";
@@ -86,6 +87,7 @@ import CookieIcon from "lucide-react-native/dist/esm/icons/cookie";
 import CopyIcon from "lucide-react-native/dist/esm/icons/copy";
 import CornerDownLeftIcon from "lucide-react-native/dist/esm/icons/corner-down-left";
 import CpuIcon from "lucide-react-native/dist/esm/icons/cpu";
+import CreativeCommonsIcon from "lucide-react-native/dist/esm/icons/creative-commons";
 import CreditCardIcon from "lucide-react-native/dist/esm/icons/credit-card";
 import CropIcon from "lucide-react-native/dist/esm/icons/crop";
 import CrossIcon from "lucide-react-native/dist/esm/icons/cross";
@@ -380,6 +382,7 @@ export const iconRegistry = {
   BookOpen: BookOpenIcon,
   Bookmark: BookmarkIcon,
   Bot: BotIcon,
+  Brain: BrainIcon,
   Briefcase: BriefcaseIcon,
   Bug: BugIcon,
   Cake: CakeIcon,
@@ -428,6 +431,7 @@ export const iconRegistry = {
   Copy: CopyIcon,
   CornerDownLeft: CornerDownLeftIcon,
   Cpu: CpuIcon,
+  CreativeCommons: CreativeCommonsIcon,
   CreditCard: CreditCardIcon,
   Crop: CropIcon,
   Cross: CrossIcon,

@@ -9,6 +9,7 @@ import Icon from "../ui/Icon";
 import { getPlans, type SubscriptionPlan } from "../../services/subscription.service";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { ProfileHeaderBleed } from "./profileHeaderBleed";
 
 interface SubscribersRouteProps {
   address?: string;
@@ -149,7 +150,7 @@ const SubscribersRoute: React.FC<SubscribersRouteProps> = ({ address, isOwnProfi
         }
         ListHeaderComponent={
           <>
-            {listHeader}
+            <ProfileHeaderBleed side={8} top={12}>{listHeader}</ProfileHeaderBleed>
             {isOwnProfile && plans.length > 0 && DIGITAL_PURCHASES_ENABLED ? (
               <TouchableOpacity
                 onPress={handleCreatePress}

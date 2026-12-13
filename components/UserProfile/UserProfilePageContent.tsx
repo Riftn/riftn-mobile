@@ -114,7 +114,15 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
   // Assistant opens a fresh chat and sends the ask (askId makes a repeat count).
   const handleAskAi = useCallback((prompt: string) => {
     onNavigateAway();
-    (navigation as any).navigate(ScreenNames.AIChat, { initialPrompt: prompt, autoSend: true, askId: Date.now() });
+    // The Assistant is a tab inside Root. A bare navigate(AIChat) from a
+    // pushed page (a post opened to read its comments) found no such route
+    // and was dropped, so "Like all their posts" did nothing there while it
+    // worked from Search. Naming Root reaches the tab from anywhere.
+    (navigation as any).navigate(
+      ScreenNames.Root,
+      { screen: ScreenNames.AIChat, params: { initialPrompt: prompt, autoSend: true, askId: Date.now() } },
+      { pop: true },
+    );
   }, [onNavigateAway, navigation]);
 
   const followLists = useMemo(

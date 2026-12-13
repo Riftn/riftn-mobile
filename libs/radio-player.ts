@@ -111,7 +111,7 @@ function clearLoadTimeout() {
 
 function ensurePlayer(): AudioPlayer {
   if (player) return player;
-  const p = createAudioPlayer(null, { updateInterval: 500 });
+  const p = createAudioPlayer(null, { updateInterval: 1000 });
   p.addListener("playbackStatusUpdate", onStatus);
   p.volume = state.volume;
   player = p;

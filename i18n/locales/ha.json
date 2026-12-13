@@ -1419,7 +1419,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} wata ya kasa da taɓa",
     "c46d35c14eac": "Gida mai zamanin da aka kasa da ferns",
-    "c4e568f92ce6": "Makaranta ta farko na kasa da aiki na kaiwa na wasa a Claude of Duty",
+    "c4e568f92ce6": "Makaranta ta farko na kasa da aiki na kaiwa na wasa a Riftoff",
     "c4f2afd3b81d": "a potted plant da kasa da wall",
     "c520795421e6": "Ba zaɓi ko DEX ba",
     "c52709757760": "Daniyar",
@@ -2018,7 +2018,7 @@
     "5f39eb0d1c20": "Tencent, geometry mai kaifi daga hoto ɗaya",
     "60232c175e02": "Post Image",
     "602a5e69c302": "haɗe-haɗe",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "An soke tabbatarwa",
     "6157bb4bd99f": "Mafi kyawun dalili $$",
     "621b82d1da33": "Cikakken bayani da gyaran hoto da aka sarrafa",
@@ -3029,6 +3029,7 @@
     "staking": "Zuba jari",
     "superpowers": "SuperPowers",
     "governance": "Mulki",
+    "moderation": "Moderation",
     "dao": "DAO",
     "careers": "Ayyuka",
     "glossary": "Kamus",
@@ -3043,6 +3044,7 @@
     "affiliate": "Abokin Haɗi",
     "ads": "Tallace-tallace",
     "prompt": "Tushen magana",
+    "feedBuilder": "Feed Builder",
     "tv": "TV Kai Tsaye",
     "arcade": "Arcade",
     "converter": "Canja wurin",
@@ -7936,7 +7938,7 @@
     "participants": "Mahalarta",
     "moderators": "Masu Gudanarwa",
     "bannedUsers": "Masu Amfani da Aka Hana",
-    "work": "Aiki",
+    "work": "Lada",
     "usernames": "Sunayen Mai Amfani",
     "accounts": "Asusu",
     "stores": "Shaguna",
@@ -8826,6 +8828,28 @@
     "loadFailed": "An kasa loda abubuwan"
   },
   "stats": {
+    "ledger": {
+      "allTime": "duk lokacin",
+      "title": "Kudin shiga ledger",
+      "subtitle": "Kowane shigarwa a bayan adadin kudaden shiga, tare da hanyar haɗi don duba shi",
+      "error": "Ba za a iya ɗora ledger ba a yanzu.",
+      "all": "Duka",
+      "summary": "{{entries}} shigarwa · {{total}} · {{proven}} tare da ma'amala ta kan sarkar (on-chain) · {{range}}",
+      "empty": "Babu shigarwar kudaden shiga a wannan lokacin.",
+      "payments": "{{n}} biya a waccan rana",
+      "paymentOne": "Biyan kuɗi 1 a waccan rana",
+      "private": "bayanan da ba su kan sarkar ba (off-chain)",
+      "more": "Nuna ƙari ({{left}} ne suka rage)",
+      "addresses": "Adiresoshin da za a duba",
+      "footnote": "Shigarwar kan sarkar tana nuna hanyar haɗi zuwa ma'amalar kanta. Biyan kuɗi ta kati da takardun kuɗi na tsari ba su da bayanan jama'a, don haka suna bayyana a matsayin jimillar kowace rana da adadin biyan kuɗin da aka yi. Adadin da ke cikin USD suna amfani da farashin ranar don tarihi da kuma farashin yau don biyan kuɗin isassun na kai tsaye, kamar yadda aka bayyana a ƙarƙashin \"Abin da ake ƙidaya\".",
+      "missing": "Ba sa cikin wannan littafin a yanzu saboda ba a iya karanta su ba: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Littafin harajin token",
+      "subtitle": "Kowane ƙonewa, biyan kuɗin masu riƙe da token, da biyan kuɗin ayyuka daga 2021–23, tare da hanyar haɗi don duba shi",
+      "summary": "{{entries}} layuka · {{total}} a farashin BNB a kowace rana · kowane layi ana iya duba shi a BscScan",
+      "empty": "Babu abin da za a nuna a nan."
+    },
     "agents": {
       "title": "Wakilan MCP",
       "total": "Jimilla",
@@ -14717,12 +14741,12 @@
         "intro": "Wasanni biyar suna gudana a cikin Riftn a cikin shafin burauza — babu abin da za a shigar, babu abin da za a saya.",
         "steps": {
           "1": "Bude 'Arcade' a gefen hagu.",
-          "2": "Zaɓi wasa: King's Gambit (3D chess tare da kan layi Elo ladder), Claude of Duty (mai harbi wanda ke samar da nasa fasaha yayin da yake lodawa), Jungle Trail (procedural rainforest walk), Street Slayer (beat 'em up da aka yi don Riftn) ko Chartopia (wurin ciniki mai tafiya).",
+          "2": "Zaɓi wasa: King's Gambit (3D chess tare da kan layi Elo ladder), Riftoff (mai harbi wanda ke samar da nasa fasaha yayin da yake lodawa), Jungle Trail (procedural rainforest walk), Street Slayer (beat 'em up da aka yi don Riftn) ko Chartopia (wurin ciniki mai tafiya).",
           "3": "Yi wasa a cikin shafin. King's Gambit da Street Slayer suna riƙe da jadawalin jagoranci.",
           "4": "Chartopia kuma yana gudana a cikin VR headset ta hanyar WebXR."
         },
         "tips": {
-          "1": "Biyu daga cikinsu suna ɓoye a cikin jigogin bayyanar — saita aikace-aikacen zuwa War don Claude of Duty, ko Jungle don Jungle Trail.",
+          "1": "Biyu daga cikinsu suna ɓoye a cikin jigogin bayyanar — saita aikace-aikacen zuwa War don Riftoff, ko Jungle don Jungle Trail.",
           "2": "Kowane wasa yana da nasa katin raba, don haka hanyar haɗi zuwa ɗaya yana buɗewa yadda ya kamata a duk inda ka aika shi."
         }
       },
@@ -17440,5 +17464,15 @@
     "donePlan": "An tsara saƙonnin {{count}}. Duba waɗanda aka tsara",
     "doneSpacingOn": "An kunna raba saƙonnina da tazara",
     "doneSpacingOff": "An kashe raba saƙonnina da tazara"
+  },
+  "votedOff": {
+    "title": "An kada kuri’ar cire sakonka daga Shafin Farko",
+    "first": "Ba a sake nuna sakonka a jerin abubuwan da ke Shafin Farko ba; al’umma ba ta son abubuwan da kake wallafawa. Riftn na amfani da tsarin tantancewa na rarrabawa, inda kowace alama ta so da ta ƙi take da tasiri. Don samun shawarwari kan yadda za ka ƙirƙiri abubuwa mafi kyau, ka tattauna da mataimakinka!",
+    "second": "Wannan ne karo na biyu da aka ƙirƙiri ƙuri’ar cire sakonka daga jerin abubuwan Shafin Farko. Masu amfani za su iya saita mataimakansu su ƙi sakonninka kai tsaye, kuma ƙila za ka sha wahala wajen sake komawa Shafin Farko.",
+    "third": "Abubuwan ba su yi kyau ba, amma kada ka damu; muddin abubuwan da kake wallafawa na doka ne, ba sa cutar da kowa ko mutuncin dandalin, za ka iya ci gaba da amfani da manhajar ka kuma kai wa mabiyanka. Sakonnin da ka ƙirƙira a kan blockchain su ma ba sa fuskantar takunkumin tantancewa, kuma ba za a taɓa iya cire su ba!",
+    "askAssistant": "Tambayi mataimakina",
+    "seePost": "Duba sako",
+    "ok": "TO",
+    "assistantPrompt": "An ƙirƙiri ƙuri’ar cire sakona daga jerin abubuwan Shafin Farko. Ta yaya zan iya ƙirƙirar abubuwa mafi kyau?"
   }
 }

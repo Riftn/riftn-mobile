@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Modal } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ImageViewer } from "../../screens/ImageViewerScreen";
+import { registerNavigationOverlay } from "../../libs/clear-for-navigation";
 
 /**
  * The fullscreen image viewer as an overlay, for surfaces that sit above the
@@ -15,6 +16,9 @@ export default function ImageViewerModal({ images, onClose, allowDownload }: {
   /** Show the Download button (saves to the gallery). */
   allowDownload?: boolean;
 }) {
+  const open = !!images?.length;
+  // A notification tap closes it first, or the page it opens lands under it.
+  useEffect(() => (open ? registerNavigationOverlay(onClose) : undefined), [open, onClose]);
   if (!images?.length) return null;
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>

@@ -1386,7 +1386,7 @@
     "c43f56b9807e": "Julaị",
     "c46b4f8cd3f8": "Usoro {{value1}} akwadoghị",
     "c46d35c14eac": "Ụlọ modernist nke ahịhịa juru nke ferns weghachiri",
-    "c4e568f92ce6": "Nlele onye mbụ n'ala ngwa agha n'ofe ala Claude of Duty nke emepụtara n'ụzọ usoro",
+    "c4e568f92ce6": "Nlele onye mbụ n'ala ngwa agha n'ofe ala Riftoff nke emepụtara n'ụzọ usoro",
     "c4f2afd3b81d": "osisi ite megide mgbidi dị larịị",
     "c520795421e6": "Enweghị ike mezue ọrụ DEX",
     "c52709757760": "Denmark",
@@ -2003,7 +2003,7 @@
     "5f39eb0d1c20": "Tencent, geometry dị nkọ site na otu onyonyo",
     "60232c175e02": "Post inyogo",
     "602a5e69c302": "mgbakwụnye",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Ọganihu dị na-akwụsị",
     "6157bb4bd99f": "Best iche echiche $$",
     "621b82d1da33": "Nkọwa dị mgbagwoju anya na ndozi onyonyo a na-achịkwa",
@@ -3033,6 +3033,7 @@
     "staking": "Ntinye ego",
     "superpowers": "SuperPowers",
     "governance": "Ọchịchị",
+    "moderation": "Moderation",
     "dao": "DAO",
     "careers": "Ọrụ",
     "glossary": "Nkọwa okwu",
@@ -3047,6 +3048,7 @@
     "affiliate": "Mmekọrịta",
     "ads": "Mgbasa Ozi",
     "prompt": "Mkpali",
+    "feedBuilder": "Feed Builder",
     "tv": "TV Ndụ",
     "arcade": "Ebe egwuregwu",
     "converter": "Ntụgharị",
@@ -7939,7 +7941,7 @@
     "participants": "Ndị Sonyere",
     "moderators": "Ndị Nhazi",
     "bannedUsers": "Ndị Ọrụ Amachibidoro",
-    "work": "Ọrụ",
+    "work": "Onyinye ọrụ",
     "usernames": "Aha Njirimara",
     "accounts": "Akaụntụ",
     "stores": "Ụlọ Ahịa",
@@ -8829,6 +8831,28 @@
     "loadFailed": "Enweghị ike ibubata mmemme"
   },
   "stats": {
+    "ledger": {
+      "allTime": "oge niile",
+      "title": "Akwụkwọ ndekọ ego nwetara",
+      "subtitle": "Ntinye ọ bụla n'azụ ọnụ ọgụgụ ego nwetara, ya na njikọ iji lelee ya",
+      "error": "Enweghị ike ibunye akwụkwọ ndekọ ego a ugbu a.",
+      "all": "Niile",
+      "summary": "{{entries}} ntinye · {{total}} · {{proven}} ya na azụmahịa dị na on-chain · {{range}}",
+      "empty": "Enweghị ntinye ego nwetara na windo a.",
+      "payments": "{{n}} ịkwụ ụgwọ n'ụbọchị ahụ",
+      "paymentOne": "1 ịkwụ ụgwọ n'ụbọchị ahụ",
+      "private": "ndekọ off-chain",
+      "more": "Gosi ihe ọzọ ({{left}} fọdụrụ)",
+      "addresses": "Adreesị ndị a ga-enyocha",
+      "footnote": "Ntinye on-chain na-ejikọ na azụmahịa ahụ n'onwe ya. Ịkwụ ụgwọ site na kaadị na akwụkwọ ọnụahịa atụmatụ enweghị ndekọ ọha, ya mere ha na-apụta dị ka ngụkọta nke ụbọchị ọ bụla na ole ịkwụ ụgwọ mejupụtara ya. Ego ndị dị na USD na-eji ọnụahịa nke ụbọchị ahụ maka akụkọ ihe mere eme na ọnụahịa nke taa maka ịkwụ ụgwọ akara dị ndụ, dị ka akọwara n'okpuru \"Ihe a na-agụ\".",
+      "missing": "Ọ nọghị n'akwụkwọ ndekọ ego a ugbu a n'ihi na enweghị ike ịgụ ha: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Akwụkwọ ndekọ ụtụ isi token",
+      "subtitle": "Mkpọkọ ọ bụla, nkwụghachi ndị nwe ya na nkwụghachi ọrụ site na 2021–23, yana njikọ iji lelee ya",
+      "summary": "{{entries}} ahịrị · {{total}} na ọnụahịa BNB n'ụbọchị ọ bụla · ahịrị ọ bụla enwere ike ịlele na BscScan",
+      "empty": "Ọ dịghị ihe ọ bụla ebe a."
+    },
     "agents": {
       "title": "Ndị ọrụ MCP",
       "total": "Ngụkọtaahịa",
@@ -14720,12 +14744,12 @@
         "intro": "Egwu ise na-agba n'ime Riftn na taabụ ihe nchọgharị - enweghị ihe a ga-etinye, enweghị ihe a ga-azụta.",
         "steps": {
           "1": "Mepee 'Arcade' na akụkụ akụkụ.",
-          "2": "Họrọ egwuregwu: King's Gambit (3D chess na Elo ladderị n'ịntanetị), Claude of Duty (onye na-agba ụgbọ mmiri nke na-emepụta nka nke ya ka ọ na-ebufe), Jungle Trail (njem rainforest procedural), Street Slayer (onye na-eti ihe nke emere maka Riftn) ma ọ bụ Chartopia (ala ahịa nwere ike ịga).",
+          "2": "Họrọ egwuregwu: King's Gambit (3D chess na Elo ladderị n'ịntanetị), Riftoff (onye na-agba ụgbọ mmiri nke na-emepụta nka nke ya ka ọ na-ebufe), Jungle Trail (njem rainforest procedural), Street Slayer (onye na-eti ihe nke emere maka Riftn) ma ọ bụ Chartopia (ala ahịa nwere ike ịga).",
           "3": "Kpọọ egwu na taabụ. King's Gambit na Street Slayer na-edobe tebụl ndu.",
           "4": "Chartopia na-agbakwa n'ime okpu VR site na WebXR."
         },
         "tips": {
-          "1": "Abụọ n'ime ha zoro n'ime isiokwu ọdịdị - tọọ ngwa ahụ ka ọ bụrụ Agha maka Claude of Duty, ma ọ bụ Jungle maka Jungle Trail.",
+          "1": "Abụọ n'ime ha zoro n'ime isiokwu ọdịdị - tọọ ngwa ahụ ka ọ bụrụ Agha maka Riftoff, ma ọ bụ Jungle maka Jungle Trail.",
           "2": "Egwuregwu ọ bụla nwere kaadị òkè nke ya, yabụ njikọ na otu na-apụta nke ọma ebe ọ bụla ị biputere ya."
         }
       },
@@ -17443,5 +17467,15 @@
     "donePlan": "E mere atụmatụ {{count}}. Lee Nke e haziri",
     "doneSpacingOn": "Hapụ oghere n’etiti akwụkwọ ozi m agbanyere",
     "doneSpacingOff": "Hapụ oghere n’etiti akwụkwọ ozi m agbanyụrụ"
+  },
+  "votedOff": {
+    "title": "A tụrụ vootu ka ewepụ post gị na Home",
+    "first": "Post gị apụkwaghị na ndepụta Home; ndị obodo ahụ enweghị mmasị na ọdịnaya gị. Riftn na-arụ ọrụ nlekọta ọdịnaya a na-emeghị n’otu ebe, ebe mmasị na enweghị mmasị ọ bụla bara uru. Maka ndụmọdụ banyere otu esi emepụta ọdịnaya ka mma, gwa onye enyemaka gị okwu!",
+    "second": "Nke a bụ oge nke abụọ e ji votu wepụ post gị na ndepụta Home. Ndị ọrụ nwere ike iji onye enyemaka ha mee ka post gị ghara amasị ha na-akpaghị aka, ọ pụkwara isiri gị ike ịlaghachi na ndepụta Home",
+    "third": "Ọ dị ka ihe adịghị aga nke ọma n’ebe ahụ, ma echegbula onwe gị; ọ bụrụhaala na ọdịnaya gị bụ nke iwu kwadoro, ọ naghị emerụ onye ọ bụla ahụ ma ọ bụ mebie ntụkwasị obi nke ikpo okwu a, ị ka nwere ike iji ngwa ahụ ma ruo ndị na-eso gị. Post ndị ị tinyere na blockchain enweghịkwa ike ịbụ ndị a ga-egbochi, a pụghịkwa iwepụ ha!",
+    "askAssistant": "Jụọ onye enyemaka m",
+    "seePost": "Lee post",
+    "ok": "Ọ dị mma",
+    "assistantPrompt": "E ji votu wepụ post m na ndepụta Home. Kedu ka m ga-esi mepụta ọdịnaya ka mma?"
   }
 }

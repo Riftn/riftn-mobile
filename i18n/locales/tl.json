@@ -224,7 +224,7 @@
     "9eb64cb30346": "Ano ang ginagawa natin?",
     "10d878fbdf00": "العربية (Arabe)",
     "4a9fd15a895c": "Modelong sinanay ng Riftn",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "785e2d61b11e": "Likidong Kromo",
     "ea81bf0fd464": "Русский (Ruso)",
     "bf640b85d499": "riftn.com · ",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Pasko",
     "c46b4f8cd3f8": "Hindi nakumpirma ang {{value1}} order",
     "c46d35c14eac": "Overgrown modernist house reclaimed sa pamamagitan ng ferns",
-    "c4e568f92ce6": "Ang pananaw sa unang tao sa ilalim ng armamento sa mga lupain na lumilikha ng sarili sa *Claude of Duty*",
+    "c4e568f92ce6": "Ang pananaw sa unang tao sa ilalim ng armamento sa mga lupain na lumilikha ng sarili sa *Riftoff*",
     "c4f2afd3b81d": "isang potted plant laban sa isang plain wall",
     "c520795421e6": "Hindi makumpleto ang pagkilos ng DEX",
     "c52709757760": "Dinamarka",
@@ -3033,6 +3033,7 @@
     "staking": "Pag-stake",
     "superpowers": "SuperPower",
     "governance": "Pamamahala",
+    "moderation": "Moderasyon",
     "dao": "DAO",
     "careers": "Trabaho",
     "glossary": "Talasalitaan",
@@ -3047,6 +3048,7 @@
     "affiliate": "Affiliate",
     "ads": "Mga Ad",
     "prompt": "Mga sulat",
+    "feedBuilder": "Tagabuo ng feed",
     "tv": "Live na TV",
     "arcade": "Arcade",
     "converter": "wala",
@@ -8006,7 +8008,7 @@
     "participants": "Mga Kalahok",
     "moderators": "Mga Moderator",
     "bannedUsers": "Mga Na-ban na User",
-    "work": "Trabaho",
+    "work": "Mga bounty",
     "usernames": "Mga Username",
     "accounts": "Mga Account",
     "stores": "Mga Tindahan",
@@ -8896,6 +8898,28 @@
     "loadFailed": "Hindi ma-load ang mga event"
   },
   "stats": {
+    "ledger": {
+      "allTime": "sa buong oras",
+      "title": "Ang ledger ng kita",
+      "subtitle": "Ang bawat entry sa likod ng figure ng kita, na may link para sa pagtatanong",
+      "error": "Ang ledger ay hindi maaaring mag-load ngayon.",
+      "all": "Ang lahat",
+      "summary": "{{entries}} entries · {{total}} · {{proven}} na may on-chain transaction · {{range}}",
+      "empty": "Walang entry ng kita sa window na ito.",
+      "payments": "{{n}} na bayad bawat araw",
+      "paymentOne": "1 pagbabayad sa araw na iyon",
+      "private": "off - chain na rekord",
+      "more": "Magpakita pa ({{left}} pakaliwa)",
+      "addresses": "Mga address na susuriin",
+      "footnote": "Ang mga on - chain na entry ay nagli - link sa mismong transaksyon. Ang mga pagbabayad ng card at mga invoice ng plano ay walang pampublikong rekord, kaya lumilitaw ang mga ito bilang kabuuan ng bawat araw at kung gaano karaming mga pagbabayad ang gumawa nito. Ang mga halaga sa USD ay gumagamit ng presyo sa araw para sa kasaysayan at presyo ngayon para sa mga live na pagbabayad ng token, tulad ng inilarawan sa ilalim ng \"Ano ang binibilang\".",
+      "missing": "Hindi sa ledger na ito ngayon dahil hindi sila mabasa:{{sources}}."
+    },
+    "taxLedger": {
+      "title": "Ledger ng buwis sa token",
+      "subtitle": "Bawat paso, payout ng may - ari at payout ng operasyon mula 2021 -23, na may link para suriin ito",
+      "summary": "{{entries}}line · {{total}} sa presyong BNB kada araw · bawat linya na puwedeng i - check sa BscScan",
+      "empty": "Walang maipakita dito."
+    },
     "agents": {
       "title": "Mga ahente ng MCP",
       "total": "Kabuuan",
@@ -14913,12 +14937,12 @@
         "intro": "Limang laro ang tumatakbo sa loob ng Riftn sa isang browser tab — walang kailangang i-install, walang kailangang bilhin.",
         "steps": {
           "1": "Buksan ang 'Arcade' sa sidebar.",
-          "2": "Pumili ng laro: King's Gambit (3D chess na may online Elo ladder), Claude of Duty (isang shooter na bumubuo ng sarili nitong sining habang naglo-load), Jungle Trail (isang procedural rainforest walk), Street Slayer (isang beat 'em up na ginawa para sa Riftn) o Chartopia (isang walkable trading floor).",
+          "2": "Pumili ng laro: King's Gambit (3D chess na may online Elo ladder), Riftoff (isang shooter na bumubuo ng sarili nitong sining habang naglo-load), Jungle Trail (isang procedural rainforest walk), Street Slayer (isang beat 'em up na ginawa para sa Riftn) o Chartopia (isang walkable trading floor).",
           "3": "Maglaro sa tab. Ang King's Gambit at Street Slayer ay nagpapanatili ng mga leaderboard.",
           "4": "Ang Chartopia ay tumatakbo rin sa isang VR headset sa pamamagitan ng WebXR."
         },
         "tips": {
-          "1": "Dalawa sa mga ito ay nakatago sa loob ng mga appearance theme — itakda ang app sa War para sa Claude of Duty, o Jungle para sa Jungle Trail.",
+          "1": "Dalawa sa mga ito ay nakatago sa loob ng mga appearance theme — itakda ang app sa War para sa Riftoff, o Jungle para sa Jungle Trail.",
           "2": "Bawat laro ay may sariling share card, kaya ang isang link sa isa ay maayos na nagbubukas saanman mo ito i-post."
         }
       },
@@ -17494,5 +17518,15 @@
   },
   "notes": {
     "replyTo": "Sumagot kay {{name}}…"
+  },
+  "votedOff": {
+    "title": "Binoto para alisin sa Home ang post mo",
+    "first": "Hindi na ipinapakita ang post mo sa home feed; hindi nagustuhan ng komunidad ang content mo. Gumagamit ang Riftn ng desentralisadong moderation kung saan may epekto ang bawat like at dislike. Para sa mga tip kung paano gumawa ng mas magandang content, kausapin ang assistant mo!",
+    "second": "Ito na ang ikalawang beses na binoto para alisin ang post mo sa home feed. Maaaring awtomatikong i-dislike ng mga user ang mga post mo gamit ang assistant nila, at baka mahirapan kang makabalik sa home feed",
+    "third": "Hindi maganda ang lagay mo sa ngayon, pero huwag mag-alala—hangga't legal ang content mo at hindi ito nakapipinsala kaninuman o sa integridad ng platform, magagamit mo pa rin ang app at maaabot ang mga tagasubaybay mo. Hindi rin puwedeng i-censor o alisin ang mga post na inilalagay mo sa blockchain!",
+    "askAssistant": "Tanungin ang assistant ko",
+    "seePost": "Tingnan ang post",
+    "ok": "OK",
+    "assistantPrompt": "Binoto para alisin ang post ko sa home feed. Paano ako makakagawa ng mas magandang content?"
   }
 }

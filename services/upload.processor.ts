@@ -309,6 +309,11 @@ function rebuildFormData(
     fd.append("replyPolicy", payload.replyPolicy);
   }
 
+  // How others may reuse it. Only sent for a Creative Commons license.
+  if (payload.license && payload.license !== "all-rights-reserved") {
+    fd.append("license", payload.license);
+  }
+
   // Who may see it. Only sent when it is narrower than everyone.
   if (payload.visibility) {
     fd.append("visibility", payload.visibility);

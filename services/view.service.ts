@@ -4,6 +4,7 @@ import {
   VIDEO_MIN_WATCH_MS,
 } from "../libs/view-replay";
 import { recordAnonViews } from "./anonView.service";
+import { queueReach } from "./viewSource.service";
 
 
 // Post view: counts the moment half of it is on screen. No dwell time — the
@@ -124,6 +125,8 @@ export async function recordViewIfEligible(opts: RecordViewOptions): Promise<boo
       if (!result?.success) return false;
     }
     recordedViews.add(id);
+    // Tag it with where it happened, for Post Info > Reach.
+    queueReach("view", id);
     return true;
   } catch (e) {
     console.error("[ViewService] recordView error", e);
@@ -225,6 +228,9 @@ export async function queuePostView(tokenId: TokenId, isSignedIn: boolean): Prom
 
   // Skip only if already queued.
   if (pendingBatchTokenIds.has(id) || pendingAnonBatchTokenIds.has(id)) return;
+  // On screen is both an impression and a view (Post Info > Reach).
+  queueReach("imp", id);
+  queueReach("view", id);
   // No cooldown: every impression is a view.
 
   // Add to the pending batch for whichever backend this viewer belongs to

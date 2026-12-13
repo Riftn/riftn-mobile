@@ -12,6 +12,7 @@ import {
   clearAuthData,
   getAuthUser,
   tokenAddress,
+  userAddresses,
   AUTH_TOKEN_KEY,
 } from './auth.utils';
 import * as SecureStore from 'expo-secure-store';
@@ -118,6 +119,28 @@ async function dropBlendedSession(): Promise<boolean> {
     const shown = String(user?.walletAddress || user?.address || '').toLowerCase();
     const issued = tokenAddress(token);
     if (!token || !shown || !issued || issued === shown) return false;
+    if (userAddresses(user).includes(issued)) return false;
+    // Only the cached profile is wrong (a fetch for another account landed
+    // after a switch); the token is this account's own. Put back the profile
+    // saved for the token's wallet instead of signing a good session out.
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { listProfiles } = require('./profiles') as typeof import('./profiles');
+      for (const p of await listProfiles()) {
+        const raw = p.session?.tokens?.auth_user;
+        if (!raw) continue;
+        let saved: any = null;
+        try { saved = JSON.parse(raw); } catch {}
+        if (saved && userAddresses(saved).includes(issued)) {
+          await SecureStore.setItemAsync('auth_user', raw);
+          try {
+            const { reportError } = await import('./errorReporter');
+            reportError('AuthBoot', ['Cached profile belonged to another account, restored the saved one', { shown, issued }]);
+          } catch {}
+          return false;
+        }
+      }
+    } catch {}
     try {
       const { reportError } = await import('./errorReporter');
       reportError('AuthBoot', ['Signed-in account and token wallet differ, signing out', { shown, issued }]);

@@ -25,8 +25,32 @@ import { setAudioModeAsync } from "expo-audio";
  * bundle time rather than typecheck time.
  */
 
+/**
+ * What the last helper here did to the session, so libs/mixWhenSilent can
+ * hand it back to mixing once nothing in the app is making sound.
+ *
+ * iOS keeps the category until someone changes it. A song, a voice note or a
+ * fullscreen video that took the session (doNotMix or duckOthers) and then
+ * stopped left it that way, so the next muted feed clip, a paused card or a
+ * page change re-activated a non-mixing session and stopped the viewer's
+ * Spotify or Apple Music (Requests board 5548ecb1, 089ebed8, 6610e757).
+ */
+let claimed = false;
+let recording = false;
+
+/** True while the last write here may stop or duck other apps' audio. */
+export function sessionClaimed(): boolean {
+  return claimed;
+}
+
+/** True between configureForRecording() and releaseRecording(). */
+export function sessionRecording(): boolean {
+  return recording;
+}
+
 /** Playback that must be audible with the ringer switch off, and ducks other apps. */
 export async function configureForDuckedPlayback(): Promise<void> {
+  claimed = true;
   await setAudioModeAsync({
     allowsRecording: false,
     playsInSilentMode: true,
@@ -58,6 +82,7 @@ export async function configureForDuckedPlayback(): Promise<void> {
  * nothing about what a build actually ships.
  */
 export async function configureForBackgroundPlayback(): Promise<void> {
+  claimed = true;
   await setAudioModeAsync({
     allowsRecording: false,
     playsInSilentMode: true,
@@ -83,6 +108,7 @@ export async function configureForBackgroundPlayback(): Promise<void> {
  * writer wins.
  */
 export async function releaseBackgroundPlayback(): Promise<void> {
+  claimed = false;
   await setAudioModeAsync({
     allowsRecording: false,
     playsInSilentMode: true,
@@ -91,11 +117,12 @@ export async function releaseBackgroundPlayback(): Promise<void> {
   });
 }
 
-/** Playback that must be audible with the ringer switch off; does not duck others. */
+/** Playback that must be audible with the ringer switch off; mixes with other apps. */
 export async function configureForPlayback(): Promise<void> {
   await setAudioModeAsync({
     allowsRecording: false,
     playsInSilentMode: true,
+    interruptionMode: "mixWithOthers",
   });
 }
 
@@ -105,6 +132,8 @@ export async function configureForPlayback(): Promise<void> {
  * playback elsewhere in the app stays quiet.
  */
 export async function configureForRecording(): Promise<void> {
+  recording = true;
+  claimed = true;
   await setAudioModeAsync({
     allowsRecording: true,
     playsInSilentMode: true,
@@ -112,7 +141,16 @@ export async function configureForRecording(): Promise<void> {
   });
 }
 
-/** Return iOS to the playback category after recording. Safe to call unconditionally. */
+/**
+ * Return iOS to the mixing playback category after recording. Safe to call
+ * unconditionally.
+ *
+ * This used to pass only `allowsRecording: false`, so expo-audio filled the
+ * rest with its defaults: the "ambient" category, which goes quiet with the
+ * ringer switch off. It now hands back the same mixing session as
+ * releaseBackgroundPlayback().
+ */
 export async function releaseRecording(): Promise<void> {
-  await setAudioModeAsync({ allowsRecording: false });
+  recording = false;
+  await releaseBackgroundPlayback();
 }

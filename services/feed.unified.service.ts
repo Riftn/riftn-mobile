@@ -74,6 +74,8 @@ export interface MinterUser {
   badgeBalance?: number;
   hideBadgeAndBalance?: boolean;
   createdAt?: string;
+  /** Only the public keys the API sends (aiScraping, postBg, postBgColors, postBgImage). */
+  customs?: Record<string, unknown>;
 }
 
 export interface PlanDetail {
@@ -114,6 +116,10 @@ export interface UnifiedFeedItem {
   hiddenLinkPreviews?: string[];
   /** Who may quote it; absent means anyone. */
   quotePolicy?: "public" | "followers" | "nobody";
+  /** Creative Commons license id (libs/post-license); absent means all rights reserved. */
+  license?: string;
+  /** People who saved its photo, each once. Shown next to the views once anyone has. */
+  downloads?: number;
   /** A quote whose quoted author took their post back out of it. */
   quoteRevoked?: boolean;
   /** Who may reply; absent means anyone. */
@@ -188,6 +194,8 @@ export interface UnifiedFeedItem {
   minterFollowings?: number;
   minterStaked?: number;
   minterUser?: MinterUser;
+  /** A text post's own backdrop ("id|colours|key"), libs/postBackgrounds postBgFromStored. */
+  postBg?: string;
   
   // Monetization
   streamInfo?: StreamInfo;

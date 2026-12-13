@@ -238,7 +238,7 @@ export default function PromptScreen() {
     // BootGate, so adding the device inset again counted the notch twice and
     // left a dead band above the header — the same trap AppDrawer hit.
     <View className="bg-theme-background" style={styles.root}>
-      <ScreenHeader title={t("nav.prompt", "Prompt")} icon="wand" onBackPress={handleBack} />
+      <ScreenHeader title={t("nav.feedBuilder", "Feed Builder")} icon="wand" onBackPress={handleBack} />
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}

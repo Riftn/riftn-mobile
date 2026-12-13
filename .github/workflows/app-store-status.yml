@@ -12,6 +12,23 @@ on:
           - inspect
           - prepare
           - notifications
+      token_packs:
+        description: Inspect or prepare the Token packs in App Store Connect
+        type: choice
+        default: 'skip'
+        options:
+          - skip
+          - inspect
+          - prepare
+          - notifications
+      review_notes:
+        description: Notes for App Review on the submitted version
+        type: string
+        default: ''
+      submit_token_packs:
+        description: Send ready Token packs to review with the submitted version
+        type: boolean
+        default: false
       release_if_approved:
         description: Release the version if Apple approved it and it waits on us
         type: boolean
@@ -90,6 +107,9 @@ jobs:
           SAVE_SCREENSHOTS_DIR: ${{ inputs.save_screenshots && format('{0}/listing-shots', runner.temp) || '' }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           RIFT_TIP_PACK: ${{ inputs.rift_tip_pack }}
+          TOKEN_PACKS: ${{ inputs.token_packs }}
+          REVIEW_NOTES: ${{ inputs.review_notes }}
+          SUBMIT_TOKEN_PACKS: ${{ inputs.submit_token_packs }}
           RELEASE_IF_APPROVED: ${{ inputs.release_if_approved }}
           PROMOTIONAL_TEXT: ${{ inputs.promotional_text }}
           SUBMIT_VERSION: ${{ inputs.submit_version }}

@@ -9,6 +9,19 @@ export function coverSuggestionTimes(duration: number, trimStart?: number, trimE
   return [0.25, 0.5, 0.75].map((p) => Math.max(0.05, start + span * p));
 }
 
+/**
+ * Frames for "Suggest title & tags": spread over the whole kept part so the
+ * suggestions follow what happens in the video, not one moment. The quarter,
+ * half and three-quarter points come first (a helper that only reads three
+ * still sees the middle); `order` sorts them back into time order.
+ */
+export function suggestFrameTimes(duration: number, trimStart?: number, trimEnd?: number): number[] {
+  const start = Math.max(0, trimStart ?? 0);
+  const end = Math.min(duration, trimEnd ?? duration);
+  const span = Math.max(0, end - start);
+  return [0.25, 0.5, 0.75, 0.05, 0.15, 0.375, 0.625, 0.9].map((p) => Math.max(0.05, start + span * p));
+}
+
 /** A frame at each time (seconds), in order; one that cannot be read is null. */
 export async function grabFrames(uri: string, times: number[], durationSec: number, quality = 0.9): Promise<Array<string | null>> {
   const out: Array<string | null> = [];

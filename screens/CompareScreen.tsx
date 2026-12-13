@@ -73,6 +73,15 @@ export default function CompareScreen() {
       ListHeaderComponent={<>
         <PageSection>
           <Text style={{ color: colors.mutedForeground }}>{copy('edition', 'English research edition')} · {COMPETITOR_REVIEWED_ON}</Text>
+          {(platform === 'bluesky' || platform === 'all') && !query.trim() && category === 'all' && view === 'all' && (
+            <View style={{ gap: 6 }}>
+              <Text accessibilityRole="header" style={[styles.name, { color: colors.foreground }]}>{copy('liveChoiceTitle', 'Riftn or Bluesky for a live community?')}</Text>
+              <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('liveChoiceBody', 'Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&A inside the same app, start on Riftn.')}</Text>
+              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink(SOURCES.bsky2026.url); }} style={styles.link}>
+                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{SOURCES.bsky2026.title}</Text>
+              </Pressable>
+            </View>
+          )}
           <Text style={[styles.headline, { color: colors.foreground }]}>{copy('headline', 'Find your fit, feature by feature.')}</Text>
           <Text style={[styles.body, { color: colors.mutedForeground }]}>{FEATURES.length} {copy('features', 'features')} · {CATEGORIES.length} {copy('categories', 'categories')} · {PLATFORMS.length} {copy('platforms', 'other platforms')}</Text>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: method }} onPress={() => setMethod(value => !value)} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('method', 'How to read this comparison')}</Text></Pressable>

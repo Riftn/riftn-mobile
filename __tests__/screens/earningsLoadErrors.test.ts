@@ -43,29 +43,22 @@ describe("Command Centre load errors", () => {
 describe("Earnings load errors", () => {
   const screen = readSource("screens/EarningsScreen.tsx");
 
-  it("keeps the previous lists when a read fails", () => {
-    const check = screen.indexOf("if (tipErr || ppvErr) {");
-    expect(check).toBeGreaterThan(-1);
-    expect(screen.indexOf("setTips(")).toBeGreaterThan(check);
-    expect(screen.indexOf("setPpv(")).toBeGreaterThan(check);
+  it("keeps the last good statement while a new range loads or a refresh fails", () => {
+    expect(screen).toContain("placeholderData: keepPreviousData,");
   });
 
-  it("replaces the chart and stats with a failure card only when nothing is loaded", () => {
-    expect(screen).toContain(
-      "const showLoadError = loadError && tips.length === 0 && ppv.length === 0;",
-    );
-    const card = screen.indexOf("{showLoadError ? (");
-    expect(card).toBeGreaterThan(-1);
-    expect(card).toBeLessThan(screen.indexOf('t("earnings.incomeBreakdown")'));
-    expect(screen).toContain("onPress={() => load()}");
-    expect(screen).toContain("{recentTx.length === 0 && !loading && !showLoadError && (");
+  it("shows the failure card only when there is nothing to show", () => {
+    const loading = screen.indexOf("{isLoading ? (");
+    const failed = screen.indexOf(") : !data ? (");
+    expect(loading).toBeGreaterThan(-1);
+    expect(failed).toBeGreaterThan(loading);
+    expect(screen).not.toContain(") : isError || !data ? (");
+    expect(screen.indexOf('t("earnings.loadFailed"')).toBeGreaterThan(failed);
+    expect(screen).toContain('onPress={() => refetch()}');
   });
 
-  it("lifts the comparison inputs above the keyboard", () => {
-    expect(screen).toContain("const keyboardOffset = useKeyboardOffset();");
-    expect(screen).toMatch(
-      /<KeyboardAvoidingView\s+style=\{\{ flex: 1, backgroundColor: "#010305" \}\}\s+behavior="padding"\s+keyboardVerticalOffset=\{keyboardOffset\}/,
-    );
-    expect(screen).toContain('keyboardShouldPersistTaps="handled"');
+  it("retries a failed transactions page without dropping the statement", () => {
+    expect(screen).toContain(") : list.isError ? (");
+    expect(screen).toContain("onPress={() => list.refetch()}");
   });
 });

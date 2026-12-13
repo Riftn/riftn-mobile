@@ -521,7 +521,7 @@
     "5f39eb0d1c20": "„Tencent“, aštri geometrija iš vieno vaizdo",
     "60232c175e02": "Skelbti paveikslėlį",
     "602a5e69c302": "priedas",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Patvirtinimas atšauktas",
     "6157bb4bd99f": "Geriausi argumentai $$",
     "621b82d1da33": "Sudėtingos detalės ir kontroliuojamas vaizdų redagavimas",
@@ -2176,7 +2176,7 @@
     "c43f56b9807e": "Liepa",
     "c46b4f8cd3f8": "{{value1}} užsakymas nepatvirtintas",
     "c46d35c14eac": "Apsodintas modernistas namas, užėmęs fernų",
-    "c4e568f92ce6": "Pirmojo asmens vaizdas per ginklą per proceduriškai sukurtą Claude of Duty reljefą",
+    "c4e568f92ce6": "Pirmojo asmens vaizdas per ginklą per proceduriškai sukurtą Riftoff reljefą",
     "c4f2afd3b81d": "Pilnas augalas prieš paprastą sieną",
     "c520795421e6": "Negalima atlikti DEX veiksmų",
     "c52709757760": "Danija",
@@ -3063,6 +3063,7 @@
     "staking": "Stakingas",
     "superpowers": "Supergalios",
     "governance": "Valdymas",
+    "moderation": "Moderavimas",
     "dao": "DAO",
     "careers": "Karjera",
     "glossary": "Žodynas",
@@ -3077,6 +3078,7 @@
     "affiliate": "Partneriai",
     "ads": "Skelbimai",
     "prompt": "Raginti",
+    "feedBuilder": "Feed Builder",
     "tv": "Tiesioginė TV",
     "arcade": "Arkada",
     "converter": "Keitiklis",
@@ -7984,7 +7986,7 @@
     "participants": "Dalyviai",
     "moderators": "Moderatoriai",
     "bannedUsers": "Užblokuoti naudotojai",
-    "work": "Darbas",
+    "work": "Atlygiai",
     "usernames": "Naudotojų vardai",
     "accounts": "Paskyros",
     "stores": "Parduotuvės",
@@ -8874,6 +8876,28 @@
     "loadFailed": "Nepavyko įkelti renginių"
   },
   "stats": {
+    "ledger": {
+      "allTime": "visos laiko",
+      "title": "Pajamų sąskaita",
+      "subtitle": "Kiekvienas įrašas už pajamų rodiklį, su nuoroda, kaip jį peržiūrėti",
+      "error": "Sąskaita negali būti įkelta dabar.",
+      "all": "Visi",
+      "summary": "{{entries}} įrašai · {{total}} · {{proven}} su sąmonės sąlygojimo transakcija · {{range}}",
+      "empty": "Šiame lange nėra pajamų įrašų.",
+      "payments": "{{n}} mokėjimai dieną",
+      "paymentOne": "1 mokėjimas dieną",
+      "private": "išorinė sąskaita",
+      "more": "Rodyti daugiau ({{left}})",
+      "addresses": "Sąrašas, kurį peržiūrėti",
+      "footnote": "Sąmonės įrašai nuoroda tiesiogiai link transakcijos.  Kortelės mokėjimai ir planų faktūros neturi viešosios sąrašo, todėl jie atrodo kaip dienos suma ir kiek mokėjimų sudarė ją.  USD sumos naudoja dienos kainą istorijoje ir šiandienos kainą žetonų mokėjimams, kaip aprašyta „Ką skaitoma“.",
+      "missing": "Šiame sąraše dabar nėra, nes jie negalėjo būti peržiūrėti: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Tokeno mokesčių sąrašas",
+      "subtitle": "Visi sudegimai, savininkų mokėjimai ir operacijų mokėjimai nuo 2021–23, su nuoroda, kaip patikrinti",
+      "summary": "{{entries}} eilutės · {{total}} kiekvieną dieną BNB kainoje · kiekvieną eilutę galima peržiūrėti BscScan",
+      "empty": "Čia nieko nėra."
+    },
     "agents": {
       "title": "MCP agentai",
       "total": "Iš viso",
@@ -14757,12 +14781,12 @@
         "intro": "Penki žaidimai veikia „Riftn“ naršyklės skirtuke – nieko nereikia diegti, nieko pirkti.",
         "steps": {
           "1": "Atidarykite „Arkada“ šoninėje juostoje.",
-          "2": "Pasirinkite žaidimą: „King's Gambit“ (3D šachmatai su internetiniu Elo reitingu), „Claude of Duty“ (šaudyklė, kuri generuoja savo meną kraunantis), „Jungle Trail“ (procedūrinis atogrąžų miško pasivaikščiojimas), „Street Slayer“ (muštynių žaidimas sukurtas „Riftn“) arba „Chartopia“ (prekybos aukštas, kuriame galima vaikščioti).",
+          "2": "Pasirinkite žaidimą: „King's Gambit“ (3D šachmatai su internetiniu Elo reitingu), „Riftoff“ (šaudyklė, kuri generuoja savo meną kraunantis), „Jungle Trail“ (procedūrinis atogrąžų miško pasivaikščiojimas), „Street Slayer“ (muštynių žaidimas sukurtas „Riftn“) arba „Chartopia“ (prekybos aukštas, kuriame galima vaikščioti).",
           "3": "Žaiskite skirtuke. „King's Gambit“ ir „Street Slayer“ palaiko lyderių lenteles.",
           "4": "„Chartopia“ taip pat veikia VR ausinėse per WebXR."
         },
         "tips": {
-          "1": "Du iš jų paslėpti išvaizdos temose – nustatykite programėlę į „War“ „Claude of Duty“ arba „Jungle“ „Jungle Trail“.",
+          "1": "Du iš jų paslėpti išvaizdos temose – nustatykite programėlę į „War“ „Riftoff“ arba „Jungle“ „Jungle Trail“.",
           "2": "Kiekvienas žaidimas turi savo bendrinimo kortelę, todėl nuoroda į jį tinkamai atsiskleidžia, kur ją paskelbsite."
         }
       },
@@ -17313,6 +17337,16 @@
   },
   "notes": {
     "replyTo": "Atsakykite į {{name}}…"
+  },
+  "votedOff": {
+    "title": "Jūsų įrašo naudotojai nebeįtraukė į pagrindinį srautą",
+    "first": "Jūsų įrašas nebebus rodomas pagrindiniame sraute, bendruomenei nepatinka jūsų turinys. „Riftn“ veikia decentralizuotas moderavimas, kuriame skaičiuojamas kiekvienas patiktukas ir nepatiktukas. Patarimų, kaip kurti geresnį turinį, paprašykite savo asistento!",
+    "second": "Tai jau antras kartas, kai naudotojai nebeįtraukia jūsų įrašo į pagrindinį srautą. Naudotojai gali nustatyti, kad jų asistentas automatiškai nepatiktų jūsų įrašų, todėl jums gali būti sunku vėl patekti į pagrindinį srautą.",
+    "third": "Kol kas neatrodo labai gerai, bet nesijaudinkite: jei jūsų turinys teisėtas, niekam nekenkia ir nepažeidžia platformos vientisumo, vis tiek galite naudotis programėle ir pasiekti savo sekėjus. Įrašai, kuriuos išleidžiate į blokų grandinę, taip pat yra apsaugoti nuo cenzūros ir niekada negali būti pašalinti!",
+    "askAssistant": "Paklausti mano asistento",
+    "seePost": "Peržiūrėti įrašą",
+    "ok": "GERAI",
+    "assistantPrompt": "Naudotojai nebeįtraukė mano įrašo į pagrindinį srautą. Kaip galiu kurti geresnį turinį?"
   },
   "postSpacing": {
     "spacedTitle": "Išsiblaškęs"

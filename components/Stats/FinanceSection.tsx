@@ -1,12 +1,12 @@
-import React, { useMemo } from "react";
-import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Svg, { Polyline } from "react-native-svg";
 import { PageSection } from "../page/PageKit";
 import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import { useAppTheme } from "../../context/ThemeContext";
-import { withDeHubLanguage } from "../../libs/localized-url";
+import FinanceLedgerSheet, { type FinanceLedgerTarget } from "./FinanceLedgerSheet";
 interface FinanceAccountingDay {
   date: string;
   revenue: Record<string, number>;
@@ -42,6 +42,8 @@ export default function FinanceSection({ days }: { days: number | null }) {
   const language = i18n.language?.split(/[-_]/)[0].toLowerCase() === "tr" ? "tr" : "en";
   const { colors } = useAppTheme();
   const { width } = useWindowDimensions();
+  // The ledger behind a tapped line opens here, not on the website.
+  const [ledgerFor, setLedgerFor] = useState<FinanceLedgerTarget | null>(null);
   const query = useQuery<FinanceStats>({
     queryKey: ["public-finance-stats", language],
     queryFn: async () => {
@@ -88,10 +90,7 @@ export default function FinanceSection({ days }: { days: number | null }) {
   if (query.data.provenance?.expenseAllocation) notes.add(query.data.provenance.expenseAllocation);
   const revenue = [...view.revenue.values()].reduce((a, b) => a + b, 0);
   const costs = [...view.costs.values()].reduce((a, b) => a + b, 0);
-  const openLedger = (source: string, tax = false) => Linking.openURL(withDeHubLanguage(
-    `https://riftn.com/stats?finance-view=${tax ? "tax" : "ledger"}&finance-source=${encodeURIComponent(source)}`,
-    i18n.language || "en",
-  ));
+  const openLedger = (source: string, tax = false) => setLedgerFor({ source, tax });
   const ink = { color: colors.foreground };
   const mutedInk = { color: colors.mutedForeground };
   const pressedSurface = { backgroundColor: colors.muted };
@@ -123,6 +122,7 @@ export default function FinanceSection({ days }: { days: number | null }) {
           <Text style={[styles.value, ink]}>{source.status !== "unavailable" ? (source.status === "partial" ? "~" : "") + usd((kind === "revenue" ? view.revenue : view.costs).get(source.id) ?? 0) : t("stats.money.sourceUnavailable")}</Text>
         </Pressable>)}
       </PageSection>)}
+      <FinanceLedgerSheet target={ledgerFor} days={days} onClose={() => setLedgerFor(null)} />
       {unavailable.length > 0 && (
         <Text style={[styles.note, styles.availabilityNote, mutedInk]}>
           {t("stats.money.unavailable", { sources: unavailable.map(source => source.label).join(", ") })}

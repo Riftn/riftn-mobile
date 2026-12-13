@@ -47,7 +47,9 @@ import { TrenchstarIcon } from "../components/trenchstar/TrenchstarIcon";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { getArcadeGame } from "../config/arcade-games";
 import { ArenaLobby } from "../components/games/ArenaLobby";
-import { cleanRoomCode, useArenaSession, type ArenaChoice } from "../libs/arena-session";
+import { GameVoiceBar } from "../components/games/GameVoiceBar";
+import { gameVoice, type VoiceRoster, type VoiceVolumes } from "../libs/game-voice";
+import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from "../libs/arena-session";
 import { openInApp } from "../libs/links.utils";
 // Games are served from dehub.io (see config/arcade-games.ts), not riftn.com.
 const WEBSITE_LINK = "https://dehub.io";
@@ -79,7 +81,7 @@ const SETTLE_MS = 320;
  * by the bridge itself for the two that have one. Neither is guaranteed: a
  * request can stall behind a captive portal, and a bridge can go stale on a
  * re-vendor — and a progress bar with no way to end is worse than no bar. Well
- * past the slowest boot measured, which is Claude of Duty's procedural bake.
+ * past the slowest boot measured, which is Riftoff's procedural bake.
  */
 const BOOT_CAP_MS = 180000;
 
@@ -96,7 +98,7 @@ const BOOT_CAP_MS = 180000;
  * Only messages carrying a `source` are forwarded, so the channel stays as
  * narrow as the one the host listens on and cannot be widened by anything else
  * the page happens to post at itself. Messages this screen posted INTO the page
- * (`war-host`, the online match feed) land on the same window, so they are
+ * (`war-host` and `street-slayer-host`, the online match feeds) land on the same window, so they are
  * left out rather than sent straight back.
  *
  * The trailing `true;` is required rather than stylistic: react-native-webview
@@ -110,7 +112,7 @@ const READY_BRIDGE = `
   window.addEventListener('message', function (e) {
     try {
       var d = e && e.data;
-      if (!d || !d.source || d.source === 'war-host') return;
+      if (!d || !d.source || d.source === 'war-host' || d.source === 'street-slayer-host' || d.source === 'chartopia-host') return;
       window.ReactNativeWebView.postMessage(JSON.stringify(d));
     } catch (err) {}
   });
@@ -218,6 +220,7 @@ const ArcadeGameScreen = () => {
   const route = useRoute<any>();
   const slug: string | undefined = route.params?.slug;
   const game = getArcadeGame(slug);
+  const riftoff = game?.slug === 'claude-of-duty';
   const webRef = useRef<WebView>(null);
   const { user, isSignedIn, requireAuth } = useAuth();
 
@@ -230,7 +233,8 @@ const ArcadeGameScreen = () => {
   const [arenaChoice, setArenaChoice] = useState<ArenaChoice | null>(null);
   const [solo, setSolo] = useState(false);
   const [entered, setEntered] = useState(false);
-  const arena = useArenaSession(webRef, online ? arenaChoice : null);
+  const link = onlineLink(game?.onlineKind);
+  const arena = useArenaSession(webRef, online ? arenaChoice : null, link);
   // A private room its host just made waits on the invite panel; every other
   // way in goes straight to the game.
   const hostingRoom = arenaChoice?.mode === 'private' && !arenaChoice.code && !invitedTo;
@@ -240,11 +244,11 @@ const ArcadeGameScreen = () => {
   const gameUrl = React.useMemo(() => {
     if (game?.online) {
       // The game shows its own name on its pause menu; it is handed the listing's.
-      const named = `${game.url}&title=${encodeURIComponent(game.title)}`;
+      const named = `${game.url}${game.url.includes('?') ? '&' : '?'}title=${encodeURIComponent(game.title)}`;
       return arenaSeed !== null && !solo ? `${named}&mp=1&seed=${arenaSeed}` : named;
     }
     if (!game || slug !== 'trenchstar') return game?.url;
-    const query = ['room', 'symbol'].filter(key => typeof route.params?.[key] === 'string')
+    const query = ['room', 'symbol', 'lobby'].filter(key => typeof route.params?.[key] === 'string')
       .map(key => `${key}=${encodeURIComponent(route.params[key])}`).join('&');
     return `${game.url}${query ? '&' + query : ''}`;
   }, [game, slug, route.params, arenaSeed, solo]);
@@ -283,6 +287,14 @@ const ArcadeGameScreen = () => {
   // cached process. There is no pause API, so unmount it while backgrounded
   // and let it reload on return.
   const [suspended, setSuspended] = useState(false);
+
+  // Voice: Riftoff and Street Slayer get it over this screen's socket
+  // (libs/arena-session); Chartopia's page hands it over (onFrameMessage).
+  const voiceGame = (online || slug === 'trenchstar') && !solo;
+  useEffect(() => {
+    gameVoice.setWallet(user?.walletAddress || user?.address || null);
+  }, [user?.walletAddress, user?.address]);
+  useEffect(() => () => gameVoice.roster(null), []);
   useEffect(() => {
     const lockTradingWallet = () => {
       if (slug === 'trenchstar') {
@@ -308,6 +320,21 @@ const ArcadeGameScreen = () => {
     return () => { sub.remove(); blur.remove(); removeNavigationBlur(); };
   }, [slug, navigation]);
 
+  // Go live with this game: the composer opens on Live with the game's name,
+  // cover and category; the producer shares the screen and brings you back.
+  const onAir = route.params?.onAir === true;
+  // Going live swaps the whole stack for the producer, which removes this
+  // screen; that is not the player walking out of a match, so no prompt.
+  const leavingForLiveRef = useRef(false);
+  useEffect(() => navigation.addListener("focus", () => { leavingForLiveRef.current = false; }), [navigation]);
+  const goLive = useCallback(() => {
+    if (!game) return;
+    requireAuth(() => {
+      leavingForLiveRef.current = true;
+      navigation.navigate(ScreenNames.Upload, { live: true, liveGame: { slug: game.slug, title: game.title } });
+    });
+  }, [game, navigation, requireAuth]);
+
   // A deep link opens the player with nothing beneath it, so "back" has to mean
   // the grid rather than an empty stack the app cannot pop.
   const goBack = useCallback(() => {
@@ -322,6 +349,7 @@ const ArcadeGameScreen = () => {
   useEffect(() => {
     if (!gameTitle || !ready || failed) return;
     return navigation.addListener("beforeRemove", (e: any) => {
+      if (leavingForLiveRef.current) return;
       e.preventDefault();
       Alert.alert(gameTitle, undefined, [
         { text: t("common.cancel"), style: "cancel" },
@@ -372,8 +400,27 @@ const ArcadeGameScreen = () => {
       try {
         const d = JSON.parse(e.nativeEvent.data) as {
           source?: string; type?: string; text?: string; latitude?: number; longitude?: number;
-          key?: string; body?: Record<string, unknown>; requestId?: string;
+          key?: string; body?: Record<string, unknown>; requestId?: string; ev?: string; data?: unknown;
         };
+        if (slug === 'trenchstar' && d.source === 'chartopia-online' && d.type === 'voice') {
+          // Who is in the lobby's voice and how loud each is; the talking happens here.
+          const origin = new URL(e.nativeEvent.url);
+          if (origin.origin !== new URL(WEBSITE_LINK).origin || !origin.pathname.startsWith('/trenchstar-game/')) return;
+          if (d.ev === 'voice') gameVoice.roster((d.data as VoiceRoster | null) ?? null);
+          else if (d.ev === 'vol') gameVoice.volumes(d.data as VoiceVolumes);
+          return;
+        }
+        if (slug === 'trenchstar' && d.source === 'chartopia-online' && d.type === 'auth') {
+          // Chartopia's online floor signs its socket in as this account. Only the
+          // game's own page on our site is answered.
+          const origin = new URL(e.nativeEvent.url);
+          if (origin.origin !== new URL(WEBSITE_LINK).origin || !origin.pathname.startsWith('/trenchstar-game/')) return;
+          const token = (await getAuthToken()) || '';
+          webRef.current?.injectJavaScript(
+            `window.dispatchEvent(new MessageEvent('message',{data:${JSON.stringify({ source: 'chartopia-host', type: 'auth', token })},source:window,origin:location.origin})); true;`,
+          );
+          return;
+        }
         if (slug === 'trenchstar' && d.source === 'trenchstar-connected' && d.type === 'request') {
           // Only the trusted game document can invoke this account-bound relay.
           const origin = new URL(e.nativeEvent.url);
@@ -438,10 +485,10 @@ const ArcadeGameScreen = () => {
           }
           return;
         }
-        if (game?.online && d.source === 'war-game' && d.type === 'net') {
+        if (game?.online && d.source === link.gameSource && d.type === 'net') {
           // Only the game's own page may speak to the room as this player.
           const origin = new URL(e.nativeEvent.url);
-          if (!GAME_ORIGINS.includes(origin.origin) || !origin.pathname.startsWith('/war-game/')) return;
+          if (!GAME_ORIGINS.includes(origin.origin) || !origin.pathname.startsWith(link.path)) return;
           arenaFromGame(d as { source?: string; type?: string; ev?: unknown; data?: unknown });
           return;
         }
@@ -452,7 +499,7 @@ const ArcadeGameScreen = () => {
         // Not our JSON. A page is free to post whatever it likes at itself.
       }
     },
-    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, user, slug, t],
+    [game?.readySource, game?.socialPresence, game?.online, arenaFromGame, link, user, slug, t],
   );
 
   /**
@@ -505,6 +552,7 @@ const ArcadeGameScreen = () => {
           slug={game.slug}
           title={game.title}
           art={game.art}
+          coop={game.onlineKind === 'coop'}
           signedIn={isSignedIn}
           invitedTo={invitedTo}
           choice={arenaChoice}
@@ -592,6 +640,10 @@ const ArcadeGameScreen = () => {
         </Pressable>
       ) : null}
 
+      {voiceGame && !failed ? (
+        <GameVoiceBar style={styles.voice} onSignIn={() => requireAuth(() => undefined)} />
+      ) : null}
+
       {/* The way out. Always visible: an edge-swipe belongs to the board and on
           iOS there is no hardware back, so this is the only exit and must not
           be something the player has to discover.
@@ -614,11 +666,31 @@ const ArcadeGameScreen = () => {
         {game.slug === "trenchstar" ? <TrenchstarIcon name="exit" size={26} /> : <Icon name="ChevronLeft" size={20} color="#FFFFFF" />}
       </Pressable>
 
+      {/* Stream this game, next to the exit so it stays out of the game's own
+          HUD. Opened from a live already on air, it is the way back to it. */}
+      <Pressable
+        onPress={onAir ? goBack : goLive}
+        accessibilityRole="button"
+        accessibilityLabel={onAir ? t("arcade.goLive.showStream", { defaultValue: "Show stream" }) : t("arcade.goLive.button", { defaultValue: "Go live" })}
+        hitSlop={8}
+        style={({ pressed }) => [styles.goLive, game.exitPlacement === "center" ? styles.goLiveCenter : styles.goLiveLeft, pressed && { opacity: 0.85 }]}
+      >
+        {onAir ? <View style={styles.liveDot} /> : <Icon name="Radio" size={16} color="#FFFFFF" />}
+        <Text style={[styles.goLiveLabel, onAir && styles.goLiveLabelOn]} numberOfLines={1}>
+          {onAir ? t("arcade.goLive.live", { defaultValue: "LIVE" }) : t("arcade.goLive.button", { defaultValue: "Go live" })}
+        </Text>
+      </Pressable>
+
       {/* Boot readout. A percentage and a bar, nothing else: the only question
           somebody staring at a black screen has is "is this doing anything". */}
       {!failed && showBoot ? (
-        <View style={styles.boot} pointerEvents="box-none">
-          {game.brand ? (
+        <View style={[styles.boot, riftoff && styles.riftBoot]} pointerEvents="box-none">
+          {riftoff ? (
+            <>
+              <Image source={{ uri: game.art }} style={styles.riftScene} contentFit="cover" contentPosition="top" accessible={false} />
+              <Text style={styles.riftTitle}>{game.title}</Text>
+            </>
+          ) : game.brand ? (
             <Image source={game.brand} style={styles.bootBrand} contentFit="contain" accessibilityLabel={game.title} />
           ) : (
             <Text style={styles.bootTitle}>{game.title}</Text>
@@ -629,17 +701,17 @@ const ArcadeGameScreen = () => {
             accessibilityValue={{ min: 0, max: 100, now: pct }}
             style={styles.bootTrack}
           >
-            <View style={[styles.bootFill, { width: `${pct}%` }]} />
+            <View style={[styles.bootFill, riftoff && styles.riftFill, { width: `${pct}%` }]} />
           </View>
           {/* Hidden from the accessibility tree: the progressbar above already
               carries the number, and announcing a value that moves every 120ms
               would have a screen reader read the panel over and over. */}
-          <Text style={styles.bootPct} accessibilityElementsHidden importantForAccessibility="no">
+          <Text style={[styles.bootPct, riftoff && styles.riftText]} accessibilityElementsHidden importantForAccessibility="no">
             {pct}%
           </Text>
           {fault ? <Text style={styles.bootFault}>{fault}</Text> : null}
           <Pressable onPress={dismiss} hitSlop={10}>
-            <Text style={styles.bootHide}>{t("arcade.hideThis")}</Text>
+            <Text style={[styles.bootHide, riftoff && styles.riftText]}>{t("arcade.hideThis")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -648,6 +720,16 @@ const ArcadeGameScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  riftBoot: { backgroundColor: "#080e14", overflow: "hidden" },
+  // Keep the cover's baked-in lettering below the viewport.
+  riftScene: { position: "absolute", top: 0, width: "100%", height: "135%", opacity: 0.46 },
+  riftTitle: {
+    color: "#fff", fontSize: 38, fontWeight: "900", textTransform: "uppercase",
+    letterSpacing: 6, textShadowColor: "#000", textShadowRadius: 12,
+    textShadowOffset: { width: 0, height: 2 },
+  },
+  riftFill: { backgroundColor: "#ffbf32" },
+  riftText: { color: "#fff", fontSize: 14, fontWeight: "600" },
   bootBrand: { width: "80%", maxWidth: 320, aspectRatio: 1.5 },
   screen: { flex: 1, backgroundColor: "#000" },
   web: { flex: 1, backgroundColor: "#000" },
@@ -685,6 +767,27 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.16)",
   },
   exitLeft: { left: 10 },
+  // Opposite the exit, in the same top strip.
+  voice: { top: 10, right: 10 },
+  goLive: {
+    position: "absolute",
+    top: 10,
+    height: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.16)",
+  },
+  // Beside the exit: 10 + 36 + 8.
+  goLiveLeft: { left: 54 },
+  goLiveCenter: { left: "50%", marginLeft: 26 },
+  goLiveLabel: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
+  goLiveLabelOn: { color: "#F87171", letterSpacing: 0.5 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#EF4444" },
   // `left: 50%` on a 36-wide control, pulled back by half its width. RN has
   // no `translateX(-50%)`, so the width is fixed above and halved here.
   exitCenter: { left: "50%", marginLeft: -18 },

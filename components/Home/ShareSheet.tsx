@@ -209,7 +209,9 @@ const ShareSheetComponent: React.FC<ShareSheetProps> = ({
               setClosingForMoment(true);
               // iOS reports the native modal dismissal. Android only needs
               // to let the sheet's exit animation finish.
-              if (Platform.OS !== "ios") dismissalTimer.current = setTimeout(openMomentAfterDismissal, 300);
+              // An interrupted iOS dismissal can miss onDismiss entirely.
+              // The pending callback is consumed once by whichever finishes first.
+              dismissalTimer.current = setTimeout(openMomentAfterDismissal, Platform.OS === "ios" ? 550 : 300);
             }}
           />
         )}

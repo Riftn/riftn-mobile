@@ -40,7 +40,8 @@ bundle() {
   local label="$1" dir="$WORK/$1"
   rm -rf "$dir" && mkdir -p "$dir/app"
   cp index.ts "$WORK/index.ts.orig"
-  printf '\nimport "./scripts/ios-nav/tour";\n' >> index.ts
+  # First import of all, so it sees every native module the app asks for.
+  { printf 'import "./scripts/ios-nav/native-load-probe";\n'; cat "$WORK/index.ts.orig"; printf '\nimport "./scripts/ios-nav/tour";\n'; } > index.ts
   local entry
   entry="$(node -e "require('expo/scripts/resolveAppEntry')" "$PWD" ios absolute | tail -n 1)"
   cat > "$WORK/bundle.sh" <<SH
@@ -263,6 +264,29 @@ run() {
               || idb screenshot --udid "$UDID" "$OUT/pages/$name-hswipe-mid.png" >/dev/null 2>&1 \
               || echo "$name: mid-swipe picture failed"
             wait "$hswipe_pid" || echo "$name: idb swipe failed" ;;
+          bswipe:*)
+            # "bswipe:<label>": a slow finger swipe back from the left edge,
+            # pictured a third and two thirds of the way (<name>-bswipe-1/2).
+            idb ui swipe --udid "$UDID" --duration 2.4 1 430 360 430 >/dev/null 2>&1 &
+            bswipe_pid=$!
+            mkdir -p "$OUT/pages"
+            sleep 0.9
+            xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/pages/$name-bswipe-1.jpg" >/dev/null 2>&1 || echo "$name: mid-swipe picture failed"
+            sleep 0.6
+            xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/pages/$name-bswipe-2.jpg" >/dev/null 2>&1 || echo "$name: mid-swipe picture failed"
+            wait "$bswipe_pid" || echo "$name: idb swipe failed" ;;
+          pswipe:*)
+            # "pswipe:<label>:<x1>:<y1>:<x2>:<y2>:<seconds>": any one finger
+            # swipe, pictured half way (<name>-pswipe-mid, and
+            # <name>-<label>-mid so each swipe of a run keeps its picture).
+            IFS=: read -r _ plabel px1 py1 px2 py2 pdur <<< "$touch"
+            idb ui swipe --udid "$UDID" --duration "${pdur:-0.4}" "$px1" "$py1" "$px2" "$py2" >/dev/null 2>&1 &
+            pswipe_pid=$!
+            mkdir -p "$OUT/pages"
+            sleep "$(python3 -c 'import sys; print(max(0.05, float(sys.argv[1]) / 2))' "${pdur:-0.4}")"
+            xcrun simctl io "$UDID" screenshot --type=jpeg "$OUT/pages/$name-pswipe-mid.jpg" >/dev/null 2>&1 || true
+            [ -f "$OUT/pages/$name-pswipe-mid.jpg" ] && cp "$OUT/pages/$name-pswipe-mid.jpg" "$OUT/pages/$name-$plabel-mid.jpg" 2>/dev/null || true
+            wait "$pswipe_pid" || echo "$name: idb swipe failed" ;;
           drag:*)
             # A finger pulling the page down, above where a keyboard sits.
             idb ui swipe --udid "$UDID" --duration 0.5 200 250 200 400 >/dev/null 2>&1 || echo "$name: idb swipe failed" ;;
@@ -387,7 +411,7 @@ if [ "$MODE" = keys ]; then
     run after "keys-$theme" "" keys "$theme"
   done
   kill "$LOG_PID" 2>/dev/null
-  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]|\[AudioTrace\]' "$OUT/logs/app.log" | cut -c1-1500 > "$OUT/logs/tour.txt" || true
   cat "$OUT/logs/tour.txt"
   exit 0
 fi
@@ -442,6 +466,19 @@ if [ "$MODE" = menu ]; then
   done
   kill "$LOG_PID" 2>/dev/null
   grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  exit 0
+fi
+
+if [ "$MODE" = edges ]; then
+  # Edge swipes: a live's timeline over the home bar and the notifications
+  # drawer's handle under the status bar, main's code then this checkout's.
+  for theme in ${EDGE_THEMES:-system hazy system-light}; do
+    run before "edges-main-$theme" "" edges "$theme"
+    run after "edges-$theme" "" edges "$theme"
+  done
+  kill "$LOG_PID" 2>/dev/null
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  cat "$OUT/logs/tour.txt"
   exit 0
 fi
 
@@ -514,6 +551,44 @@ if [ "$MODE" = barsback ]; then
   run before "barsback-main-system" "" barsback system
   for theme in ${BARS_THEMES:-system system-light hazy osaka}; do
     run after "barsback-$theme" "" barsback "$theme"
+  done
+  kill "$LOG_PID" 2>/dev/null
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  exit 0
+fi
+
+if [ "$MODE" = photoclose ]; then
+  # The photo viewer closed by real swipes (down, right, a flick), main's
+  # code then this checkout's.
+  run before "photoclose-main" "" photoclose system
+  run after "photoclose" "" photoclose system
+  kill "$LOG_PID" 2>/dev/null
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  grep -E 'photoclose' "$OUT/logs/tour.txt" | tee "$OUT/nav/summary.md" || true
+  [ -n "${GITHUB_STEP_SUMMARY:-}" ] && cat "$OUT/nav/summary.md" >> "$GITHUB_STEP_SUMMARY"
+  exit 0
+fi
+
+if [ "$MODE" = tabback ]; then
+  # Swipe back from bottom-bar pages and a moment's shared post tapped,
+  # filmed: main's code, then this checkout's, on each theme.
+  for theme in ${TABBACK_THEMES:-system hazy}; do
+    run before "tabback-main-$theme" record tabback "$theme"
+    run after "tabback-$theme" record tabback "$theme"
+  done
+  kill "$LOG_PID" 2>/dev/null
+  grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true
+  grep -E 'tabback|swiped-back|moment' "$OUT/logs/tour.txt" | tee "$OUT/nav/summary.md" || true
+  [ -n "${GITHUB_STEP_SUMMARY:-}" ] && cat "$OUT/nav/summary.md" >> "$GITHUB_STEP_SUMMARY"
+  exit 0
+fi
+
+if [ "$MODE" = blend ]; then
+  # Page over page on canvas themes, filmed: main's code, then this
+  # checkout's, on each theme.
+  for theme in ${BLEND_THEMES:-hazy osaka}; do
+    run before "blend-main-$theme" record blend "$theme"
+    run after "blend-$theme" record blend "$theme"
   done
   kill "$LOG_PID" 2>/dev/null
   grep -E '\[perf-tour\]|\[FatalJS\]|\[UncaughtJS\]' "$OUT/logs/app.log" | cut -c1-400 > "$OUT/logs/tour.txt" || true

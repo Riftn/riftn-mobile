@@ -518,7 +518,7 @@
     "5f39eb0d1c20": "Tencent, ostrzejsza geometria z jednego obrazu",
     "60232c175e02": "Obraz posta",
     "602a5e69c302": "załącznik",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Weryfikacja anulowana",
     "6157bb4bd99f": "Najlepsze powody $$",
     "621b82d1da33": "Skomplikowane szczegóły i kontrolowana edycja obrazu",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Boże Narodzenie",
     "c46b4f8cd3f8": "Zamówienie {{value1}} nie zostało potwierdzone",
     "c46d35c14eac": "Zarośnięty modernistyczny dom odzyskany przez paprocie",
-    "c4e568f92ce6": "Pierwsza osoba, strzelając z broni przez tereny proceduralnie generowane w *Claude of Duty*.",
+    "c4e568f92ce6": "Pierwsza osoba, strzelając z broni przez tereny proceduralnie generowane w *Riftoff*.",
     "c4f2afd3b81d": "roślina doniczkowa pod gładką ścianą",
     "c520795421e6": "Nie można ukończyć akcji DEX",
     "c52709757760": "Danii",
@@ -3059,6 +3059,7 @@
     "staking": "Staking",
     "superpowers": "Supermoce",
     "governance": "Zarządzanie",
+    "moderation": "Moderacja",
     "dao": "DAO",
     "careers": "Kariera",
     "glossary": "Słownik",
@@ -3073,6 +3074,7 @@
     "affiliate": "Program partnerski",
     "ads": "Reklamy",
     "prompt": "Podpowiedź",
+    "feedBuilder": "Kreator feedu",
     "tv": "Telewizja na żywo",
     "arcade": "Salon gier",
     "converter": "Przetwornik",
@@ -7989,7 +7991,7 @@
     "participants": "Uczestnicy",
     "moderators": "Moderatorzy",
     "bannedUsers": "Zbanowani użytkownicy",
-    "work": "Praca",
+    "work": "Zlecenia",
     "usernames": "Nazwy użytkowników",
     "accounts": "Konta",
     "stores": "Sklepy",
@@ -8879,6 +8881,28 @@
     "loadFailed": "Nie udało się wczytać wydarzeń"
   },
   "stats": {
+    "ledger": {
+      "allTime": "wszystkie czas",
+      "title": "Księga przychodów",
+      "subtitle": "Wszystkie wpisy za tą liczbą przychodu, z linkiem do sprawdzenia",
+      "error": "Księga nie mogła zostać załadowana w tej chwili.",
+      "all": "Wszystko",
+      "summary": "{{entries}} wpisów · {{total}} · {{proven}} z transakcją w blockchainie · {{range}}",
+      "empty": "Brak wpisów przychodowych w tym oknie.",
+      "payments": "{{n}} płatności tego dnia",
+      "paymentOne": "1 wpłata w tym dniu",
+      "private": "rejestru zewnętrzny",
+      "more": "Pokaż więcej ({{left}} pozostało)",
+      "addresses": "Adresy do sprawdzenia",
+      "footnote": "Wpisy na łańcuchu blockchain odnoszą się do samej transakcji. Płatności kartowe i faktury planowe nie mają publicznej rejestru, więc pojawiają się jako dzienny bilans i ilość wpłat, które go tworzyły. Kwoty w USD używają ceny z dnia na dzień dla historii i ceny z dnia dzisiejszego dla żywych płatności tokenów, jak opisano w „Co jest liczone”.",
+      "missing": "Nie ma tego wpisu w tym dzienniku, ponieważ nie mogło być przeczytane: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Dziennik podatku tokenowego",
+      "subtitle": "Wszystkie spalanie, wypłaty dla posiadaczy i wypłaty operacyjne od 2021–23, z linkiem do sprawdzenia na BscScan",
+      "summary": "{{entries}} wierszy · {{total}} na BNB na każdy dzień · każdy wiersz sprawdzalny na BscScan",
+      "empty": "Nic do pokazania tutaj."
+    },
     "agents": {
       "title": "Agenci MCP",
       "total": "Razem",
@@ -14868,12 +14892,12 @@
         "intro": "Pięć gier działa w Riftn w karcie przeglądarki — nic do zainstalowania, nic do kupienia.",
         "steps": {
           "1": "Otwórz \"Salon Gier\" w menu bocznym.",
-          "2": "Wybierz grę: Gambit Królewski (szachy 3D z internetową drabinką Elo), Claude of Duty (strzelanka, która generuje własną grafikę podczas ładowania), Jungle Trail (proceduralny spacer po deszczowym lesie), Street Slayer (gra typu beat 'em up stworzona dla Riftn) lub Chartopia (chodząca podłoga handlowa).",
+          "2": "Wybierz grę: Gambit Królewski (szachy 3D z internetową drabinką Elo), Riftoff (strzelanka, która generuje własną grafikę podczas ładowania), Jungle Trail (proceduralny spacer po deszczowym lesie), Street Slayer (gra typu beat 'em up stworzona dla Riftn) lub Chartopia (chodząca podłoga handlowa).",
           "3": "Graj w karcie. Gambit Królewski i Street Slayer prowadzą tabele wyników.",
           "4": "Chartopia działa również w zestawie VR przez WebXR."
         },
         "tips": {
-          "1": "Dwie z nich ukryte są w motywach wyglądu — ustaw aplikację na Wojnę dla Claude of Duty lub Dżunglę dla Jungle Trail.",
+          "1": "Dwie z nich ukryte są w motywach wyglądu — ustaw aplikację na Wojnę dla Riftoff lub Dżunglę dla Jungle Trail.",
           "2": "Każda gra ma swoją własną kartę udostępniania, więc link do niej poprawnie się rozwija, gdziekolwiek ją opublikujesz."
         }
       },
@@ -17385,5 +17409,15 @@
   },
   "notes": {
     "replyTo": "Odpowiedz na {{name}}…"
+  },
+  "votedOff": {
+    "title": "Twój post został usunięty z głównego feedu",
+    "first": "Twój post nie jest już widoczny w głównym feedzie — społeczności nie podoba się Twoja treść. Riftn stosuje zdecentralizowaną moderację, w której liczy się każda polubienie i każda łapka w dół. Jeśli chcesz dowiedzieć się, jak tworzyć lepsze treści, porozmawiaj ze swoim asystentem!",
+    "second": "To już drugi raz, gdy Twój post został usunięty z głównego feedu. Użytkownicy mogą automatycznie dawać łapkę w dół Twoim postom za pomocą swojego asystenta, więc możesz mieć trudności z powrotem na główny feed.",
+    "third": "Nie wygląda to najlepiej, ale nie martw się — dopóki Twoje treści są zgodne z prawem i nie szkodzą nikomu ani integralności platformy, nadal możesz korzystać z aplikacji i docierać do swoich obserwujących. Postów opublikowanych przez Ciebie na blockchainie nie da się też ocenzurować i nigdy nie można ich usunąć!",
+    "askAssistant": "Zapytaj mojego asystenta",
+    "seePost": "Zobacz post",
+    "ok": "OK",
+    "assistantPrompt": "Mój post został usunięty z głównego feedu. Jak mogę tworzyć lepsze treści?"
   }
 }

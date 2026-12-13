@@ -2104,7 +2104,7 @@
     "5f0f908b54ed": "詐騙或欺詐",
     "5f39eb0d1c20": "腾讯，来自一张图像的锐利几何",
     "602a5e69c302": "附件",
-    "60b676c3ea06": "克劳德之战",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "验证已取消",
     "6157bb4bd99f": "最佳推理 $$",
     "621b82d1da33": "精致的细节和控制的图像编辑",
@@ -3034,6 +3034,7 @@
     "staking": "质押",
     "superpowers": "超级力量",
     "governance": "治理",
+    "moderation": "Moderation",
     "careers": "工作",
     "glossary": "术语表",
     "create": "创建",
@@ -3047,6 +3048,7 @@
     "affiliate": "推广联盟",
     "ads": "广告",
     "prompt": "提示词",
+    "feedBuilder": "动态构建器",
     "tv": "直播电视",
     "arcade": "街机",
     "converter": "转换器",
@@ -7940,7 +7942,7 @@
     "participants": "参与者",
     "moderators": "管理员",
     "bannedUsers": "已封禁用户",
-    "work": "工作",
+    "work": "赏金",
     "usernames": "用户名",
     "accounts": "账号",
     "stores": "商店",
@@ -8830,6 +8832,28 @@
     "loadFailed": "无法加载活动"
   },
   "stats": {
+    "ledger": {
+      "allTime": "所有时间",
+      "title": "收入账本",
+      "subtitle": "每个收入后面的条目，带有查看链接",
+      "error": "账本无法在此时加载。",
+      "all": "所有",
+      "summary": "{{entries}}条目 · {{total}} · {{proven}}，带有链上交易 · {{range}}",
+      "empty": "本窗口内没有收入条目。",
+      "payments": "{{n}}条款当天",
+      "paymentOne": "1天一笔錢",
+      "private": "离线记录",
+      "more": "显示更多（{{left}}条款）",
+      "addresses": "地址查看",
+      "footnote": "链上条目链接到交易本身。卡支付和计划发票没有公共记录，因此它们以每天的总额和支付的数量显示。历史和今天的DHB支付使用的美元金额使用当天的价格，今天的DHB支付使用今天的价格，如“被计算的内容”中所述。",
+      "missing": "本窗口内没有内容，因为无法读取：{{sources}}。"
+    },
+    "taxLedger": {
+      "title": "Token 税务日志",
+      "subtitle": "2021–23 年的每次烧毁、持有者分红和运营分红，附带查看链接",
+      "summary": "{{entries}} 行 · {{total}} 每天在 BNB 价格 · 每行可在 BscScan 查看",
+      "empty": "没有任何内容。"
+    },
     "agents": {
       "title": "MCP 代理",
       "total": "总计",

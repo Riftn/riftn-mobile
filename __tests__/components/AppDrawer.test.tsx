@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import AppDrawer, { HomeShortcuts } from '../../components/Home/AppDrawer';
 import { toggleHomeShortcut, writeNavOrder } from '../../libs/navOrder';
+import { writeMenuFavorites } from '../../libs/menuFavorites';
 import { storage } from '../../libs/storage';
 
 const mockDispatch = jest.fn();
@@ -78,7 +79,11 @@ jest.mock('../../components/ui/SheetBackdrop', () => ({
   __esModule: true, default: 'SheetBackdrop',
   useSheetBackdrop: () => ({ blur: null, blurred: false, scrim: 'rgba(0,0,0,0.55)', light: false }),
 }));
-jest.mock('../../config/storefront', () => ({ get DIGITAL_PURCHASES_ENABLED() { return mockDigitalPurchasesEnabled; } }));
+jest.mock('../../config/storefront', () => ({
+  get DIGITAL_PURCHASES_ENABLED() { return mockDigitalPurchasesEnabled; },
+  // Off the App Store build, Tokens are spendable wherever purchases are.
+  get TOKEN_SPENDING_ENABLED() { return mockDigitalPurchasesEnabled; },
+}));
 jest.mock('../../context/AuthContext', () => ({
   useAuthState: () => ({ isSignedIn: mockSignedIn }),
   useAuthActions: () => ({ signOut: jest.fn(), requireAuth: mockRequireAuth }),
@@ -100,7 +105,7 @@ jest.mock('../../components/FanBadge/FanBadgeArt', () => ({ FanBadgeArt: () => n
 
 const destinations = [
   ['nav.profile', 'Profile'], ['nav.explore', 'Explore', true],
-  ['nav.prompt', 'Prompt'], ['nav.notifications', 'Notifications'], ['nav.messages', 'DM', true],
+  ['nav.notifications', 'Notifications'], ['nav.messages', 'DM', true],
   ['nav.communities', 'Communities'], ['nav.assistant', 'AIChat', true], ['nav.settings', 'AccountSettings'],
   ['nav.leaderboard', 'Leaderboard'], ['nav.stats', 'Stats'], ['nav.bookmarks', 'MyLibrary', false, { initialTab: 'saved' }],
   ['nav.command', 'CommandCentre'], ['nav.wallet', 'Dpay', false, { initialTab: 'wallet' }],
@@ -114,6 +119,22 @@ const destinations = [
 ] as const;
 
 beforeEach(() => { jest.clearAllMocks(); mockSignedIn = true; mockWallet = '0xmember'; mockBalance = 500; mockDigitalPurchasesEnabled = true; mockActiveScreen = 'DM'; mockMenuLayout = 'sections'; mockLedger.enabled = false; mockLedger.balance = '0'; });
+
+it('falls back to Main when the active profile hydrates without favorites', () => {
+  mockMenuLayout = 'tabs';
+  writeMenuFavorites(['nav.profile']);
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  act(() => writeMenuFavorites([]));
+  expect(view.queryByTestId('menu-favorites-empty')).toBeNull();
+  fireEvent.press(view.getByLabelText('nav.groups.favorites'));
+  expect(view.getByTestId('menu-favorites-empty')).toBeTruthy();
+});
+
+it('keeps the Feed Builder out of the menu for now', () => {
+  const view = render(<AppDrawer visible onClose={jest.fn()} />);
+  expect(view.queryByLabelText('nav.prompt')).toBeNull();
+  expect(view.queryByLabelText('nav.feedBuilder')).toBeNull();
+});
 
 it.each(['nav.governance', 'nav.tv', 'nav.converter'])('leaves %s out of the App Store build', (label) => {
   mockDigitalPurchasesEnabled = false;

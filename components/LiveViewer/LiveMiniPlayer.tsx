@@ -49,7 +49,6 @@ import { useStages } from "../../context/StageContext";
 import { GLASS_PLAYBACK_CONTROL } from "../../theme/skins";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { requestAudioFocus, releaseAudioFocus } from "../../libs/audioFocus";
-import { configureForBackgroundPlayback, releaseBackgroundPlayback } from "../../libs/audioSession";
 import { useCallInProgress, visualActivity } from "../../libs/visualActivity";
 import { acquireStreamViewer } from "../../libs/stream-presence";
 import { useSharedLivePlayer } from "../../libs/sharedLivePlayer";
@@ -114,16 +113,15 @@ function LiveMiniSession({ entry }: { entry: LiveMini }) {
     setLiveMiniPlayer(entry.url, player);
     closeInAppVideoMini();
     requestAudioFocus(closeLiveMini);
-    void configureForBackgroundPlayback().catch(() => {});
+    // The session and lock-screen controls follow the sound
+    // (libs/backgroundVideoAudio): a muted mini player leaves other apps' music alone.
     try {
       player.muted = !!entry.muted;
       player.staysActiveInBackground = true;
-      player.showNowPlayingNotification = true;
       if (!player.playing && !visualActivity.isCallBusy()) player.play();
     } catch {}
     return () => {
       releaseAudioFocus(closeLiveMini);
-      void releaseBackgroundPlayback().catch(() => {});
     };
     // These are the incoming playback settings for this URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps

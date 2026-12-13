@@ -93,7 +93,7 @@ import { holdThemeBackdrop } from "../libs/themeBackdrop";
 import { useAuthActions, useAuthState } from "../context/AuthContext";
 import { useFollowTag } from "../components/Home/FollowTagBar";
 import { FeedPresetsRow, NamedFeedsRow, type FeedFilterLineItem } from "../components/Home/FeedFilterLine";
-import { deleteFeedPreset, feedPresetsEvents, namedFeedFor, presetMatches, readFeedPresets, saveFeedPreset, type AppFeedPreset } from "../libs/feed-presets";
+import { MODERATE_FEED, deleteFeedPreset, feedPresetsEvents, namedFeedFor, presetMatches, readFeedPresets, saveFeedPreset, type AppFeedPreset } from "../libs/feed-presets";
 import { setFeedPostHost } from "../libs/feedPostHost";
 import { revealNavChrome } from "../libs/nav-chrome-reveal";
 
@@ -1435,6 +1435,22 @@ export default function HomeScreen() {
           onRefresh={handleRefresh}
           onScrollBegin={handleScrollBegin}
           scrollHandler={pageScroll[key]}
+          onScrollEnd={handleScrollEnd}
+        />
+      );
+    }
+
+    // "Moderate" (the fourth named filter): the moderation hub in place of
+    // posts. Loaded on first use so Home's start stays light.
+    if (key === "all" && filters.postType === MODERATE_FEED) {
+      const { ModerationList } = require("../components/Moderation/ModerationHub") as typeof import("../components/Moderation/ModerationHub");
+      return (
+        <ModerationList
+          topInset={postFeedInset + postFeedFirstRowInset}
+          header={feedHeader}
+          active={isPlaybackActive}
+          scrollHandler={pageScroll[key]}
+          onScrollBegin={handleScrollBegin}
           onScrollEnd={handleScrollEnd}
         />
       );

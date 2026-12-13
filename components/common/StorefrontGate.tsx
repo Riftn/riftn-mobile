@@ -15,7 +15,8 @@ import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import ScreenHeader from "../ScreenHeader";
 import WebPurchaseLink from "./WebPurchaseLink";
-import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED, useWebPurchaseLinkAllowed } from "../../config/storefront";
+import { useAppTokensEnabled } from "../../hooks/useAppTokens";
 
 function WebOnlyBody({ path, onOpened }: { path: string; onOpened?: () => void }) {
   const linkOut = useWebPurchaseLinkAllowed();
@@ -85,6 +86,48 @@ export function storefrontRoute(
   gatedRoutes.set(Screen, StorefrontGatedRoute);
   return StorefrontGatedRoute;
 }
+
+/**
+ * Wraps a sheet that pays only in in-app Tokens. Shown wherever Tokens can be
+ * spent: everywhere but iOS, and on iOS once Tokens are sold through Apple and
+ * the server has Tokens switched on (TOKEN_SPENDING_ENABLED).
+ */
+export function tokenSheet<P extends object>(
+  Sheet: React.ComponentType<P>,
+  gate: (props: P) => { visible: boolean; onClose: () => void; path: string },
+): React.ComponentType<P> {
+  if (DIGITAL_PURCHASES_ENABLED) return Sheet;
+  if (!TOKEN_SPENDING_ENABLED) return storefrontSheet(Sheet, gate);
+  function TokenGatedSheet(props: P) {
+    const tokensOn = useAppTokensEnabled();
+    if (tokensOn) return <Sheet {...props} />;
+    const { visible, onClose, path } = gate(props);
+    return <WebOnlySheet visible={visible} onClose={onClose} path={path} />;
+  }
+  TokenGatedSheet.displayName = `TokenGated(${Sheet.displayName || Sheet.name || "Component"})`;
+  return TokenGatedSheet;
+}
+
+/** Wraps a route whose purchases are paid only in in-app Tokens (see tokenSheet). */
+export function tokenRoute(
+  Screen: React.ComponentType<any>,
+  path: string | ((params: Record<string, any> | undefined) => string),
+): React.ComponentType<any> {
+  if (DIGITAL_PURCHASES_ENABLED) return Screen;
+  if (!TOKEN_SPENDING_ENABLED) return storefrontRoute(Screen, path);
+  const cached = tokenRoutes.get(Screen);
+  if (cached) return cached;
+  function TokenGatedRoute(props: any) {
+    const tokensOn = useAppTokensEnabled();
+    if (tokensOn) return <Screen {...props} />;
+    const resolved = typeof path === "function" ? path(props?.route?.params) : path;
+    return <WebOnlyScreen path={resolved} />;
+  }
+  tokenRoutes.set(Screen, TokenGatedRoute);
+  return TokenGatedRoute;
+}
+
+const tokenRoutes = new WeakMap<React.ComponentType<any>, React.ComponentType<any>>();
 
 const gatedRoutes = new WeakMap<React.ComponentType<any>, React.ComponentType<any>>();
 

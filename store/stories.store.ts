@@ -24,7 +24,7 @@ export interface StoryRemixSource {
 }
 
 interface StoriesState {
-  viewer: { entries: ShelfEntry[]; index: number; standalone: boolean; openComments: boolean } | null;
+  viewer: { entries: ShelfEntry[]; index: number; resumeItem?: number; standalone: boolean; openComments: boolean } | null;
   creator: { remixSource?: StoryRemixSource; postTokenId?: number; filter?: MadeFilter } | null;
   pending: PendingMoment | null;
 }
@@ -32,6 +32,7 @@ interface StoriesState {
 export const storiesState = proxy<StoriesState>({ viewer: null, creator: null, pending: null });
 
 export function openStoryViewer(entries: ShelfEntry[], index: number, standalone = false, { openComments = false } = {}) {
+  postReturn = null;
   visualActivity.setStoryViewerOpen(true);
   storiesState.viewer = ref({ entries, index, standalone, openComments });
 }
@@ -42,18 +43,21 @@ export function closeStoryViewer() {
 }
 
 export function openStoryCreator(remixSource?: StoryRemixSource) {
+  postReturn = null;
   storiesState.creator = { remixSource };
 }
 
 /** "Use this filter": the creator opens with someone's filter already picked. */
 export function openFilterInCreator(filter: MadeFilter) {
   closeStoryViewer();
+  postReturn = null;
   storiesState.creator = { filter: ref(filter) };
 }
 
 /** "Share to Moment": the creator opens on one of your own posts. */
 export function openPostMoment(postTokenId: number) {
   closeStoryViewer();
+  postReturn = null;
   storiesState.creator = { postTokenId };
 }
 
@@ -64,4 +68,27 @@ export function closeStoryCreator() {
 export function setPendingMoment(next: PendingMoment | null | ((p: PendingMoment | null) => PendingMoment | null)) {
   const value = typeof next === "function" ? next(storiesState.pending ? { ...storiesState.pending } : null) : next;
   storiesState.pending = value ? { ...value, retry: value.retry ? ref(value.retry) as any : undefined } : null;
+}
+
+let postReturn: { origin: string; wallet: string; entries: ShelfEntry[]; index: number; resumeItem: number; standalone: boolean } | null = null;
+
+export function rememberStoryPost(origin: string | undefined, wallet: string, entries: ShelfEntry[], index: number, resumeItem: number) {
+  postReturn = origin ? { origin, wallet, entries, index, resumeItem, standalone: storiesState.viewer?.standalone ?? false } : null;
+}
+
+export function handleStoryPostRoute(key: string | undefined, isPost: boolean, wallet: string) {
+  const saved = postReturn;
+  if (!saved) return;
+  if (saved.wallet === wallet && key !== saved.origin && isPost) return;
+  postReturn = null;
+  if (saved.wallet !== wallet || key !== saved.origin || storiesState.creator) return;
+  const { entries, index, resumeItem, standalone } = saved;
+  const moment = entries[index]?.items[resumeItem];
+  if (!moment || !(Date.parse(moment.expiresAt) > Date.now())) return;
+  visualActivity.setStoryViewerOpen(true);
+  storiesState.viewer = ref({ entries, index, resumeItem, standalone, openComments: false });
+}
+
+export function cancelStoryPostReturn() {
+  postReturn = null;
 }

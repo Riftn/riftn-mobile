@@ -307,7 +307,7 @@ export const WaveformBars: React.FC<WaveformBarsProps> = memo(
           key={i}
           style={{
             width: bw,
-            height: Math.max(glass ? 1 : 2, h * wHeight * 0.85 * (glass ? .025 + .975 * Math.pow(Math.sin(Math.PI * i / Math.max(1, count - 1)), 1.5) : 1)),
+            height: Math.max(glass ? 1 : 2, h * wHeight * 0.85 * (glass ? .025 + .975 * Math.pow(Math.max(0, Math.sin(Math.PI * i / Math.max(1, count - 1))), 1.5) : 1)),
             borderRadius: bw / 2,
             marginRight: i < count - 1 ? bg : 0,
             backgroundColor: color,

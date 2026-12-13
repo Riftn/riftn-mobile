@@ -1,6 +1,6 @@
 import { translateCopy as _translateCopy } from '../i18n/copy';
 import { IS_APP_STORE_BUILD } from './storefront';
-import type { ArcadeCreator } from './arcade-creators';
+import { COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
 /**
  * The Arcade registry (native).
  * =============================
@@ -106,6 +106,11 @@ export interface ArcadeGame {
    */
   online?: boolean;
   /**
+   * What kind of online play: 'arena' (the default) is free for all up to 8;
+   * 'coop' is two players on the same side (Street Slayer).
+   */
+  onlineKind?: 'arena' | 'coop';
+  /**
    * `postMessage({ source })` value the game's own page uses to announce that
    * its engine is up, for the games whose boot is long enough to need one.
    *
@@ -161,13 +166,15 @@ export interface ArcadeGame {
 const ALL_ARCADE_GAMES: ArcadeGame[] = [
   {
     slug: 'faultline',
+    // Made by a community builder, so it sits on their shelf, not on Riftn Originals.
+    creator: COCHRANIZ3R,
     title: 'Faultline',
     tagline: 'Drop crystal pairs into a grid of your own size.',
     description: 'Steer falling crystal pairs, connect four of a colour, and set off chain reactions on a grid you can resize before each run.',
     action: 'Play',
     art: 'https://riftn.com/og/arcade-faultline.jpg',
     artAlt: 'Coloured crystal pairs on the Faultline playing field',
-    credit: { name: 'Faultline', author: 'Riftn', url: 'https://github.com/Riftn/riftn-web', licence: 'MIT', licenceFile: 'LICENSE' },
+    credit: { name: 'Faultline', author: 'c0chraniz3r', url: 'https://github.com/Riftn/riftn-web', licence: 'MIT', licenceFile: 'LICENSE' },
     bootTauMs: 200,
     url: 'https://riftn.com/faultline-game/index.html',
   },
@@ -215,12 +222,13 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
   },
   {
     slug: 'claude-of-duty',
-    get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Claude of Duty" }); },
+    creator: 'riftn',
+    get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Riftoff" }); },
     get tagline() { return _translateCopy("copy.c35def1a8ba2", { defaultValue: "A browser FPS with every asset generated at boot." }); },
     get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
-    art: `${WEBSITE_LINK}/arcade/claude-of-duty.webp`,
-    get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Claude of Duty" }); },
+    art: `${WEBSITE_LINK}/arcade/riftoff.webp`,
+    get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Riftoff" }); },
     credit: {
       name: 'Claude of Duty',
       url: 'https://github.com/mshumer/Claude-of-Duty',
@@ -237,7 +245,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
      * `prewarm=0` is not an optimisation but a hang fix — see the long note in
      * dehubweb's WarGameLauncher, which owns this URL's history.
      */
-    url: `${WEBSITE_LINK}/war-game/index.html?q=low&prewarm=0`,
+    // `phone` is the low tier with a shorter shadow range, made for mobile GPUs.
+    url: `${WEBSITE_LINK}/war-game/index.html?q=phone&prewarm=0`,
     // 25-60s of procedural baking with no loading UI of its own, and it renders
     // black throughout. Without a readout that is indistinguishable from a
     // crash, which is exactly how it was first reported on the web.
@@ -307,7 +316,7 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
      * so. Same host as the web arcade, so a re-vendor there reaches this app
      * with no release.
      */
-    url: `${WEBSITE_LINK}/trenchstar-game/index.html?q=phone&v=20261025-trading`,
+    url: `${WEBSITE_LINK}/trenchstar-game/index.html?q=phone&v=20261213-detail`,
     exitPlacement: 'center',
     // It draws its own boot readout — engine, markets, world, paint — with a
     // real percentage, so the modelled bar only has to cover the gap before
@@ -335,30 +344,20 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
       licenceFile: 'LICENSE-StreetSlayer',
     },
     /*
-     * A Construct 2 export, and the only 2D game here. It reads nothing from
-     * the URL: the project is fixed at 854x480 with "Letterbox scale", so it
-     * fills whatever it is given, and there is no quality tier to pin.
+     * The only 2D game here: dehubweb's own engine on the commissioned art and
+     * sound (packages/street-slayer there). It draws its own touch stick and
+     * buttons, reads `mp` and `seed` once this screen holds a co-op seat, and
+     * paints its own loading bar, so this bar only covers the gap before the
+     * WebView's first paint.
      *
-     * Touch-native out of the box — the Touch plugin is in its plugin list and
-     * the layout draws its own directional pad bottom-left and six action
-     * buttons bottom-right on any touchscreen — so, like Trenchstar, it needed
-     * no adapter from dehubweb's `public/arcade-touch/` to be playable here.
-     *
-     * Two things the other entries do not ask of the host, both because the
-     * layout is a fixed landscape shape rather than a resizable 3D viewport:
-     * the screen is locked to landscape for the visit (see `landscape` on the
-     * interface), and the exit control moves to the top centre because the
-     * player's portrait and life bar own the top-left corner. Top centre is the
-     * one empty strip in the HUD — the same reasoning that put the web build's
-     * own exit chip there.
+     * The layout is a fixed landscape shape, so the screen is locked to
+     * landscape for the visit (see `landscape` on the interface), and the exit
+     * control moves to the top centre because the two players' panels own the
+     * top corners.
      */
-    url: `${WEBSITE_LINK}/street-slayer-game/index.html`,
-    // "Loader style: Percentage text" in the project, wrapped by dehubweb in a
-    // boot screen carrying the game's own wordmark and a bar driven by the
-    // runtime's real `loadingprogress`. That readout is better than anything
-    // modelled here, so this bar only covers the gap before the WebView's
-    // first paint and retires at `onLoadEnd`. No readySource: the page has no
-    // readiness bridge, its boot screen retires itself.
+    url: `${WEBSITE_LINK}/street-slayer-game/play.html`,
+    online: true,
+    onlineKind: 'coop',
     bootTauMs: 6000,
     landscape: true,
     exitPlacement: 'center',
@@ -370,7 +369,8 @@ const ALL_ARCADE_GAMES: ArcadeGame[] = [
  * link or a notification lands on the "no such game" panel instead:
  *  - Chartopia (`trenchstar`) is a live trading floor — exchange keys, real
  *    orders and swaps — which is not a game Apple will list as one.
- *  - Claude of Duty's name borrows a trademark.
+ *  - Riftoff was left out under its old name, which borrowed a trademark. It
+ *    stays out until the renamed game has been through a store review.
  * Android and the web keep both.
  */
 const APP_STORE_EXCLUDED = new Set(['trenchstar', 'claude-of-duty']);

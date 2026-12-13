@@ -13,6 +13,16 @@ type StopFn = () => void;
 
 let currentHolder: StopFn | null = null;
 
+/**
+ * Sound stopped: once the app stays silent, the iOS session goes back to
+ * mixing so other apps' music is left alone (libs/mixWhenSilent).
+ */
+function afterSilence(): void {
+  try {
+    (require("./mixWhenSilent") as typeof import("./mixWhenSilent")).mixWhenSilent();
+  } catch {}
+}
+
 /** Request exclusive audio focus. If another source holds focus, it is stopped first. */
 export function requestAudioFocus(stop: StopFn): void {
   if (currentHolder && currentHolder !== stop) {
@@ -25,6 +35,7 @@ export function requestAudioFocus(stop: StopFn): void {
 export function releaseAudioFocus(stop: StopFn): void {
   if (currentHolder === stop) {
     currentHolder = null;
+    afterSilence();
   }
 }
 
@@ -33,6 +44,7 @@ export function revokeAudioFocus(): void {
   if (currentHolder) {
     try { currentHolder(); } catch {}
     currentHolder = null;
+    afterSilence();
   }
 }
 

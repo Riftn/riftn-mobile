@@ -46,13 +46,17 @@ interface ProfileLinksPillProps {
 
 type LinkRow = { key: string; label: string; url: string; verified: boolean; svg?: string; icon?: IconName };
 
-/** Label a single X profile with its handle so the glyph cannot read as Close. */
-function linkCaption(links: LinkRow[], label: string): string {
+function xHandle(url: string): string | null {
+  return displayUrl(url).match(/^(?:mobile\.)?(?:x|twitter)\.com\/@?([a-z0-9_]{1,15})(?:[?#].*)?$/i)?.[1] ?? null;
+}
+
+/**
+ * The words beside the icons. A lone X profile shows just its icon, like web:
+ * the handle appears in the sheet a tap opens, not on the profile itself.
+ */
+function linkCaption(links: LinkRow[], label: string): string | null {
   if (links.length !== 1) return label;
-  const link = links[0];
-  if (link.key !== "twitter") return link.label;
-  const handle = displayUrl(link.url).match(/^(?:mobile\.)?(?:x|twitter)\.com\/@?([a-z0-9_]{1,15})(?:[?#].*)?$/i)?.[1];
-  return handle ? `@${handle}` : link.label;
+  return links[0].key === "twitter" ? null : links[0].label;
 }
 
 const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) => {
@@ -90,7 +94,8 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
 
   const label = t("upload.shopLinks");
   const caption = linkCaption(links, label);
-  const spokenLabel = links.length === 1 && caption !== links[0].label ? `${links[0].label} ${caption}` : caption;
+  const loneX = links.length === 1 && links[0].key === "twitter" ? xHandle(links[0].url) : null;
+  const spokenLabel = caption ?? (loneX ? `${links[0].label} @${loneX}` : links[0].label);
 
   return (
     <>
@@ -110,7 +115,9 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
             <Icon key={l.key} name={l.icon!} size={12} color={ICON_COLOR} />
           ),
         )}
-        <Text numberOfLines={1} className="text-zinc-400 text-xs font-medium" style={{ flexShrink: 1 }}>{caption}</Text>
+        {caption ? (
+          <Text numberOfLines={1} className="text-zinc-400 text-xs font-medium" style={{ flexShrink: 1 }}>{caption}</Text>
+        ) : null}
       </TouchableOpacity>
 
       <GlassModal visible={visible} onClose={() => setVisible(false)} presentation="bottom" scrollable>
@@ -147,7 +154,7 @@ const ProfileLinksPill: React.FC<ProfileLinksPillProps> = ({ source, style }) =>
                   ) : null}
                 </View>
                 <Text className="text-theme-neutrals-400 text-xs" numberOfLines={1}>
-                  {displayUrl(l.url)}
+                  {l.key === "twitter" && xHandle(l.url) ? `@${xHandle(l.url)}` : displayUrl(l.url)}
                 </Text>
               </View>
               <Icon name="ExternalLink" size={16} color={ICON_COLOR} />

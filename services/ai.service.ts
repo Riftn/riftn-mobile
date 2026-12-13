@@ -193,7 +193,7 @@ export type AIStyle =
   | 'communist';
 
 /** Text-enhancement modes accepted by the shared `enhance-text` edge function. */
-export type EnhanceMode = 'spellcheck' | 'grammar' | 'style' | 'build-request';
+export type EnhanceMode = 'spellcheck' | 'grammar' | 'style' | 'build-request' | 'expand';
 
 /**
  * Enhance post copy through the same `enhance-text` edge function dehubweb's
@@ -230,7 +230,11 @@ export async function enhanceText(
   }
 
   // Older deployments silently spellcheck unknown modes.
-  if (mode === 'build-request' && data?.mode !== mode) throw new Error('Expansion unavailable');
+  if ((mode === 'build-request' || mode === 'expand') && data?.mode !== mode) {
+    const err = new Error('Expansion unavailable');
+    (err as Error & { code?: string }).code = 'expand-unavailable';
+    throw err;
+  }
   const enhanced = data?.enhancedText;
   if (typeof enhanced !== 'string' || !enhanced.trim()) {
     throw new Error('Failed to process text');
@@ -255,12 +259,14 @@ export async function suggestVideoMeta(
   frames: string[],
   lang: string,
   signal?: AbortSignal,
+  /** Seconds into the video for each frame, so the helper reads them in order. */
+  frameTimes?: number[],
 ): Promise<VideoSuggestions> {
   await requireAiConsent();
   const res = await fetch(`${EDGE_BASE}/enhance-text`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(await ownKeyHeaders()) },
-    body: JSON.stringify({ mode: 'video-meta', text: draft.trim(), frames, lang }),
+    body: JSON.stringify({ mode: 'video-meta', text: draft.trim(), frames, frameTimes, lang }),
     signal,
   });
   const data: any = await res.json().catch(() => null);

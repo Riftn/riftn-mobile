@@ -292,8 +292,8 @@ const AssetsPanel: React.FC<{ navigation: any }> = ({ navigation }) => {
 
       {/* A badge is bought with tokens, so lending one belongs with the rest of
           what DHB buys rather than off in Profile. */}
-      {/* Not in the App Store build: its slots and copy are about staking. */}
-      {!IS_APP_STORE_BUILD && <BadgeDelegationSection />}
+      {/* On iPhone too: badges come from in-app tokens. */}
+      <BadgeDelegationSection />
 
       {/* Fractions, usernames and offers are bought and sold on the web,
           not in the App Store build (3.1.1). */}

@@ -10,6 +10,7 @@ import VisibleFeedCard, { useVisibleFeedCards } from "../Feed/VisibleFeedCard";
 import { useCinematicPhone } from "../../hooks/useCinematicPhone";
 import ProfileEmptyState from "./ProfileEmptyState";
 import { PaneAnimatedFlatList, PaneAnimatedScrollView } from "./profilePaneScroll";
+import { profileHeaderBleed } from "./profileHeaderBleed";
 
 interface DislikesRouteProps {
   address?: string;
@@ -168,6 +169,7 @@ const DislikesRoute: React.FC<DislikesRouteProps> = ({ address, listRef, onScrol
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       ListHeaderComponent={listHeader}
+      ListHeaderComponentStyle={profileHeaderBleed(cinematic ? 0 : 16, cinematic ? 0 : 8)}
       contentContainerStyle={contentContainerStyle}
       windowSize={7}
       maxToRenderPerBatch={4}

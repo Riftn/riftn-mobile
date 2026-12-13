@@ -519,7 +519,7 @@
     "5f39eb0d1c20": "Tencent, uchoro wa kina kutoka kwa picha moja",
     "60232c175e02": "Chapisha picha",
     "602a5e69c302": "kiambatisho",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Uthibitisho lililofungwa",
     "6157bb4bd99f": "Sababu bora $$",
     "621b82d1da33": "Maelezo tata na uhariri wa picha uliodhibitiwa",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} orodha haikufanyika",
     "c46d35c14eac": "Nyumba ya kijiji cha kijani iliyozunguka na mifupa ya mchanga",
-    "c4e568f92ce6": "Kutazama kwenye mchezo wa kwanza kwa mchezo wa silaha katika mazingira ya kijamii ya Claude of Duty",
+    "c4e568f92ce6": "Kutazama kwenye mchezo wa kwanza kwa mchezo wa silaha katika mazingira ya kijamii ya Riftoff",
     "c4f2afd3b81d": "Mchanga mchanga kwenye picha ya picha",
     "c520795421e6": "Hakuna faida ya kufanya kazi ya DEX",
     "c52709757760": "Denmark",
@@ -3059,6 +3059,7 @@
     "staking": "Kuweka rehani",
     "superpowers": "Nguvu Kubwa",
     "governance": "Utawala",
+    "moderation": "Usimamizi",
     "dao": "DAO",
     "careers": "Kazi",
     "glossary": "Kamusi",
@@ -3073,6 +3074,7 @@
     "affiliate": "Ushirika",
     "ads": "Matangazo",
     "prompt": "Maagizo",
+    "feedBuilder": "Kijenzi cha mlisho",
     "tv": "TV Moja kwa Moja",
     "arcade": "Arcade",
     "converter": "Kigeuzi",
@@ -7987,7 +7989,7 @@
     "participants": "Washiriki",
     "moderators": "Wasimamizi",
     "bannedUsers": "Watumiaji Waliozuiwa",
-    "work": "Kazi",
+    "work": "Zawadi",
     "usernames": "Majina ya Watumiaji",
     "accounts": "Akaunti",
     "stores": "Maduka",
@@ -8877,6 +8879,28 @@
     "loadFailed": "Imeshindwa kupakia matukio"
   },
   "stats": {
+    "ledger": {
+      "allTime": "wote wakati",
+      "title": "Ledger ya mapato",
+      "subtitle": "Kila kazi iliyofuata kwa mapato, na link ili kujua zaidi",
+      "error": "Ledger haikuweza kukatwa sasa.",
+      "all": "Wote",
+      "summary": "{{entries}} maingi · {{total}} · {{proven}} kwa mkataba wa kijiometri · {{range}}",
+      "empty": "Hakuna maingizo ya mapato katika mwelekeo huu.",
+      "payments": "{{n}} mapato ya siku hiyo",
+      "paymentOne": "1 mapato ya siku hiyo",
+      "private": "rekodi ya kinyume",
+      "more": "Tangaza zaidi ({{left}} iliyobaki)",
+      "addresses": "Wima za kuchunguza",
+      "footnote": "Maingizo ya kijiometri yanayohusiana yanahusiana na mkataba wake mwenyewe. Mapato ya kadi na mapato ya mkopo ya mkopo hayana rekodi ya umma, kwa hivyo hutokea kama jumla ya siku moja na ni mapato yote yaliyofanya kazi. Maadili katika Dola za Marekani yanatumika kwa ajili ya historia na bei ya sasa ya tokeni kwa mapato ya sasa, kama ilivyoelezwa chini ya “Nini kinachojadiliwa?”.",
+      "missing": "Haijatokea katika ledgani hii sasa kwa sababu haikuweza kurejea: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Ledgani la kodi ya token",
+      "subtitle": "Kila kuchemka, mapato ya wafanyikazi na mapato ya shughuli kutoka 2021-23, na linki ya kujaribu",
+      "summary": "{{entries}} safu · {{total}} kwa bei ya BNB kwa kila siku · kila safu inaweza kujaribiwa kwenye BscScan",
+      "empty": "Hakuna kitu kinachowezekana kufichua hapa."
+    },
     "agents": {
       "title": "Ajenti za MCP",
       "total": "Jumla",
@@ -14760,12 +14784,12 @@
         "intro": "Michezo mitano huendeshwa ndani ya Riftn kwenye kichupo cha kivinjari — hakuna cha kusakinisha, hakuna cha kununua.",
         "steps": {
           "1": "Fungua 'Arcade' kwenye upande wa pembeni.",
-          "2": "Chagua mchezo: King's Gambit (chess ya 3D yenye ngazi ya Elo mtandaoni), Claude of Duty (mchezaji anayezalisha sanaa yake mwenyewe wakati wa kupakia), Jungle Trail (safari ya msitu wa procedurally), Street Slayer (mchezo wa kupigana uliofanywa kwa Riftn) au Chartopia (sakafu ya biashara inayoweza kutembea).",
+          "2": "Chagua mchezo: King's Gambit (chess ya 3D yenye ngazi ya Elo mtandaoni), Riftoff (mchezaji anayezalisha sanaa yake mwenyewe wakati wa kupakia), Jungle Trail (safari ya msitu wa procedurally), Street Slayer (mchezo wa kupigana uliofanywa kwa Riftn) au Chartopia (sakafu ya biashara inayoweza kutembea).",
           "3": "Cheza kwenye kichupo. King's Gambit na Street Slayer huweka bao za wanaoongoza.",
           "4": "Chartopia pia huendeshwa kwenye kifaa cha kichwa cha VR kupitia WebXR."
         },
         "tips": {
-          "1": "Wawili wao hufichwa ndani ya mandhari ya mwonekano — weka programu kuwa Vita kwa Claude of Duty, au Msitu kwa Jungle Trail.",
+          "1": "Wawili wao hufichwa ndani ya mandhari ya mwonekano — weka programu kuwa Vita kwa Riftoff, au Msitu kwa Jungle Trail.",
           "2": "Kila mchezo una kadi yake ya kushiriki, kwa hivyo kiungo cha moja huenea vizuri popote unapoichapisha."
         }
       },
@@ -17315,5 +17339,15 @@
   },
   "notes": {
     "replyTo": "Jibu kwa {{name}}…"
+  },
+  "votedOff": {
+    "title": "Chapisho lako limeondolewa kwenye Ukurasa wa Mwanzo",
+    "first": "Chapisho lako halionekani tena kwenye mtiririko wa ukurasa wa mwanzo; jumuiya haipendi maudhui yako. Riftn hutumia usimamizi wa maudhui uliogatuliwa ambapo kila alama ya kupenda na ya kutopenda huhesabiwa. Ili kupata vidokezo vya kutengeneza maudhui bora zaidi, zungumza na msaidizi wako!",
+    "second": "Hii ni mara ya pili chapisho lako limeondolewa kwenye mtiririko wa ukurasa wa mwanzo. Watumiaji wanaweza kuweka msaidizi wao atoe alama ya kutopenda kiotomatiki kwenye machapisho yako, na huenda ukapata shida kurudi kwenye mtiririko wa ukurasa wa mwanzo.",
+    "third": "Hali haionekani kuwa nzuri, lakini usijali: mradi tu maudhui yako ni halali na hayamdhuru mtu yeyote wala kuathiri uadilifu wa jukwaa, bado unaweza kutumia programu na kuwafikia wafuasi wako. Machapisho unayochapisha kwenye blockchain pia hayawezi kudhibitiwa kwa kuyazuia na hayawezi kamwe kuondolewa!",
+    "askAssistant": "Muulize msaidizi wangu",
+    "seePost": "Tazama chapisho",
+    "ok": "Sawa",
+    "assistantPrompt": "Chapisho langu limeondolewa kwenye mtiririko wa ukurasa wa mwanzo. Ninawezaje kutengeneza maudhui bora zaidi?"
   }
 }

@@ -490,7 +490,7 @@
     "5f39eb0d1c20": "Tencent, skerp geometrie vanaf 'n beeld",
     "60232c175e02": "Plaas beeld",
     "602a5e69c302": "byvoeging",
-    "60b676c3ea06": "Claude van Plicht",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikasie gekanselleer",
     "6157bb4bd99f": "Beste redenasie $$",
     "621b82d1da33": "Intrikate details en beheerste beeldredigering",
@@ -3095,6 +3095,7 @@
     "staking": "Stakings",
     "superpowers": "SuperPowers",
     "governance": "Bestuur",
+    "moderation": "Moderering",
     "dao": "DAO",
     "careers": "Loopbane",
     "glossary": "Woordelys",
@@ -3109,6 +3110,7 @@
     "affiliate": "Vennoot",
     "ads": "Advertensies",
     "prompt": "Stel saam",
+    "feedBuilder": "Feed Builder",
     "tv": "Regstreekse TV",
     "arcade": "Arkade",
     "converter": "Converter",
@@ -7973,7 +7975,7 @@
     "participants": "Deelnemers",
     "moderators": "Moderator",
     "bannedUsers": "Verbande gebruikers",
-    "work": "Werk",
+    "work": "Belonings",
     "usernames": "Gebruikersname",
     "accounts": "Rekeninge",
     "stores": "Winkels",
@@ -8863,6 +8865,28 @@
     "loadFailed": "Kon nie geleenthede laai nie"
   },
   "stats": {
+    "ledger": {
+      "allTime": "al die tyd",
+      "title": "Inkomste ledger",
+      "subtitle": "Elke inskrywing agter die inkomste figuur, met 'n skakel om dit te kontrolear",
+      "error": "Die ledger kon nie gelas word nie.",
+      "all": "Almal",
+      "summary": "{{entries}} inskrywings · {{total}} · {{proven}} met 'n on-lyn transaksie · {{range}}",
+      "empty": "Geen inkomste-inskrywings in hierdie venster.",
+      "payments": "{{n}} betalings daardie dag",
+      "paymentOne": "1 betaling daardie dag",
+      "private": "Off-chain rekord",
+      "more": "Toon meer ({{left}} oorblyfs)",
+      "addresses": "Adressse om te kontrolear",
+      "footnote": "On-chain inskrywings skakel na die transaksie self. Kaartbetaling en plan fakture het geen openbare rekord nie, dus verskyn hulle as elke dag se totaal en hoeveel betalings dit opgebou het. Bedrae in VSA gebruik die prys op daardie dag vir geskiedenis en vandag se prys vir lewende tokens, soos beskryf onder “Wat word gereken”.",
+      "missing": "Nie in hierdie rekord nou omdat hulle nie gelees kon word nie: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token belastingrekord",
+      "subtitle": "Elke verbranding, houeruitkering en operasionele uitkering van 2021–23, met 'n skakel om dit te kontrolear",
+      "summary": "{{entries}} lynne · {{total}} by die BNB-pries op elke dag · elke lyn kontrooleerbaar op BscScan",
+      "empty": "Niks om hier te wys nie."
+    },
     "agents": {
       "title": "MCP-agente",
       "total": "Totaal",
@@ -14846,12 +14870,12 @@
         "intro": "Vyf speletjies loop binne Riftn in 'n blaaier oortjie — niks om te installeer nie, niks om te koop nie.",
         "steps": {
           "1": "Maak 'Arkade' oop in die sybalk.",
-          "2": "Kies 'n speletjie: King's Gambit (3D skaak met 'n aanlyn Elo leer), Claude of Duty ( 'n shooter wat sy eie kuns genereer soos dit laai), Jungle Trail ( 'n prosedurele reënwoudwandeling), Street Slayer ( 'n beat 'em up gemaak vir Riftn) of Chartopia ( 'n beloopbare handelsvloer).",
+          "2": "Kies 'n speletjie: King's Gambit (3D skaak met 'n aanlyn Elo leer), Riftoff ( 'n shooter wat sy eie kuns genereer soos dit laai), Jungle Trail ( 'n prosedurele reënwoudwandeling), Street Slayer ( 'n beat 'em up gemaak vir Riftn) of Chartopia ( 'n beloopbare handelsvloer).",
           "3": "Speel in die oortjie. King's Gambit en Street Slayer hou ranglyste.",
           "4": "Chartopia loop ook in 'n VR headset deur WebXR."
         },
         "tips": {
-          "1": "Twee van hulle is weggesteek binne die voorkoms temas — stel die toepassing op War vir Claude of Duty, of Jungle vir Jungle Trail.",
+          "1": "Twee van hulle is weggesteek binne die voorkoms temas — stel die toepassing op War vir Riftoff, of Jungle vir Jungle Trail.",
           "2": "Elke speletjie het sy eie deel kaart, so 'n skakel na een ontvou behoorlik waar jy dit ook al plaas."
         }
       },
@@ -17569,5 +17593,15 @@
     "donePlan": "{{count}} beplan. Sien Beplan",
     "doneSpacingOn": "“Spasieer my plasings” is aan",
     "doneSpacingOff": "“Spasieer my plasings” is af"
+  },
+  "votedOff": {
+    "title": "Jou plasing is van die tuisblad afgestem",
+    "first": "Jou plasing verskyn nie meer op die tuisvoer nie; die gemeenskap hou nie van jou inhoud nie. Riftn gebruik gedesentraliseerde moderering, waar elke like en dislike tel. Praat met jou assistent vir wenke oor hoe om beter inhoud te maak!",
+    "second": "Dit is die tweede keer dat jou plasing van die tuisvoer afgestem is. Gebruikers kan hul assistent instel om outomaties van jou plasings te dislike, en jy sal dalk sukkel om weer op die tuisvoer te verskyn.",
+    "third": "Dit lyk nie juis goed daar buite nie, maar moenie bekommerd wees nie: solank jou inhoud wettig is en niemand of die platform se integriteit benadeel nie, kan jy steeds die toepassing gebruik en jou volgelinge bereik. Plasings wat jy op die blokketting munt, is ook bestand teen sensuur en kan nooit verwyder word nie!",
+    "askAssistant": "Vra my assistent",
+    "seePost": "Sien plasing",
+    "ok": "OK",
+    "assistantPrompt": "My plasing is van die tuisvoer afgestem. Hoe kan ek beter inhoud maak?"
   }
 }

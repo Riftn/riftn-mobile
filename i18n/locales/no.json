@@ -495,7 +495,7 @@
     "5f39eb0d1c20": "Tencent, skarp geometri fra ett bilde",
     "60232c175e02": "Legg ut bilde",
     "602a5e69c302": "vedlegg",
-    "60b676c3ea06": "Claude av plikten",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifisering avbrutt",
     "6157bb4bd99f": "Beste resonnement $$",
     "621b82d1da33": "Intrikate detaljer og kontrollerte bilde-redigeringer",
@@ -2150,7 +2150,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} ordre bekreftet ikke",
     "c46d35c14eac": "Et overgrodd modernistisk hus som er overtatt av fern",
-    "c4e568f92ce6": "Første-person-syn nedover et våpen over det prosedyralt genererte terrenget av Claude of Duty",
+    "c4e568f92ce6": "Første-person-syn nedover et våpen over det prosedyralt genererte terrenget av Riftoff",
     "c4f2afd3b81d": "Et potteplante mot en ren vegg",
     "c520795421e6": "Kunne ikke fullføre DEX-handlingen",
     "c52709757760": "Danmark",
@@ -3037,6 +3037,7 @@
     "staking": "Staking",
     "superpowers": "Superkrefter",
     "governance": "Styring",
+    "moderation": "Moderering",
     "dao": "DAO",
     "careers": "Karriere",
     "glossary": "Ordliste",
@@ -3051,6 +3052,7 @@
     "affiliate": "Partner",
     "ads": "Annonser",
     "prompt": "Fremlegg",
+    "feedBuilder": "Feedbygger",
     "tv": "Direkte-TV",
     "arcade": "Arkade",
     "converter": "Omformer",
@@ -7958,7 +7960,7 @@
     "participants": "Deltakere",
     "moderators": "Moderatorer",
     "bannedUsers": "Utestengte brukere",
-    "work": "Arbeid",
+    "work": "Dusører",
     "usernames": "Brukernavn",
     "accounts": "Kontoer",
     "stores": "Butikker",
@@ -8848,6 +8850,28 @@
     "loadFailed": "Kunne ikke laste arrangementer"
   },
   "stats": {
+    "ledger": {
+      "allTime": "alle tid",
+      "title": "Inntektsregnskap",
+      "subtitle": "Hver inngang bak inntektsfiguren, med en lenke til å sjekke det",
+      "error": "Regnskapet kunne ikke lastes inn i øyeblikket.",
+      "all": "Alle",
+      "summary": "{{entries}} innganger · {{total}} · {{proven}} med en påkjørt transaksjon · {{range}}",
+      "empty": "Ingen inntektsinnganger i dette vinduet.",
+      "payments": "{{n}} betalinger den dagen",
+      "paymentOne": "1 betaling den dagen",
+      "private": "Off-chain-registrering",
+      "more": "Vis mer ({{left}} tilbake)",
+      "addresses": "Adresseer å se",
+      "footnote": "On-chain-innlegg linker til selve transaksjonen. Kortbetalinger og planinnskudd har ingen offentlig registrering, så de fremstår som hver dags total og hvor mange betalinger som gjorde det opp. Beløp i USD brukes prisen på dagen for historikk og dagens pris for live tokens, som beskrevet under \"Hva som regnes\".",
+      "missing": "Ikke i denne regnskapsboken nå fordi de ikke kunne leses: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-skatteregnskapsboken",
+      "subtitle": "Hver ødelagning, eierutbetaling og driftsutbetaling fra 2021–23, med en lenke til å sjekke det",
+      "summary": "{{entries}} linjer · {{total}} ved BNB-prisen hver dag · hver linje sjekkbart på BscScan",
+      "empty": "Ingenting å vise her."
+    },
     "agents": {
       "title": "MCP-agenter",
       "total": "Totalt",
@@ -14731,12 +14755,12 @@
         "intro": "Fem spill kjører inne i Riftn i en nettleserfane — ingenting å installere, ingenting å kjøpe.",
         "steps": {
           "1": "Åpne 'Arkade' i sidepanelet.",
-          "2": "Velg et spill: King's Gambit (3D sjakk med en online Elo-stige), Claude of Duty (en shooter som genererer sin egen grafikk mens den laster), Jungle Trail (en prosedyrisk regnskogvandring), Street Slayer (en beat 'em up laget for Riftn) eller Chartopia (en gangbar handelsgulv).",
+          "2": "Velg et spill: King's Gambit (3D sjakk med en online Elo-stige), Riftoff (en shooter som genererer sin egen grafikk mens den laster), Jungle Trail (en prosedyrisk regnskogvandring), Street Slayer (en beat 'em up laget for Riftn) eller Chartopia (en gangbar handelsgulv).",
           "3": "Spill i fanen. King's Gambit og Street Slayer har poengtavler.",
           "4": "Chartopia kjører også i et VR-headset via WebXR."
         },
         "tips": {
-          "1": "To av dem er gjemt inne i utseendetemaene — sett appen til War for Claude of Duty, eller Jungle for Jungle Trail.",
+          "1": "To av dem er gjemt inne i utseendetemaene — sett appen til War for Riftoff, eller Jungle for Jungle Trail.",
           "2": "Hvert spill har sitt eget delingskort, slik at en lenke til et spill utfolder seg riktig uansett hvor du poster det."
         }
       },
@@ -17313,6 +17337,16 @@
   },
   "notes": {
     "replyTo": "Svar på {{name}}…"
+  },
+  "votedOff": {
+    "title": "Din post ble stemt bort fra Hjem",
+    "first": "Din post vises ikke lenger i hjemfeedet, fellesskapet liker ikke innholdet ditt. Riftn opererer med desentralisert moderering der hver like og dislike teller. For tips om å lage bedre innhold, snakk med assistenten din!",
+    "second": "Dette er andre gang posten din har blitt stemt bort fra hjemfeedet. Brukere kan automatisk dislike‑e postene dine ved hjelp av assistenten sin, og du kan ha vanskeligheter med å komme tilbake på hjemfeedet.",
+    "third": "Det ser ikke bra ut der ute, men ikke bekymre deg, så lenge innholdet ditt er lovlig og ikke skader noen eller integriteten til plattformen, kan du fortsatt bruke appen og nå følgere. Poster du mintes på blokkjeden er også motstandsdyktige mot sensur og kan aldri fjernes!",
+    "askAssistant": "Spør min assistent",
+    "seePost": "Se post",
+    "ok": "OK",
+    "assistantPrompt": "Min post ble stemt bort fra hjemfeedet. Hvordan kan jeg lage bedre innhold?"
   },
   "postSpacing": {
     "spacedTitle": "Fraværende"

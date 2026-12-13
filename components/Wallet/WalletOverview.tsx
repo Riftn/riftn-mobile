@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { getDefaultChainId } from '../../libs/defaultChain';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { TAB_BAR_CONTENT_INSET } from '../../navigation/tabBarLayout';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import { ethers } from 'ethers';
@@ -30,6 +31,8 @@ import TradeSheet from './TradeSheet';
 import ArcSendSheet from './ArcSendSheet';
 import { AppTokenHistorySheet, AppTokenSendSheet } from './AppTokenSheets';
 import RiftTipCreditSheet from '../Tip/RiftTipCreditSheet';
+import BuyTokensSheet from './BuyTokensSheet';
+import { TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
 import { RIFT_TIP_PURCHASES_AVAILABLE, useRiftTipCreditSummary } from '../../hooks/useRiftTipCredits';
 import { useAppTokens, useAppTokensEnabled } from '../../hooks/useAppTokens';
 import AddressInputTools from '../common/AddressInputTools';
@@ -93,6 +96,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const appTokenLabel = tokensWord();
   const [appSend, setAppSend] = useState(false);
   const [appHistory, setAppHistory] = useState(false);
+  const [buyTokens, setBuyTokens] = useState(false);
   const [search, setSearch] = useSurfaceDraft('wallet:search', '');
   const [group, setGroup] = useState<WalletGroup | null>(null);
   const [receive, setReceive] = useState(false);
@@ -156,17 +160,23 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         <View style={s.actions}>
           <Action label={t('wallet.receive')} icon="ArrowDownToLine" onPress={() => setReceive(true)} />
           <Action label={t('wallet.send')} icon="Send" onPress={() => (appTokensOn ? setAppSend(true) : openSend(funded))} />
-          {/* Buying, staking, bridging and trading are not offered in the App
+          {/* Tokens are bought with the phone's own store (App Store / Google
+              Play). Crypto buying, bridging and trading stay off in the App
               Store build (config/storefront, guideline 3.1.1). */}
-          {RIFT_TIP_PURCHASES_AVAILABLE && (
+          {appTokensOn && TOKEN_STORE_AVAILABLE && (
+            <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => setBuyTokens(true)} />
+          )}
+          {!appTokensOn && RIFT_TIP_PURCHASES_AVAILABLE && (
             <Action label={t('riftTipCredits.title', { defaultValue: 'Tip credits' })} icon="ShoppingCart" onPress={() => setRiftCreditsOpen(true)} />
           )}
-          {!DIGITAL_PURCHASES_ENABLED && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
+          {!DIGITAL_PURCHASES_ENABLED && !appTokensOn && !RIFT_TIP_PURCHASES_AVAILABLE && webCheckoutAllowed && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={() => { openWebPurchase('/app/buy'); }} />
           )}
-          {DIGITAL_PURCHASES_ENABLED && <>
+          {DIGITAL_PURCHASES_ENABLED && !(appTokensOn && TOKEN_STORE_AVAILABLE) && (
             <Action label={t('wallet.buy')} icon="ShoppingCart" onPress={onBuy} />
-            <Action label={t('wallet.stake')} icon="Lock" onPress={onStake} />
+          )}
+          {(DIGITAL_PURCHASES_ENABLED || appTokensOn) && <Action label={t('wallet.stake')} icon="Lock" onPress={onStake} />}
+          {DIGITAL_PURCHASES_ENABLED && <>
             {/* Tokens are one in-app balance while app tokens are on: nothing to bridge. */}
             {!appTokensOn && <Action label={t('nav.bridge')} icon="ArrowLeftRight" onPress={() => navigation.navigate(ScreenNames.Bridge)} />}
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
@@ -243,6 +253,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
     <TradeSheet visible={trade} onClose={() => setTrade(false)} address={wallet.address} />
     <ArcSendSheet open={!!arc} onClose={() => setArc(null)} address={wallet.address} balance={Number(arc?.balance || 0)} onSent={() => { void wallet.refresh(); }} />
     {appTokensOn && <AppTokenSendSheet open={appSend} onClose={() => setAppSend(false)} />}
+    {appTokensOn && TOKEN_STORE_AVAILABLE && <BuyTokensSheet open={buyTokens} onClose={() => setBuyTokens(false)} />}
     {RIFT_TIP_PURCHASES_AVAILABLE && riftCreditsOpen && <RiftTipCreditSheet visible onClose={() => setRiftCreditsOpen(false)} />}
     {showAppTokens && <AppTokenHistorySheet
       open={appHistory}
@@ -333,7 +344,7 @@ function ImportTokenSheet({ onClose, onImported }: { onClose: () => void; onImpo
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1 }, content: { paddingBottom: 40 }, inset: { paddingHorizontal: 16, gap: 16 },
+  screen: { flex: 1 }, content: { paddingBottom: TAB_BAR_CONTENT_INSET + 16 }, inset: { paddingHorizontal: 16, gap: 16 },
   eyebrow: { color: '#aaa', fontSize: 13, marginBottom: 12 }, balanceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
   total: { flex: 1, color: '#fff', fontSize: 30, fontWeight: '700' }, title: { color: '#fff', fontSize: 20, fontWeight: '600' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { flexGrow: 1, flexBasis: '30%', minHeight: 72, borderRadius: 12, overflow: 'hidden' }, actionPress: { flex: 1, minHeight: 72, justifyContent: 'center', alignItems: 'center', gap: 8, paddingHorizontal: 8 },

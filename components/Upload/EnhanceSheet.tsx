@@ -23,9 +23,9 @@ interface EnhanceSheetProps {
 }
 
 /**
- * The post composer's "Enhance" menu — same four entries, same order, as
- * dehubweb's PostActionBar drawer: Spell Check, Fix Grammar, Change Style
- * (drills into the shared style list), Generate Content.
+ * The post composer's "Enhance" menu — same entries, same order, as the web
+ * composer's drawer: Expand, Spell Check, Fix Grammar, Change Style (drills
+ * into the shared style list), Translate, Generate Content.
  */
 export default function EnhanceSheet({
   visible,
@@ -175,6 +175,17 @@ export default function EnhanceSheet({
                   <Icon name="ChevronRight" size={16} color="#6F7174" />
                 </TouchableOpacity>
               ) : null}
+
+              <TouchableOpacity
+                onPress={() => pick("expand")}
+                activeOpacity={0.7}
+                className="flex-row items-center px-4 py-3"
+                accessibilityRole="button"
+                testID="enhance-expand"
+              >
+                <Icon name="MoveVertical" size={20} color="#fff" />
+                <Text className="text-white text-sm ml-3">{t("upload.expand.menu")}</Text>
+              </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={() => pick("spellcheck")}

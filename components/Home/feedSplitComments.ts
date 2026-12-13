@@ -10,8 +10,14 @@ import { createContext, useContext } from "react";
  * keeps the full comments drawer.
  */
 export interface FeedSplitComments {
-  /** Slide this row's top up (or down) to just under the top chrome. */
-  bringToTop: () => void;
+  /**
+   * Slide this row's top up (or down) to just under the top chrome. Calls
+   * `onPlaced` with the window y where the row's bottom will land once the
+   * slide ends (undefined when it can't be measured), so the comments sheet
+   * can start right under the post instead of leaving the next post showing
+   * in the gap between them.
+   */
+  bringToTop: (onPlaced?: (bottomY: number | undefined) => void) => void;
 }
 
 export const FeedSplitCommentsContext = createContext<FeedSplitComments | null>(null);

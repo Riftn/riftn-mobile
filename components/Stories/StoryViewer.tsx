@@ -27,6 +27,7 @@ import { Image } from "expo-image";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { mixWhileSilent } from "../../libs/videoAudioMixing";
 import { useAudioPlayer } from "expo-audio";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -61,7 +62,8 @@ import {
   type ShelfEntry,
   type StoryItem,
 } from "../../services/stories.service";
-import { openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
+import { focusedRouteKey } from "../../libs/nav-chrome-reveal";
+import { rememberStoryPost, storiesState, openFilterInCreator, openStoryCreator, openStoryViewer } from "../../store/stories.store";
 import { getFilter } from "../../services/made-filters.service";
 import { ageLabel, avatarOf, nameOf, startIndex } from "./story-utils";
 import StoryComments from "./StoryComments";
@@ -70,6 +72,7 @@ import MomentCaption from "./MomentCaption";
 import { MomentComment, MomentHeart, MomentShare } from "./MomentIcons";
 import { FloatHearts, StoryRoomChat, TEXT_SHADOW, useMomentComments } from "./StoryRoom";
 import { ChromeFill, CHROME_HAIRLINE } from "../common/ViewerChrome";
+import { bottomGestureGap, topGestureGap } from "../../libs/system-edges";
 
 /** Themes with their own key colour wear it on the MOMENT tag and Send, as on web. */
 const ACCENT_THEMES = new Set(["hazy", "osaka", "jungle", "cosmic", "glass", "lavalamp", "swarms", "winter", "island", "horror", "hacker"]);
@@ -103,12 +106,14 @@ type Sheet = null | "more" | "viewers" | "comments" | "report" | "delete" | "sha
 export default function StoryViewer({
   entries,
   index: firstIndex,
+  resumeItem,
   openComments = false,
   onOpenProfile,
   onClose,
 }: {
   entries: ShelfEntry[];
   index: number;
+  resumeItem?: number;
   openComments?: boolean;
   onOpenProfile: (address: string) => void;
   onClose: () => void;
@@ -126,7 +131,7 @@ export default function StoryViewer({
 
   const [list, setList] = useState(entries);
   const [authorIdx, setAuthorIdx] = useState(firstIndex);
-  const [itemIdx, setItemIdx] = useState(() => (entries[firstIndex] ? startIndex(entries[firstIndex]) : 0));
+  const [itemIdx, setItemIdx] = useState(() => resumeItem ?? (entries[firstIndex] ? startIndex(entries[firstIndex]) : 0));
   const entry = list[authorIdx];
   const snapshot: StoryItem | undefined = entry?.items[itemIdx];
   // An archived thread was opened under its owner's session.
@@ -168,6 +173,12 @@ export default function StoryViewer({
   const [reply, setReply] = useState("");
   const [liked, setLiked] = useState<Record<string, boolean>>({});
   const [openingOriginal, setOpeningOriginal] = useState(false);
+  /** A tap on a shared post is opening it under the viewer; the viewer closes once it is there. */
+  const openingPost = useRef(false);
+  const postTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (postTimer.current) clearTimeout(postTimer.current);
+  }, []);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [bursts, setBursts] = useState<number[]>([]);
   const [sending, setSending] = useState(false);
@@ -258,6 +269,7 @@ export default function StoryViewer({
   // Video.
   const videoUri = item?.type === "video" ? item.mediaUrl : null;
   const player = useVideoPlayer(videoUri, (p) => {
+    mixWhileSilent(p);
     p.loop = false;
     p.timeUpdateEventInterval = 0.1;
   });
@@ -346,11 +358,17 @@ export default function StoryViewer({
     void queryClient.invalidateQueries({ queryKey: ["story-shelf"] });
   }, [queryClient]);
 
+  const edgeTop = insets.top + topGestureGap(insets.top);
+  const edgeBottom = insets.bottom + bottomGestureGap(insets.bottom);
   // Swipe up on your moment for viewers, down to close, or sideways to change person.
   const pan = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponder: (_e, g) => !sheet && !typing && !openingOriginal && (Math.abs(g.dy) > 14 || Math.abs(g.dx) > 14),
+        // A drag that starts in the status bar strip or on the home bar is
+        // the phone's own swipe (Notification Centre, Home): leave it be.
+        onMoveShouldSetPanResponder: (_e, g) => !sheet && !typing && !openingOriginal
+          && g.y0 > edgeTop && g.y0 < Dimensions.get("window").height - edgeBottom
+          && (Math.abs(g.dy) > 14 || Math.abs(g.dx) > 14),
         onPanResponderGrant: () => setHeld(true),
         onPanResponderRelease: (_e, g) => {
           setHeld(false);
@@ -361,7 +379,7 @@ export default function StoryViewer({
         },
         onPanResponderTerminate: () => setHeld(false),
       }),
-    [onClose, goAuthor, own, sheet, typing, openingOriginal],
+    [onClose, goAuthor, own, sheet, typing, openingOriginal, edgeTop, edgeBottom],
   );
 
   if (!entry || !item) return null;
@@ -527,9 +545,30 @@ export default function StoryViewer({
       onOpenProfile(author);
       return;
     }
+    if (openingPost.current) return;
     const tokenId = String(item.postTokenId);
-    onClose();
-    navigation.navigate(ScreenNames.PostResolver as never, { tokenId } as never);
+    const originalViewer = storiesState.viewer;
+    rememberStoryPost(focusedRouteKey(navigation.getState?.()), me, list, authorIdx, itemIdx);
+    openingPost.current = true;
+    setHeld(true);
+    // Open the post UNDER the viewer first and close the viewer once it is
+    // there, so the screen behind (Home) never flashes in between. A video
+    // still goes through the resolver for its Shorts player; anything else
+    // goes straight to the post page with no lookup first.
+    if (linkedKind === "video") navigation.navigate(ScreenNames.PostResolver as never, { tokenId, fromStory: true } as never);
+    else navigation.navigate(ScreenNames.FeedDetail as never, { tokenId } as never);
+    const startedAt = Date.now();
+    const settle = () => {
+      const top = focusedRouteName(navigation.getState?.());
+      const landed = top != null && top !== ScreenNames.PostResolver && Date.now() - startedAt >= 280;
+      if (landed || Date.now() - startedAt >= 1600) {
+        postTimer.current = null;
+        if (storiesState.viewer === originalViewer) onClose();
+        return;
+      }
+      postTimer.current = setTimeout(settle, 60);
+    };
+    postTimer.current = setTimeout(settle, 60);
   };
   const media = item.type === "video" && videoUri ? (
     <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={mediaFit} nativeControls={false} surfaceType="textureView" />
@@ -1169,3 +1208,16 @@ const styles = StyleSheet.create({
   viewerName: { flex: 1, minWidth: 0, overflow: "hidden", color: "#fff", fontSize: 14 },
   sheetRowDisabled: { opacity: 0.65 },
 });
+
+/** The name of the screen on top, through nested navigators. */
+function focusedRouteName(state: any): string | null {
+  let current = state;
+  let name: string | null = null;
+  while (current && Array.isArray(current.routes)) {
+    const route = current.routes[current.index ?? current.routes.length - 1];
+    if (!route) break;
+    name = route.name ?? name;
+    current = route.state;
+  }
+  return name;
+}

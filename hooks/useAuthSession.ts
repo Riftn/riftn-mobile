@@ -214,6 +214,10 @@ export function useAuthSession({
           const { getAuthToken } = await import('../libs/auth.utils');
           if (await getAuthToken() !== opts.expectedToken) return base;
         }
+        // Another account may have been switched in while this fetch ran; its
+        // profile must not be painted (or stored) over the one now signed in.
+        const { userMatchesLiveSession } = await import('../libs/auth.utils');
+        if (!(await userMatchesLiveSession(enriched))) return base;
         if (isMountedRef.current) {
           if (!opts?.deferPublish) setUser(enriched);
           await setAuthUser(enriched);

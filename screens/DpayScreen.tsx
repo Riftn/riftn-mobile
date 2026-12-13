@@ -7,13 +7,14 @@ import { useRoute, type RouteProp } from "@react-navigation/native";
 import { useAuthState } from "../context/AuthContext";
 import { useGateToHome } from "../hooks/useGateToHome";
 import { useFocusedInterval } from "../hooks/useFocusedInterval";
-import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, IOS_TOKEN_STORE } from "../config/storefront";
 import {
   View,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import type { IconName } from "../components/ui/Icon";
 import ScreenHeader from "../components/ScreenHeader";
@@ -37,8 +38,12 @@ import TokenLaunchNotify from "../components/TokenLaunch/TokenLaunchNotify";
 
 type WalletTab = "wallet" | "buy" | "stake" | "bridge" | "solana";
 
-/** The tabs the App Store build keeps: the wallet views, nothing to buy. */
-const STOREFRONT_TABS: readonly WalletTab[] = ["wallet", "solana"];
+/**
+ * The tabs the App Store build keeps: the wallet views, plus staking Tokens
+ * once Tokens are sold through Apple (Tokens are bought from the wallet's
+ * Buy sheet there, never the crypto Buy tab).
+ */
+const STOREFRONT_TABS: readonly WalletTab[] = IOS_TOKEN_STORE ? ["wallet", "solana", "stake"] : ["wallet", "solana"];
 
 /**
  * The App Store build offers no buying, staking or bridging (config/storefront,
@@ -234,7 +239,7 @@ const DpayScreen: React.FC = () => {
       <ScrollView
         className="flex-1 px-0"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: TAB_BAR_CONTENT_INSET + 16 }}
         refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />}
       >
         {/* Tab switcher */}

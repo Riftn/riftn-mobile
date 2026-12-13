@@ -30,7 +30,7 @@ const TYPES: { id: AccountType; icon: string }[] = [
  * the name, and (Business) a public contact email. Saves on its own, merged
  * into the freshly read `customs` (the API replaces the blob wholesale).
  */
-export default function AccountTypeSection() {
+export default function AccountTypeSection({ showTitle = true }: { showTitle?: boolean } = {}) {
   const { t } = useTranslation();
   const user = useUser();
   const { colors } = useAppTheme();
@@ -88,8 +88,8 @@ export default function AccountTypeSection() {
   return (
     <View className="mt-2" style={{ gap: 10 }}>
       <View>
-        <Text className="text-white text-sm">{t("accountType.title")}</Text>
-        <Text className="text-neutral-400 text-xs mt-1">{t("accountType.hint")}</Text>
+        {showTitle ? <Text style={{ color: colors.foreground, fontSize: 14 }}>{t("accountType.title")}</Text> : null}
+        <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: showTitle ? 4 : 0 }}>{t("accountType.hint")}</Text>
       </View>
       <View style={{ flexDirection: "row", gap: 8 }} accessibilityRole="radiogroup">
         {TYPES.map(({ id, icon }) => {
@@ -109,14 +109,14 @@ export default function AccountTypeSection() {
                   borderRadius: 12,
                   borderWidth: 1,
                   borderColor: on ? colors.foreground : colors.border,
-                  backgroundColor: on ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)",
+                  backgroundColor: on ? colors.muted : "transparent",
                   alignItems: "center",
                   justifyContent: "center",
                   gap: 6,
                 }}
               >
-                <Icon name={icon as any} size={20} color={on ? "#FFFFFF" : "rgba(255,255,255,0.7)"} />
-                <Text style={{ color: on ? "#FFFFFF" : "rgba(255,255,255,0.75)", fontSize: 13, fontWeight: "500" }}>
+                <Icon name={icon as any} size={20} color={on ? colors.foreground : colors.mutedForeground} />
+                <Text style={{ color: on ? colors.foreground : colors.mutedForeground, fontSize: 13, fontWeight: "500" }}>
                   {t(`accountType.type.${id}`)}
                 </Text>
               </View>
@@ -145,11 +145,11 @@ export default function AccountTypeSection() {
                       borderRadius: 18,
                       borderWidth: 1,
                       borderColor: on ? colors.foreground : colors.border,
-                      backgroundColor: on ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)",
+                      backgroundColor: on ? colors.muted : "transparent",
                       justifyContent: "center",
                     }}
                   >
-                    <Text style={{ color: on ? "#FFFFFF" : "rgba(255,255,255,0.75)", fontSize: 13 }}>{t(`accountType.cat.${id}`)}</Text>
+                    <Text style={{ color: on ? colors.foreground : colors.mutedForeground, fontSize: 13 }}>{t(`accountType.cat.${id}`)}</Text>
                   </View>
                 </TouchableOpacity>
               );
@@ -164,7 +164,7 @@ export default function AccountTypeSection() {
             value={email}
             onChangeText={setEmail}
             placeholder={t("accountType.contactEmailPlaceholder")}
-            placeholderTextColor="rgba(255,255,255,0.4)"
+            placeholderTextColor={colors.mutedForeground}
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"

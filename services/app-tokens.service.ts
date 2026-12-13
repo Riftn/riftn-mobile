@@ -148,6 +148,23 @@ export function payFractionTradeWithAppTokens(tradeId: string): Promise<{
   return apiClient.post("/app-tokens/fraction-trade/pay", { tradeId });
 }
 
+/**
+ * Buy a Shop item with the app balance. The server prices it the same way the
+ * checkout quote does; `tokens` is what the buyer was shown, and a different
+ * price now is refused rather than charged. `key` makes a double tap one order.
+ * `pending` = tokens held, the order is still being written (or handed back).
+ */
+export function buyShopItemWithAppTokens(body: {
+  listingId: string; variantId?: string | null; tokenId?: string | null; shippingAddress?: string; notes?: string;
+  tokens: number; key: string;
+}): Promise<{ ok: true; state: "paid" | "pending"; orderId?: string; amount: string; balance: string; already?: boolean }> {
+  return apiClient.post("/app-tokens/shop/buy", {
+    ...body,
+    variantId: body.variantId ?? undefined,
+    tokenId: body.tokenId ?? undefined,
+  });
+}
+
 /** Which of these fractions trades are paid in tokens (public). */
 export function getPaidFractionTrades(ids: string[]): Promise<{ paid: Record<string, { amount: string; paidAt?: string }> }> {
   if (!ids.length) return Promise.resolve({ paid: {} });

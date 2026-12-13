@@ -491,7 +491,7 @@
     "5f39eb0d1c20": "Tencent, geometri tajam dari satu imej",
     "60232c175e02": "Hantar imej",
     "602a5e69c302": "lampiran",
-    "60b676c3ea06": "Claude dari Tugas",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Pengesahan dibatalkan",
     "6157bb4bd99f": "Alasan terbaik $$",
     "621b82d1da33": "Perincian yang halus dan penyuntingan imej yang dikawal",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} pesanan tidak disahkan",
     "c46d35c14eac": "Rumah moden yang terlalu berlebihan telah dipulihkan oleh aroid",
-    "c4e568f92ce6": "Pandangan orang pertama ke bawah senjata melalui lanskap yang dihasilkan secara prosedur Claude of Duty",
+    "c4e568f92ce6": "Pandangan orang pertama ke bawah senjata melalui lanskap yang dihasilkan secara prosedur Riftoff",
     "c4f2afd3b81d": "Tanaman dalam pot di dinding yang sederhana",
     "c520795421e6": "Tidak dapat menyelesaikan tindakan DEX",
     "c52709757760": "Denmark",
@@ -3033,6 +3033,7 @@
     "staking": "Memasang",
     "superpowers": "SuperPowers",
     "governance": "Tadbir Urus",
+    "moderation": "Moderasi",
     "dao": "DAO",
     "careers": "Kerjaya",
     "glossary": "Glosari",
@@ -3047,6 +3048,7 @@
     "affiliate": "Afiliat",
     "ads": "Iklan",
     "prompt": "Gesaan",
+    "feedBuilder": "Pembina Suapan",
     "tv": "TV Langsung",
     "arcade": "Arked",
     "converter": "penukar",
@@ -8216,7 +8218,7 @@
     "participants": "Peserta",
     "moderators": "Moderator",
     "bannedUsers": "Pengguna Disekat",
-    "work": "Kerja",
+    "work": "Ganjaran",
     "usernames": "Nama Pengguna",
     "accounts": "Akaun",
     "stores": "Kedai",
@@ -9106,6 +9108,28 @@
     "loadFailed": "Tidak dapat memuatkan acara"
   },
   "stats": {
+    "ledger": {
+      "allTime": "semua masa",
+      "title": "Ledger pendapatan",
+      "subtitle": "Setiap entri di belakang jumlah pendapatan, dengan pautan untuk memeriksa",
+      "error": "Ledger tidak dapat dimuat turun pada masa ini.",
+      "all": "Semua",
+      "summary": "{{entries}} entri · {{total}} · {{proven}} dengan transaksi on-chain · {{range}}",
+      "empty": "Tiada entri pendapatan dalam jendela ini.",
+      "payments": "{{n}} pembayaran pada hari itu",
+      "paymentOne": "1 bayaran pada hari itu",
+      "private": "rekod luar talian",
+      "more": "Tunjukkan lebih banyak ({{left}} kiri)",
+      "addresses": "Alamat untuk diperiksa",
+      "footnote": "Pengenalan talian memautkan ke transaksi itu sendiri. Bayaran kad dan nota pembayaran rancangan tidak ada rekod awam, jadi mereka muncul sebagai jumlah harian dan berapa bayaran yang membentuknya. Jumlah dalam USD menggunakan harga pada hari itu untuk sejarah dan harga hari ini untuk pembayaran token, seperti yang dijelaskan di bawah \"Apa yang dihitung\".",
+      "missing": "Tidak ada dalam buku ini pada masa ini kerana mereka tidak dapat dibaca: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Buku ledger cukai token",
+      "subtitle": "Setiap pembakaran, pembayaran penerima dan pembayaran operasi dari 2021-23, dengan pautan untuk memeriksa",
+      "summary": "{{entries}} garis · {{total}} pada harga BNB pada setiap hari · setiap garis boleh diperiksa di BscScan",
+      "empty": "Tiada apa untuk ditunjukkan di sini."
+    },
     "agents": {
       "title": "Ejen MCP",
       "total": "Jumlah",
@@ -14989,12 +15013,12 @@
         "intro": "Lima permainan berjalan di dalam Riftn dalam tab penyemak imbas — tiada apa yang perlu dipasang, tiada apa yang perlu dibeli.",
         "steps": {
           "1": "Buka 'Arkada' dalam bar sisi.",
-          "2": "Pilih permainan: King's Gambit (catur 3D dengan tangga Elo dalam talian), Claude of Duty (penembak yang menjana seninya sendiri semasa ia dimuatkan), Jungle Trail (jalan hutan hujan prosedural), Street Slayer (beat 'em up yang dibuat untuk Riftn) atau Chartopia (lantai dagangan yang boleh dilalui).",
+          "2": "Pilih permainan: King's Gambit (catur 3D dengan tangga Elo dalam talian), Riftoff (penembak yang menjana seninya sendiri semasa ia dimuatkan), Jungle Trail (jalan hutan hujan prosedural), Street Slayer (beat 'em up yang dibuat untuk Riftn) atau Chartopia (lantai dagangan yang boleh dilalui).",
           "3": "Main dalam tab. King's Gambit dan Street Slayer menyimpan papan pendahulu.",
           "4": "Chartopia juga berjalan dalam set kepala VR melalui WebXR."
         },
         "tips": {
-          "1": "Dua daripadanya tersembunyi di dalam tema penampilan — tetapkan apl kepada War untuk Claude of Duty, atau Jungle untuk Jungle Trail.",
+          "1": "Dua daripadanya tersembunyi di dalam tema penampilan — tetapkan apl kepada War untuk Riftoff, atau Jungle untuk Jungle Trail.",
           "2": "Setiap permainan mempunyai kad kongsi sendiri, jadi pautan ke satu akan mengembang dengan betul di mana sahaja anda menyiarkannya."
         }
       },
@@ -17570,5 +17594,15 @@
   },
   "notes": {
     "replyTo": "Balas kepada {{name}}…"
+  },
+  "votedOff": {
+    "title": "Anda telah menerima undian untuk menyingkirkan hantaran anda daripada Laman Utama",
+    "first": "Hantaran anda tidak lagi dipaparkan dalam suapan utama, komuniti tidak menyukai kandungan anda. Riftn mengendalikan moderasi terdesentralisasi yang mengambil kira setiap tanda suka dan tidak suka. Untuk mendapatkan petua menghasilkan kandungan yang lebih baik, berbincanglah dengan pembantu anda!",
+    "second": "Ini kali kedua hantaran anda menerima undian untuk disingkirkan daripada suapan utama. Pengguna boleh menetapkan pembantu mereka untuk menandakan hantaran anda secara automatik sebagai tidak disukai, dan anda mungkin sukar untuk kembali ke suapan utama",
+    "third": "Keadaan nampaknya tidak begitu baik, tetapi jangan risau, selagi kandungan anda sah di sisi undang-undang dan tidak membahayakan sesiapa atau menjejaskan integriti platform, anda masih boleh menggunakan aplikasi ini dan menjangkau pengikut anda. Hantaran yang anda tempa pada rantaian blok juga tahan penapisan dan tidak akan dapat dipadamkan!",
+    "askAssistant": "Tanya pembantu saya",
+    "seePost": "Lihat hantaran",
+    "ok": "OK",
+    "assistantPrompt": "Hantaran saya telah menerima undian untuk disingkirkan daripada suapan utama. Bagaimanakah saya boleh menghasilkan kandungan yang lebih baik?"
   }
 }

@@ -249,7 +249,7 @@
     "56acc0370df9": "Афзалиятҳои ҳисоб, забон, танзимоти махфият ва намуди зоҳириро идора кунед.",
     "5ce4aeba4357": "Паём нест карда нашуд",
     "5dd6e0396c9d": "Релеф",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6818215dba2d": "💳 Аз фиат ба крипто",
     "6aad3f5a25b5": "Зикр кардани @{{value1}}",
     "6da707c478f8": "日本語 (Ҷопонӣ)",
@@ -1492,7 +1492,7 @@
     "c43f56b9807e": "Мавлуди Исо",
     "c46b4f8cd3f8": "Фармоиши {{value1}} тасдиқ нашуд",
     "c46d35c14eac": "Хонаи модернизатсияи аз ҳад зиёд аз ҷониби ferns",
-    "c4e568f92ce6": "First person view down a gun across the procedureically generated terrain of Claude of Duty (англ. First person view down a gun over the procedureically generated terrain of Claude of Duty)",
+    "c4e568f92ce6": "First person view down a gun across the procedureically generated terrain of Riftoff (англ. First person view down a gun over the procedureically generated terrain of Riftoff)",
     "c4f2afd3b81d": "гиёҳи хушкшудае бар девори равшан",
     "c520795421e6": "Амали DEX ба итмом нарасид",
     "c52709757760": "Дания",
@@ -3037,6 +3037,7 @@
     "staking": "Стейкинг",
     "superpowers": "Суперқудратҳо",
     "governance": "Идоракунӣ",
+    "moderation": "Модератсия",
     "dao": "ДаоCity name (optional,",
     "careers": "Корҳо",
     "glossary": "Луғат",
@@ -3051,6 +3052,7 @@
     "affiliate": "Шарик",
     "ads": "Реклама",
     "prompt": "Промпт",
+    "feedBuilder": "Feed Builder",
     "tv": "ТВ Зинда",
     "arcade": "Аркада",
     "converter": "Табдилдиҳанда",
@@ -7958,7 +7960,7 @@
     "participants": "Иштирокчиён",
     "moderators": "Модераторҳо",
     "bannedUsers": "Корбарони манъшуда",
-    "work": "Кор",
+    "work": "Мукофотҳо",
     "usernames": "Номҳои корбарӣ",
     "accounts": "Ҳисобҳо",
     "stores": "Мағозаҳо",
@@ -8848,6 +8850,28 @@
     "loadFailed": "Чорабиниҳо бор нашуданд"
   },
   "stats": {
+    "ledger": {
+      "allTime": "tamomi vaqt",
+      "title": "Daftari daromad",
+      "subtitle": "Har yak vurudi pas az raqami daromad, ba peyvastan baroi tekshirish",
+      "error": "Daftari nametavonist hozir bar zamin shavad.",
+      "all": "Ҳама",
+      "summary": "{{entries}} vurudi · {{total}} · {{proven}} ba tranzaksiyai zanjiri · {{range}}",
+      "empty": "Hech yak vurudi daromad dar in deraaza nist.",
+      "payments": "{{n}} parchegi an ruz",
+      "paymentOne": "1 parchegi an ruz",
+      "private": "rekord off-chain",
+      "more": "Nishon dihad beshtar ({{left}} baki)",
+      "addresses": "Nishonihoi baroi tekshirish",
+      "footnote": "Vurudhoi zanjiri ba tranzaksiyai khud peyvastan dand. Parchegihoi kart va hisob-kitobhoi naqsha hech yak rekord jumhuri nadand, pis ular ba jummai har ruz va chand parchegi an ruz tarkib yaftand. Miqdori dar USD az qiymati an ruz baroi tarix va qiymati imruz baroi parchegihoi нишонаҳо zinda istifoda shavand, tafsiloti zir \"Chi hisob shavad\".",
+      "missing": "Dar in daftar hozir nist, zira nametavonist khonda shavand: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Daftari maliyai token",
+      "subtitle": "Har sukhtan, parchegi sohibi hissa va parchegi amaliyot az 2021–23, ba peyvastan baroi tekshirish",
+      "summary": "{{entries}} satr · {{total}} ba qiymati BNB dar har ruz · har satr tekshirshavanda dar BscScan",
+      "empty": "Hech chi nishon dihad nist."
+    },
     "agents": {
       "title": "Агентҳои MCP",
       "total": "Ҳамагӣ",
@@ -14731,12 +14755,12 @@
         "intro": "Панҷ бозӣ дар браузери Riftn дар ҷадвали браузер кор мекунанд — ҳеҷ чиз барои насб кардан, ҳеҷ чиз барои харидан лозим нест.",
         "steps": {
           "1": "'Аркада'-ро дар панели паҳлӯӣ кушоед.",
-          "2": "Бозиро интихоб кунед: King's Gambit (шашкаи 3D бо шабакаи онлайн Elo), Claude of Duty (тирандоз, ки ҳангоми боркунӣ санъати худро тавлид мекунад), Jungle Trail (сайри равандии ҷангали борон), Street Slayer (як бозии зарбазанӣ, ки барои Riftn сохта шудааст) ё Chartopia (як фарши савдои сайёр).",
+          "2": "Бозиро интихоб кунед: King's Gambit (шашкаи 3D бо шабакаи онлайн Elo), Riftoff (тирандоз, ки ҳангоми боркунӣ санъати худро тавлид мекунад), Jungle Trail (сайри равандии ҷангали борон), Street Slayer (як бозии зарбазанӣ, ки барои Riftn сохта шудааст) ё Chartopia (як фарши савдои сайёр).",
           "3": "Дар ҷадвал бозӣ кунед. King's Gambit ва Street Slayer ҷадвалҳои пешсафро нигоҳ медоранд.",
           "4": "Chartopia инчунин дар сари VR тавассути WebXR кор мекунад."
         },
         "tips": {
-          "1": "Ду нафари онҳо дар зери мавзӯъҳои намуди зоҳирӣ пинҳон шудаанд — барномаро барои Claude of Duty ба War ё барои Jungle Trail ба Jungle таъин кунед.",
+          "1": "Ду нафари онҳо дар зери мавзӯъҳои намуди зоҳирӣ пинҳон шудаанд — барномаро барои Riftoff ба War ё барои Jungle Trail ба Jungle таъин кунед.",
           "2": "Ҳар як бозӣ корти мубодилаи худро дорад, аз ин рӯ истинод ба яке аз онҳо дар ҳар ҷое, ки шумо онро мегузоред, дуруст кушода мешавад."
         }
       },
@@ -17313,6 +17337,16 @@
   },
   "notes": {
     "replyTo": "Ба {{name}} ҷавоб диҳед…"
+  },
+  "votedOff": {
+    "title": "Пости шумо аз саҳифаи асосӣ овоз дода шуда, хориҷ гардид",
+    "first": "Пости шумо дигар дар навори саҳифаи асосӣ намоиш дода намешавад; аҳли ҷомеа муҳтавои шуморо писанд намекунанд. Riftn аз модератсияи ғайримарказонидашуда истифода мебарад, ки дар он ҳар як писанд ва нописанд ба ҳисоб гирифта мешавад. Барои маслиҳатҳо оид ба эҷоди муҳтавои беҳтар бо ёвари худ суҳбат кунед!",
+    "second": "Ин бори дуюм аст, ки пости шумо бо овоздиҳӣ аз навори саҳифаи асосӣ хориҷ мешавад. Истифодабарандагон метавонанд бо ёрии ёвари худ ба постҳои шумо худкорона баҳои манфӣ диҳанд ва шояд дубора ба навори саҳифаи асосӣ баргаштани шумо душвор шавад.",
+    "third": "Вазъият чандон хуб ба назар намерасад, аммо хавотир нашавед: то вақте ки муҳтавои шумо қонунӣ аст ва ба касе ё тамомияти платформа зарар намерасонад, шумо ҳоло ҳам метавонед аз барнома истифода баред ва ба пайравонатон бирасед. Постҳое, ки дар блокчейн сабт мекунед, аз сензура низ эминанд ва ҳеҷ гоҳ нест карда намешаванд!",
+    "askAssistant": "Аз ёвари ман пурсед",
+    "seePost": "Дидани пост",
+    "ok": "ХУБ",
+    "assistantPrompt": "Пости ман бо овоздиҳӣ аз навори саҳифаи асосӣ хориҷ шуд. Чӣ гуна метавонам муҳтавои беҳтар эҷод кунам?"
   },
   "postSpacing": {
     "spacedTitle": "Диққатпарешон"

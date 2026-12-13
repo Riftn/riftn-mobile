@@ -103,6 +103,8 @@ export interface SerializedUploadPayload {
   quotePolicy?: "followers" | "nobody";
   /** Who may reply. Absent means anyone. */
   replyPolicy?: "followers" | "following" | "mentioned";
+  /** How others may reuse it (libs/post-license). Absent means all rights reserved. */
+  license?: string;
   /** Who may see it. Absent means everyone. */
   visibility?: "followers" | "direct" | "self";
 }

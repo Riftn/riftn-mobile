@@ -123,20 +123,22 @@ export async function bundledLogoDataUrl(variant: 'primary' | 'icon' | 'both'): 
   return `data:image/png;base64,${base64}`;
 }
 
-/** Save generated media to the camera roll. Web's Download button. */
-export async function saveToLibrary(uri: string, kind: 'image' | 'video'): Promise<void> {
+/** Save generated media to the camera roll. Web's Download button. True once it is saved. */
+export async function saveToLibrary(uri: string, kind: 'image' | 'video'): Promise<boolean> {
   try {
     const { status } = await MediaLibrary.requestPermissionsAsync(true);
     if (status !== 'granted') {
       toastError(_translateCopy('copy.89cff0ebd55b', { defaultValue: 'Allow photo library access to save this' }));
-      return;
+      return false;
     }
     const local = await materialise(uri, kind);
     await MediaLibrary.saveToLibraryAsync(local);
     toastSuccess(kind === 'video' ? _translateCopy('copy.55ee4da247b0', { defaultValue: 'Video saved' }) : _translateCopy('copy.5bd9e016e866', { defaultValue: 'Image saved' }));
+    return true;
   } catch (err) {
     log.error('save failed:', err);
     toastError(kind === 'video' ? _translateCopy('copy.350564d8416e', { defaultValue: 'Failed to save video' }) : _translateCopy('copy.e6255632a5bb', { defaultValue: 'Failed to save image' }));
+    return false;
   }
 }
 

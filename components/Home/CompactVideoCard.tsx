@@ -6,7 +6,7 @@ import { useCommentCount } from '../../libs/comment-count-store';
 import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
 import { isHoldGated, isSubscriberGated } from "../../libs/content-gate";
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import React, { memo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
@@ -410,7 +410,7 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
             </Text>
           </View>
           {/* The App Store build shows no price, reward or holding chip (config/storefront). */}
-          {(isBroadcastActive || isSubGated || (DIGITAL_PURCHASES_ENABLED && (isPayPerView || isLocked || isBounty))) && (
+          {(isBroadcastActive || isSubGated || ((TOKEN_SPENDING_ENABLED && (isPayPerView || isBounty)) || (DIGITAL_PURCHASES_ENABLED && isLocked))) && (
             <View className="flex-row flex-wrap items-center mt-1 gap-1">
               {isBroadcastActive && (
                 <View className={`flex-row items-center gap-1 ${chipClass}`}>
@@ -418,13 +418,13 @@ const CompactVideoCardComponent: React.FC<CompactVideoCardProps> = ({
                   <Text className={chipTextClass}>{_copy("copy.35e0d0360a0a", { defaultValue: "LIVE" })}</Text>
                 </View>
               )}
-              {DIGITAL_PURCHASES_ENABLED && isPayPerView && (
+              {TOKEN_SPENDING_ENABLED && isPayPerView && (
                 <View className={chipClass}>
                   <Text className={chipTextClass}>{_copy("copy.1226cd46b31a", { defaultValue: "PPV " })}{payPerViewAmount} <TokenWord symbol={payPerViewTokenSymbol} size={10} />
                   </Text>
                 </View>
               )}
-              {DIGITAL_PURCHASES_ENABLED && isBounty && (
+              {TOKEN_SPENDING_ENABLED && isBounty && (
                 <View className={chipClass}>
                   <Text className={chipTextClass}>
                     W2E {bountyAmount} <TokenWord symbol={bountyTokenSymbol} size={10} />

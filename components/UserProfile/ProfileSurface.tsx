@@ -9,7 +9,7 @@ export const PROFILE_OPEN_MS = 220;
 export const PROFILE_CLOSE_MS = 180;
 
 /** Keep Android media in the activity window, where AppState can track focus. */
-export default function ProfileSurface({ visible, keepMounted, onClose, onOpenComplete, onCloseComplete, children }: {
+export default function ProfileSurface({ visible, keepMounted, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
   visible: boolean;
   /** Android: stay built while hidden, so the same profile can come straight back. */
   keepMounted?: boolean;
@@ -18,10 +18,14 @@ export default function ProfileSurface({ visible, keepMounted, onClose, onOpenCo
   onOpenComplete?: () => void;
   /** The page has finished fading away and is no longer drawn. */
   onCloseComplete?: () => void;
+  /** iPhone: the profile's window is really on screen. */
+  onWindowShown?: () => void;
+  /** iPhone: the window was turned down twice. Defaults to closing the profile. */
+  onNeverShown?: () => void;
   children: React.ReactNode;
 }) {
   if (Platform.OS !== "android") {
-    return <IosProfileSurface visible={visible} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete}>{children}</IosProfileSurface>;
+    return <IosProfileSurface visible={visible} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete} onWindowShown={onWindowShown} onNeverShown={onNeverShown}>{children}</IosProfileSurface>;
   }
   return <AndroidProfileSurface visible={visible} keepMounted={keepMounted} onClose={onClose} onOpenComplete={onOpenComplete} onCloseComplete={onCloseComplete}>{children}</AndroidProfileSurface>;
 }
@@ -36,11 +40,13 @@ export default function ProfileSurface({ visible, keepMounted, onClose, onOpenCo
  * some pages (a video, a live, the composer, a comments sheet) above the app's
  * root view: a page drawn inside that view would open underneath them.
  */
-function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, children }: {
+function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, onWindowShown, onNeverShown, children }: {
   visible: boolean;
   onClose: () => void;
   onOpenComplete?: () => void;
   onCloseComplete?: () => void;
+  onWindowShown?: () => void;
+  onNeverShown?: () => void;
   children: React.ReactNode;
 }) {
   const [mounted, setMounted] = useState(visible);
@@ -48,8 +54,8 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
   // Which try at putting the window up this is (see the open watch below).
   const [attempt, setAttempt] = useState(0);
   const shown = useRef(false);
-  const latest = useRef({ onClose, onCloseComplete });
-  latest.current = { onClose, onCloseComplete };
+  const latest = useRef({ onClose, onCloseComplete, onWindowShown, onNeverShown });
+  latest.current = { onClose, onCloseComplete, onWindowShown, onNeverShown };
 
   useEffect(() => {
     if (visible) {
@@ -98,11 +104,14 @@ function IosProfileSurface({ visible, onClose, onOpenComplete, onCloseComplete, 
       if (shown.current) return;
       reportWindowNotShown(attempt);
       if (attempt < 1) setAttempt(attempt + 1);
-      else latest.current.onClose();
+      else (latest.current.onNeverShown ?? latest.current.onClose)();
     }, OPEN_WATCH_MS);
     return () => clearTimeout(timer);
   }, [windowUp, attempt]);
-  const handleShow = useCallback(() => { shown.current = true; }, []);
+  const handleShow = useCallback(() => {
+    shown.current = true;
+    latest.current.onWindowShown?.();
+  }, []);
 
   const motion = useAnimatedStyle(() => ({
     opacity: progress.value,

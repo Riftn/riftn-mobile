@@ -32,11 +32,13 @@ jest.mock('../../hooks/useVoiceRecorder', () => ({
 const take = { uri: 'file:///note.m4a', durationMs: 1800, mimeType: 'audio/m4a' };
 beforeEach(() => jest.clearAllMocks());
 
-it('records on tap and hands over what was said to send', async () => {
+it('records only after a hold and hands over what was said to send', async () => {
   const onText = jest.fn();
   mockTranscribe.mockResolvedValue({ transcript: 'مرحبا كيف حالك' });
   const view = render(<AssistantVoiceNoteButton walletAddress="alice" onText={onText} />);
   fireEvent(view.getByTestId('assistant-voice-note'), 'pressIn');
+  expect(mockStart).not.toHaveBeenCalled();
+  fireEvent(view.getByTestId('assistant-voice-note'), 'longPress');
   expect(mockStart).toHaveBeenCalled();
   await act(async () => { await mockFinish(take); });
   expect(mockTranscribe).toHaveBeenCalledWith('', {

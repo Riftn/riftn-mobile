@@ -27,8 +27,8 @@ export function safeFileName(name: string | undefined, url: string): string {
 }
 
 /** Save a chat photo to the gallery. */
-export function saveMessageImage(url: string): Promise<void> {
-  return saveToLibrary(url, 'image');
+export async function saveMessageImage(url: string): Promise<void> {
+  await saveToLibrary(url, 'image');
 }
 
 async function writeToFolder(local: string, directoryUri: string, name: string, mime: string): Promise<void> {

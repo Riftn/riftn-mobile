@@ -33,7 +33,7 @@ import type { VoiceNoteResult } from "../Comments/VoiceNoteRecorder";
 import { useComposeTranslate } from "../../hooks/useComposeTranslate";
 import LanguageSelectModal from "../Settings/LanguageSelectModal";
 
-const MAX_LENGTH = 500;
+
 const WARN_THRESHOLD = 50;
 
 /**
@@ -66,6 +66,7 @@ interface LiveChatInputProps {
   editingMessage: LiveChatMessageData | null;
   onCancelEdit: () => void;
   isBanned: boolean;
+  maxLength?: number;
   canSend: boolean;
   /** False while the chat is still connecting. Typing stays open; only send waits. */
   connected?: boolean;
@@ -93,6 +94,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   editingMessage,
   onCancelEdit,
   isBanned,
+  maxLength = 500,
   canSend,
   connected = true,
   onTyping,
@@ -210,7 +212,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
     }
   }, [editingMessage, setText]);
 
-  const remaining = MAX_LENGTH - text.length;
+  const remaining = maxLength - text.length;
   const showCounter = remaining <= WARN_THRESHOLD;
   const isOverLimit = remaining < 0;
 
@@ -468,7 +470,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
               returnKeyType={Platform.OS === "ios" ? "send" : undefined}
               submitBehavior={Platform.OS === "ios" ? "submit" : "newline"}
               onSubmitEditing={Platform.OS === "ios" ? handleSend : undefined}
-              maxLength={MAX_LENGTH}
+              maxLength={maxLength}
               editable={!typingLocked && !enhancing}
               className="text-white text-[14px] leading-5"
               style={INPUT_TEXT}
@@ -504,7 +506,7 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
 
           <TouchableOpacity onPress={handlePickGif} disabled={disabled} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("liveChat.attachGif")}><Icon name="Smile" size={20} color={composerIconColor} /></TouchableOpacity>
           <TouchableOpacity onPress={handlePickImage} disabled={disabled || attachmentBusy} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("liveChat.attachPhoto")}><Icon name="Image" size={20} color={composerIconColor} /></TouchableOpacity>
-          <TouchableOpacity onPress={handleStartRecording} disabled={disabled} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("liveChat.recordVoice")}><Icon name="Mic" size={20} color={composerIconColor} /></TouchableOpacity>
+          <TouchableOpacity delayLongPress={380} onLongPress={handleStartRecording} onAccessibilityTap={handleStartRecording} disabled={disabled} style={CONTROL_BOX} className="items-center justify-center" accessibilityRole="button" accessibilityLabel={t("liveChat.recordVoice")}><Icon name="Mic" size={20} color={composerIconColor} /></TouchableOpacity>
           <TouchableOpacity
             onPress={() => void translator.translate()}
             onLongPress={translator.openPicker}

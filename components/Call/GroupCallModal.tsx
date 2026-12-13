@@ -20,6 +20,10 @@ import { CallModButton, CallModSheet } from "./CallModSheet";
 import type { CallModAction } from "../../libs/groupCallModeration";
 import { toastInfo } from "../../libs/toast";
 import { loadTownHallMode, saveTownHallMode, townHallModeNow, TOWN_HALL_FROM, type TownHallMode } from "../../libs/townHall";
+import { useNavigation } from "@react-navigation/native";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import type { GroupScreen } from "../../hooks/useCall";
+import { CallRoomChat } from "./CallRoomChat";
 
 /**
  * A group call, voice or video, on the same stage as a direct call.
@@ -28,6 +32,11 @@ import { loadTownHallMode, saveTownHallMode, townHallModeNow, TOWN_HALL_FROM, ty
  * name. Then it becomes a grid: one tile per person, their camera when it is
  * on and their picture when it is not, outlined while they talk. Leave is the
  * one solid control; the call carries on for whoever is still in it.
+ *
+ * Chat (top left, beside minimise) slides the group's own chat up over the
+ * lower part of the call; for Public Chat it opens Public Chat with the call
+ * minimised. A screen shared from a computer takes the stage, and everyone
+ * moves to the strip under it.
  */
 const GroupCallModal: React.FC = () => {
   const {
@@ -37,7 +46,10 @@ const GroupCallModal: React.FC = () => {
     toggleMute, toggleSpeaker, toggleCamera, switchCamera,
     callBackground, callBackgroundSupported, setCallBackground, readGroupLevels,
     groupModeration, moderateGroupMember,
+    groupScreen, groupScreenCanvas, groupScreenEpoch,
   } = useCall();
+  const navigation = useNavigation<any>();
+  const [chatOpen, setChatOpen] = React.useState(false);
   const [modTarget, setModTarget] = React.useState<number | null>(null);
   // Stable, so the grid's tiles can skip a render when nothing about them changed.
   const openModeration = React.useCallback((participant: GroupParticipant) => setModTarget(participant.uid), []);
@@ -99,7 +111,8 @@ const GroupCallModal: React.FC = () => {
 
   const count = groupParticipants.length + 1;
   // Town hall for every group call unless the person picked the grid themselves.
-  const hall = layout === "hall" || (layout === "auto" && count >= TOWN_HALL_FROM);
+  // A shared screen always takes the town hall stage.
+  const hall = !!groupScreen || layout === "hall" || (layout === "auto" && count >= TOWN_HALL_FROM);
   const flipLayout = () => {
     const next: TownHallMode = hall ? "grid" : "hall";
     saveTownHallMode(next);
@@ -120,16 +133,27 @@ const GroupCallModal: React.FC = () => {
     });
   };
   const layoutLabel = hall ? t("calls.gridView", { defaultValue: "Grid" }) : t("calls.townHall", { defaultValue: "Town hall" });
+  const groupId = currentCall.group_id;
+  // Public Chat is a page of its own: open it with the call minimised, like a 1:1 call's chat button.
+  const openChat = () => {
+    if (groupId === PUBLIC_CHAT_CALL_ID) {
+      setMinimized(true);
+      navigation.navigate(ScreenNames.LiveChat);
+      return;
+    }
+    setChatOpen(open => !open);
+  };
 
   return (
-    <CallStage peer={stagePeer} onRequestClose={minimize} onCorner={minimize}>
-      <View style={[styles.top, { paddingTop: insets.top + 18, paddingHorizontal: isVideo && callBackgroundSupported ? 116 : 70 }]} pointerEvents="none">
+    <CallStage peer={stagePeer} onRequestClose={chatOpen ? () => setChatOpen(false) : minimize} onCorner={minimize}>
+      <View style={[styles.top, { paddingTop: insets.top + 18, paddingHorizontal: 116 }]} pointerEvents="none">
         <View style={styles.chip}>
           <Text style={styles.chipName} numberOfLines={1}>{groupName}</Text>
           <Text style={styles.chipTime}><CallDuration fallback={t("calls.connected")} /></Text>
         </View>
       </View>
-      <LayoutButton hall={hall} besideFx={isVideo && callBackgroundSupported} top={insets.top + 12} onPress={flipLayout} label={layoutLabel} />
+      <ChatButton open={chatOpen} top={insets.top + 12} onPress={openChat} label={t("calls.roomChat", { defaultValue: "Chat" })} />
+      {groupScreen ? null : <LayoutButton hall={hall} besideFx={isVideo && callBackgroundSupported} top={insets.top + 12} onPress={flipLayout} label={layoutLabel} />}
       {hall ? (
         <TownHall
           topInset={insets.top + 64}
@@ -140,6 +164,7 @@ const GroupCallModal: React.FC = () => {
           participants={groupParticipants}
           readGroupLevels={readGroupLevels}
           onModerate={onModerate}
+          screen={groupScreen ? <GroupScreenShot screen={groupScreen} canvas={groupScreenCanvas} epoch={groupScreenEpoch} /> : undefined}
         />
       ) : (
         <TileGrid
@@ -183,6 +208,9 @@ const GroupCallModal: React.FC = () => {
           <CallControl icon="PhoneOff" label={t("calls.leave", { defaultValue: "Leave" })} onPress={endCall} primary compact={isVideo} />
         </CallDock>
       </CallFoot>
+      {groupId && groupId !== PUBLIC_CHAT_CALL_ID ? (
+        <CallRoomChat open={chatOpen} groupId={groupId} groupName={groupName} onClose={() => setChatOpen(false)} />
+      ) : null}
       {modPerson ? (
         <CallModSheet
           participant={modPerson}
@@ -193,6 +221,37 @@ const GroupCallModal: React.FC = () => {
     </CallStage>
   );
 };
+
+/** Top left, beside minimise: the group's own chat. Filled while it is open. */
+function ChatButton({ open, top, onPress, label }: { open: boolean; top: number; onPress: () => void; label: string }) {
+  const { palette } = useStage();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: open }} hitSlop={8}
+      style={({ pressed }) => [styles.layout, { top: top + 2, left: 68 }, pressed && { opacity: 0.85 }]}>
+      <Fill color={open ? palette.fg : palette.dock} line={open ? undefined : palette.line} />
+      <View><Icon name="MessageCircle" size={18} color={open ? palette.onFg : palette.fg} /></View>
+    </Pressable>
+  );
+}
+
+/** A screen someone shares into the room, fitted on black, with who is sharing in the corner. */
+function GroupScreenShot({ screen, canvas, epoch }: { screen: GroupScreen; canvas: React.ComponentProps<typeof RtcSurfaceView>["canvas"]; epoch: number }) {
+  const { t } = useTranslation();
+  const sharer = usePeerIdentity(screen.wallet ?? "");
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.screen]}>
+      <RtcSurfaceView key={`group-screen-${screen.uid}-${epoch}`} style={StyleSheet.absoluteFill} canvas={canvas} />
+      <View style={styles.shareLabel} pointerEvents="none">
+        <Icon name="MonitorUp" size={13} color="rgba(255,255,255,0.9)" />
+        <Text style={styles.shareLabelText} numberOfLines={1}>
+          {screen.wallet
+            ? t("calls.peerSharing", { defaultValue: "{{name}} is sharing", name: sharer.name })
+            : t("calls.screenShare", { defaultValue: "Screen share" })}
+        </Text>
+      </View>
+    </View>
+  );
+}
 
 /** Top-right switch between town hall and the even grid (left of the effects button on video). */
 function LayoutButton({ hall, besideFx, top, onPress, label }: { hall: boolean; besideFx: boolean; top: number; onPress: () => void; label: string }) {
@@ -315,6 +374,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: "rgba(18,18,22,0.6)",
   },
   nameText: { flexShrink: 1, color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
+  screen: { backgroundColor: "#000000" },
+  shareLabel: {
+    position: "absolute", top: 12, left: 12, maxWidth: "80%", flexDirection: "row", alignItems: "center", gap: 6,
+    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: "rgba(0,0,0,0.6)",
+  },
+  shareLabelText: { flexShrink: 1, color: "rgba(255,255,255,0.92)", fontSize: 12, fontWeight: "600" },
 });
 
 export default GroupCallModal;

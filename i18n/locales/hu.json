@@ -525,7 +525,7 @@
     "5f39eb0d1c20": "Tencent, éles geometria egy képről",
     "60232c175e02": "Bejegyzés képe",
     "602a5e69c302": "melléklet",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Hitelesítés megszakítva",
     "6157bb4bd99f": "Legjobb érvelés $$",
     "621b82d1da33": "Intrikus részletesség és kontrollált képszerkesztés",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} rendelés nem erősített meg",
     "c46d35c14eac": "Elterjedt modernista ház, amit fűzöldek foglaltak el",
-    "c4e568f92ce6": "Első személyi nézet egy fegyveren keresztül a procedurálisan generált területen a Claude of Duty-nál",
+    "c4e568f92ce6": "Első személyi nézet egy fegyveren keresztül a procedurálisan generált területen a Riftoff-nál",
     "c4f2afd3b81d": "Egy ültetőedényben lévő növény egy sima fal előtt",
     "c520795421e6": "Nem sikerült elvégezni a DEX akciót",
     "c52709757760": "Dánia",
@@ -3059,6 +3059,7 @@
     "staking": "Tét",
     "superpowers": "Szuperhatalmak",
     "governance": "Irányítás",
+    "moderation": "Moderálás",
     "dao": "DAO",
     "careers": "Karrier",
     "glossary": "Szójegyzék",
@@ -3073,6 +3074,7 @@
     "affiliate": "Partnerprogram",
     "ads": "Hirdetések",
     "prompt": "Ösztönzés",
+    "feedBuilder": "Hírfolyam-szerkesztő",
     "tv": "Élő TV",
     "arcade": "Játékterem",
     "converter": "Konverter",
@@ -7970,7 +7972,7 @@
     "participants": "Résztvevők",
     "moderators": "Moderátorok",
     "bannedUsers": "Kitiltott felhasználók",
-    "work": "Munka",
+    "work": "Jutalmak",
     "usernames": "Felhasználónevek",
     "accounts": "Fiókok",
     "stores": "Boltok",
@@ -8860,6 +8862,28 @@
     "loadFailed": "Az események betöltése sikertelen"
   },
   "stats": {
+    "ledger": {
+      "allTime": "mindig",
+      "title": "Bevétel könyvelése",
+      "subtitle": "Mindaz, ami a bevétel számának mögött van, egy linkkel a megtekintéséhez",
+      "error": "A könyvelő most nem tudódott betölteni.",
+      "all": "Összes",
+      "summary": "{{entries}} bejegyzés · {{total}} · {{proven}} az on-chain transzakcióval · {{range}}",
+      "empty": "Ebben az időszakban nincs bevételbejegyzés.",
+      "payments": "{{n}} fizetés aznap",
+      "paymentOne": "1 fizetés aznap",
+      "private": "off-chain feljegyzés",
+      "more": "Továbbiak megjelenítése ({{left}} maradt)",
+      "addresses": "Ellenőrizendő címek",
+      "footnote": "A láncban szereplő bejegyzések magához a tranzakcióhoz kapcsolódnak. A kártyás fizetéseknek és a tervszámláknak nincs nyilvános nyilvántartása, így az egyes napok teljes összegeként és a befizetések számaként jelennek meg. Az USD-ben megadott összegek a napi árat használják az előzményekhez és a mai árat az élő tokenek, a „Mi számít” részben leírtak szerint.",
+      "missing": "Jelenleg nincs ebben a főkönyvben, mert nem lehet olvasni őket: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token adó főkönyv",
+      "subtitle": "Minden égési sérülésért, tulajdonosért és műveletért járó kifizetés 2021-23 között, egy hivatkozással ellenőrizve",
+      "summary": "{{entries}} lines · {{total}} a BNB áron minden nap · minden sor ellenőrizhető a BscScan-en",
+      "empty": "Semmi nincs itt."
+    },
     "agents": {
       "title": "MCP ügynökök",
       "total": "Összesen",
@@ -14750,12 +14774,12 @@
         "intro": "Öt játék fut a Riftnon belül egy böngésző lapon – nincs mit telepíteni, nincs mit vásárolni.",
         "steps": {
           "1": "Nyissa meg a \"Játékterem\" lehetőséget az oldalsávban.",
-          "2": "Válasszon egy játékot: King's Gambit (3D sakk online Elo ranglistával), Claude of Duty (egy lövöldözős játék, amely betöltés közben generálja saját grafikáját), Jungle Trail (egy procedurális esőerdei séta), Street Slayer (egy Riftnra készült beat 'em up) vagy Chartopia (egy járható kereskedési emelet).",
+          "2": "Válasszon egy játékot: King's Gambit (3D sakk online Elo ranglistával), Riftoff (egy lövöldözős játék, amely betöltés közben generálja saját grafikáját), Jungle Trail (egy procedurális esőerdei séta), Street Slayer (egy Riftnra készült beat 'em up) vagy Chartopia (egy járható kereskedési emelet).",
           "3": "Játsszon a lapon. A King's Gambit és a Street Slayer ranglistákat vezet.",
           "4": "A Chartopia VR headsetben is fut WebXR-en keresztül."
         },
         "tips": {
-          "1": "Kettő el van rejtve a megjelenési témákban – állítsa az alkalmazást War-ra a Claude of Duty-hoz, vagy Jungle-ra a Jungle Trail-hez.",
+          "1": "Kettő el van rejtve a megjelenési témákban – állítsa az alkalmazást War-ra a Riftoff-hoz, vagy Jungle-ra a Jungle Trail-hez.",
           "2": "Minden játéknak megvan a saját megosztási kártyája, így egy link hozzá megfelelően kibontakozik, bárhol is tegye közzé."
         }
       },
@@ -17447,5 +17471,15 @@
     "donePlan": "{{count}} tervezett bejegyzés. Lásd: Tervezett",
     "doneSpacingOn": "A bejegyzéseim időköze be van kapcsolva",
     "doneSpacingOff": "A bejegyzéseim időköze ki van kapcsolva"
+  },
+  "votedOff": {
+    "title": "A posztodot hazai versenyből kiütötték.",
+    "first": "A bejegyzésed már nem jelenik meg a hírfolyamban, a közösségnek nem tetszik a tartalmad. A Riftn decentralizált moderálást alkalmaz, ahol minden tetszik és nem tetszik szavazat számít. Ha tippekre van szükséged ahhoz, hogyan készíts jobb tartalmat, beszélj az asszisztenseddel!",
+    "second": "Ez már a második alkalom, hogy a bejegyzésedet leszavazták a főoldalról. A felhasználók az asszisztensükkel automatikusan lepontozhatják a bejegyzéseidet, így nehéz lehet visszakerülnöd a főoldalra.",
+    "third": "Nem fest túl jól a helyzet, de ne aggódj: amíg a tartalmad legális, és nem árt senkinek, illetve nem veszélyezteti a platform integritását, továbbra is használhatod az alkalmazást, és elérheted a követőidet. A blokkláncra felvitt bejegyzéseid ráadásul cenzúraállók, és soha nem lehet őket eltávolítani!",
+    "askAssistant": "Kérdezd meg az asszisztensemet.",
+    "seePost": "Lásd a bejegyzést",
+    "ok": "Rendben",
+    "assistantPrompt": "A bejegyzésemet leszavazták a főoldali hírfolyamról. Hogyan készíthetnék jobb tartalmat?"
   }
 }

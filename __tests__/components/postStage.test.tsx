@@ -21,6 +21,7 @@ jest.mock('../../components/ui/GlassModal', () => ({ __esModule: true, default: 
 jest.mock('../../components/Home/ReactionPicker', () => 'ReactionPicker');
 jest.mock('../../components/Home/ReactionEmoji', () => ({ ReactionEmoji: 'ReactionEmoji' }));
 jest.mock('../../components/Home/TipGemIcon', () => ({ TipGemIcon: () => null }));
+jest.mock('../../components/Home/CommentedIcon', () => ({ CommentedIcon: () => null }));
 jest.mock('../../context/ThemeContext', () => ({ useAppTheme: () => ({ skin: null, isMinimal: false }) }));
 jest.mock('../../libs/haptics', () => ({ haptic: { tap: jest.fn(), press: jest.fn() } }));
 jest.mock('../../libs/reaction-tip', () => ({ maybeShowReactionTip: jest.fn(), markReactionTipSeen: jest.fn() }));

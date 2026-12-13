@@ -35,8 +35,8 @@ describe('Shorts audio ownership', () => {
     expect(source).toContain('setPlayerProp(player, "muted", isMutedRef.current);');
   });
 
-  it('sets the sound session up once for the viewer, never as each short lands', () => {
-    expect(source.match(/configureForBackgroundPlayback\(\)/g)).toHaveLength(1);
+  it('never takes the sound session itself: it follows the sound (backgroundVideoAudio), so a muted viewer keeps other apps playing', () => {
+    expect(source).not.toMatch(/configureForBackgroundPlayback\(\)/);
     const item = source.slice(source.indexOf('const ShortItem = React.memo'), source.indexOf('const ShortsViewerScreen = () =>'));
     expect(item).not.toContain('configureForBackgroundPlayback');
     expect(item).not.toContain('releaseBackgroundPlayback');

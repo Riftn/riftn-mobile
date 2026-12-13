@@ -77,6 +77,7 @@ import SmartImage from "../common/SmartImage";
 import { useAppTheme } from "../../context/ThemeContext";
 import ComicDeck from "./ComicDeck";
 import { useMetaGrey } from "../../theme/metaGrey";
+import { PostLicensePill } from "./PostLicensePill";
 import { MINIMAL_HAIRLINE } from "../../theme/colors";
 import ArticleCover from "../article/ArticleCover";
 import ArticleReaderBody from "../article/ArticleReaderBody";
@@ -118,7 +119,7 @@ import AskAISheet from "./AskAISheet";
 import AddToFolderSheet from "./AddToFolderSheet";
 import ShareToDmSheet from "../DM/ShareToDmSheet";
 import BoostSheet from "../common/BoostSheet";
-import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
+import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import { isPostHiddenByStorefront } from "../../libs/storefront-content";
 import { useFeedSuperpowers } from "../../context/FeedSuperpowersContext";
 import ShareSheet from "./ShareSheet";
@@ -137,7 +138,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import { useTranslation as useCopy } from "react-i18next";
 import { useImageTranslation } from "../../hooks/useImageTranslation";
 import { useKeyedState } from "../../hooks/useItemState";
-import { useMediaAspect } from "../../hooks/useMediaAspect";
+import { clampAspect, rememberVideoAspect, useMediaAspect } from "../../hooks/useMediaAspect";
 import { useFeedFrameAspect } from "../../hooks/useFeedFrameAspect";
 import { isTabletPortraitFeed } from "../../libs/tablet-portrait-feed";
 import { resolveViewCount } from "../../libs/numbers.util";
@@ -197,7 +198,7 @@ import { hideDislikedPost, restoreDislikedPost } from "../../libs/disliked-posts
 import KeywordFilterGate from "./KeywordFilterGate";
 import { useIsAuthorBlocked } from "../../libs/blocked-authors";
 import { storedVideoAspect } from "../../libs/video-aspect";
-import { reportPostEvent } from "../../services/post-stats.service";
+import { reportPostDownload, reportPostEvent } from "../../services/post-stats.service";
 import { maxImageDensity } from "../../libs/deviceTier";
 
 import { formatCount } from '../../libs/format-count';
@@ -264,6 +265,8 @@ type PostEdits = {
   hiddenLinkPreviews?: string[];
   quotePolicy?: "public" | "followers" | "nobody";
   replyPolicy?: "public" | "followers" | "following" | "mentioned";
+  /** License id, changed from the edit sheet. */
+  license?: string;
   /** Who can see it, changed from the edit sheet ("self" = Only me). */
   visibility?: "public" | "followers" | "self";
   /** Comic or carousel, switched from the menu. null = carousel. */
@@ -335,6 +338,8 @@ interface FeedCardProps {
    *  this post. Set on the feed's first row, which starts under the floating
    *  capsule; its author and buttons are pushed below it. */
   topChromeInset?: number;
+  /** First post under the Home activity row, where there is no preceding divider. */
+  firstInFeed?: boolean;
   /** Cinematic only: no hairline under this post (the row after it draws its own). */
   hideDivider?: boolean;
   /**
@@ -387,8 +392,12 @@ function PostTime({ createdAt, color }: { createdAt: string; color: string }) {
 // Memoised: every prop is a primitive or the card's memoised openStats, so the
 // card's own re-renders (visibility flips while scrolling) skip the row. Theme
 // and language still reach it through its own hooks.
-const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress }: {
+export const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visibility, boosted, onStatsPress, license, downloads }: {
   createdAt?: string;
+  /** The post's license id. A Creative Commons one shows a pill that opens its deed. */
+  license?: string;
+  /** People who saved its photo, each once. Shown once anyone has. */
+  downloads?: number;
   /** Your own post: the count becomes a pill that opens its stats. */
   onStatsPress?: () => void;
   /** Paid boost slot: says so in words, right after the time. */
@@ -439,6 +448,13 @@ const PostMetaItems = memo(function PostMetaItems({ createdAt, icon, count, visi
           </Text>
         </>
       ) : null}
+      {typeof downloads === "number" && downloads > 0 ? (
+        <>
+          <Icon name="Download" size={13} color={iconColor} />
+          <Text style={label} accessibilityLabel={t("postStats.downloadsAria", { n: formatCount(downloads) })} testID="post-downloads">{formatCount(downloads)}</Text>
+        </>
+      ) : null}
+      <PostLicensePill license={license} color={iconColor} />
     </>
   );
 });
@@ -504,6 +520,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   flat = false,
   cinematic = false,
   topChromeInset = 0,
+  firstInFeed = false,
   hideDivider = false,
   stage: stageProp = false,
   onStageAnchor,
@@ -859,6 +876,14 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     () => (isLive ? extractReplayUrl(stream) : undefined),
     [isLive, stream],
   );
+  const replayKey = !isCurrentlyLive && replayUrl ? replayUrl : undefined;
+  const posterAspect = useMediaAspect(replayKey && hasThumb ? thumbnail : undefined, replayKey);
+  const [replaySize, setReplaySize] = useState<{ url: string; ratio: number }>();
+  const onReplayAspect = useCallback((url: string, ratio: number) => {
+    rememberVideoAspect(url, ratio);
+    setReplaySize({ url, ratio });
+  }, []);
+  const replayAspect = replaySize && replaySize.url === replayKey ? clampAspect(replaySize.ratio) : posterAspect;
   const livePlayableUrl = isCurrentlyLive ? livePreviewUrl : replayUrl || null;
 
   // --- Live stats ---
@@ -1091,7 +1116,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const handleSubscribePress = useCallback(() => {
     const id = username || minterAddress;
     if (!id) return;
-    showUserProfile(id);
+    showUserProfile(id, DIGITAL_PURCHASES_ENABLED ? { source: "subscription-gate" } : undefined);
   }, [username, minterAddress, showUserProfile]);
 
   // Stable handlers so the memo'd header, caption and action bar keep their
@@ -1496,6 +1521,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // the feed, the post slid up into the top half (see feedSplitComments).
   const feedSplit = useFeedSplitComments();
   const splitComments = !!feedSplit && !desk;
+  // Window y of the post's bottom while its split comments are open.
+  const [splitTopY, setSplitTopY] = useState<number | undefined>(undefined);
   const handleCommentPress = useCallback(() => {
     if (onCommentPressProp) {
       onCommentPressProp();
@@ -1506,8 +1533,16 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     } else if (tokenId != null) {
       // Feed comment taps open the comments over the feed; the post page
       // only opens when the post itself is tapped.
-      if (splitComments) feedSplit?.bringToTop();
-      setShowComments(true);
+      if (splitComments && feedSplit) {
+        // Open once the post's landing spot is known, so the sheet starts
+        // right under it and the next post never peeks through the gap.
+        feedSplit.bringToTop((bottomY) => {
+          setSplitTopY(bottomY);
+          setShowComments(true);
+        });
+      } else {
+        setShowComments(true);
+      }
     }
   }, [tokenId, onCommentPressProp, isLive, handleCardPress, setShowComments, splitComments, feedSplit]);
 
@@ -2161,7 +2196,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       downloadTitle={localTitle || "video"}
       isContentGated={isActuallyGated}
       isPPVLocked={isActuallyLockedPPV}
-      ppvPreviewReady={DIGITAL_PURCHASES_ENABLED && item.ppvPreview?.ready === true}
+      ppvPreviewReady={TOKEN_SPENDING_ENABLED && item.ppvPreview?.ready === true}
       isHoldingsLocked={isActuallyLockedHoldings}
       isBountyLocked={false}
       isSubLocked={isActuallySubGated}
@@ -2183,7 +2218,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       onPress={handleCardPress}
       onOpenViewer={videoViewerReady ? handleVideoViewerPress : undefined}
       onTapReaction={handleVideoTapReaction}
-      onPPVPress={DIGITAL_PURCHASES_ENABLED ? handlePPVPress : undefined}
+      onPPVPress={TOKEN_SPENDING_ENABLED ? handlePPVPress : undefined}
       onLockPress={openHoldGate}
       onBountyPress={handleBountyBadgePress}
     />
@@ -2221,8 +2256,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       // The grey backing is a plain view inside: as the pressable's own fill,
       // the theme pass that styles neutral pressables as buttons gave the
       // whole screen the theme's control frame, a border around the picture.
-      className={cinematicMedia ? "relative w-full overflow-hidden" : "relative w-full h-48 rounded-xl overflow-hidden"}
-      style={cinematicMedia ? { height: Math.round((SCREEN_WIDTH * 9) / 16) } : undefined}
+      className={cinematicMedia ? "relative w-full overflow-hidden" : "relative w-full rounded-xl overflow-hidden"}
+      style={replayKey ? { aspectRatio: replayAspect } : { height: liveMediaHeight }}
     >
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#27272a" }]} />
       {livePlayableUrl && !isActuallyGated ? (
@@ -2236,6 +2271,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           isOwner={!!isOwnerPost}
           paused={livePaused}
           onViewerCount={onLiveViewerCount}
+          onReplayAspect={replayKey ? onReplayAspect : undefined}
           url={livePlayableUrl}
           thumbnail={hasThumb ? thumbnail : undefined}
           active={isVisible && isAutoplayActive && !livePaused}
@@ -2298,7 +2334,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           </Text>
         </View>
       )}
-      {DIGITAL_PURCHASES_ENABLED && isPayPerView && (
+      {TOKEN_SPENDING_ENABLED && isPayPerView && (
         <View
           className="absolute z-10 bg-blue-600"
           style={{
@@ -2432,7 +2468,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
 
   // Owners and already-entitled viewers can still read their PPV content.
   // Only unavailable purchases and reward entries are omitted on iOS.
-  if (isPostHiddenByStorefront(DIGITAL_PURCHASES_ENABLED, accessInfo, isBounty, ppvUnlocked)) {
+  if (isPostHiddenByStorefront(DIGITAL_PURCHASES_ENABLED, accessInfo, isBounty, ppvUnlocked, TOKEN_SPENDING_ENABLED)) {
     return null;
   }
 
@@ -2476,7 +2512,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onInfo: handleInfoPress,
           onComment: handleCommentPress,
           onShare: handleOpenShare,
-          onTip: (DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
+          onTip: (TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
           onShowReactionInfo: isOwnerPost ? handleShowReactionInfo : undefined,
           onUserPress: handleUserPress,
         };
@@ -2500,7 +2536,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       onComment={handleCommentPress}
       onCommentPressIn={handleCommentPressIn}
       onShare={handleOpenShare}
-      onTip={(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
+      onTip={(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
       tokenId={tokenId}
       viewerAddress={userAddress}
       onSave={handleSavePress}
@@ -2538,6 +2574,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           forKids={localForKids}
           postCreator={{ address: minterAddress, displayName, username }}
           split={splitComments}
+          splitTopY={splitComments ? splitTopY : undefined}
         />
       )}
 
@@ -2553,7 +2590,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       )}
 
-      {(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && showTipModal && minterAddress && !minterUser?.hideBadgeAndBalance ? (
+      {(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && showTipModal && minterAddress && !minterUser?.hideBadgeAndBalance ? (
         <GlassTipSheet
           visible={showTipModal}
           onClose={() => setShowTipModal(false)}
@@ -2565,7 +2602,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       ) : null}
 
-      {DIGITAL_PURCHASES_ENABLED && showPPVModal && isPayPerView && tokenId != null && minterAddress ? (
+      {TOKEN_SPENDING_ENABLED && showPPVModal && isPayPerView && tokenId != null && minterAddress ? (
         <PPVSheet
           visible={showPPVModal}
           onClose={() => setShowPPVModal(false)}
@@ -2579,7 +2616,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         />
       ) : null}
 
-      {DIGITAL_PURCHASES_ENABLED && showBountyModal && isBounty && tokenId != null && (
+      {TOKEN_SPENDING_ENABLED && showBountyModal && isBounty && tokenId != null && (
         <BountyInfoSheet
           chainId={(item as any).chainId || streamInfo?.addBountyChainId || 56}
           visible={showBountyModal}
@@ -2644,6 +2681,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           currentForKids={localForKids}
           currentSpoilerText={edits.spoilerText ?? item.spoilerText}
           currentQuotePolicy={edits.quotePolicy ?? item.quotePolicy}
+          currentLicense={edits.license ?? item.license}
           currentReplyPolicy={edits.replyPolicy ?? item.replyPolicy}
           currentVisibility={edits.visibility ?? ((item as any).justMe ? "self" : (item.visibility as any))}
           currentLayout={postLayout === "comic" ? "comic" : null}
@@ -2670,7 +2708,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             onRepost: isPublicPost ? handleConfirmRepost : undefined,
             onUndoRepost: handleUndoRepost,
             onQuote: isPublicPost && ((edits.quotePolicy ?? item.quotePolicy) !== "nobody" || !!isOwnerPost) ? handleQuotePress : undefined,
-            onTip: !isOwnerPost && (DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
+            onTip: !isOwnerPost && (TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
             text: [localTitle, captionText].filter(Boolean).join("\n\n"),
             look: menuHost?.look,
           } : undefined}
@@ -2681,17 +2719,17 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           // Boosts spend badge allowances, which come from holding tokens, so
           // the iPhone app leaves them out (App Store 3.1.1).
           onBoostPress={
-            DIGITAL_PURCHASES_ENABLED && isOwnerPost && isSignedIn ? () => setShowBoost(true) : undefined
+            TOKEN_SPENDING_ENABLED && isOwnerPost && isSignedIn ? () => setShowBoost(true) : undefined
           }
           onGiftBoostPress={
-            DIGITAL_PURCHASES_ENABLED && !isOwnerPost && isSignedIn && canGiftBoost
+            TOKEN_SPENDING_ENABLED && !isOwnerPost && isSignedIn && canGiftBoost
               ? () => setShowBoost(true)
               : undefined
           }
           onTranslatePress={handleTranslate}
           onTranslateImagePress={hasImages ? handleTranslateImage : undefined}
           canCast={isVideo && !isLive && !isActuallyGated && !matureGate.isGated}
-          onDownloadImage={canDownloadImage ? () => void downloadGalleryImage(galleryImages, String(tokenId)) : undefined}
+          onDownloadImage={canDownloadImage ? () => void downloadGalleryImage(galleryImages, String(tokenId)).then((saved) => { if (saved) reportPostDownload(tokenId); }) : undefined}
           onDownloadVideo={isVideo && !isLive && !isActuallyGated && !matureGate.isGated
             ? () => { const url = postFileUrl; if (url) void downloadVideo({ url, title: localTitle || "video", username: minterUser?.username || item.minterUsername }); }
             : undefined}
@@ -2755,7 +2793,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             ? () => requireAuth(() => navigation.navigate(ScreenNames.LiveChat, { sharedLiveTokenId: String(tokenId) }))
             : undefined}
           onShareAsImage={handleSharePress}
-          onShareToMoment={isLive && isPublicPost && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
+          // Any public post the ⋯ menu could put on a Moment, not just lives.
+          onShareToMoment={isPublicPost && canShareToMoment(item) && /^\d+$/.test(String(tokenId))
             ? () => requireAuth(() => openPostMoment(Number(tokenId)))
             : undefined}
           embedTokenId={isPublicPost ? tokenId : undefined}
@@ -2844,7 +2883,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 onBoostedPress={goToSuperPowers}
                 avatarUrl={avatar} displayName={displayName} username={username} address={minterAddress}
                 badgeImage={badgeImg} onUserPress={handleUserPress} onMenuPress={handleOpenOptions}
-                onBoostPress={DIGITAL_PURCHASES_ENABLED && isOwnerPost && isSignedIn && tokenId != null ? handleBoostPress : undefined}
+                onBoostPress={TOKEN_SPENDING_ENABLED && isOwnerPost && isSignedIn && tokenId != null ? handleBoostPress : undefined}
                 isHidden={isHidden}
               />
               <PostTapSurface resetKey={postKey} immediatePress={!textOnly} onPressIntent={warmPost} onReaction={handleVideoTapReaction} onPress={disablePress ? undefined : handleCaptionPress} onHold={holdMenu}>
@@ -2864,7 +2903,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               <ShopBoard key={postKey} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-                  <PostMetaItems createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+                  <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
                   {showTranslate && <TranslateButton isTranslated={isTranslated} isLoading={translating} detectedLanguage={translationSourceLang} onTranslate={handleTranslate} onShowOriginal={handleShowOriginal} inline />}
                 </View>
                 {actionBar}
@@ -2993,7 +3032,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           />
         )}
         <View className="flex-row flex-wrap items-center gap-3 pt-2" testID="post-stage-meta">
-          <PostMetaItems createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"} count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+          <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"} count={formatCompactNumber(views)} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
           {showTranslate && (
             <TranslateButton
               isTranslated={isTranslated}
@@ -3027,7 +3066,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             reactionCounts={reactionCounts}
             onComment={handleCommentPress}
             onShare={handleOpenRepostSheet}
-            onTip={(DIGITAL_PURCHASES_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
+            onTip={(TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined}
             tokenId={tokenId}
             viewerAddress={userAddress}
             onSave={handleSavePress}
@@ -3117,7 +3156,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
                 onUserPress={handleUserPress}
                 onMenuPress={handleOpenOptions}
                 onBoostPress={
-                  DIGITAL_PURCHASES_ENABLED && isOwnerPost && isSignedIn && tokenId != null
+                  TOKEN_SPENDING_ENABLED && isOwnerPost && isSignedIn && tokenId != null
                     ? handleBoostPress
                     : undefined
                 }
@@ -3237,7 +3276,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               onUserPress={handleUserPress}
               onMenuPress={handleOpenOptions}
               onBoostPress={
-                DIGITAL_PURCHASES_ENABLED && isOwnerPost && isSignedIn && tokenId != null
+                TOKEN_SPENDING_ENABLED && isOwnerPost && isSignedIn && tokenId != null
                   ? handleBoostPress
                   : undefined
               }
@@ -3351,7 +3390,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         </View>
         {(
           <View style={{ paddingHorizontal: CINEMATIC_TEXT_INSET, paddingTop: 8, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-            <PostMetaItems createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
+            <PostMetaItems downloads={item.downloads} license={edits.license ?? item.license} createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats} icon="Eye" count={`${formatCompactNumber(views)}${isWatchedVideo ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ""}`} visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)} />
             {translateButton}
           </View>
         )}
@@ -3406,8 +3445,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         // Thin line mode: no bento in any theme. The card keeps the bento's
         // outer box (the width of the feed's top pill), drops its 12pt side
         // inset so the content reaches where the bento edge was, and draws one
-        // line along its bottom with 18pt of room either side.
-        paddingTop: 18,
+        // line along its bottom. The first post needs less space above it.
+        paddingTop: firstInFeed ? 10 : 18,
         paddingHorizontal: 0,
         paddingBottom: 18,
         borderBottomWidth: hideDivider ? 0 : 1,
@@ -3475,7 +3514,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         onUserPress={handleUserPress}
         onMenuPress={postVideo ? undefined : handleOpenOptions}
         onBoostPress={
-          DIGITAL_PURCHASES_ENABLED && !postVideo && isOwnerPost && isSignedIn && tokenId != null
+          TOKEN_SPENDING_ENABLED && !postVideo && isOwnerPost && isSignedIn && tokenId != null
             ? handleBoostPress
             : undefined
         }
@@ -3625,6 +3664,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             labelled; printed here it read as the view count and undercounted
             by an order of magnitude. */}
         <PostMetaItems
+          downloads={item.downloads}
+          license={edits.license ?? item.license}
           createdAt={createdAt || undefined} boosted={isBoosted} onStatsPress={openStats}
           visibility={edits.visibility === "self" ? "direct" : (edits.visibility ?? item.visibility)}
           icon={isAudioPost ? "Headphones" : isLive ? "Radio" : "Eye"}

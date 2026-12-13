@@ -22,6 +22,7 @@ import FeedCard, { resolveContentType } from "../components/Home/FeedCard";
 import { FEED_BENTO_RADIUS } from "../libs/feed-image-layout";
 import { PostBgLayer, ProfilePostBgArtContext } from "../components/Profile/PostBackground";
 import { gridTileKind } from "../components/Profile/ProfileGridTile";
+import { seenPercent, useReadTime } from "../libs/read-time";
 import { useAuthorPostBg } from "../components/Profile/useAuthorPostBg";
 import { authorThreadFirst, byThreadOrder, isAuthorThreadRoot, selectAuthorThreadIds } from "../libs/author-thread";
 import AuthorThreadBlock from "../components/Comments/AuthorThreadBlock";
@@ -30,13 +31,13 @@ import { takePendingFeedComments } from "../libs/feedPostHost";
 import type { TranslateToggle } from "../components/ui/TranslateButton";
 import CommentMenuHost, { useCommentMenu } from "../components/Comments/CommentMenuHost";
 import { useHoldLift } from "../components/ui/HoldSheet";
-import Reanimated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Reanimated, { LinearTransition, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { DrawerOpenOverride, useDrawerActions } from "../context/DrawerContext";
 import CommentMediaPreview from "../components/Comments/CommentMediaPreview";
 import CommentTabRow, { type CommentSort } from "../components/Comments/CommentTabRow";
 import { readCommentSort, saveCommentSort } from "../libs/comment-sort-pref";
-import { COMPOSER, composerStyles } from "../components/Comments/composerLayout";
+import { COMPOSER } from "../components/Comments/composerLayout";
 import { useGrowingTextInput } from "../hooks/useGrowingTextInput";
 import type { MediaAttachment } from "../components/Comments/CommentMediaPreview";
 import { useVoiceRecorder, VoiceNoteRecordingOverlay } from "../components/Comments/VoiceNoteRecorder";
@@ -87,12 +88,17 @@ import { FrostedContent } from "../components/ui/FrostedBackdrop";
 import { peekProfileFeedOrigin } from "../libs/profileFeedOrigin";
 import { avatarRadius } from "../libs/avatar-shape";
 import EarnNftStrip from "../components/Earn/EarnNft";
+import { focusWithKeys } from "../libs/focusWithKeys";
 
 /** The post page's phone layout ("Stage") applies below web's sm breakpoint. */
 export const POST_STAGE_MAX_WIDTH = 640;
 
 // Minimal composer field: still reads as an input, but by outline alone.
 const MINIMAL_INPUT_LINE = "rgba(255,255,255,0.10)";
+// Tools inside the comment box: no tile of their own, only Send is filled.
+const BARE_TOOL = { width: 36, height: 36, borderRadius: 10, alignItems: "center" as const, justifyContent: "center" as const };
+// The box and its tool row ease to each new height as lines are added.
+const COMPOSER_GROW = LinearTransition.duration(160);
 
 /** A comment plus how deep it sits in the thread (0 = top-level, 1 = direct reply, …). */
 type ThreadedComment = Comment & { depth: number };
@@ -158,7 +164,7 @@ const styles = StyleSheet.create({
   postBgHost: { borderRadius: FEED_BENTO_RADIUS, overflow: "hidden" },
   // The flat text post spans the screen; on a backdrop it gets the feed's gutter.
   postBgHostFlat: { marginHorizontal: 8, marginTop: 4 },
-  postBgVeil: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.42)" },
+  postBgVeil: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.6)" },
 });
 
 const threadLineStyles = StyleSheet.create({
@@ -414,7 +420,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   );
   const [editingComment, setEditingComment] = useState<Comment | null>(null);
   const [inputText, setInputText] = useDraftState(editingComment ? `comment:${tokenId}:edit:${editingComment.id}` : `comment:${tokenId}:text`, editingComment?.content ?? restoredDraft?.text ?? "");
-  const growingInput = useGrowingTextInput(inputText);
+  const growingInput = useGrowingTextInput(inputText, 20, 100);
   const mentions = useMentions(inputText, setInputText);
   const [posting, setPosting] = useState(false);
   /** Root comment ids whose full reply thread the reader has opened. */
@@ -532,22 +538,12 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   });
 
 
-  // The paperclip: a photo, a video or an audio file.
-  const { openAttachPicker, attachSheet } = useCommentAttachPicker(
-    useCallback((media: MediaAttachment) => setMediaAttachment(media), []),
-  );
-  const handlePickImage = useCallback(async () => {
-    if (!requireAuth) return;
-    // Typed text is kept — see handleVoiceRecordingComplete.
-    requireAuth(async () => openAttachPicker());
-  }, [requireAuth, openAttachPicker]);
 
   const handleOpenGifPicker = useCallback(() => {
     if (!requireAuth) return;
     requireAuth(() => keyboardSwap.swapTo(() => setGifPickerVisible(true)));
   }, [requireAuth, keyboardSwap]);
 
-  const gifPress = useMemo(() => keyboardSwap.pressProps(handleOpenGifPicker), [keyboardSwap, handleOpenGifPicker]);
 
   const handleGifPicked = useCallback((url: string) => {
     setGifPickerVisible(false);
@@ -595,6 +591,24 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     keyboardSwap.restore();
   }, [keyboardSwap]);
 
+  // The paperclip holds everything you can add: a photo, video or audio file,
+  // a GIF or an emoji. One button in the box instead of three.
+  const attachExtras = useMemo(() => [
+    { key: "gif", icon: "Film" as const, label: t("comments.addGif"), onPress: handleOpenGifPicker },
+    { key: "emoji", icon: "Smile" as const, label: t("comments.addEmoji"), onPress: handleOpenEmojiPicker },
+  ], [t, handleOpenGifPicker, handleOpenEmojiPicker]);
+  const { openAttachPicker, attachSheet } = useCommentAttachPicker(
+    useCallback((media: MediaAttachment) => setMediaAttachment(media), []),
+    { extra: attachExtras },
+  );
+  const handlePickImage = useCallback(async () => {
+    if (!requireAuth) return;
+    // Typed text is kept — see handleVoiceRecordingComplete.
+    requireAuth(async () => openAttachPicker());
+  }, [requireAuth, openAttachPicker]);
+  // Typing, replying or editing: text on top, tools along the bottom.
+  const composerOpen = inputText.length > 0 || !!replyTo || !!editingComment;
+
   const handleRemoveMedia = useCallback(() => {
     setMediaAttachment(null);
   }, []);
@@ -612,6 +626,8 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   // Where that section starts is worked out from the end of the list: it is the
   // last thing in the footer, above only the bottom padding.
   const scrollGeom = useRef({ y: 0, viewport: 0, content: 0, continuation: 0 });
+  // Set once the read-time hook below exists; scrolling counts as reading.
+  const markReadActiveRef = useRef<() => void>(() => {});
   const stageLayoutRef = useRef(stageLayout);
   stageLayoutRef.current = stageLayout;
   // Where the tab row sits in the list, and whether it has scrolled under the
@@ -642,6 +658,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   }, [listBottomPadding, morePostsGate]);
   const handleListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollGeom.current.y = e.nativeEvent.contentOffset.y;
+    markReadActiveRef.current();
     updatePastComments();
     const y = e.nativeEvent.contentOffset.y;
     if (stageLayoutRef.current) {
@@ -858,7 +875,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       }
     }
     setComposerAsked(true);
-    requestAnimationFrame(() => inputRef.current?.focus());
+    focusWithKeys(() => inputRef.current);
   }, [comments, setReplyTo]);
 
   /**
@@ -930,6 +947,22 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
     return !!address && !!minter && minter === address.toLowerCase();
   }, [item, address]);
 
+  // Text and photo posts: time on this screen and how far down the post the
+  // reader got, for the creator's Post Info. Never the creator's own visits.
+  const screenFocused = useIsFocused();
+  const readKind = item && !(item as any).isRepost ? gridTileKind(item) : null;
+  const readTracked = screenFocused && !isOwnThread && (readKind === "text" || readKind === "photo" || readKind === "article");
+  const markReadActive = useReadTime(item?.tokenId ?? tokenId, readTracked, () => {
+    const g = scrollGeom.current;
+    // The post ends where the comment tabs start; with no comments, where
+    // "More posts" starts.
+    const bodyEnd = tabRowY.current > 0
+      ? tabRowY.current
+      : g.content > 0 ? g.content - listBottomPadding - g.continuation : 0;
+    return seenPercent(g.y, g.viewport, bodyEnd);
+  });
+  markReadActiveRef.current = markReadActive;
+
   /**
    * Pin a comment to the top of your own thread, or take the pin off.
    *
@@ -974,7 +1007,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   const handleStartEdit = useCallback((comment: Comment) => {
     setEditingComment(comment);
     setComposerAsked(true);
-    requestAnimationFrame(() => inputRef.current?.focus());
+    focusWithKeys(() => inputRef.current);
   }, []);
 
   const handleContextLike = useCallback(async (contextComment: Comment) => {
@@ -1141,7 +1174,7 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
       setEditingComment(null);
       setReplyTo(null);
       setComposerAsked(true);
-      requestAnimationFrame(() => inputRef.current?.focus());
+      focusWithKeys(() => inputRef.current);
     },
     onSaveOrder: async (ids: string[]) => {
       const author = threadCreator!.toLowerCase();
@@ -1688,7 +1721,9 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
   // Opened from a profile tab: the posts under this one are that tab's next
   // posts, and they keep loading as the reader scrolls.
   const profileFeed = useMemo(() => peekProfileFeedOrigin(tokenId), [tokenId]);
-  const autoMorePosts = leanPost || !!profileFeed;
+  // Every post: more posts load as the reader nears the end (a spinner shows
+  // while they come), never behind a "Load more posts" button.
+  const autoMorePosts = !!item;
   const [morePostsSignal, setMorePostsSignal] = useState(0);
   const handleEndReached = useCallback(() => {
     if (autoMorePosts) setMorePostsSignal(n => n + 1);
@@ -2140,7 +2175,10 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
               sending={mediaPosting}
             />
           ) : (
-            /* Standard input row */
+            /* Same box as the comments sheet: one row while empty, then the
+               text on top (two to five lines, then it scrolls) with one tool
+               row along the bottom. The paperclip holds photo, video, audio,
+               GIF and emoji. */
             <View
               className="flex-row items-end"
               style={{ gap: COMPOSER.gap, padding: COMPOSER.gutter }}
@@ -2149,20 +2187,24 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
                 uri={userAvatar && userAvatar !== "default-avatar" ? userAvatar : undefined}
                 size={32}
                 name={user?.displayName || user?.username}
-                style={{ marginBottom: (COMPOSER.control - 32) / 2 }}
+                style={{ marginBottom: (COMPOSER.control + 4 - 32) / 2 }}
               />
-              <View
-                className={isMinimal ? "flex-1 flex-row border" : "flex-1 flex-row bg-theme-neutrals-800/60 border border-theme-neutrals-700"}
+              <Reanimated.View
+                layout={COMPOSER_GROW}
                 style={{
-                  ...(isMinimal ? { borderColor: MINIMAL_INPUT_LINE } : null),
-                  ...(stage ? { backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 0 } : null),
-                  // `center`, not `flex-end`: one line of 14px text is ~18 tall in a
-                  // 40 box. Once the text wraps, the box grows and this is moot.
-                  alignItems: "center",
+                  flex: 1,
+                  minWidth: 0,
+                  flexDirection: composerOpen ? "column" : "row",
+                  alignItems: composerOpen ? "stretch" : "center",
+                  backgroundColor: stage ? "rgba(255,255,255,0.04)" : isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
+                  borderWidth: stage ? 0 : 1,
+                  borderColor: isMinimal ? MINIMAL_INPUT_LINE : "rgba(255,255,255,0.10)",
                   borderRadius: COMPOSER.radius,
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  minHeight: COMPOSER.control,
+                  paddingLeft: 12,
+                  paddingRight: composerOpen ? 12 : 4,
+                  paddingTop: composerOpen ? 10 : 2,
+                  paddingBottom: composerOpen ? 6 : 2,
+                  minHeight: COMPOSER.control + 4,
                 }}
               >
                 <TextInput
@@ -2186,13 +2228,13 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
                           : t("comments.inputPlaceholder")
                   }
                   placeholderTextColor={theme.colors.mutedForeground}
-                  className="flex-1 text-sm text-theme-neutrals-100"
                   style={{
+                    ...(composerOpen ? { alignSelf: "stretch" as const } : { flex: 1, minWidth: 0 }),
                     color: theme.colors.foreground,
-                    // Seven lines of 14px text before it starts scrolling. The
-                    // send control is a sibling, not an overlay, so the box is
-                    // free to grow into the row.
-                    ...growingInput.sizeStyle(),
+                    fontSize: 15,
+                    lineHeight: 20,
+                    // Two lines tall once open, five lines before it scrolls.
+                    ...growingInput.sizeStyle(composerOpen ? 40 : 0),
                     paddingVertical: 0,
                     // Android multiline inputs top-align regardless of the parent.
                     textAlignVertical: inputText.length ? "top" : "center",
@@ -2201,92 +2243,79 @@ function FeedDetailContent({ embeddedTokenId, onEmbeddedClose, bottomInset = 0 }
                   // No returnKeyType="send"/onSubmitEditing here on purpose: on a
                   // multiline field that turns the keyboard's return key into a
                   // post button, so a reply cannot be written across two lines.
-                  // Send is the button beside the field, as on the other surface.
                 />
-              </View>
-
-              {inputText.trim() || editingComment ? (
-                <View className="flex-row items-center" style={{ gap: COMPOSER.gap / 2 }}>
-                <Pressable
-                    onPress={handleEmojiPress}
-                    onTouchStart={handleEmojiTouchStart}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("comments.addEmoji")}
-                    style={composerStyles.iconControl}
+                {composerOpen ? (
+                  <Reanimated.View
+                    key="text-actions"
+                    layout={COMPOSER_GROW}
+                    style={{ flexDirection: "row", alignItems: "center", marginTop: 6, marginHorizontal: -6 }}
                   >
-                    <Text style={{ fontSize: 18 }}>🙂</Text>
-                  </Pressable>
-                <Pressable
-                  onPress={handleSendPress}
-                  onTouchStart={handleSendTouchStart}
-                  disabled={posting || !inputText.trim()}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("comments.postComment")}
-                  style={({ pressed }) => [
-                    composerStyles.iconControl,
-                    { backgroundColor: inputText.trim() ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
-                    pressed && { opacity: 0.7 },
-                  ]}
-                >
-                  {posting ? (
-                    <ActivityIndicator size="small" color="#010305" />
-                  ) : (
-                    <Icon
-                      name="Send"
-                      size={18}
-                      color={inputText.trim() ? "#010305" : theme.colors.mutedForeground}
-                    />
-                  )}
-                </Pressable>
-                </View>
-              ) : (
-                <View className="flex-row items-center" style={{ gap: COMPOSER.gap / 2 }}>
-                  <TouchableOpacity
-                    onPress={handlePickImage}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
-                    style={composerStyles.iconControl}
-                  >
-                    <Icon name="Paperclip" size={20} color={theme.colors.mutedForeground} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    {...gifPress}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("comments.addGif")}
-                    style={composerStyles.iconControl}
-                  >
-                    {/* A text glyph, not an icon — it only lines up with its neighbours
-                        because the box is sized explicitly rather than by padding. */}
-                    <Text className="text-xs font-bold text-theme-neutrals-400">GIF</Text>
-                  </TouchableOpacity>
-                  <Pressable
-                    onPress={handleEmojiPress}
-                    onTouchStart={handleEmojiTouchStart}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("comments.addEmoji")}
-                    style={composerStyles.iconControl}
-                  >
-                    {/* A text glyph, not an icon — same reasoning as GIF above: a
-                        thin line-art face reads smaller and washed-out next to a
-                        solid rectangle and a solid capsule in identical boxes. */}
-                    <Text style={{ fontSize: 18 }}>🙂</Text>
-                  </Pressable>
-                  <TouchableOpacity
-                    onPress={() => {
-                      Keyboard.dismiss();
-                      recorder.startRecording();
-                    }}
-                    activeOpacity={0.7}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("comments.recordVoice")}
-                    style={composerStyles.iconControl}
-                  >
-                    <Icon name="Mic" size={20} color={theme.colors.mutedForeground} />
-                  </TouchableOpacity>
-                </View>
-              )}
+                    {editingComment ? (
+                      <Pressable
+                        onPress={handleEmojiPress}
+                        onTouchStart={handleEmojiTouchStart}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("comments.addEmoji")}
+                        style={BARE_TOOL}
+                      >
+                        <Icon name="Smile" size={20} color={theme.colors.mutedForeground} />
+                      </Pressable>
+                    ) : (
+                      <Pressable
+                        onPress={handlePickImage}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
+                        style={BARE_TOOL}
+                      >
+                        <Icon name="Paperclip" size={20} color={theme.colors.mutedForeground} />
+                      </Pressable>
+                    )}
+                    <View style={{ flex: 1 }} />
+                    <Pressable
+                      onPress={handleSendPress}
+                      onTouchStart={handleSendTouchStart}
+                      disabled={posting || !inputText.trim()}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("comments.postComment")}
+                      style={({ pressed }) => [
+                        BARE_TOOL,
+                        { backgroundColor: inputText.trim() ? "#F9FBFF" : "rgba(255,255,255,0.1)" },
+                        pressed && { opacity: 0.7 },
+                      ]}
+                    >
+                      {posting ? (
+                        <ActivityIndicator size="small" color="#010305" />
+                      ) : (
+                        <Icon name="Send" size={17} color={inputText.trim() ? "#010305" : theme.colors.mutedForeground} />
+                      )}
+                    </Pressable>
+                  </Reanimated.View>
+                ) : (
+                  <View key="attachment-actions" style={{ flexDirection: "row", alignItems: "center" }}>
+                    <Pressable
+                      onPress={handlePickImage}
+                      hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("comments.attachMedia", { defaultValue: "Attach a photo, video or audio" })}
+                      style={BARE_TOOL}
+                    >
+                      <Icon name="Paperclip" size={20} color={theme.colors.mutedForeground} />
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        Keyboard.dismiss();
+                        recorder.startRecording();
+                      }}
+                      hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("comments.recordVoice")}
+                      style={BARE_TOOL}
+                    >
+                      <Icon name="Mic" size={20} color={theme.colors.mutedForeground} />
+                    </Pressable>
+                  </View>
+                )}
+              </Reanimated.View>
             </View>
           )}
         </View>

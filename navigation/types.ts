@@ -65,6 +65,12 @@ export type AppStackParamList = {
     mint?: boolean;
     /** Body text to open the composer with, e.g. a scheduled stage announcement. */
     initialText?: string;
+    /**
+     * Going live from an arcade game: opens on Live with "Playing <game>", the
+     * game's cover and the gaming category, and the producer shares the screen
+     * and offers "Back to game" once on air.
+     */
+    liveGame?: import('../libs/arcade-live').LiveGame;
     /** Pictures to open the composer with, e.g. an export from the editor. */
     images?: { uri: string; width: number; height: number; mimeType?: string }[];
     /** A video to open the composer with, e.g. an export from the editor. Duration in ms, like the picker's. */
@@ -96,6 +102,7 @@ export type AppStackParamList = {
     tokenId?: number;
     ingestUrl?: string;
     streamKey?: string;
+    game?: import('../libs/arcade-live').LiveGame;
   } | undefined;
   [ScreenNames.LiveViewer]: {
     startWithControlsHidden?: boolean;
@@ -194,7 +201,7 @@ export type AppStackParamList = {
   [ScreenNames.FollowList]: {
     address: string;
     username?: string;
-    initialTab?: 'followers' | 'following';
+    initialTab?: 'friends' | 'followers' | 'following' | 'lists';
     hideFollowers?: boolean;
     isOwnProfile?: boolean;
   };
@@ -278,7 +285,8 @@ export type AppStackParamList = {
   [ScreenNames.ConnectClaude]: undefined;
   [ScreenNames.Arcade]: undefined;
   /** `slug` keys into ARCADE_GAMES; an unknown one renders the "no such game" panel. */
-  [ScreenNames.ArcadeGame]: { slug: string; room?: string; symbol?: string; view?: string };
+  /** `onAir`: opened from the producer while live; the corner pill goes back to it. */
+  [ScreenNames.ArcadeGame]: { slug: string; room?: string; symbol?: string; view?: string; onAir?: boolean };
   [ScreenNames.ArcadeChessOnline]: undefined;
   /** `game` opens one board; without it, the lobby. */
   [ScreenNames.CorrespondenceChess]: { game?: string; play?: 'computer' } | undefined;
@@ -295,6 +303,7 @@ export type AppStackParamList = {
   [ScreenNames.StreamWich]: undefined;
   [ScreenNames.Gratitude]: { game?: string } | undefined;
   [ScreenNames.Debates]: { debate?: string } | undefined;
+  [ScreenNames.Moderation]: { tab?: string } | undefined;
   [ScreenNames.NftMarketPro]: { c?: string; tab?: string } | undefined;
   [ScreenNames.Spend]: { game?: string } | undefined;
   [ScreenNames.Chestard]: undefined;

@@ -1,3 +1,4 @@
+import { publicReplyUrl } from "../../config/links";
 import React, { memo, useCallback, useState } from "react";
 import { Platform } from "react-native";
 import { useAuthState } from "../../context/AuthContext";
@@ -143,7 +144,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
     try {
       let shareUrl = WEBSITE_LINK;
       if (tokenId && comment) {
-        shareUrl = `${WEBSITE_LINK}/app/post/${tokenId}?c=${comment.id}`;
+        shareUrl = publicReplyUrl(tokenId, comment.id);
       }
       await shareWithRef({ message: t("comments.shareMessage", { url: shareUrl }), url: shareUrl }, undefined, "comment");
     } catch (e) {

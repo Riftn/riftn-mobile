@@ -4,6 +4,7 @@ import ThemePanel from '../components/ui/ThemePanel';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { clock, soundMix, soundWindow, withSoundMix } from "../libs/soundWindow";
 import { readDraft } from "../libs/draft-cache";
+import { GAME_LIVE_CATEGORIES, gameCoverFile, type LiveGame } from '../libs/arcade-live';
 import { accountDraftKey, useDraftState } from '../hooks/useDraftState';
 import { DIGITAL_PURCHASES_ENABLED, IS_APP_STORE_BUILD, MATURE_CONTENT_ENABLED } from "../config/storefront";
 import { normalizeCategoryName } from "../libs/strings.util";
@@ -133,6 +134,7 @@ import DraftVideoProgress from "../components/Upload/DraftVideoProgress";
 import { startDraftVideo, cancelDraftVideo } from "../services/draftVideo";
 import { startDraftImage } from "../services/draftImage";
 import ChoiceRow from "../components/Upload/ChoiceRow";
+import { CC_LICENSE_NAMES, getDefaultLicense, parsePostLicense, type CcLicense, type PostLicense } from "../libs/post-license";
 import type { StudioResult, StudioTab } from "../components/Upload/PhotoStudio";
 import type { StudioEdits } from "../components/Upload/studioPaint";
 import type { FilterSettings } from "../libs/imageFilters";
@@ -156,7 +158,7 @@ import MultiPostSheet from "../components/Upload/MultiPostSheet";
 import QuotedPostEmbed from "../components/common/QuotedPostEmbed";
 import { enhanceText, suggestVideoMeta } from "../services/ai.service";
 import type { EnhanceMode, VideoSuggestions } from "../services/ai.service";
-import { coverSuggestionTimes, frameDataUrls, grabFrames, hasHashtag, withHashtags, withoutHashtag } from "../libs/video-suggest";
+import { frameDataUrls, suggestFrameTimes, grabFrames, hasHashtag, withHashtags, withoutHashtag } from "../libs/video-suggest";
 import SuggestedCovers from "../components/Upload/SuggestedCovers";
 import PlanFormSheet from "../components/Subscription/PlanFormSheet";
 import { useQueryClient } from "@tanstack/react-query";
@@ -356,6 +358,7 @@ export default function UploadScreen() {
   const incomingQuotedTokenId = route.params?.quotedTokenId;
   const incomingQuotedPost = route.params?.quotedPost as Record<string, any> | undefined;
   const incomingInitialText = route.params?.initialText;
+  const liveGame = route.params?.liveGame as LiveGame | undefined;
   const incomingImages = route.params?.images;
   const incomingVideo = route.params?.video;
   const incomingAudio = route.params?.audio;
@@ -435,6 +438,15 @@ export default function UploadScreen() {
   const [writing, setWriting] = useState(false);
   const startWriting = useCallback(() => setWriting(true), []);
   const stopWriting = useCallback(() => setWriting(false), []);
+  // Only while the keys are up: Android's back key hides the keyboard but
+  // leaves the cursor in the text, and the options stayed squeezed into one
+  // row on a mostly empty screen (Requests board).
+  const [keysUp, setKeysUp] = useState(() => Keyboard.isVisible?.() ?? false);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", () => setKeysUp(true));
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setKeysUp(false));
+    return () => { shown.remove(); hidden.remove(); };
+  }, []);
   const { drafts, saveDraft, deleteDraft } = useDrafts(authUser?.address);
 
   const avatarUri = useMemo(
@@ -447,7 +459,7 @@ export default function UploadScreen() {
   // for everything else via the "Title" switch in the extras section.
   const sharedVideoId = route.params?.sharedVideoId;
   const sharedPhotoId = route.params?.sharedPhotoId;
-  const newPostScope = playlistUpload ? `playlist:${playlistUpload.id}:${incomingAudio?.name}` : sharedPhotoId ? `shared-photo:${sharedPhotoId}` : sharedVideoId ? `shared-video:${sharedVideoId}` : "new";
+  const newPostScope = liveGame ? `live-game:${liveGame.slug}` : playlistUpload ? `playlist:${playlistUpload.id}:${incomingAudio?.name}` : sharedPhotoId ? `shared-photo:${sharedPhotoId}` : sharedVideoId ? `shared-video:${sharedVideoId}` : "new";
   const draftScope = `post:${incomingDraft?.id ?? (incomingQuotedTokenId ? `${route.params?.lyricSong ? "song" : "quote"}:${incomingQuotedTokenId}` : newPostScope)}`;
   const [bodyText, setBodyText] = useDraftState(draftScope + ":bodyText", "");
   const bodyMentions = useMentions(bodyText, setBodyText);
@@ -552,6 +564,10 @@ export default function UploadScreen() {
   const [quotePolicy, setQuotePolicy] = useState<"public" | "followers" | "nobody">("public");
   // Who may reply. Anyone, unless the creator narrows it.
   const [replyPolicy, setReplyPolicy] = useState<"public" | "followers" | "following" | "mentioned">("public");
+  // How others may reuse it. null follows the account's default license
+  // (Settings > Privacy), so a change there reaches an open composer.
+  const [licenseChoice, setLicense] = useState<PostLicense | null>(null);
+  const license: PostLicense = licenseChoice ?? getDefaultLicense(authUser?.customs as Record<string, unknown> | undefined);
   // Who may see the post. Everyone, unless the creator narrows it; fixed once posted.
   const [visibility, setVisibility] = useState<"public" | "followers" | "direct" | "self">("public");
   // Hold menu on a photo tile (index), or null.
@@ -1061,6 +1077,21 @@ export default function UploadScreen() {
     setBodyText.initialize((prev) => (prev ? prev : incomingInitialText));
   }, [incomingInitialText, setBodyText]);
 
+  // Live from an arcade game: its name, its category and its cover are filled
+  // in, so going live is one tap. A draft for this game keeps what was typed.
+  const liveGameTitle = liveGame ? t('arcade.goLive.playing', { defaultValue: 'Playing {{game}}', game: liveGame.title }) : '';
+  useEffect(() => {
+    if (!liveGame) return;
+    setTitleText.initialize((prev) => (prev ? prev : liveGameTitle));
+    setCategories.initialize((prev) => (prev.length ? prev : GAME_LIVE_CATEGORIES));
+    let cancelled = false;
+    void gameCoverFile(liveGame.slug).then((uri) => {
+      if (!cancelled && uri) setLiveThumbnailUri((prev) => prev ?? uri);
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveGame?.slug]);
+
   // Pictures handed over by another surface, e.g. a design finished in the
   // editor. Same rule as the text above: they only fill an empty composer.
   useEffect(() => {
@@ -1122,6 +1153,7 @@ export default function UploadScreen() {
     if (incomingDraft.contentWarning !== undefined) setContentWarning(incomingDraft.contentWarning);
     if (incomingDraft.quotePolicy) setQuotePolicy(incomingDraft.quotePolicy);
     if (incomingDraft.replyPolicy) setReplyPolicy(incomingDraft.replyPolicy);
+    if (incomingDraft.license) setLicense(parsePostLicense(incomingDraft.license));
 
     // Restore images (we can only restore URIs — they may be stale)
     if (incomingDraft.imageUris.length > 0) {
@@ -1262,9 +1294,20 @@ export default function UploadScreen() {
       setIsEnhancing(true);
       try {
         const enhanced = await enhanceText(text, mode, styleId);
+        if (mode === "expand") {
+          // Expand rewrites the whole draft, so it can be taken back.
+          const before = bodyText;
+          setBodyText(enhanced.slice(0, DESCRIPTION_MAX));
+          toastWithAction("success", t("upload.expand.done"), t("upload.expand.undo"), () => setBodyText(before));
+          return;
+        }
         setBodyText(enhanced.slice(0, DESCRIPTION_MAX));
         toastSuccess(mode === "style" ? t("upload.styleApplied") : t("upload.textUpdated"));
       } catch (e: any) {
+        if (e?.code === "expand-unavailable") {
+          toastInfo(t("upload.expand.soon"));
+          return;
+        }
         toastError(e?.message || t("upload.textFailed"));
       } finally {
         setIsEnhancing(false);
@@ -1289,11 +1332,13 @@ export default function UploadScreen() {
     setVideoSuggestLoading(true);
     try {
       const dur = (pickedVideo.duration ?? 0) / 1000;
-      const times = dur >= 1 ? coverSuggestionTimes(dur, videoTrim?.start, videoTrim?.end) : [0];
+      const times = dur >= 1 ? suggestFrameTimes(dur, videoTrim?.start, videoTrim?.end) : [0];
       const shots = await grabFrames(pickedVideo.uri, times, Math.max(dur, 1), 0.7);
-      const frames = await frameDataUrls(shots.filter((x): x is string => !!x));
+      const kept = times.map((at, i) => ({ at, uri: shots[i] })).filter((x): x is { at: number; uri: string } => !!x.uri);
+      const frames = await frameDataUrls(kept.map((x) => x.uri));
+      const frameTimes = frames.length === kept.length ? kept.map((x) => x.at) : undefined;
       const draft = [titleText.trim(), bodyText.trim()].filter(Boolean).join("\n\n");
-      const result = await suggestVideoMeta(draft, frames, (i18next.language || "en").split("-")[0]);
+      const result = await suggestVideoMeta(draft, frames, (i18next.language || "en").split("-")[0], undefined, frameTimes);
       if (id === suggestRun.current) setVideoSuggestions(result);
     } catch {
       if (id === suggestRun.current) toastError(t("upload.suggest.failed"));
@@ -1598,10 +1643,12 @@ export default function UploadScreen() {
       hiddenLinkPreviews: closedLinksIn(hiddenLinkPreviews, bodyText),
       quotePolicy: quotePolicy !== "public" ? quotePolicy : undefined,
       replyPolicy: replyPolicy !== "public" ? replyPolicy : undefined,
+      // A live has nothing lasting to license.
+      license: license !== "all-rights-reserved" && !isLiveMode ? license : undefined,
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
+  }, [allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -1623,6 +1670,7 @@ export default function UploadScreen() {
         setContentWarning(null);
         setQuotePolicy("public");
         setReplyPolicy("public");
+        setLicense(null);
         setVisibility("public");
         setPickedAudio(null);
         setThumbnailUri(null);
@@ -1658,6 +1706,7 @@ export default function UploadScreen() {
 
   const getLivePayload = useCallback((): LiveUploadPayload => ({
     title: titleText,
+    game: liveGame,
     description: bodyText,
     categories,
     thumbnailUri: liveThumbnailUri,
@@ -1675,7 +1724,7 @@ export default function UploadScreen() {
     shopListingIds,
     postChainId: effectivePostChainId,
   }), [
-    titleText, bodyText, categories, liveThumbnailUri, liveSettings,
+    titleText, bodyText, categories, liveThumbnailUri, liveSettings, liveGame,
     monetization, effectiveShouldMint, isMature, shopLinks, shopListingIds, effectivePostChainId,
   ]);
 
@@ -2005,6 +2054,7 @@ export default function UploadScreen() {
         setContentWarning(null);
         setQuotePolicy("public");
         setReplyPolicy("public");
+        setLicense(null);
         setVisibility("public");
         setPickedVideo(null);
         setThumbnailUri(null);
@@ -2109,9 +2159,10 @@ export default function UploadScreen() {
     contentWarning,
     quotePolicy,
     replyPolicy,
+    license: licenseChoice ?? undefined,
     imageAlts: pickedImages.map((img) => img.description ?? null),
     videoAlt: pickedVideo?.description ?? null,
-  }), [bodyText, titleText, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy]);
+  }), [bodyText, titleText, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
 
   /** "Draft" button in top bar */
   const handleDraftButton = useCallback(() => {
@@ -3221,6 +3272,21 @@ export default function UploadScreen() {
         />
       )}
 
+      {/* License: off is all rights reserved, on offers Creative Commons.
+          Starts at the account's default, same as web. */}
+      {!isLiveMode && (
+        <ChoiceRow
+          icon="CreativeCommons"
+          label={t("postLicense.label")}
+          value={license}
+          offValue="all-rights-reserved"
+          offLabel={t("postLicense.allRightsReserved")}
+          options={(Object.keys(CC_LICENSE_NAMES) as CcLicense[]).map((id) => ({ value: id, label: CC_LICENSE_NAMES[id] }))}
+          onChange={(v) => setLicense(v as PostLicense)}
+          hint={t(`postLicense.desc.${license}`)}
+        />
+      )}
+
       {MATURE_CONTENT_ENABLED && (
         <View className="flex-row items-center justify-between py-3">
           <View className="flex-row items-center flex-1 mr-3">
@@ -4033,7 +4099,7 @@ export default function UploadScreen() {
       {!articleOptionsInline && (
         <View className="border-t border-white/10">
           <ScrollView
-            style={{ maxHeight: writing ? 72 : 180 }}
+            style={{ maxHeight: writing && keysUp ? 72 : 180 }}
             contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 4 }}
             nestedScrollEnabled
             keyboardShouldPersistTaps="handled"

@@ -9,13 +9,17 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { formatPostDate } from "../../../i18n/post-timestamp";
 import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import Avatar from "../../common/Avatar";
 import { getAvatarUrl } from "../../../libs/misc";
 import { getBestTimes, type PostStats, type PostWatchSummary } from "../../../services/post-stats.service";
 import { DIGITAL_PURCHASES_ENABLED } from "../../../config/storefront";
 import { TokenWord } from "../../common/TokenAmount";
 import { usePostStats } from "./PostStatsSheet";
+import ReachSources from "./ReachSources";
+import { rangeForDays, type StatsRange } from "../../../libs/reach-sources";
 import EarningsDashboard from "./EarningsDashboard";
+import { asReaction, reactionMeta } from "../../../libs/reactions";
 import { AreaChart, BadgeBreakdown, ChartLegend, SplitBar, StatTile, StatsCard, TileGrid, VsUsual, fmt, fmtDuration, s } from "./StatsParts";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
@@ -49,12 +53,14 @@ function WatchRow({ label, w }: { label: string; w: PostWatchSummary | null }) {
 }
 
 export type StatsPart = "all" | "overview" | "reach" | "audience" | "earnings";
-export type StatsRange = "7" | "30" | "all";
+export type { StatsRange };
 
 /** Last `range` days of a per-day series (the whole series for "all"). */
 export function sliceRange(values: number[] | undefined, range: StatsRange): number[] {
   const list = values ?? [];
-  return range === "all" ? list : list.slice(-Number(range));
+  if (range === "all") return list;
+  // Per-day series can't split a day: 24 hours reads as the last day.
+  return list.slice(-(range === "24h" ? 1 : Number(range)));
 }
 const sum = (list: number[]) => list.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
 
@@ -107,11 +113,58 @@ function RangeSummary({ daily, postedAt, range, part }: { daily: NonNullable<Pos
   );
 }
 
+/** Total time like "42h 10m", "12m" or "40s". */
+function fmtTotalTime(seconds: number): string {
+  const sec = Math.max(0, Math.round(seconds || 0));
+  if (sec < 60) return `${sec}s`;
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+/**
+ * Overview's top card: the post itself and the six numbers a creator wants
+ * first, so nobody has to open other tabs to know how it did.
+ */
+function AtAGlance({ data, views, post }: { data: PostStats; views?: number; post?: { title?: string | null; imageUrl?: string | null } }) {
+  const { t, i18n } = useTranslation();
+  const { reach, engagement, followers, money, usual } = data;
+  const reactors = engagement.likers ?? engagement.likes;
+  // Every action counts: reactions, comments, saves, reposts, quotes, shares.
+  const actions = reactors + engagement.comments + (engagement.saves || 0) + (engagement.reposts || 0) + (engagement.quotes || 0)
+    + (engagement.shares ? engagement.shares.signedIn + engagement.shares.signedOut : 0);
+  const rate = reach.people > 0 ? (actions / reach.people) * 100 : 0;
+  const earned = (money.tips || 0) + (money.ppvRevenue || 0);
+  const posted = formatPostDate(new Date(data.postedAt), i18n.language, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+  return (
+    <StatsCard title={t("postStats.atAGlance")}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        {post?.imageUrl ? <Image source={{ uri: post.imageUrl }} style={{ width: 56, height: 56, borderRadius: 8 }} contentFit="cover" /> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {post?.title ? <Text style={[s.muted, s.strong, { fontSize: 14, lineHeight: 19 }]} numberOfLines={2}>{post.title}</Text> : null}
+          <Text style={s.sub}>{t("postStats.postedOn", { date: posted })}</Text>
+        </View>
+      </View>
+      <TileGrid cols={2}>
+        <StatTile label={t("postStats.totalViews")} value={fmt(Math.max(views ?? 0, reach.plays))} sub={weightedPeople(t, reach.people)} />
+        <StatTile label={t("postStats.uniqueReach")} value={fmt(reach.people)} sub={<VsUsual value={reach.people} usual={usual?.people} />} />
+        <StatTile label={t("postStats.peopleReacted")} value={fmt(reactors)} sub={engagement.likers != null ? t("postStats.weightedLikes", { n: fmt(engagement.likes) }) : undefined} />
+        <StatTile label={t("postStats.engagementRate")} value={`${rate >= 10 ? Math.round(rate) : rate.toFixed(1)}%`} sub={t("postStats.engagementRateSub")} />
+        <StatTile label={t("postStats.newFollowers")} value={`+${fmt(followers.gained)}`} sub={t("postStats.afterWatching")} />
+        <StatTile label={t("postInfo.comments")} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
+      </TileGrid>
+      {DIGITAL_PURCHASES_ENABLED ? (
+        <StatTile label={t("postStats.totalEarned")} value={<>{earned.toLocaleString()} <TokenWord size={16} /></>} sub={t("postStats.totalEarnedSub")} />
+      ) : null}
+    </StatsCard>
+  );
+}
+
 /** Plain words on what each number counts. Tap to open. */
-function HowCounted() {
+function HowCounted({ opens = false }: { opens?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
-  const rows = ["howViews", "howWeighted", "howPlays", "howLikes", "howWatch", "howTaps", "howTips", "howDays"];
+  const rows = ["howViews", "howWeighted", opens ? "howOpens" : "howPlays", "howLikes", "howWatch", "howTaps", "howTips", "howDays"];
   return (
     <View style={s.card}>
       <Pressable onPress={() => setOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
@@ -125,8 +178,10 @@ function HowCounted() {
   );
 }
 
-export default function PostStatsSection({ tokenId, views, part = "all", range = "30" }: {
+export default function PostStatsSection({ tokenId, views, post, part = "all", range = "30" }: {
   tokenId: string | number;
+  /** Title and picture for the Overview's post preview. */
+  post?: { title?: string | null; imageUrl?: string | null };
   /** The post's view count, the same number its card shows. */
   views?: number;
   /** Which Post Info tab this is drawn on; "all" stacks every card. */
@@ -156,20 +211,26 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
   }
   const day = (d: number) => t(`postStats.day.${DAY_KEYS[d]}`);
   const likers = engagement.likers ?? null;
+  const playable = !!data.duration || ["video", "audio", "music", "live"].includes(String(data.postType || ""));
   const likeBoost = likers != null ? Math.max(0, engagement.likes - likers) : 0;
   const viewBoost = Math.max(0, reach.badgeWeight || 0);
+  // Photo posts, or anything someone has saved a picture of.
+  const downloads = engagement.downloads && (data.postType === "feed-images" || engagement.downloads.people > 0) ? engagement.downloads : null;
   const inOut = (v: { signedIn: number; signedOut: number }) => t("postStats.inOut", { in: fmt(v.signedIn), out: fmt(v.signedOut) });
 
   return (
     <View style={{ gap: 16 }} testID="post-stats-section">
+      {part === "overview" ? <AtAGlance data={data} views={views} post={post} /> : null}
+
       {part === "earnings" && data.earnings ? (
-        DIGITAL_PURCHASES_ENABLED ? <EarningsDashboard earnings={data.earnings} range={range} people={reach.people} /> : null
+        DIGITAL_PURCHASES_ENABLED ? <EarningsDashboard earnings={data.earnings} range={rangeForDays(range)} people={reach.people} /> : null
       ) : data.daily && (part === "overview" || part === "earnings") ? (
-        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
+        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={rangeForDays(range)} part={part} />
       ) : null}
 
       {show("reach") ? (
       <>
+      {part === "reach" && data.sources ? <ReachSources stats={data} range={range} /> : null}
       <StatsCard title={t("postStats.reach")}>
         <TileGrid cols={3}>
           {views != null ? (
@@ -179,10 +240,13 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
           )}
           <StatTile label={t("postStats.members")} value={fmt(reach.signedIn)} sub={t("postStats.signedIn")} />
           <StatTile label={t("postStats.visitors")} value={fmt(reach.signedOut)} sub={t("postStats.noAccount")} />
-          <StatTile label={t("postStats.plays")} value={fmt(reach.plays)} sub={t("postStats.withRepeats", { n: fmt(reach.repeats) })} />
-          <StatTile label={t("postStats.playsMembers")} value={fmt(reach.playsSignedIn)} />
-          <StatTile label={t("postStats.playsVisitors")} value={fmt(reach.playsSignedOut)} />
+          <StatTile label={t(playable ? "postStats.plays" : "postStats.opens")} value={fmt(reach.plays)} sub={t("postStats.withRepeats", { n: fmt(reach.repeats) })} />
+          <StatTile label={t(playable ? "postStats.playsMembers" : "postStats.opensMembers")} value={fmt(reach.playsSignedIn)} />
+          <StatTile label={t(playable ? "postStats.playsVisitors" : "postStats.opensVisitors")} value={fmt(reach.playsSignedOut)} />
         </TileGrid>
+        {downloads ? (
+          <StatTile icon="📥" label={t("postStats.downloads")} value={fmt(downloads.people)} sub={t("postStats.downloadsSub")} />
+        ) : null}
       </StatsCard>
 
       <StatsCard title={t("postStats.whoSawIt")} aside={t("postStats.byBadge")}>
@@ -210,6 +274,7 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
                   sub={watch.biggestDropPct ? t("postStats.leave", { pct: watch.biggestDropPct }) : undefined}
                 />
               </TileGrid>
+              <StatTile label={t("postStats.totalWatch")} value={fmtTotalTime(watch.avgSeconds * watch.plays)} sub={t("postStats.totalWatchSub", { n: fmt(watch.plays) })} />
               <View style={s.inner}>
                 <Text style={s.muted}>{t("postStats.stillWatching")}</Text>
                 <AreaChart series={[watch.retention]} height={80} marker={watch.biggestDropAt != null ? Math.round(watch.biggestDropAt / 5) : null} />
@@ -235,14 +300,14 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
           )}
         </StatsCard>
       ) : null}
-      {part === "reach" ? <HowCounted /> : null}
+      {part === "reach" ? <HowCounted opens={!playable} /> : null}
       </>
       ) : null}
 
       {show("overview") ? (
       <StatsCard title={t("postStats.engagement")}>
         <TileGrid cols={3}>
-          <StatTile
+          <StatTile icon="👍"
             label={t("postInfo.likes")}
             value={fmt(engagement.likes)}
             sub={likers != null ? (
@@ -252,23 +317,40 @@ export default function PostStatsSection({ tokenId, views, part = "all", range =
               </View>
             ) : <VsUsual value={engagement.likes} usual={usual?.likes} />}
           />
-          <StatTile label={t("postInfo.comments")} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
-          <StatTile label={t("postStats.saves")} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
-          <StatTile label={t("postStats.reposts")} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
-          <StatTile label={t("postStats.quotes")} value={fmt(engagement.quotes)} />
-          <StatTile label={t("postInfo.dislikes")} value={fmt(engagement.dislikes)} />
+          <StatTile icon="💬" label={t("postInfo.comments")} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
+          <StatTile icon="🔖" label={t("postStats.saves")} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
+          <StatTile icon="🔁" label={t("postStats.reposts")} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
+          <StatTile icon="💭" label={t("postStats.quotes")} value={fmt(engagement.quotes)} />
+          <StatTile icon="👎" label={t("postInfo.dislikes")} value={fmt(engagement.dislikes)} />
         </TileGrid>
         {likeBoost + viewBoost > 0 ? (
-          <StatTile
+          <StatTile icon="⚡"
             label={t("postStats.badgeBoost")}
             value={t("postStats.badgeBoostValue", { likes: fmt(likeBoost), views: fmt(viewBoost) })}
             sub={t("postStats.badgeBoostSub")}
           />
         ) : null}
-        <StatTile label={t("postInfo.likeRatio")} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
-        <StatTile label={t("postStats.shares")} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
-        <StatTile label={t("postStats.linkClicks")} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
-        <StatTile label={t("postStats.profileTaps")} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
+        <StatTile icon="❤️" label={t("postInfo.likeRatio")} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
+        <StatTile icon="📤" label={t("postStats.shares")} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
+        {downloads ? (
+          <StatTile icon="📥" label={t("postStats.downloads")} value={fmt(downloads.people)} sub={inOut(downloads)} />
+        ) : null}
+        <StatTile icon="🔗" label={t("postStats.linkClicks")} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
+        <StatTile icon="👤" label={t("postStats.profileTaps")} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
+        {Object.values(engagement.reactions || {}).some((n) => n > 0) ? (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {Object.entries(engagement.reactions).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => {
+              const r = asReaction(k);
+              const meta = r ? reactionMeta(r) : null;
+              return (
+                <View key={k} accessibilityLabel={`${meta?.label ?? k} ${fmt(n)}`} style={[s.tile, { flexGrow: 0, flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6, paddingHorizontal: 10 }]}>
+                  <Text style={{ fontSize: 15 }}>{meta ? meta.emoji : k}</Text>
+                  <Text style={[s.tileLabel, s.strong]}>{fmt(n)}</Text>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
       </StatsCard>
       ) : null}
 

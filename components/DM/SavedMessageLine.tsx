@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { KitButton } from '../page/PageKit';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import Avatar from '../common/Avatar';
@@ -105,18 +104,18 @@ function LineBody({ message }: { message: DmMessage }) {
   </>;
 }
 
-/** One saved message, laid out like a line in a chat: avatar, name, time, bubble. */
-export default function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, onRemove }: {
+/**
+ * One saved message, laid out like a line in a chat: avatar, name, time, bubble.
+ * Tapping does nothing (so reading never throws you into the chat); the ⋯ or a
+ * long-press opens its menu with Open in chat, Copy text, Pin, Move, Remove.
+ * `onMenu` gets the line's readable text, for Copy text.
+ */
+export default function SavedMessageLine({ item, pinned = false, onMenu }: {
   item: SavedMessage;
   pinned?: boolean;
-  onOpen: () => void;
-  onPin: () => void;
-  onMove: () => void;
-  onRemove: () => void;
+  onMenu: (text: string, gone: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
-  /** The Pin / Move / Remove row under the line. */
-  const [menu, setMenu] = useState(false);
   const message = useOpenedMessage(item);
   const sentAt = new Date(message?.createdAt || parseInt(item.messageId.slice(0, 8), 16) * 1000)
     .toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
@@ -124,37 +123,26 @@ export default function SavedMessageLine({ item, pinned = false, onOpen, onPin, 
   const sender = message && typeof message.sender === 'object' ? message.sender as DmUser : null;
   const name = mine ? t('savedFolders.you', { defaultValue: 'You' })
     : sender?.displayName || sender?.username || (sender?.address ? `${sender.address.slice(0, 6)}…${sender.address.slice(-4)}` : '');
+  const text = message && !message.undecryptable ? message.content?.trim() || '' : '';
+  const openMenu = () => onMenu(text, message === null);
   const actions = (
     <TouchableOpacity testID="saved-line-menu" accessibilityRole="button" accessibilityLabel={t('savedFolders.messageOptions', { defaultValue: 'Message options' })}
-      style={[ICON_BTN, { alignSelf: 'center' }]} onPress={() => setMenu(open => !open)}>
+      style={[ICON_BTN, { alignSelf: 'center' }]} onPress={openMenu}>
       <Icon name="Ellipsis" size={18} color={MUTED} />
     </TouchableOpacity>
   );
-  const menuRow = menu && (
-    <View testID="saved-line-actions" style={{ flexDirection: 'row', gap: 8, paddingTop: 6, paddingBottom: 4 }}>
-      <KitButton variant="quiet" style={{ flex: 1 }} icon={<Icon name={pinned ? 'PinOff' : 'Pin'} size={15} color="#fff" />}
-        label={pinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' })}
-        onPress={() => { setMenu(false); onPin(); }} />
-      <KitButton variant="quiet" style={{ flex: 1 }} icon={<Icon name="FolderInput" size={15} color="#fff" />}
-        label={t('savedFolders.move', { defaultValue: 'Move' })} onPress={() => { setMenu(false); onMove(); }} />
-      <KitButton variant="quiet" style={{ flex: 1 }} icon={<Icon name="Trash2" size={15} color="#F87171" />}
-        label={t('common.remove', { defaultValue: 'Remove' })} onPress={() => { setMenu(false); onRemove(); }} />
-    </View>
-  );
   if (message === null) {
     return (
-      <View testID="saved-message">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
-          <Text style={{ color: MUTED, fontSize: 13, flex: 1 }}>{t('savedFolders.gone', { defaultValue: 'This message is no longer available' })} · {sentAt}</Text>
-          {actions}
-        </View>
-        {menuRow}
-      </View>
+      <Pressable testID="saved-message" onLongPress={openMenu} delayLongPress={300}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
+        <Text style={{ color: MUTED, fontSize: 13, flex: 1 }}>{t('savedFolders.gone', { defaultValue: 'This message is no longer available' })} · {sentAt}</Text>
+        {actions}
+      </Pressable>
     );
   }
   return (
-    <View testID="saved-message">
-    <View style={{ flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8, paddingVertical: 6 }}>
+    <Pressable testID="saved-message" onLongPress={openMenu} delayLongPress={300}
+      style={{ flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8, paddingVertical: 6 }}>
       {!mine && (
         <Avatar uri={sender?.avatarImageUrl ? getAvatarUrl(sender.avatarImageUrl, 32) : undefined} size={32} name={name || '?'} />
       )}
@@ -164,28 +152,16 @@ export default function SavedMessageLine({ item, pinned = false, onOpen, onPin, 
           <Text style={{ color: MUTED, fontSize: 12 }}>{sentAt}</Text>
           {pinned && <Icon name="Pin" size={12} color={MUTED} />}
         </View>
-        <TouchableOpacity
-          testID="saved-bubble"
-          accessibilityRole="button"
-          accessibilityLabel={t('savedFolders.openInChat', { defaultValue: 'Open in chat' })}
-          activeOpacity={0.85}
-          onPress={onOpen}
-          style={{ maxWidth: '100%' }}
-        >
-          {/* Fill on an inner View: Pressable fills get repainted by the controls pass. */}
-          <View style={{
-            paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
-            ...(mine
-              ? { borderBottomRightRadius: 4, backgroundColor: 'rgba(255,255,255,0.11)' }
-              : { borderBottomLeftRadius: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' }),
-          }}>
-            {message ? <LineBody message={message} /> : <View style={{ width: 96, height: 16, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)' }} />}
-          </View>
-        </TouchableOpacity>
+        <View testID="saved-bubble" style={{
+          maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
+          ...(mine
+            ? { borderBottomRightRadius: 4, backgroundColor: 'rgba(255,255,255,0.11)' }
+            : { borderBottomLeftRadius: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' }),
+        }}>
+          {message ? <LineBody message={message} /> : <View style={{ width: 96, height: 16, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)' }} />}
+        </View>
       </View>
       {actions}
-    </View>
-    {menuRow}
-    </View>
+    </Pressable>
   );
 }

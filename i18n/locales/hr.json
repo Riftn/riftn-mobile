@@ -518,7 +518,7 @@
     "5f39eb0d1c20": "Tencent, oštro geometrijsko iz jedne slike",
     "60232c175e02": "Objavi sliku",
     "602a5e69c302": "privitak",
-    "60b676c3ea06": "Claude od Dobra",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Verifikacija otkazana",
     "6157bb4bd99f": "Najbolje rasuđivanje $$",
     "621b82d1da33": "Zamršeni detalji i kontrolirano uređivanje slike",
@@ -2173,7 +2173,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} narudžba nije potvrđena",
     "c46d35c14eac": "Prekomjerno rastegnuta modernistička kuća preuzeta od strane paprati",
-    "c4e568f92ce6": "Prva osoba pogledom niz oružje preko proceduralno generiranog terena *Claude of Duty*",
+    "c4e568f92ce6": "Prva osoba pogledom niz oružje preko proceduralno generiranog terena *Riftoff*",
     "c4f2afd3b81d": "Zastavljeni biljni spremnik uz ravnu zidnu površinu",
     "c520795421e6": "Nije moguće izvršiti DEX radnju",
     "c52709757760": "Danska",
@@ -3059,6 +3059,7 @@
     "staking": "Ulaganje",
     "superpowers": "Supermoći",
     "governance": "Upravljanje",
+    "moderation": "Moderiranje",
     "dao": "DAO",
     "careers": "Karijere",
     "glossary": "Pojmovnik",
@@ -3073,6 +3074,7 @@
     "affiliate": "Partneri",
     "ads": "Oglasi",
     "prompt": "Upit",
+    "feedBuilder": "Feed Builder",
     "tv": "TV uživo",
     "arcade": "Arkada",
     "converter": "Konverter",
@@ -7966,7 +7968,7 @@
     "participants": "Sudionici",
     "moderators": "Moderatori",
     "bannedUsers": "Blokirani korisnici",
-    "work": "Posao",
+    "work": "Nagrade",
     "usernames": "Korisnička imena",
     "accounts": "Računi",
     "stores": "Trgovine",
@@ -8856,6 +8858,28 @@
     "loadFailed": "Učitavanje događaja nije uspjelo"
   },
   "stats": {
+    "ledger": {
+      "allTime": "sve vrijeme",
+      "title": "Dnevnik prihoda",
+      "subtitle": "Svaka ulaznica iza cifre prihoda, s vezom za provjeru",
+      "error": "Dnevnik nije mogao biti učitan pravog trenutka.",
+      "all": "Svi",
+      "summary": "{{entries}} ulaznica · {{total}} · {{proven}} s on-chain transakcijom · {{range}}",
+      "empty": "Nema ulaznica prihoda u ovom prozoru.",
+      "payments": "{{n}} plaćanja tog dana",
+      "paymentOne": "1 uplata tog dana",
+      "private": "vanlančani zapis",
+      "more": "Prikaži više ({{left}} ostalo)",
+      "addresses": "Adrese za provjeru",
+      "footnote": "On-chain ulaznice povezuju se na transakciju samu po sebi. Transakcije karticama i računi planova nemaju javni zapis, pa se pojavljuju kao ukupni iznos svaki dan i koliko plaćanja ga je činilo. Iznos u USD koristi cijenu tog dana za historiju i danasnju cijenu za live tokena plaćanja, kao što je opisano pod “Što se broji”.",
+      "missing": "Nisu u ovom dnevniku pravog trenutka jer nisu mogli biti pročitani: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Knjiga poreza na tokene",
+      "subtitle": "Svaka opeklina, isplata nositelju i isplata za operacije od 2021. do 2023. godine, s poveznicom za provjeru",
+      "summary": "{{entries}} lines · {{total}} po BNB cijeni svakog dana · svaka linija koja se može provjeriti na BscScanu",
+      "empty": "Ovdje nema ništa za pokazati."
+    },
     "agents": {
       "title": "MCP agenti",
       "total": "Ukupno",
@@ -14747,12 +14771,12 @@
         "intro": "Pet igara se pokreće unutar Riftn-a u kartici preglednika — ništa za instalirati, ništa za kupiti.",
         "steps": {
           "1": "Otvorite 'Arkadu' u bočnoj traci.",
-          "2": "Odaberite igru: King's Gambit (3D šah s online Elo ljestvicom), Claude of Duty (pucačina koja generira vlastitu grafiku dok se učitava), Jungle Trail (proceduralna šetnja prašumom), Street Slayer (beat 'em up napravljen za Riftn) ili Chartopia (trgovački pod koji se može prošetati).",
+          "2": "Odaberite igru: King's Gambit (3D šah s online Elo ljestvicom), Riftoff (pucačina koja generira vlastitu grafiku dok se učitava), Jungle Trail (proceduralna šetnja prašumom), Street Slayer (beat 'em up napravljen za Riftn) ili Chartopia (trgovački pod koji se može prošetati).",
           "3": "Igrajte u kartici. King's Gambit i Street Slayer vode ljestvice.",
           "4": "Chartopia se također pokreće u VR slušalicama putem WebXR-a."
         },
         "tips": {
-          "1": "Dvoje od njih skriveno je unutar tema izgleda — postavite aplikaciju na Rat za Claude of Duty, ili Džungla za Jungle Trail.",
+          "1": "Dvoje od njih skriveno je unutar tema izgleda — postavite aplikaciju na Rat za Riftoff, ili Džungla za Jungle Trail.",
           "2": "Svaka igra ima vlastitu karticu za dijeljenje, tako da se link na nju pravilno otvara gdje god je objavite."
         }
       },
@@ -17444,5 +17468,15 @@
     "donePlan": "Zakazivanje {{count}}. Pogledaj odjeljak Planirano",
     "doneSpacingOn": "Razmak između mojih objava je uključen",
     "doneSpacingOff": "Razmak između mojih objava je isključen"
+  },
+  "votedOff": {
+    "title": "Vaša objava je izbačena s početne stranice",
+    "first": "Vaša se objava više ne prikazuje u glavnom sadržaju početne stranice jer se zajednici ne sviđa vaš sadržaj. Riftn koristi decentraliziranu moderaciju u kojoj se računa svaki lajk i dislajk. Za savjete o tome kako stvarati bolji sadržaj, obratite se svom asistentu!",
+    "second": "Ovo je drugi put da je vaša objava izbačena iz glavnog sadržaja početne stranice. Korisnici mogu postaviti svog asistenta da automatski dislajka vaše objave pa bi vam moglo biti teško vratiti se u glavni sadržaj početne stranice.",
+    "third": "Ne izgleda baš dobro, ali ne brinite: sve dok je vaš sadržaj legalan i nikome ne nanosi štetu niti ugrožava integritet platforme, i dalje možete koristiti aplikaciju i doprijeti do svojih pratitelja. Objave koje iskovate na blockchainu također su otporne na cenzuru i nikad se ne mogu ukloniti!",
+    "askAssistant": "Pitaj mog asistenta",
+    "seePost": "Pogledaj objavu",
+    "ok": "U redu",
+    "assistantPrompt": "Moja je objava izbačena iz glavnog sadržaja početne stranice. Kako mogu stvarati bolji sadržaj?"
   }
 }

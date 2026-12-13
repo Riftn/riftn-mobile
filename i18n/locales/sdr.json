@@ -718,7 +718,7 @@
     "5f0f908b54ed": "स्कैम या धोखाधड़ी",
     "60232c175e02": "Post image",
     "602a5e69c302": "अटैचमेंट",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6157bb4bd99f": "सर्वश्रेष्ठ तर्क $$",
     "62707c181b12": "बायोमेट्रिक वॉलेट अनलॉक सेट नी होए सकलक",
     "6300ef800bb8": "कभू नइखे",
@@ -1262,7 +1262,7 @@
     "c3782c86d809": "Filipino",
     "c3efb7db2987_one": "{{count}} महीना",
     "c3efb7db2987_other": "{{count}} महीना",
-    "c4e568f92ce6": "Claude of Duty ke procedurally generated terrain par weapon se pehle-person view",
+    "c4e568f92ce6": "Riftoff ke procedurally generated terrain par weapon se pehle-person view",
     "c54cf53e7876": "The price changed. New quote ko review karein.",
     "c653104b4b35": "Poll banae mein fail ho gelo",
     "c6e54a2ced80": "\"{{value1}}\" support kare wala file type na hai.",
@@ -2903,6 +2903,7 @@
     "staking": "स्टेकिंग",
     "superpowers": "सुपरपावर",
     "governance": "शासन",
+    "moderation": "Moderation",
     "dao": "डीएओ",
     "careers": "करियर",
     "glossary": "शब्दावली",
@@ -2917,6 +2918,7 @@
     "affiliate": "एफिलिएट",
     "ads": "विज्ञापन",
     "prompt": "प्रॉम्प्ट",
+    "feedBuilder": "Feed Builder",
     "tv": "लाइव टीवी",
     "arcade": "आर्केड",
     "converter": "कनवर्टर का",
@@ -7521,7 +7523,7 @@
     "pinnedMessages": "पिन करल मैसेज",
     "participants": "भाग लेवेक वाला",
     "bannedUsers": "बैन करल यूजर",
-    "work": "काम",
+    "work": "बाउंटी",
     "tapToGetStarted": "सुरू करे ले दबावा",
     "searchGuide": "गाइड में खोजा...",
     "noMoreReposts": "आउर रीपोस्ट नखे",
@@ -8367,6 +8369,28 @@
     "addCoverPhoto": "कवर फोटो जोड़ा"
   },
   "stats": {
+    "ledger": {
+      "allTime": "सब समय",
+      "title": "कमाई खाता",
+      "subtitle": "Hər bir gəlir rəqəmini ardıcıllığındakı linkə baxmaq üçün.",
+      "error": "अभी खाता लोड नी होए सकलक।",
+      "all": "सब",
+      "summary": "{{entries}} एंट्री · {{total}} · {{proven}} ऑन-चेन लेनदेन संग · {{range}}",
+      "empty": "ई अवधि में कोनो कमाई एंट्री नखे।",
+      "payments": "{{n}} paimentlarin o günü",
+      "paymentOne": "ओ दिन 1 भुगतान",
+      "private": "off-chain record",
+      "more": "{{left}}",
+      "addresses": "Addresses to check",
+      "footnote": "ऑन-चेन एंट्री सीधा लेनदेन से लिंक हय। कार्ड भुगतान आउर प्लान बिल के कोनो पब्लिक रिकॉर्ड नखे, एकरले ऊ मन हर दिन के कुल आउर कतना भुगतान से बनल ओहे रूप में देखाबीं। USD में रकम इतिहास ले ओ दिन के दाम आउर लाइव टोकन भुगतान ले आइज के दाम उपयोग करेला, जइसन “का गिनल जाएला” में बताएल हय।",
+      "missing": "अभी ई खाता में नखे काहे कि पढ़ल नी जाए सकलक: {{sources}}।"
+    },
+    "taxLedger": {
+      "title": "Token tax ledger",
+      "subtitle": "Hər bir yanğın, tutmaçı ödəniş və əməliyyat ödənişinin 2021-23-cü illərə aid məlumatı, yoxlamaq üçün link.",
+      "summary": "{{entries}} satosha · {{total}} her satosha kila siku · kila satosha inaweza kuchunguzwa kwenye BscScan",
+      "empty": "assistant"
+    },
     "agents": {
       "title": "MCP एजेंटमन",
       "total": "कुल",
@@ -14031,12 +14055,12 @@
         "intro": "पाँच गो खेल Riftn भीतर ब्राउजर टैब मे चलेना — कुछ इंस्टॉल नी, कुछ खरीदेक नी।",
         "steps": {
           "1": "साइडबार मे 'आर्केड' खोला।",
-          "2": "एगो खेल चुना: King's Gambit (ऑनलाइन Elo सीढ़ी वाला 3D सतरंज), Claude of Duty (लोड होत आपन चित्र बनावेक वाला सूटर), Jungle Trail (अपने से बनल बरसाती जंगल कर सैर), Street Slayer (Riftn ले बनल मार-धाड़ खेल) या Chartopia (घूमे वाला ट्रेडिंग फ्लोर)।",
+          "2": "एगो खेल चुना: King's Gambit (ऑनलाइन Elo सीढ़ी वाला 3D सतरंज), Riftoff (लोड होत आपन चित्र बनावेक वाला सूटर), Jungle Trail (अपने से बनल बरसाती जंगल कर सैर), Street Slayer (Riftn ले बनल मार-धाड़ खेल) या Chartopia (घूमे वाला ट्रेडिंग फ्लोर)।",
           "3": "टैब मे खेला। King's Gambit आउर Street Slayer लीडरबोर्ड रखथे।",
           "4": "Chartopia WebXR से VR हेडसेट मे भी चलेला।"
         },
         "tips": {
-          "1": "दुइ गो रूप थीम मे लुकल हय — Claude of Duty ले ऐप के War मे, या Jungle Trail ले Jungle मे सेट करा।",
+          "1": "दुइ गो रूप थीम मे लुकल हय — Riftoff ले ऐप के War मे, या Jungle Trail ले Jungle मे सेट करा।",
           "2": "हर खेल कर आपन सेयर कार्ड हय, से ओकर लिंक जहाँ भी पोस्ट करबे ठीक से खुली।"
         }
       },
@@ -17305,6 +17329,16 @@
   },
   "notes": {
     "replyTo": "{{name}} ला जवाब दे…"
+  },
+  "votedOff": {
+    "title": "तोहर पोस्ट के होम फीड से हटा देवे खातिर वोट पड़ल",
+    "first": "तोहर पोस्ट अब होम फीड में नइखे देखात, कम्युनिटी के तोहर कंटेंट नीक नइखे लगल। Riftn में विकेंद्रीकृत मॉडरेशन चलेला, जहाँ हर लाइक आ डिसलाइक के गिनती होवेला। अउरी बढ़िया कंटेंट बनावे के सलाह खातिर अपन असिस्टेंट से बात कर!",
+    "second": "ई दूसर बेर हवे जब तोहर पोस्ट के होम फीड से हटावे खातिर वोट पड़ल। यूजर अपन असिस्टेंट के इस्तेमाल करके तोहर पोस्ट के ऑटो-डिसलाइक कर सकथें, आ तोरा फेर से होम फीड में आवे में दिक्कत हो सकथे।",
+    "third": "हालत अभी कुछ नीक नइखे लगत, बाकिर चिंता झन कर; जब तक तोहर कंटेंट कानूनी हवे आ केकरो नुकसान नइखे पहुँचावत, न ही प्लेटफॉर्म के अखंडता के, तब तक तू ऐप के इस्तेमाल कर सकथस आ अपन फॉलोअर तक पहुँच सकथस। जे पोस्ट तू ब्लॉकचेन पर मिंट करथस, ऊ सेंसरशिप से भी सुरक्षित रहथें आ ओमन के कबो हटावल नइखे जा सकत!",
+    "askAssistant": "मोरा असिस्टेंट से पूछ",
+    "seePost": "पोस्ट देख",
+    "ok": "ठीक बा",
+    "assistantPrompt": "मोरा पोस्ट के होम फीड से हटावे खातिर वोट पड़ल। हम अउरी बढ़िया कंटेंट कइसे बना सकथौं?"
   },
   "postSpacing": {
     "spacedTitle": "धियान भटकल"

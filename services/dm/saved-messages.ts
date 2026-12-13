@@ -14,7 +14,8 @@ export interface SavedMessage {
 interface SavedPage { items: SavedMessage[]; next: string | null; pinned?: SavedMessage[] }
 
 /** A Saved messages folder. One level: `parent` is always null. */
-export interface SavedFolder { id: string; name: string; parent: string | null }
+/** `pinned` folders show in their own row above the rest. */
+export interface SavedFolder { id: string; name: string; parent: string | null; pinned?: boolean }
 export interface SavedFolders { folders: SavedFolder[]; placements: Record<string, string>; pins?: string[] }
 
 /** Folders sit at the top of Saved messages, never inside each other. */

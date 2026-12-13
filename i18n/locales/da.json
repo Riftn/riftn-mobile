@@ -491,7 +491,7 @@
     "5f39eb0d1c20": "Tencent, skarp geometri fra ét billede",
     "60232c175e02": "Opslå billede",
     "602a5e69c302": "tilføjelse",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "6100e1990a48": "Bekræftelsen blev annulleret",
     "6157bb4bd99f": "Bedste ræsonnement $$",
     "621b82d1da33": "Intrikate detaljer og kontrollerede billedredigeringer",
@@ -2147,7 +2147,7 @@
     "c43f56b9807e": "Jul",
     "c46b4f8cd3f8": "{{value1}} bestilling bekræftede ikke",
     "c46d35c14eac": "Overvokset modernistisk hus genopdelt af ferns",
-    "c4e568f92ce6": "Førstehåndsblik på en våben over proceduralt genereret terræn af Claude of Duty",
+    "c4e568f92ce6": "Førstehåndsblik på en våben over proceduralt genereret terræn af Riftoff",
     "c4f2afd3b81d": "en potteplante mod en flad væg",
     "c520795421e6": "Kunne ikke fuldføre DEX-handlingen",
     "c52709757760": "Danmark",
@@ -3033,6 +3033,7 @@
     "staking": "Staking",
     "superpowers": "Superkræfter",
     "governance": "Styring",
+    "moderation": "Moderation",
     "dao": "DAO",
     "careers": "Karriere",
     "glossary": "Ordliste",
@@ -3047,6 +3048,7 @@
     "affiliate": "Partner",
     "ads": "Annoncer",
     "prompt": "Styr",
+    "feedBuilder": "Feedbygger",
     "tv": "Live-TV",
     "arcade": "Arkade",
     "converter": "Omformer",
@@ -7944,7 +7946,7 @@
     "participants": "Deltagere",
     "moderators": "Moderatorer",
     "bannedUsers": "Bortviste brugere",
-    "work": "Arbejde",
+    "work": "Belønninger",
     "usernames": "Brugernavne",
     "accounts": "Konti",
     "stores": "Butikker",
@@ -8834,6 +8836,28 @@
     "loadFailed": "Kunne ikke indlæse arrangementer"
   },
   "stats": {
+    "ledger": {
+      "allTime": "alle tid",
+      "title": "Indtægtsbog",
+      "subtitle": "Hver indgang bagved indtægtsfiguren, med en link til at tjekke det",
+      "error": "Bogen kunne ikke lastes nu.",
+      "all": "Alle",
+      "summary": "{{entries}} indgange · {{total}} · {{proven}} med en on-chain transaktion · {{range}}",
+      "empty": "Ingen indtægtsindgange i dette vindue.",
+      "payments": "{{n}} betalinger den dag",
+      "paymentOne": "1 betaling den dag",
+      "private": "Off-chain-registrering",
+      "more": "Vis mere ({{left}} tilbage)",
+      "addresses": "Omdiriger til at kontrollere",
+      "footnote": "Transaktioner på blockchain er tilgængelige. Kortbetalinger og planer har ingen offentlig registrering, så de fremgår kun som dagens samlede beløb og hvor mange betalinger, der har bidraget til det. Beløb i USD bruger prisen på den pågældende dag for historiske oplysninger og dagens pris for live tokens, som beskrives under \"Hvad der tælles\".",
+      "missing": "Intet i denne regnskab nu, fordi det ikke kunne læses: {{sources}}."
+    },
+    "taxLedger": {
+      "title": "Token-skatteregnskab",
+      "subtitle": "Hver ødelæggelse, ejerbelønning og driftsbetaling fra 2021-23, med en link til at kontrollere det",
+      "summary": "{{entries}} linjer · {{total}} på BNB-prisen på hver dag · hver linje kan kontrolleres på BscScan",
+      "empty": "Intet at vise her."
+    },
     "agents": {
       "title": "MCP-agenter",
       "total": "I alt",
@@ -14725,12 +14749,12 @@
         "intro": "Fem spil kører inde i Riftn i en browserfane — intet at installere, intet at købe.",
         "steps": {
           "1": "Åbn 'Arkade' i sidebjælken.",
-          "2": "Vælg et spil: King's Gambit (3D skak med en online Elo-stige), Claude of Duty (en shooter, der genererer sin egen grafik, mens den indlæses), Jungle Trail (en procedurel regnskovsvandring), Street Slayer (en beat 'em up lavet til Riftn) eller Chartopia (en gåbar handelsgulv).",
+          "2": "Vælg et spil: King's Gambit (3D skak med en online Elo-stige), Riftoff (en shooter, der genererer sin egen grafik, mens den indlæses), Jungle Trail (en procedurel regnskovsvandring), Street Slayer (en beat 'em up lavet til Riftn) eller Chartopia (en gåbar handelsgulv).",
           "3": "Spil i fanen. King's Gambit og Street Slayer holder ranglister.",
           "4": "Chartopia kører også i et VR-headset via WebXR."
         },
         "tips": {
-          "1": "To af dem gemmer sig inde i udseendestemaerne — indstil appen til War for Claude of Duty, eller Jungle for Jungle Trail.",
+          "1": "To af dem gemmer sig inde i udseendestemaerne — indstil appen til War for Riftoff, eller Jungle for Jungle Trail.",
           "2": "Hvert spil har sit eget delingskort, så et link til et udfolder sig korrekt, uanset hvor du poster det."
         }
       },
@@ -17448,5 +17472,15 @@
     "donePlan": "{{count}} planlagte opslag. Se Planlagt",
     "doneSpacingOn": "Placér mine opslag med mellemrum er slået til",
     "doneSpacingOff": "Placér mine opslag med mellemrum er slået fra"
+  },
+  "votedOff": {
+    "title": "Dit opslag blev stemt væk fra forsiden",
+    "first": "Dit opslag vises ikke længere i hjemmefeedet. Fællesskabet kan ikke lide dit indhold. Riftn bruger decentraliseret moderering, hvor hvert like og dislike tæller. Tal med din assistent for at få tips til at lave bedre indhold!",
+    "second": "Det er anden gang, dit opslag er blevet stemt væk fra hjemmefeedet. Brugere kan indstille deres assistent til automatisk at give dine opslag dislikes, og du får måske svært ved at komme tilbage i hjemmefeedet",
+    "third": "Det ser ikke så godt ud, men bare rolig: Så længe dit indhold er lovligt og ikke skader nogen eller platformens integritet, kan du stadig bruge appen og nå ud til dine følgere. Opslag, du præger på blockchainen, er også modstandsdygtige over for censur og kan aldrig fjernes!",
+    "askAssistant": "Spørg min assistent",
+    "seePost": "Se opslag",
+    "ok": "OK",
+    "assistantPrompt": "Mit opslag blev stemt væk fra hjemmefeedet. Hvordan kan jeg lave bedre indhold?"
   }
 }
