@@ -1,4 +1,18 @@
 {
+  "externalLive": {
+    "privacy": "Bu video doğrudan {{host}} sunucusuna bağlanır. Sağlayıcı IP adresinizi görebilir.",
+    "watch": "Yayını izle",
+    "confirm": "Canlı yayın odası kapatılsın mı?",
+    "keep": "Harici sunucunuz yayına devam edecek.",
+    "end": "Odayı kapat",
+    "failed": "Oda kapatılamadı. Tekrar deneyin.",
+    "source": "Herkese açık Owncast sunucusu veya HLS oynatma listesi",
+    "url": "Owncast veya HLS adresi",
+    "hint": "Önce yayını başlatın. Farklı kaynaklardan oynatmaya izin veren herkese açık bir HTTPS adresi kullanın. Yayın anahtarı yapıştırmayın. İşiniz bitince odayı buradan kapatın. Odalar 24 saat sonra kapanır ve Riftn üzerinde tekrar izlenemez.",
+    "own": "Kendi yayın sunucunuzu kullanın",
+    "invalid": "Sorgu parametresi olmayan bir Owncast HTTPS adresi veya .m3u8 oynatma listesi girin.",
+    "publicOnly": "Harici yayınlar herkese açık olmalı ve hemen başlamalıdır. Zamanlamayı ve erişim kısıtlamalarını kapatın."
+  },
   "tokenStore": {"title": "Token satın al", "balance": "Bakiye: {{amount}}", "added": "{{amount}} Token eklendi", "pending": "Ödemenin tamamlanması bekleniyor. Tokenların ödeme geçer geçmez gelir.", "held": "Test satın alımları günde 3 ile sınırlı.", "failed": "Bu satın alma tamamlanamadı. Ücret alındıysa Tokenların Riftn’i bir sonraki açışında gelir.", "unavailable": "Şu anda Token satın alınamıyor. Daha sonra tekrar dene.", "terms": "Tokenlar Riftn içinde kullanılır: bahşiş, kilit açma, mağaza ve daha fazlası. Kripto para değildir, süresi dolmaz ve nakde çevrilemez."},
   "moderationPage": {
     "title": "Merkeziyetsiz moderasyon",

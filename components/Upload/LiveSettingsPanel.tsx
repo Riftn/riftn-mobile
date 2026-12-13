@@ -34,6 +34,7 @@ export type LiveSettingsState = {
    * on the ingest details instead of a camera the creator does not want. It is
    * not shown in the settings panel — the menu is where the choice is made.
    */
+  externalHls?: string;
   useEncoder: boolean;
   /**
    * Deliver over HLS from about twenty seconds behind live instead of WebRTC,

@@ -1,4 +1,18 @@
 {
+  "externalLive": {
+    "privacy": "This video connects directly to {{host}}. The provider can see your IP address.",
+    "watch": "Watch stream",
+    "confirm": "End live room?",
+    "keep": "Your external server will keep broadcasting.",
+    "end": "End room",
+    "failed": "Could not end the room. Try again.",
+    "source": "Public Owncast server or HLS playlist",
+    "url": "Owncast or HLS URL",
+    "hint": "Start broadcasting first. Use a public HTTPS address with cross-origin playback enabled. Never paste a stream key. End the room here when finished. Rooms expire after 24 hours and have no Riftn replay.",
+    "own": "Use your own streaming server",
+    "invalid": "Enter an HTTPS Owncast server or .m3u8 playlist without a query string.",
+    "publicOnly": "External streams must be public and start immediately. Turn off scheduling and access restrictions."
+  },
   "tokenStore": {"title": "Buy Tokens", "balance": "Balance: {{amount}}", "added": "{{amount}} Tokens added", "pending": "Waiting for the payment to go through. Your Tokens arrive as soon as it does.", "held": "Test purchases are limited to 3 a day.", "failed": "Couldn’t finish this purchase. If you were charged, your Tokens arrive the next time you open Riftn.", "unavailable": "Tokens can’t be bought right now. Try again later.", "terms": "Tokens are for use inside Riftn: tips, unlocks, the shop and more. They are not cryptocurrency, do not expire and can’t be cashed out."},
   "moderationPage": {
     "title": "Decentralized moderation",

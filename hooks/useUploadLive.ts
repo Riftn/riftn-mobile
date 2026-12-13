@@ -1,3 +1,4 @@
+import { externalPlaylist, checkPlaylist } from "../libs/external-playlist";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * useUploadLive
@@ -121,6 +122,15 @@ export function useUploadLive() {
     // Thumbnail required
     if (!p.thumbnailUri && !p.coverUri) {
       return { valid: false, error: _copy("copy.21026705cfc3", { defaultValue: "A thumbnail is required for livestreams." }) };
+    }
+
+    if (p.settings.externalHls !== undefined) {
+      if (!externalPlaylist(p.settings.externalHls)) {
+        return { valid: false, error: _copy("externalLive.invalid") };
+      }
+      if (p.settings.scheduleEnabled || p.monetization.ppvEnabled || p.monetization.tokenGatedEnabled || p.monetization.subscribersEnabled) {
+        return { valid: false, error: _copy("externalLive.publicOnly") };
+      }
     }
 
     // Schedule validation
@@ -265,10 +275,14 @@ export function useUploadLive() {
         // while the WHIP POST never arrives, so this phone's own last direct
         // connect is better evidence than a probe taken seconds before the
         // same dead end.
-        const ingestReachable = probeIngestReachable();
+        const playlist = externalPlaylist(p.settings.externalHls);
+        if (p.settings.externalHls !== undefined && !playlist) throw new Error("Invalid external playlist");
 
         const fd = buildFormData(p);
-        if (!(await ingestReachable) || (await hadRecentIngestFailure())) {
+        if (playlist) {
+          await checkPlaylist(playlist);
+          fd.append("externalHls", playlist);
+        } else if (!(await probeIngestReachable()) || (await hadRecentIngestFailure())) {
           fd.append("ingestPreference", "livepeer");
         }
         const res = await minNft(fd as any);
@@ -355,6 +369,18 @@ export function useUploadLive() {
           throw new Error(_copy("copy.5bd0770707fe", { defaultValue: "Stream entity missing from mint response" }));
         }
 
+        if (playlist) {
+          if (stream.provider !== "external") throw new Error("External streaming is unavailable.");
+          goToStage("done");
+          nav.dispatch(CommonActions.reset({
+            index: 1,
+            routes: [
+              { name: ScreenNames.Root, params: { screen: ScreenNames.Home } },
+              { name: ScreenNames.LiveViewer, params: { streamId: stream._id, tokenId: createdTokenId } },
+            ],
+          }));
+          return;
+        }
         goToStage("done");
         toastSuccess(_copy("copy.836bd8cc6ad9", { defaultValue: "Livestream created!" }), {
           description: p.settings.scheduleEnabled

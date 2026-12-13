@@ -1,3 +1,5 @@
+import { externalPlaylist } from "../../libs/external-playlist";
+import { updateStreamSettings } from "../../services/live.service";
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
 import { hasStreamEnded, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
 import { IOS_TOKEN_STORE, usePurchaseOfferVisible } from "../../config/storefront";
@@ -15,6 +17,8 @@ import React, {
 import {
   View,
   Text,
+  Pressable,
+  Alert,
   Platform,
   AppState,
   StyleSheet,
@@ -618,6 +622,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // nothing at all here. Once its capture reports ready the broadcast exists
   // as a plain mp4 on the CDN, and that is what a viewer arriving late should
   // get — a recording, with a scrubber, rather than a black screen.
+  const external = streamEntity?.provider === "external";
+  const externalUrl = external ? externalPlaylist(streamEntity?.streamUrl) : null;
+  const [trustedUrl, setTrustedUrl] = useState<string | null>(null);
   const playbackId = streamEntity?.playbackId || playbackIdProp;
   const replayUrl = useMemo(
     () => extractReplayUrl(streamEntity) || null,
@@ -663,11 +670,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const effectiveVideoUrl = useMemo(() => {
     if (!isPlayable) return null;
     if (isPlayingReplay) return replayUrl;
+    if (external) return externalUrl === trustedUrl && isLiveEffective ? externalUrl : null;
     if (lightOn && lightUrl) return lightUrl;
     const liveUrl = buildHlsFromPlayback(playbackId, streamEntity?.provider);
     markBigEventLive(liveUrl, bigEvent);
     return liveUrl || null;
-  }, [isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
+  }, [external, externalUrl, trustedUrl, isLiveEffective, isPlayable, isPlayingReplay, replayUrl, playbackId, streamEntity?.provider, bigEvent, lightOn, lightUrl]);
   const isScheduledEffective =
     !isLiveEffective && !isEndedEffective && isScheduledStatus;
   // Offline when not live, not ended, and not scheduled
@@ -1462,6 +1470,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     const isOwner = (streamEntity as any)?.isOwner === true;
     if (isOwner) {
       setOwnerStatus("owner");
+      if (streamEntity.provider === "external") return;
       navigation.replace(ScreenNames.LiveProducer as any, {
         streamId: streamEntity._id || streamId,
         tokenId: streamEntity.tokenId,
@@ -1713,7 +1722,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     // frame, leaving the viewer black while the feed keeps playing.
     // A big event skips it on every platform: one WebRTC session per viewer
     // is the cost that mode exists to avoid.
-    enabled: Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
+    enabled: !external && Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
       // The light copy carries AAC, which WebRTC cannot; it plays over HLS.
       && !lightOn
       && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere)
@@ -2642,6 +2651,32 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         )}
       </View>
 
+      {externalUrl && isPlayable && isLiveEffective && trustedUrl !== externalUrl && (
+        <View style={{ position: "absolute", top: "35%", left: 24, right: 24, zIndex: 110 }} className="bg-black/90 p-5 rounded-xl">
+          <Text className="text-white text-center">{t("externalLive.privacy", { host: new URL(externalUrl).hostname })}</Text>
+          <Pressable accessibilityRole="button" onPress={() => setTrustedUrl(externalUrl)} className="mt-4 rounded-full bg-white p-3">
+            <Text className="text-black text-center font-semibold">{t("externalLive.watch")}</Text>
+          </Pressable>
+        </View>
+      )}
+      {external && isStreamOwner && isLiveEffective && streamId && (
+        <Pressable accessibilityRole="button" style={{ position: "absolute", top: insets.top + 60, right: 16, zIndex: 120 }}
+          className="rounded-full bg-red-700 px-4 py-2"
+          onPress={() => Alert.alert(t("externalLive.confirm"), t("externalLive.keep"), [
+            { text: t("common.cancel"), style: "cancel" },
+            { text: t("externalLive.end"), style: "destructive", onPress: async () => {
+              try {
+                await updateStreamSettings(streamId, { status: "ended" });
+                setSocketStatus("ENDED");
+                refetchStream();
+              } catch {
+                toastError(t("externalLive.failed"));
+              }
+            } },
+          ])}>
+          <Text className="text-white font-semibold">{t("externalLive.end")}</Text>
+        </Pressable>
+      )}
       {/* Overlay container on top of video */}
       <View className="absolute inset-0" pointerEvents="box-none">
         {isPlayingReplay && isPlayable && (
