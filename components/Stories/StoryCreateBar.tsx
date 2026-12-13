@@ -18,7 +18,7 @@ import { getPostQuota } from "../../services/post-quota.service";
 import { formatCount } from "../../libs/format-count";
 import Icon, { type IconName } from "../ui/Icon";
 import { useAuthActions, useUser } from "../../context/AuthContext";
-import { GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { TodayBarArtwork, TodayBarPicker, useTodayGestures } from "./TodayBar";
 import { useTodayBackground, useTodayBarHidden } from "../../libs/today-bar";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -29,6 +29,7 @@ import { ScreenNames } from "../../navigation/ScreenNames";
 import { openStoryCreator } from "../../store/stories.store";
 import { SHEET_GLASS_FILL } from "../../theme/sheetGlass";
 import { SheetGlassFill } from "../ui/SheetGlass";
+import DraggableSheet from "../ui/DraggableSheet";
 import SheetBackdrop, { useSheetBackdrop } from "../ui/SheetBackdrop";
 import { useSheetClosed } from "../../hooks/useSheetClosed";
 import WhenOpened from "../ui/WhenOpened";
@@ -113,6 +114,13 @@ export default function StoryCreateBar() {
   return hidden ? null : <VisibleTodayBar />;
 }
 
+export function useStoryFeedLineMode() {
+  const { isMinimal, theme } = useAppTheme();
+  const { feedSeparator } = useAppPrefs();
+  const viewMode = useFeedViewMode("home");
+  return feedSeparator === "line" && viewMode === "posts" && !isMinimal && theme !== "immersive";
+}
+
 function VisibleTodayBar() {
   const { t } = useTranslation();
   const user = useUser() as { displayName?: string; username?: string } | null;
@@ -122,10 +130,7 @@ function VisibleTodayBar() {
   const gestures = useTodayGestures(showPicker);
   const index = useTodayBackground();
   const palette = usePalette();
-  const { isMinimal, theme } = useAppTheme();
-  const { feedSeparator } = useAppPrefs();
-  const viewMode = useFeedViewMode("home");
-  const thinLine = feedSeparator === "line" && viewMode === "posts" && !isMinimal && theme !== "immersive";
+  const thinLine = useStoryFeedLineMode();
   const hasArtwork = index >= 0;
   const ink = hasArtwork ? "hsla(0,0%,100%,1)" : palette.ink;
   const optionsLabel = hasArtwork ? t("stories.ask.appearance", "Bar background") : t("stories.ask.hide", "Hide What’s on today?");
@@ -243,50 +248,61 @@ function CreateSheet({ visible, onClose, onDismiss, onPick }: {
       y.value = withTiming(0, { duration: 280, easing: Easing.out(Easing.cubic) });
       fade.value = withTiming(1, { duration: 240 });
     } else {
-      y.value = withTiming(HIDE, { duration: 200, easing: Easing.in(Easing.cubic) }, () => runOnJS(setIsFullyClosed)(true));
+      y.value = withTiming(Math.max(y.value, HIDE), { duration: 200, easing: Easing.in(Easing.cubic) }, (finished) => {
+        if (finished) runOnJS(setIsFullyClosed)(true);
+      });
       fade.value = withTiming(0, { duration: 180 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(fade.value, Math.max(0, 1 - y.value / HIDE)),
+  }));
 
   useEffect(() => {
     if (Platform.OS !== "ios" && isFullyClosed) onDismiss();
   }, [isFullyClosed, onDismiss]);
 
   return (
-    <Modal visible={visible || !isFullyClosed} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose} onDismiss={onDismiss}>
-      <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
-        <SheetBackdrop backdrop={backdrop} />
-        <Pressable style={{ flex: 1 }} onPress={onClose} />
-      </Animated.View>
-      <Animated.View style={[styles.sheet, { paddingBottom: insets.bottom + 12, borderColor: c.line }, sheetStyle]} testID="story-create-sheet">
-        <SheetGlassFill allThemes backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, { backgroundColor: SHEET_GLASS_FILL }]} />
-        <View style={styles.grabWrap}><View style={[styles.grab, { backgroundColor: c.grab }]} /></View>
-        <Text style={[styles.title, { color: c.ink }]}>{t("stories.ask.create", { defaultValue: "Create" })}</Text>
-        {OPTIONS.map(({ kind, icon, label, hint, labelKey, hintKey }) => (
-          <TouchableOpacity key={kind} style={styles.row} activeOpacity={0.85} onPress={() => onPick(kind)}
-            accessibilityRole="menuitem" testID={`story-create-${kind}`}>
-            <View style={[styles.rowIcon, { borderColor: c.line }]}>
-              <Icon name={icon} size={20} color={c.ink} />
-            </View>
-            <View style={styles.rowText}>
-              <Text style={[styles.rowLabel, { color: c.ink }]}>{t(labelKey ?? `stories.ask.${kind}`, { defaultValue: label })}</Text>
-              <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={kind === "post" && postHint ? 2 : 1}>{kind === "post" && postHint ? postHint : t(hintKey ?? `stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
-            </View>
-          </TouchableOpacity>
-        ))}
-      </Animated.View>
+    <Modal visible={visible || !isFullyClosed} transparent animationType="none" hardwareAccelerated statusBarTranslucent navigationBarTranslucent onRequestClose={onClose} onDismiss={onDismiss}>
+      <GestureHandlerRootView style={styles.modalRoot}>
+        <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
+          <SheetBackdrop backdrop={backdrop} />
+          <Pressable style={{ flex: 1 }} onPress={onClose} />
+        </Animated.View>
+        <DraggableSheet
+          offset={y}
+          enabled={visible}
+          onPullClose={onClose}
+          style={[styles.sheet, { paddingBottom: insets.bottom + 12, borderColor: c.line }]}
+          testID="story-create-sheet"
+        >
+          <SheetGlassFill allThemes backdropBlurred={backdrop.blurred} style={[StyleSheet.absoluteFill, { backgroundColor: SHEET_GLASS_FILL }]} />
+          <View style={styles.grabWrap}><View style={[styles.grab, { backgroundColor: c.grab }]} /></View>
+          <Text style={[styles.title, { color: c.ink }]}>{t("stories.ask.create", { defaultValue: "Create" })}</Text>
+          {OPTIONS.map(({ kind, icon, label, hint, labelKey, hintKey }) => (
+            <TouchableOpacity key={kind} style={styles.row} activeOpacity={0.85} onPress={() => onPick(kind)}
+              accessibilityRole="menuitem" testID={`story-create-${kind}`}>
+              <View style={[styles.rowIcon, { borderColor: c.line }]}>
+                <Icon name={icon} size={20} color={c.ink} />
+              </View>
+              <View style={styles.rowText}>
+                <Text style={[styles.rowLabel, { color: c.ink }]}>{t(labelKey ?? `stories.ask.${kind}`, { defaultValue: label })}</Text>
+                <Text style={[styles.rowHint, { color: c.sub }]} numberOfLines={kind === "post" && postHint ? 2 : 1}>{kind === "post" && postHint ? postHint : t(hintKey ?? `stories.ask.${kind}Hint`, { defaultValue: hint })}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </DraggableSheet>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { marginTop: 6, marginBottom: 10 },
-  // Thin-line posts already have 18pt of top padding. Leave 12pt under the pill.
-  thinLineGap: { marginBottom: -6 },
+  // The first thin-line post supplies the gap with its own top padding.
+  thinLineGap: { marginBottom: 0 },
   bar: {
     height: 48,
     flexDirection: "row",
@@ -305,6 +321,7 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   tileBackground: { position: "absolute", overflow: "hidden", backgroundColor: "#101c38", borderWidth: 0 },
   tile: { minWidth: 44, alignItems: "center", justifyContent: "center" },
+  modalRoot: { flex: 1 },
   sheet: {
     position: "absolute",
     left: 0,

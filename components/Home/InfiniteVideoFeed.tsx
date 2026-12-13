@@ -313,6 +313,7 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
   store,
   onCategorySelect,
   topChromeInset,
+  firstInFeed,
   hideDivider,
   scrollFeed,
 }: {
@@ -320,6 +321,7 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
   store: FeedVisibilityStore;
   onCategorySelect?: (category: string) => void;
   topChromeInset?: number;
+  firstInFeed: boolean;
   hideDivider?: boolean;
   scrollFeed?: FeedScroller;
 }) {
@@ -360,6 +362,7 @@ const VisibleFeedCard = memo(function VisibleFeedCard({
       // Home's own feed: under the system theme its posts go cinematic.
       cinematic
       topChromeInset={topChromeInset}
+      firstInFeed={firstInFeed}
       hideDivider={hideDivider}
     />
     </FeedPostBgHost>
@@ -1481,6 +1484,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
           store={visibilityStore}
           onCategorySelect={onCategorySelect}
           topChromeInset={item.__listKey === firstRowKey ? firstCardInset : undefined}
+          firstInFeed={item.__listKey === firstRowKey && !!headerComponent}
           hideDivider={item.__listKey === beforeSuggestedKey || beforeShortsKeys.has(item.__listKey)}
           scrollFeed={feedScroller}
         />
@@ -1488,7 +1492,7 @@ export const InfiniteVideoFeed: React.FC<InfiniteVideoFeedProps> = ({
     },
     // Stable across a tab switch on purpose: `active` and focus reach the rows
     // through the store (see setLive above), never through this callback.
-    [visibilityStore, feedScroller, onCategorySelect, headerBlock, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem, screenWidth],
+    [visibilityStore, feedScroller, onCategorySelect, headerBlock, headerComponent, firstCardInset, firstRowKey, beforeSuggestedKey, beforeShortsKeys, shortsBatches, shortsRotation.onViewerOpen, shortsRotation.offsets, landing, pendingRealItem, viewMode, openViewItem, holdViewItem, screenWidth],
   );
 
   // One fixed-height slot for all three footer states. Previously the footer
