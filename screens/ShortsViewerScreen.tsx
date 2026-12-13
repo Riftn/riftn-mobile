@@ -40,22 +40,8 @@ import { useFeedPlaybackAllowed, useFeedSurfaceActive } from "../libs/visualActi
 /**
  * Shorts Viewer — full-screen vertical carousel.
  *
- * The chrome mirrors the web viewer (dehubweb
- * src/components/app/cards/ShortsViewer.tsx): a horizontal action row spread
- * across the bottom of the frame in feed-card order — views · tip ·
- * share · comments · like (👎 lives in its hold tray), with like at the far
- * right for thumb reach — and the
- * creator row + caption stacked above it. Back sits top-left; playback speed,
- * mute and the options menu top-right. Bookmark and the moderation actions live
- * in that menu rather than on the row, as on web.
- *
- * What web puts a fill behind is exactly the four top buttons, and nothing
- * else: the action row is bare icons with a text shadow over the bottom scrim.
- * This screen used to draw a glass slab under that row too, which is what made
- * it read as a different app. The action row's five cells are still equal flex
- * shares rather than `space-between` over content-sized children, so the icons
- * hold a fixed grid no matter how wide the counts under them get, with the two
- * end cells aligned outwards so the row still spans edge to edge.
+ * Six actions run down the right edge. Hold the picture for playback
+ * tools, or hold Like for reactions. Pausing brings sound above Play.
  *
  * Every margin is a flat EDGE with no safe-area inset added — see the EDGE
  * comment; the navigator already sits inside a SafeAreaView.
@@ -63,8 +49,7 @@ import { useFeedPlaybackAllowed, useFeedSurfaceActive } from "../libs/visualActi
  * Two gestures clear and restore the chrome, both ported from web: swipe down
  * over the bottom stack to clear it, swipe up in that area to bring it back.
  * A tap in the middle band also restores it; other video taps pause/play.
- * Holding the middle of the frame still hides it for a screenshot for as long
- * as the finger is down. See HIDE_SWIPE_MIN / RESTORE_ZONE_TOP.
+ * Swipe down to clear the frame for screenshots.
  *
  * Engagement goes through the shared overlay (libs/engagementCache) instead of
  * local state, so a like cast here is the same like the feed card shows — the
@@ -85,8 +70,6 @@ import {
   NativeScrollEvent,
   Animated,
   ActivityIndicator,
-  StyleProp,
-  ViewStyle,
   Platform,
   AccessibilityInfo,
   Easing,
@@ -368,21 +351,10 @@ interface ActionButtonProps {
   onPress: () => void;
   onLongPress?: () => void;
   accessibilityLabel?: string;
-  /** Overrides the stretch-to-fill cell. Only the like button needs it — see below. */
-  style?: StyleProp<ViewStyle>;
   /** The pager, so a tap while it is still settling from a swipe still presses. */
   pagerGesture?: ReturnType<typeof Gesture.Native>;
 }
 
-/**
- * One button on the bottom bar. Icon and count sit side by side, matching the
- * feed card's bar (FeedActionBar) and the web viewer's row.
- *
- * The button IS the cell: it stretches to fill an equal share of the bar, so
- * the icons sit on a fixed grid. The row used to be `space-between` over
- * content-sized children, which let a count growing from "9" to "12.4K" shove
- * every icon beside it sideways.
- */
 /** A liked heart is red on every theme. */
 const LIKED_HEART = "#FF2D55";
 
@@ -398,7 +370,6 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   onPress,
   onLongPress,
   accessibilityLabel,
-  style,
   pagerGesture,
 }) => {
   const scale = useRef(new Animated.Value(1)).current;
@@ -451,7 +422,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       // row's width (~56pt), so it already clears the 44pt minimum on its own,
       // and slop here would make adjacent cells overlap and steal each other's
       // taps. If that minHeight ever goes, this needs slop instead.
-      style={style ?? styles.actionCell}
+      style={styles.actionCell}
     >
       <Animated.View style={{ transform: [{ scale }] }}>
         {iconNode ? iconNode : glyph ? (
@@ -557,13 +528,18 @@ interface ShortItemProps {
    * Android window focus, which would otherwise pause the video underneath.
    */
   optionsMenuOpen?: boolean;
+  onMore: () => void;
+  onSave: () => void;
+  onRevealTools: () => void;
+  toolsVisible: boolean;
+  onPauseChange: (paused: boolean) => void;
   /** Profile reel: the creator's post background, behind text posts. */
   reelBgId?: string | null;
   /** The playing short reached its end with loop off: the viewer moves on. */
   onPlayToEnd?: (endedId: string) => void;
 }
 
-const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -809,6 +785,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     isLiked: liked,
     isDisliked: disliked,
     isReposted: reposted,
+    isSaved,
     likeCount,
     dislikeCount,
     repostCount,
@@ -972,6 +949,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const { isSignedIn: viewerSignedIn } = useAuthState();
   const [isPlaying, setIsPlaying] = useState(true);
   const [isPausedByUser, setIsPausedByUser] = useState(false);
+  useEffect(() => {
+    if (activeItem) onPauseChange(isPausedByUser);
+  }, [activeItem, isPausedByUser, onPauseChange]);
   const pausedByUserRef = useRef(isPausedByUser);
   pausedByUserRef.current = isPausedByUser;
   const itemNavigation = useNavigation();
@@ -982,7 +962,6 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   }, [ownsVideo]);
   const [captionExpanded, setCaptionExpanded] = useState(false);
   engagedRef.current = showComments || showShareToDm || showTipModal || captionExpanded;
-  const [screenshotMode, setScreenshotMode] = useState(false);
   /** A hold on the right: the rate it plays at until let go (or unlocked). */
   const [holdRate, setHoldRate] = useState<number | null>(null);
   /** A hold on the left: how many times normal speed it runs backwards. */
@@ -994,9 +973,6 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const seekFlashOpacity = useRef(new Animated.Value(0)).current;
   /** Side and running total of a double-tap jump, so more taps keep adding. */
   const seekRunRef = useRef<{ side: -1 | 1; total: number } | null>(null);
-  /** Swipe-down-to-clear, web's `overlaysHidden`. Separate from screenshotMode
-   *  (a hold) because the two are different ways into the same state and only
-   *  the swipe one survives the finger coming off the glass. */
   const [overlaysHidden, setOverlaysHidden] = useState(false);
   /** The same clear, reached by playing untouched for AUTO_HIDE_MS. Kept apart
    *  from `overlaysHidden` so a tap can undo it without also undoing a swipe
@@ -1043,7 +1019,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const [tapAnimRun, setTapAnimRun] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const longPressActiveRef = useRef(false);
-  const activeLongPressKindRef = useRef<"speed" | "rewind" | "screenshot" | null>(null);
+  const activeLongPressKindRef = useRef<"speed" | "rewind" | "tools" | null>(null);
   const wasPlayingBeforeLongPress = useRef(true);
   const isPlayingRef = useRef(isPlaying);
   isPlayingRef.current = isPlaying;
@@ -1836,7 +1812,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   );
 
   /** Ends a hold's speed-up or rewind, including one left locked on. */
-  const stopHold = useCallback((kind: "speed" | "rewind" | "screenshot" | null) => {
+  const stopHold = useCallback((kind: "speed" | "rewind" | "tools" | null) => {
     holdLockedRef.current = false;
     lockedHoldRef.current = null;
     if (kind === "speed") setHoldRate(null);
@@ -1881,7 +1857,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   // Arbitrate before the native pager claims the upward flick. This remains
   // on the video while the caption is hidden, so there is always a way back.
   const restorePan = useMemo(() => Gesture.Pan()
-    .enabled(isActive && !showComments && !screenshotMode && overlaysHidden)
+    .enabled(isActive && !showComments && overlaysHidden)
     .manualActivation(true)
     .onTouchesDown((e, state) => {
       "worklet";
@@ -1916,7 +1892,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       }
     })
     .simultaneousWithExternalGesture(pagerGesture),
-  [isActive, showComments, screenshotMode, overlaysHidden, autoHidden, itemHeight,
+  [isActive, showComments, overlaysHidden, autoHidden, itemHeight,
     restorePanStart, pagerGesture, resetTapSequence]);
 
   // Resolve the complete tap gesture before casting: double = Like, triple = Love.
@@ -2030,6 +2006,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     if (lockedHoldRef.current) stopHold(lockedHoldRef.current);
     longPressActiveRef.current = true;
     holdLockedRef.current = false;
+    setOverlaysHidden(false);
+    setAutoHidden(false);
+    onRevealTools();
     const side = holdSideAt(locationX, SCREEN_WIDTH);
 
     if (side === "forward") {
@@ -2042,16 +2021,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       setRewindRate(HOLD_BASE_RATE);
       onHoldActiveChange(true);
     } else {
-      // Middle → screenshot mode: pause + hide UI
-      activeLongPressKindRef.current = "screenshot";
-      wasPlayingBeforeLongPress.current = isPlayingRef.current;
-      setScreenshotMode(true);
-      if (player) {
-        recovery.stop();
-        try { player.pause(); } catch {}
-      }
+      activeLongPressKindRef.current = "tools";
+      onHoldActiveChange(true);
     }
-  }, [player, resetTapSequence, recovery, stopHold, onHoldActiveChange]);
+  }, [onRevealTools, resetTapSequence, stopHold, onHoldActiveChange]);
 
   /** Dragging down during a speed hold locks it on, faster the further it goes. */
   const handleHoldMove = useCallback((dragDown: number) => {
@@ -2077,11 +2050,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     // Clearing the override restores the viewer's chosen rate via the effect above.
     if (kind === "speed" || kind === "rewind") stopHold(kind);
 
-    if (kind === "screenshot") {
-      setScreenshotMode(false);
-      if (wasPlayingBeforeLongPress.current) playIfActive();
-    }
-  }, [playIfActive, stopHold, onHoldActiveChange]);
+  }, [stopHold, onHoldActiveChange]);
 
   /**
    * Native recognizers arbitrate with the FlatList's own native scroll gesture.
@@ -2090,14 +2059,14 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    * third taps before the Like/Love ladder could see them. Both recognizers
    * fail at the same 10px boundary used by feed cards, leaving the pager alone.
    */
-  const chromeVisible = !showComments && !screenshotMode && !overlaysHidden && !autoHidden;
+  const chromeVisible = !showComments && !overlaysHidden && !autoHidden;
   /**
    * The auto-clear only fades the buttons. They keep taking taps, so Back,
    * mute or like work on the first tap instead of first fetching the chrome
    * back; a tap on the video itself still brings it back as before. Only a
-   * deliberate clear (swipe down, screenshot mode, a sheet) switches them off.
+   * deliberate clear (swipe down, a sheet) switches them off.
    */
-  const chromeLive = !showComments && !screenshotMode && !overlaysHidden;
+  const chromeLive = !showComments && !overlaysHidden;
 
   /**
    * The strip the top buttons sit in, which the video must not take touches in
@@ -2143,7 +2112,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    */
   const makeEdgeBack = useCallback((ref: React.MutableRefObject<GestureType | undefined>) => Gesture.Pan()
     .withRef(ref)
-    .enabled(EDGE_BACK_ENABLED && isActive && !showComments && !screenshotMode)
+    .enabled(EDGE_BACK_ENABLED && isActive && !showComments)
     .activeOffsetX(EDGE_BACK_CLAIM)
     .failOffsetX(-EDGE_BACK_FAIL_Y)
     .failOffsetY([-EDGE_BACK_FAIL_Y, EDGE_BACK_FAIL_Y])
@@ -2170,7 +2139,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       } else {
         backDrag.value = withSpring(0, { ...SWIPE_BACK_SPRING, velocity: event.velocityX });
       }
-    }), [isActive, showComments, screenshotMode, backDrag, backGrab, backLeaving, SCREEN_WIDTH, onSwipeBackSettled]);
+    }), [isActive, showComments, backDrag, backGrab, backLeaving, SCREEN_WIDTH, onSwipeBackSettled]);
 
   const minimizeFromDrag = useCallback(() => {
     const cancel = () => {
@@ -2227,7 +2196,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   // short before it, and taking it for a minimize dropped the viewer into the
   // mini player mid-swipe (Requests board). Picture in picture stays on its
   // button for those.
-  const canMinimize = isFirst && isActive && ownsVideo && !pipPlayer && !noVideo && !showComments && !screenshotMode && !captionExpanded
+  const canMinimize = isFirst && isActive && ownsVideo && !pipPlayer && !noVideo && !showComments && !captionExpanded
     && !directSurface && intrinsicSize.width > 0 && intrinsicSize.height > 0 && intrinsicSize.width >= intrinsicSize.height;
   const minimizePan = useMemo(() => Gesture.Pan()
     .enabled(canMinimize)
@@ -2284,7 +2253,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    */
   const dismissStart = useSharedValue({ x: 0, y: 0 });
   const dismissPan = useMemo(() => Gesture.Pan()
-    .enabled(isFirst && isActive && !showComments && !screenshotMode && !captionExpanded && !pipPlayer)
+    .enabled(isFirst && isActive && !showComments && !captionExpanded && !pipPlayer)
     .manualActivation(true)
     .onTouchesDown((event, state) => {
       'worklet';
@@ -2318,7 +2287,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       }
     })
     .blocksExternalGesture(pagerGesture),
-  [isFirst, isActive, showComments, screenshotMode, captionExpanded, pipPlayer, topChromeBand, SCREEN_WIDTH, itemHeight,
+  [isFirst, isActive, showComments, captionExpanded, pipPlayer, topChromeBand, SCREEN_WIDTH, itemHeight,
     intrinsicSize, canMinimize, dismissStart, dismissY, leaveViewer, resetTapSequence, pagerGesture]);
 
   // The pager stands still while two fingers are on the picture, and the tap
@@ -2329,7 +2298,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     onHoldActiveChange(active);
   }, [onHoldActiveChange]);
   const pinch = useMemo(() => Gesture.Pinch()
-    .enabled(isActive && !noVideo && !showComments && !screenshotMode)
+    .enabled(isActive && !noVideo && !showComments)
     .simultaneousWithExternalGesture(pagerGesture)
     .onStart((event) => {
       'worklet';
@@ -2357,7 +2326,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       pinchY.value = withTiming(0, { duration: 220 });
       runOnJS(markPinch)(false);
     }),
-  [isActive, noVideo, showComments, screenshotMode, pagerGesture, SCREEN_WIDTH, itemHeight, markPinch, pinching, pinchFrom, pinchScale, pinchX, pinchY]);
+  [isActive, noVideo, showComments, pagerGesture, SCREEN_WIDTH, itemHeight, markPinch, pinching, pinchFrom, pinchScale, pinchX, pinchY]);
 
   const screenGesture = useMemo(() => {
     const mediaHitSlop = { top: chromeLive ? -topChromeBand : 0 };
@@ -2425,7 +2394,6 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       !isPlaying ||
       autoHidden ||
       overlaysHidden ||
-      screenshotMode ||
       captionExpanded ||
       showComments ||
       showTipModal ||
@@ -2446,7 +2414,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       clearTimeout(timer);
     };
   }, [
-    isActive, isPlaying, autoHidden, overlaysHidden, screenshotMode,
+    toolsVisible, isActive, isPlaying, autoHidden, overlaysHidden,
     captionExpanded, showComments, showTipModal, showShareSheet, showShareToDm,
   ]);
 
@@ -2760,7 +2728,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
         </Animated.View>
       )}
 
-      {!!videoUrl && isActive && isPausedByUser && !showComments && !screenshotMode && (
+      {!!videoUrl && isActive && isPausedByUser && !showComments && (
         <View style={styles.pauseOverlay} pointerEvents="none">
           <Icon name="Play" size={64} color="rgba(255,255,255,0.7)" />
         </View>
@@ -2771,7 +2739,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
           keeps for its home gesture, so a drag there switched apps instead of
           seeking. Up here it is a finger tall, and grows a glass lens. */}
       <Animated.View
-        style={[styles.scrubTrack, { opacity: videoUrl ? chromeOpacity : 0 }]}
+        style={[styles.scrubTrack, { bottom: EDGE + (toolsVisible ? TOOLS_HEIGHT : 0), opacity: videoUrl ? chromeOpacity : 0 }]}
         pointerEvents={videoUrl && chromeVisible && isActive ? "auto" : "none"}
       >
         {/* Drawn over the picture or the always-dark stage, so it keeps its
@@ -2885,8 +2853,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
             }}
             style={[
               styles.bottomStack,
-              // A slide with nothing to play has no scrubber row to clear.
-              !videoUrl && { bottom: EDGE + TOOLS_HEIGHT + 12 },
+              { bottom: EDGE + (toolsVisible ? TOOLS_HEIGHT : 0) + (videoUrl ? SCRUB_HEIGHT : 12) },
             ]}
           >
             <View style={styles.captionBlock}>
@@ -2931,6 +2898,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                     </Text>
                   ) : null}
                 </View>
+                <View style={styles.viewCount}>
+                    <Icon name="Eye" size={16} color={ICON_COLOR} strokeWidth={1.8} />
+                    <Text style={styles.actionCount} numberOfLines={1}>{formatCompactNumber(views)}</Text>
+                  </View>
               </View>
               </GestureDetector>
 
@@ -2963,10 +2934,6 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                   ) : null}
                 </Pressable>
               ) : null}
-              {/* The way back to the original. Sits under the caption rather
-                  than in the metadata row the feed card puts it in — this
-                  overlay has no metadata row, and the action row below is a
-                  fixed five-cell grid with no spare cell to give it. */}
               {showTranslate ? (
                 <View style={styles.captionTranslate}>
                   <TranslateButton
@@ -2982,96 +2949,75 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
               {/* "Duet with @x", "3 reactions" and the rest, as web's Shorts viewer. */}
               <RemixCredits tokenId={tokenId} overlay enabled={!noVideo && isActive} />
             </View>
-
-            {/* Action row — bare icons over the scrim, no slab. Web draws this
-                as `flex items-center justify-between` with nothing behind it;
-                the glass tray that used to sit here is what made the viewer read
-                as a different app from the web one.
-
-                The cells are still equal flex shares rather than
-                `justify-between` over content-sized children, because a count
-                growing from "9" to "12.4K" shoved every icon beside it sideways.
-                The first and last cell align to their outer edges, so the row
-                still starts and ends flush with the caption above it exactly as
-                web's does. */}
-            {/* The frame preview floats over this row while scrubbing, as on web. */}
-            <View testID="shorts-actions" className="dark-surface" style={[styles.actionBar, scrubbing && { opacity: 0 }]}>
-              {/* Views — a readout, not a button, as on web. */}
-              <View style={[styles.actionCell, styles.actionCellFirst]}>
-                <Icon name="Eye" size={20} color={ICON_COLOR} strokeWidth={1.8} />
-                <Text style={styles.actionCount} numberOfLines={1}>
-                  {formatCompactNumber(views)}
-                </Text>
-              </View>
-
-              {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
-              <ActionButton
-                icon="Gem"
-                label={formatCompactNumber(tipCount)}
-                onPress={handleTip}
-                pagerGesture={pagerGesture}
-                accessibilityLabel={t("comments.tip")}
-              />
-              )}
-
-              {/* Share — carries the repost count, and opens the share sheet. */}
-              <ActionButton
-                icon="Share2"
-                iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
-                active={reposted}
-                label={formatCompactNumber(shareCount)}
-                onPress={() => setShowShareSheet(true)}
-                pagerGesture={pagerGesture}
-                accessibilityLabel={t("postOptions.share")}
-              />
-
-              <ActionButton
-                icon="MessageSquare"
-                label={formatCompactNumber(commentCount)}
-                onPress={handleComment}
-                pagerGesture={pagerGesture}
-                accessibilityLabel={t("settings.comments")}
-              />
-
-              {/* Tap to like, hold for all reactions including the downvote. */}
-              <View style={[styles.actionCell, styles.actionCellLast]}>
-                <View style={{ position: "relative" }}>
-                  <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
-                    {(held, close) => (
-                      <ReactionPicker
-                        open={!!held && held.tokenId === tokenId}
-                        current={myReaction}
-                        counts={reactionCounts}
-                        onSelect={(reaction) => { close(); handleReaction(reaction); }}
-                        onClose={close}
-                        align="right"
-                        onShowInfo={isOwnShort && tokenId != null ? () => setShowReactionInfo(true) : undefined}
-                      />
-                    )}
-                  </MessageMenuHost>
-                  <ActionButton
-                    style={styles.actionInline}
-                    icon={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
-                    glyph={thumbGlyph}
-                    glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
-                    glyphPlaying={glyphLive}
-                    nod={thumbMine && !heartTap ? (thumbDown ? "down" : "up") : undefined}
-                    active={thumbMine}
-                    label={formatCompactNumber(thumbCount)}
-                    onPress={() => { if (pickerOpen.current) { closeTray(); return; } handleLike(); }}
-                    onLongPress={() => tray.open({ tokenId })}
-                    pagerGesture={pagerGesture}
-                    accessibilityLabel={
-                      myReaction
-                        ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
-                        : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
-                    }
-                  />
-                </View>
-              </View>
-            </View>
           </View>
         </GestureDetector>
+
+        <View testID="shorts-actions" className="dark-surface"
+          pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
+          style={[styles.actionBar, { bottom: EDGE + SCRUB_HEIGHT + (toolsVisible ? TOOLS_HEIGHT : 0),
+            gap: itemHeight > 660 ? 10 : 0, opacity: scrubbing ? 0 : 1 }]}>
+          <View style={{ position: "relative" }}>
+            <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
+              {(held, close) => (
+                <ReactionPicker
+                  open={!!held && held.tokenId === tokenId}
+                  current={myReaction}
+                  counts={reactionCounts}
+                  onSelect={(reaction) => { close(); handleReaction(reaction); }}
+                  onClose={close}
+                  align="right"
+                  onShowInfo={isOwnShort && tokenId != null ? () => setShowReactionInfo(true) : undefined}
+                />
+              )}
+            </MessageMenuHost>
+            <ActionButton
+              icon={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
+              glyph={thumbGlyph}
+              glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
+              glyphPlaying={glyphLive}
+              nod={thumbMine && !heartTap ? (thumbDown ? "down" : "up") : undefined}
+              active={thumbMine}
+              label={formatCompactNumber(thumbCount)}
+              onPress={() => { if (pickerOpen.current) { closeTray(); return; } handleLike(); }}
+              onLongPress={() => tray.open({ tokenId })}
+              pagerGesture={pagerGesture}
+              accessibilityLabel={
+                myReaction
+                  ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
+                  : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
+              }
+            />
+          </View>
+          <ActionButton
+            icon="MessageSquare"
+            label={formatCompactNumber(commentCount)}
+            onPress={handleComment}
+            pagerGesture={pagerGesture}
+            accessibilityLabel={t("settings.comments")}
+          />
+          <ActionButton
+            icon="Share2"
+            iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
+            active={reposted}
+            label={formatCompactNumber(shareCount)}
+            onPress={() => setShowShareSheet(true)}
+            pagerGesture={pagerGesture}
+            accessibilityLabel={t("postOptions.share")}
+          />
+          {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
+          <ActionButton
+            icon="Gem"
+            label={formatCompactNumber(tipCount)}
+            onPress={handleTip}
+            pagerGesture={pagerGesture}
+            accessibilityLabel={t("comments.tip")}
+          />
+          )}
+          <ActionButton icon="Bookmark" active={isSaved} onPress={onSave} pagerGesture={pagerGesture}
+            accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
+          <ActionButton icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
+            accessibilityLabel={t("player.moreOptions")} />
+        </View>
       </Animated.View>
       </Reanimated.View>
 
@@ -3262,6 +3208,10 @@ const ShortsViewerScreen = () => {
   // A drag down on the first short pulls the whole viewer off the bottom.
   const dismissY = useSharedValue(0);
   const [holdActive, setHoldActive] = useState(false);
+  const [toolsVisible, setToolsVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const revealTools = useCallback(() => setToolsVisible(true), []);
+  useEffect(() => { setToolsVisible(false); }, [activeIndex]);
   const viewerBackdrop = useAnimatedStyle(() => ({
     opacity: 1 - Math.max(miniReveal.value, 0.7 * Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT))),
   }), [SCREEN_HEIGHT]);
@@ -3367,10 +3317,12 @@ const ShortsViewerScreen = () => {
   });
   const [playbackRate, setPlaybackRate] = useState<number>(() => getPlaybackRateFor(initialItems[initialIndex]?.minter || initialItems[initialIndex]?.minterUser?.address));
   const [showOptionsMenu, setShowOptionsMenu] = useState(false);
+  const openOptions = useCallback(() => setShowOptionsMenu(true), []);
   const [showBoost, setShowBoost] = useState(false);
-  // Clearing a short's chrome — by holding the middle of it, or by the
+  // Clearing a short's chrome — by the
   // swipe-down — is reported up so the top bar goes with it.
   const [chromeVisible, setChromeVisible] = useState(true);
+  useEffect(() => { if (!chromeVisible) setToolsVisible(false); }, [chromeVisible]);
   const [chromeLive, setChromeLive] = useState(true);
   const [chromeRevealTick, setChromeRevealTick] = useState(0);
   const revealChrome = useCallback(() => setChromeRevealTick((n) => n + 1), []);
@@ -3665,7 +3617,6 @@ const ShortsViewerScreen = () => {
     persistPlaybackRate(next, activeMinter || null);
   }, [playbackRate, activeMinter]);
 
-  /** Bookmark lives in the options menu here, as it does on web. */
   const handleToggleSave = useCallback(() => {
     if (activeTokenId == null) return;
     requireAuth(() => {
@@ -4025,12 +3976,17 @@ const ShortsViewerScreen = () => {
         onWideChange={handleWideChange}
         onCommentsVisibilityChange={setCommentsVisible}
         optionsMenuOpen={index === activeIndex && showOptionsMenu}
+        onSave={handleToggleSave}
+        onMore={openOptions}
+        toolsVisible={toolsVisible}
+        onRevealTools={revealTools}
+        onPauseChange={setPaused}
         reelBgId={feedParams.reelBgId}
         onPlayToEnd={index === activeIndex ? handlePlayToEnd : undefined}
       />
       );
     },
-    [kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(
@@ -4139,8 +4095,8 @@ const ShortsViewerScreen = () => {
 
         </View>
 
-        {/* The player's buttons, on the bottom row under the scrubber. */}
-        {!isLiveSlide(activeItem) && activeItem?.contentRating !== "mature" && <View className="dark-surface" style={styles.toolsBar} pointerEvents="box-none">
+        {(toolsVisible || paused) && !isLiveSlide(activeItem) && activeItem?.contentRating !== "mature" && <>
+        {toolsVisible && <View className="dark-surface" style={styles.toolsBar} pointerEvents="box-none">
           {/* These two stay on every post so the row never reshuffles
               between slides; where one cannot work it says so. */}
           <ChromeTouchTarget><PictureInPictureButton videoRef={activeVideoRef} size={CHROME_SIZE} unavailable={items[activeIndex]?.postType === "feed-images"} /></ChromeTouchTarget>
@@ -4169,32 +4125,6 @@ const ShortsViewerScreen = () => {
             </Pressable>
           </ChromeTouchTarget>
 
-          <View>
-            <ChromeTouchTarget>
-              <View
-                style={styles.topButton}
-                hitSlop={CHROME_HIT_SLOP}
-                accessibilityLabel={isMuted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
-                {...volumePanResponder.panHandlers}
-              >
-                <ChromeFill top />
-                <Icon name={isMuted ? "VolumeX" : "Volume2"} size={20} color="#fff" />
-              </View>
-            </ChromeTouchTarget>
-            {volumeAdjusting && (
-              <View style={styles.volumeTrack} pointerEvents="none">
-                <ChromeFill top />
-                <View style={styles.volumeTrackInner}>
-                  <View
-                    style={[
-                      styles.volumeFill,
-                      { height: `${Math.round((isMuted ? 0 : volume) * 100)}%` },
-                    ]}
-                  />
-                </View>
-              </View>
-            )}
-          </View>
 
           {/* The owner's Boost bolt, beside options as on the feed card. */}
           {canBoostActive && isOwnerOfActive && (
@@ -4227,19 +4157,34 @@ const ShortsViewerScreen = () => {
               </Pressable>
             </ChromeTouchTarget>
           )}
-          <ChromeTouchTarget>
-            <Pressable
-              onPress={() => setShowOptionsMenu(true)}
-              className="dark-surface"
-              style={styles.topButton}
-              hitSlop={CHROME_HIT_SLOP}
-              accessibilityLabel={t("player.moreOptions")}
-            >
-              <ChromeFill top />
-              <Icon name="Ellipsis" size={20} color="#fff" />
-            </Pressable>
-          </ChromeTouchTarget>
         </View>}
+        <View pointerEvents="box-none" style={paused ? styles.pausedAudio : styles.toolsAudio}>
+            <ChromeTouchTarget>
+              <View
+                style={styles.topButton}
+                hitSlop={CHROME_HIT_SLOP}
+                accessibilityLabel={isMuted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
+                {...volumePanResponder.panHandlers}
+              >
+                <ChromeFill top />
+                <Icon name={isMuted ? "VolumeX" : "Volume2"} size={20} color="#fff" />
+              </View>
+            </ChromeTouchTarget>
+            {volumeAdjusting && (
+              <View style={styles.volumeTrack} pointerEvents="none">
+                <ChromeFill top />
+                <View style={styles.volumeTrackInner}>
+                  <View
+                    style={[
+                      styles.volumeFill,
+                      { height: `${Math.round((isMuted ? 0 : volume) * 100)}%` },
+                    ]}
+                  />
+                </View>
+              </View>
+            )}
+          </View>
+        </>}
       </Animated.View>
 
       {/* Initial-load spinner — the first page is still in flight. */}
@@ -4541,10 +4486,16 @@ const styles = StyleSheet.create({
     height: "100%",
     backgroundColor: "#fff",
   },
+  pausedAudio: {
+    position: "absolute", top: "50%", alignSelf: "center", marginTop: -96, zIndex: 21,
+  },
+  toolsAudio: {
+    position: "absolute", right: EDGE, bottom: EDGE, zIndex: 21,
+  },
   toolsBar: {
     position: "absolute",
     left: EDGE,
-    right: EDGE,
+    right: EDGE + CHROME_SIZE + 16,
     bottom: EDGE,
     flexDirection: "row",
     alignItems: "center",
@@ -4554,12 +4505,7 @@ const styles = StyleSheet.create({
   bottomStack: {
     position: "absolute",
     left: EDGE,
-    right: EDGE,
-    // Web closes the frame with `pb-[max(1rem,env(safe-area-inset-bottom))]`.
-    // Inside the root SafeAreaView that resolves to a flat 16 — the old
-    // `insets.bottom + 10` was the notch charged twice. The scrubber row and
-    // the player's buttons sit under it.
-    bottom: EDGE + TOOLS_HEIGHT + SCRUB_HEIGHT,
+    right: EDGE + 56,
     zIndex: 10,
   },
   captionBlock: {
@@ -4636,55 +4582,12 @@ const styles = StyleSheet.create({
   },
   // No wrapper and no fixed height any more: without a slab to fill, the row
   // is exactly as tall as its tallest cell.
+  viewCount: { flexDirection: "row", alignItems: "center", gap: 4 },
   actionBar: {
-    backgroundColor: "transparent",
-    flexDirection: "row",
-    alignItems: "center",
+    position: "absolute", right: 8, zIndex: 12, alignItems: "center",
   },
-  /**
-   * Equal share of the row — this is what puts the icons on a fixed grid.
-   *
-   * `minHeight`, not vertical padding: the slab used to give every cell a
-   * fixed 46pt through `alignItems: "stretch"` inside it, and taking the slab
-   * away took the height with it. Padding around a 20pt icon would leave the
-   * buttons at 32pt, under both the 44pt iOS minimum and Android's 48dp, on
-   * the one surface a viewer actually thumbs. 44 also lands the row within
-   * 2pt of the old height, so nothing above it moves.
-   */
   actionCell: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    minHeight: 44,
-  },
-  /** The outer cells align to the caption's edges, as web's `justify-between`
-   *  does, while the middle four stay centred in their share. */
-  actionCellFirst: {
-    justifyContent: "flex-start",
-  },
-  actionCellLast: {
-    justifyContent: "flex-end",
-  },
-  /**
-   * Content-sized variant, so the reaction tray anchors to the thumb. Carries
-   * the same 44pt floor as the cell rather than padding on top of it — the
-   * two nest, and padding on both made the outer box 44 while leaving the
-   * Pressable inside it at 32.
-   *
-   * `minWidth` as well, which the flex cells get from their equal share and
-   * this one does not: it is the only button sized by its content, so on a
-   * short with no likes yet it was a 20pt icon plus a "0" — about 31pt wide,
-   * on the most-tapped control on the screen.
-   */
-  actionInline: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    minHeight: 44,
-    minWidth: 44,
+    width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },
   // Wider than the 20pt slot and centred without lineHeight, so Android
   // draws the whole emoji instead of cutting its edge and bottom.
