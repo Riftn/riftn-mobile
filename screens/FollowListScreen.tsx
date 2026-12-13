@@ -6,6 +6,7 @@ import {
   View,
   Text,
   FlatList,
+  ScrollView,
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
@@ -506,11 +507,14 @@ const FollowListScreen: React.FC = () => {
   // Build tabs dynamically — only show "Requests" for own private profile
   const isPrivateAccount = authUser?.isPrivate === true;
   const tabs = useMemo(() => {
-    const base: { key: TabKey; label: string; count?: number | null }[] = [
+    const base: { key: TabKey | "notFollowingBack"; label: string; count?: number | null }[] = [
       { key: "friends", label: t("network.friends"), count: counts?.friends },
       { key: "following", label: t("follow.following"), count: counts?.following },
       { key: "followers", label: t("follow.followers"), count: counts?.followers },
     ];
+    if (isOwner) {
+      base.push({ key: "notFollowingBack", label: t("network.notFollowingBack") });
+    }
     if (isOwner && isPrivateAccount) {
       base.push({ key: "requests", label: t("follow.requests") });
     }
@@ -1171,9 +1175,9 @@ const FollowListScreen: React.FC = () => {
     [showUserProfile]
   );
 
-  const handleTabChange = useCallback((tab: TabKey) => {
-    setActiveTab(tab);
-    setListFilter("all");
+  const handleTabChange = useCallback((tab: TabKey | "notFollowingBack") => {
+    setActiveTab(tab === "notFollowingBack" ? "following" : tab);
+    setListFilter(tab === "notFollowingBack" ? "notFollowingBack" : "all");
     setSearchQuery.complete(searchQuery, "");
     setDebouncedSearch("");
     setShowSortPicker(false);
@@ -1454,9 +1458,7 @@ const FollowListScreen: React.FC = () => {
   const headerTitle = isOwner
     ? t("network.title")
     : username ? `@${username}` : truncate(address, 12, "..");
-  const filterOptions: { id: ListFilter; label: string }[] | null = isOwnFollowingList
-    ? [{ id: "all", label: t("network.filterAll") }, { id: "notFollowingBack", label: t("network.notFollowingBack") }]
-    : isOwnFollowersList
+  const filterOptions: { id: ListFilter; label: string }[] | null = isOwnFollowersList
       ? [{ id: "all", label: t("network.filterAll") }, { id: "notFollowedBack", label: t("network.notFollowedBack") }]
       : null;
   const hasVisibleFollowBacks = data.some((item) => {
@@ -1477,15 +1479,22 @@ const FollowListScreen: React.FC = () => {
       {/* Header */}
       <ScreenHeader title={headerTitle} />
 
-      {/* Tabs - Instagram style */}
-      <View className="flex-row border-b border-theme-neutrals-800">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, flexShrink: 0 }}
+        contentContainerStyle={{ flexGrow: 1 }}
+        className="border-b border-theme-neutrals-800"
+      >
         {tabs.map((tab) => {
-          const isActive = activeTab === tab.key;
+          const isActive = listFilter === "notFollowingBack"
+            ? tab.key === "notFollowingBack"
+            : activeTab === tab.key;
           return (
             <TouchableOpacity
               key={tab.key}
               onPress={() => handleTabChange(tab.key)}
-              className="flex-1 pt-2.5 pb-3 items-center"
+              className="grow px-3 pt-2.5 pb-3 items-center"
               activeOpacity={0.7}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
@@ -1520,7 +1529,7 @@ const FollowListScreen: React.FC = () => {
             </TouchableOpacity>
           );
         })}
-      </View>
+      </ScrollView>
 
       {/* Content */}
       {activeTab === "lists" && isOwner && viewerAddress ? (
