@@ -39,7 +39,7 @@ describe('video gesture wiring', () => {
     // A tap on a faded Back used to only bring the chrome back: two taps.
     const viewer = readSource('screens', 'ShortsViewerScreen.tsx');
 
-    expect(viewer).toContain('const chromeLive = !showComments && !screenshotMode && !overlaysHidden;');
+    expect(viewer).toContain('const chromeLive = !showComments && !overlaysHidden;');
     expect(viewer.match(/pointerEvents=\{chromeLive \? "box-none" : "none"\}/g)?.length).toBe(2);
   });
 

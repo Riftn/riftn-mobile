@@ -1817,7 +1817,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       contentType === "live" ||
       (contentType === "image" && hasImages));
   const overlayTitle = (isTranslated ? translatedTexts.title : localTitle) || "";
-  const tabletCandidate = isTabletPortraitFeed(SCREEN_WIDTH, tabletColumnWidth, tabletColumnWidth < SCREEN_WIDTH - 40)
+  const tabletCandidate = isTabletPortraitFeed(SCREEN_WIDTH, SCREEN_HEIGHT, tabletColumnWidth, tabletColumnWidth < SCREEN_WIDTH - 40)
     && isVideo && !fullContent && !immersive && !flat && !stageProp && !localArticleBody;
   const tabletAspect = useMediaAspect(tabletCandidate ? thumbnail : null, tabletCandidate ? tokenId : undefined);
   const tabletPortrait = tabletCandidate && tabletAspect < 1 && !!postVideoUrl

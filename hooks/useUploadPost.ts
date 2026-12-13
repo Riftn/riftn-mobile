@@ -1,3 +1,4 @@
+import { articleTextLength } from '../libs/article';
 import { canConfigurePpvPreview, parsePpvPreviewSeconds } from "../libs/ppv-preview";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useMemo } from "react";
@@ -204,11 +205,11 @@ export function useUploadPost() {
         p.pollData?.question?.trim() &&
         (p.pollData.options.filter(o => o.trim()).length ?? 0) >= 2
       );
-      if (p.description.trim().length < 1 && !hasPoll) {
+      if (p.articleBody === undefined && p.description.trim().length < 1 && !hasPoll) {
         return { valid: false, error: _copy("copy.b2943a0fd48e", { defaultValue: "Write something or add a poll to post." }) };
       }
-      if (p.articleBody && (!p.bodyText.trim() || !p.description.trim() || p.articleBody.trim().length < 100)) {
-        return { valid: false, error: _copy("copy.32b0afdb3941", { defaultValue: "Articles need a title, summary and at least 100 characters of body text." }) };
+      if (p.articleBody !== undefined && (!p.bodyText.trim() || !articleTextLength(p.articleBody))) {
+        return { valid: false, error: _copy("articles.titleAndBody", { defaultValue: "Articles need a title and body text." }) };
       }
     }
 

@@ -26,7 +26,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL_UNBLURRED } from "../../theme/sheetGlass";
 import { getAccountSummaries } from "../../services/user.service";
 import {
-  fetchBuilderRows, rankBuilders, periodStart, SHIPPED_POINTS, VOTE_POINTS, COMMENT_POINTS, COMMENT_CAP,
+  fetchBuilderRows, rankBuilders, periodStart, SHIPPED_POINTS, VOTE_POINTS, COMMENT_POINTS, COMMENT_CAP, REPLY_POINTS, REPLY_CAP,
   type BuilderPeriod, type BuilderRequestRow, type BuilderCommentRow, type TopBuilder,
 } from "../../libs/top-builders";
 
@@ -48,6 +48,7 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
     [shippedColor, SHIPPED_POINTS, t("features.topBuilders.infoShipped", "per shipped request")],
     [VOTES_COLOR, VOTE_POINTS, t("features.topBuilders.infoVote", "per upvote on your requests")],
     [COMMENTS_COLOR, COMMENT_POINTS, t("features.topBuilders.infoComment", "per comment on someone else's request")],
+    [COMMENTS_COLOR, REPLY_POINTS, t("features.topBuilders.infoReply", "for your first response after each Assistant message on your own Build (up to {{n}} per Build)", { n: REPLY_CAP })],
   ];
   return (
     <>
@@ -78,7 +79,7 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
               <Text style={styles.infoText}>{label}</Text>
             </View>
           ))}
-          <Text style={styles.infoCap}>{t("features.topBuilders.infoCap", "Comments count up to {{n}} per period.", { n: COMMENT_CAP })}</Text>
+          <Text style={styles.infoCap}>{t("features.topBuilders.discussionCap", "Comments and replies together earn up to {{n}} points per period.", { n: COMMENT_CAP * COMMENT_POINTS })}</Text>
         </DraggableSheet>
         </GestureHandlerRootView>
       </Modal>
@@ -200,8 +201,8 @@ const Row = memo(function Row({ b, rank, max, open, onToggle }: { b: TopBuilder;
         {open && (
           <View style={styles.openRow}>
             <Text style={styles.breakdown}>
-              {t("features.topBuilders.breakdown", "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments ({{cp}})", {
-                shipped: b.shipped, sp: b.shippedPoints, votes: b.votes, vp: b.votePoints, comments: b.comments, cp: b.commentPoints,
+              {t("features.topBuilders.replyBreakdown", "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})", {
+                shipped: b.shipped, sp: b.shippedPoints, votes: b.votes, vp: b.votePoints, comments: b.comments, replies: b.replies, cp: b.commentPoints,
               })}
             </Text>
             <Pressable onPress={() => showUserProfile(b.wallet)} style={styles.profileBtn} hitSlop={6}>

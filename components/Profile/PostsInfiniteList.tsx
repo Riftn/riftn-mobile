@@ -30,6 +30,7 @@ interface PostsInfiniteListProps {
   pageSize?: number;
   bottomPadding?: number;
   folderId?: string | number;
+  postOrder?: "oldest" | "newest";
   /** Narrows what is shown without refetching (search, type chips). */
   filter?: (item: GetNFTsResult) => boolean;
   /** Reorders what is shown without refetching. */
@@ -51,6 +52,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
   pageSize = DEFAULT_PAGE_SIZE,
   bottomPadding = 0,
   folderId,
+  postOrder,
   filter,
   sort,
   filteredEmptyMessage,
@@ -82,7 +84,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
         case "liked":
           return getLikedPosts(opts);
         case "saved":
-          return getSavedPosts(opts);
+          return getSavedPosts(postOrder ? { ...opts, postOrder } : opts);
         case "unlocked":
           return getUnlockedPosts(opts);
         case "watched":
@@ -95,7 +97,7 @@ const PostsInfiniteList: React.FC<PostsInfiniteListProps> = ({
           return getMyPosts(opts);
       }
     },
-    [variant, folderId]
+    [variant, folderId, postOrder]
   );
 
   const loadPage = useCallback(

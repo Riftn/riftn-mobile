@@ -1,4 +1,34 @@
 {
+  "insights": {
+    "title": "RIFTN İstatistikleri",
+    "subtitle": "Herkese açık platform ve ekosistem analizleri",
+    "growth": "Birlikte büyüyoruz",
+    "mission": "Tek topluluk. Tek amaç.",
+    "overview": "Genel bakış",
+    "community": "Topluluk",
+    "traffic": "Trafik",
+    "finance": "Finansal şeffaflık",
+    "developers": "Geliştirici ekosistemi",
+    "registered": "Kayıtlı üyeler",
+    "activeDaily": "Günlük aktif kullanıcılar",
+    "activeMonthly": "Aylık aktif kullanıcılar",
+    "goal": "{{target}} hedefine doğru · {{label}}",
+    "status": "%{{percent}} tamamlandı · {{remaining}} kaldı",
+    "next": "Sonraki hedef · {{next}}",
+    "share": "İlerlemeyi paylaş",
+    "invite": "Arkadaşlarını ve içerik üreticilerini davet et",
+    "missing": "Kayıtlı etkinlik kullanılamıyor",
+    "date": "Topluluğun durumu · {{time}}",
+    "change": "Son kayıt ile {{lag}} gün öncesinin farkı · {{change}}",
+    "average": "7 günlük kayıt · {{counted}} kayıt ortalaması",
+    "first": "Hedefteki ilk kayıt · {{date}}",
+    "activeDailyHint": "Yalnızca bugün (UTC) · Yalnızca kayıtlı etkinlik",
+    "activeMonthlyHint": "Son 30 gün · Yalnızca kayıtlı etkinlik",
+    "registeredHint": "Eski taban hariç mevcut hesaplar",
+    "total": "{{legacy}} eski hesap dahil",
+    "estimate": "Platform etkinliği harici bir tahmin içerebilir.",
+    "history": "{{date}} UTC tarihine kadar 31 gün · Eksik kayıtlar boşluk bırakır."
+  },
   "externalLive": {
     "privacy": "Bu video doğrudan {{host}} sunucusuna bağlanır. Sağlayıcı IP adresinizi görebilir.",
     "watch": "Yayını izle",
@@ -13,7 +43,8 @@
     "invalid": "Sorgu parametresi olmayan bir Owncast HTTPS adresi veya .m3u8 oynatma listesi girin.",
     "publicOnly": "Harici yayınlar herkese açık olmalı ve hemen başlamalıdır. Zamanlamayı ve erişim kısıtlamalarını kapatın."
   },
-  "tokenStore": {"title": "Token satın al", "balance": "Bakiye: {{amount}}", "added": "{{amount}} Token eklendi", "pending": "Ödemenin tamamlanması bekleniyor. Tokenların ödeme geçer geçmez gelir.", "held": "Test satın alımları günde 3 ile sınırlı.", "failed": "Bu satın alma tamamlanamadı. Ücret alındıysa Tokenların Riftn’i bir sonraki açışında gelir.", "unavailable": "Şu anda Token satın alınamıyor. Daha sonra tekrar dene.", "terms": "Tokenlar Riftn içinde kullanılır: bahşiş, kilit açma, mağaza ve daha fazlası. Kripto para değildir, süresi dolmaz ve nakde çevrilemez."},
+  "tokenStore": {
+    "configError": "Token kullanılabilirliği kontrol edilemedi.","title": "Token satın al", "balance": "Bakiye: {{amount}}", "added": "{{amount}} Token eklendi", "pending": "Ödemenin tamamlanması bekleniyor. Tokenların ödeme geçer geçmez gelir.", "held": "Test satın alımları günde 3 ile sınırlı.", "failed": "Bu satın alma tamamlanamadı. Ücret alındıysa Tokenların Riftn’i bir sonraki açışında gelir.", "unavailable": "Şu anda Token satın alınamıyor. Daha sonra tekrar dene.", "terms": "Tokenlar Riftn içinde kullanılır: bahşiş, kilit açma, mağaza ve daha fazlası. Kripto para değildir, süresi dolmaz ve nakde çevrilemez."},
   "moderationPage": {
     "title": "Merkeziyetsiz moderasyon",
     "menuLabel": "Moderasyon",
@@ -242,6 +273,13 @@
     "tryCredit": "Filtre: {{name}}. Denemek için dokun"
   },
   "builderSpace": {
+    "deleteFailed": "Silme işlemi doğrulanamadı.",
+    "deleteForever": "Kalıcı olarak sil",
+    "deleteNamed": "{{name}} sil",
+    "deleteTitle": "“{{name}}” kalıcı olarak silinsin mi?",
+    "deleteWarning": "Tüm sürümler, oynama sayıları ve puanlar kaybolacak. Bu işlem geri alınamaz.",
+    "deleted": "Proje silindi",
+    "unlist": "Listeden çıkar",
     "open": "Builder",
     "title": "Builder",
     "intro": "Bu sohbette @assistant'a ne yapacağını söyle. Yeni yapımlar sen yayınlayana kadar gizli kalır.",
@@ -2414,6 +2452,7 @@
     "formatSelection": "Seçimi biçimlendir"
   },
   "articles": {
+    "writeBody": "Makale metnini yazın",
     "articleImage": "Makale resmi",
     "socialImage": "Sosyal paylaşım resmi",
     "removeImage": "Resmi kaldır",
@@ -3666,6 +3705,7 @@
     "lightMode": "Açık mod"
   },
   "tip": {
+    "balanceUnavailable": "Token bakiyeniz yüklenemedi.",
     "appSent": "{{amount}} token bahşiş gönderildi!",
     "appFailed": "Bahşişin gönderilmedi. Tekrar dene.",
     "addMessage": "Mesaj ekle (isteğe bağlı)",
@@ -4735,6 +4775,7 @@
     "global": "Küresel"
   },
   "features": {
+    "videoEditFailed": "Video dışa aktarılamadı. Orijinali korumak için iptal edin.",
     "private": {
       "posted": "Gizli olarak paylaşıldı. Yalnızca sen ve ekip görebilir.",
       "madePrivate": "Gizli. Yalnızca sen ve ekip görebilir.",
@@ -4842,6 +4883,9 @@
     "sendCommentA11y": "Yorum gönder",
     "requestOptions": "İstek seçenekleri",
     "topBuilders": {
+      "infoReply": "kendi önerinizde her asistan mesajından sonraki ilk yanıtınız için (öneri başına en fazla {{n}})",
+      "discussionCap": "Yorumlar ve yanıtlar birlikte dönem başına en fazla {{n}} puan kazandırır.",
+      "replyBreakdown": "{{shipped}} teslim ({{sp}}) · {{votes}} olumlu oy ({{vp}}) · {{comments}} yorum + {{replies}} yanıt ({{cp}})",
       "title": "En iyi geliştiriciler",
       "month": "Bu ay",
       "allTime": "Tüm zamanlar",
@@ -7941,6 +7985,8 @@
     "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
+    "manageGames": "Oyunlarımı yönet",
+    "pricePerStart": "Oyun başına uygulama içi RIFT",
     "voice": {"people": "Sesli sohbet", "micOn": "Mikrofon açık", "micOff": "Mikrofon kapalı", "everyone": "Odadaki herkes seni duyabilir", "nearby": "Yakınındaki oyuncular seni duyabilir", "joining": "Sesliye bağlanılıyor…", "soon": "Sesli sohbet yakında açılıyor", "failed": "Sesli sohbete bağlanılamadı. Tekrar denemek için mikrofona dokun.", "signIn": "Sesli sohbet için giriş yap", "signInButton": "Giriş yap", "micBlockedApp": "Telefon ayarlarından Riftn'e mikrofon izni ver", "micBlocked": "Konuşmak için bu siteye mikrofon izni ver", "tapToHear": "Sesleri duymak için dokun", "empty": "Henüz burada başka kimse yok", "talking": "Konuşuyor", "tooFar": "Duymak için çok uzak", "notInVoice": "Seslide değil", "mutedByYou": "Sessizde", "mutePlayer": "{{name}} sesini kapat", "unmutePlayer": "{{name}} sesini aç", "hint": "Açık kalması için mikrofona dokun. Sadece basılıyken konuşmak için basılı tut."},
     "goLive": {"button": "Canlı yayına geç", "playing": "{{game}} oynuyor", "backToGame": "Oyuna dön", "live": "CANLI", "showStream": "Yayını göster"},
     "riftnOriginals": "Riftn orijinalleri",

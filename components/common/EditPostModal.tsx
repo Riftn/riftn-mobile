@@ -53,7 +53,7 @@ import EditPostCover from './EditPostCover';
 import { CONTENT_WARNING_MAX } from '../Home/ContentWarningGate';
 import { useTranslation } from "react-i18next";
 import { ErrorBoundary } from "../ErrorBoundary";
-import { ARTICLE_BODY_MAX, ARTICLE_IMAGE_MAX, ARTICLE_RAW_MAX, articleImages, articleTextLength } from '../../libs/article';
+import { ARTICLE_BODY_MIN, ARTICLE_IMAGE_MAX, articleImages, articleTextLength } from '../../libs/article';
 
 interface EditPostModalProps {
   visible: boolean;
@@ -347,12 +347,8 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     if (tokenId == null) return;
     const trimmedTitle = title.trim();
     const trimmedDesc = description.trim();
-    if (initialArticleBody !== undefined && articleTextLength(articleBody) < 100) {
-      toastError(t("articles.bodyTooShort"));
-      return;
-    }
-    if (initialArticleBody !== undefined && articleTextLength(articleBody) > ARTICLE_BODY_MAX) {
-      toastError(t("articles.bodyTooLong", { count: articleTextLength(articleBody) - ARTICLE_BODY_MAX, defaultValue: "{{count}} characters over the limit" }));
+    if (initialArticleBody !== undefined && articleTextLength(articleBody) < ARTICLE_BODY_MIN) {
+      toastError(t("articles.writeBody", { defaultValue: "Write some article text" }));
       return;
     }
     if (initialArticleBody !== undefined && articleImages(articleBody).length > ARTICLE_IMAGE_MAX) {
@@ -567,8 +563,8 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       ) : null}
 
       {initialArticleBody !== undefined ? (
-        <Field label={t("articles.body")} count={`${articleTextLength(articleBody).toLocaleString("en-US")}/20,000`}>
-          <TextInput value={articleBody} onChangeText={setArticleBody} maxLength={ARTICLE_RAW_MAX} multiline
+        <Field label={t("articles.body")} count={`${articleTextLength(articleBody).toLocaleString("en-US")}`}>
+          <TextInput value={articleBody} onChangeText={setArticleBody} multiline
             placeholder={t("articles.placeholder")} placeholderTextColor="#8B8D90"
             textAlignVertical="top" style={[sheetStyles.input, { minHeight: 200, maxHeight: 320 }]} />
         </Field>

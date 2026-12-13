@@ -1,4 +1,34 @@
 {
+  "insights": {
+    "title": "Statistiques RIFTN",
+    "subtitle": "Statistiques publiques de la plateforme et de son écosystème",
+    "growth": "Grandissons ensemble",
+    "mission": "Une communauté. Une mission.",
+    "overview": "Aperçu",
+    "community": "Communauté",
+    "traffic": "Trafic",
+    "finance": "Transparence financière",
+    "developers": "Écosystème de développement",
+    "registered": "Membres inscrits",
+    "activeDaily": "Utilisateurs actifs par jour",
+    "activeMonthly": "Utilisateurs actifs par mois",
+    "goal": "Vers {{target}} · {{label}}",
+    "status": "{{percent}} % atteints · reste {{remaining}}",
+    "next": "Prochain objectif · {{next}}",
+    "share": "Partager la progression",
+    "invite": "Inviter des amis et des créateurs",
+    "missing": "Activité enregistrée indisponible",
+    "date": "État de la communauté · {{time}}",
+    "change": "Dernier relevé par rapport à il y a {{lag}} j · {{change}}",
+    "average": "7 relevés quotidiens · moyenne sur {{counted}}",
+    "first": "Premier relevé au seuil · {{date}}",
+    "activeDailyHint": "Aujourd’hui (UTC) · Activité enregistrée uniquement",
+    "activeMonthlyHint": "30 derniers jours · Activité enregistrée uniquement",
+    "registeredHint": "Comptes actuels hors base historique",
+    "total": "Dont {{legacy}} anciens comptes",
+    "estimate": "L’activité peut inclure une estimation externe.",
+    "history": "Historique sur 31 jours jusqu’au {{date}} UTC · Les relevés manquants laissent des lacunes."
+  },
   "externalLive": {
     "privacy": "Cette vidéo se connecte directement à {{host}}. Le fournisseur peut voir votre adresse IP.",
     "watch": "Regarder le direct",
@@ -13,7 +43,8 @@
     "invalid": "Saisissez une adresse HTTPS Owncast ou une liste .m3u8 sans paramètres de requête.",
     "publicOnly": "Les diffusions externes doivent être publiques et démarrer immédiatement. Désactivez la planification et les restrictions d’accès."
   },
-  "tokenStore": {"title": "Acheter des Tokens", "balance": "Solde : {{amount}}", "added": "{{amount}} Tokens ajoutés", "pending": "En attente du paiement. Vos Tokens arrivent dès qu’il est validé.", "held": "Les achats de test sont limités à 3 par jour.", "failed": "Impossible de finaliser cet achat. Si vous avez été débité, vos Tokens arriveront à la prochaine ouverture de Riftn.", "unavailable": "Impossible d’acheter des Tokens pour le moment. Réessayez plus tard.", "terms": "Les Tokens s’utilisent dans Riftn : pourboires, déblocages, boutique et plus. Ce ne sont pas des cryptomonnaies, ils n’expirent pas et ne peuvent pas être encaissés."},
+  "tokenStore": {
+    "configError": "Impossible de vérifier la disponibilité des Tokens.","title": "Acheter des Tokens", "balance": "Solde : {{amount}}", "added": "{{amount}} Tokens ajoutés", "pending": "En attente du paiement. Vos Tokens arrivent dès qu’il est validé.", "held": "Les achats de test sont limités à 3 par jour.", "failed": "Impossible de finaliser cet achat. Si vous avez été débité, vos Tokens arriveront à la prochaine ouverture de Riftn.", "unavailable": "Impossible d’acheter des Tokens pour le moment. Réessayez plus tard.", "terms": "Les Tokens s’utilisent dans Riftn : pourboires, déblocages, boutique et plus. Ce ne sont pas des cryptomonnaies, ils n’expirent pas et ne peuvent pas être encaissés."},
   "moderationPage": {
     "title": "Modération décentralisée",
     "menuLabel": "Modération",
@@ -242,6 +273,13 @@
     "tryCredit": "Filtre : {{name}}. Touchez pour l’essayer"
   },
   "builderSpace": {
+    "deleteFailed": "Suppression impossible à vérifier.",
+    "deleteForever": "Supprimer définitivement",
+    "deleteNamed": "Supprimer {{name}}",
+    "deleteTitle": "Supprimer définitivement « {{name}} » ?",
+    "deleteWarning": "Toutes les versions, les statistiques de jeu et les scores seront perdus. Cette action est irréversible.",
+    "deleted": "Projet supprimé",
+    "unlist": "Retirer de la liste",
     "open": "Builder",
     "title": "Builder",
     "intro": "Dites à @assistant quoi créer dans ce chat. Les nouvelles créations restent privées jusqu'à leur publication.",
@@ -1559,6 +1597,7 @@
     "formatSelection": "Mettre en forme la sélection"
   },
   "articles": {
+    "writeBody": "Écrivez le texte de l’article",
     "articleImage": "Image de l'article",
     "socialImage": "Image de partage social",
     "removeImage": "Supprimer l'image",
@@ -2811,6 +2850,7 @@
     "lightMode": "Mode clair"
   },
   "tip": {
+    "balanceUnavailable": "Impossible de charger votre solde de Tokens.",
     "appSent": "Pourboire de {{amount}} tokens envoyé !",
     "appFailed": "Ton pourboire n’a pas été envoyé. Réessaie.",
     "addMessage": "Ajouter un message (facultatif)",
@@ -3880,6 +3920,7 @@
     "global": "Mondial"
   },
   "features": {
+    "videoEditFailed": "Exportation impossible. Annulez pour conserver la vidéo originale.",
     "private": {
       "posted": "Publié en privé. Seuls vous et l'équipe pouvez le voir.",
       "madePrivate": "Privé. Seuls vous et l'équipe pouvez le voir.",
@@ -3987,6 +4028,9 @@
     "sendCommentA11y": "Envoyez un commentaire",
     "requestOptions": "Options de la demande",
     "topBuilders": {
+      "infoReply": "pour votre première réponse à chaque message de l’assistant sur votre proposition (jusqu’à {{n}} par proposition)",
+      "discussionCap": "Les commentaires et réponses rapportent ensemble jusqu’à {{n}} points par période.",
+      "replyBreakdown": "{{shipped}} livraisons ({{sp}}) · {{votes}} votes positifs ({{vp}}) · {{comments}} commentaires + {{replies}} réponses ({{cp}})",
       "title": "Top bâtisseurs",
       "month": "Ce mois-ci",
       "allTime": "Depuis toujours",
@@ -7087,6 +7131,8 @@
     "coopInviteText": "Bats-toi à mes côtés dans {{title}} sur Riftn"
   },
   "arcade": {
+    "manageGames": "Gérer mes jeux",
+    "pricePerStart": "RIFT dans l’application par partie",
     "voice": {"people": "Chat vocal", "micOn": "Micro activé", "micOff": "Micro coupé", "everyone": "Tout le monde dans la salle vous entend", "nearby": "Les joueurs proches de vous vous entendent", "joining": "Connexion au vocal…", "soon": "Le chat vocal arrive bientôt", "failed": "Le vocal n’a pas pu se connecter. Touchez le micro pour réessayer.", "signIn": "Connectez-vous pour utiliser le vocal", "signInButton": "Se connecter", "micBlockedApp": "Autorisez Riftn à utiliser le micro dans les réglages du téléphone", "micBlocked": "Autorisez le micro pour ce site pour parler", "tapToHear": "Touchez pour entendre les voix", "empty": "Personne d’autre ici pour l’instant", "talking": "Parle", "tooFar": "Trop loin pour l’entendre", "notInVoice": "Pas dans le vocal", "mutedByYou": "En sourdine", "mutePlayer": "Couper {{name}}", "unmutePlayer": "Réactiver {{name}}", "hint": "Touchez le micro pour le laisser ouvert. Maintenez-le pour parler seulement pendant l’appui."},
     "goLive": {"button": "Passer en direct", "playing": "Je joue à {{game}}", "backToGame": "Retour au jeu", "live": "EN DIRECT", "showStream": "Voir le live"},
     "riftnOriginals": "Jeux originaux de Riftn",

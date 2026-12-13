@@ -1,4 +1,34 @@
 {
+  "insights": {
+    "history": "31 días hasta {{date}} UTC · Hay huecos en los días sin registros.",
+    "estimate": "La actividad de la plataforma puede incluir una estimación externa.",
+    "total": "Incluye {{legacy}} cuentas antiguas",
+    "registeredHint": "Cuentas actuales sin la base histórica",
+    "activeMonthlyHint": "Últimos 30 días · Solo actividad registrada",
+    "activeDailyHint": "Solo hoy (UTC) · Solo actividad registrada",
+    "first": "Primer registro en la meta · {{date}}",
+    "average": "7 registros diarios · media de {{counted}}",
+    "change": "Último registro frente a hace {{lag}} días · {{change}}",
+    "date": "Datos de la comunidad · {{time}}",
+    "missing": "Actividad registrada no disponible",
+    "invite": "Invitar a amigos y creadores",
+    "share": "Compartir progreso",
+    "next": "Próximo hito · {{next}}",
+    "status": "{{percent}}% completado · faltan {{remaining}}",
+    "goal": "Rumbo a {{target}} · {{label}}",
+    "activeMonthly": "Usuarios activos mensuales",
+    "activeDaily": "Usuarios activos diarios",
+    "registered": "Miembros registrados",
+    "developers": "Ecosistema de desarrolladores",
+    "finance": "Transparencia financiera",
+    "traffic": "Tráfico",
+    "community": "Comunidad",
+    "overview": "Resumen",
+    "mission": "Una comunidad. Una misión.",
+    "growth": "Crecemos juntos",
+    "subtitle": "Análisis público de la plataforma y su ecosistema",
+    "title": "RIFTN Estadísticas"
+  },
   "externalLive": {
     "privacy": "Este vídeo se conecta directamente a {{host}}. El proveedor puede ver tu dirección IP.",
     "watch": "Ver emisión",
@@ -13,7 +43,8 @@
     "invalid": "Introduce la dirección HTTPS de Owncast o una lista .m3u8 sin parámetros de consulta.",
     "publicOnly": "Las emisiones externas deben ser públicas y empezar de inmediato. Desactiva la programación y las restricciones de acceso."
   },
-  "tokenStore": {"title": "Comprar Tokens", "balance": "Saldo: {{amount}}", "added": "{{amount}} Tokens añadidos", "pending": "Esperando a que se complete el pago. Tus Tokens llegan en cuanto se complete.", "held": "Las compras de prueba están limitadas a 3 al día.", "failed": "No se pudo completar la compra. Si se te cobró, tus Tokens llegarán la próxima vez que abras Riftn.", "unavailable": "Ahora no se pueden comprar Tokens. Inténtalo más tarde.", "terms": "Los Tokens se usan dentro de Riftn: propinas, desbloqueos, la tienda y más. No son criptomonedas, no caducan y no se pueden canjear por dinero."},
+  "tokenStore": {
+    "configError": "No se pudo comprobar la disponibilidad de Tokens.","title": "Comprar Tokens", "balance": "Saldo: {{amount}}", "added": "{{amount}} Tokens añadidos", "pending": "Esperando a que se complete el pago. Tus Tokens llegan en cuanto se complete.", "held": "Las compras de prueba están limitadas a 3 al día.", "failed": "No se pudo completar la compra. Si se te cobró, tus Tokens llegarán la próxima vez que abras Riftn.", "unavailable": "Ahora no se pueden comprar Tokens. Inténtalo más tarde.", "terms": "Los Tokens se usan dentro de Riftn: propinas, desbloqueos, la tienda y más. No son criptomonedas, no caducan y no se pueden canjear por dinero."},
   "moderationPage": {
     "title": "Moderación descentralizada",
     "menuLabel": "Moderación",
@@ -242,6 +273,13 @@
     "tryCredit": "Filtro: {{name}}. Toca para probarlo"
   },
   "builderSpace": {
+    "unlist": "Retirar de la lista",
+    "deleted": "Proyecto eliminado",
+    "deleteWarning": "Se perderán todas las versiones, las estadísticas de partidas y las puntuaciones. Esta acción es irreversible.",
+    "deleteTitle": "¿Eliminar «{{name}}» definitivamente?",
+    "deleteNamed": "Eliminar {{name}}",
+    "deleteForever": "Eliminar definitivamente",
+    "deleteFailed": "No se pudo verificar la eliminación.",
     "open": "Builder",
     "title": "Builder",
     "intro": "Dile a @assistant qué crear en este chat. Lo nuevo se queda privado hasta que lo publiques.",
@@ -1559,6 +1597,7 @@
     "formatSelection": "Dar formato a la selección"
   },
   "articles": {
+    "writeBody": "Escribe el contenido del artículo",
     "articleImage": "Imagen del artículo",
     "socialImage": "Imagen compartida en redes sociales",
     "removeImage": "Eliminar imagen",
@@ -2811,6 +2850,7 @@
     "lightMode": "Modo claro"
   },
   "tip": {
+    "balanceUnavailable": "No se pudo cargar tu saldo de Tokens.",
     "appSent": "¡Propina de {{amount}} tokens enviada!",
     "appFailed": "Tu propina no se envió. Inténtalo de nuevo.",
     "addMessage": "Añade un mensaje (opcional)",
@@ -3880,6 +3920,7 @@
     "global": "Global"
   },
   "features": {
+    "videoEditFailed": "No se pudo exportar el vídeo. Cancela para conservar el original.",
     "private": {
       "posted": "Publicado en privado. Solo tú y el equipo podéis verlo.",
       "madePrivate": "Privado. Solo tú y el equipo podéis verlo.",
@@ -3987,6 +4028,9 @@
     "sendCommentA11y": "Enviar comentario",
     "requestOptions": "Opciones de solicitud",
     "topBuilders": {
+      "replyBreakdown": "{{shipped}} entregas ({{sp}}) · {{votes}} votos a favor ({{vp}}) · {{comments}} comentarios + {{replies}} respuestas ({{cp}})",
+      "discussionCap": "Los comentarios y las respuestas suman hasta {{n}} puntos por período.",
+      "infoReply": "por tu primera respuesta tras cada mensaje del asistente en tu propia propuesta (hasta {{n}} por propuesta)",
       "title": "Top creadores",
       "month": "Este mes",
       "allTime": "Todo el tiempo",
@@ -7083,6 +7127,8 @@
     "coopInviteText": "Lucha a mi lado en {{title}} en Riftn"
   },
   "arcade": {
+    "pricePerStart": "RIFT de la aplicación por partida",
+    "manageGames": "Gestionar mis juegos",
     "voice": {"people": "Chat de voz", "micOn": "Micro activado", "micOff": "Micro apagado", "everyone": "Todos en la sala te oyen", "nearby": "Los jugadores cerca de ti te oyen", "joining": "Entrando al chat de voz…", "soon": "El chat de voz se activa pronto", "failed": "No se pudo conectar la voz. Toca el micro para reintentar.", "signIn": "Inicia sesión para usar la voz", "signInButton": "Iniciar sesión", "micBlockedApp": "Permite que Riftn use el micrófono en los ajustes del teléfono", "micBlocked": "Permite el micrófono en este sitio para hablar", "tapToHear": "Toca para oír las voces", "empty": "Aún no hay nadie más aquí", "talking": "Hablando", "tooFar": "Demasiado lejos para oírle", "notInVoice": "No está en la voz", "mutedByYou": "Silenciado", "mutePlayer": "Silenciar a {{name}}", "unmutePlayer": "Activar a {{name}}", "hint": "Toca el micro para dejarlo abierto. Mantenlo pulsado para hablar solo mientras lo pulsas."},
     "goLive": {"button": "Transmitir en vivo", "playing": "Jugando a {{game}}", "backToGame": "Volver al juego", "live": "EN VIVO", "showStream": "Ver directo"},
     "riftnOriginals": "Originales de Riftn",

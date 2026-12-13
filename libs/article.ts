@@ -6,13 +6,10 @@ import { Platform } from 'react-native';
 import type { AppThemeName } from '../theme/colors';
 
 /** Characters of writing. Picture markup does not count toward it. */
-export const ARTICLE_BODY_MAX = 20000;
-export const ARTICLE_BODY_MIN = 100;
+export const ARTICLE_BODY_MIN = 1;
 export const ARTICLE_SUMMARY_MAX = 500;
 /** Pictures inside one article (the cover is separate). Same as web and the backend. */
 export const ARTICLE_IMAGE_MAX = 40;
-/** Raw body cap: the writing plus room for every picture with a long caption. */
-export const ARTICLE_RAW_MAX = ARTICLE_BODY_MAX + ARTICLE_IMAGE_MAX * 450;
 export const ARTICLE_CAPTION_MAX = 200;
 
 const IMAGE_MARKUP = /!\[([^\]\n]*)\]\(([^)\s]*)(?:\s+"([^"\n]*)")?\)/g;

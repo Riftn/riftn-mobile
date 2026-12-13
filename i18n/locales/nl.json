@@ -1,4 +1,34 @@
 {
+  "insights": {
+    "title": "RIFTN-inzichten",
+    "subtitle": "Openbare statistieken over het platform en ecosysteem",
+    "growth": "Samen groeien we",
+    "mission": "Eén community. Eén missie.",
+    "overview": "Overzicht",
+    "community": "Community",
+    "traffic": "Verkeer",
+    "finance": "Financiële transparantie",
+    "developers": "Ontwikkelaarsecosysteem",
+    "registered": "Geregistreerde leden",
+    "activeDaily": "Dagelijks actieve gebruikers",
+    "activeMonthly": "Maandelijks actieve gebruikers",
+    "goal": "Op naar {{target}} · {{label}}",
+    "status": "{{percent}}% voltooid · nog {{remaining}}",
+    "next": "Volgende mijlpaal · {{next}}",
+    "share": "Voortgang delen",
+    "invite": "Vrienden en makers uitnodigen",
+    "missing": "Geregistreerde activiteit niet beschikbaar",
+    "date": "Stand van de community · {{time}}",
+    "change": "Laatste meting vergeleken met {{lag}} dagen geleden · {{change}}",
+    "average": "7 dagelijkse metingen · gemiddelde over {{counted}}",
+    "first": "Eerste meting op doel · {{date}}",
+    "activeDailyHint": "Alleen vandaag (UTC) · Alleen geregistreerde activiteit",
+    "activeMonthlyHint": "Afgelopen 30 dagen · Alleen geregistreerde activiteit",
+    "registeredHint": "Huidige accounts zonder de historische basis",
+    "total": "Inclusief {{legacy}} oudere accounts",
+    "estimate": "Platformactiviteit kan een externe schatting bevatten.",
+    "history": "31 dagen tot en met {{date}} UTC · Ontbrekende metingen laten gaten achter."
+  },
   "externalLive": {
     "privacy": "Deze video maakt rechtstreeks verbinding met {{host}}. De aanbieder kan je IP-adres zien.",
     "watch": "Stream bekijken",
@@ -13,7 +43,8 @@
     "invalid": "Voer een HTTPS-adres van Owncast of een .m3u8-afspeellijst zonder queryparameters in.",
     "publicOnly": "Externe streams moeten openbaar zijn en direct starten. Schakel planning en toegangsbeperkingen uit."
   },
-  "tokenStore": {"title": "Tokens kopen", "balance": "Saldo: {{amount}}", "added": "{{amount}} Tokens toegevoegd", "pending": "Wachten tot de betaling rond is. Je Tokens komen zodra dat zo is.", "held": "Testaankopen zijn beperkt tot 3 per dag.", "failed": "Deze aankoop kon niet worden afgerond. Als je hebt betaald, komen je Tokens de volgende keer dat je Riftn opent.", "unavailable": "Tokens kunnen nu niet worden gekocht. Probeer het later opnieuw.", "terms": "Tokens zijn voor gebruik binnen Riftn: fooien, ontgrendelingen, de winkel en meer. Het is geen cryptovaluta, ze verlopen niet en kunnen niet worden uitbetaald."},
+  "tokenStore": {
+    "configError": "Beschikbaarheid van Tokens kon niet worden gecontroleerd.","title": "Tokens kopen", "balance": "Saldo: {{amount}}", "added": "{{amount}} Tokens toegevoegd", "pending": "Wachten tot de betaling rond is. Je Tokens komen zodra dat zo is.", "held": "Testaankopen zijn beperkt tot 3 per dag.", "failed": "Deze aankoop kon niet worden afgerond. Als je hebt betaald, komen je Tokens de volgende keer dat je Riftn opent.", "unavailable": "Tokens kunnen nu niet worden gekocht. Probeer het later opnieuw.", "terms": "Tokens zijn voor gebruik binnen Riftn: fooien, ontgrendelingen, de winkel en meer. Het is geen cryptovaluta, ze verlopen niet en kunnen niet worden uitbetaald."},
   "moderationPage": {
     "title": "Gedecentraliseerde moderatie",
     "menuLabel": "Moderatie",
@@ -242,6 +273,13 @@
     "tryCredit": "Filter: {{name}}. Tik om het te proberen"
   },
   "builderSpace": {
+    "deleteFailed": "Verwijdering kon niet worden bevestigd.",
+    "deleteForever": "Definitief verwijderen",
+    "deleteNamed": "{{name}} verwijderen",
+    "deleteTitle": "‘{{name}}’ definitief verwijderen?",
+    "deleteWarning": "Alle versies, spelaantallen en scores gaan verloren. Dit kan niet ongedaan worden gemaakt.",
+    "deleted": "Project verwijderd",
+    "unlist": "Uit de lijst halen",
     "open": "Builder",
     "title": "Builder",
     "intro": "Vertel @assistant in deze chat wat je wilt bouwen. Nieuwe builds blijven privé tot je ze publiceert.",
@@ -1559,6 +1597,7 @@
     "formatSelection": "Selectie opmaken"
   },
   "articles": {
+    "writeBody": "Schrijf de tekst van je artikel",
     "articleImage": "Artikelafbeelding",
     "socialImage": "Afbeelding voor sociaal delen",
     "removeImage": "Afbeelding verwijderen",
@@ -2998,6 +3037,7 @@
     "lightMode": "Lichte modus"
   },
   "tip": {
+    "balanceUnavailable": "Je Tokensaldo kon niet worden geladen.",
     "appSent": "Fooi van {{amount}} tokens verstuurd!",
     "appFailed": "Je fooi is niet verstuurd. Probeer het opnieuw.",
     "addMessage": "Voeg een bericht toe (optioneel)",
@@ -4067,6 +4107,7 @@
     "global": "Wereldwijd"
   },
   "features": {
+    "videoEditFailed": "Video exporteren mislukt. Annuleer om het origineel te behouden.",
     "private": {
       "posted": "Privé geplaatst. Alleen jij en het team kunnen het zien.",
       "madePrivate": "Privé. Alleen jij en het team kunnen het zien.",
@@ -4174,6 +4215,9 @@
     "sendCommentA11y": "Opmerking verzenden",
     "requestOptions": "Aanvraagopties",
     "topBuilders": {
+      "infoReply": "voor je eerste antwoord na elk assistentbericht op je eigen voorstel (maximaal {{n}} per voorstel)",
+      "discussionCap": "Reacties en antwoorden leveren samen maximaal {{n}} punten per periode op.",
+      "replyBreakdown": "{{shipped}} geleverd ({{sp}}) · {{votes}} stemmen ({{vp}}) · {{comments}} reacties + {{replies}} antwoorden ({{cp}})",
       "title": "Top bouwers",
       "month": "Deze maand",
       "allTime": "Altijd",
@@ -7269,6 +7313,8 @@
     "coopInviteText": "Vecht naast mij in {{title}} op Riftn"
   },
   "arcade": {
+    "manageGames": "Mijn games beheren",
+    "pricePerStart": "RIFT in de app per spelstart",
     "voice": {"people": "Voicechat", "micOn": "Microfoon aan", "micOff": "Microfoon uit", "everyone": "Iedereen in de kamer hoort je", "nearby": "Spelers dicht bij je horen je", "joining": "Voice wordt verbonden…", "soon": "Voicechat gaat binnenkort aan", "failed": "Voice kon niet verbinden. Tik op de microfoon om het opnieuw te proberen.", "signIn": "Log in om voice te gebruiken", "signInButton": "Inloggen", "micBlockedApp": "Geef Riftn toegang tot de microfoon in je telefooninstellingen", "micBlocked": "Geef deze site toegang tot je microfoon om te praten", "tapToHear": "Tik om stemmen te horen", "empty": "Er is hier nog niemand anders", "talking": "Praat", "tooFar": "Te ver weg om te horen", "notInVoice": "Niet in voice", "mutedByYou": "Gedempt", "mutePlayer": "{{name}} dempen", "unmutePlayer": "{{name}} niet meer dempen", "hint": "Tik op de microfoon om hem aan te laten. Houd hem ingedrukt om alleen te praten zolang je drukt."},
     "goLive": {"button": "Ga live", "playing": "Speelt {{game}}", "backToGame": "Terug naar game", "live": "LIVE", "showStream": "Stream tonen"},
     "riftnOriginals": "Originele Riftn-games",
