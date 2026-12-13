@@ -26,7 +26,7 @@ function LobbyDialog({ room, close }: { room: GameLobby; close: () => void }) {
         <Pressable accessibilityLabel={t("common.close", { defaultValue: "Close" })} onPress={close}
           style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.65)" }} />
         <View className="w-full max-w-sm rounded-2xl bg-black border border-white/20 p-5 gap-4">
-          <Text className="text-white text-lg font-semibold">Chartopia</Text>
+          <Text className="text-white text-lg font-semibold">{t("copy.d9bac180ccc1")}</Text>
           <Image source={require("../../assets/brand/chartopia-brand-v1.webp")} resizeMode="contain" style={{ width: "100%", height: 112 }} />
           <Text className="text-white">{room.name} · {room.host} · {room.players}/{room.max}</Text>
           <Pressable accessibilityRole="button" disabled={full} style={{ backgroundColor: mint, borderRadius: 12, padding: 14 }}
