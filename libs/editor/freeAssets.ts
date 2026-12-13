@@ -119,7 +119,7 @@ async function searchViaFunction(options: SearchFreeAssetsOptions): Promise<Free
   return normaliseResult(await response.json());
 }
 
-async function searchOpenverse(options: SearchFreeAssetsOptions): Promise<FreeAssetSearch> {
+async function searchOpenverse(options: SearchFreeAssetsOptions, coverOnly = false): Promise<FreeAssetSearch> {
   const page = options.page || 1;
   const query = options.query || FALLBACK_QUERIES[options.kind];
   const endpoint = options.kind === "audio" ? "audio" : "images";
@@ -127,7 +127,7 @@ async function searchOpenverse(options: SearchFreeAssetsOptions): Promise<FreeAs
   url.searchParams.set("q", query);
   url.searchParams.set("page", String(page));
   url.searchParams.set("page_size", String(PAGE_SIZE));
-  url.searchParams.set("license", "cc0,pdm,by,by-sa");
+  url.searchParams.set("license", coverOnly ? "cc0" : "cc0,pdm,by,by-sa");
   url.searchParams.set("mature", "false");
   if (options.kind === "photo") url.searchParams.set("categories", "photograph");
   if (options.kind === "graphic") url.searchParams.set("categories", "illustration,digitized_art");
@@ -142,6 +142,7 @@ async function searchOpenverse(options: SearchFreeAssetsOptions): Promise<FreeAs
     const landingUrl = String(row.foreign_landing_url || row.detail_url || "");
     if (!downloadUrl || !landingUrl) return [];
     const licenseCode = String(row.license || "").toUpperCase();
+    if (coverOnly && licenseCode !== "CC0") return [];
     const version = String(row.license_version || "");
     const license = licenseCode === "PDM" ? _translateCopy("copy.8c3ff64bb211", { defaultValue: "Public domain" }) : `${licenseCode}${version ? ` ${version}` : ""}`;
     const creator = plainText(row.creator) || _translateCopy("copy.70ab9a0182ab", { defaultValue: "Unknown creator" });
@@ -241,11 +242,39 @@ async function searchWikimedia(options: SearchFreeAssetsOptions): Promise<FreeAs
 }
 
 export async function searchFreeCoverPhotos(query: string, signal?: AbortSignal): Promise<FreeAsset[]> {
-  // Ask for CC0 directly so the first page isn't filled with photos that need a credit.
-  const { items } = await searchWikimedia({ kind: "photo", query, signal });
-  return items.filter(asset => !asset.attributionRequired
+  if (signal?.aborted) return [];
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal?.addEventListener("abort", abort);
+  // Keep usable results when one provider stalls.
+  const timer = setTimeout(abort, 6000);
+  const options = { kind: "photo", query, signal: controller.signal } as const;
+  const results = await Promise.allSettled([
+    searchWikimedia(options),
+    searchOpenverse(options, true),
+  ]);
+  clearTimeout(timer);
+  signal?.removeEventListener("abort", abort);
+  if (signal?.aborted) return [];
+
+  // Preserve each provider's relevance order within a quality tier.
+  const rank = ({ width, height }: FreeAsset) => {
+    if (!width || !height) return 1;
+    if (width >= 1000 && height >= 500 && width > height) return 0;
+    return width < 640 || height < 360 ? 2 : 1;
+  };
+  const seen = new Set<string>();
+  const photos = results.flatMap(result => result.status === "fulfilled" ? result.value.items : []);
+  return photos.filter(asset => !asset.attributionRequired
+    && /^https:\/\//i.test(asset.downloadUrl)
     && /^image\/(?:jpeg|png|webp)$/.test(asset.mimeType)
-    && /^https?:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/(?:deed\.[a-z-]+)?$/i.test(asset.licenseUrl ?? ""));
+    && /^https?:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/(?:deed\.[a-z-]+)?$/i.test(asset.licenseUrl ?? ""))
+    .sort((a, b) => rank(a) - rank(b))
+    .filter(asset => {
+      if (seen.has(asset.downloadUrl)) return false;
+      seen.add(asset.downloadUrl);
+      return true;
+    });
 }
 
 async function searchDirect(options: SearchFreeAssetsOptions): Promise<FreeAssetSearch> {
