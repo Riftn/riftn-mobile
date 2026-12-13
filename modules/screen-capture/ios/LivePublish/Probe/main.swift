@@ -50,6 +50,23 @@ if CommandLine.arguments.count > 1, CommandLine.arguments[1] == "--selftest" {
     }
     check(produced >= 15, "aac produced \(produced) of 20")
   } else { check(false, "aac encoder") }
+  // Two callbacks arrive late, then catch up together. Once playback starts
+  // there must be no silent AAC packet in the middle of the tone.
+  let mixer = LiveAudioMixer()
+  var phase = 0.0
+  for tick in 0..<12 {
+    let deliveries = tick == 6 ? 3 : (tick == 4 || tick == 5 ? 0 : 1)
+    for _ in 0..<deliveries {
+      guard let sample = audioSample(frames: 1024, rate: 48000, channels: 2,
+                                    bigEndianInt16: true, phase: &phase, tone: 440, at: CACurrentMediaTime())
+        else { print("SELFTEST FAIL: app sample"); exit(1) }
+      mixer.push(sample, from: .app)
+    }
+    let packet = mixer.pull(frames: 1024)
+    if tick >= 3 {
+      check(packet.contains { abs($0) > 0.1 }, "music dropped during delayed capture")
+    }
+  }
   var limiter = LivePeakLimiter(sampleRate: LiveAudioMixer.sampleRate)
   var appAudio: [Float] = [0.95, -0.9, 0.5, -0.25]
   let original = appAudio
