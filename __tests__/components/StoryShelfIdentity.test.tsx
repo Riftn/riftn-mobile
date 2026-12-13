@@ -16,6 +16,7 @@ let mockThinLine = false;
 const mockAccount = { hideBadgeAndBalance: false };
 jest.mock('dehub-jsx/jsx-runtime', () => jest.requireActual('react/jsx-runtime'));
 jest.mock('react-native', () => ({
+  Platform: { OS: 'android' },
   ScrollView: 'ScrollView', Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View',
   Animated: { View: 'AnimatedView', Value: function MockValue() { return {}; }, loop: () => ({ start: () => {}, stop: () => {} }), sequence: () => ({}), timing: () => ({}) },
   Easing: { inOut: () => () => 0, ease: () => 0 },
@@ -58,6 +59,9 @@ it('lets the first post supply the gap below the activity row in thin-line mode'
   let tree!: ReactTestRenderer;
   act(() => { tree = create(<StoryShelf />); });
   expect(tree.root.findByType(ScrollView).props.style).toContainEqual(expect.objectContaining({ marginBottom: 8 }));
+  expect(tree.root.findByType(ScrollView).props).toMatchObject({
+    horizontal: true, nestedScrollEnabled: true, scrollEnabled: true, decelerationRate: 0.99,
+  });
 
   mockThinLine = true;
   try {
