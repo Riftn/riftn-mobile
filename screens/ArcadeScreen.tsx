@@ -26,6 +26,7 @@ import { useUser } from "../context/AuthContext";
 import { getAvatarUrl } from "../libs/misc";
 import { getAccountSummaries, getAccountSummariesByUsernames } from "../services/user.service";
 import { fetchArcadeBuilds } from "../services/builder-arcade.service";
+import { ArcadePricing } from './ArcadePricing';
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from "../services/games.service";
 import { toastError } from "../libs/toast";
 import { WEBSITE_LINK } from "../config/links";
@@ -333,6 +334,7 @@ const ArcadeScreen = () => {
                           </View>
                         </Pressable>
                       )}
+                      {canEdit && slug && <ArcadePricing slug={slug} />}
                       {canEdit && (
                         <PrimaryButton
                           title={action}
