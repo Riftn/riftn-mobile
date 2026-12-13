@@ -350,7 +350,7 @@ export default function CommandCentreScreen() {
 
     return {
       totalEarned: Math.round(total * 100) / 100,
-      slices: INCOME_SOURCES.filter((s) => totals[s.key] > 0).map((s) => ({
+      slices: INCOME_SOURCES.map((s) => ({
         label: t(`commandCentre.incomeSources.${s.key}`, { defaultValue: s.label }),
         color: s.color,
         raw: totals[s.key],
@@ -448,13 +448,15 @@ export default function CommandCentreScreen() {
                 void ppv.refetch();
               }}
             />
-          ) : slices.length === 0 ? (
-            <View style={styles.chartEmpty}>
-              <Text style={styles.dim}>{t("commandCentre.noIncomeInPeriod")}</Text>
-            </View>
           ) : (
             <View style={{ alignItems: "center", marginTop: 12 }}>
-              <IncomeDonut slices={slices} />
+              {totalEarned > 0 ? (
+                <IncomeDonut slices={slices.filter((s) => s.raw > 0)} />
+              ) : (
+                <View style={styles.chartEmpty}>
+                  <Text style={styles.dim}>{t("commandCentre.noIncomeInPeriod")}</Text>
+                </View>
+              )}
               <View style={styles.legend}>
                 {slices.map((s) => (
                   <View key={s.label} style={styles.legendItem}>
