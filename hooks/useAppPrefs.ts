@@ -192,9 +192,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   halloweenOptOut: false,
   chatOwnBubble: false,
   messagesPills: false,
-  // Off for everyone: 👍 is the standard one-tap reaction; the heart is a
-  // personal preference in Settings > Appearance, never a platform-wide default.
-  postHeart: false,
+  postHeart: true,
   navBarColour: 'theme',
   navCentre: 'plus',
   messagesGroups: true,

@@ -59,6 +59,7 @@ import { useTipAnimations } from "../hooks/useTipAnimations";
 import { useReactions } from "../hooks/useReactions";
 import { useStreamDetails } from "../hooks/useStreamDetails";
 import GlassModal from "../components/ui/GlassModal";
+import { appendReaction, confirmChatTip } from "../libs/live-chat-moments";
 import { LivestreamEvents, StreamActivityType } from "../services/enums/livestream.enum";
 import { toastSuccess, toastError, toastInfo } from "../libs/toast";
 import { closeLiveMini } from "../libs/live-mini";
@@ -531,7 +532,12 @@ const LiveProducerScreen: React.FC = () => {
       console.log("[LiveProducer] Socket LikeStream event", payload);
       if (typeof payload?.likes === "number") setLiveLikes(payload.likes);
     });
+    make(LivestreamEvents.TipConfirmed, (payload: any) => {
+      if (String(payload?.streamId) !== String(streamId)) return;
+      setChatActivities(prev => confirmChatTip(prev, payload));
+    });
     make(LivestreamEvents.TipStreamer, (payload: any) => {
+      if (String(payload?.gift?.streamId ?? payload?.streamId) !== String(streamId)) return;
       console.log('[producer] frontend received', LivestreamEvents.TipStreamer, payload);
       console.log("[LiveProducer] Socket TipStreamer event", payload);
       const amt = Number(payload?.gift?.meta?.amount || 0);
@@ -556,6 +562,7 @@ const LiveProducerScreen: React.FC = () => {
         user: tipUserRef,
         meta: {
           username: tipUsername,
+          transactionHash: gift?.meta?.transactionHash,
           amount: Number(gift?.meta?.amount) || 0,
         },
       });
@@ -644,7 +651,7 @@ const LiveProducerScreen: React.FC = () => {
     // Reaction events from viewers
     make(LivestreamEvents.StreamReaction, (data: any) => {
       if (data?.streamId && data.streamId !== streamId) return;
-      // Backend sends { reactionType, user: <userRef> }
+      setChatActivities(prev => appendReaction(prev, data));
       const type = data?.reactionType as import('../components/LiveProducer/ReactionOverlay').ReactionType;
       const username = data?.user?.displayName || data?.user?.username;
       if (type) addReaction(type, username, data?.weight);
