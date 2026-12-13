@@ -13,7 +13,8 @@
 import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import React, { memo, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { useFeedPlaybackAllowed, useCallInProgress, visualActivity } from "../../libs/visualActivity";
-import { View, StyleSheet, Text, Pressable } from "react-native";
+import { videoQuarterTurn } from "../../libs/video-display-aspect";
+import { Platform, View, StyleSheet, Text, Pressable } from "react-native";
 import { useEvent } from "expo";
 import { useTranslation } from "react-i18next";
 import { VideoView } from "expo-video";
@@ -32,6 +33,7 @@ interface Props {
   /** Only supplied for an on-air stream viewed by someone other than its host. */
   streamId?: string;
   streamStatus?: string;
+  onReplayAspect?: (url: string, ratio: number) => void;
   isOwner?: boolean;
   paused?: boolean;
   onViewerCount?: (count: number) => void;
@@ -71,7 +73,7 @@ function usablePoster(thumbnail?: string): string | undefined {
  * not the card is the one playing. Keeping it in a child that only exists
  * while `active` is the difference between one player and one per live card.
  */
-function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount }: Pick<Props, 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount'>) {
+function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCount, onReplayAspect }: Pick<Props, 'url' | 'onPress' | 'streamId' | 'streamStatus' | 'isOwner' | 'onViewerCount' | 'onReplayAspect'>) {
   const [firstFrame, setFirstFrame] = useState(false);
   const [waitingTooLong, setWaitingTooLong] = useState(false);
   const broadcastPaused = useLivePaused(streamId, streamStatus);
@@ -79,6 +81,20 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
   // Shared with the live viewer: opening the post takes this same player
   // over, so the stream carries on instead of reconnecting from a spinner.
   const player = useSharedLivePlayer(url)!;
+  useEffect(() => {
+    if (!onReplayAspect) return;
+    let active = true;
+    const measure = async (size?: { width: number; height: number }) => {
+      if (!size || size.width <= 0 || size.height <= 0) return;
+      const ratio = size.width / size.height;
+      const rotated = Platform.OS !== 'web' && await videoQuarterTurn(url);
+      if (active) onReplayAspect(url, rotated ? 1 / ratio : ratio);
+    };
+    const source = player.addListener('sourceLoad', ({ availableVideoTracks }) => { void measure(availableVideoTracks[0]?.size); });
+    const track = player.addListener('videoTrackChange', ({ videoTrack }) => { void measure(videoTrack?.size); });
+    void measure(player.videoTrack?.size ?? player.availableVideoTracks[0]?.size);
+    return () => { active = false; source.remove(); track.remove(); };
+  }, [player, url, onReplayAspect]);
   const inMini = useSyncExternalStore(subscribeLiveMini, () => liveMiniOwnsPlayer(url));
   const focused = useScreenFocused();
   const playbackAllowed = useFeedPlaybackAllowed();
@@ -152,7 +168,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       onFirstFrameRender={() => setFirstFrame(true)}
       nativeControls={false}
       allowsVideoFrameAnalysis={false}
-      contentFit="cover"
+      contentFit={onReplayAspect ? "contain" : "cover"}
       // A SurfaceView is composited beneath the app window, so the card's
       // rounded-corner clip never reached it on Android.
       surfaceType="textureView"
@@ -196,7 +212,7 @@ function useScreenFocused(): boolean {
   return focused;
 }
 
-function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount }: Props) {
+function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, streamId, streamStatus, isOwner, paused, onViewerCount, onReplayAspect }: Props) {
   const { t } = useTranslation();
   const poster = usablePoster(thumbnail);
   // A viewability tick can hand this slot to a card passing through a fling.
@@ -233,7 +249,7 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
           feed of live posts mounted one per card — which is the shape that
           produced the OutOfMemoryError in ExoPlayerImplInternal. The poster
           below stays put, so an inactive card still shows the stream's frame. */}
-      {settled && !ended && <LivePlayer key={url} url={url} onPress={onPress} streamId={streamId} streamStatus={streamStatus} isOwner={isOwner} onViewerCount={onViewerCount} />}
+      {settled && !ended && <LivePlayer onReplayAspect={onReplayAspect} key={url} url={url} onPress={onPress} streamId={streamId} streamStatus={streamStatus} isOwner={isOwner} onViewerCount={onViewerCount} />}
       {ended && (
         <Pressable accessibilityRole="button" accessibilityLabel={t('liveViewer.streamEnded')} style={[StyleSheet.absoluteFill, styles.feedback]} onPress={(event) => {
           event.stopPropagation();
