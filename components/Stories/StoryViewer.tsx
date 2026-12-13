@@ -42,6 +42,7 @@ import { DarkRoomProvider, useAppTheme } from "../../context/ThemeContext";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import { useWebSocketApi } from "../../context/WebSocketContext";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { canOpenPostVideoViewer, postVideoViewerParams } from "../../navigation/postVideoViewerParams";
 import { WEBSITE_LINK } from "../../config/links";
 import { formatCount } from "../../libs/format-count";
 import { releaseAudioFocus, requestAudioFocus } from "../../libs/audioFocus";
@@ -551,12 +552,15 @@ export default function StoryViewer({
     rememberStoryPost(focusedRouteKey(navigation.getState?.()), me, list, authorIdx, itemIdx);
     openingPost.current = true;
     setHeld(true);
-    // Open the post UNDER the viewer first and close the viewer once it is
-    // there, so the screen behind (Home) never flashes in between. A video
-    // still goes through the resolver for its Shorts player; anything else
-    // goes straight to the post page with no lookup first.
-    if (linkedKind === "video") navigation.navigate(ScreenNames.PostResolver as never, { tokenId, fromStory: true } as never);
-    else navigation.navigate(ScreenNames.FeedDetail as never, { tokenId } as never);
+    // Reuse the source already loaded for the card. Cold taps still resolve normally.
+    const video = details?.videoPost;
+    if (video && canOpenPostVideoViewer(video)) {
+      navigation.navigate(ScreenNames.ShortsViewer as never, postVideoViewerParams(video, tokenId) as never);
+    } else if (linkedKind === "video") {
+      navigation.navigate(ScreenNames.PostResolver as never, { tokenId, fromStory: true } as never);
+    } else {
+      navigation.navigate(ScreenNames.FeedDetail as never, { tokenId } as never);
+    }
     const startedAt = Date.now();
     const settle = () => {
       const top = focusedRouteName(navigation.getState?.());

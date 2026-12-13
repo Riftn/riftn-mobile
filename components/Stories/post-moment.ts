@@ -33,6 +33,7 @@ export interface PostMomentDetails {
   title?: string;
   description?: string;
   kind?: PostMomentKind;
+  videoPost?: Record<string, any>;
   /** The creator's account is private: open their profile, not the post. */
   authorPrivate?: boolean;
   views?: number;
@@ -79,7 +80,9 @@ function postDetails(post: Record<string, any>): PostMomentDetails {
 export async function getPostMomentDetails(tokenId: number, signedIn: boolean): Promise<PostMomentDetails | null> {
   const { result: post } = await getNFT(tokenId, { allowAnonymous: !signedIn });
   if (!canShareToMoment(post) || post.isHidden || post.isDeleted || post.justMe || post.mediaPrivate) return null;
-  return postDetails(post);
+  const details = postDetails(post);
+  if (details.kind === "video" && !details.authorPrivate) details.videoPost = post;
+  return details;
 }
 
 export class PostMomentError extends Error {
