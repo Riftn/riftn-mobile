@@ -9,8 +9,8 @@ import Icon, { type IconName } from '../ui/Icon';
 import PrimaryButton from '../ui/PrimaryButton';
 import ArticleFigure from './ArticleFigure';
 import {
-  ARTICLE_BODY_MAX, ARTICLE_BODY_MIN, ARTICLE_CAPTION_MAX, ARTICLE_IMAGE_MAX, ARTICLE_RAW_MAX, articleImages, articleReadingMinutes,
-  articleSummaryFromBody, articleTextLength, articleWordCount, removeArticleImage, setArticleImageCaption, type ArticleLook,
+  ARTICLE_BODY_MIN, ARTICLE_CAPTION_MAX, ARTICLE_IMAGE_MAX, articleImages, articleReadingMinutes,
+  articleTextLength, articleWordCount, removeArticleImage, setArticleImageCaption, type ArticleLook,
 } from '../../libs/article';
 
 interface ArticleEditorProps {
@@ -86,7 +86,7 @@ export default function ArticleEditor(p: ArticleEditorProps) {
       ) : (
         <Pressable accessibilityRole="button" onPress={p.onPickCover} style={[s.drop, { borderRadius: look.radius, borderColor: look.line }]}>
           <Icon name="ImagePlus" size={26} color={look.accent} />
-          <Text style={{ color: look.ink2, fontWeight: '600' }}>{t('articles.addCover')}</Text>
+          <Text style={{ color: look.ink2, fontWeight: '600' }}>{t('articles.addCover')} · {t("common.optional", { defaultValue: "Optional" })}</Text>
           <Text style={{ color: look.ink3, fontSize: 12, textAlign: 'center' }}>{t('articles.coverHint')}</Text>
         </Pressable>
       )}
@@ -141,7 +141,6 @@ export default function ArticleEditor(p: ArticleEditorProps) {
         <TextInput
           value={p.body}
           onChangeText={p.onBodyChange}
-          maxLength={ARTICLE_RAW_MAX}
           multiline
           scrollEnabled={false}
           selection={p.selection}
@@ -187,20 +186,17 @@ export default function ArticleEditor(p: ArticleEditorProps) {
         {p.uploadingImages > 0
           ? t('articles.imagesUploading', { count: p.uploadingImages, defaultValue: 'Adding images ({{count}})…' })
           : remaining > 0
-            ? t('articles.needBody', { count: remaining })
-            : textLength > ARTICLE_BODY_MAX
-              ? t('articles.bodyTooLong', { count: textLength - ARTICLE_BODY_MAX, defaultValue: '{{count}} characters over the limit' })
-              : `${t('articles.wordCount', { count: words })} · ${t('articles.minRead', { count: minutes })}`}
+            ? t("articles.writeBody", { defaultValue: "Write some article text" })
+            : `${t('articles.wordCount', { count: words })} · ${t('articles.minRead', { count: minutes })}`}
       </Text>
 
       <View style={[s.sep, { backgroundColor: look.line }]} />
 
       <View style={{ gap: 8 }}>
-        <Text style={[s.label, { color: look.accent }]}>{t('articles.summaryLabel')}</Text>
+        <Text style={[s.label, { color: look.accent }]}>{t('articles.summaryLabel')} · {t("common.optional", { defaultValue: "Optional" })}</Text>
         <TextInput
           value={p.summary}
           onChangeText={p.onSummaryChange}
-          onFocus={() => { if (!p.summary.trim() && p.body.trim()) p.onSummaryChange(articleSummaryFromBody(p.body)); }}
           maxLength={p.summaryMax}
           multiline
           scrollEnabled={false}
@@ -219,7 +215,7 @@ export default function ArticleEditor(p: ArticleEditorProps) {
             : <View style={[s.noCover, { backgroundColor: look.wash }]}><Text style={{ color: look.ink3, fontSize: 12, textAlign: 'center' }}>{t('articles.noCoverShare')}</Text></View>}
           <View style={{ padding: 12, gap: 3 }}>
             <Text style={{ color: look.ink, fontWeight: '600', fontSize: 14 }} numberOfLines={1}>{p.title.trim() || t('articles.titlePlaceholder')}</Text>
-            <Text style={{ color: look.ink3, fontSize: 12 }} numberOfLines={2}>{p.summary.trim() || t('articles.summaryPlaceholder')}</Text>
+            <Text style={{ color: look.ink3, fontSize: 12 }} numberOfLines={2}>{p.summary.trim()}</Text>
             <Text style={{ color: look.ink3, fontSize: 11 }}>{_copy("copy.bf640b85d499", { defaultValue: "dehub.io · " })}{t('articles.minRead', { count: minutes })}</Text>
           </View>
         </View>
