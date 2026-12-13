@@ -11,7 +11,18 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 import { WEBSITE_LINK } from '../config/links';
 
-export type LiveGame = { slug: string; title: string };
+export type LiveGame = { slug: string; title: string; coverUri?: string };
+
+export async function saveGameFrame(data: unknown): Promise<string | undefined> {
+  const prefix = 'data:image/jpeg;base64,';
+  if (!FileSystem.cacheDirectory || typeof data !== 'string' || !data.startsWith(prefix)
+      || data.length > 4000000 || !data.slice(prefix.length).startsWith('/9j/')) return;
+  const uri = FileSystem.cacheDirectory + 'chartopia-' + Date.now() + '.jpg';
+  await FileSystem.writeAsStringAsync(uri, data.slice(prefix.length), {
+    encoding: FileSystem.EncodingType.Base64,
+  });
+  return uri;
+}
 
 /** What a game stream is filed under, the same as on the web. */
 export const GAME_LIVE_CATEGORIES = ['gaming'];
