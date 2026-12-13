@@ -192,7 +192,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   halloweenOptOut: false,
   chatOwnBubble: false,
   messagesPills: false,
-  postHeart: true,
+  postHeart: false,
   navBarColour: 'theme',
   navCentre: 'plus',
   messagesGroups: true,
