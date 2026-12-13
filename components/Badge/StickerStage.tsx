@@ -30,6 +30,8 @@ export interface StickerItem {
 export interface StickerStageHandle {
   /** Bring the held opening sticker to life: paper, then foil, with sparks. */
   reveal: () => void;
+  skip: () => void;
+  supply: (index: number, src: string) => void;
   /** Swap to `index`; 1 sends the old one up, -1 down. */
   show: (index: number, direction: 1 | -1) => void;
   preload: (index: number) => void;
@@ -156,14 +158,17 @@ const StickerStage = forwardRef<StickerStageHandle, Props>(function StickerStage
     webRef.current?.injectJavaScript(`window.dehubSticker&&window.dehubSticker.${call};true;`);
   }, []);
 
-  useEffect(() => {
-    if (settled.current && metallic) run(`items(${JSON.stringify(items)})`);
-  }, [items, metallic, run]);
-
   useImperativeHandle(
     ref,
     () => ({
       reveal: () => run("reveal()"),
+      skip: () => run("skip()"),
+      supply: (index, src) => {
+        const i = Math.trunc(index);
+        run(`items(window.__STICKER.items = window.__STICKER.items.map((item, j) =>
+          j === ${i} ? { ...item, src: ${JSON.stringify(src)} } : item
+        ))`);
+      },
       show: (index, direction) => run(`show(${Math.trunc(index)},${direction === -1 ? -1 : 1})`),
       preload: (index) => run(`preload(${Math.trunc(index)})`),
       open: (from, fromArt, promote) => run(`open(${JSON.stringify(from)},${JSON.stringify(fromArt)},${promote})`),
