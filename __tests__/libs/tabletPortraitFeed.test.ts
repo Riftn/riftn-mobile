@@ -18,7 +18,13 @@ describe('tablet portrait feed', () => {
     [1024, 720, true, false],
     [1194, 500, true, false],
   ])('gates viewport %s, column %s, panels %s', (width, column, panels, expected) => {
-    expect(isTabletPortraitFeed(width as number, column as number, panels as boolean)).toBe(expected);
+    expect(isTabletPortraitFeed(width as number, 360, column as number, panels as boolean)).toBe(expected);
+  });
+
+  it('stacks portrait and square windows and splits after rotation', () => {
+    expect(isTabletPortraitFeed(800, 1280, 768, false)).toBe(false);
+    expect(isTabletPortraitFeed(800, 800, 768, false)).toBe(false);
+    expect(isTabletPortraitFeed(1280, 800, 1248, false)).toBe(true);
   });
 
   it('gives short titles emphasis and returns long titles to normal post size', () => {
