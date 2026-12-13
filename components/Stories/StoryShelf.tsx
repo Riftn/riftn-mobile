@@ -8,6 +8,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useSnapshot } from "valtio";
 
 import { useStoriesEnabled } from "../../hooks/useStoriesEnabled";
+import { useGameLobbies } from "../../hooks/useGameLobbies";
+import { LobbyOrbit, useLobbyDetails } from "../games/LobbyDetails";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { useUser, useAuthActions } from "../../context/AuthContext";
@@ -90,7 +92,8 @@ function useShelfState() {
   const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems();
   const kidsMode = useKidsModeLock();
   const canSeeMature = MATURE_CONTENT_ENABLED && user?.showMatureContent === true && !kidsMode;
-  const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean))].sort().slice(0, 100).join(",");
+  const rooms = useGameLobbies();
+  const liveHosts = [...new Set(live.map(item => (item.wallet || "").toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase())))].sort().slice(0, 100).join(",");
   const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();
   const shelfEnabled = storiesEnabled || !!liveHosts;
   const { data, isLoading, isPending, isError } = useStoryShelf(me, liveHosts, canSeeMature, shelfEnabled);
@@ -100,7 +103,7 @@ function useShelfState() {
   // Lives arrive a beat after the shelf, and the shelf then checks their hosts
   // again. Until both are in, an empty row is not an answer yet.
   const vetting = liveLoading || (!!data && !isError && (data.askedHosts ?? "") !== liveHosts);
-  return { user, me, live, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting };
+  return { user, me, live, rooms, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting };
 }
 
 /**
@@ -125,8 +128,10 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const { t } = useTranslation();
   const thinLine = useStoryFeedLineMode();
   const { requireAuth } = useAuthActions();
-  const { user, me, live, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
+  const { user, me, live, rooms, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
+  const lobbies = rooms.filter(room => data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
+  const { select, details } = useLobbyDetails(lobbies);
   const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || "").toLowerCase()));
   const { pending } = useSnapshot(storiesState);
   const pagerRef = usePagerGestureRef();
@@ -163,17 +168,17 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
     open: () => openEntry(entry), creator: entry.own ? undefined : entry.author.address,
   } });
 
-  const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0;
+  const hidden = (!storiesEnabled || (!me && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0;
   // Signed in and nobody has a Moment up (yours included): the ask bar takes
   // the row's place instead of a lone "Your day" tile.
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
-  const bare = storiesEnabled && !!me && !isLoading && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0;
+  const bare = storiesEnabled && !!me && !isLoading && !pending && !hasOwnMoment && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0;
   const seat: ShelfSeat = hidden ? "none" : bare ? "ask" : "row";
   // Until the setting, the first shelf and the live check are in, keep the
   // shape already on screen (or Home's last one): row of loading tiles, ask
   // bar, or nothing, so the feed never moves.
-  const nothingYet = eligibleLive.length === 0 && others.length === 0 && !hasOwnMoment;
-  const holding = eligibleLive.length === 0 && (waiting || (vetting && nothingYet));
+  const nothingYet = eligibleLive.length === 0 && lobbies.length === 0 && others.length === 0 && !hasOwnMoment;
+  const holding = eligibleLive.length === 0 && lobbies.length === 0 && (waiting || (vetting && nothingYet));
   if (!holding) heldSeat.current = seat;
   const lastSeat = heldSeat.current;
   useEffect(() => {
@@ -185,7 +190,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const showMe = !!(storiesEnabled && me && (pending || ownWatchable));
   const shownOthers = storiesEnabled ? others : [];
   // A single pill stretches across the row and can show live watcher avatars.
-  const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + shownOthers.length;
+  const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + lobbies.length + shownOthers.length;
   const single = upCount === 1;
 
   const shelfScroll = (
@@ -218,6 +223,19 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
           onAdd={add}
         />
       ) : null}
+      {lobbies.map(room => (
+        <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
+          onPress={() => select(room.code)} onMenu={openBarMenu}>
+          <PillFace live>
+            <View>
+              <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={FACE_SIZE} radius={FACE_RADIUS} name={room.host} />
+              <LobbyOrbit size={FACE_SIZE} radius={FACE_RADIUS} />
+            </View>
+          </PillFace>
+          <PillText name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
+            line={`Chartopia · ${room.players}/${room.max}`} />
+        </Pill>
+      ))}
       {eligibleLive.map((item) => (
         <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openLive(item)}
           onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: () => openLive(item) } })} />
@@ -232,6 +250,7 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   return (
     <>
       {scrollGuard ? <GestureDetector gesture={scrollGuard}>{shelfScroll}</GestureDetector> : shelfScroll}
+      {details}
       {menuElement}
     </>
   );

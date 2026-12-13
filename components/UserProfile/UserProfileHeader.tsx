@@ -10,6 +10,7 @@ import SmartImage from "../common/SmartImage";
 import { storageImage } from "../../libs/cdnImage";
 import { ProfilePullRing, useProfileAvatarPop, useProfileCoverHidden } from "../Profile/ProfilePullRefresh";
 import { LinearGradient } from "expo-linear-gradient";
+import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
 import Avatar from "../common/Avatar";
 import ProfileImageMenu, { useProfileImageMenu } from "../Profile/ProfileImageMenu";
 import { MomentAvatarOutline, useFaceMoment, useOpenMoments } from "../Stories/MomentPeek";
@@ -182,6 +183,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   const badgeRef = useRef<View>(null);
   const liveTarget = useLiveTarget(address, username);
   const moment = useFaceMoment(address);
+  const lobby = useProfileLobby(address, !!liveTarget || !!isBlocked || !!moment);
   const openMoments = useOpenMoments(address);
   // The chips by the name (early supporter and the milestone badges) follow
   // the owner's Badge Museum switch: off means none.
@@ -373,9 +375,11 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
             style={{ borderWidth: 1.5, borderColor: colourful ? "#15123a" : "#18181b", backgroundColor: "#18181b" }}
             live={live}
             liveOrbit
-            onPress={moment ? () => void openMoments() : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar")}
+            onPress={lobby.open ?? (moment ? () => void openMoments() : liveTarget ? () => openLiveTarget(liveTarget) : () => onOpenImage("avatar"))}
             onLongPress={() => imageMenu.open("avatar")}
           />
+          {lobby.details}
+          {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} />}
           <MomentAvatarOutline peek={live ? null : moment} radius={PROFILE_AVATAR_RADIUS} orbit={{ size: PROFILE_AVATAR_SIZE }} />
           <ProfilePullRing size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} color={colors.accent} />
           </Animated.View>

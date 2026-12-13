@@ -286,7 +286,7 @@ export type AppStackParamList = {
   [ScreenNames.Arcade]: undefined;
   /** `slug` keys into ARCADE_GAMES; an unknown one renders the "no such game" panel. */
   /** `onAir`: opened from the producer while live; the corner pill goes back to it. */
-  [ScreenNames.ArcadeGame]: { slug: string; room?: string; symbol?: string; view?: string; onAir?: boolean };
+  [ScreenNames.ArcadeGame]: { slug: string; lobby?: string; room?: string; symbol?: string; view?: string; onAir?: boolean };
   [ScreenNames.ArcadeChessOnline]: undefined;
   /** `game` opens one board; without it, the lobby. */
   [ScreenNames.CorrespondenceChess]: { game?: string; play?: 'computer' } | undefined;
