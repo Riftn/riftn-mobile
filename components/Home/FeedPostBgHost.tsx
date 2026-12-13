@@ -4,7 +4,7 @@ import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 
 /**
  * A Home text post on its creator's backdrop, for readers who turned on
- * Settings > Appearance > "Post backgrounds in feeds" (off by default). Off,
+ * Settings > Appearance > "Post backgrounds in feeds" (on by default). Off,
  * the card renders untouched and the backdrop code is never loaded.
  */
 export default function FeedPostBgHost({ item, active = true, topChromeInset, children }: {
