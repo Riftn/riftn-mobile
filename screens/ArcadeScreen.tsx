@@ -17,6 +17,7 @@ import Avatar from "../components/common/Avatar";
 import Icon from "../components/ui/Icon";
 import PrimaryButton from "../components/ui/PrimaryButton";
 import ScreenHeader from "../components/ScreenHeader";
+import BuilderSpaceSheet from "../components/DM/BuilderSpaceSheet";
 import { PageSection } from "../components/page/PageKit";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { ARCADE_GAMES, type ArcadeGame } from "../config/arcade-games";
@@ -157,6 +158,7 @@ const ArcadeScreen = () => {
   const cardWidth = Math.min(width * 0.82, 344);
   const { showUserProfile } = useUserProfileSheet();
   const wallet = useUser()?.walletAddress?.toLowerCase() ?? null;
+  const [manageGames, setManageGames] = React.useState(false);
   const focused = useIsFocused();
   const queryClient = useQueryClient();
   const listingQueryKey = ["arcade-listings"];
@@ -229,6 +231,10 @@ const ArcadeScreen = () => {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.intro}>{t("arcade.intro")}</Text>
+        {wallet && (
+          <PrimaryButton size="sm" neutral title={t("arcade.manageGames", "Manage my games")}
+            onPress={() => setManageGames(true)} />
+        )}
 
         <PageSection>
           <Pressable
@@ -391,6 +397,7 @@ const ArcadeScreen = () => {
           </View>
         )}
       </ScrollView>
+      {wallet && manageGames && <BuilderSpaceSheet key={wallet} visible onClose={() => setManageGames(false)} />}
     </View>
   );
 };
