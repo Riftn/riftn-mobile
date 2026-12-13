@@ -11,9 +11,6 @@ import { keepsMeaning, tidyDictationLocally } from '../../libs/dictationTidy';
 import { toastError } from '../../libs/toast';
 import Icon from '../ui/Icon';
 
-/** A press shorter than this is a tap: it keeps recording until the next tap. */
-const TAP_MS = 350;
-
 type Props = {
   wallet?: string;
   /** Gets the tidy text once the take is written up. */
@@ -30,14 +27,11 @@ export default function HoldToTalkButton(props: Props) {
 
 /**
  * Hold the mic, talk, let go: the take is written up as tidy text.
- * A quick tap keeps it recording until the next tap, which also covers the
- * microphone permission prompt taking the finger off the button.
  */
 function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
   const { t } = useTranslation();
   const [working, setWorking] = useState(false);
   const [locked, setLocked] = useState(false);
-  const pressedAt = useRef(0);
   const holding = useRef(false);
   const mounted = useRef(true);
   const latest = useRef(onText);
@@ -78,21 +72,21 @@ function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
   });
 
   const recording = recorder.isRecording;
-  const onPressIn = () => {
+  const begin = (accessible: boolean) => {
     if (disabled || working || recorder.isStopping) return;
     if (recording || locked) { void recorder.stopRecording(); return; }
     if (beforeStart?.()) return;
-    pressedAt.current = Date.now();
-    holding.current = true;
+    setLocked(accessible);
+    holding.current = !accessible;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     void recorder.startRecording();
   };
   const onPressOut = () => {
     if (!holding.current) return;
     holding.current = false;
-    // Short press, or the mic is still being allowed: keep going until a tap.
-    if (Date.now() - pressedAt.current < TAP_MS || !recorder.isRecording) { setLocked(true); return; }
-    void recorder.stopRecording();
+    // Drop a pending permission request if the finger has already lifted.
+    if (recorder.isRecording) void recorder.stopRecording();
+    else void recorder.cancelRecording();
   };
 
   const seconds = Math.floor(recorder.elapsedMs / 1000);
@@ -107,10 +101,10 @@ function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
       accessibilityState={{ busy: working, selected: recording }}
       disabled={(disabled && !recording) || working}
       delayLongPress={380}
-        onLongPress={onPressIn}
-        onPress={recording || locked ? onPressIn : undefined}
-        onAccessibilityTap={onPressIn}
-        onPressOut={onPressOut} hitSlop={6}
+      onLongPress={() => begin(false)}
+      onPress={locked ? () => begin(true) : undefined}
+      onAccessibilityTap={() => begin(true)}
+      onPressOut={onPressOut} hitSlop={6}
       style={(disabled && !recording) ? styles.disabled : undefined}>
       <View style={[styles.pill, recording && styles.pillLive]}>
         {working
