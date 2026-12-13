@@ -235,6 +235,10 @@ const AnimatedActionButton = memo(function AnimatedActionButton({ onPress, onPre
         <ThumbNod down={nod === "down"} playing={glyphPlaying}>
           <Icon name={resolvedIcon} size={iconSize} color={resolvedColor} strokeWidth={resolvedStrokeWidth} fill={resolvedFill} />
         </ThumbNod>
+      ) : resolvedIcon === "Heart" ? (
+        <View style={{ transform: [{ scale: 0.92 }] }}>
+          <Icon name={resolvedIcon} size={iconSize} color={resolvedColor} strokeWidth={resolvedStrokeWidth} fill={resolvedFill} />
+        </View>
       ) : (
         <Icon name={resolvedIcon} size={iconSize} color={resolvedColor} strokeWidth={resolvedStrokeWidth} fill={resolvedFill} />
       )}
