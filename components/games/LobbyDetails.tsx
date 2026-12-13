@@ -35,7 +35,7 @@ function LobbyDialog({ room, close }: { room: GameLobby; close: () => void }) {
               navigation.navigate(ScreenNames.ArcadeGame, { slug: "trenchstar", lobby: room.code });
             }}>
             <Text style={{ textAlign: "center", fontWeight: "600", color: "#071b14" }}>
-              {full ? t("arcade.lobbyFull", { defaultValue: "Lobby full" }) : t("arcade.joinLobby", { defaultValue: "Join lobby" })}
+              {full ? t("teamUp.full") : t("games.spend.join")}
             </Text>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={close} className="py-2">
