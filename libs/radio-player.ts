@@ -34,6 +34,8 @@ import { createLogger } from "./logger";
 import { toastError } from "./toast";
 import { translateCopy as _translateCopy } from "../i18n/copy";
 import { registerStationClick, type RadioStation } from "./radio-browser";
+import { apiClient } from "./api.client";
+import { getAuthToken } from "./auth.utils";
 
 const log = createLogger("radio-player");
 
@@ -91,8 +93,31 @@ let player: AudioPlayer | null = null;
 let loadTimeout: ReturnType<typeof setTimeout> | null = null;
 const LOAD_TIMEOUT_MS = 20_000;
 
+let mealSession = "";
+let nextBeat = 0;
+
+function resetMeal() {
+  mealSession = "";
+  nextBeat = 0;
+}
+
+async function reportPlayback(session: string) {
+  if (!(await getAuthToken()) || session !== mealSession) return;
+  await apiClient.post("/live-overlay/pet/radio", { session }, { isAuthRequired: true });
+}
+
 function onStatus(status: AudioStatus) {
   if (!state.station) return;
+  if (!status.playing || !status.isLoaded || status.isBuffering || status.didJustFinish) {
+    resetMeal();
+  } else {
+    const now = Date.now();
+    if (now >= nextBeat) {
+      nextBeat = now + 30_000;
+      mealSession ||= now.toString(36) + "-" + Math.random().toString(36).slice(2);
+      void reportPlayback(mealSession).catch(() => undefined);
+    }
+  }
   if (status.isLoaded && state.isLoading) {
     clearLoadTimeout();
     publish({ isLoading: false });
@@ -133,6 +158,7 @@ export function setRadioVolume(volume: number) {
 
 /** Stop the stream and drop the source. */
 export function stopRadio() {
+  resetMeal();
   clearLoadTimeout();
   if (player) {
     try {
@@ -162,6 +188,7 @@ export function playRadioStation(station: RadioStation) {
   } catch {}
 
   publish({ station, isPlaying: false, isLoading: true });
+  resetMeal();
 
   clearLoadTimeout();
   loadTimeout = setTimeout(() => {
@@ -201,6 +228,7 @@ export function toggleRadioStation(station: RadioStation) {
   // stopping and reconnecting — but keeping the station loaded means the card
   // stays lit and one tap brings it back.
   if (state.isPlaying) {
+    resetMeal();
     try {
       player.pause();
     } catch (e) {
