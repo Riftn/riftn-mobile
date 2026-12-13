@@ -5,6 +5,7 @@ import { View, Text, TouchableOpacity, Pressable, ActivityIndicator, StyleSheet,
 import Animated from "react-native-reanimated";
 import { ProfilePullRing, useProfileAvatarPop, useProfileCoverHidden } from "./ProfilePullRefresh";
 import SmartImage from "../common/SmartImage";
+import { useProfileLobby, LobbyOrbit } from "../games/LobbyDetails";
 import Avatar from "../common/Avatar";
 import ProfileImageMenu, { useProfileImageMenu, type ProfileImageKind } from "./ProfileImageMenu";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -130,6 +131,7 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
   const shortAddr = truncateAddress(address, 5, 5);
   const live = useIsUserLive(address, user?.username);
   const moment = useFaceMoment(address);
+  const lobby = useProfileLobby(address, live || !!moment);
   const openMoments = useOpenMoments(address);
   // Explicit sizes: this avatar renders at 88pt, well above the 48pt default
   // getAvatarUrl assumes for feed and comment rows, and the cover is full-bleed.
@@ -428,14 +430,16 @@ const ProfileHeader = ({ featuredCommunity, onIdentityBottom, onActionsBottom }:
               live={live}
               liveOrbit
               onLongPress={() => imageMenu.open("avatar")}
-              onPress={() =>
+              onPress={lobby.open ?? (() =>
                 moment
                   ? void openMoments()
                   : openViewer(
                       localAvatarUri || (avatarFullUrl === "default-avatar" ? undefined : avatarFullUrl)
-                    )
+                    ))
               }
             />
+            {lobby.details}
+            {lobby.open && <LobbyOrbit size={PROFILE_AVATAR_SIZE} radius={PROFILE_AVATAR_RADIUS} />}
             <MomentAvatarOutline peek={live ? null : moment} radius={PROFILE_AVATAR_RADIUS} orbit={{ size: PROFILE_AVATAR_SIZE }} />
             </View>
             <TouchableOpacity
