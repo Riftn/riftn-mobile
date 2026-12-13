@@ -4,7 +4,7 @@ The drawer and floating navigation both open the [Riftn blog](https://riftn.com/
 
 ## Reading checks
 
-Open a guide from each menu. Check a comparison table at narrow width, follow a related guide and return to the index. In Arabic, Spanish, French, Dutch and Turkish, the short edition links to the full English guide.
+Open a guide from each menu. Check a comparison table at narrow width, follow a related guide and return to the index. In Arabic, Spanish, French, Dutch and Turkish, each guide includes the full article, comparison tables or numbered steps, image descriptions, sources and related reading. Check that Arabic text follows right-to-left reading order and that changing languages keeps the same guide open.
 
 ## Canonical links
 
