@@ -277,12 +277,14 @@ export default function ShowcaseShell({
     onClose();
   }, [onClose]);
 
-  // Metal opens with its own art; the rest of the dock waits until landing.
+  // Keep offscreen artwork out of the initial WebView document for every finish.
   useEffect(() => {
-    Promise.all(entries.map((entry, i) => !metallic || i === originIndex ? entry.sticker() : Promise.resolve("")))
-      .then((srcs) => {
+    entries[originIndex].sticker()
+      .then((src) => {
         if (!mounted.current) return;
-        setItems(srcs.map((src, i) => ({ src, label: entries[i].label, finish: entries[i].finish, tilt: entries[i].tilt * 0.5 })));
+        setItems(entries.map((entry, i) => ({
+          src: i === originIndex ? src : "", label: entry.label, finish: entry.finish, tilt: entry.tilt * 0.5,
+        })));
       })
       .catch(() => {
         if (mounted.current) setGlFailed(true);
@@ -290,15 +292,6 @@ export default function ShowcaseShell({
     // The entries the showcase opened with; the stage keeps them for its life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (!metallic || phase !== "open") return;
-    let live = true;
-    void Promise.all(entries.map(entry => entry.sticker())).then(srcs => {
-      if (live && mounted.current) setItems(srcs.map((src, i) => ({ src, label: entries[i].label, finish: entries[i].finish, tilt: entries[i].tilt * 0.5 })));
-    }).catch(() => {});
-    return () => { live = false; };
-  }, [metallic, phase, entries]);
 
   /* ---------- geometry ---------- */
 
@@ -483,20 +476,49 @@ export default function ShowcaseShell({
 
   /* ---------- sticker stage ---------- */
 
-  useEffect(() => {
-    if (!stickerOn || phase !== "open") return;
-    stageRef.current?.preload((originIndex + 1) % count);
-    stageRef.current?.preload((originIndex - 1 + count) % count);
-  }, [stickerOn, phase, items, originIndex, count]);
-
+  // Only send art as the user reaches it. The page keeps previously sent
+  // tiers, so a swipe back never sends another copy over the bridge.
+  const sent = useRef(new Set([originIndex]));
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || index === shownIndex.current) return;
-    const forward = (index - shownIndex.current + count) % count <= count / 2;
-    shownIndex.current = index;
-    stage.show(index, forward ? 1 : -1);
-    stage.preload((index + (forward ? 1 : -1) + count) % count);
-  }, [index, count]);
+    if (!stage || !stickerOn || glFailed) return;
+    if (phase !== "open") {
+      if (phase === "enter" && cinematic && index !== originIndex) stage.skip();
+      return;
+    }
+    let live = true;
+    const supply = async (i: number) => {
+      if (!sent.current.has(i)) {
+        const src = await entries[i].sticker();
+        if (!live) return;
+        if (!src) throw new Error("Missing badge artwork");
+        stage.supply(i, src);
+        sent.current.add(i);
+      }
+    };
+    const show = async () => {
+      if (index !== shownIndex.current) {
+        await supply(index);
+        if (!live) return;
+        const forward = (index - shownIndex.current + count) % count <= count / 2;
+        shownIndex.current = index;
+        stage.show(index, forward ? 1 : -1);
+      }
+      const neighbors = new Set([(index + 1) % count, (index - 1 + count) % count]);
+      neighbors.delete(index);
+      for (const i of neighbors) {
+        try {
+          await supply(i);
+          if (!live) return;
+          stage.preload(i);
+        } catch { /* A direct selection retries missing artwork. */ }
+      }
+    };
+    void show().catch(() => {
+      if (live) { setGlFailed(true); setStickerOn(false); }
+    });
+    return () => { live = false; };
+  }, [index, count, entries, phase, cinematic, stickerOn, glFailed, originIndex]);
 
   /* ---------- navigation ---------- */
 
@@ -642,7 +664,8 @@ export default function ShowcaseShell({
   /* ---------- transitions ---------- */
 
   const open = shown && phase !== "exit";
-  const panelIn = phase === "open";
+  // Show the tier controls during normal flights, preserving promotion timing.
+  const panelIn = intro ? phase === "open" : open;
   const closeShown = (panelIn || closeEarly) && phase !== "exit";
   const backdrop = useTransition(open ? 1 : 0, 500, EASE_OUT);
   const glow = useTransition(open ? 1 : 0, 700);
