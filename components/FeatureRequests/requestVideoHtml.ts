@@ -175,9 +175,11 @@ $('save').onclick = async () => {
       if (video.currentTime >= +end.value) stop();
     };
     document.onvisibilitychange = () => { if (document.hidden && recorder.state === 'recording') fail(); };
+    // Wait for decoding to resume after seeking so startup time isn't recorded.
+    await video.play();
+    if (failed || video.ended || video.currentTime >= +end.value) return fail();
     recorder.start(1000);
     draw();
-    await video.play();
   } catch { fail(); }
 };
 if (bridge) send({next:true});
