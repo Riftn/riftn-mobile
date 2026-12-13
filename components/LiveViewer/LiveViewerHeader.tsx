@@ -201,7 +201,7 @@ const LiveViewerHeader: React.FC<LiveViewerHeaderProps> = ({
               {displayName}
             </Text>
             {badgeImage ? (
-              <BadgeArtwork source={badgeImage} style={getBadgeHoverOpticalStyle(badgeImage, 13, 0, 18.2)} />
+              <BadgeArtwork source={badgeImage} style={getBadgeHoverOpticalStyle(badgeImage, 13, -1, 18.2)} />
             ) : null}
           </View>
           {startedLabel ? (

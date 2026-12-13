@@ -335,7 +335,7 @@ function NameWithBadge({ item }: { item: LiveNowItem }) {
       {item.badge != null ? (
         <BadgeArtwork
           source={item.badge}
-          style={[getBadgeHoverOpticalStyle(item.badge, BADGE_SIZE, 0, SUB_LINE), { marginLeft: 3 }]}
+          style={[getBadgeHoverOpticalStyle(item.badge, BADGE_SIZE, -1, SUB_LINE), { marginLeft: 3 }]}
           contentFit="contain"
         />
       ) : item.kind === "stage" ? (
