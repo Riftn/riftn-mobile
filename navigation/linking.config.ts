@@ -474,6 +474,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
           [ScreenNames.Dao]: DeepLinkPaths.DAO,
 
           [ScreenNames.FeatureRequests]: DeepLinkPaths.FEATURES,
+          [ScreenNames.TvRequests]: 'settings/tv-requests',
           [ScreenNames.Feedback]: 'feedback',
           // riftn.com/feedbuilder (was /prompt; folded in below).
           [ScreenNames.Prompt]: 'feedbuilder',
@@ -706,6 +707,10 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     const pathOnly = parts[0] || '';
     const queryString = parts[1] || '';
     const segments = pathOnly.split('/').filter(Boolean);
+    // Only open the signed-in inbox. Never take payment parameters from a scan.
+    if (segments.length === 1 && segments[0] === 'link' && queryString.split('&').includes('tvTips=1')) {
+      return getStateFromPath('/settings/tv-requests', options) ?? signInState();
+    }
 
     // The phone claims every dehub.io/app link, and React Navigation drops one
     // that resolves to nothing: the app opens, or stays, on whatever page was
