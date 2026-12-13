@@ -2,6 +2,7 @@ import { MenuViewport } from "../components/Chat/MenuViewport";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import ThemePanel from '../components/ui/ThemePanel';
 import RequestComments from '../components/FeatureRequests/RequestComments';
+import RequestVideoEditor from '../components/FeatureRequests/RequestVideoEditor';
 import { openMessageReport } from '../components/common/MessageReportHost';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
@@ -385,7 +386,7 @@ const FeatureCard: React.FC<{
         if (!asset.uri) continue;
         const size = typeof asset.fileSize === "number" ? asset.fileSize : await localFileSize(asset.uri);
         if (size !== null && size > MAX_FEATURE_ATTACHMENT_BYTES) continue;
-        accepted.push({ uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName });
+        accepted.push({ uri: asset.uri, mimeType: asset.mimeType || (asset.type === "video" ? "video/mp4" : undefined), fileName: asset.fileName });
       }
       if (accepted.length < assets.length) toastWarning(t("features.attachmentTooLarge", "Each file must be under 200MB"));
       setEditNew(prev => [...prev, ...accepted].slice(0, Math.max(0, MAX_FEATURE_ATTACHMENTS - editKeep.length)));
@@ -882,7 +883,7 @@ const PromptComposer: React.FC<{
         if (!asset.uri) continue;
         const size = typeof asset.fileSize === "number" ? asset.fileSize : await localFileSize(asset.uri);
         if (size !== null && size > MAX_FEATURE_ATTACHMENT_BYTES) continue;
-        accepted.push({ uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName });
+        accepted.push({ uri: asset.uri, mimeType: asset.mimeType || (asset.type === "video" ? "video/mp4" : undefined), fileName: asset.fileName });
       }
       if (accepted.length < assets.length) toastWarning(t("features.attachmentTooLarge", "Each file must be under 200MB"));
       setAttachments(prev => [...prev, ...accepted].slice(0, MAX_FEATURE_ATTACHMENTS));
@@ -939,7 +940,13 @@ const PromptComposer: React.FC<{
               accessibilityRole="button" accessibilityLabel={t("features.removePromptAttachment", "Remove {{name}}", { name: attachment.fileName || String(index + 1) })}>
               <View style={styles.pickChip}><Icon name="X" size={13} color="#FFFFFF" strokeWidth={2.4} /></View>
             </Pressable>
-            {PhotoStudio && !attachment.mimeType?.startsWith("video/") && attachment.mimeType !== "image/gif" && (
+            {attachment.mimeType?.startsWith("video/") ? (
+              <Pressable className="dark-surface" style={styles.pickMarkup} disabled={submitting} hitSlop={8}
+                onPress={() => setMarkupIndex(index)} testID="request-video-edit"
+                accessibilityRole="button" accessibilityLabel={t("upload.editVideo", "Edit video")}>
+                <View style={styles.pickChip}><Icon name="SlidersHorizontal" size={13} color="#FFFFFF" /></View>
+              </Pressable>
+            ) : PhotoStudio && attachment.mimeType !== "image/gif" && (
               <Pressable className="dark-surface" style={styles.pickMarkup} disabled={submitting} hitSlop={8}
                 onPress={() => setMarkupIndex(index)} testID="request-photo-edit"
                 accessibilityRole="button" accessibilityLabel={t("upload.cropRotate")}>
@@ -950,7 +957,13 @@ const PromptComposer: React.FC<{
           <Text numberOfLines={1} style={styles.promptFilename}>{attachment.fileName || t("features.promptAttachment", "Attachment {{number}}", { number: index + 1 })}</Text>
         </View>)}
       </ScrollView>}
-      {PhotoStudio && markupIndex !== null && attachments[markupIndex] && (() => {
+      {markupIndex !== null && attachments[markupIndex]?.mimeType?.startsWith("video/") ? (
+        <RequestVideoEditor file={attachments[markupIndex]} onClose={() => setMarkupIndex(null)}
+          onSave={file => {
+            setAttachments(prev => prev.map((a, index) => index === markupIndex ? file : a));
+            setMarkupIndex(null);
+          }} />
+      ) : PhotoStudio && markupIndex !== null && attachments[markupIndex] && (() => {
         const current = attachments[markupIndex];
         const base = studioBase[current.uri];
         return (
