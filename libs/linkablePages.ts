@@ -32,6 +32,7 @@ export const LINKABLE_PAGES: LinkablePage[] = [
   { path: '/music', labelKey: 'feed.music', icon: 'Music' },
   { path: '/app/communities', labelKey: 'nav.communities', icon: 'Users' },
   { path: '/app/leaderboard', labelKey: 'nav.leaderboard', icon: 'Trophy' },
+  { path: '/build/git', labelKey: 'nav.riftnGit', icon: 'Terminal' },
   { path: '/build', labelKey: 'nav.featureRequests', icon: 'Lightbulb' },
   { path: '/feedback', labelKey: 'stats.feedback.title', icon: 'MessageSquare' },
   { path: '/app/events', labelKey: 'nav.events', icon: 'CalendarDays' },

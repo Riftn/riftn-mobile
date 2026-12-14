@@ -45,12 +45,12 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  Linking,
   useWindowDimensions,
   Dimensions,
   type LayoutChangeEvent,
 } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { ClientSource } from "./ClientSource";
+import { BuildActivity } from './BuildActivity';
 import { shareWithRef } from "../libs/shareRef";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
 import { DeHubLoader } from "../components/DeHubLoader";
@@ -155,7 +155,7 @@ type PageTab = "requests" | "shipping" | "shipped";
 const NOT_FEASIBLE = "not_feasible" as const;
 type CategoryChip = FeatureCategory | "all" | typeof NOT_FEASIBLE;
 
-const DEHUB_GITHUB_URL = "https://github.com/Riftn";
+
 
 const SORTS: { key: FeatureSort; labelKey: string }[] = [
   { key: "most_voted", labelKey: "features.mostVoted" },
@@ -1032,6 +1032,7 @@ export default function FeatureRequestsScreen() {
 }
 
 function FeatureRequestsBoard() {
+  const [sourceOpen, setSourceOpen] = useState(false);
   const { t } = useTranslation();
   // Minimal: the header bento and request cards become edge-to-edge hairline
   // groups, the Requests/Shipping/Shipped strip becomes file tabs. Search,
@@ -1142,10 +1143,15 @@ function FeatureRequestsBoard() {
     [privateData, focusedRequest?.id, authorWallet],
   );
   // "View shipped requests" on the shipped-feedback notice opens on that tab.
-  const initialTab: PageTab | undefined = route.params?.tab;
+  const initialTab: PageTab | "git" | undefined = route.params?.tab;
   React.useEffect(() => {
+    if (initialTab === "git") {
+      setSourceOpen(true);
+      navigation.setParams({ tab: undefined });
+      return;
+    }
     if (initialTab) changeTab(initialTab);
-  }, [initialTab, changeTab]);
+  }, [initialTab, changeTab, navigation]);
 
   const requestItems = useMemo(() => data?.pages.flat() ?? [], [data]);
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
@@ -1521,18 +1527,8 @@ function FeatureRequestsBoard() {
             </Pressable>
           )}
         </ScrollView>
-          <Pressable
-            onPress={() => { void Linking.openURL(DEHUB_GITHUB_URL); }}
-            accessibilityRole="link"
-            accessibilityLabel={`${t("commandCentre.viewAll")} GitHub`}
-            hitSlop={8}
-            style={styles.githubLink}
-          >
-            <Text style={styles.chipText}>{t("commandCentre.viewAll")}</Text>
-            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <Path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-              <Path d="M9 18c-4.51 2-5-2-7-2" />
-            </Svg>
+          <Pressable onPress={() => setSourceOpen(true)} accessibilityRole="button" hitSlop={8} style={styles.sourceLink}>
+            <Text style={styles.chipText}>{t('nav.riftnGit')}</Text>
           </Pressable>
         </View>
       </View>
@@ -1567,6 +1563,9 @@ function FeatureRequestsBoard() {
               }} />
             </View>
             {tab === "requests" && !isFiltering && !showNotFeasible && <TopBuildersCard compact />}
+            {tab === "requests" && !isFiltering && !showNotFeasible && (
+              <BuildActivity preview />
+            )}
             {tab === "requests" && !showNotFeasible && privateRequests.length > 0 && (
               <View style={{ gap: 12, marginBottom: 12 }}>
                 <View style={styles.privateSectionTitle}>
@@ -1621,6 +1620,7 @@ function FeatureRequestsBoard() {
       </KeyboardAvoidingView>
       </MenuViewport>
       <DeHubRefreshMark refreshing={refreshing} />
+      {sourceOpen && <ClientSource close={() => setSourceOpen(false)} />}
       {personPickerOpen && (
         <BuildPersonPicker
           visible
@@ -1770,7 +1770,7 @@ const styles = StyleSheet.create({
   personFilter: { maxWidth: "38%", marginBottom: 4, paddingHorizontal: 8, borderColor: "#3F3F46" },
   bentoFooterSorts: { flex: 1, minWidth: 0 },
   filterDivider: { width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 6, backgroundColor: "rgba(255,255,255,0.12)" },
-  githubLink: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0, paddingVertical: 6 },
+  sourceLink: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0, paddingVertical: 6 },
   chip: {
     flexShrink: 0,
     paddingHorizontal: 12,

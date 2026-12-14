@@ -886,7 +886,7 @@ const PageCardEmbed: React.FC<{ pagePath: string; path: string; onOpen: () => vo
     <RowCard
       eyebrow="Riftn"
       title={t(page.labelKey, page.labelKey)}
-      subtitle={`riftn.com${path}`}
+      subtitle={pagePath === '/build/git' ? 'git.riftn.com/build' : `riftn.com${path}`}
       fallbackIcon={page.icon}
       cta={t('wallet.view')}
       onPress={onOpen}
