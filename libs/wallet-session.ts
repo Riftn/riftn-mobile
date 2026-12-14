@@ -24,7 +24,7 @@ import { translateCopy as _translateCopy } from "../i18n/copy";
 const STORAGE_KEY = "dehub_wallet_sessions";
 const REFRESH_MARGIN_MS = 60 * 60 * 1000;
 const RETRY_AFTER_MS = 60 * 1000;
-const FIRST_WAIT_MS = 12000;
+const FIRST_WAIT_MS = 8_000;
 
 interface Session { token: string; expiresAt: number }
 
@@ -94,8 +94,6 @@ async function mint(wallet: string, baseFetch: typeof fetch): Promise<Session | 
     throw new MintError("mint_error", "session minted for a different wallet");
   }
   const session = { token: String(data.token), expiresAt: new Date(data.expiresAt).getTime() };
-  sessions.set(wallet, session);
-  save();
   return session;
 }
 
@@ -103,10 +101,21 @@ function ensure(wallet: string, baseFetch: typeof fetch): Promise<Session | null
   const have = fresh(wallet);
   if (have) return Promise.resolve(have);
   const failed = failedAt.get(wallet);
-  if (failed && Date.now() - failed < RETRY_AFTER_MS) return Promise.resolve(sessions.get(wallet) ?? null);
+  const cached = sessions.get(wallet);
+  const usable = () => cached && cached.expiresAt - 30_000 > Date.now() ? cached : null;
+  const backoff = lastFailure.get(wallet)?.reason === 'timeout' ? 3_000 : RETRY_AFTER_MS;
+  if (failed && Date.now() - failed < backoff) return Promise.resolve(usable());
   let pending = inflight.get(wallet);
   if (!pending) {
-    pending = mint(wallet, baseFetch)
+    // Bound the shared mint itself so one stalled request cannot trap every retry.
+    pending = timeout(mint(wallet, baseFetch), FIRST_WAIT_MS)
+      .then((session) => {
+        if (session === TIMED_OUT) throw new MintError('timeout', `no session within ${FIRST_WAIT_MS}ms`);
+        if (!session || !(session.expiresAt - 30_000 > Date.now())) throw new MintError('mint_error', 'invalid session expiry');
+        sessions.set(wallet, session);
+        save();
+        return session;
+      })
       .catch((e: unknown) => {
         lastFailure.set(wallet, e instanceof MintError
           ? { reason: e.reason, detail: e.message }
@@ -116,7 +125,7 @@ function ensure(wallet: string, baseFetch: typeof fetch): Promise<Session | null
       .then((s) => {
         if (!s) failedAt.set(wallet, Date.now());
         inflight.delete(wallet);
-        return s ?? sessions.get(wallet) ?? null;
+        return s ?? usable();
       });
     inflight.set(wallet, pending);
   }
@@ -198,11 +207,9 @@ export function createWalletSessionFetch(baseFetch: typeof fetch = fetch): typeo
     const valid = sessions.get(wallet);
     const usable = valid && valid.expiresAt - 30_000 > Date.now() ? valid : null;
     if (usable && !fresh(wallet)) void ensure(wallet, baseFetch);
-    const session = usable ?? (await timeout(ensure(wallet, baseFetch), FIRST_WAIT_MS));
-    if (!session || session === TIMED_OUT) {
-      reportUnsigned(wallet, url, session === TIMED_OUT
-        ? { reason: "timeout", detail: `no session within ${FIRST_WAIT_MS}ms` }
-        : lastFailure.get(wallet) ?? { reason: "mint_error", detail: "unknown" });
+    const session = usable ?? await ensure(wallet, baseFetch);
+    if (!session) {
+      reportUnsigned(wallet, url, lastFailure.get(wallet) ?? { reason: 'mint_error', detail: 'unknown' });
       return new Response(JSON.stringify({message:_translateCopy('copy.25038f9d0520', { defaultValue: 'Session verification is temporarily unavailable. Please retry.' }),code:'42501'}),{status:401,headers:{'Content-Type':'application/json'}});
     }
     headers.set("x-wallet-session", session.token);
