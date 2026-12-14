@@ -109,6 +109,7 @@ const RATIOS: { id: CropRatioId; label: string; value: number | null }[] = [
 ];
 const ADJUST_ORDER: StudioAdjustKey[] = ["light", "contrast", "warmth", "tint", "colour", "fade", "vignette"];
 const MIN_CROP = 0.08;
+type CropDragKind = "move" | "tl" | "tr" | "bl" | "br" | "t" | "b" | "l" | "r";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -330,7 +331,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
       return { ...e, crop: { ...e.crop, quarter, rect } };
     });
 
-  const cropDrag = useRef<{ kind: "move" | "tl" | "tr" | "bl" | "br"; rect: StudioEdits["crop"]["rect"] } | null>(null);
+  const cropDrag = useRef<{ kind: CropDragKind; rect: StudioEdits["crop"]["rect"] } | null>(null);
   const editsRef = useRef(edits);
   editsRef.current = edits;
   const boxRef = useRef(box);
@@ -338,7 +339,7 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
   const turnedRef = useRef(turned);
   turnedRef.current = turned;
 
-  const makeCropResponder = (kind: "move" | "tl" | "tr" | "bl" | "br") =>
+  const makeCropResponder = (kind: CropDragKind) =>
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
@@ -360,6 +361,24 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
         if (kind === "move") {
           next.x = clamp(r0.x + dx, 0, 1 - r0.w);
           next.y = clamp(r0.y + dy, 0, 1 - r0.h);
+        } else if (kind === "t" || kind === "b" || kind === "l" || kind === "r") {
+          // An edge moves one side only, so the height (or width) changes on
+          // its own; the crop goes free-form while it does.
+          if (kind === "t") {
+            const fy = r0.y + r0.h;
+            const h = clamp(r0.h - dy, MIN_CROP, fy);
+            next = { ...r0, y: fy - h, h };
+          } else if (kind === "b") {
+            next = { ...r0, h: clamp(r0.h + dy, MIN_CROP, 1 - r0.y) };
+          } else if (kind === "l") {
+            const fx = r0.x + r0.w;
+            const w = clamp(r0.w - dx, MIN_CROP, fx);
+            next = { ...r0, x: fx - w, w };
+          } else {
+            next = { ...r0, w: clamp(r0.w + dx, MIN_CROP, 1 - r0.x) };
+          }
+          setEdits((e) => ({ ...e, crop: { ...e.crop, ratio: "free", rect: next } }));
+          return;
         } else {
           const left = kind === "tl" || kind === "bl";
           const top = kind === "tl" || kind === "tr";
@@ -387,7 +406,10 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
       },
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const cropPans = useMemo(() => ({ move: makeCropResponder("move"), tl: makeCropResponder("tl"), tr: makeCropResponder("tr"), bl: makeCropResponder("bl"), br: makeCropResponder("br") }), [index]);
+  const cropPans = useMemo(() => ({
+    move: makeCropResponder("move"), tl: makeCropResponder("tl"), tr: makeCropResponder("tr"), bl: makeCropResponder("bl"), br: makeCropResponder("br"),
+    t: makeCropResponder("t"), b: makeCropResponder("b"), l: makeCropResponder("l"), r: makeCropResponder("r"),
+  }), [index]);
 
   // ── draw ──
   const pointFrom = (e: GestureResponderEvent): Point | null => {
@@ -610,6 +632,25 @@ export default function PhotoStudio({ photos, startIndex, startTab = "looks", on
                       <View pointerEvents="none" style={{ position: "absolute", top: "33.33%", left: 0, right: 0, height: 1, backgroundColor: "rgba(255,255,255,0.35)" }} />
                       <View pointerEvents="none" style={{ position: "absolute", top: "66.66%", left: 0, right: 0, height: 1, backgroundColor: "rgba(255,255,255,0.35)" }} />
                     </View>
+                    {/* Edge handles: top and bottom change the height, left and right the width. */}
+                    {(["t", "b", "l", "r"] as const).map((k) => {
+                      const across = k === "t" || k === "b";
+                      const cx = (k === "l" ? rect.x : k === "r" ? rect.x + rect.w : rect.x + rect.w / 2) * box.w;
+                      const cy = (k === "t" ? rect.y : k === "b" ? rect.y + rect.h : rect.y + rect.h / 2) * box.h;
+                      const hitW = across ? 44 : 24;
+                      const hitH = across ? 24 : 44;
+                      return (
+                        <View
+                          key={k}
+                          {...cropPans[k].panHandlers}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          style={{ position: "absolute", left: cx - hitW / 2, top: cy - hitH / 2, width: hitW, height: hitH, alignItems: "center", justifyContent: "center" }}
+                          accessibilityLabel={t("upload.studio.cropEdge", { defaultValue: "Crop edge" })}
+                        >
+                          <View style={{ width: across ? 26 : 5, height: across ? 5 : 26, borderRadius: 3, backgroundColor: WHITE }} />
+                        </View>
+                      );
+                    })}
                     {(["tl", "tr", "bl", "br"] as const).map((k) => {
                       const left = (k === "tl" || k === "bl" ? rect.x : rect.x + rect.w) * box.w;
                       const top = (k === "tl" || k === "tr" ? rect.y : rect.y + rect.h) * box.h;

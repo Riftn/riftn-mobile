@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, Text } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Modal, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { WebView } from "react-native-webview";
 import { File, Paths } from "expo-file-system";
@@ -17,6 +17,10 @@ export default function RequestVideoEditor({ file, onClose, onSave }: {
   onSave: (file: FeatureAttachment) => void;
 }) {
   const { t } = useTranslation();
+  // Read from the app's own provider, outside the Modal: a SafeAreaView inside
+  // the Modal's window measured no insets on iPhone, so Save and Cancel sat
+  // under the status bar.
+  const insets = useSafeAreaInsets();
   const labels = {
     cancel: t("common.cancel", "Cancel"), title: t("upload.editVideo", "Edit video"),
     save: t("common.save", "Save"), from: t("copy.e4bb9f1ece9a", "Start"), to: t("copy.f4db1e48476f", "End"),
@@ -76,7 +80,7 @@ export default function RequestVideoEditor({ file, onClose, onSave }: {
 
   return (
     <Modal visible onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#101114" }}>
+      <View style={{ flex: 1, backgroundColor: "hsla(225, 11%, 7%, 1)", paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }}>
         {failed ? <Pressable onPress={onClose} style={{ padding: 24 }}>
           <Text style={{ color: "white" }}>{labels.error} · {labels.cancel}</Text>
         </Pressable> :
@@ -84,7 +88,7 @@ export default function RequestVideoEditor({ file, onClose, onSave }: {
             mediaPlaybackRequiresUserAction={false} onMessage={event => receive(event.nativeEvent.data)}
             onError={() => setFailed(true)} onContentProcessDidTerminate={() => setFailed(true)}
             onRenderProcessGone={() => setFailed(true)} />}
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 }

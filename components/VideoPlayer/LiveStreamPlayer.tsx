@@ -1941,6 +1941,24 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     if (Keyboard.isVisible()) Keyboard.dismiss();
     else setChromeHidden(true);
   }, []);
+  // A replay has no rooms to browse: a swipe down on the picture closes it,
+  // the way a photo or a Short closes.
+  const closeReplay = useCallback(() => {
+    if (!navigation.isFocused()) return;
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.navigate(ScreenNames.App);
+  }, [navigation]);
+  const onSwipeDown = useCallback(() => {
+    if (isPlayingReplay && !Keyboard.isVisible()) closeReplay();
+    else clearOrCloseKeys();
+  }, [isPlayingReplay, closeReplay, clearOrCloseKeys]);
+  const makeReplayClosePan = useCallback(() => Gesture.Pan().maxPointers(1)
+    .activeOffsetY(LIVE_DRAG_CLAIM)
+    .failOffsetX([-LIVE_DRAG_CLAIM, LIVE_DRAG_CLAIM])
+    .onEnd((e, success) => {
+      "worklet";
+      if (success && e.translationY > LIVE_HIDE_SWIPE && e.translationY > Math.abs(e.translationX)) runOnJS(closeReplay)();
+    }), [closeReplay]);
   const hidePan = useMemo(
     () =>
       Gesture.Pan()
@@ -1966,10 +1984,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         .onEnd((e, success) => {
           "worklet";
           if (success && e.translationY > LIVE_HIDE_SWIPE && e.translationY > Math.abs(e.translationX)) {
-            runOnJS(clearOrCloseKeys)();
+            runOnJS(onSwipeDown)();
           }
         }),
-    [hideStart, clearOrCloseKeys],
+    [hideStart, onSwipeDown],
   );
   const browseLive = isSignedIn && ownerStatus === "viewer" && isLiveEffective && !isEndedEffective && isPlayable;
   const { data: broadcasts } = useQuery({
@@ -2037,7 +2055,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     }), [onPictureTap]);
   const pictureGesture = useMemo(() => {
     const tap = makePictureTap();
-    if (!canSwitch) return tap;
+    if (!canSwitch) return isPlayingReplay ? Gesture.Race(makeReplayClosePan(), tap) : tap;
     const pan = Gesture.Pan().maxPointers(1)
       .activeOffsetY([-LIVE_DRAG_CLAIM, LIVE_DRAG_CLAIM])
       .failOffsetX([-LIVE_DRAG_CLAIM, LIVE_DRAG_CLAIM])
@@ -2047,7 +2065,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         if (success && direction) runOnJS(switchRoom)(direction);
       });
     return Gesture.Race(pan, tap);
-  }, [canSwitch, makePictureTap, switchRoom]);
+  }, [canSwitch, makePictureTap, switchRoom, isPlayingReplay, makeReplayClosePan]);
   const hideGesture = useMemo(() => Gesture.Race(hidePan, makePictureTap()), [hidePan, makePictureTap]);
 
   // Rotate, only while cleared. The binary already ships expo-screen-orientation
@@ -2092,8 +2110,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       "worklet";
       runOnJS(show)();
     });
-    return Gesture.Race(swipeUp, tap);
-  }, []);
+    return isPlayingReplay ? Gesture.Race(swipeUp, makeReplayClosePan(), tap) : Gesture.Race(swipeUp, tap);
+  }, [isPlayingReplay, makeReplayClosePan]);
 
   // Who's here: host, top tippers, most active, and everyone watching.
   const [audienceOpen, setAudienceOpen] = useState(false);

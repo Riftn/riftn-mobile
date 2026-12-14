@@ -13,6 +13,7 @@ import Avatar from "../common/Avatar";
 import GlassFollowButton from "../ui/GlassFollowButton";
 import { reportActionError } from "../../libs/error-feedback";
 import type { SearchAccountResult } from "../../services/search.service";
+import { parseFollowLists } from "../../libs/profile-privacy";
 import type { FollowState } from "./SearchAccountChip";
 
 interface SearchAccountCardProps {
@@ -59,6 +60,7 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
   const avatarSrc = getAvatarUrl(account.avatarImageUrl || "");
   const displayAvatar = avatarSrc && avatarSrc !== "default-avatar" ? avatarSrc : undefined;
   const followers = account.followers ?? 0;
+  const showCount = isOwnAccount || parseFollowLists(account.customs).showCounts;
   const aboutMe = account.aboutMe || "";
   // Balance and grandfathered tier together, so a result row wears the badge
   // its owner wears on their own profile.
@@ -109,8 +111,10 @@ const SearchAccountCard: FC<SearchAccountCardProps> = ({ account, onFollowChange
             {aboutMe}
           </Text>
         ) : null}
+        {showCount ? (
         <Text className="text-theme-neutrals-600 text-[10px] mt-1">
           {formatCompactNumber(followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
+        ) : null}
       </View>
       {renderFollowButton()}
     </TouchableOpacity>

@@ -28,6 +28,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import FeedCard from "../components/Home/FeedCard";
 import { useFeedCardVisibility } from "../hooks/useFeedCardVisibility";
 import { ScreenNames } from "../navigation/ScreenNames";
+import { parseFollowLists } from "../libs/profile-privacy";
 
 
 type RouteParams = {
@@ -82,7 +83,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = React.memo(
               @{item.username}
             </Text>
           )}
-          {item.followers !== undefined && (
+          {item.followers !== undefined && parseFollowLists((item as any).customs).showCounts && (
             <Text className="text-theme-neutrals-400 text-xs mt-0.5">
               {formatCompactNumber(item.followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
           )}

@@ -9,6 +9,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ActivityIndicator,
+  Animated,
   Dimensions,
   KeyboardAvoidingView,
   PanResponder,
@@ -361,26 +362,49 @@ export default function StoryViewer({
 
   const edgeTop = insets.top + topGestureGap(insets.top);
   const edgeBottom = insets.bottom + bottomGestureGap(insets.bottom);
+  // The Moment follows the finger down while it is dragged to close.
+  const dragY = useRef(new Animated.Value(0)).current;
+  const settleDrag = useCallback(() => {
+    Animated.spring(dragY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+  }, [dragY]);
   // Swipe up on your moment for viewers, down to close, or sideways to change person.
   const pan = useMemo(
-    () =>
-      PanResponder.create({
-        // A drag that starts in the status bar strip or on the home bar is
-        // the phone's own swipe (Notification Centre, Home): leave it be.
-        onMoveShouldSetPanResponder: (_e, g) => !sheet && !typing && !openingOriginal
-          && g.y0 > edgeTop && g.y0 < Dimensions.get("window").height - edgeBottom
-          && (Math.abs(g.dy) > 14 || Math.abs(g.dx) > 14),
+    () => {
+      // A drag that starts in the status bar strip or on the home bar is
+      // the phone's own swipe (Notification Centre, Home): leave it be.
+      const canDrag = (g: { y0: number }) => !sheet && !typing && !openingOriginal
+        && g.y0 > edgeTop && g.y0 < Dimensions.get("window").height - edgeBottom;
+      return PanResponder.create({
+        // A clear downward drag is taken before the tap zones, the shared
+        // post card or a video can keep it, so swipe-down always closes.
+        onMoveShouldSetPanResponderCapture: (_e, g) => canDrag(g) && g.dy > 14 && g.dy > Math.abs(g.dx) * 1.2,
+        onMoveShouldSetPanResponder: (_e, g) => canDrag(g) && (Math.abs(g.dy) > 14 || Math.abs(g.dx) > 14),
+        onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => setHeld(true),
+        onPanResponderMove: (_e, g) => {
+          dragY.setValue(g.dy > 0 && g.dy > Math.abs(g.dx) ? g.dy : 0);
+        },
         onPanResponderRelease: (_e, g) => {
           setHeld(false);
-          if (g.dy > 90 && Math.abs(g.dy) > Math.abs(g.dx)) onClose();
-          else if (own && g.dy < -90 && Math.abs(g.dy) > Math.abs(g.dx)) setSheet("viewers");
+          if (g.dy > 90 && Math.abs(g.dy) > Math.abs(g.dx)) {
+            Animated.timing(dragY, { toValue: Dimensions.get("window").height, duration: 160, useNativeDriver: true }).start(() => {
+              onClose();
+              setTimeout(() => dragY.setValue(0), 400);
+            });
+            return;
+          }
+          settleDrag();
+          if (own && g.dy < -90 && Math.abs(g.dy) > Math.abs(g.dx)) setSheet("viewers");
           else if (g.dx < -70 && Math.abs(g.dx) > Math.abs(g.dy)) goAuthor(1);
           else if (g.dx > 70 && Math.abs(g.dx) > Math.abs(g.dy)) goAuthor(-1);
         },
-        onPanResponderTerminate: () => setHeld(false),
-      }),
-    [onClose, goAuthor, own, sheet, typing, openingOriginal, edgeTop, edgeBottom],
+        onPanResponderTerminate: () => {
+          setHeld(false);
+          settleDrag();
+        },
+      });
+    },
+    [onClose, goAuthor, own, sheet, typing, openingOriginal, edgeTop, edgeBottom, dragY, settleDrag],
   );
 
   if (!entry || !item) return null;
@@ -534,11 +558,18 @@ export default function StoryViewer({
 
   const mediaFit = linkedPostId != null && !item.postFill && linkedKind !== "text" ? "cover" : fit;
 
-  /** One tap on a shared post opens it (a private creator: their profile); the outer edges still skip. */
+  /**
+   * One tap on a shared post opens it (a private creator: their profile).
+   * A boxed card already leaves the screen's sides free for skipping, so any
+   * tap on it (its video included) opens the post; only a post filling the
+   * Moment keeps its outer edges for skipping.
+   */
   const onCardPress = (event: GestureResponderEvent) => {
-    const rel = viewport.width ? event.nativeEvent.pageX / viewport.width : 0.5;
-    if (rel <= POST_EDGE) return goItem(-1);
-    if (rel >= 1 - POST_EDGE) return goItem(1);
+    if (item.postFill === true) {
+      const rel = viewport.width ? event.nativeEvent.pageX / viewport.width : 0.5;
+      if (rel <= POST_EDGE) return goItem(-1);
+      if (rel >= 1 - POST_EDGE) return goItem(1);
+    }
     if (item.postTokenId == null) return;
     const details = linkedPost.data;
     const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry.author.address);
@@ -592,6 +623,7 @@ export default function StoryViewer({
   return (
     <DarkRoomProvider>
       <View className="dark-surface" style={styles.root} {...pan.panHandlers}>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: dragY }] }]}>
         <View style={styles.mediaFrame} onLayout={({ nativeEvent: { layout: { width, height } } }) => {
           setViewport((previous) => previous.width === width && previous.height === height ? previous : { width, height });
         }}>
@@ -941,6 +973,7 @@ export default function StoryViewer({
             bottom={insets.bottom}
           />
         ) : null}
+      </Animated.View>
       </View>
     </DarkRoomProvider>
   );

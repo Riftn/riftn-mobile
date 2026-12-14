@@ -45,6 +45,7 @@ import { appLocale } from "../../libs/date.util";
 import BuyDhbSheet from "../Dpay/BuyDhbSheet";
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED } from "../../config/storefront";
 import BuyTokensSheet from "../Wallet/BuyTokensSheet";
+import { localizeSuperPower } from "../../i18n/superpower-copy";
 
 export interface BoostSheetProps {
   visible: boolean;
@@ -69,7 +70,7 @@ export default function BoostSheet({
   postTitle,
   isOwnPost,
 }: BoostSheetProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // A teammate can change the allowance while this sheet is closed.
   const { data: status, isLoading, isError } = useSuperpowers(visible, 0);
   const { data: ladder } = useSuperpowerLadder();
@@ -93,8 +94,11 @@ export default function BoostSheet({
   });
 
   const powers = useMemo(
-    () => spendablePowers(status, (postInfo as any)?.result?.createdAt, isOwnPost),
-    [status, postInfo, isOwnPost],
+    // The API names each power in English; the Superpowers page shows them in
+    // the reader's language, and so does this sheet.
+    () => spendablePowers(status, (postInfo as any)?.result?.createdAt, isOwnPost)
+      .map(power => localizeSuperPower(power, i18n.language)),
+    [status, postInfo, isOwnPost, i18n.language],
   );
 
   // Clear the choice on close so every opening starts neutral and the user

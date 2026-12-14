@@ -16,8 +16,14 @@ jest.mock('react-native', () => ({
   KeyboardAvoidingView: 'KeyboardAvoidingView', ActivityIndicator: 'ActivityIndicator',
   Dimensions: { get: () => ({ width: 390, height: 844 }) },
   PanResponder: { create: () => ({ panHandlers: {} }) },
+  Animated: {
+    View: 'Animated.View',
+    Value: function Value() { return { setValue: () => undefined }; },
+    spring: () => ({ start: (done?: () => void) => done?.() }),
+    timing: () => ({ start: (done?: () => void) => done?.() }),
+  },
   Platform: { OS: 'ios', select: (options: any) => options.ios },
-  StyleSheet: { create: (value: object) => value, flatten: (value: object) => Array.isArray(value) ? Object.assign({}, ...value) : value },
+  StyleSheet: { absoluteFill: {}, create: (value: object) => value, flatten: (value: object) => Array.isArray(value) ? Object.assign({}, ...value) : value },
 }));
 jest.mock('expo-image', () => ({ Image: 'Image' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));

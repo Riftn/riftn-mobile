@@ -189,6 +189,17 @@ interface FeedCaptionProps {
 const seeMoreVerdicts = new Map<string, boolean>();
 const SEE_MORE_CACHE_MAX = 500;
 
+/**
+ * Lines that show something. Blank lines at the end (a caption ending in a
+ * line break or spaces) take a line in the layout but hide nothing, and
+ * counting them put "see more" under captions that already fit.
+ */
+function shownLineCount(lines: ReadonlyArray<{ text: string }>): number {
+  let count = lines.length;
+  while (count > 0 && !lines[count - 1].text.trim()) count -= 1;
+  return count;
+}
+
 const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
   title,
   description,
@@ -229,14 +240,20 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
 
   const handleTextLayout = useCallback((e: NativeSyntheticEvent<TextLayoutEventData>) => {
     if (fullContent || expanded) return;
-    const count = e.nativeEvent.lines.length;
-    setNeedsProbe(count === lineLimit);
-    if (count !== lineLimit) recordOverflow(count > lineLimit);
+    const { lines } = e.nativeEvent;
+    // Fewer lines than the limit: it all fits. More lines with words in them
+    // than the limit (some platforms report past the clamp): it is cut.
+    // Anything else needs the unclamped copy below to tell.
+    const fits = lines.length < lineLimit;
+    const cut = !fits && shownLineCount(lines) > lineLimit;
+    setNeedsProbe(!fits && !cut);
+    if (fits || cut) recordOverflow(cut);
   }, [expanded, fullContent, lineLimit, recordOverflow, setNeedsProbe]);
 
-  // Native text can report only the clamped lines. At the exact limit, measure
-  // one extra line at the same width, including styled runs, links and emoji.
-  // Keep the measurement out of layout, hit testing and screen readers.
+  // Native text can report only the clamped lines. When that is not enough,
+  // lay the caption out unclamped at the same width (styled runs, links and
+  // emoji included) and count the lines that show something. Keep the
+  // measurement out of layout, hit testing and screen readers.
   const preview = (caption: React.ReactElement<TextProps>) => (
     <View>
       {caption}
@@ -248,8 +265,8 @@ const FeedCaptionComponent: React.FC<FeedCaptionProps> = ({
           style={{ position: "absolute", top: 0, left: 0, right: 0, opacity: 0 }}
         >
           {React.cloneElement(caption, {
-            numberOfLines: lineLimit + 1,
-            onTextLayout: event => recordOverflow(event.nativeEvent.lines.length > lineLimit),
+            numberOfLines: undefined,
+            onTextLayout: event => recordOverflow(shownLineCount(event.nativeEvent.lines) > lineLimit),
           })}
         </View>
       )}

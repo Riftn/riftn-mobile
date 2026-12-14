@@ -13,6 +13,7 @@ import Avatar from "../common/Avatar";
 import GlassFollowButton from "../ui/GlassFollowButton";
 import { reportActionError } from "../../libs/error-feedback";
 import type { SearchAccountResult } from "../../services/search.service";
+import { parseFollowLists } from "../../libs/profile-privacy";
 import { useAppTheme } from "../../context/ThemeContext";
 
 interface SearchAccountChipProps {
@@ -44,6 +45,7 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
   const avatarSrc = getAvatarUrl(account.avatarImageUrl || "");
   const displayAvatar = avatarSrc && avatarSrc !== "default-avatar" ? avatarSrc : undefined;
   const followers = account.followers ?? 0;
+  const showCount = isOwnAccount || parseFollowLists(account.customs).showCounts;
   // Balance and grandfathered tier together, like the account cards below.
   const badgeImage = account.hideBadgeAndBalance ? undefined : getBadgeUrlFor(account);
 
@@ -94,8 +96,10 @@ const SearchAccountChip: FC<SearchAccountChipProps> = ({ account, onFollowChange
       >
         @{username}
       </Text>
+      {showCount ? (
       <Text className="text-theme-neutrals-500 text-[10px] mt-0.5">
         {formatCompactNumber(followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
+      ) : null}
 
       {!isOwnAccount && (
         <GlassFollowButton

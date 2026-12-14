@@ -845,7 +845,9 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
               onShowOriginal={handleShowOriginal}
               statusOnly
               // A comment or reply in another language offers Translate under it.
-              offer={!!translatedTexts.content || (!isOwnComment && !isPending && isOtherLanguage(commentLang, getUserLanguage()))}
+              // Replies are mostly short, too short for the text's own guess, so
+              // the backend's label counts for the offer as well.
+              offer={!!translatedTexts.content || (!isOwnComment && !isPending && isOtherLanguage(commentLang || (comment as any).detectedLanguage, getUserLanguage()))}
               textLang={commentLang}
             />
           )}

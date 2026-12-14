@@ -60,6 +60,7 @@ import { arcadeCard } from '../../services/games.service';
 import { arcadeArt, arcadeSlugOf, sharedLink } from '../../libs/arcadeCard';
 import { formatCount } from '../../libs/format-count';
 import { avatarRadius } from "../../libs/avatar-shape";
+import { parseFollowLists } from '../../libs/profile-privacy';
 
 /** How many cards one message or caption may draw before the rest stay as text. */
 export const MAX_CARDS_PER_MESSAGE = 2;
@@ -722,7 +723,7 @@ const ProfileCardEmbed: React.FC<{ username: string; playlistId?: string; onOpen
       eyebrow={t("nav.profile")}
       title={user.displayName || user.display_name || handle}
       subtitle={`@${handle}`}
-      meta={t("follow.followerCount", { compact: formatCompactNumber(followers) })}
+      meta={parseFollowLists(user.customs, user.hideFollowers).showCounts ? t("follow.followerCount", { compact: formatCompactNumber(followers) }) : undefined}
       imageUri={avatar ? getAvatarUrl(avatar) : null}
       fallbackIcon="User"
       onPress={onOpen}

@@ -1119,6 +1119,8 @@ export interface SuggestedAccount {
   followsYou: boolean;
   mutualConnections?: SuggestedAccountMutualConnection[];
   reason: SuggestedAccountReason;
+  /** Public profile settings, when the API includes them. */
+  customs?: Record<string, unknown> | null;
 }
 
 export interface GetSuggestedAccountsResponse {

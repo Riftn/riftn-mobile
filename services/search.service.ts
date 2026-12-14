@@ -44,6 +44,8 @@ export interface SearchAccountResult {
   isFollowing?: boolean;
   /** Backend-provided: is there a pending follow request? */
   isFollowRequestPending?: boolean;
+  /** Public profile settings, when the API includes them. */
+  customs?: Record<string, unknown> | null;
 }
 
 export interface SearchContentResult {

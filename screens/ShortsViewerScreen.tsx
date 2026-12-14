@@ -539,6 +539,9 @@ interface ShortItemProps {
   onPlayToEnd?: (endedId: string) => void;
 }
 
+/** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
+const STALE_END_MS = 1500;
+
 const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
@@ -667,9 +670,16 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const engagedRef = useRef(false);
   useEffect(() => {
     if (!player || !isActive || photoMedia || !onPlayToEnd) return;
+    const activeSince = Date.now();
     const sub = player.addListener("playToEnd", () => {
       if (getIsLooping() || !ownsPlayerRef.current() || !navigation.isFocused()) return;
-      if (engagedRef.current || Keyboard.isVisible()) {
+      // A video opened from a Home card arrives on the card's player, which
+      // may already sit at its end. Its first play here reports that old end
+      // straight away, and the viewer paged on before the clip was shown
+      // (Requests board). An end this soon after the short came up is not
+      // one the viewer watched: play it from the start instead.
+      const staleEnd = Date.now() - activeSince < STALE_END_MS;
+      if (staleEnd || engagedRef.current || Keyboard.isVisible()) {
         try { player.currentTime = 0; player.play(); } catch {}
         return;
       }
@@ -2857,9 +2867,14 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
             ]}
           >
             <View style={styles.captionBlock}>
+              {/* The view count sits beside the creator, outside the tap that
+                  opens their profile: it is a count, not a button. Tapping it
+                  opened the profile over the viewer, which on iPhone could
+                  leave the screen stuck while that window was refused. */}
+              <View style={styles.creatorRow}>
               <GestureDetector gesture={creatorTap}>
               <View
-                style={styles.creatorRow}
+                style={styles.creatorTapArea}
                 accessible
                 accessibilityRole="button"
                 accessibilityLabel={displayName}
@@ -2898,12 +2913,13 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                     </Text>
                   ) : null}
                 </View>
+              </View>
+              </GestureDetector>
                 <View style={styles.viewCount}>
                     <Icon name="Eye" size={16} color={ICON_COLOR} strokeWidth={1.8} />
                     <Text style={styles.actionCount} numberOfLines={1}>{formatCompactNumber(views)}</Text>
                   </View>
               </View>
-              </GestureDetector>
 
               {photoMedia?.sound ? <Text numberOfLines={1} style={styles.captionBody}>♫ {photoMedia.sound}</Text> : null}
               {shownTitle || shownDescription ? (
@@ -4525,6 +4541,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     maxWidth: "100%",
+    gap: 8,
+  },
+  creatorTapArea: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexShrink: 1,
     gap: 8,
   },
   creatorText: {

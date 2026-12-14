@@ -204,6 +204,7 @@ import { maxImageDensity } from "../../libs/deviceTier";
 import { formatCount } from '../../libs/format-count';
 import { useAppPrefs } from "../../hooks/useAppPrefs";
 import { FEED_LINE_SIDE_GAIN, FeedLineContext } from "../../libs/feedSeparator";
+import { parseFollowLists } from "../../libs/profile-privacy";
 /** System Light post bento outline: a thin, subtle grey line (web --sl-bento-line).
  *  Written as hsla so the light-tone colour pass (libs/jsx/tone.js) leaves it as is. */
 const LIGHT_BENTO_LINE = 'hsla(240,8%,5%,0.11)';
@@ -2940,7 +2941,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           displayName={displayName}
           username={username}
           address={minterAddress}
-          followers={minterUser?.followers ?? item.minterFollowers}
+          followers={!isOwnerPost && !parseFollowLists((minterUser as any)?.customs).showCounts ? undefined : minterUser?.followers ?? item.minterFollowers}
           badgeImage={badgeImg}
           onUserPress={handleUserPress}
           showFollow={!isOwnerPost && !!minterAddress}
