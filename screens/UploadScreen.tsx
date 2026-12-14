@@ -3452,7 +3452,9 @@ export default function UploadScreen() {
                   ? t("upload.liveTiming.laterHint", { defaultValue: "Followers get a reminder before you start." })
                   : isStageMode
                     ? t("upload.liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
-                    : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
+                    : liveGame && !liveSettings.useEncoder
+                      ? t("live.screenShare.anyApp")
+                      : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
               </Text>
             </View>
           )}

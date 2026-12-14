@@ -3,7 +3,7 @@
  *
  * The game screen hands this to the composer (Live, "Playing <game>", the
  * game's cover, gaming category), the composer hands it to the producer, and
- * the producer shares the screen once on air and offers "Back to game". The
+ * the producer obtains screen consent before going on air and offers "Back to game". The
  * producer stays mounted under the game, so the stream carries on while the
  * game is played.
  */
