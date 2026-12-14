@@ -26,6 +26,7 @@ import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../navigation/ScreenNames";
 import { maxStacked } from "../libs/validators.util";
 import { resolveCount } from "../libs/numbers.util";
+import { parseFollowLists } from "../libs/profile-privacy";
 import { WEBSITE_LINK } from "../config";
 import { patchTipBadges, subscribeTipBadges } from '../libs/tip-badges';
 import { takeWarmRequest, warmRequest } from '../libs/navPrefetch';
@@ -445,6 +446,10 @@ export const useUserProfileData = (
       },
     ];
     const viewingSelf = !!viewerAddress && viewerAddress.toLowerCase() === data.address?.toLowerCase();
+    // "Show my follower numbers" off: visitors see neither count.
+    if (!viewingSelf && !parseFollowLists((data as any).customs, data.hideFollowers).showCounts) {
+      socialStats.length = 0;
+    }
     if (data.hideBadgeAndBalance && !viewingSelf) return socialStats;
     // No tipping in the iPhone app (App Store 3.1.1), so no tip totals either.
     if (IS_APP_STORE_BUILD) return socialStats;

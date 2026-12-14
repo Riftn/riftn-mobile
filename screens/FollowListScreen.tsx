@@ -1455,8 +1455,9 @@ const FollowListScreen: React.FC = () => {
     );
   }, [loading, loadError, fetchData, debouncedSearch, activeTab, listFilter, t]);
 
+  // Same name as the menu tile that opens it.
   const headerTitle = isOwner
-    ? t("network.title")
+    ? t("network.friends")
     : username ? `@${username}` : truncate(address, 12, "..");
   const filterOptions: { id: ListFilter; label: string }[] | null = isOwnFollowersList
       ? [{ id: "all", label: t("network.filterAll") }, { id: "notFollowedBack", label: t("network.notFollowedBack") }]

@@ -15,6 +15,7 @@ import { DeHubRefreshControl, DeHubRefreshMark } from "../Feed/DeHubRefreshContr
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import NewMemberChip from "../common/NewMemberChip";
+import { parseFollowLists } from "../../libs/profile-privacy";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import {
   getRepostUsers,
@@ -76,7 +77,7 @@ const RepostUserRow: React.FC<RepostUserRowProps> = memo(({ item, onPress }) => 
             @{item.username}
           </Text>
         )}
-        {item.followers !== undefined && (
+        {item.followers !== undefined && parseFollowLists((item as any).customs).showCounts && (
           <Text style={{ color: "#8B8D90", fontSize: 12, marginTop: 2 }}>
             {formatCompactNumber(item.followers)}{_copy("copy.916a8b871759", { defaultValue: " followers" })}</Text>
         )}
