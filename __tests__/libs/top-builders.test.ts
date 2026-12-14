@@ -1,4 +1,34 @@
 import { fetchBuilderRows, periodStart, rankBuilders } from '../../libs/top-builders';
+import { ASSISTANT_ADDRESS } from '../../libs/assistant';
+
+describe('Build reply points', () => {
+  const request = {
+    id: 'own', author_wallet_address: '0xA', status: 'open', vote_count: 0,
+    created_at: '2026-12-01', updated_at: '2026-12-01',
+  };
+  const exchange = (date: string) => [
+    { feature_request_id: 'own', wallet_address: ASSISTANT_ADDRESS, created_at: date + 'T12:00:00Z' },
+    { feature_request_id: 'own', wallet_address: '0xa', created_at: date + 'T12:01:00Z' },
+  ];
+  it('counts one response per turn, ignores old exchanges and keeps the cap across months', () => {
+    const rows = [
+      ...exchange('2026-12-10'), exchange('2026-12-14')[1],
+      ...exchange('2026-12-15'), exchange('2026-12-16')[1],
+      ...exchange('2027-01-01'), ...exchange('2027-01-02'),
+    ].reverse();
+    expect(rankBuilders([request], rows, 0, [])[0]).toMatchObject({ replies: 2, points: 10 });
+    expect(rankBuilders([request], rows, Date.parse('2027-01-01'), [])[0]).toMatchObject({ replies: 1, points: 5 });
+  });
+
+  it('shares the existing comment ceiling', () => {
+    const other = { ...request, id: 'other', author_wallet_address: '0xb' };
+    const comments = Array.from({ length: 19 }, () => ({
+      feature_request_id: 'other', wallet_address: '0xa', created_at: '2026-12-14',
+    }));
+    expect(rankBuilders([request, other], [...comments, ...exchange('2026-12-15')], 0, [])[0])
+      .toMatchObject({ comments: 19, replies: 1, points: 40 });
+  });
+});
 
 describe('fetchBuilderRows', () => {
   it('counts December votes on an older request without moving its November ship award', () => {

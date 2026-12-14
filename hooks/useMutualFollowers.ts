@@ -1,5 +1,7 @@
+import { getContactsByAddress } from "../services/dm/dm.api";
+import { rankMutuals, recentScores } from "../libs/rank-mutuals";
 import { useState, useEffect, useRef } from "react";
-import { getFollowList, getMutualFollowers, type FollowListItem } from "../services/user.service";
+import { getLikedPosts, getFollowList, getMutualFollowers, type FollowListItem } from "../services/user.service";
 import { useAuthState, useUser } from "../context/AuthContext";
 
 interface UseMutualFollowersOptions {
@@ -43,7 +45,7 @@ export function useMutualFollowers({ profileAddress, enabled = true }: UseMutual
         // only runs while an older API without the endpoint is still live.
         let result: { items: FollowListItem[]; totalCount: number };
         try {
-          result = await getMutualFollowers(profileAddress!, 5);
+          result = await getMutualFollowers(profileAddress!, 20);
         } catch {
           const [myFollowing, theirFollowers] = await Promise.all([
             getFollowList({ address: walletAddress, type: "following", limit: 100 }),
@@ -59,7 +61,22 @@ export function useMutualFollowers({ profileAddress, enabled = true }: UseMutual
         }
 
         if (fetchId !== fetchIdRef.current) return;
-        setMutuals(result.items);
+        const faces = (scores: Map<string, number>) => rankMutuals(result.items, item => item.user, scores);
+        setMutuals(faces(new Map()));
+        if (result.items.length > 1) {
+          const viewer = walletAddress.toLowerCase();
+          void recentScores(viewer,
+            async () => (await getContactsByAddress(viewer))
+              .filter(c => c.conversationType === "dm" && !c.isRequest && !c.blockList?.length &&
+                (c.lastMessageAt || c.messages?.length))
+              .slice(0, 50)
+              .map(c => c.participants.find(p => p.participant?.address &&
+                p.participant.address.toLowerCase() !== viewer)?.participant.address),
+            async () => (await getLikedPosts({ page: 0, unit: 50 })).result.map(post => post.minter),
+          ).then(scores => {
+            if (fetchId === fetchIdRef.current) setMutuals(faces(scores));
+          });
+        }
         setTotalCount(result.totalCount);
       } catch {
         if (fetchId === fetchIdRef.current) { setMutuals([]); setTotalCount(0); }

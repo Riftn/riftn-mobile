@@ -142,6 +142,10 @@ const mediaBoxWidth = (
   return fullWidth;
 };
 
+// Ignore minor encoding and pixel rounding differences on post pages.
+const fillsPicture = (ratio: number | null | undefined, width: number, height: number) =>
+  ratio != null && width > 0 && height > 0 && Math.abs(ratio * height / width - 1) < 0.02;
+
 const mediaBoxHeight = (win: { width: number; height: number }, width: number, aspect: number, postPage: boolean, strip: boolean) =>
   Math.min(width / aspect + (strip ? controlStripHeight(width) : 0), postPageMaxHeightFor(win.height, width));
 
@@ -693,8 +697,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const pictureRound = roundPage && isLight ? PAGE_PICTURE_ROUND : null;
   const windowSize = useWindowDimensions();
   const lineGain = useFeedLineMode() ? 2 * FEED_LINE_SIDE_GAIN : 0;
-  // The frame takes the clip's own shape, so the whole picture fills it.
-  const cropMedia = true;
+
   // Feed preview: the clip plays muted as it is, with only an unmute button
   // in the corner. A tap anywhere opens it in the Shorts viewer, which has the
   // full controls; the post page keeps its own player.
@@ -711,18 +714,21 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const seekStoryboard = previewArmed || scrubbing ? parsedStoryboard : undefined;
   const compactStrip = splitControls && frameWidth < 320;
   const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
+  const pictureHeight = frameHeight - (splitControls ? stripHeight : 0);
+  const cropMedia = !postPage || fillsPicture(posterAspect, frameWidth, pictureHeight);
   // The video view is boxed to the clip's upright shape and told to fill.
   // A phone clip stored sideways with a rotate flag reports its stored wide
   // size to the native view, which then cropped for "cover" from the wrong
   // shape and rotated: the picture zoomed ~1.8x the moment it started.
   const coverBox = useMemo(() => {
     const ratio = videoAspect ?? measuredAspect;
-    const boxH = frameHeight - (splitControls ? stripHeight : 0);
+    const boxH = pictureHeight;
     if (!ratio || !(ratio > 0) || !(frameWidth > 0) || !(boxH > 0)) return null;
-    const width = frameWidth / boxH > ratio ? frameWidth : boxH * ratio;
+    const cover = !postPage || fillsPicture(ratio, frameWidth, boxH);
+    const width = cover ? Math.max(frameWidth, boxH * ratio) : Math.min(frameWidth, boxH * ratio);
     const height = width / ratio;
     return { position: 'absolute' as const, width, height, left: (frameWidth - width) / 2, top: (boxH - height) / 2 };
-  }, [videoAspect, measuredAspect, frameHeight, frameWidth, splitControls, stripHeight]);
+  }, [videoAspect, measuredAspect, pictureHeight, frameWidth, postPage]);
   const stripOpacity = useRef(new Animated.Value(1)).current;
 
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1635,7 +1641,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           ref={videoViewRef}
           player={player}
           focusable={false}
-          contentFit={coverBox ? "fill" : cropMedia ? "cover" : "contain"}
+          contentFit={coverBox ? "fill" : postPage ? "contain" : "cover"}
           nativeControls={false}
           allowsPictureInPicture
           onPictureInPictureStart={() => onPictureInPictureChange?.(true)}
@@ -2492,17 +2498,19 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAs
     const edgeToEdge = isMinimal || postPage;
     const windowSize = useWindowDimensions();
     const lineGain = useFeedLineMode() ? 2 * FEED_LINE_SIDE_GAIN : 0;
-    const cropMedia = true;
     const splitControls = !hideControls && !feedPreview;
-    const stripHeight = controlStripHeight(mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain));
+    const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
+    const stripHeight = controlStripHeight(frameWidth);
+    const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
+    const cropMedia = !postPage || fillsPicture(posterAspect, frameWidth, frameHeight - (splitControls ? stripHeight : 0));
     const mediaTap = useTapOnlyPress(() => onPress());
     return (
       <View
         style={[
           styles.container,
           {
-            height: inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain), mediaAspect, postPage, splitControls),
-            width: inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain),
+            height: frameHeight,
+            width: frameWidth,
             maxWidth: "100%",
             alignSelf: "flex-start",
           },

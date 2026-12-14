@@ -34,3 +34,17 @@ it('shows where to share before a camera stream and enables the control only onc
   expect(tree.root.findAllByType('ScreenShare' as any)).toHaveLength(0);
   act(() => tree.unmount());
 });
+
+it('offers only screen sharing for game launches with a system microphone', () => {
+  const props = { onStart: jest.fn(), onEnd: jest.fn(), micMuted: false, cameraOff: false,
+    onToggleMic: jest.fn(), onToggleCamera: jest.fn(), onFlipCamera: jest.fn(), externalMode: false,
+    onToggleExternal: jest.fn() };
+  let tree!: ReactTestRenderer;
+  act(() => { tree = create(<ProducerBottomBar {...props} stage="ready" screenOnly systemMic />); });
+  const buttons = tree.root.findAllByType('TouchableOpacity' as any);
+  expect(buttons).toHaveLength(1);
+  expect(buttons[0].findByType('Text' as any).props.children).toBe('live.screenShare.start');
+  act(() => buttons[0].props.onPress());
+  expect(props.onStart).toHaveBeenCalledTimes(1);
+  act(() => tree.unmount());
+});

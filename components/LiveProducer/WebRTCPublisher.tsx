@@ -103,6 +103,8 @@ export interface WebRTCPublisherProps {
    * sender, so viewers see the switch without the connection restarting.
    */
   screenSharing?: boolean;
+  /** Game launches have no camera stream. Start only after system consent. */
+  onGameReady?: () => void;
   /** The share stopped on its own (Control Center, the system dialog, or a refusal). */
   onScreenShareEnded?: () => void;
   debug?: boolean;
@@ -185,6 +187,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   onStats,
   onSelfHostedUnreachable,
   screenSharing = false,
+  onGameReady,
   onScreenShareEnded,
   debug = false,
   disconnectGraceMs,
@@ -206,6 +209,9 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const pcGenerationRef = useRef<number>(0);
   const streamRef = useRef<any>(null);
+  const gameOnly = !!onGameReady;
+  const gameReadyRef = useRef(onGameReady);
+  gameReadyRef.current = onGameReady;
   const videoSenderRef = useRef<any>(null);
   const audioSenderRef = useRef<any>(null);
   const currentVideoTrackRef = useRef<any>(null);
@@ -334,9 +340,61 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     return holdLiveAudioSession();
   }, [localReady]);
 
+  // Android game capture is the original sender track, including on reconnect.
+  // iOS uses the system broadcast extension below and never opens a peer here.
+  useEffect(() => {
+    if (!gameOnly || Platform.OS !== "android") return;
+    let cancelled = false;
+    let display: any;
+    const stop = () => {
+      if (cancelled) return;
+      cancelled = true;
+      screenTrackRef.current = null;
+      display?.getTracks().forEach((track: any) => track.stop());
+      onScreenShareEndedRef.current?.();
+    };
+    const acquireGame = async () => {
+      try {
+        display = await (mediaDevices as any).getDisplayMedia({ video: true });
+        if (cancelled) {
+          display.getTracks().forEach((track: any) => track.stop());
+          return;
+        }
+        const screen = display.getVideoTracks()[0];
+        if (!screen || screen.readyState !== "live") return stop();
+        screenTrackRef.current = screen;
+        screen.addEventListener("ended", stop);
+        const mic = await mediaDevices.getUserMedia({ audio: true, video: false }).catch(() => null);
+        if (cancelled || screen.readyState !== "live") {
+          mic?.getTracks().forEach((track: any) => track.stop());
+          return stop();
+        }
+        mic?.getAudioTracks().forEach((track: any) => display.addTrack(track));
+        streamRef.current = display;
+        setScreenURL(computeStreamURL(display));
+        setSharingScreen(true);
+        setLocalReady(true);
+      } catch {
+        stop();
+      }
+    };
+    void acquireGame();
+    return () => {
+      cancelled = true;
+      display?.getTracks().forEach((track: any) => track.stop());
+    };
+  }, [gameOnly]);
+
+  useEffect(() => {
+    if (gameOnly && localReady && screenTrackRef.current?.readyState === "live") {
+      gameReadyRef.current?.();
+    }
+  }, [gameOnly, localReady]);
+
   // Preview acquisition (single capture)
   useEffect(() => {
     let cancelled = false;
+    if (gameOnly) return;
     const acquire = async () => {
       if (acquiringRef.current) { dbg('acquire() skipped: already acquiring'); return; }
       acquiringRef.current = true;
@@ -855,6 +913,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   useEffect(() => { startPeerRef.current = startPeer; }, [startPeer]);
   useEffect(() => { stopPeerRef.current = stopPeer; }, [stopPeer]);
   useEffect(() => {
+    if (gameOnly && Platform.OS === "ios") return;
     if (active) {
       startPeerRef.current();
     } else {
@@ -864,7 +923,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       // Invalidate any in-flight start by bumping generation on dependency cycle cleanup
       pcGenerationRef.current = pcGenerationRef.current + 1;
     };
-  }, [active]);
+  }, [active, gameOnly]);
 
   // Apply mic toggle to both sender and preview track
   useEffect(() => {
@@ -886,6 +945,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
 
   // Apply camera toggle and handle reacquire when needed
   useEffect(() => {
+    if (gameOnly) return;
     // Avoid toggling video before camera session is configured on Android
     if (!localReady) return;
     dbg('cameraOff changed -> applying', { cameraOff });
@@ -918,7 +978,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
    * rather than failing.
    */
   useEffect(() => {
-    if (!localReady) return;
+    if (gameOnly || !localReady) return;
     const s: any = streamRef.current;
     const track: any = s?.getVideoTracks?.()[0];
     if (!track || typeof track._setVideoEffects !== "function") return;
@@ -940,6 +1000,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   useEffect(() => {
     let cancelled = false;
     if (!localReady) return;
+    if (gameOnly) return;
     // Do nothing if we already are on the requested facing
     if (currentFacingRef.current === facing) return;
     // The sender carries the screen; the camera is re-acquired facing the
@@ -1060,6 +1121,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
    * sender in place; the stream, the peer and the audio leg are untouched.
    */
   useEffect(() => {
+    if (gameOnly) return;
     let wentBackground = false;
     let cancelled = false;
     const reacquireCamera = async () => {
@@ -1135,7 +1197,8 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
    * background.
    */
   useEffect(() => {
-    if (!localReady) return;
+    if (gameOnly && Platform.OS !== "ios") return;
+    if (!gameOnly && !localReady) return;
     let cancelled = false;
 
     const stopShare = async (fromSystem: boolean) => {
@@ -1184,6 +1247,10 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           return;
         }
       }
+      if (gameOnly) {
+        onScreenShareEndedRef.current?.();
+        return;
+      }
       shareStartingRef.current = true;
       try {
         const display: any = await (mediaDevices as any).getDisplayMedia({ video: true });
@@ -1228,11 +1295,11 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       }
     };
 
-    if (screenSharing) void startShare();
+    if (gameOnly || screenSharing) void startShare();
     else if (screenTrackRef.current) void stopShare(false);
     else if (extShareRef.current) void finishExtShareRef.current(false);
     return () => { cancelled = true; };
-  }, [screenSharing, localReady]);
+  }, [screenSharing, localReady, gameOnly]);
 
   /*
    * iPhone: an app in the background cannot use the hardware video encoder.
@@ -1308,6 +1375,10 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     setExtShare(null);
     setSharingScreen(false);
     if (notice) setShareNotice(notice);
+    if (gameOnly) {
+      onScreenShareEndedRef.current?.();
+      return;
+    }
     if (ext.handedOff) {
       // The extension checks for the stop twice a second; give it time to
       // disconnect so the stream is free for the camera again.
@@ -1325,7 +1396,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       if (activeRef.current) startPeerRef.current();
     }
     if (fromSystem) onScreenShareEndedRef.current?.();
-  }, []);
+  }, [gameOnly]);
   const finishExtShareRef = useRef(finishExtShare);
   finishExtShareRef.current = finishExtShare;
 
@@ -1333,20 +1404,22 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   const extShareOn = extShare != null;
   useEffect(() => {
     if (!extShareOn) return;
+    let reportedLive = false;
     const id = setInterval(() => {
       const ext = extShareRef.current;
       if (!ext) return;
       const st = liveBroadcastStatus(ext.id);
       if (!st) {
         // Never started: the creator closed the picker. Give up after a while.
-        if (!ext.handedOff && Date.now() - ext.startedAt > 3 * 60_000) void finishExtShareRef.current(true);
+        const timedOut = Date.now() - ext.startedAt > (gameOnly ? 45_000 : 3 * 60_000);
+        if (ext.handedOff ? gameOnly : timedOut) void finishExtShareRef.current(true);
         return;
       }
       // A status that stopped updating means the extension was shut down
       // without saying so; treat it as the end of the share.
       const stale = typeof st.at === "number" && Date.now() / 1000 - st.at > 10 && AppState.currentState === "active";
       if (st.state === "ended" || st.state === "failed" || stale) {
-        const notice = st.state === "failed"
+        const notice = !gameOnly && st.state === "failed"
           ? st.reason?.startsWith("refused")
             ? null
             : t("live.screenShare.failed", { defaultValue: "Screen share couldn't reach the live server. You're back on camera." })
@@ -1354,13 +1427,22 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         void finishExtShareRef.current(true, notice);
         return;
       }
-      if (!ext.handedOff) handOffToExtension();
+      if (gameOnly) {
+        if (!ext.handedOff) {
+          ext.handedOff = true;
+          gameReadyRef.current?.();
+        }
+        if (!reportedLive && st.state === "live") {
+          reportedLive = true;
+          onConnectedRef.current?.();
+        }
+      } else if (!ext.handedOff) handOffToExtension();
       const phase = st.state;
       const mic = !!st.mic;
       setExtShare((prev) => (prev && prev.phase === phase && prev.mic === mic ? prev : { phase, mic }));
     }, 800);
     return () => clearInterval(id);
-  }, [extShareOn, handOffToExtension, t]);
+  }, [extShareOn, handOffToExtension, gameOnly, t]);
 
   useEffect(() => {
     if (!shareNotice) return;
@@ -1493,7 +1575,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
             <Text className="text-white/60 text-xs mt-1 text-center">
               {Platform.OS === "ios"
                 ? t("live.screenShare.iosHint", { defaultValue: "Viewers see Riftn while it's open. iPhone pauses the picture when you switch apps; your voice keeps going." })
-                : t("live.screenShare.hint", { defaultValue: "Viewers see your screen. Tap the screen button to switch back to the camera." })}
+                : gameOnly ? t("live.screenShare.anyApp") : t("live.screenShare.hint", { defaultValue: "Viewers see your screen. Tap the screen button to switch back to the camera." })}
             </Text>
           </View>
         </View>

@@ -45,6 +45,26 @@ describe('wallet session fetch', () => {
     expect(new Headers(sent?.[1]?.headers).get('x-wallet-session')).toBe('signed');
   });
 
+  it('releases stalled session requests and allows a fresh signed retry', async () => {
+    jest.useFakeTimers();
+    try {
+      const { createWalletSessionFetch } = require('../../libs/wallet-session');
+      const base = makeBase({ wallet: WALLET, token: 'signed', expiresAt: new Date(Date.now() + 3600e3).toISOString() });
+      base.mockImplementationOnce(() => new Promise<Response>(() => {}));
+      const request = createWalletSessionFetch(base);
+      const init = { headers: { 'x-wallet-address': WALLET } };
+      const pending = request(REST, init);
+      await jest.advanceTimersByTimeAsync(8000);
+      expect((await pending).status).toBe(401);
+      expect(restCalls(base)).toHaveLength(0);
+      await jest.advanceTimersByTimeAsync(3000);
+      await request(REST, init);
+      expect(new Headers(restCalls(base)[0][1].headers).get('x-wallet-session')).toBe('signed');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('attaches the minted session and reuses it', async () => {
     const { createWalletSessionFetch } = require('../../libs/wallet-session');
     const base = makeBase({ wallet: WALLET, token: 'signed', expiresAt: new Date(Date.now() + 12 * 3600e3).toISOString() });

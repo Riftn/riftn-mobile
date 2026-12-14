@@ -81,7 +81,7 @@ import { getAvatarUrl } from "../libs/misc";
 import { getComicImageLimitForBadge, getPostImageBytesForBadge, getPostImageLimitForBadge, MAX_IMAGE_UPLOAD_BYTES, MAX_REQUEST_IMAGE_BYTES } from "../libs/post-image-allowance";
 import Avatar from "../components/common/Avatar";
 import ArticleEditor from "../components/article/ArticleEditor";
-import { ARTICLE_BODY_MAX, ARTICLE_BODY_MIN, ARTICLE_IMAGE_MAX, ARTICLE_RAW_MAX, ARTICLE_SUMMARY_MAX, articleImages, articleLook, articleSummaryFromBody, articleTextLength, insertArticleImage } from "../libs/article";
+import { ARTICLE_BODY_MIN, ARTICLE_IMAGE_MAX, ARTICLE_SUMMARY_MAX, articleImages, articleLook, articleTextLength, insertArticleImage } from "../libs/article";
 import { uploadArticleImage } from "../services/articleImage";
 import MentionSuggestions from "../components/common/MentionSuggestions";
 import AssetSuggestions from "../components/common/AssetSuggestions";
@@ -474,7 +474,7 @@ export default function UploadScreen() {
     const { start, end } = articleSelection;
     const selected = articleBody.slice(start, end) || placeholder;
     const prefix = block && start > 0 && articleBody[start - 1] !== "\n" ? "\n" : "";
-    setArticleBody(`${articleBody.slice(0, start)}${prefix}${before}${selected}${after}${articleBody.slice(end)}`.slice(0, ARTICLE_RAW_MAX));
+    setArticleBody(`${articleBody.slice(0, start)}${prefix}${before}${selected}${after}${articleBody.slice(end)}`);
     setArticleSelection({ start: start + prefix.length + before.length, end: start + prefix.length + before.length + selected.length });
   }, [articleBody, articleSelection, setArticleBody]);
   // Pictures inside the article upload as soon as they are picked and go in
@@ -503,7 +503,6 @@ export default function UploadScreen() {
         try {
           const url = await uploadArticleImage(asset);
           const next = insertArticleImage(articleBodyNow.current, at, url);
-          if (next.body.length > ARTICLE_RAW_MAX) throw new Error("too long");
           at = next.cursor;
           articleBodyNow.current = next.body;
           setArticleBody(next.body);
@@ -986,7 +985,7 @@ export default function UploadScreen() {
   const showTitleInput = showTitle || hasVideoOrAudio || isLiveMode || isStageMode;
   const pollIsValid = pollEnabled && pollQuestion.trim().length > 0 && pollOptions.filter(o => o.trim()).length >= 2;
   const canPost = isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || isQuoteMode || pollIsValid || articleMode) &&
-    (!articleMode || (!!titleText.trim() && articleTextLength(articleBody) >= ARTICLE_BODY_MIN && articleTextLength(articleBody) <= ARTICLE_BODY_MAX
+    (!articleMode || (!!titleText.trim() && bodyText.length <= ARTICLE_SUMMARY_MAX && articleTextLength(articleBody) >= ARTICLE_BODY_MIN
       && articleImages(articleBody).length <= ARTICLE_IMAGE_MAX && articleUploads === 0 && !hasMedia));
   const canGoLive = isLiveMode && titleText.trim().length > 0 && !!(liveThumbnailUri || coverUri);
 
@@ -1582,9 +1581,7 @@ export default function UploadScreen() {
     const isVideoOrAudio = !!pickedVideo || !!pickedAudio;
     const soundTag = attachedSound ? buildSoundtrackTag(attachedSound) : "";
     let name = "";
-    // An article with no summary typed takes its first paragraph, as web's
-    // publish step prefills it.
-    let desc = articleMode && !bodyText.trim() ? articleSummaryFromBody(articleBody) : bodyText;
+    let desc = bodyText;
     if (isVideoOrAudio) {
       if (titleText.trim()) {
         name = titleText.trim();
@@ -1595,7 +1592,7 @@ export default function UploadScreen() {
         name = borrowed.title;
         desc = borrowed.description;
       }
-    } else if (showTitle && titleText.trim()) {
+    } else if ((showTitle || articleMode) && titleText.trim()) {
       name = titleText.trim();
     }
     const descWithSound = soundTag ? `${soundTag}\n${desc}`.trim() : desc;
@@ -3455,7 +3452,9 @@ export default function UploadScreen() {
                   ? t("upload.liveTiming.laterHint", { defaultValue: "Followers get a reminder before you start." })
                   : isStageMode
                     ? t("upload.liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
-                    : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
+                    : liveGame && !liveSettings.useEncoder
+                      ? t("live.screenShare.anyApp")
+                      : t("upload.liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
               </Text>
             </View>
           )}

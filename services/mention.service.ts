@@ -83,7 +83,7 @@ export function pageMentionSearch(q: string): MentionUser[] {
       address: `page:${page.path}`,
       isFollowing: false,
       icon: page.icon,
-      insertText: `${LIVE_ORIGIN}${page.path}`,
+      insertText: page.path === '/build/git' ? 'https://git.riftn.com/build' : `${LIVE_ORIGIN}${page.path}`,
     }));
 }
 

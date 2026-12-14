@@ -63,7 +63,9 @@ class ExitReasonModule : Module() {
       } catch (e: Exception) {
         return@Function emptyList<Map<String, Any?>>()
       }
-      infos.map { info -> describe(info) }
+      // Avoid reopening a history of large native dumps on every launch.
+      val latestNative = infos.firstOrNull { it.reason == ApplicationExitInfo.REASON_CRASH_NATIVE }
+      infos.map { info -> describe(info, info === latestNative) }
     }
   }
 
@@ -91,12 +93,14 @@ class ExitReasonModule : Module() {
     }
   }
 
-  private fun describe(info: ApplicationExitInfo): Map<String, Any?> {
+  private fun describe(info: ApplicationExitInfo, latestNative: Boolean): Map<String, Any?> {
     // The tombstone is only there for native crashes and ANRs, and it can be
     // large. The head of it is what names the signal and the top frames.
     val trace = try {
       when (info.reason) {
-        ApplicationExitInfo.REASON_CRASH_NATIVE, ApplicationExitInfo.REASON_ANR ->
+        ApplicationExitInfo.REASON_CRASH_NATIVE ->
+          if (latestNative) info.traceInputStream?.use { NativeTrace.read(it) } else null
+        ApplicationExitInfo.REASON_ANR ->
           info.traceInputStream?.bufferedReader()?.use { reader ->
             val buffer = CharArray(8000)
             val read = reader.read(buffer)

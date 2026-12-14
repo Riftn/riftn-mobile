@@ -42,6 +42,8 @@ interface ProducerBottomBarProps {
   /** Absent on a build that cannot share its screen — the button is then not rendered. */
   onToggleScreenShare?: () => void;
   screenSharing?: boolean;
+  screenOnly?: boolean;
+  systemMic?: boolean;
 }
 
 const CIRCLE = "w-12 h-12 rounded-xl items-center justify-center";
@@ -64,6 +66,8 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
   studioActive,
   onToggleScreenShare,
   screenSharing,
+  screenOnly,
+  systemMic,
 }) => {
   const { t } = useTranslation();
   const isLive = stage === "live";
@@ -92,49 +96,55 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
       {/* Wraps rather than overflows: with looks, studio and the OBS toggle
           all showing before going live, the row is wider than a small phone. */}
       <View className="flex-row flex-wrap items-center justify-center gap-4 mb-3">
-        <TouchableOpacity
-          onPress={onFlipCamera}
-          activeOpacity={0.8}
-          className={`${CIRCLE} bg-zinc-900/60`}
-          accessibilityRole="button"
-          accessibilityLabel={t("calls.flip")}
-        >
-          <RefreshCw color="#fff" size={20} />
-        </TouchableOpacity>
+        {!screenOnly && (
+          <TouchableOpacity
+            onPress={onFlipCamera}
+            activeOpacity={0.8}
+            className={`${CIRCLE} bg-zinc-900/60`}
+            accessibilityRole="button"
+            accessibilityLabel={t("calls.flip")}
+          >
+            <RefreshCw color="#fff" size={20} />
+          </TouchableOpacity>
+        )}
 
-        <TouchableOpacity
-          onPress={onToggleMic}
-          activeOpacity={0.8}
-          className={`${CIRCLE} ${
-            micMuted ? "bg-white/20" : "bg-zinc-900/60"
-          }`}
-          accessibilityRole="button"
-          accessibilityLabel={micMuted ? t("live.unmuteMic") : t("live.muteMic")}
-          accessibilityState={{ selected: micMuted }}
-        >
-          {micMuted ? (
-            <MicOff color="#fff" size={20} />
-          ) : (
-            <Mic color="#fff" size={20} />
-          )}
-        </TouchableOpacity>
+        {!systemMic && (
+          <TouchableOpacity
+            onPress={onToggleMic}
+            activeOpacity={0.8}
+            className={`${CIRCLE} ${
+              micMuted ? "bg-white/20" : "bg-zinc-900/60"
+            }`}
+            accessibilityRole="button"
+            accessibilityLabel={micMuted ? t("live.unmuteMic") : t("live.muteMic")}
+            accessibilityState={{ selected: micMuted }}
+          >
+            {micMuted ? (
+              <MicOff color="#fff" size={20} />
+            ) : (
+              <Mic color="#fff" size={20} />
+            )}
+          </TouchableOpacity>
+        )}
 
-        <TouchableOpacity
-          onPress={onToggleCamera}
-          activeOpacity={0.8}
-          className={`${CIRCLE} ${
-            cameraOff ? "bg-white/20" : "bg-zinc-900/60"
-          }`}
-          accessibilityRole="button"
-          accessibilityLabel={cameraOff ? t("live.cameraOn") : t("live.cameraOffAction")}
-          accessibilityState={{ selected: cameraOff }}
-        >
-          {cameraOff ? (
-            <VideoOff color="#fff" size={20} />
-          ) : (
-            <Video color="#fff" size={20} />
-          )}
-        </TouchableOpacity>
+        {!screenOnly && (
+          <TouchableOpacity
+            onPress={onToggleCamera}
+            activeOpacity={0.8}
+            className={`${CIRCLE} ${
+              cameraOff ? "bg-white/20" : "bg-zinc-900/60"
+            }`}
+            accessibilityRole="button"
+            accessibilityLabel={cameraOff ? t("live.cameraOn") : t("live.cameraOffAction")}
+            accessibilityState={{ selected: cameraOff }}
+          >
+            {cameraOff ? (
+              <VideoOff color="#fff" size={20} />
+            ) : (
+              <Video color="#fff" size={20} />
+            )}
+          </TouchableOpacity>
+        )}
 
         {/* Camera looks. Filled while one is on, like mic and camera: it is a
             state the creator has put the picture in, not a control at rest. */}
@@ -189,7 +199,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
         {/* External mode toggle (only pre-stream). Labelled, not a bare
             glyph: this is the only route to the RTMP details, and a server
             icon between a camera and a microphone reads as neither. */}
-        {!hideExternalToggle ? (
+        {!screenOnly && !hideExternalToggle ? (
           <TouchableOpacity
             onPress={onToggleExternal}
             activeOpacity={0.8}
@@ -240,7 +250,7 @@ const ProducerBottomBar: React.FC<ProducerBottomBarProps> = ({
               ? t("settings.preparing")
               : externalMode
               ? t("live.startExternal")
-              : t("upload.goLive")}
+              : screenOnly ? t("live.screenShare.start") : t("upload.goLive")}
           </Text>
         </TouchableOpacity>
       )}

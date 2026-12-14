@@ -12,6 +12,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  *   3. On-chain mint via streamCollectionContract.mint()
  *   4. Navigate to LiveProducer screen with stream data from step 2
  */
+import { gameScreenShareSupported } from '../modules/media-bridge';
 import type { LiveGame } from '../libs/arcade-live';
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigation, CommonActions } from "@react-navigation/native";
@@ -114,6 +115,9 @@ export function useUploadLive() {
   const { planIds: myPlanIds } = useCreatorPlans(user?.address);
 
   const validate = useCallback((p: LiveUploadPayload): LiveValidationResult => {
+    if (p.game && !p.settings.useEncoder && !gameScreenShareSupported()) {
+      return { valid: false, error: _copy("updateGate.title") };
+    }
     const title = p.title.trim();
     if (title.length < 1) {
       return { valid: false, error: _copy("copy.4ac29e43f631", { defaultValue: "Title is required for livestreams." }) };
@@ -404,7 +408,7 @@ export function useUploadLive() {
                   ingestUrl: stream.ingestUrl,
                   streamKey: stream.streamKey,
                   // From an arcade game: share the screen, offer "Back to game".
-                  game: p.settings.scheduleEnabled ? undefined : p.game,
+                  game: p.game,
                   // Picked in the live menu, before any of this ran.
                   startExternal: !!p.settings.useEncoder,
                   // A producer left without ever airing should take its dead

@@ -144,10 +144,12 @@ describe('post media presentation', () => {
     expect(video).toContain('const INLINE_MAX_SCREEN = 0.55;');
     expect(video).toContain('screenHeight * INLINE_MAX_SCREEN');
     expect(video).toContain('return fullWidth;');
-    expect(video.match(/const cropMedia = true;/g)).toHaveLength(2);
+    expect(video.match(/const cropMedia = !postPage \|\| fillsPicture/g)).toHaveLength(2);
+    expect(video).toContain('const cover = !postPage || fillsPicture(ratio, frameWidth, boxH)');
+    expect(video).toContain('Math.abs(ratio * height / width - 1) < 0.02');
     expect(video).toContain('const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain)');
     expect(video).toContain('width: frameWidth');
-    expect(video).toContain('width: inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain)');
+    expect(video).toContain('height: frameHeight');
     expect(video).toContain('alignSelf: "flex-start"');
     // Explicit dimensions keep the reserved transport strip inside the cap.
     expect(video).not.toMatch(/container: \{[^}]*aspectRatio/);

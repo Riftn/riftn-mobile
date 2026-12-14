@@ -149,6 +149,7 @@ export interface BuilderProjectSummary extends BuilderProject {
 export const builderApi = {
   /** Every app the signed-in wallet built, newest change first. */
   list: () => call<{ projects: BuilderProjectSummary[] }>({ action: "list" }),
+  remove: (projectId: string) => call<{ ok: boolean }>({ action: "remove", projectId }),
   /** The project, if the signed-in wallet owns it. Throws otherwise. */
   get: (projectId: string) =>
     call<{ project: BuilderProject; url: string | null; listing: BuilderListing | null }>({ action: "get", projectId }),

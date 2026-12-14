@@ -10,13 +10,13 @@
  * Android and web are untouched: the real component renders.
  */
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import GlassModal from "../ui/GlassModal";
 import ScreenHeader from "../ScreenHeader";
 import WebPurchaseLink from "./WebPurchaseLink";
 import { DIGITAL_PURCHASES_ENABLED, TOKEN_SPENDING_ENABLED, useWebPurchaseLinkAllowed } from "../../config/storefront";
-import { useAppTokensEnabled } from "../../hooks/useAppTokens";
+import { useAppTokensConfig, useAppTokensEnabled } from "../../hooks/useAppTokens";
 
 function WebOnlyBody({ path, onOpened }: { path: string; onOpened?: () => void }) {
   const linkOut = useWebPurchaseLinkAllowed();
@@ -99,9 +99,25 @@ export function tokenSheet<P extends object>(
   if (DIGITAL_PURCHASES_ENABLED) return Sheet;
   if (!TOKEN_SPENDING_ENABLED) return storefrontSheet(Sheet, gate);
   function TokenGatedSheet(props: P) {
-    const tokensOn = useAppTokensEnabled();
-    if (tokensOn) return <Sheet {...props} />;
     const { visible, onClose, path } = gate(props);
+    const config = useAppTokensConfig(visible);
+    const { t } = useTranslation();
+    if (config.data?.enabled === true) return <Sheet {...props} />;
+    // Present only one native sheet on a cold open. A pending request is
+    // not a decision to send the viewer to the web.
+    if (!config.data) {
+      if (!visible || config.isFetching) return null;
+      return (
+        <GlassModal visible={visible} onClose={onClose} presentation="bottom" dragFromContent>
+          <View style={styles.body}>
+            <Text style={styles.title}>{t("tokenStore.configError", "Couldn’t check Token availability.")}</Text>
+            <Pressable accessibilityRole="button" hitSlop={12} onPress={() => void config.refetch()}>
+              <Text style={styles.title}>{t("common.retry", "Retry")}</Text>
+            </Pressable>
+          </View>
+        </GlassModal>
+      );
+    }
     return <WebOnlySheet visible={visible} onClose={onClose} path={path} />;
   }
   TokenGatedSheet.displayName = `TokenGated(${Sheet.displayName || Sheet.name || "Component"})`;

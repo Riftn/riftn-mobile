@@ -84,6 +84,11 @@ export function addVolumeKeyListener(fn: (direction: VolumeKeyDirection) => void
 }
 
 /** True when this binary can share its screen into a live stream. */
+export function gameScreenShareSupported(): boolean {
+  return liveScreenShareSupported() && (Platform.OS === "android" ||
+    (Platform.OS === "ios" && liveBroadcastPublishSupported()));
+}
+
 export function liveScreenShareSupported(): boolean {
   return bridge()?.liveScreenShare === true;
 }
