@@ -37,6 +37,7 @@ import Avatar from "../common/Avatar";
 import type { FollowState } from "../Search/SearchAccountChip";
 import { useAppTheme } from "../../context/ThemeContext";
 import { MONO_TEXT } from "../../theme/skins";
+import { parseFollowLists } from "../../libs/profile-privacy";
 
 export const COVER_CARD_WIDTH = 232;
 const COVER_H = 76;
@@ -178,6 +179,8 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
   const coverSrc = account.coverImageUrl ? getCoverUrl(account.coverImageUrl, COVER_CARD_WIDTH) : DEFAULT_BANNER_SENTINEL;
   const cover = coverSrc !== DEFAULT_BANNER_SENTINEL ? coverSrc : undefined;
   const followers = account.followers ?? 0;
+  // The owner can switch "Show my follower numbers" off.
+  const showCount = isOwnAccount || parseFollowLists(account.customs).showCounts;
   const badgeImage = getBadgeUrlFor(account);
   const bio = account.aboutMe?.trim() || "";
   const mutuals = useMemo(
@@ -350,7 +353,7 @@ const SuggestedAccountCardComponent: FC<SuggestedAccountCardProps> = ({
 
         <View style={styles.foot}>
           <Text style={[styles.count, { color: ink.muted }]} numberOfLines={1}>
-            {_copy("follow.followerCount", { defaultValue: "{{compact}} followers", compact: formatCompactNumber(followers) })}
+            {showCount ? _copy("follow.followerCount", { defaultValue: "{{compact}} followers", compact: formatCompactNumber(followers) }) : ""}
           </Text>
           {isOwnAccount ? null : (
             <ChromeFollowButton
