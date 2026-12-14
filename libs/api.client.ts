@@ -213,12 +213,16 @@ export const apiClient = {
       const isSessionRequest = retrySession && !isAuthRequired && method === 'POST' &&
         (endpoint === '/mobile/auth' || endpoint === '/web/auth/supabase' || endpoint === '/auth/wallet-challenge');
       if (isSessionRequest) sessionLog.trace?.('session-request-start', { endpoint, route: url.startsWith(API_RELAY_BASE_URL) ? 'relay' : 'direct' });
+      // Keep signed proofs and token rotation on their original deadlines.
+      const challenge = isSessionRequest && endpoint === '/auth/wallet-challenge' &&
+        API_DIRECT_BASE_URL === 'https://api.dehub.io/api';
+      const attemptMs = challenge ? Math.min(limitMs, allowFallback ? 4_000 : 10_000) : limitMs;
       const controller = new AbortController();
       let timedOut = false;
       const timer = setTimeout(() => {
         timedOut = true;
         controller.abort();
-      }, limitMs);
+      }, attemptMs);
       try {
         const response = await fetch(url, { ...init, signal: controller.signal });
         if (isSessionRequest) sessionLog.trace?.('session-request-result', { endpoint, status: response.status, route: url.startsWith(API_RELAY_BASE_URL) ? 'relay' : 'direct' });
@@ -234,7 +238,7 @@ export const apiClient = {
         // An abort we caused reads as a plain AbortError, which is
         // indistinguishable from a caller cancelling. Re-throw as our own type
         // so the difference survives.
-        if (timedOut) throw new RequestTimeoutError(url, limitMs);
+        if (timedOut) throw new RequestTimeoutError(url, attemptMs);
         throw err;
       } finally {
         clearTimeout(timer);

@@ -3,6 +3,7 @@ import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -24,18 +25,23 @@ import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { supabase } from "../services/supabase";
 import { formatCount } from "../libs/format-count";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { growthReport } from "../components/Stats/growthReport";
 
 type Range = "7d" | "30d" | "1y" | "all";
 
 interface HistoryDay {
   date: string;
   newUsers: number;
+  registered: number;
+  recorded?: { daily: number; monthly: number };
   total: number;
 }
 
 interface UserStats {
   ok: true;
-  totals: { total: number };
+  fetchedAt: string;
+  totals: { total: number; registered: number; legacy: number };
+  recorded?: { daily: number; monthly: number };
   active: { daily: number; weekly: number; monthly: number };
   newUsers: { today: number; thisWeek: number; thisMonth: number; thisYear: number; allTime: number };
   history: { since: string | null; days: HistoryDay[] };
@@ -124,8 +130,65 @@ function Metric({ label, value, hint }: { label: string; value: number; hint?: s
   );
 }
 
+function GrowthOverview({ stats }: { stats: UserStats }) {
+  const { t } = useTranslation();
+  const url = "https://riftn.com/stats";
+  return (
+    <PageSection title={t("insights.growth")}>
+      <Text style={styles.sectionTitle}>{t("insights.mission")}</Text>
+      <Text style={styles.caption}>{t("insights.date", { time: stats.fetchedAt })}</Text>
+      {growthReport(stats).map(goal => {
+        const label = t(`insights.${goal.key}`);
+        const hint = t(`insights.${goal.key}Hint`);
+        const title = t("insights.goal", { target: goal.target.toLocaleString(), label });
+        const maximum = Math.max(1, ...goal.series.map(row => row.value ?? 0));
+        return (
+          <View key={goal.key} style={styles.goal}>
+            <Text style={styles.sectionTitle}>{title}</Text>
+            <Text style={styles.caption}>{hint}</Text>
+            {goal.value == null ? <Text style={styles.caption}>{t("insights.missing")}</Text> : (
+              <>
+                <Text style={styles.metricValue}>{goal.value.toLocaleString()}</Text>
+                <View style={styles.track} accessibilityRole="progressbar" accessibilityLabel={title}
+                  accessibilityValue={{ min: 0, max: goal.target, now: Math.min(goal.target, goal.value) }}>
+                  <View style={{ width: `${Math.min(100, goal.percent ?? 0)}%`, height: 6, backgroundColor: "#fff" }} />
+                </View>
+                <Text style={styles.caption}>{t("insights.status", { percent: goal.percent, remaining: goal.remaining })}</Text>
+                {goal.remaining ? <Text style={styles.caption}>{t("insights.next", { next: goal.next })}</Text> : null}
+                {goal.delta != null && <Text style={styles.caption}>{t("insights.change", { lag: goal.lag, change: goal.delta })}</Text>}
+                {goal.average != null && <Text style={styles.caption}>{t("insights.average", { counted: goal.average.toFixed(1) })}</Text>}
+                {goal.first && <Text style={styles.caption}>{t("insights.first", { date: goal.first })}</Text>}
+                {goal.series.some(point => point.value != null) && (
+                  <>
+                    <View style={styles.bars}>
+                      {goal.series.map(row => (
+                        <View key={row.date} accessible accessibilityLabel={row.date + " · " + (row.value ?? t("insights.missing"))}
+                          style={{ flex: 1, backgroundColor: "#ccc", height: row.value == null ? 0 : 1 + 39 * row.value / maximum }} />
+                      ))}
+                    </View>
+                    <Text style={styles.caption}>{t("insights.history", { date: goal.through })}</Text>
+                  </>
+                )}
+                <KitButton label={t("insights.share")} onPress={() => {
+                  void Share.share({ message: [title, goal.value + " / " + goal.target, hint, stats.fetchedAt, url].join("\n") }).catch(() => undefined);
+                }} />
+              </>
+            )}
+          </View>
+        );
+      })}
+      <KitButton label={t("insights.invite")} onPress={() => {
+        void Share.share({ message: t("insights.growth") + " " + url }).catch(() => undefined);
+      }} />
+    </PageSection>
+  );
+}
+
+const sections = ["overview", "community", "finance", "traffic", "developers"] as const;
+
 export default function StatsScreen() {
   const [range, setRange] = useState<Range>("all");
+  const [section, setSection] = useState<typeof sections[number]>("overview");
   const query = useQuery({
     queryKey: ["public-user-stats"],
     queryFn: fetchStats,
@@ -154,12 +217,12 @@ export default function StatsScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
-      <ScreenHeader title={t("nav.stats")} subtitle={t("stats.subtitle")} icon="stats"
+      <ScreenHeader title={t("insights.title")} subtitle={t("insights.subtitle")} icon="stats"
         tabs={
           <PageTabs
-            value={range}
-            onChange={setRange}
-            tabs={RANGE_OPTIONS.map((item) => ({ id: item.key, label: t(item.labelKey) }))}
+            value={section}
+            onChange={setSection}
+            tabs={sections.map(id => ({ id, label: t(`insights.${id}`) }))}
             style={{ paddingBottom: 10 }}
           />
         }
@@ -176,16 +239,23 @@ export default function StatsScreen() {
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
+          key={section}
           refreshControl={<DeHubRefreshControl refreshing={query.isFetching} onRefresh={() => { query.refetch(); agents.refetch(); }} tintColor="#F4F4F5" />}
         >
-
-
-          <TrafficSection days={option.days} />
+          {section !== "overview" && section !== "developers" && <PageTabs
+            value={range}
+            onChange={setRange}
+            tabs={RANGE_OPTIONS.map((item) => ({ id: item.key, label: t(item.labelKey) }))}
+          />}
+          {section === "overview" && <GrowthOverview stats={query.data} />}
+          {section === "traffic" && <TrafficSection days={option.days} />}
+          {section === "community" && <>
 
           <PageSection>
-            <Metric label={t("communities.membersLabel")} value={query.data.totals.total} hint={t("stats.livePlatformTotal")} />
+            <Metric label={t("communities.membersLabel")} value={query.data.totals.total} hint={t("insights.total", { legacy: query.data.totals.legacy })} />
           </PageSection>
           <PageSection title={t("stats.activeUsers")}>
+            <Text style={styles.caption}>{t("insights.estimate")}</Text>
             <View style={styles.grid}>
               <Metric label={t("explorePage.today")} value={query.data.active.daily} />
               <Metric label={t("stats.range7d")} value={query.data.active.weekly} />
@@ -213,7 +283,8 @@ export default function StatsScreen() {
               <Metric label={t("explorePage.thisYear")} value={query.data.newUsers.thisYear} />
             </View>
           </PageSection>
-          {agents.data ? (
+          </>}
+          {section === "developers" && agents.data ? (
             <PageSection title={t("stats.agents.title")}>
               <View style={styles.grid}>
                 <Metric label={t("stats.agents.total")} value={agents.data.total} hint={t("stats.agents.totalHint")} />
@@ -222,6 +293,7 @@ export default function StatsScreen() {
               </View>
             </PageSection>
           ) : null}
+          {section === "community" && (
           <PageSection
             title={t("stats.membersOverTime")}
             action={<Text style={styles.cardHint}>{option.days == null ? t("leaderboard.allTime") : t("stats.lastDays", { count: rows.length })}</Text>}
@@ -229,8 +301,8 @@ export default function StatsScreen() {
             <MembersChart rows={rows} />
             <Text style={styles.source}>{t("stats.source")}</Text>
           </PageSection>
-
-          <FinanceSection days={option.days} />
+          )}
+          {section === "finance" && <FinanceSection days={option.days} />}
         </ScrollView>
       )}
       <DeHubRefreshMark refreshing={query.isFetching} />
@@ -239,6 +311,10 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
+  goal: { padding: 16, gap: 8, marginVertical: 10, borderRadius: 14, backgroundColor: "#18181B" },
+  caption: { fontSize: 13, color: "#C4C4CA", lineHeight: 19 },
+  track: { backgroundColor: "#444", borderRadius: 3, overflow: "hidden" },
+  bars: { flexDirection: "row", alignItems: "flex-end", gap: 2, height: 40 },
   root: { flex: 1, backgroundColor: "#010305" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
   content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET },

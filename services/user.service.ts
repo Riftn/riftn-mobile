@@ -568,10 +568,11 @@ export async function getMyPosts(params?: PostsParams): Promise<GetNFTsResponse>
  * Fetch posts saved by the authenticated user.
  * Endpoint: GET /savedPosts?page=<page>&limit=<limit>
  */
-export async function getSavedPosts(params?: PostsParams): Promise<GetNFTsResponse> {
+export async function getSavedPosts(params?: PostsParams & { postOrder?: 'newest' | 'oldest' }): Promise<GetNFTsResponse> {
   const page1 = (params?.page ?? 0) + 1;
   const limit = params?.unit ?? 20;
-  const query = new URLSearchParams({ page: String(page1), limit: String(limit) }).toString();
+  const query = new URLSearchParams({ page: String(page1), limit: String(limit) });
+  if (params?.postOrder) query.set('postOrder', params.postOrder);
   const url = `/savedPosts?${query}`;
   try {
     const res = await apiClient.get<any>(url, { isAuthRequired: true });

@@ -64,6 +64,18 @@ function reportJavaCrash(): void {
   reportError("JavaCrash", [err], { metadata: historicalExitMetadata() });
 }
 
+// Older Android builds return binary tombstones decoded as text. Keep only
+// recognizable signal and library names instead of serializing raw registers.
+export function exitTrace(info: ProcessExitInfo): string | undefined {
+  const trace = info.trace;
+  if (!trace) return undefined;
+  if (info.reasonName === "CRASH_NATIVE" && (trace.charCodeAt(0) < 9 || trace.includes("\u0000") || trace.includes("\uFFFD"))) {
+    const names = trace.match(/SIG[A-Z]{3,10}|lib[A-Za-z0-9_.+-]+\.so/g);
+    return names ? [...new Set(names)].join(" ").slice(0, 1200) : undefined;
+  }
+  return trace.slice(0, 1500);
+}
+
 export function reportProcessExits(): void {
   try {
     reportJavaCrash();
@@ -88,7 +100,7 @@ export function reportProcessExits(): void {
           pssMb: Math.round(info.pss / 1024),
           rssMb: Math.round(info.rss / 1024),
           status: info.status,
-          trace: info.trace ? info.trace.slice(0, 1500) : undefined,
+          trace: exitTrace(info),
         },
       ], { metadata: historicalExitMetadata() });
     }

@@ -297,7 +297,8 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
   // still need a chain receipt, so they stay on chain.
   const appTokensOn = useAppTokensEnabled();
   const useApp = appTokensOn && !isSolanaTip && !isLocked;
-  const { data: appAccount } = useAppTokens(useApp && visible);
+  const appQuery = useAppTokens(useApp && visible);
+  const appAccount = appQuery.data;
   const appBalance = useApp && appAccount ? Math.floor(Number(appAccount.balance) * 100) / 100 : null;
   const queryClient = useQueryClient();
   /** One key per tip attempt, kept across a retry so the tip can't be paid twice. */
@@ -905,7 +906,11 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                 {/* Balance / validation */}
                 <View style={styles.metaRow}>
                   <Text style={styles.balanceText}>
-                    {isSolanaTip
+                    {useApp && appBalance == null
+                      ? appQuery.isFetching
+                        ? t("common.loading", "Loading…")
+                        : t("tip.balanceUnavailable", "Couldn’t load your Token balance.")
+                      : isSolanaTip
                       ? t("tip.paidInSol", "Paid in SOL on Solana")
                       : directBalance != null
                         ? `${directBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${directToken?.symbol}`
@@ -921,7 +926,12 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
                     </Text>
                   )}
                 </View>
-                {insufficient && (
+                {useApp && appBalance == null && !appQuery.isFetching && appQuery.isError && (
+                  <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => void appQuery.refetch()}>
+                    <Text style={styles.sectionLabel}>{t("common.retry", "Retry")}</Text>
+                  </TouchableOpacity>
+                )}
+                {insufficient && (!useApp || appBalance != null) && (
                   <Text style={styles.errorText}>
                     {t("tip.insufficientBalance", "Insufficient balance")}
                   </Text>

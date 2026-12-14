@@ -1,6 +1,6 @@
-/** Wide phones and tablets need room for the player and a readable text column. */
-export function isTabletPortraitFeed(width: number, columnWidth: number, hasSidePanels: boolean): boolean {
-  return width >= 560 && width <= 1366 && columnWidth >= 500 && !hasSidePanels;
+/** Keep the full feed width in portrait. Only split the card in landscape. */
+export function isTabletPortraitFeed(width: number, height: number, columnWidth: number, hasSidePanels: boolean): boolean {
+  return width > height && width >= 560 && width <= 1366 && columnWidth >= 500 && !hasSidePanels;
 }
 
 /** Short titles earn a headline; long titles settle back to ordinary post type. */

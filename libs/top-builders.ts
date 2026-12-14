@@ -4,7 +4,9 @@
  * Points:
  *   +10 for each of your requests that shipped
  *   +1  for each upvote your requests received
- *   +2  for each comment on someone else's request (counts up to 20 comments)
+ *   +2  for each comment on someone else's request
+ *   +5  for the first author response per assistant turn (two per build)
+ *   Comments and replies together earn up to 40 points per period.
  *
  * Team accounts are left out so the board shows the community.
  * "This month" counts ships by the day they shipped, votes cast this month, and comments written this month.
@@ -16,6 +18,35 @@ export const SHIPPED_POINTS = 10;
 export const VOTE_POINTS = 1;
 export const COMMENT_POINTS = 2;
 export const COMMENT_CAP = 20;
+export const REPLY_POINTS = 5;
+export const REPLY_CAP = 2;
+const REPLIES_FROM = Date.parse('2026-12-13T09:00:00Z');
+
+// Thread replies can be top-level. Process complete histories before filtering
+// by month so neither a pending turn nor a build's lifetime cap resets.
+function countReplies(comments: BuilderCommentRow[], authors: Map<string, string>, since: number) {
+  const turns = new Map<string, number>();
+  const awarded = new Map<string, number>();
+  const totals = new Map<string, number>();
+  const ordered = comments
+    .map(c => ({ id: c.feature_request_id, wallet: c.wallet_address?.toLowerCase(), at: Date.parse(c.created_at) }))
+    .filter(c => c.at >= REPLIES_FROM && (c.wallet === ASSISTANT_ADDRESS || c.wallet === authors.get(c.id)))
+    .sort((a, b) => a.at - b.at);
+
+  for (const { id, wallet, at } of ordered) {
+    if (wallet === ASSISTANT_ADDRESS) {
+      turns.set(id, at);
+      continue;
+    }
+    const prompt = turns.get(id);
+    const count = awarded.get(id) ?? 0;
+    if (!wallet || prompt === undefined || at <= prompt || count >= REPLY_CAP) continue;
+    turns.delete(id);
+    awarded.set(id, count + 1);
+    if (at >= since) totals.set(wallet, (totals.get(wallet) ?? 0) + 1);
+  }
+  return totals;
+}
 
 /** Team accounts that never appear on the board. */
 const TEAM_ACCOUNTS = new Set([
@@ -57,6 +88,7 @@ export interface TopBuilder {
   shipped: number;
   votes: number;
   comments: number;
+  replies: number;
   shippedPoints: number;
   votePoints: number;
   commentPoints: number;
@@ -108,7 +140,7 @@ export function rankBuilders(
         wallet,
         username: profile?.username || null,
         avatar: profile?.avatarImageUrl || null,
-        shipped: 0, votes: 0, comments: 0,
+        shipped: 0, votes: 0, comments: 0, replies: 0,
         shippedPoints: 0, votePoints: 0, commentPoints: 0, points: 0,
         lastShippedAt: null,
       };
@@ -148,11 +180,16 @@ export function rankBuilders(
     get(wallet).comments += 1;
   }
 
+  const replies = countReplies(comments, authorOf, since);
   const out: TopBuilder[] = [];
   for (const b of map.values()) {
     b.shippedPoints = b.shipped * SHIPPED_POINTS;
     b.votePoints = b.votes * VOTE_POINTS;
-    b.commentPoints = Math.min(b.comments, COMMENT_CAP) * COMMENT_POINTS;
+    b.replies = replies.get(b.wallet) ?? 0;
+    b.commentPoints = Math.min(
+      b.comments * COMMENT_POINTS + b.replies * REPLY_POINTS,
+      COMMENT_CAP * COMMENT_POINTS,
+    );
     b.points = b.shippedPoints + b.votePoints + b.commentPoints;
     if (b.points > 0) out.push(b);
   }

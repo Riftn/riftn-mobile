@@ -167,6 +167,13 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
   const raw = trimTrailingPunctuation(input.trim());
   if (!raw) return null;
 
+  // Only the directory opens the native Git view. Preserve repository and profile links.
+  if (/^(?:https?:\/\/)?git\.riftn\.com(?:\/(?:build\/?)?)?(?:#\/?)?$/i.test(raw) ||
+      /^(?:https?:\/\/)?(?:www\.)?riftn\.com\/(?:app\/)?build(?:\/git\/?|\?tab=git)$/i.test(raw)) {
+    return { raw, kind: 'page', pagePath: '/build/git', path: '/build?tab=git' };
+  }
+  if (/^(?:https?:\/\/)?git\.riftn\.com\//i.test(raw)) return null;
+
   const parts = splitUrl(raw);
   if (!parts) return null;
   if (parts.host && !isDehubHost(parts.host)) return null;
@@ -337,6 +344,7 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
   // card, so a typo never turns into a card that goes nowhere.
   if (parts.host) {
     const page = appPageFor(parts.pathname);
+    if (page === '/build/git') return { ...base, kind: 'page', pagePath: page, path: '/build?tab=git' };
     if (page) return { ...base, kind: 'page', pagePath: page };
   }
 

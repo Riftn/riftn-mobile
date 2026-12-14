@@ -7,7 +7,7 @@
  * it, and puts it on the Arcade ("Publish to Arcade") once its owner is happy.
  */
 import React, { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -65,6 +65,7 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["builder-space"] }),
         queryClient.invalidateQueries({ queryKey: ["arcade-builds"] }),
+        queryClient.invalidateQueries({ queryKey: ["builder-showcase"] }),
       ]);
     } catch (e) {
       toastError(e instanceof Error ? e.message : String(e));
@@ -145,11 +146,12 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
                       <Text style={dim} numberOfLines={1}>{labels[state]}</Text>
                     </View>
                   </Pressable>
+                  <View style={{ alignItems: "flex-end" }}>
                   {state === "arcade" ? (
                     <PrimaryButton
                       size="sm"
                       neutral
-                      title={t("builderSpace.remove", "Remove")}
+                      title={t("builderSpace.unlist", "Unlist")}
                       loading={pending}
                       disabled={busyId !== null}
                       onPress={() => void run(project.id, () => setBuildOnArcade(project.id, wallet, false), t("builderSpace.removed", "Taken off the Arcade"))}
@@ -163,6 +165,30 @@ export default function BuilderSpaceSheet({ visible, onClose }: { visible: boole
                       onPress={() => void run(project.id, () => publishToArcade(project.id, wallet), t("builderSpace.published", "On the Arcade now"))}
                     />
                   )}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("builderSpace.deleteNamed", "Delete {{name}}", { name: project.name })}
+                    disabled={busyId !== null || state === "building"}
+                    style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, opacity: busyId || state === "building" ? 0.4 : 1 }}
+                    onPress={() => Alert.alert(
+                      t("builderSpace.deleteTitle", "Permanently delete “{{name}}”?", { name: project.name || project.id }),
+                      t("builderSpace.deleteWarning", "All versions, play counts and scores will be lost. This cannot be undone."),
+                      [
+                        { text: t("common.cancel", "Cancel"), style: "cancel" },
+                        { text: t("builderSpace.deleteForever", "Delete permanently"), style: "destructive", onPress: () => {
+                          void run(project.id, async () => {
+                            const result = await builderApi.remove(project.id);
+                            if (!result.ok || (await builderApi.list()).projects.some(row => row.id === project.id)) {
+                              throw new Error(t("builderSpace.deleteFailed", "Deletion could not be verified."));
+                            }
+                          }, t("builderSpace.deleted", "Project deleted"));
+                        } },
+                      ],
+                    )}
+                  >
+                    <Text style={{ color: "#FF8080", fontWeight: "600" }}>{t("common.delete", "Delete")}</Text>
+                  </Pressable>
+                  </View>
                 </View>
               );
             })}

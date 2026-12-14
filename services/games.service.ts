@@ -5,8 +5,9 @@
  * Okey 101 tables (four seats, bots fill the empty ones), plus the BTC / ETH /
  * gold strip in the Money menu. Backend: riftn-backend src/games. The server
  * is the only judge of moves; the screens draw what it says and send what you
- * tap. Nothing here moves money.
+ * tap. New games may require in-app tokens.
  */
+import { Alert } from 'react-native';
 import { apiClient } from '../libs/api.client';
 import env from '../config/env';
 import type { SpendAction, SpendCreate, SpendGame, SpendLobby } from '../libs/spend';
@@ -17,6 +18,26 @@ function unwrap<T>(response: any): T {
 }
 const get = async <T,>(path: string, auth = true) => unwrap<T>(await apiClient.get(path, { isAuthRequired: auth }));
 const post = async <T,>(path: string, body: Record<string, unknown> = {}) => unwrap<T>(await apiClient.post(path, body, { isAuthRequired: true }));
+
+export type PlayRule = { mode: 'daily' | 'total'; price: number; free: number };
+type PlayQuote = PlayRule & { ticket: string; due: number };
+const pricingPath = (slug: string) => '/games/arcade-price/' + encodeURIComponent(slug);
+export const playQuote = (slug: string) => get<PlayQuote>(pricingPath(slug));
+export const savePlayPrice = (slug: string, rule: PlayRule) =>
+  post<PlayRule>(pricingPath(slug), rule);
+
+async function playTicket(slug: string) {
+  const { due, ticket } = await playQuote(slug);
+  if (due) {
+    const message = 'Spend ' + due + ' in-app RIFT to start one game of ' + slug + '? The creator gets 90% and Riftn gets 10%.';
+    const confirmed = await new Promise<boolean>(resolve => Alert.alert('Pay for one game?', message, [
+      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+      { text: 'Pay ' + due + ' RIFT', onPress: () => resolve(true) },
+    ], { cancelable: true, onDismiss: () => resolve(false) }));
+    if (!confirmed) throw new Error('Game cancelled. No tokens spent.');
+  }
+  return { arcadeTicket: ticket };
+}
 
 export interface ArcadeListingState {
   hidden: string[];
@@ -33,7 +54,7 @@ const SPEND_API = '/games/spend';
 const spendApiPath = (id: string) => SPEND_API + '/' + encodeURIComponent(id);
 export const spendList = () => get<SpendLobby>(SPEND_API);
 export const spendGet = (id: string, signedIn: boolean) => get<{ game: SpendGame }>(spendApiPath(id), signedIn);
-export const spendCreate = (body: SpendCreate) => post<{ game: SpendGame }>(SPEND_API, body);
+export const spendCreate = async (body: SpendCreate) => post<{ game: SpendGame }>(SPEND_API, { ...body, ...await playTicket('spend') });
 export const spendAction = (id: string, action: SpendAction) =>
   post<{ game: SpendGame }>(spendApiPath(id) + '/' + action.name, 'body' in action ? action.body : {});
 
@@ -201,7 +222,7 @@ export interface OkeyLobbyRow {
 }
 
 export const okeyLobby = (signedIn: boolean) => get<{ tables: OkeyLobbyRow[]; turnSeconds: number }>('/games/okey/tables', signedIn);
-export const okeyCreate = (body: { name?: string; password?: string; withBots?: boolean }) => post<{ table: OkeyTable }>('/games/okey/tables', body);
+export const okeyCreate = async (body: { name?: string; password?: string; withBots?: boolean }) => post<{ table: OkeyTable }>('/games/okey/tables', { ...body, ...await playTicket('okey') });
 export const okeyGet = (id: string, signedIn: boolean) => get<{ table: OkeyTable }>(`/games/okey/tables/${encodeURIComponent(id)}`, signedIn);
 export const okeyJoin = (id: string, body: { password?: string; seat?: number }) => post<{ table: OkeyTable }>(`/games/okey/tables/${encodeURIComponent(id)}/join`, body);
 export const okeyLeave = (id: string) => post<{ ok: boolean }>(`/games/okey/tables/${encodeURIComponent(id)}/leave`);
@@ -516,7 +537,7 @@ export interface GratitudeCheck {
 const gratitudePath = (id: string, tail = '') => `/games/gratitude/${encodeURIComponent(id)}${tail}`;
 export const gratitudeList = () => get<GratitudeList>('/games/gratitude');
 export const gratitudeGet = (id: string, signedIn: boolean) => get<{ game: GratitudeGame }>(gratitudePath(id), signedIn);
-export const gratitudeCreate = (body: { opponent?: string; days?: number; computer?: boolean; level?: GratitudeLevel; turnSeconds?: number }) => post<{ game: GratitudeGame }>('/games/gratitude', body);
+export const gratitudeCreate = async (body: { opponent?: string; days?: number; computer?: boolean; level?: GratitudeLevel; turnSeconds?: number }) => post<{ game: GratitudeGame }>('/games/gratitude', { ...body, ...await playTicket('gratitude') });
 export const gratitudeAction = (id: string, action: 'accept' | 'decline' | 'give-up') => post<{ game: GratitudeGame }>(gratitudePath(id, `/${action}`));
 export const gratitudeWrite = (id: string, text: string) => post<{ game: GratitudeGame }>(gratitudePath(id, '/line'), { text });
 export const gratitudeCheck = (id: string, text: string) => post<GratitudeCheck>(gratitudePath(id, '/check'), { text });
@@ -560,7 +581,7 @@ export interface ChestardState {
 }
 
 export const chestardState = (signedIn: boolean) => get<ChestardState>('/games/chestard', signedIn);
-export const chestardStart = () => post<{ run: ChestardRun }>('/games/chestard/start', {});
+export const chestardStart = async () => post<{ run: ChestardRun }>('/games/chestard/start', await playTicket('chestard'));
 export const chestardRoll = (id: string) => post<{ roll: ChestardRoll }>(`/games/chestard/${encodeURIComponent(id)}/roll`, {});
 
 // ------------------------------------------------------------ score cards

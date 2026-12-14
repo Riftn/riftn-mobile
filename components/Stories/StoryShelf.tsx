@@ -1,6 +1,6 @@
 /** Live broadcasts and Stories share a horizontal shelf at the top of Home. */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -126,7 +126,6 @@ const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
 function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const { t } = useTranslation();
-  const thinLine = useStoryFeedLineMode();
   const { requireAuth } = useAuthActions();
   const { user, me, live, rooms, openLive, canSeeMature, storiesEnabled, data, isLoading, waiting, vetting } = useShelfState();
   const heldSeat = useRef<ShelfSeat>(readShelfSeat());
@@ -134,15 +133,9 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const { select, details } = useLobbyDetails(lobbies);
   const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || "").toLowerCase()));
   const { pending } = useSnapshot(storiesState);
-  const pagerRef = usePagerGestureRef();
-  // Keep a swipe in the native scroll view even if the finger drifts below the shelf.
-  const scrollGuard = useMemo(() => pagerRef
-    ? Gesture.Native().shouldCancelWhenOutside(false).blocksExternalGesture(pagerRef)
-    : null, [pagerRef]);
   const [menu, setMenu] = useState<{ target?: ActivityTarget } | null>();
   const closeMenu = useCallback(() => setMenu(null), []);
   const createIndex = useCreateBackground();
-  const [createInView, setCreateInView] = useState(true);
   const openBarMenu = () => setMenu({});
   const menuElement = menu !== undefined && <ActivityShelfMenu target={menu?.target} visible={!!menu} onClose={closeMenu} />;
 
@@ -193,10 +186,70 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const upCount = holding || isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + lobbies.length + shownOthers.length;
   const single = upCount === 1;
 
+  return (
+    <>
+      <ShelfScroll single={single} createIndex={createIndex} showCreate={!!((storiesEnabled || holding) && me)} paused={holding || !!menu}>
+        {showMe ? (
+          <MeTile
+            single={single}
+            pending={pending as PendingMoment | null}
+            avatar={user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me, username: null, displayName: null, avatarImageUrl: null }, 96)}
+            name={t("stories.you", { defaultValue: "You" })}
+            entry={ownWatchable}
+            processing={!!own?.items.some((i) => i.status === "processing")}
+            onOpen={() => ownWatchable && openEntry(ownWatchable)}
+            onMenu={ownWatchable && !pending ? () => openStoryMenu(ownWatchable) : openBarMenu}
+            onAdd={add}
+          />
+        ) : null}
+        {lobbies.map(room => (
+          <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
+            onPress={() => select(room.code)} onMenu={openBarMenu}>
+            <PillFace live>
+              <View>
+                <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={FACE_SIZE} radius={FACE_RADIUS} name={room.host} />
+                <LobbyOrbit size={FACE_SIZE} radius={FACE_RADIUS} />
+              </View>
+            </PillFace>
+            <PillText name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
+              line={`Chartopia · ${room.players}/${room.max}`} />
+          </Pill>
+        ))}
+        {eligibleLive.map((item) => (
+          <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openLive(item)}
+            onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: () => openLive(item) } })} />
+        ))}
+        {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
+        {shownOthers.map((entry) => (
+          <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openEntry(entry)} onMenu={() => openStoryMenu(entry)} />
+        ))}
+      </ShelfScroll>
+      {details}
+      {menuElement}
+    </>
+  );
+}
+
+// Keep the same live and Moment children when only the Create artwork pauses.
+function ShelfScroll({ single, createIndex, showCreate, paused, children }: React.PropsWithChildren<{
+  single: boolean;
+  createIndex: number;
+  showCreate: boolean;
+  paused: boolean;
+}>) {
+  const thinLine = useStoryFeedLineMode();
+  const [createInView, setCreateInView] = useState(true);
+  const pagerRef = usePagerGestureRef();
+  // Keep a swipe in the native scroll view even if the finger drifts below the shelf.
+  const scrollGuard = useMemo(() => pagerRef
+    ? Gesture.Native().shouldCancelWhenOutside(false).blocksExternalGesture(pagerRef)
+    : null, [pagerRef]);
+
   const shelfScroll = (
     <ScrollView
       horizontal
       nestedScrollEnabled
+      decelerationRate={Platform.OS === "android" ? 0.99 : "normal"}
       scrollEnabled={!single}
       onScrollBeginDrag={createIndex >= 0 ? () => setCreateInView(false) : undefined}
       onScrollEndDrag={createIndex >= 0 ? e => setCreateInView(e.nativeEvent.contentOffset.x < 22) : undefined}
@@ -209,51 +262,11 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
       contentContainerStyle={[styles.row, single && styles.singleRow]}
       style={[styles.wrap, thinLine && styles.thinLineGap]}
     >
-      {(storiesEnabled || holding) && me ? <CreateTile index={createIndex} paused={holding || !!menu || (!single && !createInView)} /> : null}
-      {showMe ? (
-        <MeTile
-          single={single}
-          pending={pending as PendingMoment | null}
-          avatar={user?.avatarImageUrl ? getAvatarUrl(user.avatarImageUrl, 96) ?? null : avatarOf(own?.author ?? { address: me, username: null, displayName: null, avatarImageUrl: null }, 96)}
-          name={t("stories.you", { defaultValue: "You" })}
-          entry={ownWatchable}
-          processing={!!own?.items.some((i) => i.status === "processing")}
-          onOpen={() => ownWatchable && openEntry(ownWatchable)}
-          onMenu={ownWatchable && !pending ? () => openStoryMenu(ownWatchable) : openBarMenu}
-          onAdd={add}
-        />
-      ) : null}
-      {lobbies.map(room => (
-        <Pill key={room.code} single={single} label={`${room.host}, Chartopia, ${room.players}/${room.max}`}
-          onPress={() => select(room.code)} onMenu={openBarMenu}>
-          <PillFace live>
-            <View>
-              <Avatar uri={room.hostAvatar ? getAvatarUrl(room.hostAvatar, 96) ?? null : null} size={FACE_SIZE} radius={FACE_RADIUS} name={room.host} />
-              <LobbyOrbit size={FACE_SIZE} radius={FACE_RADIUS} />
-            </View>
-          </PillFace>
-          <PillText name={<TileIdentity fallback={room.host} lookup={room.hostAddress} />}
-            line={`Chartopia · ${room.players}/${room.max}`} />
-        </Pill>
-      ))}
-      {eligibleLive.map((item) => (
-        <LiveTile key={liveKey(item)} item={item} single={single} onOpen={() => openLive(item)}
-          onMenu={() => setMenu({ target: { kind: item.kind, ids: [liveKey(item)], creator: item.wallet, open: () => openLive(item) } })} />
-      ))}
-      {holding || (storiesEnabled && isLoading) ? [0, 1, 2].map((index) => <LoadingPill key={`loading-${index}`} />) : null}
-      {shownOthers.map((entry) => (
-        <PersonTile key={entry.author.address} entry={entry} single={single} onOpen={() => openEntry(entry)} onMenu={() => openStoryMenu(entry)} />
-      ))}
+      {showCreate ? <CreateTile index={createIndex} paused={paused || (!single && !createInView)} /> : null}
+      {children}
     </ScrollView>
   );
-
-  return (
-    <>
-      {scrollGuard ? <GestureDetector gesture={scrollGuard}>{shelfScroll}</GestureDetector> : shelfScroll}
-      {details}
-      {menuElement}
-    </>
-  );
+  return scrollGuard ? <GestureDetector gesture={scrollGuard}>{shelfScroll}</GestureDetector> : shelfScroll;
 }
 
 /** Pill colours. Written as hsla so the System Light tone pass leaves them alone. */

@@ -51,6 +51,9 @@ const CYAN_FAINT = 'hsla(180, 100%, 67%, 0.3)';
 const MAGENTA = 'hsla(300, 100%, 67%, 1)';
 const MAGENTA_DEEP = 'hsla(300, 100%, 33%, 1)';
 const WHITE = 'hsla(0, 0%, 91%, 1)';
+const GREEN = '#39ed80';
+const BRIGHT = '#93ffad';
+const DISPLAY_KEY = 'chestard.display';
 const SCREEN = 'hsla(0, 0%, 2%, 1)';
 const SOFT = 'hsla(240, 5%, 65%, 1)';
 const MUTED = 'hsla(240, 4%, 46%, 1)';
@@ -121,7 +124,7 @@ let nextId = 1;
 const stacksFrom = (heights: number[]): Checker[][] =>
   heights.map((h) => Array.from({ length: h }, (_, row) => ({ id: nextId++, row, state: 'idle' as const, fall: 0 })));
 
-function CheckerView({ c, col, cell }: { c: Checker; col: number; cell: number }) {
+function CheckerView({ c, col, cell, terminal }: { c: Checker; col: number; cell: number; terminal: boolean }) {
   const target = (ROWS - 1 - c.row) * cell;
   const top = useSharedValue(c.state === 'enter' ? -cell : target);
   const fade = useSharedValue(1);
@@ -154,36 +157,40 @@ function CheckerView({ c, col, cell }: { c: Checker; col: number; cell: number }
   const style = useAnimatedStyle(() => ({ top: top.value, opacity: fade.value, transform: [{ scale: scale.value }] }));
   return (
     <Animated.View style={[{ position: 'absolute', left: col * cell, width: cell, height: cell, padding: 3 }, style]}>
-      <View style={[styles.checker, { borderRadius: cell }]}>
-        <View style={[styles.checkerCore, { borderRadius: cell }]} />
-        <View style={[styles.checkerShine, { width: cell * 0.22, height: cell * 0.22, borderRadius: cell, left: cell * 0.2, top: cell * 0.16 }]} />
-      </View>
+      {terminal ? (
+        <Text allowFontScaling={false} style={[styles.px, { color: BRIGHT, fontSize: cell * 0.36, lineHeight: cell - 6, textAlign: 'center', backgroundColor: 'black' }]}>()</Text>
+      ) : (
+        <View style={[styles.checker, { borderRadius: cell }]}>
+          <View style={[styles.checkerCore, { borderRadius: cell }]} />
+          <View style={[styles.checkerShine, { width: cell * 0.22, height: cell * 0.22, borderRadius: cell, left: cell * 0.2, top: cell * 0.16 }]} />
+        </View>
+      )}
     </Animated.View>
   );
 }
 
-function Board({ stacks, column, cell }: { stacks: Checker[][]; column: number | null; cell: number }) {
+function Board({ stacks, column, cell, terminal }: { stacks: Checker[][]; column: number | null; cell: number; terminal: boolean }) {
   return (
     <View>
-      <View style={[styles.board, { width: cell * COLS + 6, height: cell * ROWS + 6 }]}>
+      <View style={[styles.board, terminal && { borderColor: GREEN }, { width: cell * COLS + 6, height: cell * ROWS + 6 }]}>
         <View style={{ width: cell * COLS, height: cell * ROWS, overflow: 'hidden' }}>
-          {column != null ? <View style={{ position: 'absolute', top: 0, bottom: 0, left: column * cell, width: cell, backgroundColor: CYAN_DIM }} /> : null}
+          {column != null ? <View style={{ position: 'absolute', top: 0, bottom: 0, left: column * cell, width: cell, backgroundColor: terminal ? '#39ed801a' : CYAN_DIM }} /> : null}
           {Array.from({ length: ROWS * COLS }, (_, i) => (
-            <View key={i} style={[styles.dot, { left: (i % COLS) * cell + cell / 2 - 1.5, top: Math.floor(i / COLS) * cell + cell / 2 - 1.5 }]} />
+            <View key={i} style={[styles.dot, terminal && { backgroundColor: GREEN }, { left: (i % COLS) * cell + cell / 2 - 1.5, top: Math.floor(i / COLS) * cell + cell / 2 - 1.5 }]} />
           ))}
-          {stacks.map((stack, col) => stack.map((c) => <CheckerView key={c.id} c={c} col={col} cell={cell} />))}
+          {stacks.map((stack, col) => stack.map((c) => <CheckerView terminal={terminal} key={c.id} c={c} col={col} cell={cell} />))}
         </View>
       </View>
       <View style={{ flexDirection: 'row', paddingTop: 8, paddingLeft: 3 }}>
         {Array.from({ length: COLS }, (_, i) => (
-          <Text key={i} style={[styles.px, { width: cell, textAlign: 'center', color: CYAN, fontSize: 11 }]}>{i + 1}</Text>
+          <Text key={i} style={[styles.px, { width: cell, textAlign: 'center', color: terminal ? GREEN : CYAN, fontSize: 11 }]}>{i + 1}</Text>
         ))}
       </View>
     </View>
   );
 }
 
-function Die({ face, rolling }: { face: number | null; rolling: boolean }) {
+function Die({ face, rolling, terminal }: { face: number | null; rolling: boolean; terminal: boolean }) {
   const tilt = useSharedValue(0);
   useEffect(() => {
     if (rolling) {
@@ -195,13 +202,13 @@ function Die({ face, rolling }: { face: number | null; rolling: boolean }) {
   }, [rolling, tilt]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${tilt.value}deg` }] }));
   return (
-    <Animated.View style={[styles.die, style]} accessibilityLiveRegion="polite">
-      <Text style={[styles.px, { color: WHITE, fontSize: 24 }]}>{face ?? '?'}</Text>
+    <Animated.View style={[styles.die, terminal && { backgroundColor: 'black', borderColor: GREEN }, style]} accessibilityLiveRegion="polite">
+      <Text style={[styles.px, { color: terminal ? BRIGHT : WHITE, fontSize: 24 }]}>{face ?? '?'}</Text>
     </Animated.View>
   );
 }
 
-function LineFloat({ text }: { text: string }) {
+function LineFloat({ text, terminal }: { text: string; terminal: boolean }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withTiming(1, { duration: 1100, easing: Easing.out(Easing.quad) });
@@ -212,21 +219,28 @@ function LineFloat({ text }: { text: string }) {
   }));
   return (
     <Animated.View pointerEvents="none" style={[styles.floatWrap, style]}>
-      <Text style={[styles.px, styles.floatText]}>{text}</Text>
+      <Text style={[styles.px, styles.floatText, terminal && { color: BRIGHT, textShadowColor: GREEN }]}>{text}</Text>
     </Animated.View>
   );
 }
 
-function Stat({ label, value, accent = WHITE }: { label: string; value: string; accent?: string }) {
+function Stat({ label, value, accent = WHITE, terminal }: { label: string; value: string; accent?: string; terminal: boolean }) {
   return (
     <View style={{ alignItems: 'center', flex: 1 }}>
-      <Text style={[styles.px, { color: CYAN, fontSize: 9 }]} numberOfLines={1}>{label}</Text>
-      <Text style={[styles.px, { color: accent, fontSize: 14, marginTop: 6 }]} numberOfLines={1}>{value}</Text>
+      <Text style={[styles.px, { color: terminal ? GREEN : CYAN, fontSize: 9 }]} numberOfLines={1}>{label}</Text>
+      <Text style={[styles.px, { color: terminal ? BRIGHT : accent, fontSize: 14, marginTop: 6 }]} numberOfLines={1}>{value}</Text>
     </View>
   );
 }
 
 function ChestardGame({ wallet, data, snapshotRef, handle }: { wallet: string | null; data: ChestardState | undefined; snapshotRef: SnapshotRef; handle: string | null }) {
+  const [terminal, setTerminal] = useState<boolean | null>(null);
+  useEffect(() => {
+    void AsyncStorage.getItem(DISPLAY_KEY)
+      .then(value => setTerminal(current => current ?? (value === 'terminal')))
+      .catch(() => undefined);
+  }, []);
+  const ink = terminal ? GREEN : CYAN;
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
@@ -378,35 +392,49 @@ function ChestardGame({ wallet, data, snapshotRef, handle }: { wallet: string | 
 
   return (
     <View>
-      <View style={styles.crt}>
+      <View style={[styles.crt, terminal && { backgroundColor: 'black', borderColor: GREEN }]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <Text style={[styles.px, { color: ink, fontSize: 10, letterSpacing: 2 }]}>CHESTARD</Text>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: !!terminal }}
+            onPress={() => {
+              setTerminal(!terminal);
+              void AsyncStorage.setItem(DISPLAY_KEY, terminal ? 'classic' : 'terminal').catch(() => undefined);
+            }}
+            style={{ borderWidth: 1, borderColor: ink, padding: 12 }}
+          >
+            <Text style={[styles.px, { color: ink, fontSize: 10 }]}>{terminal ? '[X]' : '[ ]'} {t('stories.captionStyles.terminal', { defaultValue: 'TERMINAL' })}</Text>
+          </Pressable>
+        </View>
         <View style={styles.statsRow}>
-          <Stat label={t('games.chestard.score')} value={scoreText(board.score)} />
-          <Stat label={t('games.chestard.lines')} value={String(board.lines).padStart(2, '0')} />
-          <Stat label={t('games.chestard.perDrop')} value={`X${perDrop(board.lines)}`} accent={MAGENTA} />
+          <Stat terminal={!!terminal} label={t('games.chestard.score')} value={scoreText(board.score)} />
+          <Stat terminal={!!terminal} label={t('games.chestard.lines')} value={String(board.lines).padStart(2, '0')} />
+          <Stat terminal={!!terminal} label={t('games.chestard.perDrop')} value={`X${perDrop(board.lines)}`} accent={MAGENTA} />
         </View>
 
         <View style={{ alignItems: 'center', marginTop: 16 }}>
           <View>
-            <Board stacks={stacks} column={column} cell={cell} />
-            {float ? <LineFloat key={float.id} text={float.text} /> : null}
+            <Board terminal={!!terminal} stacks={stacks} column={column} cell={cell} />
+            {float ? <LineFloat terminal={!!terminal} key={float.id} text={float.text} /> : null}
             {board.over ? (
               <View style={[styles.overlay, { width: cell * COLS + 6, height: cell * ROWS + 6 }]}>
-                <Text style={[styles.px, { color: MAGENTA, fontSize: 16 }]}>{t('games.chestard.gameOver')}</Text>
-                <Text style={[styles.px, { color: WHITE, fontSize: 14, marginTop: 12 }]}>{scoreText(board.score)}</Text>
-                {newBest ? <Text style={[styles.px, { color: CYAN, fontSize: 10, marginTop: 12 }]}>{t('games.chestard.newBest')}</Text> : null}
+                <Text style={[styles.px, { color: terminal ? BRIGHT : MAGENTA, fontSize: 16 }]}>{t('games.chestard.gameOver')}</Text>
+                <Text style={[styles.px, { color: terminal ? BRIGHT : WHITE, fontSize: 14, marginTop: 12 }]}>{scoreText(board.score)}</Text>
+                {newBest ? <Text style={[styles.px, { color: terminal ? GREEN : CYAN, fontSize: 10, marginTop: 12 }]}>{t('games.chestard.newBest')}</Text> : null}
               </View>
             ) : null}
           </View>
         </View>
 
         <View style={styles.dieRow}>
-          <Die face={face} rolling={rolling} />
+          <Die terminal={!!terminal} face={face} rolling={rolling} />
           <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
-            <Text style={[styles.px, { color: CYAN, fontSize: 10 }]}>
-              {t('games.chestard.column')} <Text style={{ color: MAGENTA, fontSize: 14, fontFamily: PIXEL }}>{column != null ? column + 1 : '?'}</Text>
+            <Text style={[styles.px, { color: terminal ? GREEN : CYAN, fontSize: 10 }]}>
+              {t('games.chestard.column')} <Text style={{ color: terminal ? BRIGHT : MAGENTA, fontSize: 14, fontFamily: PIXEL }}>{column != null ? column + 1 : '?'}</Text>
             </Text>
-            <Text style={[styles.px, { color: WHITE, fontSize: 10 }]}>{t('games.chestard.drops')} {String(board.drops).padStart(3, '0')}</Text>
-            <Text style={[styles.px, { color: WHITE, fontSize: 10 }]}>{t('games.chestard.hi')} {scoreText(best)}</Text>
+            <Text style={[styles.px, { color: terminal ? BRIGHT : WHITE, fontSize: 10 }]}>{t('games.chestard.drops')} {String(board.drops).padStart(3, '0')}</Text>
+            <Text style={[styles.px, { color: terminal ? BRIGHT : WHITE, fontSize: 10 }]}>{t('games.chestard.hi')} {scoreText(best)}</Text>
           </View>
           <Pressable
             onPress={sounds.toggle}
@@ -415,13 +443,13 @@ function ChestardGame({ wallet, data, snapshotRef, handle }: { wallet: string | 
             hitSlop={8}
           >
             <View style={styles.mute}>
-              <Icon name={(sounds.muted ? 'VolumeX' : 'Volume2') as never} size={18} color={CYAN} />
+              <Icon name={(sounds.muted ? 'VolumeX' : 'Volume2') as never} size={18} color={ink} />
             </View>
           </Pressable>
         </View>
 
         <Pressable onPress={() => void roll()} disabled={busy} accessibilityRole="button" style={({ pressed }) => ({ marginTop: 14, opacity: busy ? 0.75 : pressed ? 0.9 : 1 })}>
-          <View style={styles.rollButton}>
+          <View style={[styles.rollButton, { backgroundColor: ink }]}>
             <Text style={[styles.px, { color: 'hsla(0, 0%, 0%, 1)', fontSize: 14 }]}>{rollLabel}</Text>
           </View>
         </Pressable>

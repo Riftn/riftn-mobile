@@ -3004,6 +3004,7 @@
     "webOnlyHint": "এটা riftn.com-ত শেষ করেন। এটা Safari-ত খুলবে।"
   },
   "nav": {
+    "riftnGit": "Riftn Git",
     "market": "বাজার",
     "earnings": "আয়",
     "activity": "কাজকাম",
