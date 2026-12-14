@@ -126,7 +126,7 @@ const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0))
 
 const pressText = (tree: ReactTestRenderer, label: string) => {
   let node = tree.root.find((n) => n.type === 'Text' && n.props.children === label);
-  while (node.type !== 'TouchableOpacity') node = node.parent!;
+  while (node.type !== 'TouchableOpacity' && node.type !== 'Pressable') node = node.parent!;
   act(() => { node.props.onPress(); });
 };
 const openCollection = (tree: ReactTestRenderer) =>
@@ -172,6 +172,18 @@ it('leaves an open collection on Android back and refetches the list once', asyn
 
 const lists = (tree: ReactTestRenderer) =>
   tree.root.findAll((n) => n.type === 'PostsInfiniteList').map((n) => n.props.variant);
+
+it('requests each publication order and restores save order on All', () => {
+  act(() => { tree = create(<SavedPostsScreen />); });
+  const order = () => tree.root.find((n) => n.type === 'PostsInfiniteList').props.postOrder;
+  pressText(tree, 'profile.sortOldest');
+  expect(order()).toBe('oldest');
+  pressText(tree, 'profile.sortNewest');
+  expect(order()).toBe('newest');
+  pressText(tree, 'bookmarks.all');
+  expect(order()).toBeUndefined();
+  act(() => tree.unmount());
+});
 
 it('opens on saved posts with search and filters, wherever it is opened from', async () => {
   act(() => { tree = create(<SavedPostsScreen />); });

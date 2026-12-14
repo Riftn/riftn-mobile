@@ -156,11 +156,13 @@ describe('Go Live without camera permission', () => {
   const source = readSource('screens', 'LiveProducerScreen.tsx');
   const overlay = between(source, '{/* Permission overlay', '{/* Overlay container */}');
 
-  it('leaves encoder mode alone', () => {
-    expect(overlay).toContain('{streamChecked && !externalMode && !permission?.granted ? (');
-    expect(source).toContain('if (!permission || externalMode || !streamChecked) return;');
+  it('skips camera permission for games and encoders', () => {
+    expect(overlay).toContain('{streamChecked && !game && !externalMode && !permission?.granted ? (');
+    expect(source).toContain('if (game || !permission || externalMode || !streamChecked) return;');
+    expect(source).toContain('onGameReady={game ? onStart : undefined}');
+    expect(source).toContain('onScreenShareEnded={game ? stopGame : handleScreenShareEnded}');
     // A stream already on air from other software never mounts the camera.
-    expect(source).toContain('mountPublisher && streamChecked && !externalMode ? (');
+    expect(source).toContain('mountPublisher && streamChecked && !externalMode && (!game || gameRequested) ? (');
   });
 
   it('gives the overlay its own way out that never ends a broadcast unconfirmed', () => {

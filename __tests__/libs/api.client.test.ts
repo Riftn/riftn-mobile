@@ -66,6 +66,23 @@ describe('libs/api.client', () => {
   });
 
   describe('POST requests', () => {
+    it('switches a stalled wallet challenge to the relay after four seconds', async () => {
+      jest.useFakeTimers();
+      try {
+        mockFetch.mockImplementationOnce((_, init) => new Promise((_, reject) => {
+          init.signal.addEventListener('abort', () => reject(new Error('aborted')));
+        })).mockResolvedValueOnce({ ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ ok: true }) });
+        const pending = apiClient.post('/auth/wallet-challenge', {}, { isAuthRequired: false, retrySession: true });
+        await jest.advanceTimersByTimeAsync(3999);
+        expect(mockFetch).toHaveBeenCalledTimes(1);
+        await jest.advanceTimersByTimeAsync(1);
+        await expect(pending).resolves.toEqual({ ok: true });
+        expect(mockFetch.mock.calls[1][0]).toBe('https://dehub.io/_api/api/auth/wallet-challenge');
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it('recovers wallet login with the identical signed body through the relay', async () => {
       const proof = { address: '0xaccount', sig: 'signed-proof', timestamp: 123 };
       mockFetch.mockRejectedValueOnce(new TypeError('Network request failed'));

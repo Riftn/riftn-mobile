@@ -45,6 +45,11 @@ describe("process exit reporting", () => {
     expect(selectNewExits(all, 0).map((e) => e.reasonName)).toEqual(["LOW_MEMORY", "ANR", "CRASH_NATIVE"]);
   });
 
+  it("keeps native signals and libraries without binary memory contents", () => {
+    const trace = "\u0001SIGSEGV\u0002private data" + "\u0000".repeat(2000) + "/app/libplayer.so";
+    expect(processExit.exitTrace(exit({ trace }))).toBe("SIGSEGV libplayer.so");
+  });
+
   it("reports only what is newer than the last launch saw", async () => {
     exits = [
       exit({ reasonName: "CRASH_NATIVE", timestamp: 2000, description: "SIGSEGV", trace: "signal 11 (SIGSEGV)\n#00 pc ..." }),
