@@ -246,12 +246,24 @@ async function personalSign(message: string, address: string, live?: any): Promi
  * public key. On a locked wallet the provider shim raises the unlock sheet
  * itself; a rejection propagates as WalletLockedError for the caller to retry.
  */
-export function setupIdentity(address: string, provider?: any): Promise<{ publicKey: string }> {
+export function setupIdentity(address: string, provider?: any, recover = false): Promise<{ publicKey: string }> {
   if (setupInFlight) return setupInFlight;
   const addr = norm(address);
   setupInFlight = (async () => {
+    const existing = current;
     const signature = await personalSign(encryptionSignMessage(addr), addr, provider);
     const keys = deriveIdentityFromSignature(signature);
+    if (current !== existing) throw new Error('DM account changed while signing');
+    if (recover && existing?.address === addr) {
+      // A historical signature must never replace the active sending key.
+      const pub = toBase64(keys.publicKey);
+      if (![existing.keys, ...previousIdentities].some(key => toBase64(key.publicKey) === pub)) {
+        previousIdentities.push(keys);
+      }
+      refreshAttempts.clear();
+      notify();
+      return { publicKey: toBase64(existing.keys.publicKey) };
+    }
     await writeStored(addr, keys);
     current = { address: addr, keys };
     sessionKeys.clear();

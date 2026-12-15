@@ -1001,17 +1001,25 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   }, [address, sessionProvider]);
 
   const [e2eeRetrying, setE2eeRetrying] = useState(false);
-  const retryEncryption = useCallback(async () => {
+  const requestedPage = useRef(0);
+  const retryPage = useRef(0);
+  useEffect(() => { requestedPage.current = retryPage.current = 0; }, [currentConvId, address]);
+  const retryEncryption = useCallback(async (messageId?: string) => {
     if (!address || e2eeRetrying) return;
+    // History is ascending in the store. Center an older selection in its own page.
+    const index = messageId ? storeMessages.findIndex(row => row._id === messageId) : -1;
+    const offset = index < 0 ? 0 : storeMessages.length - 1 - index;
+    requestedPage.current = offset < PAGE_SIZE ? 0 : offset - Math.floor(PAGE_SIZE / 2);
     setE2eeRetrying(true);
     try {
       setE2eeStatus(await retryDmEncryption(address, sessionProvider));
     } catch {
       setE2eeStatus("error");
     } finally {
+      requestedPage.current = 0;
       setE2eeRetrying(false);
     }
-  }, [address, sessionProvider, e2eeRetrying]);
+  }, [address, sessionProvider, e2eeRetrying, storeMessages]);
 
   // Encryption is per chat and off unless "Encrypt chat" is on. Nothing asks
   // for the wallet on its own: older encrypted lines collapse into one row
@@ -1080,7 +1088,10 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   // Re-run the history fetch below once the identity comes online, so lines
   // fetched before it (held as "undecryptable") open.
   const [identityTick, setIdentityTick] = useState(0);
-  useEffect(() => onIdentityChange(() => setIdentityTick((t) => t + 1)), []);
+  useEffect(() => onIdentityChange(() => {
+    retryPage.current = requestedPage.current;
+    setIdentityTick((t) => t + 1);
+  }), []);
 
 
 
@@ -1232,11 +1243,20 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
     const readThrough = Date.now();
     setInitialLoading(true);
     try {
+      const skip = retryPage.current;
+      retryPage.current = 0;
       const resp = await getMessages(currentConvId, { address, limit: PAGE_SIZE });
       const msgs = resp?.messages || [];
       const normalized = await decryptIncoming(currentConvId, address, msgs.map(normalizeAuthor));
       if (!isCurrent()) return;
       if (normalized.length) dmActions.upsertMessages(currentConvId, normalized);
+      if (skip) {
+        const page = await getMessages(currentConvId, { address, skip, limit: PAGE_SIZE });
+        if (!isCurrent()) return;
+        const older = await decryptIncoming(currentConvId, address, (page?.messages || []).map(normalizeAuthor));
+        if (isCurrent() && older.length) dmActions.upsertMessages(currentConvId, older);
+        if (!isCurrent()) return;
+      }
       if (msgs.length < PAGE_SIZE) setHasMore(false);
       if (userId) {
         dmActions.markAllRead(currentConvId, userId);
@@ -2486,11 +2506,13 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
       }
       const run = undecryptableRuns.get(item._id);
       if (run !== undefined) return run > 0 ? (
-        <>{dayPill}{unreadMarker}<DmUndecryptableRun count={run} onExpand={() => expandUnreadable(index, run)} /></>
+        <>{dayPill}{unreadMarker}<DmUndecryptableRun count={run} busy={e2eeRetrying} onDecrypt={() => void retryEncryption(item._id)} onExpand={() => expandUnreadable(index, run)} /></>
       ) : null;
       const bubble = (
           <MessageBubble
             message={item}
+            decrypting={item.undecryptable && e2eeRetrying}
+            onDecrypt={item.undecryptable ? () => void retryEncryption(item._id) : undefined}
             isMine={mine}
             groupFirst={!joins(older, item)}
             groupLast={!joins(item, newer)}
@@ -2539,7 +2561,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
         </View>
       );
     },
-    [isMine, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
+    [isMine, messageList, onLongPressMessage, handleSwipeToReply, handleCameraReply, handleReplyPress, openVideo, peer.address, highlightedId, undecryptableRuns, expandUnreadable, retryEncryption, e2eeRetrying, address, toggleReaction, unreadAnchor, picking, pickedMsgs, togglePick],
   );
 
   // The temp id a line was drawn under stays its key after the send lands.
@@ -2667,7 +2689,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
           <DmEncryptionBanner
             status={e2eeStatus}
             busy={e2eeRetrying}
-            onRetry={retryEncryption}
+            onRetry={() => void retryEncryption()}
             olderOnly={!chatEncrypted}
           />
         )}

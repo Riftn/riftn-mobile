@@ -46,17 +46,17 @@ function report(status: DmEncryptionStatus): DmEncryptionStatus {
 export async function ensureDmEncryption(
   address: string,
   provider?: any,
-  { interactive = true }: { interactive?: boolean } = {},
+  { interactive = true, recover = false }: { interactive?: boolean; recover?: boolean } = {},
 ): Promise<DmEncryptionStatus> {
   const addr = (address || "").toLowerCase();
   if (!addr) return report("error");
-  if (hasIdentityFor(addr) || (await loadIdentity(addr))) {
+  if ((hasIdentityFor(addr) || (await loadIdentity(addr))) && !(interactive && recover)) {
     syncPublishedKey().catch(() => {});
     return report("ready");
   }
   if (!interactive || declined.has(addr)) return report("locked");
   try {
-    await setupIdentity(addr, provider);
+    await setupIdentity(addr, provider, recover);
     return report("ready");
   } catch (e: any) {
     const name = e?.name;
@@ -85,5 +85,5 @@ export async function ensureDmEncryption(
 
 export function retryDmEncryption(address: string, provider?: any): Promise<DmEncryptionStatus> {
   declined.delete((address || "").toLowerCase());
-  return ensureDmEncryption(address, provider);
+  return ensureDmEncryption(address, provider, { recover: true });
 }
