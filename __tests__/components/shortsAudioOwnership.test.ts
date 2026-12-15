@@ -37,7 +37,7 @@ describe('Shorts audio ownership', () => {
 
   it('never takes the sound session itself: it follows the sound (backgroundVideoAudio), so a muted viewer keeps other apps playing', () => {
     expect(source).not.toMatch(/configureForBackgroundPlayback\(\)/);
-    const item = source.slice(source.indexOf('const ShortItem = React.memo'), source.indexOf('const ShortsViewerScreen = () =>'));
+    const item = source.slice(source.indexOf('const ShortItem = React.memo'), source.indexOf('const ShortsViewerScreen ='));
     expect(item).not.toContain('configureForBackgroundPlayback');
     expect(item).not.toContain('releaseBackgroundPlayback');
   });

@@ -16305,6 +16305,7 @@
     "list": "Listázás",
     "listHint": "Az aláírás ingyenes. Egy gyűjtemény első eladásánál egyszer jóvá kell hagynod.",
     "offerHint": "Az aláírás ingyenes. A tokenjeid a pénztárcádban maradnak, amíg a birtokos el nem fogadja.",
+    "dhbPausedNote": "Régi DHB-ben van beárazva, amelyet most nem lehet küldeni, így senki sem tudja megvenni. Töröld, és hirdesd meg újra {{coin}}-ban.",
     "viewOnly": "Az NFT-k vásárlása és eladása nem érhető el ebben az alkalmazásban.",
     "tradeOnWeb": "Kereskedés a riftn.com-on",
     "feesFootnote": "Díjak: 2%, vagy 1% tokenes fizetés esetén. Minden kereskedés egyetlen láncon belüli csere."

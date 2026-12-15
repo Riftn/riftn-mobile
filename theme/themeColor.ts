@@ -11,6 +11,8 @@ import type { ThemeSkin } from './skins';
  *   -1    → White   -2 → Black   -3 → Rainbow
  *   -4    → Brand (a gradient of the profile picture's colours)
  */
+import { scrollerColor } from './scrollerColors';
+
 export const THEME_COLOR = {
   WHITE: -1,
   BLACK: -2,
@@ -28,7 +30,7 @@ export const DEFAULT_THEME_HUES: Record<string, number> = {
 };
 
 export function hasThemeColor(theme: AppThemeName): boolean {
-  return theme in DEFAULT_THEME_HUES;
+  return theme === 'scroller' || theme in DEFAULT_THEME_HUES;
 }
 
 export type Rgb = [number, number, number];
@@ -109,6 +111,7 @@ export function themeColorAccent(value: number, brandColors: string[] = []): Rgb
 
 /** The colour the active theme's glass is tinted with, following its Theme Color. */
 export function themeAccent(theme: AppThemeName, hues: Record<string, number>, brandColors: string[]): Rgb {
+  if (theme === 'scroller') return hexToRgb(scrollerColor(hues.scroller).hex)!;
   if (theme === 'glass') {
     const hue = hues.glass ?? DEFAULT_THEME_HUES.glass;
     if (hue >= 0) return hslToRgb(((Math.round(hue) % 360) + 360) % 360 / 360, 1, .45);
@@ -133,6 +136,10 @@ const WHITE: Rgb = [255, 255, 255];
  * cards keep their see-through veil but lighter and tinted.
  */
 export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
+  if (skin.material === 'solid') {
+    const color = '#' + accent.map(channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase();
+    return { ...skin, tabIconActive: color, centre: { ...skin.centre, backgroundColor: color } };
+  }
   if (skin.material === 'glass') {
     const base = mix([3, 11, 17], accent, .08);
     const fill = mix([4, 24, 28], accent, .18);

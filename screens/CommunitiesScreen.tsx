@@ -1,3 +1,4 @@
+import { useAppTheme } from "../context/ThemeContext";
 import { useSurfaceDraft } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -61,6 +62,7 @@ const CommunitiesScreen: React.FC = () => {
   const [search, setSearch] = useSurfaceDraft("screens/CommunitiesScreen.tsx:search", "");
   const [section, setSection] = useState<"communities" | "groups">("communities");
   const [groupSort, setGroupSort] = useState<GroupSort>("trending");
+  const colourful = useAppTheme().themeChoice === "colourful";
   const showGroups = section === "groups";
   const { groups, favorites, toggle, directory } = useGroupDirectory(showGroups, walletAddress, groupSort, search);
   const [sortMode, setSortMode] = useState<SortMode>("top");
@@ -277,9 +279,17 @@ const CommunitiesScreen: React.FC = () => {
           if (showGroups) {
             const starred = favorites.includes(item.id);
             return (
-              <View className="flex-row items-center">
+              <View className="flex-row items-center" style={colourful ? {
+                marginBottom: 8, borderRadius: 18, borderWidth: 1,
+                borderColor: starred ? "#ba8b48" : "#56458a",
+                backgroundColor: starred ? "#302044" : "#251d4a",
+                boxShadow: starred
+                  ? "inset 0 1px 0 rgba(255,216,117,0.16), 0 4px 12px rgba(10,6,35,0.28)"
+                  : "inset 0 1px 0 rgba(255,255,255,0.07), 0 3px 9px rgba(10,6,35,0.24)",
+              } : undefined}>
                 <View className="flex-1">
                   <CommunityCard
+                    grouped
                     community={item}
                     role={roleMap[item.id]}
                     onPress={() => navigation.navigate(ScreenNames.CommunityDetail, { slug: item.slug, tab: "chat" })}
