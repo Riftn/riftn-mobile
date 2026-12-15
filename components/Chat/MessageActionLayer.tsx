@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Keyboard, Pressable, ScrollView, StatusBar, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useBackPress } from "../../hooks/useBackPress";
 import { messageMenuPlacement, type MessageBox } from "../../libs/messageMenuPlacement";
 import MessageSurface from "../DM/MessageSurface";
@@ -15,6 +15,7 @@ const { SolidSurfaceScope } = require("../../libs/jsx/surface") as {
 /** Android chat actions share the composer's window. The only measurement is
  * the available viewport, independent of the card and its scrollable content. */
 type Props = {
+  replyDrawer?: boolean;
   row?: MessageBox | null;
   /** Auto clips only the part of a nested or already resized panel behind the IME. */
   keyboardInset: number | "auto";
@@ -32,10 +33,11 @@ export default function MessageActionLayer(props: Props) {
   return <MenuInViewport close={props.onClose}><Actions {...props} /></MenuInViewport>;
 }
 
-function Actions({ row, keyboardInset, onClose, children, side, radius = 20, drawerStyle, bottomInset = 0 }: Props) {
+function Actions({ replyDrawer, row, keyboardInset, onClose, children, side, radius = 20, drawerStyle, bottomInset = 0 }: Props) {
   const { t } = useTranslation();
   const root = useRef<View>(null);
   const [viewport, setViewport] = useState<(MessageBox & { covered: number }) | null>(null);
+  const enter = useMemo(() => replyDrawer ? FadeInDown.duration(170) : undefined, [replyDrawer]);
   const appear = useMemo(() => FadeIn.duration(100), []);
   useBackPress(onClose);
   useEffect(() => {
@@ -58,7 +60,7 @@ function Actions({ row, keyboardInset, onClose, children, side, radius = 20, dra
     });
   }, [keyboardInset]);
   const placement = viewport && viewport.height > 0
-    ? messageMenuPlacement({ y: viewport.y, height: viewport.height - viewport.covered }, row)
+    ? messageMenuPlacement({ y: viewport.y, height: viewport.height - viewport.covered }, replyDrawer ? null : row)
     : { bottom: 8, maxHeight: "94%" as const };
 
   return (
@@ -70,13 +72,13 @@ function Actions({ row, keyboardInset, onClose, children, side, radius = 20, dra
         style={[StyleSheet.absoluteFill, { bottom: keyboardInset === "auto" ? 0 : Math.max(0, keyboardInset), zIndex: 1000, elevation: 1000 }]}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t("common.close")}
           style={StyleSheet.absoluteFill}>
-          <Animated.View entering={appear} pointerEvents="none"
-            style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.48)" }]} />
+          {!replyDrawer && <Animated.View entering={appear} pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.48)" }]} />}
         </Pressable>
         {viewport && (
-          <Animated.View style={[
+          <Animated.View entering={enter} style={[
             { position: "absolute", borderRadius: radius, overflow: "hidden" },
-            drawerStyle ? { alignSelf: "center", width: "94%", maxWidth: 520 } :
+            drawerStyle || replyDrawer ? { alignSelf: "center", width: "94%", maxWidth: 520 } :
             side ? { [side]: 12, width: "72%", maxWidth: 310 } : { left: 8, right: 8 },
             drawerStyle,
             "bottom" in placement ? { ...placement, bottom: placement.bottom + Math.max(viewport.covered, bottomInset) } : placement,

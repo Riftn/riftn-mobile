@@ -16275,6 +16275,7 @@
     "list": "A bila feere la",
     "listHint": "Bolonɔbila ye fu ye. Collection kelen feereli fɔlɔ bɛ a ɲini i fɛ i ka sɔn a ma siɲɛ kelen.",
     "offerHint": "Bolonɔbila ye fu ye. I ka tokenw bɛ to i ka wallet kɔnɔ fo tigi ka sɔn.",
+    "dhbPausedNote": "A sɔngɔ ye DHB kɔrɔ ye, o tɛ se ka ci sisan, o la mɔgɔ si tɛ se k'a san. A dabila ka a bila feereli la tugun ni {{coin}} ye.",
     "viewOnly": "NFT sanni ani feereli tɛ se ka kɛ nin app in kɔnɔ.",
     "tradeOnWeb": "Jago kɛ riftn.com kan",
     "feesFootnote": "Sarali: 2%, walima 1% ni i ye token kɛ ka sara. Jago o jago ye swap kelen ye on-chain.",

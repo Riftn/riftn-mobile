@@ -16327,6 +16327,7 @@
     "list": "Liste",
     "listHint": "Signiere isch gratis. De erscht Verchauf us ere Kollektion frogt di eimal um Freigab.",
     "offerHint": "Signiere isch gratis. Dini Token blibed i dim Wallet, bis de Bsitzer akzeptiert.",
+    "dhbPausedNote": "Im alte DHB pryst, wo grad nöd gschickt werde cha, drum chas niemer chaufe. Stornier und biet's i {{coin}} neu aa.",
     "viewOnly": "NFTs chaufe und verchaufe isch i dere App nöd verfüegbar.",
     "tradeOnWeb": "Uf riftn.com handle",
     "feesFootnote": "Gebühre: 2%, oder 1% bim Zahle mit Token. Jede Handel isch ein On-Chain-Swap.",

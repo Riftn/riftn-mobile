@@ -16304,6 +16304,7 @@
     "list": "Sæt til salg",
     "listHint": "Det er gratis at signere. Første salg fra en kollektion beder dig godkende det én gang.",
     "offerHint": "Det er gratis at signere. Dine tokens bliver i din tegnebog, indtil ejeren accepterer.",
+    "dhbPausedNote": "Prissat i gammel DHB, som ikke kan sendes lige nu, så ingen kan købe den. Annuller og sæt den til salg igen i {{coin}}.",
     "viewOnly": "Køb og salg af NFT'er er ikke tilgængeligt i denne app.",
     "tradeOnWeb": "Handl på riftn.com",
     "feesFootnote": "Gebyrer: 2%, eller 1% ved betaling i tokens. Hver handel er ét on-chain-bytte.",

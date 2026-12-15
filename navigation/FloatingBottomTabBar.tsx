@@ -57,8 +57,7 @@ import { TAB_BAR_DROP, TAB_BAR_PILL_HEIGHT, tabBarBottomPadding } from "./tabBar
 import type { TabPressIntent } from "./tabPressIntent";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../context/ThemeContext";
-import { COLOURFUL, COLOURFUL_GRADIENT } from "../theme/colors";
-import { LinearGradient } from "expo-linear-gradient";
+import { COLOURFUL } from "../theme/colors";
 import { useKidsMode } from "../hooks/useKidsMode";
 import { useAppPrefs } from "../hooks/useAppPrefs";
 import { GOLD_TINT, navTintFor, type NavTint } from "../libs/navBadgeColours";
@@ -111,12 +110,13 @@ function tintStyles(t: NavTint): NavTintStyles {
 function useNavTint(): NavTintStyles | null {
   const colour = useAppPrefs().navBarColour;
   const user = useUser();
-  if (colour === "theme") return null;
+  const { themeChoice } = useAppTheme();
+  if (colour === "theme") return themeChoice === COLOURFUL ? tintStyles(GOLD_TINT) : null;
   if (colour === "gold" || !user) return tintStyles(GOLD_TINT);
   const tier = getBadgeName(resolveBadgeBalance(user as any), { lock: resolveBadgeLock(user as any), username: resolveBadgeUsername(user as any) });
   return tintStyles(navTintFor(tier));
 }
-const useCentreIcon = (): IconName => (useAppPrefs().navCentre === "camera" ? "Camera" : "Plus");
+
 
 interface TabDef {
   name: string;
@@ -323,9 +323,9 @@ const NavButton = memo<{
   const { t: _copy } = _useCopy();
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, isLight, themeChoice } = useAppTheme();
-  const colourful = themeChoice === COLOURFUL;
+  const { navCentre } = useAppPrefs();
   const tint = useNavTint();
-  const centreIcon = useCentreIcon();
+  const centreIcon: IconName = navCentre === "camera" || (navCentre === "theme" && themeChoice === COLOURFUL) ? "Camera" : "Plus";
   const scale = useRef(new NativeAnimated.Value(1)).current;
   const iconColor = tint
     ? isActive ? tint.hi : tint.ink
@@ -363,6 +363,16 @@ const NavButton = memo<{
     };
   }, [animProgress, index, scale]);
 
+  if (isCenter && themeChoice === "scroller") {
+    return (
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={handlePress}
+        style={[styles.centerButton, { width: tabW }]}>
+        <View style={{ backgroundColor: colors.accent, width: 46, height: 35, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
+          <Icon name="Plus" size={26} color="#000" />
+        </View>
+      </Pressable>
+    );
+  }
   if (isCenter && tint) {
     return (
       <NativeAnimatedPressable
@@ -374,7 +384,7 @@ const NavButton = memo<{
         style={[styles.centerButton, { width: tabW }, animatedStyle]}
       >
         <KeepDarkScope>
-          <View pointerEvents="none" style={[styles.centerIconWrap, tint.centre]}>
+          <View pointerEvents="none" style={[styles.centerIconWrap, tint.centre, themeChoice === COLOURFUL && { borderRadius: 20 }]}>
             <View style={tint.glyph}>
               <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color={tint.hi} />
             </View>
@@ -400,27 +410,6 @@ const NavButton = memo<{
         <KeepDarkScope>
           <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerInk]}>
             <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color="#FFFFFF" />
-          </View>
-        </KeepDarkScope>
-      </NativeAnimatedPressable>
-    );
-  }
-
-  if (isCenter && colourful) {
-    // Colourful: Create is the violet-to-pink key (web colourful.css).
-    return (
-      <NativeAnimatedPressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPress={handlePress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        style={[styles.centerButton, { width: tabW }, animatedStyle]}
-      >
-        <KeepDarkScope>
-          <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerColourful]}>
-            <LinearGradient colors={[...COLOURFUL_GRADIENT]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <View style={{ zIndex: 1 }}><Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color="#FFFFFF" /></View>
           </View>
         </KeepDarkScope>
       </NativeAnimatedPressable>
@@ -475,7 +464,7 @@ const NavButton = memo<{
           tint
             ? isActive ? tint.active : undefined
             : isActive && !isMinimal && !(isLight && !skin)
-              ? skin?.glow ? glowStyle(skin.glow) : colourful ? styles.activeColourful : styles.activeGlow
+              ? skin?.glow ? glowStyle(skin.glow) : styles.activeGlow
               : undefined,
         ]}
       >
@@ -498,6 +487,7 @@ const NavButton = memo<{
         </View>
       )}
       </View>
+      {themeChoice === "scroller" && <Text numberOfLines={1} style={styles.scrollerLabel}>{label}</Text>}
     </NativeAnimatedPressable>
   );
 });
@@ -513,7 +503,7 @@ const ScrollNavButton = memo<{
   ({ icon, label, item, onPress, tabW, badgeCount = 0 }) => {
   const { t: _copy } = _useCopy();
     // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
-  const { colors, isMinimal, skin } = useAppTheme();
+  const { colors, isMinimal, skin, themeChoice } = useAppTheme();
     const tint = useNavTint();
     const scale = useRef(new NativeAnimated.Value(1)).current;
     useEffect(() => () => scale.stopAnimation(), [scale]);
@@ -575,6 +565,7 @@ const ScrollNavButton = memo<{
           </View>
         )}
         </View>
+        {themeChoice === "scroller" && <Text numberOfLines={1} style={styles.scrollerLabel}>{label}</Text>}
       </NativeAnimatedPressable>
     );
   },
@@ -664,7 +655,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const { t } = useTranslation();
   const { t: _copyNav } = _useCopy();
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
-  const { colors, isMinimal, skin, isLight } = useAppTheme();
+  const { colors, isMinimal, skin, isLight, theme } = useAppTheme();
   const tint = useNavTint();
   const insets = useSafeAreaInsets();
   // Recalculate equal slots when the window or attached stage chip changes.
@@ -677,7 +668,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const { isKidsMode } = useKidsMode();
   const { currentSpace, isConnected, isModalOpen } = useStages();
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsMode;
-  const pillWidth = Math.min((screenW - 16) * 0.72, 340, screenW - 16 - (hasStageChip ? 44 : 0));
+  const scroller = theme === "scroller" && !isKidsMode;
+  const pillWidth = scroller ? Math.min(screenW - (hasStageChip ? 44 : 0), 540) : Math.min((screenW - 16) * 0.72, 340, screenW - 16 - (hasStageChip ? 44 : 0));
   const tabW = (pillWidth - NAV_EDGE_PAD * 2) / TABS.length;
   const user = useUser();
   const myUserId = ((user as any)?._id || (user as any)?.id) as string | undefined;
@@ -721,9 +713,18 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
   const scrollRef = barReorder.scrollRef;
   const barSlots = useMemo(() => {
     const out = [...barReorder.order];
+    if (scroller) {
+      const first: string[] = [ScreenNames.Home, ScreenNames.Explore, ScreenNames.DM, ScreenNames.Profile];
+      const rank = (id: string) => {
+        const entry = barById.get(id);
+        const index = first.indexOf(entry?.tab?.name ?? entry?.item?.screen ?? "");
+        return index < 0 ? first.length : index;
+      };
+      out.sort((x, y) => rank(x) - rank(y));
+    }
     if (!isKidsMode && CENTER_TAB) out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
     return out;
-  }, [barReorder.order, isKidsMode]);
+  }, [barReorder.order, isKidsMode, scroller, barById]);
   // Public Chat unread shows on the envelope only while Public Chat has no icon
   // of its own on screen; once it sits in the pill it carries its own count.
   const publicChatOnBar = useMemo(() => {
@@ -973,9 +974,10 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     [headerTranslateY],
   );
 
-  // Keep the Home shortcut in reach while the feed scrolls. Manual dismissal
-  // still moves the entire dock away, including the shortcut.
-  const foldHome = focusedRouteName === ScreenNames.Home && !docked &&
+  // Android slides the whole dock away. The compact shortcut is optional on iOS.
+  const { navShrink } = useAppPrefs();
+  const foldHome = !scroller && Platform.OS !== 'android' && navShrink &&
+    focusedRouteName === ScreenNames.Home && !docked &&
     !hasStageChip && !barReorder.draggingId;
   const reducedMotion = useReducedMotion();
   const [compact, setCompact] = useState(false);
@@ -1006,13 +1008,13 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     // Snapped to exactly 1 at rest for the same reason as entranceStyle: this
     // view is a superview of the center button's UIVisualEffectView, and any
     // alpha below 1 anywhere above it kills the blur.
-    const slide = docked ? 0 : Math.max(foldHome ? 0 : tabSlide.value, dragSlide.value);
+    const slide = docked ? 0 : Math.max(foldHome || (scroller && focusedRouteName === ScreenNames.Home) ? 0 : tabSlide.value, dragSlide.value);
     const o = interpolate(slide, [0, 0.5], [1, 0], "clamp");
     return {
       transform: [{ translateY: slide * TAB_BAR_SLIDE }],
       opacity: o > 0.999 ? 1 : o,
     };
-  }, [docked, foldHome]);
+  }, [docked, foldHome, scroller, focusedRouteName]);
   // Faint on purpose: a hint that the bar can come back, not a control.
   const handleStyle = useAnimatedStyle(() => ({ opacity: dragSlide.value * 0.3 }));
 
@@ -1037,6 +1039,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       style={[
         styles.outerWrap,
         { paddingBottom: bottomPadding },
+        scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: insets.bottom, backgroundColor: "#000" },
         hideStyle,
       ]}
       pointerEvents={draggedAway ? "none" : "box-none"}
@@ -1049,10 +1052,11 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
           skin ? { borderRadius: skin.barBorder.borderRadius } : isLight && !isMinimal && !tint ? LIGHT_BOTTOM_PILL_SHADOW : null,
           isLight && !skin && !isMinimal ? styles.noLegacyShadow : null,
           tint ? tint.dock : null,
+          scroller && { maxWidth: 540, borderRadius: 0, backgroundColor: "#000" },
         ]}
       >
-        <NavPillSurface />
-        {tint ? (
+        {!scroller && <NavPillSurface />}
+        {tint && !scroller ? (
           <KeepDarkScope>
             <View pointerEvents="none" style={[tint.surface, skin ? { borderRadius: skin.square ? 0 : skin.barBorder.borderRadius } : null]} />
           </KeepDarkScope>
@@ -1177,6 +1181,7 @@ const styles = StyleSheet.create({
   revealHandleLight: {
     backgroundColor: "#000",
   },
+  scrollerLabel: { color: "#fff", fontWeight: "600", fontSize: 10, lineHeight: 13, marginTop: 3 },
   outerWrap: {
     position: "absolute",
     bottom: -TAB_BAR_DROP,
@@ -1230,14 +1235,6 @@ const styles = StyleSheet.create({
   },
   // Web: drop-shadow only on the active icon — inactive tabs stay flat/dim.
   activeGlow: glowIcon("#FFFFFF", 8, 0.55),
-  // Colourful: the lit tab glows pink.
-  activeColourful: glowIcon("#ff4fa3", 10, 0.75),
-  centerColourful: {
-    borderRadius: 18,
-    backgroundColor: "transparent",
-    borderColor: "rgba(255, 255, 255, 0.35)",
-    overflow: "hidden",
-  },
   // A drag lifts the icon off the pill: give it a fill so it reads as held,
   // inset like the pill's own padding so the pill's edge never cuts it off.
   liftedFill: {

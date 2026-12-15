@@ -25,6 +25,15 @@ beforeEach(() => {
 });
 afterEach(() => { act(() => tree?.unmount()); });
 
+it.each(['android', 'ios'])('%s keeps the dark feed pill opaque inside its rim', os => {
+  (Platform as any).OS = os;
+  act(() => { tree = create(<NavPillSurface opaque borderRadius={12} />); });
+  expect(tree.root.findAllByType('FrostedPill' as any)).toHaveLength(0);
+  const views = tree.root.findAllByType('View' as any).map(view => flatten(view.props.style));
+  expect(views[0]).toMatchObject({ backgroundColor: '#18181B', borderRadius: 12 });
+  expect(views[1]).toMatchObject({ borderWidth: 1, borderRadius: 12 });
+});
+
 it('Android uses shared frost with the same tint and geometry', () => {
   act(() => { tree = create(<NavPillSurface />); });
   const views = tree.root.findAllByType('View' as any).map(view => flatten(view.props.style));

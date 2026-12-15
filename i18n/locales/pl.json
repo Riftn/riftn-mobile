@@ -16404,6 +16404,7 @@
     "list": "Wystaw",
     "listHint": "Podpisanie jest bezpłatne. Pierwsza sprzedaż z kolekcji wymaga jednorazowej zgody.",
     "offerHint": "Podpisanie jest bezpłatne. Twoje tokeny zostają w portfelu, dopóki posiadacz nie zaakceptuje.",
+    "dhbPausedNote": "Cena jest w starych DHB, których teraz nie da się wysłać, więc nikt nie może tego kupić. Anuluj i wystaw ponownie w {{coin}}.",
     "viewOnly": "Kupowanie i sprzedawanie NFT nie jest dostępne w tej aplikacji.",
     "tradeOnWeb": "Handluj na riftn.com",
     "feesFootnote": "Opłaty: 2% lub 1% przy płatności tokenami. Każda transakcja to jedna wymiana w łańcuchu."

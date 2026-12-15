@@ -16292,6 +16292,7 @@
     "list": "Dol",
     "listHint": "Tandha tangan gratis. Dodolan pisanan saka koleksi njaluk sampeyan nyetujoni sepisan.",
     "offerHint": "Tandha tangan gratis. Token-mu tetep ing dompetmu nganti sing nduwe nampa.",
+    "dhbPausedNote": "Regané nganggo DHB lawas, sing saiki ora bisa dikirim, dadi ora ana sing bisa tuku. Batalna lan pasang manèh nganggo {{coin}}.",
     "viewOnly": "Tuku lan dol NFT ora kasedhiya ing aplikasi iki.",
     "tradeOnWeb": "Dagang ing riftn.com",
     "feesFootnote": "Biaya: 2%, utawa 1% yen mbayar nganggo token. Saben dagang iku siji swap on-chain.",

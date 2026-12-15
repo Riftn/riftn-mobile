@@ -16568,6 +16568,7 @@
     "sendOffer": "Hantar tawaran",
     "listHint": "Menandatangani adalah percuma. Jualan pertama daripada koleksi meminta anda meluluskannya sekali.",
     "offerHint": "Menandatangani adalah percuma. Token anda kekal dalam dompet anda sehingga pemegang menerima.",
+    "dhbPausedNote": "Diberi harga dalam DHB lama, yang tidak boleh dihantar sekarang, jadi tiada siapa boleh membelinya. Batalkan dan senaraikan semula dalam {{coin}}.",
     "viewOnly": "Membeli dan menjual NFT tidak tersedia dalam aplikasi ini.",
     "tradeOnWeb": "Berdagang di riftn.com",
     "feesFootnote": "Yuran: 2%, atau 1% apabila membayar dengan token. Setiap dagangan ialah satu tukaran di rantaian.",

@@ -19,7 +19,7 @@ import { useEvent } from "expo";
 import { useTranslation } from "react-i18next";
 import { VideoView } from "expo-video";
 import { NavigationContext } from "@react-navigation/native";
-import { ButtonLoader } from "../DeHubLoader";
+import LiveBufferRing from "../LiveViewer/LiveBufferRing";
 import SmartImage from "./SmartImage";
 import Icon from "../ui/Icon";
 import { sharedLivePlayerHolders, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
@@ -174,7 +174,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       surfaceType="textureView"
       />}
       {showLoader && !waitingTooLong && (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}><ButtonLoader size={28} /></View>
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}><LiveBufferRing size={52} /></View>
       )}
       {(broadcastPaused || (showLoader && waitingTooLong) || status === 'error') && (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.feedback]}>

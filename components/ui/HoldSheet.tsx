@@ -1,3 +1,4 @@
+import ReplyTarget, { type Target } from "../Chat/ReplyTarget";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, Modal, Platform, Pressable, ScrollView, useWindowDimensions, StyleSheet, BackHandler, Keyboard } from "react-native";
 import Animated, {
@@ -13,15 +14,6 @@ import { useAppTheme } from "../../context/ThemeContext";
 import MessageSurface from "../DM/MessageSurface";
 import MessageActionLayer from "../Chat/MessageActionLayer";
 import Icon, { type IconName } from "./Icon";
-
-/**
- * The hold menu for a chat line or a comment: the held row stays where it is,
- * unframed (nothing is redrawn), everything above and below it dims, the list slides up
- * so the row clears a glass bottom sheet, and the sheet carries the reactions
- * and the actions. The old menus drew a second card of the row over the real
- * one, which on Android (no blur) read as the message twice.
- * Used by live chat and comments. Mirrors dehubweb ChatHoldSheet.
- */
 
 export interface HoldLayout {
   x: number;
@@ -49,6 +41,7 @@ export interface HoldReactionChip {
 }
 
 interface HoldSheetProps {
+  preview?: Target;
   visible: boolean;
   layout: HoldLayout | null;
   onClose: () => void;
@@ -123,7 +116,7 @@ export default function HoldSheet(props: HoldSheetProps) {
   if (Platform.OS === "android" && props.inline && props.keyboardInset !== undefined) {
     if (!props.visible) return null;
     return (
-      <MessageActionLayer row={props.layout} keyboardInset={props.keyboardInset} onClose={props.onClose} radius={28}>
+      <MessageActionLayer replyDrawer={!!props.preview} row={props.layout} keyboardInset={props.keyboardInset} onClose={props.onClose} radius={28}>
         <HoldActions shown={props} anchored />
       </MessageActionLayer>
     );
@@ -139,7 +132,7 @@ function SlidingHoldSheet(props: HoldSheetProps) {
   const snap = useRef(props);
   if (visible) snap.current = props;
   const shown = visible ? props : snap.current;
-  let layout = shown.layout;
+  let layout = shown.preview ? null : shown.layout;
   // A row that could not be measured comes in as an empty box: treat it as unknown.
   if (layout && !(layout.height > 0)) layout = null;
   const { t } = useTranslation();
@@ -229,7 +222,7 @@ function SlidingHoldSheet(props: HoldSheetProps) {
     <Layer inline={!!inline} closing={!visible} visible={!fullyClosed} rootRef={rootRef} onRootLayout={measureOrigin} onClose={onClose} onDismiss={onDismiss}>
       {/* Dim everything but the held row: one wash above it, one below. */}
       <Pressable style={{ flex: 1 }} onPress={visible ? onClose : undefined} accessibilityRole="button" accessibilityLabel={t("common.close")}>
-        {layout ? (
+        {shown.preview ? null : layout ? (
           <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }, overlayStyle]}>
             {/* The washes run past the screen edges so the slide never opens a gap. */}
             <Animated.View
@@ -282,16 +275,22 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
     ? (accent[0] * 0.299 + accent[1] * 0.587 + accent[2] * 0.114 > 150 ? "#000000" : "#ffffff")
     : isLight ? "#ffffff" : "#000000";
 
-  const mainTiles = tiles.filter((tile) => !tile.secondary);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => { if (!shown.visible) setExpanded(false); }, [shown.visible]);
+  const reply = shown.preview && tiles.find(tile => tile.key === "reply");
+  const compact = !!reply && !expanded;
+  const mainTiles = tiles.filter(tile => !tile.secondary && (!compact || tile === reply));
   const sideTiles = tiles.filter((tile) => tile.secondary);
   const cols = Math.min(Math.max(mainTiles.length, 1), 4);
-  const ActionRow = scrollActions ? ScrollView : View;
+  const scroll = scrollActions && !compact;
+  const ActionRow = scroll ? ScrollView : View;
   const actionRowPadding = summary ? 6 : reactions && onReaction ? 10 : 0;
   return (
     <View style={{ borderRadius: 28, overflow: "hidden", borderWidth: 1, borderColor: rgba(ink, 0.12), paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16 }}>
-      {!anchored && <MessageSurface radius={28} />}
+      {!anchored && <MessageSurface radius={28} material={shown.preview ? false : undefined} />}
       {!anchored && <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: rgba(ink, 0.3), marginBottom: 12 }} />}
 
+      {shown.preview && <ReplyTarget {...shown.preview} close={shown.onClose} />}
       {reactions && onReaction && (
         <View style={{ flexDirection: "row", justifyContent: "space-between", paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: rgba(ink, 0.1) }}>
           {reactions.map((r) => (
@@ -346,15 +345,15 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
       {meta ? <Text numberOfLines={anchored ? 1 : undefined} style={{ color: rgba(ink, 0.7), fontSize: 12, paddingHorizontal: 8, paddingTop: 8 }}>{meta}</Text> : null}
       {mainTiles.length > 0 && (
         <ActionRow
-          style={scrollActions
+          style={scroll
             ? { marginHorizontal: -4 }
             : { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4, paddingTop: actionRowPadding }}
-          {...(scrollActions ? { horizontal: true, keyboardShouldPersistTaps: "always" as const, contentContainerStyle: { paddingTop: actionRowPadding } } : {})}
+          {...(scroll ? { horizontal: true, keyboardShouldPersistTaps: "always" as const, contentContainerStyle: { paddingTop: actionRowPadding } } : {})}
         >
           {mainTiles.map((tile) => {
             const fg = tile.prime ? primeInk : tile.destructive ? "#f87171" : inkColor;
             const face = {
-              borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: scrollActions ? 8 : 4,
+              borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: scroll ? 8 : 4,
               alignItems: "center" as const, gap: 6,
             };
             const label = (
@@ -364,7 +363,7 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
               </>
             );
             return (
-              <View key={tile.key} style={scrollActions
+              <View key={tile.key} style={scroll
                 ? { minWidth: 76, padding: 4 }
                 : { width: `${100 / cols}%`, padding: 4 }}>
                 {tile.prime ? (
@@ -403,7 +402,13 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
       )}
 
       {/* Pin, Ban, Delete: wide pills under the tiles, as in the picked design. */}
-      {sideTiles.length > 0 && (
+      {compact && tiles.length > 1 && (
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("communities.pinnedMore")}
+          onPress={() => setExpanded(true)} style={{ height: 44, alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: inkColor }}>{t("communities.pinnedMore")}</Text>
+        </TouchableOpacity>
+      )}
+      {!compact && sideTiles.length > 0 && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4, paddingTop: 4 }}>
           {sideTiles.map((tile) => {
             const fg = tile.destructive ? "#f87171" : inkColor;

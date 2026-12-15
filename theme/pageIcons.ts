@@ -17,5 +17,6 @@ const PAGE_ICONS: Record<string, { settings: number; features: number }> = {
 };
 
 export function themePageIcon(theme: string, key: 'settings' | 'features'): number {
+  if (theme === 'scroller') theme = 'minimal';
   return (PAGE_ICONS[theme] ?? PAGE_ICONS.system)[key];
 }
