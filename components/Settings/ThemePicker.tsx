@@ -8,6 +8,7 @@
  * never read from the active theme, so every sample shows its own theme and
  * not the current one. Keep the palette in step with web's THEME_SWATCHES.
  */
+import { isBuildingTheme, SCROLLER_NAME } from '../../theme/buildingTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Platform,
@@ -21,6 +22,7 @@ import {
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
 import { useTranslation } from 'react-i18next';
+import { scrollerColor } from '../../theme/scrollerColors';
 import { useAppTheme } from '../../context/ThemeContext';
 import { APP_THEMES, type AppThemeName } from '../../theme/colors';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -62,6 +64,7 @@ const SWATCHES: Record<AppThemeName, Swatch> = {
   lavalamp: { page: '#120704', image: require('../../assets/theme-previews/lavalamp.webp'), ...GLASS },
   winter: { page: '#05070a', image: require('../../assets/theme-previews/winter.webp'), ...GLASS },
   war: { page: '#060a09', image: require('../../assets/theme-previews/war.webp'), bento: 'rgba(14,20,18,0.82)', border: 'rgba(79,227,224,0.4)', line: 'rgba(214,208,190,0.9)', faint: 'rgba(79,227,224,0.3)', accent: '#4fe3e0', square: true },
+  scroller: { edge: true, page: '#000000', bento: '#1c1c1e', border: '#333333', line: '#ffffff', faint: '#888888', accent: '#c1ff39' },
   osaka: { page: '#0a0812', image: require('../../assets/theme-previews/osaka.webp'), bento: 'rgba(17,14,28,0.8)', border: 'rgba(255,111,181,0.28)', line: 'rgba(236,233,245,0.9)', faint: 'rgba(176,170,196,0.35)', accent: '#ff6fb5' },
   island: { page: '#1a2a4a', image: require('../../assets/theme-previews/island.webp'), bento: 'rgba(220,245,255,0.16)', border: 'rgba(255,255,255,0.4)', line: 'rgba(255,255,255,0.9)', faint: 'rgba(255,255,255,0.4)', accent: '#ff7a8a' },
   hacker: { page: '#000000', image: require('../../assets/theme-previews/hacker.webp'), bento: 'rgba(0,8,3,0.88)', border: 'rgba(57,255,136,0.45)', line: 'rgba(57,255,136,0.95)', faint: 'rgba(57,255,136,0.28)', accent: '#39ff88', square: true },
@@ -72,6 +75,7 @@ const SWATCHES: Record<AppThemeName, Swatch> = {
 /** The selection ring in the active theme's own language, as web's picker rules draw it. */
 export const RING: Partial<Record<AppThemeName, string>> = {
   war: '#4fe3e0',
+  scroller: '#C1FF39',
   osaka: 'rgba(255,111,181,0.8)',
   jungle: 'rgba(140,190,90,0.8)',
   hacker: '#39ff88',
@@ -130,7 +134,9 @@ export const ThemeSample: React.FC<{
   height?: number;
 }> = ({ value, label, active, ring, onPress, width = CARD_W, height = CARD_H }) => {
   const { t } = useTranslation();
-  const s = SWATCHES[value];
+  const { themeHues } = useAppTheme();
+  const base = SWATCHES[value];
+  const s = value === 'scroller' ? { ...base, accent: scrollerColor(themeHues.scroller).hex } : base;
   const [previewUri, setPreviewUri] = useState<string>();
   useEffect(() => {
     if (Platform.OS !== 'android' || !s.image) return;
@@ -151,7 +157,7 @@ export const ThemeSample: React.FC<{
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={value === 'colourful' ? `${label}: Building` : label}
+      accessibilityLabel={isBuildingTheme(value) ? `${label}: Building` : label}
       style={{ alignItems: 'center', width }}
     >
       {/* The ring sits outside the sample with a gap, as web's ring-offset
@@ -225,7 +231,7 @@ export const ThemeSample: React.FC<{
             <View style={{ width: 10, height: 6, borderRadius: s.square ? 0 : 2, backgroundColor: s.accent }} />
           </View>
         </View>
-        {value === 'colourful' && (
+        {isBuildingTheme(value) && (
           <Text style={{ position: 'absolute', top: 4, right: 4, color: '#fff', backgroundColor: '#18181b', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 7, paddingVertical: 2, fontSize: 10, fontWeight: '600' }}>{t('settings.themeBuilding')}</Text>
         )}
       </View>
@@ -241,10 +247,13 @@ export const ThemeSample: React.FC<{
   );
 };
 
-const ThemePicker: React.FC = () => {
+const setupThemes = APP_THEMES.filter(value => !isBuildingTheme(value));
+
+const ThemePicker: React.FC<{ appearance?: boolean }> = ({ appearance = false }) => {
+  const choices = appearance ? APP_THEMES : setupThemes;
   const { t } = useTranslation();
-  const { theme, themeChoice, setTheme } = useAppTheme();
-  const ring = RING[theme] ?? '#ffffff';
+  const { theme, themeChoice, setTheme, colors } = useAppTheme();
+  const ring = theme === 'scroller' ? colors.accent : RING[theme] ?? '#ffffff';
   const scroller = useRef<ScrollView>(null);
   const opened = useRef(false);
 
@@ -255,10 +264,10 @@ const ThemePicker: React.FC = () => {
       if (opened.current) return;
       opened.current = true;
       const width = e.nativeEvent.layout.width;
-      const x = BENTO_PAD + APP_THEMES.indexOf(themeChoice) * (CARD_W + GAP) - (width - CARD_W) / 2;
+      const x = BENTO_PAD + choices.indexOf(themeChoice) * (CARD_W + GAP) - (width - CARD_W) / 2;
       if (x > 0) scroller.current?.scrollTo({ x, animated: false });
     },
-    [themeChoice],
+    [themeChoice, choices],
   );
 
   return (
@@ -272,11 +281,11 @@ const ThemePicker: React.FC = () => {
       style={{ marginHorizontal: -BENTO_PAD }}
       contentContainerStyle={{ gap: GAP, paddingHorizontal: BENTO_PAD, paddingBottom: 8 }}
     >
-      {APP_THEMES.map((value) => (
+      {choices.map((value) => (
         <ThemeSample
           key={value}
           value={value}
-          label={t(value === 'system-light' ? 'settings.systemLight' : `settings.${value}`)}
+          label={value === 'scroller' ? SCROLLER_NAME : t(value === 'system-light' ? 'settings.systemLight' : `settings.${value}`)}
           active={themeChoice === value}
           ring={ring}
           onPress={() => setTheme(value)}
@@ -286,6 +295,5 @@ const ThemePicker: React.FC = () => {
   );
 };
 
-// No props: it only needs to render again when the theme or language does,
-// not each time Appearance does (a sheet opening, a slider tick).
+// Keep slider ticks and unrelated sheet changes out of the preview strip.
 export default React.memo(ThemePicker);

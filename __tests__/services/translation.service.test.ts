@@ -32,7 +32,7 @@ describe('services/translation.service', () => {
     it('rejects cached and fresh Han translations for a non-Han target', async () => {
       const text = 'The data is solid, but it shows the opposite.';
       const wrong = '数据很可靠，但情况正好相反。';
-      storage.set('dehub-translation-cache-v4', JSON.stringify([
+      storage.set('dehub-translation-cache-v5', JSON.stringify([
         [`${text}::en`, { translatedText: wrong, sourceLang: 'en' }],
       ]));
       mockInvoke.mockResolvedValueOnce({ data: { translatedText: wrong }, error: null })
@@ -159,7 +159,7 @@ describe('services/translation.service', () => {
     it('retries a stored chat echo and does not cache a second unconfirmed echo', async () => {
       const text = 'I guess four hours of sleep is enough.';
       const echo = { translatedText: text, sourceLang: 'auto', sameLanguage: true };
-      storage.set('dehub-translation-cache-v4', JSON.stringify([[`${text}::tr`, echo]]));
+      storage.set('dehub-translation-cache-v5', JSON.stringify([[`${text}::tr`, echo]]));
       mockInvoke.mockResolvedValueOnce({ data: { translatedText: text }, error: null })
         .mockResolvedValueOnce({ data: { translatedText: 'Sanırım dört saat uyku yeterli.' }, error: null });
       const { translateText } = loadService();
@@ -267,7 +267,7 @@ describe('services/translation.service', () => {
       jest.advanceTimersByTime(1000);
       jest.useRealTimers();
 
-      expect(storage.getString('dehub-translation-cache-v4')).toBeTruthy();
+      expect(storage.getString('dehub-translation-cache-v5')).toBeTruthy();
 
       // A relaunch: fresh module state, same storage.
       const relaunched = loadService();
@@ -278,7 +278,7 @@ describe('services/translation.service', () => {
     });
 
     it('refetches a translation stored by the old provider policy', async () => {
-      const legacyKey = 'dehub-translation-cache-v3';
+      const legacyKey = 'dehub-translation-cache-v4';
       storage.set(legacyKey, JSON.stringify([
         ['Hola::tr', { translatedText: 'Stale answer', sourceLang: 'es' }],
       ]));
@@ -291,7 +291,7 @@ describe('services/translation.service', () => {
     });
 
     it('starts empty rather than throwing on a corrupt blob', async () => {
-      storage.set('dehub-translation-cache-v4', '{not json');
+      storage.set('dehub-translation-cache-v5', '{not json');
       mockInvoke.mockResolvedValue({ data: { translatedText: 'Merhaba' }, error: null });
 
       const { translateText } = loadService();

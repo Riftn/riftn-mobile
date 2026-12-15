@@ -1,11 +1,4 @@
-/**
- * "Ask AI" from somebody else's profile (the ⋮ menu).
- *
- * The menu row swaps the menu for these rows in place. Each row hands a
- * ready-made ask about this person to the Assistant, which opens a fresh chat
- * and sends it at once. It answers with its usual confirm cards (follow, react
- * to every post), so nothing happens until the person taps. Same rows as web.
- */
+import type { ProfileAsk } from "./useProfileChat";
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, Image } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -48,7 +41,7 @@ interface Props {
   isFollowing: boolean;
   postsCount?: number | null;
   onBack: () => void;
-  onAsk: (prompt: string) => void;
+  onAsk: (ask: ProfileAsk) => void;
 }
 
 export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, postsCount, onBack, onAsk }: Props) {
@@ -95,7 +88,7 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
   const submit = () => {
     const q = question.trim();
     if (!q) return;
-    onAsk(t('profileAskAi.promptAbout', { handle, question: q, defaultValue: 'About {{handle}}: {{question}}' }));
+    onAsk({ handle, prompt: t('profileAskAi.promptAbout', { handle, question: q, defaultValue: 'About {{handle}}: {{question}}' }) });
   };
 
   return (
@@ -128,7 +121,7 @@ export default function ProfileAskAiRows({ username, avatarUrl, isFollowing, pos
           <TouchableOpacity
             key={a.key}
             testID={`ask-ai-${a.key}`}
-            onPress={() => onAsk(a.prompt)}
+            onPress={() => onAsk({ prompt: a.prompt, handle, key: a.key })}
             activeOpacity={0.8}
             className="flex-row items-center px-3 py-3 rounded-2xl mb-1.5"
             style={primary

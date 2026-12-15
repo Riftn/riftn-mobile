@@ -1192,8 +1192,13 @@ export async function getRankedSuggestions(
   const res = await apiClient.get<any>(`/suggested-accounts?${params}`, { isAuthRequired: true });
   const wrapper = res?.data ?? res;
   const result = wrapper?.result ?? wrapper;
-  const items: SuggestedAccount[] = Array.isArray(result?.items) ? result.items : [];
-  return { items, nextCursor: typeof result?.nextCursor === "string" ? result.nextCursor : null };
+  // Only an explicit null means the ranked list is exhausted. An error
+  // envelope or an unranked response must not permanently stop pagination.
+  if (!Array.isArray(result?.items) ||
+      (result.nextCursor !== null && (typeof result.nextCursor !== "string" || !result.nextCursor))) {
+    throw new Error("Invalid ranked suggestions page");
+  }
+  return { items: result.items, nextCursor: result.nextCursor };
 }
 
 export interface RepostItem {

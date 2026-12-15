@@ -13,7 +13,7 @@ import type { AppThemeName } from './colors';
  * border.
  */
 export interface ThemeSkin {
-  material?: 'glass';
+  material?: 'glass' | 'solid';
   /** How much of the theme colour tintSkin mixes in, and the card veil's opacity.
    *  Horror keeps its cards black iron with only a breath of crimson. */
   tint?: { pill: number; card: number; cardAlpha: number };
@@ -119,6 +119,20 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
     centre: { ...glass.centre, borderRadius: 12, borderColor: 'rgba(225,255,255,0.5)' },
     tabIcon: '#B8D5D8',
     barIcon: '#B8D5D8',
+  },
+  scroller: {
+    ...glass,
+    material: 'solid',
+    page: '#000000',
+    card: { backgroundColor: '#1C1C1E', borderRadius: 16 },
+    strip: { backgroundColor: '#000000', borderRadius: 12 },
+    stripActive: { backgroundColor: '#262628', borderRadius: 12 },
+    tabIcon: '#FFFFFF', tabIconActive: '#C1FF39',
+    barFill: { backgroundColor: '#000000' },
+    barBorder: { borderRadius: 0 },
+    barIcon: '#FFFFFF', barIconActive: '#FFFFFF',
+    centre: { backgroundColor: '#C1FF39', borderRadius: 12 },
+    centreIcon: '#000000', glow: null,
   },
   cosmic: { ...glass, page: '#040407' },
   hazy: { ...glass, page: '#0A0714' },

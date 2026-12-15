@@ -1,3 +1,5 @@
+import * as DocumentPicker from "expo-document-picker";
+import { isAllowedAttachment } from "../libs/attachments";
 import { usePanelScrollEvents } from "../hooks/useFeedScrollLifecycle";
 import { createUnreadJumpCount } from "../libs/unreadJumpCount";
 import { chatListWindow } from "../libs/chatListWindow";
@@ -283,7 +285,7 @@ const LiveChatScreen: React.FC = () => {
    * the send is held until then, so a failed upload costs the picture and not
    * the caption the reader had already typed.
    */
-  const [attachment, setAttachment] = useState<{ uri: string; url?: string } | null>(null);
+  const [attachment, setAttachment] = useState<{ uri: string; url?: string; name?: string; mime?: string } | null>(null);
   const [attachmentBusy, setAttachmentBusy] = useState(false);
   /** Identifies the pick an upload belongs to, so a replaced one cannot win. */
   const attachmentToken = useRef(0);
@@ -666,25 +668,48 @@ const LiveChatScreen: React.FC = () => {
    * HEIC — an uncropped pick was rejected at the edge with a message nobody
    * would have understood.
    */
-  const attachUri = useCallback(async (uri: string) => {
+  const attachUri = useCallback(async (uri: string, file?: { name: string; mime: string }) => {
     const token = ++attachmentToken.current;
-    setAttachment({ uri });
+    setAttachment({ uri, ...file });
     setAttachmentBusy(true);
     try {
       const name = uri.split("/").pop() || "photo.jpg";
-      const { url } = await uploadLiveChatImage(uri, "image/jpeg", name, myAddress);
+      const { url } = await uploadLiveChatImage(uri, file?.mime ?? "image/jpeg", file?.name ?? name, myAddress);
       // A second pick while this one was in flight owns the composer now.
       if (token !== attachmentToken.current) return;
-      setAttachment({ uri, url });
+      setAttachment({ uri, url, ...file });
     } catch (e) {
       console.error("[LiveChat] image upload failed", e);
       if (token !== attachmentToken.current) return;
       setAttachment(null);
-      toastError(t("liveChat.attachFailed", "Couldn't send that photo."));
+      toastError(t("liveChat.fileFailed", "Could not upload this attachment."));
     } finally {
       if (token === attachmentToken.current) setAttachmentBusy(false);
     }
   }, [myAddress, t]);
+
+  const handlePickFile = useCallback(async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true });
+      if (result.canceled) return;
+      const { uri, name, mimeType, size } = result.assets[0];
+      const mime = mimeType === "audio/x-m4a" ? "audio/mp4" : mimeType || "application/octet-stream";
+      const video = ["video/quicktime", "video/mp4", "video/webm"].includes(mime);
+      const audio = ["audio/mp4", "audio/webm", "audio/mpeg", "audio/ogg"].includes(mime);
+      if (!video && !audio && !isAllowedAttachment(name)) {
+        toastError(t("liveChat.invalidFile", "Choose a supported video, audio file or document."));
+        return;
+      }
+      const limit = video ? 25 : 10;
+      if (size === 0 || (size && size > limit * 1024 * 1024)) {
+        toastError(t("liveChat.fileSize", { defaultValue: "Choose a non-empty file up to {{size}} MB.", size: limit }));
+        return;
+      }
+      await attachUri(uri, { name, mime: video || audio ? mime : "application/octet-stream" });
+    } catch {
+      toastError(t("liveChat.fileFailed", "Could not upload this attachment."));
+    }
+  }, [attachUri, t]);
 
   const handlePickImage = useCallback(async () => {
     await runWithPermissions(["photos"], async () => {
@@ -751,7 +776,7 @@ const LiveChatScreen: React.FC = () => {
         const media: SendMessagePayload = {
           content,
           messageType: "media",
-          media: [{ url: attachment.url, type: "image", mimeType: "image/jpeg" }],
+          media: [{ url: attachment.url, type: "image", mimeType: attachment.mime ?? "image/jpeg" }],
         };
         if (replyTo) media.replyTo = replyTo;
         if (!(await sendMessage(media))) return false;
@@ -1177,7 +1202,6 @@ const LiveChatScreen: React.FC = () => {
     [hiddenLines, focusMessage, t],
   );
 
-  const replyingId = replyingTo?._id;
   const renderItem = useCallback(
     ({ item }: ListRenderItemInfo<ListItem>) => {
       if (item.type === "date") {
@@ -1203,7 +1227,6 @@ const LiveChatScreen: React.FC = () => {
           onLongPress={handleLongPress}
           onReplyPress={handleReplyPress}
           highlighted={highlightedId === msg._id}
-          replying={replyingId === msg._id}
           onDownvote={downvoteFor(msg)}
         />
         </SwipeToReply>
@@ -1226,7 +1249,6 @@ const LiveChatScreen: React.FC = () => {
       handleLongPress,
       handleReplyPress,
       highlightedId,
-      replyingId,
       downvoteFor,
       cancelTabSwipe,
     ]
@@ -1539,6 +1561,8 @@ const LiveChatScreen: React.FC = () => {
             slowMode={room?.slowMode}
             slowModeSeconds={room?.slowModeSeconds}
             onGifPress={() => setShowGifPicker(true)}
+            onPickFile={handlePickFile}
+            attachmentName={attachment?.name}
             onPickImage={handlePickImage}
             onPasteImage={handlePasteImage}
             attachmentUri={attachment?.uri ?? null}

@@ -16343,6 +16343,7 @@
     "list": "Listează",
     "listHint": "Semnarea este gratuită. Prima vânzare dintr-o colecție îți cere să o aprobi o dată.",
     "offerHint": "Semnarea este gratuită. Tokenurile rămân în portofel până când deținătorul acceptă.",
+    "dhbPausedNote": "Prețul este în DHB vechi, care nu poate fi trimis acum, așa că nimeni nu îl poate cumpăra. Anulează și listează din nou în {{coin}}.",
     "viewOnly": "Cumpărarea și vânzarea de NFT-uri nu sunt disponibile în această aplicație.",
     "tradeOnWeb": "Tranzacționează pe riftn.com",
     "feesFootnote": "Comisioane: 2% sau 1% la plata în tokenuri. Fiecare tranzacție este un singur swap on-chain.",

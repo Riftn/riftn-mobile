@@ -12,7 +12,7 @@
  *    not a settings change.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Alert } from 'react-native';
+import { View, Text, Alert, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Slider from '@react-native-community/slider';
 import LanguageSelectModal from './LanguageSelectModal';
@@ -41,7 +41,7 @@ import ThemePicker from './ThemePicker';
 import LoginLookPicker from './LoginLookPicker';
 import ArrivalLookPicker from './ArrivalLookPicker';
 import { ChatTextSizePicker, useChatTextSizeLabels } from '../LiveChat/ChatTextSizeButton';
-import ThemeColorPicker from './ThemeColorPicker';
+import ThemeColorPicker, { ScrollerColors } from './ThemeColorPicker';
 import { hasThemeColor } from '../../theme/themeColor';
 import { useAppPrefs, setAppPref } from '../../hooks/useAppPrefs';
 import { isChatDeleteChoice } from '../../libs/chatDeleteChoice';
@@ -66,7 +66,7 @@ import { toastSuccess } from '../../libs/toast';
 const AppearancePanel: React.FC = () => {
   const { t } = useTranslation();
   const prefs = useAppPrefs();
-  const { colors } = useAppTheme();
+  const { colors, themeChoice } = useAppTheme();
   const { pref: dataSaverPref } = useDataSaver();
   const highQuality = useHighQualityImages();
   const { shortsEnabled, setShortsEnabled, saving: savingShorts } = useShortsEnabled();
@@ -149,6 +149,7 @@ const AppearancePanel: React.FC = () => {
     { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
     { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
   ];
+  const navCentre = prefs.navCentre === 'theme' ? (themeChoice === 'colourful' ? 'camera' : 'plus') : prefs.navCentre;
   const navCentreOptions = [
     { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
     { value: 'camera', label: t('settings.navCentreCamera', 'Camera'), description: t('settings.navCentreCameraDesc', 'A camera. Tapping it still opens Create') },
@@ -197,14 +198,14 @@ const AppearancePanel: React.FC = () => {
       <SettingsAnchor id="theme">
         <View className="mt-4">
           <SectionLabel label={t('settings.theme')} />
-          <ThemePicker />
+          <ThemePicker appearance />
         </View>
       </SettingsAnchor>
 
       {/* Web's Theme Color, for the themes whose backdrop takes a colour. */}
       {hasThemeColor(prefs.theme) ? (
         <SettingsAnchor id="theme-color">
-          <ThemeColorPicker theme={prefs.theme} />
+          {prefs.theme === 'scroller' ? <ScrollerColors /> : <ThemeColorPicker theme={prefs.theme} />}
         </SettingsAnchor>
       ) : null}
 
@@ -360,12 +361,26 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
+        {Platform.OS !== 'android' && (
+          <>
+            <SettingsAnchor id="bottom-bar-shrink">
+              <SettingsToggleRow
+                icon="House"
+                label={t('settings.navShrink', 'Shrink bottom bar on scroll')}
+                description={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
+                value={prefs.navShrink}
+                onValueChange={(v) => setAppPref('navShrink', v)}
+              />
+            </SettingsAnchor>
+            <Divider />
+          </>
+        )}
         <SettingsAnchor id="bottom-bar-middle">
           <SettingsLinkRow
-            icon={prefs.navCentre === 'camera' ? 'Camera' : 'Plus'}
+            icon={navCentre === 'camera' ? 'Camera' : 'Plus'}
             label={t('settings.navCentre', 'Middle button')}
             description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
-            value={navCentreOptions.find((o) => o.value === prefs.navCentre)?.label}
+            value={navCentreOptions.find((o) => o.value === navCentre)?.label}
             onPress={() => setNavCentreModalVisible(true)}
           />
         </SettingsAnchor>
@@ -585,7 +600,7 @@ const AppearancePanel: React.FC = () => {
         visible={navCentreModalVisible}
         onClose={() => setNavCentreModalVisible(false)}
         title={t('settings.navCentre', 'Middle button')}
-        value={prefs.navCentre}
+        value={navCentre}
         options={navCentreOptions}
         onSelect={(value) => {
           if (value === 'plus' || value === 'camera') setAppPref('navCentre', value);

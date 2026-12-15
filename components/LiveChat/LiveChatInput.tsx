@@ -75,6 +75,8 @@ interface LiveChatInputProps {
   slowModeSeconds?: number;
   onGifPress?: () => void;
   /** Opens the photo library. The screen owns the pick, upload and send. */
+  onPickFile?: () => void;
+  attachmentName?: string;
   onPickImage?: () => void;
   /** Sends the copied picture on the clipboard, as the DM composer does. */
   onPasteImage?: () => void;
@@ -101,6 +103,8 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
   slowMode,
   slowModeSeconds = 5,
   onGifPress,
+  onPickFile,
+  attachmentName,
   onPickImage,
   onPasteImage,
   attachmentUri,
@@ -403,8 +407,9 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
 
       {attachmentUri && !recorder.isRecording && !uploadingVoice && (
         <View className="px-4 pt-2">
-          <View className="w-16 h-16 rounded-xl overflow-hidden bg-theme-neutrals-800">
-            <SmartImage source={{ uri: attachmentUri }} recyclingKey={attachmentUri} style={{ width: 64, height: 64 }} contentFit="cover" />
+          <View className="h-16 rounded-xl overflow-hidden bg-theme-neutrals-800" style={{ width: attachmentName ? "100%" : 64 }}>
+            {attachmentName ? <Text numberOfLines={2} className="px-4 py-2 text-white">{attachmentName}</Text> :
+            <SmartImage source={{ uri: attachmentUri }} recyclingKey={attachmentUri} style={{ width: 64, height: 64 }} contentFit="cover" />}
             {attachmentBusy && (
               <View className="absolute inset-0 items-center justify-center dark-surface bg-black/50">
                 <ActivityIndicator size="small" color="#F4F4F5" />
@@ -575,6 +580,10 @@ const LiveChatInput: React.FC<LiveChatInputProps> = ({
               setAttachOpen(false);
               keyboardSwap.restore();
             }}
+            onPickFile={onPickFile && (() => {
+              setAttachOpen(false);
+              setTimeout(onPickFile, 250);
+            })}
             onPickImage={handlePickImage}
             onPickGif={handlePickGif}
             onPickEmoji={handlePickEmoji}

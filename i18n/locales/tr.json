@@ -348,6 +348,13 @@
     "sampleYou": "Teşekkürler 🙌"
   },
   "comparison": {
+    "sortBy": "Sıralama",
+    "sortCategory": "Kategori",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "En çok platform",
+    "sortFewest": "En az platform",
+    "jumpCategory": "Kategoriye git",
     "title": "Riftn’i karşılaştır",
     "search": "Özellikleri ara",
     "features": "özellik",
@@ -1938,6 +1945,7 @@
     "back": "Geri",
     "listHint": "İmzalamak ücretsiz. Bir koleksiyondan ilk satışta bir kez onay istenir.",
     "offerHint": "İmzalamak ücretsiz. Tokenların, sahibi kabul edene kadar cüzdanında kalır.",
+    "dhbPausedNote": "Eski DHB ile fiyatlandırılmış; DHB şu anda gönderilemediği için kimse satın alamıyor. İptal edip {{coin}} ile yeniden listele.",
     "viewOnly": "Bu uygulamada NFT alıp satmak mümkün değil.",
     "tradeOnWeb": "riftn.com'da işlem yap",
     "feesFootnote": "Ücretler: %2, token ile ödemede %1. Her işlem zincir üzerinde tek bir takastır.",
@@ -3611,6 +3619,8 @@
     "navBarGoldDesc": "Altın kenar, altın simgeler ve hafif bir parıltı",
     "navBarBadge": "Rozet rengim",
     "navBarBadgeDesc": "Rozet kademenin rengi, örneğin Yengeç bakırı ya da Kral Kobra yeşili. Rozetin olana kadar altın",
+    "navShrink": "Kaydırırken alt çubuğu küçült",
+    "navShrinkDesc": "Ana sayfa akışında aşağı kaydırırken yalnızca Ana sayfa düğmesini göster.",
     "navCentre": "Ortadaki düğme",
     "navCentreDesc": "Alt menünün ortasındaki Oluştur düğmesi",
     "navCentrePlus": "Artı",
@@ -3659,6 +3669,7 @@
     "phoneEmailDesc": "Telefonunla ya da e-postanla giriş yapabilmek için bir e-posta ekle."
   },
   "common": {
+    "changesConfirmed": "Değişiklikler onaylandı",
     "loadMore": "Daha fazla yükle",
     "refresh": "Yenile",
     "mute": "Sesi kapat",
@@ -4316,6 +4327,16 @@
     "transferDhb": "Token transferi"
   },
   "wallet": {
+    "peer": {
+      "address": "Base üzerindeki Riftn adresiniz",
+      "balance": "Base üzerindeki USDC bakiyesi",
+      "error": "Peer açılamadı. Tekrar deneyin.",
+      "guide": "Base üzerinde USDC seçin. Satıcıya ödeme yapmadan önce ücretleri, blokeleri ve alıcı cüzdanı kontrol edin. Peer uygulaması veya tarayıcı uzantısı gerekebilir.",
+      "more": "Tüm ödeme yöntemleri",
+      "refresh": "Bakiyeyi yenile",
+      "title": "Peer ile USDC satın al",
+      "transfer": "Peer ödemeyi kontrol ettiğiniz başka bir cüzdana yaparsa USDC’yi oradan Base üzerindeki bu adrese gönderin. Göndermeden önce adresin tamamını doğrulayın. USDC satın aldığınızda Riftn tokeni satın almış olmazsınız."
+    },
     "legacyDhb": "Eski token",
     "legacyDhbHoldings": "Zincir üstü varlıklar",
     "connectUnavailable": "Cüzdan bağlama bu sürümde kullanılamıyor — bunun yerine kurtarma ifadenle geri yükle.",
@@ -8377,6 +8398,11 @@
     "image": "Bir resim gönderildi"
   },
   "liveChat": {
+    "attachFile": "Video, ses veya belge",
+    "playAttachment": "Eki oynat",
+    "fileFailed": "Bu ek yüklenemedi.",
+    "invalidFile": "Desteklenen bir video, ses dosyası veya belge seçin.",
+    "fileSize": "En fazla {{size}} MB boyutunda, boş olmayan bir dosya seçin.",
     "jumpToMentions": "Yanıtlara ve bahsetmelere git",
     "attach": "Fotoğraf, GIF veya emoji ekleyin",
     "attachTitle": "Mesajınıza ekleyin",
@@ -22113,5 +22139,20 @@
     "create": "Kazanılan NFT oluştur",
     "kind": "Kazanılan NFT",
     "kindHint": "Grubuna katılan, bir gönderiyi beğenen ya da bir ürün alan herkese ücretsiz"
+  },
+  "tokenPacks": {
+    "all": "Tüm seviyeler ({{count}}) ›",
+    "choose": "Paket seç",
+    "less": "Daha az göster",
+    "none": "Henüz rozet yok",
+    "owned": "Bakiye {{amount}}",
+    "payWith": "Ödeme yöntemi",
+    "progress": "Rozet ilerlemesi",
+    "refresh": "Fiyatı yenile",
+    "remaining": "{{tier}} için {{amount}} jeton daha gerekiyor",
+    "title": "Jeton satın al",
+    "top": "En yüksek seviyeye ulaşıldı",
+    "total": "Toplam",
+    "with": "Bu paketle"
   }
 }
