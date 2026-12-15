@@ -16310,6 +16310,7 @@
     "list": "Listoje",
     "listHint": "Nënshkrimi është falas. Shitja e parë nga një koleksion të kërkon ta miratosh një herë.",
     "offerHint": "Nënshkrimi është falas. Tokenat e tu mbeten në portofol derisa mbajtësi ta pranojë.",
+    "dhbPausedNote": "Çmimi është në DHB të vjetër, që tani nuk mund të dërgohet, ndaj askush nuk mund ta blejë. Anuloje dhe listoje sërish në {{coin}}.",
     "viewOnly": "Blerja dhe shitja e NFT-ve nuk është e disponueshme në këtë aplikacion.",
     "tradeOnWeb": "Tregto në riftn.com",
     "feesFootnote": "Tarifat: 2%, ose 1% kur paguan me tokena. Çdo tregtim është një shkëmbim në zinxhir.",

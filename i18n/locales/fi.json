@@ -16302,6 +16302,7 @@
     "list": "Listaa se",
     "listHint": "Allekirjoittaminen on ilmaista. Kokoelman ensimmäinen myynti pyytää sinua hyväksymään sen kerran.",
     "offerHint": "Allekirjoittaminen on ilmaista. Tokenisi pysyvät lompakossasi, kunnes haltija hyväksyy.",
+    "dhbPausedNote": "Hinnoiteltu vanhassa DHB:ssä, jota ei voi juuri nyt lähettää, joten kukaan ei voi ostaa sitä. Peru ja listaa uudelleen {{coin}}-valuutassa.",
     "viewOnly": "NFT:iden ostaminen ja myyminen ei ole käytettävissä tässä sovelluksessa.",
     "tradeOnWeb": "Käy kauppaa osoitteessa riftn.com",
     "feesFootnote": "Maksut: 2 %, tai 1 %, kun maksat tokeneilla. Jokainen kauppa on yksi swap ketjussa."

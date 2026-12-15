@@ -4,7 +4,7 @@ import { FEATURES, PLATFORMS, SOURCES, filterFeatures, entryFor, comparisonCover
 import { REVIEWED_FEATURE_IDS, researchedEntry } from '../../libs/platform-comparison-research';
 import { RIVAL_ROWS } from '../../libs/platform-comparison-rival-inventory';
 import { NEW_ROWS, PEER_UPDATES, RIFTN_UPDATES } from '../../libs/platform-comparison-updates';
-import { inComparisonView } from '../../libs/platform-comparison-views';
+import { comparisonPlatform, inComparisonView } from '../../libs/platform-comparison-views';
 
 describe('platform comparison catalogue', () => {
   it('includes every requested competitor exactly once', () => {
@@ -86,4 +86,11 @@ it('distinguishes Bluesky Live Now links from hosted video', () => {
   const live = FEATURES.find(feature => feature.id === 'live')!;
   expect(entryFor(live, 'bluesky')).toMatchObject({ source: 'bsky2026', status: 'ecosystem' });
   expect(SOURCES.bsky2026.url).toMatch(/^https:\/\/bsky\.social\//);
+});
+
+it('opens all platforms unless a valid comparison link selects one', () => {
+  expect(comparisonPlatform()).toBe('all');
+  expect(comparisonPlatform('all')).toBe('all');
+  expect(comparisonPlatform('invalid')).toBe('all');
+  for (const { id } of PLATFORMS) expect(comparisonPlatform(id)).toBe(id);
 });

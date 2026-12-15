@@ -5,7 +5,9 @@
  * channel. When anyone feeds it, it hops and a line rises saying who did.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, Text, View } from "react-native";
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Motion, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "../../libs";
@@ -22,6 +24,14 @@ import {
 } from "../../services/stream-pet.service";
 import { PointsIcon } from "../LiveViewer/PointsIcon";
 import PetSprite from "./PetSprite";
+
+const SIZE = 64;
+const HOLD_MS = 320;
+
+function clamp(value: number, max: number) {
+  "worklet";
+  return Math.max(0, Math.min(value, max));
+}
 
 type SocketOn = (event: any, handler: (data: any) => void) => (() => void) | void;
 
@@ -87,6 +97,43 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
     onError: (err) => toastError(null, t(feedErrorKey(err))),
   });
 
+  // Fractions keep a dropped pet inside the available space as the composer resizes.
+  const [area, setArea] = useState({ width: 0, height: 0 });
+  const [cardHeight, setCardHeight] = useState(0);
+  const maxX = Math.max(0, area.width - SIZE);
+  const maxY = Math.max(0, area.height - SIZE);
+  const x = useSharedValue(1);
+  const y = useSharedValue(1);
+  const start = useSharedValue({ x: 0, y: 0 });
+  const scale = useSharedValue(1);
+  const drag = Gesture.Pan().maxPointers(1).activateAfterLongPress(HOLD_MS)
+    .onStart(() => {
+      start.value = { x: x.value * maxX, y: y.value * maxY };
+      scale.value = withTiming(1.08, { duration: 100 });
+      runOnJS(setOpen)(false);
+    })
+    .onUpdate((event) => {
+      if (maxX) x.value = clamp(start.value.x + event.translationX, maxX) / maxX;
+      if (maxY) y.value = clamp(start.value.y + event.translationY, maxY) / maxY;
+    })
+    .onFinalize(() => {
+      scale.value = withTiming(1, { duration: 120 });
+    });
+  const petStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.value * maxX }, { translateY: y.value * maxY }, { scale: scale.value }],
+  }));
+  const cardWidth = Math.min(220, area.width);
+  const cardStyle = useAnimatedStyle(() => {
+    const top = y.value * maxY;
+    const below = maxY - top;
+    const showAbove = top >= below;
+    return {
+      left: clamp(x.value * maxX + SIZE - cardWidth, area.width - cardWidth),
+      maxHeight: Math.max(0, Math.max(top, below) - 8),
+      top: showAbove ? Math.max(0, top - cardHeight - 8) : top + SIZE + 8,
+    };
+  });
+
   if (!pet) return null;
   const mood = petMoodKey(pet, own);
   const balance = points.data?.balance ?? null;
@@ -94,81 +141,94 @@ export default function StreamPetCorner({ streamId, socketOn, own = false, signe
   const disabled = feed.isPending || short;
 
   return (
-    <View pointerEvents="box-none" className="dark-surface" style={{ alignItems: "flex-end" }} testID="stream-pet-corner">
-      {open ? (
-        <Animated.View
-          style={{
-            width: 220,
-            marginBottom: 8,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: "rgba(255,255,255,0.15)",
-            backgroundColor: "rgba(0,0,0,0.62)",
-            padding: 12,
-            opacity: panel,
-            transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: panel.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }],
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Text numberOfLines={1} style={{ flex: 1, color: "#fff", fontSize: 14, fontWeight: "600" }}>{pet.name}</Text>
-            <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(255,255,255,0.1)", paddingHorizontal: 8, paddingVertical: 2 }}>
-              <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 10 }}>{t(`streamPet.stage.${pet.stage}`)}</Text>
-            </View>
-          </View>
-          <Text style={{ marginTop: 4, color: "rgba(255,255,255,0.7)", fontSize: 12, lineHeight: 16 }}>{t(mood.key, { hours: mood.hours })}</Text>
-          <View style={{ marginTop: 8, height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.12)" }}>
-            <View style={{ height: "100%", borderRadius: 3, backgroundColor: "rgba(255,255,255,0.85)", width: `${Math.round(pet.progress * 100)}%` }} />
-          </View>
-          {canFeed ? (
-            <>
+    <View pointerEvents="box-none" className="dark-surface" style={StyleSheet.absoluteFill} testID="stream-pet-corner"
+      onLayout={({ nativeEvent: { layout } }) => setArea({ width: layout.width, height: layout.height })}>
+      {area.width >= SIZE && area.height >= SIZE ? (
+        <>
+          {open ? (
+            <Motion.View
+              onLayout={({ nativeEvent }) => setCardHeight(nativeEvent.layout.height)}
+              style={[{ position: "absolute", width: cardWidth, zIndex: 1 }, cardStyle]}>
+              <ScrollView keyboardShouldPersistTaps="handled">
+                <Animated.View
+                  style={{
+                    borderRadius: 16,
+                    borderWidth: 1,
+                    borderColor: "rgba(255,255,255,0.15)",
+                    backgroundColor: "rgba(0,0,0,0.62)",
+                    padding: 12,
+                    opacity: panel,
+                    transform: [{ translateY: panel.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: panel.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }],
+                  }}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Text numberOfLines={1} style={{ flex: 1, color: "#fff", fontSize: 14, fontWeight: "600" }}>{pet.name}</Text>
+                    <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(255,255,255,0.1)", paddingHorizontal: 8, paddingVertical: 2 }}>
+                      <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 10 }}>{t(`streamPet.stage.${pet.stage}`)}</Text>
+                    </View>
+                  </View>
+                  <Text style={{ marginTop: 4, color: "rgba(255,255,255,0.7)", fontSize: 12, lineHeight: 16 }}>{t(mood.key, { hours: mood.hours })}</Text>
+                  <View style={{ marginTop: 8, height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.12)" }}>
+                    <View style={{ height: "100%", borderRadius: 3, backgroundColor: "rgba(255,255,255,0.85)", width: `${Math.round(pet.progress * 100)}%` }} />
+                  </View>
+                  {canFeed ? (
+                    <>
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={signedIn && disabled}
+                        onPress={() => (signedIn ? feed.mutate() : onSignIn?.())}
+                        style={({ pressed }) => ({ marginTop: 12, opacity: signedIn && disabled ? 0.5 : pressed ? 0.8 : 1 })}
+                      >
+                        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(255,255,255,0.15)", paddingVertical: 9 }}>
+                          <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>{t("streamPet.feed")}</Text>
+                          <PointsIcon size={12} color="rgba(255,255,255,0.8)" />
+                          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{formatCount(pet.feeding.cost)}</Text>
+                        </View>
+                      </Pressable>
+                      <Text style={{ marginTop: 6, textAlign: "center", color: "rgba(255,255,255,0.55)", fontSize: 10 }}>
+                        {!signedIn ? t("streamPet.signIn") : balance == null ? t("streamPet.pointsHint") : t("streamPet.balance", { formatted: formatCount(balance) })}
+                      </Text>
+                    </>
+                  ) : null}
+                </Animated.View>
+              </ScrollView>
+            </Motion.View>
+          ) : null}
+          <GestureDetector gesture={drag}>
+            <Motion.View style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE }, petStyle]}>
+              {fedLine ? (
+                <Animated.View
+                  pointerEvents="none"
+                  style={{
+                    position: "absolute",
+                    bottom: "100%",
+                    right: 0,
+                    marginBottom: 4,
+                    opacity: rise.interpolate({ inputRange: [0, 0.12, 0.8, 1], outputRange: [0, 1, 1, 0] }),
+                    transform: [{ translateY: rise.interpolate({ inputRange: [0, 0.12, 1], outputRange: [6, 0, -14] }) }],
+                  }}
+                >
+                  <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 10, paddingVertical: 4 }}>
+                    <Text numberOfLines={1} style={{ color: "#fff", fontSize: 11, fontWeight: "500" }}>{fedLine}</Text>
+                  </View>
+                </Animated.View>
+              ) : null}
               <Pressable
                 accessibilityRole="button"
-                disabled={signedIn && disabled}
-                onPress={() => (signedIn ? feed.mutate() : onSignIn?.())}
-                style={({ pressed }) => ({ marginTop: 12, opacity: signedIn && disabled ? 0.5 : pressed ? 0.8 : 1 })}
+                accessibilityLabel={t("streamPet.open", { pet: pet.name })}
+                delayLongPress={HOLD_MS}
+                onLongPress={() => setOpen(false)}
+                onPress={() => setOpen((v) => !v)}
+                style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.95 : 1 }] })}
               >
-                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", backgroundColor: "rgba(255,255,255,0.15)", paddingVertical: 9 }}>
-                  <Text style={{ color: "#fff", fontSize: 12, fontWeight: "600" }}>{t("streamPet.feed")}</Text>
-                  <PointsIcon size={12} color="rgba(255,255,255,0.8)" />
-                  <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{formatCount(pet.feeding.cost)}</Text>
+                <View style={{ width: SIZE, height: SIZE, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "flex-end" }}>
+                  <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={58} chomp={chomp} />
                 </View>
               </Pressable>
-              <Text style={{ marginTop: 6, textAlign: "center", color: "rgba(255,255,255,0.55)", fontSize: 10 }}>
-                {!signedIn ? t("streamPet.signIn") : balance == null ? t("streamPet.pointsHint") : t("streamPet.balance", { formatted: formatCount(balance) })}
-              </Text>
-            </>
-          ) : null}
-        </Animated.View>
+            </Motion.View>
+          </GestureDetector>
+        </>
       ) : null}
-      <View>
-        {fedLine ? (
-          <Animated.View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              bottom: "100%",
-              right: 0,
-              marginBottom: 4,
-              opacity: rise.interpolate({ inputRange: [0, 0.12, 0.8, 1], outputRange: [0, 1, 1, 0] }),
-              transform: [{ translateY: rise.interpolate({ inputRange: [0, 0.12, 1], outputRange: [6, 0, -14] }) }],
-            }}
-          >
-            <View style={{ borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 10, paddingVertical: 4 }}>
-              <Text numberOfLines={1} style={{ color: "#fff", fontSize: 11, fontWeight: "500" }}>{fedLine}</Text>
-            </View>
-          </Animated.View>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("streamPet.open", { pet: pet.name })}
-          onPress={() => setOpen((v) => !v)}
-          style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.95 : 1 }] })}
-        >
-          <View style={{ width: 64, height: 64, borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "flex-end" }}>
-            <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={58} chomp={chomp} />
-          </View>
-        </Pressable>
-      </View>
     </View>
   );
 }

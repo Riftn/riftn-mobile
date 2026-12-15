@@ -7,6 +7,7 @@ import X from "lucide-react-native/dist/esm/icons/x";
 import { useAppTheme } from "../../context/ThemeContext";
 import { HALLOWEEN_THEME, isHalloweenDay } from "../../libs/halloweenOverride";
 import { ThemeSample } from "../Settings/ThemePicker";
+import { isBuildingTheme } from "../../theme/buildingTheme";
 import { APP_THEMES, type AppThemeName } from "../../theme/colors";
 import { ScreenNames } from "../../navigation/ScreenNames";
 import { navigationRef } from "../../App";
@@ -122,7 +123,7 @@ export function GhostPopup({ onClose }: { onClose: () => void }) {
   const close = () => {
     Animated.timing(enter, { toValue: 0, duration: 380, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => onClose());
   };
-  const themes = APP_THEMES.filter((v) => v !== HALLOWEEN_THEME) as AppThemeName[];
+  const themes = APP_THEMES.filter((v) => v !== HALLOWEEN_THEME && !isBuildingTheme(v)) as AppThemeName[];
   const ghost = Math.min(230, width * 0.58);
   return (
     <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={close}>

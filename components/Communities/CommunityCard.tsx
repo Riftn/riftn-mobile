@@ -14,6 +14,7 @@ import CommunityDescription from "./CommunityDescription";
 interface Props {
   community: Community;
   role?: string;
+  grouped?: boolean;
   onPress: () => void;
 }
 
@@ -27,15 +28,19 @@ function formatRelativeTime(dateString: string, t: TFunction): string {
   return t("communities.time.years", { count: Math.floor(diffDays / 365) });
 }
 
-const CommunityCard: React.FC<Props> = ({ community, role, onPress }) => {
+const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) => {
   const { t } = useTranslation();
-  const { isMinimal, isLight } = useAppTheme();
+  const { isMinimal, isLight, themeChoice } = useAppTheme();
   const isOwner = role === "owner";
   // The banner fills the full-width row behind the text.
   const { width: rowWidth } = useWindowDimensions();
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={[styles.card, isMinimal && styles.minimalCard]}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.75} style={[
+      styles.card,
+      isMinimal && styles.minimalCard,
+      themeChoice === "colourful" && (grouped ? styles.group : styles.colourful),
+    ]}>
       {!!community.banner_url && (
         <>
           <Image
@@ -87,6 +92,8 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress }) => {
 };
 
 const styles = StyleSheet.create({
+  colourful: { borderRadius: 18, borderColor: "#56458a", borderWidth: 1, backgroundColor: "#251d4a" },
+  group: { borderRadius: 17, borderWidth: 0, marginBottom: 0, backgroundColor: "transparent" },
   card: {
     flexDirection: "row",
     alignItems: "center",

@@ -16298,6 +16298,7 @@
     "list": "Satışa çıxar",
     "listHint": "İmzalamaq pulsuzdur. Kolleksiyadan ilk satış sizdən onu bir dəfə təsdiq etməyinizi istəyir.",
     "offerHint": "İmzalamaq pulsuzdur. Sahib qəbul edənədək tokenləriniz cüzdanınızda qalır.",
+    "dhbPausedNote": "Köhnə DHB ilə qiymətləndirilib, hazırda göndərilə bilmir, ona görə heç kim ala bilməz. Ləğv edin və {{coin}} ilə yenidən siyahıya qoyun.",
     "viewOnly": "Bu tətbiqdə NFT alqı-satqısı əlçatan deyil.",
     "tradeOnWeb": "riftn.com-da ticarət et",
     "feesFootnote": "Komissiya: 2%, tokenlərlə ödədikdə 1%. Hər ticarət bir zəncir üzərində mübadilədir.",

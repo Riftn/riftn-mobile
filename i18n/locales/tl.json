@@ -16491,6 +16491,7 @@
     "list": "I-list ito",
     "listHint": "Libre ang pag-sign. Hihilingin sa iyo na aprubahan ito nang isang beses sa unang benta mula sa isang koleksyon.",
     "offerHint": "Libre ang pag-sign. Mananatili sa wallet mo ang mga token mo hanggang tanggapin ng may hawak.",
+    "dhbPausedNote": "Naka-presyo sa lumang DHB, na hindi maipapadala ngayon, kaya walang makakabili nito. Kanselahin at ilista ulit sa {{coin}}.",
     "viewOnly": "Hindi available sa app na ito ang pagbili at pagbenta ng NFT.",
     "tradeOnWeb": "Mag-trade sa riftn.com",
     "feesFootnote": "Bayad: 2%, o 1% kapag nagbayad gamit ang token. Isang on-chain swap ang bawat trade.",

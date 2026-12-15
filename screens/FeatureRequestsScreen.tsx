@@ -76,7 +76,7 @@ import { useComposeTranslate, languageLabel } from "../hooks/useComposeTranslate
 import LanguageSelectModal from "../components/Settings/LanguageSelectModal";
 import type { DraftSetter } from "../hooks/useDraftState";
 import { localFileSize } from "../libs/storage-upload";
-import { featureInputScrollOffset, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH as DESC_MAX } from "../libs/feature-prompt";
+import { featureInputScrollOffset, promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH as DESC_MAX } from "../libs/feature-prompt";
 import { optionalSkia } from "../libs/skia";
 import type { StudioEdits } from "../components/Upload/studioPaint";
 import { theme } from "../theme";
@@ -995,9 +995,10 @@ const PromptComposer: React.FC<{
         <Text style={styles.promptCount}>{description.length}/{DESC_MAX}</Text>
       </View>
       <View style={styles.privateRow}>
-        <CustomSwitch value={isPrivate} onValueChange={setIsPrivate} disabled={submitting}
-          accessibilityLabel={t("features.private.switchLabel", "Private: only you and the team see it")} />
-        <Icon name="Lock" size={16} color="#A1A1AA" />
+        <View style={{ transform: [{ scale: 0.87 }] }}>
+          <CustomSwitch value={isPrivate} onValueChange={setIsPrivate} disabled={submitting}
+            accessibilityLabel={t("features.private.switchLabel", "Private: only you and the team see it")} />
+        </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.privateTitle}>{t("features.private.switch", "Private")}</Text>
           <Text style={styles.promptCount}>{isPrivate
@@ -1134,14 +1135,7 @@ function FeatureRequestsBoard() {
   const focusedRequestId: string | undefined = route.params?.requestId;
   const focusedCommentId: string | undefined = route.params?.commentId;
   const { data: focusedRequest } = useFeatureRequest(authorWallet ? undefined : focusedRequestId);
-  const { data: privateData } = usePrivateFeatureRequests();
-  // Private requests sit in their own section on Requests, never in the lists
-  // (row-level security keeps them out of every public read).
-  const privateRequests = useMemo(
-    () => (privateData ?? []).filter((row) => row.id !== focusedRequest?.id
-      && (!authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase())),
-    [privateData, focusedRequest?.id, authorWallet],
-  );
+  const { data: privateData, refetch: refreshPrivate } = usePrivateFeatureRequests();
   // "View shipped requests" on the shipped-feedback notice opens on that tab.
   const initialTab: PageTab | "git" | undefined = route.params?.tab;
   React.useEffect(() => {
@@ -1152,6 +1146,13 @@ function FeatureRequestsBoard() {
     }
     if (initialTab) changeTab(initialTab);
   }, [initialTab, changeTab, navigation]);
+
+  const linkedSection = focusedRequest?.is_private ? promptSection(focusedRequest.status) : null;
+  React.useEffect(() => {
+    if (!linkedSection) return;
+    changeTab(linkedSection === "declined" ? "requests" : linkedSection);
+    setCategory(linkedSection === "declined" ? NOT_FEASIBLE : "all");
+  }, [focusedRequestId, linkedSection, changeTab]);
 
   const requestItems = useMemo(() => data?.pages.flat() ?? [], [data]);
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
@@ -1180,6 +1181,23 @@ function FeatureRequestsBoard() {
     [sort],
   );
   const isFiltering = !!authorWallet || debouncedSearch.trim().length > 0 || listCategory !== "all";
+  const privateByStatus = useMemo(() => {
+    const groups: Record<ReturnType<typeof promptSection>, FeatureRequest[]> = {
+      requests: [], shipping: [], shipped: [], declined: [],
+    };
+    for (const row of privateData ?? []) {
+      if (authorWallet && row.author_wallet_address.toLowerCase() !== authorWallet.toLowerCase()) continue;
+      groups[promptSection(row.status)].push(row);
+    }
+    return groups;
+  }, [privateData, authorWallet]);
+  const section = showNotFeasible ? "declined" : tab;
+  const privateRows = privateByStatus[section];
+  const showLinked = !!focusedRequest && (!linkedSection || linkedSection === section);
+  const privateRequests = useMemo(
+    () => sortRows(privateRows.filter(row => row.id !== focusedRequest?.id && matchesFilters(row))),
+    [privateRows, focusedRequest?.id, matchesFilters, sortRows],
+  );
   const rawItems = useMemo(
     () =>
       showNotFeasible
@@ -1199,9 +1217,10 @@ function FeatureRequestsBoard() {
 
   const authorWallets = useMemo(() => {
     const wallets = new Set(items.map((feature) => feature.author_wallet_address.toLowerCase()));
+    for (const row of privateRequests) wallets.add(row.author_wallet_address.toLowerCase());
     if (focusedRequest) wallets.add(focusedRequest.author_wallet_address.toLowerCase());
     return [...wallets].sort();
-  }, [items, focusedRequest]);
+  }, [items, privateRequests, focusedRequest]);
   const { data: authorDisplayNames } = useQuery({
     queryKey: ["feature-request-author-names", authorWallets],
     queryFn: async () => {
@@ -1213,10 +1232,10 @@ function FeatureRequestsBoard() {
     retry: 1,
   });
 
-  const openCount = counts?.open ?? requestItems.length;
-  const shippedCount = shipped.data?.length ?? 0;
-  const inProgressCount = inProgress.data?.length ?? 0;
-  const notFeasibleCount = notFeasible.data?.length ?? 0;
+  const openCount = (counts?.open ?? requestItems.length) + privateByStatus.requests.length;
+  const shippedCount = (shipped.data?.length ?? 0) + privateByStatus.shipped.length;
+  const inProgressCount = (inProgress.data?.length ?? 0) + privateByStatus.shipping.length;
+  const notFeasibleCount = (notFeasible.data?.length ?? 0) + privateByStatus.declined.length;
 
   const handleVote = useCallback(
     (feature: FeatureRequest, voteType: 1 | -1) => {
@@ -1250,7 +1269,11 @@ function FeatureRequestsBoard() {
 
   const activeList = showNotFeasible ? notFeasible
     : tab === "shipped" ? shipped : tab === "shipping" ? inProgress : requests;
-  const { isLoading: loading, isRefetching: refreshing, refetch: onRefresh, isError } = activeList;
+  const { isLoading: loading, isRefetching: refreshing, refetch: refreshList, isError } = activeList;
+  const onRefresh = () => {
+    void refreshList();
+    if (wallet) void refreshPrivate();
+  };
   const showListError = tab === "shipped" ? shipped.isLoadingError : isError;
 
   const openSheet = useCallback(() => {
@@ -1566,7 +1589,7 @@ function FeatureRequestsBoard() {
             {tab === "requests" && !isFiltering && !showNotFeasible && (
               <BuildActivity preview />
             )}
-            {tab === "requests" && !showNotFeasible && privateRequests.length > 0 && (
+            {privateRequests.length > 0 && (
               <View style={{ gap: 12, marginBottom: 12 }}>
                 <View style={styles.privateSectionTitle}>
                   <Icon name="Lock" size={16} color="#E4E4E7" />
@@ -1579,7 +1602,7 @@ function FeatureRequestsBoard() {
                 ))}
               </View>
             )}
-            {focusedRequest && <FeatureCard feature={focusedRequest}
+            {showLinked && focusedRequest && <FeatureCard feature={focusedRequest}
               authorDisplayName={authorDisplayNames?.[focusedRequest.author_wallet_address.toLowerCase()]} myVote={votes?.[focusedRequest.id]}
               onVote={v => handleVote(focusedRequest, v)} isAuthed={isAuthed} defaultCommentsOpen={!!focusedCommentId} highlightCommentId={focusedCommentId} onHighlightMeasured={scrollToFocusedComment} />}
           </>}
@@ -1601,7 +1624,7 @@ function FeatureRequestsBoard() {
               <ActivityIndicator color="#808089" style={{ marginVertical: 16 }} />
             ) : null
           }
-          ListEmptyComponent={loading ? <View style={styles.center}><DeHubLoader size={56} /></View> : showListError ? (
+          ListEmptyComponent={(privateRequests.length > 0 || showLinked) && !showListError ? null : loading ? <View style={styles.center}><DeHubLoader size={56} /></View> : showListError ? (
             <ThemePanel style={[styles.emptyBento, Platform.OS === "android" && skin?.card, isMinimal && minimalFlat]}>
               <Text style={styles.emptyTitle}>{t("features.loadFailed")}</Text>
               <PrimaryButton title={t("common.retry")} onPress={onRefresh} style={styles.spacedAction} />

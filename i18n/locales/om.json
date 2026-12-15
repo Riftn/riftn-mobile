@@ -16353,6 +16353,7 @@
     "list": "Tarreessi",
     "listHint": "Mallattessuun bilisa. Gurgurtaan jalqabaa walitti qabama tokko irraa si'a tokko akka mirkaneessitu si gaafata.",
     "offerHint": "Mallattessuun bilisa. Tokenoonni kee hanga abbaan qabu fudhatutti baallama kee keessa turu.",
+    "dhbPausedNote": "Gatiin DHB moofaatiin kaa'ame, amma erguun hin danda'amu, kanaaf namni bitachuu hin danda'u. Haqiitii {{coin}}n irra deebi'ii tarreessi.",
     "viewOnly": "NFT bituu fi gurguruun appii kana keessatti hin argamu.",
     "tradeOnWeb": "riftn.com irratti daldali",
     "feesFootnote": "Kaffaltii: 2%, yookaan yeroo tokenaan kaffaltu 1%. Daldalli hundi jijjiirraa chain irraa tokko.",

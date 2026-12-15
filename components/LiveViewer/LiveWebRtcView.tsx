@@ -14,7 +14,7 @@ import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { RTCView, type MediaStream } from "react-native-webrtc";
 import { useKeepScreenOn } from "../../libs/keepAwake";
-import { ButtonLoader } from "../DeHubLoader";
+import LiveBufferRing from "./LiveBufferRing";
 
 interface Props {
   stream: MediaStream;
@@ -50,7 +50,7 @@ const LiveWebRtcView: React.FC<Props> = ({ stream, objectFit = "contain", onVide
     />
     {showLoader && (
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-        <ButtonLoader size={28} />
+        <LiveBufferRing />
       </View>
     )}
   </View>
