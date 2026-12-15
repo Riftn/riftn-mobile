@@ -15,16 +15,14 @@ env:
   NODE_VERSION: '20'
 
 jobs:
-  # Typecheck and tests share one runner and one install. They were two jobs,
-  # and `cache: npm` caches the download but not node_modules — so a dependency
-  # tree this size paid the install twice per run to buy parallelism that a
-  # 20-file suite does not need.
-  verify:
-    name: Typecheck & Test
+  guards:
+    name: Guardrails
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -42,9 +40,8 @@ jobs:
 
       - name: Install dependencies
         if: steps.node-modules-cache.outputs.cache-hit != 'true'
-        run: npm ci --legacy-peer-deps
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
 
-      # A key added to en.json and nowhere else renders in English for every
       - name: Dependency security regressions
         run: node --test scripts/security-dependencies.test.cjs
 
@@ -54,20 +51,6 @@ jobs:
       # key outside it is a feature that shipped English-only, and fails here.
       - name: Verify production routing
         run: node scripts/production-routing.mjs
-
-      - name: Lint mobile code
-        run: npm run lint
-
-      - name: TypeScript check
-        # The project outgrew Node's default ~2 GB heap; tsc ran out of memory.
-        env:
-          NODE_OPTIONS: --max-old-space-size=6144
-        run: npx tsc --noEmit
-
-      # Thresholds are enforced by coverageThreshold in jest.config.js, so a
-      # coverage regression fails this step directly.
-      - name: Run tests with coverage
-        run: npm run test:ci
 
       - name: Translation fill backpressure
         run: node --test scripts/translation-request.test.mjs
@@ -126,6 +109,174 @@ jobs:
 
       - name: Glass pool light shader compilation and rendered contrast
         run: node scripts/glass-pool-light-check.cjs
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # patches/ is in the key because postinstall runs patch-package: a changed
+      # patch has to invalidate the cached tree.
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json', 'patches/**', 'scripts/patch-security-dependencies.cjs', 'scripts/security/**') }}
+
+      - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Lint mobile code
+        run: npm run lint
+
+  types:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # patches/ is in the key because postinstall runs patch-package: a changed
+      # patch has to invalidate the cached tree.
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json', 'patches/**', 'scripts/patch-security-dependencies.cjs', 'scripts/security/**') }}
+
+      - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: TypeScript check
+        # The project outgrew Node's default ~2 GB heap; tsc ran out of memory.
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: npx tsc --noEmit
+
+  tests:
+    name: Tests ${{ matrix.part }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # patches/ is in the key because postinstall runs patch-package: a changed
+      # patch has to invalidate the cached tree.
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json', 'patches/**', 'scripts/patch-security-dependencies.cjs', 'scripts/security/**') }}
+
+      - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Run tests with coverage
+        run: |
+          echo "module.exports = {...require('./jest.config.js'), coverageThreshold: undefined, coverageReporters: ['json']}" > jest.shard.cjs
+          npm run test:ci -- --config=jest.shard.cjs --maxWorkers=2 --shard=${{ matrix.part }}/4
+      - name: Save coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.part }}
+          path: coverage/coverage-final.json
+          if-no-files-found: error
+          retention-days: 1
+
+  verify:
+    name: Typecheck & Test
+    needs: [guards, lint, types, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Require all parallel checks
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # patches/ is in the key because postinstall runs patch-package: a changed
+      # patch has to invalidate the cached tree.
+      - name: Cache node_modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json', 'patches/**', 'scripts/patch-security-dependencies.cjs', 'scripts/security/**') }}
+
+      - name: Install dependencies
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Collect coverage
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: reports
+      - name: Check combined coverage
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict')
+          const map = require('istanbul-lib-coverage').createCoverageMap({})
+          for (let i = 1; i <= 4; ++i) {
+            const part = require('./reports/shard-' + i + '/coverage-final.json')
+            assert(Object.keys(part).length, 'Missing coverage in shard ' + i)
+            map.merge(part)
+          }
+          const config = require('./jest.config.js')
+          const limits = config.coverageThreshold
+          assert.deepEqual(Object.keys(limits), ['global'])
+          assert.deepEqual(Object.keys(limits.global).sort(), ['branches','functions','lines','statements'])
+          const context = require('istanbul-lib-report').createContext({dir:'coverage', coverageMap:map})
+          for (const report of config.coverageReporters) require('istanbul-reports').create(report).execute(context)
+          const summary = map.getCoverageSummary().toJSON()
+          for (const [key, limit] of Object.entries(limits.global)) {
+            const {pct, total, covered} = summary[key]
+            assert(Number.isFinite(limit) && total > 0 && (limit < 0 ? total-covered <= -limit : pct >= limit),
+              key + ' coverage ' + pct + '% failed threshold ' + limit)
+          }
+          NODE
 
       - name: Upload coverage report
         if: always()
