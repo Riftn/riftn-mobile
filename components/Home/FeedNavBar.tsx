@@ -425,8 +425,7 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
               ) : null}
             </>
           ) : (
-            // The bottom bar's material, so the two bars read as one glass.
-            <NavPillSurface borderRadius={NAV_PILL_RADIUS} />
+            <NavPillSurface opaque={!isLight} borderRadius={NAV_PILL_RADIUS} />
           )}
 
           {/* FrostedPill owns the backdrop blur. The moving selection only

@@ -16367,6 +16367,7 @@
     "list": "Sotuvga qo'yish",
     "listHint": "Imzolash bepul. Kolleksiyadan birinchi sotuvda bir marta tasdiqlash so'raladi.",
     "offerHint": "Imzolash bepul. Egasi qabul qilmaguncha tokenlaringiz hamyoningizda qoladi.",
+    "dhbPausedNote": "Narxi eski DHB'da, uni hozir yuborib bo'lmaydi, shuning uchun hech kim sotib ololmaydi. Bekor qiling va {{coin}}da qayta joylang.",
     "viewOnly": "Bu ilovada NFT sotib olish va sotish mavjud emas.",
     "tradeOnWeb": "riftn.com saytida savdo qiling",
     "feesFootnote": "Komissiya: 2%, tokenlarda to'lasangiz 1%. Har bir savdo — bitta zanjirdagi almashuv."

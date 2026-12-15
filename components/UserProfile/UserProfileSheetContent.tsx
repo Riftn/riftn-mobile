@@ -23,6 +23,7 @@ import ConfirmBlockModal from "../common/ConfirmBlockModal";
 import WhenOpened from "../ui/WhenOpened";
 import ReportModal from "../common/ReportModal";
 import LendBadgeSheet from "./LendBadgeSheet";
+import type { ProfileAsk } from "./useProfileChat";
 import ProfileAskAiRows, { AskAiMenuRow } from "./ProfileAskAiRows";
 import Icon from "../ui/Icon";
 import { copyToClipboard } from "../../libs";
@@ -92,7 +93,7 @@ interface UserProfileSheetContentProps {
   /** The handle that was looked up, so a free name can be offered. */
   lookupName?: string | null;
   /** Ask AI rows in the ⋮ menu: closes the profile and sends this to the Assistant. */
-  onAskAi?: (prompt: string) => void;
+  onAskAi?: (prompt: ProfileAsk) => void;
 }
 
 const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
@@ -235,7 +236,7 @@ const UserProfileSheetContent: React.FC<UserProfileSheetContentProps> = ({
     closeMenuThen(() => setShowTip(true));
   }, [closeMenuThen, paymentsHidden]);
 
-  const handleAskAi = useCallback((prompt: string) => {
+  const handleAskAi = useCallback((prompt: ProfileAsk) => {
     if (!onAskAi) return;
     closeMenuThen(() => onAskAi(prompt));
   }, [closeMenuThen, onAskAi]);

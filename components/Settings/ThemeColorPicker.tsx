@@ -17,6 +17,7 @@ import { useUser } from '../../context/AuthContext';
 import { getAvatarUrl } from '../../libs/misc';
 import { CAN_EXTRACT_BRAND_COLORS, extractBrandColors } from '../../libs/brandColors';
 import { toastError } from '../../libs/toast';
+import { SCROLLER_COLORS, scrollerColor } from '../../theme/scrollerColors';
 import { DEFAULT_THEME_HUES, THEME_COLOR, hexToHue, hueToHex } from '../../theme/themeColor';
 
 const RAINBOW = ['#ff0000', '#ff9900', '#33cc33', '#0099ff', '#cc33ff'];
@@ -48,6 +49,36 @@ const Dot: React.FC<{ colors?: string[]; fill?: string; size?: number; radius?: 
     </LinearGradient>
   );
 };
+
+export function ScrollerColors() {
+  const { t } = useTranslation();
+  const { themeHues, setThemeHue } = useAppTheme();
+  const selected = scrollerColor(themeHues.scroller);
+  return (
+    <View style={{ margin: 16, padding: 16, backgroundColor: '#1C1C1E', borderRadius: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text style={{ flex: 1, color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('settings.themeColor')}</Text>
+        <Pressable accessibilityRole="button" hitSlop={8} disabled={selected === SCROLLER_COLORS[0]}
+          onPress={() => setThemeHue('scroller', null)}>
+          <Text style={{ color: selected === SCROLLER_COLORS[0] ? '#999' : '#fff' }}>{t('settings.themeColorReset')}</Text>
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 12, gap: 8 }}>
+        {SCROLLER_COLORS.map(color => (
+          <Pressable key={color.hue} accessibilityRole="button" accessibilityLabel={t(color.label, color.name)}
+            accessibilityState={{ selected: color === selected }} onPress={() => setThemeHue('scroller', color.hue)}
+            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: color.hex,
+              alignItems: 'center', justifyContent: 'center' }}>
+              {color === selected && <Icon name="Check" size={20} color="#000" />}
+            </View>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={{ color: selected.hex }}>{t(selected.label, selected.name)} · {selected.hex}</Text>
+    </View>
+  );
+}
 
 const ThemeColorPicker: React.FC<{ theme: string }> = ({ theme }) => {
   const { t } = useTranslation();

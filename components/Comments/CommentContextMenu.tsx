@@ -214,6 +214,7 @@ const CommentContextMenuComponent: React.FC<CommentContextMenuProps> = ({
   return (
     <>
       <HoldSheet
+        preview={{ sender: comment.user?.displayName || comment.user?.username || comment.address?.slice(0, 8), text: comment.gifUrl ? "GIF" : comment.audioUrl ? t("dm.voiceNote") : comment.videoUrl ? t("dm.video") : comment.content || t("dm.photo") }}
         inline={Platform.OS === "android"}
         keyboardInset={keyboardInset}
         visible={visible}

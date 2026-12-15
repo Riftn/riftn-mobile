@@ -348,6 +348,13 @@
     "sampleYou": "Merci 🙌"
   },
   "comparison": {
+    "sortBy": "Trier par",
+    "sortCategory": "Catégorie",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Plus de plateformes",
+    "sortFewest": "Moins de plateformes",
+    "jumpCategory": "Aller à une catégorie",
     "title": "Comparer Riftn",
     "search": "Fonctionnalités de recherche",
     "features": "fonctionnalités",
@@ -1083,6 +1090,7 @@
     "back": "Retour",
     "listHint": "La signature est gratuite. La première vente d'une collection vous demande de l'approuver une fois.",
     "offerHint": "La signature est gratuite. Vos jetons restent dans votre portefeuille jusqu'à ce que le détenteur accepte.",
+    "dhbPausedNote": "Prix en ancien DHB, qui ne peut pas être envoyé pour le moment, donc personne ne peut l'acheter. Annule et remets-le en vente en {{coin}}.",
     "viewOnly": "L'achat et la vente de NFT ne sont pas disponibles dans cette application.",
     "tradeOnWeb": "Échanger sur riftn.com",
     "feesFootnote": "Frais : 2 %, ou 1 % en payant en jetons. Chaque échange est un seul swap sur la chaîne.",
@@ -2756,6 +2764,8 @@
     "navBarGoldDesc": "Bord doré, icônes dorées et une douce lueur",
     "navBarBadge": "Couleur de mon badge",
     "navBarBadgeDesc": "La couleur de ton niveau de badge, comme le cuivre du Crabe ou le vert du Cobra royal. Or tant que tu n’as pas de badge",
+    "navShrink": "Réduire la barre du bas au défilement",
+    "navShrinkDesc": "Afficher uniquement le bouton Accueil quand vous descendez dans le fil d’accueil.",
     "navCentre": "Bouton du milieu",
     "navCentreDesc": "Le bouton Créer au milieu de la barre du bas",
     "navCentrePlus": "Plus",
@@ -2804,6 +2814,7 @@
     "phoneEmailDesc": "Ajoutez un e-mail pour vous connecter avec votre téléphone ou votre e-mail."
   },
   "common": {
+    "changesConfirmed": "Modifications confirmées",
     "loadMore": "Charger plus",
     "refresh": "Actualiser",
     "mute": "Couper le son",
@@ -3461,6 +3472,16 @@
     "transferDhb": "Transférer des tokens"
   },
   "wallet": {
+    "peer": {
+      "address": "Votre adresse Riftn sur Base",
+      "balance": "Solde USDC sur Base",
+      "error": "Impossible d’ouvrir Peer. Réessayez.",
+      "guide": "Choisissez USDC sur Base. Vérifiez les frais, les blocages et le portefeuille destinataire avant de payer le vendeur. Peer peut nécessiter son application ou son extension de navigateur.",
+      "more": "Tous les moyens de paiement",
+      "refresh": "Actualiser le solde",
+      "title": "Acheter des USDC avec Peer",
+      "transfer": "Si Peer verse les fonds sur un autre portefeuille que vous contrôlez, envoyez les USDC depuis celui-ci à cette adresse sur Base. Vérifiez l’adresse complète avant l’envoi. Acheter des USDC ne vous donne pas de jetons Riftn."
+    },
     "legacyDhb": "Ancien jetons",
     "legacyDhbHoldings": "Avoirs sur la blockchain",
     "connectUnavailable": "Connecter un portefeuille n'est pas disponible dans cette version — restaurez avec votre phrase de récupération.",
@@ -7523,6 +7544,11 @@
     "image": "Envoi d'une image"
   },
   "liveChat": {
+    "attachFile": "Vidéo, audio ou document",
+    "playAttachment": "Lire la pièce jointe",
+    "fileFailed": "Impossible d’envoyer cette pièce jointe.",
+    "invalidFile": "Choisissez une vidéo, un fichier audio ou un document compatible.",
+    "fileSize": "Choisissez un fichier non vide de {{size}} Mo maximum.",
     "jumpToMentions": "Aller aux réponses et mentions",
     "attach": "Ajoutez une photo, un GIF ou un emoji",
     "attachTitle": "Ajouter à votre message",
@@ -21253,5 +21279,20 @@
     "create": "Créer le NFT à gagner",
     "kind": "NFT à gagner",
     "kindHint": "Gratuit pour qui rejoint ton groupe, aime une publication ou achète un produit"
+  },
+  "tokenPacks": {
+    "all": "Les {{count}} niveaux ›",
+    "choose": "Choisir un pack",
+    "less": "Voir moins",
+    "none": "Aucun badge",
+    "owned": "Solde de {{amount}}",
+    "payWith": "Payer avec",
+    "progress": "Progression des badges",
+    "refresh": "Actualiser le prix",
+    "remaining": "Encore {{amount}} jetons pour {{tier}}",
+    "title": "Acheter des jetons",
+    "top": "Niveau maximal atteint",
+    "total": "Total",
+    "with": "Avec ce pack"
   }
 }

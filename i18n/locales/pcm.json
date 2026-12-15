@@ -16276,6 +16276,7 @@
     "sendOffer": "Send offer",
     "listHint": "To sign na free. First sale from one collection go ask you to approve am one time.",
     "offerHint": "To sign na free. Your tokens go stay for your wallet until holder accept.",
+    "dhbPausedNote": "Dem price am for old DHB, wey no fit send now, so nobody fit buy am. Cancel am and list am again for {{coin}}.",
     "viewOnly": "You no fit buy or sell NFTs for this app.",
     "tradeOnWeb": "Trade for riftn.com",
     "feesFootnote": "Fees: 2%, or 1% if you pay with tokens. Every trade na one on-chain swap.",

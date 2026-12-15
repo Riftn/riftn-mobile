@@ -16301,6 +16301,7 @@
     "list": "Stavi na prodaju",
     "listHint": "Potpisivanje je besplatno. Prva prodaja iz kolekcije traži da je jednom odobrite.",
     "offerHint": "Potpisivanje je besplatno. Vaši žetoni ostaju u novčaniku dok vlasnik ne prihvati.",
+    "dhbPausedNote": "Cijena je u starom DHB-u, koji se trenutačno ne može slati, pa ga nitko ne može kupiti. Otkaži i ponovno oglasi u {{coin}}.",
     "viewOnly": "Kupnja i prodaja NFT-ova nisu dostupne u ovoj aplikaciji.",
     "tradeOnWeb": "Trgujte na riftn.com",
     "feesFootnote": "Naknade: 2% ili 1% pri plaćanju žetonima. Svaka trgovina je jedna zamjena na lancu.",

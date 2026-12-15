@@ -1,3 +1,4 @@
+import type { ProfileAsk } from "./useProfileChat";
 import { usePerfProbe } from "../../libs/perfTrace";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { parseFollowLists } from "../../libs/profile-privacy";
@@ -110,20 +111,13 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
     handleMessage(onNavigateAway);
   }, [handleMessage, onNavigateAway]);
 
-  // Ask AI (profile ⋮ menu): get the profile out of the way, then the
-  // Assistant opens a fresh chat and sends the ask (askId makes a repeat count).
-  const handleAskAi = useCallback((prompt: string) => {
-    onNavigateAway();
-    // The Assistant is a tab inside Root. A bare navigate(AIChat) from a
-    // pushed page (a post opened to read its comments) found no such route
-    // and was dropped, so "Like all their posts" did nothing there while it
-    // worked from Search. Naming Root reaches the tab from anywhere.
-    (navigation as any).navigate(
-      ScreenNames.Root,
-      { screen: ScreenNames.AIChat, params: { initialPrompt: prompt, autoSend: true, askId: Date.now() } },
-      { pop: true },
-    );
-  }, [onNavigateAway, navigation]);
+  const [ask, handleAskAi] = useState<ProfileAsk | null>(null);
+  useEffect(() => { handleAskAi(null); }, [usernameOrAddress, visible]);
+  let chat: React.ReactNode = null;
+  if (ask && !isBlocked && ask.handle.replace(/^@/, '') === profileData?.username?.replace(/^@/, '')) {
+    const ProfileChat = (require('./ProfileChat') as typeof import('./ProfileChat')).default;
+    chat = <ProfileChat ask={ask} close={() => handleAskAi(null)} />;
+  }
 
   const followLists = useMemo(
     () => parseFollowLists((data as any)?.customs, data?.hideFollowers),
@@ -214,6 +208,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
         />
         </ProfilePullFrame>
         {profileBar}
+          {chat}
         <UnfollowSheet
           visible={showUnfollowSheet && (isFollowing || isFollowRequestPending)}
           username={profileData?.username || usernameOrAddress || ""}
@@ -287,6 +282,7 @@ const UserProfilePageContent: React.FC<UserProfileBottomSheetProps & { onNavigat
           />
           </ProfilePullFrame>
           {profileBar}
+          {chat}
           <StandaloneTabBar onBeforeNavigate={onClose} />
           </View>
         </View>

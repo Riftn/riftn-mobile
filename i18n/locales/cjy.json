@@ -16349,6 +16349,7 @@
     "list": "上架",
     "listHint": "签名免费。某个合集的首次出售需要你批准一次。",
     "offerHint": "签名免费。在持有者接受前，你的代币会留在你的钱包中。",
+    "dhbPausedNote": "以旧 DHB 定价，DHB 目前无法转账，所以没人能购买。请取消并改用 {{coin}} 重新上架。",
     "viewOnly": "此应用中不支持买卖 NFT。",
     "tradeOnWeb": "在 riftn.com 上交易",
     "feesFootnote": "手续费：2%，用代币支付为 1%。每笔交易都是一次链上兑换。"
