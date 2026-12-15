@@ -51,3 +51,14 @@ it('resolves saved Scroller colors and falls back to lime for missing or unknown
     expect(skin.barFill.backgroundColor).toBe('#000000');
   }
 });
+
+it('keeps Home in the pager and reserves the root safe area once', () => {
+  const read = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
+  const viewer = read('screens/ShortsViewerScreen.tsx');
+  expect(read('screens/HomeScreen.tsx')).not.toContain('onBrowse');
+  expect(viewer).toContain('onFeedMenu={home?.openMenu}');
+  expect(viewer).toContain('followingOnly: home.following');
+  expect(viewer).toContain('postType: home.postType');
+  expect(viewer).toContain('home && { paddingBottom: TAB_BAR_PILL_HEIGHT }');
+  expect(read('navigation/FloatingBottomTabBar.tsx')).toContain('scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0');
+});

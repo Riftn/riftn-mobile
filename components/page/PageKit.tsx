@@ -43,9 +43,10 @@ export function useKitColors() {
   const themed = !flat && !!accent;
   return {
     flat,
+    scroller: app.theme === "scroller",
     isMinimal: app.isMinimal,
     hairline: app.isMinimal ? MINIMAL_HAIRLINE : HAIRLINE,
-    chipBg: app.isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
+    chipBg: app.theme === "scroller" ? "#262628" : app.isMinimal ? "transparent" : "rgba(255,255,255,0.07)",
     chipInk: "rgba(255,255,255,0.72)",
     activeBg: app.skin?.material === 'glass' ? app.skin.stripActive.backgroundColor : themed ? `rgb(${accent![0]},${accent![1]},${accent![2]})` : "#FFFFFF",
     // The brighter accents (hazy, swarms, lavalamp, island) carry white ink, as on web.
@@ -127,7 +128,7 @@ export function PageTabs<T extends string>({
                 style={[
                   styles.chip,
                   {
-                    height,
+                    ...(c.scroller ? { minHeight: 40, paddingVertical: 6, borderRadius: 20 } : { height }),
                     paddingHorizontal: size === "sm" ? 10 : 13,
                     backgroundColor: active ? c.activeBg : c.chipBg,
                     borderWidth: c.isMinimal && !active ? 1 : 0,
@@ -248,13 +249,14 @@ export function KitButton({
           primary
             ? c.primaryMaterial ?? { backgroundColor: '#FFFFFF' }
             : { backgroundColor: c.chipBg, borderWidth: 1, borderColor: c.hairline },
-          !c.flat && c.primaryMaterial,
+          !c.flat && (!c.scroller || primary) && c.primaryMaterial,
+          c.scroller && { height: undefined, minHeight: 44, paddingVertical: 9 },
           { borderRadius: c.isMinimal || c.cardMaterial?.borderRadius === 0 ? 0 : 10 },
         ]}
       >
         {gradient && <LinearGradient pointerEvents="none" colors={gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: 10 }]} />}
         {icon ?? null}
-        <Text style={[styles.buttonLabel, { color: gradient ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
+        <Text style={[styles.buttonLabel, c.scroller && { flexShrink: 1, textAlign: "center" }, { color: gradient || (c.scroller && !primary) ? '#FFFFFF' : c.primaryMaterial ? c.primaryInk : primary ? '#0B0B0C' : '#FFFFFF' }]}>{label}</Text>
       </View>
     </Pressable>
   );

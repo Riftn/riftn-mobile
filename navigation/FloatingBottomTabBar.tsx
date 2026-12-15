@@ -1040,7 +1040,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       style={[
         styles.outerWrap,
         { paddingBottom: bottomPadding },
-        scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: insets.bottom, backgroundColor: "#000" },
+        scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0, backgroundColor: "#000" },
         hideStyle,
       ]}
       pointerEvents={draggedAway ? "none" : "box-none"}
