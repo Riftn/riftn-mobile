@@ -16299,6 +16299,7 @@
     "list": "Depụta ya",
     "listHint": "Ịbinye aka bụ n'efu. Ire mbụ n'otu nchịkọta ga-arịọ gị ka ị kwado ya otu ugboro.",
     "offerHint": "Ịbinye aka bụ n'efu. Token gị ga-anọ n'akpa ego gị ruo mgbe onye nwe ya nabatara.",
+    "dhbPausedNote": "Etinyere ọnụahịa ya na DHB ochie, nke a na-apụghị izipu ugbu a, ya mere onweghị onye nwere ike ịzụta ya. Kagbuo ma depụta ya ọzọ na {{coin}}.",
     "viewOnly": "Ịzụ na ire NFT adịghị n'ngwa a.",
     "tradeOnWeb": "Zụọ ahịa na riftn.com",
     "feesFootnote": "Ụgwọ: 2%, ma ọ bụ 1% mgbe ị na-akwụ na token. Ahịa ọ bụla bụ otu swap on-chain.",

@@ -28,9 +28,7 @@ jest.mock('expo-video', () => ({
   VideoView: (props: any) => require('react').createElement(require('react-native').View, { ...props, testID: 'live-video' }),
 }));
 jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react').createContext(undefined) }));
-jest.mock('../../components/DeHubLoader', () => ({
-  ButtonLoader: () => require('react').createElement(require('react-native').View, { testID: 'live-loader' }),
-}));
+jest.mock('../../components/LiveViewer/LiveBufferRing', () => () => require('react').createElement(require('react-native').View, { testID: 'live-loader' }));
 jest.mock('../../components/common/SmartImage', () => () => null);
 jest.mock('../../components/ui/Icon', () => () => null);
 jest.mock('../../hooks/useStreamPresence', () => ({ useStreamPresence: jest.fn() }));

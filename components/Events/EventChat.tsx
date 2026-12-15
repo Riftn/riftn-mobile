@@ -1,3 +1,4 @@
+import ReplyTarget from "../Chat/ReplyTarget";
 /**
  * Live chat inside an event, matching dehubweb's events/EventChat: messages
  * with replies and emoji reactions, edit your own, and a composer pinned under
@@ -7,7 +8,7 @@ import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { MessageMenuHost, useMessageMenu } from "../Chat/MessageMenuHost";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import MessageActionLayer from "../Chat/MessageActionLayer";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
@@ -32,10 +33,8 @@ interface EventChatRowProps {
   me: string | undefined;
   /** "5 mins ago", worked out by the list so it refreshes as it always did. */
   ago: string;
-  open: boolean;
   isSignedIn: boolean;
   reportLabel: string;
-  onSelect: (id: string | null) => void;
   onReact: (m: EventChatMessage, emoji: string) => void;
   onReply: (m: EventChatMessage) => void;
   onEdit: (m: EventChatMessage) => void;
@@ -47,11 +46,10 @@ interface EventChatRowProps {
  * One message. Memoised: the composer lives in the same component as the list,
  * so without this every typed letter rebuilt up to 80 of these.
  */
-const EventChatRow = memo(function EventChatRow({ m, me, ago, open, isSignedIn, reportLabel, onSelect, onReact, onReply, onEdit, onReport, onProfile, onHold }: EventChatRowProps) {
+const EventChatRow = memo(function EventChatRow({ m, me, ago, onReact, onProfile, onHold }: EventChatRowProps) {
   const name = m.display_name || m.username || `${m.wallet_address.slice(0, 6)}…`;
   const row = useRef<View>(null);
   const hold = () => {
-    if (Platform.OS !== "android") return onSelect(open ? null : m.id);
     measureMessageRow(row, layout => onHold({ message: m, layout }));
   };
   const reactions = Object.entries(m.reactions || {}).filter(([, a]) => a.length > 0);
@@ -61,8 +59,7 @@ const EventChatRow = memo(function EventChatRow({ m, me, ago, open, isSignedIn, 
         ref={row}
         collapsable={false}
         onLongPress={hold}
-        onPress={() => open && onSelect(null)}
-        style={[styles.row, open && styles.rowOpen]}
+        style={styles.row}
       >
         <Avatar
           uri={m.avatar_url ? getAvatarUrl(m.avatar_url, 28) : undefined}
@@ -105,20 +102,16 @@ const EventChatRow = memo(function EventChatRow({ m, me, ago, open, isSignedIn, 
         </View>
       </Pressable>
 
-      {open && (
-        <EventActions m={m} me={me} isSignedIn={isSignedIn} reportLabel={reportLabel} close={() => onSelect(null)}
-          onReact={onReact} onReply={onReply} onEdit={onEdit} onReport={onReport} />
-      )}
     </View>
   );
 });
 
 function EventActions({ m, me, isSignedIn, reportLabel, close, onReact, onReply, onEdit, onReport }:
-  Omit<EventChatRowProps, "onSelect" | "onHold" | "onProfile" | "open" | "ago"> & { close: () => void }) {
+  Omit<EventChatRowProps, "onHold" | "onProfile" | "ago"> & { close: () => void }) {
   const { t } = useTranslation();
   const mine = !!me && m.wallet_address.toLowerCase() === me;
   return (
-    <View style={Platform.OS === "android" ? styles.anchoredActions : styles.actions}>
+    <View style={styles.anchoredActions}>
       {QUICK_REACTIONS.map((emoji) => (
         <Pressable
           key={emoji}
@@ -169,7 +162,6 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<EventChatMessage | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
   const menu = useMessageMenu<HeldLine>();
   const [sending, setSending] = useState(false);
   // The sheet mounts here rather than at the app root: this chat sits inside
@@ -275,10 +267,8 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
                 m={m}
                 me={me}
                 ago={formatRelativeFromNow(m.created_at)}
-                open={selected === m.id}
                 isSignedIn={isSignedIn}
                 reportLabel={reportLabel}
-                onSelect={setSelected}
                 onHold={menu.open}
                 onReact={toggleReaction}
                 onReply={startReply}
@@ -340,7 +330,10 @@ export default function EventChat({ eventId, restricted }: { eventId: string; re
       </View>
       <MessageMenuHost key={eventId} menu={menu}>
         {(held, close) => held && (
-          <MessageActionLayer row={held.layout} keyboardInset="auto" onClose={close}>
+          <MessageActionLayer replyDrawer keyboardInset="auto" onClose={close}>
+            <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+              <ReplyTarget close={close} sender={held.message.display_name || held.message.username || held.message.wallet_address?.slice(0, 8)} text={held.message.content} />
+            </View>
             <EventActions m={messages.find(m => m.id === held.message.id) ?? held.message} me={me}
               isSignedIn={isSignedIn} reportLabel={reportLabel} close={close} onReact={toggleReaction}
               onReply={startReply} onEdit={startEdit} onReport={startReport} />
@@ -358,7 +351,6 @@ const styles = StyleSheet.create({
   headText: { color: "#fff", fontSize: 13, fontWeight: "600" },
   list: { paddingVertical: 4 },
   row: { flexDirection: "row", gap: 10, paddingHorizontal: 12, paddingVertical: 8 },
-  rowOpen: { backgroundColor: "rgba(255,255,255,0.05)" },
   nameRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   name: { color: "#fff", fontSize: 13, fontWeight: "600", flexShrink: 1 },
   faint: { color: "rgba(255,255,255,0.45)", fontSize: 11 },

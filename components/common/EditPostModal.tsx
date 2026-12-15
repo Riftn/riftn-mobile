@@ -345,6 +345,7 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
 
   const handleSave = useCallback(async () => {
     if (tokenId == null) return;
+    const confirmation = t("common.changesConfirmed", { defaultValue: "Changes confirmed" });
     const trimmedTitle = title.trim();
     const trimmedDesc = description.trim();
     if (initialArticleBody !== undefined && articleTextLength(articleBody) < ARTICLE_BODY_MIN) {
@@ -356,11 +357,11 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       return;
     }
 
-    if (trimmedTitle.length > 0 && trimmedTitle.length < 3) {
+    if (trimmedTitle !== initialTitle.trim() && trimmedTitle.length < 3) {
       toastError(t("editPost.titleTooShort"));
       return;
     }
-    if (trimmedDesc.length > 0 && trimmedDesc.length < 3) {
+    if (trimmedDesc !== initialDescription.trim() && trimmedDesc.length > 0 && trimmedDesc.length < 3) {
       toastError(t("editPost.descTooShort"));
       return;
     }
@@ -427,8 +428,9 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
         // Not a field on the post — a Supabase row of its own.
         if (commonGroundChanged) {
           await setCommonGroundMutation.mutateAsync(commonGround === true);
-          toastSuccess(t("editPost.updated"));
         }
+        // File, cover and image replacements save independently of post fields.
+        toastSuccess(confirmation);
         onClose();
         return;
       }
@@ -439,8 +441,12 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
       for (const id of toAttach) await attach.mutateAsync({ listingId: id });
       if (commonGroundChanged) await setCommonGroundMutation.mutateAsync(commonGround === true);
 
-      await editPost(tokenId, payload);
-      toastSuccess(t("editPost.updated"));
+      const response = await editPost(tokenId, payload);
+      if (!response.result) {
+        toastError(t("editPost.updateFailed"));
+        return;
+      }
+      toastSuccess(confirmation);
       setTitle.complete(title, title);
       setDescription.complete(description, description);
       setArticleBody.complete(articleBody, articleBody);
@@ -505,24 +511,6 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
     visibility,
     onSuccess,
     onClose, setArticleBody, setDescription, setSelectedCategories, setShopLinks, setTitle]);
-
-  const hasChanges =
-    title.trim() !== initialTitle ||
-    description.trim() !== initialDescription ||
-    (initialArticleBody !== undefined && articleBody.trim() !== initialArticleBody) ||
-    commentsDisabled !== initialCommentsDisabled ||
-    spoilerText.trim() !== initialSpoilerText.trim() ||
-    quotePolicy !== initialQuotePolicy ||
-    replyPolicy !== initialReplyPolicy ||
-    license !== startLicense ||
-    audienceChanged ||
-    commonGroundChanged ||
-    (isMature ? "mature" : "safe") !== (initialContentRating ?? "safe") ||
-    isForKids !== (initialForKids === true) ||
-    JSON.stringify(shopLinks) !== JSON.stringify(initialShopLinks ?? []) ||
-    JSON.stringify([...listingIds].sort()) !== JSON.stringify([...attachedIds].sort()) ||
-    JSON.stringify([...selectedCategories].sort()) !==
-      JSON.stringify([...(initialCategories || [])].sort());
 
   const busy = saving || replacing;
   const close = () => { if (!busy) onClose(); };
@@ -796,10 +784,10 @@ const EditPostModalComponent: React.FC<EditPostModalProps> = ({
               themes the plain primary is the same glass as Cancel. */}
           <Pressable
             onPress={handleSave}
-            disabled={busy || !hasChanges}
+            disabled={busy}
             accessibilityRole="button"
-            accessibilityState={{ disabled: busy || !hasChanges, busy: saving }}
-            style={({ pressed }) => ({ flex: 1.4, opacity: (busy || !hasChanges) && !saving ? 0.45 : pressed ? 0.85 : 1 })}
+            accessibilityState={{ disabled: busy, busy: saving }}
+            style={({ pressed }) => ({ flex: 1.4, opacity: busy && !saving ? 0.45 : pressed ? 0.85 : 1 })}
           >
             <View style={[sheetStyles.saveKey, { backgroundColor: on.bg, borderRadius: kit.isMinimal ? 0 : 10 }]}>
               {saving ? <ActivityIndicator size="small" color={on.ink} /> : null}

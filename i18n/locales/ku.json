@@ -16319,6 +16319,7 @@
     "list": "Lîste bike",
     "listHint": "Îmzekirin belaş e. Firotina yekem ji berhevokekê carekê ji te dixwaze ku wê bipejirînî.",
     "offerHint": "Îmzekirin belaş e. Tokenên te heta ku xwedî qebûl neke di berîka te de dimînin.",
+    "dhbPausedNote": "Bi DHB-ya kevn biha hatiye danîn, ku niha nayê şandin, ji ber vê kes nikare bikire. Betal bike û bi {{coin}} dîsa lîste bike.",
     "viewOnly": "Kirîn û firotina NFTan di vê sepanê de ne berdest e.",
     "tradeOnWeb": "Li riftn.com bazirganiyê bike",
     "feesFootnote": "Lêçûn: 2%, an 1% dema bi tokenan tê dayîn. Her bazirganî yek guherandineke li ser zincîrê ye.",

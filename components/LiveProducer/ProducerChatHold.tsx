@@ -108,6 +108,7 @@ export default function ProducerChatHold({ held, onClose, me, tokenId, reactions
   return (
     <>
       <HoldSheet
+        preview={{ sender: name || address.slice(0, 8), text: held?.activity.meta?.gifUrl ? "GIF" : text }}
         inline={Platform.OS === "android"}
         keyboardInset="auto"
         visible={!!held && !!id}

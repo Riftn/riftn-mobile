@@ -321,6 +321,9 @@ export default function AssistantActionCard({ actionId, initial }: { actionId: s
       )}
       {status === 'expired' && <Text style={s.muted}>{t('assistantCards.expired', { defaultValue: 'This card expired. Ask again.' })}</Text>}
       {status === 'cancelled' && <Text style={s.muted}>{t('assistantCards.cancelled', { defaultValue: 'Cancelled' })}</Text>}
+      {status === 'done' && kind === 'react' && (result?.added ?? 0) < total && (
+        <Text style={s.muted}>{t('assistantCards.progress', { done: result?.added ?? 0, total })}{!!result?.failed && ' · ' + t('assistantCards.failed')}</Text>
+      )}
       {status === 'failed' && <Text style={s.muted}>{t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' })}</Text>}
       {!!error && status === 'pending' && <Text style={s.muted}>{error}</Text>}
 
