@@ -7,6 +7,7 @@
 export const APP_THEMES = [
   'system',
   'system-light',
+  'scroller',
   'immersive',
   'minimal',
   'glass',
@@ -247,6 +248,10 @@ const palettes: Record<AppThemeName, ThemeColors> = {
   lavalamp: lavalampColors,
   winter: winterColors,
   war: warColors,
+  scroller: canvasColors('#000000', {
+    foreground: '#FFFFFF', card: '#1C1C1E', border: '#333333',
+    accent: '#C1FF39', accentSecondary: '#C1FF39', accentForeground: '#000000',
+  }),
   osaka: osakaColors,
   jungle: jungleColors,
   island: islandColors,

@@ -308,7 +308,7 @@ const CommentBottomSheetComponent: React.FC<CommentBottomSheetProps> = ({
               list and the "type here" strip read as one drawer. The colour
               pass gives both the same fill in every theme (Light, Minimal and
               the canvas themes); Glass uses its page tone, as the bar does. */}
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, glassStyles.overlay, isMinimal && glassStyles.minimalOverlay, theme === 'glass' && { backgroundColor: skin?.page || '#102d32', borderColor: 'rgba(220,255,255,.18)' }]} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, glassStyles.overlay, isMinimal && glassStyles.minimalOverlay, theme === 'scroller' && { backgroundColor: '#1C1C1E' }, theme === 'glass' && { backgroundColor: skin?.page || '#102d32', borderColor: 'rgba(220,255,255,.18)' }]} />
 
           {/* The handle and the tab row both start the swipe down — the 24dp
               handle alone was too thin a target. */}

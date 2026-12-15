@@ -24,7 +24,7 @@
  */
 import { usePerfProbe, perfPropsEqual } from "../../libs/perfTrace";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, View, Text, FlatList, TouchableOpacity, LayoutAnimation, Platform, UIManager, type ListRenderItem } from "react-native";
+import { ActivityIndicator, StyleSheet, View, Text, FlatList, TouchableOpacity, LayoutAnimation, Platform, UIManager, type ListRenderItem } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useHorizontalScrollGuard, useHorizontalSectionGuard } from "../../context/PagerGestureContext";
 import { useTranslation } from "react-i18next";
@@ -58,7 +58,7 @@ const CINEMATIC_HAIRLINE = "rgba(255,255,255,0.12)";
 const BATCH_SIZE = 10;
 
 /** Pull the next page once the row is down to this many cards. */
-const LOW_WATER_MARK = 5;
+const LOW_WATER_MARK = 7;
 
 /** How long a followed card shows "Following" before it folds away. */
 const FOLLOWED_LINGER_MS = 320;
@@ -94,8 +94,9 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
   const [hiddenAddresses, setHiddenAddresses] = useState<Set<string>>(new Set());
   const [dismissed, setDismissed] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const pageRef = useRef(0);
-  const cursorRef = useRef<string | null>(null);
+  const [failures, setFailures] = useState(0);
+  const seenCursors = useRef(new Set<string>());
+  const [cursor, setCursor] = useState<string | null>(null);
   const loadingRef = useRef(false);
   const mountedRef = useRef(true);
   const lingerTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
@@ -112,53 +113,53 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
   }, []);
 
   const loadNextPage = useCallback(async () => {
-    if (loadingRef.current || !hasMore) return;
+    if (dismissed || !user?.address || loadingRef.current || !hasMore) return;
     loadingRef.current = true;
     setLoadingMore(true);
-    try {
-      const nextPage = pageRef.current + 1;
-      let items: SuggestedAccount[];
-      let more: boolean;
-      try {
-        const page = await getRankedSuggestions(
-          surface === "explore" ? "newest" : "active",
-          cursorRef.current,
-          BATCH_SIZE,
-        );
-        items = page.items;
-        more = !!page.nextCursor;
-        cursorRef.current = page.nextCursor;
-      } catch {
-        // A server without the ranked list yet still gets the old ten picks.
-        items = nextPage === 1 ? (await getSuggestedAccounts(BATCH_SIZE, 1)).items : [];
-        more = false;
-      }
-      if (!mountedRef.current) return;
-      pageRef.current = nextPage;
-      setHasMore(more);
-      if (items.length > 0) {
-        // The endpoint randomises, so the same account can arrive twice.
-        setAccounts((prev) => {
-          const seen = new Set(prev.map((a) => a.address?.toLowerCase()));
-          const fresh = items.filter(
-            (a) => a.address && !seen.has(a.address.toLowerCase()),
-          );
-          return fresh.length > 0 ? [...prev, ...fresh] : prev;
+    const append = (items: SuggestedAccount[]) => {
+      if (!mountedRef.current || !items.length) return;
+      setAccounts((prev) => {
+        const seen = new Set(prev.map((a) => a.address.toLowerCase()));
+        const fresh = items.filter((a) => {
+          const key = a.address?.toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
         });
+        return fresh.length ? [...prev, ...fresh] : prev;
+      });
+    };
+    try {
+      const page = await getRankedSuggestions(
+        surface === "explore" ? "newest" : "active",
+        cursor,
+        BATCH_SIZE,
+      );
+      if (!mountedRef.current) return;
+      append(page.items);
+      if (page.nextCursor) {
+        if (seenCursors.current.has(page.nextCursor)) {
+          setFailures((n) => n + 1);
+          return;
+        }
+        seenCursors.current.add(page.nextCursor);
       }
+      setCursor(page.nextCursor);
+      setHasMore(!!page.nextCursor);
+      setFailures(0);
+    } catch {
+      // A missed page is not the end of the list. Keep the same cursor.
+      if (!mountedRef.current) return;
+      if (!cursor && failures === 0) {
+        const fallback = await getSuggestedAccounts(BATCH_SIZE, 1);
+        append(fallback.items);
+      }
+      if (mountedRef.current) setFailures((n) => n + 1);
     } finally {
       loadingRef.current = false;
       if (mountedRef.current) setLoadingMore(false);
     }
-  }, [hasMore, surface]);
-
-  // First page, once authenticated.
-  const fetchedRef = useRef(false);
-  useEffect(() => {
-    if (!user?.address || fetchedRef.current) return;
-    fetchedRef.current = true;
-    void loadNextPage();
-  }, [user?.address, loadNextPage]);
+  }, [cursor, dismissed, failures, hasMore, surface, user?.address]);
 
   const visibleAccounts = useMemo(
     () =>
@@ -168,14 +169,16 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
     [accounts, hiddenAddresses],
   );
 
-  // Top the row back up as it empties, so a run of quick follows never leaves
-  // it short — the same low-water refill the web carousel runs.
+  // Back off after errors, including those from an end-of-scroll request.
   useEffect(() => {
-    if (!user?.address) return;
-    if (visibleAccounts.length < LOW_WATER_MARK && hasMore && !loadingRef.current) {
-      void loadNextPage();
+    if (dismissed || !user?.address || loadingMore || !hasMore) return;
+    if (failures > 0) {
+      if (failures > 2) return;
+      const timer = setTimeout(() => void loadNextPage(), failures === 1 ? 1200 : 5000);
+      return () => clearTimeout(timer);
     }
-  }, [visibleAccounts.length, hasMore, loadingMore, loadNextPage, user?.address]);
+    if (visibleAccounts.length < LOW_WATER_MARK) void loadNextPage();
+  }, [dismissed, failures, visibleAccounts.length, hasMore, loadingMore, loadNextPage, user?.address]);
 
   // Cards in a row don't stretch to each other, so the mutual-friends line is
   // kept on every card when any card has one.
@@ -285,23 +288,37 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
   const keyExtractor = useCallback((item: SuggestedAccount) => item.address, []);
 
   const handleEndReached = useCallback(() => {
-    void loadNextPage();
-  }, [loadNextPage]);
+    if (!failures) void loadNextPage();
+  }, [failures, loadNextPage]);
 
   // Room under the cards: Android clips a horizontal list at its edge, and
   // the flat themes' buttons sit flush with the bottom of the card.
   const listContentStyle = useMemo(
-    () => ({ paddingHorizontal: isMinimal ? MINIMAL_INSET : cinematic ? 14 : surface === "explore" ? 16 : 8, paddingTop: 2, paddingBottom: 8 }),
-    [isMinimal, cinematic, surface],
+    () => ({
+      ...(visibleAccounts.length ? {} : { flexGrow: 1, justifyContent: "center" as const }),
+      paddingHorizontal: isMinimal ? MINIMAL_INSET : cinematic ? 14 : surface === "explore" ? 16 : 8,
+      paddingTop: 2, paddingBottom: 8,
+    }),
+    [isMinimal, cinematic, surface, visibleAccounts.length],
   );
 
   // With nothing to show, the cinematic feed still needs the line the post
   // above left out for this row.
-  if (dismissed || visibleAccounts.length === 0) {
+  if (dismissed || (!visibleAccounts.length && (!user?.address || !hasMore || (!accounts.length && !failures && !cursor)))) {
     return cinematic ? <View style={styles.lineOnly} /> : null;
   }
 
+  const refill = failures > 2 && !loadingMore ? (
+    <TouchableOpacity accessibilityRole="button" onPress={() => void loadNextPage()}
+      style={{ minWidth: 100, padding: 16, justifyContent: "center", alignItems: "center" }}>
+      <Text className="text-white font-semibold">{t("common.retry", { defaultValue: "Retry" })}</Text>
+    </TouchableOpacity>
+  ) : loadingMore || failures > 0 || !visibleAccounts.length ? (
+    <ActivityIndicator style={{ minWidth: 72, flex: 1 }} />
+  ) : null;
+
   if (layout === "rows") {
+    if (!visibleAccounts.length) return <View style={{ height: 64 }}>{refill}</View>;
     const shown = expanded ? visibleAccounts : visibleAccounts.slice(0, ROWS_COLLAPSED);
     return (
       <ExploreSection
@@ -340,7 +357,10 @@ const SuggestedAccountsSection: React.FC<SuggestedAccountsSectionProps> = ({ sur
       showsHorizontalScrollIndicator={false}
       nestedScrollEnabled
       onEndReached={handleEndReached}
-      onEndReachedThreshold={0.6}
+      onEndReachedThreshold={1.5}
+      ListFooterComponent={refill}
+      ListFooterComponentStyle={{ justifyContent: "center" }}
+      style={!visibleAccounts.length ? { height: 210 } : undefined}
       contentContainerStyle={listContentStyle}
     />
   );

@@ -16799,6 +16799,7 @@
     "list": "Listar",
     "listHint": "Assinar é gratuito. A primeira venda de uma coleção solicita que você a aprove uma vez.",
     "offerHint": "Assinar é gratuito. Seus tokens permanecem na sua carteira até que o detentor aceite.",
+    "dhbPausedNote": "Preço em DHB antigo, que não pode ser enviado agora, então ninguém consegue comprar. Cancele e anuncie de novo em {{coin}}.",
     "viewOnly": "Comprar e vender NFTs não está disponível neste aplicativo.",
     "tradeOnWeb": "Negocie em riftn.com",
     "feesFootnote": "Taxas: 2%, ou 1% ao pagar com tokens. Cada negociação é uma troca on-chain.",

@@ -42,6 +42,7 @@ export function themeIconUrl(theme: string, key: string): string | undefined {
     if (COLOURFUL_KEYS.has(k)) return `${WEBSITE_LINK}/theme-icons/colourful/${k}.webp?v=${THEME_ICON_REVISION}`;
     theme = 'system';
   }
+  if (theme === 'scroller') theme = 'minimal';
   if (theme === 'immersive' || theme === 'system-light') theme = 'system';
   if (theme !== 'glass' && !RASTER_THEMES.has(theme)) return undefined;
   key = ICON_ALIASES[key] ?? key;

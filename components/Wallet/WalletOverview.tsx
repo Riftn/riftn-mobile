@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { getDefaultChainId } from '../../libs/defaultChain';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppState, Linking, ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { TAB_BAR_CONTENT_INSET } from '../../navigation/tabBarLayout';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
@@ -76,6 +76,14 @@ function AddressQr({ address }: { address: string }) {
   return <View style={s.qr}><Svg width={200} height={200} viewBox={`0 0 ${qr.size} ${qr.size}`}><Path fill="#000" d={qr.path} /></Svg></View>;
 }
 
+// Peer handles payment verification. Never infer settlement from a browser return.
+const PEER_BUY = 'https://app.peer.xyz/buy';
+const PEER_METHODS = [
+  ['Revolut', '/revolut'], ['Wise', '/wise'], ['PayPal', '/paypal'],
+  ['Venmo', '/venmo'], ['Cash App', '/cashapp'], ['Zelle', '/zelle'], ['UPI', '/upi'],
+] as const;
+const BASE_USDC_ADDRESS = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
+
 export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; onStake: () => void }) {
   const [riftCreditsOpen, setRiftCreditsOpen] = useState(false);
   const riftCredits = useRiftTipCreditSummary(DIGITAL_PURCHASES_ENABLED).data;
@@ -100,6 +108,20 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
   const [search, setSearch] = useSurfaceDraft('wallet:search', '');
   const [group, setGroup] = useState<WalletGroup | null>(null);
   const [receive, setReceive] = useState(false);
+  const [peerOwner, setPeerOwner] = useState<string | null>(null);
+  const peerAddress = DIGITAL_PURCHASES_ENABLED && ethers.utils.isAddress(wallet.address) && wallet.address !== ethers.constants.AddressZero ? wallet.address : null;
+  const peerOpen = !!peerAddress && peerAddress === peerOwner;
+  const peerUsdc = wallet.tokens.find(token => token.chainId === 8453 && token.address.toLowerCase() === BASE_USDC_ADDRESS);
+  React.useEffect(() => {
+    if (!peerOpen) return;
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') void wallet.refresh();
+    });
+    return () => subscription.remove();
+  }, [peerOpen, wallet.refresh]);
+  const openPeer = (path: '' | typeof PEER_METHODS[number][1]) => {
+    void Linking.openURL(PEER_BUY + path).catch(() => toastInfo(t('wallet.peer.error', { defaultValue: 'Could not open Peer. Try again.' })));
+  };
   const [receiveNetwork, setReceiveNetwork] = useState('evm');
   const [send, setSend] = useState<WalletToken | null>(null);
   const [sendPicker, setSendPicker] = useState<WalletToken[] | null>(null);
@@ -182,6 +204,9 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
             <Action label={t('wallet.trade')} icon="ChartNoAxesColumn" onPress={() => setTrade(true)} />
           </>}
         </View>
+        {peerAddress && <View style={s.sectionGap}>
+          <KitButton variant="quiet" label={t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' }) + ' · Base'} onPress={() => setPeerOwner(peerAddress)} />
+        </View>}
         {DIGITAL_PURCHASES_ENABLED && !!riftCredits && (riftCredits.balance > 0 || riftCredits.received > 0) && (
           <View style={s.sectionGap}>
             <Text style={s.label}>{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</Text>
@@ -223,6 +248,29 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
       </View>
     </ScrollView>
 
+    {peerAddress && <GlassModal visible={peerOpen} onClose={() => setPeerOwner(null)} presentation="bottom" scrollable>
+      <View style={s.sheet}>
+        <Text style={s.title}>{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' })}</Text>
+        <Text style={s.muted}>{t('wallet.peer.guide', { defaultValue: 'Choose USDC on Base. Check fees, holds and the receiving wallet before paying the seller. Peer may require its app or browser extension.' })}</Text>
+        <View style={s.notice}>
+          <Text style={s.muted}>{t('wallet.peer.address', { defaultValue: 'Your Riftn address on Base' })}</Text>
+          <Text selectable style={s.address}>{peerAddress}</Text>
+          <KitButton variant="quiet" label={t('wallet.copyAddress')} onPress={() => { copyToClipboard(peerAddress); toastSuccess(t('wallet.addressCopied')); }} />
+        </View>
+        <Text style={s.muted}>{t('wallet.peer.transfer', { defaultValue: 'If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.' })}</Text>
+        <View style={s.actions}>
+          {PEER_METHODS.map(([name, path]) => (
+            <View key={path} style={{ flexBasis: '46%', flexGrow: 1 }}>
+              <KitButton variant="quiet" label={name + ' ↗'} onPress={() => openPeer(path)} />
+            </View>
+          ))}
+        </View>
+        <KitButton label={t('wallet.peer.more', { defaultValue: 'All payment methods' }) + ' ↗'} onPress={() => openPeer('')} />
+        <Text style={s.label}>{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {peerUsdc?.balance ?? '—'}</Text>
+        <KitButton variant="quiet" label={t('wallet.peer.refresh', { defaultValue: 'Refresh balance' })} onPress={() => { void wallet.refresh(); }} />
+        {Number(peerUsdc?.balance) > 0 && <KitButton label={t('wallet.trade')} onPress={() => { setPeerOwner(null); setTrade(true); }} />}
+      </View>
+    </GlassModal>}
     <GlassModal visible={receive} onClose={() => setReceive(false)} presentation="bottom" scrollable>
       <View style={s.sheet}>
         <Text style={s.title}>{t('wallet.receiveTokens')}</Text>

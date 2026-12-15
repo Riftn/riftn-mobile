@@ -56,15 +56,6 @@ interface LiveChatContextMenuProps {
 
 const REACTION_EMOJIS = ["🔥", "❤️", "😂", "👀", "💯", "🙌"];
 
-/* ─── Hold sheet ─────────────────────────────────────────────
- * Holding a line keeps that line where it is (no copy of it is drawn), dims
- * the rest of the chat and shows the reactions and actions beside it on
- * Android. iOS lifts the line above the bottom sheet. The old menu drew a
- * second card of the message over the real one, which on Android (no blur)
- * read as the message twice, with its reply quote repeated again.
- * Mirrors dehubweb ChatHoldSheet.
- * ──────────────────────────────────────────────────────────── */
-
 const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   visible,
   keyboardInset,
@@ -267,6 +258,9 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   return (
     <>
       <HoldSheet
+        preview={{ sender: message.sender?.displayName || message.sender?.username || message.senderAddress?.slice(0, 8), text: message.messageType === "gif" ? "GIF"
+          : message.messageType === "audio" || message.messageType === "voice" ? t("dm.voiceNote")
+          : message.messageType === "media" ? t("dm.mediaEmoji") : message.content }}
         visible
         layout={layout}
         onClose={onClose}
