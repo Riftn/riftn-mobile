@@ -40,7 +40,7 @@ import { FeedPlaybackActiveContext, useFeedPlaybackAllowed, useFeedSurfaceActive
 /**
  * Shorts Viewer — full-screen vertical carousel.
  *
- * Actions sit in a row below the caption. Hold the picture for playback
+ * Six actions run down the right edge. Hold the picture for playback
  * tools, or hold Like for reactions. Pausing brings sound above Play.
  *
  * Every margin is a flat EDGE with no safe-area inset added — see the EDGE
@@ -188,7 +188,7 @@ import { shortsFeedFetchers } from "../navigation/warmShortsFeed";
 import { postWarmKey, seedPostDetail, warmRequest } from "../libs/navPrefetch";
 import { isContentWarningSeen, markContentWarningSeen } from "../libs/contentWarningSeen";
 import MatureContentGate from "../components/Home/MatureContentGate";
-import { TAB_BAR_PILL_HEIGHT } from "../navigation/tabBarLayout";
+import { TAB_BAR_PILL_HEIGHT, tabBarPillTop } from "../navigation/tabBarLayout";
 import { useKeyedState } from "../hooks/useItemState";
 import { followUser } from "../services/user.service";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
@@ -197,6 +197,7 @@ import { profileFeedParams } from "../libs/profileFeedOrigin";
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { ScreenNames } from "../navigation/ScreenNames";
+import StandaloneTabBar from "../navigation/StandaloneTabBar";
 import { useQuery } from "@tanstack/react-query";
 import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
@@ -289,6 +290,8 @@ const PAUSE_ZONE_END = 2 / 3;
 /** The player's button row along the bottom, and the scrubber row above it. */
 const TOOLS_HEIGHT = CHROME_SIZE;
 const SCRUB_HEIGHT = 44;
+/** Clear space between the bottom bar's pill and the viewer above it. */
+const BAR_GAP = 8;
 const EDGE_BACK_CLAIM = 20;
 const EDGE_BACK_FAIL_Y = 12;
 // iPhone too: the viewer is a transparent modal, which has no sideways pop
@@ -846,8 +849,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const [showComments, setShowComments] = useState(false);
   const { height: keyboardHeight } = useKeyboard();
   // Android resizes the screen; iOS overlays the keyboard.
+  // The viewport is taller than a page only while the bottom bar's strip has
+  // made way for the keyboard; the keyboard then covers that strip first.
   const keyboardOffset = showComments
-    ? Math.max(0, itemHeight - viewportHeight) + (Platform.OS === "ios" ? keyboardHeight : 0)
+    ? Math.max(0, itemHeight - viewportHeight + (Platform.OS === "ios" ? keyboardHeight : 0))
     : 0;
   // Comments take 75%: at half height the sheet held barely two comments.
   const splitHeight = Math.max(0, itemHeight - keyboardOffset) * (scroller ? 0.59 : 0.75);
@@ -2551,6 +2556,75 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     if (activeItem) openFullscreen();
   }, [fullscreenTick, activeItem, openFullscreen]);
 
+  // One set of actions: down the right edge on every theme, inside the caption
+  // stack on Scroller. Save carries a blank count line so its icon sits level
+  // with the counted buttons above it.
+  const actionButtons = (
+    <>
+      <View style={{ position: "relative" }}>
+        <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
+          {(held, close) => (
+            <ReactionPicker
+              open={!!held && held.tokenId === tokenId}
+              current={myReaction}
+              counts={reactionCounts}
+              onSelect={(reaction) => { close(); handleReaction(reaction); }}
+              onClose={close}
+              align="right"
+              onShowInfo={isOwnShort && tokenId != null ? () => setShowReactionInfo(true) : undefined}
+            />
+          )}
+        </MessageMenuHost>
+        <ActionButton
+          icon={scroller || heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
+          glyph={thumbGlyph}
+          glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
+          glyphPlaying={glyphLive}
+          nod={thumbMine && !heartTap ? (thumbDown ? "down" : "up") : undefined}
+          active={thumbMine}
+          label={formatCompactNumber(thumbCount)}
+          onPress={() => { if (pickerOpen.current) { closeTray(); return; } handleLike(); }}
+          onLongPress={() => tray.open({ tokenId })}
+          pagerGesture={pagerGesture}
+          accessibilityLabel={
+            myReaction
+              ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
+              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
+          }
+        />
+      </View>
+      <ActionButton
+        icon="MessageSquare"
+        label={formatCompactNumber(commentCount)}
+        onPress={handleComment}
+        pagerGesture={pagerGesture}
+        accessibilityLabel={t("settings.comments")}
+      />
+      <ActionButton
+        icon="Share2"
+        iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
+        active={reposted}
+        label={formatCompactNumber(shareCount)}
+        onPress={() => setShowShareSheet(true)}
+        pagerGesture={pagerGesture}
+        accessibilityLabel={t("postOptions.share")}
+      />
+      {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
+      <ActionButton
+        icon="Gem"
+        label={formatCompactNumber(tipCount)}
+        onPress={handleTip}
+        pagerGesture={pagerGesture}
+        accessibilityLabel={t("comments.tip")}
+      />
+      )}
+      <ActionButton icon="Bookmark" label=" " active={isSaved} onPress={onSave} pagerGesture={pagerGesture}
+        accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
+      <ActionButton icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
+        accessibilityLabel={t("player.moreOptions")} />
+    </>
+  );
+
   return (
     <View ref={frameRef} collapsable={false} style={{ width: SCREEN_WIDTH, height: itemHeight }}>
       <GestureDetector gesture={screenGesture}>
@@ -2982,88 +3056,37 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
               {/* "Duet with @x", "3 reactions" and the rest, as web's Shorts viewer. */}
               <RemixCredits tokenId={tokenId} overlay enabled={!noVideo && isActive} />
             </View>
+            {scroller && (
             <View testID="shorts-actions" className="dark-surface"
               pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
-              style={[styles.actionBar, scroller && {
-                flexDirection: "column", alignItems: "stretch", width: 48,
-                height: Math.min(406, Math.max(322, itemHeight - 190)), marginTop: 0,
+              style={[{
+                alignItems: "center", justifyContent: "space-between", width: 52,
+                height: Math.min(406, Math.max(322, itemHeight - 190)),
               }, scrubbing && { opacity: 0 }]}>
-              {scroller && (
-                <View style={{ alignItems: "center", marginBottom: 10 }}>
-                  <Pressable onPress={handleUserPress} accessibilityRole="button" accessibilityLabel={displayName}
-                    style={{ borderRadius: 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
-                    <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={38} />
-                  </Pressable>
-                  {canFollow && <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")} onPress={followCreator} hitSlop={6}
-                    style={{ position: "absolute", bottom: -9, backgroundColor: appTheme.colors.accent, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
-                    <Icon name="Plus" size={16} color="#000" />
-                  </Pressable>}
-                </View>
-              )}
-              <View style={{ flex: 1 }}>
-                <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
-                  {(held, close) => (
-                    <ReactionPicker
-                      open={!!held && held.tokenId === tokenId}
-                      current={myReaction}
-                      counts={reactionCounts}
-                      onSelect={(reaction) => { close(); handleReaction(reaction); }}
-                      onClose={close}
-                      align="left"
-                      onShowInfo={isOwnShort && tokenId != null ? () => setShowReactionInfo(true) : undefined}
-                    />
-                  )}
-                </MessageMenuHost>
-                <ActionButton
-                  icon={scroller || heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
-                  glyph={thumbGlyph}
-                  glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
-                  glyphPlaying={glyphLive}
-                  nod={thumbMine && !heartTap ? (thumbDown ? "down" : "up") : undefined}
-                  active={thumbMine}
-                  label={formatCompactNumber(thumbCount)}
-                  onPress={() => { if (pickerOpen.current) { closeTray(); return; } handleLike(); }}
-                  onLongPress={() => tray.open({ tokenId })}
-                  pagerGesture={pagerGesture}
-                  accessibilityLabel={
-                    myReaction
-                      ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label })
-                      : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? leadReaction ?? "like").label })
-                  }
-                />
+              <View style={{ alignItems: "center", marginBottom: 10 }}>
+                <Pressable onPress={handleUserPress} accessibilityRole="button" accessibilityLabel={displayName}
+                  style={{ borderRadius: 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
+                  <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={38} />
+                </Pressable>
+                {canFollow && <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")} onPress={followCreator} hitSlop={6}
+                  style={{ position: "absolute", bottom: -9, backgroundColor: appTheme.colors.accent, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
+                  <Icon name="Plus" size={16} color="#000" />
+                </Pressable>}
               </View>
-              <ActionButton
-                icon="MessageSquare"
-                label={formatCompactNumber(commentCount)}
-                onPress={handleComment}
-                pagerGesture={pagerGesture}
-                accessibilityLabel={t("settings.comments")}
-              />
-              <ActionButton
-                icon="Share2"
-                iconNode={shareIconStyle === "distribute" ? <DistributeIcon size={20} color={ICON_COLOR} strokeWidth={reposted ? 2.6 : 1.8} /> : undefined}
-                active={reposted}
-                label={formatCompactNumber(shareCount)}
-                onPress={() => setShowShareSheet(true)}
-                pagerGesture={pagerGesture}
-                accessibilityLabel={t("postOptions.share")}
-              />
-              {(showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && (
-              <ActionButton
-                icon="Gem"
-                label={formatCompactNumber(tipCount)}
-                onPress={handleTip}
-                pagerGesture={pagerGesture}
-                accessibilityLabel={t("comments.tip")}
-              />
-              )}
-              <ActionButton icon="Bookmark" active={isSaved} onPress={onSave} pagerGesture={pagerGesture}
-                accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
-              <ActionButton icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
-                accessibilityLabel={t("player.moreOptions")} />
+              {actionButtons}
             </View>
+            )}
           </View>
         </GestureDetector>
+
+        {!scroller && (
+        <View testID="shorts-actions" className="dark-surface"
+          pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
+          style={[styles.actionBar, { bottom: EDGE + SCRUB_HEIGHT + (toolsVisible ? TOOLS_HEIGHT : 0),
+            gap: itemHeight > 660 ? 10 : 0, opacity: scrubbing ? 0 : 1 }]}>
+          {actionButtons}
+        </View>
+        )}
       </Animated.View>
       </Reanimated.View>
 
@@ -3300,6 +3323,25 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
   const backScrimStyle = useAnimatedStyle(() => ({
     opacity: backDrag.value > 0 ? 0.3 * (1 - swipeBackProgress(backDrag.value, SCREEN_WIDTH)) : 0,
   }));
+  // The bottom bar stays under the viewer, as in other short-video apps. The
+  // pager ends a gap above the pill, so the clip, caption, Follow and the
+  // player's buttons never sit under it, and the two never share a touch. Open
+  // comments take the whole height, as before. The strip under the pill is the
+  // viewer's own black and leaves with it; the bar itself stays put, because
+  // the page underneath has its bar in the same place.
+  const barInsets = useSafeAreaInsets();
+  const barStrip = tabBarPillTop(barInsets.bottom, Platform.OS) + BAR_GAP;
+  const barStripStyle = useAnimatedStyle(() => {
+    const leaving = Math.max(
+      miniReveal.value,
+      Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT)),
+      backDrag.value > 0 ? swipeBackProgress(backDrag.value, SCREEN_WIDTH) : 0,
+    );
+    return { opacity: leaving > 0 ? 1 - leaving : 1 };
+  }, [SCREEN_HEIGHT, SCREEN_WIDTH]);
+  const closeForBar = useCallback(() => {
+    if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
   const backReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (backReturnTimer.current) clearTimeout(backReturnTimer.current); }, []);
   const onSwipeBackSettled = useCallback(() => {
@@ -3384,6 +3426,9 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
     setActiveClean(clean);
   }, []);
   const [commentsVisible, setCommentsVisible] = useState(false);
+  const { height: screenKeyboard } = useKeyboard();
+  // Keep the pager dimensions stable when controls fade during playback.
+  const barShown = !commentsVisible && chromeVisible;
   const topChromeOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -4381,6 +4426,24 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
         />
       )}
       </Reanimated.View>
+      {/* The Scroller home tab already sits above the app's own bar. */}
+      {!home && (
+      <View
+        testID="shorts-bar-strip"
+        style={[styles.barStrip, { height: commentsVisible && screenKeyboard > 0 ? 0 : barStrip }]}
+        pointerEvents={barShown ? "box-none" : "none"}
+      >
+        <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }, barStripStyle]} />
+        <Animated.View
+          style={[StyleSheet.absoluteFill, { opacity: topChromeOpacity }]}
+          pointerEvents={barShown ? "box-none" : "none"}
+          accessibilityElementsHidden={!barShown}
+          importantForAccessibility={barShown ? "auto" : "no-hide-descendants"}
+        >
+          <StandaloneTabBar docked onBeforeNavigate={closeForBar} />
+        </Animated.View>
+      </View>
+      )}
     </View>
   );
 };
@@ -4390,6 +4453,7 @@ export default function RoutedShortsViewer() {
 }
 
 const styles = StyleSheet.create({
+  barStrip: { overflow: "visible" },
   playerFrame: { position: "absolute", top: 0, left: 0, right: 0 },
   matureSlide: { width: "100%", backgroundColor: "#000", justifyContent: "center", paddingHorizontal: 20 },
   container: {
@@ -4584,7 +4648,7 @@ const styles = StyleSheet.create({
   bottomStack: {
     position: "absolute",
     left: EDGE,
-    right: EDGE,
+    right: EDGE + 56,
     zIndex: 10,
   },
   captionBlock: {
@@ -4669,10 +4733,10 @@ const styles = StyleSheet.create({
   // is exactly as tall as its tallest cell.
   viewCount: { flexDirection: "row", alignItems: "center", gap: 4 },
   actionBar: {
-    flexDirection: "row", alignItems: "stretch", marginTop: 12,
+    position: "absolute", right: 8, zIndex: 12, alignItems: "center",
   },
   actionCell: {
-    flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
+    width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },
   // Wider than the 20pt slot and centred without lineHeight, so Android
   // draws the whole emoji instead of cutting its edge and bottom.

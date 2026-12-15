@@ -46,7 +46,7 @@ const noop = () => {};
 
 const AudioPostMiniPlayer: React.FC = () => {
   const { t } = useTranslation();
-  const { theme, skin } = useAppTheme();
+  const { theme, skin, isLight } = useAppTheme();
   const { tokenId, track, isPlaying, isLoading, progress, currentTime, duration, queueLength, queuePos, shuffle, crossfade } =
     useAudioPostPlayback();
   const { currentSpace, isConnected } = useStages();
@@ -147,7 +147,8 @@ const AudioPostMiniPlayer: React.FC = () => {
       </View>
 
       <ScrubSurface surface={seek}>
-        <SeekBar position={position} hue={getCachedHue()} />
+        {/* On System Light the panel turns pale and the white bar vanished. */}
+        <SeekBar position={position} hue={getCachedHue()} ink={isLight} />
       </ScrubSurface>
 
       {inPlaylist && (

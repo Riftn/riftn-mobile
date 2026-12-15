@@ -93,6 +93,8 @@ function isOtherLanguage(lang: string | null | undefined, readerLang: string): b
 }
 const ICON_MUTED = "#6F7174";
 const ICON_ACTIVE = "#F9FBFF";
+const COMMENT_BODY_TEXT = { fontSize: 16, color: "#C2C4C7", lineHeight: 22 } as const;
+const COMMENT_CLAMP_LINES = 8;
 
 function formatTipTotal(n: number): string {
   if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
@@ -234,6 +236,9 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
   // Your own new comment springs up into its slot with its text softly
   // glowing. Rows already there never move.
   const landsNow = useRef(comment.id < 0 || landing).current;
+  // Long comments open clamped with "see more" under them.
+  const [textOverflows, setTextOverflows] = useState(false);
+  const [textExpanded, setTextExpanded] = useState(false);
   const highlightOpacity = useSharedValue(landsNow ? 1 : 0);
   const landProgress = useSharedValue(landsNow ? 0 : 1);
   useEffect(() => {
@@ -814,23 +819,62 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
             </View>
           )}
 
-          {assetFreeContent ? (
-            <Animated.Text style={[{ fontSize: 16, color: "#C2C4C7", marginTop: 3, lineHeight: 22 }, highlightAnimStyle]}>
-              {/* One emoji + **bold** pass over the whole comment, so a bold run can hold a mention or link. */}
-              {expandEmojiTokens(parsedContent.flatMap<React.ReactNode>((part, idx) =>
-                part.isMention ? [
-                  <Text
-                    key={idx}
-                    style={{ fontWeight: "700", color: "#D4D4D8" }}
-                    onPress={() => handleMentionPress(part.username!)}
-                    suppressHighlighting
+          {assetFreeContent ? (() => {
+            // One emoji + **bold** pass over the whole comment, so a bold run can hold a mention or link.
+            const body = expandEmojiTokens(parsedContent.flatMap<React.ReactNode>((part, idx) =>
+              part.isMention ? [
+                <Text
+                  key={idx}
+                  style={{ fontWeight: "700", color: "#D4D4D8" }}
+                  onPress={() => handleMentionPress(part.username!)}
+                  suppressHighlighting
+                >
+                  {part.text}
+                </Text>,
+              ] : renderLinkEmojis(part.text, { keyPrefix: `lk-${idx}` })
+            ), { fontSize: 16, keyPrefix: "em" });
+            const clamped = textOverflows && !textExpanded;
+            return (
+              <View style={{ alignSelf: "stretch", minWidth: 0, marginTop: 3 }}>
+                {/* Unclamped copy, never seen, that only counts the lines the
+                    comment needs at this width. */}
+                <View
+                  pointerEvents="none"
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={{ position: "absolute", left: 0, right: 0, top: 0, opacity: 0 }}
+                >
+                  <Text style={COMMENT_BODY_TEXT} onTextLayout={(e) => setTextOverflows(e.nativeEvent.lines.length > COMMENT_CLAMP_LINES)}>
+                    {body}
+                  </Text>
+                </View>
+                {/* Only a row that is landing glows. A Reanimated style on
+                    every comment's text left iOS drawing it on a stale layout:
+                    the last line ran off the right edge and the rest vanished. */}
+                {landsNow ? (
+                  <Animated.Text style={[COMMENT_BODY_TEXT, highlightAnimStyle]} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
+                    {body}
+                  </Animated.Text>
+                ) : (
+                  <Text style={COMMENT_BODY_TEXT} numberOfLines={clamped ? COMMENT_CLAMP_LINES : undefined}>
+                    {body}
+                  </Text>
+                )}
+                {textOverflows && (
+                  <Pressable
+                    onPress={() => setTextExpanded((open) => !open)}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    style={{ alignSelf: "flex-start", paddingVertical: 2 }}
                   >
-                    {part.text}
-                  </Text>,
-                ] : renderLinkEmojis(part.text, { keyPrefix: `lk-${idx}` })
-              ), { fontSize: 16, keyPrefix: "em" })}
-            </Animated.Text>
-          ) : null}
+                    <Text style={{ fontSize: 14, fontWeight: "600", color: "#D4D4D8" }}>
+                      {textExpanded ? t("copy.8fc6889d642b", { defaultValue: "see less" }) : t("copy.b19a6f63eaf3", { defaultValue: "see more" })}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            );
+          })() : null}
 
           <DehubLinkCards links={dehubLinks} />
           <LinkPreviewCard text={displayContent} />

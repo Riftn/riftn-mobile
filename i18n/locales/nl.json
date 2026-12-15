@@ -524,6 +524,11 @@
     "saturation": "Verzadiging",
     "brightness": "Helderheid"
   },
+  "storeUpdate": {
+    "title": "Update beschikbaar",
+    "body": "Versie {{version}} staat op {{store}}.",
+    "update": "Bijwerken"
+  },
   "reviewCard": {
     "title": "Vind je Riftn leuk?",
     "body": "Een snelle beoordeling in {{store}} helpt meer mensen ons te vinden.",
@@ -1078,6 +1083,7 @@
     "buyNow": "Nu kopen",
     "notListed": "Nu niet te koop.",
     "offers": "Biedingen",
+    "traits": "Kenmerken",
     "cancel": "Annuleren",
     "accept": "Accepteren",
     "signInToTrade": "Log in om te handelen",
@@ -1741,6 +1747,10 @@
     "shipped": "uitgebracht",
     "votes": "stemmen",
     "points": "pt."
+  },
+  "homePin": {
+    "dropToPin": "Sleep hierheen om aan Home vast te pinnen",
+    "dropToUnpin": "Sleep hierheen om van Home te verwijderen"
   },
   "nav": {
     "riftnGit": "Riftn Git",

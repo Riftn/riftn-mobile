@@ -143,6 +143,8 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   const name = detail.data?.nft.name ?? target?.name ?? `#${target?.tokenId ?? ""}`;
   const image = detail.data?.nft.image ?? target?.image ?? null;
   const collection = detail.data?.nft.collectionName ?? target?.collectionName ?? null;
+  // Power first: it is what collectors compare.
+  const traits = [...(detail.data?.nft.attributes ?? [])].sort((a, b) => Number(/power/i.test(b.trait)) - Number(/power/i.test(a.trait)));
 
   // Formatting a date builds a locale formatter each time; this sheet
   // re-renders on every key typed into the price box.
@@ -331,6 +333,20 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
 
       {target && detail.data?.isDehub && edition.data?.nftOnly ? <CollectorPanel tokenId={target.tokenId} /> : null}
 
+      {traits.length ? (
+        <Panel>
+          <Text style={styles.panelTitle}>{t("nftMarket.traits", { defaultValue: "Traits" })}</Text>
+          <View style={styles.traits}>
+            {traits.map((a, i) => (
+              <View key={`${a.trait}:${i}`} style={styles.trait}>
+                <Text style={styles.traitLabel} numberOfLines={1}>{a.trait || "—"}</Text>
+                <Text style={styles.traitValue} numberOfLines={1}>{a.value}</Text>
+              </View>
+            ))}
+          </View>
+        </Panel>
+      ) : null}
+
       {offers.length ? (
         <Panel>
           <Text style={styles.panelTitle}>{t("nftMarket.offers", { defaultValue: "Offers" })}</Text>
@@ -487,6 +503,10 @@ const styles = StyleSheet.create({
   sub: { color: "#808089", fontSize: 12, marginTop: -4 },
   panelTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   offerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  traits: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  trait: { flexBasis: "47%", flexGrow: 1, minWidth: 0, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: "hsla(0, 0%, 100%, 0.12)", backgroundColor: "hsla(0, 0%, 100%, 0.04)", paddingHorizontal: 12, paddingVertical: 8 },
+  traitLabel: { color: "#A1A1AA", fontSize: 11 },
+  traitValue: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", marginTop: 2 },
   offerMeta: { color: "#808089", fontSize: 11, marginTop: 2 },
   accept: { color: "#FFFFFF" },
   chips: { flexDirection: "row", flexWrap: "wrap", marginLeft: -12 },

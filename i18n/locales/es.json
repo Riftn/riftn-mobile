@@ -524,6 +524,11 @@
     "saturation": "Saturación",
     "brightness": "Brillo"
   },
+  "storeUpdate": {
+    "title": "Actualización disponible",
+    "body": "La versión {{version}} ya está en {{store}}.",
+    "update": "Actualizar"
+  },
   "reviewCard": {
     "title": "¿Te gusta Riftn?",
     "body": "Una valoración rápida en {{store}} ayuda a que más gente nos encuentre.",
@@ -1078,6 +1083,7 @@
     "buyNow": "Comprar ahora",
     "notListed": "No está a la venta ahora mismo.",
     "offers": "Ofertas",
+    "traits": "Atributos",
     "cancel": "Cancelar",
     "accept": "Aceptar",
     "signInToTrade": "Inicia sesión para operar",
@@ -1741,6 +1747,10 @@
     "shipped": "entregas",
     "votes": "votos",
     "points": "pts."
+  },
+  "homePin": {
+    "dropToPin": "Suelta aquí para fijar en Inicio",
+    "dropToUnpin": "Suelta aquí para quitar de Inicio"
   },
   "nav": {
     "riftnGit": "Riftn Git",
@@ -10214,7 +10224,7 @@
     "peerSharing": "{{name}} está compartiendo",
     "roomChat": "Chat",
     "screenShare": "Pantalla compartida",
-    "townHall": "Asamblea",
+    "townHall": "Evento en directo",
     "gridView": "Cuadrícula",
     "unpin": "Desfijar",
     "townHallTalking": "{{n}} hablando",

@@ -5,6 +5,7 @@ import { hasStreamEnded, OFFLINE_CONFIRM_MS } from '../../libs/live-status';
 import { IOS_TOKEN_STORE, usePurchaseOfferVisible } from "../../config/storefront";
 import GlassTipSheet from "../Tip/GlassTipSheet";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
+import { useAppTokensEnabled } from "../../hooks/useAppTokens";
 import RiftTipCreditSheet from "../Tip/RiftTipCreditSheet";
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkHighlight, useLinkedMessage } from "../../libs/chatMessageLink";
 import React, {
@@ -212,6 +213,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     const mini = getLiveMini();
     return mini && mini.streamId === streamIdProp ? mini : null;
   });
+  // Only a small window that was actually showing the live hands its player
+  // over. One that never got a picture (a cold or refused HLS copy on iPhone)
+  // would leave this screen black for good; it opens like a fresh visit instead.
+  const [restoredMiniPlaying] = useState(() => !!restoredFromMini && isSharedLivePlayerPlaying(restoredFromMini.url));
   const user = useUser();
   const { t } = useCopy();
   const { isSignedIn } = useAuthState();
@@ -1728,7 +1733,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     enabled: !external && Platform.OS !== "android" && isPlayable && isLiveEffective && !isPlayingReplay && !timeshifted
       // The light copy carries AAC, which WebRTC cannot; it plays over HLS.
       && !lightOn
-      && ((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere)
+      && ((!keepSharedHls && !(restoredMiniPlaying && restoredFromMini?.url === effectiveVideoUrl)) || hlsFailedHere)
       // Slow keyframes: HLS first, unless AVPlayer has refused it here.
       && (!skipWhep || hlsFailedHere)
       && !bigEvent,
@@ -1787,6 +1792,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       mode: "video",
       muted: isMuted,
       countsAsViewer: !!isSignedIn && ownerStatus === "viewer",
+      // On iPhone the viewer usually plays WebRTC, and the small window's HLS
+      // copy can take a while (or never) to show a picture: let it keep this one.
+      webrtc: Platform.OS === "ios" && whepOnRef.current ? { playbackId, provider: streamEntity?.provider } : null,
     };
   };
   const buildMiniRef = useRef(buildMini);
@@ -2251,6 +2259,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // bought through Apple.
   const showPurchaseOffer = usePurchaseOfferVisible();
   const creditTips = !showPurchaseOffer && RIFT_TIP_PURCHASES_AVAILABLE;
+  const appTokensOn = useAppTokensEnabled();
   const handleGiftPress = useCallback(() => {
     if (!isLiveEffective) return;
     requireAuth?.(() => setGiftOpen(true));
@@ -3115,9 +3124,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         wallet={(user?.walletAddress || user?.address || null) as string | null}
       />
 
-      {/* Gift Modal. Live gifts still pay on chain, so the iPhone build that
-          sells Tokens through Apple tips the streamer in Tokens instead. */}
-      {IOS_TOKEN_STORE ? (
+      {/* Gift Modal. Live gifts pay on chain, so wherever Tokens are on (and
+          the iPhone build that sells Tokens through Apple) the streamer is
+          tipped from the Tokens balance instead. */}
+      {IOS_TOKEN_STORE || appTokensOn ? (
         giftOpen ? (
           <GlassTipSheet
             visible={giftOpen}

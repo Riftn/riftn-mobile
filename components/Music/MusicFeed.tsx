@@ -200,6 +200,17 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
     staleTime: 5 * 60_000,
   });
 
+  // The chart shows one page; the heading counts every audio upload.
+  const { data: audioTotal = 0 } = useQuery({
+    queryKey: ["music-audio-uploads-total", address],
+    queryFn: async () => {
+      const res = await getNFTs({ postType: "feed-audio", unit: 1, address });
+      const total = Number(res?.pagination?.totalCount ?? res?.total ?? 0);
+      return Number.isFinite(total) ? total : 0;
+    },
+    staleTime: 5 * 60_000,
+  });
+
   // Music video charts, ranked on the server (same orders as web).
   const { data: videoChart = [], isLoading: loadingVideoChart } = useQuery({
     queryKey: ["music-video-chart", address, videoChartSort],
@@ -342,7 +353,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
             <ChartShelf
               icon="Disc3"
               title={t("music.audioUploads")}
-              count={audioUploads.length}
+              count={Math.max(audioTotal, audioUploads.length)}
               sorts={[
                 { value: "trending", label: t("music.mostPlayed", { defaultValue: "Most played" }) },
                 { value: "popular", label: t("music.mostLiked", { defaultValue: "Most liked" }) },
@@ -368,7 +379,7 @@ const MusicFeed: React.FC<MusicFeedProps> = ({
           return <StagesChart />;
       }
     },
-    [curatedStations, audioUploads, loadingAudio, active, visibleIds, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
+    [curatedStations, audioUploads, audioTotal, loadingAudio, active, visibleIds, chartSort, videoChart, loadingVideoChart, videoChartSort, t,
       audioSearch, audioFound, videoSearch, videoFound, audioRow, videoRow],
   );
 

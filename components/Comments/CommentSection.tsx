@@ -955,6 +955,10 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
 
     await requireAuth(async () => {
       setMediaPosting(true);
+      // Text typed alongside the attachment goes out in the same comment,
+      // not left behind in the box to be sent as a second one.
+      const submittedText = inputText;
+      const caption = editingComment ? "" : submittedText.trim();
       const now = new Date().toISOString();
       const tempId = -Date.now();
       const replyToId = replyingTo ? Number(replyingTo.id) : undefined;
@@ -973,7 +977,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
       const optimistic: FlatComment = {
         id: tempId,
         parentId: replyingTo ? Number(replyingTo.id) : undefined,
-        content: "",
+        content: caption,
         createdAt: now,
         user: {
           username: user?.username,
@@ -1043,6 +1047,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             fileUri: savedMedia.uri,
             fileName,
             mimeType,
+            content: caption || undefined,
             commentId: replyToId,
           });
           newId = res?.commentId;
@@ -1050,6 +1055,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
           const res = await postGifComment({
             streamTokenId: tokenId,
             gifUrl: savedMedia.url,
+            content: caption || undefined,
             commentId: replyToId,
           });
           newId = res?.commentId;
@@ -1059,6 +1065,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             fileUri: savedMedia.uri,
             fileName: savedMedia.type === "audiofile" ? savedMedia.name : undefined,
             mimeType: savedMedia.mimeType || "video/mp4",
+            content: caption || undefined,
             commentId: replyToId,
           });
           newId = res?.commentId;
@@ -1070,6 +1077,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
             fileUri: savedMedia.uri,
             fileName,
             mimeType,
+            content: caption || undefined,
             commentId: replyToId,
           });
           newId = res?.commentId;
@@ -1081,6 +1089,11 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
         // Reconcile temp ID with real ID
         setMediaAttachment(current => current === savedMedia ? null : current);
         setReplyingTo(current => current?.id === replyingTo?.id ? null : current);
+        if (caption) {
+          if (loadCommentDraft(commentDraftScope)?.text === submittedText) clearCommentDraft(commentDraftScope);
+          setInputText.complete(submittedText, "");
+          mentions.reset();
+        }
         if (newId != null) {
           setFlatComments((prev) =>
             prev.map((c) => {
@@ -1105,7 +1118,7 @@ const CommentSectionComponent: React.FC<CommentSectionProps> = ({
         onSettled: () => setMediaPosting(false),
       });
     });
-  }, [mediaAttachment, mediaPosting, requireAuth, tokenId, replyingTo, user, userAddress]);
+  }, [mediaAttachment, mediaPosting, requireAuth, tokenId, replyingTo, user, userAddress, inputText, editingComment, commentDraftScope, setInputText, mentions]);
 
   // Post comment or save edit - with optimistic updates
   const submitComment = useCallback(async () => {

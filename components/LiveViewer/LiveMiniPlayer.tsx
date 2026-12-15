@@ -22,7 +22,7 @@
 
 import { LiveDot } from "../common/LiveDot";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { isPictureInPictureSupported, VideoView, type VideoPlayer, type VideoSource } from "expo-video";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
@@ -40,6 +40,8 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 
 import Icon from "../ui/Icon";
+import LiveWebRtcView from "./LiveWebRtcView";
+import { useWhepStream } from "../../hooks/useWhepStream";
 import Avatar from "../common/Avatar";
 import { KeepDarkScope } from "../../libs/jsx/tone";
 import { useUser } from "../../context/AuthContext";
@@ -255,6 +257,16 @@ function CornerWindow({ entry, player, playing, ready, aspect, onTogglePlay, onR
   const viewRef = useRef<VideoView>(null);
   const [firstFrame, setFirstFrame] = useState(false);
   const pipSupported = isPictureInPictureSupported();
+  // iPhone: the viewer's WebRTC picture carries on here until this window's
+  // own HLS player shows one. A cold HLS copy can take many seconds, and one
+  // AVPlayer refuses never comes, which left the window empty.
+  const whep = useWhepStream({
+    enabled: Platform.OS === "ios" && !!entry.webrtc && !firstFrame,
+    stream: entry.webrtc,
+    // The HLS player carries the sound once it plays; never both at once.
+    muted: !!entry.muted || playing,
+  });
+  const bridging = !!whep.stream && !firstFrame;
   const [bounds, setBounds] = useState<{ width: number; height: number } | null>(null);
 
   const portrait = aspect < 1;
@@ -386,7 +398,12 @@ function CornerWindow({ entry, player, playing, ready, aspect, onTogglePlay, onR
                 onPictureInPictureStart={() => setPictureInPicturePlayer(player)}
                 onPictureInPictureStop={releasePiP}
               />
-              {!ready || !firstFrame ? (
+              {bridging && whep.stream ? (
+                <View style={StyleSheet.absoluteFill} pointerEvents="none">
+                  <LiveWebRtcView stream={whep.stream} objectFit="cover" onVideoSize={whep.onPicture} />
+                </View>
+              ) : null}
+              {(!ready || !firstFrame) && !whep.hasPicture ? (
                 <View style={styles.loading} pointerEvents="none">
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 </View>

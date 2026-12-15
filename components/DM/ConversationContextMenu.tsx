@@ -11,6 +11,8 @@ import {
   Pressable,
 } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { tabBarPillTop } from "../../navigation/tabBarLayout";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { localizeDmCallPreview } from "../../libs/callNote";
@@ -106,6 +108,7 @@ const ConversationContextMenuComponent: React.FC<ConversationContextMenuProps> =
   onToggleArchive,
 }) => {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   const displayName = otherUser?.displayName || otherUser?.username || t("settings.unknown");
   const username = otherUser?.username;
@@ -229,7 +232,10 @@ const ConversationContextMenuComponent: React.FC<ConversationContextMenuProps> =
   );
   if (Platform.OS === "android") {
     return (
-      <MessageActionLayer row={layout} keyboardInset="auto" onClose={onClose} radius={12}>
+      // The chats list sits under the floating tab bar: keep Block and Delete
+      // above it (Requests cdaf2dac).
+      <MessageActionLayer row={layout} keyboardInset="auto" onClose={onClose} radius={12}
+        bottomInset={tabBarPillTop(insets.bottom, Platform.OS) + 8}>
         {contents}
       </MessageActionLayer>
     );

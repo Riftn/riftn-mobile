@@ -26,6 +26,12 @@ export interface SwipeAction {
    * follow the finger.
    */
   destructive?: boolean;
+  /**
+   * A lone action a swipe runs on release (mark as read): drag past its key
+   * and let go, the row springs back shut and `onPress` fires. A short drag
+   * springs back without running it; the row never rests open.
+   */
+  instant?: boolean;
 }
 
 interface SwipeableRowProps {
@@ -42,6 +48,8 @@ const ACTION_INSET = 4;
 const ACTION_RADIUS = 12;
 /** Past this share of the row's width, letting go runs the destructive action. */
 const FULL_SWIPE_RATIO = 0.55;
+/** An instant action runs once the row is dragged this share of its key. */
+const INSTANT_RATIO = 0.85;
 /** Finger speed (pt/s) that decides open or closed regardless of distance. */
 const FLING_VELOCITY = 500;
 const SPRING = { damping: 26, stiffness: 320, mass: 0.9 };
@@ -85,6 +93,7 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
   const total = actions.length * ACTION_WIDTH;
   const last = actions[actions.length - 1];
   const stretches = !!last?.destructive;
+  const instant = !stretches && actions.length === 1 && !!last?.instant;
 
   const close = useCallback(() => {
     translateX.value = withSpring(0, SPRING);
@@ -153,6 +162,9 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
   const fullSwipeRef = useRef(fullSwipe);
   fullSwipeRef.current = fullSwipe;
   const runFullSwipe = useCallback(() => fullSwipeRef.current(), []);
+  const instantRef = useRef<(() => void) | undefined>(undefined);
+  instantRef.current = instant ? last?.onPress : undefined;
+  const runInstant = useCallback(() => instantRef.current?.(), []);
 
   // One gesture per row, not one per render: a new one each time meant new
   // worklets handed to the detector for every row whenever the list re-rendered.
@@ -180,7 +192,9 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
       }
       translateX.value = x;
 
-      const past = stretches && -x > rowWidth.value * FULL_SWIPE_RATIO;
+      const past = stretches
+        ? -x > rowWidth.value * FULL_SWIPE_RATIO
+        : instant && -x > total * INSTANT_RATIO;
       if (past !== armed.value) {
         armed.value = past;
         if (past) runOnJS(haptic.select)();
@@ -189,14 +203,25 @@ const SwipeableRow: React.FC<SwipeableRowProps> = ({
     .onEnd((e) => {
       if (armed.value) {
         armed.value = false;
+        if (instant) {
+          translateX.value = withSpring(0, SPRING);
+          runOnJS(markClosed)();
+          runOnJS(runInstant)();
+          return;
+        }
         runOnJS(runFullSwipe)();
+        return;
+      }
+      if (instant) {
+        translateX.value = withSpring(0, SPRING);
+        runOnJS(markClosed)();
         return;
       }
       const shouldOpen =
         e.velocityX < -FLING_VELOCITY || (e.velocityX <= FLING_VELOCITY && -translateX.value > total / 2);
       translateX.value = withSpring(shouldOpen ? -total : 0, SPRING);
       runOnJS(shouldOpen ? markOpen : markClosed)();
-    }), [open, panEnabled, total, stretches, start, translateX, rowWidth, armed, closeOthers, runFullSwipe, markOpen, markClosed]);
+    }), [open, panEnabled, total, stretches, instant, start, translateX, rowWidth, armed, closeOthers, runFullSwipe, runInstant, markOpen, markClosed]);
 
   const rowStyle = useAnimatedStyle(() => ({
     height: rowHeight.value < 0 ? undefined : rowHeight.value,
