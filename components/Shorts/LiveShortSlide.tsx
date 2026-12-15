@@ -19,11 +19,12 @@ interface Props {
   slide: LiveSlide;
   isActive: boolean;
   height: number;
+  onFeedMenu?: () => void;
 }
 
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K` : String(n));
 
-function LiveShortSlide({ slide, isActive, height }: Props) {
+function LiveShortSlide({ slide, isActive, height, onFeedMenu }: Props) {
   const { t } = useTranslation();
   const { theme, colors } = useAppTheme();
   const scroller = theme === "scroller";
@@ -42,6 +43,8 @@ function LiveShortSlide({ slide, isActive, height }: Props) {
       <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.55)", "transparent"]} style={styles.topShade} />
       <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.75)"]} style={styles.bottomShade} />
 
+      {onFeedMenu && <Pressable style={StyleSheet.absoluteFill} accessible={false}
+        onLongPress={onFeedMenu} delayLongPress={400} />}
       <View pointerEvents="none" style={styles.badges}>
         <View style={[styles.liveBadge, scroller && { backgroundColor: colors.accent }]}>
           {!scroller && <LiveDot />}
