@@ -77,6 +77,20 @@ export default function CompareScreen() {
             <View style={{ gap: 6 }}>
               <Text accessibilityRole="header" style={[styles.name, { color: colors.foreground }]}>{copy('liveChoiceTitle', 'Riftn or Bluesky for a live community?')}</Text>
               <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('liveChoiceBody', 'Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&A inside the same app, start on Riftn.')}</Text>
+              <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('liveFundingBody', 'A first viewer can tip where available. A 100-unit tip leaves the host 90 at the standard tier or 99 at Megalodon before other costs. A funded bounty pays eligible viewers separately.')}</Text>
+              <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('liveCommunityBody', 'Plan in Discord roles, announce in a Telegram channel or publish a signed update through Nostr relays. On Riftn, Following shows newer posts first and the host moderates live chat.')}</Text>
+              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy'); }} style={styles.link}>
+                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('creatorGuide', 'Compare feeds and creator income')}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/protect-your-live-community'); }} style={styles.link}>
+                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('protectGuide', 'Check why a stream disappeared')}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/best-watch-to-earn-platforms-2026'); }} style={styles.link}>
+                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('bountyGuide', 'Set a viewer reward budget')}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="link" onPress={() => { void openExternalLink('https://riftn.com/guides/riftn-vs-discord-vs-telegram'); }} style={styles.link}>
+                <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('groupGuide', 'Compare community tools')}</Text>
+              </Pressable>
               <Pressable accessibilityRole="link" onPress={() => { void openExternalLink(SOURCES.bsky2026.url); }} style={styles.link}>
                 <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{SOURCES.bsky2026.title}</Text>
               </Pressable>
