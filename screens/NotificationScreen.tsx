@@ -295,47 +295,49 @@ interface TypeTabsProps {
   actions?: React.ReactNode;
 }
 
-// Icon-only page-kit chips with the unread count beside the icon, as web's
-// notifications strip draws them. The tab name is the chip's accessibility label.
+const toolbarButton = { width: 40, height: 36, alignItems: 'center', justifyContent: 'center' } as const;
+
 const TypeTabs: React.FC<TypeTabsProps> = React.memo(({ selected, onSelect, counts, activityCounts, actions }) => {
   const { t } = useTranslation();
+  const { skin } = useAppTheme();
+  const [tabWidth, setTabWidth] = useState(0);
   const orderedTabKeys = useMemo(
     () => orderNotificationTabKeys(TYPE_TABS.map(({ key }) => key), activityCounts, 'all'),
     [activityCounts],
   );
 
   return (
-    <View>
-      <PageTabs
-        beforeTabs={actions}
-        value={selected}
-        onChange={onSelect}
-        style={{ paddingBottom: 10 }}
-        tabs={orderedTabKeys.map((tabKey) => {
-          const tab = TYPE_TABS.find(({ key }) => key === tabKey)!;
-          const isActive = selected === tab.key;
-          const count = counts[tab.key];
-          return {
-            id: tab.key,
-            label: '',
-            // Drawn in the ink the header pill hands it (lit or not).
-            icon: (ink: string) => (
-              <View
-                accessible
-                accessibilityLabel={t(tab.label)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
-              >
-                <Icon name={tab.icon as any} size={tab.key === 'reposts' ? 22 : 20} color={ink} strokeWidth={isActive ? 2 : 1.8} />
-                {count > 0 ? (
-                  <Text style={{ color: ink, fontSize: 12, fontWeight: '700' }}>
-                    {count > 99 ? '99+' : count}
-                  </Text>
-                ) : null}
-              </View>
-            ),
-          };
-        })}
-      />
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {actions}
+      <View style={{ flex: 1, minWidth: 0 }} onLayout={event => setTabWidth(event.nativeEvent.layout.width)}>
+        <PageTabs
+          iconOnly
+          value={selected}
+          onChange={onSelect}
+          tabs={orderedTabKeys.map((tabKey) => {
+            const tab = TYPE_TABS.find(({ key }) => key === tabKey)!;
+            const isActive = selected === tab.key;
+            const count = counts[tab.key];
+            const label = t(tab.label);
+            return {
+              id: tab.key,
+              label,
+              count: count > 0 ? count : undefined,
+              icon: (ink: string) => (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <Icon name={tab.icon as any} size={tab.key === 'reposts' ? 22 : 20}
+                    color={isActive && !skin ? '#ff697d' : ink} strokeWidth={isActive ? 2 : 1.8} />
+                  {isActive ? (
+                    <Text numberOfLines={1} style={{ maxWidth: Math.min(72, Math.max(28, tabWidth - 80)), color: ink, fontSize: 12, fontWeight: '600' }}>
+                      {label}
+                    </Text>
+                  ) : null}
+                </View>
+              ),
+            };
+          })}
+        />
+      </View>
     </View>
   );
 });
@@ -1400,7 +1402,8 @@ function tabStoreFor(wallet: string | null): TabStore {
 const NotificationScreen = () => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, skin: toolbarSkin } = useAppTheme();
+  const toolbarInk = toolbarSkin?.tabIconActive ?? '#E4E4E7';
   const insets = useSafeAreaInsets();
   const { patchUser } = useAuthActions();
   const user = useUser();
@@ -2787,7 +2790,7 @@ const NotificationScreen = () => {
       grab={
         <ScreenHeader
           icon="notifications"
-          canGoBack={false}
+          onBackPress={closeDrawer}
           title={t("notifications.title")}
           pillLine={search !== null && !selection ? (
             <NotificationSearchLine
@@ -2818,42 +2821,49 @@ const NotificationScreen = () => {
               counts={tabCounts}
               activityCounts={tabActivityCounts}
               actions={
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <PrimaryButton neutral size="sm" hitSlop={4} disabled={!selectableIds.length}
-                  title={t('notifications.select', 'Select')} onPress={() => setSelection(new Set())} />
-                <TouchableOpacity
-                  onPress={() => {
-                    setQuickSettingsMounted(true);
-                    setQuickSettingsOpen(true);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('notifications.settings')}
-                  style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
-                  hitSlop={{ top: 5, bottom: 5, left: 3, right: 3 }}
-                >
-                  <Icon name="SlidersHorizontal" size={20} color="#A1A1AA" />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setSearch('')}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("notifications.searchPlaceholder", "Search notifications")}
-                  style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
-                  hitSlop={{ top: 5, bottom: 5, left: 3, right: 3 }}
-                >
-                  <Icon name="Search" size={20} color="#A1A1AA" />
-                </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handleMarkAllRead}
-              disabled={!hasUnread}
-              accessibilityRole="button"
-              accessibilityLabel={t('notifications.markAllRead')}
-              accessibilityState={{ disabled: !hasUnread }}
-              style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', opacity: hasUnread ? 1 : 0.45 }}
-              hitSlop={{ top: 5, bottom: 5, left: 3, right: 3 }}
-            >
-              <Icon name="CheckCheck" size={20} color="#A1A1AA" />
-            </TouchableOpacity>
-              </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', borderRightWidth: 1, borderRightColor: '#ffffff24', marginRight: 3 }}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setQuickSettingsMounted(true);
+                      setQuickSettingsOpen(true);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('notifications.settings')}
+                    style={toolbarButton}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                  >
+                    <Icon name="SlidersHorizontal" size={17} color={toolbarInk} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setSearch('')}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("notifications.searchPlaceholder", "Search notifications")}
+                    style={toolbarButton}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                  >
+                    <Icon name="Search" size={17} color={toolbarInk} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={handleMarkAllRead}
+                    disabled={!hasUnread}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('notifications.markAllRead')}
+                    accessibilityState={{ disabled: !hasUnread }}
+                    style={[toolbarButton, { opacity: hasUnread ? 1 : 0.45 }]}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                  >
+                    <Icon name="CheckCheck" size={17} color={toolbarInk} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={t('notifications.select', 'Select')}
+                    disabled={!selectableIds.length}
+                    style={[toolbarButton, { opacity: selectableIds.length ? 1 : 0.45 }]}
+                    onPress={() => setSelection(new Set())}
+                  >
+                    <Icon name="LayoutList" size={17} color={toolbarInk} />
+                  </TouchableOpacity>
+                </View>
               }
             />
           )}

@@ -33,6 +33,10 @@ name: Manual mobile update
 #     summary step below flags when a published commit touched those paths.
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       branch:
@@ -57,11 +61,20 @@ on:
 
 jobs:
   decide:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.repository == 'Riftn/riftn-mobile' && !github.event.repository.private &&
+       github.event.workflow_run.workflow_id == 319279511 &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.run_attempt == 1 && github.run_attempt == 1 &&
+       github.event.workflow_run.head_repository.id == github.event.repository.id &&
+       contains(github.event.workflow_run.head_commit.message, 'Riftn OTA tree: '))
     name: Pick the commit to publish
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      actions: read
+      pull-requests: read
       contents: read
     outputs:
       publish: ${{ steps.pick.outputs.publish }}
@@ -99,51 +112,37 @@ jobs:
             exit 0
           fi
 
-          echo "branches=preview" >> "$GITHUB_OUTPUT"
-          skip() {
-            echo "$1"
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-            echo "### OTA skipped - $1" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          }
-
-          # Scheduled runs publish the newest main commit whose CI passed on a
-          # PUSH. That keeps the gates the old workflow_run trigger enforced:
-          # CI green, a push rather than a pull_request run (so no fork or
-          # unmerged PR code), and on main. Pushes only ever come from this repo.
-          #
-          # Walk main newest-first and check each commit's own runs. Do not ask
-          # the run list for "the latest green run": filtered run listings are
-          # served from a search index, and on 2026-09-29 it answered with a
-          # 2026-09-09 run while newer green ones existed, so preview was
-          # republished with a three-week-old bundle.
-          COMMITS="$(gh api "repos/$REPO/commits?sha=main&per_page=50" --jq '.[].sha')"
-          SHA=""
-          for CANDIDATE in $COMMITS; do
-            # Reached what is already out: nothing newer has passed CI yet.
-            if [ "$CANDIDATE" = "$LAST" ]; then
-              skip "no green commit on main newer than \`${LAST:0:7}\`"
-            fi
-            GREEN="$(CANDIDATE="$CANDIDATE" gh api "repos/$REPO/actions/runs?head_sha=$CANDIDATE&event=push" --jq '
-              [.workflow_runs[] | select(.head_sha == $ENV.CANDIDATE and .event == "push"
-                and .head_branch == "main" and .path == ".github/workflows/ci.yml"
-                and .conclusion == "success")] | length' || echo 0)"
-            if [ "$GREEN" != "0" ]; then SHA="$CANDIDATE"; break; fi
-          done
-          [ -n "$SHA" ] || skip "no green CI push run in the last 50 commits on main"
-
-          # Never publish anything older than what preview already has. The
-          # walk stops at the tag, but the tag can sit outside that window or
-          # off main (a dispatch from another branch), so ask git directly:
-          # the pick must strictly descend from the last publish.
-          if [ -n "$LAST" ]; then
-            RELATION="$(gh api "repos/$REPO/compare/$LAST...$SHA" --jq .status 2>/dev/null || echo unknown)"
-            if [ "$RELATION" != "ahead" ]; then
-              echo "::warning::Refusing ${SHA:0:7}: it is $RELATION relative to the last publish ${LAST:0:7}."
-              skip "\`${SHA:0:7}\` is $RELATION relative to the last publish \`${LAST:0:7}\`"
-            fi
-          fi
+          # Only a protected, explicitly marked client import can ship automatically.
+          set -euo pipefail
+          SHA="$(jq -er '.workflow_run.head_sha' "$GITHUB_EVENT_PATH")"
+          test "$SHA" = "$DISPATCH_SHA"
+          test "$SHA" = "$(gh api "repos/$REPO/commits/main" --jq .sha)"
+          gh api "repos/$REPO/commits/$SHA" > "$RUNNER_TEMP/release.json"
+          gh api "repos/$REPO/commits/$SHA/pulls" > "$RUNNER_TEMP/merged.json"
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])
+          commit = json.loads((root / 'release.json').read_text())
+          pulls = json.loads((root / 'merged.json').read_text())
+          release = commit['commit']
+          tree = release['tree']['sha']
+          if commit['author']['id'] != 116843671 or len(commit['parents']) != 1:
+              raise SystemExit('Unexpected release author or history')
+          [pr] = [p for p in pulls if p['merge_commit_sha'] == commit['sha'] and p['merged_at']]
+          if (pr['user']['id'] != 116843671 or pr['head']['repo']['id'] != 1310488539
+                  or pr['base']['ref'] != 'main' or not re.fullmatch('public/client-[a-f0-9]{12}', pr['head']['ref'])):
+              raise SystemExit('Expected a reviewed client import')
+          message = release['message'].splitlines()
+          if message.count('Riftn OTA tree: ' + tree) != 1 or not any(re.fullmatch('Riftn revision: [a-f0-9]{40}', line) for line in message):
+              raise SystemExit('Release metadata does not match the tested snapshot')
+          files = commit['files']
+          if not 0 < len(files) < 300 or any(not re.fullmatch(
+                  r'(?:components|config|context|hooks|i18n|libs|navigation|screens|services|store|theme|types)/[\w./@()+ -]+\.(?:tsx?|jsx?|json)',
+                  f['filename']) or f['status'] not in ('added','modified','removed') for f in files):
+              raise SystemExit('Require manual review for changes outside client code')
+          PY
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "branches=production" >> "$GITHUB_OUTPUT"
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
       - name: Resolve the native update runtime
@@ -184,8 +183,6 @@ jobs:
     concurrency:
       group: ${{ needs.decide.outputs.queue }}
       cancel-in-progress: false
-    # A dispatch always runs (check_only included). A scheduled run only runs
-    # when decide found a green, unpublished commit on main - see its gates.
     if: needs.decide.outputs.publish == 'true'
     permissions:
       # write only to move the ota-published-preview tag after a publish.
@@ -199,17 +196,11 @@ jobs:
       # Metro's source-map export exceeds Node's default heap on this bundle.
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
-      - name: Say why nothing was published
+      - name: Require publishing credentials
         if: env.EXPO_TOKEN == ''
         run: |
-          {
-            echo "### OTA skipped"
-            echo
-            echo "No \`EXPO_TOKEN\` secret is set, so there is nothing to publish with."
-            echo "Create a token at <https://expo.dev/settings/access-tokens> on the"
-            echo "\`dehubapp\` account and add it under **Settings → Secrets and variables"
-            echo "→ Actions**. Nothing else needs to change."
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Missing Expo publishing credential"
+          exit 1
 
       - uses: actions/checkout@v4
         if: env.EXPO_TOKEN != ''
@@ -275,6 +266,15 @@ jobs:
             exit 1
           fi
 
+      - name: Check the release is still current
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: ${{ needs.decide.outputs.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$TESTED_SHA"
+
       - name: Preflight only, nothing published
         if: env.EXPO_TOKEN != '' && github.event.inputs.check_only == 'true'
         run: |
@@ -306,6 +306,7 @@ jobs:
             *) echo "::error::Invalid update platform"; exit 1 ;;
           esac
           for BRANCH in $UPDATE_BRANCHES; do
+            [[ "$BRANCH" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 1
             # Each EAS branch takes the environment of the same name, so a
             # preview bundle is built with preview config rather than
             # production's. Without --environment the runner holds no app config
@@ -321,9 +322,41 @@ jobs:
             # separate repo and never receives these updates.
             for PLATFORM in $PLATFORMS; do
               echo "Publishing to $BRANCH ($PLATFORM) with $ENVIRONMENT config"
-              eas update --branch "$BRANCH" --platform "$PLATFORM" --environment "$ENVIRONMENT" --message "$MESSAGE" --non-interactive
+              eas update --branch "$BRANCH" --platform "$PLATFORM" --environment "$ENVIRONMENT" --message "$MESSAGE" --non-interactive --json > "$RUNNER_TEMP/$BRANCH-$PLATFORM.json"
+              jq -e --arg platform "$PLATFORM" '.[] | select(.platform == $platform) | .id' "$RUNNER_TEMP/$BRANCH-$PLATFORM.json"
             done
           done
+
+      - name: Verify the production manifests
+        if: >-
+          github.event.inputs.check_only != 'true' &&
+          contains(format(' {0} ', needs.decide.outputs.branches), ' production ')
+        env:
+          RELEASE_RUNTIME: ${{ needs.decide.outputs.runtime }}
+          RELEASE_PLATFORM: ${{ github.event.inputs.platform || 'both' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, time, urllib.request
+          runtime = os.environ['RELEASE_RUNTIME']
+          target = os.environ['RELEASE_PLATFORM']
+          project = json.loads(pathlib.Path('app.json').read_text())['expo']['extra']['eas']['projectId']
+          time.sleep(15)
+          for platform in (['android', 'ios'] if target == 'both' else [target]):
+              path = pathlib.Path(os.environ['RUNNER_TEMP']) / f'production-{platform}.json'
+              [expected] = [item['id'] for item in json.loads(path.read_text())
+                            if item['platform'] == platform and item['runtimeVersion'] == runtime]
+              req = urllib.request.Request('https://u.expo.dev/' + project, headers={
+                  'expo-platform': platform, 'expo-runtime-version': runtime, 'expo-channel-name': 'production',
+                  'expo-protocol-version': '1', 'Accept': 'multipart/mixed,application/expo+json,application/json'})
+              with urllib.request.urlopen(req, timeout=25) as response:
+                  raw = response.read().decode()
+              manifest = json.JSONDecoder().raw_decode(raw[raw.index('{"id":'):])[0]
+              if (manifest['id'] != expected or manifest['runtimeVersion'] != runtime
+                      or manifest['metadata']['branchName'] != 'production'):
+                  raise SystemExit(f'{platform} delivery unconfirmed. Reconcile before retrying.')
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as report:
+                  print(f'Verified production {platform} update {expected}', file=report)
+          PY
 
       - name: Record the published commit
         if: >-
