@@ -4,6 +4,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Image,
   Animated as NativeAnimated,
   Easing as NativeEasing,
   View,
@@ -325,7 +326,13 @@ const NavButton = memo<{
   const { colors, isMinimal, skin, isLight, themeChoice } = useAppTheme();
   const { navCentre } = useAppPrefs();
   const tint = useNavTint();
-  const centreIcon: IconName = navCentre === "camera" || (navCentre === "theme" && themeChoice === COLOURFUL) ? "Camera" : "Plus";
+  const useMark = navCentre === "riftn" || (navCentre === "theme" && themeChoice === COLOURFUL);
+  const centreGlyph = (color: string) => useMark ? (
+    <Image source={require("../assets/web-icons/dehub-mark.png")} resizeMode="contain"
+      style={{ width: 20, height: 24, tintColor: color }} />
+  ) : (
+    <Icon name={navCentre === "camera" ? "Camera" : "Plus"} size={navCentre === "camera" ? 24 : 28} color={color} />
+  );
   const scale = useRef(new NativeAnimated.Value(1)).current;
   const iconColor = tint
     ? isActive ? tint.hi : tint.ink
@@ -386,7 +393,7 @@ const NavButton = memo<{
         <KeepDarkScope>
           <View pointerEvents="none" style={[styles.centerIconWrap, tint.centre, themeChoice === COLOURFUL && { borderRadius: 20 }]}>
             <View style={tint.glyph}>
-              <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color={tint.hi} />
+              {centreGlyph(tint.hi)}
             </View>
           </View>
         </KeepDarkScope>
@@ -409,7 +416,7 @@ const NavButton = memo<{
       >
         <KeepDarkScope>
           <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerInk]}>
-            <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color="#FFFFFF" />
+            {centreGlyph("#FFFFFF")}
           </View>
         </KeepDarkScope>
       </NativeAnimatedPressable>
@@ -435,7 +442,7 @@ const NavButton = memo<{
             skin && skin.centre,
           ]}
         >
-          <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color={glyphColor} />
+          {centreGlyph(glyphColor)}
         </View>
       </NativeAnimatedPressable>
     );
