@@ -1,4 +1,4 @@
-import { featureInputScrollOffset, featurePromptFields, isRequestBoardCommand } from '../../libs/feature-prompt';
+import { featureInputScrollOffset, promptSection, featurePromptFields, isRequestBoardCommand } from '../../libs/feature-prompt';
 
 describe('Build input visibility', () => {
   it.each([
@@ -35,4 +35,9 @@ describe('prompt request compatibility', () => {
     expect(isRequestBoardCommand('Post this bug to the Requests board')).toBe(true);
     expect(isRequestBoardCommand('Generate a video for my last request')).toBe(false);
   });
+});
+
+it('routes private prompts to the section for their current status', () => {
+  expect(['open', 'under_review', 'planned', 'in_progress', 'completed', 'shipped', 'declined'].map(promptSection))
+    .toEqual(['requests', 'requests', 'requests', 'shipping', 'shipped', 'shipped', 'declined']);
 });

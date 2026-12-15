@@ -348,6 +348,13 @@
     "sampleYou": "Gracias 🙌"
   },
   "comparison": {
+    "sortBy": "Ordenar por",
+    "sortCategory": "Categoría",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Más plataformas",
+    "sortFewest": "Menos plataformas",
+    "jumpCategory": "Ir a una categoría",
     "title": "Comparar Riftn",
     "search": "Buscar funciones",
     "features": "funciones",
@@ -1083,6 +1090,7 @@
     "back": "Atrás",
     "listHint": "Firmar es gratis. La primera venta de una colección te pide aprobarla una vez.",
     "offerHint": "Firmar es gratis. Tus tokens se quedan en tu wallet hasta que el titular acepte.",
+    "dhbPausedNote": "Tiene precio en DHB antiguo, que ahora no se puede enviar, así que nadie puede comprarlo. Cancélalo y vuelve a publicarlo en {{coin}}.",
     "viewOnly": "Comprar y vender NFTs no está disponible en esta app.",
     "tradeOnWeb": "Operar en riftn.com",
     "feesFootnote": "Comisiones: 2%, o 1% al pagar en tokens. Cada operación es un único intercambio en la cadena.",
@@ -2756,6 +2764,8 @@
     "navBarGoldDesc": "Borde dorado, iconos dorados y un brillo suave",
     "navBarBadge": "Color de mi insignia",
     "navBarBadgeDesc": "El color de tu nivel de insignia, como el cobre del Cangrejo o el verde de la Cobra real. Dorado hasta que tengas una insignia",
+    "navShrink": "Reducir la barra inferior al desplazarte",
+    "navShrinkDesc": "Muestra solo el botón Inicio al bajar por el feed de Inicio.",
     "navCentre": "Botón central",
     "navCentreDesc": "El botón Crear en el centro de la barra inferior",
     "navCentrePlus": "Más",
@@ -2804,6 +2814,7 @@
     "phoneEmailDesc": "Añade un correo para iniciar sesión con tu teléfono o con tu correo."
   },
   "common": {
+    "changesConfirmed": "Cambios confirmados",
     "loadMore": "Cargar más",
     "refresh": "Actualizar",
     "mute": "Silenciar",
@@ -3461,6 +3472,16 @@
     "transferDhb": "Transferir tokens"
   },
   "wallet": {
+    "peer": {
+      "address": "Tu dirección de Riftn en Base",
+      "balance": "Saldo de USDC en Base",
+      "error": "No se pudo abrir Peer. Inténtalo de nuevo.",
+      "guide": "Elige USDC en Base. Comprueba las comisiones, las retenciones y la billetera de destino antes de pagar al vendedor. Peer puede requerir su aplicación o extensión del navegador.",
+      "more": "Todos los métodos de pago",
+      "refresh": "Actualizar saldo",
+      "title": "Comprar USDC con Peer",
+      "transfer": "Si Peer paga a otra billetera que controlas, envía los USDC desde ella a esta dirección en Base. Verifica la dirección completa antes de enviar. Comprar USDC no implica comprar tokens de Riftn."
+    },
     "legacyDhb": "tokens anterior",
     "legacyDhbHoldings": "Saldos en cadena",
     "connectUnavailable": "Conectar billetera no está disponible en esta versión — restaura con tu frase de recuperación.",
@@ -4691,6 +4712,28 @@
     "insufficientBalance": "Tokens insuficientes para esta recarga.",
     "payDhb": "Pagar {{amount}} tokens",
     "topUpExplanation": "Tus tokens se transfieren en cadena a la tesorería de anuncios de Riftn, luego tu saldo se acredita después de una verificación independiente en cadena."
+  },
+  "peerBuy": {
+    "title": "Peer · USDC en Base",
+    "note": "Solo estimaciones. La compra no está disponible.",
+    "amount": "Importe en {{currency}}",
+    "check": "Comparar tipos de cambio",
+    "loading": "Consultando…",
+    "fee": "Incluye una comisión de {{fee}} USDC.",
+    "stake": "Esta oferta también requiere una garantía.",
+    "empty": "No hay ofertas con liberación automática. Prueba otro importe o moneda.",
+    "error": "No se pudo consultar el cambio. Inténtalo de nuevo.",
+    "expired": "El cambio ha caducado. Vuelve a consultarlo.",
+    "status": "Comprobar verificación",
+    "cancel": "Cancelar",
+    "working": "Consultando a Peer…",
+    "verified": "Cuenta verificada para esta cartera.",
+    "missing": "Esta cartera no tiene una verificación vigente.",
+    "failed": "Error de verificación. Comprueba la cuenta e inténtalo de nuevo.",
+    "locked": "Desbloquea o vuelve a conectar tu cartera de Riftn.",
+    "mobile": "Vincula la cuenta en Riftn web con PeerAuth y la misma cartera. La consulta comparte tu dirección de firma con Peer.",
+    "currency": "Moneda",
+    "noRate": "Sin cotización"
   },
   "buyCoins": {
     "title": "Comprar monedas",
@@ -7519,6 +7562,11 @@
     "image": "Envié una imagen"
   },
   "liveChat": {
+    "attachFile": "Vídeo, audio o documento",
+    "playAttachment": "Reproducir adjunto",
+    "fileFailed": "No se pudo subir el archivo adjunto.",
+    "invalidFile": "Elige un vídeo, audio o documento compatible.",
+    "fileSize": "Elige un archivo no vacío de hasta {{size}} MB.",
     "jumpToMentions": "Ir a respuestas y menciones",
     "attach": "Añade una foto, un GIF o un emoji",
     "attachTitle": "Añadir a tu mensaje",
@@ -21249,5 +21297,20 @@
     "create": "Crear NFT para ganar",
     "kind": "NFT para ganar",
     "kindHint": "Gratis para quien se une a tu grupo, da me gusta a una publicación o compra un producto"
+  },
+  "tokenPacks": {
+    "all": "Ver los {{count}} niveles ›",
+    "choose": "Elige un paquete",
+    "less": "Ver menos",
+    "none": "Aún sin insignia",
+    "owned": "Tienes {{amount}}",
+    "payWith": "Pagar con",
+    "progress": "Progreso de insignias",
+    "refresh": "Actualizar precio",
+    "remaining": "Faltan {{amount}} tokens para {{tier}}",
+    "title": "Comprar tokens",
+    "top": "Nivel máximo alcanzado",
+    "total": "Total",
+    "with": "Con este paquete"
   }
 }

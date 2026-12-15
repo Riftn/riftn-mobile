@@ -348,6 +348,13 @@
     "sampleYou": "Bedankt 🙌"
   },
   "comparison": {
+    "sortBy": "Sorteren op",
+    "sortCategory": "Categorie",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Meeste platforms",
+    "sortFewest": "Minste platforms",
+    "jumpCategory": "Ga naar categorie",
     "title": "Vergelijk Riftn",
     "search": "Zoek functies",
     "features": "functies",
@@ -1083,6 +1090,7 @@
     "back": "Terug",
     "listHint": "Ondertekenen is gratis. Bij de eerste verkoop uit een collectie keur je die één keer goed.",
     "offerHint": "Ondertekenen is gratis. Je tokens blijven in je wallet tot de houder accepteert.",
+    "dhbPausedNote": "Geprijsd in oude DHB, die nu niet verstuurd kan worden, dus niemand kan het kopen. Annuleer en zet het opnieuw te koop in {{coin}}.",
     "viewOnly": "NFT's kopen en verkopen kan niet in deze app.",
     "tradeOnWeb": "Handel op riftn.com",
     "feesFootnote": "Kosten: 2%, of 1% als je in tokens betaalt. Elke handel is één swap op de chain.",
@@ -2756,6 +2764,8 @@
     "navBarGoldDesc": "Gouden rand, gouden pictogrammen en een zachte gloed",
     "navBarBadge": "Kleur van mijn badge",
     "navBarBadgeDesc": "De kleur van je badgeniveau, zoals Krab-koper of King Cobra-groen. Goud tot je een badge hebt",
+    "navShrink": "Onderbalk verkleinen bij scrollen",
+    "navShrinkDesc": "Toon alleen de startknop als je omlaag scrolt op de startpagina.",
     "navCentre": "Middelste knop",
     "navCentreDesc": "De Maken-knop in het midden van de onderbalk",
     "navCentrePlus": "Plus",
@@ -2804,6 +2814,7 @@
     "phoneEmailDesc": "Voeg een e-mailadres toe om in te loggen met je telefoon of je e-mail."
   },
   "common": {
+    "changesConfirmed": "Wijzigingen bevestigd",
     "loadMore": "Meer laden",
     "refresh": "Vernieuwen",
     "mute": "Dempen",
@@ -3648,6 +3659,16 @@
     "transferDhb": "Tokens overmaken"
   },
   "wallet": {
+    "peer": {
+      "address": "Je Riftn-adres op Base",
+      "balance": "USDC-saldo op Base",
+      "error": "Kan Peer niet openen. Probeer het opnieuw.",
+      "guide": "Kies USDC op Base. Controleer de kosten, eventuele blokkeringen en de ontvangende wallet voordat je de verkoper betaalt. Mogelijk heb je de app of browserextensie van Peer nodig.",
+      "more": "Alle betaalmethoden",
+      "refresh": "Saldo vernieuwen",
+      "title": "USDC kopen met Peer",
+      "transfer": "Als Peer uitbetaalt naar een andere wallet die je beheert, stuur de USDC dan vanuit die wallet naar dit adres op Base. Controleer het volledige adres voor verzending. Met de aankoop van USDC koop je geen Riftn-tokens."
+    },
     "legacyDhb": "Oude tokens",
     "legacyDhbHoldings": "Bezittingen on-chain",
     "connectUnavailable": "Wallet verbinden is niet beschikbaar in deze versie — herstel met je herstelzin.",
@@ -4878,6 +4899,28 @@
     "insufficientBalance": "Niet genoeg tokens voor deze aanvulling.",
     "payDhb": "Betaal {{amount}} tokens",
     "topUpExplanation": "Je tokens worden on-chain overgemaakt naar de Riftn advertentie schatkist, daarna wordt je saldo bijgeschreven na onafhankelijke on-chain verificatie."
+  },
+  "peerBuy": {
+    "title": "Peer · USDC op Base",
+    "note": "Alleen schattingen. Aankopen zijn niet beschikbaar.",
+    "amount": "Bedrag in {{currency}}",
+    "check": "Koersen vergelijken",
+    "loading": "Bezig…",
+    "fee": "Inclusief {{fee}} USDC aan kosten.",
+    "stake": "Voor dit aanbod is ook een borg nodig.",
+    "empty": "Geen aanbiedingen met automatische vrijgave. Probeer een ander bedrag of een andere valuta.",
+    "error": "Koers niet beschikbaar. Probeer het opnieuw.",
+    "expired": "Koers verlopen. Controleer opnieuw.",
+    "status": "Verificatie controleren",
+    "cancel": "Annuleren",
+    "working": "Controleren bij Peer…",
+    "verified": "Account geverifieerd voor deze wallet.",
+    "missing": "Geen geldige verificatie voor deze wallet.",
+    "failed": "Verificatie mislukt. Controleer het account en probeer opnieuw.",
+    "locked": "Ontgrendel je Riftn-wallet of verbind opnieuw.",
+    "mobile": "Koppel via Riftn op het web met PeerAuth en dezelfde wallet. Bij controle wordt je ondertekenadres gedeeld met Peer.",
+    "currency": "Valuta",
+    "noRate": "Geen actuele koers"
   },
   "buyCoins": {
     "title": "Munten kopen",
@@ -7656,6 +7699,11 @@
     "image": "Een afbeelding verzenden"
   },
   "liveChat": {
+    "attachFile": "Video, audio of document",
+    "playAttachment": "Bijlage afspelen",
+    "fileFailed": "Kan deze bijlage niet uploaden.",
+    "invalidFile": "Kies een ondersteund video-, audio- of documentbestand.",
+    "fileSize": "Kies een niet-leeg bestand van maximaal {{size}} MB.",
     "jumpToMentions": "Naar antwoorden en vermeldingen",
     "attach": "Voeg een foto, gif of emoji toe",
     "attachTitle": "Voeg toe aan je bericht",
@@ -21500,5 +21548,20 @@
     "create": "Verdien-NFT maken",
     "kind": "Verdien-NFT",
     "kindHint": "Gratis voor wie lid wordt van je groep, een post liket of een product koopt"
+  },
+  "tokenPacks": {
+    "all": "Alle {{count}} niveaus ›",
+    "choose": "Kies een pakket",
+    "less": "Toon minder",
+    "none": "Nog geen badge",
+    "owned": "Saldo {{amount}}",
+    "payWith": "Betalen met",
+    "progress": "Badgevoortgang",
+    "refresh": "Prijs vernieuwen",
+    "remaining": "Nog {{amount}} tokens voor {{tier}}",
+    "title": "Tokens kopen",
+    "top": "Hoogste niveau bereikt",
+    "total": "Totaal",
+    "with": "Met dit pakket"
   }
 }

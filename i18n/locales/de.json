@@ -16406,6 +16406,7 @@
     "list": "Anbieten",
     "listHint": "Signieren ist kostenlos. Beim ersten Verkauf aus einer Kollektion musst du einmal zustimmen.",
     "offerHint": "Signieren ist kostenlos. Deine Token bleiben in deiner Geldbörse, bis der Inhaber annimmt.",
+    "dhbPausedNote": "In altem DHB bepreist, das gerade nicht gesendet werden kann, deshalb kann es niemand kaufen. Storniere und biete es in {{coin}} neu an.",
     "viewOnly": "Der Kauf und Verkauf von NFTs ist in dieser App nicht verfügbar.",
     "tradeOnWeb": "Auf riftn.com handeln",
     "feesFootnote": "Gebühren: 2 %, oder 1 % bei Zahlung in Token. Jeder Handel ist ein einzelner Onchain-Swap.",

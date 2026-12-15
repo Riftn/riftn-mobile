@@ -1,44 +1,29 @@
 import { openMessageReport } from "../common/MessageReportHost";
-import MessageSurface from "../DM/MessageSurface";
+import ReplyTarget, { MoreActions } from "../Chat/ReplyTarget";
 import MessageActionLayer from "../Chat/MessageActionLayer";
-import React, { memo, useCallback, useMemo, useState } from "react";
+import React, { memo, useCallback, useMemo } from "react";
 import {
   View,
   Text,
   TouchableOpacity,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  useWindowDimensions,
 } from "react-native";
-import SmartImage from "../common/SmartImage";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import Avatar from "../common/Avatar";
 import Icon from "../ui/Icon";
-import PaymentBadge from "./PaymentBadge";
-import { getAvatarUrl, buildCdnPath } from "../../libs/misc";
+import { buildCdnPath } from "../../libs/misc";
 import { canLinkMessage, copyLinkLabel } from "../../libs/chatMessageLink";
 import { copyToClipboard } from "../../libs/clipboard.utils";
-import { formatChatTimeSmart } from "../../libs/date.util";
-import type { DmMessage, DmUser, OptimisticMessage } from "../../services/dm/dm.types";
-import { getSenderUser } from "../../services/dm/dm.types";
-import { ReactionStrip, REACTION_STRIP_HEIGHT } from "./MessageReactions";
+import type { DmMessage, OptimisticMessage } from "../../services/dm/dm.types";
+import { ReactionStrip } from "./MessageReactions";
 import { saveMessageFile, saveMessageImage } from "../../libs/saveMessageMedia";
 import { saveToLibrary } from "../../libs/assistantMedia";
 import { copyMessageMedia } from "../../libs/copyMessageMedia";
 import { isPrivatePhoto } from "../../libs/dm-destruct";
-import OpenedMarker from "./OpenedMarker";
 import { canTranslateDm, getDmTranslation, toggleDmTranslation, translateOwnDm } from "../../libs/dm-translation-store";
 import { openTranslateTo } from "./TranslateToHost";
 import { stripBold } from "../../libs/bold-markup";
 import { localizeDmCallPreview } from "../../libs/callNote";
 import type { MessageLayout } from "../Chat/measureMessageRow";
 
-/** iPhone fades the whole menu window in and out (see the Modal below). */
-const IOS_WINDOW_FADE = Platform.OS === "ios";
 export type { MessageLayout } from "../Chat/measureMessageRow";
 
 interface MessageContextMenuProps {
@@ -47,7 +32,7 @@ interface MessageContextMenuProps {
   message: DmMessage | null;
   layout: MessageLayout | null;
   isMine: boolean;
-  /** Peer user info for displaying avatar & name on the float */
+  /** Sender of an incoming message */
   peerUser?: { displayName?: string; username?: string; avatarImageUrl?: string };
   /** Current user info for own messages */
   myUser?: { displayName?: string; username?: string; avatarImageUrl?: string };
@@ -134,311 +119,12 @@ const ActionRow: React.FC<ActionRowProps> = ({
 
 
 
-const FloatingMessage: React.FC<{
-  message: DmMessage;
-  isMine: boolean;
-  senderInfo?: { displayName?: string; username?: string; avatarImageUrl?: string };
-}> = ({ message, isMine, senderInfo }) => {
-  const { t } = useTranslation();
-  // Live window size, not a module-level snapshot: on iPad the width changes
-  // on rotation and the float's image used to overflow the screen.
-  const { width: SCREEN_WIDTH } = useWindowDimensions();
-  const FLOAT_MAX_IMAGE_W = Math.round(SCREEN_WIDTH * 0.75 - 24);
-  const ownPrivatePhoto = isMine && isPrivatePhoto(message);
-  const hasMedia =
-    !ownPrivatePhoto && ((message.mediaUrls && message.mediaUrls.length > 0) || message.msgType === "gif");
-  const isVoice = message.msgType === "voice";
-  const hasText = !!message.content?.trim() && message.msgType !== "gif";
-  const fullDate = formatChatTimeSmart(message.createdAt, 0);
-  const isStandaloneTip = message.msgType === "tip";
-
-  const avatarUrl = getAvatarUrl(senderInfo?.avatarImageUrl);
-  const name = senderInfo?.displayName || senderInfo?.username || t("dm.you");
-  const usernameTag = senderInfo?.username;
-
-  const isPaidMsg = !!(message.paymentTxHash || message.paymentStatus || message.tipAmount);
-  const paymentAmount = message.tipAmount ?? null;
-  const paymentSymbol = message.tipSymbol ?? "DHB";
-  const isFailed = isPaidMsg && message.uploadStatus === "failed";
-  const isMediaOnly = hasMedia && !hasText && !isVoice;
-
-  // Media preview (first media item)
-  const mediaUrl = useMemo(() => {
-    if (ownPrivatePhoto) return null;
-    if (message.msgType === "gif") {
-      const gifMedia = message.mediaUrls?.find(
-        (mu) => typeof mu === "object" && /gif/i.test(mu.mimeType || mu.type || ""),
-      );
-      if (gifMedia) {
-        const raw = typeof gifMedia === "string" ? gifMedia : gifMedia.url;
-        return resolveMediaUrl(raw);
-      }
-      // Legacy: content might be a URL for old messages
-      if (message.content?.startsWith("http")) return message.content;
-      return null;
-    }
-    // An encrypted attachment previews as its sender's blurred placeholder;
-    // the CDN copy is ciphertext.
-    if (message.encMedia) return message.encMedia.thumb || null;
-    const first = message.mediaUrls?.[0];
-    if (!first) return null;
-    if (typeof first === "object" && first.encrypted) return null;
-    const url = typeof first === "string" ? first : first.url;
-    return resolveMediaUrl(url);
-  }, [message, ownPrivatePhoto]);
-
-  if (isStandaloneTip) {
-    const tipSym = message.tipSymbol && message.tipSymbol !== "DHB" ? message.tipSymbol : null;
-    const amountLabel = message.tipAmount
-      ? tipSym
-        ? `${Number(message.tipAmount).toLocaleString()} ${tipSym}`
-        : t("dm.tokenAmount", { amount: Number(message.tipAmount).toLocaleString() })
-      : tipSym || t("dm.tokensUnit");
-    const label = isMine
-      ? t("dm.youTipped", { amount: amountLabel })
-      : t("dm.tippedYouAmount", { amount: amountLabel });
-    return (
-      <View className="items-center py-2 px-4">
-        <View className="flex-row items-center bg-theme-neutrals-800/60 rounded-full px-3 py-1.5 gap-1.5">
-          <Text className="text-[13px]">💎</Text>
-          <Text className="text-theme-neutrals-300 text-[12px] font-medium">{label}</Text>
-        </View>
-        <Text className="text-[11px] text-theme-neutrals-500 mt-1">{fullDate}</Text>
-      </View>
-    );
-  }
-
-  const bubbleBg = isMine
-    ? "bg-white/[0.11] rounded-xl rounded-br-sm"
-    : "border border-white/[0.16] rounded-xl rounded-bl-sm";
-
-  return (
-    <View className="max-w-[75%]">
-      {/* Sender info header */}
-      <View
-        className={`flex-row items-center mb-1.5 gap-2 ${
-          isMine ? "justify-end" : "justify-start"
-        }`}
-      >
-        <Avatar
-          uri={avatarUrl && avatarUrl !== "default-avatar" ? avatarUrl : undefined}
-          size={24}
-          name={name}
-        />
-        <View className={`flex-shrink-1 ${isMine ? "items-end" : "items-start"}`}>
-          <Text className="text-white text-[13px] font-semibold" numberOfLines={1}>
-            {isMine ? t("dm.you") : name}
-          </Text>
-          {usernameTag && !isMine && usernameTag !== name && (
-            <Text className="text-theme-neutrals-400 text-[10px]" numberOfLines={1}>
-              @{usernameTag}
-            </Text>
-          )}
-        </View>
-      </View>
-
-      {/* Message bubble */}
-      <View
-        className={`${bubbleBg} overflow-hidden`}
-      >
-        {message.isForwarded && (
-          <View className="flex-row items-center gap-1 px-3 pt-1.5">
-            <Icon name="Forward" size={10} color={isMine ? "rgba(255,255,255,0.5)" : "#A6A9AC"} />
-            <Text className={`text-[10px] italic ${isMine ? "text-white/50" : "text-theme-neutrals-400"}`}>
-              {t("dm.forwarded")}
-            </Text>
-          </View>
-        )}
-
-        {/* Reply-to preview */}
-        {message.replyTo && (
-          <View
-            className={`mx-2 mt-2 rounded-lg overflow-hidden ${
-              isMine ? "bg-white/10" : "bg-theme-neutrals-700"
-            }`}
-          >
-            <View className="px-2.5 py-2">
-              <Text
-                className={`text-[11px] font-medium mb-0.5 ${
-                  isMine ? "text-white/70" : "text-accent"
-                }`}
-                numberOfLines={1}
-              >
-                {message.replyTo.sender?.displayName ||
-                  message.replyTo.sender?.username ||
-                  t("settings.unknown")}
-              </Text>
-              <Text
-                className={`text-[12px] ${
-                  isMine ? "text-white/50" : "text-theme-neutrals-400"
-                }`}
-                numberOfLines={2}
-              >
-                {(localizeDmCallPreview(message.replyTo, t) ?? stripBold(message.replyTo.content)) ||
-                  (message.replyTo.msgType === "voice" ? t("dm.voiceNoteEmoji") : t("dm.mediaEmoji"))}
-              </Text>
-            </View>
-          </View>
-        )}
-
-        {/* Media */}
-        {ownPrivatePhoto && (
-          <OpenedMarker
-            mine
-            openedAt={message.destruct?.openedAt}
-            deliveryStatus={message.destruct?.openedAt || message.destruct?.marker ? undefined : "sent"}
-          />
-        )}
-        {mediaUrl && (
-          <View className="bg-theme-neutrals-700">
-            <SmartImage
-              source={{ uri: mediaUrl }}
-              recyclingKey={mediaUrl}
-              blurRadius={message.encMedia ? 12 : undefined}
-              style={{ width: FLOAT_MAX_IMAGE_W, height: Math.round(FLOAT_MAX_IMAGE_W / (4 / 3)) }}
-              contentFit="cover"
-            />
-          </View>
-        )}
-
-        {/* Voice */}
-        {isVoice && (
-          <View className="flex-row items-center px-3 py-2.5 gap-2.5 min-w-[160px]">
-            <View
-              className={`w-8 h-8 rounded-xl items-center justify-center ${
-                isMine ? "bg-white/15" : "bg-accent/20"
-              }`}
-            >
-              <Icon name="Mic" size={16} color={isMine ? "#fff" : "#F4F4F5"} />
-            </View>
-            <View className="flex-1 h-1 rounded-full bg-white/20" />
-            <Text
-              className={`text-[11px] ${
-                isMine ? "text-white/70" : "text-theme-neutrals-500"
-              }`}
-            >
-              {message.voiceDuration
-                ? `${Math.floor(message.voiceDuration / 60)}:${String(
-                    Math.round(message.voiceDuration % 60),
-                  ).padStart(2, "0")}`
-                : "0:00"}
-            </Text>
-          </View>
-        )}
-
-        {/* Text */}
-        {hasText && (
-          <Text
-            className={`px-3 ${
-              hasMedia ? "pt-1.5 pb-0.5" : "pt-2.5 pb-0.5"
-            } text-[15px] leading-5 ${
-              isMine ? "text-white" : "text-theme-neutrals-100"
-            }`}
-          >
-            {message.content}
-          </Text>
-        )}
-
-        {/* Payment badge — for paid / tipped messages (not media-only) */}
-        {isPaidMsg && !isMediaOnly && (
-          <View className="px-3">
-            <PaymentBadge
-              amount={paymentAmount}
-              symbol={paymentSymbol}
-              status={message.paymentStatus}
-              isMine={isMine}
-              failed={isFailed}
-            />
-          </View>
-        )}
-
-        {/* Status + timestamp */}
-        {isMediaOnly ? (
-          <>
-            {isPaidMsg && (
-              <View className="px-2 pb-0.5">
-                <PaymentBadge
-                  amount={paymentAmount}
-                  symbol={paymentSymbol}
-                  status={message.paymentStatus}
-                  isMine={isMine}
-                  failed={isFailed}
-                />
-              </View>
-            )}
-            <View
-              className={`${
-                isPaidMsg ? "px-2 pb-1.5 justify-end" : "absolute bottom-1.5 right-2 dark-surface bg-black/50 rounded-full px-1.5 py-0.5"
-              } flex-row items-center gap-1`}
-            >
-              <Text className="text-[10px] text-white/80">
-                {formatChatTimeSmart(message.createdAt, 0).split(",").pop()?.trim() || ""}
-              </Text>
-              {isMine && message.whenOnline && !message.isRead ? (
-                <Icon name="Hourglass" size={11} color="rgba(255,255,255,0.55)" />
-              ) : null}
-              {isMine && (
-                <Icon
-                  name={message.isRead ? "CheckCheck" : "Check"}
-                  size={12}
-                  color={message.isRead ? "#F4F4F5" : "rgba(255,255,255,0.6)"}
-                />
-              )}
-            </View>
-          </>
-        ) : (
-          <View
-            className={`flex-row items-center gap-1 px-3 pb-1.5 ${
-              isMine ? "justify-end" : "justify-start"
-            }`}
-          >
-            <Text
-              className={`text-[10px] ${
-                isMine ? "text-white/50" : "text-theme-neutrals-500"
-              }`}
-            >
-              {formatChatTimeSmart(message.createdAt, 0).split(",").pop()?.trim() || ""}
-            </Text>
-            {isMine && message.whenOnline && !message.isRead ? (
-              <Icon name="Hourglass" size={11} color="rgba(255,255,255,0.45)" />
-            ) : null}
-            {isMine && (
-              <Icon
-                name={message.isRead ? "CheckCheck" : "Check"}
-                size={12}
-                color={message.isRead ? "#F4F4F5" : "rgba(255,255,255,0.4)"}
-              />
-            )}
-          </View>
-        )}
-      </View>
-
-      {/* Full date below bubble */}
-      <Text
-        className={`text-[11px] text-theme-neutrals-500 mt-1 ${
-          isMine ? "text-right" : "text-left"
-        }`}
-      >
-        {fullDate}
-      </Text>
-    </View>
-  );
-};
-
-
-/** One ActionRow: 20px icon, py-3, plus the card's own py-1 once. */
-const ACTION_ROW_HEIGHT = 45;
-const ACTIONS_CARD_PADDING = 8;
-const PADDING = 16;
-
 const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   visible,
   keyboardInset,
   message,
-  layout,
   isMine,
   peerUser,
-  myUser,
   onClose,
   onReply,
   onEdit,
@@ -450,7 +136,6 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   onTranslate,
   onDelete,
   canDeleteAny = false,
-  onCopy,
   onPin,
   onUnpin,
   isPinned,
@@ -460,20 +145,10 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
   onMoreEmoji,
 }) => {
   const { t } = useTranslation();
-  // Resolve sender info for the float header
-  const senderInfo = useMemo(() => {
-    if (isMine) return myUser || { displayName: t("dm.you") };
-    return peerUser || { displayName: t("dm.user") };
-  }, [isMine, myUser, peerUser, t]);
-
-
-  // Android draws in this window, so the action and dismissal can commit
-  // together. Only a native presentation needs time to let go of focus.
-  const run = useCallback((action?: () => void, delay = 150) => {
+  const run = useCallback((action?: () => void) => {
     onClose();
     if (!action) return;
-    if (Platform.OS === "android") action();
-    else setTimeout(action, delay);
+    action();
   }, [onClose]);
 
   const handleReply = useCallback(() => run(onReply), [run, onReply]);
@@ -491,7 +166,7 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
 
   const handleEdit = useCallback(() => run(onEdit), [run, onEdit]);
   const handleForward = useCallback(() => run(onForward), [run, onForward]);
-  const handleDelete = useCallback(() => run(onDelete, 100), [run, onDelete]);
+  const handleDelete = useCallback(() => run(onDelete), [run, onDelete]);
   const handlePin = useCallback(() => run(onPin), [run, onPin]);
   const handleUnpin = useCallback(() => run(onUnpin), [run, onUnpin]);
 
@@ -764,207 +439,65 @@ const MessageContextMenuComponent: React.FC<MessageContextMenuProps> = ({
 
   if (!visible || !message) return null;
 
-  const card = (
-    <View className="rounded-xl overflow-hidden py-1">
-      {Platform.OS !== "android" && <MessageSurface radius={12} />}
-      {canReact && (
-        <View className="border-b border-theme-neutrals-800">
-          <ReactionStrip
-            reactions={message.reactions}
-            myAddress={myAddress}
-            onPick={handleReact}
-            onMore={onMoreEmoji ? () => run(onMoreEmoji, 300) : undefined}
-          />
-        </View>
-      )}
-      {showReactors && (
-        <TouchableOpacity
-          onPress={() => run(onShowReactors, 300)}
-          activeOpacity={0.6}
-          accessibilityRole="button"
-          className="flex-row items-center px-4 py-3 border-b border-theme-neutrals-800"
-        >
-          <View className="flex-row items-center" style={{ gap: 1 }}>
-            {reacted.slice(0, 3).map(([emoji]) => (
-              <Text key={emoji} style={{ fontSize: 15 }}>{emoji}</Text>
-            ))}
-          </View>
-          <Text className="ml-2.5 flex-1 text-[15px] text-theme-neutrals-100" numberOfLines={1}>
-            {t("reactions.count", { count: reactorPeople })}
-          </Text>
-          <Icon name="ChevronRight" size={16} color="#8B8D90" />
-        </TouchableOpacity>
-      )}
-      {actions.map((action) => (
-        <ActionRow key={action.label} {...action} />
-      ))}
-      {Platform.OS === "android" && (
-        <Text className="px-4 py-2 text-[11px] text-theme-neutrals-400" numberOfLines={1}>
-          {formatChatTimeSmart(message.createdAt, 0)}
-        </Text>
-      )}
-    </View>
-  );
-
-  if (Platform.OS === "android") {
-    return (
-      <MessageActionLayer row={layout} keyboardInset={keyboardInset} onClose={onClose} side={isMine ? "right" : "left"} radius={12}>
-        {card}
-      </MessageActionLayer>
-    );
-  }
-
-  const estimatedActionsHeight =
-    actions.length * ACTION_ROW_HEIGHT + ACTIONS_CARD_PADDING +
-    (canReact ? REACTION_STRIP_HEIGHT : 0) + (showReactors ? ACTION_ROW_HEIGHT + 1 : 0);
+  const sender = typeof message.sender === "object" ? message.sender : undefined;
+  const protectedMedia = isPrivatePhoto(message) || message.destruct || message.lock || message.undecryptable;
+  const image = !protectedMedia && downloadable?.kind === "image" && downloadable.mime !== "image/gif"
+    ? downloadable.url : undefined;
+  const text = protectedMedia ? t("dm.mediaEmoji")
+    : message.msgType === "voice" ? [t("dm.voiceNote"), message.voiceDuration ? Math.round(message.voiceDuration) + "s" : null].filter(Boolean).join(" · ")
+    : message.msgType === "gif" ? "GIF"
+    : downloadable?.kind === "video" ? t("dm.video")
+    : downloadable?.kind === "file" ? downloadable.name
+    : image ? t("dm.photo")
+    : message.msgType === "media" ? t("dm.mediaEmoji")
+    : localizeDmCallPreview(message, t) ?? stripBold(message.content || "");
+  const reply = actions.find(action => action.onPress === handleReply);
+  const remaining = actions.filter(action => action !== reply).map(action => <ActionRow key={action.label} {...action} />);
 
   return (
-    <FloatingMenu message={message} layout={layout} isMine={isMine} senderInfo={senderInfo}
-      onClose={onClose} estimatedActionsHeight={estimatedActionsHeight}>
-      {card}
-    </FloatingMenu>
+    <MessageActionLayer replyDrawer keyboardInset={keyboardInset} onClose={onClose}>
+      <View style={{ padding: 14 }}>
+        <ReplyTarget sender={isMine ? t("dm.you") : sender?.displayName || sender?.username || peerUser?.displayName || peerUser?.username}
+          text={text} image={image} close={onClose} />
+        {canReact && (
+          <View className="border-b border-theme-neutrals-800">
+            <ReactionStrip
+              reactions={message.reactions}
+              myAddress={myAddress}
+              onPick={handleReact}
+              onMore={onMoreEmoji ? () => run(onMoreEmoji) : undefined}
+            />
+          </View>
+        )}
+        {showReactors && (
+          <TouchableOpacity
+            onPress={() => run(onShowReactors)}
+            activeOpacity={0.6}
+            accessibilityRole="button"
+            className="flex-row items-center px-4 py-3 border-b border-theme-neutrals-800"
+          >
+            <View className="flex-row items-center" style={{ gap: 1 }}>
+              {reacted.slice(0, 3).map(([emoji]) => (
+                <Text key={emoji} style={{ fontSize: 15 }}>{emoji}</Text>
+              ))}
+            </View>
+            <Text className="ml-2.5 flex-1 text-[15px] text-theme-neutrals-100" numberOfLines={1}>
+              {t("reactions.count", { count: reactorPeople })}
+            </Text>
+            <Icon name="ChevronRight" size={16} color="#8B8D90" />
+          </TouchableOpacity>
+        )}
+        {reply && (
+          <TouchableOpacity onPress={handleReply} accessibilityRole="button"
+            className="bg-theme-neutrals-100 rounded-2xl items-center justify-center mt-3" style={{ minHeight: 48 }}>
+            <Text className="text-theme-neutrals-900 font-semibold">{reply.label}</Text>
+          </TouchableOpacity>
+        )}
+        {reply && remaining.length ? <MoreActions key={message._id}>{remaining}</MoreActions> : remaining}
+      </View>
+    </MessageActionLayer>
   );
 };
-
-function FloatingMenu({ message, layout, isMine, senderInfo, onClose, estimatedActionsHeight, children }: {
-  message: DmMessage;
-  layout: MessageLayout | null;
-  isMine: boolean;
-  senderInfo: MessageContextMenuProps["peerUser"];
-  onClose: () => void;
-  estimatedActionsHeight: number;
-  children: React.ReactNode;
-}) {
-  const insets = useSafeAreaInsets();
-  // Live window size (including iPad rotation). A module-level
-  // Dimensions snapshot put the Reply/Copy/Delete card off-screen.
-  const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = useWindowDimensions();
-
-  // Real heights, once drawn. Larger text sizes, long translations and
-  // wrapped labels make the rows taller than the estimate, and a long
-  // message makes the lifted bubble taller than the screen, which is what
-  // pushed the card off the bottom.
-  const [measuredActionsH, setMeasuredActionsH] = useState(0);
-  const [measuredMsgH, setMeasuredMsgH] = useState(0);
-  const actionsCardHeight = measuredActionsH > 0 ? measuredActionsH : estimatedActionsHeight;
-
-  const { messageTop, actionsTop, messageMaxHeight } = useMemo(() => {
-    if (!layout)
-      return {
-        messageTop: SCREEN_HEIGHT * 0.3,
-        actionsTop: SCREEN_HEIGHT * 0.5,
-        messageMaxHeight: undefined as number | undefined,
-      };
-
-    const safeTop = insets.top + 16;
-    const safeBottom = SCREEN_HEIGHT - insets.bottom - 16;
-    const room = safeBottom - safeTop;
-    // Float includes sender header (~36px) + date below bubble (~24px)
-    const FLOAT_EXTRA = 60;
-    const naturalMsgH = measuredMsgH > 0 ? measuredMsgH : layout.height + FLOAT_EXTRA;
-    const actionsH = Math.min(actionsCardHeight, room);
-    const gap = 8;
-
-    // The menu always fits whole: a message too tall to sit beside it is
-    // trimmed to the space left (the full text is still in the chat).
-    const msgRoom = Math.max(0, room - gap - actionsH);
-    const msgH = Math.min(naturalMsgH, msgRoom);
-    const maxH = naturalMsgH > msgRoom ? msgRoom : undefined;
-
-    let mTop = layout.y - 36; // offset up to account for sender header above bubble
-    let below = true;
-
-    // Clamp top so sender header is visible
-    if (mTop < safeTop) mTop = safeTop;
-
-    // Try placing actions below the message
-    if (mTop + msgH + gap + actionsH > safeBottom) {
-      // Try above instead
-      if (mTop - gap - actionsH >= safeTop && mTop + msgH <= safeBottom) {
-        below = false;
-      } else {
-        // Push the message up enough to fit both
-        mTop = safeBottom - msgH - gap - actionsH;
-        if (mTop < safeTop) mTop = safeTop;
-      }
-    }
-
-    let aTop = below ? mTop + msgH + gap : mTop - gap - actionsH;
-    // Last guard: the card never leaves the screen.
-    aTop = Math.max(safeTop, Math.min(aTop, safeBottom - actionsH));
-    return { messageTop: mTop, actionsTop: aTop, messageMaxHeight: maxH };
-  }, [layout, insets, SCREEN_HEIGHT, actionsCardHeight, measuredMsgH]);
-
-  return (
-    <Modal
-      presentationStyle="fullScreen"
-      transparent={false}
-      // iPhone: the window fades in and out as one piece. A hard cut to the
-      // menu, then its parts fading in a frame later, read as a flash.
-      animationType={IOS_WINDOW_FADE ? "fade" : "none"}
-      statusBarTranslucent
-      onRequestClose={onClose}
-      navigationBarTranslucent
-    >
-      {/* Keep the thread covered from the first frame, including during menu animations. */}
-      <Pressable style={{ flex: 1 }} onPress={onClose}>
-        <MessageSurface material={false} />
-      </Pressable>
-
-      {/* Floating message — aligned to original position */}
-      <Animated.View
-        entering={IOS_WINDOW_FADE ? undefined : FadeIn.duration(200)}
-        exiting={IOS_WINDOW_FADE ? undefined : FadeOut.duration(120)}
-        pointerEvents="box-none"
-        style={{
-          position: "absolute",
-          top: messageTop,
-          left: isMine ? undefined : PADDING,
-          right: isMine ? PADDING : undefined,
-          maxWidth: SCREEN_WIDTH - PADDING * 2,
-          maxHeight: messageMaxHeight,
-          overflow: messageMaxHeight !== undefined ? "hidden" : undefined,
-        }}
-      >
-        <Pressable
-          onPress={onClose}
-          onLayout={(e) => {
-            const h = Math.round(e.nativeEvent.layout.height);
-            if (h > 0 && h !== measuredMsgH) setMeasuredMsgH(h);
-          }}
-        >
-          <FloatingMessage message={message} isMine={isMine} senderInfo={senderInfo} />
-        </Pressable>
-      </Animated.View>
-
-      {/* Actions card — aligned same side as message */}
-      <Animated.View
-        entering={IOS_WINDOW_FADE ? undefined : FadeIn.duration(180).delay(60)}
-        exiting={IOS_WINDOW_FADE ? undefined : FadeOut.duration(120)}
-        pointerEvents="box-none"
-        style={{
-          position: "absolute",
-          top: actionsTop,
-          left: isMine ? undefined : PADDING,
-          right: isMine ? PADDING : undefined,
-          width: SCREEN_WIDTH * 0.65,
-          maxWidth: 280,
-        }}
-      >
-        <ScrollView
-          style={{ maxHeight: Math.max(1, SCREEN_HEIGHT - insets.top - insets.bottom - 32), borderRadius: 12 }}
-          keyboardShouldPersistTaps="handled"
-          onContentSizeChange={(_width, height) => {
-            const h = Math.ceil(height);
-            if (h > 0 && h !== measuredActionsH) setMeasuredActionsH(h);
-          }}
-        >
-          {children}
-        </ScrollView>
-      </Animated.View>
-    </Modal>
-  );
-}
 
 export const MessageContextMenu = memo(MessageContextMenuComponent);
 export default MessageContextMenu;

@@ -348,6 +348,13 @@
     "sampleYou": "Thanks 🙌"
   },
   "comparison": {
+    "sortBy": "Sort by",
+    "sortCategory": "Category",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Most platforms",
+    "sortFewest": "Fewest platforms",
+    "jumpCategory": "Jump to category",
     "title": "Compare Riftn",
     "search": "Search features",
     "features": "features",
@@ -1251,6 +1258,7 @@
     "back": "Back",
     "listHint": "Signing is free. The first sale from a collection asks you to approve it once.",
     "offerHint": "Signing is free. Your tokens stay in your wallet until the holder accepts.",
+    "dhbPausedNote": "Priced in old DHB, which can't be sent right now, so nobody can buy it. Cancel and relist in {{coin}}.",
     "viewOnly": "Buying and selling NFTs isn't available in this app.",
     "tradeOnWeb": "Trade on riftn.com",
     "feesFootnote": "Fees: 2%, or 1% when paying in tokens. Every trade is one on-chain swap.",
@@ -2216,6 +2224,8 @@
     "navBarGoldDesc": "Gold edge, gold icons and a soft glow",
     "navBarBadge": "My badge colour",
     "navBarBadgeDesc": "The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge",
+    "navShrink": "Shrink bottom bar on scroll",
+    "navShrinkDesc": "Show only the Home button when you scroll down the Home feed.",
     "navCentre": "Middle button",
     "navCentreDesc": "The Create button in the middle of the bottom bar",
     "navCentrePlus": "Plus",
@@ -2978,6 +2988,7 @@
     "phoneEmailDesc": "Add an email to sign in with either your phone or your email."
   },
   "common": {
+    "changesConfirmed": "Changes confirmed",
     "loadMore": "Load more",
     "refresh": "Refresh",
     "mute": "Mute",
@@ -3635,6 +3646,16 @@
     "tryAgain": "Try Again"
   },
   "wallet": {
+    "peer": {
+      "error": "Could not open Peer. Try again.",
+      "title": "Buy USDC with Peer",
+      "guide": "Choose USDC on Base. Check fees, holds and the receiving wallet before paying the seller. Peer may require its app or browser extension.",
+      "address": "Your Riftn address on Base",
+      "transfer": "If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.",
+      "more": "All payment methods",
+      "balance": "Base USDC balance",
+      "refresh": "Refresh balance"
+    },
     "legacyDhb": "Legacy tokens",
     "legacyDhbHoldings": "On-chain holdings",
     "showBalance": "Show balance",
@@ -4865,6 +4886,28 @@
     "morePosts": "More posts",
     "loadMorePosts": "Load more posts",
     "playAdVideo": "Play ad video"
+  },
+  "peerBuy": {
+    "title": "Peer · USDC on Base",
+    "note": "Estimates only. Checkout is unavailable.",
+    "amount": "Amount in {{currency}}",
+    "check": "Compare rates",
+    "loading": "Checking…",
+    "fee": "Includes a {{fee}} USDC fee.",
+    "stake": "This offer also requires a security deposit.",
+    "empty": "No automatic release offers. Try a different amount or currency.",
+    "error": "Couldn’t load rates. Try again.",
+    "expired": "Rate expired. Check again.",
+    "status": "Check verification",
+    "cancel": "Cancel",
+    "working": "Checking with Peer…",
+    "verified": "Account verified for this wallet.",
+    "missing": "No current verification for this wallet.",
+    "failed": "Verification failed. Check the account and try again.",
+    "locked": "Unlock or reconnect your Riftn wallet.",
+    "mobile": "Link on Riftn web with PeerAuth and the same wallet. Checking shares your signing address with Peer.",
+    "currency": "Currency",
+    "noRate": "No live rate"
   },
   "buyCoins": {
     "title": "Buy Coins",
@@ -7710,6 +7753,11 @@
     "image": "Sent an image"
   },
   "liveChat": {
+    "attachFile": "Video, audio or document",
+    "playAttachment": "Play attachment",
+    "fileFailed": "Could not upload this attachment.",
+    "invalidFile": "Choose a supported video, audio file or document.",
+    "fileSize": "Choose a non-empty file up to {{size}} MB.",
     "jumpToMentions": "Jump to replies and mentions",
     "attach": "Add a photo, GIF or emoji",
     "attachTitle": "Add to your message",
@@ -21241,5 +21289,20 @@
     "create": "Create earned NFT",
     "kind": "Earned NFT",
     "kindHint": "Free for people who join your group, like a post or buy a product"
+  },
+  "tokenPacks": {
+    "all": "All {{count}} tiers ›",
+    "choose": "Choose a pack",
+    "less": "Show less",
+    "none": "No badge yet",
+    "owned": "{{amount}} owned",
+    "payWith": "Pay with",
+    "progress": "Badge progress",
+    "refresh": "Refresh price",
+    "remaining": "{{amount}} more Tokens for {{tier}}",
+    "title": "Buy Tokens",
+    "top": "Top tier reached",
+    "total": "Total",
+    "with": "With this pack"
   }
 }

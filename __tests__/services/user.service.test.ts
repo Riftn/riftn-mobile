@@ -22,6 +22,7 @@ import {
   getUnlockedPosts,
   getUserReplies,
   getSuggestedAccounts,
+  getRankedSuggestions,
   getUserReposts,
 } from '../../services/user.service';
 import { apiClient } from '../../libs/api.client';
@@ -383,6 +384,26 @@ describe('services/user.service', () => {
       const res = await getUserReplies({ address: '0x1' });
       expect(res.result.items).toEqual([]);
       expect(res.result.pagination.hasMore).toBe(false);
+    });
+  });
+
+  describe('getRankedSuggestions', () => {
+    it('keeps the cursor across an empty page and accepts an explicit end', async () => {
+      mockGet.mockResolvedValueOnce({ data: { result: { items: [], nextCursor: 'next' } } });
+      const first = await getRankedSuggestions('active', null);
+      expect(first.nextCursor).toBe('next');
+      mockGet.mockResolvedValueOnce({ result: { items: [{ address: '0x1' }], nextCursor: null } });
+      const last = await getRankedSuggestions('active', first.nextCursor);
+      expect(mockGet.mock.calls[1][0]).toContain('cursor=next');
+      expect(last.nextCursor).toBeNull();
+      expect(last.items).toHaveLength(1);
+    });
+
+    it('does not interpret missing pagination or an error response as exhaustion', async () => {
+      mockGet.mockResolvedValueOnce({ result: { items: [] } });
+      await expect(getRankedSuggestions('active', 'next')).rejects.toThrow();
+      mockGet.mockResolvedValueOnce({ status: false });
+      await expect(getRankedSuggestions('active', 'next')).rejects.toThrow();
     });
   });
 
