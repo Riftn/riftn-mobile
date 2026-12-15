@@ -1,0 +1,42 @@
+name: Verify Riftn 339fb5d9821a281ceb01d3d16a9ba7ee69982e09
+on:
+  push:
+    branches: [checks/riftn-339fb5d9821a281c]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify 339fb5d9821a281ceb01d3d16a9ba7ee69982e09
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6978932481e5cd57150b2e6f862d8cf84e93e2e4
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = be83a77ae257768f361cd1baa337edf53fc1d4f0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: TypeScript and release checks
+        shell: bash
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          node scripts/build-locale-packs.mjs --metadata-only
+          node scripts/check-priority-locales.mjs
+          npm run i18n:coverage
+          npm run i18n:literals
+          npm run i18n:mojibake
+          node --test scripts/security-dependencies.test.cjs scripts/translation-request.test.mjs scripts/i18n-guards.test.mjs scripts/wallet-picker.test.cjs
+          node scripts/check-badge-resource-names.mjs
+          node scripts/check-counters.mjs
+          npm run icons:check
+          node scripts/animation-runtime.test.cjs
+          node scripts/glass-pool-light-check.cjs
+          npm run lint
+          npx --no-install tsc --noEmit
+          npm run test:ci -- --maxWorkers=2
+          node scripts/production-routing.mjs
