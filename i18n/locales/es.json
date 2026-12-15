@@ -4713,6 +4713,28 @@
     "payDhb": "Pagar {{amount}} tokens",
     "topUpExplanation": "Tus tokens se transfieren en cadena a la tesorería de anuncios de Riftn, luego tu saldo se acredita después de una verificación independiente en cadena."
   },
+  "peerBuy": {
+    "title": "Peer · USDC en Base",
+    "note": "Solo estimaciones. La compra no está disponible.",
+    "amount": "Importe en {{currency}}",
+    "check": "Comparar tipos de cambio",
+    "loading": "Consultando…",
+    "fee": "Incluye una comisión de {{fee}} USDC.",
+    "stake": "Esta oferta también requiere una garantía.",
+    "empty": "No hay ofertas con liberación automática. Prueba otro importe o moneda.",
+    "error": "No se pudo consultar el cambio. Inténtalo de nuevo.",
+    "expired": "El cambio ha caducado. Vuelve a consultarlo.",
+    "status": "Comprobar verificación",
+    "cancel": "Cancelar",
+    "working": "Consultando a Peer…",
+    "verified": "Cuenta verificada para esta cartera.",
+    "missing": "Esta cartera no tiene una verificación vigente.",
+    "failed": "Error de verificación. Comprueba la cuenta e inténtalo de nuevo.",
+    "locked": "Desbloquea o vuelve a conectar tu cartera de Riftn.",
+    "mobile": "Vincula la cuenta en Riftn web con PeerAuth y la misma cartera. La consulta comparte tu dirección de firma con Peer.",
+    "currency": "Moneda",
+    "noRate": "Sin cotización"
+  },
   "buyCoins": {
     "title": "Comprar monedas",
     "network": "Red",
