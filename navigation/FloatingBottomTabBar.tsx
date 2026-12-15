@@ -4,6 +4,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Image,
   Animated as NativeAnimated,
   Easing as NativeEasing,
   View,
@@ -57,8 +58,7 @@ import { TAB_BAR_DROP, TAB_BAR_PILL_HEIGHT, tabBarBottomPadding } from "./tabBar
 import type { TabPressIntent } from "./tabPressIntent";
 import { useTranslation } from "react-i18next";
 import { useAppTheme } from "../context/ThemeContext";
-import { COLOURFUL, COLOURFUL_GRADIENT } from "../theme/colors";
-import { LinearGradient } from "expo-linear-gradient";
+import { COLOURFUL } from "../theme/colors";
 import { useKidsMode } from "../hooks/useKidsMode";
 import { useAppPrefs } from "../hooks/useAppPrefs";
 import { GOLD_TINT, navTintFor, type NavTint } from "../libs/navBadgeColours";
@@ -111,12 +111,13 @@ function tintStyles(t: NavTint): NavTintStyles {
 function useNavTint(): NavTintStyles | null {
   const colour = useAppPrefs().navBarColour;
   const user = useUser();
-  if (colour === "theme") return null;
+  const { themeChoice } = useAppTheme();
+  if (colour === "theme") return themeChoice === COLOURFUL ? tintStyles(GOLD_TINT) : null;
   if (colour === "gold" || !user) return tintStyles(GOLD_TINT);
   const tier = getBadgeName(resolveBadgeBalance(user as any), { lock: resolveBadgeLock(user as any), username: resolveBadgeUsername(user as any) });
   return tintStyles(navTintFor(tier));
 }
-const useCentreIcon = (): IconName => (useAppPrefs().navCentre === "camera" ? "Camera" : "Plus");
+
 
 interface TabDef {
   name: string;
@@ -323,9 +324,15 @@ const NavButton = memo<{
   const { t: _copy } = _useCopy();
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, isLight, themeChoice } = useAppTheme();
-  const colourful = themeChoice === COLOURFUL;
+  const { navCentre } = useAppPrefs();
   const tint = useNavTint();
-  const centreIcon = useCentreIcon();
+  const useMark = navCentre === "riftn" || (navCentre === "theme" && themeChoice === COLOURFUL);
+  const centreGlyph = (color: string) => useMark ? (
+    <Image source={require("../assets/web-icons/dehub-mark.png")} resizeMode="contain"
+      style={{ width: 20, height: 24, tintColor: color }} />
+  ) : (
+    <Icon name={navCentre === "camera" ? "Camera" : "Plus"} size={navCentre === "camera" ? 24 : 28} color={color} />
+  );
   const scale = useRef(new NativeAnimated.Value(1)).current;
   const iconColor = tint
     ? isActive ? tint.hi : tint.ink
@@ -374,9 +381,9 @@ const NavButton = memo<{
         style={[styles.centerButton, { width: tabW }, animatedStyle]}
       >
         <KeepDarkScope>
-          <View pointerEvents="none" style={[styles.centerIconWrap, tint.centre]}>
+          <View pointerEvents="none" style={[styles.centerIconWrap, tint.centre, themeChoice === COLOURFUL && { borderRadius: 20 }]}>
             <View style={tint.glyph}>
-              <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color={tint.hi} />
+              {centreGlyph(tint.hi)}
             </View>
           </View>
         </KeepDarkScope>
@@ -399,28 +406,7 @@ const NavButton = memo<{
       >
         <KeepDarkScope>
           <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerInk]}>
-            <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color="#FFFFFF" />
-          </View>
-        </KeepDarkScope>
-      </NativeAnimatedPressable>
-    );
-  }
-
-  if (isCenter && colourful) {
-    // Colourful: Create is the violet-to-pink key (web colourful.css).
-    return (
-      <NativeAnimatedPressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPress={handlePress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        style={[styles.centerButton, { width: tabW }, animatedStyle]}
-      >
-        <KeepDarkScope>
-          <View pointerEvents="none" style={[styles.centerIconWrap, styles.centerColourful]}>
-            <LinearGradient colors={[...COLOURFUL_GRADIENT]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <View style={{ zIndex: 1 }}><Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color="#FFFFFF" /></View>
+            {centreGlyph("#FFFFFF")}
           </View>
         </KeepDarkScope>
       </NativeAnimatedPressable>
@@ -446,7 +432,7 @@ const NavButton = memo<{
             skin && skin.centre,
           ]}
         >
-          <Icon name={centreIcon} size={centreIcon === "Camera" ? 24 : 28} color={glyphColor} />
+          {centreGlyph(glyphColor)}
         </View>
       </NativeAnimatedPressable>
     );
@@ -475,7 +461,7 @@ const NavButton = memo<{
           tint
             ? isActive ? tint.active : undefined
             : isActive && !isMinimal && !(isLight && !skin)
-              ? skin?.glow ? glowStyle(skin.glow) : colourful ? styles.activeColourful : styles.activeGlow
+              ? skin?.glow ? glowStyle(skin.glow) : styles.activeGlow
               : undefined,
         ]}
       >
@@ -1232,14 +1218,6 @@ const styles = StyleSheet.create({
   },
   // Web: drop-shadow only on the active icon — inactive tabs stay flat/dim.
   activeGlow: glowIcon("#FFFFFF", 8, 0.55),
-  // Colourful: the lit tab glows pink.
-  activeColourful: glowIcon("#ff4fa3", 10, 0.75),
-  centerColourful: {
-    borderRadius: 18,
-    backgroundColor: "transparent",
-    borderColor: "rgba(255, 255, 255, 0.35)",
-    overflow: "hidden",
-  },
   // A drag lifts the icon off the pill: give it a fill so it reads as held,
   // inset like the pill's own padding so the pill's edge never cuts it off.
   liftedFill: {

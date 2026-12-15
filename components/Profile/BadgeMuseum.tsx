@@ -330,7 +330,8 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
   const { isLight } = useAppTheme();
   const ink = useMedalInk();
   const { data } = useMilestones(address);
-  const columns = width >= 600 ? 5 : 4;
+  const colourful = useColourful();
+  const columns = width >= 600 ? 5 : colourful && width < 360 ? 3 : 4;
   const { i18n } = useTranslation();
   const { address: me } = useMyFanBadge();
   const isOwner = !!me && (me === String(address ?? "").toLowerCase() || me === data?.address?.toLowerCase());
@@ -400,7 +401,13 @@ export const BadgeMuseumSheet: FC<{ address?: string | null; onClose: () => void
               }}
             >
               {wall.map((m, i) => (
-                <View key={m.id} style={{ width: `${100 / columns}%`, alignItems: "center", gap: 6, paddingHorizontal: 2 }}>
+                <View key={m.id} style={{ width: `${100 / columns}%`, alignItems: "center", gap: 6, paddingHorizontal: 2,
+                  ...(colourful && {
+                    paddingVertical: 10, borderRadius: 14, borderWidth: 1,
+                    borderColor: rgbHsla(milestoneColour(m.id), m.earned ? 0.75 : 0.3),
+                    backgroundColor: m.earned ? rgbHsla(milestoneColour(m.id), 0.16) : "#1c173e",
+                  }),
+                }}>
                   <Medal m={m} size={54} ring ink={ink} index={i + 3} />
                   <Text
                     className={m.earned ? "text-white" : "text-white/60"}
