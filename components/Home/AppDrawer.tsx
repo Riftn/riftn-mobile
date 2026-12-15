@@ -198,7 +198,7 @@ const NAV_ITEMS: DrawerItem[] = [
   // Store build inside the screen, so the page itself stays.
   { icon: "Scale", labelKey: "nav.moderation", screen: ScreenNames.Moderation },
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao, storefrontHidden: true },
-  { icon: "Hammer", labelKey: "screens.work", screen: ScreenNames.Work, storefrontHidden: true },
+  { icon: "Target", labelKey: "screens.work", screen: ScreenNames.Work, storefrontHidden: true },
   { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate, requiresAuth: true, storefrontHidden: true, tokenFeature: true },
   { icon: "Briefcase", labelKey: "nav.careers", screen: ScreenNames.Careers },
   // Search-only on the web sidebar; here it sits beside Careers, which links
@@ -236,7 +236,7 @@ const NAV_ITEMS: DrawerItem[] = [
   { icon: "Tag", labelKey: "nav.pricing", screen: ScreenNames.Pricing, storefrontHidden: true, searchOnly: true },
   // More search-only pages, the same ones the web menu search reveals.
   { icon: "Trophy", labelKey: "top100.title", screen: ScreenNames.Top100, searchOnly: true },
-  { icon: "Hammer", labelKey: "work.myBounties", screen: ScreenNames.WorkHistory, requiresAuth: true, storefrontHidden: true, searchOnly: true },
+  { icon: "Target", labelKey: "work.myBounties", screen: ScreenNames.WorkHistory, requiresAuth: true, storefrontHidden: true, searchOnly: true },
   { icon: "Wallet", labelKey: "buyCoins.title", screen: ScreenNames.Dpay, params: { initialTab: "buy" }, requiresAuth: true, storefrontHidden: true, searchOnly: true },
   { icon: "MessageSquare", labelKey: "publicChat.title", screen: ScreenNames.LiveChat, searchOnly: true },
   { icon: "CalendarDays", labelKey: "planned.title", screen: ScreenNames.Planned, requiresAuth: true, searchOnly: true },
@@ -1569,10 +1569,14 @@ const AppDrawer: React.FC<AppDrawerProps> = ({ visible, onClose }) => {
       <View ref={target} collapsable={false} pointerEvents="none"
         onLayout={() => target.current?.measureInWindow((x, y, w, h) => { targetBounds.current = { x, y, w, h }; })}
         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: SHEET_HEIGHT, alignItems: "center", justifyContent: "flex-end", paddingBottom: 8 }}>
-        {menuReorder.draggingId && (
-          <Text style={{ color: appTheme.colors.foreground, backgroundColor: appTheme.colors.background, borderRadius: 18, overflow: "hidden", paddingHorizontal: 16, paddingVertical: 8, fontWeight: "600" }}>
-            {t(pins.includes(menuReorder.draggingId) ? "communities.unpin" : "communities.pin")} · {t("nav.home")}
-          </Text>
+        {/* The "pin to Home" drop target: only while a tile is held in the open menu, never left over on the page below. */}
+        {visible && menuReorder.draggingId && (
+          <Animated.View style={[backdropStyle, { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderStyle: "dashed", borderColor: hairline, backgroundColor: appTheme.colors.background }]}>
+            <Icon name="House" size={16} color={appTheme.colors.foreground} />
+            <Text style={{ color: appTheme.colors.foreground, fontSize: 14, fontWeight: "600" }}>
+              {t(pins.includes(menuReorder.draggingId) ? "homePin.dropToUnpin" : "homePin.dropToPin")}
+            </Text>
+          </Animated.View>
         )}
       </View>
       <GestureDetector gesture={panGesture}>

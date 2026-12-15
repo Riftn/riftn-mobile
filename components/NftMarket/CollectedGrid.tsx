@@ -8,7 +8,7 @@
  * (customs.collectedVisibility, enforced by the API too).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Linking, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import NftTile from "./NftTile";
@@ -23,6 +23,9 @@ import { COLLECTED_CHAINS, COLLECTED_VISIBILITY_KEY, collectedIsPublic, useColle
 import { useAuthActions, useUser } from "../../context/AuthContext";
 import { AuthService } from "../../services/auth.service";
 import { toastError } from "../../libs/toast";
+import { supabase } from "../../services/supabase";
+import { withWalletHeader } from "../../libs/supabase-wallet-client";
+import { saveAccountPrefs } from "../../libs/feed-interests";
 import { CHAIN_LABEL, type CollectedNft, type NftTarget, type Signer } from "../../services/nft-market.service";
 
 /** Chains the in-app sheet trades on; others open where they are listed. */
@@ -69,6 +72,56 @@ function HideSwitch() {
 
 const assetId = (n: CollectedNft) => `${n.chainId}:${n.contract.toLowerCase()}:${n.tokenId}`;
 
+/**
+ * NFTs hidden from the wallet grid, saved on the account (synced preferences
+ * blob) so every device shows the same picks. Wallet address (lowercase) ->
+ * hidden asset ids. Same key and shape as riftn-web CollectedNfts.tsx.
+ */
+const HIDDEN_NFTS_PREF = "walletHiddenNfts";
+type HiddenNftsMap = Record<string, string[]>;
+
+function cleanHiddenIds(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === "string"))] : [];
+}
+
+function cleanHiddenMap(value: unknown): HiddenNftsMap {
+  const map: HiddenNftsMap = {};
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    for (const [key, ids] of Object.entries(value as Record<string, unknown>)) map[key] = cleanHiddenIds(ids);
+  }
+  return map;
+}
+
+/** Bigger token id first; ids are decimal strings of any length. */
+function tokenIdDesc(a: string, b: string): number {
+  const x = a.replace(/^0+/, ""), y = b.replace(/^0+/, "");
+  if (x.length !== y.length) return y.length - x.length;
+  return x < y ? 1 : x > y ? -1 : 0;
+}
+
+function mintTime(n: CollectedNft): number | null {
+  const at = n.mintedAt ? Date.parse(n.mintedAt) : NaN;
+  return Number.isFinite(at) ? at : null;
+}
+
+/** Newest minted first (same order as web): mint time, else latest token id per collection. */
+function newestMintedFirst(items: CollectedNft[]): CollectedNft[] {
+  const firstSeen = new Map<string, number>();
+  items.forEach((n, i) => {
+    const key = `${n.chainId}:${n.contract.toLowerCase()}`;
+    if (!firstSeen.has(key)) firstSeen.set(key, i);
+  });
+  return [...items].sort((a, b) => {
+    const ta = mintTime(a), tb = mintTime(b);
+    if (ta !== null && tb !== null && ta !== tb) return tb - ta;
+    if (ta !== null && tb === null) return -1;
+    if (ta === null && tb !== null) return 1;
+    const ca = `${a.chainId}:${a.contract.toLowerCase()}`, cb = `${b.chainId}:${b.contract.toLowerCase()}`;
+    if (ca !== cb) return (firstSeen.get(ca) ?? 0) - (firstSeen.get(cb) ?? 0);
+    return tokenIdDesc(a.tokenId, b.tokenId);
+  });
+}
+
 export default function CollectedGrid({ address, own, showSwitch, horizontalInset = 0 }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
@@ -93,23 +146,53 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
 
   const chainsHeld = COLLECTED_CHAINS.filter((c) => q.items.some((n) => n.chainId === c));
   const storageKey = own && showSwitch ? `wallet-hidden-nfts:${address.toLowerCase()}` : "";
+  const user = useUser() as any;
+  const me = ((user?.walletAddress || user?.address || "") as string).toLowerCase();
   const [editing, setEditing] = useState(false);
   const [visibility, setVisibility] = useState<{ key: string; hidden: string[] } | null>(null);
+  // The account's saved map, so a save keeps the other wallets' picks.
+  const remoteHidden = useRef<HiddenNftsMap>({});
+  const saveHidden = useCallback((ids: string[]) => {
+    if (!me) return;
+    remoteHidden.current = { ...remoteHidden.current, [address.toLowerCase()]: ids };
+    void saveAccountPrefs(me, { [HIDDEN_NFTS_PREF]: remoteHidden.current }).catch(() => { /* the device copy stands */ });
+  }, [me, address]);
   useEffect(() => {
     setEditing(false);
     if (!storageKey) return;
     let active = true;
+    const addr = address.toLowerCase();
     const restore = async () => {
       let hidden: string[] = [];
       try {
         const saved = JSON.parse((await AsyncStorage.getItem(storageKey)) ?? "[]");
         if (Array.isArray(saved)) hidden = saved.filter(id => typeof id === "string");
       } catch { /* Corrupt or unavailable device storage. */ }
-      if (active) setVisibility({ key: storageKey, hidden });
+      if (!active) return;
+      setVisibility({ key: storageKey, hidden });
+      if (!me) return;
+      try {
+        const { data, error } = await withWalletHeader(
+          supabase.from("user_display_preferences").select("preferences").eq("wallet_address", me).maybeSingle(),
+          me,
+        );
+        if (!active || error) return;
+        const prefs = (data as { preferences?: Record<string, unknown> } | null)?.preferences ?? {};
+        const map = cleanHiddenMap(prefs[HIDDEN_NFTS_PREF]);
+        remoteHidden.current = map;
+        if (addr in map) {
+          setVisibility({ key: storageKey, hidden: map[addr] });
+          void AsyncStorage.setItem(storageKey, JSON.stringify(map[addr])).catch(() => {});
+        } else if (hidden.length) {
+          // Picks made on this phone before they were saved to the account.
+          saveHidden(hidden);
+        }
+      } catch { /* the device copy stands */ }
     };
     void restore();
     return () => { active = false; };
-  }, [storageKey]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, me]);
   const canEdit = !!storageKey && visibility?.key === storageKey;
   const hidden = new Set(canEdit ? visibility.hidden : []);
   const toggle = (id: string) => {
@@ -119,8 +202,10 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
     const ids = [...next];
     setVisibility({ key: storageKey, hidden: ids });
     void AsyncStorage.setItem(storageKey, JSON.stringify(ids)).catch(error => toastError(error, t("settings.failedUpdateSetting")));
+    saveHidden(ids);
   };
-  const selected = chain === "all" ? q.items : q.items.filter((n) => String(n.chainId) === chain);
+  const sorted = useMemo(() => newestMintedFirst(q.items), [q.items]);
+  const selected = chain === "all" ? sorted : sorted.filter((n) => String(n.chainId) === chain);
   const shown = editing || !canEdit ? selected : selected.filter(n => !hidden.has(assetId(n)));
 
   const tile = Math.floor((width - horizontalInset * 2 - GAP) / 2);
@@ -150,7 +235,7 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
       {own && showSwitch ? <HideSwitch /> : null}
       {canEdit && q.items.length > 0 ? (
         <View style={styles.switchRow}>
-          <Text style={styles.switchText}><Text style={styles.muted}>{t("wallet.title")} · {t("sessions.thisDevice", { defaultValue: "This device" })}</Text></Text>
+          <Text style={styles.switchText}><Text style={styles.muted}>{t("wallet.title")}</Text></Text>
           <KitButton variant="quiet" label={editing ? t("common.done") : t("common.edit")} onPress={() => setEditing(!editing)} />
         </View>
       ) : null}

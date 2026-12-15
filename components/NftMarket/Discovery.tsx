@@ -7,6 +7,30 @@ import { GlowTabs } from '../ui/GlowTabs';
 import { NftArt, formatPrice } from './NftTile';
 import { boards, networks, orders, keyOf, display, changeText, dateText, useDiscovery, type Entry } from '../../libs/market/useDiscovery';
 import type { OpenSeaListing } from '../../services/nft-market.service';
+import { useNavigation } from '@react-navigation/native';
+import { ScreenNames } from '../../navigation/ScreenNames';
+import { useMarketListings } from '../../hooks/useFractionMarket';
+import { cdnImage } from '../../libs/cdnImage';
+
+/** Fractions for sale that match an NFT search, above the OpenSea results. */
+function FractionResults({ search }: { search: string }) {
+  const { t } = useTranslation();
+  const navigation = useNavigation<any>();
+  const { data: listings = [] } = useMarketListings('newest', search);
+  const shown = listings.slice(0, 6);
+  if (!shown.length) return null;
+  return <View style={s.fractions}>
+    <Text style={s.label}>{t('fractions.title', { defaultValue: 'Fractions' })}</Text>
+    {shown.map(l => <Pressable key={l.id} accessibilityRole="button" style={s.row}
+      onPress={() => navigation.navigate(ScreenNames.FeedDetail, { postId: l.token_id })}>
+      <NftArt uri={l.post_image_url ? cdnImage(l.post_image_url, { width: 120 }) : null} width={36} style={s.thumb} />
+      <View style={s.flex}>
+        <Text numberOfLines={1} style={s.label}>{l.post_title || `#${l.token_id}`}</Text>
+        <Text numberOfLines={1} style={s.sub}>{t('fractions.availableCount', { count: l.quantity - l.filled_quantity, defaultValue: '{{count}} available' })}</Text>
+      </View>
+    </Pressable>)}
+  </View>;
+}
 
 function Tabs({ options, value, select }: { options: string[][]; value: string; select: (v: string) => void }) {
   return <GlowTabs tabs={options.map(([id, label]) => ({ id, label }))} value={value} onChange={select} />;
@@ -91,6 +115,7 @@ export function Discovery({ viewer, focused, canTrade, bottom, onBuy, onNative }
         </View>
       </>}
     </>}
+    {mode === 'search' && !d.busy && <FractionResults search={d.search} />}
     {d.saveError && <Text accessibilityRole="alert" style={s.sub}>{t('market.discovery.saveError', { defaultValue: 'Couldn’t save this watchlist on your device.' })}</Text>}
     {!grid && <Text style={s.sub}>{d.hint}</Text>}
     {!grid && stats && <View style={s.row}><Text style={[s.sub, s.flex]}>{t('market.discovery.collection', { defaultValue: 'Collection' })}</Text>
@@ -138,4 +163,5 @@ const s = StyleSheet.create({
   thumb: { width: 36, height: 36, borderRadius: 10 }, star: { width: 34, height: 42, alignItems: 'center', justifyContent: 'center' },
   divider: { paddingVertical: 5, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(145,145,155,0.28)' },
   stat: { minWidth: '44%', flexGrow: 1, gap: 3 }, right: { textAlign: 'right', width: '19%' },
+  fractions: { gap: 4 },
 });

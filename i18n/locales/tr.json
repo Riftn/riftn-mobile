@@ -1379,6 +1379,11 @@
     "saturation": "Doygunluk",
     "brightness": "Parlaklık"
   },
+  "storeUpdate": {
+    "title": "Güncelleme mevcut",
+    "body": "{{version}} sürümü {{store}} üzerinde yayında.",
+    "update": "Güncelle"
+  },
   "reviewCard": {
     "title": "Riftn'i sevdin mi?",
     "body": "{{store}} üzerinde kısa bir puan, daha çok kişinin bizi bulmasına yardım eder.",
@@ -1933,6 +1938,7 @@
     "buyNow": "Hemen al",
     "notListed": "Şu anda satışta değil.",
     "offers": "Teklifler",
+    "traits": "Özellikler",
     "cancel": "İptal",
     "accept": "Kabul et",
     "signInToTrade": "İşlem yapmak için giriş yap",
@@ -2596,6 +2602,10 @@
     "shipped": "yayınlanan",
     "votes": "oy",
     "points": "puan"
+  },
+  "homePin": {
+    "dropToPin": "Ana sayfaya sabitlemek için buraya bırak",
+    "dropToUnpin": "Ana sayfadan kaldırmak için buraya bırak"
   },
   "nav": {
     "riftnGit": "Riftn Git",

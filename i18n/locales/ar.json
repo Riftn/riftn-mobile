@@ -524,6 +524,11 @@
     "saturation": "التشبع",
     "brightness": "السطوع"
   },
+  "storeUpdate": {
+    "title": "التحديث متاح",
+    "body": "الإصدار {{version}} متوفر الآن على {{store}}.",
+    "update": "تحديث"
+  },
   "reviewCard": {
     "title": "هل يعجبك Riftn؟",
     "body": "تقييم سريع على {{store}} يساعد المزيد من الناس على إيجادنا.",
@@ -1078,6 +1083,7 @@
     "buyNow": "اشترِ الآن",
     "notListed": "غير معروض للبيع حاليًا.",
     "offers": "العروض",
+    "traits": "السمات",
     "cancel": "إلغاء",
     "accept": "قبول",
     "signInToTrade": "سجّل الدخول للتداول",
@@ -1741,6 +1747,10 @@
     "shipped": "منشور",
     "votes": "أصوات",
     "points": "نقاط"
+  },
+  "homePin": {
+    "dropToPin": "أفلت هنا للتثبيت في الرئيسية",
+    "dropToUnpin": "أفلت هنا للإزالة من الرئيسية"
   },
   "nav": {
     "riftnGit": "Riftn Git",

@@ -524,6 +524,11 @@
     "saturation": "Saturation",
     "brightness": "Luminosité"
   },
+  "storeUpdate": {
+    "title": "Mise à jour disponible",
+    "body": "La version {{version}} est disponible sur {{store}}.",
+    "update": "Mettre à jour"
+  },
   "reviewCard": {
     "title": "Vous aimez Riftn ?",
     "body": "Une note rapide sur {{store}} aide plus de gens à nous trouver.",
@@ -1078,6 +1083,7 @@
     "buyNow": "Acheter maintenant",
     "notListed": "Pas en vente pour le moment.",
     "offers": "Offres",
+    "traits": "Attributs",
     "cancel": "Annuler",
     "accept": "Accepter",
     "signInToTrade": "Connectez-vous pour échanger",
@@ -1741,6 +1747,10 @@
     "shipped": "livrés",
     "votes": "votes",
     "points": "pts"
+  },
+  "homePin": {
+    "dropToPin": "Déposez ici pour épingler à l'accueil",
+    "dropToUnpin": "Déposez ici pour retirer de l'accueil"
   },
   "nav": {
     "riftnGit": "Riftn Git",

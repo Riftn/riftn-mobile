@@ -199,9 +199,16 @@ function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: Earnin
   const { t } = useTranslation();
   const c = useKitColors();
   const gross = data.totals.gross;
-  const earned = data.sources
-    .filter(s => s.gross > 0 || s.source === "tips" || s.source === "ppv")
-    .sort((a, b) => b.gross - a.gross);
+  // The four main sources show on every range, at 0 when nothing came in.
+  const always: EarningSource[] = ["tips", "fractionSales", "fractionShares", "ppv"];
+  const zero = { gross: 0, fees: 0, holders: 0, net: 0, pending: 0, count: 0, payers: 0 };
+  const listed = [
+    ...data.sources,
+    ...always.filter(src => !data.sources.some(s => s.source === src)).map(source => ({ ...zero, source })),
+  ];
+  const earned = listed
+    .filter(s => s.gross > 0 || always.includes(s.source))
+    .sort((a, b) => b.gross - a.gross || always.indexOf(a.source) - always.indexOf(b.source));
   const fraction = (value: number) => gross > 0 ? value / gross : 0;
   return (
     <View>

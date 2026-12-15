@@ -185,8 +185,18 @@ export function useOnboardingChecklist(): OnboardingChecklistState {
 
   const mutateSteps = useCallback(
     (stepId: OnboardingStepId, patch: Partial<OnboardingSteps[string]>) => {
-      setProgress((current) => {
-        if (!current) return current;
+      setProgress((existing) => {
+        // No row in memory (the read failed, or the sheet was opened from
+        // Settings before one existed): start one here. Returning early left
+        // Mark as done and Skip doing nothing (Requests 41a81870).
+        const current: OnboardingProgressRow | null = existing ?? (address ? {
+          wallet_address: address,
+          started_at: new Date().toISOString(),
+          completed_at: null,
+          dismissed_at: null,
+          steps: {},
+        } : null);
+        if (!current) return existing;
         const steps: OnboardingSteps = {
           ...current.steps,
           [stepId]: { ...(current.steps?.[stepId] || {}), ...patch },
@@ -205,7 +215,7 @@ export function useOnboardingChecklist(): OnboardingChecklistState {
         return next;
       });
     },
-    [persist, recordEvent],
+    [address, persist, recordEvent],
   );
 
   const clearOffer = useCallback(() => {
@@ -292,16 +302,20 @@ export function useOnboardingChecklist(): OnboardingChecklistState {
     recordEvent("all", "dismiss");
   }, [persist, recordEvent]);
 
+  // start() is called outside the state updater: called from inside it, its
+  // new row was queued ahead of the updater's own null and then overwritten,
+  // so the sheet opened with no row and every button did nothing.
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
   const reopen = useCallback(() => {
-    setProgress((current) => {
-      if (!current) {
-        start();
-        return current;
-      }
-      const next = { ...current, dismissed_at: null };
-      persist(next);
-      return next;
-    });
+    const current = progressRef.current;
+    if (!current) {
+      start();
+      return;
+    }
+    const next = { ...current, dismissed_at: null };
+    setProgress(next);
+    persist(next);
   }, [persist, start]);
 
   const recordView = useCallback(

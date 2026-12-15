@@ -97,8 +97,25 @@ export default function SwipeBackBoundary({ children, onBack, enabled = true, is
       setTabPeekAwake(false);
       return;
     }
+    // Waking Home can take longer than the slide. Putting the page back on a
+    // fixed timer brought it back on screen while it was still the open tab,
+    // so Explore flashed back up before Home finally showed. Wait for the
+    // switch to have happened, then a beat more for it to leave the screen.
     if (resetTimer.current) clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => { drag.value = 0; }, 320);
+    let waited = 0;
+    const settle = () => {
+      if (isFocusedRef.current?.() !== false && waited < 2000) {
+        waited += 80;
+        resetTimer.current = setTimeout(settle, 80);
+        return;
+      }
+      resetTimer.current = setTimeout(() => {
+        resetTimer.current = null;
+        if (isFocusedRef.current?.() === false) drag.value = 0;
+        else drag.value = withSpring(0, SWIPE_BACK_SPRING);
+      }, 120);
+    };
+    resetTimer.current = setTimeout(settle, 80);
   }, [back, drag]);
   // The back arrow, as the same slide.
   const slideBack = useCallback((): boolean => {

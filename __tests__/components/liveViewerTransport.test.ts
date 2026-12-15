@@ -72,7 +72,7 @@ describe('live viewer transport handover', () => {
     const hook = readSource('hooks', 'useWhepStream.ts');
 
     expect(player).toContain('isSharedLivePlayerPlaying(iosLiveUrl)');
-    expect(player).toContain('((!keepSharedHls && restoredFromMini?.url !== effectiveVideoUrl) || hlsFailedHere)');
+    expect(player).toContain('((!keepSharedHls && !(restoredMiniPlaying && restoredFromMini?.url === effectiveVideoUrl)) || hlsFailedHere)');
     expect(player).toContain('(whepLive.pending || (whepLive.stream && !whepLive.hasPicture)) ? iosLiveUrl : null');
     expect(player).toContain('whepLive.pending && !isPausedEffective ? (');
     expect(player).toContain('suppressLoadingFeedback={isPausedEffective}');

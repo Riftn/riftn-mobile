@@ -72,10 +72,20 @@ export function Glass({
 }
 
 /** Small caps label over a name or a figure. */
-export function Eyebrow({ size, children, style }: { size: number; children: React.ReactNode; style?: StyleProp<TextStyle> }) {
+export function Eyebrow({
+  size,
+  children,
+  style,
+  lines = 1,
+}: {
+  size: number;
+  children: React.ReactNode;
+  style?: StyleProp<TextStyle>;
+  lines?: number;
+}) {
   return (
     <Text
-      numberOfLines={1}
+      numberOfLines={lines}
       style={[
         {
           color: MUTED,

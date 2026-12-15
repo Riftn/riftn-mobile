@@ -59,8 +59,11 @@ function Actions({ replyDrawer, row, keyboardInset, onClose, children, side, rad
       setViewport({ y, height, covered });
     });
   }, [keyboardInset]);
+  // The keyboard or a floating bar over the bottom of the chat: the menu is
+  // placed in the space above it, so its last rows never sit underneath.
+  const reserved = viewport ? Math.max(viewport.covered, bottomInset) : 0;
   const placement = viewport && viewport.height > 0
-    ? messageMenuPlacement({ y: viewport.y, height: viewport.height - viewport.covered }, replyDrawer ? null : row)
+    ? messageMenuPlacement({ y: viewport.y, height: Math.max(1, viewport.height - reserved) }, replyDrawer ? null : row)
     : { bottom: 8, maxHeight: "94%" as const };
 
   return (
@@ -81,7 +84,7 @@ function Actions({ replyDrawer, row, keyboardInset, onClose, children, side, rad
             drawerStyle || replyDrawer ? { alignSelf: "center", width: "94%", maxWidth: 520 } :
             side ? { [side]: 12, width: "72%", maxWidth: 310 } : { left: 8, right: 8 },
             drawerStyle,
-            "bottom" in placement ? { ...placement, bottom: placement.bottom + Math.max(viewport.covered, bottomInset) } : placement,
+            "bottom" in placement ? { ...placement, bottom: placement.bottom + reserved } : placement,
           ]}>
             {/* The base stays opaque even while the controls fade in. */}
             <MessageSurface radius={radius} material={false} />

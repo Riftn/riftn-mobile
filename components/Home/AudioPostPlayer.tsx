@@ -211,10 +211,14 @@ interface SeekBarProps {
   position: SharedValue<number>;
   hue: number;
   edgeLine?: boolean;
+  /** Drawn on a light panel: dark track, fill and knob instead of white. */
+  ink?: boolean;
 }
 
-export const SeekBar: React.FC<SeekBarProps> = memo(({ position, hue, edgeLine = false }) => {
-  const accent = edgeLine || hue === 0 ? "rgba(255,255,255,0.9)" : `hsla(${hue}, 85%, 65%, 0.95)`;
+export const SeekBar: React.FC<SeekBarProps> = memo(({ position, hue, edgeLine = false, ink = false }) => {
+  const accent = edgeLine || hue === 0
+    ? (ink ? "hsla(240, 6%, 8%, 0.9)" : "rgba(255,255,255,0.9)")
+    : ink ? `hsla(${hue}, 85%, 40%, 0.95)` : `hsla(${hue}, 85%, 65%, 0.95)`;
 
   const fillStyle = useAnimatedStyle(() => ({
     width: `${position.value * 100}%`,
@@ -229,7 +233,8 @@ export const SeekBar: React.FC<SeekBarProps> = memo(({ position, hue, edgeLine =
       style={{ height: edgeLine ? 3 : 18, justifyContent: edgeLine ? "flex-end" : "center" }}
       hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
     >
-      <View className="h-[3px] bg-white/20 rounded-full overflow-hidden">
+      <View className={ink ? "h-[3px] rounded-full overflow-hidden" : "h-[3px] bg-white/20 rounded-full overflow-hidden"}
+        style={ink ? { backgroundColor: "hsla(240, 6%, 8%, 0.15)" } : undefined}>
         <Animated.View style={[{ height: 3, borderRadius: 2 }, fillStyle]} />
       </View>
       {!edgeLine && <Animated.View
@@ -242,7 +247,7 @@ export const SeekBar: React.FC<SeekBarProps> = memo(({ position, hue, edgeLine =
             height: 11,
             marginLeft: -5.5,
             borderRadius: 6,
-            backgroundColor: "#fff",
+            backgroundColor: ink ? "hsla(240, 6%, 8%, 1)" : "#fff",
           },
           knobStyle,
         ]}

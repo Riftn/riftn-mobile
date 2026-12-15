@@ -48,6 +48,8 @@ const MEDIA_FAILURE_WINDOW_MS = 20_000;
 
 /** How long a WHIP post may sit unanswered before it counts as dropped. */
 const WHIP_POST_TIMEOUT_MS = 15_000;
+/** How often a broadcast that dropped off the air tries to get back on. */
+const RECONNECT_EVERY_MS = 3_000;
 
 // Types
 type Facing = "front" | "back";
@@ -309,6 +311,11 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
   // The WHIP session's own URL, so handing the stream over can end it at once
   // instead of waiting for the server to notice the peer went quiet.
   const whipResourceRef = useRef<{ url: string; token?: string } | null>(null);
+  // A broadcast that was on air and lost its connection (Wi-Fi changed, a dead
+  // spot): when to stop trying to put it back up, and the next try.
+  const dropDeadlineRef = useRef<number | null>(null);
+  const dropRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconnectAfterDropRef = useRef<() => void>(() => {});
   const activeRef = useRef(active);
   activeRef.current = active;
   // Re-acquires the camera; set by the background effect below.
@@ -519,6 +526,50 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     startingRef.current = false;
   }, [dbg]);
 
+  const cancelDropRecovery = useCallback(() => {
+    dropDeadlineRef.current = null;
+    if (dropRetryTimerRef.current) {
+      clearTimeout(dropRetryTimerRef.current);
+      dropRetryTimerRef.current = null;
+    }
+  }, []);
+
+  /*
+   * The connection of a broadcast that was on air died. The server keeps the
+   * live open (paused) for the same grace, so keep publishing again every few
+   * seconds until it takes; only once the grace is spent does it end.
+   */
+  const reconnectAfterDrop = useCallback(() => {
+    const now = Date.now();
+    if (dropDeadlineRef.current == null) dropDeadlineRef.current = now + graceMs;
+    if (now >= dropDeadlineRef.current) {
+      cancelDropRecovery();
+      setReconnecting(false);
+      onErrorRef.current?.(new Error(_translateCopy("copy.3c6fe9ad4d75", { defaultValue: "Peer disconnected" })));
+      return;
+    }
+    dbg('connection dropped while live; publishing again', { msLeft: dropDeadlineRef.current - now });
+    setReconnecting(true);
+    // Free the stream's one publisher slot for the new connection.
+    const resource = whipResourceRef.current;
+    whipResourceRef.current = null;
+    pcGenerationRef.current += 1;
+    stopPeer();
+    if (resource) {
+      fetch(resource.url, {
+        method: "DELETE",
+        headers: resource.token ? { authorization: `Bearer ${resource.token}` } : {},
+      }).catch(() => {});
+    }
+    if (dropRetryTimerRef.current) clearTimeout(dropRetryTimerRef.current);
+    dropRetryTimerRef.current = setTimeout(() => {
+      dropRetryTimerRef.current = null;
+      if (dropDeadlineRef.current == null || !activeRef.current) return;
+      startPeerRef.current();
+    }, RECONNECT_EVERY_MS);
+  }, [graceMs, stopPeer, cancelDropRecovery, dbg]);
+  reconnectAfterDropRef.current = reconnectAfterDrop;
+
   // Core: start peer connection and negotiate
   const startPeer = useCallback(() => {
     // Each start call gets a unique generation; only the latest is allowed to complete.
@@ -703,6 +754,8 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
             sawConnected = true;
             setConnected(true);
             setReconnecting(false);
+            // Back on air inside the grace.
+            cancelDropRecovery();
             // A byte actually arrived over the direct path: whatever this
             // phone remembered about the ingest being unreachable is stale.
             if (directSelfHosted) void clearIngestUnreachable();
@@ -721,6 +774,12 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           }
           if (state === "failed") {
             setConnected(false);
+            // It was on air (or is already being put back): try again rather
+            // than end the live on the first failure.
+            if (sawConnected || dropDeadlineRef.current != null) {
+              reconnectAfterDropRef.current();
+              return;
+            }
             setReconnecting(false);
             // The server accepted the publish and the media never followed.
             // Signaling and media do not travel together — the offer is an
@@ -750,16 +809,24 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           if (state === "disconnected") {
             setConnected(false);
             // On mobile, disconnected can be transient. Use a grace period before escalating.
+            // A broadcast that was on air waits a few seconds for ICE to come
+            // back by itself, then publishes again (the network it was on may
+            // be gone for good, as after a Wi-Fi change).
             if (!disconnectTimerRef.current) {
               setReconnecting(true);
+              const onAir = sawConnected || dropDeadlineRef.current != null;
               disconnectTimerRef.current = setTimeout(() => {
                 disconnectTimerRef.current = null;
                 const cur = pcRef.current;
                 if (!cur || cur.connectionState !== "connected") {
+                  if (onAir) {
+                    reconnectAfterDropRef.current();
+                    return;
+                  }
                   setReconnecting(false);
                   onErrorRef.current?.(new Error(_translateCopy("copy.3c6fe9ad4d75", { defaultValue: "Peer disconnected" })));
                 }
-              }, graceMs);
+              }, onAir ? Math.min(5_000, graceMs) : graceMs);
             }
           }
         };
@@ -806,7 +873,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           // reach is as dead as the ingest — so remember it and the next mint
           // prefers Livepeer over re-running the same optimistic probe into
           // the same wall; a stuck creator's real behaviour is to retry.
-          if (selfHosted && isNetworkShapedError(e)) {
+          if (selfHosted && isNetworkShapedError(e) && dropDeadlineRef.current == null) {
             void markIngestUnreachable();
             if (directSelfHosted) directSignalingDead = true;
           }
@@ -820,7 +887,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
           // from a middlebox or edge answering in the server's place, and it
           // repeats identically on every retry — remember it so the next
           // mint on this phone prefers Livepeer.
-          if (selfHosted && resp.status !== 401) {
+          if (selfHosted && resp.status !== 401 && dropDeadlineRef.current == null) {
             void markIngestUnreachable();
             if (directSelfHosted) directSignalingDead = true;
           }
@@ -851,10 +918,14 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
         negotiateTimeoutRef.current = setTimeout(() => {
           if (myGen !== pcGenerationRef.current) return;
           if (!pcRef.current || pcRef.current.connectionState !== "connected") {
+            if (dropDeadlineRef.current != null) {
+              reconnectAfterDropRef.current();
+              return;
+            }
             setReconnecting(false);
             void failOrFallBack(new Error(_translateCopy("copy.4961dc04f31c", { defaultValue: "Negotiation timeout" })));
           }
-        }, graceMs);
+        }, dropDeadlineRef.current != null ? WHIP_POST_TIMEOUT_MS : graceMs);
 
         statsIntervalRef.current = setInterval(async () => {
           try {
@@ -888,6 +959,12 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       } catch (e) {
         dbe('start() failed', e);
         startingRef.current = false;
+        // Putting a dropped broadcast back up: no network yet, or the server
+        // has not let go of the old connection. Try again until the grace ends.
+        if (dropDeadlineRef.current != null) {
+          if (myGen === pcGenerationRef.current) reconnectAfterDropRef.current();
+          return;
+        }
         // A direct WHIP POST that never reached the server condemns the
         // route, not the broadcast. The media-failure path already earns one
         // relay retry for the case where the server answered and no bytes
@@ -917,6 +994,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
     if (active) {
       startPeerRef.current();
     } else {
+      cancelDropRecovery();
       stopPeerRef.current();
     }
     return () => {
@@ -924,6 +1002,7 @@ const WebRTCPublisher: React.FC<WebRTCPublisherProps> = ({
       pcGenerationRef.current = pcGenerationRef.current + 1;
     };
   }, [active, gameOnly]);
+  useEffect(() => cancelDropRecovery, [cancelDropRecovery]);
 
   // Apply mic toggle to both sender and preview track
   useEffect(() => {
