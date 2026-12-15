@@ -15,6 +15,7 @@ import React, {
   useState,
 } from "react";
 import {
+  useWindowDimensions,
   View,
   Text,
   Pressable,
@@ -102,7 +103,7 @@ import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightCho
 import { useWhepStream } from "../../hooks/useWhepStream";
 import { closeLiveMini, closeOtherLiveMini, getLiveMini, handBackLiveMiniPlayer, openLiveMini, takeLiveMiniSeat, type LiveMini } from "../../libs/live-mini";
 import LiveWebRtcView from "../LiveViewer/LiveWebRtcView";
-import { LiveTimeshiftBar, LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift";
+import { LiveCenterControls, LiveTimeshiftBar, LiveTimeshiftTag } from "../LiveViewer/LiveTimeshift";
 import { behindForRatio, behindFromOffset, snapFor, type LiveControl, type LiveTimeshift, type TimeshiftSnap } from "../../libs/liveTimeshift";
 import { extractReplayUrl } from "../../libs/live-replay";
 import PostOptionsMenu from "../common/PostOptionsMenu";
@@ -2044,14 +2045,25 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     });
   }, [canSwitch, chromeHidden, navigation, roomIndex, rooms]);
 
-  const onPictureTap = useCallback(() => {
+  const { width, height } = useWindowDimensions();
+  const [transportVisible, setTransportVisible] = useState(false);
+  useEffect(() => {
+    setTransportVisible(false);
+  }, [streamId, viewerFocused, isPlayingReplay]);
+
+  // The two gesture surfaces have different origins. Use window coordinates
+  // so a tap just above or below their seam lands in the same center zone.
+  const onPictureTap = useCallback((x: number, y: number) => {
+    if (Keyboard.isVisible()) return Keyboard.dismiss();
+    const center = Math.abs(x - width / 2) <= width / 4 && Math.abs(y - height / 2) <= height / 6;
     if (chromeHidden) setChromeHidden(false);
-    else clearOrCloseKeys();
-  }, [chromeHidden, clearOrCloseKeys]);
+    else if (!center) return clearOrCloseKeys();
+    setTransportVisible(visible => center && !visible);
+  }, [chromeHidden, clearOrCloseKeys, width, height]);
   const makePictureTap = useCallback(() => Gesture.Tap().maxDistance(10)
-    .onEnd((_e, success) => {
+    .onEnd((e, success) => {
       "worklet";
-      if (success) runOnJS(onPictureTap)();
+      if (success) runOnJS(onPictureTap)(e.absoluteX, e.absoluteY);
     }), [onPictureTap]);
   const pictureGesture = useMemo(() => {
     const tap = makePictureTap();
@@ -2086,6 +2098,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   useEffect(() => {
     StatusBar.setHidden(chromeHidden, "fade");
     if (!chromeHidden) setLandscape(false);
+    else setTransportVisible(false);
   }, [chromeHidden]);
   // Hardware back brings the chrome back before it leaves the stream.
   useEffect(() => {
@@ -2106,12 +2119,9 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         "worklet";
         if (e.translationY < -LIVE_HIDE_SWIPE) runOnJS(show)();
       });
-    const tap = Gesture.Tap().onEnd(() => {
-      "worklet";
-      runOnJS(show)();
-    });
+    const tap = makePictureTap();
     return isPlayingReplay ? Gesture.Race(swipeUp, makeReplayClosePan(), tap) : Gesture.Race(swipeUp, tap);
-  }, [isPlayingReplay, makeReplayClosePan]);
+  }, [isPlayingReplay, makeReplayClosePan, makePictureTap]);
 
   // Who's here: host, top tippers, most active, and everyone watching.
   const [audienceOpen, setAudienceOpen] = useState(false);
@@ -2645,7 +2655,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             onProgress={isPlayingReplay ? handleProgress : undefined}
             seekRef={isPlayingReplay ? seekRef : undefined}
             replayControls={isPlayingReplay ? {
-              visible: !chromeHidden,
+              visible: transportVisible && !chromeHidden,
               togglePlayRef: toggleReplayRef,
               onPlayStateChange: setReplayPlaying,
               onReady: handleReplayReady,
@@ -2750,16 +2760,20 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             pointerEvents="none"
           />
   
-          {isPlayingReplay && isPlayable && !chromeHidden && (
-            <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.replayControls]}>
-              <CenterControls
-                isPlaying={replayPlaying}
-                isBuffering={false}
-                onTogglePlay={toggleReplay}
-                onSeekBack={() => jumpReplay(-PLAYER_CONSTANTS.SEEK_BACKWARD_SECONDS)}
-                onSeekForward={() => jumpReplay(PLAYER_CONSTANTS.SEEK_FORWARD_SECONDS)}
-                hideSeekButtons={replayDurationMs <= 0}
-              />
+          {transportVisible && isPlayable && !chromeHidden && (
+            <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.centerControls]}>
+              {isPlayingReplay ? (
+                <CenterControls
+                  isPlaying={replayPlaying}
+                  isBuffering={false}
+                  onTogglePlay={toggleReplay}
+                  onSeekBack={() => jumpReplay(-PLAYER_CONSTANTS.SEEK_BACKWARD_SECONDS)}
+                  onSeekForward={() => jumpReplay(PLAYER_CONSTANTS.SEEK_FORWARD_SECONDS)}
+                  hideSeekButtons={replayDurationMs <= 0}
+                />
+              ) : (
+                <LiveCenterControls timeshift={timeshift} />
+              )}
             </View>
           )}
           {/* Main content layout */}
@@ -3164,7 +3178,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 };
 
 const styles = StyleSheet.create({
-  replayControls: { justifyContent: "center", alignItems: "center" },
+  centerControls: { justifyContent: "center", alignItems: "center" },
 });
 
 export default LiveStreamPlayer;
