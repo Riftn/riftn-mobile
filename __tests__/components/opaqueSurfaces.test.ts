@@ -40,7 +40,16 @@ describe("app surfaces stay opaque", () => {
     expect(importers).toEqual([...ALLOWED].sort());
   });
 
-  it.each(["MessageContextMenu", "ConversationContextMenu"])("isolates %s from the chat behind it", (name) => {
+  it("keeps the message drawer opaque without covering the conversation", () => {
+    const menu = readFileSync(resolve(ROOT, "components/DM/MessageContextMenu.tsx"), "utf8");
+    const layer = readFileSync(resolve(ROOT, "components/Chat/MessageActionLayer.tsx"), "utf8");
+    expect(menu).toContain("<MessageActionLayer replyDrawer");
+    expect(menu).not.toContain("<Modal");
+    expect(layer).toContain("<MessageSurface radius={radius} material={false}");
+    expect(layer).toContain("!replyDrawer && <Animated.View");
+  });
+
+  it.each(["ConversationContextMenu"])("isolates %s from the chat behind it", (name) => {
     const source = readFileSync(resolve(ROOT, `components/DM/${name}.tsx`), "utf8");
     expect(source).toContain("transparent={false}");
     expect(source).toContain("<MessageSurface material={false} />");

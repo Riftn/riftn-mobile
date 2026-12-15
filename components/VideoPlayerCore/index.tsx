@@ -52,6 +52,7 @@ import TopControls from './TopControls';
 import PictureInPictureButton from '../common/PictureInPictureButton';
 import CenterControls from './CenterControls';
 import { ButtonLoader } from '../DeHubLoader';
+import LiveBufferRing from '../LiveViewer/LiveBufferRing';
 import ProgressBar from './ProgressBar';
 import SeekOverlay from './SeekOverlay';
 import CaptionOverlay from './CaptionOverlay';
@@ -973,7 +974,7 @@ const VideoPlayerCore: React.FC<VideoPlayerCoreProps> = ({
       {/* Keep buffering visible when live or replay controls are hidden. */}
       {waitingForPlayback && (liveMode || hideControls || !showControls) && (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-            <ButtonLoader size={28} />
+            {liveMode ? <LiveBufferRing /> : <ButtonLoader size={28} />}
           </View>
         )}
 

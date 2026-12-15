@@ -16312,6 +16312,7 @@
     "list": "Legg ut",
     "listHint": "Signering er gratis. Det første salget fra en samling ber deg godkjenne det én gang.",
     "offerHint": "Signering er gratis. Tokenene dine blir i lommeboken til innehaveren godtar.",
+    "dhbPausedNote": "Priset i gammel DHB, som ikke kan sendes akkurat nå, så ingen kan kjøpe den. Avbryt og legg den ut på nytt i {{coin}}.",
     "viewOnly": "Kjøp og salg av NFT-er er ikke tilgjengelig i denne appen.",
     "tradeOnWeb": "Handle på riftn.com",
     "feesFootnote": "Gebyrer: 2 %, eller 1 % når du betaler med tokens. Hver handel er ett bytte på kjeden."

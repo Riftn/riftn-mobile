@@ -1,3 +1,4 @@
+import { sortFeatures, supportCount, type ComparisonSort } from '../libs/platform-comparison-sort';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +11,7 @@ import { PageEmpty, PageSection, PageTabs } from '../components/page/PageKit';
 import { useAppTheme } from '../context/ThemeContext';
 import { openExternalLink } from '../libs/links.utils';
 import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, type PlatformId, type ComparisonEntry } from '../libs/platform-comparison';
-import { inComparisonView, type ComparisonView } from '../libs/platform-comparison-views';
+import { comparisonPlatform, inComparisonView, type ComparisonView } from '../libs/platform-comparison-views';
 import { DIGITAL_PURCHASES_ENABLED } from '../config/storefront';
 
 /** The launchpad is not in the App Store build (config/storefront), so its source link is left off there. */
@@ -27,14 +28,24 @@ export default function CompareScreen() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Compare>>();
-  const [platform, setPlatform] = useState<PlatformId | 'all'>('youtube');
+  const [platform, setPlatform] = useState<PlatformId | 'all'>(() => comparisonPlatform(route.params?.platform));
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<ComparisonView>('all');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [sort, setSort] = useState<ComparisonSort>('category');
+  const sortOptions: { id: ComparisonSort; label: string }[] = [
+    { id: 'category', label: copy('sortCategory', 'Category') },
+    { id: 'az', label: copy('sortAsc', 'A-Z') },
+    { id: 'za', label: copy('sortDesc', 'Z-A') },
+    { id: 'most', label: copy('sortMost', 'Most platforms') },
+    { id: 'fewest', label: copy('sortFewest', 'Fewest platforms') },
+  ];
   const [method, setMethod] = useState(false);
   useEffect(() => {
+    setExpandedId(null);
     const incoming = route.params;
-    setPlatform(incoming?.platform === 'all' ? 'all' : PLATFORMS.some(p => p.id === incoming?.platform) ? incoming!.platform as PlatformId : 'youtube');
+    setPlatform(comparisonPlatform(incoming?.platform));
     setCategory(CATEGORIES.includes(incoming?.category ?? '') ? incoming!.category! : 'all');
     setQuery(incoming?.q ?? '');
     setView(incoming?.view === 'social' || incoming?.view === 'lacks' ? incoming.view : 'all');
@@ -49,6 +60,7 @@ export default function CompareScreen() {
       return words.every(word => label.includes(word));
     });
   }, [query, category, view, locale, featureName, categoryName]);
+  const sorted = useMemo(() => sortFeatures(filtered, sort, featureName, locale), [filtered, sort, featureName, locale]);
   const peers = PLATFORMS.filter(item => platform === 'all' || item.id === platform);
   const totals = useMemo(() => featureTotals(filtered), [filtered]);
   const note = (value: ComparisonEntry) => {
@@ -56,6 +68,12 @@ export default function CompareScreen() {
     if (value.note === COMPARISON_FALLBACK_NOTES.unverified) return copy('equivalentUnverified', value.note);
     return value.note;
   };
+  const summary = (value: ComparisonEntry, name: string) => (
+    <View key={name} style={styles.entryHeading}>
+      <Text style={[styles.name, { color: colors.foreground }]}>{name}</Text>
+      <Text style={{ color: colors.mutedForeground, flexShrink: 1 }}>{copy(`status.${value.status}`, STATUS_LABELS[value.status])}</Text>
+    </View>
+  );
   const entry = (value: ComparisonEntry, name: string, restricted = false) => <View style={styles.entry}>
     <View style={styles.entryHeading}><Text style={[styles.name, { color: colors.foreground }]}>{name}</Text><Text style={{ color: colors.mutedForeground }}>{copy(`status.${value.status}`, STATUS_LABELS[value.status])}</Text></View>
     <Text style={[styles.body, { color: colors.mutedForeground }]}>{note(value)}</Text>
@@ -66,10 +84,10 @@ export default function CompareScreen() {
     {value.relatedSources?.map(source => linkedSource(source) && <Pressable key={source} accessibilityRole="link" onPress={() => { void openExternalLink(SOURCES[source].url); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{SOURCES[source].title}</Text></Pressable>)}
   </View>;
   return <View style={styles.root}>
-    <ScreenHeader title={t('comparison.title')} icon="glossary" tabs={<PageTabs<PlatformId | 'all'> tabs={[...PLATFORMS.map(p => ({ id: p.id, label: p.name })), { id: 'all', label: copy('allPlatforms', 'All platforms') }]} value={platform} onChange={setPlatform} />}>
+    <ScreenHeader title={t('comparison.title')} icon="glossary" tabs={<PageTabs<PlatformId | 'all'> tabs={[{ id: 'all', label: copy('allPlatforms', 'All platforms') }, ...PLATFORMS.map(p => ({ id: p.id, label: p.name }))]} value={platform} onChange={setPlatform} />}>
       <TextInput value={query} onChangeText={setQuery} accessibilityLabel={copy('search', 'Search features')} placeholder={copy('search', 'Search features')} placeholderTextColor={colors.mutedForeground} autoCorrect={false} style={[styles.input, { color: colors.foreground, borderColor: colors.border }]} />
     </ScreenHeader>
-    <FlatList data={filtered} keyExtractor={item => item.id} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} initialNumToRender={8}
+    <FlatList data={sorted} keyExtractor={item => item.id} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 90 }} initialNumToRender={8}
       ListHeaderComponent={<>
         <PageSection>
           <Text style={{ color: colors.mutedForeground }}>{copy('edition', 'English research edition')} · {COMPETITOR_REVIEWED_ON}</Text>
@@ -111,15 +129,31 @@ export default function CompareScreen() {
         </PageSection>
         <PageTabs<ComparisonView> tabs={[{ id: 'all', label: copy('viewAll', 'All features') }, { id: 'social', label: copy('viewSocial', 'Social only') }, { id: 'lacks', label: copy('viewLacks', 'What Riftn lacks') }]} value={view} onChange={setView} />
         <PageTabs<string> tabs={[{ id: 'all', label: copy('allCategories', 'All categories') }, ...CATEGORIES.map(c => ({ id: c, label: categoryName(c) }))]} value={category} onChange={setCategory} />
+        <Text style={[styles.count, { color: colors.mutedForeground }]}>{copy('sortBy', 'Sort by')}</Text>
+        <PageTabs<ComparisonSort> tabs={sortOptions} value={sort} onChange={setSort} />
         <Text accessibilityLiveRegion="polite" style={[styles.count, { color: colors.mutedForeground }]}>{filtered.length} {copy('matching', 'matching features')}</Text>
       </>}
       renderItem={({ item }) => <PageSection>
-        <Text style={{ color: colors.mutedForeground }}>{categoryName(item.category)}</Text>
+        <Text style={{ color: colors.mutedForeground }}>{categoryName(item.category)}{(sort === 'most' || sort === 'fewest') && `  \u00b7  ${supportCount(item)}/${PLATFORMS.length + 1}`}</Text>
         <Text style={[styles.feature, { color: colors.foreground }]}>{featureName(item)}</Text>
+        {platform === 'all' && (
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: expandedId === item.id }}
+            onPress={() => setExpandedId(id => id === item.id ? null : item.id)} style={styles.link}>
+            <Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>
+              {expandedId === item.id ? copy('hideDetails', 'Hide details') : copy('showDetails', 'Details and sources')}
+            </Text>
+          </Pressable>
+        )}
+        {platform === 'all' && expandedId !== item.id ? <>
+          {summary(item.dehub, 'Riftn')}
+          {item.iosRestricted && <Text style={[styles.body, { color: colors.mutedForeground }]}>{copy('ios', 'Purchase and reward actions are unavailable in the iOS app.')}</Text>}
+          {peers.map(peer => summary(entryFor(item, peer.id), peer.name))}
+        </> : <>
         {entry(item.dehub, 'Riftn', item.iosRestricted)}
         {peers.map(peer => <View key={peer.id}>{entry(entryFor(item, peer.id), peer.name)}</View>)}
+        </>}
       </PageSection>}
-      ListEmptyComponent={<PageEmpty title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another phrase or clear the category filter.')} action={<Pressable accessibilityRole="button" onPress={() => { setQuery(''); setCategory('all'); setView('all'); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('reset', 'Clear filters')}</Text></Pressable>} />}
+      ListEmptyComponent={<PageEmpty title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another phrase or clear the category filter.')} action={<Pressable accessibilityRole="button" onPress={() => { setPlatform('all'); setQuery(''); setCategory('all'); setView('all'); }} style={styles.link}><Text style={{ color: colors.foreground, textDecorationLine: 'underline' }}>{copy('reset', 'Clear filters')}</Text></Pressable>} />}
     />
   </View>;
 }

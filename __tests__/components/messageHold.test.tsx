@@ -22,7 +22,7 @@ jest.mock("react-native", () => ({
 }));
 jest.mock("react-native-reanimated", () => ({
   __esModule: true, default: { View: "AnimatedView" },
-  FadeIn: { duration: () => ({}) }, Easing: { out: jest.fn() },
+  FadeInDown: { duration: () => ({}) }, FadeIn: { duration: () => ({}) }, Easing: { out: jest.fn() },
 }));
 jest.mock("react-native-safe-area-context", () => ({}));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -51,8 +51,8 @@ jest.mock("../../libs/saveMessageMedia", () => ({}));
 jest.mock("../../libs/assistantMedia", () => ({}));
 jest.mock("../../libs/copyMessageMedia", () => ({}));
 jest.mock("../../libs/dm-translation-store", () => ({ canTranslateDm: () => false }));
-jest.mock("../../libs/bold-markup", () => ({}));
-jest.mock("../../libs/callNote", () => ({}));
+jest.mock("../../libs/bold-markup", () => ({ stripBold: (value: string) => value }));
+jest.mock("../../libs/callNote", () => ({ localizeDmCallPreview: () => null }));
 
 const layout = { x: 0, y: 320, width: 390, height: 48 };
 const createNodeMock = () => ({ measureInWindow: (done: (...args: number[]) => void) => done(0, 32, 390, 415) });
@@ -83,10 +83,16 @@ it("repeated holds, Back, quick reaction and Reply leave the thread mounted and 
     .filter(button => button.findAllByProps({ children: "dm.reply" }).length);
   hold("one");
   expect(tree.root.findAllByType(Modal)).toHaveLength(0);
-  expect(tree.root.findAllByProps({ children: "one original" })).toHaveLength(0);
+  expect(tree.root.findByProps({ children: "one original" }).props.numberOfLines).toBe(1);
   expect(tree.root.findAllByType(ScrollView)[0].props.keyboardShouldPersistTaps).toBe("always");
   act(() => { jest.mocked(BackHandler.addEventListener).mock.calls.at(-1)?.[1](); });
   expect(tree.root.findAllByType(MessageContextMenu)).toHaveLength(0);
+  act(() => {
+    menu.open({ _id: "locked", msgType: "media", lock: true, content: "private caption",
+      mediaUrls: [{ type: "image", url: "https://example.com/locked.jpg" }] } as unknown as DmMessage);
+  });
+  expect(tree.root.findAllByProps({ children: "private caption" })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ children: "dm.mediaEmoji" })).toHaveLength(1);
   hold("two");
   act(() => { tree.root.findByProps({ accessibilityLabel: "🔥" }).props.onPress(); });
   expect(react).toHaveBeenCalledWith("two", "🔥");
@@ -107,7 +113,7 @@ it("public chat holds do not move the list or dismiss an open keyboard", () => {
   const reply = jest.fn();
   let tree!: ReactTestRenderer;
   act(() => {
-    tree = create(<HoldSheet inline visible frame layout={layout} keyboardInset={295} onLift={lift}
+    tree = create(<HoldSheet preview={{ sender: "Sam", text: "Hello" }} inline visible frame layout={layout} keyboardInset={295} onLift={lift}
       onClose={jest.fn()} reactions={null} tiles={[{ key: "reply", label: "Reply", icon: "Reply", onPress: reply }]} />,
     { createNodeMock });
   });
@@ -168,6 +174,8 @@ it("opens a comment above the scrolling card, with Back, reply and reactions sco
   hold(4, true);
   expect(tree.root.findAllByProps({ children: "love" })).toHaveLength(0);
   expect(tree.root.findAllByProps({ accessibilityLabel: "postOptions.report" })).toHaveLength(0);
+  const more = tree.root.findAllByProps({ accessibilityLabel: "communities.pinnedMore" });
+  if (more.length) act(() => { more[0].props.onPress(); });
   expect(tree.root.findAllByProps({ accessibilityLabel: "common.edit" })).toHaveLength(1);
   act(() => { tree.root.findAllByType(Pressable).find(p => p.props.accessibilityLabel === "common.close")!.props.onPress(); });
   act(() => { back(); });

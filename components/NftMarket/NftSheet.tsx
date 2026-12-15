@@ -28,10 +28,14 @@ import {
   checkChain,
   fillOrder,
   holding,
+  isBuyable,
   listNft,
+  listingCurrencies,
   nftMarket,
+  NotEnoughCoinError,
+  offerCurrency,
   offerOnNft,
-  tokenBalance,
+  wrapNative,
   type MarketCurrency,
   type MarketOrder,
   type NftTarget,
@@ -114,9 +118,12 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
   const chainId = target?.chainId ?? 0;
   const standard = ((detail.data?.nft.standard as NftTarget["standard"]) ?? target?.standard ?? "erc721") as "erc721" | "erc1155";
   const currencies: MarketCurrency[] = config.data?.chains.find((c) => c.chainId === chainId)?.currencies ?? [];
-  const offerCurrencies = currencies.filter((c) => c.address.toLowerCase() !== NATIVE);
-  const currency = (mode === "offer" ? offerCurrencies : currencies).find((c) => c.address.toLowerCase() === currencyAddr.toLowerCase())
-    ?? (mode === "offer" ? offerCurrencies[0] : currencies[0]);
+  // Listings in the chain's coin (ETH / BNB / POL); offers in its wrapped coin.
+  const listCurrencies = listingCurrencies(currencies);
+  const offerCur = offerCurrency(currencies);
+  const offerCurrencies = offerCur ? [offerCur] : [];
+  const currency = (mode === "offer" ? offerCurrencies : listCurrencies).find((c) => c.address.toLowerCase() === currencyAddr.toLowerCase())
+    ?? (mode === "offer" ? offerCurrencies[0] : listCurrencies[0]);
   const amount = currency ? parseAmount(price, currency.decimals) : null;
   const endAmount = currency && drop ? parseAmount(endPrice, currency.decimals) : null;
   const dropBad = mode === "list" && drop && (!endAmount || !amount || endAmount >= amount);
@@ -130,7 +137,8 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
 
   const listings = detail.data?.listings ?? [];
   const offers = detail.data?.offers ?? [];
-  const best = listings[0] ?? null;
+  // Old DHB listings can't be bought; only their seller still sees them, to cancel.
+  const best = listings.find((l) => isBuyable(l) || l.maker.toLowerCase() === me) ?? null;
   const holds = (held.data ?? 0n) > 0n;
   const name = detail.data?.nft.name ?? target?.name ?? `#${target?.tokenId ?? ""}`;
   const image = detail.data?.nft.image ?? target?.image ?? null;
@@ -215,8 +223,15 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
       t("nftMarket.listed", { defaultValue: "Listed for sale" }));
     } else {
       void run("offer", async () => {
-        const balance = await tokenBalance(currency.address, me, chainId);
-        if (balance < amount) throw new Error(t("nftMarket.notEnough", { symbol: ppvTokenLabel(currency.symbol), defaultValue: "Not enough {{symbol}} in your wallet" }));
+        // Offers pay in the wrapped coin: wrap what is missing from the plain coin first.
+        try {
+          await wrapNative(signer, currency.address, amount);
+        } catch (e) {
+          if (e instanceof NotEnoughCoinError) {
+            throw new Error(t("nftMarket.notEnough", { symbol: listCurrencies[0]?.symbol ?? "ETH", defaultValue: "Not enough {{symbol}} in your wallet" }));
+          }
+          throw e;
+        }
         return offerOnNft(signer, currency.address, amount, (counter) =>
           buildOffer({ buyer: me, nft, currency: currency.address, price: amount, terms: feeTerms, days, counter, holder: wholeCollection ? undefined : best?.maker, collection: wholeCollection }));
       }, t("nftMarket.offerSent", { defaultValue: "Offer sent" }));
@@ -263,7 +278,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
       {best ? (
         <Panel>
           <PanelRow strong label={t("nftMarket.price", { defaultValue: "Price" })}>
-            <Text style={sheetStyles.valueStrong}>{formatPrice(priceNow(best), best.currencyDecimals)} <TokenWord symbol={best.currencySymbol} /></Text>
+            <Text style={sheetStyles.valueStrong}>{formatPrice(priceNow(best), best.currencyDecimals)} {isBuyable(best) ? <TokenWord symbol={best.currencySymbol} /> : "DHB"}</Text>
           </PanelRow>
           {best.endPrice && best.endPrice !== best.price ? (
             <Text style={styles.offerMeta}>
@@ -284,6 +299,9 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
           <PanelRow label={t("nftMarket.seller", { defaultValue: "Seller" })}>
             <Text style={sheetStyles.value}>{best.makerProfile?.username ? `@${best.makerProfile.username}` : shortAddress(best.maker)}</Text>
           </PanelRow>
+          {!isBuyable(best) ? (
+            <Note text={t("nftMarket.dhbPausedNote", { coin: listCurrencies[0]?.symbol ?? "ETH", defaultValue: "Priced in old DHB, which can't be sent right now, so nobody can buy it. Cancel and relist in {{coin}}." })} />
+          ) : null}
           {canTrade ? (
             best.maker.toLowerCase() === me ? (
               <PrimaryButton secondary label={t("nftMarket.cancelListing", { defaultValue: "Cancel listing" })} onPress={() => cancel(best)} loading={busy === `cancel:${best.orderHash}`} disabled={tradeLocked} />
@@ -303,7 +321,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
           canTrade={canTrade && !wrongChain}
           holds={holds}
           standard={standard}
-          dhb={offerCurrencies.find((c) => c.symbol === "DHB")}
+          dhb={offerCur}
           offers={offers}
           name={name}
           image={image}
@@ -331,7 +349,7 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
                   <Pressable onPress={() => cancel(o)} disabled={tradeLocked} hitSlop={12} accessibilityRole="button">
                     <Text style={sheetStyles.link}>{t("nftMarket.cancel", { defaultValue: "Cancel" })}</Text>
                   </Pressable>
-                ) : canTrade && holds ? (
+                ) : canTrade && holds && isBuyable(o) ? (
                   <Pressable onPress={() => accept(o)} disabled={tradeLocked} hitSlop={12} accessibilityRole="button">
                     <Text style={[sheetStyles.link, styles.accept]}>{busy === `fill:${o.orderHash}` ? "…" : t("nftMarket.accept", { defaultValue: "Accept" })}</Text>
                   </Pressable>
@@ -371,8 +389,8 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             <Chip label={t("nftMarket.anyInCollection", { defaultValue: "Any in collection" })} active={wholeCollection} onPress={() => setWholeCollection(true)} />
           </View>
           <View style={styles.chips}>
-            {currencies.map((c) => (
-              <Chip key={c.address} label={ppvTokenLabel(c.symbol)} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
+            {listCurrencies.map((c) => (
+              <Chip key={c.address} label={c.symbol} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
             ))}
           </View>
           <NumberField
@@ -396,8 +414,8 @@ const NftSheet: React.FC<Props> = ({ target, onClose, onSignIn, signer, canTrade
             </View>
           ) : null}
           <View style={styles.chips}>
-            {(mode === "offer" ? offerCurrencies : currencies).map((c) => (
-              <Chip key={c.address} label={`${ppvTokenLabel(c.symbol)} · ${c.feeBps / 100}%`} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
+            {(mode === "offer" ? offerCurrencies : listCurrencies).map((c) => (
+              <Chip key={c.address} label={`${c.symbol} · ${c.feeBps / 100}%`} active={currency?.address === c.address} onPress={() => setCurrencyAddr(c.address)} />
             ))}
           </View>
           <NumberField

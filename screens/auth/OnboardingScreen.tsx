@@ -11,6 +11,7 @@
  * to, and there is none yet; see libs/onboarding-choices for how it reaches
  * the account later and why Kids Mode locks the device straight away.
  */
+import { isBuildingTheme } from '../../theme/buildingTheme';
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   DevSettings,
@@ -347,7 +348,7 @@ const ThemeStep: React.FC<{ current: string; ring: string; onPick: (theme: any) 
       <StepTitle title={t("onboarding.setup.theme.title")} subtitle={t("onboarding.setup.theme.subtitle")} />
       <FlatList
         style={{ flex: 1 }}
-        data={APP_THEMES.filter((value) => value !== 'colourful')}
+        data={APP_THEMES.filter((value) => !isBuildingTheme(value))}
         keyExtractor={(v) => v}
         numColumns={GRID_COLUMNS}
         showsVerticalScrollIndicator={false}

@@ -19,7 +19,7 @@ jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime")
 jest.mock("@react-navigation/native", () => ({ NavigationContext: require("react").createContext(null) }));
 jest.mock("react-native", () => ({
   Platform: { OS: "android" },
-  View: "View", Text: "Text", TextInput: "TextInput", Pressable: "Pressable", ScrollView: "ScrollView",
+  View: "View", Text: "Text", TextInput: "TextInput", Pressable: "Pressable", TouchableOpacity: "TouchableOpacity", ScrollView: "ScrollView",
   Modal: "Modal", StyleSheet: { absoluteFill: {}, create: (s: unknown) => s },
   FlatList: ({ data, renderItem }: any) => data.map((item: any) =>
     require("react").createElement("Row", { key: item.id }, renderItem({ item }))),
@@ -27,7 +27,7 @@ jest.mock("react-native", () => ({
   Keyboard: { dismiss: jest.fn(), metrics: () => ({ screenY: 520, height: 310 }), addListener: () => ({ remove: jest.fn() }) },
 }));
 jest.mock("react-native-reanimated", () => ({
-  __esModule: true, default: { View: "AnimatedView" }, FadeIn: { duration: () => ({}) },
+  __esModule: true, default: { View: "AnimatedView" }, FadeInDown: { duration: () => ({}) }, FadeIn: { duration: () => ({}) },
 }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock("../../libs/jsx/surface", () => ({ SolidSurfaceScope: "SolidSurfaceScope" }));
@@ -82,7 +82,7 @@ it.each(["TV", "Stage", "Event"])("%s holds leave rows in place and actions belo
   expect(tree.root.findAllByProps({ accessibilityLabel: "dm.reportMessage" })).toHaveLength(1);
   expect(tree.root.findAllByProps({ accessibilityLabel: "common.delete" })).toHaveLength(0);
   const card = tree.root.findByType(ScrollView).parent!;
-  expect(Object.assign({}, ...card.props.style)).toMatchObject({ bottom: 413, maxHeight: 319 });
+  expect(Object.assign({}, ...card.props.style)).toMatchObject({ bottom: 248, maxHeight: 484 });
   press("🔥");
   expect(mockAdd).toHaveBeenCalledWith("them", "🔥");
   expect(tree.root.findAllByType(ScrollView)).toHaveLength(0);
