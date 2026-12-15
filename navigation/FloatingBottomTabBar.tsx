@@ -193,7 +193,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "AtSign", labelKey: "screens.usernames", screen: ScreenNames.Usernames },
   { icon: "MarketBasket", labelKey: "nav.market", screen: ScreenNames.Fractions },
   { icon: "IdCard", labelKey: "screens.accounts", screen: ScreenNames.Accounts },
-  { icon: "Hammer", labelKey: "screens.work", screen: ScreenNames.Work },
+  { icon: "Target", labelKey: "screens.work", screen: ScreenNames.Work },
   { icon: "Handshake", labelKey: "nav.affiliate", screen: ScreenNames.Affiliate },
   { icon: "Megaphone", labelKey: "nav.ads", screen: ScreenNames.Ads },
 ];

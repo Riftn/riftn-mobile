@@ -271,7 +271,8 @@ function GoalBar({ settings, stats, box }: WidgetProps) {
   return (
     <Glass radius={box.height * 0.26} shadow={false} style={{ flex: 1, justifyContent: "center", paddingHorizontal: box.height * 0.24 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: 8 }}>
-        <Eyebrow size={box.height * 0.15} style={{ flexShrink: 1 }}>
+        {/* Two lines and tighter tracking so a short goal name is never cut to a few letters. */}
+        <Eyebrow size={box.height * 0.15} lines={2} style={{ flexShrink: 1, minWidth: 0, letterSpacing: box.height * 0.15 * 0.06 }}>
           {reached ? t("liveOverlay.goalReached") : title}
         </Eyebrow>
         <Text style={{ color: "#fff", fontWeight: "800", fontSize: font, fontVariant: ["tabular-nums"] }} numberOfLines={1}>

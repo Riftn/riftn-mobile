@@ -610,6 +610,11 @@
       "feeders": "Fed it the most"
     }
   },
+  "storeUpdate": {
+    "title": "Update available",
+    "body": "Version {{version}} is out on {{store}}.",
+    "update": "Update"
+  },
   "reviewCard": {
     "title": "Enjoying Riftn?",
     "body": "A quick rating on {{store}} helps more people find us.",
@@ -1246,6 +1251,7 @@
     "buyNow": "Buy now",
     "notListed": "Not listed for sale right now.",
     "offers": "Offers",
+    "traits": "Traits",
     "cancel": "Cancel",
     "accept": "Accept",
     "signInToTrade": "Sign in to trade",
@@ -1915,6 +1921,10 @@
     "shipped": "shipped",
     "votes": "votes",
     "points": "pts"
+  },
+  "homePin": {
+    "dropToPin": "Drop here to pin to Home",
+    "dropToUnpin": "Drop here to remove from Home"
   },
   "nav": {
     "market": "Market",

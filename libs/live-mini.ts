@@ -11,6 +11,7 @@
  */
 
 import type { VideoPlayer } from 'expo-video';
+import type { LiveStreamRef } from './live-ingest';
 
 export type LiveMiniMode = 'video' | 'listen' | 'away';
 
@@ -31,6 +32,12 @@ export interface LiveMini {
   release?: (() => void) | null;
   /** Counts the viewer as watching (signed in, not the creator). */
   countsAsViewer: boolean;
+  /**
+   * Set when the viewer was showing this live over WebRTC (iPhone). The
+   * corner window shows that picture until its own HLS player has one, so it
+   * is never an empty box while a cold HLS copy starts up or is refused.
+   */
+  webrtc?: LiveStreamRef | null;
 }
 
 let current: LiveMini | null = null;

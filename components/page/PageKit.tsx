@@ -15,7 +15,7 @@
  */
 
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewProps, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { useAppTheme } from "../../context/ThemeContext";
@@ -81,6 +81,8 @@ export function PageTabs<T extends string>({
   style,
   beforeTabs,
   iconOnly,
+  scrollRef,
+  scrollProps,
 }: {
   tabs: PageTab<NoInfer<T>>[];
   value: T;
@@ -92,6 +94,9 @@ export function PageTabs<T extends string>({
   /** Icon chips that share the row's width, like web's Explore island. The
    *  label is still read out to screen readers. */
   iconOnly?: boolean;
+  /** The row's scroller, for a screen that pages it with its own arrows. */
+  scrollRef?: React.Ref<ScrollView>;
+  scrollProps?: Pick<ScrollViewProps, "onScroll" | "onLayout" | "onContentSizeChange" | "scrollEventThrottle">;
 }) {
   const c = useKitColors();
   const inHeader = React.useContext(PageHeaderContext);
@@ -104,6 +109,8 @@ export function PageTabs<T extends string>({
   }
   return (
     <ScrollView
+      ref={scrollRef}
+      {...scrollProps}
       horizontal
       showsHorizontalScrollIndicator={false}
       style={inHeader ? { height, flexGrow: 0 } : undefined}

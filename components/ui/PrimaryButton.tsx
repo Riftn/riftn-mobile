@@ -18,11 +18,13 @@ type PrimaryButtonProps = {
   icon?: React.ComponentProps<typeof Icon>["name"];
   loading?: boolean;
   hitSlop?: number;
+  /** One line, 30 tall, shrinks to fit: for a bar inside a 36pt header pill. */
+  compact?: boolean;
 };
 
 /** Shared primary action using the active theme's existing chrome. */
 const PrimaryButton: React.FC<PrimaryButtonProps> = ({
-  title, accessibilityLabel, onPress, disabled, className, style, neutral = false, large = false, size, icon, loading = false, hitSlop,
+  title, accessibilityLabel, onPress, disabled, className, style, neutral = false, large = false, size, icon, loading = false, hitSlop, compact = false,
 }) => {
   const { skin } = useAppTheme();
   const iconOnly = size === "icon";
@@ -38,15 +40,19 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       hitSlop={hitSlop}
       activeOpacity={0.85}
       className={`overflow-hidden ${large ? "rounded-2xl" : "rounded-xl"} ${blocked ? "opacity-60" : ""} ${className || ""}`}
-      style={style}
+      style={compact && !iconOnly ? [{ flexShrink: 1, minWidth: 0 }, style] : style}
     >
       <AccentButtonGradient
-        style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, large && styles.fillLarge]}
+        style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, large && styles.fillLarge, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
         borderRadius={large ? 16 : 12}
         neutral={neutral}
       >
         {loading ? <ActivityIndicator size="small" color={foreground} /> : icon && <Icon name={icon} size={16} color={foreground} />}
-        {!iconOnly && <Text style={[styles.label, large && styles.labelLarge, { color: foreground }]}>{title}</Text>}
+        {!iconOnly && (
+          <Text numberOfLines={compact ? 1 : undefined} style={[styles.label, large && styles.labelLarge, compact && styles.labelCompact, { color: foreground }]}>
+            {title}
+          </Text>
+        )}
       </AccentButtonGradient>
     </TouchableOpacity>
   );
@@ -66,6 +72,8 @@ const styles = StyleSheet.create({
   },
   fillSmall: { height: 36, paddingHorizontal: 12 },
   fillIcon: { width: 36, height: 36, paddingHorizontal: 0 },
+  fillCompact: { height: 30, paddingHorizontal: 10 },
+  fillCompactIcon: { width: 30, height: 30, paddingHorizontal: 0 },
   fillLarge: {
     height: 54,
     borderRadius: 16,
@@ -78,6 +86,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "500",
   },
+  labelCompact: { fontSize: 13, flexShrink: 1 },
 });
 
 export default PrimaryButton;

@@ -1233,8 +1233,14 @@ function FeatureRequestsBoard() {
   });
 
   const openCount = (counts?.open ?? requestItems.length) + privateByStatus.requests.length;
-  const shippedCount = (shipped.data?.length ?? 0) + privateByStatus.shipped.length;
-  const inProgressCount = (inProgress.data?.length ?? 0) + privateByStatus.shipping.length;
+  // While a search or category chip is on, Queued and Shipped count only what
+  // matches, so a prompt that moved off Prompts shows where it went.
+  const countsFollowFilters = debouncedSearch.trim().length > 0 || listCategory !== "all";
+  const tabCount = (rows: FeatureRequest[] | undefined, privateRows: FeatureRequest[]) => countsFollowFilters
+    ? (rows ?? []).filter(matchesFilters).length + privateRows.filter(matchesFilters).length
+    : (rows?.length ?? 0) + privateRows.length;
+  const shippedCount = tabCount(shipped.data, privateByStatus.shipped);
+  const inProgressCount = tabCount(inProgress.data, privateByStatus.shipping);
   const notFeasibleCount = (notFeasible.data?.length ?? 0) + privateByStatus.declined.length;
 
   const handleVote = useCallback(
@@ -1633,6 +1639,21 @@ function FeatureRequestsBoard() {
               <Icon name="Lightbulb" size={44} color="#3F3F46" />
               <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
               {!!emptyCopy.body && <Text style={styles.emptyBody}>{emptyCopy.body}</Text>}
+              {/* A filtered prompt that moved to Queued or Shipped is one tap away. */}
+              {tab === "requests" && !showNotFeasible && isFiltering && (inProgressCount > 0 || shippedCount > 0) && (
+                <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 12 }}>
+                  {inProgressCount > 0 && (
+                    <Pressable accessibilityRole="button" onPress={() => changeTab("shipping")} style={styles.ghostBtnSm}>
+                      <Text style={styles.ghostBtnText}>{`${t("features.queued", "Queued")} · ${formatCount(inProgressCount)}`}</Text>
+                    </Pressable>
+                  )}
+                  {shippedCount > 0 && (
+                    <Pressable accessibilityRole="button" onPress={() => changeTab("shipped")} style={styles.ghostBtnSm}>
+                      <Text style={styles.ghostBtnText}>{`${t("features.shipped")} · ${formatCount(shippedCount)}`}</Text>
+                    </Pressable>
+                  )}
+                </View>
+              )}
               {tab === "requests" && !debouncedSearch && (
                 <PrimaryButton title={t("features.submitFeatureRequest")} icon="Plus" onPress={openSheet}
                   style={styles.spacedAction} />

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Haptics from 'expo-haptics';
@@ -26,13 +26,12 @@ export default function HoldToTalkButton(props: Props) {
 }
 
 /**
- * Hold the mic, talk, let go: the take is written up as tidy text.
+ * Tap the mic, talk, tap again: the take is written up as tidy text.
  */
 function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
   const { t } = useTranslation();
   const [working, setWorking] = useState(false);
   const [locked, setLocked] = useState(false);
-  const holding = useRef(false);
   const mounted = useRef(true);
   const latest = useRef(onText);
   latest.current = onText;
@@ -72,39 +71,43 @@ function HoldToTalkControl({ wallet, onText, disabled, beforeStart }: Props) {
   });
 
   const recording = recorder.isRecording;
-  const begin = (accessible: boolean) => {
-    if (disabled || working || recorder.isStopping) return;
-    if (recording || locked) { void recorder.stopRecording(); return; }
+  // Keep the page from swiping back while a take is running.
+  const navigation = useNavigation<any>();
+  const engaged = recording || locked;
+  useEffect(() => {
+    if (!engaged) return;
+    navigation.setOptions({ gestureEnabled: false });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [engaged, navigation]);
+  // Tap to start, tap again to stop. Holding lost the touch to the screen's
+  // swipe-back gesture: the take stopped and the page slid toward the last one.
+  const toggle = () => {
+    if (disabled && !recording && !locked) return;
+    if (working || recorder.isStopping) return;
+    if (recording || locked) {
+      if (recorder.isRecording) void recorder.stopRecording();
+      else void recorder.cancelRecording();
+      setLocked(false);
+      return;
+    }
     if (beforeStart?.()) return;
-    setLocked(accessible);
-    holding.current = !accessible;
+    setLocked(true);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     void recorder.startRecording();
-  };
-  const onPressOut = () => {
-    if (!holding.current) return;
-    holding.current = false;
-    // Drop a pending permission request if the finger has already lifted.
-    if (recorder.isRecording) void recorder.stopRecording();
-    else void recorder.cancelRecording();
   };
 
   const seconds = Math.floor(recorder.elapsedMs / 1000);
   const label = working
     ? t('features.voiceWorking', 'Writing it up…')
-    : recording
-      ? (locked ? t('features.voiceTapDone', 'Tap when done') : t('features.voiceLetGo', 'Let go to add'))
-      : t('features.voiceHold', 'Hold to talk');
+    : recording || locked
+      ? t('features.voiceTapDone', 'Tap when done')
+      : t('copy.a7c1e0f4b2d9', 'Tap to talk');
 
   return (
     <Pressable testID="request-hold-to-talk" accessibilityRole="button" accessibilityLabel={label}
       accessibilityState={{ busy: working, selected: recording }}
-      disabled={(disabled && !recording) || working}
-      delayLongPress={380}
-      onLongPress={() => begin(false)}
-      onPress={locked ? () => begin(true) : undefined}
-      onAccessibilityTap={() => begin(true)}
-      onPressOut={onPressOut} hitSlop={6}
+      disabled={(disabled && !recording && !locked) || working}
+      onPress={toggle} hitSlop={6}
       style={(disabled && !recording) ? styles.disabled : undefined}>
       <View style={[styles.pill, recording && styles.pillLive]}>
         {working

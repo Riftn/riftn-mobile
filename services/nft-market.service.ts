@@ -123,7 +123,16 @@ export interface WalletNft {
 }
 
 export interface NftDetail {
-  nft: { contract: string; tokenId: string; name: string | null; image: string | null; collectionName: string | null; standard?: string };
+  nft: {
+    contract: string;
+    tokenId: string;
+    name: string | null;
+    image: string | null;
+    collectionName: string | null;
+    standard?: string;
+    /** The NFT's traits from its metadata (e.g. Power, Background). */
+    attributes?: { trait: string; value: string }[];
+  };
   chainId: number;
   isDehub: boolean;
   listings: MarketOrder[];
@@ -236,6 +245,8 @@ export interface CollectedNft extends WalletNft {
   chainId: number;
   /** A Riftn post minted as an NFT: tokenId is the post. */
   riftnPost?: boolean;
+  /** When it was minted (ISO), where the chain data has it. */
+  mintedAt?: string | null;
 }
 
 export interface CollectedPage {

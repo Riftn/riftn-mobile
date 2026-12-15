@@ -1,6 +1,7 @@
 import ReplyThreadSettings from "../components/Notifications/ReplyThreadSettings";
 import NotificationMuteSheet, { canOpenNotificationMute } from "../components/Notifications/NotificationMuteSheet";
 import PrimaryButton from "../components/ui/PrimaryButton";
+import SwipeableRow, { type SwipeAction } from "../components/common/SwipeableRow";
 import { deleteNotificationIds } from "../libs/delete-notifications";
 import { formatCount } from "../libs/format-count";
 import SkeletonBlock from '../components/Feed/SkeletonBlock';
@@ -20,6 +21,7 @@ import {
   Platform,
   UIManager,
   InteractionManager,
+  AppState,
 } from "react-native";
 
 import { DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
@@ -895,6 +897,17 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
     });
   }, [marking, markOpacity, markScale, finishMarkRead]);
 
+  // Swipe an unread row right to left to mark it read (Requests d18c42bf):
+  // the dot alone was a small target and a near miss opened the row.
+  const swipeActions = useMemo<SwipeAction[]>(() => item.read || selecting ? [] : [{
+    key: 'read',
+    label: t('notifications.markAsRead'),
+    icon: 'checkmark-done',
+    color: 'hsla(240, 4%, 34%, 1)',
+    instant: true,
+    onPress: handleMarkRead,
+  }], [item.read, selecting, t, handleMarkRead]);
+
   return (
     <>
     {!!groupLabel && (
@@ -911,6 +924,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
         if (!clearingRef.current) measuredHeight.value = e.nativeEvent.layout.height;
       }}
     >
+      <SwipeableRow actions={swipeActions} backgroundClassName="bg-transparent">
       <TouchableOpacity
         onPress={selecting ? () => onSelect?.(item._id) : clickable ? () => onPress(item) : undefined}
         onLongPress={() => {
@@ -944,10 +958,12 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
             onPress={handleMarkRead}
             accessibilityRole="button"
             accessibilityLabel={t('notifications.markAsRead')}
-            hitSlop={{ top: 10, bottom: 10, left: 6, right: 4 }}
-            style={{ position: 'absolute', left: 0, top: 19, width: 18, height: 24, alignItems: 'center', justifyContent: 'center' }}
+            // The whole strip left of the avatar, avatar height, takes the tap:
+            // a near miss used to open the row instead.
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 0 }}
+            style={{ position: 'absolute', left: 0, top: 8, width: 18, height: 54, zIndex: 2, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Animated.View style={[{ width: 7, height: 7, borderRadius: 4, backgroundColor: dotColor }, markButtonStyle]} />
+            <Animated.View style={[{ width: 8, height: 8, borderRadius: 4, backgroundColor: dotColor }, markButtonStyle]} />
           </TouchableOpacity>
         )}
         {/* Avatar or Icon — tap opens the person shown, also on a grouped
@@ -1336,6 +1352,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
           </View>
         )}
       </TouchableOpacity>
+      </SwipeableRow>
 
       {muteSheetOpen && (
         <NotificationMuteSheet
@@ -2341,6 +2358,19 @@ const NotificationScreen = () => {
     };
   }, [onSocketEvent, walletAddress]);
 
+  // Back from the background: re-read page one. Rows deleted or read on
+  // another device stayed on this one until the drawer was reopened
+  // (Requests b36c561f).
+  useEffect(() => {
+    if (!walletAddress) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      tabFetchedAtRef.current.clear();
+      fetchNotificationsRef.current(true, { live: true });
+    });
+    return () => subscription.remove();
+  }, [walletAddress]);
+
   const hasFetchedRef = useRef(!!cached || !!cachedAll);
 
   useFocusEffect(
@@ -2406,6 +2436,15 @@ const NotificationScreen = () => {
   const selectableIds = useMemo(() => filteredNotifications.map(row => row._id), [filteredNotifications]);
   const selectedIds = selection ? selectableIds.filter(id => selection.has(id)) : [];
   const allShownSelected = selectableIds.length > 0 && selectedIds.length === selectableIds.length;
+  // Every loaded row picked on the unfiltered list while older pages remain:
+  // deleting just those let the older ones surface straight after (Requests
+  // 1618c2ba). Delete then clears the whole history on the server instead.
+  const deleteAllMode = allShownSelected && hasMore && selectedFilter === 'all' && !searchQuery;
+  const requestClearAllFromSelection = () => {
+    if (!walletAddress || clearingRef.current) return;
+    setClearFailed(false);
+    setClearConfirmation({ wallet: walletAddress, through: Date.now() });
+  };
   const deleteSelected = async () => {
     const wallet = walletAddress;
     if (!wallet || !selectedIds.length || deleting.current) return;
@@ -2609,6 +2648,7 @@ const NotificationScreen = () => {
       setHasMore(false);
       void fetchNotificationsRef.current(true);
       setClearConfirmation(null);
+      setSelection(null);
       toastSuccess(t("notifications.clearAllSuccess"));
     } catch (error) {
       log.error("clear notifications failed", error);
@@ -2802,17 +2842,22 @@ const NotificationScreen = () => {
             />
           ) : undefined}
           tabs={selection ? (
-            <View className="flex-row flex-wrap items-center justify-end gap-2 px-3 py-2">
-              <PrimaryButton neutral size="sm" hitSlop={4} disabled={isDeleting}
+            // One line that fits the 36pt pill row. It used to wrap onto a
+            // second line on a 390pt iPhone and the pill clipped both
+            // (Requests 8095b1ac): Cancel is now the X key and labels shrink.
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6, height: 36, paddingRight: 4 }}>
+              <PrimaryButton neutral compact size="icon" icon="X" hitSlop={4} disabled={isDeleting}
                 title={t('common.cancel', 'Cancel')} onPress={() => setSelection(null)} />
-              <PrimaryButton neutral size="sm" hitSlop={4} disabled={isDeleting || !selectableIds.length}
+              <PrimaryButton neutral compact hitSlop={4} disabled={isDeleting || !selectableIds.length}
                 title={allShownSelected ? t('notifications.deselectAll', 'Deselect all') : t('notifications.selectAllShown', 'Select all shown')}
                 onPress={() => setSelection(new Set(allShownSelected ? [] : selectableIds))} />
-              <PrimaryButton size="sm" hitSlop={4} style={{ minWidth: 104 }} disabled={!selectedIds.length} loading={isDeleting}
-                title={selectedIds.length
+              <PrimaryButton compact hitSlop={4} disabled={!selectedIds.length && !deleteAllMode} loading={isDeleting || clearingAll}
+                title={deleteAllMode
+                  ? t('notifications.clearAllAction', 'Clear all')
+                  : selectedIds.length
                   ? t('notifications.deleteSelection', { selected: formatCount(selectedIds.length), defaultValue: 'Delete ({{selected}})' })
                   : t('common.delete', 'Delete')}
-                onPress={() => void deleteSelected()} />
+                onPress={() => deleteAllMode ? requestClearAllFromSelection() : void deleteSelected()} />
             </View>
           ) : (
             <TypeTabs

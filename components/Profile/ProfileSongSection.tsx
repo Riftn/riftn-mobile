@@ -19,6 +19,7 @@ import { AuthService } from "../../services/auth.service";
 import { getAccountProfile } from "../../services/user.service";
 import { toastError, toastSuccess } from "../../libs/toast";
 import {
+  PROFILE_SONG_KEY,
   profileSongFromSound,
   profileSongPartLabel,
   readProfileSong,
@@ -42,7 +43,9 @@ export default function ProfileSongSection() {
     try {
       const account = await getAccountProfile(user.address);
       const merged = withProfileSong((account?.customs ?? user?.customs) as Record<string, unknown> | undefined, next);
-      await AuthService.updateProfile({ customs: JSON.stringify(merged) });
+      // Removing says so out loud: the server keeps a song an older copy of
+      // customs merely left out, so only an explicit "" clears it.
+      await AuthService.updateProfile({ customs: JSON.stringify(next ? merged : { [PROFILE_SONG_KEY]: "", ...merged }) });
       await patchUser({ customs: merged } as any);
       if (done) toastSuccess(done);
     } catch {

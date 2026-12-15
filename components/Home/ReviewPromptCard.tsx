@@ -20,6 +20,7 @@ import { useOnboarding } from "../../context/OnboardingChecklistContext";
 import { useActiveScreenEffect } from "../../hooks/useScreenActivity";
 import { TAB_BAR_CONTENT_INSET } from "../../navigation/tabBarLayout";
 import { dismissReviewCard, noteHomeVisitDay, openStoreReviewPage, shouldShowReviewCard } from "../../libs/review-prompt";
+import { useStoreUpdate } from "../../libs/storeUpdate";
 
 // Let Home settle (feed, stories, any launch sheet) before anything slides in.
 const SHOW_AFTER_MS = 6000;
@@ -31,6 +32,8 @@ const ReviewPromptCard: React.FC = () => {
   const onboarding = useOnboarding();
   const onboardingUp = !!onboarding && (onboarding.loading || onboarding.shouldOffer || (onboarding.active && !!onboarding.progress));
   const [visible, setVisible] = useState(false);
+  // The store-update card takes this spot while it is up; never both at once.
+  const updateUp = !!useStoreUpdate(false);
 
   useActiveScreenEffect(() => {
     if (!isSignedIn) return;
@@ -49,7 +52,7 @@ const ReviewPromptCard: React.FC = () => {
     };
   }, [isSignedIn, onboardingUp]);
 
-  if (!visible || !isSignedIn || onboardingUp) return null;
+  if (!visible || !isSignedIn || onboardingUp || updateUp) return null;
 
   const storeName = Platform.OS === "ios" ? t("reviewCard.appStore", "App Store") : t("reviewCard.googlePlay", "Google Play");
 
