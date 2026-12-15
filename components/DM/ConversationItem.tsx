@@ -187,7 +187,7 @@ const ConversationItemComponent: React.FC<ConversationItemProps> = ({
     // must never show its envelope.
     if (last.undecryptable || isEncryptedContent(last.content)) {
       return {
-        previewText: withPrefix(`🔒 ${t("messages.cannotDecrypt")}`),
+        previewText: withPrefix(`🔒 ${t("messages.encryptedPreview")}`),
         previewIcon: null,
       };
     }

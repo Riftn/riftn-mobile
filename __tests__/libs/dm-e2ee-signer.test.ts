@@ -13,7 +13,7 @@ jest.mock('../../libs/wallet-relay', () => ({
 }));
 
 import { Buffer } from 'buffer';
-import { setupIdentity, unloadIdentity } from '../../libs/dm-e2ee/keys';
+import { getIdentity, setupIdentity, unloadIdentity } from '../../libs/dm-e2ee/keys';
 import { encryptionSignMessage } from '../../libs/dm-e2ee/crypto';
 
 const address = '0x1111111111111111111111111111111111111111';
@@ -50,4 +50,13 @@ it('changes parameter order only when the wallet reports invalid parameters', as
   });
   await setupIdentity(address);
   expect(mockRequest).toHaveBeenLastCalledWith({ method: 'personal_sign', params: [address, encoded] });
+});
+
+it('requests a history signature without rotating the active identity', async () => {
+  await setupIdentity(address);
+  const before = getIdentity();
+  mockRequest.mockImplementation(async ({ method }) => method === 'eth_accounts' ? [address] : '0x' + '22'.repeat(65));
+  await setupIdentity(address, undefined, true);
+  expect(mockRequest.mock.calls.filter(([arg]) => arg.method === 'personal_sign')).toHaveLength(2);
+  expect(getIdentity()).toEqual(before);
 });

@@ -11,9 +11,11 @@ import React, { memo } from "react";
 import { View, Text, ActivityIndicator, Pressable } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
+import { DmDecryptButton } from "./DmDecryptButton";
 import Icon from "../ui/Icon";
 import { PageEmpty, KitButton, ThemeIcon } from "../page/PageKit";
 import { useAppTheme } from "../../context/ThemeContext";
+import { formatCount } from "../../libs/format-count";
 import { LIGHT_INK } from "../../theme/colors";
 import type { DmEncryptionStatus } from "../../libs/dm-e2ee/setup";
 
@@ -67,18 +69,22 @@ const DmLockedStateComponent: React.FC<DmLockedStateProps> = ({ status, busy, pe
 
 export default memo(DmLockedStateComponent);
 
-/** One quiet line standing in for a run of lines encrypted for another device. */
-export const DmUndecryptableRun = memo(function DmUndecryptableRun({ count, onExpand }: { count: number; onExpand: () => void }) {
-  const { t } = useTranslation();
+export const DmUndecryptableRun = memo(function DmUndecryptableRun({ count, onExpand, onDecrypt, busy }: {
+  count: number;
+  onExpand: () => void;
+  onDecrypt: () => void;
+  busy: boolean;
+}) {
+  const { isLight } = useAppTheme();
+  const ink = isLight ? LIGHT_INK : "#F4F4F5";
   return (
-    <Pressable accessibilityRole="button" onPress={onExpand} hitSlop={8} className="flex-row items-center px-4 my-3">
-      <View className="flex-1 h-px bg-theme-neutrals-800" />
-      <Icon name="Lock" size={11} color="#A6A9AC" />
-      <Text className="text-[12px] text-theme-neutrals-400 mx-1.5">
-        {t("messages.undecryptableRun", { count, defaultValue: "{{count}} messages can't be opened on this device" })}
-      </Text>
-      <Icon name="ChevronDown" size={14} color="#A6A9AC" />
-      <View className="flex-1 h-px bg-theme-neutrals-800" />
-    </Pressable>
+    <View className="flex-row items-center justify-center my-3">
+      <DmDecryptButton grouped ink={ink} onDecrypt={onDecrypt} busy={busy} />
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: false }} onPress={onExpand}
+        className="min-h-[44px] flex-row items-center px-3">
+        <Text style={{ color: ink }}>{formatCount(count)}</Text>
+        <Icon name="ChevronDown" size={14} color={ink} />
+      </Pressable>
+    </View>
   );
 });
