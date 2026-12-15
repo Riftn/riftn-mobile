@@ -1,3 +1,4 @@
+import { keepChatTurn } from './keep-chat-turn';
 import env from '../config/env';
 import { getDhbPricePayload } from '../libs/dhbPrice';
 import { createLogger } from '../libs/logger';
@@ -628,7 +629,7 @@ export function isPaymentRequired(error: unknown): boolean {
  * of anything the user attached — into the prompt payload on every turn.
  */
 export function toChatTurns(messages: AIChatMessage[]): AIChatMessage[] {
-  return messages.map(({ role, content }) => ({ role, content }));
+  return messages.filter(keepChatTurn).map(({ role, content }) => ({ role, content }));
 }
 
 export async function sendAIChat(request: AIChatRequest): Promise<AIChatResponse> {
