@@ -1,4 +1,5 @@
 import { FLICK_MIN, FLICK_SPEED } from "../Chat/SwipeToReply";
+import { DmDecryptButton } from "./DmDecryptButton";
 import RoundVideoNote from "./RoundVideoNote";
 import { usePerfProbe } from "../../libs/perfTrace";
 import { outsideImage } from "../../libs/outside-image";
@@ -339,6 +340,8 @@ interface MessageBubbleProps {
   onToggleReaction?: (message: DmMessage, emoji: string, addOnly?: boolean) => void;
   /** The other person in a one-to-one chat, so a call card can call them back. */
   callPeerAddress?: string;
+  onDecrypt?: () => void;
+  decrypting?: boolean;
   /** Answer a view-once / on-open photo you got with the camera (a reply to it). */
   onCameraReply?: (message: DmMessage) => void;
 }
@@ -361,6 +364,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
   onToggleReaction,
   callPeerAddress,
   onCameraReply,
+  onDecrypt,
+  decrypting = false,
 }) => {
   usePerfProbe("MessageBubble");
   const { t: _copy } = _useCopy();
@@ -1515,16 +1520,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
               )
             )}
 
-            {/* Encrypted on another device's key — never show the envelope */}
             {message.undecryptable && (
-              <View className="flex-row items-center gap-1.5 px-3 pt-2.5 pb-0.5">
-                <Icon name="Lock" size={12} color={isMine ? "rgba(255,255,255,0.5)" : "#A6A9AC"} />
-                <Text
-                  className={`text-[14px] italic ${isMine ? "text-white/60" : "text-theme-neutrals-400"}`}
-                >
-                  {t("messages.cannotDecrypt")}
-                </Text>
-              </View>
+              <DmDecryptButton onDecrypt={onDecrypt} busy={decrypting} onLongPress={handleLongPress}
+                ink={isMine || !lightTheme ? "#FFFFFF" : "#18181B"} />
             )}
 
             {/* Payment badge — "Sent with X DHB" for paid / tipped messages */}
