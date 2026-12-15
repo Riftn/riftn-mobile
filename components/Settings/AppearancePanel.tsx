@@ -66,7 +66,7 @@ import { toastSuccess } from '../../libs/toast';
 const AppearancePanel: React.FC = () => {
   const { t } = useTranslation();
   const prefs = useAppPrefs();
-  const { colors } = useAppTheme();
+  const { colors, themeChoice } = useAppTheme();
   const { pref: dataSaverPref } = useDataSaver();
   const highQuality = useHighQualityImages();
   const { shortsEnabled, setShortsEnabled, saving: savingShorts } = useShortsEnabled();
@@ -149,6 +149,7 @@ const AppearancePanel: React.FC = () => {
     { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
     { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
   ];
+  const navCentre = prefs.navCentre === 'theme' ? (themeChoice === 'colourful' ? 'camera' : 'plus') : prefs.navCentre;
   const navCentreOptions = [
     { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
     { value: 'camera', label: t('settings.navCentreCamera', 'Camera'), description: t('settings.navCentreCameraDesc', 'A camera. Tapping it still opens Create') },
@@ -376,10 +377,10 @@ const AppearancePanel: React.FC = () => {
         )}
         <SettingsAnchor id="bottom-bar-middle">
           <SettingsLinkRow
-            icon={prefs.navCentre === 'camera' ? 'Camera' : 'Plus'}
+            icon={navCentre === 'camera' ? 'Camera' : 'Plus'}
             label={t('settings.navCentre', 'Middle button')}
             description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
-            value={navCentreOptions.find((o) => o.value === prefs.navCentre)?.label}
+            value={navCentreOptions.find((o) => o.value === navCentre)?.label}
             onPress={() => setNavCentreModalVisible(true)}
           />
         </SettingsAnchor>
@@ -599,7 +600,7 @@ const AppearancePanel: React.FC = () => {
         visible={navCentreModalVisible}
         onClose={() => setNavCentreModalVisible(false)}
         title={t('settings.navCentre', 'Middle button')}
-        value={prefs.navCentre}
+        value={navCentre}
         options={navCentreOptions}
         onSelect={(value) => {
           if (value === 'plus' || value === 'camera') setAppPref('navCentre', value);
