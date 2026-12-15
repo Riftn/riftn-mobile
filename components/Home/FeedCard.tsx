@@ -538,7 +538,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   // Live window width, so split-screen and unfolding resize the card instead
   // of keeping the width the app started with.
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
-  const { isMinimal, skin, theme, isLight } = useAppTheme();
+  const { isMinimal, skin, theme, isLight, themeChoice } = useAppTheme();
+  const colourful = themeChoice === "colourful";
   // Settings > Post separator > Thin line: no bento, one line between posts,
   // and the content moves out to where the bento's edge was. Only where the
   // card would otherwise be a bento.
@@ -2867,8 +2868,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             paddingVertical: 18, paddingHorizontal: 0,
             borderBottomWidth: hideDivider ? 0 : 1, borderBottomColor: isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)',
           } : skin ? [skin.card, { padding: 12, marginVertical: 6 }, frosted && { backgroundColor: 'transparent' }] : {
-            borderWidth: 1, borderColor: isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)', borderRadius: FEED_BENTO_RADIUS,
-            backgroundColor: theme === 'system' ? 'transparent' : 'rgba(255,255,255,0.03)',
+            borderWidth: 1, borderColor: colourful ? '#57468d' : isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)', borderRadius: FEED_BENTO_RADIUS,
+            backgroundColor: colourful ? '#211a50' : theme === 'system' ? 'transparent' : 'rgba(255,255,255,0.03)',
             padding: 12, marginVertical: 6,
           }}
         >
@@ -3462,10 +3463,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         // System keeps only the thin outline; in System Light it is a thin
         // grey line (white on white made the card edge disappear).
         borderWidth: 1,
-        borderColor: isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)',
+        borderColor: colourful ? '#57468d' : isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)',
         // Transparent also keeps the
         // control-material pass from repainting this card as a grey button.
-        backgroundColor: theme === 'system'
+        backgroundColor: colourful ? '#211a50' : theme === 'system'
           ? 'transparent'
           : 'rgba(255,255,255,0.03)',
         borderRadius: FEED_BENTO_RADIUS,
