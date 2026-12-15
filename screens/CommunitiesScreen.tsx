@@ -281,7 +281,11 @@ const CommunitiesScreen: React.FC = () => {
             return (
               <View className="flex-row items-center" style={colourful ? {
                 marginBottom: 8, borderRadius: 18, borderWidth: 1,
-                borderColor: starred ? "#ba8b48" : "#56458a", backgroundColor: "#251d4a",
+                borderColor: starred ? "#ba8b48" : "#56458a",
+                backgroundColor: starred ? "#302044" : "#251d4a",
+                boxShadow: starred
+                  ? "inset 0 1px 0 rgba(255,216,117,0.16), 0 4px 12px rgba(10,6,35,0.28)"
+                  : "inset 0 1px 0 rgba(255,255,255,0.07), 0 3px 9px rgba(10,6,35,0.24)",
               } : undefined}>
                 <View className="flex-1">
                   <CommunityCard

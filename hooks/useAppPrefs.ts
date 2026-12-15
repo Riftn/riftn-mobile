@@ -144,9 +144,9 @@ export interface AppPrefs {
   postHeart: boolean;
   /** Bottom bar in the theme's colours, or gold (rim, icons, glow). Theme by default. */
   navBarColour: 'theme' | 'gold' | 'badge';
-  /** The bottom bar's middle Create button shows a + or a camera. Plus by default. */
+  /** The bottom bar's middle Create button uses the theme default unless an icon was selected. */
   navShrink: boolean;
-  navCentre: 'theme' | 'plus' | 'camera';
+  navCentre: 'theme' | 'plus' | 'camera' | 'riftn';
   /** Group, channel and community chats listed in Messages. On by default. */
   messagesGroups: boolean;
 }
@@ -285,7 +285,7 @@ function init() {
         postHeart: parseBool(get('postHeart'), DEFAULT_APP_PREFS.postHeart),
         navBarColour: get('navBarColour') === 'gold' ? 'gold' : get('navBarColour') === 'badge' ? 'badge' : 'theme',
         navShrink: parseBool(get('navShrink'), DEFAULT_APP_PREFS.navShrink),
-        navCentre: get('navCentre') === 'camera' ? 'camera' : get('navCentre') === 'plus' ? 'plus' : 'theme',
+        navCentre: get('navCentre') === 'riftn' ? 'riftn' : get('navCentre') === 'camera' ? 'camera' : get('navCentre') === 'plus' ? 'plus' : 'theme',
         messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
         postLanding: (() => {
           const stored = get('postLanding');
