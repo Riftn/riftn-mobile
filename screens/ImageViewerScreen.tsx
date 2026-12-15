@@ -49,6 +49,8 @@ const DISMISS_THRESHOLD = 90;
 const DISMISS_FLICK = 500;
 /** Swipe back: a sideways drag a fifth of the way across closes it. */
 const BACK_SWIPE_SHARE = 0.2;
+/** A pinch that ends below this zoom snaps back to the whole photo. */
+const ZOOM_SNAP_BACK = 1.2;
 
 const normalizeImageUri = (item: any): string => {
   if (!item) return "";
@@ -80,6 +82,7 @@ const ZoomableImage = memo(
     height: SCREEN_H,
     onZoomChange,
     onTap,
+    onDismiss,
   }: {
     uri: string;
     preview?: string;
@@ -87,6 +90,8 @@ const ZoomableImage = memo(
     height: number;
     onZoomChange?: (zoomed: boolean) => void;
     onTap?: () => void;
+    /** A zoomed photo dragged down past its top edge closes the viewer. */
+    onDismiss?: () => void;
   }) => {
     const [loaded, setLoaded] = useState(false);
     const showPreview = !loaded && !!preview && preview !== uri;
@@ -152,7 +157,10 @@ const ZoomableImage = memo(
         scale.value = newScale;
       })
       .onEnd(() => {
-        if (scale.value <= 1.05) {
+        // A slight pinch snaps back to the whole photo. Left at 1.1x it kept
+        // the viewer "zoomed": the drag only moved the photo about and a swipe
+        // down never closed it (Requests: swipe down to close photo post).
+        if (scale.value <= ZOOM_SNAP_BACK) {
           scale.value = withTiming(1, { duration: 200 });
           offsetX.value = withTiming(0, { duration: 200 });
           offsetY.value = withTiming(0, { duration: 200 });
@@ -205,7 +213,7 @@ const ZoomableImage = memo(
         offsetX.value = savedOffsetX.value + e.translationX;
         offsetY.value = savedOffsetY.value + e.translationY;
       })
-      .onEnd(() => {
+      .onEnd((e) => {
         const maxX = Math.max(
           0,
           (SCREEN_W * scale.value - SCREEN_W) / 2,
@@ -214,6 +222,12 @@ const ZoomableImage = memo(
           0,
           (SCREEN_H * scale.value - SCREEN_H) / 2,
         );
+        // Pulled down past the photo's top edge: close, as at 1x.
+        const pastTop = offsetY.value - maxY;
+        if (onDismiss && (pastTop > DISMISS_THRESHOLD || (e.velocityY > DISMISS_FLICK && pastTop > 24))) {
+          runOnJS(onDismiss)();
+          return;
+        }
         offsetX.value = withSpring(
           Math.max(-maxX, Math.min(maxX, offsetX.value)),
           { damping: 20, stiffness: 200 },
@@ -540,9 +554,10 @@ export const ImageViewer = ({ params, onClose }: { params: any; onClose: () => v
         height={SCREEN_H}
         onZoomChange={handleZoomChange}
         onTap={toggleChrome}
+        onDismiss={closeViewer}
       />
     ),
-    [handleZoomChange, toggleChrome, previews, SCREEN_W, SCREEN_H],
+    [handleZoomChange, toggleChrome, closeViewer, previews, SCREEN_W, SCREEN_H],
   );
 
   const keyExtractor = useCallback((_: string, i: number) => `img-${i}`, []);
