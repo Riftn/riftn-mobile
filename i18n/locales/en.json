@@ -4866,6 +4866,26 @@
     "loadMorePosts": "Load more posts",
     "playAdVideo": "Play ad video"
   },
+  "peerBuy": {
+    "title": "Peer · USDC on Base",
+    "note": "Estimates only. Checkout is unavailable.",
+    "amount": "Amount in USD",
+    "check": "Check rate",
+    "loading": "Checking…",
+    "fee": "Includes a {{fee}} USDC fee.",
+    "stake": "This offer also requires a security deposit.",
+    "empty": "No matching offer. Try another amount or app.",
+    "error": "Couldn’t load rates. Try again.",
+    "expired": "Rate expired. Check again.",
+    "status": "Check verification",
+    "cancel": "Cancel",
+    "working": "Checking with Peer…",
+    "verified": "Account verified for this wallet.",
+    "missing": "No current verification for this wallet.",
+    "failed": "Verification failed. Check the account and try again.",
+    "locked": "Unlock or reconnect your Riftn wallet.",
+    "mobile": "Link on Riftn web with PeerAuth and the same wallet. Checking shares your signing address with Peer."
+  },
   "buyCoins": {
     "title": "Buy Coins",
     "network": "Network",

@@ -4692,6 +4692,26 @@
     "payDhb": "Payer {{amount}} tokens",
     "topUpExplanation": "Vos tokens sont transférés sur la chaîne à la trésorerie publicitaire Riftn, puis votre solde est crédité après une vérification indépendante sur la chaîne."
   },
+  "peerBuy": {
+    "title": "Peer · USDC sur Base",
+    "note": "Estimations uniquement. Achat indisponible.",
+    "amount": "Montant en USD",
+    "check": "Voir le taux",
+    "loading": "Recherche…",
+    "fee": "Frais de {{fee}} USDC inclus.",
+    "stake": "Cette offre exige aussi un dépôt de garantie.",
+    "empty": "Aucune offre. Essayez un autre montant ou une autre application.",
+    "error": "Taux indisponible. Réessayez.",
+    "expired": "Taux expiré. Relancez la recherche.",
+    "status": "Vérifier le statut",
+    "cancel": "Annuler",
+    "working": "Vérification auprès de Peer…",
+    "verified": "Compte vérifié pour ce portefeuille.",
+    "missing": "Aucune vérification valide pour ce portefeuille.",
+    "failed": "Échec de la vérification. Vérifiez le compte et réessayez.",
+    "locked": "Déverrouillez ou reconnectez votre portefeuille Riftn.",
+    "mobile": "Liez le compte sur Riftn web avec PeerAuth et le même portefeuille. La consultation transmet votre adresse de signature à Peer."
+  },
   "buyCoins": {
     "title": "Acheter des jetons",
     "network": "Réseau",
