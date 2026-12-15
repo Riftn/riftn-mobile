@@ -45,6 +45,7 @@ export default function PillTabs<T extends string>({
   const placed = useRef(false);
   const scrollRef = useRef<ScrollView>(null);
   const beforeWidth = useRef(0);
+  const viewportWidth = useRef(0);
 
   const place = useCallback((animate: boolean) => {
     const box = boxes.current.get(value);
@@ -60,7 +61,9 @@ export default function PillTabs<T extends string>({
     }
     placed.current = true;
     setReady(true);
-    scrollRef.current?.scrollTo({ x: Math.max(0, beforeWidth.current + box.x - 48), animated: animate });
+    // Leave a glimpse of the previous tab only when the selected one still fits.
+    const inset = Math.min(48, Math.max(0, viewportWidth.current - box.w));
+    scrollRef.current?.scrollTo({ x: Math.max(0, beforeWidth.current + box.x - inset), animated: animate });
   }, [value, x, w]);
 
   useEffect(() => { place(true); }, [place]);
@@ -76,6 +79,10 @@ export default function PillTabs<T extends string>({
   return (
     <ScrollView
       ref={scrollRef}
+      onLayout={(event) => {
+        viewportWidth.current = event.nativeEvent.layout.width;
+        place(false);
+      }}
       horizontal
       showsHorizontalScrollIndicator={false}
       style={styles.scroll}
