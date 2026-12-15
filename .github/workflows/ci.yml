@@ -16,7 +16,7 @@ env:
 
 jobs:
   # Typecheck and tests share one runner and one install. They were two jobs,
-  # and `cache: npm` caches the download but not node_modules — so a dependency
+  # and `cache: npm` caches the download but not node_modules â€” so a dependency
   # tree this size paid the install twice per run to buy parallelism that a
   # 20-file suite does not need.
   verify:
@@ -50,7 +50,7 @@ jobs:
 
       # A key added to en.json and nowhere else renders in English for every
       # other language: fallbackLng swallows it, so nothing throws and nobody
-      # notices. orphan-baseline.json is the backlog being worked through — a
+      # notices. orphan-baseline.json is the backlog being worked through â€” a
       # key outside it is a feature that shipped English-only, and fails here.
       - name: Verify production routing
         run: node scripts/production-routing.mjs
@@ -91,7 +91,7 @@ jobs:
         run: node scripts/i18n-key-check.mjs
 
       # The check above can only see a key that reaches no locale. It cannot
-      # see text that was never keyed at all — that renders English in all 110
+      # see text that was never keyed at all â€” that renders English in all 110
       # languages and merges green, which is how ~780 of them accumulated. Not
       # through screens anyone skipped: one row at a time, each added to a file
       # that was already translated. literal-baseline.json is that backlog; a
