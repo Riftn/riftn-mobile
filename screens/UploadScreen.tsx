@@ -447,7 +447,7 @@ export default function UploadScreen() {
     const hidden = Keyboard.addListener("keyboardDidHide", () => setKeysUp(false));
     return () => { shown.remove(); hidden.remove(); };
   }, []);
-  const { drafts, saveDraft, deleteDraft } = useDrafts(authUser?.address);
+  const { saveDraft, deleteDraft } = useDrafts(authUser?.address);
 
   const avatarUri = useMemo(
     () => getAvatarUrl(authUser?.avatarImageUrl),
@@ -3308,19 +3308,52 @@ export default function UploadScreen() {
       <GestureDetector gesture={dismissPan}>
         <View className="flex-row items-center justify-center pt-2 pb-1" collapsable={false}>
           <View className="w-10 h-1 rounded-full bg-white/30" />
+        </View>
+      </GestureDetector>
+      <View className="flex-row items-center justify-between pl-4 pr-1.5">
+        <Avatar
+          uri={
+            avatarUri && avatarUri !== "default-avatar"
+              ? avatarUri
+              : undefined
+          }
+          size={40}
+          name={authUser?.displayName}
+        />
+
+        <View className="flex-row items-center">
+          {!isQuoteMode && !isLiveMode && !isStageMode && (
+            <TouchableOpacity
+              onPress={() => setShowScheduleSheet(true)}
+              className="w-10 h-10 items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
+            >
+              <Icon name="Calendar" size={18} color={composerSchedule ? "#fbbf24" : "rgba(255,255,255,0.7)"} />
+            </TouchableOpacity>
+          )}
+          {!activeIsUploading && (
+            <TouchableOpacity
+              onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
+              className="w-10 h-10 items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel={t("settings.drafts")}
+            >
+              <Icon name="Save" size={18} color="rgba(255,255,255,0.7)" />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             onPress={handleClose}
             disabled={postInFlight}
-            className="absolute left-3 top-1 w-9 h-9 items-center justify-center"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            className="w-10 h-10 items-center justify-center"
             accessibilityRole="button"
             accessibilityLabel={t("common.close")}
           >
-            <Icon name="X" size={20} color="#fff" />
+            <Icon name="X" size={20} color="rgba(255,255,255,0.7)" />
           </TouchableOpacity>
         </View>
-      </GestureDetector>
-      {!isQuoteMode && <View className="flex-row items-center justify-center px-4 pt-5 pb-2" style={{ gap: 12 }}>
+      </View>
+      {!isQuoteMode && <View className="flex-row items-center justify-center px-4 pt-2 pb-1 flex-wrap" style={{ gap: 12 }}>
         <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: !isLiveMode && !isStageMode && !articleMode }}
           onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setArticleMode(false); if (!comicMode) setShowTitle(false); }}>
           <Text className={!isLiveMode && !isStageMode && !articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("screens.post")}</Text>
@@ -3351,64 +3384,7 @@ export default function UploadScreen() {
         scrollEventThrottle={16}
       >
         <Pressable className="flex-1" onPress={Keyboard.dismiss} accessible={false}>
-        <View className="px-4 pt-4">
-          {/* Match web's composer header exactly: identity on the left, then
-              schedule and drafts on the right. The editor starts below
-              this row and owns the full width. */}
-          <View className="flex-row items-center justify-between">
-            <Avatar
-              uri={
-                avatarUri && avatarUri !== "default-avatar"
-                  ? avatarUri
-                  : undefined
-              }
-              size={40}
-              name={authUser?.displayName}
-            />
-
-            <View className="flex-row items-center gap-2">
-              {!isQuoteMode && !isLiveMode && !isStageMode && (
-                <TouchableOpacity
-                  onPress={() => setShowScheduleSheet(true)}
-                  activeOpacity={0.7}
-                  className="w-9 h-9 rounded-xl items-center justify-center border"
-                  style={{
-                    backgroundColor: composerSchedule ? "rgba(245,158,11,0.2)" : "rgba(255,255,255,0.1)",
-                    borderColor: composerSchedule ? "rgba(245,158,11,0.4)" : "rgba(255,255,255,0.2)",
-                  }}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
-                >
-                  <Icon name="Calendar" size={16} color="#fff" />
-                </TouchableOpacity>
-              )}
-
-              {!activeIsUploading && (
-                <TouchableOpacity
-                  onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
-                  activeOpacity={0.7}
-                  className="w-9 h-9 rounded-xl bg-white/10 items-center justify-center border border-white/20"
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("settings.drafts")}
-                >
-                  <Icon name="Save" size={16} color="#fff" />
-                  {drafts.length > 0 && (
-                    <View
-                      className="absolute h-4 rounded-full bg-white items-center justify-center"
-                      style={{ top: -4, right: -4, minWidth: 16, paddingHorizontal: 3 }}
-                    >
-                      <Text className="text-black font-bold" style={{ fontSize: 10 }}>
-                        {drafts.length > 9 ? "9+" : drafts.length}
-                      </Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-
+        <View className="px-4 pt-1">
           {(isLiveMode || isStageMode) && (
             // One two-part switch, both halves the same size, so picking a
             // time never moves or resizes anything. The chosen time shows in
