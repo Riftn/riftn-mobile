@@ -8,7 +8,7 @@ import { usePlaybackWait } from '../../hooks/usePlaybackWait';
 import React, { memo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
-import { ButtonLoader } from "../DeHubLoader";
+import LiveBufferRing from "./LiveBufferRing";
 
 interface Props {
   uri?: string | null;
@@ -33,7 +33,7 @@ const LiveLoadingPoster: React.FC<Props> = ({ uri }) => {
           <View style={[StyleSheet.absoluteFill, styles.dim]} />
         </>
       ) : null}
-      {showLoader && <ButtonLoader size={28} />}
+      {showLoader && <LiveBufferRing />}
     </View>
   );
 };

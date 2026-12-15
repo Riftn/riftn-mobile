@@ -15,6 +15,7 @@ import {
 } from '../theme/colors';
 import { getThemeSkin, type ThemeSkin } from '../theme/skins';
 import { canvasPageBackground } from '../theme/pageBackground';
+import { scrollerColor } from '../theme/scrollerColors';
 import { themeAccent, tintSkin, type Rgb } from '../theme/themeColor';
 import { setNavigationBarDarkIcons } from '../modules/system-bars';
 import { HALLOWEEN_THEME, isHalloweenDay, msUntilLocalMidnight } from '../libs/halloweenOverride';
@@ -233,7 +234,7 @@ function hexTriplet(hex: string): string {
  */
 const SKIN_ROOT_VARS = new Map<string, ReturnType<typeof vars>>();
 function skinRootVars(theme: AppThemeName, skin: ThemeSkin) {
-  const key = `${theme}:${skin.page}`;
+  const key = `${theme}:${skin.page}:${skin.tabIconActive}`;
   let v = SKIN_ROOT_VARS.get(key);
   if (!v) {
     const page = hexTriplet(skin.page);
@@ -248,6 +249,11 @@ function skinRootVars(theme: AppThemeName, skin: ThemeSkin) {
       '--radius-2xl': r ? 0 : 14,
       '--radius-3xl': r ? 0 : 21,
       '--radius-full': r ? 0 : 9999,
+      ...(theme === 'scroller' ? {
+        '--color-theme-accent': hexTriplet(skin.tabIconActive),
+        '--color-theme-accent-secondary': hexTriplet(skin.tabIconActive),
+        '--color-theme-accent-foreground': '0 0 0',
+      } : {}),
       '--color-theme-background': page,
       '--color-theme-neutrals-900': page,
       '--color-zinc-950': page,
@@ -283,9 +289,13 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // greys around as they render (libs/jsx/tone.js), so they get System's
   // colours here. `pageColors` is for what paints outside React: the status
   // bar, the window behind the app, the navigator's theme.
-  const colors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : theme);
-  const pageColors = getThemeColors(themeChoice);
   const { themeHues, brandColors } = prefs;
+  const baseColors = getThemeColors(themeChoice === COLOURFUL ? COLOURFUL : theme);
+  const picked = theme === 'scroller' ? scrollerColor(themeHues.scroller).hex : null;
+  const colors = useMemo(() => picked
+    ? { ...baseColors, accent: picked, accentSecondary: picked }
+    : baseColors, [baseColors, picked]);
+  const pageColors = picked ? colors : getThemeColors(themeChoice);
   const accent = useMemo(() => themeAccent(theme, themeHues, brandColors), [theme, themeHues, brandColors]);
   const accentKey = accent.join(',');
   const baseSkin = getThemeSkin(theme);

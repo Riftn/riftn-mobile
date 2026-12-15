@@ -1,7 +1,7 @@
 import { TokenText, TokenWord } from "../common/TokenAmount";
 import { tokenSlot, tokensWord } from "../../libs/token-label";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, ScrollView, Keyboard } from "react-native";
+import { View, Text, TouchableOpacity, TextInput, ActivityIndicator, Image, ScrollView, Linking, Keyboard } from "react-native";
 import Animated, { FadeInDown, ReduceMotion, ZoomIn } from "react-native-reanimated";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
@@ -253,6 +253,9 @@ export const AppTokenSendSheet: React.FC<{ open: boolean; onClose: () => void }>
 function EntryRow({ entry }: { entry: AppTokenEntry }) {
   const { t } = useTranslation();
   const who = personName(entry.counterparty);
+  const receipt = entry.receipt;
+  const url = receipt && /^0x[a-fA-F0-9]{40}$/.test(receipt.contract) && /^[1-9][0-9]{0,77}$/.test(receipt.id)
+    ? `https://bscscan.com/nft/${receipt.contract}/${receipt.id}` : null;
   const label = {
     opening: t("appTokens.kindOpening"),
     send: t("appTokens.kindSent", { name: who }),
@@ -273,6 +276,12 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
         <Text className="text-[11px] text-white/50" numberOfLines={1}>
           {new Date(entry.at).toLocaleString()}{entry.note ? ` · ${entry.note}` : ""}
         </Text>
+        {url && (
+          <TouchableOpacity accessibilityRole="link" className="min-h-[44px] justify-center"
+            onPress={() => { void Linking.openURL(url).catch(() => undefined); }}>
+            <Text className="text-sm text-white underline">{t("postInfo.viewOnExplorer", { explorer: "BscScan" })} ↗</Text>
+          </TouchableOpacity>
+        )}
       </View>
       <Text className={`text-sm font-medium ${positive ? "text-emerald-400" : "text-white"}`}>
         {positive ? "+" : "−"}{fmt(entry.amount.replace("-", ""))} <DhbCoin />

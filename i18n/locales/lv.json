@@ -16312,6 +16312,7 @@
     "list": "Izlikt",
     "listHint": "Parakstīšana ir bez maksas. Pirmā pārdošana no kolekcijas lūdz jūs to vienreiz apstiprināt.",
     "offerHint": "Parakstīšana ir bez maksas. Jūsu žetoni paliek jūsu makā, līdz turētājs pieņem piedāvājumu.",
+    "dhbPausedNote": "Cena norādīta vecajos DHB, ko pašlaik nevar nosūtīt, tāpēc neviens to nevar nopirkt. Atcel un izliec vēlreiz par {{coin}}.",
     "viewOnly": "NFT pirkšana un pārdošana šajā lietotnē nav pieejama.",
     "tradeOnWeb": "Tirgot vietnē riftn.com",
     "feesFootnote": "Maksa: 2% vai 1%, maksājot ar žetoniem. Katrs darījums ir viena maiņa ķēdē."

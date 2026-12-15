@@ -16426,6 +16426,7 @@
     "list": "Lys dit",
     "listHint": "Teken is gratis. Die eerste verkoping uit 'n versameling vra jou om dit een keer goed te keur.",
     "offerHint": "Teken is gratis. Jou tokens bly in jou beursie totdat die houer aanvaar.",
+    "dhbPausedNote": "Geprys in ou DHB, wat nou nie gestuur kan word nie, so niemand kan dit koop nie. Kanselleer en lys weer in {{coin}}.",
     "viewOnly": "Koop en verkoop van NFT's is nie in hierdie toep beskikbaar nie.",
     "tradeOnWeb": "Verhandel op riftn.com",
     "feesFootnote": "Fooie: 2%, of 1% wanneer jy in tokens betaal. Elke transaksie is een onchain-ruil.",

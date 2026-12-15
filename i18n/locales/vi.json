@@ -16437,6 +16437,7 @@
     "list": "Niêm yết",
     "listHint": "Ký là miễn phí. Lần bán đầu tiên từ một bộ sưu tập sẽ yêu cầu bạn phê duyệt một lần.",
     "offerHint": "Ký là miễn phí. Token vẫn ở trong ví của bạn cho đến khi người sở hữu chấp nhận.",
+    "dhbPausedNote": "Được định giá bằng DHB cũ, hiện không thể gửi, nên không ai mua được. Hãy hủy và đăng bán lại bằng {{coin}}.",
     "viewOnly": "Không thể mua bán NFT trong ứng dụng này.",
     "tradeOnWeb": "Giao dịch trên riftn.com",
     "feesFootnote": "Phí: 2%, hoặc 1% khi trả bằng token. Mỗi giao dịch là một lần hoán đổi trên chuỗi.",

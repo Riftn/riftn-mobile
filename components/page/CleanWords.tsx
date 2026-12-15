@@ -4,6 +4,7 @@
  * words use, for any page with a few sorts. Twin of web's CleanWords.
  */
 import React from "react";
+import { useAppTheme } from "../../context/ThemeContext";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 export function CleanWords<T extends string>({
@@ -17,33 +18,37 @@ export function CleanWords<T extends string>({
   onChange: (id: T) => void;
   gutter?: number;
 }) {
+  const colourful = useAppTheme().themeChoice === "colourful";
   return (
     <View style={{ marginHorizontal: gutter }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.words}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={colourful ? styles.pills : styles.words}>
         {items.map((item) => {
           const active = item.id === value;
           return (
             <Pressable
               key={item.id}
               onPress={() => onChange(item.id)}
-              style={styles.word}
+              style={colourful ? [styles.pill, active && styles.selected] : styles.word}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
             >
-              <Text className={active ? "text-white" : "text-theme-neutrals-500"} style={[styles.wordText, active && styles.wordTextActive]}>
+              <Text className={active ? "text-white" : "text-theme-neutrals-500"} style={[styles.wordText, active && styles.wordTextActive, colourful && { fontSize: 14, color: active ? "#fff" : "#dcd4ff" }]}>
                 {item.label}
               </Text>
-              {active ? <View className="bg-white" style={styles.underline} /> : null}
+              {active && !colourful ? <View className="bg-white" style={styles.underline} /> : null}
             </Pressable>
           );
         })}
       </ScrollView>
-      <View className="bg-theme-neutrals-800" style={styles.hairline} />
+      {!colourful && <View className="bg-theme-neutrals-800" style={styles.hairline} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  pills: { gap: 6, paddingVertical: 5, paddingHorizontal: 4 },
+  pill: { minHeight: 38, justifyContent: "center", paddingHorizontal: 14, paddingVertical: 6, borderRadius: 100, borderWidth: 1, borderColor: "#57468d", backgroundColor: "#211946" },
+  selected: { backgroundColor: "#702abf", borderColor: "#ca98ff", shadowColor: "#a755ff", shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 0 } },
   words: { gap: 20, paddingRight: 8 },
   word: { paddingTop: 6, paddingBottom: 10 },
   wordText: { fontSize: 15, fontWeight: "500" },

@@ -16312,6 +16312,7 @@
     "list": "Įdėti parduoti",
     "listHint": "Pasirašymas nemokamas. Pirmą kartą parduodant iš kolekcijos reikės vieną kartą tai patvirtinti.",
     "offerHint": "Pasirašymas nemokamas. Jūsų žetonai lieka piniginėje, kol savininkas priims.",
+    "dhbPausedNote": "Kaina nurodyta senais DHB, kurių dabar negalima siųsti, todėl niekas negali to nupirkti. Atšauk ir įkelk iš naujo už {{coin}}.",
     "viewOnly": "NFT pirkimas ir pardavimas šioje programėlėje negalimas.",
     "tradeOnWeb": "Prekiaukite riftn.com",
     "feesFootnote": "Mokesčiai: 2 % arba 1 %, kai mokama žetonais. Kiekvienas sandoris yra vienas keitimas grandinėje."
