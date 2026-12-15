@@ -18907,6 +18907,9 @@
     "watch": "Bu yaratıcıyı desteklemek için bir reklam izleyin"
   },
   "liveQuality": {
+    "auto": "Otomatik",
+    "source": "En yüksek kalite",
+    "saver": "Veri tasarrufu",
     "lighter": "Daha hafif video (veri tasarrufu)"
   },
   "liveOverlay": {

@@ -18043,6 +18043,9 @@
     "3129e320b599": "Aún no pudimos crear una transcripción de este video."
   },
   "liveQuality": {
+    "auto": "Automática",
+    "source": "Máxima calidad",
+    "saver": "Ahorro de datos",
     "lighter": "Vídeo más ligero (ahorra datos)"
   },
   "liveOverlay": {

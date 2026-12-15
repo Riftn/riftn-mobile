@@ -18293,6 +18293,9 @@
     "added": "${{amount}} toegevoegd aan de advertentie-inkomsten van de maker."
   },
   "liveQuality": {
+    "auto": "Automatisch",
+    "source": "Hoogste kwaliteit",
+    "saver": "Databesparing",
     "lighter": "Lichtere video (bespaart data)"
   },
   "liveOverlay": {

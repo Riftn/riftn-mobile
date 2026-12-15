@@ -11006,6 +11006,9 @@
     }
   },
   "liveQuality": {
+    "auto": "Auto",
+    "source": "Highest quality",
+    "saver": "Data saver",
     "lighter": "Lighter video (saves data)"
   },
   "liveOverlay": {
