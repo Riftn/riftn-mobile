@@ -16310,6 +16310,7 @@
     "list": "Iorodheshe",
     "listHint": "Kusaini ni bure. Mauzo ya kwanza kutoka kwa mkusanyiko yanakuomba uidhinishe mara moja.",
     "offerHint": "Kusaini ni bure. Tokeni zako zinabaki kwenye pochi yako hadi mmiliki akubali.",
+    "dhbPausedNote": "Bei yake iko kwa DHB ya zamani, ambayo haiwezi kutumwa kwa sasa, kwa hivyo hakuna anayeweza kuinunua. Ghairi kisha uiorodheshe tena kwa {{coin}}.",
     "viewOnly": "Kununua na kuuza NFT hakupatikani kwenye programu hii.",
     "tradeOnWeb": "Fanya biashara kwenye riftn.com",
     "feesFootnote": "Ada: 2%, au 1% unapolipa kwa tokeni. Kila biashara ni ubadilishaji mmoja kwenye mnyororo.",

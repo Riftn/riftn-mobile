@@ -16333,6 +16333,7 @@
     "list": "Lista den",
     "listHint": "Att signera är gratis. Den första försäljningen från en samling ber dig godkänna den en gång.",
     "offerHint": "Att signera är gratis. Dina tokens stannar i din plånbok tills innehavaren accepterar.",
+    "dhbPausedNote": "Prissatt i gammal DHB, som inte kan skickas just nu, så ingen kan köpa den. Avbryt och lägg ut den igen i {{coin}}.",
     "viewOnly": "Köp och försäljning av NFT:er är inte tillgängligt i den här appen.",
     "tradeOnWeb": "Handla på riftn.com",
     "feesFootnote": "Avgifter: 2 %, eller 1 % när du betalar med tokens. Varje affär är ett byte på kedjan.",

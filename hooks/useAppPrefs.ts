@@ -88,6 +88,7 @@ const KEYS = {
   postHeart: 'riftn.posts.heart',
   // Bottom bar look, web's keys (lib/nav-bar-style): 'theme' | 'gold' and 'plus' | 'camera'.
   navBarColour: 'riftn.nav.barColour',
+  navShrink: 'riftn.nav.shrink',
   navCentre: 'riftn.nav.centre',
   // Groups switch at the top of Messages, web's key (lib/messages-groups).
   messagesGroups: 'riftn.messages.groups',
@@ -144,6 +145,7 @@ export interface AppPrefs {
   /** Bottom bar in the theme's colours, or gold (rim, icons, glow). Theme by default. */
   navBarColour: 'theme' | 'gold' | 'badge';
   /** The bottom bar's middle Create button shows a + or a camera. Plus by default. */
+  navShrink: boolean;
   navCentre: 'plus' | 'camera';
   /** Group, channel and community chats listed in Messages. On by default. */
   messagesGroups: boolean;
@@ -194,6 +196,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   messagesPills: false,
   postHeart: false,
   navBarColour: 'theme',
+  navShrink: false,
   navCentre: 'plus',
   messagesGroups: true,
 };
@@ -281,6 +284,7 @@ function init() {
         messagesPills: parseBool(get('messagesPills'), DEFAULT_APP_PREFS.messagesPills),
         postHeart: parseBool(get('postHeart'), DEFAULT_APP_PREFS.postHeart),
         navBarColour: get('navBarColour') === 'gold' ? 'gold' : get('navBarColour') === 'badge' ? 'badge' : 'theme',
+        navShrink: parseBool(get('navShrink'), DEFAULT_APP_PREFS.navShrink),
         navCentre: get('navCentre') === 'camera' ? 'camera' : 'plus',
         messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
         postLanding: (() => {

@@ -16313,6 +16313,7 @@
     "list": "上架",
     "listHint": "簽署係免費嘅。一個系列嘅第一次出售會要求你批准一次。",
     "offerHint": "簽署係免費嘅。持有人接受之前你嘅代幣會留喺你嘅錢包。",
+    "dhbPausedNote": "以舊 DHB 定價，DHB 而家轉唔到帳，所以冇人買得到。請取消再用 {{coin}} 重新放售。",
     "viewOnly": "呢個 App 唔支援買賣 NFT。",
     "tradeOnWeb": "喺 riftn.com 交易",
     "feesFootnote": "手續費：2%，用代幣付款就係 1%。每次交易都係一次鏈上兌換。",

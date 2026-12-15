@@ -193,6 +193,8 @@ const STRIP_TO_POST_REACTION: Partial<Record<ReactionType, PostReaction>> = {
 
 const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const insets = useSafeAreaInsets();
+  const [petTop, setPetTop] = useState<number>();
+  const [barHeight, setBarHeight] = useState<number>();
   const [viewportHeight, setViewportHeight] = useState(0);
   const {
     tokenId,
@@ -1884,7 +1886,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       },
     };
   }, []);
-  const liveTimeshiftTag = useMemo(() => <LiveTimeshiftTag timeshift={timeshift} />, [timeshift]);
+
 
   const progress = useSharedValue(0);
   const scrubbingRef = useRef(false);
@@ -1919,6 +1921,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // the home bar swipe (ViewerScrubBar); the room above it moves up with it.
   const hasTimeline = isPlayable && (isPlayingReplay || (isLiveEffective && !isEndedEffective && !isPausedEffective));
   const timelineLift = hasTimeline ? bottomGestureGap(insets.bottom) : 0;
+  const bottomPadding = EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10) + timelineLift;
+  const liveRoom = isLiveEffective && !isEndedEffective && !isPlayingReplay;
   const jumpReplay = useCallback((seconds: number) => {
     if (scrubbingRef.current || replayDurationMs <= 0) return;
     handleSeek(getProgressRatio(progress.value * replayDurationMs + seconds * 1000, replayDurationMs));
@@ -1930,6 +1934,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
    * room to browse, a swipe on the picture can also clear or restore them.
    */
   const [chromeHidden, setChromeHidden] = useState(props.startWithControlsHidden === true);
+  const liveTimeshiftTag = useMemo(() => <LiveTimeshiftTag timeshift={timeshift} />, [timeshift]);
   const chromeOpacity = useSharedValue(chromeHidden ? 0 : 1);
   useEffect(() => {
     chromeOpacity.value = withTiming(chromeHidden ? 0 : 1, { duration: 220 });
@@ -2552,6 +2557,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     };
     return (
       <HoldSheet
+        preview={{ sender: heldName || heldAddress.slice(0, 8), text: held?.activity.meta?.gifUrl ? "GIF" : heldText }}
         inline={Platform.OS === "android"}
         keyboardInset="auto"
         visible={!!held}
@@ -2824,27 +2830,17 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 <HypeTrainBar streamId={streamId} socketOn={socketOn} style={{ marginHorizontal: EDGE, marginTop: 8 }} />
               ) : null}
 
-              {/* Middle area - transparent, shows video. The creator's stream
-                  pet sits at its foot on the right, above the room, for
-                  everyone watching; a tap opens its card and the snack button. */}
-              <View className="flex-1" pointerEvents="box-none" style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", paddingHorizontal: EDGE, paddingBottom: 8 }}>
+              <View className="flex-1" pointerEvents="box-none"
+                onLayout={({ nativeEvent }) => setPetTop(nativeEvent.layout.y)}
+                style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", paddingHorizontal: EDGE, paddingBottom: 8 }}>
                 {/* Your StreamWich meter: only on your own live, bottom-left. */}
                 {isStreamOwner && isSignedIn && isLiveEffective && !isEndedEffective ? (
                   <StreamWichMeterChip onPress={() => navigation.navigate(ScreenNames.StreamWich)} />
-                ) : <View />}
-                {streamId && isLiveEffective && !isEndedEffective ? (
-                  <StreamPetCorner
-                    streamId={streamId}
-                    socketOn={socketOn}
-                    own={!!myAddress && myAddress === giftCreatorAddress}
-                    signedIn={isSignedIn}
-                    onSignIn={() => requireAuth?.(() => undefined)}
-                  />
                 ) : null}
               </View>
   
               {/* Bottom section: shop + chat + reactions + input */}
-              <View pointerEvents="box-none" style={{ paddingBottom: EDGE + (isPlayingReplay && replayDurationMs > 0 ? 26 : 10) + timelineLift, flexShrink: 1, minHeight: 0 }}>
+              <View pointerEvents="box-none" style={{ paddingBottom: bottomPadding, flexShrink: 1, minHeight: 0 }}>
                 {/* Whatever the host has put "on air", above the chat so a busy
                     room cannot scroll it away. Renders nothing when the stream
                     has no products attached. */}
@@ -2868,10 +2864,10 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 <LiveEventBanner joinEvent={joinEvent} giftEvent={giftEvent} />
   
                 {/* The room. Read-only now — saying something is the bar's job. */}
-                <Animated.View style={holdLiftStyle} pointerEvents="box-none">
+                {/* Keep the empty lane beside the list available to the picture gestures. */}
+                <Animated.View style={[holdLiftStyle, liveRoom && { marginRight: EDGE + 64 }]} pointerEvents="box-none">
                   <LiveViewerChat activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
                 </Animated.View>
-                {isLiveEffective && rewardsQuery.data?.live && <StreamChatRewards summary={rewardsQuery.data} />}
                 <SettingsOptionModal
                   visible={!!lineMenu}
                   onClose={() => setLineMenu(null)}
@@ -2908,40 +2904,58 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 />
                 <DeleteMessageSheet request={deleteRequest} onClose={() => setDeleteRequest(null)} />
 
-                {/* Say something, or do something: one row of it. */}
-                <LiveViewerActionBar
-                  draftScope={chatRoomId ? `stream:${chatRoomId}:composer` : null}
-                  viewportHeight={viewportHeight}
-                  canSend={!!canChat && !liveChat.isBanned && !muted}
-                  blockedReason={liveChat.isBanned ? "banned" : muted ? "timedOut" : null}
-                  chatEnabled={liveChatEnabled}
-                  isLive={isLiveEffective}
-                  isEnded={isEndedEffective}
-                  isScheduled={isScheduledEffective}
-                  onSendMessage={handleSendMessage}
-                  onSendGif={handleSendGif}
-                  replyingTo={replyingTo}
-                  onCancelReply={() => setReplyingTo(null)}
-                  editing={editingLine}
-                  onSaveEdit={handleSaveEdit}
-                  onCancelEdit={() => setEditingLine(null)}
-                  onReact={handleStripReaction}
-                  postHeart={postHeart}
-                  onLike={handleLiveLike}
-                  onUnlike={handleLiveUnlike}
-                  onShare={handleShare}
-                  onGiftPress={handleGiftPress}
-                  coStreamAction={coStreamAction}
-                  likeCount={postReactions.likeCount}
-                  isLiked={postReactions.isLiked}
-                  actionsDisabled={!isSignedIn || !isLiveEffective}
-                  commands={streamBotCommands}
-                />
+                <View pointerEvents="box-none" onLayout={({ nativeEvent }) => setBarHeight(nativeEvent.layout.height)}>
+                  {isLiveEffective && rewardsQuery.data?.live && <StreamChatRewards summary={rewardsQuery.data} />}
+                  {/* Say something, or do something: one row of it. */}
+                  <LiveViewerActionBar
+                    draftScope={chatRoomId ? `stream:${chatRoomId}:composer` : null}
+                    viewportHeight={viewportHeight}
+                    canSend={!!canChat && !liveChat.isBanned && !muted}
+                    blockedReason={liveChat.isBanned ? "banned" : muted ? "timedOut" : null}
+                    chatEnabled={liveChatEnabled}
+                    isLive={isLiveEffective}
+                    isEnded={isEndedEffective}
+                    isScheduled={isScheduledEffective}
+                    onSendMessage={handleSendMessage}
+                    onSendGif={handleSendGif}
+                    replyingTo={replyingTo}
+                    onCancelReply={() => setReplyingTo(null)}
+                    editing={editingLine}
+                    onSaveEdit={handleSaveEdit}
+                    onCancelEdit={() => setEditingLine(null)}
+                    onReact={handleStripReaction}
+                    postHeart={postHeart}
+                    onLike={handleLiveLike}
+                    onUnlike={handleLiveUnlike}
+                    onShare={handleShare}
+                    onGiftPress={handleGiftPress}
+                    coStreamAction={coStreamAction}
+                    likeCount={postReactions.likeCount}
+                    isLiked={postReactions.isLiked}
+                    actionsDisabled={!isSignedIn || !isLiveEffective}
+                    commands={streamBotCommands}
+                  />
+                </View>
                 {/* Your words on their way from the box into the chat. */}
                 {flyerName ? (
                   <LiveChatFlyer name={flyerName} nameColor={colorForUser(flyerName)} avatarUri={getAvatarUrl((user as any)?.avatarImageUrl) || undefined} />
                 ) : null}
               </View>
+              {streamId && liveRoom && petTop != null && barHeight != null ? (
+                <View pointerEvents="box-none" style={{
+                  position: "absolute", left: EDGE, right: EDGE,
+                  top: petTop + 8, bottom: bottomPadding + barHeight + 8,
+                }}>
+                  <StreamPetCorner
+                    key={streamId}
+                    streamId={streamId}
+                    socketOn={socketOn}
+                    own={!!myAddress && myAddress === giftCreatorAddress}
+                    signedIn={isSignedIn}
+                    onSignIn={() => requireAuth?.(() => undefined)}
+                  />
+                </View>
+              ) : null}
             </View>
           </View>
         </Animated.View>

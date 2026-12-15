@@ -16358,6 +16358,7 @@
     "list": "Jual",
     "listHint": "Penandatanganan gratis. Penjualan pertama dari sebuah koleksi meminta persetujuan Anda sekali.",
     "offerHint": "Penandatanganan gratis. Token Anda tetap di dompet sampai pemilik menerima.",
+    "dhbPausedNote": "Dihargai dalam DHB lama, yang saat ini tidak bisa dikirim, jadi tidak ada yang bisa membelinya. Batalkan dan pasang lagi dalam {{coin}}.",
     "viewOnly": "Jual beli NFT tidak tersedia di aplikasi ini.",
     "tradeOnWeb": "Berdagang di riftn.com",
     "feesFootnote": "Biaya: 2%, atau 1% jika membayar dengan token. Setiap transaksi adalah satu swap on-chain."

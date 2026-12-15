@@ -43,9 +43,11 @@ describe("long names shrink instead of spilling", () => {
     );
   });
 
-  it("comment hold menu: draws no copy of the comment, and tile labels stay one line", () => {
+  it("comment hold menu: keeps the preview and tile labels on one line", () => {
     const menu = read("components", "Comments", "CommentContextMenu.tsx");
-    expect(menu).not.toMatch(/FloatingComment|displayName/);
+    expect(menu).not.toContain("FloatingComment");
+    const preview = read("components", "Chat", "ReplyTarget.tsx");
+    expect(preview.match(/numberOfLines=\{1\}/g)).toHaveLength(2);
     const sheet = read("components", "ui", "HoldSheet.tsx");
     expect(sheet).toMatch(/<Text numberOfLines=\{1\}[^>]*>\{tile\.label\}<\/Text>/);
   });

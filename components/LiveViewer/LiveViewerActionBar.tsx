@@ -183,7 +183,7 @@ const LiveViewerActionBar: React.FC<Props> = ({
   const composerKeyboard = useComposerKeyboard(viewportHeight);
   const inputRef = useRef<TextInput>(null);
   const reduceMotion = useReducedMotion();
-  const { skin, accent } = useAppTheme();
+  const { skin, accent, theme } = useAppTheme();
   // The send key: the theme's own colour on the deep themes, else white with
   // dark ink (this row always sits on the picture).
   const keyFill = skin ? `rgb(${accent[0]},${accent[1]},${accent[2]})` : "#fff";
@@ -527,10 +527,13 @@ const LiveViewerActionBar: React.FC<Props> = ({
               hitSlop={CHROME_HIT_SLOP}
               accessibilityRole="button"
               accessibilityLabel={t("postOptions.sendTip", { defaultValue: "Send Tip" })}
-              style={styles.circle}
+              style={[styles.circle, theme === "scroller" && {
+                width: 68, borderRadius: 24, backgroundColor: "#C1FF39", flexDirection: "row", gap: 3,
+              }]}
             >
-              <ChromeFill glass />
-              <Icon name="Gem" size={19} color="#fff" strokeWidth={1.8} />
+              {theme !== "scroller" && <ChromeFill glass />}
+              <Icon name="Gem" size={19} color={theme === "scroller" ? "#000" : "#fff"} strokeWidth={1.8} />
+              {theme === "scroller" && <Text numberOfLines={1} style={{ color: "#000", fontWeight: "700", maxWidth: 40 }}>{t("comments.tip")}</Text>}
             </Pressable>
           ) : null}
 

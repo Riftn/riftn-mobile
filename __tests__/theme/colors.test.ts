@@ -55,6 +55,14 @@ describe('mobile app themes', () => {
     expect(getThemeSkin('osaka')!.square).toBe(false);
   });
 
+  it('keeps Scroller black with legible lime actions', () => {
+    const palette = getThemeColors('scroller');
+    expect(palette.background).toBe('#000000');
+    expect(palette.accent).toBe('#C1FF39');
+    expect(getThemeSkin('scroller')?.centre.backgroundColor).toBe(palette.accent);
+    expect(getThemeSkin('scroller')?.centreIcon).toBe(palette.accentForeground);
+  });
+
   it('puts minimal on a pure black canvas and follows it at render time', () => {
     expect(getThemeColors('minimal')).toBe(minimalColors);
     expect(minimalColors.background).toBe('#000000');

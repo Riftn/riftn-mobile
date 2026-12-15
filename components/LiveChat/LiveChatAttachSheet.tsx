@@ -18,10 +18,6 @@
  * actually use, one tap from the same place as the picture and the GIF, and
  * the same six the reaction picker offers so the two never disagree.
  *
- * Video is deliberately absent. The chat message type is `'image' | 'gif'`
- * (dehub-stream-backend src/livechat/livechat.types.ts) and the upload
- * function's allow-list is images and audio, so a video option would offer
- * something neither client could post or render.
  */
 
 import React from 'react';
@@ -43,6 +39,7 @@ export const QUICK_EMOJIS = [
 interface LiveChatAttachSheetProps {
   visible: boolean;
   onClose: () => void;
+  onPickFile?: () => void;
   onPickImage: () => void;
   onPickGif: () => void;
   onPickEmoji: (emoji: string) => void;
@@ -78,6 +75,7 @@ function AttachAction({
 const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
   visible,
   onClose,
+  onPickFile,
   onPickImage,
   onPickGif,
   onPickEmoji,
@@ -104,6 +102,11 @@ const LiveChatAttachSheet: React.FC<LiveChatAttachSheetProps> = ({
           label={t('liveChat.attachPhoto', 'Photo')}
           onPress={onPickImage}
         />
+        {onPickFile && <AttachAction
+          icon="Paperclip"
+          label={t('liveChat.attachFile', 'Video, audio or document')}
+          onPress={onPickFile}
+        />}
         <AttachAction
           icon="Clapperboard"
           label={t('liveChat.attachGif', 'GIF')}

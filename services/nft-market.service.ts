@@ -39,6 +39,23 @@ export interface MarketCurrency {
   symbol: string;
   decimals: number;
   feeBps: number;
+  /** A wrapped coin (WETH, WBNB, WPOL): offers only, listings use the plain coin. */
+  offerOnly?: boolean;
+}
+
+/** Listings are priced in the chain's own coin; never in DHB, whose transfers are paused. */
+export function listingCurrencies(currencies: MarketCurrency[]): MarketCurrency[] {
+  return currencies.filter((c) => !c.offerOnly && c.symbol.toUpperCase() !== "DHB");
+}
+
+/** The token offers are made in on this chain (its wrapped coin), if any. */
+export function offerCurrency(currencies: MarketCurrency[]): MarketCurrency | undefined {
+  return currencies.find((c) => c.offerOnly);
+}
+
+/** Whether an order can be filled right now. Old DHB orders cannot. */
+export function isBuyable(o: { currencySymbol?: string; buyable?: boolean }): boolean {
+  return o.buyable !== false && String(o.currencySymbol ?? "").toUpperCase() !== "DHB";
 }
 
 export interface MarketConfig {
@@ -83,6 +100,9 @@ export interface MarketOrder {
   /** Price at the end of a price-drop auction (equals price otherwise). */
   endPrice?: string;
   makerProfile?: { username: string | null; displayName: string | null; avatarImageUrl: string | null } | null;
+  /** False for orders nobody can fill right now (old DHB orders). */
+  buyable?: boolean;
+  unbuyableReason?: string | null;
 }
 
 /** Only single Riftn post listings share token IDs with the post API. */
@@ -292,6 +312,7 @@ function reader(chainId: number) {
   return p;
 }
 
+const WRAP_ABI = ["function deposit() payable"];
 const ERC20_ABI = [
   "function allowance(address owner, address spender) view returns (uint256)",
   "function approve(address spender, uint256 amount) returns (bool)",
@@ -361,6 +382,25 @@ async function ensureTokenAllowance(s: Signer, token: string, amount: bigint) {
   const c = await buildContract(s.provider, ERC20_ABI, token, true);
   if (!c) throw new Error("Wallet not ready");
   await sent(await writeContractAA(c, "approve", [SEAPORT_ADDRESS, amount.toString()], { context: "approve" }));
+}
+
+export class NotEnoughCoinError extends Error {}
+
+/**
+ * Tops up the wrapped coin (WETH / WBNB / WPOL) from the plain coin when the
+ * wallet holds less than an offer needs. Seaport offers must pay in a token.
+ */
+export async function wrapNative(s: Signer, token: string, amount: bigint) {
+  const rpc = reader(s.chainId);
+  const ro = new ethers.Contract(token, ERC20_ABI, rpc);
+  const held = BigInt((await ro.balanceOf(s.account).catch(() => 0)).toString());
+  if (held >= amount) return;
+  const missing = amount - held;
+  const coin = BigInt((await rpc.getBalance(s.account).catch(() => 0)).toString());
+  if (coin < missing) throw new NotEnoughCoinError("Not enough coin to wrap");
+  const c = await buildContract(s.provider, WRAP_ABI, token, true);
+  if (!c) throw new Error("Wallet not ready");
+  await sent(await writeContractAA(c, "deposit", [], { value: missing.toString(), context: "wrap" }));
 }
 
 export async function signOrder(s: Signer, components: OrderComponents): Promise<string> {

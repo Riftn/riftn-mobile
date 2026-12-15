@@ -37,6 +37,7 @@ export type Rgb = [number, number, number];
 const THEME_ACCENTS: Partial<Record<AppThemeName, Rgb>> = {
   winter: [150, 190, 230],
   war: [79, 227, 224],
+  scroller: [193, 255, 57],
   osaka: [255, 111, 181],
   jungle: [132, 190, 60],
   island: [34, 170, 200],
@@ -133,6 +134,7 @@ const WHITE: Rgb = [255, 255, 255];
  * cards keep their see-through veil but lighter and tinted.
  */
 export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
+  if (skin.material === 'solid') return skin;
   if (skin.material === 'glass') {
     const base = mix([3, 11, 17], accent, .08);
     const fill = mix([4, 24, 28], accent, .18);
