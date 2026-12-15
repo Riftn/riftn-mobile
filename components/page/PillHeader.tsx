@@ -15,6 +15,7 @@ import { useAppTheme } from "../../context/ThemeContext";
 import { LIGHT_PILL_SHADOW } from "../ui/FrostedPill";
 import { FEED_PILL_RADIUS, FeedPillBrackets, FeedPillSurface } from "../ui/FeedPillSurface";
 import { PageHeaderContext } from "./PageHeaderContext";
+import { PILL_ROW_HEIGHT } from "./pillMetrics";
 import { usePillGlide } from "./pillGlide";
 
 /** Same insets as the home feed's pill (FeedNavBar). */
@@ -22,10 +23,10 @@ const SIDE_INSET = 8;
 const TOP_INSET = 8;
 /** The home pill's row, same as phone web: 36pt tall, page icons at 18pt (the
  *  size Home's tab glyphs draw at) and one 14pt semibold line of text. */
-export const PILL_ROW_HEIGHT = 36;
+export { PILL_ROW_HEIGHT };
 export const PILL_LEAD_ICON = 18;
 export const PILL_TEXT_SIZE = 14;
-const ROW_HEIGHT = PILL_ROW_HEIGHT;
+
 const LEAD_SLOT_WIDTH = 40;
 
 /** How far the drawer's material runs up under the pill. The slot clips at
@@ -275,8 +276,8 @@ export default function PillHeader({
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: SIDE_INSET, paddingTop: TOP_INSET, paddingBottom: 6, zIndex: 20 },
   pill: { borderRadius: FEED_PILL_RADIUS, overflow: "hidden", zIndex: 2 },
-  row: { flexDirection: "row", alignItems: "center", minHeight: ROW_HEIGHT },
-  lead: { width: LEAD_SLOT_WIDTH, height: ROW_HEIGHT, alignItems: "center", justifyContent: "center" },
+  row: { flexDirection: "row", alignItems: "center", height: PILL_ROW_HEIGHT },
+  lead: { width: LEAD_SLOT_WIDTH, height: PILL_ROW_HEIGHT, alignItems: "center", justifyContent: "center" },
   leadGap: { width: 12 },
   icon: { width: PILL_LEAD_ICON, height: PILL_LEAD_ICON },
   leftContent: { marginRight: 8 },

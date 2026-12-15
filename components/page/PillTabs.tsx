@@ -5,12 +5,12 @@ import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from
 import { useAppTheme } from "../../context/ThemeContext";
 import { themeIconUrl } from "../../theme/icons";
 import { FEED_PILL_RADIUS, FeedPillIndicator } from "../ui/FeedPillSurface";
+import { PILL_ROW_HEIGHT as ROW_HEIGHT } from "./pillMetrics";
 import type { PageTab } from "./PageKit";
 
 /** Home's indicator: 35pt tall, 95% of its tab. */
 const INDICATOR_HEIGHT = 35;
 const INDICATOR_SIDE_GAP = 0.025;
-const ROW_HEIGHT = 36;
 /** Home's tab slide (web: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)). */
 const SLIDE = { duration: 400, easing: Easing.bezier(0.16, 1, 0.3, 1) } as const;
 
