@@ -4,6 +4,12 @@ import { join } from "path";
 const source = readFileSync(join(__dirname, "..", "..", "screens", "TVScreen.tsx"), "utf8");
 
 describe("Live TV layout", () => {
+  it("defers the country list and bounds channel rendering", () => {
+    expect(source).toMatch(/queryFn: getAvailableCountries,\s*enabled: visible/);
+    expect(source.match(/windowSize=\{5\}/g)).toHaveLength(2);
+    expect(source).toContain("encodeURIComponent(channel.id)");
+  });
+
   // RN gives a horizontal ScrollView flexGrow 1 / flexShrink 1 by default, so
   // with no style of its own the country strip split the spare height with the
   // loader (and short grids) and floated the chips mid-screen.
