@@ -16388,6 +16388,7 @@
     "list": "Ataovy amidy",
     "listHint": "Maimaim-poana ny fanaovana sonia. Mangataka anao hankatoavina indray mandeha ny fivarotana voalohany avy amin'ny fanangonana iray.",
     "offerHint": "Maimaim-poana ny fanaovana sonia. Mijanona ao amin'ny kitapom-bolanao ny token-nao mandra-panekin'ny tompony.",
+    "dhbPausedNote": "Voavidy amin'ny DHB taloha, izay tsy azo alefa amin'izao, ka tsy misy afaka mividy azy. Foano ary avereno amidy amin'ny {{coin}}.",
     "viewOnly": "Tsy azo atao ao amin'ity app ity ny fividianana sy fivarotana NFT.",
     "tradeOnWeb": "Mifanakalo ao amin'ny riftn.com",
     "feesFootnote": "Sarany: 2%, na 1% rehefa mandoa amin'ny token. Swap on-chain iray ny varotra tsirairay.",

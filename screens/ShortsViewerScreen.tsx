@@ -36,7 +36,7 @@ import { markHlsFailed, useHlsFallback } from '../libs/hls-fallback';
 import { PersistentVideoView } from '../components/common/PersistentVideoView';
 import { isPictureInPicturePlayer, canStartVideo, subscribePictureInPicture, getPictureInPicturePlayer } from '../libs/pictureInPicture';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFeedPlaybackAllowed, useFeedSurfaceActive } from "../libs/visualActivity";
+import { FeedPlaybackActiveContext, useFeedPlaybackAllowed, useFeedSurfaceActive } from "../libs/visualActivity";
 /**
  * Shorts Viewer — full-screen vertical carousel.
  *
@@ -82,7 +82,7 @@ import { knownVideoAspect, rememberVideoAspect } from "../hooks/useMediaAspect";
 import Reanimated, { cancelAnimation, FadeIn, FadeOut, ZoomIn, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import type { GestureType, NativeGesture } from "react-native-gesture-handler";
-import { useRoute, useNavigation } from "@react-navigation/native";
+import { useRoute, useNavigation, useIsFocused } from "@react-navigation/native";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { downloadGalleryImage } from "../libs/downloadGalleryImage";
 import { reportPostDownload } from "../services/post-stats.service";
@@ -188,6 +188,9 @@ import { shortsFeedFetchers } from "../navigation/warmShortsFeed";
 import { postWarmKey, seedPostDetail, warmRequest } from "../libs/navPrefetch";
 import { isContentWarningSeen, markContentWarningSeen } from "../libs/contentWarningSeen";
 import MatureContentGate from "../components/Home/MatureContentGate";
+import { TAB_BAR_PILL_HEIGHT } from "../navigation/tabBarLayout";
+import { useKeyedState } from "../hooks/useItemState";
+import { followUser } from "../services/user.service";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import WarningShortSlide from "../components/Shorts/WarningShortSlide";
 import { profileFeedParams } from "../libs/profileFeedOrigin";
@@ -385,6 +388,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
    * so like, share and comments needed a second tap. These recognizers run
    * alongside the pager instead of losing to it.
    */
+  const scrollerAction = useAppTheme().theme === "scroller";
   const gesture = useMemo(() => {
     const tap = Gesture.Tap()
       .maxDistance(MEDIA_TAP_SLOP_PX)
@@ -428,10 +432,10 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             {/* Web's `w-5 h-5`. */}
             <Icon
               name={icon}
-              size={20}
+              size={scrollerAction ? 25 : 20}
               color={active && icon === "Heart" ? LIKED_HEART : ICON_COLOR}
               strokeWidth={1.8}
-              fill={active ? (icon === "Heart" ? LIKED_HEART : ICON_COLOR) : "none"}
+              fill={active ? (icon === "Heart" ? LIKED_HEART : ICON_COLOR) : scrollerAction && icon === "Heart" ? ICON_COLOR : "none"}
             />
           </ThumbNodIf>
         )}
@@ -570,6 +574,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const noVideo = !!photoMedia || !!reelStill;
   // Photo slides sit on a plain theme backdrop: white in System Light, black otherwise.
   const appTheme = useAppTheme();
+  const scroller = appTheme.theme === "scroller";
   const photoBackdrop = appTheme.isLight ? LIGHT_PAGE_FILL : "#000";
   // A gated short's file is private: an entitled viewer plays a signed URL,
   // anyone else is refused one and keeps the poster.
@@ -782,6 +787,23 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   const isOwnShort = !!(
     userAddress && minterAddress && userAddress.toLowerCase() === minterAddress.toLowerCase()
   );
+  const [relation, setRelation] = useKeyedState<{ following: boolean; pending: boolean } | null>(
+    minterAddress ? minterAddress.toLowerCase() : String(tokenId), null,
+  );
+  const canFollow = !!minterAddress && !isOwnShort && !(relation
+    ? relation.following || relation.pending
+    : (item as any).isFollowing || (item as any).isFollowRequestPending);
+  const followCreator = () => requireAuth(async () => {
+    if (!canFollow || !userAddress) return;
+    setRelation({ following: false, pending: true });
+    try {
+      const result = await followUser(userAddress.toLowerCase(), minterAddress.toLowerCase());
+      setRelation({ following: result.status !== "pending", pending: result.status === "pending" });
+    } catch {
+      setRelation(null);
+      toastError(t("postOptions.followUpdateFailed"));
+    }
+  });
   // Only a public post can be reposted, quoted or embedded — see FeedCard.
   const isPublicShort = !(item as any).visibility || (item as any).visibility === "public";
 
@@ -828,7 +850,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     ? Math.max(0, itemHeight - viewportHeight) + (Platform.OS === "ios" ? keyboardHeight : 0)
     : 0;
   // Comments take 75%: at half height the sheet held barely two comments.
-  const splitHeight = Math.max(0, itemHeight - keyboardOffset) * 0.75;
+  const splitHeight = Math.max(0, itemHeight - keyboardOffset) * (scroller ? 0.59 : 0.75);
   // The comments sheet's slide offset, shared so the player shrinks and grows
   // in the same frames the sheet moves — opening, closing and following a
   // drag — instead of snapping to half height before the sheet has arrived
@@ -844,7 +866,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   // own colours carried outward on every other theme.
   const wideClip = !noVideo && intrinsicSize.height > 0 && intrinsicSize.width / intrinsicSize.height >= WIDE_CLIP_ASPECT;
   const wideStage = !wideClip ? null
-    : appTheme.theme === 'system' || appTheme.theme === 'minimal' ? 'clean' as const
+    : scroller || appTheme.theme === 'system' || appTheme.theme === 'minimal' ? 'clean' as const
     : appTheme.theme === 'osaka' || appTheme.theme === 'glass' ? 'floor' as const
     : 'glow' as const;
   const cleanStage = wideStage === 'clean';
@@ -2394,7 +2416,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    */
   useEffect(() => {
     if (
-      !isActive ||
+      scroller || !isActive ||
       !isPlaying ||
       autoHidden ||
       overlaysHidden ||
@@ -2418,7 +2440,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       clearTimeout(timer);
     };
   }, [
-    toolsVisible, isActive, isPlaying, autoHidden, overlaysHidden,
+    scroller, toolsVisible, isActive, isPlaying, autoHidden, overlaysHidden,
     captionExpanded, showComments, showTipModal, showShareSheet, showShareToDm,
   ]);
 
@@ -2758,7 +2780,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
           >
             <View style={[styles.scrubLine, scrubbing && styles.scrubLineActive]}>
               <Animated.View
-                style={[styles.scrubFill, scrubbing && styles.scrubFillActive, scrubFillStyle]}
+                style={[styles.scrubFill, scrubbing && styles.scrubFillActive, scroller && { backgroundColor: "#C1FF39" }, scrubFillStyle]}
               />
             </View>
             <Animated.View style={[styles.scrubThumbSlot, scrubThumbStyle]} pointerEvents="none">
@@ -2857,10 +2879,11 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
             }}
             style={[
               styles.bottomStack,
+              scroller && { flexDirection: "row", alignItems: "flex-end", right: 8 },
               { bottom: EDGE + (toolsVisible ? TOOLS_HEIGHT : 0) + (videoUrl ? SCRUB_HEIGHT : 12) },
             ]}
           >
-            <View style={styles.captionBlock}>
+            <View style={[styles.captionBlock, scroller && { flex: 1, marginRight: 8 }]}>
               {/* The view count sits beside the creator, outside the tap that
                   opens their profile: it is a count, not a button. Tapping it
                   opened the profile over the viewer, which on iPhone could
@@ -2879,18 +2902,18 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                     load error, and carries a recyclingKey so a reused cell never
                     shows the previous creator's face. Web's equivalent is the
                     Avatar/AvatarFallback pair at w-12 h-12 rounded-xl. */}
-                <Avatar
+                {!scroller && <Avatar
                   uri={avatarUrl}
                   name={displayName}
                   // An animated avatar decoded every frame on each mounted
                   // short; only the one being watched plays it.
                   animate={isActive}
                   size={48}
-                />
+                />}
                 <View style={styles.creatorText}>
                   <View style={styles.creatorNameRow}>
                     <Text numberOfLines={1} style={[styles.creatorName, styles.creatorNameText]}>
-                      {displayName}
+                      {scroller && username ? `@${username}` : displayName}
                     </Text>
                     {badgeImg ? (
                       <BadgeArtwork
@@ -2901,7 +2924,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                       />
                     ) : null}
                   </View>
-                  {username ? (
+                  {!scroller && username ? (
                     <Text numberOfLines={1} style={styles.creatorHandle}>
                       @{username}
                     </Text>
@@ -2909,10 +2932,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                 </View>
               </View>
               </GestureDetector>
-                <View style={styles.viewCount}>
+                {!scroller && <View style={styles.viewCount}>
                     <Icon name="Eye" size={16} color={ICON_COLOR} strokeWidth={1.8} />
                     <Text style={styles.actionCount} numberOfLines={1}>{formatCompactNumber(views)}</Text>
-                  </View>
+                  </View>}
               </View>
 
               {photoMedia?.sound ? <Text numberOfLines={1} style={styles.captionBody}>♫ {photoMedia.sound}</Text> : null}
@@ -2961,7 +2984,22 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
             </View>
             <View testID="shorts-actions" className="dark-surface"
               pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
-              style={[styles.actionBar, scrubbing && { opacity: 0 }]}>
+              style={[styles.actionBar, scroller && {
+                flexDirection: "column", alignItems: "stretch", width: 48,
+                height: Math.min(406, Math.max(322, itemHeight - 190)), marginTop: 0,
+              }, scrubbing && { opacity: 0 }]}>
+              {scroller && (
+                <View style={{ alignItems: "center", marginBottom: 10 }}>
+                  <Pressable onPress={handleUserPress} accessibilityRole="button" accessibilityLabel={displayName}
+                    style={{ borderRadius: 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
+                    <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={38} />
+                  </Pressable>
+                  {canFollow && <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")} onPress={followCreator} hitSlop={6}
+                    style={{ position: "absolute", bottom: -9, backgroundColor: "#C1FF39", width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
+                    <Icon name="Plus" size={16} color="#000" />
+                  </Pressable>}
+                </View>
+              )}
               <View style={{ flex: 1 }}>
                 <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
                   {(held, close) => (
@@ -2977,7 +3015,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                   )}
                 </MessageMenuHost>
                 <ActionButton
-                  icon={heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
+                  icon={scroller || heartTap ? "Heart" : thumbDown ? "ThumbsDown" : "ThumbsUp"}
                   glyph={thumbGlyph}
                   glyphAnimated={!!thumbGlyph && thumbGlyph === myReaction}
                   glyphPlaying={glyphLive}
@@ -3121,7 +3159,23 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   );
 });
 
-const ShortsViewerScreen = () => {
+type HomeMode = { following: boolean; setFollowing: (next: boolean) => void; onBrowse: () => void };
+
+export function ScrollerHome({ onBrowse }: { onBrowse: () => void }) {
+  const [following, setFollowing] = useState(false);
+  const { isSignedIn } = useAuthState();
+  const friends = following && isSignedIn;
+  const mode = useMemo(() => ({ following: friends, setFollowing, onBrowse }), [friends, onBrowse]);
+  const focused = useIsFocused();
+  const parentActive = useFeedSurfaceActive();
+  return (
+    <FeedPlaybackActiveContext.Provider value={focused && parentActive}>
+      <ShortsViewerScreen key={String(friends)} home={mode} />
+    </FeedPlaybackActiveContext.Provider>
+  );
+}
+
+const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
   const { t: _copy } = _useCopy();
   const downloadVideo = useVideoDownload();
   const mediaInsets = useSafeAreaInsets();
@@ -3131,6 +3185,9 @@ const ShortsViewerScreen = () => {
   const user = useUser();
   const { requireAuth } = useAuthActions();
   const kidsMode = useKidsModeLock();
+  const homeParams = useMemo(() => home && ({
+    feedParams: { reel: true, followingOnly: home.following, sortBy: home.following ? "createdAt" : "score" },
+  }), [home]);
   const {
     initialItemKey,
     initialIndex: routeIndex = 0,
@@ -3138,7 +3195,7 @@ const ShortsViewerScreen = () => {
     initialThumbnail,
     initialPage,
     feedParams = {},
-  } = (route?.params as any) || {};
+  } = homeParams || (route?.params as any) || {};
 
   const [initialIndex] = useState(() => {
     if (initialItemKey == null) return routeIndex;
@@ -3245,6 +3302,7 @@ const ShortsViewerScreen = () => {
   const backReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (backReturnTimer.current) clearTimeout(backReturnTimer.current); }, []);
   const onSwipeBackSettled = useCallback(() => {
+    if (home) { home.onBrowse(); return; }
     if (backReturnTimer.current) return;
     if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
     // A refused removal (an OS picture-in-picture window holds the route) must
@@ -3255,7 +3313,7 @@ const ShortsViewerScreen = () => {
       backLeaving.value = false;
       backDrag.value = withSpring(0, SWIPE_BACK_SPRING);
     }, 700);
-  }, [navigation, backDrag, backLeaving]);
+  }, [home, navigation, backDrag, backLeaving]);
   const [hasMeasuredViewport, setHasMeasuredViewport] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(SCREEN_HEIGHT);
   const [noMoreShorts, setNoMoreShorts] = useState(false);
@@ -3510,7 +3568,12 @@ const ShortsViewerScreen = () => {
       for (let attempt = 0; attempt < 4; attempt++) {
         nextPage += 1;
         // Opened from the Shorts search: keep paging through the matches.
-        const res: { result: UnifiedFeedItem[]; pagination?: { hasMore?: boolean }; shuffleSeed?: string } = feedParams.search
+        const res: { result: UnifiedFeedItem[]; pagination?: { hasMore?: boolean }; shuffleSeed?: string } = home
+          ? await getUnifiedFeed({
+              sortBy: home.following ? "createdAt" : "score", followingOnly: home.following || undefined,
+              status: "all", page: nextPage, limit: 20,
+            })
+          : feedParams.search
           ? await getUnifiedFeed({ ...feedParams, page: nextPage, limit: 20 })
           : await getShortsFeed({
             page: nextPage,
@@ -3521,7 +3584,9 @@ const ShortsViewerScreen = () => {
             minter: feedParams.minter,
             followingOnly: feedParams.followingOnly,
           });
-        const newItems = res.result || [];
+        const newItems = home ? (res.result || []).filter(row =>
+          isReelSlide(row as any) && !isAuthorBlocked(row.minterUser?.address || row.minter || row.owner)
+        ) : res.result || [];
 
         if (res.shuffleSeed && !shuffleSeedRef.current) {
           shuffleSeedRef.current = res.shuffleSeed;
@@ -3555,7 +3620,7 @@ const ShortsViewerScreen = () => {
       fetchingRef.current = false;
       setInitialLoading(false);
     }
-  }, [page, feedParams]);
+  }, [page, feedParams, home]);
 
   // Ask by position too, not only from onEndReached: that fires once per
   // content size, so a failed or empty page left the viewer stuck at the end.
@@ -3586,7 +3651,7 @@ const ShortsViewerScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
     else navigation.navigate(ScreenNames.Root as never);
   }, [navigation]);
-  useBackPress(handleHardwareBack);
+  useBackPress(home?.onBrowse ?? handleHardwareBack, !home || viewerPlaybackAllowed);
 
   // The speed shown is the creator's own: swiping onto someone else picks up
   // theirs, and a tap here is remembered for them, the same as the full
@@ -3651,11 +3716,11 @@ const ShortsViewerScreen = () => {
     setShowOptionsMenu(false);
     setItems((prev) => {
       const next = prev.filter((it) => (it.tokenId ?? it.id) !== activeTokenId);
-      if (next.length === 0) navigation.goBack();
+      if (!home && next.length === 0) navigation.goBack();
       return next;
     });
     setActiveIndex((i) => Math.max(0, i - 1));
-  }, [activeTokenId, navigation]);
+  }, [activeTokenId, navigation, home]);
 
   // Blocking someone — from the options menu or from their profile — takes
   // every short of theirs out of the pager at once, the way a delete does.
@@ -3666,10 +3731,10 @@ const ShortsViewerScreen = () => {
     const next = prev.filter((it) => isLiveSlide(it) || !isAuthorBlocked(it.minterUser?.address || it.minter || it.owner));
     if (next.length === prev.length) return;
     setShowOptionsMenu(false);
-    if (next.length === 0) { navigation.goBack(); return; }
+    if (!home && next.length === 0) { navigation.goBack(); return; }
     setItems(next);
     setActiveIndex((i) => Math.min(i, next.length - 1));
-  }, [blockedVersion, navigation]);
+  }, [blockedVersion, navigation, home]);
 
   // Android keeps the incoming frame paused. iOS can preview it silently.
   // Only the committed page takes audio focus.
@@ -3906,7 +3971,7 @@ const ShortsViewerScreen = () => {
 
   const renderItem = useCallback(
     ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
-      if (isLiveSlide(item)) return <LiveShortSlide slide={item} isActive={index === activeIndex} height={containerHeight} />;
+      if (isLiveSlide(item)) return <LiveShortSlide slide={item} isActive={viewerPlaybackAllowed && index === activeIndex} height={containerHeight} />;
       if (item.contentRating === "mature") {
         const postId = item.tokenId ?? item.id;
         return (
@@ -3948,7 +4013,7 @@ const ShortsViewerScreen = () => {
         backLeaving={backLeaving}
         onSwipeBackSettled={onSwipeBackSettled}
         dismissY={dismissY}
-        isFirst={index === 0}
+        isFirst={!home && index === 0}
         onHoldActiveChange={setHoldActive}
         captureViewerState={captureViewerState}
         isMuted={isMuted}
@@ -3972,7 +4037,7 @@ const ShortsViewerScreen = () => {
       />
       );
     },
-    [handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
+    [viewerPlaybackAllowed, home, handleToggleSave, openOptions, revealTools, toolsVisible, kidsMode, navigation, t, activeIndex, prefetchNearby, showOptionsMenu, containerHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, captureViewerState, isMuted, volume, playbackRate, pagerGesture, setChromeVisible, chromeRevealTick, fullscreenTick, handleWideChange, initialIndex, initialThumbnail, feedParams.reelBgId, revealedWarnings, revealWarning, registerPeek, handlePlayToEnd],
   );
 
   const keyExtractor = useCallback(
@@ -3987,7 +4052,7 @@ const ShortsViewerScreen = () => {
   }), [containerHeight]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, home && { paddingBottom: TAB_BAR_PILL_HEIGHT + mediaInsets.bottom }]}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, backScrimStyle]} />
       <Reanimated.View style={[styles.container, backPageStyle]} onLayout={handleContainerLayout}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, viewerBackdrop]} />
@@ -4070,14 +4135,31 @@ const ShortsViewerScreen = () => {
         />
 
         <View className="dark-surface" style={[styles.topBar, { paddingTop: mediaInsets.top + EDGE }]} pointerEvents="box-none">
-          <ChromeTouchTarget>
+          {home ? (!isLiveSlide(activeItem) && <>
+            <Pressable onPress={home.onBrowse} accessibilityRole="button" accessibilityLabel={t("nav.home")} hitSlop={10}>
+              <Image source={require("../assets/login-stack/mark.png")} style={{ width: 24, height: 31 }} contentFit="contain" accessible={false} />
+            </Pressable>
+            {([true, false] as const).map(friends => (
+              <Pressable key={String(friends)} accessibilityRole="tab" accessibilityState={{ selected: home.following === friends }}
+                onPress={() => friends ? requireAuth(() => home.setFollowing(true)) : home.setFollowing(false)}
+                style={{ alignItems: "center", paddingVertical: 10, maxWidth: "32%" }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontWeight: "700", fontSize: 16, color: "#fff" }}>
+                  {friends ? t("filters.following") : t("filters.forYou", "For You")}
+                </Text>
+                <View style={{ marginTop: 5, width: 42, height: 3, borderRadius: 2, backgroundColor: home.following === friends ? "#C1FF39" : "transparent" }} />
+              </Pressable>
+            ))}
+            <Pressable onPress={() => navigation.navigate(ScreenNames.Explore)} hitSlop={10} accessibilityLabel={t("nav.explore")}>
+              <Icon name="Search" size={24} color="#fff" />
+            </Pressable>
+          </>) : <ChromeTouchTarget>
             <Pressable className="dark-surface" onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={styles.topButton} accessibilityLabel={t("profile.back")}>
               <ChromeFill top />
               {/* The cut Back arrow at the 20pt every other glyph on this row
                   uses, starting with picture-in-picture. */}
               <Icon name="ArrowLeft" size={20} color="#fff" />
             </Pressable>
-          </ChromeTouchTarget>
+          </ChromeTouchTarget>}
 
         </View>
 
@@ -4278,7 +4360,9 @@ const ShortsViewerScreen = () => {
   );
 };
 
-export default ShortsViewerScreen;
+export default function RoutedShortsViewer() {
+  return <ShortsViewerScreen />;
+}
 
 const styles = StyleSheet.create({
   playerFrame: { position: "absolute", top: 0, left: 0, right: 0 },

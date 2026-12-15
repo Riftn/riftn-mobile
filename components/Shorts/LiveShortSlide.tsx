@@ -3,6 +3,7 @@
  * The stream plays muted, cropped upright, while the slide is on screen; a tap
  * (or the Join pill) opens the full live room with chat, gifts and sound.
  */
+import { useAppTheme } from "../../context/ThemeContext";
 import { LiveDot } from "../common/LiveDot";
 import React, { memo, useCallback } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -24,6 +25,7 @@ const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0
 
 function LiveShortSlide({ slide, isActive, height }: Props) {
   const { t } = useTranslation();
+  const scroller = useAppTheme().theme === "scroller";
   const navigation = useNavigation<any>();
   const open = useCallback(() => {
     navigation.navigate(ScreenNames.LiveViewer, {
@@ -40,9 +42,9 @@ function LiveShortSlide({ slide, isActive, height }: Props) {
       <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.75)"]} style={styles.bottomShade} />
 
       <View pointerEvents="none" style={styles.badges}>
-        <View style={styles.liveBadge}>
-          <LiveDot />
-          <Text style={styles.liveText}>{t("liveShorts.live", { defaultValue: "LIVE" })}</Text>
+        <View style={[styles.liveBadge, scroller && { backgroundColor: "#C1FF39" }]}>
+          {!scroller && <LiveDot />}
+          <Text style={[styles.liveText, scroller && { color: "#000" }]}>{t("liveShorts.live", { defaultValue: "LIVE" })}</Text>
         </View>
         {slide.viewers != null ? (
           <View style={styles.viewers}>

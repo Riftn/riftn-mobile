@@ -16478,6 +16478,7 @@
     "list": "Ponúknuť na predaj",
     "listHint": "Podpísanie je zadarmo. Prvý predaj z kolekcie vás raz požiada o schválenie.",
     "offerHint": "Podpísanie je zadarmo. Vaše tokeny zostanú v peňaženke, kým držiteľ ponuku neprijme.",
+    "dhbPausedNote": "Cena je v starých DHB, ktoré sa teraz nedajú posielať, takže to nikto nemôže kúpiť. Zruš ponuku a vystav ju znova v {{coin}}.",
     "viewOnly": "Nákup a predaj NFT nie je v tejto aplikácii dostupný.",
     "tradeOnWeb": "Obchodovať na riftn.com",
     "feesFootnote": "Poplatky: 2 %, alebo 1 % pri platbe tokenmi. Každý obchod je jedna on-chain výmena.",

@@ -12,7 +12,7 @@
  *    not a settings change.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Alert } from 'react-native';
+import { View, Text, Alert, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Slider from '@react-native-community/slider';
 import LanguageSelectModal from './LanguageSelectModal';
@@ -197,7 +197,7 @@ const AppearancePanel: React.FC = () => {
       <SettingsAnchor id="theme">
         <View className="mt-4">
           <SectionLabel label={t('settings.theme')} />
-          <ThemePicker />
+          <ThemePicker appearance />
         </View>
       </SettingsAnchor>
 
@@ -360,6 +360,20 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
+        {Platform.OS !== 'android' && (
+          <>
+            <SettingsAnchor id="bottom-bar-shrink">
+              <SettingsToggleRow
+                icon="House"
+                label={t('settings.navShrink', 'Shrink bottom bar on scroll')}
+                description={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
+                value={prefs.navShrink}
+                onValueChange={(v) => setAppPref('navShrink', v)}
+              />
+            </SettingsAnchor>
+            <Divider />
+          </>
+        )}
         <SettingsAnchor id="bottom-bar-middle">
           <SettingsLinkRow
             icon={prefs.navCentre === 'camera' ? 'Camera' : 'Plus'}

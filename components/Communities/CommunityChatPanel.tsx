@@ -1,3 +1,4 @@
+import ReplyTarget, { MoreActions } from "../Chat/ReplyTarget";
 import { usePanelScrollEvents } from "../../hooks/useFeedScrollLifecycle";
 import { createUnreadJumpCount } from "../../libs/unreadJumpCount";
 import { communityListWindow } from "../../libs/chatListWindow";
@@ -13,6 +14,7 @@ import ChatPetBadge from "../Pet/ChatPetBadge";
 import SwipeToReply from "../Chat/SwipeToReply";
 import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/MessageMenuHost";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MessageActionLayer from "../Chat/MessageActionLayer";
 /**
  * CommunityChatPanel
@@ -52,7 +54,6 @@ import {
   Pressable,
   FlatList,
   ActivityIndicator,
-  Modal,
   Platform,
   StyleSheet,
 } from "react-native";
@@ -64,7 +65,6 @@ import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import { runCatchUp } from "./CatchUpSheet";
 import { isCatchUpCommand } from "../../libs/community-recap";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BuyAlertCard, parseBuyAlert } from "./BuyAlertCard";
 import Icon from "../ui/Icon";
 import type { IconName } from "../ui/Icon";
@@ -474,9 +474,9 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
    * the insets left the box under the keys on some phones.
    */
   const composerKeyboard = useComposerKeyboard(0, { gap: 0 });
+  const insets = useSafeAreaInsets();
   const keyboardLift = composerKeyboard.lift;
   // The iOS action sheet presents outside the root SafeAreaView.
-  const insets = useSafeAreaInsets();
 
   const listRef = useRef<FlatList<CommunityChatMessage>>(null);
   const atBottomRef = useRef(true);
@@ -1687,13 +1687,8 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
             const sheetCanDelete = !!sheetFor.id;
             const actions = (
               <>
-                {!held.layout?.height && (
-                  <Text style={styles.sheetPreview} numberOfLines={2}>
-                    {chatBodyText(sheetFor) ||
-                      t("communities.chatPanel.mediaMessage", { defaultValue: "Media" })}
-                  </Text>
-                )}
-
+                <ReplyTarget close={close} sender={sheetFor.display_name || sheetFor.username || sheetFor.wallet_address?.slice(0, 8)}
+                  text={sheetFor.message_type === "gif" ? "GIF" : chatBodyText(sheetFor)} />
                 {canSend && (
                   <View style={styles.emojiRow}>
                     {REACTION_EMOJIS.map((emoji) => (
@@ -1742,6 +1737,7 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                   </Pressable>
                 )}
 
+                <MoreActions key={sheetFor.id}>
                 {/* Who reacted, from the hold menu too (not only by holding a pill). */}
                 {Object.values(((sheetFor as { reactions?: Record<string, string[]> }).reactions) || {}).some((who) => who?.length > 0) && (
                   <Pressable
@@ -1914,26 +1910,13 @@ export function CommunityChatPanel({ active = true, community, membership, isMem
                     {t("common.cancel", { defaultValue: "Cancel" })}
                   </Text>
                 </Pressable>
+                </MoreActions>
               </>
             );
-            if (Platform.OS === "android") {
-              return (
-                <MessageActionLayer row={held.layout} keyboardInset={keyboardLift} onClose={close}>
-                  <View style={{ padding: 16 }}>{actions}</View>
-                </MessageActionLayer>
-              );
-            }
             return (
-              <Modal visible transparent animationType="slide" onRequestClose={close}>
-                <Pressable style={styles.overlay} onPress={close}>
-                  <Pressable
-                    style={[styles.sheet, { paddingBottom: Math.max(28, insets.bottom + 16) }]}
-                    onPress={(e) => e.stopPropagation()}
-                  >
-                    {actions}
-                  </Pressable>
-                </Pressable>
-              </Modal>
+              <MessageActionLayer replyDrawer keyboardInset={keyboardLift} bottomInset={keyboardLift > 0 ? 0 : insets.bottom + 8} onClose={close}>
+                <View style={{ padding: 16 }}>{actions}</View>
+              </MessageActionLayer>
             );
           }}
         </MessageMenuHost>

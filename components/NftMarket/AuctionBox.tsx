@@ -13,7 +13,7 @@ import { Panel, PanelRow, PrimaryButton, NumberField, sheetStyles } from "../Fra
 import { formatPrice } from "./NftTile";
 import { toastError, toastSuccess } from "../../libs/toast";
 import { formatCount } from "../../libs/format-count";
-import { fillOrder, nftMarket, offerOnNft, tokenBalance, type MarketCurrency, type MarketOrder, type NftTarget, type Signer } from "../../services/nft-market.service";
+import { fillOrder, nftMarket, offerOnNft, tokenBalance, wrapNative, type MarketCurrency, type MarketOrder, type NftTarget, type Signer } from "../../services/nft-market.service";
 import { buildOffer } from "../../libs/market/seaport";
 import { collect, timeLeft, type Auction } from "../../services/collect.service";
 import { GlowTabButton } from "../ui/GlowTabs";
@@ -107,6 +107,8 @@ const AuctionBox: React.FC<Props> = ({ target, signer, canTrade, holds, standard
     // once; the balance is still judged first, as before.
     const termsRequest = nftMarket.terms({ chainId: auction.chainId, contract: auction.contract, tokenId: auction.tokenId, price: amount.toString(), currency: auction.currency });
     termsRequest.catch(() => undefined);
+    // Bids in the wrapped coin: wrap what is missing from the plain coin first.
+    if (dhb && auction.currency.toLowerCase() === dhb.address.toLowerCase()) await wrapNative(signer, auction.currency, amount).catch(() => undefined);
     const balance = await tokenBalance(auction.currency, me, auction.chainId);
     if (balance < amount) throw new Error(t("nftMarket.notEnough", { symbol, defaultValue: "Not enough {{symbol}} in your wallet" }));
     const terms = await termsRequest;
