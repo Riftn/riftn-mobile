@@ -973,9 +973,11 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     [headerTranslateY],
   );
 
-  // Keep the Home shortcut in reach while the feed scrolls. Manual dismissal
+  // Keep the Home shortcut in reach while the feed scrolls on iOS. Android
+  // keeps the original behaviour: the whole bar slides away. Manual dismissal
   // still moves the entire dock away, including the shortcut.
-  const foldHome = focusedRouteName === ScreenNames.Home && !docked &&
+  const foldHome = Platform.OS !== "android" &&
+    focusedRouteName === ScreenNames.Home && !docked &&
     !hasStageChip && !barReorder.draggingId;
   const reducedMotion = useReducedMotion();
   const [compact, setCompact] = useState(false);
