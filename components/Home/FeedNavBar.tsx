@@ -25,6 +25,7 @@ import { useSwipeBackAction } from '../../hooks/useSwipeBack';
 import { useAppPrefs } from '../../hooks/useAppPrefs';
 import { translateCopy as _translateCopy } from "../../i18n/copy";
 import FeedSearchBar from "./FeedSearchBar";
+import { PILL_ROW_HEIGHT } from "../page/pillMetrics";
 import { usePillGlide } from "../page/pillGlide";
 import type { FeedSearchTab } from "../../libs/feed-search";
 
@@ -442,7 +443,7 @@ const FeedNavBar: React.FC<FeedNavBarProps> = ({
           </Reanimated.View>}
           {skin?.brackets ? <HudBrackets color={skin.brackets} /> : null}
 
-          <View style={[styles.navRow, hiddenUnderSearch]} pointerEvents={search ? "none" : "auto"}>
+          <View style={[styles.navRow, styles.pillRow, hiddenUnderSearch]} pointerEvents={search ? "none" : "auto"}>
             {/* Leading slot, web parity: filter toggle normally, the image
                 drawer's back arrow while that drawer is up. */}
             <Pressable
@@ -552,8 +553,6 @@ const styles = StyleSheet.create({
   },
   glassIndicator: {
     position: "absolute",
-    // Centred on the row, not pinned under its top: the House icon makes the
-    // row 38pt, so a fixed top left the box riding high in the pill.
     top: "50%",
     marginTop: -INDICATOR_HEIGHT / 2,
     left: 0,
@@ -566,6 +565,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
+  pillRow: { height: PILL_ROW_HEIGHT },
   minimalBar: {
     backgroundColor: "#000",
     position: "relative",
@@ -608,7 +608,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    // 9 + an 18pt glyph box + 9 = 36pt, the same row as phone web's pill.
     paddingVertical: 9,
     borderRadius: 12,
     position: "relative",

@@ -57,6 +57,7 @@ import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/nativ
 import { useIsFocusedLazy } from "../hooks/useIsFocusedLazy";
 import { useQueryClient } from '@tanstack/react-query';
 import ScreenHeader from "../components/ScreenHeader";
+import { PILL_ROW_HEIGHT } from "../components/page/pillMetrics";
 import { PageTabs } from "../components/page/PageKit";
 import SwipeableRow from "../components/common/SwipeableRow";
 import { useKeyboardOffset } from "../hooks/useKeyboardLayout";
@@ -1436,7 +1437,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.16)",
   },
   closeKeyboardLight: { backgroundColor: "rgba(0,0,0,0.10)" },
-  pillInput: { height: 38, paddingHorizontal: 6, fontSize: 15, backgroundColor: "transparent" },
+  pillInput: { height: PILL_ROW_HEIGHT, paddingVertical: 0, paddingHorizontal: 6, fontSize: 15, backgroundColor: "transparent" },
   minimalInput: {
     backgroundColor: "transparent",
     borderWidth: 1,
