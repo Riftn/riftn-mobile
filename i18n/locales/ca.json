@@ -16302,6 +16302,7 @@
     "list": "Posa'l en venda",
     "listHint": "Signar és gratuït. La primera venda d'una col·lecció et demana aprovar-la una vegada.",
     "offerHint": "Signar és gratuït. Els tokens es queden a la cartera fins que el titular accepti.",
+    "dhbPausedNote": "Té preu en DHB antic, que ara no es pot enviar, així que ningú no el pot comprar. Cancel·la i torna'l a posar a la venda en {{coin}}.",
     "viewOnly": "La compra i venda de NFT no està disponible en aquesta app.",
     "tradeOnWeb": "Negocia a riftn.com",
     "feesFootnote": "Comissions: 2%, o 1% si pagues amb tokens. Cada operació és un sol intercanvi en cadena."

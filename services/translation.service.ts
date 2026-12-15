@@ -19,9 +19,7 @@ export interface TranslateRequest {
   targetLang: string;
   sourceLang?: string;
   /**
-   * Set only for content anyone can already read. The edge function keeps
-   * absent-or-false text away from the free tiers that train on what they are
-   * sent, so a direct message never reaches them.
+   * Only publicly visible content can use the public translation cache.
    */
   public?: boolean;
   purpose?: 'chat';
@@ -125,8 +123,8 @@ function setCache(key: string, entry: CacheEntry): void {
 //
 // Older device caches can still hold segmented or otherwise rejected server
 // responses. Refill from the updated endpoint after the app upgrades.
-const TRANSLATION_STORE_KEY = 'dehub-translation-cache-v4';
-const LEGACY_TRANSLATION_STORE_KEY = 'dehub-translation-cache-v3';
+const TRANSLATION_STORE_KEY = 'dehub-translation-cache-v5';
+const LEGACY_TRANSLATION_STORE_KEY = 'dehub-translation-cache-v4';
 
 function loadPersistedTranslations(): void {
   try {

@@ -16309,6 +16309,7 @@
     "list": "Rārangitia",
     "listHint": "He utu kore te haina. Ko te hoko tuatahi mai i tētahi kohinga ka pātai kia whakaae koe kotahi te wā.",
     "offerHint": "He utu kore te haina. Ka noho ō tohu ki tō pūkoro moni kia whakaae rā anō te kaipupuri.",
+    "dhbPausedNote": "Kua utua ki te DHB tawhito, kāore e taea te tuku ināianei, nō reira kāore he tangata e taea te hoko. Whakakorea, ā, rārangitia anō ki te {{coin}}.",
     "viewOnly": "Kāore e wātea ana te hoko me te hoko atu NFT i tēnei taupānga.",
     "tradeOnWeb": "Hokohoko i riftn.com",
     "feesFootnote": "Utu: 2%, 1% rānei ina utu ki ngā tohu. Kotahi te whakawhitinga i runga i te mekameka mō ia hokohoko.",

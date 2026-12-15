@@ -1,3 +1,4 @@
+import ReplyTarget from "../Chat/ReplyTarget";
 import { MessageMenuHost, useMenuAutoFollow, useMessageMenu } from "../Chat/MessageMenuHost";
 import { measureMessageRow, type MessageLayout } from "../Chat/measureMessageRow";
 import MessageActionLayer from "../Chat/MessageActionLayer";
@@ -79,12 +80,10 @@ type ChatRowProps = {
   onReport?: (m: TvChatMessage) => void;
 };
 
-const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onReply, onDelete, canModerate, onToggleReaction, onMoreReactions, onOpenProfile, onReport, onHold }) => {
+const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onToggleReaction, onOpenProfile, onHold }) => {
   const { t } = useTranslation();
-  const [showPicker, setShowPicker] = useState(false);
   const row = useRef<View>(null);
   const hold = () => {
-    if (Platform.OS !== "android") return setShowPicker(v => !v);
     measureMessageRow(row, layout => onHold({ message, layout }));
   };
   const translation = useTextTranslation({ content: message.content || "" }, null, "chat", true, message.id);
@@ -176,11 +175,6 @@ const ChatRow = React.memo<ChatRowProps>(({ message, myAddress, onReply, onDelet
           </View>
         )}
 
-        {showPicker && (
-          <ChatPicker message={message} myAddress={myAddress} onReply={onReply} onDelete={onDelete}
-            canModerate={canModerate} onToggleReaction={onToggleReaction} onMoreReactions={onMoreReactions}
-            onReport={onReport} close={() => setShowPicker(false)} />
-        )}
       </View>
     </Pressable>
   );
@@ -192,7 +186,7 @@ function ChatPicker({ message, myAddress, onReply, onDelete, canModerate, onTogg
   const { t } = useTranslation();
   const isMe = message.wallet_address?.toLowerCase() === myAddress;
   return (
-    <View style={Platform.OS === "android" ? styles.anchoredPicker : styles.pickerRow}>
+    <View style={styles.anchoredPicker}>
       {REACTION_EMOJIS.map((emoji) => (
         <Pressable
           key={emoji}
@@ -540,7 +534,10 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
       {enabled && (
         <MessageMenuHost key={room?.id ?? channelId} menu={menu} onVisibilityChange={autoFollow.onVisibilityChange}>
           {(held, close) => held && (
-            <MessageActionLayer row={held.layout} keyboardInset="auto" onClose={close}>
+            <MessageActionLayer replyDrawer keyboardInset="auto" onClose={close}>
+              <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+                <ReplyTarget close={close} sender={held.message.display_name || held.message.username || held.message.wallet_address?.slice(0, 8)} text={held.message.content} />
+              </View>
               <ChatPicker message={held.message} myAddress={myAddress} onReply={setReplyTo} onDelete={handleDelete}
                 canModerate={isHost} onToggleReaction={handleToggleReaction} onMoreReactions={setMoreFor}
                 onReport={isSignedIn ? handleReport : undefined} close={close} />

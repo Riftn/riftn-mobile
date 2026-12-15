@@ -16358,6 +16358,7 @@
     "list": "Metti in vendita",
     "listHint": "La firma è gratuita. La prima vendita da una collezione ti chiede di approvarla una volta.",
     "offerHint": "La firma è gratuita. I tuoi token restano nel portafoglio finché il possessore non accetta.",
+    "dhbPausedNote": "Prezzo in vecchi DHB, che al momento non si possono inviare, quindi nessuno può comprarlo. Annulla e rimettilo in vendita in {{coin}}.",
     "viewOnly": "In questa app non è possibile comprare e vendere NFT.",
     "tradeOnWeb": "Scambia su riftn.com",
     "feesFootnote": "Commissioni: 2%, o 1% se paghi in token. Ogni scambio è un unico swap on-chain.",

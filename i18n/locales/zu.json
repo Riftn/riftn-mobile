@@ -16323,6 +16323,7 @@
     "list": "Kufake ohlwini",
     "listHint": "Ukusayina mahhala. Ukuthengisa kokuqala kweqoqo kukucela ukuthi ukuvumele kanye.",
     "offerHint": "Ukusayina mahhala. Amathokheni akho ahlala esikhwameni sakho kuze kube umnikazi uyamukela.",
+    "dhbPausedNote": "Inenani le-DHB endala, engakwazi ukuthunyelwa manje, ngakho akekho ongayithenga. Khansela bese uyibeka futhi nge-{{coin}}.",
     "viewOnly": "Ukuthenga nokuthengisa ama-NFT akutholakali kule app.",
     "tradeOnWeb": "Hweba ku-riftn.com",
     "feesFootnote": "Izimali: 2%, noma 1% uma ukhokha ngamathokheni. Konke ukuhweba kungukushintshana okukodwa on-chain.",

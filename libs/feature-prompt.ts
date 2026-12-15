@@ -24,3 +24,14 @@ export function featurePromptFields(prompt: string, title = '', device = '') {
     description: device.trim() ? `${description}\n\nDevice & OS: ${device.trim()}` : description,
   };
 }
+
+/** Keep wallet-only rows separate from the public lists and their caches. */
+export function promptSection(status: string) {
+  switch (status) {
+    case 'in_progress': return 'shipping';
+    case 'completed':
+    case 'shipped': return 'shipped';
+    case 'declined': return 'declined';
+    default: return 'requests';
+  }
+}

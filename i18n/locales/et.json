@@ -16302,6 +16302,7 @@
     "list": "Pane müüki",
     "listHint": "Allkirjastamine on tasuta. Kollektsiooni esimene müük palub sul selle ühe korra heaks kiita.",
     "offerHint": "Allkirjastamine on tasuta. Sinu žetoonid jäävad rahakotti, kuni omanik nõustub.",
+    "dhbPausedNote": "Hinnatud vanas DHB-s, mida praegu saata ei saa, nii et keegi ei saa seda osta. Tühista ja pane uuesti müüki {{coin}}-is.",
     "viewOnly": "NFT-de ostmine ja müümine pole selles rakenduses saadaval.",
     "tradeOnWeb": "Kauple saidil riftn.com",
     "feesFootnote": "Tasud: 2% või 1% žetoonides makstes. Iga tehing on üks ahelasisene vahetus."

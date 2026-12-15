@@ -1,0 +1,53 @@
+import { SCROLLER_COLORS, scrollerColor } from '../../theme/scrollerColors';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+import { isBuildingTheme } from '../../theme/buildingTheme';
+import { APP_THEMES } from '../../theme/colors';
+import { getThemeSkin } from '../../theme/skins';
+import { themeAccent, tintSkin } from '../../theme/themeColor';
+
+it('keeps Scroller available in Settings but outside first-run choices', () => {
+  expect(APP_THEMES).toContain('scroller');
+  const choices = APP_THEMES.filter(value => !isBuildingTheme(value));
+  expect(choices).toContain('system');
+  expect(choices).not.toContain('scroller');
+  expect(choices).not.toContain('colourful');
+  const read = (file: string) => readFileSync(resolve(__dirname, '../..', file), 'utf8');
+  expect(read('screens/auth/OnboardingScreen.tsx')).toContain('!isBuildingTheme(value)');
+  expect(read('screens/auth/SetProfileScreen.tsx')).toContain('<ThemePicker />');
+  expect(read('components/Settings/AppearancePanel.tsx')).toContain('<ThemePicker appearance />');
+  expect(read('components/Settings/ThemePicker.tsx')).toContain('appearance ? APP_THEMES : setupThemes');
+  expect(read('components/Settings/ThemePicker.tsx')).toContain('isBuildingTheme(value) &&');
+});
+
+it('preserves black ink on lime controls through the runtime colour pass', () => {
+  const skin = tintSkin(getThemeSkin('scroller')!, themeAccent('scroller', {}, []));
+  expect(skin.centre.backgroundColor).toBe('#C1FF39');
+  expect(skin.centreIcon).toBe('#000000');
+  expect(skin.barFill.backgroundColor).toBe('#000000');
+});
+
+it('offers page controls only on wide Scroller Home without replacing swipe paging', () => {
+  const screen = readFileSync(resolve(__dirname, '../../screens/ShortsViewerScreen.tsx'), 'utf8');
+  expect(screen).toContain('home && SCREEN_WIDTH >= 768 && !isLiveSlide(activeItem)');
+  expect(screen).toContain('index < 0 || index >= items.length');
+  expect(screen).toContain('settlePaging(offset)');
+});
+
+it('resolves saved Scroller colors and falls back to lime for missing or unknown values', () => {
+  expect(scrollerColor().hex).toBe('#C1FF39');
+  expect(scrollerColor(-1)).toBe(scrollerColor());
+  expect(new Set(SCROLLER_COLORS.map(c => c.hue)).size).toBe(SCROLLER_COLORS.length);
+  for (const color of SCROLLER_COLORS) {
+    expect(scrollerColor(color.hue)).toBe(color);
+    const channels = [1, 3, 5].map(i => parseInt(color.hex.slice(i, i + 2), 16) / 255)
+      .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    expect((luminance + 0.05) / 0.05).toBeGreaterThan(7);
+    const skin = tintSkin(getThemeSkin('scroller')!, themeAccent('scroller', { scroller: color.hue }, []));
+    expect(skin.centre.backgroundColor).toBe(color.hex);
+    expect(skin.centreIcon).toBe('#000000');
+    expect(skin.tabIconActive).toBe(color.hex);
+    expect(skin.barFill.backgroundColor).toBe('#000000');
+  }
+});

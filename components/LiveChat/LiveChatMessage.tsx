@@ -6,7 +6,9 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import BadgeArtwork from "../common/BadgeArtwork";
 import ChatPetBadge from "../Pet/ChatPetBadge";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, TouchableOpacity, Pressable } from "react-native";
+import env from "../../config/env";
+import { isAllowedAttachment } from "../../libs/attachments";
+import { Linking, View, Text, TouchableOpacity, Pressable } from "react-native";
 import SmartImage from "../common/SmartImage";
 import Animated, {
   useSharedValue,
@@ -54,8 +56,6 @@ interface LiveChatMessageProps {
   onLongPress?: (msg: LiveChatMessageData, layout: MessageLayout, translate?: TranslateToggle) => void;
   onReplyPress?: (messageId: string) => void;
   highlighted?: boolean;
-  /** This is the line being replied to: it stays outlined until the reply is sent or cleared. */
-  replying?: boolean;
   /** Public Chat: downvote this line, or take the downvote back. Never set on your own line. */
   onDownvote?: (messageId: string) => void;
 }
@@ -132,7 +132,6 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
   onLongPress,
   onReplyPress,
   highlighted = false,
-  replying = false,
 }) => {
   const { t: _copy } = _useCopy();
   const replyTargetId = message.replyTo?._id || message.replyTo?.id;
@@ -251,22 +250,12 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
       className="flex-row px-4 py-2"
       style={{ opacity: message.isDeleted ? 0.4 : 1 }}
     >
-      {ownBubble && !replying ? (
+      {ownBubble ? (
         <View
           pointerEvents="none"
           style={{
             position: "absolute", top: 2, bottom: 2, left: FRAME_INSET, right: FRAME_INSET, borderRadius: 18,
             borderWidth: 1, borderColor: "rgba(244,244,245,0.10)", backgroundColor: "rgba(244,244,245,0.08)",
-          }}
-        />
-      ) : null}
-      {/* The line being replied to keeps the glowing card it had in the hold sheet. */}
-      {replying ? (
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute", top: 0, bottom: 0, left: FRAME_INSET, right: FRAME_INSET, borderRadius: 18,
-            borderWidth: 1, borderColor: "rgba(244,244,245,0.16)", backgroundColor: "rgba(244,244,245,0.06)",
           }}
         />
       ) : null}
@@ -430,23 +419,40 @@ const LiveChatMessage: React.FC<LiveChatMessageProps> = ({
 
             {attachments.length > 0 && message.messageType !== "audio" && message.messageType !== "voice" && (
               <View className="mt-1 flex-row flex-wrap gap-1">
-                {attachments.map((m, i) => (
-                  <Pressable
-                    key={i}
-                    className="rounded-xl overflow-hidden"
-                    onPress={() => setViewing([m.url])}
-                    onLongPress={handleLongPress}
-                    delayLongPress={350}
-                    accessibilityRole="imagebutton"
-                  >
-                    <SmartImage
-                      source={{ uri: m.url }}
-                      recyclingKey={m.url}
-                      style={{ width: 200, height: 150 }}
-                      contentFit="cover"
-                    />
-                  </Pressable>
-                ))}
+                {attachments.map((m, i) => {
+                  const path = m.url.split(/[?#]/)[0];
+                  const file = isAllowedAttachment(path);
+                  if (path.startsWith(env.SUPABASE_URL + "/storage/v1/object/public/chat-media/") &&
+                    (file || /\.(mp4|mov|webm|mp3|ogg|m4a|weba)$/i.test(path))) {
+                    return (
+                      <Pressable key={i} accessibilityRole="link" onLongPress={handleLongPress}
+                        onPress={() => { void Linking.openURL(file ? path + "?download" : path).catch(() => undefined); }}
+                        className="flex-row items-center rounded-xl bg-white/10 p-3">
+                        <Icon name={file ? "FileText" : "Play"} size={18} color="#fff" />
+                        <Text className="ml-2 shrink text-white underline" numberOfLines={2}>
+                          {file ? path.split("/").pop()?.replace(/^\d+-[a-z0-9]+-/, "") : t("liveChat.playAttachment", "Play attachment")}
+                        </Text>
+                      </Pressable>
+                    );
+                  }
+                  return (
+                    <Pressable
+                      key={i}
+                      className="rounded-xl overflow-hidden"
+                      onPress={() => setViewing([m.url])}
+                      onLongPress={handleLongPress}
+                      delayLongPress={350}
+                      accessibilityRole="imagebutton"
+                    >
+                      <SmartImage
+                        source={{ uri: m.url }}
+                        recyclingKey={m.url}
+                        style={{ width: 200, height: 150 }}
+                        contentFit="cover"
+                      />
+                    </Pressable>
+                  );
+                })}
               </View>
             )}
             <ImageViewerModal images={viewing} onClose={() => setViewing(null)} allowDownload />
