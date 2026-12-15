@@ -4879,6 +4879,18 @@
     "payDhb": "Betaal {{amount}} tokens",
     "topUpExplanation": "Je tokens worden on-chain overgemaakt naar de Riftn advertentie schatkist, daarna wordt je saldo bijgeschreven na onafhankelijke on-chain verificatie."
   },
+  "peerBuy": {
+    "title": "Peer · USDC op Base",
+    "note": "Alleen actuele schattingen. Kopen vereist verificatie van de betaalrekening en is hier niet beschikbaar.",
+    "amount": "Bedrag in USD",
+    "check": "Koers bekijken",
+    "loading": "Bezig…",
+    "fee": "Inclusief {{fee}} USDC aan kosten.",
+    "stake": "Voor dit aanbod is ook een borg nodig.",
+    "empty": "Geen aanbod. Probeer een ander bedrag of een andere app.",
+    "error": "Koers niet beschikbaar. Probeer het opnieuw.",
+    "expired": "Koers verlopen. Controleer opnieuw."
+  },
   "buyCoins": {
     "title": "Munten kopen",
     "network": "Netwerk",

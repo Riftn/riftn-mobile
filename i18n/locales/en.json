@@ -4866,6 +4866,18 @@
     "loadMorePosts": "Load more posts",
     "playAdVideo": "Play ad video"
   },
+  "peerBuy": {
+    "title": "Peer · USDC on Base",
+    "note": "Live estimates only. Checkout requires payment account verification and is unavailable here.",
+    "amount": "Amount in USD",
+    "check": "Check rate",
+    "loading": "Checking…",
+    "fee": "Includes a {{fee}} USDC fee.",
+    "stake": "This offer also requires a security deposit.",
+    "empty": "No matching offer. Try another amount or app.",
+    "error": "Couldn’t load rates. Try again.",
+    "expired": "Rate expired. Check again."
+  },
   "buyCoins": {
     "title": "Buy Coins",
     "network": "Network",

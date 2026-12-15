@@ -4692,6 +4692,18 @@
     "payDhb": "Pagar {{amount}} tokens",
     "topUpExplanation": "Tus tokens se transfieren en cadena a la tesorería de anuncios de Riftn, luego tu saldo se acredita después de una verificación independiente en cadena."
   },
+  "peerBuy": {
+    "title": "Peer · USDC en Base",
+    "note": "Solo estimaciones en tiempo real. La compra requiere verificar la cuenta de pago y no está disponible aquí.",
+    "amount": "Importe en USD",
+    "check": "Consultar cambio",
+    "loading": "Consultando…",
+    "fee": "Incluye una comisión de {{fee}} USDC.",
+    "stake": "Esta oferta también requiere una garantía.",
+    "empty": "No hay ofertas. Prueba otro importe u otra aplicación.",
+    "error": "No se pudo consultar el cambio. Inténtalo de nuevo.",
+    "expired": "El cambio ha caducado. Vuelve a consultarlo."
+  },
   "buyCoins": {
     "title": "Comprar monedas",
     "network": "Red",
