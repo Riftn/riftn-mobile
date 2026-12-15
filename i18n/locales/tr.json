@@ -5572,6 +5572,28 @@
     "payDhb": "{{amount}} token ödeyin",
     "topUpExplanation": "Tokenlarınız zincir üzerinde Riftn reklamları hazinesine aktarılır, ardından bağımsız zincir üstü doğrulama sonrasında bakiyeniz kredilendirilir."
   },
+  "peerBuy": {
+    "title": "Peer · Base ağında USDC",
+    "note": "Yalnızca tahminler. Satın alma kullanılamıyor.",
+    "amount": "Tutar ({{currency}})",
+    "check": "Kurları karşılaştır",
+    "loading": "Kontrol ediliyor…",
+    "fee": "{{fee}} USDC ücret dahildir.",
+    "stake": "Bu teklif ayrıca teminat gerektirir.",
+    "empty": "Otomatik aktarım teklifi yok. Farklı bir tutar veya para birimi deneyin.",
+    "error": "Kur alınamadı. Tekrar deneyin.",
+    "expired": "Kurun süresi doldu. Tekrar kontrol edin.",
+    "status": "Doğrulamayı kontrol et",
+    "cancel": "İptal",
+    "working": "Peer ile kontrol ediliyor…",
+    "verified": "Hesap bu cüzdan için doğrulandı.",
+    "missing": "Bu cüzdan için geçerli bir doğrulama yok.",
+    "failed": "Doğrulama başarısız. Hesabı kontrol edip tekrar deneyin.",
+    "locked": "Riftn cüzdanınızı açın veya yeniden bağlayın.",
+    "mobile": "Riftn web sitesinde PeerAuth ve aynı cüzdanla bağlayın. Durum kontrolünde imza adresiniz Peer ile paylaşılır.",
+    "currency": "Para birimi",
+    "noRate": "Güncel kur yok"
+  },
   "buyCoins": {
     "title": "Coin Satın Al",
     "network": "Ağ",

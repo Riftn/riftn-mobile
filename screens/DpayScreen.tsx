@@ -21,6 +21,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { PageSection, PageTabs } from "../components/page/PageKit";
 import DpayInfoCards from "../components/Dpay/DpayInfoCards";
 import DpayTopUpForm from "../components/Dpay/DpayTopUpForm";
+import PeerEstimate from "../components/Dpay/PeerEstimate";
 import NearIntentBuy from "../components/Dpay/NearIntentBuy";
 import DpayTransactions from "../components/Dpay/DpayTransactions";
 import DpayAbout from "../components/Dpay/DpayAbout";
@@ -253,6 +254,7 @@ const DpayScreen: React.FC = () => {
         )}
 
         {/* Tab content */}
+        {activeTab === "buy" && DIGITAL_PURCHASES_ENABLED && <PeerEstimate />}
         {/* While sales are closed, Buy Tokens is the launch list. */}
         {activeTab === "buy" && DHB_SALES_PAUSED && <TokenLaunchNotify />}
         {activeTab === "buy" && !DHB_SALES_PAUSED && (
