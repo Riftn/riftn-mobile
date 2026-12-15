@@ -347,9 +347,6 @@ interface TileProps {
 }
 
 
-/** Tile artwork URLs that have been on screen at least once. */
-const shownTileArt = new Set<string>();
-
 const MAIN_TILE_TINT = "#6586a9";
 // Colourful tiles: one glossy colour block per group (top, bottom, rim),
 // with every icon drawn white so a group never mixes colours.
@@ -362,38 +359,35 @@ const COLOURFUL_TILES: Record<string, [string, string, string]> = {
 };
 const COLOURFUL_ART_FILTER = "grayscale(1) brightness(1.9) contrast(1.05)";
 
+// A cached URL does not mean this native view has displayed a frame.
+// Each mount keeps its glyph until its own artwork is visible.
+function TileIcon({ iconUrl, icon, big, colour, filtered }: Pick<TileProps, "iconUrl" | "icon" | "big"> & { colour: string; filtered: boolean }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      {!shown && <Icon name={icon} size={big ? 34 : 26} color={colour} strokeWidth={1.6} />}
+      {iconUrl && (
+        <View style={[StyleSheet.absoluteFill, filtered && { filter: COLOURFUL_ART_FILTER }]}>
+          <Image
+            source={{ uri: iconUrl }}
+            style={StyleSheet.absoluteFill}
+            contentFit="contain"
+            cachePolicy="memory-disk"
+            transition={0}
+            onDisplay={() => setShown(true)}
+            onError={() => setShown(false)}
+          />
+        </View>
+      )}
+    </>
+  );
+}
+
 const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, iconColor, width, active, badgeCount = 0, disabled, soonLabel, skin, hud, square, lifted, onPress, onLongPress, tint }) => {
   const glyphColor = iconColor ?? (hud
     ? skin?.glow ?? "#22D3EE"
     : active ? skin?.tabIconActive ?? "#FFFFFF" : skin?.tabIcon ?? "rgba(255,255,255,0.9)");
-  // Offline or a failed download would otherwise leave an empty tile.
-  const [artFailed, setArtFailed] = useState(false);
-  // The glyph stays until the artwork reports it is on screen: on some Android
-  // phones the download came back blank without an error, leaving empty tiles.
-  // Artwork already drawn once this session comes straight back (memory cache)
-  // when a tab change remounts the tile: no glyph swap, no fade, no flicker.
-  const [artShown, setArtShown] = useState(() => !!iconUrl && shownTileArt.has(iconUrl));
-  const lastIconUrl = useRef(iconUrl);
-  useEffect(() => {
-    if (lastIconUrl.current === iconUrl) return;
-    lastIconUrl.current = iconUrl;
-    setArtFailed(false);
-    setArtShown(!!iconUrl && shownTileArt.has(iconUrl));
-  }, [iconUrl]);
-  const artWasShown = !!iconUrl && shownTileArt.has(iconUrl);
   const cfTile = tint ? COLOURFUL_TILES[tint] : undefined;
-  const artFilter = cfTile ? COLOURFUL_ART_FILTER : undefined;
-  const artwork = iconUrl && !artFailed ? (
-    <Image
-      source={{ uri: iconUrl }}
-      style={[styles.tileImage, big && styles.tileIconBig, !artShown && StyleSheet.absoluteFill]}
-      contentFit="contain"
-      cachePolicy="memory-disk"
-      transition={artWasShown ? 0 : 120}
-      onDisplay={() => { if (iconUrl) shownTileArt.add(iconUrl); setArtShown(true); }}
-      onError={() => setArtFailed(true)}
-    />
-  ) : null;
   return (
     <TouchableOpacity
       accessibilityRole="button"
@@ -450,12 +444,7 @@ const Tile = memo<TileProps>(({ big = false, label, labelSize, icon, iconUrl, ic
       ) : null}
       {skin?.brackets ? <HudBrackets color={skin.brackets} length={8} width={1} /> : null}
       <View style={[styles.tileIcon, big && styles.tileIconBig]}>
-        {!(iconUrl && !artFailed && artShown) ? (
-          <Icon name={icon} size={big ? 34 : 26} color={cfTile ? "#ffffff" : glyphColor} strokeWidth={1.6} />
-        ) : null}
-        {artFilter && artwork ? (
-          <View style={[StyleSheet.absoluteFill, { filter: artFilter }]}>{artwork}</View>
-        ) : artwork}
+        <TileIcon key={iconUrl} iconUrl={iconUrl} icon={icon} big={big} colour={cfTile ? "#ffffff" : glyphColor} filtered={!!cfTile} />
         {badgeCount > 0 && (
           <View className="dark-surface" style={{ position: "absolute", top: -3, right: -5, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#ef4444", alignItems: "center", justifyContent: "center" }}>
             <Text style={{ color: "#ffffff", fontSize: 10, fontWeight: "700" }}>
@@ -2555,10 +2544,6 @@ const styles = StyleSheet.create({
     height: ICON_SIZE,
     alignItems: "center",
     justifyContent: "center",
-  },
-  tileImage: {
-    width: ICON_SIZE,
-    height: ICON_SIZE,
   },
   labelMeasure: {
     position: "absolute",
