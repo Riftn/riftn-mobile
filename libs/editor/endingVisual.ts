@@ -15,7 +15,7 @@ export function endingPixelsMatch(actual: Uint8ClampedArray, expected: Uint8Clam
   return count > 0 && bright / count > 0.03 && error / count < 0.065 && background > 0 && black / background > 0.985;
 }
 
-export async function legacyEndingBoundary(video: HTMLVideoElement, logo: CanvasImageSource, draw: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number, username: string, logo: CanvasImageSource) => void, signal?: AbortSignal): Promise<number | null> {
+export async function legacyEndingBoundary<Logo>(video: HTMLVideoElement, logo: Logo, draw: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number, username: string, logo: Logo) => void, signal?: AbortSignal): Promise<number | null> {
   if (!Number.isFinite(video.duration) || video.duration <= 2.25 || video.videoWidth < 2 || video.videoHeight < 2) return null;
   const unit = Math.min(video.videoWidth, video.videoHeight);
   const width = Math.max(2, Math.round(video.videoWidth * 360 / unit));
@@ -24,7 +24,8 @@ export async function legacyEndingBoundary(video: HTMLVideoElement, logo: Canvas
   actual.width = expected.width = width; actual.height = expected.height = height;
   const a = actual.getContext("2d", { willReadFrequently: true })!, e = expected.getContext("2d", { willReadFrequently: true })!;
   const boundary = video.duration - 2.2;
-  for (const time of [0.5, 1.6]) {
+  // Both endings share the spin. After that the portrait is creator-specific.
+  for (const time of [0.5, 0.22]) {
     signal?.throwIfAborted();
     await new Promise<void>((resolve, reject) => {
       const finish = (error?: Error) => {
@@ -41,8 +42,13 @@ export async function legacyEndingBoundary(video: HTMLVideoElement, logo: Canvas
       if (signal?.aborted) aborted();
     });
     a.drawImage(video, 0, 0, width, height);
-    draw(e, width, height, time, "", logo);
-    if (!endingPixelsMatch(a.getImageData(0, 0, width, height).data, e.getImageData(0, 0, width, height).data, width, height)) return null;
+    const pixels = a.getImageData(0, 0, width, height).data;
+    // Transcoding can shift the rapid middle of the spin by one frame.
+    const offsets = time === 0.5 ? [0, -1 / 60, 1 / 60, -1 / 30, 1 / 30] : [0];
+    if (!offsets.some(offset => {
+      draw(e, width, height, time + offset, "", logo);
+      return endingPixelsMatch(pixels, e.getImageData(0, 0, width, height).data, width, height);
+    })) return null;
   }
   return boundary;
 }

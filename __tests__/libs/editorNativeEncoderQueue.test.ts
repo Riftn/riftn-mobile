@@ -1,5 +1,7 @@
+import { BRAND_OUTRO_SETTLED } from "../../libs/editor/brandOutro";
 import { EDITOR_CANVAS_HTML } from "../../libs/editor/canvasHtml";
 import { ENCODER_QUEUE_RUNTIME } from "../../libs/editor/encoderQueue";
+const keyFrames: number[] = [];
 type Input = { timestamp: number; close(): void };
 type Init = { output(chunk: unknown): void; error(error: Error): void };
 type Codec = { encodeQueueSize: number; state: string; config: Record<string, unknown> };
@@ -10,7 +12,8 @@ function codec(kind: "video" | "audio") {
     encodeQueueSize = 0; state = "configured"; config: Record<string, unknown> = {}; init: Init;
     constructor(init: Init) { this.init = init; (kind === "video" ? videos : audios).push(this); }
     configure(config: Record<string, unknown>) { this.config = config; }
-    encode(input: Input) {
+    encode(input: Input, options?: { keyFrame: boolean }) {
+      if (kind === "video" && options?.keyFrame) keyFrames.push(input.timestamp);
       this.encodeQueueSize++; if (kind === "video") videoPeak = Math.max(videoPeak, this.encodeQueueSize); else audioPeak = Math.max(audioPeak, this.encodeQueueSize);
       const timestamp = input.timestamp;
       if (stalled && kind === "video") {
@@ -29,6 +32,7 @@ function canvasEncoder() {
   expect(start).toBeGreaterThan(0); expect(end).toBeGreaterThan(start);
   const source = EDITOR_CANVAS_HTML.slice(start, end).replace("import(MUXER_URL)", "loadMuxer()");
   const build = new Function("loadMuxer", "VideoEncoder", "AudioEncoder", "VideoFrame", "AudioData", "document", "computeRenderOps", "prepareVideoSources", "prepareMatteOps", "drawOps", "drawBrandOutro", `
+    const BRAND_OUTRO_SETTLED = ${BRAND_OUTRO_SETTLED};
     var exportAborted = false, videoJobId = "first";
     var videos = new Map(), videoAliases = new Map();
     var waitForEncoderCapacity = (${ENCODER_QUEUE_RUNTIME});
@@ -41,11 +45,13 @@ function canvasEncoder() {
   const mixed = { sampleRate: 48000, length: 153600, numberOfChannels: 2, getChannelData: () => new Float32Array(153600) };
   return { run: () => result.run({ settings: { background: "black" } }, 3840, 2160, 30, 8000000, 3.2, mixed, { codec: "avc1.420033", width: 3840, height: 2160, framerate: 30, bitrate: 8000000 }, () => {}, { contentDuration: 1, rangeStart: 0, username: "creator" }), cancel: result.cancel, outro };
 }
-beforeEach(() => { jest.useFakeTimers(); videos = []; audios = []; videoTimes = []; audioTimes = []; frameCloses = 0; audioCloses = 0; videoPeak = 0; audioPeak = 0; stalled = false; failure = undefined; });
+beforeEach(() => { jest.useFakeTimers(); keyFrames.length = 0; videos = []; audios = []; videoTimes = []; audioTimes = []; frameCloses = 0; audioCloses = 0; videoPeak = 0; audioPeak = 0; stalled = false; failure = undefined; });
 afterEach(() => jest.useRealTimers());
 it("keeps the actual native video/audio loops bounded and retains all timestamps and ending frames", async () => {
   const encoder = canvasEncoder(); const result = encoder.run(); await jest.runAllTimersAsync(); await result;
   expect(videos[0].config).toMatchObject({ width: 3840, height: 2160, framerate: 30, bitrate: 8000000 });
+  // Fresh frames at the cut to black and the first frame with the settled credit.
+  expect(keyFrames).toEqual(expect.arrayContaining([1_000_000, 2_400_000]));
   expect(videoPeak).toBe(6); expect(audioPeak).toBe(8);
   expect(videoTimes).toEqual(Array.from({ length: 96 }, (_, i) => Math.round(i / 30 * 1000000)));
   expect(audioTimes).toEqual(Array.from({ length: 150 }, (_, i) => Math.round(i * 1024 / 48000 * 1000000)));
