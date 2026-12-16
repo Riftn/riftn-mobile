@@ -4,10 +4,9 @@
  * Reports the real width/height ratio of a post's media, so a feed card can
  * size itself to the clip instead of forcing every video into a 16:9 box.
  *
- * The ratio is measured off the thumbnail: video thumbnails are extracted from
- * the clip, so they carry its shape, and the measurement resolves before the
- * player is ever mounted — the card lands on the right height as it scrolls
- * into view rather than snapping once playback starts.
+ * A rotation-corrected upload size is shared by the poster and player. For
+ * legacy clips use a known playback size, then the thumbnail as an estimate.
+ * A custom cover need not have the same dimensions as the clip.
  *
  * Results are cached per URL so one thumbnail is measured once across every
  * card and every screen, and the cached value is returned synchronously on the
@@ -66,9 +65,10 @@ export function clampAspect(ratio: number, minRatio: number = MIN_RATIO): number
  * @param key the post the thumbnail belongs to
  * @param minRatio narrowest shape allowed; defaults to 9:16
  * @param stored width/height probed at upload (libs/video-aspect), used until measured
+ * @param storedShown whether the stored dimensions include display rotation
  * @returns a clamped width/height ratio, never null: 16:9 until measured
  */
-export function useMediaAspect(uri?: string | null, key?: unknown, minRatio: number = MIN_RATIO, stored?: number): number {
+export function useMediaAspect(uri?: string | null, key?: unknown, minRatio: number = MIN_RATIO, stored?: number, storedShown = false): number {
   // A measurement carries the URL it was taken from, and is read straight from
   // the cache otherwise. A card handed another clip is the right size in its
   // first render, not after an effect has caught up, and a late measurement
@@ -80,6 +80,8 @@ export function useMediaAspect(uri?: string | null, key?: unknown, minRatio: num
   // URL is measured instead of dropping to 16:9 and back. Another post never
   // inherits it.
   const shown = useRef<{ key: unknown; ratio: number } | null>(null);
+  const storedRatio = stored && Number.isFinite(stored) && stored > 0 ? stored : undefined;
+  const displayed = storedShown ? storedRatio : undefined;
   let ratio = uri ? (measured?.uri === uri ? measured.ratio : cache.get(uri) ?? null) : null;
   if (ratio === null && uri && shown.current !== null && Object.is(shown.current.key, key)) {
     ratio = shown.current.ratio;
@@ -87,7 +89,7 @@ export function useMediaAspect(uri?: string | null, key?: unknown, minRatio: num
   shown.current = ratio === null ? null : { key, ratio };
 
   useEffect(() => {
-    if (!uri || cache.has(uri)) return;
+    if (!uri || displayed || cache.has(uri)) return;
 
     let cancelled = false;
     // Measured through expo-image, the same pipeline and cache that paints the
@@ -112,12 +114,13 @@ export function useMediaAspect(uri?: string | null, key?: unknown, minRatio: num
     return () => {
       cancelled = true;
     };
-  }, [uri]);
+  }, [uri, displayed]);
+
+  if (displayed) return clampAspect(displayed, minRatio);
 
   const videoRatio = key == null ? undefined : videoAspects.get(String(key));
   // The upload-time size wins over a thumbnail that agrees with it within 2%,
   // so a re-encoded cover a few pixels off never nudges the frame after paint.
-  const storedRatio = stored && Number.isFinite(stored) && stored > 0 ? stored : undefined;
   const poster = ratio !== null && storedRatio && Math.abs(ratio / storedRatio - 1) < 0.02 ? storedRatio : ratio;
   return clampAspect(videoRatio ?? poster ?? storedRatio ?? DEFAULT_ASPECT, minRatio);
 }

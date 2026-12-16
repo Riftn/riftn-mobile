@@ -146,8 +146,8 @@ export interface UnifiedFeedItem {
     columns: number;
     private?: boolean;
   };
-  /** Probed at upload: the source clip's coded size. Read through libs/video-aspect. */
-  videoInfo?: { w?: number; h?: number };
+  /** Upload dimensions include display rotation from v3. Read through libs/video-aspect. */
+  videoInfo?: { w?: number; h?: number; v?: number };
   
   // Type & Status
   postType: "video" | "feed-images" | "feed-simple" | "feed-audio" | "live" | "short";

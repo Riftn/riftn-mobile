@@ -227,6 +227,7 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
         <SmartImage
           source={{ uri: poster }}
           style={StyleSheet.absoluteFill}
+          contentFit={onReplayAspect ? "contain" : "cover"}
           recyclingKey={poster}
           onError={() => setFailedPoster(poster)}
         />
