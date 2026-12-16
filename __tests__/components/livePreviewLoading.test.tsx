@@ -31,6 +31,7 @@ jest.mock('@react-navigation/native', () => ({ NavigationContext: require('react
 jest.mock('../../components/LiveViewer/LiveBufferRing', () => () => require('react').createElement(require('react-native').View, { testID: 'live-loader' }));
 jest.mock('../../components/common/SmartImage', () => () => null);
 jest.mock('../../components/ui/Icon', () => () => null);
+jest.mock('../../components/common/MediaControlGlyph', () => ({ MediaControlIcon: () => null }));
 jest.mock('../../hooks/useStreamPresence', () => ({ useStreamPresence: jest.fn() }));
 jest.mock('../../hooks/useLivePaused', () => ({ useLivePaused: (_id: string, status: string) => status === 'PAUSED' }));
 let mockEnded = false;
@@ -64,16 +65,20 @@ describe('live preview loading feedback', () => {
     expect(view.queryByTestId('live-loader')).toBeNull();
   });
 
-  it('opens the post on any tap and offers no pause or sound controls', () => {
+  it('opens the post on any tap and offers only the corner speaker, like a video preview', () => {
     const onPress = jest.fn();
     const view = render(<LiveFeedPreview url="https://example.com/live.m3u8" active onPress={onPress} />);
     act(() => jest.advanceTimersByTime(400));
     expect(view.queryByLabelText('audioPost.pause')).toBeNull();
-    expect(view.queryByLabelText('common.unmute')).toBeNull();
     mockPlayer.pause.mockClear();
     fireEvent.press(view.getByLabelText('stages.liveNow'), { stopPropagation: () => {} });
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(mockPlayer.pause).not.toHaveBeenCalled();
+    fireEvent.press(view.getByLabelText('common.unmute'), { stopPropagation: () => {} });
+    expect((mockPlayer as { muted?: boolean }).muted).toBe(false);
+    fireEvent.press(view.getByLabelText('common.mute'), { stopPropagation: () => {} });
+    expect((mockPlayer as { muted?: boolean }).muted).toBe(true);
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it('allocates no player or loader for an inactive card', () => {
