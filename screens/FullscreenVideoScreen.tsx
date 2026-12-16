@@ -644,7 +644,7 @@ const FullscreenVideoScreen = () => {
             <PictureInPictureButton videoRef={videoViewRef} plain />
             {!!(downloadUrl ?? videoUrl) && <Pressable style={styles.plainButton} accessibilityRole="button"
               accessibilityLabel={t('postOptions.download')}
-              onPress={() => { player.pause(); void downloadVideo({ url: downloadUrl ?? videoUrl, title: downloadTitle || 'video', username: creatorUsername }); }}>
+              onPress={() => { player.pause(); void downloadVideo({ url: downloadUrl ?? videoUrl, title: downloadTitle || 'video', username: creatorUsername, postId: tokenId, thumbnail }); }}>
               <MediaControlIcon name="Download" plain />
             </Pressable>}
             <Pressable onPress={handleMinimise} style={styles.plainButton}

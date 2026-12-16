@@ -85,6 +85,7 @@ import {
 import { FeedPlaybackActiveContext } from "../libs/visualActivity";
 import { usePerfProbe, usePerfWhy } from "../libs/perfTrace";
 import { recallLayout, recalledSize, rememberLayout } from "../libs/launchLayoutMemo";
+import { homeHeaderY, homePillBottom } from "../libs/homeChromeMetrics";
 import UserProfileBottomSheet from "../components/UserProfile/UserProfileBottomSheet";
 import GettingStartedCard from "../components/Onboarding/GettingStartedCard";
 import ReviewPromptCard from "../components/Home/ReviewPromptCard";
@@ -495,6 +496,7 @@ function StandardHomeScreen() {
     () => headerTranslateY.value,
     (val) => {
       if (tabBarHide) tabBarHide.value = val;
+      homeHeaderY.value = val;
     },
   );
 
@@ -878,6 +880,7 @@ function StandardHomeScreen() {
     // Minimal's tab bar sits flush; the pill themes keep 2pt under the pill.
     navPillBottom.value = e.nativeEvent.layout.y + e.nativeEvent.layout.height - (theme === 'minimal' ? 0 : 2);
     setPillBottom(navPillBottom.value);
+    homePillBottom.value = navPillBottom.value;
   }, [navPillTop, navPillBottom, theme]);
   const clipOn = glassNav && !island;
   const feedClipStyle = useAnimatedStyle(() => ({
