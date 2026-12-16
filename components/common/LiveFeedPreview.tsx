@@ -22,6 +22,7 @@ import { NavigationContext } from "@react-navigation/native";
 import LiveBufferRing from "../LiveViewer/LiveBufferRing";
 import SmartImage from "./SmartImage";
 import Icon from "../ui/Icon";
+import { MediaControlIcon as BareIcon } from "./MediaControlGlyph";
 import { sharedLivePlayerHolders, useSharedLivePlayer } from "../../libs/sharedLivePlayer";
 import { liveMiniOwnsPlayer, subscribeLiveMini } from "../../libs/live-mini";
 import { useSettledAutoplay } from "../../hooks/useSettledAutoplay";
@@ -120,9 +121,15 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
     const timer = setTimeout(() => setWaitingTooLong(true), 12_000);
     return () => clearTimeout(timer);
   }, [showLoader, url]);
-  // No play, pause or sound controls here, over the picture or in the card's
-  // tools menu: the card is a silent preview and a tap opens the live page,
-  // which has the full controls.
+  // Only the speaker in the corner, the same bare glyph a video preview has:
+  // the card starts silent and a tap anywhere else opens the live page, which
+  // has the full controls.
+  const [soundOn, setSoundOn] = useState(false);
+  const toggleSound = () => {
+    const next = !soundOn;
+    try { player.muted = !next; } catch {}
+    setSoundOn(next);
+  };
 
   useEffect(() => {
     if (!playbackAllowed || inMini) return;
@@ -143,6 +150,7 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
       // Back on the feed: the viewer may have left the player unmuted,
       // backgroundable or paused. The card is always a silent preview.
       player.muted = true;
+      setSoundOn(false);
       player.staysActiveInBackground = false;
       player.showNowPlayingNotification = false;
       player.play();
@@ -188,6 +196,14 @@ function LivePlayer({ url, onPress, streamId, streamStatus, isOwner, onViewerCou
         event.stopPropagation();
         onPress?.();
       }} />
+      {focused && !inMini && (
+        <Pressable testID="live-preview-mute" hitSlop={8} style={styles.previewMute} onPress={(event) => {
+          event.stopPropagation();
+          toggleSound();
+        }} accessibilityRole="button" accessibilityLabel={t(soundOn ? 'common.mute' : 'common.unmute')}>
+          <BareIcon name={soundOn ? 'Volume2' : 'VolumeX'} plain />
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -266,6 +282,8 @@ function LiveFeedPreviewComponent({ url, thumbnail, active, label, onPress, stre
 
 const styles = StyleSheet.create({
   feedback: { alignItems: 'center', justifyContent: 'center' },
+  // Same corner and size as the video preview's speaker (FeedVideoPlayer).
+  previewMute: { position: 'absolute', top: 6, right: 6, width: 40, height: 40, alignItems: 'center', justifyContent: 'center', zIndex: 20 },
   feedbackText: { color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.75)', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, fontSize: 14 },
   placeholder: {
     backgroundColor: "#18181B",
