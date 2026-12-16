@@ -26,9 +26,9 @@ import { SNAP_SPRING } from "../../theme/motion";
  * the lit tab again. The feed icon opens a row of the other feeds.
  */
 
-const ICONS: Record<FeedSearchTab, IconName> = { home: "House", shorts: "Shorts", images: "Image", videos: "Video", music: "Mic" };
-const LABELS: Record<FeedSearchTab, string> = { home: "Home", shorts: "Shorts", images: "Images", videos: "Videos", music: "Music" };
-const ORDER: FeedSearchTab[] = ["home", "shorts", "images", "videos", "music"];
+const ICONS: Record<FeedSearchTab, IconName> = { home: "House", shorts: "Shorts", images: "Image", videos: "Video", text: "Quote", music: "Mic" };
+const LABELS: Record<FeedSearchTab, string> = { home: "Home", shorts: "Shorts", images: "Images", videos: "Videos", text: "Text", music: "Music" };
+const ORDER: FeedSearchTab[] = ["home", "shorts", "images", "text", "music"];
 export const LENS_HEIGHT = 52;
 /** Room the results keep free under the docked lens and its caption. */
 export const LENS_DOCK_SPACE = LENS_HEIGHT + 34;
@@ -177,6 +177,7 @@ const FeedSearchLens: React.FC<FeedSearchLensProps> = ({
     shorts: _copy("copy.e8756c6865a5", { defaultValue: "Search shorts" }),
     images: _copy("copy.9e13d826baaf", { defaultValue: "Search images" }),
     videos: _copy("copy.c7661da99c41", { defaultValue: "Search videos" }),
+    text: _copy("textFeed.searchPlaceholder"),
     music: _copy("copy.cbf6f228327c", { defaultValue: "Search music" }),
   }[tab];
 

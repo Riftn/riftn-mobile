@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "搜尋文字帖文"},
   "charts": {"noPrevious": "未有足夠紀錄比較呢個範圍", "total": "總數", "previous": "上一段時間", "change": "比上一段時間 {{abs}}（{{pct}}%）", "compare": "同上一段時間比較"},
   "collected": {
     "removeShown": "將 {{name}} 從你個銀包拎走",
@@ -5410,6 +5411,10 @@
     "unavailable": "個人檔案用唔到"
   },
   "tv": {
+    "sortAZ": "A 至 Z",
+    "sortMostChannels": "頻道最多",
+    "filterThemes": "主題",
+    "filterCountries": "國家/地區",
     "filterCountry": "國家",
     "title": "電視",
     "subtitle": "嚟自世界各地嘅免費頻道",

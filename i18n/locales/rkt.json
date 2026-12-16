@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "টেক্সট পোস্ট খুঁজুন"},
   "charts": {"noPrevious": "এই সময়সীমা তুলনা করার মতো যথেষ্ট ইতিহাস নেই", "total": "মোট", "previous": "আগের সময়কাল", "change": "আগের সময়ের তুলনায় {{abs}} ({{pct}}%)", "compare": "আগের সময়ের সঙ্গে তুলনা করুন"},
   "collected": {
     "removeShown": "তুমার মানিবেগ থাইক্যা {{name}} সরাও",
@@ -5542,6 +5543,10 @@
     "sortNewest": "নতুন"
   },
   "tv": {
+    "sortAZ": "A থেকে Z",
+    "sortMostChannels": "সর্বাধিক চ্যানেল",
+    "filterThemes": "থিম",
+    "filterCountries": "দেশ",
     "filterCountry": "দেশ",
     "title": "টিভি",
     "subtitle": "সারা দুনিয়ার ফ্রি চ্যানেল",

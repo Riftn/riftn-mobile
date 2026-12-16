@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Текст нийтлэл хайх"},
   "charts": {"noPrevious": "Энэ хугацааг харьцуулах хангалттай түүх алга", "total": "Нийт", "previous": "Өмнөх хугацаа", "change": "Өмнөх хугацаатай харьцуулахад {{abs}} ({{pct}}%)", "compare": "Өмнөх хугацаатай харьцуулах"},
   "collected": {
     "removeShown": "{{name}}-ийг хэтэвчнээсээ ав",
@@ -5408,6 +5409,10 @@
     "sortNewest": "Хамгийн шинэ"
   },
   "tv": {
+    "sortAZ": "А-аас Я хүртэл",
+    "sortMostChannels": "Хамгийн олон суваг",
+    "filterThemes": "Сэдвүүд",
+    "filterCountries": "Улсууд",
     "filterCountry": "Улс",
     "title": "ТВ",
     "subtitle": "Дэлхийн өнцөг булан бүрээс үнэгүй сувгууд",

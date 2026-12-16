@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Hledat textové příspěvky"},
   "charts": {"noPrevious": "Pro porovnání tohoto rozsahu není dost historie", "total": "Celkem", "previous": "Předchozí období", "change": "{{abs}} ({{pct}}%) oproti předchozímu období", "compare": "Porovnat s předchozím obdobím"},
   "collected": {
     "removeShown": "Odeber {{name}} z peněženky",
@@ -5410,6 +5411,10 @@
     "unavailable": "Profil není k dispozici"
   },
   "tv": {
+    "sortAZ": "A až Z",
+    "sortMostChannels": "Nejvíce kanálů",
+    "filterThemes": "Témata",
+    "filterCountries": "Země",
     "filterCountry": "Země",
     "title": "TV",
     "subtitle": "Bezplatné kanály z celého světa",

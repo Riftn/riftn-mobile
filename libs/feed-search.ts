@@ -1,12 +1,12 @@
 /**
  * Feed search: tapping the lit tab in the feed pill turns the pill into a
- * search for that feed (Home, Shorts, Images, Videos, Music). Same behaviour as web's
+ * search for that feed (Home, Shorts, Images, Videos, Text, Music). Same behaviour as web's
  * lib/feed-search. Results use the feed's own filters, so the params are the
  * tab's feed params plus the words.
  */
 import type { UnifiedFeedParams } from '../services/feed.unified.service';
 
-export type FeedSearchTab = 'home' | 'shorts' | 'images' | 'videos' | 'music';
+export type FeedSearchTab = 'home' | 'shorts' | 'images' | 'videos' | 'text' | 'music';
 
 /** Pager tab key -> search tab. Live keeps its old re-tap. */
 const TAB_BY_KEY: Record<string, FeedSearchTab> = {
@@ -14,6 +14,7 @@ const TAB_BY_KEY: Record<string, FeedSearchTab> = {
   short: 'shorts',
   'feed-images': 'images',
   video: 'videos',
+  'feed-simple': 'text',
   'feed-audio': 'music',
 };
 
@@ -25,6 +26,7 @@ const POST_TYPE: Record<Exclude<FeedSearchTab, 'home'>, UnifiedFeedParams['postT
   shorts: 'short',
   images: 'feed-images',
   videos: 'video',
+  text: 'feed-simple',
   music: 'feed-audio',
 };
 

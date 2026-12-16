@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ٽيڪسٽ پوسٽون ڳوليو"},
   "charts": {"noPrevious": "هن عرصي جي ڀيٽ لاءِ ڪافي تاريخ ناهي", "total": "ڪل", "previous": "پويون عرصو", "change": "{{abs}} ({{pct}}%) پوئين عرصي جي ڀيٽ ۾", "compare": "پوئين عرصي سان ڀيٽ ڪريو"},
   "collected": {
     "removeShown": "پنهنجي والٽ مان {{name}} ڪڍو",
@@ -5407,6 +5408,10 @@
     "sortNewest": "سڀ کان نئون"
   },
   "tv": {
+    "sortAZ": "A کان Z",
+    "sortMostChannels": "سڀ کان وڌيڪ چينل",
+    "filterThemes": "موضوع",
+    "filterCountries": "ملڪ",
     "filterCountry": "ملڪ",
     "title": "ٽي وي",
     "subtitle": "سڄي دنيا مان مفت چينل",

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "جستجوی پست‌های متنی"},
   "charts": {"noPrevious": "سابقه کافی برای مقایسه این بازه وجود ندارد", "total": "مجموع", "previous": "دوره قبل", "change": "{{abs}} ({{pct}}%) نسبت به دوره قبل", "compare": "مقایسه با دوره قبل"},
   "collected": {
     "removeShown": "{{name}} را از کیف پولت بردار",
@@ -5410,6 +5411,10 @@
     "unavailable": "پروفایل در دسترس نیست"
   },
   "tv": {
+    "sortAZ": "الف تا ی",
+    "sortMostChannels": "بیشترین کانال",
+    "filterThemes": "موضوع‌ها",
+    "filterCountries": "کشورها",
     "filterCountry": "کشور",
     "title": "تلویزیون",
     "subtitle": "کانال‌های رایگان از سراسر جهان",

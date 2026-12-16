@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Търсене в текстови публикации"},
   "charts": {"noPrevious": "Няма достатъчно история за сравнение на този период", "total": "Общо", "previous": "Предишен период", "change": "{{abs}} ({{pct}}%) спрямо предишния период", "compare": "Сравни с предишния период"},
   "collected": {
     "removeShown": "Премахни {{name}} от портфейла си",
@@ -5390,6 +5391,10 @@
     "unavailable": "Профилът не е достъпен"
   },
   "tv": {
+    "sortAZ": "От А до Я",
+    "sortMostChannels": "Най-много канали",
+    "filterThemes": "Теми",
+    "filterCountries": "Държави",
     "filterCountry": "Държава",
     "title": "ТВ",
     "subtitle": "Безплатни канали от целия свят",

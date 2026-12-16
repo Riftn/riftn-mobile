@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Tìm bài đăng văn bản"},
   "charts": {"noPrevious": "Chưa đủ lịch sử để so sánh khoảng này", "total": "Tổng", "previous": "Kỳ trước", "change": "{{abs}} ({{pct}}%) so với kỳ trước", "compare": "So sánh với kỳ trước"},
   "insights": {
     "allMembers": "Tất cả thành viên"
@@ -5464,6 +5465,10 @@
     "mutualsMany": "{{count}} bạn chung:"
   },
   "tv": {
+    "sortAZ": "A đến Z",
+    "sortMostChannels": "Nhiều kênh nhất",
+    "filterThemes": "Chủ đề",
+    "filterCountries": "Quốc gia",
     "filterCountry": "Quốc gia",
     "title": "TV",
     "subtitle": "Kênh miễn phí từ khắp thế giới",

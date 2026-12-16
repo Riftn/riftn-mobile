@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Rapu pānui kupu"},
   "charts": {"noPrevious": "Kāore i te nui te hītori hei whakatairite i tēnei awhe", "total": "Tapeke", "previous": "Te wā o mua", "change": "{{abs}} ({{pct}}%) ki te wā o mua", "compare": "Whakatairite ki te wā o mua"},
   "collected": {
     "removeShown": "Tangohia a {{name}} i tō pūtea",
@@ -5408,6 +5409,10 @@
     "sortNewest": "Hou rawa"
   },
   "tv": {
+    "sortAZ": "A ki Z",
+    "sortMostChannels": "Nui rawa ngā hongere",
+    "filterThemes": "Kaupapa",
+    "filterCountries": "Whenua",
     "filterCountry": "Whenua",
     "title": "Pouaka whakaata",
     "subtitle": "Ngā hongere koreutu mai i te ao whānui",

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Sök textinlägg"},
   "charts": {"noPrevious": "Inte tillräckligt med historik för att jämföra det här intervallet", "total": "Totalt", "previous": "Föregående period", "change": "{{abs}} ({{pct}}%) jämfört med föregående period", "compare": "Jämför med föregående period"},
   "collected": {
     "removeShown": "Ta bort {{name}} från din plånbok",
@@ -5428,6 +5429,10 @@
     "sortNewest": "Nyast"
   },
   "tv": {
+    "sortAZ": "A till Ö",
+    "sortMostChannels": "Flest kanaler",
+    "filterThemes": "Teman",
+    "filterCountries": "Länder",
     "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratiskanaler från hela världen",
