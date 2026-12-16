@@ -338,6 +338,7 @@ export async function checkConversationTone(text: string, mode: CoachMode = 'coa
 export type AIModel =
   | 'auto'
   | 'gemini-4-hydrogen'
+  | 'gemini-4-neon'
   | 'gemini-4-carbon'
   | 'gpt-5-mini'
   | 'grok-4';
