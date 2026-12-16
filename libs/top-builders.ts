@@ -5,8 +5,10 @@
  *   +10 for each of your requests that shipped
  *   +1  for each upvote your requests received
  *   +2  for each comment on someone else's request
- *   +5  for the first author response per assistant turn (two per build)
- *   Comments and replies together earn up to 40 points per period.
+ *   +5  for each helpful reply on your own build: your first response after
+ *       each assistant message, up to 10 per build (50 points)
+ *   Comments on other requests earn up to 40 points per period; build replies
+ *   have their own per-build cap instead.
  *
  * Team accounts are left out so the board shows the community.
  * "This month" counts ships by the day they shipped, votes cast this month, and comments written this month.
@@ -19,8 +21,7 @@ export const VOTE_POINTS = 1;
 export const COMMENT_POINTS = 2;
 export const COMMENT_CAP = 20;
 export const REPLY_POINTS = 5;
-export const REPLY_CAP = 2;
-const REPLIES_FROM = Date.parse('2026-12-13T09:00:00Z');
+export const REPLY_CAP = 10;
 
 // Thread replies can be top-level. Process complete histories before filtering
 // by month so neither a pending turn nor a build's lifetime cap resets.
@@ -30,7 +31,7 @@ function countReplies(comments: BuilderCommentRow[], authors: Map<string, string
   const totals = new Map<string, number>();
   const ordered = comments
     .map(c => ({ id: c.feature_request_id, wallet: c.wallet_address?.toLowerCase(), at: Date.parse(c.created_at) }))
-    .filter(c => c.at >= REPLIES_FROM && (c.wallet === ASSISTANT_ADDRESS || c.wallet === authors.get(c.id)))
+    .filter(c => c.wallet === ASSISTANT_ADDRESS || c.wallet === authors.get(c.id))
     .sort((a, b) => a.at - b.at);
 
   for (const { id, wallet, at } of ordered) {
@@ -186,10 +187,8 @@ export function rankBuilders(
     b.shippedPoints = b.shipped * SHIPPED_POINTS;
     b.votePoints = b.votes * VOTE_POINTS;
     b.replies = replies.get(b.wallet) ?? 0;
-    b.commentPoints = Math.min(
-      b.comments * COMMENT_POINTS + b.replies * REPLY_POINTS,
-      COMMENT_CAP * COMMENT_POINTS,
-    );
+    b.commentPoints = Math.min(b.comments * COMMENT_POINTS, COMMENT_CAP * COMMENT_POINTS)
+      + b.replies * REPLY_POINTS;
     b.points = b.shippedPoints + b.votePoints + b.commentPoints;
     if (b.points > 0) out.push(b);
   }
