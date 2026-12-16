@@ -6,7 +6,7 @@ import Avatar from "../common/Avatar";
 import GlassModal from "../ui/GlassModal";
 import { useAuthState, useUser } from "../../context/AuthContext";
 import { getAvatarUrl } from "../../libs/misc";
-import { getBroadcasterViewers, type ViewerPeriod } from "../../services/live.service";
+import { getBroadcasterViewers, getStreamAudience, type BroadcasterViewers, type ViewerPeriod } from "../../services/live.service";
 
 interface Props {
   streamId: string;
@@ -29,6 +29,27 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
     retry: false,
     refetchInterval: live && offset === 0 ? 15_000 : false,
   });
+  // The host list only carries viewers who opted into it, so a full room could
+  // read as empty. The room's public "here" list is the same one viewers see.
+  const needsRoom = live && period === "now" && offset === 0 && (query.isError || query.data?.viewers.length === 0);
+  const room = useQuery({
+    queryKey: ["broadcaster-viewers-room", streamId],
+    queryFn: () => getStreamAudience(streamId),
+    enabled: needsRoom,
+    staleTime: 0,
+    retry: false,
+    refetchInterval: needsRoom ? 15_000 : false,
+  });
+  const roomViewers: BroadcasterViewers["viewers"] = needsRoom
+    ? (room.data?.here ?? []).map((a) => ({
+        id: a.address,
+        username: a.username,
+        displayName: a.displayName,
+        avatarImageUrl: a.avatarImageUrl,
+      }))
+    : [];
+  const viewers = roomViewers.length ? roomViewers : query.data?.viewers ?? [];
+  const waitingForRoom = needsRoom && room.isPending;
   const next = query.isError ? null : query.data?.nextOffset;
 
   return (
@@ -46,9 +67,9 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
           ))}
         </View>
       )}
-      {query.isPending ? (
+      {query.isPending || waitingForRoom ? (
         <ActivityIndicator className="py-4" color="#A1A1AA" accessibilityLabel={t("common.loading", "Loading…")} />
-      ) : query.isError ? (
+      ) : query.isError && !roomViewers.length ? (
         <View className="py-3">
           <Text accessibilityLiveRegion="polite" className="text-sm text-theme-neutrals-400">
             {t("liveAudience.viewersFailed", "Could not load viewers.")}
@@ -57,12 +78,12 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
             <Text className="text-sm font-medium text-white">{t("common.retry", "Retry")}</Text>
           </Pressable>
         </View>
-      ) : query.data.viewers.length === 0 ? (
+      ) : viewers.length === 0 ? (
         <Text accessibilityLiveRegion="polite" className="py-4 text-sm text-theme-neutrals-400">
           {t("liveAudience.noViewersSharing", "No viewers to show.")}
         </Text>
       ) : (
-        query.data.viewers.map((viewer) => {
+        viewers.map((viewer) => {
           const name = viewer.displayName || viewer.username || t("liveAudience.unnamedViewer", "Riftn viewer");
           return (
             <View key={viewer.id} className="min-h-12 flex-row items-center gap-3 border-b border-theme-neutrals-800 py-1.5">
