@@ -1,4 +1,53 @@
 {
+  "notes": {
+    "yourPhoto": "Wêneya te"
+  },
+  "autoTranslate": {
+    "off": "Girtî",
+    "on": "Vekirî",
+    "offNote": "Girtî ye. Dema ku tu dixwazî, li ser her şandiyekê Wergerîne bitikîne. Di Mîheng > Xuyang de dîsa veke.",
+    "nudge": "Te du caran li ya orîjînal vegeriya. Wergera xweber bigire?",
+    "desc": "Şandî, şîrove û sohbetan bi xweber wergerîne zimanê te. Dema girtî be, li ser ya ku dixwazî Wergerîne bitikîne.",
+    "title": "Wergera xweber"
+  },
+  "riftnDirectory": {
+    "points": "xal",
+    "votes": "deng",
+    "shipped": "weşandî",
+    "replies": "bersiv",
+    "comments": "şîrove",
+    "requests": "daxwaz",
+    "branches": "commitên tenê yên şaxê",
+    "other": "commitên din ên şaxa sereke",
+    "github": "Çalakiya GitHub (cuda)",
+    "activityError": "Barkirina çalakiyê dîsa biceribîne",
+    "sourceError": "Çavkanî nehat barkirin. Dîsa biceribîne",
+    "docs": "Tenê belge",
+    "parent": "Peldanka jor",
+    "code": "Kod",
+    "summary": "Herî çalak · {{date}} · {{total}} commitên client",
+    "day": "Li rojekê bitikîne da ku çalakiyê bi UTC bibînî.",
+    "year": "Sala borî",
+    "allBuilders": "Hemû avaker",
+    "allContributors": "Hemû beşdar",
+    "actions": "çalakî",
+    "commits": "commit",
+    "builders": "Avaker"
+  },
+  "network": {
+    "friends": "Hevalên min"
+  },
+  "games": {
+    "splurge": {
+      "arcade": "Salona Lîstikan"
+    }
+  },
+  "builderSpace": {
+    "arcadeTitle": "Salona Lîstikan"
+  },
+  "myWeek": {
+    "title": "Qezencên"
+  },
   "insights": {
     "allMembers": "Hemû endam"
   },
@@ -3054,9 +3103,18 @@
     "webOnlyHint": "Vê li riftn.com biqedîne. Di Safari de vedibe."
   },
   "nav": {
+    "shortcutPicker": {
+      "destination": "{{name}} bar bike bo",
+      "title": "Kurteriyekê bar bike"
+    },
+    "favorites": {
+      "edit": "Bijareyan biguherîne",
+      "emptyHint": "Li Biguherîne bitikîne û li ser rûpelên ku herî zêde bi kar tînî + bitikîne, an jî her îkonekê bigire û bavêje ser stêrkê.",
+      "emptyTitle": "Bijareyên xwe zêde bike"
+    },
     "riftnGit": "Riftn Git",
     "market": "Bazar",
-    "earnings": "Dahat",
+    "earnings": "Qezencên",
     "activity": "Çalakî",
     "playcoins": "Pereyên lîstikê",
     "launchpad": "Launchpad",
@@ -3080,7 +3138,7 @@
     "roadmap": "Nexşeya rê",
     "featureRequests": "Ava bike",
     "staking": "Staking",
-    "superpowers": "SuperPowers",
+    "superpowers": "Hêzên Super",
     "governance": "Rêveberî",
     "moderation": "Moderation",
     "dao": "DAO",
@@ -3100,7 +3158,7 @@
     "feedBuilder": "Feed Builder",
     "tv": "TV ya zindî",
     "music": "Muzîk",
-    "arcade": "Arkad",
+    "arcade": "Salona Lîstikan",
     "converter": "Veguherîner",
     "migrate": "Hemûyan veguhezîne",
     "creators": "Afirîner",
@@ -3114,6 +3172,7 @@
     "moveGroupHint": "Ji bo veguhestina wê, wê bikişîne ser tabeke din",
     "reorderReset": "Vegerîne",
     "groups": {
+      "favorites": "Bijare",
       "create": "Biafirîne",
       "discover": "Keşf bike",
       "main": "Sereke",
@@ -3608,7 +3667,7 @@
     "pushNotRegisteredDesc": "Dema sepan girtî be agahdarî nikarin bigihîjin te: vê sazkirinê tu carî cîhazeke push qeyd nekiriye. Ev bi gelemperî tê wê wateyê ku mîhengên agahdariyê di vê guhertoyê de kêm in; sazkirina guhertoya herî dawî ji riftn.com/apk vê çareser dike.",
     "categoryEngagement": "Beşdarî",
     "categorySocial": "Civatî",
-    "categoryEarnings": "Dahat",
+    "categoryEarnings": "Qezencên",
     "categoryContent": "Naverok",
     "notifLikesDesc": "Dema ku kesek naveroka te diecibîne",
     "notifCommentsDesc": "Dema ku kesek li ser naveroka te şîrove dike",
@@ -3719,7 +3778,7 @@
     "dimLightsDesc": "Bandora ronahiya şîn kêm dike",
     "dimStrength": "Hêz",
     "contentFilteringNote": "Parzûnên naverokê li vê amûrê tên sepandin. Parzûnkirin li ser serverê di nêzîk de tê.",
-    "earnings": "Dahat",
+    "earnings": "Qezencên",
     "earningsDesc": "Bexşîş, abonetî û dayîn",
     "freeAccessList": "Gihîştina DM ya belaş",
     "freeAccessListDesc": "Bikarhênerên ku dikarin bêyî lêçûna peyamê belaş ji te re peyam bişînin.",
@@ -4988,6 +5047,21 @@
     "global": "Cîhanî"
   },
   "features": {
+    "private": {
+      "switchLabel": "Taybet: tenê tu û tîm wê dibînin",
+      "makePublic": "Giştî bike",
+      "bannerTeam": "Taybet. Tenê şandêr û tîm dikarin vê bibînin.",
+      "bannerMine": "Taybet. Tenê tu û tîm dikarin vê bibînin.",
+      "changeFailed": "Nehat guhertin ka kî wê dibîne",
+      "madePublic": "Li Ava bike giştî ye",
+      "madePrivate": "Taybet. Tenê tu û tîm dikarin wê bibînin.",
+      "posted": "Bi taybetî hate şandin. Tenê tu û tîm dikarin wê bibînin.",
+      "hint": "Tenê tu û tîm dê wê bibînin. Kengê bixwazî, di Ava bike de giştî bike.",
+      "sectionTitle": "Taybet",
+      "switch": "Taybet"
+    },
+    "myRequests": "Promptên min",
+    "byPerson": "Li gorî kesan",
     "promptAttach": "Wêneyan pêve bike",
     "promptAttachment": "Pêvek {{number}}",
     "promptDetails": "Hûrguliyên bijarte",
@@ -6874,7 +6948,7 @@
     "profitShareDesc": "Para xwe ji dahata platformê ya ku ji kesên ku token razandine re tê belavkirin qezenc bike. Tu çiqas zêdetir razînî, para te ji hewza xelatan ewqas mezintir dibe.",
     "reducedFees": "Lêçûnên kêmkirî",
     "reducedFeesDesc": "Astên nîşanên bilindtir lêçûnên platformê yên kêmtir vedikin — heta tenê 1%.",
-    "superPowers": "Hêzên super",
+    "superPowers": "Hêzên Super",
     "trendingBoosts": "Boostên rojevê — naveroka te bilindtir rêz dibe",
     "timelineExposure": "Xuyabûn di demnameyê de — di heriman de bêtir xuyabûn",
     "increasedLimits": "Sînorên zêdekirî û taybetmendiyên baştir",
@@ -8468,7 +8542,7 @@
     "boostCancelledRefunded": "Boost hat betalkirin û vegeriya para te",
     "boostCancelledSpent": "Boost hat betalkirin. Ew jixwe dest pê kiribû, loma wek xerckirî dimîne.",
     "cancelFailed": "Ew boost nehat betalkirin",
-    "screenTitle": "SuperPowers",
+    "screenTitle": "Hêzên Super",
     "countingNotifications": "Agahdarî tên hejmartin...",
     "flareSentPending": "{{label}} hat şandin. Hejmara dawî dê di Bikaranîna berê de xuya bibe.",
     "flareNotified_one": "{{label}} {{count}} kes agahdar kir",
@@ -8705,6 +8779,7 @@
     }
   },
   "earnings": {
+    "title": "Qezencên",
     "filter24h": "24s",
     "filter7d": "7 roj",
     "filter30d": "30 roj",
@@ -10028,6 +10103,7 @@
     "viewReposts": "Ji nû ve weşandinan bibîne"
   },
   "dm": {
+    "savedMessages": "Peyamên Tomarkirî",
     "online": "Serhêl",
     "attachFailed": "Ew pel nehat pêvekirin.",
     "removeAttachment": "Pêvekê rake",
@@ -10514,6 +10590,7 @@
     "costsNote": "Bi tokenên Riftn, carekê, berî ku kom dest pê bike tê dayîn. Xwediyên nîşanan kêmtir didin — daxistina te li ser bihayê pêşniyarkirî tê sepandin. Ger vîdyoyek neyê têxistin, para wê ji bo koçkirina te ya din vedigere hesabê te."
   },
   "calls": {
+    "backgroundPhoto": "Wêneya te",
     "calling": "Gazîkirin...",
     "tryAgain": "Dîsa biceribîne",
     "tapToEnableAudio": "Ji bo çalakkirina deng bitikîne",
@@ -14791,10 +14868,10 @@
         }
       },
       "arcade": {
-        "title": "Arkad",
+        "title": "Salona Lîstikan",
         "intro": "Pênc lîstik di nav Riftn de di tabeke gerokê de dixebitin — ne tiştek ji bo sazkirinê heye, ne jî tiştek ji bo kirînê.",
         "steps": {
-          "1": "Di darika kêlekê de 'Arkad' veke.",
+          "1": "Di darika kêlekê de 'Salona Lîstikan' veke.",
           "2": "Lîstikekê hilbijêre: King's Gambit (kişika 3D bi rêzbendiya Elo ya serhêl), Riftoff (lîstikeke teqandinê ku dema bar dibe hunera xwe bi xwe çêdike), Jungle Trail (meşeke prosedurel di daristana baranê de), Street Slayer (lîstikeke şerê destan ku ji bo Riftn hatiye çêkirin) an Chartopia (salona bazirganiyê ya ku tê de dikarî bimeşî).",
           "3": "Di tabê de bilîze. King's Gambit û Street Slayer tabloyên pêşengan digirin.",
           "4": "Chartopia bi rêya WebXR di serika VR de jî dixebite."
@@ -16718,6 +16795,7 @@
     "failed": "Wêneya te nehat tomarkirin. Dîsa biceribîne."
   },
   "postStats": {
+    "tabEarnings": "Qezencên",
     "audience": "Temaşevan",
     "engagement": "Beşdarî",
     "finished": "Qediya",
@@ -17204,6 +17282,12 @@
     "needsLogin": "Pêşî bi e-name, telefon an Google-a vê hesabê têkeve, paşê dîsa biceribîne."
   },
   "chatTabs": {
+    "groupsHidden": "Sohbetên komê veşartî ne. Ew hîn di tabloya Kom de ne",
+    "groupsShown": "Sohbetên komê têne nîşandan",
+    "groupsShowHint": "Sohbetên komê di vê lîsteyê de nîşan bide",
+    "groupsHideHint": "Sohbetên komê ji vê lîsteyê veşêre",
+    "menu": "Vebijarkên sohbetê",
+    "groupChats": "Sohbetên komê",
     "all": "Hemû",
     "alwaysOn": "Her tim vekirî",
     "communities": "Civak",
