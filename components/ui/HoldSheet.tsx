@@ -264,7 +264,7 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
   const { onReaction, onMore, tiles, reactions, summary, meta, scrollActions } = shown;
   // Colours are written for dark, like the rest of the app: under System
   // Light the JSX tone pass turns them into their daylight versions.
-  const { skin, accent, isLight } = useAppTheme();
+  const { skin, accent, isLight, theme } = useAppTheme();
   const inkColor = rgba(ink, 1);
   const chipFill = rgba(ink, 0.1);
   // Reply is the one filled tile: the theme colour on canvas themes, white on
@@ -302,7 +302,7 @@ function HoldActions({ shown, anchored = false }: { shown: HoldSheetProps; ancho
               accessibilityState={{ selected: !!r.selected }}
               style={{
                 width: 44, flexShrink: 1, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
-                backgroundColor: r.selected ? "rgba(56,189,248,0.25)" : chipFill,
+                backgroundColor: r.selected ? (theme === "scroller" ? rgba(accent, 0.24) : "rgba(56,189,248,0.25)") : chipFill,
                 borderWidth: r.selected ? 1.5 : 0, borderColor: "rgba(56,189,248,0.6)",
               }}
             >

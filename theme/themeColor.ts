@@ -138,7 +138,12 @@ const WHITE: Rgb = [255, 255, 255];
 export function tintSkin(skin: ThemeSkin, accent: Rgb): ThemeSkin {
   if (skin.material === 'solid') {
     const color = '#' + accent.map(channel => channel.toString(16).padStart(2, '0')).join('').toUpperCase();
-    return { ...skin, tabIconActive: color, centre: { ...skin.centre, backgroundColor: color } };
+    return {
+      ...skin, tabIconActive: color, centre: { ...skin.centre, backgroundColor: color },
+      ...(skin.stripActive.borderColor === skin.tabIconActive ? {
+        stripActive: { ...skin.stripActive, backgroundColor: rgba(mix([21, 21, 23], accent, .12), 1), borderColor: color },
+      } : {}),
+    };
   }
   if (skin.material === 'glass') {
     const base = mix([3, 11, 17], accent, .08);

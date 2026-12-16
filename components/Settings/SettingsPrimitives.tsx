@@ -54,7 +54,7 @@ export const SectionLabel: React.FC<{ label: string; icon?: IconName }> = ({ lab
  * heading above.
  */
 export const SectionCard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isMinimal } = useAppTheme();
+  const { isMinimal, theme, colors } = useAppTheme();
   const inBento = useContext(InSettingsBento);
   if (inBento) return <View className="-mx-4">{children}</View>;
   if (isMinimal) {
@@ -65,7 +65,8 @@ export const SectionCard: React.FC<{ children: React.ReactNode }> = ({ children 
     );
   }
   return (
-    <View className="bg-theme-neutrals-800 rounded-xl overflow-hidden border border-theme-neutrals-700">
+    <View className="bg-theme-neutrals-800 rounded-xl overflow-hidden border border-theme-neutrals-700"
+      style={theme === 'scroller' ? { backgroundColor: colors.card, borderRadius: 18, borderColor: colors.border } : undefined}>
       {children}
     </View>
   );
