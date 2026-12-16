@@ -1,6 +1,6 @@
 import MessageSurface from "../DM/MessageSurface";
 import React from 'react';
-import { Modal, TouchableOpacity, View, Text, Platform } from 'react-native';
+import { Modal, ScrollView, TouchableOpacity, View, Text, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +20,11 @@ export type DMSettingsMenuProps = {
   offsetTop?: number;
   onOpenDmSettings: () => void;
   dnd: boolean;
-  onToggleDnd: () => void;
+  onToggleDnd?: () => void;
+  dndDisabled: boolean;
+  refreshing: boolean;
+  picking: boolean;
+  onTextSize: () => void;
 };
 
 const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
@@ -29,7 +33,7 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
   onNewDM,
   onOpenDmSettings,
   dnd,
-  onToggleDnd,
+  onToggleDnd, dndDisabled, refreshing, picking, onTextSize,
   onNewTab,
   onEditTabs,
   onSelect,
@@ -38,12 +42,14 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
 }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { skin } = useAppTheme();
+  const { skin, isLight } = useAppTheme();
+  const ink = isLight ? '#27272A' : '#E5E7EB';
   // Stays mounted so closing fades the menu out instead of dropping it.
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <TouchableOpacity
         activeOpacity={1}
+      accessible={false}
         onPress={onClose}
         // A plain scrim, not `dark-surface`: that kept the white labels white
         // inside the pale System Light panel, so the menu read as blank.
@@ -52,46 +58,59 @@ const DMSettingsMenu: React.FC<DMSettingsMenuProps> = ({
       >
         <View
           style={[{ top: insets.top + offsetTop }, Platform.OS === 'android' && skin && { ...skin.card, backgroundColor: skin.page }]}
-          className="absolute right-3 w-52 rounded-xl overflow-hidden"
+          className="absolute right-3 w-60 max-h-[75%] rounded-xl overflow-hidden"
         >
           <MessageSurface radius={12} />
-          {([
-            onNewDM && { key: 'dm', icon: 'chatbox-ellipses-outline', label: t('dm.newDm'), onPress: onNewDM },
-            onNewTab && { key: 'tab', icon: 'add', label: t('chatTabs.new', { defaultValue: 'New tab' }), onPress: onNewTab },
-            onEditTabs && { key: 'tabs', icon: 'albums-outline', label: t('chatTabs.edit', { defaultValue: 'Edit tabs' }), onPress: onEditTabs },
-            onSelect && { key: 'select', icon: 'checkmark-done-outline', label: t('chatBulk.select', { defaultValue: 'Select chats' }), onPress: onSelect },
-            onRefresh && { key: 'refresh', icon: 'refresh', label: t('dao.refresh'), onPress: onRefresh },
-          ].filter(Boolean) as { key: string; icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }[]).map((row) => (
-            <React.Fragment key={row.key}>
-              <TouchableOpacity
-                testID={`dm-menu-${row.key}`}
-                className="flex-row items-center px-3 py-3 active:opacity-70"
-                onPress={row.onPress}
-                accessibilityRole="button"
-              >
-                <Ionicons name={row.icon} size={18} color="#E5E7EB" />
-                <Text className="ml-2 text-theme-neutrals-100 text-sm">{row.label}</Text>
-              </TouchableOpacity>
-              <View className="h-[1px] bg-theme-neutrals-700/60" />
-            </React.Fragment>
-          ))}
-          <TouchableOpacity
-            className="flex-row items-center px-3 py-3 active:opacity-70"
-            onPress={onOpenDmSettings}
-            accessibilityRole="button"
-          >
-            <Ionicons name="options-outline" size={18} color="#E5E7EB" />
-            <Text className="ml-2 text-theme-neutrals-100 text-sm">{t('dm.dmSettings')}</Text>
-          </TouchableOpacity>
-          <View className="h-[1px] bg-theme-neutrals-700/60" />
-          <TouchableOpacity
-            className="flex-row items-center px-3 py-3 active:opacity-70"
-            onPress={onToggleDnd}
-            accessibilityRole="button"
-          >
-            <Ionicons name={dnd ? 'moon' : 'moon-outline'} size={18} color={dnd ? '#D4D4D8' : '#E5E7EB'} />
-            <Text className="ml-2 text-theme-neutrals-100 text-sm">{dnd ? t('dm.doNotDisturbOn') : t('dm.doNotDisturb')}</Text>
-          </TouchableOpacity>
+          <ScrollView bounces={false}>
+            {([
+              onNewDM && { key: 'dm', icon: 'chatbox-ellipses-outline', label: t('dm.newDm'), onPress: onNewDM },
+              onNewTab && { key: 'tab', icon: 'add', label: t('chatTabs.new', { defaultValue: 'New tab' }), onPress: onNewTab },
+              onEditTabs && { key: 'tabs', icon: 'albums-outline', label: t('chatTabs.edit', { defaultValue: 'Edit tabs' }), onPress: onEditTabs },
+              onSelect && { key: 'select', icon: 'checkmark-done-outline', label: picking ? t('chatBulk.cancel') : t('chatBulk.select', { defaultValue: 'Select chats' }), onPress: onSelect },
+              onRefresh && { key: 'refresh', icon: 'refresh', label: t('dao.refresh'), onPress: onRefresh },
+              { key: 'size', icon: 'text-outline', label: t('chatTextSize.title'), onPress: onTextSize },
+            ].filter(Boolean) as { key: string; icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }[]).map((row) => (
+              <React.Fragment key={row.key}>
+                <TouchableOpacity
+                  testID={`dm-menu-${row.key}`}
+                  className="flex-row items-center px-3 py-3 active:opacity-70"
+                  disabled={row.key === 'refresh' && refreshing}
+                  accessibilityState={{ disabled: row.key === 'refresh' && refreshing, busy: row.key === 'refresh' && refreshing }}
+                  onPress={row.onPress}
+                  accessibilityRole="button"
+                >
+                  <Ionicons name={row.icon} size={18} color={ink} />
+                  <Text className="ml-2 flex-1 text-theme-neutrals-100 text-sm">{row.label}</Text>
+                </TouchableOpacity>
+                <View className="h-[1px] bg-theme-neutrals-700/60" />
+              </React.Fragment>
+            ))}
+            <TouchableOpacity
+              className="flex-row items-center px-3 py-3 active:opacity-70"
+              onPress={onOpenDmSettings}
+              accessibilityRole="button"
+            >
+              <Ionicons name="options-outline" size={18} color={ink} />
+              <Text className="ml-2 flex-1 text-theme-neutrals-100 text-sm">{t('dm.dmSettings')}</Text>
+            </TouchableOpacity>
+            {onToggleDnd && (
+              <>
+                <View className="h-[1px] bg-theme-neutrals-700/60" />
+                <TouchableOpacity
+                  className="flex-row items-center px-3 py-3 active:opacity-70"
+                  onPress={onToggleDnd}
+                  disabled={dndDisabled}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: dnd, disabled: dndDisabled }}
+                  accessibilityLabel={t('settings.doNotDisturb')}
+                >
+                  <Ionicons name={dnd ? 'moon' : 'moon-outline'} size={18} color={ink} />
+                  <Text className="ml-2 flex-1 text-theme-neutrals-100 text-sm">{t('settings.doNotDisturb')}</Text>
+                  {dnd && <Ionicons name="checkmark" size={18} color={ink} />}
+                </TouchableOpacity>
+              </>
+            )}
+          </ScrollView>
         </View>
       </TouchableOpacity>
     </Modal>

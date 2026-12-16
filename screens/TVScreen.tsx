@@ -112,7 +112,7 @@ const StarButton: React.FC<{ channelId: string; name: string; size: number }> = 
       accessibilityRole="button"
       accessibilityState={{ selected: starred }}
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.iconBtn, pressed && styles.iconPressed]}
     >
       <Icon
         name="Star"
@@ -248,7 +248,7 @@ const ChannelPicture: React.FC<{
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={t(muted ? "common.unmute" : "common.mute")}
-              style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.iconPressed]}
             >
               <MediaControlIcon name={muted ? "VolumeX" : "Volume2"} size={18} plain />
             </Pressable>
@@ -258,7 +258,7 @@ const ChannelPicture: React.FC<{
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={t("player.enterFullscreen")}
-              style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.iconPressed]}
             >
               <MediaControlIcon name="Maximize" size={18} plain />
             </Pressable>
@@ -362,7 +362,7 @@ const ChannelFinder: React.FC<{
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={t("common.close")}
-            style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.iconBtn, pressed && styles.iconPressed]}
           >
             <Icon name="X" size={20} color="#FFFFFF" />
           </Pressable>
@@ -588,7 +588,7 @@ export default function TVScreen() {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={t("common.goBack")}
-          style={({ pressed }) => [styles.iconBtn, styles.topLeft, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.iconBtn, styles.topLeft, pressed && styles.iconPressed]}
         >
           <MediaControlIcon name="ArrowLeft" size={20} plain />
         </Pressable>
@@ -597,7 +597,7 @@ export default function TVScreen() {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={t("common.search")}
-          style={({ pressed }) => [styles.iconBtn, styles.topRight, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.iconBtn, styles.topRight, pressed && styles.iconPressed]}
         >
           <MediaControlIcon name="Search" size={20} plain />
         </Pressable>
@@ -621,7 +621,7 @@ export default function TVScreen() {
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={t("tv.shareChannel")}
-              style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.iconPressed]}
             >
               <Icon name="Share2" size={20} color={theme.colors.neutrals[400]} />
             </Pressable>
@@ -695,7 +695,8 @@ export default function TVScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   chipScroll: { flexGrow: 0, flexShrink: 0 },
-  iconBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  iconBtn: { width: 36, height: 36, borderRadius: 8, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  iconPressed: { backgroundColor: "rgba(0,0,0,0.55)", transform: [{ scale: 0.97 }] },
   pressed: { opacity: 0.85 },
   topLeft: { position: "absolute", top: 6, left: 6 },
   topRight: { position: "absolute", top: 6, right: 6 },
