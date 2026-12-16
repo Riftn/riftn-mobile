@@ -21,6 +21,8 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { Asset } from 'expo-asset';
+import { SvgXml } from 'react-native-svg';
+import { winterSky, winterSwatch } from '../../theme/winterSky';
 import { useTranslation } from 'react-i18next';
 import { scrollerColor } from '../../theme/scrollerColors';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -62,7 +64,7 @@ const SWATCHES: Record<AppThemeName, Swatch> = {
   hazy: { page: '#0a0714', image: require('../../assets/theme-previews/hazy.webp'), ...GLASS },
   swarms: { page: '#03080d', image: require('../../assets/theme-previews/swarms.webp'), ...GLASS },
   lavalamp: { page: '#120704', image: require('../../assets/theme-previews/lavalamp.webp'), ...GLASS },
-  winter: { page: '#05070a', image: require('../../assets/theme-previews/winter.webp'), ...GLASS },
+  winter: winterSwatch,
   war: { page: '#060a09', image: require('../../assets/theme-previews/war.webp'), bento: 'rgba(14,20,18,0.82)', border: 'rgba(79,227,224,0.4)', line: 'rgba(214,208,190,0.9)', faint: 'rgba(79,227,224,0.3)', accent: '#4fe3e0', square: true },
   scroller: { edge: true, page: '#000000', bento: '#1c1c1e', border: '#333333', line: '#ffffff', faint: '#888888', accent: '#c1ff39' },
   osaka: { page: '#0a0812', image: require('../../assets/theme-previews/osaka.webp'), bento: 'rgba(17,14,28,0.8)', border: 'rgba(255,111,181,0.28)', line: 'rgba(236,233,245,0.9)', faint: 'rgba(176,170,196,0.35)', accent: '#ff6fb5' },
@@ -81,6 +83,7 @@ export const RING: Partial<Record<AppThemeName, string>> = {
   hacker: '#39ff88',
 };
 
+const WINTER_SAMPLE = winterSky(true);
 const CARD_W = 112;
 const CARD_H = 164;
 const GAP = 12;
@@ -184,6 +187,11 @@ export const ThemeSample: React.FC<{
           backgroundColor: s.page,
         }}
       >
+        {value === 'winter' ? (
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+            <SvgXml xml={WINTER_SAMPLE} width="100%" height="100%" />
+          </View>
+        ) : null}
         {s.image ? (
           <Image
             source={previewUri ? { uri: previewUri } : s.image}

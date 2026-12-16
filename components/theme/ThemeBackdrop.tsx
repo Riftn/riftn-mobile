@@ -10,6 +10,7 @@ import { createLogger } from "../../libs/logger";
 import { visualActivity } from "../../libs/visualActivity";
 import { deviceTier } from "../../libs/deviceTier";
 import GlassBackdrop from './GlassBackdrop';
+import WinterBackdrop from './WinterBackdrop';
 import { useFrameCallback } from "react-native-reanimated";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { FROST_ENABLED, frostClock, getBackdropFrost, subscribeBackdropFrost, setBackdropFrost, setBackdropFrostSize } from "../../libs/backdropFrost";
@@ -22,10 +23,12 @@ const log = createLogger("ThemeBackdrop");
  *
  * assets/theme-backdrop/index.html is dehubweb's own background code — the
  * Three.js scenes for Cosmic, Hazy Nights, Swarms, War, Osaka and Jungle and
- * the 2D canvases for Lava Lamp and Winter — bundled unchanged by
+ * the 2D canvas for Lava Lamp — bundled unchanged by
  * scripts/theme-backdrop/build.js. Running the same code keeps the phone
  * identical to the site and means a background changed on web is one rebuild
  * away here, not a port.
+ *
+ * Glass and Winter use native backgrounds instead.
  *
  * It sits under the navigator at the root. Every screen is see-through to it,
  * each page fill a veil of the theme's page colour (libs/jsx/shape.js), so it
@@ -68,7 +71,7 @@ const STILL_AFTER_MS = 1500;
 
 const ThemeBackdrop: React.FC = () => {
   const { skin, theme, themeHues, brandColors } = useAppTheme();
-  const usesWebScene = !!skin && theme !== 'glass' && !NO_SCENE;
+  const usesWebScene = !!skin && theme !== 'glass' && theme !== 'winter' && !NO_SCENE;
   // Theme Color is read when the page loads, and pushed live after that
   // (see the effect below), so changing it never reloads the scene.
   const colorsRef = useRef({ themeHues, brandColors });
@@ -97,11 +100,6 @@ const ThemeBackdrop: React.FC = () => {
           if (cancelled) return;
           const { themeHues: hues, brandColors: brand } = colorsRef.current;
           const named = `<script>window.__BACKDROP_THEME=${JSON.stringify(theme)};window.__BACKDROP_ANDROID=${Platform.OS === "android"};window.__BACKDROP_HUES=${JSON.stringify(hues)};window.__BACKDROP_BRAND=${JSON.stringify(brand)};</script>`;
-          // Winter accumulates an 80px white drift. Keep it out of native
-          // content and Android navigation, fading only the decorative canvas.
-          const nativeMask = Platform.OS === "android" && theme === "winter"
-            ? `<style>html[data-theme="winter"] canvas{-webkit-mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 80px));mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 80px));}</style>`
-            : "";
           // Lava's white blobs otherwise wash out white page text. Reduce
           // only the artwork luminance; native bento surfaces stay untouched.
           const nativeContrast = Platform.OS === "android" && theme === "lavalamp"
@@ -109,7 +107,7 @@ const ThemeBackdrop: React.FC = () => {
             : "";
           // The frosted wallpaper copy feed cards paint behind themselves.
           const frost = FROST_ENABLED ? `<script>${FROST_SNAPSHOT_SCRIPT}</script>` : "";
-          setHtml(page.replace("<head>", `<head>${named}${nativeMask}${nativeContrast}${frost}`));
+          setHtml(page.replace("<head>", `<head>${named}${nativeContrast}${frost}`));
         })
         .catch((e) => log.warn("Theme backdrop unavailable", e));
     }, 400);
@@ -218,6 +216,7 @@ const ThemeBackdrop: React.FC = () => {
   }, [ticker, usesWebScene, failed]);
   if (!skin) return null;
   if (theme === 'glass') return <GlassBackdrop />;
+  if (theme === 'winter') return <WinterBackdrop />;
 
   return (
     <View

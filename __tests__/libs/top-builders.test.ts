@@ -4,29 +4,31 @@ import { ASSISTANT_ADDRESS } from '../../libs/assistant';
 describe('Build reply points', () => {
   const request = {
     id: 'own', author_wallet_address: '0xA', status: 'open', vote_count: 0,
-    created_at: '2026-12-01', updated_at: '2026-12-01',
+    created_at: '2026-11-01', updated_at: '2026-11-01',
   };
   const exchange = (date: string) => [
     { feature_request_id: 'own', wallet_address: ASSISTANT_ADDRESS, created_at: date + 'T12:00:00Z' },
     { feature_request_id: 'own', wallet_address: '0xa', created_at: date + 'T12:01:00Z' },
   ];
-  it('counts one response per turn, ignores old exchanges and keeps the cap across months', () => {
+  it('counts one response per assistant turn, up to 10 per build across months', () => {
+    const days = Array.from({ length: 12 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`);
     const rows = [
-      ...exchange('2026-12-10'), exchange('2026-12-14')[1],
-      ...exchange('2026-12-15'), exchange('2026-12-16')[1],
-      ...exchange('2027-01-01'), ...exchange('2027-01-02'),
+      ...exchange('2026-11-20'),
+      exchange('2026-11-21')[1],
+      ...days.flatMap(exchange),
+      ...exchange('2027-01-02'),
     ].reverse();
-    expect(rankBuilders([request], rows, 0, [])[0]).toMatchObject({ replies: 2, points: 10 });
-    expect(rankBuilders([request], rows, Date.parse('2027-01-01'), [])[0]).toMatchObject({ replies: 1, points: 5 });
+    expect(rankBuilders([request], rows, 0, [])[0]).toMatchObject({ replies: 10, points: 50 });
+    expect(rankBuilders([request], rows, Date.parse('2026-12-01'), [])[0]).toMatchObject({ replies: 9, points: 45 });
   });
 
-  it('shares the existing comment ceiling', () => {
+  it('keeps build replies outside the comment ceiling', () => {
     const other = { ...request, id: 'other', author_wallet_address: '0xb' };
-    const comments = Array.from({ length: 19 }, () => ({
+    const comments = Array.from({ length: 25 }, () => ({
       feature_request_id: 'other', wallet_address: '0xa', created_at: '2026-12-14',
     }));
     expect(rankBuilders([request, other], [...comments, ...exchange('2026-12-15')], 0, [])[0])
-      .toMatchObject({ comments: 19, replies: 1, points: 40 });
+      .toMatchObject({ comments: 25, replies: 1, points: 45 });
   });
 });
 
