@@ -517,10 +517,20 @@ export default function UploadScreen() {
   }, [articleUploads, articleSelection.end, setArticleBody, t]);
   const [articleImageUri, setArticleImageUri] = useState<string | null>(null);
   const [socialImageUri, setSocialImageUri] = useState<string | null>(null);
-  const setArticleCover = useCallback((uri: string | null) => {
+  // Credit line a free cover photo added to the body, dropped again when the cover changes.
+  const articleCoverCredit = useRef<string | null>(null);
+  const setArticleCover = useCallback((uri: string | null, credit: string | null = null) => {
     setArticleImageUri(uri);
     setSocialImageUri(uri);
-  }, []);
+    const previous = articleCoverCredit.current;
+    articleCoverCredit.current = credit;
+    if (!previous && !credit) return;
+    setArticleBody((prev) => {
+      let body = previous ? prev.replace(`\n\n${previous}`, "").replace(previous, "") : prev;
+      if (credit) body = body.trim() ? `${body.trimEnd()}\n\n${credit}` : credit;
+      return body;
+    });
+  }, [setArticleBody]);
   const pickArticleImage = useCallback(async () => {
     await runWithPermissions(["photos"], async () => {
       const uri = await openCroppedImagePicker({ width: 1200, height: 630, quality: 0.9, forceJpg: true });
@@ -2619,7 +2629,7 @@ export default function UploadScreen() {
   /** A free library photo joins the post like a picked one; the credit goes under the text. */
   const handleFreeImagePick = useCallback((image: FreeImagePick, credit: string | null) => {
     if (freeImagesTarget === "article-cover") {
-      setArticleCover(image.uri);
+      setArticleCover(image.uri, credit);
       return;
     }
     void adoptImageAssets([{ ...image, type: "image", assetId: null } as unknown as PickedAsset]);
@@ -5075,7 +5085,7 @@ export default function UploadScreen() {
       <FreeImagesSheet
         visible={freeImagesTarget !== null}
         onClose={() => setFreeImagesTarget(null)}
-        initialQuery={freeImagesTarget === "post" ? bodyText : undefined}
+        initialQuery={freeImagesTarget === "post" ? bodyText : titleText}
         forArticleCover={freeImagesTarget === "article-cover"}
         onPick={handleFreeImagePick}
       />

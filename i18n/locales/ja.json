@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "カバー写真: {{creator}}、{{license}}、{{source}} より", "coverNote": "ウェブ上の無料で使える写真です。所有者がクレジット表記を求めている場合は、記事の末尾に追加されます。"},
   "textFeed": {"searchPlaceholder": "テキスト投稿を検索"},
   "charts": {"noPrevious": "この期間を比較するのに十分な履歴がありません", "total": "合計", "previous": "前の期間", "change": "前の期間比 {{abs}} ({{pct}}%)", "compare": "前の期間と比較"},
   "collected": {

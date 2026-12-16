@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "封面相片：{{creator}}，{{license}}，來自 {{source}}", "coverNote": "嚟自網上嘅免費相片。如果擁有者要求註明出處，就會加喺你篇文章嘅結尾。"},
   "textFeed": {"searchPlaceholder": "搜尋文字帖文"},
   "charts": {"noPrevious": "未有足夠紀錄比較呢個範圍", "total": "總數", "previous": "上一段時間", "change": "比上一段時間 {{abs}}（{{pct}}%）", "compare": "同上一段時間比較"},
   "collected": {

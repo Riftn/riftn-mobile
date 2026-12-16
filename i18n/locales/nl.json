@@ -493,6 +493,8 @@
     "chipNow": "Gespreid · nu"
   },
   "freeImages": {
+    "coverNote": "Gratis te gebruiken foto's van het web. Als de eigenaar om naamsvermelding vraagt, wordt die aan het einde van je artikel toegevoegd.",
+    "coverCredit": "Omslagfoto: {{creator}}, {{license}}, via {{source}}",
     "title": "Gratis afbeeldingen",
     "search": "Zoek gratis foto's",
     "note": "Foto's die je vrij mag gebruiken. Een vermelding wordt toegevoegd als de maker dat vraagt.",

@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Voorbladfoto: {{creator}}, {{license}}, via {{source}}", "coverNote": "Gratis foto's van die web. Wanneer die eienaar erkenning vra, word dit aan die einde van jou artikel bygevoeg."},
   "textFeed": {"searchPlaceholder": "Soek teksplasings"},
   "charts": {"noPrevious": "Nie genoeg geskiedenis om hierdie tydperk te vergelyk nie", "total": "Totaal", "previous": "Vorige tydperk", "change": "{{abs}} ({{pct}}%) teenoor vorige tydperk", "compare": "Vergelyk met vorige tydperk"},
   "collected": {

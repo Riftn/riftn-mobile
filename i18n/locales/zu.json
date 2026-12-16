@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Isithombe sekhava: {{creator}}, {{license}}, ngokusebenzisa {{source}}", "coverNote": "Izithombe zamahhala ezivela kuwebhu. Uma umnikazi ecela ukuthi kubalulwe igama lakhe, kuyengezwa ekugcineni kwe-athikili yakho."},
   "textFeed": {"searchPlaceholder": "Sesha okuthunyelwe kombhalo"},
   "charts": {"noPrevious": "Awukho umlando owanele wokuqhathanisa lolu hlu", "total": "Isamba", "previous": "Isikhathi esedlule", "change": "{{abs}} ({{pct}}%) uma kuqhathaniswa nesikhathi esedlule", "compare": "Qhathanisa nesikhathi esedlule"},
   "collected": {
