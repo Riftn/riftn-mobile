@@ -121,6 +121,7 @@ import { ShareLinks } from "../../navigation/linking.config";
 import { videoNeedsAccess } from "../../libs/video-access";
 import LiveWhosHereSheet from "../LiveViewer/LiveWhosHereSheet";
 import LiveRotateButton from "../LiveViewer/LiveRotateButton";
+import LiveWatchPanel, { livePanelWidth } from "../LiveViewer/LiveWatchPanel";
 import LiveClearedChat from "../LiveViewer/LiveClearedChat";
 import { useLiveAudience } from "../../hooks/useLiveAudience";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -2083,6 +2084,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [canSwitch, chromeHidden, navigation, roomIndex, rooms]);
 
   const { width, height } = useWindowDimensions();
+  const panelWidth = livePanelWidth(width);
+  const [closedRoom, setClosedRoom] = useState<string | null>(null);
+  const roomKey = String(streamId ?? tokenId ?? "");
+  const panelOpen = panelWidth > 0 && closedRoom !== roomKey;
+  const pictureInset = panelOpen ? panelWidth : 0;
+  const pictureWidth = width - pictureInset;
   const [transportVisible, setTransportVisible] = useState(false);
   useEffect(() => {
     setTransportVisible(false);
@@ -2092,11 +2099,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   // so a tap just above or below their seam lands in the same center zone.
   const onPictureTap = useCallback((x: number, y: number) => {
     if (Keyboard.isVisible()) return Keyboard.dismiss();
-    const center = Math.abs(x - width / 2) <= width / 4 && Math.abs(y - height / 2) <= height / 6;
+    const center = Math.abs(x - pictureWidth / 2) <= pictureWidth / 4 && Math.abs(y - height / 2) <= height / 6;
     if (chromeHidden) setChromeHidden(false);
     else if (!center) return clearOrCloseKeys();
     setTransportVisible(visible => center && !visible);
-  }, [chromeHidden, clearOrCloseKeys, width, height]);
+  }, [chromeHidden, clearOrCloseKeys, pictureWidth, height]);
   const makePictureTap = useCallback(() => Gesture.Tap().maxDistance(10)
     .onEnd((e, success) => {
       "worklet";
@@ -2655,11 +2662,93 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     return null;
   }, [streamEntity, isPausedEffective, isLiveEffective, isEndedEffective, isPlayingReplay, isScheduledEffective, isOfflineEffective, offlineConfirmed]);
 
+  // A stream and its replay share the same room, composer and moderation controls.
+  const conversation = (
+    <>
+      {/* On a phone the lane beside the list stays free for picture gestures. */}
+      <Animated.View style={[holdLiftStyle, panelWidth ? { flex: 1, minHeight: 0 } : liveRoom && { marginRight: EDGE + 64 }]} pointerEvents="box-none">
+        <LiveViewerChat fillPanel={!!panelWidth} activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
+      </Animated.View>
+      <SettingsOptionModal
+        visible={!!lineMenu}
+        onClose={() => setLineMenu(null)}
+        title={lineMenu?.name || t("liveChatModeration.title")}
+        value=""
+        options={[
+          ...(lineMenu?.canModerate
+            ? [
+                { value: "60", label: t("liveChatModeration.timeout1m") },
+                { value: "600", label: t("liveChatModeration.timeout10m") },
+                { value: "3600", label: t("liveChatModeration.timeout1h") },
+                { value: "ban", label: t("liveChatModeration.ban") },
+                ...(isStreamOwner ? [{ value: "moderator", label: t("liveChatModeration.makeModerator") }] : []),
+              ]
+            : []),
+        ]}
+        onSelect={(choice) => void moderate(choice)}
+      />
+      <CommentLikersSheet visible={!!reactorsFor} onClose={closeReactors} commentId={null} chatMessageId={reactorsFor} />
+      <EmojiSheet
+        visible={!!moreFor}
+        onClose={() => setMoreFor(null)}
+        selected={moreFor && me
+          ? Object.entries(liveChat.messages.find((m) => m._id === moreFor)?.reactions ?? {})
+              .filter(([, who]) => who?.some((a) => a?.toLowerCase() === me))
+              .map(([emoji]) => emoji)
+          : undefined}
+        onSelect={(emoji) => {
+          if (!moreFor) return;
+          const mine = !!me && (liveChat.messages.find((m) => m._id === moreFor)?.reactions?.[emoji] ?? []).some((a) => a?.toLowerCase() === me);
+          if (mine) liveChat.removeReaction(moreFor, emoji);
+          else liveChat.addReaction(moreFor, emoji);
+        }}
+      />
+      <DeleteMessageSheet request={deleteRequest} onClose={() => setDeleteRequest(null)} />
+
+      <View pointerEvents="box-none" onLayout={({ nativeEvent }) => setBarHeight(nativeEvent.layout.height)}>
+        {isLiveEffective && rewardsQuery.data?.live && <StreamChatRewards summary={rewardsQuery.data} />}
+        {/* Say something, or do something: one row of it. */}
+        <LiveViewerActionBar
+          draftScope={chatRoomId ? `stream:${chatRoomId}:composer` : null}
+          viewportHeight={viewportHeight}
+          canSend={!!canChat && !liveChat.isBanned && !muted}
+          blockedReason={liveChat.isBanned ? "banned" : muted ? "timedOut" : null}
+          chatEnabled={liveChatEnabled}
+          isLive={isLiveEffective}
+          isEnded={isEndedEffective}
+          isScheduled={isScheduledEffective}
+          onSendMessage={handleSendMessage}
+          onSendGif={handleSendGif}
+          replyingTo={replyingTo}
+          onCancelReply={() => setReplyingTo(null)}
+          editing={editingLine}
+          onSaveEdit={handleSaveEdit}
+          onCancelEdit={() => setEditingLine(null)}
+          onReact={handleStripReaction}
+          postHeart={postHeart}
+          onLike={handleLiveLike}
+          onUnlike={handleLiveUnlike}
+          onShare={handleShare}
+          onGiftPress={handleGiftPress}
+          coStreamAction={coStreamAction}
+          likeCount={postReactions.likeCount}
+          isLiked={postReactions.isLiked}
+          actionsDisabled={!isSignedIn || !isLiveEffective}
+          commands={streamBotCommands}
+        />
+      </View>
+      {/* Your words on their way from the box into the chat. */}
+      {flyerName ? (
+        <LiveChatFlyer name={flyerName} nameColor={colorForUser(flyerName)} avatarUri={getAvatarUrl((user as any)?.avatarImageUrl) || undefined} />
+      ) : null}
+    </>
+  );
+
   return (
     <View className="flex-1 dark-surface bg-black"
       onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}>
-      {/* Full-screen video player as background */}
-      <View className="absolute inset-0">
+      {/* Shrink the picture and all its controls together without replacing the player. */}
+      <View style={[StyleSheet.absoluteFill, { right: pictureInset }]}>
         {whepLive.stream ? (
           /* WebRTC is carrying the picture. The chrome below is drawn over
              whatever renders it, so this swaps in without touching any of it. */
@@ -2745,7 +2834,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         </Pressable>
       )}
       {/* Overlay container on top of video */}
-      <View className="absolute inset-0" pointerEvents="box-none">
+      <View style={[StyleSheet.absoluteFill, { right: pictureInset }]} pointerEvents="box-none">
         {isPlayingReplay && isPlayable && (
           <ViewerScrubBar
             progress={progress}
@@ -2834,7 +2923,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 isMuted={isMuted}
                 onToggleMute={toggleMute}
                 fallbackMinter={minterProp}
-                onOptionsPress={() => setShowOptionsMenu(true)}
+                onOptionsPress={panelOpen ? undefined : () => setShowOptionsMenu(true)}
                 onMinimise={canMinimise ? minimiseLive : undefined}
               />
   
@@ -2908,88 +2997,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 {/* TikTok-style join/gift banners */}
                 <LiveEventBanner joinEvent={joinEvent} giftEvent={giftEvent} />
   
-                {/* The room. Read-only now — saying something is the bar's job. */}
-                {/* Keep the empty lane beside the list available to the picture gestures. */}
-                <Animated.View style={[holdLiftStyle, liveRoom && { marginRight: EDGE + 64 }]} pointerEvents="box-none">
-                  <LiveViewerChat activities={chatActivities} onHold={openLineMenu} holding={liftingChat} myAddress={me} onShowReactors={setReactorsFor} highlightId={linkLitId} />
-                </Animated.View>
-                <SettingsOptionModal
-                  visible={!!lineMenu}
-                  onClose={() => setLineMenu(null)}
-                  title={lineMenu?.name || t("liveChatModeration.title")}
-                  value=""
-                  options={[
-                    ...(lineMenu?.canModerate
-                      ? [
-                          { value: "60", label: t("liveChatModeration.timeout1m") },
-                          { value: "600", label: t("liveChatModeration.timeout10m") },
-                          { value: "3600", label: t("liveChatModeration.timeout1h") },
-                          { value: "ban", label: t("liveChatModeration.ban") },
-                          ...(isStreamOwner ? [{ value: "moderator", label: t("liveChatModeration.makeModerator") }] : []),
-                        ]
-                      : []),
-                  ]}
-                  onSelect={(choice) => void moderate(choice)}
-                />
-                <CommentLikersSheet visible={!!reactorsFor} onClose={closeReactors} commentId={null} chatMessageId={reactorsFor} />
-                <EmojiSheet
-                  visible={!!moreFor}
-                  onClose={() => setMoreFor(null)}
-                  selected={moreFor && me
-                    ? Object.entries(liveChat.messages.find((m) => m._id === moreFor)?.reactions ?? {})
-                        .filter(([, who]) => who?.some((a) => a?.toLowerCase() === me))
-                        .map(([emoji]) => emoji)
-                    : undefined}
-                  onSelect={(emoji) => {
-                    if (!moreFor) return;
-                    const mine = !!me && (liveChat.messages.find((m) => m._id === moreFor)?.reactions?.[emoji] ?? []).some((a) => a?.toLowerCase() === me);
-                    if (mine) liveChat.removeReaction(moreFor, emoji);
-                    else liveChat.addReaction(moreFor, emoji);
-                  }}
-                />
-                <DeleteMessageSheet request={deleteRequest} onClose={() => setDeleteRequest(null)} />
-
-                <View pointerEvents="box-none" onLayout={({ nativeEvent }) => setBarHeight(nativeEvent.layout.height)}>
-                  {isLiveEffective && rewardsQuery.data?.live && <StreamChatRewards summary={rewardsQuery.data} />}
-                  {/* Say something, or do something: one row of it. */}
-                  <LiveViewerActionBar
-                    draftScope={chatRoomId ? `stream:${chatRoomId}:composer` : null}
-                    viewportHeight={viewportHeight}
-                    canSend={!!canChat && !liveChat.isBanned && !muted}
-                    blockedReason={liveChat.isBanned ? "banned" : muted ? "timedOut" : null}
-                    chatEnabled={liveChatEnabled}
-                    isLive={isLiveEffective}
-                    isEnded={isEndedEffective}
-                    isScheduled={isScheduledEffective}
-                    onSendMessage={handleSendMessage}
-                    onSendGif={handleSendGif}
-                    replyingTo={replyingTo}
-                    onCancelReply={() => setReplyingTo(null)}
-                    editing={editingLine}
-                    onSaveEdit={handleSaveEdit}
-                    onCancelEdit={() => setEditingLine(null)}
-                    onReact={handleStripReaction}
-                    postHeart={postHeart}
-                    onLike={handleLiveLike}
-                    onUnlike={handleLiveUnlike}
-                    onShare={handleShare}
-                    onGiftPress={handleGiftPress}
-                    coStreamAction={coStreamAction}
-                    likeCount={postReactions.likeCount}
-                    isLiked={postReactions.isLiked}
-                    actionsDisabled={!isSignedIn || !isLiveEffective}
-                    commands={streamBotCommands}
-                  />
-                </View>
-                {/* Your words on their way from the box into the chat. */}
-                {flyerName ? (
-                  <LiveChatFlyer name={flyerName} nameColor={colorForUser(flyerName)} avatarUri={getAvatarUrl((user as any)?.avatarImageUrl) || undefined} />
-                ) : null}
+                {!panelWidth && conversation}
               </View>
-              {streamId && liveRoom && petTop != null && barHeight != null ? (
+              {streamId && liveRoom && petTop != null && (panelWidth || barHeight != null) ? (
                 <View pointerEvents="box-none" style={{
                   position: "absolute", left: EDGE, right: EDGE,
-                  top: petTop + 8, bottom: bottomPadding + barHeight + 8,
+                  top: petTop + 8, bottom: bottomPadding + (panelWidth ? 0 : barHeight ?? 0) + 8,
                 }}>
                   <StreamPetCorner
                     key={streamId}
@@ -3011,12 +3024,12 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             <GestureDetector gesture={canSwitch ? pictureGesture : restoreGesture}>
               <View collapsable={false} style={StyleSheet.absoluteFill} testID="live-cleared" />
             </GestureDetector>
-            <LiveClearedChat
+            {!panelWidth && <LiveClearedChat
               activities={chatActivities}
               myAddress={me}
               landscape={landscape}
               onSay={() => setChromeHidden(false)}
-            />
+            />}
             <LiveRotateButton onPress={() => setLandscape((v) => !v)} />
           </>
         )}
@@ -3058,6 +3071,14 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           startedAtDate={startedAtDate}
         />
       </View>
+
+      {panelWidth > 0 && (
+        <LiveWatchPanel width={panelWidth} open={panelOpen}
+          onOptions={() => setShowOptionsMenu(true)}
+          onToggle={() => setClosedRoom(panelOpen ? roomKey : null)}>
+          {conversation}
+        </LiveWatchPanel>
+      )}
 
       <MessageMenuHost menu={lineActions} key={chatRoomId}
         onVisibilityChange={Platform.OS === "android" ? undefined : setLiftingChat}>

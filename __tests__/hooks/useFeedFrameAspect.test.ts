@@ -21,6 +21,21 @@ describe('feed frame stability', () => {
     expect(recycled.result.current).toBe(9 / 16);
   });
 
+  it('fits a late portrait replay into the same frame after scrolling stops', () => {
+    const view = renderHook<number, { ratio: number; inline: boolean }>(({ ratio, inline }) =>
+      useFeedFrameAspect('replay:late-cover', ratio, true, inline),
+      { initialProps: { ratio: 16 / 9, inline: true } });
+    act(() => setFeedScrolling(true));
+    view.rerender({ ratio: 9 / 16, inline: true });
+    act(() => setFeedScrolling(false));
+    view.rerender({ ratio: 9 / 16, inline: true });
+    expect(view.result.current).toBe(16 / 9);
+    view.rerender({ ratio: 9 / 16, inline: false });
+    expect(view.result.current).toBe(9 / 16);
+    view.rerender({ ratio: 9 / 16, inline: true });
+    expect(view.result.current).toBe(16 / 9);
+  });
+
   it('holds a partially entering row before it reaches playback viewability', () => {
     const view = renderHook<number, { ratio: number }>(({ ratio }) => useFeedFrameAspect('entering-native-video', ratio, false), {
       initialProps: { ratio: 16 / 9 },
