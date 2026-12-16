@@ -21,7 +21,7 @@ export const TOKEN_PACKS_QUERY = "token-store-packs";
 const gold = "#f4d49c";
 const muted = "rgba(255,255,255,0.72)";
 
-function BadgePreview({ owned, pack }: { owned: number; pack: number }) {
+export function BadgePreview({ owned, pack }: { owned: number; pack: number }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const user = useUser();
@@ -73,15 +73,9 @@ function BadgePreview({ owned, pack }: { owned: number; pack: number }) {
   );
 }
 
-/**
- * Buy Tokens with the phone's store (App Store / Google Play). Each option is one
- * pack at the store's own local price; the balance updates once the server has
- * checked the store's receipt.
- */
-export default function BuyTokensSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function useTokenStorePurchase(open: boolean) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const balance = useAppTokens(open);
   const catalogue = useQuery({
     queryKey: [TOKEN_PACKS_QUERY],
     queryFn: getTokenPacks,
@@ -104,8 +98,6 @@ export default function BuyTokensSheet({ open, onClose }: { open: boolean; onClo
   useEffect(() => { if (!open) setMessage(""); }, [open]);
 
   const forSale = (catalogue.data?.packs ?? []).filter(pack => prices.data?.[pack.productId]);
-  const [picked, setPicked] = useState<string | null>(null);
-  const selected = forSale.find(pack => pack.productId === picked) ?? forSale.find(pack => Number(pack.tokens) === 5000) ?? forSale[0];
   const loading = catalogue.isLoading || prices.isLoading;
 
   function buy(pack: TokenPack) {
@@ -135,6 +127,20 @@ export default function BuyTokensSheet({ open, onClose }: { open: boolean; onClo
       });
   }
 
+  return { catalogue, forSale, prices, loading, busy, message, buy };
+}
+
+/**
+ * Buy Tokens with the phone's store (App Store / Google Play). Each option is one
+ * pack at the store's own local price; the balance updates once the server has
+ * checked the store's receipt.
+ */
+export default function BuyTokensSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  const balance = useAppTokens(open);
+  const { catalogue, forSale, prices, loading, busy, message, buy } = useTokenStorePurchase(open);
+  const [picked, setPicked] = useState<string | null>(null);
+  const selected = forSale.find(pack => pack.productId === picked) ?? forSale.find(pack => Number(pack.tokens) === 5000) ?? forSale[0];
   return (
     <GlassModal visible={open} onClose={onClose} presentation="bottom" scrollable>
       <View className="gap-3 p-5">

@@ -1,101 +1,132 @@
-import { ArrowLeft, Check } from 'lucide-react-native';
-import { DHB_SALES_PAUSED } from '../../libs/dhb-sales';
-import { fiatShortcuts } from './buyMethods';
-import { BuyIcon, BuyShortcuts } from './BuyShortcuts';
-import NearIntentBuy from './NearIntentBuy';
-import { PeerCheckout } from './PeerCheckout';
-import { PeerIdentity } from './PeerIdentity';
 import React, { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ArrowLeft, Check, RefreshCw } from 'lucide-react-native';
 import { getLocales } from 'expo-localization';
 import { useTranslation } from 'react-i18next';
-import { currencies, usePeerEstimate } from './usePeerEstimate';
+import { DHB_SALES_PAUSED } from '../../libs/dhb-sales';
+import { TOKEN_STORE, TOKEN_STORE_AVAILABLE } from '../../libs/token-store';
+import { useAppTokens } from '../../hooks/useAppTokens';
+import { BadgePreview, useTokenStorePurchase } from '../Wallet/BuyTokensSheet';
+import { BuyIcon, BuyShortcuts } from './BuyShortcuts';
+import NearIntentBuy from './NearIntentBuy';
+import { PackCurrency } from './PackCurrency';
+import { PeerCheckout } from './PeerCheckout';
 import { platforms } from './peerIdentityApi';
+import { formatPay, type PackPrice } from './packRates';
+import { usePackRates } from './usePackRates';
 
-export default function PeerEstimate() {
-  const { t } = useTranslation();
+const packs = [1000, 5000, 10000, 25000, 50000, 100000];
+const gold = '#f4d49c';
+
+export default function PeerEstimate({ appTokens }: { appTokens: boolean }) {
+  const { t, i18n } = useTranslation();
+  const [tokens, setTokens] = useState(5000);
   const [crypto, setCrypto] = useState(false);
-  const [picking, setPicking] = useState(false);
   const [initial] = useState(() => getLocales()[0]?.currencyCode ?? 'USD');
-  const peer = usePeerEstimate(initial);
-  const { route, preferred, state, cents, method, select, amount, changeAmount, check, disabled, currency, changeCurrency, rows, expired, message } = peer;
-  const chosen = rows.find(row => row.platform === method);
-  function back() {
-    setCrypto(false);
-    setPicking(false);
-    peer.close();
-  }
-  return (
-    <View className="mx-4 mb-4">
-      {!route && !crypto ? <BuyShortcuts onCrypto={() => setCrypto(true)} onPeer={next => peer.open(next)} /> :
-        <View className="mb-3 flex-row items-center justify-between gap-3">
-          <Pressable accessibilityRole="button" onPress={back} className="min-h-11 flex-row items-center gap-2">
-            <ArrowLeft color="#fff" size={18} />
-            <Text className="text-sm font-semibold text-white">{t('peerBuy.back')}</Text>
-          </Pressable>
-          <Text className="flex-shrink text-base font-semibold text-white">{crypto ? t('peerBuy.near') : t('peerBuy.title')}</Text>
-        </View>}
-      {crypto && <>
-        {DHB_SALES_PAUSED && <Text className="mb-3 text-sm text-zinc-300">{t('peerBuy.paused')}</Text>}
-        <NearIntentBuy />
-      </>}
-      {route && <>
-        <Text className="mb-3 text-sm text-zinc-300">{t('peerBuy.funding')}</Text>
-        <View className="mb-2 flex-row flex-wrap items-center gap-1">
-          <TextInput className="min-w-24 flex-1 rounded-xl bg-white/5 px-3 py-2 text-xl text-white" keyboardType="decimal-pad"
-            accessibilityLabel={t('peerBuy.amount', { currency })} maxLength={10} value={amount} onChangeText={changeAmount} />
-          <View className="flex-row items-center">
-            {fiatShortcuts.map(code => <Pressable key={code} accessibilityRole="button" accessibilityState={{ selected: currency === code }}
-              className={currency === code ? 'rounded-lg bg-white/15 px-2 py-3' : 'px-2 py-3'}
-              onPress={() => { changeCurrency(code); setPicking(false); }}>
-              <Text className="text-sm font-semibold text-white">{code}</Text>
-            </Pressable>)}
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: picking }}
-              accessibilityLabel={t('peerBuy.currency') + ' ' + currency} className="min-w-11 items-center py-3" onPress={() => setPicking(!picking)}>
-              <Text className="text-white">{fiatShortcuts.some(code => code === currency) ? '…' : currency}</Text>
-            </Pressable>
-          </View>
+  const rates = usePackRates(initial, tokens);
+  const { chosen, currency, other, showOther, state } = rates;
+  const selected = chosen?.pay && state === 'ready' ? chosen : undefined;
+  const price = (amount: number) => formatPay(amount, currency, i18n.language);
+  const { data: balance } = useAppTokens(appTokens);
+  const store = useTokenStorePurchase(appTokens && TOKEN_STORE_AVAILABLE);
+  const product = store.forSale.find(pack => Number(pack.tokens) === tokens);
+  const storeName = TOKEN_STORE === 'apple' ? 'App Store' : 'Google Play';
+  const showPacks = !crypto && rates.search === null;
+  function method({ platform, pay, proof, deposit }: PackPrice) {
+    const picked = platform === selected?.platform;
+    return <Pressable key={platform} accessibilityRole="button" accessibilityState={{ selected: picked, disabled: !pay }}
+      disabled={!pay} onPress={() => rates.select(platform)} className="min-h-16 flex-row items-center gap-3 rounded-2xl p-3"
+      style={({ pressed }) => ({ backgroundColor: picked ? '#f4d49c12' : pressed ? '#ffffff10' : 'transparent',
+        borderWidth: 1, borderColor: picked ? '#f4d49c80' : 'transparent', opacity: pay ? 1 : 0.72 })}>
+      <BuyIcon method={platform} size={38} />
+      <View className="flex-1">
+        <Text className="text-base font-semibold text-white">{platforms[platform]}</Text>
+        <Text className="mt-1 text-xs text-zinc-300">{!pay ? t('packPay.noOffer') :
+          deposit ? t('packPay.deposit') : proof ? t('packPay.proof') : t('packPay.auto')}</Text>
+      </View>
+      {!!pay && <>
+        <Text style={{ fontWeight: '600', color: '#fff', fontVariant: ['tabular-nums'] }}>{price(pay)}</Text>
+        <View style={{ width: 19, height: 19, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center',
+          borderColor: picked ? gold : '#71717a', backgroundColor: picked ? gold : 'transparent' }}>
+          {picked && <Check color="#171717" size={14} />}
         </View>
-        {picking && <View className="mb-3 flex-row flex-wrap gap-1">
-          {currencies.filter(code => !fiatShortcuts.some(first => first === code)).map(code => <Pressable key={code} accessibilityRole="button" accessibilityState={{ selected: currency === code }}
-            className="rounded-lg bg-white/10 p-3" onPress={() => { changeCurrency(code); setPicking(false); }}>
-            <Text className="text-white">{code}</Text>
-          </Pressable>)}
-        </View>}
-        <Pressable accessibilityRole="button" disabled={disabled} onPress={check}
-          className="mb-2 rounded-xl bg-white/10 py-3" style={{ opacity: disabled ? 0.6 : 1 }}>
-          <Text className="text-center font-semibold text-white">{state === 'loading' ? t('peerBuy.loading') : t('peerBuy.check')}</Text>
-        </Pressable>
-        {message && <Text accessibilityLiveRegion="polite" className="my-2 text-white">{t(`peerBuy.${message}`)}</Text>}
-        {preferred && !rows.some(row => row.platform === preferred) && <View className="flex-row items-center gap-3 py-2">
-          <BuyIcon method={preferred} size={34} />
-          <Text className="flex-1 text-white">{platforms[preferred]}</Text>
-          {state !== 'loading' && state !== 'idle' && state !== 'error' && <Text className="text-zinc-400">{t('peerBuy.noRate')}</Text>}
-        </View>}
-        {rows.map(({ platform, offer }) => (
-          <Pressable key={platform} accessibilityRole="button" accessibilityState={{ selected: method === platform }}
-            className="my-1 min-h-14 flex-row items-center gap-3 rounded-xl p-2"
-            style={{ backgroundColor: method === platform ? 'rgba(255,255,255,0.10)' : 'transparent' }} onPress={() => select(platform)}>
-            <BuyIcon method={platform} size={36} />
-            <View className="flex-1">
-              <View className="flex-row flex-wrap justify-between gap-1">
-                <Text className="font-semibold text-white">{platforms[platform]}</Text>
-                <Text className="text-white">{offer && !expired ? '≈ ' + offer.net + ' USDC' : t('peerBuy.noRate')}</Text>
-              </View>
-              {offer && !expired && <Text className="mt-1 text-xs text-zinc-300">
-                {t('peerBuy.fee', { fee: offer.fee })} {offer.stake && t('peerBuy.stake')}
-              </Text>}
-            </View>
-            {method === platform && <Check size={17} color="#f4d49c" />}
-          </Pressable>
-        ))}
-        {method && chosen && <>
-          <Text className="mt-2 text-xs text-zinc-300">{t('peerBuy.note')}</Text>
-          <PeerIdentity platform={method} />
-        </>}
       </>}
-      <PeerCheckout choice={method && !expired && chosen?.offer && !chosen.offer.stake
-        ? { platform: method, cents, currency } : undefined} />
-    </View>
-  );
+    </Pressable>;
+  }
+  return <View className="mx-4 mb-4 gap-3">
+    {showPacks && appTokens && balance && <BadgePreview
+      owned={Number(balance.balance) + Number(balance.staked || 0)} pack={tokens} />}
+    {showPacks && <View>
+      <Text className="mb-2 text-base font-semibold text-white">{t('tokenPacks.choose')}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, rowGap: 8 }}>
+        {packs.map(amount => <View key={amount} style={{ width: '33.33%', paddingHorizontal: 4 }}>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: amount === tokens, disabled: !!store.busy }}
+            accessibilityLabel={t('packPay.pack', { amount: amount.toLocaleString() })}
+            onPress={() => setTokens(amount)} disabled={!!store.busy}
+            style={({ pressed }) => ({ minHeight: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
+              backgroundColor: pressed || tokens === amount ? '#f4d49c12' : 'transparent', borderWidth: 1,
+              borderColor: tokens === amount ? gold : '#ffffff29' })}>
+            <Text style={{ fontSize: 17, fontWeight: '600', color: tokens === amount ? gold : '#fff' }}>{amount.toLocaleString()}</Text>
+          </Pressable>
+        </View>)}
+      </View>
+    </View>}
+    {!rates.active && !crypto ? <BuyShortcuts onCrypto={() => setCrypto(true)} onPeer={rates.open} /> :
+      <View className="flex-row items-center justify-between gap-3">
+        <Pressable accessibilityRole="button" onPress={() => { setCrypto(false); rates.close(); }} className="min-h-11 flex-row items-center gap-2">
+          <ArrowLeft color="#fff" size={18} />
+          <Text className="font-semibold text-white">{t('tokenPacks.payWith')}</Text>
+        </Pressable>
+        <Text className="flex-shrink font-semibold text-white">{crypto ? t('peerBuy.near') :
+          t('packPay.pack', { amount: tokens.toLocaleString() })}</Text>
+      </View>}
+    {crypto && <>
+      {DHB_SALES_PAUSED && <Text className="text-sm text-zinc-300">{t('peerBuy.paused')}</Text>}
+      <NearIntentBuy active initialDhbAmount={tokens} />
+    </>}
+    {rates.active && <>
+      <PackCurrency rates={rates} />
+      {rates.search === null && <>
+        <View className="flex-row items-center justify-between gap-3 py-2">
+          <View className="flex-1" accessibilityLiveRegion="polite">
+            <Text className="mb-1 text-sm text-zinc-300">{t('packPay.estimate')}</Text>
+            {selected?.pay ? <Text style={{ fontSize: 32, fontWeight: '600', color: '#fff', fontVariant: ['tabular-nums'] }}>{price(selected.pay)}</Text> :
+              <Text className="font-semibold text-white">{state === 'loading' ? t('peerBuy.loading') :
+                state === 'error' ? t('peerBuy.error') : state === 'expired' ? t('peerBuy.expired') :
+                state === 'empty' ? t('packPay.empty') : t('packPay.pick')}</Text>}
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('packPay.refresh')} className="size-12 items-center justify-center rounded-full bg-white/5"
+            disabled={state === 'loading'} onPress={rates.refresh}>
+            {state === 'loading' ? <ActivityIndicator color={gold} /> : <RefreshCw size={19} color="#e4e4e7" />}
+          </Pressable>
+        </View>
+        {(state === 'ready' || state === 'empty') && <View className="gap-1">
+          {rates.visible.map(method)}
+          {!!other.length && <Pressable accessibilityRole="button" accessibilityState={{ expanded: showOther }}
+            className="min-h-11 flex-row items-center justify-between" onPress={() => rates.setShowOther(!showOther)}>
+            <Text className="text-zinc-300">{t('packPay.other', { total: other.length })}</Text>
+            <Text className="text-xl text-white">{showOther ? '−' : '+'}</Text>
+          </Pressable>}
+          {showOther && other.map(method)}
+        </View>}
+        <Text className="text-sm text-zinc-300">{t('packPay.storePrice')}</Text>
+      </>}
+    </>}
+    {showPacks && appTokens && TOKEN_STORE_AVAILABLE && <>
+      {store.loading ? <ActivityIndicator color={gold} /> : product ?
+        <Pressable accessibilityRole="button" disabled={!!store.busy} accessibilityState={{ busy: !!store.busy }}
+          onPress={() => store.buy(product)}
+          style={({ pressed }) => ({ backgroundColor: gold, opacity: pressed || store.busy ? 0.7 : 1, borderRadius: 14, minHeight: 54,
+            padding: 12, gap: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' })}>
+          <Text className="font-semibold text-zinc-950">{store.busy ? t('peerBuy.loading') : t('packPay.store', { name: storeName })}</Text>
+          <Text className="font-bold text-zinc-950">{store.prices.data?.[product.productId]}</Text>
+        </Pressable> : <Text className="text-zinc-300">{t('packPay.noOffer')}</Text>}
+      {!product && !store.loading && <Pressable accessibilityRole="button" className="min-h-11 items-center justify-center"
+        onPress={() => { void store.catalogue.refetch(); if (store.catalogue.data?.packs.length) void store.prices.refetch(); }}>
+        <Text className="font-semibold text-white">{t('common.retry')}</Text>
+      </Pressable>}
+      {!!store.message && <Text accessibilityLiveRegion="polite" className="text-white">{store.message}</Text>}
+    </>}
+    <PeerCheckout />
+  </View>;
 }
