@@ -4143,6 +4143,7 @@
     "sendCommentA11y": "Enviar comentario",
     "requestOptions": "Opciones de solicitud",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} publicadas ({{sp}}) · {{votes}} votos a favor ({{vp}}) · {{comments}} comentarios ({{cp}}) · {{replies}} respuestas en Build ({{rp}})",
       "showEveryone_other": "Mostrar todos los constructores {{count}}",
       "showEveryone_one": "Mostrar {{count}} creador",
       "replyBreakdown": "{{shipped}} entregas ({{sp}}) · {{votes}} votos a favor ({{vp}}) · {{comments}} comentarios + {{replies}} respuestas ({{cp}})",

@@ -5031,6 +5031,7 @@
     "requestOptions": "请求选项",
     "deviceInfoNoErrors": "無",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} 个已发布 ({{sp}}) · {{votes}} 个点赞 ({{vp}}) · {{comments}} 条评论 ({{cp}}) · {{replies}} 条 Build 回复 ({{rp}})",
       "commentCap": "每个周期的评论最多可获得 {{n}} 分。Build 回复另计，每个 Build 最多可获得 {{r}} 分。",
       "showEveryone_other": "显示所有 {{count}} 位建筑者",
       "showEveryone_one": "显示 {{count}} 构建器",

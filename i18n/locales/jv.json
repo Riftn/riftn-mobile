@@ -5031,6 +5031,7 @@
     "requestOptions": "Pilihan panjaluk",
     "deviceInfoNoErrors": "Ora ana",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} dirilis ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komentar ({{cp}}) · {{replies}} wangsulan Build ({{rp}})",
       "commentCap": "Komentar entuk nganti {{n}} poin saben periode. Balesan Build dietung tambahan, nganti {{r}} poin saben Build.",
       "showEveryone_other": "Tuduhna kabeh tukang bangunan {{count}}",
       "showEveryone_one": "Tuduhna {{count}} tukang bangun",

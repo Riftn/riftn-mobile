@@ -5093,6 +5093,7 @@
     "requestOptions": "Opsi permintaan",
     "deviceInfoNoErrors": "Tidak ada",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} dirilis ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komentar ({{cp}}) · {{replies}} balasan Build ({{rp}})",
       "commentCap": "Komentar memperoleh hingga {{n}} poin per periode. Balasan Build dihitung terpisah, hingga {{r}} poin per Build.",
       "showEveryone_other": "Tampilkan semua pembangun {{count}}",
       "showEveryone_one": "Tampilkan {{count}} pembuat",

@@ -5045,6 +5045,7 @@
     "requestOptions": "Akllanakunata mañakuy",
     "deviceInfoNoErrors": "Mana mayqinpas",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} lluqsisqa ({{sp}}) · {{votes}} allin kunkakuna ({{vp}}) · {{comments}} rimaykunakuna ({{cp}}) · {{replies}} Build kutichiykuna ({{rp}})",
       "commentCap": "Rimaykunaqa sapa pachapi {{n}} puntokama qun. Build kutichiykunaqa yapasqa yupakun, sapa Buildpa {{r}} puntokama.",
       "showEveryone_other": "Tukuy {{count}} ruraqkunata rikuchiy",
       "showEveryone_one": "{{count}} ruwaqta rikuchiy",

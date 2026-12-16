@@ -5044,6 +5044,7 @@
     "requestOptions": "ขอทางเลือก",
     "deviceInfoNoErrors": "ไม่มี",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} เผยแพร่แล้ว ({{sp}}) · {{votes}} โหวตขึ้น ({{vp}}) · {{comments}} ความคิดเห็น ({{cp}}) · {{replies}} การตอบกลับ Build ({{rp}})",
       "commentCap": "คอมเมนต์ได้คะแนนสูงสุด {{n}} แต้มต่อช่วงเวลา ส่วนคำตอบ Build ได้คะแนนเพิ่มอีก สูงสุด {{r}} แต้มต่อ Build",
       "showEveryone_other": "แสดงผู้สร้าง {{count}} ทั้งหมด",
       "showEveryone_one": "แสดง {{count}} ตัวสร้าง",

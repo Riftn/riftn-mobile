@@ -4143,6 +4143,7 @@
     "sendCommentA11y": "Envoyez un commentaire",
     "requestOptions": "Options de la demande",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} publiées ({{sp}}) · {{votes}} votes positifs ({{vp}}) · {{comments}} commentaires ({{cp}}) · {{replies}} réponses Build ({{rp}})",
       "showEveryone_other": "Afficher tous les constructeurs {{count}}",
       "showEveryone_one": "Afficher le constructeur {{count}}",
       "infoReply": "pour votre première réponse à chaque message de l’assistant sur votre proposition (jusqu’à {{n}} par proposition)",
