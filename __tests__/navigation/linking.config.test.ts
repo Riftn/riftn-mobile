@@ -247,6 +247,14 @@ describe('parseDeepLink', () => {
     });
   });
 
+  it('shares one public address per shop and keeps the selected listing', () => {
+    expect(ShareLinks.store('shop')).toBe('https://riftn.com/stores/shop');
+    const item = ShareLinks.listing('shop', 'item');
+    expect(item).toBe('https://riftn.com/stores/shop?listing=item');
+    expect(parseDeepLink(item)).toEqual(parseDeepLink('https://riftn.com/app/stores/shop?listing=item'));
+    expect(ShareLinks.listing('a/b', 'c&d')).toBe('https://riftn.com/stores/a%2Fb?listing=c%26d');
+  });
+
   it('reads the fraction market at /app/fractions and the bare /fractions', () => {
     expect(parseDeepLink('https://dehub.io/app/fractions')).toEqual({ type: 'fractions', params: {} });
     expect(parseDeepLink('https://dehub.io/fractions')).toEqual({ type: 'fractions', params: {} });
