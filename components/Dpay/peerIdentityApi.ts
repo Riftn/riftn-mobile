@@ -25,9 +25,23 @@ export function identityMessage(address: string, target: string, body: string, e
 }
 
 async function identityRequest(wallet: Signer, platform: Platform, signal: AbortSignal, proof?: unknown) {
-  const { address, provider } = wallet;
+  const { address } = wallet;
   const target = proof ? '/v3/identity' : '/v3/identity?platform=' + platform + '&callerAddress=' + address;
   const body = proof ? JSON.stringify({ identityAttestation: proof }) : '';
+  return signedPeer(wallet, target, body, signal);
+}
+
+export function orderAuthorization(wallet: Signer, request: Record<string, unknown>, signal: AbortSignal) {
+  return signedPeer(wallet, '/v3/sign', JSON.stringify(request), signal);
+}
+
+export function orderPayee(wallet: Signer, intent: string, signal: AbortSignal) {
+  if (!/^0x[a-f0-9]{64}$/i.test(intent)) throw Error('Invalid intent');
+  return signedPeer(wallet, '/v2/makers/intent/' + intent, '', signal);
+}
+
+async function signedPeer(wallet: Signer, target: string, body: string, signal: AbortSignal) {
+  const { address, provider } = wallet;
   const expires = String(Math.floor(Date.now() / 1000) + 180);
   const message = identityMessage(address, target, body, expires);
   await signer(provider, address);
