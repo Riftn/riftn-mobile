@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Niet genoeg geschiedenis om deze periode te vergelijken", "total": "Totaal", "previous": "Vorige periode", "change": "{{abs}} ({{pct}}%) t.o.v. vorige periode", "compare": "Vergelijken met vorige periode"},
   "downloads": {
     "title": "Downloads",
     "saving": "„{{title}}” opslaan",
@@ -7622,6 +7623,7 @@
     "noVoice": "Je apparaat heeft geen stem voor deze taal."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "In vuur en vlam", "buzzing": "Bruisend", "warming": "Warmt op", "quiet": "Rustig", "title": "Publieksenergie"},
     "lowerHand": "Hand omlaag",
     "raiseHand": "Hand omhoog",
     "join": "Deelnemen",
@@ -8630,6 +8632,7 @@
       "activeHint": "actief"
     },
     "chart": {
+      "visitors": "bezoekers",
       "daily": "Bezoekers per dag",
       "dailyHint": "unieke bezoekers per dag",
       "empty": "Nog geen gegevens voor dit venster"

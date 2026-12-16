@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "이 기간을 비교할 기록이 충분하지 않습니다", "total": "합계", "previous": "이전 기간", "change": "이전 기간 대비 {{abs}} ({{pct}}%)", "compare": "이전 기간과 비교"},
   "collected": {
     "removeShown": "지갑에서 {{name}} 제거",
     "oldestFirst": "오래된순",
@@ -8184,6 +8185,7 @@
     "filedOn": "{{date}} 접수"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "불타는 중", "buzzing": "북적임", "warming": "달아오르는 중", "quiet": "조용함", "title": "관중 열기"},
     "lowerHand": "손 내리기",
     "raiseHand": "손 들기",
     "join": "참가하기",
@@ -9052,6 +9054,7 @@
       "title": "수익이 발생한 곳"
     },
     "chart": {
+      "visitors": "방문자",
       "daily": "일별 방문자",
       "dailyHint": "일별 순 방문자",
       "empty": "이 기간의 데이터가 아직 없습니다"

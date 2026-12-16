@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Tsy ampy ny tantara hampitahana ity elanelana ity", "total": "Totaliny", "previous": "Vanim-potoana teo aloha", "change": "{{abs}} ({{pct}}%) raha oharina amin'ny vanim-potoana teo aloha", "compare": "Ampitahao amin'ny vanim-potoana teo aloha"},
   "collected": {
     "removeShown": "Esory amin'ny poketrao ny {{name}}",
     "oldestFirst": "Ny tranainy indrindra aloha",
@@ -8090,6 +8091,7 @@
     "noVoice": "Tsy manana feo ho an'ity fiteny ity ny fitaovanao."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Mirehitra", "buzzing": "Mientanentana", "warming": "Mafana tsikelikely", "quiet": "Mangina", "title": "Herin'ny vahoaka"},
     "lowerHand": "Ampidino ny tanana",
     "raiseHand": "Atsangano ny tanana",
     "join": "Midira",
@@ -8958,6 +8960,7 @@
       "title": "Nankaiza ny vola miditra"
     },
     "chart": {
+      "visitors": "mpitsidika",
       "daily": "Mpitsidika isan'andro",
       "dailyHint": "mpitsidika tsy mitovy isan'andro",
       "empty": "Mbola tsy misy angona ho an'ity vanim-potoana ity"

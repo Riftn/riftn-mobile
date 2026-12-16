@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "ነዚ ግዜ ንምውድዳር እኹል ታሪኽ የለን", "total": "ጠቕላላ", "previous": "ዝሓለፈ ግዜ", "change": "{{abs}} ({{pct}}%) ምስ ዝሓለፈ ግዜ", "compare": "ምስ ዝሓለፈ ግዜ ኣወዳድር"},
   "collected": {
     "removeShown": "{{name}} ካብ ቦርሳኻ ኣውጽእ",
     "oldestFirst": "እቲ ዝኣረገ ቀዳማይ",
@@ -8085,6 +8086,7 @@
     "noVoice": "መሳርሒኻ ነዚ ቋንቋ ዝኸውን ድምጺ የብሉን።"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ሓዊ", "buzzing": "ደማቕ", "warming": "ይውዕይ ኣሎ", "quiet": "ህዱእ", "title": "ሓይሊ ህዝቢ"},
     "lowerHand": "ኢድ ኣውርድ",
     "raiseHand": "ኢድ ኣልዕል",
     "join": "ተጸንበር",
@@ -8953,6 +8955,7 @@
       "title": "እቶት ናበይ ከም ዝኸደ"
     },
     "chart": {
+      "visitors": "በጻሕቲ",
       "daily": "በጻሕቲ ኣብ መዓልቲ",
       "dailyHint": "ፍሉያት በጻሕቲ ኣብ መዓልቲ",
       "empty": "ንዚ እዋን እዚ ገና ዳታ የለን"

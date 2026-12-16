@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Akụkọ ezughi oke iji tụnyere oge a", "total": "Ngụkọta", "previous": "Oge gara aga", "change": "{{abs}} ({{pct}}%) ma e jiri ya tụnyere oge gara aga", "compare": "Tụnyere ya na oge gara aga"},
   "collected": {
     "removeShown": "Wepụ {{name}} na obere akpa gị",
     "oldestFirst": "Nke kacha ochie buru ụzọ",
@@ -8066,6 +8067,7 @@
     "noVoice": "Ngwaọrụ gị enweghị olu maka asụsụ a."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ọ na-agba ọkụ", "buzzing": "Ọ na-ama jijiji", "warming": "Ọ na-ekpo ọkụ", "quiet": "Nwayọọ", "title": "Ike ìgwè mmadụ"},
     "lowerHand": "Budata aka",
     "raiseHand": "Welite aka",
     "join": "Sonye",
@@ -8934,6 +8936,7 @@
       "title": "Ebe revenue gara"
     },
     "chart": {
+      "visitors": "ndị ọbịa",
       "daily": "Ndị Ọbịa Kwa Ụbọchị",
       "dailyHint": "ndị ọbịa nke ọ bụla kwa ụbọchị",
       "empty": "Enweghị data maka oge a ma"

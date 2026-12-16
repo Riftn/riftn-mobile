@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nincs elég előzmény ennek az időszaknak az összehasonlításához", "total": "Összesen", "previous": "Előző időszak", "change": "{{abs}} ({{pct}}%) az előző időszakhoz képest", "compare": "Összehasonlítás az előző időszakkal"},
   "collected": {
     "removeShown": "Vedd le a {{name}}-t a tárcádból",
     "oldestFirst": "Legrégebbi elöl",
@@ -8097,6 +8098,7 @@
     "noVoice": "Az eszközödön nincs hang ehhez a nyelvhez."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Lángol", "buzzing": "Pörög", "warming": "Melegszik", "quiet": "Csendes", "title": "Közönségenergia"},
     "lowerHand": "Kéz leengedése",
     "raiseHand": "Kéz felemelése",
     "join": "Csatlakozás",
@@ -8965,6 +8967,7 @@
       "title": "Hová ment a bevétele"
     },
     "chart": {
+      "visitors": "látogató",
       "daily": "Látogatók naponta",
       "dailyHint": "egyedi látogatók naponta",
       "empty": "Ehhez az időszakhoz még nincs adat"

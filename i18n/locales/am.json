@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "ይህን ክልል ለማወዳደር በቂ ታሪክ የለም", "total": "ጠቅላላ", "previous": "ያለፈው ጊዜ", "change": "{{abs}} ({{pct}}%) ከቀደመው ጊዜ ጋር ሲነጻጸር", "compare": "ከቀደመው ጊዜ ጋር አወዳድር"},
   "collected": {
     "removeShown": "ከኪስ ቦርሳዎ {{name}} ያውጡ",
     "oldestFirst": "አሮጌ መጀመሪያ",
@@ -8095,6 +8096,7 @@
     "noVoice": "መሣሪያዎ ለዚህ ቋንቋ ድምፅ የለውም።"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "በእሳት ላይ", "buzzing": "ደማቅ", "warming": "እየሞቀ ነው", "quiet": "ጸጥ ያለ", "title": "የተመልካች ጉልበት"},
     "lowerHand": "እጅ ዝቅ ማድረግ",
     "raiseHand": "እጅ ማውጣት",
     "join": "ይቀላቀሉ",
@@ -8963,6 +8965,7 @@
       "title": "ገቢው የት እንደሄደ"
     },
     "chart": {
+      "visitors": "ጎብኚዎች",
       "daily": "በቀን ጎብኚዎች",
       "dailyHint": "በቀን ልዩ ጎብኚዎች",
       "empty": "ለዚህ ጊዜ መስኮት እስካሁን መረጃ የለም"

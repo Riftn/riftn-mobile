@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Riwayat belum cukup untuk membandingkan rentang ini", "total": "Total", "previous": "Periode sebelumnya", "change": "{{abs}} ({{pct}}%) dibanding periode sebelumnya", "compare": "Bandingkan dengan periode sebelumnya"},
   "collected": {
     "removeShown": "Keluarkan {{name}} dari dompet Anda",
     "oldestFirst": "Terlama terlebih dahulu",
@@ -8179,6 +8180,7 @@
     "filedOn": "Dikirim {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Membara", "buzzing": "Ramai", "warming": "Mulai panas", "quiet": "Tenang", "title": "Energi penonton"},
     "lowerHand": "Turunkan tangan",
     "raiseHand": "Angkat tangan",
     "join": "Gabung",
@@ -9047,6 +9049,7 @@
       "title": "Ke mana pendapatan pergi"
     },
     "chart": {
+      "visitors": "pengunjung",
       "daily": "Pengunjung per hari",
       "dailyHint": "pengunjung unik per hari",
       "empty": "Belum ada data untuk rentang ini"
