@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Otsi tekstipostitusi"},
   "charts": {"noPrevious": "Selle vahemiku võrdlemiseks pole piisavalt ajalugu", "total": "Kokku", "previous": "Eelmine periood", "change": "{{abs}} ({{pct}}%) võrreldes eelmise perioodiga", "compare": "Võrdle eelmise perioodiga"},
   "collected": {
     "removeShown": "Eemalda {{name}} oma rahakotist",
@@ -5390,6 +5391,10 @@
     "unavailable": "Profiil pole saadaval"
   },
   "tv": {
+    "sortAZ": "A–Z",
+    "sortMostChannels": "Enim kanaleid",
+    "filterThemes": "Teemad",
+    "filterCountries": "Riigid",
     "filterCountry": "Riik",
     "title": "TV",
     "subtitle": "Tasuta kanalid üle maailma",

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Li şandiyên nivîsê bigere"},
   "charts": {"noPrevious": "Dîrok têrê nake ku vê navberê bide ber hev", "total": "Tevahî", "previous": "Heyama berê", "change": "{{abs}} ({{pct}}%) li gorî heyama berê", "compare": "Bi heyama berê re bide ber hev"},
   "notes": {
     "yourPhoto": "Wêneya te",
@@ -6661,6 +6662,10 @@
     "photoSelectionCancelled": "Hilbijartina wêneyê hate betalkirin"
   },
   "tv": {
+    "sortAZ": "A heta Z",
+    "sortMostChannels": "Herî zêde kanal",
+    "filterThemes": "Mijar",
+    "filterCountries": "Welat",
     "filterCountry": "Welat",
     "title": "TV",
     "subtitle": "Kanalên belaş ji seranserê cîhanê",

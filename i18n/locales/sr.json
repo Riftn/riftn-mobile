@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Претражи текстуалне објаве"},
   "charts": {"noPrevious": "Нема довољно историје за поређење овог периода", "total": "Укупно", "previous": "Претходни период", "change": "{{abs}} ({{pct}}%) у односу на претходни период", "compare": "Упореди са претходним периодом"},
   "collected": {
     "removeShown": "Уклони {{name}} из новчаника",
@@ -5434,6 +5435,10 @@
     "sortNewest": "Најновије"
   },
   "tv": {
+    "sortAZ": "Од А до Ш",
+    "sortMostChannels": "Највише канала",
+    "filterThemes": "Теме",
+    "filterCountries": "Државе",
     "filterCountry": "Држава",
     "title": "ТВ",
     "subtitle": "Бесплатни канали из целог света",

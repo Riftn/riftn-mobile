@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "テキスト投稿を検索"},
   "charts": {"noPrevious": "この期間を比較するのに十分な履歴がありません", "total": "合計", "previous": "前の期間", "change": "前の期間比 {{abs}} ({{pct}}%)", "compare": "前の期間と比較"},
   "collected": {
     "removeShown": "ウォレットから {{name}} を取り出す",
@@ -5309,6 +5310,10 @@
     "mutualsMany": "{{count}} 相互フォロー:"
   },
   "tv": {
+    "sortAZ": "A〜Z",
+    "sortMostChannels": "チャンネル数順",
+    "filterThemes": "テーマ",
+    "filterCountries": "国",
     "filterCountry": "国",
     "title": "テレビ",
     "subtitle": "世界中の無料チャンネル",

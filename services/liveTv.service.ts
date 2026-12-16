@@ -52,6 +52,36 @@ export interface TVCategory {
   id: string;
   label: string;
   count: number;
+  /** "theme" for genre groups (Music, Religious, News...), "country" for places. Pinned filters leave it unset. */
+  kind?: "theme" | "country";
+}
+
+/** How the theme and country groups are ordered in the filter chooser. */
+export type TVFilterSort = "az" | "count";
+
+// Group names in the channel list that are a genre, not a place. Same list as
+// web (src/lib/api/live-tv.ts). "Music;Religious" is a theme when every part is.
+const THEME_WORDS = new Set([
+  "animation", "kids", "religious", "business", "classic", "comedy", "public", "series",
+  "documentaries", "entertainment", "family", "general", "lifestyle", "relax", "music",
+  "news", "weather", "undefined", "other", "shopping", "education", "culture", "cooking",
+  "travel", "science", "auto", "outdoor", "legislative", "movies", "sports",
+]);
+
+export function isThemeGroup(group: string): boolean {
+  const parts = group.split(";").map((p) => p.replace(/\(.*?\)/g, "").trim().toLowerCase()).filter(Boolean);
+  return parts.length > 0 && parts.every((p) => THEME_WORDS.has(p));
+}
+
+/** Themes first, then countries; inside each, A to Z or by channel count. Pinned filters stay on top. */
+export function sortTVFilterOptions<T extends TVCategory>(options: T[], sort: TVFilterSort): T[] {
+  const pinned = options.filter((o) => !o.kind);
+  const by = (a: T, b: T) => (sort === "count" && b.count !== a.count
+    ? b.count - a.count
+    : a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
+  const themes = options.filter((o) => o.kind === "theme").sort(by);
+  const countries = options.filter((o) => o.kind === "country").sort(by);
+  return [...pinned, ...themes, ...countries];
 }
 
 const FREE_TV_PLAYLIST_URL =
@@ -368,10 +398,15 @@ export async function getAvailableCountries(): Promise<TVCategory[]> {
   const sports = all.filter((c) => c.genre === "sports").length;
   if (movies) out.push({ id: TV_FILTER_MOVIES, label: "Movies", count: movies });
   if (sports) out.push({ id: TV_FILTER_SPORTS, label: "Sports", count: sports });
-  for (const [country, count] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
-    out.push({ id: country, label: COUNTRY_DISPLAY_OVERRIDES[country] || country, count });
+  for (const [country, count] of counts) {
+    out.push({
+      id: country,
+      label: COUNTRY_DISPLAY_OVERRIDES[country] || country.split(";").join(" · "),
+      count,
+      kind: isThemeGroup(country) ? "theme" : "country",
+    });
   }
-  return out;
+  return sortTVFilterOptions(out, "az");
 }
 
 /** Auto-called when playback fails, deduped per session. */

@@ -10,7 +10,7 @@ import { isPictureInPicturePlayer, canStartVideo } from '../libs/pictureInPictur
  * Live TV: one channel plays at the top and a sideways swipe changes channel.
  * A strip of channel logos sits under the picture, live chat under that.
  * A row above the picture holds back, channel search and the filter chip
- * (All, Your channels, Movies, Sports and every country).
+ * (All, Your channels, Movies, Sports, then themes, then countries).
  *
  * Streams are HLS (.m3u8) — the service filters out DRM and embed-only hosts
  * exactly as web does, so everything reaching this screen is playable by
@@ -46,7 +46,7 @@ import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import { openExternalLink } from "../libs/links.utils";
 import { TV_APP_URL } from "../libs/tvApp";
-import { KitButton, PageEmpty } from "../components/page/PageKit";
+import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
 import ThemePanel from "../components/ui/ThemePanel";
 import { formatCount } from "../libs/format-count";
 import useKeyboard from "../hooks/useKeyboard";
@@ -61,18 +61,22 @@ import {
   getTVChannelsByCountry,
   searchTVChannels,
   getAvailableCountries,
+  sortTVFilterOptions,
   reportBrokenChannel,
   TV_FILTER_MOVIES,
   TV_FILTER_SPORTS,
   TV_FILTER_STARRED,
   type TVChannel,
+  type TVFilterSort,
 } from "../services/liveTv.service";
+import { storage } from "../libs/storage";
 import { toggleChannelStar, useStarredChannelIds } from "../libs/tvStarred";
 
 const PAGE_LIMIT = 1000;
 const H_PADDING = 12;
 const STRIP_ITEM = 56;
 const ROW_HEIGHT = 52;
+const TV_SORT_KEY = "tv-filter-sort";
 const SLIDE_EASING = Easing.bezier(0.45, 0, 0.1, 1);
 
 // Sound carries from one channel to the next once it has been turned off or on.
@@ -318,10 +322,16 @@ const TVTopBar: React.FC<{
     placeholderData: (prev) => prev,
   });
 
+  const [sort, setSort] = useState<TVFilterSort>(() => (storage.getString(TV_SORT_KEY) === "count" ? "count" : "az"));
+  const pickSort = (next: TVFilterSort) => {
+    setSort(next);
+    storage.set(TV_SORT_KEY, next);
+  };
+
   // All, then Your channels (once anything is starred), Movies, Sports, then
-  // the countries. Country names come from the data; the pinned ones are ours.
+  // themes, then countries. Group names come from the data; the pinned ones are ours.
   const options = useMemo(() => {
-    const base = (countries.data ?? []).map((c) => ({
+    const base = sortTVFilterOptions(countries.data ?? [], sort).map((c) => ({
       ...c,
       label:
         c.id === "all" ? t("tv.filterAll")
@@ -332,7 +342,7 @@ const TVTopBar: React.FC<{
     if (!starred.ids.length || !base.length) return base;
     const [all, ...rest] = base;
     return [all, { id: TV_FILTER_STARRED, label: t("tv.filterYourChannels"), count: starred.ids.length }, ...rest];
-  }, [countries.data, starred.ids.length, t]);
+  }, [countries.data, sort, starred.ids.length, t]);
 
   const chipLabel = filter === "all"
     ? t("tv.filterCountry")
@@ -416,21 +426,42 @@ const TVTopBar: React.FC<{
                 keyExtractor={(c) => c.id}
                 keyboardShouldPersistTaps="handled"
                 accessibilityRole="radiogroup"
+                ListHeaderComponent={
+                  <PageTabs<TVFilterSort>
+                    size="sm"
+                    value={sort}
+                    onChange={pickSort}
+                    tabs={[
+                      { id: "az", label: t("tv.sortAZ") },
+                      { id: "count", label: t("tv.sortMostChannels") },
+                    ]}
+                  />
+                }
                 renderItem={({ item, index }) => {
                   const on = item.id === filter;
-                  const pinnedEnd = index > 0 && options[index - 1].id.startsWith("@") && !item.id.startsWith("@");
+                  const kind = "kind" in item ? item.kind : undefined;
+                  const prev = index > 0 ? options[index - 1] : undefined;
+                  const prevKind = prev && "kind" in prev ? prev.kind : undefined;
+                  const heading = kind && kind !== prevKind
+                    ? t(kind === "theme" ? "tv.filterThemes" : "tv.filterCountries")
+                    : null;
                   return (
+                    <>
+                    {heading && (
+                      <Text style={[styles.filterHeading, index > 0 && styles.filterRowRule]}>{heading}</Text>
+                    )}
                     <Pressable
                       onPress={() => { onFilter(item.id); setPanel(null); }}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: on }}
-                      style={({ pressed }) => [styles.filterRow, pinnedEnd && styles.filterRowRule, pressed && styles.pressed]}
+                      style={({ pressed }) => [styles.filterRow, pressed && styles.pressed]}
                     >
                       {item.id === TV_FILTER_STARRED && <Icon name="Star" size={14} color="#FFFFFF" fill="#FFFFFF" />}
                       <Text numberOfLines={1} style={[styles.filterLabel, on && { fontWeight: "700" }]}>{item.label}</Text>
                       <Text style={styles.filterCount}>{formatCount(item.count)}</Text>
                       <View style={styles.checkSlot}>{on && <Icon name="Check" size={16} color="#FFFFFF" />}</View>
                     </Pressable>
+                    </>
                   );
                 }}
                 ListFooterComponent={
@@ -808,6 +839,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     paddingHorizontal: H_PADDING,
+  },
+  filterHeading: {
+    color: theme.colors.neutrals[400],
+    fontSize: 12,
+    fontWeight: "600",
+    paddingHorizontal: H_PADDING,
+    paddingTop: 10,
+    paddingBottom: 4,
   },
   filterRowRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)" },
   filterLabel: { flex: 1, minWidth: 0, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Szöveges bejegyzések keresése"},
   "charts": {"noPrevious": "Nincs elég előzmény ennek az időszaknak az összehasonlításához", "total": "Összesen", "previous": "Előző időszak", "change": "{{abs}} ({{pct}}%) az előző időszakhoz képest", "compare": "Összehasonlítás az előző időszakkal"},
   "collected": {
     "removeShown": "Vedd le a {{name}}-t a tárcádból",
@@ -5416,6 +5417,10 @@
     "unavailable": "A profil nem érhető el"
   },
   "tv": {
+    "sortAZ": "A–Z",
+    "sortMostChannels": "Legtöbb csatorna",
+    "filterThemes": "Témák",
+    "filterCountries": "Országok",
     "filterCountry": "Ország",
     "title": "TV",
     "subtitle": "Ingyenes csatornák a világ minden tájáról",

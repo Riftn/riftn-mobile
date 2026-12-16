@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Nemi rubutattun posts"},
   "charts": {"noPrevious": "Babu isasshen tarihi don kwatanta wannan lokaci", "total": "Jimilla", "previous": "Lokacin baya", "change": "{{abs}} ({{pct}}%) idan aka kwatanta da lokacin baya", "compare": "Kwatanta da lokacin baya"},
   "collected": {
     "removeShown": "Cire {{name}} daga walat ɗinka",
@@ -5386,6 +5387,10 @@
     "unavailable": "Bayanan martaba ba ya samuwa"
   },
   "tv": {
+    "sortAZ": "A zuwa Z",
+    "sortMostChannels": "Mafi yawan tashoshi",
+    "filterThemes": "Jigogi",
+    "filterCountries": "Ƙasashe",
     "filterCountry": "Ƙasa",
     "title": "Talabijin",
     "subtitle": "Tashoshi kyauta daga ko'ina cikin duniya",

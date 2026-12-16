@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Find text posts"},
   "charts": {"noPrevious": "History no reach to compare dis range", "total": "Total", "previous": "Last period", "change": "{{abs}} ({{pct}}%) vs di last period", "compare": "Compare wit di last period"},
   "collected": {
     "removeShown": "Comot {{name}} from your wallet",
@@ -5397,6 +5398,10 @@
     "sortNewest": "Newest"
   },
   "tv": {
+    "sortAZ": "A to Z",
+    "sortMostChannels": "Plenty channels pass",
+    "filterThemes": "Themes",
+    "filterCountries": "Kontris",
     "filterCountry": "Country",
     "title": "TV",
     "subtitle": "Free channels from all over di world",

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Tekst ýazgylaryny gözle"},
   "charts": {"noPrevious": "Bu aralygy deňeşdirmek üçin ýeterlik taryh ýok", "total": "Jemi", "previous": "Öňki döwür", "change": "Öňki döwre görä {{abs}} ({{pct}}%)", "compare": "Öňki döwür bilen deňeşdir"},
   "collected": {
     "removeShown": "{{name}}-y gapjygyňyzdan aýyryň",
@@ -5405,6 +5406,10 @@
     "sortNewest": "Iň täzesi"
   },
   "tv": {
+    "sortAZ": "A-dan Z-e",
+    "sortMostChannels": "Iň köp kanal",
+    "filterThemes": "Temalar",
+    "filterCountries": "Ýurtlar",
     "filterCountry": "Ýurt",
     "title": "TV",
     "subtitle": "Dünýäniň dürli künjeklerinden mugt kanallar",

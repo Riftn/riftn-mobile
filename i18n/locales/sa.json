@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "पाठ्यप्रकाशनानि अन्विष्यताम्"},
   "charts": {"noPrevious": "अस्य कालस्य तुलनायै पर्याप्तः इतिहासः नास्ति", "total": "आहत्य", "previous": "पूर्वकालः", "change": "पूर्वकालापेक्षया {{abs}} ({{pct}}%)", "compare": "पूर्वकालेन सह तुलनां कुरु"},
   "collected": {
     "removeShown": "स्वस्य पाकिटात् {{name}} निष्कासय",
@@ -5409,6 +5410,10 @@
     "sortNewest": "नवीनतमम्"
   },
   "tv": {
+    "sortAZ": "A तः Z पर्यन्तम्",
+    "sortMostChannels": "अधिकतमाः वाहिन्यः",
+    "filterThemes": "विषयाः",
+    "filterCountries": "देशाः",
     "filterCountry": "देशः",
     "title": "दूरदर्शनम्",
     "subtitle": "विश्वस्य सर्वत्र निःशुल्कवाहिन्यः",

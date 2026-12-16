@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Metin gönderilerinde ara"},
   "charts": {"noPrevious": "Bu aralığı karşılaştırmak için yeterli geçmiş yok", "total": "Toplam", "previous": "Önceki dönem", "change": "Önceki döneme göre {{abs}} ({{pct}}%)", "compare": "Önceki dönemle karşılaştır"},
   "downloads": {
     "title": "İndirilenler",
@@ -5428,6 +5429,10 @@
     }
   },
   "tv": {
+    "sortAZ": "A'dan Z'ye",
+    "sortMostChannels": "En çok kanal",
+    "filterThemes": "Temalar",
+    "filterCountries": "Ülkeler",
     "filterCountry": "Ülke",
     "title": "TV",
     "subtitle": "Dünyanın dört bir yanından ücretsiz kanallar",

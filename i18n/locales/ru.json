@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Поиск текстовых постов"},
   "charts": {"noPrevious": "Недостаточно истории для сравнения этого периода", "total": "Всего", "previous": "Предыдущий период", "change": "{{abs}} ({{pct}}%) к предыдущему периоду", "compare": "Сравнить с предыдущим периодом"},
   "collected": {
     "removeShown": "Убрать {{name}} из кошелька",
@@ -5455,6 +5456,10 @@
     "mutualsMany": "{{count}} Взаимные подписки:"
   },
   "tv": {
+    "sortAZ": "От А до Я",
+    "sortMostChannels": "Больше всего каналов",
+    "filterThemes": "Темы",
+    "filterCountries": "Страны",
     "filterCountry": "Страна",
     "title": "ТВ",
     "subtitle": "Бесплатные каналы со всего мира",

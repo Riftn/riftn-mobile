@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Qillqa willakuykunata maskay"},
   "charts": {"noPrevious": "Kay pachata tupachinapaq mana aswan willakuy kanchu", "total": "Llapan", "previous": "Ñawpaq pacha", "change": "{{abs}} ({{pct}}%) ñawpaq pachawan", "compare": "Ñawpaq pachawan tupachiy"},
   "collected": {
     "removeShown": "Qullqi qipiykimanta {{name}} hurquy",
@@ -5409,6 +5410,10 @@
     "sortNewest": "Musuq"
   },
   "tv": {
+    "sortAZ": "A manta Z kama",
+    "sortMostChannels": "Aswan kanalkuna",
+    "filterThemes": "Yachaykuna",
+    "filterCountries": "Suyukuna",
     "filterCountry": "Suyu",
     "title": "TV",
     "subtitle": "Tukuy pachamanta qhasi hallch'akuna",

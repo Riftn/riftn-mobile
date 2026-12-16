@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Maghanap ng text post"},
   "charts": {"noPrevious": "Kulang ang history para ikumpara ang saklaw na ito", "total": "Kabuuan", "previous": "Nakaraang panahon", "change": "{{abs}} ({{pct}}%) kumpara sa nakaraang panahon", "compare": "Ikumpara sa nakaraang panahon"},
   "collected": {
     "removeShown": "Alisin ang {{name}} sa iyong wallet",
@@ -5456,6 +5457,10 @@
     "unavailable": "Hindi available ang profile"
   },
   "tv": {
+    "sortAZ": "A hanggang Z",
+    "sortMostChannels": "Pinakamaraming channel",
+    "filterThemes": "Mga tema",
+    "filterCountries": "Mga bansa",
     "filterCountry": "Bansa",
     "title": "TV",
     "subtitle": "Mga libreng channel mula sa buong mundo",

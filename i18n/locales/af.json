@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Soek teksplasings"},
   "charts": {"noPrevious": "Nie genoeg geskiedenis om hierdie tydperk te vergelyk nie", "total": "Totaal", "previous": "Vorige tydperk", "change": "{{abs}} ({{pct}}%) teenoor vorige tydperk", "compare": "Vergelyk met vorige tydperk"},
   "collected": {
     "removeShown": "Haal {{name}} van jou beursie af",
@@ -5419,6 +5420,10 @@
     "unavailable": "Profiel nie beskikbaar nie"
   },
   "tv": {
+    "sortAZ": "A tot Z",
+    "sortMostChannels": "Meeste kanale",
+    "filterThemes": "Temas",
+    "filterCountries": "Lande",
     "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratis kanale van regoor die wêreld",

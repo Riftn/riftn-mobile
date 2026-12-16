@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Мәтіндік жазбаларды іздеу"},
   "charts": {"noPrevious": "Бұл аралықты салыстыруға тарих жеткіліксіз", "total": "Барлығы", "previous": "Алдыңғы кезең", "change": "Алдыңғы кезеңмен салыстырғанда {{abs}} ({{pct}}%)", "compare": "Алдыңғы кезеңмен салыстыру"},
   "collected": {
     "removeShown": "{{name}}-ны әмияныңнан алып таста",
@@ -5408,6 +5409,10 @@
     "unavailable": "Профиль қолжетімсіз"
   },
   "tv": {
+    "sortAZ": "А-дан Я-ға",
+    "sortMostChannels": "Ең көп арна",
+    "filterThemes": "Тақырыптар",
+    "filterCountries": "Елдер",
     "filterCountry": "Ел",
     "title": "Теледидар",
     "subtitle": "Бүкіл әлемнен тегін арналар",

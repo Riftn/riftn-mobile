@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "搜尋文字貼文"},
   "charts": {"noPrevious": "歷史資料不足，無法比較此範圍", "total": "總計", "previous": "上一期間", "change": "較上一期間 {{abs}}（{{pct}}%）", "compare": "與上一期間比較"},
   "collected": {
     "removeShown": "從你的錢包中移除 {{name}}",
@@ -5309,6 +5310,10 @@
     "mutualsMany": "{{count}} 互動賬號："
   },
   "tv": {
+    "sortAZ": "A 到 Z",
+    "sortMostChannels": "頻道最多",
+    "filterThemes": "主題",
+    "filterCountries": "國家/地區",
     "filterCountry": "國家",
     "title": "電視",
     "subtitle": "來自世界各地的免費頻道",

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Wá àwọn ìfìwéránṣẹ́ ọ̀rọ̀"},
   "charts": {"noPrevious": "Ìtàn kò tó láti fi wé àsìkò yìí", "total": "Àpapọ̀", "previous": "Àsìkò tó kọjá", "change": "{{abs}} ({{pct}}%) sí àsìkò tó kọjá", "compare": "Fi wé àsìkò tó kọjá"},
   "collected": {
     "removeShown": "Yọ {{name}} kúrò nínú àpò owó rẹ",
@@ -5408,6 +5409,10 @@
     "sortNewest": "Èyí tuntun jù"
   },
   "tv": {
+    "sortAZ": "A sí Z",
+    "sortMostChannels": "Àwọn ìkànnì tó pọ̀ jù",
+    "filterThemes": "Àwọn àkòrí",
+    "filterCountries": "Àwọn orílẹ̀-èdè",
     "filterCountry": "Orílẹ̀-èdè",
     "title": "TV",
     "subtitle": "Àwọn ọ̀nà ọ̀fẹ́ láti gbogbo ayé",

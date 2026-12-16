@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Пошук текстових дописів"},
   "charts": {"noPrevious": "Недостатньо історії для порівняння цього періоду", "total": "Усього", "previous": "Попередній період", "change": "{{abs}} ({{pct}}%) порівняно з попереднім періодом", "compare": "Порівняти з попереднім періодом"},
   "collected": {
     "removeShown": "Зніміть {{name}} зі свого гаманця",
@@ -5793,6 +5794,10 @@
     "mutualsMany": "Спільних підписників: {{count}}"
   },
   "tv": {
+    "sortAZ": "Від А до Я",
+    "sortMostChannels": "Найбільше каналів",
+    "filterThemes": "Теми",
+    "filterCountries": "Країни",
     "filterCountry": "Країна",
     "title": "ТВ",
     "subtitle": "Безкоштовні канали з усього світу",

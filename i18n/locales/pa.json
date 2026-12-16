@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ਟੈਕਸਟ ਪੋਸਟਾਂ ਖੋਜੋ"},
   "charts": {"noPrevious": "ਇਸ ਮਿਆਦ ਦੀ ਤੁਲਨਾ ਲਈ ਲੋੜੀਂਦਾ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ", "total": "ਕੁੱਲ", "previous": "ਪਿਛਲੀ ਮਿਆਦ", "change": "ਪਿਛਲੀ ਮਿਆਦ ਦੇ ਮੁਕਾਬਲੇ {{abs}} ({{pct}}%)", "compare": "ਪਿਛਲੀ ਮਿਆਦ ਨਾਲ ਤੁਲਨਾ ਕਰੋ"},
   "collected": {
     "removeShown": "ਆਪਣੇ ਵਾਲਿਟ ਵਿੱਚੋਂ {{name}} ਹਟਾਓ",
@@ -5408,6 +5409,10 @@
     "sortNewest": "ਨਵਾਂ"
   },
   "tv": {
+    "sortAZ": "A ਤੋਂ Z",
+    "sortMostChannels": "ਸਭ ਤੋਂ ਵੱਧ ਚੈਨਲ",
+    "filterThemes": "ਥੀਮ",
+    "filterCountries": "ਦੇਸ਼",
     "filterCountry": "ਦੇਸ਼",
     "title": "ਟੀਵੀ",
     "subtitle": "ਦੁਨੀਆ ਭਰ ਦੇ ਮੁਫ਼ਤ ਚੈਨਲ",

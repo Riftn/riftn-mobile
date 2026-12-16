@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ટેક્સ્ટ પોસ્ટ શોધો"},
   "charts": {"noPrevious": "આ શ્રેણીની સરખામણી માટે પૂરતો ઇતિહાસ નથી", "total": "કુલ", "previous": "અગાઉનો સમયગાળો", "change": "અગાઉના સમયગાળાની સરખામણીએ {{abs}} ({{pct}}%)", "compare": "અગાઉના સમયગાળા સાથે સરખાવો"},
   "collected": {
     "removeShown": "તમારા વૉલેટમાંથી {{name}} દૂર કરો",
@@ -5416,6 +5417,10 @@
     "unavailable": "પ્રોફાઇલ ઉપલબ્ધ નથી"
   },
   "tv": {
+    "sortAZ": "A થી Z",
+    "sortMostChannels": "સૌથી વધુ ચેનલ",
+    "filterThemes": "થીમ્સ",
+    "filterCountries": "દેશો",
     "filterCountry": "દેશ",
     "title": "TV",
     "subtitle": "દુનિયાભરની મફત ચેનલો",

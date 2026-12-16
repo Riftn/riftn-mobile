@@ -224,7 +224,8 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
   const { width } = useWindowDimensions();
   const q = useDebounced(query.trim(), 250);
   const typing = q !== query.trim();
-  const layout: FeedSearchTab = tab;
+  // Text results use the same mosaic as Home (text posts draw as text tiles).
+  const layout: FeedSearchTab = tab === "text" ? "home" : tab;
   const cols = layout === "images" || layout === "home" || layout === "shorts" ? 3 : 2;
   const tile = (width - SIDE * 2 - GAP * (cols - 1)) / cols;
 
@@ -399,7 +400,7 @@ const FeedSearchResultsGrid: React.FC<Props> = ({ tab, query, params, topInset, 
             ? _copy("copy.481859b689b0", { defaultValue: "Check your connection and try again." })
             : tab === "home"
               ? _copy("copy.d7b559f2d8c6", { defaultValue: "Try other words, or change the filters." })
-              : _copy("copy.35034aa59bd3", { defaultValue: "Nothing in {{feed}} matched. Try other words or search everything.", feed: { images: "Images", shorts: "Shorts", videos: "Videos", music: "Music", home: "Home" }[tab] })}
+              : _copy("copy.35034aa59bd3", { defaultValue: "Nothing in {{feed}} matched. Try other words or search everything.", feed: { images: "Images", shorts: "Shorts", videos: "Videos", text: "Text", music: "Music", home: "Home" }[tab] })}
         </Text>
         {failed ? (
           <Pressable onPress={() => feed.refetch()} style={[styles.button, { borderColor: colors.border }]}>
