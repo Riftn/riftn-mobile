@@ -237,7 +237,7 @@ const s = StyleSheet.create({
   toolBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -253,7 +253,7 @@ const s = StyleSheet.create({
   sendBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

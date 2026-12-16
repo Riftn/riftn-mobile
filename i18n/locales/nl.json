@@ -2246,7 +2246,7 @@
     "messagesShowCountDesc": "Zie hoeveel berichten ongelezen zijn in plaats van alleen de gloed",
     "chatSection": "Chat",
     "doNotDisturb": "Niet storen",
-    "doNotDisturbDesc": "Alle berichtmeldingen dempen",
+    "doNotDisturbDesc": "Meldingen van berichten dempen terwijl de app open is",
     "postVisibilityNote": "Dit wijzigen zal de zichtbaarheid van al je bestaande berichten updaten en de standaard voor nieuwe berichten instellen.",
     "allPostsPrivate": "Alle berichten op privé gezet",
     "allPostsPublic": "Alle berichten op openbaar gezet",
@@ -9803,6 +9803,7 @@
     "viewReposts": "Reposts bekijken"
   },
   "dm": {
+    "trayAsk": "Vraag @assistant",
     "videoNotePlay": "Videobericht afspelen",
     "videoNotePause": "Videobericht pauzeren",
     "videoNoteFailed": "Dit videobericht kan niet worden afgespeeld",
@@ -20011,6 +20012,7 @@
     "linkTo": "{{name}} linken"
   },
   "chatTabs": {
+    "menu": "Chatopties",
     "groupChats": "Groepschats",
     "groupsHideHint": "Groepschats uit deze lijst verbergen",
     "groupsShowHint": "Groepschats in deze lijst tonen",

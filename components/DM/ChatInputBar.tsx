@@ -422,6 +422,19 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
 
   const mentions = useMentions(text, handleTextChange);
 
+  const askAssistant = () => {
+    const { start, end } = mentions.selectionRef.current;
+    const before = text.slice(0, start);
+    const insertion = before && !/\s$/.test(before) ? " @assistant " : "@assistant ";
+    const next = before + insertion + text.slice(end);
+    if (!text.toLowerCase().includes("@assistant") && next.length <= DM_TEXT_MAX_LENGTH) {
+      mentions.handleChangeText(next);
+      const caret = before.length + insertion.length;
+      requestAnimationFrame(() => inputRef.current?.setNativeProps({ selection: { start: caret, end: caret } }));
+    }
+    inputRef.current?.focus();
+  };
+
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
       if (state !== "active") stopTyping();
@@ -842,6 +855,7 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
     ...(onNotePress
       ? [{ key: "note", icon: "Quote" as const, label: t("notes.yourNote", { defaultValue: "Your note" }), onPress: onNotePress }]
       : []),
+    { key: "ask", icon: "Sparkles", label: t("dm.trayAsk"), onPress: askAssistant },
     ...(clipImage
       ? [{ key: "paste", icon: "ClipboardPaste" as const, label: t("dm.pasteImage", { defaultValue: "Paste image" }), onPress: () => { void handlePasteImage(); } }]
       : []),
@@ -1323,13 +1337,13 @@ const ChatInputBarComponent: React.FC<ChatInputBarProps> = ({
                   style={TRAY_CELL}
                   accessibilityRole="button"
                   accessibilityLabel={o.label}
-                  accessibilityState={{ disabled: !!o.disabled }}
+                  accessibilityState={{ disabled: !!o.disabled || enhancing }}
                   testID={`dm-tray-${o.key}`}
                 >
-                  <View style={[TRAY_TILE, o.disabled ? { opacity: 0.4 } : null]}>
+                  <View style={[TRAY_TILE, o.disabled || enhancing ? { opacity: 0.4 } : null]}>
                     <Icon name={o.icon} size={23} color="#F4F4F5" />
                   </View>
-                  <Text numberOfLines={2} className="text-white" style={[TRAY_LABEL, o.disabled ? { opacity: 0.5 } : null]}>{o.label}</Text>
+                  <Text numberOfLines={2} className="text-white" style={[TRAY_LABEL, o.disabled || enhancing ? { opacity: 0.5 } : null]}>{o.label}</Text>
                 </TouchableOpacity>
               ))}
             </Animated.View>

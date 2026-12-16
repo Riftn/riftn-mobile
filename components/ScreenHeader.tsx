@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, Platform, Keyboard, I18nManager, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -74,8 +74,6 @@ export interface ScreenHeaderProps {
   drawerOpen?: boolean;
 }
 
-/** Narrowest side of the centered bar (back button + a little air). */
-const CENTER_SIDE_MIN = 84;
 
 const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   title,
@@ -99,10 +97,6 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   const { t } = useTranslation();
   const navigation = useNavigation();
   const { isMinimal, theme } = useAppTheme();
-  // Centered bar: both sides grow to the wider one, so a chat's call + menu
-  // buttons never spill off the edge (the ⋮ used to sit off screen on iPhone)
-  // and the title stays in the middle.
-  const [centerSideWidth, setCenterSideWidth] = useState(CENTER_SIDE_MIN);
   const state = navigation.getState?.();
   let activeRoute = state?.routes?.[state.index ?? 0];
   while (activeRoute?.state?.routes) {
@@ -223,7 +217,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   if (appearance === 'centered') {
     return (
       <View style={styles.centerBar}>
-        <View style={[styles.centerSide, { width: centerSideWidth }]}>
+        <View style={[styles.centerSide, { start: 8 }]}>
           {showBack ? (
             <TouchableOpacity
               onPress={handleBack}
@@ -257,18 +251,8 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
             </Text>
           ) : null}
         </View>
-        <View style={[styles.centerSide, { width: centerSideWidth, justifyContent: 'flex-end' }]}>
-          {rightContent ? (
-            <View
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}
-              onLayout={(e) => {
-                const next = Math.max(CENTER_SIDE_MIN, Math.ceil(e.nativeEvent.layout.width));
-                setCenterSideWidth((prev) => (prev === next ? prev : next));
-              }}
-            >
-              {rightContent}
-            </View>
-          ) : null}
+        <View style={[styles.centerSide, { end: 8 }]}>
+          {rightContent}
         </View>
       </View>
     );
@@ -404,7 +388,7 @@ const styles = StyleSheet.create({
   flatBar: { height: SCREEN_HEADER_HEIGHT, paddingHorizontal: 16, justifyContent: 'center', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,0.07)' },
   flatRow: { flexDirection: 'row', alignItems: 'center' },
   centerBar: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 8, paddingTop: 4, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,0.08)' },
-  centerSide: { paddingTop: 6, flexDirection: 'row', alignItems: 'center' },
+  centerSide: { position: 'absolute', top: 4, height: 40, zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 2 },
   centerMid: { flex: 1, minWidth: 0, alignItems: 'center' },
   centerTitleRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4, maxWidth: '100%' },
   centerTitle: { fontSize: 13, fontWeight: '600' },

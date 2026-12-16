@@ -261,11 +261,12 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           </Text>
           <TextInput
             ref={searchRef}
+            accessibilityLabel={t("dm.newDrawer.placeholder")}
             value={query}
             onChangeText={setQuery}
             placeholder={t("dm.newDrawer.placeholder", { defaultValue: "Name or @username" })}
             placeholderTextColor="#8B8D90"
-            className="flex-1 text-white text-[15px]"
+            className="flex-1 text-white text-[16px]"
             autoFocus
             autoCapitalize="none"
             autoCorrect={false}
@@ -274,37 +275,37 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
           />
           {query ? (
             <TouchableOpacity onPress={() => setQuery("")} accessibilityRole="button" accessibilityLabel={t("sidebar.clearSearch")} hitSlop={8}
-              className="w-7 h-7 rounded-lg bg-theme-neutrals-700 items-center justify-center">
+              className="w-8 h-8 rounded-lg bg-theme-neutrals-700 items-center justify-center">
               <Ionicons name="close" size={14} color="#B4B8BE" />
             </TouchableOpacity>
           ) : null}
         </View>
 
         {!q && (onNote || onGroup || onChannel) ? (
-          <View className="flex-row px-4 pt-3" style={{ gap: 8 }}>
+          <View className="flex-row flex-wrap px-4 pt-3" style={{ gap: 8 }}>
             {onNote ? (
               <TouchableOpacity onPress={() => {
                 pendingStatus.current = onNote;
                 close();
                 if (Platform.OS !== "ios") finishStatusOpen();
               }} accessibilityRole="button" testID="new-chat-note"
-                className="flex-row items-center rounded-full px-3 py-1.5 border border-theme-neutrals-700 bg-theme-neutrals-800/60" style={{ gap: 6 }}>
+                className="flex-row min-h-[34px] max-w-full items-center rounded-lg px-3 py-1.5 border border-theme-neutrals-700 bg-theme-neutrals-800/60" style={{ gap: 6 }}>
                 <Icon name="Quote" size={14} color="#E4E4E7" />
-                <Text className="text-white text-[12px] font-semibold">{t("notes.addStatus", { defaultValue: "Add status" })}</Text>
+                <Text className="shrink text-white text-[12px] font-semibold">{t("notes.addStatus", { defaultValue: "Add status" })}</Text>
               </TouchableOpacity>
             ) : null}
             {onGroup ? (
               <TouchableOpacity onPress={() => { close(); onGroup(); }} accessibilityRole="button" testID="new-chat-group"
-                className="flex-row items-center rounded-full px-3 py-1.5 border border-theme-neutrals-700 bg-theme-neutrals-800/60" style={{ gap: 6 }}>
+                className="flex-row min-h-[34px] max-w-full items-center rounded-lg px-3 py-1.5 border border-theme-neutrals-700 bg-theme-neutrals-800/60" style={{ gap: 6 }}>
                 <Icon name="Users" size={14} color="#E4E4E7" />
-                <Text className="text-white text-[12px] font-semibold">{t("communities.newChat.newGroup")}</Text>
+                <Text className="shrink text-white text-[12px] font-semibold">{t("communities.newChat.newGroup")}</Text>
               </TouchableOpacity>
             ) : null}
             {onChannel ? (
               <TouchableOpacity onPress={() => { close(); onChannel(); }} accessibilityRole="button" testID="new-chat-channel"
-                className="flex-row items-center rounded-full px-3 py-1.5 border border-theme-neutrals-700 bg-theme-neutrals-800/60" style={{ gap: 6 }}>
+                className="flex-row min-h-[34px] max-w-full items-center rounded-lg px-3 py-1.5 border border-theme-neutrals-700 bg-theme-neutrals-800/60" style={{ gap: 6 }}>
                 <Icon name="Megaphone" size={14} color="#E4E4E7" />
-                <Text className="text-white text-[12px] font-semibold">{t("communities.newChat.newChannel")}</Text>
+                <Text className="shrink text-white text-[12px] font-semibold">{t("communities.newChat.newChannel")}</Text>
               </TouchableOpacity>
             ) : null}
           </View>

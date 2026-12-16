@@ -273,6 +273,7 @@ export function useMentions(
   return {
     handleChangeText,
     handleSelectionChange,
+    selectionRef,
     suggestions,
     showSuggestions,
     selectMention,
