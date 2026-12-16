@@ -355,7 +355,7 @@ export default function UploadScreen() {
   const nav = useNavigation<any>();
   const route = useRoute<RouteProp<AppStackParamList, typeof ScreenNames.Upload>>();
   const incomingDraft = route.params?.draft as Draft | undefined;
-  const incomingQuotedTokenId = route.params?.quotedTokenId;
+  const incomingQuotedTokenId = route.params?.quotedTokenId ?? incomingDraft?.quotedTokenId;
   const incomingQuotedPost = route.params?.quotedPost as Record<string, any> | undefined;
   const incomingInitialText = route.params?.initialText;
   const liveGame = route.params?.liveGame as LiveGame | undefined;
@@ -984,7 +984,7 @@ export default function UploadScreen() {
   // live mode (the stream title); otherwise it follows the user's toggle.
   const showTitleInput = showTitle || hasVideoOrAudio || isLiveMode || isStageMode;
   const pollIsValid = pollEnabled && pollQuestion.trim().length > 0 && pollOptions.filter(o => o.trim()).length >= 2;
-  const canPost = isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || isQuoteMode || pollIsValid || articleMode) &&
+  const canPost = isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || (!isQuoteMode && (pollIsValid || articleMode))) &&
     (!articleMode || (!!titleText.trim() && bodyText.length <= ARTICLE_SUMMARY_MAX && articleTextLength(articleBody) >= ARTICLE_BODY_MIN
       && articleImages(articleBody).length <= ARTICLE_IMAGE_MAX && articleUploads === 0 && !hasMedia));
   const canGoLive = isLiveMode && titleText.trim().length > 0 && !!(liveThumbnailUri || coverUri);
@@ -1017,6 +1017,7 @@ export default function UploadScreen() {
       postType: pickedVideo ? "video" : pickedImages.length ? "feed-images" : "feed-simple",
       name: titleText.trim(),
       description: body,
+      ...(isQuoteMode ? { isQuotePost: true, quotedTokenId, quotedPost } : {}),
       imageUrls: pickedVideo ? [] : pickedImages.map((img) => img.uri),
       imageUrl: pickedVideo ? cover : pickedImages[0]?.uri,
       thumbnailUrl: pickedVideo ? cover : undefined,
@@ -1025,7 +1026,7 @@ export default function UploadScreen() {
       createdAt: new Date().toISOString(),
       views: 0,
     } as any;
-  }, [bodyText, titleText, pickedImages, pickedVideo, videoPoster, authUser]);
+  }, [bodyText, titleText, pickedImages, pickedVideo, videoPoster, authUser, isQuoteMode, quotedTokenId, quotedPost]);
   // Camera only ever starts a fresh capture, so it goes as soon as media exists.
   const showCameraButton = !isLiveMode && !hasMedia && !isAudioRecording;
   // audio button disabled when: any media is selected (but not during recording — that's the audio button's own mode)
@@ -1260,8 +1261,7 @@ export default function UploadScreen() {
 
   // A post being written with more than three words is saved to Drafts on
   // close instead of asking; shorter content still gets the keep-or-discard
-  // prompt. Quotes and live setups always ask — a quote loses its target
-  // outside this screen, and a broadcast is not a draft.
+  // prompt. Quotes and live setups always ask before closing.
   const autoDraftOnClose = useMemo(() => {
     if (isQuoteMode || isLiveMode || isStageMode) return false;
     const words = `${titleText} ${articleMode ? articleBody.replace(/<[^>]*>/g, " ") : bodyText}`
@@ -2128,6 +2128,7 @@ export default function UploadScreen() {
     articleImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
     socialImageUri: articleMode ? (socialImageUri || articleImageUri) : null,
     description: "",
+    quotedTokenId: quotedTokenId ? Number(quotedTokenId) : undefined,
     categories,
     imageUris: pickedImages.map((img) => img.uri),
     videoUri: pickedVideo?.uri ?? null,
@@ -2163,7 +2164,7 @@ export default function UploadScreen() {
     license: licenseChoice ?? undefined,
     imageAlts: pickedImages.map((img) => img.description ?? null),
     videoAlt: pickedVideo?.description ?? null,
-  }), [bodyText, titleText, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
+  }), [bodyText, titleText, quotedTokenId, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, pickedAudio, videoTrim, videoEdits, videoDestruct, videoCoverAt, thumbnailUri, coverUri, monetization, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, isMature, isForKids, visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
 
   /** "Draft" button in top bar */
   const handleDraftButton = useCallback(() => {
@@ -3310,7 +3311,7 @@ export default function UploadScreen() {
           <View className="w-10 h-1 rounded-full bg-white/30" />
         </View>
       </GestureDetector>
-      <View className="flex-row items-center justify-between pl-4 pr-1.5">
+      <View className="flex-row items-center justify-between px-4">
         <Avatar
           uri={
             avatarUri && avatarUri !== "default-avatar"
@@ -3320,6 +3321,11 @@ export default function UploadScreen() {
           size={40}
           name={authUser?.displayName}
         />
+        {isQuoteMode && (
+          <Text className="flex-1 mx-3 text-white font-semibold" numberOfLines={1}>
+            {_copy("copy.6570c039b004", { defaultValue: "Quote post" })}
+          </Text>
+        )}
 
         <View className="flex-row items-center">
           {!isQuoteMode && !isLiveMode && !isStageMode && (
@@ -3540,7 +3546,7 @@ export default function UploadScreen() {
               }}
               placeholder={
                 isQuoteMode
-                  ? t("features.addComment")
+                  ? t("feedCard.quoteHint")
                   : showTitleInput
                     ? t("upload.descriptionOptional")
                     : t("upload.whatsHappening")
@@ -3946,20 +3952,17 @@ export default function UploadScreen() {
               </ThemePanel>
             )}
 
-            {isQuoteMode && quotedPost && (
-              <View className="mt-3 relative">
-                <QuotedPostEmbed
-                  quotedPost={quotedPost}
-                  quotedTokenId={quotedTokenId}
-                />
+            {isQuoteMode && quotedTokenId != null && (
+              <View>
+                <View pointerEvents="none">
+                  <QuotedPostEmbed key={quotedTokenId} quotedPost={quotedPost} quotedTokenId={quotedTokenId} />
+                </View>
                 <TouchableOpacity
                   onPress={handleRemoveQuoteEmbed}
-                  className="absolute top-1 right-1 w-7 h-7 rounded-lg dark-surface bg-black/70 items-center justify-center z-10"
-                  hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                  className="self-end justify-center min-h-10 px-1"
                   accessibilityRole="button"
-                  accessibilityLabel={t("upload.removeQuotedPost")}
                 >
-                  <Icon name="X" size={16} color="#fff" />
+                  <Text className="text-white/70 text-sm">{t("upload.removeQuotedPost")}</Text>
                 </TouchableOpacity>
               </View>
             )}

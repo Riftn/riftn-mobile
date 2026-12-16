@@ -34,7 +34,7 @@ const ComposerBodyInput = memo(function ComposerBodyInput({ value, onChangeText,
   const [text, setText] = useState(value);
   // Changes sent up that the screen has not echoed back yet, oldest first.
   const pending = useRef<string[]>([]);
-  const spareLine = useSpareLine();
+  const spareLine = useSpareLine(72);
 
   useEffect(() => {
     const at = pending.current.indexOf(value);
@@ -68,7 +68,8 @@ const ComposerBodyInput = memo(function ComposerBodyInput({ value, onChangeText,
   return (
     <TextInput
       {...rest}
-      style={spareLine.style ? [style, spareLine.style] : style}
+      underlineColorAndroid="transparent"
+      style={[{ minHeight: 72 }, style, spareLine.style]}
       value={text}
       onChangeText={handleChange}
       onContentSizeChange={handleContentSize}
