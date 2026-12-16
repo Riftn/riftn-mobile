@@ -4358,6 +4358,16 @@
     "returnHome": "Volver al inicio"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "Programa una publicación al crearla y esperará aquí hasta que se publique. Solo tú puedes verla.",
+      "scheduledEmptyTitle": "Nada programado",
+      "keepEditing": "Seguir editando",
+      "savedAt": "Guardado {{when}}",
+      "draftsEmpty": "Las publicaciones que guardas para después esperan aquí. Solo tú puedes verlas.",
+      "onlyYou": "Solo tú puedes ver esto"
+    },
+    "tabScheduled": "Programados",
+    "tabDrafts": "Borradores",
     "sortMostLiked": "Más gustados",
     "sortMostViewed": "Más vistos",
     "sortOldest": "Más antiguos",
@@ -9667,6 +9677,7 @@
   },
   "dm": {
     "trayAsk": "Preguntar a @assistant",
+    "chatDeletedForBoth": "Este chat se eliminó",
     "videoNotePlay": "Reproducir videonota",
     "videoNotePause": "Pausar videonota",
     "videoNoteFailed": "Esta videonota no se puede reproducir",

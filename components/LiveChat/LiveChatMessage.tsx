@@ -45,6 +45,7 @@ import { formatCount } from "../../libs/format-count";
 import { useNavigation } from "@react-navigation/native";
 import { ThemeIcon, useKitColors } from "../page/PageKit";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { useAppTheme } from "../../context/ThemeContext";
 
 const formatTime = (iso: string): string => formatClockTime(new Date(iso));
 
@@ -132,6 +133,8 @@ const renderLinkedText = (text: string, openProfile: (username: string) => void,
 function MovedToDebateChip({ debate, textScale }: { debate: { id: string; title: string }; textScale: number }) {
   const { t } = useI18n();
   const c = useKitColors();
+  // System Light already holds chip ink at the darkest grey that still reads; fading it drops the topic under 7:1.
+  const { isLight } = useAppTheme();
   const navigation = useNavigation<any>();
   const label = t("publicChat.movedToDebate");
   return (
@@ -139,7 +142,7 @@ function MovedToDebateChip({ debate, textScale }: { debate: { id: string; title:
       onPress={() => navigation.navigate(ScreenNames.Debates, { debate: debate.id })}
       accessibilityRole="link"
       accessibilityLabel={debate.title ? `${label}: ${debate.title}` : label}
-      hitSlop={{ top: 6, bottom: 6 }}
+      hitSlop={{ top: 7, bottom: 7 }}
       style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1, alignSelf: "flex-start", maxWidth: "100%", marginTop: 4 })}
     >
       <View style={{
@@ -149,7 +152,7 @@ function MovedToDebateChip({ debate, textScale }: { debate: { id: string; title:
         <ThemeIcon icon="debates" size={16} style={{ flexShrink: 0 }} />
         <Text numberOfLines={1} style={{ flexShrink: 0, fontSize: 12 * textScale, fontWeight: "600", color: c.chipInk }}>{label}</Text>
         {debate.title ? (
-          <Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 12 * textScale, color: c.chipInk, opacity: 0.8 }}>{debate.title}</Text>
+          <Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 12 * textScale, color: c.chipInk, opacity: isLight ? 1 : 0.8 }}>{debate.title}</Text>
         ) : null}
       </View>
     </Pressable>

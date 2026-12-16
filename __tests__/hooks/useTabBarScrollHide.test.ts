@@ -68,7 +68,11 @@ describe("profile pages carry the home nav", () => {
   it("own profile renders the bar and drives it from every tab", () => {
     expect(read("screens/ProfileScreen.tsx").match(/<StandaloneTabBar \/>/g)).toHaveLength(3);
     const tabs = read("components/Profile/ProfileTabs.tsx");
-    expect(tabs.match(/listHeader=\{listHeader\} onScroll=\{workletScroll\}/g)).toHaveLength(14);
+    expect(tabs.match(/listHeader=\{listHeader\} onScroll=\{workletScroll\}/g)).toHaveLength(16);
+    for (const route of ["OwnerDraftsRoute", "OwnerScheduledRoute"]) {
+      expect(tabs).toContain(`<${route} address={address} listHeader={listHeader} onScroll={workletScroll}`);
+      expect(read(`components/Profile/${route}.tsx`)).toContain("<PaneAnimatedScrollView onScroll={onScroll}");
+    }
     const pane = read("components/Profile/profilePaneScroll.tsx");
     expect(pane).toContain("onScrollY(tab, event.contentOffset.y)");
     expect(tabs).toContain("onScrollY={driveProfile}");

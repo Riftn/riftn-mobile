@@ -5213,6 +5213,16 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "Gönderi oluştururken zamanla, yayınlanana kadar burada bekler. Onu yalnızca sen görebilirsin.",
+      "scheduledEmptyTitle": "Planlanmış bir şey yok",
+      "keepEditing": "Düzenlemeye devam et",
+      "savedAt": "Kaydedildi: {{when}}",
+      "draftsEmpty": "Sonraya sakladığın gönderiler burada bekler. Onları yalnızca sen görebilirsin.",
+      "onlyYou": "Bunu yalnızca sen görebilirsin"
+    },
+    "tabScheduled": "Planlanan",
+    "tabDrafts": "Taslaklar",
     "sortOldest": "En eski",
     "sortNewest": "En yeni",
     "videoOptions": "Video seçenekleri",
@@ -10525,6 +10535,7 @@
   },
   "dm": {
     "trayAsk": "@assistant kullanıcısına sor",
+    "chatDeletedForBoth": "Bu sohbet silindi",
     "videoNotePlay": "Görüntülü notu oynat",
     "videoNotePause": "Görüntülü notu duraklat",
     "videoNoteFailed": "Bu görüntülü not oynatılamıyor",

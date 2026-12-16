@@ -48,7 +48,8 @@ interface DraftItemProps {
   onDelete: (id: string) => void;
 }
 
-const DraftItem: React.FC<DraftItemProps> = React.memo(
+/** One saved draft; also the rows of the Drafts tab on your own profile. */
+export const DraftItem: React.FC<DraftItemProps> = React.memo(
   ({ draft, onPress, onDelete }) => {
     const { t } = useTranslation();
     const handlePress = useCallback(() => onPress(draft), [draft, onPress]);

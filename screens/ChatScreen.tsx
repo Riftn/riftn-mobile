@@ -1355,6 +1355,19 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ route }) => {
   }, [currentConvId, userId, ws, lastMsgId]);
 
 
+  // The chat on screen was deleted for both (by the other person, or by you
+  // on another device): close it rather than leave an empty thread open.
+  useEffect(() => {
+    if (!currentConvId) return;
+    const off = ws.on(DMSocketEvent.ConversationDeleted, (payload: { dmId?: string; forEveryone?: boolean }) => {
+      if (!payload?.forEveryone || payload.dmId !== currentConvId) return;
+      dmActions.removeConversation(currentConvId);
+      toastInfo(t("dm.chatDeletedForBoth", { defaultValue: "This chat was deleted" }));
+      if (navigation.canGoBack()) navigation.goBack();
+    });
+    return () => { off?.(); };
+  }, [ws, currentConvId, navigation, t]);
+
   useEffect(() => {
     const unsubs: Array<() => void> = [];
 
