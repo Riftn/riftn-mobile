@@ -1,4 +1,7 @@
 {
+  "insights": {
+    "allMembers": "전체 회원"
+  },
   "dmVideo": {
     "cover": "커버",
     "trim": "자르기",

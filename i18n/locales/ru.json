@@ -1,4 +1,7 @@
 {
+  "insights": {
+    "allMembers": "Все участники"
+  },
   "dmVideo": {
     "text": "Текст",
     "textPlaceholder": "Пишите здесь",

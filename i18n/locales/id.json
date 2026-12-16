@@ -1,4 +1,7 @@
 {
+  "insights": {
+    "allMembers": "Semua anggota"
+  },
   "dmVideo": {
     "text": "Teks",
     "textPlaceholder": "Ketik di sini",
