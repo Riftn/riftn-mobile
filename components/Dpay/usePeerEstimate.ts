@@ -1,15 +1,21 @@
 import { platforms, type Platform } from './peerIdentityApi';
 import { useEffect, useRef, useState } from 'react';
 
-const usdc = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
-const escrow = '0x777777779d229cdf3110e9de47943791c26300ef';
+export const usdc = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
+export const escrow = '0x777777779d229cdf3110e9de47943791c26300ef';
 // Public estimates only. Never expose a customer's wallet or use this address to create an order.
 const previewAddress = '0x0000000000000000000000000000000000000001';
 
 export const currencies = 'USD GBP EUR AED ARS AUD BRL CAD CHF CNY CZK DKK HKD HUF IDR ILS INR JPY KES MXN MYR NOK NZD PHP PLN RON SAR SEK SGD THB TRY UGX UAH VND ZAR'.split(' ');
-type Offer = { net: string; fee: string; stake: boolean };
+type Binding = {
+   disputeProtectionRequiresStake: boolean; sellerAutomatedReleaseAvailable: boolean; paymentMethod: string;
+   conversionRate: string; tokenAmount: string; totalFeeAmount: string; signalIntentAmount: string;
+   intent: { toAddress: string; escrowAddress: string; processorName: string; chainId: string; payeeDetails: string;
+     fiatCurrencyCode: string; depositId: number; amount: string };
+ };
+ type Offer = { binding?: Binding; net: string; fee: string; stake: boolean };
 type Row = { platform: Platform; offer?: Offer };
-type Results = { rows: Row[]; expires: number };
+type Results = { orchestrator?: string; rows: Row[]; expires: number };
 type State = 'idle' | 'loading' | 'empty' | 'error' | Results;
 
 function units(value: string) {
@@ -18,7 +24,7 @@ function units(value: string) {
 }
 
 
-export async function estimatePeer(currency: string, cents: number, signal: AbortSignal, send: typeof fetch = fetch): Promise<Results | 'empty'> {
+export async function estimatePeer(currency: string, cents: number, signal: AbortSignal, send: typeof fetch = fetch, buyer?: { user: string; recipient: string }): Promise<Results | 'empty'> {
   if (!currencies.includes(currency) || !Number.isSafeInteger(cents) || cents <= 0 || cents > 999999999) throw Error('Invalid amount');
   const exactFiatAmount = String(cents * 10000);
   const enabled = await send('https://api.zkp2p.xyz/v3/identity/platforms', { credentials: 'omit', signal });
@@ -31,7 +37,7 @@ export async function estimatePeer(currency: string, cents: number, signal: Abor
     method: 'POST', credentials: 'omit', signal,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      user: previewAddress, recipient: previewAddress, paymentPlatforms,
+      user: buyer?.user ?? previewAddress, recipient: buyer?.recipient ?? previewAddress, paymentPlatforms,
       destinationChainId: 8453, destinationToken: usdc, escrowAddresses: [escrow],
       fiatCurrency: currency, exactFiatAmount, quotePreference: 'EXCLUSIVE_SAR',
     }),
@@ -56,10 +62,10 @@ export async function estimatePeer(currency: string, cents: number, signal: Abor
         q.intent.escrowAddress?.toLowerCase() !== escrow ||
         typeof q.disputeProtectionRequiresStake !== 'boolean' || !(Number(q.tokenAmount) > 0) ||
         !Number.isFinite(expires) || expires <= Date.now()) throw Error('Invalid offer');
-    row.offer = { net: units(q.tokenAmount), fee: units(q.totalFeeAmount), stake: q.disputeProtectionRequiresStake };
+    row.offer = { ...(buyer ? { binding: q } : {}), net: units(q.tokenAmount), fee: units(q.totalFeeAmount), stake: q.disputeProtectionRequiresStake };
   }
   rows.sort((a, b) => Number(b.offer?.net ?? 0) - Number(a.offer?.net ?? 0));
-  return rows.length ? { rows, expires } : 'empty';
+  return rows.length ? { rows, expires, ...(buyer ? { orchestrator: data.orchestratorAddress } : {}) } : 'empty';
 }
 
 export function usePeerEstimate(initialCurrency: string) {
@@ -107,7 +113,7 @@ export function usePeerEstimate(initialCurrency: string) {
     }
   }
   return {
-    method, amount, state, check, disabled: !cents || state === 'loading' || (['JPY','UGX','VND'].includes(currency) && cents % 100 !== 0),
+    method, cents, amount, state, check, disabled: !cents || state === 'loading' || (['JPY','UGX','VND'].includes(currency) && cents % 100 !== 0),
     currency, rows, select, expired,
     message: typeof state === 'object' ? (expired ? 'expired' : hasOffers ? null : 'empty') : state === 'error' || state === 'empty' ? state : null,
     changeAmount(value: string) { reset(); setAmount(value); },
