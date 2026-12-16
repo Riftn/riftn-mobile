@@ -1,7 +1,7 @@
 import { act, create } from 'react-test-renderer';
 import React from 'react';
 import { useCinematicPhone } from '../../hooks/useCinematicPhone';
-import { getThemeColors, isAppThemeName } from '../../theme/colors';
+import { effectiveTheme, getThemeColors, isAppThemeName } from '../../theme/colors';
 import { getFeedViewModes, useFeedViewMode, writeFeedViewModes } from '../../libs/feedViewMode';
 import { storage } from '../../libs/storage';
 
@@ -28,6 +28,8 @@ it('keeps System boxed and preserves the phone layout only in Immersive, includi
   act(() => tree!.update(<Probe />));
   expect(cinematic).toBe(false);
   expect(isAppThemeName('immersive')).toBe(true);
+  // Shared colours must not turn the saved Immersive selection into System.
+  expect(effectiveTheme('immersive')).toBe('immersive');
   expect(getThemeColors('immersive')).toBe(getThemeColors('system'));
   act(() => tree!.unmount());
 });
