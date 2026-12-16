@@ -1545,6 +1545,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [postReactions, requireAuth, handleSendReaction, launchReaction, liveReactionWeight]);
 
   const sharePost = postReactions.post as Record<string, any>;
+  const shareSlug = sharePost?.articleSlug ?? (streamEntity as { articleSlug?: string } | null)?.articleSlug;
   const shareVisibility = sharePost?.visibility ?? streamEntity?.visibility;
   const sharePublic = !shareVisibility || shareVisibility === "public";
 
@@ -1552,7 +1553,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const handleNativeShare = useCallback(async () => {
     const postId = streamEntity?.tokenId ?? tokenId ?? streamId;
     if (postId == null) return;
-    const url = withLiveShareRef(ShareLinks.post(postId), sharePublic);
+    const url = withLiveShareRef(ShareLinks.stream(postId, shareSlug), sharePublic);
     // The same words the link preview uses (riftn-web server/live-share-copy.js):
     // a stream on air invites people to watch it live, a finished one with a
     // recording points at the replay.
@@ -1565,7 +1566,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       ? `${intro}\n${url}`
       : t("copy.f6f435c8cbc6", { defaultValue: "Check out this stream {{value1}}", value1: url });
     await shareProfile(url, message, "live");
-  }, [streamEntity?.tokenId, streamId, tokenId, t, creator?.displayName, creator?.username, isLiveEffective, replayUrl, resolvedTitle, sharePublic]);
+  }, [streamEntity?.tokenId, streamId, tokenId, t, creator?.displayName, creator?.username, isLiveEffective, replayUrl, resolvedTitle, sharePublic, shareSlug]);
 
   // Share opens the post's share drawer, as on a feed card: repost to your
   // profile, quote, send it in a message, copy the link, or the phone's own
@@ -1636,11 +1637,11 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
 
   const handleCopyLink = useCallback(() => {
     if (sharePostId == null) return;
-    copyToClipboard(withLiveShareRef(ShareLinks.post(sharePostId), sharePublic));
+    copyToClipboard(withLiveShareRef(ShareLinks.stream(sharePostId, shareSlug), sharePublic));
     toastSuccess(t("postOptions.linkCopied"));
     // A copy is a share: it counts once per actor per post, next to reposts.
     trackLinkCopy(sharePostId, viewerAddress, linkCopyCount);
-  }, [sharePostId, sharePublic, t, trackLinkCopy, viewerAddress, linkCopyCount]);
+  }, [sharePostId, sharePublic, shareSlug, t, trackLinkCopy, viewerAddress, linkCopyCount]);
 
   // Sound. A stream is opened on purpose, so it starts audible whether or not
   // the user has silenced the feed. The player used to seed itself from the
@@ -3102,7 +3103,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
             : undefined}
           onShareToMoment={streamMoment}
           onShareLink={() => { void handleNativeShare(); }}
-          shareUrl={withLiveShareRef(ShareLinks.post(sharePostId), sharePublic)}
+          shareUrl={withLiveShareRef(ShareLinks.stream(sharePostId, shareSlug), sharePublic)}
           embedTokenId={sharePublic ? sharePostId : undefined}
         />
       )}
@@ -3111,7 +3112,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
         <ShareToDmSheet
           visible={showShareToDm}
           onClose={() => setShowShareToDm(false)}
-          tokenId={sharePostId}
+          url={ShareLinks.stream(sharePostId, shareSlug)}
           postTitle={resolvedTitle || undefined}
         />
       )}

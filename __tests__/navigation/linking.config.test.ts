@@ -285,6 +285,11 @@ describe('parseDeepLink', () => {
 });
 
 describe('ShareLinks', () => {
+  it('shares the canonical broadcast slug with a stable fallback', () => {
+    expect(ShareLinks.stream(42, 'chill-mix')).toBe('https://riftn.com/app/post/chill-mix');
+    expect(ShareLinks.stream(42, '../bad')).toBe(ShareLinks.post(42));
+    expect(ShareLinks.stream(42)).toBe(ShareLinks.post(42));
+  });
   it('offers the ENS URL alongside the username one, never instead of it', () => {
     // Two URLs for one profile. The username is what the account is called; a
     // .eth name is a claim on something that can be sold or expire.
