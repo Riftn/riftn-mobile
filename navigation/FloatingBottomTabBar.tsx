@@ -317,7 +317,9 @@ const NavButton = memo<{
   tabW: number;
   animProgress: NativeAnimated.Value;
   badgeCount?: number;
-}>(({ icon, label, isActive, isCenter, routeName, onPress, index, tabW, animProgress, badgeCount = 0 }) => {
+  /** Runs as the finger lands, before the press is confirmed. */
+  onPressStart?: () => void;
+}>(({ icon, label, isActive, isCenter, routeName, onPress, index, tabW, animProgress, badgeCount = 0, onPressStart }) => {
   const { t: _copy } = _useCopy();
   // Written dark; System Light turns it around as it renders (libs/jsx/tone.js).
   const { colors, isMinimal, skin, isLight, themeChoice } = useAppTheme();
@@ -346,7 +348,8 @@ const NavButton = memo<{
 
   const handlePressIn = useCallback(() => {
     NativeAnimated.spring(scale, { toValue: 0.88, damping: 15, stiffness: 300, useNativeDriver: true, isInteraction: false }).start();
-  }, [scale]);
+    onPressStart?.();
+  }, [scale, onPressStart]);
 
   const handlePressOut = useCallback(() => {
     NativeAnimated.spring(scale, { toValue: 1, damping: 15, stiffness: 300, useNativeDriver: true, isInteraction: false }).start();
@@ -1008,6 +1011,14 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
     opacity: reducedMotion ? tabSlideTarget.value : interpolate(tabSlide.value, [0.5, 1], [0, 1], "clamp"),
   }), [reducedMotion]);
   const showShortcut = foldHome && compact;
+  // The folded bar's one button opens the bar again the moment it is touched,
+  // in place. It used to send Home's own tap (scroll to the top, a second tap
+  // refetching the feed), so the bar only opened once the header came back.
+  const unfold = useCallback(() => {
+    if (headerTranslateY) headerTranslateY.value = 0;
+    tabSlideTarget.value = 0;
+    tabSlide.value = withTiming(0, { duration: reducedMotion ? 0 : 220, easing: Easing.bezier(0.25, 1, 0.5, 1) });
+  }, [headerTranslateY, reducedMotion]);
 
   const hideStyle = useAnimatedStyle(() => {
     // Snapped to exactly 1 at rest for the same reason as entranceStyle: this
@@ -1135,7 +1146,8 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
               label={t("nav.home")}
               isActive
               routeName={ScreenNames.Home}
-              onPress={handlePress}
+              onPress={unfold}
+              onPressStart={unfold}
               index={0}
               tabW={TAB_BAR_PILL_HEIGHT}
               animProgress={animProgress}
