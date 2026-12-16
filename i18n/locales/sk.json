@@ -5099,6 +5099,7 @@
     "requestOptions": "Možnosti žiadosti",
     "deviceInfoNoErrors": "Žiadny",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} vydané ({{sp}}) · {{votes}} hlasov za ({{vp}}) · {{comments}} komentárov ({{cp}}) · {{replies}} odpovedí v Build ({{rp}})",
       "commentCap": "Komentáre prinášajú až {{n}} bodov za obdobie. Odpovede z Buildov sa počítajú navyše, až do {{r}} bodov za každý Build.",
       "showEveryone_other": "Zobraziť všetkých {{count}} staviteľov",
       "showEveryone_one": "Zobraziť {{count}} tvorcu",

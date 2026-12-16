@@ -5077,6 +5077,7 @@
     "requestOptions": "אפשרויות בקשה",
     "deviceInfoNoErrors": "אין",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} פורסמו ({{sp}}) · {{votes}} הצבעות בעד ({{vp}}) · {{comments}} תגובות ({{cp}}) · {{replies}} תשובות ב-Build ({{rp}})",
       "commentCap": "תגובות מזכות בעד {{n}} נקודות לכל תקופה. תשובות בונות מזכות בנקודות נוספות, עד {{r}} נקודות לכל Build.",
       "showEveryone_other": "הצג את כל הבנאים {{count}}",
       "showEveryone_one": "הצג {{count}} בונה",

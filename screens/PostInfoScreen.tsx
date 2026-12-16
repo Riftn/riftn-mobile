@@ -28,7 +28,9 @@ import SellFractionsSheet, { type SellTarget } from "../components/Fractions/Sel
 import MakeOfferSheet, { type OfferTarget } from "../components/Fractions/MakeOfferSheet";
 import { fmt, shortAddress } from "../components/Fractions/fractionFormat";
 import { fractionImageFor } from "../libs/fractionThumb";
-import { getNFT, getPpvSalesCount, togglePostVisibility } from "../services/nft.service";
+import { deletePost, getNFT, getPpvSalesCount, togglePostVisibility } from "../services/nft.service";
+import ConfirmModal from "../components/common/ConfirmModal";
+import { markPostDeleted } from "../libs/deleted-posts-store";
 import { supabase } from "../services/supabase";
 import { useMintExistingPost } from "../hooks/useMintExistingPost";
 import MintChainSheet from "../components/common/MintChainSheet";
@@ -205,6 +207,26 @@ export default function PostInfoScreen() {
       setMintSheet(false);
       await refetch();
       queryClient.invalidateQueries({ queryKey: ["single-post", tokenId] });
+    }
+  };
+
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const handleDelete = async () => {
+    if (deleting || !tokenId) return;
+    setDeleting(true);
+    try {
+      await deletePost(tokenId);
+      await markPostDeleted(tokenId);
+      toastSuccess(t("postOptions.postDeleted"));
+      setConfirmDelete(false);
+      navigation.goBack();
+    } catch (e) {
+      toastError((e as { code?: string })?.code === "FRACTION_HOLDERS"
+        ? t("postOptions.deleteBlockedHolders")
+        : t("postOptions.postDeleteFailed"));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -437,6 +459,10 @@ export default function PostInfoScreen() {
               <Icon name="Pencil" size={18} color="#FFFFFF" />
               <Text style={styles.value}>{t("postOptions.editPost")}</Text>
             </Pressable>
+            <Pressable style={[styles.rowCenter, { marginTop: 16 }]} onPress={() => setConfirmDelete(true)}>
+              <Icon name="Trash2" size={18} color="#F87171" />
+              <Text style={[styles.value, { color: "#F87171" }]}>{t("postOptions.deletePost")}</Text>
+            </Pressable>
           </Section>
         )}
 
@@ -446,10 +472,10 @@ export default function PostInfoScreen() {
               const active = !!post.isHidden === hidden;
               return (
                 <Pressable key={String(hidden)} onPress={() => setHidden(hidden)} style={[styles.option, active && styles.optionActive]}>
-                  <Icon name={hidden ? "EyeOff" : "Globe"} size={18} color="#FFFFFF" />
+                  <Icon name={hidden ? "Lock" : "Globe"} size={18} color="#FFFFFF" />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.value}>{hidden ? t("postInfo.unlisted") : t("postInfo.public")}</Text>
-                    <Text style={styles.muted}>{hidden ? t("postInfo.unlistedDesc") : t("postInfo.publicDesc")}</Text>
+                    <Text style={styles.value}>{hidden ? t("postInfo.private") : t("postInfo.public")}</Text>
+                    <Text style={styles.muted}>{hidden ? t("postInfo.privateDesc") : t("postInfo.publicDesc")}</Text>
                   </View>
                   {active && <Icon name="Check" size={18} color="#FFFFFF" />}
                 </Pressable>
@@ -676,6 +702,20 @@ export default function PostInfoScreen() {
           </Section>
         )}
       </ScrollView>
+
+      {isOwner && (
+        <ConfirmModal
+          visible={confirmDelete}
+          title={t("postOptions.deleteConfirmTitle")}
+          description={t("postOptions.deleteConfirmDesc")}
+          confirmText={t("common.delete")}
+          cancelText={t("common.cancel")}
+          confirmKind="danger"
+          loading={deleting}
+          onConfirm={handleDelete}
+          onCancel={() => setConfirmDelete(false)}
+        />
+      )}
 
       {isOwner && (
         <EditPostModal

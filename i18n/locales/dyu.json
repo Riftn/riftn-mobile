@@ -5023,6 +5023,7 @@
     "requestOptions": "Ɲiningaliw",
     "deviceInfoNoErrors": "Mɔgɔ si tɛ yen",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} bɔra ({{sp}}) · {{votes}} sɔn kalata ({{vp}}) · {{comments}} kuma ({{cp}}) · {{replies}} Build jaabiw ({{rp}})",
       "commentCap": "I yeelenw ye minɛ ka se {{n}} poɛn ye o waati kɔnɔ. I ye jaabiw labɛn, olu bɛ fara kan, ka se {{r}} poɛn ye Build kelen kelen kan.",
       "showEveryone_other": "Bɛɛ ye {{count}} bɛɛ jira",
       "showEveryone_one": "Yira {{count}} dilanbaga",

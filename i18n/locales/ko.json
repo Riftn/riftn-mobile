@@ -5089,6 +5089,7 @@
     "requestOptions": "요청 옵션",
     "deviceInfoNoErrors": "없음",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}}개 출시 ({{sp}}) · {{votes}}개 추천 ({{vp}}) · {{comments}}개 댓글 ({{cp}}) · {{replies}}개 Build 답글 ({{rp}})",
       "commentCap": "댓글은 기간당 최대 {{n}} 포인트를 획득할 수 있습니다. 빌드 답글은 그 위에 누적되며, 빌드당 최대 {{r}} 포인트까지 획득 가능합니다.",
       "showEveryone_other": "모든 {{count}} 빌더 표시",
       "showEveryone_one": "{{count}} 빌더 표시",

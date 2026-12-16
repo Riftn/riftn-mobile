@@ -5029,6 +5029,7 @@
     "requestOptions": "آپشنز کی درخواست کریں",
     "deviceInfoNoErrors": "کوئی نہیں",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} شائع شدہ ({{sp}}) · {{votes}} اپ ووٹ ({{vp}}) · {{comments}} تبصرے ({{cp}}) · {{replies}} Build جوابات ({{rp}})",
       "commentCap": "کمنٹس سے ہر پیریڈ میں {{n}} پوائنٹس تک کما سکتے۔ بلڈ ریپلائیز کا حساب الگ، ہر بلڈ پہ {{r}} پوائنٹس تک۔",
       "showEveryone_other": "سارے {{count}} بلڈرز دکھاؤ",
       "showEveryone_one": "{{count}} بلڈر دکھاؤ",

@@ -5051,6 +5051,7 @@
     "requestOptions": "要求選項",
     "deviceInfoNoErrors": "無",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} 個已推出 ({{sp}}) · {{votes}} 個讚好 ({{vp}}) · {{comments}} 個留言 ({{cp}}) · {{replies}} 個 Build 回覆 ({{rp}})",
       "commentCap": "每個時段留言最多可得 {{n}} 分。建立回覆嘅積分另計，每次建立最多可得 {{r}} 分。",
       "showEveryone_other": "顯示所有 {{count}} 建立者",
       "showEveryone_one": "顯示 {{count}} builder",

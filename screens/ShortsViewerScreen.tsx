@@ -40,7 +40,7 @@ import { FeedPlaybackActiveContext, useFeedPlaybackAllowed, useFeedSurfaceActive
 /**
  * Shorts Viewer — full-screen vertical carousel.
  *
- * Six actions run down the right edge. Hold the picture for playback
+ * Actions sit in a row below the caption. Hold the picture for playback
  * tools, or hold Like for reactions. Pausing brings sound above Play.
  *
  * Every margin is a flat EDGE with no safe-area inset added — see the EDGE
@@ -189,7 +189,7 @@ import { shortsFeedFetchers } from "../navigation/warmShortsFeed";
 import { postWarmKey, seedPostDetail, warmRequest } from "../libs/navPrefetch";
 import { isContentWarningSeen, markContentWarningSeen } from "../libs/contentWarningSeen";
 import MatureContentGate from "../components/Home/MatureContentGate";
-import { TAB_BAR_PILL_HEIGHT, tabBarPillTop } from "../navigation/tabBarLayout";
+import { TAB_BAR_PILL_HEIGHT } from "../navigation/tabBarLayout";
 import { useKeyedState } from "../hooks/useItemState";
 import { followUser } from "../services/user.service";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
@@ -198,7 +198,6 @@ import { profileFeedParams } from "../libs/profileFeedOrigin";
 import { canOpenPostVideoViewer } from "../navigation/postVideoViewerParams";
 import type { UnifiedFeedItem } from "../services/feed.unified.service";
 import { ScreenNames } from "../navigation/ScreenNames";
-import StandaloneTabBar from "../navigation/StandaloneTabBar";
 import { useQuery } from "@tanstack/react-query";
 import { getLiveVideos } from "../services/live.service";
 import { interleaveLive, isLiveSlide, isVerticalFeedLive, LIVE_SLIDE_EVERY, LIVE_SLIDE_MAX, toLiveSlide } from "../libs/live-shorts";
@@ -296,8 +295,6 @@ const PAUSE_ZONE_END = 2 / 3;
 /** The player's button row along the bottom, and the scrubber row above it. */
 const TOOLS_HEIGHT = CHROME_SIZE;
 const SCRUB_HEIGHT = 44;
-/** Clear space between the bottom bar's pill and the viewer above it. */
-const BAR_GAP = 8;
 const EDGE_BACK_CLAIM = 20;
 const EDGE_BACK_FAIL_Y = 12;
 // iPhone too: the viewer is a transparent modal, which has no sideways pop
@@ -434,7 +431,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       // row's width (~56pt), so it already clears the 44pt minimum on its own,
       // and slop here would make adjacent cells overlap and steal each other's
       // taps. If that minHeight ever goes, this needs slop instead.
-      style={styles.actionCell}
+      style={scrollerAction ? styles.actionCell : styles.actionRowCell}
     >
       <Animated.View style={{ transform: [{ scale }] }}>
         {iconNode ? iconNode : glyph ? (
@@ -860,10 +857,8 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
   const [showComments, setShowComments] = useState(false);
   const { height: keyboardHeight } = useKeyboard();
   // Android resizes the screen; iOS overlays the keyboard.
-  // The viewport is taller than a page only while the bottom bar's strip has
-  // made way for the keyboard; the keyboard then covers that strip first.
   const keyboardOffset = showComments
-    ? Math.max(0, itemHeight - viewportHeight + (Platform.OS === "ios" ? keyboardHeight : 0))
+    ? Math.max(0, itemHeight - viewportHeight) + (Platform.OS === "ios" ? keyboardHeight : 0)
     : 0;
   // Comments take 75%: at half height the sheet held barely two comments.
   const splitHeight = Math.max(0, itemHeight - keyboardOffset) * (scroller ? 0.59 : 0.75);
@@ -2625,7 +2620,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
 
   const actionButtons = (
     <>
-      <View style={{ position: "relative" }}>
+      <View style={scroller ? { position: "relative" } : { flex: 1 }}>
         <MessageMenuHost key={String(tokenId)} menu={tray} onVisibilityChange={onTrayVisibility}>
           {(held, close) => (
             <ReactionPicker
@@ -2634,7 +2629,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
               counts={reactionCounts}
               onSelect={(reaction) => { close(); handleReaction(reaction); }}
               onClose={close}
-              align="right"
+              align={scroller ? "right" : "left"}
               onShowInfo={isOwnShort && tokenId != null ? () => setShowReactionInfo(true) : undefined}
             />
           )}
@@ -2685,7 +2680,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
         accessibilityLabel={t("comments.tip")}
       />
       )}
-      <ActionButton icon="Bookmark" label={onFeedMenu ? undefined : " "} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
+      <ActionButton icon="Bookmark" label={onFeedMenu || !scroller ? undefined : " "} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
       {!onFeedMenu && <ActionButton icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
         accessibilityLabel={t("player.moreOptions")} />}
@@ -3020,7 +3015,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
             }}
             style={[
               styles.bottomStack,
-              { bottom: stackBottom },
+              { bottom: stackBottom, right: scroller ? EDGE + 56 : EDGE },
             ]}
           >
             <View style={[styles.captionBlock, onFeedMenu && styles.scrollerCaption]}>
@@ -3099,6 +3094,13 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
               {/* "Duet with @x", "3 reactions" and the rest, as web's Shorts viewer. */}
               <RemixCredits tokenId={tokenId} overlay enabled={!noVideo && isActive} />
             </View>
+            {!scroller && (
+              <View testID="shorts-actions" className="dark-surface"
+                pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
+                style={[styles.actionRow, scrubbing && { opacity: 0 }]}>
+                {actionButtons}
+              </View>
+            )}
           </View>
         </GestureDetector>
 
@@ -3123,14 +3125,6 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
           </View>
         )}
 
-        {!scroller && (
-        <View testID="shorts-actions" className="dark-surface"
-          pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
-          style={[styles.actionBar, { bottom: EDGE + SCRUB_HEIGHT + (toolsVisible ? TOOLS_HEIGHT : 0),
-            gap: itemHeight > 660 ? 10 : 0, opacity: scrubbing ? 0 : 1 }]}>
-          {actionButtons}
-        </View>
-        )}
       </Animated.View>
       </Reanimated.View>
 
@@ -3429,25 +3423,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
   const backScrimStyle = useAnimatedStyle(() => ({
     opacity: backDrag.value > 0 ? 0.3 * (1 - swipeBackProgress(backDrag.value, SCREEN_WIDTH)) : 0,
   }));
-  // The bottom bar stays under the viewer, as in other short-video apps. The
-  // pager ends a gap above the pill, so the clip, caption, Follow and the
-  // player's buttons never sit under it, and the two never share a touch. Open
-  // comments take the whole height, as before. The strip under the pill is the
-  // viewer's own black and leaves with it; the bar itself stays put, because
-  // the page underneath has its bar in the same place.
-  const barInsets = useSafeAreaInsets();
-  const barStrip = tabBarPillTop(barInsets.bottom, Platform.OS) + BAR_GAP;
-  const barStripStyle = useAnimatedStyle(() => {
-    const leaving = Math.max(
-      miniReveal.value,
-      Math.min(1, dismissY.value / Math.max(1, SCREEN_HEIGHT)),
-      backDrag.value > 0 ? swipeBackProgress(backDrag.value, SCREEN_WIDTH) : 0,
-    );
-    return { opacity: leaving > 0 ? 1 - leaving : 1 };
-  }, [SCREEN_HEIGHT, SCREEN_WIDTH]);
-  const closeForBar = useCallback(() => {
-    if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
-  }, [navigation]);
   const backReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (backReturnTimer.current) clearTimeout(backReturnTimer.current); }, []);
   const onSwipeBackSettled = useCallback(() => {
@@ -3547,9 +3522,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
     setActiveClean(clean);
   }, []);
   const [commentsVisible, setCommentsVisible] = useState(false);
-  const { height: screenKeyboard } = useKeyboard();
-  // Keep the pager dimensions stable when controls fade during playback.
-  const barShown = !commentsVisible && chromeVisible;
   const topChromeOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -4575,24 +4547,6 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         />
       )}
       </Reanimated.View>
-      {/* The Scroller home tab already sits above the app's own bar. */}
-      {!home && (
-      <View
-        testID="shorts-bar-strip"
-        style={[styles.barStrip, { height: commentsVisible && screenKeyboard > 0 ? 0 : barStrip }]}
-        pointerEvents={barShown ? "box-none" : "none"}
-      >
-        <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000000" }, barStripStyle]} />
-        <Animated.View
-          style={[StyleSheet.absoluteFill, { opacity: topChromeOpacity }]}
-          pointerEvents={barShown ? "box-none" : "none"}
-          accessibilityElementsHidden={!barShown}
-          importantForAccessibility={barShown ? "auto" : "no-hide-descendants"}
-        >
-          <StandaloneTabBar docked onBeforeNavigate={closeForBar} />
-        </Animated.View>
-      </View>
-      )}
     </View>
   );
 };
@@ -4602,7 +4556,6 @@ export default function RoutedShortsViewer() {
 }
 
 const styles = StyleSheet.create({
-  barStrip: { overflow: "visible" },
   playerFrame: { position: "absolute", top: 0, left: 0, right: 0 },
   matureSlide: { width: "100%", backgroundColor: "#000", justifyContent: "center", paddingHorizontal: 20 },
   container: {
@@ -4888,6 +4841,11 @@ const styles = StyleSheet.create({
   },
   actionCell: {
     width: 52, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
+  },
+  // Below the caption on every theme but Scroller: one row, equal cells.
+  actionRow: { flexDirection: "row", alignItems: "stretch", marginTop: 12 },
+  actionRowCell: {
+    flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", gap: 2,
   },
   // Wider than the 20pt slot and centred without lineHeight, so Android
   // draws the whole emoji instead of cutting its edge and bottom.

@@ -5057,6 +5057,7 @@
     "requestOptions": "વિનંતી વિકલ્પો",
     "deviceInfoNoErrors": "કંઈ નહીં",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} પ્રકાશિત ({{sp}}) · {{votes}} અપવોટ ({{vp}}) · {{comments}} ટિપ્પણીઓ ({{cp}}) · {{replies}} Build જવાબો ({{rp}})",
       "commentCap": "ટિપ્પણીઓથી દરેક સમયગાળામાં {{n}} પૉઇન્ટ્સ સુધી કમાઈ શકાય છે. Buildના જવાબો તેના ઉપરાંત ગણાય છે, દરેક Build દીઠ {{r}} પૉઇન્ટ્સ સુધી.",
       "showEveryone_other": "બધા {{count}} બિલ્ડરો બતાવો",
       "showEveryone_one": "{{count}} બિલ્ડર બતાવો",

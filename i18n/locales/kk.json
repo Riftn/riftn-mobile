@@ -5049,6 +5049,7 @@
     "requestOptions": "Сұрау параметрлері",
     "deviceInfoNoErrors": "Ешқайсысы жоқ",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} шығарылды ({{sp}}) · {{votes}} жақтау дауысы ({{vp}}) · {{comments}} пікір ({{cp}}) · {{replies}} Build жауабы ({{rp}})",
       "commentCap": "Пікірлер әр кезеңде {{n}} ұпайға дейін береді. Build жауаптары әр Build үшін қосымша {{r}} ұпайға дейін есептеледі.",
       "showEveryone_other": "Барлық {{count}} құрастырушыларын көрсетіңіз",
       "showEveryone_one": "{{count}} құрастырушыны көрсету",
