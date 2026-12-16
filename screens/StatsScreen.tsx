@@ -24,6 +24,7 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { supabase } from "../services/supabase";
 import { formatCount } from "../libs/format-count";
+import { appLocale } from "../libs/date.util";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
 import { missionBoard, type Mission, type MissionKey } from "../components/Stats/growthReport";
 import { useAppTheme } from "../context/ThemeContext";
@@ -233,6 +234,9 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
   const muted = { color: colors.mutedForeground };
   const url = "https://riftn.com/stats";
   const { missions, finished } = missionBoard(stats, agents);
+  const when = new Date(stats.fetchedAt);
+  const time = Number.isNaN(when.getTime()) ? stats.fetchedAt
+    : when.toLocaleString(appLocale(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const share = () => {
     const lines = missions
       .filter(mission => mission.value != null)
@@ -264,7 +268,7 @@ function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { active
         ))}
       </PageSection>
       <Text style={[styles.source, styles.note, muted]}>{t("insights.moreMissions")}</Text>
-      <Text style={[styles.source, styles.note, muted]}>{t("insights.date", { time: stats.fetchedAt })}</Text>
+      <Text style={[styles.source, styles.note, muted]}>{t("insights.date", { time })}</Text>
     </>
   );
 }
@@ -337,7 +341,7 @@ export default function StatsScreen() {
           {section === "community" && <>
 
           <PageSection>
-            <Metric label={t("communities.membersLabel")} value={query.data.totals.total} hint={t("insights.total", { legacy: query.data.totals.legacy })} />
+            <Metric label={t("communities.membersLabel")} value={query.data.totals.total} />
           </PageSection>
           <PageSection title={t("stats.activeUsers")}>
             <Text style={styles.caption}>{t("insights.estimate")}</Text>
