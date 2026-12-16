@@ -1,73 +1,99 @@
 /** Shared export ending; keep the mobile copy identical. */
 export const BRAND_OUTRO_DURATION = 2.2;
+export const BRAND_OUTRO_SETTLED = 1.38;
 
-export interface BrandOutroArtwork { logo: CanvasImageSource }
+export type BrandOutroLogo = ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
+export interface BrandOutroArtwork { logo: BrandOutroLogo; avatar?: HTMLCanvasElement }
 
 export function outroUsername(value: unknown): string {
   if (typeof value !== "string") return "";
   return Array.from(value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim().replace(/^@+/, "")).slice(0, 40).join("");
 }
 
-/** A small white icon twists through one spin, settles, then reveals the credit. */
-export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, width: number, height: number, time: number, username: string, logo: CanvasImageSource, artwork?: BrandOutroArtwork): void {
-  const t = Math.max(0, Math.min(2.2, time));
-  const phase = (start: number, length: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, (t - start) / length)), 3);
+/** Keep the mark as continuous outlines throughout the twist, including the edge-on frames. */
+export function drawBrandOutro(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, width: number, height: number, time: number, username: string, logo: BrandOutroLogo, artwork?: BrandOutroArtwork): void {
+  const t = Math.max(0, Math.min(BRAND_OUTRO_DURATION, time));
+  const phase = (start: number, length: number) => Math.max(0, Math.min(1, (t - start) / length));
   const unit = Math.min(width, height);
-  const icon = artwork ? artwork.logo : logo;
-  const logoWidth = unit * 0.13;
-  const logoHeight = logoWidth * 1184 / 908;
-  const gap = unit * 0.038;
-  const label = username ? "riftn.com/" + username : "riftn.com";
-  const progress = Math.max(0, Math.min(1, (t - 0.08) / 0.98));
-  const spin = (1 - Math.cos(progress * Math.PI)) / 2;
-  const angle = (1 - spin) * Math.PI * 2;
+  const avatar = artwork?.avatar;
+  const progress = phase(0.08, 0.98);
+  const angle = (1 + Math.cos(progress * Math.PI)) * Math.PI;
   const wave = Math.sin(progress * Math.PI);
-  const textEase = phase(1.08, 0.32);
+  const travel = avatar ? phase(0.72, 0.42) : 0;
+  const dock = travel * travel * (3 - 2 * travel);
+  const reveal = avatar ? 1 - Math.pow(1 - phase(0.86, 0.36), 3) : 0;
+  const credit = 1 - Math.pow(1 - phase(BRAND_OUTRO_SETTLED - 0.32, 0.32), 3);
+  const label = username ? "riftn.com/" + username : "riftn.com";
+
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, width, height);
-  let size = Math.max(11, unit * 0.037);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  let size = Math.max(11, unit * 0.046);
   ctx.font = "500 " + size + "px DeHubOutro, system-ui, sans-serif";
   const measured = ctx.measureText(label).width;
-  if (measured > unit * 0.68) { size *= unit * 0.68 / measured; ctx.font = "500 " + size + "px DeHubOutro, system-ui, sans-serif"; }
-  const logoY = height / 2 - (gap + size) / 2;
-  const textY = height / 2 + (logoHeight + gap) / 2;
-  ctx.save();
-  ctx.translate(width / 2, logoY);
-  ctx.globalAlpha = phase(0.04, 0.16);
-  const scale = 0.86 + progress * 0.14 + wave * 0.045;
-  ctx.scale(scale, scale);
-  if (progress >= 1) {
-    ctx.drawImage(icon, -logoWidth / 2, -logoHeight / 2, logoWidth, logoHeight);
-  } else {
-    ctx.rotate(Math.sin(angle) * wave * 0.13);
-    const sourceWidth = (icon as HTMLCanvasElement).width || 256;
-    const sourceHeight = (icon as HTMLCanvasElement).height || Math.ceil(256 * 1184 / 908);
-    const strips = 32;
-    for (let i = 0; i < strips; i++) {
-      const v = (i + 0.5) / strips - 0.5;
-      const projected = Math.cos(angle + v * wave * 1.15);
-      const stripWidth = logoWidth * Math.max(0.055, Math.abs(projected));
-      const stripHeight = logoHeight / strips * (1 - wave * 0.07);
-      const x = Math.sin(angle + v * 2) * logoWidth * wave * 0.12;
-      ctx.save();
-      ctx.translate(x, v * logoHeight * (1 - wave * 0.07));
-      ctx.scale(projected < 0 ? -1 : 1, 1);
-      ctx.drawImage(icon, 0, i * sourceHeight / strips, sourceWidth, sourceHeight / strips, -stripWidth / 2, -stripHeight / 2, stripWidth, stripHeight + unit * 0.0015);
-      ctx.restore();
-    }
+  if (measured > unit * 0.72) {
+    size *= unit * 0.72 / measured;
+    ctx.font = "500 " + size + "px DeHubOutro, system-ui, sans-serif";
   }
+  const gap = unit * 0.042;
+  const centre = height / 2 - (gap + size) / 2;
+  const radius = unit * 0.112;
+  const logoWidth = unit * 0.13;
+  const logoHeight = logoWidth * 1184 / 908;
+  if (avatar && reveal > 0) {
+    const r = radius * (0.76 + 0.24 * reveal);
+    ctx.save();
+    ctx.translate(width / 2, centre);
+    ctx.globalAlpha = reveal;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(avatar, -r, -r, 2 * r, 2 * r);
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = unit * 0.004;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // The same spinning mark settles into the badge on the creator portrait.
+  ctx.save();
+  ctx.translate(width / 2 + unit * 0.082 * dock, centre + unit * 0.079 * dock);
+  ctx.globalAlpha = phase(0.04, 0.16);
+  const scale = (0.86 + progress * 0.14 + wave * 0.045) * (1 - dock * 0.7);
+  if (dock > 0) {
+    ctx.beginPath();
+    ctx.arc(0, 0, unit * 0.046 * dock, 0, Math.PI * 2);
+    ctx.fillStyle = "#000000";
+    ctx.fill();
+  }
+  ctx.scale(scale, scale);
+  ctx.rotate(Math.sin(angle) * wave * 0.13);
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  for (const outline of logo) {
+    for (let i = 0; i < outline.length; i++) {
+      const [u, v] = outline[i];
+      const turn = Math.cos(angle + v * wave * 1.15);
+      const x = (u * turn + Math.sin(angle + v * 2) * wave * 0.12) * logoWidth;
+      const y = v * logoHeight * (1 - wave * 0.07);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+  ctx.fill();
   ctx.restore();
-  ctx.globalAlpha = textEase;
+
+  const textY = centre + (avatar ? radius : logoHeight / 2) + gap + size / 2;
+  ctx.globalAlpha = credit;
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.beginPath();
-  ctx.rect((width - unit * 0.72) / 2, textY - size * 0.8, unit * 0.72, size * 1.6);
-  ctx.clip();
-  ctx.fillText(label, width / 2, textY + (1 - textEase) * size * 0.9);
+  ctx.fillText(label, width / 2, textY + (1 - credit) * size * 0.65);
   ctx.restore();
 }
 
