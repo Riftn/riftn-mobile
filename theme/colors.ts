@@ -185,7 +185,11 @@ export const cosmicColors = canvasColors('#040407');
 export const hazyColors = canvasColors('#0A0714', { card: '#16112A', border: '#2C2345' });
 export const swarmsColors = canvasColors('#03080D', { card: '#0C1822', border: '#1C3242' });
 export const lavalampColors = canvasColors('#120704', { card: '#221009', border: '#3A1E12' });
-export const winterColors = canvasColors('#05070A', { card: '#0F141B', border: '#223040' });
+export const winterColors = canvasColors('#071423', {
+  card: '#0C2035', border: '#34536D',
+  foreground: '#EFF9FF', cardForeground: '#EFF9FF', mutedForeground: '#B0C5D7',
+  accent: '#BAE6FD', accentForeground: '#071423',
+});
 export const warColors = canvasColors('#060A09', {
   foreground: '#FFFFFF',
   card: '#0E1412',
