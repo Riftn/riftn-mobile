@@ -54,7 +54,7 @@ export const TINT_COLORS = ["#ff8a3d", "#ff4f8b", "#a66bff", "#3d8bff", "#2fd4a7
 
 /** The link people share. Opens the filter's page, where anyone can use it. */
 export function filterLink(id: string): string {
-  return `https://riftn.com/filter/${id}`;
+  return `https://riftn.com/app/filter/${id}`;
 }
 
 /** The wash as rgba with its strength, or null. */
