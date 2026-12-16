@@ -1,15 +1,19 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
-import Svg, { Path, SvgXml } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import landscape from '../../assets/winter/landscape.json';
+import portrait from '../../assets/winter/portrait.json';
 import { isLowEndDevice } from '../../libs/deviceTier';
 import { isAnyListScrolling, subscribeListsIdle, subscribeListsMoving } from '../../libs/scrollActivity';
 import { isThemeBackdropVisible, subscribeThemeBackdrop } from '../../libs/themeBackdrop';
 import { visualActivity } from '../../libs/visualActivity';
-import { snowCount, snowDots, winterSky, winterSwatch } from '../../theme/winterSky';
+import { snowCount, snowDots, winterSwatch } from '../../theme/winterSky';
 
 const STILL = isLowEndDevice();
-const SKY = winterSky(STILL);
+const SHADE = ['rgba(3,12,25,0.33)', 'rgba(3,12,25,0.09)', 'rgba(3,12,25,0.12)', 'rgba(3,12,25,0.36)'] as const;
 const MARGIN = 20;
 
 interface LayerProps {
@@ -91,11 +95,18 @@ function WinterBackdrop() {
           ? old : { width: layout.width, height: layout.height });
       }}
     >
-      <SvgXml xml={SKY} width="100%" height="100%" />
-      {!STILL && size.width > 0 && size.height > 0 && (
+      {size.width > 0 && size.height > 0 && (
         <>
+          <Image
+            source={size.width >= size.height ? landscape : portrait}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            cachePolicy="memory"
+            allowDownscaling
+          />
+          <LinearGradient colors={SHADE} locations={[0, .32, .72, 1]} style={StyleSheet.absoluteFill} />
           <SnowLayer {...size} seconds={seconds} />
-          <SnowLayer {...size} seconds={seconds} near />
+          {!STILL && <SnowLayer {...size} seconds={seconds} near />}
         </>
       )}
     </View>
