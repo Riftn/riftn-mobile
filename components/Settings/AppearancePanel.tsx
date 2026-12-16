@@ -39,6 +39,7 @@ import {
   type AppFeedTab,
 } from '../../libs/feed-defaults';
 import ThemePicker from './ThemePicker';
+import SantaDash from '../theme/SantaDash';
 import LoginLookPicker from './LoginLookPicker';
 import ArrivalLookPicker from './ArrivalLookPicker';
 import { ChatTextSizePicker, useChatTextSizeLabels } from '../LiveChat/ChatTextSizeButton';
@@ -202,6 +203,7 @@ const AppearancePanel: React.FC = () => {
         <View className="mt-4">
           <SectionLabel label={t('settings.theme')} />
           <ThemePicker appearance />
+          {themeChoice === 'winter' && <SantaDash />}
         </View>
       </SettingsAnchor>
 
