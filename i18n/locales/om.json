@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Suuraa haguugaa: {{creator}}, {{license}}, karaa {{source}}", "coverNote": "Suuraalee interneetii irraa bilisaan itti fayyadamuu dandeessan. Abbaan isaa akka maqaan isaa caqasamu yoo gaafate, dhuma barreeffama keetii irratti ida'ama."},
   "textFeed": {"searchPlaceholder": "Barreeffamoota maxxanfaman barbaadi"},
   "charts": {"noPrevious": "Yeroo kana wal bira qabuuf seenaan gahaan hin jiru", "total": "Waliigala", "previous": "Yeroo darbe", "change": "{{abs}} ({{pct}}%) yeroo darbee waliin", "compare": "Yeroo darbee waliin wal bira qabi"},
   "collected": {

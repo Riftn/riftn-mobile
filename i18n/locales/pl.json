@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Zdjęcie na okładce: {{creator}}, {{license}}, przez {{source}}", "coverNote": "Darmowe zdjęcia z sieci. Gdy właściciel prosi o podanie autorstwa, zostanie ono dodane na końcu twojego artykułu."},
   "textFeed": {"searchPlaceholder": "Szukaj postów tekstowych"},
   "charts": {"noPrevious": "Za mało historii, by porównać ten zakres", "total": "Łącznie", "previous": "Poprzedni okres", "change": "{{abs}} ({{pct}}%) względem poprzedniego okresu", "compare": "Porównaj z poprzednim okresem"},
   "collected": {

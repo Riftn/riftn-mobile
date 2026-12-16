@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "封面照片：{{creator}}，{{license}}，來自 {{source}}", "coverNote": "來自網路的免費圖片。若所有者要求署名，署名會加到你的文章末尾。"},
   "textFeed": {"searchPlaceholder": "搜尋文字貼文"},
   "charts": {"noPrevious": "歷史資料不足，無法比較此範圍", "total": "總計", "previous": "上一期間", "change": "較上一期間 {{abs}}（{{pct}}%）", "compare": "與上一期間比較"},
   "collected": {

@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Kunnafoni ja: {{creator}}, {{license}}, ka bɔ {{source}} la", "coverNote": "Ja minnu bɛ se ka baara kɛ ni u ye fu ka bɔ ɛntɛrinɛti kan. Ni a tigi y'a ɲini ko a tɔgɔ ka fɔ, o bɛ fara i ka sɛbɛn laban na."},
   "textFeed": {"searchPlaceholder": "Sɛbɛnni posiw ɲini"},
   "charts": {"noPrevious": "Kɔrɔ tɛ sɔrɔ ka nin waati suma", "total": "Bɛɛ lajɛlen", "previous": "Waati tɛmɛnen", "change": "{{abs}} ({{pct}}%) ni waati tɛmɛnen ye", "compare": "A suma ni waati tɛmɛnen ye"},
   "collected": {

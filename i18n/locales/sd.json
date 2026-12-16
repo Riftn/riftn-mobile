@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "ڪور فوٽو: {{creator}}، {{license}}، {{source}} ذريعي", "coverNote": "ويب تان مفت استعمال لاءِ فوٽو. جڏهن مالڪ ڪريڊٽ گهري ٿو، ته اهو توهان جي مضمون جي آخر ۾ شامل ڪيو ويندو آهي."},
   "textFeed": {"searchPlaceholder": "ٽيڪسٽ پوسٽون ڳوليو"},
   "charts": {"noPrevious": "هن عرصي جي ڀيٽ لاءِ ڪافي تاريخ ناهي", "total": "ڪل", "previous": "پويون عرصو", "change": "{{abs}} ({{pct}}%) پوئين عرصي جي ڀيٽ ۾", "compare": "پوئين عرصي سان ڀيٽ ڪريو"},
   "collected": {

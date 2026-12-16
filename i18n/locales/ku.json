@@ -19886,6 +19886,8 @@
     "equivalentUnverified": "Di vê berawirdkirinê de hevwateyek nehatiye piştrastkirin. Ev nayê wê wateyê ku platform xwedî vê taybetmendiyê nîne."
   },
   "freeImages": {
+    "coverNote": "Wêneyên belaş ji webê. Dema xwedî bixwaze navê wî were nivîsandin, ew li dawiya gotara te tê zêdekirin.",
+    "coverCredit": "Wêneyê bergê: {{creator}}, {{license}}, bi rêya {{source}}",
     "title": "Wêneyên belaş",
     "search": "Wêneyên belaş bigere",
     "note": "Wêneyên belaş ên bikaranînê. Dema xwedîyekê daxwaz bike, navê wî tê zêdekirin.",

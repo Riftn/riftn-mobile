@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Foto e kopertinës: {{creator}}, {{license}}, nëpërmjet {{source}}", "coverNote": "Foto falas nga uebi. Kur pronari kërkon përmendje, ajo shtohet në fund të artikullit tënd."},
   "textFeed": {"searchPlaceholder": "Kërko postime me tekst"},
   "charts": {"noPrevious": "Nuk ka histori të mjaftueshme për të krahasuar këtë interval", "total": "Gjithsej", "previous": "Periudha e mëparshme", "change": "{{abs}} ({{pct}}%) ndaj periudhës së mëparshme", "compare": "Krahaso me periudhën e mëparshme"},
   "collected": {

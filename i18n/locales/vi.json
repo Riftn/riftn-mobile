@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Ảnh bìa: {{creator}}, {{license}}, qua {{source}}", "coverNote": "Ảnh miễn phí từ web. Khi chủ sở hữu yêu cầu ghi nguồn, thông tin này sẽ được thêm vào cuối bài viết của bạn."},
   "textFeed": {"searchPlaceholder": "Tìm bài đăng văn bản"},
   "charts": {"noPrevious": "Chưa đủ lịch sử để so sánh khoảng này", "total": "Tổng", "previous": "Kỳ trước", "change": "{{abs}} ({{pct}}%) so với kỳ trước", "compare": "So sánh với kỳ trước"},
   "insights": {

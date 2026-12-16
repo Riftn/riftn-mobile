@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Sawirka daboolka: {{creator}}, {{license}}, iyadoo loo marayo {{source}}", "coverNote": "Sawirro bilaash ah oo laga helay shabakadda. Marka milkiiluhu codsado in magaciisa la xuso, waxaa lagu daraa dhammaadka maqaalkaaga."},
   "textFeed": {"searchPlaceholder": "Raadi qoraallada"},
   "charts": {"noPrevious": "Taariikh ku filan ma jirto si loo isbarbardhigo muddadan", "total": "Wadarta", "previous": "Muddadii hore", "change": "{{abs}} ({{pct}}%) marka loo eego muddadii hore", "compare": "Isbarbardhig muddadii hore"},
   "collected": {
