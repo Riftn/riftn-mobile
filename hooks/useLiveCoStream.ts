@@ -45,7 +45,7 @@ export function useLiveCoStream({
     setBusy(true);
     try {
       if (action.kind === "join") {
-        const url = withDeHubLanguage(`https://dehub.io/app/live/join/${encodeURIComponent(action.roomId)}`, i18n.language);
+        const url = withDeHubLanguage(`https://riftn.com/app/live/join/${encodeURIComponent(action.roomId)}`, i18n.language);
         setBrowserOpen(true);
         if (Platform.OS === "ios") await Linking.openURL(url);
         else await openBrowserAsync(url);

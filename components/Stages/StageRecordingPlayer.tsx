@@ -33,6 +33,7 @@ import {
   popOutStageRecording,
   registerStageControl,
   seekStageRecording,
+  seekStageRecordingToTime,
   stopStageRecording,
   toggleStageRecording,
   useStagePlayback,
@@ -40,6 +41,7 @@ import {
 } from "../../libs/stage-playback";
 
 export interface StageRecordingPlayerProps {
+  startSeconds?: number;
   playbackDisabled?: boolean;
   spaceId: string;
   /** No recording, no player — see the null return below. */
@@ -83,6 +85,7 @@ const StageRecordingPlayer: React.FC<StageRecordingPlayerProps> = ({
   colourfulRow = false,
   whenGone = "stop",
   style,
+  startSeconds,
   playbackDisabled = false,
 }) => {
   const { t } = useTranslation();
@@ -107,7 +110,15 @@ const StageRecordingPlayer: React.FC<StageRecordingPlayerProps> = ({
     [spaceId, title, recordingUrl, startedAt, endedAt],
   );
 
-  const togglePlay = useCallback(() => { if (!playbackDisabled) toggleStageRecording(space); }, [space, playbackDisabled]);
+  const quote = useRef(startSeconds);
+  useEffect(() => { quote.current = startSeconds; }, [spaceId, startSeconds]);
+  const togglePlay = useCallback(() => {
+    if (playbackDisabled) return;
+    const at = quote.current;
+    quote.current = undefined;
+    if (at != null) seekStageRecordingToTime(space, at);
+    else toggleStageRecording(space);
+  }, [space, playbackDisabled]);
 
   // Pop out an idle recording and it starts playing, which is the only reading
   // of the control that makes sense from a card nobody has pressed play on.
@@ -117,7 +128,7 @@ const StageRecordingPlayer: React.FC<StageRecordingPlayerProps> = ({
     else popOutStageRecording(space);
   }, [isPoppedOut, space, playbackDisabled]);
 
-  const seek = useCallback((position: number) => { if (!playbackDisabled) seekStageRecording(space, position); }, [space, playbackDisabled]);
+  const seek = useCallback((position: number) => { if (!playbackDisabled) { quote.current = undefined; seekStageRecording(space, position); } }, [space, playbackDisabled]);
 
   // Read through a ref so the cleanup does not re-run on every status tick —
   // an effect keyed on the live state would tear down and rebuild five times a

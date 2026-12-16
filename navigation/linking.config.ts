@@ -25,7 +25,7 @@ const logger = createLogger('DeepLink');
  * happened to be showing, and the modal itself is raised through
  * libs/deeplink.events.
  */
-const homeState = () =>
+const homeState = (sharedMedia?: { kind: 'station' | 'moment'; id: string; reply?: boolean }) =>
   ({
     routes: [
       {
@@ -35,7 +35,7 @@ const homeState = () =>
             {
               name: ScreenNames.Root,
               state: {
-                routes: [{ name: ScreenNames.Home }],
+                routes: [{ name: ScreenNames.Home, ...(sharedMedia ? { params: { sharedMedia } } : {}) }],
               },
             },
           ],
@@ -763,6 +763,17 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     }
     // A filter someone made (riftn.com/filter/<id>): the Moment creator opens
     // with it picked. Signed out, or a filter that is gone: its web page.
+    const mediaQuery = new URLSearchParams(queryString);
+    if (appSegs[0] === 'moment' && appSegs.length === 2 && /^[a-f0-9]{24}$/i.test(appSegs[1])) {
+      return homeState({ kind: 'moment', id: appSegs[1], reply: mediaQuery.get('reply') === '1' });
+    }
+    const station = mediaQuery.get('station');
+    if (appSegs[0] === 'music' && appSegs.length === 1 && station && /^[a-f0-9-]{36}$/i.test(station)) {
+      return homeState({ kind: 'station', id: station });
+    }
+    if (segments[0] === 'app' && appSegs[0] === 'clip' && appSegs.length === 2 && /^[0-9]+$/.test(appSegs[1])) {
+      return getStateFromPath(`/clip/${appSegs[1]}?${queryString}`, options);
+    }
     if (appSegs[0] === 'filter' && appSegs.length === 2 && /^[a-f\d]{24}$/i.test(appSegs[1])) {
       const id = appSegs[1];
       const page = `https://riftn.com/filter/${id}`;
@@ -907,10 +918,12 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
     // only the first half is a route, so both go through the same event bus
     // profiles use, with the app itself sent to Home so the hub has something
     // to sit on and Back has somewhere to go.
+    const seconds = mediaQuery.get('t') || '';
+    const quote = /^[0-9]{1,6}$/.test(seconds) ? { startSeconds: Number(seconds) } : {};
     if (segments[0] === 'stage' && segments[1]) {
       const id = decodeURIComponent(segments[1]);
       logger.info('Stage deep link', { id });
-      emitStageDeepLink({ id });
+      emitStageDeepLink({ id, ...quote });
       return homeState();
     }
     if (segments[0] === 'stages') {
@@ -920,7 +933,7 @@ export const linkingConfig: LinkingOptions<RootStackParamList> = {
       // Stage 15 was replaced by stage 18; old links open the new one.
       const shortId = rawShortId === 15 ? 18 : rawShortId;
       logger.info('Stage deep link', { shortId });
-      emitStageDeepLink(shortId != null ? { shortId } : {});
+      emitStageDeepLink(shortId != null ? { shortId, ...quote } : {});
       return homeState();
     }
 
@@ -1053,8 +1066,13 @@ export const createDeepLink = (
 
 export const ShareLinks = {
   /** Feed post or video — dehub.io/app/post/:tokenId */
-  stream: (id: string | number, slug?: unknown) =>
-    ShareLinks.post(typeof slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) ? slug : id),
+  stream: (id: string | number, slug?: unknown): string => {
+    if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) return ShareLinks.post(id);
+    if (/^(soundtrack-|untitled-|vid-|img-|dsc-)|-(mp4|mp3|webm|mov|jpeg|jpg|png)(-|$)/i.test(slug) && /^\d+$/.test(String(id))) {
+      return `${SHARE_BASE}/posts/${id}`;
+    }
+    return ShareLinks.post(slug);
+  },
   post: (tokenId: string | number) => `${SHARE_BASE}/app/post/${encodeURIComponent(String(tokenId))}`,
   /**
    * Profile — dehub.io/@:username (a wallet address works in place of the name).

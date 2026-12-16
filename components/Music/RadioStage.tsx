@@ -54,13 +54,13 @@ const RadioStage: React.FC<{ station: RadioStation; next?: RadioStation; onNext?
   }, [onAir, next, onNext]);
 
   const share = useCallback(() => {
-    const url = `${SHARE_ORIGIN}/music`;
+    const url = `${SHARE_ORIGIN}/app/music?station=${encodeURIComponent(station.stationuuid)}`;
     const text = t("music.listeningTo", { name: station.name });
     // iOS reads `url` on its own; Android only reads `message`.
     shareWithRef({ title: station.name, message: `${text} ${url}`, url }).catch(() => {
       // Share sheet dismissed.
     });
-  }, [station.name, t]);
+  }, [station.name, station.stationuuid, t]);
 
   return (
     <KeepDarkScope>

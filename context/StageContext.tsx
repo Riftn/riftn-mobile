@@ -62,7 +62,7 @@ export const StageProvider: React.FC<PropsWithChildren> = ({ children }) => {
           if (row?.status === "ended" && id) {
             const { navigationRef } = require("../App");
             if (navigationRef.isReady()) {
-              navigationRef.navigate(ScreenNames.StageRecording as never, { spaceId: id } as never);
+              navigationRef.navigate(ScreenNames.StageRecording as never, { spaceId: id, startSeconds: link.startSeconds } as never);
               return;
             }
           }
