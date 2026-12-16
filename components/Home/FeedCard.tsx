@@ -188,6 +188,7 @@ import {
   type PostReaction,
 } from "../../libs/reactions";
 import { savePost } from "../../services/feed.service";
+import { quoteTargetId } from "../../libs/quoteComposer";
 import { toggleRepost } from "../../services/repost.service";
 import { WEBSITE_LINK } from "../../config";
 import env from "../../config/env";
@@ -1645,17 +1646,19 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     else requireAuth?.(run);
   }, [tokenId, reposted, repostCount, engagementKey, requireAuth, isSignedIn]);
 
+  const quoteId = quoteTargetId(tokenId, isPublicPost, edits.quotePolicy ?? item.quotePolicy, !!isOwnerPost);
   const handleQuotePress = useCallback(() => {
+    if (quoteId == null) return;
     const go = () => {
       hideUserProfile();
       navigation.navigate(ScreenNames.Upload, {
-        quotedTokenId: tokenId,
+        quotedTokenId: quoteId,
         quotedPost: item as any,
       });
     };
     if (isSignedIn) go();
     else requireAuth?.(go);
-  }, [navigation, tokenId, item, hideUserProfile, requireAuth, isSignedIn]);
+  }, [navigation, quoteId, item, hideUserProfile, requireAuth, isSignedIn]);
 
   // Post info is a page on web and here — the on-chain block inside it is
   // the only part that waits on a mint, not the whole page.
@@ -2712,7 +2715,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             reposted,
             onRepost: isPublicPost ? handleConfirmRepost : undefined,
             onUndoRepost: handleUndoRepost,
-            onQuote: isPublicPost && ((edits.quotePolicy ?? item.quotePolicy) !== "nobody" || !!isOwnerPost) ? handleQuotePress : undefined,
+            onQuote: quoteId != null ? handleQuotePress : undefined,
             onTip: !isOwnerPost && (TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE) && !minterUser?.hideBadgeAndBalance ? handleTipPress : undefined,
             text: [localTitle, captionText].filter(Boolean).join("\n\n"),
             look: menuHost?.look,
@@ -2784,7 +2787,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           onRepost={handleConfirmRepost}
           onUndoRepost={handleUndoRepost}
           onQuote={handleQuotePress}
-          canQuote={isPublicPost && ((edits.quotePolicy ?? item.quotePolicy) !== "nobody" || !!isOwnerPost)}
+          canQuote={quoteId != null}
           canRepost={isPublicPost}
           onCopyLink={handleCopyLink}
           onSendToDm={isSignedIn && isPublicPost ? () => setShowShareToDm(true) : undefined}
@@ -3090,7 +3093,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             onRepost={handleConfirmRepost}
             onUndoRepost={handleUndoRepost}
             onQuote={handleQuotePress}
-            canQuote={isPublicPost && ((edits.quotePolicy ?? item.quotePolicy) !== "nobody" || !!isOwnerPost)}
+            canQuote={quoteId != null}
             canRepost={isPublicPost}
             onCopyLink={handleCopyLink}
             shareUrl={shareUrl}
