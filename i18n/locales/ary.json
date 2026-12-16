@@ -5030,6 +5030,9 @@
     "requestOptions": "خيارات الطلب",
     "deviceInfoNoErrors": "لا شيء",
     "topBuilders": {
+      "commentCap": "التعليقات كيعطيو حتى لـ {{n}} نقطة فكل فترة. والردود على Build كيتحسبو زايدين، حتى لـ {{r}} نقطة على كل Build.",
+      "showEveryone_other": "بيّن جميع البنّاية {{count}}",
+      "showEveryone_one": "بيّن {{count}} البيلدر",
       "month": "هاد الشهر",
       "allTime": "كل الوقت",
       "shipped": "تنجزو",

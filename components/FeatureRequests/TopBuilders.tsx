@@ -24,10 +24,10 @@ import Icon from "../ui/Icon";
 import DraggableSheet from "../ui/DraggableSheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SHEET_GLASS_BORDER, SHEET_GLASS_FILL_UNBLURRED } from "../../theme/sheetGlass";
-import { getAccountSummaries } from "../../services/user.service";
+import { getAccountProfile, getAccountSummaries } from "../../services/user.service";
 import {
   fetchBuilderRows, rankBuilders, periodStart, SHIPPED_POINTS, VOTE_POINTS, COMMENT_POINTS, COMMENT_CAP, REPLY_POINTS, REPLY_CAP,
-  type BuilderPeriod, type BuilderRequestRow, type BuilderCommentRow, type TopBuilder,
+  type BuilderPeriod, type BuilderProfile, type BuilderRequestRow, type BuilderCommentRow, type TopBuilder,
 } from "../../libs/top-builders";
 
 import { formatCount } from '../../libs/format-count';
@@ -36,6 +36,30 @@ const SHOWN = 8;
 const PAGE = 20;
 const VOTES_COLOR = "rgb(245,200,75)";
 const COMMENTS_COLOR = "rgb(125,211,252)";
+/** Ranked rows still without a name get a one-by-one lookup, best first. */
+const SINGLE_LOOKUPS = 30;
+
+/** Batches of a hundred; a failed batch only loses its own names, not the whole board's. */
+async function lookupProfiles(wallets: string[]): Promise<BuilderProfile[]> {
+  const unique = [...new Set(wallets.filter(Boolean).map((w) => w.toLowerCase()))];
+  const batches: string[][] = [];
+  for (let i = 0; i < unique.length; i += 100) batches.push(unique.slice(i, i + 100));
+  const results = await Promise.all(batches.map((batch) => getAccountSummaries(batch).catch(() => [])));
+  return results.flat();
+}
+
+/** Single account reads can use the API relay when the batch request cannot get through. */
+async function lookupSingly(wallets: string[]): Promise<Map<string, BuilderProfile>> {
+  const found = new Map<string, BuilderProfile>();
+  await Promise.all(wallets.map(async (wallet) => {
+    const account = await getAccountProfile(wallet).catch(() => undefined);
+    const address = (account?.address || account?.walletAddress || "").toLowerCase();
+    // Only the profile owned by this wallet may name it.
+    if (!account || address !== wallet || !(account.username || account.displayName)) return;
+    found.set(wallet, { address, username: account.username || null, displayName: account.displayName || null, avatarImageUrl: account.avatarImageUrl || null });
+  }));
+  return found;
+}
 
 /** "How points work": the info button opens a small drawer with the rule. */
 function PointsInfo({ shippedColor }: { shippedColor: string }) {
@@ -119,10 +143,10 @@ function useTopBuilderRows(since: number) {
           return afterId === null ? query : query.gt("id", afterId);
         }),
       ]);
-      const profiles = await getAccountSummaries([
+      const profiles = await lookupProfiles([
         ...requests.map(row => row.author_wallet_address),
         ...commentRows.map(row => row.wallet_address),
-      ]).catch(() => []);
+      ]);
       return { requests, comments: commentRows, profiles };
     },
     staleTime: 5 * 60_000,
@@ -132,10 +156,28 @@ function useTopBuilderRows(since: number) {
 function useTopBuilders(period: BuilderPeriod) {
   const since = periodStart(period);
   const q = useTopBuilderRows(since);
-  const builders = useMemo(
+  const ranked = useMemo(
     () => (q.data ? rankBuilders(q.data.requests, q.data.comments, since, q.data.profiles) : []),
     [q.data, since],
   );
+  const unnamed = useMemo(
+    () => ranked.filter((b) => !b.username && !b.displayName).slice(0, SINGLE_LOOKUPS).map((b) => b.wallet),
+    [ranked],
+  );
+  const names = useQuery({
+    queryKey: ["feature-top-builders", "names", unnamed.join(",")],
+    enabled: unnamed.length > 0,
+    queryFn: () => lookupSingly(unnamed),
+    staleTime: 5 * 60_000,
+  });
+  const builders = useMemo(() => {
+    const found = names.data;
+    if (!found?.size) return ranked;
+    return ranked.map((b) => {
+      const p = found.get(b.wallet);
+      return p ? { ...b, username: p.username || null, displayName: p.displayName || null, avatar: b.avatar || p.avatarImageUrl || null } : b;
+    });
+  }, [ranked, names.data]);
   return { builders, isLoading: q.isLoading, refetch: q.refetch };
 }
 
@@ -152,7 +194,7 @@ function useMyWallet(): string | null {
 }
 
 function name(b: TopBuilder) {
-  return b.username || `${b.wallet.slice(0, 6)}…${b.wallet.slice(-4)}`;
+  return b.username || b.displayName || `${b.wallet.slice(0, 6)}…${b.wallet.slice(-4)}`;
 }
 
 function pinFor(builders: TopBuilder[], me: string | null) {
@@ -270,7 +312,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean }) {
             <Pressable onPress={() => setVisible(limit + PAGE)} style={styles.moreBtn} hitSlop={6} accessibilityRole="button">
               <Text style={styles.moreText}>
                 {limit === base
-                  ? t("features.topBuilders.showEveryone", "Show all {{n}} builders", { n: builders.length })
+                  ? t("features.topBuilders.showEveryone", { count: builders.length, n: builders.length })
                   : t("features.topBuilders.showMore", "Show {{n}} more", { n: Math.min(PAGE, builders.length - limit) })}
               </Text>
             </Pressable>

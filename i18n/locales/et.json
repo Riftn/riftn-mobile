@@ -5031,6 +5031,9 @@
     "requestOptions": "Tellimuse valikud",
     "deviceInfoNoErrors": "Mitte ühtegi",
     "topBuilders": {
+      "commentCap": "Kommentaaride eest saab perioodi jooksul kuni {{n}} punkti. Buildi vastused annavad lisaks kuni {{r}} punkti iga Buildi kohta.",
+      "showEveryone_other": "Kuva kõik {{count}} ehitajat",
+      "showEveryone_one": "Näita {{count}} koostajat",
       "month": "Sel kuul",
       "allTime": "Kogu aeg",
       "shipped": "Tarnitud",

@@ -5057,6 +5057,9 @@
     "requestOptions": "Հայտի տարբերակներ",
     "deviceInfoNoErrors": "Ոչինչ",
     "topBuilders": {
+      "commentCap": "Մեկ ժամանակահատվածում մեկնաբանությունները կարող են վաստակել մինչև {{n}} միավոր։ Build-ի պատասխանները լրացուցիչ են հաշվում՝ յուրաքանչյուր Build-ի համար մինչև {{r}} միավոր։",
+      "showEveryone_other": "Ցույց տուր բոլոր {{count}} շինարարներին",
+      "showEveryone_one": "Ցույց տալ {{count}} ստեղծողին",
       "month": "Ays amsoom",
       "allTime": "Բոլոր ժամանակները",
       "shipped": "Ougharkvaats",

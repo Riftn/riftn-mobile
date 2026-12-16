@@ -5044,6 +5044,9 @@
     "requestOptions": "د غوښتنې انتخابونه",
     "deviceInfoNoErrors": "هیڅ نه",
     "topBuilders": {
+      "commentCap": "نظرونه په هره دوره کې تر {{n}} نمرو پورې درکوي. د Build ځوابونه ورسره جمع کېږي، او د هر Build لپاره تر {{r}} نمرو پورې رسېږي.",
+      "showEveryone_other": "ټول {{count}} جوړوونکي وښایئ",
+      "showEveryone_one": "{{count}} جوړوونکی وښیه",
       "month": "دا میاشت",
       "allTime": "همه وختونه",
       "shipped": "لیږل شوي",

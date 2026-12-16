@@ -5044,6 +5044,9 @@
     "requestOptions": "ଅନୁରୋଧ ବିକଳ୍ପଗୁଡ଼ିକ",
     "deviceInfoNoErrors": "କୌଣସିଟି ନୁହେଁ",
     "topBuilders": {
+      "commentCap": "ପ୍ରତି ଅବଧିରେ ମନ୍ତବ୍ୟରୁ ସର୍ବାଧିକ {{n}} ପଏଣ୍ଟ ମିଳିପାରିବ। Build ଉତ୍ତରଗୁଡ଼ିକ ଏହା ସହ ଯୋଗ ହୋଇ, ପ୍ରତି Build ପାଇଁ ସର୍ବାଧିକ {{r}} ପଏଣ୍ଟ ମିଳିବ।",
+      "showEveryone_other": "ସମସ୍ତ {{count}} ନିର୍ମାତାଙ୍କୁ ଦେଖାନ୍ତୁ",
+      "showEveryone_one": "{{count}} ବିଲ୍ଡର ଦେଖାନ୍ତୁ",
       "month": "ଏହି ମାସ",
       "allTime": "ସବୁ ସମୟ",
       "shipped": "ସିପ ହୋଇଗଲା",

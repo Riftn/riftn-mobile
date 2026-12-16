@@ -5054,6 +5054,9 @@
     "requestOptions": "Versoek opsies",
     "deviceInfoNoErrors": "Geen",
     "topBuilders": {
+      "commentCap": "Opmerkings verdien tot {{n}} punte per tydperk. Bou-antwoorde tel boonop, tot {{r}} punte per bouwerk.",
+      "showEveryone_other": "Wys alle {{count}} bouers",
+      "showEveryone_one": "Wys {{count}} bouer",
       "month": "Hierdie maand",
       "allTime": "Alle tye",
       "shipped": "Gestuur",

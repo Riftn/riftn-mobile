@@ -5070,6 +5070,9 @@
     "requestOptions": "Alternativat e kërkesës",
     "deviceInfoNoErrors": "Asnjë",
     "topBuilders": {
+      "commentCap": "Komentet fitojnë deri në {{n}} pikë për periudhë. Përgjigjet e Build-it llogariten veçmas, deri në {{r}} pikë për çdo Build.",
+      "showEveryone_other": "Shfaq të gjithë {{count}} ndërtuesit",
+      "showEveryone_one": "Shfaq {{count}} ndërtuesin",
       "month": "Këtë muaj",
       "allTime": "Gjatë gjithë kohës",
       "shipped": "Realizuara",

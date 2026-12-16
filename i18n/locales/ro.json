@@ -5064,6 +5064,9 @@
     "requestOptions": "Opțiuni de solicitare",
     "deviceInfoNoErrors": "Niciuna",
     "topBuilders": {
+      "commentCap": "Comentariile aduc până la {{n}} de puncte pe perioadă. Răspunsurile de tip Build se adaugă la acestea, până la {{r}} puncte per Build.",
+      "showEveryone_other": "Afișează toți constructorii {{count}}",
+      "showEveryone_one": "Afișează {{count}} constructor",
       "month": "Luna aceasta",
       "allTime": "Toată perioada",
       "shipped": "Expediat",

@@ -4143,6 +4143,8 @@
     "sendCommentA11y": "Envoyez un commentaire",
     "requestOptions": "Options de la demande",
     "topBuilders": {
+      "showEveryone_other": "Afficher tous les constructeurs {{count}}",
+      "showEveryone_one": "Afficher le constructeur {{count}}",
       "infoReply": "pour votre première réponse à chaque message de l’assistant sur votre proposition (jusqu’à {{n}} par proposition)",
       "discussionCap": "Les commentaires et réponses rapportent ensemble jusqu’à {{n}} points par période.",
       "commentCap": "Les commentaires rapportent jusqu’à {{n}} points par période. Les réponses sur votre proposition comptent en plus, jusqu’à {{r}} points par proposition.",

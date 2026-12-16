@@ -5031,6 +5031,9 @@
     "requestOptions": "Pilihan panjaluk",
     "deviceInfoNoErrors": "Ora ana",
     "topBuilders": {
+      "commentCap": "Komentar entuk nganti {{n}} poin saben periode. Balesan Build dietung tambahan, nganti {{r}} poin saben Build.",
+      "showEveryone_other": "Tuduhna kabeh tukang bangunan {{count}}",
+      "showEveryone_one": "Tuduhna {{count}} tukang bangun",
       "month": "Sasi Iki",
       "allTime": "Saben wektu",
       "shipped": "Wis Diluncurake",

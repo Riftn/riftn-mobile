@@ -5044,6 +5044,9 @@
     "requestOptions": "Pieprasījuma iespējas",
     "deviceInfoNoErrors": "Nav",
     "topBuilders": {
+      "commentCap": "Komentāri katrā periodā var nopelnīt līdz {{n}} punktiem. Build atbildes tiek skaitītas papildus — līdz {{r}} punktiem par katru Build.",
+      "showEveryone_other": "Rādīt visus {{count}} būvētājus",
+      "showEveryone_one": "Parādīt {{count}} veidotāju",
       "month": "Šomēnes",
       "allTime": "Vislaikā",
       "shipped": "Piegādāts",

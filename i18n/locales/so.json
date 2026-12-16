@@ -5042,6 +5042,9 @@
     "requestOptions": "Fursadaha codsiga",
     "deviceInfoNoErrors": "Midna",
     "topBuilders": {
+      "commentCap": "Faallooyinku waxay kasban karaan ilaa {{n}} dhibcood muddada kasta. Jawaabaha Build-ku waxay ku darsamayaan dhibcahaas, ilaa {{r}} dhibic Build kasta.",
+      "showEveryone_other": "Muuji dhammaan {{count}} dhisayaasha",
+      "showEveryone_one": "Muuji {{count}} dhise",
       "month": "Bishan",
       "allTime": "Waqtiga oo dhan",
       "shipped": "La Diray",

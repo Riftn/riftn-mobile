@@ -5041,6 +5041,9 @@
     "requestOptions": "Çykyş saýlamalary talap et",
     "deviceInfoNoErrors": "Hiç biri",
     "topBuilders": {
+      "commentCap": "Teswirler her döwürde {{n}}-a çenli utuk gazandyrýar. Jogap gurmak hem goşmaça hasaplanýar, her Build üçin {{r}}-e çenli utuk.",
+      "showEveryone_other": "Ähli {{count}} gurluşykçylary görkez",
+      "showEveryone_one": "{{count}} gurnaýjyny görkez",
       "month": "Bu aý",
       "allTime": "Ähli wagt",
       "shipped": "Iberilen",

@@ -5079,6 +5079,9 @@
     "requestOptions": "Opcje żądania",
     "deviceInfoNoErrors": "Brak",
     "topBuilders": {
+      "commentCap": "Komentarze dają do {{n}} punktów na okres. Odpowiedzi na Build liczą się dodatkowo, do {{r}} punktów za Build.",
+      "showEveryone_other": "Pokaż wszystkich twórców {{count}}",
+      "showEveryone_one": "Pokaż kreator {{count}}",
       "month": "Ten miesiąc",
       "allTime": "Cały czas",
       "shipped": "Wdrożone",

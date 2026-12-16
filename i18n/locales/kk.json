@@ -5049,6 +5049,9 @@
     "requestOptions": "Сұрау параметрлері",
     "deviceInfoNoErrors": "Ешқайсысы жоқ",
     "topBuilders": {
+      "commentCap": "Пікірлер әр кезеңде {{n}} ұпайға дейін береді. Build жауаптары әр Build үшін қосымша {{r}} ұпайға дейін есептеледі.",
+      "showEveryone_other": "Барлық {{count}} құрастырушыларын көрсетіңіз",
+      "showEveryone_one": "{{count}} құрастырушыны көрсету",
       "month": "Осы айда",
       "allTime": "Барлық уақыт",
       "shipped": "Шығарылды",

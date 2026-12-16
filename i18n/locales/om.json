@@ -5057,6 +5057,9 @@
     "requestOptions": "Filannoowwan gaafachuu",
     "deviceInfoNoErrors": "Homaa",
     "topBuilders": {
+      "commentCap": "Yaad-dhowwannaan yeroo tokko keessatti hanga {{n}} qabxii argamsiisuu danda’a. Deebiiwwan ijaaraman dabalataan lakkaa’amu; Ijaarsa tokkoof hanga {{r}} qabxiitti.",
+      "showEveryone_other": "Ijaartota {{count}} hunda agarsiisi",
+      "showEveryone_one": "{{count}} ijaaraa agarsiisi",
       "month": "Ji'a kana keessa",
       "allTime": "Yeroo hunda",
       "shipped": "Ergame",

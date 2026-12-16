@@ -5057,6 +5057,9 @@
     "requestOptions": "Zatraži nove mogućnosti",
     "deviceInfoNoErrors": "Nijedno",
     "topBuilders": {
+      "commentCap": "Komentari donose do {{n}} bodova po razdoblju. Odgovori na Buildove dodatno se boduju, do {{r}} boda po Buildu.",
+      "showEveryone_other": "Prikaži sve graditelje {{count}}",
+      "showEveryone_one": "Prikaži {{count}} graditelj",
       "month": "Ovaj mjesec",
       "allTime": "Sve vrijeme",
       "shipped": "Isporučeno",

@@ -5016,6 +5016,9 @@
     "promptAttachment": "Anhang {{number}}",
     "deviceInfoNoErrors": "Keine",
     "topBuilders": {
+      "commentCap": "Kommentare bringen pro Zeitraum bis zu {{n}} Punkte. Build-Antworten zählen zusätzlich, bis zu {{r}} Punkt pro Build.",
+      "showEveryone_other": "Alle {{count}} Builder anzeigen",
+      "showEveryone_one": "{{count}}-Builder anzeigen",
       "month": "Dieser Monat",
       "allTime": "Gesamte Zeit",
       "shipped": "Ausgeliefert",

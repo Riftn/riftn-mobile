@@ -5062,6 +5062,9 @@
     "requestOptions": "So'rov variantlari",
     "deviceInfoNoErrors": "Yo'q",
     "topBuilders": {
+      "commentCap": "Izohlar har bir davr uchun {{n}} ballgacha beradi. Javoblar qurish uchun qo‘shimcha ball beradi — har bir Build uchun {{r}} ballgacha.",
+      "showEveryone_other": "Barcha {{count}} quruvchilarni ko‘rsatish",
+      "showEveryone_one": "{{count}} yaratuvchini ko‘rsat",
       "month": "Bu oy",
       "allTime": "Hamma vaqt",
       "shipped": "Chiqarilgan",

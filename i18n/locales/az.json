@@ -5031,6 +5031,9 @@
     "requestOptions": "Seçimlər üçün sorğu göndər",
     "deviceInfoNoErrors": "Heç biri",
     "topBuilders": {
+      "commentCap": "Şərhlər hər dövr üçün {{n}}-a qədər xal qazandırır. Build cavabları isə hər Build üçün əlavə olaraq {{r}}-ə qədər xal qazandırır.",
+      "showEveryone_other": "Bütün {{count}} qurucularını göstərmək",
+      "showEveryone_one": "{{count}} qurucusunu göstər",
       "month": "Bu ay",
       "allTime": "Hər zaman",
       "shipped": "Göndərildi",

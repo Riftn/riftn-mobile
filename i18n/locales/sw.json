@@ -5078,6 +5078,9 @@
     "requestOptions": "Omba machaguo",
     "deviceInfoNoErrors": "Hakuna",
     "topBuilders": {
+      "commentCap": "Maoni hupata hadi pointi {{n}} kwa kila kipindi. Majibu ya Build huongezwa juu ya hizo, hadi pointi {{r}} kwa kila Build.",
+      "showEveryone_other": "Onyesha wajenzi wote wa {{count}}",
+      "showEveryone_one": "Onyesha {{count}} mjenzi",
       "month": "Mwezi huu",
       "allTime": "Wakati wote",
       "shipped": "Imetumwa",

@@ -5027,6 +5027,9 @@
     "requestOptions": "Neman zaɓuɓɓuka",
     "deviceInfoNoErrors": "Babu",
     "topBuilders": {
+      "commentCap": "Ana samun maki har zuwa {{n}} a kowane lokaci ta hanyar yin sharhi. Amsoshin Build suna ƙara ƙarin maki, har zuwa {{r}} maki ga kowane Build.",
+      "showEveryone_other": "Nuna duk masu gini {{count}}",
+      "showEveryone_one": "Nuna {{count}} mai gini",
       "month": "Wannan wata",
       "allTime": "Duk lokacin",
       "shipped": "An aika",

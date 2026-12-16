@@ -5057,6 +5057,9 @@
     "requestOptions": "ជម្រើសស្នើសុំ",
     "deviceInfoNoErrors": "គ្មាន",
     "topBuilders": {
+      "commentCap": "មតិយោបល់អាចទទួលបានរហូតដល់ {{n}} ពិន្ទុក្នុងមួយរយៈពេល។ ចម្លើយ Build បូកបន្ថែមលើនេះ រហូតដល់ {{r}} ពិន្ទុក្នុងមួយ Build។",
+      "showEveryone_other": "បង្ហាញអ្នកសាងសង់ {{count}} ទាំងអស់",
+      "showEveryone_one": "បង្ហាញ {{count}} អ្នកបង្កើត",
       "month": "ខែនេះ",
       "allTime": "គ្រប់ពេលវេលា",
       "shipped": "បានដាក់ឲ្យប្រើ",

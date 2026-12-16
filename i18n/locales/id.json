@@ -5093,6 +5093,9 @@
     "requestOptions": "Opsi permintaan",
     "deviceInfoNoErrors": "Tidak ada",
     "topBuilders": {
+      "commentCap": "Komentar memperoleh hingga {{n}} poin per periode. Balasan Build dihitung terpisah, hingga {{r}} poin per Build.",
+      "showEveryone_other": "Tampilkan semua pembangun {{count}}",
+      "showEveryone_one": "Tampilkan {{count}} pembuat",
       "month": "Bulan ini",
       "allTime": "Seluruh waktu",
       "shipped": "Dikirim",

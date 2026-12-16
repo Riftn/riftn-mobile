@@ -5045,6 +5045,9 @@
     "requestOptions": "Akllanakunata mañakuy",
     "deviceInfoNoErrors": "Mana mayqinpas",
     "topBuilders": {
+      "commentCap": "Rimaykunaqa sapa pachapi {{n}} puntokama qun. Build kutichiykunaqa yapasqa yupakun, sapa Buildpa {{r}} puntokama.",
+      "showEveryone_other": "Tukuy {{count}} ruraqkunata rikuchiy",
+      "showEveryone_one": "{{count}} ruwaqta rikuchiy",
       "month": "Kay killa",
       "allTime": "Llapallan pacha",
       "shipped": "Apachisqa",
