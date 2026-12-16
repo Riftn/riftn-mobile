@@ -48,6 +48,7 @@ import { confirmEndStage } from "./confirmEndStage";
 import { useStageReminderFaces } from "../../hooks/useStageReminder";
 import { useAppTheme } from '../../context/ThemeContext';
 import GlassBackdrop from '../theme/GlassBackdrop';
+import StageSynthLoops, { stageSynthInks } from "./StageSynthLoops";
 
 import { formatCount } from '../../libs/format-count';
 /**
@@ -354,6 +355,22 @@ const ListenerCard = React.memo<ListenerCardProps>(function ListenerCard({ parti
 
 // ── LiveStageModal ─────────────────────────────────────────────────────────
 
+/** The stage hero: avatar size and the box the moving lines are drawn in. */
+const HERO_AVATAR = 104;
+const HERO_W = 270;
+const HERO_H = 230;
+
+const roundKey = {
+  width: 40,
+  height: 40,
+  borderRadius: 20,
+  backgroundColor: "rgba(255,255,255,0.08)",
+  borderWidth: 1,
+  borderColor: "rgba(255,255,255,0.1)",
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
+
 const LiveStageModal: React.FC = () => {
   const { theme } = useAppTheme();
   const { t: _copy } = _useCopy();
@@ -401,6 +418,9 @@ const LiveStageModal: React.FC = () => {
   const { user } = useAuth();
   const myWallet = user?.walletAddress || user?.address || "";
   const [tipOpen, setTipOpen] = useState(false);
+  // The people list and the reactions strip fold away so the chat gets the room.
+  const [showPeople, setShowPeople] = useState(false);
+  const [showReactions, setShowReactions] = useState(false);
   // A tile opens that person's profile, which is where Report and Block live.
   // The profile sheet is a native Modal from the app root and iOS will not
   // present it over this one, so there the room minimises first (it keeps
@@ -494,6 +514,10 @@ const LiveStageModal: React.FC = () => {
   const canSpeak = isHostRole || isSpeakerRole;
 
   const speakers = participants.filter(p => p.role === "host" || p.role === "speaker");
+  // The hero seat: the host while they are on stage, else the first speaker.
+  const featured = speakers.find(p => p.role === "host") ?? speakers[0];
+  const otherSpeakers = speakers.filter(p => p !== featured);
+  const stageInk = stageSynthInks(theme)[0];
   const listeners = participants.filter(p => p.role === "listener");
   // Latest emoji per sender among the ones still floating.
   const avatarReactions: Record<string, string> = {};
@@ -534,6 +558,16 @@ const LiveStageModal: React.FC = () => {
         style={{ flex: 1, backgroundColor: theme === 'glass' ? '#021018' : "#000", paddingTop: insets.top, paddingBottom: insets.bottom }}
       >
         {theme === 'glass' && <GlassBackdrop />}
+        {/* A soft theme glow at the top when the host set no cover. */}
+        {!currentSpace.cover_image_url && (
+          <LinearGradient
+            pointerEvents="none"
+            colors={[`${stageInk}33`, "transparent"]}
+            start={{ x: 0.2, y: 0 }}
+            end={{ x: 0.5, y: 0.6 }}
+            style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+          />
+        )}
         {/* Host's cover graphic, behind the room.
             Deliberately faint and heavily scrimmed: this is a listening surface
             with avatars, controls and a TTS input stacked over it, and a
@@ -573,67 +607,41 @@ const LiveStageModal: React.FC = () => {
           ))}
         </View>
 
-        {/* Header */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            borderBottomWidth: 1,
-            borderBottomColor: "rgba(255,255,255,0.06)",
-          }}
-        >
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16 }} numberOfLines={1}>
-              {currentSpace.title}
-            </Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginTop: 3, columnGap: 8, rowGap: 4 }}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  backgroundColor: "rgba(255,255,255,0.15)",
-                  paddingHorizontal: 6,
-                  paddingVertical: 2,
-                  borderRadius: 6,
-                  gap: 4,
-                }}
-              >
-                <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#FAFAFA" }} />
-                <Text style={{ color: "#F4F4F5", fontSize: 10, fontWeight: "700" }}>{t("stages.live")}</Text>
-              </View>
-              <Text style={{ color: "rgba(255,255,255,0.45)", fontSize: 12 }}>
-                {t("stages.speakers", { count: speakers.length })} · {t("stages.listeners", { count: listenerCount })}
-              </Text>
-              {isRecording && (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    backgroundColor: "rgba(255,255,255,0.15)",
-                    paddingHorizontal: 5,
-                    paddingVertical: 2,
-                    borderRadius: 6,
-                    gap: 3,
-                  }}
-                >
-                  <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: "#FAFAFA" }} />
-                  <Text style={{ color: "#F4F4F5", fontSize: 10, fontWeight: "700" }}>{_copy("copy.50a45e647dbb", { defaultValue: "REC" })}</Text>
+        {/* Top bar: who is listening (tap for everyone), then share and minimise. */}
+        <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 8 }}>
+          <TouchableOpacity
+            onPress={() => setShowPeople(v => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showPeople }}
+            accessibilityLabel={t("stages.listeners", { count: listenerCount })}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8,
+              height: 40,
+              paddingLeft: 6,
+              paddingRight: 12,
+              borderRadius: 20,
+              backgroundColor: "rgba(0,0,0,0.35)",
+              borderWidth: 1,
+              borderColor: "rgba(255,255,255,0.1)",
+            }}
+          >
+            <View style={{ flexDirection: "row" }}>
+              {listeners.slice(0, 3).map((p, i) => (
+                <View key={p.wallet_address} style={{ marginLeft: i === 0 ? 0 : -8, borderWidth: 2, borderColor: "#000", borderRadius: 7 }}>
+                  <Avatar
+                    {...storedAvatarSources(p.avatar, p.wallet_address, 24)}
+                    size={24}
+                    name={p.username || p.wallet_address}
+                  />
                 </View>
-              )}
-              {!isConnected && (
-                <Text style={{ color: "#D4D4D8", fontSize: 11 }}>{t("stages.connecting")}</Text>
-              )}
+              ))}
+              {listeners.length === 0 && <Icon name="Users" size={16} color="rgba(255,255,255,0.7)" />}
             </View>
-          </View>
-          {/*
-            Front Row — the stage you host takes the top of the stages rail.
-            Offered to the host and nobody else, which is also the only account
-            the server accepts one from. Here rather than on the SuperPowers
-            screen because a stage is a live thing: the moment worth buying the
-            top of the rail is while the room is running.
-          */}
+            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 13 }}>{formatCount(listenerCount)}</Text>
+          </TouchableOpacity>
+          <View style={{ flex: 1 }} />
           {canFrontRow && (
             <TouchableOpacity
               onPress={handleFrontRow}
@@ -641,52 +649,16 @@ const LiveStageModal: React.FC = () => {
               hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel={t("stages.frontRow")}
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 12,
-                backgroundColor: "rgba(255,255,255,0.07)",
-                alignItems: "center",
-                justifyContent: "center",
-                marginRight: 8,
-                opacity: bookFrontRow.isPending ? 0.4 : 1,
-              }}
+              style={[roundKey, { opacity: bookFrontRow.isPending ? 0.4 : 1 }]}
             >
-              <Icon name="Crown" size={17} color="rgba(255,255,255,0.7)" />
+              <Icon name="Crown" size={17} color="rgba(255,255,255,0.85)" />
             </TouchableOpacity>
           )}
-          <TouchableOpacity
-            onPress={handleShare}
-            hitSlop={4}
-            accessibilityRole="button"
-            accessibilityLabel={t("stages.share")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: "rgba(255,255,255,0.07)",
-              alignItems: "center",
-              justifyContent: "center",
-              marginRight: 8,
-            }}
-          >
-            <Icon name="Share2" size={17} color="rgba(255,255,255,0.7)" />
+          <TouchableOpacity onPress={handleShare} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("stages.share")} style={roundKey}>
+            <Icon name="Share2" size={17} color="rgba(255,255,255,0.85)" />
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={closeModal}
-            hitSlop={4}
-            accessibilityRole="button"
-            accessibilityLabel={t("stages.minimize")}
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 12,
-              backgroundColor: "rgba(255,255,255,0.07)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Icon name="ChevronDown" size={20} color="rgba(255,255,255,0.7)" />
+          <TouchableOpacity onPress={closeModal} hitSlop={4} accessibilityRole="button" accessibilityLabel={t("stages.minimize")} style={roundKey}>
+            <Icon name="ChevronDown" size={20} color="rgba(255,255,255,0.85)" />
           </TouchableOpacity>
         </View>
 
@@ -738,13 +710,16 @@ const LiveStageModal: React.FC = () => {
           </View>
         )}
 
+
         <ScrollView
           ref={speakerTools}
           onLayout={revealSpeechInput}
           onContentSizeChange={revealSpeechInput}
-          style={{ flex: 1, minHeight: 0 }}
+          // Listeners: only as tall as the stage, so the chat takes the rest.
+          // Speakers keep their tools here, capped so the chat stays usable.
+          style={canSpeak || showPeople ? { flexGrow: 0, flexShrink: 1, maxHeight: Math.round(windowHeight * 0.5) } : { flexGrow: 0, flexShrink: 0 }}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 20, paddingBottom: 20 }}
+          contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 8 }}
           showsVerticalScrollIndicator={false}
         >
           {/* A screen the host is sharing from the web app. Renders nothing
@@ -757,39 +732,78 @@ const LiveStageModal: React.FC = () => {
           {/* What the host is airing on the room's radio (set from web). */}
           <StageRadioNowPlaying spaceId={currentSpace.id} />
 
-          {/* Speakers grid */}
-          <Text
-            style={{
-              color: "rgba(255,255,255,0.45)",
-              fontSize: 11,
-              fontWeight: "600",
-              textTransform: "uppercase",
-              letterSpacing: 1,
-              marginBottom: 12,
-              marginLeft: 4,
-            }}
-          >
-            {t("stages.onStage")}
-          </Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-            {speakers.map(p => (
-              <SpeakerCard
-                key={p.wallet_address}
-                participant={p}
-                isHost={isHostRole}
-                isSpeaking={isSpeaking(p)}
-                onRemove={isHostRole ? removeSpeaker : undefined}
-                reaction={avatarReactions[p.wallet_address.toLowerCase()]}
-                onOpenProfile={openProfile}
-              />
-            ))}
-            {speakers.length === 0 && (
-              <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 13, marginBottom: 16, marginLeft: 4 }}>
-                {t("stages.noSpeakers")}
-              </Text>
-            )}
-          </View>
 
+          {/* The stage: whoever holds it, wrapped in lines that move with the voice. */}
+          {featured && (
+            <View style={{ alignItems: "center" }}>
+              <TouchableOpacity
+                onPress={() => openProfile(featured.username || featured.wallet_address)}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel={t("liveViewer.openProfileOf", { name: featured.username || featured.wallet_address })}
+                style={{ width: HERO_W, height: HERO_H, alignItems: "center", justifyContent: "center" }}
+              >
+                <StageSynthLoops avatarSize={HERO_AVATAR} width={HERO_W} height={HERO_H} theme={theme} />
+                <View style={{ borderRadius: HERO_AVATAR * 0.2, overflow: "hidden" }}>
+                  <Avatar
+                    {...storedAvatarSources(featured.avatar, featured.wallet_address, HERO_AVATAR)}
+                    size={HERO_AVATAR}
+                    name={featured.username || featured.wallet_address}
+                  />
+                </View>
+                {featured.is_muted && (
+                  <View style={{ position: "absolute", bottom: HERO_H / 2 - HERO_AVATAR / 2 - 6, right: HERO_W / 2 - HERO_AVATAR / 2 - 6, width: 26, height: 26, borderRadius: 13, backgroundColor: "rgba(0,0,0,0.75)", alignItems: "center", justifyContent: "center" }}>
+                    <Icon name="MicOff" size={13} color="#D4D4D8" />
+                  </View>
+                )}
+                <AvatarReaction emoji={avatarReactions[featured.wallet_address.toLowerCase()]} size={28} />
+              </TouchableOpacity>
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 22, textAlign: "center", paddingHorizontal: 24 }} numberOfLines={2}>
+                {currentSpace.title}
+              </Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", marginTop: 6, columnGap: 8, rowGap: 4, paddingHorizontal: 24 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                  <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: stageInk }} />
+                  <Text style={{ color: stageInk, fontSize: 11, fontWeight: "800", letterSpacing: 0.6 }}>{t("stages.live")}</Text>
+                </View>
+                <Text style={{ color: "rgba(255,255,255,0.55)", fontSize: 13, flexShrink: 1 }} numberOfLines={1}>
+                  @{featured.username || `${featured.wallet_address.slice(0, 6)}...`}
+                </Text>
+                {isRecording && (
+                  <Text style={{ color: "#F4F4F5", fontSize: 10, fontWeight: "700" }}>{_copy("copy.50a45e647dbb", { defaultValue: "REC" })}</Text>
+                )}
+                {!isConnected && (
+                  <Text style={{ color: "#D4D4D8", fontSize: 11 }}>{t("stages.connecting")}</Text>
+                )}
+              </View>
+            </View>
+          )}
+          {speakers.length === 0 && (
+            <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 13, marginVertical: 24, textAlign: "center" }}>
+              {t("stages.noSpeakers")}
+            </Text>
+          )}
+
+          {/* Everyone else with a mic, smaller, under the host. */}
+          {otherSpeakers.length > 0 && (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", marginTop: 14 }}>
+              {otherSpeakers.map(p => (
+                <SpeakerCard
+                  key={p.wallet_address}
+                  participant={p}
+                  isHost={isHostRole}
+                  isSpeaking={isSpeaking(p)}
+                  onRemove={isHostRole ? removeSpeaker : undefined}
+                  reaction={avatarReactions[p.wallet_address.toLowerCase()]}
+                  onOpenProfile={openProfile}
+                />
+              ))}
+            </View>
+          )}
+
+          {/* The whole room, folded behind the face-pile chip. */}
+          {showPeople && (
+          <View style={{ marginTop: 12 }}>
           {/* Listeners. A host had no way to see who was in the room, or to
               bring anyone up who had not raised a hand; web shows both. */}
           {(listeners.length > 0 || waitingFaces.length > 0) && (
@@ -847,65 +861,9 @@ const LiveStageModal: React.FC = () => {
             </>
           )}
 
-        {/* Live subtitles, right above the chat and controls as on web. */}
-        <StageCaptions
-          spaceId={currentSpace.id}
-          speakerWallets={[currentSpace.host_wallet_address, ...speakers.map(p => p.wallet_address)]}
-        />
 
-        {/* Reactions slider — fade masks on both edges hint that it scrolls,
-            since a flat row of circles otherwise reads as a fixed toolbar
-            that happens to clip rather than an intentionally swipeable strip. */}
-        <View
-          style={{
-            borderTopWidth: 1,
-            borderTopColor: "rgba(255,255,255,0.06)",
-            paddingVertical: 10,
-          }}
-        >
-          <View style={{ position: "relative" }}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
-              decelerationRate="fast"
-              snapToInterval={48}
-            >
-              {REACTIONS.map(emoji => (
-                <TouchableOpacity
-                  key={emoji}
-                  onPress={() => sendReaction(emoji)}
-                  hitSlop={4}
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    backgroundColor: "rgba(255,255,255,0.07)",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  activeOpacity={0.6}
-                >
-                  <Text style={{ fontSize: 20 }}>{emoji}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-            <LinearGradient
-              colors={["#000", "transparent"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 20 }}
-              pointerEvents="none"
-            />
-            <LinearGradient
-              colors={["transparent", "#000"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 20 }}
-              pointerEvents="none"
-            />
           </View>
-        </View>
+          )}
 
         {/* Voice Effects (host/speaker only) */}
         {canSpeak && (
@@ -1066,7 +1024,17 @@ const LiveStageModal: React.FC = () => {
           </View>
         )}
 
+
         </ScrollView>
+
+        {/* Live subtitles, right above the chat and controls as on web. */}
+        <View style={{ paddingHorizontal: 12 }}>
+        <StageCaptions
+          spaceId={currentSpace.id}
+          speakerWallets={[currentSpace.host_wallet_address, ...speakers.map(p => p.wallet_address)]}
+        />
+        </View>
+
 
         {/* Keep the chat composer above the room controls while the speaker
             tools scroll. It may shrink with the keyboard, but stays reachable. */}
@@ -1074,10 +1042,7 @@ const LiveStageModal: React.FC = () => {
           <View
             style={{
               flex: 1,
-              minHeight: 96,
-              maxHeight: Math.max(108, Math.round(windowHeight * 0.28)),
-              borderTopWidth: 1,
-              borderTopColor: "rgba(255,255,255,0.06)",
+              minHeight: 160,
             }}
           >
             <TVChatPanel
@@ -1095,6 +1060,63 @@ const LiveStageModal: React.FC = () => {
           </View>
         </MenuViewport>
 
+
+        {showReactions && (
+          <>
+        {/* Reactions slider — fade masks on both edges hint that it scrolls,
+            since a flat row of circles otherwise reads as a fixed toolbar
+            that happens to clip rather than an intentionally swipeable strip. */}
+        <View
+          style={{
+            paddingTop: 8,
+          }}
+        >
+          <View style={{ position: "relative" }}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
+              decelerationRate="fast"
+              snapToInterval={48}
+            >
+              {REACTIONS.map(emoji => (
+                <TouchableOpacity
+                  key={emoji}
+                  onPress={() => sendReaction(emoji)}
+                  hitSlop={4}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 12,
+                    backgroundColor: "rgba(255,255,255,0.07)",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                  activeOpacity={0.6}
+                >
+                  <Text style={{ fontSize: 20 }}>{emoji}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <LinearGradient
+              colors={["#000", "transparent"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 20 }}
+              pointerEvents="none"
+            />
+            <LinearGradient
+              colors={["transparent", "#000"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 20 }}
+              pointerEvents="none"
+            />
+          </View>
+        </View>
+          </>
+        )}
+
         {/* Controls. Wraps so a long guest sign-in label drops above Leave
             instead of pushing both buttons off the screen edges. */}
         <View
@@ -1102,11 +1124,11 @@ const LiveStageModal: React.FC = () => {
             flexDirection: "row",
             flexWrap: "wrap",
             alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 24,
-            paddingBottom: 24,
-            paddingTop: 12,
-            gap: 16,
+            justifyContent: "flex-start",
+            paddingHorizontal: 16,
+            paddingBottom: 16,
+            paddingTop: 10,
+            gap: 10,
           }}
         >
           {canSpeak && (
@@ -1115,9 +1137,9 @@ const LiveStageModal: React.FC = () => {
               accessibilityRole="button"
               accessibilityLabel={isMuted ? t("live.unmuteMic") : t("live.muteMic")}
               style={{
-                width: 56,
-                height: 56,
-                borderRadius: 16,
+                width: 48,
+                height: 48,
+                borderRadius: 24,
                 // Both states were the same key with a different glyph, so
                 // nothing at a glance said whether the room could hear you.
                 // Muted is now red, as on web; live keeps the theme's control
@@ -1142,9 +1164,9 @@ const LiveStageModal: React.FC = () => {
                 alignItems: "center",
                 gap: 8,
                 paddingHorizontal: 20,
-                minHeight: 56,
+                minHeight: 48,
                 flexShrink: 1,
-                borderRadius: 16,
+                borderRadius: 24,
                 backgroundColor: "rgba(255,255,255,0.08)",
                 borderWidth: 1,
                 borderColor: "rgba(255,255,255,0.12)",
@@ -1168,9 +1190,9 @@ const LiveStageModal: React.FC = () => {
               accessibilityState={{ selected: hasRaisedHand }}
               accessibilityLabel={hasRaisedHand ? t("stages.lowerHand") : t("stages.raiseHand")}
               style={{
-                width: 56,
-                height: 56,
-                borderRadius: 16,
+                width: 48,
+                height: 48,
+                borderRadius: 24,
                 // Solid key while the hand is up, the same fill as the host's End button.
                 backgroundColor: hasRaisedHand ? "#F4F4F5" : "rgba(255,255,255,0.08)",
                 borderWidth: hasRaisedHand ? 0 : 1,
@@ -1190,9 +1212,9 @@ const LiveStageModal: React.FC = () => {
               onPress={() => requireAuth(() => setTipOpen(true))}
               accessibilityLabel={t("tip.toCreator", { name: currentSpace.host_username || t("stages.roleHost") })}
               style={{
-                width: 56,
-                height: 56,
-                borderRadius: 16,
+                width: 48,
+                height: 48,
+                borderRadius: 24,
                 backgroundColor: "rgba(255,255,255,0.08)",
                 borderWidth: 1,
                 borderColor: "rgba(255,255,255,0.12)",
@@ -1204,26 +1226,50 @@ const LiveStageModal: React.FC = () => {
             </TouchableOpacity>
           )}
 
+          {/* Reactions: the heart opens the emoji strip above the bar. */}
+          <TouchableOpacity
+            onPress={() => setShowReactions(v => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showReactions }}
+            accessibilityLabel={t("communities.react")}
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 24,
+              backgroundColor: showReactions ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)",
+              borderWidth: 1,
+              borderColor: "rgba(255,255,255,0.12)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon name="Heart" size={21} color="rgba(255,255,255,0.85)" />
+          </TouchableOpacity>
+
+          <View style={{ flex: 1, minWidth: 8 }} />
+
           <TouchableOpacity
             onPress={isHostRole ? () => confirmEndStage(t, spaceTitle, endSpace) : leaveSpace}
+            accessibilityRole="button"
             style={{
               flexDirection: "row",
               alignItems: "center",
               gap: 8,
-              paddingHorizontal: 24,
-              height: 56,
-              borderRadius: 16,
-              backgroundColor: isHostRole ? "#F4F4F5" : "rgba(255,255,255,0.15)",
-              borderWidth: isHostRole ? 0 : 1,
-              borderColor: "rgba(255,255,255,0.4)",
+              paddingHorizontal: 18,
+              height: 48,
+              borderRadius: 24,
+              backgroundColor: "rgba(255,90,90,0.12)",
+              borderWidth: 1,
+              borderColor: "rgba(255,90,90,0.28)",
             }}
           >
-            <Icon name={isHostRole ? "X" : "LogOut"} size={18} color={isHostRole ? "#09090B" : "#F4F4F5"} />
-            <Text style={{ color: isHostRole ? "#09090B" : "#F4F4F5", fontWeight: "600", fontSize: 14 }}>
+            <Icon name={isHostRole ? "X" : "LogOut"} size={17} color="#FF8A8A" />
+            <Text style={{ color: "#FF8A8A", fontWeight: "700", fontSize: 14 }}>
               {isHostRole ? t("stages.endStage") : t("stages.leaveStage")}
             </Text>
           </TouchableOpacity>
         </View>
+
         </KeyboardAvoidingView>
       </View>
       <WhenOpened open={tipOpen}>
