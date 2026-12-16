@@ -40,7 +40,7 @@ jest.mock('../../libs/deeplink.events', () => ({
 }));
 
 import { getStateFromPath as defaultGetStateFromPath } from '@react-navigation/native';
-import { closeProfileSheetForLink, emitProfileDeepLink } from '../../libs/deeplink.events';
+import { closeProfileSheetForLink, emitProfileDeepLink, emitStageDeepLink } from '../../libs/deeplink.events';
 import linkingConfig, { ShareLinks, parseDeepLink } from '../../navigation/linking.config';
 import * as Linking from 'expo-linking';
 import { clearSignInPageOpened, markSignInPageOpened, takeHeldCallback } from '../../libs/oauth-cold-start';
@@ -191,6 +191,20 @@ describe('getStateFromPath — one-segment paths', () => {
     const screens = (linkingConfig.config as any).screens.App.screens;
     expect(screens.WorkJobDetail.path).toBe('bounty/:jobId');
     expect(screens.WorkEdit.path).toBe('bounty/:jobKey/edit');
+  });
+});
+
+describe('shared media', () => {
+  it('keeps the exact moment, reply mode and station', () => {
+    const media = (path: string) => resolve(path).routes[0].state.routes[0].state.routes[0].params.sharedMedia;
+    const id = 'a'.repeat(24);
+    expect(media('/app/moment/' + id + '?reply=1')).toEqual({ kind: 'moment', id, reply: true });
+    const station = '01234567-89ab-cdef-0123-456789abcdef';
+    expect(media('/app/music?station=' + station)).toEqual({ kind: 'station', id: station });
+  });
+  it('carries quote times into recordings', () => {
+    resolve('/stages/12?t=41');
+    expect(emitStageDeepLink).toHaveBeenCalledWith({ shortId: 12, startSeconds: 41 });
   });
 });
 

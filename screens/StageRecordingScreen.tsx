@@ -188,6 +188,7 @@ export default function StageRecordingScreen() {
             {!!space.recording_url && (
               <StageRecordingPlayer
                 spaceId={space.id}
+                startSeconds={params.startSeconds}
                 recordingUrl={space.recording_url}
                 title={space.title}
                 startedAt={space.started_at}
