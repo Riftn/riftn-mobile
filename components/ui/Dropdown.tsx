@@ -5,7 +5,7 @@ import { View, Text, TouchableOpacity, TextInput, FlatList } from "react-native"
 import Ionicons from "@expo/vector-icons/Ionicons";
 import GlassModal from "./GlassModal";
 import { SheetScrollView } from "./DraggableSheet";
-import { colors } from "../../theme/colors";
+import { useAppTheme } from "../../context/ThemeContext";
 import { FIELD_TEXT } from "../../theme/inputs";
 
 export type DropdownOption = { label: string; value: string; disabled?: boolean };
@@ -32,6 +32,8 @@ const Dropdown: React.FC<Props> = ({
   darkMenu = false,
 }) => {
   const { t } = useTranslation();
+  const { theme, colors } = useAppTheme();
+  const scroller = theme === "scroller";
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useSurfaceDraft("components/ui/Dropdown.tsx:query", "", JSON.stringify(options.map(option => option.value)));
 
@@ -97,6 +99,12 @@ const Dropdown: React.FC<Props> = ({
               keyExtractor={(item) => item.value}
               renderItem={({ item }) => (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: value === item.value, disabled: !!item.disabled }}
+                  style={scroller ? {
+                    minHeight: 48, marginVertical: 2, borderRadius: 12, borderBottomWidth: 0,
+                    backgroundColor: item.value === value ? colors.accent + "1F" : "transparent",
+                  } : undefined}
                   disabled={!!item.disabled}
                   onPress={() => {
                     if (item.disabled) return;
@@ -106,11 +114,11 @@ const Dropdown: React.FC<Props> = ({
                     item.disabled ? "opacity-50" : ""
                   }`}
                 >
-                  <Text className={item.disabled ? "text-theme-neutrals-500" : "text-white"}>
+                  <Text style={scroller ? { flex: 1, marginRight: 8, fontWeight: item.value === value ? "600" : "400" } : undefined} className={item.disabled ? "text-theme-neutrals-500" : "text-white"}>
                     {item.label}
                   </Text>
                   {item.value === value ? (
-                    <Ionicons name="checkmark" size={16} color="#F4F4F5" />
+                    <Ionicons name="checkmark" size={16} color={scroller ? colors.accent : "#F4F4F5"} />
                   ) : null}
                 </TouchableOpacity>
               )}

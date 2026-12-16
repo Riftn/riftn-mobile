@@ -9,7 +9,10 @@ import ChromeSurface from './ChromeSurface';
  * with the page, like the DM composer, as on phone web).
  */
 export default function ThemeSurface({ radius = 0, material = true }: { radius?: number; material?: boolean }) {
-  const { colors, skin } = useAppTheme();
+  const { colors, skin, theme } = useAppTheme();
+  if (theme === 'scroller' && material) {
+    return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.card, borderRadius: radius }]} />;
+  }
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: skin?.page ?? colors?.background ?? '#010305', borderRadius: radius, overflow: 'hidden' }]}>
     {material ? <ChromeSurface radius={radius} /> : null}
   </View>;
