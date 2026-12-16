@@ -3010,7 +3010,7 @@ export default function UploadScreen() {
           web's first PostAccessToggles row. Off by default, so a first
           post needs no wallet at all. */}
       {!isQuoteMode && DIGITAL_PURCHASES_ENABLED && (
-        <View className="flex-row items-center justify-between py-3">
+        <TouchableOpacity accessible={false} disabled={mintRequired} onPress={() => handleSetShouldMint(!effectiveShouldMint)} className="flex-row items-center justify-between py-3">
           <View className="flex-row items-center flex-1 mr-3">
             <Icon name="Coins" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("upload.mintPost")}</Text>
@@ -3024,12 +3024,12 @@ export default function UploadScreen() {
               </Text>
             ) : null}
           </View>
-          <CustomSwitch
+          <CustomSwitch accessibilityLabel={t("upload.mintPost")}
             value={effectiveShouldMint}
             onValueChange={handleSetShouldMint}
             disabled={mintRequired}
           />
-        </View>
+        </TouchableOpacity>
       )}
       {!isQuoteMode && DIGITAL_PURCHASES_ENABLED && effectiveShouldMint && (
         <MintHomeAllowance style={{ marginLeft: 30, marginTop: -6, marginBottom: 4 }} />
@@ -3039,16 +3039,16 @@ export default function UploadScreen() {
           rest — same rule as web's PostAccessToggles. Non-video
           quotes can't carry a title, so the switch hides there. */}
       {!isQuoteMode && !isLiveMode && !hasVideoOrAudio && (
-        <View className="flex-row items-center justify-between py-3">
+        <TouchableOpacity accessible={false} onPress={() => handleToggleTitle(!showTitle)} className="flex-row items-center justify-between py-3">
           <View className="flex-row items-center">
             <Icon name="Type" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("features.titleLabel")}</Text>
           </View>
-          <CustomSwitch
+          <CustomSwitch accessibilityLabel={t("features.titleLabel")}
             value={showTitle}
             onValueChange={handleToggleTitle}
           />
-        </View>
+        </TouchableOpacity>
       )}
 
       <View className="py-3">
@@ -3098,7 +3098,7 @@ export default function UploadScreen() {
               <Icon name="Users" size={18} color="#fff" />
               <Text className="text-white text-sm ml-3">{t("upload.community")}</Text>
             </TouchableOpacity>
-            <CustomSwitch
+            <CustomSwitch accessibilityLabel={t("upload.community")}
               value={!!selectedCommunity}
               onValueChange={(v) =>
                 v ? setCommunityOpen(true) : handleClearCommunity()
@@ -3131,7 +3131,7 @@ export default function UploadScreen() {
           creator the public feed; this one has the same problem
           pointing the other way, so it confirms before it arms.
           Turning it back off is free. */}
-      <TouchableOpacity
+      <TouchableOpacity accessible={false}
         onPress={() => (isForKids ? setIsForKids(false) : setForKidsConfirmOpen(true))}
         activeOpacity={0.7}
         className="flex-row items-center justify-between py-3"
@@ -3145,7 +3145,7 @@ export default function UploadScreen() {
             </Text>
           ) : null}
         </View>
-        <CustomSwitch
+        <CustomSwitch accessibilityLabel={t("upload.madeForKids")}
           value={isForKids}
           onValueChange={(v) => (v ? setForKidsConfirmOpen(true) : setIsForKids(false))}
         />
@@ -3169,7 +3169,7 @@ export default function UploadScreen() {
       {/* Shop — the creator's affiliate / shop link board. Tapping the
           row anywhere opens the editor, including when it is already
           on, so "add another link" is one tap rather than off-then-on. */}
-      <TouchableOpacity
+      <TouchableOpacity accessible={false}
         activeOpacity={0.7}
         onPress={() => setShopSheetVisible(true)}
         className="flex-row items-center justify-between py-3"
@@ -3183,7 +3183,7 @@ export default function UploadScreen() {
             </Text>
           ) : null}
         </View>
-        <CustomSwitch
+        <CustomSwitch accessibilityLabel={t("upload.shop")}
           value={shopRows > 0}
           /* Turning it on opens the editor rather than writing an
              empty board — a switch that goes green and does nothing
@@ -3231,15 +3231,15 @@ export default function UploadScreen() {
       )}
 
       {canOfferLyrics && (
-        <View className="flex-row items-center justify-between py-3">
+        <TouchableOpacity accessible={false} onPress={() => setAllowLyricSongs(!allowLyricSongs)} className="flex-row items-center justify-between py-3">
           <View className="flex-1 mr-3">
             <Text className="text-white text-sm">{t("musicSheet.lyrics")}</Text>
             <Text className="text-theme-neutrals-500 text-xs">
               {_copy("lyricSongs.allow", { defaultValue: "Allow others to make and post AI songs with these words, crediting you." })}
             </Text>
           </View>
-          <CustomSwitch value={allowLyricSongs} onValueChange={setAllowLyricSongs} />
-        </View>
+          <CustomSwitch accessibilityLabel={t("musicSheet.lyrics")} value={allowLyricSongs} onValueChange={setAllowLyricSongs} />
+        </TouchableOpacity>
       )}
 
       {!isLiveMode && visibility === "public" && (
@@ -3289,7 +3289,7 @@ export default function UploadScreen() {
       )}
 
       {MATURE_CONTENT_ENABLED && (
-        <View className="flex-row items-center justify-between py-3">
+        <TouchableOpacity accessible={false} onPress={() => setIsMature(!isMature)} className="flex-row items-center justify-between py-3">
           <View className="flex-row items-center flex-1 mr-3">
             <Icon name="EyeOff" size={18} color="#fff" />
             <Text className="text-white text-sm ml-3">{t("upload.matureContent")}</Text>
@@ -3297,8 +3297,8 @@ export default function UploadScreen() {
               <Text className="text-theme-neutrals-500 text-xs ml-2 flex-1" numberOfLines={1}>{_copy("copy.214371ade41e", { defaultValue: "(not shown on the public feed)" })}</Text>
             ) : null}
           </View>
-          <CustomSwitch value={isMature} onValueChange={setIsMature} />
-        </View>
+          <CustomSwitch accessibilityLabel={t("upload.matureContent")} value={isMature} onValueChange={setIsMature} />
+        </TouchableOpacity>
       )}
     </View>
   ) : <View style={{ height: 172 }} />;
@@ -3738,13 +3738,13 @@ export default function UploadScreen() {
                           edit would flatten an animated GIF to one frame, so GIFs get none. */}
                       {PhotoStudio && !isGifAsset(img) && (
                         <TouchableOpacity
-                          onPress={() => setImageEdit({ index: idx, tab: "looks" })}
-                          className={`absolute bottom-2 right-2 flex-row items-center px-2.5 h-7 rounded-full dark-surface ${img.studio ? "bg-white" : "bg-black/70"}`}
+                          onPress={() => setImageEdit({ index: idx, tab: "crop" })}
+                          className={`absolute bottom-2 right-2 flex-row items-center px-2.5 h-8 rounded-[10px] dark-surface ${img.studio ? "bg-white" : "bg-black/70"}`}
                           hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                           accessibilityRole="button"
                           accessibilityLabel={t("upload.editPhoto", { defaultValue: "Edit photo {{n}}", n: idx + 1 })}
                         >
-                          <Icon name="SlidersHorizontal" size={13} color={img.studio ? "#000" : "#fff"} />
+                          <Icon name="Pencil" size={13} color={img.studio ? "#000" : "#fff"} />
                           <Text style={{ color: img.studio ? "#000" : "#fff", fontSize: 12, fontWeight: "600", marginLeft: 5 }}>
                             {img.studio ? t("upload.edited", { defaultValue: "Edited" }) : t("upload.edit", { defaultValue: "Edit" })}
                           </Text>

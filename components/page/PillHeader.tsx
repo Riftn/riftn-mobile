@@ -43,10 +43,10 @@ const PILL_ACTION = {
   backgroundColor: "transparent",
   borderWidth: 0,
   width: "auto",
-  minWidth: 34,
+  minWidth: 36,
   paddingHorizontal: 6,
-  height: 34,
-  borderRadius: 10,
+  height: 36,
+  borderRadius: 12,
   alignItems: "center",
   justifyContent: "center",
 } as const;
@@ -70,6 +70,7 @@ function asPillActions(node: React.ReactNode): React.ReactNode {
       const style = el.props.style;
       return React.cloneElement(el, {
         className: undefined,
+        hitSlop: el.props.hitSlop ?? { top: 4, bottom: 4, left: 2, right: 2 },
         style: typeof style === "function"
           ? (state: unknown) => [style(state), PILL_ACTION]
           : [style, PILL_ACTION],

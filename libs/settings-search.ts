@@ -57,6 +57,21 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
 
   // Appearance
   { tab: 'appearance', anchor: 'theme', label: 'Theme', labelKey: 'settings.theme', keywords: 'minimal look style dark black square flat cosmic hazy nights swarms lava lamp winter war osaka jungle background animated' },
+  { tab: 'appearance', anchor: 'auto-translate', label: 'Auto-translate', labelKey: 'autoTranslate.title', keywords: 'translate auto-translate automatic off on original language translation' },
+  { tab: 'appearance', anchor: 'read-languages', label: 'Languages I read', labelKey: 'readLanguages.title', keywords: 'translate auto-translate skip don\'t translate original languages read speak fluent' },
+  { tab: 'appearance', anchor: 'feed-separator', label: 'Bento cards', labelKey: 'settings.feedSeparatorBento', keywords: 'bento cards line divider separator borders spacing posts feed chat messages inbox plain list' },
+  { tab: 'appearance', anchor: 'feed-post-backgrounds', label: 'Post backgrounds in feeds', labelKey: 'feedPostBg.title', keywords: 'post background backdrop text posts home feed profile colour wallpaper' },
+  { tab: 'appearance', anchor: 'post-heart', label: 'Heart button on posts', labelKey: 'settings.postHeart', keywords: 'heart reaction like love posts shorts' },
+  { tab: 'appearance', anchor: 'share-icon', label: 'Share icon', labelKey: 'settings.shareIcon', keywords: 'share button classic distribute' },
+  { tab: 'appearance', anchor: 'bottom-bar-colour', label: 'Bottom bar colour', labelKey: 'settings.navBarColour', keywords: 'bottom bar nav navigation menu tab bar gold golden colour color glow yellow' },
+  { tab: 'appearance', anchor: 'bottom-bar-shrink', label: 'Shrink bottom bar on scroll', labelKey: 'settings.navShrink', keywords: 'navigation fold collapse small compact home button scrolling' },
+  { tab: 'appearance', anchor: 'bottom-bar-middle', label: 'Middle button', labelKey: 'settings.navCentre', keywords: 'bottom bar middle centre center button plus create camera photo icon' },
+  { tab: 'appearance', anchor: 'post-landing', label: 'After you post', labelKey: 'settings.postLanding', keywords: 'animation post ghost morph pill drop motion' },
+  { tab: 'appearance', anchor: 'chat-text-size', label: 'Chat text size', labelKey: 'settings.chatTextSize', keywords: 'font size bigger larger text zoom accessibility vision read chat messages small' },
+  { tab: 'appearance', anchor: 'chat-own-bubble', label: 'Bubbles for my messages in Public Chat', labelKey: 'settings.chatOwnBubble', keywords: 'chat bubble own messages mine general public global colour highlight box card' },
+  { tab: 'appearance', anchor: 'chat-delete-choice', label: 'When you delete a message', labelKey: 'settings.chatDeleteChoice', keywords: 'delete message chat dm remove for me everyone both remember choice ask' },
+  { tab: 'appearance', anchor: 'chat-reaction-style', label: 'Reactions in chat', labelKey: 'settings.chatReactionStyle', keywords: 'reaction emoji animation motion fly pop burst off chat dm live moving animate' },
+  { tab: 'appearance', anchor: 'shorts', label: 'Shorts', labelKey: 'settings.shortsEnabled', keywords: 'shorts tab hide short videos' },
   { tab: 'appearance', anchor: 'messages-pills', label: 'Pill tabs in Messages', labelKey: 'settings.messagesPills', keywords: 'messages inbox chat list tabs pills chips filled black white round unread badge count redesign clean' },
   { tab: 'appearance', anchor: 'theme-color', label: 'Theme Color', labelKey: 'settings.themeColor', keywords: 'hue colour color accent brand rainbow tint' },
   { tab: 'appearance', anchor: 'login-look', label: 'Sign-in screen', labelKey: 'settings.loginLook.title', keywords: 'login sign in screen logo animation look tube tv vhs led wall hologram neon glow 3d flat plain retro scan lines slogan' },
@@ -76,6 +91,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
 
   // Notifications
   { tab: 'notifications', anchor: 'master-controls', label: 'Master controls', labelKey: 'settings.masterControls', keywords: 'push in-app enable disable all' },
+  { tab: 'notifications', anchor: 'muted-notification-accounts', label: 'Muted accounts', labelKey: 'notifications.mutedAccounts', keywords: 'alerts unmute silence muted users accounts' },
   { tab: 'notifications', anchor: 'notify-engagement', label: 'Engagement', labelKey: 'settings.categoryEngagement', keywords: 'likes reactions comments replies' },
   { tab: 'notifications', anchor: 'notify-liked-request-completion', label: 'Notify me when a liked request is completed.', labelKey: 'settings.notifyLikedRequestCompletion', keywords: 'build feature shipped request alert' },
   { tab: 'notifications', anchor: 'private-message-push-only', label: 'Private messages: push only', labelKey: 'settings.privateMessagePushOnly', keywords: 'direct message dm alerts inbox history' },

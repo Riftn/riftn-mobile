@@ -52,6 +52,7 @@ export const navOrderId = (labelKey: string) => SHARED_IDS[labelKey] ?? labelKey
 export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
   // Activity became the Market's Activity tab.
   "nav.activity": navOrderId("nav.market"),
+  "nav.market": navOrderId("nav.market"),
 };
 
 /** The id to keep for a saved id: its new home if the row was retired. */
@@ -140,6 +141,7 @@ export function saveNavOrder(surface: NavOrderSurface, visible: string[], defaul
 }
 
 export function toggleHomeShortcut(id: string, wallet?: string | null) {
+  id = liveNavId(id);
   const previous = getNavOrder("home");
   const next = previous.includes(id) ? previous.filter(pin => pin !== id) : [...previous, id];
   writeNavOrder("home", next);
@@ -160,10 +162,10 @@ export function resetNavOrder(surface: NavOrderSurface, wallet?: string | null) 
 export function applyNavOrder<T>(items: T[], order: string[], idOf: (item: T) => string): T[] {
   if (!order.length) return items;
   const byId = new Map<string, T>();
-  items.forEach((item) => byId.set(idOf(item), item));
+  items.forEach((item) => byId.set(liveNavId(idOf(item)), item));
   const placed: T[] = [];
   const used = new Set<string>();
-  for (const id of order) {
+  for (const id of sanitiseNavOrder(order)) {
     const item = byId.get(id);
     if (item !== undefined && !used.has(id)) {
       placed.push(item);
@@ -172,7 +174,7 @@ export function applyNavOrder<T>(items: T[], order: string[], idOf: (item: T) =>
   }
   if (used.size === items.length) return placed;
   items.forEach((item, index) => {
-    const id = idOf(item);
+    const id = liveNavId(idOf(item));
     if (used.has(id)) return;
     let at = 0;
     for (let i = index - 1; i >= 0; i -= 1) {
@@ -190,7 +192,8 @@ export function applyNavOrder<T>(items: T[], order: string[], idOf: (item: T) =>
 
 /** The full list to save after a drag; hidden ids keep their place. */
 export function mergeNavOrder(previous: string[], visible: string[]): string[] {
-  const result = [...visible];
+  previous = sanitiseNavOrder(previous);
+  const result = [...sanitiseNavOrder(visible)];
   const inResult = new Set(result);
   previous.forEach((id, index) => {
     if (inResult.has(id)) return;

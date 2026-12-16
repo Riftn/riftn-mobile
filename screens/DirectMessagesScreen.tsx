@@ -41,6 +41,8 @@ import { PUBLIC_CHAT_PREF_ID, roomChatId } from "../services/dm/dm.api";
 import { useQuery } from "@tanstack/react-query";
 import type { Community } from "../types/community";
 import DMSettingsModal from "../components/DM/DMSettingsModal";
+import { ChatTextSizePicker } from "../components/LiveChat/ChatTextSizeButton";
+import { useDmMute } from "../libs/dmMute";
 import DMSettingsMenu from "../components/DM/DMSettingsMenu";
 import ConversationItem from "../components/DM/ConversationItem";
 import { MessageMenuHost, useMessageMenu } from "../components/Chat/MessageMenuHost";
@@ -89,14 +91,15 @@ const renderPullScroll = (props: React.ComponentProps<typeof PullRefreshScrollVi
 
 // Cards sit apart; no divider lines (design B).
 const SEARCH_ACTION = { width: 28, height: 28, borderRadius: 6, alignItems: "center", justifyContent: "center" } as const;
-const TOOL_INK = "#D4D4D8";
-const TOOL = { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" } as const;
-const TOOL_FILL = { width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.08)" } as const;
+const LIGHT_TOOL = { backgroundColor: "rgba(0,0,0,0.08)" } as const;
+const TOOL = { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.08)" } as const;
+const TOOL_HIT = { left: 3, right: 3, top: 4, bottom: 4 } as const;
 
 const DirectMessagesInner: React.FC = () => {
   usePerfProbe("DirectMessages");
   const { t } = useTranslation();
-  const { theme } = useAppTheme();
+  const { theme, isLight } = useAppTheme();
+  const toolInk = isLight ? "#27272A" : "#D4D4D8";
   const titleIconUrl = themeIconUrl(theme, 'messages');
   const searchField = useSearchFieldMaterial();
   const navigation = useNavigation<any>();
@@ -163,7 +166,8 @@ const DirectMessagesInner: React.FC = () => {
     seeReactions(roomChatId(c.id));
     navigation.navigate(ScreenNames.CommunityDetail as any, { slug: c.slug, tab: "chat", ...(invite ? { invite: true } : {}) });
   }, [navigation, chatPrefs, updateChatPref, seeReactions]);
-  const [dnd, setDnd] = useState(false);
+  const { muted: dnd, setMuted, disabled: dndDisabled } = useDmMute();
+  const [sizeVisible, setSizeVisible] = useState(false);
   const [newDmVisible, setNewDmVisible] = useState(false);
   const [dmSettingsVisible, setDmSettingsVisible] = useState(false);
 
@@ -305,7 +309,7 @@ const DirectMessagesInner: React.FC = () => {
 
   const openMenu = useCallback(() => setMenuVisible(true), []);
   const closeMenu = useCallback(() => setMenuVisible(false), []);
-  const toggleDnd = useCallback(() => setDnd((p) => !p), []);
+  const toggleDnd = () => { void setMuted(!dnd); };
   const openNewDM = useCallback(() => {
     closeMenu();
     setNewDmVisible(true);
@@ -966,25 +970,25 @@ const DirectMessagesInner: React.FC = () => {
             <Text className="flex-1 text-theme-neutrals-100" style={{ fontSize: 30, fontWeight: "800", letterSpacing: -0.6 }} numberOfLines={1}>
               {t("messages.title")}
             </Text>
-            <View testID="dm-top-tools" style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <TouchableOpacity testID="dm-tool-menu" onPress={openMenu} style={[TOOL, TOOL_FILL, picking && { backgroundColor: "rgba(255,255,255,0.16)" }]} hitSlop={4}
-                accessibilityRole="button" accessibilityLabel={t("settings.title")}>
-                <Icon name="SlidersHorizontal" size={18} color={TOOL_INK} />
+            <View testID="dm-top-tools" style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 4, paddingHorizontal: 3 }}>
+              <TouchableOpacity testID="dm-tool-menu" onPress={openMenu} style={[TOOL, isLight && LIGHT_TOOL, picking && { backgroundColor: isLight ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.16)" }]} hitSlop={TOOL_HIT}
+                accessibilityRole="button" accessibilityLabel={t("chatTabs.menu")}>
+                <Icon name="SlidersHorizontal" size={18} color={toolInk} />
               </TouchableOpacity>
-              <TouchableOpacity testID="dm-tool-new" onPress={openNewDM} style={[TOOL, TOOL_FILL]} hitSlop={4}
+              <TouchableOpacity testID="dm-tool-new" onPress={openNewDM} style={[TOOL, isLight && LIGHT_TOOL]} hitSlop={TOOL_HIT}
                 accessibilityRole="button" accessibilityLabel={t("dm.newDm")}>
-                <Icon name="Plus" size={20} color={TOOL_INK} />
+                <Icon name="Plus" size={18} color={toolInk} />
               </TouchableOpacity>
             </View>
           </View>
           <View testID="dm-search-row" className="flex-row items-center" style={[{ height: 40, borderRadius: 12, marginHorizontal: 16, marginTop: 6 }, searchField.surface]}>
             <View className="pl-3 pr-2"><Icon name="Search" size={16} color="#71717A" /></View>
             <DeferredTextInput ref={searchInputRef} value={query} onChangeText={setQuery}
-              placeholder={t("messages.searchConversations")} placeholderTextColor="#71717A"
-              className="flex-1 text-white text-sm" returnKeyType="search" style={[FIELD_TEXT, SEARCH_INPUT_CLEAR]} onFocus={searchField.onFocus} onBlur={searchField.onBlur} />
+              accessibilityLabel={t("messages.searchConversations")} placeholder={t("messages.searchConversations")} placeholderTextColor="#71717A"
+              className="flex-1 text-white text-[15px]" returnKeyType="search" style={[FIELD_TEXT, SEARCH_INPUT_CLEAR]} onFocus={searchField.onFocus} onBlur={searchField.onBlur} />
             {!!query && (
               <TouchableOpacity testID="dm-search-close" onPress={clearSearch} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }} hitSlop={4}
-                accessibilityRole="button" accessibilityLabel={t("common.close")}>
+                accessibilityRole="button" accessibilityLabel={t("common.clear")}>
                 <Icon name="X" size={16} color="#A1A1AA" />
               </TouchableOpacity>
             )}
@@ -1088,8 +1092,13 @@ const DirectMessagesInner: React.FC = () => {
           onRefresh={() => { closeMenu(); void refreshContacts(); }}
           onOpenDmSettings={openDmSettings}
           dnd={dnd}
-          onToggleDnd={toggleDnd}
+          onToggleDnd={myAddress ? toggleDnd : undefined}
+          dndDisabled={dndDisabled}
+          picking={picking}
+          refreshing={!!contactsLoading}
+          onTextSize={() => { closeMenu(); setSizeVisible(true); }}
         />
+        {sizeVisible && <ChatTextSizePicker visible onClose={() => setSizeVisible(false)} />}
 
 
         <CreateCommunitySheet

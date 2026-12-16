@@ -2246,7 +2246,7 @@
     "messagesShowCountDesc": "Voir combien de messages sont non lus au lieu du simple halo",
     "chatSection": "Discussion",
     "doNotDisturb": "Ne pas déranger",
-    "doNotDisturbDesc": "Couper toutes les notifications de messages",
+    "doNotDisturbDesc": "Couper les alertes de messages lorsque l’application est ouverte",
     "postVisibilityNote": "Modifier ceci mettra à jour la visibilité de toutes vos publications existantes et définira la valeur par défaut pour les nouvelles.",
     "allPostsPrivate": "Toutes les publications en privé",
     "allPostsPublic": "Toutes les publications en public",
@@ -9670,6 +9670,7 @@
     "viewReposts": "Afficher les reposts"
   },
   "dm": {
+    "trayAsk": "Demander à @assistant",
     "videoNotePlay": "Lire la note vidéo",
     "videoNotePause": "Mettre la note vidéo en pause",
     "videoNoteFailed": "Cette note vidéo ne peut pas être lue",
@@ -19765,6 +19766,7 @@
     "linkTo": "Lier {{name}}"
   },
   "chatTabs": {
+    "menu": "Options de discussion",
     "groupChats": "Discussions de groupe",
     "groupsHideHint": "Masquer les discussions de groupe de cette liste",
     "groupsShowHint": "Afficher les discussions de groupe dans cette liste",
