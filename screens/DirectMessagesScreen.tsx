@@ -985,7 +985,7 @@ const DirectMessagesInner: React.FC = () => {
             <View className="pl-3 pr-2"><Icon name="Search" size={16} color="#71717A" /></View>
             <DeferredTextInput ref={searchInputRef} value={query} onChangeText={setQuery}
               accessibilityLabel={t("messages.searchConversations")} placeholder={t("messages.searchConversations")} placeholderTextColor="#71717A"
-              className="flex-1 text-white text-[15px]" returnKeyType="search" style={[FIELD_TEXT, SEARCH_INPUT_CLEAR]} onFocus={searchField.onFocus} onBlur={searchField.onBlur} />
+              className="flex-1 text-white text-[16px]" returnKeyType="search" style={[FIELD_TEXT, SEARCH_INPUT_CLEAR]} onFocus={searchField.onFocus} onBlur={searchField.onBlur} />
             {!!query && (
               <TouchableOpacity testID="dm-search-close" onPress={clearSearch} style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }} hitSlop={4}
                 accessibilityRole="button" accessibilityLabel={t("common.clear")}>
