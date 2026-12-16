@@ -191,6 +191,7 @@ import { savePost } from "../../services/feed.service";
 import { quoteTargetId } from "../../libs/quoteComposer";
 import { toggleRepost } from "../../services/repost.service";
 import { WEBSITE_LINK } from "../../config";
+import { ShareLinks } from "../../navigation/linking.config";
 import env from "../../config/env";
 import type { UnifiedFeedItem } from "../../services/feed.unified.service";
 import type { AIPostContext } from "../../services/ai.service";
@@ -1480,7 +1481,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     // A post with a readable slug (first ten words) shares as that link.
     const articleSlug = (item as any).articleSlug;
     if (typeof articleSlug === "string" && articleSlug) {
-      return `${WEBSITE_LINK || ""}/app/post/${articleSlug}`;
+      return tokenId != null ? ShareLinks.stream(tokenId, articleSlug) : ShareLinks.post(articleSlug);
     }
     const newPostId = (item as any).newPostId;
     if (rawStatus === "signed" && newPostId != null) {

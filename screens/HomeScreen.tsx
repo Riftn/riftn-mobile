@@ -30,6 +30,7 @@ import InfiniteVideoFeed, { type InfiniteVideoFeedHandle } from "../components/H
 import { HomeShortcuts } from "../components/Home/AppDrawer";
 import { FrostPage } from "../components/theme/CardFrost";
 import { TodayBarScroll } from "../components/Stories/TodayBar";
+import SharedMediaLink from "../components/SharedMediaLink";
 import StoryShelf, { StoryShelfWarm } from "../components/Stories/StoryShelf";
 import HomeImageGrid, { type HomeImageGridHandle } from "../components/Home/HomeImageGrid";
 import ImageFeedDrawer, { type ImageFeedDrawerHandle } from "../components/Home/ImageFeedDrawer";
@@ -1550,6 +1551,7 @@ function StandardHomeScreen() {
     <View className="flex-1">
       {/* Moments load with the first feed page, not after it paints. */}
       <StoryShelfWarm />
+      <SharedMediaLink />
       {(island && islandMenuOpen) || (theme === 'system' && filterPanelVisible) ? (
         // A tap anywhere outside the menu closes it, and does nothing else.
         <Pressable
