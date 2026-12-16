@@ -540,6 +540,9 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = useWindowDimensions();
   const { isMinimal, skin, theme, isLight, themeChoice } = useAppTheme();
   const colourful = themeChoice === "colourful";
+  const panelShadow = colourful
+    ? "inset 0 1px 0 rgba(255,255,255,0.07), 0 6px 16px rgba(7,3,30,0.32)"
+    : undefined;
   // Settings > Post separator > Thin line: no bento, one line between posts,
   // and the content moves out to where the bento's edge was. Only where the
   // card would otherwise be a bento.
@@ -2869,7 +2872,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             borderBottomWidth: hideDivider ? 0 : 1, borderBottomColor: isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)',
           } : skin ? [skin.card, { padding: 12, marginVertical: 6 }, frosted && { backgroundColor: 'transparent' }] : {
             borderWidth: 1, borderColor: colourful ? '#57468d' : isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)', borderRadius: FEED_BENTO_RADIUS,
-            backgroundColor: colourful ? '#211a50' : theme === 'system' ? 'transparent' : 'rgba(255,255,255,0.03)',
+            boxShadow: panelShadow,
+            backgroundColor: colourful ? '#1d1745' : theme === 'system' ? 'transparent' : 'rgba(255,255,255,0.03)',
             padding: 12, marginVertical: 6,
           }}
         >
@@ -3466,7 +3470,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
         borderColor: colourful ? '#57468d' : isLight ? LIGHT_BENTO_LINE : 'rgba(255,255,255,0.12)',
         // Transparent also keeps the
         // control-material pass from repainting this card as a grey button.
-        backgroundColor: colourful ? '#211a50' : theme === 'system'
+        boxShadow: panelShadow,
+        backgroundColor: colourful ? '#1d1745' : theme === 'system'
           ? 'transparent'
           : 'rgba(255,255,255,0.03)',
         borderRadius: FEED_BENTO_RADIUS,

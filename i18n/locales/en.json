@@ -649,6 +649,8 @@
     },
     "spot": {
       "views": "{{n}} views",
+      "views_one": "{{n}} view",
+      "views_other": "{{n}} views",
       "listening": "{{n}} listening",
       "moments": "{{n}} Moments",
       "oneMoment": "1 Moment",
@@ -831,6 +833,8 @@
     "text": "Text",
     "typeSomething": "Type something",
     "viewsCount": "{{formatted}} views",
+    "viewsCount_one": "{{formatted}} view",
+    "viewsCount_other": "{{formatted}} views",
     "viewersCount": "{{formatted}} viewers",
     "watchedTimes": "Watched {{formatted}} times",
     "playsShort": "{{formatted}}×",
@@ -2244,6 +2248,8 @@
     "navCentreCameraDesc": "A camera. Tapping it still opens Create",
     "menuLayout": "Menu layout",
     "menuLayoutDesc": "How the menu groups its pages",
+    "tapVibration": "Vibration on taps",
+    "tapVibrationDesc": "A short buzz when you tap the bottom bar and other buttons",
     "menuLayoutTabs": "Tabs",
     "menuLayoutTabsDesc": "One group at a time, with big icons",
     "menuLayoutSections": "Sections",
@@ -2774,7 +2780,7 @@
     "signInTv": "Sign in a TV",
     "signInTvDesc": "Type the code your television is showing",
     "tvApp": "Get the TV app",
-    "tvAppDesc": "Watch Riftn on Android TV, Google TV and Fire TV",
+    "tvAppDesc": "Install Riftn TV 0.4.8 or later for automatic updates",
     "tvRequests": "TV requests",
     "tvRequestsDesc": "Approve tips your television asks you to sign",
     "publicChatAlerts": "Public chat",
@@ -7602,6 +7608,7 @@
     "asSpoken": "As spoken",
     "cancelConfirm": "Cancel \"{{title}}\"? The link stops working.",
     "deleteRecordingConfirm": "Delete this stage recording?",
+    "deleteStageConfirm": "Delete this stage? This can't be undone.",
     "deleteStage": "Delete stage",
     "end": "Hang up",
     "endSpaceConfirm": "End \"{{title}}\"? It comes off the air for everyone.",
@@ -11040,6 +11047,9 @@
     }
   },
   "liveQuality": {
+    "auto": "Auto",
+    "source": "Highest quality",
+    "saver": "Data saver",
     "lighter": "Lighter video (saves data)"
   },
   "liveOverlay": {

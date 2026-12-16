@@ -563,6 +563,8 @@
     "you": "أنت",
     "spot": {
       "views": "{{n}} مشاهدة",
+      "views_one": "{{n}} مشاهدة",
+      "views_other": "{{n}} مشاهدة",
       "listening": "{{n}} يستمعون",
       "moments": "{{n}} لحظات",
       "oneMoment": "لحظة واحدة",
@@ -745,6 +747,8 @@
     "text": "نص",
     "typeSomething": "اكتب شيئًا",
     "viewsCount": "{{formatted}} مشاهدة",
+    "viewsCount_one": "{{formatted}} مشاهدة",
+    "viewsCount_other": "{{formatted}} مشاهدات",
     "viewersCount": "{{formatted}} مشاهدين",
     "watchedTimes": "شاهده {{formatted}} مرات",
     "playsShort": "{{formatted}}×",
@@ -2544,7 +2548,7 @@
     "signInTv": "تسجيل الدخول على تلفاز",
     "signInTvDesc": "اكتب الرمز الظاهر على التلفاز",
     "tvApp": "احصل على تطبيق التلفاز",
-    "tvAppDesc": "شاهد Riftn على Android TV وGoogle TV وFire TV",
+    "tvAppDesc": "ثبّت Riftn TV 0.4.8 أو أحدث للحصول على التحديثات التلقائية",
     "tvRequests": "طلبات التلفاز",
     "tvRequestsDesc": "وافق على الإكراميات التي يطلب التلفاز توقيعها",
     "publicChatAlerts": "دردشة عامة",
@@ -2795,6 +2799,8 @@
     "showFollowCountsDesc": "يعرض عدد متابعيك وعدد من تتابعهم. إيقافه يخفي القائمتين أيضًا.",
     "menuLayout": "تخطيط القائمة",
     "menuLayoutDesc": "كيف تجمع القائمة صفحاتها",
+    "tapVibration": "الاهتزاز عند النقر",
+    "tapVibrationDesc": "اهتزاز قصير عند النقر على الشريط السفلي والأزرار الأخرى",
     "menuLayoutTabs": "تبويبات",
     "menuLayoutTabsDesc": "مجموعة واحدة في كل مرة، بأيقونات كبيرة",
     "menuLayoutSections": "أقسام",
@@ -7438,6 +7444,7 @@
     "asSpoken": "كما تُقال",
     "cancelConfirm": "إلغاء «{{title}}»؟ سيتوقف الرابط عن العمل.",
     "deleteRecordingConfirm": "حذف تسجيل هذه الغرفة الصوتية؟",
+    "deleteStageConfirm": "حذف هذه الغرفة الصوتية؟ لا يمكن التراجع عن ذلك.",
     "deleteStage": "حذف الغرفة",
     "end": "إنهاء",
     "endSpaceConfirm": "إنهاء «{{title}}»؟ سيخرج من الهواء للجميع.",
@@ -18104,6 +18111,9 @@
     "watch": "شاهد إعلانًا لدعم هذا المبدع"
   },
   "liveQuality": {
+    "auto": "تلقائي",
+    "source": "أعلى جودة",
+    "saver": "توفير البيانات",
     "lighter": "فيديو أخف (يوفّر البيانات)"
   },
   "liveOverlay": {

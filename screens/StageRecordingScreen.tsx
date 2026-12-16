@@ -17,10 +17,10 @@
 
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import React, { useCallback, useState } from "react";
-import { ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import ScreenHeader from "../components/ScreenHeader";
@@ -39,7 +39,11 @@ import { ScreenNames } from "../navigation/ScreenNames";
 import type { AppStackParamList } from "../navigation/types";
 import { supabase } from "../services/supabase";
 import { radius } from "../theme/radius";
-import type { AudioSpace } from "../hooks/useStages";
+import { sameWallet, type AudioSpace } from "../hooks/useStages";
+import { useStages } from "../context/StageContext";
+import { useAuth } from "../context/AuthContext";
+import { myStagesKeys } from "../hooks/useMyStages";
+import { getStagePlaybackState, stopStageRecording } from "../libs/stage-playback";
 
 import { formatCount } from '../libs/format-count';
 type Route = RouteProp<AppStackParamList, ScreenNames.StageRecording>;
@@ -72,6 +76,39 @@ export default function StageRecordingScreen() {
     if (!space) return;
     Share.share({ message: `🎙️ ${space.title}\n\n${ShareLinks.stage(space)}` }).catch(() => {});
   }, [space]);
+
+  // The host can delete an ended stage from here too, recorded or not.
+  const { deleteEndedSpace } = useStages();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [deleting, setDeleting] = useState(false);
+  const isHost = !!space && space.status === "ended" && sameWallet(space.host_wallet_address, user?.walletAddress || user?.address || "");
+
+  const confirmDelete = useCallback(() => {
+    if (!space || deleting) return;
+    Alert.alert(t("stages.deleteStage"), t(space.recording_url ? "stages.deleteRecordingConfirm" : "stages.deleteStageConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("common.delete"),
+        style: "destructive",
+        onPress: () => {
+          if (getStagePlaybackState().spaceId === space.id) stopStageRecording();
+          setDeleting(true);
+          void deleteEndedSpace(space)
+            .then((ok) => {
+              if (!ok) {
+                Alert.alert(t("common.somethingWentWrong"), t("common.tryAgain"));
+                return;
+              }
+              void queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
+              if (nav.canGoBack()) nav.goBack();
+              else nav.navigate(ScreenNames.Stages);
+            })
+            .finally(() => setDeleting(false));
+        },
+      },
+    ]);
+  }, [space, deleting, t, deleteEndedSpace, queryClient, nav]);
 
   if (!space) {
     return (
@@ -181,6 +218,19 @@ export default function StageRecordingScreen() {
                 <Icon name="Share2" size={16} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
+
+            {isHost && (
+              <TouchableOpacity
+                onPress={confirmDelete}
+                disabled={deleting}
+                style={[styles.wideBtn, styles.deleteBtn, deleting && styles.busy]}
+                accessibilityRole="button"
+                accessibilityLabel={t("stages.deleteStage")}
+              >
+                <Icon name="Trash2" size={15} color="#F87171" />
+                <Text style={styles.deleteText}>{t("stages.deleteStage")}</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </PageSection>
 
@@ -255,4 +305,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.12)",
   },
   btnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
+  deleteBtn: { flex: 0, backgroundColor: "rgba(239,68,68,0.12)" },
+  deleteText: { color: "#F87171", fontSize: 14, fontWeight: "600" },
+  busy: { opacity: 0.5 },
 });

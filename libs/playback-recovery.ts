@@ -6,6 +6,7 @@ type Options = {
   changed: (phase: PlaybackPhase) => void;
   report: (event: string, detail: Record<string, unknown>) => void;
   timeoutMs?: number;
+  rebufferTimeoutMs?: number;
   /**
    * The device is offline right now. A stall or error then waits for the
    * network (spinner, no "unavailable" screen, no retry spent) and `online()`
@@ -68,12 +69,12 @@ export function createPlaybackRecovery(options: Options) {
     clearRetry();
     change('idle');
   };
-  const arm = () => {
+  const arm = (timeout = options.timeoutMs) => {
     if (timer || !allowed()) return;
     timer = setTimeout(() => {
       timer = undefined;
       fail('timeout');
-    }, options.timeoutMs ?? 10_000);
+    }, timeout ?? 10_000);
   };
   const attempt = (reload: boolean) => {
     const ticket = ++generation;
@@ -175,8 +176,9 @@ export function createPlaybackRecovery(options: Options) {
     get waitingForNetwork() { return waitingForNetwork; },
     waiting() {
       if (!allowed()) return;
-      if (phase === 'playing') change('loading');
-      arm();
+      const resuming = phase === 'playing';
+      if (resuming) change('loading');
+      arm(resuming ? options.rebufferTimeoutMs : undefined);
     },
     progress() {
       if (!allowed()) return;

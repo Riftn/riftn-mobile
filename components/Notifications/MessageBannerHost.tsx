@@ -24,7 +24,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../../libs/haptics";
 import Icon from "../ui/Icon";
 import Avatar from "../common/Avatar";
 import { SheetGlassFill } from "../ui/SheetGlass";

@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import * as FileSystem from 'expo-file-system/legacy';
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '../../libs/haptics';
 import { useVoiceRecorder } from '../../hooks/useVoiceRecorder';
 import { runCreatorAudio } from '../../services/creator-audio.service';
 import { enhanceText } from '../../services/ai.service';

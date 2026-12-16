@@ -72,7 +72,7 @@ export interface GiftModalProps {
  * already shows live — so a send in that window is retried with backoff.
  * The DHB moved on-chain either way; this is bookkeeping, never the payment.
  */
-function recordGiftWithRetry(streamId: string, payload: Parameters<typeof recordLiveGift>[1], attempt = 1) {
+export function recordGiftWithRetry(streamId: string, payload: Parameters<typeof recordLiveGift>[1], attempt = 1) {
   recordLiveGift(streamId, payload).catch((e) => {
     if (attempt < 3) {
       setTimeout(() => recordGiftWithRetry(streamId, payload, attempt + 1), attempt === 1 ? 8000 : 20000);
