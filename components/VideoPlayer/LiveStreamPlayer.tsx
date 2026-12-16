@@ -116,6 +116,7 @@ import ShareToDmSheet from "../DM/ShareToDmSheet";
 import { toggleRepost } from "../../services/repost.service";
 import { applyEngagement, isFailedResponse, revertEngagement } from "../../libs/engagementCache";
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from "../../libs/link-copy-count";
+import { quoteTargetId } from "../../libs/quoteComposer";
 import { ShareLinks } from "../../navigation/linking.config";
 import { videoNeedsAccess } from "../../libs/video-access";
 import LiveWhosHereSheet from "../LiveViewer/LiveWhosHereSheet";
@@ -1641,15 +1642,16 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
     requireAuth(run);
   }, [sharePostId, postReactions.engagementKey, postReactions.isReposted, postReactions.repostCount, requireAuth, t]);
 
+  const quoteId = quoteTargetId(sharePostId, sharePublic, sharePost?.quotePolicy, shareIsOwn);
   const handleQuote = useCallback(() => {
-    if (sharePostId == null) return;
+    if (quoteId == null) return;
     requireAuth(() => {
       navigation.navigate(ScreenNames.Upload as any, {
-        quotedTokenId: sharePostId,
-        quotedPost: { tokenId: sharePostId, ...(sharePost || {}) } as any,
+        quotedTokenId: quoteId,
+        quotedPost: sharePost ? { ...sharePost, tokenId: quoteId } : undefined,
       });
     });
-  }, [sharePostId, sharePost, requireAuth, navigation]);
+  }, [quoteId, sharePost, requireAuth, navigation]);
 
   const handleCopyLink = useCallback(() => {
     if (sharePostId == null) return;
@@ -3113,7 +3115,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           onRepost={() => handleRepost(true)}
           onUndoRepost={() => handleRepost(false)}
           onQuote={handleQuote}
-          canQuote={sharePublic && (sharePost?.quotePolicy !== "nobody" || shareIsOwn)}
+          canQuote={quoteId != null}
           canRepost={sharePublic}
           onCopyLink={handleCopyLink}
           onSendToDm={sharePublic ? () => requireAuth(() => setShowShareToDm(true)) : undefined}

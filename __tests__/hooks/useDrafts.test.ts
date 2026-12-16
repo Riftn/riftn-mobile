@@ -101,6 +101,17 @@ describe('hooks/useDrafts', () => {
     expect(mockStore[KEY]).toContain('synced');
   });
 
+  it('saves the quoted post id with the words locally and on the account', async () => {
+    const { result } = renderHook(() => useDrafts(ADDRESS));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(async () => {
+      await result.current.saveDraft({ ...newDraft('my words'), quotedTokenId: 42 });
+    });
+    expect(JSON.parse(mockStore[KEY])[0]).toMatchObject({ bodyText: 'my words', quotedTokenId: 42 });
+    const chain = (supabase.from as jest.Mock).mock.results[0].value;
+    expect(chain.insert.mock.calls.at(-1)[0].metadata.payload.quotedTokenId).toBe(42);
+  });
+
   it('does not touch the server when there is no address', async () => {
     const { result } = renderHook(() => useDrafts(undefined));
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -137,7 +148,7 @@ describe('hooks/useDrafts', () => {
           description: 'd',
           selected_category: 'Art',
           created_at: '2026-08-11T00:00:00Z',
-          metadata: { categories: ['Art'] },
+          metadata: { categories: ['Art'], payload: { quotedTokenId: 73 } },
         },
       ],
       error: null,
@@ -148,6 +159,7 @@ describe('hooks/useDrafts', () => {
     await waitFor(() => expect(result.current.drafts).toHaveLength(1));
     expect(result.current.drafts[0].bodyText).toBe('from the laptop');
     expect(result.current.drafts[0].remoteId).toBe('row-9');
+    expect(result.current.drafts[0].quotedTokenId).toBe(73);
     expect(result.current.drafts[0].imageUris).toEqual([]);
     // A remote row with no metadata.monetization (a web-created draft) must
     // restore as a usable state object, not undefined — see fromRow.
