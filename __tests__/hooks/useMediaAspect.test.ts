@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { Image } from 'expo-image';
-import { DEFAULT_ASPECT, useMediaAspect } from '../../hooks/useMediaAspect';
+import { storedVideoAspect, storedVideoSizeShown } from '../../libs/video-aspect';
+import { DEFAULT_ASPECT, rememberVideoAspect, useMediaAspect } from '../../hooks/useMediaAspect';
 
 jest.mock('expo-image', () => ({ Image: { loadAsync: jest.fn() } }));
 
@@ -27,6 +28,30 @@ describe('useMediaAspect', () => {
           pending.set(uri, ({ width, height }) => resolve({ width, height, release: () => {} }));
         }),
     );
+  });
+
+  it('holds an upright upload size across conflicting covers, old track sizes and recycling', () => {
+    const info = { v: 3, w: 1080, h: 1920 };
+    const useClipAspect = (uri: string) => useMediaAspect(uri, 'upright', undefined, storedVideoAspect(info), storedVideoSizeShown(info));
+    rememberVideoAspect('upright', 16 / 9);
+    const poster = renderHook(() => useClipAspect('wide-cover'));
+    expect(poster.result.current).toBe(9 / 16);
+    poster.unmount();
+    const player = renderHook(() => useClipAspect('new-wide-cover'));
+    expect(player.result.current).toBe(9 / 16);
+    expect(loadAsync).not.toHaveBeenCalled();
+  });
+
+  it('still measures old rotated files and ignores invalid upload sizes', async () => {
+    const info = { v: 2, w: 1920, h: 1080 };
+    const view = renderHook(() => useMediaAspect('older-cover', 'older', undefined, storedVideoAspect(info), storedVideoSizeShown(info)));
+    expect(view.result.current).toBe(16 / 9);
+    await settle('older-cover', 900, 1600);
+    expect(view.result.current).toBe(9 / 16);
+    for (const value of [null, {}, { v: 3, w: 1, h: 0 }, { v: 3, w: Infinity, h: 9 }]) {
+      expect(storedVideoSizeShown(value)).toBe(false);
+      expect(storedVideoAspect(value)).toBeUndefined();
+    }
   });
 
   it('is 16:9 until the thumbnail is measured', async () => {
