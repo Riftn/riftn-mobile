@@ -1,3 +1,4 @@
+import { useSharedListing } from "../hooks/useSharedListing";
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from "../hooks/useSearchFieldMaterial";
 import { useSurfaceDraft, draftIdentity } from '../hooks/useSurfaceDraft';
 import BadgeArtwork from "../components/common/BadgeArtwork";
@@ -13,7 +14,7 @@ import { getBadgeHoverOpticalStyle } from "../libs/misc";
  * the server on every browse rather than trusted from the listing row.
  */
 import { appLocale } from "../libs/date.util";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -172,6 +173,9 @@ export default function AccountsScreen() {
   const route = useRoute<RouteProp<AppStackParamList, ScreenNames.Accounts>>();
   const tabs = useAccountsTabs();
   const [tab, setTab] = useState<AccountsTab>("browse");
+  useEffect(() => {
+    if (route.params?.handle) setTab("browse");
+  }, [route.params]);
 
   return (
     <View style={styles.root}>
@@ -216,6 +220,11 @@ export function AccountsBody({ tab, initialHandle = "" }: { tab: AccountsTab; in
   });
 
   const listings = data?.listings ?? [];
+  useSharedListing<AccountListing>(initialHandle, debouncedSearch, data?.listings, setSelected, handle => {
+    setBand(null);
+    setSort("newest");
+    setSearch(handle);
+  });
 
   const openListing = useCallback((listing: AccountListing) => {
     setSelected(listing);
