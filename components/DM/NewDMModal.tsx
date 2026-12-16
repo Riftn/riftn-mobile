@@ -33,6 +33,7 @@ import { useDM } from "../../hooks/useDM";
 import { toastInfo } from "../../libs/toast";
 import { isAuthorBlocked, useBlockedAuthorsVersion } from "../../libs/blocked-authors";
 import { rankNewMessageSuggestions } from "../../libs/new-message-suggestions";
+import { FIELD_TEXT } from "../../theme/inputs";
 import { useTranslation } from "react-i18next";
 
 type Person = Partial<User> & { address?: string; followsYou?: boolean; followedAt?: string; followers?: number };
@@ -267,6 +268,7 @@ const NewDMModal: React.FC<NewDMModalProps> = ({ open, onOpenChange, onSelect, o
             placeholder={t("dm.newDrawer.placeholder", { defaultValue: "Name or @username" })}
             placeholderTextColor="#8B8D90"
             className="flex-1 text-white text-[16px]"
+            style={FIELD_TEXT}
             autoFocus
             autoCapitalize="none"
             autoCorrect={false}
