@@ -1158,6 +1158,7 @@ canvas{display:block;width:100%;height:100%;}
   var lastLayersPost = 0;
   var exporting = false;
   var exportAborted = false;
+  var portraitController = null;
   var gifSession = null;
   var videoJobId = null;
   function currentTime() {
@@ -1302,7 +1303,10 @@ canvas{display:block;width:100%;height:100%;}
           drawOps(g, W, H, ops, t);
           if (localTime >= ending.contentDuration) drawBrandOutro(g, W, H, localTime - ending.contentDuration, ending.username, ending.logo, ending.artwork);
           var frame = new VideoFrame(cv, { timestamp: Math.round(localTime * 1e6), duration: Math.round(1e6 / fps) });
-          try { venc.encode(frame, { keyFrame: f % Math.max(1, Math.round(fps * 2)) === 0 }); } finally { frame.close(); }
+          var keyFrame = f % Math.max(1, Math.round(fps * 2)) === 0
+            || f === Math.ceil(ending.contentDuration * fps)
+            || f === Math.ceil((ending.contentDuration + BRAND_OUTRO_SETTLED) * fps);
+          try { venc.encode(frame, { keyFrame: keyFrame }); } finally { frame.close(); }
           f++;
           if (f % 3 === 0) progress(0.05 + (f / total) * (mixed ? 0.8 : 0.9));
           return waitForEncoderCapacity(venc, 6, checkEncoding).then(step);
@@ -1566,11 +1570,13 @@ canvas{display:block;width:100%;height:100%;}
     var contentDuration = range.duration;
     if (m.format === "gif" && contentDuration > 60) { exporting = false; post({ type: "videoFailed", reqId: m.reqId, error: "GIF supports up to 60 seconds" }); return; }
     var duration = contentDuration + brandOutroDuration;
-    var ending = { contentDuration: contentDuration, rangeStart: range.start, username: m.username || "", logo: null, artwork: null };
-    var logoReady = loadBrandOutroArtwork().then(function (artwork) {
+    var ending = { contentDuration: contentDuration, rangeStart: range.start, username: outroUsername(m.username), logo: null, artwork: null };
+    var portrait = new AbortController();
+    portraitController = portrait;
+    var logoReady = loadBrandOutroArtwork(m.avatarUrl, portrait.signal).then(function (artwork) {
       ending.artwork = artwork;
       ending.logo = artwork.logo;
-    });
+    }).finally(function () { if (portraitController === portrait) portraitController = null; });
     var lastP = -1;
     var progress = function (p) {
       var r = Math.round(p * 100);
@@ -2063,6 +2069,7 @@ canvas{display:block;width:100%;height:100%;}
       reverseVideo(m);
     } else if (m.type === "exportAbort") {
       exportAborted = true;
+      if (portraitController) portraitController.abort();
       videoJobId = null;
       outgoing.clear();
       if (gifSession) gifSession.close();

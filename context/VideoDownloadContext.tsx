@@ -100,7 +100,7 @@ export function VideoDownloadProvider({ children }: { children: React.ReactNode 
       if (!renderer.current) throw new Error("Video renderer unavailable");
       const out = await renderer.current.exportVideo({
         width: snapshot.settings.width, height: snapshot.settings.height, bitrate: 8_000_000,
-        title: snapshot.title, username: request.username || "", snapshot, replaceEnding: true,
+        title: snapshot.title, username: request.username || "", avatarUrl: request.avatarUrl, snapshot, replaceEnding: true,
       }, (p) => { lastProgress = 0.15 + p * 0.85; if (mounted.current && active.current === controller && cancellable.current && !controller.signal.aborted) setProgress(lastProgress); });
       output = out.uri;
       check();
