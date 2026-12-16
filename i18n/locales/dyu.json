@@ -8059,6 +8059,7 @@
     "noVoice": "Kumakan si tɛ i ka minɛn kan nin kan in na."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Tasuma don", "buzzing": "A ka di", "warming": "A bɛ ka goya", "quiet": "A sumanen", "title": "Jamaa fanga"},
     "lowerHand": "Bɔ bolo la",
     "raiseHand": "Wuli bolo la",
     "join": "Don a la",

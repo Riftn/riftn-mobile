@@ -8100,6 +8100,7 @@
     "noVoice": "Jou toestel het geen stem vir hierdie taal nie."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Op dreef", "buzzing": "Gons", "warming": "Word warm", "quiet": "Stil", "title": "Skare-energie"},
     "lowerHand": "Laat sak jou hand",
     "raiseHand": "Steek jou hand op",
     "join": "Sluit aan",

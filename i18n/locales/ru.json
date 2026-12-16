@@ -8186,6 +8186,7 @@
     "filedOn": "Создано {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Огонь", "buzzing": "Кипит", "warming": "Разогревается", "quiet": "Тихо", "title": "Энергия зала"},
     "lowerHand": "Опустить руку",
     "raiseHand": "Поднять руку",
     "join": "Присоединиться",

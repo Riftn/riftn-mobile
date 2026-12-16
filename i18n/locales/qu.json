@@ -8116,6 +8116,7 @@
     "noVoice": "Antaykiqa manam kay simipaq kunkayuqchu."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ninapi", "buzzing": "Kusikuypi", "warming": "Q'uñirichkan", "quiet": "Upallalla", "title": "Runakunap kallpan"},
     "lowerHand": "Makita uraykachiy",
     "raiseHand": "Makita wichaykachiy",
     "join": "Yaykuy",

@@ -8085,6 +8085,7 @@
     "noVoice": "Jūsu ierīcē nav balss šai valodai."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Liesmās", "buzzing": "Rosās", "warming": "Iesilst", "quiet": "Kluss", "title": "Pūļa enerģija"},
     "lowerHand": "Nolaist roku",
     "raiseHand": "Pacelt roku",
     "join": "Pievienoties",

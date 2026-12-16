@@ -8067,6 +8067,7 @@
     "noVoice": "El teu dispositiu no té cap veu per a aquest idioma."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Que crema", "buzzing": "Animat", "warming": "S'escalfa", "quiet": "Tranquil", "title": "Energia del públic"},
     "lowerHand": "Baixa la mà",
     "raiseHand": "Aixeca la mà",
     "join": "Uneix-te",

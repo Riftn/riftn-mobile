@@ -8085,6 +8085,7 @@
     "noVoice": "መሳርሒኻ ነዚ ቋንቋ ዝኸውን ድምጺ የብሉን።"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ሓዊ", "buzzing": "ደማቕ", "warming": "ይውዕይ ኣሎ", "quiet": "ህዱእ", "title": "ሓይሊ ህዝቢ"},
     "lowerHand": "ኢድ ኣውርድ",
     "raiseHand": "ኢድ ኣልዕል",
     "join": "ተጸንበር",

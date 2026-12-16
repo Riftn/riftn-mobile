@@ -8097,6 +8097,7 @@
     "noVoice": "Az eszközödön nincs hang ehhez a nyelvhez."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Lángol", "buzzing": "Pörög", "warming": "Melegszik", "quiet": "Csendes", "title": "Közönségenergia"},
     "lowerHand": "Kéz leengedése",
     "raiseHand": "Kéz felemelése",
     "join": "Csatlakozás",

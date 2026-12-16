@@ -9504,6 +9504,7 @@
     "creatorVoiceSoon": "Ji bo niha dengê cîhaza te ye. Dengê xwe yê afirîner hîn tê amadekirin."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Agir e", "buzzing": "Bi coş", "warming": "Germ dibe", "quiet": "Bêdeng", "title": "Enerjiya girseyê"},
     "lowerHand": "Destê xwe daxîne",
     "raiseHand": "Destê xwe bilind bike",
     "join": "Tevlî bibe",

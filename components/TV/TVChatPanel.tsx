@@ -21,7 +21,7 @@ import BadgeArtwork from "../common/BadgeArtwork";
  * Also the live chat inside a Stage room (pass `room`): same row, same
  * composer, on the stage_chat_messages table web's StageChat uses.
  */
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -281,6 +281,8 @@ interface TVChatPanelProps {
   labels?: { title?: string; placeholder?: string; empty?: string; signIn?: string };
   /** Adds the public chat's emoji button to the composer. */
   showEmojiPicker?: boolean;
+  /** Called with the room's messages whenever they change (a stage feeds its crowd energy). */
+  onMessages?: (messages: TvChatMessage[]) => void;
 }
 
 const TVChatPanel: React.FC<TVChatPanelProps> = ({
@@ -292,6 +294,7 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
   transparent = false,
   labels,
   showEmojiPicker = false,
+  onMessages,
 }) => {
   const { t } = useTranslation();
   const user = useUser();
@@ -317,6 +320,10 @@ const TVChatPanel: React.FC<TVChatPanelProps> = ({
 
   const { messages, isLoading, isHost, sendMessage, deleteMessage, addReaction, removeReaction } =
     useRoomChat(room ?? { table: "tv_chat_messages", column: "channel_id", id: channelId }, enabled);
+
+  useEffect(() => {
+    onMessages?.(messages);
+  }, [messages, onMessages]);
 
   const scrollToBottom = useCallback(() => {
     requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));

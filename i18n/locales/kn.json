@@ -8084,6 +8084,7 @@
     "noVoice": "ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಗೆ ಧ್ವನಿ ಇಲ್ಲ."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ಬೆಂಕಿ", "buzzing": "ಗದ್ದಲ", "warming": "ಬಿಸಿಯಾಗುತ್ತಿದೆ", "quiet": "ಶಾಂತ", "title": "ಜನಸಮೂಹದ ಶಕ್ತಿ"},
     "lowerHand": "ಕೈ ಕೆಳಗಿಳಿಸಿ",
     "raiseHand": "ಕೈ ಎತ್ತಿ",
     "join": "ಸೇರಿ",

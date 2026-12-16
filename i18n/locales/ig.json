@@ -8066,6 +8066,7 @@
     "noVoice": "Ngwaọrụ gị enweghị olu maka asụsụ a."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ọ na-agba ọkụ", "buzzing": "Ọ na-ama jijiji", "warming": "Ọ na-ekpo ọkụ", "quiet": "Nwayọọ", "title": "Ike ìgwè mmadụ"},
     "lowerHand": "Budata aka",
     "raiseHand": "Welite aka",
     "join": "Sonye",

@@ -8142,6 +8142,7 @@
     "noVoice": "Thiết bị của bạn không có giọng đọc cho ngôn ngữ này."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Bùng cháy", "buzzing": "Sôi động", "warming": "Đang nóng lên", "quiet": "Yên ắng", "title": "Năng lượng khán giả"},
     "lowerHand": "Hạ tay",
     "raiseHand": "Giơ tay",
     "join": "Tham gia",

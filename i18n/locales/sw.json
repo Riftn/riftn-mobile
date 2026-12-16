@@ -8114,6 +8114,7 @@
     "noVoice": "Kifaa chako hakina sauti ya lugha hii."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Moto kabisa", "buzzing": "Inachangamka", "warming": "Inapamba moto", "quiet": "Kimya", "title": "Nguvu ya umati"},
     "lowerHand": "Shusha mkono",
     "raiseHand": "Inua mkono",
     "join": "Jiunge",

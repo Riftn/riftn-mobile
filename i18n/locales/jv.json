@@ -8067,6 +8067,7 @@
     "noVoice": "Piranti sampeyan ora duwe swara kanggo basa iki."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Murub", "buzzing": "Rame", "warming": "Wiwit panas", "quiet": "Sepi", "title": "Energi penonton"},
     "lowerHand": "Mudhunake tangan",
     "raiseHand": "Angkat tangan",
     "join": "Gabung",

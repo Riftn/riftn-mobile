@@ -8179,6 +8179,7 @@
     "filedOn": "Dikirim {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Membara", "buzzing": "Ramai", "warming": "Mulai panas", "quiet": "Tenang", "title": "Energi penonton"},
     "lowerHand": "Turunkan tangan",
     "raiseHand": "Angkat tangan",
     "join": "Gabung",

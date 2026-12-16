@@ -8067,6 +8067,7 @@
     "noVoice": "جهازك ما عندو صوت للغة دي."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "مشتعل", "buzzing": "متحمس", "warming": "يسخن", "quiet": "هادئ", "title": "طاقة الجمهور"},
     "lowerHand": "نزّل يدك",
     "raiseHand": "ارفع يدك",
     "join": "انضم",

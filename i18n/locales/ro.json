@@ -8105,6 +8105,7 @@
     "noVoice": "Dispozitivul tău nu are o voce pentru această limbă."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "În flăcări", "buzzing": "Freamătă", "warming": "Se încălzește", "quiet": "Liniște", "title": "Energia publicului"},
     "lowerHand": "Coboară mâna",
     "raiseHand": "Ridică mâna",
     "join": "Alătură-te",

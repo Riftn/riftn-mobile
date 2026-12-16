@@ -8085,6 +8085,7 @@
     "noVoice": "Ẹ̀rọ rẹ kò ní ohùn fún èdè yìí."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ó ń jó", "buzzing": "Ó ń dún", "warming": "Ó ń gbóná", "quiet": "Ìdákẹ́jẹ́ẹ́", "title": "Agbára èrò"},
     "lowerHand": "Sọ ọwọ́ rẹ̀ sílẹ̀",
     "raiseHand": "Gbé ọwọ́ sókè",
     "join": "Darapọ̀ mọ́ wa",

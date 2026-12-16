@@ -8111,6 +8111,7 @@
     "noVoice": "Jūsų įrenginyje nėra balso šiai kalbai."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Liepsnoja", "buzzing": "Šurmulys", "warming": "Įsibėgėja", "quiet": "Tylu", "title": "Minios energija"},
     "lowerHand": "Nuleisti ranką",
     "raiseHand": "Pakelkite ranką",
     "join": "Prisijungti",

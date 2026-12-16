@@ -8090,6 +8090,7 @@
     "noVoice": "Tsy manana feo ho an'ity fiteny ity ny fitaovanao."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Mirehitra", "buzzing": "Mientanentana", "warming": "Mafana tsikelikely", "quiet": "Mangina", "title": "Herin'ny vahoaka"},
     "lowerHand": "Ampidino ny tanana",
     "raiseHand": "Atsangano ny tanana",
     "join": "Midira",

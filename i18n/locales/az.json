@@ -8067,6 +8067,7 @@
     "noVoice": "Cihazınızda bu dil üçün səs yoxdur."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Alovlanır", "buzzing": "Coşqulu", "warming": "Qızışır", "quiet": "Sakit", "title": "İzdiham enerjisi"},
     "lowerHand": "Əlini aşağı sal",
     "raiseHand": "Əlini qaldır",
     "join": "Qoşul",

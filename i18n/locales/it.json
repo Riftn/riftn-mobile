@@ -8180,6 +8180,7 @@
     "filedOn": "Aperto il {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "In fiamme", "buzzing": "In fermento", "warming": "Si scalda", "quiet": "Tranquillo", "title": "Energia del pubblico"},
     "lowerHand": "Abbassa la mano",
     "raiseHand": "Alza la mano",
     "join": "Partecipa",

@@ -8085,6 +8085,7 @@
     "noVoice": "ستاسو وسیله د دې ژبې لپاره غږ نه لري."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "اور اخیستی", "buzzing": "جوش کې", "warming": "تودېږي", "quiet": "ارام", "title": "د ګڼې انرژي"},
     "lowerHand": "لاس ښکته کړئ",
     "raiseHand": "لاس پورته کړئ",
     "join": "ګډون وکړئ",

@@ -8085,6 +8085,7 @@
     "noVoice": "Kāore he reo i tō pūrere mō tēnei reo."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "E kā ana", "buzzing": "E hihiko ana", "warming": "E mahana haere ana", "quiet": "Mārie", "title": "Te kaha o te mano"},
     "lowerHand": "Whakahekea te ringa",
     "raiseHand": "Whakaarahia te ringa",
     "join": "Hono atu",

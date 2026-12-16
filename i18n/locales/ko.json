@@ -8184,6 +8184,7 @@
     "filedOn": "{{date}} 접수"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "불타는 중", "buzzing": "북적임", "warming": "달아오르는 중", "quiet": "조용함", "title": "관중 열기"},
     "lowerHand": "손 내리기",
     "raiseHand": "손 들기",
     "join": "참가하기",

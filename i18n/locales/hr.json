@@ -8093,6 +8093,7 @@
     "noVoice": "Vaš uređaj nema glas za ovaj jezik."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Gori", "buzzing": "Bruji", "warming": "Zagrijava se", "quiet": "Tiho", "title": "Energija publike"},
     "lowerHand": "Spusti ruku",
     "raiseHand": "Podigni ruku",
     "join": "Pridruži se",

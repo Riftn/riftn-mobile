@@ -8343,6 +8343,7 @@
     "noVoice": "Peranti anda tiada suara untuk bahasa ini."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Membara", "buzzing": "Meriah", "warming": "Semakin panas", "quiet": "Sunyi", "title": "Tenaga penonton"},
     "lowerHand": "Turunkan tangan",
     "raiseHand": "Angkat tangan",
     "join": "Sertai",

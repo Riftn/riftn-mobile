@@ -8082,6 +8082,7 @@
     "noVoice": "Enjamyňyzda bu dil üçin ses ýok."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ot ýaly", "buzzing": "Joşýar", "warming": "Gyzyşýar", "quiet": "Asuda", "title": "Mähelläniň energiýasy"},
     "lowerHand": "Elini aşak düşür",
     "raiseHand": "Elini galdyr",
     "join": "Goşul",

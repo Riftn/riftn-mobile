@@ -7512,6 +7512,7 @@
     "filedOn": "فُتحت في {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "مشتعل", "buzzing": "متحمس", "warming": "يسخن", "quiet": "هادئ", "title": "طاقة الجمهور"},
     "lowerHand": "اخفض يدك",
     "raiseHand": "ارفع يدك",
     "join": "انضمّ",

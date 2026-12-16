@@ -8169,6 +8169,7 @@
     "filedOn": "{{date}} को दर्ज किया गया"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "धमाकेदार", "buzzing": "जोश में", "warming": "गरमा रहा है", "quiet": "शांत", "title": "भीड़ की ऊर्जा"},
     "lowerHand": "हाथ नीचे करें",
     "raiseHand": "हाथ उठाएँ",
     "join": "शामिल हों",

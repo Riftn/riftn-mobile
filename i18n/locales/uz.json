@@ -8103,6 +8103,7 @@
     "noVoice": "Qurilmangizda bu til uchun ovoz yo‘q."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Olovli", "buzzing": "Gavjum", "warming": "Qizimoqda", "quiet": "Sokin", "title": "Olomon energiyasi"},
     "lowerHand": "Qo'lni tushirish",
     "raiseHand": "Qo'lni ko'tarish",
     "join": "Qo'shilish",

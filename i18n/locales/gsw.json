@@ -8096,6 +8096,7 @@
     "noVoice": "Dis Grät het kei Stimm für die Sprach."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Füür und Flamme", "buzzing": "Läbhaft", "warming": "Wärmt sich uf", "quiet": "Ruhig", "title": "Publikumsenergie"},
     "lowerHand": "Hand abe",
     "raiseHand": "Hand ufe",
     "join": "Biiträte",
