@@ -191,6 +191,7 @@ import { isContentWarningSeen, markContentWarningSeen } from "../libs/contentWar
 import MatureContentGate from "../components/Home/MatureContentGate";
 import { TAB_BAR_PILL_HEIGHT } from "../navigation/tabBarLayout";
 import { useKeyedState } from "../hooks/useItemState";
+import { usePostSaveCount } from "../hooks/usePostSaveCount";
 import { followUser } from "../services/user.service";
 import { useKidsModeLock } from "../hooks/useKidsModeLock";
 import WarningShortSlide from "../components/Shorts/WarningShortSlide";
@@ -831,6 +832,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
     myReaction,
     reactionCounts,
   } = useEngagement(item);
+  const saveCount = usePostSaveCount(tokenId, !!isSaved);
 
   // Share counter = reposts + link copies. The floor is the copies made this
   // session; taking max() rather than adding a delta is what stops a copy
@@ -2690,7 +2692,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
         accessibilityLabel={t("comments.tip")}
       />
       )}
-      <ActionButton icon="Bookmark" label={onFeedMenu || !scroller ? undefined : " "} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
+      <ActionButton icon="Bookmark" label={onFeedMenu ? undefined : scroller ? " " : formatCompactNumber(saveCount)} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
       {!onFeedMenu && <ActionButton icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
         accessibilityLabel={t("player.moreOptions")} />}
@@ -4288,11 +4290,24 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
             them, so they washed out over a bright first frame. Its height is
             a constant now for the same reason the bar's padding is: the
             device inset was already spent by the root SafeAreaView. */}
+        {home ? (
         <LinearGradient
           colors={["rgba(0,0,0,0.55)", "transparent"]}
           style={styles.topGradient}
           pointerEvents="none"
         />
+        ) : (
+          // Only a soft shade in the corner behind the bare Back arrow, so it
+          // reads on a white picture; it is gone by the box's far edges.
+          <LinearGradient
+            colors={["rgba(0,0,0,0.28)", "rgba(0,0,0,0.1)", "transparent"]}
+            locations={[0, 0.25, 0.5]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.backShade}
+            pointerEvents="none"
+          />
+        )}
 
         {home && SCREEN_WIDTH >= 768 && !isLiveSlide(activeItem) && (
           <View style={{ position: "absolute", left: mediaInsets.left + EDGE, top: "42%", gap: 12 }}>
@@ -4338,11 +4353,9 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
               <Icon name="Search" size={24} color="#fff" />
             </Pressable>
           </>) : <ChromeTouchTarget>
-            <Pressable className="dark-surface" onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={styles.topButton} accessibilityLabel={t("profile.back")}>
-              <ChromeFill top />
-              {/* The cut Back arrow at the 20pt every other glyph on this row
-                  uses, starting with picture-in-picture. */}
-              <Icon name="ArrowLeft" size={20} color="#fff" />
+            <Pressable onPress={handleBack} hitSlop={CHROME_HIT_SLOP} style={styles.backButton} accessibilityLabel={t("profile.back")}>
+              {/* A bare arrow like the action row's icons, no chip behind it. */}
+              <Icon name="ArrowLeft" size={24} color="#fff" />
             </Pressable>
           </ChromeTouchTarget>}
 
@@ -4572,6 +4585,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "transparent",
   },
+  backShade: { position: "absolute", top: 0, left: 0, width: 200, height: 200 },
+  backButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   topGradient: {
     position: "absolute",
     top: 0,
