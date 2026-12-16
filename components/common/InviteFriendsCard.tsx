@@ -19,6 +19,7 @@ import {
   buildInviteMessage,
   resolveInviteCode,
 } from "../../libs/affiliate";
+import { useUser } from "../../context/AuthContext";
 import { shareProfile } from "../../libs/misc";
 
 interface Props {
@@ -32,7 +33,12 @@ interface Props {
  * from Supabase (creating it on first use) and shares the /r/{code} link via
  * the native share sheet. Used on the Earnings and Profile screens.
  */
-const InviteFriendsCard: React.FC<Props> = ({ address, shareName, style }) => {
+const InviteFriendsCard: React.FC<Props> = (props) => (
+  <WalletInviteCard key={props.address?.toLowerCase()} {...props} />
+);
+
+const WalletInviteCard: React.FC<Props> = ({ address, shareName, style }) => {
+  const user = useUser();
   const { t } = useTranslation();
   const [code, setCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,7 +63,7 @@ const InviteFriendsCard: React.FC<Props> = ({ address, shareName, style }) => {
     };
   }, [addr, shareName]);
 
-  const link = code ? buildInviteLink(code, shareName) : "";
+  const link = code ? buildInviteLink(code, shareName, user) : "";
 
   const onShare = useCallback(async () => {
     if (!addr) return;
@@ -69,14 +75,14 @@ const InviteFriendsCard: React.FC<Props> = ({ address, shareName, style }) => {
         return;
       }
       if (!code) setCode(c);
-      const l = buildInviteLink(c, shareName);
+      const l = buildInviteLink(c, shareName, user);
       await shareProfile(l, buildInviteMessage(c, l), "invite");
     } catch (e) {
       toastError(e, t("affiliate.shareFailed"));
     } finally {
       setSharing(false);
     }
-  }, [addr, code, shareName, t]);
+  }, [addr, code, shareName, t, user]);
 
   const onCopy = useCallback(() => {
     if (!link) return;
