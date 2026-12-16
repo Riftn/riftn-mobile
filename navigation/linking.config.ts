@@ -1090,17 +1090,17 @@ export const ShareLinks = {
   community: (slug: string) => `${SHARE_BASE}/app/communities/${encodeURIComponent(slug)}`,
   /** Community invite — dehub.io/app/communities/join/:code */
   communityInvite: (code: string) => `${SHARE_BASE}/app/communities/join/${encodeURIComponent(code)}`,
-  /** Store — dehub.io/app/stores/:storeId */
-  store: (storeId: string) => `${SHARE_BASE}/app/stores/${encodeURIComponent(storeId)}`,
+  /** Share the public store URL used by the sitemap and Android app links. */
+  store: (storeId: string) => `${SHARE_BASE}/stores/${encodeURIComponent(storeId)}`,
   /**
-   * Shop item — dehub.io/app/stores/:storeId?listing=:listingId
+   * Shop item — riftn.com/stores/:storeId?listing=:listingId
    *
    * The item id rides in the query rather than the path because that is the
    * URL the web app builds and the one its store page reads. A link shared
    * from mobile has to open on web, so the shape is not ours to choose.
    */
   listing: (storeId: string, listingId: string) =>
-    `${SHARE_BASE}/app/stores/${encodeURIComponent(storeId)}?listing=${encodeURIComponent(listingId)}`,
+    `${ShareLinks.store(storeId)}?listing=${encodeURIComponent(listingId)}`,
   /**
    * Handle for sale — dehub.io/usernames?handle=:handle
    *
