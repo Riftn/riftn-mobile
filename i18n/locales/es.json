@@ -4770,6 +4770,13 @@
     "topUpExplanation": "Tus tokens se transfieren en cadena a la tesorería de anuncios de Riftn, luego tu saldo se acredita después de una verificación independiente en cadena."
   },
   "peerBuy": {
+    "crypto": "Cripto",
+    "euro": "Euro",
+    "all": "Todos los métodos",
+    "back": "Volver",
+    "funding": "Peer envía USDC a tu cartera en Base. La compra de Tokens es un paso aparte.",
+    "paused": "Las compras con cripto están en pausa. Puedes consultar las cotizaciones.",
+    "near": "NEAR Intents",
     "title": "Peer · USDC en Base",
     "note": "Usa una cuenta verificada. Solo ofertas de liberación automática sin depósito de garantía.",
     "amount": "Importe en {{currency}}",
