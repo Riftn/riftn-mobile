@@ -22,38 +22,37 @@ export default function LiveWatchPanel({ width, open, onToggle, onOptions, child
   const safe = useSafeAreaInsets();
   const right = Math.max(12, safe.right);
   const bottom = Math.max(12, safe.bottom);
-  if (!open) {
-    return (
-      <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.showChat")} onPress={onToggle}
-        style={[styles.button, styles.reopen, { right, bottom: bottom + 40 }]}>
-        <Icon name="MessageSquare" size={20} color="#fff" />
-      </Pressable>
-    );
-  }
   return (
-    <View style={[styles.room, { top: Math.max(12, safe.top), bottom, right, width: width - right }]}>
-      <View style={styles.header}>
-        <Text numberOfLines={1} style={styles.title}>{t("live.liveChat")}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={t("postOptions.options")} onPress={onOptions} style={styles.button}>
-          <Icon name="EllipsisVertical" size={20} color="#fff" />
+    <>
+      {!open && (
+        <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.showChat")} onPress={onToggle}
+          style={[styles.button, styles.reopen, { right, bottom: bottom + 40 }]}>
+          <Icon name="MessageSquare" size={20} color="#fff" />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.hideChat")} onPress={onToggle} style={styles.button}>
-          <Icon name="X" size={18} color="#fff" />
-        </Pressable>
+      )}
+      <View style={[styles.room, { top: Math.max(12, safe.top), bottom, right, width: width - right }, !open && styles.hidden]}>
+        {open && (
+          <View style={styles.header}>
+            <Text numberOfLines={1} style={styles.title}>{t("live.liveChat")}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("postOptions.options")} onPress={onOptions} style={styles.button}>
+              <Icon name="EllipsisVertical" size={20} color="#fff" />
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("liveViewer.hideChat")} onPress={onToggle} style={styles.button}>
+              <Icon name="X" size={18} color="#fff" />
+            </Pressable>
+          </View>
+        )}
+        {children}
       </View>
-      {children}
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  room: {
-    position: "absolute", borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.18)",
-    borderRadius: 16, backgroundColor: "#101010", paddingBottom: 12,
-  },
+  room: { position: "absolute", paddingBottom: 12 },
+  hidden: { display: "none" },
   header: {
     flexDirection: "row", alignItems: "center", paddingLeft: 16, paddingRight: 4, paddingVertical: 4,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.12)",
   },
   title: { flex: 1, fontSize: 17, fontWeight: "700", color: "#fff" },
   button: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
