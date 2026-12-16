@@ -5079,6 +5079,7 @@
     "requestOptions": "Opcje żądania",
     "deviceInfoNoErrors": "Brak",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} opublikowane ({{sp}}) · {{votes}} głosów za ({{vp}}) · {{comments}} komentarzy ({{cp}}) · {{replies}} odpowiedzi w Build ({{rp}})",
       "commentCap": "Komentarze dają do {{n}} punktów na okres. Odpowiedzi na Build liczą się dodatkowo, do {{r}} punktów za Build.",
       "showEveryone_other": "Pokaż wszystkich twórców {{count}}",
       "showEveryone_one": "Pokaż kreator {{count}}",

@@ -5083,6 +5083,7 @@
     "requestOptions": "अनुरोध के विकल्प",
     "deviceInfoNoErrors": "कोई नहीं",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} प्रकाशित ({{sp}}) · {{votes}} अपवोट ({{vp}}) · {{comments}} टिप्पणियाँ ({{cp}}) · {{replies}} Build जवाब ({{rp}})",
       "commentCap": "टिप्पणियों से हर अवधि में {{n}} अंक तक मिलते हैं। Build जवाबों के अंक इसके अतिरिक्त जुड़ते हैं—हर Build पर {{r}} अंक तक।",
       "showEveryone_other": "सभी {{count}} बिल्डर दिखाएँ",
       "showEveryone_one": "{{count}} बिल्डर दिखाएँ",

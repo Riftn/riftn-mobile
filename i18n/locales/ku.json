@@ -6233,6 +6233,7 @@
     "requestOptions": "Vebijarkên daxwazê",
     "deviceInfoNoErrors": "Tune",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} hatin weşandin ({{sp}}) · {{votes}} dengên erênî ({{vp}}) · {{comments}} şîrove ({{cp}}) · {{replies}} bersivên Build ({{rp}})",
       "commentCap": "Şîroveyên her heyamê heta {{n}} puanan digirin. Bersivên Build jî li ser wan têne zêdekirin, heta {{r}} pûan ji bo her Buildê.",
       "showEveryone_other": "Hemû {{count}} avakeran nîşan bide",
       "showEveryone_one": "Pêşanderê {{count}} nîşan bide",

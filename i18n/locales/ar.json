@@ -4147,6 +4147,7 @@
     "sendCommentA11y": "ارسل التعليق",
     "requestOptions": "خيارات الطلب",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} إطلاق ({{sp}}) · {{votes}} تصويت إيجابي ({{vp}}) · {{comments}} تعليق ({{cp}}) · {{replies}} رد على Build ({{rp}})",
       "showEveryone_other": "أظهر جميع البناة {{count}}",
       "showEveryone_one": "أظهر {{count}} أداة البناء",
       "infoReply": "لردك الأول بعد كل رسالة من المساعد في اقتراحك (بحد أقصى {{n}} لكل اقتراح)",

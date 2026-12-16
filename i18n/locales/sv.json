@@ -5064,6 +5064,7 @@
     "requestOptions": "Alternativ för förfrågan",
     "deviceInfoNoErrors": "Ingen",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} publicerade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})",
       "commentCap": "Kommentarer ger upp till {{n}} poäng per period. Byggsvar räknas utöver det, upp till {{r}} poäng per byggsvar.",
       "showEveryone_other": "Visa alla {{count}} byggare",
       "showEveryone_one": "Visa {{count}} byggare",

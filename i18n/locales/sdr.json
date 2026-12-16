@@ -4677,6 +4677,7 @@
     "daysAgo": "{{count}} दिन पहिले",
     "edit": "Düzenle",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} प्रकाशित ({{sp}}) · {{votes}} अपवोट ({{vp}}) · {{comments}} टिप्पणियाँ ({{cp}}) · {{replies}} Build जवाब ({{rp}})",
       "commentCap": "हर अवधि मं टिप्पणी से {{n}} अंक तक कमाय सकथें। बनावल जवाब ओकर ऊपर गिनल जाथे, हर Build मं {{r}} अंक तक।",
       "showEveryone_other": "सब {{count}} निर्माता मन ला देखावा",
       "showEveryone_one": "{{count}} बिल्डर देखावा",

@@ -5044,6 +5044,7 @@
     "requestOptions": "Kōwhiringa tono",
     "deviceInfoNoErrors": "Kore",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} kua tukuna ({{sp}}) · {{votes}} pōti tautoko ({{vp}}) · {{comments}} kōrero ({{cp}}) · {{replies}} whakautu Build ({{rp}})",
       "commentCap": "Ka whiwhi ngā kōrero i te {{n}} pūwāhi mō ia wā. Ka tāpiri ngā whakautu hanga, tae atu ki te {{r}} pūwāhi mō ia Hanga.",
       "showEveryone_other": "Whakaaturia ngā kaihanga katoa o {{count}}",
       "showEveryone_one": "Whakaaturia {{count}} te kaihanga",

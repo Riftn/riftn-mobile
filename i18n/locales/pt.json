@@ -4974,6 +4974,7 @@
     "promptAttachment": "Anexo {{number}}",
     "deviceInfoNoErrors": "Nenhum",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} publicados ({{sp}}) · {{votes}} votos positivos ({{vp}}) · {{comments}} comentários ({{cp}}) · {{replies}} respostas no Build ({{rp}})",
       "commentCap": "Os comentários rendem até {{n}} pontos por período. As respostas do Build contam à parte, até {{r}} pontos por Build.",
       "showEveryone_other": "Mostre todos os construtores {{count}}",
       "showEveryone_one": "Mostrar {{count}} construtor",
