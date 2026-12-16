@@ -1,5 +1,5 @@
 /**
- * The December snow intro (components/Christmas/ChristmasIntro.tsx) and its
+ * The December intro (components/Christmas/ChristmasIntro.tsx) and its
  * Settings switch. Web plays the same intro (src/lib/christmas-intro.ts).
  */
 
@@ -11,4 +11,13 @@ export function isDecember(now: Date): boolean {
 /** Whether to play the intro now: December, and not switched off in Settings. */
 export function christmasIntroDue(now: Date, enabled: boolean): boolean {
   return enabled && isDecember(now);
+}
+
+/** Use the local calendar, including on devices either side of UTC midnight. */
+export function christmasIntroPlan(now: Date) {
+  const day = now.getDate();
+  return {
+    scene: day === 24 ? 'midnight-flyby' : 'golden-spiral',
+    countdown: day <= 24,
+  } as const;
 }
