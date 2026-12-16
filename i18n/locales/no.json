@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Fjern {{name}} fra lommeboken din",
+    "oldestFirst": "Eldste først",
+    "newestFirst": "Nyeste først"
+  },
   "insights": {
     "allMembers": "Alle medlemmer"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "Nyeste"
   },
   "tv": {
+    "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratiskanaler fra hele verden",
     "channelCount": "{{count}} gratiskanaler verden over",
@@ -8079,6 +8085,9 @@
     "noVoice": "Enheten din har ingen stemme for dette språket."
   },
   "stages": {
+    "lowerHand": "Senk hånden",
+    "raiseHand": "Rekk opp hånden",
+    "join": "Bli med",
     "previewFailed": "Kunne ikke spille av forhåndsvisning på scenen",
     "allStages": "Alle lydrom",
     "addToCalendar": "Legg til i kalender",

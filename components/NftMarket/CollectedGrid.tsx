@@ -9,13 +9,15 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Linking, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 import NftTile from "./NftTile";
 import NftSheet from "./NftSheet";
 import { GlowTabs } from "../ui/GlowTabs";
 import CustomSwitch from "../ui/CustomSwitch";
-import { KitButton, PageEmpty } from "../page/PageKit";
+import { KitButton, PageEmpty, PageTabs } from "../page/PageKit";
+import Icon from "../ui/Icon";
+import { KeepDarkScope } from "../../libs/jsx/tone";
 import { useWeb3Provider } from "../../hooks/use-web3";
 import { useOpenSignIn } from "../../hooks/useOpenSignIn";
 import { DIGITAL_PURCHASES_ENABLED, useWebPurchaseLinkAllowed } from "../../config/storefront";
@@ -32,6 +34,9 @@ import { CHAIN_LABEL, type CollectedNft, type NftTarget, type Signer } from "../
 const TRADED = new Set([56, 8453, 1, 4663, 137]);
 const OPENSEA_SLUG: Record<number, string> = { 137: "matic", 1: "ethereum", 8453: "base", 56: "bsc" };
 const GAP = 10;
+/** Tiles per row, and full rows shown before "Show more". */
+const COLUMNS = 2;
+const PREVIEW_ROWS = 3;
 
 function HideSwitch() {
   const { t } = useTranslation();
@@ -78,6 +83,9 @@ const assetId = (n: CollectedNft) => `${n.chainId}:${n.contract.toLowerCase()}:$
  * hidden asset ids. Same key and shape as riftn-web CollectedNfts.tsx.
  */
 const HIDDEN_NFTS_PREF = "walletHiddenNfts";
+/** Wallet grid order the owner picked; same key as riftn-web. */
+const NFT_SORT_PREF = "walletNftSort";
+type NftSort = "newest" | "oldest";
 type HiddenNftsMap = Record<string, string[]>;
 
 function cleanHiddenIds(value: unknown): string[] {
@@ -122,6 +130,14 @@ function newestMintedFirst(items: CollectedNft[]): CollectedNft[] {
   });
 }
 
+/** Oldest minted first; NFTs without a mint time follow, lowest token id first. */
+function oldestMintedFirst(items: CollectedNft[]): CollectedNft[] {
+  const newest = newestMintedFirst(items);
+  const timed = newest.filter((n) => mintTime(n) !== null).reverse();
+  const untimed = newest.filter((n) => mintTime(n) === null).reverse();
+  return [...timed, ...untimed];
+}
+
 export default function CollectedGrid({ address, own, showSwitch, horizontalInset = 0 }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
@@ -150,6 +166,13 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
   const me = ((user?.walletAddress || user?.address || "") as string).toLowerCase();
   const [editing, setEditing] = useState(false);
   const [visibility, setVisibility] = useState<{ key: string; hidden: string[] } | null>(null);
+  const [sort, setSort] = useState<NftSort>("newest");
+  const sortPicked = useRef(false);
+  const pickSort = (next: NftSort) => {
+    sortPicked.current = true;
+    setSort(next);
+    if (me) void saveAccountPrefs(me, { [NFT_SORT_PREF]: next }).catch(() => { /* kept for this session */ });
+  };
   // The account's saved map, so a save keeps the other wallets' picks.
   const remoteHidden = useRef<HiddenNftsMap>({});
   const saveHidden = useCallback((ids: string[]) => {
@@ -178,6 +201,7 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
         );
         if (!active || error) return;
         const prefs = (data as { preferences?: Record<string, unknown> } | null)?.preferences ?? {};
+        if (!sortPicked.current) setSort(prefs[NFT_SORT_PREF] === "oldest" ? "oldest" : "newest");
         const map = cleanHiddenMap(prefs[HIDDEN_NFTS_PREF]);
         remoteHidden.current = map;
         if (addr in map) {
@@ -204,13 +228,31 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
     void AsyncStorage.setItem(storageKey, JSON.stringify(ids)).catch(error => toastError(error, t("settings.failedUpdateSetting")));
     saveHidden(ids);
   };
-  const sorted = useMemo(() => newestMintedFirst(q.items), [q.items]);
+  const order: NftSort = canEdit ? sort : "newest";
+  const sorted = useMemo(() => (order === "oldest" ? oldestMintedFirst : newestMintedFirst)(q.items), [q.items, order]);
   const selected = chain === "all" ? sorted : sorted.filter((n) => String(n.chainId) === chain);
   const shown = editing || !canEdit ? selected : selected.filter(n => !hidden.has(assetId(n)));
 
-  const tile = Math.floor((width - horizontalInset * 2 - GAP) / 2);
+  // Preview is always whole rows: COLUMNS x PREVIEW_ROWS, then a row block per "Show more".
+  const [blocks, setBlocks] = useState(1);
+  useEffect(() => { setBlocks(1); }, [chain, address]);
+  const limit = COLUMNS * PREVIEW_ROWS * blocks;
+  const visible = editing ? shown : shown.slice(0, limit);
+  const moreLeft = !editing && shown.length > limit;
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, isLoading: firstLoad, fetchNextPage } = q;
+  // Pages from the API can be short (or mostly hidden picks): keep reading until the preview is full.
+  // The editor and oldest-first need every page to put them in order.
+  useEffect(() => {
+    if (firstLoad || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
+    if (editing || order === "oldest" || shown.length < limit) void fetchNextPage();
+  }, [firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, shown.length, limit, fetchNextPage]);
+  const showMore = () => {
+    if (moreLeft || hasNextPage) setBlocks((b) => b + 1);
+  };
+
+  const tile = Math.floor((width - horizontalInset * 2 - GAP) / COLUMNS);
   const rows: Array<[CollectedNft, CollectedNft | null]> = [];
-  for (let i = 0; i < shown.length; i += 2) rows.push([shown[i], shown[i + 1] ?? null]);
+  for (let i = 0; i < visible.length; i += 2) rows.push([visible[i], visible[i + 1] ?? null]);
 
   const open = (n: CollectedNft) => {
     if (TRADED.has(n.chainId)) {
@@ -250,6 +292,17 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
           ]}
         />
       ) : null}
+      {editing && canEdit && q.items.length > 1 ? (
+        <PageTabs<NftSort>
+          size="sm"
+          value={sort}
+          onChange={pickSort}
+          tabs={[
+            { id: "newest", label: t("collected.newestFirst") },
+            { id: "oldest", label: t("collected.oldestFirst") },
+          ]}
+        />
+      ) : null}
 
       {q.isLoading ? (
         <View style={styles.center}><ActivityIndicator color="#aaa" /></View>
@@ -268,25 +321,49 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
       ) : (
         rows.map(([a, b]) => (
           <View key={`${a.chainId}:${a.contract}:${a.tokenId}`} style={styles.row}>
-            {[a, b].map((n, i) => n ? (
-              <View key={assetId(n)} style={styles.spacer}>
+            {[a, b].map((n, i) => {
+              if (!n) return <View key={`spacer-${i}`} style={styles.spacer} />;
+              const id = assetId(n);
+              const editable = editing && canEdit;
+              const off = editable && hidden.has(id);
+              const label = n.name || `#${n.tokenId}`;
+              return (
+              <View key={id} style={styles.spacer}>
               <NftTile
                 artWidth={tile}
-                name={n.name || `#${n.tokenId}`}
+                name={label}
                 collection={n.collectionName ?? CHAIN_LABEL[n.chainId]}
                 image={n.image}
                 postTokenId={n.riftnPost ? n.tokenId : undefined}
                 chainId={n.chainId}
-                badge={n.standard === "erc1155" && n.balance !== "1" ? `×${n.balance}` : null}
-                onPress={() => editing && canEdit ? toggle(assetId(n)) : open(n)}
+                badge={!editable && n.standard === "erc1155" && n.balance !== "1" ? `×${n.balance}` : null}
+                dimmed={off}
+                onPress={() => editable ? toggle(id) : open(n)}
               />
-              {editing && canEdit ? (
+              {editable && !off ? (
+                // On the art, so System Light leaves it dark like the tile's own badges.
+                <KeepDarkScope>
+                  <Pressable
+                    onPress={() => toggle(id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("collected.removeShown", { name: label })}
+                    hitSlop={4}
+                    style={({ pressed }) => [styles.removeHit, pressed && { opacity: 0.85 }]}
+                  >
+                    <View style={styles.removeBadge}>
+                      <Icon name="X" size={14} strokeWidth={2.5} color="#FFFFFF" />
+                    </View>
+                  </Pressable>
+                </KeepDarkScope>
+              ) : null}
+              {editable ? (
                 <View style={styles.switchRow}>
-                  <CustomSwitch value={!hidden.has(assetId(n))} onValueChange={() => toggle(assetId(n))} accessibilityLabel={n.name || `#${n.tokenId}`} />
+                  <CustomSwitch value={!off} onValueChange={() => toggle(id)} accessibilityLabel={label} />
                 </View>
               ) : null}
               </View>
-            ) : <View key={`spacer-${i}`} style={styles.spacer} />)}
+              );
+            })}
           </View>
         ))
       )}
@@ -300,13 +377,13 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
         </View>
       ) : null}
 
-      {q.hasNextPage ? (
+      {!q.isLoading && !q.isError && (moreLeft || (!editing && hasNextPage)) ? (
         <View style={styles.more}>
           <KitButton
-            label={q.isFetchingNextPage ? "…" : t("collected.more", { defaultValue: "Show more" })}
+            label={!moreLeft && isFetchingNextPage ? "…" : t("collected.more", { defaultValue: "Show more" })}
             variant="quiet"
-            disabled={q.isFetchingNextPage}
-            onPress={() => { void q.fetchNextPage(); }}
+            disabled={!moreLeft && isFetchingNextPage}
+            onPress={showMore}
           />
         </View>
       ) : null}
@@ -336,4 +413,15 @@ const styles = StyleSheet.create({
   notice: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   noticeText: { flex: 1 },
   more: { alignItems: "center", paddingTop: 2 },
+  removeHit: { position: "absolute", top: 0, right: 0, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  removeBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.62)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255,255,255,0.25)",
+  },
 });

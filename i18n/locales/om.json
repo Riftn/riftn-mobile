@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} boorsaa kee keessaa baasii",
+    "oldestFirst": "Moofaa duraa",
+    "newestFirst": "Haaraa duraa"
+  },
   "insights": {
     "allMembers": "Miseensota hunda"
   },
@@ -5411,6 +5416,7 @@
     "sortNewest": "Isa haaraa"
   },
   "tv": {
+    "filterCountry": "Biyya",
     "title": "TV",
     "subtitle": "Addunyaa mara irraa chaanaalota bilisaa",
     "channelCount": "Addunyaa maratti chaanaalota bilisaa {{count}}",
@@ -8092,6 +8098,9 @@
     "noVoice": "Meeshaan kee afaan kanaaf sagalee hin qabu."
   },
   "stages": {
+    "lowerHand": "Harka gadi buusi",
+    "raiseHand": "Harka ol qabi",
+    "join": "Maki",
     "previewFailed": "Waltajjii irratti dursee ilaaluu taphachuu hin dandeenye",
     "allStages": "Kutaalee sagalee hunda",
     "addToCalendar": "Kaalaandarii irratti dabali",

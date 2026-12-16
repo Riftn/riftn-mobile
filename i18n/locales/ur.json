@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "اپنے والٹ سے {{name}} ہٹائیں",
+    "oldestFirst": "قدیم ترین پہلے",
+    "newestFirst": "تازہ ترین پہلے"
+  },
   "insights": {
     "allMembers": "تمام اراکین"
   },
@@ -5400,6 +5405,7 @@
     "unavailable": "پروفائل دستیاب نہیں"
   },
   "tv": {
+    "filterCountry": "ملک",
     "title": "ٹی وی",
     "subtitle": "دنیا بھر کے مفت چینلز",
     "channelCount": "دنیا بھر میں {{count}} مفت چینلز",
@@ -8085,6 +8091,9 @@
     "noVoice": "آپ کے آلے میں اس زبان کے لیے کوئی آواز نہیں ہے۔"
   },
   "stages": {
+    "lowerHand": "ہاتھ نیچے کریں",
+    "raiseHand": "ہاتھ اٹھائیں",
+    "join": "شامل ہوں",
     "previewFailed": "آڈیو روم میں پریویو نہیں چلایا جا سکا",
     "allStages": "تمام آڈیو رومز",
     "addToCalendar": "کیلنڈر میں شامل کریں",

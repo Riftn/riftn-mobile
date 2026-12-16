@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Comot {{name}} from your wallet",
+    "oldestFirst": "Oldest first",
+    "newestFirst": "Newest first"
+  },
   "insights": {
     "allMembers": "All di members"
   },
@@ -5387,6 +5392,7 @@
     "sortNewest": "Newest"
   },
   "tv": {
+    "filterCountry": "Country",
     "title": "TV",
     "subtitle": "Free channels from all over di world",
     "channelCount": "{{count}} free channels for di whole world",
@@ -8068,6 +8074,9 @@
     "noVoice": "Your phone no get voice for dis language."
   },
   "stages": {
+    "lowerHand": "Lower hand",
+    "raiseHand": "Raise hand",
+    "join": "Join",
     "previewFailed": "We no fit play dat one for stage",
     "allStages": "All Audio room dem",
     "addToCalendar": "Add to calendar",

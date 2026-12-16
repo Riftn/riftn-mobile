@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "پنهنجي والٽ مان {{name}} ڪڍو",
+    "oldestFirst": "پراڻو پهريان",
+    "newestFirst": "نئون پهريان"
+  },
   "insights": {
     "allMembers": "سڀ ميمبر"
   },
@@ -5397,6 +5402,7 @@
     "sortNewest": "سڀ کان نئون"
   },
   "tv": {
+    "filterCountry": "ملڪ",
     "title": "ٽي وي",
     "subtitle": "سڄي دنيا مان مفت چينل",
     "channelCount": "سڄي دنيا ۾ {{count}} مفت چينل",
@@ -8078,6 +8084,9 @@
     "noVoice": "توهان جي ڊوائيس ۾ هن ٻولي لاءِ ڪو آواز ناهي."
   },
   "stages": {
+    "lowerHand": "هٿ هيٺ ڪريو",
+    "raiseHand": "هٿ مٿي ڪريو",
+    "join": "شامل ٿيو",
     "previewFailed": "اسٽيج تي ڏيکاءُ کيڏي نه سگھيو",
     "allStages": "سڀ آڊيو روم",
     "addToCalendar": "ڪئلينڊر ۾ شامل ڪريو",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "지갑에서 {{name}} 제거",
+    "oldestFirst": "오래된순",
+    "newestFirst": "최신순"
+  },
   "insights": {
     "allMembers": "전체 회원"
   },
@@ -5443,6 +5448,7 @@
     "sortNewest": "최신순"
   },
   "tv": {
+    "filterCountry": "국가",
     "title": "TV",
     "subtitle": "전 세계의 무료 채널",
     "channelCount": "전 세계 무료 채널 {{count}}개",
@@ -8178,6 +8184,9 @@
     "filedOn": "{{date}} 접수"
   },
   "stages": {
+    "lowerHand": "손 내리기",
+    "raiseHand": "손 들기",
+    "join": "참가하기",
     "previewFailed": "오디오 룸에서 미리보기를 재생할 수 없습니다",
     "allStages": "모든 오디오 룸",
     "addToCalendar": "캘린더에 추가",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}}-y gapjygyňyzdan aýyryň",
+    "oldestFirst": "Ilki iň köne",
+    "newestFirst": "Ilki iň täze"
+  },
   "insights": {
     "allMembers": "Ähli agzalar"
   },
@@ -5395,6 +5400,7 @@
     "sortNewest": "Iň täzesi"
   },
   "tv": {
+    "filterCountry": "Ýurt",
     "title": "TV",
     "subtitle": "Dünýäniň dürli künjeklerinden mugt kanallar",
     "channelCount": "Bütin dünýäde {{count}} mugt kanal",
@@ -8076,6 +8082,9 @@
     "noVoice": "Enjamyňyzda bu dil üçin ses ýok."
   },
   "stages": {
+    "lowerHand": "Elini aşak düşür",
+    "raiseHand": "Elini galdyr",
+    "join": "Goşul",
     "previewFailed": "Sahnada öňünden seretmek mümkin däl",
     "allStages": "Ähli ses otaglary",
     "addToCalendar": "Kalendara goşuň",

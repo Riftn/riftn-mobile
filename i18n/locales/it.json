@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Rimuovi {{name}} dal tuo portafoglio",
+    "oldestFirst": "Meno recenti prima",
+    "newestFirst": "Più recenti prima"
+  },
   "insights": {
     "allMembers": "Tutti i membri"
   },
@@ -5443,6 +5448,7 @@
     "mutualsMany": "{{count}} in comune:"
   },
   "tv": {
+    "filterCountry": "Paese",
     "title": "TV",
     "subtitle": "Canali gratuiti da tutto il mondo",
     "channelCount": "{{count}} canali gratuiti in tutto il mondo",
@@ -8174,6 +8180,9 @@
     "filedOn": "Aperto il {{date}}"
   },
   "stages": {
+    "lowerHand": "Abbassa la mano",
+    "raiseHand": "Alza la mano",
+    "join": "Partecipa",
     "previewFailed": "Impossibile riprodurre l'anteprima nella stanza audio",
     "allStages": "Tutte le stanze audio",
     "addToCalendar": "Aggiungi al calendario",

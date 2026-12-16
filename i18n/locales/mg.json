@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Esory amin'ny poketrao ny {{name}}",
+    "oldestFirst": "Ny tranainy indrindra aloha",
+    "newestFirst": "Ny vaovao indrindra aloha"
+  },
   "insights": {
     "allMembers": "Mpikambana rehetra"
   },
@@ -5403,6 +5408,7 @@
     "unavailable": "Tsy misy ny mombamomba"
   },
   "tv": {
+    "filterCountry": "Firenena",
     "title": "Fahitalavitra",
     "subtitle": "Fantsona maimaim-poana manerana izao tontolo izao",
     "channelCount": "Fantsona maimaim-poana {{count}} maneran-tany",
@@ -8084,6 +8090,9 @@
     "noVoice": "Tsy manana feo ho an'ity fiteny ity ny fitaovanao."
   },
   "stages": {
+    "lowerHand": "Ampidino ny tanana",
+    "raiseHand": "Atsangano ny tanana",
+    "join": "Midira",
     "previewFailed": "Tsy nety nalefa tao amin'ny efitrano feo ny santionany",
     "allStages": "Ireo efitrano feo rehetra",
     "addToCalendar": "Ampidiro ao amin'ny kalandrie",

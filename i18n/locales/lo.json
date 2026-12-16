@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "ເອົາ {{name}} ອອກຈາກກະເປົາເງິນຂອງທ່ານ",
+    "oldestFirst": "ເກົ່າສຸດກ່ອນ",
+    "newestFirst": "ໃໝ່ສຸດກ່ອນ"
+  },
   "insights": {
     "allMembers": "ສະມາຊິກທັງໝົດ"
   },
@@ -5396,6 +5401,7 @@
     "sortNewest": "ໃໝ່ທີ່ສຸດ"
   },
   "tv": {
+    "filterCountry": "ປະເທດ",
     "title": "ໂທລະພາບ",
     "subtitle": "ຊ່ອງຟຣີຈາກທົ່ວໂລກ",
     "channelCount": "{{count}} ຊ່ອງຟຣີທົ່ວໂລກ",
@@ -8077,6 +8083,9 @@
     "noVoice": "ອຸປະກອນຂອງທ່ານບໍ່ມີສຽງສຳລັບພາສານີ້."
   },
   "stages": {
+    "lowerHand": "ຫຼຸດມືລົງ",
+    "raiseHand": "ຍົກມືຂຶ້ນ",
+    "join": "ເຂົ້າຮ່ວມ",
     "previewFailed": "ບໍ່ສາມາດຫຼິ້ນຕົວຢ່າງໃນຫ້ອງສຽງໄດ້",
     "allStages": "ຫ້ອງສຽງທັງໝົດ",
     "addToCalendar": "ເພີ່ມໃສ່ປະຕິທິນ",

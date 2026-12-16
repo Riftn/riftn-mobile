@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} نى ھەميانىڭىزدىن ئېلىۋېتىڭ",
+    "oldestFirst": "ئەڭ كونىسى ئالدىدا",
+    "newestFirst": "ئەڭ يېڭىسى ئالدىدا"
+  },
   "insights": {
     "allMembers": "بارلىق ئەزالار"
   },
@@ -5397,6 +5402,7 @@
     "sortNewest": "ئەڭ يېڭى"
   },
   "tv": {
+    "filterCountry": "دۆلەت",
     "title": "تېلېۋىزور",
     "subtitle": "دۇنيانىڭ ھەرقايسى جايلىرىدىن ھەقسىز قاناللار",
     "channelCount": "پۈتۈن دۇنيادا {{count}} ھەقسىز قانال",
@@ -8078,6 +8084,9 @@
     "noVoice": "ئۈسكۈنىڭىزدە بۇ تىل ئۈچۈن ئاۋاز يوق."
   },
   "stages": {
+    "lowerHand": "قولنى چۈشۈرۈش",
+    "raiseHand": "قولنى كۆتۈرۈش",
+    "join": "قوشۇلۇش",
     "previewFailed": "سەھنىدە ئالدىن كۆرۈش ئوينىغىلى بولمىدى",
     "allStages": "بارلىق ئاۋازلىق ئۆيلەر",
     "addToCalendar": "Takvimga qo'shing",

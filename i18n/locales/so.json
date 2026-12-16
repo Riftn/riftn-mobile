@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} ka saar boorsadaada",
+    "oldestFirst": "Kuwa ugu da’da weyn marka hore",
+    "newestFirst": "Kuwa ugu cusub marka hore"
+  },
   "insights": {
     "allMembers": "Dhammaan xubnaha"
   },
@@ -5396,6 +5401,7 @@
     "sortNewest": "Kuwa ugu cusub"
   },
   "tv": {
+    "filterCountry": "Dalka",
     "title": "TV",
     "subtitle": "Kanaallo bilaash ah oo adduunka oo dhan ah",
     "channelCount": "{{count}} kanaal bilaash ah oo adduunka oo dhan",
@@ -8077,6 +8083,9 @@
     "noVoice": "Qalabkaagu ma laha cod luqaddan."
   },
   "stages": {
+    "lowerHand": "Gacanta hoos u dhig",
+    "raiseHand": "Gacanta kor u qaad",
+    "join": "Ku biir",
     "subtitlesIn": "Hoos-u-dhigista · {{language}}",
     "previewFailed": "Ma ciyaari karo horudhaca marxaladda",
     "allStages": "Dhammaan qolalka codka",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "तुमच्या वॉलेटमधून {{name}} काढा",
+    "oldestFirst": "सर्वात जुने आधी",
+    "newestFirst": "नवीनतम आधी"
+  },
   "insights": {
     "allMembers": "सर्व सदस्य"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "सर्वात नवीन"
   },
   "tv": {
+    "filterCountry": "देश",
     "title": "टीव्ही",
     "subtitle": "जगभरातील मोफत चॅनेल",
     "channelCount": "जगभरात {{count}} मोफत चॅनेल",
@@ -8083,6 +8089,9 @@
     "noVoice": "तुमच्या डिव्हाइसवर या भाषेसाठी आवाज नाही."
   },
   "stages": {
+    "lowerHand": "हात खाली करा",
+    "raiseHand": "हात वर करा",
+    "join": "सामील व्हा",
     "previewFailed": "ऑडिओ रूममध्ये पूर्वावलोकन चालवता आले नाही",
     "allStages": "सर्व ऑडिओ रूम",
     "addToCalendar": "कॅलेंडरमध्ये जोडा",

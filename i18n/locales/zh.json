@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "从你的钱包中移除 {{name}}",
+    "oldestFirst": "最旧优先",
+    "newestFirst": "最新优先"
+  },
   "insights": {
     "allMembers": "所有成员"
   },
@@ -5299,6 +5304,7 @@
     "mutualsMany": "{{count}} 互动账号："
   },
   "tv": {
+    "filterCountry": "国家/地区",
     "title": "电视",
     "subtitle": "来自世界各地的免费频道",
     "channelCount": "全球 {{count}} 个免费频道",
@@ -8034,6 +8040,9 @@
     "filedOn": "提交于 {{date}}"
   },
   "stages": {
+    "lowerHand": "降低举手",
+    "raiseHand": "举手",
+    "join": "加入",
     "previewFailed": "无法在语音房中播放试听",
     "allStages": "全部语音房",
     "addToCalendar": "添加到日历",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "अपन वॉलेट से {{name}} हटावा",
+    "oldestFirst": "सबसे पुरना पहिले",
+    "newestFirst": "सबसे नया पहिले"
+  },
   "insights": {
     "allMembers": "सब सदस्य"
   },
@@ -5085,6 +5090,7 @@
     "sortNewest": "सबसे नया"
   },
   "tv": {
+    "filterCountry": "देसे",
     "pairIntro": "Aapke television mein Riftn kholiye aur jo code dikhata hai woh yahan type kijiye.",
     "pairNotFound": "Televizyonu o kodda beklemeyin. Süresi dolmuş olabilir — televizyondan yenisini isteyin.",
     "tipSentTvNotTold": "Tip shpërndarë, por TV-ja nuk mund të njoftohej. Do të skadojë.",
@@ -7620,6 +7626,9 @@
     "dubbed": "डब करल ऑडियो"
   },
   "stages": {
+    "lowerHand": "हाथ नीचे करा",
+    "raiseHand": "हाथ ऊपर करा",
+    "join": "जुड़ जा",
     "nowPlaying": "Now playing",
     "onTheRadio": "On the radio",
     "subtitles": "Subtitles",
