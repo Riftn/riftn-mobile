@@ -323,6 +323,7 @@ export async function getUnifiedFeed(params?: UnifiedFeedParams): Promise<Unifie
   try {
     const res = await apiClient.get<UnifiedFeedResponse>(url, {
       isAuthRequired: true,
+      timeoutMs: 8000,
     });
 
     // Handle response

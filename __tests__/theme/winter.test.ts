@@ -42,6 +42,9 @@ it('runs Winter outside the bundled web scene and honours native motion gates', 
   expect(backdrop).toContain("theme !== 'winter'");
   expect(backdrop).toContain("if (theme === 'winter') return <WinterBackdrop />");
   const winter = source('WinterBackdrop.tsx');
+  expect(winter).toContain('subscribeFeedContact(onContact)');
+  expect(winter).toContain('remainingListQuietMs(300)');
+  expect(winter).toContain('clearTimeout(resume)');
   for (const gate of ['reduceMotionChanged', 'isVisualActive()', 'isThemeBackdropVisible()', '!isAnyListScrolling()', 'isLowEndDevice()']) {
     expect(winter).toContain(gate);
   }

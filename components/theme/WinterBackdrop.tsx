@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import landscape from '../../assets/winter/landscape.json';
 import portrait from '../../assets/winter/portrait.json';
 import { isLowEndDevice } from '../../libs/deviceTier';
-import { isAnyListScrolling, subscribeListsIdle, subscribeListsMoving } from '../../libs/scrollActivity';
+import { subscribeFeedContact, remainingListQuietMs, isAnyListScrolling, subscribeListsIdle, subscribeListsMoving } from '../../libs/scrollActivity';
 import { isThemeBackdropVisible, subscribeThemeBackdrop } from '../../libs/themeBackdrop';
 import { visualActivity } from '../../libs/visualActivity';
 import { snowCount, snowDots, winterSwatch } from '../../theme/winterSky';
@@ -42,7 +42,7 @@ const SnowLayer = memo(function SnowLayer({ width, height, seconds, near }: Laye
   return (
     <Animated.View style={[styles.sheet, drift]}>
       <Svg width={span} height={height + tile}>
-        {Array.from({ length: Math.ceil(height / tile) + 2 }, (_, i) => (
+        {Array.from({ length: Math.ceil(height / tile) + 1 }, (_, i) => (
           <Path key={i} d={dots} transform={`translate(0 ${i * tile})`} fill="#e1f5ff" opacity={near ? .84 : .49} />
         ))}
       </Svg>
@@ -65,8 +65,14 @@ function WinterBackdrop() {
     if (STILL) return;
     let reduced = true;
     let live = true;
+    let quietUntil = 0;
+    let resume: ReturnType<typeof setTimeout> | undefined;
     const sync = () => {
-      clock.setActive(!reduced && visualActivity.isVisualActive() && isThemeBackdropVisible() && !isAnyListScrolling());
+      clearTimeout(resume);
+      const visible = !reduced && visualActivity.isVisualActive() && isThemeBackdropVisible() && !isAnyListScrolling();
+      const wait = visible ? Math.max(remainingListQuietMs(300), quietUntil - Date.now()) : 0;
+      clock.setActive(visible && wait === 0);
+      if (wait > 0) resume = setTimeout(sync, wait);
     };
     const setMotion = (value: boolean) => {
       if (!live) return;
@@ -75,9 +81,14 @@ function WinterBackdrop() {
     };
     const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', setMotion);
     void AccessibilityInfo.isReduceMotionEnabled().then(setMotion).catch(() => {});
-    const listeners = [visualActivity.subscribe(sync), subscribeThemeBackdrop(sync), subscribeListsMoving(sync), subscribeListsIdle(sync)];
+    const onContact = () => {
+      quietUntil = Date.now() + 300;
+      sync();
+    };
+    const listeners = [subscribeFeedContact(onContact), visualActivity.subscribe(sync), subscribeThemeBackdrop(sync), subscribeListsMoving(sync), subscribeListsIdle(sync)];
     return () => {
       live = false;
+      clearTimeout(resume);
       motion.remove();
       listeners.forEach(unsubscribe => unsubscribe());
       clock.setActive(false);

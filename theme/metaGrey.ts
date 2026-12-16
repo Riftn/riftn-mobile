@@ -13,5 +13,7 @@ export const META_GREY = "hsla(220,2%,55%,1)";
 export const LIGHT_META_GREY = "hsla(240,4%,46%,1)";
 
 export function useMetaGrey(): string {
-  return useAppTheme().isLight ? LIGHT_META_GREY : META_GREY;
+  const { theme, isLight } = useAppTheme();
+  if (theme === "winter") return "hsla(206,80%,90%,1)";
+  return isLight ? LIGHT_META_GREY : META_GREY;
 }
