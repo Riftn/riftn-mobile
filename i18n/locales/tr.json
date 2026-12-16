@@ -163,7 +163,7 @@
     "rulePrivacy": "Yalnızca adlar, profil fotoğrafları ve belirtilen neden gösterilir. Asla e-posta veya özel bilgi gösterilmez."
   },
   "podcastersPage": {"kitRow": "Podcast'in mi var? Podcast yayıncısı kitini aç"},
-  "collected": {"tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler."},
+  "collected": {"tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler.", "newestFirst": "En yeniden eskiye", "oldestFirst": "En eskiden en yeniye", "removeShown": "{{name}}'ı cüzdanından çıkar"},
   "feedView": {
     "label": "Görünüm",
     "posts": "Odaklı",
@@ -5424,6 +5424,7 @@
     }
   },
   "tv": {
+    "filterCountry": "Ülke",
     "title": "TV",
     "subtitle": "Dünyanın dört bir yanından ücretsiz kanallar",
     "channelCount": "Dünya genelinde {{count}} ücretsiz kanal",
@@ -8342,6 +8343,9 @@
     "filedOn": "{{date}} tarihinde açıldı"
   },
   "stages": {
+    "lowerHand": "Elini indir",
+    "raiseHand": "Elini kaldır",
+    "join": "Katıl",
     "radioShow": {
       "toggle": "Radyo yayını",
       "hint": "Önce müzik: kendi şarkılarını veya bir çalma listesini çal, istediğinde konuş. Dinleyiciler istedikleri zaman katılır ve yayın Keşfet'teki Radyo satırında görünür.",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} را از کیف پولت بردار",
+    "oldestFirst": "اول قدیمی‌ترین",
+    "newestFirst": "اول جدیدترین"
+  },
   "insights": {
     "allMembers": "همه اعضا"
   },
@@ -5400,6 +5405,7 @@
     "unavailable": "پروفایل در دسترس نیست"
   },
   "tv": {
+    "filterCountry": "کشور",
     "title": "تلویزیون",
     "subtitle": "کانال‌های رایگان از سراسر جهان",
     "channelCount": "{{count}} کانال رایگان در سراسر جهان",
@@ -8111,6 +8117,9 @@
     "noVoice": "دستگاه شما صدایی برای این زبان ندارد."
   },
   "stages": {
+    "lowerHand": "پایین آوردن دست",
+    "raiseHand": "بالا بردن دست",
+    "join": "پیوستن",
     "previewFailed": "پخش پیش‌نمایش در اتاق صوتی ممکن نشد",
     "allStages": "همه اتاق‌های صوتی",
     "addToCalendar": "به تقویم اضافه کن",

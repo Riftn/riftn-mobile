@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Pašalinkite {{name}} iš savo piniginės",
+    "oldestFirst": "Seniausi pirmiausia",
+    "newestFirst": "Naujausi pirmiausia"
+  },
   "insights": {
     "allMembers": "Visi nariai"
   },
@@ -5424,6 +5429,7 @@
     "sortNewest": "Naujausi"
   },
   "tv": {
+    "filterCountry": "Šalis",
     "title": "TV",
     "subtitle": "Nemokami kanalai iš viso pasaulio",
     "channelCount": "{{count}} nemokamų kanalų visame pasaulyje",
@@ -8105,6 +8111,9 @@
     "noVoice": "Jūsų įrenginyje nėra balso šiai kalbai."
   },
   "stages": {
+    "lowerHand": "Nuleisti ranką",
+    "raiseHand": "Pakelkite ranką",
+    "join": "Prisijungti",
     "previewFailed": "Nepavyko paleisti peržiūros garso kambaryje",
     "allStages": "Visi garso kambariai",
     "addToCalendar": "Pridėti į kalendorių",

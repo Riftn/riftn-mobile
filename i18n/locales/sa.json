@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "स्वस्य पाकिटात् {{name}} निष्कासय",
+    "oldestFirst": "प्राचीनतमं प्रथमम्",
+    "newestFirst": "नवीनतमं प्रथमम्"
+  },
   "insights": {
     "allMembers": "सर्वे सदस्याः"
   },
@@ -5399,6 +5404,7 @@
     "sortNewest": "नवीनतमम्"
   },
   "tv": {
+    "filterCountry": "देशः",
     "title": "दूरदर्शनम्",
     "subtitle": "विश्वस्य सर्वत्र निःशुल्कवाहिन्यः",
     "channelCount": "विश्वव्यापि {{count}} निःशुल्कवाहिन्यः",
@@ -8080,6 +8086,9 @@
     "noVoice": "भवतः यन्त्रे अस्याः भाषायाः ध्वनिः नास्ति।"
   },
   "stages": {
+    "lowerHand": "हस्तं अवनमय",
+    "raiseHand": "हस्तम् उन्नमय",
+    "join": "सम्मिलस्व",
     "popOut": "पॉप आउट — ब्राउज़िंग करते समय सुनते रहें",
     "subtitlesIn": "सबटाइटल्स · {{language}}",
     "joinMe": "Riftn Stages-मध्ये मया सह मिलतु: \"{{title}}\"",

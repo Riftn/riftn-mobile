@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "আপনার ওয়ালেট থেকে {{name}} সরান",
+    "oldestFirst": "পুরোনোগুলো আগে",
+    "newestFirst": "নতুনগুলো আগে"
+  },
   "insights": {
     "allMembers": "সব সদস্য"
   },
@@ -5399,6 +5404,7 @@
     "unavailable": "প্রোফাইলটি উপলব্ধ নেই"
   },
   "tv": {
+    "filterCountry": "দেশ",
     "title": "টিভি",
     "subtitle": "সারা বিশ্বের বিনামূল্যের চ্যানেল",
     "channelCount": "বিশ্বজুড়ে {{count}}টি বিনামূল্যের চ্যানেল",
@@ -8080,6 +8086,9 @@
     "noVoice": "আপনার ডিভাইসে এই ভাষার কোনো ভয়েস নেই।"
   },
   "stages": {
+    "lowerHand": "হাত নামান",
+    "raiseHand": "হাত তুলুন",
+    "join": "যোগ দিন",
     "previewFailed": "অডিও রুমে প্রিভিউ চালানো যায়নি",
     "allStages": "সব অডিও রুম",
     "addToCalendar": "ক্যালেন্ডারে যোগ করুন",

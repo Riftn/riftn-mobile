@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Copot {{name}} saka dompetmu",
+    "oldestFirst": "Sing paling lawas dhisik",
+    "newestFirst": "Sing paling anyar dhisik"
+  },
   "insights": {
     "allMembers": "Kabeh anggota"
   },
@@ -5380,6 +5385,7 @@
     "unavailable": "Profil ora kasedhiya"
   },
   "tv": {
+    "filterCountry": "Negara",
     "title": "TV",
     "subtitle": "Saluran gratis saka saindenging jagad",
     "channelCount": "{{count}} saluran gratis ing saindenging jagad",
@@ -8061,6 +8067,9 @@
     "noVoice": "Piranti sampeyan ora duwe swara kanggo basa iki."
   },
   "stages": {
+    "lowerHand": "Mudhunake tangan",
+    "raiseHand": "Angkat tangan",
+    "join": "Gabung",
     "nowPlaying": "Sedang diputer",
     "previewFailed": "Gak bisa mainin preview di stage",
     "allStages": "Kabeh ruang swara",

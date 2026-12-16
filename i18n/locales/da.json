@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Fjern {{name}} fra din tegnebog",
+    "oldestFirst": "Ældste først",
+    "newestFirst": "Nyeste først"
+  },
   "insights": {
     "allMembers": "Alle medlemmer"
   },
@@ -5380,6 +5385,7 @@
     "unavailable": "Profilen er ikke tilgængelig"
   },
   "tv": {
+    "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratis kanaler fra hele verden",
     "channelCount": "{{count}} gratis kanaler verden over",
@@ -8065,6 +8071,9 @@
     "noVoice": "Din enhed har ingen stemme til dette sprog."
   },
   "stages": {
+    "lowerHand": "Sænk hånden",
+    "raiseHand": "Ræk hånden op",
+    "join": "Deltag",
     "previewFailed": "Kunne ikke afspille forhåndsvisning i lydrummet",
     "allStages": "Alle lydrum",
     "addToCalendar": "Tilføj til kalender",

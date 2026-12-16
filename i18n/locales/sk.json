@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Odstrániť {{name}} z peňaženky",
+    "oldestFirst": "Najstaršie ako prvé",
+    "newestFirst": "Najnovšie ako prvé"
+  },
   "insights": {
     "allMembers": "Všetci členovia"
   },
@@ -5475,6 +5480,7 @@
     "sortNewest": "Najnovšie"
   },
   "tv": {
+    "filterCountry": "Krajina",
     "title": "TV",
     "subtitle": "Bezplatné kanály z celého sveta",
     "channelCount": "{{count}} bezplatných kanálov po celom svete",
@@ -8185,6 +8191,9 @@
     "noVoice": "Vaše zariadenie nemá hlas pre tento jazyk."
   },
   "stages": {
+    "lowerHand": "Spustiť ruku",
+    "raiseHand": "Zdvihnúť ruku",
+    "join": "Pripojiť sa",
     "previewFailed": "Nepodarilo sa prehrať ukážku na pódiu",
     "allStages": "Všetky audio miestnosti",
     "addToCalendar": "Pridať do kalendára",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "اپنے والیٹ توں {{name}} کڈھو",
+    "oldestFirst": "پرانے توں نویں ول",
+    "newestFirst": "نویں توں پرانے ول"
+  },
   "insights": {
     "allMembers": "سارے ممبر"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "نویں توں نواں"
   },
   "tv": {
+    "filterCountry": "ملک",
     "title": "ٹی وی",
     "subtitle": "ساری دنیا دے مفت چینل",
     "channelCount": "ساری دنیا وچ {{count}} مفت چینل",
@@ -8079,6 +8085,9 @@
     "noVoice": "تہاڈے ڈیوائس وچ ایں زبان کیتے کوئی آواز کائنی۔"
   },
   "stages": {
+    "lowerHand": "ہتھ تھلے کرو",
+    "raiseHand": "ہتھ چکو",
+    "join": "شامل تھیوو",
     "previewFailed": "Stage تے نئیں وج سکدا",
     "allStages": "سارے آڈیو روم",
     "addToCalendar": "کالنڈر میں شامل کروئں",

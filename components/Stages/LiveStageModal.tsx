@@ -417,6 +417,7 @@ const LiveStageModal: React.FC = () => {
   }, [closeModal, showUserProfile]);
 
   const [ttsText, setTtsText] = useSurfaceDraft("components/Stages/LiveStageModal.tsx:ttsText", "");
+  const [ttsOpen, setTtsOpen] = useState(true);
   const [selectedVoiceId, setSelectedVoiceId] = useState("");
   const speakerTools = useRef<ScrollView>(null);
   const speechFocused = useRef(false);
@@ -966,9 +967,20 @@ const LiveStageModal: React.FC = () => {
               paddingTop: 10,
             }}
           >
-            <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: "600", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>
-              {t("stages.textToSpeech")}
-            </Text>
+            {/* Same fold as the music deck: tap the heading to tuck it away. */}
+            <TouchableOpacity
+              onPress={() => setTtsOpen((v) => !v)}
+              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 24, marginBottom: ttsOpen ? 8 : 0 }}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: ttsOpen }}
+              accessibilityLabel={t("stages.textToSpeech")}
+            >
+              <Text style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: "600", textTransform: "uppercase", letterSpacing: 1 }}>
+                {t("stages.textToSpeech")}
+              </Text>
+              <Icon name={ttsOpen ? "ChevronUp" : "ChevronDown"} size={14} color="rgba(255,255,255,0.5)" />
+            </TouchableOpacity>
+            {ttsOpen && (<>
             {/* Voice picker */}
             {isTtsVoicesLoading ? (
               <ActivityIndicator size="small" color="rgba(255,255,255,0.4)" style={{ marginBottom: 8 }} />
@@ -1050,6 +1062,7 @@ const LiveStageModal: React.FC = () => {
                 }
               </TouchableOpacity>
             </View>
+            </>)}
           </View>
         )}
 
@@ -1077,6 +1090,7 @@ const LiveStageModal: React.FC = () => {
               }}
               onClosePlayer={closeModal}
               transparent
+              showEmojiPicker
             />
           </View>
         </MenuViewport>
@@ -1149,18 +1163,23 @@ const LiveStageModal: React.FC = () => {
           {isListenerRole && (
             <TouchableOpacity
               onPress={hasRaisedHand ? lowerHand : raiseHand}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityState={{ selected: hasRaisedHand }}
+              accessibilityLabel={hasRaisedHand ? t("stages.lowerHand") : t("stages.raiseHand")}
               style={{
                 width: 56,
                 height: 56,
                 borderRadius: 16,
-                backgroundColor: hasRaisedHand ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)",
-                borderWidth: 1,
-                borderColor: hasRaisedHand ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.12)",
+                // Solid key while the hand is up, the same fill as the host's End button.
+                backgroundColor: hasRaisedHand ? "#F4F4F5" : "rgba(255,255,255,0.08)",
+                borderWidth: hasRaisedHand ? 0 : 1,
+                borderColor: "rgba(255,255,255,0.12)",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Icon name="Hand" size={22} color={hasRaisedHand ? "#D4D4D8" : "rgba(255,255,255,0.7)"} />
+              <Icon name="Hand" size={22} color={hasRaisedHand ? "#09090B" : "rgba(255,255,255,0.7)"} />
             </TouchableOpacity>
           )}
 

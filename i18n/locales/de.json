@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Nimm {{name}} aus deiner Wallet",
+    "oldestFirst": "Älteste zuerst",
+    "newestFirst": "Neueste zuerst"
+  },
   "insights": {
     "allMembers": "Alle Mitglieder"
   },
@@ -5366,6 +5371,7 @@
     "mutualsMany": "{{count}} gemeinsame Kontakte:"
   },
   "tv": {
+    "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Kostenlose Kanäle aus aller Welt",
     "channelCount": "{{count}} kostenlose Kanäle weltweit",
@@ -8113,6 +8119,9 @@
     "filedOn": "Eingereicht am {{date}}"
   },
   "stages": {
+    "lowerHand": "Hand senken",
+    "raiseHand": "Hand heben",
+    "join": "Beitreten",
     "previewFailed": "Vorschau konnte im Audioraum nicht abgespielt werden",
     "allStages": "Alle Audioräume",
     "addToCalendar": "Zum Kalender hinzufügen",

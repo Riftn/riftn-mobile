@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Odeber {{name}} z peněženky",
+    "oldestFirst": "Nejstarší jako první",
+    "newestFirst": "Nejnovější jako první"
+  },
   "insights": {
     "allMembers": "Všichni členové"
   },
@@ -5400,6 +5405,7 @@
     "unavailable": "Profil není k dispozici"
   },
   "tv": {
+    "filterCountry": "Země",
     "title": "TV",
     "subtitle": "Bezplatné kanály z celého světa",
     "channelCount": "{{count}} bezplatných kanálů po celém světě",
@@ -8085,6 +8091,9 @@
     "noVoice": "Vaše zařízení nemá hlas pro tento jazyk."
   },
   "stages": {
+    "lowerHand": "Spustit ruku",
+    "raiseHand": "Zvednout ruku",
+    "join": "Připojit se",
     "previewFailed": "Nepodařilo se přehrát náhled v audio místnosti",
     "allStages": "Všechny audio místnosti",
     "addToCalendar": "Přidat do kalendáře",

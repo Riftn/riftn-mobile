@@ -20,6 +20,7 @@ import { closeProfileSheetForLink } from "./deeplink.events";
 export const VIEWER_ROUTES: ReadonlySet<string> = new Set<string>([
   ScreenNames.ImageViewer,
   ScreenNames.ShortsViewer,
+  ScreenNames.StoryViewer,
   ScreenNames.FullscreenVideo,
   ScreenNames.ImageFeed,
   ScreenNames.Notifications,

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "আপনার ওয়ালেট থেইকা {{name}} সরান",
+    "oldestFirst": "পুরানগুলা আগে",
+    "newestFirst": "নতুনগুলা আগে"
+  },
   "insights": {
     "allMembers": "হকল সদস্য"
   },
@@ -5538,6 +5543,7 @@
     "sortNewest": "সবচেয়ে নতুন"
   },
   "tv": {
+    "filterCountry": "দেশ",
     "title": "টিভি",
     "subtitle": "সারা দুনিয়ার ফ্রি চ্যানেল",
     "channelCount": "সারা দুনিয়াত {{count}} ফ্রি চ্যানেল",
@@ -8247,6 +8253,9 @@
     "noVoice": "আপনার ডিভাইসো এই ভাষার লাগি কোনো আওয়াজ নাই।"
   },
   "stages": {
+    "lowerHand": "হাত নামান",
+    "raiseHand": "হাত তুলুন",
+    "join": "যোগ দেন",
     "addToCalendar": "ক্যালেন্ডারে যোগ করুন",
     "previewFailed": "স্টেজে প্রিভিউ প্লে করা সম্ভব হয়নি",
     "allStages": "সব অডিও রুম",
