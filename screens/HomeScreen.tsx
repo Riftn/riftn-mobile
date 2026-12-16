@@ -339,10 +339,16 @@ const ScrollerHome = React.lazy(() => import("./ShortsViewerScreen").then(m => (
 export default function HomeScreen() {
   const { theme } = useAppTheme();
   const kids = useKidsModeLock();
-  if (theme !== "scroller" || kids) return <StandardHomeScreen />;
-  return <React.Suspense fallback={<View style={{ flex: 1, backgroundColor: "#000" }} />}>
-    <ScrollerHome />
-  </React.Suspense>;
+  return (
+    <>
+      <SharedMediaLink />
+      {theme !== "scroller" || kids ? <StandardHomeScreen /> : (
+        <React.Suspense fallback={<View style={{ flex: 1, backgroundColor: "#000" }} />}>
+          <ScrollerHome />
+        </React.Suspense>
+      )}
+    </>
+  );
 }
 
 function StandardHomeScreen() {
@@ -1551,7 +1557,6 @@ function StandardHomeScreen() {
     <View className="flex-1">
       {/* Moments load with the first feed page, not after it paints. */}
       <StoryShelfWarm />
-      <SharedMediaLink />
       {(island && islandMenuOpen) || (theme === 'system' && filterPanelVisible) ? (
         // A tap anywhere outside the menu closes it, and does nothing else.
         <Pressable

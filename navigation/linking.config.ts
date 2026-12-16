@@ -1119,23 +1119,11 @@ export const ShareLinks = {
    */
   listing: (storeId: string, listingId: string) =>
     `${ShareLinks.store(storeId)}?listing=${encodeURIComponent(listingId)}`,
-  /**
-   * Handle for sale — dehub.io/usernames?handle=:handle
-   *
-   * The bare path, not `/app/usernames`: the web worker canonicalises the two
-   * onto this one, so a link shared from a phone has to be the form web itself
-   * publishes or it indexes and unfurls as a duplicate.
-   */
+  // Use the HTTPS prefix claimed by installed Android builds. Bare links remain readable.
   usernameListing: (handle: string) =>
-    `${SHARE_BASE}/usernames?handle=${encodeURIComponent(handle)}`,
-  /**
-   * Account for sale — dehub.io/accounts?handle=:handle
-   *
-   * Same shape as the handle market: the bare path is the one web publishes,
-   * with the handle riding in the query to seed the search box.
-   */
+    `${SHARE_BASE}/app/usernames?handle=${encodeURIComponent(handle.replace(/^@/, ''))}`,
   accountListing: (handle: string) =>
-    `${SHARE_BASE}/accounts?handle=${encodeURIComponent(handle)}`,
+    `${SHARE_BASE}/app/accounts?handle=${encodeURIComponent(handle.replace(/^@/, ''))}`,
   /** Fraction marketplace — dehub.io/app/fractions */
   fractions: () => `${SHARE_BASE}/app/fractions`,
   /** NFT market — dehub.io/nfts */
