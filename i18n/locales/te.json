@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "టెక్స్ట్ పోస్ట్‌లను వెతకండి"},
   "charts": {"noPrevious": "ఈ పరిధిని పోల్చడానికి తగినంత చరిత్ర లేదు", "total": "మొత్తం", "previous": "మునుపటి కాలం", "change": "మునుపటి కాలంతో పోలిస్తే {{abs}} ({{pct}}%)", "compare": "మునుపటి కాలంతో పోల్చండి"},
   "collected": {
     "removeShown": "మీ వాలెట్ నుంచి {{name}} తీసుకోండి",
@@ -5408,6 +5409,10 @@
     "sortNewest": "కొత్తవి"
   },
   "tv": {
+    "sortAZ": "A నుండి Z",
+    "sortMostChannels": "అత్యధిక ఛానెల్‌లు",
+    "filterThemes": "థీమ్‌లు",
+    "filterCountries": "దేశాలు",
     "filterCountry": "దేశం",
     "title": "టీవీ",
     "subtitle": "ప్రపంచవ్యాప్తంగా ఉచిత ఛానెల్‌లు",

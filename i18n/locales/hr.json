@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Pretraži tekstualne objave"},
   "charts": {"noPrevious": "Nema dovoljno povijesti za usporedbu ovog raspona", "total": "Ukupno", "previous": "Prethodno razdoblje", "change": "{{abs}} ({{pct}}%) u odnosu na prethodno razdoblje", "compare": "Usporedi s prethodnim razdobljem"},
   "collected": {
     "removeShown": "Ukloni {{name}} iz svog novčanika",
@@ -5416,6 +5417,10 @@
     "unavailable": "Profil nije dostupan"
   },
   "tv": {
+    "sortAZ": "A do Ž",
+    "sortMostChannels": "Najviše kanala",
+    "filterThemes": "Teme",
+    "filterCountries": "Države",
     "filterCountry": "Država",
     "title": "TV",
     "subtitle": "Besplatni kanali iz cijelog svijeta",

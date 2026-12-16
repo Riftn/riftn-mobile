@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Tekstberichten zoeken"},
   "charts": {"noPrevious": "Niet genoeg geschiedenis om deze periode te vergelijken", "total": "Totaal", "previous": "Vorige periode", "change": "{{abs}} ({{pct}}%) t.o.v. vorige periode", "compare": "Vergelijken met vorige periode"},
   "downloads": {
     "title": "Downloads",
@@ -4756,6 +4757,10 @@
     "likesPrivateDesc": "Dit account houdt zijn likes voor zichzelf."
   },
   "tv": {
+    "sortAZ": "A tot Z",
+    "sortMostChannels": "Meeste kanalen",
+    "filterThemes": "Thema's",
+    "filterCountries": "Landen",
     "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratis kanalen van over de hele wereld",

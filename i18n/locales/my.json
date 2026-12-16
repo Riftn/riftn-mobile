@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "စာသားပို့စ်များ ရှာရန်"},
   "charts": {"noPrevious": "ဤကာလကို နှိုင်းယှဉ်ရန် မှတ်တမ်း မလုံလောက်ပါ", "total": "စုစုပေါင်း", "previous": "ယခင်ကာလ", "change": "ယခင်ကာလနှင့်စာလျှင် {{abs}} ({{pct}}%)", "compare": "ယခင်ကာလနှင့် နှိုင်းယှဉ်ရန်"},
   "collected": {
     "removeShown": "သင့်ပိုက်ဆံအိတ်ထဲက {{name}} ကို ထုတ်ယူပါ",
@@ -5420,6 +5421,10 @@
     "sortNewest": "အသစ်ဆုံး"
   },
   "tv": {
+    "sortAZ": "A မှ Z",
+    "sortMostChannels": "ချန်နယ် အများဆုံး",
+    "filterThemes": "အကြောင်းအရာများ",
+    "filterCountries": "နိုင်ငံများ",
     "filterCountry": "နိုင်ငံ",
     "title": "တီဗီ",
     "subtitle": "ကမ္ဘာတစ်ဝှမ်းမှ အခမဲ့ ချန်နယ်များ",

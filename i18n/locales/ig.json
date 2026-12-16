@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Chọọ post ederede"},
   "charts": {"noPrevious": "Akụkọ ezughi oke iji tụnyere oge a", "total": "Ngụkọta", "previous": "Oge gara aga", "change": "{{abs}} ({{pct}}%) ma e jiri ya tụnyere oge gara aga", "compare": "Tụnyere ya na oge gara aga"},
   "collected": {
     "removeShown": "Wepụ {{name}} na obere akpa gị",
@@ -5389,6 +5390,10 @@
     "sortBy": "Hazie site na"
   },
   "tv": {
+    "sortAZ": "A ruo Z",
+    "sortMostChannels": "Ọwa kachasị",
+    "filterThemes": "Isiokwu",
+    "filterCountries": "Mba",
     "filterCountry": "Obodo",
     "title": "Igwe onyonyo",
     "subtitle": "Ọwa n'efu si gburugburu ụwa",

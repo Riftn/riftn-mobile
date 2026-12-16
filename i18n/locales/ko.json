@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "텍스트 게시물 검색"},
   "charts": {"noPrevious": "이 기간을 비교할 기록이 충분하지 않습니다", "total": "합계", "previous": "이전 기간", "change": "이전 기간 대비 {{abs}} ({{pct}}%)", "compare": "이전 기간과 비교"},
   "collected": {
     "removeShown": "지갑에서 {{name}} 제거",
@@ -5453,6 +5454,10 @@
     "sortNewest": "최신순"
   },
   "tv": {
+    "sortAZ": "가나다순",
+    "sortMostChannels": "채널 많은 순",
+    "filterThemes": "테마",
+    "filterCountries": "국가",
     "filterCountry": "국가",
     "title": "TV",
     "subtitle": "전 세계의 무료 채널",

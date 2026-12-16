@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ស្វែងរកការបង្ហោះអត្ថបទ"},
   "charts": {"noPrevious": "មិនមានប្រវត្តិគ្រប់គ្រាន់ដើម្បីប្រៀបធៀបចន្លោះនេះទេ", "total": "សរុប", "previous": "រយៈពេលមុន", "change": "{{abs}} ({{pct}}%) ធៀបនឹងរយៈពេលមុន", "compare": "ប្រៀបធៀបជាមួយរយៈពេលមុន"},
   "collected": {
     "removeShown": "ដក {{name}} ចេញពីកាបូបរបស់អ្នក",
@@ -5421,6 +5422,10 @@
     "sortNewest": "ថ្មីបំផុត"
   },
   "tv": {
+    "sortAZ": "A ដល់ Z",
+    "sortMostChannels": "ប៉ុស្តិ៍ច្រើនបំផុត",
+    "filterThemes": "ប្រធានបទ",
+    "filterCountries": "ប្រទេស",
     "filterCountry": "ប្រទេស",
     "title": "ទូរទស្សន៍",
     "subtitle": "ឆានែលឥតគិតថ្លៃពីជុំវិញពិភពលោក",

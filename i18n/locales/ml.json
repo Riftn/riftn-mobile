@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ടെക്സ്റ്റ് പോസ്റ്റുകൾ തിരയുക"},
   "charts": {"noPrevious": "ഈ ശ്രേണി താരതമ്യം ചെയ്യാൻ മതിയായ ചരിത്രമില്ല", "total": "ആകെ", "previous": "മുൻ കാലയളവ്", "change": "മുൻ കാലയളവിനെ അപേക്ഷിച്ച് {{abs}} ({{pct}}%)", "compare": "മുൻ കാലയളവുമായി താരതമ്യം ചെയ്യുക"},
   "collected": {
     "removeShown": "നിങ്ങളുടെ വാലറ്റിൽ നിന്ന് {{name}} നീക്കം ചെയ്യുക",
@@ -5390,6 +5391,10 @@
     "unavailable": "പ്രൊഫൈൽ ലഭ്യമല്ല"
   },
   "tv": {
+    "sortAZ": "A മുതൽ Z വരെ",
+    "sortMostChannels": "ഏറ്റവും കൂടുതൽ ചാനലുകൾ",
+    "filterThemes": "തീമുകൾ",
+    "filterCountries": "രാജ്യങ്ങൾ",
     "filterCountry": "രാജ്യം",
     "title": "ടിവി",
     "subtitle": "ലോകമെമ്പാടുമുള്ള സൗജന്യ ചാനലുകൾ",

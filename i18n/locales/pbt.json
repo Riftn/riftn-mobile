@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "متني پوسټونه ولټوئ"},
   "charts": {"noPrevious": "د دې مودې د پرتلې لپاره کافي تاریخچه نشته", "total": "ټول", "previous": "تېره موده", "change": "{{abs}} ({{pct}}%) د تېرې مودې په پرتله", "compare": "د تېرې مودې سره پرتله کړئ"},
   "collected": {
     "removeShown": "{{name}} له خپل والټ څخه لرې کړئ",
@@ -5408,6 +5409,10 @@
     "sortNewest": "تر ټولو نوی"
   },
   "tv": {
+    "sortAZ": "له A تر Z",
+    "sortMostChannels": "ډېر چینلونه",
+    "filterThemes": "موضوعات",
+    "filterCountries": "هېوادونه",
     "filterCountry": "هېواد",
     "title": "TV",
     "subtitle": "د نړۍ له ګوټ ګوټ څخه وړیا چینلونه",

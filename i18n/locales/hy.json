@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Որոնել տեքստային գրառումներ"},
   "charts": {"noPrevious": "Բավարար պատմություն չկա այս միջակայքը համեմատելու համար", "total": "Ընդամենը", "previous": "Նախորդ ժամանակահատված", "change": "{{abs}} ({{pct}}%) նախորդ ժամանակահատվածի համեմատ", "compare": "Համեմատել նախորդ ժամանակահատվածի հետ"},
   "collected": {
     "removeShown": "Հեռացրեք {{name}}-ը ձեր դրամապանակից",
@@ -5416,6 +5417,10 @@
     "unavailable": "Պրոֆիլը հասանելի չէ"
   },
   "tv": {
+    "sortAZ": "A-ից Z",
+    "sortMostChannels": "Ամենաշատ ալիքներ",
+    "filterThemes": "Թեմաներ",
+    "filterCountries": "Երկրներ",
     "filterCountry": "Երկիր",
     "title": "TV",
     "subtitle": "Անվճար ալիքներ ամբողջ աշխարհից",

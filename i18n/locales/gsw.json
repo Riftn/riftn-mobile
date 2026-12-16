@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Textbeiträge durchsuchen"},
   "charts": {"noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen", "total": "Gesamt", "previous": "Vorheriger Zeitraum", "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum", "compare": "Mit vorherigem Zeitraum vergleichen"},
   "collected": {
     "removeShown": "Nimm {{name}} us dim Portemonnaie",
@@ -5389,6 +5390,10 @@
     "unavailable": "Profil nöd verfüegbar"
   },
   "tv": {
+    "sortAZ": "A bis Z",
+    "sortMostChannels": "Meiste Kanäle",
+    "filterThemes": "Themen",
+    "filterCountries": "Länder",
     "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratis Kanäl us de ganze Wält",

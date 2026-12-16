@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Текст жазууларын издөө"},
   "charts": {"noPrevious": "Бул аралыкты салыштырууга тарых жетишсиз", "total": "Жалпы", "previous": "Мурунку мезгил", "change": "Мурунку мезгилге салыштырмалуу {{abs}} ({{pct}}%)", "compare": "Мурунку мезгил менен салыштыруу"},
   "collected": {
     "removeShown": "Капчыгыңыздан {{name}} алып салыңыз",
@@ -5408,6 +5409,10 @@
     "sortNewest": "Эң жаңысы"
   },
   "tv": {
+    "sortAZ": "А дан Я га",
+    "sortMostChannels": "Эң көп канал",
+    "filterThemes": "Темалар",
+    "filterCountries": "Өлкөлөр",
     "filterCountry": "Өлкө",
     "title": "ТВ",
     "subtitle": "Дүйнө жүзүнөн акысыз каналдар",

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Mətn paylaşımlarında axtar"},
   "charts": {"noPrevious": "Bu aralığı müqayisə etmək üçün kifayət qədər tarixçə yoxdur", "total": "Cəmi", "previous": "Əvvəlki dövr", "change": "Əvvəlki dövrlə müqayisədə {{abs}} ({{pct}}%)", "compare": "Əvvəlki dövrlə müqayisə et"},
   "collected": {
     "removeShown": "{{name}}-ı pul kisəndən çıxar",
@@ -5390,6 +5391,10 @@
     "unavailable": "Profil əlçatan deyil"
   },
   "tv": {
+    "sortAZ": "A-dan Z-yə",
+    "sortMostChannels": "Ən çox kanal",
+    "filterThemes": "Mövzular",
+    "filterCountries": "Ölkələr",
     "filterCountry": "Ölkə",
     "title": "TV",
     "subtitle": "Dünyanın hər yerindən pulsuz kanallar",

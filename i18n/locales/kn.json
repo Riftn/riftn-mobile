@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ಪಠ್ಯ ಪೋಸ್ಟ್‌ಗಳನ್ನು ಹುಡುಕಿ"},
   "charts": {"noPrevious": "ಈ ಶ್ರೇಣಿಯನ್ನು ಹೋಲಿಸಲು ಸಾಕಷ್ಟು ಇತಿಹಾಸವಿಲ್ಲ", "total": "ಒಟ್ಟು", "previous": "ಹಿಂದಿನ ಅವಧಿ", "change": "ಹಿಂದಿನ ಅವಧಿಗೆ ಹೋಲಿಸಿದರೆ {{abs}} ({{pct}}%)", "compare": "ಹಿಂದಿನ ಅವಧಿಯೊಂದಿಗೆ ಹೋಲಿಸಿ"},
   "collected": {
     "removeShown": "ನಿಮ್ಮ ವಾಲೆಟ್‌ನಿಂದ {{name}} ತೆಗೆದುಹಾಕಿ",
@@ -5407,6 +5408,10 @@
     "sortNewest": "ಹೊಸದು"
   },
   "tv": {
+    "sortAZ": "A ಇಂದ Z",
+    "sortMostChannels": "ಅತಿ ಹೆಚ್ಚು ಚಾನೆಲ್‌ಗಳು",
+    "filterThemes": "ಥೀಮ್‌ಗಳು",
+    "filterCountries": "ದೇಶಗಳು",
     "filterCountry": "ದೇಶ",
     "title": "ಟಿವಿ",
     "subtitle": "ಪ್ರಪಂಚದಾದ್ಯಂತದ ಉಚಿತ ಚಾನೆಲ್‌ಗಳು",

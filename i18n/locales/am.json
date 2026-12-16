@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "የጽሑፍ ልጥፎችን ፈልግ"},
   "charts": {"noPrevious": "ይህን ክልል ለማወዳደር በቂ ታሪክ የለም", "total": "ጠቅላላ", "previous": "ያለፈው ጊዜ", "change": "{{abs}} ({{pct}}%) ከቀደመው ጊዜ ጋር ሲነጻጸር", "compare": "ከቀደመው ጊዜ ጋር አወዳድር"},
   "collected": {
     "removeShown": "ከኪስ ቦርሳዎ {{name}} ያውጡ",
@@ -5388,6 +5389,10 @@
     "unavailable": "መገለጫው አይገኝም"
   },
   "tv": {
+    "sortAZ": "ከA እስከ Z",
+    "sortMostChannels": "ብዙ ቻናሎች",
+    "filterThemes": "ገጽታዎች",
+    "filterCountries": "አገሮች",
     "filterCountry": "ሀገር",
     "title": "ቴሌቪዥን",
     "subtitle": "ከዓለም ዙሪያ ነጻ ቻናሎች",
