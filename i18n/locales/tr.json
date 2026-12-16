@@ -1,4 +1,23 @@
 {
+  "downloads": {
+    "title": "İndirilenler",
+    "saving": "“{{title}}” kaydediliyor",
+    "preparingTitle": "“{{title}}” hazırlanıyor",
+    "savingMany_one": "{{count}} video kaydediliyor · {{left}} kaldı",
+    "savingMany_other": "{{count}} video kaydediliyor · {{left}} kaldı",
+    "saved": "Fotoğraflar'a kaydedildi",
+    "failed": "Video kaydedilemedi",
+    "failedMany_one": "{{count}} video kaydedilemedi",
+    "failedMany_other": "{{count}} video kaydedilemedi",
+    "retry": "Tekrar dene",
+    "open": "Aç",
+    "cancel": "İndirmeyi iptal et",
+    "dismiss": "Kapat",
+    "showAll": "Tüm indirilenleri göster",
+    "waiting": "Bekliyor",
+    "preparing": "Hazırlanıyor",
+    "size": "{{received}} / {{total}} MB"
+  },
   "insights": {
     "boardTitle": "Topluluk görevleri",
     "boardIntro": "Birlikte ulaşmaya çalıştıklarımız. Bir görev tamamlandığında sıradaki açılır.",
