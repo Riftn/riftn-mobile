@@ -914,8 +914,9 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
     const boxed = (drag.translateY > 0 || miniHandingOff.value) && intrinsicSize.width > 0 && picture.width > 0;
     if (!boxed) {
       return {
+        // Hidden: an upright clip drawn to fill (see videoBoxStyle) is cut at the frame.
         position: 'absolute', left: 0, top: 0, width: SCREEN_WIDTH, height: frameHeight,
-        overflow: 'visible', borderRadius: 0, opacity: 1,
+        overflow: 'hidden', borderRadius: 0, opacity: 1,
         transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }],
       };
     }
@@ -951,7 +952,16 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
   const videoBoxStyle = useAnimatedStyle(() => {
     const shown = Math.min(splitHeight, Math.max(0, splitHeight - commentsSlide.value));
     const frameHeight = Math.max(0, itemHeight - (shown > 0 ? keyboardOffset : 0) - shown);
-    const picture = containedPicture(SCREEN_WIDTH, frameHeight, intrinsicSize.width, intrinsicSize.height);
+    // At rest an upright clip fills the whole screen edge to edge (cropped,
+    // never letterboxed); wide clips keep their stage, and the comments split
+    // and the mini player drag show the whole picture again.
+    const rest = shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value;
+    const iw = intrinsicSize.width, ih = intrinsicSize.height;
+    const fill = !scroller && rest && iw > 0 && ih > 0 && iw / ih < WIDE_CLIP_ASPECT;
+    const coverScale = fill ? Math.max(SCREEN_WIDTH / iw, frameHeight / ih) : 0;
+    const picture = fill
+      ? { width: iw * coverScale, height: ih * coverScale, left: (SCREEN_WIDTH - iw * coverScale) / 2, top: (frameHeight - ih * coverScale) / 2 }
+      : containedPicture(SCREEN_WIDTH, frameHeight, iw, ih);
     // The rounded card is for the full frame at rest: it squares off for the
     // comments split and for the drag into the mini player.
     const card = cleanStage && shown <= 0 && miniDragY.value <= 0 && !miniHandingOff.value && picture.width > CLEAN_STAGE_INSET * 4;
@@ -962,7 +972,7 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
       borderRadius: card ? CLEAN_STAGE_RADIUS / fit : 0,
       transform: [{ translateX: pinchX.value }, { translateY: pinchY.value }, { scale: fit * pinchScale.value }],
     };
-  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage]);
+  }, [SCREEN_WIDTH, itemHeight, splitHeight, keyboardOffset, intrinsicSize, cleanStage, scroller]);
   const pictureKnown = intrinsicSize.width > 0 && intrinsicSize.height > 0;
   // A tiny poster is enough to blur, and cheap to decode for every row.
   const backdropSource = item.postType === 'short' ? getShortsThumbnailUrl(tokenId, 120) : thumbnail;
