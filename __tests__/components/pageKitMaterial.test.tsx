@@ -79,7 +79,12 @@ it.each(APP_THEMES)('%s keeps primary and quiet button material separate from se
     act(() => { tree = create(<KitButton label="Continue" variant={variant} onPress={press} />); });
     const frame = flatten(tree.root.findByType('View' as any).props.style);
     const skin = skinFor(theme);
-    if (skin) expect(frame.backgroundColor).toBe(skin.centre.backgroundColor);
+    if (theme === 'scroller') {
+      expect(frame.minHeight).toBe(44);
+      expect(frame.backgroundColor).toBe(variant === 'quiet' ? '#262628' : skin!.centre.backgroundColor);
+      const label = flatten(tree.root.findByType('Text' as any).props.style);
+      expect(label.color).toBe(variant === 'quiet' ? '#FFFFFF' : '#000000');
+    } else if (skin) expect(frame.backgroundColor).toBe(skin.centre.backgroundColor);
     else if (variant === 'primary') expect(frame.backgroundColor).toBe('#FFFFFF');
     act(() => tree.root.findByType('Pressable' as any).props.onPress());
     expect(press).toHaveBeenCalledTimes(1);

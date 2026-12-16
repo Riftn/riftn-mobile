@@ -12,8 +12,8 @@
  * couple at a time. The viewer keeps playing the full stream while it starts
  * and swaps over once its playlist answers.
  *
- * When to swap: only when the viewer turns "Lighter video" on in the live's
- * options sheet. It never switches itself on (owner call 2026-12-10). The web app does the same in src/lib/live/light-copy.ts.
+ * Auto requests a copy on a constrained connection or after two stalls.
+ * Source and Data Saver override the automatic decision for this visit.
  */
 
 import NetInfo from "@react-native-community/netinfo";
@@ -72,12 +72,11 @@ function playbackIdOfLightUrl(url: string): string | null {
   return /\/([^/]+)-lo\/[^/]+\.m3u8/.exec(url)?.[1] ?? null;
 }
 
-/** Whether this phone is on mobile data, Data Saver or a very slow link. */
+/** Whether Data Saver is on or this phone has a very slow link. */
 export async function onWeakConnection(): Promise<boolean> {
   if (isLiteMode()) return true;
   try {
     const state = await NetInfo.fetch();
-    if (state.type === "cellular") return true;
     const details: any = state.details ?? {};
     return details.cellularGeneration === "2g" || details.cellularGeneration === "3g";
   } catch {

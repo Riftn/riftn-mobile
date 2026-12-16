@@ -444,7 +444,7 @@ function LiveTile({ item, single, onOpen, onMenu }: { item: LiveNowItem; single:
     ? [item.count ? t("stories.spot.listening", { n: item.count, defaultValue: "{{n}} listening" }) : ""]
     : [
         item.count ? t("stories.spot.watching", { n: item.count, defaultValue: "{{n}} watching" }) : "",
-        item.views != null ? t("stories.spot.views", { n: formatCount(item.views), defaultValue: "{{n}} views" }) : "",
+        item.views != null ? t("stories.spot.views", { count: item.views, n: formatCount(item.views) }) : "",
       ];
   return (
     <Pill

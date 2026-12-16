@@ -12,12 +12,13 @@
  *    not a settings change.
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Alert, Platform } from 'react-native';
+import { View, Text, Alert, Platform, Image } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Slider from '@react-native-community/slider';
 import LanguageSelectModal from './LanguageSelectModal';
 import ReadLanguagesRows from './ReadLanguagesRows';
 import AutoTranslateRow from './AutoTranslateRow';
+import TapVibrationRow from './TapVibrationRow';
 import FeedPostBgRow from './FeedPostBgRow';
 import { SettingsAnchor, SettingsScrollView } from './SettingsAnchor';
 import {
@@ -149,8 +150,9 @@ const AppearancePanel: React.FC = () => {
     { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
     { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
   ];
-  const navCentre = prefs.navCentre === 'theme' ? (themeChoice === 'colourful' ? 'camera' : 'plus') : prefs.navCentre;
+  const navCentre = prefs.navCentre === 'theme' ? (themeChoice === 'colourful' ? 'riftn' : 'plus') : prefs.navCentre;
   const navCentreOptions = [
+    { value: 'riftn', label: t('nav.groups.riftn'), description: t('settings.navCentre') },
     { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
     { value: 'camera', label: t('settings.navCentreCamera', 'Camera'), description: t('settings.navCentreCameraDesc', 'A camera. Tapping it still opens Create') },
   ];
@@ -292,6 +294,10 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
+        <SettingsAnchor id="tap-vibration">
+          <TapVibrationRow />
+        </SettingsAnchor>
+        <Divider />
         <SettingsLinkRow
           icon="House"
           label={t('settings.defaultFeed', 'Default feed')}
@@ -377,7 +383,10 @@ const AppearancePanel: React.FC = () => {
         )}
         <SettingsAnchor id="bottom-bar-middle">
           <SettingsLinkRow
-            icon={navCentre === 'camera' ? 'Camera' : 'Plus'}
+            icon={navCentre === 'riftn' ? (
+              <Image source={require('../../assets/web-icons/dehub-mark.png')} resizeMode="contain"
+                style={{ width: 16, height: 20, tintColor: colors.foreground }} />
+            ) : navCentre === 'camera' ? 'Camera' : 'Plus'}
             label={t('settings.navCentre', 'Middle button')}
             description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
             value={navCentreOptions.find((o) => o.value === navCentre)?.label}
@@ -603,7 +612,7 @@ const AppearancePanel: React.FC = () => {
         value={navCentre}
         options={navCentreOptions}
         onSelect={(value) => {
-          if (value === 'plus' || value === 'camera') setAppPref('navCentre', value);
+          if (value === 'riftn' || value === 'plus' || value === 'camera') setAppPref('navCentre', value);
         }}
       />
 

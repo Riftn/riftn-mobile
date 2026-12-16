@@ -57,10 +57,12 @@ const CONNECT_TIMEOUT_MS = 2000;
  * and the only state the connection reports is "connected". Without this a
  * dropped session froze the live until it was closed and opened again.
  */
-export const WHEP_FROZEN_MS = 5000;
+export const WHEP_FROZEN_MS = 4000;
 const WHEP_FROZEN_CHECK_MS = 1000;
 
 interface Options {
+  /** A prepared HLS player can take over a slow join without a second load. */
+  standbyReady?: () => boolean;
   /** False while the stream is not live, is gated, or is playing a replay. */
   enabled: boolean;
   /** False while another screen covers the viewer. */
@@ -99,7 +101,9 @@ interface Result {
 /** Streams that connected and showed no picture once already in this app session. */
 const noPictureBefore = new Set<string>();
 
-export function useWhepStream({ enabled, focused = true, stream, muted = false, paused = false }: Options): Result {
+export function useWhepStream({ enabled, focused = true, stream, muted = false, paused = false, standbyReady }: Options): Result {
+  const readyRef = useRef(standbyReady);
+  readyRef.current = standbyReady;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const [foreground, setForeground] = useState(() => ({
@@ -157,11 +161,13 @@ export function useWhepStream({ enabled, focused = true, stream, muted = false, 
     let connected = false;
     let connectTimer: ReturnType<typeof setTimeout> | undefined;
 
+    let headStart: ReturnType<typeof setTimeout> | undefined;
     const stopAttempt = () => {
       if (cancelled) return;
       cancelled = true;
       clearTimeout(timer);
       clearInterval(watchdog);
+      clearTimeout(headStart);
       clearTimeout(connectTimer);
       controller.abort();
       void session?.stop();
@@ -284,6 +290,11 @@ export function useWhepStream({ enabled, focused = true, stream, muted = false, 
       giveUp('no answer');
     }, ANSWER_TIMEOUT_MS);
 
+    if (readyRef.current) {
+      headStart = setTimeout(() => {
+        if (!cancelled && !pictured && !pausedRef.current && readyRef.current?.()) giveUp('HLS ready');
+      }, 2200);
+    }
     void start();
 
     return () => {

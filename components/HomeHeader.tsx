@@ -40,7 +40,8 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
   const navigation = useNavigation<any>();
   const { isSignedIn } = useAuthState();
   const user = useUser();
-  const { colors, isMinimal } = useAppTheme();
+  const { colors, isMinimal, themeChoice } = useAppTheme();
+  const colourful = themeChoice === "colourful";
   // A hair inside the pill below. Minimal's tab strip runs edge to edge.
   const edge = (isMinimal ? 0 : NAV_PILL_SIDE_INSET) + PILL_INSET;
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
   // Only while this page is in front: a header left mounted under another
   // page would pull the picture to a spot that isn't on screen.
   const ownAvatarRef = useRef<View>(null);
-  const ownAvatarHidden = useOwnAvatarTarget(ownAvatarRef, AVATAR_RADIUS, useIsFocused());
+  const ownAvatarHidden = useOwnAvatarTarget(ownAvatarRef, AVATAR_RADIUS, useIsFocused() && !colourful);
 
   const handleNotificationPress = useCallback(() => {
     navigation.navigate(ScreenNames.Notifications);
@@ -83,7 +84,7 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
             />
           </TouchableOpacity>
         ) : null}
-        {isSignedIn && <TouchableOpacity
+        {(isSignedIn || colourful) && <TouchableOpacity
           onPress={onMenuPress}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           activeOpacity={0.7}
@@ -93,11 +94,15 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
           accessibilityLabel={t("common.openMenu")}
           className="w-11 h-11 items-start justify-center"
         >
-          <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>
-            <Avatar uri={avatarUrl} size={ICON} name={user?.displayName || user?.username} radius={AVATAR_RADIUS} />
-          </View>
+          {colourful ? (
+            <Ionicons name="menu-outline" size={27} color={colors.foreground} />
+          ) : (
+            <View ref={ownAvatarRef} collapsable={false} style={ownAvatarHidden ? { opacity: 0 } : undefined}>
+              <Avatar uri={avatarUrl} size={ICON} name={user?.displayName || user?.username} radius={AVATAR_RADIUS} />
+            </View>
+          )}
         </TouchableOpacity>}
-        {!isSignedIn && <HeaderAccountButton action="signup" color={colors.foreground} />}
+        {!isSignedIn && !colourful && <HeaderAccountButton action="signup" color={colors.foreground} />}
       </View>
 
       {/* dehub mark — centred on the bar itself rather than between the two
@@ -115,15 +120,25 @@ const HomeHeader: React.FC<HomeHeaderProps> = ({ onLogoPress, onMenuPress, onBac
         <ElectricLogo refreshing={refreshing} pullDistance={pullDistance} onPress={isSignedIn ? onLogoPress : onMenuPress}
           label={isSignedIn ? "Riftn" : t("common.openMenu")}
           hint={isSignedIn ? logoHint ?? t("common.scrollsFeedToTop") : undefined}
-          source={require("../assets/web-icons/dehub-island-logo.png")}
+          source={colourful ? require("../assets/web-icons/dehub-mark.png") : require("../assets/web-icons/dehub-island-logo.png")}
           style={{ minWidth: 44, height: 44, alignItems: "center", justifyContent: "center" }}
-          width={42} height={36} tint={colors.foreground} />
+          width={colourful ? 22 : 42} height={colourful ? 28 : 36} tint={colors.foreground} />
         </DockLogoTarget>
       </View>
 
       {/* Notifications — right. Signed-in only; the centred mark does not move
           when this is absent. */}
-      {isSignedIn ? (
+      {colourful ? (
+        <TouchableOpacity
+          onPress={() => navigation.navigate(ScreenNames.Explore)}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.search")}
+          activeOpacity={0.7}
+          className="w-11 h-11 items-end justify-center"
+        >
+          <Ionicons name="search-outline" size={24} color={colors.foreground} />
+        </TouchableOpacity>
+      ) : isSignedIn ? (
         <TouchableOpacity
           onPress={handleNotificationPress}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

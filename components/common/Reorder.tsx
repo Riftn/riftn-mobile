@@ -48,7 +48,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../../libs/haptics";
 
 type Rect = { x: number; y: number; w: number; h: number };
 

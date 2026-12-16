@@ -216,6 +216,8 @@ import {
   TAP_REACTION_RESOLUTION_MS,
 } from "../libs/tap-gesture";
 import { MEDIA_TAP_SLOP_PX } from "../libs/media-gesture";
+import GlassModal from "../components/ui/GlassModal";
+import { useDrawerActions } from "../context/DrawerContext";
 import { blockQuickActions } from "../libs/quickActions";
 import GlassTipSheet from "../components/Tip/GlassTipSheet";
 import { resolveViewCount } from "../libs/numbers.util";
@@ -534,6 +536,7 @@ interface ShortItemProps {
   onMore: () => void;
   onSave: () => void;
   onRevealTools: () => void;
+  onFeedMenu?: () => void;
   toolsVisible: boolean;
   onPauseChange: (paused: boolean) => void;
   /** Profile reel: the creator's post background, behind text posts. */
@@ -545,7 +548,7 @@ interface ShortItemProps {
 /** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
 const STALE_END_MS = 1500;
 
-const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -2035,6 +2038,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     blockQuickActions();
     resetTapSequence();
     if (lockedHoldRef.current) stopHold(lockedHoldRef.current);
+    if (onFeedMenu) { onFeedMenu(); return; }
     longPressActiveRef.current = true;
     holdLockedRef.current = false;
     setOverlaysHidden(false);
@@ -2055,7 +2059,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       activeLongPressKindRef.current = "tools";
       onHoldActiveChange(true);
     }
-  }, [onRevealTools, resetTapSequence, stopHold, onHoldActiveChange]);
+  }, [onFeedMenu, onRevealTools, resetTapSequence, stopHold, onHoldActiveChange]);
 
   /** Dragging down during a speed hold locks it on, faster the further it goes. */
   const handleHoldMove = useCallback((dragDown: number) => {
@@ -2110,7 +2114,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    * never saw its press, and the tap hid the buttons instead of going back.
    */
   const insets = useSafeAreaInsets();
-  const topChromeBand = insets.top + EDGE + CHROME_SIZE + CHROME_HIT_SLOP.bottom + 4;
+  const topChromeBand = (onFeedMenu ? 0 : insets.top) + EDGE + CHROME_SIZE + CHROME_HIT_SLOP.bottom + 4;
 
   // The drag down has already slid the viewer off the bottom. If the route
   // does not go (not focused at that moment, or the pop was refused), an
@@ -2143,7 +2147,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
    */
   const makeEdgeBack = useCallback((ref: React.MutableRefObject<GestureType | undefined>) => Gesture.Pan()
     .withRef(ref)
-    .enabled(EDGE_BACK_ENABLED && isActive && !showComments)
+    .enabled(EDGE_BACK_ENABLED && !onFeedMenu && isActive && !showComments)
     .activeOffsetX(EDGE_BACK_CLAIM)
     .failOffsetX(-EDGE_BACK_FAIL_Y)
     .failOffsetY([-EDGE_BACK_FAIL_Y, EDGE_BACK_FAIL_Y])
@@ -2170,7 +2174,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       } else {
         backDrag.value = withSpring(0, { ...SWIPE_BACK_SPRING, velocity: event.velocityX });
       }
-    }), [isActive, showComments, backDrag, backGrab, backLeaving, SCREEN_WIDTH, onSwipeBackSettled]);
+    }), [onFeedMenu, isActive, showComments, backDrag, backGrab, backLeaving, SCREEN_WIDTH, onSwipeBackSettled]);
 
   const minimizeFromDrag = useCallback(() => {
     const cancel = () => {
@@ -3182,18 +3186,78 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
   );
 });
 
-type HomeMode = { following: boolean; setFollowing: (next: boolean) => void; onBrowse: () => void };
+const homeTypes = [
+  ["all", "filters.all"], ["short", "feed.shorts"], ["video", "filters.videos"],
+  ["feed-images", "filters.images"], ["feed-simple", "filters.text"], ["feed-audio", "creator.navAudio"],
+] as const;
+type HomeType = typeof homeTypes[number][0];
+type HomeMode = {
+  following: boolean;
+  setFollowing: (next: boolean) => void;
+  postType: HomeType;
+  openMenu: () => void;
+};
 
-export function ScrollerHome({ onBrowse }: { onBrowse: () => void }) {
-  const [following, setFollowing] = useState(false);
+export function ScrollerHome() {
+  const { t } = useCopy();
+  const { colors } = useAppTheme();
+  const { openDrawer } = useDrawerActions();
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const [menu, setMenu] = useState(false);
+  const [following, setFriends] = useState(false);
+  const [postType, setType] = useState<HomeType>("all");
   const { isSignedIn } = useAuthState();
+  const { requireAuth } = useAuthActions();
   const friends = following && isSignedIn;
-  const mode = useMemo(() => ({ following: friends, setFollowing, onBrowse }), [friends, onBrowse]);
+  const openMenu = useCallback(() => setMenu(true), []);
+  const setFollowing = useCallback((next: boolean) => {
+    setType("all");
+    setFriends(next);
+    setMenu(false);
+  }, []);
+  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu }),
+    [friends, setFollowing, postType, openMenu]);
   const focused = useIsFocused();
   const parentActive = useFeedSurfaceActive();
+  const requested = route.params?.feedTab;
+  const filtersRequested = route.params?.openFeedFilters;
+  useEffect(() => {
+    if (!focused || (!requested && !filtersRequested)) return;
+    const match = homeTypes.find(([type]) => type === requested);
+    if (match) { setFriends(false); setType(match[0]); }
+    setMenu(!!filtersRequested || !match);
+    navigation.setParams({ feedTab: undefined, openFeedFilters: undefined });
+  }, [requested, filtersRequested, focused, navigation]);
+  const choice = (key: string, selected: boolean, press: () => void) => (
+    <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected }} onPress={press}
+      style={{ minWidth: "29%", flexGrow: 1, minHeight: 46, paddingHorizontal: 12, justifyContent: "center",
+        borderRadius: 16, backgroundColor: selected ? colors.accent : "#29292c" }}>
+      <Text style={{ textAlign: "center", fontWeight: "700", color: selected ? "#000" : "#fff" }}>{t(key)}</Text>
+    </Pressable>
+  );
   return (
-    <FeedPlaybackActiveContext.Provider value={focused && parentActive}>
-      <ShortsViewerScreen key={String(friends)} home={mode} />
+    <FeedPlaybackActiveContext.Provider value={focused && parentActive && !menu}>
+      <ShortsViewerScreen key={String(friends) + postType} home={mode} />
+      <GlassModal visible={menu && focused} onClose={() => setMenu(false)} presentation="bottom" dismissible scrollable>
+        <View style={{ gap: 16, padding: 16, backgroundColor: "#151517", borderRadius: 22 }}>
+          <Text style={{ fontSize: 18, fontWeight: "700", color: "#fff" }}>{t("quickActions.title")}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {choice("filters.forYou", !friends, () => setFollowing(false))}
+            {choice("filters.following", friends, () => { setMenu(false); requireAuth(() => setFollowing(true)); })}
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {homeTypes.map(([type, label]) => choice(label, postType === type, () => { setType(type); setMenu(false); }))}
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {choice("nav.explore", false, () => { setMenu(false); navigation.navigate(ScreenNames.Explore); })}
+            {choice("nav.bookmarks", false, () => { setMenu(false); requireAuth(() => navigation.navigate(ScreenNames.SavedPosts)); })}
+            {choice("nav.settings", false, () => { setMenu(false); requireAuth(() => navigation.navigate(ScreenNames.AccountSettings)); })}
+          </View>
+          {choice("player.moreOptions", false, () => { setMenu(false); openDrawer(); })}
+          {choice("common.close", false, () => setMenu(false))}
+        </View>
+      </GlassModal>
     </FeedPlaybackActiveContext.Provider>
   );
 }
@@ -3264,7 +3328,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
   // profile, a search or Following), open and safe streams, one slide in six.
   // Placed once, after the short the viewer opened on, so nothing under the
   // viewer moves; later pages are shorts only.
-  const liveSlidesAllowed = !feedParams.minter && !feedParams.profileFeed && !feedParams.search && !feedParams.followingOnly && !feedParams.brainrot && !feedParams.playlist
+  const liveSlidesAllowed = (!home || home.postType === "all") && !feedParams.minter && !feedParams.profileFeed && !feedParams.search && !feedParams.followingOnly && !feedParams.brainrot && !feedParams.playlist
     && !initialItems.some((it: any) => isLiveSlide(it));
   const { data: liveRows } = useQuery({
     queryKey: ["dehub-live-streams", 200, "recent"],
@@ -3345,7 +3409,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
   const backReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (backReturnTimer.current) clearTimeout(backReturnTimer.current); }, []);
   const onSwipeBackSettled = useCallback(() => {
-    if (home) { home.onBrowse(); return; }
+    if (home) return;
     if (backReturnTimer.current) return;
     if (navigation.isFocused() && navigation.canGoBack()) navigation.goBack();
     // A refused removal (an OS picture-in-picture window holds the route) must
@@ -3617,7 +3681,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
         const res: { result: UnifiedFeedItem[]; pagination?: { hasMore?: boolean }; shuffleSeed?: string } = home
           ? await getUnifiedFeed({
               sortBy: home.following ? "createdAt" : "score", followingOnly: home.following || undefined,
-              status: "all", page: nextPage, limit: 20,
+              postType: home.postType, status: "all", page: nextPage, limit: 20,
             })
           : feedParams.search
           ? await getUnifiedFeed({ ...feedParams, page: nextPage, limit: 20 })
@@ -3697,7 +3761,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
     if (navigation.canGoBack()) navigation.goBack();
     else navigation.navigate(ScreenNames.Root as never);
   }, [navigation]);
-  useBackPress(home?.onBrowse ?? handleHardwareBack, !home || viewerPlaybackAllowed);
+  useBackPress(handleHardwareBack, !home);
 
   // The speed shown is the creator's own: swiping onto someone else picks up
   // theirs, and a tap here is remembered for them, the same as the full
@@ -3883,12 +3947,12 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
         <Text className="text-white/50 text-sm mt-3 font-medium">
           {t("player.allCaughtUp")}
         </Text>
-        <Text className="text-white/60 text-xs mt-1">
+        {!home && <Text className="text-white/60 text-xs mt-1">
           {t("player.checkBackForShorts")}
-        </Text>
+        </Text>}
       </View>
     );
-  }, [noMoreShorts, items.length, containerHeight, t]);
+  }, [home, noMoreShorts, items.length, containerHeight, t]);
 
   const renderEmpty = useCallback(() => {
     if (initialLoading) return null;
@@ -3901,16 +3965,18 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
           justifyContent: "center",
         }}
       >
+        {home && <Pressable style={StyleSheet.absoluteFill} accessible={false}
+          onLongPress={home.openMenu} delayLongPress={400} />}
         <Icon name="Film" size={48} color="rgba(255,255,255,0.3)" />
         <Text className="text-white/50 text-sm mt-3 font-medium">
           {t("player.allCaughtUp")}
         </Text>
         <Text className="text-white/60 text-xs mt-1">
-          {t("player.checkBackForShorts")}
+          {home ? t(home.following ? "feed.followingEmpty" : "feed.noPostsYet") : t("player.checkBackForShorts")}
         </Text>
       </View>
     );
-  }, [initialLoading, containerHeight, t]);
+  }, [home, initialLoading, containerHeight, t]);
 
   const footerReturnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelFooterReturn = useCallback(() => {
@@ -4017,7 +4083,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
 
   const renderItem = useCallback(
     ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
-      if (isLiveSlide(item)) return <LiveShortSlide slide={item} isActive={viewerPlaybackAllowed && index === activeIndex} height={containerHeight} />;
+      if (isLiveSlide(item)) return <LiveShortSlide onFeedMenu={home?.openMenu} slide={item} isActive={viewerPlaybackAllowed && index === activeIndex} height={containerHeight} />;
       if (item.contentRating === "mature") {
         const postId = item.tokenId ?? item.id;
         return (
@@ -4077,6 +4143,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
         onMore={openOptions}
         toolsVisible={toolsVisible}
         onRevealTools={revealTools}
+        onFeedMenu={home?.openMenu}
         onPauseChange={setPaused}
         reelBgId={feedParams.reelBgId}
         onPlayToEnd={index === activeIndex ? handlePlayToEnd : undefined}
@@ -4098,7 +4165,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
   }), [containerHeight]);
 
   return (
-    <View style={[styles.container, home && { paddingBottom: TAB_BAR_PILL_HEIGHT + mediaInsets.bottom }]}>
+    <View style={[styles.container, home && { paddingBottom: TAB_BAR_PILL_HEIGHT }]}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, backScrimStyle]} />
       <Reanimated.View style={[styles.container, backPageStyle]} onLayout={handleContainerLayout}>
       <Reanimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000000' }, viewerBackdrop]} />
@@ -4204,9 +4271,9 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
           </View>
         )}
 
-        <View className="dark-surface" style={[styles.topBar, { paddingTop: mediaInsets.top + EDGE }]} pointerEvents="box-none">
+        <View className="dark-surface" style={[styles.topBar, { paddingTop: (home ? 0 : mediaInsets.top) + EDGE }]} pointerEvents="box-none">
           {home ? (!isLiveSlide(activeItem) && <>
-            <Pressable onPress={home.onBrowse} accessibilityRole="button" accessibilityLabel={t("nav.home")} hitSlop={10}>
+            <Pressable onPress={home.openMenu} accessibilityRole="button" accessibilityLabel={t("quickActions.title")} hitSlop={10}>
               <Image source={require("../assets/login-stack/mark.png")} style={{ width: 24, height: 31 }} contentFit="contain" accessible={false} />
             </Pressable>
             {([true, false] as const).map(friends => (
