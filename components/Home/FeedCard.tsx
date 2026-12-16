@@ -198,7 +198,7 @@ import HoldGateSheet from "../common/HoldGateSheet";
 import { hideDislikedPost, restoreDislikedPost } from "../../libs/disliked-posts-store";
 import KeywordFilterGate from "./KeywordFilterGate";
 import { useIsAuthorBlocked } from "../../libs/blocked-authors";
-import { storedVideoAspect } from "../../libs/video-aspect";
+import { storedVideoAspect, storedVideoSizeShown } from "../../libs/video-aspect";
 import { reportPostDownload, reportPostEvent } from "../../services/post-stats.service";
 import { maxImageDensity } from "../../libs/deviceTier";
 
@@ -889,7 +889,11 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     rememberVideoAspect(url, ratio);
     setReplaySize({ url, ratio });
   }, []);
-  const replayAspect = replaySize && replaySize.url === replayKey ? clampAspect(replaySize.ratio) : posterAspect;
+  const measuredReplayAspect = replaySize && replaySize.url === replayKey ? clampAspect(replaySize.ratio) : posterAspect;
+  // Recordings often have no upload dimensions. Fit playback to the same
+  // frame as the entering poster, including when the row is recycled.
+  const replayAspect = useFeedFrameAspect(`replay:${tokenId ?? replayKey}`, measuredReplayAspect, isVisible,
+    !!replayKey && !fullContent && !immersive);
   const livePlayableUrl = isCurrentlyLive ? livePreviewUrl : replayUrl || null;
 
   // --- Live stats ---
@@ -1827,7 +1831,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
   const overlayTitle = (isTranslated ? translatedTexts.title : localTitle) || "";
   const tabletCandidate = isTabletPortraitFeed(SCREEN_WIDTH, SCREEN_HEIGHT, tabletColumnWidth, tabletColumnWidth < SCREEN_WIDTH - 40)
     && isVideo && !fullContent && !immersive && !flat && !stageProp && !localArticleBody;
-  const tabletAspect = useMediaAspect(tabletCandidate ? thumbnail : null, tabletCandidate ? tokenId : undefined);
+  const storedAspect = storedVideoAspect(item.videoInfo);
+  const storedAspectShown = storedVideoSizeShown(item.videoInfo);
+  const tabletAspect = useMediaAspect(tabletCandidate ? thumbnail : null, tabletCandidate ? tokenId : undefined,
+    undefined, storedAspect, storedAspectShown);
   const tabletPortrait = tabletCandidate && tabletAspect < 1 && !!postVideoUrl
     && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden;
   // A Music chart pick spans the chart's width at the video's own shape, like web.
@@ -1835,7 +1842,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
     : tabletPortrait ? Math.min((tabletColumnWidth - 24) * 0.44, SCREEN_HEIGHT * 0.65 * tabletAspect) : undefined;
   // Video and live carry the author and buttons over the picture; a photo
   // gets a plain header row above it instead, and nothing over it.
-  const measuredFirstVideoAspect = useMediaAspect(cinematicMedia && topChromeInset > 0 && isVideo ? thumbnail : null, tokenId);
+  const measuredFirstVideoAspect = useMediaAspect(cinematicMedia && topChromeInset > 0 && isVideo ? thumbnail : null,
+    tokenId, undefined, storedAspect, storedAspectShown);
   const firstVideoAspect = useFeedFrameAspect(`video:${tokenId ?? thumbnail}`, measuredFirstVideoAspect, isVisible, cinematicMedia && topChromeInset > 0 && isVideo && !immersive);
   const firstVideoHeaderAbove = cinematicMedia && topChromeInset > 0 && isVideo && firstVideoAspect >= 1;
   const chipOverMedia = cinematicMedia && contentType !== "image" && !firstVideoHeaderAbove;
@@ -2198,7 +2206,8 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
       isOwner={!!isOwnerPost}
       duration={duration}
       tokenId={tokenId}
-      storedAspect={storedVideoAspect(item.videoInfo)}
+      storedAspect={storedAspect}
+      storedAspectShown={storedAspectShown}
       creator={minterAddress}
       creatorUsername={minterUser?.username || item.minterUsername}
       downloadTitle={localTitle || "video"}
