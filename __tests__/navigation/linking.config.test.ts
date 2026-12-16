@@ -348,3 +348,8 @@ describe('public chat message links', () => {
     expect(fallback).toHaveBeenCalledWith(expected, {});
   });
 });
+
+it('shares marketplace destinations under the verified app prefix', () => {
+  expect(ShareLinks.usernameListing('@usdc')).toBe('https://riftn.com/app/usernames?handle=usdc');
+  expect(ShareLinks.accountListing('elonmuskk')).toBe('https://riftn.com/app/accounts?handle=elonmuskk');
+});
