@@ -137,3 +137,17 @@ it('gives up on an answer that never comes without remembering the stream', asyn
   expect(rememberWhepSilent).not.toHaveBeenCalled();
   hook.unmount();
 });
+
+it('hands a slow join to a prepared HLS player without waiting for signalling to time out', async () => {
+  jest.useFakeTimers();
+  subscribe.mockImplementationOnce(() => new Promise(() => {}));
+  const hook = renderHook(() => useWhepStream({
+    enabled: true, stream: { playbackId: 'prepared' }, standbyReady: () => true,
+  }));
+  await act(async () => {});
+  act(() => jest.advanceTimersByTime(2100));
+  expect(hook.result.current.pending).toBe(true);
+  act(() => jest.advanceTimersByTime(100));
+  expect(hook.result.current).toMatchObject({ failed: true, pending: false });
+  hook.unmount();
+});

@@ -1,7 +1,6 @@
-import { SCROLLER_NAME } from "../theme/buildingTheme";
 import { namedFeedLabel } from '../i18n/named-feed-label';
 import React, { useState, useMemo, useCallback, useRef, useEffect, useDeferredValue } from "react";
-import { Text as ScrollerText, PixelRatio, Platform, Pressable, View, StyleSheet, InteractionManager, useWindowDimensions, type LayoutChangeEvent } from "react-native";
+import { PixelRatio, Platform, Pressable, View, StyleSheet, InteractionManager, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useSwipeBackAction } from '../hooks/useSwipeBack';
 import { completesHomeMenuSwipe } from '../libs/swipe-back';
 import { useBackPress } from "../hooks/useBackPress";
@@ -337,26 +336,11 @@ function UncoveredPage({ children }: { children: (uncovered: boolean) => React.R
 const ScrollerHome = React.lazy(() => import("./ShortsViewerScreen").then(m => ({ default: m.ScrollerHome })));
 
 export default function HomeScreen() {
-  const { theme, colors } = useAppTheme();
+  const { theme } = useAppTheme();
   const kids = useKidsModeLock();
-  const route = useRoute<RouteProp<BottomTabParamList, typeof ScreenNames.Home>>();
-  const [browse, setBrowse] = useState(false);
-  const openStandard = useCallback(() => setBrowse(true), []);
-  const scroller = theme === "scroller" && !kids;
-  useEffect(() => {
-    if (!scroller) setBrowse(false);
-    else if (route.params?.feedTab || route.params?.openFeedFilters) setBrowse(true);
-  }, [scroller, route.params?.feedTab, route.params?.openFeedFilters]);
-  if (!scroller) return <StandardHomeScreen />;
-  if (browse) return <View style={{ flex: 1 }}>
-    <StandardHomeScreen />
-    <Pressable accessibilityRole="button" accessibilityLabel={SCROLLER_NAME} onPress={() => setBrowse(false)}
-      style={{ position: "absolute", bottom: 112, right: 12, padding: 12, backgroundColor: colors.accent, borderRadius: 22 }}>
-      <ScrollerText style={{ fontWeight: "700", color: "#000" }}>{SCROLLER_NAME}</ScrollerText>
-    </Pressable>
-  </View>;
+  if (theme !== "scroller" || kids) return <StandardHomeScreen />;
   return <React.Suspense fallback={<View style={{ flex: 1, backgroundColor: "#000" }} />}>
-    <ScrollerHome onBrowse={openStandard} />
+    <ScrollerHome />
   </React.Suspense>;
 }
 

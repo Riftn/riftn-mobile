@@ -110,7 +110,7 @@ export const SettingsSection: React.FC<{
 };
 
 type BaseRowProps = {
-  icon: IconName;
+  icon: IconName | React.ReactElement;
   iconColor?: string;
   label: string;
   description?: string;
@@ -137,7 +137,7 @@ const RowShell: React.FC<BaseRowProps & { right?: React.ReactNode }> = ({
   return (
     <View className={`px-4 ${inBento ? 'py-2' : 'py-3.5'} ${rtl ? 'flex-row-reverse' : 'flex-row'} items-start ${disabled ? 'opacity-40' : ''}`}>
       <View className={`${rtl ? 'ml-3' : 'mr-3'} w-5 h-5 items-center justify-center`}>
-        <Icon name={icon} size={20} color={destructive ? colors.foreground : resolvedIconColor} />
+        {typeof icon === "string" ? <Icon name={icon} size={20} color={destructive ? colors.foreground : resolvedIconColor} /> : icon}
       </View>
       <View className={`flex-1 ${rtl ? 'ml-2' : 'mr-2'}`}>
         <Text
