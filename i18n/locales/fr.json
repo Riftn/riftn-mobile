@@ -163,7 +163,7 @@
     "rulePrivacy": "Seuls les noms, photos de profil et la raison donnée sont affichés. Jamais d'e-mails ni de données privées."
   },
   "podcastersPage": {"kitRow": "Vous avez un podcast ? Ouvrez le kit podcasteurs"},
-  "collected": {"tab": "Collection", "walletTitle": "NFTs", "all": "Tous", "chains": "Réseaux", "showOnProfile": "Afficher sur mon profil", "showOnProfileOn": "Tout le monde peut voir vos NFTs dans l'onglet Collection.", "showOnProfileOff": "Vous seul voyez votre onglet Collection.", "private": "La collection est privée", "privateBody": "Cette personne garde pour elle les NFTs qu'elle possède.", "error": "Impossible de lire les NFTs pour le moment", "emptyOwn": "Aucun NFT dans votre portefeuille pour l'instant", "empty": "Aucun NFT pour l'instant", "emptyBody": "Les NFTs sur BNB, Base, Ethereum, Polygon et Robinhood s'affichent ici.", "someFailed": "Impossible de lire {{chains}} pour le moment.", "more": "Voir plus", "settingsTitle": "Afficher mes NFTs sur mon profil", "settingsDesc": "Votre onglet Collection liste les NFTs de votre portefeuille sur tous les réseaux."},
+  "collected": {"tab": "Collection", "walletTitle": "NFTs", "all": "Tous", "chains": "Réseaux", "showOnProfile": "Afficher sur mon profil", "showOnProfileOn": "Tout le monde peut voir vos NFTs dans l'onglet Collection.", "showOnProfileOff": "Vous seul voyez votre onglet Collection.", "private": "La collection est privée", "privateBody": "Cette personne garde pour elle les NFTs qu'elle possède.", "error": "Impossible de lire les NFTs pour le moment", "emptyOwn": "Aucun NFT dans votre portefeuille pour l'instant", "empty": "Aucun NFT pour l'instant", "emptyBody": "Les NFTs sur BNB, Base, Ethereum, Polygon et Robinhood s'affichent ici.", "someFailed": "Impossible de lire {{chains}} pour le moment.", "more": "Voir plus", "settingsTitle": "Afficher mes NFTs sur mon profil", "settingsDesc": "Votre onglet Collection liste les NFTs de votre portefeuille sur tous les réseaux.", "newestFirst": "Les plus récents d’abord", "oldestFirst": "Les plus anciens d’abord", "removeShown": "Retirez {{name}} de votre portefeuille"},
   "feedView": {
     "label": "Vue",
     "posts": "Focus",
@@ -4565,6 +4565,7 @@
     "likesPrivateDesc": "Ce compte garde ses j'aime pour lui."
   },
   "tv": {
+    "filterCountry": "Pays",
     "title": "Télévision",
     "subtitle": "Des chaînes gratuites du monde entier",
     "channelCount": "{{count}} chaînes gratuites dans le monde",
@@ -7488,6 +7489,9 @@
     "filedOn": "Ouvert le {{date}}"
   },
   "stages": {
+    "lowerHand": "Baisser la main",
+    "raiseHand": "Lever la main",
+    "join": "Rejoindre",
     "radioShow": {
       "toggle": "Émission de radio",
       "hint": "La musique d'abord : passe tes morceaux ou une playlist, parle quand tu veux. Les auditeurs arrivent à tout moment, et l'émission apparaît dans la rangée Radio d'Explorer.",

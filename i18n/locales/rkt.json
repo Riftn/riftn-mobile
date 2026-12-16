@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "তুমার মানিবেগ থাইক্যা {{name}} সরাও",
+    "oldestFirst": "পুরানগিলা আগত",
+    "newestFirst": "নতুনগিলা আগত"
+  },
   "insights": {
     "allMembers": "সউগ সদস্য"
   },
@@ -5532,6 +5537,7 @@
     "sortNewest": "নতুন"
   },
   "tv": {
+    "filterCountry": "দেশ",
     "title": "টিভি",
     "subtitle": "সারা দুনিয়ার ফ্রি চ্যানেল",
     "channelCount": "সারা দুনিয়াত {{count}} ফ্রি চ্যানেল",
@@ -8241,6 +8247,9 @@
     "noVoice": "তোমার ডিভাইসত এই ভাষার কোনো আওয়াজ নাই।"
   },
   "stages": {
+    "lowerHand": "হাত নামাও",
+    "raiseHand": "হাত তোল",
+    "join": "যোগ দাও",
     "asSpoken": "যেভাবে বলা হয়েছে",
     "showSubtitles": "সাবটাইটেল দেখান",
     "subtitlesIn": "সাবটাইটেল · {{language}}",

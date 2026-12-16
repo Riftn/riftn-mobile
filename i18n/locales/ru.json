@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Убрать {{name}} из кошелька",
+    "oldestFirst": "Сначала старые",
+    "newestFirst": "Сначала новые"
+  },
   "insights": {
     "allMembers": "Все участники"
   },
@@ -5445,6 +5450,7 @@
     "mutualsMany": "{{count}} Взаимные подписки:"
   },
   "tv": {
+    "filterCountry": "Страна",
     "title": "ТВ",
     "subtitle": "Бесплатные каналы со всего мира",
     "channelCount": "{{count}} бесплатных каналов по всему миру",
@@ -8180,6 +8186,9 @@
     "filedOn": "Создано {{date}}"
   },
   "stages": {
+    "lowerHand": "Опустить руку",
+    "raiseHand": "Поднять руку",
+    "join": "Присоединиться",
     "previewFailed": "Не удалось воспроизвести предпросмотр в аудиокомнате",
     "allStages": "Все аудиокомнаты",
     "addToCalendar": "Добавить в календарь",

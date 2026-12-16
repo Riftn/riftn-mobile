@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Ta bort {{name}} från din plånbok",
+    "oldestFirst": "Äldsta först",
+    "newestFirst": "Nyaste först"
+  },
   "insights": {
     "allMembers": "Alla medlemmar"
   },
@@ -5418,6 +5423,7 @@
     "sortNewest": "Nyast"
   },
   "tv": {
+    "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratiskanaler från hela världen",
     "channelCount": "{{count}} gratiskanaler världen över",
@@ -8103,6 +8109,9 @@
     "noVoice": "Din enhet har ingen röst för det här språket."
   },
   "stages": {
+    "lowerHand": "Sänk handen",
+    "raiseHand": "Räck upp handen",
+    "join": "Gå med",
     "previewFailed": "Kunde inte spela upp förhandsvisningen i ljudrummet",
     "allStages": "Alla ljudrum",
     "addToCalendar": "Lägg till i kalender",

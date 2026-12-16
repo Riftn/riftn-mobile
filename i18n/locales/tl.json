@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Alisin ang {{name}} sa iyong wallet",
+    "oldestFirst": "Pinakaluma muna",
+    "newestFirst": "Pinakabago muna"
+  },
   "insights": {
     "allMembers": "Lahat ng miyembro"
   },
@@ -5446,6 +5451,7 @@
     "unavailable": "Hindi available ang profile"
   },
   "tv": {
+    "filterCountry": "Bansa",
     "title": "TV",
     "subtitle": "Mga libreng channel mula sa buong mundo",
     "channelCount": "{{count}} libreng channel sa buong mundo",
@@ -8127,6 +8133,9 @@
     "noVoice": "Walang boses ang iyong device para sa wikang ito."
   },
   "stages": {
+    "lowerHand": "Ibaba ang kamay",
+    "raiseHand": "Itaas ang kamay",
+    "join": "Sumali",
     "previewFailed": "Hindi ma-play ang preview sa audio room",
     "allStages": "Lahat ng audio room",
     "addToCalendar": "Idagdag sa kalendaryo",

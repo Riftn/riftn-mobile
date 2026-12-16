@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} له خپل والټ څخه لرې کړئ",
+    "oldestFirst": "تر ټولو زاړه لومړی",
+    "newestFirst": "تر ټولو نوي لومړی"
+  },
   "insights": {
     "allMembers": "ټول غړي"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "تر ټولو نوی"
   },
   "tv": {
+    "filterCountry": "هېواد",
     "title": "TV",
     "subtitle": "د نړۍ له ګوټ ګوټ څخه وړیا چینلونه",
     "channelCount": "په ټوله نړۍ کې {{count}} وړیا چینلونه",
@@ -8079,6 +8085,9 @@
     "noVoice": "ستاسو وسیله د دې ژبې لپاره غږ نه لري."
   },
   "stages": {
+    "lowerHand": "لاس ښکته کړئ",
+    "raiseHand": "لاس پورته کړئ",
+    "join": "ګډون وکړئ",
     "previewFailed": "ستا د ښايست په ښايستونو کې لمبې نه شم وهلی",
     "allStages": "ټولې غږيزې خونې",
     "addToCalendar": "د کالېنډر ته وړاندې کړئ",

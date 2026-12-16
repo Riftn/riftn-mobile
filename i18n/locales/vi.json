@@ -3,6 +3,9 @@
     "allMembers": "Tất cả thành viên"
   },
   "collected": {
+    "removeShown": "Lấy {{name}} khỏi ví của bạn",
+    "oldestFirst": "Cũ nhất trước",
+    "newestFirst": "Mới nhất trước",
     "tab": "Bộ sưu tập",
     "walletTitle": "NFT",
     "all": "Tất cả",
@@ -5456,6 +5459,7 @@
     "mutualsMany": "{{count}} bạn chung:"
   },
   "tv": {
+    "filterCountry": "Quốc gia",
     "title": "TV",
     "subtitle": "Kênh miễn phí từ khắp thế giới",
     "channelCount": "{{count}} kênh miễn phí trên toàn thế giới",
@@ -8138,6 +8142,9 @@
     "noVoice": "Thiết bị của bạn không có giọng đọc cho ngôn ngữ này."
   },
   "stages": {
+    "lowerHand": "Hạ tay",
+    "raiseHand": "Giơ tay",
+    "join": "Tham gia",
     "previewFailed": "Không thể phát bản nghe thử trong phòng âm thanh",
     "allStages": "Tất cả phòng âm thanh",
     "addToCalendar": "Thêm vào lịch",

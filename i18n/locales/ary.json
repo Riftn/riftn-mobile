@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "حيد {{name}} من المحفظة ديالك",
+    "oldestFirst": "القديم اللول",
+    "newestFirst": "الجديد اللول"
+  },
   "insights": {
     "allMembers": "كاع الأعضاء"
   },
@@ -5379,6 +5384,7 @@
     "unavailable": "البروفيل ماشي متاح"
   },
   "tv": {
+    "filterCountry": "البلاد",
     "title": "التلفزة",
     "subtitle": "قنوات بلاش من العالم كامل",
     "channelCount": "{{count}} قناة بلاش ف العالم كامل",
@@ -8090,6 +8096,9 @@
     "noVoice": "الجهاز ديالك ماعندوش صوت لهاد اللغة."
   },
   "stages": {
+    "lowerHand": "هبّط يدك",
+    "raiseHand": "رفع يدك",
+    "join": "انضمّ",
     "previewFailed": "تعذر تشغيل المعاينة على المسرح",
     "allStages": "كاع الغرف الصوتية",
     "addToCalendar": "إضافة إلى التقويم",

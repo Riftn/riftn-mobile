@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Bɔ {{name}} n’i sanuw sugandili kɔnɔ",
+    "oldestFirst": "Kɔfɔlɔ kɔrɔ fɔlɔ",
+    "newestFirst": "Kɔfɔlɔ kura fɔlɔ"
+  },
   "insights": {
     "allMembers": "Tɔndenw bɛɛ"
   },
@@ -5372,6 +5377,7 @@
     "sortBy": "A labɛn ni"
   },
   "tv": {
+    "filterCountry": "Jamana",
     "title": "TV",
     "subtitle": "Kanali gansanw diɲɛ fan bɛɛ la",
     "channelCount": "Kanali gansan {{count}} diɲɛ bɛɛ la",
@@ -8053,6 +8059,9 @@
     "noVoice": "Kumakan si tɛ i ka minɛn kan nin kan in na."
   },
   "stages": {
+    "lowerHand": "Bɔ bolo la",
+    "raiseHand": "Wuli bolo la",
+    "join": "Don a la",
     "previewFailed": "A tun tɛ se ka lɔyɔrɔba sɔrɔ",
     "allStages": "Kan bonw bɛɛ",
     "addToCalendar": "A ka kalandiri",

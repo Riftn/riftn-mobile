@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Keluarkan {{name}} dari dompet Anda",
+    "oldestFirst": "Terlama terlebih dahulu",
+    "newestFirst": "Terbaru terlebih dahulu"
+  },
   "insights": {
     "allMembers": "Semua anggota"
   },
@@ -5442,6 +5447,7 @@
     "mutualsMany": "{{count}} Saling mengikuti:"
   },
   "tv": {
+    "filterCountry": "Negara",
     "title": "TV",
     "subtitle": "Saluran gratis dari seluruh dunia",
     "channelCount": "{{count}} saluran gratis di seluruh dunia",
@@ -8173,6 +8179,9 @@
     "filedOn": "Dikirim {{date}}"
   },
   "stages": {
+    "lowerHand": "Turunkan tangan",
+    "raiseHand": "Angkat tangan",
+    "join": "Gabung",
     "previewFailed": "Tidak bisa memutar pratinjau di ruang audio",
     "allStages": "Semua ruang audio",
     "addToCalendar": "Tambahkan ke kalender",

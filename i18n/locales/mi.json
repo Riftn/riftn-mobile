@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Tangohia a {{name}} i tō pūtea",
+    "oldestFirst": "Ko te mea tawhito rawa ki mua",
+    "newestFirst": "Ko te mea hou rawa ki mua"
+  },
   "insights": {
     "allMembers": "Ngā mema katoa"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "Hou rawa"
   },
   "tv": {
+    "filterCountry": "Whenua",
     "title": "Pouaka whakaata",
     "subtitle": "Ngā hongere koreutu mai i te ao whānui",
     "channelCount": "{{count}} hongere koreutu puta noa i te ao",
@@ -8079,6 +8085,9 @@
     "noVoice": "Kāore he reo i tō pūrere mō tēnei reo."
   },
   "stages": {
+    "lowerHand": "Whakahekea te ringa",
+    "raiseHand": "Whakaarahia te ringa",
+    "join": "Hono atu",
     "previewFailed": "E kore e taea e ahau te tākaro i te tirohanga i runga i te atamira",
     "allStages": "Ngā rūma ororongo katoa",
     "addToCalendar": "Tāpirihia ki te maramataka",

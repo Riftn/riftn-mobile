@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "เอา {{name}} ออกจากกระเป๋าเงินของคุณ",
+    "oldestFirst": "เก่าสุดก่อน",
+    "newestFirst": "ใหม่ล่าสุดก่อน"
+  },
   "insights": {
     "allMembers": "สมาชิกทั้งหมด"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "ใหม่ที่สุด"
   },
   "tv": {
+    "filterCountry": "ประเทศ",
     "title": "โทรทัศน์",
     "subtitle": "ซ่องฟรีจากทั่วโลก",
     "channelCount": "{{count}} ซ่องฟรีทั่วโลก",
@@ -8079,6 +8085,9 @@
     "noVoice": "อุปกรณ์ของเจ้าบ่มีเสียงสำหรับภาษานี้"
   },
   "stages": {
+    "lowerHand": "ลดมือลง",
+    "raiseHand": "ยกมือขึ้น",
+    "join": "เข้าร่วม",
     "previewFailed": "ไม่สามารถเล่นตัวอย่างในเวทีได้",
     "allStages": "ห้องเสียงทั้งหมด",
     "addToCalendar": "เพิ่มลงในปฏิทิน",

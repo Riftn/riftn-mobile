@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Hiqe {{name}} nga portofoli yt",
+    "oldestFirst": "Më të vjetrat në fillim",
+    "newestFirst": "Më të rejat në fillim"
+  },
   "insights": {
     "allMembers": "Të gjithë anëtarët"
   },
@@ -5424,6 +5429,7 @@
     "sortNewest": "Më i riu"
   },
   "tv": {
+    "filterCountry": "Shteti",
     "title": "Televizor",
     "subtitle": "Kanale falas nga e gjithë bota",
     "channelCount": "{{count}} kanale falas në mbarë botën",
@@ -8105,6 +8111,9 @@
     "noVoice": "Pajisja juaj nuk ka zë për këtë gjuhë."
   },
   "stages": {
+    "lowerHand": "Ule dorën",
+    "raiseHand": "Ngrije dorën",
+    "join": "Bashkohu",
     "previewFailed": "Nuk mund të luajti parashikimin në skenë.",
     "allStages": "Të gjitha dhomat audio",
     "addToCalendar": "Shtoni në kalendar",

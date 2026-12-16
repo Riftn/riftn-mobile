@@ -25,6 +25,7 @@ import { noteNavigationAction, notePageBackCancelled, notePageLeaving, notePageS
 import { TabBarHideProvider } from "../context/TabBarHideContext";
 import ChatRouteShell from "../components/DM/ChatRouteShell";
 import CoveredPageFade from "./CoveredPageFade";
+import StoryViewerRoute from "../components/Stories/StoryViewerRoute";
 
 /**
  * Native stack, not @react-navigation/stack.
@@ -164,7 +165,7 @@ function useWarmScreens(isAuthed: boolean) {
  * a drawer sits right over them, and the drawer itself never freezes.
  */
 const DRAWER_ROUTES = new Set<string>([
-  ScreenNames.Notifications, ScreenNames.ImageFeed, ScreenNames.ShortsViewer,
+  ScreenNames.Notifications, ScreenNames.ImageFeed, ScreenNames.ShortsViewer, ScreenNames.StoryViewer,
   // The Android composer sheet: the page shows under it while it is dragged.
   ...(Platform.OS === 'android' ? [ScreenNames.Upload, ScreenNames.SignIn] : []),
 ]);
@@ -656,6 +657,11 @@ function AppNavigatorContent() {
         <Stack.Screen
           name={ScreenNames.PostResolver}
           getComponent={() => deferredScreen(...POST_RESOLVER)}
+          // Opened from a Moment: presented like the Moments viewer, so the
+          // viewer stays under it (a plain page would be placed beneath it).
+          options={({ route }) => (route.params as { fromStory?: boolean } | undefined)?.fromStory
+            ? { presentation: 'transparentModal', contentStyle: { backgroundColor: overDrawerFill } }
+            : {}}
         />
         {/* Same component under a second name — react-navigation allows one
             deep-link path per screen, and /newpost/:n needs its own. */}
@@ -732,6 +738,24 @@ function AppNavigatorContent() {
             animation: 'none',
             gestureEnabled: false,
             fullScreenGestureEnabled: false,
+          }}
+        />
+        {/* The Moments viewer (StoriesHost opens and closes it with the
+            Moments store). A page over the app rather than a window above
+            it: a post opened from a Moment goes on top of the viewer, and
+            Back shows the viewer again at once, where it was left. */}
+        <Stack.Screen
+          name={ScreenNames.StoryViewer}
+          component={StoryViewerRoute}
+          layout={withSolidScreenBoundary}
+          options={{
+            presentation: 'transparentModal',
+            animation: 'fade',
+            animationDuration: 200,
+            freezeOnBlur: false,
+            gestureEnabled: false,
+            fullScreenGestureEnabled: false,
+            contentStyle: { backgroundColor: 'transparent' },
           }}
         />
         <Stack.Screen

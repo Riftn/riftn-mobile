@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "ਆਪਣੇ ਵਾਲਿਟ ਵਿੱਚੋਂ {{name}} ਹਟਾਓ",
+    "oldestFirst": "ਸਭ ਤੋਂ ਪੁਰਾਣਾ ਪਹਿਲਾਂ",
+    "newestFirst": "ਸਭ ਤੋਂ ਨਵਾਂ ਪਹਿਲਾਂ"
+  },
   "insights": {
     "allMembers": "ਸਾਰੇ ਮੈਂਬਰ"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "ਨਵਾਂ"
   },
   "tv": {
+    "filterCountry": "ਦੇਸ਼",
     "title": "ਟੀਵੀ",
     "subtitle": "ਦੁਨੀਆ ਭਰ ਦੇ ਮੁਫ਼ਤ ਚੈਨਲ",
     "channelCount": "ਦੁਨੀਆ ਭਰ {{count}} ਮੁਫ਼ਤ ਚੈਨਲ",
@@ -8083,6 +8089,9 @@
     "noVoice": "ਤੁਹਾਡੀ ਡਿਵਾਈਸ ਵਿੱਚ ਇਸ ਭਾਸ਼ਾ ਲਈ ਕੋਈ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ।"
   },
   "stages": {
+    "lowerHand": "ਹੱਥ ਹੇਠਾਂ ਕਰੋ",
+    "raiseHand": "ਹੱਥ ਉੱਪਰ ਕਰੋ",
+    "join": "ਸ਼ਾਮਲ ਹੋਵੋ",
     "previewFailed": "ਸਟੇਜ ਉੱਤੇ ਪੂਰਵਦਰਸ਼ਨ ਚਲਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ",
     "allStages": "ਸਾਰੇ ਆਡੀਓ ਰੂਮ",
     "addToCalendar": "ਕੈਲੰਡਰ ਵਿੱਚ ਸ਼ਾਮਲ",
