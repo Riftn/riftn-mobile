@@ -1,4 +1,7 @@
 {
+  "insights": {
+    "allMembers": "Todos os membros"
+  },
   "dmVideo": {
     "text": "Texto",
     "textPlaceholder": "Escreve aqui",
