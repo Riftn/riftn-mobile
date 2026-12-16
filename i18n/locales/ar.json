@@ -163,7 +163,7 @@
     "rulePrivacy": "تُعرض الأسماء وصور الملفات الشخصية والسبب المذكور فقط. لا بريد إلكتروني ولا بيانات خاصة أبدًا."
   },
   "podcastersPage": {"kitRow": "لديك بودكاست؟ افتح أدوات صنّاع البودكاست"},
-  "collected": {"tab": "المقتنيات", "walletTitle": "NFTs", "all": "الكل", "chains": "الشبكات", "showOnProfile": "إظهار في ملفي الشخصي", "showOnProfileOn": "يمكن للجميع رؤية NFTs الخاصة بك في تبويب المقتنيات.", "showOnProfileOff": "أنت فقط من يرى تبويب المقتنيات.", "private": "المقتنيات خاصة", "privateBody": "هذا الشخص يحتفظ بـ NFTs التي يملكها لنفسه.", "error": "تعذرت قراءة NFTs الآن", "emptyOwn": "لا توجد NFTs في محفظتك بعد", "empty": "لا توجد NFTs بعد", "emptyBody": "تظهر هنا NFTs على BNB وBase وEthereum وPolygon وRobinhood.", "someFailed": "تعذرت قراءة {{chains}} الآن.", "more": "عرض المزيد", "settingsTitle": "إظهار NFTs الخاصة بي في ملفي الشخصي", "settingsDesc": "يعرض تبويب المقتنيات NFTs التي تملكها محفظتك على كل الشبكات."},
+  "collected": {"tab": "المقتنيات", "walletTitle": "NFTs", "all": "الكل", "chains": "الشبكات", "showOnProfile": "إظهار في ملفي الشخصي", "showOnProfileOn": "يمكن للجميع رؤية NFTs الخاصة بك في تبويب المقتنيات.", "showOnProfileOff": "أنت فقط من يرى تبويب المقتنيات.", "private": "المقتنيات خاصة", "privateBody": "هذا الشخص يحتفظ بـ NFTs التي يملكها لنفسه.", "error": "تعذرت قراءة NFTs الآن", "emptyOwn": "لا توجد NFTs في محفظتك بعد", "empty": "لا توجد NFTs بعد", "emptyBody": "تظهر هنا NFTs على BNB وBase وEthereum وPolygon وRobinhood.", "someFailed": "تعذرت قراءة {{chains}} الآن.", "more": "عرض المزيد", "settingsTitle": "إظهار NFTs الخاصة بي في ملفي الشخصي", "settingsDesc": "يعرض تبويب المقتنيات NFTs التي تملكها محفظتك على كل الشبكات.", "newestFirst": "الأحدث أولاً", "oldestFirst": "الأقدم أولاً", "removeShown": "أزل {{name}} من محفظتك"},
   "feedView": {
     "label": "العرض",
     "posts": "مركّز",
@@ -4581,6 +4581,7 @@
     "likesPrivateDesc": "هذا الحساب يحتفظ بإعجاباته لنفسه."
   },
   "tv": {
+    "filterCountry": "البلد",
     "title": "تلفزيون",
     "subtitle": "قنوات مجانية من جميع أنحاء العالم",
     "channelCount": "{{count}} قناة مجانية حول العالم",
@@ -7511,6 +7512,9 @@
     "filedOn": "فُتحت في {{date}}"
   },
   "stages": {
+    "lowerHand": "اخفض يدك",
+    "raiseHand": "ارفع يدك",
+    "join": "انضمّ",
     "radioShow": {
       "toggle": "برنامج إذاعي",
       "hint": "الموسيقى أولًا: شغّل أغانيك أو قائمة تشغيل وتحدث متى شئت. ينضم المستمعون في أي وقت، ويظهر البرنامج في صف الراديو في استكشاف.",

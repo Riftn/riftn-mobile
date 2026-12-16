@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Cire {{name}} daga walat ɗinka",
+    "oldestFirst": "Mafi daɗewa da farko",
+    "newestFirst": "Mafi sababbi da farko"
+  },
   "insights": {
     "allMembers": "Duk membobi"
   },
@@ -5376,6 +5381,7 @@
     "unavailable": "Bayanan martaba ba ya samuwa"
   },
   "tv": {
+    "filterCountry": "Ƙasa",
     "title": "Talabijin",
     "subtitle": "Tashoshi kyauta daga ko'ina cikin duniya",
     "channelCount": "Tashoshi {{count}} kyauta a duniya",
@@ -8057,6 +8063,9 @@
     "noVoice": "Na'urarka ba ta da murya don wannan harshe."
   },
   "stages": {
+    "lowerHand": "Rage hannu",
+    "raiseHand": "Ɗaga hannu",
+    "join": "Shiga",
     "subtitles": "Fassarar magana",
     "subtitlesIn": "Fassarar magana · {{language}}",
     "previewFailed": "Ba zai iya taka preview a kan mataki",

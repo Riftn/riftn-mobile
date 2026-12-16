@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Treu {{name}} de la teva cartera",
+    "oldestFirst": "El més antic primer",
+    "newestFirst": "El més recent primer"
+  },
   "insights": {
     "allMembers": "Tots els membres"
   },
@@ -5380,6 +5385,7 @@
     "unavailable": "Perfil no disponible"
   },
   "tv": {
+    "filterCountry": "País",
     "title": "TV",
     "subtitle": "Canals gratuïts d'arreu del món",
     "channelCount": "{{count}} canals gratuïts arreu del món",
@@ -8061,6 +8067,9 @@
     "noVoice": "El teu dispositiu no té cap veu per a aquest idioma."
   },
   "stages": {
+    "lowerHand": "Baixa la mà",
+    "raiseHand": "Aixeca la mà",
+    "join": "Uneix-te",
     "previewFailed": "No s'ha pogut reproduir la vista prèvia a la sala d'àudio",
     "allStages": "Totes les sales d'àudio",
     "addToCalendar": "Afegeix al calendari",

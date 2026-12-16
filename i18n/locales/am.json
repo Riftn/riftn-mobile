@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "ከኪስ ቦርሳዎ {{name}} ያውጡ",
+    "oldestFirst": "አሮጌ መጀመሪያ",
+    "newestFirst": "አዲስ መጀመሪያ"
+  },
   "insights": {
     "allMembers": "ሁሉም አባላት"
   },
@@ -5378,6 +5383,7 @@
     "unavailable": "መገለጫው አይገኝም"
   },
   "tv": {
+    "filterCountry": "ሀገር",
     "title": "ቴሌቪዥን",
     "subtitle": "ከዓለም ዙሪያ ነጻ ቻናሎች",
     "channelCount": "በዓለም ዙሪያ {{count}} ነጻ ቻናሎች",
@@ -8089,6 +8095,9 @@
     "noVoice": "መሣሪያዎ ለዚህ ቋንቋ ድምፅ የለውም።"
   },
   "stages": {
+    "lowerHand": "እጅ ዝቅ ማድረግ",
+    "raiseHand": "እጅ ማውጣት",
+    "join": "ይቀላቀሉ",
     "previewFailed": "በመድረክ ላይ ቅድመ እይታን መጫወት አልተቻለም",
     "allStages": "ሁሉም የድምፅ ክፍሎች",
     "addToCalendar": "ወደ የቀን መቁጠሪያ ያክሉ",

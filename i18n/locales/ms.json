@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Keluarkan {{name}} daripada dompet anda",
+    "oldestFirst": "Terlama dahulu",
+    "newestFirst": "Terbaharu dahulu"
+  },
   "insights": {
     "allMembers": "Semua ahli"
   },
@@ -5656,6 +5661,7 @@
     "unavailable": "Profil tidak tersedia"
   },
   "tv": {
+    "filterCountry": "Negara",
     "title": "TV",
     "subtitle": "Saluran percuma dari seluruh dunia",
     "channelCount": "{{count}} saluran percuma di seluruh dunia",
@@ -8337,6 +8343,9 @@
     "noVoice": "Peranti anda tiada suara untuk bahasa ini."
   },
   "stages": {
+    "lowerHand": "Turunkan tangan",
+    "raiseHand": "Angkat tangan",
+    "join": "Sertai",
     "previewFailed": "Tidak dapat memainkan pratonton di bilik audio",
     "allStages": "Semua bilik audio",
     "addToCalendar": "Tambah ke kalendar",

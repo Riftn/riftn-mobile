@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Qullqi qipiykimanta {{name}} hurquy",
+    "oldestFirst": "Unay kaqkuna ñawpaqpi",
+    "newestFirst": "Musuq kaqkuna ñawpaqpi"
+  },
   "insights": {
     "allMembers": "Llapan kamachikuqkuna"
   },
@@ -5399,6 +5404,7 @@
     "sortNewest": "Musuq"
   },
   "tv": {
+    "filterCountry": "Suyu",
     "title": "TV",
     "subtitle": "Tukuy pachamanta qhasi hallch'akuna",
     "channelCount": "Tukuy pachapi {{count}} qhasi hallch'akuna",
@@ -8110,6 +8116,9 @@
     "noVoice": "Antaykiqa manam kay simipaq kunkayuqchu."
   },
   "stages": {
+    "lowerHand": "Makita uraykachiy",
+    "raiseHand": "Makita wichaykachiy",
+    "join": "Yaykuy",
     "previewFailed": "Mana escenariopi ñawpaq qhawayta pukllayta atirqanchu",
     "allStages": "Tukuy rimanakuy wasikuna",
     "addToCalendar": "Calendarioman yapay",

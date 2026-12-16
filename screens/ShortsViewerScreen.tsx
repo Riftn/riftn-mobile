@@ -1,6 +1,6 @@
 import { MenuViewport } from "../components/Chat/MenuViewport";
 import { canShareToMoment } from "../components/Stories/post-moment";
-import { cancelStoryPostReturn, openPostMoment } from "../store/stories.store";
+import { openPostMoment } from "../store/stories.store";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../hooks/useRiftTipCredits";
 import { tokenLabel } from '../libs/token-label';
 import { usePurchaseOfferVisible } from "../config/storefront";
@@ -220,6 +220,7 @@ import {
 import { MEDIA_TAP_SLOP_PX } from "../libs/media-gesture";
 import GlassModal from "../components/ui/GlassModal";
 import { ScrollerControls, ScrollerTabs, type ScrollerActions } from "../components/Shorts/ScrollerControls";
+import { ScrollerSlideSkeleton } from "../components/Shorts/ScrollerSlideSkeleton";
 import { useDrawerActions } from "../context/DrawerContext";
 import { blockQuickActions } from "../libs/quickActions";
 import GlassTipSheet from "../components/Tip/GlassTipSheet";
@@ -3154,7 +3155,6 @@ const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerP
                 if (!navigation.canGoBack()) return start();
                 // The native transparent viewer can cover the global Moments
                 // host on iOS. Remove it before presenting the composer.
-                cancelStoryPostReturn();
                 stopPlayback();
                 let done = false;
                 const finish = () => {
@@ -4458,8 +4458,11 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
         </>}
       </Animated.View>
 
+      {/* Scroller Home holds the slide's shape while the first page loads. */}
+      {home && initialLoading && items.length === 0 && <ScrollerSlideSkeleton />}
+
       {/* Initial-load spinner — the first page is still in flight. */}
-      {initialLoading && items.length === 0 && (
+      {!home && initialLoading && items.length === 0 && (
         <View
           style={[
             StyleSheet.absoluteFill,

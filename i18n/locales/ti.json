@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} ካብ ቦርሳኻ ኣውጽእ",
+    "oldestFirst": "እቲ ዝኣረገ ቀዳማይ",
+    "newestFirst": "እቲ ዝሓደሰ ቀዳማይ"
+  },
   "insights": {
     "allMembers": "ኩሎም ኣባላት"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "ሓድሽ"
   },
   "tv": {
+    "filterCountry": "ሃገር",
     "title": "ቲቪ",
     "subtitle": "ካብ ኩሉ ዓለም ናጻ ቻነላት",
     "channelCount": "ኣብ ዓለም ለኸ {{count}} ናጻ ቻነላት",
@@ -8079,6 +8085,9 @@
     "noVoice": "መሳርሒኻ ነዚ ቋንቋ ዝኸውን ድምጺ የብሉን።"
   },
   "stages": {
+    "lowerHand": "ኢድ ኣውርድ",
+    "raiseHand": "ኢድ ኣልዕል",
+    "join": "ተጸንበር",
     "previewFailed": "ኣብ መድረኽ ቅድመ ምርኣይ ክጻወት ኣይከኣለን ።",
     "allStages": "ኩሎም ናይ ድምጺ ክፍልታት",
     "addToCalendar": "ናብ ኣቆጣጠር ኣክል",

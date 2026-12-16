@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "從你的錢包中移除 {{name}}",
+    "oldestFirst": "最舊的在前",
+    "newestFirst": "最新的在前"
+  },
   "insights": {
     "allMembers": "所有成員"
   },
@@ -5299,6 +5304,7 @@
     "mutualsMany": "{{count}} 互動賬號："
   },
   "tv": {
+    "filterCountry": "國家",
     "title": "電視",
     "subtitle": "來自世界各地的免費頻道",
     "channelCount": "全球 {{count}} 個免費頻道",
@@ -8033,6 +8039,9 @@
     "filedOn": "提交於 {{date}}"
   },
   "stages": {
+    "lowerHand": "放下手",
+    "raiseHand": "舉手",
+    "join": "加入",
     "previewFailed": "無法在語音房中播放試聽",
     "allStages": "全部語音房",
     "addToCalendar": "新增到日曆",

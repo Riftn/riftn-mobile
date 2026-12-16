@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Izņemiet {{name}} no sava maka",
+    "oldestFirst": "Vecākie vispirms",
+    "newestFirst": "Jaunākie vispirms"
+  },
   "insights": {
     "allMembers": "Visi dalībnieki"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "Jaunākais"
   },
   "tv": {
+    "filterCountry": "Valsts",
     "title": "TV",
     "subtitle": "Bezmaksas kanāli no visas pasaules",
     "channelCount": "{{count}} bezmaksas kanāli visā pasaulē",
@@ -8079,6 +8085,9 @@
     "noVoice": "Jūsu ierīcē nav balss šai valodai."
   },
   "stages": {
+    "lowerHand": "Nolaist roku",
+    "raiseHand": "Pacelt roku",
+    "join": "Pievienoties",
     "previewFailed": "Neizdevās atskaņot priekšskatījumu audio istabā",
     "allStages": "Visas audio istabas",
     "addToCalendar": "Pievienot kalendāram",

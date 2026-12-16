@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Ondoa {{name}} kwenye pochi yako",
+    "oldestFirst": "Ya zamani zaidi kwanza",
+    "newestFirst": "Mpya zaidi kwanza"
+  },
   "insights": {
     "allMembers": "Wanachama wote"
   },
@@ -5427,6 +5432,7 @@
     "unavailable": "Wasifu haupatikani"
   },
   "tv": {
+    "filterCountry": "Nchi",
     "title": "Runinga",
     "subtitle": "Vituo bila malipo kutoka duniani kote",
     "channelCount": "Vituo {{count}} bila malipo duniani kote",
@@ -8108,6 +8114,9 @@
     "noVoice": "Kifaa chako hakina sauti ya lugha hii."
   },
   "stages": {
+    "lowerHand": "Shusha mkono",
+    "raiseHand": "Inua mkono",
+    "join": "Jiunge",
     "previewFailed": "Imeshindwa kucheza onyesho kwenye chumba cha sauti",
     "allStages": "Vyumba vyote vya sauti",
     "addToCalendar": "Ongeza kwenye kalenda",

@@ -100,6 +100,7 @@ import { FeedPresetsRow, NamedFeedsRow, type FeedFilterLineItem } from "../compo
 import { MODERATE_FEED, deleteFeedPreset, feedPresetsEvents, namedFeedFor, presetMatches, readFeedPresets, saveFeedPreset, type AppFeedPreset } from "../libs/feed-presets";
 import { setFeedPostHost } from "../libs/feedPostHost";
 import { revealNavChrome } from "../libs/nav-chrome-reveal";
+import { ScrollerSlideSkeleton } from "../components/Shorts/ScrollerSlideSkeleton";
 
 // The post page Home opens in place. Required on first use so the screen's
 // code stays off Home's first render, the same as its stack route.
@@ -344,7 +345,7 @@ export default function HomeScreen() {
     <>
       <SharedMediaLink />
       {theme !== "scroller" || kids ? <StandardHomeScreen /> : (
-        <React.Suspense fallback={<View style={{ flex: 1, backgroundColor: "#000" }} />}>
+        <React.Suspense fallback={<View style={{ flex: 1, backgroundColor: "#000" }}><ScrollerSlideSkeleton /></View>}>
           <ScrollerHome />
         </React.Suspense>
       )}

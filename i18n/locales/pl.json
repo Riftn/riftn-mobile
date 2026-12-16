@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Usuń {{name}} z portfela",
+    "oldestFirst": "Najstarsze jako pierwsze",
+    "newestFirst": "Najnowsze jako pierwsze"
+  },
   "insights": {
     "allMembers": "Wszyscy członkowie"
   },
@@ -5428,6 +5433,7 @@
     "mutualsMany": "{{count}} wspólnych:"
   },
   "tv": {
+    "filterCountry": "Kraj",
     "title": "TV",
     "subtitle": "Darmowe kanały z całego świata",
     "channelCount": "{{count}} darmowych kanałów z całego świata",
@@ -8110,6 +8116,9 @@
     "noVoice": "Twoje urządzenie nie ma głosu dla tego języka."
   },
   "stages": {
+    "lowerHand": "Opuść rękę",
+    "raiseHand": "Podnieś rękę",
+    "join": "Dołącz",
     "previewFailed": "Nie udało się odtworzyć podglądu w pokoju audio",
     "allStages": "Wszystkie pokoje audio",
     "addToCalendar": "Dodaj do kalendarza",

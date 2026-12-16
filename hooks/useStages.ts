@@ -1010,6 +1010,14 @@ export function useStages(): UseStagesReturn {
 
     // Hand requests (host only)
     const loadHandRequests = () => {
+      // A pending row outlives a reload or a dropped socket; show the hand as
+      // still up so the next tap lowers it instead of raising it again.
+      if (myRoleRef.current === "listener" && userAddressRef.current) {
+        supabase.from("raise_hand_requests").select("id")
+          .eq("space_id", spaceId).eq("wallet_address", userAddressRef.current)
+          .eq("status", "pending").limit(1)
+          .then(({ data }) => { if (data && data.length > 0) setHasRaisedHand(true); });
+      }
       if (myRoleRef.current !== "host") return;
       supabase.from("raise_hand_requests").select("*")
         .eq("space_id", spaceId).eq("status", "pending")
@@ -1755,18 +1763,28 @@ export function useStages(): UseStagesReturn {
     }
   }, [isMuted, myRole, userAddress, signed]);
 
+  // One hand write at a time: a second tap during the round trip used to
+  // lower the hand it had just raised, so the host saw it flash and vanish.
+  const handBusyRef = useRef(false);
+
   const raiseHand = useCallback(async () => {
     const space = currentSpaceRef.current;
-    if (!space || !userAddress || myRole !== "listener" || hasRaisedHand) return;
-    const { error } = await signed(
-      supabase.from("raise_hand_requests").insert({
-        space_id: space.id,
-        wallet_address: userAddress,
-        username: user?.username || null,
-        avatar: persistableAvatar(user?.avatarImageUrl),
-        status: "pending",
-      }),
-    );
+    if (!space || !userAddress || myRole !== "listener" || hasRaisedHand || handBusyRef.current) return;
+    handBusyRef.current = true;
+    let error: { code?: string } | null = null;
+    try {
+      ({ error } = await signed(
+        supabase.from("raise_hand_requests").insert({
+          space_id: space.id,
+          wallet_address: userAddress,
+          username: user?.username || null,
+          avatar: persistableAvatar(user?.avatarImageUrl),
+          status: "pending",
+        }),
+      ));
+    } finally {
+      handBusyRef.current = false;
+    }
     // The table is unique on (space, wallet, status), and a pending row
     // outlives a dropped connection while this state does not: a duplicate is
     // the hand already being up, as on web. Anything else never reached the
@@ -1781,14 +1799,19 @@ export function useStages(): UseStagesReturn {
 
   const lowerHand = useCallback(async () => {
     const space = currentSpaceRef.current;
-    if (!space || !userAddress) return;
-    await signed(
-      supabase.from("raise_hand_requests")
-        .update({ status: "rejected", resolved_at: new Date().toISOString() })
-        .eq("space_id", space.id)
-        .eq("wallet_address", userAddress)
-        .eq("status", "pending"),
-    );
+    if (!space || !userAddress || handBusyRef.current) return;
+    handBusyRef.current = true;
+    try {
+      await signed(
+        supabase.from("raise_hand_requests")
+          .update({ status: "rejected", resolved_at: new Date().toISOString() })
+          .eq("space_id", space.id)
+          .eq("wallet_address", userAddress)
+          .eq("status", "pending"),
+      );
+    } finally {
+      handBusyRef.current = false;
+    }
     setHasRaisedHand(false);
   }, [userAddress, signed]);
 

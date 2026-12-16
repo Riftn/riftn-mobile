@@ -9,8 +9,8 @@ import { isPictureInPicturePlayer, canStartVideo } from '../libs/pictureInPictur
  * ========
  * Live TV: one channel plays at the top and a sideways swipe changes channel.
  * A strip of channel logos sits under the picture, live chat under that.
- * There is no header bar: a back icon and a search icon sit on the picture,
- * and search opens the channel finder (search, country tabs, Your channels).
+ * A row above the picture holds back, channel search and the filter chip
+ * (All, Your channels, Movies, Sports and every country).
  *
  * Streams are HLS (.m3u8) — the service filters out DRM and embed-only hosts
  * exactly as web does, so everything reaching this screen is playable by
@@ -27,7 +27,6 @@ import {
   Pressable,
   FlatList,
   TextInput,
-  Modal,
   Platform,
   Animated,
   Easing,
@@ -47,7 +46,9 @@ import { useQuery } from "@tanstack/react-query";
 import Icon from "../components/ui/Icon";
 import { openExternalLink } from "../libs/links.utils";
 import { TV_APP_URL } from "../libs/tvApp";
-import { KitButton, PageEmpty, PageTabs } from "../components/page/PageKit";
+import { KitButton, PageEmpty } from "../components/page/PageKit";
+import ThemePanel from "../components/ui/ThemePanel";
+import { formatCount } from "../libs/format-count";
 import useKeyboard from "../hooks/useKeyboard";
 import TVChatPanel from "../components/TV/TVChatPanel";
 import { theme } from "../theme";
@@ -269,27 +270,33 @@ const ChannelPicture: React.FC<{
   );
 };
 
-// ── Channel finder ──────────────────────────────────────────────────────────
+// ── Top row: search and the filter chip ────────────────────────────────────
+// Same parts as the Friends screen row: a search field, and a chip beside it
+// that drops a picker under the row. Typing lists matching channels there.
 
-const ChannelFinder: React.FC<{
-  visible: boolean;
+const BAR_HEIGHT = 52;
+
+type TopPanel = null | "search" | "filters";
+
+const TVTopBar: React.FC<{
   filter: string;
   currentId: string | null;
-  onPick: (channel: TVChannel, filter: string | null) => void;
-  onClose: () => void;
-}> = ({ visible, filter, currentId, onPick, onClose }) => {
+  /** Where the dropdown starts, from the top of the screen. */
+  top: number;
+  maxHeight: number;
+  onBack: () => void;
+  onFilter: (filter: string) => void;
+  onSearchPick: (channel: TVChannel) => void;
+}> = ({ filter, currentId, top, maxHeight, onBack, onFilter, onSearchPick }) => {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const starred = useStarredChannelIds();
-  const [browse, setBrowse] = useState(filter);
   const [search, setSearch] = useSurfaceDraft("screens/TVScreen.tsx:search", "");
   const searchMaterial = useSearchFieldMaterial();
   const [debounced, setDebounced] = useState("");
+  const [panel, setPanel] = useState<TopPanel>(null);
+  const inputRef = useRef<TextInput>(null);
 
-  useEffect(() => { if (visible) setBrowse(filter); }, [visible, filter]);
-
-  // Searching hits the whole channel set, so debounce it — unlike the country
-  // filter, which is a cheap in-memory partition.
+  // Searching hits the whole channel set, so debounce it.
   useEffect(() => {
     const id = setTimeout(() => setDebounced(search), 300);
     return () => clearTimeout(id);
@@ -298,26 +305,23 @@ const ChannelFinder: React.FC<{
   const countries = useQuery({
     queryKey: ["tv-countries"],
     queryFn: getAvailableCountries,
-    enabled: visible,
+    enabled: panel === "filters",
     staleTime: 5 * 60_000,
   });
 
   const searching = !!debounced.trim();
-  const channels = useQuery({
-    queryKey: ["tv-channels", browse, debounced, browse === TV_FILTER_STARRED ? starred.ids.join(",") : ""],
-    queryFn: () =>
-      searching
-        ? searchTVChannels(debounced, 200)
-        : getTVChannelsByCountry(browse, PAGE_LIMIT, starred.ids),
+  const results = useQuery({
+    queryKey: ["tv-search", debounced],
+    queryFn: () => searchTVChannels(debounced, 200),
     staleTime: 5 * 60_000,
-    enabled: visible && starred.loaded,
+    enabled: searching && panel === "search",
     placeholderData: (prev) => prev,
   });
 
   // All, then Your channels (once anything is starred), Movies, Sports, then
   // the countries. Country names come from the data; the pinned ones are ours.
-  const countryPills = useMemo(() => {
-    const base = (countries.data ?? []).slice(0, 40).map((c) => ({
+  const options = useMemo(() => {
+    const base = (countries.data ?? []).map((c) => ({
       ...c,
       label:
         c.id === "all" ? t("tv.filterAll")
@@ -330,108 +334,149 @@ const ChannelFinder: React.FC<{
     return [all, { id: TV_FILTER_STARRED, label: t("tv.filterYourChannels"), count: starred.ids.length }, ...rest];
   }, [countries.data, starred.ids.length, t]);
 
+  const chipLabel = filter === "all"
+    ? t("tv.filterCountry")
+    : filter === TV_FILTER_STARRED ? t("tv.filterYourChannels")
+      : options.find((o) => o.id === filter)?.label ?? filter;
+  const chipOpen = panel === "filters";
+
+  const close = () => {
+    setPanel(null);
+    inputRef.current?.blur();
+  };
+
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View className="bg-theme-neutrals-900" style={[styles.root, { paddingTop: insets.top + 8 }]}>
-        <View style={styles.finderTop}>
-          <View style={[styles.searchWrap, searchMaterial.surface]}>
-            <Icon name="Search" size={15} color={theme.colors.neutrals[400]} />
-            <TextInput
-              value={search}
-              onChangeText={setSearch}
-              placeholder={t("tv.searchPlaceholder")}
-              placeholderTextColor={theme.colors.neutrals[500]}
-              style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
-              onFocus={searchMaterial.onFocus}
-              onBlur={searchMaterial.onBlur}
-              returnKeyType="search"
-            />
-            {search.length > 0 && (
-              <Pressable
-                onPress={() => setSearch.complete(search, "")}
-                hitSlop={14}
-                accessibilityRole="button"
-                accessibilityLabel={t("sidebar.clearSearch")}
-              >
-                <Icon name="X" size={15} color={theme.colors.neutrals[400]} />
-              </Pressable>
-            )}
-          </View>
-          <Pressable
-            onPress={onClose}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t("common.close")}
-            style={({ pressed }) => [styles.iconBtn, pressed && styles.iconPressed]}
-          >
-            <Icon name="X" size={20} color="#FFFFFF" />
-          </Pressable>
+    <>
+      <View style={styles.bar}>
+        <Pressable
+          onPress={onBack}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.goBack")}
+          style={({ pressed }) => [styles.iconBtn, pressed && styles.iconPressed]}
+        >
+          <Icon name="ArrowLeft" size={20} color="#FFFFFF" />
+        </Pressable>
+        <View style={[styles.searchWrap, searchMaterial.surface]}>
+          <Icon name="Search" size={15} color={theme.colors.neutrals[400]} />
+          <TextInput
+            ref={inputRef}
+            value={search}
+            onChangeText={(text) => { setSearch(text); setPanel("search"); }}
+            placeholder={t("tv.searchPlaceholder")}
+            placeholderTextColor={theme.colors.neutrals[500]}
+            style={[styles.searchInput, SEARCH_INPUT_CLEAR]}
+            onFocus={() => { searchMaterial.onFocus(); setPanel("search"); }}
+            onBlur={searchMaterial.onBlur}
+            returnKeyType="search"
+            autoCorrect={false}
+            accessibilityLabel={t("tv.searchPlaceholder")}
+          />
+          {search.length > 0 && (
+            <Pressable
+              onPress={() => { setSearch.complete(search, ""); setPanel(null); }}
+              hitSlop={14}
+              accessibilityRole="button"
+              accessibilityLabel={t("sidebar.clearSearch")}
+            >
+              <Icon name="X" size={15} color={theme.colors.neutrals[400]} />
+            </Pressable>
+          )}
         </View>
-
-        {/* Wrapped in a plain View: RN gives horizontal scrollers flexGrow 1,
-            so the strip would otherwise take height from the loader and list. */}
-        {!searching && (
-          <View style={styles.chipScroll}>
-            <PageTabs
-              size="sm"
-              value={browse}
-              onChange={setBrowse}
-              tabs={countryPills.map((c) => ({ id: c.id, label: c.label, count: c.count }))}
-              style={{ paddingVertical: 10 }}
-            />
-          </View>
-        )}
-
-        {channels.isPending ? (
-          <View style={styles.center}>
-            <DeHubLoader size={56} />
-          </View>
-        ) : channels.isError ? (
-          <PageEmpty
-            title={t("tv.loadFailed")}
-            action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => channels.refetch()} />}
-          />
-        ) : (
-          <FlatList
-            data={channels.data ?? []}
-            initialNumToRender={14}
-            maxToRenderPerBatch={8}
-            windowSize={5}
-            keyExtractor={(c) => c.id}
-            keyboardShouldPersistTaps="handled"
-            getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
-            renderItem={({ item }) => (
-              <Pressable
-                onPress={() => onPick(item, searching ? null : browse)}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-              >
-                <ChannelLogo channel={item} size={36} />
-                <View style={styles.rowText}>
-                  <Text style={styles.channelName} numberOfLines={1}>{item.name}</Text>
-                  <Text style={styles.channelCountry} numberOfLines={1}>{item.country}</Text>
-                </View>
-                {item.id === currentId && <View style={styles.liveDot} />}
-                <StarButton channelId={item.id} name={item.name} size={18} />
-              </Pressable>
+        <Pressable
+          onPress={() => { inputRef.current?.blur(); setPanel(chipOpen ? null : "filters"); }}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: chipOpen }}
+          accessibilityLabel={`${t("tv.filterCountry")}: ${chipLabel}`}
+          style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
+        >
+          <View style={[styles.chipFill, chipOpen && styles.chipFillOpen]}>
+            {filter === TV_FILTER_STARRED && (
+              <Icon name="Star" size={13} color={chipOpen ? "#111114" : "#FFFFFF"} fill={chipOpen ? "#111114" : "#FFFFFF"} />
             )}
-            contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              <PageEmpty icon="tv" title={searching ? t("tv.noSearchResults") : t("tv.noChannels")} />
-            }
-            ListFooterComponent={
-              <Pressable
-                onPress={() => { void openExternalLink(TV_APP_URL); }}
-                accessibilityRole="link"
-                style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
-              >
-                <Text style={styles.footerLinkText}>{t("settings.tvApp")}</Text>
-              </Pressable>
-            }
-          />
-        )}
+            <Text numberOfLines={1} style={[styles.chipText, chipOpen && styles.chipTextOpen, filter !== "all" && { fontWeight: "700" }]}>
+              {chipLabel}
+            </Text>
+            <Icon name="ChevronDown" size={15} color={chipOpen ? "#111114" : "#FFFFFF"} />
+          </View>
+        </Pressable>
       </View>
-    </Modal>
+
+      {(panel === "filters" || (panel === "search" && searching)) && (
+        <>
+          <Pressable style={[styles.backdrop, { top }]} onPress={close} accessibilityLabel={t("common.close")} />
+          <ThemePanel style={[styles.dropdown, { top, maxHeight }]}>
+            {panel === "filters" && !options.length ? (
+              <View style={styles.center}>
+                <DeHubLoader size={40} />
+              </View>
+            ) : panel === "filters" ? (
+              <FlatList
+                data={options}
+                keyExtractor={(c) => c.id}
+                keyboardShouldPersistTaps="handled"
+                accessibilityRole="radiogroup"
+                renderItem={({ item, index }) => {
+                  const on = item.id === filter;
+                  const pinnedEnd = index > 0 && options[index - 1].id.startsWith("@") && !item.id.startsWith("@");
+                  return (
+                    <Pressable
+                      onPress={() => { onFilter(item.id); setPanel(null); }}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
+                      style={({ pressed }) => [styles.filterRow, pinnedEnd && styles.filterRowRule, pressed && styles.pressed]}
+                    >
+                      {item.id === TV_FILTER_STARRED && <Icon name="Star" size={14} color="#FFFFFF" fill="#FFFFFF" />}
+                      <Text numberOfLines={1} style={[styles.filterLabel, on && { fontWeight: "700" }]}>{item.label}</Text>
+                      <Text style={styles.filterCount}>{formatCount(item.count)}</Text>
+                      <View style={styles.checkSlot}>{on && <Icon name="Check" size={16} color="#FFFFFF" />}</View>
+                    </Pressable>
+                  );
+                }}
+                ListFooterComponent={
+                  <Pressable
+                    onPress={() => { void openExternalLink(TV_APP_URL); }}
+                    accessibilityRole="link"
+                    style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}
+                  >
+                    <Text style={styles.footerLinkText}>{t("settings.tvApp")}</Text>
+                  </Pressable>
+                }
+              />
+            ) : results.isPending ? (
+              <View style={styles.center}>
+                <DeHubLoader size={40} />
+              </View>
+            ) : (
+              <FlatList
+                data={results.data ?? []}
+                initialNumToRender={14}
+                maxToRenderPerBatch={8}
+                windowSize={5}
+                keyExtractor={(c) => c.id}
+                keyboardShouldPersistTaps="handled"
+                getItemLayout={(_, i) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * i, index: i })}
+                renderItem={({ item }) => (
+                  <Pressable
+                    onPress={() => { onSearchPick(item); setSearch.complete(search, ""); close(); }}
+                    style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                  >
+                    <ChannelLogo channel={item} size={36} />
+                    <View style={styles.rowText}>
+                      <Text style={styles.channelName} numberOfLines={1}>{item.name}</Text>
+                      <Text style={styles.channelCountry} numberOfLines={1}>{item.country}</Text>
+                    </View>
+                    {item.id === currentId && <View style={styles.liveDot} />}
+                    <StarButton channelId={item.id} name={item.name} size={18} />
+                  </Pressable>
+                )}
+                ListEmptyComponent={<PageEmpty icon="tv" title={t("tv.noSearchResults")} />}
+              />
+            )}
+          </ThemePanel>
+        </>
+      )}
+    </>
   );
 };
 
@@ -449,7 +494,7 @@ export default function TVScreen() {
 
   const available = screenHeight - insets.top - (kbVisible ? kbHeight : 0);
   // Preserve room for the channel row and the composer on short screens.
-  const height = Math.max(84, Math.min(Math.round(width * 9 / 16), available - 248));
+  const height = Math.max(84, Math.min(Math.round(width * 9 / 16), available - 248 - BAR_HEIGHT));
   const [picked, setCountry] = useState<string | null>(null);
   const starred = useStarredChannelIds();
   // Choose the initial list once. Starring the first channel while
@@ -464,7 +509,6 @@ export default function TVScreen() {
   const [currentId, setCurrentId] = useState<string | null>(null);
   // A channel picked from search that the current list does not hold.
   const [pinned, setPinned] = useState<TVChannel | null>(null);
-  const [finderOpen, setFinderOpen] = useState(false);
 
   const channels = useQuery({
     queryKey: ["tv-channels", country, "", country === TV_FILTER_STARRED ? starred.ids.join(",") : ""],
@@ -538,15 +582,15 @@ export default function TVScreen() {
     stripRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true });
   }, [index, list.length]);
 
-  const onPick = useCallback((picked: TVChannel, filter: string | null) => {
-    if (filter !== null) {
-      setCountry(filter);
-      setPinned(null);
-    } else {
-      setPinned(picked);
-    }
+  // A search pick plays in place: kept in the current list, or pinned ahead of it.
+  const onSearchPick = useCallback((picked: TVChannel) => {
+    setPinned(picked);
     setCurrentId(picked.id);
-    setFinderOpen(false);
+  }, []);
+  const onFilter = useCallback((filter: string) => {
+    setCountry(filter);
+    setPinned(null);
+    setCurrentId(null);
   }, []);
 
   const share = useCallback(() => {
@@ -564,6 +608,15 @@ export default function TVScreen() {
       className="bg-theme-neutrals-900"
       style={[styles.root, { paddingTop: insets.top, marginBottom: kbVisible ? kbHeight : 0 }]}
     >
+      <TVTopBar
+        filter={country}
+        currentId={channel?.id ?? null}
+        top={insets.top + BAR_HEIGHT}
+        maxHeight={Math.max(160, available - BAR_HEIGHT - 12)}
+        onBack={goBack}
+        onFilter={onFilter}
+        onSearchPick={onSearchPick}
+      />
       <View style={[styles.videoWrap, { height }]} {...pan.panHandlers}>
         {channel ? (
           <Animated.View style={[styles.track, { width: width * 3, marginLeft: -width, transform: [{ translateX: x }] }]}>
@@ -582,25 +635,6 @@ export default function TVScreen() {
             <DeHubLoader size={56} />
           </View>
         ) : null}
-
-        <Pressable
-          onPress={goBack}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={t("common.goBack")}
-          style={({ pressed }) => [styles.iconBtn, styles.topLeft, pressed && styles.iconPressed]}
-        >
-          <MediaControlIcon name="ArrowLeft" size={20} plain />
-        </Pressable>
-        <Pressable
-          onPress={() => setFinderOpen(true)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={t("common.search")}
-          style={({ pressed }) => [styles.iconBtn, styles.topRight, pressed && styles.iconPressed]}
-        >
-          <MediaControlIcon name="Search" size={20} plain />
-        </Pressable>
       </View>
 
       {channel ? (
@@ -627,7 +661,7 @@ export default function TVScreen() {
             </Pressable>
           </View>
 
-          <View style={[styles.strip, { minHeight: Math.max(68, available - height - 64 - screenHeight * 0.44) }]}>
+          <View style={[styles.strip, { minHeight: Math.max(68, available - BAR_HEIGHT - height - 64 - screenHeight * 0.44) }]}>
             <FlatList
               ref={stripRef}
               data={list}
@@ -677,29 +711,18 @@ export default function TVScreen() {
         <PageEmpty
           icon="tv"
           title={t("tv.noChannels")}
-          action={<KitButton variant="quiet" label={t("common.search")} onPress={() => setFinderOpen(true)} />}
+          action={country !== "all" ? <KitButton variant="quiet" label={t("tv.filterAll")} onPress={() => onFilter("all")} /> : undefined}
         />
       ) : null}
-
-      <ChannelFinder
-        visible={finderOpen}
-        filter={country}
-        currentId={channel?.id ?? null}
-        onPick={onPick}
-        onClose={() => setFinderOpen(false)}
-      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  chipScroll: { flexGrow: 0, flexShrink: 0 },
   iconBtn: { width: 36, height: 36, borderRadius: 8, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   iconPressed: { backgroundColor: "rgba(0,0,0,0.55)", transform: [{ scale: 0.97 }] },
   pressed: { opacity: 0.85 },
-  topLeft: { position: "absolute", top: 6, left: 6 },
-  topRight: { position: "absolute", top: 6, right: 6 },
 
   videoWrap: { width: "100%", backgroundColor: "#000000", overflow: "hidden" },
   track: { flexDirection: "row" },
@@ -744,15 +767,60 @@ const styles = StyleSheet.create({
   strip: { flexGrow: 0, flexShrink: 0, paddingVertical: 12 },
   stripItem: { width: STRIP_ITEM, alignItems: "center" },
 
-  finderTop: { flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: H_PADDING, paddingRight: H_PADDING - 8 },
+  bar: {
+    height: BAR_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingLeft: H_PADDING - 6,
+    paddingRight: H_PADDING,
+  },
+  chip: { height: 40, maxWidth: "40%", flexShrink: 0 },
+  chipFill: {
+    height: 40,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
+  },
+  chipFillOpen: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
+  chipText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", flexShrink: 1 },
+  chipTextOpen: { color: "#111114" },
+  backdrop: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 19 },
+  dropdown: {
+    position: "absolute",
+    left: H_PADDING,
+    right: H_PADDING,
+    zIndex: 20,
+    borderRadius: 12,
+    overflow: "hidden",
+    backgroundColor: theme.colors.neutrals[800],
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
+  },
+  filterRow: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: H_PADDING,
+  },
+  filterRowRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.12)" },
+  filterLabel: { flex: 1, minWidth: 0, color: "#FFFFFF", fontSize: 14, fontWeight: "500" },
+  filterCount: { color: theme.colors.neutrals[400], fontSize: 12, fontVariant: ["tabular-nums"] },
+  checkSlot: { width: 16, height: 16, alignItems: "center", justifyContent: "center" },
   searchWrap: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 12,
+    height: 40,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.06)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.08)",

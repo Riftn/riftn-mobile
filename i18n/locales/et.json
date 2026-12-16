@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Eemalda {{name}} oma rahakotist",
+    "oldestFirst": "Vanimad enne",
+    "newestFirst": "Uusimad enne"
+  },
   "insights": {
     "allMembers": "Kõik liikmed"
   },
@@ -5380,6 +5385,7 @@
     "unavailable": "Profiil pole saadaval"
   },
   "tv": {
+    "filterCountry": "Riik",
     "title": "TV",
     "subtitle": "Tasuta kanalid üle maailma",
     "channelCount": "{{count}} tasuta kanalit üle maailma",
@@ -8061,6 +8067,9 @@
     "noVoice": "Sinu seadmel pole selle keele jaoks häält."
   },
   "stages": {
+    "lowerHand": "Lase käsi alla",
+    "raiseHand": "Tõsta käsi",
+    "join": "Liitu",
     "previewFailed": "Eelvaadet ei saanud helitoas esitada",
     "allStages": "Kõik helitoad",
     "addToCalendar": "Lisa kalendrisse",

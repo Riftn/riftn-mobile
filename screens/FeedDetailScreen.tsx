@@ -237,7 +237,9 @@ function OverDrawerProfileOpen({ children }: { children: React.ReactNode }) {
       const drawerIndex = postIndex - 1;
       const routes = state.routes.filter((_: unknown, index: number) =>
         index !== postIndex &&
-        !(index === drawerIndex && state.routes[index]?.name === ScreenNames.Notifications),
+        // The drawer, or the Moments viewer the post was opened from.
+        !(index === drawerIndex && (state.routes[index]?.name === ScreenNames.Notifications
+          || state.routes[index]?.name === ScreenNames.StoryViewer)),
       );
       return CommonActions.reset({
         ...state,
