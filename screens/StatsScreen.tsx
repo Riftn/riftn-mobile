@@ -25,7 +25,8 @@ import { TAB_BAR_CONTENT_INSET } from "../navigation/tabBarLayout";
 import { supabase } from "../services/supabase";
 import { formatCount } from "../libs/format-count";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
-import { growthReport } from "../components/Stats/growthReport";
+import { missionBoard, type Mission, type MissionKey } from "../components/Stats/growthReport";
+import { useAppTheme } from "../context/ThemeContext";
 
 type Range = "7d" | "30d" | "1y" | "all";
 
@@ -35,6 +36,9 @@ interface HistoryDay {
   registered: number;
   recorded?: { daily: number; monthly: number };
   total: number;
+  /** The platform's active counts for that day; null before they were recorded. */
+  activeDaily?: number | null;
+  activeMonthly?: number | null;
 }
 
 interface UserStats {
@@ -130,57 +134,138 @@ function Metric({ label, value, hint }: { label: string; value: number; hint?: s
   );
 }
 
-function GrowthOverview({ stats }: { stats: UserStats }) {
+/** A date from the history ("2026-11-03") or a month ("2026-11"), in the reader's language. */
+function useMissionDate() {
+  const { i18n } = useTranslation();
+  return (iso: string, month: boolean) => {
+    const when = new Date((month ? iso + "-01" : iso) + "T00:00:00Z");
+    const options: Intl.DateTimeFormatOptions = month
+      ? { month: "long", year: "numeric", timeZone: "UTC" }
+      : { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" };
+    try {
+      return when.toLocaleDateString(i18n.language || "en", options);
+    } catch {
+      return when.toLocaleDateString("en", options);
+    }
+  };
+}
+
+const MISSION_LABELS: Record<MissionKey, string> = {
+  activeDaily: "insights.activeDaily",
+  registered: "insights.registered",
+  activeMonthly: "insights.activeMonthly",
+  agents: "insights.agents",
+};
+const MISSION_PERIODS: Record<MissionKey, string> = {
+  activeDaily: "insights.dailyPeriod",
+  registered: "insights.allMembers",
+  activeMonthly: "insights.monthlyPeriod",
+  agents: "insights.agentsHint",
+};
+
+/** One open mission: the count, the bar to the next rung, and the whole ladder under it. */
+function MissionCard({ mission }: { mission: Mission }) {
   const { t } = useTranslation();
-  const url = "https://riftn.com/stats";
+  const { colors } = useAppTheme();
+  const formatDate = useMissionDate();
+  const ink = { color: colors.foreground };
+  const muted = { color: colors.mutedForeground };
+  const title = t("insights.goal", { target: formatCount(mission.target), label: t(MISSION_LABELS[mission.key]) });
   return (
-    <PageSection title={t("insights.growth")}>
-      <Text style={styles.sectionTitle}>{t("insights.mission")}</Text>
-      <Text style={styles.caption}>{t("insights.date", { time: stats.fetchedAt })}</Text>
-      {growthReport(stats).map(goal => {
-        const label = t(`insights.${goal.key}`);
-        const hint = t(`insights.${goal.key}Hint`);
-        const title = t("insights.goal", { target: goal.target.toLocaleString(), label });
-        const maximum = Math.max(1, ...goal.series.map(row => row.value ?? 0));
-        return (
-          <View key={goal.key} style={styles.goal}>
-            <Text style={styles.sectionTitle}>{title}</Text>
-            <Text style={styles.caption}>{hint}</Text>
-            {goal.value == null ? <Text style={styles.caption}>{t("insights.missing")}</Text> : (
-              <>
-                <Text style={styles.metricValue}>{goal.value.toLocaleString()}</Text>
-                <View style={styles.track} accessibilityRole="progressbar" accessibilityLabel={title}
-                  accessibilityValue={{ min: 0, max: goal.target, now: Math.min(goal.target, goal.value) }}>
-                  <View style={{ width: `${Math.min(100, goal.percent ?? 0)}%`, height: 6, backgroundColor: "#fff" }} />
-                </View>
-                <Text style={styles.caption}>{t("insights.status", { percent: goal.percent, remaining: goal.remaining })}</Text>
-                {goal.remaining ? <Text style={styles.caption}>{t("insights.next", { next: goal.next })}</Text> : null}
-                {goal.delta != null && <Text style={styles.caption}>{t("insights.change", { lag: goal.lag, change: goal.delta })}</Text>}
-                {goal.average != null && <Text style={styles.caption}>{t("insights.average", { counted: goal.average.toFixed(1) })}</Text>}
-                {goal.first && <Text style={styles.caption}>{t("insights.first", { date: goal.first })}</Text>}
-                {goal.series.some(point => point.value != null) && (
-                  <>
-                    <View style={styles.bars}>
-                      {goal.series.map(row => (
-                        <View key={row.date} accessible accessibilityLabel={row.date + " · " + (row.value ?? t("insights.missing"))}
-                          style={{ flex: 1, backgroundColor: "#ccc", height: row.value == null ? 0 : 1 + 39 * row.value / maximum }} />
-                      ))}
-                    </View>
-                    <Text style={styles.caption}>{t("insights.history", { date: goal.through })}</Text>
-                  </>
-                )}
-                <KitButton label={t("insights.share")} onPress={() => {
-                  void Share.share({ message: [title, goal.value + " / " + goal.target, hint, stats.fetchedAt, url].join("\n") }).catch(() => undefined);
-                }} />
-              </>
-            )}
+    <PageSection title={title}>
+      {/* The stage sits under the title, not beside it, so a long title never gets cut. */}
+      <Text style={[styles.caption, muted]}>
+        {(mission.done ? t("insights.allDone") : t("insights.stage", { n: mission.stage, total: mission.steps.length })) + " · " + t(MISSION_PERIODS[mission.key])}
+      </Text>
+      {mission.value == null ? <Text style={[styles.caption, muted]}>{t("insights.missing")}</Text> : (
+        <>
+          <View style={styles.valueRow}>
+            <Text style={[styles.metricValue, ink]}>{formatCount(mission.value)}</Text>
+            <Text style={[styles.caption, muted]}>{mission.percent}%</Text>
           </View>
-        );
-      })}
-      <KitButton label={t("insights.invite")} onPress={() => {
-        void Share.share({ message: t("insights.growth") + " " + url }).catch(() => undefined);
-      }} />
+          <View style={[styles.track, { backgroundColor: colors.muted }]} accessibilityRole="progressbar" accessibilityLabel={title}
+            accessibilityValue={{ min: 0, max: mission.target, now: Math.min(mission.target, mission.value) }}>
+            <View style={[styles.fill, { width: `${mission.percent ?? 0}%`, backgroundColor: colors.foreground }]} />
+          </View>
+          <Text style={[styles.caption, ink, styles.gapTop]}>
+            {mission.remaining ? t("insights.toGo", { remaining: formatCount(mission.remaining) }) : t("insights.targetMet")}
+          </Text>
+        </>
+      )}
+      {mission.best ? (
+        <Text style={[styles.metricHint, muted]}>
+          {t("insights.best", { value: formatCount(mission.best.value), date: formatDate(mission.best.date, false) })}
+        </Text>
+      ) : null}
+      <View style={styles.ladder}>
+        {mission.steps.map((step, index) => {
+          const open = !mission.done && index === mission.stage - 1;
+          return (
+            <View key={step.target}
+              accessible
+              accessibilityLabel={formatCount(step.target) + (step.reached ? " · " + t("insights.reached") : "")}
+              style={[
+                styles.rung,
+                step.reached
+                  ? { backgroundColor: colors.muted, borderColor: "transparent" }
+                  : { borderColor: open ? colors.foreground : colors.border },
+              ]}>
+              {step.reached ? <Icon name="Check" size={12} color={colors.foreground} /> : null}
+              <Text style={[styles.rungLabel, step.reached || open ? ink : muted, open && styles.rungOpen]}>{formatCount(step.target)}</Text>
+            </View>
+          );
+        })}
+      </View>
     </PageSection>
+  );
+}
+
+/**
+ * The Overview tab: community missions and nothing else. Each track opens its
+ * next mission as soon as one is reached, and every rung already reached is
+ * listed with the day the history shows it happening.
+ */
+function GrowthOverview({ stats, agents }: { stats: UserStats; agents?: { activeMonth: number } | null }) {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
+  const formatDate = useMissionDate();
+  const ink = { color: colors.foreground };
+  const muted = { color: colors.mutedForeground };
+  const url = "https://riftn.com/stats";
+  const { missions, finished } = missionBoard(stats, agents);
+  const share = () => {
+    const lines = missions
+      .filter(mission => mission.value != null)
+      .map(mission => t(MISSION_LABELS[mission.key]) + " " + formatCount(mission.value) + " / " + formatCount(mission.target));
+    void Share.share({ message: ["RIFTN · " + t("insights.boardTitle"), ...lines, url].join("\n") }).catch(() => undefined);
+  };
+  return (
+    <>
+      <PageSection title={t("insights.boardTitle")}>
+        <Text style={[styles.caption, muted]}>{t("insights.boardIntro")}</Text>
+        <View style={[styles.actions, styles.gapTop]}>
+          <KitButton variant="quiet" label={t("insights.share")} onPress={share} />
+          <KitButton label={t("insights.invite")} onPress={() => {
+            void Share.share({ message: t("insights.growth") + " " + url }).catch(() => undefined);
+          }} />
+        </View>
+      </PageSection>
+      {missions.map(mission => <MissionCard key={mission.key} mission={mission} />)}
+      <PageSection title={t("insights.finishedTitle")}>
+        <Text style={[styles.caption, muted]}>{t("insights.finishedNote")}</Text>
+        {finished.length === 0 ? <Text style={[styles.caption, muted, styles.gapTop]}>{t("insights.finishedEmpty")}</Text> : finished.map((item, index) => (
+          <View key={item.key + item.target} style={[styles.finishedRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+            <Icon name="Check" size={16} color={colors.mutedForeground} />
+            <Text style={[styles.finishedLabel, ink]}>{t("insights.finishedItem", { target: formatCount(item.target), label: t(MISSION_LABELS[item.key]) })}</Text>
+            <Text style={[styles.cardHint, muted]}>
+              {item.date == null ? t("insights.dateUnknown") : item.month ? t("insights.firstSeen", { month: formatDate(item.date, true) }) : formatDate(item.date, false)}
+            </Text>
+          </View>
+        ))}
+      </PageSection>
+      <Text style={[styles.source, styles.note, muted]}>{t("insights.moreMissions")}</Text>
+      <Text style={[styles.source, styles.note, muted]}>{t("insights.date", { time: stats.fetchedAt })}</Text>
+    </>
   );
 }
 
@@ -247,7 +332,7 @@ export default function StatsScreen() {
             onChange={setRange}
             tabs={RANGE_OPTIONS.map((item) => ({ id: item.key, label: t(item.labelKey) }))}
           />}
-          {section === "overview" && <GrowthOverview stats={query.data} />}
+          {section === "overview" && <GrowthOverview stats={query.data} agents={agents.data} />}
           {section === "traffic" && <TrafficSection days={option.days} />}
           {section === "community" && <>
 
@@ -311,10 +396,19 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
-  goal: { padding: 16, gap: 8, marginVertical: 10, borderRadius: 14, backgroundColor: "#18181B" },
   caption: { fontSize: 13, color: "#C4C4CA", lineHeight: 19 },
-  track: { backgroundColor: "#444", borderRadius: 3, overflow: "hidden" },
-  bars: { flexDirection: "row", alignItems: "flex-end", gap: 2, height: 40 },
+  gapTop: { marginTop: 8 },
+  valueRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginTop: 6, marginBottom: 8 },
+  track: { height: 6, borderRadius: 3, overflow: "hidden" },
+  fill: { height: 6, borderRadius: 3 },
+  ladder: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12 },
+  rung: { flexDirection: "row", alignItems: "center", gap: 4, height: 28, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1 },
+  rungLabel: { fontSize: 12, fontVariant: ["tabular-nums"] },
+  rungOpen: { fontWeight: "600" },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  finishedRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
+  finishedLabel: { flex: 1, fontSize: 13 },
+  note: { marginHorizontal: 16, marginTop: 4 },
   root: { flex: 1, backgroundColor: "#010305" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14 },
   content: { paddingTop: 4, paddingBottom: TAB_BAR_CONTENT_INSET },

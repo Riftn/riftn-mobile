@@ -34,6 +34,8 @@ interface LiveChatContextMenuProps {
   onEdit?: (msg: LiveChatMessageData) => void;
   onDelete?: (msg: LiveChatMessageData) => void;
   onPin?: (msg: LiveChatMessageData) => void;
+  /** Public Chat moderators: start a debate from this line. */
+  onMoveToDebate?: (msg: LiveChatMessageData) => void;
   /** Open the chat search on everything this message's author has said. */
   onSeeMessages?: (msg: LiveChatMessageData) => void;
   /** "Copy link": a riftn.com link that opens this chat on this line. */
@@ -70,6 +72,7 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
   onEdit,
   onDelete,
   onPin,
+  onMoveToDebate,
   onSeeMessages,
   onCopyLink,
   onForward,
@@ -195,6 +198,14 @@ const LiveChatContextMenuComponent: React.FC<LiveChatContextMenuProps> = ({
     label: message.isPinned ? t("liveChat.unpinMessage") : t("liveChat.pinMessage"),
     secondary: true,
     onPress: () => run(() => onPin(message), 100),
+  });
+  if (isModerator && onMoveToDebate && !message.movedToDebate && message.messageType !== "system"
+    && /^[0-9a-f]{24}$/i.test(String(message._id))) tiles.push({
+    key: "move-to-debate",
+    icon: "MessagesSquare",
+    label: t("publicChat.moveToDebate"),
+    secondary: true,
+    onPress: () => run(() => onMoveToDebate(message), 100),
   });
   if (isModerator && !isMe && (isSenderBanned ? onUnban : onBan)) tiles.push({
     key: "ban",
