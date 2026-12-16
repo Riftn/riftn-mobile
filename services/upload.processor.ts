@@ -26,7 +26,6 @@ import { addItemToFolder } from "./bookmark.service";
 import { feedEvents } from "../libs/eventBus";
 import { postLandingActions } from "../libs/postLanding";
 import type { MintNftResponse } from "../services/nft.service";
-import type { CreateQuotePostResponse } from "../services/repost.service";
 import { createPoll } from "../services/polls.service";
 import { prepareWalletForQueuedMint } from "../libs/wallet-signing-preflight";
 import { getDraftVideo, releaseDraftVideo, waitForDraftVideo, sendDraftFile } from "./draftVideo";
@@ -111,7 +110,7 @@ export function cancelJob(jobId: string) {
 }
 
 const isVideoPost = (job: UploadJob) =>
-  !job.isQuote && (job.payload.postType === "video" || job.payload.postType === "short");
+  (job.payload.postType === "video" || job.payload.postType === "short");
 
 /**
  * The draft upload this job can post with, or null to send the file itself.
@@ -357,7 +356,7 @@ async function processJob(job: UploadJob): Promise<void> {
   if (!mintParams) {
     uploadActions.updateStage(job.id, "uploading");
 
-    const endpoint = job.isQuote ? "/quote_post" : "/user_mint";
+    const endpoint = "/user_mint";
     const onProgress = (frac: number) => uploadActions.updateProgress(job.id, frac * 0.8);
 
     const uploadEditedDraft = async () => {
@@ -396,7 +395,7 @@ async function processJob(job: UploadJob): Promise<void> {
         res = await uploadMintFormData(job, rebuildFormData(job, replacement), endpoint, abortRef, onProgress);
       }
     } else {
-      const imageUris = !job.isQuote && job.payload.postType === "feed-images" ? job.payload.images.map((i) => i.uri) : [];
+      const imageUris = job.payload.postType === "feed-images" ? job.payload.images.map((i) => i.uri) : [];
       const draftImageIds = await resolveDraftImages(imageUris);
       if (abortRef.current) throw new Error("Upload cancelled");
       if (draftImageIds) {
@@ -476,10 +475,6 @@ async function processJob(job: UploadJob): Promise<void> {
       if (!Number.isFinite(createdTokenId)) {
         throw new Error(_translateCopy("copy.0e52f330fb82", { defaultValue: "Upload succeeded but no token id came back" }));
       }
-      // Older quote endpoints still return a mint authorization even with
-      // mintOptOut. Persist the off-chain choice so their expiry sweep cannot
-      // remove a successfully published quote a few minutes later.
-      if (job.isQuote && !result?.duplicate) await keepPostOffChain(createdTokenId);
       mintParams = { createdTokenId } as MintParams;
       uploadActions.updateStage(job.id, "processing", mintParams);
     } else {

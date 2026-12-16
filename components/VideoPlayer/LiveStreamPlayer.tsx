@@ -1562,6 +1562,8 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   }, [postReactions, requireAuth, handleSendReaction, launchReaction, liveReactionWeight]);
 
   const sharePost = postReactions.post as Record<string, any>;
+  const originalId = sharePost?.isQuotePost && !sharePost.quoteRevoked && !sharePost.quotedPost?.unavailable
+    ? sharePost.quotedTokenId : undefined;
   const shareSlug = sharePost?.articleSlug ?? (streamEntity as { articleSlug?: string } | null)?.articleSlug;
   const shareVisibility = sharePost?.visibility ?? streamEntity?.visibility;
   const sharePublic = !shareVisibility || shareVisibility === "public";
@@ -2856,6 +2858,18 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
                 liveTag={isPlayable ? liveTimeshiftTag : undefined}
               />
 
+              {!!originalId && (
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => navigation.navigate(ScreenNames.PostResolver, { tokenId: String(originalId) })}
+                  style={{ marginLeft: EDGE, marginTop: 6, maxWidth: "80%" }}
+                  className="self-start rounded-full bg-black/60 px-3 py-2"
+                >
+                  <Text className="text-white text-sm" numberOfLines={1}>
+                    {t("converter.viewPost")} · {sharePost.quotedPost?.name || sharePost.quotedPost?.description || "#" + originalId}
+                  </Text>
+                </Pressable>
+              )}
               {/* A hype train is the room's: drawn for anyone watching, under the pills. */}
               {isLiveEffective && !isEndedEffective ? (
                 <HypeTrainBar streamId={streamId} socketOn={socketOn} style={{ marginHorizontal: EDGE, marginTop: 8 }} />

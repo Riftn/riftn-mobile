@@ -816,8 +816,8 @@ export default function UploadScreen() {
   // post that never goes on-chain.
   const mintRequired = monetization.bountyEnabled;
   // Minting is a paid NFT action, so the App Store build never mints (3.1.1).
-  const effectiveShouldMint = DIGITAL_PURCHASES_ENABLED && (shouldMint || mintRequired);
-  const needsPostingWallet = !isQuoteMode && !isStageMode && effectiveShouldMint;
+  const effectiveShouldMint = !isQuoteMode && DIGITAL_PURCHASES_ENABLED && (shouldMint || mintRequired);
+  const needsPostingWallet = !isStageMode && effectiveShouldMint;
   useFocusEffect(useCallback(() => {
     let cancelled = false;
     setPostChainId(undefined);
@@ -978,13 +978,13 @@ export default function UploadScreen() {
 
   const hasMedia = mediaMode !== "none";
   const hasVideoOrAudio = mediaMode === "video" || mediaMode === "audio";
-  const comicLayout = comicMode && !isLiveMode && !isStageMode && !articleMode && !isQuoteMode && !pickedVideo && !pickedAudio && pickedImages.length > 0
+  const comicLayout = comicMode && !isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio && pickedImages.length > 0
     ? ("comic" as const) : undefined;
   // Title input is forced for video/audio (they need a name on-chain) and for
   // live mode (the stream title); otherwise it follows the user's toggle.
   const showTitleInput = showTitle || hasVideoOrAudio || isLiveMode || isStageMode;
   const pollIsValid = pollEnabled && pollQuestion.trim().length > 0 && pollOptions.filter(o => o.trim()).length >= 2;
-  const canPost = isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || (!isQuoteMode && (pollIsValid || articleMode))) &&
+  const canPost = isStageMode ? !!titleText.trim() : !isLiveMode && (bodyText.trim().length > 0 || hasMedia || pollIsValid || articleMode) &&
     (!articleMode || (!!titleText.trim() && bodyText.length <= ARTICLE_SUMMARY_MAX && articleTextLength(articleBody) >= ARTICLE_BODY_MIN
       && articleImages(articleBody).length <= ARTICLE_IMAGE_MAX && articleUploads === 0 && !hasMedia));
   const canGoLive = isLiveMode && titleText.trim().length > 0 && !!(liveThumbnailUri || coverUri);
@@ -1035,9 +1035,9 @@ export default function UploadScreen() {
   // web keeps it up with an image attached, because there the image is the
   // stream's cover. A video or an audio clip is a post, not a preview.
   const showLiveButton =
-    !isQuoteMode && (isLiveMode || (!pickedVideo && !pickedAudio && !isAudioRecording));
+    isLiveMode || (!pickedVideo && !pickedAudio && !isAudioRecording);
   // A poll can ride on any post: text, photos or a video (same as web).
-  const showPollButton = !isLiveMode && !isQuoteMode && !comicMode;
+  const showPollButton = !isLiveMode && !isStageMode && !articleMode && !comicMode;
 
   const player = useVideoPlayer(pickedVideo?.uri ?? null, (p) => {
     shareAudioWhenSilent(p);
@@ -1263,11 +1263,11 @@ export default function UploadScreen() {
   // close instead of asking; shorter content still gets the keep-or-discard
   // prompt. Quotes and live setups always ask before closing.
   const autoDraftOnClose = useMemo(() => {
-    if (isQuoteMode || isLiveMode || isStageMode) return false;
+    if (isLiveMode || isStageMode) return false;
     const words = `${titleText} ${articleMode ? articleBody.replace(/<[^>]*>/g, " ") : bodyText}`
       .split(/\s+/).filter(Boolean).length;
     return words > AUTO_DRAFT_MIN_WORDS;
-  }, [isQuoteMode, isLiveMode, isStageMode, titleText, articleMode, articleBody, bodyText]);
+  }, [isLiveMode, isStageMode, titleText, articleMode, articleBody, bodyText]);
   const autoDraftRef = useRef<() => void>(() => {});
 
   /** Close handler – placed before useUploadPost; isUploading guard is in the X button's disabled prop */
@@ -1425,7 +1425,6 @@ export default function UploadScreen() {
     preUploadCheck,
     enqueueJob,
     enqueueJobs,
-    enqueueQuoteJob,
   } = useUploadPost();
 
   const {
@@ -1460,7 +1459,7 @@ export default function UploadScreen() {
   const dripCount = !effectiveShouldMint && !monetization.bountyEnabled && !comicLayout && !isLiveMode && !isStageMode && !articleMode && !isQuoteMode && !pickedVideo && !pickedAudio ? pickedImages.length : 0;
   const dripActive = !!dripGap && dripCount > 1;
   // The saved "Space my posts" gap, for the chip and the landing.
-  const spacing = usePostSpacing(!isLiveMode && !isStageMode && !isQuoteMode);
+  const spacing = usePostSpacing(!isLiveMode && !isStageMode);
   const composerSchedule = isLiveMode ? (liveSettings.scheduleEnabled ? liveSettings.scheduledDate : null) : scheduledDate;
   const scheduleTitle = isStageMode ? t("stages.scheduleStage") : isLiveMode ? t("upload.scheduleLivestream") : t("upload.schedulePostTitle");
   const [crossPostOpen, setCrossPostOpen] = useState(false);
@@ -1598,6 +1597,9 @@ export default function UploadScreen() {
     const descWithSound = soundTag ? `${soundTag}\n${desc}`.trim() : desc;
     return {
       bodyText: name,
+      quotedTokenId: isQuoteMode ? Number(quotedTokenId) : undefined,
+      lyricSong: isQuoteMode && !!route.params?.lyricSong && !!incomingAudio && incomingAudio.uri === pickedAudio?.uri
+        && quotedPost?.streamInfo?.allowLyricSongs === true,
       description: descWithSound,
       allowLyricSongs: canOfferLyrics && allowLyricSongs,
       articleBody: articleMode ? articleBody.trim() : undefined,
@@ -1613,9 +1615,9 @@ export default function UploadScreen() {
       pickedAudio,
       thumbnailUri,
       coverUri,
-      monetization,
+      monetization: isQuoteMode ? emptyMonetization() : monetization,
       attachedSound: attachedSound || undefined,
-      pollData: pollIsValid ? {
+      pollData: !articleMode && pollIsValid ? {
         question: pollQuestion.trim(),
         options: pollOptions.filter(o => o.trim()).map(o => o.trim()),
         durationHours: pollDurationHours,
@@ -1625,13 +1627,13 @@ export default function UploadScreen() {
       scheduledAt: scheduledDate ?? undefined,
       postChainId: effectivePostChainId,
       solanaAddress: solanaAddress ?? undefined,
-      shouldMint,
+      shouldMint: isQuoteMode ? false : shouldMint,
       contentRating: isMature ? ("mature" as const) : undefined,
       // Only ever sent as true — absent is what "not kids content" means, so a
       // false would store a second representation of the same state.
       forKids: isForKids ? true : undefined,
-      shopLinks: shopLinks.length ? shopLinks : undefined,
-      shopListingIds,
+      shopLinks: !isQuoteMode && shopLinks.length ? shopLinks : undefined,
+      shopListingIds: isQuoteMode ? [] : shopListingIds,
       // Never for a followers-only or direct post: another network would
       // publish it to everyone there.
       crossPostAccountIds: crossPostCount ? crossPostDestinations : [],
@@ -1649,7 +1651,7 @@ export default function UploadScreen() {
       // A livestream is always public.
       visibility: visibility !== "public" && !isLiveMode ? visibility : undefined,
     };
-  }, [allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
+  }, [isQuoteMode, quotedTokenId, quotedPost, route.params?.lyricSong, incomingAudio, allowLyricSongs, canOfferLyrics, bodyText, titleText, showTitle, articleMode, articleBody, articleImageUri, socialImageUri, categories, pickedImages, pickedVideo, videoTrim, videoEdits, videoDestruct, pickedAudio, thumbnailUri, coverUri, monetization, attachedSound, pollIsValid, pollQuestion, pollOptions, pollDurationHours, pollIsMultiple, scheduledDate, effectivePostChainId, solanaAddress, shouldMint, isMature, isForKids, shopLinks, shopListingIds, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy, license, visibility, crossPostCount, crossPostDestinations, isLiveMode, comicLayout, comicBorder]);
 
   const handleTogglePoll = useCallback(() => {
     if (pollEnabled) {
@@ -1706,6 +1708,7 @@ export default function UploadScreen() {
   }, []);
 
   const getLivePayload = useCallback((): LiveUploadPayload => ({
+    quotedTokenId: isQuoteMode ? Number(quotedTokenId) : undefined,
     title: titleText,
     game: liveGame,
     description: bodyText,
@@ -1715,17 +1718,17 @@ export default function UploadScreen() {
     settings: liveSettings,
     // The same access switches a normal post carries — the composer shows one
     // list of options and live is no longer the exception in it.
-    monetization,
+    monetization: isQuoteMode ? emptyMonetization() : monetization,
     shouldMint: effectiveShouldMint,
     isMature,
     // On the mint, so the Shop button has something behind it for the people
     // who arrive in the first seconds of the stream. The listings attach once
     // the mint hands back a tokenId — see useUploadLive.
-    shopLinks: shopLinks.length ? shopLinks : undefined,
-    shopListingIds,
+    shopLinks: !isQuoteMode && shopLinks.length ? shopLinks : undefined,
+    shopListingIds: isQuoteMode ? [] : shopListingIds,
     postChainId: effectivePostChainId,
   }), [
-    titleText, bodyText, categories, liveThumbnailUri, liveSettings, liveGame,
+    isQuoteMode, quotedTokenId, titleText, bodyText, categories, liveThumbnailUri, liveSettings, liveGame,
     monetization, effectiveShouldMint, isMature, shopLinks, shopListingIds, effectivePostChainId,
   ]);
 
@@ -1951,50 +1954,6 @@ export default function UploadScreen() {
     setQuotedPost(undefined);
   }, []);
 
-  const submitQuotePost = useCallback((): boolean => {
-    if (!quotedTokenId) return false;
-    // The quote hook folds `bodyText` into the description for non-video
-    // quotes, so pass the comment there; a video quote keeps name + description
-    // split, with the same title fallback the regular payload uses.
-    const borrowed = pickedVideo && !titleText.trim()
-      ? splitTitleFromText(bodyText, TITLE_MAX)
-      : null;
-    const ok = enqueueQuoteJob({
-      draftReceipt: captureActiveDraft(),
-      sourceDraftId: restoredDraftIdRef.current ?? undefined,
-      bodyText: borrowed
-        ? borrowed.title
-        : (pickedVideo ? titleText.trim() : bodyText.trim()),
-      description: borrowed ? borrowed.description : bodyText.trim(),
-      categories,
-      pickedVideo,
-      pickedImages,
-      pickedAudio,
-      coverUri,
-      thumbnailUri,
-      quotedTokenId: Number(quotedTokenId),
-      lyricSong: !!route.params?.lyricSong && !!incomingAudio && incomingAudio.uri === pickedAudio?.uri
-        && quotedPost?.streamInfo?.allowLyricSongs === true,
-      mediaDescriptions: mediaDescriptionsOf(pickedVideo, pickedImages),
-      spoilerText: contentWarning?.trim() || undefined,
-      hideAssetCards: hideAssetCards || undefined,
-      hiddenLinkPreviews: closedLinksIn(hiddenLinkPreviews, bodyText),
-      quotePolicy: quotePolicy !== "public" ? quotePolicy : undefined,
-      replyPolicy: replyPolicy !== "public" ? replyPolicy : undefined,
-    });
-    if (!ok) return false;
-    // Held through the navigation for the same reason as submitPost above.
-    setTimeout(() => {
-      navigateHome();
-      releaseSubmit();
-    }, 120);
-    return true;
-  }, [
-    quotedTokenId, quotedPost, incomingAudio, route.params?.lyricSong, categories, pickedVideo, bodyText, titleText,
-    captureActiveDraft, coverUri, thumbnailUri, pickedImages, pickedAudio, enqueueQuoteJob, navigateHome, contentWarning, hideAssetCards, hiddenLinkPreviews, quotePolicy, replyPolicy,
-    consumeRestoredDraft, releaseSubmit,
-  ]);
-
   /**
    * Post button. Regular and quote posts go straight into the upload queue —
    * validation failures still surface as toasts, but nothing gates a valid
@@ -2086,16 +2045,6 @@ export default function UploadScreen() {
     // post releases it after navigating away instead — see submitPost.
     let queued = false;
     try {
-      // Quote mode: simpler validation, skip monetization checks
-      if (isQuoteMode) {
-        if (bodyText.trim().length === 0 && !pickedVideo && !pickedAudio && pickedImages.length === 0) {
-          toastError(t("upload.quoteNeedsContent"));
-          return;
-        }
-        queued = submitQuotePost();
-        return;
-      }
-
       const payload = getPayload();
 
       // Validate form
@@ -2118,7 +2067,7 @@ export default function UploadScreen() {
     }
   }, [playlistUpload, authUser?.walletAddress, authUser?.address, visibility, articleMode, canPost, activeIsUploading, postingChainReady, isLiveMode, isQuoteMode, bodyText, pickedVideo, _copy,
     pickedAudio, pickedImages, getPayload, validate, preUploadCheck, handleGoLive,
-    submitPost, submitQuotePost, releaseSubmit, closeKeyboard,
+    submitPost, releaseSubmit, closeKeyboard,
     isStageMode, titleText, scheduledDate, liveThumbnailUri, thumbnailUri, scheduleSpace, createSpace, openStages, nav, consumeRestoredDraft, setBodyText, setTitleText]);
 
   const buildDraftData = useCallback(() => ({
@@ -2345,7 +2294,7 @@ export default function UploadScreen() {
   // removing the video, or leaving without posting, drops it; once a post has
   // claimed it, cancelling is a no-op.
   const [draftVideoKey, setDraftVideoKey] = useState<string | null>(null);
-  const draftVideoUri = !isLiveMode && !isStageMode && !isQuoteMode ? pickedVideo?.uri : undefined;
+  const draftVideoUri = !isLiveMode && !isStageMode ? pickedVideo?.uri : undefined;
   useEffect(() => {
     if (!draftVideoUri) {
       setDraftVideoKey(null);
@@ -2361,7 +2310,7 @@ export default function UploadScreen() {
   }, [draftVideoUri]);
 
   // Photos start uploading as they are attached or edited, so Post only sends ids.
-  const draftPhotos = !isLiveMode && !isStageMode && !isQuoteMode && !articleMode && !pickedVideo && !pickedAudio;
+  const draftPhotos = !isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio;
   useEffect(() => {
     if (!draftPhotos) return;
     for (const img of pickedImages) {
@@ -3213,7 +3162,7 @@ export default function UploadScreen() {
       {/* Who may see / quote / reply. Each is one row with a switch:
           off is the open default, on shows the narrower choices as
           buttons underneath. Same as web's ChoiceRow. */}
-      {!isLiveMode && !isQuoteMode && (
+      {!isLiveMode && (
         <ChoiceRow
           icon="Eye"
           label={t("postVisibility.label")}
@@ -3328,26 +3277,6 @@ export default function UploadScreen() {
         )}
 
         <View className="flex-row items-center">
-          {!isQuoteMode && !isLiveMode && !isStageMode && (
-            <TouchableOpacity
-              onPress={() => setShowScheduleSheet(true)}
-              className="w-10 h-10 items-center justify-center"
-              accessibilityRole="button"
-              accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
-            >
-              <Icon name="Calendar" size={18} color={composerSchedule ? "#fbbf24" : "rgba(255,255,255,0.7)"} />
-            </TouchableOpacity>
-          )}
-          {!activeIsUploading && (
-            <TouchableOpacity
-              onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
-              className="w-10 h-10 items-center justify-center"
-              accessibilityRole="button"
-              accessibilityLabel={t("settings.drafts")}
-            >
-              <Icon name="Save" size={18} color="rgba(255,255,255,0.7)" />
-            </TouchableOpacity>
-          )}
           <TouchableOpacity
             onPress={handleClose}
             disabled={postInFlight}
@@ -3359,7 +3288,7 @@ export default function UploadScreen() {
           </TouchableOpacity>
         </View>
       </View>
-      {!isQuoteMode && <View className="flex-row items-center justify-center px-4 pt-2 pb-1 flex-wrap" style={{ gap: 12 }}>
+      <View className="flex-row items-center justify-center px-4 pt-2 pb-1 flex-wrap" style={{ gap: 12 }}>
         <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: !isLiveMode && !isStageMode && !articleMode }}
           onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setArticleMode(false); if (!comicMode) setShowTitle(false); }}>
           <Text className={!isLiveMode && !isStageMode && !articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("screens.post")}</Text>
@@ -3369,16 +3298,18 @@ export default function UploadScreen() {
           onPress={() => { setIsStageMode(false); setArticleMode(false); setComicMode(false); if (!isLiveMode) handleToggleLiveMode(); }}>
           <Text className={isLiveMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("articles.livestream")}</Text>
         </TouchableOpacity>
-        <Text className="text-white/25 text-xs">|</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isStageMode }} onPress={() => { if (isLiveMode) handleToggleLiveMode(); setArticleMode(false); setComicMode(false); setIsStageMode(true); setPollEnabled(false); }}>
-          <Text className={isStageMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("nav.stages")}</Text>
-        </TouchableOpacity>
+        {!isQuoteMode && <>
+          <Text className="text-white/25 text-xs">|</Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isStageMode }} onPress={() => { if (isLiveMode) handleToggleLiveMode(); setArticleMode(false); setComicMode(false); setIsStageMode(true); setPollEnabled(false); }}>
+            <Text className={isStageMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("nav.stages")}</Text>
+          </TouchableOpacity>
+        </>}
         <Text className="text-white/25 text-xs">|</Text>
         <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: articleMode }}
           onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setComicMode(false); setArticleMode(true); setShowTitle(true); setMonetization(emptyMonetization()); }}>
           <Text className={articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("articles.label")}</Text>
         </TouchableOpacity>
-      </View>}
+      </View>
       <GestureDetector gesture={sheet.scroll}>
       <GestureScrollView
         style={{ flex: 1 }}
@@ -3463,7 +3394,7 @@ export default function UploadScreen() {
           )}
 
           {/* Space my posts / One post each: where this post will land. */}
-          {!isLiveMode && !isStageMode && !isQuoteMode && (dripActive || (!composerSchedule && !!spacing.data?.gapMinutes)) ? (
+          {!isLiveMode && !isStageMode && (dripActive || (!composerSchedule && !!spacing.data?.gapMinutes)) ? (
             <TouchableOpacity
               onPress={() => setShowScheduleSheet(true)}
               activeOpacity={0.7}
@@ -3967,7 +3898,7 @@ export default function UploadScreen() {
               </View>
             )}
 
-            {pollEnabled && (
+            {!isLiveMode && !articleMode && pollEnabled && (
               <ThemePanel className="mt-3 rounded-xl bg-theme-neutrals-800 border border-theme-neutrals-700 p-4" style={isMinimal ? minimalFlat : undefined}>
                 <View className="flex-row items-center justify-between mb-3">
                   <Text className="text-white font-semibold text-sm">{t("publicChat.poll")}</Text>
@@ -4062,32 +3993,56 @@ export default function UploadScreen() {
       </GestureDetector>
       {/* Character count sits under the scrolling editor, not inside it, so it
           stays in view however many lines the post runs to. */}
-      {!articleMode && <View className="flex-row items-center justify-end px-4 pt-1 pb-1">
-        {translatedDraft && !postInFlight ? (
-          <TranslatedDraftNote
-            fromName={translatedFromName}
-            onUndo={() => { setBodyText(translatedDraft.original); setDraftTranslation(null); }}
-          />
-        ) : null}
-        {!isLiveMode && !isStageMode && !postInFlight && !isAudioRecording && !showAudioMenu && !!(authUser?.walletAddress || authUser?.address) && (
-          <PostDictationButton
-            key={JSON.stringify([authUser.walletAddress || authUser.address, draftScope])}
-            wallet={(authUser.walletAddress || authUser.address)!}
-            atLimit={bodyText.length >= DESCRIPTION_MAX}
-            setText={setBodyText}
-            maxChars={DESCRIPTION_MAX}
-          />
-        )}
-        <Text
-          className={`text-xs ${
-            bodyText.length >= DESCRIPTION_MAX
-              ? "text-white/80"
-              : "text-theme-neutrals-500"
-          }`}
-        >
-          {formatCharCount(bodyText.length)}/{formatCharCount(DESCRIPTION_MAX)}
-        </Text>
-      </View>}
+      <View className="flex-row items-center px-4 py-1">
+        <View className="flex-row items-center mr-auto">
+          {!activeIsUploading && (
+            <TouchableOpacity
+              onPress={formHasContent ? handleDraftButton : () => nav.navigate(ScreenNames.Drafts)}
+              className="w-10 h-10 items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel={t("settings.drafts")}
+            >
+              <Icon name="Save" size={18} color="rgba(255,255,255,0.7)" />
+            </TouchableOpacity>
+          )}
+          {!isLiveMode && !isStageMode && (
+            <TouchableOpacity
+              onPress={() => setShowScheduleSheet(true)}
+              className="w-10 h-10 items-center justify-center"
+              accessibilityRole="button"
+              accessibilityLabel={composerSchedule ? t("upload.editSchedule") : scheduleTitle}
+            >
+              <Icon name="Calendar" size={18} color={composerSchedule ? "#fbbf24" : "rgba(255,255,255,0.7)"} />
+            </TouchableOpacity>
+          )}
+        </View>
+        {!articleMode && <>
+          {translatedDraft && !postInFlight ? (
+            <TranslatedDraftNote
+              fromName={translatedFromName}
+              onUndo={() => { setBodyText(translatedDraft.original); setDraftTranslation(null); }}
+            />
+          ) : null}
+          {!isLiveMode && !isStageMode && !postInFlight && !isAudioRecording && !showAudioMenu && !!(authUser?.walletAddress || authUser?.address) && (
+            <PostDictationButton
+              key={JSON.stringify([authUser.walletAddress || authUser.address, draftScope])}
+              wallet={(authUser.walletAddress || authUser.address)!}
+              atLimit={bodyText.length >= DESCRIPTION_MAX}
+              setText={setBodyText}
+              maxChars={DESCRIPTION_MAX}
+            />
+          )}
+          <Text
+            className={`text-xs ${
+              bodyText.length >= DESCRIPTION_MAX
+                ? "text-white/80"
+                : "text-theme-neutrals-500"
+            }`}
+          >
+            {formatCharCount(bodyText.length)}/{formatCharCount(DESCRIPTION_MAX)}
+          </Text>
+        </>}
+      </View>
       {!articleOptionsInline && (
         <View className="border-t border-white/10">
           <ScrollView
@@ -4365,7 +4320,7 @@ export default function UploadScreen() {
             )}
           </TouchableOpacity>
 
-          {!isLiveMode && !isStageMode && !articleMode && !pickedAudio && !pollIsValid && canPost && !postInFlight && (
+          {!isQuoteMode && !isLiveMode && !isStageMode && !articleMode && !pickedAudio && !pollIsValid && canPost && !postInFlight && (
             <TouchableOpacity
               onPress={() => setShowPreview(true)}
               activeOpacity={0.7}
@@ -4518,7 +4473,7 @@ export default function UploadScreen() {
                 </TouchableOpacity>
               )}
               {/* Comic lives here, under Polls, rather than as a top tab. */}
-              {!isLiveMode && !isStageMode && !articleMode && !isQuoteMode && !pickedVideo && !pickedAudio && !pollEnabled && (
+              {!isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio && !pollEnabled && (
                 <TouchableOpacity
                   onPress={() => {
                     setShowPostOptions(false);
@@ -4536,7 +4491,7 @@ export default function UploadScreen() {
                 </TouchableOpacity>
               )}
               {/* Painting sits beside Comic: it paints a picture and adds it as a photo. */}
-              {PaintingStudio && !isLiveMode && !isStageMode && !articleMode && !isQuoteMode && !pickedVideo && !pickedAudio && pickedImages.length < imageLimit && (
+              {PaintingStudio && !isLiveMode && !isStageMode && !articleMode && !pickedVideo && !pickedAudio && pickedImages.length < imageLimit && (
                 <TouchableOpacity
                   onPress={() => { setShowPostOptions(false); setPaintingOpen(true); }}
                   accessibilityRole="button"

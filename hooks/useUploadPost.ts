@@ -56,6 +56,8 @@ export interface PickedAudio {
 }
 
 export type UploadPayload = {
+  quotedTokenId?: number;
+  lyricSong?: boolean;
   allowLyricSongs?: boolean;
   draftReceipt?: Record<string, string>;
   sourceDraftId?: string;
@@ -377,6 +379,7 @@ export function useUploadPost() {
         thumbnailUri: thumb,
         streamInfoJson: JSON.stringify({
           ...filteredStreamInfo(streamInfo),
+          ...(p.quotedTokenId && p.lyricSong && mode === "audio" ? { lyricSong: true } : {}),
           ...(p.allowLyricSongs && postType === "feed-simple" && !p.quotePolicy && !p.visibility
             && !p.articleBody && !subscriberPlanIds && !p.monetization.ppvEnabled && !p.monetization.tokenGatedEnabled
             && p.description.trim() ? { allowLyricSongs: true } : {}),
@@ -446,7 +449,8 @@ export function useUploadPost() {
         walletAddress: addr,
         isBounty: isSolanaPost ? false : isBounty,
         bountyConfig: isSolanaPost ? undefined : bountyConfig,
-        isQuote: false,
+        isQuote: p.quotedTokenId != null,
+        quotedTokenId: p.quotedTokenId,
         isSolana: isSolanaPost,
         solanaAddress: isSolanaPost ? (p.solanaAddress as string) : undefined,
         // Bounty locks tokens through the mint transaction, so a bounty post
@@ -483,104 +487,10 @@ export function useUploadPost() {
 
   const enqueueJob = useCallback((payload: UploadPayload) => enqueueJobs([payload]), [enqueueJobs]);
 
-  const enqueueQuoteJob = useCallback(
-    (p: {
-      draftReceipt?: Record<string, string>;
-      sourceDraftId?: string;
-      bodyText: string;
-      description: string;
-      categories: string[];
-      pickedVideo: ImagePicker.ImagePickerAsset | null;
-      pickedImages: ImagePicker.ImagePickerAsset[];
-      pickedAudio: PickedAudio | null;
-      coverUri: string | null;
-      thumbnailUri: string | null;
-      quotedTokenId: number;
-      lyricSong?: boolean;
-      mediaDescriptions?: string[];
-      spoilerText?: string;
-      hideAssetCards?: boolean;
-      hiddenLinkPreviews?: string[];
-      quotePolicy?: "followers" | "nobody";
-      replyPolicy?: "followers" | "following" | "mentioned";
-    }): boolean => {
-      const mode = p.pickedVideo ? "video" : p.pickedAudio ? "audio" : p.pickedImages.length > 0 ? "images" : "text";
-      const postType = mode === "video" ? "video" : mode === "audio" ? "feed-audio" : mode === "images" ? "feed-images" : "feed-simple";
-
-      const video: SerializedMedia | null = p.pickedVideo
-        ? { uri: p.pickedVideo.uri, name: getFileName(p.pickedVideo.uri, "video.mp4"), mimeType: guessMime(p.pickedVideo.uri, "video/mp4") }
-        : null;
-
-      const audio: SerializedMedia | null = p.pickedAudio
-        ? { uri: p.pickedAudio.uri, name: p.pickedAudio.name || "audio.m4a", mimeType: p.pickedAudio.mimeType || "audio/x-m4a" }
-        : null;
-
-      const images: SerializedMedia[] = p.pickedImages.map((img) => ({
-        uri: img.uri,
-        name: getFileName(img.uri, "image.jpg"),
-        mimeType: guessMime(img.uri, "image/jpeg"),
-      }));
-
-      const thumb = p.coverUri || p.thumbnailUri || null;
-      const addr = (user?.walletAddress || user?.address || "").toLowerCase();
-
-      const quoteTitle = p.bodyText;
-      const quoteDesc = p.description;
-      const quoteCategories = mergeHashtagCategories(quoteTitle, quoteDesc, p.categories);
-
-      const job: UploadJob = {
-        draftReceipt: p.draftReceipt,
-        sourceDraftId: p.sourceDraftId,
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        status: "queued",
-        progress: 0,
-        retryCount: 0,
-        createdAt: Date.now(),
-        title: quoteTitle.trim() || quoteDesc.trim() || _copy("copy.6570c039b004", { defaultValue: "Quote post" }),
-        thumbnailUri: thumb ?? undefined,
-        payload: {
-          bodyText: mode === "video" ? quoteTitle : "",
-          description: mode === "video" ? quoteDesc : quoteTitle,
-          categories: quoteCategories,
-          postType,
-          images,
-          video,
-          audio,
-          thumbnailUri: thumb,
-          streamInfoJson: p.lyricSong && mode === "audio" ? JSON.stringify({ lyricSong: true }) : "{}",
-          mediaDescriptions: p.mediaDescriptions,
-          spoilerText: p.spoilerText,
-          hideAssetCards: p.hideAssetCards,
-          hiddenLinkPreviews: p.hiddenLinkPreviews,
-          quotePolicy: p.quotePolicy,
-          replyPolicy: p.replyPolicy,
-        },
-        chainId: activeChainId,
-        walletAddress: addr,
-        isBounty: false,
-        isQuote: true,
-        // Quote mode offers no mint switch. Never request a wallet signature
-        // merely to publish the authenticated quote.
-        mintOptOut: true,
-        quotedTokenId: p.quotedTokenId,
-      };
-
-      const queued = uploadActions.enqueue(job);
-      if (!queued) {
-        toastError(_copy("copy.bba244c3bd5d", { defaultValue: "Queue full (max {{value1}}). Wait for current uploads to finish.", value1: MAX_QUEUE_SIZE }));
-        return false;
-      }
-
-      return true;
-    },
-    [user?.walletAddress, user?.address, activeChainId, _copy],
-  );
-
   return {
     validate,
     preUploadCheck,
     enqueueJob,
     enqueueJobs,
-    enqueueQuoteJob,
   };
 }

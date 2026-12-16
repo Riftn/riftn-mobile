@@ -36,10 +36,21 @@ beforeEach(() => { jest.clearAllMocks(); mockAppTokensOn = false; });
 
 it('queues a quote without a wallet mint choice or a required signing leg', () => {
   const hook = useUploadPost();
-  expect(hook.enqueueQuoteJob({ bodyText: 'My quote', description: 'My quote', categories: [],
-    pickedVideo: null, pickedAudio: null, pickedImages: [], coverUri: null, thumbnailUri: null, quotedTokenId: 7 })).toBe(true);
+  expect(hook.enqueueJob(payload({ description: 'My quote', quotedTokenId: 7 }))).toBe(true);
   expect(queued()).toMatchObject({ isQuote: true, mintOptOut: true, quotedTokenId: 7, walletAddress: '0xaccount', payload: { description: 'My quote' } });
 });
+it('keeps the original on a scheduled poll without extra commentary', () => {
+  const hook = useUploadPost();
+  const scheduledAt = new Date(Date.now() + 3_600_000);
+  const pollData = { question: 'Which one?', options: ['A', 'B'], durationHours: 24, isMultipleChoice: false,
+    expiresAt: new Date(scheduledAt.getTime() + 86_400_000).toISOString() };
+  const quote = payload({ description: '', quotedTokenId: 19, scheduledAt, pollData });
+  expect(hook.validate(quote).valid).toBe(true);
+  expect(hook.enqueueJob(quote)).toBe(true);
+  expect(queued()).toMatchObject({ isQuote: true, quotedTokenId: 19,
+    payload: { postType: 'feed-simple', scheduledAt: scheduledAt.toISOString(), pollData } });
+});
+
 
 it('posts an off-chain entity share without requiring gas on the current network', () => {
   const hook = useUploadPost();
