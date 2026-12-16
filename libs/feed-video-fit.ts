@@ -1,0 +1,16 @@
+/** Narrow phone feeds fill the column. A wide player shows the entire
+ * picture, including while the native surface is waiting for a track size. */
+export function feedVideoFit(windowWidth: number, postPage: boolean | undefined, ratio: number | null | undefined, width: number, height: number): "contain" | "cover" {
+  if (!postPage) return windowWidth >= 768 ? "contain" : "cover";
+  // Ignore encoding and pixel rounding differences in an opened post.
+  return ratio != null && width > 0 && height > 0 && Math.abs(ratio * height / width - 1) < 0.02
+    ? "cover" : "contain";
+}
+
+/** Size the native surface from the upright display ratio before it rotates. */
+export function feedVideoBox(ratio: number | null | undefined, frameWidth: number, height: number, fit: "contain" | "cover") {
+  if (!ratio || !Number.isFinite(ratio) || ratio <= 0 || !(frameWidth > 0) || !(height > 0)) return null;
+  const width = fit === "contain" ? Math.min(frameWidth, height * ratio) : Math.max(frameWidth, height * ratio);
+  const pictureHeight = width / ratio;
+  return { position: "absolute" as const, width, height: pictureHeight, left: (frameWidth - width) / 2, top: (height - pictureHeight) / 2 };
+}

@@ -47,6 +47,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { useScrubGesture } from "../../hooks/useScrubGesture";
 import { VideoScrubZone, VideoScrubButton, VIDEO_CONTROL_STRIP_HEIGHT } from "./VideoScrubZone";
 import StoryboardPreview from "../VideoPlayerCore/StoryboardPreview";
+import { feedVideoBox, feedVideoFit } from "../../libs/feed-video-fit";
 import { toStoryboard } from "../../libs/storyboard";
 import { ACTIVE_FEED_BUFFER_OPTIONS } from "../../libs/videoBuffering";
 import { flushVideoPlayIntent } from "../../libs/video-start";
@@ -141,10 +142,6 @@ const mediaBoxWidth = (
   const fullWidth = isMinimal || postPage ? win.width : cardWidthFor(win.width) + lineGain;
   return fullWidth;
 };
-
-// Ignore minor encoding and pixel rounding differences on post pages.
-const fillsPicture = (ratio: number | null | undefined, width: number, height: number) =>
-  ratio != null && width > 0 && height > 0 && Math.abs(ratio * height / width - 1) < 0.02;
 
 const mediaBoxHeight = (win: { width: number; height: number }, width: number, aspect: number, postPage: boolean, strip: boolean) =>
   Math.min(width / aspect + (strip ? controlStripHeight(width) : 0), postPageMaxHeightFor(win.height, width));
@@ -720,20 +717,12 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
   const compactStrip = splitControls && frameWidth < 320;
   const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
   const pictureHeight = frameHeight - (splitControls ? stripHeight : 0);
-  const cropMedia = !postPage || fillsPicture(posterAspect, frameWidth, pictureHeight);
-  // The video view is boxed to the clip's upright shape and told to fill.
-  // A phone clip stored sideways with a rotate flag reports its stored wide
-  // size to the native view, which then cropped for "cover" from the wrong
-  // shape and rotated: the picture zoomed ~1.8x the moment it started.
-  const coverBox = useMemo(() => {
-    const ratio = measuredAspect;
-    const boxH = pictureHeight;
-    if (!ratio || !(ratio > 0) || !(frameWidth > 0) || !(boxH > 0)) return null;
-    const cover = !postPage || fillsPicture(ratio, frameWidth, boxH);
-    const width = cover ? Math.max(frameWidth, boxH * ratio) : Math.min(frameWidth, boxH * ratio);
-    const height = width / ratio;
-    return { position: 'absolute' as const, width, height, left: (frameWidth - width) / 2, top: (boxH - height) / 2 };
-  }, [measuredAspect, pictureHeight, frameWidth, postPage]);
+  const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, pictureHeight);
+  const videoFit = feedVideoFit(windowSize.width, postPage, measuredAspect, frameWidth, pictureHeight);
+  // Size the native view from the upright picture. A coded landscape track
+  // with a rotation flag would otherwise crop before rotating.
+  const pictureBox = useMemo(() => feedVideoBox(measuredAspect, frameWidth, pictureHeight, videoFit),
+    [measuredAspect, frameWidth, pictureHeight, videoFit]);
   const stripOpacity = useRef(new Animated.Value(1)).current;
 
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1645,7 +1634,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
         <SmartImage
           source={{ uri: thumbnail }}
           style={[styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], pictureRound]}
-          contentFit={cropMedia ? "cover" : "contain"}
+          contentFit={posterFit}
           recyclingKey={thumbnail}
           transition={0}
         />
@@ -1656,12 +1645,12 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
       ))}
 
       {canPlay && isVisible && sourceRequested && ownsVideo && player && (
-        <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={coverBox || pictureRound ? [styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
+        <View ref={videoFrameRef} collapsable={false} pointerEvents="none" style={pictureBox || pictureRound ? [styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], styles.videoClip, pictureRound] : StyleSheet.absoluteFill}>
         <PersistentVideoView
           ref={videoViewRef}
           player={player}
           focusable={false}
-          contentFit={coverBox ? "fill" : postPage ? "contain" : "cover"}
+          contentFit={pictureBox ? "fill" : videoFit}
           nativeControls={false}
           allowsPictureInPicture
           onPictureInPictureStart={() => onPictureInPictureChange?.(true)}
@@ -1674,7 +1663,7 @@ const FeedVideoPlayerComponent: React.FC<FeedVideoPlayerProps> = ({
           // normal view hierarchy, so it respects z-order and clipping.
           surfaceType="textureView"
           onFirstFrameRender={() => { setFirstFrameRendered(true); recovery.progress(); }}
-          style={[coverBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }]]), { opacity: firstFrameRendered && (hideControls
+          style={[pictureBox ?? (pictureRound ? StyleSheet.absoluteFill : [styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }]]), { opacity: firstFrameRendered && (hideControls
             ? (hasStartedAutoplay && videoReady)
             : (isPlaying || hasStartedAutoplay)
           ) ? 1 : 0 }]}
@@ -2522,7 +2511,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAs
     const frameWidth = inlineWidth ?? mediaBoxWidth(windowSize, isMinimal, mediaAspect, postPage, splitControls, lineGain);
     const stripHeight = controlStripHeight(frameWidth);
     const frameHeight = inlineWidth ? inlineWidth / mediaAspect : mediaBoxHeight(windowSize, frameWidth, mediaAspect, postPage, splitControls);
-    const cropMedia = !postPage || fillsPicture(posterAspect, frameWidth, frameHeight - (splitControls ? stripHeight : 0));
+    const posterFit = feedVideoFit(windowSize.width, postPage, posterAspect, frameWidth, frameHeight - (splitControls ? stripHeight : 0));
     const mediaTap = useTapOnlyPress(() => onPress());
     return (
       <View
@@ -2544,7 +2533,7 @@ const FeedVideoPoster: React.FC<Pick<FeedVideoPlayerProps, "tokenId" | "storedAs
           <SmartImage
             source={{ uri: thumbnail }}
             style={[styles.thumbnail, splitControls && [styles.stripPicture, { bottom: stripHeight }], postPage && !isMinimal && isLight && PAGE_PICTURE_ROUND]}
-            contentFit={cropMedia ? "cover" : "contain"}
+            contentFit={posterFit}
             recyclingKey={thumbnail}
             transition={0}
           />
