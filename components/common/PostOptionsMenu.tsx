@@ -247,6 +247,12 @@ export interface PostOptionsMenuProps {
    * picture in picture, full screen, sound), as a video in the feed has them.
    */
   player?: PlayerRows;
+  /** Scroller keeps feed filters and the active post in one native sheet. */
+  scroller?: {
+    header: React.ReactNode;
+    filters?: React.ReactNode;
+    controls: (run: (action: () => void) => void) => React.ReactNode;
+  };
   /**
    * What the post's action bar does, at the top of the menu: the ten
    * reactions, then comment, repost, quote, tip and copy text. A hold on a
@@ -492,7 +498,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   onInfoPress,
   onAskAi,
   linkText,
-  hideReportContent = false,  hideEdit = false,  isAudio = false,  canMarkSegments = false,  player,  quick,  copyMedia,}) => {
+  hideReportContent = false,  hideEdit = false,  isAudio = false,  canMarkSegments = false,  player,  scroller,  quick,  copyMedia,}) => {
   const showPurchaseOffer = usePurchaseOfferVisible();
   usePerfProbe("PostOptionsMenu");
   const user = useUser();
@@ -881,7 +887,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
         onDismiss={openPendingSubModal}
         presentation="bottom"
         scrollable
-        maxHeight="70%"
+        maxHeight={scroller ? "82%" : "70%"}
         blurIntensity={50}
       >
         {/* Grab handle */}
@@ -913,6 +919,10 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
           </View>
         ) : (
         <View className="pb-6">
+          {scroller?.header}
+          {scroller?.filters ?? <>
+          {scroller?.controls(action => openSubModal(() => { closeAll(); action(); }))}
+          {scroller && player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}
           {/* First row: any public post can go on a Moment straight from its card; the server refuses private accounts' posts. */}
           {numericTokenId != null && !Number.isNaN(numericTokenId) && canShareToMoment(post) && (
             <OptionRow
@@ -953,7 +963,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               onPress={() => lighterVideo.select(quality)}
             />
           ))}
-          {player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}
+          {!scroller && player ? <PlayerRowsBlock player={player} onClose={onClose} /> : null}
           {quick ? <QuickBlock quick={quick} onClose={onClose} /> : null}
           {/* Bookmark / pin / post info — first, as in the web drawer. A host
               that also shows these on its action bar still passes them: the
@@ -1326,6 +1336,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
               onPress={handleOpenDelete}
             />
           )}
+          </>}
         </View>
         )}
       </GlassModal>

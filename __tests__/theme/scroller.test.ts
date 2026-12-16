@@ -62,3 +62,26 @@ it('keeps Home in the pager and reserves the root safe area once', () => {
   expect(viewer).toContain('home && { paddingBottom: TAB_BAR_PILL_HEIGHT }');
   expect(read('navigation/FloatingBottomTabBar.tsx')).toContain('scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0');
 });
+
+it('opens the current post from the picture, caption and action rail while keeping filters available', () => {
+  const read = (path: string) => readFileSync(resolve(__dirname, '../..', path), 'utf8');
+  const viewer = read('screens/ShortsViewerScreen.tsx');
+  expect(viewer).toContain('onFeedMenu={home ? openOptions : undefined}');
+  expect(viewer).toContain('Gesture.Race(makeScrollerHold(), hidePan)');
+  expect(viewer).toContain('const hold = onFeedMenu ? makeScrollerHold()');
+  expect(viewer).toContain('onPress={home.openMenu} onLongPress={openOptions}');
+  expect(viewer).toContain('onLongPress={() => tray.open({ tokenId })}');
+  expect(viewer).toContain('!home && (toolsVisible || paused)');
+  expect(viewer).toContain('scrollerActions={home && index === activeIndex ? scrollerActions : undefined}');
+  expect(read('components/common/PostOptionsMenu.tsx')).toContain('scroller?.filters ??');
+  expect(read('components/Shorts/ScrollerControls.tsx')).toContain('onValueChange={onVolume}');
+});
+
+it('leaves live previews and warnings on filters and keeps video tools off still posts', () => {
+  const viewer = readFileSync(resolve(__dirname, '../../screens/ShortsViewerScreen.tsx'), 'utf8');
+  expect(viewer).toContain('!isLiveSlide(activeItem) && activeItem.contentRating !== "mature" && !activeWarning');
+  expect(viewer).toContain('showOptionsMenu && !hasPost');
+  expect(viewer).toContain('isReelVideo(activeItem) && !reelStillOf(activeItem)');
+  expect(viewer).toContain('player={(home ? scrollerVideo');
+  expect(viewer).toContain('scrollerVideo || scrollerSoundtrack ? volume : undefined');
+});
