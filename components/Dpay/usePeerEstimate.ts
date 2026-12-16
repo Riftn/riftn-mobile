@@ -1,3 +1,4 @@
+import { peerStart, prioritizeApp, selectedPlatform, type PeerRoute } from './buyMethods';
 import { platforms, type Platform } from './peerIdentityApi';
 import { useEffect, useRef, useState } from 'react';
 
@@ -71,13 +72,15 @@ export async function estimatePeer(currency: string, cents: number, signal: Abor
 export function usePeerEstimate(initialCurrency: string) {
   const [currency, setCurrency] = useState(currencies.includes(initialCurrency) ? initialCurrency : 'USD');
   const [method, select] = useState<Platform>();
+  const [route, setRoute] = useState<PeerRoute>();
+  const preferred = route && peerStart(route, currency).preferred;
   const [expired, setExpired] = useState(false);
   const [amount, setAmount] = useState('50');
   const [state, setState] = useState<State>('idle');
   const request = useRef<AbortController | null>(null);
   const normalized = amount.replace(',', '.');
   const cents = /^\d{1,7}(?:\.\d{1,2})?$/.test(normalized) ? Math.round(Number(normalized) * 100) : 0;
-  const rows = typeof state === 'object' ? state.rows : [];
+  const rows = typeof state === 'object' ? prioritizeApp(state.rows, preferred) : [];
   const hasOffers = rows.some(row => row.offer);
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
@@ -92,18 +95,21 @@ export function usePeerEstimate(initialCurrency: string) {
     select(undefined);
     setState('idle');
   }
-  async function check() {
-    if (!cents || request.current) return;
+  function valid(code: string, value: number) {
+    return value > 0 && (!['JPY', 'UGX', 'VND'].includes(code) || value % 100 === 0);
+  }
+  async function compare(code: string, value: number, wanted?: Platform) {
+    if (!valid(code, value) || request.current) return;
     reset();
     const controller = new AbortController();
     request.current = controller;
     setState('loading');
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const result = await estimatePeer(currency, cents, controller.signal);
+      const result = await estimatePeer(code, value, controller.signal);
       if (request.current === controller) {
         setState(result);
-        if (result !== 'empty') select(result.rows[0].platform);
+        if (result !== 'empty') select(selectedPlatform(result.rows, wanted));
       }
     } catch {
       if (request.current === controller) setState('error');
@@ -113,10 +119,28 @@ export function usePeerEstimate(initialCurrency: string) {
     }
   }
   return {
-    method, cents, amount, state, check, disabled: !cents || state === 'loading' || (['JPY','UGX','VND'].includes(currency) && cents % 100 !== 0),
+    route, preferred, method, cents, amount, state,
+    open(next: PeerRoute, usd?: number) {
+      reset();
+      const local = currencies.includes(initialCurrency) ? initialCurrency : 'USD';
+      const start = peerStart(next, local);
+      const value = start.currency === 'USD' && usd ? usd : 50;
+      setRoute(next);
+      setCurrency(start.currency);
+      setAmount(String(value));
+      void compare(start.currency, Math.round(value * 100), start.preferred);
+    },
+    close() { reset(); setRoute(undefined); },
+    check: () => void compare(currency, cents, preferred),
+    disabled: state === 'loading' || !valid(currency, cents),
     currency, rows, select, expired,
     message: typeof state === 'object' ? (expired ? 'expired' : hasOffers ? null : 'empty') : state === 'error' || state === 'empty' ? state : null,
     changeAmount(value: string) { reset(); setAmount(value); },
-    changeCurrency(value: string) { reset(); setCurrency(value); },
+    changeCurrency(value: string) {
+      if (value === currency || !currencies.includes(value)) return;
+      reset();
+      setCurrency(value);
+      void compare(value, cents, preferred);
+    },
   };
 }
