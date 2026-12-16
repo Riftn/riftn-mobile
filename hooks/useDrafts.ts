@@ -51,6 +51,8 @@ export interface Draft {
    * `bodyText` and its body in `description` (the pre-split field mapping).
    */
   titleText?: string;
+  /** Keep the public post reference. Resolve its current contents when reopened. */
+  quotedTokenId?: number;
   articleBody?: string;
   articleImageUri?: string | null;
   socialImageUri?: string | null;
@@ -167,6 +169,7 @@ const fromRow = (row: any): Draft => ({
   isForKids: row.metadata?.payload?.isForKids ?? false,
   visibility: row.metadata?.payload?.visibility,
   contentWarning: row.metadata?.payload?.contentWarning,
+  quotedTokenId: row.metadata?.payload?.quotedTokenId,
   quotePolicy: row.metadata?.payload?.quotePolicy,
   license: row.metadata?.payload?.license,
   replyPolicy: row.metadata?.payload?.replyPolicy,
@@ -236,6 +239,7 @@ const pushRemote = async (draft: Draft, address?: string): Promise<string | null
               isForKids: draft.isForKids ?? false,
               visibility: draft.visibility ?? "public",
               contentWarning: draft.contentWarning ?? null,
+              ...(draft.quotedTokenId ? { quotedTokenId: draft.quotedTokenId } : {}),
               quotePolicy: draft.quotePolicy ?? "public",
               replyPolicy: draft.replyPolicy ?? "public",
               ...(draft.license ? { license: draft.license } : {}),
