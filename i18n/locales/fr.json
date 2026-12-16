@@ -1,4 +1,23 @@
 {
+  "downloads": {
+    "title": "Téléchargements",
+    "saving": "Enregistrement de « {{title}} »",
+    "preparingTitle": "Préparation de « {{title}} »",
+    "savingMany_one": "Enregistrement de {{count}} vidéo · reste : {{left}}",
+    "savingMany_other": "Enregistrement de {{count}} vidéos · reste : {{left}}",
+    "saved": "Enregistrée dans Photos",
+    "failed": "Impossible d’enregistrer la vidéo",
+    "failedMany_one": "Impossible d’enregistrer {{count}} vidéo",
+    "failedMany_other": "Impossible d’enregistrer {{count}} vidéos",
+    "retry": "Réessayer",
+    "open": "Ouvrir",
+    "cancel": "Annuler le téléchargement",
+    "dismiss": "Fermer",
+    "showAll": "Voir tous les téléchargements",
+    "waiting": "En attente",
+    "preparing": "Préparation en cours",
+    "size": "{{received}} sur {{total}} Mo"
+  },
   "insights": {
     "boardTitle": "Missions de la communauté",
     "boardIntro": "Ce que nous visons ensemble. Dès qu'une mission est atteinte, la suivante s'ouvre.",

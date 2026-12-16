@@ -4538,7 +4538,7 @@ const ShortsViewerScreen = ({ home, panel, filters }: {
                 // A gated short's file is private; download it through a signed URL.
                 const url = !videoNeedsAccess(activeItem) ? getVideoUrl(activeTokenId)
                   : activeTokenId != null ? (await fetchVideoAccess(activeTokenId).catch(() => null))?.url : undefined;
-                if (url) void downloadVideo({ url, title: activeItem.name || activeItem.title || "video", username: activeUsername });
+                if (url) void downloadVideo({ url, title: activeItem.name || activeItem.title || "video", username: activeUsername, postId: activeTokenId, thumbnail: activeTokenId != null ? getShortsThumbnailUrl(activeTokenId, 120) : null });
               })(); }
             : undefined}
           onToggleSave={handleToggleSave}

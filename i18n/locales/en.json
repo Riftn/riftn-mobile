@@ -1,4 +1,23 @@
 {
+  "downloads": {
+    "title": "Downloads",
+    "saving": "Saving “{{title}}”",
+    "preparingTitle": "Getting “{{title}}” ready",
+    "savingMany_one": "Saving {{count}} video · {{left}} left",
+    "savingMany_other": "Saving {{count}} videos · {{left}} left",
+    "saved": "Saved to Photos",
+    "failed": "Couldn’t save the video",
+    "failedMany_one": "Couldn’t save {{count}} video",
+    "failedMany_other": "Couldn’t save {{count}} videos",
+    "retry": "Retry",
+    "open": "Open",
+    "cancel": "Cancel download",
+    "dismiss": "Close",
+    "showAll": "Show all downloads",
+    "waiting": "Waiting",
+    "preparing": "Getting it ready",
+    "size": "{{received}} of {{total}} MB"
+  },
   "insights": {
     "boardTitle": "Community missions",
     "boardIntro": "What we are reaching for together. When a mission is reached, the next one opens.",
