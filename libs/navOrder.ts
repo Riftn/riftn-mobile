@@ -44,11 +44,26 @@ const SHARED_IDS: Record<string, string> = {
 
 export const navOrderId = (labelKey: string) => SHARED_IDS[labelKey] ?? labelKey;
 
+/**
+ * Menu rows that were folded into another page. A saved order, pin or
+ * favourite that still names one points at the page that took it over.
+ * Same list in riftn-web lib/nav-order (with web's own ids).
+ */
+export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
+  // Activity became the Market's Activity tab.
+  "nav.activity": navOrderId("nav.market"),
+};
+
+/** The id to keep for a saved id: its new home if the row was retired. */
+export const liveNavId = (id: string): string =>
+  Object.prototype.hasOwnProperty.call(RETIRED_NAV_IDS, id) ? RETIRED_NAV_IDS[id] : id;
+
 export function sanitiseNavOrder(value: unknown): string[] {
   if (!Array.isArray(value)) return EMPTY;
   const seen = new Set<string>();
   const out: string[] = [];
-  for (const id of value) {
+  for (const raw of value) {
+    const id = typeof raw === "string" ? liveNavId(raw) : raw;
     if (typeof id !== "string" || !id || id.length > 80 || seen.has(id)) continue;
     seen.add(id);
     out.push(id);

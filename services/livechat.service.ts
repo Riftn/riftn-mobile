@@ -85,6 +85,8 @@ export interface LiveChatMessageData {
   isPinned?: boolean;
   pinnedBy?: string;
   pinnedAt?: string;
+  /** Public Chat: a moderator moved this line's topic to this debate. */
+  movedToDebate?: { id: string; title: string };
   isDeleted?: boolean;
   deletedBy?: string;
   deletedAt?: string;
@@ -278,6 +280,14 @@ export async function pinMessage(messageId: string): Promise<void> {
 
 export async function unpinMessage(messageId: string): Promise<void> {
   return apiClient.delete(`/livechat/mod/pin/${messageId}`);
+}
+
+/**
+ * Public Chat moderators: mark a line as moved to a debate they just started
+ * on the Debates board. The line stays and everyone sees a link to the debate.
+ */
+export async function moveLineToDebate(messageId: string, debateId: string, title: string): Promise<void> {
+  return apiClient.post(`/livechat/mod/move-to-debate/${messageId}`, { debateId, title });
 }
 
 export async function deleteMessage(messageId: string): Promise<void> {
