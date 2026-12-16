@@ -140,13 +140,13 @@ const RadioHero: React.FC<{ station: RadioStation; height: number }> = ({ statio
   const listen = useCallback(() => toggleRadioStation(station), [station]);
 
   const share = useCallback(() => {
-    const url = `${SHARE_ORIGIN}/app`;
+    const url = `${SHARE_ORIGIN}/app/music?station=${encodeURIComponent(station.stationuuid)}`;
     const text = t("music.listeningTo", { name: station.name });
     // iOS reads `url` on its own; Android only reads `message`.
     shareWithRef({ title: station.name, message: `${text} ${url}`, url }).catch(() => {
       // Share sheet dismissed.
     });
-  }, [station.name, t]);
+  }, [station.name, station.stationuuid, t]);
 
   return (
     <View style={[styles.hero, { height }]}>

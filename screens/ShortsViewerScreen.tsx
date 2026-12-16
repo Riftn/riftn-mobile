@@ -1725,15 +1725,17 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     else requireAuth(go);
   }, [navigation, quoteId, item, requireAuth, viewerSignedIn]);
 
+  const sharedPostUrl = tokenId == null ? undefined :
+    (item as any).status === "signed" && (item as any).newPostId != null && !(item as any).articleSlug
+      ? `https://riftn.com/newpost/${encodeURIComponent(String((item as any).newPostId))}`
+      : ShareLinks.stream(tokenId, (item as any).articleSlug);
   const handleCopyLink = useCallback(() => {
-    if (tokenId == null) return;
-    // A post with a readable slug shares as /app/post/<slug>.
-    const slug = typeof (item as any)?.articleSlug === "string" ? (item as any).articleSlug : "";
-    copyToClipboard(ShareLinks.post(slug || String(tokenId)));
+    if (tokenId == null || !sharedPostUrl) return;
+    copyToClipboard(sharedPostUrl);
     toastSuccess(t("postOptions.linkCopied"));
     // A copy is a share: it counts once per actor per post, next to reposts.
     trackLinkCopy(tokenId, userAddress, linkCopyCount);
-  }, [tokenId, item, trackLinkCopy, userAddress, linkCopyCount]);
+  }, [tokenId, sharedPostUrl, trackLinkCopy, userAddress, linkCopyCount]);
 
   const commentCount = useCommentCount(tokenId, item.commentCount ?? 0);
   const tipCount = (item as any).totalTips || (item as any).tips || 0;
@@ -3136,7 +3138,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
               })
             : undefined}
           embedTokenId={isPublicShort ? tokenId : undefined}
-          shareUrl={tokenId != null ? ShareLinks.post((typeof (item as any)?.articleSlug === "string" && (item as any).articleSlug) || String(tokenId)) : undefined}
+          shareUrl={sharedPostUrl}
         />
       )}
 
@@ -3144,9 +3146,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
         <ShareToDmSheet
           visible={showShareToDm}
           onClose={() => setShowShareToDm(false)}
-          {...(typeof (item as any)?.articleSlug === "string" && (item as any).articleSlug
-            ? { url: ShareLinks.post((item as any).articleSlug) }
-            : { tokenId })}
+          url={sharedPostUrl!}
           postTitle={title || undefined}
         />
       )}

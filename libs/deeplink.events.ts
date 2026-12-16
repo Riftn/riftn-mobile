@@ -68,7 +68,7 @@ export function closeProfileSheetForLink() {
  * Stages are modals here rather than a screen, so React Navigation has nothing
  * to route to — the same reason profiles go through this bus.
  */
-export type StageDeepLink = { id?: string; shortId?: number };
+export type StageDeepLink = { startSeconds?: number; id?: string; shortId?: number };
 
 type StageHandler = (link: StageDeepLink) => void;
 
