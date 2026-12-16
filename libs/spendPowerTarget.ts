@@ -31,13 +31,8 @@ export const FRONT_ROW_STATUSES = ["live", "scheduled"];
  * else, which is what lets one box double as a search field: null means "this
  * is a search term", a number means "this is a link to one post".
  */
-export function postIdFromInput(raw: string): number | null {
-  const value = (raw ?? "").trim();
-  if (!value) return null;
-  if (/^\d+$/.test(value)) return Number(value);
-  const match = value.match(/\/post\/(\d+)/);
-  return match ? Number(match[1]) : null;
-}
+export { postIdFromInput } from './post-target';
+
 
 /**
  * Whether this power can act on a post of this age.

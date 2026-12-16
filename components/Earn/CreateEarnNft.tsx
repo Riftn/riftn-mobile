@@ -19,7 +19,7 @@ import { HAS_SKIA, optionalSkia } from "../../libs/skia";
 import { withWalletHeader } from "../../libs/supabase-wallet-client";
 import { toastError } from "../../libs/toast";
 import { supabase } from "../../services/supabase";
-import { resolveArticleSlug } from "../../services/nft.service";
+import { resolvePostTarget as postIdFrom } from '../../libs/resolve-post-target';
 import { useWalletAddress } from "../../hooks/useCommunityAdmin";
 import { earnNfts, MAX_EARN_COPIES, type EarnAction, type EarnNft } from "../../services/earn.service";
 import { EarnNftRow, earnHowLine } from "./EarnNft";
@@ -31,17 +31,6 @@ const pctLabel = (bps: number) => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
 
 interface Target { id: string; name: string; image: string | null }
 interface Art { uri: string; name: string; mimeType: string }
-
-/** "riftn.com/app/post/123", "/app/post/some-article-slug" or just "123". */
-async function postIdFrom(input: string): Promise<string | null> {
-  const s = input.trim();
-  if (/^\d+$/.test(s)) return s;
-  const m = s.match(/\/(?:app\/)?posts?\/([^/?#]+)/);
-  if (!m) return null;
-  if (/^\d+$/.test(m[1])) return m[1];
-  const res = await resolveArticleSlug(decodeURIComponent(m[1])).catch(() => null);
-  return res ? String(res.tokenId) : null;
-}
 
 export default function CreateEarnNft({ onBack, onDone, onSignIn, bottomInset = 120, preview }: {
   onBack: () => void;
