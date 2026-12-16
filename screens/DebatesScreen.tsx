@@ -28,6 +28,7 @@ import { shareWithRef } from '../libs/shareRef';
 import { formatCount } from '../libs/format-count';
 import { persistableAvatar, storedAvatarSources } from '../libs/misc';
 import { WEBSITE_LINK } from '../config/links';
+import { moveLineToDebate } from '../services/livechat.service';
 import {
   TIME_LIMITS, answerChallenge, cancelChallenge, challengeDebater, createDebate, loadDebateBoard,
   removeDebate, setDebateSide, voteDebate,
@@ -83,10 +84,24 @@ function timeChoices(t: (k: string, o?: Record<string, unknown>) => string): { l
 
 // ------------------------------------------------------------ start a debate
 
-function CreateForm({ me, onDone }: { me: Me; onDone: (id: string | null) => void }) {
+/** A chat line as a debate topic: one line, at most 140 characters. */
+function debateTopicFrom(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length > 140 ? `${flat.slice(0, 139).trimEnd()}…` : flat;
+}
+
+function CreateForm({ me, onDone, initialTitle, heading, body, submitLabel }: {
+  me: Me;
+  onDone: (id: string | null, title?: string) => void | Promise<void>;
+  /** Set when a Public Chat moderator starts a debate from a chat line. */
+  initialTitle?: string;
+  heading?: string;
+  body?: string;
+  submitLabel?: string;
+}) {
   const { t } = useTranslation();
   const c = useKitColors();
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(initialTitle ?? '');
   const [sideA, setSideA] = useState('');
   const [sideB, setSideB] = useState('');
   const [mySide, setMySide] = useState<VolunteerSide | null>('a');
@@ -101,12 +116,13 @@ function CreateForm({ me, onDone }: { me: Me; onDone: (id: string | null) => voi
     if (!ready) return;
     setBusy(true);
     try {
+      const topic = title.trim();
       const id = await createDebate(me, {
-        title: title.trim(), sideA: sideA.trim(), sideB: sideB.trim(), moderator, timeLimit, votes,
+        title: topic, sideA: sideA.trim(), sideB: sideB.trim(), moderator, timeLimit, votes,
         mySide: mySide === 'mod' && !moderator ? null : mySide,
       });
-      toastSuccess(t('debates.posted'));
-      onDone(id);
+      if (initialTitle === undefined) toastSuccess(t('debates.posted'));
+      await onDone(id, topic);
     } catch (e) {
       toastError(errorText(e));
     } finally {
@@ -115,8 +131,8 @@ function CreateForm({ me, onDone }: { me: Me; onDone: (id: string | null) => voi
   };
 
   return (
-    <PageSection title={t('debates.startTitle')}>
-      <Text className="text-theme-neutrals-400" style={styles.body}>{t('debates.startBody')}</Text>
+    <PageSection title={heading ?? t('debates.startTitle')}>
+      <Text className="text-theme-neutrals-400" style={styles.body}>{body ?? t('debates.startBody')}</Text>
       <Text className="text-theme-neutrals-100" style={styles.label}>{t('debates.topic')}</Text>
       <TextInput className="text-theme-neutrals-100" style={input} value={title} maxLength={140} onChangeText={setTitle}
         placeholder={t('debates.topicHint')} placeholderTextColor="rgba(255,255,255,0.4)" />
@@ -160,7 +176,7 @@ function CreateForm({ me, onDone }: { me: Me; onDone: (id: string | null) => voi
         <Chip label={t('debates.justWatch')} active={mySide === null} onPress={() => setMySide(null)} />
       </View>
       <View style={[styles.wrap, { marginTop: 16 }]}>
-        <KitButton label={t('debates.post')} disabled={!ready || busy} onPress={() => void submit()} />
+        <KitButton label={submitLabel ?? t('debates.post')} disabled={!ready || busy} onPress={() => void submit()} />
         <KitButton label={t('common.cancel', { defaultValue: 'Cancel' })} variant="quiet" onPress={() => onDone(null)} />
       </View>
     </PageSection>
@@ -283,6 +299,10 @@ export default function DebatesScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const single: string | null = route.params?.debate ?? null;
+  // A Public Chat moderator moving a chat line here: the form opens with the
+  // line as its topic, and posting marks the line in chat with a link.
+  const moveLine: string | null = route.params?.moveLine ?? null;
+  const moveTopic: string = typeof route.params?.topic === 'string' ? debateTopicFrom(route.params.topic) : '';
   const queryClient = useQueryClient();
   const user = useUser() as { walletAddress?: string; address?: string; username?: string; avatarImageUrl?: string } | null;
   const { requireAuth } = useAuthActions();
@@ -291,7 +311,7 @@ export default function DebatesScreen() {
   const me: Me | null = useMemo(() => (wallet
     ? { wallet, username: user?.username || null, avatar: persistableAvatar(user?.avatarImageUrl) }
     : null), [wallet, user?.username, user?.avatarImageUrl]);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(!!moveLine);
   const [timing, setTiming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -348,7 +368,25 @@ export default function DebatesScreen() {
       <ScreenHeader title={t('debates.title')} icon="debates" />
       <ScrollView contentContainerStyle={{ paddingTop: 4, paddingBottom: insets.bottom + 32 }} keyboardShouldPersistTaps="handled">
         {single ? null : creating && me ? (
-          <CreateForm me={me} onDone={id => { setCreating(false); void refresh(); if (id) openOne(id); }} />
+          moveLine ? (
+            <CreateForm me={me} initialTitle={moveTopic}
+              heading={t('publicChat.moveToDebate')} body={t('publicChat.moveToDebateBody')} submitLabel={t('publicChat.moveToDebateSubmit')}
+              onDone={async (id, title) => {
+                setCreating(false);
+                if (!id) { navigation.goBack(); return; }
+                void refresh();
+                try {
+                  await moveLineToDebate(moveLine, id, title ?? '');
+                  toastSuccess(t('publicChat.movedToDebate'));
+                } catch {
+                  // The debate is up either way; only the link in chat failed.
+                  toastError(t('publicChat.moveToDebateFailed'));
+                }
+                navigation.goBack();
+              }} />
+          ) : (
+            <CreateForm me={me} onDone={id => { setCreating(false); void refresh(); if (id) openOne(id); }} />
+          )
         ) : (
           <PageSection>
             <Text className="text-theme-neutrals-400" style={[styles.body, { marginBottom: 12 }]}>{t('debates.intro')}</Text>

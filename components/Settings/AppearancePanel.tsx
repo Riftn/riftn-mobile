@@ -50,6 +50,7 @@ import { isChatReactionStyle } from '../../libs/chatReactionStyle';
 import { POST_LANDING_STYLES, isPostLandingStyle, type PostLandingStyle } from '../../libs/postLandingStyle';
 import { isFeedSeparator } from '../../libs/feedSeparator';
 import { isShareIconStyle } from '../../libs/shareIconStyle';
+import { isDecember } from '../../libs/christmasIntro';
 import { MENU_LAYOUTS, MENU_LAYOUT_PREF_KEY, isMenuLayout, type MenuLayout } from '../../libs/menuLayout';
 import { saveAccountPrefs } from '../../libs/feed-interests';
 import { useUser } from '../../context/AuthContext';
@@ -346,6 +347,21 @@ const AppearancePanel: React.FC = () => {
           />
         </SettingsAnchor>
         <Divider />
+        {/* December only: the snowy intro when the app opens (libs/christmasIntro). */}
+        {isDecember(new Date()) ? (
+          <>
+            <SettingsAnchor id="christmas-intro">
+              <SettingsToggleRow
+                icon="Snowflake"
+                label={t('settings.christmasIntro')}
+                description={t('settings.christmasIntroDesc')}
+                value={prefs.christmasIntro}
+                onValueChange={(v) => setAppPref('christmasIntro', v)}
+              />
+            </SettingsAnchor>
+            <Divider />
+          </>
+        ) : null}
         {/* Post Share button glyph (libs/shareIconStyle). */}
         <SettingsAnchor id="share-icon">
           <SettingsLinkRow

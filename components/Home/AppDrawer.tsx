@@ -185,8 +185,7 @@ const NAV_ITEMS: DrawerItem[] = [
   // keeps Your week (counts only) here instead, so Money is never left with
   // one row there and shows no token amounts (App Store 3.1.1).
   { icon: "ChartColumn", labelKey: "nav.earnings", screen: IS_APP_STORE_BUILD ? ScreenNames.MyWeek : ScreenNames.Earnings, requiresAuth: true },
-  // Menu Activity includes payments alongside NFT and fraction trades.
-  { icon: "Activity", labelKey: "nav.activity", screen: ScreenNames.Fractions, params: { tab: "activity", scope: "all" }, storefrontHidden: true },
+  // Activity has no row of its own: it is the Market's Activity tab.
   // Powers unlocked by holding DHB: hidden in the App Store build, where
   // crypto may not unlock features (guideline 3.1.1).
   { icon: "Zap", labelKey: "nav.superpowers", screen: ScreenNames.SuperPowers },

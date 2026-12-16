@@ -965,6 +965,13 @@ const LiveChatScreen: React.FC = () => {
     [showConfirm, dismissConfirm]
   );
 
+  // Moderators: start a debate from a Public Chat line. The Debates screen
+  // opens its form with the line as the topic, and on posting it marks the
+  // line here as moved, with a link for everyone.
+  const handleContextMoveToDebate = useCallback((msg: LiveChatMessageData) => {
+    navigation.navigate(ScreenNames.Debates, { moveLine: msg._id, topic: msg.content || "" });
+  }, [navigation]);
+
   // Moderator ban and unban from a message: the same /livechat/mod/ban routes web uses.
   const handleContextBan = useCallback(
     (msg: LiveChatMessageData) => {
@@ -1624,6 +1631,7 @@ const LiveChatScreen: React.FC = () => {
               onEdit={handleContextEdit}
               onDelete={handleContextDelete}
               onPin={handleContextPin}
+              onMoveToDebate={roomId === "global" ? handleContextMoveToDebate : undefined}
               onSeeMessages={handleContextSeeMessages}
               onCopyLink={handleContextCopyLink}
               onForward={myAddress ? setForwardLine : undefined}
