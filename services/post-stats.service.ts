@@ -239,3 +239,38 @@ export function reportPostDownload(tokenId: string | number | null | undefined):
     }
   })();
 }
+
+/** The server's answer to a branded download copy request. */
+export type DownloadCopy =
+  | { state: "ready"; url: string; bytes: number }
+  | { state: "building" }
+  /** Gated, missing or the server gave up: the phone makes the copy itself. */
+  | { state: "unavailable"; status?: number };
+
+/**
+ * Asks the server for the post's ready-made download copy (the video with the
+ * creator ending already on it). The first ask starts the build and answers
+ * "building"; ask again until it is "ready". Works signed in or out, with the
+ * same viewer id as the download tally.
+ */
+export async function requestDownloadCopy(tokenId: string | number): Promise<DownloadCopy> {
+  const id = Number(tokenId);
+  if (!Number.isInteger(id) || id <= 0) return { state: "unavailable" };
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { getAnonViewerId } = require("./anonView.service") as typeof import("./anonView.service");
+  const viewerId = await getAnonViewerId().catch(() => "");
+  try {
+    const res = await apiClient.post<{ status?: boolean; state?: string; url?: string; bytes?: number }>(
+      "/post-stats/download-copy",
+      { tokenId: id },
+      { quiet: true, timeoutMs: 15_000, headers: viewerId ? { "x-viewer-id": viewerId } : {} },
+    );
+    if (res?.state === "ready" && typeof res.url === "string" && res.url) return { state: "ready", url: res.url, bytes: Number(res.bytes) || 0 };
+    if (res?.state === "building") return { state: "building" };
+    return { state: "unavailable" };
+  } catch (error) {
+    const status = (error as { status?: number })?.status;
+    if (status === 403 || status === 404) return { state: "unavailable", status };
+    throw error;
+  }
+}

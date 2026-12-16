@@ -3,6 +3,7 @@ import { interruptScrolling } from "./libs/scrollActivity";
 import { pendingTransfers } from "./libs/confirmed-transfer";
 import { EscapedMusicNotesHost } from './components/Home/EscapedMusicNotesHost';
 import { VideoDownloadProvider } from "./context/VideoDownloadContext";
+import DownloadBar from "./components/Downloads/DownloadBar";
 import { ScreenNames } from "./navigation/ScreenNames";
 import {
   NavigationContainer,
@@ -867,6 +868,8 @@ const BootGate: React.FC<{ staged: boolean }> = ({ staged }) => {
                         <PostReader />
                         <SpotifyMiniPlayer />
                         </QuickActionsHost>
+                        {/* Video saves in progress, under the top nav on every screen. */}
+                        <DownloadBar />
                         </VideoDownloadProvider>
                       </CallProvider>
                     </MessagingProvider>

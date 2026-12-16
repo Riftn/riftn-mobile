@@ -1,4 +1,23 @@
 {
+  "downloads": {
+    "title": "Downloads",
+    "saving": "„{{title}}” opslaan",
+    "preparingTitle": "„{{title}}” klaarmaken",
+    "savingMany_one": "{{count}} video opslaan · nog {{left}}",
+    "savingMany_other": "{{count}} video’s opslaan · nog {{left}}",
+    "saved": "Opgeslagen in Foto’s",
+    "failed": "Kan de video niet opslaan",
+    "failedMany_one": "Kan {{count}} video niet opslaan",
+    "failedMany_other": "Kan {{count}} video’s niet opslaan",
+    "retry": "Opnieuw",
+    "open": "Openen",
+    "cancel": "Download annuleren",
+    "dismiss": "Sluiten",
+    "showAll": "Alle downloads tonen",
+    "waiting": "In de wachtrij",
+    "preparing": "Wordt klaargemaakt",
+    "size": "{{received}} van {{total}} MB"
+  },
   "insights": {
     "boardTitle": "Communitymissies",
     "boardIntro": "Waar we samen naartoe werken. Zodra een missie is gehaald, opent de volgende.",
