@@ -90,7 +90,7 @@ export interface EditorCanvasHandle {
    * Render the timeline to a video file (MP4 where the phone can, see
    * canvasHtml exportVideo). Resolves with the file's uri.
    */
-  exportVideo: (opts: { width: number; height: number; bitrate: number; title: string; username?: string; format?: "gif"; range?: ExportRange; snapshot?: ProjectSnapshot; replaceEnding?: boolean }, onProgress?: (fraction: number) => void) => Promise<{ uri: string; ext: string }>;
+  exportVideo: (opts: { width: number; height: number; bitrate: number; title: string; username?: string; avatarUrl?: string; format?: "gif"; range?: ExportRange; snapshot?: ProjectSnapshot; replaceEnding?: boolean }, onProgress?: (fraction: number) => void) => Promise<{ uri: string; ext: string }>;
   /**
    * A span of a video's source played backwards, written as a new MP4 file
    * (see canvasHtml reverseVideo). Resolves with the file's uri.
@@ -830,7 +830,7 @@ const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function EditorCanvas
           if (cutoutReqs.current.has(reqId)) { cutoutReqs.current.delete(reqId); resolve(null); }
         }, 180000);
       }),
-    exportVideo: ({ width, height, bitrate, title, username, format, range, snapshot, replaceEnding }, onProgress) =>
+    exportVideo: ({ width, height, bitrate, title, username, avatarUrl, format, range, snapshot, replaceEnding }, onProgress) =>
       new Promise((resolve, reject) => {
         const reqId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         // A phone that pauses the page (app in the background) stalls the
@@ -855,7 +855,7 @@ const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function EditorCanvas
           title,
           out: null,
         });
-        post({ type: "exportVideo", reqId, width, height, bitrate, username, format, range, snapshot, replaceEnding });
+        post({ type: "exportVideo", reqId, width, height, bitrate, username, avatarUrl, format, range, snapshot, replaceEnding });
       }),
     reverseVideo: ({ mediaId, start, end, title }, onProgress) =>
       new Promise((resolve, reject) => {

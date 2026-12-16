@@ -24,6 +24,16 @@ describe("download ending boundaries", () => {
     const invalid=bytes.slice();new DataView(invalid.buffer).setFloat64(36,NaN);expect(readEndingBoundary(invalid,12.2)).toBeNull();
     expect(() => endingBytes(0,"mp4")).toThrow();
   });
+  it("gives the ending a Full HD canvas without cropping or downscaling larger clips", () => {
+    for (const [width, height, w, h] of [
+      [360, 640, 1080, 1920], [1280, 720, 1920, 1080], [480, 480, 1080, 1080],
+      [640, 480, 1440, 1080], [1280, 540, 1920, 810], [3840, 2160, 3840, 2160],
+    ]) {
+      const video = downloadProject("creator", { duration: 3, width, height });
+      expect(video.settings).toMatchObject({ width: w, height: h, fps: 30 });
+      expect(video.clips[0]).toMatchObject({ fit: "contain", duration: 3 });
+    }
+  });
   it("preserves the full source and sound, or replaces exactly the previous ending", () => {
     const source={duration:12.2,width:1080,height:1920};
     const project=downloadProject("s",source,"Creator",10);

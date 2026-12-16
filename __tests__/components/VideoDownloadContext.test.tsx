@@ -34,7 +34,7 @@ function deferred<T>() {
 }
 let start!: (request: VideoDownloadRequest) => Promise<void>;
 function Handle() { start = useVideoDownload(); return null; }
-const request = { url: "file://source.mp4", username: "creator" };
+const request = { url: "file://source.mp4", username: "creator", avatarUrl: "https://cdn/creator.png" };
 let encoded: ReturnType<typeof deferred<{ uri: string }>>, saved: ReturnType<typeof deferred<void>>;
 beforeEach(() => {
   jest.clearAllMocks();
@@ -61,7 +61,7 @@ async function begin() {
 
 it("stops offering Cancel during the gallery save and closes the job before success notification", async () => {
   const { screen, pending, oldCancel } = await begin();
-  expect(mockExport.mock.calls[0][0]).toMatchObject({ width: 3840, height: 2160, bitrate: 8_000_000 });
+  expect(mockExport.mock.calls[0][0]).toMatchObject({ width: 3840, height: 2160, bitrate: 8_000_000, username: "creator", avatarUrl: request.avatarUrl });
   await act(async () => { encoded.resolve({ uri: "file://output.mp4" }); });
   await waitFor(() => expect(MediaLibrary.saveToLibraryAsync).toHaveBeenCalledWith("file://output.mp4"));
   expect(screen.UNSAFE_queryAllByType("Pressable" as any)).toHaveLength(0);
