@@ -17,6 +17,7 @@ export type PostStageMedia = {
   /** 0..1 */
   progress?: number;
   toggle?: () => void;
+  video?: { duration: number; seek: (seconds: number) => void };
   liked?: boolean;
   like?: () => void;
   openOptions?: () => void;
