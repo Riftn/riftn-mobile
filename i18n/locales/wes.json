@@ -8084,6 +8084,7 @@
     "noVoice": "Ya phone no get voice for dis language."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "E dey burn", "buzzing": "E dey buzz", "warming": "E dey warm up", "quiet": "E quiet", "title": "Crowd energy"},
     "lowerHand": "Lower your hand",
     "raiseHand": "Raise your hand",
     "join": "Joinim",

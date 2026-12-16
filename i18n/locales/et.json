@@ -8067,6 +8067,7 @@
     "noVoice": "Sinu seadmel pole selle keele jaoks häält."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Leekides", "buzzing": "Sumiseb", "warming": "Soojeneb", "quiet": "Vaikne", "title": "Rahva energia"},
     "lowerHand": "Lase käsi alla",
     "raiseHand": "Tõsta käsi",
     "join": "Liitu",

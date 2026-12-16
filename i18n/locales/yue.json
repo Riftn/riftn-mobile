@@ -8087,6 +8087,7 @@
     "noVoice": "你部機冇呢種語言嘅語音。"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "爆晒", "buzzing": "好熱鬧", "warming": "熱緊", "quiet": "靜", "title": "現場氣氛"},
     "lowerHand": "放低隻手",
     "raiseHand": "舉起隻手",
     "join": "加入",

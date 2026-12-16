@@ -8109,6 +8109,7 @@
     "noVoice": "Din enhet har ingen röst för det här språket."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "I lågor", "buzzing": "Sprudlande", "warming": "Värms upp", "quiet": "Lugnt", "title": "Publikenergi"},
     "lowerHand": "Sänk handen",
     "raiseHand": "Räck upp handen",
     "join": "Gå med",

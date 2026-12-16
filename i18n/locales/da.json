@@ -8071,6 +8071,7 @@
     "noVoice": "Din enhed har ingen stemme til dette sprog."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "I brand", "buzzing": "Summer", "warming": "Varmer op", "quiet": "Stille", "title": "Publikumsenergi"},
     "lowerHand": "Sænk hånden",
     "raiseHand": "Ræk hånden op",
     "join": "Deltag",

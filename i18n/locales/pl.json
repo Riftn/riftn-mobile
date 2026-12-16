@@ -8116,6 +8116,7 @@
     "noVoice": "Twoje urządzenie nie ma głosu dla tego języka."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Płonie", "buzzing": "Wrze", "warming": "Rozgrzewa się", "quiet": "Cisza", "title": "Energia tłumu"},
     "lowerHand": "Opuść rękę",
     "raiseHand": "Podnieś rękę",
     "join": "Dołącz",

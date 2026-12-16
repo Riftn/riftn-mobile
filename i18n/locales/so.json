@@ -8083,6 +8083,7 @@
     "noVoice": "Qalabkaagu ma laha cod luqaddan."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Dab ah", "buzzing": "Firfircoon", "warming": "Kululaanaya", "quiet": "Aamusan", "title": "Tamarta dadweynaha"},
     "lowerHand": "Gacanta hoos u dhig",
     "raiseHand": "Gacanta kor u qaad",
     "join": "Ku biir",

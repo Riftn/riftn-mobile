@@ -8133,6 +8133,7 @@
     "noVoice": "Walang boses ang iyong device para sa wikang ito."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Nag-aapoy", "buzzing": "Masigla", "warming": "Umiinit", "quiet": "Tahimik", "title": "Enerhiya ng madla"},
     "lowerHand": "Ibaba ang kamay",
     "raiseHand": "Itaas ang kamay",
     "join": "Sumali",

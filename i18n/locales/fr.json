@@ -7489,6 +7489,7 @@
     "filedOn": "Ouvert le {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "En feu", "buzzing": "Ça bouge", "warming": "Ça chauffe", "quiet": "Calme", "title": "Énergie du public"},
     "lowerHand": "Baisser la main",
     "raiseHand": "Lever la main",
     "join": "Rejoindre",

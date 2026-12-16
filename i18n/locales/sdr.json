@@ -7626,6 +7626,7 @@
     "dubbed": "डब करल ऑडियो"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "धमाकेदार", "buzzing": "जोश में", "warming": "गरमा रहा है", "quiet": "शांत", "title": "भीड़ की ऊर्जा"},
     "lowerHand": "हाथ नीचे करा",
     "raiseHand": "हाथ ऊपर करा",
     "join": "जुड़ जा",

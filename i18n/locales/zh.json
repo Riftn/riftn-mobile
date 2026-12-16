@@ -8040,6 +8040,7 @@
     "filedOn": "提交于 {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "火爆", "buzzing": "热闹", "warming": "升温中", "quiet": "安静", "title": "现场热度"},
     "lowerHand": "降低举手",
     "raiseHand": "举手",
     "join": "加入",

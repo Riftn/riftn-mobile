@@ -8038,6 +8038,7 @@
     "filedOn": "{{date}} に作成"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "大盛況", "buzzing": "にぎやか", "warming": "盛り上がり中", "quiet": "静か", "title": "会場の熱気"},
     "lowerHand": "手を下げる",
     "raiseHand": "手を挙げる",
     "join": "参加する",

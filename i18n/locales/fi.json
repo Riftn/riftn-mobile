@@ -8067,6 +8067,7 @@
     "noVoice": "Laitteessasi ei ole ääntä tälle kielelle."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Liekeissä", "buzzing": "Kuhisee", "warming": "Lämpenee", "quiet": "Hiljaista", "title": "Yleisön energia"},
     "lowerHand": "Laske käsi",
     "raiseHand": "Nosta käsi",
     "join": "Liity",

@@ -8096,6 +8096,7 @@
     "noVoice": "الجهاز ديالك ماعندوش صوت لهاد اللغة."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "مشتعل", "buzzing": "متحمس", "warming": "يسخن", "quiet": "هادئ", "title": "طاقة الجمهور"},
     "lowerHand": "هبّط يدك",
     "raiseHand": "رفع يدك",
     "join": "انضمّ",

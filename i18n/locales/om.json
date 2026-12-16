@@ -8098,6 +8098,7 @@
     "noVoice": "Meeshaan kee afaan kanaaf sagalee hin qabu."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ibiddaan", "buzzing": "Gammachuu", "warming": "Ho'aa jira", "quiet": "Callisaa", "title": "Humna namootaa"},
     "lowerHand": "Harka gadi buusi",
     "raiseHand": "Harka ol qabi",
     "join": "Maki",

@@ -7622,6 +7622,7 @@
     "noVoice": "Je apparaat heeft geen stem voor deze taal."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "In vuur en vlam", "buzzing": "Bruisend", "warming": "Warmt op", "quiet": "Rustig", "title": "Publieksenergie"},
     "lowerHand": "Hand omlaag",
     "raiseHand": "Hand omhoog",
     "join": "Deelnemen",

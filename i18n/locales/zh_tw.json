@@ -8039,6 +8039,7 @@
     "filedOn": "提交於 {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "火爆", "buzzing": "熱鬧", "warming": "升溫中", "quiet": "安靜", "title": "現場熱度"},
     "lowerHand": "放下手",
     "raiseHand": "舉手",
     "join": "加入",

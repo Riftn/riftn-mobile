@@ -8117,6 +8117,7 @@
     "noVoice": "אין במכשיר שלכם קול לשפה הזו."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "בוער", "buzzing": "תוסס", "warming": "מתחמם", "quiet": "שקט", "title": "אנרגיית הקהל"},
     "lowerHand": "הנמך את היד",
     "raiseHand": "הרם את היד",
     "join": "הצטרף",

@@ -8095,6 +8095,7 @@
     "noVoice": "መሣሪያዎ ለዚህ ቋንቋ ድምፅ የለውም።"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "በእሳት ላይ", "buzzing": "ደማቅ", "warming": "እየሞቀ ነው", "quiet": "ጸጥ ያለ", "title": "የተመልካች ጉልበት"},
     "lowerHand": "እጅ ዝቅ ማድረግ",
     "raiseHand": "እጅ ማውጣት",
     "join": "ይቀላቀሉ",

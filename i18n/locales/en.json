@@ -7676,6 +7676,7 @@
     "filedOn": "Filed {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "On fire", "buzzing": "Buzzing", "warming": "Warming up", "quiet": "Quiet", "title": "Crowd energy"},
     "lowerHand": "Lower hand",
     "raiseHand": "Raise hand",
     "join": "Join",

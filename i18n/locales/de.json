@@ -8119,6 +8119,7 @@
     "filedOn": "Eingereicht am {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "In Flammen", "buzzing": "Lebhaft", "warming": "Wärmt sich auf", "quiet": "Ruhig", "title": "Publikumsenergie"},
     "lowerHand": "Hand senken",
     "raiseHand": "Hand heben",
     "join": "Beitreten",

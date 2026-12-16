@@ -8343,6 +8343,7 @@
     "filedOn": "{{date}} tarihinde açıldı"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Alev alev", "buzzing": "Hareketli", "warming": "Isınıyor", "quiet": "Sakin", "title": "Kalabalığın enerjisi"},
     "lowerHand": "Elini indir",
     "raiseHand": "Elini kaldır",
     "join": "Katıl",

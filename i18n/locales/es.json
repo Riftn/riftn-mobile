@@ -7485,6 +7485,7 @@
     "filedOn": "Abierto el {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "En llamas", "buzzing": "Animado", "warming": "Calentando", "quiet": "Tranquilo", "title": "Energía del público"},
     "lowerHand": "Bajar la mano",
     "raiseHand": "Levantar la mano",
     "join": "Unirse",

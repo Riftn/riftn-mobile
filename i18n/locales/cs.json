@@ -8091,6 +8091,7 @@
     "noVoice": "Vaše zařízení nemá hlas pro tento jazyk."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Hoří to", "buzzing": "Bzučí to", "warming": "Rozehřívá se", "quiet": "Klid", "title": "Energie davu"},
     "lowerHand": "Spustit ruku",
     "raiseHand": "Zvednout ruku",
     "join": "Připojit se",

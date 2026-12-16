@@ -8111,6 +8111,7 @@
     "noVoice": "Pajisja juaj nuk ka zë për këtë gjuhë."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Në flakë", "buzzing": "Gumëzhin", "warming": "Po ngrohet", "quiet": "Qetë", "title": "Energjia e turmës"},
     "lowerHand": "Ule dorën",
     "raiseHand": "Ngrije dorën",
     "join": "Bashkohu",
