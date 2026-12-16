@@ -144,3 +144,18 @@ it('leaves a button alone when its fill sits on an inner view (hold sheet Reply 
   const button = { accessibilityRole: 'button', onPress: jest.fn(), style: { borderRadius: 16 }, children: face };
   expect(controlProps(button)).toBe(button);
 });
+
+it('keeps the label of an inner chip that paints its own solid fill', () => {
+  const skin = useSkin('hazy');
+  const chip = createElement('View', { style: { backgroundColor: '#FFFFFF', borderRadius: 8 } },
+    createElement('Text', { style: { color: '#09090B' } }, 'Join'));
+  const badge = createElement('View', { className: 'bg-white rounded-lg' },
+    createElement('Text', { className: 'text-black' }, '3'));
+  const title = createElement('Text', { style: { color: '#FFFFFF' } }, 'Late night beats');
+  const result = controlProps({ onPress: jest.fn(), style: { backgroundColor: 'rgba(255,255,255,0.06)' },
+    children: [title, chip, badge] });
+  const [paintedTitle, keptChip, keptBadge] = result.children;
+  expect(flatten(paintedTitle.props.style).color).toBe(skin.centreIcon);
+  expect(keptChip.props.children.props.style.color).toBe('#09090B');
+  expect(keptBadge.props.children.props.className).toBe('text-black');
+});
