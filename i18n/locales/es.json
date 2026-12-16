@@ -563,6 +563,8 @@
     "you": "Tú",
     "spot": {
       "views": "{{n}} vistas",
+      "views_one": "{{n}} vista",
+      "views_other": "{{n}} vistas",
       "listening": "{{n}} escuchando",
       "moments": "{{n}} Momentos",
       "oneMoment": "1 Momento",
@@ -745,6 +747,8 @@
     "text": "Texto",
     "typeSomething": "Escribe algo",
     "viewsCount": "{{formatted}} vistas",
+    "viewsCount_one": "{{formatted}} vista",
+    "viewsCount_other": "{{formatted}} vistas",
     "viewersCount": "{{formatted}} espectadores",
     "watchedTimes": "Lo vio {{formatted}} veces",
     "playsShort": "{{formatted}}×",
@@ -2795,6 +2799,8 @@
     "showFollowCountsDesc": "Muestra cuántos seguidores tienes y a cuántas personas sigues. Al desactivarlo también se ocultan ambas listas.",
     "menuLayout": "Diseño del menú",
     "menuLayoutDesc": "Cómo agrupa el menú sus páginas",
+    "tapVibration": "Vibración al tocar",
+    "tapVibrationDesc": "Una vibración corta al tocar la barra inferior y otros botones",
     "menuLayoutTabs": "Pestañas",
     "menuLayoutTabsDesc": "Un grupo a la vez, con iconos grandes",
     "menuLayoutSections": "Secciones",
@@ -7411,6 +7417,7 @@
     "asSpoken": "Como se habla",
     "cancelConfirm": "¿Cancelar «{{title}}»? El enlace dejará de funcionar.",
     "deleteRecordingConfirm": "¿Eliminar esta grabación de la sala de audio?",
+    "deleteStageConfirm": "¿Eliminar esta sala de audio? No se puede deshacer.",
     "deleteStage": "Eliminar sala de audio",
     "end": "Colgar",
     "endSpaceConfirm": "¿Finalizar «{{title}}»? Sale del aire para todo el mundo.",
@@ -18077,6 +18084,9 @@
     "3129e320b599": "Aún no pudimos crear una transcripción de este video."
   },
   "liveQuality": {
+    "auto": "Automática",
+    "source": "Máxima calidad",
+    "saver": "Ahorro de datos",
     "lighter": "Vídeo más ligero (ahorra datos)"
   },
   "liveOverlay": {

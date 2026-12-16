@@ -298,6 +298,7 @@ const ChannelFinder: React.FC<{
   const countries = useQuery({
     queryKey: ["tv-countries"],
     queryFn: getAvailableCountries,
+    enabled: visible,
     staleTime: 5 * 60_000,
   });
 
@@ -393,6 +394,9 @@ const ChannelFinder: React.FC<{
         ) : (
           <FlatList
             data={channels.data ?? []}
+            initialNumToRender={14}
+            maxToRenderPerBatch={8}
+            windowSize={5}
             keyExtractor={(c) => c.id}
             keyboardShouldPersistTaps="handled"
             getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
@@ -547,7 +551,7 @@ export default function TVScreen() {
 
   const share = useCallback(() => {
     if (!channel) return;
-    const url = `https://riftn.com/tv?c=${channel.id}`;
+    const url = `https://riftn.com/tv?c=${encodeURIComponent(channel.id)}`;
     void shareWithRef(Platform.OS === "ios" ? { message: channel.name, url } : { message: `${channel.name} ${url}` });
   }, [channel]);
 
@@ -631,6 +635,8 @@ export default function TVScreen() {
               keyExtractor={(c) => c.id}
               showsHorizontalScrollIndicator={false}
               initialNumToRender={8}
+              maxToRenderPerBatch={6}
+              windowSize={5}
               getItemLayout={(_, i) => ({ length: STRIP_ITEM, offset: STRIP_ITEM * i, index: i })}
               contentContainerStyle={{ paddingHorizontal: H_PADDING - 6 }}
               renderItem={({ item }) => (

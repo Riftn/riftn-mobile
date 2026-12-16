@@ -7,6 +7,22 @@ describe('bounded playback recovery', () => {
     const options = { allowed: jest.fn(() => true), play: jest.fn((_reload: boolean, _allowed: () => boolean) => Promise.resolve()), pause: jest.fn(), changed: jest.fn(), report: jest.fn() };
     return { options, recovery: createPlaybackRecovery(options) };
   };
+  it('shortens only a rebuffer after progress and cancels on pause', () => {
+    const { options } = setup();
+    const recovery = createPlaybackRecovery({ ...options, rebufferTimeoutMs: 5000 });
+    recovery.start();
+    jest.advanceTimersByTime(6000);
+    expect(options.play).toHaveBeenCalledTimes(1);
+    recovery.progress();
+    recovery.waiting();
+    jest.advanceTimersByTime(5000);
+    expect(options.play).toHaveBeenCalledTimes(2);
+    recovery.progress();
+    recovery.waiting();
+    recovery.stop();
+    jest.advanceTimersByTime(5000);
+    expect(options.play).toHaveBeenCalledTimes(2);
+  });
   it('reloads once if a play request never produces a frame, then offers retry', async () => {
     const { options, recovery } = setup();
     recovery.start();

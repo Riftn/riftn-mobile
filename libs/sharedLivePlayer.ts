@@ -241,12 +241,27 @@ export function onLiveStall(url: string | null | undefined, listener: () => void
 
 function reportStalls(player: VideoPlayer, url: string): () => void {
   let played = false;
+  let stalls = 0;
   const subs = [
     player.addListener("playingChange", (event) => {
       if (event?.isPlaying) played = true;
     }),
     player.addListener("statusChange", (event) => {
       if (event?.status !== "loading" || !played) return;
+      played = false;
+      // Raise the ceiling only once playback has actually run short.
+      if (!bigEventUrls.has(url) && stalls < 2) {
+        stalls++;
+        try {
+          player.bufferOptions = {
+            ...LIVE_BUFFER_OPTIONS,
+            preferredForwardBufferDuration: stalls === 1 ? 8 : 12,
+            maxBufferBytes: 20 * 1024 * 1024,
+          };
+        } catch {
+          // Older players may only support setting the buffer before playback.
+        }
+      }
       stallListeners.get(url)?.forEach((listener) => {
         try { listener(); } catch { /* A listener's own problem. */ }
       });
@@ -289,6 +304,14 @@ function entryFor(url: string, source?: VideoSource): Entry {
     scheduleRelease(url, entry);
   }
   return entry;
+}
+
+export function isSharedLiveReady(url: string | null | undefined): boolean {
+  try {
+    return !!url && entries.get(url)?.player.status === "readyToPlay";
+  } catch {
+    return false;
+  }
 }
 
 /** Whether the feed or mini-player already got this live moving. */

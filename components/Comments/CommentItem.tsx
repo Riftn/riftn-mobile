@@ -1,5 +1,6 @@
 import { publicReplyUrl } from "../../config/links";
 import { outsideImage } from "../../libs/outside-image";
+import { commentTextImageUrls } from "../../libs/comment-image-links";
 import { RIFT_TIP_PURCHASES_AVAILABLE } from "../../hooks/useRiftTipCredits";
 import { TOKEN_SPENDING_ENABLED, usePurchaseOfferVisible } from "../../config/storefront";
 import { COMMENT_ICON_SIZE } from '../Home/feed-icon-size';
@@ -354,6 +355,10 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
     useTranslation(translationTexts, (comment as any).detectedLanguage, true, true);
 
   const displayContent = isTranslated ? (translatedTexts.content || comment.content) : comment.content;
+  // Picture links in the words show as the picture, not as a link card.
+  const textImages = useMemo(() => commentTextImageUrls(comment.content, comment.imageUrl), [comment.content, comment.imageUrl]);
+  const [brokenTextImages, setBrokenTextImages] = useState<string[]>([]);
+  const shownTextImages = textImages.filter((url) => !brokenTextImages.includes(url));
 
   // A reply pointing at another post, a shop item or a community gets the same
   // card the post got, and its URL comes out of the text.
@@ -877,7 +882,29 @@ const CommentItemComponent: React.FC<CommentItemProps> = ({
           })() : null}
 
           <DehubLinkCards links={dehubLinks} />
-          <LinkPreviewCard text={displayContent} />
+          <LinkPreviewCard text={displayContent} hidden={textImages} />
+          {shownTextImages.length > 0 ? (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+              {shownTextImages.map((url, index) => (
+                <Pressable
+                  key={url}
+                  onPress={() => setViewing([...shownTextImages.slice(index), ...shownTextImages.slice(0, index)].map((u) => outsideImage(u)))}
+                  onLongPress={handleLongPress}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={t("dm.photo")}
+                  style={[{ borderRadius: 10, overflow: "hidden", maxWidth: 220, backgroundColor: "rgba(255,255,255,0.04)" }, isMinimal && MINIMAL_UNFILLED]}
+                >
+                  <SmartImage
+                    source={{ uri: outsideImage(url) }}
+                    recyclingKey={url}
+                    style={{ width: shownTextImages.length > 1 ? 140 : 220, height: shownTextImages.length > 1 ? 105 : 165 }}
+                    contentFit="cover"
+                    onError={() => setBrokenTextImages((prev) => (prev.includes(url) ? prev : [...prev, url]))}
+                  />
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
           <AssetRefCards refs={assetRefs} />
 
           {showTranslate && (

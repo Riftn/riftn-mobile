@@ -31,7 +31,7 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSequen
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { LinearGradient as Fill } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '../libs/haptics';
 import Icon from '../components/ui/Icon';
 import CustomSwitch from '../components/ui/CustomSwitch';
 import Avatar from '../components/common/Avatar';

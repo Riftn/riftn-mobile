@@ -3,6 +3,7 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import AssistantVoiceNoteButton from '../../components/Assistant/AssistantVoiceNoteButton';
 import type { VoiceNoteResult } from '../../hooks/useVoiceRecorder';
 
+jest.mock('../../libs/haptics', () => { const f = jest.fn(async () => {}); return { Haptics: { impactAsync: f, selectionAsync: f, notificationAsync: f, ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' }, NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' } }, haptic: { tap: jest.fn(), press: jest.fn(), select: jest.fn(), success: jest.fn(), error: jest.fn() }, tapVibrationEnabled: () => true, setTapVibrationEnabled: jest.fn(), subscribeTapVibration: () => () => {} }; });
 jest.mock('react-native', () => ({
   Pressable: 'Pressable', ActivityIndicator: 'ActivityIndicator', Text: 'Text', View: 'View', TouchableOpacity: 'TouchableOpacity',
   StyleSheet: { create: (styles: unknown) => styles, flatten: (style: unknown) => style },

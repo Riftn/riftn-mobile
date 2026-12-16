@@ -14,7 +14,7 @@
  * to Riftn's protocol.
  */
 import { useMemo, useRef, type RefObject } from "react";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../haptics";
 import type WebView from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { AddMiniApp, SignIn, useWebViewRpcAdapter } from "@farcaster/miniapp-host-react-native";
