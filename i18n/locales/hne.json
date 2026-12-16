@@ -5024,6 +5024,9 @@
     "requestOptions": "विकल्प निवेदित करव",
     "deviceInfoNoErrors": "कोई नहीं",
     "topBuilders": {
+      "commentCap": "हर अवधि म टिप्पनी से {{n}} तक अंक मिलथें। बिल्ड के जवाब मन ऊपर ले गिने जाथें, हर बिल्ड बर {{r}} तक अंक मिलथें।",
+      "showEveryone_other": "सब्बो {{count}} बिल्डर ला देखावव",
+      "showEveryone_one": "{{count}} बिल्डर ला देखावव",
       "month": "ये महीना",
       "allTime": "सब समय",
       "shipped": "भेज दिए",

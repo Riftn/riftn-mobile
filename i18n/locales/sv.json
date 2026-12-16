@@ -5064,6 +5064,9 @@
     "requestOptions": "Alternativ för förfrågan",
     "deviceInfoNoErrors": "Ingen",
     "topBuilders": {
+      "commentCap": "Kommentarer ger upp till {{n}} poäng per period. Byggsvar räknas utöver det, upp till {{r}} poäng per byggsvar.",
+      "showEveryone_other": "Visa alla {{count}} byggare",
+      "showEveryone_one": "Visa {{count}} byggare",
       "month": "Denna månad",
       "allTime": "All tid",
       "shipped": "Levererad",

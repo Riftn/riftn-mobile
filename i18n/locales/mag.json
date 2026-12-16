@@ -5043,6 +5043,9 @@
     "requestOptions": "हल मांगने वाला विकल्प",
     "deviceInfoNoErrors": "कोई नहीं",
     "topBuilders": {
+      "commentCap": "हर अवधि में कमेंट से {{n}} तक अंक मिलऽ हइ। बिल्ड पर जवाब के गिनती अलग से होवऽ हइ, हर बिल्ड पर {{r}} तक अंक मिलऽ हइ।",
+      "showEveryone_other": "सभे {{count}} बिल्डर देखावऽ",
+      "showEveryone_one": "{{count}} बनावे वाला देखावऽ",
       "month": "ई महीना",
       "allTime": "सब समय",
       "shipped": "शिप हो गेल",

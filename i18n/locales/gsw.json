@@ -5030,6 +5030,9 @@
     "requestOptions": "Uuswahl vo de Optione",
     "deviceInfoNoErrors": "Keini",
     "topBuilders": {
+      "commentCap": "Für Kommentare git’s pro Periode bis zu {{n}} Pünkt. Build-Antworte zähled zusätzlich, bis zu {{r}} Pünkt pro Build.",
+      "showEveryone_other": "Alli {{count}} Builder aazeige",
+      "showEveryone_one": "{{count}} Builder azeige",
       "month": "Dä Monet",
       "allTime": "Gesamte Zeit",
       "shipped": "Useglieferet",

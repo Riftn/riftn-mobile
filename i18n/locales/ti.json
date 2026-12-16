@@ -5044,6 +5044,9 @@
     "requestOptions": "ኣማራጺታት ሕተታ",
     "deviceInfoNoErrors": "ወላሓደ",
     "topBuilders": {
+      "commentCap": "ኣስተያየታት ኣብ ነፍሲ ወከፍ ግዜ ክሳብ {{n}} ነጥቢ የኽስብ። መልስታት ኣብ ልዕሊኡ ይውሰኻ፣ ንነፍሲ ወከፍ Build ክሳብ {{r}} ነጥቢ።",
+      "showEveryone_other": "ኩሎም {{count}} ሃነጽቲ ኣርእይ",
+      "showEveryone_one": "{{count}} ሃናጺ ኣርእይ",
       "month": "ኣብዚ ወርሒ",
       "allTime": "ኩሉ ግዜ",
       "shipped": "ተዛዚሙ",

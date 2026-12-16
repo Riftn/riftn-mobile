@@ -4,13 +4,15 @@ import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue, type Shar
 import Svg, { Path } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import landscape from '../../assets/winter/landscape.json';
-import portrait from '../../assets/winter/portrait.json';
 import { isLowEndDevice } from '../../libs/deviceTier';
 import { isAnyListScrolling, subscribeListsIdle, subscribeListsMoving } from '../../libs/scrollActivity';
 import { isThemeBackdropVisible, subscribeThemeBackdrop } from '../../libs/themeBackdrop';
 import { visualActivity } from '../../libs/visualActivity';
 import { snowCount, snowDots, winterSwatch } from '../../theme/winterSky';
+
+// Bundled files decode natively, off the JS thread, and stay out of the startup bundle.
+const landscape = require('../../assets/winter/landscape.webp');
+const portrait = require('../../assets/winter/portrait.webp');
 
 const STILL = isLowEndDevice();
 const SHADE = ['rgba(3,12,25,0.33)', 'rgba(3,12,25,0.09)', 'rgba(3,12,25,0.12)', 'rgba(3,12,25,0.36)'] as const;
@@ -103,6 +105,7 @@ function WinterBackdrop() {
             contentFit="cover"
             cachePolicy="memory"
             allowDownscaling
+            transition={250}
           />
           <LinearGradient colors={SHADE} locations={[0, .32, .72, 1]} style={StyleSheet.absoluteFill} />
           <SnowLayer {...size} seconds={seconds} />

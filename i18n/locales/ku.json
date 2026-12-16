@@ -6233,6 +6233,9 @@
     "requestOptions": "Vebijarkên daxwazê",
     "deviceInfoNoErrors": "Tune",
     "topBuilders": {
+      "commentCap": "Şîroveyên her heyamê heta {{n}} puanan digirin. Bersivên Build jî li ser wan têne zêdekirin, heta {{r}} pûan ji bo her Buildê.",
+      "showEveryone_other": "Hemû {{count}} avakeran nîşan bide",
+      "showEveryone_one": "Pêşanderê {{count}} nîşan bide",
       "month": "Vê mehê",
       "allTime": "Her dem",
       "shipped": "Hat şandin",

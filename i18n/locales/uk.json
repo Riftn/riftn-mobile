@@ -5434,6 +5434,9 @@
     "requestOptions": "Параметри запиту",
     "deviceInfoNoErrors": "Жодного",
     "topBuilders": {
+      "commentCap": "За коментарі можна отримати до {{n}} балів за період. Відповіді до дописів Build зараховуються додатково — до {{r}} бала за кожен Build.",
+      "showEveryone_other": "Показати всіх будівельників {{count}}",
+      "showEveryone_one": "Показати {{count}} конструктор",
       "month": "Цього місяця",
       "allTime": "Увесь час",
       "shipped": "Відправлено",

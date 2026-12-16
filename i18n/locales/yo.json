@@ -5044,6 +5044,9 @@
     "requestOptions": "Beere awọn aṣayan",
     "deviceInfoNoErrors": "Ko si",
     "topBuilders": {
+      "commentCap": "Àwọn àlàyé lè jẹ́ kí o gba tó {{n}} àmì ní gbogbo àkókò kan. Àwọn ìdáhùn ìkọ́lé kún un, tó bẹ́ẹ̀ tí o fi lè gba tó {{r}} àmì fún Ìkọ́lé kọ̀ọ̀kan.",
+      "showEveryone_other": "Fi gbogbo àwọn olùkọ́lé {{count}} hàn",
+      "showEveryone_one": "Ṣàfihàn olùkọ́ {{count}}",
       "month": "Oṣù yìí",
       "allTime": "Gbogbo àkókò",
       "shipped": "Ti ránṣẹ́",

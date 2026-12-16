@@ -5043,6 +5043,9 @@
     "requestOptions": "Request options",
     "deviceInfoNoErrors": "Nothing",
     "topBuilders": {
+      "commentCap": "Comments fit earn up to {{n}} points for each period. Build replies na extra, up to {{r}} points for each Build.",
+      "showEveryone_other": "Show all {{count}} people wey dey build things",
+      "showEveryone_one": "Show {{count}} builder",
       "month": "Dis month",
       "allTime": "Taim yu dey",
       "shipped": "E don ship",

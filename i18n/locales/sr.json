@@ -5070,6 +5070,9 @@
     "requestOptions": "Опције захтева",
     "deviceInfoNoErrors": "Ниједно",
     "topBuilders": {
+      "commentCap": "Коментари доносе до {{n}} поена по периоду. Одговори на Буилд доносе додатне поене, до {{r}} поена по Буилд-у.",
+      "showEveryone_other": "Прикажи све {{count}} градитеље",
+      "showEveryone_one": "Прикажи {{count}} градитељ",
       "month": "Овај месец",
       "allTime": "Све време",
       "shipped": "Испоручено",

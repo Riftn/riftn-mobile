@@ -5147,6 +5147,9 @@
     "requestOptions": "অনুরোধের বিকল্প",
     "deviceInfoNoErrors": "কোনটিই নয়",
     "topBuilders": {
+      "commentCap": "মন্তব্যে প্রতি পর্বে {{n}} পয়েন্ট পর্যন্ত পাওয়া যায়। বিল্ডের জবাবও এর লগে যোগ হয়, প্রতি বিল্ডে {{r}} পয়েন্ট পর্যন্ত।",
+      "showEveryone_other": "{{count}} গঠনকারীগো সব দেখাও",
+      "showEveryone_one": "{{count}} বিল্ডার দেখাও",
       "month": "ই মাস",
       "allTime": "সব সময়",
       "shipped": "চালু অইসে",

@@ -5051,6 +5051,9 @@
     "requestOptions": "Možnosti žádosti",
     "deviceInfoNoErrors": "Žádný",
     "topBuilders": {
+      "commentCap": "Komentáře vynesou až {{n}} bodů za období. Odpovědi v rámci Build se počítají navíc, až {{r}} bodů za Build.",
+      "showEveryone_other": "Zobrazit všechny {{count}} stavitele",
+      "showEveryone_one": "Zobrazit {{count}} builder",
       "month": "Tento měsíc",
       "allTime": "Všechny časy",
       "shipped": "Dodáno",

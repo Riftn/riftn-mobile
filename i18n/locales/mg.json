@@ -5054,6 +5054,9 @@
     "requestOptions": "Safidin'ny Fangatahana",
     "deviceInfoNoErrors": "Tsy misy",
     "topBuilders": {
+      "commentCap": "Mahazo hatramin’ny {{n}} isa isaky ny fe-potoana ny fanehoan-kevitra. Isaina ho fanampiny ny valiny ao amin’ny Build, hatramin’ny {{r}} isa isaky ny Build.",
+      "showEveryone_other": "Asehoy daholo ireo mpanorina {{count}}",
+      "showEveryone_one": "Asehoy ny mpanamboatra {{count}}",
       "month": "Ity volana ity",
       "allTime": "Fotoana rehetra",
       "shipped": "Vita",

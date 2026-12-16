@@ -5043,6 +5043,9 @@
     "requestOptions": "درخواست جا اختيار",
     "deviceInfoNoErrors": "ڪو به نه",
     "topBuilders": {
+      "commentCap": "تبصرن تي هر دور ۾ وڌ ۾ وڌ {{n}} پوائنٽس ملن ٿا. Build جا جواب به ان کان علاوه ڳڻيا وڃن ٿا، هر Build تي وڌ ۾ وڌ {{r}} پوائنٽس.",
+      "showEveryone_other": "سڀ {{count}} تعمير ڪندڙ ڏيکاريو",
+      "showEveryone_one": "{{count}} بلڊر ڏيکاريو",
       "month": "هن مهيني",
       "allTime": "سڀ ڪجهه وقت",
       "shipped": "موڪليل",

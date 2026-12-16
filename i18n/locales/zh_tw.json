@@ -4950,6 +4950,9 @@
     "promptAttachment": "附件{{number}}",
     "deviceInfoNoErrors": "無",
     "topBuilders": {
+      "commentCap": "每個期間的留言最多可獲得 {{n}} 點。建立回覆可額外計分，每次建立最多可獲得 {{r}} 點。",
+      "showEveryone_other": "顯示所有 {{count}} 建構工具",
+      "showEveryone_one": "顯示 {{count}} 建置工具",
       "month": "本月",
       "allTime": "全部時間",
       "shipped": "已釋出",

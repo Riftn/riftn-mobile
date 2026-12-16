@@ -5100,6 +5100,9 @@
     "requestOptions": "ตัวเลือกคำขอ",
     "deviceInfoNoErrors": "ไม่มี",
     "topBuilders": {
+      "commentCap": "ความคิดเห็นได้รับคะแนนสูงสุด {{n}} คะแนนต่อช่วงเวลา การต่อยอดคำตอบจะนับเพิ่มต่างหาก สูงสุด {{r}} คะแนนต่อการต่อยอดหนึ่งครั้ง",
+      "showEveryone_other": "แสดงผู้สร้างทั้งหมด {{count}}",
+      "showEveryone_one": "แสดง {{count}} builder",
       "month": "เดือนนี้",
       "allTime": "ทั้งหมด",
       "shipped": "จัดส่งแล้ว",

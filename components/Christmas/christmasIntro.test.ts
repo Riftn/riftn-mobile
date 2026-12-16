@@ -43,5 +43,6 @@ describe('Christmas intro on the local calendar', () => {
     expect(html).toContain('&lt;/canvas&gt;&lt;script&gt;');
     expect(html).not.toContain('<script>untrusted()');
     expect(html).toContain("playChristmasScene(canvas, 'midnight-flyby', canvas.textContent, true);");
+    expect(html).toContain('postMessage("painted")');
   });
 });

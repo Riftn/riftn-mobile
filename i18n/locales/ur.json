@@ -5051,6 +5051,9 @@
     "requestOptions": "آپشنز کی درخواست کریں",
     "deviceInfoNoErrors": "کوئی نہیں",
     "topBuilders": {
+      "commentCap": "تبصروں پر ہر دورانیے میں {{n}} پوائنٹس تک ملتے ہیں۔ بلڈ کے جوابات سے اس کے علاوہ، ہر بلڈ پر {{r}} پوائنٹس تک ملتے ہیں۔",
+      "showEveryone_other": "تمام {{count}} بنانے والوں کو دکھائیں",
+      "showEveryone_one": "{{count}} بلڈر دکھائیں",
       "month": "اس ماہ",
       "allTime": "ہر وقت",
       "shipped": "بھیج دیا گیا",

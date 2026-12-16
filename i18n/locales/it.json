@@ -5094,6 +5094,9 @@
     "requestOptions": "Opzioni richiesta",
     "deviceInfoNoErrors": "Nessuno",
     "topBuilders": {
+      "commentCap": "I commenti fruttano fino a {{n}} punti per periodo. Le risposte di Build valgono in aggiunta, fino a {{r}} punti per Build.",
+      "showEveryone_other": "Mostra tutti i costruttori {{count}}",
+      "showEveryone_one": "Mostra {{count}} builder",
       "month": "Questo mese",
       "allTime": "Tutto il tempo",
       "shipped": "Completate",

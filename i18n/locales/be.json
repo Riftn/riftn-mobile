@@ -5044,6 +5044,9 @@
     "requestOptions": "Параметры запыту",
     "deviceInfoNoErrors": "Няма",
     "topBuilders": {
+      "commentCap": "За каментары можна зарабіць да {{n}} балаў за перыяд. Адказы Build улічваюцца дадаткова — да {{r}} балаў за кожны Build.",
+      "showEveryone_other": "Пакажыце ўсіх будаўнікоў {{count}}",
+      "showEveryone_one": "Паказаць {{count}} канструктар",
       "month": "У гэтым месяцы",
       "allTime": "Усё часы",
       "shipped": "Рэалізавана",

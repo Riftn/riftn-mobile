@@ -5044,6 +5044,9 @@
     "requestOptions": "Forespørselsalternativer",
     "deviceInfoNoErrors": "Ingen",
     "topBuilders": {
+      "commentCap": "Kommentarer gir opptil {{n}} poeng per periode. Byggsvar gir ekstra poeng, opptil {{r}} poeng per bygg.",
+      "showEveryone_other": "Vis alle {{count}} byggere",
+      "showEveryone_one": "Vis {{count}}-byggeren",
       "month": "Denne måneden",
       "allTime": "Hele tiden",
       "shipped": "Levert",

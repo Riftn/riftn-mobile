@@ -15,14 +15,19 @@ it('matches the Winter sample and keeps a dark page under frosted controls', () 
   expect(skin.card.backgroundColor).toMatch(/,0\.64\)$/);
 });
 
-it('ships separate full-size Winter views and a small picker image for offline use', () => {
-  for (const name of ['portrait', 'landscape', 'preview']) {
-    const path = resolve(__dirname, '../../assets/winter', name + '.json');
-    const { uri, width, height } = JSON.parse(readFileSync(path, 'utf8'));
-    expect(width > height).toBe(name === 'landscape');
-    expect(uri).toMatch(/^data:image\/webp;base64,UklGR/);
-    expect(uri.length).toBeLessThan(name === 'preview' ? 32_000 : 400_000);
+it('ships separate full-size Winter views as bundled files and a small picker image for offline use', () => {
+  for (const name of ['portrait', 'landscape']) {
+    const file = readFileSync(resolve(__dirname, '../../assets/winter', name + '.webp'));
+    expect(file.subarray(0, 4).toString('ascii')).toBe('RIFF');
+    expect(file.subarray(8, 12).toString('ascii')).toBe('WEBP');
+    expect(file.length).toBeLessThan(160_000);
   }
+  const winter = readFileSync(resolve(__dirname, '../../components/theme/WinterBackdrop.tsx'), 'utf8');
+  expect(winter).not.toMatch(/winter\/(landscape|portrait)\.json/);
+  const { uri, width, height } = JSON.parse(readFileSync(resolve(__dirname, '../../assets/winter/preview.json'), 'utf8'));
+  expect(width > height).toBe(false);
+  expect(uri).toMatch(/^data:image\/webp;base64,UklGR/);
+  expect(uri.length).toBeLessThan(32_000);
 });
 
 it('keeps a repeatable field at rest and sizes the live layers by area', () => {

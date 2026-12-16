@@ -4998,6 +4998,8 @@
     "sendCommentA11y": "Yorum gönder",
     "requestOptions": "İstek seçenekleri",
     "topBuilders": {
+      "showEveryone_other": "{{count}} geliştiriciyi göster",
+      "showEveryone_one": "{{count}} geliştiriciyi göster",
       "infoReply": "kendi önerinizde her asistan mesajından sonraki ilk yanıtınız için (öneri başına en fazla {{n}})",
       "discussionCap": "Yorumlar ve yanıtlar birlikte dönem başına en fazla {{n}} puan kazandırır.",
       "commentCap": "Yorumlar dönem başına en fazla {{n}} puan kazandırır. Kendi önerinizdeki yanıtlar buna ek olarak öneri başına en fazla {{r}} puan kazandırır.",

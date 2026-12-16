@@ -4950,6 +4950,9 @@
     "promptAttachment": "添付ファイル {{number}}",
     "deviceInfoNoErrors": "なし",
     "topBuilders": {
+      "commentCap": "コメントで獲得できるのは期間ごとに最大{{n}}ポイントです。Buildへの返信はそれとは別に、Buildごとに最大{{r}}ポイントまで加算されます。",
+      "showEveryone_other": "{{count}}人のビルダーをすべて表示",
+      "showEveryone_one": "{{count}}人のビルダーを表示",
       "month": "今月",
       "allTime": "すべての時間",
       "shipped": "リリース済み",

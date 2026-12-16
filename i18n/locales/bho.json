@@ -5031,6 +5031,9 @@
     "requestOptions": "संसोधन के विकल्प",
     "deviceInfoNoErrors": "कोई नहीं",
     "topBuilders": {
+      "commentCap": "हर अवधि में टिप्पणी से {{n}} अंक तक मिल सकेला। बिल्ड के जवाब अलग से गिनल जालें, हर बिल्ड पर {{r}} अंक तक।",
+      "showEveryone_other": "सभे {{count}} बिल्डर देखाईं",
+      "showEveryone_one": "{{count}} बिल्डर देखाईं",
       "month": "ई महीना",
       "allTime": "हर पल रहे मौजूद",
       "shipped": "भेज दिहल गइल",
