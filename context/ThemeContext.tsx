@@ -250,6 +250,11 @@ function skinRootVars(theme: AppThemeName, skin: ThemeSkin) {
       '--radius-3xl': r ? 0 : 21,
       '--radius-full': r ? 0 : 9999,
       ...(theme === 'scroller' ? {
+        '--color-theme-neutrals-800': '36 36 39',
+        '--color-theme-neutrals-700': '52 52 56',
+        '--color-theme-neutrals-400': '186 186 194',
+        '--color-theme-card': '22 22 24',
+        '--color-theme-border': '52 52 56',
         '--color-theme-accent': hexTriplet(skin.tabIconActive),
         '--color-theme-accent-secondary': hexTriplet(skin.tabIconActive),
         '--color-theme-accent-foreground': '0 0 0',
@@ -307,8 +312,8 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [baseSkin, accentKey]);
 
   const controlMaterial = useMemo(() => skin ? {
-    surface: skin.centre,
-    foreground: skin.centreIcon,
+    surface: theme === 'scroller' ? skin.strip : skin.centre,
+    foreground: theme === 'scroller' ? skin.tabIcon : skin.centreIcon,
     ownedSurfaces: [skin.card, skin.strip, skin.stripActive, skin.barFill, skin.barBorder],
   } : isLight ? {
     // Written dark like everything else and turned around by the tone pass:
