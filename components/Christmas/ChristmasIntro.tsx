@@ -17,7 +17,7 @@ import { IS_APP_STORE_BUILD } from "../../config/storefront";
 import { riftnMoveIntroShownThisOpen } from "../common/RiftnMoveIntro";
 import { claimChristmasIntroOnce } from "./christmasSeen";
 
-const PLAY_MS = 5000;
+const PLAY_MS = 4500;
 const FADE_MS = 350;
 let shownThisOpen = false;
 
