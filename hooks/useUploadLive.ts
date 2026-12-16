@@ -48,6 +48,7 @@ export type LiveValidationResult = {
 };
 
 export type LiveUploadPayload = {
+  quotedTokenId?: number;
   title: string;
   /** Set when the live was started from an arcade game. */
   game?: LiveGame;
@@ -189,6 +190,7 @@ export function useUploadLive() {
       fd.append("name", p.title.trim());
       fd.append("description", p.description.trim() || " ");
       fd.append("postType", "live");
+      if (p.quotedTokenId != null) fd.append("quotedTokenId", String(p.quotedTokenId));
       fd.append("chainId", String(activeChainId));
       fd.append("category", JSON.stringify(p.categories));
 

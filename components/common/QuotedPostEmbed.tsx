@@ -5,6 +5,7 @@ import SmartImage from "./SmartImage";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenNames } from "../../navigation/ScreenNames";
+import { usePoll } from "../../hooks/usePolls";
 import { quotedPostViewerParams } from "../../navigation/quotedPostViewerParams";
 import { useUserProfileSheet } from "../../context/UserProfileSheetContext";
 import { getAvatarUrl, getImageUrl, getImageUrlApiSimple, buildFeedImageUrls, getAudioUrl, getBadgeUrlFor, buildCdnPath } from "../../libs/misc";
@@ -41,6 +42,18 @@ interface QuotedPostEmbedProps {
   revoked?: boolean;
   /** The quote this embed sits in. Given, the quoted author sees Remove. */
   quoteTokenId?: number | string;
+}
+
+// The enclosing card opens the original. Only the new post's own poll accepts votes here.
+function QuotedPoll({ tokenId }: { tokenId: number }) {
+  const { poll } = usePoll(tokenId);
+  if (!poll) return null;
+  return (
+    <View className="mt-2">
+      <Text className="text-white font-semibold" numberOfLines={2}>{poll.question}</Text>
+      <Text className="text-white/70 text-sm mt-1" numberOfLines={2}>{poll.options.map(option => option.text).join(" · ")}</Text>
+    </View>
+  );
 }
 
 const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
@@ -273,6 +286,9 @@ const QuotedPostEmbed: React.FC<QuotedPostEmbedProps> = memo(
             </Text>
           )}
 
+          {!gated && !isLivePost && !!(quotedPost.tokenId || quotedTokenId) && (
+            <QuotedPoll tokenId={Number(quotedPost.tokenId || quotedTokenId)} />
+          )}
           {isQuotedAuthor && (
             <TouchableOpacity
               onPress={handleRemove}

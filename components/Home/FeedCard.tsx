@@ -2907,7 +2907,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
               {remixCredits}
               <LinkPreviewCard key={postKey} text={captionText} statsTokenId={tokenId} hidden={item?.hiddenLinkPreviews} />
               <AssetRefCards refs={assetRefs} />
-              {tokenId != null && !(item as any).isQuotePost && <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />}
+              {tokenId != null && <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />}
               {tokenId != null && hasQuiz && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
               <ShopBoard key={postKey} tokenId={tokenId} links={localShopLinks ?? (item as any).shopLinks} listingCount={localShopListingCount ?? (item as any).shopListingCount} />
               <View style={{ marginTop: 'auto', paddingTop: 16 }}>
@@ -3028,10 +3028,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             <AssetRefCards refs={assetRefs} />
           </>
         )}
-        {tokenId != null && !isLive && !(item as any).isQuotePost && (
+        {tokenId != null && !isLive && (
           <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />
         )}
-        {tokenId != null && hasQuiz && !isLive && !(item as any).isQuotePost && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
+        {tokenId != null && hasQuiz && !isLive && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
         {!isLive && (
           <ShopBoard
             key={postKey}
@@ -3384,10 +3384,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
             </>
           ) : null}
           {embeds}
-          {tokenId != null && !isLive && !(item as any).isQuotePost && (
+          {tokenId != null && !isLive && (
             <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />
           )}
-          {tokenId != null && hasQuiz && !isLive && !(item as any).isQuotePost && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
+          {tokenId != null && hasQuiz && !isLive && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
           {!isLive && (
             <ShopBoard
               key={postKey}
@@ -3650,10 +3650,10 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           on the post. Each holds per-post state of its own (a vote, a fetched
           preview, an open board), and they are small enough that a fresh one
           per post is simpler than resetting each. */}
-      {tokenId != null && !isLive && !desk && !(item as any).isQuotePost && (
+      {tokenId != null && !isLive && !desk && (
         <PollCard key={postKey} tokenId={Number(tokenId)} pollOwnerAddress={minterAddress} />
       )}
-      {tokenId != null && hasQuiz && !isLive && !desk && !(item as any).isQuotePost && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
+      {tokenId != null && hasQuiz && !isLive && !desk && <QuizCard key={`quiz-${postKey}`} tokenId={Number(tokenId)} />}
 
       {/* The creator's Shop board — affiliate links, opened in a sheet. The
           live card links through to the player, which draws its own overlay
