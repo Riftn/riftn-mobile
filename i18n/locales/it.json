@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Cronologia insufficiente per confrontare questo intervallo", "total": "Totale", "previous": "Periodo precedente", "change": "{{abs}} ({{pct}}%) rispetto al periodo precedente", "compare": "Confronta con il periodo precedente"},
   "collected": {
     "removeShown": "Rimuovi {{name}} dal tuo portafoglio",
     "oldestFirst": "Meno recenti prima",
@@ -9049,6 +9050,7 @@
       "title": "Dove sono andati i ricavi"
     },
     "chart": {
+      "visitors": "visitatori",
       "daily": "Visitatori al giorno",
       "dailyHint": "visitatori unici al giorno",
       "empty": "Ancora nessun dato per questo intervallo"

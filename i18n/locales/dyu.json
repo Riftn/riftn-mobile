@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Kɔrɔ tɛ sɔrɔ ka nin waati suma", "total": "Bɛɛ lajɛlen", "previous": "Waati tɛmɛnen", "change": "{{abs}} ({{pct}}%) ni waati tɛmɛnen ye", "compare": "A suma ni waati tɛmɛnen ye"},
   "collected": {
     "removeShown": "Bɔ {{name}} n’i sanuw sugandili kɔnɔ",
     "oldestFirst": "Kɔfɔlɔ kɔrɔ fɔlɔ",
@@ -8928,6 +8929,7 @@
       "title": "O yɔrɔ la, wari be sɔrɔ"
     },
     "chart": {
+      "visitors": "bisitikɛlaw",
       "daily": "Taalabagaw tile kelen-kelen na",
       "dailyHint": "taalabaga kelenw tile kelen-kelen na",
       "empty": "Kunnafoni si tɛ yen nin waati in kama fɔlɔ"

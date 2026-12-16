@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Awukho umlando owanele wokuqhathanisa lolu hlu", "total": "Isamba", "previous": "Isikhathi esedlule", "change": "{{abs}} ({{pct}}%) uma kuqhathaniswa nesikhathi esedlule", "compare": "Qhathanisa nesikhathi esedlule"},
   "collected": {
     "removeShown": "Susa i-{{name}} esikhwameni sakho semali",
     "oldestFirst": "Okudala kakhulu kuqala",
@@ -8967,6 +8968,7 @@
       "title": "Lapho imali engenayo iye khona"
     },
     "chart": {
+      "visitors": "izivakashi",
       "daily": "Izivakashi ngosuku",
       "dailyHint": "izivakashi ezihlukile ngosuku",
       "empty": "Ayikho idatha yale nkathi okwamanje"

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Inte tillräckligt med historik för att jämföra det här intervallet", "total": "Totalt", "previous": "Föregående period", "change": "{{abs}} ({{pct}}%) jämfört med föregående period", "compare": "Jämför med föregående period"},
   "collected": {
     "removeShown": "Ta bort {{name}} från din plånbok",
     "oldestFirst": "Äldsta först",
@@ -8978,6 +8979,7 @@
       "title": "Var intäkterna gick"
     },
     "chart": {
+      "visitors": "besökare",
       "daily": "Besökare per dag",
       "dailyHint": "unika besökare per dag",
       "empty": "Ingen data för den här perioden ännu"

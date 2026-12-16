@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Pro porovnání tohoto rozsahu není dost historie", "total": "Celkem", "previous": "Předchozí období", "change": "{{abs}} ({{pct}}%) oproti předchozímu období", "compare": "Porovnat s předchozím obdobím"},
   "collected": {
     "removeShown": "Odeber {{name}} z peněženky",
     "oldestFirst": "Nejstarší jako první",
@@ -8960,6 +8961,7 @@
       "title": "Kam šly příjmy"
     },
     "chart": {
+      "visitors": "návštěvníci",
       "daily": "Návštěvníci za den",
       "dailyHint": "unikátní návštěvníci za den",
       "empty": "Pro toto období zatím nejsou data"

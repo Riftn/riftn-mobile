@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Yeroo kana wal bira qabuuf seenaan gahaan hin jiru", "total": "Waliigala", "previous": "Yeroo darbe", "change": "{{abs}} ({{pct}}%) yeroo darbee waliin", "compare": "Yeroo darbee waliin wal bira qabi"},
   "collected": {
     "removeShown": "{{name}} boorsaa kee keessaa baasii",
     "oldestFirst": "Moofaa duraa",
@@ -8967,6 +8968,7 @@
       "title": "Galii eessa akka deeme"
     },
     "chart": {
+      "visitors": "daawwattoota",
       "daily": "Guyyaatti daawwattoota",
       "dailyHint": "guyyaatti daawwattoota adda ta'an",
       "empty": "Yeroo kanaaf deetaan ammatti hin jiru"

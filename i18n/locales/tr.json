@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Bu aralığı karşılaştırmak için yeterli geçmiş yok", "total": "Toplam", "previous": "Önceki dönem", "change": "Önceki döneme göre {{abs}} ({{pct}}%)", "compare": "Önceki dönemle karşılaştır"},
   "downloads": {
     "title": "İndirilenler",
     "saving": "“{{title}}” kaydediliyor",
@@ -9352,6 +9353,7 @@
       "activeHint": "aktif"
     },
     "chart": {
+      "visitors": "ziyaretçi",
       "daily": "Günlük ziyaretçi",
       "dailyHint": "günlük benzersiz ziyaretçi",
       "empty": "Bu aralık için henüz veri yok"

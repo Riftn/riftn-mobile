@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Histórico insuficiente para comparar este intervalo", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) vs período anterior", "compare": "Comparar com o período anterior"},
   "collected": {
     "removeShown": "Retire {{name}} da sua carteira",
     "oldestFirst": "Mais antigos primeiro",
@@ -8889,6 +8890,7 @@
       "activeHint": "ativo"
     },
     "chart": {
+      "visitors": "visitantes",
       "daily": "Visitantes por dia",
       "dailyHint": "visitantes únicos por dia",
       "empty": "Ainda não há dados para este período"

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nedostatok histórie na porovnanie tohto rozsahu", "total": "Spolu", "previous": "Predchádzajúce obdobie", "change": "{{abs}} ({{pct}}%) oproti predchádzajúcemu obdobiu", "compare": "Porovnať s predchádzajúcim obdobím"},
   "collected": {
     "removeShown": "Odstrániť {{name}} z peňaženky",
     "oldestFirst": "Najstaršie ako prvé",
@@ -9060,6 +9061,7 @@
       "title": "Kam sa vybralo príjmy"
     },
     "chart": {
+      "visitors": "návštevníci",
       "daily": "Návštevníci za deň",
       "dailyHint": "jedineční návštevníci za deň",
       "empty": "Pre toto obdobie zatiaľ nie sú údaje"

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "历史数据不足，无法比较此范围", "total": "总计", "previous": "上一周期", "change": "较上一周期 {{abs}}（{{pct}}%）", "compare": "与上一周期比较"},
   "collected": {
     "removeShown": "从你的钱包中移除 {{name}}",
     "oldestFirst": "最旧优先",
@@ -8936,6 +8937,7 @@
       "title": "收入去了哪裡"
     },
     "chart": {
+      "visitors": "访客",
       "daily": "每日访客",
       "dailyHint": "每日独立访客",
       "empty": "搿段辰光还呒没数据"

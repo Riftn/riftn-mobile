@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "No hi ha prou historial per comparar aquest interval", "total": "Total", "previous": "Període anterior", "change": "{{abs}} ({{pct}}%) respecte al període anterior", "compare": "Compara amb el període anterior"},
   "collected": {
     "removeShown": "Treu {{name}} de la teva cartera",
     "oldestFirst": "El més antic primer",
@@ -8936,6 +8937,7 @@
       "title": "A on van anar els ingressos"
     },
     "chart": {
+      "visitors": "visitants",
       "daily": "Visitants per dia",
       "dailyHint": "visitants únics per dia",
       "empty": "Encara no hi ha dades per a aquest període"

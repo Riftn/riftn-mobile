@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nepietiek vēstures, lai salīdzinātu šo diapazonu", "total": "Kopā", "previous": "Iepriekšējais periods", "change": "{{abs}} ({{pct}}%) salīdzinājumā ar iepriekšējo periodu", "compare": "Salīdzināt ar iepriekšējo periodu"},
   "collected": {
     "removeShown": "Izņemiet {{name}} no sava maka",
     "oldestFirst": "Vecākie vispirms",
@@ -8954,6 +8955,7 @@
       "title": "Kur ienākumi tiek izmantoti"
     },
     "chart": {
+      "visitors": "apmeklētāji",
       "daily": "Apmeklētāji dienā",
       "dailyHint": "unikālie apmeklētāji dienā",
       "empty": "Šim periodam vēl nav datu"

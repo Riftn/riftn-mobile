@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "ይህን ክልል ለማወዳደር በቂ ታሪክ የለም", "total": "ጠቅላላ", "previous": "ያለፈው ጊዜ", "change": "{{abs}} ({{pct}}%) ከቀደመው ጊዜ ጋር ሲነጻጸር", "compare": "ከቀደመው ጊዜ ጋር አወዳድር"},
   "collected": {
     "removeShown": "ከኪስ ቦርሳዎ {{name}} ያውጡ",
     "oldestFirst": "አሮጌ መጀመሪያ",
@@ -8964,6 +8965,7 @@
       "title": "ገቢው የት እንደሄደ"
     },
     "chart": {
+      "visitors": "ጎብኚዎች",
       "daily": "በቀን ጎብኚዎች",
       "dailyHint": "በቀን ልዩ ጎብኚዎች",
       "empty": "ለዚህ ጊዜ መስኮት እስካሁን መረጃ የለም"

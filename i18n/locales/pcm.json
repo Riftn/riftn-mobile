@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "History no reach to compare dis range", "total": "Total", "previous": "Last period", "change": "{{abs}} ({{pct}}%) vs di last period", "compare": "Compare wit di last period"},
   "collected": {
     "removeShown": "Comot {{name}} from your wallet",
     "oldestFirst": "Oldest first",
@@ -8927,6 +8928,7 @@
       "title": "Wetin dey happen to revenue"
     },
     "chart": {
+      "visitors": "visitors",
       "daily": "Visitors per day",
       "dailyHint": "unique visitors per day",
       "empty": "No data for dis period yet"

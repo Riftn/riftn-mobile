@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen", "total": "Gesamt", "previous": "Vorheriger Zeitraum", "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum", "compare": "Mit vorherigem Zeitraum vergleichen"},
   "collected": {
     "removeShown": "Nimm {{name}} us dim Portemonnaie",
     "oldestFirst": "S Ältischte zerscht",
@@ -8965,6 +8966,7 @@
       "title": "Wohin der Erlös ging"
     },
     "chart": {
+      "visitors": "Besucher",
       "daily": "Bsucher pro Tag",
       "dailyHint": "eindütigi Bsucher pro Tag",
       "empty": "No kei Date für die Periode"

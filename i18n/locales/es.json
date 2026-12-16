@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "No hay suficiente historial para comparar este rango", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) frente al período anterior", "compare": "Comparar con el período anterior"},
   "downloads": {
     "title": "Descargas",
     "saving": "Guardando «{{title}}»",
@@ -8494,6 +8495,7 @@
       "activeHint": "activo"
     },
     "chart": {
+      "visitors": "visitantes",
       "daily": "Visitantes por día",
       "dailyHint": "visitantes únicos por día",
       "empty": "Aún no hay datos para este periodo"

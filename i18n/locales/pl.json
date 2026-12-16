@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Za mało historii, by porównać ten zakres", "total": "Łącznie", "previous": "Poprzedni okres", "change": "{{abs}} ({{pct}}%) względem poprzedniego okresu", "compare": "Porównaj z poprzednim okresem"},
   "collected": {
     "removeShown": "Usuń {{name}} z portfela",
     "oldestFirst": "Najstarsze jako pierwsze",
@@ -8985,6 +8986,7 @@
       "title": "Gdzie poszły przychody"
     },
     "chart": {
+      "visitors": "odwiedzający",
       "daily": "Odwiedzający dziennie",
       "dailyHint": "unikalni odwiedzający dziennie",
       "empty": "Brak danych dla tego okresu"

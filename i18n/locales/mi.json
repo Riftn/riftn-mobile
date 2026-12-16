@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Kāore i te nui te hītori hei whakatairite i tēnei awhe", "total": "Tapeke", "previous": "Te wā o mua", "change": "{{abs}} ({{pct}}%) ki te wā o mua", "compare": "Whakatairite ki te wā o mua"},
   "collected": {
     "removeShown": "Tangohia a {{name}} i tō pūtea",
     "oldestFirst": "Ko te mea tawhito rawa ki mua",
@@ -8954,6 +8955,7 @@
       "title": "Te wāhi i haere ai te moni whiwhi"
     },
     "chart": {
+      "visitors": "manuhiri",
       "daily": "Manuhiri ia rā",
       "dailyHint": "manuhiri motuhake ia rā",
       "empty": "Kāore anō he raraunga mō tēnei wā"

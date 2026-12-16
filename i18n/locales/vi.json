@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Chưa đủ lịch sử để so sánh khoảng này", "total": "Tổng", "previous": "Kỳ trước", "change": "{{abs}} ({{pct}}%) so với kỳ trước", "compare": "So sánh với kỳ trước"},
   "insights": {
     "allMembers": "Tất cả thành viên"
   },
@@ -9011,6 +9012,7 @@
       "title": "Nơi thu nhập đi đến"
     },
     "chart": {
+      "visitors": "khách truy cập",
       "daily": "Khách truy cập mỗi ngày",
       "dailyHint": "khách truy cập duy nhất mỗi ngày",
       "empty": "Chưa có dữ liệu cho khoảng thời gian này"

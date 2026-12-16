@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Hakuna historia ya kutosha kulinganisha kipindi hiki", "total": "Jumla", "previous": "Kipindi kilichopita", "change": "{{abs}} ({{pct}}%) dhidi ya kipindi kilichopita", "compare": "Linganisha na kipindi kilichopita"},
   "collected": {
     "removeShown": "Ondoa {{name}} kwenye pochi yako",
     "oldestFirst": "Ya zamani zaidi kwanza",
@@ -8983,6 +8984,7 @@
       "title": "Kwenye nini mapato yalipokoma"
     },
     "chart": {
+      "visitors": "wageni",
       "daily": "Wageni kwa siku",
       "dailyHint": "wageni wa kipekee kwa siku",
       "empty": "Bado hakuna data kwa kipindi hiki"

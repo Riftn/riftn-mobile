@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Niet genoeg geschiedenis om deze periode te vergelijken", "total": "Totaal", "previous": "Vorige periode", "change": "{{abs}} ({{pct}}%) t.o.v. vorige periode", "compare": "Vergelijken met vorige periode"},
   "downloads": {
     "title": "Downloads",
     "saving": "„{{title}}” opslaan",
@@ -8631,6 +8632,7 @@
       "activeHint": "actief"
     },
     "chart": {
+      "visitors": "bezoekers",
       "daily": "Bezoekers per dag",
       "dailyHint": "unieke bezoekers per dag",
       "empty": "Nog geen gegevens voor dit venster"

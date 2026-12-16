@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Ikke nok historikk til å sammenligne dette tidsrommet", "total": "Totalt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) mot forrige periode", "compare": "Sammenlign med forrige periode"},
   "collected": {
     "removeShown": "Fjern {{name}} fra lommeboken din",
     "oldestFirst": "Eldste først",
@@ -8954,6 +8955,7 @@
       "title": "Hvor inntektene gikk"
     },
     "chart": {
+      "visitors": "besøkende",
       "daily": "Besøkende per dag",
       "dailyHint": "unike besøkende per dag",
       "empty": "Ingen data for denne perioden ennå"

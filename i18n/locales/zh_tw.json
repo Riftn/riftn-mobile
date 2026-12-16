@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "歷史資料不足，無法比較此範圍", "total": "總計", "previous": "上一期間", "change": "較上一期間 {{abs}}（{{pct}}%）", "compare": "與上一期間比較"},
   "collected": {
     "removeShown": "從你的錢包中移除 {{name}}",
     "oldestFirst": "最舊的在前",
@@ -8848,6 +8849,7 @@
       "activeHint": "啟用的"
     },
     "chart": {
+      "visitors": "訪客",
       "daily": "每日訪客",
       "dailyHint": "每日獨立訪客",
       "empty": "此時間範圍暫無資料"

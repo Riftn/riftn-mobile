@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Taariikh ku filan ma jirto si loo isbarbardhigo muddadan", "total": "Wadarta", "previous": "Muddadii hore", "change": "{{abs}} ({{pct}}%) marka loo eego muddadii hore", "compare": "Isbarbardhig muddadii hore"},
   "collected": {
     "removeShown": "{{name}} ka saar boorsadaada",
     "oldestFirst": "Kuwa ugu da’da weyn marka hore",
@@ -8952,6 +8953,7 @@
       "title": "Halkii dakhligu galay"
     },
     "chart": {
+      "visitors": "booqdayaal",
       "daily": "Booqdayaal maalintii",
       "dailyHint": "booqdayaal gaar ah maalintii",
       "empty": "Weli xog ma jirto muddadan"

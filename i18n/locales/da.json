@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Ikke nok historik til at sammenligne dette interval", "total": "I alt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) i forhold til forrige periode", "compare": "Sammenlign med forrige periode"},
   "collected": {
     "removeShown": "Fjern {{name}} fra din tegnebog",
     "oldestFirst": "Ældste først",
@@ -8940,6 +8941,7 @@
       "title": "Hvor indtægterne gik hen"
     },
     "chart": {
+      "visitors": "besøgende",
       "daily": "Besøgende pr. dag",
       "dailyHint": "unikke besøgende pr. dag",
       "empty": "Endnu ingen data for denne periode"

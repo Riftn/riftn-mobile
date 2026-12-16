@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen", "total": "Gesamt", "previous": "Vorheriger Zeitraum", "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum", "compare": "Mit vorherigem Zeitraum vergleichen"},
   "collected": {
     "removeShown": "Nimm {{name}} aus deiner Wallet",
     "oldestFirst": "Älteste zuerst",
@@ -8928,6 +8929,7 @@
       "activeHint": "aktiv"
     },
     "chart": {
+      "visitors": "Besucher",
       "daily": "Besucher pro Tag",
       "dailyHint": "eindeutige Besucher pro Tag",
       "empty": "Noch keine Daten für diesen Zeitraum"

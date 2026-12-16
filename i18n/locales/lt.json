@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nepakanka istorijos šiam intervalui palyginti", "total": "Iš viso", "previous": "Ankstesnis laikotarpis", "change": "{{abs}} ({{pct}}%), palyginti su ankstesniu laikotarpiu", "compare": "Palyginti su ankstesniu laikotarpiu"},
   "collected": {
     "removeShown": "Pašalinkite {{name}} iš savo piniginės",
     "oldestFirst": "Seniausi pirmiausia",
@@ -8980,6 +8981,7 @@
       "title": "Kur pajamos ištekėjo"
     },
     "chart": {
+      "visitors": "lankytojai",
       "daily": "Lankytojų per dieną",
       "dailyHint": "unikalių lankytojų per dieną",
       "empty": "Šiam laikotarpiui duomenų dar nėra"

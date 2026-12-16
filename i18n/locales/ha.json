@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Babu isasshen tarihi don kwatanta wannan lokaci", "total": "Jimilla", "previous": "Lokacin baya", "change": "{{abs}} ({{pct}}%) idan aka kwatanta da lokacin baya", "compare": "Kwatanta da lokacin baya"},
   "collected": {
     "removeShown": "Cire {{name}} daga walat ɗinka",
     "oldestFirst": "Mafi daɗewa da farko",
@@ -8932,6 +8933,7 @@
       "title": "Inda kudaden shiga suka tafi"
     },
     "chart": {
+      "visitors": "maziyarta",
       "daily": "Baƙi kowace rana",
       "dailyHint": "baƙi na musamman kowace rana",
       "empty": "Har yanzu babu bayanai don wannan lokacin"

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Bu oraliqni solishtirish uchun tarix yetarli emas", "total": "Jami", "previous": "Oldingi davr", "change": "Oldingi davrga nisbatan {{abs}} ({{pct}}%)", "compare": "Oldingi davr bilan solishtirish"},
   "collected": {
     "removeShown": "{{name}} ni hamyoningizdan olib tashlang",
     "oldestFirst": "Eng eskisi birinchi",
@@ -8972,6 +8973,7 @@
       "title": "Daromad qayerga ketdi"
     },
     "chart": {
+      "visitors": "tashrif buyuruvchilar",
       "daily": "Kunlik tashrif buyuruvchilar",
       "dailyHint": "kunlik noyob tashrif buyuruvchilar",
       "empty": "Bu davr uchun hali ma'lumot yo'q"

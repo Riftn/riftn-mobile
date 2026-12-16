@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nema dovoljno povijesti za usporedbu ovog raspona", "total": "Ukupno", "previous": "Prethodno razdoblje", "change": "{{abs}} ({{pct}}%) u odnosu na prethodno razdoblje", "compare": "Usporedi s prethodnim razdobljem"},
   "collected": {
     "removeShown": "Ukloni {{name}} iz svog novčanika",
     "oldestFirst": "Najstarije prvo",
@@ -8962,6 +8963,7 @@
       "title": "Gdje je prihod otišao"
     },
     "chart": {
+      "visitors": "posjetitelji",
       "daily": "Posjetitelja dnevno",
       "dailyHint": "jedinstvenih posjetitelja dnevno",
       "empty": "Za ovo razdoblje još nema podataka"
