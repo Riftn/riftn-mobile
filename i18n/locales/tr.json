@@ -1348,6 +1348,8 @@
     "chipNow": "Aralıklı · şimdi"
   },
   "freeImages": {
+    "coverNote": "Web'den ücretsiz kullanılabilen fotoğraflar. Sahibi atıf istediğinde, makalenin sonuna eklenir.",
+    "coverCredit": "Kapak fotoğrafı: {{creator}}, {{license}}, {{source}} aracılığıyla",
     "title": "Ücretsiz görseller",
     "search": "Ücretsiz fotoğraf ara",
     "note": "Kullanımı serbest fotoğraflar. Sahibi isterse kaynak eklenir.",

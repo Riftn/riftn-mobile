@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Naslovna fotografija: {{creator}}, {{license}}, putem {{source}}", "coverNote": "Besplatne fotografije s weba. Kada vlasnik zatraži navođenje autora, ono se dodaje na kraj tvog članka."},
   "textFeed": {"searchPlaceholder": "Pretraži tekstualne objave"},
   "charts": {"noPrevious": "Nema dovoljno povijesti za usporedbu ovog raspona", "total": "Ukupno", "previous": "Prethodno razdoblje", "change": "{{abs}} ({{pct}}%) u odnosu na prethodno razdoblje", "compare": "Usporedi s prethodnim razdobljem"},
   "collected": {

@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Omslagsbild: {{creator}}, {{license}}, via {{source}}", "coverNote": "Fria bilder från webben. När ägaren ber om erkännande läggs det till i slutet av din artikel."},
   "textFeed": {"searchPlaceholder": "Sök textinlägg"},
   "charts": {"noPrevious": "Inte tillräckligt med historik för att jämföra det här intervallet", "total": "Totalt", "previous": "Föregående period", "change": "{{abs}} ({{pct}}%) jämfört med föregående period", "compare": "Jämför med föregående period"},
   "collected": {

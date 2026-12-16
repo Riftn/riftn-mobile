@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Foto de portada: {{creator}}, {{license}}, via {{source}}", "coverNote": "Fotos d'ús lliure del web. Quan el propietari demana un crèdit, s'afegeix al final del teu article."},
   "textFeed": {"searchPlaceholder": "Cerca publicacions de text"},
   "charts": {"noPrevious": "No hi ha prou historial per comparar aquest interval", "total": "Total", "previous": "Període anterior", "change": "{{abs}} ({{pct}}%) respecte al període anterior", "compare": "Compara amb el període anterior"},
   "collected": {

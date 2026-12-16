@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Titelbild: {{creator}}, {{license}}, über {{source}}", "coverNote": "Kostenlos nutzbare Fotos aus dem Web. Wenn der Urheber eine Namensnennung wünscht, wird sie am Ende deines Artikels ergänzt."},
   "textFeed": {"searchPlaceholder": "Textbeiträge durchsuchen"},
   "charts": {"noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen", "total": "Gesamt", "previous": "Vorheriger Zeitraum", "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum", "compare": "Mit vorherigem Zeitraum vergleichen"},
   "collected": {

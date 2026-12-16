@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Sary fonony: {{creator}}, {{license}}, avy amin'ny {{source}}", "coverNote": "Sary maimaim-poana avy amin'ny tranonkala. Rehefa mangataka ny hanononana azy ny tompony, dia ampiana eo amin'ny faran'ny lahatsoratrao izany."},
   "textFeed": {"searchPlaceholder": "Hitady lahatsoratra"},
   "charts": {"noPrevious": "Tsy ampy ny tantara hampitahana ity elanelana ity", "total": "Totaliny", "previous": "Vanim-potoana teo aloha", "change": "{{abs}} ({{pct}}%) raha oharina amin'ny vanim-potoana teo aloha", "compare": "Ampitahao amin'ny vanim-potoana teo aloha"},
   "collected": {

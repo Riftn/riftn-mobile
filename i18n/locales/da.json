@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Forsidefoto: {{creator}}, {{license}}, via {{source}}", "coverNote": "Gratis billeder fra nettet. Når ejeren beder om kreditering, tilføjes den i slutningen af din artikel."},
   "textFeed": {"searchPlaceholder": "Søg i tekstopslag"},
   "charts": {"noPrevious": "Ikke nok historik til at sammenligne dette interval", "total": "I alt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) i forhold til forrige periode", "compare": "Sammenlign med forrige periode"},
   "collected": {

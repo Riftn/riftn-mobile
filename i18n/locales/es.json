@@ -493,6 +493,8 @@
     "chipNow": "Espaciadas · ahora"
   },
   "freeImages": {
+    "coverNote": "Fotos de uso libre de la web. Cuando el propietario pide un crédito, se añade al final de tu artículo.",
+    "coverCredit": "Foto de portada: {{creator}}, {{license}}, vía {{source}}",
     "title": "Imágenes gratis",
     "search": "Busca fotos gratis",
     "note": "Fotos de uso libre. Añadimos el crédito cuando el autor lo pide.",

@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Titulná fotka: {{creator}}, {{license}}, cez {{source}}", "coverNote": "Fotky z webu na voľné použitie. Ak majiteľ požaduje uvedenie autora, pridá sa na koniec vášho článku."},
   "textFeed": {"searchPlaceholder": "Hľadať textové príspevky"},
   "charts": {"noPrevious": "Nedostatok histórie na porovnanie tohto rozsahu", "total": "Spolu", "previous": "Predchádzajúce obdobie", "change": "{{abs}} ({{pct}}%) oproti predchádzajúcemu obdobiu", "compare": "Porovnať s predchádzajúcim obdobím"},
   "collected": {

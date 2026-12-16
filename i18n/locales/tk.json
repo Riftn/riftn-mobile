@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Örtük suraty: {{creator}}, {{license}}, {{source}} arkaly", "coverNote": "Internetden mugt ulanylýan suratlar. Eýesi awtorlygyň görkezilmegini sorasa, ol makalaňyzyň ahyryna goşulýar."},
   "textFeed": {"searchPlaceholder": "Tekst ýazgylaryny gözle"},
   "charts": {"noPrevious": "Bu aralygy deňeşdirmek üçin ýeterlik taryh ýok", "total": "Jemi", "previous": "Öňki döwür", "change": "Öňki döwre görä {{abs}} ({{pct}}%)", "compare": "Öňki döwür bilen deňeşdir"},
   "collected": {

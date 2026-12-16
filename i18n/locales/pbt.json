@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "د پوښ انځور: {{creator}}، {{license}}، د {{source}} له لارې", "coverNote": "له ویب څخه وړیا انځورونه. کله چې خاوند د نوم یادونه وغواړي، ستاسو د مقالې په پای کې زیاتېږي."},
   "textFeed": {"searchPlaceholder": "متني پوسټونه ولټوئ"},
   "charts": {"noPrevious": "د دې مودې د پرتلې لپاره کافي تاریخچه نشته", "total": "ټول", "previous": "تېره موده", "change": "{{abs}} ({{pct}}%) د تېرې مودې په پرتله", "compare": "د تېرې مودې سره پرتله کړئ"},
   "collected": {

@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Foto sampul: {{creator}}, {{license}}, via {{source}}", "coverNote": "Foto gratis dari web. Jika pemilik meminta kredit, kredit itu ditambahkan di akhir artikelmu."},
   "textFeed": {"searchPlaceholder": "Cari postingan teks"},
   "charts": {"noPrevious": "Riwayat belum cukup untuk membandingkan rentang ini", "total": "Total", "previous": "Periode sebelumnya", "change": "{{abs}} ({{pct}}%) dibanding periode sebelumnya", "compare": "Bandingkan dengan periode sebelumnya"},
   "collected": {
