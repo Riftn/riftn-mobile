@@ -220,7 +220,7 @@ export async function getNFT(
   }
   const url = `/nft_info/${tokenId}${query.length ? `?${query.join('&')}` : ''}`;
   try {
-    const res = await apiClient.get<any>(url, { isAuthRequired: !options?.allowAnonymous });
+    const res = await apiClient.get<any>(url, { isAuthRequired: !options?.allowAnonymous, timeoutMs: 8000 });
     // Normalize: ensure res.result exists and is object
     if (res?.result && !Array.isArray(res.result)) return res as SingleNFTResponse;
     if (res && !res.result) return { result: res } as SingleNFTResponse;
@@ -580,7 +580,7 @@ export async function getCommentsForToken(
   }));
   const url = `${base}${q}`;
   try {
-    const res = await apiClient.get<any>(url, { isAuthRequired: true });
+    const res = await apiClient.get<any>(url, { isAuthRequired: true, timeoutMs: 8000 });
     if (res?.result) return res as GetCommentsResponse;
     // Fallback normalization
     if (Array.isArray(res)) {

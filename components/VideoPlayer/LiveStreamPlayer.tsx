@@ -1532,7 +1532,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       // it is no longer the ONLY source: a viewer whose socket had dropped, or
       // who was never in the room, tapped and saw nothing at all.
       launchReaction(postHeart ? 'HEART' : 'LIKE', liveReactionWeight);
-      if (streamId && isLiveEffective) bumpLiveLikes(streamId);
+      if (streamId && isLiveEffective) bumpLiveLikes(streamId, liveReactionWeight);
       handleSendReaction(postHeart ? 'HEART' : 'LIKE');
     });
     // Tapping again is applause, never an unlike: the post's like is cast on
@@ -1554,13 +1554,13 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const handleStripReaction = useCallback((type: ReactionType) => {
     requireAuth(() => {
       launchReaction(type, liveReactionWeight);
-      if (streamId && isLiveEffective) bumpLiveLikes(streamId);
+      if (streamId && isLiveEffective) bumpLiveLikes(streamId, liveReactionWeight);
       handleSendReaction(type);
     });
     const post = STRIP_TO_POST_REACTION[type];
     // react() toggles, so casting the reaction already worn would take it off.
     if (post && postReactions.myReaction !== post) postReactions.react(post);
-  }, [postReactions, requireAuth, handleSendReaction, launchReaction, liveReactionWeight]);
+  }, [postReactions, requireAuth, handleSendReaction, launchReaction, liveReactionWeight, streamId, isLiveEffective]);
 
   const sharePost = postReactions.post as Record<string, any>;
   const originalId = sharePost?.isQuotePost && !sharePost.quoteRevoked && !sharePost.quotedPost?.unavailable
