@@ -5096,6 +5096,7 @@
     "requestOptions": "Параметры запроса:",
     "deviceInfoNoErrors": "Нет",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} выпущено ({{sp}}) · {{votes}} голосов за ({{vp}}) · {{comments}} комментариев ({{cp}}) · {{replies}} ответов в Build ({{rp}})",
       "commentCap": "За комментарии начисляется до {{n}} очков за период. Ответы к сборкам дают дополнительные очки — до {{r}} за каждую сборку.",
       "showEveryone_other": "Показать всех строителей {{count}}",
       "showEveryone_one": "Показать {{count}} конструктор",

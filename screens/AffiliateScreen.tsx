@@ -9,9 +9,7 @@ import { useSurfaceDraft, draftIdentity } from '../hooks/useSurfaceDraft';
  * on the web are the same rows with the same tier maths.
  *
  * Parity notes vs web:
- *  - The per-user share image comes from the same `affiliate-share-image` edge
- *    function, requested as PNG (web uses SVG for its inline preview; RN cannot
- *    render remote SVG through <Image>).
+ *  - Preview and save the same public PNG as the web invite page.
  *  - Referral rows open the user profile bottom sheet instead of routing to
  *    /:username, which is how every other list in the app opens a profile.
  */
@@ -50,13 +48,18 @@ import { copyToClipboard } from "../libs/clipboard.utils";
 import { buildReferralDeepLink, sanitizeDeepLinkPath } from "../libs/affiliate-deeplink";
 import { track } from "../libs/analytics";
 import { toastError, toastSuccess } from "../libs/toast";
-import env from "../config/env";
+import Svg, { Path } from "react-native-svg";
+import qrcode from "qrcode-generator";
+import { saveToLibrary } from "../libs/assistantMedia";
 import { appLocale } from "../libs/date.util";
 import {
   AFFILIATE_L1_COMMISSION_PCT,
   AFFILIATE_L2_COMMISSION_PCT,
   buildInviteLink,
   buildInviteMessage,
+  getAffiliateShareImageUrl,
+  inviteProfileTag,
+  type InviteLayout,
   loadAffiliateStats,
   saveAffiliateLanding,
   DEFAULT_AFFILIATE_LANDING,
@@ -98,9 +101,27 @@ function formatReferralDate(iso: string | null): string | null {
   }
 }
 
-function shareImageUrl(code: string, version: string): string {
-  const base = `${env.SUPABASE_URL}/functions/v1/affiliate-share-image`;
-  return `${base}?code=${encodeURIComponent(code)}&width=1200&height=630&format=png&v=${version}`;
+function InviteQr({ code }: { code: string }) {
+  const qr = useMemo(() => {
+    const symbols = qrcode(0, "M");
+    symbols.addData(`https://riftn.com/r/${code}`);
+    symbols.make();
+    const size = symbols.getModuleCount();
+    let path = "";
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (symbols.isDark(y, x)) path += `M${x + 4},${y + 4}h1v1h-1z`;
+      }
+    }
+    return { path, size: size + 8 };
+  }, [code]);
+  return (
+    <View style={styles.qr}>
+      <Svg width="100%" height="100%" viewBox={`0 0 ${qr.size} ${qr.size}`}>
+        <Path d={qr.path} fill="#100f10" />
+      </Svg>
+    </View>
+  );
 }
 
 // ── Pieces ──────────────────────────────────────────────────────────────────
@@ -209,8 +230,16 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<"direct" | "secondary">("direct");
   const [visible, setVisible] = useState(AFFILIATES_PAGE_SIZE);
-  const [imgVersion, setImgVersion] = useState("2");
-  const [imgLoaded, setImgLoaded] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const editorY = useRef(0);
+  const [format, setFormat] = useState<InviteLayout>("wide");
+  const [showQr, setShowQr] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [showEarnings, setShowEarnings] = useState(false);
+  const [imgVersion, setImgVersion] = useState("1");
+  const [loadedImage, setLoadedImage] = useState("");
+  const [failedImage, setFailedImage] = useState("");
+  const [savingImage, setSavingImage] = useState(false);
   const [landing, setLanding] = useSurfaceDraft<AffiliateLandingCustomization>("screens/AffiliateScreen.tsx:landing", DEFAULT_AFFILIATE_LANDING);
   const [savingLanding, setSavingLanding] = useState(false);
   // Bumped on focus and pull-to-refresh so the email invites list reloads too.
@@ -236,7 +265,6 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
         setStats(s);
         setLanding.initialize(s.landing);
         if (opts?.refreshImage && s.code) {
-          setImgLoaded(false);
           setImgVersion(String(Date.now()));
         }
       } catch (e) {
@@ -265,10 +293,23 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
     setVisible(AFFILIATES_PAGE_SIZE);
   }, [tab]);
 
-  const inviteLink = useMemo(
-    () => (stats?.code ? buildInviteLink(stats.code, displayName || stats.shareName) : ""),
-    [stats?.code, stats?.shareName, displayName],
-  );
+  const inviteName = displayName || stats?.shareName;
+  const inviteLink = stats?.code ? buildInviteLink(stats.code, inviteName, user) : "";
+  const revision = inviteProfileTag(inviteName, user) + "-" + imgVersion;
+  const imageUrl = stats?.code ? getAffiliateShareImageUrl(stats.code, format, revision) : "";
+  const imgFailed = !!imageUrl && failedImage === imageUrl;
+  const imgLoaded = imgFailed || (!!imageUrl && loadedImage === imageUrl);
+  const formats = [
+    ["wide", _copy("copy.147170e793c6", { defaultValue: "Wide" })],
+    ["square", _copy("copy.c11092bc0861", { defaultValue: "Square" })],
+    ["story", _copy("copy.e9e509dcd358", { defaultValue: "Story" })],
+  ] as const;
+  const savePass = async () => {
+    if (!imageUrl || !imgLoaded || imgFailed || savingImage) return;
+    setSavingImage(true);
+    try { await saveToLibrary(imageUrl, "image"); }
+    finally { setSavingImage(false); }
+  };
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -285,8 +326,8 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
 
   const onShare = useCallback(() => {
     if (!stats?.code || !inviteLink) return;
-    void shareProfile(inviteLink, buildInviteMessage(stats.code, inviteLink), "invite");
-  }, [stats?.code, inviteLink]);
+    void shareProfile(inviteLink, buildInviteMessage(stats.code, inviteLink, stats.landing?.message), "invite");
+  }, [stats?.code, stats?.landing?.message, inviteLink]);
 
   const landingCtas = landing.ctas ?? [];
   const updateCta = (index: number, patch: Partial<AffiliateLandingCta>) =>
@@ -338,6 +379,26 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
     loading ? null : stats ? read(stats) : "—";
   const statsMissing = !loading && !stats;
 
+  const landingPreview = (
+    <View className="dark-surface" style={styles.preview}>
+      <Text style={styles.previewLabel}>{t("affiliate.livePreview")}</Text>
+      {stats?.code && (
+        <Image key={stats.code} source={{ uri: getAffiliateShareImageUrl(stats.code, "welcome", revision) }}
+          style={styles.welcomeImage} contentFit="contain" cachePolicy="none" />
+      )}
+      <Text style={styles.previewHeadline}>{landing.headline || DEFAULT_AFFILIATE_LANDING.headline}</Text>
+      <Text style={styles.previewMessage}>{landing.message || DEFAULT_AFFILIATE_LANDING.message}</Text>
+      {landingCtas.length > 0 && (
+        <View style={styles.ctaChips}>
+          {landingCtas.map((c, i) => (
+            <View key={i} style={styles.ctaChip}><Text style={styles.ctaChipText}>{c.label || "…"}</Text></View>
+          ))}
+        </View>
+      )}
+      <View style={styles.previewButton}><Text style={styles.previewButtonText}>{landing.ctaLabel || DEFAULT_AFFILIATE_LANDING.ctaLabel}</Text></View>
+    </View>
+  );
+
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
       <ScreenHeader
@@ -346,6 +407,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
       />
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={{ paddingBottom: insets.bottom + 32, paddingTop: 4 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -353,78 +415,78 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           <DeHubRefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#ffffff" />
         }
       >
-        {/* Per-user share image — the exact card people see when the link unfurls */}
-        <PageSection>
-        <View style={styles.shareImageWrap}>
-          {stats?.code ? (
-            <Image
-              source={{ uri: shareImageUrl(stats.code, imgVersion) }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              transition={300}
-              onLoadEnd={() => setImgLoaded(true)}
-            />
+        <PageSection
+          title={t("affiliate.yourLink", "Your invite link")}
+          action={stats?.code ? (
+            <View style={styles.headerActions}>
+              <Pressable accessibilityRole="button" style={styles.smallAction}
+                onPress={() => scrollRef.current?.scrollTo({ y: editorY.current, animated: true })}>
+                <Text style={styles.secondaryBtnText}>{t("common.edit")}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityState={{ expanded: showPreview }}
+                style={styles.smallAction} onPress={() => setShowPreview((value) => !value)}>
+                <Text style={styles.secondaryBtnText}>{showPreview ? t("common.close") : t("liveStudio.preview")}</Text>
+              </Pressable>
+            </View>
           ) : null}
-          {(loading || (!!stats?.code && !imgLoaded)) && (
-            <View style={styles.shareImagePlaceholder}>
-              <ActivityIndicator color="#FFFFFF" />
+        >
+          {showPreview && stats?.code ? landingPreview : (
+            <View style={[styles.shareImageWrap, format === "square" && styles.square, format === "story" && styles.story, showQr && styles.expandedQr]}>
+              {stats?.code && !imgFailed ? (
+                <Image key={imageUrl} source={{ uri: imageUrl }} style={StyleSheet.absoluteFill}
+                  contentFit="contain" cachePolicy="none" transition={150}
+                  onLoad={() => setLoadedImage(imageUrl)} onError={() => setFailedImage(imageUrl)} />
+              ) : null}
+              {(loading || (!!stats?.code && !imgLoaded)) && (
+                <View style={styles.shareImagePlaceholder}>
+                  <ActivityIndicator color="#FFFFFF" />
+                </View>
+              )}
+              {!loading && !stats?.code && (
+                <Pressable
+                  style={styles.shareImagePlaceholder}
+                  onPress={onRefresh}
+                  disabled={refreshing}
+                  accessibilityRole="button"
+                >
+                  <Text style={[styles.cardSub, styles.shareImageMessage]}>{t("affiliate.noCode")}</Text>
+                </Pressable>
+              )}
+              {imgFailed && (
+                <Pressable accessibilityRole="button" style={styles.shareImagePlaceholder} onPress={onRefresh} disabled={refreshing}>
+                  <Text style={styles.secondaryBtnText}>{t("common.retry")}</Text>
+                </Pressable>
+              )}
+              {stats?.code && (!imgFailed || showQr) ? (
+                <Pressable style={StyleSheet.absoluteFill} onPress={() => setShowQr((value) => !value)}
+                  accessibilityRole="button" accessibilityLabel={showQr ? t("common.close") : t("twoFactor.showQr")}>
+                  {showQr && <InviteQr code={stats.code} />}
+                </Pressable>
+              ) : null}
             </View>
           )}
-          {!loading && !stats?.code && (
-            <Pressable
-              style={styles.shareImagePlaceholder}
-              onPress={onRefresh}
-              disabled={refreshing}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.cardSub, styles.shareImageMessage]}>{t("affiliate.noCode")}</Text>
-            </Pressable>
-          )}
-        </View>
-
-        <Text style={styles.headline}>
-          {t("affiliate.headline", {
-            defaultValue:
-              "Earn {{l1}}% from everyone you invite — and {{l2}}% from everyone they invite.",
-            l1: AFFILIATE_L1_COMMISSION_PCT,
-            l2: AFFILIATE_L2_COMMISSION_PCT,
-          })}
-        </Text>
-        <Text style={styles.intro}>
-          {t(
-            "affiliate.intro",
-            "Every time someone uses any Riftn revenue-generating feature, you earn residually and perpetually.",
-          )}
-        </Text>
-        <AffiliateGuideCard autoOpen={guideRequested} />
-        </PageSection>
-
-        {/* Invite link */}
-        <PageSection title={t("affiliate.yourLink", "Your invite link")}>
-          <Text style={[styles.cardSub, styles.sectionSub]}>
-            {t("affiliate.yourLinkSub", {
-              defaultValue:
-                "Share anywhere. You earn {{l1}}% of every dollar your invites ever spend on Riftn, plus {{l2}}% from everyone they invite.",
-              l1: AFFILIATE_L1_COMMISSION_PCT,
-              l2: AFFILIATE_L2_COMMISSION_PCT,
-            })}
-          </Text>
-
           {loading ? (
             <SkeletonBlock style={styles.linkSkeleton} />
           ) : stats?.code ? (
             <>
-              <Pressable
-                style={styles.linkBox}
-                onPress={onCopy}
-                accessibilityRole="button"
-                accessibilityLabel={inviteLink}
-                accessibilityHint={t("affiliate.copyHint")}
-              >
-                <Text style={styles.linkText} numberOfLines={1}>
-                  {inviteLink}
-                </Text>
-                <Icon name="Copy" size={15} color="#A1A1AA" />
+              <View style={styles.formatRow}>
+                {formats.map(([value, label]) => (
+                  <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: format === value && !showQr && !showPreview }}
+                    onPress={() => { setShowQr(false); setShowPreview(false); setFormat(value); }}
+                    style={[styles.smallAction, format === value && !showQr && !showPreview && styles.activeFormat]}>
+                    <Text style={styles.secondaryBtnText}>{label}</Text>
+                  </Pressable>
+                ))}
+                {!showPreview && !showQr && imgLoaded && !imgFailed && (
+                  <Pressable accessibilityRole="button" style={styles.smallAction} onPress={() => void savePass()} disabled={savingImage}>
+                    {savingImage ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
+                      <Text style={styles.secondaryBtnText}>{_copy("copy.58e909c0f4cc", { defaultValue: "Save image" })}</Text>
+                    )}
+                  </Pressable>
+                )}
+              </View>
+              <Pressable onPress={onCopy} accessibilityRole="button" accessibilityLabel={inviteLink} accessibilityHint={t("affiliate.copyHint")}>
+                <Text style={styles.shortLink} numberOfLines={1} adjustsFontSizeToFit>riftn.com/r/{stats.code}</Text>
               </Pressable>
               <View style={styles.linkActions}>
                 <Pressable style={styles.secondaryBtn} onPress={onCopy}>
@@ -436,13 +498,19 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
                   <Text style={styles.primaryBtnText}>{t("affiliate.share", "Share")}</Text>
                 </Pressable>
               </View>
-              <DeepLinkBuilder inviteLink={inviteLink} />
             </>
-          ) : (
-            <Text style={styles.cardSub}>
-              {t("affiliate.noCode", "Could not generate a code. Pull down to refresh.")}
+          ) : null}
+          <Pressable style={styles.earnings} accessibilityRole="button" accessibilityState={{ expanded: showEarnings }}
+            onPress={() => setShowEarnings((value) => !value)}>
+            <Text style={styles.earningsLabel}>
+              {t("affiliate.headline", { l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })}
             </Text>
-          )}
+            {showEarnings && <Text style={styles.intro}>{t("affiliate.intro")}</Text>}
+          </Pressable>
+        </PageSection>
+        <PageSection>
+          <AffiliateGuideCard autoOpen={guideRequested} />
+          {stats?.code && <DeepLinkBuilder inviteLink={inviteLink} />}
           <PodcasterKitRow />
         </PageSection>
 
@@ -512,6 +580,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
         <Text style={styles.statNote}>{t("affiliate.selfVisitsExcluded")}</Text>
         </PageSection>
 
+        <View onLayout={(event) => { editorY.current = event.nativeEvent.layout.y; }} />
         <PageSection title={t("affiliate.customizeTitle")}>
           <Text style={[styles.cardSub, styles.sectionSub]}>{t("affiliate.customizeSub")}</Text>
 
@@ -602,19 +671,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
             </View>
           )}
 
-          <View className="dark-surface" style={styles.preview}>
-            <Text style={styles.previewLabel}>{t("affiliate.livePreview")}</Text>
-            <Text style={styles.previewHeadline}>{landing.headline || DEFAULT_AFFILIATE_LANDING.headline}</Text>
-            <Text style={styles.previewMessage}>{landing.message || DEFAULT_AFFILIATE_LANDING.message}</Text>
-            {landingCtas.length > 0 && (
-              <View style={styles.ctaChips}>
-                {landingCtas.map((c, i) => (
-                  <View key={i} style={styles.ctaChip}><Text style={styles.ctaChipText}>{c.label || "…"}</Text></View>
-                ))}
-              </View>
-            )}
-            <View style={styles.previewButton}><Text style={styles.previewButtonText}>{landing.ctaLabel || DEFAULT_AFFILIATE_LANDING.ctaLabel}</Text></View>
-          </View>
+          {landingPreview}
 
           <View style={styles.linkActions}>
             <Pressable style={styles.secondaryBtn} onPress={() => setLanding(DEFAULT_AFFILIATE_LANDING)}>
@@ -812,8 +869,21 @@ const styles = StyleSheet.create({
     backgroundColor: "#0A0A0A",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.10)",
-    marginBottom: 16,
+    alignSelf: "center",
+    marginBottom: 8,
   },
+  headerActions: { flexDirection: "row", alignItems: "center" },
+  smallAction: { minHeight: 42, justifyContent: "center", paddingHorizontal: 10, borderRadius: 22 },
+  activeFormat: { backgroundColor: "rgba(255,255,255,0.12)" },
+  formatRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", marginVertical: 4 },
+  shortLink: { textAlign: "center", color: "#D4D4D8", fontSize: 14, fontWeight: "500", paddingVertical: 8 },
+  earnings: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(255,255,255,0.15)", marginTop: 16, paddingTop: 12 },
+  earningsLabel: { color: "#E4E4E7", fontSize: 13, fontWeight: "600", lineHeight: 19 },
+  square: { aspectRatio: 1, maxWidth: 440 },
+  story: { aspectRatio: 9 / 16, maxWidth: 248 },
+  expandedQr: { aspectRatio: 1, maxWidth: 320 },
+  qr: { ...StyleSheet.absoluteFillObject, backgroundColor: "#FFFFFF" },
+  welcomeImage: { width: "100%", aspectRatio: 5 / 2, borderRadius: 12, marginTop: 14 },
   shareImagePlaceholder: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
@@ -822,7 +892,6 @@ const styles = StyleSheet.create({
   },
   shareImageMessage: { textAlign: "center", paddingHorizontal: 16, marginTop: 0 },
 
-  headline: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", lineHeight: 27 },
   intro: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, marginTop: 6 },
 
   fieldLabel: { color: "#A1A1AA", fontSize: 12, fontWeight: "600", marginTop: 14, marginBottom: 6 },
@@ -874,17 +943,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.08)",
     marginTop: 14,
   },
-  linkBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: "rgba(255,255,255,0.07)",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    marginTop: 14,
-  },
-  linkText: { flex: 1, color: "#FFFFFF", fontSize: 13 },
   linkActions: { flexDirection: "row", gap: 8, marginTop: 10 },
   secondaryBtn: {
     flex: 1,

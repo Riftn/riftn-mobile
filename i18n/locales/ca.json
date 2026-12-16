@@ -5031,6 +5031,7 @@
     "requestOptions": "Opcions de sol·licitud",
     "deviceInfoNoErrors": "Cap",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} publicades ({{sp}}) · {{votes}} vots positius ({{vp}}) · {{comments}} comentaris ({{cp}}) · {{replies}} respostes a Build ({{rp}})",
       "commentCap": "Els comentaris poden sumar fins a {{n}} punts per període. Les respostes a Build també compten, fins a {{r}} punts per Build.",
       "showEveryone_other": "Mostra tots els constructors {{count}}",
       "showEveryone_one": "Mostra el constructor {{count}}",

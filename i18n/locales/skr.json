@@ -5044,6 +5044,7 @@
     "requestOptions": "درخواست آپشن",
     "deviceInfoNoErrors": "کوئی نئیں",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} شائع شدہ ({{sp}}) · {{votes}} اپ ووٹ ({{vp}}) · {{comments}} تبصرے ({{cp}}) · {{replies}} Build جوابات ({{rp}})",
       "commentCap": "تبصرے ہر وقفے وچ {{n}} تک پوائنٹ حاصل کرسن۔ بلڈ دے جواب شمار کرکے، ہر بلڈ اُتے {{r}} تک پوائنٹ حاصل کرو۔",
       "showEveryone_other": "سارے {{count}} بنانے آلے وکھاؤ",
       "showEveryone_one": "{{count}} بلڈر وکھاؤ",

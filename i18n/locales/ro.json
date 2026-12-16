@@ -5064,6 +5064,7 @@
     "requestOptions": "Opțiuni de solicitare",
     "deviceInfoNoErrors": "Niciuna",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} publicate ({{sp}}) · {{votes}} voturi pozitive ({{vp}}) · {{comments}} comentarii ({{cp}}) · {{replies}} răspunsuri Build ({{rp}})",
       "commentCap": "Comentariile aduc până la {{n}} de puncte pe perioadă. Răspunsurile de tip Build se adaugă la acestea, până la {{r}} puncte per Build.",
       "showEveryone_other": "Afișează toți constructorii {{count}}",
       "showEveryone_one": "Afișează {{count}} constructor",

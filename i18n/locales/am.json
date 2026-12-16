@@ -5029,6 +5029,7 @@
     "requestOptions": "የጥያቄ አማራጮች",
     "deviceInfoNoErrors": "ምንም",
     "topBuilders": {
+      "splitBreakdown": "{{shipped}} የተለቀቁ ({{sp}}) · {{votes}} ድጋፍ ድምጾች ({{vp}}) · {{comments}} አስተያየቶች ({{cp}}) · {{replies}} የBuild ምላሾች ({{rp}})",
       "commentCap": "አስተያየቶች በየወቅቱ እስከ {{n}} ነጥብ ያስገኛሉ። የBuild ምላሾች በተጨማሪ ይቆጠራሉ፤ ለእያንዳንዱ Build እስከ {{r}} ነጥብ።",
       "showEveryone_other": "ሁሉንም {{count}} ገንቢዎች አሳይ",
       "showEveryone_one": "{{count}} ገንቢን አሳይ",

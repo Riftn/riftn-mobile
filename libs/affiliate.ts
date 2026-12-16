@@ -199,12 +199,26 @@ export function inviteLinkTag(name: string | null | undefined): string {
   return h.toString(36).padStart(4, "0").slice(-4);
 }
 
-export function buildInviteLink(code: string, name?: string | null): string {
-  const tag = inviteLinkTag(name);
+export type InviteLayout = "wide" | "square" | "story";
+
+export function getAffiliateShareImageUrl(code: string, layout: InviteLayout | "welcome" = "wide", version = "1"): string {
+  return `https://riftn.com/_og/invite/v1/${encodeURIComponent(code.toUpperCase())}/${layout}.png?v=${encodeURIComponent(version)}`;
+}
+
+/** Only a short revision travels with the link. The server resolves both images from the code. */
+export function inviteProfileTag(name: string | null | undefined, profile: unknown) {
+  const user = profile as { username?: string; avatarImageUrl?: string; coverImageUrl?: string; avatarUrl?: string; coverUrl?: string } | null;
+  return "g1" + inviteLinkTag(name) + inviteLinkTag([user?.username, user?.avatarImageUrl || user?.avatarUrl, user?.coverImageUrl || user?.coverUrl].join("|"));
+}
+
+export function buildInviteLink(code: string, name?: string | null, profile?: unknown): string {
+  const tag = profile === undefined ? inviteLinkTag(name) : inviteProfileTag(name, profile);
   return tag ? `https://riftn.com/r/${code}?n=${tag}` : `https://riftn.com/r/${code}`;
 }
 
-export function buildInviteMessage(code: string, link: string): string {
+export function buildInviteMessage(code: string, link: string, message?: string | null): string {
+  const note = ownLandingMessage(message);
+  if (note) return `${note}\n\n${link}`;
   return `${_translateCopy("copy.3cb89ca24818", { defaultValue: "Use invite code {{value1}} to join Riftn — the decentralised creator network for video, music, social, jobs and Web3.", value1: code })}\n\n${link}`;
 }
 
