@@ -80,6 +80,7 @@ export interface ChatActivity {
 export interface ChatHoldLayout { x: number; y: number; width: number; height: number }
 
 interface LiveViewerChatProps {
+  fillPanel?: boolean;
   /**
    * A long press on a line: Translate / Show original when the line is in
    * another language, plus the moderation actions for the stream's creator
@@ -448,7 +449,7 @@ const FlightLand = memo(function FlightLand({ flight, children }: { flight: Flig
   );
 });
 
-const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, holding = false, myAddress, onShowReactors, highlightId = null }) => {
+const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, holding = false, myAddress, onShowReactors, highlightId = null, fillPanel }) => {
   const listRef = useRef<FlatList<ChatActivity> | null>(null);
   const { showUserProfile } = useUserProfileSheet();
 
@@ -557,7 +558,7 @@ const LiveViewerChat: React.FC<LiveViewerChatProps> = ({ activities, onHold, hol
        only ever covering more of the stream with nothing in it. */
     /* Shrinks rather than pushing the reply box off the bottom when the
        keyboard lifts the bar and the screen runs out of room. */
-    <ReactionArrivalScope style={{ height: 220, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
+    <ReactionArrivalScope style={fillPanel ? { flex: 1, minHeight: 0 } : { height: 220, flexShrink: 1, minHeight: 0 }} pointerEvents="box-none">
       <FlatList
         ref={listRef}
         data={reversed}
