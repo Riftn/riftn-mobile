@@ -24,7 +24,8 @@ async function legacyEndingBoundary(video, logo, draw, signal) {
   actual.width = expected.width = width; actual.height = expected.height = height;
   const a = actual.getContext("2d", { willReadFrequently: true }), e = expected.getContext("2d", { willReadFrequently: true });
   const boundary = video.duration - 2.2;
-  for (const time of [0.5, 1.6]) {
+  // Both endings share the spin. After that the portrait is creator-specific.
+  for (const time of [0.5, 0.22]) {
     signal?.throwIfAborted();
     await new Promise((resolve, reject) => {
       const finish = (error) => {
@@ -41,8 +42,13 @@ async function legacyEndingBoundary(video, logo, draw, signal) {
       if (signal?.aborted) aborted();
     });
     a.drawImage(video, 0, 0, width, height);
-    draw(e, width, height, time, "", logo);
-    if (!endingPixelsMatch(a.getImageData(0, 0, width, height).data, e.getImageData(0, 0, width, height).data, width, height)) return null;
+    const pixels = a.getImageData(0, 0, width, height).data;
+    // Transcoding can shift the rapid middle of the spin by one frame.
+    const offsets = time === 0.5 ? [0, -1 / 60, 1 / 60, -1 / 30, 1 / 30] : [0];
+    if (!offsets.some(offset => {
+      draw(e, width, height, time + offset, "", logo);
+      return endingPixelsMatch(pixels, e.getImageData(0, 0, width, height).data, width, height);
+    })) return null;
   }
   return boundary;
 }`;
