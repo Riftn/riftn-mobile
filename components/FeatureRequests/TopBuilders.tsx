@@ -79,7 +79,7 @@ function PointsInfo({ shippedColor }: { shippedColor: string }) {
               <Text style={styles.infoText}>{label}</Text>
             </View>
           ))}
-          <Text style={styles.infoCap}>{t("features.topBuilders.discussionCap", "Comments and replies together earn up to {{n}} points per period.", { n: COMMENT_CAP * COMMENT_POINTS })}</Text>
+          <Text style={styles.infoCap}>{t("features.topBuilders.commentCap", "Comments earn up to {{n}} points per period. Build replies count on top, up to {{r}} points per Build.", { n: COMMENT_CAP * COMMENT_POINTS, r: REPLY_CAP * REPLY_POINTS })}</Text>
         </DraggableSheet>
         </GestureHandlerRootView>
       </Modal>

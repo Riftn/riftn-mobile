@@ -1,8 +1,9 @@
+import { resolvePostTarget } from '../libs/resolve-post-target';
 import { supabase } from './supabase';
 import { withWalletHeader } from '../libs/supabase-wallet-client';
 import { ensureWalletSession } from '../libs/wallet-session';
-import { getNFT, resolveNewPost } from './nft.service';
-import { communityPostTarget, validCommunityPostId, type CommunityPostShare } from '../libs/community-posts-core';
+import { getNFT } from './nft.service';
+import { validCommunityPostId, type CommunityPostShare } from '../libs/community-posts-core';
 
 export async function listCommunityPostShares(communityId:string,wallet:string|null,page:number,size:number) {
   if (wallet) await ensureWalletSession(wallet);
@@ -14,9 +15,7 @@ export async function listCommunityPostShares(communityId:string,wallet:string|n
   return (data??[]) as CommunityPostShare[];
 }
 export async function addCommunityPost(communityId:string,wallet:string,input:string) {
-  const link=communityPostTarget(input.trim());
-  let id=link?.tokenId??null;
-  if(!id && link?.newPostId) id=validCommunityPostId((await resolveNewPost(link.newPostId))?.tokenId);
+  const id = await resolvePostTarget(input);
   if(!id) throw new Error('invalidLink');
   const {result:post}=await getNFT(id);
   if(validCommunityPostId(post?.tokenId)!==id) throw new Error('unavailable');
