@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} səssizə alındı. Onu daşıyan paylaşımlar lentlərinizdən gizlədilir.", "muteHint": "Bu teqli paylaşımları lentlərinizdən gizlədin. İstənilən vaxt Səssiz sözlər bölməsində geri qaytarın.", "mute": "{{topic}} səssizə al", "fewerHint": "Bu paylaşımı gizlət və bənzərlərini daha az gör", "fewer": "Buna bənzər daha az", "moreDone": "Aydındır. {{topic}} haqqında daha çox paylaşım görəcəksiniz.", "moreCreatorHint": "{{name}} istifadəçisini izləyin", "moreTopicHint": "Paylaşımları İzlədiklərim lentinizə çatsın deyə {{topic}} mövzusunu izləyin", "more": "Buna bənzər daha çox", "tuneTitle": "Lentinizi tənzimləyin", "reasonDiscover": "İzlədiklərinizdən başqa yaradıcılar tapmağınıza kömək üçün buradadır.", "reasonRecent": "Son bir gündə paylaşılıb.", "reasonNewCreator": "İnsanların kəşf etməsinə kömək etdiyimiz yeni yaradıcıdandır.", "reasonPopular": "Çox insan onu bəyənir və şərh yazır.", "reasonTopic": "{{topic}} haqqındadır.", "reasonFollowedTag": "{{topic}} mövzusunu izləyirsiniz.", "reasonFollowing": "{{name}} istifadəçisini izləyirsiniz.", "reasonBoosted": "Təşviq edilib: kimsə onu daha çox insana göstərmək üçün ödəyib.", "subtitle": "Bu paylaşımın lentinizdə olmasının əsas səbəbləri.", "title": "Bunu niyə görürəm?", "menu": "Bunu niyə görürəm?"},
   "collected": {
     "removeShown": "{{name}}-ı pul kisəndən çıxar",
     "oldestFirst": "Ən köhnələr əvvəl",
@@ -8067,6 +8068,7 @@
     "noVoice": "Cihazınızda bu dil üçün səs yoxdur."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Alovlanır", "buzzing": "Coşqulu", "warming": "Qızışır", "quiet": "Sakit", "title": "İzdiham enerjisi"},
     "lowerHand": "Əlini aşağı sal",
     "raiseHand": "Əlini qaldır",
     "join": "Qoşul",

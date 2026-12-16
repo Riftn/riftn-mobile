@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "已靜音 {{topic}}。有佢嘅帖文已喺你嘅動態隱藏。", "muteHint": "喺你嘅動態隱藏有呢個標籤嘅帖文。隨時可以喺已靜音字詞度復原。", "mute": "靜音 {{topic}}", "fewerHint": "隱藏呢個帖文，少啲睇類似內容", "fewer": "少啲呢類內容", "moreDone": "收到。你會見到更多關於 {{topic}} 嘅帖文。", "moreCreatorHint": "追蹤 {{name}}", "moreTopicHint": "追蹤 {{topic}}，等相關帖文出現喺你嘅追蹤動態", "more": "多啲呢類內容", "tuneTitle": "調整你嘅動態", "reasonDiscover": "佢喺度係幫你搵到你追蹤以外嘅創作者。", "reasonRecent": "佢喺過去一日內發佈。", "reasonNewCreator": "佢嚟自一位我哋幫大家發掘嘅新創作者。", "reasonPopular": "好多人讚好同留言。", "reasonTopic": "佢係關於 {{topic}} 嘅。", "reasonFollowedTag": "你追蹤咗 {{topic}}。", "reasonFollowing": "你追蹤咗 {{name}}。", "reasonBoosted": "佢係推廣咗嘅：有人俾錢等更多人睇到。", "subtitle": "呢個帖文喺你動態入面嘅主要原因。", "title": "點解我會見到呢個？", "menu": "點解我會見到呢個？"},
   "collected": {
     "removeShown": "將 {{name}} 從你個銀包拎走",
     "oldestFirst": "最舊排喺最前",
@@ -8087,6 +8088,7 @@
     "noVoice": "你部機冇呢種語言嘅語音。"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "爆晒", "buzzing": "好熱鬧", "warming": "熱緊", "quiet": "靜", "title": "現場氣氛"},
     "lowerHand": "放低隻手",
     "raiseHand": "舉起隻手",
     "join": "加入",

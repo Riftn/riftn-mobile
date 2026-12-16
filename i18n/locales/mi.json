@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "Kua whakangūngia a {{topic}}. Kua hunaia ngā pānui me tēnei i ō whāngai.", "muteHint": "Hunaia ngā pānui me tēnei tūtohu i ō whāngai. Wetekina i ngā wā katoa i ngā Kupu whakangū.", "mute": "Whakangū i a {{topic}}", "fewerHint": "Hunaia tēnei pānui, kia iti iho ngā mea pēnei", "fewer": "Kia iti iho ngā mea pēnei", "moreDone": "Kua mārama. Ka kite koe i ētahi atu pānui mō {{topic}}.", "moreCreatorHint": "Whāia a {{name}}", "moreTopicHint": "Whāia a {{topic}} kia tae ōna pānui ki tō whāngai Whāia", "more": "Ētahi atu pēnei", "tuneTitle": "Whakaritea tō whāngai", "reasonDiscover": "Kei konei hei āwhina i a koe ki te kimi kaihanga i tua atu i ō whāia.", "reasonRecent": "I whakairia i te rā kua hipa.", "reasonNewCreator": "Nō tētahi kaihanga hou e āwhina ana mātou kia kitea e te tangata.", "reasonPopular": "He tokomaha e pai ana, e tākupu ana ki tēnei.", "reasonTopic": "Mō {{topic}} tēnei.", "reasonFollowedTag": "Kei te whai koe i a {{topic}}.", "reasonFollowing": "Kei te whai koe i a {{name}}.", "reasonBoosted": "Kua whakatairangatia: i utu tētahi kia kitea e te tokomaha atu.", "subtitle": "Ngā take matua i tēnei pānui i tō whāngai.", "title": "He aha au i kite ai i tēnei?", "menu": "He aha au i kite ai i tēnei?"},
   "collected": {
     "removeShown": "Tangohia a {{name}} i tō pūtea",
     "oldestFirst": "Ko te mea tawhito rawa ki mua",
@@ -8085,6 +8086,7 @@
     "noVoice": "Kāore he reo i tō pūrere mō tēnei reo."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "E kā ana", "buzzing": "E hihiko ana", "warming": "E mahana haere ana", "quiet": "Mārie", "title": "Te kaha o te mano"},
     "lowerHand": "Whakahekea te ringa",
     "raiseHand": "Whakaarahia te ringa",
     "join": "Hono atu",

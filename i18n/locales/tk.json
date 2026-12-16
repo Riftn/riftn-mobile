@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} sessiz edildi. Ony öz içine alýan ýazgylar lentalaryňyzdan gizlendi.", "muteHint": "Bu tegli ýazgylary lentalaryňyzdan gizläň. Islän wagtyňyz Sessiz sözlerde yzyna gaýtaryň.", "mute": "{{topic}} sessiz et", "fewerHint": "Bu ýazgyny gizläň we meňzeşlerini azrak görüň", "fewer": "Şuňa meňzeşi azrak", "moreDone": "Düşnükli. {{topic}} barada köpräk ýazgy görersiňiz.", "moreCreatorHint": "{{name}} yzarla", "moreTopicHint": "Ýazgylary Yzarlanýanlar lentaňyza gelmegi üçin {{topic}} yzarlaň", "more": "Şuňa meňzeşi köpräk", "tuneTitle": "Lentaňyzy sazlaň", "reasonDiscover": "Ol size yzarlaýanlaryňyzdan başga döredijileri tapmaga kömek etmek üçin şu ýerde.", "reasonRecent": "Ol soňky bir günde ýerleşdirildi.", "reasonNewCreator": "Ol adamlara tapmaga kömek edýän täze döredijimizden.", "reasonPopular": "Köp adam ony halaýar we teswir ýazýar.", "reasonTopic": "Ol {{topic}} barada.", "reasonFollowedTag": "Siz {{topic}} yzarlaýarsyňyz.", "reasonFollowing": "Siz {{name}} yzarlaýarsyňyz.", "reasonBoosted": "Ol öňe sürülýär: kimdir biri ony köp adama görkezmek üçin töledi.", "subtitle": "Bu ýazgynyň lentaňyzda bolmagynyň esasy sebäpleri.", "title": "Näme üçin muny görýärin?", "menu": "Näme üçin muny görýärin?"},
   "collected": {
     "removeShown": "{{name}}-y gapjygyňyzdan aýyryň",
     "oldestFirst": "Ilki iň köne",
@@ -8082,6 +8083,7 @@
     "noVoice": "Enjamyňyzda bu dil üçin ses ýok."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ot ýaly", "buzzing": "Joşýar", "warming": "Gyzyşýar", "quiet": "Asuda", "title": "Mähelläniň energiýasy"},
     "lowerHand": "Elini aşak düşür",
     "raiseHand": "Elini galdyr",
     "join": "Goşul",

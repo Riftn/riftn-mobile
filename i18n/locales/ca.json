@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} silenciat. Les publicacions que el contenen s'amaguen dels teus feeds.", "muteHint": "Amaga dels teus feeds les publicacions amb aquesta etiqueta. Desfés-ho quan vulguis a Paraules silenciades.", "mute": "Silencia {{topic}}", "fewerHint": "Amaga aquesta publicació i mostra'n menys de semblants", "fewer": "Menys com aquesta", "moreDone": "Entesos. Veuràs més publicacions sobre {{topic}}.", "moreCreatorHint": "Segueix {{name}}", "moreTopicHint": "Segueix {{topic}} perquè les seves publicacions arribin al teu feed de Seguits", "more": "Més com aquesta", "tuneTitle": "Ajusta el teu feed", "reasonDiscover": "És aquí per ajudar-te a trobar creadors més enllà dels que segueixes.", "reasonRecent": "Es va publicar durant l'últim dia.", "reasonNewCreator": "És d'un creador nou que ajudem la gent a descobrir.", "reasonPopular": "Molta gent li dona m'agrada i la comenta.", "reasonTopic": "Tracta sobre {{topic}}.", "reasonFollowedTag": "Segueixes {{topic}}.", "reasonFollowing": "Segueixes {{name}}.", "reasonBoosted": "Està promocionada: algú ha pagat per mostrar-la a més gent.", "subtitle": "Els motius principals pels quals aquesta publicació és al teu feed.", "title": "Per què veig això?", "menu": "Per què veig això?"},
   "collected": {
     "removeShown": "Treu {{name}} de la teva cartera",
     "oldestFirst": "El més antic primer",
@@ -8067,6 +8068,7 @@
     "noVoice": "El teu dispositiu no té cap veu per a aquest idioma."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Que crema", "buzzing": "Animat", "warming": "S'escalfa", "quiet": "Tranquil", "title": "Energia del públic"},
     "lowerHand": "Baixa la mà",
     "raiseHand": "Aixeca la mà",
     "join": "Uneix-te",

@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} waa la aamusiiyay. Qoraallada leh waa laga qariyay quudintaada.", "muteHint": "Ka qari quudintaada qoraallada leh calaamaddan. Dib u celi wakhti kasta gudaha Erayada la aamusiiyay.", "mute": "Aamusii {{topic}}", "fewerHint": "Qari qoraalkan oo arag kuwo la mid ah oo yar", "fewer": "Kuwo kan oo kale yar", "moreDone": "Waa la fahmay. Waxaad arki doontaa qoraallo badan oo ku saabsan {{topic}}.", "moreCreatorHint": "Raac {{name}}", "moreTopicHint": "Raac {{topic}} si qoraalladiisu u gaaraan quudintaada La raaco", "more": "Kuwo kan oo kale badan", "tuneTitle": "Hagaaji quudintaada", "reasonDiscover": "Waxay halkan u joogtaa inay kaa caawiso helitaanka abuurayaal ka baxsan kuwa aad raacdo.", "reasonRecent": "Waxaa la dhigay maalintii la soo dhaafay.", "reasonNewCreator": "Waxay ka timid abuure cusub oo aan dadka ka caawinayno inay helaan.", "reasonPopular": "Dad badan ayaa jecel oo faallo ka bixinaya.", "reasonTopic": "Waxay ku saabsan tahay {{topic}}.", "reasonFollowedTag": "Waxaad raacdaa {{topic}}.", "reasonFollowing": "Waxaad raacdaa {{name}}.", "reasonBoosted": "Waa la xoojiyay: qof ayaa lacag bixiyay si dad badan loogu tuso.", "subtitle": "Sababaha ugu muhiimsan ee qoraalkani quudintaada ugu jiro.", "title": "Maxaan tan u arkaa?", "menu": "Maxaan tan u arkaa?"},
   "collected": {
     "removeShown": "{{name}} ka saar boorsadaada",
     "oldestFirst": "Kuwa ugu da’da weyn marka hore",
@@ -8083,6 +8084,7 @@
     "noVoice": "Qalabkaagu ma laha cod luqaddan."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Dab ah", "buzzing": "Firfircoon", "warming": "Kululaanaya", "quiet": "Aamusan", "title": "Tamarta dadweynaha"},
     "lowerHand": "Gacanta hoos u dhig",
     "raiseHand": "Gacanta kor u qaad",
     "join": "Ku biir",

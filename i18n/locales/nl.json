@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} gedempt. Berichten ermee zijn verborgen in je feeds.", "muteHint": "Verberg berichten met deze tag in je feeds. Altijd ongedaan te maken bij Gedempte woorden.", "mute": "{{topic}} dempen", "fewerHint": "Verberg dit bericht en zie er minder van", "fewer": "Minder zoals dit", "moreDone": "Begrepen. Je ziet meer berichten over {{topic}}.", "moreCreatorHint": "Volg {{name}}", "moreTopicHint": "Volg {{topic}} zodat berichten erover in je Volgend-feed komen", "more": "Meer zoals dit", "tuneTitle": "Je feed afstemmen", "reasonDiscover": "Het staat hier om je te helpen makers te vinden buiten degenen die je volgt.", "reasonRecent": "Het is in de afgelopen dag geplaatst.", "reasonNewCreator": "Het komt van een nieuwere maker die we mensen helpen ontdekken.", "reasonPopular": "Veel mensen liken en reageren erop.", "reasonTopic": "Het gaat over {{topic}}.", "reasonFollowedTag": "Je volgt {{topic}}.", "reasonFollowing": "Je volgt {{name}}.", "reasonBoosted": "Het is geboost: iemand heeft betaald om het aan meer mensen te tonen.", "subtitle": "De belangrijkste redenen dat dit bericht in je feed staat.", "title": "Waarom zie ik dit?", "menu": "Waarom zie ik dit?"},
   "downloads": {
     "title": "Downloads",
     "saving": "„{{title}}” opslaan",
@@ -7622,6 +7623,7 @@
     "noVoice": "Je apparaat heeft geen stem voor deze taal."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "In vuur en vlam", "buzzing": "Bruisend", "warming": "Warmt op", "quiet": "Rustig", "title": "Publieksenergie"},
     "lowerHand": "Hand omlaag",
     "raiseHand": "Hand omhoog",
     "join": "Deelnemen",

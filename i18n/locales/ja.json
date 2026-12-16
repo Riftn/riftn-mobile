@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}}をミュートしました。このタグの投稿はフィードに表示されません。", "muteHint": "このタグの投稿をフィードから非表示にします。ミュートしたワードからいつでも元に戻せます。", "mute": "{{topic}}をミュート", "fewerHint": "この投稿を非表示にして、似た投稿を減らします", "fewer": "このような投稿を減らす", "moreDone": "了解しました。{{topic}}に関する投稿が増えます。", "moreCreatorHint": "{{name}}さんをフォロー", "moreTopicHint": "{{topic}}をフォローすると、その投稿がフォロー中フィードに届きます", "more": "このような投稿を増やす", "tuneTitle": "フィードを調整", "reasonDiscover": "フォロー中以外のクリエイターを見つけるお手伝いとして表示しています。", "reasonRecent": "過去1日以内に投稿されました。", "reasonNewCreator": "より多くの人に知ってもらえるよう応援している新しいクリエイターの投稿です。", "reasonPopular": "多くの人がいいねやコメントをしています。", "reasonTopic": "{{topic}}に関する投稿です。", "reasonFollowedTag": "{{topic}}をフォローしています。", "reasonFollowing": "{{name}}さんをフォローしています。", "reasonBoosted": "プロモーション中です：より多くの人に表示するために誰かが料金を支払いました。", "subtitle": "この投稿があなたのフィードに表示されている主な理由です。", "title": "この投稿が表示される理由", "menu": "この投稿が表示される理由"},
   "collected": {
     "removeShown": "ウォレットから {{name}} を取り出す",
     "oldestFirst": "古い順",
@@ -8038,6 +8039,7 @@
     "filedOn": "{{date}} に作成"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "大盛況", "buzzing": "にぎやか", "warming": "盛り上がり中", "quiet": "静か", "title": "会場の熱気"},
     "lowerHand": "手を下げる",
     "raiseHand": "手を挙げる",
     "join": "参加する",

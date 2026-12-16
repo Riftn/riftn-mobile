@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} upallachisqa. Paywan qillqakunaqa feed-niykikunamanta pakasqa kachkan.", "muteHint": "Kay tag-niyuq qillqakunata feed-niykikunamanta pakay. Upallachisqa simikunapi ima pachapas kutichiy.", "mute": "{{topic}}-ta upallachiy", "fewerHint": "Kay qillqata pakay hinaspa kay hinakunata pisita rikuy", "fewer": "Kay hinata pisi", "moreDone": "Allinmi. {{topic}}-manta aswan qillqakunata rikunki.", "moreCreatorHint": "{{name}}-ta qatikuy", "moreTopicHint": "{{topic}}-ta qatikuy qillqankuna Qatikusqayki feed-man chayananpaq", "more": "Kay hinata aswan", "tuneTitle": "Feed-niykita allichay", "reasonDiscover": "Kaypim kachkan qatikusqaykikuna hawa ruraqkunata tarinaykipaq.", "reasonRecent": "Qayna p'unchawpi churasqa karqa.", "reasonNewCreator": "Musuq ruraqmantam, paytaqa runakunata tarinankupaq yanapachkanchik.", "reasonPopular": "Achka runakunam munanku hinaspa rimarinku.", "reasonTopic": "{{topic}}-manta rimachkan.", "reasonFollowedTag": "{{topic}}-ta qatikunki.", "reasonFollowing": "{{name}}-ta qatikunki.", "reasonBoosted": "Kallpachasqam: pipas qullqita qurqa aswan runakunaman rikuchinanpaq.", "subtitle": "Kay qillqa feed-niykipi kasqanpa hatun imarayku.", "title": "¿Imaraq kayta rikuchkani?", "menu": "¿Imaraq kayta rikuchkani?"},
   "collected": {
     "removeShown": "Qullqi qipiykimanta {{name}} hurquy",
     "oldestFirst": "Unay kaqkuna ñawpaqpi",
@@ -8116,6 +8117,7 @@
     "noVoice": "Antaykiqa manam kay simipaq kunkayuqchu."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ninapi", "buzzing": "Kusikuypi", "warming": "Q'uñirichkan", "quiet": "Upallalla", "title": "Runakunap kallpan"},
     "lowerHand": "Makita uraykachiy",
     "raiseHand": "Makita wichaykachiy",
     "join": "Yaykuy",

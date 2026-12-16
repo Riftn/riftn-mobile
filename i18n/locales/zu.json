@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "I-{{topic}} ithulisiwe. Okuthunyelwe okunayo kufihliwe kuziphakelo zakho.", "muteHint": "Fihla okuthunyelwe okunalo leli thegi kuziphakelo zakho. Hlehlisa noma nini kumagama Athulisiwe.", "mute": "Thulisa i-{{topic}}", "fewerHint": "Fihla lokhu okuthunyelwe futhi ubone okuncane okufana nakho", "fewer": "Okuncane okufana nalokhu", "moreDone": "Kulungile. Uzobona okuthunyelwe okwengeziwe mayelana ne-{{topic}}.", "moreCreatorHint": "Landela u-{{name}}", "moreTopicHint": "Landela i-{{topic}} ukuze okuthunyelwe kwayo kufike kuphakelo lwakho Lokulandelayo", "more": "Okunye okufana nalokhu", "tuneTitle": "Lungisa uphakelo lwakho", "reasonDiscover": "Kulapha ukukusiza ukuthola abadali ngaphezu kwalabo obalandelayo.", "reasonRecent": "Kuthunyelwe phakathi nosuku olwedlule.", "reasonNewCreator": "Kuvela kumdali omusha esisiza abantu ukuthi bamthole.", "reasonPopular": "Abantu abaningi bayakuthanda futhi bayaphawula.", "reasonTopic": "Kumayelana ne-{{topic}}.", "reasonFollowedTag": "Ulandela i-{{topic}}.", "reasonFollowing": "Ulandela u-{{name}}.", "reasonBoosted": "Kukhuthaziwe: othile ukhokhele ukuze kuboniswe abantu abaningi.", "subtitle": "Izizathu eziyinhloko zokuthi lokhu okuthunyelwe kukuphakelo lwakho.", "title": "Kungani ngibona lokhu?", "menu": "Kungani ngibona lokhu?"},
   "collected": {
     "removeShown": "Susa i-{{name}} esikhwameni sakho semali",
     "oldestFirst": "Okudala kakhulu kuqala",
@@ -8098,6 +8099,7 @@
     "noVoice": "Idivayisi yakho ayinalo izwi lalolu limi."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Kuvutha", "buzzing": "Kuyagubha", "warming": "Kuyashisa kancane", "quiet": "Kuthule", "title": "Amandla esixuku"},
     "lowerHand": "Yehlisa isandla",
     "raiseHand": "Phakamisa isandla",
     "join": "Joyina",

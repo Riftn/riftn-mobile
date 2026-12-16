@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "已屏蔽 {{topic}}。带有它的帖子已从你的动态中隐藏。", "muteHint": "在你的动态中隐藏带有此标签的帖子。可随时在“屏蔽词”中撤销。", "mute": "屏蔽 {{topic}}", "fewerHint": "隐藏这条帖子，并减少类似内容", "fewer": "减少类似内容", "moreDone": "知道了。你会看到更多关于 {{topic}} 的帖子。", "moreCreatorHint": "关注 {{name}}", "moreTopicHint": "关注 {{topic}}，让相关帖子出现在你的关注动态中", "more": "更多类似内容", "tuneTitle": "调整你的动态", "reasonDiscover": "它可以帮助你发现关注列表之外的创作者。", "reasonRecent": "它发布于过去一天内。", "reasonNewCreator": "它来自一位我们正在帮助大家发现的新创作者。", "reasonPopular": "很多人在点赞和评论它。", "reasonTopic": "它与 {{topic}} 有关。", "reasonFollowedTag": "你关注了 {{topic}}。", "reasonFollowing": "你关注了 {{name}}。", "reasonBoosted": "它是推广内容：有人付费让更多人看到它。", "subtitle": "这条帖子出现在你的动态中的主要原因。", "title": "为什么我会看到这个？", "menu": "为什么我会看到这个？"},
   "collected": {
     "removeShown": "从你的钱包中移除 {{name}}",
     "oldestFirst": "最旧优先",
@@ -8067,6 +8068,7 @@
     "noVoice": "你的设备无此语言的语音。"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "火爆", "buzzing": "热闹", "warming": "升温中", "quiet": "安静", "title": "现场热度"},
     "lowerHand": "降低举手",
     "raiseHand": "举手",
     "join": "加入",

@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} silenziato. I post che lo contengono sono nascosti dai tuoi feed.", "muteHint": "Nascondi dai tuoi feed i post con questo tag. Annulla quando vuoi in Parole silenziate.", "mute": "Silenzia {{topic}}", "fewerHint": "Nascondi questo post e mostra meno contenuti simili", "fewer": "Meno contenuti simili", "moreDone": "Ok. Vedrai più post su {{topic}}.", "moreCreatorHint": "Segui {{name}}", "moreTopicHint": "Segui {{topic}} per vedere i suoi post nel feed Seguiti", "more": "Più contenuti simili", "tuneTitle": "Personalizza il tuo feed", "reasonDiscover": "È qui per aiutarti a trovare creator oltre a quelli che segui.", "reasonRecent": "È stato pubblicato nell'ultimo giorno.", "reasonNewCreator": "È di un creator emergente che aiutiamo a farsi scoprire.", "reasonPopular": "Molte persone lo apprezzano e lo commentano.", "reasonTopic": "Parla di {{topic}}.", "reasonFollowedTag": "Segui {{topic}}.", "reasonFollowing": "Segui {{name}}.", "reasonBoosted": "È in evidenza a pagamento: qualcuno ha pagato per mostrarlo a più persone.", "subtitle": "I motivi principali per cui questo post è nel tuo feed.", "title": "Perché vedo questo?", "menu": "Perché vedo questo?"},
   "collected": {
     "removeShown": "Rimuovi {{name}} dal tuo portafoglio",
     "oldestFirst": "Meno recenti prima",
@@ -8180,6 +8181,7 @@
     "filedOn": "Aperto il {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "In fiamme", "buzzing": "In fermento", "warming": "Si scalda", "quiet": "Tranquillo", "title": "Energia del pubblico"},
     "lowerHand": "Abbassa la mano",
     "raiseHand": "Alza la mano",
     "join": "Partecipa",

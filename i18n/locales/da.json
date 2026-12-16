@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} ignoreres. Opslag med det er skjult fra dine feeds.", "muteHint": "Skjul opslag med dette tag fra dine feeds. Fortryd når som helst under Ignorerede ord.", "mute": "Ignorer {{topic}}", "fewerHint": "Skjul dette opslag, og se færre lignende", "fewer": "Mindre som dette", "moreDone": "Forstået. Du vil se flere opslag om {{topic}}.", "moreCreatorHint": "Følg {{name}}", "moreTopicHint": "Følg {{topic}}, så opslagene når dit Følger-feed", "more": "Mere som dette", "tuneTitle": "Tilpas dit feed", "reasonDiscover": "Det er her for at hjælpe dig med at finde skabere ud over dem, du følger.", "reasonRecent": "Det blev slået op inden for det seneste døgn.", "reasonNewCreator": "Det er fra en nyere skaber, som vi hjælper folk med at opdage.", "reasonPopular": "Mange synes godt om og kommenterer det.", "reasonTopic": "Det handler om {{topic}}.", "reasonFollowedTag": "Du følger {{topic}}.", "reasonFollowing": "Du følger {{name}}.", "reasonBoosted": "Det er boostet: nogen har betalt for at vise det til flere.", "subtitle": "De vigtigste grunde til, at dette opslag er i dit feed.", "title": "Hvorfor ser jeg dette?", "menu": "Hvorfor ser jeg dette?"},
   "collected": {
     "removeShown": "Fjern {{name}} fra din tegnebog",
     "oldestFirst": "Ældste først",
@@ -8071,6 +8072,7 @@
     "noVoice": "Din enhed har ingen stemme til dette sprog."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "I brand", "buzzing": "Summer", "warming": "Varmer op", "quiet": "Stille", "title": "Publikumsenergi"},
     "lowerHand": "Sænk hånden",
     "raiseHand": "Ræk hånden op",
     "join": "Deltag",

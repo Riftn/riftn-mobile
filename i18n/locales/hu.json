@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} némítva. Az ezt tartalmazó bejegyzések rejtve vannak a hírfolyamaidban.", "muteHint": "Az ilyen címkéjű bejegyzések elrejtése a hírfolyamaidból. Bármikor visszavonhatod a Némított szavak között.", "mute": "{{topic}} némítása", "fewerHint": "Bejegyzés elrejtése és kevesebb hasonló mutatása", "fewer": "Kevesebb ilyet", "moreDone": "Rendben. Több bejegyzést fogsz látni erről: {{topic}}.", "moreCreatorHint": "{{name}} követése", "moreTopicHint": "Kövesd ezt: {{topic}}, hogy a bejegyzései a Követett hírfolyamodba kerüljenek", "more": "Több ilyet", "tuneTitle": "Hírfolyam finomhangolása", "reasonDiscover": "Azért van itt, hogy a követetteiden túl is találj alkotókat.", "reasonRecent": "Az elmúlt egy napban tették közzé.", "reasonNewCreator": "Egy újabb alkotótól származik, akit segítünk felfedezni.", "reasonPopular": "Sokan kedvelik és kommentelik.", "reasonTopic": "A témája: {{topic}}.", "reasonFollowedTag": "Követed: {{topic}}.", "reasonFollowing": "Követed: {{name}}.", "reasonBoosted": "Kiemelt: valaki fizetett, hogy több embernek jelenjen meg.", "subtitle": "A fő okok, amiért ez a bejegyzés a hírfolyamodban van.", "title": "Miért látom ezt?", "menu": "Miért látom ezt?"},
   "collected": {
     "removeShown": "Vedd le a {{name}}-t a tárcádból",
     "oldestFirst": "Legrégebbi elöl",
@@ -8097,6 +8098,7 @@
     "noVoice": "Az eszközödön nincs hang ehhez a nyelvhez."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Lángol", "buzzing": "Pörög", "warming": "Melegszik", "quiet": "Csendes", "title": "Közönségenergia"},
     "lowerHand": "Kéz leengedése",
     "raiseHand": "Kéz felemelése",
     "join": "Csatlakozás",

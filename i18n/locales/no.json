@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} er dempet. Innlegg med den er skjult fra feedene dine.", "muteHint": "Skjul innlegg med denne taggen fra feedene dine. Angre når som helst under Dempede ord.", "mute": "Demp {{topic}}", "fewerHint": "Skjul dette innlegget og se færre lignende", "fewer": "Mindre som dette", "moreDone": "Skjønner. Du får se flere innlegg om {{topic}}.", "moreCreatorHint": "Følg {{name}}", "moreTopicHint": "Følg {{topic}} så innleggene havner i Følger-feeden din", "more": "Mer som dette", "tuneTitle": "Juster feeden din", "reasonDiscover": "Det er her for å hjelpe deg å finne skapere utover dem du følger.", "reasonRecent": "Det ble publisert det siste døgnet.", "reasonNewCreator": "Det er fra en nyere skaper vi hjelper folk med å oppdage.", "reasonPopular": "Mange liker og kommenterer det.", "reasonTopic": "Det handler om {{topic}}.", "reasonFollowedTag": "Du følger {{topic}}.", "reasonFollowing": "Du følger {{name}}.", "reasonBoosted": "Det er boostet: noen har betalt for å vise det til flere.", "subtitle": "Hovedgrunnene til at dette innlegget er i feeden din.", "title": "Hvorfor ser jeg dette?", "menu": "Hvorfor ser jeg dette?"},
   "collected": {
     "removeShown": "Fjern {{name}} fra lommeboken din",
     "oldestFirst": "Eldste først",
@@ -8085,6 +8086,7 @@
     "noVoice": "Enheten din har ingen stemme for dette språket."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "I brann", "buzzing": "Yrende", "warming": "Varmer opp", "quiet": "Stille", "title": "Publikumsenergi"},
     "lowerHand": "Senk hånden",
     "raiseHand": "Rekk opp hånden",
     "join": "Bli med",

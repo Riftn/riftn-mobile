@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} callifameera. Maxxansoonni isa qaban feed kee irraa dhokfamaniiru.", "muteHint": "Maxxansoota tagii kana qaban feed kee irraa dhoksi. Yeroo kamiyyuu Jechoota callifaman keessatti deebisi.", "mute": "{{topic}} callisi", "fewerHint": "Maxxansa kana dhoksii kan fakkaatu xiqqeessi", "fewer": "Kana fakkaatu xiqqeessi", "moreDone": "Tole. Maxxansoota waa'ee {{topic}} dabalataan ni argita.", "moreCreatorHint": "{{name}} hordofi", "moreTopicHint": "Maxxansi isaa feed Hordofaa kee akka ga'uuf {{topic}} hordofi", "more": "Kana fakkaatu dabalataan", "tuneTitle": "Feed kee sirreessi", "reasonDiscover": "Kun uumtoota ati hordoftu ala jiran akka argattu si gargaaruuf asi jira.", "reasonRecent": "Kun guyyaa darbe keessa maxxanfame.", "reasonNewCreator": "Kun uumaa haaraa namoonni akka argatan gargaaraa jirru irraayi.", "reasonPopular": "Namoonni baay'een jaallachaa fi yaada itti kennaa jiru.", "reasonTopic": "Kun waa'ee {{topic}} ti.", "reasonFollowedTag": "{{topic}} hordoftee jirta.", "reasonFollowing": "{{name}} hordoftee jirta.", "reasonBoosted": "Kun guddifameera: namni tokko namoota dabalataaf akka mul'atu kaffaleera.", "subtitle": "Sababoota ijoo maxxansi kun feed kee keessa jiruuf.", "title": "Maaliif kana arguun?", "menu": "Maaliif kana arguun?"},
   "collected": {
     "removeShown": "{{name}} boorsaa kee keessaa baasii",
     "oldestFirst": "Moofaa duraa",
@@ -8098,6 +8099,7 @@
     "noVoice": "Meeshaan kee afaan kanaaf sagalee hin qabu."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ibiddaan", "buzzing": "Gammachuu", "warming": "Ho'aa jira", "quiet": "Callisaa", "title": "Humna namootaa"},
     "lowerHand": "Harka gadi buusi",
     "raiseHand": "Harka ol qabi",
     "join": "Maki",

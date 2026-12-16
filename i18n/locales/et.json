@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} vaigistatud. Seda sisaldavad postitused on sinu voogudest peidetud.", "muteHint": "Peida selle sildiga postitused oma voogudest. Saad selle igal ajal tagasi võtta jaotises Vaigistatud sõnad.", "mute": "Vaigista {{topic}}", "fewerHint": "Peida see postitus ja näita vähem sarnaseid", "fewer": "Vähem selliseid", "moreDone": "Selge. Näed rohkem postitusi teemal {{topic}}.", "moreCreatorHint": "Jälgi kasutajat {{name}}", "moreTopicHint": "Jälgi teemat {{topic}}, et selle postitused jõuaksid sinu Jälgitavate voogu", "more": "Rohkem selliseid", "tuneTitle": "Häälesta oma voogu", "reasonDiscover": "See aitab sul leida loojaid peale nende, keda jälgid.", "reasonRecent": "See postitati viimase päeva jooksul.", "reasonNewCreator": "See on uuemalt loojalt, keda aitame inimestel avastada.", "reasonPopular": "Paljud inimesed märgivad selle meeldivaks ja kommenteerivad.", "reasonTopic": "See räägib teemast {{topic}}.", "reasonFollowedTag": "Sa jälgid teemat {{topic}}.", "reasonFollowing": "Sa jälgid kasutajat {{name}}.", "reasonBoosted": "See on võimendatud: keegi maksis, et seda rohkematele inimestele näidata.", "subtitle": "Peamised põhjused, miks see postitus sinu voos on.", "title": "Miks ma seda näen?", "menu": "Miks ma seda näen?"},
   "collected": {
     "removeShown": "Eemalda {{name}} oma rahakotist",
     "oldestFirst": "Vanimad enne",
@@ -8067,6 +8068,7 @@
     "noVoice": "Sinu seadmel pole selle keele jaoks häält."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Leekides", "buzzing": "Sumiseb", "warming": "Soojeneb", "quiet": "Vaikne", "title": "Rahva energia"},
     "lowerHand": "Lase käsi alla",
     "raiseHand": "Tõsta käsi",
     "join": "Liitu",

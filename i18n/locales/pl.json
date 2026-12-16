@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "Wyciszono {{topic}}. Posty z nim są ukryte w Twoich feedach.", "muteHint": "Ukryj posty z tym tagiem w swoich feedach. Cofniesz to w każdej chwili w Wyciszonych słowach.", "mute": "Wycisz {{topic}}", "fewerHint": "Ukryj ten post i pokazuj mniej podobnych", "fewer": "Mniej takich", "moreDone": "Jasne. Zobaczysz więcej postów o {{topic}}.", "moreCreatorHint": "Obserwuj {{name}}", "moreTopicHint": "Obserwuj {{topic}}, aby posty trafiały do feedu Obserwowane", "more": "Więcej takich", "tuneTitle": "Dostosuj swój feed", "reasonDiscover": "Jest tu, by pomóc Ci znaleźć twórców spoza tych, których obserwujesz.", "reasonRecent": "Został opublikowany w ciągu ostatniego dnia.", "reasonNewCreator": "Pochodzi od nowszego twórcy, którego pomagamy odkryć.", "reasonPopular": "Wiele osób go lubi i komentuje.", "reasonTopic": "Dotyczy {{topic}}.", "reasonFollowedTag": "Obserwujesz {{topic}}.", "reasonFollowing": "Obserwujesz {{name}}.", "reasonBoosted": "Jest promowany: ktoś zapłacił, by pokazać go większej liczbie osób.", "subtitle": "Główne powody, dla których ten post jest w Twoim feedzie.", "title": "Dlaczego to widzę?", "menu": "Dlaczego to widzę?"},
   "collected": {
     "removeShown": "Usuń {{name}} z portfela",
     "oldestFirst": "Najstarsze jako pierwsze",
@@ -8116,6 +8117,7 @@
     "noVoice": "Twoje urządzenie nie ma głosu dla tego języka."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Płonie", "buzzing": "Wrze", "warming": "Rozgrzewa się", "quiet": "Cisza", "title": "Energia tłumu"},
     "lowerHand": "Opuść rękę",
     "raiseHand": "Podnieś rękę",
     "join": "Dołącz",

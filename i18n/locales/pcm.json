@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} don mute. Posts wey get am don hide from your feeds.", "muteHint": "Hide posts wey get dis tag from your feeds. You fit undo am anytime for Muted words.", "mute": "Mute {{topic}}", "fewerHint": "Hide dis post and see less like am", "fewer": "Less like dis", "moreDone": "I don hear. You go see more posts about {{topic}}.", "moreCreatorHint": "Follow {{name}}", "moreTopicHint": "Follow {{topic}} make im posts reach your Following feed", "more": "More like dis", "tuneTitle": "Arrange your feed", "reasonDiscover": "E dey here to help you find creators wey pass di ones you dey follow.", "reasonRecent": "Dem post am inside di last one day.", "reasonNewCreator": "E come from new creator wey we dey help people find.", "reasonPopular": "Plenty people dey like am and dey comment.", "reasonTopic": "E dey about {{topic}}.", "reasonFollowedTag": "You dey follow {{topic}}.", "reasonFollowing": "You dey follow {{name}}.", "reasonBoosted": "Dem boost am: person pay make more people see am.", "subtitle": "Di main reasons why dis post dey your feed.", "title": "Why I dey see dis?", "menu": "Why I dey see dis?"},
   "collected": {
     "removeShown": "Comot {{name}} from your wallet",
     "oldestFirst": "Oldest first",
@@ -8074,6 +8075,7 @@
     "noVoice": "Your phone no get voice for dis language."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "E dey burn", "buzzing": "E dey buzz", "warming": "E dey warm up", "quiet": "E quiet", "title": "Crowd energy"},
     "lowerHand": "Lower hand",
     "raiseHand": "Raise hand",
     "join": "Join",

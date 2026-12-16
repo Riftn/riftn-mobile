@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} ztlumeno. Příspěvky s ním jsou skryté z vašich kanálů.", "muteHint": "Skrýt příspěvky s tímto štítkem z vašich kanálů. Kdykoli to vrátíte v Ztlumených slovech.", "mute": "Ztlumit {{topic}}", "fewerHint": "Skrýt tento příspěvek a zobrazovat méně podobných", "fewer": "Méně podobných", "moreDone": "Rozumím. Uvidíte více příspěvků o {{topic}}.", "moreCreatorHint": "Sledovat {{name}}", "moreTopicHint": "Sledujte {{topic}}, aby se jeho příspěvky dostaly do kanálu Sledované", "more": "Více podobných", "tuneTitle": "Vylaďte svůj kanál", "reasonDiscover": "Pomáhá vám najít tvůrce i mimo ty, které sledujete.", "reasonRecent": "Byl zveřejněn za poslední den.", "reasonNewCreator": "Je od nového tvůrce, kterého pomáháme lidem objevit.", "reasonPopular": "Spousta lidí ho lajkuje a komentuje.", "reasonTopic": "Týká se tématu {{topic}}.", "reasonFollowedTag": "Sledujete {{topic}}.", "reasonFollowing": "Sledujete {{name}}.", "reasonBoosted": "Je propagovaný: někdo zaplatil, aby se zobrazil více lidem.", "subtitle": "Hlavní důvody, proč je tento příspěvek ve vašem kanálu.", "title": "Proč to vidím?", "menu": "Proč to vidím?"},
   "collected": {
     "removeShown": "Odeber {{name}} z peněženky",
     "oldestFirst": "Nejstarší jako první",
@@ -8091,6 +8092,7 @@
     "noVoice": "Vaše zařízení nemá hlas pro tento jazyk."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Hoří to", "buzzing": "Bzučí to", "warming": "Rozehřívá se", "quiet": "Klid", "title": "Energie davu"},
     "lowerHand": "Spustit ruku",
     "raiseHand": "Zvednout ruku",
     "join": "Připojit se",

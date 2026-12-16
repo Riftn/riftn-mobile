@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "已靜音 {{topic}}。含有它的貼文已從你的動態中隱藏。", "muteHint": "在你的動態中隱藏含有此標籤的貼文。隨時可在已靜音字詞中復原。", "mute": "靜音 {{topic}}", "fewerHint": "隱藏這則貼文，並減少類似內容", "fewer": "少顯示這類內容", "moreDone": "了解。你會看到更多關於 {{topic}} 的貼文。", "moreCreatorHint": "追蹤 {{name}}", "moreTopicHint": "追蹤 {{topic}}，讓相關貼文出現在你的追蹤中動態", "more": "多顯示這類內容", "tuneTitle": "調整你的動態", "reasonDiscover": "它在這裡是為了幫你找到追蹤以外的創作者。", "reasonRecent": "它發佈於過去一天內。", "reasonNewCreator": "它來自一位我們正在幫助大家發掘的新創作者。", "reasonPopular": "很多人在按讚和留言。", "reasonTopic": "它與 {{topic}} 有關。", "reasonFollowedTag": "你追蹤了 {{topic}}。", "reasonFollowing": "你追蹤了 {{name}}。", "reasonBoosted": "它經過推廣：有人付費讓更多人看到。", "subtitle": "這則貼文出現在你動態中的主要原因。", "title": "為什麼我會看到這個？", "menu": "為什麼我會看到這個？"},
   "collected": {
     "removeShown": "從你的錢包中移除 {{name}}",
     "oldestFirst": "最舊的在前",
@@ -8039,6 +8040,7 @@
     "filedOn": "提交於 {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "火爆", "buzzing": "熱鬧", "warming": "升溫中", "quiet": "安靜", "title": "現場熱度"},
     "lowerHand": "放下手",
     "raiseHand": "舉手",
     "join": "加入",

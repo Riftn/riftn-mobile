@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} u heshtua. Postimet me të janë fshehur nga furnizimet e tua.", "muteHint": "Fshih postimet me këtë etiketë nga furnizimet. Zhbëje kurdo te Fjalët e heshtura.", "mute": "Hesht {{topic}}", "fewerHint": "Fshih këtë postim dhe shih më pak të ngjashëm", "fewer": "Më pak si ky", "moreDone": "U kuptua. Do të shohësh më shumë postime për {{topic}}.", "moreCreatorHint": "Ndiq {{name}}", "moreTopicHint": "Ndiq {{topic}} që postimet të arrijnë te furnizimi Ndjekur", "more": "Më shumë si ky", "tuneTitle": "Përshtat furnizimin tënd", "reasonDiscover": "Është këtu për të të ndihmuar të gjesh krijues përtej atyre që ndjek.", "reasonRecent": "U postua gjatë ditës së fundit.", "reasonNewCreator": "Është nga një krijues më i ri që po i ndihmojmë njerëzit ta zbulojnë.", "reasonPopular": "Shumë njerëz po e pëlqejnë dhe komentojnë.", "reasonTopic": "Bën fjalë për {{topic}}.", "reasonFollowedTag": "Ti ndjek {{topic}}.", "reasonFollowing": "Ti ndjek {{name}}.", "reasonBoosted": "Është promovuar: dikush pagoi për ta shfaqur te më shumë njerëz.", "subtitle": "Arsyet kryesore pse ky postim është në furnizimin tënd.", "title": "Pse po e shoh këtë?", "menu": "Pse po e shoh këtë?"},
   "collected": {
     "removeShown": "Hiqe {{name}} nga portofoli yt",
     "oldestFirst": "Më të vjetrat në fillim",
@@ -8111,6 +8112,7 @@
     "noVoice": "Pajisja juaj nuk ka zë për këtë gjuhë."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Në flakë", "buzzing": "Gumëzhin", "warming": "Po ngrohet", "quiet": "Qetë", "title": "Energjia e turmës"},
     "lowerHand": "Ule dorën",
     "raiseHand": "Ngrije dorën",
     "join": "Bashkohu",

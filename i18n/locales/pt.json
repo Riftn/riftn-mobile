@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} silenciado. Publicações com ele estão ocultas dos seus feeds.", "muteHint": "Oculte publicações com esta tag dos seus feeds. Desfaça quando quiser em Palavras silenciadas.", "mute": "Silenciar {{topic}}", "fewerHint": "Ocultar esta publicação e ver menos parecidas", "fewer": "Menos como isto", "moreDone": "Entendido. Você verá mais publicações sobre {{topic}}.", "moreCreatorHint": "Seguir {{name}}", "moreTopicHint": "Siga {{topic}} para que as publicações cheguem ao seu feed Seguindo", "more": "Mais como isto", "tuneTitle": "Ajuste seu feed", "reasonDiscover": "Está aqui para ajudar você a encontrar criadores além dos que você segue.", "reasonRecent": "Foi publicada no último dia.", "reasonNewCreator": "É de um criador mais recente que estamos ajudando as pessoas a descobrir.", "reasonPopular": "Muitas pessoas estão curtindo e comentando.", "reasonTopic": "É sobre {{topic}}.", "reasonFollowedTag": "Você segue {{topic}}.", "reasonFollowing": "Você segue {{name}}.", "reasonBoosted": "Está impulsionada: alguém pagou para mostrá-la a mais pessoas.", "subtitle": "Os principais motivos de esta publicação estar no seu feed.", "title": "Por que estou vendo isto?", "menu": "Por que estou vendo isto?"},
   "collected": {
     "removeShown": "Retire {{name}} da sua carteira",
     "oldestFirst": "Mais antigos primeiro",
@@ -8080,6 +8081,7 @@
     "filedOn": "Aberto em {{date}}"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Pegando fogo", "buzzing": "Agitado", "warming": "Esquentando", "quiet": "Calmo", "title": "Energia do público"},
     "lowerHand": "Baixar a mão",
     "raiseHand": "Levantar a mão",
     "join": "Entrar",

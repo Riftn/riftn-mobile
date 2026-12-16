@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "{{topic}} mykistetty. Sitä sisältävät julkaisut on piilotettu syötteistäsi.", "muteHint": "Piilota tämän tunnisteen julkaisut syötteistäsi. Peru milloin tahansa kohdassa Mykistetyt sanat.", "mute": "Mykistä {{topic}}", "fewerHint": "Piilota tämä julkaisu ja näytä vähemmän samanlaisia", "fewer": "Vähemmän tällaisia", "moreDone": "Selvä. Näet enemmän julkaisuja aiheesta {{topic}}.", "moreCreatorHint": "Seuraa käyttäjää {{name}}", "moreTopicHint": "Seuraa aihetta {{topic}}, niin sen julkaisut näkyvät Seuratut-syötteessäsi", "more": "Lisää tällaisia", "tuneTitle": "Säädä syötettäsi", "reasonDiscover": "Se auttaa sinua löytämään tekijöitä seuraamiesi ulkopuolelta.", "reasonRecent": "Se julkaistiin viimeisen vuorokauden aikana.", "reasonNewCreator": "Se on uudemmalta tekijältä, jota autamme ihmisiä löytämään.", "reasonPopular": "Moni tykkää siitä ja kommentoi sitä.", "reasonTopic": "Se käsittelee aihetta {{topic}}.", "reasonFollowedTag": "Seuraat aihetta {{topic}}.", "reasonFollowing": "Seuraat käyttäjää {{name}}.", "reasonBoosted": "Sitä on nostettu: joku maksoi näyttääkseen sen useammille.", "subtitle": "Tärkeimmät syyt siihen, miksi tämä julkaisu on syötteessäsi.", "title": "Miksi näen tämän?", "menu": "Miksi näen tämän?"},
   "collected": {
     "removeShown": "Poista {{name}} lompakostasi",
     "oldestFirst": "Vanhimmat ensin",
@@ -8067,6 +8068,7 @@
     "noVoice": "Laitteessasi ei ole ääntä tälle kielelle."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Liekeissä", "buzzing": "Kuhisee", "warming": "Lämpenee", "quiet": "Hiljaista", "title": "Yleisön energia"},
     "lowerHand": "Laske käsi",
     "raiseHand": "Nosta käsi",
     "join": "Liity",

@@ -1,4 +1,5 @@
 {
+  "whySeeing": {"muteDone": "An yi shiru da {{topic}}. An ɓoye rubuce-rubucen da ke ɗauke da shi daga shafukanka.", "muteHint": "Ɓoye rubuce-rubuce masu wannan alama daga shafukanka. Soke a kowane lokaci a Kalmomin da aka yi shiru.", "mute": "Yi shiru da {{topic}}", "fewerHint": "Ɓoye wannan rubutu kuma ka ga ƙasa da irinsa", "fewer": "Ƙasa da irin wannan", "moreDone": "To. Za ka ga ƙarin rubuce-rubuce game da {{topic}}.", "moreCreatorHint": "Bi {{name}}", "moreTopicHint": "Bi {{topic}} don rubuce-rubucensa su isa shafin Waɗanda kake bi", "more": "Ƙarin irin wannan", "tuneTitle": "Daidaita shafinka", "reasonDiscover": "Yana nan ne don taimaka maka samun mahalicci bayan waɗanda kake bi.", "reasonRecent": "An wallafa shi a cikin kwana na ƙarshe.", "reasonNewCreator": "Daga sabon mahalicci ne da muke taimaka wa mutane su gano.", "reasonPopular": "Mutane da yawa suna son shi kuma suna sharhi a kai.", "reasonTopic": "Game da {{topic}} ne.", "reasonFollowedTag": "Kana bin {{topic}}.", "reasonFollowing": "Kana bin {{name}}.", "reasonBoosted": "An tallata shi: wani ya biya don a nuna shi ga mutane da yawa.", "subtitle": "Manyan dalilan da ya sa wannan rubutu yake a shafinka.", "title": "Me ya sa nake ganin wannan?", "menu": "Me ya sa nake ganin wannan?"},
   "collected": {
     "removeShown": "Cire {{name}} daga walat ɗinka",
     "oldestFirst": "Mafi daɗewa da farko",
@@ -8063,6 +8064,7 @@
     "noVoice": "Na'urarka ba ta da murya don wannan harshe."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ya yi zafi", "buzzing": "Ana hayaniya", "warming": "Yana ɗumama", "quiet": "Shiru", "title": "Kuzarin taro"},
     "lowerHand": "Rage hannu",
     "raiseHand": "Ɗaga hannu",
     "join": "Shiga",
