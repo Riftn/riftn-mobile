@@ -37,7 +37,7 @@ const CustomSwitch: React.FC<CustomSwitchProps> = ({
   const offTrack = pageColors.neutrals[isLight ? 400 : isSystem ? 600 : 800];
   const onTrack = pageColors.accent;
   const onThumb = pageColors.accentForeground;
-  const offThumb = isSystem ? onThumb : pageColors.accentSecondary;
+  const offThumb = theme === 'scroller' ? '#BABAC2' : isSystem ? onThumb : pageColors.accentSecondary;
   const progress = useSharedValue(value ? 1 : 0);
 
   useEffect(() => {

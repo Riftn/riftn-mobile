@@ -113,7 +113,7 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
   usePerfProbe("GlassModal");
   const insets = useSafeAreaInsets();
   const yielded = useYieldToWalletUnlock(visible, yieldToWalletUnlock);
-  const { isMinimal, isLight, skin } = useAppTheme();
+  const { isMinimal, isLight, skin, theme } = useAppTheme();
   // A sheet is its own themed surface. Opened from a `dark-surface` header
   // (a profile with a community banner) it inherited KeepDark, so its white
   // text stayed white on the light sheet. Outside dark rooms it starts fresh.
@@ -396,6 +396,9 @@ const MountedGlassModal: React.FC<GlassModalProps> = ({
                   isBottom ? styles.panelDrawer : styles.panelCard,
                   isMinimal && (isBottom ? styles.minimalPanelDrawer : styles.minimalPanelCard),
                   glassDrawer && styles.glassPanelDrawer,
+                  theme === 'scroller' && (isBottom
+                    ? { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopColor: '#39393D' }
+                    : { borderRadius: 18, borderColor: '#343438' }),
                   {
                     maxHeight: maxHeight as any,
                     height: panelHeight as any,

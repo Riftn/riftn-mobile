@@ -39,7 +39,7 @@ it("bounds chat to the centered picture without shortening portrait video or cov
   expect(liveChatInset(896, 800, { width: 0, height: 0 }, false)).toBe(0);
 });
 
-it("shows only options in the header and reopens the same room after it was hidden", () => {
+it("keeps options in the outer corner above a letterboxed stream and reopens the same room", () => {
   const onOptions = jest.fn();
   const onToggle = jest.fn();
   const panel = (open: boolean) => (
@@ -52,6 +52,9 @@ it("shows only options in the header and reopens the same room after it was hidd
   const room = tree.root.findAllByType(Text).find(node => node.props.children === "Room")!;
   const buttons = () => tree.root.findAllByType(Pressable);
   expect(buttons().map(b => b.props.accessibilityLabel)).toEqual(["postOptions.options"]);
+  expect(Object.assign({}, ...buttons()[0].props.style)).toMatchObject({
+    position: "absolute", top: 12, right: 12, width: 44, height: 44,
+  });
   act(() => { buttons()[0].props.onPress(); });
   expect(onOptions).toHaveBeenCalledTimes(1);
   expect(onToggle).not.toHaveBeenCalled();
