@@ -25,9 +25,13 @@ export function setLiveLikes(streamId: string, total: unknown): void {
   tell();
 }
 
-/** The viewer's own tap. */
-export function bumpLiveLikes(streamId: string): void {
-  counts.set(streamId, liveLikes(streamId) + 1);
+/**
+ * The viewer's own tap, at what it is worth: a badge holder's tap counts its
+ * weight (Megalodon 14), the same as the server adds to the room's total.
+ */
+export function bumpLiveLikes(streamId: string, weight = 1): void {
+  const by = Number.isFinite(weight) ? Math.max(1, Math.min(14, Math.floor(weight))) : 1;
+  counts.set(streamId, liveLikes(streamId) + by);
   tell();
 }
 
