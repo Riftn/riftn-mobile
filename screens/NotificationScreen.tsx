@@ -1155,7 +1155,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
               {showFollowBack && (followsActor || followState === 'requested' ? (
                 <View
                   className="border-theme-neutrals-600"
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 14, borderRadius: 15, borderWidth: 1 }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1 }}
                 >
                   <Icon name="Check" size={13} color="#F4F4F5" />
                   <Text className="text-theme-neutrals-100" style={{ fontSize: 13, fontWeight: '600' }}>
@@ -1163,13 +1163,13 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                   </Text>
                 </View>
               ) : (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={handleFollowBack}
                   disabled={followState === 'busy'}
                   activeOpacity={0.85}
                   hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                   className={accentFill ? undefined : 'bg-theme-accent'}
-                  style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 14, borderRadius: 15 }, accentFill ? { backgroundColor: accentFill } : null]}
+                  style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 14, borderRadius: 10 }, accentFill ? { backgroundColor: accentFill } : null]}
                 >
                   {followState === 'busy'
                     ? <ActivityIndicator size="small" color={accentInk} />
@@ -1180,12 +1180,12 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                 </TouchableOpacity>
               ))}
               {showWatch && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={() => { if (!item.read) onMarkRead(item); onPress(item); }}
                   activeOpacity={0.85}
                   hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                   className={accentFill ? undefined : 'bg-theme-accent'}
-                  style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 14, borderRadius: 15 }, accentFill ? { backgroundColor: accentFill } : null]}
+                  style={[{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 14, borderRadius: 10 }, accentFill ? { backgroundColor: accentFill } : null]}
                 >
                   <Icon name="Radio" size={13} color={accentInk} />
                   <Text style={{ fontSize: 13, fontWeight: '600', color: accentInk }}>
@@ -1249,7 +1249,7 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
                   onPress={() => setAppealOpen(true)}
                   activeOpacity={0.85}
                   className="border-theme-neutrals-600"
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 14, borderRadius: 15, borderWidth: 1 }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1 }}
                 >
                   <Icon name="Scale" size={13} color="#fff" />
                   <Text style={{ color: '#fff', fontSize: 13, fontWeight: '600' }}>
@@ -1262,27 +1262,29 @@ const NotificationRow: React.FC<NotificationRowProps> = React.memo(({
 
           {/* Follow request accept/reject buttons */}
           {(item.type as string) === NotificationType.FOLLOW_REQUEST && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, gap: 8 }}>
-              <TouchableOpacity
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 10, gap: 8 }}>
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => onAcceptFollowRequest(item)}
                 activeOpacity={0.85}
-                // ~31pt tall pills; the slop brings them to a full target
+                // 30pt actions; the slop brings them to a full target
                 // without touching each other across the 8pt gap.
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                 className={accentFill ? undefined : 'bg-theme-accent'}
-                style={[{ height: 30, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 15 }, accentFill ? { backgroundColor: accentFill } : null]}
+                style={[{ height: 30, flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10 }, accentFill ? { backgroundColor: accentFill } : null]}
               >
+                <Icon name="Check" size={13} color={accentInk} />
                 <Text style={{ fontSize: 13, fontWeight: '600', color: accentInk }}>
                   {t('settings.accept')}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => onRejectFollowRequest(item)}
                 activeOpacity={0.85}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                 className="border-theme-neutrals-600"
-                style={{ height: 30, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 15, borderWidth: 1 }}
+                style={{ height: 30, flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10, borderWidth: 1 }}
               >
+                <Icon name="X" size={13} color="#F4F4F5" />
                 <Text className="text-theme-neutrals-100" style={{ fontSize: 13, fontWeight: '600' }}>
                   {t('settings.decline')}
                 </Text>

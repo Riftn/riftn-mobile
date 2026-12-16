@@ -144,9 +144,7 @@ interface ScrollNavItem {
 
 // Mirror the web nav pill (MobileBottomNav's SCROLL_NAV_ITEMS): same icons and
 // order, mapped to native screens where they exist and to the website for
-// web-only pages. Everything after Communities has no web nav-pill counterpart
-// and follows the drawer's order instead, so every destination in the drawer is
-// also reachable from here.
+// web-only pages. Create is fixed and the saved order is applied after filtering.
 const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   // The public chat room itself, first past the main five: one swipe and a tap.
   { icon: "MessagesSquare", labelKey: "publicChat.title", screen: ScreenNames.LiveChat },
@@ -163,6 +161,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   // other's tab.
   { icon: "Wallet", labelKey: "nav.wallet", screen: ScreenNames.Dpay, params: { initialTab: "wallet" } },
   { icon: "Vault", labelKey: "nav.staking", screen: ScreenNames.Dpay, params: { initialTab: "stake" } },
+  { icon: "Zap", labelKey: "nav.superpowers", screen: ScreenNames.SuperPowers },
   { icon: "Vote", labelKey: "nav.governance", screen: ScreenNames.Governance },
   { icon: "Scale", labelKey: "nav.moderation", screen: ScreenNames.Moderation },
   { icon: "Landmark", labelKey: "nav.dao", screen: ScreenNames.Dao },
@@ -172,6 +171,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Lightbulb", labelKey: "nav.featureRequests", screen: ScreenNames.FeatureRequests },
   { icon: "MessageSquare", labelKey: "stats.feedback.title", screen: ScreenNames.Feedback },
   { icon: "Map", labelKey: "nav.guide", screen: ScreenNames.Guide },
+  { icon: "ChartColumn", labelKey: "nav.stats", screen: ScreenNames.Stats },
   { icon: "Plug", labelKey: "nav.connectAi", screen: ScreenNames.Connect },
   { icon: "BookOpen", labelKey: "nav.docs", url: `${WEBSITE_LINK}/docs` },
   { icon: "Blog", labelKey: "nav.blog", url: `${WEBSITE_LINK}/docs/blog` },
@@ -185,10 +185,7 @@ const SCROLL_NAV_ITEMS: ScrollNavItem[] = [
   { icon: "Scroll", labelKey: "comparison.title", screen: ScreenNames.Compare },
   { icon: "Gamepad2", labelKey: "nav.arcade", screen: ScreenNames.Arcade },
   { icon: "Users", labelKey: "nav.communities", screen: ScreenNames.Communities },
-  // Drawer-only tail. Web's sidebar reuses Briefcase for both Bounties and
-  // Careers and Users for both Communities and Affiliate; it can afford to,
-  // because it draws a label beside every icon. This bar is icons only, so
-  // the second of each pair takes a distinct glyph.
+  // Use distinct glyphs for adjacent destinations in this icon-only bar.
   { icon: "Tv", labelKey: "nav.tv", screen: ScreenNames.TV },
   { icon: "Store", labelKey: "screens.stores", screen: ScreenNames.Stores },
   { icon: "AtSign", labelKey: "screens.usernames", screen: ScreenNames.Usernames },

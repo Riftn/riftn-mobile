@@ -241,7 +241,9 @@ it('lets the localized profile Save action grow beyond the icon slot', () => {
   const action = tree.root.findByType(TouchableOpacity);
   const style = Object.assign({}, ...[action.props.style].flat(Infinity));
   expect(style.width).toBe('auto');
-  expect(style.minWidth).toBe(34);
+  expect(style.minWidth).toBe(36);
+  expect(style.height).toBe(36);
+  expect(style.borderRadius).toBe(12);
   expect(action.findByType(Text).props.children).toBe('Kaydet');
   act(() => action.props.onPress());
   expect(save).toHaveBeenCalledTimes(1);

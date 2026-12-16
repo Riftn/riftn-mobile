@@ -2244,7 +2244,7 @@
     "messagesShowCountDesc": "Ver cuántos mensajes no has leído en lugar de solo el brillo",
     "chatSection": "Chat",
     "doNotDisturb": "No molestar",
-    "doNotDisturbDesc": "Silenciar todas las notificaciones de mensajes",
+    "doNotDisturbDesc": "Silenciar las alertas de mensajes mientras la aplicación esté abierta",
     "postVisibilityNote": "Cambiar esto actualizará la visibilidad de todas tus publicaciones existentes y establecerá el valor predeterminado para nuevas publicaciones.",
     "allPostsPrivate": "Todas las publicaciones en privado",
     "allPostsPublic": "Todas las publicaciones en público",
@@ -9666,6 +9666,7 @@
     "viewReposts": "Ver reposiciones"
   },
   "dm": {
+    "trayAsk": "Preguntar a @assistant",
     "videoNotePlay": "Reproducir videonota",
     "videoNotePause": "Pausar videonota",
     "videoNoteFailed": "Esta videonota no se puede reproducir",
@@ -19761,6 +19762,7 @@
     "linkTo": "Enlazar {{name}}"
   },
   "chatTabs": {
+    "menu": "Opciones de chat",
     "groupChats": "Chats de grupo",
     "groupsHideHint": "Ocultar los chats de grupo de esta lista",
     "groupsShowHint": "Mostrar los chats de grupo en esta lista",

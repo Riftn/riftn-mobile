@@ -2246,7 +2246,7 @@
     "messagesShowCountDesc": "اعرض عدد الرسائل غير المقروءة بدلاً من التوهج فقط",
     "chatSection": "الدردشة",
     "doNotDisturb": "عدم الإزعاج",
-    "doNotDisturbDesc": "كتم جميع إشعارات الرسائل",
+    "doNotDisturbDesc": "كتم تنبيهات الرسائل أثناء فتح التطبيق",
     "postVisibilityNote": "تغيير هذا سيحدث ظهور جميع منشوراتك الحالية ويحدد الافتراضي للمنشورات الجديدة.",
     "allPostsPrivate": "جميع المنشورات أصبحت خاصة",
     "allPostsPublic": "جميع المنشورات أصبحت عامة",
@@ -9693,6 +9693,7 @@
     "viewReposts": "إعادات النشر"
   },
   "dm": {
+    "trayAsk": "اسأل @assistant",
     "videoNotePlay": "تشغيل الرسالة المرئية",
     "videoNotePause": "إيقاف الرسالة المرئية مؤقتًا",
     "videoNoteFailed": "لا يمكن تشغيل هذه الرسالة المرئية",
@@ -19788,6 +19789,7 @@
     "linkTo": "ربط {{name}}"
   },
   "chatTabs": {
+    "menu": "خيارات الدردشة",
     "groupChats": "محادثات المجموعات",
     "groupsHideHint": "إخفاء محادثات المجموعات من هذه القائمة",
     "groupsShowHint": "إظهار محادثات المجموعات في هذه القائمة",

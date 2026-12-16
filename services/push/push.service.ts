@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { AppState, Platform } from 'react-native';
+import { readDmMute } from '../../libs/dmMute';
 import { isConversationOpen } from '../../libs/activeChat';
 import { apiClient } from '../../libs/api.client';
 import { getDeviceId, getDeviceName } from '../../libs/device';
@@ -152,7 +153,8 @@ Notifications.setNotificationHandler({
     const inOpenChat = data?.type === 'new_message'
       && AppState.currentState === 'active'
       && isConversationOpen(conversationId, recipient);
-    const show = !isCall && !inOpenChat;
+    const muted = data?.type === 'new_message' && AppState.currentState === 'active' && await readDmMute();
+    const show = !isCall && !inOpenChat && !muted;
     // Use the system notification for push-only DMs, including in the foreground.
     const bannered = show
       && data?.type === 'new_message'
