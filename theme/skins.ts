@@ -141,7 +141,7 @@ const SKINS: Partial<Record<AppThemeName, ThemeSkin>> = {
   winter: {
     ...glass,
     page: '#071423',
-    tint: { pill: .15, card: .13, cardAlpha: .72 },
+    tint: { pill: .15, card: .10, cardAlpha: .64 },
     card: {
       ...glass.card, backgroundColor: 'rgba(9,26,44,0.82)',
       borderColor: 'rgba(185,227,255,0.19)', borderTopColor: 'rgba(222,246,255,0.36)',
