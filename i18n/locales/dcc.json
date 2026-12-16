@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "کور فوٹو: {{creator}}، {{license}}، بذریعہ {{source}}", "coverNote": "ویب سے مفت استعمال کی تصاویر۔ جب مالک کریڈٹ مانگتا ہے تو وہ آپ کے مضمون کے آخر میں شامل کر دیا جاتا ہے۔"},
   "textFeed": {"searchPlaceholder": "ٹیکسٹ پوسٹس تلاش کریں"},
   "charts": {"noPrevious": "اس مدت کا موازنہ کرنے کے لیے کافی ہسٹری نہیں ہے", "total": "کل", "previous": "پچھلی مدت", "change": "پچھلی مدت کے مقابلے میں {{abs}} ({{pct}}%)", "compare": "پچھلی مدت سے موازنہ کریں"},
   "collected": {

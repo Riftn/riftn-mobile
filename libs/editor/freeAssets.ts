@@ -178,10 +178,10 @@ async function searchOpenverse(options: SearchFreeAssetsOptions, coverOnly = fal
   };
 }
 
-async function searchWikimedia(options: SearchFreeAssetsOptions): Promise<FreeAssetSearch> {
+async function searchWikimedia(options: SearchFreeAssetsOptions, credited = false): Promise<FreeAssetSearch> {
   const page = options.page || 1;
   const query = options.query || FALLBACK_QUERIES[options.kind];
-  const fileFilter = options.kind === "photo" ? "filetype:bitmap incategory:CC-Zero"
+  const fileFilter = options.kind === "photo" ? (credited ? "filetype:bitmap" : "filetype:bitmap incategory:CC-Zero")
     : options.kind === "gif" ? "filemime:image/gif" : `filetype:${options.kind === "animation" ? "video" : options.kind}`;
   const url = new URL("https://commons.wikimedia.org/w/api.php");
   url.searchParams.set("action", "query");
@@ -204,7 +204,7 @@ async function searchWikimedia(options: SearchFreeAssetsOptions): Promise<FreeAs
     const info = (pageRow.imageinfo as Array<Record<string, unknown>> | undefined)?.[0];
     if (!info) return [];
     const meta = (info.extmetadata || {}) as Record<string, { value?: unknown }>;
-    if (options.kind === "photo" && String(meta.AttributionRequired?.value).toLowerCase() !== "false") return [];
+    if (options.kind === "photo" && !credited && String(meta.AttributionRequired?.value).toLowerCase() !== "false") return [];
     const downloadUrl = String(info.url || "");
     const landingUrl = String(info.descriptionurl || "");
     if (!downloadUrl || !landingUrl) return [];
@@ -241,7 +241,17 @@ async function searchWikimedia(options: SearchFreeAssetsOptions): Promise<FreeAs
   return { items, page, hasMore: Boolean(data.continue), providers: ["Wikimedia Commons"] };
 }
 
-export async function searchFreeCoverPhotos(query: string, signal?: AbortSignal): Promise<FreeAsset[]> {
+// CC0 needs no credit; CC BY / BY-SA and the public domain mark are free to
+// use when the credit travels with the photo. NC and ND are never offered.
+const CC0_URL = /^https?:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/(?:deed\.[a-z-]+)?$/i;
+const CREDITED_URL = /^https?:\/\/creativecommons\.org\/(?:publicdomain\/(?:zero|mark)\/1\.0|licenses\/by(?:-sa)?\/[1-4]\.[05])(?:\/(?:deed\.[a-z-]+|legalcode(?:\.[a-z-]+)?)?)?$/i;
+
+/**
+ * Cover photos from Wikimedia Commons and Openverse. By default only CC0, for
+ * places with no room for a credit. With `credited`, the much larger CC BY /
+ * BY-SA pool is searched too and the caller must show the credit.
+ */
+export async function searchFreeCoverPhotos(query: string, signal?: AbortSignal, credited = false): Promise<FreeAsset[]> {
   if (signal?.aborted) return [];
   const controller = new AbortController();
   const abort = () => controller.abort();
@@ -250,8 +260,8 @@ export async function searchFreeCoverPhotos(query: string, signal?: AbortSignal)
   const timer = setTimeout(abort, 6000);
   const options = { kind: "photo", query, signal: controller.signal } as const;
   const results = await Promise.allSettled([
-    searchWikimedia(options),
-    searchOpenverse(options, true),
+    searchWikimedia(options, credited),
+    searchOpenverse(options, !credited),
   ]);
   clearTimeout(timer);
   signal?.removeEventListener("abort", abort);
@@ -265,10 +275,15 @@ export async function searchFreeCoverPhotos(query: string, signal?: AbortSignal)
   };
   const seen = new Set<string>();
   const photos = results.flatMap(result => result.status === "fulfilled" ? result.value.items : []);
-  return photos.filter(asset => !asset.attributionRequired
-    && /^https:\/\//i.test(asset.downloadUrl)
+  const anonymous = new Set([
+    _translateCopy("copy.70ab9a0182ab", { defaultValue: "Unknown creator" }),
+    _translateCopy("copy.5febd9da3810", { defaultValue: "Wikimedia Commons contributor" }),
+  ]);
+  return photos.filter(asset => /^https:\/\//i.test(asset.downloadUrl)
     && /^image\/(?:jpeg|png|webp)$/.test(asset.mimeType)
-    && /^https?:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/(?:deed\.[a-z-]+)?$/i.test(asset.licenseUrl ?? ""))
+    && (credited
+      ? CREDITED_URL.test(asset.licenseUrl ?? "") && !(asset.attributionRequired && anonymous.has(asset.creator))
+      : !asset.attributionRequired && CC0_URL.test(asset.licenseUrl ?? "")))
     .sort((a, b) => rank(a) - rank(b))
     .filter(asset => {
       if (seen.has(asset.downloadUrl)) return false;

@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Kaanefoto: {{creator}}, {{license}}, allikas {{source}}", "coverNote": "Tasuta kasutatavad fotod veebist. Kui omanik soovib autori äramärkimist, lisatakse see sinu artikli lõppu."},
   "textFeed": {"searchPlaceholder": "Otsi tekstipostitusi"},
   "charts": {"noPrevious": "Selle vahemiku võrdlemiseks pole piisavalt ajalugu", "total": "Kokku", "previous": "Eelmine periood", "change": "{{abs}} ({{pct}}%) võrreldes eelmise perioodiga", "compare": "Võrdle eelmise perioodiga"},
   "collected": {

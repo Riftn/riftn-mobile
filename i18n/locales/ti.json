@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "ስእሊ ሽፋን: {{creator}}, {{license}}, ብመንገዲ {{source}}", "coverNote": "ካብ መርበብ ብነጻ ዝጥቀሙሎም ስእልታት። ዋናኡ ክጥቀስ ምስ ዝሓትት፡ ኣብ መወዳእታ ጽሑፍካ ይውሰኽ።"},
   "textFeed": {"searchPlaceholder": "ጽሑፋዊ ልጥፋት ድለ"},
   "charts": {"noPrevious": "ነዚ ግዜ ንምውድዳር እኹል ታሪኽ የለን", "total": "ጠቕላላ", "previous": "ዝሓለፈ ግዜ", "change": "{{abs}} ({{pct}}%) ምስ ዝሓለፈ ግዜ", "compare": "ምስ ዝሓለፈ ግዜ ኣወዳድር"},
   "collected": {

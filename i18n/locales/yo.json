@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Fọ́tò ìbòrí: {{creator}}, {{license}}, láti ọwọ́ {{source}}", "coverNote": "Àwọn fọ́tò ọ̀fẹ́ láti orí ayélujára. Tí ẹni tó ni í bá béèrè pé kí a dárúkọ òun, a ó fi kún ìparí àpilẹ̀kọ rẹ."},
   "textFeed": {"searchPlaceholder": "Wá àwọn ìfìwéránṣẹ́ ọ̀rọ̀"},
   "charts": {"noPrevious": "Ìtàn kò tó láti fi wé àsìkò yìí", "total": "Àpapọ̀", "previous": "Àsìkò tó kọjá", "change": "{{abs}} ({{pct}}%) sí àsìkò tó kọjá", "compare": "Fi wé àsìkò tó kọjá"},
   "collected": {

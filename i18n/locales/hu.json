@@ -1,4 +1,5 @@
 {
+  "freeImages": {"coverCredit": "Borítókép: {{creator}}, {{license}}, forrás: {{source}}", "coverNote": "Szabadon használható fotók a webről. Ha a tulajdonos feltüntetést kér, az a cikked végére kerül."},
   "textFeed": {"searchPlaceholder": "Szöveges bejegyzések keresése"},
   "charts": {"noPrevious": "Nincs elég előzmény ennek az időszaknak az összehasonlításához", "total": "Összesen", "previous": "Előző időszak", "change": "{{abs}} ({{pct}}%) az előző időszakhoz képest", "compare": "Összehasonlítás az előző időszakkal"},
   "collected": {
