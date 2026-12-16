@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Sejarah tidak mencukupi untuk membandingkan julat ini", "total": "Jumlah", "previous": "Tempoh sebelumnya", "change": "{{abs}} ({{pct}}%) berbanding tempoh sebelumnya", "compare": "Bandingkan dengan tempoh sebelumnya"},
   "collected": {
     "removeShown": "Keluarkan {{name}} daripada dompet anda",
     "oldestFirst": "Terlama dahulu",
@@ -8343,6 +8344,7 @@
     "noVoice": "Peranti anda tiada suara untuk bahasa ini."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Membara", "buzzing": "Meriah", "warming": "Semakin panas", "quiet": "Sunyi", "title": "Tenaga penonton"},
     "lowerHand": "Turunkan tangan",
     "raiseHand": "Angkat tangan",
     "join": "Sertai",
@@ -9211,6 +9213,7 @@
       "title": "Ke mana pendapatan pergi"
     },
     "chart": {
+      "visitors": "pelawat",
       "daily": "Pelawat sehari",
       "dailyHint": "pelawat unik sehari",
       "empty": "Belum ada data untuk tempoh ini"

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Ìtàn kò tó láti fi wé àsìkò yìí", "total": "Àpapọ̀", "previous": "Àsìkò tó kọjá", "change": "{{abs}} ({{pct}}%) sí àsìkò tó kọjá", "compare": "Fi wé àsìkò tó kọjá"},
   "collected": {
     "removeShown": "Yọ {{name}} kúrò nínú àpò owó rẹ",
     "oldestFirst": "Àtijọ́ jù lọ kọ́kọ́",
@@ -8085,6 +8086,7 @@
     "noVoice": "Ẹ̀rọ rẹ kò ní ohùn fún èdè yìí."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ó ń jó", "buzzing": "Ó ń dún", "warming": "Ó ń gbóná", "quiet": "Ìdákẹ́jẹ́ẹ́", "title": "Agbára èrò"},
     "lowerHand": "Sọ ọwọ́ rẹ̀ sílẹ̀",
     "raiseHand": "Gbé ọwọ́ sókè",
     "join": "Darapọ̀ mọ́ wa",
@@ -8953,6 +8955,7 @@
       "title": "Nibo ni owo-wiwọle ti lọ"
     },
     "chart": {
+      "visitors": "àwọn àlejò",
       "daily": "Àwọn àlejò lójúmọ́",
       "dailyHint": "àwọn àlejò aláìlẹ́gbẹ́ lójúmọ́",
       "empty": "Kò sí data fún àkókò yìí síbẹ̀"

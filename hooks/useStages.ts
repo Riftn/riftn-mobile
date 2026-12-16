@@ -34,6 +34,7 @@ import { watchStages, type StageChange } from "../libs/stage-broadcast";
 import { useFrontRow } from './useSuperpowers';
 import { askToEndStage } from "../components/Stages/confirmEndStage";
 import { setStageLevel } from "../libs/stage-level";
+import { noteCrowdReaction } from "../libs/stage-crowd-energy";
 import { ensureAiConsent, hasAiConsent } from "../libs/ai-consent";
 
 const log = createLogger("useStages");
@@ -816,6 +817,9 @@ export function useStages(): UseStagesReturn {
   // ── Floating reactions ─────────────────────────────────────────────────────
 
   const spawnFloatingReaction = useCallback((emoji: string, wallet?: string | null) => {
+    // Every reaction, sent or received, also feeds the room's crowd energy.
+    const roomId = currentSpaceRef.current?.id;
+    if (roomId) noteCrowdReaction(roomId, emoji);
     const id = ++reactionCounterRef.current;
     const x = 8 + Math.random() * 70; // 8–78% so emoji stays on screen
     setFloatingReactions(prev => [...prev, { id, emoji, x, wallet: wallet ? wallet.toLowerCase() : undefined }]);

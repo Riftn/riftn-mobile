@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Selle vahemiku võrdlemiseks pole piisavalt ajalugu", "total": "Kokku", "previous": "Eelmine periood", "change": "{{abs}} ({{pct}}%) võrreldes eelmise perioodiga", "compare": "Võrdle eelmise perioodiga"},
   "collected": {
     "removeShown": "Eemalda {{name}} oma rahakotist",
     "oldestFirst": "Vanimad enne",
@@ -8067,6 +8068,7 @@
     "noVoice": "Sinu seadmel pole selle keele jaoks häält."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Leekides", "buzzing": "Sumiseb", "warming": "Soojeneb", "quiet": "Vaikne", "title": "Rahva energia"},
     "lowerHand": "Lase käsi alla",
     "raiseHand": "Tõsta käsi",
     "join": "Liitu",
@@ -8935,6 +8937,7 @@
       "title": "Kuhu läks tulemüük"
     },
     "chart": {
+      "visitors": "külastajat",
       "daily": "Külastajaid päevas",
       "dailyHint": "unikaalseid külastajaid päevas",
       "empty": "Selle perioodi kohta pole veel andmeid"

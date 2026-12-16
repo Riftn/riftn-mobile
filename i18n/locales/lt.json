@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nepakanka istorijos šiam intervalui palyginti", "total": "Iš viso", "previous": "Ankstesnis laikotarpis", "change": "{{abs}} ({{pct}}%), palyginti su ankstesniu laikotarpiu", "compare": "Palyginti su ankstesniu laikotarpiu"},
   "collected": {
     "removeShown": "Pašalinkite {{name}} iš savo piniginės",
     "oldestFirst": "Seniausi pirmiausia",
@@ -8111,6 +8112,7 @@
     "noVoice": "Jūsų įrenginyje nėra balso šiai kalbai."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Liepsnoja", "buzzing": "Šurmulys", "warming": "Įsibėgėja", "quiet": "Tylu", "title": "Minios energija"},
     "lowerHand": "Nuleisti ranką",
     "raiseHand": "Pakelkite ranką",
     "join": "Prisijungti",
@@ -8979,6 +8981,7 @@
       "title": "Kur pajamos ištekėjo"
     },
     "chart": {
+      "visitors": "lankytojai",
       "daily": "Lankytojų per dieną",
       "dailyHint": "unikalių lankytojų per dieną",
       "empty": "Šiam laikotarpiui duomenų dar nėra"

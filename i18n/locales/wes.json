@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "History no reach to compare dis range", "total": "Total", "previous": "Last period", "change": "{{abs}} ({{pct}}%) vs di last period", "compare": "Compare wit di last period"},
   "collected": {
     "removeShown": "Comot {{name}} from your wallet",
     "oldestFirst": "Di oldest first",
@@ -8084,6 +8085,7 @@
     "noVoice": "Ya phone no get voice for dis language."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "E dey burn", "buzzing": "E dey buzz", "warming": "E dey warm up", "quiet": "E quiet", "title": "Crowd energy"},
     "lowerHand": "Lower your hand",
     "raiseHand": "Raise your hand",
     "join": "Joinim",
@@ -8936,6 +8938,7 @@
       "teamDetail": "{{gross}} don kam; {{passed}} of am don dey go to holders"
     },
     "chart": {
+      "visitors": "visitors",
       "daily": "Visitor dem per dei",
       "dailyHint": "unique visitor dem per dei",
       "empty": "No data dei for dis window yet"

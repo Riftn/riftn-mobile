@@ -111,11 +111,37 @@ function paintStyle(style) {
   return [style, material.surface];
 }
 
+// A solid utility fill on an inner element: `bg-white`, not `bg-white/10`.
+const SOLID_FILL = /(?:^|\s)bg-(?:white|black|[a-z]+-\d{2,3})(?=\s|$)/;
+
+function alphaOf(color) {
+  const value = color.toLowerCase().replace(SPACES, '');
+  if (value === 'transparent') return 0;
+  if (/^#[0-9a-f]{8}$/.test(value)) return parseInt(value.slice(7, 9), 16) / 255;
+  if (/^#[0-9a-f]{4}$/.test(value)) return parseInt(value[4] + value[4], 16) / 255;
+  const m = value.match(/^(?:rgba|hsla)\([^,]+,[^,]+,[^,]+,([\d.]+)(%?)\)$/);
+  if (m) return m[2] ? Number(m[1]) / 100 : Number(m[1]);
+  return 1;
+}
+
+/**
+ * An element inside the control that paints its own solid fill (a "Join"
+ * chip on a stage card, a count badge) already pairs its label with that
+ * fill. Repainting the label to the control's foreground put white type on
+ * the white chip, so the chip and everything in it keep their colours.
+ */
+function ownsFill(props, style) {
+  const fill = style.backgroundColor;
+  if (typeof fill === 'string' && alphaOf(fill) >= 0.9) return true;
+  return typeof props.className === 'string' && props.className.includes('bg-') && SOLID_FILL.test(props.className);
+}
+
 function paintLabel(child) {
   if (!React.isValidElement(child)) return child;
   const props = child.props;
   const next = {};
   const style = flatten(props.style);
+  if (ownsFill(props, style)) return child;
   if (neutral(style.color)) next.style = [props.style, { color: material.foreground }];
   if (typeof props.className === 'string') {
     const name = props.className.replace(DARK_TEXT, ' text-white')

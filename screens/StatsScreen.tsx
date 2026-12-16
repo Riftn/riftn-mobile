@@ -7,10 +7,8 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from "react-native";
 import { DeHubRefreshControl, DeHubRefreshMark } from "../components/Feed/DeHubRefreshControl";
-import Svg, { Line, Polyline } from "react-native-svg";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
@@ -26,10 +24,13 @@ import { supabase } from "../services/supabase";
 import { formatCount } from "../libs/format-count";
 import { appLocale } from "../libs/date.util";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import { DayStepper } from "../components/Post/stats/ReachSources";
+import { TrendChart } from "../components/charts/TrendChart";
+import { shiftDay, type DayWindow } from "../libs/chart-compare";
 import { missionBoard, type Mission, type MissionKey } from "../components/Stats/growthReport";
 import { useAppTheme } from "../context/ThemeContext";
 
-type Range = "7d" | "30d" | "1y" | "all";
+type Range = "7d" | "30d" | "1y" | "all" | "custom";
 
 interface HistoryDay {
   date: string;
@@ -52,7 +53,7 @@ interface UserStats {
   history: { since: string | null; days: HistoryDay[] };
 }
 
-const RANGE_OPTIONS: { key: Range; labelKey: string; days: number | null }[] = [
+const RANGE_OPTIONS: { key: Exclude<Range, "custom">; labelKey: string; days: number | null }[] = [
   { key: "7d", labelKey: "stats.range7d", days: 7 },
   { key: "30d", labelKey: "stats.range30d", days: 30 },
   { key: "1y", labelKey: "stats.range1y", days: 365 },
@@ -83,12 +84,19 @@ async function fetchStats(): Promise<UserStats> {
   return body;
 }
 
+function membersDay(date: string, long = false): string {
+  try {
+    return new Date(`${date}T12:00:00Z`).toLocaleDateString(appLocale() || "en", long
+      ? { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }
+      : { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" });
+  } catch {
+    return date;
+  }
+}
+
 function MembersChart({ rows }: { rows: HistoryDay[] }) {
-  const { width } = useWindowDimensions();
-  // Section inset: 8pt margin + 16pt padding a side on the canvas themes.
-  const chartWidth = Math.max(260, width - 48);
   const { t } = useTranslation();
-  const chartHeight = 168;
+  // Years of days would be thousands of points; one in every few still draws the curve.
   const sampled = useMemo(() => {
     if (rows.length <= 180) return rows;
     const step = Math.ceil(rows.length / 180);
@@ -99,29 +107,16 @@ function MembersChart({ rows }: { rows: HistoryDay[] }) {
 
   if (sampled.length < 2) return <Text style={styles.empty}>{t("stats.notEnoughHistory")}</Text>;
 
-  const values = sampled.map((row) => row.total);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = Math.max(1, max - min);
-  const points = sampled
-    .map((row, index) => {
-      const x = (index / (sampled.length - 1)) * chartWidth;
-      const y = chartHeight - 10 - ((row.total - min) / span) * (chartHeight - 20);
-      return `${x},${y}`;
-    })
-    .join(" ");
-
   return (
-    <View>
-      <Svg width={chartWidth} height={chartHeight} accessibilityLabel={t("stats.chartA11y")}>
-        <Line x1="0" y1={chartHeight - 1} x2={chartWidth} y2={chartHeight - 1} stroke="#383A3D" />
-        <Polyline points={points} fill="none" stroke="#F4F4F5" strokeWidth={2.5} />
-      </Svg>
-      <View style={styles.chartLabels}>
-        <Text style={styles.chartLabel}>{sampled[0].date}</Text>
-        <Text style={styles.chartLabel}>{sampled[sampled.length - 1].date}</Text>
-      </View>
-    </View>
+    <TrendChart
+      height={168}
+      fitMin
+      label={t("stats.chartA11y")}
+      format={formatCount}
+      parts={[t("communities.membersLabel")]}
+      legend={false}
+      points={sampled.map((row) => ({ tick: membersDay(row.date), title: membersDay(row.date, true), values: [row.total] }))}
+    />
   );
 }
 
@@ -298,11 +293,19 @@ export default function StatsScreen() {
   // only the root SafeAreaView's inset sits above it. Adding the header height
   // would count it twice.
   const keyboardOffset = useKeyboardOffset();
-  const option = RANGE_OPTIONS.find((item) => item.key === range)!;
+  const today = new Date().toISOString().slice(0, 10);
+  const [custom, setCustom] = useState<DayWindow>(() => ({ from: shiftDay(today, -29), to: today }));
+  // Custom follows the sections kept per day; Finance reads fixed windows, so
+  // there it stays the last 30 days.
+  const customOk = section === "traffic" || section === "community";
+  const shownRange: Range = range === "custom" && !customOk ? "30d" : range;
+  const option = shownRange === "custom" ? null : RANGE_OPTIONS.find((item) => item.key === shownRange)!;
+  const optionDays = option ? option.days : null;
   const rows = useMemo(() => {
     const all = query.data?.history.days ?? [];
-    return option.days == null ? all : all.slice(-option.days);
-  }, [option.days, query.data]);
+    if (shownRange === "custom") return all.filter((d) => d.date >= custom.from && d.date <= custom.to);
+    return optionDays == null ? all : all.slice(-optionDays);
+  }, [optionDays, shownRange, custom, query.data]);
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={keyboardOffset}>
@@ -331,13 +334,22 @@ export default function StatsScreen() {
           key={section}
           refreshControl={<DeHubRefreshControl refreshing={query.isFetching} onRefresh={() => { query.refetch(); agents.refetch(); }} tintColor="#F4F4F5" />}
         >
-          {section !== "overview" && section !== "developers" && <PageTabs
-            value={range}
+          {section !== "overview" && section !== "developers" && <PageTabs<Range>
+            value={shownRange}
             onChange={setRange}
-            tabs={RANGE_OPTIONS.map((item) => ({ id: item.key, label: t(item.labelKey) }))}
+            tabs={[
+              ...RANGE_OPTIONS.map((item) => ({ id: item.key as Range, label: t(item.labelKey) })),
+              ...(customOk ? [{ id: "custom" as Range, label: t("earnings.custom") }] : []),
+            ]}
           />}
+          {customOk && shownRange === "custom" ? (
+            <View style={styles.customRow}>
+              <DayStepper label={t("earnings.from")} value={custom.from} min="2023-01-01" max={custom.to} onChange={(from) => setCustom((c) => ({ ...c, from }))} />
+              <DayStepper label={t("earnings.to")} value={custom.to} min={custom.from} max={today} onChange={(to) => setCustom((c) => ({ ...c, to }))} />
+            </View>
+          ) : null}
           {section === "overview" && <GrowthOverview stats={query.data} agents={agents.data} />}
-          {section === "traffic" && <TrafficSection days={option.days} />}
+          {section === "traffic" && <TrafficSection days={optionDays} custom={shownRange === "custom" ? custom : null} />}
           {section === "community" && <>
 
           <PageSection>
@@ -385,13 +397,13 @@ export default function StatsScreen() {
           {section === "community" && (
           <PageSection
             title={t("stats.membersOverTime")}
-            action={<Text style={styles.cardHint}>{option.days == null ? t("leaderboard.allTime") : t("stats.lastDays", { count: rows.length })}</Text>}
+            action={<Text style={styles.cardHint}>{shownRange === "custom" ? t("postStats.rangeTitleCustom", { from: membersDay(custom.from), to: membersDay(custom.to) }) : optionDays == null ? t("leaderboard.allTime") : t("stats.lastDays", { count: rows.length })}</Text>}
           >
             <MembersChart rows={rows} />
             <Text style={styles.source}>{t("stats.source")}</Text>
           </PageSection>
           )}
-          {section === "finance" && <FinanceSection days={option.days} />}
+          {section === "finance" && <FinanceSection days={optionDays} />}
         </ScrollView>
       )}
       <DeHubRefreshMark refreshing={query.isFetching} />
@@ -429,4 +441,5 @@ const styles = StyleSheet.create({
   chartLabel: { color: "#6F7174", fontSize: 10 },
   source: { color: "#8B8D90", fontSize: 11, lineHeight: 16, marginTop: 14 },
   empty: { color: "#8B8D90", textAlign: "center", paddingVertical: 60 },
+  customRow: { flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingTop: 8 },
 });

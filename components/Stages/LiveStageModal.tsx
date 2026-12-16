@@ -49,6 +49,9 @@ import { useStageReminderFaces } from "../../hooks/useStageReminder";
 import { useAppTheme } from '../../context/ThemeContext';
 import GlassBackdrop from '../theme/GlassBackdrop';
 import StageSynthLoops, { stageSynthInks } from "./StageSynthLoops";
+import StageCrowdEnergy from "./StageCrowdEnergy";
+import { noteCrowdChat } from "../../libs/stage-crowd-energy";
+import type { TvChatMessage } from "../../hooks/useTvChat";
 
 import { formatCount } from '../../libs/format-count';
 /**
@@ -486,6 +489,13 @@ const LiveStageModal: React.FC = () => {
   const { faces: reminderFaces, total: reminderTotal } = useStageReminderFaces(currentSpace?.id);
   const bookFrontRow = useBookBoost();
 
+  // The room's chat feeds its crowd energy meter.
+  const crowdSpaceId = currentSpace?.id;
+  const crowdHost = currentSpace?.host_wallet_address;
+  const feedCrowdChat = useCallback((messages: TvChatMessage[]) => {
+    if (crowdSpaceId) noteCrowdChat(crowdSpaceId, messages, crowdHost);
+  }, [crowdSpaceId, crowdHost]);
+
   if (!isModalOpen || initialModalView !== "live" || !currentSpace) return null;
 
   const isHostRole = myRole === "host";
@@ -801,6 +811,9 @@ const LiveStageModal: React.FC = () => {
             </View>
           )}
 
+          {/* How hot the room is, from everyone's reactions and chat. */}
+          <StageCrowdEnergy spaceId={currentSpace.id} theme={theme} />
+
           {/* The whole room, folded behind the face-pile chip. */}
           {showPeople && (
           <View style={{ marginTop: 12 }}>
@@ -1056,6 +1069,7 @@ const LiveStageModal: React.FC = () => {
               onClosePlayer={closeModal}
               transparent
               showEmojiPicker
+              onMessages={feedCrowdChat}
             />
           </View>
         </MenuViewport>
