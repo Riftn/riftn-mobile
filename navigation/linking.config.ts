@@ -1053,6 +1053,8 @@ export const createDeepLink = (
 
 export const ShareLinks = {
   /** Feed post or video — dehub.io/app/post/:tokenId */
+  stream: (id: string | number, slug?: unknown) =>
+    ShareLinks.post(typeof slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) ? slug : id),
   post: (tokenId: string | number) => `${SHARE_BASE}/app/post/${encodeURIComponent(String(tokenId))}`,
   /**
    * Profile — dehub.io/@:username (a wallet address works in place of the name).
