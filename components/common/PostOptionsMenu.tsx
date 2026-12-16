@@ -217,6 +217,7 @@ export interface PostOptionsMenuProps {
   onClip?: () => void;
   /** Live streams: hands the live to the phone's floating window. */
   onFloat?: () => void;
+  chatPanel?: { visible: boolean; onToggle: () => void };
   chatOverlay?: { visible: boolean; onToggle: () => void };
   /** Live streams: switch between the light (about 480p) copy and the full stream. */
   lighterVideo?: {
@@ -484,6 +485,7 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
   canCast = false,
   onClip,
   onFloat,
+  chatPanel,
   chatOverlay,
   lighterVideo,
   onRemix,
@@ -925,6 +927,14 @@ const PostOptionsMenuComponent: React.FC<PostOptionsMenuProps> = ({
             />
           )}
 
+          {chatPanel && (
+            <OptionSwitchRow
+              icon="MessageSquare"
+              label={t("liveViewer.showChat")}
+              checked={chatPanel.visible}
+              onPress={chatPanel.onToggle}
+            />
+          )}
           {chatOverlay ? (
             <OptionSwitchRow
               icon="MessageSquare"

@@ -2088,6 +2088,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
   const [closedRoom, setClosedRoom] = useState<string | null>(null);
   const roomKey = String(streamId ?? tokenId ?? "");
   const panelOpen = panelWidth > 0 && closedRoom !== roomKey;
+  const togglePanel = () => setClosedRoom(panelOpen ? roomKey : null);
   const pictureInset = panelOpen ? panelWidth : 0;
   const pictureWidth = width - pictureInset;
   const [transportVisible, setTransportVisible] = useState(false);
@@ -3075,7 +3076,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
       {panelWidth > 0 && (
         <LiveWatchPanel width={panelWidth} open={panelOpen}
           onOptions={() => setShowOptionsMenu(true)}
-          onToggle={() => setClosedRoom(panelOpen ? roomKey : null)}>
+          onToggle={togglePanel}>
           {conversation}
         </LiveWatchPanel>
       )}
@@ -3127,6 +3128,7 @@ const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = (props) => {
           hideReportContent={isLiveEffective && !/^\d+$/.test(String(streamEntity?.tokenId || tokenId))}
           onClip={isLiveEffective && !isEndedEffective ? startClip : undefined}
           onFloat={canMinimise ? floatLive : undefined}
+          chatPanel={panelWidth ? { visible: panelOpen, onToggle: togglePanel } : undefined}
           chatOverlay={canToggleChatOverlay ? { visible: showChatOverlay, onToggle: () => setShowChatOverlay((visible) => !visible) } : undefined}
           lighterVideo={lightUrl && isLiveEffective && !isEndedEffective
             ? { pick: lightPick, select: setLightChoice }
