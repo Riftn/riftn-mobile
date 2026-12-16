@@ -101,6 +101,7 @@ export enum ScreenNames {
   ConnectChatGPT = 'ConnectChatGPT',
   ConnectClaude = 'ConnectClaude',
   Arcade = 'Arcade',
+  Music = 'Music',
   ArcadeGame = 'ArcadeGame',
   ArcadeChessOnline = 'ArcadeChessOnline',
   CorrespondenceChess = 'CorrespondenceChess',

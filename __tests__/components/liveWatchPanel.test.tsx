@@ -1,7 +1,7 @@
 import React from "react";
 import { act, create } from "react-test-renderer";
 import { Pressable, Text } from "react-native";
-import LiveWatchPanel, { livePanelWidth } from "../../components/LiveViewer/LiveWatchPanel";
+import LiveWatchPanel, { liveChatInset, livePanelWidth } from "../../components/LiveViewer/LiveWatchPanel";
 
 jest.mock("dehub-jsx/jsx-runtime", () => jest.requireActual("react/jsx-runtime"));
 jest.mock("react-native", () => ({
@@ -22,11 +22,20 @@ it("keeps phone chat on the picture and reserves the side panel immediately on w
   expect(livePanelWidth(1920)).toBe(416);
 });
 
+it("bounds chat to the centered picture without shortening portrait video or cover crops", () => {
+  const wide = { width: 1920, height: 1080 };
+  expect(liveChatInset(896, 800, wide, false)).toBe(148);
+  expect(liveChatInset(896, 460, wide, false)).toBe(0);
+  expect(liveChatInset(896, 800, { width: 720, height: 1280 }, false)).toBe(0);
+  expect(liveChatInset(896, 800, wide, true)).toBe(0);
+  expect(liveChatInset(896, 800, { width: 0, height: 0 }, false)).toBe(0);
+});
+
 it("shows only options in the header and reopens the same room after it was hidden", () => {
   const onOptions = jest.fn();
   const onToggle = jest.fn();
   const panel = (open: boolean) => (
-    <LiveWatchPanel width={384} open={open} onToggle={onToggle} onOptions={onOptions}>
+    <LiveWatchPanel width={384} verticalInset={148} open={open} onToggle={onToggle} onOptions={onOptions}>
       <Text>Room</Text>
     </LiveWatchPanel>
   );

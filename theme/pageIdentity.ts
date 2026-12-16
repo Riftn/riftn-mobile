@@ -57,6 +57,7 @@ export const PAGE_IDENTITY_ICONS: Partial<Record<ScreenNames, ThemeIconKey>> = {
   [ScreenNames.ConnectChatGPT]: 'assistant',
   [ScreenNames.ConnectClaude]: 'assistant',
   [ScreenNames.Arcade]: 'arcade',
+  [ScreenNames.Music]: 'audio',
   [ScreenNames.ArcadeChessOnline]: 'arcade',
   [ScreenNames.CorrespondenceChess]: 'arcade',
   [ScreenNames.Okey]: 'arcade',
