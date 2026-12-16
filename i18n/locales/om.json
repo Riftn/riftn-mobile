@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Barreeffamoota maxxanfaman barbaadi"},
   "charts": {"noPrevious": "Yeroo kana wal bira qabuuf seenaan gahaan hin jiru", "total": "Waliigala", "previous": "Yeroo darbe", "change": "{{abs}} ({{pct}}%) yeroo darbee waliin", "compare": "Yeroo darbee waliin wal bira qabi"},
   "collected": {
     "removeShown": "{{name}} boorsaa kee keessaa baasii",
@@ -5421,6 +5422,10 @@
     "sortNewest": "Isa haaraa"
   },
   "tv": {
+    "sortAZ": "A hanga Z",
+    "sortMostChannels": "Chaanaalota baay'ee",
+    "filterThemes": "Mata dureewwan",
+    "filterCountries": "Biyyoota",
     "filterCountry": "Biyya",
     "title": "TV",
     "subtitle": "Addunyaa mara irraa chaanaalota bilisaa",

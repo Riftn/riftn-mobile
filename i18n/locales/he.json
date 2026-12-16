@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "חיפוש בפוסטים טקסטואליים"},
   "charts": {"noPrevious": "אין מספיק היסטוריה כדי להשוות את הטווח הזה", "total": "סה״כ", "previous": "התקופה הקודמת", "change": "{{abs}} ({{pct}}%) לעומת התקופה הקודמת", "compare": "השוואה לתקופה הקודמת"},
   "collected": {
     "removeShown": "הסר את {{name}} מהארנק שלך",
@@ -5436,6 +5437,10 @@
     "unavailable": "הפרופיל אינו זמין"
   },
   "tv": {
+    "sortAZ": "א עד ת",
+    "sortMostChannels": "הכי הרבה ערוצים",
+    "filterThemes": "נושאים",
+    "filterCountries": "מדינות",
     "filterCountry": "מדינה",
     "title": "טלוויזיה",
     "subtitle": "ערוצים חינמיים מכל העולם",

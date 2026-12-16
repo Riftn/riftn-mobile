@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "පෙළ පළ කිරීම් සොයන්න"},
   "charts": {"noPrevious": "මෙම පරාසය සැසඳීමට ප්‍රමාණවත් ඉතිහාසයක් නැත", "total": "මුළු", "previous": "පෙර කාලපරිච්ඡේදය", "change": "පෙර කාලපරිච්ඡේදයට සාපේක්ෂව {{abs}} ({{pct}}%)", "compare": "පෙර කාලපරිච්ඡේදය සමඟ සසඳන්න"},
   "collected": {
     "removeShown": "ඔබේ පසුම්බියෙන් {{name}} ඉවත් කරන්න",
@@ -5421,6 +5422,10 @@
     "sortNewest": "අලුත්ම"
   },
   "tv": {
+    "sortAZ": "A සිට Z",
+    "sortMostChannels": "වැඩිම නාලිකා",
+    "filterThemes": "තේමා",
+    "filterCountries": "රටවල්",
     "filterCountry": "රට",
     "title": "රූපවාහිනී",
     "subtitle": "ලොව පුරා නොමිලේ නාලිකා",

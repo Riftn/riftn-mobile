@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "搜索文字帖子"},
   "charts": {"noPrevious": "历史数据不足，无法比较此范围", "total": "总计", "previous": "上一周期", "change": "较上一周期 {{abs}}（{{pct}}%）", "compare": "与上一周期比较"},
   "collected": {
     "removeShown": "从你的钱包中移除 {{name}}",
@@ -5390,6 +5391,10 @@
     "unavailable": "资料页勿可用"
   },
   "tv": {
+    "sortAZ": "A 到 Z",
+    "sortMostChannels": "频道最多",
+    "filterThemes": "主题",
+    "filterCountries": "国家/地区",
     "filterCountry": "国家/地区",
     "title": "电视",
     "subtitle": "世界各地个免费频道",

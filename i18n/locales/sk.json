@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Hľadať textové príspevky"},
   "charts": {"noPrevious": "Nedostatok histórie na porovnanie tohto rozsahu", "total": "Spolu", "previous": "Predchádzajúce obdobie", "change": "{{abs}} ({{pct}}%) oproti predchádzajúcemu obdobiu", "compare": "Porovnať s predchádzajúcim obdobím"},
   "collected": {
     "removeShown": "Odstrániť {{name}} z peňaženky",
@@ -5485,6 +5486,10 @@
     "sortNewest": "Najnovšie"
   },
   "tv": {
+    "sortAZ": "A až Z",
+    "sortMostChannels": "Najviac kanálov",
+    "filterThemes": "Témy",
+    "filterCountries": "Krajiny",
     "filterCountry": "Krajina",
     "title": "TV",
     "subtitle": "Bezplatné kanály z celého sveta",

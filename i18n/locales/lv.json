@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Meklēt teksta ierakstus"},
   "charts": {"noPrevious": "Nepietiek vēstures, lai salīdzinātu šo diapazonu", "total": "Kopā", "previous": "Iepriekšējais periods", "change": "{{abs}} ({{pct}}%) salīdzinājumā ar iepriekšējo periodu", "compare": "Salīdzināt ar iepriekšējo periodu"},
   "collected": {
     "removeShown": "Izņemiet {{name}} no sava maka",
@@ -5408,6 +5409,10 @@
     "sortNewest": "Jaunākais"
   },
   "tv": {
+    "sortAZ": "No A līdz Z",
+    "sortMostChannels": "Visvairāk kanālu",
+    "filterThemes": "Tēmas",
+    "filterCountries": "Valstis",
     "filterCountry": "Valsts",
     "title": "TV",
     "subtitle": "Bezmaksas kanāli no visas pasaules",

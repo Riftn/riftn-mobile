@@ -243,7 +243,7 @@ export default function WalletOverview({ onBuy, onStake }: { onBuy: () => void; 
         {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
         {!!walletAddress && <View style={s.sectionGap}>
           <Text style={s.nftTitle}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</Text>
-          <CollectedGrid address={walletAddress} own showSwitch horizontalInset={16} />
+          <CollectedGrid address={walletAddress} own showSwitch quickRemove horizontalInset={16} />
         </View>}
       </View>
     </ScrollView>

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ٹیکسٹ پوسٹس تلاش کریں"},
   "charts": {"noPrevious": "اس مدت کا موازنہ کرنے کے لیے کافی ہسٹری نہیں ہے", "total": "کل", "previous": "پچھلی مدت", "change": "پچھلی مدت کے مقابلے میں {{abs}} ({{pct}}%)", "compare": "پچھلی مدت سے موازنہ کریں"},
   "collected": {
     "removeShown": "اپنے والیٹ توں {{name}} کڈھو",
@@ -5408,6 +5409,10 @@
     "sortNewest": "نویں توں نواں"
   },
   "tv": {
+    "sortAZ": "A سے Z",
+    "sortMostChannels": "سب سے زیادہ چینلز",
+    "filterThemes": "تھیمز",
+    "filterCountries": "ممالک",
     "filterCountry": "ملک",
     "title": "ٹی وی",
     "subtitle": "ساری دنیا دے مفت چینل",

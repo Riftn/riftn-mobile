@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "تېكىست يوللانمىلىرىنى ئىزدەش"},
   "charts": {"noPrevious": "بۇ دائىرىنى سېلىشتۇرۇشقا يېتەرلىك تارىخ يوق", "total": "جەمئىي", "previous": "ئالدىنقى مەزگىل", "change": "ئالدىنقى مەزگىلگە نىسبەتەن {{abs}} ({{pct}}%)", "compare": "ئالدىنقى مەزگىل بىلەن سېلىشتۇرۇش"},
   "collected": {
     "removeShown": "{{name}} نى ھەميانىڭىزدىن ئېلىۋېتىڭ",
@@ -5407,6 +5408,10 @@
     "sortNewest": "ئەڭ يېڭى"
   },
   "tv": {
+    "sortAZ": "A دىن Z غىچە",
+    "sortMostChannels": "ئەڭ كۆپ قانال",
+    "filterThemes": "تېمىلار",
+    "filterCountries": "دۆلەتلەر",
     "filterCountry": "دۆلەت",
     "title": "تېلېۋىزور",
     "subtitle": "دۇنيانىڭ ھەرقايسى جايلىرىدىن ھەقسىز قاناللار",

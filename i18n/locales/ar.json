@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ابحث في المنشورات النصية"},
   "charts": {"noPrevious": "لا يوجد سجل كافٍ لمقارنة هذا النطاق", "total": "الإجمالي", "previous": "الفترة السابقة", "change": "{{abs}} ({{pct}}%) مقارنة بالفترة السابقة", "compare": "قارن بالفترة السابقة"},
   "downloads": {
     "title": "التنزيلات",
@@ -4585,6 +4586,10 @@
     "likesPrivateDesc": "هذا الحساب يحتفظ بإعجاباته لنفسه."
   },
   "tv": {
+    "sortAZ": "من أ إلى ي",
+    "sortMostChannels": "الأكثر قنوات",
+    "filterThemes": "المواضيع",
+    "filterCountries": "الدول",
     "filterCountry": "البلد",
     "title": "تلفزيون",
     "subtitle": "قنوات مجانية من جميع أنحاء العالم",

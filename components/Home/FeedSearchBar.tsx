@@ -21,8 +21,8 @@ import { SNAP_SPRING } from "../../theme/motion";
  * below it, so no menu); the filters button is the pill's own filter toggle.
  */
 
-const ICONS: Record<FeedSearchTab, IconName> = { home: "House", shorts: "Shorts", images: "Image", videos: "Video", music: "Mic" };
-const ORDER: FeedSearchTab[] = ["home", "shorts", "images", "videos", "music"];
+const ICONS: Record<FeedSearchTab, IconName> = { home: "House", shorts: "Shorts", images: "Image", videos: "Video", text: "Quote", music: "Mic" };
+const ORDER: FeedSearchTab[] = ["home", "shorts", "images", "text", "music"];
 const MELT = { duration: 340, easing: Easing.bezier(0.16, 1, 0.3, 1) };
 const UNMELT = { duration: 220, easing: Easing.bezier(0.4, 0, 1, 1) };
 /** Drag the bar up this far (or flick it up) and the search closes. */
@@ -106,6 +106,7 @@ const FeedSearchBar: React.FC<FeedSearchBarProps> = ({
     shorts: _copy("copy.e8756c6865a5", { defaultValue: "Search shorts" }),
     images: _copy("copy.9e13d826baaf", { defaultValue: "Search images" }),
     videos: _copy("copy.c7661da99c41", { defaultValue: "Search videos" }),
+    text: _copy("textFeed.searchPlaceholder"),
     music: _copy("copy.cbf6f228327c", { defaultValue: "Search music" }),
   }[tab];
 

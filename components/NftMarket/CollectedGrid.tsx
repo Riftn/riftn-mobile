@@ -138,12 +138,14 @@ function oldestMintedFirst(items: CollectedNft[]): CollectedNft[] {
   return [...timed, ...untimed];
 }
 
-export default function CollectedGrid({ address, own, showSwitch, horizontalInset = 0 }: {
+export default function CollectedGrid({ address, own, showSwitch, quickRemove, horizontalInset = 0 }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
   /** Show "Show on my profile" above the grid. */
   showSwitch?: boolean;
+  /** An X on every shown NFT, outside the editor too, to take it off the list in one tap. */
+  quickRemove?: boolean;
   /** Padding the parent already puts on each side, for the tile size. */
   horizontalInset?: number;
 }) {
@@ -327,6 +329,7 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
               const editable = editing && canEdit;
               const off = editable && hidden.has(id);
               const label = n.name || `#${n.tokenId}`;
+              const removable = editable ? !off : !!quickRemove && canEdit;
               return (
               <View key={id} style={styles.spacer}>
               <NftTile
@@ -336,11 +339,11 @@ export default function CollectedGrid({ address, own, showSwitch, horizontalInse
                 image={n.image}
                 postTokenId={n.riftnPost ? n.tokenId : undefined}
                 chainId={n.chainId}
-                badge={!editable && n.standard === "erc1155" && n.balance !== "1" ? `×${n.balance}` : null}
+                badge={!removable && n.standard === "erc1155" && n.balance !== "1" ? `×${n.balance}` : null}
                 dimmed={off}
                 onPress={() => editable ? toggle(id) : open(n)}
               />
-              {editable && !off ? (
+              {removable ? (
                 // On the art, so System Light leaves it dark like the tile's own badges.
                 <KeepDarkScope>
                   <Pressable

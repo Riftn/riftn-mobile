@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Пошук тэкставых допісаў"},
   "charts": {"noPrevious": "Недастаткова гісторыі, каб параўнаць гэты перыяд", "total": "Усяго", "previous": "Папярэдні перыяд", "change": "{{abs}} ({{pct}}%) у параўнанні з папярэднім перыядам", "compare": "Параўнаць з папярэднім перыядам"},
   "collected": {
     "removeShown": "Зніміце {{name}} з вашага кашалька",
@@ -5403,6 +5404,10 @@
     "unavailable": "Профіль недаступны"
   },
   "tv": {
+    "sortAZ": "Ад A да Я",
+    "sortMostChannels": "Найбольш каналаў",
+    "filterThemes": "Тэмы",
+    "filterCountries": "Краіны",
     "filterCountry": "Краіна",
     "title": "ТБ",
     "subtitle": "Бясплатныя каналы з усяго свету",

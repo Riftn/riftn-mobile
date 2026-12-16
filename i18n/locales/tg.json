@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Ҷустуҷӯи постҳои матнӣ"},
   "charts": {"noPrevious": "Таърих барои муқоисаи ин давра кофӣ нест", "total": "Ҳамагӣ", "previous": "Давраи қаблӣ", "change": "{{abs}} ({{pct}}%) нисбат ба давраи қаблӣ", "compare": "Муқоиса бо давраи қаблӣ"},
   "collected": {
     "removeShown": "{{name}}-ро аз ҳамёни худ гиред",
@@ -5408,6 +5409,10 @@
     "sortNewest": "Навтарин"
   },
   "tv": {
+    "sortAZ": "Аз А то Я",
+    "sortMostChannels": "Бештарин каналҳо",
+    "filterThemes": "Мавзӯъҳо",
+    "filterCountries": "Кишварҳо",
     "filterCountry": "Кишвар",
     "anon": "Номаълум",
     "title": "TV",
