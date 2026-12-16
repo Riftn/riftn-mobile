@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { getThemeColors } from '../../theme/colors';
 import { getThemeSkin } from '../../theme/skins';
 import { themeAccent, tintSkin } from '../../theme/themeColor';
-import { snowCount, snowDots, winterSky, winterSwatch } from '../../theme/winterSky';
+import { snowCount, snowDots, winterSwatch } from '../../theme/winterSky';
 
 it('matches the Winter sample and keeps a dark page under frosted controls', () => {
   const palette = getThemeColors('winter');
@@ -12,8 +12,17 @@ it('matches the Winter sample and keeps a dark page under frosted controls', () 
   expect(skin.page).toBe(winterSwatch.page);
   expect(skin.tabIcon).toBe(palette.mutedForeground);
   expect(skin.barIconActive).toBe(palette.foreground);
-  expect(skin.card.backgroundColor).toMatch(/,0\.72\)$/);
-  expect(winterSky(true)).toContain(skin.page);
+  expect(skin.card.backgroundColor).toMatch(/,0\.64\)$/);
+});
+
+it('ships separate full-size Winter views and a small picker image for offline use', () => {
+  for (const name of ['portrait', 'landscape', 'preview']) {
+    const path = resolve(__dirname, '../../assets/winter', name + '.json');
+    const { uri, width, height } = JSON.parse(readFileSync(path, 'utf8'));
+    expect(width > height).toBe(name === 'landscape');
+    expect(uri).toMatch(/^data:image\/webp;base64,UklGR/);
+    expect(uri.length).toBeLessThan(name === 'preview' ? 32_000 : 400_000);
+  }
 });
 
 it('keeps a repeatable field at rest and sizes the live layers by area', () => {
@@ -24,7 +33,7 @@ it('keeps a repeatable field at rest and sizes the live layers by area', () => {
   expect(field.match(/M/g)).toHaveLength(24);
   expect(field).toEqual(snowDots(420, 453, 24, 241, 1.25));
   expect(field).not.toEqual(snowDots(420, 453, 24, 937, 1.25));
-  expect(winterSky()).not.toMatch(/NaN|Infinity/);
+  expect(field).not.toMatch(/NaN|Infinity/);
 });
 
 it('runs Winter outside the bundled web scene and honours native motion gates', () => {
