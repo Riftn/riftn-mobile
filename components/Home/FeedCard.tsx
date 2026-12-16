@@ -2749,7 +2749,7 @@ const FeedCardComponent: React.FC<FeedCardProps> = ({
           canCast={isVideo && !isLive && !isActuallyGated && !matureGate.isGated}
           onDownloadImage={canDownloadImage ? () => void downloadGalleryImage(galleryImages, String(tokenId)).then((saved) => { if (saved) reportPostDownload(tokenId); }) : undefined}
           onDownloadVideo={isVideo && !isLive && !isActuallyGated && !matureGate.isGated
-            ? () => { const url = postFileUrl; if (url) void downloadVideo({ url, title: localTitle || "video", username: minterUser?.username || item.minterUsername }); }
+            ? () => { const url = postFileUrl; if (url) void downloadVideo({ url, title: localTitle || "video", username: minterUser?.username || item.minterUsername, avatarUrl: avatarSource ? cdnImageSource(getAvatarUrl(avatarSource, 0)) : undefined }); }
             : undefined}
           onRemix={isVideo && !isLive && isPublicPost && !isHidden && !requiresVideoAccess && !isActuallyGated && !matureGate.isGated && !rawContentWarning.hidden && !!postFileUrl && tokenId != null && (!(edits.quotePolicy ?? item.quotePolicy) || (edits.quotePolicy ?? item.quotePolicy) === "public" || !!isOwnerPost)
             ? mode => requireAuth(() => navigation.navigate(ScreenNames.VideoRemix, { mode, tokenId, videoUrl: postFileUrl, sourceUrl: shareUrl, title: localTitle || "Remix", creator: minterUser?.username || item.minterUsername || displayName }))
