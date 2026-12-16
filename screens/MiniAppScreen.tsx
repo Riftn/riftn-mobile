@@ -24,7 +24,7 @@ import { ActivityIndicator, Alert, Pressable, StatusBar, StyleSheet, Text, View 
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent, WebViewNavigation } from "react-native-webview";
 import { Image } from "expo-image";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../libs/haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";

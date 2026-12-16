@@ -198,7 +198,7 @@ export default function StoryViewer({
     gcTime: 0,
   });
   const viewCount = audience.data?.pages[0]?.viewCount ?? item?.viewCount ?? 0;
-  const viewsLabel = t("stories.viewsCount", { defaultValue: "{{formatted}} views", formatted: formatCount(viewCount) });
+  const viewsLabel = t("stories.viewsCount", { count: viewCount, formatted: formatCount(viewCount) });
   const room = useMomentComments(item?.id, !!me, !!item && (item.commentCount ?? 1) > 0);
   const roomComments = room.data?.comments ?? [];
   const originalRequest = useRef<symbol | null>(null);

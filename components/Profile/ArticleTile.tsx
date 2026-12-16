@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../../libs/haptics";
 import BlurSafeImage from "../common/BlurSafeImage";
 import Icon from "../ui/Icon";
 import { useAppTheme } from "../../context/ThemeContext";

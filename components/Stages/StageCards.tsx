@@ -554,11 +554,11 @@ export const RecordedStageCard: React.FC<{
   const navigation = useNavigation<any>();
 
   const confirmDelete = useCallback(() => {
-    Alert.alert(t("stages.deleteStage"), t("stages.deleteRecordingConfirm"), [
+    Alert.alert(t("stages.deleteStage"), t(hasRecording ? "stages.deleteRecordingConfirm" : "stages.deleteStageConfirm"), [
       { text: t("common.cancel"), style: "cancel" },
       { text: t("common.delete"), style: "destructive", onPress: onDelete },
     ]);
-  }, [onDelete, t]);
+  }, [onDelete, t, hasRecording]);
 
   const attendance = (
     <View style={styles.countRow}>

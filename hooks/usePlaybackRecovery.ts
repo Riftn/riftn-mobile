@@ -134,6 +134,7 @@ export function usePlaybackRecovery(player: VideoPlayer, source: string | null |
   const watchStart = useRef<(() => void) | null>(null);
   const recovery = useMemo(() => createPlaybackRecovery({
     allowed: () => !!source && latest.current.allowed(),
+    rebufferTimeoutMs: live ? 5000 : undefined,
     maxRetries: live ? LIVE_MAX_RETRIES : 1,
     retryDelayMs: live ? liveRetryDelayMs : undefined,
     // Offline: keep the loaded part and a spinner, wait for the network.

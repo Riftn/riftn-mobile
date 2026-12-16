@@ -156,8 +156,10 @@ export interface GlassTipSheetProps {
   onSuccess?: (
     amount: number,
     txHash?: string,
-    /** Where the payment actually went: the wallet's chain and the signing account. */
-    paid?: { chainId?: number; payer?: string },
+    /** Where the payment actually went: the wallet's chain and the signing account.
+     *  A tip from the Tokens balance has no hash; it hands back the server's
+     *  `receipt` instead, with the public message that went with it. */
+    paid?: { chainId?: number; payer?: string; receipt?: string; message?: string },
   ) => void;
 }
 
@@ -498,7 +500,10 @@ const GlassTipSheetComponent: React.FC<GlassTipSheetProps> = ({
             setMessage.complete(message, "");
             emitTipMessageSent(tokenId);
           }
-          onSuccess?.(numericAmount);
+          onSuccess?.(numericAmount, undefined, {
+            receipt: res.receipt,
+            message: sentMessage && !messagePrivate ? messageText || undefined : undefined,
+          });
           setAmount.complete(amount, "");
           setSelectedPreset(null);
         } catch (e: any) {

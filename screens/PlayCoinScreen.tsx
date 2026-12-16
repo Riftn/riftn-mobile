@@ -22,7 +22,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { LinearGradient as Fill } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
+import { Haptics } from '../libs/haptics';
 import Icon from '../components/ui/Icon';
 import Avatar from '../components/common/Avatar';
 import ScreenHeader from '../components/ScreenHeader';

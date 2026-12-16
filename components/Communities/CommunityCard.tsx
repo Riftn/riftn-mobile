@@ -51,7 +51,7 @@ const CommunityCard: React.FC<Props> = ({ community, role, onPress, grouped }) =
           <View style={[styles.bannerScrim, isLight && styles.bannerScrimLight]} />
         </>
       )}
-      <View style={styles.avatarWrap}>
+      <View style={[styles.avatarWrap, themeChoice === "colourful" && styles.avatarRim]}>
         {community.avatar_url ? (
           <Image source={storageImageSource(community.avatar_url, 48)} style={styles.avatar} contentFit="cover" />
         ) : (
@@ -142,6 +142,7 @@ const styles = StyleSheet.create({
   },
   timeBadgeLight: { backgroundColor: "hsla(0,0%,100%,0.85)", borderColor: "hsla(0,0%,0%,0.08)" },
   timeText: { color: "#d4d4d8", fontSize: 12, fontWeight: "600" },
+  avatarRim: { boxShadow: "0 0 0 1px rgba(199,154,255,0.32), 0 3px 9px rgba(9,5,33,0.4)" },
   avatarWrap: {
     width: 48,
     height: 48,

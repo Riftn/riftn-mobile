@@ -1418,6 +1418,8 @@
     "you": "Sen",
     "spot": {
       "views": "{{n}} görüntülenme",
+      "views_one": "{{n}} görüntülenme",
+      "views_other": "{{n}} görüntülenme",
       "listening": "{{n}} dinliyor",
       "moments": "{{n}} An",
       "oneMoment": "1 An",
@@ -1600,6 +1602,8 @@
     "text": "Metin",
     "typeSomething": "Bir şey yazın",
     "viewsCount": "{{formatted}} görüntülenme",
+    "viewsCount_one": "{{formatted}} görüntülenme",
+    "viewsCount_other": "{{formatted}} görüntülenme",
     "viewersCount": "{{formatted}} izleyici",
     "watchedTimes": "{{formatted}} kez izledi",
     "playsShort": "{{formatted}}×",
@@ -3399,7 +3403,7 @@
     "signInTv": "Bir TV'de oturum aç",
     "signInTvDesc": "Televizyonunuzda görünen kodu yazın",
     "tvApp": "TV uygulamasını edin",
-    "tvAppDesc": "Riftn'i Android TV, Google TV ve Fire TV'de izle",
+    "tvAppDesc": "Android TV, Google TV ve Fire TV’de Riftn’i yükle veya güncelle",
     "tvRequests": "TV istekleri",
     "tvRequestsDesc": "Televizyonunuzun imzalamanızı istediği bahşişleri onaylayın",
     "publicChatAlerts": "Herkese açık sohbet",
@@ -3650,6 +3654,8 @@
     "showFollowCountsDesc": "Kaç takipçin olduğunu ve kaç kişiyi takip ettiğini gösterir. Kapatmak iki listeyi de gizler.",
     "menuLayout": "Menü düzeni",
     "menuLayoutDesc": "Menünün sayfaları nasıl grupladığı",
+    "tapVibration": "Dokunmada titreşim",
+    "tapVibrationDesc": "Alt çubuğa ve diğer düğmelere dokunduğunda kısa bir titreşim",
     "menuLayoutTabs": "Sekmeler",
     "menuLayoutTabsDesc": "Her seferinde bir grup, büyük simgelerle",
     "menuLayoutSections": "Bölümler",
@@ -8245,6 +8251,7 @@
     "asSpoken": "Konuşulduğu gibi",
     "cancelConfirm": "\"{{title}}\" iptal edilsin mi? Bağlantı çalışmayı bırakır.",
     "deleteRecordingConfirm": "Bu sesli oda kaydı silinsin mi?",
+    "deleteStageConfirm": "Bu sesli oda silinsin mi? Bu işlem geri alınamaz.",
     "deleteStage": "Sesli odayı sil",
     "end": "Sonlandır",
     "endSpaceConfirm": "\"{{title}}\" sonlandırılsın mı? Herkes için yayından kalkar.",
@@ -18917,6 +18924,9 @@
     "watch": "Bu yaratıcıyı desteklemek için bir reklam izleyin"
   },
   "liveQuality": {
+    "auto": "Otomatik",
+    "source": "En yüksek kalite",
+    "saver": "Veri tasarrufu",
     "lighter": "Daha hafif video (veri tasarrufu)"
   },
   "liveOverlay": {

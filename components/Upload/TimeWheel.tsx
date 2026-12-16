@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { Animated, Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView } from "react-native";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../../libs/haptics";
 import { useKitColors } from "../page/PageKit";
 import { uses12Hour, wheelColumns, wheelIndexes, wheelLabels, wheelMinutes } from "../../libs/clockWheel";
 

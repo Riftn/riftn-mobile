@@ -28,7 +28,7 @@ import { currentProfileId, listProfiles } from "../../libs/profiles";
 import { Image } from "expo-image";
 import { CommonActions, useNavigation, useNavigationState } from "@react-navigation/native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import * as Haptics from "expo-haptics";
+import { Haptics } from "../../libs/haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   LinearTransition,
