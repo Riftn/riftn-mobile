@@ -51,6 +51,8 @@ import {
   type DaoContribution,
 } from "../libs/dao-treasury";
 import PageContentSkeleton from "../components/common/PageContentSkeleton";
+import WebPurchaseLink from "../components/common/WebPurchaseLink";
+import { DIGITAL_PURCHASES_ENABLED } from "../config/storefront";
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
 
@@ -221,17 +223,26 @@ export default function DaoScreen() {
             </View>
           )}
 
-          <Text style={[styles.label, { marginTop: 14 }]}>{t("dao.treasuryAddress")}</Text>
-          <View style={styles.addressRow}>
-            <Text style={styles.address} selectable>{DAO_TREASURY_ADDRESS}</Text>
-            <Pressable onPress={copyAddress} hitSlop={8} style={styles.copyBtn}>
-              <Icon name="Copy" size={15} color="#FAFAFA" />
-            </Pressable>
-          </View>
-          <Text style={styles.hint}>{t("dao.sendAnyWallet")}</Text>
+          {DIGITAL_PURCHASES_ENABLED && (
+            <>
+              <Text style={[styles.label, { marginTop: 14 }]}>{t("dao.treasuryAddress")}</Text>
+              <View style={styles.addressRow}>
+                <Text style={styles.address} selectable>{DAO_TREASURY_ADDRESS}</Text>
+                <Pressable onPress={copyAddress} hitSlop={8} style={styles.copyBtn}>
+                  <Icon name="Copy" size={15} color="#FAFAFA" />
+                </Pressable>
+              </View>
+              <Text style={styles.hint}>{t("dao.sendAnyWallet")}</Text>
+            </>
+          )}
           {isError && !data && <Text style={styles.error}>{t("dao.loadFailed")}</Text>}
 
-          <KitButton label={t("dao.contribute")} onPress={openContribute} style={{ marginTop: 12 }} />
+          {/* iOS reads the DAO here; contributing stays on riftn.com (US link-out only). */}
+          {DIGITAL_PURCHASES_ENABLED ? (
+            <KitButton label={t("dao.contribute")} onPress={openContribute} style={{ marginTop: 12 }} />
+          ) : (
+            <WebPurchaseLink path="/dao" style={{ marginTop: 12 }} />
+          )}
         </View>
       </PageSection>
 
@@ -304,7 +315,7 @@ export default function DaoScreen() {
         {footer}
       </ScrollView>
 
-      <GlassModal scrollable visible={sheetOpen} onClose={() => setSheetOpen(false)} presentation="bottom" maxHeight="80%">
+      <GlassModal scrollable visible={DIGITAL_PURCHASES_ENABLED && sheetOpen} onClose={() => setSheetOpen(false)} presentation="bottom" maxHeight="80%">
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View style={styles.sheet}>
             <Text style={styles.sheetTitle}>{t("dao.contribute")}</Text>
@@ -443,9 +454,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
   },
-  recentName: { flex: 1, color: "#D4D4D8", fontSize: 13 },
-  recentWhen: { color: "#71717A", fontSize: 11 },
-  recentAmount: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  // Fixed date and amount columns so every row lines up whatever the name length.
+  recentName: { flex: 1, minWidth: 0, color: "#D4D4D8", fontSize: 13 },
+  recentWhen: { width: 76, textAlign: "right", color: "#71717A", fontSize: 11, fontVariant: ["tabular-nums"] },
+  recentAmount: { width: 84, textAlign: "right", color: "#FFFFFF", fontSize: 13, fontWeight: "600", fontVariant: ["tabular-nums"] },
   center: { alignItems: "center", justifyContent: "center", paddingVertical: 32 },
   sheet: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, gap: 8 },
   sheetTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },

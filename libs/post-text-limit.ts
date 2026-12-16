@@ -1,6 +1,6 @@
 /**
- * How long a post's text may be. Everyone gets 1,000 characters; higher
- * staking badges rise per tier to 2,000 for Megalodon. The API is the
+ * How long a post's text may be. Everyone gets 1,000 characters; Giant
+ * Tortoise (100K) and every badge above it get 2,000. The API is the
  * authority (`textCharsPerPost` on the post-quota status) and enforces it on
  * publish and edit; anything lower or missing means 1,000.
  *
