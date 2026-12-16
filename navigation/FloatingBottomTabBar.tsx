@@ -494,7 +494,7 @@ const NavButton = memo<{
         </View>
       )}
       </View>
-      {themeChoice === "scroller" && <Text numberOfLines={1} style={styles.scrollerLabel}>{label}</Text>}
+      {themeChoice === "scroller" && <Text numberOfLines={1} style={[styles.scrollerLabel, isActive && { color: colors.accent }]}>{label}</Text>}
     </NativeAnimatedPressable>
   );
 });
@@ -1055,7 +1055,7 @@ const FloatingBottomTabBar: React.FC<BottomTabBarProps & { noEntrance?: boolean;
       style={[
         styles.outerWrap,
         { paddingBottom: bottomPadding },
-        scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0, backgroundColor: "#000" },
+        scroller && { bottom: 0, paddingHorizontal: 0, paddingBottom: 0, backgroundColor: "#000", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ffffff14" },
         hideStyle,
       ]}
       pointerEvents={draggedAway ? "none" : "box-none"}
@@ -1198,7 +1198,7 @@ const styles = StyleSheet.create({
   revealHandleLight: {
     backgroundColor: "#000",
   },
-  scrollerLabel: { color: "#fff", fontWeight: "600", fontSize: 10, lineHeight: 13, marginTop: 3 },
+  scrollerLabel: { color: "#b6b6bd", fontWeight: "600", fontSize: 11, lineHeight: 13, marginTop: 3 },
   outerWrap: {
     position: "absolute",
     bottom: -TAB_BAR_DROP,

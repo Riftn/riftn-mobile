@@ -1,3 +1,5 @@
+import { parsePostTarget } from '../../libs/post-target';
+import { resolvePostTarget } from '../../libs/resolve-post-target';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 /**
@@ -48,7 +50,7 @@ import {
   waitForSignalFlareReceipt,
   type SuperPowerInfo,
 } from "../../services/superpower.service";
-import { ageSuits, postIdFromInput, FRONT_ROW_STATUSES } from "../../libs/spendPowerTarget";
+import { ageSuits, FRONT_ROW_STATUSES } from "../../libs/spendPowerTarget";
 import { getNFT, getNFTs, getCategoriesCached } from "../../services/nft.service";
 import { getUserReplies } from "../../services/user.service";
 import { supabase } from "../../services/supabase";
@@ -96,12 +98,15 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
     setTargetTiers([]);
   }, [visible, setQuery, setTargetAccount]);
 
-  const pastedId = postIdFromInput(query);
+  const pastedId = parsePostTarget(query) ? query.trim() : null;
   const wantsPosts = visible && (home === "post" || home === "gift");
 
   const { data: pasted, isFetching: resolvingPaste } = useQuery({
     queryKey: ["spend-power-paste", pastedId],
-    queryFn: () => getNFT(pastedId!),
+    queryFn: async () => {
+      const id = await resolvePostTarget(pastedId!);
+      return id ? getNFT(id) : null;
+    },
     enabled: wantsPosts && pastedId !== null,
     retry: false,
     staleTime: 60_000,
@@ -316,6 +321,7 @@ export default function SpendPowerSheet({ power, address, onClose }: SpendPowerS
                   onChangeText={text => {
                     setQuery(text);
                     setPickedPost(null);
+                    setPickedComment(null);
                   }}
                   placeholder={
                     home === "gift"

@@ -60,6 +60,7 @@ import {
   View,
   Text,
   FlatList,
+  ScrollView,
   useWindowDimensions,
   Pressable,
   StatusBar,
@@ -218,6 +219,7 @@ import {
 } from "../libs/tap-gesture";
 import { MEDIA_TAP_SLOP_PX } from "../libs/media-gesture";
 import GlassModal from "../components/ui/GlassModal";
+import { ScrollerControls, ScrollerTabs, type ScrollerActions } from "../components/Shorts/ScrollerControls";
 import { useDrawerActions } from "../context/DrawerContext";
 import { blockQuickActions } from "../libs/quickActions";
 import GlassTipSheet from "../components/Tip/GlassTipSheet";
@@ -394,7 +396,10 @@ const ActionButton: React.FC<ActionButtonProps> = ({
    * so like, share and comments needed a second tap. These recognizers run
    * alongside the pager instead of losing to it.
    */
-  const scrollerAction = useAppTheme().theme === "scroller";
+  const { theme, colors } = useAppTheme();
+  const scrollerAction = theme === "scroller";
+  const iconColor = active && icon === "Heart" ? LIKED_HEART
+    : active && scrollerAction && icon === "Bookmark" ? colors.accent : ICON_COLOR;
   const gesture = useMemo(() => {
     const tap = Gesture.Tap()
       .maxDistance(MEDIA_TAP_SLOP_PX)
@@ -439,15 +444,15 @@ const ActionButton: React.FC<ActionButtonProps> = ({
             <Icon
               name={icon}
               size={scrollerAction ? 25 : 20}
-              color={active && icon === "Heart" ? LIKED_HEART : ICON_COLOR}
+              color={iconColor}
               strokeWidth={1.8}
-              fill={active ? (icon === "Heart" ? LIKED_HEART : ICON_COLOR) : scrollerAction && icon === "Heart" ? ICON_COLOR : "none"}
+              fill={active ? iconColor : "none"}
             />
           </ThumbNodIf>
         )}
       </Animated.View>
       {label !== undefined && (
-        <Text style={styles.actionCount} numberOfLines={1}>
+        <Text style={[styles.actionCount, scrollerAction && styles.scrollerCount]} numberOfLines={1}>
           {label}
         </Text>
       )}
@@ -480,6 +485,7 @@ const PEEK_START_PT = 8;
 const PAGER_RESNAP_QUIET_MS = 220;
 
 interface ShortItemProps {
+  scrollerActions?: React.Ref<ScrollerActions>;
   item: UnifiedFeedItem;
   /** Lets the pager start this short silently while it is dragged in. */
   registerPeek?: (key: string, peek: ShortPeek | null) => void;
@@ -549,7 +555,7 @@ interface ShortItemProps {
 /** A playToEnd this soon after a short comes up belongs to the player's previous owner. */
 const STALE_END_MS = 1500;
 
-const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
+const ShortItem = React.memo<ShortItemProps>(({ scrollerActions, item, registerPeek, thumbnailOverride, isActive: activeItem, isNearby, warmPicture, activeVideoRef, itemHeight, viewportHeight, miniReveal, backDrag, backLeaving, onSwipeBackSettled, dismissY, isFirst, onHoldActiveChange: reportHoldActive, captureViewerState, isMuted, volume, playbackRate, pagerGesture, onChromeVisibilityChange, onChromeLiveChange, chromeRevealTick, fullscreenTick, onWideChange, onCommentsVisibilityChange, onMore, onSave, toolsVisible, onRevealTools, onFeedMenu, onPauseChange, optionsMenuOpen = false, reelBgId, onPlayToEnd }) => {
   // A hold or pinch stops the pager. If this short goes (swiped past, the list
   // rebuilt) while one is still down, its "let go" never comes, so the pager
   // is freed as it leaves instead of staying stuck until the viewer closes.
@@ -1673,6 +1679,14 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     setShowComments(true);
   }, []);
 
+  // The drawer uses the same handlers (and spending rules) as the visible rail.
+  React.useImperativeHandle(scrollerActions, () => ({
+    like: handleLike,
+    comment: handleComment,
+    share: () => setShowShareSheet(true),
+    tip: showPurchaseOffer || TOKEN_SPENDING_ENABLED || RIFT_TIP_PURCHASES_AVAILABLE ? handleTip : undefined,
+  }), [handleLike, handleComment, handleTip, showPurchaseOffer]);
+
   const handleUserPress = useCallback(() => {
     const id = username || item.minter || "";
     if (id) showUserProfile(id);
@@ -2368,6 +2382,14 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     }),
   [isActive, noVideo, showComments, pagerGesture, SCREEN_WIDTH, itemHeight, markPinch, pinching, pinchFrom, pinchScale, pinchX, pinchY]);
 
+  const makeScrollerHold = useCallback(() => Gesture.LongPress()
+    .minDuration(400)
+    .numberOfPointers(1)
+    .maxDistance(MEDIA_TAP_SLOP_PX)
+    .simultaneousWithExternalGesture(pagerGesture)
+    .runOnJS(true)
+    .onStart(() => handleLongPressIn(0)), [handleLongPressIn, pagerGesture]);
+
   const screenGesture = useMemo(() => {
     const mediaHitSlop = { top: chromeLive ? -topChromeBand : 0 };
     const tap = Gesture.Tap()
@@ -2380,7 +2402,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       });
     // A hold that keeps tracking the finger, so a drag down during it can lock
     // the speed. Moving before the hold lands fails it, leaving swipes alone.
-    const hold = Gesture.Pan()
+    const hold = onFeedMenu ? makeScrollerHold() : Gesture.Pan()
       .activateAfterLongPress(400)
       .maxPointers(1)
       .hitSlop(mediaHitSlop)
@@ -2390,9 +2412,11 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
       .onUpdate((event) => handleHoldMove(event.translationY))
       .onFinalize(() => handleLongPressOut());
     return Gesture.Simultaneous(pinch, Gesture.Race(makeEdgeBack(edgeBackMediaRef), minimizePan, dismissPan, restorePan, hold, tap));
-  }, [handleLongPressIn, handleHoldMove, handleLongPressOut, handleScreenTap, pagerGesture, minimizePan, dismissPan, restorePan, makeEdgeBack, chromeLive, topChromeBand, pinch]);
+  }, [onFeedMenu, makeScrollerHold, handleLongPressIn, handleHoldMove, handleLongPressOut, handleScreenTap, pagerGesture, minimizePan, dismissPan, restorePan, makeEdgeBack, chromeLive, topChromeBand, pinch]);
 
-  const bottomStackGesture = useMemo(() => Gesture.Race(makeEdgeBack(edgeBackStackRef), hidePan), [makeEdgeBack, hidePan]);
+  const bottomStackGesture = useMemo(() => onFeedMenu
+    ? Gesture.Race(makeScrollerHold(), hidePan)
+    : Gesture.Race(makeEdgeBack(edgeBackStackRef), hidePan), [onFeedMenu, makeScrollerHold, makeEdgeBack, hidePan]);
 
   // The avatar and name open the creator's profile through gesture-handler
   // rather than a Pressable. On Android the stack above (and the video's own
@@ -2565,9 +2589,39 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
     if (activeItem) openFullscreen();
   }, [fullscreenTick, activeItem, openFullscreen]);
 
-  // One set of actions: down the right edge on every theme, inside the caption
-  // stack on Scroller. Save carries a blank count line so its icon sits level
-  // with the counted buttons above it.
+  // Keep the rail separate so the empty space above a short caption still
+  // takes normal media taps and vertical swipes.
+  const stackBottom = onFeedMenu ? (videoUrl ? SCRUB_HEIGHT + 4 : 14)
+    : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0) + (videoUrl ? SCRUB_HEIGHT : 12);
+  const caption = (
+    <Pressable onPress={() => setCaptionExpanded((p) => !p)} hitSlop={8}>
+      {shownTitle ? (
+        <Text
+          numberOfLines={captionExpanded ? undefined : 1}
+          style={styles.captionTitle}
+        >
+          <BoldText text={shownTitle} heavy />
+        </Text>
+      ) : null}
+      {shownDescription ? (
+        <Text
+          numberOfLines={captionExpanded ? undefined : 2}
+          style={styles.captionBody}
+        >
+          <PostStyledText text={shownDescription} />
+        </Text>
+      ) : null}
+      {/* Web shows the affordance on a long description; the title
+          is clamped to one line here, so a long one earns it too —
+          otherwise a clamped caption offers no hint it opens. */}
+      {shownDescription.length > 80 || shownTitle.length > 40 ? (
+        <Text style={styles.captionMore}>
+          {captionExpanded ? _copy("copy.4fdd3b6201a2", { defaultValue: "less" }) : _copy("copy.187897ce0afc", { defaultValue: "more" })}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+
   const actionButtons = (
     <>
       <View style={{ position: "relative" }}>
@@ -2606,6 +2660,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
         icon="MessageSquare"
         label={formatCompactNumber(commentCount)}
         onPress={handleComment}
+        onLongPress={onFeedMenu}
         pagerGesture={pagerGesture}
         accessibilityLabel={t("settings.comments")}
       />
@@ -2615,6 +2670,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
         active={reposted}
         label={formatCompactNumber(shareCount)}
         onPress={() => setShowShareSheet(true)}
+        onLongPress={onFeedMenu}
         pagerGesture={pagerGesture}
         accessibilityLabel={t("postOptions.share")}
       />
@@ -2623,14 +2679,15 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
         icon="Gem"
         label={formatCompactNumber(tipCount)}
         onPress={handleTip}
+        onLongPress={onFeedMenu}
         pagerGesture={pagerGesture}
         accessibilityLabel={t("comments.tip")}
       />
       )}
-      <ActionButton icon="Bookmark" label=" " active={isSaved} onPress={onSave} pagerGesture={pagerGesture}
+      <ActionButton icon="Bookmark" label={onFeedMenu ? undefined : " "} active={isSaved} onPress={onSave} onLongPress={onFeedMenu} pagerGesture={pagerGesture}
         accessibilityLabel={isSaved ? t("postOptions.removeBookmark", "Remove bookmark") : t("postOptions.bookmark", "Bookmark")} />
-      <ActionButton icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
-        accessibilityLabel={t("player.moreOptions")} />
+      {!onFeedMenu && <ActionButton icon="Ellipsis" onPress={onMore} pagerGesture={pagerGesture}
+        accessibilityLabel={t("player.moreOptions")} />}
     </>
   );
 
@@ -2848,7 +2905,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
           keeps for its home gesture, so a drag there switched apps instead of
           seeking. Up here it is a finger tall, and grows a glass lens. */}
       <Animated.View
-        style={[styles.scrubTrack, { bottom: EDGE + (toolsVisible ? TOOLS_HEIGHT : 0), opacity: videoUrl ? chromeOpacity : 0 }]}
+        style={[styles.scrubTrack, { bottom: onFeedMenu ? 0 : EDGE + (toolsVisible ? TOOLS_HEIGHT : 0), opacity: videoUrl ? chromeOpacity : 0 }]}
         pointerEvents={videoUrl && chromeVisible && isActive ? "auto" : "none"}
       >
         {/* Drawn over the picture or the always-dark stage, so it keeps its
@@ -2935,7 +2992,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
         {/* Legibility gradient behind the bottom stack, as on web. */}
         <LinearGradient
           colors={["transparent", "rgba(0,0,0,0.45)", "rgba(0,0,0,0.85)"]}
-          style={styles.bottomGradient}
+          style={[styles.bottomGradient, onFeedMenu && { height: "42%", maxHeight: 340 }]}
           pointerEvents="none"
         />
 
@@ -2962,11 +3019,10 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
             }}
             style={[
               styles.bottomStack,
-              scroller && { flexDirection: "row", alignItems: "flex-end", right: 8 },
-              { bottom: EDGE + (toolsVisible ? TOOLS_HEIGHT : 0) + (videoUrl ? SCRUB_HEIGHT : 12) },
+              { bottom: stackBottom },
             ]}
           >
-            <View style={[styles.captionBlock, scroller && { flex: 1, marginRight: 8 }]}>
+            <View style={[styles.captionBlock, onFeedMenu && styles.scrollerCaption]}>
               {/* The view count sits beside the creator, outside the tap that
                   opens their profile: it is a count, not a button. Tapping it
                   opened the profile over the viewer, which on iPhone could
@@ -2996,7 +3052,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                 <View style={styles.creatorText}>
                   <View style={styles.creatorNameRow}>
                     <Text numberOfLines={1} style={[styles.creatorName, styles.creatorNameText]}>
-                      {scroller && username ? `@${username}` : displayName}
+                      {scroller && !onFeedMenu && username ? `@${username}` : displayName}
                     </Text>
                     {badgeImg ? (
                       <BadgeArtwork
@@ -3007,7 +3063,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                       />
                     ) : null}
                   </View>
-                  {!scroller && username ? (
+                  {(!scroller || (onFeedMenu && displayName !== username)) && username ? (
                     <Text numberOfLines={1} style={styles.creatorHandle}>
                       @{username}
                     </Text>
@@ -3015,7 +3071,7 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
                 </View>
               </View>
               </GestureDetector>
-                {!scroller && <View style={styles.viewCount}>
+                {(!scroller || onFeedMenu) && <View style={styles.viewCount}>
                     <Icon name="Eye" size={16} color={ICON_COLOR} strokeWidth={1.8} />
                     <Text style={styles.actionCount} numberOfLines={1}>{formatCompactNumber(views)}</Text>
                   </View>}
@@ -3023,32 +3079,9 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
 
               {photoMedia?.sound ? <Text numberOfLines={1} style={styles.captionBody}>♫ {photoMedia.sound}</Text> : null}
               {shownTitle || shownDescription ? (
-                <Pressable onPress={() => setCaptionExpanded((p) => !p)} hitSlop={8}>
-                  {shownTitle ? (
-                    <Text
-                      numberOfLines={captionExpanded ? undefined : 1}
-                      style={styles.captionTitle}
-                    >
-                      <BoldText text={shownTitle} heavy />
-                    </Text>
-                  ) : null}
-                  {shownDescription ? (
-                    <Text
-                      numberOfLines={captionExpanded ? undefined : 2}
-                      style={styles.captionBody}
-                    >
-                      <PostStyledText text={shownDescription} />
-                    </Text>
-                  ) : null}
-                  {/* Web shows the affordance on a long description; the title
-                      is clamped to one line here, so a long one earns it too —
-                      otherwise a clamped caption offers no hint it opens. */}
-                  {shownDescription.length > 80 || shownTitle.length > 40 ? (
-                    <Text style={styles.captionMore}>
-                      {captionExpanded ? _copy("copy.4fdd3b6201a2", { defaultValue: "less" }) : _copy("copy.187897ce0afc", { defaultValue: "more" })}
-                    </Text>
-                  ) : null}
-                </Pressable>
+                onFeedMenu && captionExpanded ? (
+                  <ScrollView nestedScrollEnabled style={{ maxHeight: itemHeight * 0.48 }}>{caption}</ScrollView>
+                ) : caption
               ) : null}
               {showTranslate ? (
                 <View style={styles.captionTranslate}>
@@ -3065,28 +3098,29 @@ const ShortItem = React.memo<ShortItemProps>(({ item, registerPeek, thumbnailOve
               {/* "Duet with @x", "3 reactions" and the rest, as web's Shorts viewer. */}
               <RemixCredits tokenId={tokenId} overlay enabled={!noVideo && isActive} />
             </View>
-            {scroller && (
-            <View testID="shorts-actions" className="dark-surface"
-              pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
-              style={[{
-                alignItems: "center", justifyContent: "space-between", width: 52,
-                height: Math.min(406, Math.max(322, itemHeight - 190)),
-              }, scrubbing && { opacity: 0 }]}>
-              <View style={{ alignItems: "center", marginBottom: 10 }}>
-                <Pressable onPress={handleUserPress} accessibilityRole="button" accessibilityLabel={displayName}
-                  style={{ borderRadius: 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
-                  <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={38} />
-                </Pressable>
-                {canFollow && <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")} onPress={followCreator} hitSlop={6}
-                  style={{ position: "absolute", bottom: -9, backgroundColor: appTheme.colors.accent, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
-                  <Icon name="Plus" size={16} color="#000" />
-                </Pressable>}
-              </View>
-              {actionButtons}
-            </View>
-            )}
           </View>
         </GestureDetector>
+
+        {scroller && (
+          <View testID="shorts-actions" className="dark-surface"
+            pointerEvents={scrubbing || autoHidden ? "none" : "box-none"}
+            style={[styles.actionBar, {
+              bottom: stackBottom,
+              gap: onFeedMenu ? Math.min(15, Math.max(2, (itemHeight - 470) / 18)) : 8,
+            }, scrubbing && { opacity: 0 }]}>
+            <View style={{ alignItems: "center", marginBottom: 10 }}>
+              <Pressable onPress={handleUserPress} onLongPress={onFeedMenu} delayLongPress={400} accessibilityRole="button" accessibilityLabel={displayName}
+                style={{ borderRadius: 22, borderWidth: 2, borderColor: "#fff", overflow: "hidden" }}>
+                <Avatar uri={avatarUrl} name={displayName} animate={isActive} size={38} />
+              </Pressable>
+              {canFollow && <Pressable accessibilityRole="button" accessibilityLabel={t("follow.follow")} onPress={followCreator} onLongPress={onFeedMenu} delayLongPress={400} hitSlop={6}
+                style={{ position: "absolute", bottom: -9, backgroundColor: appTheme.colors.accent, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" }}>
+                <Icon name="Plus" size={16} color="#000" />
+              </Pressable>}
+            </View>
+            {actionButtons}
+          </View>
+        )}
 
         {!scroller && (
         <View testID="shorts-actions" className="dark-surface"
@@ -3194,11 +3228,13 @@ const homeTypes = [
   ["feed-images", "filters.images"], ["feed-simple", "filters.text"], ["feed-audio", "creator.navAudio"],
 ] as const;
 type HomeType = typeof homeTypes[number][0];
+type ScrollerPanel = "post" | "filters" | null;
 type HomeMode = {
   following: boolean;
   setFollowing: (next: boolean) => void;
   postType: HomeType;
   openMenu: () => void;
+  setPanel: (panel: ScrollerPanel) => void;
 };
 
 export function ScrollerHome() {
@@ -3207,19 +3243,19 @@ export function ScrollerHome() {
   const { openDrawer } = useDrawerActions();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const [menu, setMenu] = useState(false);
+  const [panel, setPanel] = useState<ScrollerPanel>(null);
   const [following, setFriends] = useState(false);
   const [postType, setType] = useState<HomeType>("all");
   const { isSignedIn } = useAuthState();
   const { requireAuth } = useAuthActions();
   const friends = following && isSignedIn;
-  const openMenu = useCallback(() => setMenu(true), []);
+  const openMenu = useCallback(() => setPanel("filters"), []);
   const setFollowing = useCallback((next: boolean) => {
     setType("all");
     setFriends(next);
-    setMenu(false);
+    setPanel(null);
   }, []);
-  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu }),
+  const mode = useMemo(() => ({ following: friends, setFollowing, postType, openMenu, setPanel }),
     [friends, setFollowing, postType, openMenu]);
   const focused = useIsFocused();
   const parentActive = useFeedSurfaceActive();
@@ -3229,43 +3265,46 @@ export function ScrollerHome() {
     if (!focused || (!requested && !filtersRequested)) return;
     const match = homeTypes.find(([type]) => type === requested);
     if (match) { setFriends(false); setType(match[0]); }
-    setMenu(!!filtersRequested || !match);
+    setPanel(filtersRequested || !match ? "filters" : null);
     navigation.setParams({ feedTab: undefined, openFeedFilters: undefined });
   }, [requested, filtersRequested, focused, navigation]);
   const choice = (key: string, selected: boolean, press: () => void) => (
     <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected }} onPress={press}
       style={{ minWidth: "29%", flexGrow: 1, minHeight: 46, paddingHorizontal: 12, justifyContent: "center",
-        borderRadius: 16, backgroundColor: selected ? colors.accent : "#29292c" }}>
+        borderRadius: 12, backgroundColor: selected ? colors.accent : "#29292c" }}>
       <Text style={{ textAlign: "center", fontWeight: "700", color: selected ? "#000" : "#fff" }}>{t(key)}</Text>
     </Pressable>
   );
+  const filters = panel ? (
+    <View style={{ gap: 14, padding: 16 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {choice("filters.forYou", !friends, () => setFollowing(false))}
+        {choice("filters.following", friends, () => { setPanel(null); requireAuth(() => setFollowing(true)); })}
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {homeTypes.map(([type, label]) => choice(label, postType === type, () => { setType(type); setPanel(null); }))}
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {choice("nav.explore", false, () => { setPanel(null); navigation.navigate(ScreenNames.Explore); })}
+        {choice("nav.bookmarks", false, () => { setPanel(null); requireAuth(() => navigation.navigate(ScreenNames.SavedPosts)); })}
+        {choice("nav.settings", false, () => { setPanel(null); requireAuth(() => navigation.navigate(ScreenNames.AccountSettings)); })}
+      </View>
+      {choice("player.moreOptions", false, () => { setPanel(null); openDrawer(); })}
+    </View>
+  ) : null;
   return (
-    <FeedPlaybackActiveContext.Provider value={focused && parentActive && !menu}>
-      <ShortsViewerScreen key={String(friends) + postType} home={mode} />
-      <GlassModal visible={menu && focused} onClose={() => setMenu(false)} presentation="bottom" dismissible scrollable>
-        <View style={{ gap: 16, padding: 16, backgroundColor: "#151517", borderRadius: 22 }}>
-          <Text style={{ fontSize: 18, fontWeight: "700", color: "#fff" }}>{t("quickActions.title")}</Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {choice("filters.forYou", !friends, () => setFollowing(false))}
-            {choice("filters.following", friends, () => { setMenu(false); requireAuth(() => setFollowing(true)); })}
-          </View>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {homeTypes.map(([type, label]) => choice(label, postType === type, () => { setType(type); setMenu(false); }))}
-          </View>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {choice("nav.explore", false, () => { setMenu(false); navigation.navigate(ScreenNames.Explore); })}
-            {choice("nav.bookmarks", false, () => { setMenu(false); requireAuth(() => navigation.navigate(ScreenNames.SavedPosts)); })}
-            {choice("nav.settings", false, () => { setMenu(false); requireAuth(() => navigation.navigate(ScreenNames.AccountSettings)); })}
-          </View>
-          {choice("player.moreOptions", false, () => { setMenu(false); openDrawer(); })}
-          {choice("common.close", false, () => setMenu(false))}
-        </View>
-      </GlassModal>
+    <FeedPlaybackActiveContext.Provider value={focused && parentActive && panel !== "filters"}>
+      <ShortsViewerScreen key={String(friends) + postType} home={mode}
+        panel={focused ? panel : null} filters={filters} />
     </FeedPlaybackActiveContext.Provider>
   );
 }
 
-const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
+const ShortsViewerScreen = ({ home, panel, filters }: {
+  home?: HomeMode;
+  panel?: ScrollerPanel;
+  filters?: React.ReactNode;
+}) => {
   const { colors: viewerColors } = useAppTheme();
   const { t: _copy } = _useCopy();
   const downloadVideo = useVideoDownload();
@@ -3472,9 +3511,24 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
     onTap: () => setMutedState(!getCachedMuted()),
     onEnd: () => setVolumeAdjusting(false),
   });
+  const toggleSound = useCallback(() => {
+    if (volumeRef.current === 0) applyVolume(0.8);
+    else setMutedState(!getCachedMuted());
+  }, [applyVolume]);
   const [playbackRate, setPlaybackRate] = useState<number>(() => getPlaybackRateFor(initialItems[initialIndex]?.minter || initialItems[initialIndex]?.minterUser?.address));
-  const [showOptionsMenu, setShowOptionsMenu] = useState(false);
-  const openOptions = useCallback(() => setShowOptionsMenu(true), []);
+  const [standaloneOptions, setStandaloneOptions] = useState(false);
+  const showOptionsMenu = home ? !!panel : standaloneOptions;
+  const scrollerActions = useRef<ScrollerActions>(null);
+  const openOptions = useCallback(() => {
+    if (home) {
+      blockQuickActions();
+      home.setPanel("post");
+    } else setStandaloneOptions(true);
+  }, [home]);
+  const closeOptions = useCallback(() => {
+    if (home) home.setPanel(null);
+    else setStandaloneOptions(false);
+  }, [home]);
   const [showBoost, setShowBoost] = useState(false);
   // Clearing a short's chrome — by the
   // swipe-down — is reported up so the top bar goes with it.
@@ -3826,14 +3880,14 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
   }, [activeTokenId]);
 
   const handleDeleteSuccess = useCallback(() => {
-    setShowOptionsMenu(false);
+    closeOptions();
     setItems((prev) => {
       const next = prev.filter((it) => (it.tokenId ?? it.id) !== activeTokenId);
       if (!home && next.length === 0) navigation.goBack();
       return next;
     });
     setActiveIndex((i) => Math.max(0, i - 1));
-  }, [activeTokenId, navigation, home]);
+  }, [activeTokenId, navigation, home, closeOptions]);
 
   // Blocking someone — from the options menu or from their profile — takes
   // every short of theirs out of the pager at once, the way a delete does.
@@ -3843,11 +3897,11 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
     const prev = itemsRef.current;
     const next = prev.filter((it) => isLiveSlide(it) || !isAuthorBlocked(it.minterUser?.address || it.minter || it.owner));
     if (next.length === prev.length) return;
-    setShowOptionsMenu(false);
+    closeOptions();
     if (!home && next.length === 0) { navigation.goBack(); return; }
     setItems(next);
     setActiveIndex((i) => Math.min(i, next.length - 1));
-  }, [blockedVersion, navigation, home]);
+  }, [blockedVersion, navigation, home, closeOptions]);
 
   // Android keeps the incoming frame paused. iOS can preview it silently.
   // Only the committed page takes audio focus.
@@ -4084,6 +4138,13 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
     setRevealedWarnings((prev) => new Set(prev).add(id));
   }, []);
 
+  const activeWarning = !!home && showOptionsMenu && !!String(activeItem?.spoilerText ?? "").trim()
+    && !revealedWarnings.has(String(activeTokenId)) && !isContentWarningSeen(String(activeTokenId));
+  const hasPost = !!activeItem && !isLiveSlide(activeItem) && activeItem.contentRating !== "mature" && !activeWarning;
+  const scrollerVideo = !!home && showOptionsMenu && hasPost && isReelVideo(activeItem) && !reelStillOf(activeItem);
+  const scrollerSoundtrack = !!home && showOptionsMenu && hasPost && activeItem.postType === "feed-images" && !reelStillOf(activeItem)
+    && !!shortsPhotoMedia(activeItem, true)?.soundtrackUrl;
+
   const renderItem = useCallback(
     ({ item, index }: { item: UnifiedFeedItem; index: number }) => {
       if (isLiveSlide(item)) return <LiveShortSlide onFeedMenu={home?.openMenu} slide={item} isActive={viewerPlaybackAllowed && index === activeIndex} height={containerHeight} />;
@@ -4146,7 +4207,8 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
         onMore={openOptions}
         toolsVisible={toolsVisible}
         onRevealTools={revealTools}
-        onFeedMenu={home?.openMenu}
+        onFeedMenu={home ? openOptions : undefined}
+        scrollerActions={home && index === activeIndex ? scrollerActions : undefined}
         onPauseChange={setPaused}
         reelBgId={feedParams.reelBgId}
         onPlayToEnd={index === activeIndex ? handlePlayToEnd : undefined}
@@ -4191,7 +4253,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
           keyExtractor={keyExtractor}
           renderItem={renderItem}
           pagingEnabled
-          scrollEnabled={!commentsVisible && !holdActive}
+          scrollEnabled={!commentsVisible && !holdActive && !(home && showOptionsMenu)}
           horizontal={false}
           showsVerticalScrollIndicator={false}
           automaticallyAdjustContentInsets={false}
@@ -4276,20 +4338,21 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
 
         <View className="dark-surface" style={[styles.topBar, { paddingTop: (home ? 0 : mediaInsets.top) + EDGE }]} pointerEvents="box-none">
           {home ? (!isLiveSlide(activeItem) && <>
-            <Pressable onPress={home.openMenu} accessibilityRole="button" accessibilityLabel={t("quickActions.title")} hitSlop={10}>
+            <Pressable onPress={home.openMenu} onLongPress={openOptions} delayLongPress={400} accessibilityRole="button" accessibilityLabel={t("quickActions.title")} hitSlop={10}>
               <Image source={require("../assets/login-stack/mark.png")} style={{ width: 24, height: 31 }} contentFit="contain" accessible={false} />
             </Pressable>
             {([true, false] as const).map(friends => (
               <Pressable key={String(friends)} accessibilityRole="tab" accessibilityState={{ selected: home.following === friends }}
+                onLongPress={openOptions} delayLongPress={400}
                 onPress={() => friends ? requireAuth(() => home.setFollowing(true)) : home.setFollowing(false)}
                 style={{ alignItems: "center", paddingVertical: 10, maxWidth: "32%" }}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontWeight: "700", fontSize: 16, color: "#fff" }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...TEXT_SHADOW, fontWeight: home.following === friends ? "700" : "600", fontSize: 16, color: home.following === friends ? "#fff" : "#ffffffc7" }}>
                   {friends ? t("filters.following") : t("filters.forYou", "For You")}
                 </Text>
-                <View style={{ marginTop: 5, width: 42, height: 3, borderRadius: 2, backgroundColor: home.following === friends ? viewerColors.accent : "transparent" }} />
+                <View style={{ marginTop: 5, width: 32, height: 3, borderRadius: 2, backgroundColor: home.following === friends ? viewerColors.accent : "transparent" }} />
               </Pressable>
             ))}
-            <Pressable onPress={() => navigation.navigate(ScreenNames.Explore)} hitSlop={10} accessibilityLabel={t("nav.explore")}>
+            <Pressable onLongPress={openOptions} delayLongPress={400} onPress={() => navigation.navigate(ScreenNames.Explore)} hitSlop={10} accessibilityLabel={t("nav.explore")}>
               <Icon name="Search" size={24} color="#fff" />
             </Pressable>
           </>) : <ChromeTouchTarget>
@@ -4303,7 +4366,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
 
         </View>
 
-        {(toolsVisible || paused) && !isLiveSlide(activeItem) && activeItem?.contentRating !== "mature" && <>
+        {!home && (toolsVisible || paused) && !isLiveSlide(activeItem) && activeItem?.contentRating !== "mature" && <>
         {toolsVisible && <View className="dark-surface" style={styles.toolsBar} pointerEvents="box-none">
           {/* These two stay on every post so the row never reshuffles
               between slides; where one cannot work it says so. */}
@@ -4410,24 +4473,37 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
 
       {/* Options menu — bookmark, follow, report, block and the owner actions,
           matching the web viewer's options drawer. */}
-      {showOptionsMenu && !!activeItem && !isLiveSlide(activeItem) && activeItem.contentRating !== "mature" && (
+      {home && showOptionsMenu && !hasPost && (
+        <GlassModal visible onClose={closeOptions} presentation="bottom" dismissible scrollable>
+          <ScrollerTabs filtersOnly onClose={closeOptions} />
+          {filters}
+        </GlassModal>
+      )}
+      {showOptionsMenu && hasPost && (
         <PostOptionsMenu
           visible={showOptionsMenu}
-          onClose={() => setShowOptionsMenu(false)}
+          onClose={closeOptions}
+          scroller={home ? {
+            header: <ScrollerTabs filtersOpen={panel === "filters"} onPost={openOptions} onFilters={home.openMenu} onClose={closeOptions} />,
+            filters: panel === "filters" ? filters : undefined,
+            controls: run => <ScrollerControls actions={scrollerActions.current} run={run}
+              volume={scrollerVideo || scrollerSoundtrack ? volume : undefined} muted={isMuted} onVolume={applyVolume}
+              soundOnly={scrollerSoundtrack} onToggleMute={toggleSound} />,
+          } : undefined}
           tokenId={activeTokenId}
           isOwner={isOwnerOfActive}
           post={activeItem}
           canReplaceVideo={isOwnerOfActive}
           isHidden={activeIsHidden}
-          player={!activeItem.imageUrls?.length && activeItem.postType !== "feed-images" ? {
+          player={(home ? scrollerVideo : !activeItem.imageUrls?.length && activeItem.postType !== "feed-images") ? {
             looping: isLoopingNow,
             onToggleLoop: () => persistLooping(!getIsLooping()),
             speedLabel: formatRate(playbackRate),
             onCycleSpeed: handleCycleSpeed,
-            muted: isMuted,
-            onToggleMute: () => setMutedState(!getCachedMuted()),
+            muted: isMuted || volume === 0,
+            onToggleMute: toggleSound,
             onPictureInPicture: () => { activeVideoRef.current?.startPictureInPicture().catch(() => {}); },
-            onFullscreen: activeWide ? () => setFullscreenTick((n) => n + 1) : undefined,
+            onFullscreen: home || activeWide ? () => setFullscreenTick((n) => n + 1) : undefined,
           } : undefined}
           creatorDisplayName={activeDisplayName}
           creatorIdentifier={activeMinter || activeUsername || ""}
@@ -4437,7 +4513,7 @@ const ShortsViewerScreen = ({ home }: { home?: HomeMode }) => {
           currentCategories={activeItem.category || []}
           currentShopLinks={(activeItem as any).shopLinks}
           isSaved={activeEngagement.isSaved}
-          canCast={!activeItem.imageUrls?.length && activeItem.postType !== "live" &&
+          canCast={(!home || scrollerVideo) && !activeItem.imageUrls?.length && activeItem.postType !== "live" &&
             (isOwnerOfActive || activeItem.isUnlocked || (!activeItem.streamInfo?.isPayPerView && !isHoldGated(activeItem.streamInfo?.isLockContent, activeItem.streamInfo?.lockContentAmount)))}
           onDownloadImage={activeItem.postType === "feed-images" && !activeItem.spoilerText && !(activeItem as any).is_w2e && !reelStillOf(activeItem) && isShortsPhoto(activeItem, true)
             ? () => {
@@ -4721,6 +4797,8 @@ const styles = StyleSheet.create({
     right: EDGE + 56,
     zIndex: 10,
   },
+  scrollerCaption: { marginBottom: 0, gap: 7 },
+  scrollerCount: { color: "#fff", fontWeight: "600", fontVariant: ["tabular-nums"] },
   captionBlock: {
     // Web's `mb-3`, both between the creator row and the caption and between
     // the caption and the action row. It is a gap rather than a margin on
