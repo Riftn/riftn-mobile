@@ -4125,6 +4125,7 @@
     "topBuilders": {
       "infoReply": "pour votre première réponse à chaque message de l’assistant sur votre proposition (jusqu’à {{n}} par proposition)",
       "discussionCap": "Les commentaires et réponses rapportent ensemble jusqu’à {{n}} points par période.",
+      "commentCap": "Les commentaires rapportent jusqu’à {{n}} points par période. Les réponses sur votre proposition comptent en plus, jusqu’à {{r}} points par proposition.",
       "replyBreakdown": "{{shipped}} livraisons ({{sp}}) · {{votes}} votes positifs ({{vp}}) · {{comments}} commentaires + {{replies}} réponses ({{cp}})",
       "title": "Top bâtisseurs",
       "month": "Ce mois-ci",
