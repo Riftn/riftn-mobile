@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Cerca publicacions de text"},
   "charts": {"noPrevious": "No hi ha prou historial per comparar aquest interval", "total": "Total", "previous": "Període anterior", "change": "{{abs}} ({{pct}}%) respecte al període anterior", "compare": "Compara amb el període anterior"},
   "collected": {
     "removeShown": "Treu {{name}} de la teva cartera",
@@ -5390,6 +5391,10 @@
     "unavailable": "Perfil no disponible"
   },
   "tv": {
+    "sortAZ": "De la A a la Z",
+    "sortMostChannels": "Més canals",
+    "filterThemes": "Temes",
+    "filterCountries": "Països",
     "filterCountry": "País",
     "title": "TV",
     "subtitle": "Canals gratuïts d'arreu del món",

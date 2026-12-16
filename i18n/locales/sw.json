@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Tafuta machapisho ya maandishi"},
   "charts": {"noPrevious": "Hakuna historia ya kutosha kulinganisha kipindi hiki", "total": "Jumla", "previous": "Kipindi kilichopita", "change": "{{abs}} ({{pct}}%) dhidi ya kipindi kilichopita", "compare": "Linganisha na kipindi kilichopita"},
   "collected": {
     "removeShown": "Ondoa {{name}} kwenye pochi yako",
@@ -5437,6 +5438,10 @@
     "unavailable": "Wasifu haupatikani"
   },
   "tv": {
+    "sortAZ": "A hadi Z",
+    "sortMostChannels": "Chaneli nyingi zaidi",
+    "filterThemes": "Mandhari",
+    "filterCountries": "Nchi",
     "filterCountry": "Nchi",
     "title": "Runinga",
     "subtitle": "Vituo bila malipo kutoka duniani kote",

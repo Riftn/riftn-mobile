@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Hae tekstijulkaisuja"},
   "charts": {"noPrevious": "Historiaa ei ole tarpeeksi tämän aikavälin vertailuun", "total": "Yhteensä", "previous": "Edellinen jakso", "change": "{{abs}} ({{pct}}%) edelliseen jaksoon verrattuna", "compare": "Vertaa edelliseen jaksoon"},
   "collected": {
     "removeShown": "Poista {{name}} lompakostasi",
@@ -5390,6 +5391,10 @@
     "unavailable": "Profiili ei ole saatavilla"
   },
   "tv": {
+    "sortAZ": "A–Ö",
+    "sortMostChannels": "Eniten kanavia",
+    "filterThemes": "Teemat",
+    "filterCountries": "Maat",
     "filterCountry": "Maa",
     "title": "TV",
     "subtitle": "Ilmaisia kanavia eri puolilta maailmaa",

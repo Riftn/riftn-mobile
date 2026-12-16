@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Szukaj postów tekstowych"},
   "charts": {"noPrevious": "Za mało historii, by porównać ten zakres", "total": "Łącznie", "previous": "Poprzedni okres", "change": "{{abs}} ({{pct}}%) względem poprzedniego okresu", "compare": "Porównaj z poprzednim okresem"},
   "collected": {
     "removeShown": "Usuń {{name}} z portfela",
@@ -5438,6 +5439,10 @@
     "mutualsMany": "{{count}} wspólnych:"
   },
   "tv": {
+    "sortAZ": "Od A do Z",
+    "sortMostChannels": "Najwięcej kanałów",
+    "filterThemes": "Motywy",
+    "filterCountries": "Kraje",
     "filterCountry": "Kraj",
     "title": "TV",
     "subtitle": "Darmowe kanały z całego świata",

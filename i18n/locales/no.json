@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Søk i tekstinnlegg"},
   "charts": {"noPrevious": "Ikke nok historikk til å sammenligne dette tidsrommet", "total": "Totalt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) mot forrige periode", "compare": "Sammenlign med forrige periode"},
   "collected": {
     "removeShown": "Fjern {{name}} fra lommeboken din",
@@ -5408,6 +5409,10 @@
     "sortNewest": "Nyeste"
   },
   "tv": {
+    "sortAZ": "A til Å",
+    "sortMostChannels": "Flest kanaler",
+    "filterThemes": "Temaer",
+    "filterCountries": "Land",
     "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratiskanaler fra hele verden",

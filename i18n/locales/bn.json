@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "টেক্সট পোস্ট খুঁজুন"},
   "charts": {"noPrevious": "এই পরিসর তুলনা করার মতো যথেষ্ট ইতিহাস নেই", "total": "মোট", "previous": "আগের সময়কাল", "change": "আগের সময়কালের তুলনায় {{abs}} ({{pct}}%)", "compare": "আগের সময়কালের সাথে তুলনা করুন"},
   "collected": {
     "removeShown": "আপনার ওয়ালেট থেকে {{name}} সরান",
@@ -5409,6 +5410,10 @@
     "unavailable": "প্রোফাইলটি উপলব্ধ নেই"
   },
   "tv": {
+    "sortAZ": "A থেকে Z",
+    "sortMostChannels": "সর্বাধিক চ্যানেল",
+    "filterThemes": "থিম",
+    "filterCountries": "দেশ",
     "filterCountry": "দেশ",
     "title": "টিভি",
     "subtitle": "সারা বিশ্বের বিনামূল্যের চ্যানেল",

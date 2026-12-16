@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ค้นหาโพสต์ข้อความ"},
   "charts": {"noPrevious": "มีประวัติไม่พอสำหรับเปรียบเทียบช่วงนี้", "total": "ทั้งหมด", "previous": "ช่วงก่อนหน้า", "change": "{{abs}} ({{pct}}%) เทียบกับช่วงก่อนหน้า", "compare": "เปรียบเทียบกับช่วงก่อนหน้า"},
   "collected": {
     "removeShown": "เอา {{name}} ออกจากกระเป๋าเงินของคุณ",
@@ -5408,6 +5409,10 @@
     "sortNewest": "ใหม่ที่สุด"
   },
   "tv": {
+    "sortAZ": "A ถึง Z",
+    "sortMostChannels": "ช่องมากที่สุด",
+    "filterThemes": "ธีม",
+    "filterCountries": "ประเทศ",
     "filterCountry": "ประเทศ",
     "title": "โทรทัศน์",
     "subtitle": "ซ่องฟรีจากทั่วโลก",

@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "टेक्स्ट पोस्टहरू खोज्नुहोस्"},
   "charts": {"noPrevious": "यो अवधि तुलना गर्न पर्याप्त इतिहास छैन", "total": "जम्मा", "previous": "अघिल्लो अवधि", "change": "अघिल्लो अवधिको तुलनामा {{abs}} ({{pct}}%)", "compare": "अघिल्लो अवधिसँग तुलना गर्नुहोस्"},
   "collected": {
     "removeShown": "आफ्नो वालेटबाट {{name}} हटाउनुहोस्",
@@ -5420,6 +5421,10 @@
     "sortNewest": "नयाँ"
   },
   "tv": {
+    "sortAZ": "A देखि Z",
+    "sortMostChannels": "सबैभन्दा धेरै च्यानल",
+    "filterThemes": "थिमहरू",
+    "filterCountries": "देशहरू",
     "filterCountry": "देश",
     "title": "टिभी",
     "subtitle": "संसारभरका निःशुल्क च्यानलहरू",

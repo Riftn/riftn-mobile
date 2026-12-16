@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Search text posts"},
   "charts": {"noPrevious": "Not enough history to compare this range", "total": "Total", "previous": "Previous period", "change": "{{abs}} ({{pct}}%) vs previous period", "compare": "Compare with previous period"},
   "downloads": {
     "title": "Downloads",
@@ -4743,6 +4744,10 @@
     "unavailable": "Profile not available"
   },
   "tv": {
+    "sortAZ": "A to Z",
+    "sortMostChannels": "Most channels",
+    "filterThemes": "Themes",
+    "filterCountries": "Countries",
     "filterCountry": "Country",
     "title": "TV",
     "subtitle": "Free channels from around the world",

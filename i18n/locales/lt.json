@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Ieškoti tekstinių įrašų"},
   "charts": {"noPrevious": "Nepakanka istorijos šiam intervalui palyginti", "total": "Iš viso", "previous": "Ankstesnis laikotarpis", "change": "{{abs}} ({{pct}}%), palyginti su ankstesniu laikotarpiu", "compare": "Palyginti su ankstesniu laikotarpiu"},
   "collected": {
     "removeShown": "Pašalinkite {{name}} iš savo piniginės",
@@ -5434,6 +5435,10 @@
     "sortNewest": "Naujausi"
   },
   "tv": {
+    "sortAZ": "Nuo A iki Ž",
+    "sortMostChannels": "Daugiausia kanalų",
+    "filterThemes": "Temos",
+    "filterCountries": "Šalys",
     "filterCountry": "Šalis",
     "title": "TV",
     "subtitle": "Nemokami kanalai iš viso pasaulio",

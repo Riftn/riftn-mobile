@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Hitady lahatsoratra"},
   "charts": {"noPrevious": "Tsy ampy ny tantara hampitahana ity elanelana ity", "total": "Totaliny", "previous": "Vanim-potoana teo aloha", "change": "{{abs}} ({{pct}}%) raha oharina amin'ny vanim-potoana teo aloha", "compare": "Ampitahao amin'ny vanim-potoana teo aloha"},
   "collected": {
     "removeShown": "Esory amin'ny poketrao ny {{name}}",
@@ -5413,6 +5414,10 @@
     "unavailable": "Tsy misy ny mombamomba"
   },
   "tv": {
+    "sortAZ": "A hatramin'ny Z",
+    "sortMostChannels": "Fantsona betsaka indrindra",
+    "filterThemes": "Lohahevitra",
+    "filterCountries": "Firenena",
     "filterCountry": "Firenena",
     "title": "Fahitalavitra",
     "subtitle": "Fantsona maimaim-poana manerana izao tontolo izao",

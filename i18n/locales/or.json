@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ଟେକ୍ସଟ୍ ପୋଷ୍ଟ ଖୋଜନ୍ତୁ"},
   "charts": {"noPrevious": "ଏହି ଅବଧି ତୁଳନା କରିବାକୁ ଯଥେଷ୍ଟ ଇତିହାସ ନାହିଁ", "total": "ମୋଟ", "previous": "ପୂର୍ବ ଅବଧି", "change": "ପୂର୍ବ ଅବଧି ତୁଳନାରେ {{abs}} ({{pct}}%)", "compare": "ପୂର୍ବ ଅବଧି ସହ ତୁଳନା କରନ୍ତୁ"},
   "collected": {
     "removeShown": "ଆପଣଙ୍କ ୱାଲେଟରୁ {{name}} କାଢ଼ନ୍ତୁ",
@@ -5408,6 +5409,10 @@
     "sortNewest": "ନୂତନତମ"
   },
   "tv": {
+    "sortAZ": "A ରୁ Z",
+    "sortMostChannels": "ସର୍ବାଧିକ ଚ୍ୟାନେଲ",
+    "filterThemes": "ଥିମ୍",
+    "filterCountries": "ଦେଶ",
     "filterCountry": "ଦେଶ",
     "title": "TV",
     "subtitle": "ସାରା ବିଶ୍ୱର ମାଗଣା ଚ୍ୟାନେଲ",

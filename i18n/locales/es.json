@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Buscar publicaciones de texto"},
   "charts": {"noPrevious": "No hay suficiente historial para comparar este rango", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) frente al período anterior", "compare": "Comparar con el período anterior"},
   "downloads": {
     "title": "Descargas",
@@ -4569,6 +4570,10 @@
     "likesPrivateDesc": "Esta cuenta mantiene sus me gusta en privado."
   },
   "tv": {
+    "sortAZ": "De la A a la Z",
+    "sortMostChannels": "Más canales",
+    "filterThemes": "Temas",
+    "filterCountries": "Países",
     "filterCountry": "País",
     "title": "TV",
     "subtitle": "Canales gratuitos de todo el mundo",

@@ -670,7 +670,7 @@ function StandardHomeScreen() {
   );
   const pickSearchFeed = useCallback(
     (tab: FeedSearchTab) => {
-      const key = ({ home: "all", shorts: "short", images: "feed-images", videos: "short", music: "feed-audio" } as const)[tab];
+      const key = ({ home: "all", shorts: "short", images: "feed-images", videos: "short", text: "feed-simple", music: "feed-audio" } as const)[tab];
       handleNavPostTypeChange(key as PostTypeOption);
     },
     [handleNavPostTypeChange],
@@ -925,7 +925,7 @@ function StandardHomeScreen() {
         tab={searchTab}
         query={searchQuery}
         params={searchFeedParams}
-        topInset={(searchTab === "home" ? feedInset : mediaGridInset) + (searchLens ? LENS_DOCK_SPACE : 0)}
+        topInset={(searchTab === "home" || searchTab === "text" ? feedInset : mediaGridInset) + (searchLens ? LENS_DOCK_SPACE : 0)}
         onSearchEverything={() => pickSearchFeed("home")}
         lens={searchLens}
         onLoadingChange={setSearchLoading}

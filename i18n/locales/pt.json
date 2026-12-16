@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "Pesquisar publicações de texto"},
   "charts": {"noPrevious": "Histórico insuficiente para comparar este intervalo", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) vs período anterior", "compare": "Comparar com o período anterior"},
   "collected": {
     "removeShown": "Retire {{name}} da sua carteira",
@@ -5333,6 +5334,10 @@
     "articleViews": "{{views}} visualizações"
   },
   "tv": {
+    "sortAZ": "De A a Z",
+    "sortMostChannels": "Mais canais",
+    "filterThemes": "Temas",
+    "filterCountries": "Países",
     "filterCountry": "País",
     "title": "TV",
     "subtitle": "Canais gratuitos de todo o mundo",

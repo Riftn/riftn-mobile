@@ -1,4 +1,5 @@
 {
+  "textFeed": {"searchPlaceholder": "ابحث في المنشورات النصية"},
   "charts": {"noPrevious": "لا يوجد سجل كافٍ لمقارنة هذا النطاق", "total": "الإجمالي", "previous": "الفترة السابقة", "change": "{{abs}} ({{pct}}%) مقارنة بالفترة السابقة", "compare": "قارن بالفترة السابقة"},
   "collected": {
     "removeShown": "حيد {{name}} من المحفظة ديالك",
@@ -5389,6 +5390,10 @@
     "unavailable": "البروفيل ماشي متاح"
   },
   "tv": {
+    "sortAZ": "من أ إلى ي",
+    "sortMostChannels": "الأكثر قنوات",
+    "filterThemes": "المواضيع",
+    "filterCountries": "الدول",
     "filterCountry": "البلاد",
     "title": "التلفزة",
     "subtitle": "قنوات بلاش من العالم كامل",
