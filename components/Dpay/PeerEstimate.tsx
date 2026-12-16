@@ -1,3 +1,4 @@
+import { PeerCheckout } from './PeerCheckout';
 import { PeerIdentity } from './PeerIdentity';
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -11,7 +12,7 @@ export default function PeerEstimate() {
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState(false);
   const [initial] = useState(() => getLocales()[0]?.currencyCode ?? 'USD');
-  const { state, method, select, amount, changeAmount, check, disabled, currency, changeCurrency, rows, expired, message } = usePeerEstimate(initial);
+  const { state, cents, method, select, amount, changeAmount, check, disabled, currency, changeCurrency, rows, expired, message } = usePeerEstimate(initial);
   return (
     <View className="mx-4 my-3 rounded-2xl border border-white/10 bg-white/5 p-4">
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}>
@@ -52,6 +53,8 @@ export default function PeerEstimate() {
           </Pressable>
         ))}
         {method && <PeerIdentity platform={method} />}
+        <PeerCheckout choice={method && !expired && rows.some(row => row.platform === method && row.offer && !row.offer.stake)
+         ? { platform: method, cents, currency } : undefined} />
       </>}
     </View>
   );
