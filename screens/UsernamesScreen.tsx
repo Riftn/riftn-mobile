@@ -1,3 +1,4 @@
+import { useSharedListing } from "../hooks/useSharedListing";
 import { useSurfaceDraft, draftIdentity } from '../hooks/useSurfaceDraft';
 import { useSearchFieldMaterial, SEARCH_INPUT_CLEAR } from '../hooks/useSearchFieldMaterial';
 import BadgeArtwork from "../components/common/BadgeArtwork";
@@ -197,6 +198,9 @@ export default function UsernamesScreen() {
   // navigate hands over a fresh one, so this also fires for the same tab again.
   const routeParams = route.params;
   useEffect(() => {
+    if (routeParams?.handle && !routeParams.tab) setTab("browse");
+  }, [routeParams]);
+  useEffect(() => {
     const next = asUsernamesTab(routeParams?.tab);
     if (next) setTab(next);
   }, [routeParams]);
@@ -258,6 +262,11 @@ export function UsernamesBody({
   });
 
   const listings = data?.listings ?? [];
+  useSharedListing<UsernameListing>(initialHandle, debouncedSearch, data?.listings, setSelected, handle => {
+    setBand(null);
+    setSort("newest");
+    setSearch(handle);
+  });
 
   const openListing = useCallback((listing: UsernameListing) => {
     setSelected(listing);
