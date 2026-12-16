@@ -38,6 +38,7 @@ import AffiliateGuideCard from "../components/Affiliate/AffiliateGuideCard";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import { PageEmpty, PageSection, PageTabs } from "../components/page/PageKit";
 import PodcasterKitRow from "../components/Affiliate/PodcasterKitRow";
+import BulkInviteCard from "../components/Affiliate/BulkInviteCard";
 import Avatar from "../components/common/Avatar";
 import { useUser, useAuthState } from "../context/AuthContext";
 import { useUserProfileSheet } from "../context/UserProfileSheetContext";
@@ -212,6 +213,8 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [landing, setLanding] = useSurfaceDraft<AffiliateLandingCustomization>("screens/AffiliateScreen.tsx:landing", DEFAULT_AFFILIATE_LANDING);
   const [savingLanding, setSavingLanding] = useState(false);
+  // Bumped on focus and pull-to-refresh so the email invites list reloads too.
+  const [inviteFocus, setInviteFocus] = useState(0);
 
   const statsRef = useRef(stats);
   useEffect(() => {
@@ -248,6 +251,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
 
   useFocusEffect(useCallback(() => {
     void load();
+    setInviteFocus((n) => n + 1);
     const subscription = AppState.addEventListener("change", state => {
       if (state === "active") void load();
     });
@@ -268,6 +272,7 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    setInviteFocus((n) => n + 1);
     void load({ refreshImage: true }).finally(() => setRefreshing(false));
   }, [load]);
 
@@ -440,6 +445,14 @@ function WalletAffiliateScreen({ wallet }: { wallet: string | null }) {
           )}
           <PodcasterKitRow />
         </PageSection>
+
+        {/* Email invites: paste friends' addresses, preview, send, see who joined */}
+        {stats?.code ? (
+          <BulkInviteCard
+            focusKey={inviteFocus}
+            senderName={user?.displayName || (user?.username ? `@${user.username}` : null)}
+          />
+        ) : null}
 
         {/* Stats */}
         <PageSection>

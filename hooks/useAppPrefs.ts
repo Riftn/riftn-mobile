@@ -92,6 +92,8 @@ const KEYS = {
   navCentre: 'riftn.nav.centre',
   // Groups switch at the top of Messages, web's key (lib/messages-groups).
   messagesGroups: 'riftn.messages.groups',
+  // December snow intro on open (libs/christmasIntro), web's key.
+  christmasIntro: 'riftn.christmasIntro',
   // Menu drawer grouping (libs/menuLayout), web's key.
   menuLayout: 'menu-layout',
 } as const;
@@ -149,6 +151,8 @@ export interface AppPrefs {
   navCentre: 'theme' | 'plus' | 'camera' | 'riftn';
   /** Group, channel and community chats listed in Messages. On by default. */
   messagesGroups: boolean;
+  /** December snow intro when the app opens (libs/christmasIntro). On by default. */
+  christmasIntro: boolean;
 }
 
 /** Same defaults web falls back to when a key is absent. */
@@ -199,6 +203,7 @@ export const DEFAULT_APP_PREFS: AppPrefs = {
   navShrink: false,
   navCentre: 'theme',
   messagesGroups: true,
+  christmasIntro: true,
 };
 
 let cache: AppPrefs = { ...DEFAULT_APP_PREFS };
@@ -287,6 +292,7 @@ function init() {
         navShrink: parseBool(get('navShrink'), DEFAULT_APP_PREFS.navShrink),
         navCentre: get('navCentre') === 'riftn' ? 'riftn' : get('navCentre') === 'camera' ? 'camera' : get('navCentre') === 'plus' ? 'plus' : 'theme',
         messagesGroups: parseBool(get('messagesGroups'), DEFAULT_APP_PREFS.messagesGroups),
+        christmasIntro: parseBool(get('christmasIntro'), DEFAULT_APP_PREFS.christmasIntro),
         postLanding: (() => {
           const stored = get('postLanding');
           return isPostLandingStyle(stored) ? stored : DEFAULT_APP_PREFS.postLanding;

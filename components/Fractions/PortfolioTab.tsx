@@ -39,6 +39,16 @@ interface Props {
   onSell: (position: PortfolioPosition) => void;
   onSend: (position: PortfolioPosition) => void;
   onOpenPost: (tokenId: string) => void;
+  /**
+   * The Market's Mine tab shows this in pieces: 'owned' is what you hold (and
+   * offers on it), 'listed' only your open asks. The settlement rail stays on
+   * top of both.
+   */
+  part?: "all" | "owned" | "listed";
+  /** Rendered at the top of the scroll, above the rail. */
+  header?: React.ReactNode;
+  /** Rendered at the end of the scroll. */
+  footer?: React.ReactNode;
 }
 
 const ORDER_BTN_SLOP = { top: 8, bottom: 8 };
@@ -88,7 +98,7 @@ const OrderRow: React.FC<{
   );
 };
 
-const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost }) => {
+const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost, part = "all", header, footer }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
@@ -116,6 +126,8 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost })
   const allPositions = portfolio.data || [];
   const positions = livePositions(allPositions);
   const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
+  const showOwned = part !== "listed";
+  const showListed = part !== "owned";
   const refreshing = portfolio.isRefetching;
   const refresh = () => {
     portfolio.refetch();
@@ -130,11 +142,13 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost })
       showsVerticalScrollIndicator={false}
       refreshControl={<DeHubRefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#fff" />}
     >
+      {header}
       <View style={styles.rail}>
         <SettlementRail />
       </View>
 
       {/* Every share of post earnings paid for the fractions held here. */}
+      {showOwned ? (
       <View style={styles.rail}>
         <Pressable
           onPress={() => navigation.navigate(ScreenNames.FractionEarnings)}
@@ -149,7 +163,9 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost })
           <Icon name="ChevronRight" size={16} color="#808089" />
         </Pressable>
       </View>
+      ) : null}
 
+      {showOwned ? (
       <PageSection
         title={t("fractions.yourFractions")}
         action={
@@ -193,8 +209,9 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost })
           </>
         )}
       </PageSection>
+      ) : null}
 
-      {!!listings.data?.length && (
+      {showListed && !!listings.data?.length && (
         <PageSection title={t("fractions.listedForSale")}>
           <View style={styles.section}>
           {listings.data.map((l) => (
@@ -221,7 +238,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost })
         </PageSection>
       )}
 
-      {!!offers.data?.made.length && (
+      {showOwned && !!offers.data?.made.length && (
         <PageSection title={t("fractions.offersYouMade")}>
           <View style={styles.section}>
           {offers.data.made.map((o) => (
@@ -248,7 +265,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost })
         </PageSection>
       )}
 
-      {!!offers.data?.received.length && (
+      {showOwned && !!offers.data?.received.length && (
         <PageSection title={t("fractions.offersForYourFractions")}>
           <View style={styles.section}>
           {offers.data.received.map((o) => (
@@ -277,6 +294,7 @@ const PortfolioTab: React.FC<Props> = ({ onSignIn, onSell, onSend, onOpenPost })
           </View>
         </PageSection>
       )}
+      {footer}
     </ScrollView>
   );
 };

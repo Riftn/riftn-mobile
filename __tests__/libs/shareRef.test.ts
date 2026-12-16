@@ -96,3 +96,10 @@ it('never tags shares in the App Store build', () => {
     mockAppStoreBuild = false;
   }
 });
+
+it('shares the public card without an app escape, including signed-out shares', () => {
+  const url = 'https://riftn.com/build?feature=a%2Fb&app=1&ref=ABC#top';
+  expect(withShareRef(url, null)).toBe('https://riftn.com/build?feature=a%2Fb&ref=ABC#top');
+  expect(withShareRef('https://riftn.com/build?app=1', null)).toBe('https://riftn.com/build');
+  expect(withShareRef('https://example.org/?app=1', null)).toBe('https://example.org/?app=1');
+});

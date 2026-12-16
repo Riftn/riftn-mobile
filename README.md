@@ -9,7 +9,7 @@ Riftn for Android and iOS uses Expo and React Native.
 - Choose Scroller for wide-screen feed navigation and select one of nine accent colours.
 - Tap the centre of a live stream or replay to show playback controls. Use Share in the player to copy a link to the live stream or replay. Shorts keeps the action row at the bottom on phones.
 - Confirm with your wallet to unlock encrypted messages when prompted.
-- Open Buy to compare Peer estimates for USDC on Base by amount, currency and payment platform. Review the net amount, fees and any deposit requirement. Checkout is unavailable. The $RIFT launch list is separate.
+- Open Buy to compare Peer estimates for USDC on Base by amount, currency and payment platform. Review the net amount, fees and any deposit requirement. With a verified account, you can review and confirm offers that release automatically and require no security deposit. The $RIFT launch list is separate.
 
 | Stack | Version |
 |-------|---------|

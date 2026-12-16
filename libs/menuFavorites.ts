@@ -10,6 +10,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 import { saveAccountPrefs } from "./feed-interests";
+import { liveNavId } from "./navOrder";
 
 export const MENU_FAVORITES_PREF_KEY = "menuFavorites";
 const STORAGE_KEY = "dehub.menuFavorites";
@@ -19,7 +20,8 @@ const MAX = 60;
 export function sanitiseMenuFavorites(value: unknown): readonly string[] {
   if (!Array.isArray(value)) return EMPTY;
   const out: string[] = [];
-  for (const id of value) {
+  for (const raw of value) {
+    const id = typeof raw === "string" ? liveNavId(raw) : raw;
     if (typeof id !== "string" || !id || id.length > 80 || out.includes(id)) continue;
     out.push(id);
     if (out.length >= MAX) break;

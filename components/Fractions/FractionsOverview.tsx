@@ -1,8 +1,8 @@
 import { ppvTokenLabel } from '../../libs/token-label';
 /**
- * The main view of the Fractions screen: every part of the market on one
- * scrolling page, in tab order (Fractions, NFTs, Drops, Accounts, Usernames,
- * Portfolio, Activity).
+ * The main views of the Market screen: the parts of one Market tab on one
+ * scrolling page. NFTs & Fractions shows Fractions, NFTs and Drops;
+ * Marketplace shows Accounts, Usernames and Stores.
  *
  * Each part gets the same fixed space, one sideways row of square tiles, so a
  * busy market never pushes the next part down and nothing moves when the data
@@ -29,7 +29,7 @@ import { useQuery } from "@tanstack/react-query";
 import Icon, { type IconName } from "../ui/Icon";
 import { PageSection, useKitColors } from "../page/PageKit";
 import { KeepDarkScope } from "../../libs/jsx/tone";
-import { cdnImage } from "../../libs/cdnImage";
+import { cdnImage, storageImageSource } from "../../libs/cdnImage";
 import { FractionArt } from "./FractionTile";
 import { NftArt, formatPrice } from "../NftMarket/NftTile";
 import { nftMarket, listingPostTokenId, type NftTarget } from "../../services/nft-market.service";
@@ -54,8 +54,11 @@ import BuyAccountSheet from "../Accounts/BuyAccountSheet";
 import { getAvatarUrl } from "../../libs/misc";
 import { formatCount } from "../../libs/format-count";
 import { tokenLabel } from "../../libs/token-label";
+import { useNavigation } from "@react-navigation/native";
+import { ScreenNames } from "../../navigation/ScreenNames";
+import { useBrowseListings, type StoreListing } from "../../hooks/useStores";
 
-export type OverviewSection = "browse" | "nfts" | "drops" | "accounts" | "usernames" | "portfolio" | "activity";
+export type OverviewSection = "browse" | "nfts" | "drops" | "accounts" | "usernames" | "stores" | "portfolio" | "activity";
 
 export interface FractionsOverviewHandle {
   scrollTo: (id: OverviewSection, animated: boolean) => void;
@@ -423,6 +426,40 @@ const UsernamesRow = memo(function UsernamesRow({ onSignIn }: { onSignIn: () => 
   );
 });
 
+const StoresRow = memo(function StoresRow() {
+  const { t } = useTranslation();
+  const navigation = useNavigation<any>();
+  // Same query (and cache) as the Stores browse grid's first load.
+  const { data, isLoading } = useBrowseListings("all", "newest", "");
+  const rows = (data ?? []).slice(0, ROW_MAX);
+  if (isLoading) return <RowFrame loading />;
+  if (!rows.length) return <RowFrame icon="Store" text={t("fractions.storesNoneForSale", { defaultValue: "Nothing in the stores yet" })} />;
+  const usd = (n: number) => `$${Number(n).toLocaleString(appLocale(), { maximumFractionDigits: 2 })}`;
+  return (
+    <Row>
+      {rows.map((l: StoreListing) => {
+        const image = Array.isArray(l.images) && l.images.length ? l.images[0] : null;
+        const store = (l as StoreListing & { stores?: { name?: string | null } | null }).stores?.name;
+        return (
+          <Tile
+            key={l.id}
+            onPress={() => navigation.navigate(ScreenNames.ListingDetail, { listingId: l.id, listing: l })}
+            art={image ? (
+              <Image source={storageImageSource(image, TILE)} style={StyleSheet.absoluteFill} contentFit="cover" />
+            ) : (
+              <View style={[StyleSheet.absoluteFill, styles.storeArt]}>
+                <Icon name="Store" size={28} color="#71717A" />
+              </View>
+            )}
+            title={l.title}
+            sub={store ? `${usd(l.price)} · ${store}` : usd(l.price)}
+          />
+        );
+      })}
+    </Row>
+  );
+});
+
 const PortfolioRow = memo(function PortfolioRow({ onOpenPost, onSignIn }: { onOpenPost: (id: string) => void; onSignIn: () => void }) {
   const { t } = useTranslation();
   const wallet = useFractionWallet();
@@ -488,10 +525,10 @@ const ActivityPart = memo(function ActivityPart({ onOpenPost, onOpenNft }: { onO
 
 interface Props {
   sections: OverviewSection[];
-  titles: Record<OverviewSection, string>;
+  titles: Partial<Record<OverviewSection, string>>;
   onSeeAll: (id: OverviewSection) => void;
   /** The part the tab bar should show, as the person scrolls. */
-  onActiveChange: (id: OverviewSection) => void;
+  onActiveChange?: (id: OverviewSection) => void;
   onOpenListing: (l: FractionListing) => void;
   onOpenNft: (n: NftTarget) => void;
   onOpenPost: (id: string) => void;
@@ -514,7 +551,7 @@ const FractionsOverview = forwardRef<FractionsOverviewHandle, Props>(function Fr
   const setActive = useCallback((id: OverviewSection) => {
     if (lastActive.current === id) return;
     lastActive.current = id;
-    onActiveChange(id);
+    onActiveChange?.(id);
   }, [onActiveChange]);
 
   const scrollTo = useCallback((id: OverviewSection, animated: boolean) => {
@@ -564,6 +601,7 @@ const FractionsOverview = forwardRef<FractionsOverviewHandle, Props>(function Fr
     drops: <DropsRow onOpenPost={openPost} onOpenNft={openNft} />,
     accounts: <AccountsRow onSignIn={signIn} />,
     usernames: <UsernamesRow onSignIn={signIn} />,
+    stores: <StoresRow />,
     portfolio: <PortfolioRow onOpenPost={openPost} onSignIn={signIn} />,
     activity: <ActivityPart onOpenPost={openPost} onOpenNft={openNft} />,
   };
@@ -580,7 +618,7 @@ const FractionsOverview = forwardRef<FractionsOverviewHandle, Props>(function Fr
       {sections.map((id) => (
         <View key={id} onLayout={onLayoutSection(id)}>
           <PageSection
-            title={titles[id]}
+            title={titles[id] ?? ""}
             action={<SmallChip label={t("fractions.seeAll", { defaultValue: "See all" })} onPress={() => onSeeAll(id)} />}
           >
             {body[id]}
@@ -603,6 +641,7 @@ const styles = StyleSheet.create({
   handleArt: { ...StyleSheet.absoluteFillObject, backgroundColor: "#141416", alignItems: "center", justifyContent: "center", paddingHorizontal: 12, paddingBottom: 36 },
   handleText: { color: "#FFFFFF", fontWeight: "700", textAlign: "center" },
   handleAt: { color: "rgba(255,255,255,0.45)" },
+  storeArt: { alignItems: "center", justifyContent: "center", paddingBottom: 36, backgroundColor: "rgba(255,255,255,0.05)" },
   skeleton: { backgroundColor: "rgba(255,255,255,0.08)" },
   chip: {
     position: "absolute",

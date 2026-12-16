@@ -364,8 +364,10 @@ export const useLiveChat = (
 
       socket.on(EVENTS.MESSAGE_EDITED, (raw: LiveChatMessageData) => {
         const msg = normalizeMsg(raw);
+        // Merged, not swapped: a line moved to a debate comes through here
+        // with no viewer state, so your own downvote must survive it.
         setMessages((prev) =>
-          prev.map((m) => (m._id === msg._id ? msg : m))
+          prev.map((m) => (m._id === msg._id ? { ...m, ...msg, downvoted: msg.downvoted ?? m.downvoted } : m))
         );
       });
 
