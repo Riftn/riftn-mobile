@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "ウォレットから {{name}} を取り出す",
+    "oldestFirst": "古い順",
+    "newestFirst": "新しい順"
+  },
   "insights": {
     "allMembers": "すべてのメンバー"
   },
@@ -5299,6 +5304,7 @@
     "mutualsMany": "{{count}} 相互フォロー:"
   },
   "tv": {
+    "filterCountry": "国",
     "title": "テレビ",
     "subtitle": "世界中の無料チャンネル",
     "channelCount": "世界の無料チャンネル {{count}} 件",
@@ -8032,6 +8038,9 @@
     "filedOn": "{{date}} に作成"
   },
   "stages": {
+    "lowerHand": "手を下げる",
+    "raiseHand": "手を挙げる",
+    "join": "参加する",
     "previewFailed": "音声ルームでプレビューを再生できませんでした",
     "allStages": "すべての音声ルーム",
     "addToCalendar": "カレンダーに追加",

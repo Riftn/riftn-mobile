@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Comot {{name}} from your wallet",
+    "oldestFirst": "Di oldest first",
+    "newestFirst": "Di newest first"
+  },
   "insights": {
     "allMembers": "All member dem"
   },
@@ -5397,6 +5402,7 @@
     "sortNewest": "Wetin new pass"
   },
   "tv": {
+    "filterCountry": "Kontri",
     "title": "TV",
     "subtitle": "Free channel dem from ol ova di world",
     "channelCount": "{{count}} free channel dem ol ova di world",
@@ -8078,6 +8084,9 @@
     "noVoice": "Ya phone no get voice for dis language."
   },
   "stages": {
+    "lowerHand": "Lower your hand",
+    "raiseHand": "Raise your hand",
+    "join": "Joinim",
     "previewFailed": "We no fit play dat one for stage",
     "allStages": "All Audio room dem",
     "addToCalendar": "Add to calendar",

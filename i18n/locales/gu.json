@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "તમારા વૉલેટમાંથી {{name}} દૂર કરો",
+    "oldestFirst": "સૌથી જૂનું પહેલા",
+    "newestFirst": "સૌથી નવું પહેલા"
+  },
   "insights": {
     "allMembers": "બધા સભ્યો"
   },
@@ -5406,6 +5411,7 @@
     "unavailable": "પ્રોફાઇલ ઉપલબ્ધ નથી"
   },
   "tv": {
+    "filterCountry": "દેશ",
     "title": "TV",
     "subtitle": "દુનિયાભરની મફત ચેનલો",
     "channelCount": "વિશ્વભરમાં {{count}} મફત ચેનલ",
@@ -8087,6 +8093,9 @@
     "noVoice": "તમારા ડિવાઇસમાં આ ભાષા માટે કોઈ અવાજ નથી."
   },
   "stages": {
+    "lowerHand": "હાથ નીચે કરો",
+    "raiseHand": "હાથ ઊંચો કરો",
+    "join": "જોડાઓ",
     "previewFailed": "સ્ટેજ પર પૂર્વાવલોકન વગાડી શક્યા નહિં",
     "allStages": "બધા ઑડિયો રૂમ",
     "addToCalendar": "કેલેન્ડરમાં ઉમેરો",

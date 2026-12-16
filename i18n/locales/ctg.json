@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "তুমার ওয়ালেট থেইক্যা {{name}} সরাই ফেলো",
+    "oldestFirst": "সবার পুরানটা আগে",
+    "newestFirst": "সবার নতুনটা আগে"
+  },
   "insights": {
     "allMembers": "বেক সদস্য"
   },
@@ -5471,6 +5476,7 @@
     "unavailable": "প্রোফাইল পাওয়া ন যায়"
   },
   "tv": {
+    "filterCountry": "দেশ",
     "title": "টিভি",
     "subtitle": "সারা দুনিয়ার ফ্রি চ্যানেল",
     "channelCount": "সারা দুনিয়াত {{count}} ফ্রি চ্যানেল",
@@ -8168,6 +8174,9 @@
     "noVoice": "অনর ডিভাইসত এই ভাষার লাই কোনো আওয়াজ নাই।"
   },
   "stages": {
+    "lowerHand": "হাত নামাও",
+    "raiseHand": "হাত তুলো",
+    "join": "যোগ দাও",
     "previewFailed": "স্টেজে প্রিভিউ প্লে করা যাচ্ছিল না",
     "allStages": "সব অডিও রুম",
     "addToCalendar": "ক্যালেন্ডারে যোগ করুন",

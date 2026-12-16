@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Vedd le a {{name}}-t a tárcádból",
+    "oldestFirst": "Legrégebbi elöl",
+    "newestFirst": "Legújabb elöl"
+  },
   "insights": {
     "allMembers": "Minden tag"
   },
@@ -5406,6 +5411,7 @@
     "unavailable": "A profil nem érhető el"
   },
   "tv": {
+    "filterCountry": "Ország",
     "title": "TV",
     "subtitle": "Ingyenes csatornák a világ minden tájáról",
     "channelCount": "{{count}} ingyenes csatorna világszerte",
@@ -8091,6 +8097,9 @@
     "noVoice": "Az eszközödön nincs hang ehhez a nyelvhez."
   },
   "stages": {
+    "lowerHand": "Kéz leengedése",
+    "raiseHand": "Kéz felemelése",
+    "join": "Csatlakozás",
     "previewFailed": "Nem sikerült lejátszani az előnézetet a hangszobában",
     "allStages": "Összes hangszoba",
     "addToCalendar": "Hozzáadás a naptárhoz",

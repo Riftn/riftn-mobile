@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "將 {{name}} 從你個銀包拎走",
+    "oldestFirst": "最舊排喺最前",
+    "newestFirst": "最新排喺最前"
+  },
   "insights": {
     "allMembers": "所有成員"
   },
@@ -5400,6 +5405,7 @@
     "unavailable": "個人檔案用唔到"
   },
   "tv": {
+    "filterCountry": "國家",
     "title": "電視",
     "subtitle": "嚟自世界各地嘅免費頻道",
     "channelCount": "全球 {{count}} 個免費頻道",
@@ -8081,6 +8087,9 @@
     "noVoice": "你部機冇呢種語言嘅語音。"
   },
   "stages": {
+    "lowerHand": "放低隻手",
+    "raiseHand": "舉起隻手",
+    "join": "加入",
     "previewFailed": "喺台上播放唔到預覽",
     "allStages": "所有語音房",
     "addToCalendar": "加入日曆",

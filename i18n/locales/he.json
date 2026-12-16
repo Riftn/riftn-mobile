@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "הסר את {{name}} מהארנק שלך",
+    "oldestFirst": "הישנים ביותר תחילה",
+    "newestFirst": "החדשים ביותר תחילה"
+  },
   "insights": {
     "allMembers": "כל החברים"
   },
@@ -5426,6 +5431,7 @@
     "unavailable": "הפרופיל אינו זמין"
   },
   "tv": {
+    "filterCountry": "מדינה",
     "title": "טלוויזיה",
     "subtitle": "ערוצים חינמיים מכל העולם",
     "channelCount": "{{count}} ערוצים חינמיים ברחבי העולם",
@@ -8111,6 +8117,9 @@
     "noVoice": "אין במכשיר שלכם קול לשפה הזו."
   },
   "stages": {
+    "lowerHand": "הנמך את היד",
+    "raiseHand": "הרם את היד",
+    "join": "הצטרף",
     "previewFailed": "לא ניתן היה להשמיע תצוגה מקדימה בחדר האודיו",
     "allStages": "כל חדרי האודיו",
     "addToCalendar": "הוסף ללוח השנה",

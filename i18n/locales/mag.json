@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "अपना वॉलेट से {{name}} हटाईं",
+    "oldestFirst": "सबसे पुरान पहिले",
+    "newestFirst": "सबसे नया पहिले"
+  },
   "insights": {
     "allMembers": "सब सदस्य"
   },
@@ -5397,6 +5402,7 @@
     "sortNewest": "सबसे नया"
   },
   "tv": {
+    "filterCountry": "देश",
     "title": "TV",
     "subtitle": "पूरा दुनिया स' मुफ्त चैनल",
     "channelCount": "पूरा दुनिया में {{count}} मुफ्त चैनल",
@@ -8078,6 +8084,9 @@
     "noVoice": "तोहर डिवाइस में ई भाषा ला कोनो आवाज न हे।"
   },
   "stages": {
+    "lowerHand": "हाथ नीचे करीं",
+    "raiseHand": "हाथ उठाईं",
+    "join": "जुड़ीं",
     "previewFailed": "अगला लेखसड़क पर केकरो ध्यान न हई",
     "allStages": "सब ऑडियो रूम",
     "addToCalendar": "कैलेंडर में जोड़ें",

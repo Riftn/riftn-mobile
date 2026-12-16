@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Nimm {{name}} us dim Portemonnaie",
+    "oldestFirst": "S Ältischte zerscht",
+    "newestFirst": "S Neuschte zerscht"
+  },
   "insights": {
     "allMembers": "Alli Mitglieder"
   },
@@ -5379,6 +5384,7 @@
     "unavailable": "Profil nöd verfüegbar"
   },
   "tv": {
+    "filterCountry": "Land",
     "title": "TV",
     "subtitle": "Gratis Kanäl us de ganze Wält",
     "channelCount": "{{count}} gratis Kanäl wältwyt",
@@ -8090,6 +8096,9 @@
     "noVoice": "Dis Grät het kei Stimm für die Sprach."
   },
   "stages": {
+    "lowerHand": "Hand abe",
+    "raiseHand": "Hand ufe",
+    "join": "Biiträte",
     "previewFailed": "Vorschau konnte nicht auf der Bühne abgespielt werden",
     "allStages": "Alli Audio-Rüüm",
     "addToCalendar": "Zum Kalender hinzufügen",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Retrage {{name}} din portofel",
+    "oldestFirst": "Cele mai vechi primele",
+    "newestFirst": "Cele mai noi primele"
+  },
   "insights": {
     "allMembers": "Toți membrii"
   },
@@ -5418,6 +5423,7 @@
     "sortNewest": "Cele mai noi"
   },
   "tv": {
+    "filterCountry": "Țară",
     "title": "TV",
     "subtitle": "Canale gratuite din toată lumea",
     "channelCount": "{{count}} canale gratuite din toată lumea",
@@ -8099,6 +8105,9 @@
     "noVoice": "Dispozitivul tău nu are o voce pentru această limbă."
   },
   "stages": {
+    "lowerHand": "Coboară mâna",
+    "raiseHand": "Ridică mâna",
+    "join": "Alătură-te",
     "previewFailed": "Nu s-a putut reda previzualizarea în camera audio",
     "allStages": "Toate camerele audio",
     "addToCalendar": "Adaugă în calendar",

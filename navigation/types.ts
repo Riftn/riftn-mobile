@@ -126,7 +126,10 @@ export type AppStackParamList = {
     tokenId?: string;
     postId?: string;
     commentId?: string;
+    /** Opened from a Moment: the post goes over the Moments viewer, which stays under it. */
+    fromStory?: boolean;
   };
+  [ScreenNames.StoryViewer]: undefined;
   /**
    * Same component as PostResolver, registered a second time because
    * react-navigation allows one deep-link path per screen and /newpost/:n
@@ -146,7 +149,7 @@ export type AppStackParamList = {
     commentId?: string;
     /** The post's kind when the opener knows it, for the loading skeleton. */
     postType?: string;
-    /** Opened from the notification drawer, which stays mounted under it. */
+    /** Opened from the notification drawer or a Moment, which stays mounted under it. */
     overDrawer?: boolean;
     /** One profile tap carried to the regular post route as the drawer closes. */
     profileAfterDrawer?: { id: string; options?: { initialHeightPct?: number; source?: string } };

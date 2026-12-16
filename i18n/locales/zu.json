@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Susa i-{{name}} esikhwameni sakho semali",
+    "oldestFirst": "Okudala kakhulu kuqala",
+    "newestFirst": "Okusha kakhulu kuqala"
+  },
   "insights": {
     "allMembers": "Wonke amalungu"
   },
@@ -5381,6 +5386,7 @@
     "unavailable": "Iphrofayela ayitholakali"
   },
   "tv": {
+    "filterCountry": "Izwe",
     "title": "TV",
     "subtitle": "Iziteshi zamahhala emhlabeni wonke",
     "channelCount": "Iziteshi ezingu-{{count}} zamahhala emhlabeni wonke",
@@ -8092,6 +8098,9 @@
     "noVoice": "Idivayisi yakho ayinalo izwi lalolu limi."
   },
   "stages": {
+    "lowerHand": "Yehlisa isandla",
+    "raiseHand": "Phakamisa isandla",
+    "join": "Joyina",
     "previewFailed": "Ayikwazanga ukudlala ukubuka kuqala esiteji",
     "allStages": "Wonke amagumbi omsindo",
     "addToCalendar": "Faka ekhalendeni",

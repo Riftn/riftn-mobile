@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "अपन बटुआ ले {{name}} ल हटाव",
+    "oldestFirst": "सबसे जुन्ना पहिली",
+    "newestFirst": "सबसे नवा पहिली"
+  },
   "insights": {
     "allMembers": "जम्मो सदस्य"
   },
@@ -5373,6 +5378,7 @@
     "sortBy": "अइसे छांटव"
   },
   "tv": {
+    "filterCountry": "देश",
     "anon": "अनोन",
     "title": "टीवी",
     "subtitle": "जम्मो दुनिया ले मुफ्त चैनल",
@@ -8054,6 +8060,9 @@
     "noVoice": "तुंहर डिवाइस म ए भाखा बर कोनो आवाज नइ हे।"
   },
   "stages": {
+    "lowerHand": "हाथ नीचे करव",
+    "raiseHand": "हाथ ऊपर करव",
+    "join": "जुड़व",
     "previewFailed": "मंच मं प्रिव्यू खेल नइ सकिस",
     "allStages": "सबो ऑडियो रूम",
     "addToCalendar": "कैलेंडर में जोड़ें",

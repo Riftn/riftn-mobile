@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "从你的钱包中移除 {{name}}",
+    "oldestFirst": "最旧优先",
+    "newestFirst": "最新优先"
+  },
   "insights": {
     "allMembers": "所有成员"
   },
@@ -5380,6 +5385,7 @@
     "unavailable": "资料页勿可用"
   },
   "tv": {
+    "filterCountry": "国家/地区",
     "title": "电视",
     "subtitle": "世界各地个免费频道",
     "channelCount": "全球 {{count}} 只免费频道",
@@ -8061,6 +8067,9 @@
     "noVoice": "侬个设备呒没迭种语言个语音。"
   },
   "stages": {
+    "lowerHand": "降低举手",
+    "raiseHand": "举手",
+    "join": "加入",
     "previewFailed": "勒勒勿能勒台浪放",
     "allStages": "全部语音房",
     "addToCalendar": "加入日曆",

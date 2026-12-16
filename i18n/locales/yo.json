@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Yọ {{name}} kúrò nínú àpò owó rẹ",
+    "oldestFirst": "Àtijọ́ jù lọ kọ́kọ́",
+    "newestFirst": "Tuntun jù lọ kọ́kọ́"
+  },
   "insights": {
     "allMembers": "Gbogbo ọmọ ẹgbẹ́"
   },
@@ -5398,6 +5403,7 @@
     "sortNewest": "Èyí tuntun jù"
   },
   "tv": {
+    "filterCountry": "Orílẹ̀-èdè",
     "title": "TV",
     "subtitle": "Àwọn ọ̀nà ọ̀fẹ́ láti gbogbo ayé",
     "channelCount": "Àwọn ọ̀nà {{count}} ọ̀fẹ́ káàkiri ayé",
@@ -8079,6 +8085,9 @@
     "noVoice": "Ẹ̀rọ rẹ kò ní ohùn fún èdè yìí."
   },
   "stages": {
+    "lowerHand": "Sọ ọwọ́ rẹ̀ sílẹ̀",
+    "raiseHand": "Gbé ọwọ́ sókè",
+    "join": "Darapọ̀ mọ́ wa",
     "previewFailed": "Kò lè ṣe àtẹnudẹ́nu lórí ìtàgé",
     "allStages": "Gbogbo àwọn yàrá ohùn",
     "addToCalendar": "Ṣafikun si kalẹnda",

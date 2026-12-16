@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Уклони {{name}} из новчаника",
+    "oldestFirst": "Најстарије прво",
+    "newestFirst": "Најновије прво"
+  },
   "insights": {
     "allMembers": "Сви чланови"
   },
@@ -5424,6 +5429,7 @@
     "sortNewest": "Најновије"
   },
   "tv": {
+    "filterCountry": "Држава",
     "title": "ТВ",
     "subtitle": "Бесплатни канали из целог света",
     "channelCount": "{{count}} бесплатних канала широм света",
@@ -8109,6 +8115,9 @@
     "noVoice": "Ваш уређај нема глас за овај језик."
   },
   "stages": {
+    "lowerHand": "Спусти руку",
+    "raiseHand": "Подигни руку",
+    "join": "Придружи се",
     "previewFailed": "Није могуће репродуковати преглед на сцени",
     "allStages": "Све аудио собе",
     "addToCalendar": "Додај у календар",

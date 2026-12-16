@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Wepụ {{name}} na obere akpa gị",
+    "oldestFirst": "Nke kacha ochie buru ụzọ",
+    "newestFirst": "Nke kacha ọhụrụ buru ụzọ"
+  },
   "insights": {
     "allMembers": "Ndị otu niile"
   },
@@ -5379,6 +5384,7 @@
     "sortBy": "Hazie site na"
   },
   "tv": {
+    "filterCountry": "Obodo",
     "title": "Igwe onyonyo",
     "subtitle": "Ọwa n'efu si gburugburu ụwa",
     "channelCount": "Ọwa {{count}} n'efu n'ụwa niile",
@@ -8060,6 +8066,9 @@
     "noVoice": "Ngwaọrụ gị enweghị olu maka asụsụ a."
   },
   "stages": {
+    "lowerHand": "Budata aka",
+    "raiseHand": "Welite aka",
+    "join": "Sonye",
     "previewFailed": "Agaghị enwenwu ike igosi nhụchalụ n 'usoroiheomume",
     "allStages": "Ọnụ ụlọ olu niile",
     "addToCalendar": "Tinye na kalenda",
