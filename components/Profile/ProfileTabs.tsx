@@ -32,6 +32,11 @@ import PlaylistsRoute from "./PlaylistsRoute";
 import DislikesRoute from "./DislikesRoute";
 import FractionsRoute from "./FractionsRoute";
 import CollectedRoute from "./CollectedRoute";
+import OwnerDraftsRoute from "./OwnerDraftsRoute";
+import OwnerScheduledRoute from "./OwnerScheduledRoute";
+import { useQuery } from "@tanstack/react-query";
+import { useDrafts } from "../../hooks/useDrafts";
+import { getMyScheduledPosts } from "../../services/scheduled.service";
 import ProfileTabBar, { type ProfileTabItem } from "./ProfileTabBar";
 import ProfileContentToolbar from "./ProfileContentToolbar";
 import ProfileArrangeSheet from "./ProfileArrangeSheet";
@@ -74,6 +79,16 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
   const counts = useProfileContentCounts(address);
   const dislikesCount = useProfileDislikesCount(address, true);
   const likesCount = useProfileLikesCount(address, true);
+  // Owner-only tab counts; the same draft store and Planned query the tabs read.
+  const { drafts: myDrafts, loading: draftsLoading } = useDrafts(address);
+  const scheduledQuery = useQuery({
+    queryKey: ["planned-posts", (address || "").toLowerCase()],
+    queryFn: getMyScheduledPosts,
+    enabled: !!address,
+    staleTime: 15_000,
+  });
+  const draftsCount = draftsLoading ? undefined : myDrafts.length;
+  const scheduledCount = scheduledQuery.data ? scheduledQuery.data.length : undefined;
   const collapse = useProfileCollapse(address);
   // Pull down at the top to reload your header, counts and every tab's posts.
   const { refreshUser } = useAuthActions();
@@ -186,11 +201,15 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
         ((counts as Record<string, number | undefined>)[a.key] ?? 0),
     );
     // Your own Likes and Dislikes are always here, last: they are what you reacted to, not what you made.
+    // Drafts and Scheduled after them: what you have not posted yet. This
+    // screen is only ever your own profile, so nobody else sees these tabs.
     return [
       home,
       ...rest,
       { key: "likes", title: t("profile.tabLikes"), icon: "ThumbsUp" },
       { key: "dislikes", title: t("profile.tabDislikes"), icon: "ThumbsDown" },
+      { key: "drafts", title: t("profile.tabDrafts", { defaultValue: "Drafts" }), icon: "Pencil" },
+      { key: "scheduled", title: t("profile.tabScheduled", { defaultValue: "Scheduled" }), icon: "Clock" },
     ];
   }, [counts, t, _copy]);
 
@@ -200,9 +219,9 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
         key: route.key,
         label: route.title,
         icon: route.icon,
-        count: route.key === "dislikes" ? dislikesCount : route.key === "likes" ? likesReceivedOf(user) ?? likesCount : (counts as Record<string, number | undefined>)[route.key] ?? (route.key === "fractions" || !counts.loaded ? undefined : 0),
+        count: route.key === "drafts" ? draftsCount : route.key === "scheduled" ? scheduledCount : route.key === "dislikes" ? dislikesCount : route.key === "likes" ? likesReceivedOf(user) ?? likesCount : (counts as Record<string, number | undefined>)[route.key] ?? (route.key === "fractions" || !counts.loaded ? undefined : 0),
       })),
-    [counts, routes, dislikesCount, likesCount, user],
+    [counts, routes, dislikesCount, likesCount, user, draftsCount, scheduledCount],
   );
 
   // A timer can land in the middle of the first fling. On Android only
@@ -211,7 +230,7 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
     if (Platform.OS === "android") return;
     const timer = setTimeout(() => {
       const next = tabItems
-        .filter((item) => item.key !== activeKey && item.key !== "dislikes" && item.key !== "likes" && (item.count ?? 0) > 0)
+        .filter((item) => item.key !== activeKey && item.key !== "dislikes" && item.key !== "likes" && item.key !== "drafts" && item.key !== "scheduled" && (item.count ?? 0) > 0)
         .slice(0, PRERENDERED_TABS)
         .map((item) => item.key);
       setKeptKeys((kept) => {
@@ -331,6 +350,10 @@ const ProfileTabs = ({ canGoBack, onBackPress, openTab }: { canGoBack: boolean; 
         return <DislikesRoute kind="likes" address={address} listHeader={listHeader} onScroll={workletScroll} isOwnProfile />;
       case "dislikes":
         return <DislikesRoute address={address} listHeader={listHeader} onScroll={workletScroll} isOwnProfile />;
+      case "drafts":
+        return <OwnerDraftsRoute address={address} listHeader={listHeader} onScroll={workletScroll} />;
+      case "scheduled":
+        return <OwnerScheduledRoute address={address} listHeader={listHeader} onScroll={workletScroll} />;
       default:
         return null;
     }

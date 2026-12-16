@@ -41,6 +41,11 @@ let generation = 0;
 let hydrated = false;
 export const dmGeneration = () => generation;
 
+/** Chats that came off the disk and the server has not listed since. */
+const storedOnly = new Set<string>();
+/** Every chat the last full contacts fetch listed; null before one lands. */
+let lastListed: Set<string> | null = null;
+
 export const setDmCacheKey = (key: string | null): void => {
   const next = key ? `${DM_CACHE_PREFIX}:${key}` : null;
   if (next !== ACTIVE_STORAGE_KEY) {
@@ -48,6 +53,8 @@ export const setDmCacheKey = (key: string | null): void => {
     if (hydrated) void persist();
     hydrated = false;
     generation++;
+    storedOnly.clear();
+    lastListed = null;
   }
   ACTIVE_STORAGE_KEY = next;
 };
@@ -68,7 +75,14 @@ export const hydrateDmFromStorage = async (
     if (!raw) { hydrated = true; return; }
     const data = JSON.parse(raw) as Partial<DmEntities>;
     hydrated = true;
-    Object.assign(dmState.contactsById, { ...data.contactsById, ...dmState.contactsById });
+    // A full fetch that beat the disk read already said which chats exist.
+    const stored: Record<ID, DmConversation> = {};
+    for (const [id, c] of Object.entries(data.contactsById || {})) {
+      if (lastListed && !lastListed.has(String(id))) continue;
+      stored[id] = c;
+      if (!dmState.contactsById[id] && !lastListed) storedOnly.add(String(id));
+    }
+    Object.assign(dmState.contactsById, { ...stored, ...dmState.contactsById });
     Object.assign(
       dmState.messagesByConversation,
       data.messagesByConversation || {},
@@ -106,6 +120,8 @@ subscribe(dmState, () => {
 });
 
 export const clearDmStore = (): void => {
+  storedOnly.clear();
+  lastListed = null;
   dmState.contactsById = {};
   dmState.messagesByConversation = {};
   dmState.peerPoliciesByAddress = {};
@@ -145,6 +161,7 @@ export const dmActions = {
   /** Merge conversations from the contacts API. */
   upsertContacts(contacts: DmConversation[]): void {
     for (const c of contacts) {
+      storedOnly.delete(String(c._id));
       const prev = dmState.contactsById[c._id];
       // Normalise contact.messages → newest-first for preview
       let previewMessages = c.messages;
@@ -545,6 +562,22 @@ export const dmActions = {
     delete dmState.contactsById[conversationId];
     delete dmState.messagesByConversation[conversationId];
     delete dmState.optimisticByConversation[conversationId];
+  },
+
+  /**
+   * After a full contacts fetch: drop the chats this device had before the
+   * fetch that the server no longer lists. A chat the other person deleted
+   * for both while this phone was offline used to live on in the saved list
+   * forever, because the fetch only ever merged. Chats that arrived during
+   * the fetch are not in `before`, so they stay.
+   */
+  pruneContacts(before: ID[], listed: ID[]): void {
+    const keep = new Set(listed.map(String));
+    lastListed = keep;
+    for (const id of new Set([...before.map(String), ...storedOnly])) {
+      if (!keep.has(id)) dmActions.removeConversation(id);
+    }
+    storedOnly.clear();
   },
 
   /** Update conversationId for all optimistic messages (used when conversation is created mid-send). */

@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
   panelTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "600" },
   offerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   traits: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  trait: { flexBasis: "47%", flexGrow: 1, minWidth: 0, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: "hsla(0, 0%, 100%, 0.12)", backgroundColor: "hsla(0, 0%, 100%, 0.04)", paddingHorizontal: 12, paddingVertical: 8 },
+  trait: { flexBasis: "47%", flexGrow: 1, minWidth: 0, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(255,255,255,0.12)", backgroundColor: "rgba(255,255,255,0.04)", paddingHorizontal: 12, paddingVertical: 8 },
   traitLabel: { color: "#A1A1AA", fontSize: 11 },
   traitValue: { color: "#FFFFFF", fontSize: 13, fontWeight: "600", marginTop: 2 },
   offerMeta: { color: "#808089", fontSize: 11, marginTop: 2 },

@@ -4545,6 +4545,16 @@
     "returnHome": "Terug naar home"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "Plan een bericht in terwijl je het maakt, dan wacht het hier tot het online gaat. Alleen jij kunt het zien.",
+      "scheduledEmptyTitle": "Niets gepland",
+      "keepEditing": "Verder bewerken",
+      "savedAt": "Opgeslagen {{when}}",
+      "draftsEmpty": "Berichten die je voor later bewaart, wachten hier. Alleen jij kunt ze zien.",
+      "onlyYou": "Alleen jij kunt dit zien"
+    },
+    "tabScheduled": "Gepland",
+    "tabDrafts": "Concepten",
     "sortMostLiked": "Meest geliked",
     "sortMostViewed": "Meest bekeken",
     "sortOldest": "Oudste",
@@ -9804,6 +9814,7 @@
   },
   "dm": {
     "trayAsk": "Vraag @assistant",
+    "chatDeletedForBoth": "Deze chat is verwijderd",
     "videoNotePlay": "Videobericht afspelen",
     "videoNotePause": "Videobericht pauzeren",
     "videoNoteFailed": "Dit videobericht kan niet worden afgespeeld",
