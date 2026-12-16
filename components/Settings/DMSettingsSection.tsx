@@ -2,7 +2,7 @@ import { useSurfaceDraft } from '../../hooks/useSurfaceDraft';
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, ActivityIndicator, Pressable, Keyboard } from "react-native";
 import { useTranslation } from "react-i18next";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useDmMute } from "../../libs/dmMute";
 import { useUser, useAuthActions } from "../../context/AuthContext";
 import Icon from "../ui/Icon";
 import CustomSwitch from "../ui/CustomSwitch";
@@ -14,8 +14,6 @@ import { updateDmUserStatus } from "../../services/dm/dm.api";
 import { toastError, toastInfo } from "../../libs";
 import { DIGITAL_PURCHASES_ENABLED } from "../../config/storefront";
 import { useRtlRows } from '../../libs/rtl-rows';
-
-const DND_KEY = "dehub_dm_dnd";
 
 const DMSettingsSection: React.FC = () => {
   const user = useUser();
@@ -47,16 +45,7 @@ const DMSettingsSection: React.FC = () => {
   const [dmSubmitting, setDmSubmitting] = useState<boolean>(false);
   const [feeSubmitting, setFeeSubmitting] = useState<boolean>(false);
   const [feeSaved, setFeeSaved] = useState<boolean>(false);
-  const [doNotDisturb, setDoNotDisturb] = useState<boolean>(false);
-
-  useEffect(() => {
-    AsyncStorage.getItem(DND_KEY).then(v => { if (v === "true") setDoNotDisturb(true); }).catch(() => {});
-  }, []);
-
-  const onToggleDnd = useCallback((val: boolean) => {
-    setDoNotDisturb(val);
-    AsyncStorage.setItem(DND_KEY, String(val)).catch(() => {});
-  }, []);
+  const { muted: doNotDisturb, disabled: dndDisabled, setMuted: onToggleDnd } = useDmMute();
 
   const dmKey = useMemo(() => {
     const disables = JSON.stringify(
@@ -347,7 +336,7 @@ const DMSettingsSection: React.FC = () => {
               </Text>
             </View>
           </View>
-          <CustomSwitch value={doNotDisturb} onValueChange={onToggleDnd} />
+          <CustomSwitch accessibilityLabel={t('settings.doNotDisturb')} disabled={dndDisabled} value={doNotDisturb} onValueChange={onToggleDnd} />
         </View>
       </View>
     </>

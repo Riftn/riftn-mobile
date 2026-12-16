@@ -14,7 +14,8 @@ type PrimaryButtonProps = {
   neutral?: boolean;
   /** The full-width call to action at the foot of a first-run step. */
   large?: boolean;
-  size?: "sm" | "icon";
+  /** icon keeps the compact 36pt toolbar size. iconRegular is the 40pt form action. */
+  size?: "sm" | "icon" | "iconRegular";
   icon?: React.ComponentProps<typeof Icon>["name"];
   loading?: boolean;
   hitSlop?: number;
@@ -27,7 +28,7 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   title, accessibilityLabel, onPress, disabled, className, style, neutral = false, large = false, size, icon, loading = false, hitSlop, compact = false,
 }) => {
   const { skin } = useAppTheme();
-  const iconOnly = size === "icon";
+  const iconOnly = size === "icon" || size === "iconRegular";
   const blocked = disabled || loading;
   const foreground = skin && !neutral ? skin.centreIcon : "#FFFFFF";
   return (
@@ -37,13 +38,13 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       accessibilityLabel={accessibilityLabel ?? (iconOnly || loading ? title : undefined)}
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
-      hitSlop={hitSlop}
+      hitSlop={hitSlop ?? (iconOnly ? 4 : undefined)}
       activeOpacity={0.85}
       className={`overflow-hidden ${large ? "rounded-2xl" : "rounded-xl"} ${blocked ? "opacity-60" : ""} ${className || ""}`}
       style={compact && !iconOnly ? [{ flexShrink: 1, minWidth: 0 }, style] : style}
     >
       <AccentButtonGradient
-        style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, large && styles.fillLarge, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
+        style={[styles.fill, size === "sm" && styles.fillSmall, iconOnly && styles.fillIcon, size === "iconRegular" && styles.fillRegularIcon, large && styles.fillLarge, compact && (iconOnly ? styles.fillCompactIcon : styles.fillCompact)]}
         borderRadius={large ? 16 : 12}
         neutral={neutral}
       >
@@ -71,6 +72,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.30)",
   },
   fillSmall: { height: 36, paddingHorizontal: 12 },
+  fillRegularIcon: { width: 40, height: 40 },
   fillIcon: { width: 36, height: 36, paddingHorizontal: 0 },
   fillCompact: { height: 30, paddingHorizontal: 10 },
   fillCompactIcon: { width: 30, height: 30, paddingHorizontal: 0 },
