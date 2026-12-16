@@ -179,6 +179,15 @@ export default function MineView({ initialPart, onSignIn, onOpenPost, onOpenNft,
       <DeHubLoader size={48} />
     </View>
   );
+  // A list that could not be read says so, with a way to try again, instead
+  // of passing for an empty one.
+  const failed = (icon: string, retry: () => unknown) => (
+    <PageEmpty
+      icon={icon}
+      title={t("common.failedToLoad")}
+      action={<KitButton variant="quiet" label={t("common.retry")} onPress={() => void retry()} />}
+    />
+  );
   // Created and On auction scroll on their own; Owned and For sale ride the
   // portfolio's scroll, which already carries the rail.
   const ownScroll = (children: React.ReactNode) => (
@@ -234,7 +243,7 @@ export default function MineView({ initialPart, onSignIn, onOpenPost, onOpenNft,
 
       {part === "created"
         ? ownScroll(
-            (creations.isLoading || portfolio.isLoading) && !created.length ? loader : created.length ? (
+            (creations.isLoading || portfolio.isLoading) && !created.length ? loader : creations.isError && !created.length ? failed("nfts", creations.refetch) : created.length ? (
               <Grid items={created} tileWidth={tile2} />
             ) : (
               <PageEmpty
@@ -248,7 +257,7 @@ export default function MineView({ initialPart, onSignIn, onOpenPost, onOpenNft,
         : null}
 
       {part === "selling" ? (
-        (nftListings.isLoading || fractionListings.isLoading) && !sellingCount ? ownScroll(loader) : sellingCount ? (
+        (nftListings.isLoading || fractionListings.isLoading) && !sellingCount ? ownScroll(loader) : nftListings.isError && !sellingCount ? ownScroll(failed("stores", nftListings.refetch)) : sellingCount ? (
           <PortfolioTab
             part="listed"
             onSignIn={onSignIn}
@@ -286,7 +295,7 @@ export default function MineView({ initialPart, onSignIn, onOpenPost, onOpenNft,
 
       {part === "auctions"
         ? ownScroll(
-            auctions.isLoading ? loader : liveAuctions.length ? (
+            auctions.isLoading ? loader : auctions.isError && !liveAuctions.length ? failed("nfts", auctions.refetch) : liveAuctions.length ? (
               <Grid
                 tileWidth={tile2}
                 items={liveAuctions.map((a) => ({

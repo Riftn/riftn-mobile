@@ -53,7 +53,9 @@ export default function StageRecordingScreen() {
   const { params } = useRoute<Route>();
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { isMinimal, theme } = useAppTheme();
+  const { isMinimal, theme, isLight } = useAppTheme();
+  // Status colours are not flipped on System Light: the pale red fails on the pale page.
+  const deleteInk = isLight ? "#991B1B" : "#F87171";
   const [transcriptOpen, setTranscriptOpen] = useState(false);
 
   const { data: fetched, isLoading } = useQuery({
@@ -227,8 +229,8 @@ export default function StageRecordingScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t("stages.deleteStage")}
               >
-                <Icon name="Trash2" size={15} color="#F87171" />
-                <Text style={styles.deleteText}>{t("stages.deleteStage")}</Text>
+                <Icon name="Trash2" size={15} color={deleteInk} />
+                <Text style={[styles.deleteText, { color: deleteInk }]}>{t("stages.deleteStage")}</Text>
               </TouchableOpacity>
             )}
           </View>
