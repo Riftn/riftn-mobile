@@ -3253,6 +3253,31 @@ export default function UploadScreen() {
     </View>
   ) : <View style={{ height: 172 }} />;
 
+  const modeTabs = (
+    <>
+      <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: !isLiveMode && !isStageMode && !articleMode }}
+        onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setArticleMode(false); if (!comicMode) setShowTitle(false); }}>
+        <Text className={!isLiveMode && !isStageMode && !articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("screens.post")}</Text>
+      </TouchableOpacity>
+      <Text className="text-white/25 text-xs">|</Text>
+      <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isLiveMode }}
+        onPress={() => { setIsStageMode(false); setArticleMode(false); setComicMode(false); if (!isLiveMode) handleToggleLiveMode(); }}>
+        <Text className={isLiveMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("articles.livestream")}</Text>
+      </TouchableOpacity>
+      {!isQuoteMode && <>
+        <Text className="text-white/25 text-xs">|</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isStageMode }} onPress={() => { if (isLiveMode) handleToggleLiveMode(); setArticleMode(false); setComicMode(false); setIsStageMode(true); setPollEnabled(false); }}>
+          <Text className={isStageMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("nav.stages")}</Text>
+        </TouchableOpacity>
+      </>}
+      <Text className="text-white/25 text-xs">|</Text>
+      <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: articleMode }}
+        onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setComicMode(false); setArticleMode(true); setShowTitle(true); setMonetization(emptyMonetization()); }}>
+        <Text className={articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("articles.label")}</Text>
+      </TouchableOpacity>
+    </>
+  );
+
   const composer = (
     <View ref={composerRootRef} collapsable={false} className="flex-1 bg-theme-background">{/* don't add top inset */}
       <GestureDetector gesture={dismissPan}>
@@ -3270,10 +3295,14 @@ export default function UploadScreen() {
           size={40}
           name={authUser?.displayName}
         />
-        {isQuoteMode && (
+        {isQuoteMode ? (
           <Text className="flex-1 mx-3 text-white font-semibold" numberOfLines={1}>
             {_copy("copy.6570c039b004", { defaultValue: "Quote post" })}
           </Text>
+        ) : (
+          // Post / Livestream / Stages / Article share the top bar with the
+          // avatar and the X, so the text box starts right under it.
+          <View className="flex-1 mx-2 flex-row items-center justify-center flex-wrap" style={{ columnGap: 8, rowGap: 4 }}>{modeTabs}</View>
         )}
 
         <View className="flex-row items-center">
@@ -3288,28 +3317,7 @@ export default function UploadScreen() {
           </TouchableOpacity>
         </View>
       </View>
-      <View className="flex-row items-center justify-center px-4 pt-2 pb-1 flex-wrap" style={{ gap: 12 }}>
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: !isLiveMode && !isStageMode && !articleMode }}
-          onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setArticleMode(false); if (!comicMode) setShowTitle(false); }}>
-          <Text className={!isLiveMode && !isStageMode && !articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("screens.post")}</Text>
-        </TouchableOpacity>
-        <Text className="text-white/25 text-xs">|</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isLiveMode }}
-          onPress={() => { setIsStageMode(false); setArticleMode(false); setComicMode(false); if (!isLiveMode) handleToggleLiveMode(); }}>
-          <Text className={isLiveMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("articles.livestream")}</Text>
-        </TouchableOpacity>
-        {!isQuoteMode && <>
-          <Text className="text-white/25 text-xs">|</Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: isStageMode }} onPress={() => { if (isLiveMode) handleToggleLiveMode(); setArticleMode(false); setComicMode(false); setIsStageMode(true); setPollEnabled(false); }}>
-            <Text className={isStageMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("nav.stages")}</Text>
-          </TouchableOpacity>
-        </>}
-        <Text className="text-white/25 text-xs">|</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: articleMode }}
-          onPress={() => { if (isLiveMode) handleToggleLiveMode(); setIsStageMode(false); setComicMode(false); setArticleMode(true); setShowTitle(true); setMonetization(emptyMonetization()); }}>
-          <Text className={articleMode ? "text-white text-xs font-medium" : "text-white/55 text-xs font-medium"}>{t("articles.label")}</Text>
-        </TouchableOpacity>
-      </View>
+      {isQuoteMode && <View className="flex-row items-center justify-center px-4 pt-2 pb-1 flex-wrap" style={{ gap: 12 }}>{modeTabs}</View>}
       <GestureDetector gesture={sheet.scroll}>
       <GestureScrollView
         style={{ flex: 1 }}
